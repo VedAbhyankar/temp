@@ -18,7 +18,18 @@ x in z and y in w.
 Derivation: docs/tier_notes/tier14a.md, "Complex discs".
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Dimension, Quantity, sqrt
+from engine.tier0_kinematics_scalar.enforcement import HELD, decide, enforce
+from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
+    Dimension,
+    DimensionError,
+    Quantity,
+    sqrt,
+)
+from engine.tier1_vectors.angles import cos as _cos
+from engine.tier1_vectors.angles import reduced as _reduced
+from engine.tier1_vectors.angles import sin as _sin
+from engine.tier12_thermodynamics.exponential import exp as _exp
 
 
 class ComplexDisc:
@@ -81,6 +92,14 @@ class ComplexDisc:
         return NotImplemented if other is None else multiply(self, other)
 
     __rmul__ = __mul__
+
+    def __truediv__(self, other):
+        other = _coerce(other)
+        return NotImplemented if other is None else divide(self, other)
+
+    def __rtruediv__(self, other):
+        other = _coerce(other)
+        return NotImplemented if other is None else divide(other, self)
 
     def __eq__(self, other):
         raise TypeError("complex discs are never compared with ==: read their enclosures instead")
@@ -259,3 +278,96 @@ def norm_squared(psi, spacing, spacing_dimension=DIMENSIONLESS):
         term = squared_modulus(z)
         total = term if total is None else total + term
     return total * Quantity(spacing, spacing_dimension)
+
+
+def norm_range(psi, spacing):
+    """The norm dx sum_j |psi_j|^2 of a state of binary64 amplitudes, as a range (A14a.1).
+
+    The amplitudes are the stored Python complex numbers of a run; each is an exact disc, so the
+    range holds the exact sum of the stored numbers' squares, times dx, and nothing of the solve
+    that made them: the solve's own error is the declared estimate of errors.norm_budget."""
+    return norm_squared([ComplexDisc(z.real, z.imag) for z in psi], spacing)
+
+
+def modulus(z):
+    """A range holding |x| for every x in the disc z (triangle inequality, A0.8).
+
+    Proof: see _modulus_range; the dimension is that of the disc."""
+    return _modulus_range(z)
+
+
+def reciprocal(w):
+    """A disc holding 1/y for every y in the disc w, when w excludes 0 (Gargantini and Henrici 1972).
+
+    For w = (c, r) with R = |c|^2 - r^2 > 0, the reciprocal disc has centre conj(c)/R and radius r/R.
+
+    Proof. Let y = c + d with |d| <= r. Then |1/y - conj(c)/R|^2 <= (r/R)^2 is equivalent, after
+    multiplying by R^2 |y|^2 > 0, to |R - conj(c) y|^2 <= r^2 |y|^2. Since
+    R - conj(c) y = -(r^2 + conj(c) d), the left side is r^4 + 2 r^2 Re(conj(c) d) + |c|^2 |d|^2, and
+    the right side is r^2 |c|^2 + 2 r^2 Re(conj(c) d) + r^2 |d|^2. Their difference is
+    r^2 |c|^2 - r^4 + |d|^2 (r^2 - |c|^2) = R (r^2 - |d|^2) >= 0, which holds for |d| <= r.
+    The exact centre and radius are the quotients of the ranges below, so each lies in its range
+    (A0.8); the centre's parts add their half-widths to the radius, as in multiply.
+
+    A divisor disc that holds 0, or touches it, is refused: the check decides whether R > 0 from
+    the range of R (A14a.7). A range that straddles 0 is undecided, and refused as undecided (A0.11).
+    """
+    d = w.dimension
+    re, im = _parts(w)
+    r = Quantity(w.radius, d)
+    denominator = re * re + im * im - r * r  # R, of dimension d squared
+    holds = decide(denominator, ">", Quantity(0.0, denominator.dimension))
+    enforce(
+        "A14a.7",
+        holds,
+        "a complex quotient's divisor excludes 0: its disc must lie off the origin",
+        ZeroDivisionError,
+        lift=HELD,
+    )
+    inverse = DIMENSIONLESS / d
+    centre_re = re / denominator
+    centre_im = -im / denominator
+    radius = r / denominator + Quantity(centre_re.radius, inverse) + Quantity(centre_im.radius, inverse)
+    return ComplexDisc(centre_re.value, centre_im.value, radius.upper, inverse)
+
+
+def divide(z, w):
+    """The quotient of two discs: a disc holding x / y for every x in z and y in w, w excluding 0.
+
+    Proof: x / y = x * (1 / y), and 1 / y lies in reciprocal(w) (its proof), so the product of
+    the discs z and reciprocal(w) holds x / y by multiply's proof (A14a.7 for w)."""
+    return multiply(z, reciprocal(w))
+
+
+def exponential(z):
+    """e^x for every x in the dimensionless disc z (A12.61 for the real part, A1.8 for the phase).
+
+    With z = (c, r): the centre is exp(c) = e^(re) (cos im + i sin im), its parts Quantity ranges
+    from Tier 12's exp and Tier 1's sin and cos; the radius is |exp(c)| (e^r - 1), since for
+    |d| <= r, |exp(c + d) - exp(c)| = |exp(c)| |exp(d) - 1| and |exp(d) - 1| <= e^|d| - 1 <= e^r - 1
+    (the series of e^|d| - 1 has positive terms), with |exp(c)| = e^(re), plus the rounding of the
+    centre's parts. The argument's imaginary part is reduced by whole turns first (A1.9)."""
+    if z.dimension != DIMENSIONLESS:
+        raise DimensionError(f"e^x takes a dimensionless x; this x has dimension {z.dimension}")
+    growth = _exp(Quantity(z.radius)) - 1.0  # e^r - 1, as a range
+    real_part = _exp(Quantity(z.re))  # e^re, as a range: also |exp(c)|
+    angle = _reduced(Quantity(z.im))
+    centre_re = real_part * _cos(angle)
+    centre_im = real_part * _sin(angle)
+    reach = real_part * growth + Quantity(centre_re.radius) + Quantity(centre_im.radius)
+    return ComplexDisc(centre_re.value, centre_im.value, reach.upper, DIMENSIONLESS)
+
+
+def expi(theta):
+    """e^(i theta) as a disc, for a dimensionless angle theta with its range (A1.8).
+
+    Proof: |e^(i x) - e^(i y)| = |e^(i (x - y)) - 1| <= |x - y| (the chord of the unit circle is
+    shorter than its arc), so for x in theta's range the point e^(i x) lies within theta's radius
+    of e^(i theta.value); the centre's parts add their half-widths, as in exponential."""
+    if theta.dimension != DIMENSIONLESS:
+        raise DimensionError(f"e^(i theta) takes a dimensionless angle, not {theta.dimension}")
+    angle = _reduced(Quantity(theta.value))
+    centre_re = _cos(angle)
+    centre_im = _sin(angle)
+    reach = Quantity(theta.radius) + Quantity(centre_re.radius) + Quantity(centre_im.radius)
+    return ComplexDisc(centre_re.value, centre_im.value, reach.upper, DIMENSIONLESS)

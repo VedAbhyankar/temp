@@ -280,7 +280,7 @@ def test_expi_of_a_range_holds_the_phase_at_each_end_of_the_range():
 def test_the_modulus_of_a_disc_is_the_range_of_its_distances_from_zero():
     band = modulus(ComplexDisc(3.0, 4.0, 0.5))  # |c| = 5 and r = 0.5: the range [4.5, 5.5]
     assert band.lower <= 4.5 and band.upper >= 5.5
-    assert band.upper - band.lower < 1e-14
+    assert abs((band.upper - band.lower) - 1.0) < 1e-14  # twice the radius, up to rounding
 
 
 def test_the_norm_of_a_packet_after_a_thousand_crank_nicolson_steps_holds_its_stored_squares():
@@ -299,4 +299,4 @@ def test_the_norm_of_a_packet_after_a_thousand_crank_nicolson_steps_holds_its_st
     proven = norm_range(last, grid.dx)
     exact = sum(Fraction(z.real) ** 2 + Fraction(z.imag) ** 2 for z in last) * Fraction(grid.dx)
     assert Fraction(proven.lower) <= exact <= Fraction(proven.upper)
-    assert abs(float(exact) - 1.0) <= 1000 * norm_budget(grid.n)  # the estimate, not a proof
+    assert abs(float(exact) - 1.0) <= 1000 * norm_budget(grid.n)  # the estimate, which is no proof

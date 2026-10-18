@@ -207,15 +207,40 @@ Checks, each with its known answer (printed by the tests and by the script in th
 
 What the enclosure does not cover. The disc holds the value of the operation on the binary64 amplitudes it is given. The Crank-Nicolson solve's own error, the discrete evolution's error against the exact Schrödinger evolution, and the truncation error of the grid stay as the declared estimates of the section above, until the solve is switched to discs (the sprint of the audit's section 6, Sprint 5, which is later in Phase A).
 
-Quotient, exponential and the other operations of the audit's Sprint 2 are not in this slice.
+Quotient. For w = (c, r) with R = |c|² − r² > 0, the reciprocal disc has centre c̄/R and radius r/R. The proof: let y = c + d with |d| ≤ r. The inequality |1/y − c̄/R| ≤ r/R is, after multiplying by R²|y|², the inequality |R − c̄y|² ≤ r²|y|². Since R − c̄y = −(r² + c̄d), the difference of the two sides is
+
+    r²|y|² − |R − c̄y|² = R (r² − |d|²) ≥ 0,
+
+which is the identity r²|c|² − r⁴ + |d|²(r² − |c|²) with the two sides expanded. So every 1/y lies in the disc. The quotient x / y = x · (1 / y) is then `multiply(z, reciprocal(w))`, whose enclosure is multiply's.
+
+The divisor is refused where it holds 0 or touches it: the check reads the range of R with `decide`, and `enforce("A14a.7", …, ZeroDivisionError, lift=HELD)` raises when R is not surely positive. A range of R that straddles 0 is undecided and raises `IndeterminateError` (A0.11), since the ranges cannot say whether the divisor excludes 0. A14a.7 is registered in `assumptions.py`, and its two tests are in `tests/test_tier14a_complex_disc.py`.
+
+Modulus. `modulus(z)` is the range of §"Squared modulus" above: [max(0, |c| − r), |c| + r].
+
+Exponential. For z = (c, r) with c = re + i im, exp(c) = e^re (cos im + i sin im). The real part uses Tier 12's exponential of a range (A12.61), and cos and sin use Tier 1's series (A1.8), after the whole-turn reduction of the imaginary part (A1.9). The radius is |exp(c)| (e^r − 1): for |d| ≤ r, exp(c + d) − exp(c) = exp(c)(exp(d) − 1), and |exp(d) − 1| = |Σ_{k≥1} dᵏ/k!| ≤ Σ_{k≥1} |d|ᵏ/k! = e^|d| − 1 ≤ e^r − 1. Here |exp(c)| = e^re, and the centre's parts add their half-widths. The exponential refuses a dimensioned exponent (`DimensionError`).
+
+Phase factor. `expi(θ)` for a range θ: |e^(ix) − e^(iy)| ≤ |x − y| (a chord is no longer than its arc), so the disc has centre e^(iθ₀) at the nominal θ₀, its radius θ's radius plus the centre's half-widths.
+
+Choice of the elementary functions. The complex exponential takes Tier 12's exp and Tier 1's sin and cos, both proven ranges and both earlier than 14a, so that no sixth copy is made. The audit of the elementary functions (`docs/rigor/elementary_functions_audit.md`) lists five exponentials on `main`; this slice uses one of them, and a later sweep may unify the copies.
+
+Checks with known answers (the script run in the session and the tests):
+
+- 1/(1 + 2i) = 0.2 − 0.4i: the disc's centre is that value and its radius 8.3 × 10⁻¹⁷.
+- e (the 40-term series in Fraction is within 10⁻⁴⁸ of e) lies in exp(1)'s disc, centre 2.7182818284590446, radius 4.9 × 10⁻¹⁵.
+- exp(i p) for p the binary64 π, which is π − 1.2 × 10⁻¹⁶: the disc of radius 9.1 × 10⁻¹⁵ holds −1 + i·1.2 × 10⁻¹⁶, the value from π's error, checked against Machin's π in Fraction.
+- exp(1 + 0.5i) with radius 0.25: the radius is e(e^0.25 − 1) = 0.7720611290028115 by the formula (the test compares to the float reading at a relative 10⁻¹⁴).
+- expi(0.5 ± 10⁻⁹) holds (cos x, sin x) for each end of the range, checked in Fraction; its radius is 10⁻⁹ plus 10⁻¹⁶-order rounding.
+- The packet's norm after 1000 Crank–Nicolson steps on 201 points, read as discs, holds the exact sum of the stored squares, times dx, in Fraction. The solve's drift from the exact unitary evolution is not proven here: it is the declared estimate of `errors.norm_budget`, 1000 steps times (2n + 96) u, and the test checks the nominal norm against that estimate only.
+
+What this slice does not do. The solve, the grid and the readings of `observables.py` still take Python's `complex`; `norm_range` is the disc reading beside `norm_squared`, and the switch of the readings and of the solve's residual to discs is the audit's Sprint 5 and 6, which needs the disc vector of M2. The amplitudes of a 1D state have dimension m^(−1/2), a half power that `Dimension` cannot hold, so `norm_range` is dimensionless and the norm of a state in metres is the product with dx taken by the caller (the audit's Sprint 3 raises this).
 
 ### Re-openings
 
-1. Complex discs (M1, 2026-10-19, `docs/plans/phase_a_rest.md`, row M1). Adds `ComplexDisc`, `add`, `subtract`, `negate`, `multiply`, `conjugate`, `squared_modulus` and `norm_squared`. No existing function changed: the solver, the grid and the readings still take Python's `complex`, and their switch to discs is the next sprint of M1, where the norm reading and the solve's residual take the disc type.
+1. Complex discs (M1, 2026-10-19, `docs/plans/phase_a_rest.md`, row M1). Adds `ComplexDisc`, `add`, `subtract`, `negate`, `multiply`, `conjugate`, `squared_modulus`, `norm_squared`, `norm_range`, `modulus`, `reciprocal`, `divide`, `exponential` and `expi`, and registers A14a.7. No existing function changed: the solver, the grid and the readings of `observables.py` still take Python's `complex`. Their switch to discs is the audit's Sprints 5 and 6, which need the disc vector of M2.
 
 ## What this slice leaves out
 
-The Scene's wave function and the sandbox views (|ψ|² as a curve, the phase as colour, a "measure position" control); the black body and photoelectric presets; the double slit's Scene preset and sandbox controls (its run is above, at an illustrative geometry); the atom (14b, which makes the trigger test pass); spin and measurement (14c); the Ehrenfest limit and the harmonic well's breathing, which need the mean-value readings beyond this slice's; two and three dimensions. The assumptions registered are A14a.1 to A14a.5; A14a.6 onward belong to the later slices and to 14b.
+The Scene's wave function and the sandbox views (|ψ|² as a curve, the phase as colour, a "measure position" control); the black body and photoelectric presets; the double slit's Scene preset and sandbox controls (its run is above, at an illustrative geometry); the atom (14b, which makes the trigger test pass); spin and measurement (14c); the Ehrenfest limit and the harmonic well's breathing, which need the mean-value readings beyond this slice's; two and three dimensions. The assumptions registered are A14a.1 to A14a.5 and A14a.7 (the divisor of a quotient); A14a.6 is held for the switch of the solve to discs, and A14a.8 onward for the later slices and for 14b.
 
 ## Literature
 
