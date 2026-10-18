@@ -275,3 +275,60 @@ def test_the_diagram_reads_only_the_overlays_it_is_asked_for(diagram_scene):
     out = sr.diagram(diagram_scene, frame, observer="Origin", shown=("cone",))
     assert out["cone"] is not None
     assert out["axes"] is None and out["simultaneity"] is None and out["pairs"] == {}
+
+
+def test_the_cone_section_at_each_time_is_the_circle_of_radius_c_times_the_time_apart():
+    """The observer at (t = 1 s, origin): the section at ct = ct_e + 1e8 m is the circle of radius 1e8 m, the past
+    section at ct_e - 5e7 m the circle of radius 5e7 m, and the section at ct_e is the point itself (A13.1)."""
+    observer = sr.event_of(1.0, [0.0, 0.0])
+    future, past, at_event = sr.cone_sections(observer, [C + 1e8, C - 5e7, C], count=36)
+    assert future["radius"][0] == pytest.approx(1e8, rel=1e-12)
+    assert past["radius"][0] == pytest.approx(5e7, rel=1e-12)
+    assert len(future["points"]) == 36
+    for x, y in future["points"]:
+        assert math.hypot(x, y) == pytest.approx(1e8, rel=1e-12)
+    for x, y in past["points"]:
+        assert math.hypot(x, y) == pytest.approx(5e7, rel=1e-12)
+    for x, y in at_event["points"]:
+        assert math.hypot(x, y) == pytest.approx(0.0, abs=1e-6)
+
+
+def test_the_world_lines_of_a_body_moving_in_the_plane_are_its_track_in_x_y_and_ct():
+    """A body at (0.6 V, 0.8 V) m/s, with no relativity: x = 0.6 V t, y = 0.8 V t, ct = c t, exactly."""
+    scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+    body = scene.add_object("Diagonal", Vector2(0.0 * METRE, 0.0 * METRE),
+                            Vector2(decimal(str(0.6 * V), METRE_PER_SECOND), decimal(str(0.8 * V), METRE_PER_SECOND)),
+                            Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED))  # fmt: skip
+    scene.stop_at_time(decimal("1", SECOND))
+    scene.run()
+    lines = sr.world_lines_planar(scene)[body.name]
+    trace = scene.trace(body.id)
+    for k in (50, 100):
+        t = trace.time[k]
+        assert lines[k]["ct"][0] == pytest.approx(C * t, rel=1e-12)
+        assert lines[k]["x"][0] == pytest.approx(0.6 * V * t, rel=1e-9)
+        assert lines[k]["y"][0] == pytest.approx(0.8 * V * t, rel=1e-9)
+
+
+def test_the_world_lines_in_the_plane_need_two_space_axes():
+    with pytest.raises(ValueError):
+        sr.world_lines_planar(Scene(step_size=decimal("0.01", SECOND), axes=3))
+
+
+def test_a_boost_in_the_direction_one_one_keeps_the_cone_of_an_event_a_cone_in_the_boosted_frame():
+    """The event (t = 1 s, x = 2e7 m, y = -3e7 m), boosted by 1e8 m/s along (1, 1): its ct' is gamma (ct - beta n.x) with
+    n the unit direction (the closed form), and its cone's section at ct' + 1e8 m is the circle of radius 1e8 m about it."""
+    direction = Vector2(decimal("1", METRE), decimal("1", METRE))
+    speed = decimal("1.0e8", METRE_PER_SECOND)
+    observer = sr.event_of(1.0, [2.0e7, -3.0e7])
+    seen = sr.boost_along(direction, speed).four_vector(observer)
+    beta = 1.0e8 / C
+    gamma = 1.0 / math.sqrt(1.0 - beta * beta)
+    n_dot_x = (2.0e7 - 3.0e7) / math.sqrt(2.0)
+    assert seen.time_part.value == pytest.approx(gamma * (C - beta * n_dot_x), rel=1e-9)
+    section = sr.cone_sections(seen, [seen.time_part.value + 1e8], count=24)[0]
+    assert section["radius"][0] == pytest.approx(1e8, rel=1e-12)
+    ex, ey = section["place"]
+    for x, y in section["points"]:
+        assert math.hypot(x - ex, y - ey) == pytest.approx(1e8, rel=1e-9)
+    assert sr.frame_velocity(direction, speed).components[0].value == pytest.approx(1.0e8 / math.sqrt(2.0), rel=1e-12)

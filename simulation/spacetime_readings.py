@@ -275,3 +275,40 @@ def diagram(scene, velocity, observer=None, c=spacetime.C, shown=OVERLAYS):
 def _grid(span, count=41):
     """A grid of `count` values from -span to span (metres): the parameter of a drawn line."""
     return [span * (2.0 * k / (count - 1) - 1.0) for k in range(count)]
+
+
+def frame_velocity(direction, speed):
+    """The velocity (a Vector of m/s) of a frame moving at `speed` along any direction of the plane or of space
+    (A13.4): a boost in any direction, the unit direction times the speed."""
+    return unit(direction) * speed
+
+
+def world_lines_planar(scene, velocity=None, c=spacetime.C):
+    """2+1: each body's world line as (ct, x, y) events, each coordinate a (value, radius) pair in metres, read in the
+    frame `velocity` (a Vector of m/s in the plane, or None for the scene's own frame):
+    {name: [{"ct": (v, r), "x": (v, r), "y": (v, r)}, ...]}."""
+    if scene.axes != 2:
+        raise ValueError(f"a plane's world lines need two space axes (2+1), not {scene.axes}")
+    if velocity is None:
+        velocity = Vector(*[Quantity(0.0, METRE_PER_SECOND) for _ in range(2)])
+    lines = boosted_events(scene, velocity, c)
+    return {name: [{"ct": p["ct"], "x": p["x"][0], "y": p["x"][1]} for p in points]
+            for name, points in lines.items()}  # fmt: skip
+
+
+def cone_sections(observer, times, count=72):
+    """The light cone of `observer` (a FourVector in two space axes) as its sections: for each ct T in `times` (metres),
+    the circle where the cone meets the plane ct = T, of radius |T − ct_e| about the observer's place (A13.1: a light
+    ray's path is r = c|t − t_e|). Each section is {"ct": T, "radius": (ρ, r_ct), "place": (x_e, y_e), "points": [(x, y)]}
+    with `count` points on the circle; the radius's range is the observer's ct range, and T is exact. T above ct_e is the
+    future cone, below it the past one."""
+    ct_e = observer.time_part
+    x_e, y_e = observer.space_part.components[0], observer.space_part.components[1]
+    sections = []
+    for big_t in times:
+        rho = abs(big_t - ct_e.value)
+        points = [(x_e.value + rho * math.cos(2.0 * math.pi * k / count),
+                   y_e.value + rho * math.sin(2.0 * math.pi * k / count)) for k in range(count)]
+        sections.append({"ct": (big_t, 0.0), "radius": (rho, ct_e.radius),
+                         "place": (x_e.value, y_e.value), "points": points})
+    return sections
