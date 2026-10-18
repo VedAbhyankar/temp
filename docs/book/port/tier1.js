@@ -26,6 +26,39 @@
   class AxisCountError extends Q.PyValueError {}
   AxisCountError.pyName = "AxisCountError";
 
+  // Python's max and min return their first argument unless the second is strictly larger or smaller.
+  const pyMax = (a, b) => (b > a ? b : a);
+  const pyMin = (a, b) => (b < a ? b : a);
+
+  /** The square of a ranged component, its range the squares of its ends (A1.3; the engine's _square). */
+  function squareOf(c) {
+    const d = c.dimension;
+    const first = new Quantity(c.lower, d);
+    const last = new Quantity(c.upper, d);
+    let low;
+    let high;
+    if (c.lower >= 0.0) {
+      low = first.mul(first).lower;
+      high = last.mul(last).upper;
+    } else if (c.upper <= 0.0) {
+      low = last.mul(last).lower;
+      high = first.mul(first).upper;
+    } else {
+      low = 0.0;
+      high = pyMax(first.mul(first).upper, last.mul(last).upper);
+    }
+    low = pyMax(low, 0.0); // a square is never negative: the product's rounding may reach below
+    const value = pyMin(pyMax(c.value * c.value, low), high);
+    return Quantity.fromEnds(value, low, high, d.mul(d));
+  }
+
+  /** The quantity with its range cut at zero, for a size that is never negative (A1.3). */
+  function nonnegative(q) {
+    if (q.lower >= 0.0) return q;
+    if (q.upper < 0.0) throw new Q.PyValueError(`${q.repr()} is surely below zero, and a size is not (A1.3)`);
+    return Quantity.fromEnds(pyMax(q.value, 0.0), 0.0, q.upper, q.dimension);
+  }
+
   const isNumber = (x) => typeof x === "number";
   const describe = (value) =>
     value instanceof Vector ? value.repr() : value instanceof Quantity ? value.repr() : String(value);
@@ -135,13 +168,21 @@
       return this.get(0).mul(other.get(1)).sub(this.get(1).mul(other.get(0)));
     }
 
-    /** |v| = √(Σ v_i²), its range cut at zero (A1.3). */
+    /**
+     * |v| = √(Σ v_i²) (A1.3): each component squared by squareOf, the sum cut at zero, and the root's
+     * range the intersection of the root of the whole with the roots of the two ends (the engine's
+     * Vector.magnitude, audit D1, which this port now follows bit for bit).
+     */
     magnitude() {
-      let total = this.components[0].mul(this.components[0]);
-      for (const component of this.components.slice(1)) total = total.add(component.mul(component));
-      if (total.lower >= 0.0) return Q.sqrt(total);
-      const reach = Q.sqrt(new Quantity(total.upper, total.dimension)).upper;
-      return new Quantity(0.5 * reach, total.dimension.root(), 0.5 * reach);
+      let total = squareOf(this.components[0]);
+      for (const component of this.components.slice(1)) total = total.add(squareOf(component));
+      total = nonnegative(total);
+      const d = total.dimension;
+      const whole = Q.sqrt(total);
+      const lowEnd = pyMax(Q.sqrt(new Quantity(total.lower, d)).lower, whole.lower);
+      const highEnd = pyMin(Q.sqrt(new Quantity(total.upper, d)).upper, whole.upper);
+      const value = pyMin(pyMax(whole.value, lowEnd), highEnd);
+      return Quantity.fromEnds(value, lowEnd, highEnd, d.root());
     }
 
     /** The same vector, each component's range grown by that component of `bounds`. */

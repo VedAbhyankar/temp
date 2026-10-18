@@ -238,3 +238,181 @@ def metrics():
         body.append(line(right, points, ink, 1.8))
     body.append(key(330, 286, [(ink, words) for _, ink, words in METRICS], size=10))
     return svg(620, 350, "Lengths under the Euclidean, taxicab and largest-component metrics", "".join(body))
+
+
+# --- a position and a displacement, from two origins -------------------------------------------------
+
+
+def origin_and_displacement():
+    """Two places A and B seen from two origins O and O′: the position vectors change with the
+    origin, the displacement from A to B does not."""
+    from book_figures.ch0_marks import arrow
+
+    frame = Frame(40, 20, 460, 230, (-1, 9), (-1, 5))
+    body = [frame.axes(ticks(0, 8, 2), ticks(0, 4, 2), "x, m", "y, m")]
+    o1, o2, a, b = (0, 0), (7, 0.5), (2, 3), (5, 4)
+
+    def vec(p, q, ink, width=2.0, dash=None):
+        x0, y0, x1, y1 = frame.x(p[0]), frame.y(p[1]), frame.x(q[0]), frame.y(q[1])
+        if dash:
+            return segment(x0, y0, x1, y1, ink, width, dash) + arrow(x1 - (x1 - x0) * 0.02, y1 - (y1 - y0) * 0.02, (x1 - x0) * 0.02, (y1 - y0) * 0.02, ink, width, 7)
+        return arrow(x0, y0, x1 - x0, y1 - y0, ink, width, 8)
+
+    body.append(vec(o1, a, "range"))
+    body.append(vec(o1, b, "range"))
+    body.append(vec(o2, a, "refuse", 1.6, "5 3"))
+    body.append(vec(o2, b, "refuse", 1.6, "5 3"))
+    body.append(vec(a, b, "truth", 2.6))
+    for p, words, dx in ((o1, "O", -12), (o2, "O′", 8), (a, "A", -14), (b, "B", 8)):
+        body.append(f'<circle cx="{frame.x(p[0]):.1f}" cy="{frame.y(p[1]):.1f}" r="3.5" style="fill:var(--ink)"/>')
+        body.append(text(frame.x(p[0]) + dx, frame.y(p[1]) - 6, words, "start", "ink", 12))
+    body.append(text(frame.x(4.6), frame.y(4.6), "A to B: (3, 1) m from either origin", "end", "truth", 10))
+    body.append(key(50, 300, [("range", "positions from O: (2, 3) and (5, 4) m"),
+                              ("refuse", "positions from O′: (−5, 2.5) and (−2, 3.5) m", "dash")]))  # fmt: skip
+    return svg(520, 340, "Positions from two origins, and the displacement that needs none", "".join(body))
+
+
+# --- a path and its clock: the x-y path against x-t and y-t ----------------------------------------
+
+
+def path_and_clock():
+    """The 45° launch at 20 m/s as an x-y path with its moments marked, beside x against t and
+    y against t: the path hides the time that the graphs put on an axis."""
+    origin, v0 = metres(0, 0), launch("20", "45")
+    flight, _ = landing("20", "45")
+    times = [flight.value * k / 48 for k in range(49)]
+    places = [_place(origin, v0, t) for t in times]
+    left = Frame(50, 44, 250, 170, (0, 44), (0, 12))
+    body = [title(50, 14, "the path, y against x"), left.axes(ticks(0, 40, 10), ticks(0, 10, 5), "x, m", "y, m")]
+    body.append(line(left, places, "range", 1.8))
+    marks = [(t, p) for t, p in zip(times, places)][::8]
+    body.append(dots(left, [p for _, p in marks], "range", 3.2))
+    for t, p in marks[1:-1]:
+        body.append(text(left.x(p[0]), left.y(p[1]) - 8, f"{t:.2f} s", "middle", "ink-2", 9))
+    top = Frame(380, 44, 170, 70, (0, 3.0), (0, 44))
+    body.append(title(380, 14, "x against t"))
+    body.append(top.axes(ticks(0, 3, 1), ticks(0, 40, 20), "", "x, m"))
+    body.append(line(top, [(t, p[0]) for t, p in zip(times, places)], "range", 1.8))
+    low = Frame(380, 180, 170, 70, (0, 3.0), (0, 12))
+    body.append(title(380, 160, "y against t"))
+    body.append(low.axes(ticks(0, 3, 1), ticks(0, 10, 5), "t, s", "y, m"))
+    body.append(line(low, [(t, p[1]) for t, p in zip(times, places)], "range", 1.8))
+    return svg(580, 300, "A launch as a path in the plane and as two graphs against time", "".join(body))
+
+
+# --- the tangent and the normal along a projectile's path ----------------------------------------------
+
+
+def projectile_split(t_text):
+    """The intrinsic split of the 45° launch at 20 m/s under the pull of PULL, at time t:
+    engine.tier1_vectors.curvilinear.intrinsic on its constant-acceleration path."""
+    from engine.tier1_vectors.curvilinear import constant_acceleration, intrinsic
+
+    path = constant_acceleration(metres(0, 0), launch("20", "45"), PULL)
+    return intrinsic(path.state(decimal(t_text, SECOND)))
+
+
+def apex_time():
+    """The moment of the 45° launch's apex, v_y = 0, as a decimal text to seven figures."""
+    v0 = launch("20", "45")
+    return f"{(v0[1] / -PULL[1]).value:.7f}"
+
+
+def tangent_normal():
+    """The 45° launch's path with the unit tangent T and unit normal N drawn at three moments,
+    the acceleration split into its two parts, and the osculating circle at the apex."""
+    from book_figures.ch0_marks import arrow
+
+    origin, v0 = metres(0, 0), launch("20", "45")
+    flight, _ = landing("20", "45")
+    frame = Frame(40, 20, 500, 250, (-2, 44), (-6, 18))
+    body = [frame.axes(ticks(0, 40, 10), ticks(0, 15, 5), "x, m", "y, m")]
+    pts = [_place(origin, v0, flight.value * k / 80) for k in range(81)]
+    body.append(line(frame, pts, "ink-3", 1.4))
+    scale = 3.0  # metres drawn for a unit vector
+    apex = apex_time()
+    for t_text in ("0.3", apex, "2.5"):
+        s = projectile_split(t_text)
+        x, y = _place(origin, v0, float(t_text))
+        px, py = frame.x(x), frame.y(y)
+        tx, ty = s.tangent[0].value, s.tangent[1].value
+        body.append(arrow(px, py, frame.x(x + scale * tx) - px, frame.y(y + scale * ty) - py, "range", 2.2, 7))
+        if s.unit_normal is not None:
+            nx, ny = s.unit_normal[0].value, s.unit_normal[1].value
+            body.append(arrow(px, py, frame.x(x + scale * nx) - px, frame.y(y + scale * ny) - py, "truth", 2.2, 7))
+        body.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.5" style="fill:var(--ink)"/>')
+    s = projectile_split(apex)
+    xa, ya = _place(origin, v0, float(apex))
+    radius = s.radius.value
+    cx, cy = frame.x(xa), frame.y(ya - radius)
+    rx = frame.x(xa + radius) - frame.x(xa)
+    ry = frame.y(ya - radius) - frame.y(ya)
+    from book_figures.ch0_marks import clipped
+
+    body.append(clipped(frame, "ch03-osculating", f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" '
+                'style="fill:none;stroke:var(--refuse);stroke-width:1.2;stroke-dasharray:5 4"/>'))  # fmt: skip
+    body.append(text(frame.x(xa) + 6, frame.y(ya) - 10, f"apex, ρ = {number(radius, 4)} m", "start", "refuse", 10))
+    body.append(key(60, 316, [("range", "T, the unit tangent"), ("truth", "N, the unit normal"),
+                               ("refuse", "the osculating circle at the apex", "dash")]))  # fmt: skip
+    return svg(560, 380, "The unit tangent and normal along a projectile's path", "".join(body))
+
+
+def surface_pull():
+    """The Earth's pull at its mean radius, g_R = G M / R², from Chapter 2's figure module."""
+    from book_figures.ch02 import G_R
+
+    return G_R
+
+
+def sine_of_degrees(text):
+    """The sine of an angle given in degrees, as a quantity with its range (A1.8)."""
+    from engine.tier1_vectors.angles import sin
+
+    return sin(degrees(decimal(text, DIMENSIONLESS)))
+
+
+# --- right- and left-handed axes ------------------------------------------------------------------
+
+
+def handed_axes():
+    """Two sets of axes drawn in an oblique view: x, y, z right-handed, and its mirror image in
+    a plane upright between them, whose x is reversed and which is left-handed."""
+    from book_figures.ch0_marks import arrow
+
+    body = []
+    for cx, flip, label in ((150, 1, "right-handed"), (410, -1, "left-handed: x reversed")):
+        cy = 150
+        ends = {"x": (flip * 90, 0), "y": (0, -90), "z": (-55, 45)}
+        for name, (dx, dy) in ends.items():
+            ink = {"x": "range", "y": "truth", "z": "refuse"}[name]
+            body.append(arrow(cx, cy, dx, dy, ink, 2.4, 9))
+            body.append(text(cx + dx * 1.18, cy + dy * 1.18 + 4, name, "middle", ink, 13))
+        body.append(text(cx, cy + 92, label, "middle", "ink-2", 11))
+    body.append(segment(280, 40, 280, 230, "ink-3", 1.0, "4 4"))
+    body.append(text(280, 30, "mirror", "middle", "ink-3", 10))
+    return svg(560, 260, "Right-handed axes and their mirror image", "".join(body))
+
+
+def exponent_116v():
+    """The power b of d = c h^b fitted to folio 116v in logarithms, and its standard uncertainty
+    from the scatter about that line (three degrees of freedom)."""
+    xs = [math.log(float(h)) for h, _ in TABLE_116V]
+    ys = [math.log(float(d)) for _, d in TABLE_116V]
+    mx, my = sum(xs) / 5, sum(ys) / 5
+    sxx = sum((x - mx) ** 2 for x in xs)
+    b = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
+    residual = sum((y - my - b * (x - mx)) ** 2 for x, y in zip(xs, ys))
+    return b, math.sqrt(residual / 3 / sxx)
+
+
+def scatter_116v():
+    """The scatter of folio 116v about d = k √h, as a share of each distance, in per cent."""
+    m = measured_116v()[0]
+    return 100 * m.sigma.value / m.value.value
+
+
+def proportion_separations():
+    """The least and the greatest separation, in σ, of the rival d = c h from the readings it
+    disagrees with."""
+    seps = [r[6] for r in verdicts_116v() if r[5] == "disagrees"]
+    return min(seps), max(seps)

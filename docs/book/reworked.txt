@@ -7,3 +7,6 @@
 13-oscillators
 interlude-a-how-a-computer-adds
 02-falling
+03-space
+29-diffusion
+04-force-and-mass

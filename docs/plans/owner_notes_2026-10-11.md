@@ -432,3 +432,21 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      lane A merges each stretch into main within the hour of its push, so the book changes on main many times a day.
      From now on a tier that is built brings its stretch of the book in the same round (the front), and the rear rewrite
      carries the owner's paradigm notes (items 59, 86, 113, 118) over the text already there.
+120. The owner, 2026-10-17: the roaming worlds of item 115 at the depth of Kerbal Space Program, with Minecraft's
+     immersion: craft built from parts, flown, docked and landed, in premade and generated worlds. Recorded in
+     `roam.md` section 8: parts as records, the full n-body pull against patched conics with the plan's model error,
+     atmosphere and entry heating, terrain from elevation data, the instruments as the display with ranges, levels of
+     detail chosen by the declared error, a game-engine front end fed by the readings; the first world at this depth
+     (a rocket, the Earth and the Moon) after Phase R.
+121. The owner, 2026-10-18: the roaming plan was written around the owner's examples (Einstein's thought experiments,
+     Kerbal Space Program) where it should set out the structure and the vision, with a proper plan of how the reader
+     can expect it to work. `roam.md` is rewritten so: the vision; six layers (engines, world, regimes, observer,
+     perception, front end), each with its job and what exists; how a reader uses any world (enter, look, inspect,
+     measure, make, time, scale, keep); the kinds of world across every scale, the examples as instances; rigour
+     inside the experience; what it rests on; five stages with what the reader gets at each; the open decisions and
+     how each is settled.
+122. The owner, 2026-10-18: the missing book chapters come first, separate from the rigour sweep and from the revision
+     of the existing text under the whole-arc paradigm (item 118), whose cuts come later. The coordinator's ruling: all
+     four book lanes write missing text; A takes the gaps 20, 21, 23 and 24 (after pushing Chapter 4), B the gaps 12,
+     15, 16 and 18 with Interludes C and D, C the continua and the quanta (13a, 14a to 14e), D gravitation to the stars
+     (15a to 19). The revision of the existing chapters waits until the missing ones exist.
