@@ -1,9 +1,9 @@
 """Every assumption Tier 8's engine adds, with where it is enforced and checked.
 
 The assumptions of Tiers 0 to 7 still hold. Engine and simulation share the tier's numbers:
-the engine's run A8.1 to A8.14, A8.21, A8.23 and A8.24, the simulation's A8.12, A8.15 to A8.20,
-A8.22 and A8.25
-(simulation/constraint_assumptions.py). A8.9, the driven body, waits for its scene.
+the engine's run A8.1 to A8.8, A8.10, A8.11, A8.13, A8.14, A8.21, A8.23 to A8.29, the simulation's
+A8.12 and A8.15 to A8.20 and A8.22 (simulation/tier_assumptions/tier8.py). A8.9, the driven body, waits
+for its scene. The tuple lists them in the order they were made, which is their numeric order.
 """
 
 from engine.tier0_kinematics_scalar.assumptions import Assumption
@@ -182,6 +182,31 @@ ASSUMPTIONS = (
          "test_a_ball_landing_rolling_rolls_on_at_its_speed_within_narrow_ranges"],
     ),
     Assumption(
+        "A8.24",
+        "Static friction grows with the time at rest",
+        "A sticking point's static coefficient depends on the seconds t its pair's relative "
+        "sliding has stayed at zero, and on that alone: not on the load history, the "
+        "temperature or the "
+        "sliding before. A scene chooses one of two forms. The saturating form mu_s(t) = mu_inf - "
+        "(mu_inf - mu0) exp(-t / tau) is fitted to Coulomb's oak on oak (1785), and rejected there "
+        "beyond 5 sigma (mu_0 = mu_k = 0.108, chi-squared 6042 on 3 degrees of freedom): the oak "
+        "needs two time scales. "
+        "Dieterich's form mu0 + b ln(1 + t / c) is the form for rock (1972); its parameters are "
+        "untraced and no preset uses them. A pair with no repose law keeps a constant mu_s, the "
+        "default; kinetic friction is unchanged. A scene may start a touching pair with its rest "
+        "age already set (simulation/scene.py, set_rest_age), so a run begins at a rest time: "
+        "the counter runs on from it while the pair sticks, and stops when it slides.",
+        [f"{_PKG}.friction.ReposeLaw.static_at", f"{_PKG}.friction.SaturatingRepose.static_at",
+         f"{_PKG}.friction.Friction.coefficient",
+         f"{_PKG}.contact.ContactConstraint._friction_row",
+         "simulation.scene.Scene.set_rest_age"],  # fmt: skip
+        ["tests/test_tier8_repose.py::test_a_repose_law_raises_mu_s_with_the_time_at_rest",
+         "tests/test_tier8_repose.py::test_a_constant_mu_s_is_unchanged_by_the_time_at_rest",
+         "tests/test_tier8_repose.py::test_a_saturating_repose_law_rises_and_levels_off",
+         "tests/test_tier8_repose.py::test_coulombs_oak_rejects_the_single_timescale_fit",
+         "tests/test_tier8_repose_scene.py::test_a_pair_starts_with_its_rest_age_already_counted"],
+    ),
+    Assumption(
         "A8.25",
         "A round body leaves a convex corner when its ranges decide that the corner cannot push",
         "A round body's contact with a convex corner of a polygon ends where the ranges decide that "
@@ -245,31 +270,6 @@ ASSUMPTIONS = (
         "term.",
         [f"{_PKG}.joints.PulleyJoint._wheel_k"],
         ["tests/test_tier8_pulley.py::test_atwood_with_massive_wheel_falls_at_the_closed_form_and_holds_its_string"],  # fmt: skip
-    ),
-    Assumption(
-        "A8.24",
-        "Static friction grows with the time at rest",
-        "A sticking point's static coefficient depends on the seconds t its pair's relative "
-        "sliding has stayed at zero, and on that alone: not on the load history, the "
-        "temperature or the "
-        "sliding before. A scene chooses one of two forms. The saturating form mu_s(t) = mu_inf - "
-        "(mu_inf - mu0) exp(-t / tau) is fitted to Coulomb's oak on oak (1785), and rejected there "
-        "beyond 5 sigma (mu_0 = mu_k = 0.108, chi-squared 6042 on 3 degrees of freedom): the oak "
-        "needs two time scales. "
-        "Dieterich's form mu0 + b ln(1 + t / c) is the form for rock (1972); its parameters are "
-        "untraced and no preset uses them. A pair with no repose law keeps a constant mu_s, the "
-        "default; kinetic friction is unchanged. A scene may start a touching pair with its rest "
-        "age already set (simulation/scene.py, set_rest_age), so a run begins at a rest time: "
-        "the counter runs on from it while the pair sticks, and stops when it slides.",
-        [f"{_PKG}.friction.ReposeLaw.static_at", f"{_PKG}.friction.SaturatingRepose.static_at",
-         f"{_PKG}.friction.Friction.coefficient",
-         f"{_PKG}.contact.ContactConstraint._friction_row",
-         "simulation.scene.Scene.set_rest_age"],  # fmt: skip
-        ["tests/test_tier8_repose.py::test_a_repose_law_raises_mu_s_with_the_time_at_rest",
-         "tests/test_tier8_repose.py::test_a_constant_mu_s_is_unchanged_by_the_time_at_rest",
-         "tests/test_tier8_repose.py::test_a_saturating_repose_law_rises_and_levels_off",
-         "tests/test_tier8_repose.py::test_coulombs_oak_rejects_the_single_timescale_fit",
-         "tests/test_tier8_repose_scene.py::test_a_pair_starts_with_its_rest_age_already_counted"],
     ),
 )
 

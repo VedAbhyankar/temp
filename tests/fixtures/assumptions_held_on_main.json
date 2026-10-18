@@ -864,6 +864,12 @@
 "A round body touches at its rim"
 ],
 [
+"A8.24",
+8,
+"engine",
+"Static friction grows with the time at rest"
+],
+[
 "A8.25",
 8,
 "engine",
@@ -892,12 +898,6 @@
 8,
 "engine",
 "The wheel's axle is frictionless"
-],
-[
-"A8.24",
-8,
-"engine",
-"Static friction grows with the time at rest"
 ],
 [
 "A10.1",
