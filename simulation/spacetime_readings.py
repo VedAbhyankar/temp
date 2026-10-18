@@ -6,21 +6,18 @@ Each event is a Tier 13b FourVector and each boost a Tier 13b Boost (lorentz.Boo
 transformation); the past cone is Tier 11c's retarded_time, the same solve as its Liénard–Wiechert field (A11.43).
 """
 
-import math
-
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, sqrt
+from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, sqrt
+from engine.tier1_vectors.metric import EUCLIDEAN
 from engine.tier1_vectors.vector import Vector
 from engine.tier11c_fields_that_move import retarded
 from engine.tier13b_relativity import lorentz, spacetime
 
 
 def unit(direction):
-    """The unit vector along `direction` (a Vector of quantities with a nonzero length), dimensionless."""
-    values = [q.value for q in direction.components]
-    length = math.sqrt(sum(v * v for v in values))
-    if not length > 0.0:
-        raise ValueError(f"a boost needs a direction, not {direction}")
-    return Vector(*[Quantity(v / length, DIMENSIONLESS) for v in values])
+    """The unit vector along `direction` (a Vector of quantities surely away from zero), dimensionless, each component
+    at its proven hull (Tier 1's Euclidean direction, A1.28): an axis gives its exact unit vector, any other direction a
+    range holding v/|v|. A direction whose ranges hold the zero vector is refused there (A1.28)."""
+    return EUCLIDEAN.direction(direction)
 
 
 def boost_along(direction, speed, c=spacetime.C):
@@ -75,7 +72,10 @@ class WorldLine:
                        for k in range(len(self.times))]  # fmt: skip
         self.velocities = [self._three([trace.column("v", i)[k] for i in range(trace.axes)])
                            for k in range(len(self.times))]  # fmt: skip
-        self.fastest = max(math.sqrt(sum(v * v for v in vel)) for vel in self.velocities) * (1.0 + 2.0**-50)
+        # the largest speed a sample's ranges allow: the L1 sum of each component's size and radius bounds the
+        # Euclidean length from above, so the check below holds for every velocity the ranges hold (A11.43)
+        self.fastest = max(sum(abs(trace.column("v", i)[k]) + trace.radii("v", i)[k] for i in range(trace.axes))
+                           for k in range(len(self.times))) * (1.0 + 2.0**-50)  # fmt: skip
         self.place_radius = max(sum(trace.radii("x", i)[k] for i in range(trace.axes))
                                 for k in range(len(self.times)))  # the largest L1 range of a sampled place, m
 
