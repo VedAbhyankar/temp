@@ -32,7 +32,7 @@ its "Open now" column is history, and `HANDOVER.md` section 4 holds each tier's 
 | 9 | Oscillation and waves | Springs, chains, the wave equation on a grid, drag | none | |
 | 10 | The principle of least action | Lagrange, Hamilton, Noether, chaos | history batch B7 (saved, unreviewed) | B3b Maupertuis |
 | 11a | Charge and electrostatics | Coulomb's law, fields, potentials, Coulomb's and Millikan's data | none | the owner's note 52: charge treated with the rigour gravity has |
-| 11b | Induction | Faraday's law, moving magnets | the branch's review (saved); the lesson is missing | review, lesson |
+| 11b | Induction | Faraday's law, moving magnets; six presets (2026-10-18): a magnet through a ring, Faraday's ring of 1831, Levin's copper pipe and its stacks of magnets, a bar on rails, Lenz's law reversed | the lesson is missing; the rings and pipes are not drawn in the sandbox | the lesson; an overlay for rings and pipes |
 | 11c | Fields that move | Maxwell's equations on a grid, the absorbing boundary, retarded fields | a re-opening and history batch B11 (saved reviews) | |
 | 11d | Optics | Rays as a limit of waves, interference, diffraction, the optical bench | none | grid optics, B10 |
 | 12 | Many bodies | Gases, Brownian motion, engines, the Ising model, the demon, entropy | none | |

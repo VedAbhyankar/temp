@@ -138,7 +138,7 @@ chapters of the book (the book session's, relayed).
 | 9 | 110 | `docs/rigor/tier9_audit.md`; functions S5 merged, S11 later | 1 to 17; decided by item 92 | not begun |
 | 10 | 94 | `docs/rigor/tier10_audit.md`; functions S4 merged, S11 later | 1 to 18; questions to the owner | not begun |
 | 11a | 100 | `docs/rigor/tier11a_audit.md`; functions S1 merged, S12 | 1 to 21; 1 in review; questions to the owner | not begun |
-| 11b | 77 | `docs/rigor/tier11b_audit.md` | 1 to 17 and on; 2 (a moving magnet's field, D1) in review | lesson and presets missing on main |
+| 11b | 77 | `docs/rigor/tier11b_audit.md` | 1 to 17 and on; 2 (a moving magnet's field, D1) in review | the lesson missing on main; six presets (2026-10-18) |
 | 11c | 125 | `docs/rigor/tier11c_audit.md`; functions S3 merged | 1 to 19; questions to the owner | not begun |
 | 11d | 172 | `docs/rigor/tier11d_audit.md`; functions S12, S18, S19 | ordered sprints; questions to the owner | not begun |
 | 12 | 351 | `docs/rigor/tier12_audit.md`; functions S13 | ordered sprints; questions to the owner | not begun |

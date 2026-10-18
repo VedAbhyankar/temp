@@ -117,7 +117,7 @@ detail is `docs/plans/rigor_sweep.md`, section 7). `docs/plans/status.md` gives 
 | 9 | Oscillation and waves: springs, chains, the wave equation, drag | main | Built, lesson on main. 25 presets. | functions audit S5 open; Opus audit queued |
 | 10 | Analytical mechanics: Lagrange, Hamilton, Noether, chaos | main | Built, lesson on main. 11 presets. | functions audit S4 in build; Opus audit queued |
 | 11a | Charge, electrostatics, the Lorentz force | main | Built, lesson on main. 23 presets. | functions audit S1 merged; Opus audit queued |
-| 11b | Induction | main | Engine and measured data; no presets, no lesson. | tool findings only; Opus audit queued |
+| 11b | Induction | main | Engine, measured data and six presets (2026-10-18: the ring, Faraday's ring, the copper pipe and its stacks, the bar on rails, Lenz reversed); no lesson. | tool findings only; Opus audit queued |
 | 11c | Fields that move: Maxwell's equations on a Yee grid, retarded fields | main | Built, lesson on main. 13 presets. | functions audit S3 merged; Opus audit queued |
 | 11d | Optics: rays as a limit of waves, interference, diffraction | main | Built, lesson on main. 23 presets. | functions audit S18 to S19 later; Opus audit queued |
 | 12 | Statistical mechanics and thermodynamics | main | Built, lesson on main. 52 presets. | functions audit S13 later; Opus audit queued (the largest tool count, 351) |
