@@ -445,3 +445,8 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      measure, make, time, scale, keep); the kinds of world across every scale, the examples as instances; rigour
      inside the experience; what it rests on; five stages with what the reader gets at each; the open decisions and
      how each is settled.
+122. The owner, 2026-10-18: the missing book chapters come first, separate from the rigour sweep and from the revision
+     of the existing text under the whole-arc paradigm (item 118), whose cuts come later. The coordinator's ruling: all
+     four book lanes write missing text; A takes the gaps 20, 21, 23 and 24 (after pushing Chapter 4), B the gaps 12,
+     15, 16 and 18 with Interludes C and D, C the continua and the quanta (13a, 14a to 14e), D gravitation to the stars
+     (15a to 19). The revision of the existing chapters waits until the missing ones exist.
