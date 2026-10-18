@@ -87,6 +87,16 @@ Matter as a field: a dye that spreads and is carried, and a fluid that moves its
 - Chapter 29. Diffusion
 - Chapter 30. Flow
 
+## Part XII. The quanta
+
+Light that comes in quanta, matter that comes as waves, and the atom, the spin and the nucleus they explain. Tiers 14a to 14e.
+
+- Chapter 31. The black body
+- Chapter 32. Waves of matter
+- Chapter 33. The hydrogen atom
+- Chapter 34. Spin and entanglement
+- Chapter 35. The nucleus
+
 ## Epilogue
 
 - Epilogue. What lies beyond
