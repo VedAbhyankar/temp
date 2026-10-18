@@ -143,19 +143,29 @@ def _parts(z):
     return Quantity(z.re, z.dimension), Quantity(z.im, z.dimension)
 
 
+def nonnegative_root(q):
+    """sqrt of a range of a sum of squares, its lower end raised to zero (A0.8, A0.11).
+
+    Proof. A sum of squares of real numbers is at least zero. Where Quantity's rounding of a
+    product or a sum of nearly zero terms puts the lower end below zero (an underflowed square has
+    a subnormal radius, or a residual's radius exceeds its nominal value), the exact sum still lies in
+    [max(0, lower), upper]. The nominal value is raised to that lower end if it lies below it, and the
+    upper end is kept at least that high, so the range is ordered and holds the exact sum. sqrt is
+    increasing on [0, inf), so its range holds the root of every exact value."""
+    lower = max(0.0, q.lower)
+    value = max(q.value, lower)
+    upper = max(q.upper, value)
+    return sqrt(Quantity.from_ends(value, lower, upper, q.dimension))
+
+
 def _centre_modulus(z):
     """A range holding |c|, the modulus of the centre: sqrt(re^2 + im^2) by Quantity's arithmetic.
 
     Proof (A0.8): the squares and their sum are ranges by Quantity's rounding, the sum is at least
-    zero, and sqrt is increasing, so the range holds the exact modulus of the exact centre."""
+    zero (nonnegative_root raises its lower end to zero where rounding dips below it), and sqrt is
+    increasing, so the range holds the exact modulus of the exact centre."""
     re, im = _parts(z)
-    squares = re * re + im * im
-    # The exact sum of two squares is at least zero (A0.8). Where a square underflows (a tail amplitude
-    # of 1e-160 or less), Quantity's range can dip below zero by its rounding; its lower end is raised to
-    # zero, which keeps the exact sum inside, so sqrt is taken of a nonnegative range.
-    lower = max(0.0, squares.lower)
-    squares = Quantity.from_ends(max(0.0, squares.value), lower, max(squares.upper, lower), squares.dimension)
-    return sqrt(squares)
+    return nonnegative_root(re * re + im * im)
 
 
 def _modulus_range(z):

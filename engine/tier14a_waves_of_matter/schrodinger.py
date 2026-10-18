@@ -14,7 +14,14 @@ Derivation: docs/tier_notes/tier14a.md, "Crank-Nicolson, and why it keeps the no
 
 from engine.tier0_kinematics_scalar.enforcement import PRECONDITION, enforce
 from engine.tier0_kinematics_scalar.quantity import Quantity, sqrt
-from engine.tier14a_waves_of_matter.complex_disc import ComplexDisc, add, modulus, multiply, subtract
+from engine.tier14a_waves_of_matter.complex_disc import (
+    ComplexDisc,
+    add,
+    modulus,
+    multiply,
+    nonnegative_root,
+    subtract,
+)
 from engine.tier14a_waves_of_matter.complex_vector import ComplexVector
 from engine.tier14a_waves_of_matter.constants import HBAR
 from engine.tier14a_waves_of_matter.errors import norm_budget
@@ -149,7 +156,7 @@ def solve_shifted(lower, diag, upper, rhs):
         m = modulus(residual)
         square = m * m
         squares = square if squares is None else squares + square
-    return x, sqrt(squares).upper
+    return x, nonnegative_root(squares).upper
 
 
 def crank_nicolson_step_with_bound(grid, psi, potential, mass, dt):
