@@ -49,6 +49,7 @@ class TrackView(QWidget):
         self._range = None  # (low, high) in metres once a person zooms or pans
         self._drag = None
         self._grab = None  # the body being dragged: its id, where it began, the range held
+        self.overlays = []  # drawn over the line: each overlay's paint_track(painter, track)
 
     # --- data -------------------------------------------------------------------------
 
@@ -61,6 +62,8 @@ class TrackView(QWidget):
         self._strobe = strobe or {}
         self._extents = extents or {}
         self._selected = selected
+        for overlay in self.overlays:
+            overlay.show_state(snapshot)
         self.update()
 
     def set_vertical(self, vertical):
@@ -133,6 +136,10 @@ class TrackView(QWidget):
     def _point(self, along, across):
         return QPointF(across, along) if self.vertical else QPointF(along, across)
 
+    def line_point(self, along):
+        """The pixel at `along` on the first body's lane, where an overlay draws what the bodies move through."""
+        return self._point(along, self._lane(0))
+
     # --- drawing ----------------------------------------------------------------------
 
     def paintEvent(self, event):
@@ -145,6 +152,9 @@ class TrackView(QWidget):
         quiet.setAlpha(110)
         self._draw_axis(painter, ink, quiet)
         self._draw_watches(painter, quiet)
+        for overlay in self.overlays:
+            if hasattr(overlay, "paint_track"):
+                overlay.paint_track(painter, self)
         for index, body in enumerate(self._bodies):
             self._draw_body(painter, index, body, ink)
         if self._bodies:

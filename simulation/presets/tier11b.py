@@ -104,7 +104,8 @@ def _pipe(scene, label, stack, x):
                           MAGNET_MASS * decimal(str(stack), DIMENSIONLESS))  # fmt: skip
     scene.carry_magnet(f"{label}'s moment", ONE_MOMENT * decimal(str(stack), DIMENSIONLESS), body.id)
     scene.add_copper_tube(f"{label}'s pipe", f"{label}'s moment", PIPE_INNER, PIPE_OUTER,
-                          conductivity=PIPE_CONDUCTIVITY, axis=Vector2(0.0 * METRE, 1.0 * METRE))  # fmt: skip
+                          conductivity=PIPE_CONDUCTIVITY, axis=Vector2(0.0 * METRE, 1.0 * METRE),
+                          extent=(0.0 * METRE, PIPE_LENGTH))  # fmt: skip
     return body
 
 
