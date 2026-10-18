@@ -130,3 +130,39 @@ against the simultaneous, and the same engine and presets the book teaches from.
 3. A recorded flight of W0 written to a file of frames; a minimal browser viewer that draws it, with the head-up
    display.
 4. W1 and W2 as presets with their explainers.
+
+## 8. The ambition: Kerbal Space Program's depth, with this project's rigour
+
+The owner's note of 2026-10-17 (item 120) sets the bar for the advanced worlds: immersion of the kind Minecraft gives,
+at the depth of Kerbal Space Program. The reader builds a craft from parts, flies it, docks, lands and walks, in worlds
+that are premade (the solar system, the historical missions) or generated, and every part of it is physics the book
+teaches. What it takes, beyond sections 3 and 4:
+
+- Craft from parts. A craft is a set of rigid bodies joined by joints that flex and break (Tiers 6 to 8, with the joints'
+  stiffness and strength from material records); engines with thrust, mass flow and specific impulse (Tsiolkovsky, Tier
+  4's body that sheds mass); tanks that drain; staging that drops mass; control by torque, gimbal and reaction wheels.
+  The parts are a catalogue of records (mass, inertia, thrust curve, drag shape, heat tolerance).
+- Flight. Orbits by the full n-body pull of the ephemeris (Tier 5), not Kepler's patched conics: the reader sees where a
+  patched-conic plan departs from the true path, with that departure computed as the plan's model error. Manoeuvre
+  nodes as planned impulses with their ranges; transfer windows, gravity assists and the Moon's capture as the
+  mission plan (`mission.md`, Apollo 11 end to end) shows them.
+- Atmosphere. Drag and lift from the density profile of a standard atmosphere record, heating on entry (Tier 12's heat
+  and Tier 13a's flow at the level the run's tolerance permits, with its model error), terminal speed, parachutes.
+- Surfaces. Terrain from elevation data for real bodies (the Moon, Mars) and generated terrain for invented ones;
+  contact and friction of landing legs and wheels (Tiers 7 and 8); walking in low gravity.
+- Speed and the light delay. At the speeds a reader reaches by cheating time, relativity's clocks and the light delay
+  of communication with home (15a, 11c) are on; in creative mode the laws bend (item 81).
+- The instruments as the game's display. Altitude, speed, apoapsis, the clock: each a reading with its range, so a
+  landing is decided on ranges (the touch of item 108), and a plan says how sure it is.
+
+How it is built: the physics stays this project's engines (the reference engine to verify, Phase R's fast backend and
+the compiled port of item 85 to run live), with levels of detail chosen by the run's declared error (a far moon moved by
+its ephemeris, a near craft integrated part by part), and the error budget kept inside the tolerance by slowing the
+world's time when it must. The front end is a game engine fed by the readings over a socket, an open one such as Godot
+(chosen after a trial against the browser route of section 3; it computes no physics, as the viz rule says).
+Assets (meshes, textures) are built by scripts from data where they can be (planets from elevation and albedo maps) and
+kept as local files.
+
+The order: section 4's W0 to W2 stay first. A craft-and-orbit world (one rocket, the Earth and the Moon, a launch to orbit
+and a landing) is the first world at this depth, after Phase R gives a live engine; then docking, Mars, and the
+generated systems of W5.

@@ -432,3 +432,9 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      lane A merges each stretch into main within the hour of its push, so the book changes on main many times a day.
      From now on a tier that is built brings its stretch of the book in the same round (the front), and the rear rewrite
      carries the owner's paradigm notes (items 59, 86, 113, 118) over the text already there.
+120. The owner, 2026-10-17: the roaming worlds of item 115 at the depth of Kerbal Space Program, with Minecraft's
+     immersion: craft built from parts, flown, docked and landed, in premade and generated worlds. Recorded in
+     `roam.md` section 8: parts as records, the full n-body pull against patched conics with the plan's model error,
+     atmosphere and entry heating, terrain from elevation data, the instruments as the display with ranges, levels of
+     detail chosen by the declared error, a game-engine front end fed by the readings; the first world at this depth
+     (a rocket, the Earth and the Moon) after Phase R.
