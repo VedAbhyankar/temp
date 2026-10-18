@@ -52,6 +52,7 @@ from simulation.presets.tier12_einstein import TIER12_EINSTEIN_PRESETS
 from simulation.presets.tier12_fluctuations import TIER12_FLUCTUATION_PRESETS
 from simulation.presets.tier12_trigger import TIER12_TRIGGER_PRESETS
 from simulation.presets.tier12_counting import TIER12_COUNTING_PRESETS
+from simulation.presets.tier11b import TIER11B_PRESETS
 from simulation.presets.tier11c import TIER11C_PRESETS
 from simulation.presets.tier11c_look_back import TIER11C_LOOK_BACK_PRESETS
 from simulation.presets.tier11d import TIER11D_PRESETS
@@ -131,6 +132,7 @@ ALL = (
     + TIER7_BILLIARDS_PRESETS
     + TIER8_BILLIARDS_PRESETS
     + TIER7_UNIVERSE_PRESETS
+    + TIER11B_PRESETS
     + TIER11C_PRESETS
     + TIER11C_LOOK_BACK_PRESETS
     + TIER11D_PRESETS
