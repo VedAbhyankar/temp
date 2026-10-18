@@ -128,9 +128,9 @@ chapters of the book (the book session's, relayed).
 
 | Tier | Engine (tool findings on main) | Opus audit | Fix sprints | Other layers |
 | --- | --- | --- | --- | --- |
-| 0 | 60 | `docs/rigor/tier0_quantity_audit.md` | F1 to F12; F1, F2, F3, F12b merged; F12c in build | not begun |
-| 1 | 50 | `docs/rigor/tier1_vectors_audit.md` | 1 to 12; 5, 7, 8, 10 merged; 1 to 4 in build | not begun |
-| 2, 3, 4 | 31, 15, 27 | `docs/rigor/tier2_4_audit.md` | 1 to 17; 2 to 6 merged; 13 decided by items 78 and 89, 14 by item 79; 1 in the `enforce` form | not begun |
+| 0 | 60 | `docs/rigor/tier0_quantity_audit.md` | F1 to F12: all on main (F12c merged, checked 2026-10-19); P1 merged 2026-10-19 (`5f975aff`, the kinematics' soundness run holds on 300 boxes, no defect); open: F11 (kind 2: Q37, Q38 refuse valid inputs; the unified exponential module of section 5 of `elementary_functions_audit.md` is not yet on main), P2 to P16 (kinds 2 and 3) | not begun |
+| 1 | 50 | `docs/rigor/tier1_vectors_audit.md` | 1 to 7 and the G8 matrix sprints on main (checked 2026-10-19: 1 to 4, 5, 6, 7 in code); 8 to 10, 11, 12 not checked; Pass 1 P1 to P19 mostly on main; open: P12 (kind 2), P13, P19 | not begun |
+| 2, 3, 4 | 31, 15, 27 | `docs/rigor/tier2_4_audit.md` | 1 to 17: 1 to 6, 8 to 11, 13, 14 on main (checked 2026-10-19); open: 7 (registry, kind 2), 12 (the contact's model error, reverted once, kind 2), 15 (the bath's model error, kind 2), 16 (kind 2: the rocket's log sits in `simulation/`), 17 (kind 2); Pass 1 P5 partly done 2026-10-19 (`simulation/datasets/robins.py`: the deduced speed 1641 ft/s, least count; the ball and pendulum figures wait for the page images) | not begun |
 | 5 | 203 | `tier5_calculus_audit.md`, `tier5_lohner_audit.md`; pass 1 `tier5_pass.md` | S1 to S15, L1s to L8s; S2, S13 merged; P1 to P39 | not begun |
 | 6 | 75 | `docs/rigor/tier6_audit.md` | 1 to 12; 1, 4, 5 merged; D2 decided by item 82 | not begun |
 | 7 | 76 | `docs/rigor/tier7_audit.md` | 1 to 14; decided by items 89 to 91 | not begun |
@@ -167,6 +167,8 @@ chapters of the book (the book session's, relayed).
 
 The elementary functions are audited across every tier at once (`docs/rigor/elementary_functions_audit.md`, S1 to
 S24), and every mathematical operation is located in `docs/rigor/operators_inventory.md`.
+
+Rear lane, 2026-10-19 (window round 1, groups 0 | 1 | 2 to 4): the kind 1 findings reachable in these groups are closed (the Tier 0 quantity and calculator defects, the Tier 1 range fixes, the Tier 2 to 4 dimension and log checks), with two exceptions, the Robins record (P5, merged in part) and the Tier 4 preset's 500 m/s, 0.02 m/s below the record's range, which is a preset change awaiting its explainer. The window does not slide: group 0 still has sprints it can do (F11, P2 to P16).
 
 The order. Opus audits run in tier order into the free agent slots beside the mathematics fixes, since an audit only
 reads; each audit's fix sprints then wait for the mathematics they stand on (section 3, item 1) and run in tier order.
