@@ -279,6 +279,16 @@ def simultaneity():
     return svg(540, 446, "One flash, two lines of equal time", "".join(body))
 
 
+def barn_gap():
+    """The pole at γ = 2 and the barn 10 m long: (the pole's speed over c, √3/2; the time between the
+    two door-shuttings in the pole's frame, γ v (10 m)/c², by equation (lorentz-t), in seconds)."""
+    from engine.tier0_kinematics_scalar.quantity import sqrt
+
+    beta = sqrt(decimal("0.75", DIMENSIONLESS))
+    g = decimal("2", DIMENSIONLESS)
+    return beta, g * beta * decimal("10", METRE) / C
+
+
 # --- the twins ---------------------------------------------------------------------------------------
 
 

@@ -13,3 +13,4 @@ interlude-a-how-a-computer-adds
 20-optics
 21-temperature-and-pressure
 23-the-same-speed-for-everyone
+12-constraint-and-friction

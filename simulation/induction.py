@@ -607,19 +607,23 @@ class InductionMixin:
         coefficient = (field * length) * (field * length) / resistance
         system = self.induction()
         system.bars[name] = {"body": body_id, "coefficient": _drag_units(coefficient),
-                             "axis": _unit(axis)}  # fmt: skip
+                             "axis": _unit(axis), "length": length,
+                             "start": self.get_object(body_id).particle.x}  # fmt: skip
         system.changed()
 
-    def add_copper_tube(self, name, magnet, inner, outer, conductivity=None, axis=None):
+    def add_copper_tube(self, name, magnet, inner, outer, conductivity=None, axis=None, extent=None):
         """A tube round a magnet's line of travel: its eddy rings brake the magnet with -k v, k
-        from the ring stack (A11.29, A11.30)."""
+        from the ring stack (A11.29, A11.30). extent, (bottom, top) along the axis in metres, is for
+        drawing alone: the brake is the long tube's at every place, its ends left out (A11.29)."""
         system = self.induction()
         sigma = Quantity(58e6, eddy.SIEMENS_PER_METRE) if conductivity is None else conductivity
         moment = system.magnets[magnet]["moment"]
         size = abs(moment) if not isinstance(moment, Vector) else moment.magnitude()
         coefficient = eddy.TubeOfRings(inner, outer, sigma).drag_coefficient(size)
+        carrier = self.get_object(system.magnets[magnet]["carrier"])
         system.tubes[name] = {"magnet": magnet, "coefficient": coefficient, "inner": inner,
-                              "outer": outer, "axis": _unit(axis)}  # fmt: skip
+                              "outer": outer, "axis": _unit(axis), "extent": extent,
+                              "start": carrier.particle.x}  # fmt: skip
         return coefficient
 
     def set_induction(self, on):
@@ -676,6 +680,54 @@ def rows(scene):
             row["charge"] = record.charge
         found.append(row)
     return found
+
+
+def _values(place):
+    """A place's midpoint components in metres, as a list: one on a line, two in a plane, three in space."""
+    if isinstance(place, Vector):
+        return [c.value for c in place]
+    return [place.value]
+
+
+def _frame(record, axes):
+    """The ring's two unit vectors in its plane, e1 x e2 along its axis, as plain numbers (A11.30); none on a line,
+    where the ring is drawn edge-on. In a plane a ring without an axis lies in the plane, its normal +z (flux.ring_frame)."""
+    if axes == 1:
+        return None
+    normal = record.axis if record.axis is not None else Vector(Quantity(0.0), Quantity(0.0))
+    _, e1, e2 = flux.ring_frame(normal)
+    return [[c.value for c in e1], [c.value for c in e2]]
+
+
+def drawing(scene):
+    """What the sandbox draws of the induction system, as plain numbers (A11.30): each ring's centre, radius, axis
+    and current, each pipe's walls and extent, each bar's rails. The views draw them and compute nothing."""
+    if not any(s.kind == Induction.kind for s in scene.systems()):
+        return {"rings": [], "tubes": [], "bars": []}
+    system = scene.induction()
+    states = system._states()
+    rings = []
+    for name, record in system.rings.items():
+        if record.lumped:
+            continue  # a lumped coil has no shape (A11.28)
+        centre, _ = system._ring_place(record, states)
+        axis = None if record.axis is None else [c.value for c in record.axis]
+        rings.append({"name": name, "centre": _values(centre), "radius": record.ring.radius.value, "axis": axis,
+                      "frame": _frame(record, scene.axes), "current": record.ring.current.value,
+                      "turns": record.turns})  # fmt: skip
+    tubes = []
+    for name, tube in system.tubes.items():
+        carrier = scene.get_object(system.magnets[tube["magnet"]]["carrier"])
+        axis = None if tube["axis"] is None else [c.value for c in tube["axis"]]
+        extent = None if tube["extent"] is None else [tube["extent"][0].value, tube["extent"][1].value]
+        tubes.append({"name": name, "inner": tube["inner"].value, "outer": tube["outer"].value, "axis": axis,
+                      "extent": extent, "start": _values(tube["start"]), "magnet": _values(carrier.particle.x)})  # fmt: skip
+    bars = []
+    for name, bar in system.bars.items():
+        body = scene.get_object(bar["body"])
+        bars.append({"name": name, "place": _values(body.particle.x), "start": _values(bar["start"]),
+                     "length": bar["length"].value})
+    return {"rings": rings, "tubes": tubes, "bars": bars}
 
 
 def report_lines(scene, name):

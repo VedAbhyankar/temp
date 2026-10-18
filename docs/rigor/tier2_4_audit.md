@@ -645,6 +645,8 @@ count, and adds `ROBINS_PENDULUM_1742` reading it, beside the present preset, ke
 `historical_presets.md:100` keeps "approximate". The test: the preset's speed holds Robins's deduced speed within
 the record's σ. The review checks the page references.
 
+Done in part (2026-10-19, rigour sprint P5): `simulation/datasets/robins.py` records the one figure read, the speed 1641 feet in a second (500.177 m/s, least count half a foot per second), with its source and page marker, from two optical-character passes over the Internet Archive scan of the 1761 reprint. Open: the ball's and pendulum's masses, lengths and the chord, which the OCR garbles (`xV` of a pound; `71 4.` inches), read from the page images; the preset's 500 m/s lies 0.02 m/s below the record's range, so the preset's speed and explainer await the page-image reading and then a change of their own.
+
 ### Sprint P6: the work along a path, a named function (A3.2; owner notes 2026-10-07, item 6)
 
 The worker adds `work_along(forces, displacements)` to `engine/tier3_energy/energy.py`: the line integral over a run
