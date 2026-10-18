@@ -113,3 +113,65 @@ def test_the_step_with_its_bound_returns_the_float_state_and_the_bound_of_its_re
     assert len(state) == grid.n
     relative = bound / math.sqrt(sum(abs(p) ** 2 for p in psi))  # the amplitudes are about 10^4
     assert 0.0 < relative < 1e-13  # a few u per point, relative to the state's l2 norm
+
+
+def test_the_carried_radius_encloses_each_steps_error_against_the_exact_discrete_evolution():
+    # Nine points, four steps: the exact discrete evolution, in Fraction, from the same stored
+    # floats; after each step the float state lies within the carried l2 radius of it (A14a.2).
+    from engine.tier14a_waves_of_matter.schrodinger import evolve_bounded
+
+    points = 9
+    grid = Grid(-4.0 * NM, 1.0 * NM, points)
+    potential = [1e-23 * (j - 4) ** 2 for j in range(points)]
+    psi0 = [complex(math.exp(-((j - 4) ** 2) / 4.0), 0.3 * j) for j in range(points)]
+    e_max = 2.0 * HBAR.value**2 / (MASS * grid.dx**2)
+    dt = 2.0 * HBAR.value * 0.5 / e_max  # tau E_max = 0.5 with tau = dt / 2 hbar
+    diag, off = hamiltonian_bands(grid, potential, MASS)
+    tau = dt / (2.0 * HBAR.value)
+    lower = [_exact(1j * tau * off)] * points
+    upper = [_exact(1j * tau * off)] * points
+    left = [_exact(1.0 + 1j * tau * d) for d in diag]
+    right_diag = [_exact(1.0 - 1j * tau * d) for d in diag]
+    right_off = _exact(-1j * tau * off)
+    exact = [_exact(z) for z in psi0]
+    checked = 0
+    for k, state, radius in evolve_bounded(grid, psi0, potential, MASS, dt, 4):
+        if k == 0:
+            continue
+        rhs = []
+        for j in range(points):
+            total = _cmul(right_diag[j], exact[j])
+            if j > 0:
+                total = _cadd(total, _cmul(right_off, exact[j - 1]))
+            if j < points - 1:
+                total = _cadd(total, _cmul(right_off, exact[j + 1]))
+            rhs.append(total)
+        exact = _exact_thomas(lower, left, upper, rhs)
+        error_sq = sum(
+            (exact[j][0] - Fraction(state[j].real)) ** 2 + (exact[j][1] - Fraction(state[j].imag)) ** 2
+            for j in range(points)
+        )
+        assert error_sq <= Fraction(radius) ** 2
+        checked += 1
+    assert checked == 4
+
+
+def test_the_norm_of_a_packet_after_a_thousand_steps_has_a_range_holding_the_exact_norm():
+    # The discrete evolution keeps the exact norm, so the range of the float state's norm, widened
+    # by the carried radius, must hold the exact initial norm (A14a.1, A14a.2)
+    from engine.tier14a_waves_of_matter.observables import norm_range
+    from engine.tier14a_waves_of_matter.schrodinger import evolve_bounded
+
+    grid = Grid(-15.0 * NM, 0.15 * NM, 201)
+    potential = [1e-22 * (grid.position(j) / NM) ** 2 for j in range(grid.n)]
+    sigma = 1.0 * NM
+    norm = (2.0 * math.pi * sigma * sigma) ** -0.25
+    psi = [norm * math.exp(-(x * x) / (4.0 * sigma * sigma)) + 0j for x in grid.points()]
+    dt = 2.0 * MASS * sigma * sigma / HBAR.value / 400.0
+    last, radius = None, None
+    for _, last, radius in evolve_bounded(grid, psi, potential, MASS, dt, 1000):
+        pass
+    band = norm_range(grid, last, radius)
+    initial = sum(Fraction(z.real) ** 2 + Fraction(z.imag) ** 2 for z in psi) * Fraction(grid.dx)
+    assert Fraction(band.lower) ** 2 <= initial <= Fraction(band.upper) ** 2
+    assert band.upper - band.lower < 1e-8  # the rounding of 1000 steps, not the arithmetic of one
