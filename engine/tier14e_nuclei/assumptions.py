@@ -8,6 +8,7 @@ from engine.tier0_kinematics_scalar.assumptions import Assumption
 _PKG = "engine.tier14e_nuclei"
 _TESTS = "tests/test_tier14e_semf.py::"
 _ALPHA = "tests/test_tier14e_alpha.py::"
+_CHAINS = "tests/test_tier14e_chains.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -47,6 +48,30 @@ ASSUMPTIONS = (
             f"{_TESTS}test_the_formula_refuses_a_nucleus_below_a_16",
             f"{_TESTS}test_a_fit_over_a_nucleus_below_a_16_is_refused",
         ],
+    ),
+    Assumption(
+        "A14e.4",
+        "A decay chain is linear, with distinct constants: each member decays only to the next",
+        "The members 0 to k decay in a line, each with its own constant lambda_i > 0 to the next, the parent starting at "
+        "N_0(0) and the daughters at zero (Bateman 1910). Bateman's sum needs distinct lambdas: equal ones make it "
+        "singular, and are refused by name (chains._check). Transient equilibrium needs the daughter's constant above the "
+        "parent's (chains.transient_ratio). Branches are the chain's own, taken as the table prints them.",
+        [f"{_PKG}.chains.bateman", f"{_PKG}.chains._check", f"{_PKG}.chains.transient_ratio"],
+        [
+            f"{_CHAINS}test_equal_decay_constants_are_refused_by_name",
+            f"{_CHAINS}test_the_daughter_starts_from_nothing_and_grows_in_as_the_parent_decays",
+            f"{_CHAINS}test_the_bateman_solution_solves_the_chain_equations",
+        ],
+    ),
+    Assumption(
+        "A14e.5",
+        "The Bateman sum's rounding is reported as the sum of its terms' magnitudes times the unit roundoff",
+        "Each member's N_k(t) is a sum of exponentials whose terms may be large and cancel where the lambdas are close. "
+        "chains.rounding_estimate gives, per member, the magnitude of the sum of its terms times 2^-53, a labelled "
+        "estimate of the rounding (not a proven bound; the magnitudes are floats). The solution is checked against a "
+        "Runge-Kutta integration of the chain's equations, relative difference below 1e-12 for the radon chain over 40 days.",
+        [f"{_PKG}.chains.rounding_estimate", f"{_PKG}.chains._member"],
+        [f"{_CHAINS}test_the_bateman_solution_matches_a_runge_kutta_integration_of_the_radon_chain"],
     ),
 )
 
