@@ -6,7 +6,7 @@ An electron packet, a Gaussian of width sigma_0 = 1.000 nm at rest, is left to i
 
 ### The calculator's answer
 
-A free Gaussian spreads as sigma(t) = sigma_0 sqrt(1 + (hbar t / 2 m sigma_0^2)^2) (A14a.3). The spreading time t_s = 2 m sigma_0^2 / hbar is 1.7276 × 10⁻¹⁴ s, 17.3 fs, so at one spreading time the width is sigma_0 sqrt 2 = 1.41421 nm, and at two it is sigma_0 sqrt 5 = 2.23607 nm.
+A free Gaussian spreads as sigma(t) = sigma_0 sqrt(1 + (hbar t / 2 m sigma_0^2)^2) (A14a.2 for the evolution, A14a.1 for the norm). The spreading time t_s = 2 m sigma_0^2 / hbar is 1.7276 × 10⁻¹⁴ s, 17.3 fs, so at one spreading time the width is sigma_0 sqrt 2 = 1.41421 nm, and at two it is sigma_0 sqrt 5 = 2.23607 nm.
 
 ### In the scene
 
