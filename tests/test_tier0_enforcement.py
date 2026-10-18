@@ -172,3 +172,44 @@ def test_decide_agrees_with_the_exact_members_of_boxes_on_a_small_grid():
                 assert answer is UNDECIDED, where
             answers[answer if answer is not UNDECIDED else "undecided"] += 1
     assert all(count > 100 for count in answers.values())
+
+
+def test_the_refusals_of_the_calculator_and_the_steps_name_their_ids():
+    """Each refusal converted to enforce (A0.11 in the calculator, A0.17 in the two steps) raises
+    with its id on the exception: a range that may be zero, a discriminant that may be negative,
+    a step that is not surely forward, and a step whose dt the ranges leave open."""
+    from engine.tier0_kinematics_scalar import closed_form, rate_law
+    from engine.tier0_kinematics_scalar.particle import Particle1D
+    from engine.tier0_kinematics_scalar.quantity import (
+        METRE,
+        METRE_PER_SECOND,
+        METRE_PER_SECOND_SQUARED,
+        SECOND,
+        Quantity,
+    )
+
+    may_be_zero = Quantity(0.0, METRE_PER_SECOND_SQUARED, radius=1.0)
+    start_v = Quantity(0.0, METRE_PER_SECOND)
+    with pytest.raises(IndeterminateError) as found:  # A0.11: the divisor a
+        closed_form.time_at_velocity(start_v, may_be_zero, Quantity(1.0, METRE_PER_SECOND))
+    assert "A0.11" in found.value.assumption_ids
+
+    # the discriminant q^2 - 4 p r, with r = x0 - x in [-0.5, 0.5] m, is open in sign
+    with pytest.raises(IndeterminateError) as found:  # A0.11: the discriminant
+        closed_form.times_at_position(Quantity(0.0, METRE, radius=0.5), start_v,
+                                      Quantity(-9.8, METRE_PER_SECOND_SQUARED), Quantity(0.0, METRE))
+    assert "A0.11" in found.value.assumption_ids
+
+    ball = Particle1D(x=Quantity(20.0, METRE), v=Quantity(0.0, METRE_PER_SECOND),
+                      a=Quantity(-9.8, METRE_PER_SECOND_SQUARED))
+    with pytest.raises(ValueError) as found:  # A0.17: surely backward
+        ball.step(Quantity(-0.001, SECOND))
+    assert found.value.assumption_ids == ("A0.17",)
+    with pytest.raises(IndeterminateError) as found:  # A0.17 with dt that may be backward
+        ball.step(Quantity(0.001, SECOND, radius=0.002))
+    assert found.value.assumption_ids == ("A0.17", "A0.11")
+
+    walker = rate_law.RateParticle1D(Quantity(1.0, METRE), rate_law.PER_SECOND * 0.5)
+    with pytest.raises(ValueError) as found:  # A0.17 in the rate law
+        walker.step(Quantity(-0.001, SECOND))
+    assert found.value.assumption_ids == ("A0.17",)

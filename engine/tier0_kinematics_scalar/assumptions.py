@@ -281,8 +281,9 @@ ASSUMPTIONS = (
         "A0.17",
         "Time steps forward",
         "A time step must be surely positive: zero, negative, or possibly either, is refused.",
-        [f"{_PARTICLE}.step"],
-        [f"{_MOTION}test_time_only_steps_forward"],
+        [f"{_PARTICLE}.step", f"{_ENGINE}.rate_law.RateParticle1D.step"],
+        [f"{_MOTION}test_time_only_steps_forward",
+         "tests/test_tier0_enforcement.py::test_the_refusals_of_the_calculator_and_the_steps_name_their_ids"],  # fmt: skip
     ),
     Assumption(
         "A0.18",

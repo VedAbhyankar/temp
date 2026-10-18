@@ -66,8 +66,9 @@ TOLERANCE_NAME = re.compile(
 ASSUMPTION_ID = re.compile(r"\bA\d+[a-z]?\.\d+\b")
 # R3: calls whose integer arguments are counts or indices, which are not figures.
 COUNT_CALLS = frozenset({"range", "len", "enumerate", "combinations", "permutations"})
-# R4: a call whose name starts with one of these enforces an assumption.
-ENFORCING_PREFIXES = ("require", "check", "refuse")  # the whole name, or the word before an underscore
+# R4: a call whose name starts with one of these enforces an assumption. `enforce` is the one check
+# every refusal goes through (engine/tier0_kinematics_scalar/enforcement.py, A0.49).
+ENFORCING_PREFIXES = ("require", "check", "refuse", "enforce")  # the whole name, or the word before an underscore
 # R5: the names of the operations the theory uses, and the word forms that count as one of them.
 DUPLICATE_WORDS = frozenset(
     "dft fft fourier gradient divergence laplacian curl simpson trapezoid quadrature integrate newton bisect "
@@ -187,7 +188,7 @@ def own_nodes(node):
 
 
 def is_enforcing_call(node):
-    """True for a call named require, check or refuse, or starting with one of them and an underscore."""
+    """True for a call named require, check, refuse or enforce, or starting with one of them and an underscore."""
     name = call_name(node)
     return any(name == prefix or name.startswith(prefix + "_") for prefix in ENFORCING_PREFIXES)
 
@@ -507,7 +508,7 @@ def r4_citations(src):
     """R4, assumptions, per file.
 
     Flags each comment that cites an assumption id (A<tier>.<n>, such as A3.12) when no raise, assert, or call
-    named require, check or refuse (or starting with one of them and an underscore) on its own line or the next
+    named require, check, refuse or enforce (or starting with one of them and an underscore) on its own line or the next
     line names that id in the message of its failure: in the raised exception's strings, the assert's message,
     the call's string arguments, or the raises of the module's function of that name. An exception that does not
     name the assumption it enforces does not count (docs/plans/rigor_sweep.md, section 1, rule 6).
@@ -524,7 +525,7 @@ def r4_citations(src):
                     "R4",
                     src,
                     line,
-                    f"cites {', '.join(missing)}, but no raise, assert or require, check or refuse call on this "
+                    f"cites {', '.join(missing)}, but no raise, assert or require, check, refuse or enforce call on this "
                     "line or the next names it in its failure",
                 )
             )
@@ -569,7 +570,7 @@ def r4_registry(sources):
             src,
             line,
             f"id {ident} has no enforcing citation: no other file in engine/ or simulation/ cites it on a line "
-            "whose raise, assert or require, check or refuse call names it in its failure",
+            "whose raise, assert or require, check, refuse or enforce call names it in its failure",
         )
         for ident, src, line in registered
         if ident not in enforced
