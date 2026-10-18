@@ -6,11 +6,12 @@ The deflection of starlight at the limb is the preset [SUN_BENDS_LIGHT](preset:S
 
 Tier 15b's geodesics have no null orbit. The only value the engine could state for a ray grazing
 the Sun was Soldner's (1801): a massive particle at speed c under Newton's law, 2GM/(c² b) =
-0.8756 arcseconds at b = R_sun = 6.957 × 10^8 m. Measured values: Sobral 1.98 ± 0.12 and Príncipe
-1.61 ± 0.30 arcseconds (Dyson, Eddington and Davidson, Phil. Trans. R. Soc. A 220, 291, 1920,
+0.8756 arcseconds at b = R_sun = 6.957 × 10^8 m. Measured values: Sobral 1.98 and Príncipe 1.61
+arcseconds, with probable errors of 0.12 and 0.30, standard uncertainties 0.178 and 0.445 by σ = PE/0.6745
+(Dyson, Eddington and Davidson, Phil. Trans. R. Soc. A 220, 291, 1920, section 39, p. 331, read 2026-10-18;
 DOI 10.1098/rsta.1920.0009); VLBI, γ = 0.99983 ± 0.00045 (Lambert and
 Le Poncin-Lafitte, A&A 499, 331, 2009, DOI 10.1051/0004-6361/200911714). Soldner disagrees with
-Sobral and VLBI beyond 5σ; it agrees with Príncipe at 2.5σ, so that plate alone does not exclude it.
+Sobral (6.2σ) and VLBI beyond 5σ; it agrees with Príncipe at 1.7σ, so that plate alone does not exclude it.
 
 ## The null orbit
 
