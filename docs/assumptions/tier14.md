@@ -14,6 +14,7 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A14a.9 | 14a | engine | An operator acts on states of its own size | - |
 | A14a.10 | 14a | engine | A spectrum is taken for a Hermitian operator, by exact inertia | - |
 | A14a.11 | 14a | engine | The evolution's exponent is dimensionless | - |
+| A14a.12 | 14a | engine | A transform's length is a power of two | - |
 | A14b.1 | 14b | engine | The electron is non-relativistic | - |
 | A14b.2 | 14b | engine | The proton is a point at the origin, infinitely heavy in the radial solve | - |
 | A14b.3 | 14b | engine | No spin and no fine structure: the Schrodinger levels are the whole of the lines | - |
