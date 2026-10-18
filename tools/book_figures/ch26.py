@@ -170,7 +170,7 @@ def plunge_points():
     """(x, proper time σ, coordinate time t̂) at a run of stopping radii, released at 2.9 rₛ with
     λ = 2.99, RK4 in σ at the step 10⁻³ (the explainer's 10⁻⁴ moves σ in its seventh digit)."""
     out = [(2.9, 0.0, 0.0)]
-    for stop in (2.5, 2.0, 1.6, 1.3, 1.15, 1.08, 1.04, 1.02, 1.01, 1.005, 1.002, 1.001):
+    for stop in (2.88, 2.85, 2.8, 2.7, 2.6, 2.5, 2.4, 2.2, 2.0, 1.8, 1.6, 1.4, 1.3, 1.2, 1.15, 1.1, 1.08, 1.06, 1.04, 1.03, 1.02, 1.01, 1.005, 1.002, 1.001):
         run = plunge.plunge(2.9, 2.99, x_stop=stop, h=1e-3)
         out.append((stop, run["sigma"], run["t"]))
     return tuple(out)
@@ -218,7 +218,7 @@ def budget():
     """Mercury's perihelion advance after the precession: each planet's share as Clemence computed it,
     the residual, and Einstein's 42.98, arcseconds a century, on one axis."""
     rows = list(PLANET_SHARES[:5]) + [("residual", residual().value.value, residual().sigma.value)]
-    frame = Frame(150, 20, 440, 230, (0.0, 300.0), (0.0, float(len(rows))))
+    frame = Frame(150, 20, 440, 250, (0.0, 300.0), (-0.7, float(len(rows))))
     body = [frame.axes(ticks(0, 300, 50), [], xlabel="arcseconds a century")]
     for k, (name, value, sigma) in enumerate(rows):
         y0, y1 = len(rows) - k - 0.2, len(rows) - k - 0.8
@@ -228,12 +228,9 @@ def budget():
         shown = f"{value:.3f}" if name != "residual" else f"{value:.2f} ± {sigma:.2f}"
         body.append(text(frame.x(value) + 6, frame.y((y0 + y1) / 2) + 4, shown, "start", ink, 10))
     run = century_run()[0]
-    yr = frame.y(0.5)
-    body.append(segment(frame.x(run), yr - 18, frame.x(run), yr + 18, "#17734a", 2.2))
-    body.append(text(frame.x(run) + 4, yr + 30, f"Schwarzschild orbit {run:.2f}", "start", "#17734a", 10))
-    body.append(text(frame.left + frame.width, 34, "Mars, Uranus, Neptune: 2.72 together",
-                     "end", "ink-3", 10))
-    return svg(640, 300, "Mercury's perihelion advance a century: the planets' shares and the residual",
+    body.append(segment(frame.x(run), frame.y(0.85), frame.x(run), frame.y(-0.3), "#17734a", 2.2))
+    body.append(text(frame.x(run) + 6, frame.y(-0.35), f"Schwarzschild orbit, {run:.2f}", "start", "#17734a", 10))
+    return svg(640, 320, "Mercury's perihelion advance a century: the planets' shares and the residual",
                "".join(body))
 
 
