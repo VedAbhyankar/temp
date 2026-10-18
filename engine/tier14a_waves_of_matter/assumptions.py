@@ -16,6 +16,7 @@ _DIFFRACTION = "tests/test_tier14a_diffraction.py::"
 _DISC = "tests/test_tier14a_complex_disc.py::"
 _LINEAR = "tests/test_tier14a_linear_algebra.py::"
 _OPERATORS = "tests/test_tier14a_operators.py::"
+_SOLVE = "tests/test_tier14a_solve.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -41,9 +42,12 @@ ASSUMPTIONS = (
         "count of operations, is refused.",
         [
             f"{_PKG}.schrodinger",
+            f"{_PKG}.schrodinger.solve_shifted",
             f"{_PKG}.errors.norm_budget",
         ],
         [
+            f"{_SOLVE}test_the_float_solve_with_its_residual_bound_encloses_the_exact_rational_step",
+            f"{_SOLVE}test_the_solve_refuses_a_matrix_that_is_not_i_plus_i_times_a_real_symmetric_one",
             f"{_EVOLUTION}test_the_thomas_solve_matches_gaussian_elimination_on_a_random_system",
             f"{_EVOLUTION}test_explicit_euler_breaks_the_budget_in_its_first_step",
         ],

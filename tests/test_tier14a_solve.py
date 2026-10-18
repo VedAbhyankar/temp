@@ -90,7 +90,7 @@ def test_the_float_solve_with_its_residual_bound_encloses_the_exact_rational_ste
     error_sq = sum((exact[j][0] - Fraction(x_float[j].real)) ** 2 + (exact[j][1] - Fraction(x_float[j].imag)) ** 2
                    for j in range(len(right)))
     assert error_sq <= Fraction(bound) ** 2  # the l2 error lies within the bound (A14a.2)
-    assert bound < 1e-10  # a few u on each of the 99 entries, not a loose number
+    assert bound < 1e-10  # a few u on each of the 99 entries, a tight figure
 
 
 def test_the_solve_refuses_a_matrix_that_is_not_i_plus_i_times_a_real_symmetric_one():
@@ -111,4 +111,5 @@ def test_the_step_with_its_bound_returns_the_float_state_and_the_bound_of_its_re
     dt = 2.0 * MASS * sigma * sigma / HBAR.value / 400.0
     state, bound = crank_nicolson_step_with_bound(grid, psi, potential, MASS, dt)
     assert len(state) == grid.n
-    assert 0.0 < bound < 1e-12
+    relative = bound / math.sqrt(sum(abs(p) ** 2 for p in psi))  # the amplitudes are about 10^4
+    assert 0.0 < relative < 1e-13  # a few u per point, relative to the state's l2 norm

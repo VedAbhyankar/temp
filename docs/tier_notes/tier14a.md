@@ -239,6 +239,7 @@ What this slice does not do. The solve, the grid and the readings of `observable
 1. Complex discs (M1, 2026-10-19, `docs/plans/phase_a_rest.md`, row M1). Adds `ComplexDisc`, `add`, `subtract`, `negate`, `multiply`, `conjugate`, `squared_modulus`, `norm_squared`, `norm_range`, `modulus`, `reciprocal`, `divide`, `exponential` and `expi`, and registers A14a.7. No existing function changed: the solver, the grid and the readings of `observables.py` still take Python's `complex`. Their switch to discs is the audit's Sprints 5 and 6, which need the disc vector of M2.
 2. Complex vectors (M2, sprint three, 2026-10-19). Adds `ComplexVector`, `add_vectors`, `scale_vector`, `inner` and `norm_range`, and registers A14a.8 (states of one space are added). No existing function changed.
 3. Operators (M2, sprint four, 2026-10-19). Adds `Operator`, `apply`, `product`, `add_operators`, `subtract_operators`, `commutator`, `adjoint`, `tensor`, `is_hermitian`, `expectation` and `negated`, and registers A14a.9 (an operator acts on states of its own size). No existing function changed.
+4. The solve with a proven error (audit 14a Sprint 5, 2026-10-19). Adds `solve_shifted` and `crank_nicolson_step_with_bound` in `schrodinger.py`, and adds `solve_shifted` and two of its tests to the enforcers and tests of A14a.2. No existing function changed.
 
 ## Complex vectors (M2)
 
@@ -271,6 +272,28 @@ Expectation. ⟨u, A u⟩ is `inner(u, apply(A, u))`. For a Hermitian A and exac
 Checks, with known answers: σ_x σ_y − σ_y σ_x = 2i σ_z holds entry by entry with radius 0 (the Pauli matrices as discs of exact numbers, as tests test_the_pauli_matrices… states); σ² = 1 exactly; the tensor product σ_x ⊗ σ_z has the Kronecker entries; ⟨↑, σ_z ↑⟩ = 1 exactly. Random 3 × 3 and 4 × 4 products and actions of discs of radius up to 0.2 hold the exact products of sampled points, in Fraction.
 
 What this slice leaves out. The spectrum of a Hermitian matrix with the Weyl and Bauer–Fike bounds, and exp(−iHt/ħ) with its proven bound (the rest of M2, item 2 of `mathematics_advanced.md`); the Pauli matrices of 14c, which remain tuples of tuples until 14c's own re-opening; and the groups and gauge links (M2.4, M2.6), which 16c and 17c build.
+
+## The solve with a proven error (audit 14a, Sprint 5)
+
+`solve_shifted(lower, diag, upper, rhs)` in `engine/tier14a_waves_of_matter/schrodinger.py` solves (I + iH) x = b for a real symmetric H, with the Thomas sweep in binary64, and returns the floats with a bound on their l2 error. The residual b − A x̂ is formed in discs, so the bound holds for every b the right side's discs enclose.
+
+Proof. Take A with its stored band numbers as exact. For H real and symmetric and any y, ⟨y, Hy⟩ is real, so Re⟨y, Ay⟩ = |y|², and by Cauchy–Schwarz |Ay| |y| ≥ |y|², so ‖A⁻¹‖₂ ≤ 1. Then x − x̂ = A⁻¹(b − Ax̂), so ‖x − x̂‖₂ ≤ ‖b − Ax̂‖₂. The residual's discs enclose b − Ax̂ for every b in the right side, and their moduli (`modulus`, the triangle inequality) give |r_i| ≤ the upper end of the modulus range, whose squares' sum (Quantity's sum and sqrt, A0.8) bounds ‖r‖₂. The Thomas sweep's own rounding is not added: it is part of x̂, and the residual sees it. The precondition, checked on the bands, is A = I + iH: a unit real diagonal, imaginary off-diagonals equal across each pair (A14a.2, enforced with `lift=PRECONDITION`). A matrix outside that form is refused, since the sign of Re⟨y, Ay⟩ is what the bound uses.
+
+Crank–Nicolson with its bound. `crank_nicolson_step_with_bound` forms (I − iτH)ψ in discs, solves by `solve_shifted`, and returns the floats with the step's bound.
+
+Propagation over steps. The error of the computed state is not carried per component: a per-component disc would multiply each step's row sums and grow without bound. Write x̂_{k+1} = A⁻¹B x̂_k + A⁻¹ρ_k, with B = I − iτH and ρ_k the residual. The Cayley factor A⁻¹B is unitary for H real and symmetric (section 4.1 of the audit), so ‖A⁻¹B e‖₂ = ‖e‖₂. Hence the error after k steps is at most the sum of the k step bounds, an ℓ² radius carried on the float state. The next slice carries it through `evolve`.
+
+Checks, with the exact rational step solved in Fraction on the same stored band numbers (`test_tier14a_solve.py`):
+
+- 99 points, τE_max = 25: the bound is 3.3 × 10⁻¹⁴ and the measured ℓ² error 9.2 × 10⁻¹⁶ (the bound is 36 times the error).
+- 509 points, τE_max = 25: the bound is 3.2 × 10⁻¹⁴ and the error 1.3 × 10⁻¹⁵ (24 times).
+- 99 points, τE_max = 0.4: the bound is 2.9 × 10⁻¹⁵ and the error 4.7 × 10⁻¹⁶ (6 times).
+
+The bound is the residual's, a sound figure and a loose one: it is the l2 norm of a residual of a few u per entry, not the solve's true error.
+
+What this slice does not prove. The bands themselves are rounded floats, so the true H differs from the H̃ in the bound by the rounding of the bands; the audit's ‖E‖₂ of section 4.2 is that difference, and it stays a labelled estimate (the packet's drift in the presets, below the budget).
+
+`crank_nicolson_step` (the float step) and `thomas_solve` stay as they were, since the existing tests use them; `crank_nicolson_step_with_bound` is the step with the bound.
 
 ## What this slice leaves out
 

@@ -12,6 +12,10 @@ whose drift exceeds the counted budget (errors.norm_budget).
 Derivation: docs/tier_notes/tier14a.md, "Crank-Nicolson, and why it keeps the norm".
 """
 
+from engine.tier0_kinematics_scalar.enforcement import PRECONDITION, enforce
+from engine.tier0_kinematics_scalar.quantity import Quantity, sqrt
+from engine.tier14a_waves_of_matter.complex_disc import ComplexDisc, add, modulus, multiply, subtract
+from engine.tier14a_waves_of_matter.complex_vector import ComplexVector
 from engine.tier14a_waves_of_matter.constants import HBAR
 from engine.tier14a_waves_of_matter.errors import norm_budget
 from engine.tier14a_waves_of_matter.grid import hamiltonian, hamiltonian_bands
@@ -83,3 +87,87 @@ def evolve(grid, psi, potential, mass, dt, steps):
             )
         norm = new_norm
         yield k, psi
+
+
+def _disc(value):
+    """A complex binary64 number as an exact disc."""
+    return ComplexDisc(value.real, value.imag)
+
+
+def solve_shifted(lower, diag, upper, rhs):
+    """The x of (I + i H) x = b, with H real and symmetric, by the Thomas algorithm in binary64,
+    and the bound on its error from the residual b - A x computed in discs (A14a.2).
+
+    lower, diag, upper: the bands of A = I + i H (lower[i] = A[i][i-1], upper[i] = A[i][i+1]),
+    checked to have this form; rhs: a ComplexVector of discs enclosing b.
+
+    Returns (x, bound): x the floats, and bound the upper end of the l2 norm of the residual's
+    discs, sqrt(sum_i |r_i|^2) with |r_i| the modulus range of the residual's disc (modulus).
+
+    Proof. Let A be the matrix taken with the stored band numbers as exact, and let b lie in the
+    discs of rhs. Then x - x̂ = A^(-1) (b - A x̂). For H real and symmetric and y in C^n,
+    Re <y, A y> = |y|^2, since <y, H y> is real; so |A y| |y| >= |y|^2 and ||A^(-1)||_2 <= 1.
+    Hence ||x - x̂||_2 <= ||b - A x̂||_2, and the residual's discs enclose b - A x̂ for every b in
+    rhs, so their l2 upper end bounds the error for every exact b in the discs. The residual is
+    computed with multiply and subtract, so each disc encloses its exact entry (complex_disc).
+    The Thomas sweep's own rounding is not in the bound: it is part of x̂ and the residual sees it.
+
+    The precondition is that A = I + i H: a real unit diagonal, lower and upper bands that are
+    imaginary and equal across each pair (A14a.2). A refused matrix would lift the bound's proof.
+    """
+    n = len(diag)
+    symmetric = (
+        all(d.real == 1.0 for d in diag)
+        and all(z.real == 0.0 for z in lower[1:])
+        and all(z.real == 0.0 for z in upper[:-1])
+        and all(lower[i].imag == upper[i - 1].imag for i in range(1, n))
+    )
+    enforce(
+        "A14a.2",
+        symmetric,
+        "the matrix is I + i H with H real and symmetric",
+        ValueError,
+        lift=PRECONDITION,
+    )
+    x = thomas_solve(lower, diag, upper, [z.centre for z in rhs])
+    xd = [_disc(z) for z in x]
+    squares = None
+    for i in range(n):
+        total = multiply(_disc(diag[i]), xd[i])
+        if i > 0:
+            total = add(total, multiply(_disc(lower[i]), xd[i - 1]))
+        if i < n - 1:
+            total = add(total, multiply(_disc(upper[i]), xd[i + 1]))
+        residual = subtract(rhs[i], total)
+        m = modulus(residual)
+        square = m * m
+        squares = square if squares is None else squares + square
+    return x, sqrt(squares).upper
+
+
+def crank_nicolson_step_with_bound(grid, psi, potential, mass, dt):
+    """The wave function dt later, as floats, with the bound on its error against the exact
+    discrete step (A14a.2): the right side (1 - i tau H) psi is formed in discs, and the solve of
+    solve_shifted gives the bound.
+
+    Returns (psi', bound): the floats and the l2 bound on the step's error, for one step.
+    The error of k steps is bounded by the sum of the k bounds, since the exact step is
+    unitary: each step adds its own bound to the error of the state it starts from.
+    """
+    diag, off = hamiltonian_bands(grid, potential, mass)
+    tau = dt / (2.0 * HBAR.value)
+    n = grid.n
+    lower = [1j * tau * off] * n
+    upper = [1j * tau * off] * n
+    left = [1.0 + 1j * tau * d for d in diag]
+    right_diag = [1.0 - 1j * tau * d for d in diag]
+    right_off = -1j * tau * off
+    rhs = []
+    for j in range(n):
+        total = multiply(_disc(right_diag[j]), _disc(psi[j]))
+        if j > 0:
+            total = add(total, multiply(_disc(right_off), _disc(psi[j - 1])))
+        if j < n - 1:
+            total = add(total, multiply(_disc(right_off), _disc(psi[j + 1])))
+        rhs.append(total)
+    return solve_shifted(lower, left, upper, ComplexVector(rhs))
