@@ -56,11 +56,13 @@ The memoir prints no uncertainty. Half a unit of the last digit, ±0.5° on 575�
 
 ### The null test: a shell with nothing inside
 
-The law's sharpest test is a null one. Inside a uniformly charged shell the field is exactly zero when, and only when, the force falls as $1/r^2$. Take a force $1/r^(2+\delta). A$ point charge's potential is then $k q r^(-(1+\delta))/(1 + \delta)$. Integrating over a shell of radius R and charge Q, ring by ring, the potential at a distance r < R from the centre is
+The law's sharpest test is a null one. Inside a uniformly charged shell the field is exactly zero when, and only when, the force falls as $1/r^2$. Take a force $1/r^{2+\delta}$. A point charge's potential is then $k q r^{-(1+\delta)}/(1 + \delta)$. Integrating over a shell of radius R and charge Q, ring by ring, the potential at a distance r < R from the centre is
 
-    φ(r) = k Q [(R + r)^(1−δ) − (R − r)^(1−δ)] / (2 R r (1 + δ)(1 − δ)).
+$$
+\phi(r) = k Q [(R + r)^{1-\delta} - (R - r)^{1-\delta}] / (2 R r (1 + \delta)(1 - \delta)).
+$$
 
-At $\delta  = 0$ the bracket is 2r and $\phi  = k Q/R$ everywhere inside: no field. For a small $\delta$, expand $(R \pm  r)^(1-\delta) = (R \pm  r)(1 - \delta  \ln (R \pm  r))$ to first order. With $x = r/R$ and
+At $\delta  = 0$ the bracket is 2r and $\phi  = k Q/R$ everywhere inside: no field. For a small $\delta$, expand $(R \pm  r)^{1-\delta} = (R \pm  r)(1 - \delta  \ln (R \pm  r))$ to first order. With $x = r/R$ and
 
 $$
 g(x) = (1 + x) \ln (1 + x) - (1 - x) \ln (1 - x),
@@ -97,7 +99,7 @@ and the closed form, differentiated numerically at $\delta  = 2 \times  10^{-9}$
 
 [No field inside a charged shell](preset:CAVENDISHS_SHELL) puts a test charge of +1 nC at R/2 inside a shell of $+1 \mu{}C$ and radius 0.1 m. It reads a force of (0, 0) N and stays at rest for 1 s. Its evidence rows set $\delta  = 0$ beside the three bounds, each "allowed". [A universe where the force falls as $1/r^2.02$](preset:COULOMB_EXPONENT_BENT) bends the exponent to Cavendish's bound (A11.18). The scene's bent law is $k q (r_0/r)^\delta /r^2, r_0 = 1 \mathrm{m}$, so the field at R/2 is $3.956 \times  10^{-3} \times  k Q/R^2 \times  (r_0/R)^\delta  = 3.956 \times  10^{-3} \times  8.98755 \times  10^5 \mathrm{V}/\mathrm{m} \times  1.04713 = 3722.9 \mathrm{V}/\mathrm{m}$. The sandbox reads a push of $3.72295 \mu{}N$ inward, and the probe has moved to 4.81544 cm at 1 s. The evidence rows read "allowed" by Cavendish's bound, at the bound, and "excluded" by Maxwell's (432 times past it) and by Plimpton and Lawton's $(10^7$ times). Cavendish's apparatus would have found charge on his inner sphere in such a universe.
 
-$\delta  = 0$ has a deeper reading. A photon of mass $m_\gamma$ would make the potential $e^(-r/\lambda)/r, \lambda  = \hbar /(m_\gamma  c)$, and the solar wind's magnetic field out to Pluto bounds $m_\gamma$ below $10^{-18} \mathrm{eV}, \lambda$ above 1.3 AU (D11a.6, a claim of the Particle Data Group's listing, its source to read). No scene the engine holds sees a departure.
+$\delta  = 0$ has a deeper reading. A photon of mass $m_\gamma$ would make the potential $e^{-r/\lambda}/r, \lambda  = \hbar /(m_\gamma  c)$, and the solar wind's magnetic field out to Pluto bounds $m_\gamma$ below $10^{-18} \mathrm{eV}, \lambda$ above 1.3 AU (D11a.6, a claim of the Particle Data Group's listing, its source to read). No scene the engine holds sees a departure.
 
 ### Gravitation's twin
 
@@ -180,7 +182,7 @@ $$
 
 and the period $2\pi  m/(q B) = 65.5945$ ns, the same at every speed. That is why Lawrence's cyclotron could kick a proton across one gap at a fixed frequency.
 
-[A magnetic force with a part along v](preset:MAGNETIC_FORCE_DOES_WORK) gives the force 1% of its size along v (A11.18). The speed then grows as $\mathrm{d}v/\mathrm{d}t = 0.01 \Omega  v$, by $e^(0.01 \Omega  t)$: after two turns the proton moves at $1.13404 \times  10^6 \mathrm{m}/\mathrm{s}$, the calculator's $e^0.125799 = 1.13405$ times its start, and its energy has grown from $8.36311 \times  10^{-16} \mathrm{J}$ to $1.07554 \times  10^{-15} \mathrm{J}$. The Laws table reads energy not promised and names the cause.
+[A magnetic force with a part along v](preset:MAGNETIC_FORCE_DOES_WORK) gives the force 1% of its size along v (A11.18). The speed then grows as $\mathrm{d}v/\mathrm{d}t = 0.01 \Omega  v$, by $e^{0.01 \Omega  t}$: after two turns the proton moves at $1.13404 \times  10^6 \mathrm{m}/\mathrm{s}$, the calculator's $e^0.125799 = 1.13405$ times its start, and its energy has grown from $8.36311 \times  10^{-16} \mathrm{J}$ to $1.07554 \times  10^{-15} \mathrm{J}$. The Laws table reads energy not promised and names the cause.
 
 [A twisted field turns a proton and keeps its speed](preset:MAGNETIC_FORCE_DOES_NO_WORK) puts a proton among the circles of a wire of 2000 A and a uniform 10 mT across them, so that B turns from place to place: at the start $B = (0.01, 0.004, 0) T$, and q v × B with $v = (0, 2, 3) \times  10^4 \mathrm{m}/\mathrm{s}$ is $(-1.92261, 4.80653, -3.20435) \times  10^{-17} \mathrm{N}$, whose power is $2 \times  10^4 \times  300 - 3 \times  10^4 \times  200 = 0$ in q times m T/s. After 1000 steps, $50 \mu{}s$, the path has turned through every direction, and the speed's nominal value, 36055.5128 m/s, holds to $10^{-15}$ of its start; its proven range has grown to 1.7%, and the Laws table still reads energy kept.
 
