@@ -127,8 +127,13 @@ Against NIST (`HYDROGEN_SERIES`, `HALPHA_COMPONENTS`):
   The Dirac centre lies 0.27 cm^-1 (8 GHz) above the centre of NIST's Ritz doublet; that is the order of the 1s Lamb
   shift, which no record holds. The comparison is not closed beyond it.
 - H-alpha: the eight observed components lie from 656.270970 to 656.290944 nm, a span of 0.020 nm, each with a printed
-  standard uncertainty of 3 to 7 x 10^-6 nm. The Schrodinger line 656.288315 nm lies inside the span and from each
-  component by 449 to 5277 sigma. The spread is the fine structure of n = 2 and n = 3, Tier 16's.
+  standard uncertainty of 3 to 7 x 10^-6 nm. The Schrodinger line 656.288315 nm lies inside the span. Bare, the seven
+  allowed components lie 449 to 5277 sigma from it. Carrying the first omitted term of the Schrodinger line for each
+  component (its Dirac position from its n = 3 and n = 2 fine-structure levels, A14b.7, 0.001 to 0.017 nm) in
+  quadrature with its NIST sigma, every component agrees: the separations are 1.00, 0.91, 1.04, 0.88, 0.99, 0.99 and
+  0.86 sigma, in the order of the table. The fine structure is the model error. The residuals of the Dirac positions
+  from NIST are the next term: 1.5e-3 nm for the 2s components and 4.6e-4 nm for the 2p-3s one (of the size of the
+  Lamb shifts of the 2S and 3S levels, which the record holds only for 2S), and 2e-5 nm for the 3d ones.
 - The H-alpha rows are taken from the ASD's table as saved on 2026-10-12 (`nist_asd_h_lines_2026-10-12.tsv`, rows 27
   to 41); the Lyman rows from the table saved on 2026-10-19.
 

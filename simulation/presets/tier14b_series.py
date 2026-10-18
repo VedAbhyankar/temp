@@ -60,17 +60,44 @@ def lyman_evidence(scene):
     return [bare, dressed]
 
 
-def halpha_evidence(scene):
-    """The Schrodinger H-alpha line beside each allowed component of NIST's table, each on its own (A14b.6).
+# The levels of each allowed component of HALPHA_COMPONENTS: (n_upper, j_upper, n_lower, j_lower), from the ASD's
+# rows (the upper level is the n = 3 term, the lower the n = 2 term), for the Dirac component positions (A14b.7).
+HALPHA_LEVELS = {
+    "H-alpha, 2p 2P1/2 - 3d 2D3/2, air, observed": (3, 1.5, 2, 0.5),
+    "H-alpha, 2s 2S1/2 - 3p 2P3/2, air, observed": (3, 1.5, 2, 0.5),
+    "H-alpha, 2p 2P1/2 - 3s 2S1/2, air, observed": (3, 0.5, 2, 0.5),
+    "H-alpha, 2s 2S1/2 - 3p 2P1/2, air, observed": (3, 0.5, 2, 0.5),
+    "H-alpha, 2p 2P3/2 - 3d 2D5/2, air, observed": (3, 2.5, 2, 1.5),
+    "H-alpha, 2p 2P3/2 - 3d 2D3/2, air, observed": (3, 1.5, 2, 1.5),
+    "H-alpha, 2p 2P3/2 - 3s 2S1/2, air, observed": (3, 0.5, 2, 1.5),
+}
 
-    The seven allowed components are the observed rows of HALPHA_COMPONENTS, without the M1 line, whose upper and lower
-    levels the dipole rule forbids. Each verdict is a separate comparison, statistical (A0.40)."""
+
+def halpha_evidence(scene):
+    """The Schrodinger H-alpha line beside each allowed component of NIST's table, each on its own (A14b.6, A14b.7).
+
+    The seven allowed components are the observed rows of HALPHA_COMPONENTS, without the M1 line, which the dipole
+    rule forbids. The model error of each is the first omitted term: the difference between its Dirac position (the
+    fine structure of its n = 3 and n = 2 levels) and the Schrodinger line, in air. It is combined with the component's
+    NIST sigma in quadrature (JCGM 100:2008, 5.1.2). Each verdict is a separate comparison, statistical (A0.40)."""
     lam_nm = series.schrodinger_wavelength_air_nm(3, 2)
     rows = []
     for label, measurement in HALPHA_COMPONENTS.measurements.items():
         if "M1" in label:  # A14b.6: the forbidden line is not compared with the allowed prediction
             continue
-        rows.append((f"Schrodinger H-alpha, air ({label})", _metres(lam_nm), measurement))
+        upper, j_upper, lower, j_lower = HALPHA_LEVELS[label]
+        m_nm = series.dirac_component_model_error_nm(upper, j_upper, lower, j_lower)
+        sigma = measurement.sigma.value
+        both = (sigma * sigma + (m_nm * 1e-9) ** 2) ** 0.5
+        logged = Measurement(
+            label,
+            measurement.value,
+            decimal(f"{both:.6e}", METRE),
+            measurement.source,
+            f"{measurement.note}; sigma in quadrature with the first omitted term, {m_nm:.6f} nm (A14b.7)",
+        )
+        rows.append((f"Schrodinger H-alpha, air, first omitted term {m_nm:.4f} nm ({label})",
+                     _metres(lam_nm), logged))
     return rows
 
 
@@ -91,7 +118,8 @@ TIER14B_SERIES_PRESETS = [
         "HALPHA_ALLOWED_COMPONENTS",
         "H-alpha: the Schrodinger line against each allowed component",
         "The 3 - 2 line of hydrogen, 656.2883 nm in the Schrodinger atom (air), set beside each of the seven components "
-        "that the dipole rule allows in NIST's table. The M1 line between the same shells is refused by the rule.",
+        "that the dipole rule allows in NIST's table. Bare, each is 449 to 5 277 sigma away; with its first omitted "
+        "term, the fine structure of its Dirac position, each agrees within 1.04 sigma.",
         _calculator("H atom"),
         focus="H atom",
         view="plane",

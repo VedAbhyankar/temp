@@ -48,7 +48,21 @@ def test_the_halpha_rows_are_the_seven_allowed_components_and_the_m1_is_refused(
     rows = T.halpha_evidence(None)
     assert len(rows) == 7
     assert all("M1" not in theory for theory, _, _ in rows)
-    assert all(compare(*row).verdict == "disagrees" for row in rows)
+
+
+def test_bare_the_halpha_components_disagree_and_with_the_first_omitted_term_they_agree():
+    from simulation.datasets.hydrogen_series import HALPHA_COMPONENTS
+
+    prediction = T._metres(T.series.schrodinger_wavelength_air_nm(3, 2))
+    for label, measurement in HALPHA_COMPONENTS.measurements.items():
+        if "M1" in label:
+            continue
+        bare = compare(label, prediction, measurement)
+        assert bare.verdict == "disagrees" and bare.separation > 400, label
+    rows = T.halpha_evidence(None)
+    separations = [compare(*row).separation for row in rows]
+    assert all(compare(*row).verdict == "agrees" for row in rows)
+    assert max(separations) < 1.1 and min(separations) > 0.8  # 0.86 to 1.04 sigma
 
 
 @pytest.mark.parametrize("key", KEYS)

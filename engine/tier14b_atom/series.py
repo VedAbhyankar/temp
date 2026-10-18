@@ -60,3 +60,19 @@ def lyman_alpha_centre_shift_cm():
 def centre_model_error_cm():
     """The size of the model error of a Schrodinger line's centre, |Dirac shift|, cm^-1 (A14b.7)."""
     return math.fabs(lyman_alpha_centre_shift_cm())
+
+
+def dirac_wavenumber_vacuum(upper, j_upper, lower, j_lower):
+    """1 / lambda_vac, m^-1, of the line between Dirac levels (upper, j_upper) and (lower, j_lower): the Schrodinger
+    line with the first omitted term of both levels, R_M [(1/n_l^2 + x_l) - (1/n_u^2 + x_u)], where
+    x = -dirac_level_shift(n, j) is Dirac's fine-structure term (A14b.7). A labelled estimate of the component."""
+    x_upper = -dirac_level_shift(upper, j_upper)
+    x_lower = -dirac_level_shift(lower, j_lower)
+    return rydberg_reduced() * ((1.0 / (lower * lower) + x_lower) - (1.0 / (upper * upper) + x_upper))
+
+
+def dirac_component_model_error_nm(upper, j_upper, lower, j_lower):
+    """The model error of the Schrodinger line for one component, nm in air: the difference between the component's
+    Dirac position and the Schrodinger line, |lambda_Dirac - lambda_Schrodinger|, the first omitted term (A14b.7)."""
+    dirac = 1e9 / air_wavenumber(dirac_wavenumber_vacuum(upper, j_upper, lower, j_lower))
+    return abs(dirac - schrodinger_wavelength_air_nm(upper, lower))

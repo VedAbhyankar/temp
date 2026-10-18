@@ -108,16 +108,19 @@ ASSUMPTIONS = (
         "The Schrodinger line's model error is the first omitted term, Dirac's alpha^2 shift, a labelled estimate",
         "The Schrodinger line of a shell pair is one wavenumber R_M (1/n_l^2 - 1/n_u^2). Its first omitted term in "
         "alpha^2 is the Dirac shift of Tier 16, sized here from Dirac's energy formula only to state the model error: "
-        "for the Lyman-alpha centre it is 1.247 cm^-1 (0.00184 nm). It is a labelled estimate and no measurement; "
-        "no comparison is made with Tier 16's own levels. The tier does not import Tier 16.",
+        "for the Lyman-alpha centre it is 1.247 cm^-1 (0.00184 nm); for each H-alpha component it is the difference of "
+        "its Dirac position (its n = 3 and n = 2 levels) from the Schrodinger line, 0.001 to 0.017 nm. It is a labelled "
+        "estimate and no measurement; no comparison is made with Tier 16's own levels. The tier does not import Tier 16.",
         [
             f"{_PKG}.series.dirac_level_shift",
             f"{_PKG}.series.lyman_alpha_centre_shift_cm",
             f"{_PKG}.series.centre_model_error_cm",
+            f"{_PKG}.series.dirac_component_model_error_nm",
         ],
         [
             f"{_SERIES}test_with_the_first_omitted_term_the_lyman_alpha_comparison_agrees",
             f"{_SERIES}test_the_first_omitted_term_is_the_dirac_shift_of_the_centre_by_its_formula",
+            "tests/test_tier14b_series_presets.py::test_bare_the_halpha_components_disagree_and_with_the_first_omitted_term_they_agree",
         ],
     ),
 )
