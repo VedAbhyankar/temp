@@ -213,7 +213,7 @@ ASSUMPTIONS = (
         "The body force G drives the flow as the pressure gradient's per-unit-mass equivalent",
         "The predictor adds G to u* in x for every interior and outflow face, so the fluid is driven by the same "
         "acceleration a pressure drop G L per unit density gives (-dp/dx = G rho, rho = 1). The pressure is the "
-        "projection's, not the drive: with the walls and the inflow at rest, the pressure is zero in the steady state, "
+        "projection's; it is not the drive: with the walls and the inflow at rest, the pressure is zero in the steady state, "
         "and the body force alone balances the viscous stress. The steady centre speed G H^2 / (8 nu) is the check.",
         [f"{_CHAN}.start", f"{_CHAN}.centre_speed", f"{_CHAN}._predict"],
         [f"{_CHAN_TESTS}test_the_steady_profile_at_mid_channel_and_at_the_outflow_is_the_discrete_parabola"],
