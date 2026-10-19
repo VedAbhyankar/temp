@@ -27,15 +27,27 @@ so x_e = 2 / (1 + sqrt(1 + 4 / a)) with a = S(T) / n_H. The inputs, each at its 
   z in [1367.14, 1370.96]. The range is the union of the eight corners' brackets, the corners holding the extremes
   (A18.5), checked on a 3 x 3 x 3 grid.
 - x_e(1100) = 4.8e-3, x_e(1200) = 3.9e-2, x_e(1400) = 0.65.
-- Planck's z_* is near 1090 (to read: Table 2, column TT,TE,EE+lowE+lensing; not yet read, so no figure is recorded).
-  Saha's 1369 lies well above it. The gap is the model's breakdown (A18.4), not a measurement: no uncertainty of the
+- Planck's z_* = 1089.92 ± 0.25 (Table 2, column TT,TE,EE+lowE+lensing; read in the arXiv HTML of 1807.06209, record `PLANCK_Z_STAR`).
+  Saha's 1369 lies well above it. The gap is the model's breakdown (A18.4): no uncertainty of the
   inputs closes it, since the box moves z by a few units.
 
-## Not yet
+## The optical depth and last scattering
 
-- The redshift of last scattering, where the optical depth reaches 1, is the next slice's question with Peebles's
-  three-level atom (Peebles 1968, ApJ 153, 1). Not computed here.
-- The presets and the sandbox controls for the comparison, and the explainer, are not in this sprint.
+tau(z) = integral of n_e sigma_T c / ((1 + z) H) dz, with n_e = x_e n_H (Saha, A18.6), sigma_T = 8 pi r_e^2 / 3 from Tier 17b's
+`thomson_cross_section`, and H(z) of flat LambdaCDM with radiation at Planck's central H_0 and Omega_m (Table 2). Simpson's
+rule in s = ln(1 + z), 400 panels, with Richardson's error (3.4e-6 in tau at the centre). The redshift where tau = 1 is
+z = 1291.06, range [1289.39, 1292.76] over the 3 sigma boxes. It is a labelled estimate of last scattering (a visibility
+threshold, which differs from the peak of the visibility function), and it disagrees with z_* = 1089.92 by 805 sigma.
+
+## The presets
+
+RECOMBINATION_SAHA (the base case: the flow of two galaxies run to the cosmic time of Saha's half-ionisation, 253 kyr) and
+RECOMBINATION_BREAKDOWN (the same flow run to Planck's z_*, 372 kyr; the evidence rows set Saha's half-ionisation and
+tau = 1 beside z_*, with the separations 1116.5 sigma and 804.6 sigma). Both are in `simulation/presets/tier18c.py`, their
+explainers in `simulation/presets/explainers/`, their code checked against the scene by tests/test_tier18c_presets.py.
+
+Not yet: Peebles's three-level atom (the Lyman-alpha term that the breakdown lacks), the explainer's x_e curve as a sandbox
+control, and the book's and guide's pages for this tier.
 
 ## Assumptions
 

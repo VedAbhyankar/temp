@@ -60,6 +60,8 @@ def free_electron_fraction(z, omega_b_h2=OMEGA_B_H2[0], t0=T0_FIRAS[0], x_hydrog
     _check_positive("T0", t0)
     temperature = t0 * (1.0 + z)
     a = saha_factor(temperature) / hydrogen_density(z, omega_b_h2, x_hydrogen)
+    if a == 0.0:  # the limit a -> 0 of (R) is x -> 0; S underflows to zero at low temperature
+        return 0.0
     return 2.0 / (1.0 + math.sqrt(1.0 + 4.0 / a))
 
 

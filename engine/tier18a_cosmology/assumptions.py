@@ -9,6 +9,8 @@ from engine.tier0_kinematics_scalar.assumptions import Assumption
 _FRIEDMANN = "engine.tier18a_cosmology.friedmann"
 _RECOMB = "engine.tier18c_recombination.recombination"
 _RTEST = "tests/test_tier18c_recombination.py::"
+_OPTICAL = "engine.tier18c_recombination.optical_depth"
+_OTEST = "tests/test_tier18c_optical_depth.py::"
 _TESTS = "tests/test_tier18a_cosmology.py::"
 
 ASSUMPTIONS = (
@@ -67,6 +69,17 @@ ASSUMPTIONS = (
         "corner (A18.4); the monotonicity is checked on a 3 x 3 x 3 grid of the box.",
         [f"{_RECOMB}.half_ionised_range"],
         [f"{_RTEST}test_the_half_ionisation_range_is_the_corner_union_and_contains_the_centre"],
+    ),
+    Assumption(
+        "A18.6",
+        "The optical depth is Thomson scattering by hydrogen's free electrons in flat LambdaCDM with Omega_Lambda >= 0",
+        "tau(z) = integral of n_e sigma_T c / ((1 + z) H) dz, with n_e = x_e n_H from Saha's equilibrium (A18.4), the "
+        "electrons of hydrogen alone (helium's are left out), sigma_T = 8 pi r_e^2 / 3, and H(z) of flat LambdaCDM with "
+        "radiation at Planck's central H_0 and Omega_m. The redshift where tau = 1 is a labelled estimate of last "
+        "scattering. The check refuses a bracket with no sign change and an Omega_Lambda below "
+        "zero, on its line.",
+        [f"{_OPTICAL}.optical_depth", f"{_OPTICAL}.redshift_tau_one", f"{_OPTICAL}._check_flat"],
+        [f"{_OTEST}test_a18_6_refuses_a_bracket_without_tau_one_and_an_open_lambda"],
     ),
 )
 
