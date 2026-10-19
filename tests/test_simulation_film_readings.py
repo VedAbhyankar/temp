@@ -111,3 +111,42 @@ def test_the_return_is_none_before_2T_and_is_the_reversals_figures_after_it():
     assert math.isclose(gas["return"]["largest_diameters"], back["largest"], rel_tol=0, abs_tol=0)
     assert gas["return"]["meetings_per_disc_at_turn"] == turn["collisions"]
     assert math.isclose(gas["return"]["return_s"], 2.0e-11, rel_tol=1e-9)
+
+
+def _slinky_to(limit):
+    scene = presets.load(presets.find_preset("FALLING_SLINKY"))
+    while scene.time.value < limit and not scene.stopped:
+        scene.step()
+    return scene
+
+
+def test_at_the_release_the_bottom_is_still_and_the_rigid_body_is_at_its_height():
+    # A9.13: the bottom hangs in balance until the news of the release reaches it
+    frame = film_readings.slinky_frame(_slinky_to(0.0))
+    assert frame["bottom_watch"] is None
+    assert frame["top_m"] > frame["bottom_m"]
+    assert frame["rigid_m"] == frame["bottom_m"]  # the rigid body starts at the bottom's height
+    assert len(frame["coils"]) == 20
+
+
+def test_the_bottom_moves_when_the_news_arrives_and_the_watch_reads_it():
+    # A9.13, A9.22: the bottom is still until the watch's window; the window holds the
+    # continuum's collapse time 0.2887 s (sqrt(M / 3k)), the explainer's value
+    scene = _slinky_to(0.35)
+    frame = film_readings.slinky_frame(scene)
+    lo, hi = frame["bottom_watch"]["window_s"]
+    assert lo < 0.2887 < hi
+    assert lo <= frame["bottom_watch"]["noticed_s"] <= hi
+    start = frame["history"]["bottom_m"][0]
+    still = [y for t, y in zip(frame["history"]["time"], frame["history"]["bottom_m"]) if t < lo]
+    # before the window the bottom has moved less than the watch's own 1 mm (the front's first
+    # trace is a fraction of a micrometre, 1.5e-7 m at 0.287 s)
+    assert still and all(abs(y - start) < 1e-3 for y in still)
+    assert frame["history"]["top_m"][-1] < frame["history"]["top_m"][0]  # the top has raced down
+
+
+def test_the_rigid_body_falls_freely_from_the_start():
+    # A3.2: a body in the pull falls ½ g t²; here g is 9.8 m/s² and the tolerance 1% of the fall
+    frame = film_readings.slinky_frame(_slinky_to(0.35))
+    fall = frame["history"]["bottom_m"][0] - frame["rigid_m"]
+    assert math.isclose(fall, 0.5 * 9.8 * 0.35 ** 2, rel_tol=0.01)

@@ -273,3 +273,59 @@ def reversed_gas_frame(scene):
             "meetings_per_disc": engine.collisions_per_disc(),
         })  # fmt: skip
     return found
+
+
+def slinky_frame(scene, most=HISTORY):
+    """What a film of a falling slinky draws at the scene's time (A9.13, A9.22): every coil's
+    place and speed now, the top's and the bottom's heights (the first and last coil, named
+    "Slinky n") and a rigid body's height beside them ("Rigid bottom", where the scene has it)
+    at each recorded step, decimated to `most` points with the last kept; the scene's watch on
+    the bottom's height: the first moment it is noticed and the window proven to hold it, both
+    None where the watch has not fired. Plain floats in SI units. Nothing here steps the scene
+    or changes a body."""
+    coils = sorted((obj for obj in scene.objects() if obj.name.startswith("Slinky ")),
+                   key=lambda obj: int(obj.name.split()[-1]))  # fmt: skip
+    if not coils:
+        raise ValueError("the scene holds no slinky to film")
+    rigid = [obj for obj in scene.objects() if obj.name == "Rigid bottom"]
+    top, bottom = coils[0], coils[-1]
+    rows = []
+    for obj in coils:
+        state = scene.reading(obj.id)
+        rows.append({
+            "name": obj.name,
+            "place_m": [c.value for c in state.x],
+            "speed_m_s": math.sqrt(math.fsum(c.value * c.value for c in state.v)),
+        })  # fmt: skip
+    traces = {"top": scene.trace(top.id), "bottom": scene.trace(bottom.id)}
+    if rigid:
+        traces["rigid"] = scene.trace(rigid[0].id)
+    count = min(len(trace.time) for trace in traces.values())
+    kept = _kept(count, most)
+    history = {"time": [traces["top"].time[i] for i in kept]}
+    for key, trace in traces.items():
+        history[f"{key}_m"] = [trace.column("x", 1)[i] for i in kept]
+    watch_fired = None
+    for watch in scene.watches():
+        if watch.kind == "position" and watch.object_ids and watch.object_ids[0] == bottom.id:
+            found = scene.occurrences(watch)
+            if found:
+                first = found[0]
+                window = first.window  # a Quantity with its range: the moment proven to hold it
+                watch_fired = {
+                    "target_m": watch.target.value,
+                    "noticed_s": float(first.noticed.value),
+                    "window_s": None if window is None else [
+                        float(window.value - window.radius), float(window.value + window.radius)],
+                }  # fmt: skip
+            break
+    return {
+        "time_s": scene.time.value,
+        "coils": rows,
+        "top_m": rows[0]["place_m"][1],
+        "bottom_m": rows[-1]["place_m"][1],
+        "rigid_m": scene.reading(rigid[0].id).x[1].value if rigid else None,
+        "rigid_place_m": [c.value for c in scene.reading(rigid[0].id).x] if rigid else None,
+        "history": history,
+        "bottom_watch": watch_fired,
+    }
