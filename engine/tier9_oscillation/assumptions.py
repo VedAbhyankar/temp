@@ -282,7 +282,9 @@ ASSUMPTIONS = (
         "stiffness K, has w = 2 sqrt(K/m) sin(k a / 2) against the string's w = c k, c = a sqrt(K/m). "
         "The relative gap is (k a)^2/24 to its leading order, and its first omitted term, (k a)^4/1920, "
         "is carried beside it. The criterion k a is computed on the line of its check, and the "
-        "expansion is refused at k a at or past pi, the zone edge, where its terms stop decreasing.",
+        "comparison is refused at k a at or past pi, the zone edge: the chain's wavenumber is defined "
+        "only modulo 2 pi / a, so past the edge the wave is the same as one of a shorter k, and no long "
+        "wave is left to compare with the string.",
         [f"{_PKG}.chain.string_error"],
         [
             "tests/test_tier9_continuum_chain.py::test_the_chains_gap_to_the_string_is_k_a_squared"

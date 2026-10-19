@@ -70,7 +70,9 @@ def test_a_saved_run_names_whether_the_code_now_made_it():
     assert "made by this code" in saved_runs.provenance(found)
     files = {p.name for p in saved_runs.code_files(presets.find_preset("EUCLIDEAN_ORBIT"))}
     assert {"scene.py", "fields.py", "tier5.py", "preset.py", "saved_runs.py"} <= files
-    assert saved_runs.PRESETS / "tier11a.py" not in files  # another tier's presets
+    paths = saved_runs.code_files(presets.find_preset("EUCLIDEAN_ORBIT"))
+    assert saved_runs.PRESETS / "tier11a.py" not in paths  # another tier's presets (by path: a
+    # simulation/tier_assumptions/tier11a.py computes, and is covered)
     assert saved_runs.frame_at(found, 12.16)["t"] <= 12.16 < saved_runs.frame_at(found, 12.3)["t"]
 
 
