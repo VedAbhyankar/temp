@@ -25,6 +25,8 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A14c.1 | 14c | engine | A spin-one-half atom is a two-amplitude state, measured ideally along a unit direction | - |
 | A14c.2 | 14c | engine | Detection is ideal and local: every pair is detected at both sides, and each outcome depends on its own direction and the pair's hidden vector alone | - |
 | A14c.3 | 14c | engine | The draws of a run come from one recorded seed, and its counts are binomial | - |
+| A14c.4 | 14c | engine | Local realism for three spins: each spin carries predetermined values of sigma_x and sigma_y, the same in every run | - |
+| A14c.5 | 14c | engine | The three-spin GHZ state is exactly (|000> + |111>) / sqrt(2), its amplitudes enclosed by disc arithmetic | - |
 | A14d.1 | 14d | engine | An ideal photon gas in equilibrium, with no chemical potential | - |
 | A14d.2 | 14d | engine | Zero-temperature degenerate electrons; the ions supply the mass | - |
 | A14d.3 | 14d | engine | A fixed number of ideal atoms: at chemical potential at or below zero the excited states hold at most zeta(3/2) per cell of lambda^3, and the rest condense | - |

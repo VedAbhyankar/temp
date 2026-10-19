@@ -23,7 +23,7 @@ def test_every_tier_14c_assumption_names_code_that_cites_it_and_tests_that_exist
 
 
 def test_the_tier_14c_assumptions_are_a14c1_and_a14c2_and_no_id_is_used_twice():
-    assert [assumption.id for assumption in ASSUMPTIONS] == ["A14c.1", "A14c.2", "A14c.3"]
+    assert [assumption.id for assumption in ASSUMPTIONS] == ["A14c.1", "A14c.2", "A14c.3", "A14c.4", "A14c.5"]
 
 
 def test_a_state_of_norm_two_is_refused():

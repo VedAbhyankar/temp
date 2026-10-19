@@ -3018,6 +3018,18 @@
 "The draws of a run come from one recorded seed, and its counts are binomial"
 ],
 [
+"A14c.4",
+"14c",
+"engine",
+"Local realism for three spins: each spin carries predetermined values of sigma_x and sigma_y, the same in every run"
+],
+[
+"A14c.5",
+"14c",
+"engine",
+"The three-spin GHZ state is exactly (|000> + |111>) / sqrt(2), its amplitudes enclosed by disc arithmetic"
+],
+[
 "A14d.1",
 "14d",
 "engine",
