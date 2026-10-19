@@ -299,3 +299,18 @@ translation, and recorded then with their least counts (docs/DATA.md).
 Sources. CODATA 2022 (Mohr, Newell, Taylor and Tiesinga, Rev. Mod. Phys. 97, 025002, 2025), the records of
 `engine/tier0_kinematics_scalar/records.py`; Fan, Myers, Sukra and Gabrielse (2023, Phys. Rev. Lett. 130, 071801), for a_e;
 the Schrodinger and dipole rules as in 14b.2 above.
+
+The Zeeman presets (14b.3, sprint 2). Three presets in the family: ZEEMAN_BASE_CASE (the 2p states at one tesla, with the
+derived bohr magneton beside NIST's CODATA 2022 value), ZEEMAN_HALPHA_TRIPLET (the components and their polarisations) and
+ZEEMAN_FIELD_SWEEP (0 to 5 T, the step linear in B, the breakdown at 0.78371 T where the step equals the 2P fine interval).
+
+The bohr magneton against NIST. NIST's CODATA 2022 page for mu_B prints 9.274 010 0657(29) x 10^-24 J/T (read 2026-10-20,
+`simulation/datasets/bohr_magneton.py`). The derived value, e h / 4 pi m_e from the record, is 9.274010065738 x 10^-24 J/T.
+The difference is 3.8 x 10^-35 J/T, 0.013 of the printed standard uncertainty: they agree. The record of `records.py`
+holds no bohr magneton of its own, so the derivation is the project's and the printed value is the check.
+
+The polarisation. The angular strengths of the three Delta m in each sub-line are one third each (computed from the dipole
+elements, `zeeman.polarisation_fractions`); the radial integrals are not computed, so the sub-lines' strengths against one
+another are not stated.
+
+Tier 11a: not re-opened. This slice changes no code of tier 11a, and the plan's entry for 11a is not taken.
