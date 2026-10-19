@@ -18,6 +18,7 @@ _LINEAR = "tests/test_tier14a_linear_algebra.py::"
 _OPERATORS = "tests/test_tier14a_operators.py::"
 _SOLVE = "tests/test_tier14a_solve.py::"
 _SPECTRUM = "tests/test_tier14a_spectrum.py::"
+_FFT = "tests/test_tier14a_fft.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -163,6 +164,17 @@ ASSUMPTIONS = (
         [
             f"{_SPECTRUM}test_a_time_whose_exponent_is_not_dimensionless_is_refused_naming_a_14a_11",
             f"{_SPECTRUM}test_evolution_of_sigma_z_encloses_the_closed_form_and_declares_its_error",
+        ],
+    ),
+    Assumption(
+        "A14a.12",
+        "A transform's length is a power of two",
+        "The radix-2 transform of fft and dft_direct takes n values with n a power of two, the butterflies pairing halves of each block; any other length is refused.",
+        [
+            f"{_PKG}.fft._check_length",
+        ],
+        [
+            f"{_FFT}test_a_transform_of_a_length_that_is_not_a_power_of_two_is_refused_naming_a_14a_12",
         ],
     ),
 )

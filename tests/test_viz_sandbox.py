@@ -90,7 +90,7 @@ def test_the_gallery_rail_keeps_a_place_for_every_tier_and_counts_the_presets_sh
 
     gallery, rail = window.gallery, window.gallery.rail
     listed = [rail.item(row).data(Qt.ItemDataRole.UserRole) for row in range(rail.count())]
-    assert listed[: len(TIERS)] == [tier for tier, _ in TIERS]  # Tier 0 to Tier 13b, in order
+    assert listed[: len(TIERS)] == [tier for tier, _ in TIERS]  # Tier 0 to Tier 19, in order
     built = {tier_key(preset.tier) for preset in presets.ALL}
     for row, tier in enumerate(listed):
         item = rail.item(row)

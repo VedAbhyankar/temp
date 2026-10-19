@@ -12,7 +12,8 @@ import cmath
 import math
 import random
 
-from engine.tier0_kinematics_scalar.quantity import METRE, UNIT_ROUNDOFF
+from engine.tier0_kinematics_scalar.quantity import METRE, UNIT_ROUNDOFF, Quantity
+from engine.tier1_vectors.angles import PI
 from engine.tier11d_optics.functions import degrees as angle_degrees
 from engine.tier14a_waves_of_matter.constants import ELECTRON_MASS, HBAR
 from engine.tier14a_waves_of_matter.diffraction import ELECTRON_VOLT, beam_orders, wavelength
@@ -27,15 +28,22 @@ from simulation.data import compare, measured
 from simulation.datasets import electron_waves
 from simulation.datasets.electron_waves import DAVISSON_GERMER_1927, DAVISSON_GERMER_SOURCE, TONOMURA_1989
 from engine.tier14a_waves_of_matter.grid import Grid
-from engine.tier14a_waves_of_matter.observables import norm_squared, overlap, spread
-from engine.tier14a_waves_of_matter.schrodinger import evolve
+from engine.tier14a_waves_of_matter.observables import (
+    norm_squared,
+    overlap,
+    phase_range,
+    spread,
+    weight_over,
+)
+from engine.tier14a_waves_of_matter.schrodinger import evolve_bounded
 
 NANOMETRE = 1e-9  # m
 # Every figure these runs return is computed in binary64 floats and Python's complex, and is a labelled estimate with no proven
 # range (rigor_sweep.md, rule 1; owner item 110: complex stays until mathematics_advanced.md 2.1 replaces
 # it). Its size is the run's declared error where one is returned (Richardson's, A0.40), else the rounding of the
 # step, bounded in docs/rigor/tier14a_audit.md section 4; each returned dict carries this label under "estimate".
-ESTIMATE = "estimate computed in floats and complex: its size is the declared error returned beside it, no proven range"
+ESTIMATE = ("the truncation error is Richardson's estimate on two grids (A0.40); each reading is a range over the "
+            "carried l2 radius of evolve_bounded (A14a.2), with its ends rounded outward (A0.8)")
 MASS = ELECTRON_MASS.value  # kg, CODATA 2018
 HBAR_VALUE = HBAR.value  # J s, exact (A14a.4)
 
@@ -51,17 +59,23 @@ def _gaussian(grid, sigma0):
     return [norm * math.exp(-(x * x) / (4.0 * sigma0 * sigma0)) + 0j for x in grid.points()]
 
 
+def _half(band):
+    """The half-width of a reading's range, as a float rounded up (A0.8)."""
+    return (band.upper - band.lower) / 2.0
+
+
 def _spreading_run(dx, dt, steps, sigma0, checkpoints):
-    """The packet's width at each checkpoint step, with the norm's drift at the end."""
+    """The packet's width (a range) at each checkpoint step, and the norm squared's range at the end,
+    with the carried l2 radius of evolve_bounded beside each state (A14a.2)."""
     grid = Grid(-15.0 * NANOMETRE, dx, round(30.0 * NANOMETRE / dx) + 1)
     potential = [0.0] * grid.n
     widths = {}
-    final = None
-    for k, psi in evolve(grid, _gaussian(grid, sigma0), potential, MASS, dt, steps):
+    final, final_radius = None, 0.0
+    for k, psi, radius in evolve_bounded(grid, _gaussian(grid, sigma0), potential, MASS, dt, steps):
         if k in checkpoints:
-            widths[k] = spread(grid, psi)
-        final = psi
-    return widths, abs(norm_squared(grid, final) - 1.0)
+            widths[k] = spread(grid, psi, radius)
+        final, final_radius = psi, radius
+    return widths, norm_squared(grid, final, final_radius)
 
 
 FINE_POINTS = 601  # the fine spreading grid's points: 30 nm at dx = 0.05 nm, and one
@@ -71,17 +85,19 @@ def free_packet(sigma0=NANOMETRE, quarters=4):
     """A free Gaussian electron packet, sigma0 = 1 nm, spreading for two spreading times.
 
     The coarse run has dx = 0.1 nm and dt = t_s / 500; the fine run has both halved. The
-    spreading time t_s = 2 m sigma0^2 / hbar. Returns a list of checkpoints, each with
-    the closed form, the extrapolated reading, and whether the two agree.
+    spreading time t_s = 2 m sigma0^2 / hbar. Each width is a range over the carried radius (spread
+    of the box around the stored state), and each row's declared error adds the two ranges'
+    half-widths to Richardson's error and the rounding estimate. Returns a list of checkpoints,
+    each with the closed form, the extrapolated reading, and whether the two agree.
     """
     spreading_time = 2.0 * MASS * sigma0 * sigma0 / HBAR_VALUE
     coarse_steps, fine_steps = 1000, 2000
     coarse_checks = {i * coarse_steps // quarters for i in range(quarters + 1)}
     fine_checks = {i * fine_steps // quarters for i in range(quarters + 1)}
-    coarse, coarse_drift = _spreading_run(
+    coarse, coarse_norm = _spreading_run(
         0.1 * NANOMETRE, spreading_time / 500.0, coarse_steps, sigma0, coarse_checks
     )
-    fine, fine_drift = _spreading_run(
+    fine, fine_norm = _spreading_run(
         0.05 * NANOMETRE, spreading_time / 1000.0, fine_steps, sigma0, fine_checks
     )
     rows = []
@@ -89,17 +105,20 @@ def free_packet(sigma0=NANOMETRE, quarters=4):
         t = i * spreading_time * 2.0 / quarters
         k_coarse = i * coarse_steps // quarters
         k_fine = i * fine_steps // quarters
-        extrapolated, declared = richardson(coarse[k_coarse], fine[k_fine])
+        c, f = coarse[k_coarse], fine[k_fine]
+        extrapolated, declared = richardson(c.value, f.value)
         closed = packet_width_closed(sigma0, t)
         # The width's sums run over the fine grid's points, so their rounding is about gamma_n = n u of the width, an
         # estimate (A0.40); it is added to Richardson's, which alone falls below it at t = 0 where the two grids agree.
-        declared += FINE_POINTS * UNIT_ROUNDOFF * closed
+        declared += FINE_POINTS * UNIT_ROUNDOFF * closed + _half(c) + _half(f)
         rows.append(
             {
                 "t_over_spreading": 2.0 * i / quarters,
                 "t": t,
-                "coarse": coarse[k_coarse],
-                "fine": fine[k_fine],
+                "coarse": c.value,
+                "fine": f.value,
+                "coarse_band": (c.lower, c.upper),
+                "fine_band": (f.lower, f.upper),
                 "extrapolated": extrapolated,
                 "declared_error": declared,
                 "closed": closed,
@@ -109,22 +128,30 @@ def free_packet(sigma0=NANOMETRE, quarters=4):
     return {
         "sigma0": sigma0,
         "spreading_time": spreading_time,
-        "norm_drift_fine": fine_drift,
-        "norm_drift_coarse": coarse_drift,
+        "norm_drift_fine": _drift(fine_norm),
+        "norm_drift_coarse": _drift(coarse_norm),
+        "norm_fine_band": (fine_norm.lower, fine_norm.upper),
         "rows": rows,
         "estimate": ESTIMATE,
     }
 
 
+def _drift(band):
+    """The largest distance of the norm squared's range from 1: a bound on the norm's drift."""
+    return max(abs(band.lower - 1.0), abs(band.upper - 1.0))
+
+
 def box_levels(length=NANOMETRE, levels=(1, 2, 3)):
-    """The levels of an electron in a box of width L: the run's energy from its phase
-    rotation, against E_n = n^2 pi^2 hbar^2 / (2 m L^2), at a coarse and a fine grid."""
+    """The levels of an electron in a box of width L: the run's energy from its phase rotation
+    (a range from the overlap's disc), against E_n = n^2 pi^2 hbar^2 / (2 m L^2), at a coarse and a
+    fine grid. The declared error is Richardson's plus the two energies' half-widths."""
     rows = []
     for n in levels:
         energy_closed = n * n * math.pi**2 * HBAR_VALUE**2 / (2.0 * MASS * length * length)
         coarse = _box_energy(n, length, 99, 250)  # 99 points, dt = T_1 / 500
         fine = _box_energy(n, length, 199, 500)  # 199 points, dt = T_1 / 1000
         extrapolated, declared = richardson(coarse["energy"], fine["energy"])
+        declared += coarse["half_width"] + fine["half_width"]
         rows.append(
             {
                 "n": n,
@@ -143,26 +170,41 @@ def box_levels(length=NANOMETRE, levels=(1, 2, 3)):
 
 def _box_energy(n, length, points, steps):
     """The energy of the grid's n-th stationary state from the overlap's phase after `steps`
-    steps of half the first level's period: E = -hbar Phi / t, Phi the unwrapped phase."""
+    steps of half the first level's period: E = -hbar Phi / t, Phi the unwrapped phase.
+
+    The step phases are floats, which unwrap the phase by whole turns (each step's rotation is
+    small by construction, D14). The phase at the end is read from the final overlap's disc
+    (phase_range), which carries the run's l2 radius, and the whole-turn count is taken from the
+    floats. The energy's range is -hbar times that phase's range over t."""
     dx = length / (points + 1)
     grid = Grid(dx, dx, points)  # walls at 0 and L, one spacing beyond the end points (A14a.3)
     potential = [0.0] * points
     shape = [math.sin(n * math.pi * (j + 1) / (points + 1)) + 0j for j in range(points)]
-    norm = math.sqrt(norm_squared(grid, shape))
+    norm = math.sqrt(norm_squared(grid, shape).value)
     initial = [a / norm for a in shape]  # the grid's own stationary state, normalized
     level_one = math.pi**2 * HBAR_VALUE**2 / (2.0 * MASS * length * length)
     period = 2.0 * math.pi * HBAR_VALUE / level_one  # the period of the first level
     dt = period / (2.0 * steps)  # half a period in `steps` steps
-    phase = 0.0
-    previous = overlap(grid, initial, initial)
-    for k, psi in evolve(grid, initial, potential, MASS, dt, steps):
+    unwrapped = 0.0
+    previous = overlap(grid, initial, initial).centre
+    current_disc = None
+    for k, psi, radius in evolve_bounded(grid, initial, potential, MASS, dt, steps):
         if k == 0:
             continue
-        current = overlap(grid, initial, psi)
-        phase += cmath.phase(current / previous)  # the step's rotation, small by construction
+        current_disc = overlap(grid, initial, psi, 0.0, radius)
+        current = current_disc.centre
+        unwrapped += cmath.phase(current / previous)  # the step's rotation, small by construction
         previous = current
     elapsed = steps * dt
-    return {"energy": -HBAR_VALUE * phase / elapsed, "elapsed": elapsed}
+    angle = phase_range(current_disc)
+    turns = round((unwrapped - angle.value) / (2.0 * math.pi))
+    phase = angle + PI * Quantity(2.0 * turns)
+    energy = Quantity(-HBAR_VALUE) * phase / Quantity(elapsed)
+    return {
+        "energy": energy.value,
+        "half_width": _half(energy),
+        "elapsed": elapsed,
+    }
 
 
 # The paper's own bound on a beam's angle: the electron beams fall off the plane grating lines
@@ -282,8 +324,9 @@ def packet_transmission(mean_energy, height, width, sigma0, intervals):
 
 
 def _tunnelling_run(dx, dt, steps):
-    """The transmitted, reflected and inside norms after `steps` steps of dt, on a grid of spacing
-    dx whose nodes sit so that the barrier's edges fall midway between them, and the norm's drift."""
+    """The transmitted, reflected and inside weights after `steps` steps of dt, each a range over the
+    carried radius (weight_over), and the norm squared's range, on a grid of spacing dx whose nodes
+    sit so that the barrier's edges fall midway between them."""
     edge = TUNNEL_WIDTH / 2.0
     grid = Grid(-TUNNEL_HALF_LENGTH - dx / 2.0, dx, round(2.0 * TUNNEL_HALF_LENGTH / dx) + 2)
     points = grid.points()
@@ -294,23 +337,27 @@ def _tunnelling_run(dx, dt, steps):
     raw = [
         cmath.exp(-((x - TUNNEL_START) ** 2) / (4.0 * s0 * s0) + 1j * k0 * x) for x in points
     ]  # a packet moving right, from x = -12 nm, with mean momentum hbar k0
-    norm = math.sqrt(norm_squared(grid, raw))
+    norm = math.sqrt(norm_squared(grid, raw).value)
     psi = [a / norm for a in raw]
-    final = psi
-    for _, final in evolve(grid, psi, potential, MASS, dt, steps):
+    final, final_radius = psi, 0.0
+    for _, final, final_radius in evolve_bounded(grid, psi, potential, MASS, dt, steps):
         pass
-    right = sum(abs(p) ** 2 for x, p in zip(points, final) if x > edge) * dx
-    left = sum(abs(p) ** 2 for x, p in zip(points, final) if x < -edge) * dx
-    inside = sum(abs(p) ** 2 for x, p in zip(points, final) if abs(x) <= edge) * dx
-    return right, left, inside, abs(norm_squared(grid, final) - 1.0)
+    right = [j for j, x in enumerate(points) if x > edge]
+    left = [j for j, x in enumerate(points) if x < -edge]
+    inside = [j for j, x in enumerate(points) if abs(x) <= edge]
+    return (
+        weight_over(grid, final, final_radius, right),
+        weight_over(grid, final, final_radius, left),
+        weight_over(grid, final, final_radius, inside),
+        norm_squared(grid, final, final_radius),
+    )
 
 
 def tunnelling_barrier():
-    """A 1 eV Gaussian packet on a 3 eV barrier of 0.2 nm: the norm to the right of the barrier
-    after the packet has passed, at two resolutions with Richardson's declared error, against the
-    packet-averaged closed form (Griffiths, ch. 2; the average over the packet's momenta, the
-    sum's error declared beside it). The run's T is read with its own error, and the closed form's
-    average carries the sum's error; the two are added to give the declared error."""
+    """A 1 eV Gaussian packet on a 3 eV barrier of 0.2 nm: the probability to the right of the barrier
+    after the packet has passed, at two resolutions, each a range over the carried radius; Richardson's
+    error and the readings' half-widths are declared beside the run's T, and the packet-averaged
+    closed form (Griffiths, ch. 2) carries the sum's error. The two are added to give the declared error."""
     spreading_time = 2.0 * MASS * TUNNEL_PACKET_WIDTH**2 / HBAR_VALUE
     energy = TUNNEL_ENERGY_EV * ELECTRON_VOLT.value
     height = TUNNEL_HEIGHT_EV * ELECTRON_VOLT.value
@@ -320,7 +367,8 @@ def tunnelling_barrier():
     fine = _tunnelling_run(
         0.05 * NANOMETRE, spreading_time / (2.0 * TUNNEL_SPREADING_STEPS), fine_steps
     )
-    transmitted, declared_run = richardson(coarse[0], fine[0])  # an estimate (A0.40)
+    transmitted, declared_run = richardson(coarse[0].value, fine[0].value)  # an estimate (A0.40)
+    declared_run += _half(coarse[0]) + _half(fine[0])
     averaged, sum_error = packet_transmission(
         energy, height, TUNNEL_WIDTH, TUNNEL_PACKET_WIDTH, 600
     )
@@ -331,18 +379,18 @@ def tunnelling_barrier():
         "width": TUNNEL_WIDTH,
         "sigma0": TUNNEL_PACKET_WIDTH,
         "time": TUNNEL_TIME_SPREADING * spreading_time,
-        "coarse": coarse[0],
-        "fine": fine[0],
+        "coarse": coarse[0].value,
+        "fine": fine[0].value,
         "transmitted": transmitted,
-        "reflected": fine[1],
-        "inside": fine[2],
+        "reflected": fine[1].value,
+        "inside": fine[2].value,
         "declared_run": declared_run,
         "closed_mean_energy": transmission(energy, height, TUNNEL_WIDTH),
         "closed_averaged": averaged,
         "sum_error": sum_error,
         "declared_error": declared,
         "agrees": abs(transmitted - averaged) <= declared,
-        "norm_drift": fine[3],
+        "norm_drift": _drift(fine[3]),
         "estimate": ESTIMATE,
     }
 

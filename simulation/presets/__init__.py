@@ -82,6 +82,8 @@ from simulation.presets.tier17b import TIER17B_PRESETS
 from simulation.presets.tier14c import TIER14C_PRESETS
 from simulation.presets.tier14d_statistics import TIER14D_PRESETS
 from simulation.presets.tier14e import TIER14E_PRESETS
+from simulation.presets.tier14b_series import TIER14B_SERIES_PRESETS
+from simulation.presets.tier14e_chains import TIER14E_CHAIN_PRESETS
 from simulation.presets.tier15a import TIER15A_PRESETS
 from simulation.presets.tier15b import BLACK_HOLE_PRESETS, TIER15B_PRESETS
 from simulation.presets.tier15c import TIER15C_PRESETS
@@ -171,6 +173,8 @@ ALL = (
     + TIER14C_PRESETS
     + TIER14D_PRESETS
     + TIER14E_PRESETS
+    + TIER14B_SERIES_PRESETS
+    + TIER14E_CHAIN_PRESETS
     + TIER15A_PRESETS
     + TIER15B_PRESETS
     + BLACK_HOLE_PRESETS

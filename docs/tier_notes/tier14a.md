@@ -242,6 +242,8 @@ What this slice does not do. The solve, the grid and the readings of `observable
 4. The solve with a proven error (audit 14a Sprint 5, 2026-10-19). Adds `solve_shifted` and `crank_nicolson_step_with_bound` in `schrodinger.py`, and adds `solve_shifted` and two of its tests to the enforcers and tests of A14a.2. No existing function changed.
 5. The carried radius and the norm's range (audit 14a Sprint 6, 2026-10-19). Adds `evolve_bounded` in `schrodinger.py` and `norm_range` in `observables.py`. The float readings of `observables.py` are unchanged, as `simulation/wave_runs.py` reads them; the switch of the simulation to the ranges is the next lane's work.
 6. The spectrum and the evolution of a Hermitian operator (M2, sprint five, build/phase-a-m2b, 2026-10-19). Adds `eigenvalue_enclosures` and `evolution` in `spectrum.py`, the inertia count `_negative_pivots` in exact rationals, and registers A14a.10 (a spectrum is taken for a Hermitian operator) and A14a.11 (the exponent is dimensionless). No existing function changed.
+7. The Fourier transform (M3, build/phase-a-m3, 2026-10-19). Adds `twiddle`, `fft`, `dft_direct`, `fft_float` and `fft_error_bound` in `fft.py`, and registers A14a.12 (a transform's length is a power of two). No existing function changed in this item; item 8 re-opens the readings.
+8. The readings as ranges (M3, sprint six, build/phase-a-m3, 2026-10-19). Re-opens `observables.py`: `norm_range`, `norm_squared`, `mean_position`, `spread` and `overlap` each take the carried l2 radius r of `evolve_bounded` and return a range (a disc for the overlap) over the set of states within r of the stored one; `weight_over` (the probability over a set of points) and `phase_range` (the argument of a disc that excludes 0, the centre's angle a labelled estimate of two units in the last place) are added. The mean and the spread take each component within r of the stored one, a box that holds the l2 ball. `nonnegative_root` in `complex_disc.py` raises a rounding dip below zero of a sum of squares to zero before the root, and the modulus, the solve's residual, the norm and the spread use it. `evolve`'s budget guard runs on its own float sum (`_float_norm_squared`), since the readings are ranges. `simulation/wave_runs.py` reads the ranges and adds their half-widths to each row's declared error.
 
 ## Complex vectors (M2)
 
@@ -314,7 +316,7 @@ Checks.
 
 The test of 1000 steps takes about 100 seconds, since each step forms its residual in discs.
 
-What this slice does not do. The observables switch is partial, as stated plainly. `norm_range` is the disc reading with its radius, and `norm_squared`, `mean_position`, `spread` and `overlap` keep their float forms, which `simulation/wave_runs.py` reads for the presets. Moving the simulation to the ranges is the next lane's work, and it changes the figures the presets print; it is not made here. The band rounding (the audit's ‖E‖₂ of section 4.2) also stays the labelled estimate.
+What this slice left to the next. The observables switch was partial here: `norm_range` was the disc reading with its radius, and `norm_squared`, `mean_position`, `spread` and `overlap` kept their float forms. The switch is made in item 8 of the change list (M3, sprint six). The band rounding (the audit's ‖E‖₂ of section 4.2) also stays the labelled estimate.
 
 ## Spectrum and evolution (M2, sprint five)
 
@@ -349,6 +351,26 @@ Checks. exp(−i(π/2)σ_z/2) = diag(e^{−iπ/4}, e^{iπ/4}): the entries are e
 
 What this slice leaves out. The spectrum of a non-Hermitian operator (the Bauer–Fike bound with a condition number of the eigenvector matrix), which waits for a tier that needs it; eigenvectors with their enclosures (the residual of an approximate eigenvector, Rump's method, is the next step if a tier needs them); the spectrum of a dense matrix of order above about 40 at the present cost; and the disc arithmetic of the count, which exact rationals replace.
 
+## The Fourier transform (M3)
+
+`fft` in `engine/tier14a_waves_of_matter/fft.py` is one radix-2 transform (decimation in time) of n = 2^t discs, y_k = Σ_j w^(jk) x_j with w = exp(−2πi/n); `dft_direct` is the sum of n² products for comparison; `fft_float` is the same butterflies in binary64 numbers, whose error `fft_error_bound` bounds. The length is refused unless it is a power of two (A14a.12).
+
+Proof of the enclosure. The twiddle w_k = exp(−2πik/m) is `expi` of the range PI·(−2k/m), so its disc holds the exact twiddle (A1.8, the proof of expi in complex_disc). Induction over the stages: after the bit-reversal, which moves discs and their enclosures together, each block of size m holds, in every disc, the exact transform of its exact inputs. A butterfly takes the exact pair (u, v) and forms t = w_k v (multiply holds w_k v for every exact v), then u + t and u − t (add and subtract hold the exact sums). After log₂ n stages every disc holds the exact transform. `dft_direct` is the same argument with one product and one sum per term.
+
+The radii are circular arithmetic's (Gargantini and Henrici 1972): exact inputs carry only the radii the twiddles' enclosures give, about 10⁻¹⁴ to 10⁻¹⁶, which is the cost of an enclosure; a float transform has its rounding instead.
+
+Checks, with known answers (printed by the session's script; tests in `tests/test_tier14a_fft.py`):
+
+- The impulse (1, 0, …, 0) of length 8 transforms to 1 at every k, each disc of radius 0.
+- The constant 1 of length 8 transforms to 8 at k = 0 (radius 0) and to 0 at k = 1..7, with radii of 3.2 × 10⁻¹⁴ to 3.8 × 10⁻¹⁴ and centres of 10⁻¹⁶ order, inside those radii.
+- The cosine cos(2π·2j/8), j = 0..7, as float inputs: the disc at k = 2 has centre 4 − 9.8 × 10⁻¹⁶ i and radius 8.9 × 10⁻¹⁶. The input floats differ from the exact cosines by their own rounding, so the exact transform of these inputs is not 4 exactly, and the direct sum agrees with the radix-2 transform inside the two radii at every k.
+
+The float FFT against its bound. For random inputs in the square [−1, 1]² of length 64 and 1024, the 2-norm distance of `fft_float` from the disc transform's centre, relative to ‖y‖₂, is 2.6 × 10⁻¹⁶ (n = 64) and 4.3 × 10⁻¹⁶ (n = 1024). The estimate `fft_error_bound` is (GAMMA_TWIDDLE + GAMMA_SUM) u log₂ n ‖y‖₂ with 6.3 u log₂ n, which is 4.2 × 10⁻¹⁵ and 7.0 × 10⁻¹⁵ relative for those lengths: the measured errors lie 16 and 16 times below it.
+
+What the bound is. A labelled estimate: the constants 4.3 and 2 are the first-order modulus errors of a complex product and a complex sum in binary64 (Higham 2002, §3.6, the √5 γ₂ bound of a complex product, rounded), and the O(u²) terms and the stage-to-stage propagation are dropped. The test compares against the disc transform's centre, which is itself a float, so the comparison is float against float. A proof of the float transform's error would carry the standard model through each butterfly; it is not made here.
+
+What this slice leaves out. Replacing 16a's private `dft` in `dirac.py` and the momentum view's transform of 14a (audit 14a, decision 4): those are re-openings of 16a and 14a's runs, made in the sprint that switches the readings (the next sprint). The inverse transform and transforms of length other than a power of two (Bluestein's algorithm) are not built.
+
 ## What this slice leaves out
 
 The Scene's wave function and the sandbox views (|ψ|² as a curve, the phase as colour, a "measure position" control); the black body and photoelectric presets; the double slit's Scene preset and sandbox controls (its run is above, at an illustrative geometry); the atom (14b, which makes the trigger test pass); spin and measurement (14c); the Ehrenfest limit and the harmonic well's breathing, which need the mean-value readings beyond this slice's; two and three dimensions. The assumptions registered are A14a.1 to A14a.5 and A14a.7 (the divisor of a quotient); A14a.6 is held for the switch of the solve to discs, and A14a.8 onward for the later slices and for 14b.
@@ -359,4 +381,8 @@ Adams, A., MIT 8.04 Spring 2013, lectures 1 to 6 (the double slit, de Broglie, t
 
 Spectrum and evolution (M2, sprint five): Sylvester, J. J. (1852), Phil. Mag. 4, 138 (the law of inertia); Weyl, H. (1912), Math. Ann. 71, 441 (the perturbation of eigenvalues of Hermitian matrices); Bauer, F. L. and Fike, C. T. (1960), Numer. Math. 2, 137; Gershgorin, S. (1931), Izv. Akad. Nauk SSSR 6, 749; Higham, N. J., *Functions of Matrices* (SIAM, 2008), §10.3 (the Taylor series with scaling and squaring); Moler, C. and Van Loan, C. (2003), SIAM Review 45, 3 (nineteen dubious ways to compute the exponential of a matrix).
 
+Fourier transform (M3): Higham, N. J., *Accuracy and Stability of Numerical Algorithms*, 2nd ed. (SIAM, 2002), §3.6 (complex arithmetic) and ch. 24 (the fast Fourier transform); Cooley, J. W. and Tukey, J. W. (1965), Math. Comp. 19, 297.
+
 Correction (2026-10-19). The commit message of 8c376003 cites Griffiths, *Introduction to Quantum Mechanics*, sections 2.1 and 2.2. Those section numbers were never checked against the book's table of contents, so they are withdrawn. The citation is Griffiths, chapter 2 (the time-independent Schrödinger equation), the chapter the code cites (`simulation/wave_runs.py`).
+
+The presets of this tier that the sections above do not link, each a world to run: [A free electron packet spreads as the square root of 1 + (t/t_s)^2](preset:FREE_PACKET_SPREADS); [Davisson and Germer's beams: electrons diffract from a nickel crystal](preset:DAVISSON_GERMER_1927); [An electron in a box: the levels scale as 1 over the box's width squared](preset:ELECTRON_IN_A_BOX); [A baseball's de Broglie wavelength is far below anything a ball can show](preset:BASEBALL_WAVELENGTH); [An electron of the proton's mass: its beam diffracts at 1 degree](preset:PROTON_MASS_ELECTRON).

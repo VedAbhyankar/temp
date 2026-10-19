@@ -79,3 +79,74 @@ contain and Tier 16 supplies. Source cited for the comparison: NIST Atomic Spect
 (Kramida, Ralchenko, Reader and the NIST ASD Team, 2024), https://physics.nist.gov/asd; its help names Peck and
 Reeder, J. Opt. Soc. Am. 62, 958 (1972), for the air conversion, which differs from Edlen's 1966 index by about
 1e-8 in n - 1 in the visible (an estimate, 2e-4 cm^-1 here, to verify).
+
+## 14b.2: levels for l > 0, the dipole rule, Lyman-alpha and the H-alpha components
+
+Code: `engine/tier14b_atom/radial_l.py` (the radial equation for any l, A14b.5), `selection.py` (the dipole rule
+Delta l = +-1, A14b.6), `series.py` (the Schrodinger lines and the first omitted term, A14b.7); the l = 0 solver
+`radial.py` is unchanged. Tests `tests/test_tier14b_l_levels.py` (the trigger, written first and failing on the missing
+modules), `tests/test_tier14b_series.py`, `tests/test_tier14b_series_presets.py`. Presets `LYMAN_ALPHA_SCHRODINGER`,
+`HALPHA_ALLOWED_COMPONENTS`, `HYDROGEN_LEVELS_BY_L` (`simulation/presets/tier14b_series.py`). Records
+`HYDROGEN_SERIES` and `HALPHA_COMPONENTS` (`simulation/datasets/hydrogen_series.py`).
+
+Failure that opened it: the run solved l = 0 alone and took every Balmer line from two s levels. The line 3s - 2s is
+one of them; Delta l = 0 forbids it (audit 14b, D13).
+
+Re-opening (commit 2 of this slice): the radial equation is solved for any l, by the Numerov step of radial.py with
+f(r) = l(l+1)/r^2 - 2/r - 2 eps. The start is the Frobenius series at r = h and 2h (c1 = -1/(l+1), c2 = (-2 c1 -
+2 eps)/(4 l + 6)). The level with n - l - 1 nodes is where the node count rises by one (Sturm), bisected to 1e-12
+hartree. The box grows with n (25 n bohr), since the tail at the wall is exp(-kappa r_max), and the first version at
+60 bohr was 1.3e-6 hartree out for n = 4 (measured, the step's own difference 1e-9 did not see it). With the box at
+25 n the levels agree with -1/(2 n^2) to:
+
+| n | l | eps (hartree) | error (hartree) |
+|---|---|---|---|
+| 2 | 0 | -0.1249999998 | 1.8e-10 |
+| 2 | 1 | -0.1250000000 | 2.9e-13 |
+| 3 | 0 | -0.0555555555 | 4.4e-11 |
+| 3 | 1, 2 | -0.0555555556 | 2.3e-13 |
+| 4 | 0 | -0.0312500000 | 1.7e-11 |
+| 4 | 1, 2, 3 | -0.0312500000 | 2.9e-13 |
+
+The l = 0 errors are larger; the cause is not isolated here. The labelled error of each level is the larger of the
+step's difference and the wall's tail (`Level.estimate`).
+
+The dipole rule (A14b.6): between n = 3 and n = 2 six pairs of levels exist. Three are allowed, 3s - 2p, 3p - 2s and
+3d - 2p, and three forbidden, 3s - 2s, 3p - 2p and 3d - 2s. The spin enters no pair; with it the three allowed pairs
+make the seven allowed components of NIST's table, four of them observed and three printed only as Ritz values, and the forbidden 2s - 3s M1 line is the eighth row of NIST's table.
+
+Schrodinger lines (no spin, reduced mass R_M = 10 967 758.3 m^-1). Lyman-alpha, 1s - 2p: 121.568446 nm, vacuum. H-alpha,
+3 - 2: 656.469606 nm vacuum, 656.288315 nm air.
+
+Against NIST (`HYDROGEN_SERIES`, `HALPHA_COMPONENTS`):
+
+- Lyman-alpha observed, 121.56699 nm with standard uncertainty 0.00020 nm (ASD, vacuum, raw table saved as
+  `simulation/datasets/files/nist_asd_h_lyman_2026-10-19.tsv`, retrieved 2026-10-19): 7.28 sigma from the
+  Schrodinger line, a disagreement. With the first omitted term, the Dirac alpha^2 shift of the 1s - 2p centre,
+  1.247 cm^-1 = 0.00184 nm (A14b.7, a labelled estimate), in quadrature with the measured sigma: 0.79 sigma, agreement.
+  The Dirac centre lies 0.27 cm^-1 (8 GHz) above the centre of NIST's Ritz doublet; that is the order of the 1s Lamb
+  shift, which no record holds. The comparison is not closed beyond it.
+- H-alpha: the eight classified components (four observed: rows 27, 30, 34 and 37; four printed only as the ASD's Ritz
+  values from its fitted levels: rows 31, 32, 40 and 41) lie from 656.270970 to 656.290944 nm, a span of 0.020 nm, each with a printed
+  standard uncertainty of 3 to 7 x 10^-6 nm. The Schrodinger line 656.288315 nm lies inside the span. Bare, the seven
+  allowed components lie 449 to 5277 sigma from it. Carrying the first omitted term of the Schrodinger line for each
+  component (its Dirac position from its n = 3 and n = 2 fine-structure levels, A14b.7, 0.001 to 0.017 nm) in
+  quadrature with its NIST sigma, every component agrees: the separations are 1.00, 0.91, 1.04, 0.88, 0.99, 0.99 and
+  0.86 sigma, in the order of the table. The fine structure is the model error. The residuals of the Dirac positions
+  from NIST are the next term: 1.5e-3 nm for the 2s components and 4.6e-4 nm for the 2p-3s one (of the size of the
+  Lamb shifts of the 2S and 3S levels, which the record holds only for 2S), and 2e-5 nm for the 3d ones.
+- The H-alpha rows are taken from the ASD's table as saved on 2026-10-12 (`nist_asd_h_lines_2026-10-12.tsv`, rows 27
+  to 41); the Lyman rows from the table saved on 2026-10-19.
+
+Literature: Bethe, H. A. and Salpeter, E. E. (1957), Quantum Mechanics of One- and Two-Electron Atoms (the hydrogen
+atom and its dipole selection rules); Dirac, P. A. M. (1928), Proc. Roy. Soc. A 117, 610 (the fine-structure
+formula, the 1s - 2p shift); Sommerfeld (1916), the fine structure of the hydrogen lines; Numerov's method (Numerov
+1924), as in radial.py; Kramida, Ralchenko, Reader and the NIST ASD Team (2024), NIST Atomic Spectra Database version
+5.12, https://physics.nist.gov/asd, the lines queries of 2026-10-12 and 2026-10-19. The Dirac and Sommerfeld
+references are cited from their standard statements and their text was not opened in this slice.
+
+Open: the Lyman-alpha ASD values were read through the NIST query on 2026-10-19 and saved raw; the H-alpha values are
+from the table saved on 2026-10-12, which the existing record reads (`BALMER_AIR`). The 1s Lamb shift is not in the
+record; the residual 0.27 cm^-1 is the open item for Tier 16.
+
+The presets of this tier that the sections above do not link, each a world to run: [The Balmer lines: the run's levels against NIST's air wavelengths](preset:BALMER_LINES); [Balmer's formula, 1885: one constant fits the lines to a tenth of a nanometre](preset:BALMER_1885); [The levels of hydrogen fall as 1 over n squared](preset:HYDROGEN_LEVELS_IN_N); [Mercury's 1s electron: the Schrodinger binding is 9 per cent too small](preset:MERCURY_1S); [Muonic hydrogen: a muon for the electron shrinks the atom 186 times](preset:MUONIC_HYDROGEN); [Lyman-alpha: the Schrodinger line against NIST, with and without its first omitted term](preset:LYMAN_ALPHA_SCHRODINGER); [H-alpha: the Schrodinger line against each allowed component](preset:HALPHA_ALLOWED_COMPONENTS); [The run's levels for every l below n, at the Coulomb values](preset:HYDROGEN_LEVELS_BY_L).
