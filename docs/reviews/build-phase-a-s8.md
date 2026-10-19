@@ -53,3 +53,14 @@ Verdict: fail. Re-run at the same rung (Haiku `worker`) with these notes, which 
 
 Then: `python tools/assumptions_table.py`, `python tools/style.py scan` (0 hits), and the 18b tests, architecture, style and
 registry-discovery tests after merging origin/main.
+
+## Correction and the fix (the reviewer, 2026-10-19, later the same day)
+
+The bound in defect 1 is wrong. It compared the two universes at the same scale factor; the age is read at the same photon
+temperature, and at T_D = 0.0824 MeV the pairs are not quite gone (g_s = 2.21), so the true universe reaches T_D at a smaller
+scale factor than the universe with g_* = 3.36 throughout. The computed age through the annihilation is 186.0 s, below the
+194.45 s the note called a lower bound. The defect stands: 186.0 s against the 108.8 s of the first version.
+
+The coordinator assigned the fix to the reviewer, made on the branch: A18b.1 rewritten (the age through the annihilation),
+the freeze-out against H(T) through it, the rate equation A18b.7, the ranges carried over eta as well, the texts and the
+numbers, and the 1.6887's attribution held as to read. See docs/tier_notes/tier18b.md.

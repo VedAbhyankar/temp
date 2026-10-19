@@ -46,10 +46,13 @@ def test_the_ranges_bracket_each_nominal_value_and_carry_a_width():  # A18b.6
         assert q.radius > 0.0, name
 
 
-def test_the_deuterium_time_has_no_width_from_the_rate_inputs():  # A18b.6
-    # t_D depends on eta alone; its width is the numerical margin of the bisection (A18b.6), nothing from g_A, V_ud or G_F
+def test_the_deuterium_time_takes_its_width_from_eta_alone_and_falls_as_eta_rises():  # A18b.6
+    # t_D depends on eta alone (A18b.4): a larger eta raises T_D, so the bottleneck opens earlier
+    from engine.tier18b_nucleosynthesis.nucleosynthesis import ETA_RANGE, age_s, deuterium_temperature_mev
+
     t_d = estimate_ranges()["deuterium_time"]
-    assert t_d.radius / t_d.value < 1e-8
+    assert t_d.lower < t_d.value < t_d.upper
+    assert age_s(deuterium_temperature_mev(ETA_RANGE[1])) < t_d.value < age_s(deuterium_temperature_mev(ETA_RANGE[0]))
 
 
 def test_the_helium_range_stays_inside_the_model_error_band_of_the_estimate():  # A18b.6
@@ -68,7 +71,7 @@ def test_every_output_is_monotone_along_each_input_so_the_corners_bound_it():  #
         for s in (0.0, 0.25, 0.5, 0.75, 1.0):
             kw = {"g_a": G_A, "v_ud": V_UD, "g_f": GF_PER_GEV_SQUARED}
             kw[name] = lo + s * (hi - lo)
-            t_f = freeze_out_temperature_mev(kw["g_a"], kw["v_ud"], g_star=10.75, g_f=kw["g_f"])
+            t_f = freeze_out_temperature_mev(kw["g_a"], kw["v_ud"], g_f=kw["g_f"])
             n_f = neutron_proton_ratio_at_freeze_out(t_f)
             y = helium_mass_fraction_from_freeze_out(t_f, ETA_BBN)
             t_f_range = r["freeze_out_temperature"]  # in joules: one MeV is 1.602176634e-13 J, exact
@@ -94,8 +97,16 @@ def test_the_simpson_error_at_two_thousand_panels_lies_inside_the_thermal_margin
 
 def test_the_monotone_chain_has_positive_slope_in_the_freeze_out_temperature_over_the_bracket():  # A18b.6
     from engine.tier18b_nucleosynthesis.nucleosynthesis import NEUTRON_LIFETIME_S, NEUTRON_PROTON_MASS_DIFFERENCE_MEV as Q
-    from engine.tier18b_nucleosynthesis.nucleosynthesis import time_s
+    from engine.tier18b_nucleosynthesis.nucleosynthesis import entropy_slope, hubble_through_annihilation
 
-    for t in (0.05, 0.1, 0.3, 0.68, 1.0, 2.0, 5.0):
-        slope = Q / t**2 - 2.0 * time_s(t) / (NEUTRON_LIFETIME_S * t)  # d ln(n/p_D) / dT_f, in 1/MeV
+    for t in (0.1, 0.3, 0.68, 1.0, 2.0, 5.0):  # the freeze-out bracket of A18b.2
+        dt_dt = -(1.0 + entropy_slope(t) / 3.0) / (hubble_through_annihilation(t) * t)  # dt/dT through the annihilation
+        slope = Q / t**2 + dt_dt / NEUTRON_LIFETIME_S  # d ln(n/p_D) / dT_f, in 1/MeV
         assert slope > 0.0, t
+
+
+def test_a18b_6_refuses_a_nominal_value_outside_its_corners():  # A18b.6
+    from engine.tier18b_nucleosynthesis import nucleosynthesis as m
+
+    with pytest.raises(ValueError, match="A18b.6"):
+        m._range(1.0, [2.0, 3.0], m.THERMAL_RELATIVE)
