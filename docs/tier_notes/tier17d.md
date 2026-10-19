@@ -169,3 +169,44 @@ notes that adding it to the average lowers the p-value of the combination to 0.0
 
 The project's Literature Map (the specification) has no entry for Tier 17, so no course lecture is
 cited. The sources above are those read in the text or checked through their own records.
+
+## Neutrino oscillations in vacuum, two flavours (17d.2)
+
+Trigger, in 17d's vocabulary: the standard model's three neutrinos are massless (`fermions.py`, NEUTRINO_MASS = 0), so a
+flavour superposition has the same flavour content at every distance and the vacuum probability of a change is zero.
+The Daya Bay far hall sees the electron antineutrino flux fall: R = 0.940 ± 0.011 (stat) ± 0.004 (syst) (Daya Bay
+collaboration, Phys. Rev. Lett. 108, 171803 (2012), arXiv:1203.1669, abstract read), a disappearance of 0.060 ± 0.012,
+5.1σ from the massless prediction of zero (`tests/test_tier17d_oscillation.py`).
+
+Derivation (`engine/tier17d_standard_model/oscillation.py`, docstring). Mass states ν_1, ν_2, flavour states
+|ν_a⟩ = cos θ |ν_1⟩ + sin θ |ν_2⟩, |ν_b⟩ = −sin θ |ν_1⟩ + cos θ |ν_2⟩. Plane waves of one momentum p have energies
+E_i ≈ pc + m_i²c⁴/(2pc) (A17d.8). The amplitude after L = ct is A(a → b) = Σ_i U_ai* U_bi exp(−iE_i L/ħc), so the mass-dependent
+phase difference is Δφ = Δm² c⁴ L/(2ħcE), and |A|² = sin²2θ sin²(Δφ/2):
+
+    P(a → b) = sin²2θ sin²Δ,    Δ = Δm² c⁴ L/(4ħcE) = K Δm² [eV²] L [km] / E [GeV].
+
+The constant K = 10⁻⁶/(4ħc[eV·m]) comes from ħc = hc/(2πe) in eV·m, from the exact SI values (h, c and e are exact): ħc =
+1.97326980 × 10⁻⁷ eV·m, K = 1.266933. The literature's 1.267 is this value rounded to four figures; the code does not write it in.
+The test checks the closed form against the direct superposition of the two mass states in complex arithmetic: the two agree
+to 10⁻¹².
+
+The Daya Bay figure. sin²2θ₁₃ = 0.092 ± 0.016 (stat) ± 0.005 (syst), a rate-only fit in a three-neutrino framework (the abstract,
+read). The two uncertainties combine in quadrature, σ = 0.016763; the range is three σ either side, [0.0417, 0.1423].
+
+The far hall, at the point (L, E) = (1.65 ± 0.05 km, 4 ± 1 MeV). The baseline and the energy are the brief's "about" values; their
+widths are labelled estimates, to read against the paper. The Δm²₃₁ is not read here: the PDG review's text did not come through
+(the fetched PDF was compressed bytes), so no value is recorded. At the illustrative atmospheric splitting Δm² = 2.5 × 10⁻³ eV²
+(to read), Δ = 1.30652, the disappearance at the point is 0.0857 and the survival P_ee = 0.9143, with the range [0.6994, 0.9905]
+from the sin²2θ₁₃ box. Across the band Δm² ∈ [2.0, 3.0] × 10⁻³ eV² the survival at the point runs 0.9312 to 0.9080. The
+observed R = 0.940 is a flux average over the reactor spectrum and the baselines, not the point value; the gap between 0.914
+and 0.940 is that averaging and the solar term, both model errors (A17d.9).
+
+Assumptions registered: A17d.8 (vacuum, two mass states, ultra-relativistic: the (m/E)² terms, 1.6 × 10⁻¹⁶ for m ~ 0.05 eV and
+E = 4 MeV), A17d.9 (two flavours at a point: the solar term cos⁴θ₁₃ sin²2θ₁₂ sin²Δ₂₁, of order 10⁻³ at this baseline, an estimate
+from Δm²₂₁ = 7.5 × 10⁻⁵ eV² and sin²2θ₁₂ ≈ 0.85, both to read; the spectrum average), A17d.10 (the Daya Bay input, rate-only
+in a three-neutrino framework; vacuum, the matter potential being negligible at reactor baselines and large for the Sun).
+
+Named, to read: Super-Kamiokande (Fukuda et al., Phys. Rev. Lett. 81, 1562 (1998), the atmospheric deficit), SNO (Ahmad et al.,
+Phys. Rev. Lett. 89, 011301 (2002)), KamLAND (Eguchi et al., Phys. Rev. Lett. 90, 021802 (2003), Δm²₂₁), the PDG 2024 neutrino
+mixing review (Δm²₃₁ and the mixing angles). None is recorded as a value here. The three-flavour and matter cases are the sprint's
+next steps (17d.2 continues with the solar term and the Mikheyev–Smirnov–Wolfenstein potential).
