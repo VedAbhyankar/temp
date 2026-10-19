@@ -9,7 +9,7 @@ records' convention) is carried through the chain as a Quantity, and the outputs
 import pytest
 
 from engine.tier0_kinematics_scalar.records import CODATA_2022
-from engine.tier18a_cosmology.nucleosynthesis import (
+from engine.tier18b_nucleosynthesis.nucleosynthesis import (
     FINE_STRUCTURE,
     FINE_STRUCTURE_RANGE,
     G_A,
@@ -78,7 +78,7 @@ def test_every_output_is_monotone_along_each_input_so_the_corners_bound_it():  #
 
 
 def test_the_simpson_error_at_two_thousand_panels_lies_inside_the_thermal_margin():  # A18b.6
-    from engine.tier18a_cosmology import nucleosynthesis as m
+    from engine.tier18b_nucleosynthesis import nucleosynthesis as m
 
     t_f = freeze_out_temperature_mev()
     coarse = m.thermal_destruction_mev5(t_f)
@@ -93,8 +93,8 @@ def test_the_simpson_error_at_two_thousand_panels_lies_inside_the_thermal_margin
 
 
 def test_the_monotone_chain_has_positive_slope_in_the_freeze_out_temperature_over_the_bracket():  # A18b.6
-    from engine.tier18a_cosmology.nucleosynthesis import NEUTRON_LIFETIME_S, NEUTRON_PROTON_MASS_DIFFERENCE_MEV as Q
-    from engine.tier18a_cosmology.nucleosynthesis import time_s
+    from engine.tier18b_nucleosynthesis.nucleosynthesis import NEUTRON_LIFETIME_S, NEUTRON_PROTON_MASS_DIFFERENCE_MEV as Q
+    from engine.tier18b_nucleosynthesis.nucleosynthesis import time_s
 
     for t in (0.05, 0.1, 0.3, 0.68, 1.0, 2.0, 5.0):
         slope = Q / t**2 - 2.0 * time_s(t) / (NEUTRON_LIFETIME_S * t)  # d ln(n/p_D) / dT_f, in 1/MeV

@@ -1,6 +1,6 @@
 # Tier 18b: Big Bang nucleosynthesis, the classic estimate (slice 8)
 
-The estimate runs the early universe in four steps, each a named function in `engine/tier18a_cosmology/nucleosynthesis.py`.
+The estimate runs the early universe in four steps, each a named function in `engine/tier18b_nucleosynthesis/nucleosynthesis.py`.
 
 1. The radiation era: H = sqrt(8 pi^3 g_* / 90) T^2 / M_Pl, g_* = 10.75, t = 1/(2H) (A18b.1). At T = 1 MeV, H = 0.677
    s^-1 and t = 0.74 s.

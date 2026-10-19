@@ -12,7 +12,7 @@ import math
 
 import pytest
 
-from engine.tier18a_cosmology.nucleosynthesis import (
+from engine.tier18b_nucleosynthesis.nucleosynthesis import (
     DEUTERON_BINDING_MEV,
     G_A,
     NEUTRON_LIFETIME_S,
