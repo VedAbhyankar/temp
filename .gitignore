@@ -6,3 +6,6 @@ logs/
 .claude/worktrees/
 .claude/settings.local.json
 .cache/
+
+# sources the project may not publish (owner note 129)
+docs/sources/library/

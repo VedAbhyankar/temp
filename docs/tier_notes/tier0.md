@@ -86,7 +86,7 @@ whose solutions are x(t) = x(0) eᵏᵗ. A body at rest at the start has x(0) = 
 
 ### The numbers
 
-[Heights as the squares of the times](preset:TIMES_SQUARED) drops balls from 4.9, 19.6 and 44.1 m under −9.8 m/s²; they land at 1, 2 and 3 s, each event validated. [Distances as the odd numbers](preset:ODD_NUMBERS) reads one ball's fall in its first four seconds: 4.9, 14.7, 24.5 and 34.3 m, as 1 : 3 : 5 : 7. [Galileo's folio 107v, in punti](preset:GALILEOS_FOLIO_107V) runs his own table: eight distances, 32 to 2104 punti, a ball rolled in eight equal beats. With k = 2 Σ d n² / Σ n⁴ = 65.9366 punti per beat squared fitted to all eight, and Drake's punto of 0.94 mm and beat of 0.55 s, the ball passes each of the folio's distances within 0.015 beats of a whole beat; the folio's power of the time, 2.0141 ± 0.0036, is in tension with 2 at 3.9σ, on its first row alone. [Ball dropped from 20 m](preset:BALL_DROP), the spec's first scenario, lands at the calculator's 2.0203051 s with v = −19.79899 m/s; stepped every millisecond, the landing is noticed at 2.021 s in a window from 2.020 to 2.022 s.
+[Heights as the squares of the times](preset:TIMES_SQUARED) drops balls from 4.9, 19.6 and 44.1 m under the Earth's pull at its surface, 9.820223 m/s²; they land at 0.999, 1.998 and 2.997 s, each event validated. [Distances as the odd numbers](preset:ODD_NUMBERS) reads one ball's fall in its first four seconds: 4.91, 14.73, 24.55 and 34.37 m, as 1 : 3 : 5 : 7. [Galileo's folio 107v, in punti](preset:GALILEOS_FOLIO_107V) runs his own table: eight distances, 32 to 2104 punti, a ball rolled in eight equal beats. With k = 2 Σ d n² / Σ n⁴ = 65.9366 punti per beat squared fitted to all eight, and Drake's punto of 0.94 mm and beat of 0.55 s, the ball passes each of the folio's distances within 0.015 beats of a whole beat; the folio's power of the time, 2.0141 ± 0.0036, is in tension with 2 at 3.9σ, on its first row alone. [Ball dropped from 20 m](preset:BALL_DROP), the spec's first scenario, lands at the calculator's 2.01823 s; stepped every millisecond on the planet's pull, the landing is noticed at 2.019 s, in a window from 2.0179 to 2.0201 s, with v = −19.8269 m/s.
 
 ### Where it holds
 
@@ -149,7 +149,7 @@ One meeting on three worlds. Left: the dropped ball (solid) and the thrown one (
 
 ### What it opens
 
-The scene does not say why the dropped and the thrown ball share an acceleration: each is given it (A0.14). If the two balls of a world were given different accelerations, the meeting would move: give the Moon's dropped ball the Earth's 9.82 m/s² and the pair meets at 0.8514 s, the root of 20 − 20t − 4.1t² = 0. That nature never does this for falling bodies is an experimental fact, which Tier 2 states as the equality of the mass a pull acts on and the mass that resists it. Out of that equality grows Einstein's falling elevator, in which a released apple floats beside its passenger: a shared acceleration cannot be seen from within.
+The scene does not say why the dropped and the thrown ball share an acceleration: each is given it (A0.14). If the two balls of a world were given different accelerations, the meeting would move: give the Moon's dropped ball the Earth's 9.82 m/s² and the pair meets at 0.85146 s, the root of 20 − 20t − 4.0979t² = 0, with the Moon's 1.62422 m/s² from its record. That nature never does this for falling bodies is an experimental fact, which Tier 2 states as the equality of the mass a pull acts on and the mass that resists it. Out of that equality grows Einstein's falling elevator, in which a released apple floats beside its passenger: a shared acceleration cannot be seen from within.
 
 ## 5. How a run of steps can be certain
 
@@ -447,15 +447,15 @@ Runs of the presets and their variations (each figure is also checked by a test)
 | Ball dropped from 20 m on the planet's pull, dt = 1 ms | 2.019 s, at −19.8269 m/s | 2.0179 to 2.0201 s | 2.01823 s (the engine's closed form for the pull), uniform field 2.01822 s, −19.8194 m/s |
 | Same, dt = 0.1 s | 2.10 s | 2.0 to 2.2 s | same |
 | Same, dt = 0.05 s | 2.05 s | 2.0 to 2.1 s | same |
-| Same, dt = 0.025 s and 0.0125 s | 2.05 s and 2.0375 s | | same |
-| Car from rest, 2 m/s², 10 s, dt = 1 ms | x = 99.990 ± 0.010 m, v = 20 m/s | | 100 m, 20 m/s |
-| Thrown up at 14.7 m/s: top / back | 1.500 s / 3.001 s | 1.499 to 1.501 s (x 11.0250 to 11.0397 m) / 2.999 to 3.003 s | 1.5 s at 11.025 m / 3 s |
+| Same, dt = 0.025 s and 0.0125 s | 2.05 s and 2.025 s | 2.00 to 2.05 s and 2.0125 to 2.0375 s | same |
+| Car from rest, 2 m/s², 10 s, dt = 1 ms | x = 99.99 ± 0.011 m, v = 20 m/s | | 100 m, 20 m/s |
+| Thrown up at 14.7 m/s: top / back | 1.497 s / 2.995 s | 1.496 to 1.497 s (x 11.0022 to 11.0170 m) / 2.9929 to 2.9961 s | 1.49691 s at 11.0023 m / 2.99382 s |
 | Police chase, dt = 0.01 s | 20.01 s | 19.99 to 20.03 s (x 598.80 to 601.80 m) | 20 s at 600 m, 60 m/s |
-| Rocket: top / down, dt = 0.01 s | 30.41 s / 55.33 s | 30.40 to 30.41 s / 55.31 to 55.34 s (x ±7 m) | 30.408163 s at 3040.82 m / 55.319501 s at −244.131 m/s |
+| Rocket: top / down, dt = 0.01 s | 30.37 s / 55.24 s | 30.360 to 30.370 s (x 3034.6 to 3038.6 m) / 55.219 to 55.261 s (x within ±8 m of the ground) | 30.36614 s at 3036.61 m / 55.23461 s at −244.21 m/s |
 | Trip, dt = 0.01 s | 35.00 s at x = 550.000 m | 34.99 to 35.01 s (x 549.80 to 550.20 m) | 35 s at 550 m |
 | Cruising at 5 m/s to 100 m, dt = 0.01 s | 20.01 s (rounding alone left x a hair short at 20.00 s) | 19.99 to 20.01 s | 20 s |
 
-Cost on this machine: a particle step about 11 µs, a calculator evaluation about 11.5 µs. The heaviest preset (the ledge throw, 20 001 steps of 0.1 ms) runs to its stop in about 0.8 s of CPU; the rocket, 5533 steps of 0.01 s, in about 0.2 s.
+Cost on this machine (2026-10-19, timed by timeit): a particle step about 22 µs, a calculator evaluation about 21 µs. The heaviest preset (the ledge throw, 19 974 steps of 0.1 ms) runs to its stop in about 1.6 s of CPU; the rocket, 5 524 steps of 0.01 s, in about 0.44 s.
 
 ### Deliberately left out
 

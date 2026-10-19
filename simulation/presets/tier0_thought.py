@@ -16,6 +16,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
 )
 from simulation.presets.preset import Preset
+from simulation.uniform_field import surface_pull, uniform_field_model_error
 
 
 def achilles_and_the_tortoise(scene):
@@ -76,18 +77,35 @@ def chase_on_a_moving_deck(scene):
 
 def one_meeting_on_three_worlds(scene):
     scene.set_step_size(decimal("0.001", SECOND))
-    for world, pull in (("Earth", "-9.82"), ("Moon", "-1.62"), ("Jupiter", "-24.79")):
+    scene.carry_model_error(
+        "the uniform field over the Earth's fall",
+        uniform_field_model_error(decimal("20", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
+    scene.carry_model_error(
+        "the uniform field over the Moon's fall",
+        uniform_field_model_error(decimal("20", METRE), "moon"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
+    worlds = (
+        ("Earth", -surface_pull("earth")),  # the Earth's pull at its surface, from the record (A5.27)
+        ("Moon", -surface_pull("moon")),  # the Moon's pull at its surface, from the record (A5.27)
+        ("Jupiter", decimal("-24.79", METRE_PER_SECOND_SQUARED)),  # no Jupiter record: a literal, open
+    )
+    for world, pull in worlds:
         dropped = scene.add_object(
             f"Dropped on {world}",
             x=decimal("20", METRE),
             v=0.0 * METRE_PER_SECOND,
-            a=decimal(pull, METRE_PER_SECOND_SQUARED),
+            a=pull,
         )
         thrown = scene.add_object(
             f"Thrown on {world}",
             x=0.0 * METRE,
             v=decimal("20", METRE_PER_SECOND),
-            a=decimal(pull, METRE_PER_SECOND_SQUARED),
+            a=pull,
         )
         scene.watch_meeting(dropped.id, thrown.id)
     scene.stop_at_time(decimal("1.2", SECOND))
