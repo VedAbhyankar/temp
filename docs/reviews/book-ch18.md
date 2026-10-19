@@ -27,7 +27,7 @@ I read the paper (arXiv physics/0603270v2, pp. 1 to 4).
    - add the three fields to the record (item 2);
    - build the moment from the measured 393 mT by eq. (12) and drop the N42 remanence assumption;
    - rerun COPPER_PIPE_BRAKE. The time scales as p², so the point dipole should give about 26.04 × (0.7115/0.8322)²
-     = 19.0 s, against Levin's 22.9 s. Read the figure from the run, not from this estimate.
+     = 19.0 s, against Levin's 22.9 s. The text quotes the run's figure; this estimate is a check on it.
    - Rewrite the sentence on the remanence that would match; the comparison stays undecided as long as the times
      carry no uncertainty (A0.40).
 2. The record `simulation/datasets/induction.py`, LEVIN_2006, says its figures come "as quoted by search summaries of
