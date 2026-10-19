@@ -64,7 +64,7 @@ B(A, Z) = a_V A - a_S A^{(2/3)} - a_C Z(Z - 1)/A^{(1/3)} - a_A (A - 2Z)^2/A + \d
 $$
 
 
-with $\delta = +a_P$/√A for even Z and even N, −$a_P$/√A for odd Z and odd N, and 0 for odd A. Each term:
+with $\delta = +a_P$/$\sqrt{A}$ for even Z and even N, −$a_P$/$\sqrt{A}$ for odd Z and odd N, and 0 for odd A. Each term:
 
 - Volume, $a_V A$. Nuclear forces saturate: each nucleon binds to a fixed number of neighbours, so
   the binding of the whole grows with the number of nucleons.
@@ -80,7 +80,7 @@ with $\delta = +a_P$/√A for even Z and even N, −$a_P$/√A for odd Z and odd
   Fermi energy, is about 13 MeV. The fitted $a_A = 22.5$ MeV is larger: the surface contributes to
   the asymmetry, and that refinement is not derived here.
 - Pairing, $\delta$. Nucleons of one kind pair with opposite spins, and an even number of them gains
-  an energy of order $\Delta$/√A, with $\Delta$ the pairing gap. Even–even nuclei are bound more, odd–odd less.
+  an energy of order $\Delta$/$\sqrt{A}$, with $\Delta$ the pairing gap. Even–even nuclei are bound more, odd–odd less.
 
 ### The fit
 
@@ -159,10 +159,10 @@ $$
 $$
 
 
-and so $\log_{10}$ t½ is a straight line in $Z_d$/√Q, with slope $2 \log_{10}(e) \pi k$ sqrt$(2\mu c^2)/(\hbar c)$. With
+and so $\log_{10}$ t½ is a straight line in $Z_d$/$\sqrt{Q}$, with slope $2 \log_{10}(e) \pi k$ sqrt$(2\mu c^2)/(\hbar c)$. With
 $\mu c^2 \approx 3659$ MeV for a daughter of mass number 208, the slope is 1.703. Geiger and Nuttall (1911)
 found by measurement that $\log \lambda$, the decay constant's logarithm, is linear in $\log$ R, R the alpha's
-range in air. The form in Z/√Q is the later one, the form Gamow's theory gives; the lesson tests
+range in air. The form in Z/$\sqrt{Q}$ is the later one, the form Gamow's theory gives; the lesson tests
 that form. To first order in $\sqrt{R/r_t}$ the bracket is $\pi/2 - 2\sqrt{R/r_t}$, so
 
 
@@ -172,7 +172,7 @@ $$
 
 
 a correction that does not depend on Q but grows with $Z_d$ and R. Among the fifteen emitters $Z_d$
-and A rise with $Z_d$/√Q, so the correction tilts the line: the model's own line has slope 1.489.
+and A rise with $Z_d$/$\sqrt{Q}$, so the correction tilts the line: the model's own line has slope 1.489.
 The measured line, fitted to the fifteen emitters, has slope 1.455 and residual RMS 0.60 decades.
 
 ### The one-parameter model
