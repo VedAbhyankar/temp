@@ -2982,6 +2982,24 @@
 "The bound state is truncated at the outer boundary, whose tail is negligible"
 ],
 [
+"A14b.5",
+"14b",
+"engine",
+"The radial equation for any l: Frobenius start, Numerov step, and the level by node counting"
+],
+[
+"A14b.6",
+"14b",
+"engine",
+"The dipole transitions are allowed only for Delta l = +-1"
+],
+[
+"A14b.7",
+"14b",
+"engine",
+"The Schrodinger line's model error is the first omitted term, Dirac's alpha^2 shift, a labelled estimate"
+],
+[
 "A14c.1",
 "14c",
 "engine",
