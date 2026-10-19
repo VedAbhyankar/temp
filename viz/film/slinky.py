@@ -36,7 +36,8 @@ NOTES = (
     "Each coil is a flat ring seen nearly edge-on, centred on its body's height, joined to its "
     "neighbour by a thin helix; a stretched slinky reads as a long spring, the collapsed part as "
     "a tight stack. Each ring is coloured by its spring's tension in units of one coil's weight, "
-    "on the energy ramp; a slack spring is cold. The glow is a picture.",
+    "on the energy ramp: the spring above it, and the top ring its own spring. A slack spring is "
+    "cold, so the collapsed part reads cold. The glow is a picture.",
     "The news of the release is drawn at the lowest coil that has moved more than 1 mm from its "
     "starting height: the front that runs down the slinky. The rigid bar is the slinky's starting "
     "length, falling freely beside it. The view is drawn to scale: the slinky's starting length "
@@ -76,7 +77,10 @@ def draw(painter, scene, shot, context):
 def _view(painter, box, frame, s):
     length = frame["start_length_m"]
     scale = FILL * box.height() / length  # px per metre: the starting length is FILL of the height
-    low = frame["starts_m"][-1] - MARGIN * length  # the bottom coil's start, less the margin
+    rigid = frame["rigid_place_m"]
+    heights = [c["place_m"][1] for c in frame["coils"]] + ([] if rigid is None else [rigid[1]])
+    # the view's lower edge follows the lowest body down, at the same scale, with its margin
+    low = min(frame["starts_m"][-1], min(heights)) - MARGIN * length
     axis = box.left() + 0.4 * box.width()  # the slinky's line of centres, in px
     bottom = box.bottom()
 
@@ -111,6 +115,18 @@ def _view(painter, box, frame, s):
     _text(painter, QRectF(box.left(), box.top() - 34 * s, box.width(), 26 * s),
           f"{len(frame['coils'])} coils and a rigid bar of their starting length, to scale; "
           f"the starting length {number(length, 3)} m", 18 * s, theme.INK)  # fmt: skip
+    _legend(painter, QRectF(box.left(), box.bottom() + 8 * s, box.width(), 24 * s), s)
+
+
+def _legend(painter, rect, s):
+    """A row of swatches for the ring colour's scale, with the reading's name for it."""
+    _text(painter, rect, "ring colour: its spring's tension in coil weights", 18 * s, theme.DIM)
+    x = rect.left() + 0.62 * rect.width()
+    for ratio in (0.0, 1.0, 5.0, 10.0, 19.0):
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(theme.ramp(ratio))
+        painter.drawRect(QRectF(x, rect.top() + 4 * s, 18 * s, 16 * s))
+        x += 24 * s
 
 
 def _helix_and_rings(painter, box, frame, s, centre, scale):
@@ -120,6 +136,7 @@ def _helix_and_rings(painter, box, frame, s, centre, scale):
     ring_y = RING_FLAT * ring_x
     points = [centre(c["place_m"][0], c["place_m"][1]) for c in coils]
     painter.setPen(QPen(theme.DIM, 1.0 * s))
+    painter.setBrush(Qt.BrushStyle.NoBrush)  # the helix is a line, never a filled shape
     for a, b in zip(points, points[1:]):
         path = QPainterPath()
         for step in range(25):  # one turn of the helix between the two rings
@@ -129,9 +146,11 @@ def _helix_and_rings(painter, box, frame, s, centre, scale):
             path.lineTo(point) if step else path.moveTo(point)
         painter.drawPath(path)
     for k, point in enumerate(points):
-        link = links[min(k, len(links) - 1)] if links else None
+        # ring k takes the spring above it (the link between coil k - 1 and k); the top ring,
+        # with none above, takes its own spring, the link below it
+        link = links[max(k - 1, 0)] if links else None
         ratio = None if link is None else link["tension_over_coil_weight"]
-        colour = theme.DIM if ratio is None else theme.ramp(ratio)
+        colour = theme.DIM if ratio is None else theme.ramp(max(ratio, 0.0))  # slack: cold
         painter.setPen(QPen(colour, 2.5 * s))
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.drawEllipse(point, ring_x, ring_y)
