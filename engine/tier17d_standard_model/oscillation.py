@@ -93,8 +93,8 @@ DAYA_BAY_FAR_HALL_RATIO = decimal("0.940", DIMENSIONLESS)
 DAYA_BAY_FAR_HALL_RATIO_SIGMA = sqrt(decimal("0.011", DIMENSIONLESS) ** 2 + decimal("0.004", DIMENSIONLESS) ** 2)
 # Three standard uncertainties either side, the records' convention (A0.40): the proven ranges the far-hall figure uses.
 DAYA_BAY_SIN2_2THETA13_RANGE = DAYA_BAY_SIN2_2THETA13.widened_by(3 * DAYA_BAY_SIN2_2THETA13_SIGMA)
-# The far hall's baseline and the reactor's energy are quoted as "about" 1.65 km and 4 MeV in this sprint's brief; their
-# widths below are labelled estimates, to read against the paper (the flux-weighted baseline and the spectrum's spread).
+# The far hall's baseline and the reactor's energy are illustrative values, quoted as "about" 1.65 km and 4 MeV in this
+# sprint's brief; their widths below are labelled estimates, to read against the paper (the flux-weighted baseline and the spectrum's spread).
 FAR_HALL_L_KM = decimal("1.65", DIMENSIONLESS).widened_by(decimal("0.05", DIMENSIONLESS))  # labelled estimate
 FAR_HALL_E_GEV = decimal("0.004", DIMENSIONLESS).widened_by(decimal("0.001", DIMENSIONLESS))  # labelled estimate
 DAYA_BAY_SOURCE = Source(

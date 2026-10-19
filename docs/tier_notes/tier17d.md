@@ -193,12 +193,15 @@ to 10⁻¹².
 The Daya Bay figure. sin²2θ₁₃ = 0.092 ± 0.016 (stat) ± 0.005 (syst), a rate-only fit in a three-neutrino framework (the abstract,
 read). The two uncertainties combine in quadrature, σ = 0.016763; the range is three σ either side, [0.0417, 0.1423].
 
-The far hall, at the point (L, E) = (1.65 ± 0.05 km, 4 ± 1 MeV). The baseline and the energy are the brief's "about" values; their
-widths are labelled estimates, to read against the paper. The Δm²₃₁ is not read here: the PDG review's text did not come through
+The far hall, at the point (L, E) = (1.65 ± 0.05 km, 4 ± 1 MeV). The baseline and the energy are illustrative values (the brief's "about"),
+and their widths are labelled estimates, to read against the paper. The Δm²₃₁ is not read here: the PDG review's text did not come through
 (the fetched PDF was compressed bytes), so no value is recorded. At the illustrative atmospheric splitting Δm² = 2.5 × 10⁻³ eV²
 (to read), Δ = 1.30652, the disappearance at the point is 0.0857 and the survival P_ee = 0.9143, with the range [0.6994, 0.9905]
-from the sin²2θ₁₃ box. Across the band Δm² ∈ [2.0, 3.0] × 10⁻³ eV² the survival at the point runs 0.9312 to 0.9080. The
-observed R = 0.940 is a flux average over the reactor spectrum and the baselines, not the point value; the gap between 0.914
+from the sin²2θ₁₃ box and the widths of L and E. The range is proven but loose: Δ runs over [1.0135, 1.7948], and Tier 1's
+sine of that interval reaches 1.454; with |sin Δ| ≤ 1 the disappearance is at most the upper end of sin²2θ₁₃, 0.1423,
+so the survival is at least 0.8577, and over the interval sin²Δ is at least sin²(1.0135) = 0.7207, so the survival is at
+most 0.9699 (a reading of the bounds; the code does not yet apply them). Across the band Δm² ∈ [2.0, 3.0] × 10⁻³ eV² the survival at the point runs 0.9312 to 0.9080. The
+observed R = 0.940 is a flux average over the reactor spectrum and the baselines, where the figure above is the point value; the gap between 0.914
 and 0.940 is that averaging and the solar term, both model errors (A17d.9).
 
 Assumptions registered: A17d.8 (vacuum, two mass states, ultra-relativistic: the (m/E)² terms, 1.6 × 10⁻¹⁶ for m ~ 0.05 eV and

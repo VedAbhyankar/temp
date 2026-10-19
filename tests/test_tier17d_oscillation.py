@@ -20,8 +20,8 @@ import pytest
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
 from engine.tier17d_standard_model import oscillation
 
-DAYA_BAY_R = 0.940
-DAYA_BAY_R_SIGMA = math.sqrt(0.011 ** 2 + 0.004 ** 2)  # stat and syst in quadrature (A0.40)
+DAYA_BAY_R = oscillation.DAYA_BAY_FAR_HALL_RATIO.value  # the abstract's record
+DAYA_BAY_R_SIGMA = oscillation.DAYA_BAY_FAR_HALL_RATIO_SIGMA.value  # stat and syst in quadrature (A0.40)
 
 
 def test_a_massless_neutrino_does_not_change_flavour_in_flight():  # A17d.8 (the massless limit)
