@@ -40,6 +40,7 @@ from PySide6.QtWidgets import (
 )
 
 from simulation import presets
+from simulation.scene import Scene
 from viz import book_view
 from viz.__main__ import configure_logging
 from viz.app import SandboxWindow
@@ -340,6 +341,13 @@ class LessonsWindow(SandboxWindow):
         self._mark(lesson, None)
         if lesson.presets and self.preset not in lesson.presets:
             self.load_preset(lesson.presets[0].key)
+        elif not lesson.presets:  # no other lesson's scene left beside this one
+            self._show_scene(Scene(), None)
+            self.explainer.clear()
+            self.refresh()
+            self._retitle()
+            self._say(f"Tier {lesson.tier} has no presets in the scene yet; "
+                      "its lesson reads on its own.")
         return True
 
     def load_preset(self, key):
@@ -446,6 +454,8 @@ def main(argv=None):
         QApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
         book_view.register_scheme()  # before the application, as QtWebEngine asks
     app = QApplication([sys.argv[0], *qt_args])
+    if not args.screenshot:  # a click never waits on a run
+        LessonsWindow.previews_in_background()
     window = LessonsWindow()
     window.resize(1600, 980)
     if args.lesson is not None:

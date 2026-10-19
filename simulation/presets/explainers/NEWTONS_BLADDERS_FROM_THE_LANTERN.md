@@ -28,7 +28,7 @@ A flat scene in the Earth's pull, stepped every 0.01 s; the five bladders and th
 
 ### Look
 
-The lead lands at 4.155 ± 0.015 s, beside the observers' "about 4¼". The bladders land at 17.40, 15.605, 16.885, 19.71 and 18.62 s. Every one is flagged in its first 0.02 s, below Re = 10³, where its drag is below a thousandth of its weight.
+At t = 4.155 ± 0.015 s, the lead lands, beside the observers' "about 4¼". The bladders land at 17.40, 15.605, 16.885, 19.71 and 18.62 s. Every one is flagged in its first 0.02 s, below Re = 10³, where its drag is below a thousandth of its weight.
 
 ### What it shows
 
@@ -47,6 +47,20 @@ Newton's theory agrees with four bladders and disagrees with the fifth, the wrin
 ### Try
 
 Set bladder 1's C_d to 0.5 on the Springs page (density 1.2, diameter 0.134): it lands at about 19.3 s, beside the measured 18.97 s. Take its drag away and it lands with the lead.
+
+### Build it yourself
+
+```python
+scene.set_axes(2)
+scene.set_step_size(decimal("0.01", SECOND))
+scene.set_planet("earth")
+for n, (grains, inches, _) in enumerate(BLADDERS, 1):
+    _drop(scene, f"Bladder {n}, {grains} grains", Globe(grains, inches),
+          decimal(str(n), M), LANTERN)  # fmt: skip
+_drop(scene, "Leaden globe, 2 lb troy", Globe("11520", LEAD_INCHES), decimal("0", M),
+      LANTERN)  # fmt: skip
+scene.stop_at_time(decimal("24", SECOND))
+```
 
 ### Sources
 

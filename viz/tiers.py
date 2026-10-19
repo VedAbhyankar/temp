@@ -36,11 +36,15 @@ TIERS = (
     ("15d", "gravitational waves"),
     ("16a", "relativistic waves"),
     ("16b", "hydrogen's fine structure"),
+    ("16c", "Thomas precession and the spin-orbit coupling"),
     ("17a", "a field on a lattice"),
     ("17b", "quantum electrodynamics as calculators"),
     ("17c", "lattice Monte Carlo"),
     ("17d", "the standard model as calculators"),
     ("18a", "cosmology"),
+    ("18b", "the first minutes"),
+    ("18c", "recombination"),
+    ("18d", "the growth of structure"),
     ("19", "stars"),
 )
 NAMES = dict(TIERS)

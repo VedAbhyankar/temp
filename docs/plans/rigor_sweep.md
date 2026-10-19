@@ -198,3 +198,8 @@ Taken by the rear lane in the window's order, each a sprint of its own:
 - Every tier's audit gains the question of `discrete_to_continuous.md` section 2 (owner item 86): each passage from
   discrete to continuous named as an assumption, its criterion computed on the line of its check, its model error
   carried. On main on 2026-10-19 only A0.2 (Tier 0) is enforced; the table's other twelve passages are open.
+- Tier 14d.2: the box's sum over states taken as an integral has no named criterion or model error (the review of
+  14d.2, 2026-10-19); the trap's finite-size shift is the model to follow.
+- Explainers on main whose "At t =" lines fail the phrasing check: NEWTONS_DROPS, NEWTONS_BLADDERS, SKYDIVER; and a
+  Tier 0 explainer's "At t = 3.001 s" against a run that notices the return at 2.995 s.
+- Two tests call `math.fma`, which Python 3.13 has and the project's 3.11 lacks: guard them or replace the call.

@@ -46,6 +46,8 @@ def main(argv=None):
 
     app = QApplication([sys.argv[0], *qt_args])
     use_paper(app)
+    if not args.screenshot:  # a click never waits on a run
+        SandboxWindow.previews_in_background()
     window = SandboxWindow()
     window.resize(1600, 980)
     if args.preset:

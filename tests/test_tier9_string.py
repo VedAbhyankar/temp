@@ -9,19 +9,11 @@ Courant number above 1 is refused, and so are ends that do not exist. Plucked at
 the 5th, 10th and 15th harmonics are silent.
 """
 
-import math
-
 import pytest
 
 from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier9_oscillation.string import String
-
-# The string's step measures its own rounding with math.fma, which Python 3.13 added; an earlier
-# interpreter (PyPy 3.11 among them) has none, and these tests cannot run there.
-needs_fma = pytest.mark.skipif(
-    not hasattr(math, "fma"), reason="math.fma needs Python 3.13 (the string's rounding account)"
-)
 
 LENGTH, SPEED = decimal("1", METRE), decimal("1", METRE_PER_SECOND)
 
@@ -32,7 +24,6 @@ def plucked(ends, cells=20, courant=1.0):
     return string
 
 
-@needs_fma
 @pytest.mark.parametrize(
     "ends", [("fixed", "fixed"), ("free", "free"), ("fixed", "free"), ("periodic", "periodic")]
 )
@@ -44,7 +35,6 @@ def test_at_r_1_the_string_is_dalemberts_solution_on_the_nodes_exactly(ends):
     assert string.radius == 0.0
 
 
-@needs_fma
 def test_over_a_hundred_thousand_steps_the_rounding_radius_stays_zero():
     string = plucked(("fixed", "fixed"), cells=10)
     for _ in range(100000):
@@ -53,7 +43,6 @@ def test_over_a_hundred_thousand_steps_the_rounding_radius_stays_zero():
     assert string.steps == 100000
 
 
-@needs_fma
 def test_below_r_1_the_radius_grows_from_each_steps_rounding_and_the_energy_is_kept():
     string = plucked(("fixed", "fixed"), courant=0.9)
     string.step()
