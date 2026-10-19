@@ -7,6 +7,8 @@ from simulation import readings
 from simulation.presets import find_preset
 from simulation.scene import Scene
 from simulation.spin_readings import spin_beam_readings, spin_pair_readings
+from simulation.ghz_runs import ghz_triple_readings
+from engine.tier14c_spin.ghz import QUANTUM_VALUES
 
 SILVER = find_preset("STERN_GERLACH_SILVER")
 BELL = find_preset("BELL_CHSH")
@@ -72,3 +74,30 @@ def test_the_bell_explainer_prints_the_run_figures_it_reads():
     local = spin_pair_readings(scene, "local")
     assert f"S = {singlet['S']:.3f} ± {singlet['sigma S']:.3f}" in BELL.explainer
     assert f"S = {local['S']:.3f} ± {local['sigma S']:.3f}" in BELL.explainer
+
+
+GHZ_BASE = find_preset("GHZ_FOUR_SETTINGS")
+GHZ_BREAKDOWN = find_preset("GHZ_LOCAL_BREAKDOWN")
+
+
+def test_the_ghz_run_draws_its_4000_triples_from_its_seed_in_the_four_settings():
+    found = ghz_triple_readings(_run(GHZ_BASE), "ghz")
+    assert found["triples"] == 4000
+    assert found["seed"] == 1989
+    assert found["model"] == "ghz"
+    assert sum(found["counts"].values()) == 4000
+    assert all(count > 0 for count in found["counts"].values())
+
+
+def test_every_ghz_run_gives_its_setting_s_quantum_value_exactly():
+    found = ghz_triple_readings(_run(GHZ_BASE), "ghz")
+    for label, (mean, _sigma) in found["means"].items():
+        assert abs(mean - QUANTUM_VALUES[label]) < 1e-12
+
+
+def test_the_breakdown_draws_local_assignments_and_none_matches_all_four_products():
+    found = ghz_triple_readings(_run(GHZ_BREAKDOWN), "local")
+    assert found["model"] == "local"
+    assert sum(found["match counts"].values()) == 4000
+    assert found["match counts"][4] == 0
+
