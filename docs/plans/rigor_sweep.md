@@ -179,3 +179,27 @@ they touch different files; they wait where they share one: Tier 0's `quantity.p
 every tier stands on, so F12 runs alone in its stages), the shared registries and `simulation/scene.py`, and the
 function families of the unification (S9 onward). Merges go in tier order. The limit is seven agents at once (the
 owner's rule of 2026-10-12).
+
+## 8. The backlog gathered on 2026-10-19
+
+Taken by the rear lane in the window's order, each a sprint of its own:
+
+- The switch between a plane and space (owner note 128): every preset family switched both ways (A1.14), its
+  readings and views checked, and the 3D view judged against the 2D one.
+- Tier 1's sine of an interval: over [1.0135, 1.7948] it returns a range reaching 1.454, sound but loose; clamp to
+  [−1, 1] and use the function's monotone pieces (found in the review of 17d.2).
+- `tests/test_viz_sandbox.py::test_the_ball_drop_built_by_hand_lands_exactly_as_the_presets_does` fails on main:
+  BALL_DROP now falls along y on the planet's pull (P4), and the hand-built ball still falls along x.
+- `tests/test_tier11d_bench_presets.py::test_a_charge_at_eight_tenths_c_in_n_2_leaves_a_cone_and_at_four_tenths_none`
+  fails on main (found in Tier 1 P12's run).
+- Jupiter's −24.79 m/s² in the Tier 0 thought presets waits for a Jupiter record read from its source.
+- The 14a tests take 76 minutes since every preset carries its step's bound through disc arithmetic: a case for the
+  restructuring's numerical backend, measured here first.
+- Every tier's audit gains the question of `discrete_to_continuous.md` section 2 (owner item 86): each passage from
+  discrete to continuous named as an assumption, its criterion computed on the line of its check, its model error
+  carried. On main on 2026-10-19 only A0.2 (Tier 0) is enforced; the table's other twelve passages are open.
+- Tier 14d.2: the box's sum over states taken as an integral has no named criterion or model error (the review of
+  14d.2, 2026-10-19); the trap's finite-size shift is the model to follow.
+- Explainers on main whose "At t =" lines fail the phrasing check: NEWTONS_DROPS, NEWTONS_BLADDERS, SKYDIVER; and a
+  Tier 0 explainer's "At t = 3.001 s" against a run that notices the return at 2.995 s.
+- Two tests call `math.fma`, which Python 3.13 has and the project's 3.11 lacks: guard them or replace the call.

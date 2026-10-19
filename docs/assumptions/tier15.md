@@ -16,6 +16,9 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A15c.2 | 15c | engine | The field is Schwarzschild's, exact, with a turning point above capture | - |
 | A15c.3 | 15c | engine | The first-order delay is the chord's, with its constant stated | - |
 | A15c.4 | 15c | engine | The observers are at rest, beyond the closest approach | - |
+| A15c.5 | 15c | engine | The thin lens: a point mass deflects the ray in one plane between the observer and the source | - |
+| A15c.6 | 15c | engine | The distances are Euclidean: D_ls = D_s - D_l, with the lens-source distance an input | - |
+| A15c.7 | 15c | engine | The angles are small: the image angles are the lens equation's roots, and sin theta is theta | - |
 | A15d.1 | 15d | engine | The orbit-averaged quadrupole inspiral: weak field, slow motion, point masses | - |
 | A15d.2 | 15d | engine | A binary pulsar's masses follow from general relativity's periastron advance and delay | - |
 | A15d.3 | 15d | engine | The leading-order chirp: the quadrupole sweep, while v/c is small | - |

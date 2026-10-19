@@ -582,3 +582,17 @@ Written 2026-10-19. Still to read:
 | Okun's argument for the rest mass, at first hand | L. B. Okun, *Physics Today* 42, no. 6 (1989), 31–36 | cited for its thesis |
 | FitzGerald's contraction (1889) and Lorentz's (1892) | G. F. FitzGerald, *Science* 13 (1889), 390; H. A. Lorentz, *Verslagen* 1 (1892), 74 | named in Chapter 23 without citation |
 | The page of Alväger et al. that holds the speed of the pions' gamma rays | T. Alväger et al., *Physics Letters* 12 (1964), 260–262 | Chapter 23 cites p. 260, the record p. 261 |
+| 14e.3 Borexino's pp flux, (6.6 ± 0.7) × 10¹⁰ cm⁻² s⁻¹, and its stat and syst split | Borexino Collaboration, *Nature* 512, 383 (2014), doi:10.1038/nature13702 | UNVERIFIED: read from a 2015 slide summary; nature.com redirected to a login on 2026-10-19 |
+
+## Tier 19.2 (`docs/tier_notes/tier19.md`, section 19.2; slice 6 of `docs/plans/phase_a_rest.md`)
+
+Traced on 2026-10-19 by a PDF text extraction in the build. A source listed here is not cited for a figure in the
+code's docstrings beyond the name and the page to read.
+
+| Source | What it would support | State |
+|---|---|---|
+| A. S. Eddington, *The Internal Constitution of the Stars* (1926), the standard model and Eddington's quartic (1 − β)/β⁴ ∝ μ⁴M² | the luminosity L = (1 − β) L_Edd and the form of the quartic that gives a(β) = (4 − β)/(4 − 3β) (`main_sequence.py`, A19.5) | to read: the book's chapter and page, and the constant C it gives |
+| R. Kippenhahn, A. Weigert and A. Weiss, *Stellar Structure and Evolution* (2nd ed., 2012), the main-sequence lifetime and the radiative homology | the burnt fraction f = 0.10 in [0.07, 0.12] (A19.4), and the Kramers homology L ∝ T^7.5 R/ρ² (A19.6) | to read: the chapters and pages |
+| H. A. Kramers (1923), the free-free opacity κ ∝ ρT^−3.5 | Kramers's law itself, the exponent 3.5 used in A19.6 | to read: *Phil. Mag.* series, the page |
+| G. Torres, J. Andersen and A. Giménez, *Astron. Astrophys. Rev.* 18, 67 (2010), arXiv:0908.2624, Table 1 | a dozen main-sequence binaries' masses and luminosities, and the slope of log L against log M, the comparison with a(β) and the Kramers exponent | to read: the table cannot be decoded from the arXiv PDF in this build (its fonts are embedded with custom glyph codes); the owner may place a scan or the journal's PDF beside this file |
+| P. Demircan and L. Kahraman (1991), the main-sequence mass–radius law R ∝ M^0.8 | the labelled estimate ν = 0.8 of A19.6 | to read: the paper's fit and its σ |

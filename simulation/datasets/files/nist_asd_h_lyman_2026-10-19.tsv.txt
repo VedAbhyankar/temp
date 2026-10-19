@@ -1,0 +1,1 @@
+NIST Atomic Spectra Database, lines query for H I: https://physics.nist.gov/cgi-bin/ASD/lines1.pl?spectra=H&low_w=120&upp_w=124&unit=1&format=3 (vacuum wavelengths, 120 to 124 nm), retrieved 2026-10-19 by the tier 14b.2 builder. Data as the ASD prints them.

@@ -14,12 +14,13 @@ Derivation: docs/tier_notes/tier14a.md, "Complex vectors".
 """
 
 from engine.tier0_kinematics_scalar.enforcement import HELD, enforce
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, DimensionError, sqrt
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, DimensionError
 from engine.tier14a_waves_of_matter.complex_disc import (
     ComplexDisc,
     add,
     conjugate,
     multiply,
+    nonnegative_root,
     norm_squared,
 )
 
@@ -130,4 +131,4 @@ def norm_range(u, dx):
     (proof there); every end is nonnegative, since each |x_j|^2 range starts at zero or above, so
     sqrt holds the root of each value of that range (A0.8, Quantity's sqrt)."""
     squares = norm_squared(list(u), dx, DIMENSIONLESS)
-    return sqrt(squares)
+    return nonnegative_root(squares)
