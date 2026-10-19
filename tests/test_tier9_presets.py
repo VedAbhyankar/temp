@@ -144,3 +144,31 @@ def test_the_measured_south_span_keeps_to_its_closed_forms_under_the_empty_deck_
     assert scene.run()
     for obj in scene.objects():
         assert scene.agrees_with_calculator(obj.id), obj.name
+
+
+@pytest.mark.slow  # about five minutes in pure Python, past the two-minute budget (decision 6)
+def test_the_chains_periods_read_by_the_watch_fall_short_of_the_strings_by_k_a_squared_over_24():
+    import math
+
+    preset = presets.find_preset("CHAIN_BECOMES_STRING")
+    scene = presets.load(preset)
+    scene.run()
+    step = 0.00046875  # the preset's step, dt
+    crossings = {}
+    for occurrence in scene.occurrences():
+        name = scene.get_object(occurrence.watch.object_ids[0]).name.rsplit(" ", 1)[0]
+        crossings.setdefault(name, []).append(occurrence.window)
+    for count in (4, 8, 16, 32):
+        for mode in (1, 2, 3):
+            first, _, third = crossings[f"N {count} mode {mode}"][:3]
+            period = third.value - first.value  # the rest place crossed twice a period
+            omega = 2.0 * math.pi / period
+            spacing, mass, stiffness = 1.0 / count, 1.0 / count, 100.0 * count
+            ka = mode * math.pi / count  # k a with k = n pi / L, L = 1 m
+            string = math.sqrt(stiffness / mass) * spacing * mode * math.pi  # c k
+            gap = 1.0 - omega / string
+            expected = ka * ka / 24.0
+            wave = 2.0 * math.sqrt(stiffness / mass) * math.sin(ka / 2.0)
+            integrator = (wave * step) ** 2 / 24.0  # velocity Verlet's frequency shift (A9.6)
+            radius = 3.0 * (first.radius + third.radius) / period + ka**4 / 1920.0
+            assert abs(gap - (expected - integrator)) <= radius, (count, mode)

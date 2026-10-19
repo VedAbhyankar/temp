@@ -275,6 +275,22 @@ ASSUMPTIONS = (
             f"{_AIR}test_a_globe_dropped_in_still_air_reaches_root_two_m_g_over_rho_c_d_a",
         ],
     ),
+    Assumption(
+        "A9.29",
+        "A chain of masses is a string at long wavelengths, with its error carried",
+        "A chain of N equal masses at the midpoints of N cells of length a, joined by springs of "
+        "stiffness K, has w = 2 sqrt(K/m) sin(k a / 2) against the string's w = c k, c = a sqrt(K/m). "
+        "The relative gap is (k a)^2/24 to its leading order, and its first omitted term, (k a)^4/1920, "
+        "is carried beside it. The criterion k a is computed on the line of its check, and the "
+        "expansion is refused at k a at or past pi, the zone edge, where its terms stop decreasing.",
+        [f"{_PKG}.chain.string_error"],
+        [
+            "tests/test_tier9_continuum_chain.py::test_the_chains_gap_to_the_string_is_k_a_squared"
+            "_over_24_to_its_next_order",
+            "tests/test_tier9_continuum_chain.py::test_a_wave_at_or_past_the_zone_edge_ka_equal_pi"
+            "_is_refused_where_the_expansion_breaks",
+        ],
+    ),
 )
 
 TIER = 9  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
