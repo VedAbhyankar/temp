@@ -26,6 +26,8 @@ The sum therefore lies in {-4, -2, 0, 2}, and local_mermin_bound enumerates the 
 Derivation: docs/tier_notes/tier14c.md, "Three spins and the GHZ state".
 """
 
+import math
+
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity, sqrt
 from engine.tier14a_waves_of_matter.complex_disc import ComplexDisc, multiply
 from engine.tier14a_waves_of_matter.complex_vector import ComplexVector, add_vectors, inner, scale_vector
@@ -40,6 +42,8 @@ PAULI_X = Operator([[0, 1], [1, 0]])
 PAULI_Y = Operator([[0, -1j], [1j, 0]])
 _PAULI = {"X": PAULI_X, "Y": PAULI_Y}
 SPIN_VALUES = (1, -1)
+SETTINGS = ("XXX", "XYY", "YXY", "YYX")  # the four products, in the order the runs draw them
+QUANTUM_VALUES = {"XXX": 1, "XYY": -1, "YXY": -1, "YYX": -1}  # the signs the disc ranges hold (A14c.5)
 
 
 def _real_range(value):
@@ -116,7 +120,7 @@ def expectation_of(name, state):
     return expectation(state, spin_operator(name))
 
 
-def _assignments():
+def assignments():
     """The 2^6 assignments of +1 and -1 to the six local values, as pairs (x, y) of three each (A14c.4).
 
     Bit k of the index sets the k-th value: 0 gives +1 and 1 gives -1. Plain integer arithmetic, so no iterator
@@ -149,7 +153,7 @@ def local_assignments_fitting(targets):
     Enumerates all 2^6 assignments of the six values; by the identity in the docstring of this module, the
     quantum targets XXX = +1 with XYY = YXY = YYX = -1 are fitted by none."""
     fitting = []
-    for x, y in _assignments():
+    for x, y in assignments():
         values = local_values(x, y)  # A14c.4: the products of the local values
         if all(values[name] == sign for name, sign in targets.items()):
             fitting.append((x, y))
@@ -174,8 +178,67 @@ def local_mermin_bound():
 
     The sum of four +1 and -1 terms is even, and 4 is excluded by the product identity, so the bound is 2."""
     best = None
-    for x, y in _assignments():
+    for x, y in assignments():
         values = local_values(x, y)
         total = values["XXX"] - values["XYY"] - values["YXY"] - values["YYX"]
         best = total if best is None else max(best, total)
     return best
+
+
+def match_count(x, y):
+    """How many of the four quantum products the local assignment (x, y) matches (A14c.4)."""
+    values = local_values(x, y)
+    return sum(1 for name in SETTINGS if values[name] == QUANTUM_VALUES[name])
+
+
+def local_tally():
+    """How many of the 64 assignments match 0, 1, 2, 3 and 4 of the four quantum products (A14c.4)."""
+    tally = {matched: 0 for matched in range(5)}
+    for x, y in assignments():
+        tally[match_count(x, y)] += 1
+    return tally
+
+
+def triple_probabilities(setting):
+    """The Born probabilities of the eight outcomes (s1, s2, s3) when spin j is measured along the Pauli
+    letter of setting j (X or Y), for the GHZ state.
+
+    The eigenvector of X or Y with outcome s is (1, s)/sqrt(2) or (1, i s)/sqrt(2) in the z basis, so the amplitude
+    of the outcome is <e|GHZ> = (conj(u_0 v_0 w_0) + conj(u_1 v_1 w_1)) / sqrt(2), and its probability the squared
+    modulus. The eight probabilities sum to one (the amplitudes are orthonormal in each setting)."""
+    if len(setting) != 3 or any(letter not in ("X", "Y") for letter in setting):
+        raise ValueError(f"a three-spin setting is three letters from X and Y, not {setting!r}")
+    probabilities = {}
+    for outcome in ((1, 1, 1), (1, 1, -1), (1, -1, 1), (1, -1, -1),
+                    (-1, 1, 1), (-1, 1, -1), (-1, -1, 1), (-1, -1, -1)):  # fmt: skip
+        amplitude = 0j
+        for branch in (0, 1):
+            term = 1 + 0j
+            for letter, sign in zip(setting, outcome):
+                component = 1.0 if branch == 0 else (sign if letter == "X" else 1j * sign)
+                term *= component / math.sqrt(2.0)
+            amplitude += term.conjugate()
+        amplitude *= 1.0 / math.sqrt(2.0)
+        probabilities[outcome] = abs(amplitude) ** 2
+    return probabilities
+
+
+def measure_triple(setting, uniform):
+    """One triple measured in setting, the outcomes drawn by the Born rule from one draw in [0, 1) (A14c.5).
+
+    The outcomes are taken in the order of triple_probabilities, each with its probability, scaled by the sum of the
+    computed probabilities so that a draw never falls past the last cell (as in two_spin.measure_pair)."""
+    if not 0.0 <= uniform < 1.0:  # A14c.5
+        raise ValueError(f"a draw lies in [0, 1), not {uniform!r} (A14c.5)")
+    probabilities = triple_probabilities(setting)
+    total = sum(probabilities.values())
+    target = uniform * total
+    cumulative, last_possible = 0.0, None
+    for outcome, probability in probabilities.items():
+        cumulative += probability
+        if probability > 0.0:
+            last_possible = outcome
+            if target < cumulative:
+                return outcome
+    return last_possible
+

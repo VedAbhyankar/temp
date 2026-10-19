@@ -101,3 +101,18 @@ def test_the_breakdown_draws_local_assignments_and_none_matches_all_four_product
     assert sum(found["match counts"].values()) == 4000
     assert found["match counts"][4] == 0
 
+
+def test_the_ghz_explainer_prints_the_counts_and_the_means_the_run_gives():
+    found = ghz_triple_readings(_run(GHZ_BASE), "ghz")
+    for label in ("XXX", "XYY", "YXY", "YYX"):
+        assert f"{label}: {found['counts'][label]} triples" in GHZ_BASE.explainer
+    assert f"M = XXX − XYY − YXY − YYX: {found['M']:.3f} ± {found['sigma M']:.3f}" in GHZ_BASE.explainer
+
+
+def test_the_breakdown_explainer_prints_the_tally_and_the_run_counts():
+    found = ghz_triple_readings(_run(GHZ_BREAKDOWN), "local")
+    assert f"Triples whose assignment matches one product: {found['match counts'][1]}" in GHZ_BREAKDOWN.explainer
+    assert f"Triples matching three: {found['match counts'][3]}" in GHZ_BREAKDOWN.explainer
+    printed = f"{found['M']:.3f} ± {found['sigma M']:.3f}".replace("-", "−")
+    assert printed in GHZ_BREAKDOWN.explainer
+

@@ -16,6 +16,8 @@ from engine.tier14c_spin.ghz import (
     ghz_state,
     local_assignments_fitting,
     local_mermin_bound,
+    local_tally,
+    triple_probabilities,
     local_values,
     mermin_expectation,
     quantum_sign,
@@ -64,3 +66,12 @@ def test_mermin_sum_is_four_in_quantum_mechanics_and_at_most_two_locally():
     assert _encloses(quantum, 4)
     assert quantum.radius < 1e-12
     assert local_mermin_bound() == 2
+
+
+def test_the_64_local_assignments_match_one_or_three_of_the_four_products_and_never_all_four():
+    assert local_tally() == {0: 0, 1: 32, 2: 0, 3: 32, 4: 0}
+
+
+@pytest.mark.parametrize("setting", ["XXX", "XYY", "YXY", "YYX"])
+def test_the_triple_outcome_probabilities_sum_to_one_in_each_setting(setting):
+    assert abs(sum(triple_probabilities(setting).values()) - 1.0) < 1e-12
