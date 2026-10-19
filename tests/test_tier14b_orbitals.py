@@ -121,31 +121,41 @@ def test_the_harmonics_are_orthonormal_for_l_up_to_3_by_quadrature_with_its_erro
     assert worst < 1e-13
 
 
-def test_the_radial_function_is_normalised_and_the_2p_mean_radius_is_5_a0():
+def gamma_bound(n):
+    """Higham's bound gamma_n = n u / (1 - n u), u = 2^-53: the relative error of a sum of n binary64 terms (A14b.11)."""
+    u = 2.0**-53
+    return n * u / (1.0 - n * u)
+
+
+def test_the_radial_function_is_normalised_and_the_2p_mean_radius_is_5_a0_within_its_richardson_estimate():
     o = orbital.eigenfunction(2, 1)
     assert o.norm_gap < 1e-12  # Simpson and trapezoid sums of u^2 agree: the grid passage is resolved
-    assert o.mean_radius() == pytest.approx(5.0, abs=1e-6)  # (a0 / 2)(3 n^2 - l(l+1)) = 5 a0
+    fine = orbital.eigenfunction(2, 1, h=orbital.H / 2.0)
+    estimate = orbital.simpson_error(o.mean_radius(), fine.mean_radius())  # A14b.11: the coarse value's error
+    # 5 a0 = (a0 / 2)(3 n^2 - l(l+1)) is exact; the tolerance is the estimate and the rounding of the grid's sum
+    assert abs(o.mean_radius() - 5.0) <= estimate + 5.0 * gamma_bound(len(o.u))
 
 
-def test_the_full_2p_psi_has_unit_norm_and_mean_radius_5_a0_by_the_product_quadrature():
+def test_the_full_2p_psi_is_normalised_by_the_product_rule_within_the_rounding_bound():
     o = orbital.eigenfunction(2, 1)
-    nodes, weights = gauss_legendre(4)
-    phis = [2.0 * math.pi * j / 8 for j in range(8)]
-    angles = [(math.acos(x), phi, w * 2.0 * math.pi / 8) for x, w in zip(nodes, weights) for phi in phis]
-    # the angular part of |psi|^2 at each angular point, for m = 0 (the 2p_z state)
-    angular_weight = [(w, harmonic_value(1, 0, theta, phi)) for theta, phi, w in angles]
-    angular_norm = sum(w * abs(y) ** 2 for w, y in angular_weight)
-    dr = o.h
-    norm = 0.0
-    mean_r = 0.0
-    for j in range(1, len(o.u)):
-        r = j * dr
-        if r >= o.r_max:
-            break
-        radial_sq = o.radial(r) ** 2
-        weight = 2.0 if j % 2 == 0 else 4.0  # Simpson weights on the grid's interior
-        shell = radial_sq * r * r * dr * weight / 3.0
-        norm += shell * angular_norm
-        mean_r += shell * r * angular_norm
-    assert norm == pytest.approx(1.0, abs=1e-4)  # the quadrature on the grid, its error is the labelled estimate
-    assert mean_r == pytest.approx(5.0, abs=1e-3)
+    norm, _ = orbital.product_quadrature(o, 0)  # m = 0: the 2p_z state, by the sphere's rule and Simpson's rule
+    # the angular sum has 4 x 8 = 32 terms and the radial Simpson sum len(u) terms; the rule is exact in exact
+    # arithmetic (A14b.9), so the only error is the rounding of the sums, bounded by gamma_n (A14b.11)
+    assert abs(norm - 1.0) <= gamma_bound(32) + gamma_bound(len(o.u))
+
+
+def test_the_2p_mean_radius_from_the_full_psi_agrees_with_5_a0_within_the_richardson_estimate():
+    o = orbital.eigenfunction(2, 1)
+    fine = orbital.eigenfunction(2, 1, h=orbital.H / 2.0)
+    coarse_mean = orbital.product_quadrature(o, 0)[1]
+    fine_mean = orbital.product_quadrature(fine, 0)[1]
+    estimate = orbital.simpson_error(coarse_mean, fine_mean)  # A14b.11: the coarse grid's error, from h and h/2
+    tolerance = estimate + 5.0 * (gamma_bound(32) + gamma_bound(len(o.u)))
+    assert abs(coarse_mean - 5.0) <= tolerance
+
+
+def test_the_richardson_estimate_bounds_the_1s_error_at_the_working_step():
+    o = orbital.eigenfunction(1, 0)
+    fine = orbital.eigenfunction(1, 0, h=orbital.H / 2.0)
+    error = abs(o.mean_radius() - 1.5)  # the exact <r> of 1s is 3/2 a0
+    assert error <= orbital.simpson_error(o.mean_radius(), fine.mean_radius()) + 5.0 * gamma_bound(len(o.u))

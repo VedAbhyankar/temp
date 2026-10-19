@@ -212,3 +212,38 @@ Passages from discrete to continuous. Three are named, each with its criterion a
 What is left. The H2+ molecular ion, the next sprint, uses the 1s orbitals of this module. The sandbox draws
 |psi|^2 through `simulation/orbital_readings.py`; the presets and the explainer for the orbital clouds are not yet
 written. The book's chapter on the hydrogen atom has no section on the spherical harmonics yet.
+
+## H2+ by a linear combination of two 1s orbitals
+
+The trigger is the one-proton run: the radial levels of Section 14b.5 hold one electron about one nucleus, so they cannot
+say whether an electron shared between two protons is bound. The LCAO takes the gerade combination
+psi = (phi_a + phi_b)/sqrt(2(1 + S)) of the 1s orbitals of exponent 1, and the closed forms (derived in elliptic
+coordinates in engine/tier14b_atom/h2plus.py) are
+
+    S = e^{-R}(1 + R + R^2/3),   J = 1/R - e^{-2R}(1 + 1/R),   K = (1 + R) e^{-R}.
+
+The one-electron Hamiltonian, with (T - 1/r_a) phi_a = -phi_a/2, gives H_aa = -1/2 - J and H_ab = -S/2 - K, so
+E(R) = (H_aa + H_ab)/(1 + S) + 1/R. The minimum is by golden-section search to a width of 1e-9 bohr (A14b.12).
+
+The quadrature that checks the three integrals is a passage from the integral over space to a sum (A14b.11): Simpson's
+rule in mu with 400 and 800 intervals and 24 Gauss-Legendre nodes in nu. Its tolerance is the Richardson estimate
+16/15 |S_400 - S_800|, and the tests check each closed form against it.
+
+Figures, from the engine's run and the source's calculated values (Wind 1965, as quoted by the course notes of
+web.ua.es, read 2026-10-20; the least count is the last printed digit, as the record states):
+
+    LCAO minimum:        R_e = 2.4928305 a0, E = -0.5648310 hartree, D_e = 0.0648310 hartree = 1.764141 eV
+    Wind 1965, calc.:    R_e = 1.9975 a0,    D_e = 0.1021 hartree = 2.778 eV
+    model error:         R_e: +0.4953 a0 (+24.8 per cent); D_e: -0.03727 hartree = -1.014 eV (-36.5 per cent)
+
+The gap is the single-exponent basis's error, the first omitted freedom being the variable exponent, whose size is not
+computed here. The variational principle holds: the LCAO energy -0.56483 lies above -0.5 - 0.1021 = -0.6021 hartree.
+The source's own experimental-derived D_e is 0.10262 hartree (2.7924 eV), 4.2e-4 hartree from its calculated 0.1021; the
+record holds both, and the comparison uses the calculated one. No exact Born-Oppenheimer value with a stated
+uncertainty was found in the sources read, so the exact comparison is stated with the least count only.
+
+The 1s and 2p quadrature checks: the grid's <r> for 1s is 1.5000000084 a0 at h = 0.005 bohr, error 8.4e-9 a0, against the
+Richardson estimate 8.354e-9 a0; the 2p mean radius's estimate is 2.9e-11 a0. Both are in the asymptotic range of the step.
+
+What is left: the molecular ion's exact comparison awaits a source with the Born-Oppenheimer minimum and its uncertainty;
+the energy's variable-exponent improvement (the Hylleraas or Coulson step) is a next model, and its value is left to that model.
