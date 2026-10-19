@@ -107,3 +107,4 @@ The flagships above, then one or more for every tier, so the gallery covers the 
 | Stirling's engine | `films/stirling.py` | 2026-10-19 |
 | A point blast | `films/blast.py` | 2026-10-19 |
 | Light from a pair | `films/pair_light.py` | 2026-10-19 |
+| Time run backwards (flagship 1) | `films/reversed_gas.py` | 2026-10-19 |
