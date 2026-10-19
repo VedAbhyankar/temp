@@ -1,4 +1,4 @@
-"""Tier 9: a slinky with a weight at its end, let go at its top (A9.28 to A9.30).
+"""Tier 9: a slinky with a weight at its end, let go at its top (A9.29 to A9.31).
 
 The collapse time sqrt(m (m + 3M) / (3k (m + M))) comes from the momentum balance in
 engine/tier9_oscillation/falling_slinky.py; the weight's landing and the instant twin's are
@@ -105,13 +105,13 @@ def test_the_weight_lands_after_the_twin_by_the_collapse_time_and_both_use_the_p
 
 def test_a_negative_end_mass_or_a_massless_spring_is_refused():
     k = decimal("1", STIFFNESS)
-    with pytest.raises(ValueError, match="A9.29"):
+    with pytest.raises(ValueError, match="A9.30"):
         falling_slinky.collapse_time(decimal("0.2", KILOGRAM), decimal("-0.1", KILOGRAM), k)
-    with pytest.raises(ValueError, match="A9.28"):
+    with pytest.raises(ValueError, match="A9.29"):
         falling_slinky.collapse_time(decimal("0", KILOGRAM), decimal("0.1", KILOGRAM), k)
 
 
-def test_the_chain_s_collapse_and_landing_are_the_derived_chain_s_within_the_runs_windows():  # A9.28
+def test_the_chain_s_collapse_and_landing_are_the_derived_chain_s_within_the_runs_windows():  # A9.29
     m, M, k = decimal("0.215", KILOGRAM), decimal("0.1", KILOGRAM), decimal("1", STIFFNESS)
     h = decimal("1", METRE)
     lag = falling_slinky.watch_lag(m, M, k).value  # about 0.30 ms: the 1 mm watch (est.)
@@ -122,7 +122,7 @@ def test_the_chain_s_collapse_and_landing_are_the_derived_chain_s_within_the_run
         assert runs["landing"].lower <= landing <= runs["landing"].upper, n
 
 
-def test_the_chain_s_error_is_one_over_n_with_the_end_mass_and_one_over_n_squared_without():  # A9.28
+def test_the_chain_s_error_is_one_over_n_with_the_end_mass_and_one_over_n_squared_without():  # A9.29
     m, k = decimal("0.215", KILOGRAM), decimal("1", STIFFNESS)
     h = decimal("1", METRE)
     for M, power in ((decimal("0.1", KILOGRAM), 1), (decimal("0", KILOGRAM), 2)):
@@ -132,7 +132,7 @@ def test_the_chain_s_error_is_one_over_n_with_the_end_mass_and_one_over_n_square
     assert abs(error.value + 0.005203) < 1e-6
 
 
-def test_a_chain_whose_correction_reaches_the_collapse_time_is_refused():  # A9.28
-    with pytest.raises(ValueError, match="A9.28"):
+def test_a_chain_whose_correction_reaches_the_collapse_time_is_refused():  # A9.29
+    with pytest.raises(ValueError, match="A9.29"):
         falling_slinky.chain_collapse_time(decimal("0.215", KILOGRAM), decimal("100", KILOGRAM),
                                            decimal("1", STIFFNESS), 1)

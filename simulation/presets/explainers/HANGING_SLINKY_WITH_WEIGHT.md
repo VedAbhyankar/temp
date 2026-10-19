@@ -4,7 +4,7 @@ A slinky of 20 coils, 0.215 kg and 1 N/m (a model slinky, labelled so), hangs fr
 
 ### The calculator's answer
 
-The news of the release travels down the coils at the speed of the collapse front. Below the front the spring is still in balance and the weight is still. Momentum fixes the front. The whole system's momentum is the impulse of its weight, (m + M) g t, and the collapse that reaches the weight leaves the weight moving at g t_c. The closed form (falling_slinky, A9.28 to A9.30):
+The news of the release travels down the coils at the speed of the collapse front. Below the front the spring is still in balance and the weight is still. Momentum fixes the front. The whole system's momentum is the impulse of its weight, (m + M) g t, and the collapse that reaches the weight leaves the weight moving at g t_c. The closed form (falling_slinky, A9.29 to A9.31):
 
 - collapse time: t_c = sqrt(m (m + 3M) / (3k (m + M))) = sqrt(0.215 × 0.515 / (3 × 0.315)) = 0.3423 s;
 - weight lands: sqrt(t_c² + 2h/g) = sqrt(0.11716 + 0.20376) = 0.5664 s, with g = 9.8202 m/s², the Earth's pull from the planet record (G M / R²);
@@ -40,7 +40,7 @@ The weight is still for 0.34 s, while the news of the release runs down the coil
 
 ### Model error (derived)
 
-The chain of 20 masses is not the continuum, so its weight starts to fall at 0.3375 s, earlier than the formula's 0.3423 s. The same centre-of-mass argument, applied to the chain the scene builds (20 bodies of m/20 at the lower ends of 20 segments of stiffness 20 k, the last carrying M), gives its collapse time in closed form (A9.28):
+The chain of 20 masses is not the continuum, so its weight starts to fall at 0.3375 s, earlier than the formula's 0.3423 s. The same centre-of-mass argument, applied to the chain the scene builds (20 bodies of m/20 at the lower ends of 20 segments of stiffness 20 k, the last carrying M), gives its collapse time in closed form (A9.29):
 
 t_N² = t_c² − (m / (k (m + M))) (M/N + m/(3N²)),
 

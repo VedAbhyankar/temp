@@ -1,4 +1,4 @@
-"""The falling slinky with a weight at its end, in closed form (A9.28 to A9.30).
+"""The falling slinky with a weight at its end, in closed form (A9.29 to A9.31).
 
 A uniform spring of mass m, total stiffness k and zero natural length hangs from a ceiling,
 stretched in balance under its own weight and the weight M of a block at its end. Its top is
@@ -56,7 +56,7 @@ MODEL_CEILING = 3.5  # m, the height of the ceiling the top spring is fixed to
 
 
 def pull(planet="earth"):
-    """The planet's pull at its surface, G M / R^2, from the planet record (A5.3, A9.30 uses it)."""
+    """The planet's pull at its surface, G M / R^2, from the planet record (A5.3, A9.31 uses it)."""
     if planet not in PLANETS:
         raise ValueError(f"no planet {planet!r} in the record; one of {sorted(PLANETS)}")
     gm, radius = PLANETS[planet]
@@ -65,37 +65,37 @@ def pull(planet="earth"):
 
 def collapse_time(m, M, k):
     """t_c = sqrt(m (m + 3 M) / (3 k (m + M))): when the collapse front reaches the end mass M
-    of a uniform spring of mass m and total stiffness k, zero natural length (A9.28). For M = 0,
+    of a uniform spring of mass m and total stiffness k, zero natural length (A9.29). For M = 0,
     sqrt(m / (3 k)). Quantities with ranges; the ranges carry through the root."""
     require(m, KILOGRAM, "the spring's mass")
     require(M, KILOGRAM, "the end mass")
     require(k, STIFFNESS, "the spring's stiffness")
-    if m.lower <= 0.0:  # A9.28: the spring has mass, so the front has something to collapse
-        raise ValueError(f"the spring's mass {m} is not surely positive (A9.28)")
-    if M.lower < 0.0:  # A9.29: an end mass is never negative, so every turn is under tension
-        raise ValueError(f"the end mass {M} is below zero: a turn would be slack (A9.29)")
+    if m.lower <= 0.0:  # A9.29: the spring has mass, so the front has something to collapse
+        raise ValueError(f"the spring's mass {m} is not surely positive (A9.29)")
+    if M.lower < 0.0:  # A9.30: an end mass is never negative, so every turn is under tension
+        raise ValueError(f"the end mass {M} is below zero: a turn would be slack (A9.30)")
     if k.lower <= 0.0:  # A9.1: the stiffness is surely positive, as a spring's is
-        raise ValueError(f"the stiffness {k} is not surely positive (A9.1, A9.28)")
+        raise ValueError(f"the stiffness {k} is not surely positive (A9.1, A9.29)")
     return sqrt(m * (m + M * 3.0) / (k * (m + M) * 3.0))
 
 
 def instant_landing_time(h, g=None):
-    """sqrt(2 h / g): the time a rigid body released at once takes to fall h, the twin of A9.30
+    """sqrt(2 h / g): the time a rigid body released at once takes to fall h, the twin of A9.31
     (A5 relaxed: the news at once). g defaults to the Earth's pull from the planet record."""
     require(h, METRE, "a fall")
     if h.lower < 0.0:
-        raise ValueError(f"a fall is not negative: {h}")
+        raise ValueError(f"A9.31: a fall is not negative: {h}")  # A9.31: the weight falls a distance at least zero
     g = pull("earth") if g is None else g
     return sqrt(h * 2.0 / g)
 
 
 def landing_time(t_c, h, g=None):
     """sqrt(t_c^2 + 2 h / g): when the weight, which starts to fall at t_c with the lump's speed
-    g t_c, reaches a floor h below its start (A9.30). g defaults to the Earth's pull."""
+    g t_c, reaches a floor h below its start (A9.31). g defaults to the Earth's pull."""
     require(t_c, SECOND, "the collapse time")
     require(h, METRE, "a fall")
     if h.lower < 0.0:
-        raise ValueError(f"a fall is not negative: {h}")
+        raise ValueError(f"A9.31: a fall is not negative: {h}")  # A9.31: the weight falls a distance at least zero
     g = pull("earth") if g is None else g
     return sqrt(t_c * t_c + h * 2.0 / g)
 
@@ -114,7 +114,7 @@ WATCH_DROP = Quantity(0.001, METRE)  # the collapse watch fires when the weight 
 
 
 def chain_collapse_time(m, M, k, n):
-    """The discrete chain's collapse time (A9.28): the same centre-of-mass argument for the chain
+    """The discrete chain's collapse time (A9.29): the same centre-of-mass argument for the chain
     the scene builds, n bodies of m/n each at the lower ends of n segments of stiffness n k, the
     last body carrying M as well, hung in balance.
 
@@ -129,19 +129,19 @@ def chain_collapse_time(m, M, k, n):
     So the chain's error t_n - t_c is -(m M)/(2 k (m + M) t_c) / n at leading order when M > 0,
     and of order 1/n^2 when M = 0: the end mass sits at the last body, the turns' mass half a
     segment lower than the continuum's. The check refuses an n so small that the correction
-    reaches t_c^2 (A9.28)."""
+    reaches t_c^2 (A9.29)."""
     t_c = collapse_time(m, M, k)
-    if not (isinstance(n, int) and n >= 1):  # A9.28: a chain has a whole number of bodies, at least one
-        raise ValueError(f"A9.28: a chain of {n} bodies")
+    if not (isinstance(n, int) and n >= 1):  # A9.29: a chain has a whole number of bodies, at least one
+        raise ValueError(f"A9.29: a chain of {n} bodies")
     correction = m / (k * (m + M)) * (M * (1.0 / n) + m * (1.0 / (3.0 * n * n)))
-    if not (t_c * t_c - correction).lower > 0.0:  # A9.28: the chain's correction stays below t_c^2
-        raise ValueError(f"A9.28: at {n} bodies the chain's correction {correction} reaches t_c^2")
+    if not (t_c * t_c - correction).lower > 0.0:  # A9.29: the chain's correction stays below t_c^2
+        raise ValueError(f"A9.29: at {n} bodies the chain's correction {correction} reaches t_c^2")
     return sqrt(t_c * t_c - correction)
 
 
 def chain_model_error(m, M, k, n, h, g=None):
     """The discrete chain's model error at n bodies, derived (chain_collapse_time): (the collapse
-    time's, the landing time's), each the chain's less the continuum's (A9.28, A9.30)."""
+    time's, the landing time's), each the chain's less the continuum's (A9.29, A9.31)."""
     t_c = collapse_time(m, M, k)
     t_n = chain_collapse_time(m, M, k, n)
     return t_n - t_c, landing_time(t_n, h, g) - landing_time(t_c, h, g)
@@ -149,6 +149,6 @@ def chain_model_error(m, M, k, n, h, g=None):
 
 def watch_lag(m, M, k, g=None):
     """The collapse watch's lag, a labelled estimate: the 1 mm it waits for over the lump's speed
-    g t_c (A9.30); the chain's weight starts smoothly, so the lag is an order of size and no bound."""
+    g t_c (A9.31); the chain's weight starts smoothly, so the lag is an order of size and no bound."""
     g = pull("earth") if g is None else g
     return WATCH_DROP / (g * collapse_time(m, M, k))

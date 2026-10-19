@@ -276,7 +276,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "A9.28",
+        "A9.29",
         "A slinky is a uniform spring of zero natural length, and its collapse is the continuum's",
         "A spring of mass m and total stiffness k has zero natural length and zero solid length, "
         "so each turn's length is its stretch under its tension, and its mass is uniform along "
@@ -301,7 +301,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "A9.29",
+        "A9.30",
         "Every turn stays open under the weight's tension",
         "Below the collapse front each turn carries the weight below it, T = g (m (1 - xi) + M) "
         "for the share xi of the spring's mass above it, and stays open: its tension is at least "
@@ -317,7 +317,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "A9.30",
+        "A9.31",
         "The weight and the lump merge inelastically, and the weight falls with the lump",
         "After the collapse front reaches the end mass M, the spring and the weight move as one "
         "lump of mass m + M at the common velocity g t (the momentum over the mass), by A9.13's "
@@ -325,7 +325,7 @@ ASSUMPTIONS = (
         "which fixes its velocity, is unchanged by it. The weight then falls with the acceleration "
         "g from the planet record, landing at sqrt(t_c^2 + 2h/g); the instant twin falls at "
         "sqrt(2h/g). Model error: the overshoot within one step, O(dt), and the discrete chain's, "
-        "derived in A9.28 (-3.13 ms on the landing at 20 coils); the planet's pull is the record's G M / R^2, 9.8202 m/s^2, "
+        "derived in A9.29 (-3.13 ms on the landing at 20 coils); the planet's pull is the record's G M / R^2, 9.8202 m/s^2, "
         "not the standard 9.80665.",
         [
             f"{_PKG}.falling_slinky.landing_time",

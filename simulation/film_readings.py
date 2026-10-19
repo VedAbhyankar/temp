@@ -375,7 +375,7 @@ def _arrival(scene, body_id, index):
 
 def hanging_weight_frame(scene):
     """What the film of the slinky with a weight at its end reads: the formulas of
-    engine/tier9_oscillation/falling_slinky.py with the model slinky's record (A9.28 to A9.30),
+    engine/tier9_oscillation/falling_slinky.py with the model slinky's record (A9.29 to A9.31),
     beside the scene's own watches: the weight's first 1 mm (its start to fall), the weight's
     landing on the floor 1 m below, the rigid twin's landing, and the ceiling's and floor's
     heights. Plain floats in SI units; nothing here steps the scene."""
@@ -398,7 +398,7 @@ def hanging_weight_frame(scene):
     instant = law.instant_landing_time(drop)
     start = frame["starts_m"][-1]
     n = len(coils)
-    collapse, landed = law.chain_model_error(mass, weight, stiffness, n, drop)  # derived (A9.28)
+    collapse, landed = law.chain_model_error(mass, weight, stiffness, n, drop)  # derived (A9.29)
     lag = law.watch_lag(mass, weight, stiffness)
     model_error = {
         "collapse_error_s": [collapse.value, collapse.radius],

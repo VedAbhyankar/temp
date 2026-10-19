@@ -1,6 +1,6 @@
 """The layout "slinky weight": the falling slinky of viz/film/slinky.py with a weight at its end,
 hung from a ceiling over a floor, and the twin beside it, a rigid body of the same total mass
-released at once (A5 relaxed; A9.30).
+released at once (A5 relaxed; A9.31).
 
 The coils, their rings and helices, the news of the release and the heights' plot are the
 slinky layout's own drawing. Added here: the ceiling and the floor as lines, the weight as a

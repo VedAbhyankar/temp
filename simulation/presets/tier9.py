@@ -169,7 +169,7 @@ def hanging_slinky_with_weight_of(scene, coils):
     """A slinky of `coils` bodies, mass m, stiffness k, hung from a ceiling at 3.5 m, its bottom
     body carrying the weight M (its own piece of the spring added); the top spring is removed at
     t = 0. A rigid twin of mass m + M starts at the weight's height beside it. Watches: the
-    weight's first 1 mm, the weight 1 m down (the floor), the twin 1 m down (A9.13, A9.30)."""
+    weight's first 1 mm, the weight 1 m down (the floor), the twin 1 m down (A9.13, A9.31)."""
     mass = decimal(repr(slinky_law.MODEL_MASS), KILOGRAM)
     weight = decimal(repr(slinky_law.MODEL_WEIGHT), KILOGRAM)
     stiffness = decimal(repr(slinky_law.MODEL_STIFFNESS), STIFFNESS)
