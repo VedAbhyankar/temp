@@ -3384,6 +3384,30 @@
 "The optical depth is Thomson scattering by hydrogen's free electrons in flat LambdaCDM with Omega_Lambda >= 0"
 ],
 [
+"A18.7",
+"18d",
+"engine",
+"The overdensity is linear, sub-horizon and Newtonian, and starts in matter domination as the growing mode"
+],
+[
+"A18.8",
+"18d",
+"engine",
+"The growth rate is approximated by f = Omega_m(a)^0.55 (Linder 2005), carried with its residual as its model error"
+],
+[
+"A18.9",
+"18d",
+"engine",
+"The baryons are a continuum fluid where the Jeans length exceeds the particle spacing, with the sound speeds of the photon-baryon fluid before decoupling and the adiabatic gas after it"
+],
+[
+"A18.10",
+"18d",
+"engine",
+"The integrator's error is declared: RK4 of order 4, its step-doubling estimate refused above 1e-6 relative"
+],
+[
 "A19.1",
 19,
 "engine",

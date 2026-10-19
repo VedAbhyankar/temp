@@ -31,6 +31,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | [Tier 15](assumptions/tier15.md) | 18 | 18 | 0 |
 | [Tier 16](assumptions/tier16.md) | 7 | 7 | 0 |
 | [Tier 17](assumptions/tier17.md) | 7 | 7 | 0 |
-| [Tier 18](assumptions/tier18.md) | 13 | 13 | 0 |
+| [Tier 18](assumptions/tier18.md) | 17 | 17 | 0 |
 | [Tier 19](assumptions/tier19.md) | 5 | 5 | 0 |
 <!-- tier-index:end -->
