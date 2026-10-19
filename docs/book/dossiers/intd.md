@@ -35,6 +35,8 @@ re-opening of Tier 10 on this branch, 590d9d23).
 | The finite-order bound on the energy, L C t h^r | Proved in the text | | |
 | The exponential estimate: a band of order h² for times as long as e^{c/h}, for an analytic force | `benettin1994hamiltonian`; `hairer1997lifespan`; `hairer2006geometric` | chap. IX | Crossref's records of the two papers read, 2026-10-19; the papers and the book's chapter unread at this writing. Stated, with its proof owed (Untraced) |
 | The departures 5.6 × 10⁻³, 2.4 × 10⁻⁵, the ratios 4.0 and 16.0, RK4's −1.43 × 10⁻⁴ and −2.88 × 10⁻⁴, the area factors | Computed | `intd.worst`, `ratios`, `rk4_end`, `area_ratios` | At build |
+| RK4's area factor for the linear oscillator, \|R(ix)\|² = 1 − x⁶/72 + x⁸/576 | Derived in the text | | |
+| RK4's area lost per step and energy drift on the pendulum, the halving factors near 64 and 32 | Computed | `intd.rk4_area_loss`, `rk4_orders` | At build |
 | The implicit midpoint rule's band on the double pendulum over 10⁵ steps | `tests/test_tier10_implicit.py` | | Tier 10's test, as the tier notes record |
 
 ## Composition and breakdown (Sections ID.6, ID.7)
@@ -46,6 +48,15 @@ re-opening of Tier 10 on this branch, 590d9d23).
 | Ruth's closing case, H = (p − A)²/2: a second-order map probably possible, higher orders perhaps hard to write explicitly | `ruth1983canonical` | 2671 | The scan |
 | A variable step kept symplectic by a change of the time variable | `hairer2006geometric` | chap. VIII | Cited by chapter; unread at this writing (Untraced) |
 | Störmer, 1907: higher-order variants of the scheme for charged particles in the Earth's magnetic field | `hairer2003geometric` | §1.3 | The authors' preprint, as Appendix B quotes it |
+
+## The conclusion and the problems (Section ID.8)
+
+| Claim | Source | Locus | How read |
+|---|---|---|---|
+| The varying step's drift at 50 s and 100 s, and the halving factor | Computed | `intd.varying_mid`, `varying` | At build; its law in the step measured, left underived in the text |
+| Symplectic Euler's first correction, H₁ = p V′/(2m) | Derived in the problem's answer | | Matched to the flow series of Section ID.3 |
+| The sixth-order weights 1/(2 − 2^{1/5}) and −2^{1/5}/(2 − 2^{1/5}) | Derived in the problem's answer | | `intd.yoshida6_weights` |
+| The time to one radian of phase, 24/(ω³h²) | Derived from equation ID.6 | | `intd.radian_time` |
 
 ## Untraced
 
