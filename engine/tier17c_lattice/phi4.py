@@ -21,7 +21,7 @@ so the two forms agree when
 
 tests/test_tier17c_phi4.py checks this identity numerically. The hopping kappa is the coefficient of the bond term in
 the form the slice names (docs/plans/phase_a_rest.md, slice 19). The normalisation of the paper's own lattice coupling
-(Schaich and Loinaz, Phys. Rev. D 79, 056008 (2009), arXiv:0902.0045) is to be read, not taken from memory: the abstract
+(Schaich and Loinaz, Phys. Rev. D 79, 056008 (2009), arXiv:0902.0045) is to be read from the paper: the abstract
 gives the continuum value lam_crit = lam/m^2 = 10.8 (+0.10, -0.05) in its normalisation, with the previous value 10.26
 (+0.08, -0.04); the paper's lattice table is not transcribed here, so no lattice comparison is made from it.
 
@@ -37,14 +37,12 @@ accepts with min(1, e^(-dS)), read from uniforms as Tier 12's samplers are. The 
 """
 
 import math
-from collections import namedtuple
 
 from engine.tier12_thermodynamics import ising_exact
 from engine.tier12_thermodynamics.montecarlo import Estimate, jackknife
 
 ISING_KAPPA_CRITICAL = 1.0 / ising_exact.critical_temperature().value  # K_c = (1/2) ln(1 + sqrt 2), A17c.2
 CONTINUUM_RATIO_MINIMUM = 10.0  # A17c.3: (a/xi)^2 <= 1e-2 bounds O(a^2) at 1 per cent, so xi/a >= 10
-Verdict = namedtuple("Verdict", "ratio ok")
 
 
 def neighbours(side):
@@ -143,10 +141,10 @@ def correlation_length(run, blocks=20):
 
 def continuum_check(xi_in_lattice_units):
     """Whether a correlation length in lattice units is far enough from the spacing for the continuum passage (A17c.3):
-    the ratio xi/a is returned with the verdict ok when it is at least CONTINUUM_RATIO_MINIMUM."""
+    the pair (xi/a, ok) is returned, with ok True when xi/a is at least CONTINUUM_RATIO_MINIMUM."""
     if not (xi_in_lattice_units > 0.0 and math.isfinite(xi_in_lattice_units)):  # A17c.3: a length, finite
         raise ValueError(f"a correlation length is positive and finite, not {xi_in_lattice_units} (A17c.3)")
-    return Verdict(xi_in_lattice_units, xi_in_lattice_units >= CONTINUUM_RATIO_MINIMUM)
+    return xi_in_lattice_units, xi_in_lattice_units >= CONTINUUM_RATIO_MINIMUM
 
 
 def integrated_autocorrelation_time(series, c=5.0):

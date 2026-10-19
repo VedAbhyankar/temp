@@ -3318,6 +3318,18 @@
 "Equilibrium sampling of finite lattices, with Metropolis detailed balance"
 ],
 [
+"A17c.2",
+"17c",
+"engine",
+"The phi^4 lattice action of a real field, with its map from the continuum Lagrangian"
+],
+[
+"A17c.3",
+"17c",
+"engine",
+"The lattice spacing to zero: the correlation length in lattice units, xi/a, against 10"
+],
+[
 "A17d.1",
 "17d",
 "engine",

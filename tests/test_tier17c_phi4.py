@@ -85,9 +85,9 @@ def test_a_real_field_chain_repeats_from_its_seed_and_stays_real():
 
 
 def test_the_continuum_criterion_is_a_ratio_of_the_correlation_length_to_the_spacing():  # A17c.3
-    assert phi4.continuum_check(40.0).ratio == pytest.approx(40.0)
-    assert phi4.continuum_check(40.0).ok is True
-    assert phi4.continuum_check(2.0).ok is False
+    ratio, ok = phi4.continuum_check(40.0)
+    assert ratio == pytest.approx(40.0) and ok is True
+    assert phi4.continuum_check(2.0)[1] is False
     with pytest.raises(ValueError):
         phi4.continuum_check(-1.0)
 
