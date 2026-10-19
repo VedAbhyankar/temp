@@ -3162,6 +3162,24 @@
 "The observers are at rest, beyond the closest approach"
 ],
 [
+"A15c.5",
+"15c",
+"engine",
+"The thin lens: a point mass deflects the ray in one plane between the observer and the source"
+],
+[
+"A15c.6",
+"15c",
+"engine",
+"The distances are Euclidean: D_ls = D_s - D_l, with the lens-source distance an input"
+],
+[
+"A15c.7",
+"15c",
+"engine",
+"The angles are small: the image angles are the lens equation's roots, and sin theta is theta"
+],
+[
 "A15d.1",
 "15d",
 "engine",
