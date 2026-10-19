@@ -121,7 +121,7 @@ TIER14E_CHAIN_PRESETS = [
         "RADON_INGROWTH",
         "Radium's daughters: radon-222 grows in and holds radium's activity",
         "One atom of radium-226, with its daughters at zero: radon-222 has no atoms at the start, grows as radium decays, "
-        "and reaches secular equilibrium in ten of its half-lives, 1 - 2^-10 of radium's activity. Polonium-218 and "
+        "and after ten of its half-lives stands at 0.998985 of radium's activity at t = 0, nearly secular equilibrium. Polonium-218 and "
         "lead-214 follow it down the chain.",
         _calculator("Ra-226", 226),
         focus="Ra-226",
@@ -132,7 +132,7 @@ TIER14E_CHAIN_PRESETS = [
         "THORIUM_X_RECOVERY",
         "Thorium X regrows after separation: the apparatus of 1902",
         "Thorium-228 gives radium-224 (thorium X): separated from its parent, the thorium X regrows toward the parent's "
-        "equilibrium activity, half of it in one half-life, 3.63 days. The 1902 apparatus is not read; no figure of it is held.",
+        "equilibrium activity, 0.5008 of it in one half-life, 3.63 days. The 1902 apparatus is not read; no figure of it is held.",
         _calculator("Th-228", 228),
         focus="Th-228",
         view="plane",
