@@ -219,3 +219,79 @@ def faraday_mutual():
     from_run = r2 * abs(faraday_charge()[0]) / faraday_battery_steady()
     m = mutual_inductance_of_rings(FARADAY_RADIUS, FARADAY_RADIUS, FARADAY_GAP)
     return from_run, getattr(m, "value", m), r2
+
+
+# --- the copper pipe and the bar on rails -----------------------------------------------------------------------
+
+
+@functools.lru_cache(maxsize=None)
+def _ran(preset):
+    scene = presets.load(presets.find_preset(preset))
+    scene.run()
+    return scene
+
+
+def _body(scene, name):
+    return next(obj for obj in scene.objects() if obj.name == name)
+
+
+def pipe_k(stack=1):
+    """The wall's drag coefficient F/v for a stack of n magnets, kg/s, by the engine's closed form."""
+    from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
+    from engine.tier11b_induction.eddy import drag_coefficient_of_wall
+    from simulation.presets import tier11b as t
+
+    moment = t.ONE_MOMENT * decimal(str(stack), DIMENSIONLESS)
+    return drag_coefficient_of_wall(moment, t.PIPE_INNER, t.PIPE_OUTER, t.PIPE_CONDUCTIVITY).value
+
+
+def pipe_constants():
+    """Levin's pipe and magnet as the record INDUCTION holds them, SI, and the assumed moment."""
+    from simulation.presets import tier11b as t
+
+    return {"length": t.PIPE_LENGTH.value, "inner": t.PIPE_INNER.value, "outer": t.PIPE_OUTER.value,
+            "sigma": t.PIPE_CONDUCTIVITY.value, "mass": t.MAGNET_MASS.value,
+            "moment": t.ONE_MOMENT.value}  # fmt: skip
+
+
+def pipe_run():
+    """COPPER_PIPE_BRAKE to its stop: the time the magnet leaves the bottom, s, and its speed then, m/s."""
+    scene = _ran("COPPER_PIPE_BRAKE")
+    return scene.time.value, abs(_body(scene, "Magnet").particle.v[1].value)
+
+
+def stacks_run():
+    """COPPER_PIPE_STACKS at 3 s: each stack's speed, m/s, and the time of passage L/v, s."""
+    scene = _ran("COPPER_PIPE_STACKS")
+    length = pipe_constants()["length"]
+    out = []
+    for label in ("1 magnet", "2 magnets", "3 magnets"):
+        v = abs(_body(scene, label).particle.v[1].value)
+        out.append((v, length / v))
+    return out
+
+
+def implied_pull():
+    """k v_t / M for one magnet, from the run's terminal speed: the pull the brake balances, m/s²."""
+    return pipe_k(1) * stacks_run()[0][0] / pipe_constants()["mass"]
+
+
+def levin_times():
+    """Levin's three times of passage, s, from the record INDUCTION."""
+    from simulation.datasets.induction import INDUCTION
+
+    keys = ("time of passage, one magnet", "time of passage, two magnets stuck together",
+            "time of passage, three magnets stuck together")  # fmt: skip
+    return tuple(INDUCTION[k].value.value for k in keys)
+
+
+def bar_run():
+    """BAR_ON_RAILS at its stop, 0.2 s: the bar's speed, m/s, beside 2 e^(-t/tau) with
+    tau = m R/(B l)², and the ledger's heat beside the kinetic energy lost, J."""
+    scene = _ran("BAR_ON_RAILS")
+    v = abs(_body(scene, "Bar").particle.v[0].value)
+    tau = 0.1 * 0.01 / (0.5 * 0.2) ** 2
+    t = scene.time.value
+    ledger = scene.induction().ledger()
+    return {"t": t, "v": v, "closed": 2.0 * math.exp(-t / tau), "tau": tau,
+            "heat": ledger["heat"], "lost": 0.5 * 0.1 * (4.0 - v * v)}  # fmt: skip

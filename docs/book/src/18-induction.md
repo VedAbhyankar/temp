@@ -109,7 +109,11 @@ In [A magnet through a ring: the EMF is −dΦ/dt](preset:MAGNET_THROUGH_A_RING)
 
 ## Lenz's rule {#sec:lenz}
 
-Faraday's paragraph 30 already holds the sign: the current induced at make runs against the battery's current, and the current at break runs with it. In both cases the induced current makes a flux through its own coil that opposes the change of the flux that drives it: at make it opposes the rise, at break it props up the fall. Emil Lenz, at St Petersburg, gave the rule in this general form in 1834 for currents made by motion: the induced current flows in the sense whose electrodynamic push would oppose the motion that induces it.[@lenz1834bestimmung] In Faraday's law it is the minus sign of {{ref:eq:faraday-law}}.
+Faraday's paragraph 30 already holds the sign: the current induced at make runs against the battery's current, and the current at break runs with it. In both cases the induced current makes a flux through its own coil that opposes the change of the flux that drives it: at make it opposes the rise, at break it props up the fall. Emil Lenz, professor of physics at St Petersburg, read Faraday's paper and found its two rules, one for a wire moved near a current and one for a wire moved past a magnet, too many for one phenomenon and too hard to apply, singling out the knife of paragraph 116. He replaced them in 1834 by one rule that refers induction to the forces between currents, which Ampère had already measured. In W. F. Magie's translation:
+
+> If a metallic conductor moves in the neighborhood of a galvanic current or of a magnet, a galvanic current will be produced in it which will have such a direction that it would have occasioned in the wire, if it were at rest, a motion which is exactly opposite to that here given to the wire, provided that the wire when at rest is movable only in the direction of the motion and in the opposite direction.[@lenz1834bestimmung; @magie1963source, 512–513]
+
+Lenz's statement concerns a conductor in motion and the push on it. Its modern form covers every change of flux: the induced current flows in the sense whose own flux opposes the change of flux that drives it. In Faraday's law it is the minus sign of {{ref:eq:faraday-law}}.
 
 The sign is fixed by the conservation of energy. Write the ring's current I, its resistance R and its self-inductance L, so that its own flux is L I, and let an outside source change the flux Φ_ext through it. With the EMF −dΦ/dt the ring obeys
 
@@ -124,3 +128,115 @@ and with Φ_ext held still I grows as e^{Rt/L}, from any start, however small. I
 ::: sim
 [A world with Lenz's law reversed: the current runs away](preset:LENZ_REVERSED) is the magnet and ring of the last run with the sign of Faraday's law turned over (A11.21). The ring's current is {{eval:number(ch18.lenz_reversed()[0][0], 4)}} A at 1 ms, {{eval:number(ch18.lenz_reversed()[0][1], 4)}} A at 2 ms and {{eval:number(ch18.lenz_reversed()[0][2], 4)}} A at 3 ms; the growth time read from the last two, 1 ms/ln(I₃/I₂), is {{eval:number(1e3 * ch18.lenz_reversed()[1], 4)}} ms, the ring's L/R of {{ref:eq:ring-reversed}}. At 3 ms the ledger holds a heat of {{eval:number(ch18.lenz_reversed()[2]["heat"].value, 3)}} J and a gain of field energy of {{eval:number(ch18.lenz_reversed()[2]["field gain"].value, 3)}} J, against {{eval:number(ch18.lenz_reversed()[2]["work by pushes"].value, 3)}} J of work by the pushes on the magnet's carrier: the account does not balance, and the Scene reports it unbalanced. In [the same magnet and ring with the law's own sign](preset:MAGNET_THROUGH_A_RING) the pushes take {{eval:number(-ch18.through_ledger()[1].value, 3)}} J from the carrier over the passage and the ring's heat is {{eval:number(ch18.through_ledger()[0].value, 3)}} J, its range wider than the work, so that run keeps the ledger to its range and tests it no more finely.
 :::
+
+## The field a changing field makes {#sec:field-made}
+
+Hold the ring still and move the magnet. The charges of the ring are at rest, so the only force that can drive them round is q E, and the EMF round the ring is the circulation ∮ E · dl. Faraday's law, which paragraph 39 found to hold here as it holds for a moving ring, says that this circulation is −dΦ/dt. With the ring fixed, the time derivative passes inside the integral over a surface S that the ring bounds:
+
+∮_C E · dl = −∫_S ∂B/∂t · dA.  {#eq:faraday-integral}
+
+Stokes's theorem ({{ref:sec:9/curl}}) turns the left side into ∫_S (curl E) · dA. The two integrals agree for every surface S bounded by every circuit C, and a continuous function whose integral over every small patch vanishes is zero, so at each point
+
+curl E = −∂B/∂t,  {#eq:faraday-curl}
+
+Faraday's law in the form Maxwell{{index:Maxwell, James Clerk}} gave it, a statement about the field at each point and each instant with no wire in it. The ring only detects the field: it is there whether a conductor is present or not. Its curl is not zero, so it has no potential ({{ref:sec:9/curl}}): the work done on a charge carried round a closed path is −dΦ/dt through that path, and a charge can gain energy round and round, which no static field allows. Its source is the changing magnetic field and no charge.
+
+The simplest field of this kind is that of a long solenoid whose uniform field B inside, along its axis, changes at the rate Ḃ. By the symmetry about the axis the electric field circles it with a size E(r) at the distance r, and {{ref:eq:faraday-integral}} round a circle of radius r gives 2πr E = −πr² Ḃ inside the solenoid's radius R, and 2πr E = −πR² Ḃ outside it:
+
+E(r) = −r Ḃ/2  (r < R),   E(r) = −R² Ḃ/(2r)  (r > R).  {#eq:solenoid-field}
+
+Outside the solenoid B is zero, and E is not: the electric field at a point is fixed by how B changes elsewhere.
+
+The two cases of {{ref:sec:law}} now have two explanations of one current. A ring moved toward a magnet at rest has its current from the force q v × B on charges carried through a static field; a magnet moved toward a ring at rest drives the ring's current by the electric field of {{ref:eq:faraday-curl}}. The current is the same when only the relative motion is the same. Einstein{{index:Einstein, Albert}} opened his paper of 1905 on the electrodynamics of moving bodies with this case, as an asymmetry in the theory that the phenomena do not show.[@einstein1905elektrodynamik, 891] For a magnet carried at a constant velocity v, the electric field in the frame where the ring rests is E = −v × B to first order in v/c, so the push q E on a charge at rest equals the push q (−v) × B that the same charge would feel if it moved at −v past the magnet at rest. The two explanations are one, seen from two frames; {{ref:ch:23}} takes up what this requires of space and time.
+
+::: sim
+`CarriedMagnet.electric_at` in `engine/tier11b_induction/induced_field.py` returns the field of a magnet carried at v as (v · ∇)A − ∇(v · A) = −v × B, with A the magnet's vector potential and the gradient taken by `calculus.gradient` (A11.25). The circulation round a ring is the same whether the term −∇(v · A) is kept or dropped, since the circulation of a gradient is zero, but the field at a place is not. The engine first omitted the term, and the re-opening of Tier 11b recorded in `docs/tier_notes/tier11b.md` added it: at (0, 3, 2) cm from a magnet of 1 A m² along z, carried at 1 m/s along x, the field is (0, −1.64 × 10⁻⁴, −2.95 × 10⁻³) V/m. A solenoid ramped with `scene.ramp_solenoid` gives the field of {{ref:eq:solenoid-field}}.
+:::
+
+## Eddy currents and the copper pipe {#sec:pipe}
+
+A conductor need not be a wire for a changing flux to drive currents in it. In a sheet or a block the currents close on themselves inside the metal, in loops round the changing flux, and they are named {{define:eddy currents}}. By Lenz's rule they oppose the motion that drives them, and their heat is paid for by that motion.
+
+A magnet dropped down a vertical copper pipe shows the brake at its plainest. Yan Levin, Fernando Lang da Silveira and Felipe Rizzato timed one of three neodymium magnets, each 6 g, 6.35 mm in radius and 6.35 mm high, falling through a copper pipe 1.7 m long, of inner radius 7.85 mm and wall 1.9 mm, of resistivity 1.75 × 10⁻⁸ Ω m; it took {{eval:number(ch18.levin_times()[0], 3)}} s to pass through, against about 0.6 s for a free fall of 1.7 m. Two magnets stuck together took {{eval:number(ch18.levin_times()[1], 3)}} s, and three {{eval:number(ch18.levin_times()[2], 3)}} s.[@levin2006electromagnetic] The paper gives no uncertainty for these times.
+
+The force follows from the ring of {{ref:eq:dipole-flux}}, applied to the wall cut into rings. Treat the magnet as a point dipole of moment p on the pipe's axis, falling at the speed v, and take a ring of the wall of radius a, height dz and thickness w, at the height z from the magnet. Its EMF is v dΦ/dz, its resistance 2πa/(σ w dz) with σ the conductivity, and in the resistive limit, where the ring's own inductance is negligible beside its resistance, it turns into heat the power ℰ²/R = v² (dΦ/dz)² σ w dz/(2πa). From {{ref:eq:dipole-flux}} with m = p,
+
+(dΦ/dz)² = 9 μ₀² p² a⁴ z² / (4 (a² + z²)⁵).
+
+The integral over the whole pipe, with z = a tan θ, is ∫ z²/(a² + z²)⁵ dz = a⁻⁷ ∫ sin² θ cos⁶ θ dθ from −π/2 to π/2, which Wallis's formula gives as 2 · (1 · 5 · 3 · 1)/(8 · 6 · 4 · 2) · π/2 = 5π/128, so the whole wall dissipates the power k v² with
+
+k = (σ w/(2πa)) (9 μ₀² p² a⁴/4) (5π/(128 a⁷)) = 45 μ₀² p² σ w/(1024 a⁴).  {#eq:pipe-drag}
+
+The power dissipated is the work done against the brake, F v = k v², so the brake is a drag F = −k v, proportional to the speed. A wall of finite thickness from the radius a₁ to a₂ is a stack of such thin walls, and w/a⁴ becomes ∫ da/a⁴ = (a₁⁻³ − a₂⁻³)/3. The magnet of mass M then falls by M dv/dt = M g − k v: it approaches the {{define:terminal speed}} v_t = M g/k with the time constant M/k, and passes the pipe in the time L/v_t, nearly all of it at v_t.
+
+The resistive limit asks the field of the eddy currents to be small beside the magnet's own, which is the condition that the magnetic Reynolds number μ₀ σ w v be small. For Levin's pipe at the terminal speed of the run below it is {{eval:number(1.25663706127e-6 * ch18.pipe_constants()["sigma"] * (ch18.pipe_constants()["outer"] - ch18.pipe_constants()["inner"]) * ch18.pipe_run()[1], 2)}}.
+
+::: sim
+Levin's paper gives no moment for the magnets. [A magnet in a copper pipe falls slowly](preset:COPPER_PIPE_BRAKE) takes the remanence of a sintered neodymium magnet of grade N42, 1.3 T, an assumption, and the moment B_r V/μ₀ = {{eval:number(ch18.pipe_constants()["moment"], 4)}} A m². The wall of {{ref:eq:pipe-drag}}, integrated from 7.85 mm to 9.75 mm, gives k = {{eval:number(ch18.pipe_k(1), 4)}} kg/s, a brake time M/k of {{eval:number(1e3 * ch18.pipe_constants()["mass"] / ch18.pipe_k(1), 3)}} ms, and, with g near 9.8 m/s², a terminal speed near {{eval:number(ch18.pipe_constants()["mass"] * 9.8 / ch18.pipe_k(1), 3)}} m/s. The run drops the magnet from rest at the top in the Earth's own pull at its surface (`scene.set_planet("earth")`) and stops when it leaves the bottom: at {{eval:number(ch18.pipe_run()[0], 4)}} s, moving at {{eval:number(ch18.pipe_run()[1], 4)}} m/s, against Levin's {{eval:number(ch18.levin_times()[0], 3)}} s. The time is proportional to k and so to B_r²; a remanence of {{eval:number(1.3 * math.sqrt(ch18.levin_times()[0] / ch18.pipe_run()[0]), 3)}} T would bring it to Levin's. With neither the measured time's uncertainty nor the magnet's moment known, the comparison gives no verdict (A0.40).
+:::
+
+The stacks test the model where the moment is known in proportion. A stack of n magnets has n times the moment and n times the mass, so by {{ref:eq:pipe-drag}} n² times the drag and a terminal speed n times smaller: the point dipole predicts times of passage in the ratio 1 : 2 : 3. Levin's three times barely change with n.
+
+::: sim
+[One, two and three magnets in the pipe](preset:COPPER_PIPE_STACKS) drops the three stacks side by side, each in its own pipe, and reads their speeds at 3 s: {{eval:number(ch18.stacks_run()[0][0], 5)}}, {{eval:number(ch18.stacks_run()[1][0], 5)}} and {{eval:number(ch18.stacks_run()[2][0], 5)}} m/s, so times of passage of {{eval:number(ch18.stacks_run()[0][1], 4)}}, {{eval:number(ch18.stacks_run()[1][1], 4)}} and {{eval:number(ch18.stacks_run()[2][1], 4)}} s, against Levin's {{eval:number(ch18.levin_times()[0], 3)}}, {{eval:number(ch18.levin_times()[1], 3)}} and {{eval:number(ch18.levin_times()[2], 3)}} s. The model's time triples; the measured time does not.
+:::
+
+The failure is the point dipole's. One magnet is 6.35 mm high in a pipe of inner radius 7.85 mm, and a stack of three is 19 mm high, more than twice that radius. The field at the wall of so long a magnet is that of two poles far apart, and the flux through each ring of the wall changes in two separated bursts as the stack passes, each with its own pole's share of the moment. The drag of {{ref:eq:pipe-drag}} rests on the flux of a single point, and for a stack longer than the pipe is wide its prediction is out of its range. This chapter leaves the model of a stack of finite length undone, and records the stacks as the point dipole's breakdown.
+
+## The bar on rails {#sec:bar}
+
+The motional EMF of {{ref:eq:motional}} in its simplest circuit: a bar of mass m and length l slides without friction along two rails joined at one end, the whole in a uniform field B at right angles to the plane of the rails, the circuit's resistance R. With the bar moving at v the area of the circuit grows at the rate l v, so the flux changes at B l v and the EMF is B l v; the current is I = B l v/R, and the field pushes on it with the force B l I along the rails, against the motion by Lenz's rule. So
+
+m dv/dt = −(B l)² v/R,  v(t) = v₀ e^{−t/τ},  τ = m R/(B l)².  {#eq:bar}
+
+The heat is ∫ I² R dt = ((B l)²/R) ∫ v² dt = ((B l)²/R) v₀² (τ/2) (1 − e^{−2t/τ}) = ½ m v₀² (1 − e^{−2t/τ}), which is the kinetic energy lost by the time t. The bar comes to rest after travelling v₀ τ in all.
+
+::: sim
+[A bar on rails slows as its current heats the circuit](preset:BAR_ON_RAILS) starts a bar of 0.1 kg at 2 m/s on rails 20 cm apart in 0.5 T, the circuit of 0.01 Ω, so τ = {{eval:number(ch18.bar_run()["tau"], 3)}} s. At {{eval:number(ch18.bar_run()["t"], 2)}} s the run gives the speed {{eval:number(ch18.bar_run()["v"], 8)}} m/s, against v₀ e^{−2} = {{eval:number(ch18.bar_run()["closed"], 8)}} m/s from {{ref:eq:bar}}. The heat the ledger records is {{eval:number(ch18.bar_run()["heat"].value, 6)}} J, and the kinetic energy lost {{eval:number(ch18.bar_run()["lost"], 6)}} J; they differ by {{eval:number(abs(ch18.bar_run()["heat"].value / ch18.bar_run()["lost"] - 1), 2)}} of themselves, near the share dt/(2τ) = 5 × 10⁻⁴ that a step of 0.1 ms leaves in a heat summed from the current at the start of each step, an estimate of the step's error, labelled as such, with no proven bound.
+:::
+
+## What induction establishes {#sec:induction-conclusion}
+
+A current flows round a circuit while the magnetic flux through it changes, with the EMF −dΦ/dt. When the circuit moves through a static field the law is the force q v × B summed round it; when the field changes through a circuit at rest, the law says that a changing magnetic field is accompanied by an electric field whose curl is −∂B/∂t, a field with no charge for its source and no potential. The sign is fixed by the conservation of energy: the induced current opposes its cause, and the heat it makes is paid for by the work done against it, in Faraday's ring, in the magnet passing a ring, in the eddy currents of a copper pipe and in the bar on rails. A point dipole in a pipe explains the slow fall of one magnet and fails for a stack longer than the pipe is wide.
+
+Every field of the chapter is still set at once through all of space as its sources change, the field of a magnet where the magnet is now and the electric field of a changing B wherever B changes now (A11.26). The laws in field form now stand as four: div E = ρ/ε₀ and div B = 0 from {{ref:ch:17}}, curl E = −∂B/∂t from this chapter, and Ampère's curl B = μ₀ J for steady currents. The fourth cannot hold while a capacitor charges: the divergence of a curl is zero, so it requires div J = 0, while charge piling up on the capacitor's plates makes div J = −∂ρ/∂t, which is not zero. Repairing it, as Maxwell did, gives the field a life apart from its sources and a speed of its own, the subject of {{ref:ch:19}}.
+
+## Problems
+
+::: problem solenoid-field derivation
+Derive equation {{num:eq:solenoid-field}} from equation {{num:eq:faraday-integral}} for a long solenoid of radius R whose field changes at the rate Ḃ, and find the EMF round a loop of radius 2R coaxial with it. Does the EMF depend on the loop's shape?
+::: shows
+2πr E = −πr² Ḃ inside and −πR² Ḃ outside; the EMF round the loop of radius 2R is −πR² Ḃ, the flux being confined to the solenoid; any loop that encircles the solenoid once has the same EMF, since only the flux through it counts.
+:::
+
+::: problem pipe-drag derivation
+Carry out the integral that gives equation {{num:eq:pipe-drag}}: show that ∫ z²/(a² + z²)⁵ dz over the whole axis is 5π/(128 a⁷), and that a thick wall from a₁ to a₂ replaces w/a⁴ by (a₁⁻³ − a₂⁻³)/3. Why is the drag proportional to the square of the moment?
+::: shows
+The substitution z = a tan θ and Wallis's ∫₀^{π/2} sin² θ cos⁶ θ dθ = 5π/256; the walls as thin shells added in parallel, each with its own w → da; the EMF is proportional to p and the heat to the EMF squared.
+:::
+
+::: problem reynolds estimate
+At what speed of fall would the magnetic Reynolds number μ₀ σ w v of Levin's pipe reach 1? Compare it with the run's terminal speed, and say what changes in the brake as the speed approaches it.
+::: shows
+v = 1/(μ₀ σ w) = {{eval:number(1 / (1.25663706127e-6 * ch18.pipe_constants()["sigma"] * (ch18.pipe_constants()["outer"] - ch18.pipe_constants()["inner"])), 2)}} m/s, about a hundred times the terminal speed; near it the eddy currents' own field is no longer small, the currents lag the changing flux, and the drag grows less than in proportion to the speed.
+:::
+
+::: problem superconducting-ring conceptual
+In equation {{num:eq:secondary}}, let the galvanometer's circuit have no resistance. What does its current do at make, while the battery's current is steady, and at break? What would Faraday's needle have shown?
+::: shows
+With $R_2$ = 0, $L_2$ $I_2$ + M $I_1$ stays constant, so $I_2$ = −M $I_1$/$L_2$ from make to break, steady while $I_1$ is steady, and returns to zero at break: a deflection held for as long as the battery's current flows, and the flux through the second circuit kept at its value before the make.
+:::
+
+::: problem bar-distance computational
+In [the bar on rails](preset:BAR_ON_RAILS), predict from equation {{num:eq:bar}} how far the bar travels before it comes to rest, then double the resistance in the sandbox and predict and read the new distance and the new τ.
+::: shows
+The distance v₀ τ = 0.2 m; with 0.02 Ω, τ = 0.2 s and the distance 0.4 m; the run's position at five time constants within e⁻⁵ of the limit.
+:::
+
+## Further reading
+
+- M. Faraday, *Experimental Researches in Electricity*, vol. 1 (London, 1839), the First Series, paragraphs 1 to 139: the ring, the magnets and the rule of the cutting of magnetic curves, as he wrote them.
+- W. F. Magie, *A Source Book in Physics* (1935; Harvard, 1963), pp. 511–513: Lenz's rule in English.
+- Y. Levin, F. L. da Silveira and F. B. Rizzato, "Electromagnetic Braking: A Simple Quantitative Model", *American Journal of Physics* 74 (2006), 815–817: the copper pipe, its drag and the three times.
+- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, vol. 2, chapters 16 and 17: induced currents, the flux rule and its exceptions.
+- The engine's own account: Tier 11b's plan and notes, `docs/plans/tier11b.md` and `docs/tier_notes/tier11b.md`.
