@@ -111,3 +111,35 @@ def test_the_return_is_none_before_2T_and_is_the_reversals_figures_after_it():
     assert math.isclose(gas["return"]["largest_diameters"], back["largest"], rel_tol=0, abs_tol=0)
     assert gas["return"]["meetings_per_disc_at_turn"] == turn["collisions"]
     assert math.isclose(gas["return"]["return_s"], 2.0e-11, rel_tol=1e-9)
+
+
+def _ice_to(limit):
+    scene = presets.load(presets.find_preset("ICE_SPHERES_AND_SATURNS_RINGS"))
+    while scene.time.value < limit and not scene.stopped:
+        scene.step()
+    return scene
+
+
+def test_at_the_start_the_sphere_is_at_rest_with_no_thickness_and_no_impact():
+    # A7.23: one sphere on the floor before its first fall; the cloud's thickness is zero
+    frame = film_readings.rings_frame(_ice_to(0.0))
+    assert frame["count"] == 1
+    body = frame["bodies"][0]
+    assert body["speed_m_s"] == 0.0 and body["radius_m"] == 0.0275
+    assert frame["thickness_m"] == 0.0 and frame["impacts"] == [] and frame["lost_J"] == 0.0
+
+
+def test_the_energy_lost_is_the_contacts_own_books_and_the_first_impact_takes_some():
+    # A7.18: a contact with e < 1 loses kinetic energy, booked in the contact record
+    scene = _ice_to(0.00124)
+    frame = film_readings.rings_frame(scene)
+    records = scene.contacts()
+    assert len(frame["impacts"]) == len(records) >= 1
+    for impact, record in zip(frame["impacts"], records):
+        assert impact["lost_J"] == record.before["energy"].value - record.after["energy"].value
+        assert impact["lost_J"] >= -1e-18
+    assert math.isclose(frame["lost_J"], math.fsum(i["lost_J"] for i in frame["impacts"]),
+                        rel_tol=1e-12, abs_tol=1e-30)
+    first = frame["impacts"][0]
+    assert 0.0005 < first["time_s"] < 0.00052 and first["lost_J"] > 0.0  # the first fall, 0.51 ms
+    assert all(t == 0.0 for t in frame["history"]["thickness_m"])  # one sphere: no mid-plane spread

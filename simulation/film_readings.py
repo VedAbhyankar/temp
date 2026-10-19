@@ -273,3 +273,60 @@ def reversed_gas_frame(scene):
             "meetings_per_disc": engine.collisions_per_disc(),
         })  # fmt: skip
     return found
+
+
+def rings_frame(scene, most=HISTORY):
+    """What a film of a cloud of spheres draws at the scene's time (A4.10, A7.23): each body
+    with a mass, its place and velocity now and its speed; the cloud's thickness now, the rms
+    height above the mid-plane (the mean height of the bodies), read in the second component
+    of a plane; the thickness at each recorded step, decimated to `most` points with the last
+    kept; each impact's time and the kinetic energy it took (collision_rows: before less after,
+    the loss the restitution makes, A7.23); and the energy lost to the impacts so far. Plain
+    floats in SI units. Nothing here steps the scene or changes a body."""
+    from simulation import readings
+
+    spheres = [obj for obj in scene.objects() if obj.mass is not None]
+    if not spheres:
+        raise ValueError("the scene holds no body with a mass: no cloud to film")
+    bodies = []
+    for obj in spheres:
+        state = scene.reading(obj.id)
+        place = [c.value for c in state.x]
+        velocity = [c.value for c in state.v]
+        bodies.append({
+            "name": obj.name,
+            "radius_m": obj.shape.radius.value if obj.shape is not None else None,
+            "place_m": place,
+            "velocity_m_s": velocity,
+            "speed_m_s": math.sqrt(math.fsum(c * c for c in velocity)),
+        })  # fmt: skip
+    heights = [b["place_m"][1] for b in bodies]
+    middle = math.fsum(heights) / len(heights)
+    thickness = math.sqrt(math.fsum((h - middle) ** 2 for h in heights) / len(heights))
+    traces = [scene.trace(obj.id) for obj in spheres]
+    count = min(len(trace.time) for trace in traces)
+    thicknesses = []
+    for i in range(count):
+        column = [trace.column("x", 1)[i] for trace in traces]
+        mean = math.fsum(column) / len(column)
+        thicknesses.append(math.sqrt(math.fsum((h - mean) ** 2 for h in column) / len(column)))
+    kept = _kept(count, most)
+    impacts = []
+    names = {obj.id: obj.name for obj in scene.objects()}
+    for record in scene.contacts():  # A7.18: the island's energy before and after each contact
+        impacts.append({
+            "time_s": record.time.value,
+            "bodies": [names[i] for i in record.moving_ids],
+            "lost_J": record.before["energy"].value - record.after["energy"].value,
+            "energy_kept": record.expected["energy"] if "energy" in record.expected else None,
+        })  # fmt: skip
+    return {
+        "time_s": scene.time.value,
+        "count": len(bodies),
+        "bodies": bodies,
+        "thickness_m": thickness,
+        "history": {"time": [list(traces[0].time)[i] for i in kept],
+                    "thickness_m": [thicknesses[i] for i in kept]},  # fmt: skip
+        "impacts": impacts,
+        "lost_J": math.fsum(row["lost_J"] for row in impacts),
+    }
