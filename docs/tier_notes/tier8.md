@@ -616,7 +616,7 @@ With $B = [D L Q$, the generators], a Householder factorisation $B = Q' R, B$'s 
 the frame: $Q'$'s first column follows the longest direction of the set, and $r' = |Q'^T B| r$. The frame is kept in
 (places, $\tau$ velocities), $\tau  = \sqrt{L / g} = 0.32 \mathrm{s}$ for a 1 m pendulum, where the swing's error turns as a rotation; in metres
 and metres per second it turns along an ellipse, and a square frame wraps it. Every float is rounded up, the frame's
-departure from a right angle $\| Q'^T Q' - I\|$ is added to $r'$, and each axis's range is the smaller of $|L Q'| r' + \Sigma  |n_k| c_k$
+departure from a right angle $\lVert Q'^T Q' - I\rVert$ is added to $r'$, and each axis's range is the smaller of $|L Q'| r' + \Sigma  |n_k| c_k$
 and the box around B. The ranges are first-order estimates. The true error after the step is D e + the
 step's own error + terms beyond first order, and each term lies in the set, with two approximations. D is taken at the
 nominal state; Lohner (1987) and Nedialkov and Jackson enclose it over the whole set by interval evaluation, and the
@@ -1020,7 +1020,7 @@ atan $\mu_s$ rest, above it a slide at an acceleration of at least zero.
 | A8.2 | A point sticks while its sliding speed's range holds zero; a sticking point still moving at its ceiling slides with $\mu_k$ from the step's start | `friction.sliding_state`, `constraint._broke_loose` |
 | A8.3 | Coefficients are plain numbers, at least zero, $\mu_k \le  \mu_s$; a scene may bend it (A0.43): friction that pushes, or static below kinetic | `friction.checked_friction`, `constraint._update` |
 | A8.4 | A constraint is kept on velocities, by an impulse along $J^T$ | `constraint.solve` |
-| A8.5 | An ideal joint does no work: its power agrees with zero within \|λ\| \|r\| | `joints.DistanceJoint.power` |
+| A8.5 | An ideal joint does no work: its power agrees with zero within $\lvert\lambda\rvert \lvert r\rvert$ | `joints.DistanceJoint.power` |
 | A8.6 | A persistent contact starts from its last impulse; an impact's impulse is carried neither as a warm start nor as a force, and a separating point starts from none; bodies placed touching at rest begin in contact; a persistent pair is kept across a gap within the slop | `contact.ContactConstraint.warm`, `contact.ContactConstraint.impulses`, `simulation.constraints._carry`, `simulation.constraints.capture`, `narrow.contact` |
 | A8.7 | A position correction moves places along $M^{-1} \mathrm{J}^T$, the distance and energy declared | `correction.project` |
 | A8.8 | A solve's ranges are estimated: carried, undone, spread, each row's turn within the step at its mean pull, coefficients; each joint row's and each held contact row's spread kept as a vector part | `declared.estimated`, `declared._with_turn`, `within.turned_coefficients` |
