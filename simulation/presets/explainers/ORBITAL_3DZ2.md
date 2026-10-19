@@ -16,7 +16,7 @@ The scene holds one body at rest, Hydrogen, 3d_z2 cloud, and stops after one sec
 
 The level: -0.055555556 hartree, the run's ratio to the ground state 0.111111111, against -1/18 exactly.
 
-The mean radius: 10.4999999999 a0, against 10.5 a0. The difference is -1.2e-10 a0 and the Richardson estimate from h and h/2 is 1.3e-11 a0 (A14b.11).
+The mean radius: 10.4999999999 a0, against 10.5 a0. The difference is -1.2e-10 a0 and the Richardson estimate from h and h/2 is 1.3e-11 a0 (A14b.11). The difference is nine times the estimate, and it stays near -1.3e-10 a0 at h/2 and near -1.1e-10 a0 with the wall moved half as far again, so the grid's step and its wall are not its source. Its source is open; the figure is quoted as read.
 
 Radial nodes: 0, since n - l - 1 = 0. Angular nodes: 2 cones. The circle of radius 1.5 a0 in the xz-plane crosses the cones at four points, so the count is 4 crossings.
 

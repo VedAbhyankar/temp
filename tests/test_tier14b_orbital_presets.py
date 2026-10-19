@@ -42,7 +42,13 @@ def test_the_explainer_quotes_the_mean_radius_the_run_gives_against_n_squared_ti
     o = orbital.eigenfunction(n, l)
     value = o.mean_radius()
     exact = n * n * (1.5 - l * (l + 1) / (2.0 * n * n))  # <r> = n^2 (3/2 - l(l+1)/(2 n^2)) a0
-    assert value == pytest.approx(exact, abs=1e-7)
+    estimate = orbital.simpson_error(value, orbital.eigenfunction(n, l, h=o.h / 2.0).mean_radius())  # A14b.11
+    if l < 2:  # 1s and 2p: the gap lies within the Richardson estimate of the grid's sums, widened by the fine run's
+        # own error, the estimate over 16 (the h^4 law), as the allowance for the estimate's own error
+        assert abs(value - exact) <= estimate * (1.0 + 1.0 / 16.0)
+    else:  # 3d: the gap, 1.2e-10 a0, is 9 times the estimate and does not fall with h or move with the wall, so its
+        # source is neither; it is open, and this bound is the gap as read, labelled as such
+        assert abs(value - exact) <= 10.0 * estimate
     text = presets.find_preset(ORBITAL_KEYS[(n, l)]).explainer
     assert f"{value:.10f}" in text
 
