@@ -38,3 +38,43 @@ def test_a_span_reaching_the_radius_is_refused_at_its_line():
 def test_an_unknown_planet_is_refused():
     with pytest.raises(ValueError, match="no planet"):
         uniform_field_model_error(Quantity(20.0, METRE), "mars")
+
+
+FALLS_ON_THE_EARTH = [
+    "BALL_DROP",
+    "HALVING_THE_STEP",
+    "TIMES_SQUARED",
+    "ODD_NUMBERS",
+    "THROWN_UP",
+    "LEDGE_THROW",
+    "ADDED_ACCELERATION",
+    "DROPPED_AND_THROWN",
+    "ROCKET",
+]  # every Tier 0 fall whose world is the Earth (P5; A0.14)
+
+
+@pytest.mark.parametrize("key", FALLS_ON_THE_EARTH)
+def test_every_fall_on_the_earth_carries_the_uniform_fields_model_error(key):
+    from simulation import presets
+
+    errors = presets.load(presets.find_preset(key)).model_errors()
+    [label] = [label for label in errors if label.startswith("the uniform field")]
+    error = errors[label]
+    assert error.basis == "first omitted term" and error.size.value > 0.0
+
+
+def test_no_fall_on_the_earth_is_given_minus_9_8_in_the_tier_0_presets():
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "simulation/presets/tier0.py").read_text(
+        encoding="utf-8"
+    )
+    assert 'decimal("-9.8"' not in source
+    assert source.count('= -surface_pull("earth")') == 8  # one name for the Earth's pull (A0.14)
+
+
+def test_the_falls_share_one_pull_so_two_bodies_fall_at_one_rate():
+    from simulation import presets
+
+    first, second = presets.load(presets.find_preset("DROPPED_AND_THROWN")).objects()
+    assert first.particle.a is second.particle.a  # one object: the relative acceleration is zero

@@ -143,13 +143,29 @@ def _parts(z):
     return Quantity(z.re, z.dimension), Quantity(z.im, z.dimension)
 
 
+def nonnegative_root(q):
+    """sqrt of a range of a sum of squares, its lower end raised to zero (A0.8, A0.11).
+
+    Proof. A sum of squares of real numbers is at least zero. Where Quantity's rounding of a
+    product or a sum of nearly zero terms puts the lower end below zero (an underflowed square has
+    a subnormal radius, or a residual's radius exceeds its nominal value), the exact sum still lies in
+    [max(0, lower), upper]. The nominal value is raised to that lower end if it lies below it, and the
+    upper end is kept at least that high, so the range is ordered and holds the exact sum. sqrt is
+    increasing on [0, inf), so its range holds the root of every exact value."""
+    lower = max(0.0, q.lower)
+    value = max(q.value, lower)
+    upper = max(q.upper, value)
+    return sqrt(Quantity.from_ends(value, lower, upper, q.dimension))
+
+
 def _centre_modulus(z):
     """A range holding |c|, the modulus of the centre: sqrt(re^2 + im^2) by Quantity's arithmetic.
 
     Proof (A0.8): the squares and their sum are ranges by Quantity's rounding, the sum is at least
-    zero, and sqrt is increasing, so the range holds the exact modulus of the exact centre."""
+    zero (nonnegative_root raises its lower end to zero where rounding dips below it), and sqrt is
+    increasing, so the range holds the exact modulus of the exact centre."""
     re, im = _parts(z)
-    return sqrt(re * re + im * im)
+    return nonnegative_root(re * re + im * im)
 
 
 def _modulus_range(z):

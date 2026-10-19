@@ -465,3 +465,43 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      the drawing into `viz/film/`, the recorder into `tools/film.py`; the films are made again from scripts that way.
      Films are drawn dark; the sandbox keeps dark text on white. The films and their scripts are kept in
      `~/Desktop/renderings/`, one directory each.
+
+125. The coordinator, 2026-10-19 (item 94; CLAUDE.md rules 3 and 8): Saha's equation lived in Tier 19
+     (`engine/tier19_stars/saha.py`), and recombination (slice 9, Tier 18c) needs it, which would make Tier 18 import
+     a later tier. The boundary was wrong: Saha's equation is the statistical mechanics of ionisation, the subject of
+     Tier 14d, and stars are one place it is used. Ruling: the law moves to `engine/tier14d_statistics/saha.py` in a
+     logged re-opening of Tier 14d. Tier 19 imports it from there in a logged re-opening of its own, with its
+     presets' figures unchanged to the last digit. Tier 18c imports it as well. The owner may overrule.
+
+126. The owner, 2026-10-19: the project's sunset before the restructuring. Before Phase R begins, main's history is
+     squashed into one commit. The coordinator's plan for it: (1) main's tip is tagged `archive/main-full-history`
+     and the tag is never deleted, so nothing is lost; (2) the squash is a single root commit holding main's tree,
+     pushed to main with the owner's explicit go at that moment, since it rewrites main and every clone and open
+     branch loses its common history with it, so the review queues are drained first; (3) a separate branch
+     `history/tiered` rebuilds a readable history from the archive: one commit or a few per tier, in tier order,
+     each tier's capability, assumptions, presets and notes together, with no Co-Authored-By line in any message;
+     its final tree equals the squashed main's, checked with `git diff`. The rebuild runs while the restructuring
+     does. The rigour sweep goes on from behind on its own branches cut from the squashed main, so its fixes can be
+     carried into the restructured engines later; one agent works on the book's fixes. The restructuring comes
+     before any further mathematical optimisation (Phase R's stage 1, the three engines, before stage 4).
+
+127. The owner, 2026-10-19: the falling slinky as a real example. A spring hangs from a ceiling with a weight at
+     its end over a floor; it is let go at the top; the film shows the tension's change running down the coils and
+     when the weight starts to fall and hits the floor, beside the same system with the change arriving at once
+     (A5 relaxed and kept). The coordinator's derivation, from momentum alone (the external force is the total
+     weight, and what lies below the collapse front is still at rest): for a slinky of mass m and stiffness k with
+     zero natural length and an end mass M, the front reaches the weight at t_c = sqrt(m (m + 3M) / (3k (m + M))),
+     the weight then moves at g t_c, and it reaches a floor h below it at sqrt(t_c^2 + 2h/g), against sqrt(2h/g)
+     when the news arrives at once. For M = 0 this is sqrt(m/3k) = 0.2887 s, the run's 0.288 to 0.289 s on
+     FALLING_SLINKY.
+
+128. The owner, 2026-10-19: the switch between a plane and space (2D and 3D) is to be flawless and easy, and the
+     3D view done well. The coordinator queues it in the rigour sweep's backlog: every preset family switched both
+     ways (A1.14), its readings and views checked, and the 3D view's quality judged against the 2D view's.
+
+129. The owner, 2026-10-19: the book's sources widen. The owner will provide transcripts of open lectures on
+     physics, open books, and books the owner may use through their authors. The book lane uses them, with the
+     whole project's notes and runs, as references for the whole book. The coordinator's rulings: sources the
+     project may not publish are kept locally outside git (`docs/sources/library/`, ignored) and cited by locator
+     (book, edition, page; lecture, minute) and quoted only briefly. A research lane first builds a reading map, by
+     chapter, of where each source treats each topic, so the book lane writes from located passages.

@@ -108,3 +108,4 @@ The flagships above, then one or more for every tier, so the gallery covers the 
 | A point blast | `films/blast.py` | 2026-10-19 |
 | Light from a pair | `films/pair_light.py` | 2026-10-19 |
 | Time run backwards (flagship 1) | `films/reversed_gas.py` | 2026-10-19 |
+| The falling slinky (flagship 3) | `films/slinky.py` | 2026-10-19 |

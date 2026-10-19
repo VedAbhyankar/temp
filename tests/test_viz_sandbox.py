@@ -90,7 +90,7 @@ def test_the_gallery_rail_keeps_a_place_for_every_tier_and_counts_the_presets_sh
 
     gallery, rail = window.gallery, window.gallery.rail
     listed = [rail.item(row).data(Qt.ItemDataRole.UserRole) for row in range(rail.count())]
-    assert listed[: len(TIERS)] == [tier for tier, _ in TIERS]  # Tier 0 to Tier 13b, in order
+    assert listed[: len(TIERS)] == [tier for tier, _ in TIERS]  # Tier 0 to Tier 19, in order
     built = {tier_key(preset.tier) for preset in presets.ALL}
     for row, tier in enumerate(listed):
         item = rail.item(row)
@@ -243,9 +243,9 @@ def test_the_explainer_marks_the_paragraph_for_the_moment_on_the_clock(window):
     assert window.explainer.marked_text() == ""
     for _ in range(1000):
         window.step_once()
-    assert window.explainer.marked_text().startswith("t = 1.")
+    assert window.explainer.marked_text().startswith("At t = 1 s,")
     window.run_to_stop()
-    assert window.explainer.marked_text().startswith("t = 3.001.")
+    assert window.explainer.marked_text().startswith("At t = 2.995 s,")
     window.reset()
     assert window.explainer.marked_text() == ""
 

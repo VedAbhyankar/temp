@@ -128,7 +128,7 @@ chapters of the book (the book session's, relayed).
 
 | Tier | Engine (tool findings on main) | Opus audit | Fix sprints | Other layers |
 | --- | --- | --- | --- | --- |
-| 0 | 60 | `docs/rigor/tier0_quantity_audit.md` | F1 to F12: all on main (F12c merged, checked 2026-10-19); P1 merged 2026-10-19 (`5f975aff`, the kinematics' soundness run holds on 300 boxes, no defect); open: F11 (kind 2: Q37, Q38 refuse valid inputs; the unified exponential module of section 5 of `elementary_functions_audit.md` is not yet on main: F11 waits on it), P2 merged 2026-10-19 (`9b977c15`, the five kinematics refusals through `enforce`; the simulation's A0.22 to A0.47 lines open); P3 merged 2026-10-19 (A0.17 liftable on its proof, and the rate law's bound made sign-safe, a kind 1 defect the lifted case would have hit); P4, P15 and P16 found on main (checked 2026-10-19: the uniform field's model error, `compare`'s model error, the reading `model_errors`); open: P5 (kind 2: nine `-9.8` literals remain in `tier0.py`), P6 merged 2026-10-19 (A0.2 in the form of `discrete_to_continuous.md` section 1, enforced by both steps; the notes' passages table), P13 (kind 2), P14 (kind 1 or 2: explainers' figures against runs), P7 to P10 and P12 (kind 3), P11 (kind 3: the applet's radius table is an enclosing sum, and its range is right) | not begun |
+| 0 | 60 | `docs/rigor/tier0_quantity_audit.md` | F1 to F12: all on main (F12c merged, checked 2026-10-19); P1 merged 2026-10-19 (`5f975aff`, the kinematics' soundness run holds on 300 boxes, no defect); open: F11 (kind 2: Q37, Q38 refuse valid inputs; the unified exponential module of section 5 of `elementary_functions_audit.md` is not yet on main: F11 waits on it), P2 merged 2026-10-19 (`9b977c15`, the five kinematics refusals through `enforce`; the simulation's A0.22 to A0.47 lines open); P3 merged 2026-10-19 (A0.17 liftable on its proof, and the rate law's bound made sign-safe, a kind 1 defect the lifted case would have hit); P4, P15 and P16 found on main (checked 2026-10-19: the uniform field's model error, `compare`'s model error, the reading `model_errors`); P5 merged 2026-10-19 (`rigor/g0-p5r`, the nine `-9.8` literals of `tier0.py` the Earth's pull, one object per scene (A0.20), each fall with the uniform field's model error; the older `rigor/g0-p5` superseded); open: P6 merged 2026-10-19 (A0.2 in the form of `discrete_to_continuous.md` section 1, enforced by both steps; the notes' passages table), P13 merged 2026-10-19 (the notes' measured rows and cost line re-read from the runs), P14 merged 2026-10-19 (`rigor/g0-p14r`, every Tier 0 explainer's figures re-read from its runs, the Earth's and the Moon's pulls from the planet record in the thought presets; Jupiter's −24.79 m/s² stays a literal, no Jupiter record), P7 to P10 and P12 (kind 3), P11 (kind 3: the applet's radius table is an enclosing sum, and its range is right) | not begun |
 | 1 | 50 | `docs/rigor/tier1_vectors_audit.md` | 1 to 7 and the G8 matrix sprints on main (checked 2026-10-19: 1 to 4, 5, 6, 7 in code); 8 to 10, 11, 12 not checked; Pass 1 P1 to P19 mostly on main; open: P12 (kind 2), P13, P19 | not begun |
 | 2, 3, 4 | 31, 15, 27 | `docs/rigor/tier2_4_audit.md` | 1 to 17: 1 to 6, 8 to 11, 13, 14 on main (checked 2026-10-19); open: 7 (registry, kind 2), 12 (the contact's model error, reverted once, kind 2), 15 (the bath's model error, kind 2), 16 (kind 2: the rocket's log sits in `simulation/`), 17 (kind 2); Pass 1 P5 partly done 2026-10-19 (`simulation/datasets/robins.py`: the deduced speed 1641 ft/s, least count; the ball and pendulum figures wait for the page images) | not begun |
 | 5 | 203 | `tier5_calculus_audit.md`, `tier5_lohner_audit.md`; pass 1 `tier5_pass.md` | S1 to S15, L1s to L8s; S2, S13 merged; P1 to P39 | not begun |
@@ -179,3 +179,22 @@ they touch different files; they wait where they share one: Tier 0's `quantity.p
 every tier stands on, so F12 runs alone in its stages), the shared registries and `simulation/scene.py`, and the
 function families of the unification (S9 onward). Merges go in tier order. The limit is seven agents at once (the
 owner's rule of 2026-10-12).
+
+## 8. The backlog gathered on 2026-10-19
+
+Taken by the rear lane in the window's order, each a sprint of its own:
+
+- The switch between a plane and space (owner note 128): every preset family switched both ways (A1.14), its
+  readings and views checked, and the 3D view judged against the 2D one.
+- Tier 1's sine of an interval: over [1.0135, 1.7948] it returns a range reaching 1.454, sound but loose; clamp to
+  [−1, 1] and use the function's monotone pieces (found in the review of 17d.2).
+- `tests/test_viz_sandbox.py::test_the_ball_drop_built_by_hand_lands_exactly_as_the_presets_does` fails on main:
+  BALL_DROP now falls along y on the planet's pull (P4), and the hand-built ball still falls along x.
+- `tests/test_tier11d_bench_presets.py::test_a_charge_at_eight_tenths_c_in_n_2_leaves_a_cone_and_at_four_tenths_none`
+  fails on main (found in Tier 1 P12's run).
+- Jupiter's −24.79 m/s² in the Tier 0 thought presets waits for a Jupiter record read from its source.
+- The 14a tests take 76 minutes since every preset carries its step's bound through disc arithmetic: a case for the
+  restructuring's numerical backend, measured here first.
+- Every tier's audit gains the question of `discrete_to_continuous.md` section 2 (owner item 86): each passage from
+  discrete to continuous named as an assumption, its criterion computed on the line of its check, its model error
+  carried. On main on 2026-10-19 only A0.2 (Tier 0) is enforced; the table's other twelve passages are open.

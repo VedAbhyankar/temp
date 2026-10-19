@@ -10,15 +10,27 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A14a.4 | 14a | engine | hbar is the exact SI value | - |
 | A14a.5 | 14a | engine | A beam has de Broglie's wavelength, h over its momentum | - |
 | A14a.7 | 14a | engine | A complex quotient's divisor excludes 0 | - |
+| A14a.8 | 14a | engine | A state is a vector of discs, and states of one space are added | - |
+| A14a.9 | 14a | engine | An operator acts on states of its own size | - |
+| A14a.10 | 14a | engine | A spectrum is taken for a Hermitian operator, by exact inertia | - |
+| A14a.11 | 14a | engine | The evolution's exponent is dimensionless | - |
+| A14a.12 | 14a | engine | A transform's length is a power of two | - |
 | A14b.1 | 14b | engine | The electron is non-relativistic | - |
 | A14b.2 | 14b | engine | The proton is a point at the origin, infinitely heavy in the radial solve | - |
 | A14b.3 | 14b | engine | No spin and no fine structure: the Schrodinger levels are the whole of the lines | - |
 | A14b.4 | 14b | engine | The bound state is truncated at the outer boundary, whose tail is negligible | - |
+| A14b.5 | 14b | engine | The radial equation for any l: Frobenius start, Numerov step, and the level by node counting | - |
+| A14b.6 | 14b | engine | The dipole transitions are allowed only for Delta l = +-1 | - |
+| A14b.7 | 14b | engine | The Schrodinger line's model error is the first omitted term, Dirac's alpha^2 shift, a labelled estimate | - |
 | A14c.1 | 14c | engine | A spin-one-half atom is a two-amplitude state, measured ideally along a unit direction | - |
 | A14c.2 | 14c | engine | Detection is ideal and local: every pair is detected at both sides, and each outcome depends on its own direction and the pair's hidden vector alone | - |
 | A14c.3 | 14c | engine | The draws of a run come from one recorded seed, and its counts are binomial | - |
 | A14d.1 | 14d | engine | An ideal photon gas in equilibrium, with no chemical potential | - |
 | A14d.2 | 14d | engine | Zero-temperature degenerate electrons; the ions supply the mass | - |
+| A14d.3 | 14d | engine | A fixed number of ideal atoms: at chemical potential at or below zero the excited states hold at most zeta(3/2) per cell of lambda^3, and the rest condense | - |
+| A14d.4 | 14d | engine | The trap's level sum is expanded to second order: N_ex = zeta(3) t^3 + (3/2) zeta(2) t^2, t = kT / hbar omega_bar | - |
 | A14e.1 | 14e | engine | The electrons are counted in the atomic masses, and their binding is not subtracted | - |
 | A14e.2 | 14e | engine | The semi-empirical formula is a fit, used for A of 16 and above | - |
 | A14e.3 | 14e | engine | Alpha decay is Gamow's preformed alpha, in l = 0, outside point charges | - |
+| A14e.4 | 14e | engine | A decay chain is linear, with distinct constants: each member decays only to the next | - |
+| A14e.5 | 14e | engine | The Bateman sum's rounding is reported as the sum of its terms' magnitudes times the unit roundoff | - |
