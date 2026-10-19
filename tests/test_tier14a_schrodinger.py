@@ -72,10 +72,10 @@ def test_explicit_euler_breaks_the_budget_in_its_first_step():
     dt = 2.0 * MASS * (1.0 * NM) ** 2 / HBAR.value / 500.0
     h_psi = hamiltonian(grid, psi, potential, MASS)
     euler = [p - 1j * dt / HBAR.value * h for p, h in zip(psi, h_psi)]
-    drift = abs(norm_squared(grid, euler) - 1.0)
+    drift = abs(norm_squared(grid, euler).value - 1.0)
     assert drift > 1e3 * norm_budget(grid.n)  # the explicit step is not unitary
     cn = crank_nicolson_step(grid, psi, potential, MASS, dt)
-    assert abs(norm_squared(grid, cn) - 1.0) <= norm_budget(grid.n)
+    assert abs(norm_squared(grid, cn).value - 1.0) <= norm_budget(grid.n)
 
 
 def test_a_wave_function_of_norm_two_is_refused():
@@ -98,5 +98,5 @@ def test_the_norm_is_kept_to_the_counted_budget_over_two_thousand_steps():
     last = None
     for _, last in evolve(grid, psi, potential, MASS, dt, 2000):
         pass
-    drift = abs(norm_squared(grid, last) - 1.0)
+    drift = abs(norm_squared(grid, last).value - 1.0)
     assert drift <= 2000 * norm_budget(grid.n)
