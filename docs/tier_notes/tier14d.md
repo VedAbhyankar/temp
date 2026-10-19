@@ -153,8 +153,9 @@ and Lane (1870) and Emden (1907), on the polytrope, are cited by their titles an
 1. Saha's equation (S), the partition function's cut (A19.3) and the neutral fraction (N) moved here from
    `engine/tier19_stars/saha.py` in a logged re-opening of this tier. Tier 19 imports them from here, and Tier 18c will. The
    A19.3 entry moved with its id and its checks; its paths now name `engine.tier14d_statistics.saha`, and its tests stay
-   in `tests/test_tier19_saha.py`. Tier 19 keeps a re-export shim until its own re-opening splits the stellar functions
-   back out.
+   in `tests/test_tier19_saha.py`.
+2. The Balmer functions (Boltzmann's n = 2 share, the Balmer share and its peak) and Payne's abundances, which came with
+   the move, return to Tier 19 (its re-opening 2): they are a star's, and this tier keeps the law alone.
 
 ## Assumptions
 

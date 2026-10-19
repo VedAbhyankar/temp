@@ -1,5 +1,5 @@
-"""Saha's ionisation of hydrogen in a stellar atmosphere (Saha 1920, Phil. Mag. 40, 472; Saha 1921, Proc. R. Soc. A 99,
-135), and Payne's use of it for the abundances (Payne 1925, Stellar Atmospheres, Table XXVIII).
+"""Saha's ionisation of hydrogen (Saha 1920, Phil. Mag. 40, 472; Saha 1921, Proc. R. Soc. A 99, 135), in Tier 14d
+(owner ruling note 125): the statistical mechanics of ionisation, of which a star's atmosphere is one use.
 
 For the reaction H <-> p + e, in equilibrium at temperature T with electron density n_e,
 
@@ -12,11 +12,8 @@ hydrogen is
 
     f = n_H / (n_H + n_p) = 1 / (1 + S(T) / n_e).                                          (N)
 
-Boltzmann's excitation of the second level, among the neutral atoms, is g_2 exp(-E_2 / kT) / U_0 with g_2 = 8 and
-E_2 = chi (1 - 1/4) (A19.3's levels), so the share of all hydrogen atoms in n = 2 is the product of (N) and that
-Boltzmann share. The partition function is summed over the levels n <= 10 (A19.3); the sum over all n diverges for a
-hydrogen atom with no continuum lowering, and the cut stands for the dissolution of the highest levels by the fields of
-the ions.
+The partition function is summed over the levels n <= 10 (A19.3); the sum over all n diverges for a hydrogen atom with
+no continuum lowering, and the cut stands for the dissolution of the highest levels by the fields of the ions.
 
 The constants are CODATA 2018, the hydrogen ionisation energy being the Rydberg energy with the reduced mass.
 """
@@ -32,13 +29,8 @@ RYDBERG_ENERGY_EV = 13.605693122994  # eV: R_inf h c, CODATA 2018
 PROTON_MASS = 1.67262192369e-27  # kg, CODATA 2018
 HYDROGEN_IONISATION_ENERGY = RYDBERG_ENERGY_EV * ELECTRON_VOLT / (1.0 + ELECTRON_MASS.value / PROTON_MASS)  # J: chi
 GROUND_WEIGHT = 2  # g_1 of hydrogen: the electron's spin times the one 1s orbital
-SECOND_LEVEL_WEIGHT = 8  # g_2: the spin times the four 2s and 2p orbitals
-SECOND_LEVEL_ENERGY = HYDROGEN_IONISATION_ENERGY * (1.0 - 1.0 / 4.0)  # J: E_2 above the ground state
 HYDROGEN_LEVEL_CUT = 10  # A19.3: the levels n <= 10 enter U_0
 LEVEL_CUT_BOUND = 2e-3  # A19.3: the largest relative change of U_0 that a doubling of the cut may make
-# Payne (1925), Table XXVIII, p. 184: the logarithm of the relative abundance a_r, as printed (the H value is 11, the
-# printed numeral; Payne's own scale, normalised to the reciprocal of the fractional concentration at marginal appearance).
-PAYNE_1925_LOG_A_R = {"H": 11.0, "He": 8.3, "Si": 4.8}
 THERMAL_WAVELENGTH_FACTOR = (2.0 * math.pi * ELECTRON_MASS.value * BOLTZMANN.value / PLANCK.value**2) ** 1.5
 
 
@@ -97,29 +89,3 @@ def neutral_fraction(temperature, electron_pressure):
     return 1.0 / (1.0 + saha_factor(temperature) / electron_density(temperature, electron_pressure))
 
 
-def boltzmann_n2_share(temperature):
-    """Boltzmann's share of the neutral atoms in n = 2: g_2 exp(-E_2 / kT) / U_0. It rises with T."""
-    _positive("T", temperature)
-    return SECOND_LEVEL_WEIGHT * math.exp(-SECOND_LEVEL_ENERGY / (BOLTZMANN.value * temperature)) / (
-        hydrogen_partition_function(temperature)
-    )
-
-
-def balmer_n2_fraction(temperature, electron_pressure):
-    """N_2 / N_total: the share of all hydrogen atoms in n = 2, the Boltzmann share times Saha's neutral fraction."""
-    return neutral_fraction(temperature, electron_pressure) * boltzmann_n2_share(temperature)
-
-
-def balmer_peak(electron_pressure, low, high, step):
-    """The temperature in [low, high] (K, scanned in steps) at which N_2 / N_total is largest, and that share. A largest
-    value at either end of the scan is not a peak, and is refused: the peak then lies outside [low, high]."""
-    best_t, best_share = low, -1.0
-    t = low
-    while t <= high + 1e-9:
-        share = balmer_n2_fraction(t, electron_pressure)
-        if share > best_share:
-            best_t, best_share = t, share
-        t += step
-    if best_t <= low or best_t + step > high + 1e-9:
-        raise ValueError(f"the largest N_2 / N_total in [{low}, {high}] K is at the scan's end, {best_t} K: no peak inside")
-    return best_t, best_share
