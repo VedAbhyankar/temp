@@ -138,8 +138,10 @@ polarisation (Uehling 1935) as too small and of the wrong sign in the hole theor
 about 5 MHz by the same prefactor with the logarithm 0.04, is left out of the 2S figure.
 
 Comparisons.
-- Lundeen and Pipkin (1981): 1057.845 MHz, sigma 0.009 MHz. Residual of the estimate: 19.6 MHz, 2174 sigma, a disagreement at
-  the statistical verdict. With the cutoff's model error of 94 MHz it agrees: the gap is 0.21 of the model error.
+- Lundeen and Pipkin (1981): 1057.845 MHz, sigma 0.009 MHz. Residual of the estimate: 19.6 MHz. The comparison combines the
+  record's sigma with the estimate's model error (docs/DATA.md, "A model's own error"): the cutoff's 94 MHz dominates, and the
+  residual is 0.21 of the combined uncertainty, in agreement. The record's sigma alone would put it 2174 sigma away, a figure
+  with no verdict, since it leaves out the model's own error.
 - Lamb and Retherford (1947), as Bethe quotes it: "about 1000 megacycles" (0.033 cm^-1). The estimate is 4% above. The
   paper itself is not read here, so its uncertainty is not used.
 - Bethe (1947): the engine reproduces his 1040 MHz to 0.17%.
@@ -178,25 +180,27 @@ Figures at Q = m_Z = 91.1876 GeV (the record `Z mass`), engine values, binary64:
   0.0002 (its tau term's model error, 2.4e-4 in h; the quadrature's own error, 2e-9 by halving the panels);
 - the record of Tier 17d, PDG 2024 MS-bar, five flavours: 1/alpha-hat(5)(m_Z) = 127.930 +- 0.008.
 
-The comparison. Leptons only, with the constant, against the record: 132.7302 - 127.930 = 4.800, which is about 600 standard
-uncertainties of the record. This is not a failed test: the record includes the hadrons (the five flavours u, d, s, c and b
-are in the MS-bar record; the top is not), and the record is in the MS-bar scheme while the
-lepton sum is the on-shell one. The 4.80 is the hadronic share together with the scheme difference, and it is labelled as
-that; the hadronic part alone is to read from the PDG electroweak review (its on-shell Delta alpha_had at m_Z), which was not
-read here. The coordinator's figure of about 1/134.5 for the leptons alone is not what the formula gives: the leptons alone
-give 132.73 (the form with the constant) or 132.20 (without), and neither is 134.5.
+The comparison. Leptons only, with the constant, against the record: 132.7302 - 127.930 = 4.800. The model omits two things
+the record contains, so no sigma verdict is drawn: the hadronic vacuum polarisation (the five flavours u, d, s, c and b are in
+the MS-bar record; the top is not), and the difference between the record's MS-bar scheme and the on-shell scheme of the
+lepton sum. The gap of 4.80 is labelled as the hadronic share plus the scheme difference, an estimate of the omitted terms
+taken together and not a test of the lepton loops; the hadronic part alone is to read from the PDG electroweak review (its
+on-shell Delta alpha_had at m_Z), which was not read here.
 
 Mott (A17b.4, the Born form). Rutherford: (pc/hbar c)^2 dsigma/dOmega = (Z alpha)^2 / (4 beta^2 sin^4(theta/2)), from
 Boschini et al. eq. 1. Mott's lowest-order spin factor 1 - beta^2 sin^2(theta/2) multiplies it: 1 at beta -> 0, cos^2(theta/2) at
-beta = 1. The Born form is refused when Z alpha / beta is not below 0.1 (a labelled choice to be confirmed): for slow
-electrons this refuses the form, because the Sommerfeld parameter Z alpha / beta grows as the speed falls. The first omitted
-term is the O(Z alpha) correction of Mott's series, whose coefficient is to read (McKinley and Feshbach, 1948).
+beta = 1. The spin factor is the first term of R_Mott's expansion in Z alpha. The first omitted term is of relative order
+Z alpha, whose coefficient is to read (McKinley and Feshbach, 1948); `mott_model_error` carries Z alpha as the labelled model
+error, and the form is refused only where the expansion breaks down, Z alpha >= 1 (docs/DATA.md, item 72). The Sommerfeld
+parameter Z alpha / beta is not the criterion: as beta falls the spin factor tends to 1, and Rutherford's formula is the exact
+nonrelativistic cross section of the Coulomb field.
 
 Bhabha (A17b.4, massless tree). dsigma/dOmega = (alpha^2/s)[(s^2/2 + t^2 + st)/s^2 + (t^2/2 + s^2 + st)/t^2 + (s+t)^2/(st)],
 arXiv:0704.2400 eq. (2.5); equal to (alpha^2/s)(s/t + 1 + t/s)^2 under u = -s - t (checked at (s, t) = (1, -1/2), (1, -1/10),
-(2, -13/10) in the tests). The massless region is m^2 / min(s, |t|, |u|) below 1e-3 (a labelled choice to be confirmed).
+(2, -13/10) in the tests). The first omitted term of the massive formula is of relative order m^2 / min(s, |t|, |u|), carried by `bhabha_model_error`
+as the labelled model error; the massless form is refused where that ratio reaches 1, the breakdown of the expansion.
 Its small-angle limit, t-channel dominance with t = -s sin^2(theta/2), is the Rutherford form alpha^2 / (s sin^4(theta/2)): the
 ratio is 1 within 1e-5 at theta = 1e-3, the first omitted term being of order sin^2(theta/2).
 
-Tests: tests/test_tier17b_running.py (12 tests: the records, the constant, the exact integral, the running's refusal, the Mott
-limits and refusal, the Bhabha forms, the Rutherford limit, the massless refusal).
+Tests: tests/test_tier17b_running.py (13 tests: the records, the constant, the exact integral, the running's refusal, the Mott
+limits and refusal, the Bhabha forms, the Rutherford limit, the massless refusal, the two model errors).

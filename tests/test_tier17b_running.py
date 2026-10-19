@@ -23,6 +23,8 @@ from engine.tier17b_qed.running import (
 from engine.tier17b_qed.scattering import (
     bhabha_compact,
     bhabha_massless,
+    bhabha_model_error,
+    mott_model_error,
     mott_over_p2,
     mott_spin_factor,
     rutherford_over_p2,
@@ -82,7 +84,7 @@ def test_the_running_is_refused_below_a_lepton_mass():
 
 def test_mott_at_low_speed_is_rutherford_in_the_textbook_form():
     # dsigma/dOmega = (Z alpha)^2 / (4 m^2 v^4 sin^4(theta/2)) for p = m v; in units of (hbar c / pc)^2 times p^2
-    # Z alpha / beta must be below the Born bound (A17b.4): with Z alpha = 1e-6 and beta = 1e-3 it is 1e-3
+    # a slow electron is not refused (A17b.4): Rutherford is the exact nonrelativistic Coulomb cross section
     z_alpha, theta, beta = 1e-6, 0.7, 1e-3
     mass, speed = 1.0, beta
     textbook = z_alpha**2 / (4.0 * mass**2 * speed**4 * math.sin(theta / 2.0) ** 4)
@@ -98,7 +100,8 @@ def test_mott_at_full_speed_is_rutherford_times_cos_squared_half_the_angle():
 
 def test_mott_is_refused_beyond_the_born_bound():
     with pytest.raises(ValueError, match="A17b.4"):
-        mott_over_p2(0.5, 0.9, 1.0)  # Z alpha / beta = 0.56 is above the bound
+        mott_over_p2(1.2, 0.9, 1.0)  # Z alpha = 1.2: the expansion in Z alpha has broken down
+    assert mott_over_p2(0.5, 0.9, 1.0) > 0.0  # Z alpha = 0.5 is kept, with its model error 0.5 carried
 
 
 def test_bhabha_s_two_forms_agree_under_u_equals_minus_s_minus_t():
@@ -118,3 +121,10 @@ def test_bhabha_at_small_angles_is_the_rutherford_limit_for_massless_electrons()
 def test_bhabha_is_refused_outside_the_massless_region():
     with pytest.raises(ValueError, match="A17b.4"):
         bhabha_massless(ALPHA, 1.0, -0.5, lepton_mass=0.9)
+
+
+def test_the_model_errors_of_mott_and_bhabha_are_their_expansion_ratios():
+    assert mott_model_error(0.0072973525643) == pytest.approx(0.0072973525643, rel=1e-15)  # Z = 1: Z alpha
+    assert bhabha_model_error(1.0, -0.5, 0.1) == pytest.approx(0.01 / 0.5, rel=1e-15)  # m^2 / min(s, |t|, |u|)
+    with pytest.raises(ValueError, match="A17b.4"):
+        mott_model_error(1.0)

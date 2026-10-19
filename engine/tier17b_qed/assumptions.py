@@ -53,15 +53,16 @@ ASSUMPTIONS = (
     Assumption(
         "A17b.4",
         "Electron scattering is taken at lowest order: Born for the spin factor, massless for Bhabha",
-        "Mott's cross section is Rutherford's times 1 - beta^2 sin^2(theta/2), the lowest order in Z alpha, refused "
-        "when Z alpha / beta is not below 0.1 (labelled choice). Bhabha's tree formula is massless, refused unless "
-        "m^2 / min(s, |t|, |u|) is below 1e-3 (labelled choice). The first omitted terms are outside: the O(Z alpha) "
-        "term of Mott's series, the O(m^2 / s) of the massive Bhabha, and loops.",
+        "Mott's cross section is Rutherford's times 1 - beta^2 sin^2(theta/2), the lowest order in Z alpha, with "
+        "the first omitted term's order Z alpha carried as its model error, refused where Z alpha reaches 1. Bhabha's "
+        "tree formula is massless, with m^2 / min(s, |t|, |u|) carried as its model error, refused where that ratio "
+        "reaches 1. Each refusal is the breakdown of its expansion (docs/DATA.md); loops are outside.",
         [f"{_PKG}.scattering.born_check", f"{_PKG}.scattering.check_massless"],
         [
             f"{_RUNNING}test_mott_is_refused_beyond_the_born_bound",
             f"{_RUNNING}test_bhabha_is_refused_outside_the_massless_region",
             f"{_RUNNING}test_bhabha_at_small_angles_is_the_rutherford_limit_for_massless_electrons",
+            f"{_RUNNING}test_the_model_errors_of_mott_and_bhabha_are_their_expansion_ratios",
         ],
     ),
 )
