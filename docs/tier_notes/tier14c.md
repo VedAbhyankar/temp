@@ -70,7 +70,7 @@ P_s(n) = (1 + s \sigma \cdot n) / 2.
 $$
 
 
-It is Hermitian, $P_s^2 = P_s$, and P_+ + P_$- = 1$. The Born rule (Born, Zeitschrift für Physik 37, 863 (1926)) gives the probability of outcome s as
+It is Hermitian, $P_s^2 = P_s$, and $P_+ + P_- = 1$. The Born rule (Born, Zeitschrift für Physik 37, 863 (1926)) gives the probability of outcome s as
 
     p(s | n) = ⟨ψ| P_s(n) |ψ⟩,   and the state after an ideal, projective outcome s is P_s(n) ψ / √p.
 
@@ -146,9 +146,9 @@ $$
 
 Since B(b) and B(b′) are each $\pm1$, one bracket is 0 and the other is $\pm2$. So A(a) and A(a′) multiply a bracket that is 0 or $\pm2$, and $|S(\lambda)| = 2$ for every $\lambda$. Averaging over $\lambda$, $|S| \le 2$. This is the local bound, and `engine/tier14c_spin/local.py` computes the same sum for a sampled set of hidden vectors (`local_chsh`), with `test_a_local_model_stays_at_or_below_two_within_its_sampling_sigma`. The local model there gives sign$(a \cdot \lambda)$ at the first side and −sign$(b \cdot \lambda)$ at the second, so its correlation is E(a, b) = −1 + 2θ/π, linear in the angle $\theta$ between a and b; at the standard angles below each of its four terms is ½, and its S is 2, on the bound.
 
-The quantum value. Put the four directions in the x-y plane at the angles of `two_spin.standard_directions`: a at 0, a′ at $-\pi/2$, b at $3\pi/4$ and b′ at $\pi/4$. With $E = -a \cdot b = -\cos \theta$, the angles between the directions are $3\pi/4$ for (a, b), $\pi/4$ for (a, b′), $5\pi/4$ for (a′, b) and $3\pi/4$ for (a′, b′), so E(a, b) = E(a′, b) = E(a′, b′) = +1/√2 and E(a, b′) = −1/√2. The sum is $S = 1$/√2 + 1/√2 + 1/√2 + 1/√$2 = 2$√$2 \approx 2.828$. Tsirelson (Letters in Mathematical Physics 4, 93 (1980)) showed that 2√2 is the largest |S| the quantum theory allows for any state and any choice of directions. The code checks the value at these angles (`test_chsh_at_the_standard_angles_reaches_two_root_two`).
+The quantum value. Put the four directions in the x-y plane at the angles of `two_spin.standard_directions`: a at 0, a′ at $-\pi/2$, b at $3\pi/4$ and b′ at $\pi/4$. With $E = -a \cdot b = -\cos \theta$, the angles between the directions are $3\pi/4$ for (a, b), $\pi/4$ for (a, b′), $5\pi/4$ for (a′, b) and $3\pi/4$ for (a′, b′), so E(a, b) = E(a′, b) = E(a′, b′) = +1/$\sqrt{2}$ and E(a, b′) = −1/$\sqrt{2}$. The sum is $S = 1/\sqrt{2} + 1/\sqrt{2} + 1/\sqrt{2} + 1/\sqrt{2} = 2\sqrt{2} \approx 2.828$. Tsirelson (Letters in Mathematical Physics 4, 93 (1980)) showed that 2$\sqrt{2}$ is the largest |S| the quantum theory allows for any state and any choice of directions. The code checks the value at these angles (`test_chsh_at_the_standard_angles_reaches_two_root_two`).
 
-The quantum value exceeds the local bound by the factor √2, and the two differ in a single number, which an experiment can measure: a figure above 2 with its uncertainty is evidence against every local model, given the loopholes are closed.
+The quantum value exceeds the local bound by the factor $\sqrt{2}$, and the two differ in a single number, which an experiment can measure: a figure above 2 with its uncertainty is evidence against every local model, given the loopholes are closed.
 
 [The Bell test preset](preset:BELL_CHSH) runs both from 4000 pairs each, every pair at one of the four settings with a quarter's chance, so each correlation rests on about $N = 1000$ pairs. Each pair's product s t is $\pm1$, with mean E, so its variance is 1 − E², and the mean over N pairs has variance (1 − E²)/N. The four settings are sampled by different pairs, so the four variances add for S. For the singlet $E^2 = ½$ at every setting, and
 
@@ -162,7 +162,7 @@ $$
 \sigma_S = \sqrt{4 \times ¾ / 1000} = 0.055.
 $$
 
-The singlet run (seed 1964) reads $S = 2.873 \pm 0.044$, $1.0\sigma$ from 2√2; the local run (seed 1969) reads $S = 1.933 \pm 0.055$, $1.2\sigma$ below 2.
+The singlet run (seed 1964) reads $S = 2.873 \pm 0.044$, $1.0\sigma$ from 2$\sqrt{2}$; the local run (seed 1969) reads $S = 1.933 \pm 0.055$, $1.2\sigma$ below 2.
 
 ## The data
 
@@ -170,7 +170,7 @@ Hensen, Bernien et al., Nature 526, 682 (2015) (DOI 10.1038/nature15759; arXiv:1
 
 Set beside the predictions in standard uncertainties:
 
-- Quantum, 2√$2 = 2.828$: the separation is $(2.828 - 2.42) / 0.20 = 2.0\sigma$. It agrees (within $3\sigma$).
+- Quantum, 2$\sqrt{2} = 2.828$: the separation is $(2.828 - 2.42) / 0.20 = 2.0\sigma$. It agrees (within $3\sigma$).
 - Local bound, 2: the separation is $(2.42 - 2) / 0.20 = 2.1\sigma$, with the measured value above the bound. By the $3\sigma$ and $5\sigma$ convention of docs/DATA.md this separation alone does not exclude the bound: $2.1\sigma$ is inside $3\sigma$.
 
 The paper's own test is not a separation in $\sigma$. Under its conventional analysis (independent trials, Gaussian statistics, unbiased random inputs), which gives the standard deviation 0.20, the null hypothesis of a Gaussian local-realist model is rejected with $p = 0.019$. Under its complete analysis (arbitrary memory in the devices, the measured predictability of the random inputs, no assumed distribution), the null hypothesis that any local-realist model of space-like separated sites produced the data is rejected with $p = 0.039$, from $k = 196$ of the 245 trials in which
