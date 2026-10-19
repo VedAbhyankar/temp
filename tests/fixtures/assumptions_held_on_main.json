@@ -1206,6 +1206,12 @@
 "The QED series is mass-independent and stops at its known order"
 ],
 [
+"A17b.2",
+"17b",
+"engine",
+"Bethe's sum over the intermediate states is taken as an integral up to a cutoff K above the average excitation energy"
+],
+[
 "A11.19",
 11,
 "engine",
