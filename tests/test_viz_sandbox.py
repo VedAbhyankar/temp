@@ -146,7 +146,9 @@ def test_the_ball_drop_built_by_hand_lands_exactly_as_the_presets_does(window):
     # so no acceleration is typed), the ball at y = 20 m at rest, stopped where y = 0 m.
     type_into(window.time_bar.step_size, "0.001")
     window.set_axes(2)  # the 2D switch
-    window.set_planet("earth")  # the environment panel's planet choice makes this call
+    choice = window.environment_panel.planet_choice  # the environment panel's planet choice
+    choice.setCurrentIndex(choice.findData("earth"))
+    choice.activated.emit(choice.currentIndex())  # as a user's pick does: it calls set_planet
     window.bodies_panel.add_massive.trigger()  # "A body with a mass of 1 kg": the planet pulls a massive body only
     assert window.side_tabs.currentWidget() is window.body_page  # the body made, inspected
     type_into(window.inspector.name, "Ball")
