@@ -25,9 +25,11 @@ the eccentricity fixed by the energy ½ v∞² at infinity. The body is at infin
 
 tan(δ/2) = GM/(b v∞²),  so  δ = 2GM/(b v∞²) (1 + O((GM/(b v∞²))²)).  {#eq:newton-deflection}
 
-For a corpuscle at v∞ = c grazing the Sun, GM/(c² R) is near 2 × 10⁻⁶, the correction is of relative order 10⁻¹¹, and
+For a corpuscle at v∞ = c grazing the Sun, GM/(c² R) is near 2 × 10⁻⁶, the correction is of relative order 10⁻¹¹, and the deflection is
 
-δ_N = 2GM/(c² b) = {{eval:number(ch27.soldner(), 4)}}″  at b = R_sun.  {#eq:soldner}
+δ_N = 2GM/(c² b).  {#eq:soldner}
+
+At b = R_sun it is {{eval:number(ch27.soldner(), 4)}}″.
 
 Each arm of the hyperbola, from infinity to the point of closest approach, contributes half of δ_N. Term by term: Soldner's g and v are the attraction at the surface and the speed of light in units of the body's radius and of the decimal second, and to first order in g/v² his numbers obey ω = 2g/v². With his printed g and v, 2g/v² is {{eval:f"{ch27.soldner_earth_check():.7f}"}}″, his printed ω for the Earth to every digit he gave. What carries over unchanged is the law: a deflection proportional to the attraction and inverse to the square of the speed. What was reinterpreted is the corpuscle, which a later century replaced by a wave. What the modern form adds is the constants: his 0″.84 for the Sun against {{eval:number(ch27.soldner(), 4)}}″ from today's GM, c and solar radius.
 
@@ -61,9 +63,9 @@ The missing part is space. The metric of a weak static field, {{ref:eq:25/weak-m
 
 With γ = 0 the clocks alone give Einstein's 1911 value and Soldner's; with γ = 1 the ruler gives an equal share and the deflection doubles,
 
-δ_E = 4GM/(c² b) = {{eval:number(ch27.first_order(), 4)}}″  at b = R_sun,  {#eq:einstein-1915}
+δ_E = 4GM/(c² b),  {#eq:einstein-1915}
 
-the 1″.75 of 1919. Exactly, the ray is a null geodesic of the Schwarzschild metric, and its path obeys the orbit equation {{ref:eq:26/orbit}} with the term GM/L² gone, since a ray's L is unbounded: d²u/dφ² + u = 3GM u²/c². The first-order solution gives {{ref:eq:einstein-1915}}; the next term adds (15π/4)(GM/(c² b))² = {{eval:f"{ch27.second_order():.2e}"}}″, the model error of the first-order value, far below any measurement of the deflection at the limb.
+{{eval:number(ch27.first_order(), 4)}}″ at b = R_sun, the 1″.75 of 1919. Exactly, the ray is a null geodesic of the Schwarzschild metric, and its path obeys the orbit equation {{ref:eq:26/orbit}} with the term GM/L² gone, since a ray's L is unbounded: d²u/dφ² + u = 3GM u²/c². The first-order solution gives {{ref:eq:einstein-1915}}; the next term adds (15π/4)(GM/(c² b))² = {{eval:f"{ch27.second_order():.2e}"}}″, the model error of the first-order value, far below any measurement of the deflection at the limb.
 
 ::: sim
 `deflection.null_deflection` integrates v″ + v = εv², with v = b u and ε = 3GM/(c² b), by Tier 15b's Runge–Kutta step from v = 0 to the next crossing, placed by a cubic Hermite interpolant (A15b.4). At b = R_sun the run gives {{eval:f"{ch27.run()[0]:.6f}"}}″ with a step-doubling estimate of {{eval:f"{ch27.run()[1]:.1e}"}}″ (an estimate), against the first-order {{eval:f"{ch27.first_order():.6f}"}}″ plus the second-order {{eval:f"{ch27.second_order():.2e}"}}″. [The Sun bends a ray](preset:SUN_BENDS_LIGHT) shows the run beside Soldner's value.

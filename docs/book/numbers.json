@@ -1135,6 +1135,20 @@
   "sec:residual": "26.1",
   "sec:strong-field": "26.7"
  },
+ "27": {
+  "eq:einstein-1911": "27.5",
+  "eq:einstein-1915": "27.7",
+  "eq:gamma-deflection": "27.6",
+  "eq:hyperbola": "27.1",
+  "eq:newton-deflection": "27.2",
+  "eq:soldner": "27.3",
+  "eq:turning": "27.4",
+  "fig:stars": "27.1",
+  "sec:plates": "27.4",
+  "sec:soldner": "27.1",
+  "sec:space": "27.3",
+  "sec:wavefront": "27.2"
+ },
  "29": {
   "eq:binomial": "29.1",
   "eq:binomial-noise": "29.2",
