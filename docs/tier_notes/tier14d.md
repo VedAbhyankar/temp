@@ -174,3 +174,41 @@ The spec's Literature Map has no entry for quantum statistics, so the lecture ci
 [The black body at FIRAS's temperature](preset:BLACK_BODY_FIRAS) runs Planck's spectrum at 2.72548 K beside Rayleigh and Jeans's line: the peak at 160.229 GHz, with its range, and the total energy density 4.1747 × 10⁻¹⁴ J/m³, with its range. Its numbers are in its explainer.
 
 [Sirius B held up by degenerate electrons](preset:SIRIUS_B_DEGENERATE) sets the classical gas at 10⁷ K, 115 times too weak, beside the degenerate pressure, 0.938 of the demand by the exact P(x). It shows Chandrasekhar's limit, 1.456 solar masses, the mass lying 39.8 σ below it, and the non-relativistic radius, 1.567 times the measured one, with no verdict (the expansion has broken down). Its numbers are in its explainer.
+
+## Slice 7 (14d.2): Bose–Einstein condensation of atoms
+
+Photons are not conserved, so their chemical potential is zero (A14d.1). Atoms are conserved. In a box of volume V,
+with n the number density and λ_T = h / √(2π m k T), the mean occupations of the free states must add to N:
+
+  n λ_T³ = g_{3/2}(z),   g_{3/2}(z) = Σ_{k≥1} z^k / k^{3/2},   z = e^{μ/kT}.
+
+Since g_{3/2}(1) = ζ(3/2), the excited states at μ ≤ 0 hold at most ζ(3/2) per cell of λ_T³. Above that density the
+counting has no root (the trigger, `tests/test_tier14d_condensation.py`), and the rest of the atoms form the
+condensate in the ground state. The critical temperature is where n λ_T³ = ζ(3/2):
+
+  k T_c = (2π ħ² / m) (n / ζ(3/2))^{2/3},   N_0/N = 1 − (T/T_c)^{3/2} below T_c.
+
+In an isotropic harmonic trap of mean angular frequency ω̄ the density of states is E²/(2(ħω̄)³), and the excited
+atoms at μ = 0 number (kT/ħω̄)³ ζ(3). Hence
+
+  k T_c = ħω̄ (N/ζ(3))^{1/3},   N_0/N = 1 − (T/T_c)³ below T_c.
+
+Both critical temperatures are computed from the zeta enclosures of `engine/tier14d_statistics/zeta.py`. ζ(3/2) lies in
+[2.6123753328, 2.6123753645] (width 3.2 × 10⁻⁸, 1e5 terms; the integral-test tail bounds the rest), and ζ(3) in
+[1.2020569027, 1.2020569037] (width 1.0 × 10⁻⁹, 1e3 terms). The rounding of the partial sum is bounded by (N+3)u(1.01)
+relative, u = 2⁻⁵³, and the tails by 4u each, outward.
+
+**The numbers, as computed.** For ⁸⁷Rb (mass 86.909180527 u, the AME 2020 value to read from the `nuclei` record) at
+n = 10²⁰ m⁻³, T_c = 398.33 nK, with range from ζ(3/2) of width 1.6 × 10⁻⁸ relative. At half T_c the box's condensate
+fraction is 0.6464466094 (range 0.6464466073 to 0.6464466116). For 10⁵ atoms at ω̄ = 2π × 100 Hz, T_c = 209.5 nK, and
+the trap fraction at T = T_c/2 is 0.875 exactly. The ratio ħω̄/kT_c is 0.0225 there, below the A14d.4 tolerance of 0.1.
+
+**Not yet.** The Anderson et al. 1995 comparison (⁸⁷Rb, T_c near 170 nK, Science 269, 198, DOI 10.1126/science.269.5221.198):
+its figures are to read from the paper, and no record holds them, so the comparison waits for the next sprint. The
+finite-size shift of T_c in a trap (A14d.4's omitted term, the coefficient to read from Ketterle and van Druten 1996,
+Phys. Rev. A 54, 656). Davis et al. 1995 (sodium) also to read. The Bose function above z = 0.99. The Scene, presets
+and the explainers.
+
+**Sources.** Einstein, Sitzungsberichte der Preussischen Akademie, 1924 and 1925; Bose, Z. Phys. 26, 178 (1924); Pathria
+and Beale, Statistical Mechanics, 3rd ed., section 7.2 (the box and the trap); Maclaurin's integral test (Treatise
+of Fluxions, 1742), used for the tails of zeta.py.
