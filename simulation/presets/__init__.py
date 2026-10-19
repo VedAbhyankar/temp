@@ -94,6 +94,7 @@ from simulation.presets.tier17d_standard_model import TIER17D_PRESETS
 from simulation.presets.tier18a import TIER18A_PRESETS
 from simulation.presets.tier18a_expansion import TIER18A_EXPANSION_PRESETS
 from simulation.presets.tier18c import TIER18C_PRESETS
+from simulation.presets.tier18d import TIER18D_PRESETS
 from simulation.presets.tier19_stars import TIER19_PRESETS
 from simulation.scene import Scene
 
@@ -187,6 +188,7 @@ ALL = (
     + TIER18A_PRESETS
     + TIER18A_EXPANSION_PRESETS
     + TIER18C_PRESETS
+    + TIER18D_PRESETS
     + TIER19_PRESETS
 )
 

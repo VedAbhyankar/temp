@@ -44,8 +44,9 @@ ASSUMPTIONS = (
         "The baryons are a continuum fluid where the Jeans length exceeds the particle spacing, with the sound speeds of "
         "the photon-baryon fluid before decoupling and the adiabatic gas after it",
         "A fluid of sound speed c_s and density rho has the Jeans length c_s sqrt(pi / (G rho)) (Jeans 1902). Before "
-        "recombination the baryons are loaded on the photons, c_s = c / sqrt(3 (1 + R)) (Peebles 1980, section 5), and "
-        "after decoupling they cool adiabatically, c_s^2 = (5/3) k T_b / (mu m_p), with mu from 18c's x_e. The continuum "
+        "recombination the baryons are loaded on the photons, c_s = c / sqrt(3 (1 + R)) (Peebles 1980, to read), and "
+        "after decoupling they cool adiabatically, c_s^2 = (5/3) k T_b / (mu m_p), with mu from 18c's x_e. Decoupling is at "
+        "Planck's measured z_* = 1089.92 (Table 2). Saha's tau = 1 redshift is set aside, since 18c shows it to break down. The continuum "
         "is a sum-to-integral passage from particles to a density (discrete_to_continuous.md, section 1): the check refuses "
         "a Jeans length not above the particle spacing n^(-1/3), and a baryon temperature asked above the decoupling "
         "redshift, on their lines.",

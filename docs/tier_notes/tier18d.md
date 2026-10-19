@@ -1,7 +1,8 @@
 # Tier 18d: the linear growth of structure and the Jeans length
 
 Slice 15 of `docs/plans/phase_a_rest.md`. Code: `engine/tier18d_growth/` (`growth.py`, `jeans.py`, `assumptions.py`);
-tests: `tests/test_tier18d_growth.py`.
+presets: `simulation/presets/tier18d.py` (GROWTH_BASE, JEANS_DECOUPLING) with explainers in
+`simulation/presets/explainers/`; tests: `tests/test_tier18d_growth.py`, `tests/test_tier18d_presets.py`.
 
 ## Trigger
 
@@ -24,32 +25,49 @@ The growing mode is delta = delta' = a_start at a_start = 1e-3, where matter dom
 The equation is integrated with Tier 10's `rk4` (classical Runge-Kutta, order 4). The error is the step-doubling
 estimate |fine - coarse| / 15, and a result above 1e-6 relative is refused (A18.10).
 
-## Results (Planck 2018 central values, Omega_m = 0.3153, Omega_r = 9.1e-5, flat)
+## Growth results (Planck 2018 central values, Omega_m = 0.3153, Omega_r = 9.1e-5, flat; Omega_m +- 3 sigma, sigma = 0.0073)
 
-- D(a = 0.5) = 0.606706, integrator error 3e-13. Over Omega_m +- 3 sigma (sigma = 0.0073): [0.599805, 0.614172].
-- f(a = 1) = 0.527366, integrator error 2e-13. Over the box: [0.506375, 0.547688].
-- Omega_m(1)^0.55 = 0.530027. Over the box: [0.509452, 0.549969]. Residual against f: 0.002661 (0.5 %), carried as the
-  approximation's model error (A18.8).
-- Start sensitivity (a_start 1e-3 against 5e-4): 4.7e-9 in D(0.5), carried as a labelled estimate (A18.10).
+- D(0.5) = 0.606706, integrator error 3e-13; range [0.599805, 0.614172]. Matter alone gives 0.5 exactly.
+- D(a)/a: 1.2705 at a = 0.1, 1.2134 at a = 0.5, 1.0000 at a = 1.
+- f(1) = 0.527366, integrator error 2e-13; range [0.506375, 0.547688].
+- Omega_m(1)^0.55 = 0.530027; range [0.509452, 0.549969]; residual 0.002661, carried as the approximation's model error.
+- f(0.5) = 0.876582, Omega_m(0.5)^0.55 = 0.876061, residual 5.2e-4.
+- Start sensitivity (a_start 1e-3 against 5e-4): 4.7e-9 in D(0.5), zero at a = 1 (D is normalised there). Labelled (A18.10).
 - Check: in Einstein-de Sitter the RK4 error at 200 and 400 steps has the ratio 15.8, against 2^4 = 16.
 
-## The Jeans length
+## The Jeans scales at decoupling
 
-lambda_J = c_s sqrt(pi / (G rho)) (Jeans 1902). Before recombination the baryons ride the photons,
-c_s = c / sqrt(3 (1 + R)), R = 3 rho_b / (4 rho_gamma); at z = 1100, R = 0.617 and c_s = 1.36e8 m/s. After decoupling the
-gas is adiabatic with T_b = T0 (1 + z)^2 / (1 + z_dec), c_s^2 = (5/3) k T_b / (mu m_p), mu(x_e) from 18c's Saha x_e
-(A18.4). At z = 100: T_b = 21.5 K, mu = 1.2250, c_s = 491.6 m/s, and lambda_J = 5.1e18 m (166 pc) at the baryon density.
-The continuum holds where lambda_J exceeds the particle spacing n^(-1/3) (A18.9, `check_continuum`).
+lambda_J = c_s sqrt(pi / (G rho)) and M_J = (pi/6) rho lambda_J^3 (Jeans 1902). The decoupling is Planck 2018's measured
+z_* = 1089.92 +- 0.25 (Table 2; the record `PLANCK_Z_STAR`). Saha's tau = 1 redshift (1291) is set aside, since 18c shows it to break
+down. The engine holds z_* as `Z_STAR` and a test ties it to the record.
+
+Before decoupling the baryons ride the photons: c_s = c / sqrt(3 (1 + R)), R = 3 rho_b / (4 rho_gamma). At z_*:
+rho_b = 5.4626e-19 kg/m^3, R = 0.62, c_s = 1.3587e8 m/s, lambda_J = 3.9885e22 m [3.9464, 4.0314] e22 m (1.29 Mpc),
+M_J = 1.8148e49 kg [1.7852, 1.8450] e49 kg.
+
+After decoupling the gas is adiabatic: T_b = T0 (1 + z)^2 / (1 + z_*), c_s^2 = (5/3) k T_b / (mu m_p), with mu from 18c's
+Saha x_e (A18.4). At z_*: c_s = 5788.6 m/s [5784.3, 5792.8], lambda_J = 1.6992e18 m [1.6862, 1.7124] e18 m (55.1 pc),
+M_J = 1.4032e36 kg [1.3923, 1.4143] e36 kg (7.1e5 solar masses). The Jeans length falls by 2.35e4 at decoupling.
+
+The ranges are the 27 corners of the 3 sigma box of z_*, Omega_b h^2 and T0. The model errors are carried beside them:
+
+- The mu from Saha's x_e at z_* is 1.220760, against the neutral 1.225002: 3.46e-3 relative, which moves c_s by about
+  1.7e-3 (10 m/s). Computed.
+- The adiabatic law's first omitted term (the residual coupling of the gas to the photons after decoupling) is not
+  computed: to read.
+
+The breakdown comparison: with Saha's tau = 1 redshift the adiabatic sound speed at z_* would be 5318.9 m/s, 8.1 % below.
+That is the size of the breakdown in the sound speed. It is shown, and not used.
+
+The continuum holds where lambda_J exceeds the particle spacing n^(-1/3) (A18.9, `check_continuum`). The scales are baryons
+alone: dark matter's Jeans scale is not in this engine.
 
 ## What is open
 
-- z_dec: the decoupling redshift is the middle of 18c's tau = 1 bracket, 1291.06. That is 18c's own labelled estimate
-  (A18.6), not Planck's last-scattering record. T_b scales as 1/(1 + z_dec), so the post-recombination sound speed carries
-  this choice (about 9 % at z = 100 against z_dec = 1090). A model error for it is to add when the Planck z_* record is read.
-- Linder (2005), PRD 72, 043529: the approximation's own stated accuracy is to read; the residual above is computed.
-- Planck 2018's sigma_8 and the fsigma_8 measurements: to read (Planck 2018 VI, Table 2 for sigma_8; the redshift-survey
-  fsigma_8 compilations). Nothing is recorded from them yet.
-- Presets and explainers for this slice are not yet written: the engine and its checks come first.
+- Planck 2018's sigma_8 and the fsigma_8 measurements: to read. Nothing is recorded from them.
+- Linder (2005), PRD 72, 043529: the approximation's own stated accuracy is to read; the residuals above are computed.
+- The adiabatic law's omitted term after decoupling: to read (see above).
+- The dark matter's Jeans scale: outside this tier.
 
 ## Literature
 
@@ -58,3 +76,4 @@ The continuum holds where lambda_J exceeds the particle spacing n^(-1/3) (A18.9,
 - Peebles, P. J. E. (1980), The Large-Scale Structure of the Universe (Princeton), the growth and the photon-baryon sound
   speed (to read: section numbers not yet taken).
 - Linder, E. V. (2005), PRD 72, 043529, arXiv:astro-ph/0507263 (to read).
+- Planck Collaboration (Aghanim et al.) 2020, A&A 641, A6, arXiv:1807.06209, Table 2 (z_*, Omega_m, Omega_b h^2, H_0).
