@@ -11,3 +11,6 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A16b.1 | 16b | engine | The one-electron Dirac levels hold with the reduced mass for m; recoil is outside and bounded | - |
 | A16b.2 | 16b | engine | The Dirac levels depend on n and j alone; the orbital number does not enter | - |
 | A16b.3 | 16b | engine | The electron's anomaly enters the splitting at leading order only, as measured | - |
+| A16c.1 | 16c | engine | Two boosts compose to a boost times a rotation of space, the Wigner rotation | - |
+| A16c.2 | 16c | engine | The Thomas half: the spin-orbit factor is (g_s - 1)/2 with Thomas precession, g_s/2 without | - |
+| A16c.3 | 16c | engine | The leading spin-orbit doublet carries alpha^2 of itself as its model error | - |
