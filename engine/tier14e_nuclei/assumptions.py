@@ -8,6 +8,7 @@ from engine.tier0_kinematics_scalar.assumptions import Assumption
 _PKG = "engine.tier14e_nuclei"
 _TESTS = "tests/test_tier14e_semf.py::"
 _ALPHA = "tests/test_tier14e_alpha.py::"
+_SOLAR = "tests/test_tier14e_solar.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -46,6 +47,34 @@ ASSUMPTIONS = (
         [
             f"{_TESTS}test_the_formula_refuses_a_nucleus_below_a_16",
             f"{_TESTS}test_a_fit_over_a_nucleus_below_a_16_is_refused",
+        ],
+    ),
+    Assumption(
+        "A14e.6",
+        "The pp reactivity uses the linear astrophysical S-factor, below a Gamow peak of 30 keV",
+        "The pp reaction's S-factor is S(E) = S_0 (1 + (S'/S) E), with S_0 = (4.01 ± 0.04) × 10⁻²² keV b and "
+        "S'/S = (11.2 ± 0.1) MeV⁻¹ (Adelberger et al. 2011, Table 1 and Eq. 19). The first omitted term, (S'/S)² E², "
+        "is carried as the model error of the reactivity (+0.69 per cent at the centre's peak). The form is used only "
+        "while the Gamow peak lies below 30 keV, and a non-positive temperature is refused.",
+        [f"{_PKG}.solar.reactivity_cm3_per_s", f"{_PKG}.solar.gamow_peak_kev", f"{_PKG}.solar.kt_kev"],
+        [
+            f"{_SOLAR}test_a_nonpositive_temperature_is_refused",
+            f"{_SOLAR}test_a_centre_hot_enough_for_a_peak_above_thirty_kev_is_refused",
+        ],
+    ),
+    Assumption(
+        "A14e.7",
+        "The pp chain's energy per fusion is the net energy over two fusions, less the neutrino's share",
+        "Four protons give He-4 with two positrons and two neutrinos, 26.731 MeV net from the atomic masses. Two pp "
+        "fusions make a cycle, so each fusion releases 13.366 MeV before its neutrino; the neutrino takes between 0 and "
+        "the endpoint 0.4202 MeV, from the masses. The luminosity of the Sun's core is the integral of this rate over an "
+        "n = 3 polytrope of the Sun's mass and radius at μ = 0.6135 (Eddington's standard model): the model error is "
+        "the difference from the standard solar model's centre, which the polytrope does not reproduce.",
+        [f"{_PKG}.solar.net_energy_mev", f"{_PKG}.solar.polytrope_luminosity_w", f"{_PKG}.solar.pp_neutrino_flux_range"],
+        [
+            f"{_SOLAR}test_the_net_energy_of_the_chain_comes_from_the_atomic_masses",
+            f"{_SOLAR}test_the_eddington_centre_shines_below_the_sun_and_the_disagreement_is_a_statement",
+            f"{_SOLAR}test_the_luminosity_constraint_gives_the_pp_flux_range_of_the_photon_power",
         ],
     ),
 )

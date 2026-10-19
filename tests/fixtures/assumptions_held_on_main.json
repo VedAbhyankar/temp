@@ -2964,6 +2964,18 @@
 "The semi-empirical formula is a fit, used for A of 16 and above"
 ],
 [
+"A14e.6",
+"14e",
+"engine",
+"The pp reactivity uses the linear astrophysical S-factor, below a Gamow peak of 30 keV"
+],
+[
+"A14e.7",
+"14e",
+"engine",
+"The pp chain's energy per fusion is the net energy over two fusions, less the neutrino's share"
+],
+[
 "A15a.1",
 "15a",
 "engine",

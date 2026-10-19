@@ -22,3 +22,5 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A14e.1 | 14e | engine | The electrons are counted in the atomic masses, and their binding is not subtracted | - |
 | A14e.2 | 14e | engine | The semi-empirical formula is a fit, used for A of 16 and above | - |
 | A14e.3 | 14e | engine | Alpha decay is Gamow's preformed alpha, in l = 0, outside point charges | - |
+| A14e.6 | 14e | engine | The pp reactivity uses the linear astrophysical S-factor, below a Gamow peak of 30 keV | - |
+| A14e.7 | 14e | engine | The pp chain's energy per fusion is the net energy over two fusions, less the neutrino's share | - |
