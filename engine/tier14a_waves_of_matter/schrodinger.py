@@ -14,12 +14,18 @@ Derivation: docs/tier_notes/tier14a.md, "Crank-Nicolson, and why it keeps the no
 
 from engine.tier0_kinematics_scalar.enforcement import PRECONDITION, enforce
 from engine.tier0_kinematics_scalar.quantity import Quantity, sqrt
-from engine.tier14a_waves_of_matter.complex_disc import ComplexDisc, add, modulus, multiply, subtract
+from engine.tier14a_waves_of_matter.complex_disc import (
+    ComplexDisc,
+    add,
+    modulus,
+    multiply,
+    nonnegative_root,
+    subtract,
+)
 from engine.tier14a_waves_of_matter.complex_vector import ComplexVector
 from engine.tier14a_waves_of_matter.constants import HBAR
 from engine.tier14a_waves_of_matter.errors import norm_budget
 from engine.tier14a_waves_of_matter.grid import hamiltonian, hamiltonian_bands
-from engine.tier14a_waves_of_matter.observables import norm_squared
 
 
 class StepBudgetError(ArithmeticError):
@@ -69,17 +75,25 @@ def crank_nicolson_step(grid, psi, potential, mass, dt):
     return thomas_solve(lower, left, upper, rhs)
 
 
+def _float_norm_squared(grid, psi):
+    """sum dx |psi_j|^2 in binary64: the guard of evolve's budget, not a reading (A14a.2).
+
+    The readings of observables.py are ranges; the guard compares the drift of each step with the
+    counted budget, which is itself an estimate, so it runs on the floats."""
+    return sum(abs(p) ** 2 for p in psi) * grid.dx
+
+
 def evolve(grid, psi, potential, mass, dt, steps):
     """Yield (k, psi_k) for k = 0 .. steps, each step dt after the last (A14a.2).
 
     A step whose norm drifts by more than norm_budget(n), relatively, raises StepBudgetError,
     so a run that breaks the rounding budget stops at the step that did it.
     """
-    norm = norm_squared(grid, psi)
+    norm = _float_norm_squared(grid, psi)
     yield 0, psi
     for k in range(1, steps + 1):
         psi = crank_nicolson_step(grid, psi, potential, mass, dt)
-        new_norm = norm_squared(grid, psi)
+        new_norm = _float_norm_squared(grid, psi)
         if abs(new_norm - norm) > norm_budget(grid.n) * norm:  # A14a.2: the step's drift
             raise StepBudgetError(
                 f"step {k} changed the norm from {norm!r} to {new_norm!r}, beyond the "
@@ -142,7 +156,7 @@ def solve_shifted(lower, diag, upper, rhs):
         m = modulus(residual)
         square = m * m
         squares = square if squares is None else squares + square
-    return x, sqrt(squares).upper
+    return x, nonnegative_root(squares).upper
 
 
 def crank_nicolson_step_with_bound(grid, psi, potential, mass, dt):
