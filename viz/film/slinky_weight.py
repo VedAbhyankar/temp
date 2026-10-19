@@ -108,11 +108,27 @@ def _readouts(painter, box, weights, s):
             return "not yet"
         return f"{number(found['noticed_s'], 4)} s"
 
+    err = weights["model_error"]
+
+    def error_text(key):
+        if err is None:
+            return "chain error: no record at this count"
+        value, radius = err[key]
+        sign = "-" if value < 0 else "+"
+        return (f"  chain's error at {weights['coils']} coils: {sign}{number(abs(value), 4)} "
+                f"+- {number(radius, 2)} s (est.)")
+
     lines = [
         f"weight starts to fall: run {run_text(moves)}, formula {number(formula['t_c_s'], 4)} s",
+        error_text("collapse_error_s"),
         f"weight lands: run {run_text(lands)}, formula {number(formula['landing_s'], 4)} s",
+        error_text("landing_error_s"),
         f"rigid twin lands: run {run_text(twin)}, formula {number(formula['twin_landing_s'], 4)} s",
+        "  (the twin is one body: no chain error)",
     ]
+    if err is not None:
+        lines.append(f"  O(1/N) from {weights['coils']} and {err['from_coils']} coils: estimate, "
+                     "not a bound")
     for k, text in enumerate(lines):
-        slinky._text(painter, QRectF(box.left(), box.top() + k * 30 * s, box.width(), 26 * s),
-                     text, 18 * s, theme.INK if k == 0 else theme.DIM)  # fmt: skip
+        slinky._text(painter, QRectF(box.left(), box.top() + k * 26 * s, box.width(), 24 * s),
+                     text, 17 * s, theme.INK if k == 0 else theme.DIM)  # fmt: skip
