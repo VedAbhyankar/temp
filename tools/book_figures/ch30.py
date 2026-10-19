@@ -206,6 +206,30 @@ def ratio_of_differences():
     return (f[0] - f[1]) / (f[1] - f[2])
 
 
+@functools.lru_cache(maxsize=None)
+def vortex_preset():
+    """TAYLOR_GREEN_PROJECTED run to its stop: the flow's clock, its ticks, and the largest divergence
+    before and after the last tick's projection, in 1/s (the sandbox's readings)."""
+    from simulation import presets
+
+    scene = presets.load(presets.find_preset("TAYLOR_GREEN_PROJECTED"))
+    scene.run()
+    readings = scene.flow_readings("Taylor-Green vortex")
+    ticks = round(readings["time"].value / VORTEX_DT)
+    return {
+        "time": readings["time"].value,
+        "ticks": ticks,
+        "before": readings["predicted_divergence"].value,
+        "after": readings["max_divergence"].value,
+    }
+
+
+def stream_preset():
+    """DYE_IN_A_STREAM's settings: the stream's speed in mm/s, its Courant number u dt/dx, the span in s."""
+    speed = dye.STREAM_SPEED.value
+    return speed * 1000.0, speed * dye.STREAM_TICK.value / dye.DX.value, dye.STREAM_SPAN.value
+
+
 def numerical_viscosity(n=24, speed=1.0):
     """The upwind step's added viscosity |u| h/2 on n places at the speed."""
     return speed / n / 2

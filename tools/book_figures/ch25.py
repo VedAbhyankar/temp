@@ -313,11 +313,10 @@ def quadrupole_daily():
 
 
 def mercury_speed():
-    """Mercury's mean orbital speed √(G M/a) about the Sun, in km/s, from the Tier 15b preset's
-    G M and a."""
-    from simulation.presets import tier15b
+    """Mercury's circular speed √(G M/a) at its mean distance, in km/s: Chapter 26's figure."""
+    from book_figures.ch26 import mercury_speed as speed
 
-    return math.sqrt(tier15b.GM / tier15b.A) / 1000.0
+    return speed()
 
 
 def clemence_residual():

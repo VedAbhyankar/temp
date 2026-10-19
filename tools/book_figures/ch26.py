@@ -211,6 +211,60 @@ def plunge_turns():
     return plunge.plunge(2.9, 2.99, x_stop=1.01, h=1e-3)["turns"]
 
 
+@lru_cache(maxsize=None)
+def plunge_at_explainer_step():
+    """(σ, t̂) at 1.01 rₛ at the explainer's step of 10⁻⁴ in σ, and at the figure's 10⁻³."""
+    fine = plunge.plunge(2.9, 2.99, x_stop=1.01, h=1e-4)
+    coarse = plunge.plunge(2.9, 2.99, x_stop=1.01, h=1e-3)
+    return (fine["sigma"], fine["t"]), (coarse["sigma"], coarse["t"])
+
+
+def tenfold_approach():
+    """What each tenfold approach to the horizon adds to the far clock's t̂ near x = 1: the integral
+    of dt̂ ≈ Ê dx/((x − 1) √(Ê² − V)) with Ê² − V → Ê² there, ln 10 in units of rₛ/c."""
+    return math.log(10.0)
+
+
+# --- the scales of the text --------------------------------------------------------------------
+
+
+def mercury_speed():
+    """Mercury's circular speed √(G M/a) at its mean distance, in km/s."""
+    return math.sqrt(GM / A) / 1000.0
+
+
+def sun_lengths():
+    """G M/c² for the Sun in km (half its Schwarzschild radius), and Mercury's semi-latus rectum
+    p = a(1 − e²) in millions of km."""
+    return GM / (C * C) / 1000.0, A * (1.0 - E * E) / 1e9
+
+
+def precession_period():
+    """The years the equinox takes to go once round the ecliptic at the general precession of
+    Clemence's table: 1 296 000 arcseconds over the rate a century, times a hundred."""
+    return 1296000.0 / PRECESSION[0] * 100.0
+
+
+def relativistic_share():
+    """The largest (p u)², (1 + e)², and the term 3 G M u²/c² over G M/L² at the perihelion,
+    3 (G M/(c² p)) (1 + e)², for Mercury."""
+    peak = (1.0 + E) ** 2
+    return peak, 3.0 * semi_latus_ratio() * peak
+
+
+def newton_apoapsis():
+    """The far turning point of Newton's ellipse through the black-hole orbit's starting state,
+    a(1 + e), in Schwarzschild radii."""
+    return preset.BH_SEMI_MAJOR_AXIS * (1.0 + preset.BH_ECCENTRICITY) / preset.SCHWARZSCHILD_RADIUS
+
+
+def limb_in_schwarzschild_radii():
+    """The Sun's radius in Schwarzschild radii of the Sun."""
+    from engine.tier19_stars.units import SOLAR_RADIUS
+
+    return SOLAR_RADIUS / (2.0 * GM / (C * C))
+
+
 # --- drawings ---------------------------------------------------------------------------------
 
 
