@@ -6,8 +6,9 @@ the rotation are closed forms (engine/tier16c_thomas), so the motion plays no pa
 the engine's, written by the generator from these same functions and checked by tests/test_tier16c_presets.py.
 
 Each evidence row is a theory's doublet beside NIST's measured figure, in hertz. The theory's range is its proven
-rounding plus its model error, the first omitted term (A16c.3): the anomaly's part for the doublets without it, Dirac's
-next order for the doublet with it, carried beside NIST's sigma; the verdict is statistical (A0.40).
+rounding; its model error, the first omitted term (A16c.3: the anomaly's part for the doublets without it, Dirac's
+next order for the doublet with it), is the entry's ModelError, combined with NIST's sigma; the verdict is statistical
+(A0.40).
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Dimension, Quantity, decimal
@@ -15,6 +16,7 @@ from engine.tier16c_thomas import spin_orbit as so
 from engine.tier16c_thomas.thomas import C_SI
 from engine.tier16c_thomas.wigner import wigner_angle_perpendicular, wigner_cosine
 from simulation.presets import tier16b_fine_structure as tier16b
+from simulation.data import ModelError
 from simulation.presets.preset import Preset
 
 FREQUENCY = Dimension(time=-1)  # hertz
@@ -36,21 +38,33 @@ def dimensionless(x):
     return Quantity(float(x), DIMENSIONLESS)
 
 
-def _theory_hertz(si, anomaly):
-    """A doublet from the engine (m^-1, a quantity) as hertz: times c (m/s, exact), its range the rounding plus its model
-    error, the first omitted term (A16c.3). m^-1 times m/s is 1/s, checked by the quantity's dimension."""
+def _theory_hertz(si):
+    """A doublet from the engine (m^-1, a quantity) as hertz: times c (m/s, exact), its range the proven rounding.
+    m^-1 times m/s is 1/s, checked by the quantity's dimension."""
     hz = si * C_SI
-    model_hz = so.model_error(anomaly=anomaly) * C_SI
-    return Quantity(hz.value, FREQUENCY, radius=hz.radius + model_hz.value)
+    return Quantity(hz.value, FREQUENCY, radius=hz.radius)
+
+
+def _model_error_hertz(anomaly):
+    """The truncation's own error in hertz, the first omitted term (A16c.3, docs/DATA.md): the anomaly's part for the
+    doublets without it, Dirac's next order for the doublet with it. The comparison combines it with NIST's sigma."""
+    size = so.model_error(anomaly=anomaly) * C_SI
+    source = ("Dirac's exact 2P3/2 - 2P1/2 less the leading term (engine/tier16c_thomas/spin_orbit.py, next_order_si)"
+              if anomaly else "the anomaly's part of the doublet (Tier 16b, anomaly_splitting_cm)")
+    return ModelError(Quantity(size.value, FREQUENCY), "first omitted term", source)
 
 
 def thomas_evidence(scene):
-    """The doublet without the Thomas half, with it, and with it plus the anomaly, beside NIST's measured splitting."""
+    """The doublet without the Thomas half, with it, and with it plus the anomaly, beside NIST's measured splitting, each
+    with its model error, so each verdict is on the combined sigma (A16c.3, A0.40)."""
     measurement = tier16b.nist_splitting(2)
     return [
-        ("Plain sum, no Thomas half (f = 1, A16c.2)", _theory_hertz(so.doublet(thomas=False), False), measurement),
-        ("Thomas half, leading order (f = 1/2, A16c.2)", _theory_hertz(so.doublet(thomas=True), False), measurement),
-        ("Thomas half plus a_e (A16c.2, A16b.3)", _theory_hertz(so.doublet_with_anomaly(thomas=True), True), measurement),
+        ("Plain sum, no Thomas half (f = 1, A16c.2)", _theory_hertz(so.doublet(thomas=False)), measurement,
+         _model_error_hertz(False)),
+        ("Thomas half, leading order (f = 1/2, A16c.2)", _theory_hertz(so.doublet(thomas=True)), measurement,
+         _model_error_hertz(False)),
+        ("Thomas half plus a_e (A16c.2, A16b.3)", _theory_hertz(so.doublet_with_anomaly(thomas=True)), measurement,
+         _model_error_hertz(True)),
     ]
 
 
