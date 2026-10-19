@@ -122,3 +122,58 @@ def gas_frame(scene, name):
     if gas.blasts:
         found["blast"] = gas_readings.blast(scene, name)
     return found
+
+
+def light_frame(scene, low, size, cells, trail=4e-15, trail_points=48):
+    """What a film of driven charges draws at the scene's time (A11.43, A11.53): on a lattice
+    of cells[0] by cells[1] points at the cells' centres across the rectangle from `low` (m)
+    of `size` (m), in the plane z = 0, Lienard and Wiechert's two terms summed over the
+    charges, read apart. "bound_V_m": the size of the velocity terms' sum, the field the
+    charges carry with them; "light_cB_V_m": c B along z of the acceleration terms' sum, the
+    light, signed. Row by row, the first row at low[1]. The retarded times are float
+    estimates (retarded.retarded_time_estimate), so the lattice is a picture's estimate; a
+    point within a thousandth of a cell of a charge's retarded place reads its other charges
+    only. With each charge's place, speed over c and Lorentz factor, and its places over the
+    last `trail` seconds at `trail_points` moments, newest first."""
+    from engine.tier11c_fields_that_move import retarded
+
+    space = scene.moving_fields
+    if space.formulation != "retarded":
+        raise ValueError(f"a film of light reads the retarded field; this scene's is "
+                         f"{space.formulation!r} (A11.49)")  # fmt: skip
+    t, c = scene.time.value, space.speed
+    k = retarded.K_RANGE[0]
+    columns, rows = cells
+    step = (size[0] / columns, size[1] / rows)
+    near_limit = 1e-3 * min(step)
+    charges = sorted(space.charges.items())
+    bound, light = [], []
+    guesses = {name: None for name, _ in charges}
+    for j in range(rows):
+        y = low[1] + (j + 0.5) * step[1]
+        for i in range(columns):
+            x = (low[0] + (i + 0.5) * step[0], y, 0.0)
+            near, far = [0.0, 0.0, 0.0], 0.0
+            for name, (q, path) in charges:
+                tr = retarded.retarded_time_estimate(path, x, t, c, guesses[name])
+                guesses[name] = tr
+                r = path.position(tr)
+                if math.dist(x, r) < near_limit:
+                    continue  # A11.43: no field at the charge's own place
+                velocity_E, acceleration_E, n = retarded.field_terms(
+                    q, r, path.velocity(tr), path.acceleration(tr), x, c, k)  # fmt: skip
+                near = [a + b for a, b in zip(near, velocity_E)]
+                far += n[0] * acceleration_E[1] - n[1] * acceleration_E[0]  # (n x E)_z = c B_z
+            bound.append(math.sqrt(math.fsum(a * a for a in near)))
+            light.append(far)
+        guesses = {name: None for name, _ in charges}
+    found = []
+    for name, (q, path) in charges:
+        v = path.velocity(t)
+        beta = math.sqrt(math.fsum(a * a for a in v)) / c
+        found.append({"name": name, "charge_C": q, "place_m": list(path.position(t)[:2]),
+                      "speed_over_c": beta, "gamma": 1.0 / math.sqrt(1.0 - beta * beta),
+                      "trail_m": [list(path.position(max(0.0, t - trail * m / trail_points))[:2])
+                                  for m in range(trail_points + 1)]})  # fmt: skip
+    return {"time_s": t, "low": list(low), "size": list(size), "cells": list(cells),
+            "bound_V_m": bound, "light_cB_V_m": light, "charges": found}  # fmt: skip

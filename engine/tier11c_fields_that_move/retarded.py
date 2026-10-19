@@ -213,6 +213,64 @@ class Starting(Path):
         return (0.0, 0.0, 0.0)
 
 
+class Arc(Path):
+    """A charge driven along a circle: at rest at the arc's start until `t0`, sped up to
+    `speed` by a smooth ramp of `ramp` seconds, steady, slowed by the mirror ramp, and at rest
+    at the arc's end after. The ramp's speed is speed (3 u^2 - 2 u^3), u the ramp's fraction
+    gone, so the speed and the acceleration are continuous. The circle has `centre` and
+    `radius`; the arc starts at `start` radians from the first axis and turns through
+    `angle` radians, counter-clockwise for sense +1 and clockwise for -1. The driver supplies
+    every force the motion needs (A11.53)."""
+
+    def __init__(self, centre, radius, start, angle, speed, ramp, sense=1, t0=0.0):
+        if not (radius > 0.0 and angle > 0.0 and speed > 0.0 and ramp > 0.0 and sense in (1, -1)):
+            raise ValueError("an arc has a positive radius, angle, speed and ramp, sense +1 or -1")
+        self.centre, self.radius, self.start, self.angle = _three(centre), radius, start, angle
+        self.speed, self.ramp, self.sense, self.t0 = speed, ramp, sense, t0
+        self.length = radius * angle
+        if self.length < speed * ramp:
+            raise ValueError(f"an arc of {self.length} m is shorter than its two ramps cover")
+        self.steady = (self.length - speed * ramp) / speed  # s at full speed
+        self.t1 = t0 + 2.0 * ramp + self.steady  # the moment it comes to rest
+        self.fastest = speed * (1.0 + 2.0**-50)
+
+    def _state(self, t):
+        """(distance along the arc, speed, rate of change of speed) at t."""
+        V, T, u = self.speed, self.ramp, _value(t)
+        if u <= self.t0:
+            return 0.0 * t, 0.0 * t, 0.0 * t
+        if u >= self.t1:
+            return self.length + 0.0 * t, 0.0 * t, 0.0 * t
+        if u < self.t0 + T:
+            s = (t - self.t0) / T
+            return V * T * (s * s * s - 0.5 * s * s * s * s), V * s * s * (3.0 - 2.0 * s), \
+                6.0 * V * s * (1.0 - s) / T  # fmt: skip
+        if u <= self.t1 - T:
+            return 0.5 * V * T + V * (t - self.t0 - T), V + 0.0 * t, 0.0 * t
+        w = (self.t1 - t) / T
+        return self.length - V * T * (w * w * w - 0.5 * w * w * w * w), \
+            V * w * w * (3.0 - 2.0 * w), -6.0 * V * w * (1.0 - w) / T  # fmt: skip
+
+    def _turn(self, t):
+        distance, speed, rate = self._state(t)
+        theta = self.start + self.sense * distance / self.radius
+        return numbers.cos(theta), numbers.sin(theta), speed, rate
+
+    def position(self, t):
+        cos, sin, _, _ = self._turn(t)
+        return _add(self.centre, (self.radius * cos, self.radius * sin, 0.0 * cos))
+
+    def velocity(self, t):
+        cos, sin, speed, _ = self._turn(t)
+        return _scale(self.sense * speed, (-sin, cos, 0.0 * cos))
+
+    def acceleration(self, t):
+        cos, sin, speed, rate = self._turn(t)
+        along = _scale(self.sense * rate, (-sin, cos, 0.0 * cos))
+        inward = _scale(-speed * speed / self.radius, (cos, sin, 0.0 * cos))
+        return _add(along, inward)
+
+
 def _value(x):
     return x.value if isinstance(x, Quantity) else x
 
@@ -268,24 +326,71 @@ def lienard_wiechert(q, path, x, t, c=LIGHT, k=None):
         _dot(now, now), x, f"at {t} s"
     )  # A11.43: R = 0 exactly where x is the charge's present place
     tr = retarded_time(path, x, t, c)
-    x = place
-    r = path.position(tr)
-    v = path.velocity(tr)
-    a = path.acceleration(tr)
+    d = _sub(place, path.position(tr))
+    _apart(_dot(d, d), x, f"at {t} s")  # A11.43
+    velocity_E, acceleration_E, n = field_terms(
+        q, path.position(tr), path.velocity(tr), path.acceleration(tr), place, c, k
+    )
+    E = _add(velocity_E, acceleration_E)
+    B = _scale(1.0 / c, _cross(n, E))
+    return E, B
+
+
+def field_terms(q, r, v, a, x, c=LIGHT, k=None):
+    """Lienard and Wiechert's two terms at x, from the charge's retarded place r, velocity v
+    and acceleration a (3-tuples, in either arithmetic), with n, the unit vector from r to x:
+
+        velocity term     k q (n - beta)(1 - beta^2) / (kappa^3 R^2),
+        acceleration term k q n x ((n - beta) x beta') / (kappa^3 R c).
+
+    The first is the field the charge carries with it, Coulomb's squashed by the motion,
+    falling as 1/R^2; the second is its light, falling as 1/R and zero unless the charge
+    accelerates. Each term's B is n x E / c. The caller has refused R = 0 (A11.43)."""
+    if k is None:
+        k = Quantity(K_RANGE[0], radius=K_RANGE[1])
     d = _sub(x, r)
-    R2 = _dot(d, d)
-    _apart(R2, x, f"at {t} s")  # A11.43
-    R = numbers.sqrt(R2)
+    R = numbers.sqrt(_dot(d, d))
     n = _scale(1.0 / R, d)
     beta = _scale(1.0 / c, v)
     accel = _scale(1.0 / c, a)
     kappa = 1.0 - _dot(n, beta)
     n_beta = _sub(n, beta)
-    near = _scale((1.0 - _dot(beta, beta)) / (kappa * kappa * kappa * R * R), n_beta)
-    far = _scale(1.0 / (kappa * kappa * kappa * R * c), _cross(n, _cross(n_beta, accel)))
-    E = _scale(k * q, _add(near, far))
-    B = _scale(1.0 / c, _cross(n, E))
-    return E, B
+    kqk3 = k * q / (kappa * kappa * kappa * R)
+    near = _scale(kqk3 * (1.0 - _dot(beta, beta)) / R, n_beta)
+    far = _scale(kqk3 / c, _cross(n, _cross(n_beta, accel)))
+    return near, far, n
+
+
+def retarded_time_estimate(path, x, t, c=LIGHT, guess=None):
+    """The retarded time at x and t as a float, an estimate for pictures: Newton's method on
+    g(t_r) = c (t - t_r) - |x - r(t_r)|, whose slope -c + n . v is below -(c - |v|) < 0, from
+    `guess` or from t - |x - r(t)| / c; bisection on the bracket of retarded_time where Newton
+    leaves it. Its root is unique below c (A11.43); the proven range is retarded_time's."""
+    path.check(c)
+    x = _three(x)
+    d0 = _sub(x, path.position(t))
+    reach = math.sqrt(_dot(d0, d0))
+    high, low = t, t - reach / (c - path.fastest) - 1e-30  # g(high) <= 0 <= g(low)
+    tr = t - reach / c if guess is None else min(max(guess, low), high)
+    for _ in range(40):
+        d = _sub(x, path.position(tr))
+        distance = math.sqrt(_dot(d, d))
+        g = c * (t - tr) - distance
+        if g > 0.0:
+            low = tr
+        else:
+            high = tr
+        if distance == 0.0:
+            return tr
+        slope = -c + _dot(d, path.velocity(tr)) / distance
+        step = g / slope
+        after = tr - step
+        if not low <= after <= high:
+            after = 0.5 * (low + high)
+        if abs(after - tr) <= 4.0 * math.ulp(abs(t) + reach / c):
+            return after
+        tr = after
+    return 0.5 * (low + high)
 
 
 def heaviside_field(q, present, velocity, x, c=LIGHT, k=None):
