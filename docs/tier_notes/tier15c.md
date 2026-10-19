@@ -153,8 +153,8 @@ D_s/D_ls gives the quadratic θ² − β θ − θ_E² = 0, with roots θ_± = �
 is positive for every β: every source has two images, one outside the ring (θ_+) and one inside, on the far side of the mass.
 
 The magnifications are the ratios of the image solid angle to the source's. With A = (u² + 2)/(2u√(u² + 4)): |μ_+| = A + 1/2,
-|μ_-| = A − 1/2, and the inside image has negative parity, μ_- = 1/2 − A. The total |μ_+| + |μ_-| = 2A =
-(u² + 2)/(u√(u² + 4)). Two limits: u → ∞ gives μ_+ → 1 and μ_- → 0; u → 0 gives a total of 1/u, the ring's divergence.
+|μ_-| = A − 1/2, and the inside image has negative parity, so its signed magnification is μ_- = 1/2 − A. The total |μ_+| + |μ_-| = 2A =
+(u² + 2)/(u√(u² + 4)). Two limits: u → ∞ gives μ_+ → 1 and the signed μ_- → 0; u → 0 gives a total of 1/u, the ring's divergence.
 
 The example: the Sun (GM from Tier 5's record, ±3σ) at D_l = 1 kpc, D_s = 2 kpc, D_ls = D_s − D_l = 1 kpc (exact in the
 definitions: 1 pc = 648000/π AU, AU exact).
@@ -165,8 +165,8 @@ definitions: 1 pc = 648000/π AU, AU exact).
 | θ_+ at u = 0.5 | +2.584481 mas (1.280776 θ_E) | ±1.1 × 10⁻¹⁰ relative |
 | θ_- at u = 0.5 | −1.575530 mas (−0.780776 θ_E) | ±1.1 × 10⁻¹⁰ relative |
 | image separation | 4.160011 mas | |
-| μ_+ at u = 0.5 | 1.591410 | exact to the float's rounding (u is exact) |
-| μ_- at u = 0.5 | −0.591410 | exact to the float's rounding |
+| signed μ_+ at u = 0.5 | 1.591410 | exact to the float's rounding (u is exact) |
+| signed μ_- at u = 0.5 | −0.591410 | exact to the float's rounding |
 | total \|μ\| at u = 0.5 | 2.182821 | exact to the float's rounding |
 
 The ranges are proven. θ_E rises with GM and D_ls and falls with D_l and D_s, so the corners of the input ranges bound
@@ -182,7 +182,7 @@ Assumptions (registered as A15c.5 to A15c.7, in `engine/tier15c_light/assumption
 
 The Einstein radius of the Sun at 1 kpc is near two milliarcseconds, so the first sign of a lens is a splitting of about 4 mas,
 a wide-field image at the scale of an astrometric instrument. The double quasar Q0957+561, the classic galaxy-scale case with
-a separation of 5.7″, is the next step's record: Walsh, Carswell and Weymann 1979 (Nature 279, 381), to read; its
+a separation near 6″ (the figure to read), is the next step's record: Walsh, Carswell and Weymann 1979 (Nature 279, 381), to read; its
 separation is not recorded in this tier until that paper is read.
 
 Named, unread: Einstein (1936, Science 84, 506) for the ring; Schneider, Ehlers and Falco (1992), Gravitational Lenses,

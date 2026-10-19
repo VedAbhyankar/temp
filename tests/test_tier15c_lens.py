@@ -7,7 +7,7 @@ beta = theta - theta_E²/theta, with theta_E² = (D_ls/D_s) delta(D_l), has two 
 
 The example is the Sun as a lens at D_l = 1 kpc, a source at D_s = 2 kpc, with D_ls = D_s - D_l (A15c.6). Its Einstein
 radius is about 2 milliarcseconds; the images at u = beta/theta_E = 0.5 lie at 1.281 and -0.781 theta_E, with
-magnifications 1.591 and -0.591.
+signed magnifications 1.591 and -0.591.
 """
 
 import pytest
