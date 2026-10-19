@@ -7,3 +7,5 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A19.1 | 19 | engine | A self-gravitating ideal gas in hydrostatic equilibrium, polytropic, radiation pressure bounded at the centre | - |
 | A19.2 | 19 | engine | Electron scattering is the only opacity: kappa = 0.2 (1 + X) cm^2/g, fully ionised | - |
 | A19.3 | 19 | engine | Hydrogen's levels are cut at n = 10 in the partition function, and the cut is refused above 2e-3 effect | - |
+| A19.4 | 19 | engine | A solar-type star burns a tenth of its hydrogen on the main sequence, within [0.07, 0.12] | - |
+| A19.5 | 19 | engine | Eddington's standard model: L = (1 - beta) L_Edd, with beta the gas share, and L in (0, L_Edd] | - |
