@@ -579,3 +579,4 @@ Written 2026-10-19. Still to read:
 | Okun's argument for the rest mass, at first hand | L. B. Okun, *Physics Today* 42, no. 6 (1989), 31–36 | cited for its thesis |
 | FitzGerald's contraction (1889) and Lorentz's (1892) | G. F. FitzGerald, *Science* 13 (1889), 390; H. A. Lorentz, *Verslagen* 1 (1892), 74 | named in Chapter 23 without citation |
 | The page of Alväger et al. that holds the speed of the pions' gamma rays | T. Alväger et al., *Physics Letters* 12 (1964), 260–262 | Chapter 23 cites p. 260, the record p. 261 |
+| 14e.3 Borexino's pp flux, (6.6 ± 0.7) × 10¹⁰ cm⁻² s⁻¹, and its stat and syst split | Borexino Collaboration, *Nature* 512, 383 (2014), doi:10.1038/nature13702 | UNVERIFIED: read from a 2015 slide summary; nature.com redirected to a login on 2026-10-19 |

@@ -281,8 +281,8 @@ The records: `simulation/datasets/solar_neutrinos.py` holds the Homestake rate, 
 read from the abstract; the neutral-current total is symmetrised to 0.62, a labelled estimate). Their least count is the
 printed digit, 0.01. The one measured pp flux is Borexino's, (6.6 ± 0.7) × 10¹⁰ cm⁻² s⁻¹ (Borexino Collaboration, Nature 512, 383 (2014),
 doi:10.1038/nature13702): its total uncertainty as a 2015 slide summary gives it, read by search; the paper's text was not read (the stat and syst split not read). Against the luminosity constraint's range, the midpoint 6.46 × 10¹⁰ with a
-rectangular standard uncertainty of 0.06 × 10¹⁰, the two differ by 0.2 standard uncertainties: they agree (the
-evidence row of PP_NEUTRINO_FLUX). The SNO and Homestake figures measure other fluxes and carry no verdict here. Bahcall's
+rectangular standard uncertainty of 0.06 × 10¹⁰ (the evidence row of PP_NEUTRINO_FLUX). The constraint counts every cycle's two neutrinos as pp neutrinos, as if every cycle ran through pp-I. In the standard solar model a pep, ⁷Be, ⁸B, hep or CNO neutrino stands in for one pp neutrino in its cycle, and their fluxes sum to 0.56 × 10¹⁰ cm⁻² s⁻¹ (Vinyoles et al. 2017, ApJ 835, 202, Table 6, B16-GS98: ⁷Be 4.93 × 10⁹, pep 1.44 × 10⁸, ¹³N 2.78 × 10⁸, ¹⁵O 2.05 × 10⁸, ⁸B 5.46 × 10⁶), 8.6 per cent of the constraint. That share is the model error of the constraint read as the pp flux, a sourced estimate carried beside the comparison (item 72): with Borexino's 0.70 × 10¹⁰ and the range's 0.06 × 10¹⁰ in quadrature, the combined standard uncertainty is 0.90 × 10¹⁰, and the two differ by 0.14 × 10¹⁰, 0.16 standard uncertainties: they agree. Borexino's figure is
+UNVERIFIED against the paper (docs/sources/TO_READ.md). The SNO and Homestake figures measure other fluxes and carry no verdict here. Bahcall's
 pp prediction was not read from its source in this build.
 
 The chain's presets are in the section below. Not built in this slice: an alternate universe with a stronger Coulomb

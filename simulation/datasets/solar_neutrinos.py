@@ -82,7 +82,7 @@ SOLAR_NEUTRINOS = Dataset(
             "0.7e14",
             FLUX,
             BOREXINO_SOURCE,
-            note="(6.6 ± 0.7) × 10¹⁰ cm⁻² s⁻¹ as the 2015 slide summary gives it, total uncertainty; least count "
+            note="UNVERIFIED against the paper: (6.6 ± 0.7) × 10¹⁰ cm⁻² s⁻¹ as the 2015 slide summary gives it, total uncertainty; least count "
             "0.1 × 10¹⁰; the stat and syst split not read",
         ),
     ],

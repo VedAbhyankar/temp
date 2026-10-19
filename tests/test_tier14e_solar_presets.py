@@ -106,15 +106,18 @@ def test_the_measured_fluxes_are_the_records_with_their_quadrature_totals():
     assert nc.sigma.value == pytest.approx(0.62e10, rel=1e-2)  # symmetrised, labelled
 
 
-def test_borexino_measures_the_pp_flux_and_agrees_with_the_luminosity_constraint_at_point_two_sigma():  # A14e.7
+def test_borexino_agrees_with_the_luminosity_constraint_with_the_other_branches_as_its_model_error():  # A14e.7
     borexino = SOLAR_NEUTRINOS.measurements["Borexino pp flux, cm^-2 s^-1"]
     assert borexino.value.value == pytest.approx(6.6e14, rel=1e-9)  # 6.6e10 cm⁻² s⁻¹ = 6.6e14 m⁻² s⁻¹
     assert borexino.sigma.value == pytest.approx(0.7e14, rel=1e-9)
-    [(_, prediction, combined)] = p.flux_evidence(None)
+    [(_, prediction, combined, model)] = p.flux_evidence(None)
     assert prediction.value == pytest.approx(6.46e14, rel=1e-3)
     assert combined.sigma.value == pytest.approx(0.7025e14, rel=2e-3)
-    separation = abs(prediction.value - borexino.value.value) / combined.sigma.value
-    assert separation == pytest.approx(0.20, abs=0.01)
+    # the pep, 7Be, 8B, hep and CNO fluxes of Vinyoles et al. (2017), Table 6, B16-GS98: 0.5568e10 cm⁻² s⁻¹
+    assert model.size.value == pytest.approx(0.5568e14, rel=1e-3) and model.basis == "sourced estimate"
+    both = math.hypot(combined.sigma.value, model.size.value)
+    separation = abs(prediction.value - borexino.value.value) / both
+    assert separation == pytest.approx(0.157, abs=0.005)
     assert separation < 3.0  # agree: the standard 3-sigma rule of DATA.md
 
 
@@ -125,7 +128,7 @@ def test_the_pp_flux_preset_carries_the_borexino_row():
 
 def test_the_luminosity_range_is_rectangular_and_combined_in_quadrature():  # A14e.8
     low, high = p.flux_range()
-    [(_, prediction, combined)] = p.flux_evidence(None)
+    [(_, prediction, combined, _model)] = p.flux_evidence(None)
     rectangular = (high - low) * 1.0e4 / (2.0 * math.sqrt(3.0))  # m⁻² s⁻¹
     measured = SOLAR_NEUTRINOS.measurements["Borexino pp flux, cm^-2 s^-1"]
     assert prediction.value == pytest.approx(0.5 * (low + high) * 1.0e4, rel=1e-9)  # the midpoint

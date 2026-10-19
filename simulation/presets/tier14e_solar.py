@@ -14,7 +14,8 @@ from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SEC
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier14e_nuclei import solar
-from simulation.data import Measurement
+from engine.tier0_kinematics_scalar.quantity import Quantity
+from simulation.data import Measurement, ModelError
 from simulation.datasets.solar_neutrinos import FLUX, SOLAR_NEUTRINOS
 from simulation.presets.preset import Preset
 
@@ -25,6 +26,14 @@ STANDARD_CENTRE_K = 15.696e6  # K: Bahcall, Pinsonneault and Basu (2001), Table 
 STANDARD_CENTRE_DENSITY = 1.527e5  # kg m⁻³: the same row, 152.7 g cm⁻³
 STANDARD_CENTRE_HYDROGEN = 0.3397  # X_c, the same row (0.340 in the text)
 ZERO_AGE_MU = solar.SOLAR_MU  # 0.6135
+# The standard solar model's neutrino fluxes other than pp, cm⁻² s⁻¹: N. Vinyoles et al., 'A new generation of standard
+# solar models', ApJ 835, 202 (2017), Table 6, column B16-GS98, read on 2026-10-19 (ar5iv.labs.arxiv.org/html/1611.09867).
+# Each pep, 7Be, 8B, hep or CNO neutrino stands in a cycle for one pp neutrino, so their sum is the share of the
+# luminosity constraint's flux that is not pp: the model error of the constraint read as the pp flux (item 72).
+SSM_OTHER_FLUXES = {
+    "pep": 1.44e8, "7Be": 4.93e9, "8B": 5.46e6, "hep": 7.98e3, "13N": 2.78e8, "15O": 2.05e8, "17F": 5.29e6,
+}
+SSM_OTHER_SOURCE = "Vinyoles et al. (2017), ApJ 835, 202, Table 6, B16-GS98: the pep, 7Be, 8B, hep and CNO fluxes, summed"
 CENTRE_MU = 0.8549  # μ_c, the standard model's centre (the same row's composition)
 
 
@@ -115,7 +124,9 @@ def flux_evidence(scene):
     )
     prediction = decimal(f"{midpoint:.9e}", FLUX)
     theory = "Luminosity constraint, the midpoint of the range from A14e.7 (neutrinos between 0 and the endpoint)"
-    return [(theory, prediction, combined)]
+    other = sum(SSM_OTHER_FLUXES.values()) * 1.0e4  # cm⁻² s⁻¹ → m⁻² s⁻¹: the non-pp share of the constraint
+    model = ModelError(Quantity(other, FLUX), "sourced estimate", SSM_OTHER_SOURCE)
+    return [(theory, prediction, combined, model)]
 
 
 TIER14E_SOLAR_PRESETS = [
@@ -146,7 +157,7 @@ TIER14E_SOLAR_PRESETS = [
         "The pp neutrino flux the Sun's photons require: 6.4 × 10¹⁰ per square centimetre per second",
         "Two pp neutrinos per cycle of four protons, and 26.73 MeV of photons per cycle: the Sun's photon power requires "
         "a pp neutrino flux at the Earth of 6.36 to 6.56 × 10¹⁰ cm⁻² s⁻¹. Borexino's measured pp flux, (6.6 ± 0.7) × 10¹⁰, "
-        "stands beside it: they agree at 0.2 standard uncertainties.",
+        "stands beside it: with the other branches' 8.6 per cent share carried as the model error, they agree at 0.16 standard uncertainties.",
         _calculator("pp", PROTON_KG),
         focus="pp",
         view="plane",

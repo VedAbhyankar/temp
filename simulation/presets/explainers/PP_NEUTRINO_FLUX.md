@@ -9,7 +9,7 @@ The photon power is L = 3.828 × 10²⁶ W, exact by the IAU 2015 definition. Pe
 Φ = 2 L / (Q_net) / (4π AU²) = 6.357 × 10¹⁰ cm⁻² s⁻¹, with the neutrinos taking no energy, and
 Φ = 2 L / (Q_net − 2 E_max) / (4π AU²) = 6.563 × 10¹⁰ cm⁻² s⁻¹, with each taking the endpoint.
 
-The astronomical unit is 1.495978707 × 10¹¹ m, exact (IAU 2012). The range is the neutrino energy's; it does not include the other branches' neutrinos (7Be, 8B, pep), which are not in the chain's pp count.
+The astronomical unit is 1.495978707 × 10¹¹ m, exact (IAU 2012). The range is the neutrino energy's; the other branches' neutrinos (⁷Be, ⁸B, pep, CNO) are carried below as its model error.
 
 The measured figures held beside it, in `simulation/datasets/solar_neutrinos.py`:
 
@@ -23,7 +23,7 @@ A calculator: a plane of two axes, one step of a second, stopped at one second. 
 
 ### What it shows
 
-The luminosity requires a pp neutrino flux of 6.36 to 6.56 × 10¹⁰ cm⁻² s⁻¹ at the Earth, with a spread of three per cent set by the neutrino energies alone. The one measured pp flux is Borexino's, (6.6 ± 0.7) × 10¹⁰ cm⁻² s⁻¹ (Borexino Collaboration 2014; its total uncertainty as a 2015 slide summary gives it, the stat and syst split not read). Its midpoint against the range's: the luminosity constraint's midpoint is 6.46 × 10¹⁰, with a standard uncertainty of the rectangular range, 0.06 × 10¹⁰ (half the width over √3). In quadrature with Borexino's 0.7 × 10¹⁰, the two differ by 0.14 × 10¹⁰, which is 0.2 standard uncertainties: they agree. The range, 6.36 to 6.56, lies within 0.04 × 10¹⁰ of Borexino's central value, and inside its 1σ band.
+The luminosity requires a pp neutrino flux of 6.36 to 6.56 × 10¹⁰ cm⁻² s⁻¹ at the Earth, with a spread of three per cent set by the neutrino energies alone. The one measured pp flux is Borexino's, (6.6 ± 0.7) × 10¹⁰ cm⁻² s⁻¹ (Borexino Collaboration 2014; its total uncertainty as a 2015 slide summary gives it, the stat and syst split not read). Its midpoint against the range's: the luminosity constraint's midpoint is 6.46 × 10¹⁰, with a standard uncertainty of the rectangular range, 0.06 × 10¹⁰ (half the width over √3). The constraint counts every cycle's two neutrinos as pp neutrinos, as if every cycle ran through pp-I. In the standard solar model a pep, ⁷Be, ⁸B, hep or CNO neutrino stands in for one pp neutrino in its cycle, and their fluxes sum to 0.56 × 10¹⁰ cm⁻² s⁻¹ (Vinyoles et al. 2017, ApJ 835, 202, Table 6, B16-GS98: ⁷Be 4.93 × 10⁹, pep 1.44 × 10⁸, ¹³N 2.78 × 10⁸, ¹⁵O 2.05 × 10⁸, ⁸B 5.46 × 10⁶), 8.6 per cent of the constraint. That share is the model error of the constraint read as the pp flux, a sourced estimate carried beside the comparison (item 72): with Borexino's 0.70 × 10¹⁰ and the range's 0.06 × 10¹⁰ in quadrature, the combined standard uncertainty is 0.90 × 10¹⁰, and the two differ by 0.14 × 10¹⁰, 0.16 standard uncertainties: they agree. Borexino's figure is UNVERIFIED against the paper: it is read from a slide summary, and the paper is to read. The range, 6.36 to 6.56, lies within 0.04 × 10¹⁰ of Borexino's central value, and inside its 1σ band.
 
 SNO's charged-current reaction has a kinetic-energy threshold of 5 MeV, so it counts the 8B neutrinos, whose flux in the record is about 10⁻⁴ of the pp flux; SNO's figures measure other fluxes and carry no verdict here. Homestake's chlorine capture needs neutrinos above its own threshold, which lies above the pp endpoint of 0.42 MeV (the threshold's value is not read in this build).
 
