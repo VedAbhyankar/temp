@@ -1,7 +1,7 @@
 """The hydrogen molecular ion H2+: the exact Born-Oppenheimer values the LCAO of Tier 14b.5 is compared with, and the
 measured dissociation energy, each with its source and least count (docs/DATA.md).
 
-Every figure here was read from the page cited, on 2026-10-20, at the page of Alicante's course notes on molecular
+A secondary source: no figure here was read in Wind's or Johnson's paper. Every figure here was read from the page cited, on 2026-10-20, at the page of Alicante's course notes on molecular
 physics (node 11 of temas-7-9, Spanish course "Quimica cuantica", web.ua.es), which quotes H. Wind, J. Chem. Phys. 42, 2371
 (1965), and V. A. Johnson, Phys. Rev. 60, 373 (1941). The page gives no standard uncertainty for the calculated values;
 the least count held is the last printed digit, the honest bound the source allows, and it is recorded as such.
@@ -14,14 +14,14 @@ the calculated one, the Born-Oppenheimer value of the same calculation as the bo
 from simulation.data import Source
 
 WIND_1965 = Source(
-    "H. Wind, 'Electronic energy levels of H2+', J. Chem. Phys. 42, 2371 (1965), as quoted in the course notes of "
+    "H. Wind, 'Electronic energy levels of H2+', J. Chem. Phys. 42, 2371 (1965), secondary: as quoted in the course notes of "
     "web.ua.es (Quimica cuantica, temas 7-9, node 11), read 2026-10-20",
     where="the table of the calculated R_e and D_e of H2+, 7 decimal places of R_e as printed",
     url="https://web.ua.es/en/cuantica/docencia/qce/temas-7-9/node11.htm",
 )
 
 JOHNSON_1941 = Source(
-    "V. A. Johnson, Phys. Rev. 60, 373 (1941), as quoted in the same page, read 2026-10-20",
+    "V. A. Johnson, Phys. Rev. 60, 373 (1941), secondary: as quoted in the same page, read 2026-10-20",
     where="the electronic energy at equilibrium, -132132 +- 10 cm^-1",
     url="https://web.ua.es/en/cuantica/docencia/qce/temas-7-9/node11.htm",
 )

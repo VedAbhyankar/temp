@@ -16,7 +16,7 @@ The scene holds one body at rest, H2+, and stops after one second. The energy cu
 
 The minimum of the LCAO energy: R_e = 2.4928305 a0, E = -0.5648310 hartree, and the dissociation energy D_e = -1/2 - E = 0.0648310 hartree = 1.764141 eV.
 
-The calculated values of Wind (1965), as quoted: R_e = 1.9975 a0 and D_e = 0.1021 hartree = 2.778 eV.
+The calculated values of Wind (1965), as quoted by a secondary source, a course page whose own two D_e figures differ (0.1021 and 0.10262 hartree), and not read in Wind's paper: R_e = 1.9975 a0 and D_e = 0.1021 hartree = 2.778 eV.
 
 The model error, the LCAO minus the calculated values: the separation is 0.4953 a0 too large (24.8 per cent), and the dissociation energy is 0.0373 hartree too small, -1.014 eV (36.5 per cent). The gap is the single-exponent model's error: each 1s orbital has its exponent fixed at 1. The variable exponent is the first freedom the model omits; its size is not computed here, and the model error above is the whole gap against the calculated values.
 
