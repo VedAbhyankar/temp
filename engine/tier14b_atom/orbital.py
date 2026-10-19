@@ -94,7 +94,12 @@ class Orbital:
         if r < 0.0:
             raise ValueError(f"a radius is not negative, not {r!r} (A14b.10)")
         if r < self.h:
-            return (self.u[1] / self.h) * (r / self.h) ** self.l
+            # below the first point: for l > 0 the leading power R = c r^l (A14b.10); for l = 0, R = c + c2 r, with c
+            # extrapolated linearly from R(h) and R(2h), so R(0) = 2 R(h) - R(2h), which is second order in h
+            if self.l > 0:
+                return (self.u[1] / self.h) * (r / self.h) ** self.l
+            r0 = 2.0 * (self.u[1] / self.h) - self.u[2] / (2.0 * self.h)
+            return r0 + (self.u[1] / self.h - r0) * (r / self.h)
         return self.u_at(r) / r
 
     def mean_radius(self):
@@ -125,3 +130,32 @@ def eigenfunction(n, l, h=H, r_max=None):
 def wave_function(orbital, m, r, theta, phi):
     """psi_nlm(r, theta, phi) = R_nl(r) Y_lm(theta, phi) as a Python complex number (A14b.5, A14b.8)."""
     return orbital.radial(r) * harmonic_value(orbital.l, m, theta, phi)
+
+
+def product_quadrature(o, m, n_theta=4, n_phi=8):
+    """The norm and <r> of psi_nlm (m given) by the product rule of A14b.9 on the sphere and Simpson's rule on the grid
+    (A14b.10, A14b.11): norm = int |psi|^2 dV and mean_r = int |psi|^2 r dV, with |psi|^2 dV = u^2 dr |Y|^2 dOmega.
+
+    The angular sum is over sphere_quadrature(n_theta, n_phi) (weights summing to 4 pi), the radial sums are Simpson's
+    rule on u. Returns (norm, mean_r), both as floats. The radial Simpson sums are the grid's own (A14b.10), so their
+    error is the Richardson estimate of simpson_error below; the angular rule is exact in exact arithmetic
+    for l <= 3 (A14b.9).
+    """
+    from engine.tier14b_atom.angular import sphere_quadrature
+
+    points = sphere_quadrature(n_theta, n_phi)
+    angular_norm = sum(w * abs(harmonic_value(o.l, m, theta, phi)) ** 2 for theta, phi, w in points)
+    radial_norm = _simpson([x * x for x in o.u], o.h)
+    radial_first = _simpson([x * x * j * o.h for j, x in enumerate(o.u)], o.h)
+    return angular_norm * radial_norm, angular_norm * radial_first
+
+
+def simpson_error(value_h, value_half):
+    """The Richardson estimate of the error of the coarse value, at step h, from its value at h and at h/2 (A14b.11).
+
+    Simpson's remainder is proportional to h^4 for a smooth integrand (-(b-a) h^4 f''''/180). With I the exact value,
+    V_h - I = 16 e and V_{h/2} - I = e, so e = (V_h - V_{h/2}) / 15, and the coarse value's error is 16 e = (16/15)
+    |V_h - V_{h/2}|. This is an estimate, labelled as one: it holds in the asymptotic range of the step, which the tests
+    check against the exact 5 a0 and 3/2 a0 (the 2p and 1s checks of the notes).
+    """
+    return 16.0 * abs(value_h - value_half) / 15.0
