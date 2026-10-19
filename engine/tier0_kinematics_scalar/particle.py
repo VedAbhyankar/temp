@@ -65,7 +65,7 @@ class Particle1D:
         a is held through the step (A0.15). The step reads x, v, a and dt alone (A0.3, A0.4).
         dt comes from the one clock and must be surely positive (A0.1, A0.17).
         """
-        require(dt, SECOND, "a time step dt")
+        require(dt, SECOND, "a time step dt")  # A0.2: the step is the one discreteness; its error is declared
         enforce("A0.17", decide(dt, ">", Quantity(0.0, SECOND)),  # A0.17: dt surely positive
                 f"time only steps forward: dt must be surely positive, not {dt!r}", ValueError, lift=INPUT)  # fmt: skip
         truncation = 0.5 * abs(self._a) * dt * dt  # A0.16: Euler's error this step, a held (A0.15)

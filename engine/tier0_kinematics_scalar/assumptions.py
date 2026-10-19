@@ -52,9 +52,18 @@ ASSUMPTIONS = (
     Assumption(
         "A0.2",
         "Space and time are continuous (spec A6)",
-        "Positions, velocities, accelerations and times are finite real numbers; the one discreteness is the time step chosen to compute with.",
-        [f"{_QUANTITY}.Quantity.__init__", f"{_QUANTITY}._make"],
-        [f"{_ARITHMETIC}test_space_and_time_hold_no_infinite_or_undefined_values"],
+        "Positions, velocities, accelerations and times are finite real numbers. The one "
+        "discreteness is the time step dt chosen to compute with, a passage from the continuous "
+        "motion with its model error declared at each step: for a particle with a constant a, "
+        "the step's error is |a| dt^2 / 2 (A0.16), with criterion |a| dt^2 / (2 L) against the "
+        "length L the answer is read in; for the rate law, u = |k dt| below 1/2 and the error "
+        "|x| u^2 / (2 (1 - u)) (A0.45). The float's rounding and the register's cut are the "
+        "other passages (A0.8, A0.44), each with its bound (docs/tier_notes/tier0.md, "
+        "Passages from the discrete to the continuous).",
+        [f"{_QUANTITY}.Quantity.__init__", f"{_QUANTITY}._make",
+         f"{_PARTICLE}.step", f"{_ENGINE}.rate_law.RateParticle1D.step"],  # fmt: skip
+        [f"{_ARITHMETIC}test_space_and_time_hold_no_infinite_or_undefined_values",
+         "tests/test_tier0_assumptions.py::test_a0_2_names_both_steps_and_the_passages_table"],  # fmt: skip
     ),
     Assumption(
         "A0.3",

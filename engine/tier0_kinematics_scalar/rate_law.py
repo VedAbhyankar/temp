@@ -104,7 +104,7 @@ class RateParticle1D:
         The exact step multiplies x by e^(k dt); e^w - 1 - w is at most w^2 / (2 (1 - |w|)) for
         every real w with |w| < 1, so u is |w| = |k| |dt|, whichever the sign of dt (A0.17).
         """
-        require(dt, SECOND, "a time step dt")
+        require(dt, SECOND, "a time step dt")  # A0.2: the step is the one discreteness; its error is declared
         enforce("A0.17", decide(dt, ">", Quantity(0.0, SECOND)),  # A0.17: dt surely positive
                 f"time only steps forward: dt must be surely positive, not {dt!r}", ValueError, lift=INPUT)  # fmt: skip
         u = abs(self._rate) * abs(dt)  # A0.45 with A0.17's proof: |w| = |k dt|, either sign of dt
