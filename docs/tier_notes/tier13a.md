@@ -377,11 +377,11 @@ The divergence left after the projection is exactly the residual, D(u* − Gp) =
 bounds the divergence by $10^{-12}$ s⁻¹. The pressure error has its own bound. With r the residual,
 
 $$
-\|e\|_2 \le \|r\|_2 / \lambda_1,
+\lVert e\rVert_2 \le \lVert r\rVert_2 / \lambda_1,
 $$
 
 where $\lambda_1 = \sin^2(2\pi/n) / h^2$ is the least nonzero eigenvalue of −L, and
-$\|r\|_2 \le n \cdot 10^{-12}$. For $n = 32$, $\lambda_1 = 0.987$ and the pressure is within $3.2 \times 10^{-11}$ of a solution, modulo
+$\lVert r\rVert_2 \le n \cdot 10^{-12}$. For $n = 32$, $\lambda_1 = 0.987$ and the pressure is within $3.2 \times 10^{-11}$ of a solution, modulo
 the null space, which the velocity does not feel. The error in the corrected velocity is not bounded
 here.
 
@@ -389,9 +389,9 @@ here.
 
 | quantity | value |
 |---|---|
-| $\max$ \|$\nabla\cdot u$\| of the Taylor–Green vortex at the start | $2.8 \times 10^{-15}$ s⁻¹ |
+| $\max\,\lvert\nabla\cdot u\rvert$ of the Taylor–Green vortex at the start | $2.8 \times 10^{-15}$ s⁻¹ |
 | after one upwind self-advection step, $C = 1/2$ | 0.190 s⁻¹ |
-| continuum estimate $\mathrm{dt} \max$ \|tr A²\| | 0.196 s⁻¹ |
+| continuum estimate $\mathrm{dt} \max\,\lvert\mathrm{tr}\,A^2\rvert$ | 0.196 s⁻¹ |
 | after the projection | $9.4 \times 10^{-13}$ s⁻¹ |
 | Gauss–Seidel sweeps to the $10^{-12}$ tolerance | 288 |
 | asymptotic estimate of sweeps from 0.190 s⁻¹ at $\rho$_GS | 335 |
