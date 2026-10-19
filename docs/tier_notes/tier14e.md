@@ -230,6 +230,60 @@ formation; the size of the hindrance for ²¹⁰Po is not taken from their paper
 - E. H. Lieb, "Thomas–Fermi and related theories of atoms and molecules", Reviews of Modern Physics
   53, 603 (1981), doi:10.1103/RevModPhys.53.603 (confirmed on Crossref). The Thomas–Fermi estimate of
   the electron binding, the leading term of an asymptotic series and no bound on it (audit D14).
+- Adelberger, E. G. et al., "Solar fusion cross sections II: the pp chain and CNO cycles", Reviews of Modern Physics
+  83, 195 (2011), arXiv:1004.2318: S₁₁(0) = (4.01 ± 0.04) × 10⁻²² keV b (Table 1), S'/S = (11.2 ± 0.1) MeV⁻¹ (Eq. 19),
+  read from the HTML version, section III.
+- Bahcall, J. N., Pinsonneault, M. H. and Basu, S., The Astrophysical Journal 555, 990 (2001), arXiv:astro-ph/0010346,
+  Table 5, row "Standard": the centre (T_c, ρ_c, X_c) and the zero-age composition (also in the dataset SUN).
+- Gamow, G., "Zur Quantentheorie des Atomkernes", Zeitschrift für Physik 51, 204 (1928), doi:10.1007/BF01343196: the
+  tunnelling factor, as in Tier 14e.1.
+- Cleveland, B. T. et al., The Astrophysical Journal 496, 505 (1998), doi:10.1086/305343: the Homestake rate, read from
+  the abstract.
+- SNO Collaboration, arXiv:nucl-ex/0204008 (2002): the 8B fluxes, read from the abstract (the journal reference is not
+  read in this build).
+- Named, unread in this build: Rolfs and Rodney, Cauldrons in the Cosmos (1988), for the Gamow-peak width; Bahcall and
+  Ulrich (1988), for the luminosity constraint.
+
+## The Sun's proton–proton chain (14e.3)
+
+A tunnelling rate for one pair of protons is not an energy per second for a star. The Sun shines at L = 3.828 × 10²⁶ W
+(IAU 2015, exact), and the question is whether the centre burns hydrogen fast enough. Four steps answer it. The Gamow
+peak: E_G = 2 μc² (π α Z₁ Z₂)² = 493.1 keV for pp, with μc² = m_p/2, and at the standard model's centre (T_c = 15.696
+× 10⁶ K, Bahcall, Pinsonneault and Basu 2001, Table 5) the peak is E₀ = (kT/2)^(2/3) E_G^(1/3) = 6.087 keV, width
+Δ = (4/√3)(E₀ kT)^(1/2) = 6.63 keV. The reactivity: <σv> = (8/(πμ))^(1/2) (kT)^(−3/2) ∫ S(E) exp(−E/kT − √(E_G/E)) dE,
+which is 1.595 × 10⁻⁴³ cm³ s⁻¹, with S(E) = S₀ (1 + (S'/S) E), S₀ = (4.01 ± 0.04) × 10⁻²² keV b and S'/S = (11.2 ± 0.1)
+MeV⁻¹ (Adelberger et al. 2011, Table 1 and Eq. 19). The energy: the chain releases 26.731 MeV per four protons, from the
+atomic masses (4m_p − m_α + 2m_e), in two pp fusions, so 13.366 MeV per fusion before its neutrino, and the rate per unit
+mass is ε = ½ (Xρ/m_p)² <σv> Q_f / ρ. At the centre (X = 0.3397, ρ = 1.527 × 10⁵ kg m⁻³) this is 10.75 erg g⁻¹ s⁻¹,
+against the Sun's mean 1.93. The luminosity: the integral of ε over an n = 3 polytrope of the Sun's mass and radius, at
+the zero-age μ = 0.6135 (Tier 14d's Lane–Emden solution, ξ₁ = 6.896849, ω₃ = 2.018236), gives 1.7035 × 10²⁶ W, 0.4450
+of L_sun, and 1.8527 at the centre's μ_c = 0.8549. The Sun's luminosity is reached at μ = 0.7370, a centre at
+1.4447 × 10⁷ K. The neutrinos: the photon power of L_sun requires a pp neutrino flux at the Earth between 6.36 and 6.56
+× 10¹⁰ cm⁻² s⁻¹ (two per cycle, each neutrino between 0 and the endpoint 0.4202 MeV, from the masses).
+
+The ranges: the S₀ uncertainty moves the reactivity by ±1.0 per cent, the slope's by 0.07 per cent; the first omitted term
+of the S-factor, (S'/S)² E², is carried as the model error, +0.69 per cent (A14e.6). The Simpson sums on N and 2N
+intervals agree to 1.2 × 10⁻¹³ relative, and the luminosity's quadrature to 6 × 10⁻¹⁴ (Richardson's estimates, A14e.6
+and A14e.7). The centre's energy rate is 10.65 to 10.83 erg g⁻¹ s⁻¹; the luminosity 0.441 to 0.448 L_sun, and the
+photon power 0.431 L_sun at the lower end.
+
+The model's disagreement with the Sun is stated in full. The polytrope's centre is at 1.2026 × 10⁷ K, against the
+standard model's 1.5696 × 10⁷ K; the luminosity's slope in μ, d ln L / d ln μ = 4.30, then gives about 1.4 L_sun at the
+standard model's temperature (a sensitivity estimate, no model run). So the factor of 2.2 by which the polytrope
+falls short is mostly the polytrope's centre temperature; the rate law is sound: the rate at the standard centre is 5.6 times
+the Sun's mean.
+
+The records: `simulation/datasets/solar_neutrinos.py` holds the Homestake rate, 2.56 ± 0.16 (stat) ± 0.16 (syst) SNU
+(Cleveland et al. 1998, doi:10.1086/305343; total 0.226 SNU), and SNO's 8B fluxes, the charged-current 1.76 ± 0.05 ±
+0.09 × 10⁶ cm⁻² s⁻¹ and the neutral-current 5.09 (+0.44, −0.43) (+0.46, −0.43) × 10⁶ cm⁻² s⁻¹ (arXiv:nucl-ex/0204008,
+read from the abstract; the neutral-current total is symmetrised to 0.62, a labelled estimate). Their least count is the
+printed digit, 0.01. No prediction of the standard model's pp flux or Homestake rate is held: Bahcall's values were not
+read from their sources in this build. The SNO and Homestake figures measure other fluxes than the pp flux, so no verdict
+is given on the pp range.
+
+The chain's presets are in the section below. Not built in this slice: an alternate universe with a stronger Coulomb
+barrier (it needs its own charges and S-factor, which are not on record), and a breakdown preset (a centre whose peak lies above
+30 keV is refused by the solver, so no scene could be built there).
 
 ## Presets
 
@@ -237,11 +291,14 @@ The two calculators of this tier set no body moving; their readings are the numb
 
 - [Binding energy per nucleon: the AME 2020 curve beside the fitted formula](preset:BINDING_ENERGY_CURVE)
 - [Alpha decay by tunnelling: 24 decades of half-life](preset:ALPHA_DECAY_GAMOW)
+- [The pp reaction at the Sun's centre: the Gamow peak at 6.09 keV and the energy rate](preset:PP_CHAIN_GAMOW_PEAK)
+- [The Sun's luminosity from an n = 3 core: 0.45 of it at the zero-age composition](preset:SOLAR_CORE_LUMINOSITY)
+- [The pp neutrino flux the Sun's photons require: 6.4 × 10¹⁰ per square centimetre per second](preset:PP_NEUTRINO_FLUX)
 
 The trigger's test is `tests/test_tier14e_trigger.py`; the formula's is `tests/test_tier14e_semf.py`;
 the alpha decay's is `tests/test_tier14e_alpha.py`.
 
 ## Not in this tier
 
-Tier 14e's plan also names the Sun's proton–proton chain, the decay chains, and the luminosity and
-neutrino flux. None of them is built here: this tier is the nucleus's binding and its alpha decay.
+Tier 14e's plan also names the decay chains (14e.2) and the reaction network's rates. The decay chains are not on
+this branch; the Sun's proton–proton chain is built above (14e.3).
