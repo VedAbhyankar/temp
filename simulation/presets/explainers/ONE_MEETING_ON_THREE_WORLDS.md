@@ -22,11 +22,13 @@ Two bodies that share an acceleration move uniformly relative to each other: the
 
 ### Try
 
-Throw the ball on Jupiter at 10 m/s: the pair meets at 2 s, but by then the dropped ball has fallen through the ground, and so has the meeting, at 20 − 12.395 × 4 = −29.58 m: the ground at 0 m stops nothing (A0.31). Give the Moon's dropped ball the Earth's acceleration: the pair no longer shares one, their gap is 20 − 20t − 4.1t² metres, and the meeting moves to its positive root, 0.8514 s.
+Throw the ball on Jupiter at 10 m/s: the pair meets at 2 s, but by then the dropped ball has fallen through the ground, and so has the meeting, at 20 − 12.395 × 4 = −29.58 m: the ground at 0 m stops nothing (A0.31). Give the Moon's dropped ball the Earth's acceleration: the pair no longer shares one, their gap is 20 − 20t − 4.0979t² metres, ½ × (9.82 − 1.62422) = 4.0979 m/s², and the meeting moves to its positive root, 0.85146 s.
 
 ### Build it yourself
 
 ```python
+from simulation.uniform_field import surface_pull, uniform_field_model_error
+
 scene.set_step_size(decimal("0.001", SECOND))
 scene.carry_model_error(
     "the uniform field over the Earth's fall",
