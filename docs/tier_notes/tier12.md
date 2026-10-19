@@ -18,7 +18,7 @@ $$
 $$
 
 
-They meet only if they close (b < 0) and the discriminant $D = b^2 - |\Delta v|^2 c$ is positive. The earlier root is t = (−b − √D)/|Δv|². For two discs a hair's breadth apart, −b and √D agree to many digits, and their difference loses them. Multiplying above and below by (−b + √D) gives the same root as
+They meet only if they close (b < 0) and the discriminant $D = b^2 - |\Delta v|^2 c$ is positive. The earlier root is t = (−b − $\sqrt{D}$)/|Δv|². For two discs a hair's breadth apart, −b and $\sqrt{D}$ agree to many digits, and their difference loses them. Multiplying above and below by (−b + $\sqrt{D}$) gives the same root as
 
 
 $$
@@ -28,7 +28,7 @@ $$
 
 a sum of two positive numbers, which keeps its digits (A12.3). The engine computes every such moment with Tier 0's ranges, and decides "meets" or "misses" only where the ranges decide it (A12.4). Two argon-like discs 10 nm apart, closing head on at 600 m/s, meet when 9.66 nm has closed: at 16.1 ps, inside the range the gas proves.
 
-At each meeting the discs leave by Tier 4's elastic collision along their line of centres, the very function (A12.3). The gas keeps every disc's next event in a heap, earliest first, and finds neighbours in a grid of cells at least a diameter wide, each crossing of a cell's edge an event of its own (A12.14). Every number the gas carries has a range, and a meeting magnifies it. An error $\delta$ in a disc's place shifts the point where it strikes its partner, and turns the line of centres by about $\delta/\sigma$, $\sigma$ the sum of the two radii. The relative velocity is reflected in the line of centres, so it turns by twice that, $2\delta/\sigma$, and over the next free flight $\ell$ the pair's relative place moves by about $2\ell \delta/\sigma$. With $\ell$ at the mean free path $\lambda = 1$/(2√$2 n \sigma$), a meeting multiplies the error by about $2\lambda/\sigma$, the free path over the radius, 27.8 at a packing of
+At each meeting the discs leave by Tier 4's elastic collision along their line of centres, the very function (A12.3). The gas keeps every disc's next event in a heap, earliest first, and finds neighbours in a grid of cells at least a diameter wide, each crossing of a cell's edge an event of its own (A12.14). Every number the gas carries has a range, and a meeting magnifies it. An error $\delta$ in a disc's place shifts the point where it strikes its partner, and turns the line of centres by about $\delta/\sigma$, $\sigma$ the sum of the two radii. The relative velocity is reflected in the line of centres, so it turns by twice that, $2\delta/\sigma$, and over the next free flight $\ell$ the pair's relative place moves by about $2\ell \delta/\sigma$. With $\ell$ at the mean free path $\lambda = 1$/(2$\sqrt{2} n \sigma$), a meeting multiplies the error by about $2\lambda/\sigma$, the free path over the radius, 27.8 at a packing of
 
 $$
 0.02 (\lambda = 4.72 \mathrm{nm}, \sigma = 0.34 \mathrm{nm}).
@@ -72,7 +72,7 @@ A fault in the code: a packing fraction on the wrong area, a wall's impulse coun
 
 Henderson's model error (A12.19). The virial series of hard discs is known to its tenth coefficient and estimated to its eighteenth (N. Clisby and B. M. McCoy, 2006, as tabulated by J. Tian, Y. Gui and A. Mulero, 2016, arXiv:1606.07180). Summed, with the coefficients past $B_{18}$ continued along their line, it gives the size of Henderson's error, an estimate: 0.001% at $\eta$ 0.05, 0.003% at 0.2, 0.14% at 0.4, 0.21% at 0.43 and 0.46% at 0.5. J. Kolafa and M. Rottner simulated 4000 to 50000 discs in periodic boxes (Mol. Phys. 104, 3435, 2006); an equation of state built on the eighteen coefficients meets their Z to $1.7 \times 10^{-3}$ % on average at reduced densities 0.4 to 0.75, $\eta$ 0.31 to 0.59 (Tian, Gui and Mulero). Henderson's error is too small by a factor of 40 or more.
 
-Finite N in a box without walls. Kolafa and Rottner correct their periodic runs for the size of the system, an effect of order 1/N. The gap measured here scales otherwise: at $\eta$ 0.4 of the box the share of discs missing from the middle is $0.0889 \pm 0.0060$ with 100 discs and $0.0424 \pm 0.0031$ with 400, a ratio of $2.1 \pm 0.2$, where 1/N gives 4 and the walls' length against the area, 1/√N, gives 2.
+Finite N in a box without walls. Kolafa and Rottner correct their periodic runs for the size of the system, an effect of order 1/N. The gap measured here scales otherwise: at $\eta$ 0.4 of the box the share of discs missing from the middle is $0.0889 \pm 0.0060$ with 100 discs and $0.0424 \pm 0.0031$ with 400, a ratio of $2.1 \pm 0.2$, where 1/N gives 4 and the walls' length against the area, 1/$\sqrt{N}$, gives 2.
 
 The walls themselves. A disc at height z above the plane its centres reach has, on the wall's side, a cap of its excluded disc (radius $\sigma$) where no other centre can stand, so its neighbours strike it more often from the side away from the wall, and the density near the wall rises. To first order in the density it is $\rho$ (1 + ρ A_out(z)), A_out(z) the cap's area; at the wall, $z = 0$, the cap is half the excluded disc and the density is $\rho (1 + 2\eta)$, which by the contact theorem $P = k T \rho$(contact) (D. Henderson, L. Blum and J. L. Lebowitz, 1979) gives back $Z = 1 + 2\eta$. The excess the wall holds per metre is
 
@@ -90,7 +90,7 @@ s = (2/3) \rho \sigma^3 \Sigma 2/L'_k = (32 / 3\pi) \eta \sigma / L' \text{in} a
 $$
 
 
-with L' the side the centres reach (A12.35). The share is of order $\eta \sigma/L'$, and $\sigma/L' \propto 1$/√N: the walls' length against the area. A Z read on N/V then reads $(1 - s) Z(\eta (1 - s))$, below Henderson's Z at N/V by roughly $s (1 + d \ln Z/d \ln \eta)$.
+with L' the side the centres reach (A12.35). The share is of order $\eta \sigma/L'$, and $\sigma/L' \propto 1$/$\sqrt{N}$: the walls' length against the area. A Z read on N/V then reads $(1 - s) Z(\eta (1 - s))$, below Henderson's Z at N/V by roughly $s (1 + d \ln Z/d \ln \eta)$.
 
 Runs at four packings and two counts settle it. Each counts the centres in the middle of the box, four diameters in from each wall, every 0.1 to 4 ps, and block-averages the count (A12.6). Columns: $\eta$ on N/L'²; Z on N/V with its standard error, against Henderson's Z there; s to first order against the share the middle's count measures; the middle's packing; $P/(\rho k T)$ at the middle's density, its error joining the pressure's and the density's through $Z + \eta Z'$, against Henderson's there.
 
@@ -132,7 +132,7 @@ Miller and Kusch measured the speeds of thallium atoms leaving an oven through a
 
 ### Miller and Kusch's beam, 1955
 
-The figure of 1955 shows the intensity of a thallium beam against speed behind the selector, two runs, 97 and 99, against a reduced velocity V whose maximum sits at 1.0, read here as the speed in units of the speed of the intensity maximum (the paper's definition is unread), and the intensity scaled to 20 at $V = 1$. The paper (R. C. Miller and P. Kusch, *Phys. Rev.* 99, 1314 (1955)) could not be read; the points are digitised from a scan of its figure in a secondary source (P. J. Llanos, J. K. Miller and G. R. Hintz, arXiv:1312.0166, Figure 6, top): 24 circles for run 99 and 27 triangles for run 97, read at the pixels of the scan with the axes calibrated on the printed grid. The reading error is a stated maximum, 0.010 in V and 0.10 in intensity (3 pixels), so $\sigma = a$/√3. The copy read has no error bars; the sigma of each point is the scatter of the 51 about a smooth curve (a polynomial of degree 6 in V − 1, $s = 0.198$ with 44 degrees of freedom) with the reading error added in quadrature, from 0.21 to 0.32. A sigma found from scatter tests no model fitted to the same points; the smooth curve is no theory of the beam, so the beam's curves can be tested against it (docs/DATA.md, rule 3). The oven temperatures, the slit and rotor dimensions and the paper's own error bars are unread and left out (docs/sources/TO_READ.md); the figures of 870 K and 944 K the plan carried are unverified.
+The figure of 1955 shows the intensity of a thallium beam against speed behind the selector, two runs, 97 and 99, against a reduced velocity V whose maximum sits at 1.0, read here as the speed in units of the speed of the intensity maximum (the paper's definition is unread), and the intensity scaled to 20 at $V = 1$. The paper (R. C. Miller and P. Kusch, *Phys. Rev.* 99, 1314 (1955)) could not be read; the points are digitised from a scan of its figure in a secondary source (P. J. Llanos, J. K. Miller and G. R. Hintz, arXiv:1312.0166, Figure 6, top): 24 circles for run 99 and 27 triangles for run 97, read at the pixels of the scan with the axes calibrated on the printed grid. The reading error is a stated maximum, 0.010 in V and 0.10 in intensity (3 pixels), so $\sigma = a$/$\sqrt{3}$. The copy read has no error bars; the sigma of each point is the scatter of the 51 about a smooth curve (a polynomial of degree 6 in V − 1, $s = 0.198$ with 44 degrees of freedom) with the reading error added in quadrature, from 0.21 to 0.32. A sigma found from scatter tests no model fitted to the same points; the smooth curve is no theory of the beam, so the beam's curves can be tested against it (docs/DATA.md, rule 3). The oven temperatures, the slit and rotor dimensions and the paper's own error bars are unread and left out (docs/sources/TO_READ.md); the figures of 870 K and 944 K the plan carried are unverified.
 
 The selector passes a window of speeds that widens as the speed it selects, a constant fractional resolution (A12.39). The atoms through a slit narrower than the free path carry the flux, $v^3 e^{(-m v^2/2\mathrm{kT})}$; the selector adds a factor of v. In units of the maximum the temperature leaves the formula, and the curve behind the selector is
 
@@ -289,9 +289,9 @@ At the start the full solid reads 0.727 and the empty one 0.189; at the peak bot
 
 ### Ehrenfest's urns: the tendency and its spread
 
-[Ehrenfest's urns empty one into the other](preset:EHRENFEST_URNS): 100 numbered balls in urn A, each tick one drawn at random changes urn. The mean count obeys $\langle n(t)\rangle = 50 + 50$ (1 − 2/N)^t, since a ball is drawn from the fuller urn more often; the run reads 81 at tick 25 beside the curve's 80.2, and settles about 50 with a spread of 4.60, beside the binomial's √$N/2 = 5$. Its entropy $\ln$ C(100, n) rises from 0 toward 66.78.
+[Ehrenfest's urns empty one into the other](preset:EHRENFEST_URNS): 100 numbered balls in urn A, each tick one drawn at random changes urn. The mean count obeys $\langle n(t)\rangle = 50 + 50$ (1 − 2/N)^t, since a ball is drawn from the fuller urn more often; the run reads 81 at tick 25 beside the curve's 80.2, and settles about 50 with a spread of 4.60, beside the binomial's $\sqrt{N}/2 = 5$. Its entropy $\ln$ C(100, n) rises from 0 toward 66.78.
 
-[Fluctuations shrink as one over root N](preset:FLUCTUATIONS_SHRINK) sets urns of 10, 100 and 1000 balls side by side. The share in urn A wanders by 1/(2√N): measured 15.6, 4.9 and 1.7 percent, beside 15.8, 5.0 and 1.6. For a mole, $6 \times 10^{-13}$: thermodynamics is the limit in which the fluctuations are too small to see.
+[Fluctuations shrink as one over root N](preset:FLUCTUATIONS_SHRINK) sets urns of 10, 100 and 1000 balls side by side. The share in urn A wanders by 1/(2$\sqrt{N}$): measured 15.6, 4.9 and 1.7 percent, beside 15.8, 5.0 and 1.6. For a mole, $6 \times 10^{-13}$: thermodynamics is the limit in which the fluctuations are too small to see.
 
 ## The arrow of time
 
@@ -456,7 +456,7 @@ Ornstein's solution of Newton's law for a kicked, dragged grain (blue), in units
 
 ### On a line, in a plane and in space
 
-Each axis walks on its own, so a displacement in d axes has $\langle r^2\rangle = 2$ d D t. Its length r has the distribution of a Maxwellian speed in d axes: the share within R is P(d/2, $R^2/(2\sigma^2)$), $\sigma^2 = 2$ D t, the regularized incomplete gamma function. In a plane that is $1 - e^{(-R^2/\langle r^2\rangle)}$, and the mean length is √$\pi/2 = 0.8862$ of the root mean square; on a line, $\sqrt{2/\pi} = 0.7979$; in space, $\sqrt{8/3\pi} = 0.9213$. More axes push the lengths away from zero: the room within a sphere of radius R grows as $R^d$.
+Each axis walks on its own, so a displacement in d axes has $\langle r^2\rangle = 2$ d D t. Its length r has the distribution of a Maxwellian speed in d axes: the share within R is P(d/2, $R^2/(2\sigma^2)$), $\sigma^2 = 2$ D t, the regularized incomplete gamma function. In a plane that is $1 - e^{(-R^2/\langle r^2\rangle)}$, and the mean length is $\sqrt{\pi}/2 = 0.8862$ of the root mean square; on a line, $\sqrt{2/\pi} = 0.7979$; in space, $\sqrt{8/3\pi} = 0.9213$. More axes push the lengths away from zero: the room within a sphere of radius R grows as $R^d$.
 
 [Perrin's grains, marked every 30 s](preset:PERRINS_RINGS) holds 500 grains of 0.367 µm in water of 1.0 mPa s at 293.15 K, chosen. By hand: $\zeta = 6.918 \times 10^{-9}$ kg/s, $D = 5.851 \times 10^{-13}$ $m^2/s$, $\langle x^2\rangle = 35.10$ µm² an axis at 30 s. After one interval, 500 displacements as Perrin had, the run reads $\langle x^2\rangle = 37.76 \pm 1.7$ µm², 1.55 standard errors away, and its rings agree with Gauss's law (χ² = 7.80 on 8 degrees). After ten intervals, 5000 displacements: $35.63 \pm 0.52$ µm², and $N_A = 5.93 \pm 0.086 \times 10^{23}$ against the SI'$s 6.02214076 \times 10^{23}$, agreeing at 1.03 standard errors. [Chaudesaigues's grains on one axis](preset:CHAUDESAIGUES_ON_A_LINE) follows 2000 grains for two minutes: the mean square grows through 54.7, 109.4, 164.0 and 218.7 µm², in proportion to t, and reads $53.90 \pm 0.88$ µ$m^2 a$ step against 54.68. [The same grains in space](preset:BROWNIAN_GRAINS_IN_SPACE) reads $35.20 \pm 0.29$ µm² an axis from 10 000 displacements; its first ring holds 2 percent of them, where a plane's holds 6.
 
@@ -464,16 +464,16 @@ Each axis walks on its own, so a displacement in d axes has $\langle r^2\rangle 
 
 Perrin's measurements are traced to his pages (`simulation/datasets/brownian.py`, read from the page images of the English translations of 1910 and 1916). Three tests stand against them.
 
-The shape. His 500 displacements of Atoms's Fig. 10, set from one origin and counted in rings e/4 wide, $e = 7.84$ µm, read 34, 78, 106, 103, 75, 49, 30, 17, 9; Gauss's law with his e gives 30.3, 80.3, 104.5, 101.0, 79.1, 52.1, 29.3, 14.2, 9.2. $\chi^2 = 1.54$ on 7 degrees, one fitted: agrees, and agrees better than chance would usually allow (the tail 0.98). His 365 displacements of 1909 have a mean of $0.8939 \pm 0.0071$ of their root mean square; Gauss's √$\pi/2 = 0.8862$ lies 1.08 standard errors away. The sigma is the spread of the ratio over 365 independent displacements, by the delta method (`brownian.ratio_error`).
+The shape. His 500 displacements of Atoms's Fig. 10, set from one origin and counted in rings e/4 wide, $e = 7.84$ µm, read 34, 78, 106, 103, 75, 49, 30, 17, 9; Gauss's law with his e gives 30.3, 80.3, 104.5, 101.0, 79.1, 52.1, 29.3, 14.2, 9.2. $\chi^2 = 1.54$ on 7 degrees, one fitted: agrees, and agrees better than chance would usually allow (the tail 0.98). His 365 displacements of 1909 have a mean of $0.8939 \pm 0.0071$ of their root mean square; Gauss's $\sqrt{\pi}/2 = 0.8862$ lies 1.08 standard errors away. The sigma is the spread of the ratio over 365 independent displacements, by the delta method (`brownian.ratio_error`).
 
 ::: figure rings
 {{svg:tier12.perrin_rings}}
-Perrin's 500 displacements of 30 s (Atoms, 1916, p. 119), counted in rings a quarter of $e = 7.84$ µm wide, each count with its counting error √n (blue), beside Gauss's law with his e (pink dots).
+Perrin's 500 displacements of 30 s (Atoms, 1916, p. 119), counted in rings a quarter of $e = 7.84$ µm wide, each count with its counting error $\sqrt{n}$ (blue), beside Gauss's law with his e (pink dots).
 :::
 
 The size. Chaudesaigues's grains of 0.212 µm in water at 17 °C, $\eta = 0.011$ poise, gave $\xi^2 = 50.2$ µm² at 30 s (Perrin 1909, p. 60). Einstein'$s \langle x^2\rangle = k T t/(3\pi \eta a) = 54.68$ µm². Perrin printed no uncertainty; 221 projections stand behind the figure (p. 65), and the mean square of n Gaussian projections has a relative spread of $\sqrt{2/n}$, 9.5 percent, 4.8 µm². Einstein's figure lies 0.93 of it away: agrees.
 
-The count. Perrin's own N from 1500 displacements of his most uniform grains, series VII, was $6.88 \times 10^{23}$. Perrin states no uncertainty; counting alone sets a floor, our estimate, of $\pm0.18 \times 10^{23}$ (N/√1500, a plane's displacements; were they projections on one axis, $N \sqrt{2/1500} = 0.25 \times 10^{23}$). Beside the SI's exact $6.02214076 \times 10^{23}$ it lies 4.8 standard errors away, or 3.4 on one axis: in tension either way, and a floor, so the true separation is smaller. The mean of his seven series, $6.97 \pm 0.32 \times 10^{23}$, the sigma from their scatter, lies 2.95 away: agrees. His radii came from the grains' fall through water by Stokes's law, and his viscosities from tables; each carries an error his counts do not show, and N goes as $1/(\eta a)$. The run, whose radius, viscosity and temperature are exact, counts $6.02 \times 10^{23}$ within its counting error.
+The count. Perrin's own N from 1500 displacements of his most uniform grains, series VII, was $6.88 \times 10^{23}$. Perrin states no uncertainty; counting alone sets a floor, our estimate, of $\pm0.18 \times 10^{23}$ (N/$\sqrt{1500}$, a plane's displacements; were they projections on one axis, $N \sqrt{2/1500} = 0.25 \times 10^{23}$). Beside the SI's exact $6.02214076 \times 10^{23}$ it lies 4.8 standard errors away, or 3.4 on one axis: in tension either way, and a floor, so the true separation is smaller. The mean of his seven series, $6.97 \pm 0.32 \times 10^{23}$, the sigma from their scatter, lies 2.95 away: agrees. His radii came from the grains' fall through water by Stokes's law, and his viscosities from tables; each carries an error his counts do not show, and N goes as $1/(\eta a)$. The run, whose radius, viscosity and temperature are exact, counts $6.02 \times 10^{23}$ within its counting error.
 
 ### A universe whose liquid does not kick
 
@@ -601,7 +601,7 @@ $$
 $$
 
 
-c a number near ⅓ in space and ½ in a plane. The free path is $\lambda = 1$/(√2 n s), $s = 2\sigma$ in a plane and $\pi \sigma^2$ in space (Maxwell's √2 counts the targets' own motion). So $n \lambda = 1$/(√2 s): the density cancels. Twice the carriers, each carrying half as far. The same argument for energy gives
+c a number near ⅓ in space and ½ in a plane. The free path is $\lambda = 1$/($\sqrt{2}$ n s), $s = 2\sigma$ in a plane and $\pi \sigma^2$ in space (Maxwell's $\sqrt{2}$ counts the targets' own motion). So $n \lambda = 1$/($\sqrt{2}$ s): the density cancels. Twice the carriers, each carrying half as far. The same argument for energy gives
 
 $$
 \kappa \approx c n c_v \langle v\rangle \lambda,
@@ -659,13 +659,13 @@ $$
 \kappa = (2k/\sigma) \sqrt{\mathrm{kT}/\pi m}.
 $$
 
-Both $\eta$ and $\kappa$ go as √T and are free of n. The Prandtl number $c_p \eta/(m \kappa)$ is (d − 1)/d: 2/3 in space, ½ in a plane, a pure number that tests the theory without knowing $\sigma$. Higher approximations raise $\eta$ by 1.6 percent and $\kappa$ by 2.5 percent in space; the engine holds the first approximation to 3 percent, and adds Enskog's crowding, at most 6 times the packing $\eta_p$, refusing a packing above 0.02 (A12.91).
+Both $\eta$ and $\kappa$ go as $\sqrt{T}$ and are free of n. The Prandtl number $c_p \eta/(m \kappa)$ is (d − 1)/d: 2/3 in space, ½ in a plane, a pure number that tests the theory without knowing $\sigma$. Higher approximations raise $\eta$ by 1.6 percent and $\kappa$ by 2.5 percent in space; the engine holds the first approximation to 3 percent, and adds Enskog's crowding, at most 6 times the packing $\eta_p$, refusing a packing above 0.02 (A12.91).
 
 For argon-like discs of $\sigma = 0.34$ nm at 300 K: $\sqrt{\mathrm{kT}/\pi m} = 141.0$ m/s, so $\kappa = (2 \times 1.380649 \times 10^{-23}/0.34 \times 10^{-9}) \times 141.0 = 1.145 \times 10^{-11}$ W/K.
 
 ### Fourier's law in the run
 
-A gas between a wall at 450 K and one at 150 K carries heat from one to the other. Each wall's heat is booked hit by hit (A12.92). In the steady state the flux q, the heat per second per unit of wall, is the same at every x, so $q = -\kappa$ dT/dx; since $\kappa = c$ √T, T is not straight across the gas. Write $\Theta = ⅔$ $T^{(3/2)}$, so that $d\Theta/\mathrm{dx}$ = √T dT/dx and
+A gas between a wall at 450 K and one at 150 K carries heat from one to the other. Each wall's heat is booked hit by hit (A12.92). In the steady state the flux q, the heat per second per unit of wall, is the same at every x, so $q = -\kappa$ dT/dx; since $\kappa = c$ $\sqrt{T}$, T is not straight across the gas. Write $\Theta = ⅔$ $T^{(3/2)}$, so that $d\Theta/\mathrm{dx}$ = $\sqrt{T}$ dT/dx and
 
 
 $$
@@ -686,7 +686,7 @@ Maxwell's Table IV (Phil. Trans. 156, 249 (1866), traced to the page images in `
 Maxwell's twelve decrements (Table IV), each the observed over the calculated less one, against the pressure on a logarithmic scale (blue dots; the band their scatter, $\pm1\sigma$). Kinetic theory's viscosity, free of the density, draws the dashed zero; a viscosity in proportion to the density would climb the amber line and leave the frame before twice the lowest pressure.
 :::
 
-Maxwell also heated his air from 51 °F to 185 °F, a ratio of absolute temperatures of 1.2605, and read a ratio of viscosities of 1.2624, which he took as $\eta \propto T$. Hard bodies give $\eta$ ∝ √T, a ratio of 1.1227. Modern measurements of air lie between, near $T^{0.7}$: molecules soften as they hit harder. Maxwell printed no uncertainty for this ratio, so it stands as a statement, undecided (`stated`).
+Maxwell also heated his air from 51 °F to 185 °F, a ratio of absolute temperatures of 1.2605, and read a ratio of viscosities of 1.2624, which he took as $\eta \propto T$. Hard bodies give $\eta$ ∝ $\sqrt{T}$, a ratio of 1.1227. Modern measurements of air lie between, near $T^{0.7}$: molecules soften as they hit harder. Maxwell printed no uncertainty for this ratio, so it stands as a statement, undecided (`stated`).
 
 What the scene leaves out: a viscosity measured in a run, which needs walls that move along themselves; and a diffusion constant measured in a run, which needs a box many free paths wide. Both are given by the theory beside the one measured coefficient.
 
@@ -856,7 +856,7 @@ The Ising lattices read their heat capacity exactly this way, from the energy's 
 
 ### The fluctuation and the dissipation
 
-The count's wandering is fixed by the compressibility, the response to a push on the walls; the energy's by the heat capacity, the response to a change of temperature; a Brownian grain's wandering, D, by its drag, the response to a pull $(D = \mathrm{kT}/\zeta)$. Each is an instance of one law: in equilibrium a system's spontaneous fluctuations are its response to a small force, times k T. The relative size of a fluctuation falls as 1/√N, so a gas of $10^{23}$ molecules is still to a part in $10^{11}$: [Ehrenfest's urns of 10, 100 and 1000 balls](preset:FLUCTUATIONS_SHRINK) show the fall.
+The count's wandering is fixed by the compressibility, the response to a push on the walls; the energy's by the heat capacity, the response to a change of temperature; a Brownian grain's wandering, D, by its drag, the response to a pull $(D = \mathrm{kT}/\zeta)$. Each is an instance of one law: in equilibrium a system's spontaneous fluctuations are its response to a small force, times k T. The relative size of a fluctuation falls as 1/$\sqrt{N}$, so a gas of $10^{23}$ molecules is still to a part in $10^{11}$: [Ehrenfest's urns of 10, 100 and 1000 balls](preset:FLUCTUATIONS_SHRINK) show the fall.
 
 ## Order from spins: the Ising model
 
@@ -878,7 +878,7 @@ A lattice of $32 \times 32$ spins has $2^{1024}$ states; no count reaches them. 
 
 ### Below, at and above t_c
 
-Onsager (1944) solved the square lattice exactly: it orders below kT_$c/J = 2/\ln$(1 + √2) = 2.269185. Kaufman (1949) solved the finite torus. [Spins below, at and above t_c](preset:ISING_ORDER_AND_DISORDER) runs three $32 \times 32$ lattices at 1.8, 2.269 and 3.2: their energies $-1.8598 \pm 0.0020$, $-1.423 \pm 0.032$ and $-0.7440 \pm 0.0026$ J a spin agree with Kaufman's −1.859304, −1.434001 and −0.745148. Order is a contest: energy favours aligned spins, entropy the many disordered arrangements, and $F = E - T S$ sets the exchange rate.
+Onsager (1944) solved the square lattice exactly: it orders below kT_$c/J = 2/\ln$(1 + $\sqrt{2}$) = 2.269185. Kaufman (1949) solved the finite torus. [Spins below, at and above t_c](preset:ISING_ORDER_AND_DISORDER) runs three $32 \times 32$ lattices at 1.8, 2.269 and 3.2: their energies $-1.8598 \pm 0.0020$, $-1.423 \pm 0.032$ and $-0.7440 \pm 0.0026$ J a spin agree with Kaufman's −1.859304, −1.434001 and −0.745148. Order is a contest: energy favours aligned spins, entropy the many disordered arrangements, and $F = E - T S$ sets the exchange rate.
 
 Yang (1952) proved the spontaneous magnetization,
 
@@ -924,9 +924,9 @@ Every law of the tier is written for d axes, and the scene runs each in a plane 
 |---|---|---|
 | equipartition | $T = E/(N k)$ | $T = 2E/(3 N k)$ |
 | ideal gas | $P L^2 = N k T$, a force per length | $P V = N k T$, a force per area |
-| free path | 1/(2√$2 n \sigma$) | 1/(√$2 n \pi \sigma^2$) |
+| free path | 1/(2$\sqrt{2} n \sigma$) | 1/($\sqrt{2} n \pi \sigma^2$) |
 | hard bodies' Z | Henderson'$s (1 + \eta^2/8)/(1 - \eta)^2$ | Carnahan and Starling'$s (1 + \eta + \eta^2 - \eta^3)/(1 - \eta)^3$ |
-| Brownian mean length / r.m.s. | √$\pi/2 = 0.8862$ | $\sqrt{8/3\pi} = 0.9213$ |
+| Brownian mean length / r.m.s. | $\sqrt{\pi}/2 = 0.8862$ | $\sqrt{8/3\pi} = 0.9213$ |
 | $\eta$, $\kappa$ (Chapman and Enskog) | $\sqrt{m k T/\pi}/(2\sigma)$, $(2k/\sigma) \sqrt{\mathrm{kT}/\pi m}$ | $5\sqrt{m k T/\pi}/(16\sigma^2)$, $75k \sqrt{\mathrm{kT}/\pi m}/(64\sigma^2)$ |
 | Prandtl number | 1/2 | 2/3 |
 | Ising $t_c$ | 2.269185 (Onsager) | 4.5115 (Ferrenberg, Xu and Landau) |
