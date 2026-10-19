@@ -83,10 +83,16 @@ def one_meeting_on_three_worlds(scene):
         "first omitted term",
         "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
     )
+    scene.carry_model_error(
+        "the uniform field over the Moon's fall",
+        uniform_field_model_error(decimal("20", METRE), "moon"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
     worlds = (
         ("Earth", -surface_pull("earth")),  # the Earth's pull at its surface, from the record (A5.27)
-        ("Moon", decimal("-1.62", METRE_PER_SECOND_SQUARED)),
-        ("Jupiter", decimal("-24.79", METRE_PER_SECOND_SQUARED)),
+        ("Moon", -surface_pull("moon")),  # the Moon's pull at its surface, from the record (A5.27)
+        ("Jupiter", decimal("-24.79", METRE_PER_SECOND_SQUARED)),  # no Jupiter record: a literal, open
     )
     for world, pull in worlds:
         dropped = scene.add_object(

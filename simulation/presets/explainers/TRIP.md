@@ -18,7 +18,7 @@ At t = 20 s, x = 299.900 m ± 0.11 m, against 300 m. Cruising adds no error: the
 
 At t = 30 s, x = 499.900 m ± 0.11 m, and the brakes go on.
 
-At t = 35 s, the car stops at the step ending at 35.00 s. The stop is an event, and its window runs from 34.989 s to 35.011 s and holds 35 s. The position over it, 549.80 m to 550.20 m, holds 550 m, so the event is validated: its window holds the calculator's moment for it. The simulated position comes out at 550 m, ± 0.21 m: braking, Euler ran ahead by the same 0.1 m it lagged while accelerating, and the two errors cancelled. The declared error, what Euler leaves out of each step, is still ±0.21 m: bounds add whatever signs the errors have, and adding them is the only safe way to keep them.
+At t = 35 s, the car stops at the step ending at 35.00 s. The stop is an event, and its window runs from 34.989 s to 35.011 s and holds 35 s. At the noticed step the car is at 550 ± 0.21 m, which holds 550 m, so the event is validated: its window holds the calculator's moment for it. The simulated position comes out at 550 m, ± 0.21 m: braking, Euler ran ahead by the same 0.1 m it lagged while accelerating, and the two errors cancelled. The declared error, what Euler leaves out of each step, is still ±0.21 m: bounds add whatever signs the errors have, and adding them is the only safe way to keep them.
 
 ### What it shows
 
