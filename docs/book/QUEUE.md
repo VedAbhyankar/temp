@@ -28,7 +28,7 @@ A task done is struck from here in the commit that pushes it, with its branch an
 | ~~G3b. The dossiers of Chapters 25, 26 and 30 (the review lane, 2026-10-19)~~ | 25, 26, 30 | done: `book/dossiers-25-26-30` at 45e85bd0, stacked on `book/typed-figures` |
 | G4. Interlude D, the geometry of numerical integration | G3 | |
 | G5. 18, induction | 17 | the Tier 11b presets on `main` |
-| G6. Interlude C, solving many contacts at once | 12 | |
+| ~~G6. Interlude C, solving many contacts at once~~ | 12 | done: `book/interlude-c` from 6c314343 |
 | G7. 27, light past the Sun | 26 | |
 | G8. 28, gravitational waves | G7 | |
 | G9. Interlude F, curvature | G8 | |
