@@ -130,7 +130,7 @@ def trap_expansion_coefficient():
 
 def trap_breakdown_bound():
     """A14d.4's bound on hbar omega / kT_c: the expansion's first omitted term reaches the leading term at
-    2 zeta(3) / (3 zeta(2)) (about 0.4885), derived from the enclosures of zeta(2) and zeta(3)."""
+    2 zeta(3) / (3 zeta(2)) (0.48718), derived from the enclosures of zeta(2) and zeta(3)."""
     return 1.0 / trap_expansion_coefficient().value
 
 
@@ -184,7 +184,7 @@ def critical_temperature_trap(atom_number, omega_bar):
 
 
 def trap_finite_size_coefficient():
-    """zeta(2) / (2 zeta(3)^(2/3)) = 0.7277..., the coefficient of N^(-1/3) in the trap's finite-size shift; a Quantity."""
+    """zeta(2) / (2 zeta(3)^(2/3)) = 0.727504, the coefficient of N^(-1/3) in the trap's finite-size shift; a Quantity."""
     z2, z3 = _zeta_two(), zeta_three()
     value = z2.value / (2.0 * z3.value ** (2.0 / 3.0))
     return Quantity.from_ends(
