@@ -136,7 +136,7 @@ def _helix_and_rings(painter, box, frame, s, centre, scale):
     ring_y = RING_FLAT * ring_x
     points = [centre(c["place_m"][0], c["place_m"][1]) for c in coils]
     painter.setPen(QPen(theme.DIM, 1.0 * s))
-    painter.setBrush(Qt.BrushStyle.NoBrush)  # the helix is a line, never a filled shape
+    painter.setBrush(Qt.BrushStyle.NoBrush)  # the helix is drawn as a line, with no fill
     for a, b in zip(points, points[1:]):
         path = QPainterPath()
         for step in range(25):  # one turn of the helix between the two rings
