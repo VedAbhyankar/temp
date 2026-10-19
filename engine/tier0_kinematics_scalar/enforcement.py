@@ -130,6 +130,11 @@ class lifting:
         return False  # a raise passes through
 
 
+def lifted():
+    """Whether a `lifting` block for a ledger other than our universe is open (A0.49)."""
+    return any(ledger is not None for ledger in _ledgers)
+
+
 def enforce(assumption_id, holds, message, error=ValueError, *, lift=HELD):
     """The one check every refusal goes through (A0.49).
 

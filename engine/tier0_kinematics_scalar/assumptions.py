@@ -411,9 +411,12 @@ ASSUMPTIONS = (
         "`with lifting(ledger):` block, a liftable check that fails is recorded and the run "
         "goes on. The engine runs on one thread: the regime is a module list, read by the "
         "thread that pushed it, so no module of engine/ or simulation/ starts another thread "
-        "or process that would run a check outside the block. The one exception is the "
+        "or process that would run a check outside the block. The exceptions are the "
         "offline precomputation of simulation/neptune.py, which runs no Scene and whose "
-        "worker processes run in our universe.",
+        "worker processes run in our universe, and the lattice of a film of light "
+        "(simulation/film_readings.light_frame), whose workers compute Lienard and Wiechert's "
+        "terms with c and k passed in, and only for a scene that bends no law outside a "
+        "lifting block; any other scene's lattice is read on the one thread.",
         [f"{_ENGINE}.enforcement.enforce", f"{_ENGINE}.enforcement.lifting"],
         [
             "tests/test_tier0_enforcement.py::test_a_failed_check_raises_with_its_id_in_the"

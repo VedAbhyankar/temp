@@ -273,8 +273,9 @@ def test_no_module_imports_a_thread_or_process_library():
     by the thread that pushed it. Nothing in engine/ or simulation/ starts another."""
     banned = {"threading", "concurrent", "asyncio", "multiprocessing"}
     # offline precomputation: no Scene runs there, so no regime is set, and each worker process
-    # computes in our universe (A0.49)
-    offline = {"simulation/neptune.py"}
+    # computes in our universe; a film's lattice, read in workers only for a scene that bends
+    # nothing outside a lifting block (A0.49)
+    offline = {"simulation/neptune.py", "simulation/film_readings.py"}
     for package in ("engine", "simulation"):
         for path in python_files(package):
             if str(path.relative_to(ROOT)) in offline:

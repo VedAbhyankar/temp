@@ -10,11 +10,16 @@ floats in SI units. Nothing here steps the scene or changes the system.
 """
 
 import math
+import multiprocessing
+import os
+from concurrent.futures import ProcessPoolExecutor
 
+from engine.tier0_kinematics_scalar import enforcement
 from engine.tier12_thermodynamics.units import BOLTZMANN
 from simulation import system_readings
 
 HISTORY = 600  # records a film draws at most, the last always among them
+_WORKERS = None  # the processes that read a light frame's rows, made on first use
 
 
 def _kept(count, most):
@@ -124,37 +129,19 @@ def gas_frame(scene, name):
     return found
 
 
-def light_frame(scene, low, size, cells, trail=4e-15, trail_points=48):
-    """What a film of driven charges draws at the scene's time (A11.43, A11.53): on a lattice
-    of cells[0] by cells[1] points at the cells' centres across the rectangle from `low` (m)
-    of `size` (m), in the plane z = 0, Lienard and Wiechert's two terms summed over the
-    charges, read apart. "bound_V_m": the size of the velocity terms' sum, the field the
-    charges carry with them; "light_cB_V_m": c B along z of the acceleration terms' sum, the
-    light, signed. Row by row, the first row at low[1]. The retarded times are float
-    estimates (retarded.retarded_time_estimate), so the lattice is a picture's estimate; a
-    point within a thousandth of a cell of a charge's retarded place reads its other charges
-    only. With each charge's place, speed over c and Lorentz factor, and its places over the
-    last `trail` seconds at `trail_points` moments, newest first."""
+def _light_rows(charges, t, c, k, low, step, columns, rows):
+    """The rows `rows` of a light frame's lattice: (bound, light) lists, row by row."""
     from engine.tier11c_fields_that_move import retarded
 
-    space = scene.moving_fields
-    if space.formulation != "retarded":
-        raise ValueError(f"a film of light reads the retarded field; this scene's is "
-                         f"{space.formulation!r} (A11.49)")  # fmt: skip
-    t, c = scene.time.value, space.speed
-    k = retarded.K_RANGE[0]
-    columns, rows = cells
-    step = (size[0] / columns, size[1] / rows)
     near_limit = 1e-3 * min(step)
-    charges = sorted(space.charges.items())
     bound, light = [], []
-    guesses = {name: None for name, _ in charges}
-    for j in range(rows):
+    for j in rows:
         y = low[1] + (j + 0.5) * step[1]
+        guesses = {name: None for name, _, _ in charges}
         for i in range(columns):
             x = (low[0] + (i + 0.5) * step[0], y, 0.0)
             near, far = [0.0, 0.0, 0.0], 0.0
-            for name, (q, path) in charges:
+            for name, q, path in charges:
                 tr = retarded.retarded_time_estimate(path, x, t, c, guesses[name])
                 guesses[name] = tr
                 r = path.position(tr)
@@ -166,9 +153,53 @@ def light_frame(scene, low, size, cells, trail=4e-15, trail_points=48):
                 far += n[0] * acceleration_E[1] - n[1] * acceleration_E[0]  # (n x E)_z = c B_z
             bound.append(math.sqrt(math.fsum(a * a for a in near)))
             light.append(far)
-        guesses = {name: None for name, _ in charges}
+    return bound, light
+
+
+def _workers():
+    global _WORKERS
+    if _WORKERS is None:
+        count = max(1, (os.cpu_count() or 2) - 1)
+        _WORKERS = ProcessPoolExecutor(count, mp_context=multiprocessing.get_context("spawn"))
+    return _WORKERS
+
+
+def light_frame(scene, low, size, cells, trail=4e-15, trail_points=48):
+    """What a film of driven charges draws at the scene's time (A11.43, A11.53): on a lattice
+    of cells[0] by cells[1] points at the cells' centres across the rectangle from `low` (m)
+    of `size` (m), in the plane z = 0, Lienard and Wiechert's two terms summed over the
+    charges, read apart. "bound_V_m": the size of the velocity terms' sum, the field the
+    charges carry with them; "light_cB_V_m": c B along z of the acceleration terms' sum, the
+    light, signed. Row by row, the first row at low[1]. The retarded times are float
+    estimates (retarded.retarded_time_estimate), so the lattice is a picture's estimate; a
+    point within a thousandth of a cell of a charge's retarded place reads its other charges
+    only. The rows are read in worker processes for a scene that bends no law outside a
+    lifting block, and on this thread otherwise, the same arithmetic either way (A0.49).
+    With each charge's place, speed over c and Lorentz factor, and its places over the last
+    `trail` seconds at `trail_points` moments, newest first."""
+    from engine.tier11c_fields_that_move import retarded
+
+    space = scene.moving_fields
+    if space.formulation != "retarded":
+        raise ValueError(f"a film of light reads the retarded field; this scene's is "
+                         f"{space.formulation!r} (A11.49)")  # fmt: skip
+    t, c = scene.time.value, space.speed
+    k = retarded.K_RANGE[0]
+    columns, rows = cells
+    step = (size[0] / columns, size[1] / rows)
+    charges = [(name, q, path) for name, (q, path) in sorted(space.charges.items())]
+    chunks = [range(j, min(j + 4, rows)) for j in range(0, rows, 4)]
+    jobs = [(charges, t, c, k, tuple(low), step, columns, chunk) for chunk in chunks]
+    if scene.bends() or enforcement.lifted():  # A0.49: a bent world is read on its own thread
+        parts = [_light_rows(*job) for job in jobs]
+    else:
+        parts = _workers().map(_light_rows, *zip(*jobs))
+    bound, light = [], []
+    for b, l in parts:
+        bound.extend(b)
+        light.extend(l)
     found = []
-    for name, (q, path) in charges:
+    for name, q, path in charges:
         v = path.velocity(t)
         beta = math.sqrt(math.fsum(a * a for a in v)) / c
         found.append({"name": name, "charge_C": q, "place_m": list(path.position(t)[:2]),

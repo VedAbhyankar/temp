@@ -191,6 +191,7 @@ def main(argv=None):
     module = load_script(script)
     make, preset = scene_maker(module)
     film = film_of(module)
+    shutil.copyfile(script, out / script.name)  # the script first: the folder says what it holds
     log_file = open(out / "run.log", "w", encoding="utf-8")
 
     def log(text):
@@ -204,7 +205,6 @@ def main(argv=None):
         result = recorder.record(make, film, out, log=log)
     finally:
         log_file.close()
-    shutil.copyfile(script, out / script.name)
     text = readme_text(script.name, command, film, result, result["scene"], preset)
     (out / "README.md").write_text(text, encoding="utf-8")
     print(f"wrote {out / 'film.mp4'}")

@@ -1,65 +1,71 @@
-"""The layout "light": driven charges and their field across the whole frame, the field each
-charge carries and its light drawn as two layers from Lienard and Wiechert's two terms
+"""The layout "light": driven charges and their field across the whole frame, the field the
+charges carry and their light told apart by Lienard and Wiechert's two terms
 (simulation/film_readings.light_frame).
 
-The bound layer is the velocity terms' sum, in a cool blue; the light is c B of the
-acceleration terms' sum, amber where it points out of the screen and violet where it points
-in. Each layer's brightness is the log of its size between the decades of BOUND_DECADES and
-LIGHT_DECADES. The charges glow with their trails. Drawing only: every number is read from
-simulation/.
+Brightness is the size of the field, on an eased log scale; colour is the share of it that is
+light: blue where the velocity terms' sum is the larger, peach where the acceleration terms'
+c B points out of the screen and violet where it points in. The charges glow with their
+trails. Drawing only: every number is read from simulation/.
 """
 
 import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QImage, QPainterPath, QPen
+from PySide6.QtGui import QColor, QImage, QPainterPath, QPen, QRadialGradient
 
 from simulation import film_readings
 from viz.film import theme
 from viz.formatting import number
 
 VIEW = ((-4.8e-6, -2.7e-6), (9.6e-6, 5.4e-6))  # the plane's rectangle shown: low corner, size, m
-CELLS = (240, 135)  # the lattice the field is read on
-BOUND_DECADES = (2.0, 5.0)  # log10 of |E| in V/m: black to full blue
-LIGHT_DECADES = (2.7, 4.7)  # log10 of |c B| in V/m: black to full amber or violet
-BOUND = (60, 120, 255)
-LIGHT_OUT = (255, 170, 60)  # c B out of the screen
-LIGHT_IN = (190, 80, 255)  # c B into the screen
+CELLS = (480, 270)  # the lattice the field is read on
+DECADES = (2.5, 5.5)  # log10 of the field's size in V/m, from the ground to near full brightness
+BOUND = (90, 160, 235)  # where the field the charges carry is the larger part
+LIGHT_OUT = (240, 160, 110)  # where light is, its c B out of the screen
+LIGHT_IN = (185, 125, 235)  # where light is, its c B into the screen
 POSITIVE, NEGATIVE = QColor(255, 236, 210), QColor(200, 230, 255)
 NOTES = (
-    "Blue is the field each charge carries, Lienard and Wiechert's velocity term (falling as "
-    "1/R^2); amber and violet are the light, the acceleration term's c B, out of the screen or "
-    "into it (falling as 1/R). The blue's brightness is the log of |E| from 10^2 to 10^5 V/m, "
-    "the light's the log of |c B| from 10^2.7 to 10^4.7 V/m to the power 1.5; the glow is a "
-    "picture.",
-    "The field is read on a lattice of 240 by 135 points from float estimates of each "
+    "Brightness is the size of the field, sqrt(E_v^2 + (c B_a)^2), on a log scale from 10^2.5 to "
+    "10^5.5 V/m eased so that it never clips; colour is the light's share of it: blue where the "
+    "field the charges carry (Lienard and Wiechert's velocity term, falling as 1/R^2) is the "
+    "larger, peach or violet where the light (the acceleration term's c B, falling as 1/R, out "
+    "of the screen or into it) is. The glow and the darkened edges are a picture.",
+    "The field is read on a lattice of 480 by 270 points from float estimates of each "
     "retarded time; the readouts are the paths' own values.",
 )
-
-
-def _level(value, decades):
-    """A field's size as 0 to 1 on the log scale between `decades`."""
-    if value <= 0.0:
-        return 0.0
-    lo, hi = decades
-    return min(max((math.log10(value) - lo) / (hi - lo), 0.0), 1.0)
 
 
 def _field_image(frame):
     columns, rows = frame["cells"]
     image = QImage(columns, rows, QImage.Format.Format_RGB32)
     bound, light = frame["bound_V_m"], frame["light_cB_V_m"]
+    lo, hi = DECADES
     for j in range(rows):
         y = rows - 1 - j  # the first row is the lowest
         for i in range(columns):
             index = j * columns + i
-            b = 0.9 * _level(bound[index], BOUND_DECADES)
-            cB = light[index]
-            l = 0.85 * _level(abs(cB), LIGHT_DECADES) ** 1.5
+            b, cB = bound[index], light[index]
+            size2 = b * b + cB * cB
+            if size2 <= 0.0:
+                image.setPixel(i, y, 0xFF000000)
+                continue
+            level = min(max((0.5 * math.log10(size2) - lo) / (hi - lo), 0.0), 1.2)
+            bright = 0.9 * (1.0 - math.exp(-1.8 * level))  # eased: below 0.9, no clip
+            share = cB * cB / size2
             hue = LIGHT_OUT if cB > 0.0 else LIGHT_IN
-            rgb = [min(255, round(b * c0 + l * c1)) for c0, c1 in zip(BOUND, hue)]
+            rgb = [round(bright * ((1.0 - share) * c0 + share * c1)) for c0, c1 in zip(BOUND, hue)]
             image.setPixel(i, y, QColor(*rgb).rgb())
     return image
+
+
+def _vignette(painter, width, height):
+    """The frame's edges darkened toward its corners."""
+    shade = QRadialGradient(QPointF(0.5 * width, 0.5 * height), 0.62 * math.hypot(width, height))
+    shade.setColorAt(0.55, QColor(0, 0, 0, 0))
+    shade.setColorAt(1.0, QColor(0, 0, 0, 170))
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(shade)
+    painter.drawRect(QRectF(0.0, 0.0, width, height))
 
 
 def _to_screen(frame, width, height):
@@ -82,6 +88,7 @@ def draw(painter, scene, shot, context):
     field = _field_image(frame).scaled(width, height, Qt.AspectRatioMode.IgnoreAspectRatio,
                                        Qt.TransformationMode.SmoothTransformation)  # fmt: skip
     painter.drawImage(QPointF(0.0, 0.0), field)
+    _vignette(painter, width, height)
     at = _to_screen(frame, width, height)
     for charge in frame["charges"]:
         colour = POSITIVE if charge["charge_C"] > 0.0 else NEGATIVE
@@ -101,9 +108,9 @@ def draw(painter, scene, shot, context):
 def _legend(painter, width, height, s):
     left, top = 0.03 * width, height - 104 * s
     for k, (rgb, text) in enumerate((
-        (BOUND, "the field each charge carries: velocity term, falls as 1/R²"),
-        (LIGHT_OUT, "light, c B out of the screen: acceleration term, falls as 1/R"),
-        (LIGHT_IN, "light, c B into the screen"),
+        (BOUND, "mostly the field the charges carry: velocity term, falls as 1/R²"),
+        (LIGHT_OUT, "mostly light, c B out of the screen: acceleration term, falls as 1/R"),
+        (LIGHT_IN, "mostly light, c B into the screen; brightness: the field's size, log"),
     )):  # fmt: skip
         y = top + k * 30 * s
         painter.setPen(Qt.PenStyle.NoPen)
