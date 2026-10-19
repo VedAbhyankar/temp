@@ -16,7 +16,7 @@ At t = 1 s, at 0.1 s steps the ball is at 15.58 m ± 0.5 m, its range. The calcu
 
 At t = 2 s, 1.34 m ± 0.99 m against the calculator's 0.36 m: the simulation's ball is still above the ground.
 
-At t = 2.1 s, the landing is noticed: the ball is at most 1.7 m below the ground, and its velocity is −20.62 m/s. The landing is an event, and its window runs from 2.0 s to 2.2 s. The calculator's 2.0182 s lies inside it, so the event is validated, coarse as the run is: its window holds the calculator's moment for it. In the Compare panel, the 0.05 s run notices the landing at 2.05 s, with a window from 2.0 s to 2.1 s that also holds 2.0182 s.
+At t = 2.1 s, the landing is noticed: the ball is at most 1.7 m below the ground, and its velocity is −20.62 m/s. The landing is an event, and its window runs from 1.99 s to 2.21 s. The calculator's 2.0182 s lies inside it, so the event is validated, coarse as the run is: its window holds the calculator's moment for it. In the Compare panel, the 0.05 s run notices the landing at 2.05 s, with a window from 1.99 s to 2.11 s that also holds 2.0182 s.
 
 ### What it shows
 

@@ -149,7 +149,7 @@ One meeting on three worlds. Left: the dropped ball (solid) and the thrown one (
 
 ### What it opens
 
-The scene does not say why the dropped and the thrown ball share an acceleration: each is given it (A0.14). If the two balls of a world were given different accelerations, the meeting would move: give the Moon's dropped ball the Earth's 9.82 m/s² and the pair meets at 0.8514 s, the root of 20 − 20t − 4.1t² = 0. That nature never does this for falling bodies is an experimental fact, which Tier 2 states as the equality of the mass a pull acts on and the mass that resists it. Out of that equality grows Einstein's falling elevator, in which a released apple floats beside its passenger: a shared acceleration cannot be seen from within.
+The scene does not say why the dropped and the thrown ball share an acceleration: each is given it (A0.14). If the two balls of a world were given different accelerations, the meeting would move: give the Moon's dropped ball the Earth's 9.82 m/s² and the pair meets at 0.85146 s, the root of 20 − 20t − 4.0979t² = 0, with the Moon's 1.62422 m/s² from its record. That nature never does this for falling bodies is an experimental fact, which Tier 2 states as the equality of the mass a pull acts on and the mass that resists it. Out of that equality grows Einstein's falling elevator, in which a released apple floats beside its passenger: a shared acceleration cannot be seen from within.
 
 ## 5. How a run of steps can be certain
 

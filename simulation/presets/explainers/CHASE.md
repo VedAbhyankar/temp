@@ -12,9 +12,9 @@ The Police car at x = 0, at rest, a = 3 m/s²; the Speeder at x = 0, at 30 m/s, 
 
 ### Look
 
-At t = 10 s, the speeder is 300 m on and the police car 149.85 m ± 0.15 m, where the calculator says 150 m. The ± 0.15 m is its range. The police car is doing 30 m/s now, the speeder's speed, and the gap between them is at its widest, 150 m.
+At t = 10 s, the speeder is 300 m on and the police car 149.85 m ± 0.16 m, where the calculator says 150 m. The ± 0.16 m is its range. The police car is doing 30 m/s now, the speeder's speed, and the gap between them is at its widest, 150 m.
 
-At t = 20.01 s, the police car's nominal position passes the speeder's at the step ending here. The event's window runs from 19.99 s to 20.03 s. It holds the calculator's 20 s, so the event is validated: its window holds the calculator's moment for it. Over it the police car's position lies between 598.80 m and 601.80 m, and holds 600 m; its velocity, 59.97 to 60.09 m/s, holds 60 m/s.
+At t = 20.01 s, the police car's nominal position passes the speeder's at the step ending here. The event's window runs from 19.989 s to 20.031 s. It holds the calculator's 20 s, so the event is validated: its window holds the calculator's moment for it. At the noticed step, 20.01 s, the police car is at 600.3 ± 0.31 m, level with the speeder's 600.3 m, at 60.03 m/s.
 
 ### What it shows
 

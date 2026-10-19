@@ -352,4 +352,4 @@ def test_try_on_jupiter_at_10m_per_s_and_on_the_moon_with_the_earths_pull():
     scene.set_acceleration(dropped_on_the_moon.id, decimal("-9.82", METRE_PER_SECOND_SQUARED))
     scene.run()
     moon = [o for o in scene.occurrences() if dropped_on_the_moon.id in o.watch.object_ids]
-    assert moon[0].validated and agrees(moon[0].calculator, quoted("0.8514", SECOND))
+    assert moon[0].validated and agrees(moon[0].calculator, quoted("0.85146", SECOND))
