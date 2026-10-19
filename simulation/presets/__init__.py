@@ -84,6 +84,7 @@ from simulation.presets.tier14d_statistics import TIER14D_PRESETS
 from simulation.presets.tier14e import TIER14E_PRESETS
 from simulation.presets.tier14b_orbitals import TIER14B_ORBITAL_PRESETS
 from simulation.presets.tier14b_series import TIER14B_SERIES_PRESETS
+from simulation.presets.tier14b_zeeman import TIER14B_ZEEMAN_PRESETS
 from simulation.presets.tier14e_chains import TIER14E_CHAIN_PRESETS
 from simulation.presets.tier14e_solar import TIER14E_SOLAR_PRESETS
 from simulation.presets.tier15a import TIER15A_PRESETS
@@ -176,6 +177,7 @@ ALL = (
     + TIER14D_PRESETS
     + TIER14E_PRESETS
     + TIER14B_SERIES_PRESETS
+    + TIER14B_ZEEMAN_PRESETS
     + TIER14B_ORBITAL_PRESETS
     + TIER14E_CHAIN_PRESETS
     + TIER14E_SOLAR_PRESETS
