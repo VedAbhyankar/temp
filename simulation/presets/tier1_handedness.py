@@ -8,13 +8,13 @@ code.
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     METRE_PER_SECOND,
-    METRE_PER_SECOND_SQUARED,
     SECOND,
     decimal,
 )
 from engine.tier1_vectors import helix
 from engine.tier1_vectors.vector import Y_HAT2, Vector, Vector2, Vector3
 from simulation.presets.preset import Preset
+from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
 
 ZERO = 0.0 * METRE
 
@@ -52,11 +52,24 @@ def left_handed_world(scene):
 def flat_cross_product(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds (the top of the flight, its reach), rounded up (A0.14)
+    scene.carry_model_error(
+        "the uniform field over the flight",
+        uniform_field_model_error(decimal("4.84", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
+    scene.carry_model_error(
+        "the field's turning over the flight",
+        turning_model_error(decimal("3.21", METRE), "earth"),
+        "first omitted term",
+        "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
+    )
     ball = scene.add_object(
         "Ball",
         x=Vector2(decimal("4", METRE), decimal("3", METRE)),
         v=Vector2(decimal("-2", METRE_PER_SECOND), decimal("6", METRE_PER_SECOND)),
-        a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
+        a=pull * Y_HAT2,
     )
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
 

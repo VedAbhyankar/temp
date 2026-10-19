@@ -4,7 +4,7 @@ A ball is thrown from the top of a 30 m cliff at 15 m/s, 30° above level. How h
 
 ### The calculator's answer
 
-The ball leaves at (15 cos 30°, 15 sin 30°) = (12.9904, 7.5) m/s. It stops rising at 7.5 / 9.820223 = 0.76373 s, at 30 + 7.5²/19.640446 = 32.864 m, 9.9211 m out. It reaches y = 0 when 30 + 7.5t − 4.9t² = 0: t = (7.5 + √644.25) / 9.8 = 3.355314 s, at 12.9904 × 3.355314 = 43.587 m, moving at (12.9904, −25.3821) m/s. The quadratic's other root, −1.8247 s, is when the same parabola, run backward, would have crossed y = 0 on its way up.
+The ball leaves at (15 cos 30°, 15 sin 30°) = (12.9904, 7.5) m/s. It stops rising at 7.5 / 9.820223 = 0.76373 s, at 30 + 7.5²/19.640446 = 32.864 m, 9.9211 m out. It reaches y = 0 when 30 + 7.5t − 4.910112t² = 0, with ½g = 4.910112 m/s²: t = (7.5 + √(56.25 + 4 × 4.910112 × 30)) / 9.820223 = 3.35084 s, at 12.9904 × 3.35084 = 43.529 m, moving at (12.9904, −25.4060) m/s. The quadratic's other root, −1.82338 s, is when the same parabola, run backward, would have crossed y = 0 on its way up.
 
 ### In the scene
 
@@ -24,7 +24,7 @@ The same two independent motions as on level ground, but the ball lands 30 m bel
 
 ### Try
 
-Throw at 45°: it lands nearer, 40.125 m out at 3.7830 s. At 20° it lands 43.028 m out at 3.0526 s. From a height the farthest throw is lower than 45°, here between 20° and 30°: the extra fall gives a flatter throw more time in the air.
+Throw at 45°: it lands nearer, 40.067 m out at 3.77756 s. At 20° it lands 42.975 m out at 3.04884 s. From a height the farthest throw is lower than 45°, here between 20° and 30°: the extra fall gives a flatter throw more time in the air.
 
 ### Build it yourself
 

@@ -4,7 +4,7 @@ A cart rolls along level ground at 2 m/s. Someone on it throws a ball straight u
 
 ### The calculator's answer
 
-Over the ground, the ball's velocity is the throw plus the cart's: (0, 9.8) + (2, 0) = (2, 9.8) m/s. Up, it is Tier 0's thrown ball: it stops rising at t = 1 s, 4.9 m up, and is back at y = 0 at t = 2 s. Along, it covers 2t, exactly as the cart does, so at 2 s both are at x = 4 m: the ball lands back in the cart. Seen from the cart, its velocity is (2, 9.8) − (2, 0) = (0, 9.8) m/s at the start. At every moment it is straight above the cart: it goes straight up and straight down.
+Over the ground, the ball's velocity is the throw plus the cart's: (0, 9.8) + (2, 0) = (2, 9.8) m/s. Up, it is Tier 0's thrown ball: it stops rising at t = 9.8 / 9.820223 = 0.99794 s, 4.8899 m up, and is back at y = 0 at t = 1.99588 s. Along, it covers 2t, exactly as the cart does, so at 1.99588 s both are at x = 3.99176 m: the ball lands back in the cart. Seen from the cart, its velocity is (2, 9.8) − (2, 0) = (0, 9.8) m/s at the start. At every moment it is straight above the cart: it goes straight up and straight down.
 
 ### In the scene
 
@@ -18,11 +18,11 @@ At t = 1.9965 s, the ball is back at the ground and the scene stops. Its landing
 
 ### What it shows
 
-Galileo's ship: whatever is dropped or thrown up aboard a moving ship comes down at the foot of the mast, because it shares the ship's motion. From the ground the ball's path is a parabola 4 m long; from the cart, a straight line up and down. Both describe one motion. The ball and the cart have the same velocity along and no acceleration along, so their x are the same numbers at every step. A watch for the ball meeting the cart along x would never answer. They are level along x all the time, moving as one, and moving as one is not meeting (A0.19).
+Galileo's ship: whatever is dropped or thrown up aboard a moving ship comes down at the foot of the mast, because it shares the ship's motion. From the ground the ball's path is a parabola 3.99176 m long; from the cart, a straight line up and down. Both describe one motion. The ball and the cart have the same velocity along and no acceleration along, so their x are the same numbers at every step. A watch for the ball meeting the cart along x would never answer. They are level along x all the time, moving as one, and moving as one is not meeting (A0.19).
 
 ### Try
 
-Brake the cart: give it a = (−1, 0) m/s². It comes to rest at 2 s, at x = 2 m. The ball, still moving along at 2 m/s, lands at x = 4 m, 2 m ahead of it. Seen from the braking cart, the ball drifts forward and lands moving at (2, −9.8) m/s.
+Brake the cart: give it a = (−1, 0) m/s². It comes to rest at 2 s, at x = 2 m. The ball, still moving along at 2 m/s, lands at x = 3.99176 m, 1.99176 m ahead of it. Seen from the braking cart, the ball drifts forward and lands moving at (2, −9.8) m/s.
 
 ### Build it yourself
 

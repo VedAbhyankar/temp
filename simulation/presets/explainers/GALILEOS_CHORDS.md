@@ -6,9 +6,9 @@ A vertical circle 19.6 m across stands with its top at (0, 19.6) m and its botto
 
 Down a chord at θ from the vertical, the acceleration is g cos θ, along the chord. The scene gives this acceleration outright. Galileo builds his inclined planes on one assumption: a body reaches the same speed down planes of the same height, whatever their slope. From it, the acceleration along a plane is to free fall's as the plane's height is to its length, here cos θ: the speed gained over a length L and height h is √(2aL) = √(2gh), so a = g·h/L. Why an incline gives exactly that (the chord pushes back on the ball) is a question of cause, and causes belong to Tier 2.
 
-The chord from the top at θ is 19.6 cos θ long, since the angle in a semicircle is a right angle. From rest the distance is ½at², so 19.6 cos θ = ½ × 9.8 cos θ × t². The cos θ cancels: t² = 2 × 19.6 / 9.8 = 4, and every chord takes t = 2 s, the diameter (θ = 0) too.
+The chord from the top at θ is 19.6 cos θ long, since the angle in a semicircle is a right angle. From rest the distance is ½at², so 19.6 cos θ = ½ × 9.820223 cos θ × t². The cos θ cancels: t² = 2 × 19.6 / 9.820223 = 3.991763, and every chord takes t = 1.99794 s, the diameter (θ = 0) too.
 
-As vectors, the 30° chord's acceleration is `polar(9.8 cos 30°, −60°)` = (4.2435, −7.35) m/s², and the 60° chord's is `polar(9.8 cos 60°, −30°)` = (4.2435, −2.45) m/s². From rest, x = x₀ + ½at²: one fixed direction times a growing number, a straight line along a. The balls end at (0, 0), (8.487, 4.9) and (8.487, 14.7) m, all on the circle, moving at 19.6, 16.974 and 9.8 m/s.
+As vectors, the 30° chord's acceleration is `polar(9.820223 cos 30°, −60°)` = (4.25228, −7.36517) m/s², and the 60° chord's is `polar(9.820223 cos 60°, −30°)` = (4.25228, −2.45506) m/s². From rest, x = x₀ + ½at²: one fixed direction times a growing number, a straight line along a. The balls end at (0, 0), (8.487, 4.9) and (8.487, 14.7) m, all on the circle, moving at 19.6202, 16.9916 and 9.8101 m/s.
 
 ### In the scene
 
@@ -26,7 +26,7 @@ Galileo's theorem of chords: the times of descent along all chords from the top 
 
 ### Try
 
-Add a fourth ball on a chord 45° from the vertical, with a = `polar(9.8 cos 45°, −45°)`, and watch for y = 9.8 m. It reaches the circle at its widest point, (9.8, 9.8) m, also at 2 s (its window is 1.999 s to 2.002 s). Then make the circle four times as tall: the top at (0, 78.4) m, the chords' ends at y = 19.6 and 58.8 m. Every ball now takes twice as long, 4 s.
+Add a fourth ball on a chord 45° from the vertical, with a = `polar(9.820223 cos 45°, −45°)`, and watch for y = 9.8 m. It reaches the circle at its widest point, (9.8, 9.8) m, also at 1.99794 s. Then make the circle four times as tall: the top at (0, 78.4) m, the chords' ends at y = 19.6 and 58.8 m. Every ball now takes twice as long, 3.99588 s.
 
 ### Build it yourself
 
