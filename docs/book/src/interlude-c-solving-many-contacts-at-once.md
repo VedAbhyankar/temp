@@ -38,9 +38,9 @@ Of all the sets of pushes that do not pull, the contacts choose the one that lea
 
 A box alone on the floor shows the problem in its smallest form. Its two corners lie at x = ∓0.2 m from its centre, and with the normal vertical a corner at x has the row u = v_y + x ω. Its moment of inertia is I = m (w² + h²)/12 = {{eval:number(intc.inertia(), 4)}} kg m², and
 
-A₁₁ = A₂₂ = 1/m + d²/I = {{eval:number(intc.one_box()[0], 2)}} kg⁻¹,  A₁₂ = A₂₁ = 1/m − d²/I = {{eval:number(intc.one_box()[1], 2)}} kg⁻¹,  {#eq:one-box}
+A₁₁ = A₂₂ = 1/m + d²/I,  A₁₂ = A₂₁ = 1/m − d²/I,  {#eq:one-box}
 
-with d = 0.2 m. The negative off-diagonal entry says that a push at the left corner, through the spin it gives, opens the right one. Falling at g dt, the box has b = −g dt at both corners. If both push, A λ = g dt (1, 1)ᵀ, and the symmetric solution, (A₁₁ + A₁₂) λ = g dt, gives λ = m g dt/2 at each corner, both positive: half the weight's impulse at each corner, as the statics of a symmetric box says.
+with d = 0.2 m: A₁₁ = {{eval:number(intc.one_box()[0], 2)}} kg⁻¹ and A₁₂ = {{eval:number(intc.one_box()[1], 2)}} kg⁻¹. The negative off-diagonal entry says that a push at the left corner, through the spin it gives, opens the right one. Falling at g dt, the box has b = −g dt at both corners. If both push, A λ = g dt (1, 1)ᵀ, and the symmetric solution, (A₁₁ + A₁₂) λ = g dt, gives λ = m g dt/2 at each corner, both positive: half the weight's impulse at each corner, as the statics of a symmetric box says.
 
 ::: sim
 `engine/tier8_constraints/rows.py` holds each row: `rate` is J w, `inverse_effective_mass` the diagonal entry A_ii, which Chapter 12 calls K, and `coupling` an off-diagonal entry A_ij. `engine/tier8_constraints/contact.py` makes a normal row at each point of a manifold, A8.1.

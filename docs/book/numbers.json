@@ -526,6 +526,24 @@
   "sec:rolling": "12.8",
   "sec:wedge": "12.6"
  },
+ "IC": {
+  "eq:closing": "IC.1",
+  "eq:column-rate": "IC.7",
+  "eq:energy": "IC.3",
+  "eq:gs-error": "IC.6",
+  "eq:lcp": "IC.2",
+  "eq:one-box": "IC.4",
+  "eq:pgs": "IC.5",
+  "fig:passes": "IC.1",
+  "sec:conclusion": "IC.8",
+  "sec:converge": "IC.4",
+  "sec:creep": "IC.6",
+  "sec:discrete": "IC.2",
+  "sec:lcp": "IC.1",
+  "sec:pgs": "IC.3",
+  "sec:rate": "IC.5",
+  "sec:warm": "IC.7"
+ },
  "13": {
   "eq:agm": "13.24",
   "eq:cosine": "13.8",
