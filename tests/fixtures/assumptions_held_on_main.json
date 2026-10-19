@@ -2964,6 +2964,18 @@
 "The semi-empirical formula is a fit, used for A of 16 and above"
 ],
 [
+"A14e.4",
+"14e",
+"engine",
+"A decay chain is linear, with distinct constants: each member decays only to the next"
+],
+[
+"A14e.5",
+"14e",
+"engine",
+"The Bateman sum's rounding is reported as the sum of its terms' magnitudes times the unit roundoff"
+],
+[
 "A15a.1",
 "15a",
 "engine",
