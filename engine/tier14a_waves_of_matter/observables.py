@@ -38,8 +38,8 @@ def norm_range(grid, psi, radius=0.0):
 
     Units. The amplitudes are in m^(-1/2) (their squares integrate over a length to a
     probability). The carried radius r is the l2 distance sqrt(sum |delta psi_j|^2) of the
-    component vector, so it is in m^(-1/2) times the square root of the number of points, not a
-    length. The dx-weighted norm sqrt(dx sum |psi_j|^2) is a dimensionless probability's root.
+    component vector, so it is in m^(-1/2) times the square root of the number of points, and
+    carries no length. The dx-weighted norm sqrt(dx sum |psi_j|^2) is a dimensionless probability's root.
 
     Proof. Write N(u) = sqrt(dx sum |u_j|^2). Then N(u) = sqrt(dx) ||u||_2, so the reverse triangle
     inequality gives |N(exact) - N(stored)| = sqrt(dx) | ||exact||_2 - ||stored||_2 | <=

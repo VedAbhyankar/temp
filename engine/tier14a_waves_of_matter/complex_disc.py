@@ -149,7 +149,13 @@ def _centre_modulus(z):
     Proof (A0.8): the squares and their sum are ranges by Quantity's rounding, the sum is at least
     zero, and sqrt is increasing, so the range holds the exact modulus of the exact centre."""
     re, im = _parts(z)
-    return sqrt(re * re + im * im)
+    squares = re * re + im * im
+    # The exact sum of two squares is at least zero (A0.8). Where a square underflows (a tail amplitude
+    # of 1e-160 or less), Quantity's range can dip below zero by its rounding; its lower end is raised to
+    # zero, which keeps the exact sum inside, so sqrt is taken of a nonnegative range.
+    lower = max(0.0, squares.lower)
+    squares = Quantity.from_ends(max(0.0, squares.value), lower, max(squares.upper, lower), squares.dimension)
+    return sqrt(squares)
 
 
 def _modulus_range(z):

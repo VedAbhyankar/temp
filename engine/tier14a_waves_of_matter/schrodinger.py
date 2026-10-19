@@ -69,7 +69,7 @@ def crank_nicolson_step(grid, psi, potential, mass, dt):
 
 
 def _float_norm_squared(grid, psi):
-    """sum dx |psi_j|^2 in binary64: the guard of evolve's budget, not a reading (A14a.2).
+    """sum dx |psi_j|^2 in binary64: the guard of evolve's budget, and is not a reading (A14a.2).
 
     The readings of observables.py are ranges; the guard compares the drift of each step with the
     counted budget, which is itself an estimate, so it runs on the floats."""
