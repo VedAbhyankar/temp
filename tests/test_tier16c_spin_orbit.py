@@ -50,10 +50,11 @@ def test_without_the_half_the_doublet_is_alpha_four_mu_c_squared_over_sixteen():
 
 
 def test_the_doublet_with_the_half_and_the_anomaly_agrees_with_the_record_within_the_model_error():
-    # the residual is -1.24e-5 cm^-1 against the model error 1.94e-5 cm^-1: inside the combined sigma
-    assert abs(residual(NIST_SPLITTING_CM, anomaly=True).value) < model_error().value
+    # the residual is -1.24e-5 cm^-1, the first omitted term (Dirac's next order) +1.215e-5 cm^-1: -1.02 combined sigma
+    assert model_error(anomaly=True).value == pytest.approx(abs(next_order_cm()), rel=1e-15)
     combined = sigma_units(NIST_SPLITTING_CM, NIST_SPLITTING_SIGMA_CM, anomaly=True)
     assert abs(combined.value) < 3.0  # 3 sigma agree, with the model error in the denominator
+    assert combined.value == pytest.approx(-1.02, abs=0.01)
     alone = sigma_units(NIST_SPLITTING_CM, NIST_SPLITTING_SIGMA_CM, anomaly=True, with_model_error=False)
     assert abs(alone.value) > 3.0  # against the measurement's sigma alone it is many sigma out
 

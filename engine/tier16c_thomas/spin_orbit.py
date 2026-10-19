@@ -19,24 +19,30 @@ and the reduced mass mu (A16b.1),
 With the Thomas half this is alpha^4 mu c^2 / 32, Dirac's leading order (Tier 16b); the plain sum gives twice it. The
 anomaly a_e adds 2 a_e of the leading term (16b's anomaly_splitting_cm).
 
-Ranges. alpha (CODATA 2018, its standard uncertainty 1.1e-12), R_inf (2.1e-5 m^-1) and m_p/m_e (1.1e-7) enter as
-quantities whose radius is the constant's standard uncertainty: a labelled estimate of the constants' error, with no proof behind it. The arithmetic on them widens the range by its rounding (quantity.py). The spin-orbit factor f is exact.
+Ranges. alpha (Tier 0's CODATA 2022 record, 7.2973525643(11) x 10^-3), R_inf (CODATA 2022, 10973731.568157(12) m^-1)
+and m_p/m_e (CODATA 2022, 1836.152673426(32)) enter with three standard uncertainties either side, the records'
+convention (A0.40). The arithmetic on them widens the range by its rounding (quantity.py). The spin-orbit factor f is
+exact.
 
-Model error (A16c.3): the leading term is of order alpha^4 mu c^2; the next term of Dirac's exact splitting is of relative
-order alpha^2 (16b's test), so the leading order's model error is alpha^2 times the leading term, 1.94e-5 cm^-1 at n = 2,
-a labelled estimate (model_error_cm). next_order_cm is Dirac's exact splitting less the leading term (binary64, labelled).
+Model error (A16c.3, docs/DATA.md: where the next term is computed, the model error is its size). The leading doublet
+without the anomaly omits first the anomaly's 2 a_e of itself (16b's anomaly_splitting_cm, 8.47e-4 cm^-1), computed; the
+doublet with the anomaly omits first Dirac's next order, Dirac's exact splitting less the leading term (next_order_cm,
+1.215e-5 cm^-1, binary64, labelled), computed. Each is carried beside NIST's sigma in quadrature. The expansion is
+refused where its first omitted term is not below the term before it (check_expansion); alpha^2 of the leading term,
+1.94e-5 cm^-1, bounds the next order's size (tested).
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Dimension, Quantity, sqrt
+from engine.tier0_kinematics_scalar.records import CODATA_2022
 from engine.tier16b_fine_structure.dirac import splitting_3_2_minus_1_2
 from engine.tier16b_fine_structure.fine_structure import anomaly_splitting_cm
 from engine.tier16c_thomas.assumptions import ELECTRON_G_S
 
 INVERSE_LENGTH = Dimension(length=-1)  # m^-1, cm^-1 as the units the constants are read in (the factor 0.01 is exact)
-ALPHA_Q = Quantity(7.2973525693e-3, DIMENSIONLESS, radius=1.1e-12)  # CODATA 2018, alpha; standard uncertainty
-RYDBERG_Q = Quantity(10973731.568160, INVERSE_LENGTH, radius=2.1e-5)  # R_inf, m^-1; standard uncertainty
-MASS_RATIO_Q = Quantity(1836.15267343, DIMENSIONLESS, radius=1.1e-7)  # m_p/m_e; standard uncertainty
-ANOMALY_RELATIVE_Q = 1.1e-10  # the relative standard uncertainty of a_e (CODATA 2018), applied to 16b's anomaly part
+ALPHA_Q = CODATA_2022["fine-structure constant"].range  # Tier 0's record: 3 standard uncertainties either side
+RYDBERG_Q = Quantity(10973731.568157, INVERSE_LENGTH, radius=3 * 1.2e-5)  # R_inf, m^-1, CODATA 2022, 3 sigma
+MASS_RATIO_Q = Quantity(1836.152673426, DIMENSIONLESS, radius=3 * 3.2e-8)  # m_p/m_e, CODATA 2022, 3 sigma
+ANOMALY_RELATIVE_Q = 3 * 1.1e-10  # 3 relative standard uncertainties of a_e (CODATA 2022), on 16b's anomaly part
 
 
 def spin_orbit_factor(*, thomas=True, g_s=ELECTRON_G_S):
@@ -76,9 +82,11 @@ def doublet_with_anomaly(*, thomas=True):
     return doublet(thomas=thomas) + Quantity(anomaly, INVERSE_LENGTH, radius=abs(anomaly) * ANOMALY_RELATIVE_Q)
 
 
-def model_error():
-    """alpha^2 times the leading term, cm^-1, a quantity: the leading order's relative error estimate (A16c.3)."""
-    return ALPHA_Q * ALPHA_Q * doublet(thomas=True)
+def model_error(*, anomaly=True):
+    """The first omitted term's size, cm^-1, a quantity (A16c.3): Dirac's next order for the doublet with the anomaly,
+    the anomaly's part for the leading doublet without it (each computed, binary64, labelled)."""
+    size = abs(next_order_cm()) if anomaly else abs(anomaly_splitting_cm())
+    return Quantity(size, INVERSE_LENGTH)
 
 
 def next_order_cm():
@@ -95,21 +103,28 @@ def residual(nist_cm, *, thomas=True, anomaly=False):
 
 
 def sigma_units(nist_cm, sigma_cm, *, thomas=True, anomaly=False, with_model_error=True):
-    """The residual in units of the combined standard uncertainty sqrt(sigma^2 + model^2), where the model error alpha^2
-    times the leading term is carried beside the measured sigma (A16c.3, the owner's rule: 3 agree, 5 disagree).
+    """The residual in units of the combined standard uncertainty sqrt(sigma^2 + model^2), where the model error, the
+    first omitted term's size, is carried beside the measured sigma (A16c.3, the owner's rule: 3 agree, 5 disagree).
     Returned as a quantity in sigma units; with_model_error=False gives the residual in the measurement's sigma alone."""
     r = residual(nist_cm, thomas=thomas, anomaly=anomaly)
     sigma = Quantity(sigma_cm, INVERSE_LENGTH)
     if not with_model_error:
         return r / sigma
-    combined = sqrt(sigma * sigma + model_error() * model_error())
+    leading = doublet(thomas=True).value
+    if anomaly:  # the anomaly is the term after the leading one, and Dirac's next order the term after it (A16c.3)
+        check_expansion(leading, anomaly_splitting_cm())
+        check_expansion(anomaly_splitting_cm(), next_order_cm())
+    else:
+        check_expansion(leading, anomaly_splitting_cm())
+    m = model_error(anomaly=anomaly)
+    combined = sqrt(sigma * sigma + m * m)
     return r / combined
 
 
-def check_leading_order(residual_q):
-    """A16c.3: a residual whose range reaches beyond the leading order's model error is refused; the plain sum and a
-    residual before the anomaly fail here, the Thomas half with the anomaly passes. Returns the residual."""
-    limit = model_error().value
-    if max(abs(residual_q.lower), abs(residual_q.upper)) > limit:  # A16c.3
-        raise ValueError(f"A16c.3: residual {residual_q} cm^-1 reaches beyond the leading order's model error {limit:.3e}")
-    return residual_q
+def check_expansion(leading, omitted):
+    """A16c.3: the expansion is refused where its first omitted term is not below the term before it (docs/DATA.md:
+    a truncated theory is refused only where its expansion breaks down). Returns the omitted term's relative size."""
+    ratio = abs(omitted) / abs(leading)
+    if not ratio < 1.0:  # A16c.3
+        raise ValueError(f"A16c.3: the omitted term {omitted} is not below the term before it, {leading}")
+    return ratio

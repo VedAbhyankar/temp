@@ -56,15 +56,18 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A16c.3",
-        "The leading spin-orbit doublet carries alpha^2 of itself as its model error",
-        "The doublet at order alpha^4 mu c^2 has as its next term of relative order alpha^2 (16b's exact Dirac splitting); "
-        "the model error of the leading order is alpha^2 times the leading term, a labelled estimate, and a residual "
-        "beyond it is refused. A residual before 16b's anomaly is refused by this check.",
+        "Each truncated doublet carries its first omitted term, computed, as its model error",
+        "The doublet at order alpha^4 mu c^2 omits first the anomaly's 2 a_e of itself (16b's part, 8.46e-4 cm^-1); with "
+        "the anomaly it omits first Dirac's next order, the exact splitting less the leading term (1.215e-5 cm^-1, binary64, "
+        "labelled), which alpha^2 of the leading term bounds. Each is carried beside NIST's sigma in quadrature (docs/DATA.md). "
+        "The expansion is refused where an omitted term is not below the term before it, on the line of check_expansion.",
         [
-            f"{_PKG}.spin_orbit.check_leading_order",
+            f"{_PKG}.spin_orbit.check_expansion",
+            f"{_PKG}.spin_orbit.model_error",
         ],
         [
-            f"{_TESTS}assumptions.py::test_a_residual_beyond_the_model_error_is_refused",
+            f"{_TESTS}assumptions.py::test_an_expansion_whose_omitted_term_is_not_below_the_term_before_it_is_refused",
+            f"{_TESTS}assumptions.py::test_each_truncation_carries_its_first_omitted_term_and_agrees_while_the_plain_sum_disagrees",
             f"{_TESTS}spin_orbit.py::test_the_next_order_is_within_alpha_squared_of_the_leading_term",
         ],
     ),

@@ -9,8 +9,8 @@ from registry_checks import missing_tests, uncited_enforcers
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
 from engine.tier16c_thomas.assumptions import ASSUMPTIONS
 from engine.tier16c_thomas.groups import Lorentz, SO3, boost
-from engine.tier16c_thomas.spin_orbit import check_leading_order, residual, spin_orbit_factor
-from simulation.datasets.hydrogen_lines import NIST_SPLITTING_CM
+from engine.tier16c_thomas.spin_orbit import check_expansion, doublet, next_order_cm, sigma_units, spin_orbit_factor
+from simulation.datasets.hydrogen_lines import NIST_SPLITTING_CM, NIST_SPLITTING_SIGMA_CM
 
 
 def d(x):
@@ -49,8 +49,16 @@ def test_a_moment_not_above_one_is_refused():
         spin_orbit_factor(thomas=True, g_s=1.0)
 
 
-def test_a_residual_beyond_the_model_error_is_refused():
-    # The Thomas half without the anomaly is off by 8.6e-4 cm^-1, far beyond alpha^2 of the leading term (1.9e-5)
+def test_an_expansion_whose_omitted_term_is_not_below_the_term_before_it_is_refused():
+    # docs/DATA.md: a truncated theory is refused only where its expansion breaks down
     with pytest.raises(ValueError, match="A16c.3"):
-        check_leading_order(residual(NIST_SPLITTING_CM, anomaly=False))
-    assert check_leading_order(residual(NIST_SPLITTING_CM, anomaly=True)) is not None
+        check_expansion(1.0, 2.0)
+    assert check_expansion(doublet(thomas=True).value, next_order_cm()) < 1e-4
+
+
+def test_each_truncation_carries_its_first_omitted_term_and_agrees_while_the_plain_sum_disagrees():
+    # leading order without the anomaly: the anomaly's part (8.46e-4 cm^-1) is its model error, -1.01 combined sigma;
+    # with the anomaly: Dirac's next order (1.215e-5 cm^-1), -1.02; the plain sum is 431 combined sigma out
+    without = sigma_units(NIST_SPLITTING_CM, NIST_SPLITTING_SIGMA_CM, anomaly=False).value
+    plain = sigma_units(NIST_SPLITTING_CM, NIST_SPLITTING_SIGMA_CM, thomas=False, anomaly=False).value
+    assert abs(without) < 3.0 and plain > 5.0

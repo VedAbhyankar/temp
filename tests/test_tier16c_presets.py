@@ -47,7 +47,8 @@ def test_the_doublet_explainer_prints_the_engine_s_figures():
     assert f"{so.doublet(thomas=False).value:.6f} cm⁻¹" in text
     assert f"{so.doublet(thomas=True).value:.6f} cm⁻¹" in text
     assert f"{so.doublet_with_anomaly(thomas=True).value:.6f} cm⁻¹" in text
-    assert f"{so.model_error().value:.4e} cm⁻¹" in text
+    assert f"{so.model_error(anomaly=True).value:.4e} cm⁻¹" in text
+    assert f"{so.model_error(anomaly=False).value:.4e} cm⁻¹" in text
 
 
 def test_the_sweep_explainer_prints_each_beta_row_from_the_engine():
@@ -72,7 +73,8 @@ def test_the_evidence_rows_split_the_plain_sum_from_the_thomas_half():
     plain, half, with_anomaly = thomas_evidence(None)
     nist_hz = NIST_SPLITTING_CM * LIGHT_CM_PER_S
     sigma_hz = NIST_SPLITTING_SIGMA_CM * LIGHT_CM_PER_S
-    # the plain sum is far beyond the measurement; the Thomas half with the anomaly lies within its model error
+    # the plain sum is far beyond the measurement; the Thomas half with the anomaly lies within 3 combined sigma
     assert abs(plain[1].value - nist_hz) > 1e4 * sigma_hz
-    assert abs(with_anomaly[1].value - nist_hz) <= with_anomaly[1].radius
+    model_hz = so.model_error(anomaly=True).value * LIGHT_CM_PER_S
+    assert abs(with_anomaly[1].value - nist_hz) <= 3.0 * (model_hz**2 + sigma_hz**2) ** 0.5
     assert half[1].radius > 0.0

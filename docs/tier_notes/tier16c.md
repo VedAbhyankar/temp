@@ -13,8 +13,8 @@ trigger test (`tests/test_tier16c_trigger.py`) was written first and failed at c
 ## Numbers and their ranges
 
 Every number is a Tier 0 quantity with its range (quantity.py). The rounding of each operation widens the range; the
-physical constants enter with their standard uncertainties as radii, which is a labelled estimate of their error and
-not a proof. Ranges printed by the engine's `str()` are the display of the radius; the proven ends are `.lower` and
+physical constants enter with three standard uncertainties either side, the records' convention (A0.40): alpha from Tier
+0's CODATA 2022 record, R_inf = 10973731.568157(12) m^-1 and m_p/m_e = 1836.152673426(32) from CODATA 2022. Ranges printed by the engine's `str()` are the display of the radius; the proven ends are `.lower` and
 `.upper`.
 
 - Wigner angle, perpendicular boosts at beta = 0.6 (gamma = 5/4): theta = 2 arctan(1/9) = 0.221314442 rad, range
@@ -24,7 +24,9 @@ not a proof. Ranges printed by the engine's `str()` are the display of the radiu
 - Plain sum (f = 1): 0.730060 cm^-1 (21 886.648 MHz).
 - With the anomaly (A16b.3): 0.365876 cm^-1.
 - NIST: 0.3658881 cm^-1 with standard uncertainty 5.0e-7 cm^-1.
-- Model error (A16c.3), alpha^2 times the leading term: 1.944e-5 cm^-1 (about 583 kHz).
+- Model errors (A16c.3), each the first omitted term, computed: the anomaly's part, 8.457e-4 cm^-1, for the doublets
+  without it; Dirac's next order, 1.215e-5 cm^-1 (about 364 kHz), for the doublet with it. alpha^2 of the leading term,
+  1.944e-5 cm^-1, bounds the next order (tested).
 
 ## Comparisons with the record
 
@@ -33,13 +35,15 @@ sqrt(sigma^2 + model^2) with the model error carried beside it:
 
 | Model | Residual, cm^-1 | In sigma alone | In combined sigma |
 | --- | --- | --- | --- |
-| Plain sum (f = 1), no anomaly | +0.365 | +7.28e5 | the model error (alpha^2 of the plain sum) changes nothing at this scale |
-| Thomas half (f = 1/2), no anomaly | -8.56e-4 | -1716.2 | beyond the model error: refused by check_leading_order |
-| Thomas half with the anomaly | -1.24e-5 | -24.83 | -0.638 |
+| Plain sum (f = 1), no anomaly | +0.364 | +7.28e5 | +431: disagrees |
+| Thomas half (f = 1/2), no anomaly | -8.58e-4 | -1716.2 | -1.01: agrees, with the anomaly's part as its model error |
+| Thomas half with the anomaly | -1.24e-5 | -24.83 | -1.02: agrees, with Dirac's next order as its model error |
 
-The Thomas half with the anomaly agrees with NIST within its model error: |residual| = 1.24e-5 cm^-1 lies inside
-alpha^2 times the leading term, 1.94e-5 cm^-1. The exact Dirac splitting less the leading term is +1.215e-5 cm^-1
-(`next_order_cm`, binary64 and labelled), inside that bound.
+Each truncation agrees with NIST once its first omitted term is carried; the plain sum does not, its error being a factor
+of 2 in the physics. With the anomaly the residual, -1.24e-5 cm^-1, is the next order, +1.215e-5 cm^-1 (`next_order_cm`,
+binary64 and labelled), with the opposite sign: adding it would leave -2.5e-7 cm^-1, half of NIST's sigma. The review of
+2026-10-19 replaced the first version's model error, alpha^2 of the leading term for every row, and its refusal of a
+residual beyond it, by these rules of docs/DATA.md.
 
 ## The Wigner rotation (A16c.1)
 
@@ -99,11 +103,12 @@ R_21 = (1/sqrt 24) a^(-3/2) (r/a) e^(-r/2a) gives <1/r^3> = (1/24) a^-3, the clo
 integrates it numerically. With the reduced mass mu (A16b.1), the doublet is f alpha^4 mu c^2/(2 n^3): at n = 2,
 f alpha^4 mu c^2/16, so alpha^4 mu c^2/32 with the half (Tier 16b's leading order).
 
-The constants alpha (CODATA 2018, standard uncertainty 1.1e-12), R_inf (2.1e-5 m^-1) and m_p/m_e (1.1e-7) enter as
-quantities with those radii. The anomaly part is 16b's, with its relative uncertainty 1.1e-10 as a radius.
+The constants enter with three standard uncertainties either side (CODATA 2022). The anomaly part is 16b's, with three
+relative standard uncertainties of a_e, 3.3e-10, as its radius.
 
-Model error (A16c.3): the leading order carries alpha^2 times itself. `check_leading_order` refuses a residual whose
-range reaches beyond it; the residual before the anomaly is refused, the Thomas half with the anomaly passes.
+Model error (A16c.3): each truncation carries its first omitted term, computed (docs/DATA.md). `check_expansion` refuses an
+expansion whose omitted term is not below the term before it, where it breaks down; for hydrogen the anomaly is 2.3e-3 of
+the leading term and the next order 1.4e-2 of the anomaly.
 
 ## Groups (mathematics_advanced.md, 2.4)
 
@@ -136,5 +141,6 @@ None. Tier 16c uses Tier 16b's constants, dirac and fine_structure functions, an
 - The enclosures are proofs of the arithmetic; the constants' radii are labelled estimates of their uncertainty.
 - The sign of the Thomas vector follows from 13b's passive convention and the formula; the sign convention against
   Thomas 1926 is to read.
-- The spin-orbit term is taken at leading order; its model error is alpha^2 of itself (A16c.3), a labelled estimate.
+- The spin-orbit term is taken at leading order with the anomaly; its model error is Dirac's next order (A16c.3),
+  computed in binary64 by 16b's exact splitting.
 - Sources not read are listed in `docs/sources/TO_READ.md`: Thomas 1926, Jackson's section, and Higham's chapter 3.
