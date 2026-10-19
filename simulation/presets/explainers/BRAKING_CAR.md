@@ -12,11 +12,11 @@ The Car starts at x = 0 m, moving at 30 m/s, with a = −6 m/s², and is stepped
 
 ### Look
 
-At t = 1 s, x = 27.0030 m ± 0.0030 m (calculator: 27 m), v = 24 m/s. The ± 0.0030 m is its range. The car is slowing down, and Euler moves it through each step at the speed the step began with, a little fast, so this time the simulation runs ahead of the calculator.
+At t = 1 s, x = 27.0030 m ± 0.0031 m (calculator: 27 m), v = 24 m/s. The ± 0.0030 m is its range. The car is slowing down, and Euler moves it through each step at the speed the step began with, a little fast, so this time the simulation runs ahead of the calculator.
 
-At t = 3 s, x = 63.0090 m ± 0.0090 m (calculator: 63 m), v = 12 m/s.
+At t = 3 s, x = 63.0090 m ± 0.0091 m (calculator: 63 m), v = 12 m/s.
 
-At t = 5 s, the velocity reaches zero at the step ending at 5.000 s. The event's window runs from 4.999 s to 5.001 s. It holds the calculator's 5 s, and the position over it, 75.000 m to 75.030 m, holds 75 m, so the event is validated: its window holds the calculator's moment for it. The scene stops.
+At t = 5 s, the velocity reaches zero at the step ending at 5.000 s. The event's window runs from 4.9989 s to 5.0011 s. It holds the calculator's 5 s, and the position over it, 75.000 m to 75.030 m, holds 75 m, so the event is validated: its window holds the calculator's moment for it. The scene stops.
 
 ### What it shows
 
