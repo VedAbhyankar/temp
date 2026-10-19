@@ -457,3 +457,11 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      lane merges book stretches with the rest; the front is a review lane and two builders, the rear two sweep lanes.
      Each agent starts fresh with a short brief and is replaced after a few sprints, which keeps the cost of long
      contexts down (2026-10-18, the usage spent in minutes on seven resumed agents).
+124. The owner, 2026-10-19: the first films (a blast in a gas, light from a pair) took one engine class each and
+     did the rest in their own scripts; a film is meant as the first form of the scripting language (item 57), so it
+     should use the project's own calls. The coordinator's ruling: `docs/plans/films.md`. A film's script holds the
+     scene's Scene calls and the shots, nothing else; the physics each film lacked goes into the engine (the
+     charge-conserving deposit, a charge's cyclotron path, the Sedov-Taylor law), the readings into the simulation,
+     the drawing into `viz/film/`, the recorder into `tools/film.py`; the films are made again from scripts that way.
+     Films are drawn dark; the sandbox keeps dark text on white. The films and their scripts are kept in
+     `~/Desktop/renderings/`, one directory each.
