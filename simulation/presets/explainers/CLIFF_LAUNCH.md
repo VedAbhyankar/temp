@@ -29,8 +29,22 @@ Throw at 45°: it lands nearer, 40.125 m out at 3.7830 s. At 20° it lands 43.02
 ### Build it yourself
 
 ```python
+from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
 scene.set_axes(2)
 scene.set_step_size(decimal("0.001", SECOND))
+pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+scene.carry_model_error(
+    "the uniform field over the flight",
+    uniform_field_model_error(decimal("32.9", METRE), "earth"),
+    "first omitted term",
+    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+)
+scene.carry_model_error(
+    "the field's turning over the flight",
+    turning_model_error(decimal("43.6", METRE), "earth"),
+    "first omitted term",
+    "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
+)
 ball = scene.add_object(
     "Ball",
     x=Vector2(0.0 * METRE, decimal("30", METRE)),

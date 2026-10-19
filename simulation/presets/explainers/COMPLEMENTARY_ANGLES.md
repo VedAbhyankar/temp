@@ -39,8 +39,22 @@ Change 15° and 75° to 20° and 70°: both land 26.236 m away, at 1.3960 s and 
 ### Build it yourself
 
 ```python
+from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
 scene.set_axes(2)
 scene.set_step_size(decimal("0.0005", SECOND))
+pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+scene.carry_model_error(
+    "the uniform field over the flight",
+    uniform_field_model_error(decimal("19.0", METRE), "earth"),
+    "first omitted term",
+    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+)
+scene.carry_model_error(
+    "the field's turning over the flight",
+    turning_model_error(decimal("40.7", METRE), "earth"),
+    "first omitted term",
+    "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
+)
 for angle in ("15", "30", "45", "60", "75"):
     ball = scene.add_object(
         f"{angle} degrees",

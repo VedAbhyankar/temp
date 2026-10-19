@@ -15,16 +15,30 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.angles import cos, degrees, polar, spherical
 from engine.tier1_vectors.vector import Y_HAT2, Vector, Vector2, Vector3
 from simulation.presets.preset import Preset
+from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
 
 
 def launch_45(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    scene.carry_model_error(
+        "the uniform field over the flight",
+        uniform_field_model_error(decimal("10.18", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
+    scene.carry_model_error(
+        "the field's turning over the flight",
+        turning_model_error(decimal("40.73", METRE), "earth"),
+        "first omitted term",
+        "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
+    )
     ball = scene.add_object(
         "Ball",
         x=Vector.zero(2, METRE),
         v=polar(decimal("20", METRE_PER_SECOND), degrees(decimal("45", DIMENSIONLESS))),
-        a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
+        a=pull * Y_HAT2,
     )
     scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
@@ -33,11 +47,24 @@ def launch_45(scene):
 def projectile_in_components(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    scene.carry_model_error(
+        "the uniform field over the flight",
+        uniform_field_model_error(decimal("20.37", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
+    scene.carry_model_error(
+        "the field's turning over the flight",
+        turning_model_error(decimal("61.10", METRE), "earth"),
+        "first omitted term",
+        "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
+    )
     ball = scene.add_object(
         "Ball",
         x=Vector.zero(2, METRE),
         v=Vector2(decimal("15", METRE_PER_SECOND), decimal("20", METRE_PER_SECOND)),
-        a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
+        a=pull * Y_HAT2,
     )
     scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
@@ -46,12 +73,25 @@ def projectile_in_components(scene):
 def same_upward_speed(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    scene.carry_model_error(
+        "the uniform field over the flight",
+        uniform_field_model_error(decimal("11.00", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
+    scene.carry_model_error(
+        "the field's turning over the flight",
+        turning_model_error(decimal("74.9", METRE), "earth"),
+        "first omitted term",
+        "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
+    )
     for name, along in (("Slow ball", "5"), ("Fast ball", "25")):
         ball = scene.add_object(
             name,
             x=Vector.zero(2, METRE),
             v=Vector2(decimal(along, METRE_PER_SECOND), decimal("14.7", METRE_PER_SECOND)),
-            a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
+            a=pull * Y_HAT2,
         )
         landing = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
     scene.stop_when(landing)
@@ -60,12 +100,25 @@ def same_upward_speed(scene):
 def complementary_angles(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0005", SECOND))
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    scene.carry_model_error(
+        "the uniform field over the flight",
+        uniform_field_model_error(decimal("19.0", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
+    scene.carry_model_error(
+        "the field's turning over the flight",
+        turning_model_error(decimal("40.7", METRE), "earth"),
+        "first omitted term",
+        "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
+    )
     for angle in ("15", "30", "45", "60", "75"):
         ball = scene.add_object(
             f"{angle} degrees",
             x=Vector.zero(2, METRE),
             v=polar(decimal("20", METRE_PER_SECOND), degrees(decimal(angle, DIMENSIONLESS))),
-            a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
+            a=pull * Y_HAT2,
         )
         landing = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
     scene.stop_when(landing)
@@ -74,12 +127,25 @@ def complementary_angles(scene):
 def rolled_off_a_table(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0001", SECOND))
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    scene.carry_model_error(
+        "the uniform field over the flight",
+        uniform_field_model_error(decimal("1.225", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
+    scene.carry_model_error(
+        "the field's turning over the flight",
+        turning_model_error(decimal("1.50", METRE), "earth"),
+        "first omitted term",
+        "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
+    )
     for name, along in (("Rolled ball", "3"), ("Dropped ball", "0")):
         ball = scene.add_object(
             name,
             x=Vector2(0.0 * METRE, decimal("1.225", METRE)),
             v=Vector2(decimal(along, METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-            a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
+            a=pull * Y_HAT2,
         )
         landing = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
     scene.stop_when(landing)
@@ -88,11 +154,24 @@ def rolled_off_a_table(scene):
 def semi_parabola(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    scene.carry_model_error(
+        "the uniform field over the flight",
+        uniform_field_model_error(decimal("44.1", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
+    scene.carry_model_error(
+        "the field's turning over the flight",
+        turning_model_error(decimal("30.0", METRE), "earth"),
+        "first omitted term",
+        "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
+    )
     ball = scene.add_object(
         "Ball",
         x=Vector2(0.0 * METRE, decimal("44.1", METRE)),
         v=Vector2(decimal("10", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
+        a=pull * Y_HAT2,
     )
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
 
@@ -100,17 +179,30 @@ def semi_parabola(scene):
 def monkey_and_hunter(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0001", SECOND))
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    scene.carry_model_error(
+        "the uniform field over the flight",
+        uniform_field_model_error(decimal("15.1", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
+    scene.carry_model_error(
+        "the field's turning over the flight",
+        turning_model_error(decimal("20.0", METRE), "earth"),
+        "first omitted term",
+        "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
+    )
     dart = scene.add_object(
         "Dart",
         x=Vector.zero(2, METRE),
         v=Vector2(decimal("20", METRE_PER_SECOND), decimal("10", METRE_PER_SECOND)),
-        a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
+        a=pull * Y_HAT2,
     )
     monkey = scene.add_object(
         "Monkey",
         x=Vector2(decimal("20", METRE), decimal("10", METRE)),
         v=Vector.zero(2, METRE_PER_SECOND),
-        a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
+        a=pull * Y_HAT2,
     )
     scene.stop_when(scene.watch_meeting(dart.id, monkey.id, axis=0))
 
@@ -118,11 +210,24 @@ def monkey_and_hunter(scene):
 def cliff_launch(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    scene.carry_model_error(
+        "the uniform field over the flight",
+        uniform_field_model_error(decimal("32.9", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
+    scene.carry_model_error(
+        "the field's turning over the flight",
+        turning_model_error(decimal("43.6", METRE), "earth"),
+        "first omitted term",
+        "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
+    )
     ball = scene.add_object(
         "Ball",
         x=Vector2(0.0 * METRE, decimal("30", METRE)),
         v=polar(decimal("15", METRE_PER_SECOND), degrees(decimal("30", DIMENSIONLESS))),
-        a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
+        a=pull * Y_HAT2,
     )
     scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
@@ -131,6 +236,19 @@ def cliff_launch(scene):
 def kick_to_the_side(scene):
     scene.set_axes(3)
     scene.set_step_size(decimal("0.001", SECOND))
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    scene.carry_model_error(
+        "the uniform field over the flight",
+        uniform_field_model_error(decimal("10.18", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
+    scene.carry_model_error(
+        "the field's turning over the flight",
+        turning_model_error(decimal("40.73", METRE), "earth"),
+        "first omitted term",
+        "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
+    )
     for name, turn in (("Straight kick", "0"), ("Kick turned 30 degrees", "30")):
         ball = scene.add_object(
             name,
@@ -142,7 +260,7 @@ def kick_to_the_side(scene):
             ),
             a=Vector3(
                 0.0 * METRE_PER_SECOND_SQUARED,
-                decimal("-9.8", METRE_PER_SECOND_SQUARED),
+                pull,
                 0.0 * METRE_PER_SECOND_SQUARED,
             ),
         )
@@ -208,11 +326,24 @@ def sideways_burn(scene):
 def galileos_chords(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    g = decimal("9.8", METRE_PER_SECOND_SQUARED)
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    scene.carry_model_error(
+        "the uniform field over the flight",
+        uniform_field_model_error(decimal("19.6", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
+    scene.carry_model_error(
+        "the field's turning over the flight",
+        turning_model_error(decimal("8.5", METRE), "earth"),
+        "first omitted term",
+        "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
+    )
+    g = -pull
     for name, a, end in (
         (
             "Down the diameter",
-            decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
+            pull * Y_HAT2,
             "0",
         ),
         (
@@ -245,12 +376,25 @@ def galileos_chords(scene):
 def slanted_acceleration(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    scene.carry_model_error(
+        "the uniform field over the flight",
+        uniform_field_model_error(decimal("11.0", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
+    scene.carry_model_error(
+        "the field's turning over the flight",
+        turning_model_error(decimal("7.5", METRE), "earth"),
+        "first omitted term",
+        "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
+    )
     ball = scene.add_object(
         "Ball",
         x=Vector.zero(2, METRE),
         v=Vector2(decimal("10", METRE_PER_SECOND), decimal("14.7", METRE_PER_SECOND)),
         a=Vector2(
-            decimal("-5", METRE_PER_SECOND_SQUARED), decimal("-9.8", METRE_PER_SECOND_SQUARED)
+            decimal("-5", METRE_PER_SECOND_SQUARED), pull
         ),
     )
     scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
@@ -261,11 +405,24 @@ def slanted_acceleration(scene):
 def thrown_at_a_wall(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    scene.carry_model_error(
+        "the uniform field over the flight",
+        uniform_field_model_error(decimal("11.0", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
+    scene.carry_model_error(
+        "the field's turning over the flight",
+        turning_model_error(decimal("10.0", METRE), "earth"),
+        "first omitted term",
+        "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
+    )
     ball = scene.add_object(
         "Ball",
         x=Vector.zero(2, METRE),
         v=Vector2(decimal("5", METRE_PER_SECOND), decimal("14.7", METRE_PER_SECOND)),
-        a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
+        a=pull * Y_HAT2,
     )
     scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
     scene.stop_when(scene.watch_position(ball.id, decimal("10", METRE), axis=0))
@@ -313,6 +470,19 @@ def crossing_straight_over(scene):
 def ball_from_a_moving_cart(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0005", SECOND))
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    scene.carry_model_error(
+        "the uniform field over the flight",
+        uniform_field_model_error(decimal("4.9", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
+    scene.carry_model_error(
+        "the field's turning over the flight",
+        turning_model_error(decimal("4.0", METRE), "earth"),
+        "first omitted term",
+        "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
+    )
     cart_velocity = Vector2(decimal("2", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
     throw = Vector2(0.0 * METRE_PER_SECOND, decimal("9.8", METRE_PER_SECOND))
     scene.add_object(
@@ -325,7 +495,7 @@ def ball_from_a_moving_cart(scene):
         "Ball",
         x=Vector.zero(2, METRE),
         v=throw + cart_velocity,
-        a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
+        a=pull * Y_HAT2,
     )
     scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))

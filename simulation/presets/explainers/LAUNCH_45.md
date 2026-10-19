@@ -31,8 +31,22 @@ Launch at 40 m/s: twice the speed, four times the range, 163.265 m, and twice th
 ### Build it yourself
 
 ```python
+from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
 scene.set_axes(2)
 scene.set_step_size(decimal("0.001", SECOND))
+pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+scene.carry_model_error(
+    "the uniform field over the flight",
+    uniform_field_model_error(decimal("10.18", METRE), "earth"),
+    "first omitted term",
+    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+)
+scene.carry_model_error(
+    "the field's turning over the flight",
+    turning_model_error(decimal("40.73", METRE), "earth"),
+    "first omitted term",
+    "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
+)
 ball = scene.add_object(
     "Ball",
     x=Vector2(0.0 * METRE, 0.0 * METRE),
