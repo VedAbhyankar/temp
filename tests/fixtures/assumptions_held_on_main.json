@@ -2952,6 +2952,12 @@
 "The evolution's exponent is dimensionless"
 ],
 [
+"A14a.12",
+"14a",
+"engine",
+"A transform's length is a power of two"
+],
+[
 "A14b.1",
 "14b",
 "engine",
