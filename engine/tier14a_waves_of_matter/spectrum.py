@@ -16,7 +16,7 @@ Two operations, each named and proved here:
 Derivation: docs/tier_notes/tier14a.md, "Spectrum and evolution (M2)".
 """
 
-from fractions import Fraction
+import math
 
 from engine.tier0_kinematics_scalar.enforcement import HELD, IndeterminateError, enforce
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, DimensionError, Quantity, sqrt
@@ -73,6 +73,44 @@ def _check_hermitian_centre(a):
     return centre
 
 
+def _rational(value):
+    """A binary64 number as the exact rational (numerator, denominator), denominator positive."""
+    return float(value).as_integer_ratio()
+
+
+def _r_make(numerator, denominator):
+    """The rational numerator / denominator in lowest terms, its denominator positive."""
+    if denominator < 0:
+        numerator, denominator = -numerator, -denominator
+    g = math.gcd(numerator, denominator)
+    return (numerator // g, denominator // g)
+
+
+def _r_add(a, b):
+    """a + b, exact."""
+    return _r_make(a[0] * b[1] + b[0] * a[1], a[1] * b[1])
+
+
+def _r_sub(a, b):
+    """a - b, exact."""
+    return _r_make(a[0] * b[1] - b[0] * a[1], a[1] * b[1])
+
+
+def _r_mul(a, b):
+    """a b, exact."""
+    return _r_make(a[0] * b[0], a[1] * b[1])
+
+
+def _r_div(a, b):
+    """a / b, exact, for b nonzero."""
+    return _r_make(a[0] * b[1], a[1] * b[0])
+
+
+def _r_float(a):
+    """The rational a as the nearest binary64 number, for a message only."""
+    return a[0] / a[1]
+
+
 def _negative_pivots(centre, x):
     """The number of eigenvalues of the centre matrix below the shift x, by exact rational
     arithmetic: the negative pivots of the LDL^† factorisation of C - x I (Sylvester, A14a.10).
@@ -82,37 +120,35 @@ def _negative_pivots(centre, x):
     (the Schur complement of a Hermitian matrix is Hermitian, so each pivot is real). Sylvester's
     law of inertia: the negative entries of D are as many as the negative eigenvalues of C - x I,
     that is, the eigenvalues of C below x. Every entry of C and the shift x are binary64 numbers,
-    hence exact rationals (Fraction), and every operation below is exact, so the sign of each pivot
+    hence exact rationals (integer pairs, _rational), and every operation below is exact, so the sign of each pivot
     is exact and the count is an integer with no rounding. The imaginary part of a pivot is exactly
     zero, since the diagonal of a Hermitian matrix is real. A pivot that is exactly zero stops the
     count at this shift (ZeroPivot), and the caller takes another shift.
     """
     n = centre.size
-    x = Fraction(x)
-    s = [[(Fraction(centre[i][j].re), Fraction(centre[i][j].im)) for j in range(n)] for i in range(n)]
+    x = _rational(x)
+    s = [[(_rational(centre[i][j].re), _rational(centre[i][j].im)) for j in range(n)] for i in range(n)]
     for i in range(n):
-        s[i][i] = (s[i][i][0] - x, s[i][i][1])
+        s[i][i] = (_r_sub(s[i][i][0], x), s[i][i][1])
     negative = 0
-    zero = (Fraction(0), Fraction(0))
     for k in range(n):
         pivot = s[k][k][0]
-        if pivot == 0:
-            raise ZeroPivot(f"the pivot {k} of C - {float(x)!r} I is exactly 0")
-        if pivot < 0:
+        if pivot[0] == 0:
+            raise ZeroPivot(f"the pivot {k} of C - {_r_float(x)!r} I is exactly 0")
+        if pivot[0] < 0:  # the denominator is positive, so the numerator carries the sign
             negative += 1
         for i in range(k + 1, n):
             aik = s[i][k]
-            if aik == zero:
+            if aik[0][0] == 0 and aik[1][0] == 0:
                 continue
-            fr, fi = aik[0] / pivot, aik[1] / pivot  # the multiplier a_ik / d_k
+            fr, fi = _r_div(aik[0], pivot), _r_div(aik[1], pivot)  # the multiplier a_ik / d_k
             for j in range(k + 1, n):
-                ajk = s[j][k]
-                if ajk == zero:
+                br, bi = s[j][k]  # f conj(a_jk)
+                if br[0] == 0 and bi[0] == 0:
                     continue
-                br, bi = ajk  # f conj(a_jk)
-                re = fr * br + fi * bi
-                im = fi * br - fr * bi
-                s[i][j] = (s[i][j][0] - re, s[i][j][1] - im)
+                re = _r_add(_r_mul(fr, br), _r_mul(fi, bi))
+                im = _r_sub(_r_mul(fi, br), _r_mul(fr, bi))
+                s[i][j] = (_r_sub(s[i][j][0], re), _r_sub(s[i][j][1], im))
     return negative
 
 
