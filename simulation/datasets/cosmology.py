@@ -55,6 +55,12 @@ PLANCK_AGE = Measurement(
     PLANCK_2018,
     note="Table 2, the age row, column TT,TE,EE+lowE+lensing (read against the header, 2026-10-17); the +BAO column prints 13.787 +- 0.020.",
 )
+PLANCK_OMEGA_B_H2 = measured(
+    "Planck 2018 Omega_b h^2", "0.0224", "0.0001", DIMENSIONLESS, PLANCK_2018,
+    note="The abstract: Omega_b h^2 = 0.0224 +- 0.0001 from a combined analysis (read in the arXiv abstract on "
+    "2026-10-19); least count 1e-4 as printed. The Table 2 column's 0.02237 +- 0.00015 is not used: the table could not "
+    "be read from the PDF.",
+)
 SHOES_H0 = _hubble("SH0ES 2022 H0", "73.04", "1.04", SHOES_2022,
                    note="The baseline of the Cepheid-supernova sample, its text.")
 
@@ -62,7 +68,7 @@ PLANCK_DATASET = Dataset(
     "PLANCK_2018",
     "Planck 2018, the base LambdaCDM fit: the Hubble constant, the matter density and the age",
     PLANCK_2018,
-    [PLANCK_H0, PLANCK_OMEGA_M, PLANCK_AGE],
+    [PLANCK_H0, PLANCK_OMEGA_M, PLANCK_AGE, PLANCK_OMEGA_B_H2],
     note="The three figures of Table 2, column TT,TE,EE+lowE+lensing, as the source prints them.",
 )
 VALCIN_2020 = Source(
