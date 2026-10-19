@@ -101,7 +101,7 @@ For a point magnet of moment m on the axis of a ring of radius a, at the distanc
 
 Φ(x) = μ₀ m a² / (2 (a² + x²)^{3/2}),  {#eq:dipole-flux}
 
-and carried at the speed v the flux changes at v dΦ/dx, so ℰ = −v dΦ/dx up to the sign of v. Its size is largest where |dΦ/dx| = 3 μ₀ m a² x / (2 (a² + x²)^{5/2}) is largest: setting the derivative of x (a² + x²)^{−5/2} to zero gives (a² + x²) − 5x² = 0, x = a/2.
+and carried at the speed v the flux changes at v dΦ/dx, so ℰ = −v dΦ/dx up to the sign of v. Its size is largest where |dΦ/dx| = 3 μ₀ m a² x / (2 (a² + x²)⁵ᐟ²) is largest: setting the derivative of x (a² + x²)⁻⁵ᐟ² to zero gives (a² + x²) − 5x² = 0, x = a/2.
 
 ::: sim
 In [A magnet through a ring: the EMF is −dΦ/dt](preset:MAGNET_THROUGH_A_RING) the flux at the moment the magnet crosses the ring's plane is {{eval:number(1e6 * ch18.through_at(0.15)[2], 6)}} μWb, against μ₀ m/(2a) = {{eval:number(1e6 * ch18.flux_closed(0.0), 6)}} μWb from {{ref:eq:dipole-flux}}. The largest EMF on the approach is {{eval:number(1e6 * ch18.through_peak()[0], 6)}} μV, at t = {{eval:number(ch18.through_peak()[1], 4)}} s, when the magnet is a/2 = 2.5 cm from the ring, against the closed form's {{eval:number(1e6 * ch18.emf_peak_closed(), 6)}} μV. The ring's current lags its EMF by the time constant L/R of the ring, 0.155 ms (A11.22), and at the peak it is {{eval:number(1e3 * ch18.through_peak()[2], 5)}} mA. At t = 0.175 s, the magnet 2.5 cm beyond the ring, the EMF is {{eval:number(1e6 * ch18.through_at(0.175)[0], 6)}} μV and the current {{eval:number(1e3 * ch18.through_at(0.175)[1], 5)}} mA, the same sizes with the other sign. The Scene computes the flux at both ends of each step of 20 μs and the EMF from their difference (A11.20).
@@ -119,11 +119,11 @@ The sign is fixed by the conservation of energy. Write the ring's current I, its
 
 L dI/dt + R I = −dΦ_ext/dt.  {#eq:ring}
 
-With Φ_ext held still the right side is zero and I decays as e^{−Rt/L}: the current dies, its field energy ½ L I² turned into heat at the rate R I². Now reverse the sign of the law, ℰ = +dΦ/dt, in a world otherwise the same. The ring obeys R I = d(Φ_ext + L I)/dt, that is
+With Φ_ext held still the right side is zero and I decays as $e^{−Rt/L}$: the current dies, its field energy ½ L I² turned into heat at the rate R I². Now reverse the sign of the law, ℰ = +dΦ/dt, in a world otherwise the same. The ring obeys R I = d(Φ_ext + L I)/dt, that is
 
 L dI/dt − R I = −dΦ_ext/dt,  {#eq:ring-reversed}
 
-and with Φ_ext held still I grows as e^{Rt/L}, from any start, however small. Its heat R I² and its field energy ½ L I² both grow without bound, and nothing supplies them. In the motional case the reversed current pulls the magnet in as it comes and pushes it on as it goes, speeding it, so kinetic energy is created as well. The minus sign is the only one of the two that is consistent with a ledger in which heat and field energy are paid for by the work of whatever moves the magnet.
+and with Φ_ext held still I grows as $e^{Rt/L}$, from any start, however small. Its heat R I² and its field energy ½ L I² both grow without bound, and nothing supplies them. In the motional case the reversed current pulls the magnet in as it comes and pushes it on as it goes, speeding it, so kinetic energy is created as well. The minus sign is the only one of the two that is consistent with a ledger in which heat and field energy are paid for by the work of whatever moves the magnet.
 
 ::: sim
 [A world with Lenz's law reversed: the current runs away](preset:LENZ_REVERSED) is the magnet and ring of the last run with the sign of Faraday's law turned over (A11.21). The ring's current is {{eval:number(ch18.lenz_reversed()[0][0], 4)}} A at 1 ms, {{eval:number(ch18.lenz_reversed()[0][1], 4)}} A at 2 ms and {{eval:number(ch18.lenz_reversed()[0][2], 4)}} A at 3 ms; the growth time read from the last two, 1 ms/ln(I₃/I₂), is {{eval:number(1e3 * ch18.lenz_reversed()[1], 4)}} ms, the ring's L/R of {{ref:eq:ring-reversed}}. At 3 ms the ledger holds a heat of {{eval:number(ch18.lenz_reversed()[2]["heat"].value, 3)}} J and a gain of field energy of {{eval:number(ch18.lenz_reversed()[2]["field gain"].value, 3)}} J, against {{eval:number(ch18.lenz_reversed()[2]["work by pushes"].value, 3)}} J of work by the pushes on the magnet's carrier: the account does not balance, and the Scene reports it unbalanced. In [the same magnet and ring with the law's own sign](preset:MAGNET_THROUGH_A_RING) the pushes take {{eval:number(-ch18.through_ledger()[1].value, 3)}} J from the carrier over the passage and the ring's heat is {{eval:number(ch18.through_ledger()[0].value, 3)}} J, its range wider than the work, so that run keeps the ledger to its range and tests it no more finely.
@@ -189,10 +189,10 @@ The motional EMF of {{ref:eq:motional}} in its simplest circuit: a bar of mass m
 
 m dv/dt = −(B l)² v/R,  v(t) = v₀ e^{−t/τ},  τ = m R/(B l)².  {#eq:bar}
 
-The heat is ∫ I² R dt = ((B l)²/R) ∫ v² dt = ((B l)²/R) v₀² (τ/2) (1 − e^{−2t/τ}) = ½ m v₀² (1 − e^{−2t/τ}), which is the kinetic energy lost by the time t. The bar comes to rest after travelling v₀ τ in all.
+The heat is ∫ I² R dt = ((B l)²/R) ∫ v² dt = ((B l)²/R) v₀² (τ/2) (1 − $e^{−2t/τ}$) = ½ m v₀² (1 − $e^{−2t/τ}$), which is the kinetic energy lost by the time t. The bar comes to rest after travelling v₀ τ in all.
 
 ::: sim
-[A bar on rails slows as its current heats the circuit](preset:BAR_ON_RAILS) starts a bar of 0.1 kg at 2 m/s on rails 20 cm apart in 0.5 T, the circuit of 0.01 Ω, so τ = {{eval:number(ch18.bar_run()["tau"], 3)}} s. At {{eval:number(ch18.bar_run()["t"], 2)}} s the run gives the speed {{eval:number(ch18.bar_run()["v"], 8)}} m/s, against v₀ e^{−2} = {{eval:number(ch18.bar_run()["closed"], 8)}} m/s from {{ref:eq:bar}}. The heat the ledger records is {{eval:number(ch18.bar_run()["heat"].value, 6)}} J, and the kinetic energy lost {{eval:number(ch18.bar_run()["lost"], 6)}} J; they differ by {{eval:number(abs(ch18.bar_run()["heat"].value / ch18.bar_run()["lost"] - 1), 2)}} of themselves, near the share dt/(2τ) = 5 × 10⁻⁴ that a step of 0.1 ms leaves in a heat summed from the current at the start of each step, an estimate of the step's error, labelled as such, with no proven bound.
+[A bar on rails slows as its current heats the circuit](preset:BAR_ON_RAILS) starts a bar of 0.1 kg at 2 m/s on rails 20 cm apart in 0.5 T, the circuit of 0.01 Ω, so τ = {{eval:number(ch18.bar_run()["tau"], 3)}} s. At {{eval:number(ch18.bar_run()["t"], 2)}} s the run gives the speed {{eval:number(ch18.bar_run()["v"], 8)}} m/s, against v₀ $e^{−2}$ = {{eval:number(ch18.bar_run()["closed"], 8)}} m/s from {{ref:eq:bar}}. The heat the ledger records is {{eval:number(ch18.bar_run()["heat"].value, 6)}} J, and the kinetic energy lost {{eval:number(ch18.bar_run()["lost"], 6)}} J; they differ by {{eval:number(abs(ch18.bar_run()["heat"].value / ch18.bar_run()["lost"] - 1), 2)}} of themselves, near the share dt/(2τ) = 5 × 10⁻⁴ that a step of 0.1 ms leaves in a heat summed from the current at the start of each step, an estimate of the step's error, labelled as such, with no proven bound.
 :::
 
 ## What induction establishes {#sec:induction-conclusion}
@@ -212,7 +212,7 @@ Derive equation {{num:eq:solenoid-field}} from equation {{num:eq:faraday-integra
 ::: problem pipe-drag derivation
 Carry out the integral that gives equation {{num:eq:pipe-drag}}: show that ∫ z²/(a² + z²)⁵ dz over the whole axis is 5π/(128 a⁷), and that a thick wall from a₁ to a₂ replaces w/a⁴ by (a₁⁻³ − a₂⁻³)/3. Why is the drag proportional to the square of the moment?
 ::: shows
-The substitution z = a tan θ and Wallis's ∫₀^{π/2} sin² θ cos⁶ θ dθ = 5π/256; the walls as thin shells added in parallel, each with its own w → da; the EMF is proportional to p and the heat to the EMF squared.
+The substitution z = a tan θ and Wallis's ∫ sin² θ cos⁶ θ dθ = 5π/256 from 0 to π/2; the walls as thin shells added in parallel, each with its own w → da; the EMF is proportional to p and the heat to the EMF squared.
 :::
 
 ::: problem reynolds estimate
