@@ -43,6 +43,6 @@ def test_code_and_escaped_dollars_stay_as_typed():
 def test_no_note_keeps_a_dollar_or_a_backslash_after_conversion():
     for note in sorted((ROOT / "docs" / "tier_notes").glob("tier*.md")):
         shown = convert(note.read_text(encoding="utf-8"))
-        prose = re.sub(r"```.*?```|`[^`\n]*`|\\\|", "", shown, flags=re.S)
+        prose = re.sub(r"```.*?```|`[^`\n]*`", "", shown, flags=re.S)  # no escaped pipe either
         assert "$" not in prose.replace("\\$", ""), note.name
         assert "\\" not in prose, note.name
