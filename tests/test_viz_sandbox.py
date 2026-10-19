@@ -142,13 +142,17 @@ def test_every_preset_loads_runs_to_its_stop_and_shows_its_events_validated(wind
 
 
 def test_the_ball_drop_built_by_hand_lands_exactly_as_the_presets_does(window):
+    # BALL_DROP (simulation/presets/tier0.py ball_drop): two axes, the Earth's real pull (P4, item 72,
+    # so no acceleration is typed), the ball at y = 20 m at rest, stopped where y = 0 m.
     type_into(window.time_bar.step_size, "0.001")
-    window.bodies_panel.add_button.click()
+    window.set_axes(2)  # the 2D switch
+    window.set_planet("earth")  # the environment panel's planet choice makes this call
+    window.bodies_panel.add_massive.trigger()  # "A body with a mass of 1 kg": the planet pulls a massive body only
     assert window.side_tabs.currentWidget() is window.body_page  # the body made, inspected
     type_into(window.inspector.name, "Ball")
-    type_into(window.inspector.fields["x"], "20")
-    type_into(window.inspector.fields["a"], "-9.8")
+    type_into(window.inspector.components[("x", 1)], "20")  # the height, the y component
     window.watches_panel.kind.setCurrentIndex(0)  # reaches a position
+    window.watches_panel.axis.setCurrentIndex(window.watches_panel.axis.findData(1))  # along y
     window.watches_panel.value.setText("0")
     window.watches_panel.add_button.click()
     window.watches_panel.list.setCurrentRow(0)
@@ -159,7 +163,7 @@ def test_the_ball_drop_built_by_hand_lands_exactly_as_the_presets_does(window):
     preset_scene = presets.load(presets.find_preset("BALL_DROP"))
     preset_scene.run()
     [preset] = readings.event_rows(preset_scene)
-    assert built["watch"] == preset["watch"] == "Ball reaches x = 0 m"
+    assert built["watch"] == preset["watch"] == "Ball reaches y = 0 m"
     for key in ("noticed", "window", "calculator", "validated"):
         assert built[key] == preset[key]
 
