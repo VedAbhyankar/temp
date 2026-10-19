@@ -1,0 +1,10 @@
+Retrieved 2026-10-18 with curl from
+https://lambda.gsfc.nasa.gov/data/cobe/firas/monopole_spec/firas_monopole_spec_v1.txt (NASA LAMBDA, 2388 bytes).
+sha256 df793c3dca09ebfa7dbc5aa0ec1951daa8884431bc30eff28a710d7516cf50fa
+The COBE FIRAS monopole spectrum: Table 4 of D. J. Fixsen, E. S. Cheng, J. M. Gales, J. C. Mather,
+R. A. Shafer and E. L. Wright, The Astrophysical Journal 473, 576-587 (1996), doi:10.1086/178173,
+with Fixsen and Mather, ApJ 581, 817 (2002). 43 frequencies in cm^-1; column 2 the monopole in MJy/sr
+(a 2.725 K black body plus the residual of column 3); columns 3 and 4 the residual and its 1-sigma
+uncertainty in kJy/sr; column 5 the Galaxy model at the poles in kJy/sr. Least count: 0.01 cm^-1 in
+frequency, 0.001 MJy/sr in column 2, 1 kJy/sr in columns 3 to 5, as printed. The file gives one
+standard uncertainty per frequency and no covariance between frequencies. Read by tools/book_figures/ch31.py.
