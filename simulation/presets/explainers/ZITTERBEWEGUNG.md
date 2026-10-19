@@ -10,7 +10,7 @@ Dirac's velocity operator does not commute with his Hamiltonian, so the packet's
 
 ### In the scene
 
-The scene holds one body at rest, Dirac packet, mixed spinor, so the sandbox has something to show. The run is in units hbar = c = m = 1 (dirac.py): a grid of 192 points on a periodic box of 96 hbar/mc, a Gaussian of width 6 hbar/mc, the mean position at 61 times from 0 to 30 hbar/mc², about 39 fs. The positive-energy projection of the same packet is run beside it.
+The scene holds one body at rest, Dirac packet, mixed spinor, so the sandbox has something to show. The run is in units hbar = c = m = 1 (dirac.py): a grid of 192 points on a periodic box of 96 hbar/mc, a Gaussian of width 6 hbar/mc, the mean position at 61 times from 0 to 30 hbar/mc² for the electron, 3.86 × 10⁻²⁰ s (0.0386 fs). The positive-energy projection of the same packet is run beside it.
 
 ### Look
 
