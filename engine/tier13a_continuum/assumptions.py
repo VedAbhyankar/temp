@@ -182,6 +182,18 @@ ASSUMPTIONS = (
             f"{_CAV_TESTS}test_the_walls_pass_no_fluid_and_the_projection_leaves_the_divergence_below_1e6",
         ],
     ),
+    Assumption(
+        "A13a.4.1",
+        "The strong blast: a point release whose shock is far stronger than the gas's pressure",
+        "A release of energy E at a point of a gas of uniform density rho, the gas ahead of the "
+        "shock at rest and its pressure negligible beside the pressure behind it, gives a shock "
+        "of radius R = xi (E t^2 / rho)^(1/(d+2)) in d axes (Taylor 1950; Sedov 1946, 1959). The "
+        "exponent is exact for the self-similar blast; xi depends on the ratio of heats and is "
+        "read from a run or a table, labelled. The law ends as the shock weakens to sound.",
+        ["engine.tier13a_continuum.blast.exponent", "engine.tier13a_continuum.blast.scale"],
+        ["tests/test_tier13a_blast.py::test_the_strong_blasts_exponent_is_two_over_d_plus_two",
+         "tests/test_tier13a_blast.py::test_the_scale_has_the_units_of_a_length_and_grows_as_the_exponent_says"],  # fmt: skip
+    ),
 )
 
 TIER = 13  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)

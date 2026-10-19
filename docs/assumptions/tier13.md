@@ -39,3 +39,4 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A13a.1.3 | 13 | engine | Advection and diffusion are split: one step of each in turn, labelled first order | - |
 | A13a.2.1 | 13 | engine | The velocity is incompressible, periodic and of constant density, and the projection removes its divergence | - |
 | A13a.2.2 | 13 | engine | The walled cavity: a staggered grid, no slip by ghost cells, and the pressure's Neumann condition at each wall | - |
+| A13a.4.1 | 13 | engine | The strong blast: a point release whose shock is far stronger than the gas's pressure | - |

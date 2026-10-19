@@ -7,7 +7,7 @@ context: {"size": (width, height), "fps", "clock_end" (seconds, the furthest any
 
 from PySide6.QtCore import QRectF, Qt
 
-from viz.film import heat_engine, theme
+from viz.film import gas_blast, heat_engine, theme
 
 
 def _clock(painter, scene, shot, context):
@@ -19,8 +19,9 @@ def _clock(painter, scene, shot, context):
                      f"t = {scene.time.value:.6g} s")  # fmt: skip
 
 
-LAYOUTS = {"clock": _clock, "heat engine": heat_engine.draw}
+LAYOUTS = {"clock": _clock, "heat engine": heat_engine.draw, "gas blast": gas_blast.draw}
 LAYOUT_NOTES = {
     "clock": ("The clock layout shows the scene's clock and nothing else.",),
     "heat engine": heat_engine.NOTES,
+    "gas blast": gas_blast.NOTES,
 }

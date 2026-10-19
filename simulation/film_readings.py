@@ -97,3 +97,28 @@ def heat_engine_frame(scene, name, most=HISTORY):
         "average_efficiency": row["average"],
         "predictions": row["predictions"],
     }
+
+
+def gas_frame(scene, name):
+    """What a film of a gas in a plane draws at the scene's time (A12.105): the box, every
+    disc's place on the scene's axes with its kinetic energy over k times the gas's starting
+    temperature, the latest reading of the rings about the centre, and the blast's readings
+    (gas_readings.blast) where the gas holds one. Plain floats in SI units."""
+    from simulation import gas_readings
+
+    gas = scene.gas(name)
+    engine = gas.engine
+    kT = BOLTZMANN.value * gas.temperature.value
+    places, ratios = [], []
+    for index, disc in enumerate(engine.discs):
+        if disc.escaped:
+            continue
+        places.append(gas.place(index)[:2])
+        ratios.append(0.5 * disc.m * math.fsum(c * c for c in disc.v) / kT)
+    found = {"name": gas.name, "count": gas.count, "low": list(gas.low), "size": list(gas.size),
+             "radius_m": 0.5 * gas.diameter.value, "places_m": places, "energy_over_kT": ratios,
+             "temperature_K": gas.temperature.value, "time_s": scene.time.value,
+             "rings": gas.blast_log[-1][1] if gas.blast_log else None, "blast": None}  # fmt: skip
+    if gas.blasts:
+        found["blast"] = gas_readings.blast(scene, name)
+    return found

@@ -72,3 +72,4 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A12.102 | 12 | engine | Einstein's relation read from the slopes of one window | - |
 | A12.103 | 12 | engine | A heavy disc among light ones, from a canonical start | - |
 | A12.104 | 12 | engine | Epstein's drag, an estimate | - |
+| A12.105 | 12 | engine | A point blast: energy given at once to the discs nearest the centre, read in rings | - |

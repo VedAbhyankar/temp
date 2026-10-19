@@ -44,6 +44,6 @@ README, the readings are the measurement.
 | --- | --- | --- |
 | F1 | `viz/film/`: the recorder, the frame loop on the scene's clock, the theme, the layout of views; `tools/film.py` | the existing preset STIRLING_ENGINE rendered as a film whose script is its key and its shots |
 | F2 | the gas views for films: discs by kinetic energy, the piston and walls, the P–V loop from the heat engine's records, the temperature strip | the Stirling film, with every number read from `HeatEngineSystem`'s records |
-| F3 | Tier 12: radial profile and shock-radius readings; the Sedov–Taylor law (Taylor 1950, Sedov 1959) for two dimensions as a named function with its source; a preset BLAST_IN_A_GAS | the blast film from a script of Scene calls only |
+| F3 (done 2026-10-19) | Tier 12: radial profile and shock-radius readings; the Sedov–Taylor law (Taylor 1950, Sedov 1959) for two dimensions as a named function with its source; a preset BLAST_IN_A_GAS | the blast film from a script of Scene calls only |
 | F4 | Tier 11c: a charge on a path feeds a grid by Esirkepov's deposit, so Gauss's law holds on the grid at every step; the path of a charge in a uniform magnetic field (Tier 13b's cyclotron motion) as a `Path`; a preset PAIR_LIGHT | the pair-light film from a script of Scene calls only; the grid's divergence equal to the deposited charge to rounding |
 | F5 | the scripts of F1 to F4 gathered as the first examples of item 57's language, with what each call lacked recorded in `worlds.md` | the four films made again from their scripts |
