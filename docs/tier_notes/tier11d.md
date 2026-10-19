@@ -56,7 +56,7 @@ $$
 
 $\alpha$ the polarizability of one molecule (Feynman, Vol. II, ch. 32): the Lorentz–Lorenz form, which IAPWS fits for water.
 
-The response stays in proportion to the field while the light's field is small beside the atoms' own, about $10^{11}$ V/m; past that is nonlinear optics, left out. Glass and water are not magnetic in light's fields, $\mu_r = 1$, and n = √$\epsilon_r$.
+The response stays in proportion to the field while the light's field is small beside the atoms' own, about $10^{11}$ V/m; past that is nonlinear optics, left out. Glass and water are not magnetic in light's fields, $\mu_r = 1$, and n = $\sqrt{\epsilon_r}$.
 
 ### Sellmeier's formula, earned
 
@@ -74,7 +74,7 @@ n^2 - 1 = \Sigma_j B_j \lambda^2 / (\lambda^2 - C_j), B_j = N_j q^2 \lambda_j^2 
 $$
 
 
-This is Sellmeier's formula (A11.62), with its constants fitted to a glass's measured indices. SCHOTT's N-BK7 has three terms (D11d.6): $B = 1.039612120$, 0.231792344, 1.010469450 and $C = 0.006000699$, 0.0200179144, $103.56065300 \mu m^2$. The resonances lie at √C: 77.46 nm and 141.5 nm in the ultraviolet, $10.18 \mu m$ in the infrared. Visible light lies between them, so n falls as $\lambda$ rises: 1.53085 at 400 nm, 1.51673 at 589.3 nm, 1.51306 at 700 nm, each with a range of $7 \times 10^{-16}$ from the arithmetic. The formula reproduces all twenty indices SCHOTT prints, from 312.6 nm to 2325.4 nm, within $1.5 \times 10^{-5}$ (`tests/test_tier11d_data.py`), and the engine refuses a wavelength outside that span (A11.62). The datasheet states no tolerance for a melt, so the catalogue's digits carry no uncertainty here and no comparison is drawn from them. Nor does it say whether its indices are taken against air or against vacuum; the engine reads them against vacuum. Read against air, every N-BK7 index would rise by n (n_air − 1) = 4.1 × 10⁻⁴, the critical angle in air would fall by 0.014° and the 64° prism's least deviation would rise by 0.042°, shifts larger than the ranges quoted for them below, which are ranges on the reading against vacuum.
+This is Sellmeier's formula (A11.62), with its constants fitted to a glass's measured indices. SCHOTT's N-BK7 has three terms (D11d.6): $B = 1.039612120$, 0.231792344, 1.010469450 and $C = 0.006000699$, 0.0200179144, $103.56065300 \mu m^2$. The resonances lie at $\sqrt{C}$: 77.46 nm and 141.5 nm in the ultraviolet, $10.18 \mu m$ in the infrared. Visible light lies between them, so n falls as $\lambda$ rises: 1.53085 at 400 nm, 1.51673 at 589.3 nm, 1.51306 at 700 nm, each with a range of $7 \times 10^{-16}$ from the arithmetic. The formula reproduces all twenty indices SCHOTT prints, from 312.6 nm to 2325.4 nm, within $1.5 \times 10^{-5}$ (`tests/test_tier11d_data.py`), and the engine refuses a wavelength outside that span (A11.62). The datasheet states no tolerance for a melt, so the catalogue's digits carry no uncertainty here and no comparison is drawn from them. Nor does it say whether its indices are taken against air or against vacuum; the engine reads them against vacuum. Read against air, every N-BK7 index would rise by n (n_air − 1) = 4.1 × 10⁻⁴, the critical angle in air would fall by 0.014° and the 64° prism's least deviation would rise by 0.042°, shifts larger than the ranges quoted for them below, which are ranges on the reading against vacuum.
 
 Far from every resonance, $\lambda^2 \gg C$ for the ultraviolet terms,
 
@@ -120,7 +120,7 @@ Foucault sent light from a turning mirror along two paths, one through a tube of
 
 ### Light's speed in space: Foucault, 1862
 
-Twelve years later Foucault turned the same mirror on light's speed itself, "la vitesse absolue de la lumière dans l'espace" (C. R. 55, 501, 1862; the LIGHT_SPEED dataset). His line was folded to 20 m, and the returned image's displacement gave the time of the round trip. He gave "en nombre rond, 298 millions" of metres a second, against the 308 million "suivant les données reçues", and bounded the corrections it might need at 500 000 m/s. Read as a maximum, that bound gives $\sigma = 500$ 000/√$3 = 288$ 675 m/s (DATA.md). His figure is a speed in vacuum, so the prediction beside it is the exact c that defines the metre, 299 792 458 m/s: the gap is 1 792 458 m/s, 0.598% of c, and $6.21\sigma$: it disagrees. His figure lay 4.6 times nearer c than the 308 million it replaced, and his bound was too small.
+Twelve years later Foucault turned the same mirror on light's speed itself, "la vitesse absolue de la lumière dans l'espace" (C. R. 55, 501, 1862; the LIGHT_SPEED dataset). His line was folded to 20 m, and the returned image's displacement gave the time of the round trip. He gave "en nombre rond, 298 millions" of metres a second, against the 308 million "suivant les données reçues", and bounded the corrections it might need at 500 000 m/s. Read as a maximum, that bound gives $\sigma = 500$ 000/$\sqrt{3} = 288$ 675 m/s (DATA.md). His figure is a speed in vacuum, so the prediction beside it is the exact c that defines the metre, 299 792 458 m/s: the gap is 1 792 458 m/s, 0.598% of c, and $6.21\sigma$: it disagrees. His figure lay 4.6 times nearer c than the 308 million it replaced, and his bound was too small.
 
 [Foucault's turning mirror: the speed of light in space](preset:FOUCAULT_SPEED_OF_LIGHT_1862) runs a ray of 589.3 nm out 20 m of air to a mirror and back. Its front stands at $x = 11.988$ m at 40 ns, has turned at the mirror by 80 ns and stands at 16.023 m, and at 130 ns is 1.038 m short of home. The round trip takes $40 m \times 1.000272/c = 133.46$ ns, 0.04 ns more than in space. At Foucault's speed the same trip would take 134.23 ns. The evidence row sets c beside his $2.98 \times 10^8 \pm 2.89 \times 10^5$ m/s: $6.21\sigma$, disagrees.
 
@@ -174,7 +174,7 @@ and at $n = 1.5$ to 19.471° (`fresnel.snell`, its range $1.4 \times 10^{-13}$ d
 
 ### Ptolemy's table against the sine law
 
-Ptolemy's pairs for air into water (D11d.1, A. M. Smith's translation of the Optics, Book V, Table V.1) stand below beside Snell's law with water's index against air, $1.33299 \pm 1.5 \times 10^{-5}$ at 20 °C and 589.3 nm (D11d.7). Smith states the table's accuracy as "to within around half a degree"; read as a bound a on a rectangular distribution, it gives $\sigma = a$/√$3 = 0.289^\circ$ (DATA.md). The predictions are read from [Ptolemy's table of refraction](preset:PTOLEMY_AGAINST_SNELL), whose eight rays enter water at Ptolemy's incidences:
+Ptolemy's pairs for air into water (D11d.1, A. M. Smith's translation of the Optics, Book V, Table V.1) stand below beside Snell's law with water's index against air, $1.33299 \pm 1.5 \times 10^{-5}$ at 20 °C and 589.3 nm (D11d.7). Smith states the table's accuracy as "to within around half a degree"; read as a bound a on a rectangular distribution, it gives $\sigma = a$/$\sqrt{3} = 0.289^\circ$ (DATA.md). The predictions are read from [Ptolemy's table of refraction](preset:PTOLEMY_AGAINST_SNELL), whose eight rays enter water at Ptolemy's incidences:
 
 | Incidence | Ptolemy | Snell, $n = 1.33299$ | Ptolemy − Snell | Separation | Verdict | Each pair's own index |
 |---|---|---|---|---|---|---|
@@ -393,7 +393,7 @@ $$
 ½ \times \cos^2 45^\circ \times \cos^2 45^\circ = 1/8,
 $$
 
-and the engine's product of matrices gives 0.125 within its range (`tests/test_tier11d_polarized_and_guided.py`). A plate that delays one axis by a quarter wave, set at 45° to linear light, gives (1, −i)/√2 up to a phase, circular light, of which every polarizer passes half.
+and the engine's product of matrices gives 0.125 within its range (`tests/test_tier11d_polarized_and_guided.py`). A plate that delays one axis by a quarter wave, set at 45° to linear light, gives (1, −i)/$\sqrt{2}$ up to a phase, circular light, of which every polarizer passes half.
 
 ## Light where no ray can go
 
