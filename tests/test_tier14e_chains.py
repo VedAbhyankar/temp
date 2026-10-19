@@ -73,4 +73,4 @@ def test_the_bateman_solution_matches_a_runge_kutta_integration_of_the_radon_cha
         y = [y[i] + h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]) for i in range(4)]
     exact = chains.bateman(lam, 1.0, t)
     for k in range(4):
-        assert exact[k] == pytest.approx(y[k], rel=1e-10)  # the two solutions agree to 2e-13 measured
+        assert exact[k] == pytest.approx(y[k], rel=1e-12)  # the two solutions agree to 1.8e-13 measured (A14e.5)
