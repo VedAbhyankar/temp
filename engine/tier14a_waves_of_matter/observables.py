@@ -9,6 +9,9 @@ Derivation: docs/tier_notes/tier14a.md, "Readings of a wave".
 
 import math
 
+from engine.tier0_kinematics_scalar.quantity import Quantity, sqrt
+from engine.tier14a_waves_of_matter.complex_disc import ComplexDisc
+from engine.tier14a_waves_of_matter.complex_vector import ComplexVector, norm_range as disc_norm
 from engine.tier14a_waves_of_matter.errors import norm_budget
 
 
@@ -44,3 +47,19 @@ def overlap(grid, first, second):
     """<first | second>, the integral of conj(first) second over the grid, dimensionless for
     normalized states."""
     return sum(a.conjugate() * b for a, b in zip(first, second)) * grid.dx
+
+
+def norm_range(grid, psi, radius=0.0):
+    """The norm of psi as a range, the square root of dx sum |psi_j|^2 of the stored numbers, widened
+    by sqrt(dx) times the carried l2 radius (A14a.1, A14a.2).
+
+    radius: the bound on the l2 distance of the stored state from the exact one, as carried by
+    evolve_bounded. The dx-weighted norm is sqrt(dx) times the l2 norm, so the distance in that
+    norm is at most sqrt(dx) radius, and the norm lies within that of the stored norm (the reverse
+    triangle inequality). Each end is rounded outward by Quantity (A0.8).
+    """
+    if radius < 0.0:
+        raise ValueError(f"a carried radius cannot be negative: {radius!r}")
+    stored = disc_norm(ComplexVector([ComplexDisc(z.real, z.imag) for z in psi]), grid.dx)
+    reach = sqrt(Quantity(grid.dx)) * Quantity(radius)
+    return stored.widened_by(reach)

@@ -465,3 +465,10 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      the drawing into `viz/film/`, the recorder into `tools/film.py`; the films are made again from scripts that way.
      Films are drawn dark; the sandbox keeps dark text on white. The films and their scripts are kept in
      `~/Desktop/renderings/`, one directory each.
+
+125. The coordinator, 2026-10-19 (item 94; CLAUDE.md rules 3 and 8): Saha's equation lived in Tier 19
+     (`engine/tier19_stars/saha.py`), and recombination (slice 9, Tier 18c) needs it, which would make Tier 18 import
+     a later tier. The boundary was wrong: Saha's equation is the statistical mechanics of ionisation, the subject of
+     Tier 14d, and stars are one place it is used. Ruling: the law moves to `engine/tier14d_statistics/saha.py` in a
+     logged re-opening of Tier 14d. Tier 19 imports it from there in a logged re-opening of its own, with its
+     presets' figures unchanged to the last digit. Tier 18c imports it as well. The owner may overrule.
