@@ -147,7 +147,8 @@ def solve_shifted(lower, diag, upper, rhs):
 
 def crank_nicolson_step_with_bound(grid, psi, potential, mass, dt):
     """The wave function dt later, as floats, with the bound on its error against the exact
-    discrete step (A14a.2): the right side (1 - i tau H) psi is formed in discs, and the solve of
+    discrete step of the stored bands H~ (A14a.2; the rounding of the bands from the true H is the labelled
+    estimate of docs/tier_notes/tier14a.md): the right side (1 - i tau H~) psi is formed in discs, and the solve of
     solve_shifted gives the bound.
 
     Returns (psi', bound): the floats and the l2 bound on the step's error, for one step.
@@ -179,7 +180,7 @@ def evolve_bounded(grid, psi, potential, mass, dt, steps):
 
     radius_0 = 0; radius_{k+1} = radius_k + bound_k, where bound_k is the step's bound of
     crank_nicolson_step_with_bound. The induction: e_{k+1} = A^(-1) B e_k + A^(-1) rho_k with
-    ||A^(-1) B||_2 = 1 (the Cayley factor is unitary for real symmetric H), and ||A^(-1) rho_k||_2
+    ||A^(-1) B||_2 = 1 (the Cayley factor is unitary for the real symmetric stored H~), and ||A^(-1) rho_k||_2
     <= bound_k. The sum is rounded up by Quantity (A0.8).
     """
     radius = 0.0
