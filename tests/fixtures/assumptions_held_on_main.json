@@ -3157,7 +3157,7 @@
 ],
 [
 "A19.3",
-19,
+"14d",
 "engine",
 "Hydrogen's levels are cut at n = 10 in the partition function, and the cut is refused above 2e-3 effect"
 ]

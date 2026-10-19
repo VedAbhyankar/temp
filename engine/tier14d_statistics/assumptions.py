@@ -1,4 +1,4 @@
-"""The assumptions of Tier 14d's photon gas. Their ids run from A14d.1. Each states where it is enforced
+"""The assumptions of Tier 14d's photon gas. Their ids run from A14d.1; A19.3 is held here since owner ruling note 125 moved it with its id. Each states where it is enforced
 and where it is checked, in Tier 0's form."""
 
 from engine.tier0_kinematics_scalar.assumptions import Assumption
@@ -6,6 +6,7 @@ from engine.tier0_kinematics_scalar.assumptions import Assumption
 _PKG = "engine.tier14d_statistics"
 _T = "tests/test_tier14d_statistics.py::test_"
 _F = "tests/test_tier14d_fermions.py::test_"
+_S = "tests/test_tier19_saha.py::test_"  # A19.3, moved from Tier 19 (note 125)
 
 ASSUMPTIONS = (
     Assumption(
@@ -30,6 +31,20 @@ ASSUMPTIONS = (
         [
             f"{_F}the_nonrelativistic_pressure_is_two_fifths_of_n_times_the_fermi_energy",
             f"{_F}a14d_2_refuses_a_temperature_that_is_not_small_against_the_fermi_energy",
+        ],
+    ),
+    Assumption(
+        "A19.3",
+        "Hydrogen's levels are cut at n = 10 in the partition function, and the cut is refused above 2e-3 effect",
+        "Saha's equation (S) takes the neutral hydrogen atom's partition function U_0 = sum over n of 2 n^2 "
+        "exp(-E_n / kT), with E_n = chi (1 - 1/n^2). The sum diverges with no lowering of the continuum, so it is cut "
+        "at n = 10 (HYDROGEN_LEVEL_CUT), standing for the dissolution of the highest levels by the ions' fields. The "
+        "check doubles the cut and refuses a temperature where the change in U_0 exceeds 2e-3: the cut is then not a "
+        "negligible truncation, and the check states the bound on its line.",
+        [f"{_PKG}.saha.hydrogen_partition_function", f"{_PKG}.saha.saha_factor"],
+        [
+            f"{_S}the_partition_cut_is_at_ten_and_its_effect_is_bounded_by_a19_3",
+            f"{_S}a19_3_refuses_a_temperature_where_the_cut_is_not_negligible",
         ],
     ),
 )

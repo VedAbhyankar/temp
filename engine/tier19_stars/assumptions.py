@@ -6,7 +6,6 @@ from engine.tier0_kinematics_scalar.assumptions import Assumption
 _PKG = "engine.tier19_stars"
 _T = "tests/test_tier19_assumptions.py::test_"
 _E = "tests/test_tier19_eddington.py::test_"
-_S = "tests/test_tier19_saha.py::test_"
 
 ASSUMPTIONS = (
     Assumption(
@@ -36,20 +35,6 @@ ASSUMPTIONS = (
         [
             f"{_E}the_opacity_of_pure_helium_is_0_2_cm2_per_g_or_0_02_m2_per_kg",
             f"{_E}a19_2_refuses_a_hydrogen_fraction_outside_zero_one",
-        ],
-    ),
-    Assumption(
-        "A19.3",
-        "Hydrogen's levels are cut at n = 10 in the partition function, and the cut is refused above 2e-3 effect",
-        "Saha's equation (S) takes the neutral hydrogen atom's partition function U_0 = sum over n of 2 n^2 "
-        "exp(-E_n / kT), with E_n = chi (1 - 1/n^2). The sum diverges with no lowering of the continuum, so it is cut "
-        "at n = 10 (HYDROGEN_LEVEL_CUT), standing for the dissolution of the highest levels by the ions' fields. The "
-        "check doubles the cut and refuses a temperature where the change in U_0 exceeds 2e-3: the cut is then not a "
-        "negligible truncation, and the check states the bound on its line.",
-        [f"{_PKG}.saha.hydrogen_partition_function", f"{_PKG}.saha.saha_factor"],
-        [
-            f"{_S}the_partition_cut_is_at_ten_and_its_effect_is_bounded_by_a19_3",
-            f"{_S}a19_3_refuses_a_temperature_where_the_cut_is_not_negligible",
         ],
     ),
 )
