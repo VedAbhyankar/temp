@@ -18,7 +18,7 @@ At t = 14 to 50 s, the moon does not circle. Weaker here than in Euclidean space
 
 At t = 66 s, back to 10.1 m from the planet, near its start, and out again on a loop turned from the first: the orbit does not close.
 
-At t = 73 s, the energy is −1.4298 ± 0.99 J: kept. The ranges have grown, to 0.95 m along and 1.7 m up on the moon's position, because the force jumps each time the moon crosses an axis, where |Δx| or |Δy| has a corner, and the World's estimate of its error grows there. A step exactly on an axis has no force at all and is refused with the reason (A5.17).
+At t = 73 s, the energy is −1.4298 ± 0.87 J: kept. The ranges have grown, to 0.94 m along and 1.7 m up on the moon's position, because the force jumps each time the moon crosses an axis, where |Δx| or |Δy| has a corner, and the World's estimate of its error grows there. A step exactly on an axis has no force at all and is refused with the reason (A5.17).
 
 ### What it shows
 

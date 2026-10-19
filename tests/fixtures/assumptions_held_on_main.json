@@ -708,6 +708,12 @@
 "The calculator of a body in space"
 ],
 [
+"A6.22",
+6,
+"engine",
+"A rod of N lumps is the thin rod, short by m L^2 / (12 N^2)"
+],
+[
 "A7.1",
 7,
 "engine",
@@ -1210,6 +1216,12 @@
 9,
 "engine",
 "The weight and the lump merge inelastically, and the weight falls with the lump"
+],
+[
+"A9.32",
+9,
+"engine",
+"A chain of masses is a string at long wavelengths, with its error carried"
 ],
 [
 "A17a.1",

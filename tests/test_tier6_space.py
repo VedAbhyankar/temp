@@ -148,7 +148,8 @@ def test_every_tier_6_engine_assumption_names_code_that_cites_it_and_a_test_that
 
     assert uncited_enforcers(ASSUMPTIONS) == []
     assert missing_tests(ASSUMPTIONS) == []
-    assert [a.id for a in ASSUMPTIONS][-6:] == [f"A6.{k}" for k in range(15, 21)]
+    # A6.22, the lumped rod (re-opening 7), is appended after the space assumptions
+    assert [a.id for a in ASSUMPTIONS][-7:] == [f"A6.{k}" for k in range(15, 21)] + ["A6.22"]
 
 
 def test_the_binary64_kernel_gives_eulers_rates_as_the_quantities_do():
