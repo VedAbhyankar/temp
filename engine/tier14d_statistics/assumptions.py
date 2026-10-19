@@ -54,15 +54,24 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A14d.4",
-        "The trap's sums are integrals: the level spacing is small against kT_c",
-        "The sums over the trap's levels are replaced by integrals over the density of states E^2 / (2 (hbar omega)^3). "
-        "The first omitted term is of relative size of order hbar omega / kT_c, and the check refuses a trap whose "
-        "hbar omega / kT_c is at or above the stated tolerance 0.1 (a choice, the coefficient of the omitted term to be read "
-        "from Grossmann and Holthaus 1995 and Ketterle and van Druten 1996).",
-        [f"{_PKG}.condensation.critical_temperature_trap"],
+        "The trap's level sum is expanded to second order: N_ex = zeta(3) t^3 + (3/2) zeta(2) t^2, t = kT / hbar omega_bar",
+        "The sum over the trap's levels, with degeneracies (n+1)(n+2)/2, is expanded for large t = kT / (hbar omega_bar). "
+        "The first omitted term is relatively 3 zeta(2) / (2 zeta(3)) times hbar omega / kT, the two zetas from their "
+        "enclosures (zeta.py). The expansion breaks down where that term reaches the leading one, so the check refuses "
+        "hbar omega / kT_c at or above 2 zeta(3) / (3 zeta(2)) = 0.4872, a bound derived here from the two enclosures. The leading "
+        "order's model error is the first correction, Delta T_c / T_c = -zeta(2) / (2 zeta(3)^(2/3)) N^(-1/3) "
+        "(Grossmann and Holthaus 1995; Dalfovo et al. 1999, Rev. Mod. Phys. 71, 463, eq. 21, to read); the next order is "
+        "of order N^(-2/3) ln N, estimated, and its coefficient is to read.",
+        [
+            f"{_PKG}.condensation.critical_temperature_trap",
+            f"{_PKG}.condensation.trap_model_error",
+            f"{_PKG}.condensation.trap_breakdown_bound",
+        ],
         [
             f"{_C}the_trap_refuses_too_few_atoms_for_the_continuum_limit",
-            f"{_C}the_trap_critical_temperature_is_hbar_omega_times_n_over_zeta_three_to_the_third_power",
+            f"{_C}the_trap_accepts_eleven_atoms_at_the_edge_of_the_expansion",
+            f"{_C}the_trap_model_error_is_the_finite_size_shift_zeta_two_over_two_zeta_three_two_thirds_times_n_to_the_minus_a_third",
+            f"{_C}the_discrete_trap_critical_temperature_lies_within_the_model_error_of_the_leading_order",
         ],
     ),
 )
