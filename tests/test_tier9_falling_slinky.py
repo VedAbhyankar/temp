@@ -9,7 +9,13 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from engine.tier0_kinematics_scalar.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Quantity,
+    decimal,
+)
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier9_oscillation import closed_form, falling_slinky
@@ -103,3 +109,21 @@ def test_a_negative_end_mass_or_a_massless_spring_is_refused():
         falling_slinky.collapse_time(decimal("0.2", KILOGRAM), decimal("-0.1", KILOGRAM), k)
     with pytest.raises(ValueError, match="A9.28"):
         falling_slinky.collapse_time(decimal("0", KILOGRAM), decimal("0.1", KILOGRAM), k)
+
+
+def test_the_chain_model_error_recovers_a_one_over_n_law_and_its_limit():
+    # t(N) = T + C / N: the error at n is C / n, and the limit 2 t_2n - t_n is T
+    total, c, n = 0.3423, -0.12, 20
+    t_n, t_2n = total + c / n, total + c / (2 * n)
+    error, limit = falling_slinky.chain_model_error(
+        Quantity(t_n, SECOND, radius=0.0), Quantity(t_2n, SECOND, radius=0.0))
+    assert abs(error.value - c / n) < 1e-12
+    assert abs(limit.value - total) < 1e-12
+
+
+def test_the_recorded_chain_runs_give_the_model_error_at_twenty_coils():
+    error, limit = falling_slinky.chain_model_error(
+        falling_slinky.CHAIN_RUNS[20]["collapse"], falling_slinky.CHAIN_RUNS[40]["collapse"])
+    assert abs(error.value + 0.0060) < 1e-9  # the chain at 20 coils runs 6 ms early (est.)
+    assert abs(limit.value - 0.34325) < 1e-9  # 2 t_40 - t_20 at the window centres
+    assert error.radius > 0.0009  # the two windows' ranges carry through

@@ -397,8 +397,22 @@ def hanging_weight_frame(scene):
     landing = law.landing_time(t_c, drop)
     instant = law.instant_landing_time(drop)
     start = frame["starts_m"][-1]
+    model_error = None  # the O(1/N) estimate needs the record at this count and at twice it
+    n = len(coils)
+    if n in law.CHAIN_RUNS and 2 * n in law.CHAIN_RUNS:
+        runs, doubled = law.CHAIN_RUNS[n], law.CHAIN_RUNS[2 * n]
+        collapse = law.chain_model_error(runs["collapse"], doubled["collapse"])
+        landed = law.chain_model_error(runs["landing"], doubled["landing"])
+        model_error = {
+            "from_coils": 2 * n,
+            "collapse_error_s": [collapse[0].value, collapse[0].radius],
+            "collapse_limit_s": [collapse[1].value, collapse[1].radius],
+            "landing_error_s": [landed[0].value, landed[0].radius],
+            "landing_limit_s": [landed[1].value, landed[1].radius],
+        }
     return {
         "coils": len(coils),
+        "model_error": model_error,
         "formula": {"t_c_s": t_c.value, "t_c_radius_s": t_c.radius,
                     "landing_s": landing.value, "twin_landing_s": instant.value},
         "run": {"weight_moves": _arrival(scene, weight_id, 0),

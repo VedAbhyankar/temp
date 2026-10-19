@@ -18,7 +18,7 @@ The scene is stepped every 0.5 ms by velocity Verlet, in the Earth's pull. The s
 
 ### Look
 
-At t = 0.3375 s, with the 20-coil run. The weight starts to fall: the watch on its first 1 mm fires, its window 0.3370 to 0.3375 s, against the formula's 0.3423 s.
+At t = 0.3375 s, with the 20-coil run. The weight starts to fall: the watch on its first 1 mm fires, its window 0.3370 to 0.3375 s, against the formula's 0.3423 s. The 0.0048 s gap is the chain's discreteness: the estimated model error at 20 coils is −0.0060 ± 0.0010 s (see Model error below), so the chain is not the continuum.
 
 At t = 0.4515 s, with the 20-coil run. The rigid twin lands: its window 0.4510 to 0.4515 s holds the formula's 0.4513 s.
 
@@ -40,7 +40,9 @@ The weight is still for 0.34 s, while the news of the release runs down the coil
 
 ### Model error (an estimate)
 
-The chain of 20 masses is not the continuum. Its collapse time at 20 coils and at 40 coils differs by 0.0030 s (0.9 per cent of the formula). If that error falls as 1/N, the 40-coil run carries about 0.0030 s of it, and its limit lies near 0.3435 s, 0.0012 s above the formula. The two estimates differ by less than their own spread, so this is an estimate and not a bound: the formula is trusted within the stated 1 per cent. The landing carries the same error, shifted by the change in the front's time.
+The chain of 20 masses is not the continuum, so its weight starts to fall at 0.3375 s, earlier than the formula's 0.3423 s. The gap is the chain's discreteness, the model error of the Tier 9 chain (A9.28). Its size is estimated from the two runs on the law t(N) = T + C/N, with T the continuum's value: the 40-coil run gives the 20-coil chain's error as 2 (t_20 − t_40) = 2 (0.33725 − 0.34025) = −0.0060 s, with a range of ±0.0010 s from the two windows, and the continuum's limit as 2 t_40 − t_20 = 2 (0.34025) − 0.33725 = 0.3433 s, with a range of ±0.0008 s. The landing has the same estimate, −0.0030 ± 0.0010 s at 20 coils, from its two runs.
+
+This does not close the gap completely. The 40-coil run's gap to the formula is −0.0021 s (0.34025 s against 0.3423 s), where 1/N with the formula as the limit would give half the 20-coil gap, −0.0025 s; and the extrapolated limit sits 0.0010 s above the formula. The estimate is therefore only an estimate: the 1/N form is assumed, two runs cannot test it, and the 0.0010 s residual is unattributed. The watch fires at the first 1 mm of the bottom's fall, which lags the front's arrival by an amount this explainer does not measure. A run at a finer threshold, or at 80 coils, would separate the two; neither is in this preset.
 
 ### Try
 

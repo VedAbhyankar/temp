@@ -38,7 +38,7 @@ The M = 0 limit is the ideal slinky of the existing FALLING_SLINKY explainer (Ca
 cited there; the sources were not re-read for this tier).
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, require, sqrt
+from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, Quantity, require, sqrt
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation.tides import surface_pull
 from engine.tier5_gravitation.units import PLANETS
@@ -96,5 +96,25 @@ def landing_time(t_c, h, g=None):
         raise ValueError(f"a fall is not negative: {h}")
     g = pull("earth") if g is None else g
     return sqrt(t_c * t_c + h * 2.0 / g)
+
+
+# The chain's run times, read from the scene's own watches on 2026-10-19 (films/slinky_weight.py,
+# preset HANGING_SLINKY_WITH_WEIGHT). Each is the centre of the window the scene proves for the
+# watch, its radius half the window's width. Its runs: the weight's first 1 mm, the weight's
+# landing on the floor 1 m below. Coils: the number of masses the slinky is built from.
+CHAIN_RUNS = {
+    20: {"collapse": Quantity(0.33725, SECOND, radius=0.00025),
+         "landing": Quantity(0.56325, SECOND, radius=0.00025)},
+    40: {"collapse": Quantity(0.34025, SECOND, radius=0.00025),
+         "landing": Quantity(0.56475, SECOND, radius=0.00025)},
+}
+
+
+def chain_model_error(t_n, t_2n):
+    """The discrete chain's model error at n masses, t_n - T, estimated from its times at n and
+    2n masses on the law t(N) = T + C / N (A9.28): C = 2 n (t_n - t_2n), so the error at n is
+    2 (t_n - t_2n), and the continuum's limit T = 2 t_2n - t_n. Returns (error, limit). This is
+    an estimate: the O(1/N) form is assumed, and two runs cannot test it (A9.28)."""
+    return (t_n - t_2n) * 2.0, t_2n * 2.0 - t_n
 
 
