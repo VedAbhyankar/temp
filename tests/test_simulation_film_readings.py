@@ -56,3 +56,33 @@ def test_the_reading_changes_nothing_in_the_scene():
     assert first["molecules"] == again["molecules"]
     assert first["history"] == again["history"]
     assert first["time_s"] == again["time_s"]
+
+
+def _reversed_gas_to(limit):
+    scene = presets.load(presets.find_preset("REVERSED_GAS"))
+    while scene.time.value < limit and not scene.stopped:
+        scene.step()
+    return scene
+
+
+def test_six_gases_of_a_hundred_discs_and_at_time_zero_every_range_is_below_a_diameter():
+    # A12.3, A12.5: at the start every place is proven, its range far below one diameter
+    scene = _reversed_gas_to(0.0)
+    frame = film_readings.reversed_gas_frame(scene)
+    assert len(frame) == 6
+    for gas in frame:
+        assert gas["count"] == len(gas["places_m"]) == len(gas["range_diameters"]) == 100
+        assert gas["proven"] == 100
+        assert all(r < 1.0 for r in gas["range_diameters"])
+        assert gas["turn_s"] is not None and gas["low"] and gas["size"]
+
+
+def test_a_disc_whose_proof_is_gone_reads_inf_and_the_count_is_the_discs_under_a_diameter():
+    # A12.5: a lost place has no range; the count is the discs whose range is under a diameter
+    scene = _reversed_gas_to(1.2e-10)
+    frame = film_readings.reversed_gas_frame(scene)
+    for gas in frame:
+        under = sum(1 for r in gas["range_diameters"] if r < 1.0)
+        assert gas["proven"] == under
+        assert all(r >= 0.0 for r in gas["range_diameters"])
+    assert any(math.isinf(r) for gas in frame for r in gas["range_diameters"])
