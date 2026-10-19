@@ -16,6 +16,7 @@ _FILTERS = "tests/test_tier14c_three_filters.py::"
 _SINGLET = "tests/test_tier14c_singlet.py::"
 _LOCAL = "tests/test_tier14c_local_model.py::"
 _SCENE = "tests/test_tier14c_scene.py::"
+_GHZ = "tests/test_tier14c_ghz.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -71,6 +72,38 @@ ASSUMPTIONS = (
         [
             f"{_SCENE}test_the_beam_sigma_is_binomial_in_its_count",
             f"{_SCENE}test_a_reset_run_reproduces_the_same_counts_from_its_seed",
+        ],
+    ),
+    Assumption(
+        "A14c.4",
+        "Local realism for three spins: each spin carries predetermined values of sigma_x and sigma_y, the same in every run",
+        "Each of the three spins has a value x_j and a value y_j in {+1, -1} for sigma_x and sigma_y, fixed before any "
+        "measurement and the same in every run; the value of a product of the spins' operators is the product of the "
+        "values. Mermin's argument shows that the quantum GHZ state violates this (XXX = +1 against the product identity "
+        "that forces -1); no local assignment fits the four products of one run of each setting.",
+        [
+            f"{_PKG}.ghz.local_values",
+            f"{_PKG}.ghz.local_assignments_fitting",
+        ],
+        [
+            f"{_GHZ}test_no_local_assignment_matches_the_four_products_in_a_single_run",
+            f"{_GHZ}test_the_local_products_obey_the_identity_that_forces_xxx_to_minus_one",
+            f"{_GHZ}test_mermin_sum_is_four_in_quantum_mechanics_and_at_most_two_locally",
+        ],
+    ),
+    Assumption(
+        "A14c.5",
+        "The three-spin GHZ state is exactly (|000> + |111>) / sqrt(2), its amplitudes enclosed by disc arithmetic",
+        "The state of three spins is the unit-norm vector with amplitude 1/sqrt(2) on |000> and on |111> and zero "
+        "elsewhere; the amplitude is the disc of the Quantity square root of 1/2 (rounded outward, A0.8), and its norm is "
+        "checked to hold 1 by the disc arithmetic. The expectation values read from it are proven ranges.",
+        [
+            f"{_PKG}.ghz.ghz_state",
+            f"{_PKG}.ghz.quantum_sign",
+        ],
+        [
+            f"{_GHZ}test_the_ghz_state_has_amplitude_one_over_root_two_on_000_and_111",
+            f"{_GHZ}test_mermin_sum_is_four_in_quantum_mechanics_and_at_most_two_locally",
         ],
     ),
 )
