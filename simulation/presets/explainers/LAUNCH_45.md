@@ -28,7 +28,7 @@ Two motions at once, each on its own axis: along, constant velocity; up, the thr
 
 ### Try
 
-Launch at 40 m/s: twice the speed, four times the range, 162.93 m, and twice the time, 5.7603 s. Step every 10 ms in place of every 1 ms: the landing is noticed at 2.9 s, its window widens to 2.880 s to 2.910 s, and it still holds 2.886150 s.
+Launch at 40 m/s: twice the speed, four times the range, 162.93 m, and twice the time, 5.7604 s. Step every 10 ms in place of every 1 ms: the landing is noticed at 2.9 s, its window widens to 2.880 s to 2.910 s, and it still holds 2.88021 s.
 
 ### Build it yourself
 
