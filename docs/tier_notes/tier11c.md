@@ -411,8 +411,8 @@ U = (\epsilon_0/2) \mathrm{ds}^d W.
 $$
 
 The grid holds floats, so `EnergyAccount` keeps the sum with
-a proven tolerance from the grid's rounding radius r (A11.39): W's error is at most $r(2\|E\| + r)$ plus the product of
-r and the c B terms' norms, the work's at most $2 r \Sigma\|k$‖, each with its own rounding. An absorbing edge drinks
+a proven tolerance from the grid's rounding radius r (A11.39): W's error is at most $r(2\lVert E\rVert + r)$ plus the product of
+r and the c B terms' norms, the work's at most $2 r \Sigma\lVert k\rVert$, each with its own rounding. An absorbing edge drinks
 energy and counts what it drank, the energy radiated out of the region, so the account closes there too (A11.44;
 "The layer's reflection, measured"). In [RADIO_ANTENNA_RADIATES](preset:RADIO_ANTENNA_RADIATES) at 40 ns the driver
 has given $4.57644 \mu J$ for each metre of the wire, the plane holds $1.73320 \mu J/m$ and the edge has drunk $2.84324 \mu J/m$; the
