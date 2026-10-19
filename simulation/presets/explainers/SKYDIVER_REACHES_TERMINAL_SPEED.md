@@ -21,7 +21,7 @@ A flat scene in the Earth's pull, stepped every 0.01 s. Two 80 kg bodies stand 4
 | 15 s | 54.455 m/s, 612.33 m | 147.14 m/s, 1102.72 m |
 | 20 s | 54.885 m/s, 885.98 m | 196.20 m/s, 1960.80 m |
 
-The skydiver passes 54.45 m/s at 14.975 ± 0.035 s. At 20 s its speed reads 54.8854 ± 0.0013 m/s, beside the closed form's 54.8821 ± 0.0078 m/s and the terminal speed 54.973 m/s: 4000 m up the Earth's pull is 0.13% weaker than at the ground, and the terminal speed √(W/κ) 0.06% lower than 55 m/s.
+At t = 14.975 ± 0.035 s, the skydiver passes 54.45 m/s. At 20 s its speed reads 54.8854 ± 0.0013 m/s, beside the closed form's 54.8821 ± 0.0078 m/s and the terminal speed 54.973 m/s: 4000 m up the Earth's pull is 0.13% weaker than at the ground, and the terminal speed √(W/κ) 0.06% lower than 55 m/s.
 
 The run flags the skydiver from 0.18 s to the end: its Reynolds number, ρ v L/μ with L = 1.7 m, passes 2 × 10⁵ at 1.8 m/s and reaches 6.2 × 10⁶. The span of 10³ to 2 × 10⁵ is a smooth sphere's, in which its C_d is near constant. A body with sharp edges and limbs separates the flow at its edges whatever the speed, and the constant C_d A here is set from the measured terminal speed itself; the flag says the sphere's range does not cover this body, and the run goes on.
 
@@ -34,6 +34,24 @@ The air's density is held at 1.2 kg/m³, the density near the ground at 15 to 20
 ### Try
 
 Set the skydiver's C_d to 0.31 (half its own) on the Springs page with density 1.2: the terminal speed rises by √2 to 78 m/s, near the head-down speed of the Factbook's 76 m/s. Set the density to 0.82 kg/m³: it rises to 66.5 m/s.
+
+### Build it yourself
+
+```python
+scene.set_axes(2)
+scene.set_step_size(decimal("0.01", SECOND))
+scene.set_planet("earth")
+top = decimal("4000", M)
+still = Vector2(0.0 * MS, 0.0 * MS)
+jumper = scene.add_body("Skydiver, belly to earth", Vector2(decimal("0", M), top), still,
+                        SKYDIVER_MASS)  # fmt: skip
+scene.set_air_drag(jumper.id, skydiver_drag_coefficient(), SKY_AREA, SKY_LENGTH, SKY_AIR,
+                   AIR_VISCOSITY)  # fmt: skip
+scene.add_body("The same jumper in a vacuum", Vector2(decimal("20", M), top), still,
+               SKYDIVER_MASS)  # fmt: skip
+scene.watch_velocity(jumper.id, decimal("-54.45", MS), axis=1)  # 99% of v_t, downward
+scene.stop_at_time(decimal("20", SECOND))
+```
 
 ### Sources
 

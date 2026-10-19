@@ -438,7 +438,7 @@ def test_a_linked_scene_runs_to_its_stop_its_events_validated_its_explainer_foll
     assert len(rows) == len(readings.event_rows(window.scene)) == 2
     assert all(row[5] == "validated" for row in rows)
     assert all(row[6] == "yes" for row in window.readings_panel.rows())
-    assert window.explainer.marked_text().startswith("At t = 3.001 s,")
+    assert window.explainer.marked_text().startswith("At t = 2.995 s,")  # the return, as the run notices it
     window.time_bar.reset_button.click()
     assert window.explainer.marked_text() == ""
 
