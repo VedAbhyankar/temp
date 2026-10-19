@@ -3030,6 +3030,18 @@
 "Zero-temperature degenerate electrons; the ions supply the mass"
 ],
 [
+"A14d.3",
+"14d",
+"engine",
+"A fixed number of ideal atoms: at chemical potential at or below zero the excited states hold at most zeta(3/2) per cell of lambda^3, and the rest condense"
+],
+[
+"A14d.4",
+"14d",
+"engine",
+"The trap's level sum is expanded to second order: N_ex = zeta(3) t^3 + (3/2) zeta(2) t^2, t = kT / hbar omega_bar"
+],
+[
 "A14e.1",
 "14e",
 "engine",
