@@ -1,12 +1,17 @@
-"""The layout "slinky": a slinky let go at its top, its coils drawn large and to scale, the top's,
-the bottom's and a rigid body's heights against time in a small plot, and the moment the
-bottom starts to move (simulation/film_readings.slinky_frame).
+"""The layout "slinky": a slinky let go at its top, each coil drawn as a flat ring seen nearly
+edge-on, joined to its neighbour by a thin helix, so a stretched slinky reads as a long spring
+and the collapsed part as a tight stack; the news of the release, the lowest coil that has
+moved more than 1 mm; a rigid bar of the slinky's starting length, falling beside it; and the
+heights of the top, the bottom and the rigid body against time in a small plot
+(simulation/film_readings.slinky_frame).
 
-The coils are coloured by their speed on theme.ramp (the ratio of the speed to one metre per
-second, a drawing scale) and joined by thin lines where the springs are. The plot's dashed
-line marks the moment the scene's watch notices the bottom has moved its displacement. Drawing
-only: every number is read from simulation/.
+Each ring is coloured by its spring's tension in units of one coil's weight, on theme.ramp; the
+ring's height is a drawing choice. The view is scaled so the slinky's starting length fills 80
+per cent of the box's height. The plot's dashed line marks the moment the scene's watch notices
+the bottom has moved its displacement. Drawing only: every number is read from simulation/.
 """
+
+import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainterPath, QPen
@@ -21,15 +26,21 @@ REGIONS = {  # fractions of the frame: x0, y0, x1, y1
     "readouts": (0.60, 0.74, 0.97, 0.90),
     "clock": (0.55, 0.925, 0.985, 0.985),
 }
-SPEED_UNIT = 1.0  # m/s: the speed whose ratio to it is 1 on the speed ramp (a drawing scale)
-COIL_RADIUS = 0.012  # m: a coil's drawn radius, to scale with the view's height
+FILL = 0.8  # the slinky's starting length takes this share of the view's height
+MARGIN = 0.125  # the view's margin below the bottom and above the top, in starting lengths
+RING_WIDTH = 0.25  # a coil's width, as a share of the view's width
+RING_FLAT = 0.15  # a coil's height over its width: a ring seen nearly edge-on
 OUTLINE = QColor(92, 98, 112)
 RIGID = theme.COLD
 NOTES = (
-    "The coils are drawn to scale, joined by thin lines where the springs are; each is coloured "
-    "by its speed on the energy ramp, the ratio of its speed to one metre per second (a drawing "
-    "scale). The rigid body is a single body of the same mass, beside the slinky, falling freely; "
-    "the glow is a picture.",
+    "Each coil is a flat ring seen nearly edge-on, centred on its body's height, joined to its "
+    "neighbour by a thin helix; a stretched slinky reads as a long spring, the collapsed part as "
+    "a tight stack. Each ring is coloured by its spring's tension in units of one coil's weight, "
+    "on the energy ramp; a slack spring is cold. The glow is a picture.",
+    "The news of the release is drawn at the lowest coil that has moved more than 1 mm from its "
+    "starting height: the front that runs down the slinky. The rigid bar is the slinky's starting "
+    "length, falling freely beside it. The view is drawn to scale: the slinky's starting length "
+    "takes 80 per cent of the box's height.",
     "The plot is the top's, the bottom's and the rigid body's height at each recorded step. The "
     "dashed line is the moment the scene's watch (A9.22) notices the bottom has moved 1 mm, with "
     "the window proven to hold it, read from the run.",
@@ -50,7 +61,7 @@ def _text(painter, rect, text, pixels, colour=theme.DIM, align=Qt.AlignmentFlag.
 
 
 def draw(painter, scene, shot, context):
-    """One frame of the slinky: the coils, the plot of the heights, the readouts and the clock."""
+    """One frame of the slinky: the coils and bar, the heights' plot, the readouts and the clock."""
     width, height = context["size"]
     whole = QRectF(0.0, 0.0, width, height)
     s = height / 1080.0
@@ -63,42 +74,67 @@ def draw(painter, scene, shot, context):
 
 
 def _view(painter, box, frame, s):
-    history = frame["history"]
-    top_start = max(history["top_m"])
-    low = min(min(history["bottom_m"]), min(history.get("rigid_m") or [0.0]), 0.0) - 0.05
-    high = 1.05 * top_start
-    scale = box.height() / (high - low)
-    xs = [c["place_m"][0] for c in frame["coils"]]
-    if frame["rigid_place_m"] is not None:
-        xs.append(frame["rigid_place_m"][0])
-    x_lo, x_hi = min(xs) - 0.1, max(xs) + 0.1
-    x_scale = min(scale, box.width() / (x_hi - x_lo))
-    left = box.left() + 0.5 * (box.width() - (x_hi - x_lo) * x_scale)
+    length = frame["start_length_m"]
+    scale = FILL * box.height() / length  # px per metre: the starting length is FILL of the height
+    low = frame["starts_m"][-1] - MARGIN * length  # the bottom coil's start, less the margin
+    axis = box.left() + 0.4 * box.width()  # the slinky's line of centres, in px
     bottom = box.bottom()
 
     def centre(x, y):
-        return QPointF(left + (x - x_lo) * x_scale, bottom - (y - low) * scale)
+        return QPointF(axis + x * scale, bottom - (y - low) * scale)
 
     painter.setPen(QPen(OUTLINE, 1.5 * s))
     painter.setBrush(Qt.BrushStyle.NoBrush)
     painter.drawRect(box)
-    floor = centre(x_lo, 0.0).y()
-    painter.setPen(QPen(theme.DIM, 2.0 * s))
-    painter.drawLine(QPointF(box.left(), floor), QPointF(box.right(), floor))
-    radius = max(3.0 * s, COIL_RADIUS * scale)
-    points = [centre(c["place_m"][0], c["place_m"][1]) for c in frame["coils"]]
+    painter.save()
+    painter.setClipRect(box)  # the rigid bar's foot may fall below the view: it is cut at the box
+    floor = bottom - (0.0 - low) * scale
+    if box.top() <= floor <= box.bottom():
+        painter.setPen(QPen(theme.DIM, 2.0 * s))
+        painter.drawLine(QPointF(box.left(), floor), QPointF(box.right(), floor))
+    rigid = frame["rigid_place_m"]
+    if rigid is not None:  # the rigid bar: the starting length, its lower end at the body
+        foot = centre(rigid[0], rigid[1])
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(RIGID)
+        painter.drawRect(QRectF(foot.x() - 3.0 * s, foot.y() - length * scale, 6.0 * s,
+                                length * scale))  # fmt: skip
+    _helix_and_rings(painter, box, frame, s, centre, scale)
+    front = frame["front"]
+    if front is not None:  # the news of the release: the lowest coil moved more than 1 mm
+        y = centre(0.0, front["height_m"]).y()
+        painter.setPen(QPen(theme.INK, 1.0 * s))
+        painter.drawLine(QPointF(box.left(), y), QPointF(box.right(), y))
+        _text(painter, QRectF(box.left(), y - 26 * s, box.width() - 10 * s, 24 * s),
+              "the news of the release", 18 * s, theme.INK, Qt.AlignmentFlag.AlignRight)
+    painter.restore()
+    _text(painter, QRectF(box.left(), box.top() - 34 * s, box.width(), 26 * s),
+          f"{len(frame['coils'])} coils and a rigid bar of their starting length, to scale; "
+          f"the starting length {number(length, 3)} m", 18 * s, theme.INK)  # fmt: skip
+
+
+def _helix_and_rings(painter, box, frame, s, centre, scale):
+    """Each coil a flat ring coloured by its spring's stretch; a thin helix to the next ring."""
+    coils, links = frame["coils"], frame["links"]
+    ring_x = RING_WIDTH * box.width() / 2.0
+    ring_y = RING_FLAT * ring_x
+    points = [centre(c["place_m"][0], c["place_m"][1]) for c in coils]
     painter.setPen(QPen(theme.DIM, 1.0 * s))
     for a, b in zip(points, points[1:]):
-        painter.drawLine(a, b)
-    painter.setPen(Qt.PenStyle.NoPen)
-    for c, point in zip(frame["coils"], points):
-        theme.glow(painter, point, radius, theme.ramp(c["speed_m_s"] / SPEED_UNIT), 0.8)
-    if frame["rigid_place_m"] is not None:
-        rigid = centre(*frame["rigid_place_m"][:2])
-        theme.glow(painter, rigid, 2.0 * radius, RIGID, 0.8)
-    _text(painter, QRectF(box.left(), box.top() - 34 * s, box.width(), 26 * s),
-          f"{len(frame['coils'])} coils, drawn to scale; the rigid body beside them",
-          18 * s, theme.INK)  # fmt: skip
+        path = QPainterPath()
+        for step in range(25):  # one turn of the helix between the two rings
+            u = step / 24.0
+            point = QPointF(0.5 * (a.x() + b.x()) + 0.6 * ring_x * math.cos(2.0 * math.pi * u),
+                            a.y() + (b.y() - a.y()) * u)
+            path.lineTo(point) if step else path.moveTo(point)
+        painter.drawPath(path)
+    for k, point in enumerate(points):
+        link = links[min(k, len(links) - 1)] if links else None
+        ratio = None if link is None else link["tension_over_coil_weight"]
+        colour = theme.DIM if ratio is None else theme.ramp(ratio)
+        painter.setPen(QPen(colour, 2.5 * s))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawEllipse(point, ring_x, ring_y)
 
 
 def _plot(painter, box, frame, s, clock_end):

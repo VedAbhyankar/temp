@@ -150,3 +150,16 @@ def test_the_rigid_body_falls_freely_from_the_start():
     frame = film_readings.slinky_frame(_slinky_to(0.35))
     fall = frame["history"]["bottom_m"][0] - frame["rigid_m"]
     assert math.isclose(fall, 0.5 * 9.8 * 0.35 ** 2, rel_tol=0.01)
+
+
+def test_the_front_and_the_springs_tensions_follow_the_collapse():
+    # A9.13: at the release the bottom spring carries one coil's weight and the top the
+    # weight of the other nineteen; by 150 ms the springs above the front are slack
+    start = film_readings.slinky_frame(_slinky_to(0.0))
+    assert start["front"] is None
+    assert math.isclose(start["start_length_m"], start["starts_m"][0] - start["starts_m"][-1])
+    assert math.isclose(start["links"][0]["tension_over_coil_weight"], 19.0, rel_tol=1e-6)
+    assert math.isclose(start["links"][-1]["tension_over_coil_weight"], 1.0, rel_tol=1e-6)
+    later = film_readings.slinky_frame(_slinky_to(0.15))
+    assert later["front"] is not None and 0 <= later["front"]["index"] < 19
+    assert later["links"][0]["tension_over_coil_weight"] == 0.0  # slack above the front
