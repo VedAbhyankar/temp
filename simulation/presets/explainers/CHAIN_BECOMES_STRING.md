@@ -6,7 +6,7 @@ A chain of masses on springs is a string once the masses are close together. How
 
 A free chain of N masses m = M/N at the midpoints of N cells of length a = L/N, joined by springs of stiffness K = T/a, has normal modes w_n = 2 sqrt(K/m) sin(k_n a / 2) with k_n = n pi / L. The string of the same length, mass per length mu = m/a and tension T, has w = c k_n with c = sqrt(T/mu) = a sqrt(K/m), which is 10 m/s for every N here, so the string's frequencies are 10 n pi rad/s: 31.4159, 62.8319 and 94.2478 rad/s.
 
-The chain's relative gap to the string is 1 - sin(x)/x with x = k_n a / 2. It equals (k_n a)^2/24 - (k_n a)^4/1920 + (k_n a)^6/322560 - ..., so the leading term is (k a)^2/24 and its first omitted term (k a)^4/1920 is the model error (A9.29). The criterion is k a, the spacing against the wavelength.
+The chain's relative gap to the string is 1 - sin(x)/x with x = k_n a / 2. It equals (k_n a)^2/24 - (k_n a)^4/1920 + (k_n a)^6/322560 - ..., so the leading term is (k a)^2/24 and its first omitted term (k a)^4/1920 is the model error (A9.32). The criterion is k a, the spacing against the wavelength.
 
 Velocity Verlet, the integrator, does not reproduce the chain's frequency exactly: it raises it by w (w dt)^2/24, which lowers the gap by (w dt)^2/24. That shift is carried beside the gap as well.
 
@@ -43,7 +43,7 @@ The gap from the run equals (k a)^2/24 minus the first omitted term minus the Ve
 
 A chain's modes fall below the string's by a fraction that grows as the square of the criterion k a. The lowest mode of the 32-mass chain is 0.04 per cent short of the string and the third mode of the 4-mass chain is 22 per cent short. Where the run's bound is smaller than the term, the run resolves that term: the leading term is resolved at every N, to 0.03 to 7 per cent of itself. The first omitted term is resolved at N = 4 and at N = 8 for n = 2 and 3, and lies inside the bound for the other rows. Velocity Verlet's shift is 9e-6 for the lowest mode and 8e-5 for the third at the step used, and is carried in the table beside the gap.
 
-Beyond k a = pi the wave is shorter than two cells and the expansion no longer holds, so A9.29 refuses it.
+Beyond k a = pi the wave is shorter than two cells: the chain cannot tell it from a longer wave, the same motion at 2 pi / a less its k, so no long wave is left to set beside the string, and A9.32 refuses it.
 
 ### Try
 
@@ -83,4 +83,4 @@ scene.stop_at_time(decimal("0.27", SECOND))
 
 ### Sources
 
-MIT 8.03 Fall 2004 (Lewin), Lectures 1 to 7: the chain of masses, its normal modes and waves on a string. L. Brillouin, Wave Propagation in Periodic Structures (McGraw-Hill, 1946), chapter 1: the dispersion relation of a chain and its expansion for long waves. The (k a)^2/24 gap and its next terms are derived in docs/tier_notes/tier9.md (A9.29), from sin(x)/x = 1 - x^2/6 + x^4/120 - x^6/5040 + ...
+MIT 8.03 Fall 2004 (Lewin), Lectures 1 to 7: the chain of masses, its normal modes and waves on a string. L. Brillouin, Wave Propagation in Periodic Structures (McGraw-Hill, 1946), chapter 1: the dispersion relation of a chain and its expansion for long waves. The (k a)^2/24 gap and its next terms are derived in docs/tier_notes/tier9.md (A9.32), from sin(x)/x = 1 - x^2/6 + x^4/120 - x^6/5040 + ...

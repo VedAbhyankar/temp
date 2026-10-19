@@ -32,4 +32,4 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A9.26 | 9 | simulation | A speed of sound below the speed of light | - |
 | A9.27 | 9 | engine | Air drag grows as the square of the speed | - |
 | A9.28 | 9 | simulation | A drag outside its regime is flagged, and the run goes on | - |
-| A9.29 | 9 | engine | A chain of masses is a string at long wavelengths, with its error carried | - |
+| A9.32 | 9 | engine | A chain of masses is a string at long wavelengths, with its error carried | - |

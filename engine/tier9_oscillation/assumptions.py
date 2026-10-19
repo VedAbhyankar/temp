@@ -276,7 +276,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "A9.29",
+        "A9.32",
         "A chain of masses is a string at long wavelengths, with its error carried",
         "A chain of N equal masses at the midpoints of N cells of length a, joined by springs of "
         "stiffness K, has w = 2 sqrt(K/m) sin(k a / 2) against the string's w = c k, c = a sqrt(K/m). "

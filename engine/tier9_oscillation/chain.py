@@ -121,7 +121,7 @@ def long_wave_error(wavenumber, spacing):
 
 
 def string_error(wavenumber, spacing):
-    """A9.29: (predicted, first_omitted), the relative gap 1 - sin(x)/x, x = k a / 2, between the
+    """A9.32: (predicted, first_omitted), the relative gap 1 - sin(x)/x, x = k a / 2, between the
     chain's frequency and the string's w = c k (c = a sqrt(K/m)), as its leading term (k a)^2/24,
     and the first omitted term's size (k a)^4/1920 (sin x / x = 1 - x^2/6 + x^4/120 - ...).
 
@@ -131,10 +131,10 @@ def string_error(wavenumber, spacing):
     at the edge, x = pi/2, so the refusal comes from the chain, and the series has no part in it.) Both results carry their ranges.
     """
     qa = wavenumber * spacing
-    if qa.lower <= 0.0 or qa.upper >= PI.lower:  # A9.29: the expansion breaks down at the zone edge
-        raise ValueError(f"the string's error needs 0 < k a < pi, the zone edge, not {qa} (A9.29)")
+    if qa.lower <= 0.0 or qa.upper >= PI.lower:  # A9.32: the expansion breaks down at the zone edge
+        raise ValueError(f"the string's error needs 0 < k a < pi, the zone edge, not {qa} (A9.32)")
     squared = qa * qa
-    return squared * (1.0 / 24.0), squared * squared * (1.0 / 1920.0)  # A9.29: the expansion
+    return squared * (1.0 / 24.0), squared * squared * (1.0 / 1920.0)  # A9.32: the expansion
 
 
 def impedance(mass, stiffness):

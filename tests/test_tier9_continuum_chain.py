@@ -1,10 +1,10 @@
-"""Tier 9, re-opened: a chain of masses becomes a string, and the passage's error is carried (A9.29).
+"""Tier 9, re-opened: a chain of masses becomes a string, and the passage's error is carried (A9.32).
 
 A free-free chain of N equal masses m at the midpoints of N cells of length a, joined by springs of
 stiffness K, has the normal frequencies w_n = 2 sqrt(K/m) sin(k_n a / 2) with k_n = n pi / L, L = N a.
 The string of the same length, mass per length mu = m/a and tension T = K a has w = c k_n with
 c = sqrt(T/mu) = a sqrt(K/m). The relative gap 1 - sin(x)/x, x = k_n a / 2, is (k_n a)^2/24 to its
-leading order, and its first omitted term is (k_n a)^4/1920 (A9.29).
+leading order, and its first omitted term is (k_n a)^4/1920 (A9.32).
 """
 
 import math
@@ -45,14 +45,14 @@ def test_the_closed_form_frequency_ratio_is_the_string_s_times_one_minus_the_gap
 
 def test_a_wave_at_or_past_the_zone_edge_ka_equal_pi_is_refused_where_the_expansion_breaks():
     spacing = Quantity(0.1, METRE)
-    with pytest.raises(ValueError, match="A9.29"):
+    with pytest.raises(ValueError, match="A9.32"):
         chain.string_error(per_metre(math.pi / 0.1), spacing)
-    with pytest.raises(ValueError, match="A9.29"):
+    with pytest.raises(ValueError, match="A9.32"):
         chain.string_error(per_metre(4.0 / 0.1), spacing)
 
 
 def test_the_assumption_is_registered_at_the_end_of_tier_9s_engine_registry():
     ids = [a.id for a in ASSUMPTIONS]
-    assert ids[-1] == "A9.29"
-    [law] = [a for a in ASSUMPTIONS if a.id == "A9.29"]
+    assert ids[-1] == "A9.32"
+    [law] = [a for a in ASSUMPTIONS if a.id == "A9.32"]
     assert f"{chain.__name__}.string_error" in law.enforced_by

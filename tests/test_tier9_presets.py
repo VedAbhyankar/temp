@@ -198,7 +198,7 @@ def test_the_chains_frequencies_in_the_saved_run_fall_short_of_the_strings_by_k_
         string = math.sqrt(stiffness / mass) * spacing * mode * math.pi  # c k
         gap = 1.0 - measured / string
         leading = ka * ka / 24.0
-        first_omitted = ka**4 / 1920.0  # the model error of (ka)^2/24, A9.29
+        first_omitted = ka**4 / 1920.0  # the model error of (ka)^2/24, A9.32
         verlet = (wave * step) ** 2 / 24.0  # velocity Verlet raises w by w (w dt)^2/24 (A9.6)
         gap_window = window / string
         third = ka**6 / 322560.0  # the next term of 1 - sin(x)/x, x = ka/2: x^6/5040
