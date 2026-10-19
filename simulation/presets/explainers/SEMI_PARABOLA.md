@@ -8,15 +8,15 @@ Along, the ball covers 10 m each second: 10, 20, 30 m at 1, 2, 3 s. Down, it fal
 
 ### In the scene
 
-A flat scene. The Ball starts at (0, 44.1) m, moving at (10, 0) m/s, with a = (0, −9.8) m/s², and is stepped every 1 ms. A watch asks when y = 0, and the scene stops there. The strobe marks the ball once a second.
+A flat scene. The Ball starts at (0, 44.1) m, moving at (10, 0) m/s, with a = (0, −9.820223) m/s², and is stepped every 1 ms. A watch asks when y = 0, and the scene stops there. The strobe marks the ball once a second.
 
 ### Look
 
-At t = 1 s, x = (10, 39.2049 ± 0.0049) m, where ± 0.0049 m is its range. The calculator says (10, 39.2) m: 10 m along, 4.9 m down.
+At t = 1 s, x = (10, 39.1948 ± 0.005) m, where ± 0.005 m is its range. The calculator says (10, 39.1899) m: 10 m along, 4.9 m down.
 
-At t = 2 s, x = (20, 24.5098 ± 0.0098) m against the calculator's (20, 24.5) m: twice as far along, four times as far down.
+At t = 2 s, x = (20, 24.4694 ± 0.0099) m against the calculator's (20, 24.4596) m: twice as far along, four times as far down.
 
-At t = 3.001 s, the landing is noticed. The landing is an event, and its window runs from 2.999 s to 3.002 s. It holds 3 s, so the event is validated: its window holds the calculator's moment for it. Over it the ball is between 29.99 and 30.02 m along, which holds 30 m. The scene stops.
+At t = 2.997 s, the landing is noticed. Its window runs from 2.9959 s to 2.9981 s, 2.997 ± 0.0011 s. It holds the calculator's 2.99691 s, so the event is validated: its window holds the calculator's moment for it. The scene stops at 2.998 s, with the ball at 29.98 m along, the calculator's place.
 
 ### What it shows
 

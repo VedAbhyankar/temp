@@ -8,19 +8,13 @@ Let θ be the velocity's angle above the level. The unit tangent is T = (cos θ,
 
 ### In the scene
 
-A flat scene with one prescribed path, the Ball, the constant-acceleration path r = v₀t + ½at² with v₀ = (14.1421, 14.1421) m/s and a = (0, −9.8) m/s², read every millisecond. The scene stops at 2.886 s, just before it lands.
+A flat scene with one prescribed path, the Ball, the constant-acceleration path r = v₀t + ½at² with v₀ = (14.1421, 14.1421) m/s and a = (0, −9.820223) m/s², read every millisecond. The scene stops at 2.886 s, just before it lands.
 
 ### Look
 
-Show the two parts of the acceleration and the osculating circle; watch the circle shrink to the apex and grow again.
+At t = 1.443 s, the Ball is at about the pole r = 22.8067 ± 2.8 × 10⁻⁸ m, moving outward at r' = 12.6415 ± 5.4 × 10⁻⁸ m/s, and turning at θ' = −0.277981 ± 5.7 × 10⁻⁹ 1/s.
 
-At t = 0 s, dv/dt = −6.92965 m/s², v²/ρ = 6.92965 m/s²; the signed curvature is −0.0173241 /m (the path turns clockwise), ρ = 57.72 m.
-
-At t = 1 s, the ball is at (14.142, 9.242) m moving at (14.142, 4.342) m/s, 14.7937 m/s. dv/dt = −2.87642 m/s² and v²/ρ = 9.36836 m/s², so cos θ = 0.95596 and sin θ = 0.29351; their squares add to 1.
-
-At t = 1.443 s, the step nearest the apex, 1.443075 s. v = (14.1421, 0.00074) m/s. dv/dt = −0.00051 m/s², v²/ρ = 9.8 m/s², and the curvature 0.049 /m: ρ = 20.408 m = v_x²/g.
-
-At t = 2.886 s, the ball is back near y = 0 at (40.814, 0.002) m. dv/dt = +6.92929 m/s² and v²/ρ = 6.93001 m/s²: the mirror of the launch, the ball now speeding up.
+At t = 2.886 s, the ball is back near the ground: r = 40.8143 ± 5 × 10⁻¹⁰ m, r' = 14.1707 ± 8.7 × 10⁻⁸ m/s, θ' = −0.347196 ± 6.3 × 10⁻⁹ 1/s. The scene stops there.
 
 ### What it shows
 
@@ -28,7 +22,7 @@ The parts along and across the path are a change of representation of one fixed 
 
 ### Try
 
-Throw at 60°: v_x = 10 m/s and the apex's ρ = 100/9.8 = 10.204 m, half as large.
+Throw at 60°: v_x = 10 m/s and the apex's ρ = 100/9.820223 = 10.183 m, half as large.
 
 ### Build it yourself
 

@@ -8,13 +8,13 @@ Both leave with no upward speed, so both fall as y = 1.225 − 4.9t², and both 
 
 ### In the scene
 
-A flat scene, the floor at y = 0. The Rolled ball and the Dropped ball at (0, 1.225) m, moving at (3, 0) and (0, 0) m/s, both with a = (0, −9.8) m/s², and are stepped every 0.1 ms. Each has a watch for the floor; the scene stops at the dropped ball's.
+A flat scene, the floor at y = 0. The Rolled ball and the Dropped ball at (0, 1.225) m, moving at (3, 0) and (0, 0) m/s, both with a = (0, −9.820223) m/s², and are stepped every 0.1 ms. Each has a watch for the floor; the scene stops at the dropped ball's.
 
 ### Look
 
-At t = 0.25 s, both are 0.9188725 ± 0.00013 m up, its range (the calculator: 0.91875 m). The rolled ball is 0.75 m out.
+At t = 0.25 s, both are 0.918241 ± 0.00013 m up, its range (the calculator: 0.918118 m). The rolled ball is 0.75 m out.
 
-At t = 0.5001 s, both landings are noticed in the same step. Each landing is an event, and the window of each runs from 0.4999 s to 0.5002 s. The window holds 0.5 s for each, so both events are validated. Over it the rolled ball is between 1.4997 and 1.5006 m along, which holds 1.5 m; the dropped ball is at exactly 0. The scene stops.
+At t = 0.4995 s, both landings are noticed in the same step. Each landing is an event, and the window of each runs from 0.49939 s to 0.49961 s, 0.4995 ± 0.00011 s. The window holds the calculator's 0.499485 s for each, so both events are validated. The scene stops at 0.4996 s, with the rolled ball at 1.4988 m along; the dropped ball is at x = 0.
 
 ### What it shows
 

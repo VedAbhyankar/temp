@@ -8,25 +8,25 @@ A ball launched at angle θ is in the air for T = 2v sin θ / g and lands R = v�
 
 | angle | in the air | lands at |
 |---|---|---|
-| 15° | 1.0564 s | 20.408 m |
-| 30° | 2.0408 s | 35.348 m |
-| 45° | 2.8862 s | 40.816 m, the farthest |
-| 60° | 3.5348 s | 35.348 m |
-| 75° | 3.9426 s | 20.408 m |
+| 15° | 1.05423 s | 20.366 m |
+| 30° | 2.03661 s | 35.275 m |
+| 45° | 2.88021 s | 40.732 m, the farthest |
+| 60° | 3.52752 s | 35.275 m |
+| 75° | 3.93444 s | 20.366 m |
 
 ### In the scene
 
-A flat scene. Five balls named by their angles, all at (0, 0) m, launched by `polar(20 m/s, θ)`, all with a = (0, −9.8) m/s², and are stepped every 0.5 ms. Each has a watch for its landing; the scene stops at the last, the 75° ball's.
+A flat scene. Five balls named by their angles, all at (0, 0) m, launched by `polar(20 m/s, θ)`, all with a = (0, −9.820223) m/s², and are stepped every 0.5 ms. Each has a watch for its landing; the scene stops at the last, the 75° ball's.
 
 ### Look
 
-At t = 0.5 s, the 15° ball is near the top of its low arc, 1.3644 ± 0.0013 m up, its range (the calculator: 1.3632 m), and already 9.6593 m along; the 75° ball is 8.4355 m up but only 2.5882 m along.
+At t = 0.5 s, the 15° ball is near the top of its low arc, 1.36189 ± 0.0013 m up, its range (the calculator: 1.36066 m), and already 9.65926 m along; the 75° ball is 8.43296 ± 0.0013 m up but only 2.58819 m along.
 
-At t = 1.057 s, the 15° ball lands. The landing is an event, and its window runs from 1.056 s to 1.0575 s. It holds 1.056404 s, so the event is validated: its window holds the calculator's moment for it. Over it the ball is between 20.4004 and 20.4293 m along, which holds 20.408 m.
+At t = 1.057 s, the 15° ball has landed. Its window runs from 1.05399 s to 1.05551 s, 1.05475 ± 0.00076 s. It holds the calculator's 1.05423 s, so the event is validated: its window holds the calculator's moment for it. At 1.057 s the ball is at 20.4197 m along, the calculator's place for it.
 
-At t = 2.0415, 2.887, 3.5355 s, the 30°, 45° and 60° balls land, each window holding the calculator's moment: validated. The 30° ball is between 35.3425 and 35.3685 m along, the 60° ball between 35.345 and 35.36 m: one place, 1.494 s apart. The 45° ball, between 40.8142 and 40.8354 m, is the farthest.
+The 30°, 45° and 60° balls land at 2.03661 s, 2.88021 s and 3.52752 s, each window holding its calculator's moment: validated. The 45° ball is the farthest, 40.732 m.
 
-At t = 3.9435 s, the 75° ball lands. The window, 3.9425 s to 3.944 s, holds 3.942554 s: validated. It is between 20.4079 and 20.4156 m along: where the 15° ball landed, 2.886 s later. The scene stops.
+At t = 3.935 s, the 75° ball lands, the scene stops, and its window, 3.93475 ± 0.00076 s, holds the calculator's 3.93444 s: validated. Its place is 20.366 m along, where the 15° ball landed 2.88 s earlier.
 
 ### What it shows
 

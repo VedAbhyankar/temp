@@ -8,13 +8,13 @@ Neither ball lands first. Up, both are the same thrown ball: y = 14.7t − 4.9t�
 
 ### In the scene
 
-A flat scene. The Slow ball and the Fast ball start at (0, 0) m, launched at (5, 14.7) and (25, 14.7) m/s, both with a = (0, −9.8) m/s², and are stepped every 1 ms. Each has a watch for its landing; the scene stops at the fast ball's.
+A flat scene. The Slow ball and the Fast ball start at (0, 0) m, launched at (5, 14.7) and (25, 14.7) m/s, both with a = (0, −9.820223) m/s², and are stepped every 1 ms. Each has a watch for its landing; the scene stops at the fast ball's.
 
 ### Look
 
-At t = 1.5 s, both are 11.03235 ± 0.0074 m up, its range (the calculator: 11.025 m). Both v_y ranges hold 0: both at the top together. The slow ball is 7.5 m along, the fast one 37.5 m.
+At t = 1.5 s, both balls are 11.0096 ± 0.0074 m up, its range (the calculator: 11.0022 m), and just past the top: v_y = −0.030335 m/s for each. The slow ball is 7.5 m along, the fast one 37.5 m.
 
-At t = 3.001 s, both landings are noticed in the same step. Each landing is an event, and the window of each runs from 2.999 s to 3.003 s. The window holds the calculator's 3 s for each, so both events are validated. Over it the slow ball is between 14.995 and 15.015 m along and the fast one between 74.975 and 75.075 m: each holds its calculator's place. The scene stops.
+At t = 2.9945 s, both landings are noticed in the same step. Each landing is an event, and the window of each runs from 2.9929 s to 2.9961 s, 2.9945 ± 0.0016 s. The window holds the calculator's 2.99382 s for each, so both events are validated. The scene stops at 2.995 s, with the slow ball at 14.975 m along and the fast one at 74.875 m: each holds its calculator's place.
 
 ### What it shows
 

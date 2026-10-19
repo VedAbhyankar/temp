@@ -1,30 +1,30 @@
 ### The question
 
-A ball leaves the ground at v = (15, 20) m/s with a = (0, −9.8) m/s². The path in the plane is a parabola, and the path says nothing of when the ball was where. What do the vectors v, a and Δr do along it, and what does each of their components do against time?
+A ball leaves the ground at v = (15, 20) m/s with a = (0, −9.820223) m/s². The path in the plane is a parabola, and the path says nothing of when the ball was where. What do the vectors v, a and Δr do along it, and what does each of their components do against time?
 
 ### The calculator's answer
 
-Along x nothing accelerates the ball: x = 15t and v_x = 15 m/s. Up y it is Tier 0's thrown ball: y = 20t − 4.9t², v_y = 20 − 9.8t. The ball tops out where v_y = 0, at t = 20/9.8 = 2.0408 s, at height 20²/(2 × 9.8) = 20.408 m and 30.612 m along. It is back at y = 0 at twice that, t = 4.0816 s, at 61.224 m.
+Along x nothing accelerates the ball: x = 15t and v_x = 15 m/s. Up y it is Tier 0's thrown ball: y = 20t − 4.9t², v_y = 20 − 9.8t. The ball tops out where v_y = 0, at t = 20/9.820223 = 2.03661 s, at height 20²/(2 × 9.8) = 20.408 m and 30.612 m along. It is back at y = 0 at twice that, t = 4.0816 s, at 61.224 m.
 
-A vector is the pair of its components: v = v_x x̂ + v_y ŷ, with x̂ and ŷ the unit vectors along the axes. At t = 1 s, v = 15 x̂ + 10.2 ŷ m/s, of length √(15² + 10.2²) = 18.139 m/s, at arctan(10.2/15) = 34.2° above level. The acceleration a = −9.8 ŷ m/s² has no x component at any time, so the one arrow keeps its length and its direction while the velocity arrow turns.
+A vector is the pair of its components: v = v_x x̂ + v_y ŷ, with x̂ and ŷ the unit vectors along the axes. At t = 1 s, v = 15 x̂ + 10.18 ŷ m/s, of length √(15² + 10.18²) = 18.13 m/s, at arctan(10.18/15) = 34.2° above level. The acceleration a = −9.8 ŷ m/s² has no x component at any time, so the one arrow keeps its length and its direction while the velocity arrow turns.
 
 The displacement from a start r₁ to a place r₂ is Δr = r₂ − r₁. It needs no origin: moving the origin adds the same vector to both places and cancels. From t = 1 s to t = 3 s, Δr = (45 − 15) x̂ + (15.9 − 15.1) ŷ = 30 x̂ + 0.8 ŷ m. The place r itself, the arrow from the origin, changes with the origin, and the displacement from the throw at t = 0 equals r only because the throw is the origin.
 
 ### In the scene
 
-A flat scene of two axes, x along and y up. The Ball starts at (0, 0) m with v = (15, 20) m/s and a = (0, −9.8) m/s², stepped every 1 ms. A watch asks when v_y reaches 0, and the scene stops when y returns to 0. The preset opens the views it teaches with: the velocity and the acceleration as arrows, the displacement from the start, the components of each arrow drawn along the axes, and x(t) above y(t) beside the path.
+A flat scene of two axes, x along and y up. The Ball starts at (0, 0) m with v = (15, 20) m/s and a = (0, −9.820223) m/s², stepped every 1 ms. A watch asks when v_y reaches 0, and the scene stops when y returns to 0. The preset opens the views it teaches with: the velocity and the acceleration as arrows, the displacement from the start, the components of each arrow drawn along the axes, and x(t) above y(t) beside the path.
 
 The vector bar over the scene has a button for each vector: r from the origin, Δr from a start (the box beside it sets the start time in seconds), v, a, and the forces where a body has a mass. Components draws each arrow resolved along x and y from its tail, with dotted lines to the arrow's tip and the selected body's components named. x-t, y-t puts the two graphs beside the path. Each arrow and each graph point is a figure the simulation read out.
 
 ### Look
 
-At t = 1 s. The ball is at (15, 15.1049 ± 0.005) m, where ± 0.0049 m is the range on y; the calculator says 15.1 m. v = (15, 10.2) m/s. On the graphs, x(t) is a straight line and y(t) a curve still rising. The velocity arrow's components are 15 m/s along and 10.2 m/s up. The acceleration arrow points straight down.
+At t = 1 s. The ball is at (15, 15.0948 ± 0.005) m, where ± 0.005 m is the range on y; the calculator says (15, 15.0899) m. v = (15, 10.1798) m/s. On the graphs, x(t) is a straight line and y(t) a curve still rising. The velocity arrow's components are 15 m/s along and 10.18 m/s up. The acceleration arrow points straight down.
 
-At t = 2.04 s. v = (15, 0.008) m/s: the velocity arrow lies along x, its up component gone, and the ball is at (30.6, 20.418 ± 0.010) m. The slope of y(t) is zero here, the top of the curve. The slope of x(t) is still 15 m/s.
+At t = 2.04 s. v = (15, −0.0333) m/s: the velocity arrow lies along x, its up component gone, and the ball is at (30.6, 20.3761 ± 0.011) m against the calculator's (30.6, 20.3661) m. The slope of y(t) is zero here, the top of the curve. The slope of x(t) is still 15 m/s.
 
-At t = 3 s. The ball is at (45, 15.9147 ± 0.015) m, v = (15, −9.4) m/s, 17.7 m/s at 32.1° below level. Set the start to 1 s and show Δr: the arrow runs from the ball's place at 1 s to its place now, (30, 0.81) m. Show r as well: the two arrows differ, the one from the origin to (45, 15.9) m and the other between two places on the path.
+At t = 3 s. The ball is at (45, 15.8237 ± 0.015) m, against the calculator's (45, 15.809) m; v = (15, −9.46067) m/s, 17.7 m/s at 32.2° below level. Set the start to 1 s and show Δr: the arrow runs from the ball's place at 1 s to its place now, (30, 0.7289) m. Show r as well: the two arrows differ, the one from the origin to (45, 15.8) m and the other between two places on the path.
 
-At the end, t = 4.083 s. The event "v_y = 0" is validated with its window 2.0405 ± 0.0005 s, which holds the calculator's 2.0408 s, and the event "y = 0" is validated with its window 4.0825 ± 0.0015 s. The ball is at 61.245 m along and leaves the scene moving at (15, −20.01) m/s.
+At the end, t = 4.075 s. The event "v_y = 0" is validated with its window 2.0365 ± 0.00051 s, which holds the calculator's 2.03661 s, and the event "y = 0" is validated with its window 4.0745 ± 0.0016 s, which holds the calculator's 4.07323 s. The ball is at 61.125 m along and leaves the scene moving at (15, −20.0174) m/s.
 
 ### What it shows
 
