@@ -349,3 +349,10 @@ They enter the presets SUPERNOVAE_ACCELERATE, AGE_OF_THE_UNIVERSE and HUBBLE_TEN
   the reduced mass, E_2 = 10.198715 eV. Their relative uncertainties are below 10^-9 and are not carried.
 - Model predictions beside them (no measurement of the N_2 share is compared here): the peak N_2/N_total = 8.74 × 10^-6 at
   9870 K with f = 0.35 and Boltzmann's share 2.48 × 10^-5; the cut's effect at the peak 3.0 × 10^-4 (A19.3).
+
+## Poiseuille flow (Tier 13a.3)
+
+- `POISEUILLE_HAGEN` (`simulation/datasets/poiseuille.py`): Hagen (1839) and Poiseuille (1846), the flow of water
+  through fine tubes against pressure and radius. No figure is held. Both primary tables were not read on 2026-10-19
+  (Wikisource returned a 404; no primary text reached the sandbox), so the record is empty and no figure is estimated.
+  The gap is in `docs/sources/TO_READ.md`. Until they are read, the channel's steady profile is compared only with its own closed form.

@@ -433,3 +433,43 @@ runs on 24 by 24 places to the steady criterion at 7.63 s. Its centreline's leas
 Ghia's −0.21090 (UNVERIFIED: the table was recorded from memory and the paper not opened). The three-grid Richardson limit
 of the record, −0.21369 at observed order 0.872, is the comparison the notes above make; the first-order error of one grid
 is the 0.0241.
+
+## 13a.3: Poiseuille flow in a channel (re-opening of 13a)
+
+Code: `engine/tier13a_continuum/channel.py`, assumptions A13a.3.1 to A13a.3.4 in
+`engine/tier13a_continuum/assumptions.py`, tests `tests/test_tier13a_channel.py` and
+`tests/test_tier13a_channel_presets.py`, the Scene kind in `simulation/flow_grid.py`, presets `CHANNEL_POISEUILLE`,
+`_COARSE` and `_FINE` (`simulation/presets/tier13a_channel.py`), the record `POISEUILLE_HAGEN`
+(`simulation/datasets/poiseuille.py`, no figure held).
+
+Failure that opened it: the walled cavity of 13a.2.2 has no inflow or outflow. With no lid, a driven pressure drop has
+nowhere to enter or leave, so no steady channel flow can be stated. The re-opening (commit 0e353bd5) adds the open ends
+to the walled grid: the inflow carries the prescribed profile, the outflow holds the pressure at zero (a Dirichlet ghost),
+and the body force G acts as the pressure gradient's per-unit-mass equivalent (A13a.3.2).
+
+The steady state is the discrete parabola of the one-dimensional scheme (A13a.3.3). Its deviation from the continuum
+parabola G y (H − y)/(2 ν) is exactly (h/H)² of the centre speed at every row, a uniform offset G h²/(8 ν): the interior equation holds the continuum parabola exactly, and the wall ghost u₋₁ = −u₀ misses the parabola's value at y = −h/2 by G h²/(4 ν), which the offset splits. Its flux excess, 3/2 (h/H)² from the offset and 1/2 (h/H)² from the midpoint sum, is exactly
+2 (h/H)². Both are measured at 4 to 64 places to 1e-12 and pinned by the test. Measured on the presets (ν = 0.5 m²/s,
+G = 1 m/s², H = 1 m, read at t = 1.5 s):
+
+| Preset | Places across | Steps to 1.5 s | Centre speed (m/s) | Deviation at every row (m/s) | Flux in = out (m²/s) | Flux excess |
+|---|---|---|---|---|---|---|
+| CHANNEL_POISEUILLE_COARSE | 4 | 96 | 0.25 | 0.015625 (6.25 %) | 0.1875 | 12.5 % |
+| CHANNEL_POISEUILLE | 8 | 384 | 0.25 | 0.003906 (1.56 %) | 0.171875 | 3.1 % |
+| CHANNEL_POISEUILLE_FINE | 16 | 1536 | 0.25 | 0.000977 (0.39 %) | 0.16797 | 0.78 % |
+
+The continuum flux is G H³/(12 ν) = 0.166667 m²/s. The inflow and outflow fluxes agree to 1e-7 of the flux on every grid.
+The steady criterion (a largest face-velocity rate of change at or below 1e-5 m/s²) is first met at 0.36 s on 8 places,
+0.50 s on 4, and 0.34 s on 16. The discrete scheme converges to Poiseuille's parabola at second order: halving h cuts
+the difference by four, the observed order 2.
+
+Literature: Chorin, A. J. (1968), "Numerical solution of the Navier–Stokes equations", Math. Comp. 22, 745–762 (the
+projection, A13a.2 and A13a.3); Harlow, F. H. and Welch, J. E. (1965), "Numerical calculation of time-dependent viscous
+incompressible flow", Phys. Fluids 8, 2182 (the staggered grid, A13a.2.2). Historical: Hagen (1839), Poggendorffs
+Annalen 46, 423–442, and Poiseuille (1846), Mémoires présentés par divers savants 9, 433–543, the experiments on fine
+tubes; Sutera and Skalak (1993), Annual Review of Fluid Mechanics 25, 1–20, the history of the law (DOI
+10.1146/annurev.fl.25.010193.000245). The primary texts were not read: the Wikisource page of Hagen returned a 404 and
+the JSTOR page of Sutera and Skalak an error, both on 2026-10-19. Their tables of flow against pressure and radius are
+in `docs/sources/TO_READ.md`; until they are read, the historical apparatus is not a preset and no figure of theirs
+enters a comparison. The Hagen–Poiseuille law itself (Q = π a⁴ Δp/(8 μ L)) is the closed form both experiments are read against; it is a
+model, and it is not checked here.

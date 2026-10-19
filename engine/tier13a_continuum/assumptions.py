@@ -14,6 +14,8 @@ _PROJ = "engine.tier13a_continuum.projection"
 _PROJ_TESTS = "tests/test_tier13a_projection.py::"
 _CAV = "engine.tier13a_continuum.cavity"
 _CAV_TESTS = "tests/test_tier13a_cavity.py::"
+_CHAN = "engine.tier13a_continuum.channel"  # Re-opening of Tier 13a, 2026-10-19: the channel's open ends (13a.3)
+_CHAN_TESTS = "tests/test_tier13a_channel.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -181,6 +183,65 @@ ASSUMPTIONS = (
             f"{_CAV_TESTS}test_richardson_recovers_the_order_and_limit_of_an_exact_power_law",
             f"{_CAV_TESTS}test_the_walls_pass_no_fluid_and_the_projection_leaves_the_divergence_below_1e6",
         ],
+    ),
+    Assumption(
+        "A13a.3.1",
+        "The channel has an inflow at x = 0 and an outflow at x = L, and its walls pass no fluid",
+        "Re-opening of Tier 13a (2026-10-19): the walled grid of A13a.2.2 with its two ends open. The inflow's "
+        "normal velocity is the prescribed steady profile of A13a.3.3 and is not corrected. The outflow's pressure is "
+        "fixed at zero on its face (phi = 0 beyond the last column, the Dirichlet ghost -phi of its cell); its "
+        "normal velocity is the predicted last column, corrected by the same gradient. The walls y = 0 and y = H "
+        "keep A13a.2.2's no slip and zero normal velocity. The pressure solve is SOR, refused unless its residual "
+        "reaches 1e-6 per second within MAX_SWEEPS sweeps. The steady criterion is a largest face-velocity rate of "
+        "change at or below 1e-5 m/s^2. The flux in at the inflow and out at the outflow agree, since the steady "
+        "state is x-independent; the test states it to 1e-3.",
+        [
+            f"{_CHAN}.step",
+            f"{_CHAN}._correct",
+            f"{_CHAN}._poisson",
+            f"{_CHAN}._neighbours",
+            f"{_CHAN}.run_to_steady",
+            f"{_CHAN}.flow_rate",
+        ],
+        [
+            f"{_CHAN_TESTS}test_the_channel_reaches_steady_with_an_inflow_and_an_outflow",
+            f"{_CHAN_TESTS}test_the_flux_in_at_the_inflow_equals_the_flux_out_at_the_outflow",
+        ],
+    ),
+    Assumption(
+        "A13a.3.2",
+        "The body force G drives the flow as the pressure gradient's per-unit-mass equivalent",
+        "The predictor adds G to u* in x for every interior and outflow face, so the fluid is driven by the same "
+        "acceleration a pressure drop G L per unit density gives (-dp/dx = G rho, rho = 1). The pressure is the "
+        "projection's; it is not the drive: with the walls at rest and the inflow at the steady profile, the pressure is zero in the steady state, "
+        "and the body force alone balances the viscous stress. The steady centre speed G H^2 / (8 nu) is the check.",
+        [f"{_CHAN}.start", f"{_CHAN}.centre_speed", f"{_CHAN}._predict"],
+        [f"{_CHAN_TESTS}test_the_steady_profile_at_mid_channel_and_at_the_outflow_is_the_discrete_parabola"],
+    ),
+    Assumption(
+        "A13a.3.3",
+        "The steady profile of the one-dimensional scheme is a discrete parabola, second order from the continuum one",
+        "The steady state of the channel is x-independent, so it is the one-dimensional scheme's solution: "
+        "nu (u_{j+1} - 2 u_j + u_{j-1}) / h^2 + G = 0 in the interior, with the wall ghosts u_{-1} = -u_0 and "
+        "u_ny = -u_{ny-1}, solved exactly by Thomas's algorithm. Its largest deviation from the continuum parabola "
+        "G y (H - y) / (2 nu) is (h/H)^2 of the centre speed, a uniform offset G h^2 / (8 nu) at every row (the wall ghost's error), and its flux excess is 2 (h/H)^2 "
+        "(closed form, checked to 1e-12 at 4 to 64 places). The continuum parabola is not the grid's answer; the "
+        "difference is the labelled model error of the walled scheme, second order in h.",
+        [f"{_CHAN}.steady_profile", f"{_CHAN}._thomas", f"{_CHAN}.continuum_parabola", f"{_CHAN}.cell_centres"],
+        [
+            f"{_CHAN_TESTS}test_the_steady_profile_at_mid_channel_and_at_the_outflow_is_the_discrete_parabola",
+            f"{_CHAN_TESTS}test_the_discrete_parabola_is_second_order_from_the_continuum_parabola",
+        ],
+    ),
+    Assumption(
+        "A13a.3.4",
+        "The explicit steps are bounded by the diffusion number and the advection number, with a safety factor",
+        "A step is refused above h^2 / (4 nu) (the explicit diffusion bound, in the step's own check, on its line), and "
+        "stable_time_step takes SAFETY = 1/2 of the smaller of that and h / U_ref, U_ref the centre speed. The "
+        "advection bound is the labelled estimate of the upwind step's stability; no code checks the advective "
+        "bound inside a step, only the diffusion one.",
+        [f"{_CHAN}.step", f"{_CHAN}.stable_time_step"],
+        [f"{_CHAN_TESTS}test_the_step_refuses_a_time_step_past_the_explicit_diffusion_bound"],
     ),
     Assumption(
         "A13a.4.1",
