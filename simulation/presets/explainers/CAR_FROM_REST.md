@@ -16,9 +16,9 @@ At t = 0 s, x = 0 m, v = 0 m/s, each a range of radius zero.
 
 At t = 1 s, x = 0.9990 m ± 0.0010 m against the calculator's 1.0000 m; v = 2.000 m/s exactly. Euler moves the car through each step at the speed it had when the step began, so the simulation falls 0.5 × 2 × 1 × 0.001 = 0.001 m behind the calculator.
 
-At t = 5 s, x = 24.9950 m ± 0.0050 m (calculator: 25 m), v = 10 m/s. The lag grows in proportion to the time.
+At t = 5 s, x = 24.9950 m ± 0.0051 m (calculator: 25 m), v = 10 m/s. The lag grows in proportion to the time.
 
-At t = 10 s, the scene stops at x = 99.9900 m ± 0.0100 m and v = 20.000 m/s. The calculator's 100 m lies exactly at the edge of the range, so the two agree. The declared error, what Euler leaves out of a step, is under constant acceleration the true error, ½·a·t·dt = 0.01 m, so the range is as narrow as the truth allows.
+At t = 10 s, the scene stops at x = 99.9900 m ± 0.011 m and v = 20.000 m/s. The calculator's 100 m lies exactly at the edge of the range, so the two agree. The declared error, what Euler leaves out of a step, is under constant acceleration the true error, ½·a·t·dt = 0.01 m, so the range is as narrow as the truth allows.
 
 ### What it shows
 
