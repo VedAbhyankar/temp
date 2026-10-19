@@ -244,3 +244,5 @@ sum, and the fractions). Each number in an explainer is the engine's, and the te
 The historical apparatus, Anderson et al. (1995), is not yet a preset. Its atom number, trap frequencies and T_c are to read
 from the paper or from an account of its run. The Cornell and Wieman lecture (Rev. Mod. Phys. 74, 875, 2002) and the Ketterle
 lecture were sought, and neither was reached through the open sources of this session.
+
+The two presets are [the box of 87Rb through its condensation](preset:BOSE_CONDENSATE_RB87_BOX), with its condensate fraction at four temperatures, and [a trap of 100000 atoms and the shift its size makes](preset:BOSE_TRAP_FINITE_SIZE), with the leading order, its model error and the exact level sum.
