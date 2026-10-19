@@ -18,7 +18,7 @@ One wave bench, "Cherenkov", with two experiments: "Charge at 0.8 c" and "Charge
 
 At t = 0 s, the fast charge's plot shows the circles nested to the left, each larger than the next, and two straight lines from the charge's place touching the circles: the cone. The slow charge's plot shows the circles nested with the charge inside every one of them.
 
-At t = 0.002 s, the scene stops. For the fast charge n β is 1.6 ± 4 × 10⁻¹⁶, the light's speed in the medium 0.5 c, the light's angle to the path 51.31781° ± 3 × 10⁻¹³, and the cone's half angle at the charge, its complement α, 38.68219°. The largest gap between a wavelet's radius and its distance to the cone's line is 0 ± 4 × 10⁻¹⁵ m: each circle touches the cone, which is Huygens's construction made to agree with the closed form. For the slow charge n β is 0.8, and the reading says "no cone: the charge is slower than light in the medium". No evidence row stands here: the angle is a closed form, with no measurement beside it.
+At t = 0.002 s, the scene stops. For the fast charge n β is 1.6 ± 4 × 10⁻¹⁶, the light's speed in the medium 0.5 c, the light's angle to the path 51.31781° ± 3 × 10⁻¹³, and the cone's half angle at the charge, its complement α, 38.68219°. The largest gap between a wavelet's radius and its distance to the cone's line is 2.8 × 10⁻¹⁷ ± 3 × 10⁻¹⁵ m, a range that holds 0: each circle touches the cone, which is Huygens's construction made to agree with the closed form. For the slow charge n β is 0.8, and the reading says "no cone: the charge is slower than light in the medium". No evidence row stands here: the angle is a closed form, with no measurement beside it.
 
 ### What it shows
 

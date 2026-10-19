@@ -19,6 +19,7 @@ from engine.tier1_vectors.angles import PI, degrees, polar
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier9_oscillation.units import DAMPING, PER_SECOND, STIFFNESS
+from engine.tier9_oscillation import falling_slinky as slinky_law
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, sqrt
 from simulation.datasets import find
 from simulation.presets.preset import Preset
@@ -147,6 +148,57 @@ def falling_slinky(scene):
     )
     scene.watch_arrival(ids[-1], decimal("-0.001", METRE), axis=1)
     scene.stop_at_time(decimal("0.35", SECOND))
+
+
+def _hang(scene, ids, top, segment):
+    """The balance add_slinky makes, with the bodies' weights as they now stand: each body sits
+    its share of the weight below it over the segment's stiffness below the one above (A9.1)."""
+    for _ in range(3):
+        weights = [scene.weight(i) for i in ids]
+        below = weights[0]
+        for w in weights[1:]:
+            below = below + w
+        place = top
+        for i, w in zip(ids, weights):
+            place = place + below * (1.0 / segment)
+            scene.set_position(i, place)
+            below = below - w
+
+
+def hanging_slinky_with_weight_of(scene, coils):
+    """A slinky of `coils` bodies, mass m, stiffness k, hung from a ceiling at 3.5 m, its bottom
+    body carrying the weight M (its own piece of the spring added); the top spring is removed at
+    t = 0. A rigid twin of mass m + M starts at the weight's height beside it. Watches: the
+    weight's first 1 mm, the weight 1 m down (the floor), the twin 1 m down (A9.13, A9.31)."""
+    mass = decimal(repr(slinky_law.MODEL_MASS), KILOGRAM)
+    weight = decimal(repr(slinky_law.MODEL_WEIGHT), KILOGRAM)
+    stiffness = decimal(repr(slinky_law.MODEL_STIFFNESS), STIFFNESS)
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0005", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_planet("earth")
+    top = Vector2(0.0 * METRE, decimal(repr(slinky_law.MODEL_CEILING), METRE))
+    ids = scene.add_slinky("Slinky", mass, stiffness, coils, top)
+    piece = mass * (1.0 / coils)
+    scene.set_mass(ids[-1], piece + weight)
+    _hang(scene, ids, top, stiffness * float(coils))
+    scene.remove_spring("Slinky top")
+    bottom_height = scene.reading(ids[-1]).x[1]
+    twin = scene.add_body(
+        "Rigid bottom",
+        x=Vector2(decimal("0.3", METRE), bottom_height),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=mass + weight,
+    )
+    scene.watch_arrival(ids[-1], decimal("-0.001", METRE), axis=1)
+    floor = decimal(repr(-slinky_law.MODEL_DROP), METRE)
+    scene.watch_arrival(ids[-1], floor, axis=1)
+    scene.watch_arrival(twin.id, floor, axis=1)
+    scene.stop_at_time(decimal("0.7", SECOND))
+
+
+def hanging_slinky_with_weight(scene):
+    hanging_slinky_with_weight_of(scene, 20)
 
 
 def steel_rod_pushed(scene):
@@ -485,6 +537,18 @@ TIER9_PRESETS = [
         "time, 0.2887 s in the continuum, while a rigid body's bottom falls at once.",
         falling_slinky,
         focus="Slinky 20",
+        view="vertical",
+        tier=9,
+    ),
+    Preset(
+        "HANGING_SLINKY_WITH_WEIGHT",
+        "A slinky with a weight at its end",
+        "A 0.215 kg model slinky of 1 N/m and 20 coils, with a 0.1 kg weight at its end, let go "
+        "at its top: the weight starts to fall at 0.3375 s (formula 0.3423 s) and lands on a "
+        "floor 1 m below at 0.5635 s (formula 0.5664 s); a rigid body of the same mass beside it "
+        "lands at 0.4515 s.",
+        hanging_slinky_with_weight,
+        focus="Weight",
         view="vertical",
         tier=9,
     ),

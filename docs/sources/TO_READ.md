@@ -596,3 +596,24 @@ code's docstrings beyond the name and the page to read.
 | H. A. Kramers (1923), the free-free opacity κ ∝ ρT^−3.5 | Kramers's law itself, the exponent 3.5 used in A19.6 | to read: *Phil. Mag.* series, the page |
 | G. Torres, J. Andersen and A. Giménez, *Astron. Astrophys. Rev.* 18, 67 (2010), arXiv:0908.2624, Table 1 | a dozen main-sequence binaries' masses and luminosities, and the slope of log L against log M, the comparison with a(β) and the Kramers exponent | to read: the table cannot be decoded from the arXiv PDF in this build (its fonts are embedded with custom glyph codes); the owner may place a scan or the journal's PDF beside this file |
 | P. Demircan and L. Kahraman (1991), the main-sequence mass–radius law R ∝ M^0.8 | the labelled estimate ν = 0.8 of A19.6 | to read: the paper's fit and its σ |
+
+
+## Tier 14c, slice 12 (the GHZ family, `simulation/presets/tier14c.py`)
+
+Not opened in the sprint that built the family; cited nowhere in the code as read. The identifiers are as found; an
+arXiv identifier was not found for any of the three. (The earlier note's quant-ph/0003022 is a different paper, by
+Deutsch, Brennen and Jessen on neutral atoms, and is not the Pan et al. paper.)
+
+| Source | Identifier | What it would support | State |
+|---|---|---|---|
+| J.-W. Pan, D. Bouwmeester, M. Daniell, H. Weinfurter and A. Zeilinger, "Experimental test of quantum nonlocality in three-photon Greenberger–Horne–Zeilinger entanglement", *Nature* 403, 515–519 (2000) | DOI 10.1038/35000514 (from a search result listing the Nature page and the ADS bibcode 2000Natur.403..515P); the Nature page redirects to a sign-in, so it was not opened | the measured fractions of the four GHZ settings and the local-realist bound they are compared with: the record for `GHZ_FOUR_SETTINGS`, with its σ, beside the ideal values 1, −1, −1, −1 and M = 4 | to read |
+| D. M. Greenberger, M. A. Horne, A. Shimony and A. Zeilinger, "Bell's theorem without inequalities", *Am. J. Phys.* 58, 1131 (1990) | identifier not searched | the GHZ argument itself: the four products in a single run of each setting, the contradiction with local realism, and the sign of XXX (the basis of `GHZ_FOUR_SETTINGS` and of the trigger tests of `tests/test_tier14c_ghz.py`) | to read |
+| N. D. Mermin, "Quantum mysteries revisited", *Am. J. Phys.* 58, 731 (1990); and *Physics Today* 43(6), 9 (1990), whose title is not checked | identifiers not searched | Mermin's sum M = XXX − XYY − YXY − YYX, its quantum value 4 and its local bound 2 (the basis of `GHZ_LOCAL_BREAKDOWN` and of `local_mermin_bound`) | to read |
+
+## Tier 16c (docs/tier_notes/tier16c.md: the Thomas precession and the spin-orbit term with the Thomas half)
+
+| Source | Figure or statement needed | State |
+| --- | --- | --- |
+| Thomas, L. H. (1926), Nature 117, 514 | The precession of the electron's axis: the factor gamma^2/(gamma + 1) and its sense relative to the orbit (the code's sign follows the formula; to be checked against the paper) | to read |
+| Jackson, J. D., Classical Electrodynamics, its section on Thomas precession | The same factor and sense, in the textbook's form | to read |
+| Higham, N. J., Accuracy and Stability of Numerical Algorithms, chapter 3 | The rounding bound of a product of n factors (the n u estimate in groups.py) | to read |

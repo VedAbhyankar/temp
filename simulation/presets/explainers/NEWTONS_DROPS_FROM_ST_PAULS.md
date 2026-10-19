@@ -36,9 +36,9 @@ A flat scene in the Earth's pull, stepped every 0.01 s. Twelve bodies stand at 6
 
 ### Look
 
-The quicksilver globes reach the floor at 3.75 to 3.76 s (each within ±0.015 s, the step's window), 0.06 s after the 3.70 s of a fall without drag: at the floor a quicksilver globe moves at about 35 m/s and its terminal speed is about 80 m/s, so its drag is (35/80)² ≈ 0.19 of its weight. The air globes land at 7.515, 6.99, 7.065, 7.37, 7.555 and 6.99 s. The fifth air globe's speed after 9 s reads 9.87735 m/s; the closed form v_t tanh(a₀ t/v_t) gives 9.87729 ± 0.00013 m/s, and the terminal speed √(W/κ) in the pull at the floor is 9.8774 m/s. At dt = 0.005 s every arrival lies in the same window: the step's error does not reach the comparison.
+At t = 3.75 to 3.76 s, the quicksilver globes reach the floor (each within ±0.015 s, the step's window), 0.06 s after the 3.70 s of a fall without drag: at the floor a quicksilver globe moves at about 35 m/s and its terminal speed is about 80 m/s, so its drag is (35/80)² ≈ 0.19 of its weight. The air globes land at 7.515, 6.99, 7.065, 7.37, 7.555 and 6.99 s. The fifth air globe's speed after 9 s reads 9.87735 m/s; the closed form v_t tanh(a₀ t/v_t) gives 9.87729 ± 0.00013 m/s, and the terminal speed √(W/κ) in the pull at the floor is 9.8774 m/s. At dt = 0.005 s every arrival lies in the same window: the step's error does not reach the comparison.
 
-In the first 0.012 s each globe's Reynolds number is below 10³, outside the span in which a sphere's C_d is near constant: the run flags the span (`air_drag_flags`, A9.28) and goes on. There the drag is (v/v_t)² ≈ 2 × 10⁻⁴ of the weight, so its law does not reach the times.
+At t = 0 s, each globe's Reynolds number is below 10³ for the first 0.012 s, outside the span in which a sphere's C_d is near constant: the run flags the span (`air_drag_flags`, A9.28) and goes on. There the drag is (v/v_t)² ≈ 2 × 10⁻⁴ of the weight, so its law does not reach the times.
 
 ### What it shows
 
@@ -63,15 +63,19 @@ On the Springs page, set the fifth air globe's C_d to 0.52 (density 1.2, diamete
 
 ### Build it yourself
 
-    from simulation.presets.tier9_drag import AIR_VISCOSITY, DOME, GROUND_PULL, RUN_AIR, Globe
-    globe = Globe("483", "5.0")
-    body = scene.add_body("Air globe 5", Vector2(0 * METRE, DOME), Vector2(0 * MS, 0 * MS),
-                          globe.mass(RUN_AIR))
-    c_d, _ = globe.morrison(RUN_AIR, GROUND_PULL, DOME)
-    scene.set_air_drag(body.id, c_d, globe.area, globe.diameter, RUN_AIR, AIR_VISCOSITY)
-    scene.set_force(body.id, "The air's lift",
-                    Vector2(0 * NEWTON, RUN_AIR * globe.volume * GROUND_PULL))
-    scene.watch_arrival(body.id, -1.0 * DOME, axis=1)
+```python
+scene.set_axes(2)
+scene.set_step_size(decimal("0.01", SECOND))
+scene.set_planet("earth")
+for n, ((grains, inches, _, _), (m_grains, m_inches, _, _, _)) in enumerate(
+    zip(AIR_GLOBES, MERCURY_GLOBES), 1
+):
+    x = decimal(str(n), M)
+    _drop(scene, f"Air globe {n}, {grains} grains", Globe(grains, inches), x, DOME)
+    _drop(scene, f"Mercury globe {n}, {m_grains} grains", Globe(m_grains, m_inches),
+          x + decimal("0.3", M), DOME)  # fmt: skip
+scene.stop_at_time(decimal("9", SECOND))
+```
 
 ### Sources
 
