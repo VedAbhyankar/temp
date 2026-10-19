@@ -13,8 +13,8 @@ With x_e the free-electron fraction and n_H the hydrogen nuclei density, (S) giv
 so x_e = 2 / (1 + sqrt(1 + 4 / a)) with a = S(T) / n_H. The inputs, each at its 3 sigma box (docs/DATA.md, A0.40):
 
 - Omega_b h^2 = 0.0224 +- 0.0001: Planck 2018, the abstract (Aghanim et al., A&A 641, A6 (2020), arXiv:1807.06209),
-  "a combined analysis". Recorded as `PLANCK_OMEGA_B_H2` in `simulation/datasets/cosmology.py`, least count 1e-4. The
-  Table 2 column's 0.02237 +- 0.00015 is not used: the table could not be read from the PDF.
+  "a combined analysis". Recorded as `PLANCK_OMEGA_B_H2` in `simulation/datasets/cosmology.py`, least count 1e-4. 
+  It is the abstract's figure, the combined analysis rounded to its printed digit; the Table 2 column read for z_* (in the arXiv HTML) prints its own Omega_b h^2, which is to read there, and the abstract's σ of 0.0001 is itself rounded, so the range over Omega_b h^2 is to that extent a labelled estimate.
 - T0 = 2.72548 +- 0.00057 K: COBE FIRAS, Fixsen (2009), ApJ 707, 916 (the record `FIRAS`).
 - Y_p = 0.2449 +- 0.0040: Aver, Olive and Skillman (2015), as slice 8 cites it. A labelled estimate, held outside the
   records (A18.3); helium's own ionisation is left out.
@@ -36,14 +36,18 @@ so x_e = 2 / (1 + sqrt(1 + 4 / a)) with a = S(T) / n_H. The inputs, each at its 
 tau(z) = integral of n_e sigma_T c / ((1 + z) H) dz, with n_e = x_e n_H (Saha, A18.6), sigma_T = 8 pi r_e^2 / 3 from Tier 17b's
 `thomson_cross_section`, and H(z) of flat LambdaCDM with radiation at Planck's central H_0 and Omega_m (Table 2). Simpson's
 rule in s = ln(1 + z), 400 panels, with Richardson's error (3.4e-6 in tau at the centre). The redshift where tau = 1 is
-z = 1291.06, range [1289.39, 1292.76] over the 3 sigma boxes. It is a labelled estimate of last scattering (a visibility
-threshold, which differs from the peak of the visibility function), and it disagrees with z_* = 1089.92 by 805 sigma.
+z = 1291.06, range [1286.54, 1295.54] over the 3 sigma boxes of the three inputs and of H_0 = 67.36 +- 0.54 and
+Omega_m = 0.3153 +- 0.0073 (Table 2, the column of z_*; the two taken as independent, which widens the range). tau falls as
+H rises, so the two corners (low H_0, low Omega_m) and (high, high) bound it (A18.6). It is a labelled estimate of last
+scattering (a visibility threshold, which differs from the peak of the visibility function). It lies 201.1 above z_* = 1089.92
+in redshift, at least 195.9 across the ranges. That gap is the breakdown of the model (A18.4), so no verdict in standard
+uncertainties is drawn: such a verdict takes the model as free of error, and here the model itself fails.
 
 ## The presets
 
 RECOMBINATION_SAHA (the base case: the flow of two galaxies run to the cosmic time of Saha's half-ionisation, 253 kyr) and
-RECOMBINATION_BREAKDOWN (the same flow run to Planck's z_*, 372 kyr; the evidence rows set Saha's half-ionisation and
-tau = 1 beside z_*, with the separations 1116.5 sigma and 804.6 sigma). Both are in `simulation/presets/tier18c.py`, their
+RECOMBINATION_BREAKDOWN (the same flow run to Planck's z_*, 372 kyr; its explainer sets Saha's half-ionisation and
+tau = 1 beside z_*, with the gaps in redshift, 279.1 and 201.1, and no σ verdict, the gap being the model's breakdown). Both are in `simulation/presets/tier18c.py`, their
 explainers in `simulation/presets/explainers/`, their code checked against the scene by tests/test_tier18c_presets.py.
 
 Not yet: Peebles's three-level atom (the Lyman-alpha term that the breakdown lacks), the explainer's x_e curve as a sandbox

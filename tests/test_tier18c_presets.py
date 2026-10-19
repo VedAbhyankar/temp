@@ -35,11 +35,15 @@ def test_saha_half_ionisation_is_the_calculators_value_with_its_range():
     assert prediction.radius > 1.0
 
 
-def test_the_breakdown_separates_saha_from_planck_z_star_by_more_than_five_sigma():
-    from simulation.data import compare
+def test_the_breakdown_gap_in_redshift_dwarfs_the_ranges_and_draws_no_sigma_verdict():
+    """The gap of Saha's redshifts above Planck's z_* is the model's breakdown (A18.4): stated in redshift, it exceeds
+    the ranges' widths and z_*'s 3 sigma many times over, and the breakdown preset carries no evidence rows (no verdict)."""
     from simulation.datasets.cosmology import PLANCK_Z_STAR
 
-    _, half = saha_half()
-    _, tau = saha_tau_one()
-    assert compare("Saha", half, PLANCK_Z_STAR).verdict == "disagrees"
-    assert compare("Saha", tau, PLANCK_Z_STAR).verdict == "disagrees"
+    z_star = PLANCK_Z_STAR.value.value
+    star_box = 3 * PLANCK_Z_STAR.sigma.value
+    for z, prediction in (saha_half(), saha_tau_one()):
+        least_gap = (z - prediction.radius) - (z_star + star_box)
+        assert least_gap > 10 * (2 * prediction.radius + 2 * star_box)  # 18 times at tau = 1, 52 at x_e = 1/2
+    [breakdown] = [p for p in TIER18C_PRESETS if p.key == "RECOMBINATION_BREAKDOWN"]
+    assert breakdown.evidence is None

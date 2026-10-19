@@ -4,9 +4,9 @@ Did Saha's equilibrium get recombination right? Planck 2018 measures the redshif
 
 ### The calculator's answer
 
-Saha's half-ionisation: z = 1369.06, range [1367.14, 1370.96]. Saha's last scattering, τ = 1: z = 1291.06, range [1289.39, 1292.76], the range covering the three inputs' 3 σ boxes and Richardson's quadrature error (3.4 × 10⁻⁶ in τ). Planck's z_*: 1089.92 ± 0.25.
+Saha's half-ionisation: z = 1369.06, range [1367.14, 1370.96]. Saha's last scattering, τ = 1: z = 1291.06, range [1286.54, 1295.54], the range covering the 3 σ boxes of the three inputs and of H₀ and Ω_m (Table 2, taken as independent) and Richardson's quadrature error (3.4 × 10⁻⁶ in τ). Planck's z_*: 1089.92 ± 0.25.
 
-The separations, in standard uncertainties (A0.40): Saha's half-ionisation lies 1116.5 σ above z_* (the least separation the range allows is 1108.9 σ), so it disagrees. Saha's last scattering lies 804.6 σ above (least 797.8 σ), so it disagrees too.
+The gaps, in redshift: Saha's half-ionisation lies 279.1 above z_* (at least 276.5 across the ranges and z_*'s 3 σ), and Saha's last scattering 201.1 above (at least 195.9). The ranges are a few units wide, so the gaps are not a matter of the inputs' uncertainties. They are the model's breakdown (A18.4), and no verdict in standard uncertainties is drawn: such a verdict takes the model as free of error, and here the model itself fails.
 
 ### In the scene
 
@@ -20,11 +20,11 @@ The two epochs differ by 119 kyr. Saha's equilibrium reaches the neutral state a
 
 ### What it shows
 
-This is a breakdown of the model. The gap of 279 in redshift is the model's failure: Saha's equilibrium has no term for the Lyman-α photons that re-excite the atoms, and so it ionises the hydrogen too early (A18.4). The statistical verdict, "disagrees", is the comparison of a model with a measurement. The gap is the breakdown itself, so no model error is added to Saha's prediction to close it. Peebles's three-level atom, the next slice, supplies the Lyman-α term and is the test of this explanation.
+This is a breakdown of the model. The gap of 279 in redshift is the model's failure: Saha's equilibrium has no term for the Lyman-α photons that re-excite the atoms, and so it ionises the hydrogen too early (A18.4). The gap is the breakdown itself, so no model error is added to Saha's prediction to close it, and no σ verdict is drawn on it. Peebles's three-level atom, the next slice, supplies the Lyman-α term and is the test of this explanation.
 
 ### Try
 
-Move the Saha epoch by the 3 σ box of its inputs: the least separation stays above 790 σ at the box's corners, so no input's uncertainty closes the gap.
+Move the Saha epoch over the 3 σ box of its inputs: the gap stays above 195 in redshift at every corner, so no input's uncertainty closes it.
 
 ### Build it yourself
 

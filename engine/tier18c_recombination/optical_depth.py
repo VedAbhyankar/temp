@@ -10,8 +10,10 @@ between PANELS and 2 PANELS divided by 15.
 
 Labelled estimate: the redshift where tau = 1 is a visibility threshold, not Planck's z_*, which is the peak of the
 visibility function (Planck 2018 VI, Section 3). The range covers the three inputs of recombination.py over their 3
-sigma boxes, and the quadrature error. H_0 and Omega_m enter at their central values (Planck 2018 Table 2); their
-uncertainties are not in the range.
+sigma boxes, H_0 and Omega_m over theirs (Planck 2018 Table 2, the column of z_*), and the quadrature error. tau falls
+as H rises, and H rises with H_0 and with Omega_m at every z, so over those two inputs the redshift of tau = 1 is least at
+(low H_0, low Omega_m) and greatest at (high H_0, high Omega_m); the range takes those two corners at each corner of the
+other three. They are taken as independent, which widens the range (Planck's H_0 and Omega_m are anti-correlated).
 """
 
 import math
@@ -29,7 +31,9 @@ from engine.tier18c_recombination.recombination import (
 )
 
 H0_KM_PER_S_PER_MPC = 67.36  # Planck 2018 Table 2 (record PLANCK_H0), central value
+H0_SIGMA_KM_PER_S_PER_MPC = 0.54  # its standard uncertainty, the same record
 OMEGA_M = 0.3153  # Planck 2018 Table 2 (record PLANCK_OMEGA_M), central value
+OMEGA_M_SIGMA = 0.0073  # its standard uncertainty, the same record
 OMEGA_R = 9.1e-5  # photons and three massless neutrinos (docs/tier_notes/tier18a.md)
 SIGMA_T = thomson_cross_section()  # m^2
 LIGHT_SPEED = SPEED_OF_LIGHT.value  # m/s, exact
@@ -60,7 +64,7 @@ def electron_density(z, omega_b_h2, t0, x_hydrogen):
 
 
 def optical_depth(z, omega_b_h2=OMEGA_B_H2[0], t0=T0_FIRAS[0], x_hydrogen=1.0 - Y_P[0], h0_km=H0_KM_PER_S_PER_MPC,
-                  panels=PANELS):
+                  panels=PANELS, omega_m=OMEGA_M):
     """tau(z): Simpson's rule in s = ln(1 + z) on `panels` panels (panels even), the integrand n_e sigma_T c / H."""
     if panels % 2 != 0 or panels < 2:
         raise ValueError(f"Simpson's rule takes an even number of panels, not {panels}")
@@ -72,7 +76,7 @@ def optical_depth(z, omega_b_h2=OMEGA_B_H2[0], t0=T0_FIRAS[0], x_hydrogen=1.0 - 
     total = 0.0
     for i in range(panels + 1):
         zz = math.expm1(i * step)
-        integrand = electron_density(zz, omega_b_h2, t0, x_hydrogen) * SIGMA_T * LIGHT_SPEED / hubble_rate(zz, h0_si)
+        integrand = electron_density(zz, omega_b_h2, t0, x_hydrogen) * SIGMA_T * LIGHT_SPEED / hubble_rate(zz, h0_si, omega_m)
         if i == 0 or i == panels:
             weight = 1.0
         elif i % 2 == 1:
@@ -90,12 +94,13 @@ def optical_depth_error(z, omega_b_h2=OMEGA_B_H2[0], t0=T0_FIRAS[0], x_hydrogen=
     return abs(fine - coarse) / 15.0
 
 
-def redshift_tau_one(omega_b_h2=OMEGA_B_H2[0], t0=T0_FIRAS[0], x_hydrogen=1.0 - Y_P[0]):
+def redshift_tau_one(omega_b_h2=OMEGA_B_H2[0], t0=T0_FIRAS[0], x_hydrogen=1.0 - Y_P[0], h0_km=H0_KM_PER_S_PER_MPC,
+                     omega_m=OMEGA_M):
     """The bracket (lo, hi) in z where tau = 1, by bisection. tau rises with z, so f = tau - 1 is negative at the low
     end of TAU_BRACKET and positive at the high end; A18.6 refuses a bracket with no sign change."""
 
     def f(z):
-        return optical_depth(z, omega_b_h2, t0, x_hydrogen) - TAU_TARGET
+        return optical_depth(z, omega_b_h2, t0, x_hydrogen, h0_km, PANELS, omega_m) - TAU_TARGET
 
     lo, hi = TAU_BRACKET
     if not (f(lo) < 0.0 < f(hi)):
@@ -110,8 +115,9 @@ def redshift_tau_one(omega_b_h2=OMEGA_B_H2[0], t0=T0_FIRAS[0], x_hydrogen=1.0 - 
 
 
 def last_scattering_range():
-    """The redshift where tau = 1 over the 3 sigma boxes of Omega_b h^2, T0 and Y_p (corners, as A18.5), with the
-    quadrature error at the centre added to both ends. Returns (lo, hi, centre_error)."""
+    """The redshift where tau = 1 over the 3 sigma boxes of Omega_b h^2, T0 and Y_p (corners, as A18.5) and of H_0 and
+    Omega_m (the two corners of the module docstring), with the quadrature error at the centre added to both ends.
+    Returns (lo, hi, centre_error)."""
     lows, highs = [], []
     for omega_sign in (-1.0, 1.0):
         for t0_sign in (-1.0, 1.0):
@@ -119,7 +125,10 @@ def last_scattering_range():
                 omega = OMEGA_B_H2[0] + omega_sign * BOX_SIGMAS * OMEGA_B_H2[1]
                 t0 = T0_FIRAS[0] + t0_sign * BOX_SIGMAS * T0_FIRAS[1]
                 y_p = Y_P[0] + y_sign * BOX_SIGMAS * Y_P[1]
-                lo, hi = redshift_tau_one(omega, t0, 1.0 - y_p)
+                lo, _ = redshift_tau_one(omega, t0, 1.0 - y_p, H0_KM_PER_S_PER_MPC - BOX_SIGMAS * H0_SIGMA_KM_PER_S_PER_MPC,
+                                         OMEGA_M - BOX_SIGMAS * OMEGA_M_SIGMA)
+                _, hi = redshift_tau_one(omega, t0, 1.0 - y_p, H0_KM_PER_S_PER_MPC + BOX_SIGMAS * H0_SIGMA_KM_PER_S_PER_MPC,
+                                         OMEGA_M + BOX_SIGMAS * OMEGA_M_SIGMA)
                 lows.append(lo)
                 highs.append(hi)
     centre_lo, centre_hi = redshift_tau_one()

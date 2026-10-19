@@ -77,18 +77,6 @@ def recombination_breakdown(scene):
     _flow(scene, cosmic_time(PLANCK_Z_STAR.value.value))
 
 
-def saha_evidence(scene):
-    """Saha's half-ionisation redshift and last-scattering redshift, each with its range, beside Planck's z_* with its
-    standard uncertainty (A0.40). The gap is the breakdown (A18.4): Saha's equilibrium has no Lyman-alpha term, and the
-    comparison shows the model failing."""
-    _, half = saha_half()
-    _, tau = saha_tau_one()
-    return [
-        ("Tier 18c: Saha's half-ionisation, x_e = 1/2", half, PLANCK_Z_STAR),
-        ("Tier 18c: Saha's last scattering, tau = 1 (labelled estimate)", tau, PLANCK_Z_STAR),
-    ]
-
-
 def _preset(key, name, description, build, focus, evidence):
     return Preset(key, name, description, build, focus=focus, view="plane", tier="18c", evidence=evidence)
 
@@ -107,9 +95,9 @@ TIER18C_PRESETS = [
         "RECOMBINATION_BREAKDOWN",
         "The breakdown: Saha's z against Planck's z_* = 1089.92",
         "Saha's equilibrium puts half-ionisation at z = 1369, 279 above Planck's measured z_*; the run stops at Planck's "
-        "epoch, and the evidence rows show the gap, which is the model's failure.",
+        "epoch; the explainer gives the gap in redshift, which is the model's breakdown, with no sigma verdict.",
         recombination_breakdown,
         focus="Near host",
-        evidence=saha_evidence,
+        evidence=None,
     ),
 ]

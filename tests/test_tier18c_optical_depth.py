@@ -52,3 +52,12 @@ def test_a18_6_refuses_a_bracket_without_tau_one_and_an_open_lambda():
         redshift_tau_one(OMEGA_B_H2[0], 1.0, 1.0 - Y_P[0])
     with pytest.raises(ValueError, match="A18.6"):
         hubble_rate(1.0, 1.0, omega_m=1.2)  # Omega_Lambda below zero: not the flat family
+
+
+def test_tau_falls_as_h0_and_omega_m_rise_so_two_corners_bound_the_range():  # A18.6
+    from engine.tier18c_recombination.optical_depth import H0_KM_PER_S_PER_MPC, OMEGA_M
+
+    z = 1291.0
+    centre = optical_depth(z)
+    assert optical_depth(z, h0_km=H0_KM_PER_S_PER_MPC + 1.62) < centre < optical_depth(z, h0_km=H0_KM_PER_S_PER_MPC - 1.62)
+    assert optical_depth(z, omega_m=OMEGA_M + 0.0219) < centre < optical_depth(z, omega_m=OMEGA_M - 0.0219)

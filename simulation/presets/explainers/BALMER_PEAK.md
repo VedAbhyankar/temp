@@ -54,7 +54,7 @@ Payne's table of abundances used the same kind of argument. Her relative abundan
 ### Build it yourself
 
     from engine.tier14d_statistics.saha import neutral_fraction
-from engine.tier19_stars.saha import balmer_n2_fraction, balmer_peak, boltzmann_n2_share
+    from engine.tier19_stars.saha import balmer_n2_fraction, balmer_peak, boltzmann_n2_share
     t, share = balmer_peak(20.0, 4000.0, 11000.0, 10.0)   # the peak: 9870 K, 8.74e-06
     f = neutral_fraction(t, 20.0)                          # Saha's neutral fraction: 0.35
     boltzmann_n2_share(t) * f == balmer_n2_fraction(t, 20.0)

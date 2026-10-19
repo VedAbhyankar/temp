@@ -75,8 +75,8 @@ ASSUMPTIONS = (
         "The optical depth is Thomson scattering by hydrogen's free electrons in flat LambdaCDM with Omega_Lambda >= 0",
         "tau(z) = integral of n_e sigma_T c / ((1 + z) H) dz, with n_e = x_e n_H from Saha's equilibrium (A18.4), the "
         "electrons of hydrogen alone (helium's are left out), sigma_T = 8 pi r_e^2 / 3, and H(z) of flat LambdaCDM with "
-        "radiation at Planck's central H_0 and Omega_m. The redshift where tau = 1 is a labelled estimate of last "
-        "scattering. The check refuses a bracket with no sign change and an Omega_Lambda below "
+        "radiation, H_0 and Omega_m over their 3 sigma boxes (Planck 2018 Table 2): tau falls as H rises, so two corners bound "
+        "the range. The redshift where tau = 1 is a labelled estimate of last scattering. The check refuses a bracket with no sign change and an Omega_Lambda below "
         "zero, on its line.",
         [f"{_OPTICAL}.optical_depth", f"{_OPTICAL}.redshift_tau_one", f"{_OPTICAL}._check_flat"],
         [f"{_OTEST}test_a18_6_refuses_a_bracket_without_tau_one_and_an_open_lambda"],
