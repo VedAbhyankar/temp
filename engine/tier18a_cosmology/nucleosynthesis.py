@@ -39,6 +39,9 @@ Each number is a proven range or a labelled estimate, as the module's assumption
 
 import math
 
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
+from engine.tier0_kinematics_scalar.records import CODATA_2022, Source, measured
+from engine.tier3_energy.units import JOULE
 from engine.tier5_gravitation.units import G
 
 # --- sources, read where stated ---
@@ -46,17 +49,34 @@ NEUTRON_MEV = 939.56542194  # m_n c^2, CODATA 2022 (NIST, read: 939.565 421 94 (
 PROTON_MEV = 938.27208943  # m_p c^2, CODATA 2022 (NIST, read: 938.272 089 43 (29) MeV)
 DEUTERON_MEV = 1875.61294500  # m_d c^2, CODATA 2022 (NIST, read: 1875.612 945 00 (58) MeV)
 ELECTRON_MEV = 0.51099895069  # m_e c^2, CODATA 2022 (NIST, read: 0.510 998 950 69 (16) MeV)
-FINE_STRUCTURE = 7.2973525693e-3  # alpha, CODATA 2018, as Tier 14e's solar module states it (not read here)
+# alpha, read from Tier 0's CODATA 2022 record (7.2973525643(11) x 10^-3); its range is FINE_STRUCTURE_RANGE (A18b.6)
+FINE_STRUCTURE = CODATA_2022["fine-structure constant"].value.value
+FINE_STRUCTURE_RANGE = CODATA_2022["fine-structure constant"].range
 NEUTRON_PROTON_MASS_DIFFERENCE_MEV = NEUTRON_MEV - PROTON_MEV  # Q = 1.29333251 MeV (A18b.2)
 DEUTERON_BINDING_MEV = PROTON_MEV + NEUTRON_MEV - DEUTERON_MEV  # B_D = 2.224566 MeV (A18b.4)
 NEUTRON_LIFETIME_S = 879.4  # tau_n, PDG 2024 BBN review, section 24.3 (read in its text): 879.4 +- 0.6 s
 NEUTRON_LIFETIME_SIGMA_S = 0.6
 ETA_PER_OMEGA_B_H2 = 273.9  # eta_10 = 273.9 Omega_b h^2 (PDG 2024 BBN review, read in its text) (A18b.3)
 GF_PER_GEV_SQUARED = 1.1663785e-5  # the Fermi constant, PDG 2026, as Tier 17d's constants.py reads it (A18b.2)
+GF_SIGMA_PER_GEV_SQUARED = 6e-12  # its standard uncertainty, the 6 in the last digit: 1.1663785(6) x 10^-5 GeV^-2
 G_A = 1.2755  # the axial coupling, post-2002 average (Czarnecki et al. 2018, arXiv:1802.01804, abstract read)
 G_A_SIGMA = 0.0011
 V_UD = 0.97367  # |V_ud|, superallowed average (PDG 2024 CKM review, eq. 12.7, read): 0.97367 +- 0.00032
 V_UD_SIGMA = 0.00032
+# The inputs as records (A18b.6): each a number in the module's GeV units, its range three standard uncertainties either side.
+GF_RECORD = measured(
+    "Fermi constant G_F (GeV^-2)", str(GF_PER_GEV_SQUARED), str(GF_SIGMA_PER_GEV_SQUARED), DIMENSIONLESS,
+    Source("Particle Data Group, Review of Particle Physics, 2026, Electroweak model, eq. (10.24)", "1.1663785(6) x 10^-5"),
+)
+GF_RANGE = GF_RECORD.range
+G_A_RANGE = measured(
+    "axial coupling g_A", str(G_A), str(G_A_SIGMA), DIMENSIONLESS,
+    Source("Czarnecki, Marciano and Sirlin 2018, arXiv:1802.01804", "abstract: g_A = 1.2755 +- 0.0011"),
+).range
+V_UD_RANGE = measured(
+    "|V_ud|", str(V_UD), str(V_UD_SIGMA), DIMENSIONLESS,
+    Source("PDG 2024, CKM quark-mixing matrix review, eq. 12.7", "superallowed average: 0.97367 +- 0.00032"),
+).range
 ZETA_3 = 1.2020569031595942  # Apéry's constant; the test checks it by series to 1e-9
 
 # --- constants that follow from exact SI values and Newton's G (as Tier 19's units read them) ---
@@ -98,21 +118,23 @@ def _fermi_dirac(x):
     return 1.0 / (math.exp(x) + 1.0)
 
 
-def _fermi_function(energy_over_mass, momentum_over_mass):
+def _fermi_function(energy_over_mass, momentum_over_mass, alpha=FINE_STRUCTURE):
     """The Fermi function F = x/(1 - e^-x), x = 2 pi alpha E / p, for an electron beside the daughter's unit charge."""
-    x = 2.0 * math.pi * FINE_STRUCTURE * energy_over_mass / momentum_over_mass
+    x = 2.0 * math.pi * alpha * energy_over_mass / momentum_over_mass
     return x / (1.0 - math.exp(-x))
 
 
-def coupling_gev_minus_four(g_a=G_A, v_ud=V_UD):
+def coupling_gev_minus_four(g_a=G_A, v_ud=V_UD, g_f=GF_PER_GEV_SQUARED):
     """K = G_F^2 V_ud^2 (1 + 3 g_A^2) / (2 pi^3), in GeV^-4: the decay's coupling (A18b.2)."""
-    return GF_PER_GEV_SQUARED**2 * v_ud**2 * (1.0 + 3.0 * g_a**2) / (2.0 * math.pi**3)
+    return g_f**2 * v_ud**2 * (1.0 + 3.0 * g_a**2) / (2.0 * math.pi**3)
 
 
-def neutron_phase_space_factor(q_total_mev=NEUTRON_PROTON_MASS_DIFFERENCE_MEV, electron_mev=ELECTRON_MEV, coulomb=True):
+def neutron_phase_space_factor(q_total_mev=NEUTRON_PROTON_MASS_DIFFERENCE_MEV, electron_mev=ELECTRON_MEV, coulomb=True,
+                               alpha=FINE_STRUCTURE):
     """f = int_1^{W_0} w sqrt(w^2 - 1)(W_0 - w)^2 F(w) dw, with W_0 = Q/m_e (A18b.2): the neutron's phase space.
 
-    The substitution w = 1 + s^2 removes the square-root end point. With coulomb=False, F = 1 (the bare phase space)."""
+    The substitution w = 1 + s^2 removes the square-root end point. With coulomb=False, F = 1 (the bare phase space).
+    alpha is the fine-structure constant of the Fermi function (A18b.6: its range is FINE_STRUCTURE_RANGE)."""
     w0 = _positive("A18b.2: Q", q_total_mev) / _positive("A18b.2: m_e", electron_mev)
 
     def integrand(s):
@@ -120,16 +142,16 @@ def neutron_phase_space_factor(q_total_mev=NEUTRON_PROTON_MASS_DIFFERENCE_MEV, e
             return 0.0
         w = 1.0 + s * s
         p = s * math.sqrt(w + 1.0)  # sqrt(w^2 - 1)
-        fermi = _fermi_function(w, p) if coulomb else 1.0
+        fermi = _fermi_function(w, p, alpha) if coulomb else 1.0
         return w * p * (w0 - w) ** 2 * fermi * 2.0 * s
 
     return _simpson(integrand, 0.0, math.sqrt(w0 - 1.0))
 
 
-def neutron_decay_rate_per_s(g_a=G_A, v_ud=V_UD):
+def neutron_decay_rate_per_s(g_a=G_A, v_ud=V_UD, g_f=GF_PER_GEV_SQUARED, alpha=FINE_STRUCTURE):
     """1/tau_n = K m_e^5 f / hbar, in s^-1: the neutron's decay rate from the same matrix element (A18b.2)."""
     m_e_gev = 1.0e-3 * ELECTRON_MEV
-    return coupling_gev_minus_four(g_a, v_ud) * m_e_gev**5 * neutron_phase_space_factor() / HBAR_GEV_S
+    return coupling_gev_minus_four(g_a, v_ud, g_f) * m_e_gev**5 * neutron_phase_space_factor(alpha=alpha) / HBAR_GEV_S
 
 
 def thermal_destruction_mev5(t_mev, q_mev=NEUTRON_PROTON_MASS_DIFFERENCE_MEV, electron_mev=ELECTRON_MEV):
@@ -169,20 +191,22 @@ def time_s(t_mev, g_star=G_STAR):
     return 1.0 / (2.0 * expansion_rate_per_s(t_mev, g_star))
 
 
-def weak_rate_per_s(t_mev, q_mev=NEUTRON_PROTON_MASS_DIFFERENCE_MEV, electron_mev=ELECTRON_MEV, g_a=G_A, v_ud=V_UD):
+def weak_rate_per_s(t_mev, q_mev=NEUTRON_PROTON_MASS_DIFFERENCE_MEV, electron_mev=ELECTRON_MEV, g_a=G_A, v_ud=V_UD,
+                    g_f=GF_PER_GEV_SQUARED):
     """Gamma = K S_E (1 + e^(-Q/T)) / hbar, in s^-1, with S_E = thermal_destruction_mev5 in GeV^5 (A18b.2): the total
     n <-> p rate, with the reverse processes by detailed balance."""
     s_gev5 = thermal_destruction_mev5(t_mev, q_mev, electron_mev) * (1.0e-3) ** 5
-    gamma_forward = coupling_gev_minus_four(g_a, v_ud) * s_gev5
+    gamma_forward = coupling_gev_minus_four(g_a, v_ud, g_f) * s_gev5
     return gamma_forward * (1.0 + math.exp(-q_mev / t_mev)) / HBAR_GEV_S
 
 
-def freeze_out_temperature_mev(g_a=G_A, v_ud=V_UD, g_star=G_STAR):
+def freeze_out_temperature_mev(g_a=G_A, v_ud=V_UD, g_star=G_STAR, g_f=GF_PER_GEV_SQUARED):
     """T_f where the total rate equals the expansion, Gamma = H, found by bisection in T (A18b.2), in MeV.
 
-    The bracket [0.05, 5] MeV is checked: the ratio Gamma/H is below one at the low end and above one at the high end."""
+    The bracket [0.05, 5] MeV is checked: the ratio Gamma/H is below one at the low end and above one at the high end.
+    The ratio crosses one once in the bracket (the single-crossing of A18b.6), so T_f falls as K rises."""
     def ratio(t):
-        return weak_rate_per_s(t, g_a=g_a, v_ud=v_ud) / expansion_rate_per_s(t, g_star)
+        return weak_rate_per_s(t, g_a=g_a, v_ud=v_ud, g_f=g_f) / expansion_rate_per_s(t, g_star)
 
     low, high = 0.05, 5.0
     if not (ratio(low) < 1.0 < ratio(high)):
@@ -224,10 +248,83 @@ def deuterium_temperature_mev(eta):
     return DEUTERON_BINDING_MEV / (0.5 * (low + high))
 
 
-def helium_mass_fraction_from_freeze_out(t_f_mev, eta, g_star=G_STAR):
-    """Y_p = 2 (n/p)/(1 + n/p) at T_D, with n/p = exp(-Q/T_f) decayed by exp(-(t_D - t_f)/tau_n) (A18b.5)."""
+def neutron_proton_ratio_at_deuterium(t_f_mev, eta, g_star=G_STAR):
+    """n/p at T_D: exp(-Q/T_f) decayed by exp(-(t_D - t_f)/tau_n) (A18b.5)."""
     n_over_p_f = neutron_proton_ratio_at_freeze_out(t_f_mev)
     t_d_mev = deuterium_temperature_mev(eta)
     elapsed = time_s(t_d_mev, g_star) - time_s(t_f_mev, g_star)
-    n_over_p_d = n_over_p_f * math.exp(-elapsed / NEUTRON_LIFETIME_S)
+    return n_over_p_f * math.exp(-elapsed / NEUTRON_LIFETIME_S)
+
+
+def helium_mass_fraction_from_freeze_out(t_f_mev, eta, g_star=G_STAR):
+    """Y_p = 2 (n/p)/(1 + n/p) at T_D, with n/p = exp(-Q/T_f) decayed by exp(-(t_D - t_f)/tau_n) (A18b.5)."""
+    n_over_p_d = neutron_proton_ratio_at_deuterium(t_f_mev, eta, g_star)
     return 2.0 * n_over_p_d / (1.0 + n_over_p_d)
+
+
+# --- the ranges (A18b.6): the inputs' ranges carried through the chain, each output a Quantity with its width ---
+MEV_J = decimal("1.602176634e-13", JOULE)  # one MeV in joules, exact (SI 2019)
+ONE_SECOND = Quantity(1.0, SECOND)
+# Labelled estimates of the numerical error, relative (A18b.6). The thermal integrals have a square-root end point at
+# E = m_e, so Simpson's rule converges as h^(3/2): S(T_f) differs by 3.5e-6 between 2000 and 4000 panels, a Richardson
+# estimate of 1.9e-6 for the 2000-panel error, and the margin is five times that. The phase-space integrand is smooth and
+# its 2000-panel error is below 1e-12; the bisections converge to binary64 within 200 halvings.
+THERMAL_RELATIVE = 1.0e-5
+PHASE_SPACE_RELATIVE = 1.0e-9
+ETA_BBN = baryon_to_photon_eta(0.02237)  # the PDG BBN review's Planck baryon density (A18b.3)
+
+
+def _range(nominal, values, relative):
+    """A dimensionless range from a nominal value and the two corner values of a monotone output (A18b.6).
+
+    The corners bound the output, and the nominal value lies between them; the numerical margin is widened round them."""
+    low, high = min(values), max(values)
+    margin = relative * abs(nominal)
+    return Quantity.from_ends(nominal, low - margin, high + margin)
+
+
+def estimate_ranges(eta=ETA_BBN, g_star=G_STAR):
+    """The estimate's outputs as Quantities, each with its range (A18b.6).
+
+    Inputs: g_A, |V_ud|, G_F and alpha, each over its record's range (three standard uncertainties either side).
+    The coupling K = G_F^2 V_ud^2 (1 + 3 g_A^2)/(2 pi^3) rises with each of them, and every output of the freeze-out chain
+    depends on the inputs through K alone: T_f falls as K rises (the single crossing of A18b.2), n/p at freeze-out
+    exp(-Q/T_f) falls with T_f, t_f rises with K, and n/p at T_D rises with T_f because
+    d ln(n/p)/dT_f = Q/T_f^2 - 2 t_f/(tau_n T_f) > 0 over the bracket (checked in the tests). Hence each output is
+    monotone in K, and its range is spanned by the two corners of the input box, the lowest and highest inputs.
+    t_D depends on eta alone, so its range is the numerical margin. alpha enters the neutron's lifetime only, through the
+    Fermi function of the phase space, which increases with alpha. Proven given the ranges, the single crossing, and the
+    numerical margin, a labelled estimate of the Simpson and bisection rules' error.
+    """
+    nominal = {"g_a": G_A, "v_ud": V_UD, "g_f": GF_PER_GEV_SQUARED, "alpha": FINE_STRUCTURE}
+    low = {"g_a": G_A_RANGE.lower, "v_ud": V_UD_RANGE.lower, "g_f": GF_RANGE.lower, "alpha": FINE_STRUCTURE_RANGE.lower}
+    high = {"g_a": G_A_RANGE.upper, "v_ud": V_UD_RANGE.upper, "g_f": GF_RANGE.upper, "alpha": FINE_STRUCTURE_RANGE.upper}
+
+    def chain(p):
+        t_f = freeze_out_temperature_mev(p["g_a"], p["v_ud"], g_star, p["g_f"])
+        n_f = neutron_proton_ratio_at_freeze_out(t_f)
+        n_d = neutron_proton_ratio_at_deuterium(t_f, eta, g_star)
+        return {"t_f": t_f, "n_f": n_f, "n_d": n_d, "y_p": 2.0 * n_d / (1.0 + n_d), "time_f": time_s(t_f, g_star)}
+
+    def tau(p):
+        return 1.0 / neutron_decay_rate_per_s(p["g_a"], p["v_ud"], p["g_f"], p["alpha"])
+
+    c0 = chain(nominal)
+    lo, hi = chain(low), chain(high)
+    t_d_mev = deuterium_temperature_mev(eta)
+    time_d = time_s(t_d_mev, g_star)
+    tau_0, tau_lo, tau_hi = tau(nominal), tau(low), tau(high)
+
+    def both(key):
+        return [lo[key], hi[key]]
+
+    return {
+        "freeze_out_temperature": _range(c0["t_f"], both("t_f"), THERMAL_RELATIVE) * MEV_J,
+        "neutron_proton_at_freeze_out": _range(c0["n_f"], both("n_f"), THERMAL_RELATIVE),
+        "freeze_out_time": _range(c0["time_f"], both("time_f"), THERMAL_RELATIVE) * ONE_SECOND,
+        "deuterium_temperature": _range(t_d_mev, [t_d_mev, t_d_mev], PHASE_SPACE_RELATIVE) * MEV_J,
+        "deuterium_time": _range(time_d, [time_d, time_d], PHASE_SPACE_RELATIVE) * ONE_SECOND,
+        "neutron_proton_at_deuterium": _range(c0["n_d"], both("n_d"), THERMAL_RELATIVE),
+        "helium_mass_fraction": _range(c0["y_p"], both("y_p"), THERMAL_RELATIVE),
+        "neutron_lifetime_bare": _range(tau_0, [tau_lo, tau_hi], PHASE_SPACE_RELATIVE) * ONE_SECOND,
+    }

@@ -25,6 +25,37 @@ The estimate runs the early universe in four steps, each a named function in `en
    Planck value 0.02237 +- 0.00015), gives T_D = 0.0824 MeV, from the photon-counting criterion (A18b.4).
 5. Y_p = 2(n/p)/(1 + n/p) at T_D (A18b.5): Y_p = 0.2350.
 
+Ranges (A18b.6, sprint 3). The inputs carry their records' ranges, three standard uncertainties either side: g_A = 1.2755
+  +- 0.0033, |V_ud| = 0.97367 +- 0.00096, G_F = 1.1663785 x 10^-5 GeV^-2 +- 1.8 x 10^-11 (its standard uncertainty 6 x 10^-12,
+  from the 6 in the last digit), and alpha = 7.2973525643 x 10^-3 +- 3.3 x 10^-12 from Tier 0's CODATA 2022 record (sigma 1.1 x
+  10^-12; the module read CODATA 2018's value, quoted in Tier 14e, before this sprint). Each output is the image of the input
+  box. The three inputs enter only through K, which rises with each; T_f falls as K rises; n/p, t_f and Y_p follow (A18b.6),
+  so the two corners bound each output, with the numerical margin widened round them.
+
+  | Output | Nominal | Range |
+  |---|---|---|
+  | T_f | 0.68266 MeV | [0.68102, 0.68431] MeV, +- 0.24 per cent |
+  | n/p at freeze-out | 0.15039 | [0.14970, 0.15107], +- 0.46 per cent |
+  | t_f | 1.5840 s | [1.5764, 1.5916] s, +- 0.48 per cent |
+  | n/p at T_D | 0.13313 | [0.13253, 0.13374], +- 0.46 per cent |
+  | t_D | 108.756 s | a point: t_D depends on eta alone, so g_A, V_ud and G_F leave it unchanged; its width is the margin (1e-9) |
+  | Y_p | 0.23498 | [0.23404, 0.23593], +- 0.40 per cent |
+  | tau_n (bare) | 913.06 s | [907.36, 918.81] s, +- 0.63 per cent |
+
+  The lifetime's box is the linear sum of the three widths, +- 5.73 s. Their standard uncertainties in quadrature give the 1.44 s
+  of the lifetime check above (1 sigma), so the 3 sigma box is 4.3 s on that basis; the box is the proven bound, the quadrature is
+  the estimate. alpha moves tau_n by 3 x 10^-11 relative across its range: it enters the phase space only, and the freeze-out chain has no alpha.
+
+  The numerical margins are labelled estimates. The thermal integrals have a square-root end point at E = m_e, so Simpson's rule
+  converges as h^(3/2), not h^4: S(T_f) changes by 3.5 x 10^-6 relative between 2000 and 4000 panels, and the 2000-panel error
+  is about 2 x 10^-6 (Richardson with the exponent 3/2). The margin is 10^-5 for the thermal chain, tested against 4000 panels
+  (tests/test_tier18b_ranges.py). The phase-space factor changes by under 10^-12 between 2000 and 4000 panels, and its margin
+  is 10^-9. The nominal T_f itself carries the 2000-panel error, about 1 x 10^-6 relative, inside its range.
+
+  The monotonicity rests on d ln(n/p)/dT_f = Q/T_f^2 - 2 t_f/(tau_n T_f) > 0 over the bracket: 504 per MeV at 0.05 MeV, 2.8 at
+  0.68 MeV, 0.14 at 3 MeV, all positive (tested), and on the single crossing of Gamma/H in the bracket, which the bisection
+  assumes. Model errors are unchanged: the ranges carry only the inputs' widths.
+
 Comparisons.
 - The network's BBN value, Y_p = 0.2470 +- 0.0002 (Aver, Olive and Skillman 2015, arXiv:1503.08146, abstract read, from
   the Planck baryon density), differs from the estimate by 0.0120. That difference is the estimate's model error, labelled

@@ -104,6 +104,25 @@ ASSUMPTIONS = (
         ["engine.tier18a_cosmology.nucleosynthesis.helium_mass_fraction_from_freeze_out"],
         ["tests/test_tier18b_nucleosynthesis.py::test_the_helium_fraction_of_the_classic_estimate_lies_below_the_network_by_the_model_error"],
     ),
+    Assumption(
+        "A18b.6",
+        "The ranges: g_A, |V_ud|, G_F and alpha carry their records' ranges (three standard uncertainties) through a monotone chain",
+        "Each input's range is its record's (records.py: three standard uncertainties either side). K = G_F^2 V_ud^2 (1 + 3 g_A^2)/(2 pi^3) "
+        "rises with each input, and T_f falls as K rises (the ratio Gamma/H crosses one once in the bracket [0.05, 5] MeV). "
+        "n/p at freeze-out and at T_D, t_f, and Y_p are then monotone along K: d ln(n/p)/dT_f = Q/T_f^2 - 2 t_f/(tau_n T_f) is "
+        "positive over the bracket (tested), so the two corners of the input box bound each output. t_D depends on eta alone and "
+        "has no width from these inputs. alpha enters the phase space only, through the Fermi function, which rises with alpha. "
+        "The widths are proven given these monotonicity facts, with a labelled numerical margin: 1e-5 relative for the thermal "
+        "integrals (their square-root end point gives a 2000-panel error of about 2e-6, tested against 4000 panels), 1e-9 "
+        "for the phase space and the bisections. The lifetime's box range, 913.06 +- 5.73 s, is the linear sum of the three "
+        "inputs' widths; the quadrature of their standard uncertainties is 1.44 s.",
+        ["engine.tier18a_cosmology.nucleosynthesis.estimate_ranges",
+         "engine.tier18a_cosmology.nucleosynthesis.neutron_proton_ratio_at_deuterium"],
+        ["tests/test_tier18b_ranges.py::test_the_ranges_bracket_each_nominal_value_and_carry_a_width",
+         "tests/test_tier18b_ranges.py::test_every_output_is_monotone_along_each_input_so_the_corners_bound_it",
+         "tests/test_tier18b_ranges.py::test_the_simpson_error_at_two_thousand_panels_lies_inside_the_thermal_margin",
+         "tests/test_tier18b_ranges.py::test_the_monotone_chain_has_positive_slope_in_the_freeze_out_temperature_over_the_bracket"],
+    ),
 )
 
 TIER = "18a"  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
