@@ -10,7 +10,6 @@ complex_disc, proved there.
 Derivation: docs/tier_notes/tier14a.md, "The Fourier transform (M3)".
 """
 
-import cmath
 import math
 
 from engine.tier0_kinematics_scalar.enforcement import HELD, enforce
@@ -109,7 +108,7 @@ def dft_direct(x):
 
 
 def fft_float(values):
-    """The same transform in binary64 numbers, with cmath's twiddles: the floating-point FFT whose
+    """The same transform in binary64 numbers, with the math module's twiddles cos and sin: the floating-point FFT whose
     error fft_error_bound bounds (for comparison only)."""
     n = len(values)
     _check_length(n)
@@ -119,7 +118,7 @@ def fft_float(values):
     size = 2
     while size <= n:
         half = size // 2
-        w = [cmath.exp(-2j * math.pi * k / size) for k in range(half)]
+        w = [complex(math.cos(-2.0 * math.pi * k / size), math.sin(-2.0 * math.pi * k / size)) for k in range(half)]
         for start in range(0, n, size):
             for k in range(half):
                 t = w[k] * a[start + half + k]
@@ -134,8 +133,8 @@ def fft_error_bound(n, norm_of_transform):
     """The first-order bound on the error of the floating-point FFT in the 2-norm (an estimate):
     ||y_hat - y||_2 <= (c u log2 n) ||y||_2, c = GAMMA_TWIDDLE + GAMMA_SUM, u the binary64 unit.
 
-    Derivation (first order in u; the O(u^2) terms are dropped, so this is a labelled estimate,
-    a labelled estimate). Each stage multiplies a component by a twiddle, with modulus error at most
+    Derivation (first order in u; the O(u^2) terms are dropped, so this is a labelled estimate;
+    Higham 2002, ch. 24, gives the rigorous bound with eta = mu + gamma_4 (sqrt 2 + mu)). Each stage multiplies a component by a twiddle, with modulus error at most
     GAMMA_TWIDDLE u |w||v|, and forms two sums, each with modulus error at most GAMMA_SUM u |u +- t|.
     The unitary-up-to-sqrt(2) butterfly carries the error of earlier stages through, so the
     stage errors add in the 2-norm up to a factor per stage that is absorbed in the constant. The

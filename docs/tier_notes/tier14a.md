@@ -242,7 +242,8 @@ What this slice does not do. The solve, the grid and the readings of `observable
 4. The solve with a proven error (audit 14a Sprint 5, 2026-10-19). Adds `solve_shifted` and `crank_nicolson_step_with_bound` in `schrodinger.py`, and adds `solve_shifted` and two of its tests to the enforcers and tests of A14a.2. No existing function changed.
 5. The carried radius and the norm's range (audit 14a Sprint 6, 2026-10-19). Adds `evolve_bounded` in `schrodinger.py` and `norm_range` in `observables.py`. The float readings of `observables.py` are unchanged, as `simulation/wave_runs.py` reads them; the switch of the simulation to the ranges is the next lane's work.
 6. The spectrum and the evolution of a Hermitian operator (M2, sprint five, build/phase-a-m2b, 2026-10-19). Adds `eigenvalue_enclosures` and `evolution` in `spectrum.py`, the inertia count `_negative_pivots` in exact rationals, and registers A14a.10 (a spectrum is taken for a Hermitian operator) and A14a.11 (the exponent is dimensionless). No existing function changed.
-7. The Fourier transform (M3, build/phase-a-m3, 2026-10-19). Adds `twiddle`, `fft`, `dft_direct`, `fft_float` and `fft_error_bound` in `fft.py`, and registers A14a.12 (a transform's length is a power of two). No existing function changed.
+7. The Fourier transform (M3, build/phase-a-m3, 2026-10-19). Adds `twiddle`, `fft`, `dft_direct`, `fft_float` and `fft_error_bound` in `fft.py`, and registers A14a.12 (a transform's length is a power of two). No existing function changed in this item; item 8 re-opens the readings.
+8. The readings as ranges (M3, sprint six, build/phase-a-m3, 2026-10-19). Re-opens `observables.py`: `norm_range`, `norm_squared`, `mean_position`, `spread` and `overlap` each take the carried l2 radius r of `evolve_bounded` and return a range (a disc for the overlap) over the set of states within r of the stored one; `weight_over` (the probability over a set of points) and `phase_range` (the argument of a disc that excludes 0, the centre's angle a labelled estimate of two units in the last place) are added. The mean and the spread take each component within r of the stored one, a box that holds the l2 ball. `nonnegative_root` in `complex_disc.py` raises a rounding dip below zero of a sum of squares to zero before the root, and the modulus, the solve's residual, the norm and the spread use it. `evolve`'s budget guard runs on its own float sum (`_float_norm_squared`), since the readings are ranges. `simulation/wave_runs.py` reads the ranges and adds their half-widths to each row's declared error.
 
 ## Complex vectors (M2)
 
@@ -315,7 +316,7 @@ Checks.
 
 The test of 1000 steps takes about 100 seconds, since each step forms its residual in discs.
 
-What this slice does not do. The observables switch is partial, as stated plainly. `norm_range` is the disc reading with its radius, and `norm_squared`, `mean_position`, `spread` and `overlap` keep their float forms, which `simulation/wave_runs.py` reads for the presets. Moving the simulation to the ranges is the next lane's work, and it changes the figures the presets print; it is not made here. The band rounding (the audit's ‖E‖₂ of section 4.2) also stays the labelled estimate.
+What this slice left to the next. The observables switch was partial here: `norm_range` was the disc reading with its radius, and `norm_squared`, `mean_position`, `spread` and `overlap` kept their float forms. The switch is made in item 8 of the change list (M3, sprint six). The band rounding (the audit's ‖E‖₂ of section 4.2) also stays the labelled estimate.
 
 ## Spectrum and evolution (M2, sprint five)
 

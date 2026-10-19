@@ -18,9 +18,9 @@ Derivation: docs/tier_notes/tier14a.md, "Readings of a wave".
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity, sqrt
-import cmath
+import math
 
-from engine.tier14a_waves_of_matter.complex_disc import ComplexDisc, modulus, squared_modulus
+from engine.tier14a_waves_of_matter.complex_disc import ComplexDisc, modulus, nonnegative_root, squared_modulus
 from engine.tier14a_waves_of_matter.complex_vector import ComplexVector, inner
 from engine.tier14a_waves_of_matter.complex_vector import norm_range as disc_norm
 from engine.tier14a_waves_of_matter.errors import norm_budget
@@ -38,8 +38,7 @@ def norm_range(grid, psi, radius=0.0):
 
     Units. The amplitudes are in m^(-1/2) (their squares integrate over a length to a
     probability). The carried radius r is the l2 distance sqrt(sum |delta psi_j|^2) of the
-    component vector, so it is in m^(-1/2) times the square root of the number of points, not a
-    length. The dx-weighted norm sqrt(dx sum |psi_j|^2) is a dimensionless probability's root.
+    component vector, so it is in m^(-1/2), and its size depends on the number of points. The dx-weighted norm sqrt(dx sum |psi_j|^2) is a dimensionless probability's root.
 
     Proof. Write N(u) = sqrt(dx sum |u_j|^2). Then N(u) = sqrt(dx) ||u||_2, so the reverse triangle
     inequality gives |N(exact) - N(stored)| = sqrt(dx) | ||exact||_2 - ||stored||_2 | <=
@@ -66,7 +65,7 @@ def _norm_l2_range(psi, radius=0.0):
 
 
 def norm_squared(grid, psi, radius=0.0):
-    """The dx-weighted norm squared, sum dx |psi_j|^2, as a range: the square of norm_range.
+    """The dx-weighted norm squared, sum dx |psi_j|^2, the probability of A14a.1, as a range: the square of norm_range.
 
     Proof: squaring is increasing on nonnegative numbers, and norm_range's ends are nonnegative, so
     its square holds the square of every value in the range (A0.8)."""
@@ -122,7 +121,7 @@ def spread(grid, psi, radius=0.0):
         term = deviation * deviation * squared_modulus(z)
         total = term if total is None else total + term
     variance = total * Quantity(grid.dx) / norm_squared(grid, psi, radius)
-    return sqrt(variance)
+    return nonnegative_root(variance)  # a sum of squares: a rounding dip below zero is raised to zero
 
 
 def overlap(grid, first, second, first_radius=0.0, second_radius=0.0):
@@ -158,12 +157,14 @@ def phase_range(z):
     on each side of arg c (the tangents from the origin touch the circle at that angle). With
     x = r / |c| < 1, arcsin x <= x / sqrt(1 - x^2), so the half-width of the range is at most
     x / sqrt(1 - x^2), evaluated with Quantity's outward rounding (A0.8). The centre's argument is
-    cmath.phase(c), a labelled estimate of its rounding: two units in the last place of the value
-    (no proven bound from cmath is claimed)."""
+    math.atan2(im, re), a labelled estimate of its rounding: two units in the last place of the value
+    (no proven bound from the math module is claimed). The range is of angles modulo 2 pi: for a disc
+    across the negative real axis its ends pass beyond pi or below -pi, and an argument read in
+    (-pi, pi] lies in it after adding or subtracting 2 pi."""
     band = modulus(z)
     if not band.lower > 0.0:
         raise ValueError("a phase is read from a disc that excludes 0 (A14a.1)")
-    theta = cmath.phase(complex(z.re, z.im))
+    theta = math.atan2(z.im, z.re)
     ratio = Quantity(z.radius) / Quantity(band.lower)
     half = ratio / sqrt(Quantity(1.0) - ratio * ratio)
     labelled = Quantity(theta, radius=2.0 * 2.0**-52 * max(1.0, abs(theta)))
