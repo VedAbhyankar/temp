@@ -3018,6 +3018,24 @@
 "The Schrodinger line's model error is the first omitted term, Dirac's alpha^2 shift, a labelled estimate"
 ],
 [
+"A14b.8",
+"14b",
+"engine",
+"The spherical harmonics: Condon-Shortley phase, polar angle in [0, pi], integer |m| <= l"
+],
+[
+"A14b.9",
+"14b",
+"engine",
+"The sphere's integrals are quadratures: Gauss-Legendre in cos theta, uniform steps in phi"
+],
+[
+"A14b.10",
+"14b",
+"engine",
+"The radial grid: linear interpolation, Simpson's rule for the norm, the origin's power law"
+],
+[
 "A14c.1",
 "14c",
 "engine",
