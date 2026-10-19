@@ -101,3 +101,15 @@ def test_every_tier_18d_assumption_names_code_that_cites_it_and_tests_that_exist
     assert uncited_enforcers(ASSUMPTIONS) == []
     assert missing_tests(ASSUMPTIONS) == []
     assert [a.id for a in ASSUMPTIONS] == ["A18.7", "A18.8", "A18.9", "A18.10"]
+
+
+def test_the_after_decoupling_sound_speed_is_bounded_by_saha_s_mu_and_the_ionised_gas_s():
+    from engine.tier18d_growth import jeans
+
+    ionised, saha = jeans.molecular_weight_bounds(jeans.Z_STAR[0])
+    assert ionised == pytest.approx(1.0 / (2.0 * jeans.X_HYDROGEN + jeans.Y_HELIUM / 4.0), rel=1e-15)
+    assert ionised < saha < jeans.neutral_molecular_weight()
+    low, high = jeans.sound_speed_after_bounds(jeans.Z_STAR[0])
+    assert low == pytest.approx(jeans.decoupling_scales()["c_s_after"], rel=1e-15)
+    assert high == pytest.approx(low * (saha / ionised) ** 0.5, rel=1e-15)
+    assert (round(low, 1), round(high, 1)) == (5788.6, 8017.4)

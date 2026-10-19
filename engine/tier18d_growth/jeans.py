@@ -76,6 +76,25 @@ def neutral_molecular_weight():
     return 1.0 / (X_HYDROGEN + Y_HELIUM / 4.0)
 
 
+def molecular_weight_bounds(z, omega_b_h2=OMEGA_B_H2[0], t0=T0_FIRAS[0]):
+    """(mu at x_e = 1, mu at Saha's x_e): the interval that holds the gas's true mu at z after decoupling (A18.9).
+
+    Saha's x_e is a lower bound on the true x_e there: 18c finds Saha's tau = 1 at z = 1291, above Planck's z_*, so Saha
+    recombines the gas too early and leaves too few free electrons at z_*. The true x_e therefore lies in [x_e(Saha), 1]
+    (hydrogen ionised at most once, helium neutral as in mean_molecular_weight), and mu, which falls as x_e rises, lies
+    between the two ends. The true x_e at z_* is to read; until it is, this interval is the model error of mu."""
+    ionised = 1.0 / (X_HYDROGEN * 2.0 + Y_HELIUM / 4.0)
+    return ionised, mean_molecular_weight(z, omega_b_h2, t0)
+
+
+def sound_speed_after_bounds(z, omega_b_h2=OMEGA_B_H2[0], t0=T0_FIRAS[0], z_dec=Z_STAR[0]):
+    """(low, high) of the after-decoupling sound speed in m/s over molecular_weight_bounds (A18.9): low is Saha's mu,
+    high the hydrogen fully ionised. c_s goes as mu^(-1/2), so the ends are exact for the stated interval of mu."""
+    ionised, saha = molecular_weight_bounds(z, omega_b_h2, t0)
+    low = sound_speed_after_recombination(z, omega_b_h2, t0, z_dec)
+    return low, low * math.sqrt(saha / ionised)
+
+
 def sound_speed_after_recombination(z, omega_b_h2=OMEGA_B_H2[0], t0=T0_FIRAS[0], z_dec=Z_STAR[0]):
     """c_s = sqrt((5/3) k T_b / (mu m_p)) in m/s, the baryons after decoupling at z_dec (A18.9)."""
     t_b = baryon_temperature(z, z_dec, t0)

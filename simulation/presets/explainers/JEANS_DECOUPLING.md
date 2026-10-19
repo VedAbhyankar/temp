@@ -21,9 +21,11 @@ The Jeans length falls by a factor of 2.35 × 10⁴ at decoupling.
 
 The model errors, carried beside those ranges:
 
-- The mean molecular weight at z_* uses 18c's Saha free-electron fraction. It gives mu = 1.220760, against the neutral
-  gas's 1.225002: a relative difference of 3.46 × 10⁻³, which moves c_s by half as much, about 1.7 × 10⁻³ or 10 m/s. This
-  is the computed model error of the post-decoupling sound speed.
+- The mean molecular weight at z_* uses 18c's Saha free-electron fraction, x_e = 0.0038, and gives mu = 1.220760. Saha's
+  model recombines the gas too early (its tau = 1 falls at 1291, above z_*), so its x_e at z_* is a lower bound on the
+  gas's. With x_e anywhere from 0.0038 to 1, mu lies between 0.636365 and 1.220760, the sound speed between 5788.6 and
+  8017.4 m/s, and the Jeans mass between 7.1 × 10⁵ and 1.9 × 10⁶ solar masses. That interval is the model error of the
+  post-decoupling figures, one-sided and wider than the input ranges; the true x_e at z_* is to read.
 - The adiabatic law T_b = T_0 (1 + z)² / (1 + z_*) is the model's law. Its first omitted term, the residual coupling of
   the gas to the photons after decoupling, is not computed here: it is to read, and it is not in the figures above.
 

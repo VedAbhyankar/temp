@@ -51,8 +51,12 @@ M_J = 1.4032e36 kg [1.3923, 1.4143] e36 kg (7.1e5 solar masses). The Jeans lengt
 
 The ranges are the 27 corners of the 3 sigma box of z_*, Omega_b h^2 and T0. The model errors are carried beside them:
 
-- The mu from Saha's x_e at z_* is 1.220760, against the neutral 1.225002: 3.46e-3 relative, which moves c_s by about
-  1.7e-3 (10 m/s). Computed.
+- The mu from Saha's x_e at z_* (x_e = 0.0038) is 1.220760. Saha's x_e is not the gas's: 18c puts Saha's tau = 1 at 1291,
+  above z_*, so Saha recombines too early and its x_e at z_* is a lower bound on the true one. The true x_e lies in
+  [0.0038, 1], and mu between 0.636365 (hydrogen fully ionised) and 1.220760 (`molecular_weight_bounds`). The
+  after-decoupling c_s then lies in [5788.6, 8017.4] m/s (`sound_speed_after_bounds`), and M_J, as mu^(-3/2), in
+  [7.1e5, 1.9e6] solar masses. That one-sided interval is the model error of the figures above, until the true x_e at
+  z_* is read; it is wider than the 3 sigma box of the inputs.
 - The adiabatic law's first omitted term (the residual coupling of the gas to the photons after decoupling) is not
   computed: to read.
 
