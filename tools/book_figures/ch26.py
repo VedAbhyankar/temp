@@ -49,6 +49,16 @@ PLANET_SHARES = (
 )
 PRECESSION = (5025.645, 0.50)
 OBSERVED = (5599.74, 0.41)
+TABLE_TOTAL = (5557.18, 0.85)  # the table's printed sum of the precession, the planets and the Sun
+
+
+def explained():
+    """The precession, the planets' shares and the Sun's asphericity added from the rows as listed,
+    with their σ in quadrature: (sum, σ). The table prints its own sum, TABLE_TOTAL."""
+    sun, sun_sigma = perihelion.SUN_ASPHERICITY_ARCSECONDS
+    total = PRECESSION[0] + sum(share for _, share, _ in PLANET_SHARES) + sun
+    sigma = math.sqrt(PRECESSION[1] ** 2 + sum(s * s for _, _, s in PLANET_SHARES) + sun_sigma**2)
+    return total, sigma
 
 
 # --- Mercury ------------------------------------------------------------------------------------

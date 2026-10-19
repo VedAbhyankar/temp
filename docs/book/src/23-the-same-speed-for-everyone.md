@@ -7,7 +7,7 @@ The computed numbers of this stretch are read as the book is built from `tools/b
 
 {{session}}
 >>> from book_figures import ch01, ch23
->>> from book_figures.ch0_marks import number
+>>> from book_figures.ch0_marks import number, power_of_ten
 {{/session}}
 :::
 
@@ -40,7 +40,7 @@ Michelson and Morley's readings of July 1887 beside the ether's prediction. The 
 :::
 
 ::: sim
-The readings are `MICHELSON_MORLEY_NOON` and `MICHELSON_MORLEY_EVENING` in `simulation/datasets/relativity.py`, as the paper's tables print them; the bound "certainly less than the twentieth part" is the record's `upper_limit`. `ch23.mm_reduced` and `ch23.mm_amplitude` make the simple reduction drawn here, which differs from the authors' in its detail and agrees in its conclusion. [Michelson and Morley's interferometer](preset:MICHELSON_AND_MORLEY) builds the two arms as light clocks moving at {{eval:number(ch23.mm_preset()["wind"], 1)}} c, the Earth's orbital speed over light's as the paper takes it (A13.28): the arm the ether theory assumed shifts the fringes by {{eval:f'{ch23.mm_preset()["rigid"]:.5f}'}} ± {{eval:number(ch23.mm_preset()["rigid radius"], 2)}}, {{eval:ch23.mm_preset()["rigid verdict"]}} against the bound, and the contracted arm of the next sections by zero within |x| ≤ {{eval:number(ch23.mm_preset()["contracted bound"], 2)}}, {{eval:ch23.mm_preset()["contracted verdict"]}}.
+The readings are `MICHELSON_MORLEY_NOON` and `MICHELSON_MORLEY_EVENING` in `simulation/datasets/relativity.py`, as the paper's tables print them; the bound "certainly less than the twentieth part" is the record's `upper_limit`. `ch23.mm_reduced` and `ch23.mm_amplitude` make the simple reduction drawn here, which differs from the authors' in its detail and agrees in its conclusion. [Michelson and Morley's interferometer](preset:MICHELSON_AND_MORLEY) builds the two arms as light clocks moving at {{eval:power_of_ten(ch23.mm_preset()["wind"])}} c, the Earth's orbital speed over light's as the paper takes it (A13.28): the arm the ether theory assumed shifts the fringes by {{eval:f'{ch23.mm_preset()["rigid"]:.5f}'}} ± {{eval:number(ch23.mm_preset()["rigid radius"], 2)}}, {{eval:ch23.mm_preset()["rigid verdict"]}} against the bound, and the contracted arm of the next sections by zero within |x| ≤ {{eval:number(ch23.mm_preset()["contracted bound"], 2)}}, {{eval:ch23.mm_preset()["contracted verdict"]}}.
 :::
 
 What limited the experiment was its sensitivity, a few hundredths of a fringe, and the possibility, which Michelson and Morley considered, that the Earth dragged the ether along with it at its surface. What the null result demanded of the theory was harder. George FitzGerald{{index:FitzGerald, George Francis}} in 1889 and Hendrik Lorentz{{index:Lorentz, Hendrik Antoon}} in 1892 proposed that a body moving through the ether shortens along its motion by exactly the factor √(1 − v²/c²) that equations {{num:eq:along}} and {{num:eq:across}} differ by, so that the two arms always return their light together. The proposal kept the ether and explained the experiment, and it explained nothing else: a shortening invented for one result, with no reason for its size.
