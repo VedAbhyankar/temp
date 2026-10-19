@@ -40,7 +40,7 @@ from engine.tier2_dynamics import closed_form as dynamics
 from engine.tier3_energy import energy as energies
 from engine.tier4_momentum import momentum as momenta
 from engine.tier5_gravitation import gravity as gravitation
-from engine.tier6_rotation.shapes import Ball, Box, Disc, Dumbbell, Ring
+from engine.tier6_rotation.shapes import Ball, Box, Disc, Dumbbell, LumpedRod, Ring
 from engine.tier7_collision.restitution import SpeedLaw
 from simulation import oscillator
 from simulation import handedness as frame_sense
@@ -1400,6 +1400,8 @@ def shape_text(shape):
         return f"a box {shape.width.value:g} m by {shape.height.value:g} m"
     if isinstance(shape, Dumbbell):
         return f"a dumbbell {shape.length.value:g} m long"
+    if isinstance(shape, LumpedRod):
+        return f"a rod of {shape.count} lumps, {shape.length.value:g} m long"
     return repr(shape)
 
 

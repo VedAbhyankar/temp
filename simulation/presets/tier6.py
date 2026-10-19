@@ -232,6 +232,21 @@ def foucault_observatoire_evidence(scene):
     return [("Foucault's sine law on the turning Earth", plane_turning(scene), limit)]
 
 
+def rod_from_lumps(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    for count, height in ((2, "4"), (4, "3.3"), (8, "2.6"), (16, "1.9"), (32, "1.2"), (64, "0.5")):
+        rod = scene.add_rigid_body(
+            f"Rod of {count} lumps",
+            x=Vector2(0.0 * METRE, decimal(height, METRE)),
+            v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+            mass=decimal("1", KILOGRAM),
+            shape=shapes.LumpedRod(decimal("1", METRE), count),
+        )
+        scene.set_torque(rod.id, "twist", decimal("1", NEWTON_METRE))
+    scene.stop_at_time(decimal("0.5", SECOND))
+
+
 TIER6_PRESETS = [
     Preset(
         "BALL_ACROSS_A_MERRY_GO_ROUND",
@@ -335,6 +350,17 @@ TIER6_PRESETS = [
         focus="Baton",
         view="plane",
         strobe=decimal("0.1", SECOND),
+        tier=6,
+    ),
+    Preset(
+        "ROD_FROM_LUMPS",
+        "A rod from lumps",
+        "A 1 m rod of 1 kg as 2, 4, 8, 16, 32 and 64 equal lumps, each struck by one torque. "
+        "The sum of m x^2 over the lumps falls short of the thin rod's mL^2/12 by mL^2/(12 N^2): "
+        "the run's gap is read beside that, and its criterion is the lump spacing against the rod.",
+        rod_from_lumps,
+        focus="Rod of 64 lumps",
+        view="plane",
         tier=6,
     ),
 ]

@@ -15,7 +15,7 @@ Derivation: docs/tier_notes/tier9.md, "A push takes time".
 import math
 
 from engine.tier0_kinematics_scalar.quantity import Quantity, sqrt
-from engine.tier6_rotation.shapes import Box, Disc, Dumbbell
+from engine.tier6_rotation.shapes import Box, Disc, Dumbbell, LumpedRod
 from engine.tier9_oscillation import rigid_limit
 from simulation.datasets.sound import SOUND
 
@@ -42,7 +42,7 @@ def longest(shape):
         return shape.radius * 2.0
     if isinstance(shape, Box):
         return sqrt(shape.width * shape.width + shape.height * shape.height)
-    if isinstance(shape, Dumbbell):
+    if isinstance(shape, (Dumbbell, LumpedRod)):
         return shape.length
     raise ValueError(f"no longest chord known for {shape!r}")
 
