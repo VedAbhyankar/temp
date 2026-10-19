@@ -37,7 +37,7 @@ and Gimenez 2010, to read); this module carries the standard model's exponent wi
 from engine.tier11a_charge.units import SPEED_OF_LIGHT
 from engine.tier14e_nuclei.solar import NET_MEV, PROTON_MEV
 from engine.tier19_stars.eddington import eddington_luminosity
-from engine.tier19_stars.units import SOLAR_LUMINOSITY
+from engine.tier19_stars.units import SOLAR_INITIAL_HYDROGEN, SOLAR_LUMINOSITY, SOLAR_MASS
 
 ENERGY_FRACTION = NET_MEV / (4.0 * PROTON_MEV)  # eps: the pp chain's net energy per unit rest energy of four protons
 BURNT_FRACTION_RANGE = (0.07, 0.12)  # A19.4: the share of the hydrogen a solar-type star burns on the main sequence
@@ -77,3 +77,53 @@ def homology_exponent(beta):
     if not 0.0 <= beta <= 1.0:  # A19.5: the gas share lies in [0, 1], checked here
         raise ValueError(f"A19.5: a gas pressure share lies in [0, 1], not {beta}")
     return (4.0 - beta) / (4.0 - 3.0 * beta)
+
+
+# Kramers's opacity (A19.6). The free-free opacity kappa = kappa_0 rho T^-3.5 is Kramers's law (Kramers 1923, to read).
+# Radiative transport in homology, dT/dr = -3 kappa rho L / (16 pi a c r^2 T^3), has dT/dr ~ T/R and r ~ R, so
+#
+#     L = T^4 R / (kappa rho) = T^7.5 R / (kappa_0 rho^2).
+#
+# The homology of an ideal gas in hydrostatic equilibrium has P ~ M^2/R^4, rho ~ M/R^3 and T ~ mu P / rho ~ mu M/R, so
+#
+#     L ~ mu^7.5 (M/R)^7.5 R (R^3/M)^2 / kappa_0 = mu^7.5 M^5.5 R^-0.5 / kappa_0.
+#
+# At a fixed composition the power of M at a fixed radius is 5.5 and the power of R is -0.5. A mass-radius relation
+# R ~ M^nu (A19.6) turns the exponent into 5.5 - 0.5 nu. The derivation assumes the whole radiative zone has the Kramers
+# opacity and that the gas pressure dominates; the model error is the departure of the real opacity mix from Kramers's
+# law, which the mixed opacity of the Sun does not follow (its value is not read here).
+MASS_RADIUS_EXPONENT = 0.8  # nu: R ~ M^nu, a labelled estimate of the main sequence's mass-radius law (to read)
+MASS_RADIUS_RANGE = (0.0, 1.0)  # A19.6: nu lies in [0, 1]; nu = 0 is a star of the same radius at every mass
+KRAMERS_TEMPERATURE_POWER = 3.5  # the T^-3.5 of the free-free opacity
+
+
+def kramers_luminosity_scaling(mass, radius):
+    """L up to its constant, mu^7.5 M^5.5 R^-0.5 / kappa_0, as the power law T^7.5 R / rho^2 in homology (A19.6).
+
+    The values are the scaling itself, so ratios of two stars are its exponents; the constant of the proportionality is
+    not computed here."""
+    if mass <= 0.0 or radius <= 0.0:
+        raise ValueError("a star has a positive mass and radius")
+    temperature_ratio = mass / radius  # T / (mu) up to its constant, from the ideal gas in hydrostatic equilibrium
+    density = mass / radius**3  # rho up to its constant
+    return temperature_ratio ** (4.0 + KRAMERS_TEMPERATURE_POWER) * radius / density**2  # T^7.5 R / rho^2
+
+
+def kramers_mass_exponent(mass_radius_exponent=MASS_RADIUS_EXPONENT):
+    """a_K = 5.5 - 0.5 nu: the exponent of L in M for Kramers's opacity under R ~ M^nu (A19.6, derived above)."""
+    low, high = MASS_RADIUS_RANGE
+    if not low <= mass_radius_exponent <= high:  # A19.6: the mass-radius exponent lies in [0, 1], checked here
+        raise ValueError(f"A19.6: a mass-radius exponent lies in [{low}, {high}], not {mass_radius_exponent}")
+    return 5.5 - 0.5 * mass_radius_exponent
+
+
+def solar_mass_exponent_estimate():
+    """(centre, half width) of the exponent of L in M for a solar-mass star between the two opacities (A19.6).
+
+    The lower end is electron scattering at the solar gas share (homology_exponent of beta_from_luminosity), the upper
+    end is Kramers's exponent at the central mass-radius law. The centre and half width are a labelled estimate: the
+    midpoint of two model exponents, not a measurement."""
+    beta = beta_from_luminosity(SOLAR_MASS, SOLAR_LUMINOSITY, SOLAR_INITIAL_HYDROGEN)
+    low = homology_exponent(beta)
+    high = kramers_mass_exponent(MASS_RADIUS_EXPONENT)
+    return 0.5 * (low + high), 0.5 * (high - low)
