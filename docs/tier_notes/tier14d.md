@@ -198,17 +198,17 @@ Both critical temperatures are computed from the zeta enclosures of `engine/tier
 [1.2020569027, 1.2020569037] (width 1.0 × 10⁻⁹, 1e3 terms). The rounding of the partial sum is bounded by (N+3)u(1.01)
 relative, u = 2⁻⁵³, and the tails by 4u each, outward.
 
-**The numbers, as computed.** For ⁸⁷Rb (mass 86.909180527 u, the AME 2020 value to read from the `nuclei` record) at
+The numbers, as computed: For ⁸⁷Rb (mass 86.909180527 u, the AME 2020 value to read from the `nuclei` record) at
 n = 10²⁰ m⁻³, T_c = 398.33 nK, with range from ζ(3/2) of width 1.6 × 10⁻⁸ relative. At half T_c the box's condensate
 fraction is 0.6464466094 (range 0.6464466073 to 0.6464466116). For 10⁵ atoms at ω̄ = 2π × 100 Hz, T_c = 209.5 nK, and
 the trap fraction at T = T_c/2 is 0.875 exactly. The ratio ħω̄/kT_c is 0.0225 there, below the A14d.4 tolerance of 0.1.
 
-**Not yet.** The Anderson et al. 1995 comparison (⁸⁷Rb, T_c near 170 nK, Science 269, 198, DOI 10.1126/science.269.5221.198):
+Not yet: The Anderson et al. 1995 comparison (⁸⁷Rb, T_c near 170 nK, Science 269, 198, DOI 10.1126/science.269.5221.198):
 its figures are to read from the paper, and no record holds them, so the comparison waits for the next sprint. The
 finite-size shift of T_c in a trap (A14d.4's omitted term, the coefficient to read from Ketterle and van Druten 1996,
 Phys. Rev. A 54, 656). Davis et al. 1995 (sodium) also to read. The Bose function above z = 0.99. The Scene, presets
 and the explainers.
 
-**Sources.** Einstein, Sitzungsberichte der Preussischen Akademie, 1924 and 1925; Bose, Z. Phys. 26, 178 (1924); Pathria
+Sources: Einstein, Sitzungsberichte der Preussischen Akademie, 1924 and 1925; Bose, Z. Phys. 26, 178 (1924); Pathria
 and Beale, Statistical Mechanics, 3rd ed., section 7.2 (the box and the trap); Maclaurin's integral test (Treatise
 of Fluxions, 1742), used for the tails of zeta.py.
