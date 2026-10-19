@@ -34,7 +34,7 @@ Add a fourth ball on a chord 45Â° from the vertical, with a = `polar(9.8 cos 45Â
 from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
 scene.set_axes(2)
 scene.set_step_size(decimal("0.001", SECOND))
-pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
 scene.carry_model_error(
     "the uniform field over the flight",
     uniform_field_model_error(decimal("19.6", METRE), "earth"),
@@ -51,7 +51,7 @@ g = -pull
 for name, a, end in (
     (
         "Down the diameter",
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+        Vector2(0.0 * METRE_PER_SECOND_SQUARED, pull),
         "0",
     ),
     (

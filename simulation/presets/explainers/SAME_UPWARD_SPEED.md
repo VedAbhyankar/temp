@@ -30,10 +30,10 @@ Give the slow ball no speed along: it goes straight up and down, Tier 0's thrown
 from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
 scene.set_axes(2)
 scene.set_step_size(decimal("0.001", SECOND))
-pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
 scene.carry_model_error(
     "the uniform field over the flight",
-    uniform_field_model_error(decimal("11.00", METRE), "earth"),
+    uniform_field_model_error(decimal("11.01", METRE), "earth"),
     "first omitted term",
     "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
 )
@@ -48,7 +48,7 @@ for name, along in (("Slow ball", "5"), ("Fast ball", "25")):
         name,
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=Vector2(decimal(along, METRE_PER_SECOND), decimal("14.7", METRE_PER_SECOND)),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, pull),
     )
     landing = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
 scene.stop_when(landing)

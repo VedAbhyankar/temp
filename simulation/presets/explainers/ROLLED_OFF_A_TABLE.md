@@ -30,7 +30,7 @@ Roll the ball at 6 m/s: it lands 3 m out, still at 0.5 s.
 from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
 scene.set_axes(2)
 scene.set_step_size(decimal("0.0001", SECOND))
-pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
 scene.carry_model_error(
     "the uniform field over the flight",
     uniform_field_model_error(decimal("1.225", METRE), "earth"),
@@ -48,7 +48,7 @@ for name, along in (("Rolled ball", "3"), ("Dropped ball", "0")):
         name,
         x=Vector2(0.0 * METRE, decimal("1.225", METRE)),
         v=Vector2(decimal(along, METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, pull),
     )
     landing = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
 scene.stop_when(landing)

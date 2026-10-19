@@ -36,23 +36,23 @@ Throw at 60°: v_x = 10 m/s and the apex's ρ = 100/9.8 = 10.204 m, half as larg
 from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
 scene.set_axes(2)
 scene.set_step_size(decimal("0.001", SECOND))
-pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
 scene.carry_model_error(
     "the uniform field over the flight",
-    uniform_field_model_error(decimal("10.18", METRE), "earth"),
+    uniform_field_model_error(decimal("10.19", METRE), "earth"),
     "first omitted term",
     "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
 )
 scene.carry_model_error(
     "the field's turning over the flight",
-    turning_model_error(decimal("40.73", METRE), "earth"),
+    turning_model_error(decimal("40.74", METRE), "earth"),
     "first omitted term",
     "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
 )
 ball = curvilinear.constant_acceleration(
     Vector2(0.0 * METRE, 0.0 * METRE),
     polar(decimal("20", METRE_PER_SECOND), degrees(decimal("45", DIMENSIONLESS))),
-    Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+    Vector2(0.0 * METRE_PER_SECOND_SQUARED, pull),
 )
 scene.add_path("Ball", ball)
 scene.stop_at_time(decimal("2.886", SECOND))

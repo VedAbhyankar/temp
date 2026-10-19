@@ -36,7 +36,7 @@ Brake the cart: give it a = (−1, 0) m/s². It comes to rest at 2 s, at x = 2 m
 from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
 scene.set_axes(2)
 scene.set_step_size(decimal("0.0005", SECOND))
-pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
 scene.carry_model_error(
     "the uniform field over the flight",
     uniform_field_model_error(decimal("4.9", METRE), "earth"),
@@ -61,7 +61,7 @@ ball = scene.add_object(
     "Ball",
     x=Vector2(0.0 * METRE, 0.0 * METRE),
     v=throw + cart_velocity,
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, pull),
 )
 scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
 scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))

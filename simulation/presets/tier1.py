@@ -21,16 +21,16 @@ from simulation.uniform_field import surface_pull, turning_model_error, uniform_
 def launch_45(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
     scene.carry_model_error(
         "the uniform field over the flight",
-        uniform_field_model_error(decimal("10.18", METRE), "earth"),
+        uniform_field_model_error(decimal("10.19", METRE), "earth"),
         "first omitted term",
         "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
     )
     scene.carry_model_error(
         "the field's turning over the flight",
-        turning_model_error(decimal("40.73", METRE), "earth"),
+        turning_model_error(decimal("40.74", METRE), "earth"),
         "first omitted term",
         "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
     )
@@ -47,7 +47,7 @@ def launch_45(scene):
 def projectile_in_components(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
     scene.carry_model_error(
         "the uniform field over the flight",
         uniform_field_model_error(decimal("20.37", METRE), "earth"),
@@ -56,7 +56,7 @@ def projectile_in_components(scene):
     )
     scene.carry_model_error(
         "the field's turning over the flight",
-        turning_model_error(decimal("61.10", METRE), "earth"),
+        turning_model_error(decimal("61.11", METRE), "earth"),
         "first omitted term",
         "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
     )
@@ -73,10 +73,10 @@ def projectile_in_components(scene):
 def same_upward_speed(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
     scene.carry_model_error(
         "the uniform field over the flight",
-        uniform_field_model_error(decimal("11.00", METRE), "earth"),
+        uniform_field_model_error(decimal("11.01", METRE), "earth"),
         "first omitted term",
         "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
     )
@@ -100,16 +100,16 @@ def same_upward_speed(scene):
 def complementary_angles(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0005", SECOND))
-    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
     scene.carry_model_error(
         "the uniform field over the flight",
-        uniform_field_model_error(decimal("19.0", METRE), "earth"),
+        uniform_field_model_error(decimal("19.1", METRE), "earth"),
         "first omitted term",
         "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
     )
     scene.carry_model_error(
         "the field's turning over the flight",
-        turning_model_error(decimal("40.7", METRE), "earth"),
+        turning_model_error(decimal("40.74", METRE), "earth"),
         "first omitted term",
         "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
     )
@@ -127,7 +127,7 @@ def complementary_angles(scene):
 def rolled_off_a_table(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0001", SECOND))
-    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
     scene.carry_model_error(
         "the uniform field over the flight",
         uniform_field_model_error(decimal("1.225", METRE), "earth"),
@@ -154,7 +154,7 @@ def rolled_off_a_table(scene):
 def semi_parabola(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
     scene.carry_model_error(
         "the uniform field over the flight",
         uniform_field_model_error(decimal("44.1", METRE), "earth"),
@@ -179,7 +179,7 @@ def semi_parabola(scene):
 def monkey_and_hunter(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0001", SECOND))
-    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
     scene.carry_model_error(
         "the uniform field over the flight",
         uniform_field_model_error(decimal("15.1", METRE), "earth"),
@@ -210,7 +210,7 @@ def monkey_and_hunter(scene):
 def cliff_launch(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
     scene.carry_model_error(
         "the uniform field over the flight",
         uniform_field_model_error(decimal("32.9", METRE), "earth"),
@@ -236,16 +236,16 @@ def cliff_launch(scene):
 def kick_to_the_side(scene):
     scene.set_axes(3)
     scene.set_step_size(decimal("0.001", SECOND))
-    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
     scene.carry_model_error(
         "the uniform field over the flight",
-        uniform_field_model_error(decimal("10.18", METRE), "earth"),
+        uniform_field_model_error(decimal("10.19", METRE), "earth"),
         "first omitted term",
         "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
     )
     scene.carry_model_error(
         "the field's turning over the flight",
-        turning_model_error(decimal("40.73", METRE), "earth"),
+        turning_model_error(decimal("40.74", METRE), "earth"),
         "first omitted term",
         "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
     )
@@ -326,7 +326,7 @@ def sideways_burn(scene):
 def galileos_chords(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
     scene.carry_model_error(
         "the uniform field over the flight",
         uniform_field_model_error(decimal("19.6", METRE), "earth"),
@@ -376,7 +376,7 @@ def galileos_chords(scene):
 def slanted_acceleration(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
     scene.carry_model_error(
         "the uniform field over the flight",
         uniform_field_model_error(decimal("11.0", METRE), "earth"),
@@ -385,7 +385,7 @@ def slanted_acceleration(scene):
     )
     scene.carry_model_error(
         "the field's turning over the flight",
-        turning_model_error(decimal("7.5", METRE), "earth"),
+        turning_model_error(decimal("7.54", METRE), "earth"),
         "first omitted term",
         "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
     )
@@ -405,7 +405,7 @@ def slanted_acceleration(scene):
 def thrown_at_a_wall(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
     scene.carry_model_error(
         "the uniform field over the flight",
         uniform_field_model_error(decimal("11.0", METRE), "earth"),
@@ -470,7 +470,7 @@ def crossing_straight_over(scene):
 def ball_from_a_moving_cart(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0005", SECOND))
-    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
     scene.carry_model_error(
         "the uniform field over the flight",
         uniform_field_model_error(decimal("4.9", METRE), "earth"),

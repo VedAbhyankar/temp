@@ -30,7 +30,7 @@ Fire at half the speed, (10, 5) m/s, along the same line: the dart still meets t
 from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
 scene.set_axes(2)
 scene.set_step_size(decimal("0.0001", SECOND))
-pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
 scene.carry_model_error(
     "the uniform field over the flight",
     uniform_field_model_error(decimal("15.1", METRE), "earth"),
@@ -47,13 +47,13 @@ dart = scene.add_object(
     "Dart",
     x=Vector2(0.0 * METRE, 0.0 * METRE),
     v=Vector2(decimal("20", METRE_PER_SECOND), decimal("10", METRE_PER_SECOND)),
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, pull),
 )
 monkey = scene.add_object(
     "Monkey",
     x=Vector2(decimal("20", METRE), decimal("10", METRE)),
     v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, pull),
 )
 scene.stop_when(scene.watch_meeting(dart.id, monkey.id, axis=0))
 ```

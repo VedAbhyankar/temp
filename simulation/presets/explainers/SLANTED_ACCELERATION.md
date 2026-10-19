@@ -38,7 +38,7 @@ Give it a = (−10, −9.8) m/s². The top still comes at 1.5 s, since nothing u
 from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
 scene.set_axes(2)
 scene.set_step_size(decimal("0.001", SECOND))
-pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
 scene.carry_model_error(
     "the uniform field over the flight",
     uniform_field_model_error(decimal("11.0", METRE), "earth"),
@@ -47,7 +47,7 @@ scene.carry_model_error(
 )
 scene.carry_model_error(
     "the field's turning over the flight",
-    turning_model_error(decimal("7.5", METRE), "earth"),
+    turning_model_error(decimal("7.54", METRE), "earth"),
     "first omitted term",
     "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
 )

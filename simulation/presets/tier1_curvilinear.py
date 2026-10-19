@@ -70,16 +70,16 @@ def car_through_a_bend(scene):
 def projectile_decomposed(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20)
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
     scene.carry_model_error(
         "the uniform field over the flight",
-        uniform_field_model_error(decimal("10.18", METRE), "earth"),
+        uniform_field_model_error(decimal("10.19", METRE), "earth"),
         "first omitted term",
         "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
     )
     scene.carry_model_error(
         "the field's turning over the flight",
-        turning_model_error(decimal("40.73", METRE), "earth"),
+        turning_model_error(decimal("40.74", METRE), "earth"),
         "first omitted term",
         "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
     )
