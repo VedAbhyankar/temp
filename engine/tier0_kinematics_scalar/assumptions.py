@@ -280,10 +280,16 @@ ASSUMPTIONS = (
     Assumption(
         "A0.17",
         "Time steps forward",
-        "A time step must be surely positive: zero, negative, or possibly either, is refused.",
+        "A time step must be surely positive: zero, negative, or possibly either, is refused in "
+        "our universe. Lifted (creative mode), a step surely negative runs the same Euler step "
+        "backward, and its bound holds: for a constant a, x(t + h) = x + v h + a h^2 / 2 for every "
+        "real h, so the truncation of A0.16 encloses it; the rate law's bound |w|^2 / (2 (1 - |w|)), "
+        "w = k dt, holds for either sign of dt (creative_mode.md, section 3).",
         [f"{_PARTICLE}.step", f"{_ENGINE}.rate_law.RateParticle1D.step"],
         [f"{_MOTION}test_time_only_steps_forward",
-         "tests/test_tier0_enforcement.py::test_the_refusals_of_the_calculator_and_the_steps_name_their_ids"],  # fmt: skip
+         "tests/test_tier0_enforcement.py::test_the_refusals_of_the_calculator_and_the_steps_name_their_ids",
+         "tests/test_tier0_enforcement.py::test_a_lifted_a0_17_runs_both_steps_backward_with_the_bound_holding"],  # fmt: skip
+        liftable=True,
     ),
     Assumption(
         "A0.18",
