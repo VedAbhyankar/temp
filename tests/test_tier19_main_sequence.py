@@ -42,7 +42,7 @@ def test_the_exponent_runs_from_one_in_the_radiation_limit_to_three_in_the_gas_l
 
 def test_a_luminosity_above_the_eddington_limit_is_refused():  # A19.5
     with pytest.raises(ValueError, match="A19.5"):
-        beta_from_luminosity(SOLAR_MASS, 1.0e30, SOLAR_INITIAL_HYDROGEN)
+        beta_from_luminosity(SOLAR_MASS, 1.0e32, SOLAR_INITIAL_HYDROGEN)  # the Sun's L_Edd is about 1.4e31 W
 
 
 def test_a_burnt_fraction_outside_its_range_is_refused():  # A19.4
