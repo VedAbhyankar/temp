@@ -27,7 +27,7 @@ here as they come; a film made moves to the table at the end.
 | # | Film | Tier | World (preset or new) | What it shows | New pieces |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Time run backwards | 12 | `REVERSED_GAS` | six copies of one gas turned round at 10 to 80 ps; each disc coloured by whether its proven range still holds it; the early turns come home, the late ones dissolve into the gas | a reading of each disc's range width; a six-panel layout |
-| 2 | Saturn's rings | 7 | `ICE_SPHERES_AND_SATURNS_RINGS`, scaled up | ice spheres colliding with e = 0.32 v^-0.24 (Bridges 1984) settle from a thick cloud into a thin sheet; the energy lost to heat on screen | a ring layout seen edge-on and face-on |
+| 2 | Saturn's rings | 7 | a new world: the preset `ICE_SPHERES_AND_SATURNS_RINGS` holds one sphere on a floor (checked 2026-10-19, `build/film-saturn` at 95538ff9, unmerged) | ice spheres colliding with e = 0.32 v^-0.24 (Bridges 1984) settle from a thick cloud into a thin sheet; the energy lost to heat on screen | a world of a few hundred spheres held to the ring plane by the planet's vertical pull, colliding by A7.23, as Scene calls; then the layout on `build/film-saturn` |
 | 3 | The falling slinky | 8, 9 | `FALLING_SLINKY`, `SLINKY_ON_THE_MOON` | the bottom hangs still until the news of the release reaches it at the coil's speed of sound; a rigid rod beside it falls at once | side-by-side layout |
 | 4 | Two pendulums that part | 10 | `DOUBLE_PENDULUM_TWINS` | twins started 10^-9 rad apart separate; the proven range of each grows until it covers the whole circle; the Lyapunov time read from the run | a pendulum layout with range bands |
 | 5 | A magnet in a copper pipe | 11b | `COPPER_PIPE_BRAKE`, `COPPER_PIPE_STACKS` | Levin's pipe: the magnet drifts down at terminal speed, the eddy currents drawn as rings that follow it | a pipe layout with the currents |
@@ -108,3 +108,4 @@ The flagships above, then one or more for every tier, so the gallery covers the 
 | A point blast | `films/blast.py` | 2026-10-19 |
 | Light from a pair | `films/pair_light.py` | 2026-10-19 |
 | Time run backwards (flagship 1) | `films/reversed_gas.py` | 2026-10-19 |
+| The falling slinky (flagship 3) | `films/slinky.py` | 2026-10-19 |

@@ -273,3 +273,85 @@ def reversed_gas_frame(scene):
             "meetings_per_disc": engine.collisions_per_disc(),
         })  # fmt: skip
     return found
+
+
+def slinky_frame(scene, most=HISTORY):
+    """What a film of a falling slinky draws at the scene's time (A9.13, A9.22): every coil's
+    place and speed now, the top's and the bottom's heights (the first and last coil, named
+    "Slinky n") and a rigid body's height beside them ("Rigid bottom", where the scene has it)
+    at each recorded step, decimated to `most` points with the last kept; the scene's watch on
+    the bottom's height: the first moment it is noticed and the window proven to hold it, both
+    None where the watch has not fired. Plain floats in SI units. Nothing here steps the scene
+    or changes a body."""
+    coils = sorted((obj for obj in scene.objects() if obj.name.startswith("Slinky ")),
+                   key=lambda obj: int(obj.name.split()[-1]))  # fmt: skip
+    if not coils:
+        raise ValueError("the scene holds no slinky to film")
+    rigid = [obj for obj in scene.objects() if obj.name == "Rigid bottom"]
+    top, bottom = coils[0], coils[-1]
+    rows = []
+    for obj in coils:
+        state = scene.reading(obj.id)
+        rows.append({
+            "name": obj.name,
+            "place_m": [c.value for c in state.x],
+            "speed_m_s": math.sqrt(math.fsum(c.value * c.value for c in state.v)),
+        })  # fmt: skip
+    traces = {"top": scene.trace(top.id), "bottom": scene.trace(bottom.id)}
+    if rigid:
+        traces["rigid"] = scene.trace(rigid[0].id)
+    count = min(len(trace.time) for trace in traces.values())
+    kept = _kept(count, most)
+    history = {"time": [traces["top"].time[i] for i in kept]}
+    for key, trace in traces.items():
+        history[f"{key}_m"] = [trace.column("x", 1)[i] for i in kept]
+    watch_fired = None
+    for watch in scene.watches():
+        if watch.kind == "position" and watch.object_ids and watch.object_ids[0] == bottom.id:
+            found = scene.occurrences(watch)
+            if found:
+                first = found[0]
+                window = first.window  # a Quantity with its range: the moment proven to hold it
+                watch_fired = {
+                    "target_m": watch.target.value,
+                    "noticed_s": float(first.noticed.value),
+                    "window_s": None if window is None else [
+                        float(window.value - window.radius), float(window.value + window.radius)],
+                }  # fmt: skip
+            break
+    from simulation import readings
+
+    starts = [scene.trace(obj.id).column("x", 1)[0] for obj in coils]  # each coil's start height
+    moved = [k for k in range(len(coils)) if abs(rows[k]["place_m"][1] - starts[k]) > 1e-3]
+    front = max(moved) if moved else None  # the lowest coil moved more than 1 mm (A9.13)
+    spring_rows = readings.springs(scene)
+    links = []
+    for k in range(len(coils) - 1):  # the spring between coil k and coil k + 1, from the top
+        ids = (coils[k].id, coils[k + 1].id)
+        row = next((r for r in spring_rows if (r["first"], r["second"]) in (ids, ids[::-1])), None)
+        weight = scene.weight(coils[k].id)  # the coil's weight in the pull, its magnitude
+        weight_N = None if weight is None else math.sqrt(
+            math.fsum(c.value * c.value for c in weight))
+        tension = None if row is None else row["tension"]["value"]
+        links.append({
+            "name": None if row is None else row["name"],
+            "tension_N": tension,
+            "stretch_m": None if row is None else row["stretch"]["value"],
+            "tension_over_coil_weight": (None if tension is None or not weight_N
+                                         else tension / weight_N),
+        })  # fmt: skip
+    return {
+        "time_s": scene.time.value,
+        "coils": rows,
+        "starts_m": starts,
+        "start_length_m": starts[0] - starts[-1],
+        "front": None if front is None else {
+            "index": front, "height_m": rows[front]["place_m"][1]},  # fmt: skip
+        "links": links,
+        "top_m": rows[0]["place_m"][1],
+        "bottom_m": rows[-1]["place_m"][1],
+        "rigid_m": scene.reading(rigid[0].id).x[1].value if rigid else None,
+        "rigid_place_m": [c.value for c in scene.reading(rigid[0].id).x] if rigid else None,
+        "history": history,
+        "bottom_watch": watch_fired,
+    }  # fmt: skip

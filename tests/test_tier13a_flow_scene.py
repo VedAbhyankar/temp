@@ -69,7 +69,7 @@ def test_the_refusals_name_their_assumption():
     with pytest.raises(ValueError, match=r"A13a\.2\.2"):
         scene.add_flow("c", kind="cavity", n=3, Re=100.0)
     with pytest.raises(ValueError, match=r"A13a\.2\b"):
-        scene.add_flow("c", kind="channel", n=8)
+        scene.add_flow("c", kind="shear", n=8)
     assert scene.flow_names() == []  # a refused call leaves no system behind
 
 

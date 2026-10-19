@@ -2904,6 +2904,18 @@
 "A complex quotient's divisor excludes 0"
 ],
 [
+"A14a.8",
+"14a",
+"engine",
+"A state is a vector of discs, and states of one space are added"
+],
+[
+"A14a.9",
+"14a",
+"engine",
+"An operator acts on states of its own size"
+],
+[
 "A14b.1",
 "14b",
 "engine",
