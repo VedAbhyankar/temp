@@ -221,13 +221,17 @@ def reversed_gas_frame(scene):
     proof has ended has no range, and its radius reads inf: the proof is gone. "proven" counts
     the discs whose range is smaller than one diameter (A12.5). Plain floats in SI units.
     Nothing here steps the scene or changes a gas."""
+    from simulation import gas_readings
+
     found = []
     for gas in scene.gases():
         engine = gas.engine
         diameter = gas.diameter.value
         now = engine.now
-        places, ranges = [], []
-        for disc in engine.inside():
+        places, ranges, starts, misses = [], [], [], []
+        for index, disc in enumerate(engine.discs):
+            if disc.escaped:
+                continue
             if disc.proven:
                 place = disc.place_at(now)
                 midpoint = [c.value + lo for c, lo in zip(place, gas.low)]
@@ -235,18 +239,36 @@ def reversed_gas_frame(scene):
             else:
                 midpoint = [x + lo for x, lo in zip(disc.nominal_place(now), gas.low)]
                 radius = math.inf
+            start = gas.start_places[index]  # A12.3: the place at the start, engine axes
             places.append(midpoint)
             ranges.append(radius / diameter)
+            starts.append([x + lo for x, lo in zip(start, gas.low)])
+            misses.append(math.dist(start, disc.nominal_place(now)) / diameter)
+        turns = gas_readings.reversals(scene, gas.name)
+        returned = None
+        if turns and "return" in turns[0]:  # A12.3: the return, once the clock has passed 2T
+            turn, back = turns[0], turns[0]["return"]
+            returned = {
+                "return_s": gas.origin + turn["returns at"],
+                "held": back["held"],
+                "proven_share": back["proven"],
+                "rms_diameters": back["rms"],
+                "largest_diameters": back["largest"],
+                "meetings_per_disc_at_turn": turn["collisions"],
+            }
         found.append({
             "name": gas.name,
             "count": len(places),
             "turn_s": gas.origin + gas.reversals[0] if gas.reversals else None,
+            "return": returned,
             "low": list(gas.low),
             "size": list(gas.size),
             "diameter_m": diameter,
             "time_s": scene.time.value,
             "places_m": places,
             "range_diameters": ranges,
+            "start_places_m": starts,
+            "miss_diameters": misses,
             "proven": sum(1 for r in ranges if r < 1.0),
             "meetings_per_disc": engine.collisions_per_disc(),
         })  # fmt: skip

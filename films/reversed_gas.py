@@ -13,18 +13,20 @@ SHOTS = {
     "shots": [
         {"layout": "reversed gas", "clock": (0.0, 4e-11), "seconds": 8},  # the first turns
         {"layout": "reversed gas", "clock": (4e-11, 1e-10), "seconds": 11},  # the middle turns
-        {"layout": "reversed gas", "clock": (1e-10, 1.6e-10), "seconds": 11},  # the late turns
+        {"layout": "reversed gas", "clock": (1e-10, 1.6e-10), "seconds": 9},  # the late turns
+        {"layout": "reversed gas", "clock": (1.6e-10, 1.6e-10), "seconds": 2},  # the last returns
     ],
     "captions": [
         (0.0, "Six copies of one gas: 100 argon-like discs at 273.15 K, each place proven to a "
               "range far smaller than a disc."),  # fmt: skip
         (2.0, "The discs meet and the gas mixes. The first copy is turned round at 10 ps: every "
-              "velocity reversed."),  # fmt: skip
-        (4.4, "Turned at 10 ps, it is back at its start by 20 ps, and its discs are white again."),
-        (15.0, "Past a few meetings per disc the proof gives out: the red discs have lost their "
-               "place's proof."),  # fmt: skip
-        (23.5, "Turned at 60 ps, the copy is not back at 120 ps: its discs miss their starts by "
-               "several diameters."),  # fmt: skip
+              "velocity reversed, so it runs backwards."),  # fmt: skip
+        (4.4, "The copy turned at 10 ps is home at 20 ps: its discs are back on their rings, and "
+              "most are white again."),  # fmt: skip
+        (16.0, "The copies turned at 10 to 40 ps are home, and fewer of their discs are proven "
+               "home the later the turn."),  # fmt: skip
+        (28.5, "The copies turned at 60 and 80 ps come home only in part: a disc whose proof is "
+               "gone misses its start."),  # fmt: skip
     ],
-    "stills": [4.5, 15.0, 23.5, 29.0],
+    "stills": [4.5, 16.5, 23.0, 29.5],
 }
