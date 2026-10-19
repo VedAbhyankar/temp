@@ -8,6 +8,8 @@ from engine.tier0_kinematics_scalar.assumptions import Assumption
 _PKG = "engine.tier14e_nuclei"
 _TESTS = "tests/test_tier14e_semf.py::"
 _ALPHA = "tests/test_tier14e_alpha.py::"
+_CHAINS = "tests/test_tier14e_chains.py::"
+_SOLAR = "tests/test_tier14e_solar.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -46,6 +48,74 @@ ASSUMPTIONS = (
         [
             f"{_TESTS}test_the_formula_refuses_a_nucleus_below_a_16",
             f"{_TESTS}test_a_fit_over_a_nucleus_below_a_16_is_refused",
+        ],
+    ),
+    Assumption(
+        "A14e.4",
+        "A decay chain is linear, with distinct constants: each member decays only to the next",
+        "The members 0 to k decay in a line, each with its own constant lambda_i > 0 to the next, the parent starting at "
+        "N_0(0) and the daughters at zero (Bateman 1910). Bateman's sum needs distinct lambdas: equal ones make it "
+        "singular, and are refused by name (chains._check). Transient equilibrium needs the daughter's constant above the "
+        "parent's (chains.transient_ratio). Branches are the chain's own, taken as the table prints them. The counts N_k(t) "
+        "are expectations: each atom decays at random, so a sample of N_0(0) atoms holds a binomial count about N_k(t), the "
+        "passage from discrete atoms to a continuous population (discrete_to_continuous.md); its model error is the "
+        "relative standard deviation, at most 1 / sqrt(N_k) for a member expected to hold N_k atoms, a labelled estimate.",
+        [f"{_PKG}.chains.bateman", f"{_PKG}.chains._check", f"{_PKG}.chains.transient_ratio"],
+        [
+            f"{_CHAINS}test_equal_decay_constants_are_refused_by_name",
+            f"{_CHAINS}test_the_daughter_starts_from_nothing_and_grows_in_as_the_parent_decays",
+            f"{_CHAINS}test_the_bateman_solution_solves_the_chain_equations",
+        ],
+    ),
+    Assumption(
+        "A14e.5",
+        "The Bateman sum's rounding is reported as the sum of its terms' magnitudes times the unit roundoff",
+        "Each member's N_k(t) is a sum of exponentials whose terms may be large and cancel where the lambdas are close. "
+        "chains.rounding_estimate gives, per member, the magnitude of the sum of its terms times 2^-53, a labelled "
+        "estimate of the rounding (not a proven bound; the magnitudes are floats). The solution is checked against a "
+        "Runge-Kutta integration of the chain's equations, relative difference below 1e-12 for the radon chain over 40 days.",
+        [f"{_PKG}.chains.rounding_estimate", f"{_PKG}.chains._member"],
+        [f"{_CHAINS}test_the_bateman_solution_matches_a_runge_kutta_integration_of_the_radon_chain"],
+    ),
+    Assumption(
+        "A14e.6",
+        "The pp reactivity uses the linear astrophysical S-factor, below a Gamow peak of 30 keV",
+        "The pp reaction's S-factor is S(E) = S_0 (1 + (S'/S) E), with S_0 = (4.01 ± 0.04) × 10⁻²² keV b and "
+        "S'/S = (11.2 ± 0.1) MeV⁻¹ (Adelberger et al. 2011, Table 1 and Eq. 19). The first omitted term, (S'/S)² E², "
+        "is carried as the model error of the reactivity (+0.69 per cent at the centre's peak). The form is used only "
+        "while the Gamow peak lies below 30 keV, and a non-positive temperature is refused.",
+        [f"{_PKG}.solar.reactivity_cm3_per_s", f"{_PKG}.solar.gamow_peak_kev", f"{_PKG}.solar.kt_kev"],
+        [
+            f"{_SOLAR}test_a_nonpositive_temperature_is_refused",
+            f"{_SOLAR}test_a_centre_hot_enough_for_a_peak_above_thirty_kev_is_refused",
+        ],
+    ),
+    Assumption(
+        "A14e.7",
+        "The pp chain's energy per fusion is the net energy over two fusions, less the neutrino's share",
+        "Four protons give He-4 with two positrons and two neutrinos, 26.731 MeV net from the atomic masses. Two pp "
+        "fusions make a cycle, so each fusion releases 13.366 MeV before its neutrino; the neutrino takes between 0 and "
+        "the endpoint 0.4202 MeV, from the masses. The luminosity of the Sun's core is the integral of this rate over an "
+        "n = 3 polytrope of the Sun's mass and radius at μ = 0.6135 (Eddington's standard model): the model error is "
+        "the difference from the standard solar model's centre, which the polytrope does not reproduce.",
+        [f"{_PKG}.solar.net_energy_mev", f"{_PKG}.solar.polytrope_luminosity_w", f"{_PKG}.solar.pp_neutrino_flux_range"],
+        [
+            f"{_SOLAR}test_the_net_energy_of_the_chain_comes_from_the_atomic_masses",
+            f"{_SOLAR}test_the_eddington_centre_shines_below_the_sun_and_the_disagreement_is_a_statement",
+            f"{_SOLAR}test_the_luminosity_constraint_gives_the_pp_flux_range_of_the_photon_power",
+        ],
+    ),
+    Assumption(
+        "A14e.8",
+        "The luminosity constraint's pp flux range is rectangular, and it combines with a measurement in quadrature",
+        "The pp flux the photon power requires is known only to lie between 6.36 and 6.56 × 10¹⁰ cm⁻² s⁻¹, so it is "
+        "treated as a rectangular distribution: its standard uncertainty is half the width over √3 (JCGM 100:2008, "
+        "4.3.7), and the midpoint is the prediction. The prediction and a measured flux are treated as independent and "
+        "their standard uncertainties add in quadrature (JCGM 100:2008, 5.1.2). The first omitted term is the model "
+        "error of A14e.7, carried beside the range, outside it.",
+        [f"{_PKG}.solar.pp_neutrino_flux_range"],
+        [
+            "tests/test_tier14e_solar_presets.py::test_the_luminosity_range_is_rectangular_and_combined_in_quadrature",
         ],
     ),
 )

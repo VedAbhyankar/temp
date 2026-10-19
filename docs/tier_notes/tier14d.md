@@ -148,6 +148,15 @@ chapter IV, table of ω_n (book; not checked against a catalogue). Bond, H. E. e
 (Crossref 10.3847/1538-4357/aa6af8; arXiv:1703.10625). Fermi (1926) and Dirac (1926), on the statistics of electrons,
 and Lane (1870) and Emden (1907), on the polytrope, are cited by their titles and not checked against Crossref.
 
+## Re-openings (owner ruling note 125)
+
+1. Saha's equation (S), the partition function's cut (A19.3) and the neutral fraction (N) moved here from
+   `engine/tier19_stars/saha.py` in a logged re-opening of this tier. Tier 19 imports them from here, and Tier 18c will. The
+   A19.3 entry moved with its id and its checks; its paths now name `engine.tier14d_statistics.saha`, and its tests stay
+   in `tests/test_tier19_saha.py`.
+2. The Balmer functions (Boltzmann's n = 2 share, the Balmer share and its peak) and Payne's abundances, which came with
+   the move, return to Tier 19 (its re-opening 2): they are a star's, and this tier keeps the law alone.
+
 ## Assumptions
 
 A14d.2: zero-temperature degenerate electrons, the ions supplying the mass. The check is on the line of
@@ -174,3 +183,75 @@ The spec's Literature Map has no entry for quantum statistics, so the lecture ci
 [The black body at FIRAS's temperature](preset:BLACK_BODY_FIRAS) runs Planck's spectrum at 2.72548 K beside Rayleigh and Jeans's line: the peak at 160.229 GHz, with its range, and the total energy density 4.1747 × 10⁻¹⁴ J/m³, with its range. Its numbers are in its explainer.
 
 [Sirius B held up by degenerate electrons](preset:SIRIUS_B_DEGENERATE) sets the classical gas at 10⁷ K, 115 times too weak, beside the degenerate pressure, 0.938 of the demand by the exact P(x). It shows Chandrasekhar's limit, 1.456 solar masses, the mass lying 39.8 σ below it, and the non-relativistic radius, 1.567 times the measured one, with no verdict (the expansion has broken down). Its numbers are in its explainer.
+
+## Slice 7 (14d.2): Bose–Einstein condensation of atoms
+
+Photons are not conserved, so their chemical potential is zero (A14d.1). Atoms are conserved. In a box of volume V,
+with n the number density and λ_T = h / √(2π m k T), the mean occupations of the free states must add to N:
+
+  n λ_T³ = g_{3/2}(z),   g_{3/2}(z) = Σ_{k≥1} z^k / k^{3/2},   z = e^{μ/kT}.
+
+Since g_{3/2}(1) = ζ(3/2), the excited states at μ ≤ 0 hold at most ζ(3/2) per cell of λ_T³. Above that density the
+counting has no root (the trigger, `tests/test_tier14d_condensation.py`), and the rest of the atoms form the
+condensate in the ground state. The critical temperature is where n λ_T³ = ζ(3/2):
+
+  k T_c = (2π ħ² / m) (n / ζ(3/2))^{2/3},   N_0/N = 1 − (T/T_c)^{3/2} below T_c.
+
+In an isotropic harmonic trap of mean angular frequency ω̄ the density of states is E²/(2(ħω̄)³), and the excited
+atoms at μ = 0 number (kT/ħω̄)³ ζ(3). Hence
+
+  k T_c = ħω̄ (N/ζ(3))^{1/3},   N_0/N = 1 − (T/T_c)³ below T_c.
+
+Both critical temperatures are computed from the zeta enclosures of `engine/tier14d_statistics/zeta.py`. ζ(3/2) lies in
+[2.6123753328, 2.6123753645] (width 3.2 × 10⁻⁸, 1e5 terms; the integral-test tail bounds the rest), and ζ(3) in
+[1.2020569027, 1.2020569037] (width 1.0 × 10⁻⁹, 1e3 terms). The rounding of the partial sum is bounded by (N+3)u(1.01)
+relative, u = 2⁻⁵³, and the tails by 4u each, outward.
+
+The numbers, as computed: For ⁸⁷Rb (mass 86.909180529(6) u, read from the AME 2020 row of the saved table, with 3σ carried) at
+n = 10²⁰ m⁻³, T_c = 398.33069 nK, with range 398.330689 to 398.330694 nK (width 1 × 10⁻⁸ relative). At half T_c the box's condensate
+fraction is 0.6464466094 (range 0.6464466073 to 0.6464466116). For 10⁵ atoms at ω̄ = 2π × 100 Hz, T_c = 209.5 nK, and
+the trap fraction at T = T_c/2 is 0.875 exactly. The ratio ħω̄/kT_c is 0.0225 there, below the derived bound of A14d.4.
+
+Not yet: The Anderson et al. 1995 comparison (⁸⁷Rb, T_c near 170 nK, Science 269, 198, DOI 10.1126/science.269.5221.198):
+its figures are to read from the paper, and no record holds them, so the comparison waits for the next sprint. The
+finite-size shift of T_c in a trap (the next order, of order N^(-2/3) ln N, estimated, with its coefficient to read from Ketterle and van Druten 1996,
+Phys. Rev. A 54, 656). Davis et al. 1995 (sodium) also to read. The Bose function above z = 0.99. The Scene, presets
+and the explainers.
+
+Sources: Einstein, Sitzungsberichte der Preussischen Akademie, 1924 and 1925; Bose, Z. Phys. 26, 178 (1924); Pathria
+and Beale, Statistical Mechanics, 3rd ed., section 7.2 (the box and the trap); Maclaurin's integral test (Treatise
+of Fluxions, 1742), used for the tails of zeta.py.
+
+### Slice 7, second sprint: the trap's finite-size shift and the derived bound
+
+The trap's leading-order T_c has a model error, the first correction of its level sum. Expanding
+N_ex(t) = Σ_{n≥1} (n+1)(n+2)/2 / (e^{n/t} − 1) for large t = kT/ħω̄ gives ζ(3) t³ + (3/2) ζ(2) t² + O(t ln t). Solving
+N = N_ex(t_c) to first order in the second term yields
+
+  ΔT_c / T_c = −(ζ(2) / (2 ζ(3)^{2/3})) N^{−1/3} = −0.727504 N^{−1/3}  (Grossmann and Holthaus 1995; Dalfovo et al. 1999,
+  eq. 21, to read),
+
+which is the carried model error (`trap_model_error`, with its range from the two enclosures). The first omitted term
+of N_ex is relatively (3ζ(2)/(2ζ(3))) ħω̄/kT, so the expansion breaks down where ħω̄/kT_c reaches 2ζ(3)/(3ζ(2)) = 0.4872;
+A14d.4 refuses at that derived bound and at no other.
+
+The exact discrete sum, solved by bisection (`critical_temperature_trap_discrete`), gives at N = 10⁵ and 100 Hz:
+T_c(leading) = 209.5066 nK, the model error 3.2837 nK, and T_c(discrete) = 206.1672 nK. The discrete shift is
+−3.3394 nK, so the next order is 0.0557 nK, about 1.7 per cent of the shift, which the test checks against the carried
+error. At N = 11 the leading-order ratio is 0.478, the last admitted size.
+
+Anderson et al. 1995 remains to read: the Science page returned HTTP 403 to the reader, so no figure from it is recorded.
+
+### Slice 7, third sprint: the presets of the Bose gas
+
+Two calculator presets, in the pattern of Tier 14d's first two (one body at rest, a one-second horizon, the numbers from the
+closed forms), are registered in `simulation/presets/tier14d_statistics.py`. Their explainers are
+`BOSE_CONDENSATE_RB87_BOX` (a box of 87Rb through T_c, its condensate fraction at four temperatures, with the mass from the
+AME 2020 row) and `BOSE_TRAP_FINITE_SIZE` (100000 atoms in a 100 Hz trap: the leading T_c, its model error, the exact level
+sum, and the fractions). Each number in an explainer is the engine's, and the tests recompute them.
+
+The historical apparatus, Anderson et al. (1995), is not yet a preset. Its atom number, trap frequencies and T_c are to read
+from the paper or from an account of its run. The Cornell and Wieman lecture (Rev. Mod. Phys. 74, 875, 2002) and the Ketterle
+lecture were sought, and neither was reached through the open sources of this session.
+
+The two presets are [the box of 87Rb through its condensation](preset:BOSE_CONDENSATE_RB87_BOX), with its condensate fraction at four temperatures, and [a trap of 100000 atoms and the shift its size makes](preset:BOSE_TRAP_FINITE_SIZE), with the leading order, its model error and the exact level sum.

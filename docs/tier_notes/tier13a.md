@@ -473,3 +473,5 @@ the JSTOR page of Sutera and Skalak an error, both on 2026-10-19. Their tables o
 in `docs/sources/TO_READ.md`; until they are read, the historical apparatus is not a preset and no figure of theirs
 enters a comparison. The Hagen–Poiseuille law itself (Q = π a⁴ Δp/(8 μ L)) is the closed form both experiments are read against; it is a
 model, and it is not checked here.
+
+The presets of this tier that the sections above do not link, each a world to run: [Poiseuille flow in a channel with an inflow and an outflow](preset:CHANNEL_POISEUILLE); [The channel on 4 places across](preset:CHANNEL_POISEUILLE_COARSE); [The channel on 16 places across](preset:CHANNEL_POISEUILLE_FINE).

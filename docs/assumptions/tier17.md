@@ -8,3 +8,6 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A17b.1 | 17b | engine | The QED series is mass-independent and stops at its known order | - |
 | A17c.1 | 17c | engine | Equilibrium sampling of finite lattices, with Metropolis detailed balance | - |
 | A17d.1 | 17d | engine | The Z's widths and the W mass are tree level, with the QCD factor on quarks | - |
+| A17d.8 | 17d | engine | Vacuum oscillation between two mass states of one momentum, ultra-relativistic: P = sin²2θ sin²(K Δm² L/E) | - |
+| A17d.9 | 17d | engine | Two flavours at a point: the far hall's survival is evaluated at (L, E), without the spectrum or the solar term | - |
+| A17d.10 | 17d | engine | The inputs: Daya Bay's rate-only sin²2θ₁₃ in a three-neutrino framework, and vacuum propagation | - |

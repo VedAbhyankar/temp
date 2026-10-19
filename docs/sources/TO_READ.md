@@ -582,6 +582,33 @@ Written 2026-10-19. Still to read:
 | Okun's argument for the rest mass, at first hand | L. B. Okun, *Physics Today* 42, no. 6 (1989), 31–36 | cited for its thesis |
 | FitzGerald's contraction (1889) and Lorentz's (1892) | G. F. FitzGerald, *Science* 13 (1889), 390; H. A. Lorentz, *Verslagen* 1 (1892), 74 | named in Chapter 23 without citation |
 | The page of Alväger et al. that holds the speed of the pions' gamma rays | T. Alväger et al., *Physics Letters* 12 (1964), 260–262 | Chapter 23 cites p. 260, the record p. 261 |
+| 14e.3 Borexino's pp flux, (6.6 ± 0.7) × 10¹⁰ cm⁻² s⁻¹, and its stat and syst split | Borexino Collaboration, *Nature* 512, 383 (2014), doi:10.1038/nature13702 | UNVERIFIED: read from a 2015 slide summary; nature.com redirected to a login on 2026-10-19 |
+
+## Tier 19.2 (`docs/tier_notes/tier19.md`, section 19.2; slice 6 of `docs/plans/phase_a_rest.md`)
+
+Traced on 2026-10-19 by a PDF text extraction in the build. A source listed here is not cited for a figure in the
+code's docstrings beyond the name and the page to read.
+
+| Source | What it would support | State |
+|---|---|---|
+| A. S. Eddington, *The Internal Constitution of the Stars* (1926), the standard model and Eddington's quartic (1 − β)/β⁴ ∝ μ⁴M² | the luminosity L = (1 − β) L_Edd and the form of the quartic that gives a(β) = (4 − β)/(4 − 3β) (`main_sequence.py`, A19.5) | to read: the book's chapter and page, and the constant C it gives |
+| R. Kippenhahn, A. Weigert and A. Weiss, *Stellar Structure and Evolution* (2nd ed., 2012), the main-sequence lifetime and the radiative homology | the burnt fraction f = 0.10 in [0.07, 0.12] (A19.4), and the Kramers homology L ∝ T^7.5 R/ρ² (A19.6) | to read: the chapters and pages |
+| H. A. Kramers (1923), the free-free opacity κ ∝ ρT^−3.5 | Kramers's law itself, the exponent 3.5 used in A19.6 | to read: *Phil. Mag.* series, the page |
+| G. Torres, J. Andersen and A. Giménez, *Astron. Astrophys. Rev.* 18, 67 (2010), arXiv:0908.2624, Table 1 | a dozen main-sequence binaries' masses and luminosities, and the slope of log L against log M, the comparison with a(β) and the Kramers exponent | to read: the table cannot be decoded from the arXiv PDF in this build (its fonts are embedded with custom glyph codes); the owner may place a scan or the journal's PDF beside this file |
+| P. Demircan and L. Kahraman (1991), the main-sequence mass–radius law R ∝ M^0.8 | the labelled estimate ν = 0.8 of A19.6 | to read: the paper's fit and its σ |
+
+
+## Tier 14c, slice 12 (the GHZ family, `simulation/presets/tier14c.py`)
+
+Not opened in the sprint that built the family; cited nowhere in the code as read. The identifiers are as found; an
+arXiv identifier was not found for any of the three. (The earlier note's quant-ph/0003022 is a different paper, by
+Deutsch, Brennen and Jessen on neutral atoms, and is not the Pan et al. paper.)
+
+| Source | Identifier | What it would support | State |
+|---|---|---|---|
+| J.-W. Pan, D. Bouwmeester, M. Daniell, H. Weinfurter and A. Zeilinger, "Experimental test of quantum nonlocality in three-photon Greenberger–Horne–Zeilinger entanglement", *Nature* 403, 515–519 (2000) | DOI 10.1038/35000514 (from a search result listing the Nature page and the ADS bibcode 2000Natur.403..515P); the Nature page redirects to a sign-in, so it was not opened | the measured fractions of the four GHZ settings and the local-realist bound they are compared with: the record for `GHZ_FOUR_SETTINGS`, with its σ, beside the ideal values 1, −1, −1, −1 and M = 4 | to read |
+| D. M. Greenberger, M. A. Horne, A. Shimony and A. Zeilinger, "Bell's theorem without inequalities", *Am. J. Phys.* 58, 1131 (1990) | identifier not searched | the GHZ argument itself: the four products in a single run of each setting, the contradiction with local realism, and the sign of XXX (the basis of `GHZ_FOUR_SETTINGS` and of the trigger tests of `tests/test_tier14c_ghz.py`) | to read |
+| N. D. Mermin, "Quantum mysteries revisited", *Am. J. Phys.* 58, 731 (1990); and *Physics Today* 43(6), 9 (1990), whose title is not checked | identifiers not searched | Mermin's sum M = XXX − XYY − YXY − YYX, its quantum value 4 and its local bound 2 (the basis of `GHZ_LOCAL_BREAKDOWN` and of `local_mermin_bound`) | to read |
 
 ## Tier 16c (docs/tier_notes/tier16c.md: the Thomas precession and the spin-orbit term with the Thomas half)
 

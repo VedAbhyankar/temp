@@ -210,3 +210,5 @@ The sources below are the ones the tier cites. Each is marked with its status. C
 - Klein, O. (1929), "Die Reflexion von Elektronen an einem Potentialsprung nach der relativistischen Dynamik von Dirac", Zeitschrift für Physik 53, 157–165, doi:10.1007/BF01339716. Crossref confirms the record. It is the source of the Klein step section above.
 
 The spec's Literature Map entry for Tier 16a was not found in the repository copy of the Tiered Build Specification, so the course, instructor and lecture references that CLAUDE.md rule 7 asks for are not yet given. The sources above follow the sprint brief.
+
+The presets of this tier that the sections above do not link, each a world to run: [A Dirac packet trembles at two mc squared over hbar](preset:ZITTERBEWEGUNG); [Klein's step: an electron leaks through a barrier higher than its energy](preset:KLEIN_STEP_1929); [Klein's step against its height: the reflection never goes to zero](preset:KLEIN_STEP_SWEEP); [A Klein-Gordon field on a grid: the group velocity fails at k dx near 1](preset:KLEIN_GORDON_LATTICE); [A Dirac particle of the muon's mass trembles 207 times faster and 207 times less](preset:MUON_ZITTERBEWEGUNG).

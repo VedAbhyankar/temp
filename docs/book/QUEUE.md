@@ -7,6 +7,14 @@ first task, in the order listed, whose predecessors are done. The front's review
 
 A task done is struck from here in the commit that pushes it, with its branch and hash.
 
+Every task, in every stage, carries the thread from discrete to continuous (owner item 86,
+`docs/plans/discrete_to_continuous.md`, section 4). Wherever the argument passes from a discrete description to a
+continuous one, in the mathematics (sums to integrals, steps to flows, differences to derivatives, the float to the
+real) or in the physics (bodies to densities, carriers to currents, molecules to a fluid, masses to a string, a
+lattice to a field), the text motivates the passage: why the continuous picture is wanted, the theorem or model that
+licenses it with its criterion and its error, and the evidence that the discrete picture is the true one where it is.
+The stage-2 revision checks every chapter for it.
+
 ## Stage 0. Written, waiting for the merge (review lane)
 
 | Stretch | Branch | Head |
@@ -26,7 +34,7 @@ A task done is struck from here in the commit that pushes it, with its branch an
 | ~~G3. 16, Hamilton, phase space and chaos~~ | G2 | done: `book/ch16` at 4c28a721 |
 | ~~G3a. The typed figures of Chapters 25 and 26 (listed in merge f37eb924's message) and of the "In the simulation" blocks of Chapters 23 and 30, read through `{{eval}}` (the review lane, 2026-10-19)~~ | 23, 25, 26, 30 | done: `book/typed-figures` at 93e9ab64, with Chapter 16's Shinbrot comparison in both uncertainties |
 | ~~G3b. The dossiers of Chapters 25, 26 and 30 (the review lane, 2026-10-19)~~ | 25, 26, 30 | done: `book/dossiers-25-26-30` at 45e85bd0, stacked on `book/typed-figures` |
-| G4. Interlude D, the geometry of numerical integration | G3 | |
+| ~~G4. Interlude D, the geometry of numerical integration~~ | G3 | done: `book/interlude-d` (the exponential estimate's proof and three sources left Untraced in its dossier) |
 | G5. 18, induction | 17 | the Tier 11b presets on `main` |
 | G6. Interlude C, solving many contacts at once | 12 | |
 | G7. 27, light past the Sun | 26 | |

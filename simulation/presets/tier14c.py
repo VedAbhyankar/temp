@@ -28,6 +28,24 @@ Z = Vector3(Quantity(0.0), Quantity(0.0), Quantity(1.0))
 # readout, a model whose error for Hensen's apparatus is not carried (docs/rigor/tier14c_audit.md, D12, open).
 TWO_ROOT_TWO = decimal("2", DIMENSIONLESS) * sqrt(decimal("2", DIMENSIONLESS))
 HENSEN = "CHSH S, electron spins 1.3 km apart (Hensen et al., 2015)"
+GHZ_SEED = 1989  # the year of Greenberger, Horne, Shimony and Zeilinger's GHZ argument (to read)
+GHZ_LOCAL_SEED = 1990  # the year of Mermin's sum (to read)
+TRIPLES = 4000
+TRIPLE_BATCH = 100  # 40 steps
+
+
+def ghz_four_settings(scene):
+    """Three spins in the GHZ state, each triple measured in one of the four settings, run by run."""
+    scene.set_step_size(STEP)
+    scene.add_ghz_triples("ghz", n_triples=TRIPLES, seed=GHZ_SEED, model="ghz", batch=TRIPLE_BATCH)
+    scene.stop_at_time(decimal("0.04", SECOND))
+
+
+def ghz_local_breakdown(scene):
+    """Each triple carries one of the 64 local assignments: none matches all four quantum products."""
+    scene.set_step_size(STEP)
+    scene.add_ghz_triples("local", n_triples=TRIPLES, seed=GHZ_LOCAL_SEED, model="local", batch=TRIPLE_BATCH)
+    scene.stop_at_time(decimal("0.04", SECOND))
 
 
 def stern_gerlach_silver(scene):
@@ -88,5 +106,23 @@ TIER14C_PRESETS = [
         view="systems",
         tier="14c",
         evidence=_bell_evidence,
+    ),
+    Preset(
+        "GHZ_FOUR_SETTINGS",
+        "Three spins in the GHZ state, four settings run by run",
+        "4000 GHZ triples, each measured in XXX, XYY, YXY or YYX: the products approach their quantum values.",
+        ghz_four_settings,
+        focus=None,
+        view="systems",
+        tier="14c",
+    ),
+    Preset(
+        "GHZ_LOCAL_BREAKDOWN",
+        "The breakdown: 64 local assignments against the four products",
+        "4000 triples each carrying a local assignment of +1 and -1: none matches all four products.",
+        ghz_local_breakdown,
+        focus=None,
+        view="systems",
+        tier="14c",
     ),
 ]

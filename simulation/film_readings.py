@@ -355,3 +355,67 @@ def slinky_frame(scene, most=HISTORY):
         "history": history,
         "bottom_watch": watch_fired,
     }  # fmt: skip
+
+
+def _arrival(scene, body_id, index):
+    """The first moment the scene's position watch number `index` on the body is noticed, with
+    the window proven to hold it: None where it has not fired (the watches in scene order)."""
+    watches = [w for w in scene.watches()
+               if w.kind == "position" and w.object_ids and w.object_ids[0] == body_id]
+    if len(watches) <= index:
+        return None
+    found = scene.occurrences(watches[index])
+    if not found:
+        return None
+    window = found[0].window
+    return {"noticed_s": float(found[0].noticed.value),
+            "window_s": None if window is None else [float(window.value - window.radius),
+                                                     float(window.value + window.radius)]}
+
+
+def hanging_weight_frame(scene):
+    """What the film of the slinky with a weight at its end reads: the formulas of
+    engine/tier9_oscillation/falling_slinky.py with the model slinky's record (A9.29 to A9.31),
+    beside the scene's own watches: the weight's first 1 mm (its start to fall), the weight's
+    landing on the floor 1 m below, the rigid twin's landing, and the ceiling's and floor's
+    heights. Plain floats in SI units; nothing here steps the scene."""
+    from engine.tier0_kinematics_scalar.quantity import METRE, decimal
+    from engine.tier2_dynamics.units import KILOGRAM
+    from engine.tier9_oscillation import falling_slinky as law
+    from engine.tier9_oscillation.units import STIFFNESS
+
+    frame = slinky_frame(scene)
+    coils = sorted((obj for obj in scene.objects() if obj.name.startswith("Slinky ")),
+                   key=lambda obj: int(obj.name.split()[-1]))  # fmt: skip
+    weight_id = coils[-1].id
+    twin = [obj for obj in scene.objects() if obj.name == "Rigid bottom"]
+    mass = decimal(repr(law.MODEL_MASS), KILOGRAM)
+    weight = decimal(repr(law.MODEL_WEIGHT), KILOGRAM)
+    stiffness = decimal(repr(law.MODEL_STIFFNESS), STIFFNESS)
+    drop = decimal(repr(law.MODEL_DROP), METRE)
+    t_c = law.collapse_time(mass, weight, stiffness)
+    landing = law.landing_time(t_c, drop)
+    instant = law.instant_landing_time(drop)
+    start = frame["starts_m"][-1]
+    n = len(coils)
+    collapse, landed = law.chain_model_error(mass, weight, stiffness, n, drop)  # derived (A9.29)
+    lag = law.watch_lag(mass, weight, stiffness)
+    model_error = {
+        "collapse_error_s": [collapse.value, collapse.radius],
+        "landing_error_s": [landed.value, landed.radius],
+        "watch_lag_s": lag.value,
+    }
+    return {
+        "coils": len(coils),
+        "model_error": model_error,
+        "formula": {"t_c_s": t_c.value, "t_c_radius_s": t_c.radius,
+                    "landing_s": landing.value, "twin_landing_s": instant.value},
+        "run": {"weight_moves": _arrival(scene, weight_id, 0),
+                "weight_lands": _arrival(scene, weight_id, 1),
+                "twin_lands": None if not twin else _arrival(scene, twin[0].id, 0)},
+        "ceiling_m": law.MODEL_CEILING,
+        "start_m": start,
+        "floor_m": start - law.MODEL_DROP,
+        "mass_kg": law.MODEL_MASS,
+        "weight_kg": law.MODEL_WEIGHT,
+    }
