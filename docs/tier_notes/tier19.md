@@ -332,3 +332,23 @@ the engine.
   Physics 93, 025010, for χ and the electron and proton masses (`engine/tier19_stars/saha.py`).
 - The Sun's luminosity, 3.828 × 10²⁶ W, and the 100 solar-mass luminosity of 10⁶ L_sun are as stated in
   `engine/tier19_stars/units.py` and the preset explainer; the latter is illustrative and unsourced.
+
+## 19.2 The main sequence's lifetime and mass scaling (slice 6)
+
+The polytrope of 19.1 has no source of energy. Two things are added on the pp chain of Tier 14e.3 and on Eddington's
+standard model. The lifetime is t = f eps M c² / L, with eps = NET_MEV / (4 m_p c²) = 0.0071224 from the pp chain's net
+energy (A14e.7) and the burnt fraction f in [0.07, 0.12] (A19.4, a labelled estimate; Kippenhahn, Weigert and Weiss 2012,
+the main-sequence chapter, to read). For the Sun this gives 7.4 to 12.6 Gyr at the present luminosity.
+
+The mass scaling is a(beta) = (4 - beta)/(4 - 3 beta), derived in `engine/tier19_stars/main_sequence.py` from L = (1 -
+beta) L_Edd and Eddington's quartic (1 - beta)/beta^4 proportional to mu^4 M^2 (A19.5). The exponent runs from 1 in the
+radiation limit to 3 in the gas limit; for the Sun 1 - beta is 2.6e-5 and a = 2.9998, so a solar-type star's luminosity
+goes as M cubed in this model.
+
+Not in this slice: the Kramers opacity's exponent (the radiative homology's radius dependence is not closed here); the
+comparison with the binaries of Torres, Andersen and Gimenez (2010), whose masses and luminosities are to read; the Sun's
+past luminosity in the lifetime.
+
+Literature: Eddington, The Internal Constitution of the Stars (1926), the standard model; Kippenhahn, Weigert and Weiss,
+Stellar Structure and Evolution (2012), the main-sequence lifetime (to read); Torres, Andersen and Giménez, Astronomy and
+Astrophysics Review 18, 67 (2010), the mass–luminosity data (to read).
