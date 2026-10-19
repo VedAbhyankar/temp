@@ -148,3 +148,49 @@ def test_the_two_presets_are_linked_from_the_tier_note_and_their_dataset_is_the_
     assert "(preset:BLACK_BODY_FIRAS)" in note
     assert "(preset:SIRIUS_B_DEGENERATE)" in note
     assert find("SIRIUS B").measurements["radius"].value.value == 0.008098
+
+
+BOSE_KEYS = ("BOSE_CONDENSATE_RB87_BOX", "BOSE_TRAP_FINITE_SIZE")
+
+
+def test_the_bose_presets_are_registered_and_hold_one_body_at_rest():
+    for key in BOSE_KEYS:
+        preset = presets.find_preset(key)
+        assert preset in tier14d.TIER14D_PRESETS
+        assert preset.tier == "14d"
+        scene = presets.load(preset)
+        [body] = scene.objects()
+        assert scene.reading(body.id).v.value == 0.0
+
+
+def test_the_bose_explainers_have_the_seven_sections_in_order():
+    for key in BOSE_KEYS:
+        text = presets.find_preset(key).explainer
+        positions = [text.index(section) for section in SECTIONS]
+        assert positions == sorted(positions)
+
+
+def test_the_box_explainer_quotes_the_engine_s_mass_critical_temperature_range_and_fractions():
+    from engine.tier11a_charge.units import ATOMIC_MASS_UNIT
+    from engine.tier14d_statistics.condensation import condensate_fraction_box
+
+    text = presets.find_preset("BOSE_CONDENSATE_RB87_BOX").explainer
+    mass_u = tier14d.rb87_atomic_mass().value / ATOMIC_MASS_UNIT.value
+    assert f"{mass_u:.9f} u" in text  # 86.909180529 u, the AME 2020 row
+    tc = tier14d.box_critical_temperature()
+    assert f"{tc.value * 1e9:.2f} nK" in text  # 398.33 nK
+    assert f"{tc.lower * 1e9:.6f} to {tc.upper * 1e9:.6f} nK" in text
+    for x in (0.25, 0.5, 0.75, 0.9):
+        assert f"{condensate_fraction_box(x * tc.value, tc).value:.10f}" in text
+
+
+def test_the_trap_explainer_quotes_the_leading_order_the_model_error_and_the_exact_level_sum():
+    text = presets.find_preset("BOSE_TRAP_FINITE_SIZE").explainer
+    t0 = tier14d.trap_critical_temperature()
+    error = tier14d.trap_finite_size_error()
+    discrete = tier14d.trap_discrete_critical_temperature()
+    assert f"{t0.value * 1e9:.4f} nK" in text  # 209.5066 nK
+    assert f"{error.value * 1e9:.4f} nK" in text  # 3.2837 nK
+    assert f"{discrete * 1e9:.4f} nK" in text  # 206.1672 nK
+    assert "0.727504" in text  # zeta(2) / (2 zeta(3)^(2/3))
+    assert abs(discrete - (t0.value - error.value)) < error.value  # the next order lies inside the carried error
