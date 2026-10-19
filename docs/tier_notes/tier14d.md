@@ -232,3 +232,15 @@ T_c(leading) = 209.5066 nK, the model error 3.2837 nK, and T_c(discrete) = 206.1
 error. At N = 11 the leading-order ratio is 0.478, the last admitted size.
 
 Anderson et al. 1995 remains to read: the Science page returned HTTP 403 to the reader, so no figure from it is recorded.
+
+### Slice 7, third sprint: the presets of the Bose gas
+
+Two calculator presets, in the pattern of Tier 14d's first two (one body at rest, a one-second horizon, the numbers from the
+closed forms), are registered in `simulation/presets/tier14d_statistics.py`. Their explainers are
+`BOSE_CONDENSATE_RB87_BOX` (a box of 87Rb through T_c, its condensate fraction at four temperatures, with the mass from the
+AME 2020 row) and `BOSE_TRAP_FINITE_SIZE` (100000 atoms in a 100 Hz trap: the leading T_c, its model error, the exact level
+sum, and the fractions). Each number in an explainer is the engine's, and the tests recompute them.
+
+The historical apparatus, Anderson et al. (1995), is not yet a preset. Its atom number, trap frequencies and T_c are to read
+from the paper or from an account of its run. The Cornell and Wieman lecture (Rev. Mod. Phys. 74, 875, 2002) and the Ketterle
+lecture were sought, and neither was reached through the open sources of this session.
