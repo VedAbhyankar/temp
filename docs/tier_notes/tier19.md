@@ -337,7 +337,7 @@ the engine.
 
 The polytrope of 19.1 has no source of energy. Two things are added on the pp chain of Tier 14e.3 and on Eddington's
 standard model. The lifetime is t = f eps M c² / L, with eps = NET_MEV / (4 m_p c²) = 0.0071224 from the pp chain's net
-energy (A14e.7) and the burnt fraction f in [0.07, 0.12] (A19.4, a labelled estimate; Kippenhahn, Weigert and Weiss 2012,
+energy (A14e.7) and the burnt fraction f in [0.07, 0.12], the burnt hydrogen's share of the star's mass (A19.4, a labelled estimate; Kippenhahn, Weigert and Weiss 2012,
 the main-sequence chapter, to read). For the Sun this gives 7.4 to 12.6 Gyr at the present luminosity.
 
 The mass scaling is a(beta) = (4 - beta)/(4 - 3 beta), derived in `engine/tier19_stars/main_sequence.py` from L = (1 -
@@ -360,6 +360,7 @@ The homology of an ideal gas in hydrostatic equilibrium has T ∝ μM/R and ρ �
 fixed composition (`kramers_luminosity_scaling`). A mass–radius law R ∝ M^ν (A19.6, ν = 0.8 as a labelled estimate, to
 read) makes the exponent 5.5 − ν/2 = 5.1.
 
-The solar-mass star lies between the two opacities: electron scattering gives 3.0 (A19.5), Kramers gives 5.1. The labelled
-estimate is their midpoint, 4.05, with a half width of 1.05. It is a midpoint of two model exponents; it is no measurement;
-the comparison with the binaries of Torres, Andersen and Giménez (2010) waits for their Table 1, which is to read.
+The two opacity laws give two exponents at a solar mass: electron scattering gives 3.0 (A19.5), Kramers gives 5.1
+(`solar_mass_exponent_bracket`). A real star's radiative zone has a mixed opacity, and its exponent is labelled as lying in
+the bracket [3.0, 5.1], a heuristic and no proof. No point inside the bracket is preferred: an average of the two laws'
+exponents is no model of a mixed opacity, so none is quoted. The bracket is no measurement, and the comparison with the binaries of Torres, Andersen and Giménez (2010) waits for their Table 1, which is to read.

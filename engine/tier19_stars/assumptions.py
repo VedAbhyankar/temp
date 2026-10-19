@@ -54,9 +54,9 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A19.4",
-        "A solar-type star burns a tenth of its hydrogen on the main sequence, within [0.07, 0.12]",
-        "The main-sequence lifetime t = f eps M c^2 / L takes the burnt fraction f of the star's hydrogen from the labelled "
-        "range [0.07, 0.12], centred at 0.10 (a labelled estimate: the Sun burns about a tenth of its hydrogen on the main "
+        "A solar-type star burns hydrogen amounting to a tenth of its mass on the main sequence, within [0.07, 0.12]",
+        "The main-sequence lifetime t = f eps M c^2 / L takes the burnt fraction f, the burnt hydrogen's share of the star's mass, from the labelled "
+        "range [0.07, 0.12], centred at 0.10 (a labelled estimate: the Sun burns hydrogen amounting to about a tenth of its mass on the main "
         "sequence; Kippenhahn, Weigert and Weiss 2012, chapter on the main sequence, to read). The energy per unit rest "
         "energy, eps = NET_MEV / (4 m_p c^2) = 0.0071224, is the pp chain's net energy from the atomic masses (A14e.7). "
         "The lifetime's range from f is 7.4 to 12.6 Gyr at the solar luminosity; the Sun's luminosity was lower when young "
@@ -96,7 +96,7 @@ ASSUMPTIONS = (
         "The check refuses a mass-radius exponent outside [0, 1], on its line. The model error is the departure of the real "
         "solar opacity from Kramers's law (not read), which the exponent does not carry.",
         [f"{_PKG}.main_sequence.kramers_mass_exponent", f"{_PKG}.main_sequence.kramers_luminosity_scaling",
-         f"{_PKG}.main_sequence.solar_mass_exponent_estimate"],
+         f"{_PKG}.main_sequence.solar_mass_exponent_bracket"],
         [
             "tests/test_tier19_main_sequence.py::test_kramers_luminosity_at_a_fixed_radius_goes_as_the_mass_to_the_five_and_a_half",
             "tests/test_tier19_main_sequence.py::test_the_kramers_homology_power_law_gives_m_to_the_five_and_a_half_and_r_to_the_minus_a_half",

@@ -6,12 +6,13 @@ NET_MEV = 26.731 MeV (Tier 14e, A14e.7). The fraction of a proton's rest energy 
 
     eps = NET_MEV / (4 m_p c^2) = 0.0071224.
 
-A star of mass M that burns the fraction f of its hydrogen releases E = f eps M c^2 and shines at the luminosity L for
+A star of mass M whose burnt hydrogen is the fraction f of its whole mass (the core's hydrogen, turned to helium)
+releases E = f eps M c^2 and shines at the luminosity L for
 
     t = f eps M c^2 / L,
 
 so t is proportional to M and inversely proportional to L. The burnt fraction f lies in [0.07, 0.12] (A19.4): a labelled
-estimate that the Sun burns about a tenth of its hydrogen on the main sequence (Kippenhahn, Weigert and Weiss 2012,
+estimate that the Sun burns hydrogen amounting to about a tenth of its mass on the main sequence (Kippenhahn, Weigert and Weiss 2012,
 chapter on the main sequence, to read). The model error is that range, carried beside the lifetime; the Sun's luminosity
 was lower when it was young (to read), which this present-luminosity lifetime does not include.
 
@@ -117,13 +118,13 @@ def kramers_mass_exponent(mass_radius_exponent=MASS_RADIUS_EXPONENT):
     return 5.5 - 0.5 * mass_radius_exponent
 
 
-def solar_mass_exponent_estimate():
-    """(centre, half width) of the exponent of L in M for a solar-mass star between the two opacities (A19.6).
+def solar_mass_exponent_bracket():
+    """(low, high): the exponent of L in M of the two opacity laws at a solar mass, electron scattering and Kramers
+    (A19.5, A19.6).
 
-    The lower end is electron scattering at the solar gas share (homology_exponent of beta_from_luminosity), the upper
-    end is Kramers's exponent at the central mass-radius law. The centre and half width are a labelled estimate: the
-    midpoint of two model exponents; it is no measurement."""
+    The low end is electron scattering at the solar gas share (homology_exponent of beta_from_luminosity), the high end
+    Kramers's exponent at the mass-radius law nu = 0.8. A real star's radiative zone has a mixed opacity, and its
+    exponent is labelled here as lying between the two limits, a heuristic and no proof; no point inside the bracket is
+    preferred, and the bracket is no measurement."""
     beta = beta_from_luminosity(SOLAR_MASS, SOLAR_LUMINOSITY, SOLAR_INITIAL_HYDROGEN)
-    low = homology_exponent(beta)
-    high = kramers_mass_exponent(MASS_RADIUS_EXPONENT)
-    return 0.5 * (low + high), 0.5 * (high - low)
+    return homology_exponent(beta), kramers_mass_exponent(MASS_RADIUS_EXPONENT)

@@ -13,7 +13,7 @@ from engine.tier19_stars.main_sequence import (
     kramers_luminosity_scaling,
     kramers_mass_exponent,
     main_sequence_lifetime_s,
-    solar_mass_exponent_estimate,
+    solar_mass_exponent_bracket,
 )
 from engine.tier19_stars.units import SOLAR_INITIAL_HYDROGEN, SOLAR_LUMINOSITY, SOLAR_MASS
 
@@ -73,6 +73,6 @@ def test_a_mass_radius_exponent_outside_its_range_is_refused():  # A19.6
 
 
 def test_the_solar_mass_exponent_is_a_labelled_estimate_between_the_two_opacities():  # A19.6
-    centre, half_width = solar_mass_exponent_estimate()
-    assert centre - half_width == pytest.approx(3.0, abs=1e-3)  # electron scattering at the solar beta
-    assert centre + half_width == pytest.approx(5.1, abs=1e-9)  # Kramers at the solar radius law
+    low, high = solar_mass_exponent_bracket()
+    assert low == pytest.approx(3.0, abs=1e-3)  # electron scattering at the solar beta
+    assert high == pytest.approx(5.1, abs=1e-9)  # Kramers at the solar radius law
