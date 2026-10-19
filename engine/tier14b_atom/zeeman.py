@@ -281,3 +281,43 @@ def dipole_pairs(n_upper, n_lower):
                         if abs(_element(points, table, (l_u, m_u), (l_l, m_l), q)) > DIPOLE_TOLERANCE:
                             pairs.add(((l_u, m_u), (l_l, m_l)))
     return pairs
+
+
+# The 2P fine interval of the ASD, cm^-1 (balmer.py, read 2026-10-12): the scale at which the field's shift equals the
+# fine structure of the n = 2 levels.
+FINE_INTERVAL_2P_CM = 0.3658881
+
+
+def breakdown_field():
+    """The field, in tesla, at which the triplet step equals the 2P fine interval: below it the weak-field (Lande) limit
+    holds, above it the Paschen-Back limit (A14b.17). The step is linear in B, so the field is the interval over the
+    step per tesla."""
+    return FINE_INTERVAL_2P_CM / (triplet_wavenumber_shift(1.0) * 0.01)
+
+
+def sweep_row(B):
+    """The normal triplet at field B: the step in cm^-1 and nm, its ratio to the 2P fine interval, the reduced-mass term
+    in cm^-1, the weak-field anomaly of the largest component in cm^-1, and whether that anomaly is inside its range."""
+    step_cm = triplet_wavenumber_shift(B) * 0.01
+    return {
+        "B": B,
+        "step_cm": step_cm,
+        "step_nm": h_alpha_shift_nm(B),
+        "ratio": step_cm / FINE_INTERVAL_2P_CM,
+        "reduced_cm": reduced_mass_shift_cm(B),
+        "anomaly_cm": anomalous_weak_field_size_cm(B),
+        "weak_valid": B <= breakdown_field(),
+    }
+
+
+def polarisation_fractions(l_upper, l_lower):
+    """The angular strength of each q = -1, 0, +1 of the sub-line (l_upper, l_lower), as fractions of its total (A14b.15).
+    The radial factor is common to a sub-line and cancels in the fractions."""
+    strengths = {-1: 0.0, 0: 0.0, 1: 0.0}
+    for m_upper in range(-l_upper, l_upper + 1):
+        for m_lower in range(-l_lower, l_lower + 1):
+            q = m_upper - m_lower
+            if q in strengths:
+                strengths[q] += abs(dipole_element(l_upper, m_upper, l_lower, m_lower, q)) ** 2
+    total = sum(strengths.values())
+    return {q: value / total for q, value in strengths.items()}
