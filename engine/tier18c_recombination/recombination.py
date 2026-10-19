@@ -103,4 +103,12 @@ def half_ionised_range():
                 lo, hi = redshift_half_ionised(omega, t0, 1.0 - y_p)
                 lows.append(lo)
                 highs.append(hi)
-    return min(lows), max(highs)
+    return corner_union(lows, highs, redshift_half_ionised())
+
+
+def corner_union(lows, highs, centre):
+    """(min lows, max highs): the union of the corners' brackets, which must hold the centre's bracket (A18.5)."""
+    low, high = min(lows), max(highs)
+    if not (low <= centre[0] and centre[1] <= high):  # A18.5: the corners hold the extremes, so they hold the centre
+        raise ValueError(f"A18.5: the centre's bracket {centre} lies outside the corners' union [{low}, {high}]")
+    return low, high

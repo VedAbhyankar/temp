@@ -76,3 +76,10 @@ def test_the_monotone_corners_bound_a_grid_of_the_box():
                 y_p = Y_P[0] + dy * 3.0 * Y_P[1]
                 z_lo, z_hi = redshift_half_ionised(omega, t0, 1.0 - y_p)
                 assert lo <= z_lo and z_hi <= hi
+
+
+def test_a18_5_refuses_a_corner_union_that_misses_the_centre():
+    from engine.tier18c_recombination.recombination import corner_union
+
+    with pytest.raises(ValueError, match="A18.5"):
+        corner_union([1370.0, 1371.0], [1372.0, 1373.0], (1369.0, 1369.0))

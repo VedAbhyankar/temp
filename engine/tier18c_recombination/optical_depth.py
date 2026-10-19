@@ -65,7 +65,8 @@ def electron_density(z, omega_b_h2, t0, x_hydrogen):
 
 def optical_depth(z, omega_b_h2=OMEGA_B_H2[0], t0=T0_FIRAS[0], x_hydrogen=1.0 - Y_P[0], h0_km=H0_KM_PER_S_PER_MPC,
                   panels=PANELS, omega_m=OMEGA_M):
-    """tau(z): Simpson's rule in s = ln(1 + z) on `panels` panels (panels even), the integrand n_e sigma_T c / H."""
+    """tau(z): Simpson's rule in s = ln(1 + z) on `panels` panels (panels even), the integrand n_e sigma_T c / H, with the
+    electrons of hydrogen alone in flat LambdaCDM (A18.6)."""
     if panels % 2 != 0 or panels < 2:
         raise ValueError(f"Simpson's rule takes an even number of panels, not {panels}")
     if not z > 0.0:
