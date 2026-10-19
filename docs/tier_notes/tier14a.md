@@ -249,10 +249,210 @@ Its fringe spacing is $\lambda L / d$ (small angles). The geometry is illustrati
 
 The build-up follows the plan's A8: each arrival is drawn by rejection from the pattern, a uniform proposal on a window of $\pm3$ fringe spacings kept with probability I(x), from `random.Random(1989)`, the seed recorded. The arrivals are binned into 40 bins; the expected count of a bin is the pattern's probability over the bin times the number of electrons. For 20000 electrons the chi-squared is 43.8 on 39 degrees of freedom, (χ² − dof)/√(2 dof) = 0.54 standard deviations. The snapshots after 1, 10, 100, 1000 and 10000 electrons show the build-up. The test is `tests/test_tier14a_double_slit.py`.
 
+## Complex discs (M1)
+
+A complex amplitude is a disc: the set {x : |x − c| ≤ r} of the complex plane, with the centre c = re + i im as two binary64 numbers, the radius r a binary64 number rounded up, and the dimension of the amplitude as a `Quantity` has it. The disc holds the exact value. The type is `ComplexDisc` in `engine/tier14a_waves_of_matter/complex_disc.py`, and the reason for it is the one in the first section of `mathematics_advanced.md`: Python's `complex` is a pair of binary64 numbers with no range and no unit, so the norm of a packet after a thousand Crank-Nicolson steps had no proven range (audit 14a, D1).
+
+The arithmetic is circular arithmetic (Gargantini and Henrici, 1972): an operation takes two discs and returns the disc whose centre is the rounded value of the operation on the centres, and whose radius is the formula's bound on the distance from that centre to every exact result. Every end of every range is rounded outward by the Quantity arithmetic of Tier 0, which is proved in `engine/tier0_kinematics_scalar/quantity.py` (A0.8), so the proofs below give the enclosures and rest on the range rules.
+
+Sum and difference. For x in z = (c₁, r₁) and y in w = (c₂, r₂), |x ± y − (c₁ ± c₂)| ≤ r₁ + r₂. The centre s = fl(c₁ ± c₂) has a rounding error of at most e = e_re + e_im, where e_re and e_im are the half-widths of the real and imaginary sums' ranges. So |x ± y − s| ≤ r₁ + r₂ + e, and `add` and `subtract` return that radius, rounded up.
+
+Product. Write x = c₁ + d₁ and y = c₂ + d₂ with |d₁| ≤ r₁ and |d₂| ≤ r₂. Then
+
+    x y − c₁ c₂ = c₁ d₂ + c₂ d₁ + d₁ d₂,   |x y − c₁ c₂| ≤ |c₁| r₂ + |c₂| r₁ + r₁ r₂.
+
+The exact product c₁ c₂ has real part ac − bd and imaginary part ad + bc, which are sums of two products each; the Quantity ranges of those parts hold them exactly, and the rounded centre s = (re, im) lies within re_radius + im_radius of c₁ c₂. The radius of `multiply` is therefore |c₁| r₂ + |c₂| r₁ + r₁ r₂ + re_radius + im_radius, where |c| is the upper end of the range of the modulus. Dimensions multiply, and the check of Quantity refuses a sum of unlike dimensions (the test `test_discs_of_different_dimensions_are_not_added_and_products_take_the_product_dimension`).
+
+Conjugate and negation are exact: they change the sign of a binary64 part, and the radius is kept.
+
+Squared modulus. For |x − c| ≤ r, the triangle inequality gives |c| − r ≤ |x| ≤ |c| + r, and the lower end is raised to zero, since a modulus is not negative. `squared_modulus` returns the square of that range, a `Quantity` of the disc's dimension squared. The norm dx Σ |ψⱼ|² (`norm_squared`) is the sum of these ranges times dx, so it holds the exact value of the stored binary64 amplitudes.
+
+Checks, each with its known answer (printed by the tests and by the script in the scratchpad of the session):
+
+- (1 + 2i)(3 − i) = 5 + 5i exactly; the product of the exact discs has centre 5 + 5i and radius 0.
+- The discs |x − 1| ≤ 1 and |y − i| ≤ 1 have products within the formula's radius 1·1 + 1·1 + 1·1 = 3 of their centre i: the printed radius is 3.0.
+- The discs with centres 1 + i and 1 − i, both of radius ½: the centre of the product is 2, and the formula's radius is |1 + i|·½ + |1 − i|·½ + ¼ = √2 + ¼ = 1.6642135623730951. The printed radius is 1.6642135623730954, which is that value rounded up by 3 × 10⁻¹⁶, as the outward rounding of the range arithmetic allows.
+- The norm of the 301-point packet ψⱼ = exp(−x²/2)(cos kx + i sin kx), dx = 0.1, k = 0.7, is √π = 1.7724538509055160 up to the sum's truncation, which is exponentially small for a Gaussian. Its range is [1.77245385090551, 1.77245385090556], width 5.4 × 10⁻¹⁴ (relative 3.1 × 10⁻¹⁴), and it holds the exact sum of the stored squares, 1.7724538509055161, and the 60-digit decimal value. The width comes from about ten rounded operations on each of 301 terms.
+- 200 random pairs of discs, each with three exact points inside, have their exact products and sums inside the enclosures, checked by rational arithmetic (`Fraction`), so no tolerance enters.
+
+What the enclosure does not cover. The disc holds the value of the operation on the binary64 amplitudes it is given. The Crank-Nicolson solve's own error, the discrete evolution's error against the exact Schrödinger evolution, and the truncation error of the grid stay as the declared estimates of the section above, until the solve is switched to discs (the sprint of the audit's section 6, Sprint 5, which is later in Phase A).
+
+Quotient. For w = (c, r) with R = |c|² − r² > 0, the reciprocal disc has centre c̄/R and radius r/R. The proof: let y = c + d with |d| ≤ r. The inequality |1/y − c̄/R| ≤ r/R is, after multiplying by R²|y|², the inequality |R − c̄y|² ≤ r²|y|². Since R − c̄y = −(r² + c̄d), the difference of the two sides is
+
+    r²|y|² − |R − c̄y|² = R (r² − |d|²) ≥ 0,
+
+which is the identity r²|c|² − r⁴ + |d|²(r² − |c|²) with the two sides expanded. So every 1/y lies in the disc. The quotient x / y = x · (1 / y) is then `multiply(z, reciprocal(w))`, whose enclosure is multiply's.
+
+The divisor is refused where it holds 0 or touches it: the check reads the range of R with `decide`, and `enforce("A14a.7", …, ZeroDivisionError, lift=HELD)` raises when R is not surely positive. A range of R that straddles 0 is undecided and raises `IndeterminateError` (A0.11), since the ranges cannot say whether the divisor excludes 0. A14a.7 is registered in `assumptions.py`, and its two tests are in `tests/test_tier14a_complex_disc.py`.
+
+Modulus. `modulus(z)` is the range of §"Squared modulus" above: [max(0, |c| − r), |c| + r].
+
+Exponential. For z = (c, r) with c = re + i im, exp(c) = e^re (cos im + i sin im). The real part uses Tier 12's exponential of a range (A12.61), and cos and sin use Tier 1's series (A1.8), after the whole-turn reduction of the imaginary part (A1.9). The radius is |exp(c)| (e^r − 1): for |d| ≤ r, exp(c + d) − exp(c) = exp(c)(exp(d) − 1), and |exp(d) − 1| = |Σ_{k≥1} dᵏ/k!| ≤ Σ_{k≥1} |d|ᵏ/k! = e^|d| − 1 ≤ e^r − 1. Here |exp(c)| = e^re, and the centre's parts add their half-widths. The exponential refuses a dimensioned exponent (`DimensionError`).
+
+Phase factor. `expi(θ)` for a range θ: |e^(ix) − e^(iy)| ≤ |x − y| (a chord is no longer than its arc), so the disc has centre e^(iθ₀) at the nominal θ₀, its radius θ's radius plus the centre's half-widths.
+
+Choice of the elementary functions. The complex exponential takes Tier 12's exp and Tier 1's sin and cos, both proven ranges and both earlier than 14a, so that no sixth copy is made. The audit of the elementary functions (`docs/rigor/elementary_functions_audit.md`) lists five exponentials on `main`; this slice uses one of them, and a later sweep may unify the copies.
+
+Checks with known answers (the script run in the session and the tests):
+
+- 1/(1 + 2i) = 0.2 − 0.4i: the disc's centre is that value and its radius 8.3 × 10⁻¹⁷.
+- e (the 40-term series in Fraction is within 10⁻⁴⁸ of e) lies in exp(1)'s disc, centre 2.7182818284590446, radius 4.9 × 10⁻¹⁵.
+- exp(i p) for p the binary64 π, which is π − 1.2 × 10⁻¹⁶: the disc of radius 9.1 × 10⁻¹⁵ holds −1 + i·1.2 × 10⁻¹⁶, the value from π's error, checked against Machin's π in Fraction.
+- exp(1 + 0.5i) with radius 0.25: the radius is e(e^0.25 − 1) = 0.7720611290028115 by the formula (the test compares to the float reading at a relative 10⁻¹⁴).
+- expi(0.5 ± 10⁻⁹) holds (cos x, sin x) for each end of the range, checked in Fraction; its radius is 10⁻⁹ plus 10⁻¹⁶-order rounding.
+- The packet's norm after 1000 Crank–Nicolson steps on 201 points, read as discs, holds the exact sum of the stored squares, times dx, in Fraction. The solve's drift from the exact unitary evolution is not proven here: it is the declared estimate of `errors.norm_budget`, 1000 steps times (2n + 96) u, and the test checks the nominal norm against that estimate only.
+
+What this slice does not do. The solve, the grid and the readings of `observables.py` still take Python's `complex`; `norm_range` is the disc reading beside `norm_squared`, and the switch of the readings and of the solve's residual to discs is the audit's Sprint 5 and 6, which needs the disc vector of M2. The amplitudes of a 1D state have dimension m^(−1/2), a half power that `Dimension` cannot hold, so `norm_range` is dimensionless and the norm of a state in metres is the product with dx taken by the caller (the audit's Sprint 3 raises this).
+
+### Re-openings
+
+1. Complex discs (M1, 2026-10-19, `docs/plans/phase_a_rest.md`, row M1). Adds `ComplexDisc`, `add`, `subtract`, `negate`, `multiply`, `conjugate`, `squared_modulus`, `norm_squared`, `norm_range`, `modulus`, `reciprocal`, `divide`, `exponential` and `expi`, and registers A14a.7. No existing function changed: the solver, the grid and the readings of `observables.py` still take Python's `complex`. Their switch to discs is the audit's Sprints 5 and 6, which need the disc vector of M2.
+2. Complex vectors (M2, sprint three, 2026-10-19). Adds `ComplexVector`, `add_vectors`, `scale_vector`, `inner` and `norm_range`, and registers A14a.8 (states of one space are added). No existing function changed.
+3. Operators (M2, sprint four, 2026-10-19). Adds `Operator`, `apply`, `product`, `add_operators`, `subtract_operators`, `commutator`, `adjoint`, `tensor`, `is_hermitian`, `expectation` and `negated`, and registers A14a.9 (an operator acts on states of its own size). No existing function changed.
+4. The solve with a proven error (audit 14a Sprint 5, 2026-10-19). Adds `solve_shifted` and `crank_nicolson_step_with_bound` in `schrodinger.py`, and adds `solve_shifted` and two of its tests to the enforcers and tests of A14a.2. No existing function changed.
+5. The carried radius and the norm's range (audit 14a Sprint 6, 2026-10-19). Adds `evolve_bounded` in `schrodinger.py` and `norm_range` in `observables.py`. The float readings of `observables.py` are unchanged, as `simulation/wave_runs.py` reads them; the switch of the simulation to the ranges is the next lane's work.
+6. The spectrum and the evolution of a Hermitian operator (M2, sprint five, build/phase-a-m2b, 2026-10-19). Adds `eigenvalue_enclosures` and `evolution` in `spectrum.py`, the inertia count `_negative_pivots` in exact rationals, and registers A14a.10 (a spectrum is taken for a Hermitian operator) and A14a.11 (the exponent is dimensionless). No existing function changed.
+7. The Fourier transform (M3, build/phase-a-m3, 2026-10-19). Adds `twiddle`, `fft`, `dft_direct`, `fft_float` and `fft_error_bound` in `fft.py`, and registers A14a.12 (a transform's length is a power of two). No existing function changed in this item; item 8 re-opens the readings.
+8. The readings as ranges (M3, sprint six, build/phase-a-m3, 2026-10-19). Re-opens `observables.py`: `norm_range`, `norm_squared`, `mean_position`, `spread` and `overlap` each take the carried l2 radius r of `evolve_bounded` and return a range (a disc for the overlap) over the set of states within r of the stored one; `weight_over` (the probability over a set of points) and `phase_range` (the argument of a disc that excludes 0, the centre's angle a labelled estimate of two units in the last place) are added. The mean and the spread take each component within r of the stored one, a box that holds the l2 ball. `nonnegative_root` in `complex_disc.py` raises a rounding dip below zero of a sum of squares to zero before the root, and the modulus, the solve's residual, the norm and the spread use it. `evolve`'s budget guard runs on its own float sum (`_float_norm_squared`), since the readings are ranges. `simulation/wave_runs.py` reads the ranges and adds their half-widths to each row's declared error.
+
+## Complex vectors (M2)
+
+A state of the grid is a tuple of complex discs, `ComplexVector`, in `engine/tier14a_waves_of_matter/complex_vector.py`: the set of states x with x_j in u_j for every component j. A component's disc holds its own enclosure, so the set of states is a box in the discs, and every operation returns the disc or vector that holds its exact value on every state of the box. The vector is never compared with ==, as a disc is not.
+
+Sum and scaling. The sum of two states has as components the disc sums of their components (`add_vectors`), and a scaled state the disc products of the factor and each component (`scale_vector`); the proofs are those of `add` and `multiply`, component by component.
+
+Inner product. ⟨u, v⟩ = dx Σ conj(u_j) v_j is the disc sum of `multiply(conjugate(u_j), v_j)` times dx. Each term holds conj(x_j) y_j for x in u and y in v; their sum holds the sum; the product with dx (a disc of radius 0) holds dx times it. The radius is the sum of the rounding of 64 products in the test, below 10⁻¹³ there (a few u of the terms' size, times the count).
+
+Norm. ‖u‖ = sqrt(dx Σ |u_j|²) is `sqrt` of the Quantity range that `norm_squared` gives for the discs. Each |x_j|² range starts at zero or above (the modulus range is clamped at zero, as in `squared_modulus`), so the square root is taken of nonnegative ends, and Quantity's sqrt holds the root of every value in the range (A0.8). The norm of every state in the box lies in the returned range.
+
+Dimension. The 1D state has dimension m^(−1/2), which `Dimension` cannot hold (it takes integer powers), so the grid's states are dimensionless in this code, and the caller carries the factor. The audit's Sprint 3 raised this; it stays open until `Dimension` has a half power or the state is written with its dx factor separated.
+
+Checks: the inner product of two 64-component states, with components of order 1 and dx = 1/4, holds the exact Fraction sum, radius 10⁻¹⁴-order; the norm range of 40 components with radius 10⁻⁷ holds every state's norm sampled in the box; multiplying (1, 2i) by i gives (i, −2) exactly, and the component of radius ½ keeps its radius; a vector of length 1 added to one of length 2 is refused under A14a.8, and a vector of metres added to one of seconds is refused as a dimension error.
+
+## Operators (M2)
+
+An operator is a square matrix of discs, `Operator`, in `engine/tier14a_waves_of_matter/operators.py`: the set of matrices whose entry (i, j) lies in the disc a_ij. Every operation returns a matrix or disc holding its exact value on every matrix of the set, by the proofs of `complex_disc.py` applied entry by entry.
+
+Action. (A u)_i = Σ_j a_ij u_j: each product is `multiply(a_ij, u_j)`, each sum `add`, and the proofs of those two give the enclosure (`apply`, A14a.9 refusing a state of another size).
+
+Products, sums and commutator. (A B)_ij = Σ_k a_ik b_kj by the same two functions (`product`); [A, B] = AB − BA as the entrywise difference of the two enclosures (`commutator`, proof: the difference of enclosures of the two products encloses the difference of the products).
+
+Adjoint and tensor product. (A†)_ij = conj(a_ji) (`adjoint`, exact). (A ⊗ B)_((i,k),(j,l)) = a_ij b_kl (`tensor`, each entry one `multiply`).
+
+The Hermitian test. `is_hermitian` answers True only where every entry is exact (radius 0) and a_ij = conj(a_ji) for the stored numbers. It is a predicate and raises nothing.
+
+Expectation. ⟨u, A u⟩ is `inner(u, apply(A, u))`. For a Hermitian A and exact stored states, the exact value is real, so the imaginary part of the disc contains 0: the test checks |Im centre| ≤ radius.
+
+Checks, with known answers: σ_x σ_y − σ_y σ_x = 2i σ_z holds entry by entry with radius 0 (the Pauli matrices as discs of exact numbers, as tests test_the_pauli_matrices… states); σ² = 1 exactly; the tensor product σ_x ⊗ σ_z has the Kronecker entries; ⟨↑, σ_z ↑⟩ = 1 exactly. Random 3 × 3 and 4 × 4 products and actions of discs of radius up to 0.2 hold the exact products of sampled points, in Fraction.
+
+What this slice leaves out. The spectrum of a Hermitian matrix with the Weyl and Bauer–Fike bounds, and exp(−iHt/ħ) with its proven bound (the rest of M2, item 2 of `mathematics_advanced.md`); the Pauli matrices of 14c, which remain tuples of tuples until 14c's own re-opening; and the groups and gauge links (M2.4, M2.6), which 16c and 17c build.
+
+## The solve with a proven error (audit 14a, Sprint 5)
+
+`solve_shifted(lower, diag, upper, rhs)` in `engine/tier14a_waves_of_matter/schrodinger.py` solves (I + iH) x = b for a real symmetric H, with the Thomas sweep in binary64, and returns the floats with a bound on their l2 error. The residual b − A x̂ is formed in discs, so the bound holds for every b the right side's discs enclose.
+
+Proof. Take A with its stored band numbers as exact. For H real and symmetric and any y, ⟨y, Hy⟩ is real, so Re⟨y, Ay⟩ = |y|², and by Cauchy–Schwarz |Ay| |y| ≥ |y|², so ‖A⁻¹‖₂ ≤ 1. Then x − x̂ = A⁻¹(b − Ax̂), so ‖x − x̂‖₂ ≤ ‖b − Ax̂‖₂. The residual's discs enclose b − Ax̂ for every b in the right side, and their moduli (`modulus`, the triangle inequality) give |r_i| ≤ the upper end of the modulus range, whose squares' sum (Quantity's sum and sqrt, A0.8) bounds ‖r‖₂. The Thomas sweep's own rounding is not added: it is part of x̂, and the residual sees it. The precondition, checked on the bands, is A = I + iH: a unit real diagonal, imaginary off-diagonals equal across each pair (A14a.2, enforced with `lift=PRECONDITION`). A matrix outside that form is refused, since the sign of Re⟨y, Ay⟩ is what the bound uses.
+
+Crank–Nicolson with its bound. `crank_nicolson_step_with_bound` forms (I − iτH)ψ in discs, solves by `solve_shifted`, and returns the floats with the step's bound.
+
+Propagation over steps. The error of the computed state is not carried per component: a per-component disc would multiply each step's row sums and grow without bound. Write x̂_{k+1} = A⁻¹B x̂_k + A⁻¹ρ_k, with B = I − iτH and ρ_k the residual. The Cayley factor A⁻¹B is unitary for H real and symmetric (section 4.1 of the audit), so ‖A⁻¹B e‖₂ = ‖e‖₂. Hence the error after k steps is at most the sum of the k step bounds, an ℓ² radius carried on the float state. The next slice carries it through `evolve`.
+
+Checks, with the exact rational step solved in Fraction on the same stored band numbers (`test_tier14a_solve.py`):
+
+- 99 points, τE_max = 25: the bound is 3.3 × 10⁻¹⁴ and the measured ℓ² error 9.2 × 10⁻¹⁶ (the bound is 36 times the error).
+- 509 points, τE_max = 25: the bound is 3.2 × 10⁻¹⁴ and the error 1.3 × 10⁻¹⁵ (24 times).
+- 99 points, τE_max = 0.4: the bound is 2.9 × 10⁻¹⁵ and the error 4.7 × 10⁻¹⁶ (6 times).
+
+The bound is the residual's, a sound figure and a loose one: it is the l2 norm of a residual of a few u per entry. It is a sound figure and is not the solve's true error.
+
+What this slice does not prove. The bands themselves are rounded floats, so the true H differs from the H̃ in the bound by the rounding of the bands; the audit's ‖E‖₂ of section 4.2 is that difference, and it stays a labelled estimate (the packet's drift in the presets, below the budget).
+
+`crank_nicolson_step` (the float step) and `thomas_solve` stay as they were, since the existing tests use them; `crank_nicolson_step_with_bound` is the step with the bound.
+
+## The carried radius and the norm's range (audit 14a, Sprint 6)
+
+`evolve_bounded` in `schrodinger.py` yields (k, ψ_k, r_k): the float state and an ℓ² radius that bounds its distance from the exact discrete evolution. r_0 = 0 and r_{k+1} = r_k + bound_k, the bound of the step (`crank_nicolson_step_with_bound`), rounded up by Quantity.
+
+Proof, by induction. The exact discrete evolution is x_{k+1} = A⁻¹B x_k, with A = I + iτH̃ and B = I − iτH̃ for the stored real symmetric H̃. The computed state satisfies A x̂_{k+1} = B x̂_k + ρ_k, where ρ_k is the residual of the step, so x̂_{k+1} = A⁻¹B x̂_k + A⁻¹ρ_k, and e_{k+1} = A⁻¹B e_k + A⁻¹ρ_k with e_k = x̂_k − x_k. The Cayley factor A⁻¹B is unitary (its eigenvalues are (1 − iy)/(1 + iy) with real y), so ‖A⁻¹B e_k‖₂ = ‖e_k‖₂; and ‖A⁻¹ρ_k‖₂ ≤ ‖ρ_k‖₂ ≤ bound_k by section "The solve with a proven error". So ‖e_{k+1}‖₂ ≤ ‖e_k‖₂ + bound_k, and the radius is an upper bound for every k.
+
+The radius is an ℓ² bound on the float state. The per-component discs would not do: a disc per component multiplies by the row sums of B at each step, and they grow without a bound that the unitary step does not have. The state's radius is therefore carried beside it, as the audit's ComplexVector design has it (floats and one ℓ² radius).
+
+Norm. `observables.norm_range(grid, ψ, r)` is the range of the norm: the square root of dx Σ |ψ_j|² of the stored numbers (`complex_vector.norm_range`, each term a disc), widened by √dx · r, since the dx-weighted norm is √dx times the ℓ² norm and the reverse triangle inequality bounds the norm's change by the distance. The exact discrete evolution keeps the norm exactly, so the exact norm of every exact state is the initial norm; the range holds it.
+
+Checks.
+
+- Nine points, four steps, τE_max = 0.5: after each step the squared ℓ² error against the exact rational evolution, in Fraction, is below r_k² (`test_the_carried_radius_encloses_each_steps_error_against_the_exact_discrete_evolution`).
+- The packet of 201 points after 1000 steps (the presets' grid and dt): the carried radius is 1.07 × 10⁻⁷ (ℓ²), at 1 step 6.0 × 10⁻¹¹, at 10 steps 9.8 × 10⁻¹⁰, at 100 steps 1.0 × 10⁻⁸. The norm's range is [0.999999999998683, 1.000000000001310], width 2.6 × 10⁻¹², and it holds the exact initial norm squared, 1, in Fraction. The nominal float norm, 0.999999999999992, lies inside it.
+
+The test of 1000 steps takes about 100 seconds, since each step forms its residual in discs.
+
+What this slice left to the next. The observables switch was partial here: `norm_range` was the disc reading with its radius, and `norm_squared`, `mean_position`, `spread` and `overlap` kept their float forms. The switch is made in item 8 of the change list (M3, sprint six). The band rounding (the audit's ‖E‖₂ of section 4.2) also stays the labelled estimate.
+
+## Spectrum and evolution (M2, sprint five)
+
+`eigenvalue_enclosures(a)` in `engine/tier14a_waves_of_matter/spectrum.py` returns the eigenvalues of a Hermitian operator in ascending order, each as a `Quantity` range; `evolution(a, time, scale)` returns exp(−i time a / scale) as an operator of discs, with its error in the 2-norm as a range.
+
+Weyl's theorem for the entries' radii. For Hermitian A with centre C, A − C has entries of modulus at most their radii, so ‖A − C‖₂ ≤ ‖A − C‖_F ≤ (Σ r_ij²)^½. Weyl's inequality (Weyl 1912; by Courant–Fischer, |λ_k(A) − λ_k(C)| ≤ ‖A − C‖₂) gives each eigenvalue of the set within that bound of the centre's. The enclosure is widened by it, rounded up by Quantity (A0.8). This is the Bauer–Fike bound for a Hermitian matrix, where the condition number of the eigenvector matrix is 1.
+
+Eigenvalues of the centre: inertia by exact rational arithmetic. Sylvester's law of inertia (Sylvester 1852): for Hermitian C and a real shift x with C − xI nonsingular, the LDL^† factorisation C − xI = L D L^† has as many negative pivots (the diagonal of D) as C has eigenvalues below x. The count N(x) is therefore an integer. Every entry of C and every shift is a binary64 number, which is an exact rational (`fractions.Fraction`), and the elimination is exact, so each pivot's sign is exact and no rounding enters the count. The Schur complement of a Hermitian matrix is Hermitian, so each pivot is real, and the imaginary parts are zero exactly.
+
+Bisection. For the k-th eigenvalue (ascending) the bisection keeps lo and hi with N(lo) ≤ k − 1 and N(hi) ≥ k. N(hi) ≥ k says at least k eigenvalues lie below hi, and N(lo) ≤ k − 1 says fewer than k lie below lo, so λ_k(C) ∈ [lo, hi). The starting ends are the Gershgorin bounds (the row sums of the moduli of the off-diagonal entries, as Quantity ranges, padded by 2⁻⁴⁰ of the scale), so N(low) = 0 and N(high) = n. The loop stops when hi − lo is at most 2⁻⁵⁰ of the scale. A shift whose pivot is exactly zero is replaced by another point of the bracket (ZeroPivot): the zero pivots are finitely many shifts, so the first alternative decides the count. The Pauli matrix σ_x has a zero leading pivot at the shift 0, which is not an eigenvalue, and it is decided at 0.381966 of the bracket instead.
+
+Why not discs in the count. The first version ran the elimination in disc arithmetic. Each small pivot, near an eigenvalue, multiplies the radii of the next by its reciprocal, so the disc of the pivot of the 7th row of an 8 × 8 Toeplitz matrix straddled 0 at the shift 0.1206 (distance 10⁻⁴ from the eigenvalue), and the count was refused as undecided. Exact rationals decide the same sign with no growth in the radii, and cost O(n) on a tridiagonal matrix (the zero entries are skipped), so the count is exact where the disc arithmetic was not.
+
+Checks, with known answers (`tests/test_tier14a_spectrum.py`, and the session's script):
+
+- σ_x and σ_z: the enclosures of −1 and +1 are [−1.0000000000000002, −0.9999999999999996] and [0.9999999999999998, 1.0000000000000004], 8 × 10⁻¹⁶ wide each.
+- The identity of order 3: its three eigenvalues, all 1, are each enclosed in [0.9999999999999998, 1.0000000000000004]. A repeated eigenvalue has one enclosure per index k, each holding the value.
+- [[½, 0.3 − 0.4i], [0.3 + 0.4i, −½]]: the eigenvalues ±1/√2 are enclosed in [−0.7071067811865479, −0.7071067811865475] and [0.7071067811865475, 0.7071067811865479].
+- The tridiagonal Toeplitz matrix with 2 on the diagonal and −1 beside it, of order 8: the k-th eigenvalue 2 − 2 cos(kπ/9) is enclosed in an interval of width below 10⁻¹⁵ for every k. Its 50-digit value is 0.12061475842818323189 for k = 1, inside [0.1206147584281832, 0.12061475842818328].
+- The same Toeplitz matrix of order 99 takes 92 seconds; of order 40, 6 seconds; of order 16, 0.4 seconds. The cost comes from the growth in size of the rationals.
+- An entry with radius 10⁻³ (a_11 = ½ ± 10⁻³) moves each enclosure end by 10⁻³ (the Weyl bound, the Frobenius norm of the radii).
+
+Exponential. For c = −i time a / scale, `evolution` takes c as a disc matrix. Let b ≥ ‖c‖₂, the Frobenius bound of the moduli (triangle inequality and ‖M‖₂ ≤ ‖M‖_F). Choose s with b / 2^s ≤ ½ and set d = c / 2^s, the scaling by a power of two being exact. The Taylor sum of d to order K, T_K(d), has remainder
+
+    ‖exp(d) − T_K(d)‖₂ ≤ Σ_{j>K} (b/2^s)^j / j! ≤ ((b/2^s)^{K+1} / (K+1)!) / (1 − (b/2^s)/(K+2)),
+
+since (K+1+j)! ≥ (K+1)! (K+2)^j. K is the least order with this bound at most 2⁻⁶⁰ (Higham 2008, §10.3). Each entry of the remainder is at most its 2-norm, so the entries of T_K(d) with radius raised by that bound enclose exp(d) entrywise. The matrix products are the disc products of `operators.product`, and each entry of a product of matrices from the sets is a sum of products of their entries, which the disc sums hold; so squaring s times gives entries enclosing exp(2^s d) = exp(c). The entrywise enclosure gives ‖U − exp(c)‖₂ ≤ ‖U − exp(c)‖_F ≤ (Σ r_ij²)^½, which `evolution` returns, rounded up (A0.8). No unitarity is used, so the bound holds for every Hermitian matrix that a encloses.
+
+The dimension. The exponent is refused unless a's dimension times time's over scale's is dimensionless (A14a.11, `DimensionError`): a in joules with time in seconds over ħ is dimensionless, a time alone is not.
+
+Checks. exp(−i(π/2)σ_z/2) = diag(e^{−iπ/4}, e^{iπ/4}): the entries are enclosed with radius 3.9 × 10⁻¹⁵ (centre 0.7071067811865479 − 0.7071067811865477i, the closed form to 4 × 10⁻¹⁶), and the declared error is 5.5 × 10⁻¹⁵, a factor 10 over the measured error.
+
+What this slice leaves out. The spectrum of a non-Hermitian operator (the Bauer–Fike bound with a condition number of the eigenvector matrix), which waits for a tier that needs it; eigenvectors with their enclosures (the residual of an approximate eigenvector, Rump's method, is the next step if a tier needs them); the spectrum of a dense matrix of order above about 40 at the present cost; and the disc arithmetic of the count, which exact rationals replace.
+
+## The Fourier transform (M3)
+
+`fft` in `engine/tier14a_waves_of_matter/fft.py` is one radix-2 transform (decimation in time) of n = 2^t discs, y_k = Σ_j w^(jk) x_j with w = exp(−2πi/n); `dft_direct` is the sum of n² products for comparison; `fft_float` is the same butterflies in binary64 numbers, whose error `fft_error_bound` bounds. The length is refused unless it is a power of two (A14a.12).
+
+Proof of the enclosure. The twiddle w_k = exp(−2πik/m) is `expi` of the range PI·(−2k/m), so its disc holds the exact twiddle (A1.8, the proof of expi in complex_disc). Induction over the stages: after the bit-reversal, which moves discs and their enclosures together, each block of size m holds, in every disc, the exact transform of its exact inputs. A butterfly takes the exact pair (u, v) and forms t = w_k v (multiply holds w_k v for every exact v), then u + t and u − t (add and subtract hold the exact sums). After log₂ n stages every disc holds the exact transform. `dft_direct` is the same argument with one product and one sum per term.
+
+The radii are circular arithmetic's (Gargantini and Henrici 1972): exact inputs carry only the radii the twiddles' enclosures give, about 10⁻¹⁴ to 10⁻¹⁶, which is the cost of an enclosure; a float transform has its rounding instead.
+
+Checks, with known answers (printed by the session's script; tests in `tests/test_tier14a_fft.py`):
+
+- The impulse (1, 0, …, 0) of length 8 transforms to 1 at every k, each disc of radius 0.
+- The constant 1 of length 8 transforms to 8 at k = 0 (radius 0) and to 0 at k = 1..7, with radii of 3.2 × 10⁻¹⁴ to 3.8 × 10⁻¹⁴ and centres of 10⁻¹⁶ order, inside those radii.
+- The cosine cos(2π·2j/8), j = 0..7, as float inputs: the disc at k = 2 has centre 4 − 9.8 × 10⁻¹⁶ i and radius 8.9 × 10⁻¹⁶. The input floats differ from the exact cosines by their own rounding, so the exact transform of these inputs is not 4 exactly, and the direct sum agrees with the radix-2 transform inside the two radii at every k.
+
+The float FFT against its bound. For random inputs in the square [−1, 1]² of length 64 and 1024, the 2-norm distance of `fft_float` from the disc transform's centre, relative to ‖y‖₂, is 2.6 × 10⁻¹⁶ (n = 64) and 4.3 × 10⁻¹⁶ (n = 1024). The estimate `fft_error_bound` is (GAMMA_TWIDDLE + GAMMA_SUM) u log₂ n ‖y‖₂ with 6.3 u log₂ n, which is 4.2 × 10⁻¹⁵ and 7.0 × 10⁻¹⁵ relative for those lengths: the measured errors lie 16 and 16 times below it.
+
+What the bound is. A labelled estimate: the constants 4.3 and 2 are the first-order modulus errors of a complex product and a complex sum in binary64 (Higham 2002, §3.6, the √5 γ₂ bound of a complex product, rounded), and the O(u²) terms and the stage-to-stage propagation are dropped. The test compares against the disc transform's centre, which is itself a float, so the comparison is float against float. A proof of the float transform's error would carry the standard model through each butterfly; it is not made here.
+
+What this slice leaves out. Replacing 16a's private `dft` in `dirac.py` and the momentum view's transform of 14a (audit 14a, decision 4): those are re-openings of 16a and 14a's runs, made in the sprint that switches the readings (the next sprint). The inverse transform and transforms of length other than a power of two (Bluestein's algorithm) are not built.
+
 ## What this slice leaves out
 
-The Scene's wave function and the sandbox views (|ψ|² as a curve, the phase as colour, a "measure position" control); the black body and photoelectric presets; the double slit's Scene preset and sandbox controls (its run is above, at an illustrative geometry); the atom (14b, which makes the trigger test pass); spin and measurement (14c); the Ehrenfest limit and the harmonic well's breathing, which need the mean-value readings beyond this slice's; two and three dimensions. The assumptions registered are A14a.1 to A14a.5; A14a.6 onward belong to the later slices and to 14b.
+The Scene's wave function and the sandbox views (|ψ|² as a curve, the phase as colour, a "measure position" control); the black body and photoelectric presets; the double slit's Scene preset and sandbox controls (its run is above, at an illustrative geometry); the atom (14b, which makes the trigger test pass); spin and measurement (14c); the Ehrenfest limit and the harmonic well's breathing, which need the mean-value readings beyond this slice's; two and three dimensions. The assumptions registered are A14a.1 to A14a.5 and A14a.7 (the divisor of a quotient); A14a.6 is held for the switch of the solve to discs, and A14a.8 onward for the later slices and for 14b.
 
 ## Literature
 
-Adams, A., MIT 8.04 Spring 2013, lectures 1 to 6 (the double slit, de Broglie, the wave function, the Schrödinger equation); Feynman, Leighton and Sands, *The Feynman Lectures on Physics*, vol. III, ch. 1 to 3; Susskind and Friedman, *Quantum Mechanics: The Theoretical Minimum*, lectures 1 to 4; Griffiths, *Introduction to Quantum Mechanics*, 2nd ed., ch. 1 and 2 (the infinite square well, the free particle); Crank and Nicolson, Proc. Camb. Phil. Soc. 43 (1947) 50; Thomas, L. H. (1949), Columbia University tech. rep.; Press et al., *Numerical Recipes*, §2.4; Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd ed., §3 and §9; Richardson, L. F. (1911), Phil. Trans. R. Soc. A 210, 307.
+Adams, A., MIT 8.04 Spring 2013, lectures 1 to 6 (the double slit, de Broglie, the wave function, the Schrödinger equation); Feynman, Leighton and Sands, *The Feynman Lectures on Physics*, vol. III, ch. 1 to 3; Susskind and Friedman, *Quantum Mechanics: The Theoretical Minimum*, lectures 1 to 4; Griffiths, *Introduction to Quantum Mechanics*, 2nd ed., ch. 1 and 2 (the infinite square well, the free particle); Crank and Nicolson, Proc. Camb. Phil. Soc. 43 (1947) 50; Thomas, L. H. (1949), Columbia University tech. rep.; Press et al., *Numerical Recipes*, §2.4; Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd ed., §3 and §9; Richardson, L. F. (1911), Phil. Trans. R. Soc. A 210, 307; Gargantini, I. and Henrici, P. (1972), "Circular arithmetic and the determination of polynomial zeros", Numerische Mathematik 18, 305–320 (the disc arithmetic of the complex-discs section); Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd ed., §2.2 and Theorem 3.1 (the bound on the rounding of a sum of two products, the form the centre's parts take).
+
+Spectrum and evolution (M2, sprint five): Sylvester, J. J. (1852), Phil. Mag. 4, 138 (the law of inertia); Weyl, H. (1912), Math. Ann. 71, 441 (the perturbation of eigenvalues of Hermitian matrices); Bauer, F. L. and Fike, C. T. (1960), Numer. Math. 2, 137; Gershgorin, S. (1931), Izv. Akad. Nauk SSSR 6, 749; Higham, N. J., *Functions of Matrices* (SIAM, 2008), §10.3 (the Taylor series with scaling and squaring); Moler, C. and Van Loan, C. (2003), SIAM Review 45, 3 (nineteen dubious ways to compute the exponential of a matrix).
+
+Fourier transform (M3): Higham, N. J., *Accuracy and Stability of Numerical Algorithms*, 2nd ed. (SIAM, 2002), §3.6 (complex arithmetic) and ch. 24 (the fast Fourier transform); Cooley, J. W. and Tukey, J. W. (1965), Math. Comp. 19, 297.
+
+Correction (2026-10-19). The commit message of 8c376003 cites Griffiths, *Introduction to Quantum Mechanics*, sections 2.1 and 2.2. Those section numbers were never checked against the book's table of contents, so they are withdrawn. The citation is Griffiths, chapter 2 (the time-independent Schrödinger equation), the chapter the code cites (`simulation/wave_runs.py`).
+
+The presets of this tier that the sections above do not link, each a world to run: [A free electron packet spreads as the square root of 1 + (t/t_s)^2](preset:FREE_PACKET_SPREADS); [Davisson and Germer's beams: electrons diffract from a nickel crystal](preset:DAVISSON_GERMER_1927); [An electron in a box: the levels scale as 1 over the box's width squared](preset:ELECTRON_IN_A_BOX); [A baseball's de Broglie wavelength is far below anything a ball can show](preset:BASEBALL_WAVELENGTH); [An electron of the proton's mass: its beam diffracts at 1 degree](preset:PROTON_MASS_ELECTRON).

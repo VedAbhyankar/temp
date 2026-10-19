@@ -8,6 +8,7 @@ from engine.tier0_kinematics_scalar.assumptions import Assumption
 _PKG = "engine.tier15c_light"
 _SHAPIRO = "tests/test_tier15c_shapiro.py::"
 _ASSUME = "tests/test_tier15c_assumptions.py::"
+_LENS = "tests/test_tier15c_lens.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -46,6 +47,41 @@ ASSUMPTIONS = (
         "inside b, where the ray does not reach it, is refused.",
         [f"{_PKG}.shapiro._simpson_from_turning_point"],
         [f"{_ASSUME}test_an_endpoint_inside_the_impact_parameter_is_refused"],
+    ),
+    Assumption(
+        "A15c.5",
+        "The thin lens: a point mass deflects the ray in one plane between the observer and the source",
+        "The lens is a point mass deflecting in one plane. The ray's bending is the first-order deflection 4GM/(c² b) at its "
+        "impact parameter b = D_l theta, and the thin-lens equation beta = theta - (D_ls/D_s) alpha follows, with "
+        "theta_E² = (D_ls/D_s) delta(D_l). The check refuses a lens that is not between the observer and the source, and a "
+        "non-positive GM or distance. The model error is the first omitted term of the bending, the second-order term "
+        "(15π/4)(GM/(c² b))², relative (15π/16) GM/(c² b) = 1.4 x 10^-8 at b = D_l theta_E for the Sun at 1 kpc (tested). "
+        "The extent of a real lens, which the point mass omits, is not bounded here.",
+        [f"{_PKG}.lens.einstein_radius", f"{_PKG}.lens.einstein_radius_range"],
+        [f"{_LENS}test_a_lens_between_the_observer_and_the_source_is_required",
+         f"{_LENS}test_the_closed_form_einstein_radius_satisfies_the_lens_condition_with_tier_15c_deflection",
+         f"{_LENS}test_the_first_omitted_term_of_the_bending_at_the_ring_is_below_two_e_minus_eight"],
+    ),
+    Assumption(
+        "A15c.6",
+        "The distances are Euclidean: D_ls = D_s - D_l, with the lens-source distance an input",
+        "The lens-source distance is D_ls = D_s - D_l, the flat relation, taken as an input's own range, so that a curved relation "
+        "would appear as a wider proven range. The model error is the first Hubble-flow term of a cosmological "
+        "distance, of order H0 D/c: about 5 x 10^-7 for D = 2 kpc at H0 = 70 km/s/Mpc (a labelled value, absent from the records); "
+        "the local curvature of the Galaxy's frame is of order (D/R)², smaller still. Not computed here.",
+        [f"{_PKG}.lens.einstein_radius_range_example"],
+        [f"{_LENS}test_the_einstein_radius_of_the_sun_at_one_kiloparsec_halfway_to_a_source_is_about_two_milliarcseconds"],
+    ),
+    Assumption(
+        "A15c.7",
+        "The angles are small: the image angles are the lens equation's roots, and sin theta is theta",
+        "The angles from the lens axis are small, so the impact parameter is b = D_l theta and sin theta = theta. The images "
+        "are the roots theta_± = theta_E (u ± sqrt(u² + 4))/2 of the quadratic, and the magnifications are the point lens's, exact "
+        "within the thin lens. The first omitted term of sin theta is theta²/6 relative: 1.6 x 10^-17 at theta_E = 9.8 x 10^-9 "
+        "rad (the Sun at 1 kpc). The model error of the magnification is the thin lens's own, A15c.5.",
+        [f"{_PKG}.lens.image_angles", f"{_PKG}.lens.magnifications"],
+        [f"{_LENS}test_the_magnifications_of_the_images_at_u_one_half_and_their_total",
+         f"{_LENS}test_the_ranges_of_the_einstein_radius_and_the_images_bracket_their_nominal_values"],
     ),
 )
 

@@ -305,8 +305,11 @@ def walkers_and_field():
     body.append(line(frame, [(a, c) for a, c in zip(xs, found["c"]) if -4.2 <= a <= 4.2], GREEN, 2.0))
     exact = [(k / 20, diffusion.gaussian(k / 20 * sigma, D, t)) for k in range(-84, 85)]
     body.append(line(frame, exact, "truth", 1.4, "4 3"))
-    body.append(key(430, 70, [("range", "walkers per bin", "band"), ("ink-2", "± one binomial σ"),
-                              (GREEN, "the field on the grid"), ("truth", "closed form", "dash")]))  # fmt: skip
+    later = [(k / 20, diffusion.gaussian(k / 20 * sigma, D, t + RELEASE)) for k in range(-84, 85)]
+    body.append(line(frame, later, VIOLET, 1.2, "2 3"))
+    body.append(key(440, 70, [("range", "walkers per bin", "band"), ("ink-2", "± one binomial σ"),
+                              ("truth", "closed form at 1000 s", "dash"), (GREEN, "the field on the grid"),
+                              (VIOLET, "closed form at 1050 s", "dotted")]))  # fmt: skip
     return svg(640, 320, "walkers against the field", "".join(body))
 
 
@@ -314,7 +317,7 @@ def worst_against_count():
     """The worst bin's error against the number of walkers, beside the binomial noise of the
     least-filled admitted bin, on logarithmic axes; the grid's error at 1000 s as a line."""
     rows = worst_by_count()
-    frame = Frame(80, 40, 500, 230, (20, 2e4), (1e-3, 100), xlog=True, ylog=True)
+    frame = Frame(80, 50, 500, 230, (20, 2e4), (1e-3, 100), xlog=True, ylog=True)
     body = [title(20, 18, "Worst bin at 1000 s against the number of walkers")]
     body.append(frame.axes(decades(2, 4), decades(-3, 2), "walkers N", "error, per cent"))
     body.append(line(frame, [(c, s) for c, _, s in rows], "truth", 1.6, "4 3"))
@@ -323,10 +326,10 @@ def worst_against_count():
     body.append(segment(frame.x(20), frame.y(g), frame.x(2e4), frame.y(g), GREEN, 1.8))
     body.append(segment(frame.x(20), frame.y(1), frame.x(2e4), frame.y(1), "ink-3", 1.0, "2 3"))
     body.append(text(frame.x(24), frame.y(1) - 5, "1 per cent", "start", "ink-2", 10))
-    body.append(key(330, 70, [("range", "worst bin of a run", "dot"),
+    body.append(key(100, 200, [("range", "worst bin of a run", "dot"),
                               ("truth", "√((1 − p)/(Np)), least-filled bin", "dash"),
                               (GREEN, "the field on 1000 places")]))  # fmt: skip
-    return svg(640, 310, "worst bin against walkers", "".join(body))
+    return svg(640, 320, "worst bin against walkers", "".join(body))
 
 
 def fick_tube():
@@ -336,37 +339,37 @@ def fick_tube():
     tube of constant section. Schematic: Fick's dimensions are not recorded here."""
     body = [title(20, 18, "Fick's tube in its vessel (schematic) and the steady profile")]
     # the vessel of water
-    body.append(segment(40, 60, 40, 300, "ink", 1.6) + segment(40, 300, 330, 300, "ink", 1.6)
-                + segment(330, 300, 330, 60, "ink", 1.6))  # fmt: skip
-    body.append(shade(Frame(40, 70, 290, 230, (0, 1), (0, 1)), 0, 1, 0, 1, "range", 0.07))
-    body.append(text(300, 90, "water", "end", "ink-2", 10))
+    body.append(segment(40, 60, 40, 300, "ink", 1.6) + segment(40, 300, 370, 300, "ink", 1.6)
+                + segment(370, 300, 370, 60, "ink", 1.6))  # fmt: skip
+    body.append(shade(Frame(40, 70, 330, 230, (0, 1), (0, 1)), 0, 1, 0, 1, "range", 0.07))
+    body.append(text(360, 90, "water", "end", "ink-2", 10))
     # the reservoir of salt
     body.append(f'<rect x="120" y="250" width="130" height="45" style="fill:#e8e2d0;stroke:#6b6455"/>')
     for k in range(9):
         body.append(f'<rect x="{128 + 13 * k}" y="{276 - (k % 3) * 6}" width="7" height="7" '
                     'style="fill:#fff;stroke:#8a8270;stroke-width:0.8"/>')  # fmt: skip
-    body.append(text(185, 268, "salt, saturated", "middle", "ink-2", 9))
+    body.append(text(185, 262, "salt", "middle", "ink-2", 9))
     # the tube, graded from saturated at the bottom to fresh at the top
     for k in range(20):
         y = 110 + k * 7
         body.append(f'<rect x="165" y="{y}" width="40" height="7" '
                     f'style="fill:#1d5fc8;fill-opacity:{0.04 + 0.03 * k:.2f}"/>')
     body.append(segment(165, 110, 165, 250, "ink", 1.6) + segment(205, 110, 205, 250, "ink", 1.6))
-    body.append(text(158, 120, "top: c = 0", "end", "ink-2", 9))
-    body.append(text(158, 246, "bottom: c = saturation", "end", "ink-2", 9))
+    body.append(text(214, 120, "top: c = 0", "start", "ink-2", 9))
+    body.append(text(214, 240, "foot: saturated", "start", "ink-2", 9))
     # the balance and the bulb
-    body.append(segment(150, 40, 300, 40, "ink", 2.0) + segment(225, 40, 225, 28, "ink", 1.4))
+    body.append(segment(130, 40, 300, 40, "ink", 2.0) + segment(225, 40, 225, 28, "ink", 1.4))
     body.append(segment(185, 40, 185, 172, "ink-2", 0.8))
     body.append(f'<circle cx="185" cy="178" r="6" style="fill:#fff;stroke:#333"/>')
-    body.append(text(196, 34, "balance arm", "start", "ink-2", 9))
+    body.append(text(305, 44, "balance arm", "start", "ink-2", 9))
     body.append(text(214, 182, "glass bulb weighed", "start", "ink-2", 9))
     body.append(text(214, 194, "at a chosen depth", "start", "ink-2", 9))
     # the predicted profile
-    frame = Frame(420, 70, 180, 180, (0, 1), (0, 1))
+    frame = Frame(440, 70, 170, 180, (0, 1), (0, 1))
     body.append(frame.axes(ticks(0, 1, 0.5), ticks(0, 1, 0.5), "c / saturation", "height / length"))
     body.append(line(frame, [(1, 0), (0, 1)], "truth", 2.0))
-    body.append(text(510, 290, "Fick: dc/dx constant in a tube", "middle", "ink-2", 10))
-    return svg(640, 320, "Fick's tube", "".join(body))
+    body.append(text(525, 312, "Fick: dc/dx constant in a tube", "middle", "ink-2", 10))
+    return svg(640, 330, "Fick's tube", "".join(body))
 
 
 def slab():
@@ -377,7 +380,7 @@ def slab():
     for k, (x0, words) in enumerate(((40, "walkers counted in a bin"), (350, "a concentration and its flux"))):
         body.append(segment(x0 + 60, 50, x0 + 60, 230, "ink", 1.6))
         body.append(segment(x0 + 190, 50, x0 + 190, 230, "ink", 1.6))
-        body.append(text(x0 + 125, 255, words, "middle", "ink-2", 10))
+        body.append(text(x0 + 125, 266, words, "middle", "ink", 10))
         body.append(text(x0 + 60, 46, "x", "middle", "ink", 10, italic=True))
         body.append(text(x0 + 190, 46, "x + Δx", "middle", "ink", 10, italic=True))
     seeds = [(0.13, 0.8), (0.35, 0.2), (0.52, 0.55), (0.71, 0.33), (0.9, 0.7), (0.22, 0.45),
@@ -388,7 +391,7 @@ def slab():
         body.append(f'<circle cx="{40 + 10 + a * 45:.1f}" cy="{60 + b * 160:.1f}" r="3" style="fill:#1d5fc8"/>')
     for a, b in ((0.3, 0.5), (0.7, 0.2)):
         body.append(f'<circle cx="{40 + 195 + a * 45:.1f}" cy="{60 + b * 160:.1f}" r="3" style="fill:#1d5fc8"/>')
-    body.append(text(105, 245, "N walkers in the bin", "start", "ink-2", 9))
+    body.append(text(165, 244, "N walkers in the bin", "middle", "ink-2", 9))
     for k in range(13):
         body.append(f'<rect x="{410 + 10 * k}" y="60" width="10" height="160" '
                     f'style="fill:#1d5fc8;fill-opacity:{0.32 - 0.018 * k:.3f}"/>')
@@ -396,8 +399,8 @@ def slab():
     body.append(arrow(540, 140, 50, 0, "truth", 1.6))
     body.append(text(372, 128, "J(x)", "start", "truth", 11, italic=True))
     body.append(text(545, 128, "J(x + Δx)", "start", "truth", 11, italic=True))
-    body.append(text(475, 245, "c(x, t), mass per volume", "middle", "ink-2", 9))
-    return svg(640, 270, "a slab of the dye", "".join(body))
+    body.append(text(475, 244, "c(x, t), mass per volume", "middle", "ink-2", 9))
+    return svg(640, 280, "a slab of the dye", "".join(body))
 
 
 def lattice_walk():
@@ -436,10 +439,10 @@ def amplification_factors():
                                   ("crank_nicolson", r, AMBER, None)):  # fmt: skip
         body.append(line(frame, [(t, amplification(scheme, rr, t)) for t in thetas], ink, 2.0, dash))
     body.append(text(frame.x(0.1), frame.y(-1.25), "|g| > 1: the mode grows", "start", "fail", 10))
-    body.append(key(80, 300, [("range", "explicit, r = 0.4"), ("range", "explicit, r = 0.5", "dash"),
+    body.append(key(80, 335, [("range", "explicit, r = 0.4"), ("range", "explicit, r = 0.5", "dash"),
                               ("fail", "explicit, r = 0.6")]))  # fmt: skip
-    body.append(key(330, 300, [(GREEN, f"implicit, r = {r:.2f}"), (AMBER, f"Crank–Nicolson, r = {r:.2f}")]))
-    return svg(640, 360, "amplification factors", "".join(body))
+    body.append(key(330, 335, [(GREEN, f"implicit, r = {r:.2f}"), (AMBER, f"Crank–Nicolson, r = {r:.2f}")]))
+    return svg(640, 390, "amplification factors", "".join(body))
 
 
 def order_by_halving():
@@ -454,7 +457,7 @@ def order_by_halving():
         body.append(dots(frame, [(2e-5, coarse), (1e-5, fine)], ink, 4.0))
         slope = [(x, coarse * (x / 2e-5) ** 2) for x in (8e-6, 2.6e-5)]
         body.append(line(frame, slope, ink, 1.2, "4 3"))
-    body.append(key(330, 210, [("range", "explicit", "dot"), (AMBER, "Crank–Nicolson", "dot"),
+    body.append(key(110, 70, [("range", "explicit", "dot"), (AMBER, "Crank–Nicolson", "dot"),
                                ("ink-2", "slope 2", "dash")]))  # fmt: skip
     return svg(640, 300, "order by halving", "".join(body))
 

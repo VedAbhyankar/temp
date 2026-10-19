@@ -57,3 +57,5 @@ Weiss's mean field puts $kT_c/J$ at $2d = 4$ on the square lattice; the crossing
 - The chains are 20 000 sweeps; the correlation time at $t_c$ grows with the size, and the blocks may not absorb it at 32.
 - The lattices are square and periodic; the exponent's fit uses two sizes at a time.
 - Each run's figures are labelled as statistical estimates. The exact value is a closed form with a proven range.
+
+The presets of this tier that the sections above do not link, each a world to run: [Onsager's critical coupling from Monte Carlo](preset:ISING_CRITICAL_COUPLING_BY_MONTE_CARLO); [The crossing's drift with the size](preset:ISING_FINITE_SIZE_DRIFT).

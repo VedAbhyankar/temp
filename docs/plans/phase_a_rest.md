@@ -7,7 +7,10 @@ first (`mathematics_advanced.md`, section 2), and the presets that are thin. The
 the order of section 2. Each slice starts with its failing trigger test in the vocabulary of the tier before it
 (CLAUDE.md, rule 4), puts every historical figure in a dataset record with its source and least count (`docs/DATA.md`),
 and is a world first, with a family of presets (item 69). Six kinds make a family: the base case, the historical
-apparatus, a sweep, a coupled effect, a breakdown, and an alternate universe.
+apparatus, a sweep, a coupled effect, a breakdown, and an alternate universe. Each passage the slice makes from a
+discrete description to a continuous one (a sum to an integral, levels to a continuum, carriers to a density, a chain
+to a continuum) is named as an assumption with its criterion computed and its model error carried
+(`discrete_to_continuous.md`, section 1; item 86).
 
 The marks used below:
 
@@ -65,6 +68,9 @@ black body feed recombination. A tier's own preset family can be filled in at an
 | 23 | 15d.2 the inspiral's waveform with the 1PN term, and the quadrupole formula's model error | 15d's chirp is the leading order, its model error not carried (gate audit 15d, section 3) | GW150914's strain and frequency track (Abbott et al. 2016, to read) | none | 15d |
 | 24 | 17a.2 a massive field, periodic ends, and the sphere–plate sum | 17a's field is massless with Dirichlet ends; Lamoreaux's geometry is a sphere beside a plate | Lamoreaux 1997's force against separation (the record `CASIMIR`, its ± convention read) | M3 | 17a |
 | 25 | 13a.4 the drag on a cylinder at low Reynolds number, then a Reynolds-number sweep | the cavity has no obstacle; Stokes's paradox in two dimensions and Lamb's formula for a cylinder | Tritton 1959's cylinder drag (to read) | none | 13a |
+| 26 | the passages from discrete to continuous as worlds: a current from electrons, a chain becoming a string, a charged shell from point charges, a rod from lumps, a gas's pressure, steps of time (`discrete_to_continuous.md`, section 3) | each run shows the discrete description approaching the continuous one, with the criterion and the model error beside them | Millikan's and Perrin's counts where a preset uses them (records exist) | none | none |
+| 27 | spontaneous symmetry breaking and the abelian Higgs model on the lattice | 17c.3's U(1) links with a charged scalar: the gauge field stays massless, and a scalar whose potential's minimum lies away from zero gives it a mass that 17c.3 cannot state | the photon's mass bound (PDG, to read) as the unbroken case | M1, 2.6 | 17c |
+| 28 | 14b.5 orbitals in three dimensions: the spherical harmonics Y_lm as a type with the ladder operators, the full ψ_nlm from 14b.2's radial functions, the probability clouds as a reading the sandbox draws, then the molecular ion H₂⁺ by a linear combination of two 1s orbitals against its exact Born–Oppenheimer curve | 14b gives each level's radial function alone: it cannot say where in space the electron of a 2p state is found, why a p state has two lobes, or why two protons share one electron in a bond | the H₂⁺ bond length and dissociation energy (to read, with their σ) | M1, M2 (the ladder operators) | 14b |
 
 Phase A ends where `tier15_onward.md` says it does: the scenarios that fail on time or memory in pure Python open
 Phase R.

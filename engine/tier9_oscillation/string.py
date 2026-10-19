@@ -8,7 +8,7 @@ ds apart, as floats with one rounding radius for them all (A9.8), and stepped by
 r = c dt / ds the Courant number, at most 1 (A9.9). At r = 1 the step is d'Alembert's solution
 on the nodes, exactly: u_j^n = (F(j + n) + F(j - n)) / 2 for a string let go at rest from the
 shape F, extended past the ends by their images (A9.10). Every operation's rounding is found
-exactly (Knuth's two-sum, and fma for the product); an error e_m made at step m reaches step n
+exactly (Knuth's two-sum, and Dekker's product); an error e_m made at step m reaches step n
 at most (n - m) e_m in each mode, so the radius is sqrt(2 (N + 1)) sum (n - m) e_m. A pluck on
 a grid of 2^-40 m makes no rounding at r = 1, and the radius stays zero.
 
@@ -17,7 +17,7 @@ Derivation: docs/tier_notes/tier9.md, "The exact step".
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, require
+from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, _two_product, require
 
 ENDS = ("fixed", "free", "periodic")
 GRID = 2.0**-40  # m: a pluck's displacements are whole multiples of it (A9.8)
@@ -29,6 +29,17 @@ def _two_sum(a, b):
     s = a + b
     t = s - a
     return s, (a - (s - t)) + (b - t)
+
+
+def _product_error(a, b):
+    """The exact error of fl(a * b): fl(a * b) + error == a * b (Dekker's product, the Tier 0
+    _two_product, which math.fma replaced here so the string runs on Python 3.11). Its error is
+    None only for an operand outside 2**-450 to 2**450, where the rounding is not representable;
+    the string then refuses the step, since its error is unknown."""
+    error = _two_product(a, b)[1]
+    if error is None:
+        raise ValueError("a string's step: a product outside 2**-450 to 2**450 has no exact error")
+    return error
 
 
 class String:
@@ -86,7 +97,7 @@ class String:
         """Advance the string by its step dt, leapfrog at its Courant number (A9.9); the
         first step from rest takes half the change, u^1 = u^0 + (r^2 / 2) L u^0."""
         r2 = self.courant * self.courant
-        r2_error = abs(math.fma(self.courant, self.courant, -r2))
+        r2_error = abs(_product_error(self.courant, self.courant))
         first = self.steps == 0
         u, old, last = self.u, self.previous, self.cells
         new, worst = [0.0] * (last + 1), 0.0
@@ -99,7 +110,7 @@ class String:
             lap, e3 = _two_sum(a, b)
             coefficient = r2 * 0.5 if first else r2
             push = coefficient * lap
-            e4 = math.fma(coefficient, lap, -push)
+            e4 = _product_error(coefficient, lap)  # push = fl(coefficient * lap), exactly
             change, e0, e5 = push, 0.0, 0.0
             if not first:
                 moved, e0 = _two_sum(u[j], -old[j])

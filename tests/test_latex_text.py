@@ -43,6 +43,35 @@ def test_code_and_escaped_dollars_stay_as_typed():
 def test_no_note_keeps_a_dollar_or_a_backslash_after_conversion():
     for note in sorted((ROOT / "docs" / "tier_notes").glob("tier*.md")):
         shown = convert(note.read_text(encoding="utf-8"))
-        prose = re.sub(r"```.*?```|`[^`\n]*`", "", shown, flags=re.S)  # no escaped pipe either
+        prose = re.sub(r"```.*?```|`[^`\n]*`", "", shown, flags=re.S)
+        # a table row escapes its pipes (\|), which the window reads as a pipe in the cell
+        prose = "\n".join(
+            line.replace("\\|", "|") if line.lstrip().startswith("|") else line
+            for line in prose.split("\n")
+        )
         assert "$" not in prose.replace("\\$", ""), note.name
         assert "\\" not in prose, note.name
+
+
+def table_rows(source):
+    """The rows of each Markdown table: a block of pipe lines with a separator row."""
+    rows, block = [], []
+    for line in source.split("\n") + [""]:
+        if line.lstrip().startswith("|"):
+            block.append(line)
+            continue
+        if any(re.fullmatch(r"\s*\|[\s|:-]+\|\s*", row) for row in block):
+            rows.extend(block)
+        block = []
+    return rows
+
+
+def test_each_table_row_keeps_its_cells_after_conversion():
+    for note in sorted((ROOT / "docs" / "tier_notes").glob("tier*.md")):
+        source = note.read_text(encoding="utf-8")
+        before, after = table_rows(source), table_rows(convert(source))
+        assert len(before) == len(after), note.name
+        for raw, shown in zip(before, after):
+            outside = re.sub(r"\$[^$\n]*\$", "", raw)  # a pipe in maths is escaped after
+            assert len(re.findall(r"(?<!\\)\|", outside)) == len(re.findall(r"(?<!\\)\|", shown)), (
+                note.name, raw[:80])

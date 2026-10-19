@@ -17,6 +17,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.vector import Vector2, Vector3
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from simulation.datasets.collisions import COLLISIONS
+from simulation.datasets.robins import ROBINS_DEDUCED_SPEED
 from simulation.presets.evidence import restitution, third_law_evidence
 from simulation.presets.preset import Preset
 
@@ -442,7 +443,7 @@ def robins_pendulum(scene):
     scene.add_body(
         "Ball",
         x=Vector2(decimal("-0.206", METRE), 0.0 * METRE),
-        v=Vector2(decimal("500", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+        v=Vector2(ROBINS_DEDUCED_SPEED.value, 0.0 * METRE_PER_SECOND),
         mass=decimal("0.03", KILOGRAM),
         radius=decimal("0.006", METRE),
     )
@@ -675,8 +676,8 @@ TIER4_PRESETS = [
     Preset(
         "ROBINS_PENDULUM",
         "Robins's ballistic pendulum",
-        "A 30 g ball at 500 m/s buries itself in a 20 kg block: the pair moves off at "
-        "0.748877 m/s, 99.85% of the ball's energy lost, and the block's swing on a 2 m "
+        "A 30 g ball at 500.177 m/s, Robins's 1641 feet a second, buries itself in a 20 kg block: "
+        "the pair moves off at 0.749141 m/s, 99.85% of the ball's energy lost, and the block's swing on a 2 m "
         "suspension, a chord of 0.338 m, gives back the ball's speed through momentum alone.",
         robins_pendulum,
         focus="Pendulum block",

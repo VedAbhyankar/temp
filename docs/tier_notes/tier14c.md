@@ -164,6 +164,29 @@ $$
 
 The singlet run (seed 1964) reads $S = 2.873 \pm 0.044$, $1.0\sigma$ from 2$\sqrt{2}$; the local run (seed 1969) reads $S = 1.933 \pm 0.055$, $1.2\sigma$ below 2.
 
+## Three spins and the GHZ state
+
+Three spins in the state (|000⟩ + |111⟩)/√2 (Greenberger, Horne and Zeilinger 1989) carry a contradiction that needs no statistics: a single run of each setting suffices. The state is a vector of eight amplitudes, the 1/√2 at indices 0 and 7 (`ghz.ghz_state`). Its amplitude is the disc of the Quantity square root of 1/2, rounded outward (A14c.5), and its norm is checked to hold 1.
+
+The four products are the expectation values of the tensor products of Pauli operators, built with M2's `tensor` and `expectation` (`ghz.expectation_of`). Each is a disc, and so a proven range. Read from the run of the trigger tests:
+
+- XXX: centre 1.0000000000000002, radius 5.4 × 10⁻¹⁶; the range [0.9999999999999997, 1.0000000000000009] holds +1.
+- XYY, YXY and YYX: centre −1.0000000000000002, radius 5.4 × 10⁻¹⁶; each range holds −1.
+
+The values are exact on paper: X maps |0⟩ to |1⟩ and back, Y maps |0⟩ to i|1⟩ and |1⟩ to −i|0⟩, so XYY sends |000⟩ to −|111⟩ and |111⟩ to −|000⟩, and the GHZ state is an eigenvector with eigenvalue −1; XXX sends each basis state to its partner with no phase, so its eigenvalue is +1.
+
+Mermin's argument (Mermin 1990). A local model gives each spin predetermined values x_j and y_j in {+1, −1} for σ_x and σ_y (A14c.4), the same in every run. The products of those values are XXX = x₁x₂x₃, XYY = x₁y₂y₃, YXY = y₁x₂y₃ and YYX = y₁y₂x₃, and
+
+    XYY · YXY · YYX = x₁x₂x₃ · y₁² y₂² y₃² = x₁x₂x₃ = XXX,
+
+because each y_j appears twice and y_j² = 1. Quantum mechanics gives the three −1 values, whose product is −1, against XXX = +1. No assignment of the six values matches all four: `ghz.local_assignments_fitting` enumerates the 2⁶ = 64 assignments and finds none (the test `test_no_local_assignment_matches_the_four_products_in_a_single_run`). Eight of the 64 match the three products XYY, YXY and YYX, so the failure is exactly the one product XXX.
+
+Mermin's sum. M = XXX − XYY − YXY − YYX has quantum expectation 1 + 3 = 4, with the range [3.9999999999999987, 4.0000000000000036] read from the disc arithmetic. Locally, with a, b, c, d the four values, the sum a − b − c − d is even, because four terms of ±1 sum to an even number, so it lies in {−4, −2, 0, 2}. The value 4 needs a = 1 and b = c = d = −1, whose product is −1, and the identity bcd = a forbids it. So the local bound is 2, which `ghz.local_mermin_bound` attains by enumeration. Quantum 4 against local 2 is the same kind of gap as CHSH's 2√2 against 2, with no sampling: every number is exact. (Mermin's sum is the GHZ form of the Bell inequality; the CHSH section above has the statistical form.)
+
+The slice's record. Pan, Bouwmeester, Daniell, Weinfurter and Zeilinger, Nature 403, 515 (2000), tested the three-photon GHZ state experimentally. Its measured fractions are not recorded here: the paper has not been read for this note. The arXiv identifier quant-ph/0003022 was checked and belongs to Deutsch, Brennen and Jessen's paper on neutral atoms, so the Pan et al. preprint's identifier is not confirmed. The record waits for the paper.
+
+Literature cited from the original papers, none opened for this section: Greenberger, Horne and Zeilinger, "Going beyond Bell's theorem" (1989, in Bell's Theorem, Quantum Theory and Conceptions of the Universe, Kluwer, 1989); Mermin, "Extreme quantum entanglement in a superposition of macroscopically distinct states", Phys. Rev. Lett. 65, 1838 (1990), and "Quantum mysteries revisited", Am. J. Phys. 58, 731 (1990). The lecture numbers of the Literature Map are to be checked against these.
+
 ## The data
 
 Hensen, Bernien et al., Nature 526, 682 (2015) (DOI 10.1038/nature15759; arXiv:1508.05949, read in full for this tier), section "Loophole-free Bell test results", report $S = 2.42 \pm 0.20$ from 245 trials. The $\pm 0.20$ is the standard deviation of their conventional analysis $(p = 0.019)$; their complete analysis rejects every local-realist model with $p = 0.039$. The record is `simulation/datasets/bell_tests.py` (key `BELL_TESTS`), and docs/DATA.md states its convention.
@@ -186,3 +209,4 @@ Aspect, Grangier and Roger, Phys. Rev. Lett. 49, 91 (1982) is the earlier test. 
 ## Sources
 
 Read for this section: Hensen et al., Nature 526, 682 (2015), through the Crossref record of its DOI and the arXiv text 1508.05949. Cited from the original papers, with none opened for this section: Stern and Gerlach, Zeitschrift für Physik 9, 349 (1922); Born, Zeitschrift für Physik 37, 863 (1926); Bell, Physics 1, 195 (1964); Clauser, Horne, Shimony and Holt, Physical Review Letters 23, 880 (1969); Tsirelson, Letters in Mathematical Physics 4, 93 (1980). The Literature Map of the spec, with its lecture numbers, is to be checked against these before the tier closes.
+- Slice 12 (the GHZ section above): Greenberger, Horne and Zeilinger 1989 and Mermin 1990 are cited from the original papers, and neither was opened; Pan et al. 2000 (Nature 403, 515) is to read, and its figures are not recorded.

@@ -105,10 +105,14 @@ ASSUMPTIONS = (
         "A10.10",
         "Truncation is estimated, and proven for a linear system",
         "A run's truncation is estimated by Richardson's rule; for a linear oscillator under "
-        "Stormer-Verlet the band about the shadow energy is proven.",
-        [f"{_PKG}.bands.band"],
+        "Stormer-Verlet the band about the shadow energy is proven. For a nonlinear separable H "
+        "the modified Hamiltonian H + h^2 H2 is the series cut after its first correction, its "
+        "remainder of order h^4 estimated.",
+        [f"{_PKG}.bands.band", f"{_PKG}.bands.verlet_shadow"],
         ["tests/test_tier10_linear_band.py::test_verlet_keeps_the_shadow_energy_and_h_stays_in_its"
-         "_proven_band"],  # fmt: skip
+         "_proven_band",
+         "tests/test_tier10_shadow.py::test_verlet_keeps_its_modified_hamiltonian_to_order_h4_on_a"
+         "_pendulum"],  # fmt: skip
     ),
     Assumption(
         "A10.11",

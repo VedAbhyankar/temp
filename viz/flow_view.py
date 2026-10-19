@@ -47,14 +47,15 @@ def paint_flow(painter, box, row, ink):
     side = min(box.width() - 2 * MARGIN, box.height() - TITLE - FOOTER - 16)
     if side < 40.0 or not row["x"]:
         return
-    plot = QRectF(box.left() + (box.width() - side) / 2, box.top() + TITLE + 8, side, side)
+    cols = row["nx"]  # the places along the flow: n for a square grid, 2 n for a channel (A13a.3.1)
+    cell = min(side / row["n"], (box.width() - 2 * MARGIN) / cols)
+    plot = QRectF(box.left() + (box.width() - cell * cols) / 2, box.top() + TITLE + 8, cell * cols, cell * row["n"])
     painter.setPen(QPen(ink, 1))
     painter.drawRect(plot)
     if row["flow"] == "cavity":
         painter.setPen(QPen(ink, 3))
         painter.drawLine(plot.topLeft(), plot.topRight())  # the lid
     n = row["n"]
-    cell = side / n
     peak = max(math.hypot(u, v) for u, v in zip(row["u"], row["v"]))
     scale = LONGEST * cell / peak if peak > 0.0 else 0.0
     painter.setPen(QPen(ARROW, 1.2))

@@ -468,6 +468,22 @@ ASSUMPTIONS = (
         [f"{_EINSTEIN_TESTS}test_epsteins_drag_in_a_plane_is_the_rims_integral_and_rises_as_"
          "v_squared_over_8"],  # fmt: skip
     ),
+    Assumption(
+        "A12.105",
+        "A point blast: energy given at once to the discs nearest the centre, read in rings",
+        "At a moment set before the run, the discs nearest the box's centre, a count set with "
+        "it, are given between them a share of the gas's kinetic energy then, each the same "
+        "energy along its own direction, by one push each (A12.101), so the work is booked. "
+        "The gas lies in a plane. From then on, at a set spacing, it is read in rings about "
+        "the centre out to the inscribed circle: discs per unit area over the box's mean and "
+        "the mean kinetic energy over k; the shock's radius is the middle of the densest ring, "
+        "smoothed over three, at least 1.2 times the mean, its least count a ring's width.",
+        ["simulation.gases.GasesMixin.set_gas_blast", "simulation.gases.SceneGas._blast",
+         "simulation.gases.SceneGas.rings", "simulation.gas_readings.shock_radius",
+         "simulation.gas_readings.blast"],  # fmt: skip
+        ["tests/test_tier13a_blast.py::test_a_blast_gives_the_named_share_of_the_energy_and_the_books_close",
+         "tests/test_tier13a_blast.py::test_the_rings_hold_every_disc_inside_the_circle_and_the_shock_is_read"],  # fmt: skip
+    ),
 )
 
 TIER = 12  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)

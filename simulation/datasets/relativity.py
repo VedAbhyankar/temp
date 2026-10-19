@@ -98,6 +98,16 @@ GW170817 = Source(
     url="https://doi.org/10.3847/2041-8213/aa920c",
 )
 
+RAINVILLE = Source(
+    "S. Rainville, J. K. Thompson, E. G. Myers et al., 'A direct test of E = mc^2', Nature 438, "
+    "1096-1097 (2005)",
+    where="the abstract: atomic-mass differences of silicon and sulphur isotopes in a Penning "
+    "trap and the wavelengths of the gamma rays of neutron capture combine to "
+    "1 - Delta(m c^2)/E = (-1.4 +- 4.4) x 10^-7 (read in PubMed's record, PMID 16371997, "
+    "2026-10-19)",
+    url="https://doi.org/10.1038/4381096a",
+)
+
 # Bertozzi's five runs, the kinetic energies in MeV as printed (a megaelectronvolt is
 # 1.602176634e-13 J exactly, SI 2019) and v^2/c^2 as printed, in order.
 BERTOZZI_ENERGIES_MEV = ("0.5", "1.0", "1.5", "4.5", "15")
@@ -309,6 +319,11 @@ RELATIVITY = Dataset(
         measured(
             "mesotron's proper lifetime", "2.4e-6", "0.3e-6", SECOND, ROSSI_HALL,
             note="Counted at Denver and at Echo Lake, higher up; from search summaries.",
+        ),
+        measured(
+            "Rainville 2005: 1 - Delta(m c^2)/E", "-1.4e-7", "4.4e-7", DIMENSIONLESS, RAINVILLE,
+            note="The two tests, silicon and sulphur, combined; the '+-' read as one standard "
+            "uncertainty.",
         ),
         measured(
             "delay of GRB 170817A after GW170817", "1.74", "0.05", SECOND, GW170817,

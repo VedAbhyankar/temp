@@ -170,7 +170,7 @@ of |a|'s range, $|a| - a_r$, and where a's range holds zero that lower end is be
 and the subtraction added 1.9e-6 m. Euler's step widens the place by the upper end, $(|a| + a_r) \mathrm{d}t^2 / 2$; the solve now
 subtracts exactly that (`declared._declared`, A8.8), and the run's range fell from 4.12e-5 m to 2.876e-5 m.
 
-The terms fall into three phases, read from $\mathrm{STACK}_{\mathrm{RESTS}}$:
+The terms fall into three phases, read from `STACK_RESTS`:
 
 | Steps | What happens | Top box's range after |
 |---|---|---|
@@ -798,15 +798,15 @@ Figures are illustrative where marked; Atwood's own apparatus is not yet traced.
 
 | Run | Figure | Closed form | Run |
 |---|---|---|---|
-| $\mathrm{ATWOODS}_{\mathrm{MACHINE}}$, massive, 1 s | fall 0.0730784 ± 0.0029 m/s | $a t = 0.073078 \mathrm{m}/\mathrm{s}$ | agree |
+| `ATWOODS_MACHINE`, massive, 1 s | fall 0.0730784 ± 0.0029 m/s | $a t = 0.073078 \mathrm{m}/\mathrm{s}$ | agree |
 | same, 2 s | fall 0.146157 ± 0.013 m/s, spin 2.92314 rad/s | 0.146157 m/s | agree |
 | same, 1 s | spin 1.46157 rad/s: $R \omega  = 0.0730785 \mathrm{m}/\mathrm{s}$ | the fall | no slip |
 | ideal wheel, 0.5 s (pulley test) | fall within the test's range of a t | $g (m_1 - m_2)/(m_1 + m_2) t = 0.048615 \mathrm{m}/\mathrm{s}$ | agree |
-| $\mathrm{AMONTONS}_{\mathrm{STRING}}_{\mathrm{AND}}_{\mathrm{WEIGHT}}, W = 0.34 \mathrm{kg}, 1 \mathrm{s}$ | 0.0488576 ± 0.000021 m/s | $a t = 0.0488571 \mathrm{m}/\mathrm{s}$ | agree |
+| `AMONTONS_STRING_AND_WEIGHT`$, W = 0.34 \mathrm{kg}, 1 \mathrm{s}$ | 0.0488576 ± 0.000021 m/s | $a t = 0.0488571 \mathrm{m}/\mathrm{s}$ | agree |
 | same, $W = 0.332 \mathrm{kg}, 0.5 \mathrm{s}$, widths 0.2 and 0.05 m | speed below $10^{-3} \mathrm{m}/\mathrm{s}$ | $W_{\mathrm{th}} = 1/3 \mathrm{kg}$ | holds |
 | same, $W = 0.335 \mathrm{kg}, 0.5 \mathrm{s}$, widths 0.2 and 0.05 m | 0.0061303 m/s | 0.0061300 m/s | agree |
 
-Illustrative figures of $\mathrm{ATWOODS}_{\mathrm{MACHINE}}$: masses 0.51 kg and 0.50 kg; a brass wheel of 5 cm radius and 1 cm thickness, $M = 8500 \mathrm{kg}/\mathrm{m}^3 \times  \pi  R^2 \times  0.01 \mathrm{m} = 0.66759 \mathrm{kg}, I / R^2 = M / 2 = 0.33380 \mathrm{kg}$; $g = 9.82022 \mathrm{m}/\mathrm{s}^2 (A5.27)$. The constraint's
+Illustrative figures of `ATWOODS_MACHINE`: masses 0.51 kg and 0.50 kg; a brass wheel of 5 cm radius and 1 cm thickness, $M = 8500 \mathrm{kg}/\mathrm{m}^3 \times  \pi  R^2 \times  0.01 \mathrm{m} = 0.66759 \mathrm{kg}, I / R^2 = M / 2 = 0.33380 \mathrm{kg}$; $g = 9.82022 \mathrm{m}/\mathrm{s}^2 (A5.27)$. The constraint's
 length: at every step of the 2 s run the string's length range contains $L = 2 \mathrm{m}$, and at 2 s it is ±0.033 m, a width of
 0.065 m; the projection holds the nominal length to $4.4 \times  10^{-16} \mathrm{m}$. At 1 ms the forces the run reports are the closed
 form's: $T_1 = 4.97105 \mathrm{N}$ on the heavy weight and $T_2 = 4.94665 \mathrm{N}$ on the light one, upward, and the wheel's torque
@@ -817,7 +817,7 @@ directions' ranges come from `direction_range` per leg (A8.8), so a tighter leng
 
 - G. Atwood, *A Treatise on the Rectilinear Motion and Rotation of Bodies* (Cambridge, 1784), with 8 folding plates.
   The Wellcome Collection holds a digitised copy. The weights, distances and times of his trials are not yet traced:
-  $\mathrm{ATWOODS}_{\mathrm{MACHINE}}$ uses illustrative figures, labelled so.
+  `ATWOODS_MACHINE` uses illustrative figures, labelled so.
 - G. Amontons, "De la résistance causée dans les machines", *Mémoires de l'Académie royale des sciences* (1699),
   printed in the *Histoire* (1702); its figure of one third is the dataset's row (`simulation/datasets/friction.py`).
   I. M. Hutchings, "A note on Guillaume Amontons and the laws of friction", *Proc. IMechE J* (2021), doi
@@ -1041,13 +1041,13 @@ atan $\mu_s$ rest, above it a slide at an acceleration of at least zero.
 
 | Result | Read from |
 |---|---|
-| The top box of the stack rests 6 micrometres below its start for a second, ±2.876e-5 m, within the 2.875989e-5 m derived from its terms | `tests/test_tier7_stacking.py`, $\mathrm{STACK}_{\mathrm{RESTS}}$ |
-| Without memory it sinks 0.506 mm in 0.2 s | $\mathrm{STACK}_{\mathrm{WITHOUT}}_{\mathrm{MEMORY}}$ |
-| A steel block holds on 30° steel within 1e-5 m for a second | `tests/test_tier7_block_on_a_slope.py`, $\mathrm{BLOCK}_{\mathrm{HOLDS}}_{\mathrm{ON}}_A_{\mathrm{SLOPE}}$ |
-| On 40° steel it slides at 0.404872 m/s after 0.2 s, the law's 0.404874 m/s | `tests/test_tier8_constraints.py`, $\mathrm{BLOCK}_{\mathrm{SLIDES}}_{\mathrm{DOWN}}_A_{\mathrm{SLOPE}}$ |
+| The top box of the stack rests 6 micrometres below its start for a second, ±2.876e-5 m, within the 2.875989e-5 m derived from its terms | `tests/test_tier7_stacking.py`, `STACK_RESTS` |
+| Without memory it sinks 0.506 mm in 0.2 s | `STACK_WITHOUT_MEMORY` |
+| A steel block holds on 30° steel within 1e-5 m for a second | `tests/test_tier7_block_on_a_slope.py`, `BLOCK_HOLDS_ON_A_SLOPE` |
+| On 40° steel it slides at 0.404872 m/s after 0.2 s, the law's 0.404874 m/s | `tests/test_tier8_constraints.py`, `BLOCK_SLIDES_DOWN_A_SLOPE` |
 | The period at 90°, 2.36661 s, and the small-angle bounds at 5° | `tests/test_tier8_constraints.py` |
 | A pin, a rope, a rim anchor, a rod per axis and a sliding block each held within their ranges at every step against the true motion | `tests/test_tier8_turn_within.py` |
-| Folio 116v: rolling landings 843.30 to 1539.46 punti, 1.18 to $3.77\sigma$ from Galileo's; sliding 997.70 to 1821.75, 14.4 to $17.5\sigma$; each run within 2.5 v dt of its closed form | `tests/test_tier8_folio_shelf.py`, $\mathrm{GALILEOS}_{\mathrm{FOLIO}}_116\mathrm{V}$ |
+| Folio 116v: rolling landings 843.30 to 1539.46 punti, 1.18 to $3.77\sigma$ from Galileo's; sliding 997.70 to 1821.75, 14.4 to $17.5\sigma$; each run within 2.5 v dt of its closed form | `tests/test_tier8_folio_shelf.py`, `GALILEOS_FOLIO_116`$\mathrm{V}$ |
 
 ## Re-openings
 
@@ -1098,9 +1098,9 @@ atan $\mu_s$ rest, above it a slide at an acceleration of at least zero.
    a held contact's ranges and left the nominal rows as they were; now `contact.offset` gives the rows themselves
    the rim, side R n, and `declared.wide` takes it for a fresh contact too, its range R's and the turned normal's.
    The ball lands with $v + \omega  R = -5.5e-7 \pm  0.0044 \mathrm{m}/\mathrm{s}$, sticks, takes a friction impulse of 1.6e-7 N s, and rolls on at
-   1.84 m/s and −184 rad/s with ranges of 3e-9 m/s and 3e-7 rad/s (`tests/test_tier8_folio_shelf.py`). $\mathrm{CHAIN}_{\mathrm{OF}}_{\mathrm{JOINTS}}$,
-   $\mathrm{LADDER}_{\mathrm{SLIPS}}, \mathrm{STACK}_{\mathrm{OF}}_{\mathrm{TEN}}, \mathrm{BALL}_{\mathrm{BOUNCES}}_{\mathrm{BACK}}$ and $\mathrm{CUE}_{\mathrm{BALL}}_{\mathrm{SLIDES}}_{\mathrm{THEN}}_{\mathrm{ROLLS}}$ print byte for byte as before;
-   $\mathrm{ROLLING}_{\mathrm{RACE}}$'s end is unchanged, its logged impulses' ranges moving at 1e-19; $\mathrm{FOLLOW}_{\mathrm{STUN}}_{\mathrm{DRAW}}$'s follow cue ball,
+   1.84 m/s and −184 rad/s with ranges of 3e-9 m/s and 3e-7 rad/s (`tests/test_tier8_folio_shelf.py`). `CHAIN_OF_JOINTS`,
+   `LADDER_SLIPS`, `STACK_OF_TEN`, `BALL_BOUNCES_BACK` and `CUE_BALL_SLIDES_THEN_ROLLS` print byte for byte as before;
+   `ROLLING_RACE`'s end is unchanged, its logged impulses' ranges moving at 1e-19; `FOLLOW_STUN_DRAW`'s follow cue ball,
    which strikes the object ball 0.15 mm deep, ends at 0.453253 m/s where it read 0.453283: its angular momentum
    about the cloth, kept from the blow on, gives $(5 v - 2 R \omega)/7 = 0.453254 \mathrm{m}/\mathrm{s}$, which the run now meets to 1e-6.
 

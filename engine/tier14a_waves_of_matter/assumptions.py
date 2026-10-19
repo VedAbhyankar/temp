@@ -13,6 +13,12 @@ _GRID = "tests/test_tier14a_grid.py::"
 _EVOLUTION = "tests/test_tier14a_schrodinger.py::"
 _TRIGGER = "tests/test_tier11c_classical_atom.py::"
 _DIFFRACTION = "tests/test_tier14a_diffraction.py::"
+_DISC = "tests/test_tier14a_complex_disc.py::"
+_LINEAR = "tests/test_tier14a_linear_algebra.py::"
+_OPERATORS = "tests/test_tier14a_operators.py::"
+_SOLVE = "tests/test_tier14a_solve.py::"
+_SPECTRUM = "tests/test_tier14a_spectrum.py::"
+_FFT = "tests/test_tier14a_fft.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -38,9 +44,12 @@ ASSUMPTIONS = (
         "count of operations, is refused.",
         [
             f"{_PKG}.schrodinger",
+            f"{_PKG}.schrodinger.solve_shifted",
             f"{_PKG}.errors.norm_budget",
         ],
         [
+            f"{_SOLVE}test_the_float_solve_with_its_residual_bound_encloses_the_exact_rational_step",
+            f"{_SOLVE}test_the_solve_refuses_a_matrix_that_is_not_i_plus_i_times_a_real_symmetric_one",
             f"{_EVOLUTION}test_the_thomas_solve_matches_gaussian_elimination_on_a_random_system",
             f"{_EVOLUTION}test_explicit_euler_breaks_the_budget_in_its_first_step",
         ],
@@ -83,6 +92,89 @@ ASSUMPTIONS = (
         [
             f"{_DIFFRACTION}test_the_de_broglie_wavelength_of_54_ev_electrons_is_1_67_angstrom",
             f"{_DIFFRACTION}test_the_relativistic_correction_stays_below_e_over_four_m_c_squared",
+        ],
+    ),
+    Assumption(
+        "A14a.7",
+        "A complex quotient's divisor excludes 0",
+        "A divisor disc w = (c, r) is refused unless |c|^2 - r^2 > 0, so that every point of w is "
+        "nonzero and its reciprocal disc has the centre conj(c)/R and the radius r/R, R = |c|^2 - r^2. "
+        "A range of R that holds 0 is refused as undecided (A0.11).",
+        [
+            f"{_PKG}.complex_disc.reciprocal",
+        ],
+        [
+            f"{_DISC}test_a_divisor_disc_that_holds_zero_or_touches_it_is_refused_naming_a_14a_7",
+            f"{_DISC}test_a_divisor_whose_range_straddles_zero_is_undecided_and_refused",
+        ],
+    ),
+    Assumption(
+        "A14a.8",
+        "A state is a vector of discs, and states of one space are added",
+        "A state of the grid is a tuple of complex discs, each component a disc of one dimension; "
+        "its inner product, norm and sums hold the exact values of every state the discs enclose. "
+        "Two states add only when they have the same number of components.",
+        [
+            f"{_PKG}.complex_vector._same_length",
+        ],
+        [
+            f"{_LINEAR}test_states_of_different_lengths_or_dimensions_are_not_added",
+            f"{_LINEAR}test_the_norm_range_holds_the_norm_of_every_state_the_components_enclose",
+        ],
+    ),
+    Assumption(
+        "A14a.9",
+        "An operator acts on states of its own size",
+        "An operator is a square matrix of discs; it acts on a state of the same number of "
+        "components, and two operators multiply only when their sizes agree.",
+        [
+            f"{_PKG}.operators.apply",
+            f"{_PKG}.operators._same_size",
+        ],
+        [
+            f"{_OPERATORS}test_an_operator_applied_to_a_state_of_another_size_is_refused_naming_a_14a_9",
+            f"{_OPERATORS}test_random_products_of_enclosed_matrices_hold_the_exact_products_of_their_points",
+        ],
+    ),
+    Assumption(
+        "A14a.10",
+        "A spectrum is taken for a Hermitian operator, by exact inertia",
+        "The eigenvalues of an operator are enclosed only where its centre is Hermitian, a_ij = "
+        "conj(a_ji) exactly; the count of eigenvalues below a shift is the number of negative "
+        "pivots of the exact LDL^dagger factorisation, and a pivot that is exactly zero moves the "
+        "shift, while a range that holds the sign of no pivot is refused (A0.11).",
+        [
+            f"{_PKG}.spectrum._check_hermitian_centre",
+            f"{_PKG}.spectrum._negative_pivots",
+        ],
+        [
+            f"{_SPECTRUM}test_a_non_hermitian_centre_is_refused_naming_a_14a_10",
+            f"{_SPECTRUM}test_the_tridiagonal_toeplitz_spectrum_encloses_two_minus_two_cos_k_pi_over_n_plus_one",
+        ],
+    ),
+    Assumption(
+        "A14a.11",
+        "The evolution's exponent is dimensionless",
+        "The exponent -i time a / scale of exp(-i time a / hbar) is refused unless a's dimension "
+        "times time's over scale's is dimensionless: a unit of energy with a time over hbar is "
+        "dimensionless, a time alone is not.",
+        [
+            f"{_PKG}.spectrum._time_factor",
+        ],
+        [
+            f"{_SPECTRUM}test_a_time_whose_exponent_is_not_dimensionless_is_refused_naming_a_14a_11",
+            f"{_SPECTRUM}test_evolution_of_sigma_z_encloses_the_closed_form_and_declares_its_error",
+        ],
+    ),
+    Assumption(
+        "A14a.12",
+        "A transform's length is a power of two",
+        "The radix-2 transform of fft and dft_direct takes n values with n a power of two, the butterflies pairing halves of each block; any other length is refused.",
+        [
+            f"{_PKG}.fft._check_length",
+        ],
+        [
+            f"{_FFT}test_a_transform_of_a_length_that_is_not_a_power_of_two_is_refused_naming_a_14a_12",
         ],
     ),
 )

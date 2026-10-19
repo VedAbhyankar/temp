@@ -16,15 +16,15 @@ A line. Achilles at x = 0 m moving at 10 m/s; the Tortoise at 100 m moving at 1 
 
 ### Look
 
-At t = 10 s, Achilles reaches 100 m, the tortoise's start; the event's window runs from 9.999 to 10.001 s and holds the calculator's 10 s, so it is validated. The tortoise is at 110 m, 10 m ahead.
+At t = 10 s, Achilles reaches 100 m, the tortoise's start; the event's window runs from 9.9989 to 10.0011 s and holds the calculator's 10 s, so it is validated. The tortoise is at 110 m, 10 m ahead.
 
 At t = 11 s, Achilles reaches 110 m; the tortoise is at 111 m, 1 m ahead. The step took 1 s.
 
 At t = 11.1 s, Achilles reaches 111 m; the tortoise is at 111.1 m, 0.1 m ahead. The step took 0.1 s.
 
-At t = 11.11 s, Achilles reaches 111.1 m; the tortoise is at 111.11 m, 0.01 m ahead. Each window is 2 ms wide, so the sandbox could tell two more of Zeno's steps apart before they merge into one step of the clock.
+At t = 11.11 s, Achilles reaches 111.1 m; the tortoise is at 111.11 m, 0.01 m ahead. Each window is 2.2 ms wide, so the sandbox could tell two more of Zeno's steps apart before they merge into one step of the clock.
 
-At t = 11.112 s, the meeting is noticed. Its window runs from 11.111 to 11.112 s and holds the calculator's 11.1111 s; over it Achilles's position lies within 111.115 ± 0.005 m and holds the calculator's 111.111 m. The scene stops. Every position carries a range of rounding alone, ± 3.3 × 10⁻¹¹ m, since neither body accelerates and Euler leaves nothing out of a step of constant velocity.
+At t = 11.112 s, the meeting is noticed. Its window runs from 11.11099 to 11.11201 s (11.1115 ± 0.00051 s) and holds the calculator's 11.1111 s. At the noticed step, 11.112 s, Achilles is at 111.12 m and the tortoise at 111.112 m; the calculator's meeting, at 11.1111 s, is at 111.111 m. The scene stops. Every position carries a range of rounding alone, from ± 1.8 × 10⁻¹³ m at 0.5 s to ± 1.6 × 10⁻¹⁰ m for the tortoise at 11.112 s, since neither body accelerates and Euler leaves nothing out of a step of constant velocity.
 
 ### What it shows
 

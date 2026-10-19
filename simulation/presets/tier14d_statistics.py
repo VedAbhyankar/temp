@@ -1,4 +1,5 @@
-"""Tier 14d's presets: the black body at FIRAS's temperature, and Sirius B as a degenerate gas.
+"""Tier 14d's presets: the black body at FIRAS's temperature, Sirius B as a degenerate gas, and the Bose gas of
+87Rb as a box through its condensation and as a trap with its finite size.
 
 Both are calculator presets. The photon gas's spectrum and the white dwarf's electrons are closed forms with no motion in them,
 so each scene holds one body at rest and stops after one second, and the numbers in each explainer are the engine's, read from the
@@ -7,6 +8,7 @@ closed forms (photons.py, fermions.py, lane_emden.py) and the records in simulat
 
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
+    Dimension,
     METRE,
     METRE_PER_SECOND,
     SECOND,
@@ -29,9 +31,16 @@ from engine.tier14d_statistics.photons import (
     rayleigh_jeans_density,
 )
 from engine.tier14d_statistics.units import SOLAR_MASS, SOLAR_RADIUS
-from engine.tier11a_charge.units import ATOMIC_MASS_UNIT, ELECTRON_MASS, SPEED_OF_LIGHT
+from engine.tier11a_charge.units import ATOMIC_MASS_UNIT, ELECTRON_MASS, ELEMENTARY_CHARGE, SPEED_OF_LIGHT
+from engine.tier14d_statistics.condensation import (
+    critical_temperature_box,
+    critical_temperature_trap,
+    critical_temperature_trap_discrete,
+    trap_model_error,
+)
 from simulation.datasets import find
 from simulation.datasets.firas import FIRAS
+from simulation.datasets.nuclei import ame_rows
 from simulation.presets.preset import Preset
 
 TICK = decimal("1", SECOND)
@@ -116,4 +125,66 @@ SIRIUS_B_DEGENERATE = Preset(
     tier="14d",
 )
 
-TIER14D_PRESETS = [BLACK_BODY_FIRAS, SIRIUS_B_DEGENERATE]
+# The Bose gas of 87Rb. The density, the atom number and the trap frequency are model values chosen for the presets,
+# labelled as such. The mass is the AME 2020 value read from the saved table.
+RB87_DENSITY = 1e20  # m^-3, a model value
+TRAP_ATOMS = 100000  # a model value
+TRAP_OMEGA = 2 * 3.141592653589793 * 100.0  # rad/s: a model value of 100 Hz
+
+
+def rb87_atomic_mass():
+    """87Rb's atomic mass in kg: 87 atomic mass units plus the mass excess printed in the AME 2020 row for Z = 37, A = 87
+    (-84597.802 +- 0.006 keV), converted by the exact SI relation, its range three standard uncertainties (A0.40)."""
+    [row] = [r for r in ame_rows() if (r[0], r[2]) == (37, 87)]
+    kev_to_kg = 1e3 * ELEMENTARY_CHARGE.value / SPEED_OF_LIGHT.value**2
+    excess = Quantity(float(row[4]) * kev_to_kg, Dimension(mass=1), radius=3 * float(row[5]) * kev_to_kg)
+    return ATOMIC_MASS_UNIT * 87 + excess
+
+
+def box_critical_temperature():
+    return critical_temperature_box(RB87_DENSITY, rb87_atomic_mass())
+
+
+def trap_critical_temperature():
+    return critical_temperature_trap(TRAP_ATOMS, TRAP_OMEGA)
+
+
+def trap_finite_size_error():
+    return trap_model_error(TRAP_ATOMS, TRAP_OMEGA)
+
+
+def trap_discrete_critical_temperature():
+    return critical_temperature_trap_discrete(TRAP_ATOMS, TRAP_OMEGA)  # K, a float from the exact level sum
+
+
+def bose_condensate_rb87_box(scene):
+    _at_rest(scene, "Rb-87 gas in a box, at rest")
+
+
+def bose_trap_finite_size(scene):
+    _at_rest(scene, "Rb-87 cloud in a trap, at rest")
+
+
+BOSE_CONDENSATE_RB87_BOX = Preset(
+    "BOSE_CONDENSATE_RB87_BOX",
+    "A box of 87Rb through its condensation",
+    "87Rb at 1e20 atoms per cubic metre: the critical temperature from zeta(3/2), 398 nK, and the condensate fraction "
+    "1 - (T/T_c)^(3/2) at each temperature below it.",
+    bose_condensate_rb87_box,
+    focus=None,
+    view="systems",
+    tier="14d",
+)
+
+BOSE_TRAP_FINITE_SIZE = Preset(
+    "BOSE_TRAP_FINITE_SIZE",
+    "A trap of 100000 atoms, and the shift its size makes",
+    "100000 atoms in an isotropic 100 Hz trap: the leading critical temperature from zeta(3), 209.5 nK, its model error "
+    "from the finite size, and the level sum solved exactly, which lies inside that error.",
+    bose_trap_finite_size,
+    focus=None,
+    view="systems",
+    tier="14d",
+)
+
+TIER14D_PRESETS = [BLACK_BODY_FIRAS, SIRIUS_B_DEGENERATE, BOSE_CONDENSATE_RB87_BOX, BOSE_TRAP_FINITE_SIZE]

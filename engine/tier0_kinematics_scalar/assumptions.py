@@ -52,9 +52,18 @@ ASSUMPTIONS = (
     Assumption(
         "A0.2",
         "Space and time are continuous (spec A6)",
-        "Positions, velocities, accelerations and times are finite real numbers; the one discreteness is the time step chosen to compute with.",
-        [f"{_QUANTITY}.Quantity.__init__", f"{_QUANTITY}._make"],
-        [f"{_ARITHMETIC}test_space_and_time_hold_no_infinite_or_undefined_values"],
+        "Positions, velocities, accelerations and times are finite real numbers. The one "
+        "discreteness is the time step dt chosen to compute with, a passage from the continuous "
+        "motion with its model error declared at each step: for a particle with a constant a, "
+        "the step's error is |a| dt^2 / 2 (A0.16), with criterion |a| dt^2 / (2 L) against the "
+        "length L the answer is read in; for the rate law, u = |k dt| below 1/2 and the error "
+        "|x| u^2 / (2 (1 - u)) (A0.45). The float's rounding and the register's cut are the "
+        "other passages (A0.8, A0.44), each with its bound (docs/tier_notes/tier0.md, "
+        "Passages from the discrete to the continuous).",
+        [f"{_QUANTITY}.Quantity.__init__", f"{_QUANTITY}._make",
+         f"{_PARTICLE}.step", f"{_ENGINE}.rate_law.RateParticle1D.step"],  # fmt: skip
+        [f"{_ARITHMETIC}test_space_and_time_hold_no_infinite_or_undefined_values",
+         "tests/test_tier0_assumptions.py::test_a0_2_names_both_steps_and_the_passages_table"],  # fmt: skip
     ),
     Assumption(
         "A0.3",
@@ -280,9 +289,16 @@ ASSUMPTIONS = (
     Assumption(
         "A0.17",
         "Time steps forward",
-        "A time step must be surely positive: zero, negative, or possibly either, is refused.",
-        [f"{_PARTICLE}.step"],
-        [f"{_MOTION}test_time_only_steps_forward"],
+        "A time step must be surely positive: zero, negative, or possibly either, is refused in "
+        "our universe. Lifted (creative mode), a step surely negative runs the same Euler step "
+        "backward, and its bound holds: for a constant a, x(t + h) = x + v h + a h^2 / 2 for every "
+        "real h, so the truncation of A0.16 encloses it; the rate law's bound |w|^2 / (2 (1 - |w|)), "
+        "w = k dt, holds for either sign of dt (creative_mode.md, section 3).",
+        [f"{_PARTICLE}.step", f"{_ENGINE}.rate_law.RateParticle1D.step"],
+        [f"{_MOTION}test_time_only_steps_forward",
+         "tests/test_tier0_enforcement.py::test_the_refusals_of_the_calculator_and_the_steps_name_their_ids",
+         "tests/test_tier0_enforcement.py::test_a_lifted_a0_17_runs_both_steps_backward_with_the_bound_holding"],  # fmt: skip
+        liftable=True,
     ),
     Assumption(
         "A0.18",
@@ -395,9 +411,12 @@ ASSUMPTIONS = (
         "`with lifting(ledger):` block, a liftable check that fails is recorded and the run "
         "goes on. The engine runs on one thread: the regime is a module list, read by the "
         "thread that pushed it, so no module of engine/ or simulation/ starts another thread "
-        "or process that would run a check outside the block. The one exception is the "
+        "or process that would run a check outside the block. The exceptions are the "
         "offline precomputation of simulation/neptune.py, which runs no Scene and whose "
-        "worker processes run in our universe.",
+        "worker processes run in our universe, and the lattice of a film of light "
+        "(simulation/film_readings.light_frame), whose workers compute Lienard and Wiechert's "
+        "terms with c and k passed in, and only for a scene that bends no law outside a "
+        "lifting block; any other scene's lattice is read on the one thread.",
         [f"{_ENGINE}.enforcement.enforce", f"{_ENGINE}.enforcement.lifting"],
         [
             "tests/test_tier0_enforcement.py::test_a_failed_check_raises_with_its_id_in_the"

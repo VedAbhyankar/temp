@@ -124,7 +124,7 @@ Kepler's problem in Hamilton's form is $H = p_r^2/(2\mathrm{m}) + p_\phi^2/(2 m 
 
 Hamilton's flow keeps area in phase space: its velocity $(\partial{}H/\partial{}p, -\partial{}H/\partial{}q)$ has divergence $\partial^2H/\partial{}q\partial{}p - \partial^2H/\partial{}p\partial{}q = 0$, since the mixed derivatives of one function are equal (Liouville). A step that keeps area too, a symplectic step, has a Jacobian $\Phi$ with $\Phi^T \Omega  \Phi  = \Omega$, and the engine checks that defect entry by entry in the proven arithmetic (A10.7). Störmer–Verlet is symplectic for a separable H with a constant mass matrix (A10.9); the implicit midpoint rule for any H, its Jacobian the Cayley transform at the proven midpoint. A loop of 64 pendulum states about a release at 60°, stepped at $\omega  h = 0.1$, keeps its area under Verlet to $3.8 \times  10^{-5}$ of 0.376386 J s in 100 steps; under forward Euler it grows 1.858 times ([A cloud of states keeps its area](preset:LIOUVILLE_BLOB)).
 
-Area kept is why a symplectic step keeps H in a band. For a linear oscillator one Verlet step keeps $\tilde{H} = p^2/(2\mathrm{m}) + \frac{1}{2} k (1 - (\omega  h/2)^2) q^2$ exactly, and H lies within a share $(\omega  h)^2/(4 - (\omega  h)^2)$ of it for every step (A10.10, `bands.py`, proven). For a nonlinear system backward error analysis gives the same picture with an estimated band. A 1 m pendulum at 60°, stepped every 0.05 s: forward Euler's H passes the top within 5 s; RK4 loses $1.43 \times  10^{-4}$ of $H_0$ every 50 s, its error growing with the time; Verlet's H stays within 0.56% of $H_0$, its band not growing ([Three integrators, one pendulum](preset:HAMILTONIAN_KEPT)). The double pendulum's mass matrix moves with its angles, so Verlet refuses it (A10.9) and the implicit midpoint rule keeps its H in a band of order $h^2$ over $10^5$ steps (`tests/test_tier10_implicit.py`).
+Area kept is why a symplectic step keeps H in a band. For a linear oscillator one Verlet step keeps $\tilde{H} = p^2/(2\mathrm{m}) + \frac{1}{2} k (1 - (\omega  h/2)^2) q^2$ exactly, and H lies within a share $(\omega  h)^2/(4 - (\omega  h)^2)$ of it for every step (A10.10, `bands.py`, proven). For a nonlinear system backward error analysis gives the same picture with an estimated band: the step is the flow, to $O(h^5)$ in one step, of $\tilde{H} = H + h^2 H_2$ with $H_2 = \frac{1}{12} V''(v, v) - \frac{1}{24} F \cdot M^{-1}F$, $v = M^{-1}p$ and $F = -\nabla V$ (`bands.verlet_shadow`, A10.10, re-opened 2026-10-19 for the book's Interlude D, which derives it). On the 60° pendulum $\tilde{H}$ departs by $2.4 \times 10^{-5}$ of $H_0$ at 0.05 s and $1.5 \times 10^{-6}$ at 0.025 s, the order $h^4$, where $H$ departs by 0.56 % and 0.14 % (`tests/test_tier10_shadow.py`). A 1 m pendulum at 60°, stepped every 0.05 s: forward Euler's H passes the top within 5 s; RK4 loses $1.43 \times 10^{-4}$ of $H_0$ every 50 s, its error growing with the time; Verlet's H stays within 0.56% of $H_0$, its band not growing ([Three integrators, one pendulum](preset:HAMILTONIAN_KEPT)). The double pendulum's mass matrix moves with its angles, so Verlet refuses it (A10.9) and the implicit midpoint rule keeps its H in a band of order $h^2$ over $10^5$ steps (`tests/test_tier10_implicit.py`).
 
 ### Order and chaos
 
@@ -194,16 +194,16 @@ Tier 10 also restates A2.10 (the scene's frame is inertial; turning coordinates 
 | Triple pendulum's modes | the same | 2.02064, 4.74661, 7.85930 rad/s (uniform field) |
 | Hoop's threshold and tilt at 6 rad/s | `tests/test_tier10_catalog.py` | 4.43175 rad/s; 56.937°, swinging at 5.0284 rad/s |
 | Cycloid and wire | BRACHISTOCHRONE_RACE | 0.708883 s (two releases); 0.840351 s |
-| Apse turn at $n = 2.1$ | `tests/test_tier10_central.py`, $\mathrm{INVERSE}_{\mathrm{CUBE}}_{\mathrm{UNIVERSE}}$ | 19.473° an orbit |
-| Twins at 120° | $\mathrm{DOUBLE}_{\mathrm{PENDULUM}}_{\mathrm{TWINS}}$ | 1 rad apart at 15.0 s; $\lambda  = 1.29 \mathrm{s}^{-1}$ |
+| Apse turn at $n = 2.1$ | `tests/test_tier10_central.py`, `INVERSE_CUBE_UNIVERSE` | 19.473° an orbit |
+| Twins at 120° | `DOUBLE_PENDULUM_TWINS` | 1 rad apart at 15.0 s; $\lambda  = 1.29 \mathrm{s}^{-1}$ |
 | H at 0.05 s, 100 s | HAMILTONIAN_KEPT | Euler +229 J; $RK4 -1.41 \times  10^{-3} \mathrm{J}$; Verlet within 0.56% |
 | Cloud's area, 100 steps at $\omega  h = 0.1$ | LIOUVILLE_BLOB | Verlet 0.376347 ± 0.00064 J s; Euler ×1.858 |
-| Foucault's plane at the Panthéon | `tests/test_tier10_frames.py`, $\mathrm{FOUCAULT}_{\mathrm{PANTHEON}}$ | 11.3166° an hour (sine law 11.3251° at the plumb line's 48.8462°) |
+| Foucault's plane at the Panthéon | `tests/test_tier10_frames.py`, `FOUCAULT_PANTHEON` | 11.3166° an hour (sine law 11.3251° at the plumb line's 48.8462°) |
 | Eastward fall, 20 m at Paris | `tests/test_tier10_frames.py` | 1.2923 mm east; 34.3 mm south along the plumb line |
 | Wiggled throw and swing | `tests/test_tier10_section.py` | +0.0246740 J s; $+3.70728 \times  10^{-4}$ and $-2.03763 \times  10^{-4} J s$ |
-| Section marks in 40 s | $\mathrm{DOUBLE}_{\mathrm{PENDULUM}}_{\mathrm{SECTIONS}}$ | 15 on a loop (10°); 17 scattered (120°) |
+| Section marks in 40 s | `DOUBLE_PENDULUM_SECTIONS` | 15 on a loop (10°); 17 scattered (120°) |
 | Earth's apse under the midpoint rule, 4 d | KEPLER_IN_HAMILTONS_FORM | 0.142° a year; RK4 0.00335° in 50 years |
-| Tadpole from 80° | $\mathrm{LAGRANGE}_{\mathrm{POINTS}}$ | 44.455° to 80.244°, about 150 years, mean 64.281° |
+| Tadpole from 80° | `LAGRANGE_POINTS` | 44.455° to 80.244°, about 150 years, mean 64.281° |
 | Trojans' clouds | TROJANS (JPL) | L4 63.266° ± 0.149°, L5 62.191° ± 0.192°, 6697 to 3936 |
 
 ## Deliberately left out

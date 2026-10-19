@@ -39,3 +39,8 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A13a.1.3 | 13 | engine | Advection and diffusion are split: one step of each in turn, labelled first order | - |
 | A13a.2.1 | 13 | engine | The velocity is incompressible, periodic and of constant density, and the projection removes its divergence | - |
 | A13a.2.2 | 13 | engine | The walled cavity: a staggered grid, no slip by ghost cells, and the pressure's Neumann condition at each wall | - |
+| A13a.3.1 | 13 | engine | The channel has an inflow at x = 0 and an outflow at x = L, and its walls pass no fluid | - |
+| A13a.3.2 | 13 | engine | The body force G drives the flow as the pressure gradient's per-unit-mass equivalent | - |
+| A13a.3.3 | 13 | engine | The steady profile of the one-dimensional scheme is a discrete parabola, second order from the continuum one | - |
+| A13a.3.4 | 13 | engine | The explicit steps are bounded by the diffusion number and the advection number, with a safety factor | - |
+| A13a.4.1 | 13 | engine | The strong blast: a point release whose shock is far stronger than the gas's pressure | - |

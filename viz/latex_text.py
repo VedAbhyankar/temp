@@ -106,8 +106,9 @@ def _wrapped(text, divisor=False):
 class Converter:
     """One span of LaTeX, read left to right."""
 
-    def __init__(self, source):
+    def __init__(self, source, in_table=False):
         self.source = source
+        self.in_table = in_table  # a span in a Markdown table row: a pipe must be escaped
         self.at = 0
         self.before = ""  # the last character written, for the spacing a function name needs
 
@@ -198,6 +199,8 @@ class Converter:
                 self.at += 1
             return " "
         self.at += 1
+        if self.in_table and char == "|":
+            return "\\|"
         if char == "'":
             run = 1
             while self.peek() == "'" and run < 3:
@@ -271,6 +274,8 @@ class Converter:
         if name == "begin" or name == "end":
             self.group()
             return ""
+        if self.in_table and name in ("lvert", "rvert", "vert"):
+            return "\\|"
         if name in GREEK:
             return GREEK[name]
         if name in SPACED:
@@ -339,12 +344,15 @@ class Converter:
         if char == "\\":
             return self.command()
         self.at += 1
+        if self.in_table and char == "|":
+            return "\\|"
         return DELIMITERS.get(char, char)
 
 
-def text_of(latex):
-    """One span of LaTeX as Unicode text, single-spaced."""
-    converter = Converter(latex.replace("\\\\", "\\\\ "))
+def text_of(latex, in_table=False):
+    """One span of LaTeX as Unicode text, single-spaced. In a table row a pipe comes out as
+    \\| so that the row keeps its cells."""
+    converter = Converter(latex.replace("\\\\", "\\\\ "), in_table)
     out = converter.sequence()
     out = re.sub(r"[ \t\n]+", " ", out).strip()
     return re.sub(r"([(\[]) ", r"\1", re.sub(r" ([,.;:)\]])", r"\1", out))
@@ -368,17 +376,34 @@ def convert(markdown):
     return "".join(pieces)
 
 
-def _prose(text):
+def _prose_block(text, in_table=False):
     out, last = [], 0
     for code in _CODE.finditer(text):
-        out.append(_spans(text[last : code.start()]))
+        out.append(_spans(text[last : code.start()], in_table))
         out.append(code.group(0))
         last = code.end()
-    out.append(_spans(text[last:]))
+    out.append(_spans(text[last:], in_table))
     return "".join(out)
 
 
-def _spans(text):
+def _prose(text):
+    """Prose, with each Markdown table row read whole, so that every pipe in its maths is escaped."""
+    out, block, display = [], "", False
+    for line in text.splitlines(keepends=True):
+        if not display and line.lstrip().startswith("|"):
+            out.append(_prose_block(block))
+            out.append(_prose_block(line, in_table=True))
+            block = ""
+        else:
+            block += line
+        if line.count("$$") % 2:
+            display = not display
+    out.append(_prose_block(block))
+    return "".join(out)
+
+
+def _spans(text, in_table=False):
     text = _DISPLAY.sub(lambda m: f"\n\n{DISPLAY}{text_of(m.group(1))}\n\n", text)
-    text = _INLINE.sub(lambda m: text_of(m.group(1)), text)
+    text = _INLINE.sub(lambda m: text_of(m.group(1), in_table), text)
     return text.replace("\\$", "$")
+

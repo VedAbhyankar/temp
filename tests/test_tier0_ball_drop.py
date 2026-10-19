@@ -185,7 +185,7 @@ def test_time_only_steps_forward():
         ball.step(0.0 * SECOND)
     with pytest.raises(ValueError):
         ball.step(-0.001 * SECOND)
-    with pytest.raises(ValueError):
+    with pytest.raises(IndeterminateError):  # A0.11: the ranges cannot decide dt > 0 (A0.17)
         ball.step(Quantity(0.001, SECOND, radius=0.002))  # might be backward
 
 

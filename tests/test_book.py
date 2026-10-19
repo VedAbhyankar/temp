@@ -1115,6 +1115,20 @@ def test_the_glossary_chronology_and_indexes_point_to_the_places_marked(built, b
     assert re.search(r'<a class="ix-loc ix-def" href="[^"]+">A\.1</a>', index)  # binary64
 
 
+def test_an_eval_that_renders_an_error_stops_the_build_and_a_marked_refusal_shows_it(build):
+    """{{eval}} and {{repr}} that raise stop the build; {{refusal}} sets the error it means to
+    show, and stops the build when its expression raises nothing."""
+    markdown = load("book_markdown")
+    for text in ("{{eval:1 / 0}}", "{{repr:int('x')}}"):
+        with pytest.raises(ValueError, match="renders an error"):
+            markdown.render(text + "\n", build.Document("A", {}))
+    with pytest.raises(ValueError, match="raises nothing"):
+        markdown.render("{{refusal:1 + 1}}\n", build.Document("A", {}))
+    shown = markdown.render("Dividing gives {{refusal:1 / 0}}.\n", build.Document("A", {}))
+    assert "ZeroDivisionError: division by zero" in shown
+    assert "2" in markdown.render("{{eval:1 + 1}}\n", build.Document("A", {}))
+
+
 def test_a_mark_naming_nothing_in_the_apparatus_stops_the_build(build):
     apparatus = build.Apparatus()
     markdown = load("book_markdown")

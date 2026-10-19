@@ -9,3 +9,11 @@ interlude-a-how-a-computer-adds
 02-falling
 03-space
 29-diffusion
+04-force-and-mass
+20-optics
+21-temperature-and-pressure
+23-the-same-speed-for-everyone
+12-constraint-and-friction
+25-clocks-in-gravity
+26-orbits-in-curved-spacetime
+30-flow

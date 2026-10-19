@@ -2,9 +2,15 @@
 the verdicts of their evidence rows (every one undecided where the source gives no
 uncertainty, DATA.md)."""
 
+import re
+
 import pytest
 
 from simulation import presets, readings, system_readings
+
+GAP = re.compile(
+    r"largest gap between a wavelet's radius and its distance to the cone: (\S+) m ± (\S+)"
+)
 
 
 def run(key):
@@ -87,7 +93,10 @@ def test_a_charge_at_eight_tenths_c_in_n_2_leaves_a_cone_and_at_four_tenths_none
     text = lines("CHERENKOV_CONE")
     assert "light's angle to the path, acos(1 / n beta): 51.31781°" in text
     assert "cone's half angle at the charge, 90° less the light's angle: 38.68219°" in text
-    assert "largest gap between a wavelet's radius and its distance to the cone: 0 m" in text
+    # The gap's range holds zero (Huygens: each wavelet touches the cone). Since the square root
+    # rounds outward (db97b569), the value is a float residual, 2.8e-17 m, and its radius 3e-15 m.
+    value, radius = (float(part) for part in GAP.search(text).groups())
+    assert abs(value) <= radius < 1e-12
     assert text.count("no cone: the charge is slower than light in the medium") == 1
 
 

@@ -864,6 +864,12 @@
 "A round body touches at its rim"
 ],
 [
+"A8.24",
+8,
+"engine",
+"Static friction grows with the time at rest"
+],
+[
 "A8.25",
 8,
 "engine",
@@ -892,12 +898,6 @@
 8,
 "engine",
 "The wheel's axle is frictionless"
-],
-[
-"A8.24",
-8,
-"engine",
-"Static friction grows with the time at rest"
 ],
 [
 "A10.1",
@@ -1194,6 +1194,24 @@
 "Air drag grows as the square of the speed"
 ],
 [
+"A9.29",
+9,
+"engine",
+"A slinky is a uniform spring of zero natural length, and its collapse is the continuum's"
+],
+[
+"A9.30",
+9,
+"engine",
+"Every turn stays open under the weight's tension"
+],
+[
+"A9.31",
+9,
+"engine",
+"The weight and the lump merge inelastically, and the weight falls with the lump"
+],
+[
 "A17a.1",
 17,
 "engine",
@@ -1204,6 +1222,24 @@
 "17b",
 "engine",
 "The QED series is mass-independent and stops at its known order"
+],
+[
+"A17b.2",
+"17b",
+"engine",
+"Bethe's sum over the intermediate states is taken as an integral up to a cutoff K above the average excitation energy"
+],
+[
+"A17b.3",
+"17b",
+"engine",
+"The running of alpha is the one-loop lepton vacuum polarisation in its Q >> m form, below the hadrons"
+],
+[
+"A17b.4",
+"17b",
+"engine",
+"Electron scattering is taken at lowest order: Born for the spin factor, massless for Bhabha"
 ],
 [
 "A11.19",
@@ -1666,6 +1702,12 @@
 12,
 "engine",
 "Epstein's drag, an estimate"
+],
+[
+"A12.105",
+12,
+"engine",
+"A point blast: energy given at once to the discs nearest the centre, read in rings"
 ],
 [
 "A11.33",
@@ -2706,6 +2748,36 @@
 "The walled cavity: a staggered grid, no slip by ghost cells, and the pressure's Neumann condition at each wall"
 ],
 [
+"A13a.3.1",
+13,
+"engine",
+"The channel has an inflow at x = 0 and an outflow at x = L, and its walls pass no fluid"
+],
+[
+"A13a.3.2",
+13,
+"engine",
+"The body force G drives the flow as the pressure gradient's per-unit-mass equivalent"
+],
+[
+"A13a.3.3",
+13,
+"engine",
+"The steady profile of the one-dimensional scheme is a discrete parabola, second order from the continuum one"
+],
+[
+"A13a.3.4",
+13,
+"engine",
+"The explicit steps are bounded by the diffusion number and the advection number, with a safety factor"
+],
+[
+"A13a.4.1",
+13,
+"engine",
+"The strong blast: a point release whose shock is far stronger than the gas's pressure"
+],
+[
 "A13.1",
 13,
 "engine",
@@ -2886,6 +2958,42 @@
 "A beam has de Broglie's wavelength, h over its momentum"
 ],
 [
+"A14a.7",
+"14a",
+"engine",
+"A complex quotient's divisor excludes 0"
+],
+[
+"A14a.8",
+"14a",
+"engine",
+"A state is a vector of discs, and states of one space are added"
+],
+[
+"A14a.9",
+"14a",
+"engine",
+"An operator acts on states of its own size"
+],
+[
+"A14a.10",
+"14a",
+"engine",
+"A spectrum is taken for a Hermitian operator, by exact inertia"
+],
+[
+"A14a.11",
+"14a",
+"engine",
+"The evolution's exponent is dimensionless"
+],
+[
+"A14a.12",
+"14a",
+"engine",
+"A transform's length is a power of two"
+],
+[
 "A14b.1",
 "14b",
 "engine",
@@ -2910,6 +3018,24 @@
 "The bound state is truncated at the outer boundary, whose tail is negligible"
 ],
 [
+"A14b.5",
+"14b",
+"engine",
+"The radial equation for any l: Frobenius start, Numerov step, and the level by node counting"
+],
+[
+"A14b.6",
+"14b",
+"engine",
+"The dipole transitions are allowed only for Delta l = +-1"
+],
+[
+"A14b.7",
+"14b",
+"engine",
+"The Schrodinger line's model error is the first omitted term, Dirac's alpha^2 shift, a labelled estimate"
+],
+[
 "A14c.1",
 "14c",
 "engine",
@@ -2928,6 +3054,18 @@
 "The draws of a run come from one recorded seed, and its counts are binomial"
 ],
 [
+"A14c.4",
+"14c",
+"engine",
+"Local realism for three spins: each spin carries predetermined values of sigma_x and sigma_y, the same in every run"
+],
+[
+"A14c.5",
+"14c",
+"engine",
+"The three-spin GHZ state is exactly (|000> + |111>) / sqrt(2), its amplitudes enclosed by disc arithmetic"
+],
+[
 "A14d.1",
 "14d",
 "engine",
@@ -2938,6 +3076,24 @@
 "14d",
 "engine",
 "Zero-temperature degenerate electrons; the ions supply the mass"
+],
+[
+"A14d.3",
+"14d",
+"engine",
+"A fixed number of ideal atoms: at chemical potential at or below zero the excited states hold at most zeta(3/2) per cell of lambda^3, and the rest condense"
+],
+[
+"A14d.4",
+"14d",
+"engine",
+"The trap's level sum is expanded to second order: N_ex = zeta(3) t^3 + (3/2) zeta(2) t^2, t = kT / hbar omega_bar"
+],
+[
+"A19.3",
+"14d",
+"engine",
+"Hydrogen's levels are cut at n = 10 in the partition function, and the cut is refused above 2e-3 effect"
 ],
 [
 "A14e.1",
@@ -2956,6 +3112,36 @@
 "14e",
 "engine",
 "The semi-empirical formula is a fit, used for A of 16 and above"
+],
+[
+"A14e.4",
+"14e",
+"engine",
+"A decay chain is linear, with distinct constants: each member decays only to the next"
+],
+[
+"A14e.5",
+"14e",
+"engine",
+"The Bateman sum's rounding is reported as the sum of its terms' magnitudes times the unit roundoff"
+],
+[
+"A14e.6",
+"14e",
+"engine",
+"The pp reactivity uses the linear astrophysical S-factor, below a Gamow peak of 30 keV"
+],
+[
+"A14e.7",
+"14e",
+"engine",
+"The pp chain's energy per fusion is the net energy over two fusions, less the neutrino's share"
+],
+[
+"A14e.8",
+"14e",
+"engine",
+"The luminosity constraint's pp flux range is rectangular, and it combines with a measurement in quadrature"
 ],
 [
 "A15a.1",
@@ -3030,6 +3216,24 @@
 "The observers are at rest, beyond the closest approach"
 ],
 [
+"A15c.5",
+"15c",
+"engine",
+"The thin lens: a point mass deflects the ray in one plane between the observer and the source"
+],
+[
+"A15c.6",
+"15c",
+"engine",
+"The distances are Euclidean: D_ls = D_s - D_l, with the lens-source distance an input"
+],
+[
+"A15c.7",
+"15c",
+"engine",
+"The angles are small: the image angles are the lens equation's roots, and sin theta is theta"
+],
+[
 "A15d.1",
 "15d",
 "engine",
@@ -3090,6 +3294,24 @@
 "The electron's anomaly enters the splitting at leading order only, as measured"
 ],
 [
+"A16c.1",
+"16c",
+"engine",
+"Two boosts compose to a boost times a rotation of space, the Wigner rotation"
+],
+[
+"A16c.2",
+"16c",
+"engine",
+"The Thomas half: the spin-orbit factor is (g_s - 1)/2 with Thomas precession, g_s/2 without"
+],
+[
+"A16c.3",
+"16c",
+"engine",
+"Each truncated doublet carries its first omitted term, computed, as its model error"
+],
+[
 "A17c.1",
 "17c",
 "engine",
@@ -3100,6 +3322,24 @@
 "17d",
 "engine",
 "The Z's widths and the W mass are tree level, with the QCD factor on quarks"
+],
+[
+"A17d.8",
+"17d",
+"engine",
+"Vacuum oscillation between two mass states of one momentum, ultra-relativistic: P = sin²2θ sin²(K Δm² L/E)"
+],
+[
+"A17d.9",
+"17d",
+"engine",
+"Two flavours at a point: the far hall's survival is evaluated at (L, E), without the spectrum or the solar term"
+],
+[
+"A17d.10",
+"17d",
+"engine",
+"The inputs: Daya Bay's rate-only sin²2θ₁₃ in a three-neutrino framework, and vacuum propagation"
 ],
 [
 "A18.1",
@@ -3114,6 +3354,72 @@
 "The supernova distance errors are diagonal"
 ],
 [
+"A18b.1",
+"18b",
+"engine",
+"Radiation through the e+ e- annihilation: g_rho(T) and g_s(T) from the pairs' integrals, T_nu a constant, the age by entropy"
+],
+[
+"A18b.2",
+"18b",
+"engine",
+"The n <-> p rate is Fermi's, K T^5 S(q) (1 + e^-q), with K = G_F^2 V_ud^2 (1 + 3 g_A^2) / (2 pi^3) and the electron mass kept"
+],
+[
+"A18b.3",
+"18b",
+"engine",
+"eta = 273.9 Omega_b h^2 x 10^-10: the baryon-to-photon ratio from the Planck baryon density"
+],
+[
+"A18b.4",
+"18b",
+"engine",
+"The deuterium bottleneck: T_D where the photons above B_D equal the baryons, e^-x (x^2 + 2x + 2) = 2 zeta(3) eta"
+],
+[
+"A18b.5",
+"18b",
+"engine",
+"All surviving neutrons are bound into He-4 at T_D: Y_p = 2 X_n, in the sudden estimate with n/p decayed by tau_n = 879.4 s"
+],
+[
+"A18b.6",
+"18b",
+"engine",
+"The ranges: g_A, |V_ud|, G_F and alpha carry their records' ranges (three standard uncertainties) through a monotone chain"
+],
+[
+"A18b.7",
+"18b",
+"engine",
+"The rate equation for X_n from 3 MeV to T_D: the weak rates of A18b.2 at the photon temperature, the age of A18b.1"
+],
+[
+"A18.3",
+"18c",
+"engine",
+"Hydrogen is the only species Saha's equation tracks: X = 1 - Y_p, with Y_p = 0.2449 +- 0.0040"
+],
+[
+"A18.4",
+"18c",
+"engine",
+"Hydrogen is in ionisation equilibrium at T = T0 (1 + z), with no Lyman-alpha re-excitation"
+],
+[
+"A18.5",
+"18c",
+"engine",
+"The redshift of half-ionisation is monotone in Omega_b h^2, T0 and Y_p, so its range is the corner union"
+],
+[
+"A18.6",
+"18c",
+"engine",
+"The optical depth is Thomson scattering by hydrogen's free electrons in flat LambdaCDM with Omega_Lambda >= 0"
+],
+[
 "A19.1",
 19,
 "engine",
@@ -3126,9 +3432,21 @@
 "Electron scattering is the only opacity: kappa = 0.2 (1 + X) cm^2/g, fully ionised"
 ],
 [
-"A19.3",
+"A19.4",
 19,
 "engine",
-"Hydrogen's levels are cut at n = 10 in the partition function, and the cut is refused above 2e-3 effect"
+"A solar-type star burns hydrogen amounting to a tenth of its mass on the main sequence, within [0.07, 0.12]"
+],
+[
+"A19.5",
+19,
+"engine",
+"Eddington's standard model: L = (1 - beta) L_Edd, with beta the gas share, and L in (0, L_Edd]"
+],
+[
+"A19.6",
+19,
+"engine",
+"Kramers's opacity holds through the radiative zone, and the mass-radius law is R ~ M^nu with nu in [0, 1]"
 ]
 ]

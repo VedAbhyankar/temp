@@ -13,6 +13,7 @@ import re
 from registry_checks import ROOT
 
 from simulation import presets, readings
+from viz.latex_text import convert
 
 NOTES = ROOT / "docs" / "tier_notes" / "tier4.md"
 FIGURES = ROOT / "tools" / "book_figures" / "tier4.py"
@@ -41,7 +42,7 @@ def text():
 
 
 def lesson():
-    return text().split("## Reference", 1)[0]
+    return convert(text()).split("## Reference", 1)[0]
 
 
 def tier4():

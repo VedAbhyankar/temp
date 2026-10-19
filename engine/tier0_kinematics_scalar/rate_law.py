@@ -9,6 +9,7 @@ Derivation: docs/tier_notes/tier0.md, "A speed in proportion to the distance".
 
 import math
 
+from engine.tier0_kinematics_scalar.enforcement import INPUT, decide, enforce
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
@@ -98,15 +99,16 @@ class RateParticle1D:
     def step(self, dt):
         """Advance by dt with forward Euler, declaring the error it leaves out (A0.45):
 
-            x += k x dt, its range widened by |x| u^2 / (2 (1 - u)), u = |k| dt < 1
+            x += k x dt, its range widened by |x| u^2 / (2 (1 - u)), u = |k dt| < 1
 
-        The exact step multiplies x by e^(k dt); e^w - 1 - w is at most w^2 / (2 (1 - |w|)).
+        The exact step multiplies x by e^(k dt); e^w - 1 - w is at most w^2 / (2 (1 - |w|)) for
+        every real w with |w| < 1, so u is |w| = |k| |dt|, whichever the sign of dt (A0.17).
         """
-        require(dt, SECOND, "a time step dt")
-        if dt.lower <= 0.0:  # A0.17
-            raise ValueError(f"time only steps forward: dt must be surely positive, not {dt!r}")
-        u = abs(self._rate) * dt
-        if u.upper >= 0.5:  # A0.45: the bound holds for |k| dt < 1; a half keeps it tight
+        require(dt, SECOND, "a time step dt")  # A0.2: the step is the one discreteness; its error is declared
+        enforce("A0.17", decide(dt, ">", Quantity(0.0, SECOND)),  # A0.17: dt surely positive
+                f"time only steps forward: dt must be surely positive, not {dt!r}", ValueError, lift=INPUT)  # fmt: skip
+        u = abs(self._rate) * abs(dt)  # A0.45 with A0.17's proof: |w| = |k dt|, either sign of dt
+        if u.upper >= 0.5:  # A0.45: the bound holds for |k dt| < 1; a half keeps it tight
             raise ValueError(f"|k| dt = {u!r} is not below 1/2: the step's bound fails (A0.45)")
         reach = abs(self._x) * u * u / (2.0 * (1.0 - u))  # A0.45: Euler's error this step
         self._x = (self._x + self._rate * self._x * dt).widened_by(Quantity(reach.upper, METRE))

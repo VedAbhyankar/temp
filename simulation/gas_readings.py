@@ -16,6 +16,7 @@ from engine.tier12_thermodynamics import statistics
 from engine.tier12_thermodynamics import equations_of_state as states
 from engine.tier11a_charge.units import SPEED_OF_LIGHT
 from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
+from engine.tier13a_continuum import blast as strong_blast
 from simulation import piston_readings
 
 
@@ -436,3 +437,74 @@ def heat_walls(gas):
         (("left wall", left[1]), ("right wall", right[1])), key=lambda w: -w[1]
     )
     return hot, cold, 0.5 * (t_hot + t_cold)
+
+
+SHOCK_CONTRAST = 1.2  # a shock is a ring of discs at least this many times the mean density
+SHOCK_REACH = 0.9  # past this share of the rings' reach the shock has met the walls
+
+
+def shock_radius(rings):
+    """The shock's radius in one reading of the rings: the middle of the densest ring, its
+    density smoothed over three rings, or None where no ring stands SHOCK_CONTRAST above the
+    mean (A12.105). The rings' width is the radius's least count."""
+    density, width = rings["density"], rings["ring width"]
+    best, at = 0.0, None
+    for k in range(1, len(density) - 1):
+        smooth = (density[k - 1] + density[k] + density[k + 1]) / 3.0
+        if smooth > best:
+            best, at = smooth, k
+    if at is None or best < SHOCK_CONTRAST:
+        return None
+    return (at + 0.5) * width
+
+
+def blast(scene, name, fit_from=None, fit_to=None):
+    """A point blast's readings (A12.105): the shock's radius at each reading of the rings,
+    up to its meeting with the walls; the strong blast's exponent 2 / (d + 2) beside the
+    exponent fitted to the radii between fit_from and fit_to (metres; by default from eight
+    ring widths to half the rings' reach), with the fit's standard error, a statistical
+    estimate whose readings are correlated, so it understates the spread; and the median of
+    R / (E t^2 / rho)^(1/(d+2)), xi read from the run, an estimate."""
+    gas = scene.gas(name)
+    if not gas.blasts:
+        raise ValueError(f"the gas {name!r} holds no blast (A12.105)")
+    start = min(at for at, _, _ in gas.blasts) + gas.origin
+    track, walls_at = [], None
+    for time, rings in gas.blast_log:
+        reach = rings["ring width"] * len(rings["density"])
+        radius = shock_radius(rings)
+        if walls_at is None and radius is not None and radius > SHOCK_REACH * reach:
+            walls_at = time
+        track.append((time - start, None if walls_at is not None else radius))
+    found = {"track": track, "walls at": walls_at, "start": start,
+             "law exponent": strong_blast.exponent(gas.axes), "energy": gas.blast_energy}
+    if not gas.blast_log:
+        return found
+    width = gas.blast_log[0][1]["ring width"]
+    reach = width * len(gas.blast_log[0][1]["density"])
+    low = 8 * width if fit_from is None else fit_from
+    high = 0.5 * reach if fit_to is None else fit_to
+    points = [(t, r) for t, r in track if r is not None and t > 0.0 and low <= r <= high]
+    found["fit range"] = (low, high)
+    if len(points) >= 5 and gas.blast_energy:
+        xs = [math.log(t) for t, _ in points]
+        ys = [math.log(r) for _, r in points]
+        n = len(points)
+        mx, my = math.fsum(xs) / n, math.fsum(ys) / n
+        sxx = math.fsum((x - mx) ** 2 for x in xs)
+        slope = math.fsum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
+        residuals = [y - my - slope * (x - mx) for x, y in zip(xs, ys)]
+        error = math.sqrt(math.fsum(e * e for e in residuals) / (n - 2) / sxx)
+        density = gas.count * gas.mass.value / math.prod(gas.size)
+        xis = sorted(r / strong_blast.scale(gas.blast_energy, density, t, gas.axes)
+                     for t, r in points)  # fmt: skip
+        xi = xis[n // 2]
+        times = [t for t, _ in track if t > 0.0]
+        first, last = times[0], times[-1]
+        law = []
+        for k in range(41):  # the law through the run's xi, for a film's or a graph's line
+            t = first * (last / first) ** (k / 40.0)
+            law.append((t, xi * strong_blast.scale(gas.blast_energy, density, t, gas.axes)))
+        found.update({"fitted exponent": slope, "fit error": error, "fit points": n,
+                      "xi": xi, "density": density, "law": law})  # fmt: skip
+    return found

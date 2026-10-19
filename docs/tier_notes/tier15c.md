@@ -5,12 +5,7 @@
 The deflection of starlight at the limb is the preset [SUN_BENDS_LIGHT](preset:SUN_BENDS_LIGHT).
 
 Tier 15b's geodesics have no null orbit. The only value the engine could state for a ray grazing
-the Sun was Soldner's (1801): a massive particle at speed c under Newton's law, 2GM/$(c^2 b)$ =
-0.8756 arcseconds at $b = R$_sun = $6.957 \times 10^8$ m. Measured values: Sobral $1.98 \pm 0.12$ and Príncipe
-$1.61 \pm 0.30$ arcseconds (Dyson, Eddington and Davidson, Phil. Trans. R. Soc. A 220, 291, 1920,
-DOI 10.1098/rsta.1920.0009); VLBI, $\gamma = 0.99983 \pm 0.00045$ (Lambert and
-Le Poncin-Lafitte, A&A 499, 331, 2009, DOI 10.1051/0004-6361/200911714). Soldner disagrees with
-Sobral and VLBI beyond $5\sigma$; it agrees with Príncipe at $2.5\sigma$, so that plate alone does not exclude it.
+the Sun was Soldner's (1801): a massive particle at speed c under Newton's law, $2GM/(c^2 b) = 0.8756$ arcseconds at $b = R_{\mathrm{sun}} = 6.957 \times 10^8 \mathrm{m}$. Measured values: Sobral $1.98$ and Príncipe $1.61$ arcseconds, with probable errors of $0.12$ and $0.30$, standard uncertainties $0.178$ and $0.445$ by $\sigma = \mathrm{PE}/0.6745$ (Dyson, Eddington and Davidson, Phil. Trans. R. Soc. A 220, 291, 1920, section 39, p. 331, read 2026-10-18; DOI 10.1098/rsta.1920.0009); VLBI, $\gamma = 0.99983 \pm 0.00045$ (Lambert and Le Poncin-Lafitte, A&A 499, 331, 2009, DOI 10.1051/0004-6361/200911714). Soldner disagrees with Sobral ($6.2\sigma$) and VLBI beyond $5\sigma$; it agrees with Príncipe at $1.7\sigma$, so that plate alone does not exclude it.
 
 ## The null orbit
 
@@ -155,6 +150,56 @@ The preset [SHAPIRO_DELAY_CASSINI](preset:SHAPIRO_DELAY_CASSINI) sets the ray an
 $\gamma$ comparison beside it, with the run's numbers in its explainer; the record is `SHAPIRO_DELAY_CASSINI` in
 `engine/tier15c_light/shapiro.py` (the geometry, the reference value and its $\sigma$). It has no sandbox controls: the
 deflection preset has none to copy, so the geometry is Cassini's.
+
+## The thin lens (15c.2)
+
+A point mass M between the observer and a source at D_s, the lens at D_l, D_ls the lens-source distance. The ray bent by
+the mass at impact parameter b = D_l θ is deflected by δ(b) = 4GM/(c² b), the deflection of this tier's first section. The
+thin-lens equation follows from the geometry of the two distances,
+
+    β = θ − (D_ls/D_s) δ(D_l θ),
+
+and its solution β = 0 on the ring gives the Einstein radius, θ_E² = (D_ls/D_s) δ(D_l) = 4GM D_ls/(c² D_l D_s), the module's
+closed form (`lens.einstein_radius`, which imports `deflection.first_order_deflection`). Substituting the form δ(D_l θ) = θ_E
+D_s/D_ls gives the quadratic θ² − β θ − θ_E² = 0, with roots θ_± = θ_E(u ± √(u² + 4))/2 and u = β/θ_E. The discriminant β² + 4θ_E²
+is positive for every β: every source has two images, one outside the ring (θ_+) and one inside, on the far side of the mass.
+
+The magnifications are the ratios of the image solid angle to the source's. With A = (u² + 2)/(2u√(u² + 4)): |μ_+| = A + 1/2,
+|μ_-| = A − 1/2, and the inside image has negative parity, so its signed magnification is μ_- = 1/2 − A. The total |μ_+| + |μ_-| = 2A =
+(u² + 2)/(u√(u² + 4)). Two limits: u → ∞ gives μ_+ → 1 and the signed μ_- → 0; u → 0 gives a total of 1/u, the ring's divergence.
+
+The example: the Sun (GM from Tier 5's record, ±3σ) at D_l = 1 kpc, D_s = 2 kpc, D_ls = D_s − D_l = 1 kpc (exact in the
+definitions: 1 pc = 648000/π AU, AU exact).
+
+| Quantity | Value | Range (±3σ of GM; the rounding of the float chain widened round the corners) |
+|---|---|---|
+| θ_E | 2.017902 mas | [2.0179015434, 2.0179015438] mas, ±1.1 × 10⁻¹⁰ relative |
+| θ_+ at u = 0.5 | +2.584481 mas (1.280776 θ_E) | ±1.1 × 10⁻¹⁰ relative |
+| θ_- at u = 0.5 | −1.575530 mas (−0.780776 θ_E) | ±1.1 × 10⁻¹⁰ relative |
+| image separation | 4.160011 mas | |
+| signed μ_+ at u = 0.5 | 1.591410 | exact to the float's rounding (u is exact) |
+| signed μ_- at u = 0.5 | −0.591410 | exact to the float's rounding |
+| total \|μ\| at u = 0.5 | 2.182821 | exact to the float's rounding |
+
+The ranges are proven. θ_E rises with GM and D_ls and falls with D_l and D_s, so the corners of the input ranges bound
+it (`lens.einstein_radius_range`); the images and the magnifications are Quantity arithmetic on θ_E and u. The
+float chain's rounding is widened by 10⁻¹⁴ relative, a labelled margin (the deflection's few operations).
+
+Assumptions (registered as A15c.5 to A15c.7, in `engine/tier15c_light/assumptions.py`).
+- A15c.5, the thin lens and the point mass: the first omitted term is the second-order bending (15π/4)(GM/(c² b))², relative
+  (15π/16) GM/(c² b) = 1.44 × 10⁻⁸ at b = D_l θ_E = 3.02 × 10¹¹ m (tested). The extent of a real lens is not bounded here.
+- A15c.6, the Euclidean distances, D_ls = D_s − D_l: the first omitted term is of order H_0 D/c, about 5 × 10⁻⁷ at 2 kpc
+  for H_0 = 70 km/s/Mpc (a labelled value, absent from the records). The Galaxy's local curvature is of order (D/R)², smaller.
+- A15c.7, the small angles: sin θ = θ with the first omitted term θ²/6, 1.6 × 10⁻¹⁷ at θ_E = 9.8 × 10⁻⁹ rad.
+
+The Einstein radius of the Sun at 1 kpc is near two milliarcseconds, so the first sign of a lens is a splitting of about 4 mas,
+a wide-field image at the scale of an astrometric instrument. The double quasar Q0957+561, the classic galaxy-scale case with
+a separation near 6″ (the figure to read), is the next step's record: Walsh, Carswell and Weymann 1979 (Nature 279, 381), to read; its
+separation is not recorded in this tier until that paper is read.
+
+Named, unread: Einstein (1936, Science 84, 506) for the ring; Schneider, Ehlers and Falco (1992), Gravitational Lenses,
+for the thin-lens equation and the magnification formula. The derivations above are the module docstring's, checked
+numerically in `tests/test_tier15c_lens.py`.
 
 ## Not yet checked
 

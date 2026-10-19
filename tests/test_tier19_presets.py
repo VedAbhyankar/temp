@@ -8,7 +8,8 @@ from engine.tier5_gravitation.units import G
 from engine.tier19_stars.units import SOLAR_LUMINOSITY, SOLAR_MASS, SOLAR_RADIUS
 from simulation import presets
 from simulation.presets import tier19_stars as tier19
-from engine.tier19_stars.saha import balmer_n2_fraction, boltzmann_n2_share, neutral_fraction, saha_factor, electron_density
+from engine.tier14d_statistics.saha import electron_density, neutral_fraction, saha_factor
+from engine.tier19_stars.saha import balmer_n2_fraction, boltzmann_n2_share
 from simulation.presets.tier19_stars import (
     balmer_peak_result,
     massive_eddington_luminosity,

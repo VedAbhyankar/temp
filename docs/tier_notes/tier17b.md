@@ -106,3 +106,5 @@ The sandbox does not yet show the trigger or the cross-section. Presets and expl
 - Klein and Nishina, Z. Phys. 52, 853 (1929), doi:10.1007/BF01366453.
 
 The specification's Literature Map has no row for quantum electrodynamics, so these are the primary papers, cited by equation or page. The lecture-level pointers that rule 7 asks for are not available, and the owner should name a text for this tier.
+
+The presets of this tier that the sections above do not link, each a world to run: [The electron's $g - 2$: the QED series to order 3 beside Fan's 2023 measurement](preset:ELECTRON_ANOMALY); [Kusch and Foley, 1948: the anomaly found by the atomic beam](preset:KUSCH_FOLEY_1948); [The Klein-Nishina cross-section against the photon's energy](preset:KLEIN_NISHINA_SWEEP); [Thomson's cross-section breaks down by half at the electron's rest energy](preset:THOMSON_BREAKDOWN); [A universe with ten times the fine-structure constant: the anomaly's series still converges](preset:ALPHA_TEN_TIMES).

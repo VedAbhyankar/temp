@@ -33,6 +33,6 @@ def test_an_endpoint_inside_the_impact_parameter_is_refused():
         shapiro.leg_light_distance(GM, B, 0.5 * B, C, intervals=4)
 
 
-def test_the_registry_names_four_assumptions_in_order():
+def test_the_registry_names_seven_assumptions_in_order():
     ids = [a.id for a in assumptions.ASSUMPTIONS]
-    assert ids == ["A15c.1", "A15c.2", "A15c.3", "A15c.4"]
+    assert ids == ["A15c.1", "A15c.2", "A15c.3", "A15c.4", "A15c.5", "A15c.6", "A15c.7"]

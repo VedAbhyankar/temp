@@ -15,6 +15,7 @@ from book_figures.ch0_marks import (
     key,
     line,
     number,
+    segment,
     shade,
     svg,
     text,
@@ -143,3 +144,65 @@ def elevator():
     body.append(text(frame.x(12.9), frame.y(weight.value) + 14, "m g", "end", "truth", 10))
     return svg(540, 270, "A scale's reading through an elevator ride", "".join(body))
 
+
+
+# --- the numbers the text quotes --------------------------------------------------------------------
+
+
+_FALL = {}
+
+
+def fall_together():
+    """MASSES_FALL_TOGETHER run to its end: each body's landing event, as readings.event_rows gives
+    them (name, noticed, window, calculator, validated), cached for the build."""
+    if "rows" not in _FALL:
+        from simulation import readings
+
+        scene = _run("MASSES_FALL_TOGETHER")
+        _FALL["rows"] = readings.event_rows(scene)
+    return _FALL["rows"]
+
+
+def charge_to_mass():
+    """(e/m_e, e/m_p, their ratio) from the CODATA 2022 record: the electron's and the proton's
+    charge per unit of inertial mass, in C/kg."""
+    from engine.tier0_kinematics_scalar.records import CODATA_2022, CODATA_2022_DEFINED
+
+    e = CODATA_2022_DEFINED["elementary charge"]
+    electron = e / CODATA_2022["electron mass"].value
+    proton = e / CODATA_2022["proton mass"].value
+    return electron, proton, electron / proton
+
+
+# --- the torsion balance of Eötvös, Pekár and Fekete, drawn -------------------------------------
+
+
+def torsion_balance():
+    """A schematic of the torsion balance: a horizontal beam hung by a fine wire, a body of each
+    material at its ends, a mirror on the wire to read the twist, and the two directions whose
+    mix a difference of the masses would change: the Earth's pull and the centrifugal share."""
+    from book_figures.ch0_marks import arrow
+
+    body = []
+    cx, top, beam_y = 200.0, 30.0, 150.0
+    body.append(segment(cx - 70, top, cx + 70, top, "ink", 3.0))  # the support
+    body.append(segment(cx, top, cx, beam_y, "ink-2", 1.0))  # the wire
+    body.append(text(cx + 8, top + 50, "fine torsion wire", "start", "ink-2", 10))
+    body.append(f'<rect x="{cx - 9:.1f}" y="{beam_y - 48:.1f}" width="18" height="12" '
+                'style="fill:var(--wash, #eef3fb);stroke:var(--ink-2)"/>')  # fmt: skip
+    body.append(text(cx - 14, beam_y - 40, "mirror", "end", "ink-2", 10))
+    body.append(segment(cx - 140, beam_y, cx + 140, beam_y, "ink", 3.0))  # the beam
+    for x, words, ink in ((cx - 140, "platinum", "range"), (cx + 140, "the other material", "truth")):
+        body.append(f'<circle cx="{x:.1f}" cy="{beam_y + 14:.1f}" r="12" style="fill:var(--{ink});fill-opacity:0.35;stroke:var(--{ink})"/>')
+        body.append(text(x, beam_y + 44, words, "middle", ink, 10))
+    body.append(text(cx, beam_y + 70, "beam about 40 cm long, rotated by 180° between readings", "middle", "ink-2", 10))
+    # the directions at the right
+    ox, oy = 460.0, 120.0
+    body.append(arrow(ox, oy, 0, 90, "ink", 2.0, 8))
+    body.append(text(ox + 6, oy + 96, "the Earth's pull", "start", "ink", 10))
+    body.append(arrow(ox, oy, 26, -10, "refuse", 2.0, 7))
+    body.append(text(ox + 30, oy - 12, "centrifugal share", "start", "refuse", 10))
+    body.append(text(ox - 10, oy - 40, "the plumb line is their sum;", "middle", "ink-2", 10))
+    body.append(text(ox - 10, oy - 26, "a body with another m_g/m_i", "middle", "ink-2", 10))
+    body.append(text(ox - 10, oy - 12, "would hang along another line", "middle", "ink-2", 10))
+    return svg(560, 260, "The torsion balance of Eötvös, Pekár and Fekete, in outline", "".join(body))

@@ -156,3 +156,5 @@ al. (2017), as Wikipedia cites them, print 0.0286 for it: both agree with 0.03.
 - Clemence, "The relativity effect in planetary motions", Rev. Mod. Phys. 19, 361 (1947), Table 2.
 - Park et al., "Precession of Mercury's perihelion from ranging to the MESSENGER spacecraft", AJ 153, 121 (2017).
 - Hairer, Nørsett and Wanner, Solving Ordinary Differential Equations I, Chapter II (Runge–Kutta methods).
+
+The presets of this tier that the sections above do not link, each a world to run: [Mercury's perihelion: 43 arcseconds a century after the planets](preset:MERCURY_PERIHELION); [A 10 solar-mass black hole: an orbit at 4 r_s precesses strongly](preset:BLACK_HOLE_ORBITS).

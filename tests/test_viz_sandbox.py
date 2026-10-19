@@ -90,7 +90,7 @@ def test_the_gallery_rail_keeps_a_place_for_every_tier_and_counts_the_presets_sh
 
     gallery, rail = window.gallery, window.gallery.rail
     listed = [rail.item(row).data(Qt.ItemDataRole.UserRole) for row in range(rail.count())]
-    assert listed[: len(TIERS)] == [tier for tier, _ in TIERS]  # Tier 0 to Tier 13b, in order
+    assert listed[: len(TIERS)] == [tier for tier, _ in TIERS]  # Tier 0 to Tier 19, in order
     built = {tier_key(preset.tier) for preset in presets.ALL}
     for row, tier in enumerate(listed):
         item = rail.item(row)
@@ -142,13 +142,19 @@ def test_every_preset_loads_runs_to_its_stop_and_shows_its_events_validated(wind
 
 
 def test_the_ball_drop_built_by_hand_lands_exactly_as_the_presets_does(window):
+    # BALL_DROP (simulation/presets/tier0.py ball_drop): two axes, the Earth's real pull (P4, item 72,
+    # so no acceleration is typed), the ball at y = 20 m at rest, stopped where y = 0 m.
     type_into(window.time_bar.step_size, "0.001")
-    window.bodies_panel.add_button.click()
+    window.set_axes(2)  # the 2D switch
+    choice = window.environment_panel.planet_choice  # the environment panel's planet choice
+    choice.setCurrentIndex(choice.findData("earth"))
+    choice.activated.emit(choice.currentIndex())  # as a user's pick does: it calls set_planet
+    window.bodies_panel.add_massive.trigger()  # "A body with a mass of 1 kg": the planet pulls a massive body only
     assert window.side_tabs.currentWidget() is window.body_page  # the body made, inspected
     type_into(window.inspector.name, "Ball")
-    type_into(window.inspector.fields["x"], "20")
-    type_into(window.inspector.fields["a"], "-9.8")
+    type_into(window.inspector.components[("x", 1)], "20")  # the height, the y component
     window.watches_panel.kind.setCurrentIndex(0)  # reaches a position
+    window.watches_panel.axis.setCurrentIndex(window.watches_panel.axis.findData(1))  # along y
     window.watches_panel.value.setText("0")
     window.watches_panel.add_button.click()
     window.watches_panel.list.setCurrentRow(0)
@@ -159,7 +165,7 @@ def test_the_ball_drop_built_by_hand_lands_exactly_as_the_presets_does(window):
     preset_scene = presets.load(presets.find_preset("BALL_DROP"))
     preset_scene.run()
     [preset] = readings.event_rows(preset_scene)
-    assert built["watch"] == preset["watch"] == "Ball reaches x = 0 m"
+    assert built["watch"] == preset["watch"] == "Ball reaches y = 0 m"
     for key in ("noticed", "window", "calculator", "validated"):
         assert built[key] == preset[key]
 
@@ -243,9 +249,9 @@ def test_the_explainer_marks_the_paragraph_for_the_moment_on_the_clock(window):
     assert window.explainer.marked_text() == ""
     for _ in range(1000):
         window.step_once()
-    assert window.explainer.marked_text().startswith("t = 1.")
+    assert window.explainer.marked_text().startswith("At t = 1 s,")
     window.run_to_stop()
-    assert window.explainer.marked_text().startswith("t = 3.001.")
+    assert window.explainer.marked_text().startswith("At t = 2.995 s,")
     window.reset()
     assert window.explainer.marked_text() == ""
 

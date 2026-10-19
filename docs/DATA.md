@@ -344,8 +344,29 @@ They enter the presets SUPERNOVAE_ACCELERATE, AGE_OF_THE_UNIVERSE and HUBBLE_TEN
   gives P_e = n_e kT = 8 N/m² at Rosseland depth 0.1, about 38 N/m² at 2/3 and 51 N/m² at 1 (the depth integrated here
   from the file's opacity column). The peak moves with P_e: 8790 K at 2 N/m², 9190 K at 5, 9410 K at 8, 9520 K at 10,
   9870 K at 20, 10 220 K at 38, 10 370 K at 50, 10 390 K at 51, and near 11 230 K at 200 (beyond A19.3's range).
-- Constants (`engine/tier19_stars/saha.py`, CODATA 2018, Tiesinga et al. 2021, Rev. Mod. Phys. 93, 025010): R_inf h c =
+- Constants (`engine/tier14d_statistics/saha.py`, CODATA 2018, Tiesinga et al. 2021, Rev. Mod. Phys. 93, 025010): R_inf h c =
   13.605693122994 eV, m_p = 1.67262192369 × 10^-27 kg, m_e as Tier 11a's; the ionisation energy chi = 13.598287 eV with
   the reduced mass, E_2 = 10.198715 eV. Their relative uncertainties are below 10^-9 and are not carried.
 - Model predictions beside them (no measurement of the N_2 share is compared here): the peak N_2/N_total = 8.74 × 10^-6 at
   9870 K with f = 0.35 and Boltzmann's share 2.48 × 10^-5; the cut's effect at the peak 3.0 × 10^-4 (A19.3).
+
+## Poiseuille flow (Tier 13a.3)
+
+- `POISEUILLE_HAGEN` (`simulation/datasets/poiseuille.py`): Hagen (1839) and Poiseuille (1846), the flow of water
+  through fine tubes against pressure and radius. No figure is held. Both primary tables were not read on 2026-10-19
+  (Wikisource returned a 404; no primary text reached the sandbox), so the record is empty and no figure is estimated.
+  The gap is in `docs/sources/TO_READ.md`. Until they are read, the channel's steady profile is compared only with its own closed form.
+
+## Hydrogen's series (Tier 14b.2)
+
+- `HYDROGEN_SERIES` (`simulation/datasets/hydrogen_series.py`): the Lyman-alpha observed wavelength, 121.56699 nm
+  (vacuum) with its printed standard uncertainty 0.00020 nm, and the ASD's Ritz values of its two components and of the
+  1s - 2s M1 line. NIST ASD version 5.12, Kramida and colleagues (2024), the lines query of H I, retrieved 2026-10-19;
+  the raw table is saved as `simulation/datasets/files/nist_asd_h_lyman_2026-10-19.tsv`. The Ritz values are not
+  measurements and are not compared.
+- `HALPHA_COMPONENTS`: the eight classified components of H-alpha (air), with printed standard uncertainties, four observed (rows 27, 30, 34,
+  37) and four printed only as the ASD's Ritz values from its fitted levels (rows 31, 32, 40, 41, labelled Ritz), from the
+  table saved as `nist_asd_h_lines_2026-10-12.tsv`, rows 27 to 41 (the same retrieval as `BALMER_AIR`). The M1 line is
+  among them and is forbidden by the dipole rule (A14b.6).
+- Predictions: the Schrodinger lines of `engine/tier14b_atom/series.py` (reduced mass, R_M), and the first omitted term
+  of the Lyman-alpha centre, 1.247 cm^-1, a labelled estimate by Dirac's formula (A14b.7), and no measurement.

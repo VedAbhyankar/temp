@@ -220,6 +220,15 @@ Both presets are calculator presets: one body at rest, stopped after one second,
 - [Eddington's limit](preset:EDDINGTON_LIMIT): $L_{\mathrm{Edd}}$ for the Sun and for 100 solar masses, beside the Sun's luminosity.
 - [The Balmer lines' peak](preset:BALMER_PEAK): the $n = 2$ share of hydrogen against the temperature, Boltzmann's share alone beside it, and the peak at 9870 K with Saha's neutral fraction.
 
+## Re-openings (owner ruling note 125)
+
+1. Saha's equation moved to Tier 14d (its first step). The module `engine/tier19_stars/saha.py` was at first a re-export shim:
+   every name its callers import is read from `engine.tier14d_statistics.saha`, and no figure changes (BALMER_PEAK
+   and the Tier 19 tests give the same values to the last digit, checked before and after).
+2. The stellar functions (Boltzmann's n = 2 share, the Balmer share N_2 / N_total and its peak, and Payne's abundances)
+   return to this module from the shim, which is replaced: the module imports the law from Tier 14d and keeps only what
+   is a star's. The callers import each name from the module it lives in (note 125); no figure changes.
+
 ## Assumptions
 
 - A19.1: the polytrope's index lies in $[0, 3]$ (`engine/tier19_stars/structure.py`); the radiation pressure at the centre is below $10^{-2}$ of the gas pressure.
@@ -242,4 +251,20 @@ Both presets are calculator presets: one body at rest, stopped after one second,
 - Castelli, F. and Kurucz, R. L. (2003), "New grids of ATLAS9 model atmospheres", IAU Symposium 210, A20, arXiv:astro-ph/0405087; the model ap00t9750g40k2odfnew.dat read from the grid at <https://wwwuser.oats.inaf.it/fiorella.castelli/grids/gridp00k2odfnew/> for $P_e$ against depth.
 - Pecaut, M. J. and Mamajek, E. E. (2013), "Intrinsic colors, temperatures, and bolometric corrections of pre-main sequence stars", The Astrophysical Journal Supplement Series 208, 9, arXiv:1307.2657, Table 5; read in its updated form, version 2022.04.16, archived on 2026-10-17 as `simulation/datasets/files/EEM_dwarf_UBVIJHK_colors_Teff_2026-10-17.txt` (from <https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt>); the record STELLAR_TYPES reads A0V 9700 K from it.
 - Tiesinga, E. et al. (2021), "CODATA recommended values of the fundamental physical constants: 2018", Reviews of Modern Physics 93, 025010, for $\chi$ and the electron and proton masses (`engine/tier19_stars/saha.py`).
-- The Sun's luminosity, $3.828 \times 10^{26}$ W, and the 100 solar-mass luminosity of $10^6\,L_\odot$ are as stated in `engine/tier19_stars/units.py` and the preset explainer; the latter is illustrative and unsourced.
+- The Sun's luminosity, $3.828 \times 10^{26}$ W, and the 100 solar-mass luminosity of $10^6 L_\odot$ are as stated in `engine/tier19_stars/units.py` and the preset explainer; the latter is illustrative and unsourced.
+
+## 19.2 The main sequence's lifetime and mass scaling (slice 6)
+
+The polytrope of 19.1 has no source of energy. Two things are added on the pp chain of Tier 14e.3 and on Eddington's standard model. The lifetime is $t = f \varepsilon M c^2 / L$, with $\varepsilon$ = `NET_MEV` / ($4 m_p c^2$) = $0.0071224$ from the pp chain's net energy (A14e.7) and the burnt fraction $f$ in $[0.07, 0.12]$, the burnt hydrogen's share of the star's mass (A19.4, a labelled estimate; Kippenhahn, Weigert and Weiss 2012, the main-sequence chapter, to read). For the Sun this gives 7.4 to 12.6 Gyr at the present luminosity.
+
+The mass scaling is $a(\beta) = (4 - \beta)/(4 - 3\beta)$, derived in `engine/tier19_stars/main_sequence.py` from $L = (1 - \beta) L_{\mathrm{Edd}}$ and Eddington's quartic $(1 - \beta)/\beta^4 \propto \mu^4 M^2$ (A19.5). The exponent runs from 1 in the radiation limit to 3 in the gas limit; for the Sun $1 - \beta$ is $2.6e-5$ and $a = 2.9998$, so a solar-type star's luminosity goes as $M$ cubed in this model.
+
+Not in this slice: the Kramers opacity's exponent (the radiative homology's radius dependence is not closed here); the comparison with the binaries of Torres, Andersen and Gimenez (2010), whose masses and luminosities are to read; the Sun's past luminosity in the lifetime.
+
+Literature: Eddington, The Internal Constitution of the Stars (1926), the standard model; Kippenhahn, Weigert and Weiss, Stellar Structure and Evolution (2012), the main-sequence lifetime (to read); Torres, Andersen and Giménez, Astronomy and Astrophysics Review 18, 67 (2010), the mass–luminosity data (to read).
+
+### 19.2, second sprint: the Kramers exponent and the solar-mass estimate
+
+With Kramers's free-free opacity $\kappa = \kappa_0 \rho T^{-3.5}$, the radiative transport in homology gives $L = T^4 R/(\kappa \rho) = T^{7.5} R/(\kappa_0 \rho^2)$. The homology of an ideal gas in hydrostatic equilibrium has $T \propto \mu M/R$ and $\rho \propto M/R^3$, so $L \propto \mu^{7.5} M^{5.5} R^{-0.5}/\kappa_0$ at a fixed composition (`kramers_luminosity_scaling`). A mass–radius law $R \propto M^\nu$ (A19.6, $\nu = 0.8$ as a labelled estimate, to read) makes the exponent $5.5 - \nu/2 = 5.1$.
+
+The two opacity laws give two exponents at a solar mass: electron scattering gives 3.0 (A19.5), Kramers gives 5.1 (`solar_mass_exponent_bracket`). A real star's radiative zone has a mixed opacity, and its exponent is labelled as lying in the bracket $[3.0, 5.1]$, a heuristic and no proof. No point inside the bracket is preferred: an average of the two laws' exponents is no model of a mixed opacity, so none is quoted. The bracket is no measurement, and the comparison with the binaries of Torres, Andersen and Giménez (2010) waits for their Table 1, which is to read.

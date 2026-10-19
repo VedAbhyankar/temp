@@ -12,7 +12,7 @@ contents as in preparation.
 The Markdown is tools/book_markdown.py's, the equations tools/book_math.py's. The
 directives are tools/build_guide.py's, imported from it, and the book's own:
 
-- {{code:FILE:NAME}}, {{session}} … {{/session}}, {{eval:EXPR}}, {{repr:EXPR}},
+- {{code:FILE:NAME}}, {{session}} … {{/session}}, {{eval:EXPR}}, {{repr:EXPR}}, {{refusal:EXPR}},
   {{assumption:ID}}: as in the guide, run in one namespace per document;
 - {{svg:chNN.NAME}}: the drawing tools/book_figures/chNN.py's NAME() makes from the
   engine's numbers as the book is built ({{svg:tierN.NAME}} reuses a lesson's figure,
@@ -631,11 +631,29 @@ class Document:
     def inline(self, kind, arg):
         if kind in MARKS:
             return self._place(kind, arg) if self.drawn else ""
-        if kind in ("eval", "repr"):
-            return self.python.text(arg, kind) if self.drawn else ""
+        if kind in ("eval", "repr", "refusal"):
+            return self._evaluated(kind, arg) if self.drawn else ""
         if kind == "assumption":
             return build_guide.assumption_statement(arg) if self.drawn else ""
         return f"\x01{kind}:{arg}\x01"  # resolved when every document is numbered
+
+    def _evaluated(self, kind, arg):
+        """{{eval:EXPR}} and {{repr:EXPR}} set the value EXPR gives; an error there stops
+        the build; a page that means to show a refusal marks it. {{refusal:EXPR}} sets
+        the error EXPR raises, and stops the build when EXPR raises none."""
+        value, error = self.python.evaluate(arg)
+        if kind == "refusal":
+            if error is None:
+                raise ValueError(
+                    f"{self.key}: {{{{refusal:{arg}}}}} raises nothing: it gives {value!r}"
+                )
+            return html.escape(error, quote=False)
+        if error is not None:
+            raise ValueError(
+                f"{self.key}: {{{{{kind}:{arg}}}}} renders an error, {error}; write "
+                f"{{{{refusal:{arg}}}}} where the page means to show it"
+            )
+        return html.escape(repr(value) if kind == "repr" else str(value), quote=False)
 
     def _place(self, kind, arg):
         """A mark of the apparatus: {{index:TERM}} or {{index:TERM!SUB}} for the general

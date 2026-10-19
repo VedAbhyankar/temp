@@ -28,7 +28,7 @@ The right side is the rate the kinetic energy $K = \frac{1}{2} m v \cdot  v$ cha
 
 ::: figure speed-twice
 {{svg:tier3.speed_counts_twice}}
-The speed counts twice, from a run of $\mathrm{CRASH}_{\mathrm{AS}}_A_{\mathrm{FALL}}$ in the Earth's real pull. Each car's $v^2$ against the height it has fallen, read every 0.1 s until it reaches the ground: the first car as rings, the second as dots. Their ranges, under 0.06 m and $0.002 \mathrm{m}^2/s^2$, are smaller than the marks. Both runs lie on one line through the origin, $v^2 = 2 g h$, whose slope is twice the pull at the ground, $9.820223 \mathrm{m}/\mathrm{s}^2$: the first car ends at 39.29 m with $v^2 = 771.7 \mathrm{m}^2/s^2 (100 \mathrm{km}/h)$, the second at 157.15 m with four times as much (200 km/h).
+The speed counts twice, from a run of `CRASH_AS_A_FALL` in the Earth's real pull. Each car's $v^2$ against the height it has fallen, read every 0.1 s until it reaches the ground: the first car as rings, the second as dots. Their ranges, under 0.06 m and $0.002 \mathrm{m}^2/s^2$, are smaller than the marks. Both runs lie on one line through the origin, $v^2 = 2 g h$, whose slope is twice the pull at the ground, $9.820223 \mathrm{m}/\mathrm{s}^2$: the first car ends at 39.29 m with $v^2 = 771.7 \mathrm{m}^2/s^2 (100 \mathrm{km}/h)$, the second at 157.15 m with four times as much (200 km/h).
 :::
 
 ### Seen from a train
@@ -41,7 +41,7 @@ where $\Delta{}p = \int  F \mathrm{d}t$ is the change of the ball's mass times i
 
 ::: figure frames
 {{svg:tier3.work_in_two_frames}}
-One push, two works, from a run of $\mathrm{WORK}_{\mathrm{SEEN}}_{\mathrm{FROM}}_A_{\mathrm{TRAIN}}$. Left: the kinetic energy of each ball against time, the platform's (solid) from 0 to 100 J and the train's (dashed) from 900 to 1600 J, gained during the 0.2 s of the push. Right: the work account at 1 s for each body, the work the hand did (bar, with its range) beside the kinetic energy gained (ring): 99.5 ± 0.5 J against 100 J, 699.5 ± 0.5 J against 700 J, and −599.995 J on the train against −599.995 J.
+One push, two works, from a run of `WORK_SEEN_FROM_A_TRAIN`. Left: the kinetic energy of each ball against time, the platform's (solid) from 0 to 100 J and the train's (dashed) from 900 to 1600 J, gained during the 0.2 s of the push. Right: the work account at 1 s for each body, the work the hand did (bar, with its range) beside the kinetic energy gained (ring): 99.5 ± 0.5 J against 100 J, 699.5 ± 0.5 J against 700 J, and −599.995 J on the train against −599.995 J.
 :::
 
 ::: figure frames-applet
@@ -75,7 +75,7 @@ For the uniform field the reason is the dot product: the work of a constant forc
 
 ### What breaks without it
 
-A force whose work round a loop is not zero keeps no mechanical energy, since there is no potential energy to keep it with. The engine has one, and the sandbox makes it: Tier 5's gravitation, given as a force law in taxicab space, where a distance is $|\Delta{}x| + |\Delta{}y|. [A$ taxicab orbit, its force a law](preset:TAXICAB_ORBIT_BY_FORCE) pulls a moon toward its planet along the line between them with $G M m/r^2, r$ measured by taxi. Along a diagonal that pull is weaker than along an axis at the same straight distance, so it does work round a closed loop: its curl, computed where the moon is, is not zero (A5.19). The Laws table reads energy *changes, as the environment allows*, with the curl as its reason: the energy reading falls from −1.43021 J to −2.352 J in the first 2 s. Friction is the everyday case: it does negative work on every path, more on a longer one (Tier 8). Other universes whose laws keep no energy are run by `scene.bend`, one assumption at a time (`docs/UNIVERSES.md`): in Tier 4's $\mathrm{MOMENTUM}_{\mathrm{FROM}}_{\mathrm{NOWHERE}} a$ collision that makes momentum gains energy seen from the table and loses it seen from a moving frame.
+A force whose work round a loop is not zero keeps no mechanical energy, since there is no potential energy to keep it with. The engine has one, and the sandbox makes it: Tier 5's gravitation, given as a force law in taxicab space, where a distance is $|\Delta{}x| + |\Delta{}y|. [A$ taxicab orbit, its force a law](preset:TAXICAB_ORBIT_BY_FORCE) pulls a moon toward its planet along the line between them with $G M m/r^2, r$ measured by taxi. Along a diagonal that pull is weaker than along an axis at the same straight distance, so it does work round a closed loop: its curl, computed where the moon is, is not zero (A5.19). The Laws table reads energy *changes, as the environment allows*, with the curl as its reason: the energy reading falls from −1.43021 J to −2.352 J in the first 2 s. Friction is the everyday case: it does negative work on every path, more on a longer one (Tier 8). Other universes whose laws keep no energy are run by `scene.bend`, one assumption at a time (`docs/UNIVERSES.md`): in Tier 4's `MOMENTUM_FROM_NOWHERE` $a$ collision that makes momentum gains energy seen from the table and loses it seen from a moving frame.
 
 ### Where it holds
 
@@ -83,7 +83,7 @@ m g h is the potential energy of a uniform field, and no pull in nature is unifo
 
 $$ U(h) = G M m (1/R - 1/(R + h)) = m g h/(1 + h/R), $$ {#eq:planet-potential}
 
-with $g = G M/R^2$. The uniform field's m g h is the first term of this in h/R, and too large by the fraction h/R: $2.5 \times  10^{-5}$ at 157.15 m, where the car of $\mathrm{CRASH}_{\mathrm{AS}}_A_{\mathrm{FALL}}$ has 2 314 815 J of potential energy against the 2 314 872 J of m g h with the ground's $g, 9.820223 \mathrm{m}/\mathrm{s}^2$: 57 J less. Near the ground the scene uses the planet's pull, `scene.set_planet("earth")` (A5.27).
+with $g = G M/R^2$. The uniform field's m g h is the first term of this in h/R, and too large by the fraction h/R: $2.5 \times  10^{-5}$ at 157.15 m, where the car of `CRASH_AS_A_FALL` has 2 314 815 J of potential energy against the 2 314 872 J of m g h with the ground's $g, 9.820223 \mathrm{m}/\mathrm{s}^2$: 57 J less. Near the ground the scene uses the planet's pull, `scene.set_planet("earth")` (A5.27).
 
 ## 3. Energy is kept because the laws do not change with time
 
@@ -105,7 +105,7 @@ Suppose the Earth's pull were weaker on Mondays. Pump water up a hill on a Monda
 
 ::: figure switch
 {{svg:tier3.pull_switched_on}}
-The law changed at 1 s, from a run of $\mathrm{PULL}_{\mathrm{SWITCHED}}_{\mathrm{ON}}_{\mathrm{MID}}_{\mathrm{FLIGHT}}$. Left: the ball's speed against its height, read every 0.05 s. Up at a steady 10 m/s with no pull (dashed); after 1 s it slows to rest at 15.09 m, and comes down along a curve that reaches 17.22 m/s at its starting height. At one height, two speeds. Right: the mechanical energy counted by the law in force at the end, against time, with its range: 50 J at the throw, 148.2 J from 1 s on.
+The law changed at 1 s, from a run of `PULL_SWITCHED_ON_MID_FLIGHT`. Left: the ball's speed against its height, read every 0.05 s. Up at a steady 10 m/s with no pull (dashed); after 1 s it slows to rest at 15.09 m, and comes down along a curve that reaches 17.22 m/s at its starting height. At one height, two speeds. Right: the mechanical energy counted by the law in force at the end, against time, with its range: 50 J at the throw, 148.2 J from 1 s on.
 :::
 
 ::: figure switch-applet
@@ -119,7 +119,7 @@ In the engine the environment is the same through each stretch of a run, and the
 
 ::: figure drift
 {{svg:tier3.energy_drift}}
-Forward Euler breaks the symmetry its law keeps, from a run of $\mathrm{EULER}_{\mathrm{ENERGY}}_{\mathrm{DRIFT}}$: a 1 kg ball falling from 490 m, stepped every 0.1 s. Its mechanical energy less the 4802 J it started with, against time, with its range shaded, beside ½ m g² t dt (dashed), which it follows step for step to 48.02 J at 10 s. The range reaches down to zero at every step: the engine declares the drift it makes, and its energy still holds the start.
+Forward Euler breaks the symmetry its law keeps, from a run of `EULER_ENERGY_DRIFT`: a 1 kg ball falling from 490 m, stepped every 0.1 s. Its mechanical energy less the 4802 J it started with, against time, with its range shaded, beside ½ m g² t dt (dashed), which it follows step for step to 48.02 J at 10 s. The range reaches down to zero at every step: the engine declares the drift it makes, and its energy still holds the start.
 :::
 
 ### m v and $m v^2$: the clay that told them apart
@@ -200,7 +200,7 @@ Caloric's prediction follows from its own law. In the caloric theory heat is a s
 
 ::: figure joule-paddle
 {{svg:tier3.joule_paddle}}
-Joule's paddle-wheel, from a run of $\mathrm{JOULES}_{\mathrm{PADDLE}}$: one fall's energy against time, read at 60 moments from the start to the floor. The weights' potential energy above the floor (solid) falls in a straight line to zero; the heat the paddles have made in the water (solid) rises as its mirror image, 411.6 J at the floor; the weights' kinetic energy (dashed) stays at 0.0495 J throughout. The right-hand scale reads the heat as the water's rise over the bath's heat capacity, 15.55 mK at the floor.
+Joule's paddle-wheel, from a run of `JOULES_PADDLE`: one fall's energy against time, read at 60 moments from the start to the floor. The weights' potential energy above the floor (solid) falls in a straight line to zero; the heat the paddles have made in the water (solid) rises as its mirror image, 411.6 J at the floor; the weights' kinetic energy (dashed) stays at 0.0495 J throughout. The right-hand scale reads the heat as the water's rise over the bath's heat capacity, 15.55 mK at the floor.
 :::
 
 The figure draws one fall's energy along its path: the potential energy above the floor falls in a straight line at $m g v = 15.81 \mathrm{W}$, the heat in the water rises in its mirror image, the kinetic energy stays at 0.0495 J, and the right-hand scale reads the heat as the water's rise, 15.55 mK at the floor.
@@ -299,7 +299,7 @@ $$
 \int  F \cdot  v' \mathrm{d}t = \int  F \cdot  v \mathrm{d}t - u \cdot  \int  F \mathrm{d}t = W - u \cdot  \int  F \mathrm{d}t,
 $$
 
-and by the second law $\int  F \mathrm{d}t = \Delta (m v)$. Both sides of the theorem change by $u \cdot  \Delta (m v)$, {{ref:eq:work-frames}}, so the theorem holds in every inertial frame, with amounts that differ. For a pair of forces, +F on one body and −F on the other, the two changes are $u \cdot  \Delta{}p$ and $-u \cdot  \Delta{}p$, which cancel: the pair's total work, $F \cdot  (\Delta{}x_1 - \Delta{}x_2)$, depends on the bodies' relative displacement alone, the same in every frame. In $\mathrm{WORK}_{\mathrm{SEEN}}_{\mathrm{FROM}}_A_{\mathrm{TRAIN}}$ that total is
+and by the second law $\int  F \mathrm{d}t = \Delta (m v)$. Both sides of the theorem change by $u \cdot  \Delta (m v)$, {{ref:eq:work-frames}}, so the theorem holds in every inertial frame, with amounts that differ. For a pair of forces, +F on one body and −F on the other, the two changes are $u \cdot  \Delta{}p$ and $-u \cdot  \Delta{}p$, which cancel: the pair's total work, $F \cdot  (\Delta{}x_1 - \Delta{}x_2)$, depends on the bodies' relative displacement alone, the same in every frame. In `WORK_SEEN_FROM_A_TRAIN` that total is
 
 $$
 100 \mathrm{N} \times  (7 \mathrm{m} - 5.99995 \mathrm{m}) = 100.005 \mathrm{J}.
@@ -317,7 +317,7 @@ $$
 m g h/(1 + h/R) = m g h (1 - h/R + h^2/R^2 - \ldots),
 $$
 
-{{ref:eq:planet-potential}}. The uniform field's m g h is the first term, too large by the fraction h/R to first order. For the Earth, $R = 6 371 008.8 \mathrm{m}$ and $g = G M/R^2 = 9.820223 \mathrm{m}/\mathrm{s}^2$, the fraction is $1.57 \times  10^{-7}$ per metre: over the 157.15 m of $\mathrm{CRASH}_{\mathrm{AS}}_A_{\mathrm{FALL}}, 2.47 \times  10^{-5}$ of $m g h = 2 314 872 \mathrm{J}$, which is 57 J, the difference between that and the scene's 2 314 815 J. The engine works the exact potential, GM (r − R)/(r R) per kilogram, written with G M once so its range carries G M's share alone (A5.27).
+{{ref:eq:planet-potential}}. The uniform field's m g h is the first term, too large by the fraction h/R to first order. For the Earth, $R = 6 371 008.8 \mathrm{m}$ and $g = G M/R^2 = 9.820223 \mathrm{m}/\mathrm{s}^2$, the fraction is $1.57 \times  10^{-7}$ per metre: over the 157.15 m of `CRASH_AS_A_FALL`$, 2.47 \times  10^{-5}$ of $m g h = 2 314 872 \mathrm{J}$, which is 57 J, the difference between that and the scene's 2 314 815 J. The engine works the exact potential, GM (r − R)/(r R) per kilogram, written with G M once so its range carries G M's share alone (A5.27).
 
 #### Noether's theorem for one body, and for many
 
@@ -327,7 +327,7 @@ $$
 \mathrm{d}E/\mathrm{d}t = \Sigma_k v_k \cdot  (m_k a_k + \nabla_k U) + \partial{}U/\partial{}t = \partial{}U/\partial{}t,
 $$
 
-since the second law for body k, with $F_k = -\nabla_k U$, makes each bracket zero. The energy is kept exactly when U has no explicit time in it. In $\mathrm{PULL}_{\mathrm{SWITCHED}}_{\mathrm{ON}}_{\mathrm{MID}}_{\mathrm{FLIGHT}}, U(x, t)$ is zero for t < 1 s and $m \phi (x)$ after, so $\partial{}U/\partial{}t$ is a jump of $m \phi (x)$ at 1 s, and E jumps by $m \phi (10 \mathrm{m}) = 98.2021 \mathrm{J}$. Noether's theorem in its general form, for a Lagrangian $L(q, \dot{q}, t)$, says the energy function $\Sigma  \dot{q} \partial{}L/\partial \dot{q} - L$ changes at $-\partial{}L/\partial{}t$; it needs Tier 10's generalised coordinates. The one-body and many-body forms above need only the second law.
+since the second law for body k, with $F_k = -\nabla_k U$, makes each bracket zero. The energy is kept exactly when U has no explicit time in it. In `PULL_SWITCHED_ON_MID_FLIGHT`$, U(x, t)$ is zero for t < 1 s and $m \phi (x)$ after, so $\partial{}U/\partial{}t$ is a jump of $m \phi (x)$ at 1 s, and E jumps by $m \phi (10 \mathrm{m}) = 98.2021 \mathrm{J}$. Noether's theorem in its general form, for a Lagrangian $L(q, \dot{q}, t)$, says the energy function $\Sigma  \dot{q} \partial{}L/\partial \dot{q} - L$ changes at $-\partial{}L/\partial{}t$; it needs Tier 10's generalised coordinates. The one-body and many-body forms above need only the second law.
 
 #### Perpetual motion, and why the potential energy of a weight is m g h
 
@@ -420,17 +420,17 @@ Every assumption is stated in code, beside the code that enforces it and the tes
 | Id | Title | Statement | Enforced by |
 |---|---|---|---|
 | A3.1 | The dot product | Two vectors of one number of axes multiply by the dot product, the sum of their components' products, its dimension the product of theirs, every rounding counted; it entered Tier 1's vectors when Tier 3's work needed it. Checked by Tier 1's refusals in Vector._match: another kind, another number of axes and another dimension are refused before the products are taken. | `tier1_vectors.vector.Vector.dot` |
-| A3.2 | Work is force dot displacement | The work a constant force does on a body over a displacement is F . d, in joules: only the part of the force along the motion does work. Checked by $\mathrm{checked}_{\mathrm{vector}}$ in energy.work for the force and the displacement, vectors of newtons and metres; the law itself is the function. | `tier3_energy.energy.work` |
+| A3.2 | Work is force dot displacement | The work a constant force does on a body over a displacement is F . d, in joules: only the part of the force along the motion does work. Checked by checked_vector in energy.work for the force and the displacement, vectors of newtons and metres; the law itself is the function. | `tier3_energy.energy.work` |
 | A3.3 | Kinetic energy is half m v dot v | A body's kinetic energy is 1/2 m v . v; with the work-energy theorem, the work done on a body is the kinetic energy it gains. Checked by Tier 1's _square in energy.kinetic: each component's square has a range at or above zero, so K's range never falls below zero for a positive mass. | `tier3_energy.energy.kinetic` |
-| A3.4 | A uniform field's potential energy | In a uniform field g a mass's potential energy is $-m g . (x - x_{\mathrm{ref}})$, zero at a reference point chosen for it: m |g| h for a height h above the reference. Only a difference of potential energy is physical; the reference is a choice. Checked by $\mathrm{checked}_{\mathrm{vector}}$ and $\mathrm{checked}_{\mathrm{mass}}$ in energy.potential for the inputs; no line can check the reference, a choice of zero, so every reference is accepted. | `tier3_energy.energy.potential` |
-| A3.5 | Energy is a diagnostic of the motion | Energy is worked out from a body's state after a step, and nothing uses it to move the body: the functions read a particle and leave it as it was, and no step calls them. In the exact motion under a uniform field alone the mechanical energy is constant; the simulated energy's range holds that constant, and its nominal value drifts by Euler's error. Checked by test_architecture's import rule (tests/test_architecture.py::$\mathrm{test}_{\mathrm{no}}_{\mathrm{tier}}_{\mathrm{imports}}_a_{\mathrm{later}}_{\mathrm{tier}})$: Tier 2's step cannot import energy, which is Tier 3's. | `tier3_energy.energy.total_mechanical_energy`, `tier3_energy.energy` |
-| A3.6 | Power is force dot velocity | The rate a force does work on a body is F . v, in watts. Checked by $\mathrm{checked}_{\mathrm{vector}}$ in energy.power for the force and the velocity; the law itself is the function. | `tier3_energy.energy.power` |
-| A3.7 | Joules and watts | A joule is a newton metre, $\mathrm{kg} \mathrm{m}^2/s^2$; a watt is a joule per second. Work, energy and power carry these dimensions and add only to their own kind. Checked by Tier 0's dimension algebra: a sum of quantities of two dimensions is refused by Quantity's _same_dimension (A0.5). | `tier3_energy.units` |
-| A3.8 | Potential energy is zero at the scene's origin | A body's potential energy in the scene's field is measured from the scene's origin, where a ground at $y = 0$ would be: only its changes are physical, and the origin is the one reference every reading shares. | `simulation.readings._energies`, `simulation.readings.energy` |
+| A3.4 | A uniform field's potential energy | In a uniform field g a mass's potential energy is -m g . (x - x_ref), zero at a reference point chosen for it: m |g| h for a height h above the reference. Only a difference of potential energy is physical; the reference is a choice. Checked by checked_vector and checked_mass in energy.potential for the inputs; no line can check the reference, a choice of zero, so every reference is accepted. | `tier3_energy.energy.potential` |
+| A3.5 | Energy is a diagnostic of the motion | Energy is worked out from a body's state after a step, and nothing uses it to move the body: the functions read a particle and leave it as it was, and no step calls them. In the exact motion under a uniform field alone the mechanical energy is constant; the simulated energy's range holds that constant, and its nominal value drifts by Euler's error. Checked by test_architecture's import rule (tests/test_architecture.py::test_no_tier_imports_a_later_tier): Tier 2's step cannot import energy, which is Tier 3's. | `tier3_energy.energy.total_mechanical_energy`, `tier3_energy.energy` |
+| A3.6 | Power is force dot velocity | The rate a force does work on a body is F . v, in watts. Checked by checked_vector in energy.power for the force and the velocity; the law itself is the function. | `tier3_energy.energy.power` |
+| A3.7 | Joules and watts | A joule is a newton metre, kg m^2/s^2; a watt is a joule per second. Work, energy and power carry these dimensions and add only to their own kind. Checked by Tier 0's dimension algebra: a sum of quantities of two dimensions is refused by Quantity's _same_dimension (A0.5). | `tier3_energy.units` |
+| A3.8 | Potential energy is zero at the scene's origin | A body's potential energy in the scene's field is measured from the scene's origin, where a ground at y = 0 would be: only its changes are physical, and the origin is the one reference every reading shares. | `simulation.readings._energies`, `simulation.readings.energy` |
 | A3.9 | Energy is read after each step, and nothing in a step uses it | The scene never consults an energy: the readings work energies out with Tier 3's functions from the scene's states after its steps, and reading them changes nothing in the run. | `simulation.readings.energy`, `simulation.readings.energy_history`, `simulation.readings.power` |
 | A3.10 | Work is counted stretch by stretch | Each named force and the weight do work F . d over every stretch of the calculator's motion in which they are constant, d the body's simulated displacement over the steps that stretch drove; a body moved by hand jumps at one moment, with no displacement and no work. | `simulation.readings.work_done`, `simulation.scene.Scene._phase`, `simulation.scene.Phase` |
 | A3.11 | A velocity set by hand is no work | Setting a body's velocity by hand changes its kinetic energy with no force: the work-energy account starts over from that moment. | `simulation.readings.work_done` |
-| A3.12 | Heat warms a closed bath at its heat capacity | Mechanical energy lost to a fluid is heat Q, and a closed bath of heat capacity C, surely positive and constant over the rise, that does no work warms by Q / C: the first law, $\mathrm{d}U = \mathrm{d}Q$, with $U = C T$. No heat leaves the bath. Added when Tier 3 was re-opened for Joule's paddle-wheel (re-opening 1). | `tier3_energy.heat.warming`, `tier3_energy.heat.heat_capacity` |
+| A3.12 | Heat warms a closed bath at its heat capacity | Mechanical energy lost to a fluid is heat Q, and a closed bath of heat capacity C, surely positive and constant over the rise, that does no work warms by Q / C: the first law, dU = dQ, with U = C T. No heat leaves the bath. Added when Tier 3 was re-opened for Joule's paddle-wheel (re-opening 1). | `tier3_energy.heat.warming`, `tier3_energy.heat.heat_capacity` |
 | A3.13 | A scene's dissipated heat warms its bath | A scene may hold one closed bath of a given heat capacity: the heat its dashpots, drag and meetings make (A9.18) all goes into it, and its rise is that heat over the capacity (A3.12). A scene without a bath has no rise to read (re-opening 1). | `simulation.history.HistoryMixin.bath_warming`, `simulation.history.HistoryMixin.set_heat_bath` |
 
 ### Measured and logged
@@ -505,7 +505,7 @@ The folio prints no uncertainty. The power b of $d = c h^b$ fitted in logarithms
 - MIT 8.01 Fall 1999 (Lewin), Lecture 3, "Vectors": the dot product, shown there and built here when work needed it. <https://archive.org/details/MIT8.01F99>
 - Emmy Noether, "Invariante Variationsprobleme", *Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen, Mathematisch-Physikalische Klasse* (1918), 235–257: each continuous symmetry of the laws keeps a quantity; symmetry in time keeps energy. <https://de.wikisource.org/wiki/Invariante_Variationsprobleme>
 - Richard P. Feynman, Robert B. Leighton and Matthew Sands, *The Feynman Lectures on Physics*, Vol. I (1963), Chapter 4, "Conservation of Energy": Section 4-2, the weight-lifting machines and the argument from perpetual motion to m g h; Section 4-4, other forms of energy. <https://www.feynmanlectures.caltech.edu/I_04.html>
-- Galileo Galilei, *Dialogue Concerning the Two Chief World Systems* (1632), Second Day: the ship, on which everything shares one motion; the frame of $\mathrm{WORK}_{\mathrm{SEEN}}_{\mathrm{FROM}}_A_{\mathrm{TRAIN}}$. <https://archive.org/details/dialogueconcerni00gali_0>
+- Galileo Galilei, *Dialogue Concerning the Two Chief World Systems* (1632), Second Day: the ship, on which everything shares one motion; the frame of `WORK_SEEN_FROM_A_TRAIN`. <https://archive.org/details/dialogueconcerni00gali_0>
 - R. A. Hulse and J. H. Taylor, "Discovery of a pulsar in a binary system", *The Astrophysical Journal* 195, L51 (1975): PSR B1913+16, the pair of neutron stars whose orbit, measured since, shrinks as gravitational waves carry its energy away. <https://doi.org/10.1086/181708>
 - J. P. Joule, "On the mechanical equivalent of heat", *Philosophical Transactions of the Royal Society* 140, 61–82 (1850): the paddle-wheel, the water series' means, 773.640 foot-pounds in air and 772.692 in vacuo, and the conclusion <https://doi.org/10.1098/rstl.1850.0004>; the text read in the scan at <https://archive.org/details/philtrans00608634>; pp. 64–70 and Table IX, p. 82, for the paddle-wheel preset, `JOULES_PADDLE`, `simulation/datasets/joule.py`.
 - É. du Châtelet, *Institutions de physique* (Paris, 1740), Chapter XXI, §584, pp. 441–442: 's Gravesande's copper balls in clay <https://archive.org/details/institutionsdeph00duch>.
