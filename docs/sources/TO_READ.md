@@ -582,3 +582,11 @@ Written 2026-10-19. Still to read:
 | Okun's argument for the rest mass, at first hand | L. B. Okun, *Physics Today* 42, no. 6 (1989), 31–36 | cited for its thesis |
 | FitzGerald's contraction (1889) and Lorentz's (1892) | G. F. FitzGerald, *Science* 13 (1889), 390; H. A. Lorentz, *Verslagen* 1 (1892), 74 | named in Chapter 23 without citation |
 | The page of Alväger et al. that holds the speed of the pions' gamma rays | T. Alväger et al., *Physics Letters* 12 (1964), 260–262 | Chapter 23 cites p. 260, the record p. 261 |
+
+## Tier 16c (docs/tier_notes/tier16c.md: the Thomas precession and the spin-orbit term with the Thomas half)
+
+| Source | Figure or statement needed | State |
+| --- | --- | --- |
+| Thomas, L. H. (1926), Nature 117, 514 | The precession of the electron's axis: the factor gamma^2/(gamma + 1) and its sense relative to the orbit (the code's sign follows the formula; to be checked against the paper) | to read |
+| Jackson, J. D., Classical Electrodynamics, its section on Thomas precession | The same factor and sense, in the textbook's form | to read |
+| Higham, N. J., Accuracy and Stability of Numerical Algorithms, chapter 3 | The rounding bound of a product of n factors (the n u estimate in groups.py) | to read |

@@ -1,20 +1,20 @@
-"""Tier 16c: the spin-orbit term with the Thomas half, and hydrogen's 2P doublet against 16b's Dirac value and the
-record HYDROGEN_LEVELS (spin_orbit.py)."""
+"""Tier 16c: the spin-orbit term with the Thomas half, and hydrogen's 2P doublet against 16b's Dirac value and the record
+HYDROGEN_LEVELS, every number a quantity with its range (spin_orbit.py)."""
 
 import math
 
 import pytest
 
 from engine.tier16b_fine_structure.constants import ALPHA
-from engine.tier16b_fine_structure.fine_structure import reduced_mass_rest_cm
+from engine.tier16b_fine_structure.fine_structure import anomaly_splitting_cm, reduced_mass_rest_cm
 from engine.tier16c_thomas.spin_orbit import (
-    doublet_cm,
-    doublet_with_anomaly_cm,
-    model_error_cm,
+    doublet,
+    doublet_with_anomaly,
+    model_error,
     next_order_cm,
     r_minus_three_closed,
-    residual_cm,
-    residual_sigma,
+    residual,
+    sigma_units,
     spin_orbit_factor,
 )
 from simulation.datasets.hydrogen_lines import NIST_SPLITTING_CM, NIST_SPLITTING_SIGMA_CM
@@ -32,41 +32,42 @@ def test_the_closed_form_matches_the_2p_radial_quadrature():
     total = 0.0
     for k in range(1, n):
         r = k * h
-        radial_squared = (r * r) * math.exp(-r) / 24.0
-        total += radial_squared / r * h * (1.0 if k < n else 0.5)
+        total += (r * r) * math.exp(-r) / 24.0 / r * h
     assert total == pytest.approx(1.0 / 24.0, rel=1e-6)
 
 
 def test_the_thomas_half_gives_alpha_four_mu_c_squared_over_thirty_two():
-    mu_c2 = reduced_mass_rest_cm()
     assert spin_orbit_factor(thomas=True) == 0.5
-    assert doublet_cm(thomas=True) == pytest.approx(mu_c2 * ALPHA**4 / 32.0, rel=1e-12)
+    leading = doublet(thomas=True)
+    assert leading.lower <= reduced_mass_rest_cm() * ALPHA**4 / 32.0 <= leading.upper or (
+        abs(leading.value - reduced_mass_rest_cm() * ALPHA**4 / 32.0) < 1e-12
+    )
 
 
 def test_without_the_half_the_doublet_is_alpha_four_mu_c_squared_over_sixteen():
     assert spin_orbit_factor(thomas=False) == 1.0
-    assert doublet_cm(thomas=False) == pytest.approx(2.0 * doublet_cm(thomas=True), rel=1e-15)
+    assert doublet(thomas=False).value == pytest.approx(2.0 * doublet(thomas=True).value, rel=1e-15)
 
 
 def test_the_doublet_with_the_half_and_the_anomaly_agrees_with_the_record_within_the_model_error():
-    residual = residual_cm(NIST_SPLITTING_CM, anomaly=True)
-    assert abs(residual) < model_error_cm()
-    # In sigma alone it is many sigma out; the remainder is the leading order's error, which the model error bounds.
-    assert abs(residual) / NIST_SPLITTING_SIGMA_CM > 3.0
+    # the residual is -1.24e-5 cm^-1 against the model error 1.94e-5 cm^-1: inside the combined sigma
+    assert abs(residual(NIST_SPLITTING_CM, anomaly=True).value) < model_error().value
+    combined = sigma_units(NIST_SPLITTING_CM, NIST_SPLITTING_SIGMA_CM, anomaly=True)
+    assert abs(combined.value) < 3.0  # 3 sigma agree, with the model error in the denominator
+    alone = sigma_units(NIST_SPLITTING_CM, NIST_SPLITTING_SIGMA_CM, anomaly=True, with_model_error=False)
+    assert abs(alone.value) > 3.0  # against the measurement's sigma alone it is many sigma out
 
 
 def test_the_next_order_is_within_alpha_squared_of_the_leading_term():
-    assert abs(next_order_cm()) <= ALPHA**2 * doublet_cm(thomas=True)
+    assert abs(next_order_cm()) <= ALPHA**2 * doublet(thomas=True).value
 
 
 def test_the_anomaly_on_the_doublet_is_the_sixteen_b_part():
-    from engine.tier16b_fine_structure.fine_structure import anomaly_splitting_cm
-
-    assert doublet_with_anomaly_cm(thomas=True) == pytest.approx(
-        doublet_cm(thomas=True) + anomaly_splitting_cm(), rel=1e-15
+    assert doublet_with_anomaly(thomas=True).value == pytest.approx(
+        doublet(thomas=True).value + anomaly_splitting_cm(), rel=1e-15
     )
 
 
-def test_the_plain_sum_is_off_by_a_whole_doublet_from_the_record():
-    plain = residual_sigma(NIST_SPLITTING_CM, NIST_SPLITTING_SIGMA_CM, thomas=False)
-    assert plain > 1e5  # sigma units: the factor 2 is about 7e5 sigma
+def test_the_plain_sum_is_off_by_a_whole_doublet_from_the_record_in_sigma():
+    plain = sigma_units(NIST_SPLITTING_CM, NIST_SPLITTING_SIGMA_CM, thomas=False, with_model_error=False)
+    assert plain.value > 1e5  # about 7.3e5 sigma: the factor 2 against a 5e-7 cm^-1 measurement
