@@ -10,7 +10,10 @@ import pytest
 from engine.tier19_stars.main_sequence import (
     beta_from_luminosity,
     homology_exponent,
+    kramers_luminosity_scaling,
+    kramers_mass_exponent,
     main_sequence_lifetime_s,
+    solar_mass_exponent_estimate,
 )
 from engine.tier19_stars.units import SOLAR_INITIAL_HYDROGEN, SOLAR_LUMINOSITY, SOLAR_MASS
 
@@ -48,3 +51,28 @@ def test_a_luminosity_above_the_eddington_limit_is_refused():  # A19.5
 def test_a_burnt_fraction_outside_its_range_is_refused():  # A19.4
     with pytest.raises(ValueError, match="A19.4"):
         main_sequence_lifetime_s(SOLAR_MASS, 1.5)
+
+
+def test_kramers_luminosity_at_a_fixed_radius_goes_as_the_mass_to_the_five_and_a_half():  # A19.6
+    assert kramers_mass_exponent(0.0) == pytest.approx(5.5, abs=1e-12)
+
+
+def test_the_kramers_homology_power_law_gives_m_to_the_five_and_a_half_and_r_to_the_minus_a_half():  # A19.6
+    base = kramers_luminosity_scaling(SOLAR_MASS, 7.0e8)
+    assert kramers_luminosity_scaling(2.0 * SOLAR_MASS, 7.0e8) / base == pytest.approx(2.0**5.5, rel=1e-12)
+    assert kramers_luminosity_scaling(SOLAR_MASS, 14.0e8) / base == pytest.approx(2.0**-0.5, rel=1e-12)
+
+
+def test_the_kramers_exponent_at_the_solar_radius_law_is_five_point_one():  # A19.6
+    assert kramers_mass_exponent(0.8) == pytest.approx(5.1, abs=1e-12)
+
+
+def test_a_mass_radius_exponent_outside_its_range_is_refused():  # A19.6
+    with pytest.raises(ValueError, match="A19.6"):
+        kramers_mass_exponent(1.5)
+
+
+def test_the_solar_mass_exponent_is_a_labelled_estimate_between_the_two_opacities():  # A19.6
+    centre, half_width = solar_mass_exponent_estimate()
+    assert centre - half_width == pytest.approx(3.0, abs=1e-3)  # electron scattering at the solar beta
+    assert centre + half_width == pytest.approx(5.1, abs=1e-9)  # Kramers at the solar radius law
