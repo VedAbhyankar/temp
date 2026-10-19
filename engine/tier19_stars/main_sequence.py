@@ -122,7 +122,7 @@ def solar_mass_exponent_estimate():
 
     The lower end is electron scattering at the solar gas share (homology_exponent of beta_from_luminosity), the upper
     end is Kramers's exponent at the central mass-radius law. The centre and half width are a labelled estimate: the
-    midpoint of two model exponents, not a measurement."""
+    midpoint of two model exponents; it is no measurement."""
     beta = beta_from_luminosity(SOLAR_MASS, SOLAR_LUMINOSITY, SOLAR_INITIAL_HYDROGEN)
     low = homology_exponent(beta)
     high = kramers_mass_exponent(MASS_RADIUS_EXPONENT)

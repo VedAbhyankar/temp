@@ -352,3 +352,14 @@ past luminosity in the lifetime.
 Literature: Eddington, The Internal Constitution of the Stars (1926), the standard model; Kippenhahn, Weigert and Weiss,
 Stellar Structure and Evolution (2012), the main-sequence lifetime (to read); Torres, Andersen and Giménez, Astronomy and
 Astrophysics Review 18, 67 (2010), the mass–luminosity data (to read).
+
+### 19.2, second sprint: the Kramers exponent and the solar-mass estimate
+
+With Kramers's free-free opacity κ = κ₀ρT^−3.5, the radiative transport in homology gives L = T⁴R/(κρ) = T^7.5 R/(κ₀ρ²).
+The homology of an ideal gas in hydrostatic equilibrium has T ∝ μM/R and ρ ∝ M/R³, so L ∝ μ^7.5 M^5.5 R^−0.5/κ₀ at a
+fixed composition (`kramers_luminosity_scaling`). A mass–radius law R ∝ M^ν (A19.6, ν = 0.8 as a labelled estimate, to
+read) makes the exponent 5.5 − ν/2 = 5.1.
+
+The solar-mass star lies between the two opacities: electron scattering gives 3.0 (A19.5), Kramers gives 5.1. The labelled
+estimate is their midpoint, 4.05, with a half width of 1.05. It is a midpoint of two model exponents; it is no measurement;
+the comparison with the binaries of Torres, Andersen and Giménez (2010) waits for their Table 1, which is to read.
