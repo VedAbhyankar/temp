@@ -116,3 +116,22 @@ def test_the_breakdown_explainer_prints_the_tally_and_the_run_counts():
     printed = f"{found['M']:.3f} ± {found['sigma M']:.3f}".replace("-", "−")
     assert printed in GHZ_BREAKDOWN.explainer
 
+
+
+def test_the_breakdown_m_keeps_within_the_local_bound_and_disagrees_with_the_quantum_four():
+    """Mermin's estimate of the local run, checked as a number (not only as printed): below the local bound 2 at
+    3 sigma, within 3 sigma of the uniform mixture's 0 (each of the four products averages 0 over the 64
+    assignments, ghz.local_tally), and more than 5 sigma below the quantum 4 (docs/DATA.md: 3 sigma agree, 5 disagree)."""
+    found = ghz_triple_readings(_run(GHZ_BREAKDOWN), "local")
+    sigma = found["sigma M"]
+    assert 0.0 < sigma < 0.1  # four means of about 1000 products of +-1 each: sqrt(4 / 1000) = 0.063
+    assert found["M"] < 2.0 + 3 * sigma
+    assert abs(found["M"]) < 3 * sigma
+    assert 4.0 - found["M"] > 5 * sigma
+
+
+def test_the_ghz_run_m_is_the_quantum_four_and_above_the_local_bound():
+    found = ghz_triple_readings(_run(GHZ_BASE), "ghz")
+    assert abs(found["M"] - 4.0) < 1e-12
+    assert found["sigma M"] == 0.0
+    assert found["M"] > 2.0
