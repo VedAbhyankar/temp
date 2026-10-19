@@ -49,7 +49,7 @@ def test_the_harmonics_match_their_closed_forms():
 
 def test_the_2p_z_harmonic_holds_zero_on_the_plane_by_its_enclosure():
     z = spherical_harmonic(1, 0, math.pi / 2, 0.0)
-    assert abs(z.re) <= z.radius and abs(z.im) <= z.radius  # the disc contains 0, not only its centre
+    assert abs(z.re) <= z.radius and abs(z.im) <= z.radius  # the disc contains 0 as well as its centre
 
 
 @pytest.mark.parametrize("theta,phi", SAMPLE_ANGLES)

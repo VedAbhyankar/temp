@@ -153,11 +153,11 @@ The presets of this tier that the sections above do not link, each a world to ru
 
 ## Orbitals in three dimensions
 
-**The trigger.** The radial function R_nl(r) depends on r alone. The density |R|^2 is the same in every direction, so
+The trigger. The radial function R_nl(r) depends on r alone. The density |R|^2 is the same in every direction, so
 it cannot say where the electron of a 2p state is found: the density of 2p_z is zero on the plane z = 0 and has two
 equal lobes on the z axis. The trigger test (`tests/test_tier14b_orbitals.py`) states exactly that.
 
-**The spherical harmonics (A14b.8).** For integers l >= 0 and |m| <= l,
+The spherical harmonics (A14b.8). For integers l >= 0 and |m| <= l,
 
     Y_lm(theta, phi) = N_lm P_l^|m|(cos theta) e^{i m phi},   N_lm = sqrt((2l+1)/(4 pi) (l-|m|)!/(l+|m|)!),
 
@@ -167,12 +167,12 @@ differentiation: P_m^m(x) = (-1)^m (2m-1)!! (1-x^2)^(m/2) from P_0 = 1 by the pr
 sin theta >= 0, so (1-x^2)^(m/2) = sin^m theta, and the recurrence needs only sin and cos, which Tier 1's ranges give.
 Y_{l,-m} = (-1)^m conj(Y_lm). The values are discs of complex_disc.py (M1), so each harmonic holds its exact value.
 
-**Normalisation and range.** The integral over x in [-1, 1] of [P_l^m]^2 is 2 (l+m)!/((2l+1)(l-m)!), which with
+Normalisation and range. The integral over x in [-1, 1] of [P_l^m]^2 is 2 (l+m)!/((2l+1)(l-m)!), which with
 dOmega = dx dphi gives int |Y_lm|^2 dOmega = 1. The addition theorem, sum over m of |Y_lm|^2 = (2l+1)/(4 pi), bounds
 every |Y_lm| by sqrt((2l+1)/(4 pi)). Measured: the l <= 3 harmonics pass the addition theorem's check by their
 enclosures at four angle pairs; the bound is the test `test_each_harmonic_is_bounded_by_its_addition_theorem_range`.
 
-**The ladder operators (M2).** In units of hbar = 1, on the 2l+1 states |l, m> (index i = m + l):
+The ladder operators (M2). In units of hbar = 1, on the 2l+1 states |l, m> (index i = m + l):
 
     L+ |l,m> = sqrt(l(l+1) - m(m+1)) |l,m+1>,   L- |l,m> = sqrt(l(l+1) - m(m-1)) |l,m-1>,   L_z |l,m> = m |l,m>.
 
@@ -181,22 +181,22 @@ L_z^2 + (L+ L- + L- L+)/2 from `product` and `add_operators`, and the identities
 [L+, L-] = 2 L_z, [L_z, L+] = L+ and L^2 = l(l+1) are checked as enclosures for l = 0 to 3. The check that L_z
 and L^2 hold their eigenvalues is the identity itself, so no separate eigenvector computation is needed.
 
-**The full orbital.** psi_nlm(r, theta, phi) = R_nl(r) Y_lm(theta, phi), with u = r R from `radial_l` at the level
+The full orbital. psi_nlm(r, theta, phi) = R_nl(r) Y_lm(theta, phi), with u = r R from `radial_l` at the level
 eps = -1/(2 n^2). The eigenfunction is the outward Numerov solution matched at r_match = 2 n^2 bohr to the inward
 solution from the wall, which decays into the forbidden region and is stable when stepped inward. The normalisation
 is int u^2 dr = 1 by Simpson's rule on the grid (A14b.10). Normalisation of psi: int |psi|^2 dV = int u^2 dr times
 int |Y|^2 dOmega = 1.
 
-**The real orbitals.** p_x = sqrt(3/(4 pi)) sin theta cos phi, p_y = sqrt(3/(4 pi)) sin theta sin phi,
+The real orbitals. p_x = sqrt(3/(4 pi)) sin theta cos phi, p_y = sqrt(3/(4 pi)) sin theta sin phi,
 p_z = sqrt(3/(4 pi)) cos theta, and the d orbitals of the table in `REAL_ORBITALS`, each sqrt(2) Re or Im of Y_lm
 with (-1)^m removed. They are combinations of +m and -m, so they are real and carry no phase.
 
-**The mean radius.** <r> for level (n, l) is (a0/2)(3 n^2 - l(l+1)) (Bethe and Salpeter 1957, section 2), so
+The mean radius. <r> for level (n, l) is (a0/2)(3 n^2 - l(l+1)) (Bethe and Salpeter 1957, section 2), so
 <r>_2p = (1/2)(12 - 2) a0 = 5 a0. Computed by the grid's Simpson sum of u^2 r, the value is 4.99999999999 a0,
 within 8e-12 bohr of 5 a0. A three-dimensional check with the sphere's product rule gives unit norm and 5 a0 to the
 tolerance of its test.
 
-**Passages from discrete to continuous.** Three are named, each with its criterion and its error.
+Passages from discrete to continuous. Three are named, each with its criterion and its error.
 
 1. The sphere. The product rule (Gauss-Legendre in x = cos theta with 4 nodes, 8 uniform steps in phi, Davis and
    Rabinowitz 1984, section 2.7) replaces the integral. Criterion: for l <= 3 the integrand has x-degree at most 6,
@@ -209,6 +209,6 @@ tolerance of its test.
    R(r) = R(h)(r/h)^l, the leading power of the Frobenius series. The interpolation's error is O(h^2) of the grid's
    value; it does not enter the 2p checks above, which use the grid itself.
 
-**What is left.** The H2+ molecular ion, the next sprint, uses the 1s orbitals of this module. The sandbox draws
+What is left. The H2+ molecular ion, the next sprint, uses the 1s orbitals of this module. The sandbox draws
 |psi|^2 through `simulation/orbital_readings.py`; the presets and the explainer for the orbital clouds are not yet
 written. The book's chapter on the hydrogen atom has no section on the spherical harmonics yet.

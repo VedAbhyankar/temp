@@ -55,7 +55,7 @@ def _check_indices(l, m):
     """Refuse indices that are not integers with 0 <= |m| <= l (A14b.8)."""
     ok = isinstance(l, int) and isinstance(m, int) and not isinstance(l, bool) and not isinstance(m, bool)
     if not ok or l < 0 or abs(m) > l:
-        raise ValueError(f"the harmonics need integers l >= 0 and |m| <= l, not l = {l!r}, m = {m!r} (A14b.8)")
+        raise ValueError(f"the harmonics need integers l >= 0 and |m| <= l; got l = {l!r}, m = {m!r} (A14b.8)")
 
 
 def _check_polar(theta):
