@@ -153,7 +153,7 @@ t1 + t2 = 2√\Delta/(c^2 - v^2), \Delta = (d \cdot v)^2 + (c^2 - v^2) d \cdot d
 $$
 
 
-Across the motion this is $\gamma$ 2D/c; along it, with the arm contracted to $D/\gamma$, √$\Delta = c D/\gamma$ and the
+Across the motion this is $\gamma$ 2D/c; along it, with the arm contracted to $D/\gamma$, $\sqrt{\Delta} = c D/\gamma$ and the
 round trip is $\gamma$ 2D/c again. Every orientation ticks every $\gamma$ 2L0/c, L0 the rest length, since the
 start and the return are two events on the first mirror's world line. The scene's arm across
 ticks every 73.384101 ns, the contracted arm along every 73.384101 ns, and the rigid arm the
@@ -365,7 +365,7 @@ speed $v = u/\sqrt{1 + u^2/c^2}$ stays below c at every u. That is why
 [Bertozzi's electrons never pass c](preset:ELECTRONS_AT_THE_ULTIMATE_SPEED) runs his five energies
 and reads each flight over 8.4 m. Bertozzi printed the flight times in his Table I, and their
 error on p. 553: "an absolute error of less than $7 \times 10^{-10} \sec$". A bound the error stays within
-is read as a rectangular distribution, $\sigma = a$/√$3 = 0.404$ ns (DATA.md).
+is read as a rectangular distribution, $\sigma = a$/$\sqrt{3} = 0.404$ ns (DATA.md).
 
 | K | Newton, (v/c)² | Einstein, (v/c)² | Einstein's time | Newton's time | Bertozzi's time |
 |---|---|---|---|---|---|
