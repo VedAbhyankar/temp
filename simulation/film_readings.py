@@ -330,7 +330,8 @@ def slinky_frame(scene, most=HISTORY):
         ids = (coils[k].id, coils[k + 1].id)
         row = next((r for r in spring_rows if (r["first"], r["second"]) in (ids, ids[::-1])), None)
         weight = scene.weight(coils[k].id)  # the coil's weight in the pull, its magnitude
-        weight_N = None if weight is None else math.sqrt(math.fsum(c.value * c.value for c in weight))
+        weight_N = None if weight is None else math.sqrt(
+            math.fsum(c.value * c.value for c in weight))
         tension = None if row is None else row["tension"]["value"]
         links.append({
             "name": None if row is None else row["name"],
