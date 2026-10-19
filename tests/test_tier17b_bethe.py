@@ -46,3 +46,19 @@ def test_the_logarithm_is_the_cutoff_over_the_average_excitation_energy():
 
     value = math.log(2.0 / ALPHA**2 / 17.8)
     assert abs(value - 7.65) < 0.01  # Bethe prints 7.63; the 0.02 is in his own rounding (see the notes)
+
+
+def test_a_cutoff_below_the_average_excitation_is_refused_by_assumption_a17b_2():
+    import pytest
+
+    from engine.tier17b_qed.bethe import bethe_shift_mhz as shift
+
+    with pytest.raises(ValueError, match="A17b.2"):
+        shift(avg_excitation_ry=17.8, cutoff_over_mc2=0.0001)  # K far below <E>: no positive logarithm
+
+
+def test_bethe_s_record_is_read_by_the_engine_and_matches_its_printed_figures():
+    from engine.tier17b_qed.bethe import bethe_prefactor_mhz
+
+    assert BETHE_1947["the prefactor of eq. (12)"].value.value / 1e6 == 136.0
+    assert abs(bethe_prefactor_mhz(n=2) - 136.0) / 136.0 < 0.005
