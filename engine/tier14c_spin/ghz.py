@@ -4,7 +4,7 @@
 The state of three spins is a complex vector of eight discs, in the basis |abc> ordered by 4a + 2b + c, and
 the operators are M2's Operators (operators.py) built by tensor products of the Pauli matrices X and Y. Every
 expectation value is a complex disc from the disc arithmetic (complex_disc.py), so the value it holds is a
-proven range, not a float.
+proven range.
 
 The GHZ state is (|000> + |111>) / sqrt(2). Its amplitude 1/sqrt(2) is a disc: the square root of the
 Quantity range of 1/2 (sqrt in Tier 0 rounds outward, A0.8), with the radius of that range.
@@ -25,8 +25,6 @@ The sum therefore lies in {-4, -2, 0, 2}, and local_mermin_bound enumerates the 
 
 Derivation: docs/tier_notes/tier14c.md, "Three spins and the GHZ state".
 """
-
-import itertools
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity, sqrt
 from engine.tier14a_waves_of_matter.complex_disc import ComplexDisc, multiply
@@ -62,7 +60,7 @@ def quantum_sign(value):
     Proof: a range of width below 2 holds at most one of +1 and -1, so one sign is the only candidate; the
     range is refused if it holds neither, or if it holds both (the width is then at least 2)."""
     held = [sign for sign in SPIN_VALUES if _encloses(value, sign)]
-    if len(held) != 1 or value.radius >= 1.0:
+    if len(held) != 1 or value.radius >= 1.0:  # A14c.5
         raise ArithmeticError(f"the range of {value!r} holds no single sign (A14c.5)")
     return held[0]
 
@@ -118,6 +116,16 @@ def expectation_of(name, state):
     return expectation(state, spin_operator(name))
 
 
+def _assignments():
+    """The 2^6 assignments of +1 and -1 to the six local values, as pairs (x, y) of three each (A14c.4).
+
+    Bit k of the index sets the k-th value: 0 gives +1 and 1 gives -1. Plain integer arithmetic, so no iterator
+    package is needed."""
+    for code in range(64):
+        bits = tuple(SPIN_VALUES[(code >> k) & 1] for k in range(6))
+        yield bits[:3], bits[3:]
+
+
 def local_values(x, y):
     """The four products for a local assignment: x_j and y_j in {+1, -1} for sigma_x and sigma_y on spin j (A14c.4).
 
@@ -141,9 +149,8 @@ def local_assignments_fitting(targets):
     Enumerates all 2^6 assignments of the six values; by the identity in the docstring of this module, the
     quantum targets XXX = +1 with XYY = YXY = YYX = -1 are fitted by none."""
     fitting = []
-    for bits in itertools.product(SPIN_VALUES, repeat=6):
-        x, y = bits[:3], bits[3:]
-        values = local_values(x, y)
+    for x, y in _assignments():
+        values = local_values(x, y)  # A14c.4: the products of the local values
         if all(values[name] == sign for name, sign in targets.items()):
             fitting.append((x, y))
     return fitting
@@ -167,8 +174,8 @@ def local_mermin_bound():
 
     The sum of four +1 and -1 terms is even, and 4 is excluded by the product identity, so the bound is 2."""
     best = None
-    for bits in itertools.product(SPIN_VALUES, repeat=6):
-        values = local_values(bits[:3], bits[3:])
+    for x, y in _assignments():
+        values = local_values(x, y)
         total = values["XXX"] - values["XYY"] - values["YXY"] - values["YYX"]
         best = total if best is None else max(best, total)
     return best
