@@ -123,4 +123,4 @@ Aspect, Grangier and Roger, Phys. Rev. Lett. 49, 91 (1982) is the earlier test. 
 ## Sources
 
 Read for this section: Hensen et al., Nature 526, 682 (2015), through the Crossref record of its DOI and the arXiv text 1508.05949. Cited from the original papers, with none opened for this section: Stern and Gerlach, Zeitschrift für Physik 9, 349 (1922); Born, Zeitschrift für Physik 37, 863 (1926); Bell, Physics 1, 195 (1964); Clauser, Horne, Shimony and Holt, Physical Review Letters 23, 880 (1969); Tsirelson, Letters in Mathematical Physics 4, 93 (1980). The Literature Map of the spec, with its lecture numbers, is to be checked against these before the tier closes.
-- Slice 12 (the GHZ section above): Greenberger, Horne and Zeilinger 1989 and Mermin 1990 are cited from the original papers, not opened; Pan et al. 2000 (Nature 403, 515) is to read, and its figures are not recorded.
+- Slice 12 (the GHZ section above): Greenberger, Horne and Zeilinger 1989 and Mermin 1990 are cited from the original papers, and neither was opened; Pan et al. 2000 (Nature 403, 515) is to read, and its figures are not recorded.
