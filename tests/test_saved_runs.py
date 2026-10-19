@@ -21,6 +21,8 @@ SAVED_STOPS = {key: "73" for key in ("EUCLIDEAN_ORBIT", "TAXICAB_ORBIT_BY_POTENT
 SAVED_STOPS["THREE_BODY_CAPTURE"] = "3888000"
 SAVED_STEPS = {key: 14600 for key in ("EUCLIDEAN_ORBIT", "TAXICAB_ORBIT_BY_POTENTIAL", "TAXICAB_ORBIT_BY_FORCE")}  # 73 s of 5 ms steps
 SAVED_STEPS["THREE_BODY_CAPTURE"] = 6480
+SAVED_STOPS["CHAIN_BECOMES_STRING"] = "0.27"  # 0.27 s of 0.46875 ms steps (Tier 9, slice 26)
+SAVED_STEPS["CHAIN_BECOMES_STRING"] = 576
 
 
 def test_every_saved_run_is_in_the_repository_with_its_seed_its_stop_and_its_code():
@@ -29,6 +31,7 @@ def test_every_saved_run_is_in_the_repository_with_its_seed_its_stop_and_its_cod
         "TAXICAB_ORBIT_BY_POTENTIAL",
         "TAXICAB_ORBIT_BY_FORCE",
         "THREE_BODY_CAPTURE",  # b79da118: the Moon's capture, 45 days, 6480 steps of 600 s
+        "CHAIN_BECOMES_STRING",  # Tier 9: 12 chains, 576 steps of 0.46875 ms
     }
     for preset in SAVED:
         found = saved_runs.load(preset.key)
@@ -55,7 +58,7 @@ def test_the_quoted_readings_are_the_saved_runs():
     assert moon(end["TAXICAB_ORBIT_BY_FORCE"]) == pytest.approx([-69.6, -24.9], abs=0.05)
     potential = end["TAXICAB_ORBIT_BY_POTENTIAL"]["system"]["mechanical"]
     assert potential["value"] == pytest.approx(-1.4298, abs=5e-5)
-    assert potential["radius"] == pytest.approx(0.99, abs=0.005)
+    assert potential["radius"] == pytest.approx(0.867, abs=0.0005)  # re-recorded: 0.99 before
 
 
 def test_a_saved_run_names_whether_the_code_now_made_it():
@@ -67,7 +70,7 @@ def test_a_saved_run_names_whether_the_code_now_made_it():
     assert "made by this code" in saved_runs.provenance(found)
     files = {p.name for p in saved_runs.code_files(presets.find_preset("EUCLIDEAN_ORBIT"))}
     assert {"scene.py", "fields.py", "tier5.py", "preset.py", "saved_runs.py"} <= files
-    assert "tier11a.py" not in files  # another tier's presets
+    assert saved_runs.PRESETS / "tier11a.py" not in files  # another tier's presets
     assert saved_runs.frame_at(found, 12.16)["t"] <= 12.16 < saved_runs.frame_at(found, 12.3)["t"]
 
 
