@@ -5,7 +5,7 @@ reading changes nothing in the scene."""
 import math
 
 from engine.tier12_thermodynamics.units import BOLTZMANN
-from simulation import film_readings, presets
+from simulation import film_readings, gas_readings, presets
 
 
 def _stirling_to(limit):
@@ -56,3 +56,58 @@ def test_the_reading_changes_nothing_in_the_scene():
     assert first["molecules"] == again["molecules"]
     assert first["history"] == again["history"]
     assert first["time_s"] == again["time_s"]
+
+
+def _reversed_gas_to(limit):
+    scene = presets.load(presets.find_preset("REVERSED_GAS"))
+    while scene.time.value < limit and not scene.stopped:
+        scene.step()
+    return scene
+
+
+def test_six_gases_of_a_hundred_discs_and_at_time_zero_every_range_is_below_a_diameter():
+    # A12.3, A12.5: at the start every place is proven, its range far below one diameter
+    scene = _reversed_gas_to(0.0)
+    frame = film_readings.reversed_gas_frame(scene)
+    assert len(frame) == 6
+    for gas in frame:
+        assert gas["count"] == len(gas["places_m"]) == len(gas["range_diameters"]) == 100
+        assert gas["proven"] == 100
+        assert all(r < 1.0 for r in gas["range_diameters"])
+        assert gas["turn_s"] is not None and gas["low"] and gas["size"]
+
+
+def test_a_disc_whose_proof_is_gone_reads_inf_and_the_count_is_the_discs_under_a_diameter():
+    # A12.5: a lost place has no range; the count is the discs whose range is under a diameter
+    scene = _reversed_gas_to(1.2e-10)
+    frame = film_readings.reversed_gas_frame(scene)
+    for gas in frame:
+        under = sum(1 for r in gas["range_diameters"] if r < 1.0)
+        assert gas["proven"] == under
+        assert all(r >= 0.0 for r in gas["range_diameters"])
+    assert any(math.isinf(r) for gas in frame for r in gas["range_diameters"])
+
+
+def test_at_time_zero_every_disc_is_at_its_start_and_no_copy_has_returned():
+    # A12.3: the start is the place the disc is at now; no return before 2T
+    frame = film_readings.reversed_gas_frame(_reversed_gas_to(0.0))
+    for gas in frame:
+        assert len(gas["start_places_m"]) == len(gas["miss_diameters"]) == 100
+        assert all(math.isclose(m, 0.0, abs_tol=1e-9) for m in gas["miss_diameters"])
+        assert gas["return"] is None
+
+
+def test_the_return_is_none_before_2T_and_is_the_reversals_figures_after_it():
+    # A12.3, A12.5: once the clock has passed 2T, the return reads the gas's own reversals
+    scene = _reversed_gas_to(1.5e-11)  # the copy turned at 10 ps is due back at 20 ps
+    assert film_readings.reversed_gas_frame(scene)[0]["return"] is None
+    scene = _reversed_gas_to(2.1e-11)
+    gas = film_readings.reversed_gas_frame(scene)[0]
+    turn = gas_readings.reversals(scene, gas["name"])[0]
+    back = turn["return"]
+    assert gas["return"] is not None
+    assert gas["return"]["held"] == back["held"]
+    assert math.isclose(gas["return"]["rms_diameters"], back["rms"], rel_tol=0, abs_tol=0)
+    assert math.isclose(gas["return"]["largest_diameters"], back["largest"], rel_tol=0, abs_tol=0)
+    assert gas["return"]["meetings_per_disc_at_turn"] == turn["collisions"]
+    assert math.isclose(gas["return"]["return_s"], 2.0e-11, rel_tol=1e-9)
