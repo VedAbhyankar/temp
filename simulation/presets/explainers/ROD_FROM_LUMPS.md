@@ -22,7 +22,7 @@ At t = 0.5 s, the moments the rods read from their lumps are 0.0625, 0.078125, 0
 
 The rod's inertia is the sum of its mass times the square of its distance from the axis, and that sum is the thin rod's integral with each lump standing for one cell. Halving the cell halves the lump spacing and quarters the gap, so the discrete rod approaches the thin rod at the rate 1/N² in its moment, 1/N in its spacing. A 64-lump rod is within 0.0244 per cent of the continuum moment.
 
-The system's angular momentum reads 3 kg m²/s, not zero, because six torques act on it: the laws of the system account for the named torques, and the rods' own angular momenta sum to it.
+The system's angular momentum reads 3 kg m²/s, because six torques act on it: the laws of the system account for the named torques, and the rods' own angular momenta sum to it.
 
 ### Try
 
