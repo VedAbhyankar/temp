@@ -6,6 +6,7 @@ from engine.tier0_kinematics_scalar.assumptions import Assumption
 _PKG = "engine.tier14d_statistics"
 _T = "tests/test_tier14d_statistics.py::test_"
 _F = "tests/test_tier14d_fermions.py::test_"
+_C = "tests/test_tier14d_condensation.py::test_"
 
 ASSUMPTIONS = (
     Assumption(
@@ -30,6 +31,38 @@ ASSUMPTIONS = (
         [
             f"{_F}the_nonrelativistic_pressure_is_two_fifths_of_n_times_the_fermi_energy",
             f"{_F}a14d_2_refuses_a_temperature_that_is_not_small_against_the_fermi_energy",
+        ],
+    ),
+    Assumption(
+        "A14d.3",
+        "A fixed number of ideal atoms: at chemical potential at or below zero the excited states hold at most zeta(3/2) "
+        "per cell of lambda^3, and the rest condense",
+        "N atoms are conserved, non-interacting, in a box or an isotropic harmonic trap. g_{3/2}(z) = n lambda^3 has a "
+        "root with z at most 1 only while n lambda^3 is at most zeta(3/2); above that density the atoms beyond the "
+        "excited states' capacity form the condensate in the ground state. The check refuses such a density in "
+        "chemical_potential_for_density, and the fractions give no condensate at or above T_c, on their lines.",
+        [
+            f"{_PKG}.condensation.chemical_potential_for_density",
+            f"{_PKG}.condensation.condensate_fraction_box",
+            f"{_PKG}.condensation.condensate_fraction_trap",
+        ],
+        [
+            f"{_C}above_zeta_three_halves_no_chemical_potential_at_or_below_zero_holds_the_atoms",
+            f"{_C}the_box_condensate_is_one_minus_t_over_tc_to_the_three_halves_below_tc_and_none_above",
+            f"{_C}the_trap_condensate_is_one_minus_t_over_tc_cubed_below_tc_and_none_above",
+        ],
+    ),
+    Assumption(
+        "A14d.4",
+        "The trap's sums are integrals: the level spacing is small against kT_c",
+        "The sums over the trap's levels are replaced by integrals over the density of states E^2 / (2 (hbar omega)^3). "
+        "The first omitted term is of relative size of order hbar omega / kT_c, and the check refuses a trap whose "
+        "hbar omega / kT_c is at or above the stated tolerance 0.1 (a choice, the coefficient of the omitted term to be read "
+        "from Grossmann and Holthaus 1995 and Ketterle and van Druten 1996).",
+        [f"{_PKG}.condensation.critical_temperature_trap"],
+        [
+            f"{_C}the_trap_refuses_too_few_atoms_for_the_continuum_limit",
+            f"{_C}the_trap_critical_temperature_is_hbar_omega_times_n_over_zeta_three_to_the_third_power",
         ],
     ),
 )

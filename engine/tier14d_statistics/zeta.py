@@ -27,8 +27,7 @@ from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
 
 _U = 2.0**-53  # the binary64 unit roundoff u
 
-# The number of terms behind the default enclosures. zeta(3/2) to a width near 3e-8 at 1e5 terms, zeta(3) to a width
-# near 1e-9 at 1e3 terms; the widths are printed by the tests, not taken from this comment.
+# The number of terms behind the default enclosures; the tests print the widths they reach.
 ZETA_THREE_HALVES_TERMS = 100000
 ZETA_THREE_TERMS = 1000
 
