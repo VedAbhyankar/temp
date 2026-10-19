@@ -23,7 +23,7 @@ are figures in three explainers' text.
      root is (7.5 + √(56.25 + 4 × 4.910112 × 30))/9.820223 = 3.35085 s. Recompute every figure of the paragraph
      with g = 9.820223 m/s² and ½g = 4.910112 m/s².
    - `simulation/presets/explainers/BALL_FROM_A_MOVING_CART.md`, lines 3 to 11: the throw at 9.8 m/s now stops rising
-     at 9.8/9.820223 = 0.99794 s and lands at 1.99588 s, not at 1 s and 2 s; its top is 9.8²/19.640446 = 4.8899 m,
+     at 9.8/9.820223 = 0.99794 s and lands at 1.99588 s (the text says 1 s and 2 s); its top is 9.8²/19.640446 = 4.8899 m,
      and the cart is at 3.99176 m when the ball lands. Either keep the throw at 9.8 m/s and recompute, or make the
      throw g_R × 1 s from the record, so that the round numbers return. The preset (`tier1.py`, line 487) and the
      text must say the same, and the event expectations in tests/test_tier1_presets.py must follow.
