@@ -236,17 +236,17 @@ def _body(scene, name):
 
 
 def pipe_k(stack=1):
-    """The wall's drag coefficient F/v for a stack of n magnets, kg/s, by the engine's closed form."""
-    from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
+    """The wall's drag coefficient F/v for a stack of n magnets, kg/s, by the engine's closed form, the moment from the
+    stack's measured face field (Levin's eq. (12))."""
     from engine.tier11b_induction.eddy import drag_coefficient_of_wall
     from simulation.presets import tier11b as t
 
-    moment = t.ONE_MOMENT * decimal(str(stack), DIMENSIONLESS)
+    moment = t.stack_moment(stack)
     return drag_coefficient_of_wall(moment, t.PIPE_INNER, t.PIPE_OUTER, t.PIPE_CONDUCTIVITY).value
 
 
 def pipe_constants():
-    """Levin's pipe and magnet as the record INDUCTION holds them, SI, and the assumed moment."""
+    """Levin's pipe and magnet as the record INDUCTION holds them, SI, and one magnet's moment from its face field."""
     from simulation.presets import tier11b as t
 
     return {"length": t.PIPE_LENGTH.value, "inner": t.PIPE_INNER.value, "outer": t.PIPE_OUTER.value,
@@ -283,6 +283,81 @@ def levin_times():
     keys = ("time of passage, one magnet", "time of passage, two magnets stuck together",
             "time of passage, three magnets stuck together")  # fmt: skip
     return tuple(INDUCTION[k].value.value for k in keys)
+
+
+def _record_values(keys):
+    from simulation.datasets.induction import INDUCTION
+
+    return tuple(INDUCTION[k].value.value for k in keys)
+
+
+_STACKS = ("one magnet", "two magnets stuck together", "three magnets stuck together")
+
+
+def levin_fields():
+    """The fields Levin measured at the centre of a flat face of one, two and three magnets, T (his Table I)."""
+    return _record_values(tuple(f"field at the centre of a flat face, {s}" for s in _STACKS))
+
+
+def levin_speeds():
+    """Levin's Table I: the measured terminal speeds and his model's, m/s, each a tuple for n = 1, 2, 3."""
+    return (_record_values(tuple(f"terminal speed measured, {s}" for s in _STACKS)),
+            _record_values(tuple(f"terminal speed of the paper's model, {s}" for s in _STACKS)))  # fmt: skip
+
+
+def _simpson(func, lo, hi, n):
+    h = (hi - lo) / n
+    total = func(lo) + func(hi) + sum((4 if i % 2 else 2) * func(lo + i * h) for i in range(1, n))
+    return total * h / 3
+
+
+@functools.lru_cache(maxsize=None)
+def levin_f(x, steps=4000):
+    """Levin's scaling function, his eq. (7): the integral over all y of
+    [(y^2 + 1)^(-3/2) - ((y + x)^2 + 1)^(-3/2)]^2, by Simpson's rule after y = tan(theta), whose integrand vanishes at
+    theta = -pi/2 and pi/2 (it falls as y^-6 there, times sec^2 theta ~ y^2). An estimate, its step's error unbounded;
+    at x = 0.01 it gives f/x^2 within 1e-4 of the small-x limit 45 pi/128."""
+
+    def integrand(theta):
+        if abs(abs(theta) - math.pi / 2) < 1e-12:
+            return 0.0
+        y = math.tan(theta)
+        return ((y * y + 1) ** -1.5 - ((y + x) ** 2 + 1) ** -1.5) ** 2 / math.cos(theta) ** 2
+
+    return _simpson(integrand, -math.pi / 2, math.pi / 2, steps)
+
+
+@functools.lru_cache(maxsize=None)
+def levin_model(stack, thick=False):
+    """Levin's two-monopole model of a stack of n magnets, his eq. (13), with the record's figures and g = 9.8 m/s^2:
+    the terminal speed, m/s, and the time of passage L/v, s. With `thick`, the wall's w f(h/a)/a^2 of eq. (8) becomes
+    the integral of f(h/a)/a^2 da from the inner to the outer radius, a thick wall cut into thin ones."""
+    from simulation.presets import tier11b as t
+
+    c = pipe_constants()
+    a1, a2 = c["inner"], c["outer"]
+    r, h = t.MAGNET_RADIUS.value, stack * t.MAGNET_HEIGHT.value
+    field, mass, rho = levin_fields()[stack - 1], stack * c["mass"], 1.0 / c["sigma"]
+    wall = (a2 - a1) * levin_f(h / a1) / a1**2
+    if thick:
+        wall = _simpson(lambda a: levin_f(h / a, 2000) / a**2, a1, a2, 40)
+    v = 2 * mass * 9.8 * rho * h**2 / (math.pi * field**2 * r**4 * wall * (h**2 + r**2))
+    return v, c["length"] / v
+
+
+def levin_poles():
+    """The pole strength q_m = p/h of each stack, A m, from its measured face field (Levin's eq. (12))."""
+    from simulation.presets import tier11b as t
+
+    return tuple(t.stack_moment(n).value / (n * t.MAGNET_HEIGHT.value) for n in (1, 2, 3))
+
+
+def dipole_thin_time():
+    """COPPER_PIPE_BRAKE's time with the wall taken thin at the inner radius, w/a^4 in place of (a1^-3 - a2^-3)/3:
+    the run's time scaled by the ratio of the two drags, the approximation of Levin's eqs. (6) and (10), s."""
+    c = pipe_constants()
+    a1, a2 = c["inner"], c["outer"]
+    return pipe_run()[0] * ((a2 - a1) / a1**4) / ((a1**-3 - a2**-3) / 3)
 
 
 def bar_run():
