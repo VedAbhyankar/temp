@@ -148,6 +148,15 @@ chapter IV, table of ω_n (book; not checked against a catalogue). Bond, H. E. e
 (Crossref 10.3847/1538-4357/aa6af8; arXiv:1703.10625). Fermi (1926) and Dirac (1926), on the statistics of electrons,
 and Lane (1870) and Emden (1907), on the polytrope, are cited by their titles and not checked against Crossref.
 
+## Re-openings (owner ruling note 125)
+
+1. Saha's equation (S), the partition function's cut (A19.3) and the neutral fraction (N) moved here from
+   `engine/tier19_stars/saha.py` in a logged re-opening of this tier. Tier 19 imports them from here, and Tier 18c will. The
+   A19.3 entry moved with its id and its checks; its paths now name `engine.tier14d_statistics.saha`, and its tests stay
+   in `tests/test_tier19_saha.py`.
+2. The Balmer functions (Boltzmann's n = 2 share, the Balmer share and its peak) and Payne's abundances, which came with
+   the move, return to Tier 19 (its re-opening 2): they are a star's, and this tier keeps the law alone.
+
 ## Assumptions
 
 A14d.2: zero-temperature degenerate electrons, the ions supplying the mass. The check is on the line of
