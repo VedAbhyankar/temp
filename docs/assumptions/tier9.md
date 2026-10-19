@@ -32,3 +32,6 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A9.26 | 9 | simulation | A speed of sound below the speed of light | - |
 | A9.27 | 9 | engine | Air drag grows as the square of the speed | - |
 | A9.28 | 9 | simulation | A drag outside its regime is flagged, and the run goes on | - |
+| A9.29 | 9 | engine | A slinky is a uniform spring of zero natural length, and its collapse is the continuum's | - |
+| A9.30 | 9 | engine | Every turn stays open under the weight's tension | - |
+| A9.31 | 9 | engine | The weight and the lump merge inelastically, and the weight falls with the lump | - |

@@ -6,6 +6,7 @@ from engine.tier0_kinematics_scalar.assumptions import Assumption
 _PKG = "engine.tier14d_statistics"
 _T = "tests/test_tier14d_statistics.py::test_"
 _F = "tests/test_tier14d_fermions.py::test_"
+_C = "tests/test_tier14d_condensation.py::test_"
 
 ASSUMPTIONS = (
     Assumption(
@@ -30,6 +31,47 @@ ASSUMPTIONS = (
         [
             f"{_F}the_nonrelativistic_pressure_is_two_fifths_of_n_times_the_fermi_energy",
             f"{_F}a14d_2_refuses_a_temperature_that_is_not_small_against_the_fermi_energy",
+        ],
+    ),
+    Assumption(
+        "A14d.3",
+        "A fixed number of ideal atoms: at chemical potential at or below zero the excited states hold at most zeta(3/2) "
+        "per cell of lambda^3, and the rest condense",
+        "N atoms are conserved, non-interacting, in a box or an isotropic harmonic trap. g_{3/2}(z) = n lambda^3 has a "
+        "root with z at most 1 only while n lambda^3 is at most zeta(3/2); above that density the atoms beyond the "
+        "excited states' capacity form the condensate in the ground state. The check refuses such a density in "
+        "chemical_potential_for_density, and the fractions give no condensate at or above T_c, on their lines.",
+        [
+            f"{_PKG}.condensation.chemical_potential_for_density",
+            f"{_PKG}.condensation.condensate_fraction_box",
+            f"{_PKG}.condensation.condensate_fraction_trap",
+        ],
+        [
+            f"{_C}above_zeta_three_halves_no_chemical_potential_at_or_below_zero_holds_the_atoms",
+            f"{_C}the_box_condensate_is_one_minus_t_over_tc_to_the_three_halves_below_tc_and_none_above",
+            f"{_C}the_trap_condensate_is_one_minus_t_over_tc_cubed_below_tc_and_none_above",
+        ],
+    ),
+    Assumption(
+        "A14d.4",
+        "The trap's level sum is expanded to second order: N_ex = zeta(3) t^3 + (3/2) zeta(2) t^2, t = kT / hbar omega_bar",
+        "The sum over the trap's levels, with degeneracies (n+1)(n+2)/2, is expanded for large t = kT / (hbar omega_bar). "
+        "The first omitted term is relatively 3 zeta(2) / (2 zeta(3)) times hbar omega / kT, the two zetas from their "
+        "enclosures (zeta.py). The expansion breaks down where that term reaches the leading one, so the check refuses "
+        "hbar omega / kT_c at or above 2 zeta(3) / (3 zeta(2)) = 0.4872, a bound derived here from the two enclosures. The leading "
+        "order's model error is the first correction, Delta T_c / T_c = -zeta(2) / (2 zeta(3)^(2/3)) N^(-1/3) "
+        "(Grossmann and Holthaus 1995; Dalfovo et al. 1999, Rev. Mod. Phys. 71, 463, eq. 21, to read); the next order is "
+        "of order N^(-2/3) ln N, estimated, and its coefficient is to read.",
+        [
+            f"{_PKG}.condensation.critical_temperature_trap",
+            f"{_PKG}.condensation.trap_model_error",
+            f"{_PKG}.condensation.trap_breakdown_bound",
+        ],
+        [
+            f"{_C}the_trap_refuses_too_few_atoms_for_the_continuum_limit",
+            f"{_C}the_trap_accepts_eleven_atoms_at_the_edge_of_the_expansion",
+            f"{_C}the_trap_model_error_is_the_finite_size_shift_zeta_two_over_two_zeta_three_two_thirds_times_n_to_the_minus_a_third",
+            f"{_C}the_discrete_trap_critical_temperature_lies_within_the_model_error_of_the_leading_order",
         ],
     ),
 )
