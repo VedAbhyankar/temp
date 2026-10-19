@@ -582,3 +582,15 @@ Written 2026-10-19. Still to read:
 | Okun's argument for the rest mass, at first hand | L. B. Okun, *Physics Today* 42, no. 6 (1989), 31–36 | cited for its thesis |
 | FitzGerald's contraction (1889) and Lorentz's (1892) | G. F. FitzGerald, *Science* 13 (1889), 390; H. A. Lorentz, *Verslagen* 1 (1892), 74 | named in Chapter 23 without citation |
 | The page of Alväger et al. that holds the speed of the pions' gamma rays | T. Alväger et al., *Physics Letters* 12 (1964), 260–262 | Chapter 23 cites p. 260, the record p. 261 |
+
+## Tier 14c, slice 12 (the GHZ family, `simulation/presets/tier14c.py`)
+
+Not opened in the sprint that built the family; cited nowhere in the code as read. The identifiers are as found; an
+arXiv identifier was not found for any of the three. (The earlier note's quant-ph/0003022 is a different paper, by
+Deutsch, Brennen and Jessen on neutral atoms, and is not the Pan et al. paper.)
+
+| Source | Identifier | What it would support | State |
+|---|---|---|---|
+| J.-W. Pan, D. Bouwmeester, M. Daniell, H. Weinfurter and A. Zeilinger, "Experimental test of quantum nonlocality in three-photon Greenberger–Horne–Zeilinger entanglement", *Nature* 403, 515–519 (2000) | DOI 10.1038/35000514 (from a search result listing the Nature page and the ADS bibcode 2000Natur.403..515P); the Nature page redirects to a sign-in, so it was not opened | the measured fractions of the four GHZ settings and the local-realist bound they are compared with: the record for `GHZ_FOUR_SETTINGS`, with its σ, beside the ideal values 1, −1, −1, −1 and M = 4 | to read |
+| D. M. Greenberger, M. A. Horne, A. Shimony and A. Zeilinger, "Bell's theorem without inequalities", *Am. J. Phys.* 58, 1131 (1990) | identifier not searched | the GHZ argument itself: the four products in a single run of each setting, the contradiction with local realism, and the sign of XXX (the basis of `GHZ_FOUR_SETTINGS` and of the trigger tests of `tests/test_tier14c_ghz.py`) | to read |
+| N. D. Mermin, "Quantum mysteries revisited", *Am. J. Phys.* 58, 731 (1990); and *Physics Today* 43(6), 9 (1990), whose title is not checked | identifiers not searched | Mermin's sum M = XXX − XYY − YXY − YYX, its quantum value 4 and its local bound 2 (the basis of `GHZ_LOCAL_BREAKDOWN` and of `local_mermin_bound`) | to read |
