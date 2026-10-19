@@ -113,7 +113,7 @@ step's difference and the wall's tail (`Level.estimate`).
 
 The dipole rule (A14b.6): between n = 3 and n = 2 six pairs of levels exist. Three are allowed, 3s - 2p, 3p - 2s and
 3d - 2p, and three forbidden, 3s - 2s, 3p - 2p and 3d - 2s. The spin enters no pair; with it the three allowed pairs
-make seven observed components, and the forbidden 2s - 3s M1 line is the eighth row of NIST's table.
+make the seven allowed components of NIST's table, four of them observed and three printed only as Ritz values, and the forbidden 2s - 3s M1 line is the eighth row of NIST's table.
 
 Schrodinger lines (no spin, reduced mass R_M = 10 967 758.3 m^-1). Lyman-alpha, 1s - 2p: 121.568446 nm, vacuum. H-alpha,
 3 - 2: 656.469606 nm vacuum, 656.288315 nm air.
@@ -126,7 +126,8 @@ Against NIST (`HYDROGEN_SERIES`, `HALPHA_COMPONENTS`):
   1.247 cm^-1 = 0.00184 nm (A14b.7, a labelled estimate), in quadrature with the measured sigma: 0.79 sigma, agreement.
   The Dirac centre lies 0.27 cm^-1 (8 GHz) above the centre of NIST's Ritz doublet; that is the order of the 1s Lamb
   shift, which no record holds. The comparison is not closed beyond it.
-- H-alpha: the eight observed components lie from 656.270970 to 656.290944 nm, a span of 0.020 nm, each with a printed
+- H-alpha: the eight classified components (four observed: rows 27, 30, 34 and 37; four printed only as the ASD's Ritz
+  values from its fitted levels: rows 31, 32, 40 and 41) lie from 656.270970 to 656.290944 nm, a span of 0.020 nm, each with a printed
   standard uncertainty of 3 to 7 x 10^-6 nm. The Schrodinger line 656.288315 nm lies inside the span. Bare, the seven
   allowed components lie 449 to 5277 sigma from it. Carrying the first omitted term of the Schrodinger line for each
   component (its Dirac position from its n = 3 and n = 2 fine-structure levels, A14b.7, 0.001 to 0.017 nm) in

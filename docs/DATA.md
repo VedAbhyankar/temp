@@ -364,7 +364,8 @@ They enter the presets SUPERNOVAE_ACCELERATE, AGE_OF_THE_UNIVERSE and HUBBLE_TEN
   1s - 2s M1 line. NIST ASD version 5.12, Kramida and colleagues (2024), the lines query of H I, retrieved 2026-10-19;
   the raw table is saved as `simulation/datasets/files/nist_asd_h_lyman_2026-10-19.tsv`. The Ritz values are not
   measurements and are not compared.
-- `HALPHA_COMPONENTS`: the eight observed components of H-alpha (air), with printed standard uncertainties, from the
+- `HALPHA_COMPONENTS`: the eight classified components of H-alpha (air), with printed standard uncertainties, four observed (rows 27, 30, 34,
+  37) and four printed only as the ASD's Ritz values from its fitted levels (rows 31, 32, 40, 41, labelled Ritz), from the
   table saved as `nist_asd_h_lines_2026-10-12.tsv`, rows 27 to 41 (the same retrieval as `BALMER_AIR`). The M1 line is
   among them and is forbidden by the dipole rule (A14b.6).
 - Predictions: the Schrodinger lines of `engine/tier14b_atom/series.py` (reduced mass, R_M), and the first omitted term

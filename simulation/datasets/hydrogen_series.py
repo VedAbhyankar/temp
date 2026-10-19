@@ -6,13 +6,14 @@ companion: the dipole rule of Tier 14b.2 refuses it, and its printed Aki is 2.5e
 
 The H-alpha components are the rows of the ASD's H I lines query, air wavelengths, 655 to 658 nm, retrieved
 2026-10-12 and saved as files/nist_asd_h_lines_2026-10-12.tsv (the table that HYDROGEN_LEVELS and BALMER_AIR read). The
-eight rows with an observed wavelength are held here with their printed uncertainties; the one with type M1 is the
-2s-3s magnetic-dipole line, forbidden by the dipole rule, and the other seven are the allowed components with
-Delta l = +-1 (A14b.6).
+eight classified rows are held here with their printed uncertainties. Four have an observed wavelength (rows 27, 30,
+34 and 37); the other four (rows 31, 32, 40 and 41) print only the ASD's Ritz wavelength, computed from its fitted
+level values, and are held as Ritz values, labelled so. The one with type M1 is the 2s-3s magnetic-dipole line,
+forbidden by the dipole rule, and the other seven are the allowed components with Delta l = +-1 (A14b.6).
 
 The uncertainties are the ASD's printed standard uncertainties, held as printed (A0.40). Each figure is a measurement
-with its source and least count; a Ritz value is a computed position from the ASD's levels; it is no measurement, and is
-not used here.
+with its source and least count. A Ritz value is a computed position from the ASD's levels, which rest on measured
+lines; it is no direct observation of the line, and each one held here carries "Ritz" in its label and note.
 """
 
 from simulation.datasets.hydrogen_lines import WAVELENGTH
@@ -42,12 +43,12 @@ LYMAN_1S2S_M1 = "1s 2S1/2 - 2s 2S1/2, vacuum, M1 (forbidden)"
 
 HALPHA_2P12_3D32 = "H-alpha, 2p 2P1/2 - 3d 2D3/2, air, observed"
 HALPHA_2S12_3P32 = "H-alpha, 2s 2S1/2 - 3p 2P3/2, air, observed"
-HALPHA_2P12_3S12 = "H-alpha, 2p 2P1/2 - 3s 2S1/2, air, observed"
+HALPHA_2P12_3S12 = "H-alpha, 2p 2P1/2 - 3s 2S1/2, air, Ritz"
 HALPHA_2S12_3P12 = "H-alpha, 2s 2S1/2 - 3p 2P1/2, air, observed"
 HALPHA_2P32_3D52 = "H-alpha, 2p 2P3/2 - 3d 2D5/2, air, observed"
-HALPHA_2P32_3D32 = "H-alpha, 2p 2P3/2 - 3d 2D3/2, air, observed"
-HALPHA_2P32_3S12 = "H-alpha, 2p 2P3/2 - 3s 2S1/2, air, observed"
-HALPHA_2S12_3S12 = "H-alpha, 2s 2S1/2 - 3s 2S1/2, air, observed, M1 (forbidden)"
+HALPHA_2P32_3D32 = "H-alpha, 2p 2P3/2 - 3d 2D3/2, air, Ritz"
+HALPHA_2P32_3S12 = "H-alpha, 2p 2P3/2 - 3s 2S1/2, air, Ritz"
+HALPHA_2S12_3S12 = "H-alpha, 2s 2S1/2 - 3s 2S1/2, air, Ritz, M1 (forbidden)"
 
 HYDROGEN_SERIES = Dataset(
     "HYDROGEN_SERIES",
@@ -69,7 +70,7 @@ HYDROGEN_SERIES = Dataset(
 
 HALPHA_COMPONENTS = Dataset(
     "HALPHA_COMPONENTS",
-    "The eight observed components of H-alpha (air), NIST ASD, with the M1 line among them",
+    "The eight classified components of H-alpha (air), NIST ASD, four observed and four Ritz, with the M1 line among them",
     HALPHA_ASD,
     [
         measured(HALPHA_2P12_3D32, "656.270970e-9", "0.000004e-9", WAVELENGTH, HALPHA_ASD,
@@ -77,17 +78,17 @@ HALPHA_COMPONENTS = Dataset(
         measured(HALPHA_2S12_3P32, "656.272483e-9", "0.000003e-9", WAVELENGTH, HALPHA_ASD,
                  note="row 30; allowed (Delta l = -1, 3p to 2s)."),  # fmt: skip
         measured(HALPHA_2P12_3S12, "656.275181e-9", "0.000003e-9", WAVELENGTH, HALPHA_ASD,
-                 note="row 31; allowed (Delta l = +1, 3s to 2p)."),  # fmt: skip
+                 note="row 31; allowed (Delta l = +1, 3s to 2p); no observed wavelength printed: the ASD's Ritz value."),  # fmt: skip
         measured(HALPHA_2S12_3S12, "656.276701e-9", "0.000003e-9", WAVELENGTH, HALPHA_ASD,
-                 note="row 32; M1, forbidden by Delta l = 0 (A14b.6)."),  # fmt: skip
+                 note="row 32; M1, forbidden by Delta l = 0 (A14b.6); no observed wavelength printed: the ASD's Ritz value."),  # fmt: skip
         measured(HALPHA_2S12_3P12, "656.277153e-9", "0.000003e-9", WAVELENGTH, HALPHA_ASD,
                  note="row 34; allowed (3p 1/2 to 2s)."),  # fmt: skip
         measured(HALPHA_2P32_3D52, "656.285175e-9", "0.000007e-9", WAVELENGTH, HALPHA_ASD,
                  note="row 37; allowed (3d 5/2 to 2p 3/2)."),  # fmt: skip
         measured(HALPHA_2P32_3D32, "656.286734e-9", "0.000003e-9", WAVELENGTH, HALPHA_ASD,
-                 note="row 40; allowed (3d 3/2 to 2p 3/2)."),  # fmt: skip
+                 note="row 40; allowed (3d 3/2 to 2p 3/2); no observed wavelength printed: the ASD's Ritz value."),  # fmt: skip
         measured(HALPHA_2P32_3S12, "656.290944e-9", "0.000003e-9", WAVELENGTH, HALPHA_ASD,
-                 note="row 41; allowed (3s to 2p 3/2)."),  # fmt: skip
+                 note="row 41; allowed (3s to 2p 3/2); no observed wavelength printed: the ASD's Ritz value."),  # fmt: skip
     ],
     note="Rows 28, 29, 33, 35, 36, 38 and 39 of the file are blends or unclassified; they are not used. The eight "
     "held here span 656.2710 to 656.2909 nm, 0.02 nm, the fine structure of the n = 2 and n = 3 levels (Tier 16).",

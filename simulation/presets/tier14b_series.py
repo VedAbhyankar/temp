@@ -65,18 +65,18 @@ def lyman_evidence(scene):
 HALPHA_LEVELS = {
     "H-alpha, 2p 2P1/2 - 3d 2D3/2, air, observed": (3, 1.5, 2, 0.5),
     "H-alpha, 2s 2S1/2 - 3p 2P3/2, air, observed": (3, 1.5, 2, 0.5),
-    "H-alpha, 2p 2P1/2 - 3s 2S1/2, air, observed": (3, 0.5, 2, 0.5),
+    "H-alpha, 2p 2P1/2 - 3s 2S1/2, air, Ritz": (3, 0.5, 2, 0.5),
     "H-alpha, 2s 2S1/2 - 3p 2P1/2, air, observed": (3, 0.5, 2, 0.5),
     "H-alpha, 2p 2P3/2 - 3d 2D5/2, air, observed": (3, 2.5, 2, 1.5),
-    "H-alpha, 2p 2P3/2 - 3d 2D3/2, air, observed": (3, 1.5, 2, 1.5),
-    "H-alpha, 2p 2P3/2 - 3s 2S1/2, air, observed": (3, 0.5, 2, 1.5),
+    "H-alpha, 2p 2P3/2 - 3d 2D3/2, air, Ritz": (3, 1.5, 2, 1.5),
+    "H-alpha, 2p 2P3/2 - 3s 2S1/2, air, Ritz": (3, 0.5, 2, 1.5),
 }
 
 
 def halpha_evidence(scene):
     """The Schrodinger H-alpha line beside each allowed component of NIST's table, each on its own (A14b.6, A14b.7).
 
-    The seven allowed components are the observed rows of HALPHA_COMPONENTS, without the M1 line, which the dipole
+    The seven allowed components are the rows of HALPHA_COMPONENTS (four observed, three Ritz), without the M1 line, which the dipole
     rule forbids. The model error of each is the first omitted term: the difference between its Dirac position (the
     fine structure of its n = 3 and n = 2 levels) and the Schrodinger line, in air. It is combined with the component's
     NIST sigma in quadrature (JCGM 100:2008, 5.1.2). Each verdict is a separate comparison, statistical (A0.40)."""
