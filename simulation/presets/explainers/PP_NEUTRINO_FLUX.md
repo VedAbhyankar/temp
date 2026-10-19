@@ -23,7 +23,9 @@ A calculator: a plane of two axes, one step of a second, stopped at one second. 
 
 ### What it shows
 
-The luminosity requires a pp neutrino flux of 6.36 to 6.56 × 10¹⁰ cm⁻² s⁻¹ at the Earth, with a spread of three per cent set by the neutrino energies alone. The range is a prediction with no measured pp flux beside it. SNO's charged-current reaction has a kinetic-energy threshold of 5 MeV, so it counts the 8B neutrinos, whose flux in the record is about 10⁻⁴ of the pp flux. Homestake's chlorine capture needs neutrinos above its own threshold, which lies above the pp endpoint of 0.42 MeV (the threshold's value is not read in this build). The figures beside the range are therefore measurements of other fluxes, and they give no verdict on the pp range.
+The luminosity requires a pp neutrino flux of 6.36 to 6.56 × 10¹⁰ cm⁻² s⁻¹ at the Earth, with a spread of three per cent set by the neutrino energies alone. The one measured pp flux is Borexino's, (6.6 ± 0.7) × 10¹⁰ cm⁻² s⁻¹ (Borexino Collaboration 2014; its total uncertainty as a 2015 slide summary gives it, the stat and syst split not read). Its midpoint against the range's: the luminosity constraint's midpoint is 6.46 × 10¹⁰, with a standard uncertainty of the rectangular range, 0.06 × 10¹⁰ (half the width over √3). In quadrature with Borexino's 0.7 × 10¹⁰, the two differ by 0.14 × 10¹⁰, which is 0.2 standard uncertainties: they agree. The range, 6.36 to 6.56, lies within 0.04 × 10¹⁰ of Borexino's central value, and inside its 1σ band.
+
+SNO's charged-current reaction has a kinetic-energy threshold of 5 MeV, so it counts the 8B neutrinos, whose flux in the record is about 10⁻⁴ of the pp flux; SNO's figures measure other fluxes and carry no verdict here. Homestake's chlorine capture needs neutrinos above its own threshold, which lies above the pp endpoint of 0.42 MeV (the threshold's value is not read in this build).
 
 The two SNO values give the electron-neutrino share of the 8B flux: the charged-current flux over the neutral-current flux is 1.76 / 5.09 = 0.35, about a third of the 8B neutrinos arriving at the Earth as electron neutrinos.
 

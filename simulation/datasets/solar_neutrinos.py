@@ -10,8 +10,7 @@ it prints asymmetric ones, their symmetric average is the labelled estimate. The
   count 0.01 × 10⁶; and from the neutral-current reaction, 5.09 (+0.44, −0.43) (stat) (+0.46, −0.43) (syst) × 10⁶
   cm⁻² s⁻¹, least count 0.01 × 10⁶, symmetrised to 5.09 ± 0.62 (the labelled estimate of its asymmetry).
 
-The Borexino pp flux (2014) is the one measured pp flux held; its total uncertainty is read from a 2015 slide summary,
-not from the paper's text (see its source). No prediction of the standard solar model's pp flux or the Homestake rate is
+The Borexino pp flux (2014) is the one measured pp flux held; its total uncertainty is read from a 2015 slide summary; the paper's text was not read (see its source). No prediction of the standard solar model's pp flux or the Homestake rate is
 held: the Bahcall predictions were not read from their sources in this build. The SNO and Homestake figures measure other
 fluxes than the pp flux and carry no verdict against it.
 """
@@ -42,7 +41,7 @@ BOREXINO_SOURCE = Source(
     "Borexino Collaboration, 'Neutrinos from the primary proton–proton fusion process in the Sun', Nature 512, 383 "
     "(2014), doi:10.1038/nature13702",
     where="the flux (6.6 ± 0.7) × 10¹⁰ cm⁻² s⁻¹ is read from a 2015 Borexino slide summary (a conference deck found by "
-    "search), not from the paper's text; the abstract, read in part, gives 99 per cent of the Sun's power from pp "
+    "search); the paper's text was not read; the abstract, read in part, gives 99 per cent of the Sun's power from pp "
     "neutrinos, 3.84 × 10³³ erg s⁻¹. The stat and syst split of the flux is not read: the total is as the slides give it.",
     url="https://doi.org/10.1038/nature13702",
 )

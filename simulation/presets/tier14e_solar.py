@@ -8,10 +8,14 @@ the measured fluxes of the SNO and Homestake records beside it (they measure oth
 are computed by engine/tier14e_nuclei/solar.py; each range is first order, as the module states.
 """
 
+import math
+
 from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier14e_nuclei import solar
+from simulation.data import Measurement
+from simulation.datasets.solar_neutrinos import FLUX, SOLAR_NEUTRINOS
 from simulation.presets.preset import Preset
 
 ONE_SECOND = decimal("1", SECOND)
@@ -90,6 +94,30 @@ def flux_range():
     return solar.pp_neutrino_flux_range(solar.SOLAR_LUMINOSITY_W)
 
 
+def flux_evidence(scene):
+    """The luminosity constraint's pp flux beside Borexino's measured pp flux (2015 slide summary; A14e.7).
+
+    The prediction is the midpoint of the luminosity range; its standard uncertainty is the rectangular distribution's,
+    half the range over √3 (JCGM 100:2008, 4.3.7). The measurement's uncertainty is the record's total, as the slides
+    give it. Both enter in quadrature (JCGM 100:2008, 5.1.2; A0.40)."""
+    low, high = flux_range()
+    midpoint = 0.5 * (low + high) * 1.0e4  # cm⁻² s⁻¹ → m⁻² s⁻¹
+    theory_sigma = 0.5 * (high - low) * 1.0e4 / math.sqrt(3.0)  # A14e.8: rectangular, half-width over √3
+    measured =SOLAR_NEUTRINOS.measurements["Borexino pp flux, cm^-2 s^-1"]
+    both = math.sqrt(measured.sigma.value**2 + theory_sigma**2)
+    combined = Measurement(
+        measured.label,
+        measured.value,
+        decimal(f"{both:.6e}", FLUX),
+        measured.source,
+        f"{measured.note}; its sigma in quadrature with the luminosity constraint's range, "
+        f"{theory_sigma:.3e} m^-2 s^-1 (rectangular, half-width over sqrt 3)",
+    )
+    prediction = decimal(f"{midpoint:.9e}", FLUX)
+    theory = "Luminosity constraint, the midpoint of the range from A14e.7 (neutrinos between 0 and the endpoint)"
+    return [(theory, prediction, combined)]
+
+
 TIER14E_SOLAR_PRESETS = [
     Preset(
         "PP_CHAIN_GAMOW_PEAK",
@@ -117,11 +145,12 @@ TIER14E_SOLAR_PRESETS = [
         "PP_NEUTRINO_FLUX",
         "The pp neutrino flux the Sun's photons require: 6.4 × 10¹⁰ per square centimetre per second",
         "Two pp neutrinos per cycle of four protons, and 26.73 MeV of photons per cycle: the Sun's photon power requires "
-        "a pp neutrino flux at the Earth of 6.36 to 6.56 × 10¹⁰ cm⁻² s⁻¹. SNO and Homestake measure other fluxes, so "
-        "their figures stand beside it with no verdict.",
+        "a pp neutrino flux at the Earth of 6.36 to 6.56 × 10¹⁰ cm⁻² s⁻¹. Borexino's measured pp flux, (6.6 ± 0.7) × 10¹⁰, "
+        "stands beside it: they agree at 0.2 standard uncertainties.",
         _calculator("pp", PROTON_KG),
         focus="pp",
         view="plane",
         tier="14e",
+        evidence=flux_evidence,
     ),
 ]

@@ -241,6 +241,8 @@ formation; the size of the hindrance for ²¹⁰Po is not taken from their paper
   the abstract.
 - SNO Collaboration, arXiv:nucl-ex/0204008 (2002): the 8B fluxes, read from the abstract (the journal reference is not
   read in this build).
+- Borexino Collaboration, Nature 512, 383 (2014), doi:10.1038/nature13702: the pp flux, (6.6 ± 0.7) × 10¹⁰ cm⁻² s⁻¹, read from
+  a 2015 slide summary; the paper's text not read.
 - Named, unread in this build: Rolfs and Rodney, Cauldrons in the Cosmos (1988), for the Gamow-peak width; Bahcall and
   Ulrich (1988), for the luminosity constraint.
 
@@ -277,9 +279,11 @@ The records: `simulation/datasets/solar_neutrinos.py` holds the Homestake rate, 
 (Cleveland et al. 1998, doi:10.1086/305343; total 0.226 SNU), and SNO's 8B fluxes, the charged-current 1.76 ± 0.05 ±
 0.09 × 10⁶ cm⁻² s⁻¹ and the neutral-current 5.09 (+0.44, −0.43) (+0.46, −0.43) × 10⁶ cm⁻² s⁻¹ (arXiv:nucl-ex/0204008,
 read from the abstract; the neutral-current total is symmetrised to 0.62, a labelled estimate). Their least count is the
-printed digit, 0.01. No prediction of the standard model's pp flux or Homestake rate is held: Bahcall's values were not
-read from their sources in this build. The SNO and Homestake figures measure other fluxes than the pp flux, so no verdict
-is given on the pp range.
+printed digit, 0.01. The one measured pp flux is Borexino's, (6.6 ± 0.7) × 10¹⁰ cm⁻² s⁻¹ (Borexino Collaboration, Nature 512, 383 (2014),
+doi:10.1038/nature13702): its total uncertainty as a 2015 slide summary gives it, read by search; the paper's text was not read (the stat and syst split not read). Against the luminosity constraint's range, the midpoint 6.46 × 10¹⁰ with a
+rectangular standard uncertainty of 0.06 × 10¹⁰, the two differ by 0.2 standard uncertainties: they agree (the
+evidence row of PP_NEUTRINO_FLUX). The SNO and Homestake figures measure other fluxes and carry no verdict here. Bahcall's
+pp prediction was not read from its source in this build.
 
 The chain's presets are in the section below. Not built in this slice: an alternate universe with a stronger Coulomb
 barrier (it needs its own charges and S-factor, which are not on record), and a breakdown preset (a centre whose peak lies above
@@ -293,7 +297,7 @@ The two calculators of this tier set no body moving; their readings are the numb
 - [Alpha decay by tunnelling: 24 decades of half-life](preset:ALPHA_DECAY_GAMOW)
 - [The pp reaction at the Sun's centre: the Gamow peak at 6.09 keV and the energy rate](preset:PP_CHAIN_GAMOW_PEAK)
 - [The Sun's luminosity from an n = 3 core: 0.45 of it at the zero-age composition](preset:SOLAR_CORE_LUMINOSITY)
-- [The pp neutrino flux the Sun's photons require: 6.4 × 10¹⁰ per square centimetre per second](preset:PP_NEUTRINO_FLUX)
+- [The pp neutrino flux the Sun's photons require: 6.4 × 10¹⁰ per square centimetre per second, beside Borexino's](preset:PP_NEUTRINO_FLUX)
 
 The trigger's test is `tests/test_tier14e_trigger.py`; the formula's is `tests/test_tier14e_semf.py`;
 the alpha decay's is `tests/test_tier14e_alpha.py`.
