@@ -209,7 +209,7 @@ $$
 
 where the 1.5PN term is −0.084. The 10 % is a stated
 choice, open for the owner to confirm. A caller may widen the bound, by name, up to BREAKDOWN_V_OVER_C =
-1/√$3.865 = 0.509$, where the 1PN term equals the leading term; no bound above it is accepted.
+$1/\sqrt{3.865} = 0.509$, where the 1PN term equals the leading term; no bound above it is accepted.
 
 For GW150914 the controlled bound falls at 3.8 Hz and the widest at 120.9 Hz. At 35 Hz, $v = 0.337$: the 1PN term is
 +0.44 of the leading term and the 1.5PN term −0.77. The partial sums of $\tau(35 \mathrm{Hz})$ are 0.165 s, 0.237 s and 0.111 s.
