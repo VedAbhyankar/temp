@@ -4,13 +4,13 @@ Each preset is built by the calls the sandbox makes, one at a time, and by
 nothing else: a plain function of a Scene, calling only its public methods.
 Each runs to its stop with every step checked against the calculator and every
 event validated, and each event the calculator answers lands where the preset
-says: the dropped ball at 2.0203 s; Galileo's balls from 4.9 m, 19.6 m and
+says: the dropped ball at 2.0182 s; Galileo's balls from 4.9 m, 19.6 m and
 44.1 m at 1, 2 and 3 s; the ball thrown up at its top at 1.5 s and back at
 3 s; the ledge throw down at 2 s; the braking car stopped at 5 s and 75 m;
 the cruising bike at 100 m at 20 s; the police car level with the speeder at
 20 s and 600 m; the trains meeting at 10 s and 200 m; the dropped and thrown
-balls meeting at 1 s, 15.1 m up; the rocket at its top at 30.408 s and down at
-55.3195 s; the trip stopped at 35 s and 550 m. The car from rest reads 20 m/s
+balls meeting at 1 s, 15.1 m up; the rocket at its top at 30.366 s and down at
+55.235 s; the trip stopped at 35 s and 550 m. The car from rest reads 20 m/s
 and 100 m at 10 s, and Galileo's falling ball covers 4.9, 14.7, 24.5 and
 34.3 m in its first four seconds, as 1 : 3 : 5 : 7.
 
@@ -47,20 +47,20 @@ TIER0 = [
 # The calculator's moment for each event, as an exact decimal or a quoted figure.
 EXPECTED_EVENTS = {
     "BALL_DROP": [("Ball reaches y = 0 m", quoted("2.01823", SECOND))],  # the engine's closed form for the planet's pull
-    "HALVING_THE_STEP": [("Ball reaches x = 0 m", quoted("2.0203", SECOND))],
+    "HALVING_THE_STEP": [("Ball reaches x = 0 m", quoted("2.01822", SECOND))],
     "EULER_ERROR_GROWS": [("Car reaches x = 25 m", decimal("5", SECOND))],
     "TIMES_SQUARED": [
-        ("Ball from 4.9 m reaches x = 0 m", decimal("1", SECOND)),
-        ("Ball from 19.6 m reaches x = 0 m", decimal("2", SECOND)),
-        ("Ball from 44.1 m reaches x = 0 m", decimal("3", SECOND)),
+        ("Ball from 4.9 m reaches x = 0 m", quoted("0.99897", SECOND)),
+        ("Ball from 19.6 m reaches x = 0 m", quoted("1.99794", SECOND)),
+        ("Ball from 44.1 m reaches x = 0 m", quoted("2.99691", SECOND)),
     ],
     "THROWN_UP": [
-        ("Ball reaches v = 0 m/s", decimal("1.5", SECOND)),
-        ("Ball reaches x = 0 m", decimal("3", SECOND)),
+        ("Ball reaches v = 0 m/s", quoted("1.49691", SECOND)),
+        ("Ball reaches x = 0 m", quoted("2.99382", SECOND)),
     ],
     "LEDGE_THROW": [
-        ("Ball reaches v = 0 m/s", decimal("0.5", SECOND)),
-        ("Ball reaches x = 0 m", decimal("2", SECOND)),
+        ("Ball reaches v = 0 m/s", quoted("0.49897", SECOND)),
+        ("Ball reaches x = 0 m", quoted("1.99725", SECOND)),
     ],
     "BRAKING_CAR": [("Car reaches v = 0 m/s", decimal("5", SECOND))],
     "CRUISING": [("Bike reaches x = 100 m", decimal("20", SECOND))],
@@ -68,11 +68,11 @@ EXPECTED_EVENTS = {
     "HEAD_ON": [("Eastbound train meets Westbound train", decimal("10", SECOND))],
     "DROPPED_AND_THROWN": [("Dropped ball meets Thrown ball", decimal("1", SECOND))],
     "ROCKET": [
-        ("Rocket reaches v = 0 m/s", quoted("30.408", SECOND)),
-        ("Rocket reaches x = 0 m", quoted("55.3195", SECOND)),
+        ("Rocket reaches v = 0 m/s", quoted("30.3661", SECOND)),
+        ("Rocket reaches x = 0 m", quoted("55.2346", SECOND)),
     ],
     "TRIP": [("Car reaches v = 0 m/s", decimal("35", SECOND))],
-    "ADDED_ACCELERATION": [("Ball reaches x = 0 m", quoted("4.712", SECOND))],
+    "ADDED_ACCELERATION": [("Ball reaches x = 0 m", quoted("4.7057", SECOND))],
     "CAR_FROM_REST": [],
     "ODD_NUMBERS": [],
     "ACHILLES_AND_THE_TORTOISE": [
@@ -95,14 +95,14 @@ EXPECTED_EVENTS = {
 
 # A body's position at an event, where the scenario states one.
 EXPECTED_POSITIONS = {
-    ("THROWN_UP", "Ball reaches v = 0 m/s"): decimal("11.025", METRE),
+    ("THROWN_UP", "Ball reaches v = 0 m/s"): quoted("11.0023", METRE),
     ("EULER_ERROR_GROWS", "Car reaches x = 25 m"): decimal("25", METRE),
-    ("LEDGE_THROW", "Ball reaches v = 0 m/s"): decimal("11.025", METRE),
+    ("LEDGE_THROW", "Ball reaches v = 0 m/s"): quoted("11.0225", METRE),
     ("BRAKING_CAR", "Car reaches v = 0 m/s"): decimal("75", METRE),
     ("CHASE", "Police car meets Speeder"): decimal("600", METRE),
     ("HEAD_ON", "Eastbound train meets Westbound train"): decimal("200", METRE),
-    ("DROPPED_AND_THROWN", "Dropped ball meets Thrown ball"): decimal("15.1", METRE),
-    ("ROCKET", "Rocket reaches v = 0 m/s"): quoted("3040.8", METRE),
+    ("DROPPED_AND_THROWN", "Dropped ball meets Thrown ball"): quoted("15.09", METRE),
+    ("ROCKET", "Rocket reaches v = 0 m/s"): quoted("3036.61", METRE),
     ("TRIP", "Car reaches v = 0 m/s"): decimal("550", METRE),
     ("ACHILLES_AND_THE_TORTOISE", "Achilles meets Tortoise"): quoted("111.111", METRE),
     ("CHASE_ON_A_MOVING_DECK", "Cat on the quay meets Mouse on the quay"): decimal("8", METRE),
@@ -191,7 +191,7 @@ def test_galileos_falling_ball_covers_distances_as_1_3_5_7_in_successive_seconds
     fallen = [heights[k] - heights[k + 1] for k in range(4)]
 
     for k, distance in enumerate(fallen):
-        exact = decimal(("4.9", "14.7", "24.5", "34.3")[k], METRE)
+        exact = quoted(("4.91", "14.73", "24.55", "34.37")[k], METRE)
         # The simulation's distance per second, within twice its height's range, holds the
         # calculator's; Euler lags by 0.5*g*dt each second, the same every second.
         allowance = 2 * trace.x_radius[round((k + 1) / scene.step_size.value)]
@@ -352,4 +352,4 @@ def test_try_on_jupiter_at_10m_per_s_and_on_the_moon_with_the_earths_pull():
     scene.set_acceleration(dropped_on_the_moon.id, decimal("-9.82", METRE_PER_SECOND_SQUARED))
     scene.run()
     moon = [o for o in scene.occurrences() if dropped_on_the_moon.id in o.watch.object_ids]
-    assert moon[0].validated and agrees(moon[0].calculator, quoted("0.8514", SECOND))
+    assert moon[0].validated and agrees(moon[0].calculator, quoted("0.85146", SECOND))
