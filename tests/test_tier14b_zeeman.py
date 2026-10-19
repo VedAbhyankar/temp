@@ -8,7 +8,6 @@ bohr magneton from the record, the reduced-mass term, the diamagnetic bound, and
 """
 
 import math
-from fractions import Fraction
 
 import pytest
 
@@ -39,8 +38,10 @@ def test_the_dipole_matrix_elements_allow_only_delta_m_0_and_plus_minus_1_with_1
     assert len(pairs) == 15  # 9 from 3d -> 2p, 3 from 3p -> 2s, 3 from 3s -> 2p
     assert {m_u - m_l for (_, m_u), (_, m_l) in pairs} == {-1, 0, 1}
     assert {(l_u, l_l) for (l_u, _), (l_l, _) in pairs} == {(u[1], l[1]) for u, l in selection.allowed_pairs(3, 2)}
-    # the forbidden Delta m = +-2 elements vanish: 3d_{m=2} -> 2p_{m=0}, a pair the l rule allows
-    assert abs(zeeman.dipole_element(2, 2, 1, 0, 2)) < 1e-12
+    # the forbidden Delta m = 2 element vanishes for every component: 3d_{m=2} -> 2p_{m=0} needs q = 2, which is none
+    assert abs(zeeman.dipole_element(2, 2, 1, 0, 1)) < 1e-12
+    assert abs(zeeman.dipole_element(2, 2, 1, 0, 0)) < 1e-12
+    assert abs(zeeman.dipole_element(2, 2, 1, 0, -1)) < 1e-12
 
 
 def test_the_larmor_frequency_is_e_B_over_2_m_e_and_the_triplet_step_is_its_frequency_over_2_pi():
@@ -67,7 +68,7 @@ def test_the_reduced_mass_term_is_the_first_omitted_term_of_the_normal_effect():
     assert zeeman.reduced_mass_factor() == pytest.approx(1.0 + m_e / m_p, rel=1e-12)
     # the omitted shift at one tesla, cm^-1: the normal shift times m_e / m_p (A14b.16)
     omitted = zeeman.reduced_mass_shift_cm(1.0)
-    assert omitted == pytest.approx(zeeman.triplet_wavenumber_shift(1.0) * 100.0 * m_e / m_p, rel=1e-12)
+    assert omitted == pytest.approx(zeeman.triplet_wavenumber_shift(1.0) * 0.01 * m_e / m_p, rel=1e-12)
     assert 2.5e-4 < omitted < 2.6e-4
 
 
@@ -87,8 +88,8 @@ def test_the_mean_square_radius_formula_agrees_with_the_radial_solve():
 
 def test_the_lande_factors_of_the_hydrogen_levels_are_exact_and_the_spin_is_the_anomalous_part():
     # with g_s = 2 exactly: g_J(2P_3/2) = 4/3 and g_J(2P_1/2) = 2/3 (the Lande formula, A14b.17)
-    assert zeeman.lande_g(1, Fraction(3, 2), g_s=2.0) == pytest.approx(4.0 / 3.0, abs=1e-15)
-    assert zeeman.lande_g(1, Fraction(1, 2), g_s=2.0) == pytest.approx(2.0 / 3.0, abs=1e-15)
+    assert zeeman.lande_g(1, 1.5, g_s=2.0) == pytest.approx(4.0 / 3.0, abs=1e-15)
+    assert zeeman.lande_g(1, 0.5, g_s=2.0) == pytest.approx(2.0 / 3.0, abs=1e-15)
     # the spin's g-factor from the record, 2 (1 + a_e), and the anomaly the normal effect leaves out
     assert zeeman.spin_g_factor() == pytest.approx(2.0 * (1.0 + G_FACTOR_ANOMALY.value.value), rel=1e-15)
     assert zeeman.spin_g_factor() - 2.0 == pytest.approx(2.0 * G_FACTOR_ANOMALY.value.value, rel=1e-12)
@@ -96,6 +97,7 @@ def test_the_lande_factors_of_the_hydrogen_levels_are_exact_and_the_spin_is_the_
 
 def test_the_anomalous_weak_field_size_at_one_tesla_is_stated_and_outside_its_own_validity():
     size = zeeman.anomalous_weak_field_size_cm(1.0)  # cm^-1, the largest weak-field shift beyond the normal triplet
-    assert 0.2 < size < 0.3
+    assert 0.37 < size < 0.38  # 0.80186 mu_B B for 2P3/2 - 3D3/2 (g = 4/3 and 4/5), 0.3744 cm^-1 at one tesla
     # at one tesla the triplet step exceeds the 2P fine interval (0.3658881 cm^-1, balmer.py): weak field fails here
-    assert zeeman.triplet_wavenumber_shift(1.0) * 100.0 > 0.3658881
+    assert zeeman.triplet_wavenumber_shift(1.0) * 0.01 > 0.3658881
+    assert size > 0.3658881  # the anomaly itself is larger than that interval

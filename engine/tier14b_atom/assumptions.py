@@ -15,6 +15,7 @@ _ASSUMPTIONS = "tests/test_tier14b_assumptions.py::"
 _LEVELS = "tests/test_tier14b_l_levels.py::"
 _SERIES = "tests/test_tier14b_series.py::"
 _ORB = "tests/test_tier14b_orbitals.py::"
+_ZEEMAN = "tests/test_tier14b_zeeman.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -222,6 +223,92 @@ ASSUMPTIONS = (
             "tests/test_tier14b_h2plus.py::test_the_trigger_two_protons_bind_an_electron_below_the_atoms_minus_one_half",
             "tests/test_tier14b_h2plus.py::test_the_lcao_minimum_is_a_minimum_and_the_variational_bound_holds",
             "tests/test_tier14b_h2plus.py::test_the_lcao_figures_are_the_engine_s_and_the_gaps_to_the_calculated_values_are_the_model_error",
+        ],
+    ),
+    Assumption(
+        "A14b.13",
+        "The field is uniform, static and first order in B: the orbital term is mu_B B m_l, the diamagnetic term bounded",
+        "The vector potential is A = B x r / 2 (uniform static B, div A = 0) and the Hamiltonian is p^2 / 2 m_e with "
+        "p -> p + eA (minimal coupling). The first-order term, mu_B B L_z / hbar, is the normal effect; the second-order "
+        "diamagnetic term e^2 B^2 (x^2 + y^2) / 8 m_e is not computed but bounded: its ratio to the normal shift of an "
+        "|m| = 1 state, (B / B_0) <r^2> / 4, must stay below 1 per cent, which refuses a field above about 50 T. The "
+        "mu_B is derived from the CODATA 2022 record (e h / 4 pi m_e); <r^2> is the closed form (n^2 / 2)(5 n^2 + 1 - "
+        "3 l (l + 1)), checked against the radial solve.",
+        [
+            f"{_PKG}.zeeman._check_field",
+            f"{_PKG}.zeeman.orbital_shift",
+            f"{_PKG}.zeeman.bohr_magneton",
+        ],
+        [
+            f"{_ZEEMAN}test_the_trigger_at_one_tesla_the_three_m_states_of_2p_part_where_14b_keeps_one_level",
+            f"{_ZEEMAN}test_bohr_magneton_is_e_h_over_4_pi_m_e_from_the_codata_record_with_its_standard_uncertainty",
+            f"{_ZEEMAN}test_the_field_is_refused_where_the_second_order_diamagnetic_term_passes_its_bound",
+            f"{_ZEEMAN}test_the_mean_square_radius_formula_agrees_with_the_radial_solve",
+        ],
+    ),
+    Assumption(
+        "A14b.14",
+        "The normal triplet: a transition's shift is mu_B B dm with dm = 0, +-1, and its step is the Larmor frequency",
+        "The orbital moment is -(e / 2 m_e) L (g_L = 1, the spin absent, the nucleus infinitely heavy). A transition's "
+        "shift is mu_B B (m_u - m_l), so the components of H-alpha lie at -k, 0 and +k with k = mu_B B / h c; their "
+        "step in frequency is the Larmor frequency omega_L = e B / 2 m_e over 2 pi.",
+        [
+            f"{_PKG}.zeeman.normal_triplet",
+            f"{_PKG}.zeeman.triplet_wavenumber_shift",
+            f"{_PKG}.zeeman.larmor_angular_frequency",
+            f"{_PKG}.zeeman.h_alpha_shift_nm",
+        ],
+        [
+            f"{_ZEEMAN}test_the_trigger_at_one_tesla_h_alpha_splits_into_a_normal_triplet_with_delta_m_0_and_plus_minus_1",
+            f"{_ZEEMAN}test_the_larmor_frequency_is_e_B_over_2_m_e_and_the_triplet_step_is_its_frequency_over_2_pi",
+        ],
+    ),
+    Assumption(
+        "A14b.15",
+        "The dipole selection rule dm = 0, +-1 from the spherical harmonics, by an exact product rule",
+        "The angular matrix elements of the spherical components r_q between harmonics are evaluated by the product "
+        "rule of angular.py (4 Gauss points in cos theta, 8 steps in phi), exact for l <= 3. For the shells 3 and 2 the "
+        "nonzero pairs are fifteen, with dm = 0, +-1 only, and their l pairs are 14b.2's allowed pairs. The radial factor "
+        "is not part of this rule.",
+        [
+            f"{_PKG}.zeeman.dipole_element",
+            f"{_PKG}.zeeman.dipole_pairs",
+            f"{_PKG}.zeeman._component",
+        ],
+        [
+            f"{_ZEEMAN}test_the_dipole_matrix_elements_allow_only_delta_m_0_and_plus_minus_1_with_14b_s_l_rule",
+        ],
+    ),
+    Assumption(
+        "A14b.16",
+        "The reduced mass is the first omitted term of the normal effect: the factor 1 + m_e / m_p",
+        "The orbital moment of the relative motion is -(e / 2 mu) L with mu the reduced mass, so the normal shift is "
+        "mu_B (1 + m_e / m_p) B m. A14b.13's result is the infinite-mass one; the factor 1 + m_e / m_p, from the CODATA "
+        "2022 record, is its first omitted term, about 0.054 per cent of the triplet step at any field.",
+        [
+            f"{_PKG}.zeeman.reduced_mass_factor",
+            f"{_PKG}.zeeman.reduced_mass_shift_cm",
+        ],
+        [
+            f"{_ZEEMAN}test_the_reduced_mass_term_is_the_first_omitted_term_of_the_normal_effect",
+        ],
+    ),
+    Assumption(
+        "A14b.17",
+        "The spin is the model error of the normal effect: g_s = 2 (1 + a_e), its anomaly stated in the weak-field limit",
+        "The normal effect takes g_L = 1. The spin's g_s = 2 (1 + a_e), with a_e from Fan et al. (2023), adds the "
+        "anomalous shift (g_J - 1) m_J mu_B B to each level. The weak-field (Lande) anomaly of the seven H-alpha "
+        "components is stated as its largest size, in cm^-1 at a given field. At one tesla the weak-field limit is "
+        "outside its own range (the triplet step exceeds the 2P fine interval of 0.3659 cm^-1), so the full pattern "
+        "needs the spin-orbit coupling of Tier 16c, which this tier does not add.",
+        [
+            f"{_PKG}.zeeman.lande_g",
+            f"{_PKG}.zeeman.spin_g_factor",
+            f"{_PKG}.zeeman.anomalous_weak_field_size_cm",
+        ],
+        [
+            f"{_ZEEMAN}test_the_lande_factors_of_the_hydrogen_levels_are_exact_and_the_spin_is_the_anomalous_part",
+            f"{_ZEEMAN}test_the_anomalous_weak_field_size_at_one_tesla_is_stated_and_outside_its_own_validity",
         ],
     ),
 )
