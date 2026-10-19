@@ -1668,6 +1668,12 @@
 "Epstein's drag, an estimate"
 ],
 [
+"A12.105",
+12,
+"engine",
+"A point blast: energy given at once to the discs nearest the centre, read in rings"
+],
+[
 "A11.33",
 "11c",
 "engine",
@@ -2704,6 +2710,12 @@
 13,
 "engine",
 "The walled cavity: a staggered grid, no slip by ghost cells, and the pressure's Neumann condition at each wall"
+],
+[
+"A13a.4.1",
+13,
+"engine",
+"The strong blast: a point release whose shock is far stronger than the gas's pressure"
 ],
 [
 "A13.1",

@@ -18,6 +18,7 @@ from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, Quantity, req
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
 from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier4_momentum.units import NEWTON_SECOND
 from engine.tier12_thermodynamics import diagnostics, walls
 from engine.tier12_thermodynamics.gas import NO_GAS, Disc, HardDiscGas
 from engine.tier12_thermodynamics.moving_wall import MovingWall
@@ -26,6 +27,7 @@ from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
 STARTS = ("maxwellian", "one speed")
 ARITHMETICS = ("ranges", "binary64")
 PLACING_TRIES = 2000  # random sequential addition: tries for each disc before refusing
+RINGS = 90  # rings about a blast's centre, out to the inscribed circle (A12.105)
 MIDDLE_INSET = 4  # diameters from each wall to the box's middle, past the walls' layers (A12.35)
 METRE_PER_SECOND = METRE / SECOND
 
@@ -51,6 +53,9 @@ class SceneGas:
         self.wall_settings = {}  # wall name -> (kind, kelvin): a wall set apart from the rest
         self.middles = []  # the centres per unit area in the box's middle, at each snapshot
         self.reversals = []  # moments on the gas's clock (s) at which every velocity is reversed
+        self.blasts = []  # (moment on the gas's clock, count, share of the gas's energy) (A12.105)
+        self.blast_spacing = None  # seconds between readings of a blast's rings, or None
+        self.blast_log = []  # (time on the scene's clock, {"rings", "ring width", ...}) (A12.105)
         self.turns = []  # one record per reversal taken: the gas at the turn and at its return
         self.start_places = []  # every disc's place at the start, as lists of metres
         self.engine = None
@@ -93,6 +98,7 @@ class SceneGas:
             self.engine.add_moving_wall(piston_of(self.engine, wall, stretches))
         self.snapshots, self.columns, self.heat_log, self.middles = [], [], [], []
         self.turns, self.start_places = [], self.engine.places(0.0)
+        self.blast_log, self.blasts_done, self.blast_energy = [], set(), None
 
     def _snapshot(self, moment):
         """The velocities, the places along the first axis, each wall's heat and the middle's
@@ -108,15 +114,77 @@ class SceneGas:
         every reversal and return due by then, each taken at its own moment."""
         end = time - self.origin
         marks = [(at, "turn") for at in self.reversals if self.engine.now < at <= end]
+        marks += [(at, "blast") for at, _, _ in self.blasts
+                  if at not in self.blasts_done and self.engine.now <= at <= end]  # fmt: skip
+        if self.blast_spacing is not None and self.blasts:
+            first = min(at for at, _, _ in self.blasts)
+            done = self.blast_log[-1][0] - self.origin if self.blast_log else first
+            beat = done + self.blast_spacing if self.blast_log else first
+            while beat <= end:
+                if beat >= self.engine.now:
+                    marks.append((beat, "rings"))
+                beat += self.blast_spacing
         marks += [(t["returns at"], "return") for t in self.turns
                   if "return" not in t and t["returns at"] <= end]  # fmt: skip
         for moment, kind in sorted(marks):
             self._advance(moment)
             if kind == "turn":
                 self._turn()
+            elif kind == "blast":
+                self._blast(moment)
+            elif kind == "rings":
+                self.blast_log.append((moment + self.origin, self.rings()))
             else:
                 self._returned(moment)
         self._advance(end)
+
+    def _blast(self, moment):
+        """A12.105: the `count` discs nearest the box's centre are given, between them, `share`
+        times the gas's kinetic energy now, each the same energy, its direction kept. Each is
+        pushed by the impulse m (v' - v), so the work is booked with the pushes' (A12.101)."""
+        engine = self.engine
+        for at, count, share in self.blasts:
+            if at != moment or at in self.blasts_done:
+                continue
+            centre = [0.5 * s for s in self.size]
+            inside = engine.inside()
+            nearest = sorted(
+                inside, key=lambda d: math.dist(list(d.nominal_place(engine.now)), centre)
+            )[:count]
+            energy = math.fsum(0.5 * d.m * sum(c * c for c in d.v) for d in inside)
+            each = share * energy / len(nearest)
+            for disc in nearest:
+                v = [float(c) for c in disc.v]
+                size = math.sqrt(math.fsum(c * c for c in v)) or 1.0
+                speed = math.sqrt(2.0 * each / disc.m)
+                impulse = [disc.m * (speed * c / size - c) for c in v]
+                engine.push(disc, Vector(*(Quantity(c, NEWTON_SECOND) for c in impulse)))
+            self.blasts_done.add(at)
+            self.blast_energy = share * energy
+
+    def rings(self, count=RINGS):
+        """The gas in rings about the box's centre now: each ring's discs per unit area over
+        the box's mean, and its temperature, the discs' mean kinetic energy over k times the
+        axes over two (A12.105). Rings reach to the inscribed circle's radius."""
+        engine = self.engine
+        centre = [0.5 * s for s in self.size]
+        reach = 0.5 * min(self.size)
+        width = reach / count
+        counts, energies = [0] * count, [0.0] * count
+        for disc in engine.inside():
+            k = int(math.dist(list(disc.nominal_place(engine.now)), centre) / width)
+            if k < count:
+                counts[k] += 1
+                energies[k] += 0.5 * disc.m * sum(c * c for c in disc.v)
+        mean = len(engine.inside()) / math.prod(self.size)
+        density, temperature = [], []
+        for k in range(count):
+            area = math.pi * ((k + 1) ** 2 - k**2) * width * width
+            density.append(counts[k] / area / mean)
+            temperature.append(
+                energies[k] / counts[k] / (0.5 * self.axes * BOLTZMANN.value) if counts[k] else None
+            )
+        return {"ring width": width, "density": density, "temperature": temperature}
 
     def _turn(self):
         """Every velocity reversed now (A12.3): the gas at the turn recorded, its return due
@@ -392,6 +460,24 @@ class GasesMixin:
         if at is None:
             gas.advance_to(moment)
             gas._turn()
+
+    def set_gas_blast(self, name, at, count, share, spacing):
+        """At the scene's time `at`, give the `count` discs nearest the box's centre, between
+        them, `share` times the gas's kinetic energy then, each the same energy along its own
+        direction: a point blast (A12.105). Every `spacing` from then on the gas is read in
+        rings about the centre (gases.SceneGas.rings). Made before a run; kept through a
+        reset. The gas runs in binary64 (A12.27)."""
+        gas = self.gas(name)
+        moment = require(at, SECOND, "a blast's moment").value
+        spacing_s = require(spacing, SECOND, "a spacing of readings").value
+        if gas.axes != 2:  # A12.105: rings are drawn in a plane
+            raise ValueError("a blast is read in rings: a gas in a plane (A12.105)")
+        if not isinstance(count, int) or isinstance(count, bool) or not 1 <= count <= gas.count:
+            raise ValueError(f"a blast gives its energy to 1 to {gas.count} discs, not {count!r}")
+        if not (share > 0.0 and spacing_s > 0.0 and moment >= gas.origin):  # A12.105
+            raise ValueError("a blast's share and spacing are positive, its moment not past")
+        gas.blasts.append((moment - gas.origin, count, float(share)))
+        gas.blast_spacing = spacing_s
 
     def remove_gas(self, name):
         del self._gas_table()[self.gas(name).name]
