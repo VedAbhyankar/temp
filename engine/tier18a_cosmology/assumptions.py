@@ -40,25 +40,37 @@ ASSUMPTIONS = (
         "electrons and positrons, and three neutrino species, the count of the standard model at about 1 MeV). H then "
         "follows from the Friedmann equation with rho = (pi^2/30) g_* T^4 and the Planck mass M_Pl = 1.22089e19 GeV, "
         "which is derived from the exact SI constants and Newton's G (Tier 5). The age is t = 1/(2H). The check refuses a "
-        "non-positive temperature. The model error is the neglect of the non-relativistic electron-positron pairs below "
-        "about 0.5 MeV, which lowers g_* as the pairs annihilate; not computed here.",
+        "non-positive temperature. The model error is the change of g_* as the electron-positron pairs annihilate near "
+        "0.5 MeV: at freeze-out the pairs are still present, so the change is labelled; it is computed nowhere here.",
         ["engine.tier18a_cosmology.nucleosynthesis.expansion_rate_per_s",
          "engine.tier18a_cosmology.nucleosynthesis.time_s"],
         ["tests/test_tier18b_nucleosynthesis.py::test_the_radiation_era_expansion_rate_at_one_mev_is_about_0_68_per_second"],
     ),
     Assumption(
         "A18b.2",
-        "The weak rate is Gamma = C G_F^2 T^5 with C = 1 as the standard form's order of magnitude; Q = m_n - m_p (CODATA 2022)",
-        "The n <-> p rate is taken as C G_F^2 T^5 with the Fermi constant G_F = 1.1663785e-5 GeV^-2 (PDG 2026, Tier 17d) and the "
-        "prefactor C = 1 (a labelled order of magnitude; a read value). Freeze-out is where Gamma = H, and n/p = "
-        "exp(-Q/T_f) with Q = 1.29333251 MeV (CODATA 2022, read from NIST). The prefactor is the estimate's largest model "
-        "error: C = 8.7 gives n/p = 1/6 at 0.722 MeV, where Y_p = 0.257; at C = 1, T_f = 1.485 MeV and Y_p = 0.540. The "
-        "full rate's C is to read (Kolb and Turner, Dodelson; not read here).",
-        ["engine.tier18a_cosmology.nucleosynthesis.weak_rate_per_s",
-         "engine.tier18a_cosmology.nucleosynthesis.freeze_out_temperature_mev",
-         "engine.tier18a_cosmology.nucleosynthesis.neutron_proton_ratio_at_freeze_out"],
-        ["tests/test_tier18b_nucleosynthesis.py::test_the_freeze_out_temperature_is_where_the_weak_rate_equals_the_expansion",
-         "tests/test_tier18b_nucleosynthesis.py::test_the_standard_form_with_unit_prefactor_overshoots_the_helium_fraction"],
+        "The n <-> p rate is Fermi's, K T^5 S(q) (1 + e^-q), with K = G_F^2 V_ud^2 (1 + 3 g_A^2) / (2 pi^3) and the electron mass kept",
+        "The weak rate follows from the V-A matrix element of the neutron decay, dGamma = K E p (Q - E)^2 F(E) dE, with the "
+        "Fermi function F. The thermal rate sums three processes (n + nu_e -> p + e-, n + e+ -> p + nu-bar and the decay with "
+        "Pauli factors) and the reverse follows by detailed balance. Its inputs: G_F = 1.1663785e-5 GeV^-2 (PDG 2026, Tier 17d), "
+        "g_A = 1.2755 +- 0.0011 (Czarnecki et al. 2018, abstract read) and |V_ud| = 0.97367 +- 0.00032 (PDG 2024 CKM review, "
+        "eq. 12.7, read). The same K with the neutron phase space gives tau_n = 913 s, 3.8 per cent above the measured "
+        "879.4 +- 0.6 s: the omitted radiative correction, about +3.9 per cent (to read), is the model error of the lifetime "
+        "check. The phase-space factor is 1.6917 with the point-charge Fermi function, against the standard 1.6887 (0.2 per cent, "
+        "the finite nuclear size). The massless limit reproduces (7 pi / 60) (1 + 3 g_A^2) G_F^2 V_ud^2 T^5 per channel. "
+        "Not included, labelled: nucleon recoil, weak magnetism, the thermal Coulomb effects. The check refuses a "
+        "non-positive Q, mass or temperature.",
+        ["engine.tier18a_cosmology.nucleosynthesis.coupling_gev_minus_four",
+         "engine.tier18a_cosmology.nucleosynthesis.neutron_phase_space_factor",
+         "engine.tier18a_cosmology.nucleosynthesis.thermal_destruction_mev5",
+         "engine.tier18a_cosmology.nucleosynthesis.weak_rate_per_s",
+         "engine.tier18a_cosmology.nucleosynthesis.freeze_out_temperature_mev"],
+        [
+            "tests/test_tier18b_nucleosynthesis.py::test_the_phase_space_factor_of_neutron_decay_is_the_standard_1_6887",
+            "tests/test_tier18b_nucleosynthesis.py::test_the_neutron_lifetime_from_the_same_matrix_element_is_about_four_per_cent_long",
+            "tests/test_tier18b_nucleosynthesis.py::test_the_single_channel_at_zero_q_is_seven_pi_over_sixty_times_the_couplings",
+            "tests/test_tier18b_nucleosynthesis.py::test_the_freeze_out_temperature_is_where_the_weak_rate_equals_the_expansion",
+            "tests/test_tier18b_nucleosynthesis.py::test_the_freeze_out_temperature_is_near_seven_tenths_of_an_mev",
+        ],
     ),
     Assumption(
         "A18b.3",
@@ -75,7 +87,7 @@ ASSUMPTIONS = (
         "Deuterium survives the photons when the photons above its binding B_D = 2.224566 MeV (CODATA 2022) are no more "
         "than the baryons: the count of photons above B_D per baryon is (1/pi^2) T^3 e^-x (x^2 + 2x + 2) over (2 zeta(3)/pi^2) "
         "eta T^3, with x = B_D/T_D; setting it to one gives the equation solved by bisection. The criterion ignores the "
-        "reaction rates, so the model error is the difference between this T_D and the network's; not computed here; the "
+        "reaction rates, so the model error is the difference between this T_D and the network's; not computed here. The "
         "check refuses an eta outside (0, 1).",
         ["engine.tier18a_cosmology.nucleosynthesis.deuterium_temperature_mev"],
         ["tests/test_tier18b_nucleosynthesis.py::test_the_deuterium_temperature_is_where_the_photons_above_its_binding_equal_the_baryons"],
@@ -85,11 +97,12 @@ ASSUMPTIONS = (
         "All surviving neutrons are bound into He-4 at T_D: Y_p = 2(n/p)/(1 + n/p), with n/p decayed by tau_n = 879.4 s",
         "The neutrons free-decay with the lifetime tau_n = 879.4 +- 0.6 s (PDG 2024 BBN review, read in its text) from freeze-out "
         "to T_D, and at T_D every surviving neutron is bound into He-4 (two neutrons and two protons, the helium mass "
-        "fraction Y_p = 2 (n/p)/(1 + n/p)). The network's value, Y_p = 0.2470 +- 0.0002 from the Planck baryon density (Aver, "
-        "Olive and Skillman 2015, abstract read), differs from the classic estimate at n/p = 1/6 by 0.010: that difference is "
-        "the estimate's model error here, carried beside it (the next slice builds the network).",
+        "fraction Y_p = 2 (n/p)/(1 + n/p)). The estimate gives Y_p = 0.2350; the network's BBN value, Y_p = 0.2470 +- 0.0002 "
+        "(Aver, Olive and Skillman 2015, abstract read), differs by 0.0120. That difference is the estimate's model error, "
+        "carried beside it; the measured Y_p = 0.2449 +- 0.0040 (the same abstract) lies 0.0099 from the estimate, 0.8 of the "
+        "combined standard uncertainty. The check is in the tests.",
         ["engine.tier18a_cosmology.nucleosynthesis.helium_mass_fraction_from_freeze_out"],
-        ["tests/test_tier18b_nucleosynthesis.py::test_the_classic_freeze_out_at_one_sixth_gives_the_helium_fraction_near_the_bbn_value"],
+        ["tests/test_tier18b_nucleosynthesis.py::test_the_helium_fraction_of_the_classic_estimate_lies_below_the_network_by_the_model_error"],
     ),
 )
 
