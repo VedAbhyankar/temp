@@ -55,6 +55,7 @@ def heat_engine_frame(scene, name, most=HISTORY):
     history["time"] = [system.origin + t for t in history["time"]]
     history["leg_kind"] = [legs[i][3] for i in history["leg"]]
     history["bath_K"] = [legs[i][2] for i in history["leg"]]
+    history["bath"] = [_bath_name(legs[i][2], system) for i in history["leg"]]
     finished = [dict(turn) for turn in system.finished]
     return {
         "name": name,
