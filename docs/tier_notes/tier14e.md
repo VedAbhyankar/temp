@@ -230,18 +230,77 @@ formation; the size of the hindrance for ²¹⁰Po is not taken from their paper
 - E. H. Lieb, "Thomas–Fermi and related theories of atoms and molecules", Reviews of Modern Physics
   53, 603 (1981), doi:10.1103/RevModPhys.53.603 (confirmed on Crossref). The Thomas–Fermi estimate of
   the electron binding, the leading term of an asymptotic series and no bound on it (audit D14).
+- H. Bateman, "The solution of a system of differential equations occurring in the theory of radioactive
+  transformations", Proceedings of the Cambridge Philosophical Society 15, 423 (1910). The chains' solution (14e.2).
+- E. Rutherford and F. Soddy, "The cause and nature of radioactivity", Philosophical Magazine (6) 4, 370 (1902),
+  doi:10.1080/14786440209462856 (the DOI as the publisher lists it; the page returned 403 Forbidden; unread). The
+  thorium X regrowth of 1902, unread.
+
+## Decay chains (14e.2)
+
+Radium's daughters are not a single half-life. A chain of members, each decaying to the next, has the solution Bateman
+gave in 1910: for distinct constants λ_i,
+
+N_k(t) = N_0(0) (∏_{i<k} λ_i) Σ_{i≤k} e^(−λ_i t) / ∏_{j≤k, j≠i} (λ_j − λ_i),
+
+with the daughters at zero at t = 0. The trigger is radon-222: absent at the start, it grows in as radium-226 decays,
+and in secular equilibrium holds radium's activity. One half-life cannot say that. The solver is
+`engine/tier14e_nuclei/chains.py`; its checks are A14e.4 (a linear chain with distinct constants, refused by name
+when two constants are equal, and transient equilibrium only with the daughter's constant the larger) and A14e.5 (the
+rounding of the sum, estimated as the magnitudes of its terms times 2⁻⁵³). The solution agrees with a fourth-order
+Runge–Kutta integration of the radon chain over 40 days (5 s steps) to 1.8 × 10⁻¹³ relative, in every member.
+
+The half-lives are NUBASE 2020's, read from the saved table by `simulation/datasets/decay_chains.py`, each with its
+printed σ. The figures the presets quote are computed from them; each range is first order: the extremes over the
+members' half-lives moved one at a time by their printed σ, the cross terms not in it.
+
+- Radon ingrowth (radium-226 1600 y ± 7 y, radon-222 3.8215 d ± 0.0002 d). Radon's activity over radium's at t = 0
+  is 0.165882 after one day, 0.499999 (range 0.499981 to 0.500017) after one radon half-life, and 0.998985 after ten.
+  In secular equilibrium radon's activity over radium's own is 1 + λ_Ra/λ_Rn = 1.0000065, range 1.0000065 to 1.0000066:
+  radium's decay is the daughter's lag.
+- Thorium X (thorium-228 1.9125 y ± 0.0007 y, radium-224 3.6316 d ± 0.0014 d). Separated at t = 0, radium-224's
+  activity over thorium-228's is 0.500799 (range 0.500665 to 0.500932) after one radium half-life; the naive value is 0.5: the
+  parent's decay during the regrowth, λ_Th/λ_Ra = 0.52 per cent. It is 0.904188 after 12.1 days.
+- Barium and lanthanum (barium-140 12.7534 d ± 0.0021 d, lanthanum-140 40.289 h ± 0.004 h). The transient limit
+  λ_La/(λ_La − λ_Ba) = 1.151581, range 1.151552 to 1.151609. The activities are equal at ln(λ_La/λ_Ba)/(λ_La − λ_Ba)
+  = 5.6554 days. Secular equilibrium needs the daughter's constant smaller; here it is the larger, so the activities
+  are equal only at the crossing.
+- Uranium-238 to radium-226 (five members, NUBASE 2020). Thorium-234 over uranium-238 is 0.994758 (range 0.994730 to
+  0.994785) after 182.625 days, the closed form 1 − 2^(−t/T) with uranium's decay negligible. After a million years
+  uranium-234 is 0.940639 (range 0.940229 to 0.941049) of uranium-238's activity, thorium-230 0.914364 and radium-226
+  0.913803. Protactinium-234m, 1.159 minutes ± 0.011 minutes as NUBASE 2020 prints its isomer row, is left out of the
+  chain: with it in the chain, every quoted ratio changes by less than 10⁻¹¹ (pinned by the tests).
+
+The rounding of each figure is below 2 × 10⁻¹⁶ of the parent's initial activity (A14e.5), at every time quoted.
+
+### Not read: Rutherford and Soddy's thorium X curves (1902)
+
+The paper is *Philosophical Magazine* (6) 4, 370 (1902),
+doi:10.1080/14786440209462856, part II at pp. 569 to 585, doi:10.1080/14786440209462881, reprinted in the *Collected
+Papers* (1962), vol. 1, pp. 472 to 494. From this build the publisher's page returns 403 Forbidden, and no scan of the
+volume was reached. The thorium X preset therefore quotes no historical figure: no 1902 point, no least count, no
+comparison. Adding them needs the paper's table of activities against time, read with its uncertainty.
+
+The chain presets carry no evidence rows, since no measured ingrowth curve is held: their figures are the modern
+solution alone, set beside the printed half-lives' uncertainties.
 
 ## Presets
 
-The two calculators of this tier set no body moving; their readings are the numbers above.
+The two calculators of 14e.1 set no body moving; their readings are the numbers above. The four chain calculators
+of 14e.2 are below: each sets one nucleus at rest, and its explainer's numbers are computed by the chains module.
 
 - [Binding energy per nucleon: the AME 2020 curve beside the fitted formula](preset:BINDING_ENERGY_CURVE)
 - [Alpha decay by tunnelling: 24 decades of half-life](preset:ALPHA_DECAY_GAMOW)
+- [Radium's daughters: radon-222 grows in and holds radium's activity](preset:RADON_INGROWTH)
+- [Thorium X regrows after separation: the apparatus of 1902](preset:THORIUM_X_RECOVERY)
+- [Barium-140 and lanthanum-140: transient equilibrium, 1.152 times the parent](preset:BARIUM_LANTHANUM_TRANSIENT)
+- [Uranium-238 and thorium-234: the secular equilibrium of the uranium series' head](preset:URANIUM_238_EARLY_CHAIN)
 
 The trigger's test is `tests/test_tier14e_trigger.py`; the formula's is `tests/test_tier14e_semf.py`;
-the alpha decay's is `tests/test_tier14e_alpha.py`.
+the alpha decay's is `tests/test_tier14e_alpha.py`; the chains' are `tests/test_tier14e_chains.py` and
+`tests/test_tier14e_chain_presets.py`.
 
 ## Not in this tier
 
-Tier 14e's plan also names the Sun's proton–proton chain, the decay chains, and the luminosity and
-neutrino flux. None of them is built here: this tier is the nucleus's binding and its alpha decay.
+Tier 14e's plan also names the Sun's proton–proton chain, the Gamow peak, the rate, the luminosity and the neutrino flux
+(slice 14e.3, still to be built). The decay chains are built above; the thorium X apparatus is not (see its section).
