@@ -9,7 +9,7 @@ from registry_checks import missing_tests, uncited_enforcers
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
 from engine.tier16c_thomas.assumptions import ASSUMPTIONS
 from engine.tier16c_thomas.groups import Lorentz, SO3, boost
-from engine.tier16c_thomas.spin_orbit import check_expansion, doublet, next_order_cm, sigma_units, spin_orbit_factor
+from engine.tier16c_thomas.spin_orbit import check_expansion, doublet, next_order_si, sigma_units, spin_orbit_factor
 from simulation.datasets.hydrogen_lines import NIST_SPLITTING_CM, NIST_SPLITTING_SIGMA_CM
 
 
@@ -53,7 +53,7 @@ def test_an_expansion_whose_omitted_term_is_not_below_the_term_before_it_is_refu
     # docs/DATA.md: a truncated theory is refused only where its expansion breaks down
     with pytest.raises(ValueError, match="A16c.3"):
         check_expansion(1.0, 2.0)
-    assert check_expansion(doublet(thomas=True).value, next_order_cm()) < 1e-4
+    assert check_expansion(doublet(thomas=True).value, next_order_si()) < 1e-4
 
 
 def test_each_truncation_carries_its_first_omitted_term_and_agrees_while_the_plain_sum_disagrees():

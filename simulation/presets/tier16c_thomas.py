@@ -11,8 +11,8 @@ next order for the doublet with it, carried beside NIST's sigma; the verdict is 
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Dimension, Quantity, decimal
-from engine.tier16b_fine_structure.constants import LIGHT_CM_PER_S
 from engine.tier16c_thomas import spin_orbit as so
+from engine.tier16c_thomas.thomas import C_SI
 from engine.tier16c_thomas.wigner import wigner_angle_perpendicular, wigner_cosine
 from simulation.presets import tier16b_fine_structure as tier16b
 from simulation.presets.preset import Preset
@@ -36,11 +36,12 @@ def dimensionless(x):
     return Quantity(float(x), DIMENSIONLESS)
 
 
-def _theory_hertz(cm, anomaly):
-    """A doublet from the engine (cm^-1, a quantity) as hertz, its range the rounding plus its model error, the first
-    omitted term (A16c.3)."""
-    model_hz = so.model_error(anomaly=anomaly).value * LIGHT_CM_PER_S
-    return Quantity(cm.value * LIGHT_CM_PER_S, FREQUENCY, radius=cm.radius * LIGHT_CM_PER_S + model_hz)
+def _theory_hertz(si, anomaly):
+    """A doublet from the engine (m^-1, a quantity) as hertz: times c (m/s, exact), its range the rounding plus its model
+    error, the first omitted term (A16c.3). m^-1 times m/s is 1/s, checked by the quantity's dimension."""
+    hz = si * C_SI
+    model_hz = so.model_error(anomaly=anomaly) * C_SI
+    return Quantity(hz.value, FREQUENCY, radius=hz.radius + model_hz.value)
 
 
 def thomas_evidence(scene):

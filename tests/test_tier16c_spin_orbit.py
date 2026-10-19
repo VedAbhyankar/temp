@@ -11,7 +11,8 @@ from engine.tier16c_thomas.spin_orbit import (
     doublet,
     doublet_with_anomaly,
     model_error,
-    next_order_cm,
+    next_order_si,
+    wavenumber_si,
     r_minus_three_closed,
     residual,
     sigma_units,
@@ -39,8 +40,8 @@ def test_the_closed_form_matches_the_2p_radial_quadrature():
 def test_the_thomas_half_gives_alpha_four_mu_c_squared_over_thirty_two():
     assert spin_orbit_factor(thomas=True) == 0.5
     leading = doublet(thomas=True)
-    assert leading.lower <= reduced_mass_rest_cm() * ALPHA**4 / 32.0 <= leading.upper or (
-        abs(leading.value - reduced_mass_rest_cm() * ALPHA**4 / 32.0) < 1e-12
+    assert leading.lower <= wavenumber_si(reduced_mass_rest_cm() * ALPHA**4 / 32.0) <= leading.upper or (
+        abs(leading.value - wavenumber_si(reduced_mass_rest_cm() * ALPHA**4 / 32.0)) < 1e-12
     )
 
 
@@ -51,7 +52,7 @@ def test_without_the_half_the_doublet_is_alpha_four_mu_c_squared_over_sixteen():
 
 def test_the_doublet_with_the_half_and_the_anomaly_agrees_with_the_record_within_the_model_error():
     # the residual is -1.24e-5 cm^-1, the first omitted term (Dirac's next order) +1.215e-5 cm^-1: -1.02 combined sigma
-    assert model_error(anomaly=True).value == pytest.approx(abs(next_order_cm()), rel=1e-15)
+    assert model_error(anomaly=True).value == pytest.approx(abs(next_order_si()), rel=1e-15)
     combined = sigma_units(NIST_SPLITTING_CM, NIST_SPLITTING_SIGMA_CM, anomaly=True)
     assert abs(combined.value) < 3.0  # 3 sigma agree, with the model error in the denominator
     assert combined.value == pytest.approx(-1.02, abs=0.01)
@@ -60,12 +61,12 @@ def test_the_doublet_with_the_half_and_the_anomaly_agrees_with_the_record_within
 
 
 def test_the_next_order_is_within_alpha_squared_of_the_leading_term():
-    assert abs(next_order_cm()) <= ALPHA**2 * doublet(thomas=True).value
+    assert abs(next_order_si()) <= ALPHA**2 * doublet(thomas=True).value
 
 
 def test_the_anomaly_on_the_doublet_is_the_sixteen_b_part():
     assert doublet_with_anomaly(thomas=True).value == pytest.approx(
-        doublet(thomas=True).value + anomaly_splitting_cm(), rel=1e-15
+        doublet(thomas=True).value + wavenumber_si(anomaly_splitting_cm()), rel=1e-15
     )
 
 
