@@ -82,7 +82,7 @@ $$
 
 and $f'(\frac{1}{2}) = (0.856159 - 0.954771)/0.5 = -0.197225$. The field at R/2 points inward for $\delta  > 0$, of size $0.197225 \delta  k Q/R^2$. Each bound on $\delta$ bounds the field:
 
-| Experiment | Bound on \|δ\| | Field at R/2, in $k Q/R^2$ |
+| Experiment | Bound on $\lvert\delta\rvert$ | Field at R/2, in $k Q/R^2$ |
 |---|---|---|
 | Cavendish, 1773 | 1/50 | 3.956 × 10⁻³ (exact; the first-order $3.944 \times  10^{-3})$ |
 | Maxwell and MacAlister, 1877 | 1/21600 | $9.131 \times  10^{-6}$ |
