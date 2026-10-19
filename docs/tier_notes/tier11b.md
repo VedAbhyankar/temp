@@ -24,3 +24,5 @@ along x the engine gave (0, 2.13e-3, 0) V/m; the field is (0, −1.64e-4, −2.9
 `CarriedMagnet.electric_at` now returns (v · ∇)A − ∇(v · A), the second term by `calculus.gradient`. A11.25's text
 adds the statement. Test: `tests/test_tier11b_induced_field.py::test_a_carried_magnets_field_is_minus_v_cross_b_not_only_v_grad_a`.
 Proof: `docs/rigor/tier11b_audit.md`, section 4.4.
+
+The presets of this tier that the sections above do not link, each a world to run: [A magnet through a ring: the EMF is -dΦ/dt](preset:MAGNET_THROUGH_A_RING); [Faraday's ring, 1831: a pulse at make and at break](preset:FARADAYS_RING_1831); [A magnet in a copper pipe falls slowly](preset:COPPER_PIPE_BRAKE); [One, two and three magnets in the pipe: where the point dipole fails](preset:COPPER_PIPE_STACKS); [A bar on rails slows as its current heats the circuit](preset:BAR_ON_RAILS); [A world with Lenz's law reversed: the current runs away](preset:LENZ_REVERSED).
