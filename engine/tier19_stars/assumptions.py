@@ -86,6 +86,24 @@ ASSUMPTIONS = (
             "tests/test_tier19_main_sequence.py::test_a_star_of_twice_the_mass_lives_a_quarter_as_long_when_it_is_eight_times_as_bright",
         ],
     ),
+    Assumption(
+        "A19.6",
+        "Kramers's opacity holds through the radiative zone, and the mass-radius law is R ~ M^nu with nu in [0, 1]",
+        "The free-free opacity kappa = kappa_0 rho T^-3.5 (Kramers's law, to read) is taken through the whole radiative "
+        "zone, the gas pressure dominates, and the star is homologous: L = T^7.5 R / (kappa_0 rho^2) gives L ~ M^5.5 R^-0.5 "
+        "at a fixed composition (derived in the module). The mass-radius law R ~ M^nu is an assumption: nu = 0.8 is a "
+        "labelled estimate of the main sequence's law (to read), so the Kramers exponent 5.5 - nu/2 is 5.1 at that value. "
+        "The check refuses a mass-radius exponent outside [0, 1], on its line. The model error is the departure of the real "
+        "solar opacity from Kramers's law (not read), which the exponent does not carry.",
+        [f"{_PKG}.main_sequence.kramers_mass_exponent", f"{_PKG}.main_sequence.kramers_luminosity_scaling",
+         f"{_PKG}.main_sequence.solar_mass_exponent_estimate"],
+        [
+            "tests/test_tier19_main_sequence.py::test_kramers_luminosity_at_a_fixed_radius_goes_as_the_mass_to_the_five_and_a_half",
+            "tests/test_tier19_main_sequence.py::test_the_kramers_homology_power_law_gives_m_to_the_five_and_a_half_and_r_to_the_minus_a_half",
+            "tests/test_tier19_main_sequence.py::test_a_mass_radius_exponent_outside_its_range_is_refused",
+            "tests/test_tier19_main_sequence.py::test_the_solar_mass_exponent_is_a_labelled_estimate_between_the_two_opacities",
+        ],
+    ),
 )
 
 TIER = 19  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)

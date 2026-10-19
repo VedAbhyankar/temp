@@ -9,3 +9,4 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A19.3 | 19 | engine | Hydrogen's levels are cut at n = 10 in the partition function, and the cut is refused above 2e-3 effect | - |
 | A19.4 | 19 | engine | A solar-type star burns a tenth of its hydrogen on the main sequence, within [0.07, 0.12] | - |
 | A19.5 | 19 | engine | Eddington's standard model: L = (1 - beta) L_Edd, with beta the gas share, and L in (0, L_Edd] | - |
+| A19.6 | 19 | engine | Kramers's opacity holds through the radiative zone, and the mass-radius law is R ~ M^nu with nu in [0, 1] | - |
