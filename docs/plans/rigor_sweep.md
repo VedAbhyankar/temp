@@ -195,3 +195,6 @@ Taken by the rear lane in the window's order, each a sprint of its own:
 - Jupiter's −24.79 m/s² in the Tier 0 thought presets waits for a Jupiter record read from its source.
 - The 14a tests take 76 minutes since every preset carries its step's bound through disc arithmetic: a case for the
   restructuring's numerical backend, measured here first.
+- Every tier's audit gains the question of `discrete_to_continuous.md` section 2 (owner item 86): each passage from
+  discrete to continuous named as an assumption, its criterion computed on the line of its check, its model error
+  carried. On main on 2026-10-19 only A0.2 (Tier 0) is enforced; the table's other twelve passages are open.
