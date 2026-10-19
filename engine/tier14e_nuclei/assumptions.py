@@ -77,6 +77,19 @@ ASSUMPTIONS = (
             f"{_SOLAR}test_the_luminosity_constraint_gives_the_pp_flux_range_of_the_photon_power",
         ],
     ),
+    Assumption(
+        "A14e.8",
+        "The luminosity constraint's pp flux range is rectangular, and it combines with a measurement in quadrature",
+        "The pp flux the photon power requires is known only to lie between 6.36 and 6.56 × 10¹⁰ cm⁻² s⁻¹, so it is "
+        "treated as a rectangular distribution: its standard uncertainty is half the width over √3 (JCGM 100:2008, "
+        "4.3.7), and the midpoint is the prediction. The prediction and a measured flux are treated as independent and "
+        "their standard uncertainties add in quadrature (JCGM 100:2008, 5.1.2). The first omitted term is the model "
+        "error of A14e.7, carried beside the range, outside it.",
+        [f"{_PKG}.solar.pp_neutrino_flux_range"],
+        [
+            "tests/test_tier14e_solar_presets.py::test_the_luminosity_range_is_rectangular_and_combined_in_quadrature",
+        ],
+    ),
 )
 
 TIER = "14e"  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
