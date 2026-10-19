@@ -171,8 +171,8 @@ def _readouts(painter, box, frame, s):
     if "fitted exponent" in blast:
         lines.append(f"exponent fitted over {blast['fit points']} readings: "
                      f"{blast['fitted exponent']:.3f} ± {blast['fit error']:.3f} (estimate)")
-        lines.append(f"the strong blast's exponent 2/(d+2) = {blast['law exponent']:.3f}; "
-                     f"ξ from the run {blast['xi']:.3f} (estimate)")  # fmt: skip
+        lines.append(f"the strong blast's exponent 2/(d+2) = {blast['law exponent']:.3f}")
+        lines.append(f"ξ read from the run: {blast['xi']:.3f} (estimate)")
     if blast.get("walls at") is not None:
         lines.append(f"the shock met the walls {number((blast['walls at'] - blast['start']) * 1e12, 3)} "
                      "ps after the release")  # fmt: skip
