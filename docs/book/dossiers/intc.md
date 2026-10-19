@@ -43,6 +43,7 @@ out from the geometry.
 | "The PGS algorithm is iterative by design. The convergence rate can be slow, depending on the eigenvalues of JB. However, by caching the constraint force multiplier λ, we can improve the solution over several time steps, especially if there is temporal coherence in our simulation." | `catto2005iterative` | §8 (pp. 16–17; break not fixed) | As above |
 | "Without contact caching, a stack of three boxes is unstable"; "a stack of ten boxes is stable"; "teetered a bit when first formed, but stabilizes and becomes motionless within a few seconds"; ten PGS iterations, 60 steps a second | `catto2005iterative` | §9, Figures 5 and 6, Table 1, 21–22 | As above |
 | STACK_RESTS at 1 s: residuals 1.26 × 10⁻⁸ and 9.5 × 10⁻¹¹ m/s; STACK_OF_TEN at 30 ms: share 1.0001, residual 4.2 × 10⁻⁶ m/s | Computed | `intc.residuals`, `share_of_weight` | At build |
+| Catto's slides of 2006: sequential impulses, the accumulated impulse, warm starting (Further reading) | `catto2006sequential` | | As Chapters 11 and 12 cite them; not reread for this interlude |
 
 ## Untraced: the history still to read
 
