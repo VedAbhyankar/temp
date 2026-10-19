@@ -246,6 +246,86 @@ def sun_surface_ratio():
     return SUN_GM.value / (SOLAR_RADIUS * C.value**2)
 
 
+def rocket_second_order():
+    """(g h/c²)² at the tower, g the pull at the Earth's mean radius: the size of the term that the
+    rocket's crossing, carried to first order in g h/c², leaves out."""
+    g = tidal_difference()[0]
+    return (g * TOWER.value / C.value**2) ** 2
+
+
+def doppler_mm_an_hour():
+    """The speed of doppler_speed in millimetres an hour."""
+    return doppler_speed().value * 3600.0 * 1000.0
+
+
+def shift_over_bound():
+    """The one-way shift over the proven bound on what its first order leaves out: the bound is
+    one part in this many of the shift."""
+    return one_way().value / one_way_bound()
+
+
+def temperature_share():
+    """What 0.03 °C leaves in a period's shift, as a share of the final two-way σ, 0.51 × 10⁻¹⁵."""
+    return temperature_residual() / measured_two_way().sigma.value
+
+
+def preset_rows():
+    """The four rows POUND_REBKA_1960 sets beside its records, as the sandbox shows them: the flat
+    clocks, the weak field both ways, and the two ratios."""
+    from book_figures.ch24 import evidence
+
+    return evidence("POUND_REBKA_1960")
+
+
+def flat_row():
+    """The preset's flat row: its prediction's radius (the scene's clock bound, doubled to meet the
+    two-way record), its separation at the midpoint, and the least separation its range allows."""
+    row = preset_rows()[0]
+    return row["prediction"]["radius"], row["separation"], row["least"], row["verdict"]
+
+
+def earth_in_schwarzschild_radii():
+    """The Earth's mean radius and a GPS orbit's semi-major axis, each in Schwarzschild radii of the
+    Earth: the two uprights of the rate-bound figure."""
+    r_s = schwarzschild_radii()[0].value
+    return EARTH_RADIUS.value / r_s, ORBIT.value / r_s
+
+
+def space_share_on_orbit():
+    """v²|Φ|/c⁴ on a GPS orbit: the order at which the share of space in the metric reaches a clock
+    that moves at the orbit's speed."""
+    speed = gps_budget()["orbit speed"].value
+    return speed**2 * (EARTH_GM.value / ORBIT.value) / C.value**4
+
+
+def nts2_shortfall():
+    """How far NTS-2's measured rate falls short of the prediction, as a share of the prediction."""
+    measured, predicted = nts2()
+    return (predicted - measured) / predicted
+
+
+QUADRUPOLE_SHARE = 3.76e-13  # the quadrupole term at the geoid over c², Ashby (2003), eq. 18
+
+
+def quadrupole_daily():
+    """Ashby's quadrupole term of the geoid's potential, 3.76 × 10⁻¹³ of c², in μs a day."""
+    return QUADRUPOLE_SHARE * 86400.0 * 1e6
+
+
+def mercury_speed():
+    """Mercury's circular speed √(G M/a) at its mean distance, in km/s: Chapter 26's figure."""
+    from book_figures.ch26 import mercury_speed as speed
+
+    return speed()
+
+
+def clemence_residual():
+    """Clemence's residual of Mercury's perihelion after the planets, arcseconds a century, the record."""
+    from simulation.datasets.mercury_perihelion import MERCURY_PERIHELION
+
+    return MERCURY_PERIHELION["Mercury's perihelion advance not explained by the planets"]
+
+
 # --- drawings ---------------------------------------------------------------------------------
 
 

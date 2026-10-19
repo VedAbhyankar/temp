@@ -304,13 +304,20 @@ def sections_figure():
 
 
 def shinbrot():
-    """Shinbrot's measured exponent and its σ, his model's, and the model's separation in σ."""
-    from simulation.datasets.chaos import CHAOS
+    """Shinbrot's measured exponent and its σ, his model's, and the model's separation in the
+    measured σ and the model's printed ± combined in quadrature (item 72, A0.40); last, the
+    model's ± and the combined σ."""
+    from engine.tier0_kinematics_scalar.quantity import decimal
+    from simulation.data import ModelError, compare
+    from simulation.datasets.chaos import CHAOS, PER_SECOND, SHINBROT_MODEL_SPREAD
 
     m = CHAOS["Shinbrot's double pendulum, lambda"]
     s = CHAOS["Shinbrot's simulation, lambda"]
-    value, sigma, model = m.value.value, m.sigma.value, s.value.value
-    return value, sigma, model, abs(model - value) / sigma
+    spread = ModelError(decimal(SHINBROT_MODEL_SPREAD, PER_SECOND), "sourced estimate",
+                        "Shinbrot et al. 1992, section V: the model printed as 7.9 +- 0.4 1/s")  # fmt: skip
+    verdict = compare("Shinbrot's model", s.value, m, model_error=spread)
+    return (m.value.value, m.sigma.value, s.value.value, verdict.separation,
+            spread.size.value, verdict.combined.value, verdict.verdict)  # fmt: skip
 
 
 # --- the chronology --------------------------------------------------------------------------------

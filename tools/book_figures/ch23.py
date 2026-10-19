@@ -289,6 +289,61 @@ def barn_gap():
     return beta, g * beta * decimal("10", METRE) / C
 
 
+# --- the presets' runs, read for the blocks "In the simulation" -------------------------------------
+
+
+def preset_rows(key_):
+    """The rows a preset sets beside its records, as the sandbox shows them (Chapter 24's reader)."""
+    from book_figures.ch24 import evidence
+
+    return evidence(key_)
+
+
+def bound_of(row):
+    """|x| ≤ b for a row's prediction: the largest size its range allows."""
+    return abs(row["prediction"]["value"]) + row["prediction"]["radius"]
+
+
+def mm_preset():
+    """MICHELSON_AND_MORLEY's run against the twentieth of a fringe: the rigid arms' shift, its
+    radius and verdict; the contracted arm's bound and verdict; the ether wind v/c it sets."""
+    from simulation.presets import tier13b
+
+    rigid, contracted = preset_rows("MICHELSON_AND_MORLEY")[:2]
+    return {
+        "rigid": rigid["prediction"]["value"],
+        "rigid radius": rigid["prediction"]["radius"],
+        "rigid verdict": rigid["verdict"],
+        "contracted bound": bound_of(contracted),
+        "contracted verdict": contracted["verdict"],
+        "wind": tier13b.ETHER_WIND.value,
+    }
+
+
+def galileo_shift():
+    """GALILEOS_UNIVERSE's ether shift on turning through a right angle, and its verdict."""
+    row = preset_rows("GALILEOS_UNIVERSE")[0]
+    return row["prediction"]["value"], row["verdict"]
+
+
+def twin_clocks():
+    """TWIN_PARADOX run to its stop: the traveller's own clock and home's, in seconds."""
+    from book_figures.ch24 import _run
+    from simulation.presets.evidence import named
+
+    scene = _run("TWIN_PARADOX")
+    traveller = scene.proper_time(named(scene, "Travelling twin").id)
+    home = scene.proper_time(named(scene, "Home twin").id)
+    return traveller, home
+
+
+def frisch_smith():
+    """Frisch and Smith's dilation factor, the record."""
+    from simulation.datasets.relativity import RELATIVITY
+
+    return RELATIVITY["time dilation factor of muons from Mount Washington"]
+
+
 # --- the twins ---------------------------------------------------------------------------------------
 
 

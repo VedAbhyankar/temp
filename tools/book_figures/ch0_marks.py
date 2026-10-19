@@ -172,6 +172,15 @@ def superscript(k):
     return str(k).translate(str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"))
 
 
+def power_of_ten(value):
+    """A power of ten written as one, 10⁻⁴ for 1e-4; refused for any other number, which `number`
+    writes."""
+    k = round(math.log10(value))
+    if not math.isclose(value, 10.0**k, rel_tol=1e-12):
+        raise ValueError(f"{value!r} is no power of ten")
+    return "10" + superscript(k)
+
+
 def number(value, digits=4):
     """A number for a label, to `digits` significant figures, with a true minus sign and
     a power of ten written out: −0.01, 1.3 × 10⁻¹⁴."""

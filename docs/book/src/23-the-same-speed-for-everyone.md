@@ -7,7 +7,7 @@ The computed numbers of this stretch are read as the book is built from `tools/b
 
 {{session}}
 >>> from book_figures import ch01, ch23
->>> from book_figures.ch0_marks import number
+>>> from book_figures.ch0_marks import number, power_of_ten
 {{/session}}
 :::
 
@@ -40,7 +40,7 @@ Michelson and Morley's readings of July 1887 beside the ether's prediction. The 
 :::
 
 ::: sim
-The readings are `MICHELSON_MORLEY_NOON` and `MICHELSON_MORLEY_EVENING` in `simulation/datasets/relativity.py`, as the paper's tables print them; the bound "certainly less than the twentieth part" is the record's `upper_limit`. `ch23.mm_reduced` and `ch23.mm_amplitude` make the simple reduction drawn here, which differs from the authors' in its detail and agrees in its conclusion. [Michelson and Morley's interferometer](preset:MICHELSON_AND_MORLEY) builds the two arms as light clocks moving at 10⁻⁴ c (A13.28): the arm the ether theory assumed shifts the fringes by 0.40000, excluded against the bound, and the contracted arm of the next sections by zero within 1.3 × 10⁻⁷, allowed.
+The readings are `MICHELSON_MORLEY_NOON` and `MICHELSON_MORLEY_EVENING` in `simulation/datasets/relativity.py`, as the paper's tables print them; the bound "certainly less than the twentieth part" is the record's `upper_limit`. `ch23.mm_reduced` and `ch23.mm_amplitude` make the simple reduction drawn here, which differs from the authors' in its detail and agrees in its conclusion. [Michelson and Morley's interferometer](preset:MICHELSON_AND_MORLEY) builds the two arms as light clocks moving at {{eval:power_of_ten(ch23.mm_preset()["wind"])}} c, the Earth's orbital speed over light's as the paper takes it (A13.28): the arm the ether theory assumed shifts the fringes by {{eval:f'{ch23.mm_preset()["rigid"]:.5f}'}} ± {{eval:number(ch23.mm_preset()["rigid radius"], 2)}}, {{eval:ch23.mm_preset()["rigid verdict"]}} against the bound, and the contracted arm of the next sections by zero within |x| ≤ {{eval:number(ch23.mm_preset()["contracted bound"], 2)}}, {{eval:ch23.mm_preset()["contracted verdict"]}}.
 :::
 
 What limited the experiment was its sensitivity, a few hundredths of a fringe, and the possibility, which Michelson and Morley considered, that the Earth dragged the ether along with it at its surface. What the null result demanded of the theory was harder. George FitzGerald{{index:FitzGerald, George Francis}} in 1889 and Hendrik Lorentz{{index:Lorentz, Hendrik Antoon}} in 1892 proposed that a body moving through the ether shortens along its motion by exactly the factor √(1 − v²/c²) that equations {{num:eq:along}} and {{num:eq:across}} differ by, so that the two arms always return their light together. The proposal kept the ether and explained the experiment, and it explained nothing else: a shortening invented for one result, with no reason for its size.
@@ -85,7 +85,7 @@ In the muon's frame the muon is at rest and the mountain rises past it at 0.9952
 The contraction is what Michelson and Morley's instrument needed. Its arm along the motion is shorter by γ, so equation {{num:eq:along}}'s trip becomes (2D/(c γ)) × γ² = γ (2D/c), the same as the arm across the motion: the two arms return their light together, and turning the instrument moves nothing. In the instrument's own frame there is no wind at all, and the arms are equal because they are at rest.
 
 ::: sim
-[Muons from Mount Washington reach the sea](preset:MOUNT_WASHINGTON_MUONS) reads the fall in both frames; Frisch and Smith's counts, backgrounds and dilation factor 8.8 ± 0.8 are records in `simulation/datasets/relativity.py`.
+[Muons from Mount Washington reach the sea](preset:MOUNT_WASHINGTON_MUONS) reads the fall in both frames; Frisch and Smith's counts, backgrounds and dilation factor {{eval:number(ch23.frisch_smith().value.value, 2)}} ± {{eval:number(ch23.frisch_smith().sigma.value, 1)}} are records in `simulation/datasets/relativity.py`.
 :::
 
 ## Simultaneity depends on the frame {#sec:simultaneity}
@@ -131,7 +131,7 @@ The twins' world lines on a spacetime diagram, distance across in light-years an
 The two are not in the same situation, and that is the resolution. The home twin stays in one inertial frame; the traveller turns round, and an accelerometer on board reads it. A clock's proper time is the length of its world line, ∫ dt/γ, and between two events the straight world line, the one a free body follows, is the longest. The traveller's account of the home clock uses the traveller's own lines of equal time, which swing round during the turnaround and sweep the home clock forward by more than six years at once; signals need no such lines, and flashes sent once a year by each twin arrive, by the Doppler factor, so that both count the same birthdays.
 
 ::: sim
-[The twins](preset:TWIN_PARADOX) runs the trip with its turnaround at a steady proper acceleration (A13.27); the run reads 1.90052 × 10⁸ s for the traveller and 3.15576 × 10⁸ s for home, and `readings.simultaneous_reading` gives the traveller's lines of equal time.
+[The twins](preset:TWIN_PARADOX) runs the trip with its turnaround at a steady proper acceleration (A13.27); the run reads {{eval:number(ch23.twin_clocks()[0].value, 6)}} ± {{eval:number(ch23.twin_clocks()[0].radius, 2)}} s for the traveller and {{eval:number(ch23.twin_clocks()[1].value, 6)}} ± {{eval:number(ch23.twin_clocks()[1].radius, 2)}} s for home, and `readings.simultaneous_reading` gives the traveller's lines of equal time.
 :::
 
 ## The interval, and velocities that compose below c {#sec:interval}
@@ -149,7 +149,7 @@ w = (u + v)/(1 + u v/c²),  {#eq:compose}
 which keeps every sum of speeds below c: 0.5 c on a train at 0.5 c gives {{eval:ch01.written(ch23.composed("0.5", "0.5"), ".6g")}} c, and light on any train gives c. Ten boosts of 0.5 c, each from the last frame, reach {{eval:number(ch23.ten_boosts()[1].value, 6)}} c: a quantity called the *rapidity*, φ = atanh(v/c), adds along a line as Galileo's speeds did, and the speed is c tanh φ, below c however many boosts are added.
 
 ::: sim
-`lorentz.Boost`, `add_velocities` and `rapidity` in `engine/tier13b_relativity/lorentz.py` carry events and velocities between frames with their ranges; the interval is `spacetime.minkowski`, of signature (−, +, +, +) (A13.2), and a Euclidean length of an event is refused. [Galileo's universe](preset:GALILEOS_UNIVERSE) keeps Galileo's rule at every speed, and its ether shift of 0.40 fringe stands excluded beside Michelson and Morley's bound.
+`lorentz.Boost`, `add_velocities` and `rapidity` in `engine/tier13b_relativity/lorentz.py` carry events and velocities between frames with their ranges; the interval is `spacetime.minkowski`, of signature (−, +, +, +) (A13.2), and a Euclidean length of an event is refused. [Galileo's universe](preset:GALILEOS_UNIVERSE) keeps Galileo's rule at every speed, and its ether shift of {{eval:f'{ch23.galileo_shift()[0]:.2f}'}} fringe stands {{eval:ch23.galileo_shift()[1]}} beside Michelson and Morley's bound.
 :::
 
 The postulates have now remade the clock, the ruler and the moment, and every measurement of them agrees. They have not yet touched the laws of motion. Newton's second law, given a steady force, still sends the electron of the opening past c, since nothing in m a = F knows of the speed of light. William Bertozzi{{index:Bertozzi, William}} timed electrons over 8.4 m in 1962 and found that thirty times the energy, 15 MeV against 0.5 MeV, raised v²/c² only from 0.752 to 1.0.[@bertozzi1964speed, 552–553] What momentum and energy must become, so that every frame agrees on their conservation and no body is pushed past c, is the question of {{ref:ch:24}}.

@@ -19,6 +19,11 @@ SHINBROT_1992 = Source(
     url="https://hal.science/hal-01403609",
 )
 
+# The idealized model's own spread as the paper prints it, 7.9 +- 0.4 1/s (section V): the size of
+# the model's error, a sourced estimate, combined with the measured sigma when the model is set
+# beside the measurement (item 72, docs/DATA.md, "A model's own error").
+SHINBROT_MODEL_SPREAD = "0.4"
+
 CHAOS = Dataset(
     "CHAOS",
     "A double pendulum's Lyapunov exponent, measured and simulated",
