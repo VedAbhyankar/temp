@@ -12,8 +12,10 @@ top, so the mass below the point is m (1 - xi) + M and the tension there is
 the weight it carries. A turn of mass fraction d xi at tension T is stretched by dx = T d xi / k,
 and zero natural length makes that its whole length. The total external force on the system is
 its weight, so the system's momentum is (m + M) g t: the impulse the weight has given it, with
-nothing below the front yet moving. The coordinator's balance equates the stretch the front has
-collapsed, weighted by each turn's share, with that impulse:
+nothing below the front yet moving. Its time integral is the total mass times the centre of
+mass's fall. When the front reaches M, every turn has fallen from its place to M's, the length
+below it; summing those falls over the turns, each weighted by its mass m d xi, and swapping the
+order of the two integrals, equates the centre of mass's fall with the impulse's integral:
 
     (m g / k) int_0^1 xi (m (1 - xi) + M) d xi = (m + M) g int_0^{t_c} t dt,
 
@@ -108,13 +110,45 @@ CHAIN_RUNS = {
     40: {"collapse": Quantity(0.34025, SECOND, radius=0.00025),
          "landing": Quantity(0.56475, SECOND, radius=0.00025)},
 }
+WATCH_DROP = Quantity(0.001, METRE)  # the collapse watch fires when the weight has fallen 1 mm
 
 
-def chain_model_error(t_n, t_2n):
-    """The discrete chain's model error at n masses, t_n - T, estimated from its times at n and
-    2n masses on the law t(N) = T + C / N (A9.28): C = 2 n (t_n - t_2n), so the error at n is
-    2 (t_n - t_2n), and the continuum's limit T = 2 t_2n - t_n. Returns (error, limit). This is
-    an estimate: the O(1/N) form is assumed, and two runs cannot test it (A9.28)."""
-    return (t_n - t_2n) * 2.0, t_2n * 2.0 - t_n
+def chain_collapse_time(m, M, k, n):
+    """The discrete chain's collapse time (A9.28): the same centre-of-mass argument for the chain
+    the scene builds, n bodies of m/n each at the lower ends of n segments of stiffness n k, the
+    last body carrying M as well, hung in balance.
+
+    Segment j (j = 2 .. n, counted from the top) carries the weight below it, g (m (n - j + 1)/n +
+    M), and its length is that over n k. The bodies' distances to the last body, weighted by m/n
+    and summed, give with p = j - 1 the sums sum p (n - p) = n (n^2 - 1)/6 and sum p = n (n - 1)/2:
+
+        (m g / k) [ (m/6)(1 - 1/n^2) + (M/2)(1 - 1/n) ] = (m + M) g t_n^2 / 2,
+
+        t_n^2 = t_c^2 - (m / (k (m + M))) (M / n + m / (3 n^2)).
+
+    So the chain's error t_n - t_c is -(m M)/(2 k (m + M) t_c) / n at leading order when M > 0,
+    and of order 1/n^2 when M = 0: the end mass sits at the last body, the turns' mass half a
+    segment lower than the continuum's. The check refuses an n so small that the correction
+    reaches t_c^2 (A9.28)."""
+    t_c = collapse_time(m, M, k)
+    if not (isinstance(n, int) and n >= 1):  # A9.28: a chain has a whole number of bodies, at least one
+        raise ValueError(f"A9.28: a chain of {n} bodies")
+    correction = m / (k * (m + M)) * (M * (1.0 / n) + m * (1.0 / (3.0 * n * n)))
+    if not (t_c * t_c - correction).lower > 0.0:  # A9.28: the chain's correction stays below t_c^2
+        raise ValueError(f"A9.28: at {n} bodies the chain's correction {correction} reaches t_c^2")
+    return sqrt(t_c * t_c - correction)
 
 
+def chain_model_error(m, M, k, n, h, g=None):
+    """The discrete chain's model error at n bodies, derived (chain_collapse_time): (the collapse
+    time's, the landing time's), each the chain's less the continuum's (A9.28, A9.30)."""
+    t_c = collapse_time(m, M, k)
+    t_n = chain_collapse_time(m, M, k, n)
+    return t_n - t_c, landing_time(t_n, h, g) - landing_time(t_c, h, g)
+
+
+def watch_lag(m, M, k, g=None):
+    """The collapse watch's lag, a labelled estimate: the 1 mm it waits for over the lump's speed
+    g t_c (A9.30); the chain's weight starts smoothly, so the lag is an order of size and no bound."""
+    g = pull("earth") if g is None else g
+    return WATCH_DROP / (g * collapse_time(m, M, k))

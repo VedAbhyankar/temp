@@ -111,19 +111,28 @@ def test_a_negative_end_mass_or_a_massless_spring_is_refused():
         falling_slinky.collapse_time(decimal("0", KILOGRAM), decimal("0.1", KILOGRAM), k)
 
 
-def test_the_chain_model_error_recovers_a_one_over_n_law_and_its_limit():
-    # t(N) = T + C / N: the error at n is C / n, and the limit 2 t_2n - t_n is T
-    total, c, n = 0.3423, -0.12, 20
-    t_n, t_2n = total + c / n, total + c / (2 * n)
-    error, limit = falling_slinky.chain_model_error(
-        Quantity(t_n, SECOND, radius=0.0), Quantity(t_2n, SECOND, radius=0.0))
-    assert abs(error.value - c / n) < 1e-12
-    assert abs(limit.value - total) < 1e-12
+def test_the_chain_s_collapse_and_landing_are_the_derived_chain_s_within_the_runs_windows():  # A9.28
+    m, M, k = decimal("0.215", KILOGRAM), decimal("0.1", KILOGRAM), decimal("1", STIFFNESS)
+    h = decimal("1", METRE)
+    lag = falling_slinky.watch_lag(m, M, k).value  # about 0.30 ms: the 1 mm watch (est.)
+    for n, runs in falling_slinky.CHAIN_RUNS.items():
+        t_n = falling_slinky.chain_collapse_time(m, M, k, n).value
+        landing = falling_slinky.landing_time(falling_slinky.chain_collapse_time(m, M, k, n), h).value
+        assert runs["collapse"].lower <= t_n + lag <= runs["collapse"].upper, n
+        assert runs["landing"].lower <= landing <= runs["landing"].upper, n
 
 
-def test_the_recorded_chain_runs_give_the_model_error_at_twenty_coils():
-    error, limit = falling_slinky.chain_model_error(
-        falling_slinky.CHAIN_RUNS[20]["collapse"], falling_slinky.CHAIN_RUNS[40]["collapse"])
-    assert abs(error.value + 0.0060) < 1e-9  # the chain at 20 coils runs 6 ms early (est.)
-    assert abs(limit.value - 0.34325) < 1e-9  # 2 t_40 - t_20 at the window centres
-    assert error.radius > 0.0009  # the two windows' ranges carry through
+def test_the_chain_s_error_is_one_over_n_with_the_end_mass_and_one_over_n_squared_without():  # A9.28
+    m, k = decimal("0.215", KILOGRAM), decimal("1", STIFFNESS)
+    h = decimal("1", METRE)
+    for M, power in ((decimal("0.1", KILOGRAM), 1), (decimal("0", KILOGRAM), 2)):
+        e = [falling_slinky.chain_model_error(m, M, k, n, h)[0].value for n in (100, 200)]
+        assert abs(e[0] / e[1] - 2**power) < 0.05 * 2**power, (M, e)
+    error, _ = falling_slinky.chain_model_error(m, decimal("0.1", KILOGRAM), k, 20, h)
+    assert abs(error.value + 0.005203) < 1e-6
+
+
+def test_a_chain_whose_correction_reaches_the_collapse_time_is_refused():  # A9.28
+    with pytest.raises(ValueError, match="A9.28"):
+        falling_slinky.chain_collapse_time(decimal("0.215", KILOGRAM), decimal("100", KILOGRAM),
+                                           decimal("1", STIFFNESS), 1)

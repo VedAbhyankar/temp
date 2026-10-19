@@ -38,11 +38,15 @@ At 0.7 s, after the landing, the whole slinky has collapsed to one lump: its top
 
 The weight is still for 0.34 s, while the news of the release runs down the coils: a rigid body beside it would already have fallen 0.56 m in that time. Once the front reaches the weight, the weight falls with the lump, and by the formula it lands 0.115 s after the twin.
 
-### Model error (an estimate)
+### Model error (derived)
 
-The chain of 20 masses is not the continuum, so its weight starts to fall at 0.3375 s, earlier than the formula's 0.3423 s. The gap is the chain's discreteness, the model error of the Tier 9 chain (A9.28). Its size is estimated from the two runs on the law t(N) = T + C/N, with T the continuum's value: the 40-coil run gives the 20-coil chain's error as 2 (t_20 − t_40) = 2 (0.33725 − 0.34025) = −0.0060 s, with a range of ±0.0010 s from the two windows, and the continuum's limit as 2 t_40 − t_20 = 2 (0.34025) − 0.33725 = 0.3433 s, with a range of ±0.0008 s. The landing has the same estimate, −0.0030 ± 0.0010 s at 20 coils, from its two runs.
+The chain of 20 masses is not the continuum, so its weight starts to fall at 0.3375 s, earlier than the formula's 0.3423 s. The same centre-of-mass argument, applied to the chain the scene builds (20 bodies of m/20 at the lower ends of 20 segments of stiffness 20 k, the last carrying M), gives its collapse time in closed form (A9.28):
 
-This does not close the gap completely. The 40-coil run's gap to the formula is −0.0021 s (0.34025 s against 0.3423 s), where 1/N with the formula as the limit would give half the 20-coil gap, −0.0025 s; and the extrapolated limit sits 0.0010 s above the formula. The estimate is therefore only an estimate: the 1/N form is assumed, two runs cannot test it, and the 0.0010 s residual is unattributed. The watch fires at the first 1 mm of the bottom's fall, which lags the front's arrival by an amount this explainer does not measure. A run at a finer threshold, or at 80 coils, would separate the two; neither is in this preset.
+t_N² = t_c² − (m / (k (m + M))) (M/N + m/(3N²)),
+
+0.33710 s at 20 coils and 0.33975 s at 40. The chain's error is −5.20 ms at 20 coils and −2.55 ms at 40: of order 1/N, because the end mass sits at the last body, half a segment below where the continuum spreads the turns' mass; with no end mass it would be of order 1/N². On the landing the chain's error is −3.13 ms at 20 coils.
+
+The runs agree with the chain's times. The collapse watch fires when the weight has fallen 1 mm, about 0.30 ms after it starts at the lump's speed g t_c = 3.36 m/s (an estimate: the chain's weight starts smoothly). With that lag the chain's times are 0.33739 s and 0.34005 s, inside the runs' windows, 0.33725 ± 0.00025 s and 0.34025 ± 0.00025 s; the landings, 0.56329 s and 0.56488 s, lie inside theirs, 0.56325 ± 0.00025 s and 0.56475 ± 0.00025 s. A straight 1/N extrapolation of the two runs, 2 t_40 − t_20 = 0.3433 s, misses the formula by 1 ms because it treats the watch's lag and the 1/N² term as part of the 1/N law.
 
 ### Try
 
