@@ -7,6 +7,7 @@ from engine.tier0_kinematics_scalar.assumptions import Assumption
 
 _PKG = "engine.tier17b_qed"
 _ANOMALY = "tests/test_tier17b_anomaly.py::"
+_RUNNING = "tests/test_tier17b_running.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -33,6 +34,34 @@ ASSUMPTIONS = (
             "test_a_cutoff_below_the_average_excitation_is_refused_by_assumption_a17b_2",
             f"{_ANOMALY.replace('test_tier17b_anomaly', 'test_tier17b_bethe')}"
             "test_the_logarithm_is_the_cutoff_over_the_average_excitation_energy",
+        ],
+    ),
+    Assumption(
+        "A17b.3",
+        "The running of alpha is the one-loop lepton vacuum polarisation in its Q >> m form, below the hadrons",
+        "1 / alpha(Q) = 1 / alpha - sum over the leptons of (1 / 3 pi) [ln(Q^2 / m^2) - 5/3], the constant -5/3 "
+        "included: the passage from the massive integral to its asymptotic form (criterion m / Q, model error the "
+        "O(m^2 / Q^2 ln) term, computed by the exact integral). The hadrons are outside, and their share is the "
+        "difference from the record of alpha(m_Z) (labelled: the schemes differ). Refused below a lepton's mass.",
+        [f"{_PKG}.running.h_asymptotic", f"{_PKG}.running.inverse_alpha_asymptotic"],
+        [
+            f"{_RUNNING}test_the_running_is_refused_below_a_lepton_mass",
+            f"{_RUNNING}test_the_exact_one_loop_integral_agrees_with_the_asymptotic_form_at_the_z_mass",
+            f"{_RUNNING}test_the_constant_minus_five_thirds_is_the_difference_between_the_two_leading_forms",
+        ],
+    ),
+    Assumption(
+        "A17b.4",
+        "Electron scattering is taken at lowest order: Born for the spin factor, massless for Bhabha",
+        "Mott's cross section is Rutherford's times 1 - beta^2 sin^2(theta/2), the lowest order in Z alpha, refused "
+        "when Z alpha / beta is not below 0.1 (labelled choice). Bhabha's tree formula is massless, refused unless "
+        "m^2 / min(s, |t|, |u|) is below 1e-3 (labelled choice). The first omitted terms are outside: the O(Z alpha) "
+        "term of Mott's series, the O(m^2 / s) of the massive Bhabha, and loops.",
+        [f"{_PKG}.scattering.born_check", f"{_PKG}.scattering.check_massless"],
+        [
+            f"{_RUNNING}test_mott_is_refused_beyond_the_born_bound",
+            f"{_RUNNING}test_bhabha_is_refused_outside_the_massless_region",
+            f"{_RUNNING}test_bhabha_at_small_angles_is_the_rutherford_limit_for_massless_electrons",
         ],
     ),
 )

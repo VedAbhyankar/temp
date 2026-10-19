@@ -1212,6 +1212,18 @@
 "Bethe's sum over the intermediate states is taken as an integral up to a cutoff K above the average excitation energy"
 ],
 [
+"A17b.3",
+"17b",
+"engine",
+"The running of alpha is the one-loop lepton vacuum polarisation in its Q >> m form, below the hadrons"
+],
+[
+"A17b.4",
+"17b",
+"engine",
+"Electron scattering is taken at lowest order: Born for the spin factor, massless for Bhabha"
+],
+[
 "A11.19",
 11,
 "engine",

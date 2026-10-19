@@ -147,3 +147,56 @@ Comparisons.
   Bethe's K stands for), and the modern 2S Bethe logarithm (about 2.81), whose sources are not yet read. Neither is used.
 
 Tests: tests/test_tier17b_bethe.py (the trigger, and the refusals of A17b.2).
+
+## The running of alpha, Mott and Bhabha (slice 14, sprint 2, A17b.3 and A17b.4)
+
+Literature read on 2026-10-19:
+- Boschini, M. J. et al. (2013), "An expression for the Mott cross section of electrons and positrons on nuclei with Z up to 118",
+  arXiv:1304.5871 (read through the ar5iv HTML): the Rutherford formula, eq. 1, (zZe^2 / p beta c)^2 / (1 - cos theta)^2; the
+  Mott ratio R_Mott, eq. 3 and 4, with the form factors F and G (eqs. 5 to 10). The Born limit of R_Mott is not in the text read.
+- Bhabha tree level: arXiv:0704.2400 (DESY 07-053), Section 2, eq. (2.5), massless region, read through the ar5iv HTML; the
+  definitions of s, t, u in its eqs. (2.2) to (2.4).
+- Navas, S. et al. (Particle Data Group) (2024), Phys. Rev. D 110, 030001, the leptons summary table, read from the saved copy
+  of https://pdg.lbl.gov/2024/tables/rpp2024-sum-leptons.pdf: m_tau = 1776.93 +- 0.09 MeV; m_mu = 105.6583755 +- 0.0000023 MeV;
+  m_e = 0.51099895000 +- 0.00000000015 MeV (the records in `simulation/datasets/leptons_pdg2024.py`).
+- Lamb, W. E. and Retherford, R. C. (1947), Phys. Rev. 72, 241: the text layer of the scan was read for the introduction and the
+  method only (the metastable 2S1/2 and its decay); the measured shift is in the part of the scan with no text layer, so it is
+  to read.
+- Peskin, M. E. and Schroeder, D. V., section 7.5 (the one-loop vacuum polarisation), and the Mott and Massey chapter on the
+  spin factor: to read for their equation numbers; not read here.
+
+The running. The one-loop vacuum polarisation of a lepton of mass m at spacelike Q gives
+h(Q) = (2/pi) integral_0^1 x(1-x) ln(1 + x(1-x) Q^2/m^2) dx, and 1/alpha(Q) = 1/alpha - sum over the leptons of h(Q). For
+Q >> m the logarithm splits, and with integral x(1-x) = 1/6 and integral x(1-x) ln(x(1-x)) = -5/18,
+h(Q) = (1/3pi)[ln(Q^2/m^2) - 5/3] + O(m^2/Q^2 ln). The -5/3 is the constant of the on-shell massive fermion; the form with it
+dropped (the leading logarithm alone) is kept in the code so its size is shown.
+
+Figures at Q = m_Z = 91.1876 GeV (the record `Z mass`), engine values, binary64:
+- the three leptons with the constant: 1/alpha(m_Z) = 132.7302;
+- the three leptons, the constant dropped: 132.1997; the constant's share is 5/(3pi) = 0.5305 in 1/alpha;
+- the exact one-loop integral, evaluated by Simpson's rule with 2000 panels: 132.7300, agreeing with the asymptotic form to
+  0.0002 (its tau term's model error, 2.4e-4 in h; the quadrature's own error, 2e-9 by halving the panels);
+- the record of Tier 17d, PDG 2024 MS-bar, five flavours: 1/alpha-hat(5)(m_Z) = 127.930 +- 0.008.
+
+The comparison. Leptons only, with the constant, against the record: 132.7302 - 127.930 = 4.800, which is about 600 standard
+uncertainties of the record. This is not a failed test: the record includes the hadrons (the five flavours u, d, s, c and b
+are in the MS-bar record; the top is not), and the record is in the MS-bar scheme while the
+lepton sum is the on-shell one. The 4.80 is the hadronic share together with the scheme difference, and it is labelled as
+that; the hadronic part alone is to read from the PDG electroweak review (its on-shell Delta alpha_had at m_Z), which was not
+read here. The coordinator's figure of about 1/134.5 for the leptons alone is not what the formula gives: the leptons alone
+give 132.73 (the form with the constant) or 132.20 (without), and neither is 134.5.
+
+Mott (A17b.4, the Born form). Rutherford: (pc/hbar c)^2 dsigma/dOmega = (Z alpha)^2 / (4 beta^2 sin^4(theta/2)), from
+Boschini et al. eq. 1. Mott's lowest-order spin factor 1 - beta^2 sin^2(theta/2) multiplies it: 1 at beta -> 0, cos^2(theta/2) at
+beta = 1. The Born form is refused when Z alpha / beta is not below 0.1 (a labelled choice to be confirmed): for slow
+electrons this refuses the form, because the Sommerfeld parameter Z alpha / beta grows as the speed falls. The first omitted
+term is the O(Z alpha) correction of Mott's series, whose coefficient is to read (McKinley and Feshbach, 1948).
+
+Bhabha (A17b.4, massless tree). dsigma/dOmega = (alpha^2/s)[(s^2/2 + t^2 + st)/s^2 + (t^2/2 + s^2 + st)/t^2 + (s+t)^2/(st)],
+arXiv:0704.2400 eq. (2.5); equal to (alpha^2/s)(s/t + 1 + t/s)^2 under u = -s - t (checked at (s, t) = (1, -1/2), (1, -1/10),
+(2, -13/10) in the tests). The massless region is m^2 / min(s, |t|, |u|) below 1e-3 (a labelled choice to be confirmed).
+Its small-angle limit, t-channel dominance with t = -s sin^2(theta/2), is the Rutherford form alpha^2 / (s sin^4(theta/2)): the
+ratio is 1 within 1e-5 at theta = 1e-3, the first omitted term being of order sin^2(theta/2).
+
+Tests: tests/test_tier17b_running.py (12 tests: the records, the constant, the exact integral, the running's refusal, the Mott
+limits and refusal, the Bhabha forms, the Rutherford limit, the massless refusal).
