@@ -134,15 +134,16 @@ def record(make_scene, film, out, log=print):
     marks = {round(t * fps): t for t in film.get("stills", [])}
     scene = make_scene()
     pipe = _pipe(out / "film.mp4", fps, size)
-    frame, steps, stills = 0, 0, []
+    frame, steps, stills, previous = 0, 0, [], 0.0
     try:
         for index, shot in enumerate(film["shots"]):
             if shot["layout"] not in LAYOUTS:
                 raise ValueError(f"shot {index}: no layout {shot['layout']!r}")
             start, end = shot["clock"]
-            if start < scene.time.value - 1e-15 * max(start, 1e-300):
-                raise ValueError(f"shot {index} starts at clock {start} s, before the scene's "
-                                 f"clock {scene.time.value} s: a film runs its clock forward")
+            if start < previous - 1e-15 * max(start, 1e-300):
+                raise ValueError(f"shot {index} starts at clock {start} s, before the shot "
+                                 f"before it ends at {previous} s: a film runs its clock forward")
+            previous = end
             count = round(shot["seconds"] * fps)
             log(f"shot {index}: {shot['layout']}, clock {start:g} to {end:g} s, "
                 f"{count} frames, film time {frame / fps:g} s")  # fmt: skip

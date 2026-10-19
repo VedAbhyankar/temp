@@ -84,16 +84,28 @@ def bloom(image, scales=((4, 0.55), (16, 0.45))):
 
 def glow(painter, centre, radius, colour, strength=1.0):
     """A disc of `colour` with a soft halo of its own, drawn at `centre`; the halo is what the
-    bloom picks up, so the disc glows."""
-    halo = QColor(colour)
-    for k in range(3, 0, -1):
-        halo.setAlpha(round(255 * strength * 0.18 / k))
+    bloom picks up, so the disc glows. The halo's alpha falls off outward."""
+    for k in (3, 2, 1):
+        halo = QColor(colour)
+        halo.setAlpha(round(255 * strength * 0.12 / k))
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(halo)
-        painter.drawEllipse(centre, radius * (1.0 + 1.2 * k), radius * (1.0 + 1.2 * k))
-    solid = QColor(colour)
-    painter.setBrush(solid)
+        painter.drawEllipse(centre, radius * (1.0 + 0.6 * k), radius * (1.0 + 0.6 * k))
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor(colour))
     painter.drawEllipse(centre, radius, radius)
+
+
+def halo_bar(painter, rect, colour, strength=1.0):
+    """A halo around a bar (a wall, a piston): three wider rectangles of `colour`, fainter
+    outward, under the bar, which the caller draws."""
+    for k in (3, 2, 1):
+        halo = QColor(colour)
+        halo.setAlpha(round(255 * strength * 0.10 / k))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(halo)
+        grow = 2.5 * k
+        painter.drawRect(rect.adjusted(-grow, 0.0, grow, 0.0))
 
 
 def blank(width, height):

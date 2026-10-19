@@ -44,6 +44,8 @@ def test_each_leg_names_its_bath_and_the_history_keeps_its_last_record():
         scene.system("Stirling engine").gas.time)  # the last record is the gas's time now
     assert frame["leg"]["bath"] in {"hot", "cold", None}
     assert set(history["bath_K"]) <= {600.0, 300.0, None}
+    assert set(history["bath"]) <= {"hot", "cold", None}
+    assert all((b is None) == (n is None) for b, n in zip(history["bath_K"], history["bath"]))
     assert set(history["leg_kind"]) <= {"isothermal", "isochoric"}
 
 
