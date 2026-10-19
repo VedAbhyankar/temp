@@ -4,7 +4,7 @@ A channel one metre high, driven by a body force of 1 m/s² that stands for a pr
 
 ### The calculator's answer
 
-The continuum steady profile is u(y) = G y (H − y) / (2 ν), with centre speed G H² / (8 ν) = 0.25 m/s and flow rate per unit depth Q = G H³ / (12 ν) = 0.16667 m²/s. The grid does not hold that exactly. Its steady state is the discrete parabola of the one-dimensional scheme, whose largest difference from the continuum parabola is (h/H)² of the centre speed, at the wall rows: 0.0039 m/s on this grid of 8 places across, 1.6 % of the centre speed. Its flux is 2 (h/H)² above the continuum flux: 0.171875 m²/s against 0.166667 m²/s, 3.1 % high. Both are exact closed forms, checked to 10⁻¹² at 4 to 64 places (A13a.3.3).
+The continuum steady profile is u(y) = G y (H − y) / (2 ν), with centre speed G H² / (8 ν) = 0.25 m/s and flow rate per unit depth Q = G H³ / (12 ν) = 0.16667 m²/s. The grid does not hold that exactly. Its steady state is the discrete parabola of the one-dimensional scheme, whose largest difference from the continuum parabola is (h/H)² of the centre speed, the same at every row (a uniform offset G h²/(8 ν)): 0.0039 m/s on this grid of 8 places across, 1.6 % of the centre speed. Its flux is 2 (h/H)² above the continuum flux: 0.171875 m²/s against 0.166667 m²/s, 3.1 % high. Both are exact closed forms, checked to 10⁻¹² at 4 to 64 places (A13a.3.3).
 
 ### In the scene
 

@@ -4,7 +4,7 @@ The same channel as CHANNEL_POISEUILLE, one metre high and driven at 1 m/s², on
 
 ### The calculator's answer
 
-The discrete parabola lies (h/H)² = 1/16 of the centre speed from the continuum one at the wall rows: 0.0156 m/s against a centre speed of 0.25 m/s, 6.25 %. Its flux is 2/16 = 12.5 % above the continuum flux, 0.1875 m²/s against 0.166667 m²/s (A13a.3.3). Both are the closed form of the one-dimensional scheme; the sandbox reads them from the run.
+The discrete parabola lies (h/H)² = 1/16 of the centre speed from the continuum one at every row, a uniform offset G h²/(8 ν): 0.0156 m/s against a centre speed of 0.25 m/s, 6.25 %. Its flux is 2/16 = 12.5 % above the continuum flux, 0.1875 m²/s against 0.166667 m²/s (A13a.3.3). Both are the closed form of the one-dimensional scheme; the sandbox reads them from the run.
 
 ### In the scene
 

@@ -213,7 +213,7 @@ ASSUMPTIONS = (
         "The body force G drives the flow as the pressure gradient's per-unit-mass equivalent",
         "The predictor adds G to u* in x for every interior and outflow face, so the fluid is driven by the same "
         "acceleration a pressure drop G L per unit density gives (-dp/dx = G rho, rho = 1). The pressure is the "
-        "projection's; it is not the drive: with the walls and the inflow at rest, the pressure is zero in the steady state, "
+        "projection's; it is not the drive: with the walls at rest and the inflow at the steady profile, the pressure is zero in the steady state, "
         "and the body force alone balances the viscous stress. The steady centre speed G H^2 / (8 nu) is the check.",
         [f"{_CHAN}.start", f"{_CHAN}.centre_speed", f"{_CHAN}._predict"],
         [f"{_CHAN_TESTS}test_the_steady_profile_at_mid_channel_and_at_the_outflow_is_the_discrete_parabola"],
@@ -224,7 +224,7 @@ ASSUMPTIONS = (
         "The steady state of the channel is x-independent, so it is the one-dimensional scheme's solution: "
         "nu (u_{j+1} - 2 u_j + u_{j-1}) / h^2 + G = 0 in the interior, with the wall ghosts u_{-1} = -u_0 and "
         "u_ny = -u_{ny-1}, solved exactly by Thomas's algorithm. Its largest deviation from the continuum parabola "
-        "G y (H - y) / (2 nu) is (h/H)^2 of the centre speed, at the wall rows, and its flux excess is 2 (h/H)^2 "
+        "G y (H - y) / (2 nu) is (h/H)^2 of the centre speed, a uniform offset G h^2 / (8 nu) at every row (the wall ghost's error), and its flux excess is 2 (h/H)^2 "
         "(closed form, checked to 1e-12 at 4 to 64 places). The continuum parabola is not the grid's answer; the "
         "difference is the labelled model error of the walled scheme, second order in h.",
         [f"{_CHAN}.steady_profile", f"{_CHAN}._thomas", f"{_CHAN}.continuum_parabola", f"{_CHAN}.cell_centres"],

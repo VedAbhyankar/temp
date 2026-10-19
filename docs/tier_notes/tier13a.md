@@ -448,11 +448,11 @@ to the walled grid: the inflow carries the prescribed profile, the outflow holds
 and the body force G acts as the pressure gradient's per-unit-mass equivalent (A13a.3.2).
 
 The steady state is the discrete parabola of the one-dimensional scheme (A13a.3.3). Its deviation from the continuum
-parabola G y (H − y)/(2 ν) is exactly (h/H)² of the centre speed at the wall rows, and its flux excess is exactly
+parabola G y (H − y)/(2 ν) is exactly (h/H)² of the centre speed at every row, a uniform offset G h²/(8 ν): the interior equation holds the continuum parabola exactly, and the wall ghost u₋₁ = −u₀ misses the parabola's value at y = −h/2 by G h²/(4 ν), which the offset splits. Its flux excess, 3/2 (h/H)² from the offset and 1/2 (h/H)² from the midpoint sum, is exactly
 2 (h/H)². Both are measured at 4 to 64 places to 1e-12 and pinned by the test. Measured on the presets (ν = 0.5 m²/s,
 G = 1 m/s², H = 1 m, read at t = 1.5 s):
 
-| Preset | Places across | Steps to 1.5 s | Centre speed (m/s) | Deviation at wall rows (m/s) | Flux in = out (m²/s) | Flux excess |
+| Preset | Places across | Steps to 1.5 s | Centre speed (m/s) | Deviation at every row (m/s) | Flux in = out (m²/s) | Flux excess |
 |---|---|---|---|---|---|---|
 | CHANNEL_POISEUILLE_COARSE | 4 | 96 | 0.25 | 0.015625 (6.25 %) | 0.1875 | 12.5 % |
 | CHANNEL_POISEUILLE | 8 | 384 | 0.25 | 0.003906 (1.56 %) | 0.171875 | 3.1 % |

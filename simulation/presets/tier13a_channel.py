@@ -50,7 +50,7 @@ TIER13A_CHANNEL_PRESETS = [
         "CHANNEL_POISEUILLE_COARSE",
         "The channel on 4 places across",
         "The same channel on a coarser grid, 4 places across: the discrete parabola lies 1/16 of the centre speed "
-        "from the continuum one at the wall rows, the second-order difference (h/H)^2.",
+        "from the continuum one at every row, the second-order difference (h/H)^2.",
         channel_coarse,
         focus="Channel, 4 places across",
         view="systems",

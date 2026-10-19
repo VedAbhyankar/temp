@@ -4,7 +4,7 @@ The same channel on a grid of 16 places across, the finest of the three in the s
 
 ### The calculator's answer
 
-The discrete parabola lies (h/H)² = 1/256 of the centre speed from the continuum one at the wall rows: 0.00098 m/s against 0.25 m/s, 0.39 %. Its flux is 2/256 = 0.78 % above the continuum flux, 0.16797 m²/s against 0.16667 m²/s (A13a.3.3).
+The discrete parabola lies (h/H)² = 1/256 of the centre speed from the continuum one at every row, a uniform offset G h²/(8 ν): 0.00098 m/s against 0.25 m/s, 0.39 %. Its flux is 2/256 = 0.78 % above the continuum flux, 0.16797 m²/s against 0.16667 m²/s (A13a.3.3).
 
 ### In the scene
 

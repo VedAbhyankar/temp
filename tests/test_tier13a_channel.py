@@ -64,7 +64,7 @@ def test_the_discrete_parabola_is_second_order_from_the_continuum_parabola():
     expected = channel.steady_profile(NY, h, NU, G)
     exact = [channel.continuum_parabola(y, G, NU, H) for y, _ in channel.cell_centres(NY, h)]
     worst = max(abs(a - b) for a, b in zip(expected, exact))
-    # A13a.3.3: the largest deviation is exactly (h/H)^2 of the centre speed, at the wall rows, for every grid
+    # A13a.3.3: the largest deviation is exactly (h/H)^2 of the centre speed, the same at every row, for every grid
     # (measured at 4 to 64 places to 1e-12, and in closed form: the one-dimensional scheme's quadratic in j).
     # Its flux excess is exactly 2 (h/H)^2 of the continuum flux. Both pin the second-order constant.
     scale = (h / H) ** 2 * channel.centre_speed(G, NU, H)

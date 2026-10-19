@@ -260,8 +260,8 @@ def _correct(us, vs, phi, nx, ny, h, inflow):
 
 def step(state, dt):
     """One projection step of length dt from the state, warm-started from its phi, the old state left as it was.
-    Refuses a dt above the explicit bound of A13a.3.4, the diffusion bound h^2 / (4 nu) on dt and the advection
-    bound on dt. Returns the new state; its steady flag is False (the criterion is the caller's, A13a.3.1).
+    Refuses a dt above the explicit diffusion bound h^2 / (4 nu) of A13a.3.4; the advection bound is the labelled
+    estimate stable_time_step keeps below, not checked here (A13a.3.4). Returns the new state; its steady flag is False (the criterion is the caller's, A13a.3.1).
     """
     nx, ny, h = state.nx, state.ny, state.h
     bound_diffusion = h * h / (4.0 * state.nu)
