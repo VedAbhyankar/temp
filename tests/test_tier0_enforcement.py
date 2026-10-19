@@ -213,3 +213,34 @@ def test_the_refusals_of_the_calculator_and_the_steps_name_their_ids():
     with pytest.raises(ValueError) as found:  # A0.17 in the rate law
         walker.step(Quantity(-0.001, SECOND))
     assert found.value.assumption_ids == ("A0.17",)
+
+
+def test_a_lifted_a0_17_runs_both_steps_backward_with_the_bound_holding():
+    """A0.17 is liftable on its proof (creative_mode.md, section 3): a ledger that lifts it lets a
+    step surely negative run, and each step's range holds the exact motion. The rate law's bound
+    must hold for negative dt too: with w = k dt = -0.05, the old form (k dt)^2 / (2 (1 - k dt))
+    gives 0.00119, less than the true error 0.00123 of e^w - 1 - w, and the range would miss e^w."""
+    import math
+
+    from engine.tier0_kinematics_scalar import rate_law
+    from engine.tier0_kinematics_scalar.particle import Particle1D
+    from engine.tier0_kinematics_scalar.quantity import (
+        METRE,
+        METRE_PER_SECOND,
+        METRE_PER_SECOND_SQUARED,
+        SECOND,
+        Quantity,
+    )
+
+    ledger = StubLedger("A0.17")
+    with lifting(ledger):
+        ball = Particle1D(x=Quantity(20.0, METRE), v=Quantity(0.0, METRE_PER_SECOND),
+                          a=Quantity(-9.8, METRE_PER_SECOND_SQUARED))
+        ball.step(Quantity(-0.1, SECOND))
+        walker = rate_law.RateParticle1D(Quantity(1.0, METRE), rate_law.PER_SECOND * 0.5)
+        walker.step(Quantity(-0.1, SECOND))
+    assert [row[0] for row in ledger.rows] == ["A0.17", "A0.17"]
+    exact_fall = 20.0 - 9.8 * 0.1 * 0.1 / 2.0  # x + v h + a h^2 / 2 at h = -0.1 s
+    assert ball.x.lower <= exact_fall <= ball.x.upper
+    exact_growth = math.exp(-0.05)  # e^(k h) at h = -0.1 s with k = 0.5 /s
+    assert walker.x.lower <= exact_growth <= walker.x.upper
