@@ -6,6 +6,10 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 |---|---|---|---|---|
 | A18.1 | 18a | engine | The universe is homogeneous and isotropic (FLRW), flat unless stated | - |
 | A18.2 | 18a | engine | The supernova distance errors are diagonal | - |
+| A18.3 | 18c | engine | Hydrogen is the only species Saha's equation tracks: X = 1 - Y_p, with Y_p = 0.2449 +- 0.0040 | - |
+| A18.4 | 18c | engine | Hydrogen is in ionisation equilibrium at T = T0 (1 + z), with no Lyman-alpha re-excitation | - |
+| A18.5 | 18c | engine | The redshift of half-ionisation is monotone in Omega_b h^2, T0 and Y_p, so its range is the corner union | - |
+| A18.6 | 18c | engine | The optical depth is Thomson scattering by hydrogen's free electrons in flat LambdaCDM with Omega_Lambda >= 0 | - |
 | A18b.1 | 18b | engine | Radiation through the e+ e- annihilation: g_rho(T) and g_s(T) from the pairs' integrals, T_nu a constant, the age by entropy | - |
 | A18b.2 | 18b | engine | The n <-> p rate is Fermi's, K T^5 S(q) (1 + e^-q), with K = G_F^2 V_ud^2 (1 + 3 g_A^2) / (2 pi^3) and the electron mass kept | - |
 | A18b.3 | 18b | engine | eta = 273.9 Omega_b h^2 x 10^-10: the baryon-to-photon ratio from the Planck baryon density | - |

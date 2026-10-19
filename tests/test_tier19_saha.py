@@ -11,18 +11,15 @@ import math
 
 import pytest
 
-from engine.tier19_stars.saha import (
-    BOLTZMANN,
+from engine.tier12_thermodynamics.units import BOLTZMANN
+from engine.tier14d_statistics.saha import (
     HYDROGEN_LEVEL_CUT,
-    PAYNE_1925_LOG_A_R,
-    balmer_n2_fraction,
-    balmer_peak,
-    boltzmann_n2_share,
     hydrogen_partition_function,
     level_cut_change,
     neutral_fraction,
     saha_factor,
 )
+from engine.tier19_stars.saha import PAYNE_1925_LOG_A_R, balmer_n2_fraction, balmer_peak, boltzmann_n2_share
 
 P_E = 20.0  # N/m²: the electron pressure of the trigger, illustrative (labelled in the explainer)
 

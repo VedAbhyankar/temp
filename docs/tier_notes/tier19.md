@@ -283,6 +283,15 @@ the engine.
 - [The Balmer lines' peak](preset:BALMER_PEAK): the n = 2 share of hydrogen against the temperature, Boltzmann's share alone
   beside it, and the peak at 9870 K with Saha's neutral fraction.
 
+## Re-openings (owner ruling note 125)
+
+1. Saha's equation moved to Tier 14d (its first step). The module `engine/tier19_stars/saha.py` was at first a re-export shim:
+   every name its callers import is read from `engine.tier14d_statistics.saha`, and no figure changes (BALMER_PEAK
+   and the Tier 19 tests give the same values to the last digit, checked before and after).
+2. The stellar functions (Boltzmann's n = 2 share, the Balmer share N_2 / N_total and its peak, and Payne's abundances)
+   return to this module from the shim, which is replaced: the module imports the law from Tier 14d and keeps only what
+   is a star's. The callers import each name from the module it lives in (note 125); no figure changes.
+
 ## Assumptions
 
 - A19.1: the polytrope's index lies in [0, 3] (`engine/tier19_stars/structure.py`); the radiation pressure at the centre

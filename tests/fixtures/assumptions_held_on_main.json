@@ -3060,6 +3060,12 @@
 "The trap's level sum is expanded to second order: N_ex = zeta(3) t^3 + (3/2) zeta(2) t^2, t = kT / hbar omega_bar"
 ],
 [
+"A19.3",
+"14d",
+"engine",
+"Hydrogen's levels are cut at n = 10 in the partition function, and the cut is refused above 2e-3 effect"
+],
+[
 "A14e.1",
 "14e",
 "engine",
@@ -3342,6 +3348,30 @@
 "The rate equation for X_n from 3 MeV to T_D: the weak rates of A18b.2 at the photon temperature, the age of A18b.1"
 ],
 [
+"A18.3",
+"18c",
+"engine",
+"Hydrogen is the only species Saha's equation tracks: X = 1 - Y_p, with Y_p = 0.2449 +- 0.0040"
+],
+[
+"A18.4",
+"18c",
+"engine",
+"Hydrogen is in ionisation equilibrium at T = T0 (1 + z), with no Lyman-alpha re-excitation"
+],
+[
+"A18.5",
+"18c",
+"engine",
+"The redshift of half-ionisation is monotone in Omega_b h^2, T0 and Y_p, so its range is the corner union"
+],
+[
+"A18.6",
+"18c",
+"engine",
+"The optical depth is Thomson scattering by hydrogen's free electrons in flat LambdaCDM with Omega_Lambda >= 0"
+],
+[
 "A19.1",
 19,
 "engine",
@@ -3352,12 +3382,6 @@
 19,
 "engine",
 "Electron scattering is the only opacity: kappa = 0.2 (1 + X) cm^2/g, fully ionised"
-],
-[
-"A19.3",
-19,
-"engine",
-"Hydrogen's levels are cut at n = 10 in the partition function, and the cut is refused above 2e-3 effect"
 ],
 [
 "A19.4",

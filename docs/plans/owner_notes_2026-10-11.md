@@ -505,3 +505,9 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      project may not publish are kept locally outside git (`docs/sources/library/`, ignored) and cited by locator
      (book, edition, page; lecture, minute) and quoted only briefly. A research lane first builds a reading map, by
      chapter, of where each source treats each topic, so the book lane writes from located passages.
+
+130. The coordinator, 2026-10-19 (item 94; the rule that merges go in tier order): a branch that fails review no
+     longer holds back the later tiers' branches that do not depend on it. Tier order keeps a re-opening ahead of
+     the tiers that build on it; where a later branch imports nothing from the failed one and re-opens nothing it
+     changes, the later branch merges on its own pass. 16c's failed review (a units defect) held 17d.2, 18b and 18c,
+     which import nothing from 16c; the three merged on 2026-10-19 and 16c follows when fixed.

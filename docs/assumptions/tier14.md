@@ -37,3 +37,4 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A14e.6 | 14e | engine | The pp reactivity uses the linear astrophysical S-factor, below a Gamow peak of 30 keV | - |
 | A14e.7 | 14e | engine | The pp chain's energy per fusion is the net energy over two fusions, less the neutrino's share | - |
 | A14e.8 | 14e | engine | The luminosity constraint's pp flux range is rectangular, and it combines with a measurement in quadrature | - |
+| A19.3 | 14d | engine | Hydrogen's levels are cut at n = 10 in the partition function, and the cut is refused above 2e-3 effect | - |
