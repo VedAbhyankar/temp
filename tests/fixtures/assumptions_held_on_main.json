@@ -3072,6 +3072,24 @@
 "The Bateman sum's rounding is reported as the sum of its terms' magnitudes times the unit roundoff"
 ],
 [
+"A14e.6",
+"14e",
+"engine",
+"The pp reactivity uses the linear astrophysical S-factor, below a Gamow peak of 30 keV"
+],
+[
+"A14e.7",
+"14e",
+"engine",
+"The pp chain's energy per fusion is the net energy over two fusions, less the neutrino's share"
+],
+[
+"A14e.8",
+"14e",
+"engine",
+"The luminosity constraint's pp flux range is rectangular, and it combines with a measurement in quadrature"
+],
+[
 "A15a.1",
 "15a",
 "engine",

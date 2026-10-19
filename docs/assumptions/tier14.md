@@ -34,3 +34,6 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A14e.3 | 14e | engine | Alpha decay is Gamow's preformed alpha, in l = 0, outside point charges | - |
 | A14e.4 | 14e | engine | A decay chain is linear, with distinct constants: each member decays only to the next | - |
 | A14e.5 | 14e | engine | The Bateman sum's rounding is reported as the sum of its terms' magnitudes times the unit roundoff | - |
+| A14e.6 | 14e | engine | The pp reactivity uses the linear astrophysical S-factor, below a Gamow peak of 30 keV | - |
+| A14e.7 | 14e | engine | The pp chain's energy per fusion is the net energy over two fusions, less the neutrino's share | - |
+| A14e.8 | 14e | engine | The luminosity constraint's pp flux range is rectangular, and it combines with a measurement in quadrature | - |
