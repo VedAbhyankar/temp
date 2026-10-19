@@ -328,10 +328,8 @@ def lienard_wiechert(q, path, x, t, c=LIGHT, k=None):
     tr = retarded_time(path, x, t, c)
     d = _sub(place, path.position(tr))
     _apart(_dot(d, d), x, f"at {t} s")  # A11.43
-    velocity_E, acceleration_E, n = field_terms(
-        q, path.position(tr), path.velocity(tr), path.acceleration(tr), place, c, k
-    )
-    E = _add(velocity_E, acceleration_E)
+    near, far, n = _terms(path.position(tr), path.velocity(tr), path.acceleration(tr), place, c)
+    E = _scale(k * q, _add(near, far))
     B = _scale(1.0 / c, _cross(n, E))
     return E, B
 
@@ -348,16 +346,23 @@ def field_terms(q, r, v, a, x, c=LIGHT, k=None):
     accelerates. Each term's B is n x E / c. The caller has refused R = 0 (A11.43)."""
     if k is None:
         k = Quantity(K_RANGE[0], radius=K_RANGE[1])
+    near, far, n = _terms(r, v, a, x, c)
+    return _scale(k * q, near), _scale(k * q, far), n
+
+
+def _terms(r, v, a, x, c):
+    """The two terms over k q, and n: the operations in the order lienard_wiechert has always
+    taken them, so its field is the same to the last bit (the book's port is checked on it)."""
     d = _sub(x, r)
-    R = numbers.sqrt(_dot(d, d))
+    R2 = _dot(d, d)
+    R = numbers.sqrt(R2)
     n = _scale(1.0 / R, d)
     beta = _scale(1.0 / c, v)
     accel = _scale(1.0 / c, a)
     kappa = 1.0 - _dot(n, beta)
     n_beta = _sub(n, beta)
-    kqk3 = k * q / (kappa * kappa * kappa * R)
-    near = _scale(kqk3 * (1.0 - _dot(beta, beta)) / R, n_beta)
-    far = _scale(kqk3 / c, _cross(n, _cross(n_beta, accel)))
+    near = _scale((1.0 - _dot(beta, beta)) / (kappa * kappa * kappa * R * R), n_beta)
+    far = _scale(1.0 / (kappa * kappa * kappa * R * c), _cross(n, _cross(n_beta, accel)))
     return near, far, n
 
 
