@@ -146,29 +146,60 @@ def test_the_measured_south_span_keeps_to_its_closed_forms_under_the_empty_deck_
         assert scene.agrees_with_calculator(obj.id), obj.name
 
 
-@pytest.mark.slow  # about five minutes in pure Python, past the two-minute budget (decision 6)
-def test_the_chains_periods_read_by_the_watch_fall_short_of_the_strings_by_k_a_squared_over_24():
+def frequency_from_frames(found, name, count):
+    """The angular frequency of a chain's pure normal mode, read from the saved run's frames, with
+    the linearised bound on it from each frame's own radius.
+
+    The frames are every 20 steps (the last one, 16 steps on, is dropped). A linear mode sampled
+    at a uniform spacing D obeys u_(m+1) + u_(m-1) = 2 cos(W D) u_m exactly, so W = arccos(c) / D
+    with c the least-squares ratio over the frames. The bound is sum_m |dW/du_m| r_m, r_m the
+    radius the run carries on frame m's displacement (A9.8's rounding is not the only source; the
+    stepping's own bound is carried in the radii).
+    """
     import math
 
-    preset = presets.find_preset("CHAIN_BECOMES_STRING")
-    scene = presets.load(preset)
-    scene.run()
-    step = 0.00046875  # the preset's step, dt
-    crossings = {}
-    for occurrence in scene.occurrences():
-        name = scene.get_object(occurrence.watch.object_ids[0]).name.rsplit(" ", 1)[0]
-        crossings.setdefault(name, []).append(occurrence.window)
-    for count in (4, 8, 16, 32):
-        for mode in (1, 2, 3):
-            first, _, third = crossings[f"N {count} mode {mode}"][:3]
-            period = third.value - first.value  # the rest place crossed twice a period
-            omega = 2.0 * math.pi / period
-            spacing, mass, stiffness = 1.0 / count, 1.0 / count, 100.0 * count
-            ka = mode * math.pi / count  # k a with k = n pi / L, L = 1 m
-            string = math.sqrt(stiffness / mass) * spacing * mode * math.pi  # c k
-            gap = 1.0 - omega / string
-            expected = ka * ka / 24.0
-            wave = 2.0 * math.sqrt(stiffness / mass) * math.sin(ka / 2.0)
-            integrator = (wave * step) ** 2 / 24.0  # velocity Verlet's frequency shift (A9.6)
-            radius = 3.0 * (first.radius + third.radius) / period + ka**4 / 1920.0
-            assert abs(gap - (expected - integrator)) <= radius, (count, mode)
+    frames = found["frames"][:-1]
+    spacing = frames[1]["t"] - frames[0]["t"]
+    rest = 0.5 / count  # mass 1 rests half a cell in, at (1/2) a with a = 1/N
+
+    def omega(u):
+        numerator = sum((u[m + 1] + u[m - 1]) * u[m] for m in range(1, len(u) - 1))
+        denominator = 2.0 * sum(x * x for x in u[1:-1])
+        return math.acos(numerator / denominator) / spacing
+
+    values = [frame["x"][name][0][0] - rest for frame in frames]
+    radii = [frame["x"][name][0][1] for frame in frames]
+    central = omega(values)
+    bound = 0.0
+    for m, radius in enumerate(radii):
+        step = radius * 1e-3
+        bumped = list(values)
+        bumped[m] += step
+        bound += abs((omega(bumped) - central) / step) * radius
+    return central, bound
+
+
+@pytest.mark.parametrize("count", (4, 8, 16, 32))
+def test_the_chains_frequencies_in_the_saved_run_fall_short_of_the_strings_by_k_a_squared_over_24(count):
+    import math
+
+    from simulation.presets import saved_runs
+
+    found = saved_runs.load("CHAIN_BECOMES_STRING")
+    step = found["step_size"]["value"]
+    spacing, mass, stiffness = 1.0 / count, 1.0 / count, 100.0 * count
+    for mode in (1, 2, 3):
+        name = f"N {count} mode {mode} 1"
+        measured, window = frequency_from_frames(found, name, count)
+        ka = mode * math.pi / count  # k a, k = n pi / L with L = 1 m
+        wave = 2.0 * math.sqrt(stiffness / mass) * math.sin(ka / 2.0)
+        exact = math.acos(1.0 - (wave * step) ** 2 / 2.0) / step  # velocity Verlet's mode (A9.6)
+        assert abs(measured - exact) <= window + 1e-9 * exact, (count, mode)
+        string = math.sqrt(stiffness / mass) * spacing * mode * math.pi  # c k
+        gap = 1.0 - measured / string
+        leading = ka * ka / 24.0
+        first_omitted = ka**4 / 1920.0  # the model error of (ka)^2/24, A9.29
+        verlet = (wave * step) ** 2 / 24.0  # velocity Verlet raises w by w (w dt)^2/24 (A9.6)
+        gap_window = window / string
+        third = ka**6 / 322560.0  # the next term of 1 - sin(x)/x, x = ka/2: x^6/5040
+        assert abs(gap - (leading - first_omitted - verlet)) <= gap_window + third, (count, mode)

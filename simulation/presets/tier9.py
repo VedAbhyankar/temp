@@ -24,6 +24,7 @@ from engine.tier9_oscillation.units import DAMPING, PER_SECOND, STIFFNESS
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, sqrt
 from simulation.datasets import find
 from simulation.presets.preset import Preset
+from simulation.presets.saved_runs import SavedRun
 
 
 def spring_and_mass(scene):
@@ -639,5 +640,6 @@ TIER9_PRESETS = [
         focus="N 32 mode 1",
         view="horizontal",
         tier=9,
+        saved=SavedRun("0.27"),
     ),
 ]
