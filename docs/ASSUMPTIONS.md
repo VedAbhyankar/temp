@@ -22,7 +22,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | [Tier 6](assumptions/tier6.md) | 21 | 15 | 6 |
 | [Tier 7](assumptions/tier7.md) | 23 | 12 | 11 |
 | [Tier 8](assumptions/tier8.md) | 28 | 20 | 8 |
-| [Tier 9](assumptions/tier9.md) | 28 | 18 | 10 |
+| [Tier 9](assumptions/tier9.md) | 31 | 21 | 10 |
 | [Tier 10](assumptions/tier10.md) | 21 | 16 | 5 |
 | [Tier 11](assumptions/tier11.md) | 80 | 55 | 25 |
 | [Tier 12](assumptions/tier12.md) | 69 | 51 | 18 |

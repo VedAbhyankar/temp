@@ -275,6 +275,70 @@ ASSUMPTIONS = (
             f"{_AIR}test_a_globe_dropped_in_still_air_reaches_root_two_m_g_over_rho_c_d_a",
         ],
     ),
+    Assumption(
+        "A9.29",
+        "A slinky is a uniform spring of zero natural length, and its collapse is the continuum's",
+        "A spring of mass m and total stiffness k has zero natural length and zero solid length, "
+        "so each turn's length is its stretch under its tension, and its mass is uniform along "
+        "its length: the collapse time sqrt(m (m + 3M) / (3 k (m + M))) of falling_slinky holds "
+        "for a spring of N turns as N tends to infinity. The discrete chain of N masses, by the "
+        "same centre-of-mass argument, collapses at t_N^2 = t_c^2 - (m/(k (m + M))) (M/N + "
+        "m/(3 N^2)) (chain_collapse_time, derived): its model error is of order 1/N with the "
+        "end mass and 1/N^2 without it, -5.20 ms at 20 coils here. The runs agree with t_N within "
+        "their windows once the 1 mm watch's lag, about 0.30 ms (a labelled estimate), is added. "
+        "The spring's mass m and the end mass M are surely positive and at least zero, k surely "
+        "positive, and a chain is refused where its correction reaches t_c^2.",
+        [f"{_PKG}.falling_slinky.collapse_time", f"{_PKG}.falling_slinky.chain_collapse_time"],
+        [
+            "tests/test_tier9_falling_slinky.py::test_the_collapse_time_is_the_closed_form_and"
+            "_its_zero_end_mass_limit",
+            "tests/test_tier9_falling_slinky.py::test_a_negative_end_mass_or_a_massless_spring"
+            "_is_refused",
+            "tests/test_tier9_falling_slinky.py::test_the_chain_s_collapse_and_landing_are_the_derived_"
+            "chain_s_within_the_runs_windows",
+            "tests/test_tier9_falling_slinky.py::test_the_chain_s_error_is_one_over_n_with_the_end_mass"
+            "_and_one_over_n_squared_without",
+        ],
+    ),
+    Assumption(
+        "A9.30",
+        "Every turn stays open under the weight's tension",
+        "Below the collapse front each turn carries the weight below it, T = g (m (1 - xi) + M) "
+        "for the share xi of the spring's mass above it, and stays open: its tension is at least "
+        "zero, so no turn goes slack and none reaches solid length. An end mass M below zero "
+        "would make the bottom turns slack and is refused. A turn at the bottom of a slinky with "
+        "M = 0 has zero tension at its end, the limit the formula takes. Model error: the first "
+        "turn that goes slack would enter at a tension below zero, left out here; at M >= 0 the "
+        "error is zero by the statement.",
+        [f"{_PKG}.falling_slinky.collapse_time"],
+        [
+            "tests/test_tier9_falling_slinky.py::test_a_negative_end_mass_or_a_massless_spring"
+            "_is_refused",
+        ],
+    ),
+    Assumption(
+        "A9.31",
+        "The weight and the lump merge inelastically, and the weight falls with the lump",
+        "After the collapse front reaches the end mass M, the spring and the weight move as one "
+        "lump of mass m + M at the common velocity g t (the momentum over the mass), by A9.13's "
+        "perfectly inelastic merging: the kinetic energy lost is heat, and the lump's momentum, "
+        "which fixes its velocity, is unchanged by it. The weight then falls with the acceleration "
+        "g from the planet record, landing at sqrt(t_c^2 + 2h/g); the instant twin falls at "
+        "sqrt(2h/g). Model error: the overshoot within one step, O(dt), and the discrete chain's, "
+        "derived in A9.29 (-3.13 ms on the landing at 20 coils); the planet's pull is the record's G M / R^2, 9.8202 m/s^2, "
+        "not the standard 9.80665.",
+        [
+            f"{_PKG}.falling_slinky.landing_time",
+            f"{_PKG}.falling_slinky.instant_landing_time",
+            f"{_PKG}.falling_slinky.pull",
+        ],
+        [
+            "tests/test_tier9_falling_slinky.py::test_the_weight_lands_after_the_twin_by_the"
+            "_collapse_time_and_both_use_the_planets_pull",
+            "tests/test_tier9_falling_slinky.py::test_the_momentum_balance_integral_gives_the"
+            "_closed_form_by_quadrature",
+        ],
+    ),
 )
 
 TIER = 9  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
