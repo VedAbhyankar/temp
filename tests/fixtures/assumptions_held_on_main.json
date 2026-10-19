@@ -1224,6 +1224,24 @@
 "The QED series is mass-independent and stops at its known order"
 ],
 [
+"A17b.2",
+"17b",
+"engine",
+"Bethe's sum over the intermediate states is taken as an integral up to a cutoff K above the average excitation energy"
+],
+[
+"A17b.3",
+"17b",
+"engine",
+"The running of alpha is the one-loop lepton vacuum polarisation in its Q >> m form, below the hadrons"
+],
+[
+"A17b.4",
+"17b",
+"engine",
+"Electron scattering is taken at lowest order: Born for the spin factor, massless for Bhabha"
+],
+[
 "A11.19",
 11,
 "engine",
@@ -3274,6 +3292,24 @@
 "16b",
 "engine",
 "The electron's anomaly enters the splitting at leading order only, as measured"
+],
+[
+"A16c.1",
+"16c",
+"engine",
+"Two boosts compose to a boost times a rotation of space, the Wigner rotation"
+],
+[
+"A16c.2",
+"16c",
+"engine",
+"The Thomas half: the spin-orbit factor is (g_s - 1)/2 with Thomas precession, g_s/2 without"
+],
+[
+"A16c.3",
+"16c",
+"engine",
+"Each truncated doublet carries its first omitted term, computed, as its model error"
 ],
 [
 "A17c.1",
