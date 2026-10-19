@@ -55,7 +55,10 @@ ASSUMPTIONS = (
         "The members 0 to k decay in a line, each with its own constant lambda_i > 0 to the next, the parent starting at "
         "N_0(0) and the daughters at zero (Bateman 1910). Bateman's sum needs distinct lambdas: equal ones make it "
         "singular, and are refused by name (chains._check). Transient equilibrium needs the daughter's constant above the "
-        "parent's (chains.transient_ratio). Branches are the chain's own, taken as the table prints them.",
+        "parent's (chains.transient_ratio). Branches are the chain's own, taken as the table prints them. The counts N_k(t) "
+        "are expectations: each atom decays at random, so a sample of N_0(0) atoms holds a binomial count about N_k(t), the "
+        "passage from discrete atoms to a continuous population (discrete_to_continuous.md); its model error is the "
+        "relative standard deviation, at most 1 / sqrt(N_k) for a member expected to hold N_k atoms, a labelled estimate.",
         [f"{_PKG}.chains.bateman", f"{_PKG}.chains._check", f"{_PKG}.chains.transient_ratio"],
         [
             f"{_CHAINS}test_equal_decay_constants_are_refused_by_name",
