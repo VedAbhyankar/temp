@@ -17,8 +17,7 @@ of the continuum, below. The integral I is taken by the trapezoidal rule on a gr
 error is exponentially small in REFINE times mu L (the strip of analyticity of G has half-width mu L / pi).
 
 The continuum. Poisson summation of the lattice sum (the p = 0 term is the bulk) gives, with the integral
-int cos(bk) sqrt(k^2 + mu^2) dk over the whole line = -2 mu K_1(mu |b|) / |b| (Gradshteyn and Ryzhik 3.771.2, not
-opened for this tier), the regulated Casimir energies in closed form:
+int cos(bk) sqrt(k^2 + mu^2) dk over the whole line = -2 mu K_1(mu |b|) / |b| (Gradshteyn and Ryzhik 3.771.2, unread for this tier), the regulated Casimir energies in closed form:
 
     E_D(L, m) = -(hbar c mu / (2 pi)) sum_{p >= 1} K_1(2 p mu L) / p           (Dirichlet),
     E_P(L, m) = -(hbar c mu / pi)     sum_{p >= 1} K_1(p mu L) / p             (periodic).
@@ -48,7 +47,7 @@ from engine.tier17a_fields.bessel import k1
 from engine.tier17a_fields.units import HBAR
 
 ENDS = ("dirichlet", "periodic")
-REFINE = 32  # grid points per site in the bulk's trapezoidal rule (its error is exp(-2 mu L REFINE), see above)
+REFINE = 32  # the least grid points per site in the bulk's trapezoidal rule; refinement() is finer at small mu L
 TAIL = 1e-17  # a Poisson sum stops once its next term is below this share of the sum, past the cutoff
 CUTOFF = 40.0  # past an argument of 40, K_1's terms are below e^-40 of their first term's order
 _UNIT = 2.0**-53  # binary64 unit roundoff, for the rounding radius of a sum of n terms: n u
@@ -129,6 +128,15 @@ def zero_point_energy(count, spacing, mass, ends):
     return Quantity(total, JOULE, radius)
 
 
+def refinement(count, spacing, mass, ends):
+    """The grid points per site, max(REFINE, 40 / (mu L)), so that the trapezoid's error exp(-2 mu L q) (periodic:
+    exp(-mu L q)) is below e^-40 of the bulk; at small mu L the grid is finer (the bulk is the sum's largest term)."""
+    mu_l = inverse_compton(mass) * lattice_length(count, spacing, ends).value
+    if mu_l <= 0.0:
+        raise ValueError(f"the lattice's bulk needs mu L above zero, and it is {mu_l!r} (A17a.2)")
+    return max(REFINE, math.ceil(CUTOFF / mu_l))
+
+
 def _integral_of_mode_function(count, spacing, mass, ends):
     """I = integral of G over the chain, by the trapezoidal rule on REFINE points per site, in rad/s times sites.
 
@@ -140,8 +148,9 @@ def _integral_of_mode_function(count, spacing, mass, ends):
         theta, span = _PI / (2.0 * (count + 1)), count + 1
     else:
         theta, span = _PI / count, count
-    h = 1.0 / REFINE
-    steps = span * REFINE
+    refine = refinement(count, spacing, mass, ends)
+    h = 1.0 / refine
+    steps = span * refine
     total = 0.0
     if ends == "dirichlet":
         # the ends carry half weight: the trapezoid on [0, M]
@@ -168,7 +177,8 @@ def lattice_casimir_energy(count, spacing, mass, ends):
     else:
         surface = 0.0
     value = energy.value - bulk - surface
-    radius = _UNIT * (count * REFINE + count + 4) * (abs(energy.value) + abs(bulk) + abs(surface))
+    radius = _UNIT * (count * refinement(count, spacing, mass, ends) + count + 4)
+    radius *= abs(energy.value) + abs(bulk) + abs(surface)
     return Quantity(value, JOULE, radius)
 
 
@@ -250,8 +260,7 @@ def continuum_limit(count, spacing, mass, ends):
     The criterion: the spacing is small against the length, a / L, and against the Compton wavelength, a mu. Refused
     where a mu >= 1 (A17a.5): the chain cannot represent a mass gap finer than its spacing, and the expansion in a mu
     breaks down there. Returns (a / L, a mu, order), where order = (a / L)^2 + (a mu)^2 is the order of the model
-    error of the lattice's Casimir energy relative to the continuum's (an order, not a coefficient; the massless
-    coefficient is pi^2 / 240 for Dirichlet ends, from 17a)."""
+    error of the lattice's Casimir energy relative to the continuum's (an order only; the massless coefficient is pi^2 / 240 for Dirichlet ends, from 17a)."""
     length = lattice_length(count, spacing, ends).value
     a_over_l = spacing.value / length
     a_mu = spacing.value * inverse_compton(mass)
