@@ -3,7 +3,11 @@ and exponent.
 
 - criticality.py: Metropolis chains on Tier 12's periodic lattice, Binder's cumulant, its
   crossing for two sizes, and beta/nu from the finite-size scaling of <|m|> at T_c.
-- assumptions.py: A17c.1, equilibrium sampling of finite lattices.
+- assumptions.py: A17c.1 to A17c.5, equilibrium sampling of finite lattices and the gauge slice.
+- bessel.py: I_n(x) by its power series with a bounded tail, as ranges (A17c.4).
+- u1_lattice.py: U(1) link variables on a periodic lattice, Wilson's action, gauge
+  transformations, a Metropolis update, the topological charge and the mean plaquette
+  against I_1/I_0 and its finite-volume form (17c.3, A17c.2, A17c.3, A17c.5).
 
 Derivation: docs/tier_notes/tier17c.md (not yet written for this sprint).
 """

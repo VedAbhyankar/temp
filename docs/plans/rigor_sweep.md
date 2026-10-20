@@ -212,3 +212,7 @@ Taken by the rear lane in the window's order, each a sprint of its own:
   (Hylleraas's or a modern variational value, read) and judge the gap against that.
 - Tier 14a.3: the run's tunnelling transmission sits 5.5e-9 below the lattice's exact 0.1958371269; the residue is
   unexplained (the inside weight left at the run's end, 3.98e-9, is the likely cause; a run to 3 t_s would test it).
+- A body on an orbit in the relativistic Scene (15a.2's GPS satellite): the per-step declared error is carried
+  forward as a plain range and grows from 9.3 m at 60 s to 1e6 m after 25 steps, the wrapping effect. The orbit
+  needs the enclosure Tier 5 uses for its orbits (Lohner's method, `tier5_lohner_audit.md`) before a day-long run
+  can carry its range.
