@@ -188,29 +188,39 @@ Ising's $\nu = 1$ in two dimensions, gives $0.6928$ at infinite size. These are 
 ### The second-moment correlation length
 
 (A17c.6 and A17c.7 for the estimator and the criterion). On the torus of side $L$, $V = L^2$, with
-$\chi = V\langle m^2\rangle_{\rm conn}$ and $F = \langle |\tilde\phi(p)|^2\rangle/V$ at $p = 2\pi/L$ along each axis,
+$\chi = V\langle m^2\rangle$ and $F = \langle |\tilde\phi(p)|^2\rangle/V$ at $p = 2\pi/L$ along each axis,
 averaged over the two axes, the lattice propagator's form $Z/(\mu^2 + \sum_\mu 4\sin^2(p_\mu/2))$ gives
 $\xi_2 = \sqrt{\chi/F - 1}\,/\,(2\sin(\pi/L))$. The estimator replaces the earlier $1/\ln(C(1)/C(2))$, which
-took in the disconnected part $\langle m^2\rangle$ and read about 27 on 8 sites near the ordered phase.
+took in the disconnected part $\langle m^2\rangle$ of the correlator at separations 1 and 2 and read about 27 on 8 sites near the ordered phase.
+
+The action is even in $\phi$, so on a finite torus $\langle\phi\rangle = 0$ exactly, the connected correlator is the
+full one, and $\tilde G(0) = V\langle m^2\rangle$. The sample mean of $m$ is not subtracted. Its ensemble value is zero,
+and its sample value measures how long the chain stays in one vacuum: $|\langle m\rangle|$ is 0.74 to 0.88 on the
+32-site chains at $\kappa$ 0.70 to 0.76. With it subtracted, those readings fell to about 1, a figure of the chain and
+not of the field. $m^2$ and $F$ are even in $\phi$, so their means need no passage between the vacua.
 
 The Gaussian model ($\lambda = 0$) fixes the estimator: $\xi_2 = \sqrt{\kappa/(2-4\kappa)}$ on every torus, and its
 exponential decay length is $1/\operatorname{arccosh}((1-\kappa)/\kappa)$, which $\xi_2$ approaches as $\kappa \to 1/2$
-(0.98 at $\kappa = 0.45$; 0.84 at $\kappa = 0.2$, the dispersion's model error). At $\kappa = 0.2$ the chain gives
-$0.3943 \pm 0.0243$ on 8 sites and $0.3881 \pm 0.0950$ on 16, against $0.4082$.
+(0.98 at $\kappa = 0.45$; 0.84 at $\kappa = 0.2$, the dispersion's model error). At $\kappa = 0.2$ on 8 sites, twenty
+chains of 30 000 sweeps (seeds 1 to 20, 2 000 settling) give a mean of $0.4074$ with a standard error of the mean of
+$0.013$, against the exact $0.4082$; their spread, $0.059$, matches the mean jackknife error of one chain, $0.062$. One
+chain of 200 000 sweeps (seed 7) gives $0.453 \pm 0.019$, 2.4 standard errors high, and on 16 sites
+$0.30 \pm 0.11$.
 
 ### The continuum passage
 
 (A17c.7). The continuum limit is taken as $\kappa \to \kappa_c$, where $\xi_2/a$ grows without bound. The
 criterion $\xi_2/a \ge 10$ holds the O(a²) error below 1 per cent, and it is read where $\xi_2 < L/4$. On
-the disordered side the readings agree across sizes: $\xi_2 = 4.18 \pm 0.13$ on 16 sites and $4.16 \pm 0.22$ on 32 at
-$\kappa = 0.62$. At $\kappa_c(16, 32) = 0.6850$, by interpolation, $\xi_2$ is about 7.3 on 8 sites and 14.8 on 16,
-and 13.5 $\pm$ 5.1 on 32 at $\kappa = 0.68$. All lie above $L/4$, so the box sets the reading at the crossing, and
-no point of the grid meets the criterion as a continuum reading. A shortfall of $\xi_2/a$ at a finite side is not
-a failure of the passage: reaching 10 needs $L \ge 40$ at this coupling. Above $\kappa = 0.69$ the 32-site chain stays
-in one vacuum (autocorrelation 120 sweeps and rising), and its connected $\chi$ is not read.
-
-The ratio $\xi_2$ from 8 to 16 sites grows with the side, but from 16 to 32 it does not grow within its error. The
-expected $\xi_2/L$ equal at 16 and 32 is not found: $0.92$ on 16 sites and $0.42$ on 32.
+the disordered side the readings agree across sizes: $\xi_2 = 4.18 \pm 0.13$ on 16 sites and $4.17 \pm 0.23$ on 32 at
+$\kappa = 0.62$. Toward the crossing the box takes over. At $\kappa = 0.68$, $\xi_2/L$ is $0.862 \pm 0.019$ on 8 sites,
+$0.862 \pm 0.036$ on 16 and $0.811 \pm 0.061$ on 32: equal within their errors, as a finite-size scaling variable is at
+the critical point. At $\kappa = 0.66$ the 16-site ratio is above the 32-site one (0.552 against 0.340), and at 0.70 it
+is below (1.325 against 2.311), so the $\xi_2/L$ crossing of 16 and 32 lies between 0.68 and 0.70, consistent with
+Binder's $\kappa_c(16, 32) = 0.6850 \pm 0.0094$. Every reading from $\kappa = 0.66$ up lies above $L/4$, so no point of
+the grid meets the criterion as a continuum reading. A shortfall of $\xi_2/a$ at a finite side is not a failure of
+the passage: reaching 10 below $L/4$ needs $L \ge 40$ at this coupling. In the ordered phase $\xi_2$ grows faster
+than $L$ (49 on 16 sites and 155 on 32 at $\kappa = 0.74$), the zero mode's $\chi$ and no correlation length. The 32-site
+chain at $\kappa = 0.76$ has $\tau = 1\,792$ sweeps, and its blocks disagree ($88 \pm 101$); it is not read.
 
 ### Schaich and Loinaz (Phys. Rev. D 79, 056008 (2009), arXiv:0902.0045)
 

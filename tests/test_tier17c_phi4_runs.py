@@ -75,7 +75,7 @@ def test_one_full_chain_reruns_bit_for_bit(record):
     run = script.chain(side, kappa, script.SWEEPS, script.SETTLE, script.seed_of(side, kappa))
     reduced = script.reduce_run(side, kappa, run)
     stored = record["runs"][f"{side} {kappa:.3f}"]
-    for key in ("m2", "m4", "c1", "c2", "absm"):
+    for key in ("m", "m2", "m4", "c1", "c2", "f", "absm"):  # m and F too, the series the correlation length reads
         assert [float(v).hex() for v in reduced[key]] == [float(v).hex() for v in stored[key]], key
     assert reduced["tau"] == stored["tau"] and reduced["acceptance"] == stored["acceptance"]
     assert math.isfinite(reduced["tau"])

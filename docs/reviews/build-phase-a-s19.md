@@ -53,3 +53,17 @@ finite size (ξ ~ L); the spacing does not bind there.
    notes and the fixture, after merging main (fc1d4375 or later).
 
 The brief's premise ("ξ/a ≈ 6.8 at the crossing fails the criterion of 10") came from this estimator and is withdrawn.
+
+## Second review, 2026-10-20 (a1f3bff2): pass, with the reviewer's fixes
+
+- χ is V⟨m²⟩, the sample mean not subtracted. The action is even in φ, so ⟨φ⟩ = 0 exactly on a finite torus and the
+  connected correlator is the full one. The sample ⟨m⟩ measures the chain's stay in one vacuum (0.74 to 0.88 on the
+  32-site chains above κ = 0.69), and subtracting it dropped those readings to about 1. With V⟨m²⟩, ξ₂/L at κ = 0.68 is
+  0.862 ± 0.019, 0.862 ± 0.036 and 0.811 ± 0.061 on 8, 16 and 32 sites, and the 16 and 32 ratios cross between κ 0.68
+  and 0.70, beside the Binder crossing 0.6850 ± 0.0094. The notes, the explainer and the code say the same.
+- The Gaussian check made reproducible: twenty seeded chains of 30 000 sweeps on 8 sites give 0.4074 with a standard
+  error of the mean of 0.013 against 0.4082, their spread 0.059 matching the jackknife's 0.062.
+- The record: the chains at (8, 0.70) and (32, 0.68) rerun bit for bit on all seven series, m and F included, and the
+  slow tests (check chain, (8, 0.62)) pass; run_chain has no branch on the side or κ, so the record stands, and its code
+  field is re-hashed for the change to correlation_length, which the chains do not call. The slow test now compares m
+  and F as well.

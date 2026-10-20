@@ -157,7 +157,8 @@ def correlation_length(run, blocks=20):
     standard error by the jackknife over blocks (A12.62).
 
     Derivation. On the periodic torus of side L, V = L^2, let G(x) = <phi_0 phi_x> - <phi>^2 be the connected correlator
-    and G~(p) = sum_x e^(-ip.x) G(x) its transform. Then G~(0) = V <m^2>_conn = chi, with m = sum phi / V, and
+    and G~(p) = sum_x e^(-ip.x) G(x) its transform. The action is even in phi, so on a finite torus <phi> = 0 exactly and
+    the connected correlator is the full one: G~(0) = V <m^2> = chi, with m = sum phi / V, and
     G~(p) = <|phi~(p)|^2> / V = F with phi~(p) = sum_x e^(-ip.x) phi_x, which is the sample of second_moment_sample. The
     Ornstein-Zernike form of the lattice propagator, G~(p) = Z / (mu^2 + sum_mu 4 sin^2(p_mu / 2)), gives
     chi / G~(p) - 1 = 4 sin^2(p/2) / mu^2 at p = (p, 0); with the correlation length xi = 1/mu this is
@@ -168,18 +169,21 @@ def correlation_length(run, blocks=20):
     is exact for the Gaussian model (gaussian_second_moment), whose exponential decay length is the different
     gaussian_correlation_length; in general xi_2 equals the exponential length only as xi / a grows without bound, and the
     difference at finite xi is the lattice dispersion's, a labelled model error (16 per cent at kappa = 0.2 for the
-    Gaussian model, 2 per cent at kappa = 0.45). chi and F are block means of m^2, m and F, so the jackknife reads them
-    as the full series' means; chi uses the connected m^2 - <m>^2, with V = L^2 from run["side"].
+    Gaussian model, 2 per cent at kappa = 0.45). chi and F are block means of m^2 and F, so the jackknife reads them as
+    the full series' means, with V = L^2 from run["side"]. The sample mean of m is not subtracted: its ensemble value is
+    zero, and its sample value measures how long the chain stays in one vacuum (|<m>| is 0.74 to 0.88 on the 32-site
+    chains at kappa 0.70 to 0.76), which is a property of the chain; m^2 and F are even in phi, so their means need no
+    passage between the vacua. With the subtraction the 32-site readings above kappa = 0.69 fell to about 1 (review).
     """
     volume = run["side"] * run["side"]
 
-    def second_moment(m2, m, f):
-        ratio = volume * (m2 - m * m) / f - 1.0
+    def second_moment(m2, f):
+        ratio = volume * m2 / f - 1.0
         if not ratio > 0.0:  # A17c.7: a correlation length needs chi / F > 1; a left-out block may drive it below 1
             return float("nan")
         return math.sqrt(ratio) / (2.0 * math.sin(math.pi / run["side"]))
 
-    found = jackknife([run["m2"], run["m"], run["f"]], second_moment, blocks)
+    found = jackknife([run["m2"], run["f"]], second_moment, blocks)
     if not math.isfinite(found.mean):  # A17c.7: the whole series must give chi / F > 1, else there is no length
         raise ValueError(f"chi / F - 1 is not positive on the whole series, so no correlation length (A17c.7)")
     return found

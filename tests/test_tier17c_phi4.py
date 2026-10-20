@@ -133,8 +133,8 @@ def test_the_second_moment_chain_of_the_gaussian_model_agrees_with_its_exact_val
 
 
 def test_a_correlation_length_needs_a_positive_second_moment_on_the_whole_series():  # A17c.7
-    # With no fluctuation in m and F larger than chi, chi/F - 1 is negative on the whole series: no correlation length.
-    run = {"side": 8, "m": [0.0] * 40, "m2": [0.0] * 40, "f": [1.0] * 40}
+    # With chi = V <m^2> zero and F above it, chi/F - 1 is negative on the whole series: no correlation length.
+    run = {"side": 8, "m2": [0.0] * 40, "f": [1.0] * 40}
     with pytest.raises(ValueError):
         phi4.correlation_length(run, blocks=20)
 

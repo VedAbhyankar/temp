@@ -123,7 +123,11 @@ ASSUMPTIONS = (
         "a shortfall of xi_2/a there is no failure of the passage. The second moment must be positive for its root to "
         "be read, and a correlation length must be positive and finite.",
         [f"{_CRIT_PHI4}.continuum_check", f"{_CRIT_PHI4}.correlation_length"],
-        [f"{_TESTS_PHI4}test_the_continuum_criterion_is_a_ratio_of_the_correlation_length_to_the_spacing"],
+        [
+            f"{_TESTS_PHI4}test_the_continuum_criterion_is_a_ratio_of_the_correlation_length_to_the_spacing",
+            f"{_TESTS_PHI4}test_the_second_moment_chain_of_the_gaussian_model_agrees_with_its_exact_value",
+            f"{_TESTS_PHI4}test_a_correlation_length_needs_a_positive_second_moment_on_the_whole_series",
+        ],
     ),
 )
 
