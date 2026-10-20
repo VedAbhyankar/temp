@@ -48,7 +48,8 @@ finite size (ξ ~ L); the spacing does not bind there.
    `PHI4_CORRELATION_LENGTH.md` (its "What it shows", including the 40-site claim), the evidence rows of
    `simulation/presets/tier17c_phi4.py::_correlation_evidence`, and line 23 of `PHI4_CRITICAL_COUPLING.md`, from the new
    readings. Drop "the breakdown of the lattice description at this coupling".
-5. Keep the crossing, the inflation and the drift-as-model-error unchanged. Keep the ids A17c.2 and A17c.3. s20's
-   ids are renumbered to A17c.4 onward on its merge, so the ids stay free.
+5. Keep the crossing, the inflation and the drift-as-model-error unchanged. The ids change: s20 merged first (owner note 130) and
+   holds A17c.2 to A17c.5 on main, so renumber this branch's A17c.2 and A17c.3 to A17c.6 and A17c.7 in code, tests,
+   notes and the fixture, after merging main (fc1d4375 or later).
 
 The brief's premise ("ξ/a ≈ 6.8 at the crossing fails the criterion of 10") came from this estimator and is withdrawn.
