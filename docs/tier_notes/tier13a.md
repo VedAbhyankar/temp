@@ -622,9 +622,9 @@ unbounded: the ratio is the wall effect of the blockage together with the grid's
 separate. At Re 0.5 the wall effect falls from 1/4 to 1/8 blockage, from C_D 132 to 70; the grid's error is not measured
 yet. The staircase's diameter error is -0.023 at four places per diameter.
 
-**The N_D = 8 run failed.** At eight places per diameter and blockage 1/4 the pressure solve did not reach
+The run at eight places per diameter failed. At eight places per diameter and blockage 1/4 the pressure solve did not reach
 `PRESSURE_TOLERANCE` in `MAX_SWEEPS` sweeps, and the run refused (A13a.3.1). The cause is not diagnosed yet.
 
-**Not done.** The Reynolds sweep at blockage 1/8 (Re 1, 2, 5) and the grid refinement (eight places per diameter) are
+Not done: the Reynolds sweep at blockage 1/8 (Re 1, 2, 5) and the grid refinement (eight places per diameter) are
 not recorded here. The Scene flow kind `cylinder`, its presets and explainers, and Tritton (1959)'s
 measured C_D (to read, J. Fluid Mech. 6, 547) are left for the next sprint.
