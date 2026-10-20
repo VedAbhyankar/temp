@@ -63,6 +63,7 @@ from simulation.presets.tier12_engines import TIER12_ENGINE_PRESETS
 from simulation.presets.tier12_fluids import TIER12_FLUID_PRESETS
 from simulation.presets.tier12_ising import TIER12_ISING_PRESETS
 from simulation.presets.tier17c_criticality import TIER17C_PRESETS
+from simulation.presets.tier17c_phi4 import TIER17C_PHI4_PRESETS
 from simulation.presets.tier12_gas import TIER12_GAS_PRESETS
 from simulation.presets.tier12_piston import TIER12_PISTON_PRESETS
 from simulation.presets.tier9 import TIER9_PRESETS
@@ -163,6 +164,7 @@ ALL = (
     + TIER12_DEMON_PRESETS
     + TIER12_ISING_PRESETS
     + TIER17C_PRESETS
+    + TIER17C_PHI4_PRESETS
     + TIER12_BROWNIAN_PRESETS
     + TIER12_BENT_PRESETS
     + TIER12_TRANSPORT_PRESETS

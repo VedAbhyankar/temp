@@ -7,6 +7,8 @@ from engine.tier0_kinematics_scalar.assumptions import Assumption
 
 _CRIT = "engine.tier17c_lattice.criticality"
 _TESTS = "tests/test_tier17c_criticality.py::"
+_CRIT_PHI4 = "engine.tier17c_lattice.phi4"
+_TESTS_PHI4 = "tests/test_tier17c_phi4.py::"
 _LAT = "engine.tier17c_lattice.u1_lattice"
 _GAUGE_TESTS = "tests/test_tier17c_gauge.py::"
 
@@ -90,6 +92,42 @@ ASSUMPTIONS = (
         "passage itself, only that the formula is taken at beta above zero.",
         [f"{_LAT}.infinite_lattice_plaquette"],
         [f"{_GAUGE_TESTS}test_the_infinite_lattice_plaquette_tends_to_one_minus_one_over_two_beta_at_large_beta"],
+    ),
+    Assumption(
+        "A17c.6",
+        "The phi^4 lattice action of a real field, with its map from the continuum Lagrangian",
+        "A real field phi on a periodic side x side lattice (spacing 1) has the action S = sum_x [-kappa sum_mu "
+        "phi_x phi_{x+mu} + phi_x^2 + lam (phi_x^2 - 1)^2], with the bond counted once, kappa >= 0 and lam >= 0. "
+        "Its map from the standard lattice Lagrangian, phi = chi / sqrt(kappa), gives m0^2 = 2((1 - 2 lam)/kappa - 2) "
+        "and g = lam/kappa^2, checked to 1e-10. The Metropolis moves (symmetric proposals, acceptance "
+        "min(1, e^(-dS))) obey detailed balance, and the chain repeats from its seed. Each run's autocorrelation "
+        "time is measured by Sokal's window, and its error is inflated by sqrt(1 + 2 tau/b) for blocks b.",
+        [f"{_CRIT_PHI4}.total_action", f"{_CRIT_PHI4}.run_chain", f"{_CRIT_PHI4}.integrated_autocorrelation_time"],
+        [
+            f"{_TESTS_PHI4}test_the_map_from_the_continuum_lagrangian_gives_the_standard_coefficients",
+            f"{_TESTS_PHI4}test_metropolis_acceptance_obeys_detailed_balance_for_real_moves",
+            f"{_TESTS_PHI4}test_a_real_field_chain_repeats_from_its_seed_and_stays_real",
+        ],
+    ),
+    Assumption(
+        "A17c.7",
+        "The continuum passage is kappa to kappa_c, where the second-moment correlation length grows",
+        "The continuum passage (discrete_to_continuous.md, section 2) is taken as kappa approaching kappa_c, the "
+        "critical point of the infinite lattice, where the correlation length in lattice units, xi_2/a, grows without "
+        "bound. xi_2 is the second-moment correlation length of the connected correlator (the derivation is in "
+        "phi4.correlation_length). The criterion is xi_2/a >= 10, which holds the O(a^2) relative error of this "
+        "action, (a/xi)^2, below 1 per cent; the model error is O(a^2) for the nearest-neighbour action (a labelled "
+        "order, read from the stencil's truncation). On a periodic side L the correlation length is bounded by the "
+        "side, so the criterion is read where xi_2 is finite and below L/4 (the symmetric phase short of kappa_c); "
+        "at the crossing the binding limit is the finite size, carried by the drift of the crossing estimate, and "
+        "a shortfall of xi_2/a there is no failure of the passage. The second moment must be positive for its root to "
+        "be read, and a correlation length must be positive and finite.",
+        [f"{_CRIT_PHI4}.continuum_check", f"{_CRIT_PHI4}.correlation_length"],
+        [
+            f"{_TESTS_PHI4}test_the_continuum_criterion_is_a_ratio_of_the_correlation_length_to_the_spacing",
+            f"{_TESTS_PHI4}test_the_second_moment_chain_of_the_gaussian_model_agrees_with_its_exact_value",
+            f"{_TESTS_PHI4}test_a_correlation_length_needs_a_positive_second_moment_on_the_whole_series",
+        ],
     ),
 )
 

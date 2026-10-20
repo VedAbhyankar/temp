@@ -134,3 +134,104 @@ The topological charge is an integer at every sample. It is not zero at most sam
 - The continuum passage $a \to 0$ is named as A17c.5: its criterion is the large-beta expansion, its model error the omitted $O(1/\beta^2)$ term. The passage itself is not computed in this slice.
 - The Schwinger model, its mass gap and fermions are the next sprint (slice 20's second half). Not built here.
 - The standard errors are statistical, from the integrated autocorrelation time of 20 000 sweeps. The Metropolis step width $\varepsilon$ was set per coupling; the acceptances were 0.71 to 0.78.
+
+## 17c.2: φ⁴ theory in 1+1 dimensions on the lattice
+
+A field taking every real value has no spins to flip. The lattice action used here is
+$S = \sum_x [-\kappa \sum_{\mu} \phi_x \phi_{x+\mu} + \phi_x^2 + \lambda(\phi_x^2 - 1)^2]$, with the bond counted once
+(the forward neighbours, $\mu = 1, 2$), on a periodic square lattice of spacing $a = 1$. Its weight is $e^{-S}$.
+
+### The map to the continuum Lagrangian
+
+The standard lattice Lagrangian in $\chi$ is
+$S_{\rm std} = \sum_x [\tfrac12 \sum_\mu (\chi_{x+\mu} - \chi_x)^2 + \tfrac12 m_0^2 \chi_x^2 + g\chi_x^4]$. With
+$\phi = \chi/\sqrt{\kappa}$ the action above equals $S_{\rm std}$ up to the constant $\lambda V$, when
+$m_0^2 = 2((1-2\lambda)/\kappa - 2)$ and $g = \lambda/\kappa^2$. The identity is checked to $10^{-10}$ in
+`tests/test_tier17c_phi4.py`. The Ising limit: as $\lambda$ grows, $\phi^2$ is pinned near 1 and $K = \kappa$, so
+$\kappa_c \to \tfrac12 \ln(1+\sqrt2) = 0.440687$ (Onsager, Phys. Rev. 65, 117 (1944)).
+
+### The update
+
+A Metropolis single-site move proposes $\phi \to \phi + \delta(2u-1)$ and keeps it with
+$\min(1, e^{-\Delta S})$, the acceptance being a function of the change of the action alone (A17c.2). Its detailed
+balance is checked in the tests. $\Delta S$ is read from the site's four neighbours alone, and it agrees with the
+full action's difference to $10^{-12}$. The step is $\delta = 1$: the acceptance is 0.50 to 0.62 over $\kappa$ 0.62 to 0.76.
+
+### The crossing
+
+Binder's $U_4$ is computed from $m = \sum\phi/V$ as in 17c.1, and the crossing of two sizes is
+`criticality.crossing_estimate`, with its jackknife over 20 blocks, imported unchanged. The sample is 5 000
+settling sweeps and 200 000 sampled sweeps per chain, seeded by $1000L + \mathrm{round}(1000\kappa)$.
+
+### The autocorrelation time
+
+Sokal's automatic window with $c = 5$ gives $\tau_{\rm int}$ per chain. Near the
+crossing it reaches 287 sweeps on the 16 lattice and 840 on the 32 lattice at $\kappa = 0.68$, and 1 792 at
+$\kappa = 0.76$. The jackknife error is inflated by
+$\sqrt{1 + 2\tau/b}$, $b$ the block length of 10 000 sweeps: a conservative factor, labelled as such in
+`phi4.inflate`.
+
+### The result
+
+(`simulation/presets/runs/PHI4_CRITICAL_COUPLING.json`, reproduced bit for bit by
+`tests/test_tier17c_phi4_runs.py`):
+
+| pair | $\kappa_c$ | jackknife σ | σ inflated by τ |
+|---|---|---|---|
+| 8 and 16 | 0.6772 | 0.0026 | 0.0027 |
+| 16 and 32 | 0.6850 | 0.0081 | 0.0094 |
+
+The finite-size drift between the pairs is $+0.0078$, larger than the (8, 16) error. Taking it as the model error,
+$\kappa_c = 0.685 \pm 0.009$ (statistical) $\pm 0.008$ (drift) at $\lambda = 1$. A 1/L extrapolation, exact for
+Ising's $\nu = 1$ in two dimensions, gives $0.6928$ at infinite size. These are labelled estimates; the continuum value is to read.
+
+### The second-moment correlation length
+
+(A17c.6 and A17c.7 for the estimator and the criterion). On the torus of side $L$, $V = L^2$, with
+$\chi = V\langle m^2\rangle$ and $F = \langle |\tilde\phi(p)|^2\rangle/V$ at $p = 2\pi/L$ along each axis,
+averaged over the two axes, the lattice propagator's form $Z/(\mu^2 + \sum_\mu 4\sin^2(p_\mu/2))$ gives
+$\xi_2 = \sqrt{\chi/F - 1}\,/\,(2\sin(\pi/L))$. The estimator replaces the earlier $1/\ln(C(1)/C(2))$, which
+took in the disconnected part $\langle m^2\rangle$ of the correlator at separations 1 and 2 and read about 27 on 8 sites near the ordered phase.
+
+The action is even in $\phi$, so on a finite torus $\langle\phi\rangle = 0$ exactly, the connected correlator is the
+full one, and $\tilde G(0) = V\langle m^2\rangle$. The sample mean of $m$ is not subtracted. Its ensemble value is zero,
+and its sample value measures how long the chain stays in one vacuum: $|\langle m\rangle|$ is 0.74 to 0.88 on the
+32-site chains at $\kappa$ 0.70 to 0.76. With it subtracted, those readings fell to about 1, a figure of the chain and
+not of the field. $m^2$ and $F$ are even in $\phi$, so their means need no passage between the vacua.
+
+The Gaussian model ($\lambda = 0$) fixes the estimator: $\xi_2 = \sqrt{\kappa/(2-4\kappa)}$ on every torus, and its
+exponential decay length is $1/\operatorname{arccosh}((1-\kappa)/\kappa)$, which $\xi_2$ approaches as $\kappa \to 1/2$
+(0.98 at $\kappa = 0.45$; 0.84 at $\kappa = 0.2$, the dispersion's model error). At $\kappa = 0.2$ on 8 sites, twenty
+chains of 30 000 sweeps (seeds 1 to 20, 2 000 settling) give a mean of $0.4074$ with a standard error of the mean of
+$0.013$, against the exact $0.4082$; their spread, $0.059$, matches the mean jackknife error of one chain, $0.062$. One
+chain of 200 000 sweeps (seed 7) gives $0.453 \pm 0.019$, 2.4 standard errors high, and on 16 sites
+$0.30 \pm 0.11$.
+
+### The continuum passage
+
+(A17c.7). The continuum limit is taken as $\kappa \to \kappa_c$, where $\xi_2/a$ grows without bound. The
+criterion $\xi_2/a \ge 10$ holds the O(a²) error below 1 per cent, and it is read where $\xi_2 < L/4$. On
+the disordered side the readings agree across sizes: $\xi_2 = 4.18 \pm 0.13$ on 16 sites and $4.17 \pm 0.23$ on 32 at
+$\kappa = 0.62$. Toward the crossing the box takes over. At $\kappa = 0.68$, $\xi_2/L$ is $0.862 \pm 0.019$ on 8 sites,
+$0.862 \pm 0.036$ on 16 and $0.811 \pm 0.061$ on 32: equal within their errors, as a finite-size scaling variable is at
+the critical point. At $\kappa = 0.66$ the 16-site ratio is above the 32-site one (0.552 against 0.340), and at 0.70 it
+is below (1.325 against 2.311), so the $\xi_2/L$ crossing of 16 and 32 lies between 0.68 and 0.70, consistent with
+Binder's $\kappa_c(16, 32) = 0.6850 \pm 0.0094$. Every reading from $\kappa = 0.66$ up lies above $L/4$, so no point of
+the grid meets the criterion as a continuum reading. A shortfall of $\xi_2/a$ at a finite side is not a failure of
+the passage: reaching 10 below $L/4$ needs $L \ge 40$ at this coupling. In the ordered phase $\xi_2$ grows faster
+than $L$ (49 on 16 sites and 155 on 32 at $\kappa = 0.74$), the zero mode's $\chi$ and no correlation length. The 32-site
+chain at $\kappa = 0.76$ has $\tau = 1\,792$ sweeps, and its blocks disagree ($88 \pm 101$); it is not read.
+
+### Schaich and Loinaz (Phys. Rev. D 79, 056008 (2009), arXiv:0902.0045)
+
+Read in its abstract: the continuum critical
+coupling $\lambda_{\rm crit} = \lambda/m^2 = 10.8\,(+0.10, -0.05)$, against a previous $10.26\,(+0.08, -0.04)$, in the
+paper's normalisation, with a logarithmic dependence on the lattice coupling. The map from that normalisation to this
+parametrisation is to read, and the paper's lattice table is not transcribed here, so no comparison of $\kappa_c$
+with their figure is made yet.
+
+### Limits
+
+The runs are at one $\lambda$ and one lattice spacing; the continuum passage is not reached at the
+crossing; the finite-size extrapolation depends on $\nu = 1$ and on the form $1/L$; the U(1) links of 17c.3 and the
+three-dimensional family are not built.
