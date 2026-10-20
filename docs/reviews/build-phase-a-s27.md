@@ -45,7 +45,7 @@ because they measure different things, and the notes' "the run does not resolve 
    criterion" column of the notes' table, or read it on the photon's length if item 2 measures it. The thresholds
    (3 sites, 4 lengths): state each with the order it bounds, as labelled orders: the lattice artefact (a/ξ)² is 0.11 at
    ξ = 3 sites, and the torus's leading finite-size term e^{−L/ξ} is e^{−4} = 0.018 at L = 4ξ. Or keep them as choices,
-   said so in the code and the notes as now; a tolerance with neither a derivation nor a label is not allowed.
+   labelled in the code and the notes as now; a tolerance with neither a derivation nor a label is not allowed.
 4. Elitzur's zero (tier17c.md, line 173). With `orbit_moves` the chain adds a uniform constant angle to every scalar after
    each sweep, so ⟨Re φ⟩ = 0 holds there by construction and tests nothing about the ensemble. The test of Elitzur's zero
    is the single-flip row (−0.0044 ± 0.0065). State it, and drop "the orbit moves are the reason the zero is shown with a
