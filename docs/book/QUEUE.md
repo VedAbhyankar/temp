@@ -37,7 +37,7 @@ The stage-2 revision checks every chapter for it.
 | ~~G4. Interlude D, the geometry of numerical integration~~ | G3 | done: `book/interlude-d` (the exponential estimate's proof and three sources left Untraced in its dossier) |
 | ~~G5. 18, induction~~ | 17 | done: `book/ch18` (Lenz's German original, Faraday's diary and the journal's pages of Levin's paper left Untraced in its dossier) |
 | ~~G6. Interlude C, solving many contacts at once~~ | 12 | done: `book/interlude-c` from 6c314343 |
-| G7. 27, light past the Sun | 26 | |
+| ~~G7. 27, light past the Sun~~ | 26 | done: `book/ch27`, the second half (VLBI, the delay, the lens, the ending, problems) on the first |
 | G8. 28, gravitational waves | G7 | |
 | G9. Interlude F, curvature | G8 | |
 | G10. 31, the black body | 30 | the FIRAS record and figure module on `wip/saved/book-quanta-ae269e-1018h` |
