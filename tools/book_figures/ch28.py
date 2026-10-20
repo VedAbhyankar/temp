@@ -308,4 +308,29 @@ def half_energy_fraction(e=None, steps=20000):
     return 1.0
 
 
+_SUPERSCRIPT = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
+def sci(value, digits=2):
+    """value written as m × 10ⁿ with `digits` significant figures, the exponent in superscripts."""
+    mantissa, exponent = f"{value:.{digits - 1}e}".split("e")
+    return f"{mantissa} × 10{str(int(exponent)).translate(_SUPERSCRIPT)}"
+
+
+def c5_over_g():
+    """c⁵/G in W: the unit of power of the quadrupole formula."""
+    return C**5 / G.value
+
+
+def orbit_change_per_period():
+    """|ȧ| P_b/a = (2/3)|Ṗ_b|: the fractional change of a in one orbit."""
+    return 2.0 / 3.0 * abs(prediction().value)
+
+
+def shift_after(years):
+    """The periastron's early arrival after `years` Julian years, ½ |Ṗ_b| t²/P_b, in s."""
+    t = years * YEAR
+    return 0.5 * abs(prediction().value) * t * t / PERIOD.value
+
+
 __all__ = ["number"]
