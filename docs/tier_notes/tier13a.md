@@ -567,3 +567,61 @@ enters a comparison. The Hagen–Poiseuille law itself (Q = π a⁴ Δp/(8 μ L)
 model, and it is not checked here.
 
 The presets of this tier that the sections above do not link, each a world to run: [Poiseuille flow in a channel with an inflow and an outflow](preset:CHANNEL_POISEUILLE); [The channel on 4 places across](preset:CHANNEL_POISEUILLE_COARSE); [The channel on 16 places across](preset:CHANNEL_POISEUILLE_FINE).
+
+## 13a.5: a solid cylinder in the channel, its drag, and Lamb's formula (phase A slice 25)
+
+Code: `engine/tier13a_continuum/cylinder.py`; assumptions `A13a.5.1` to `A13a.5.4`; tests `tests/test_tier13a_cylinder.py`.
+The sub-tier is numbered 13a.5 in the ids because `A13a.4.1` is the strong blast (blast.py) and its id is permanent.
+
+### The trigger
+
+The cavity and the channel have no obstacle. A flow with no body in it has no force on a body to compute, so no
+drag coefficient can be written for a run of 13a. The trigger tests in `tests/test_tier13a_cylinder.py` state it, and
+the test that the body-free channel has no drag reads the momentum balance against the walls' shear.
+
+### The body, as a staircase (A13a.5.1)
+
+A cell is solid when its centre lies inside the disc (`solid_mask`). Faces that touch a solid cell are blocked, and the
+pressure solve takes the Neumann condition across them. A tangential neighbour across a solid or wall boundary takes the
+ghost `-u`. The passage from the disc to the staircase is named as a discrete-to-continuous step: its criterion is the
+cell centre inside the disc, its error is `2 sqrt(A/pi)/D - 1`, which is `-0.023` at four places per diameter (measured).
+
+### The drag, by the momentum balance (A13a.5.2)
+
+The surface of the body is not used. The force the fluid exerts on the body is the body force on the fluid in a box of
+columns `ia` to `ib`, less the momentum flux and normal stress through its planes and the shear through its walls. The
+staircase surface is the coarsest part of the grid: the normal stress and the shear on it are the least accurate values,
+whereas the planes and walls lie in smooth fluid. The pressure-only sum over the staircase is an independent check: at
+Re 1 it is 1.47 of the total 2.85, so the shear on the body supplies the rest, as expected at low Re.
+
+`C_D = F / (1/2 U^2 D)` per unit length, with `U = G H^2 / (12 nu)`, the undisturbed channel's mean speed. Lamb's U is the
+free-stream speed; for a channel the mean is the nearest equivalent, and the blockage `D/H` is the model error of the
+comparison.
+
+### Lamb's formula (A13a.5.3)
+
+`C_D = 8 pi / (Re (1/2 - gamma - ln(Re/8)))`, `Re = U D / nu`. The stream-function argument that gives it, and the paradox
+that no Stokes law exists in two dimensions, are read from the Wikipedia article on Stokes's paradox, which cites Lamb,
+*Hydrodynamics* (6th ed., 1945, pp. 602 to 604) and Van Dyke (1975). The formula is positive only below
+`8 exp(1/2 - gamma)`, about 7.4, and `lamb_coefficient` refuses above it. Euler's gamma is the Brent-McMillan series at
+n = 1000 (error below 1e-14). The next term of the low-Re expansion is to read (Proudman and Pearson 1957); it is not
+stated here.
+
+### Measured (blockage D/H = 1/4, four places per diameter, 32 by 16 places)
+
+| Re | C_D (planes 1) | C_D (planes 2) | Lamb's C_D (unbounded) | ratio | steps |
+|---|---|---|---|---|---|
+| 0.5 | 132.2 | 133.2 | 18.65 | 7.1 | 213 |
+| 1 | 68.5 | 69.1 | 12.55 | 5.5 | 222 |
+| 2 | not converged | | | | |
+| 5 | not converged | | | | |
+
+The two plane pairs agree to 0.8 per cent at Re 0.5 and 1, which is the balance's own check. The Lamb column is
+unbounded; the ratio is the wall effect of this blockage together with the grid's error, which is not separated here.
+
+**Not converged.** At Re 2 and 5 the pressure solve did not reach `PRESSURE_TOLERANCE` in `MAX_SWEEPS`, and the run refuses
+(A13a.3.1). The cause is not diagnosed yet.
+
+**Not done.** The blockage sweep (`D/H` = 1/8) and the grid refinement (eight places per diameter) were started, and no
+result from them is recorded here. The Scene flow kind `cylinder`, its presets and explainers, and Tritton (1959)'s
+measured C_D (to read, J. Fluid Mech. 6, 547) are left for the next sprint.
