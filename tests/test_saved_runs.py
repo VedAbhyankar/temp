@@ -23,6 +23,8 @@ SAVED_STEPS = {key: 14600 for key in ("EUCLIDEAN_ORBIT", "TAXICAB_ORBIT_BY_POTEN
 SAVED_STEPS["THREE_BODY_CAPTURE"] = 6480
 SAVED_STOPS["CHAIN_BECOMES_STRING"] = "0.27"  # 0.27 s of 0.46875 ms steps (Tier 9, slice 26)
 SAVED_STEPS["CHAIN_BECOMES_STRING"] = 576
+SAVED_STOPS["TUNNELLING_THROUGH_A_BARRIER"] = "4.560860e-14"  # 2.64 t_s of the electron packet (Tier 14a, slice 14a.3)
+SAVED_STEPS["TUNNELLING_THROUGH_A_BARRIER"] = 1320  # t_s / 500 steps
 
 
 def test_every_saved_run_is_in_the_repository_with_its_seed_its_stop_and_its_code():
@@ -32,6 +34,7 @@ def test_every_saved_run_is_in_the_repository_with_its_seed_its_stop_and_its_cod
         "TAXICAB_ORBIT_BY_FORCE",
         "THREE_BODY_CAPTURE",  # b79da118: the Moon's capture, 45 days, 6480 steps of 600 s
         "CHAIN_BECOMES_STRING",  # Tier 9: 12 chains, 576 steps of 0.46875 ms
+        "TUNNELLING_THROUGH_A_BARRIER",  # Tier 14a: the packet through the barrier, 1320 steps of t_s / 500
     }
     for preset in SAVED:
         found = saved_runs.load(preset.key)
