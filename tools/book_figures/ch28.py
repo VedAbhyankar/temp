@@ -547,6 +547,45 @@ def gw_orbit_size(f=35.0):
     return (SUN_GM.value * (m1 + m2) / omega**2) ** (1.0 / 3.0) / 1e3
 
 
+# Abbott et al. 2016 (arXiv:1602.03837v1, the journal's typesetting), read 2026-10-21: the peak strain
+# 1.0 × 10⁻²¹ (abstract, printed without an interval) and the arm length L = 4 km (§III, p. 061102-3).
+GW_PEAK_STRAIN = 1.0e-21
+LIGO_ARM_M = 4.0e3
+
+
+def gw_arm_change():
+    """ΔL = h L at the printed peak strain, in m (§III: ΔL = δL_x − δL_y = h L)."""
+    return GW_PEAK_STRAIN * LIGO_ARM_M
+
+
+def gw_cycles(f1=35.0, f2=150.0):
+    """The leading order's count of wave cycles from f1 to f2, N = ∫ f dt = ∫ f/(df/dt) df.
+
+    With df/dt = (96/5) π^{8/3} T^{5/3} f^{11/3}, T = G𝓜/c³ (eq:chirp), the integral of f^{-8/3}
+    is (3/5)(f1^{-5/3} − f2^{-5/3}), so N = (1/(32 π^{8/3})) T^{-5/3} (f1^{-5/3} − f2^{-5/3}).
+    The leading order is refused across this band for GW150914 (A15d.4); the count is a scale.
+    """
+    from engine.tier15d_waves.chirp import T_SUN
+
+    if not 0.0 < f1 < f2:
+        raise ValueError("gw_cycles needs 0 < f1 < f2")
+    mc = inspiral.chirp_mass(*gw_masses())
+    t = T_SUN * mc
+    return t ** (-5.0 / 3.0) * (f1 ** (-5.0 / 3.0) - f2 ** (-5.0 / 3.0)) / (32.0 * math.pi ** (8.0 / 3.0))
+
+
+def gw_cycles_numeric(f1=35.0, f2=150.0, steps=4000):
+    """The same count by a midpoint sum of f/(df/dt) in f, a check on gw_cycles."""
+    from engine.tier15d_waves.chirp import T_SUN
+
+    t = T_SUN * inspiral.chirp_mass(*gw_masses())
+    rate = 96.0 / 5.0 * math.pi ** (8.0 / 3.0) * t ** (5.0 / 3.0)
+    h = (f2 - f1) / steps
+    return sum(
+        (f1 + (k + 0.5) * h) / (rate * (f1 + (k + 0.5) * h) ** (11.0 / 3.0)) * h for k in range(steps)
+    )
+
+
 _SUPERSCRIPT = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
 
 
