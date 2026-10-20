@@ -18,8 +18,8 @@ an estimate labelled as such.
 - Sobral, 1919: 1.98 arcseconds with a probable error of 0.12, a standard uncertainty of 0.12/0.6745 = 0.178 (Dyson, Eddington and Davidson, p. 331). The run is 1.3σ below it; Soldner is 6.2σ below.
 - Príncipe, 1919: 1.61 arcseconds with a probable error of 0.30, a standard uncertainty of 0.445. The run is 0.3σ above it; Soldner is 1.7σ below. This
   plate alone does not exclude Soldner at 3σ.
-- VLBI, γ = 0.99983 ± 0.00045 (Lambert and Le Poncin-Lafitte 2009, the value unverified in the
-  paper's text). VLBI measures γ, the factor in (1 + γ)/2 × 4GM/(c² b), so the run goes beside it
+- VLBI, γ = 0.99983 ± 0.00045 (Shapiro, Davis, Lebach and Gregory 2004, Phys. Rev. Lett. 92, 121101, the
+  abstract's "estimated standard error"; the paper's text was not read). VLBI measures γ, the factor in (1 + γ)/2 × 4GM/(c² b), so the run goes beside it
   through its own γ: 2(δ − δ₂)/δ₁ − 1 = 1 − 2.9 × 10⁻¹⁰ (an estimate computed in floats), with δ₁ and δ₂ the first- and second-order terms
   at the same radius. The run is 0.4σ above; Soldner's γ is 0, 2222σ below. The same comparison as
   a deflection at R_sun: (1 + γ)/2 × 1.751190 + 0.000011 = 1.75105 ± 0.00039 arcseconds, and the

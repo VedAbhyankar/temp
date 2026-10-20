@@ -6,10 +6,14 @@ Units: arcseconds, at an impact parameter of the Sun's radius. Conventions: docs
   DOI 10.1098/rsta.1920.0009, read on the printed page (a JSTOR scan, 2026-10-18): section 39, p. 331,
   Sobral's 4-inch lens 1.98 "with a probable error of about ± 0.12", Príncipe 1.61, "the probable error is
   about ± 0.30". Both are probable errors, converted to standard uncertainties by σ = PE/0.6745 (DATA.md).
-- VLBI: γ = 0.99983 ± 0.00045, from Lambert and Le Poncin-Lafitte, A&A 499, 331 (2009), DOI
-  10.1051/0004-6361/200911714 (Crossref gives the title, volume and pages 331-335; the value was not
-  read in the text: unverified). VLBI measures γ, dimensionless, so the row is γ itself and the run is
-  set beside it through its own γ (docs/tier_notes/tier15c.md); no radius enters the comparison.
+- VLBI: γ = 0.99983 ± 0.00045, from Shapiro, Davis, Lebach and Gregory, Phys. Rev. Lett. 92, 121101 (2004),
+  DOI 10.1103/PhysRevLett.92.121101, abstract read on the APS page on 2026-10-21: "we obtained
+  γ=0.99983±0.00045 (estimated standard error)", so the ± is one standard uncertainty. The paper's text is
+  behind a subscription and was not read. An earlier record credited this figure to Lambert and Le Poncin-
+  Lafitte (A&A 499, 331, 2009), whose accepted text does not contain it; Lambert quotes Shapiro's value there
+  as 0.99983 ± 0.00026 (statistical), a different σ, not used here. VLBI measures γ, dimensionless, so the row
+  is γ itself and the run is set beside it through its own γ (docs/tier_notes/tier15c.md); no radius enters
+  the comparison.
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS
@@ -22,11 +26,12 @@ DYSON_1920 = Source(
     "1.61, probable error about 0.30; the Sobral astrographic plates 0.93, given little weight",
     url="https://doi.org/10.1098/rsta.1920.0009",
 )
-LAMBERT_2009 = Source(
-    "A. Lambert and F. Le Poncin-Lafitte, 'Determining the relativistic parameter γ using very long "
-    "baseline interferometry', A&A 499, 331-335 (2009)",
-    where="γ = 0.99983 ± 0.00045, as the brief gives it; the number is not yet read in the paper's text",
-    url="https://doi.org/10.1051/0004-6361/200911714",
+SHAPIRO_2004 = Source(
+    "S. S. Shapiro, J. L. Davis, D. E. Lebach and J. S. Gregory, 'Measurement of the solar gravitational "
+    "deflection of radio waves using geodetic very-long-baseline interferometry data, 1979-1999', "
+    "Phys. Rev. Lett. 92, 121101 (2004)",
+    where="abstract: γ = 0.99983 ± 0.00045 (estimated standard error); the text is not read",
+    url="https://doi.org/10.1103/PhysRevLett.92.121101",
 )
 
 SOBRAL_1919 = "Sobral's deflection, 1919 eclipse"
@@ -44,8 +49,9 @@ SUN_BENDS_LIGHT_DATA = Dataset(
         measured(PRINCIPE_1919, "1.61", "0.30", DIMENSIONLESS, DYSON_1920, kind="probable",
                  note="Arcseconds; Príncipe's plates, the weaker of the two. The ± is a probable error "
                  "(p. 331), so σ = 0.30/0.6745 = 0.445."),  # fmt: skip
-        measured(VLBI_GAMMA, "0.99983", "0.00045", DIMENSIONLESS, LAMBERT_2009,
-                 note="Dimensionless: γ from VLBI delays, 1 in general relativity, 0 for Soldner (A0.40)."),  # fmt: skip
+        measured(VLBI_GAMMA, "0.99983", "0.00045", DIMENSIONLESS, SHAPIRO_2004,
+                 note="Dimensionless: γ from VLBI delays, 1 in general relativity, 0 for Soldner (A0.40). "
+                 "The abstract's 'estimated standard error' is taken as one standard uncertainty."),  # fmt: skip
     ],
-    note="Dyson, Eddington and Davidson (1920) for 1919; Lambert and Le Poncin-Lafitte (2009) for VLBI.",
+    note="Dyson, Eddington and Davidson (1920) for 1919; Shapiro, Davis, Lebach and Gregory (2004) for VLBI.",
 )
