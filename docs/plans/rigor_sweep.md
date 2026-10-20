@@ -222,3 +222,8 @@ Taken by the rear lane in the window's order, each a sprint of its own:
 - Tier 17d.3: the octet's model error takes Λ_χ = 1.2 GeV as a labelled estimate with no source read, short of
   docs/DATA.md's sourced-estimate rule (the review of 17d.3, 2026-10-20). Read a source for the chiral scale, or
   derive the error from the octet's own SU(3)-breaking parameter.
+- Tier 13a.3 (the Poiseuille channel): the outflow corrector places the Dirichlet ghost a full place from the cell
+  centre where it sits half a place away, leaving a divergence (0.026 per second at Re 5 in the cylinder's run).
+  Fixed in 13a.5's cylinder; the channel needs the same fix in a logged re-opening of 13a.3, its figures rerun.
+- Tier 17a: the record CASIMIR holds no force points from Lamoreaux 1997, so 17a.2's sphere–plate force has no
+  measurement beside it; read the paper's figure or table and enter the points with their σ and his ± convention.
