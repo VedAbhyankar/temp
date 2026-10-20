@@ -134,3 +134,88 @@ The topological charge is an integer at every sample. It is not zero at most sam
 - The continuum passage $a \to 0$ is named as A17c.5: its criterion is the large-beta expansion, its model error the omitted $O(1/\beta^2)$ term. The passage itself is not computed in this slice.
 - The Schwinger model, its mass gap and fermions are the next sprint (slice 20's second half). Not built here.
 - The standard errors are statistical, from the integrated autocorrelation time of 20 000 sweeps. The Metropolis step width $\varepsilon$ was set per coupling; the acceptances were 0.71 to 0.78.
+
+## The Higgs slice (17c.8 to 17c.12)
+
+A unit-length complex scalar $\phi_x = e^{i\varphi_x}$ sits on each site of the torus, and the links of the gauge field are the angles of the previous section. This is the London limit: the modulus is frozen at $\rho = 1$, and the potential's minimum on the circle $|\phi| = v = 1$ lies away from zero. The module is `engine/tier17c_lattice/higgs.py`; the assumptions are A17c.8 to A17c.12; the runs are `tools/higgs_runs.py`.
+
+### The action, derived
+
+The Euclidean continuum action in two dimensions is
+
+$$
+S = \int d^2x \left[ \frac{1}{4e^2} F_{\mu\nu} F_{\mu\nu} + \frac{K}{2} |D_\mu \phi|^2 \right], \qquad D_\mu = \partial_\mu - i A_\mu,
+$$
+
+with $|\phi| = 1$ frozen. On the lattice, $U_\mu(x) = e^{i\theta_\mu(x)}$. For unit $\phi$, $|U\phi_{x+\mu} - \phi_x|^2 = 2 - 2\operatorname{Re}(\phi_x^* U \phi_{x+\mu})$, and $a^2|D_\mu\phi|^2$ is that difference over $a^2$, so the kinetic term is $\frac{K}{2}\sum_{x,\mu}(2 - 2\operatorname{Re}(\cdots))$. The Maxwell term gives Wilson's plaquette action: with $F_{01} = P/a^2$ for the plaquette angle $P$, the term $\frac{1}{2e^2}F_{01}^2 a^2$ per site is $\frac{1}{e^2a^2}(1 - \cos P)$. The lattice action of the module is therefore
+
+$$
+S = \beta \sum_x (1 - \cos P(x)) - \kappa \sum_{x,\mu} \cos\big(\theta_\mu(x) + \varphi_{x+\mu} - \varphi_x\big), \qquad \beta = \frac{1}{e^2 a^2}, \quad \kappa = K.
+$$
+
+The map: in two dimensions $K$ is dimensionless, so $\kappa$ does not depend on $a$, and only $\beta$ grows as $a \to 0$ (A17c.12). The Boltzmann weight is $e^{-S}$, so $\kappa > 0$ favours alignment of neighbouring scalars along a link.
+
+### Gauge covariance
+
+The gauge function $\alpha(x)$ acts as $\varphi_x \to \varphi_x + \alpha(x)$ and $\theta_\mu(x) \to \theta_\mu(x) + \alpha(x) - \alpha(x+\mu)$, the convention of u1_lattice. The hop's angle $\theta_\mu(x) + \varphi_{x+\mu} - \varphi_x$ is unchanged, since the $\alpha$ terms cancel, so the action is invariant in exact arithmetic. The check on an 8 by 8 configuration (seed 5) moves every link and scalar, by up to 5.8 and 5.5 rad, and the test on a 4 by 4 one holds the action to $10^{-12}$ per site. The printed change is zero to the last bit of the sum: each plaquette's cosine moves by up to $2 \times 10^{-15}$, below the spacing of the sum (about $1.4 \times 10^{-14}$ at 93.3).
+
+### Elitzur's zero
+
+Elitzur's theorem says that a gauge-variant local operator has zero expectation value in a lattice gauge theory: the gauge symmetry is local and cannot break. Here $\langle \operatorname{Re}\phi_x\rangle$ is gauge variant. Its exact content in the code is the orbit average: a constant gauge angle $\gamma$ leaves every link unchanged and moves every scalar, so the copies of a configuration have one action, and the average of $\cos(\varphi_x + \gamma)$ over eight equally spaced $\gamma$ is $3.4 \times 10^{-17}$ (`elitzur_orbit_mean`).
+
+The ensemble is a second matter. The constant mode of the scalar, which is the gauge direction of a constant $\alpha$, is expected to move under single flips only slowly, as a random walk on the circle, so the chain may take a long time to sample its whole orbit. The run's option `orbit_moves` adds a random constant angle after each sweep; it is accepted with certainty, and it leaves every gauge-invariant observable unchanged. At $\kappa = 1.5$ on the 8 by 8 torus, after 1000 settling and 6000 samples:
+
+| Chain | $\langle \operatorname{Re}\phi\rangle$ | standard error | separation from zero | $\langle \operatorname{Re}\phi^* U\phi\rangle$ |
+|---|---|---|---|---|
+| single flips only | $-0.0044$ | $0.0065$ | 0.7 | $0.6941 \pm 0.0017$ |
+| with orbit moves | $-0.0000$ | $0.0012$ | 0.0 | $0.6920 \pm 0.0020$ |
+
+Both chains agree with zero, and the orbit moves cut the error on the one-point function by a factor of five. The gauge-invariant link is nonzero in both, at about 0.69. Without the orbit moves the single-flip chain had 1.7 standard errors from zero on a 6 by 6 torus at a different seed, so the orbit moves are the reason the zero is shown with a small error and not a different physical statement.
+
+The unitary gauge, $\varphi_x = 0$ everywhere, is a gauge fixing. In it $\operatorname{Re}\phi_x = 1$, and the action is the same. A value of $\operatorname{Re}\phi_x$ in that gauge is not a physical result.
+
+### The screening length
+
+The gauge-invariant correlator of the Wilson line $W$ along the direction 0, with the scalar at both ends, is
+
+$$
+C(r) = \Big\langle \operatorname{Re}\big(\phi_x^*\, U_0(x) \cdots U_0(x + (r-1)e_0)\, \phi_{x+re_0}\big)\Big\rangle,
+$$
+
+averaged over the sites $x$. At $\kappa = 0$ it is zero within its errors, as the trigger test requires. Where $C(r)$ is three standard errors above zero, its logarithm is fitted to a line in $r$ by weighted least squares, with weights $(C/\text{error})^{-2}$ on $\ln C$; the covariance between distances is not used, and the pure exponential form is assumed. The fit's slope gives $\xi$, the screening length in sites. The table is the 8 by 8 torus at $\beta = 1$, from the seeds fixed in `tools/higgs_runs.py`; the errors are statistical, from the autocorrelation of each series.
+
+| $\kappa$ | $C(1)$ | $C(2)$ | $C(3)$ | $C(4)$ | $\xi$ (sites) | error | $\sqrt{\kappa/\beta}$ | passage criterion |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 0.0008 (0.0026) | $-0.0016$ (0.0020) | 0.0023 (0.0019) | 0.0006 (0.0017) | none: no distance above three standard errors | - | 0 | - |
+| 0.25 | 0.1235 (0.0025) | 0.0179 (0.0023) | 0.0026 (0.0020) | 0.0003 (0.0019) | 0.518 | 0.035 | 0.500 | not met |
+| 0.5 | 0.2538 (0.0025) | 0.0653 (0.0024) | 0.0160 (0.0022) | 0.0023 (0.0020) | 0.733 | 0.018 | 0.707 | not met |
+| 1.0 | 0.5112 (0.0027) | 0.2735 (0.0037) | 0.1485 (0.0036) | 0.0799 (0.0033) | 1.612 | 0.021 | 1.000 | not met |
+| 1.5 | 0.6940 (0.0018) | 0.4970 (0.0031) | 0.3586 (0.0038) | 0.2587 (0.0040) | 3.026 | 0.032 | 1.225 | not met |
+| 2.0 | 0.7838 (0.0013) | 0.6269 (0.0025) | 0.5026 (0.0034) | 0.4030 (0.0040) | 4.499 | 0.046 | 1.414 | not met |
+| 3.0 | 0.8606 (0.0006) | 0.7487 (0.0012) | 0.6534 (0.0017) | 0.5708 (0.0022) | 7.261 | 0.046 | 1.732 | not met |
+
+The screening length grows with $\kappa$: from 0.52 sites at $\kappa = 0.25$ to 7.3 at $\kappa = 3$, a crossover in the hopping on this torus. At $\kappa = 0.25$ and $\kappa = 0.5$ only two distances passed the three-sigma cut, so their fits are through two points, with no residual to test the form. The slow test of the suite (8 by 8, $\kappa = 0.5$ against $\kappa = 2$) checks that the $\xi$ difference exceeds its combined error.
+
+The tree-level line of the module's docstring, $m_\gamma a = \sqrt{\kappa/\beta}$, rises with $\kappa$, while the measured $1/\xi$ falls from 1.9 to 0.14 over the same range. The two trends are opposite. The tree-level value is a leading order at $\beta = 1$, where $e^2 = 1/\beta = 1$ is not small, and its loop corrections are the model error. The run does not resolve the disagreement, and this slice does not identify $\xi$ with a photon mass.
+
+### The passage to zero spacing (A17c.12)
+
+The passage $a \to 0$ at fixed physical correlation length is named with its criterion: a correlation length of at least 3 sites and a torus side of at least 4 correlation lengths. Both thresholds are choices of this slice, with no source. No coupling measured reaches the criterion on the 8 by 8 torus: the side is 8 sites, and four correlation lengths exceed 8 sites already at $\xi = 2$. The model error of the passage, the lattice artefact of order $a^2$, is not computed. No continuum value is given.
+
+### Literature for this slice
+
+- Wilson, K. G. (1974), "Confinement of quarks", Phys. Rev. D 10, 2445: the plaquette action. Not opened for this slice; it is cited in u1_lattice from the earlier sprint.
+- Fradkin, E. and Shenker, S. H. (1979), "Phase diagrams of lattice gauge theories with Higgs fields", Phys. Rev. D 19, 3682: the phase diagram of the lattice Higgs model, which this slice's scan does not reproduce. To read (docs/sources/TO_READ.md).
+- Elitzur, S. (1975), "Impossibility of spontaneously breaking local symmetries", Phys. Rev. D 12, 3978: the zero of the gauge-variant one-point function. To read (docs/sources/TO_READ.md).
+- Mermin, N. D. and Wagner, H. (1966), "Absence of ferromagnetism or antiferromagnetism in one- or two-dimensional isotropic Heisenberg models", Phys. Rev. Lett. 17, 1133: no spontaneous breaking of a continuous global symmetry in two dimensions at finite temperature. Its citation is from memory; to read (docs/sources/TO_READ.md).
+- Schwinger, J. (1962): the mass of the two-dimensional U(1) gauge field without matter, $e/\sqrt\pi$, is the next sprint's subject; to read.
+
+### Limits
+
+- Two dimensions: no spontaneous breaking of the global U(1) at finite temperature (Mermin and Wagner) and none of the local gauge symmetry (Elitzur). The run shows a crossover in $\kappa$ with a screening length on one torus. It does not show a transition, and it does not show a Higgs phase.
+- Instantons: the topological charge $Q$ of u1_lattice is an integer in these samples, and the runs do not separate its sectors. The screening lengths include their contribution.
+- The fit assumes a pure exponential. The fit's errors are statistical; the covariance between distances and the form's systematic error are not in them, and the 2-point fits at small $\kappa$ have none.
+- The London limit only: the modulus is frozen at 1, and no radial mode is sampled.
+- Finite size: the side criterion of A17c.12 (side at least 4 correlation lengths) holds on the 8 by 8 torus only for $\xi$ of 2 sites or less; the 4 by 4 and 6 by 6 runs of the tests are short.
+- The Metropolis widths were set by hand (1.2 for the links, 0.9 for the scalars). The acceptances of the 8 by 8 chains, measured over 1000 sweeps (seed 8, orbit moves on): links 0.77, 0.66 and 0.56 and scalars 0.87, 0.65 and 0.51 at $\kappa$ = 0.5, 1.5 and 3.
+- Reproduce the tables with `python tools/higgs_runs.py` (6000 sweeps after 1000 settling, the seeds fixed). `--quick` gives a shorter look that is not for the notes.
