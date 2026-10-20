@@ -62,20 +62,29 @@ def test_faradays_galvanometer_pulses_one_way_at_make_and_the_other_at_break():
     assert current(scene, "Battery's coil") == pytest.approx(0.2082, abs=2e-4)
 
 
-def test_one_magnet_leaves_the_pipe_at_26_04_s_beside_levin_s_22_9_s_undecided():
+def test_one_magnet_of_levin_s_measured_393_mt_leaves_the_pipe_at_19_04_s_beside_his_22_9_s_undecided():
+    from simulation.presets.tier11b import stack_moment
+
+    # Levin's eq. (12) times h: p = 2 pi B r^2 sqrt(h^2 + r^2)/mu0 with B = 393 mT, r = h = 6.35 mm
+    assert stack_moment(1).value == pytest.approx(0.71154, abs=1e-5)
     scene = scene_of("COPPER_PIPE_BRAKE")
     assert scene.stopped
-    assert scene.time.value == pytest.approx(26.04, abs=0.01)
+    assert scene.time.value == pytest.approx(19.04, abs=0.01)
     (theory, prediction, measurement), = presets.find_preset("COPPER_PIPE_BRAKE").evidence(scene)
     assert measurement.sigma is None  # Levin's 22.9 s is a statement: no verdict (A0.40)
-    assert prediction.value == pytest.approx(26.04, abs=0.01)
+    assert prediction.value == pytest.approx(19.04, abs=0.01)
 
 
-def test_the_point_dipole_s_stacks_take_one_two_and_three_times_as_long():
+def test_the_point_dipole_s_stacks_take_nearly_two_and_three_times_as_long():
+    from simulation.presets.tier11b import stack_moment
+
     scene = scene_of("COPPER_PIPE_STACKS")
     rows = presets.find_preset("COPPER_PIPE_STACKS").evidence(scene)
     times = [prediction.value for _, prediction, _ in rows]
-    assert times[1] / times[0] == pytest.approx(2.0, rel=1e-4) and times[2] / times[0] == pytest.approx(3.0, rel=1e-4)
+    # the time goes as p^2/M: each stack's moment from its own measured face field, its mass n times one's
+    for n in (2, 3):
+        expected = (stack_moment(n).value / stack_moment(1).value) ** 2 / n
+        assert times[n - 1] / times[0] == pytest.approx(expected, rel=1e-3)
     measured = [measurement.value.value for _, _, measurement in rows]
     assert measured == [22.9, 26.7, 23.7]  # Levin's times barely move: the point dipole breaks down for a stack
 

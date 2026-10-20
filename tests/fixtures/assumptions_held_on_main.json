@@ -1230,6 +1230,30 @@
 "a free scalar field on a 1+1 lattice"
 ],
 [
+"A17a.2",
+17,
+"engine",
+"a field of non-negative mass m, with its Poisson sums over K_1"
+],
+[
+"A17a.3",
+17,
+"engine",
+"Dirichlet or periodic ends, with at least one site (two when periodic)"
+],
+[
+"A17a.4",
+17,
+"engine",
+"the sphere beside a plate, by the proximity-force approximation, with d below R"
+],
+[
+"A17a.5",
+17,
+"engine",
+"the chain's passage to the continuum, with the spacing below the Compton wavelength"
+],
+[
 "A17b.1",
 "17b",
 "engine",
@@ -2790,6 +2814,48 @@
 "The strong blast: a point release whose shock is far stronger than the gas's pressure"
 ],
 [
+"A13a.5.1",
+13,
+"engine",
+"A solid cylinder is a staircase of masked cells, with no slip at its surface by ghost cells"
+],
+[
+"A13a.5.2",
+13,
+"engine",
+"The drag is the momentum balance on a control box around the cylinder, with C_D = F / (1/2 U^2 D)"
+],
+[
+"A13a.5.3",
+13,
+"engine",
+"Lamb's formula gives the drag of a cylinder in an unbounded flow at low Reynolds number, with gamma computed"
+],
+[
+"A13a.5.4",
+13,
+"engine",
+"A step past the cylinder is refused above the explicit diffusion bound h^2 / (4 nu)"
+],
+[
+"A13a.5.5",
+13,
+"engine",
+"The pressure solve on the masked cells is conjugate gradient, to the residual tolerance"
+],
+[
+"A13a.5.6",
+13,
+"engine",
+"The grid limit of the body's drag: Richardson's estimate from two grids, the order assumed"
+],
+[
+"A13a.5.7",
+13,
+"engine",
+"The blockage's extrapolation to zero is a polynomial through the sweep's points: a labelled illustration that tests nothing"
+],
+[
 "A13.1",
 13,
 "engine",
@@ -3006,6 +3072,30 @@
 "A transform's length is a power of two"
 ],
 [
+"A14a.13",
+"14a",
+"engine",
+"The Scene's wave function steps on the scene's clock, whole steps only"
+],
+[
+"A14a.14",
+"14a",
+"engine",
+"The momentum view is the grid's discrete transform, held below the Nyquist momentum"
+],
+[
+"A14a.15",
+"14a",
+"engine",
+"A named potential is sampled at the grid's points, and its edges are refused unless they are in order"
+],
+[
+"A14a.16",
+"14a",
+"engine",
+"The grid's equation is the discrete one: its dispersion, its barrier and its packet, each computed on the grid"
+],
+[
 "A14b.1",
 "14b",
 "engine",
@@ -3106,6 +3196,24 @@
 "14b",
 "engine",
 "The spin is the model error of the normal effect: g_s = 2 (1 + a_e), its anomaly stated in the weak-field limit"
+],
+[
+"A14b.18",
+"14b",
+"engine",
+"Helium's trial state is the product of two 1s orbitals of one exponent, with a point nucleus; the omitted correlation is the model error"
+],
+[
+"A14b.19",
+"14b",
+"engine",
+"The exponent and the nuclear charge are positive numbers"
+],
+[
+"A14b.20",
+"14b",
+"engine",
+"The repulsion integral's sums stand for the integral: the criterion is the step over the scale, and the Richardson estimate is the model error"
 ],
 [
 "A14c.1",
@@ -3240,6 +3348,12 @@
 "The path integral's truncation is proven from a curvature bound, or else estimated"
 ],
 [
+"A15a.5",
+"15a",
+"engine",
+"A clock in the planet's weak field advances by the excess rate, with the step's declared error"
+],
+[
 "A15b.1",
 "15b",
 "engine",
@@ -3324,6 +3438,12 @@
 "The leading-order chirp: the quadrupole sweep, while v/c is small"
 ],
 [
+"A15d.4",
+"15d",
+"engine",
+"The 1PN frequency track and its waveform, refused past each order's limit (A15d.3's 10 % criterion)"
+],
+[
 "A16a.1",
 "16a",
 "engine",
@@ -3390,6 +3510,30 @@
 "Equilibrium sampling of finite lattices, with Metropolis detailed balance"
 ],
 [
+"A17c.2",
+"17c",
+"engine",
+"U(1) links are angles, and Wilson's action is gauge invariant to rounding"
+],
+[
+"A17c.3",
+"17c",
+"engine",
+"The mean plaquette of a finite torus is the exact form, and I_1/I_0 is its limit"
+],
+[
+"A17c.4",
+"17c",
+"engine",
+"Bessel functions by their power series, cut with a bounded tail"
+],
+[
+"A17c.5",
+"17c",
+"engine",
+"The lattice spacing to zero: the infinite-lattice plaquette at large beta"
+],
+[
 "A17d.1",
 "17d",
 "engine",
@@ -3412,6 +3556,24 @@
 "17d",
 "engine",
 "The inputs: Daya Bay's rate-only sin²2θ₁₃ in a three-neutrino framework, and vacuum propagation"
+],
+[
+"A17d.11",
+"17d",
+"engine",
+"The CKM matrix is unitary at tree level: the standard parametrisation as an operator, its first row against unity"
+],
+[
+"A17d.12",
+"17d",
+"engine",
+"The baryon octet's Gell-Mann–Okubo relation holds to first order in SU(3) breaking, its residual and model error labelled"
+],
+[
+"A17d.13",
+"17d",
+"engine",
+"One-loop α_s through the quark thresholds at the MS-bar masses, with the two-loop difference as its model error"
 ],
 [
 "A18.1",

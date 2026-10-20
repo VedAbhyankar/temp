@@ -20,7 +20,7 @@ Test: `tests/test_tier17a_fields.py`. It builds the modes with Tier 9's `chain.n
 
 In. A free scalar field of one spatial dimension on a lattice of $N$ sites with spacing $a$, Dirichlet ends ($u = 0$ at the sites 0 and $N + 1$), its normal modes, the vacuum energy, the Euler–Maclaurin split of that energy, the Casimir energy in 1+1 dimensions, its force, and the 3D parallel plates' energy and pressure as the same mode sum in three dimensions.
 
-Out. Interactions; a massive field; periodic or mixed ends; the 3D sphere–plate geometry, stated here only through its proximity-force approximation and summed nowhere; a comparison of this tier's own with a measured Casimir force (Lamoreaux 1997 is quoted with its own summary only).
+Out. Interactions; mixed ends; the 3D sphere–plate geometry beyond its proximity-force approximation (slice 24 below); a comparison of this tier's own with a measured Casimir force (Lamoreaux 1997 is quoted with its own summary only).
 
 ## Assumptions
 
@@ -190,3 +190,75 @@ Every source is listed with what was checked.
 - The Literature Map in the specification has no entry for the Casimir effect; the Tier 17a row of `docs/plans/tier15_onward.md` names Lamoreaux 1997 as the data.
 
 The 3D measurement's data points, and the theory set beside them in standard uncertainties, belong to a later tier: $\delta = 0.01 \pm 0.05$ is the paper's summary, and its fit, its electrostatic subtraction and the erratum's radius have to be read and redone before a comparison of this tier's own.
+
+## Slice 24: a massive field, periodic ends, and the sphere–plate sum
+
+Trigger, in this tier's vocabulary: the field is massless with Dirichlet ends, so its Casimir energy is $-\pi\hbar c/(24L)$ and no other. Three things have no code: the same field with a mass $m$, whose energy depends on $mL$; the chain with periodic ends, whose energy is $-\pi\hbar c/(6L)$; and Lamoreaux's sphere beside a plate. The tests are in `tests/test_tier17a_massive_and_plates.py` (failing, then passing) and `tests/test_tier17a_massive.py`. Code: `engine/tier17a_fields/massive.py`, `bessel.py`, `sphere_plate.py`. Assumptions A17a.2 to A17a.5 are registered. A17a.1 names its two relaxations (a mass by A17a.2, periodic ends by A17a.3), and its closed forms stand at $m = 0$.
+
+Notation: $\Omega = mc^2/\hbar$ (rad/s), $\mu = mc/\hbar = \Omega/c$ (the inverse Compton wavelength, 1/m), $\kappa = 2c/a$.
+
+### The lattice
+
+A Klein–Gordon field on $N$ sites has $\omega^2 = \Omega^2 + \kappa^2\sin^2(ka/2)$. With Dirichlet ends ($L = (N+1)a$), $ka/2 = n\pi/(2M)$, $M = N + 1$, $n = 1, \dots, N$. With periodic ends ($L = Na$), $ka/2 = n\pi/N$, $n = 0, \dots, N - 1$, and the zero mode is $\omega_0 = \Omega$. At $\Omega = 0$ these are 17a's modes.
+
+The regulated sum is 17a's: $E = \tfrac12\hbar\sum\omega_n$, with bulk $\tfrac12\hbar I$, $I = \int G$ over the chain, where $G(x) = \sqrt{\Omega^2 + \kappa^2\sin^2(\theta x)}$ and $\theta = \pi/(2M)$ or $\pi/N$. The surface is $-\tfrac14\hbar(G(0) + G(M))$ for Dirichlet ends and $0$ for periodic ends. The Casimir energy is $E - \text{bulk} - \text{surface}$. At $\Omega = 0$ the Dirichlet bulk is $2\hbar cL/(\pi a^2)$ and the surface is $-\hbar c/(2a)$: 17a's two terms.
+
+Why the sum is regulated this way. $G$ is analytic on the real axis, and its odd derivatives vanish at the Dirichlet ends (it is even about $x = 0$ and about $x = M$). So the Euler–Maclaurin corrections are exponentially small, and the remainder is the Poisson sum of the continuum below. The strip of analyticity of $G$ has half-width $\mu L/\pi$ (Dirichlet) or $\mu L/(2\pi)$ (periodic), set by the nearest singularity at $\sin^2(\theta x) = -\Omega^2/\kappa^2$. The bulk integral $I$ is taken on a grid of $q$ points per site, with error of order $e^{-2\mu L q}$ (periodic: $e^{-\mu L q}$) times the bulk. At a fixed $q$ that is $O(1)$ of the bulk for small $\mu L$, so `refinement` takes $q \ge \max(32, 40/(\mu L))$. This was a defect found while testing this slice, and it is fixed in its own commit.
+
+### The continuum: Poisson sums with K_1
+
+Poisson summation of the lattice sum, with $\int_{-\infty}^{\infty}\cos(bk)\sqrt{k^2 + \mu^2}\,dk = -2\mu K_1(\mu|b|)/|b|$ (Gradshteyn and Ryzhik 3.771.2, unread for this tier), gives the $L$-dependent parts in closed form:
+
+$$E_D(L, m) = -\frac{\hbar c\,\mu}{2\pi}\sum_{p \ge 1}\frac{K_1(2p\mu L)}{p}, \qquad E_P(L, m) = -\frac{\hbar c\,\mu}{\pi}\sum_{p \ge 1}\frac{K_1(p\mu L)}{p}.$$
+
+$K_1$ is evaluated as $K_1(x) = \int_0^\infty e^{-x\cosh t}\cosh t\,dt$ by the trapezoidal rule with step $0.1$ (`bessel.k1`). Its discretisation error is below $10^{-30}$ relative for $10^{-6} \le x \le 28$, an estimate from the strip $|\mathrm{Im}\,t| < \pi/2$ (Trefethen and Weideman 2014, unread). At larger $x$ the integrand is close to a Gaussian of width $1/\sqrt{x}$, and a fixed step loses accuracy: $2\times10^{-9}$ relative at $x = 100$, $10^{-2}$ at $x = 400$. Above $x = 28$ the step is $0.1\sqrt{28/x}$, which holds the Gaussian estimate $2e^{-2\pi^2/(xh^2)}$ below $10^{-30}$. The binary64 rounding of a sum of $n$ terms is of order $n u$, with $u = 2^{-53}$.
+
+### The massless limit, and the mass's linear term
+
+With the Mellin transform $M(s) = \int_0^\infty x^{s-1}K_1(x)\,dx = 2^{s-2}\Gamma(\tfrac{s-1}{2})\Gamma(\tfrac{s+1}{2})$ (Abramowitz and Stegun 1964, section 9.6, unread), the series is $\sum_p K_1(pz)/p = \frac{1}{2\pi i}\int z^{-s}\zeta(1+s)M(s)\,ds$. Its poles on the right of the contour give, with $\zeta(1 + s) \sim 1/s$ at $s = 0$ and $\Gamma(\tfrac{s-1}{2}) \sim 2/(s-1)$ at $s = 1$:
+
+$$\sum_{p\ge1}\frac{K_1(pz)}{p} = \frac{\zeta(2)}{z} + M(0) + O(z\ln z) = \frac{\pi^2}{6z} - \frac{\pi}{2} + O(z\ln z).$$
+
+So $E_D = -\pi\hbar c/(24L) + mc^2/4 + O(\mu^2L\ln\mu L)$ and $E_P = -\pi\hbar c/(6L) + mc^2/2 + O(\mu^2L\ln\mu L)$. The massless values are 17a's Dirichlet result and the periodic $-\pi\hbar c/(6L)$, both derived here. The linear terms are $L$-independent and do not enter the force. For periodic ends, $mc^2/2$ is the zero mode's $\tfrac12\hbar\Omega$. For Dirichlet ends, $mc^2/4$ is the mass part of the lattice surface. So the periodic Casimir energy keeps its zero mode at small $\mu L$, and the Dirichlet one has none.
+
+At large $\mu L$ the Dirichlet energy falls as $e^{-2\mu L}$, the image path of length $2L$ between the two ends. The periodic energy falls as $e^{-\mu L}$, the winding path of length $L$ around the circle. The two-term series $K_1(z) \sim \sqrt{\pi/2z}\,e^{-z}(1 + 3/(8z) - 15/(128z^2))$ gives `dirichlet_tail_asymptote`.
+
+### The continuum passage (A17a.5)
+
+Criterion: $a/L \ll 1$ and $a\mu < 1$, so the spacing is below the Compton wavelength $1/\mu$. Error: of order $(a/L)^2 + (a\mu)^2$, the order of the dispersion's relative error. Exactly, with $x = ka/2$, $0 \le 1 - (\sin x/x)^2 \le x^2/3$ on $0 < x \le \pi/2$, so $0 \le (\omega_c^2 - \omega_{\text{lat}}^2)/\omega_c^2 \le (ka)^2/12$ (`dispersion_error_bound`). At $m = 0$ with Dirichlet ends, the coefficient of $(a/L)^2$ is $\pi^2/240$ (17a's $\theta^2/60$).
+
+### The sphere beside a plate (A17a.4)
+
+Proximity-force approximation (Derjaguin 1934, unread): $U(d) = 2\pi R\int_d^\infty E(h)\,dh$ and $F = -dU/dd = 2\pi R\,E(d)$. The electromagnetic plates have $E(h) = -\pi^2\hbar c/(720 h^3)$ per area, checked above against the two polarisations of the scalar's $-\pi^2\hbar c/(1440h^3)$. So
+
+$$U(d) = -\frac{\pi^3\hbar c R}{720\,d^2}, \qquad F(d) = -\frac{\pi^3\hbar c R}{360\,d^3},$$
+
+attractive. The expansion is in $d/R$. Its first correction is of relative order $d/R$, and only that order is stated, since its coefficient is unread for this tier. Refused where $d \ge R$.
+
+### Numbers read from the runs
+
+Each figure comes from `engine/tier17a_fields` as it stands at this commit. Masses are set by $\mu L$ at $L = 1$ m, or at $L = 201$ m where noted.
+
+| Check | Value |
+|---|---|
+| Dirichlet continuum, $(E - mc^2/4)/(-\pi\hbar c/24L) - 1$, $\mu L = 10^{-3}$ | $+5.3\times10^{-6}$ |
+| Periodic continuum, $(E - mc^2/2)/(-\pi\hbar c/6L) - 1$, $\mu L = 10^{-3}$ | $+1.4\times10^{-6}$ |
+| Dirichlet lattice ($N = 200$, $a = 1$ m, $L = 201$ m), linear term removed, against 17a's closed form at $\mu L = 10^{-3}$ | $+5.2\times10^{-6}$ |
+| Dirichlet lattice against continuum at $\mu L = 1$, $N = 50, 100, 200, 400$ | $1.02, 0.26, 0.066, 0.017 \times 10^{-4}$; ratios $3.92, 3.96, 3.96$ |
+| Periodic lattice against continuum at $\mu L = 1$, $N = 50, 100, 200, 400$ | $1.71, 0.43, 0.11, 0.027 \times 10^{-4}$; ratios $4.00, 4.00, 4.01$ |
+| Dirichlet tail at $\mu L = 5$, against the two-term series | $+1.0\times10^{-4}$, the size of the next term |
+| $K_1(1)$, trapezoid at steps $0.1$ and $0.05$ | agree to $1.3\times10^{-15}$ |
+| PFA force, $R = 0.113$ m, $d = 0.6\ \mu$m | $F = -1.4245$ nN; $U = -4.27\times10^{-16}$ J |
+| PFA model order, $d/R$ | $5.3\times10^{-6}$ |
+| Plates' $E/A$ at $d = 1\ \mu$m | $-4.3338\times10^{-10}$ J/m$^2$, agreeing with the figure above |
+
+### Lamoreaux 1997 against the PFA: not compared
+
+The record `CASIMIR` (`simulation/datasets/casimir.py`) holds Lamoreaux's fit $\delta = 0.01 \pm 0.05$ over 216 sweeps, the lens's radius $11.3 \pm 0.1$ cm, and the closest approach $0.6\ \mu$m. It holds no force against separation: the paper's points are in its figure, and the record does not hold them. Its note says the $\pm$ convention is unread. The comparison is therefore left "to read", with two things to read: the force points with their $\sigma$, and the convention. The PFA gives $F = -1.4245$ nN at the closest approach, with model order $5.3\times10^{-6}$. That is far below the 5% that Lamoreaux states, so the PFA's own error does not limit the comparison. The comparison itself is undecided (A0.40).
+
+### Literature
+
+- Lamoreaux, S. K. (1997), Phys. Rev. Lett. 78, 5–8 (read in an open copy; see the record `CASIMIR`).
+- Casimir, H. B. G. (1948), Proc. K. Ned. Akad. Wet. 51, 793 (unread; the plate energy is checked against this tier's derivation).
+- Derjaguin, B. V. (1934), Kolloid-Zeitschrift 69, 155 (unread; the proximity approximation).
+- Gradshteyn, I. S., and Ryzhik, I. M., 3.771.2 (unread). Abramowitz, M., and Stegun, I. A. (1964), sections 9.6 and 9.7 (unread). Trefethen, L. N., and Weideman, J. A. C. (2014), SIAM Review 56, 385 (unread).

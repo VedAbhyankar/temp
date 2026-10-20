@@ -66,6 +66,20 @@ ASSUMPTIONS = (
             f"{_CLOCKS}test_a_falling_clock_lies_within_the_proven_bound_of_its_path_integral",
         ],
     ),
+    Assumption(
+        "A15a.5",
+        "A clock in the planet's weak field advances by the excess rate, with the step's declared error",
+        "In a relativistic scene, each body's clock advances by sqrt(1 + 2 Φ/c^2 - v^2/c^2) - 1/γ beyond Tier 13b's, "
+        "by the trapezoid rule over each step, with the declared error h^3/12 times the bound on the excess's second "
+        "derivative (clocks.excess_curvature), on |Φ|/c^2 <= 10^-2 and v^2/c^2 <= 0.1, refused outside. The bound "
+        "holds for the planet's pull and the given acceleration alone; it is taken at the step's two ends, a labelled "
+        "estimate of its largest value inside the step.",
+        [f"{_PKG}.clocks.rate_excess", f"{_PKG}.clocks.trapezoid_error"],
+        [
+            "tests/test_tier15a_scene.py::test_held_clocks_in_a_relativistic_scene_differ_by_the_weak_field_shift",
+            "tests/test_tier15a_scene.py::test_a_massive_body_falls_with_the_planets_pull_in_a_relativistic_scene",
+        ],
+    ),
 )
 
 TIER = "15a"  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)

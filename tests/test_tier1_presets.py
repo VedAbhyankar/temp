@@ -4,27 +4,27 @@ answers, drawn as a plane (two axes) or a solid (three).
 Each is built by the Scene's public calls alone, runs to its stop with every
 step checked on every axis, and every event it watches is validated where the
 calculator puts it. A ball launched at 20 m/s and 45 degrees tops out at
-1.443075 s, 10.204 m up and 20.408 m along, and lands at 2.886150 s, 40.816 m
+1.4401 s, 10.183 m up and 20.366 m along, and lands at 2.88021 s, 40.732 m
 away. Balls given one upward speed land together whatever their speed along;
 so do a ball rolled off a table and one dropped beside it. At 20 m/s, the
-angles 15 and 75 degrees land 20.408 m away and 30 and 60 degrees 35.348 m
+angles 15 and 75 degrees land 20.366 m away and 30 and 60 degrees 35.275 m
 away, 45 degrees farthest of all. Galileo's semi-parabola from 44.1 m at
-10 m/s lands 30 m out at 3 s. The hunter's dart meets the falling monkey at
-1 s, 5.1 m up. A ball thrown from a 30 m cliff at 15 m/s and 30 degrees tops
-out at 0.76531 s, 32.870 m up, and lands 43.587 m out at 3.35531 s. A kick
-turned 30 degrees round lands at (35.348, 0, 20.408) m, as far from the kicker
+10 m/s lands 29.97 m out at 2.997 s. The hunter's dart meets the falling monkey at
+1 s, 5.09 m up. A ball thrown from a 30 m cliff at 15 m/s and 30 degrees tops
+out at 0.76373 s, 32.864 m up, and lands 43.529 m out at 3.35084 s. A kick
+turned 30 degrees round lands at (35.275, 0, 20.366) m, as far from the kicker
 as the straight one. The boat crosses 100 m of river in 25 s, 75 m downstream,
 moving straight across at 4 m/s as seen from a float; rain falling at 8 m/s,
 seen from a car at 6 m/s, comes at 10 m/s. A probe given 2 m/s^2 sideways
 from 2 s to 7 s reaches 5 m/s sideways at 4.5 s and ends at (120, 75) m.
-Balls let go from the top of a circle 19.6 m tall reach it at 2 s down every
+Balls let go from the top of a circle 19.6 m tall reach it at 1.998 s down every
 chord, each along a straight line. A ball given (-5, -9.8) m/s^2 tops out at
-1.5 s, is farthest along, 10 m, at 2 s, and comes back down 7.5 m out at 3 s.
-A ball thrown at (5, 14.7) m/s reaches a wall 10 m away at 2 s, 9.8 m up and
+1.497 s, is farthest along, 10 m, at 2 s, and comes back down 7.53 m out at 2.994 s.
+A ball thrown at (5, 14.7) m/s reaches a wall 10 m away at 2 s, 9.76 m up and
 already falling. Two ships on opposite courses are level along x at 10 s and
 still 30 m apart, the closest they come. A boat heading upstream at (-3, 4)
 m/s lands straight across in 25 s. A ball thrown straight up from a cart
-doing 2 m/s lands back in it at 2 s, 4 m along, going straight up and down as
+doing 2 m/s lands back in it at 1.996 s, 3.99 m along, going straight up and down as
 the cart sees it. A plane climbing at (0, 3, 40) m/s in a 9 m/s crosswind is
 300 m up at 100 s, at (900, 300, 4000) m, moving at (0, 3, 40) m/s as a balloon
 drifting with the wind sees it. The presets between them cover every kind of
@@ -74,64 +74,64 @@ def at(*values):
 # The calculator's moment for each event, exact or quoted.
 EXPECTED_EVENTS = {
     "LAUNCH_45": [
-        ("Ball reaches v_y = 0 m/s", quoted("1.443075", SECOND)),
-        ("Ball reaches y = 0 m", quoted("2.886150", SECOND)),
+        ("Ball reaches v_y = 0 m/s", quoted("1.4401", SECOND)),
+        ("Ball reaches y = 0 m", quoted("2.88021", SECOND)),
     ],
     "PROJECTILE_IN_COMPONENTS": [
-        ("Ball reaches v_y = 0 m/s", quoted("2.0408", SECOND)),
-        ("Ball reaches y = 0 m", quoted("4.0816", SECOND)),
+        ("Ball reaches v_y = 0 m/s", quoted("2.03661", SECOND)),
+        ("Ball reaches y = 0 m", quoted("4.07323", SECOND)),
     ],
     "SAME_UPWARD_SPEED": [
-        ("Slow ball reaches y = 0 m", decimal("3", SECOND)),
-        ("Fast ball reaches y = 0 m", decimal("3", SECOND)),
+        ("Slow ball reaches y = 0 m", quoted("2.99382", SECOND)),
+        ("Fast ball reaches y = 0 m", quoted("2.99382", SECOND)),
     ],
     "COMPLEMENTARY_ANGLES": [
-        ("15 degrees reaches y = 0 m", quoted("1.0564", SECOND)),
-        ("30 degrees reaches y = 0 m", quoted("2.0408", SECOND)),
-        ("45 degrees reaches y = 0 m", quoted("2.886150", SECOND)),
-        ("60 degrees reaches y = 0 m", quoted("3.5348", SECOND)),
-        ("75 degrees reaches y = 0 m", quoted("3.9426", SECOND)),
+        ("15 degrees reaches y = 0 m", quoted("1.05423", SECOND)),
+        ("30 degrees reaches y = 0 m", quoted("2.03661", SECOND)),
+        ("45 degrees reaches y = 0 m", quoted("2.88021", SECOND)),
+        ("60 degrees reaches y = 0 m", quoted("3.52752", SECOND)),
+        ("75 degrees reaches y = 0 m", quoted("3.93444", SECOND)),
     ],
     "ROLLED_OFF_A_TABLE": [
-        ("Rolled ball reaches y = 0 m", decimal("0.5", SECOND)),
-        ("Dropped ball reaches y = 0 m", decimal("0.5", SECOND)),
+        ("Rolled ball reaches y = 0 m", quoted("0.499485", SECOND)),
+        ("Dropped ball reaches y = 0 m", quoted("0.499485", SECOND)),
     ],
-    "SEMI_PARABOLA": [("Ball reaches y = 0 m", decimal("3", SECOND))],
+    "SEMI_PARABOLA": [("Ball reaches y = 0 m", quoted("2.99691", SECOND))],
     "RIGHT_HAND_WHEEL": [],
     "MIRROR_HELIX": [],
     "LEFT_HANDED_WORLD": [],
-    "FLAT_CROSS_PRODUCT": [("Ball reaches y = 0 m", quoted("1.605768", SECOND))],
+    "FLAT_CROSS_PRODUCT": [("Ball reaches y = 0 m", quoted("1.603096", SECOND))],
     "MONKEY_AND_HUNTER": [("Dart meets Monkey along x", decimal("1", SECOND))],
     "CLIFF_LAUNCH": [
-        ("Ball reaches v_y = 0 m/s", quoted("0.76531", SECOND)),
-        ("Ball reaches y = 0 m", quoted("3.35531", SECOND)),
+        ("Ball reaches v_y = 0 m/s", quoted("0.76373", SECOND)),
+        ("Ball reaches y = 0 m", quoted("3.35084", SECOND)),
     ],
     "KICK_TO_THE_SIDE": [
-        ("Straight kick reaches y = 0 m", quoted("2.886150", SECOND)),
-        ("Kick turned 30 degrees reaches y = 0 m", quoted("2.886150", SECOND)),
+        ("Straight kick reaches y = 0 m", quoted("2.88021", SECOND)),
+        ("Kick turned 30 degrees reaches y = 0 m", quoted("2.88021", SECOND)),
     ],
     "RIVER_CROSSING": [("Boat reaches y = 100 m", decimal("25", SECOND))],
     "RAIN_AND_CAR": [("Raindrop reaches y = 0 m", decimal("6.25", SECOND))],
     "SIDEWAYS_BURN": [("Probe reaches v_y = 5 m/s", decimal("4.5", SECOND))],
     "GALILEOS_CHORDS": [
-        ("Down the diameter reaches y = 0 m", decimal("2", SECOND)),
-        ("Chord 30 degrees from the vertical reaches y = 4.9 m", decimal("2", SECOND)),
-        ("Chord 60 degrees from the vertical reaches y = 14.7 m", decimal("2", SECOND)),
+        ("Down the diameter reaches y = 0 m", quoted("1.99794", SECOND)),
+        ("Chord 30 degrees from the vertical reaches y = 4.9 m", quoted("1.99794", SECOND)),
+        ("Chord 60 degrees from the vertical reaches y = 14.7 m", quoted("1.99794", SECOND)),
     ],
     "SLANTED_ACCELERATION": [
-        ("Ball reaches v_y = 0 m/s", decimal("1.5", SECOND)),
+        ("Ball reaches v_y = 0 m/s", quoted("1.49691", SECOND)),
         ("Ball reaches v_x = 0 m/s", decimal("2", SECOND)),
-        ("Ball reaches y = 0 m", decimal("3", SECOND)),
+        ("Ball reaches y = 0 m", quoted("2.99382", SECOND)),
     ],
     "THROWN_AT_A_WALL": [
-        ("Ball reaches v_y = 0 m/s", decimal("1.5", SECOND)),
+        ("Ball reaches v_y = 0 m/s", quoted("1.49691", SECOND)),
         ("Ball reaches x = 10 m", decimal("2", SECOND)),
     ],
     "PASSING_SHIPS": [("Ship A meets Ship B along x", decimal("10", SECOND))],
     "CROSSING_STRAIGHT_OVER": [("Boat reaches y = 100 m", decimal("25", SECOND))],
     "BALL_FROM_A_MOVING_CART": [
-        ("Ball reaches v_y = 0 m/s", decimal("1", SECOND)),
-        ("Ball reaches y = 0 m", decimal("2", SECOND)),
+        ("Ball reaches v_y = 0 m/s", quoted("0.997941", SECOND)),
+        ("Ball reaches y = 0 m", quoted("1.99588", SECOND)),
     ],
     "CLIMB_IN_A_CROSSWIND": [
         ("Plane reaches z = 2000 m", decimal("50", SECOND)),
@@ -187,26 +187,26 @@ EXPECTED_POSITIONS = {
     ("GALILEOS_FOLIO_116V_FLIGHTS", "Rolls from 600 reaches y = 0 m"): at("~1.919914", "0"),
     ("GALILEOS_FOLIO_116V_FLIGHTS", "Rolls from 300 reaches y = 0 m"): at("~1.691899", "0"),
     ("STONE_FROM_THE_MAST", "Stone from the masthead reaches y = 0 m"): at("~10.09115", "0"),
-    ("LAUNCH_45", "Ball reaches v_y = 0 m/s"): at("~20.408", "~10.204"),
-    ("LAUNCH_45", "Ball reaches y = 0 m"): at("~40.816", "0"),
-    ("PROJECTILE_IN_COMPONENTS", "Ball reaches v_y = 0 m/s"): at("~30.612", "~20.408"),
-    ("PROJECTILE_IN_COMPONENTS", "Ball reaches y = 0 m"): at("~61.224", "0"),
-    ("SAME_UPWARD_SPEED", "Slow ball reaches y = 0 m"): at("15", "0"),
-    ("SAME_UPWARD_SPEED", "Fast ball reaches y = 0 m"): at("75", "0"),
-    ("COMPLEMENTARY_ANGLES", "15 degrees reaches y = 0 m"): at("~20.408", "0"),
-    ("COMPLEMENTARY_ANGLES", "30 degrees reaches y = 0 m"): at("~35.348", "0"),
-    ("COMPLEMENTARY_ANGLES", "45 degrees reaches y = 0 m"): at("~40.816", "0"),
-    ("COMPLEMENTARY_ANGLES", "60 degrees reaches y = 0 m"): at("~35.348", "0"),
-    ("COMPLEMENTARY_ANGLES", "75 degrees reaches y = 0 m"): at("~20.408", "0"),
-    ("ROLLED_OFF_A_TABLE", "Rolled ball reaches y = 0 m"): at("1.5", "0"),
+    ("LAUNCH_45", "Ball reaches v_y = 0 m/s"): at("~20.366", "~10.183"),
+    ("LAUNCH_45", "Ball reaches y = 0 m"): at("~40.732", "0"),
+    ("PROJECTILE_IN_COMPONENTS", "Ball reaches v_y = 0 m/s"): at("~30.549", "~20.366"),
+    ("PROJECTILE_IN_COMPONENTS", "Ball reaches y = 0 m"): at("~61.098", "0"),
+    ("SAME_UPWARD_SPEED", "Slow ball reaches y = 0 m"): at("~14.969", "0"),
+    ("SAME_UPWARD_SPEED", "Fast ball reaches y = 0 m"): at("~74.846", "0"),
+    ("COMPLEMENTARY_ANGLES", "15 degrees reaches y = 0 m"): at("~20.366", "0"),
+    ("COMPLEMENTARY_ANGLES", "30 degrees reaches y = 0 m"): at("~35.275", "0"),
+    ("COMPLEMENTARY_ANGLES", "45 degrees reaches y = 0 m"): at("~40.732", "0"),
+    ("COMPLEMENTARY_ANGLES", "60 degrees reaches y = 0 m"): at("~35.275", "0"),
+    ("COMPLEMENTARY_ANGLES", "75 degrees reaches y = 0 m"): at("~20.366", "0"),
+    ("ROLLED_OFF_A_TABLE", "Rolled ball reaches y = 0 m"): at("~1.4985", "0"),
     ("ROLLED_OFF_A_TABLE", "Dropped ball reaches y = 0 m"): at("0", "0"),
-    ("SEMI_PARABOLA", "Ball reaches y = 0 m"): at("30", "0"),
-    ("FLAT_CROSS_PRODUCT", "Ball reaches y = 0 m"): at("~0.788463", "0"),
-    ("MONKEY_AND_HUNTER", "Dart meets Monkey along x"): at("20", "5.1"),
-    ("CLIFF_LAUNCH", "Ball reaches v_y = 0 m/s"): at("~9.9416", "~32.870"),
-    ("CLIFF_LAUNCH", "Ball reaches y = 0 m"): at("~43.587", "0"),
-    ("KICK_TO_THE_SIDE", "Straight kick reaches y = 0 m"): at("~40.816", "0", "0"),
-    ("KICK_TO_THE_SIDE", "Kick turned 30 degrees reaches y = 0 m"): at("~35.348", "0", "~20.408"),
+    ("SEMI_PARABOLA", "Ball reaches y = 0 m"): at("~29.969", "0"),
+    ("FLAT_CROSS_PRODUCT", "Ball reaches y = 0 m"): at("~0.7938085", "0"),
+    ("MONKEY_AND_HUNTER", "Dart meets Monkey along x"): at("20", "~5.08989"),
+    ("CLIFF_LAUNCH", "Ball reaches v_y = 0 m/s"): at("~9.9211", "~32.864"),
+    ("CLIFF_LAUNCH", "Ball reaches y = 0 m"): at("~43.529", "0"),
+    ("KICK_TO_THE_SIDE", "Straight kick reaches y = 0 m"): at("~40.732", "0", "0"),
+    ("KICK_TO_THE_SIDE", "Kick turned 30 degrees reaches y = 0 m"): at("~35.275", "0", "~20.366"),
     ("RIVER_CROSSING", "Boat reaches y = 100 m"): at("75", "100"),
     ("RAIN_AND_CAR", "Raindrop reaches y = 0 m"): at("37.5", "0"),
     ("SIDEWAYS_BURN", "Probe reaches v_y = 5 m/s"): at("45", "6.25"),
@@ -217,15 +217,15 @@ EXPECTED_POSITIONS = {
     ("GALILEOS_CHORDS", "Chord 60 degrees from the vertical reaches y = 14.7 m"): at(
         "~8.487", "14.7"
     ),
-    ("SLANTED_ACCELERATION", "Ball reaches v_y = 0 m/s"): at("9.375", "11.025"),
-    ("SLANTED_ACCELERATION", "Ball reaches v_x = 0 m/s"): at("10", "9.8"),
-    ("SLANTED_ACCELERATION", "Ball reaches y = 0 m"): at("7.5", "0"),
-    ("THROWN_AT_A_WALL", "Ball reaches v_y = 0 m/s"): at("7.5", "11.025"),
-    ("THROWN_AT_A_WALL", "Ball reaches x = 10 m"): at("10", "9.8"),
+    ("SLANTED_ACCELERATION", "Ball reaches v_y = 0 m/s"): at("~9.367", "~11.0023"),
+    ("SLANTED_ACCELERATION", "Ball reaches v_x = 0 m/s"): at("10", "~9.75955"),
+    ("SLANTED_ACCELERATION", "Ball reaches y = 0 m"): at("~7.531", "0"),
+    ("THROWN_AT_A_WALL", "Ball reaches v_y = 0 m/s"): at("~7.485", "~11.0023"),
+    ("THROWN_AT_A_WALL", "Ball reaches x = 10 m"): at("10", "~9.75955"),
     ("PASSING_SHIPS", "Ship A meets Ship B along x"): at("60", "0"),
     ("CROSSING_STRAIGHT_OVER", "Boat reaches y = 100 m"): at("0", "100"),
-    ("BALL_FROM_A_MOVING_CART", "Ball reaches v_y = 0 m/s"): at("2", "4.9"),
-    ("BALL_FROM_A_MOVING_CART", "Ball reaches y = 0 m"): at("4", "0"),
+    ("BALL_FROM_A_MOVING_CART", "Ball reaches v_y = 0 m/s"): at("~1.9959", "~4.88991"),
+    ("BALL_FROM_A_MOVING_CART", "Ball reaches y = 0 m"): at("~3.9918", "0"),
     ("CLIMB_IN_A_CROSSWIND", "Plane reaches z = 2000 m"): at("450", "150", "2000"),
     ("CLIMB_IN_A_CROSSWIND", "Plane reaches y = 300 m"): at("900", "300", "4000"),
     ("CATCH_ON_A_TRAIN", "Ball on the platform meets Catcher on the platform along x"): at(
@@ -419,11 +419,11 @@ def test_every_chord_from_the_top_of_the_circle_takes_2s_along_a_straight_line()
 
 def test_the_chords_balls_lie_on_one_circle_through_the_top_half_g_t_squared_across():
     scene = presets.load(presets.find_preset("GALILEOS_CHORDS"))
-    for moment, radius in (("0.5", "0.6125"), ("1", "2.45"), ("1.5", "5.5125"), ("2", "9.8")):
-        centre = Vector(0.0 * METRE, decimal("19.6", METRE) - decimal(radius, METRE))
+    for moment, radius in (("0.5", "0.61376"), ("1", "2.45506"), ("1.5", "5.52388"), ("2", "9.82022")):
+        centre = Vector(0.0 * METRE, decimal("19.6", METRE) - quoted(radius, METRE))
         for body in scene.objects():
             x, _ = scene.calculator_state(body.id, decimal(moment, SECOND))
-            assert agrees((x - centre).magnitude(), decimal(radius, METRE)), (moment, body.name)
+            assert agrees((x - centre).magnitude(), quoted(radius, METRE)), (moment, body.name)
 
 
 def test_the_slanted_acceleration_brings_the_ball_back_to_land_short_of_its_farthest():
@@ -491,8 +491,8 @@ def test_the_ball_thrown_up_from_the_cart_lands_in_it_going_straight_up_and_down
         "x", 0
     )
     _, landing = scene.occurrences()
-    assert vectors_agree(landing.calculator_states[ball.id][0], at("4", "0"))
-    assert agrees(scene.calculator_state(cart.id, landing.calculator)[0][0], decimal("4", METRE))
+    assert vectors_agree(landing.calculator_states[ball.id][0], at("~3.99176", "0"))
+    assert agrees(scene.calculator_state(cart.id, landing.calculator)[0][0], quoted("3.99176", METRE))
 
     level = presets.load(presets.find_preset("BALL_FROM_A_MOVING_CART"))
     meeting = level.watch_meeting(ball.id, cart.id, axis=0)
@@ -526,14 +526,14 @@ def test_try_a_chord_45_degrees_from_the_vertical_and_a_circle_four_times_as_tal
         x=at("0", "19.6"),
         v=Vector2(0.0 * MS, 0.0 * MS),
         a=polar(
-            decimal("9.8", MS2) * cos(degrees(decimal("45", DIMENSIONLESS))),
+            decimal("9.820223", MS2) * cos(degrees(decimal("45", DIMENSIONLESS))),
             degrees(decimal("-45", DIMENSIONLESS)),
         ),
     )
     widest = scene.watch_position(ball.id, decimal("9.8", METRE), axis=1)
     scene.run()
     [occurrence] = scene.occurrences(widest)
-    assert occurrence.validated and agrees(occurrence.window, decimal("2", SECOND))
+    assert occurrence.validated and agrees(occurrence.window, quoted("1.99794", SECOND))
     assert vectors_agree(occurrence.calculator_states[ball.id][0], at("9.8", "9.8"))
 
     taller = presets.load(presets.find_preset("GALILEOS_CHORDS"))
@@ -546,17 +546,17 @@ def test_try_a_chord_45_degrees_from_the_vertical_and_a_circle_four_times_as_tal
     taller.run()
     assert len(taller.occurrences()) == 3
     for occurrence in taller.occurrences():
-        assert occurrence.validated and agrees(occurrence.calculator, decimal("4", SECOND))
+        assert occurrence.validated and agrees(occurrence.calculator, quoted("3.99588", SECOND))
 
 
 def test_try_the_slanted_ball_given_minus_10_along_lands_15m_behind_its_start():
     scene = presets.load(presets.find_preset("SLANTED_ACCELERATION"))
     [ball] = scene.objects()
-    scene.set_acceleration(ball.id, Vector2(decimal("-10", MS2), decimal("-9.8", MS2)))
+    scene.set_acceleration(ball.id, Vector2(decimal("-10", MS2), decimal("-9.820223", MS2)))
     scene.run()
-    expected = (("1.5", at("3.75", "11.025")), ("1", at("5", "9.8")), ("3", at("-15", "0")))
+    expected = (("1.496911", at("~3.7654", "~11.0023")), ("1", at("5", "~9.78989")), ("2.993822", at("~-14.8766", "0")))
     for occurrence, (moment, place) in zip(scene.occurrences(), expected, strict=True):
-        assert occurrence.validated and agrees(occurrence.calculator, decimal(moment, SECOND))
+        assert occurrence.validated and agrees(occurrence.calculator, quoted(moment, SECOND))
         assert vectors_agree(occurrence.calculator_states[ball.id][0], place)
 
 
@@ -567,7 +567,7 @@ def test_try_thrown_twice_as_fast_along_the_ball_reaches_the_wall_at_1s_still_ri
     scene.run()
     [wall] = scene.occurrences()  # the top would come after the stop: no answer
     assert wall.validated and agrees(wall.calculator, decimal("1", SECOND))
-    assert vectors_agree(wall.calculator_states[ball.id][0], at("10", "9.8"))
+    assert vectors_agree(wall.calculator_states[ball.id][0], at("10", "~9.78989"))
     assert wall.state_windows[ball.id][1][1].lower > 0.0  # surely still rising
 
 
@@ -604,12 +604,12 @@ def test_try_the_braking_cart_stops_at_2m_and_the_ball_lands_2m_ahead_of_it():
     scene.set_acceleration(cart.id, Vector2(decimal("-1", MS2), 0.0 * MS2))
     scene.run()
     _, landing = scene.occurrences()
-    assert landing.validated and agrees(landing.calculator, decimal("2", SECOND))
+    assert landing.validated and agrees(landing.calculator, quoted("1.99588", SECOND))
     ball_x, ball_v = landing.calculator_states[ball.id]
     cart_x, cart_v = scene.calculator_state(cart.id, landing.calculator)
-    assert vectors_agree(ball_x, at("4", "0")) and vectors_agree(cart_x, at("2", "0"))
-    assert vectors_agree(cart_v, Vector2(0.0 * MS, 0.0 * MS))
-    assert vectors_agree(ball_v - cart_v, Vector2(decimal("2", MS), decimal("-9.8", MS)))
+    assert vectors_agree(ball_x, at("~3.99176", "0")) and vectors_agree(cart_x, at("~1.999992", "0"))
+    assert vectors_agree(cart_v, Vector2(quoted("0.00412", MS), 0.0 * MS))
+    assert vectors_agree(ball_v - cart_v, Vector2(quoted("1.99588", MS), decimal("-9.8", MS)))
 
 
 def test_try_in_twice_the_wind_the_plane_is_300m_up_at_100s_1800m_downwind():
@@ -786,6 +786,6 @@ def test_coupled_by_hand_a_fast_ball_falling_at_8m_per_s2_lands_after_its_partne
     scene.stop_at_time(decimal("4", SECOND))
     scene.run()
     landings = {o.watch.object_ids[0]: o for o in scene.occurrences()}
-    assert agrees(landings[slow.id].calculator, decimal("3", SECOND))
+    assert agrees(landings[slow.id].calculator, quoted("2.99382", SECOND))
     assert agrees(landings[fast.id].calculator, decimal("3.675", SECOND))
     assert vectors_agree(landings[fast.id].calculator_states[fast.id][0], at("91.875", "0"))

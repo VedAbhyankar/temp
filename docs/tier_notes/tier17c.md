@@ -59,3 +59,78 @@ Weiss's mean field puts $kT_c/J$ at $2d = 4$ on the square lattice; the crossing
 - Each run's figures are labelled as statistical estimates. The exact value is a closed form with a proven range.
 
 The presets of this tier that the sections above do not link, each a world to run: [Onsager's critical coupling from Monte Carlo](preset:ISING_CRITICAL_COUPLING_BY_MONTE_CARLO); [The crossing's drift with the size](preset:ISING_FINITE_SIZE_DRIFT).
+
+## The gauge slice (17c.3)
+
+Ising spins take two values on the sites. A gauge field lives on the links between sites: each link carries an angle $\theta_\mu(x)$ and the group element $U_\mu(x) = e^{i\theta_\mu(x)}$, the group being U(1). The module `engine/tier17c_lattice/u1_lattice.py` holds the links of a side $\times$ side periodic lattice as angles, and the group elements are formed from them as needed.
+
+The plaquette at $x$ is the loop around one square, $U_P(x) = U_0(x)\,U_1(x+e_0)\,U_0(x+e_1)^*\,U_1(x)^*$, with angle
+
+$$
+P(x) = \theta_0(x) + \theta_1(x+e_0) - \theta_0(x+e_1) - \theta_1(x),
+$$
+
+and $\operatorname{Re} U_P = \cos P$. Wilson's action is $S = \beta \sum_x (1 - \operatorname{Re} U_P(x))$ (K. G. Wilson, Phys. Rev. D 10, 2445, 1974; not opened for this slice).
+
+## Gauge invariance
+
+A gauge transformation with a function $\alpha$ on the sites, $\theta_\mu(x) \to \theta_\mu(x) + \alpha(x) - \alpha(x+e_\mu)$, is $U_\mu(x) \to e^{i\alpha(x)} U_\mu(x) e^{-i\alpha(x+e_\mu)}$. In the plaquette the four $\alpha$ terms cancel in pairs, since $x + e_0 + e_1$ is reached both ways round the square, so $P(x)$ and $S$ are unchanged. In binary64 they change by rounding only; the tests hold the action and the plaquettes to $10^{-12}$ and $10^{-13}$.
+
+## The mean plaquette in two dimensions, derived
+
+The plaquette angles of a torus satisfy one identity: summed over the sites they telescope to zero, $\sum_x P(x) = 0$ exactly. In a gauge with a maximal tree of links (any $\alpha$ can set $\theta$ to zero on a tree), the $V = \text{side}^2$ plaquettes are free except for that identity, and the two holonomies round the torus integrate to a constant. So the plaquettes decouple, the weight factorises over them, and
+
+$$
+Z_V = (2\pi)^{V-1} \sum_{n \in \mathbb{Z}} I_n(\beta)^V,
+$$
+
+since $\frac{1}{2\pi}\int e^{\beta\cos t} e^{int}\,dt = I_n(\beta)$: the delta of the identity is $\frac{1}{2\pi}\sum_n e^{in\sum_x P(x)}$, and each plaquette carries the same winding $n$. Because $\cos t\, e^{\beta\cos t} = \partial_\beta e^{\beta\cos t}$ and $\partial_\beta I_n = \tfrac12(I_{n-1} + I_{n+1})$,
+
+$$
+\langle \operatorname{Re} U_P \rangle_V = \frac{\sum_n I_n^{V-1}\,\tfrac12(I_{n-1} + I_{n+1})}{\sum_n I_n^{V}}.
+$$
+
+The $n = 0$ terms give $I_0^{V-1} I_1$ over $I_0^V$, and the $n = \pm 1$ terms are smaller by a factor of order $(I_1/I_0)^{V-1}$, so $\langle \operatorname{Re} U_P\rangle_V \to I_1(\beta)/I_0(\beta)$. That limit is the infinite lattice's value. The difference $\langle \operatorname{Re} U_P\rangle_V - I_1/I_0$ is the model error of the infinite-volume value on a torus of $V$ sites. It is not taken from a source: it is computed from the exact form, with the tails bounded. The orders beyond $N$ are bounded by $I_n \le (\beta/2)^{n} e^{\beta^2/4}/n!$, and $\sum_{n \in \mathbb{Z}} I_n = e^\beta$ (the generating function $e^{(\beta/2)(t+1/t)} = \sum_n I_n t^n$ at $t = 1$), so each tail is at most $B^{V-1} e^\beta$ with $B$ that bound at $|n| = N+1$. Both are in the code as ranges.
+
+The Bessel functions are the power series of `bessel.py`, cut where the next term is below $2^{-60}$ of the sum, the tail at most that last term. They agree with a 60-digit decimal summation of the same series in the tests.
+
+## The runs
+
+Metropolis sweeps on the links: each link proposed at $\theta + d$, $d$ uniform in $[-\varepsilon, \varepsilon]$, accepted with $\min(1, e^{-\Delta S})$. The chains start hot (uniform angles), settle for 2 000 sweeps and sample 20 000 (8 by 8) or 6 000 (4 by 4 in the tests). The topological charge $Q = \frac{1}{2\pi}\sum_x \operatorname{Arg} U_P(x)$ is read as an integer, to $10^{-9}$, at every sample.
+
+The 8 by 8 torus, 20 000 samples after settling, against $I_1/I_0$ and the exact finite-volume form $\langle\operatorname{Re} U_P\rangle_V$, the separation in standard errors (A0.40):
+
+| $\beta$ | Monte Carlo | standard error | $I_1/I_0$ | separation from $I_1/I_0$ | $\langle\cdot\rangle_V - I_1/I_0$ (model error) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 0.444011 | 0.000955 | 0.4463899659 | 2.49 | 0 (equal to the last printed digit) |
+| 2 | 0.697737 | 0.000799 | 0.6977746580 | 0.05 | +4.7 × 10^-11 |
+| 4 | 0.863818 | 0.000459 | 0.8635226110 | 0.64 | +7.4 × 10^-6 |
+
+The $\beta = 1$ point was repeated with seeds 2 and 3 at 60 000 samples: $0.446217 \pm 0.000561$ (0.31 standard errors from $I_1/I_0$) and $0.446511 \pm 0.000559$ (0.22). The three runs combined, each weighted by its inverse variance, give $0.446019 \pm 0.000366$, 1.01 standard errors below $I_1/I_0$: they agree. Among themselves the three scatter with $\chi^2 = 5.32$ on 2 degrees of freedom, whose probability of being reached or passed is $e^{-5.32/2} = 0.070$: seed 1's 2.49 is a fluctuation of that run.
+
+On the 4 by 4 torus, where the finite-volume correction is visible:
+
+| $\beta$ | Monte Carlo | standard error | separation from $I_1/I_0$ | separation from $\langle\cdot\rangle_V$ | model error $\langle\cdot\rangle_V - I_1/I_0$ |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 0.451020 | 0.001959 | 2.36 | 2.36 | +3.9 × 10^-6 |
+| 2 | 0.697650 | 0.001822 | 0.07 | 0.88 | +1.48 × 10^-3 |
+| 4 | 0.872531 | 0.000802 | 11.24 | 2.29 | +7.18 × 10^-3 |
+
+At $\beta = 4$ the finite 4 by 4 torus lies 11 standard errors from the infinite value and 2.3 from its own exact form: the model error is the difference, and the exact form takes it into account. At $\beta = 4$ the model error on 8 by 8 is $7\times10^{-6}$, or 0.016 standard errors.
+
+The topological charge is an integer at every sample. It is not zero at most samples at these couplings: nonzero for 76% of the 8 by 8 samples at $\beta = 1$, 64% at $\beta = 2$ and 37% at $\beta = 4$. Its distribution is not used as a result here.
+
+## Literature for this slice
+
+- Wilson, K. G. (1974), "Confinement of quarks", Phys. Rev. D 10, 2445. The plaquette and the action $\beta\sum(1 - \operatorname{Re} U_P)$. Not opened for this slice.
+- Metropolis, N., Rosenbluth, A. W., Rosenbluth, M. N., Teller, A. H., Teller, E. (1953), "Equation of state calculations by fast computing machines", J. Chem. Phys. 21, 1087. The acceptance $\min(1, e^{-\Delta S})$. Not opened for this slice.
+- Abramowitz, M. and Stegun, I. A. (eds.), Handbook of Mathematical Functions, section 9.6: the power series of $I_n$, its integral, and the generating function. Not opened for this slice; the series is checked against a 60-digit summation.
+- Schwinger, J. (1962), "Gauge invariance and vacuum polarization", Phys. Rev. 128, 2425. The Schwinger model's mass gap $e/\sqrt\pi$ is the next sprint of this slice (it needs fermions). To read.
+- The large-beta expansion of $I_1/I_0$ (Hankel's asymptotic series of $I_\nu$, section 9.7 of the same handbook). The first term $1 - 1/(2\beta)$ is checked numerically in the tests. To read.
+
+## Limits
+
+- The finite-volume form is derived here; no source is cited for it. Its check is the chains on 4 by 4 and 8 by 8, which agree with it to 2.4 standard errors or less at each coupling tested.
+- The continuum passage $a \to 0$ is named as A17c.5: its criterion is the large-beta expansion, its model error the omitted $O(1/\beta^2)$ term. The passage itself is not computed in this slice.
+- The Schwinger model, its mass gap and fermions are the next sprint (slice 20's second half). Not built here.
+- The standard errors are statistical, from the integrated autocorrelation time of 20 000 sweeps. The Metropolis step width $\varepsilon$ was set per coupling; the acceptances were 0.71 to 0.78.

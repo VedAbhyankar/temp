@@ -74,8 +74,10 @@ from simulation.presets.universes import UNIVERSE_PRESETS
 from simulation.presets.tier13a_diffusion import TIER13A_PRESETS
 from simulation.presets.tier13a_flow import TIER13A_FLOW_PRESETS
 from simulation.presets.tier13a_channel import TIER13A_CHANNEL_PRESETS
+from simulation.presets.tier13a_cylinder import TIER13A_CYLINDER_PRESETS
 from simulation.presets.tier13b import TIER13B_PRESETS
 from simulation.presets.tier14a import TIER14A_PRESETS
+from simulation.presets.tier14a_scene import TIER14A_SCENE_PRESETS
 from simulation.presets.tier14b import TIER14B_PRESETS
 from simulation.presets.tier16a import TIER16A_PRESETS
 from simulation.presets.tier17b import TIER17B_PRESETS
@@ -94,6 +96,7 @@ from simulation.presets.tier15d import TIER15D_PRESETS
 from simulation.presets.tier16b_fine_structure import TIER16B_PRESETS
 from simulation.presets.tier16c_thomas import TIER16C_PRESETS
 from simulation.presets.tier17d_standard_model import TIER17D_PRESETS
+from simulation.presets.tier17d_mixing import TIER17D_MIXING_PRESETS
 from simulation.presets.tier18a import TIER18A_PRESETS
 from simulation.presets.tier18a_expansion import TIER18A_EXPANSION_PRESETS
 from simulation.presets.tier18c import TIER18C_PRESETS
@@ -170,8 +173,10 @@ ALL = (
     + TIER13A_PRESETS
     + TIER13A_FLOW_PRESETS
     + TIER13A_CHANNEL_PRESETS
+    + TIER13A_CYLINDER_PRESETS
     + TIER13B_PRESETS
     + TIER14A_PRESETS
+    + TIER14A_SCENE_PRESETS
     + TIER14B_PRESETS
     + TIER16A_PRESETS
     + TIER17B_PRESETS
@@ -191,6 +196,7 @@ ALL = (
     + TIER16B_PRESETS
     + TIER16C_PRESETS
     + TIER17D_PRESETS
+    + TIER17D_MIXING_PRESETS
     + TIER18A_PRESETS
     + TIER18A_EXPANSION_PRESETS
     + TIER18C_PRESETS
