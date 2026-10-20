@@ -13,6 +13,7 @@ from engine.tier3_energy.units import JOULE
 from engine.tier4_momentum.units import NEWTON_SECOND
 from engine.tier14a_waves_of_matter.constants import ELECTRON_MASS, HBAR
 from simulation.presets.preset import Preset
+from simulation.presets.saved_runs import SavedRun
 
 MASS = ELECTRON_MASS.value  # kg, CODATA 2022 (Tier 11a's record)
 HBAR_VALUE = HBAR.value  # J s, exact (A14a.4)
@@ -63,8 +64,14 @@ def tunnelling_through_a_barrier(scene):
     scene.stop_at_time(decimal(f"{TUNNEL_HORIZON * SPREADING_TIME:.6e}", SECOND))
 
 
-def _preset(key, name, description, build):
-    return Preset(key, name, description, build, focus=None, view="systems", tier="14a")
+def _preset(key, name, description, build, saved=None):
+    return Preset(key, name, description, build, focus=None, view="systems", tier="14a", saved=saved)
+
+
+# The tunnelling run is saved (decision 6): about six minutes, over the two-minute limit. Stop at 2.64 t_s, readings
+# kept at t_s and 2 t_s; the seed is set before the build (the run draws no random number).
+TUNNEL_STOP = f"{TUNNEL_HORIZON * SPREADING_TIME:.6e}"
+TUNNEL_RUN = SavedRun(TUNNEL_STOP, moments=(f"{SPREADING_TIME:.6e}", f"{2.0 * SPREADING_TIME:.6e}"))
 
 
 TIER14A_SCENE_PRESETS = [
@@ -75,5 +82,5 @@ TIER14A_SCENE_PRESETS = [
     _preset("TUNNELLING_THROUGH_A_BARRIER", "A wave packet tunnels through a 3 eV barrier: the transmitted share",
             "A 1 eV electron packet meets a 3 eV barrier of 0.2 nm in the scene: the share that passes, against the "
             "plane wave's closed form, with the packet's spread of energies carried as the model error.",
-            tunnelling_through_a_barrier),
+            tunnelling_through_a_barrier, saved=TUNNEL_RUN),
 ]

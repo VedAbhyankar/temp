@@ -1,4 +1,4 @@
-"""Tier 14a's grid as the physics it actually solves (A14a.16): the lattice dispersion E(k) = (hbar^2 / m h^2)(1 - cos kh),
+"""Tier 14a's grid as the physics it solves (A14a.16): the lattice dispersion E(k) = (hbar^2 / m h^2)(1 - cos kh),
 its gap to the continuum, the barrier's transmission for the discrete equation by the exact recursion, and the packet's
 width from E(k).
 

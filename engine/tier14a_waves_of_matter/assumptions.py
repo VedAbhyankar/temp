@@ -20,6 +20,7 @@ _SOLVE = "tests/test_tier14a_solve.py::"
 _SPECTRUM = "tests/test_tier14a_spectrum.py::"
 _FFT = "tests/test_tier14a_fft.py::"
 _WAVE_SCENE = "tests/test_tier14a_wave_scene.py::"
+_LATTICE = "tests/test_tier14a_lattice.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -219,6 +220,27 @@ ASSUMPTIONS = ASSUMPTIONS + (
         ],
         [
             f"{_WAVE_SCENE}test_a_named_potential_is_refused_unless_its_parameters_are_its_own_and_in_order",
+        ],
+    ),
+    Assumption(
+        "A14a.16",
+        "The grid's equation is the discrete one: its dispersion, its barrier and its packet, each computed on the grid",
+        "A plane wave on the grid has the energy (hbar^2 / m h^2)(1 - cos kh), not hbar^2 k^2 / 2m: the relative gap is "
+        "(kh)^2 / 12 to leading order, the criterion being kh. The barrier's transmission for this equation is found "
+        "exactly by the recursion of its sites, and the packet's average over the momenta is the discrete closed form "
+        "that a run on the grid must match to its time step's error.",
+        [
+            "engine.tier14a_waves_of_matter.lattice.lattice_transmission",
+            "engine.tier14a_waves_of_matter.lattice._lattice_sites",
+            "engine.tier14a_waves_of_matter.lattice.lattice_packet_width",
+        ],
+        [
+            f"{_LATTICE}test_the_lattice_energy_departs_from_the_continuum_by_kh_squared_over_twelve",
+            f"{_LATTICE}test_an_empty_lattice_transmits_every_wave_and_the_recursion_is_exact_there",
+            f"{_LATTICE}test_a_thin_lattice_barrier_tends_to_the_continuum_barrier",
+            f"{_LATTICE}test_the_packet_width_from_the_lattice_dispersion_reduces_to_the_closed_form_as_the_spacing_goes_to_zero",
+            f"{_LATTICE}test_at_the_grid_spacing_the_lattice_width_departs_from_the_closed_form_by_a_small_measured_amount",
+            f"{_LATTICE}test_the_packet_average_over_the_lattice_is_a_transmission_between_zero_and_one",
         ],
     ),
 )

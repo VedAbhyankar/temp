@@ -3024,6 +3024,12 @@
 "A named potential is sampled at the grid's points, and its edges are refused unless they are in order"
 ],
 [
+"A14a.16",
+"14a",
+"engine",
+"The grid's equation is the discrete one: its dispersion, its barrier and its packet, each computed on the grid"
+],
+[
 "A14b.1",
 "14b",
 "engine",
