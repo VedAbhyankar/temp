@@ -24,7 +24,10 @@ from engine.tier15a_clocks_in_gravity.metric import (
     POTENTIAL,
     metric_components,
     newtonian_potential,
+    weak_field_ratio,
 )
+
+VELOCITY_SQUARED = Dimension(length=2, time=-2)  # m^2/s^2: a speed squared (A15a.5)
 
 PANELS = 256  # the Simpson panels of a path's integral by default, an even count (A15a.4)
 CURVATURE = Dimension(time=-2)  # the second derivative of dτ/dt with respect to t, 1/s^2 (A15a.4)
@@ -164,3 +167,22 @@ def _rate_on_path(gm, motion, t, c):
 def _absolute(q):
     """The magnitude of a quantity, a plain value with the same dimension."""
     return q if q.value >= 0.0 else -q
+
+
+def rate_excess(phi, speed_squared, c=C):
+    """sqrt(-g_tt - g_xx β^2) - sqrt(1 - β^2), a plain number: a clock's rate beyond Tier 13b's 1/γ (A15a.1, A15a.5).
+
+    With u = Φ/c^2 and β^2 = |v|^2/c^2, the rate of 15a is √(1 - β² + 2u(1 + β²)), so the excess is
+
+        2u(1 + β²) / (√(1 - β² + 2u(1 + β²)) + √(1 - β²)),
+
+    the same number without subtracting two nearly equal roots: a clock at rest on the Earth's surface has
+    u = -6.96 × 10^-10, and its excess is u itself to the first order. The first-order remainder of the rate is
+    rate_truncation's bound, carried by the Scene as a model error (A15a.3, A15a.5)."""
+    u = weak_field_ratio(require(phi, POTENTIAL, "a potential Φ"), c).value
+    beta_squared = (require(speed_squared, VELOCITY_SQUARED, "a speed squared") / (c * c)).value
+    if beta_squared >= 1.0:  # A13.4: a clock's speed is below c
+        raise ValueError(f"a clock's speed is below c, not β^2 = {beta_squared} (A13.4)")
+    flat = math.sqrt(1.0 - beta_squared)
+    lift = 2.0 * u * (1.0 + beta_squared)
+    return lift / (math.sqrt(flat * flat + lift) + flat)

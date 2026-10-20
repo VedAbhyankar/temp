@@ -33,6 +33,7 @@ from engine.tier5_gravitation.units import G
 from engine.tier13b_relativity import closed_form, collisions, dynamics, functions, gravity, limits
 from engine.tier13b_relativity import lorentz, spacetime
 from engine.tier13b_relativity.spacetime import C
+from engine.tier15a_clocks_in_gravity import clocks as weak_clocks
 
 TOLERANCE = decimal("1e-3", DIMENSIONLESS)  # Newton's model error flagged past this (Q14)
 BISECTIONS = 60  # halvings of a step that place a calculator's moment
@@ -152,7 +153,7 @@ class Relativity:
     life at rest, the scene's named events, and each body's clock at every recorded step."""
 
     __slots__ = ("on", "c", "frame", "tolerance", "lifetimes", "events", "clocks",
-                 "start_masses", "flashes", "light_clocks", "gravity_at_c")  # fmt: skip
+                 "start_masses", "flashes", "light_clocks", "gravity_at_c", "clock_gravity")  # fmt: skip
 
     def __init__(self):
         self.on, self.c, self.frame, self.tolerance = False, C, None, TOLERANCE
@@ -160,6 +161,7 @@ class Relativity:
         self.lifetimes, self.events, self.clocks = {}, {}, {}
         self.start_masses, self.flashes = {}, {}  # flashes: id -> (direction, energy)
         self.light_clocks = {}  # name -> (first mirror's id, second's)
+        self.clock_gravity = {}  # id -> the planet's weak field's added proper time, seconds (A15a.5)
 
     # --- choices ---------------------------------------------------------------------------
 
@@ -191,6 +193,16 @@ class Relativity:
             obj.mass = self.start_masses[obj.id]
             obj.particle = dynamics.RelativisticParticle(x, v, obj.mass, c=self.c)
         self.clocks[obj.id] = (array("d"), array("d"))
+        self.clock_gravity[obj.id] = 0.0  # A15a.5: the weak field's share starts at zero
+
+    def advance_gravity(self, object_id, phi_0, v2_0, phi_1, v2_1, dt, c):
+        """A15a.5: the clock's excess rate over Tier 13b's, added over the step by the trapezoid rule on the
+        step's two ends. Plain numbers in seconds; the trapezoid's own error, O(dt^3) per step, is not yet carried
+        as a model error (audit 15a, D9, open)."""
+        excess_0 = weak_clocks.rate_excess(phi_0, v2_0, c)
+        excess_1 = weak_clocks.rate_excess(phi_1, v2_1, c)
+        self.clock_gravity[object_id] = self.clock_gravity.get(object_id, 0.0) + 0.5 * dt.value * (
+            excess_0 + excess_1)
 
     # --- the calculator ---------------------------------------------------------------------
 

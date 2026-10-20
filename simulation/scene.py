@@ -90,6 +90,7 @@ from engine.tier4_momentum import collisions as two_bodies
 from engine.tier4_momentum import descartes
 from engine.tier4_momentum import momentum as momenta
 from engine.tier5_gravitation import gravity
+from engine.tier15a_clocks_in_gravity import clocks as weak_clocks  # A15a.5: a clock's excess rate
 from engine.tier15a_clocks_in_gravity import metric as weak_field  # A15a.1, A15a.3 (item 112)
 from engine.tier5_gravitation import fields as environment
 from engine.tier5_gravitation import integrators as stepping
@@ -3228,6 +3229,12 @@ class Scene(
             "first omitted term",
             "A15a.3: the first-order metric's omitted term at the planet's radius",
         )
+        self.carry_model_error(
+            f"{planet}'s clock rate, first-order remainder at its surface",
+            Quantity(weak_clocks.rate_truncation(weak_field.newtonian_potential(gm, radius)), DIMENSIONLESS),
+            "first omitted term",
+            "A15a.3: the rate's remainder |sqrt(1 + 2u) - (1 + u)| at the planet's surface",
+        )
 
     def _refuse_at_once(self, reason):
         """A13.14 to A13.16: a relativistic scene refuses a force that acts at once across a
@@ -3296,7 +3303,15 @@ class Scene(
         """The time the body's own clock reads; the scene's clock in a Newtonian scene (A0.1)."""
         if not self._relativity.on:
             return self._time
-        return self._objects[object_id].particle.proper_time  # A13.20
+        return self._objects[object_id].particle.proper_time + self.gravity_proper_time(object_id)  # A13.20
+
+    def gravity_proper_time(self, object_id):
+        """The part of the body's clock the planet's weak field adds to Tier 13b's clock (A15a.5): zero
+        with no planet, else the sum over the steps of the excess rate sqrt(1 + 2Φ/c^2 - v^2/c^2) - 1/γ."""
+        if not self._relativity.on:
+            return 0.0 * SECOND
+        return self._relativity.clock_gravity.get(self._objects[object_id].id, 0.0) * SECOND
+
 
     def clock(self, object_id):
         """The body's clock at every recorded step: (times, proper times), plain numbers."""
@@ -4080,6 +4095,31 @@ class Scene(
         self._restart_world()
         logger.info("set_%s: %s %s at t=%s", name, object_id, value, self._time)
 
+    def _gravity_state(self, obj):
+        """The planet's potential at the body's place and its squared speed now (A15a.2, A15a.5)."""
+        planet = self._fields["planet"]
+        gm, _ = PLANETS[planet.planet]
+        r = (obj.particle.x - planet.centre).magnitude()
+        return weak_field.newtonian_potential(gm, r), obj.particle.v.dot(obj.particle.v)
+
+    def _gravity_clock_start(self, obj):
+        """A15a.5: a relativistic scene's clock under a planet's weak field, from the body's state now. A
+        massive body in the planet's pull has its calculator begun again here, so the closed form holds the pull
+        this step applies (A13.7, A5.28). Returns the start's state, or None with no planet."""
+        if not self._relativity.on or "planet" not in self._fields:
+            return None
+        if obj.mass is not None and self._acts_on("planet", obj):
+            obj.phases = [self._phase(obj, obj.particle.x, obj.particle.v, "start")]
+        return self._gravity_state(obj)
+
+    def _gravity_clock_end(self, obj, start):
+        """A15a.5: the clock's excess over the step, from the state at its start and its end."""
+        if start is None:
+            return
+        phi_0, v2_0 = start
+        phi_1, v2_1 = self._gravity_state(obj)
+        self._relativity.advance_gravity(obj.id, phi_0, v2_0, phi_1, v2_1, self._step_size, self._relativity.c)
+
     def _begin_phase(self, obj, edited=None):
         """A0.32: the calculator starts a new stretch now, from its own state, or
         from the body's edited position or velocity, or the velocity a collision
@@ -4637,6 +4677,7 @@ class Scene(
                 held = self._constraints.torque_on(obj.id)
                 if held is not None:  # A8.10: the constraints' torque acts through the step
                     obj.particle.apply_torque(held)
+                clock_start = self._gravity_clock_start(obj)  # A15a.5: the clock and the pull, this step
                 if obj.mass is not None:
                     if aristotle:  # A2.3 bent: the speed follows the force, v = F / R
                         self._aristotle_step(obj, medium)
@@ -4650,6 +4691,7 @@ class Scene(
                     if obj.radius is not None:  # A4.4: kept to re-step a contact (item 108)
                         self._step_starts[obj.id] = (obj.particle.x, obj.particle.v)
                 obj.particle.step(self._step_size)
+                self._gravity_clock_end(obj, clock_start)  # A15a.5
             self._steps += 1
             self._steps_in_epoch += 1
             self._time = self._epoch + self._steps_in_epoch * self._step_size
