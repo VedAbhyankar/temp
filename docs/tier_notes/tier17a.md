@@ -211,7 +211,7 @@ Poisson summation of the lattice sum, with $\int_{-\infty}^{\infty}\cos(bk)\sqrt
 
 $$E_D(L, m) = -\frac{\hbar c\,\mu}{2\pi}\sum_{p \ge 1}\frac{K_1(2p\mu L)}{p}, \qquad E_P(L, m) = -\frac{\hbar c\,\mu}{\pi}\sum_{p \ge 1}\frac{K_1(p\mu L)}{p}.$$
 
-$K_1$ is evaluated as $K_1(x) = \int_0^\infty e^{-x\cosh t}\cosh t\,dt$ by the trapezoidal rule with step $0.1$ (`bessel.k1`). Its discretisation error is below $10^{-30}$ relative for $x \ge 10^{-6}$, an estimate from the strip $|\mathrm{Im}\,t| < \pi/2$ (Trefethen and Weideman 2014, unread). The binary64 rounding of a sum of $n$ terms is of order $n u$, with $u = 2^{-53}$.
+$K_1$ is evaluated as $K_1(x) = \int_0^\infty e^{-x\cosh t}\cosh t\,dt$ by the trapezoidal rule with step $0.1$ (`bessel.k1`). Its discretisation error is below $10^{-30}$ relative for $10^{-6} \le x \le 28$, an estimate from the strip $|\mathrm{Im}\,t| < \pi/2$ (Trefethen and Weideman 2014, unread). At larger $x$ the integrand is close to a Gaussian of width $1/\sqrt{x}$, and a fixed step loses accuracy: $2\times10^{-9}$ relative at $x = 100$, $10^{-2}$ at $x = 400$. Above $x = 28$ the step is $0.1\sqrt{28/x}$, which holds the Gaussian estimate $2e^{-2\pi^2/(xh^2)}$ below $10^{-30}$. The binary64 rounding of a sum of $n$ terms is of order $n u$, with $u = 2^{-53}$.
 
 ### The massless limit, and the mass's linear term
 

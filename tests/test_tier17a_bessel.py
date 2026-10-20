@@ -22,6 +22,13 @@ def test_k1_at_large_x_agrees_with_its_asymptotic_series_to_the_order_of_the_nex
     assert abs(k1(x) / k1_asymptotic(x) - 1.0) < 1e-5
 
 
+@pytest.mark.parametrize("x", [100.0, 200.0, 400.0])
+def test_k1_at_large_x_keeps_its_accuracy_where_a_fixed_step_would_lose_it(x):
+    # at a fixed step 0.1 the relative error was 2e-9 at x = 100 and 1e-2 at x = 400 (review); with the step shrunk
+    # above x = 28, K_1 agrees with the asymptotic series to its next term, 0.1025 / x^3 (1e-7 at x = 100)
+    assert abs(k1(x) / k1_asymptotic(x) - 1.0) < 0.2 / x**3
+
+
 def test_x_times_k1_goes_to_one_as_x_goes_to_zero():
     # K_1(x) = 1/x + (x/2)(ln(x/2) + gamma - 1/2) + ..., so x K_1 - 1 is about 5e-8 at x = 1e-4
     x = 1e-4

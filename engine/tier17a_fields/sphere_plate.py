@@ -1,6 +1,6 @@
 """A sphere of radius R beside a plate, at closest separation d, by the proximity-force approximation (A17a.4).
 
-The approximation (Derjaguin 1934, not opened for this tier). Each annulus of the sphere, of area 2 pi r dr, sits at
+The approximation (Derjaguin 1934, unread for this tier). Each annulus of the sphere, of area 2 pi r dr, sits at
 height h = d + r^2 / (2R) above the plate for r much less than R, and holds the plate-plate energy per area E(h).
 With dh = r dr / R the energy is
 
@@ -35,7 +35,7 @@ def _check(radius, distance):
         raise ValueError(f"the sphere's distance from the plate is above zero, not {distance.value!r} m (A17a.4)")
     if not distance.value < radius.value:
         ratio = distance.value / radius.value
-        raise ValueError(f"the proximity expansion is in d / R, below one, not d / R = {ratio!r} (A17a.4)")
+        raise ValueError(f"the proximity expansion is in d / R below one, and d / R = {ratio!r} (A17a.4)")
 
 
 def plate_energy_per_area(distance):
@@ -63,6 +63,6 @@ def pfa_force(radius, distance):
 def model_order(radius, distance):
     """d / R: the order of the relative model error of pfa_force (its first correction is of this order, A17a.4).
 
-    An order, not a coefficient: the coefficient of the first correction is not read for this tier."""
+    An order only: the coefficient of the first correction is not read for this tier."""
     _check(radius, distance)
     return distance.value / radius.value

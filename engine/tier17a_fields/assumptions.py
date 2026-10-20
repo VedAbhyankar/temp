@@ -37,7 +37,8 @@ ASSUMPTIONS = (
         "The field's mass m is at least zero, so that Omega = m c^2 / hbar and mu = m c / hbar are real. The "
         "continuum Casimir energies are the Poisson sums over K_1 at the arguments 2 p mu L (Dirichlet) and "
         "p mu L (periodic), which converge for mu L above zero; K_1 is evaluated above zero only, by its integral "
-        "representation with a step of 0.1, whose error is below 1e-30 relative (bessel.py). At m = 0 the energy is "
+        "representation with a step of 0.1, shrunk as sqrt(28 / x) above x = 28, whose error is estimated "
+        "below 1e-30 relative (bessel.py). At m = 0 the energy is "
         "the closed form of massless_casimir_energy. The linear term m c^2 / 4 (Dirichlet) or m c^2 / 2 (periodic) "
         "is L-independent and does not enter the force.",
         [
