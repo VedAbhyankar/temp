@@ -24,7 +24,10 @@ from engine.tier15a_clocks_in_gravity.metric import (
     POTENTIAL,
     metric_components,
     newtonian_potential,
+    weak_field_ratio,
 )
+
+VELOCITY_SQUARED = Dimension(length=2, time=-2)  # m^2/s^2: a speed squared (A15a.5)
 
 PANELS = 256  # the Simpson panels of a path's integral by default, an even count (A15a.4)
 CURVATURE = Dimension(time=-2)  # the second derivative of dτ/dt with respect to t, 1/s^2 (A15a.4)
@@ -164,3 +167,62 @@ def _rate_on_path(gm, motion, t, c):
 def _absolute(q):
     """The magnitude of a quantity, a plain value with the same dimension."""
     return q if q.value >= 0.0 else -q
+
+
+def rate_excess(phi, speed_squared, c=C):
+    """sqrt(-g_tt - g_xx β^2) - sqrt(1 - β^2), a plain number: a clock's rate beyond Tier 13b's 1/γ (A15a.1, A15a.5).
+
+    With u = Φ/c^2 and β^2 = |v|^2/c^2, the rate of 15a is √(1 - β² + 2u(1 + β²)), so the excess is
+
+        2u(1 + β²) / (√(1 - β² + 2u(1 + β²)) + √(1 - β²)),
+
+    the same number without subtracting two nearly equal roots: a clock at rest on the Earth's surface has
+    u = -6.96 × 10^-10, and its excess is u itself to the first order. The first-order remainder of the rate is
+    rate_truncation's bound, carried by the Scene as a model error (A15a.3, A15a.5)."""
+    u = weak_field_ratio(require(phi, POTENTIAL, "a potential Φ"), c).value
+    beta_squared = (require(speed_squared, VELOCITY_SQUARED, "a speed squared") / (c * c)).value
+    if beta_squared >= 1.0:  # A13.4: a clock's speed is below c
+        raise ValueError(f"a clock's speed is below c, not β^2 = {beta_squared} (A13.4)")
+    flat = math.sqrt(1.0 - beta_squared)
+    lift = 2.0 * u * (1.0 + beta_squared)
+    return lift / (math.sqrt(flat * flat + lift) + flat)
+
+
+def excess_curvature(gm, r, v2, a2, c=C):
+    """A bound M on |d²(excess)/dt²| along a body's path, a plain number per second squared (A15a.5).
+
+    gm (m³/s²), r (m), v2 = |v|² (m²/s²), a2 = |a|² (m²/s⁴), all plain numbers, for a body under the planet's pull
+    and its given acceleration a, and the excess as rate_excess gives it, a function E(u, β²) of u = Φ/c² and β².
+    Along the path, with |∇Φ| = G M / r² and |∇∇Φ| ≤ 2 G M / r³:
+
+        |u'| ≤ u1 = G M |v| / (r² c²),                 |u''| ≤ u2 = (|a| G M / r² + 2 |v|² G M / r³) / c²
+        |u| ≤ ub = G M / (r c²),                        |β²'| ≤ b1 = 2 |v| |a| / c²
+        |β²''| ≤ b2 = 2 (3 G M |v|² / r³ + |a|²) / c²  (using |ȧ| ≤ 3 G M |v| / r³ for the pull)
+
+    The chain rule gives f'' = E_u u'' + E_β β'' + E_uu u'² + 2E_uβ u'β' + E_ββ β'², with b = β². On the domain
+    |u| ≤ 10⁻² and b ≤ 10⁻¹, enforced below, R = 1 − b + 2u(1 + b) ≥ 0.878, and from E_u = (1 + b) R^(−1/2):
+    |E_u| ≤ 1.1/0.937 ≤ 2, |E_uu| = (1 + b)² R^(−3/2) ≤ 1.47 ≤ 2, and
+    |E_uβ| = |R^(−1/2) − (1 + b)(2u − 1) R^(−3/2)/2| ≤ 1.067 + 0.682 ≤ 2. E_β and E_ββ vanish at u = 0 (the excess is
+    zero there for every b), so by the mean value theorem |E_β| ≤ |u| max|E_uβ| ≤ 2|u| and |E_ββ| ≤ |u| max|E_uββ|,
+    with E_uββ = −(2u − 1) R^(−3/2) + (3/4)(1 + b)(2u − 1)² R^(−5/2), of size at most 1.24 + 1.19 ≤ 3. So
+    |f''| ≤ 2 u2 + 2 ub b2 + 2 u1² + 4 u1 b1 + 3 ub b1². The bound holds for a body moved by the planet's pull and its
+    given acceleration alone, and on the domain above (A15a.5)."""
+    c2 = c * c
+    speed, accel = math.sqrt(v2), math.sqrt(a2)
+    u1 = gm * speed / (r * r * c2)
+    u2 = (accel * gm / (r * r) + 2.0 * v2 * gm / (r * r * r)) / c2
+    ub = gm / (r * c2)
+    b1 = 2.0 * speed * accel / c2
+    b2 = 2.0 * (3.0 * gm * v2 / (r * r * r) + a2) / c2
+    if not (ub <= 1e-2 and v2 / c2 <= 1e-1):  # A15a.5: the partials' bounds hold on |u| <= 1e-2, beta^2 <= 1e-1
+        raise ValueError(f"the excess's curvature bound holds for |u| <= 1e-2 and beta^2 <= 0.1, not {ub!r} and "
+                         f"{v2 / c2!r} (A15a.5)")
+    return 2.0 * u2 + 2.0 * ub * b2 + 2.0 * u1 * u1 + 4.0 * u1 * b1 + 3.0 * ub * b1 * b1
+
+
+def trapezoid_error(step, curvature):
+    """At most the trapezoid rule's error over one step of length h: h^3/12 times the bound M on |f''| (A15a.5).
+
+    The composite error of N such steps is at most N h^3 M/12 = (T h^2/12) M, the textbook bound (Burden and
+    Faires, section 4.1); the Scene sums it over its steps as the declared error of the proper time."""
+    return step * step * step * curvature / 12.0
