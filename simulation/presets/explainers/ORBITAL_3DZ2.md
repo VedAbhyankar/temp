@@ -1,4 +1,4 @@
-# The 3d_z2 cloud: two cones and one radial node
+# The 3d_z2 cloud: two lobes along z and a ring about the middle, its nodes two cones, and no radial node
 
 ### The question
 

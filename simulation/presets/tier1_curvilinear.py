@@ -29,6 +29,7 @@ from simulation.datasets.moon_test import (
     newton_period,
 )
 from simulation.presets.preset import Preset
+from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
 
 
 def uniform_circle(scene):
@@ -69,10 +70,23 @@ def car_through_a_bend(scene):
 def projectile_decomposed(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
+    pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
+    scene.carry_model_error(
+        "the uniform field over the flight",
+        uniform_field_model_error(decimal("10.19", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
+    scene.carry_model_error(
+        "the field's turning over the flight",
+        turning_model_error(decimal("40.74", METRE), "earth"),
+        "first omitted term",
+        "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
+    )
     ball = curvilinear.constant_acceleration(
         Vector.zero(2, METRE),
         polar(decimal("20", METRE_PER_SECOND), degrees(decimal("45", DIMENSIONLESS))),
-        decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
+        pull * Y_HAT2,
     )
     scene.add_path("Ball", ball)
     scene.stop_at_time(decimal("2.886", SECOND))

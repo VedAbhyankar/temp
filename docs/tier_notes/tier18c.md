@@ -45,8 +45,8 @@ uncertainties is drawn: such a verdict takes the model as free of error, and her
 
 ## The presets
 
-RECOMBINATION_SAHA (the base case: the flow of two galaxies run to the cosmic time of Saha's half-ionisation, 253 kyr) and
-RECOMBINATION_BREAKDOWN (the same flow run to Planck's z_*, 372 kyr; its explainer sets Saha's half-ionisation and
+[Recombination in Saha's equilibrium](preset:RECOMBINATION_SAHA) (the base case: the flow of two galaxies run to the cosmic time of Saha's half-ionisation, 253 kyr) and
+[The breakdown: Saha's z against Planck's z_*](preset:RECOMBINATION_BREAKDOWN) (the same flow run to Planck's z_*, 372 kyr; its explainer sets Saha's half-ionisation and
 tau = 1 beside z_*, with the gaps in redshift, 279.1 and 201.1, and no σ verdict, the gap being the model's breakdown). Both are in `simulation/presets/tier18c.py`, their
 explainers in `simulation/presets/explainers/`, their code checked against the scene by tests/test_tier18c_presets.py.
 
