@@ -60,7 +60,7 @@ TIER14B_ORBITAL_PRESETS = [
     _preset("ORBITAL_2PY", "The 2p_y cloud: the lobes lie along y, so the xz-plane shows nothing",
             "The real 2p_y state is zero on the xz-plane, so the picture is drawn on the yz-plane instead.",
             orbital_2py),
-    _preset("ORBITAL_3DZ2", "The 3d_z2 cloud: a doughnut of two cones and one radial node",
+    _preset("ORBITAL_3DZ2", "The 3d_z2 cloud: two lobes along z and a ring about the middle, its nodes two cones, and no radial node",
             "The real 3d_z2 state: its radial function has no node (n - l - 1 = 0) and its angular part has two cones, "
             "cut by the circle of the picture at four points; its mean radius 10.5 a0.",
             orbital_3dz2),
