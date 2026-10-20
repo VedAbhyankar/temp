@@ -110,3 +110,117 @@ The comparison is statistical: the σ are the authors' accidental errors convert
 ::: sim
 `simulation/datasets/light_deflection.py` holds Sobral's 1.98 and Príncipe's 1.61 with their probable errors marked as such and converted by σ = PE/0.6745 (`docs/DATA.md`); [The Sun bends a ray](preset:SUN_BENDS_LIGHT) sets both theories beside them, the run's {{eval:f"{ch27.run()[0]:.6f}"}}″ and Soldner's {{eval:number(ch27.soldner(), 4)}}″, in the same standard uncertainties as the table above.
 :::
+
+## Radio sources and γ {#sec:vlbi}
+
+An eclipse lasts minutes, and its stars are faint against a sky the corona lights. Radio waves need no eclipse. Quasars are bright at radio wavelengths and so far away that they show no motion of their own; and a network of radio telescopes spread over the Earth, correlating the signal each records against an atomic clock, times the arrival of one wave front at two dishes thousands of kilometres apart. The difference of the two times, the delay, fixes the source's direction to a fraction of a thousandth of a second of arc. The method is very long baseline interferometry, VLBI, and its geodetic networks have observed hundreds of quasars on routine 24-hour sessions since 1979, some of them at small angles from the Sun each year.
+
+In the PPN form the deflection of a ray seen at the angle φ from the Sun, at the impact parameter b, is (1 + γ)(GM/(c² b))(1 + cos φ); at the limb, φ near zero, this is {{ref:eq:gamma-deflection}}.[@lambert2009determining, §1, eq. 1] The factor 1 + cos φ keeps the effect alive far from the Sun: at 90° it is half the limb's law at the same b, and the delays of a dish pair are measured to about 10 ps, so even sources at large elongations carry information on γ. γ enters the reduction as one more parameter of the global fit, beside the dishes' positions, the Earth's rotation and the sources' coordinates.
+
+Sébastien Lambert and Christophe Le Poncin-Lafitte fitted γ to the routine sessions of 3 August 1979 to 28 August 2008, 3 937 sessions and 4 386 112 delays at 8 GHz, the delays corrected for the corona's plasma; they then refitted subsets of the years, to see how far the estimate moved. Their Table 1, transcribed:[@lambert2009determining, §§2–3, Table 1]
+
+| Time span | Sessions | Delays | γ |
+|---|---|---|---|
+| 1979–2008 | 3 937 | 4 386 112 | 0.99984 ± 0.00015 |
+| 1984–2008 | 3 852 | 4 348 913 | 0.99986 ± 0.00015 |
+| 1984–2002 | 3 040 | 2 857 624 | 0.99993 ± 0.00017 |
+| 1979–1999 | 2 598 | 2 115 509 | 0.99983 ± 0.00020 |
+| 1996–2002 | 753 | 1 024 322 | 0.99940 ± 0.00022 |
+| 1994–1997 | 650 | 849 084 | 0.99968 ± 0.00024 |
+| 1998–2002a | 650 | 953 882 | 1.00017 ± 0.00032 |
+| 1998–2002b | 595 | 873 827 | 1.00031 ± 0.00035 |
+
+The ± figures are the fit's standard errors. The full span sets γ = 0.99984 ± 0.00015 beside general relativity's 1 at {{eval:number((1 - 0.99984) / 0.00015, 2)}}σ, and beside the γ = 0 of a flat space with slow clocks at more than six thousand σ; the deflection it implies at the limb is {{eval:number(ch27.deflection_from_gamma(0.99984), 5)}}″. The subsets tell how far to trust the errors. Their estimates run from {{eval:number(ch27.lambert_extremes()[0], 5)}} to {{eval:number(ch27.lambert_extremes()[1], 5)}}, {{eval:number(ch27.lambert_extremes()[2], 2)}} combined σ apart. The subsets share sessions, so this is no test of significance, but the authors drew the conclusion it points to: the errors in the table are formal, propagated through the fit from the delays' own noise, and the error that limits γ is in the sources' coordinates, the radio structure of a quasar that changes with the time and with the network. Their result is that "γ is unity within 2 × 10⁻⁴".[@lambert2009determining, §4] Read as a standard uncertainty of 2 × 10⁻⁴, the full span's γ lies {{eval:number((1 - 0.99984) / 0.0002, 2)}}σ from 1. From 1919 to 2008 the deflection's measure passed from a tenth of itself to two parts in ten thousand.
+
+::: sim
+`simulation/datasets/light_deflection.py` holds a VLBI row, γ = 0.99983 ± 0.00045, credited to Lambert and Le Poncin-Lafitte; that figure appears nowhere in their paper's accepted text, whose own figures are the table above, and the row awaits its source. The paper's 0.99983 is the estimate it quotes from Shapiro and colleagues (2004), with ± 0.00026 as a statistical standard error.[@lambert2009determining, §1] The engine's metric gives γ = 1 exactly in the limit of a weak field, and `ch27.deflection_from_gamma` turns any γ into the limb's deflection by {{ref:eq:gamma-deflection}}.
+:::
+
+## The delay {#sec:shapiro}
+
+The coordinate speed of light near the Sun, c (1 + (1 + γ)Φ/c²) to first order ({{ref:sec:space}}), is below c wherever Φ is negative. A ray then takes longer to cross the Sun's neighbourhood than the same path would take in empty space. Irwin Shapiro, of the Lincoln Laboratory of MIT, proposed the delay in December 1964 as a "fourth test of general relativity", after the perihelion, the deflection and the redshift.[@shapiro1964fourth]
+
+The delay is a sum of small lags along the path, one for each element of it, and the sum becomes an integral. Each element dl is crossed in the time dl/c' with c' the local speed. The passage from the sum to the integral needs the potential to change little across the element, and the elements are as small as one likes, so the only condition is the one that already licenses the ray, a wavelength short against the distance over which Φ changes ({{ref:sec:wavefront}}). Along a straight line at the impact parameter b, with x measured along it from the point nearest the Sun and r = √(x² + b²),
+
+dt = dx/c' = (dx/c)(1 − (1 + γ)Φ/c²) = (dx/c)(1 + (1 + γ)GM/(c² r)),
+
+and the excess over dx/c, from the Earth at −x_E to the planet or probe at x_P, is
+
+(1 + γ)(GM/c³) ∫ dx/√(x² + b²) = (1 + γ)(GM/c³) ln[(x_P + r_P)(x_E + r_E)/b²].
+
+For a ray that passes close to the Sun, b is small against both distances, x_E and x_P are close to r_E and r_P, and the logarithm is ln(4 r_E r_P/b²) with an error of order b²/r². The echo makes the trip twice:
+
+Δt = (1 + γ)(2GM/c³) ln(4 r_E r_P/b²).  {#eq:shapiro-delay}
+
+The unit 2GM/c³ is {{eval:number(ch27.four_gm_over_c3() / 2 * 1e6, 4)}} μs for the Sun, and the logarithm is about {{eval:number(ch27.cassini()["closed_form_first_order_seconds"] / ch27.four_gm_over_c3(), 3)}} for the geometry of the run below; the delay is a few hundred microseconds out of a round trip of more than an hour. The bending of the path adds to it only in the second order.
+
+Shapiro's measured delay is not the whole of the right side. The excess depends on the straight line that is taken as the light time without the Sun, and that line is a choice of coordinates: the engine's two baselines, the chord in isotropic coordinates and the two straight legs in Schwarzschild's areal radius, differ by 2rₛ/c = {{eval:number(ch27.cassini()["constant_seconds"] * 1e6, 4)}} μs. What does not depend on the choice is how the delay changes as b changes, and that is what a radar or radio experiment uses: the echo's time traced through a conjunction, as the ray sweeps in towards the Sun and out again, against an orbit fitted to the echoes far from it.
+
+The Sun's corona is the obstacle. Its free electrons slow a radio wave by an amount that goes as the inverse square of the frequency and changes from day to day, while the delay of {{ref:eq:shapiro-delay}} is the same at every frequency; links at more than one frequency separate the two. Bruno Bertotti, Luciano Iess and Paolo Tortora tracked the Cassini spacecraft, on its way to Saturn, through its solar conjunction of 2002, and measured not the delay but "the frequency shift of radio photons to and from the Cassini spacecraft as they passed near the Sun", the time derivative of {{ref:eq:shapiro-delay}}:
+
+Δν/ν = −dΔt/dt = (1 + γ)(4GM/c³)(1/b)(db/dt).  {#eq:cassini-shift}
+
+The constant that depends on the coordinates drops out of the derivative, and so do r_E and r_P, which change slowly. With b = {{eval:number(ch27.cassini_geometry()[1], 2)}} R_sun and db/dt of the order of the Earth's orbital speed, 3 × 10⁴ m/s (an estimate of the order, not Cassini's geometry), the shift is about {{eval:f"{ch27.doppler_estimate():.1e}"}}. Their result was γ = 1 + (2.1 ± 2.3) × 10⁻⁵.[@bertotti2003test] The 1 of general relativity lies {{eval:number(abs(ch27.cassini()["sigma_vs_cassini"]), 2)}}σ from it, and the measurement is about ten times more precise than VLBI's.
+
+::: sim
+[Radar past the Sun](preset:SHAPIRO_DELAY_CASSINI) traces the null geodesic of the Schwarzschild metric at b = {{eval:number(ch27.cassini_geometry()[1], 2)}} R_sun from r_E = {{eval:number(ch27.cassini_geometry()[2], 2)}} AU to r_P = {{eval:number(ch27.cassini_geometry()[3], 2)}} AU, the record's geometry, which the paper's abstract does not give and which stands here as an illustration. `shapiro.integrated_round_trip` integrates c dt/dr along each leg by Simpson's rule after r = r₀ + X²t², which removes the root at the turning point, and gives {{eval:number(ch27.cassini()["delay_seconds"] * 1e6, 7)}} μs against the isotropic chord; {{ref:eq:shapiro-delay}} gives {{eval:number(ch27.cassini()["closed_form_first_order_seconds"] * 1e6, 7)}} μs, and the second-order term 2 · 8(GM/c²)² r_E r_P/(b²(r_E + r_P))/c is {{eval:number(ch27.cassini()["second_order_seconds"] * 1e6, 3)}} μs, the run's difference from the first order. Against the areal legs the run gives {{eval:number(ch27.cassini()["areal_delay_seconds"] * 1e6, 5)}} μs, more by the constant 2rₛ/c. The preset sets the metric's γ − 1 = 0 beside Cassini's (2.1 ± 2.3) × 10⁻⁵ at {{eval:number(abs(ch27.cassini()["sigma_vs_cassini"]), 2)}}σ.
+:::
+
+## The Sun as a lens {#sec:lens}
+
+A mass that bends rays from a source behind it gathers them as a lens does, and with no focus: a ray passing farther out is bent less, by {{ref:eq:einstein-1915}}, where a glass lens bends the farther ray more. Place a point mass M at the distance D_l, a source at D_s behind it and D_ls behind the mass, and let θ be the angle at which the observer sees a ray pass the mass and β the source's true angle from the line of sight to the mass. The ray is bent by α = 4GM/(c² D_l θ) at the impact parameter D_l θ.
+
+The deflection is spread along the ray, but nearly all of it happens within a few impact parameters of the mass: the pull across the ray falls as b/(x² + b²)^{3/2}, and half the bending is done within |x| < b/√3. For a star at 1 kpc whose rays pass at a few astronomical units, the ratio of that length to the distances is of order 10⁻⁸, so the bending can be taken as a kink in one plane through the mass, the thin lens. The error is of the order of that ratio. With small angles, the source's place in its own plane is D_s β = D_s θ − D_ls α, so
+
+β = θ − θ_E²/θ,  θ_E² = (4GM/c²) D_ls/(D_l D_s).  {#eq:lens}
+
+A source exactly behind the mass, β = 0, is seen as a ring of angular radius θ_E, the Einstein radius. For any other β the lens equation is a quadratic, θ² − βθ − θ_E² = 0, whose discriminant β² + 4θ_E² is positive. With u = β/θ_E, every source has two images,
+
+θ_± = θ_E (u ± √(u² + 4))/2,  {#eq:lens-images}
+
+one outside the ring on the source's side and one inside it on the far side of the mass. The images are the source's area stretched or squeezed, and the brightness per unit solid angle is kept, so each image's flux is in the ratio of its solid angle to the source's: with A = (u² + 2)/(2u√(u² + 4)), the outer image has the magnification A + ½, the inner one ½ − A, negative because it is inverted, and the total 2A. As u grows the outer image becomes the source and the inner fades; as u falls to zero the total grows as 1/u, without bound for a point source on the ring, a bound that a source of finite size sets.
+
+::: sim
+`lens.einstein_radius_range` takes a star of the Sun's mass at D_l = 1 kpc with a source at D_s = 2 kpc, and gives θ_E = {{eval:number(ch27.lens_example()["theta_e"], 5)}} mas, as a Quantity whose range, {{eval:f"{ch27.lens_example()['theta_e_radius']:.1e}"}} mas, comes from the inputs' corners and the labelled rounding; the rays pass the star at D_l θ_E = {{eval:number(ch27.lens_impact_parameter(), 4)}} AU, far outside it. For a source at u = 0.5, `lens.image_angles` gives the images at {{eval:number(ch27.lens_example()["plus"], 4)}} mas and {{eval:number(ch27.lens_example()["minus"], 4)}} mas from the star, {{eval:number(ch27.lens_example()["plus"] - ch27.lens_example()["minus"], 3)}} mas apart, and `lens.magnifications` the magnifications {{eval:number(ch27.lens_example()["mu_plus"], 4)}}, {{eval:number(ch27.lens_example()["mu_minus"], 4)}} and in all {{eval:number(ch27.lens_example()["total"], 4)}}. Images four milliarcseconds apart lie far inside the diffraction disc of a single telescope, 1.22 λ/D = {{eval:number(1.22 * 5.5e-7 / 8.0 * 206264.806e3, 3)}} mas for λ = 550 nm and an aperture of 8 m; what such a lens shows to one telescope is the total, a star that brightens and fades again as the lensing star crosses the line of sight.
+:::
+
+## The field that does not change {#sec:next-waves}
+
+Every effect of this chapter, the deflection, the delay, the lens, belongs to a field that holds still: the Sun's mass sits at the centre of a static metric, and the ray samples it as it passes. The three measure the same γ in different ways, and they agree on it, from a tenth of the effect in 1919 to two parts in a hundred thousand in 2002. None of them asks how the field learns that its source has moved. A body that orbits another moves its share of the metric, and if the field is a geometry with a speed of light in it, the change should travel outward at that speed, where Newton's force is felt everywhere at once. A pair of stars orbiting each other would send out ripples of the metric and lose energy to them, and the next chapter measures that loss.
+
+::: problem shapiro-delay derivation
+Derive {{num:eq:shapiro-delay}} from the coordinate speed c(1 + (1 + γ)Φ/c²): integrate the excess time along a straight line at the impact parameter b from −x_E to x_P, and show that the logarithm tends to ln(4 r_E r_P/b²) when b is small against r_E and r_P. What is the order of the error?
+::: shows
+∫ dx/√(x² + b²) = asinh(x/b), so the excess is (1 + γ)(GM/c³)[asinh(x_P/b) + asinh(x_E/b)]; asinh y = ln(2y) + O(y⁻²), and x ≈ r for b ≪ r, so the one-way excess is (1 + γ)(GM/c³) ln(4 r_E r_P/b²) with an error of order b²/r², and the round trip doubles it.
+:::
+
+::: problem cassini-shift estimate
+Differentiate {{num:eq:shapiro-delay}} to obtain {{num:eq:cassini-shift}}, and estimate the fractional frequency shift at b = 1.6 R_sun when b changes at 30 km/s. Why does the constant that depends on the choice of coordinates not enter?
+::: shows
+dΔt/dt = −(1 + γ)(2GM/c³)(2/b) db/dt with r_E and r_P held; with γ = 1 the shift is 8GM ḃ/(c³ b) = {{eval:f"{ch27.doppler_estimate():.1e}"}}. A constant has no time derivative.
+:::
+
+::: problem einstein-radius computational
+Compute the Einstein radius of a star of one solar mass at 1 kpc lensing a source at 2 kpc, and show that D_l θ_E in astronomical units is numerically θ_E in milliarcseconds times D_l in kiloparsecs.
+::: shows
+θ_E = √(4GM D_ls/(c² D_l D_s)) = {{eval:number(ch27.lens_example()["theta_e"], 4)}} mas. One astronomical unit at one parsec subtends one second of arc, by the parsec's definition, so 1 AU at 1 kpc subtends 1 mas.
+:::
+
+::: problem lens-magnification derivation
+From {{num:eq:lens-images}}, show that the magnification of an image, θ dθ/(β dβ), is A ± ½ with A = (u² + 2)/(2u√(u² + 4)), and that the total magnification tends to 1 as u grows and to 1/u as u falls to zero.
+::: shows
+θ_± = θ_E(u ± √(u² + 4))/2 gives θ dθ/(β dβ) = ½ ± (u² + 2)/(2u√(u² + 4)) after simplification; the sum of the magnitudes is 2A, which is 1 + 2/u⁴ + … for large u and 1/u + … for small u.
+:::
+
+::: problem vlbi-subsets conceptual
+Lambert and Le Poncin-Lafitte's subsets give γ from 0.99940 ± 0.00022 to 1.00031 ± 0.00035. Why is their difference no test of the formal errors, and what would be?
+::: shows
+The subsets share sessions and sources, so their estimates are correlated and the difference of two is not the difference of independent measures; a test needs disjoint data (separate years and sources) or a model of the correlation. The authors' check is of the other kind: they ask what error a source's position, known to 0.27 mas from the fit's 25 ps, puts on γ, and find about 1.5 × 10⁻⁴, the size of the formal errors.
+:::
+
+## Further reading
+
+- S. B. Lambert and C. Le Poncin-Lafitte, "Determining the relativistic parameter γ using very long baseline interferometry", *Astronomy & Astrophysics* 499 (2009), 331–335: thirty years of geodetic VLBI and the limit set by the sources' structure.
+- B. Bertotti, L. Iess and P. Tortora, "A test of general relativity using radio links with the Cassini spacecraft", *Nature* 425 (2003), 374–376: the conjunction of 2002 and γ − 1 to 2 × 10⁻⁵.
+- I. I. Shapiro, "Fourth Test of General Relativity", *Physical Review Letters* 13 (1964), 789–791: the proposal of the delay.
+- F. W. Dyson, A. S. Eddington and C. Davidson, "A Determination of the Deflection of Light by the Sun's Gravitational Field" (1920): the plates of 1919, with their reductions in full.

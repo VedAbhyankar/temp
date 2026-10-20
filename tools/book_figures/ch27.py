@@ -158,3 +158,82 @@ def stars_figure():
     body.append(key(90, 60, [("range", "Einstein, 1915: slope 1"), ("fail", "the half deflection: slope ½"),
                              ("ink", f"the stars' slope {k:.3f}")]))  # fmt: skip
     return svg(540, 300, "The Sobral stars against the two predictions", "".join(body))
+
+
+# --- the second half: VLBI, the delay, the lens -------------------------------------------------
+
+# Lambert and Le Poncin-Lafitte (2009), Table 1, read in arXiv:0903.1615v1 (the LaTeX source): the time span, the
+# number of 24-hour sessions, of delays, and γ with its standard error as printed.
+LAMBERT_TABLE = (
+    ("1979–2008", 3937, 4386112, 0.99984, 0.00015),
+    ("1984–2008", 3852, 4348913, 0.99986, 0.00015),
+    ("1984–2002", 3040, 2857624, 0.99993, 0.00017),
+    ("1979–1999", 2598, 2115509, 0.99983, 0.00020),
+    ("1996–2002", 753, 1024322, 0.99940, 0.00022),
+    ("1994–1997", 650, 849084, 0.99968, 0.00024),
+    ("1998–2002a", 650, 953882, 1.00017, 0.00032),
+    ("1998–2002b", 595, 873827, 1.00031, 0.00035),
+)
+
+
+def lambert_extremes():
+    """The smallest and largest γ of Lambert's Table 1, and their difference over the larger of their two σ."""
+    rows = sorted(LAMBERT_TABLE, key=lambda r: r[3])
+    lo, hi = rows[0], rows[-1]
+    return lo[3], hi[3], (hi[3] - lo[3]) / math.hypot(lo[4], hi[4])
+
+
+def deflection_from_gamma(gamma):
+    """((1 + γ)/2) 4GM/(c² R_sun) in arcseconds: eq:gamma-deflection at the limb."""
+    return 0.5 * (1.0 + gamma) * first_order()
+
+
+@lru_cache(maxsize=None)
+def cassini():
+    """The engine's round trip at the record's Cassini geometry (b = 1.6 R_sun, r_P = 6 AU, taken as illustrative):
+    the evidence dict of shapiro.cassini_evidence, seconds."""
+    from engine.tier15c_light import shapiro
+
+    return shapiro.cassini_evidence()
+
+
+def cassini_geometry():
+    """b in metres and in solar radii, r_E and r_P in AU, of the record SHAPIRO_DELAY_CASSINI."""
+    from engine.tier15c_light import shapiro
+
+    p = shapiro.SHAPIRO_DELAY_CASSINI
+    return p["b"], p["b_over_r_sun"], p["r_e_au"], p["r_p_au"]
+
+
+def four_gm_over_c3():
+    """4GM/c³ of the Sun, seconds: the delay's unit."""
+    return 4.0 * gm() / C**3
+
+
+def doppler_estimate(b_rate=3.0e4):
+    """The fractional frequency shift (1 + γ)(4GM/c³)(db/dt)/b, γ = 1, at the record's b, for a rate db/dt of the
+    order of the Earth's orbital speed, 3 × 10⁴ m/s: an estimate of the size Cassini measured; its geometry is unread."""
+    b = cassini_geometry()[0]
+    return 2.0 * four_gm_over_c3() * b_rate / b
+
+
+@lru_cache(maxsize=None)
+def lens_example():
+    """The Sun as a point lens at D_l = 1 kpc with a source at D_s = 2 kpc (lens.einstein_radius_range_example), and a
+    source at u = β/θ_E = 0.5: θ_E, θ_+, θ_- in milliarcseconds, and the magnifications μ_+, μ_-, total."""
+    from engine.tier15c_light import lens
+
+    theta_e = lens.einstein_radius_range_example()
+    images = lens.image_angles(0.5, theta_e)
+    mags = lens.magnifications(0.5)
+    mas = ARCSEC * 1e3
+    return {"theta_e": theta_e.value * mas, "theta_e_radius": theta_e.radius * mas,
+            "plus": images["plus"].value * mas, "minus": images["minus"].value * mas,
+            "mu_plus": mags["plus"].value, "mu_minus": mags["minus"].value, "total": mags["total"].value}  # fmt: skip
+
+
+def lens_impact_parameter():
+    """D_l θ_E for the example, in AU: how close the lensed rays pass the Sun at 1 kpc."""
+    from engine.tier15c_light import lens
+
+    return lens.KPC_M * lens.einstein_radius_range_example().value / lens.AU
