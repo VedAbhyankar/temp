@@ -492,6 +492,10 @@ A critical crowd of about 165 walkers, which the dataset once held, is in none o
 
 The Tacoma Narrows bridge's twist has a mode of 0.2 Hz. [Tacoma Narrows twists](preset:TACOMA_TWIST) drives it at the 1 Hz of the vortices the wind shed, which moves it by 1/24 of its static twist, and then feeds it by a wind moment in step with the twist's rate, its angular velocity, a damping below zero: the moment does positive work each cycle, so the twist grows by a fixed factor each period without a drive at its frequency; with damping added the twist dies.
 
+## Presets: the weighted slinky and the chains
+
+[A slinky with a weight at its end](preset:HANGING_SLINKY_WITH_WEIGHT) lets go of a 0.215 kg slinky of 20 coils with a 0.1 kg weight at its end. Its run prints the weight's start of fall in the window 0.33725 ± 0.00026 s and its arrival at y = 0.409521 m in the window 0.56325 ± 0.00026 s, while a rigid body of the same mass reaches the same height in the window 0.45125 ± 0.00026 s, validated; the slinky's own events are unvalidated, because a body on springs has no closed-form moment. [A chain becomes a string](preset:CHAIN_BECOMES_STRING) starts chains of 4, 8, 16 and 32 masses on springs in their lowest three normal modes; its run prints the start positions of the four-mass chain, and its frequencies are read from the run once it has stopped.
+
 ## Literature
 
 - MIT 8.01 Fall 1999 (W. Lewin), Lecture 10: Hooke's law, springs, pendulums, simple harmonic motion.

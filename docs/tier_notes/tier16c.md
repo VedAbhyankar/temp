@@ -127,8 +127,8 @@ The containment criterion keeps the check sound.
 
 ## Presets
 
-THOMAS_DOUBLET (base case: the doublet with and without the half, against NIST, with the model error beside sigma) and
-WIGNER_SWEEP (the rotation swept in beta, with the matrix cosine's range beside the closed form). Each is a calculator
+[The 2P doublet with and without the Thomas half](preset:THOMAS_DOUBLET) (base case: the doublet with and without the half, against NIST, with the model error beside sigma) and
+[The Wigner rotation of two boosts, swept in beta](preset:WIGNER_SWEEP) (the rotation swept in beta, with the matrix cosine's range beside the closed form). Each is a calculator
 preset with one body at rest; the explainers' figures are written by `gen_explainers` from the same engine functions and
 are checked by `tests/test_tier16c_presets.py`.
 
