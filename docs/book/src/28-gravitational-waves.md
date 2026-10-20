@@ -120,7 +120,7 @@ Putting {{ref:eq:tt}}, {{ref:eq:isaacson}} and {{ref:eq:sky}} together, the fact
 
 P = (G/(5c⁵)) ⟨d³Q_ij/dt³ d³Q_ij/dt³⟩.  {#eq:quadrupole}
 
-The factor G/c⁵ = 1/({{eval:ch28.sci(ch28.c5_over_g())}} W) explains why no laboratory source radiates measurably: the power is the cube of the quadrupole's third derivative measured in units of c⁵/G, which for a binary is the ratio (v/c)¹⁰ times c⁵/G within factors of order one.
+The factor G/c⁵ = 1/({{eval:ch28.sci(ch28.c5_over_g())}} W) explains why no laboratory source radiates measurably: the power is the square of the quadrupole's third derivative divided by c⁵/G, which for a binary is (v/c)¹⁰ times c⁵/G within factors of order one.
 
 ::: sim
 `ch28.sky_average` integrates {{ref:eq:sky}} over the sphere for one traceless Q, with five Gauss-Legendre nodes in cos ϑ and 48 equal steps in φ, both exact for an integrand of degree four: it returns {{eval:f"{ch28.sky_average():.15f}"}} against 8π/5 = {{eval:f"{8 * math.pi / 5:.15f}"}}, equal to the float's rounding.
