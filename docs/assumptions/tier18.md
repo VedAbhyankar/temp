@@ -10,6 +10,10 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A18.4 | 18c | engine | Hydrogen is in ionisation equilibrium at T = T0 (1 + z), with no Lyman-alpha re-excitation | - |
 | A18.5 | 18c | engine | The redshift of half-ionisation is monotone in Omega_b h^2, T0 and Y_p, so its range is the corner union | - |
 | A18.6 | 18c | engine | The optical depth is Thomson scattering by hydrogen's free electrons in flat LambdaCDM with Omega_Lambda >= 0 | - |
+| A18.7 | 18d | engine | The overdensity is linear, sub-horizon and Newtonian, and starts in matter domination as the growing mode | - |
+| A18.8 | 18d | engine | The growth rate is approximated by f = Omega_m(a)^0.55 (Linder 2005), carried with its residual as its model error | - |
+| A18.9 | 18d | engine | The baryons are a continuum fluid where the Jeans length exceeds the particle spacing, with the sound speeds of the photon-baryon fluid before decoupling and the adiabatic gas after it | - |
+| A18.10 | 18d | engine | The integrator's error is declared: RK4 of order 4, its step-doubling estimate refused above 1e-6 relative | - |
 | A18b.1 | 18b | engine | Radiation through the e+ e- annihilation: g_rho(T) and g_s(T) from the pairs' integrals, T_nu a constant, the age by entropy | - |
 | A18b.2 | 18b | engine | The n <-> p rate is Fermi's, K T^5 S(q) (1 + e^-q), with K = G_F^2 V_ud^2 (1 + 3 g_A^2) / (2 pi^3) and the electron mass kept | - |
 | A18b.3 | 18b | engine | eta = 273.9 Omega_b h^2 x 10^-10: the baryon-to-photon ratio from the Planck baryon density | - |

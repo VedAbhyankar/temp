@@ -511,3 +511,10 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      the tiers that build on it; where a later branch imports nothing from the failed one and re-opens nothing it
      changes, the later branch merges on its own pass. 16c's failed review (a units defect) held 17d.2, 18b and 18c,
      which import nothing from 16c; the three merged on 2026-10-19 and 16c follows when fixed.
+
+131. The coordinator, 2026-10-20 (item 94; ruling 130): when two branches of one tier register the same assumption
+     ids, the branch merged first keeps them and the later one renumbers. 17c.3 (U(1) gauge, A17c.2 to A17c.5) passed
+     and merged while 17c.2 (φ⁴) failed review, so φ⁴'s ids become A17c.6 and A17c.7 in its rework. The coordinator's
+     brief had also misread the continuum criterion for φ⁴: the lattice's continuum limit is taken as κ approaches
+     κ_c, where ξ grows without bound, so ξ/a falling short at a finite lattice's crossing is no failure of the
+     passage; the rework measures ξ by the second moment of the connected correlator.

@@ -60,7 +60,7 @@ def reduce_run(side, kappa, run):
     """The block means of a chain's series, its tau and its acceptance: what the record keeps."""
     reduced = {"side": side, "kappa": kappa, "seed": run["seed"], "acceptance": run["acceptance"],
                "tau": phi4.integrated_autocorrelation_time(run["absm"][:TAU_SAMPLES])}  # fmt: skip
-    for key in ("m2", "m4", "c1", "c2", "absm"):
+    for key in ("m", "m2", "m4", "c1", "c2", "f", "absm"):
         reduced[key] = block_means(run[key], BLOCKS)
     return reduced
 

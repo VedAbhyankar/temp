@@ -77,13 +77,16 @@ from simulation.presets.tier13a_flow import TIER13A_FLOW_PRESETS
 from simulation.presets.tier13a_channel import TIER13A_CHANNEL_PRESETS
 from simulation.presets.tier13b import TIER13B_PRESETS
 from simulation.presets.tier14a import TIER14A_PRESETS
+from simulation.presets.tier14a_scene import TIER14A_SCENE_PRESETS
 from simulation.presets.tier14b import TIER14B_PRESETS
 from simulation.presets.tier16a import TIER16A_PRESETS
 from simulation.presets.tier17b import TIER17B_PRESETS
 from simulation.presets.tier14c import TIER14C_PRESETS
 from simulation.presets.tier14d_statistics import TIER14D_PRESETS
 from simulation.presets.tier14e import TIER14E_PRESETS
+from simulation.presets.tier14b_orbitals import TIER14B_ORBITAL_PRESETS
 from simulation.presets.tier14b_series import TIER14B_SERIES_PRESETS
+from simulation.presets.tier14b_zeeman import TIER14B_ZEEMAN_PRESETS
 from simulation.presets.tier14e_chains import TIER14E_CHAIN_PRESETS
 from simulation.presets.tier14e_solar import TIER14E_SOLAR_PRESETS
 from simulation.presets.tier15a import TIER15A_PRESETS
@@ -96,6 +99,7 @@ from simulation.presets.tier17d_standard_model import TIER17D_PRESETS
 from simulation.presets.tier18a import TIER18A_PRESETS
 from simulation.presets.tier18a_expansion import TIER18A_EXPANSION_PRESETS
 from simulation.presets.tier18c import TIER18C_PRESETS
+from simulation.presets.tier18d import TIER18D_PRESETS
 from simulation.presets.tier19_stars import TIER19_PRESETS
 from simulation.scene import Scene
 
@@ -171,6 +175,7 @@ ALL = (
     + TIER13A_CHANNEL_PRESETS
     + TIER13B_PRESETS
     + TIER14A_PRESETS
+    + TIER14A_SCENE_PRESETS
     + TIER14B_PRESETS
     + TIER16A_PRESETS
     + TIER17B_PRESETS
@@ -178,6 +183,8 @@ ALL = (
     + TIER14D_PRESETS
     + TIER14E_PRESETS
     + TIER14B_SERIES_PRESETS
+    + TIER14B_ZEEMAN_PRESETS
+    + TIER14B_ORBITAL_PRESETS
     + TIER14E_CHAIN_PRESETS
     + TIER14E_SOLAR_PRESETS
     + TIER15A_PRESETS
@@ -191,6 +198,7 @@ ALL = (
     + TIER18A_PRESETS
     + TIER18A_EXPANSION_PRESETS
     + TIER18C_PRESETS
+    + TIER18D_PRESETS
     + TIER19_PRESETS
 )
 

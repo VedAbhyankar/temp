@@ -203,3 +203,16 @@ Taken by the rear lane in the window's order, each a sprint of its own:
 - Explainers on main whose "At t =" lines fail the phrasing check: NEWTONS_DROPS, NEWTONS_BLADDERS, SKYDIVER; and a
   Tier 0 explainer's "At t = 3.001 s" against a run that notices the return at 2.995 s.
 - Two tests call `math.fma`, which Python 3.13 has and the project's 3.11 lacks: guard them or replace the call.
+- The record SUN_BENDS_LIGHT and docs/book/OUTLINE.md give VLBI's γ as 0.99983 ± 0.00045 from Lambert 2009; the
+  figure is not in that paper's accepted text (the book lane's reading of 2026-10-20). Trace the figure to its
+  source or replace it with Lambert's Table 1, and rerun the comparisons that use it.
+- Tier 14b.4 (helium): the 1.516 eV gap between the product-of-orbitals estimate and NIST's total binding energy is
+  carried as the model's own error, which docs/DATA.md excludes (a residual cannot be the source of the error it is
+  judged against; the review of 14b.4, 2026-10-20). Replace it with a sourced estimate of the correlation energy
+  (Hylleraas's or a modern variational value, read) and judge the gap against that.
+- Tier 14a.3: the run's tunnelling transmission sits 5.5e-9 below the lattice's exact 0.1958371269; the residue is
+  unexplained (the inside weight left at the run's end, 3.98e-9, is the likely cause; a run to 3 t_s would test it).
+- A body on an orbit in the relativistic Scene (15a.2's GPS satellite): the per-step declared error is carried
+  forward as a plain range and grows from 9.3 m at 60 s to 1e6 m after 25 steps, the wrapping effect. The orbit
+  needs the enclosure Tier 5 uses for its orbits (Lohner's method, `tier5_lohner_audit.md`) before a day-long run
+  can carry its range.

@@ -15,7 +15,7 @@ from simulation.presets.preset import Preset
 
 RECORD = Path(__file__).resolve().parent.parent / "runs" / "PHI4_CRITICAL_COUPLING.json"
 CITATION = "this run: tools/phi4_crossing.py, 200000 sweeps per chain (engine.tier17c_lattice.phi4)"
-CRITERION = 10.0  # A17c.3: xi/a >= 10
+CRITERION = 10.0  # A17c.7: xi_2/a >= 10, read where xi_2 is below side/4
 
 
 def _readings():
@@ -62,17 +62,18 @@ def _critical_coupling_evidence(scene):
 
 
 def _correlation_evidence(scene):
-    """The correlation length in lattice units on the largest size, at two kappa, beside A17c.3's criterion."""
+    """The second-moment correlation length xi_2 in lattice units on the largest size, at two kappa, beside A17c.7's
+    criterion: xi_2 / a >= 10, read where xi_2 is below side / 4."""
     readings = _readings()
     rows = []
-    for kappa in (0.68, 0.70):
+    for kappa in (0.66, 0.68):  # the disordered side and the crossing: above 0.69 the 32-site chain stays in one vacuum
         row = readings["table"][phi4_analysis._key(32, kappa)]
         measured = Measurement(
-            f"xi / a of a 32 x 32 lattice at kappa = {kappa:.2f}, lam = 1",
+            f"xi_2 / a of a 32 x 32 lattice at kappa = {kappa:.2f}, lam = 1",
             _dimensionless(row["xi"]), _dimensionless(row["xi_error"]),
-            Source(CITATION, where="xi = 1/ln(C(1)/C(2)) on the block means"),
+            Source(CITATION, where="xi_2 from the second moment of the connected correlator, 20 blocks"),
             basis="jackknife over 20 blocks")  # fmt: skip
-        rows.append(("A17c.3's criterion: xi / a >= 10 (O(a^2) error (a/xi)^2 below 1 per cent)",
+        rows.append(("A17c.7's criterion: xi_2 / a >= 10, read below side / 4 (O(a^2) error (a/xi)^2 below 1 per cent)",
                      _dimensionless(CRITERION), measured))
     return rows
 
@@ -95,8 +96,8 @@ TIER17C_PHI4_PRESETS = [
     _preset(
         "PHI4_CORRELATION_LENGTH",
         "Where the lattice spacing stops being small",
-        "The correlation length in lattice units at the critical coupling of the saved runs, against the criterion "
-        "xi / a >= 10 of the continuum passage: the breakdown of the lattice description at lam = 1.",
+        "The second-moment correlation length xi_2 in lattice units, from the saved runs, against the criterion "
+        "xi_2 / a >= 10 of the continuum passage, which is approached as kappa goes to kappa_c, where xi_2 grows.",
         correlation_length,
         "32 x 32 at lam = 1",
         _correlation_evidence,

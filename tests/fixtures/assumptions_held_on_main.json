@@ -708,6 +708,12 @@
 "The calculator of a body in space"
 ],
 [
+"A6.22",
+6,
+"engine",
+"A rod of N lumps is the thin rod, short by m L^2 / (12 N^2)"
+],
+[
 "A7.1",
 7,
 "engine",
@@ -1210,6 +1216,12 @@
 9,
 "engine",
 "The weight and the lump merge inelastically, and the weight falls with the lump"
+],
+[
+"A9.32",
+9,
+"engine",
+"A chain of masses is a string at long wavelengths, with its error carried"
 ],
 [
 "A17a.1",
@@ -2994,6 +3006,30 @@
 "A transform's length is a power of two"
 ],
 [
+"A14a.13",
+"14a",
+"engine",
+"The Scene's wave function steps on the scene's clock, whole steps only"
+],
+[
+"A14a.14",
+"14a",
+"engine",
+"The momentum view is the grid's discrete transform, held below the Nyquist momentum"
+],
+[
+"A14a.15",
+"14a",
+"engine",
+"A named potential is sampled at the grid's points, and its edges are refused unless they are in order"
+],
+[
+"A14a.16",
+"14a",
+"engine",
+"The grid's equation is the discrete one: its dispersion, its barrier and its packet, each computed on the grid"
+],
+[
 "A14b.1",
 "14b",
 "engine",
@@ -3034,6 +3070,84 @@
 "14b",
 "engine",
 "The Schrodinger line's model error is the first omitted term, Dirac's alpha^2 shift, a labelled estimate"
+],
+[
+"A14b.8",
+"14b",
+"engine",
+"The spherical harmonics: Condon-Shortley phase, polar angle in [0, pi], integer |m| <= l"
+],
+[
+"A14b.9",
+"14b",
+"engine",
+"The sphere's integrals are quadratures: Gauss-Legendre in cos theta, uniform steps in phi"
+],
+[
+"A14b.10",
+"14b",
+"engine",
+"The radial grid: linear interpolation, Simpson's rule for the norm, the origin's power law"
+],
+[
+"A14b.11",
+"14b",
+"engine",
+"The orbital integrals are quadratures: the sphere's product rule, Simpson's rule on the grid, a Richardson estimate"
+],
+[
+"A14b.12",
+"14b",
+"engine",
+"H2+ by two 1s orbitals of exponent 1: the LCAO's integrals in closed form, its minimum by golden section"
+],
+[
+"A14b.13",
+"14b",
+"engine",
+"The field is uniform, static and first order in B: the orbital term is mu_B B m_l, the diamagnetic term bounded"
+],
+[
+"A14b.14",
+"14b",
+"engine",
+"The normal triplet: a transition's shift is mu_B B dm with dm = 0, +-1, and its step is the Larmor frequency"
+],
+[
+"A14b.15",
+"14b",
+"engine",
+"The dipole selection rule dm = 0, +-1 from the spherical harmonics, by an exact product rule"
+],
+[
+"A14b.16",
+"14b",
+"engine",
+"The reduced mass is the first omitted term of the normal effect: the factor 1 - m_e / m_p"
+],
+[
+"A14b.17",
+"14b",
+"engine",
+"The spin is the model error of the normal effect: g_s = 2 (1 + a_e), its anomaly stated in the weak-field limit"
+],
+[
+"A14b.18",
+"14b",
+"engine",
+"Helium's trial state is the product of two 1s orbitals of one exponent, with a point nucleus; the omitted correlation is the model error"
+],
+[
+"A14b.19",
+"14b",
+"engine",
+"The exponent and the nuclear charge are positive numbers"
+],
+[
+"A14b.20",
+"14b",
+"engine",
+"The repulsion integral's sums stand for the integral: the criterion is the step over the scale, and the Richardson estimate is the model error"
 ],
 [
 "A14c.1",
@@ -3321,13 +3435,37 @@
 "A17c.2",
 "17c",
 "engine",
-"The phi^4 lattice action of a real field, with its map from the continuum Lagrangian"
+"U(1) links are angles, and Wilson's action is gauge invariant to rounding"
 ],
 [
 "A17c.3",
 "17c",
 "engine",
-"The lattice spacing to zero: the correlation length in lattice units, xi/a, against 10"
+"The mean plaquette of a finite torus is the exact form, and I_1/I_0 is its limit"
+],
+[
+"A17c.4",
+"17c",
+"engine",
+"Bessel functions by their power series, cut with a bounded tail"
+],
+[
+"A17c.5",
+"17c",
+"engine",
+"The lattice spacing to zero: the infinite-lattice plaquette at large beta"
+],
+[
+"A17c.6",
+"17c",
+"engine",
+"The phi^4 lattice action of a real field, with its map from the continuum Lagrangian"
+],
+[
+"A17c.7",
+"17c",
+"engine",
+"The continuum passage is kappa to kappa_c, where the second-moment correlation length grows"
 ],
 [
 "A17d.1",
@@ -3430,6 +3568,30 @@
 "18c",
 "engine",
 "The optical depth is Thomson scattering by hydrogen's free electrons in flat LambdaCDM with Omega_Lambda >= 0"
+],
+[
+"A18.7",
+"18d",
+"engine",
+"The overdensity is linear, sub-horizon and Newtonian, and starts in matter domination as the growing mode"
+],
+[
+"A18.8",
+"18d",
+"engine",
+"The growth rate is approximated by f = Omega_m(a)^0.55 (Linder 2005), carried with its residual as its model error"
+],
+[
+"A18.9",
+"18d",
+"engine",
+"The baryons are a continuum fluid where the Jeans length exceeds the particle spacing, with the sound speeds of the photon-baryon fluid before decoupling and the adiabatic gas after it"
+],
+[
+"A18.10",
+"18d",
+"engine",
+"The integrator's error is declared: RK4 of order 4, its step-doubling estimate refused above 1e-6 relative"
 ],
 [
 "A19.1",

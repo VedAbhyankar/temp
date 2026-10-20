@@ -15,6 +15,10 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A14a.10 | 14a | engine | A spectrum is taken for a Hermitian operator, by exact inertia | - |
 | A14a.11 | 14a | engine | The evolution's exponent is dimensionless | - |
 | A14a.12 | 14a | engine | A transform's length is a power of two | - |
+| A14a.13 | 14a | engine | The Scene's wave function steps on the scene's clock, whole steps only | - |
+| A14a.14 | 14a | engine | The momentum view is the grid's discrete transform, held below the Nyquist momentum | - |
+| A14a.15 | 14a | engine | A named potential is sampled at the grid's points, and its edges are refused unless they are in order | - |
+| A14a.16 | 14a | engine | The grid's equation is the discrete one: its dispersion, its barrier and its packet, each computed on the grid | - |
 | A14b.1 | 14b | engine | The electron is non-relativistic | - |
 | A14b.2 | 14b | engine | The proton is a point at the origin, infinitely heavy in the radial solve | - |
 | A14b.3 | 14b | engine | No spin and no fine structure: the Schrodinger levels are the whole of the lines | - |
@@ -22,6 +26,19 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A14b.5 | 14b | engine | The radial equation for any l: Frobenius start, Numerov step, and the level by node counting | - |
 | A14b.6 | 14b | engine | The dipole transitions are allowed only for Delta l = +-1 | - |
 | A14b.7 | 14b | engine | The Schrodinger line's model error is the first omitted term, Dirac's alpha^2 shift, a labelled estimate | - |
+| A14b.8 | 14b | engine | The spherical harmonics: Condon-Shortley phase, polar angle in [0, pi], integer |m| <= l | - |
+| A14b.9 | 14b | engine | The sphere's integrals are quadratures: Gauss-Legendre in cos theta, uniform steps in phi | - |
+| A14b.10 | 14b | engine | The radial grid: linear interpolation, Simpson's rule for the norm, the origin's power law | - |
+| A14b.11 | 14b | engine | The orbital integrals are quadratures: the sphere's product rule, Simpson's rule on the grid, a Richardson estimate | - |
+| A14b.12 | 14b | engine | H2+ by two 1s orbitals of exponent 1: the LCAO's integrals in closed form, its minimum by golden section | - |
+| A14b.13 | 14b | engine | The field is uniform, static and first order in B: the orbital term is mu_B B m_l, the diamagnetic term bounded | - |
+| A14b.14 | 14b | engine | The normal triplet: a transition's shift is mu_B B dm with dm = 0, +-1, and its step is the Larmor frequency | - |
+| A14b.15 | 14b | engine | The dipole selection rule dm = 0, +-1 from the spherical harmonics, by an exact product rule | - |
+| A14b.16 | 14b | engine | The reduced mass is the first omitted term of the normal effect: the factor 1 - m_e / m_p | - |
+| A14b.17 | 14b | engine | The spin is the model error of the normal effect: g_s = 2 (1 + a_e), its anomaly stated in the weak-field limit | - |
+| A14b.18 | 14b | engine | Helium's trial state is the product of two 1s orbitals of one exponent, with a point nucleus; the omitted correlation is the model error | - |
+| A14b.19 | 14b | engine | The exponent and the nuclear charge are positive numbers | - |
+| A14b.20 | 14b | engine | The repulsion integral's sums stand for the integral: the criterion is the step over the scale, and the Richardson estimate is the model error | - |
 | A14c.1 | 14c | engine | A spin-one-half atom is a two-amplitude state, measured ideally along a unit direction | - |
 | A14c.2 | 14c | engine | Detection is ideal and local: every pair is detected at both sides, and each outcome depends on its own direction and the pair's hidden vector alone | - |
 | A14c.3 | 14c | engine | The draws of a run come from one recorded seed, and its counts are binomial | - |

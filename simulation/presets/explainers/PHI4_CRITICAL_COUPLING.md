@@ -20,7 +20,7 @@ The crossing sits at a coupling 0.24 above the Ising reference of 0.4407, as it 
 
 ### Try
 
-Load [the breakdown of the lattice description at this coupling](preset:PHI4_CORRELATION_LENGTH). It shows that the correlation length here is about 6.8 lattice spacings, below the continuum criterion of 10.
+Load [the correlation length at this coupling](preset:PHI4_CORRELATION_LENGTH). The second-moment length is about 14 lattice spacings at the crossing, larger than a quarter of the box, so the box sets the reading and it is not a continuum value.
 
 ### Build it yourself
 

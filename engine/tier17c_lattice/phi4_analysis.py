@@ -1,12 +1,13 @@
 """Tier 17c.2's analysis of the saved phi^4 runs: Binder's cumulants, their crossings with the jackknife's standard error,
-the autocorrelation inflation, the finite-size drift, and the correlation length against the continuum criterion.
+the autocorrelation inflation, the finite-size drift, and the second-moment correlation length xi_2 against the
+continuum criterion (A17c.7).
 
 The record (written by tools/phi4_crossing.py) keeps each chain as its block means: 20 blocks of the sampled series of
-m^2, m^4, c1, c2 and |m|. The jackknife over blocks (A12.62) reads only block means, so the crossings and the
+m, m^2, m^4, c1, c2, F and |m|. The jackknife over blocks (A12.62) reads only block means, so the crossings and the
 correlation lengths computed here from the record are those of the full series, to the rounding of a mean.
 
 Sizes 8, 16 and 32 at lam = 1 (the paper's normalisation is to read; see phi4.py). The crossing of sizes L1 < L2 is
-kappa_c(L1, L2); its drift between pairs is the finite-size shift (A17c.1, A17c.3); the 1/L extrapolation assumes
+kappa_c(L1, L2); its drift between pairs is the finite-size shift (A17c.1, A17c.7); the 1/L extrapolation assumes
 Ising universality with nu = 1 (L. Onsager, Phys. Rev. 65, 117 (1944); the exponent is exact in two dimensions).
 """
 
@@ -37,11 +38,12 @@ def analyse(record):
         for k, run in zip(grid, series[side]):
             m2 = math.fsum(run["m2"]) / blocks
             m4 = math.fsum(run["m4"]) / blocks
-            xi = phi4.correlation_length({"c1": run["c1"], "c2": run["c2"]}, blocks=blocks)
+            xi = phi4.correlation_length(run, blocks=blocks)
             table[_key(side, k)] = {
                 "side": side, "kappa": k, "U4": crit.binder(m2, m4),
                 "absm": math.fsum(run["absm"]) / blocks, "tau": run["tau"],
                 "acceptance": run["acceptance"], "xi": xi.mean, "xi_error": xi.error,
+                "status": phi4.continuum_check(xi.mean, side)[1],
             }  # fmt: skip
     crossings = {}
     for pair in PAIRS:

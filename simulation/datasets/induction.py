@@ -20,6 +20,7 @@ from simulation.data import Dataset, Measurement, Source, stated
 
 KILOGRAM = Dimension(mass=1)
 OHM_METRE = Dimension(length=3, time=-3, mass=1, current=-2)  # resistivity, kg m^3/(s^3 A^2)
+TESLA = Dimension(mass=1, time=-2, current=-1)  # the magnetic field, kg/(s^2 A)
 INCH = decimal("0.0254", METRE)  # exact, by the international yard and pound agreement of 1959
 MEGAELECTRONVOLT = decimal("1.602176634e-13", Dimension(length=2, time=-2, mass=1))  # SI 2019
 
@@ -46,9 +47,13 @@ LEVIN_2006 = Source(
     "Y. Levin, F. L. da Silveira and F. B. Rizzato, 'Electromagnetic braking: a simple "
     "quantitative model', American Journal of Physics 74(9), 815-817 (2006), arXiv "
     "physics/0603270",
-    where="the experiment's paragraph: the copper pipe, the three magnets and the three times "
-    "of passage, as quoted by search summaries of the arXiv text",
-    url="https://arxiv.org/abs/physics/0603270",
+    where="section III, 'Demonstration and discussion', and its Table I, read in the arXiv "
+    "version 2 (6 September 2006), its LaTeX source: the pipe, the magnets and the three "
+    "times in the section's first paragraph; the fields at a flat face and the speeds in "
+    "Table I; the model in section II, eqs. (2) to (10), and section III, eqs. (11) to (13). "
+    "The paper gives no uncertainty for any figure, so each figure's least count is a unit "
+    "of its last printed digit (docs/DATA.md); its mass, '6g', is printed to 1 g",
+    url="https://arxiv.org/abs/physics/0603270v2",
 )
 KERST_1940 = Source(
     "D. W. Kerst, 'Acceleration of electrons by magnetic induction', Physical Review 58(9), 841 "
@@ -83,16 +88,46 @@ INDUCTION = Dataset(
             note="A ratio of two measures of one charge, with the dimensions of a speed. Their "
             "uncertainty is unread, so the figure is history and every comparison undecided.",
         ),
-        stated("copper pipe, resistivity", "1.75e-8", OHM_METRE, LEVIN_2006),
-        stated("copper pipe, length", "1.7", METRE, LEVIN_2006),
-        stated("copper pipe, inner radius", "7.85e-3", METRE, LEVIN_2006),
-        stated("copper pipe, wall thickness", "1.9e-3", METRE, LEVIN_2006),
-        stated("neodymium magnet, mass of one", "6e-3", KILOGRAM, LEVIN_2006),
-        stated("neodymium magnet, radius", "6.35e-3", METRE, LEVIN_2006),
-        stated("neodymium magnet, height of one", "6.35e-3", METRE, LEVIN_2006),
-        stated("time of passage, one magnet", "22.9", SECOND, LEVIN_2006),
-        stated("time of passage, two magnets stuck together", "26.7", SECOND, LEVIN_2006),
-        stated("time of passage, three magnets stuck together", "23.7", SECOND, LEVIN_2006),
+        stated("copper pipe, resistivity", "1.75e-8", OHM_METRE, LEVIN_2006,
+               note="Printed as 'conductivity rho = 1.75 x 10^-8 Ohm m', from Kochkin and "
+               "Chirkevitch's Prontuario de fisica elementar (MIR, Moscow, 1986); the unit is a "
+               "resistivity's. Least count 0.01e-8 Ohm m."),
+        stated("copper pipe, length", "1.7", METRE, LEVIN_2006, note="Least count 0.1 m."),
+        stated("copper pipe, inner radius", "7.85e-3", METRE, LEVIN_2006,
+               note="Printed 'radius a = 7.85mm', the internal radius of section II. Least count "
+               "0.01 mm."),
+        stated("copper pipe, wall thickness", "1.9e-3", METRE, LEVIN_2006, note="Least count 0.1 mm."),
+        stated("neodymium magnet, mass of one", "6e-3", KILOGRAM, LEVIN_2006,
+               note="Printed '6g': least count 1 g, a sixth of the figure."),
+        stated("neodymium magnet, radius", "6.35e-3", METRE, LEVIN_2006, note="Least count 0.01 mm."),
+        stated("neodymium magnet, height of one", "6.35e-3", METRE, LEVIN_2006,
+               note="Least count 0.01 mm."),
+        stated("time of passage, one magnet", "22.9", SECOND, LEVIN_2006,
+               note="Timed by a stop watch. Least count 0.1 s."),
+        stated("time of passage, two magnets stuck together", "26.7", SECOND, LEVIN_2006,
+               note="Least count 0.1 s."),
+        stated("time of passage, three magnets stuck together", "23.7", SECOND, LEVIN_2006,
+               note="Least count 0.1 s."),
+        stated("field at the centre of a flat face, one magnet", "0.393", TESLA, LEVIN_2006,
+               note="Table I, 393 mT, read by a Phywe digital teslameter with its probe in contact "
+               "with the face. Least count 1 mT."),
+        stated("field at the centre of a flat face, two magnets stuck together", "0.501", TESLA,
+               LEVIN_2006, note="Table I, 501 mT. Least count 1 mT."),
+        stated("field at the centre of a flat face, three magnets stuck together", "0.516", TESLA,
+               LEVIN_2006, note="Table I, 516 mT. Least count 1 mT."),
+        stated("terminal speed measured, one magnet", "7.4e-2", METRE_PER_SECOND, LEVIN_2006,
+               note="Table I, v_exp = L/T. Least count 0.1e-2 m/s."),
+        stated("terminal speed measured, two magnets stuck together", "6.4e-2", METRE_PER_SECOND,
+               LEVIN_2006, note="Table I, v_exp = L/T. Least count 0.1e-2 m/s."),
+        stated("terminal speed measured, three magnets stuck together", "7.2e-2", METRE_PER_SECOND,
+               LEVIN_2006, note="Table I, v_exp = L/T. Least count 0.1e-2 m/s."),
+        stated("terminal speed of the paper's model, one magnet", "7.3e-2", METRE_PER_SECOND,
+               LEVIN_2006, note="Table I, v_theory: the paper's two-monopole model, its eq. (13), "
+               "a model's output. Least count 0.1e-2 m/s."),
+        stated("terminal speed of the paper's model, two magnets stuck together", "5.8e-2",
+               METRE_PER_SECOND, LEVIN_2006, note="Table I, v_theory, eq. (13). Least count 0.1e-2 m/s."),
+        stated("terminal speed of the paper's model, three magnets stuck together", "6.9e-2",
+               METRE_PER_SECOND, LEVIN_2006, note="Table I, v_theory, eq. (13). Least count 0.1e-2 m/s."),
         Measurement(
             "betatron, electrons' kinetic energy", decimal("2.3", DIMENSIONLESS) * MEGAELECTRONVOLT,
             None, KERST_1940, "the first induction accelerator's electrons", "unknown",

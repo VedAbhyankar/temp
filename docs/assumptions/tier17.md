@@ -10,8 +10,12 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A17b.3 | 17b | engine | The running of alpha is the one-loop lepton vacuum polarisation in its Q >> m form, below the hadrons | - |
 | A17b.4 | 17b | engine | Electron scattering is taken at lowest order: Born for the spin factor, massless for Bhabha | - |
 | A17c.1 | 17c | engine | Equilibrium sampling of finite lattices, with Metropolis detailed balance | - |
-| A17c.2 | 17c | engine | The phi^4 lattice action of a real field, with its map from the continuum Lagrangian | - |
-| A17c.3 | 17c | engine | The lattice spacing to zero: the correlation length in lattice units, xi/a, against 10 | - |
+| A17c.2 | 17c | engine | U(1) links are angles, and Wilson's action is gauge invariant to rounding | - |
+| A17c.3 | 17c | engine | The mean plaquette of a finite torus is the exact form, and I_1/I_0 is its limit | - |
+| A17c.4 | 17c | engine | Bessel functions by their power series, cut with a bounded tail | - |
+| A17c.5 | 17c | engine | The lattice spacing to zero: the infinite-lattice plaquette at large beta | - |
+| A17c.6 | 17c | engine | The phi^4 lattice action of a real field, with its map from the continuum Lagrangian | - |
+| A17c.7 | 17c | engine | The continuum passage is kappa to kappa_c, where the second-moment correlation length grows | - |
 | A17d.1 | 17d | engine | The Z's widths and the W mass are tree level, with the QCD factor on quarks | - |
 | A17d.8 | 17d | engine | Vacuum oscillation between two mass states of one momentum, ultra-relativistic: P = sin²2θ sin²(K Δm² L/E) | - |
 | A17d.9 | 17d | engine | Two flavours at a point: the far hall's survival is evaluated at (L, E), without the spectrum or the solar term | - |

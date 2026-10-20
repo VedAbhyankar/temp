@@ -63,7 +63,7 @@ def test_the_local_change_in_the_action_is_the_difference_of_the_full_actions():
     assert local == pytest.approx(full, rel=1e-12, abs=1e-12)
 
 
-def test_metropolis_acceptance_obeys_detailed_balance_for_real_moves():  # A17c.2
+def test_metropolis_acceptance_obeys_detailed_balance_for_real_moves():  # A17c.6
     # A symmetric proposal with Metropolis's min(1, e^(-dS)): the two moves between a field and its
     # twin satisfy P(a -> b) / P(b -> a) = e^(-dS), the ratio of the Boltzmann weights.
     for d_action in (-2.0, -0.3, 0.0, 0.4, 1.7):
@@ -84,12 +84,59 @@ def test_a_real_field_chain_repeats_from_its_seed_and_stays_real():
     assert 0.0 < first["acceptance"] <= 1.0
 
 
-def test_the_continuum_criterion_is_a_ratio_of_the_correlation_length_to_the_spacing():  # A17c.3
-    ratio, ok = phi4.continuum_check(40.0)
-    assert ratio == pytest.approx(40.0) and ok is True
-    assert phi4.continuum_check(2.0)[1] is False
+def test_the_continuum_criterion_is_a_ratio_of_the_correlation_length_to_the_spacing():  # A17c.7
+    # xi/a = 12 on a side of 64 is reached; xi/a = 6.8 on a side of 32 is short of 10 (the passage needs kappa nearer
+    # kappa_c, where xi/a grows); xi/a = 12 on a side of 32 is above side/4 = 8, so the torus bounds the reading.
+    assert phi4.continuum_check(12.0, 64) == (12.0, "reached")
+    assert phi4.continuum_check(6.8, 32) == (6.8, "short")
+    assert phi4.continuum_check(12.0, 32) == (12.0, "finite size")
     with pytest.raises(ValueError):
-        phi4.continuum_check(-1.0)
+        phi4.continuum_check(-1.0, 32)
+
+
+def test_the_second_moment_of_the_gaussian_model_is_exact_on_every_torus():  # A17c.7
+    # With M(p) = 2 - 2 kappa (cos p1 + cos p2), chi/F = M(p)/M(0) at p = (2 pi / L, 0), and the 2 sin(pi/L) of the
+    # formula cancels against it: xi_2 = sqrt(kappa / (2 - 4 kappa)) on every side L (the derivation in correlation_length).
+    for kappa in (0.1, 0.2, 0.3, 0.45):
+        for side in (8, 16, 32):
+            p = 2.0 * math.pi / side
+            m0 = 2.0 - 4.0 * kappa
+            mp = 2.0 - 2.0 * kappa * (math.cos(p) + 1.0)
+            torus = math.sqrt(mp / m0 - 1.0) / (2.0 * math.sin(p / 2.0))
+            assert torus == pytest.approx(phi4.gaussian_second_moment(kappa), rel=1e-12)
+
+
+def test_the_gaussian_decay_length_is_the_pole_of_the_propagator():  # A17c.7
+    # G(x) ~ C x^(-1/2) e^(-x/xi) with cosh(1/xi) = (1 - kappa)/kappa (a square-root branch point). Summing the modes of a
+    # 64 x 64 torus, the successive ratio with the prefactor removed gives the closed form to 0.5 per cent at x = 5 and 10;
+    # the 0.3 per cent left is the subleading branch point at cosh y = (1 + kappa)/kappa, which does not fall between them.
+    kappa, side = 0.2, 64
+    modes = []
+    for a in range(side):
+        for b in range(side):
+            p1, p2 = 2.0 * math.pi * a / side, 2.0 * math.pi * b / side
+            modes.append((p1, 2.0 - 2.0 * kappa * (math.cos(p1) + math.cos(p2))))
+    g = {x: math.fsum(math.cos(p1 * x) / m for p1, m in modes) / len(modes) for x in (5, 6, 10, 11)}
+    for x in (5, 10):
+        y = -(math.log(g[x + 1]) - math.log(g[x])) - 0.5 * math.log(1.0 + 1.0 / x)
+        assert 1.0 / y == pytest.approx(phi4.gaussian_correlation_length(kappa), rel=5e-3)
+
+
+def test_the_second_moment_chain_of_the_gaussian_model_agrees_with_its_exact_value():  # A17c.7
+    # lam = 0 is the Gaussian model: 30000 sweeps on an 8 x 8 torus at kappa = 0.2. The estimate lies within 3 standard
+    # errors of xi_2 = sqrt(kappa / (2 - 4 kappa)) = 0.408; the exponential length 0.485 is a different number (see above).
+    kappa = 0.2
+    stream = random.Random(7).random
+    run = phi4.run_chain(8, kappa, 0.0, 1.0, sweeps=30000, settle=2000, uniforms=stream, seed=7)
+    found = phi4.correlation_length(run, blocks=20)
+    assert abs(found.mean - phi4.gaussian_second_moment(kappa)) <= 3.0 * found.error
+
+
+def test_a_correlation_length_needs_a_positive_second_moment_on_the_whole_series():  # A17c.7
+    # With no fluctuation in m and F larger than chi, chi/F - 1 is negative on the whole series: no correlation length.
+    run = {"side": 8, "m": [0.0] * 40, "m2": [0.0] * 40, "f": [1.0] * 40}
+    with pytest.raises(ValueError):
+        phi4.correlation_length(run, blocks=20)
 
 
 def test_the_ising_limit_of_the_hopping_is_onsagers_coupling():

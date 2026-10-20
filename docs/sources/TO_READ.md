@@ -617,3 +617,13 @@ Deutsch, Brennen and Jessen on neutral atoms, and is not the Pan et al. paper.)
 | Thomas, L. H. (1926), Nature 117, 514 | The precession of the electron's axis: the factor gamma^2/(gamma + 1) and its sense relative to the orbit (the code's sign follows the formula; to be checked against the paper) | to read |
 | Jackson, J. D., Classical Electrodynamics, its section on Thomas precession | The same factor and sense, in the textbook's form | to read |
 | Higham, N. J., Accuracy and Stability of Numerical Algorithms, chapter 3 | The rounding bound of a product of n factors (the n u estimate in groups.py) | to read |
+
+## Tier 14b.4 (`engine/tier14b_atom/helium.py`)
+
+Traced on 2026-10-20. The notes' helium section cites no textbook for its derivation: the three terms are derived in the module's docstring and checked by the tests.
+
+| Register | Figure | Source to read | State |
+|---|---|---|---|
+| 14b.4 | The variational helium energy with the product of two 1s orbitals, its 5/8 and its minimum at 27/16 | A. Szabo and N. S. Ostlund, *Modern Quantum Chemistry* (1989), chapter 2 (section and page to read) | not read: the derivation is in the module; no citation to the book is made until its section is read |
+| 14b.4 | The first and second ionisation energies of helium from NIST's ASD: their full citations for reference codes L17714 and L19200 | NIST ASD (ver. 5.12), the reference list of its ionisation page (the page prints only the codes) | not read: the figures are read from the page, their citations are not |
+| 14b.4 | The source of the He I ionisation limit, Kandula et al. (2010), *Phys. Rev. Lett.* | the paper itself | not read: named on NIST's levels page only |
