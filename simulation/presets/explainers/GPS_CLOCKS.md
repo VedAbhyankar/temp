@@ -16,7 +16,7 @@ The net, from the weak-field clock's path integrals (A15a.4), is 4.46096 × 10�
 
 A satellite clock, a body of 1 kg in the Earth's pull at the orbit's radius with the circular speed along its tangent, and a ground clock at rest on the surface. The planet's pull, G M from the record, turns the satellite on its orbit: it stays at 26 561.75 km from the Earth's centre, rising by at most 1.0 km over the day (about 4 × 10⁻⁵ of its radius, the integrator's step error at 60 s), within the test's bound of 0.1 %. The scene steps every 60 s with velocity Verlet, the integrator the satellites of Tier 5 use, for one day.
 
-The clocks' rates are not read from the scene here: the scene's relativity is off, so its readings are the Newtonian ones. The day's gains come from the path integrals along the orbit and along the turning equator.
+The satellite is not yet a relativistic body of the Scene, so its clock is not read from the run. Its clock would be the Scene's proper time, which Tier 15a's weak field now supplies (A15a.5), but a relativistic body's declared error grows with each step: the planet's pull varies across the step, and the enclosure carries that forward. At the 60 s step the satellite's range is 9.3 m after the first step and 10^6 m after 25 steps, so the day-long run cannot be stated. The enclosure that stops the growth is Tier 5's Lohner-type method, on the sweep's backlog. The day's gains here therefore come from the path integrals along the orbit and along the turning equator.
 
 ### Look
 
@@ -29,6 +29,9 @@ The speed-only figure, 7.109 μs a day, is the satellite's speed share (7.213 μ
 A ground clock at rest at the Earth's mean radius, 6 371 008.8 m, gives 38.506 μs a day instead: its larger height share (+0.067 μs) and its missing rotation (−0.104 μs) and quadrupole (−0.0325 μs) leave it 0.069 μs short.
 
 ### What it shows
+
+The orbit is taken circular. Ashby's section 5 gives the eccentricity term of a satellite of e = 0.01 as about 23 ns at most; the constellation's own e is not printed in that source, so the figure is illustrative. The term is periodic over the orbit, and its largest size, 2 √(G M a) e / c², is 22.9 ns, against the daily gain's 38.5 μs: a term of 0.06 % of the day's gain, which the circular calculation leaves out.
+
 
 The height's share is about six times the satellite's speed's share, and the two signs are opposite. Tier 13b alone, with the speeds and no height, predicts a satellite clock running slow by 7.1 μs a day. The height's share is what the satellites' clocks gain on the ground, and the speed's share is what they lose.
 

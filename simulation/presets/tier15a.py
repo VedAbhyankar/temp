@@ -17,6 +17,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     sqrt,
 )
 from engine.tier1_vectors.vector import Vector2
+from engine.tier13b_relativity.spacetime import C
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, SIDEREAL_RATES
 from engine.tier15a_clocks_in_gravity import clocks, metric
@@ -104,6 +105,17 @@ def gps_clocks(scene):
                    Vector2(speed, 0.0 * METRE_PER_SECOND), mass=SATELLITE_MASS)  # fmt: skip
     _held(scene, "Ground clock", ZERO_HEIGHT)
     scene.stop_at_time(DAY)
+
+
+ECCENTRICITY = RELATIVITY["GPS satellite's illustrative orbital eccentricity"].value  # Ashby (2003), section 5
+
+
+def eccentricity_term_maximum(c=C):
+    """The eccentricity term's largest size, 2 sqrt(G M a) e / c^2, in seconds, for the illustrative e (A15a.4).
+
+    It is the periodic term of the satellite's proper time that the circular orbit leaves out. Ashby's section 5
+    prints about 23 ns for e = 0.01; this is the calculator figure beside the circular orbit's daily gain."""
+    return 2.0 * sqrt(EARTH_GM * ORBIT) * ECCENTRICITY / (c * c)
 
 
 def _gps_evidence(scene):
