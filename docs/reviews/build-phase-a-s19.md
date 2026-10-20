@@ -22,13 +22,13 @@ dominates, C(1)/C(2) → 1 and the "ξ" grows without bound. The record shows it
 | 32 | 0.70 | 0.6646 | 0.6021 | 0.5557 | 10.13 |
 
 A correlation length of 27 on an 8-site torus, the same at 8, 16 and 32 sites, and rising without a peak through the
-crossing into the ordered phase, all come from ⟨m²⟩, not from the decay of the connected correlator. The true ξ peaks at
+crossing into the ordered phase, all come from ⟨m²⟩; with ⟨m²⟩ subtracted from C(1) and C(2), the same ratio gives 0.25 to 2.3 across the runs (a rough reading by the reviewer, from the record's block means). The true ξ peaks at
 κ_c and is bounded there by L.
 
 Its reading is also inverted. The continuum limit of a lattice theory is taken by tuning κ to κ_c, where ξ/a diverges
 in infinite volume. "At κ_c the criterion ξ/a ≥ 10 fails" and "a finer lattice does not raise ξ/a at fixed κ" are both
 artefacts of the estimator. On a lattice of side L near κ_c, ξ is limited by L. At the crossing the binding limit is
-finite size (ξ ~ L), not the spacing.
+finite size (ξ ~ L); the spacing does not bind there.
 
 ## Exact instructions for the next attempt
 
