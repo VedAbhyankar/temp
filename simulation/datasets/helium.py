@@ -16,7 +16,7 @@ from decimal import Decimal
 from engine.tier0_kinematics_scalar.quantity import Dimension
 from simulation.data import Dataset, Source, measured
 
-ELEMENTARY_CHARGE = Decimal("1.602176634E-19")  # C, exact (CODATA 2018): the eV-to-joule factor
+ELEMENTARY_CHARGE = Decimal("1.602176634E-19")  # C, exact by the SI of 2019: the eV-to-joule factor
 JOULE = Dimension(length=2, time=-2, mass=1)
 
 IE1_EV = Decimal("24.587389011")  # eV, He I, as NIST prints it
