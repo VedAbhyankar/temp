@@ -48,7 +48,7 @@ PDG_CKM_SOURCE = Source(
 V_UD = (0.97367, 0.00032)
 V_US = (0.22431, 0.00085)
 V_UB = (3.82e-3, 0.20e-3)
-# The PDG's own first-row sum from its global fit, printed (not computed here).
+# The PDG's own first-row sum of the same independently measured elements, section 12.4, printed (not computed here).
 FIRST_ROW_PDG_GLOBAL = Quantity(0.9984, DIMENSIONLESS, radius=0.0007)
 
 

@@ -159,7 +159,8 @@ Named, to read: Super-Kamiokande (Fukuda et al., Phys. Rev. Lett. 81, 1562 (1998
   revised April 2024 by A. Ceccucci, Z. Ligeti and Y. Sakai, eqs. 12.2, 12.7, 12.8, 12.12 and section 12.4. The
   standard parametrisation is that review's and Chau and Keung (1984).
 - The first row, |V_ud|² + |V_us|² + |V_ub|² = 0.998363 with σ 0.00073 from the elements' σ, falls short of one by
-  about 2.2 σ; the review's global fit gives 0.9984 ± 0.0007 and calls it a 2.3 σ tension (section 12.4).
+  about 2.2 σ; the review sums the same independently measured elements to 0.9984 ± 0.0007 and calls it a 2.3 σ tension
+  (section 12.4).
 - Gell-Mann (1962) and Okubo (1962) for the octet relation 2(m_N + m_Ξ) = 3 m_Λ + m_Σ, with the masses of the PDG 2024
   baryon summary table (`engine/tier17d_standard_model/octet.py`). The half-form residual is −12.90 ± 0.11 MeV; its
   labelled model error, (m_s/Λ_χ)² times the half-sum, is 13.7 MeV with Λ_χ = 1.2 GeV (an order-of-magnitude estimate).

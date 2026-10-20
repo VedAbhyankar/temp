@@ -23,7 +23,7 @@ scene.stop_at_time(decimal("1", SECOND))
 
 ### What it shows
 
-The sum of the elements' squares lies 2.2 σ below unity. The review's own global fit, which uses many more measurements, gives 0.9984 ± 0.0007 and reports the same deficit as a 2.3 σ tension with unitarity, so the calculator's figure agrees with the review's within the rounding of the σ. The deficit is the one that the elements alone show; it makes no claim about a fourth generation.
+The sum of the elements' squares lies 2.2 σ below unity. The review sums the same independently measured elements to 0.9984 ± 0.0007 (section 12.4) and reports the same deficit as a 2.3 σ tension with unitarity, so the calculator's figure agrees with the review's within the rounding of the σ. The deficit is the one that the elements alone show; it makes no claim about a fourth generation.
 
 The σ above treats the three elements as independent. The review's table does not give their correlations, so the propagated σ is a labelled estimate and not a full covariance. The largest contribution is |V_ud|, whose σ alone moves the sum by 2 × 0.97367 × 0.00032 = 0.00062.
 
@@ -37,5 +37,5 @@ Move |V_ud| by its uncertainty of 0.00032: the sum moves by 0.00062, about 0.85 
 
 ### Sources
 
-- S. Navas et al. (Particle Data Group), Phys. Rev. D 110, 030001 (2024), Quark-Mixing (CKM) Matrix review, revised April 2024 by A. Ceccucci, Z. Ligeti and Y. Sakai: eqs. 12.7, 12.8 and 12.12; section 12.4 (the first row's global fit, 0.9984 ± 0.0007). The review is at https://pdg.lbl.gov/2024/reviews/rpp2024-rev-ckm-matrix.pdf.
+- S. Navas et al. (Particle Data Group), Phys. Rev. D 110, 030001 (2024), Quark-Mixing (CKM) Matrix review, revised April 2024 by A. Ceccucci, Z. Ligeti and Y. Sakai: eqs. 12.7, 12.8 and 12.12; section 12.4 (the first row from the independently measured elements, 0.9984 ± 0.0007). The review is at https://pdg.lbl.gov/2024/reviews/rpp2024-rev-ckm-matrix.pdf.
 - The records are in `simulation/datasets/ckm.py`; the tier's account is in `docs/tier_notes/tier17d.md`.

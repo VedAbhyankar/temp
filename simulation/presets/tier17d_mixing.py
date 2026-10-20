@@ -41,7 +41,7 @@ def alpha_s_at_rest(scene):
 
 def first_row_evidence(scene):
     """Unitarity's 1 against the first row's sum, from the PDG's elements with σ propagated linearly, and against the
-    PDG's own global fit. The model's error is zero: the tree relation is the unitarity of the three-generation matrix,
+    PDG's own sum of the same elements (section 12.4). The model's error is zero: the tree relation is the unitarity of the three-generation matrix,
     and the sum is the data's (A17d.11)."""
     total = ckm.first_row_sum()
     sigma = ckm.first_row_sigma()
@@ -51,8 +51,8 @@ def first_row_evidence(scene):
         "derived from the three printed elements, σ propagated linearly (A17d.11)", "stated")
     return [
         ("unitarity's 1 against the first row's sum from the elements", Quantity(1.0, DIMENSIONLESS), derived),
-        ("unitarity's 1 against the PDG's global fit of the first row", Quantity(1.0, DIMENSIONLESS),
-         CKM["first row, the PDG's global fit"]),
+        ("unitarity's 1 against the PDG's own first-row sum", Quantity(1.0, DIMENSIONLESS),
+         CKM["first row, the PDG's sum of the elements"]),
     ]  # fmt: skip
 
 
@@ -88,7 +88,7 @@ FIRST_ROW_UNITARITY = Preset(
     "FIRST_ROW_UNITARITY",
     "The CKM matrix's first row against unity",
     "The first row's sum |V_ud|² + |V_us|² + |V_ub|² from the PDG's three elements, 0.998363 with σ 0.00073, beside unity: "
-    "2.2 σ short, and the PDG's global fit's 2.3 σ.",
+    "2.2 σ short, and the PDG's own 2.3 σ from the same elements.",
     first_row_at_rest,
     focus=None,
     view="systems",

@@ -34,7 +34,7 @@ def test_the_first_row_sum_of_the_pdg_elements_is_one_minus_a_deficit_in_sigma()
     assert abs(s.value - 0.998363) < 1e-6  # from the PDG's |V_ud|, |V_us| and |V_ub| as read
     sigma = ckm.first_row_sigma()
     deficit_in_sigma = (1.0 - s.value) / sigma
-    assert 2.0 < deficit_in_sigma < 2.5  # about 2.2 σ; the PDG's global fit gives 2.3 σ
+    assert 2.0 < deficit_in_sigma < 2.5  # about 2.2 σ; the PDG's own sum of the elements gives 2.3 σ
     assert ckm.FIRST_ROW_PDG_GLOBAL.value == 0.9984
 
 

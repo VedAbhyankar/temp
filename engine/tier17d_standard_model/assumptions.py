@@ -84,7 +84,7 @@ ASSUMPTIONS = (
         "labelled). The first row's sum |V_ud|² + |V_us|² + |V_ub|² of the PDG's measured elements is compared with one in "
         "σ, the σ propagated linearly from the elements' σ (their correlations are not in the PDG's table: labelled). "
         "No new quark is assumed: the check is the unitarity of the three-generation matrix, and a deficit in σ is the "
-        "measured tension with it (PDG 2024: 2.3 σ in the global fit).",
+        "measured tension with it (PDG 2024, section 12.4: 0.9984 ± 0.0007 from the same elements, a 2.3 σ tension).",
         [f"{_PKG}.ckm.ckm_operator", f"{_PKG}.ckm.unitarity_bound", f"{_PKG}.ckm.first_row_sum",
          f"{_PKG}.ckm.first_row_deficit_in_sigma"],
         [f"{_MIX}test_the_ckm_matrix_is_unitary_as_an_operator_identity_to_its_proven_bound",
