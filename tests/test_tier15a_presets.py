@@ -56,6 +56,9 @@ def test_pound_rebka_weak_field_agrees_and_special_relativity_alone_is_zero_with
     assert compare("13b", flat, flat_measure).verdict == "agrees"
     assert compare("15a", weak, weak_measure).verdict == "agrees"
     assert abs(weak.value - 4.9169e-15) < 1e-19  # twice the one-way 2.45845 × 10^-15
+    run, run_measure = evidence["Tier 15a, the scene's clocks both ways, read from their run"]
+    assert abs(run.value - weak.value) < 1e-20  # A15a.5: the run's clocks at R and R + h, as the closed form
+    assert compare("15a", run, run_measure).verdict == "agrees"
     assert weak.radius >= 2.0 * 1.4e-18  # the first-order bound is in the range (A15a.3)
 
 

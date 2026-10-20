@@ -201,7 +201,9 @@ class Relativity:
     def advance_gravity(self, object_id, start, end, dt, c, gm):
         """A15a.5: the clock's excess rate over Tier 13b's, added over the step by the trapezoid rule on the
         step's two ends, and its declared error: the trapezoid's h^3/12 times the bound on the excess's second
-        derivative (clocks.excess_curvature), the larger of the two ends. start, end: (Φ, |v|^2, r, |a|^2)."""
+        derivative (clocks.excess_curvature), the larger of the two ends. start, end: (Φ, |v|^2, r, |a|^2).
+        The bound is taken at the step's two ends, a labelled estimate of its largest value inside the step; the
+        binary64 rounding of the running sum is not carried (about 10^-25 s a step near the Earth)."""
         phi_0, v2_0 = start[0], start[1]
         phi_1, v2_1 = end[0], end[1]
         excess_0 = weak_clocks.rate_excess(phi_0, v2_0, c)

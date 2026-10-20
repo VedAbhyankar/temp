@@ -42,8 +42,8 @@ CONSTANT = Quantity(0.0, clocks.CURVATURE)  # A15a.4: a constant integrand's sec
 
 
 def _held(scene, name, height):
-    """A clock held at `height` above the Earth's centre: a body with no mass, at rest, with
-    no acceleration, so the planet's pull does not move it."""
+    """A clock held at `height` above the Earth's surface (the scene's origin, the centre R below it, A5.27):
+    a body with no mass, at rest, with no acceleration, so the planet's pull does not move it."""
     scene.add_object(name, Vector2(ZERO, height), STILL, NO_ACCELERATION)
 
 
@@ -53,8 +53,8 @@ def pound_rebka(scene):
     scene.set_step_size(decimal("0.1", SECOND))
     scene.set_relativity(True)
     scene.set_planet("earth")
-    _held(scene, "Bottom clock", EARTH_RADIUS)
-    _held(scene, "Top clock", EARTH_RADIUS + TOWER)
+    _held(scene, "Bottom clock", ZERO_HEIGHT)  # at R from the centre
+    _held(scene, "Top clock", TOWER)  # at R + h from the centre
     scene.stop_at_time(decimal("1", SECOND))
 
 
@@ -70,7 +70,8 @@ def _pound_rebka_evidence(scene):
     flat_top = scene.relativistic_proper_time(top.id)  # Tier 13b's part alone, its own interval
     flat_bottom = scene.relativistic_proper_time(bottom.id)
     flat = flat_top / flat_bottom - 1.0  # Tier 13b: none
-    run = scene.gravity_proper_time(top.id) - scene.gravity_proper_time(bottom.id)  # the Scene's clocks, over 1 s
+    run = (scene.gravity_proper_time(top.id) - scene.gravity_proper_time(bottom.id)) / scene.time  # A15a.5: the
+    # Scene's clocks' gap over the run, as a fraction of its duration (1 s); Tier 13b's parts cancel for held clocks
     phi_bottom = metric.newtonian_potential(EARTH_GM, EARTH_RADIUS)
     phi_top = metric.newtonian_potential(EARTH_GM, EARTH_RADIUS + TOWER)
     shift = clocks.clock_rate_shift(phi_bottom, phi_top)  # Tier 15a: (Φ_top - Φ_bottom)/c^2

@@ -199,9 +199,14 @@ def excess_curvature(gm, r, v2, a2, c=C):
         |u| ≤ ub = G M / (r c²),                        |β²'| ≤ b1 = 2 |v| |a| / c²
         |β²''| ≤ b2 = 2 (3 G M |v|² / r³ + |a|²) / c²  (using |ȧ| ≤ 3 G M |v| / r³ for the pull)
 
-    The chain rule gives f'' = E_u u'' + E_β β'' + E_uu u'² + 2E_uβ u'β' + E_ββ β'²; for β² ≤ 1/2 and |u| ≤ 1/2 the
-    partials E_u, E_β, E_uu, E_uβ, E_ββ are at most 2 in size, the factor 2 below. So |f''| ≤ 2 (u2 + ub b2 + u1 b1 + u1²).
-    The bound holds for a body moved by the planet's pull and its given acceleration alone."""
+    The chain rule gives f'' = E_u u'' + E_β β'' + E_uu u'² + 2E_uβ u'β' + E_ββ β'², with b = β². On the domain
+    |u| ≤ 10⁻² and b ≤ 10⁻¹, enforced below, R = 1 − b + 2u(1 + b) ≥ 0.878, and from E_u = (1 + b) R^(−1/2):
+    |E_u| ≤ 1.1/0.937 ≤ 2, |E_uu| = (1 + b)² R^(−3/2) ≤ 1.47 ≤ 2, and
+    |E_uβ| = |R^(−1/2) − (1 + b)(2u − 1) R^(−3/2)/2| ≤ 1.067 + 0.682 ≤ 2. E_β and E_ββ vanish at u = 0 (the excess is
+    zero there for every b), so by the mean value theorem |E_β| ≤ |u| max|E_uβ| ≤ 2|u| and |E_ββ| ≤ |u| max|E_uββ|,
+    with E_uββ = −(2u − 1) R^(−3/2) + (3/4)(1 + b)(2u − 1)² R^(−5/2), of size at most 1.24 + 1.19 ≤ 3. So
+    |f''| ≤ 2 u2 + 2 ub b2 + 2 u1² + 4 u1 b1 + 3 ub b1². The bound holds for a body moved by the planet's pull and its
+    given acceleration alone, and on the domain above (A15a.5)."""
     c2 = c * c
     speed, accel = math.sqrt(v2), math.sqrt(a2)
     u1 = gm * speed / (r * r * c2)
@@ -209,7 +214,10 @@ def excess_curvature(gm, r, v2, a2, c=C):
     ub = gm / (r * c2)
     b1 = 2.0 * speed * accel / c2
     b2 = 2.0 * (3.0 * gm * v2 / (r * r * r) + a2) / c2
-    return 2.0 * (u2 + ub * b2 + u1 * b1 + u1 * u1)
+    if not (ub <= 1e-2 and v2 / c2 <= 1e-1):  # A15a.5: the partials' bounds hold on |u| <= 1e-2, beta^2 <= 1e-1
+        raise ValueError(f"the excess's curvature bound holds for |u| <= 1e-2 and beta^2 <= 0.1, not {ub!r} and "
+                         f"{v2 / c2!r} (A15a.5)")
+    return 2.0 * u2 + 2.0 * ub * b2 + 2.0 * u1 * u1 + 4.0 * u1 * b1 + 3.0 * ub * b1 * b1
 
 
 def trapezoid_error(step, curvature):
