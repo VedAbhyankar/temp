@@ -198,8 +198,9 @@ the vacuum's sum is the first thing a quantized field gives, and quantum electro
     reader runs. The photon sphere leaves the next question: what a ray does when it passes a mass.
 27. Light past the Sun. Soldner's Newtonian deflection of 1801, 0.8756″ at the limb; Einstein's half value of 1911
     and full value of 1915, 1.75″; the eclipse plates of 1919, Sobral's 1.98 ± 0.12 and Príncipe's 1.61 ± 0.30,
-    their reduction and the debate over them told with the plates' own numbers; VLBI's γ = 0.99983 ± 0.00045
-    (Lambert and Le Poncin-Lafitte 2009). Then the delay a ray gains in passing (Shapiro 1964) and Cassini's
+    their reduction and the debate over them told with the plates' own numbers; VLBI's γ = 0.99984 ± 0.00015
+    (Lambert and Le Poncin-Lafitte 2009, Table 1), beside 0.99983 ± 0.00045 for 1979–1999 (Shapiro, Davis, Lebach and
+    Gregory 2004). Then the delay a ray gains in passing (Shapiro 1964) and Cassini's
     γ − 1 = (2.1 ± 2.3) × 10⁻⁵ (2003). The null geodesic, the parameter γ that sets space's share of the bending,
     and the lens as a case of it. If a mass bends spacetime, a moving mass should send ripples through it: the next
     stretch's question.
