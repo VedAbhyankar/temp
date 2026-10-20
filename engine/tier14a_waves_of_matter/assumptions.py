@@ -19,6 +19,8 @@ _OPERATORS = "tests/test_tier14a_operators.py::"
 _SOLVE = "tests/test_tier14a_solve.py::"
 _SPECTRUM = "tests/test_tier14a_spectrum.py::"
 _FFT = "tests/test_tier14a_fft.py::"
+_WAVE_SCENE = "tests/test_tier14a_wave_scene.py::"
+_LATTICE = "tests/test_tier14a_lattice.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -175,6 +177,70 @@ ASSUMPTIONS = (
         ],
         [
             f"{_FFT}test_a_transform_of_a_length_that_is_not_a_power_of_two_is_refused_naming_a_14a_12",
+        ],
+    ),
+)
+
+ASSUMPTIONS = ASSUMPTIONS + (
+    Assumption(
+        "A14a.13",
+        "The Scene's wave function steps on the scene's clock, whole steps only",
+        "A wave function in the Scene takes the Crank-Nicolson steps due by the scene's time, each of the step its "
+        "wave was given. A step is taken whole: the scene's time between two steps is the lag the reading shows.",
+        [
+            "simulation.wave_function.WaveFunction.advance_to",
+        ],
+        [
+            f"{_WAVE_SCENE}test_a_scene_takes_only_the_whole_steps_due_on_its_clock",
+            f"{_WAVE_SCENE}test_a_packet_in_the_scene_is_stepped_on_the_clock_and_keeps_its_norm",
+        ],
+    ),
+    Assumption(
+        "A14a.14",
+        "The momentum view is the grid's discrete transform, held below the Nyquist momentum",
+        "The momentum distribution of a wave on a grid of spacing dx is the radix-2 transform of its points: index k is "
+        "the momentum 2 pi hbar k' / (n dx), with k' signed and |p| below pi hbar / dx. Its mean and spread are binary64 "
+        "numbers, a labelled estimate: the float transform's error bound (fft_error_bound) is not yet carried on the reading.",
+        [
+            "simulation.wave_function.momentum_view",
+        ],
+        [
+            f"{_WAVE_SCENE}test_the_packet_reads_its_mean_momentum_through_the_fft_and_its_mean_place_at_the_centre",
+        ],
+    ),
+    Assumption(
+        "A14a.15",
+        "A named potential is sampled at the grid's points, and its edges are refused unless they are in order",
+        "The Scene offers five named potentials: free, box, step, barrier and harmonic, each with its named parameters. "
+        "Each is sampled at the points, so an edge moves by at most half a spacing, carried as the model error of the "
+        "potential. A box or barrier whose low edge lies above its high edge is refused.",
+        [
+            "simulation.wave_function.potential_values",
+            "simulation.wave_function.sampling_error",
+        ],
+        [
+            f"{_WAVE_SCENE}test_a_named_potential_is_refused_unless_its_parameters_are_its_own_and_in_order",
+        ],
+    ),
+    Assumption(
+        "A14a.16",
+        "The grid's equation is the discrete one: its dispersion, its barrier and its packet, each computed on the grid",
+        "A plane wave on the grid has the energy (hbar^2 / m h^2)(1 - cos kh), not hbar^2 k^2 / 2m: the relative gap is "
+        "(kh)^2 / 12 to leading order, the criterion being kh. The barrier's transmission for this equation is found "
+        "exactly by the recursion of its sites, and the packet's average over the momenta is the discrete closed form "
+        "that a run on the grid must match to its time step's error.",
+        [
+            "engine.tier14a_waves_of_matter.lattice.lattice_transmission",
+            "engine.tier14a_waves_of_matter.lattice._lattice_sites",
+            "engine.tier14a_waves_of_matter.lattice.lattice_packet_width",
+        ],
+        [
+            f"{_LATTICE}test_the_lattice_energy_departs_from_the_continuum_by_kh_squared_over_twelve",
+            f"{_LATTICE}test_an_empty_lattice_transmits_every_wave_and_the_recursion_is_exact_there",
+            f"{_LATTICE}test_a_thin_lattice_barrier_tends_to_the_continuum_barrier",
+            f"{_LATTICE}test_the_packet_width_from_the_lattice_dispersion_reduces_to_the_closed_form_as_the_spacing_goes_to_zero",
+            f"{_LATTICE}test_at_the_grid_spacing_the_lattice_width_departs_from_the_closed_form_by_a_small_measured_amount",
+            f"{_LATTICE}test_the_packet_average_over_the_lattice_is_a_transmission_between_zero_and_one",
         ],
     ),
 )

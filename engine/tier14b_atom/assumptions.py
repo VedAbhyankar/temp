@@ -15,6 +15,7 @@ _ASSUMPTIONS = "tests/test_tier14b_assumptions.py::"
 _LEVELS = "tests/test_tier14b_l_levels.py::"
 _SERIES = "tests/test_tier14b_series.py::"
 _ORB = "tests/test_tier14b_orbitals.py::"
+_HELIUM = "tests/test_tier14b_helium.py::"
 _ZEEMAN = "tests/test_tier14b_zeeman.py::"
 
 ASSUMPTIONS = (
@@ -310,6 +311,61 @@ ASSUMPTIONS = (
         [
             f"{_ZEEMAN}test_the_lande_factors_of_the_hydrogen_levels_are_exact_and_the_spin_is_the_anomalous_part",
             f"{_ZEEMAN}test_the_anomalous_weak_field_size_at_one_tesla_is_stated_and_outside_its_own_validity",
+        ],
+    ),
+    Assumption(
+        "A14b.18",
+        "Helium's trial state is the product of two 1s orbitals of one exponent, with a point nucleus; the omitted correlation is the model error",
+        "The energy E(zeta) = zeta^2 - 2 Z zeta + (5/8) zeta is the expectation of the non-relativistic Hamiltonian in the product "
+        "of two hydrogenic 1s orbitals of exponent zeta, with the nucleus of charge Z fixed at the origin. The product carries no "
+        "correlation between the electrons beyond the common exponent, so the energy lies above the exact ground state by the "
+        "correlation energy and by the variational gap of the single exponent. The minimum is at zeta = Z - 5/16 = 27/16 and "
+        "E = -(27/16)^2 = -2.8477 hartree (-77.4887 eV), against -2.75 hartree at zeta = Z. Against NIST's ionisation energies "
+        "(IE1 + IE2 = 79.00515 eV, read 2026-10-20), the gap is 1.5165 eV: the model error, labelled, dominated by the electrons' "
+        "correlation; the recoil and relativistic terms are inside the gap and are not separated here.",
+        [
+            f"{_PKG}.helium.energy",
+            f"{_PKG}.helium.energy_minimum",
+        ],
+        [
+            f"{_HELIUM}test_the_three_terms_are_the_kinetic_nuclear_and_repulsion_energies",
+            f"{_HELIUM}test_the_minimum_is_at_zeta_equal_z_minus_five_sixteenths",
+            f"{_HELIUM}test_the_first_order_estimate_at_zeta_equal_z_is_minus_two_point_seven_five_hartree",
+            f"{_HELIUM}test_the_minimum_in_electron_volts_is_minus_77_point_49_with_its_rounding_range",
+            f"{_HELIUM}test_the_variational_estimate_is_the_rayleigh_quotient_and_its_minimum_is_least",
+            f"{_HELIUM}test_the_model_lies_above_the_measured_total_binding_energy_and_the_gap_is_the_model_error",
+        ],
+    ),
+    Assumption(
+        "A14b.19",
+        "The exponent and the nuclear charge are positive numbers",
+        "A non-positive exponent makes the 1s product non-normalisable and the nuclear charge's sign reverses the attraction; each "
+        "is refused on the line of its check, with the id, and the refusal is tested.",
+        [
+            f"{_PKG}.helium._check_zeta",
+            f"{_PKG}.helium._check_charge",
+        ],
+        [
+            f"{_HELIUM}test_the_quadrature_refuses_a_nonpositive_exponent",
+        ],
+    ),
+    Assumption(
+        "A14b.20",
+        "The repulsion integral's sums stand for the integral: the criterion is the step over the scale, and the Richardson estimate is the model error",
+        "<1/r_12> = 2 int g(r) Q(r) dr is the passage from the sums to the integral, a discrete-to-continuous passage "
+        "(docs/plans/discrete_to_continuous.md, section 1). The criterion: the outer Simpson sum over [0, 60 / (2 zeta)] in 400 "
+        "intervals has step 0.15 in x = 2 zeta r, and the enclosed charge is summed in 200 intervals. The model error is the "
+        "Richardson estimate of Simpson's remainder, which is proportional to h^4 (A14b.11): |V_h - V_2h| / 15 for the outer "
+        "sum and (16/15) |V_m - V_m/2| for the inner, a labelled estimate of order h^4 and no proven bound. The tail beyond "
+        "x = 60 is below e^-60 times a polynomial, negligible at binary64. The estimate is conservative at the run's steps: at "
+        "zeta = 1 it exceeds the observed deviation from 5/8 zeta by a factor of 3.7 (n = 400). Halving the steps divides it by "
+        "about 33, faster than the leading h^4; the test asserts only a fall at least as h^3.",
+        [
+            f"{_PKG}.helium.repulsion_quadrature",
+        ],
+        [
+            f"{_HELIUM}test_the_repulsion_is_five_eighths_zeta_by_quadrature_within_its_estimate",
+            f"{_HELIUM}test_the_quadrature_error_estimate_falls_as_the_fourth_power_of_the_step",
         ],
     ),
 )

@@ -3030,6 +3030,30 @@
 "A transform's length is a power of two"
 ],
 [
+"A14a.13",
+"14a",
+"engine",
+"The Scene's wave function steps on the scene's clock, whole steps only"
+],
+[
+"A14a.14",
+"14a",
+"engine",
+"The momentum view is the grid's discrete transform, held below the Nyquist momentum"
+],
+[
+"A14a.15",
+"14a",
+"engine",
+"A named potential is sampled at the grid's points, and its edges are refused unless they are in order"
+],
+[
+"A14a.16",
+"14a",
+"engine",
+"The grid's equation is the discrete one: its dispersion, its barrier and its packet, each computed on the grid"
+],
+[
 "A14b.1",
 "14b",
 "engine",
@@ -3130,6 +3154,24 @@
 "14b",
 "engine",
 "The spin is the model error of the normal effect: g_s = 2 (1 + a_e), its anomaly stated in the weak-field limit"
+],
+[
+"A14b.18",
+"14b",
+"engine",
+"Helium's trial state is the product of two 1s orbitals of one exponent, with a point nucleus; the omitted correlation is the model error"
+],
+[
+"A14b.19",
+"14b",
+"engine",
+"The exponent and the nuclear charge are positive numbers"
+],
+[
+"A14b.20",
+"14b",
+"engine",
+"The repulsion integral's sums stand for the integral: the criterion is the step over the scale, and the Richardson estimate is the model error"
 ],
 [
 "A14c.1",
