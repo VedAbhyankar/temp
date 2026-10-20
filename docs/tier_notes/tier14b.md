@@ -330,3 +330,45 @@ Tier 11a: not re-opened. This slice changes no code of tier 11a, and the plan's 
 [The 1s cloud](preset:ORBITAL_1S) draws |ψ|² of the 1s state on a plane through the nucleus: a disc with no node, its density the same in every direction. [The 2p_z cloud](preset:ORBITAL_2PZ) has two lobes along the z axis with a node on the plane z = 0; [the 2p_x cloud](preset:ORBITAL_2PX) is the same pair turned onto the x axis, and [the 2p_y cloud](preset:ORBITAL_2PY) lies along y, so the xz-plane shows nothing. [The 3d_z2 cloud](preset:ORBITAL_3DZ2) has no radial node, its radial function's n − l − 1 being 0, and its angular part two cones. The orbital runs print only the position of their single body at the origin, so the clouds are the picture, drawn from the wave functions.
 
 [H2+: two protons share one electron](preset:H2PLUS_LCAO) shows the LCAO energy of the two 1s orbitals against the separation of the protons; its run prints only the body's position at the origin. [Zeeman base case](preset:ZEEMAN_BASE_CASE) reads the Bohr magneton from the record, e h / 4π m_e = 9.27401e-24 against the CODATA 2022 value 9.27401e-24 ± 2.9e-33 (standard): 0.01σ, agrees. [H-alpha in one tesla](preset:ZEEMAN_HALPHA_TRIPLET) shows the normal triplet and its polarisations at one tesla, and [the field sweep from 0 to 5 T](preset:ZEEMAN_FIELD_SWEEP) shows the triplet's step linear in the field, with the breakdown to the Paschen-Back limit at the higher fields.
+
+## Helium by a variational estimate (14b.4)
+
+### The trigger
+
+The one-electron atom of this tier holds one electron. Helium has two, and its ground-state energy has no value in the engine until the trial state holds both. The first estimate takes the product of two hydrogenic 1s orbitals of one exponent zeta, phi = zeta^{3/2} e^{-zeta r} / sqrt(pi), so Psi(1, 2) = phi(1) phi(2). Its energy in hartree, with the nucleus of charge Z at the origin, is a sum of three terms, derived in `engine/tier14b_atom/helium.py`:
+
+### The kinetic term
+
+For one electron, nabla^2 phi = (zeta^2 - 2 zeta / r) phi, so <-(1/2) nabla^2> = -(1/2) zeta^2 + zeta <1/r>. With <1/r> = int 4 zeta^3 r^2 (1/r) e^{-2 zeta r} dr = zeta, one electron gives zeta^2 / 2 and two give zeta^2.
+### The nuclear attraction
+
+<-Z/r_1 - Z/r_2> = -2 Z zeta, since each electron's <1/r> = zeta.
+### The repulsion
+
+<1/r_12> = (5/8) zeta. Averaging 1/r_12 over the direction of r_2 at fixed r_1 gives 1/max(r_1, r_2). With f(r) = 4 zeta^3 r^2 e^{-2 zeta r}, which has unit integral, and Q(r) = int_0^r f = 1 - e^{-x}(1 + x + x^2/2) in x = 2 zeta r, the symmetry of the double integral gives J = 2 int g Q dr with g = f / r. In x, J = 2 zeta int_0^inf x e^{-x} Q dx, and the integral is 1 - 11/16 = 5/16, so J = (5/8) zeta.
+
+So E(zeta) = zeta^2 - 2 Z zeta + (5/8) zeta. Its derivative 2 zeta - 2 Z + 5/8 vanishes at zeta = Z - 5/16. For helium that is zeta = 27/16, where E = -(27/16)^2 = -2.84765625 hartree, which is -77.4887 eV (CODATA's 27.211386245988 eV per hartree). Setting zeta = Z gives the first-order estimate -Z^2 + (5/8) Z = -2.75 hartree, -74.8313 eV. The minimum lies 0.0977 hartree below it.
+
+### The variational principle
+
+The trial energy is a Rayleigh quotient, so no zeta gives a value below the true ground energy. The tests check that the family's least value over a grid lies at the minimum, and that the model's energy lies above the measured total (below).
+
+### The quadrature check of 5/8
+
+The 5/8 is a passage from a sum to an integral, named as A14b.20. The outer Simpson sum runs over [0, 60 / (2 zeta)] in 400 intervals, and the enclosed charge is a Simpson sum in 200. Its criterion is the step: 0.15 in x. Its model error is the Richardson estimate, |V_h - V_2h| / 15 for the outer sum and (16/15) |V_m - V_m/2| for the inner, a labelled estimate of order h^4 and not a proven bound. At zeta = 1, J = 0.6249995021, a deviation of -5.0e-7 from 5/8, against an estimate of 1.8e-6. At zeta = 27/16, J = 1.0546866598, a deviation of -8.4e-7, against 3.1e-6. The estimate is conservative at these steps, and on halving them it falls by about 33, faster than h^4. The test holds the deviation to the estimate and asserts only a fall of at least h^3.
+
+### Against NIST
+
+The first and second ionisation energies, read from NIST's Atomic Spectra Database ionisation page for helium on 2026-10-20 (`simulation/datasets/helium.py`):
+
+| Quantity | Value (eV) | Standard uncertainty (eV) | Reference code |
+| --- | --- | --- | --- |
+| He I, first ionisation | 24.587389011 | 0.000000025 | L17714 |
+| He II, second ionisation | 54.4177655282 | 0.0000000010 | L19200 |
+| Total binding, IE1 + IE2 | 79.0051545 | 0.000000025 | sum |
+
+The model's binding, -E(27/16) = 77.48867 eV, lies below the measured 79.00515 eV. The variational principle bounds the ground energy of the model's own Hamiltonian, with the nucleus fixed and no relativity; the measured sum also holds the recoil and relativistic terms, so the comparison is of two Hamiltonians, and the order holds here with a margin of 1.5 eV. The gap, 1.51648 eV, is the model error, labelled: it is the electrons' correlation, which a product of orbitals leaves out, together with the terms of the recoil and the relativity that the infinite-mass model does not contain. This note does not split the gap among them. Its size against the measured sum, 1.9 per cent, is recorded as the first omitted freedom's error, and no tolerance is chosen for it. The CRC Handbook's values of 24.58738 and 54.41776 eV, as the Wikipedia data page reports them, agree with NIST's to the digits printed there.
+
+### Citations
+
+The derivation above is the reference for the three terms. Szabo and Ostlund's chapter 2 is not read and is not cited here; it is in `docs/sources/TO_READ.md`.
