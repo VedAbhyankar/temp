@@ -106,7 +106,7 @@ The 8 by 8 torus, 20 000 samples after settling, against $I_1/I_0$ and the exact
 | 2 | 0.697737 | 0.000799 | 0.6977746580 | 0.05 | +4.7 × 10^-11 |
 | 4 | 0.863818 | 0.000459 | 0.8635226110 | 0.64 | +7.4 × 10^-6 |
 
-The $\beta = 1$ point was repeated with seeds 2 and 3 at 60 000 samples: $0.446217 \pm 0.000561$ (0.31 standard errors from $I_1/I_0$) and $0.446511 \pm 0.000559$ (0.22). The 2.49 of seed 1 is a fluctuation of that run; the two longer runs agree.
+The $\beta = 1$ point was repeated with seeds 2 and 3 at 60 000 samples: $0.446217 \pm 0.000561$ (0.31 standard errors from $I_1/I_0$) and $0.446511 \pm 0.000559$ (0.22). The three runs combined, each weighted by its inverse variance, give $0.446019 \pm 0.000366$, 1.01 standard errors below $I_1/I_0$: they agree. Among themselves the three scatter with $\chi^2 = 5.32$ on 2 degrees of freedom, whose probability of being reached or passed is $e^{-5.32/2} = 0.070$: seed 1's 2.49 is a fluctuation of that run.
 
 On the 4 by 4 torus, where the finite-volume correction is visible:
 
