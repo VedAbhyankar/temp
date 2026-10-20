@@ -314,7 +314,12 @@ _SUPERSCRIPT = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
 def sci(value, digits=2):
     """value written as m × 10ⁿ with `digits` significant figures, the exponent in superscripts."""
     mantissa, exponent = f"{value:.{digits - 1}e}".split("e")
-    return f"{mantissa} × 10{str(int(exponent)).translate(_SUPERSCRIPT)}"
+    return f"{mantissa.replace('-', '−')} × 10{str(int(exponent)).translate(_SUPERSCRIPT)}"
+
+
+def fixed(value, places):
+    """value with `places` decimals and a true minus sign."""
+    return f"{value:.{places}f}".replace("-", "−")
 
 
 def c5_over_g():
