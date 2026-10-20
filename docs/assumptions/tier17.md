@@ -5,6 +5,10 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | Id | Tier | Layer | Title | Former id |
 |---|---|---|---|---|
 | A17a.1 | 17 | engine | a free scalar field on a 1+1 lattice | - |
+| A17a.2 | 17 | engine | a field of non-negative mass m, with its Poisson sums over K_1 | - |
+| A17a.3 | 17 | engine | Dirichlet or periodic ends, with at least one site (two when periodic) | - |
+| A17a.4 | 17 | engine | the sphere beside a plate, by the proximity-force approximation, with d below R | - |
+| A17a.5 | 17 | engine | the chain's passage to the continuum, with the spacing below the Compton wavelength | - |
 | A17b.1 | 17b | engine | The QED series is mass-independent and stops at its known order | - |
 | A17b.2 | 17b | engine | Bethe's sum over the intermediate states is taken as an integral up to a cutoff K above the average excitation energy | - |
 | A17b.3 | 17b | engine | The running of alpha is the one-loop lepton vacuum polarisation in its Q >> m form, below the hadrons | - |
