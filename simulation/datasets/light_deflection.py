@@ -11,7 +11,7 @@ Units: arcseconds, at an impact parameter of the Sun's radius. Conventions: docs
   γ=0.99983±0.00045 (estimated standard error)", so the ± is one standard uncertainty. The paper's text is
   behind a subscription and was not read. An earlier record credited this figure to Lambert and Le Poncin-
   Lafitte (A&A 499, 331, 2009), whose accepted text does not contain it; Lambert quotes Shapiro's value there
-  as 0.99983 ± 0.00026 (statistical), a different σ, not used here. VLBI measures γ, dimensionless, so the row
+  as 0.99983 ± 0.00026 (statistical), a different σ that this record leaves aside. VLBI measures γ, dimensionless, so the row
   is γ itself and the run is set beside it through its own γ (docs/tier_notes/tier15c.md); no radius enters
   the comparison.
 """
