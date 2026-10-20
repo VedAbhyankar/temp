@@ -47,7 +47,7 @@ def test_the_wheel_in_a_left_handed_world_turns_the_same_and_reads_minus_two():
     assert handedness.frame(scene)["sign"] == -1
 
 
-def test_the_flat_cross_product_starts_at_thirty_and_lands_at_minus_seven_point_six_seven():
+def test_the_flat_cross_product_starts_at_thirty_and_lands_at_minus_seven_point_seven_two():
     preset = next(p for p in presets.ALL if p.key == "FLAT_CROSS_PRODUCT")
     scene = Scene()
     preset.build(scene)
@@ -56,5 +56,5 @@ def test_the_flat_cross_product_starts_at_thirty_and_lands_at_minus_seven_point_
     assert scene.cross(start.x, start.v).value == pytest.approx(30.0, abs=1e-9)
     scene.run()
     landing = scene.reading(ball.id)
-    assert scene.time.value == pytest.approx(1.607, abs=1e-3)
-    assert scene.cross(landing.x, landing.v).value == pytest.approx(-7.67, abs=0.02)
+    assert scene.time.value == pytest.approx(1.604, abs=1e-3)  # the record's pull, 9.820223 m/s^2 (P12)
+    assert scene.cross(landing.x, landing.v).value == pytest.approx(-7.72, abs=0.02)
