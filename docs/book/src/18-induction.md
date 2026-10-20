@@ -258,7 +258,7 @@ v = 1/(μ₀ σ w) = {{eval:number(1 / (1.25663706127e-6 * ch18.pipe_constants()
 ::: problem levin-mass estimate
 Levin printed the magnet's mass as 6 g. Let the true mass lie anywhere from 5.5 g to 6.5 g, and find the range of the time of passage of one magnet by {{num:eq:levin-speed}}, taking the paper's 23.3 s at 6 g. Does the range reach the measured 22.9 s?
 ::: shows
-The speed is proportional to M and the time to 1/M, so the time runs from 23.3 × 6/6.5 = 21.5 s to 23.3 × 6/5.5 = 25.4 s, a range that holds 22.9 s; the mass's last printed digit alone allows a spread of eight per cent either way.
+The speed is proportional to M and the time to 1/M, so the time runs from 23.3 × 6/6.5 = 21.5 s to 23.3 × 6/5.5 = 25.4 s, a range that holds 22.9 s; the mass's last printed digit alone allows the time 8 per cent below and 9 per cent above.
 :::
 
 ::: problem superconducting-ring conceptual
