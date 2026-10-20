@@ -33,10 +33,11 @@ class BodyState:
     the cell centres, the mask solid[i][j] (True inside the body), the step dt, the time, the step count and the
     steady flag (A13a.5.1)."""
 
-    def __init__(self, nx, ny, h, nu, g, height, u, v, phi, solid, dt, time, steps, steady):
+    def __init__(self, nx, ny, h, nu, g, height, u, v, phi, solid, dt, time, steps, steady, cg=(0, 0.0)):
         self.nx, self.ny, self.h, self.nu, self.g, self.height = nx, ny, h, nu, g, height
         self.u, self.v, self.phi, self.solid = u, v, phi, solid
         self.dt, self.time, self.steps, self.steady = dt, time, steps, steady
+        self.cg_iterations, self.cg_residual = cg  # the last step's conjugate-gradient count and largest residual
 
 
 def euler_gamma():
@@ -187,7 +188,7 @@ def _solve_cg(rhs, diag, nbrs, h2, x, max_iterations):
     rr = math.fsum(v * v for v in r)
     for iteration in range(1, max_iterations + 1):
         if max(abs(v) for v in r) <= PRESSURE_TOLERANCE:
-            return iteration - 1
+            return iteration - 1, max(abs(v) for v in r)
         ap = apply(p)
         alpha = rr / math.fsum(p[k] * ap[k] for k in range(n))
         for k in range(n):
@@ -198,7 +199,7 @@ def _solve_cg(rhs, diag, nbrs, h2, x, max_iterations):
         p = [r[k] + beta * p[k] for k in range(n)]
         rr = rr_new
     if max(abs(v) for v in r) <= PRESSURE_TOLERANCE:
-        return max_iterations
+        return max_iterations, max(abs(v) for v in r)
     raise ValueError(f"the body's pressure did not reach the tolerance in {max_iterations} iterations (A13a.5.5)")
 
 
@@ -216,10 +217,10 @@ def _poisson(b, phi, fluid, cells, nx, ny, h):
         nbrs.append(nb)
         rhs.append(-b[i][j])  # A x = -lap-of-phi's right side: A phi = -b
         x.append(phi[i][j])
-    iterations = _solve_cg(rhs, diag, nbrs, h * h, x, MAX_ITERATIONS)
+    iterations, residual = _solve_cg(rhs, diag, nbrs, h * h, x, MAX_ITERATIONS)
     for k, (i, j) in enumerate(cells):
         phi[i][j] = x[k]
-    return iterations
+    return iterations, residual
 
 
 def _correct(us, vs, phi, bu, bv, inflow, nx, ny, h):
@@ -230,7 +231,7 @@ def _correct(us, vs, phi, bu, bv, inflow, nx, ny, h):
         if not bu[0][j]:
             u[0][j] = inflow[j]
         if not bu[nx][j]:
-            u[nx][j] = us[nx][j] - (0.0 - phi[nx - 1][j]) / h  # A13a.3.1: phi = 0 beyond the outflow
+            u[nx][j] = us[nx][j] - (0.0 - phi[nx - 1][j]) / (0.5 * h)  # A13a.5.1: phi = 0 on the face, half a place away
     for i in range(1, nx):
         for j in range(ny):
             if not bu[i][j]:
@@ -262,10 +263,10 @@ def step(state, dt):
         for i in range(nx)
     ]
     phi = [row[:] for row in state.phi]
-    _poisson(b, phi, fluid, cells, nx, ny, h)
+    cg = _poisson(b, phi, fluid, cells, nx, ny, h)
     u, v = _correct(us, vs, phi, bu, bv, inflow, nx, ny, h)
     return BodyState(
-        nx, ny, h, state.nu, state.g, state.height, u, v, phi, state.solid, dt, state.time + dt, state.steps + 1, False
+        nx, ny, h, state.nu, state.g, state.height, u, v, phi, state.solid, dt, state.time + dt, state.steps + 1, False, cg
     )
 
 

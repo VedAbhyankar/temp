@@ -288,7 +288,7 @@ ASSUMPTIONS = (
         "ib, less the momentum flux and the normal stress through its two planes and the shear through its two walls (the "
         "surface of the body is not used: the staircase is coarse there). It is exact for the discrete steady state up to the "
         "steady criterion's rate times the box's area, and it does not depend on the planes' places to the tested digit "
-        "(at four places per diameter and blockage 1/4, the two plane pairs agree to 0.8 per cent at Re 0.5 and 1). The coefficient "
+        "(at four places per diameter and blockage 1/4, the two plane pairs agree to 0.7 to 0.9 per cent at Re 0.5 and 1). The coefficient "
         "C_D = F / (1/2 U^2 D) per unit length takes U = G H^2 / (12 nu), the undisturbed channel's mean speed, which is "
         "the free-stream speed of Lamb's formula only in the limit of a wide channel: the walls' blockage D / H is the model "
         "error of the comparison, and no code corrects it.",
@@ -346,21 +346,23 @@ ASSUMPTIONS = (
         "A13a.5.6",
         "The grid limit of the body's drag: Richardson's estimate from two grids, the order assumed",
         "The drag at two grid spacings in the ratio 2 gives its limit as h -> 0 by Richardson's formula (richardson_limit) "
-        "for an error of order p, with the error estimate |f_fine - f_coarse| / (2^p - 1). The order is assumed to be one, "
-        "the staircase's first order at the body (labelled); a two-grid estimate cannot measure it. The passage from the "
-        "staircase body to the disc is a discrete-to-continuous step (discrete_to_continuous.md, section 1): its criterion is "
-        "the cell centre inside the disc, its error the staircase_diameter_error, and its limit this estimate. The sixteen-place "
-        "grid was not run: its cost in pure Python is about an hour per run.",
+        "for an error of order p, with the error estimate |f_fine - f_coarse| / (2^p - 1). The order of the drag cannot be "
+        "measured from two grids: a third is needed, and the sixteen-place grid was not run. The order used is labelled: the "
+        "staircase's geometric error, measured from the masked area at 16 to 64 places per diameter, falls about as N^-1.5 with "
+        "irregular steps (the worst of four centre offsets), so p = 1 and p = 2 are both shown beside the limit. The passage "
+        "from the staircase body to the disc is a discrete-to-continuous step (discrete_to_continuous.md, section 1): its "
+        "criterion is the cell centre inside the disc, its error the staircase_diameter_error, and its limit this estimate.",
         [f"{_CYL}.richardson_limit"],
         [f"{_CYL_TESTS}test_richardson_recovers_the_limit_of_an_exact_first_order_error"],
     ),
     Assumption(
         "A13a.5.7",
-        "The blockage's extrapolation to zero is a polynomial through the sweep's points, its form labelled",
-        "The wall correction of the confined cylinder is taken as a polynomial in the blockage D / H through the sweep's points "
-        "(extrapolate_to_zero), evaluated at D / H = 0. Its form is a labelled choice: no wall theory of the channel was read "
-        "for this slice (Faxén's correction for a cylinder between plates is to read). The extrapolation's error is the spread "
-        "between the linear fit through the two smallest blockages and the quadratic through all three.",
+        "The blockage's extrapolation to zero is a polynomial through the sweep's points: a labelled illustration that tests nothing",
+        "The walls' effect on the drag is taken as a polynomial in the blockage D / H through the sweep's points "
+        "(extrapolate_to_zero), evaluated at D / H = 0. Its form is a labelled choice; no wall theory was derived or read of the "
+        "channel was read for this slice (Faxen's correction for a cylinder between plates is to read). At the blockages that "
+        "run in minutes the walls dominate, so the value at zero is an illustration of the trend, and it carries no sigma "
+        "verdict against Lamb's formula: its error is not a measured one, and this slice does not test Lamb's formula.",
         [f"{_CYL}.extrapolate_to_zero"],
         [f"{_CYL_TESTS}test_the_extrapolation_to_zero_is_exact_for_a_quadratic_through_three_blockages"],
     ),

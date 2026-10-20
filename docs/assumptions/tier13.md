@@ -50,4 +50,4 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A13a.5.4 | 13 | engine | A step past the cylinder is refused above the explicit diffusion bound h^2 / (4 nu) | - |
 | A13a.5.5 | 13 | engine | The pressure solve on the masked cells is conjugate gradient, to the residual tolerance | - |
 | A13a.5.6 | 13 | engine | The grid limit of the body's drag: Richardson's estimate from two grids, the order assumed | - |
-| A13a.5.7 | 13 | engine | The blockage's extrapolation to zero is a polynomial through the sweep's points, its form labelled | - |
+| A13a.5.7 | 13 | engine | The blockage's extrapolation to zero is a polynomial through the sweep's points: a labelled illustration that tests nothing | - |

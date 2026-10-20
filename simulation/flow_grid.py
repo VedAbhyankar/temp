@@ -33,10 +33,10 @@ from engine.tier0_kinematics_scalar.quantity import (
     require,
 )
 from engine.tier1_vectors.vector import Vector2
-from engine.tier13a_continuum import cavity, channel, projection
+from engine.tier13a_continuum import cavity, channel, cylinder, projection
 from engine.tier13a_continuum.advection import CFL_TOLERANCE, courant_number
 
-KINDS = ("taylor_green", "cavity", "channel")
+KINDS = ("taylor_green", "cavity", "channel", "cylinder")
 CHANNEL_HEIGHT = 1.0  # m: the channel's width H (A13a.3.1)
 CHANNEL_FORCE = 1.0  # m/s^2: the body force G per unit mass, the pressure drop G L per unit density (A13a.3.2)
 TAYLOR_GREEN_BOX = 2.0 * math.pi  # m: the periodic box's side (A13a.2.1)
@@ -88,7 +88,21 @@ class FlowField:
             return projection.max_divergence(state, self.h)
         if self.flow == "channel":
             return channel.max_divergence(state)
+        if self.flow == "cylinder":
+            return cylinder.max_divergence(state)
         return cavity.max_divergence(state)
+
+    def drag_coefficient(self):
+        """C_D = F / (1/2 U^2 D) per unit length for the cylinder, the planes one diameter upstream of its centre and 2.5
+        diameters downstream, U the undisturbed channel's mean speed (A13a.5.2). Re is the one the flow was made with."""
+        if self.flow != "cylinder":
+            raise ValueError("only a cylinder flow has a drag (A13a.5.2)")
+        s = self.state
+        diameter = self.diameter
+        ia = int(round((s.nx * s.h * 0.25 - diameter) / s.h))
+        ib = int(round((s.nx * s.h * 0.25 + 2.5 * diameter) / s.h))
+        speed = cylinder.undisturbed_mean_speed(s.g, s.height, s.nu)
+        return cylinder.drag_coefficient(cylinder.drag(s, ia, ib), speed, diameter)
 
     def advance_to(self, time):
         """Every whole tick due by `time` (A12.66)."""
@@ -107,6 +121,11 @@ class FlowField:
             self.rate = channel.rate(self.state, new, dt)
             self.steady = self.rate <= channel.STEADY_TOLERANCE  # A13a.3.1: the steady criterion
             self.state = new
+        elif self.flow == "cylinder":  # A13a.5.1: the masked channel's step, the body's staircase and its pressure solve
+            new = cylinder.step(self.state, dt)
+            self.rate = cylinder.rate(self.state, new, dt)
+            self.steady = self.rate <= cylinder.STEADY_TOLERANCE  # A13a.5.1: the steady criterion
+            self.state = new
         else:  # A13a.2.2: the predictor, the Poisson solve and the corrector
             new = cavity.step(self.state, dt)
             self.rate = cavity.rate(self.state, new, dt)
@@ -123,7 +142,7 @@ class FlowField:
         """(x, y, velocity) for each place, row by row (i, then j), in metres and metres a second."""
         n, h, s = self.n, self.h, self.state
         out = []
-        if self.flow == "channel":  # A13a.3.1: nx by n cells, each velocity the mean of its two faces either side
+        if self.flow in ("channel", "cylinder"):  # A13a.3.1: nx by n cells, each velocity the mean of its two faces either side
             for i in range(self.nx):
                 for j in range(n):
                     x, y = (i + 0.5) * h, (j + 0.5) * h
@@ -154,7 +173,7 @@ def _check_positive(value, role):
 class FlowMixin:
     """The Scene's calls for two-dimensional flows."""
 
-    def add_flow(self, name, kind="taylor_green", n=32, Re=None, lid=None, dt=None, nu=None):
+    def add_flow(self, name, kind="taylor_green", n=32, Re=None, lid=None, dt=None, nu=None, diameter=None):
         """A flow `name` of `n` places per side (A13a.2). kind "taylor_green" starts the periodic vortex, stepped
         by its self-advection and the pressure projection; kind "cavity" starts the walled cavity at rest, with
         Reynolds number `Re` and its top wall at `lid` (metres a second, one metre a second unless given). `dt`
@@ -168,6 +187,8 @@ class FlowMixin:
             return self._add_vortex(name, n, Re, lid, dt)
         if kind == "channel":
             return self._add_channel(name, n, Re, lid, dt, nu)
+        if kind == "cylinder":
+            return self._add_cylinder(name, n, Re, lid, dt, diameter)
         return self._add_cavity(name, n, Re, lid, dt)
 
     def _add_channel(self, name, n, Re, lid, dt, nu):
@@ -190,6 +211,29 @@ class FlowMixin:
                              f"not {dt.value:.6g} s")
         initial = channel.start(nx, n, nu, CHANNEL_FORCE, CHANNEL_HEIGHT)
         return self.add_system(FlowField(name, "channel", n, dt, None, None, initial, nx=nx))
+
+    def _add_cylinder(self, name, n, Re, lid, dt, diameter):
+        """A solid cylinder of the given diameter (metres; the channel is one metre high) in the channel of 13a.3, n places
+        across and eight diameters along. Re = U D / nu with U the undisturbed channel's mean speed G H^2 / (12 nu), so the
+        viscosity follows from Re (A13a.5.2, A13a.5.3). A lid does not apply."""
+        if n < 4:  # A13a.5.1: enough places across the body to be a staircase
+            raise ValueError(f"a cylinder needs four or more places across the channel, not {n} (A13a.5.1)")
+        if Re is None or not Re > 0.0 or lid is not None:
+            raise ValueError("a cylinder needs a Reynolds number above zero and no lid (A13a.5.2)")
+        if diameter is None or not 0.0 < diameter < 1.0:
+            raise ValueError(f"a cylinder needs a diameter between zero and the channel's height, not {diameter!r} (A13a.5.1)")
+        h = CHANNEL_HEIGHT / n
+        nu = CHANNEL_HEIGHT * math.sqrt(diameter / (12.0 * Re))  # Re = U D / nu with U = H^2 / (12 nu), G = 1 (A13a.5.2)
+        nx = max(2, round(8.0 * diameter / h))
+        if dt is None:
+            dt = Quantity(channel.stable_time_step(nx, n, nu, CHANNEL_FORCE, CHANNEL_HEIGHT), SECOND)
+        dt = _check_positive(require(dt, SECOND, "a flow's time step"), "a flow's time step")
+        if dt.upper > h * h / (4.0 * nu):  # A13a.5.4: the explicit diffusion bound
+            raise ValueError(f"the cylinder's step is stable only up to h^2 / (4 nu) = {h * h / (4.0 * nu):.6g} s (A13a.5.4)")
+        initial = cylinder.start(nx, n, nu, CHANNEL_FORCE, CHANNEL_HEIGHT, diameter)
+        flow = FlowField(name, "cylinder", n, dt, Re, None, initial, nx=nx)
+        flow.diameter = diameter
+        return self.add_system(flow)
 
     def _add_vortex(self, name, n, Re, lid, dt):
         if n < 3:  # A13a.2.1: a periodic grid of three or more places per side
