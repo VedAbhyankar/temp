@@ -102,28 +102,33 @@ def test_the_1pn_order_holds_to_5p09_hz_where_its_omitted_tail_reaches_ten_perce
     assert refusal_frequency(m1, m2) < limit
 
 
-def test_the_sweep_is_refused_above_each_orders_limit_and_the_1_5pn_order_has_none_here():
-    """A15d.4: the leading and 1PN sweeps are refused past their limits; the 1.5PN sweep has no limit in the code."""
+def test_the_sweep_is_refused_above_each_orders_limit():
+    """A15d.4: the leading, 1PN and 1.5PN sweeps are refused past their limits; the 1.5PN order's limit is where the
+    series of tau stops decreasing, its tail's size reaching the 1PN term's (docs/DATA.md), 6.43 Hz for GW150914."""
     m1, m2 = detector_masses()
-    leading = order_limit_frequency(m1, m2, 0)
-    one = order_limit_frequency(m1, m2, 1)
-    assert sweep_rate(m1, m2, leading * 0.99, order=0) > 0.0
-    with pytest.raises(ValueError):
-        sweep_rate(m1, m2, leading * 1.01, order=0)
-    assert sweep_rate(m1, m2, one * 0.99, order=1) > 0.0
-    with pytest.raises(ValueError):
-        sweep_rate(m1, m2, one * 1.01, order=1)
-    assert order_limit_frequency(m1, m2, 1.5) is None
-    assert sweep_rate(m1, m2, 150.0, order=1.5) > 0.0
+    for order in (0, 1, 1.5):
+        limit = order_limit_frequency(m1, m2, order)
+        assert sweep_rate(m1, m2, limit * 0.99, order=order) > 0.0
+        with pytest.raises(ValueError):
+            sweep_rate(m1, m2, limit * 1.01, order=order)
+    one, tail = tau_series_coefficients(symmetric_mass_ratio(m1, m2))
+    x = x_of_frequency(m1, m2, order_limit_frequency(m1, m2, 1.5))
+    assert abs(tail) * x**1.5 == pytest.approx(one * x, rel=1e-12)  # the two terms' sizes are equal there
+    assert 6.4 < order_limit_frequency(m1, m2, 1.5) < 6.45
 
 
-def test_a_strain_track_from_35_hz_is_refused_at_order_1_and_runs_at_1_5_pn_without_a_limit():
-    """The 1PN track is refused from 35 Hz, above its 5.09 Hz; the 1.5PN track runs, its limit being undetermined."""
+def test_a_strain_track_from_35_hz_is_refused_at_every_order():
+    """GW150914's detected band starts at 35 Hz, above every order's limit (3.80, 5.09 and 6.43 Hz): refused."""
     m1, m2 = detector_masses()
-    with pytest.raises(ValueError):
-        strain_track(m1, m2, 35.0, 0.01, 1e-5, order=1)
-    samples = strain_track(m1, m2, 35.0, 0.01, 1e-5, order=1.5)
-    assert len(samples) == 1001 and samples[0][1] == 35.0
+    for order in (0, 1, 1.5):
+        with pytest.raises(ValueError):
+            strain_track(m1, m2, 35.0, 0.01, 1e-5, order=order)
+
+
+def test_a_strain_track_below_the_1_5pn_limit_runs_and_starts_at_its_frequency():
+    m1, m2 = detector_masses()
+    samples = strain_track(m1, m2, 5.0, 0.01, 1e-3, order=1.5)
+    assert len(samples) == 11 and samples[0][1] == 5.0
 
 
 def test_the_gw170817_limits_come_from_its_total_mass_and_the_range_of_its_component_masses():
@@ -131,7 +136,7 @@ def test_the_gw170817_limits_come_from_its_total_mass_and_the_range_of_its_compo
     arXiv:1710.05832): the leading limit depends on the total mass only, 98.2 Hz; the 1PN limit depends on η, about
     131.5 Hz for every component pair in the range."""
     total = 2.74
-    for m1 in (1.17, 1.46, 1.60):
+    for m1 in (1.17, 1.37, 1.57):  # m2 = 2.74 - m1 stays in 1.17 to 1.60
         m2 = total - m1
         assert order_limit_frequency(m1, m2, 0) == pytest.approx(98.15, abs=0.05)
         assert 131.4 < order_limit_frequency(m1, m2, 1) < 131.6

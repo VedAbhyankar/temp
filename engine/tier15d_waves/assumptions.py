@@ -72,7 +72,8 @@ ASSUMPTIONS = (
         "strain is the leading-order quadrupole amplitude with the phase integrated along the track. A track or sweep "
         "is refused past its limit, where each omitted term is at most 10 % of the kept terms (A15d.3's criterion on "
         "the time to coalescence): x ≤ 0.0259 for the leading order (3.8 Hz at GW150914), the 1PN order's tail to "
-        "5.09 Hz; the 1.5PN order has no limit until the 2PN term is in the code. A non-positive mass or frequency "
+        "5.09 Hz; the 1.5PN order, whose 10 % limit needs the 2PN term, is refused where the series of the time "
+        "stops decreasing, the tail's size reaching the 1PN term's (6.43 Hz at GW150914). A non-positive mass or frequency "
         "is refused.",
         [
             f"{_PKG}.waveform.sweep_rate",
@@ -80,7 +81,8 @@ ASSUMPTIONS = (
             f"{_PKG}.waveform.strain_track",
         ],
         [
-            "tests/test_tier15d_waveform.py::test_the_sweep_is_refused_above_x_of_0p2_at_gw150914_s_masses",
+            "tests/test_tier15d_waveform.py::test_the_sweep_is_refused_above_each_orders_limit",
+            "tests/test_tier15d_waveform.py::test_a_strain_track_from_35_hz_is_refused_at_every_order",
             "tests/test_tier15d_waveform.py::test_a_track_starting_above_its_refusal_frequency_is_refused",
         ],
     ),

@@ -158,7 +158,8 @@ TIER15D_PRESETS = [
         "GW150914_TRACK",
         "GW150914's frequency track: leading, 1PN and 1.5PN, and where each holds",
         "The same binary at 35 Hz of gravitational waves. The frequency track through 1.5PN, each order's band of "
-        "validity by A15d.3's 10 % criterion: the leading order holds to 3.8 Hz and the 1PN order to 5.1 Hz, so the "
+        "validity by A15d.3's 10 % criterion: the leading order holds to 3.8 Hz, the 1PN order to 5.1 Hz and the "
+        "1.5PN order is refused from 6.4 Hz, where its series stops decreasing, so the "
         "detected band from 35 to 150 Hz lies beyond the post-Newtonian expansion.",
         gw150914_track,
         focus="Primary",

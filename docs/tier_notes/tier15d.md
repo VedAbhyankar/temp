@@ -231,10 +231,13 @@ tests/test_tier15d_waveform.py. The sign of the 1PN term is minus, the tail plus
 
 The code is engine/tier15d_waves/waveform.py. The limits follow A15d.3's criterion on the time to coalescence: each
 omitted term at most 10 % of the kept terms. The leading order holds to x = 0.0259 (3.8 Hz for GW150914's total mass).
-The 1PN order holds to its tail's 10 % limit, 5.09 Hz for GW150914. The 1.5PN order has no limit: its omitted 2PN
-term is not yet in the code. The explainer GW150914_TRACK gives the numbers: at 35 Hz the 1PN term is -0.329 and the
-tail +0.482; at 150 Hz -0.868 and +2.067. The detected band lies beyond the expansion, so it needs the full theory
-(numerical relativity, Phase B).
+The 1PN order holds to its tail's 10 % limit, 5.09 Hz for GW150914. The 1.5PN order's 10 % limit needs its omitted 2PN
+term, which the code does not hold; it is refused from 6.43 Hz, where the tail's size in τ reaches the 1PN term's and the
+series stops decreasing (docs/DATA.md). The explainer GW150914_TRACK gives the numbers: at 35 Hz the 1PN term is -0.329 and the
+tail +0.482; at 150 Hz -0.868 and +2.067. The post-Newtonian series cannot describe GW150914's detected band: every order
+is refused above 6.43 Hz, and the band needs the full theory (numerical relativity, Phase B).
 
 GW170817 (source frame, total 2.74 solar masses and component range 1.17 to 1.60 from the abstract of arXiv:1710.05832,
-read through its abstract only) holds to 98 Hz at leading order and 131 Hz at 1PN. Its redshift correction is to read.
+read through its abstract only) holds to 98 Hz at leading order and 131 Hz at 1PN, and the 1.5PN order is refused from 165 to 168 Hz. The total's
+printed uncertainty, +0.04 and −0.01 solar masses, moves the limits by −1.4 % to +0.4 %. Its redshift correction is
+to read.

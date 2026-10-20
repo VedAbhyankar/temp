@@ -18,7 +18,8 @@ A15d.4 (the 1PN track and its waveform): each order's omitted term must be at mo
 kept terms, on the time to coalescence as A15d.3 states it. The leading order holds while (743/252 + 11/12) x ≤ 0.1
 at equal masses: x ≤ X_BOUND = 0.0259, about 3.8 Hz for GW150914. The 1PN order holds while its omitted 1.5PN tail,
 (32π/5) x^(3/2), is at most 10 % of the 1PN-corrected series, at this binary's η. The 1.5PN order's omitted term is the
-2PN one, whose coefficient is not yet in the code, so that order has no limit here. Past a limit a track is refused;
+2PN one, whose coefficient is not yet in the code, so that order has no 10 % limit here; it is refused where the series
+of τ stops decreasing, the tail's size reaching the 1PN term's (6.4 Hz for GW150914). Past a limit a track is refused;
 the sizes of the terms are computed beyond it, where the caller decides what they mean. The leading-order amplitude
 is the quadrupole formula's; its factor 4 is the normalisation of h_+ for the (2,2) mode face-on, read from the
 standard form and not checked on the page.
@@ -79,14 +80,17 @@ def order_limit_frequency(m1, m2, order):
 
     order 0: the leading order, while its omitted 1PN term of τ is at most 10 % (A15d.3, at equal masses).
     order 1: the 1PN order, while its omitted 1.5PN tail of τ is at most 10 % of the 1PN-corrected series, at η.
-    order 1.5: no limit here: the omitted 2PN term's coefficient is not yet in the code."""
+    order 1.5: its 10 % limit needs the omitted 2PN term, which the code does not hold. It is refused at least where the series
+    of τ stops decreasing, the tail's size (32π/5) x^(3/2) reaching the 1PN term's a x: x = (a / (32π/5))^2 (docs/DATA.md,
+    "A model's own error": a truncated theory is refused where its successive terms stop decreasing)."""
     if order == 0:
         x = X_BOUND
     elif order == 1:
         one, tail = tau_series_coefficients(symmetric_mass_ratio(m1, m2))
         x = _bisect(lambda y: abs(tail) * y**1.5 - MAX_FIRST_CORRECTION * (1.0 + one * y), 0.0, 1.0)
     elif order == 1.5:
-        return None
+        one, tail = tau_series_coefficients(symmetric_mass_ratio(m1, m2))
+        x = (one / abs(tail)) ** 2  # A15d.4: the tail's size equals the 1PN term's, where the series stops decreasing
     else:
         raise ValueError(f"the orders are {ORDERS!r}, not {order!r} (A15d.4)")
     return frequency_of_x(m1, m2, x)
