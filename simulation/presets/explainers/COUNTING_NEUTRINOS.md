@@ -8,7 +8,7 @@ How many kinds of light neutrino are there? A Z boson at rest decays into every 
 
 At tree level one kind of neutrino has the width Γ_νν = G_F m_Z³ / (12√2 π), with G_F = 1.1663785 × 10⁻⁵ GeV⁻² and m_Z = 91.1876 GeV. That is 165.883 MeV. With N_ν kinds the invisible width is N_ν Γ_νν: 331.765 MeV for two kinds, 497.648 MeV for three and 663.530 MeV for four.
 
-The Z's total width follows from the same count. The charged leptons and the quarks do not change with the number of neutrinos, so the total is the three-kind sum of 2480.476 MeV with (N_ν − 3) Γ_νν added: 2314.593 MeV for two kinds, 2480.476 MeV for three and 2646.358 MeV for four.
+The Z's total width follows from the same count. The charged leptons and the quarks do not change with the number of neutrinos, so the total is the three-kind sum of 2480.635 MeV with (N_ν − 3) Γ_νν added: 2314.753 MeV for two kinds, 2480.635 MeV for three and 2646.518 MeV for four.
 
 The direct quotient, Γ_inv over Γ_νν, is 499.0 ± 1.5 over 165.883, which is 3.008 ± 0.009. The ratio method takes LEP's R_inv = Γ_inv/Γ_ℓℓ = 5.943 ± 0.016 (eq. 7.7 of the paper) over the tree ratio Γ_νν/Γ_ℓℓ = 1.989143, which is (1/2)/(g_V² + g_A²) at sin²θ_eff = 0.23153 ± 0.00016. The ratio is 2.9877, and its σ is 0.00805 in quadrature from R_inv's 0.016 over the ratio and the angle's shift of 0.00028, rounded to 0.0080. So N_ν = 2.9877 ± 0.0080.
 
@@ -33,7 +33,7 @@ The ratio is the better count. The loops multiply every partial width by one com
 
 ### Try
 
-Change the count in the code above by adding a fourth kind. The Z's total width becomes 2646.358 MeV, and its line is wider by one kind's 165.9 MeV. The total with two kinds is 2314.593 MeV. The counterfactual count changes the total but not the channels that the Standard Model fixes: the charged leptons and the quarks stay at their values in the Z width budget.
+Change the count in the code above by adding a fourth kind. The Z's total width becomes 2646.518 MeV, and its line is wider by one kind's 165.9 MeV. The total with two kinds is 2314.753 MeV. The counterfactual count changes the total but not the channels that the Standard Model fixes: the charged leptons and the quarks stay at their values in the Z width budget.
 
 ### Build it yourself
 

@@ -26,6 +26,7 @@ import math
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
 from engine.tier0_kinematics_scalar.records import Source
+from engine.tier17d_standard_model.constants import ALPHA_S_Z, ALPHA_S_Z_SIGMA
 
 QCD_SOURCE = Source(
     "S. Navas et al. (Particle Data Group), Phys. Rev. D 110, 030001 (2024), QCD review, revised August 2023 by "
@@ -34,7 +35,7 @@ QCD_SOURCE = Source(
     "https://pdg.lbl.gov/2024/reviews/rpp2024-rev-qcd.pdf",
 )
 
-ALPHA_S_MZ = (0.1180, 0.0009)  # α_s(m_Z²) and its σ, read from QCD_SOURCE
+ALPHA_S_MZ = (ALPHA_S_Z.value, ALPHA_S_Z_SIGMA.value)  # α_s(m_Z²) and its σ: the one record in constants.py
 M_Z_GEV = 91.1876
 M_C_GEV = 1.2730  # m_c(m_c), MS-bar, PDG 2024 quark summary (read)
 M_B_GEV = 4.183  # m_b(m_b), MS-bar, PDG 2024 quark summary (read)

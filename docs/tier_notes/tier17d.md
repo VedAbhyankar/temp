@@ -169,6 +169,7 @@ Named, to read: Super-Kamiokande (Fukuda et al., Phys. Rev. Lett. 81, 1562 (1998
   and the top quark's direct mass 172.57 GeV (PDG 2024 quark summary). Leading-order matching at each threshold.
   One loop: α_s(m_τ) = 0.2794 ± 0.0050 with the two-loop model error 0.034; α_s(10 GeV) = 0.1731 ± 0.0019 with the
   model error 0.005.
-- The record of constants.py gives α_s(m_Z) = 0.1177 ± 0.0009 (PDG 2026 eq. 10.41, as that module records it); the
-  PDG 2024 review read here gives 0.1180 ± 0.0009. The two differ by 0.3 σ and the module's constant is not changed in
-  this slice (open: which edition the constant is read from).
+- The α_s(m_Z) record: constants.py held 0.1177 ± 0.0009, citing PDG 2026 eq. (10.41) (commit fa4f702ad); the 2026
+  document could not be read, and the PDG 2024 QCD review, section 9.4.8, prints 0.1180 ± 0.0009. The engine now reads
+  0.1180 ± 0.0009 from one record in constants.py. Its effect on the Z's widths: the total moves from 2480.476 to 2480.635
+  MeV (gap to LEP 14.724 to 14.565 MeV), the quark channels up by 0.03 to 0.06 MeV each.
