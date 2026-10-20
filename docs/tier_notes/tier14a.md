@@ -441,6 +441,74 @@ What the bound is. A labelled estimate: the constants 4.3 and 2 are the first-or
 
 What this slice leaves out. Replacing 16a's private `dft` in `dirac.py` and the momentum view's transform of 14a (audit 14a, decision 4): those are re-openings of 16a and 14a's runs, made in the sprint that switches the readings (the next sprint). The inverse transform and transforms of length other than a power of two (Bluestein's algorithm) are not built.
 
+## The wave in the Scene (slice 14a.3)
+
+The Scene holds one particle's wave function on a uniform grid (`simulation/wave_function.py`). It is added by its grid,
+its mass and a named potential (free, box, step, barrier or harmonic: A14a.15), and started as a Gaussian packet. Its
+Crank–Nicolson steps are taken on the scene's clock, whole steps only (A14a.13), each with its l2 radius carried
+(`schrodinger.crank_nicolson_step_with_bound`). The readings are the norm with its range and the probability (A14a.1), the
+mean place and its spread, and the momentum view through the radix-2 transform (`fft.fft_float`, A14a.14). The momentum view
+is a labelled estimate: the float transform's error bound is not yet carried on the reading.
+
+Two presets run in the Scene, each with its explainer read from its run:
+
+- WAVE_PACKET_SPREADS: the packet of 1 nm at rest on a grid of 512 points with spacing 0.1 nm, stepped by t_s / 100 to 2 t_s.
+- TUNNELLING_THROUGH_A_BARRIER: a 1 eV packet on a 3 eV barrier of 0.2 nm, stepped by t_s / 500 to 2.64 t_s. Its run is
+  saved in `simulation/presets/saved/`, as the project keeps every run over two minutes (decision 6).
+
+### The grid's own equation (A14a.16)
+
+The grid's Laplacian gives a plane wave the energy E(k) = (ħ²/m h²)(1 − cos kh), not ħ²k²/2m. The relative gap is
+(kh)²/12 + O((kh)⁴), with the criterion kh: the passage from the discrete to the continuous description is named by this
+criterion and its error. At the packet's central wave number, k₀ = √(2mE)/ħ with E = 1 eV, kh = 0.512 at h = 0.1 nm, the
+gap from the exact dispersion is 0.021682 and the series (kh)²/12 gives 0.021872: the difference is the next term.
+
+The barrier's transmission for this equation is found exactly by the recursion of its sites (`lattice.lattice_transmission`),
+which gives the plane wave T = 0.194896 at k₀, against the continuum's 0.180025. Averaged over the packet's momentum
+distribution (the same Gaussian as the continuum's, ±6σ_k, with the tail bound of `wave_runs.packet_transmission`):
+
+| closed form | value |
+| --- | --- |
+| continuum, packet average | 0.1821697521 |
+| lattice, packet average (h = 0.1 nm) | 0.1958371269 |
+| lattice, window ±6σ_k, ±9σ_k, ±12σ_k | 0.1958371269 at each (agree to 10 digits) |
+
+The lattice average does not change with the window: its tail bound, erfc(6/√2) = 2.0 × 10⁻⁹, is a conservative bound on
+the error.
+
+### The figures from the runs
+
+Tunnelling. The run at t_s / 500 gives T = 0.1958371214, with 1320 steps; at t_s / 200 it gives 0.1958371213. The two runs
+differ by 1 × 10⁻¹⁰, so the time error of the run is below 10⁻¹⁰ (Crank–Nicolson's second order in dt). The run's
+probabilities to the right and to the left are 0.1958371214 and 0.8041628746, and the probability inside the barrier is
+3.98 × 10⁻⁹, so the three sum to one. The run against the lattice closed form differs by −5.5 × 10⁻⁹. That is 0.0136673748
+below the continuum's average: the whole gap of the earlier run (0.0137 against 0.1821698) is the grid's own dispersion, and the
+time step contributes nothing at this level. The difference of −5.5 × 10⁻⁹ is of the order of the probability left inside the barrier (3.98 × 10⁻⁹). Whether
+that leftover is the cause is not yet verified: a longer run, at 3 t_s, would show whether the inside weight falls to zero
+and the transmitted share rises with it. The run's norm lies in [0.999999999996138, 1.000000000003542].
+
+Spreading. The width against the lattice's own E(k) at t = 2 t_s:
+
+| dt | run width | lattice width | run − lattice, relative |
+| --- | --- | --- | --- |
+| t_s / 100 | 2.233793385 × 10⁻⁹ m | 2.233834437 × 10⁻⁹ m | −1.84 × 10⁻⁵ |
+| t_s / 200 | 2.233824168 × 10⁻⁹ m | 2.233834437 × 10⁻⁹ m | −4.60 × 10⁻⁶ |
+
+The ratio of the two gaps is 4.0: the run's error is second order in dt. Its Richardson estimate (the t_s / 200 run plus a
+third of the difference between the two runs) is 2.233834429 × 10⁻⁹ m, which lies 3.6 × 10⁻⁹ relative from the lattice
+width. The run's time error at t_s / 200, estimated as the third of the difference (1.03 × 10⁻¹⁴ m), equals the gap of
+the t_s / 200 run to the lattice (−1.03 × 10⁻¹⁴ m): the two agree to one estimated standard uncertainty. The continuum's
+closed form lies 1.0 × 10⁻³ relative from the lattice width at 2 t_s, which is the spread's share of the grid's dispersion.
+
+Sizes at the other checkpoints, lattice against the continuum: −2.5 × 10⁻⁴ at 0.5 t_s, −6.2 × 10⁻⁴ at t_s, −8.6 × 10⁻⁴
+at 1.5 t_s.
+
+### What 14a.3 leaves out
+
+The sandbox's drawing of the wave (viz/ untouched, the next sprint); the momentum view's error bound from `fft_error_bound`;
+a longer tunnelling run to settle the −5.5 × 10⁻⁹ residue; the Scene's saved run for WAVE_PACKET_SPREADS (its run is under the
+two-minute limit at t_s / 100, so it is not saved).
+
 ## What this slice leaves out
 
 The Scene's wave function and the sandbox views (|ψ|² as a curve, the phase as colour, a "measure position" control); the black body and photoelectric presets; the double slit's Scene preset and sandbox controls (its run is above, at an illustrative geometry); the atom (14b, which makes the trigger test pass); spin and measurement (14c); the Ehrenfest limit and the harmonic well's breathing, which need the mean-value readings beyond this slice's; two and three dimensions. The assumptions registered are A14a.1 to A14a.5 and A14a.7 (the divisor of a quotient); A14a.6 is held for the switch of the solve to discs, and A14a.8 onward for the later slices and for 14b.

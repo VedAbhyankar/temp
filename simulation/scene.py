@@ -141,6 +141,7 @@ from simulation.spin_beam import SpinBeamMixin
 from simulation.ghz_runs import GHZMixin
 from simulation.expansion import ExpansionMixin  # Tier 18a: the expanding universe (A18.1)
 from simulation.systems import SystemsMixin
+from simulation.wave_function import WaveFunctionMixin  # Tier 14a: the wave function in the Scene (A14a.13)
 from simulation.bodies_in_space import SpaceMixin
 from simulation import universe as universes
 
@@ -690,6 +691,7 @@ class Scene(
     PrescribedMixin,
     RocketsMixin,
     SystemsMixin,
+    WaveFunctionMixin,
     SpaceMixin,
     SpinsMixin,
     SpinBeamMixin,
