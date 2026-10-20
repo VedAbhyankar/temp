@@ -201,7 +201,7 @@ EXPECTED_POSITIONS = {
     ("ROLLED_OFF_A_TABLE", "Rolled ball reaches y = 0 m"): at("~1.4985", "0"),
     ("ROLLED_OFF_A_TABLE", "Dropped ball reaches y = 0 m"): at("0", "0"),
     ("SEMI_PARABOLA", "Ball reaches y = 0 m"): at("~29.969", "0"),
-    ("FLAT_CROSS_PRODUCT", "Ball reaches y = 0 m"): at("~0.7938085", "0"),
+    ("FLAT_CROSS_PRODUCT", "Ball reaches y = 0 m"): at("~0.7938084", "0"),
     ("MONKEY_AND_HUNTER", "Dart meets Monkey along x"): at("20", "~5.08989"),
     ("CLIFF_LAUNCH", "Ball reaches v_y = 0 m/s"): at("~9.9211", "~32.864"),
     ("CLIFF_LAUNCH", "Ball reaches y = 0 m"): at("~43.529", "0"),

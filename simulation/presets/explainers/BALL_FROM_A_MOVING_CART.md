@@ -22,7 +22,7 @@ Galileo's ship: whatever is dropped or thrown up aboard a moving ship comes down
 
 ### Try
 
-Brake the cart: give it a = (−1, 0) m/s². It comes to rest at 2 s, at x = 2 m. The ball, still moving along at 2 m/s, lands at x = 3.99176 m, 1.99176 m ahead of it. Seen from the braking cart, the ball drifts forward and lands moving at (2, −9.8) m/s.
+Brake the cart: give it a = (−1, 0) m/s². It comes to rest at 2 s, at x = 2 m. The ball, still moving along at 2 m/s, lands at x = 3.99176 m, 1.99176 m ahead of it. Seen from the braking cart, the ball drifts forward and lands moving at (1.99588, −9.8) m/s, the cart still creeping at 0.00412 m/s.
 
 ### Build it yourself
 

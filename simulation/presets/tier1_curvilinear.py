@@ -18,7 +18,6 @@ from engine.tier0_kinematics_scalar.quantity import (
     sqrt,
 )
 from engine.tier1_vectors import curvilinear
-from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
 from engine.tier1_vectors.angles import PI, degrees, polar
 from engine.tier1_vectors.polygon import polygon_path
 from engine.tier1_vectors.vector import Y_HAT2, Vector, Vector2
@@ -30,6 +29,7 @@ from simulation.datasets.moon_test import (
     newton_period,
 )
 from simulation.presets.preset import Preset
+from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
 
 
 def uniform_circle(scene):
