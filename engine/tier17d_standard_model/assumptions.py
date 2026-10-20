@@ -10,6 +10,7 @@ _PKG = "engine.tier17d_standard_model"
 _WIDTHS = "tests/test_tier17d_widths.py::"
 _WMASS = "tests/test_tier17d_wmass.py::"
 _OSC = "tests/test_tier17d_oscillation.py::"
+_MIX = "tests/test_tier17d_mixing.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -74,6 +75,43 @@ ASSUMPTIONS = (
         "the solar case's large one, computed nowhere here. The check is the Daya Bay figure's own record.",
         [f"{_PKG}.oscillation.DAYA_BAY_SIN2_2THETA13_RANGE"],
         [f"{_OSC}test_the_daya_bay_figure_is_the_abstracts_with_its_quadrature_sigma"],
+    ),
+    Assumption(
+        "A17d.11",
+        "The CKM matrix is unitary at tree level: the standard parametrisation as an operator, its first row against unity",
+        "The three-generation CKM matrix V = [standard parametrisation of three angles and one phase] is an M2 operator "
+        "of complex discs; V†V holds the identity in every entry to the discs' proven radius (16 binary64 roundings each, "
+        "labelled). The first row's sum |V_ud|² + |V_us|² + |V_ub|² of the PDG's measured elements is compared with one in "
+        "σ, the σ propagated linearly from the elements' σ (their correlations are not in the PDG's table: labelled). "
+        "No new quark is assumed: the check is the unitarity of the three-generation matrix, and a deficit in σ is the "
+        "measured tension with it (PDG 2024: 2.3 σ in the global fit).",
+        [f"{_PKG}.ckm.ckm_operator", f"{_PKG}.ckm.unitarity_bound", f"{_PKG}.ckm.first_row_sum",
+         f"{_PKG}.ckm.first_row_deficit_in_sigma"],
+        [f"{_MIX}test_the_ckm_matrix_is_unitary_as_an_operator_identity_to_its_proven_bound",
+         f"{_MIX}test_the_first_row_sum_of_the_pdg_elements_is_one_minus_a_deficit_in_sigma"],
+    ),
+    Assumption(
+        "A17d.12",
+        "The baryon octet's Gell-Mann–Okubo relation holds to first order in SU(3) breaking, its residual and model error labelled",
+        "2(m_N + m_Ξ) = 3 m_Λ + m_Σ, with each multiplet's isospin average and the PDG 2024 masses read from the printed "
+        "table. The residual is measured with the members' σ; its model error is the second order of the breaking, "
+        "ε² M with ε = m_s/Λ_χ (m_s from the PDG, Λ_χ = 1.2 GeV, a labelled order-of-magnitude estimate with no σ) "
+        "and M the half-sum's average. A residual inside one model error is consistent with the relation at this order; "
+        "the isospin averages assume the members' measurements are independent.",
+        [f"{_PKG}.octet.isospin_average", f"{_PKG}.octet.gmo_residual"],
+        [f"{_MIX}test_the_gell_mann_okubo_relation_holds_to_its_residual_and_model_error"],
+    ),
+    Assumption(
+        "A17d.13",
+        "One-loop α_s through the quark thresholds at the MS-bar masses, with the two-loop difference as its model error",
+        "dα_s/d ln μ² = −β0 α_s²/(4π) with β0 = 11 − (2/3) n_f, n_f set by the thresholds m_c(m_c), m_b(m_b) and the top "
+        "quark's direct mass (PDG 2024), the coupling continuous at each (leading-order matching: the O(α_s) matching term "
+        "is the first omitted correction, carried as stated). The model error is the two-loop solution minus the one-loop "
+        "solution at the same scale, the first omitted term of the expansion; the two-loop integration is a fourth-order "
+        "Runge–Kutta in ln μ² with its step fixed by the segment (its error below 10⁻¹² is labelled). The input α_s(m_Z) "
+        "and its σ are the PDG 2024 world average, read.",
+        [f"{_PKG}.running.n_f", f"{_PKG}.running.alpha_one_loop", f"{_PKG}.running.alpha_s"],
+        [f"{_MIX}test_one_loop_alpha_s_at_m_tau_and_at_ten_gev_with_the_two_loop_model_error"],
     ),
 )
 

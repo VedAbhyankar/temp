@@ -14,3 +14,6 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A17d.8 | 17d | engine | Vacuum oscillation between two mass states of one momentum, ultra-relativistic: P = sin²2θ sin²(K Δm² L/E) | - |
 | A17d.9 | 17d | engine | Two flavours at a point: the far hall's survival is evaluated at (L, E), without the spectrum or the solar term | - |
 | A17d.10 | 17d | engine | The inputs: Daya Bay's rate-only sin²2θ₁₃ in a three-neutrino framework, and vacuum propagation | - |
+| A17d.11 | 17d | engine | The CKM matrix is unitary at tree level: the standard parametrisation as an operator, its first row against unity | - |
+| A17d.12 | 17d | engine | The baryon octet's Gell-Mann–Okubo relation holds to first order in SU(3) breaking, its residual and model error labelled | - |
+| A17d.13 | 17d | engine | One-loop α_s through the quark thresholds at the MS-bar masses, with the two-loop difference as its model error | - |

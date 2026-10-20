@@ -150,3 +150,25 @@ The far hall, at the point $(L, E) = (1.65 \pm 0.05 \mathrm{km}, 4 \pm 1 \mathrm
 Assumptions registered: A17d.8 (vacuum, two mass states, ultra-relativistic: the $(m/E)^2$ terms, $1.6 \times 10^{-16}$ for $m \sim 0.05$ eV and $E = 4$ MeV), A17d.9 (two flavours at a point: the solar term $\cos^4\theta_{13} \sin^2 2\theta_{12} \sin^2 \Delta_{21}$, of order $10^{-3}$ at this baseline, an estimate from $\Delta m^2_{21} = 7.5 \times 10^{-5}$ eV² and $\sin^2 2\theta_{12} \approx 0.85$, both to read; the spectrum average), A17d.10 (the Daya Bay input, rate-only in a three-neutrino framework; vacuum, the matter potential being negligible at reactor baselines and large for the Sun).
 
 Named, to read: Super-Kamiokande (Fukuda et al., Phys. Rev. Lett. 81, 1562 (1998), the atmospheric deficit), SNO (Ahmad et al., Phys. Rev. Lett. 89, 011301 (2002)), KamLAND (Eguchi et al., Phys. Rev. Lett. 90, 021802 (2003), $\Delta m^2_{21}$), the PDG 2024 neutrino mixing review ($\Delta m^2_{31}$ and the mixing angles). None is recorded as a value here. The three-flavour and matter cases are the sprint's next steps (17d.2 continues with the solar term and the Mikheyev–Smirnov–Wolfenstein potential).
+
+## Slice 21: the CKM matrix, the octet relation and the running of α_s (17d.3)
+
+- The CKM matrix in the standard parametrisation (three angles and one phase) is an M2 operator of complex discs
+  (`engine/tier17d_standard_model/ckm.py`); V†V is checked against the identity entry by entry to the discs' radii.
+  Source: S. Navas et al. (Particle Data Group), Phys. Rev. D 110, 030001 (2024), Quark-Mixing (CKM) Matrix review,
+  revised April 2024 by A. Ceccucci, Z. Ligeti and Y. Sakai, eqs. 12.2, 12.7, 12.8, 12.12 and section 12.4. The
+  standard parametrisation is that review's and Chau and Keung (1984).
+- The first row, |V_ud|² + |V_us|² + |V_ub|² = 0.998363 with σ 0.00073 from the elements' σ, falls short of one by
+  about 2.2 σ; the review's global fit gives 0.9984 ± 0.0007 and calls it a 2.3 σ tension (section 12.4).
+- Gell-Mann (1962) and Okubo (1962) for the octet relation 2(m_N + m_Ξ) = 3 m_Λ + m_Σ, with the masses of the PDG 2024
+  baryon summary table (`engine/tier17d_standard_model/octet.py`). The half-form residual is −12.90 ± 0.11 MeV; its
+  labelled model error, (m_s/Λ_χ)² times the half-sum, is 13.7 MeV with Λ_χ = 1.2 GeV (an order-of-magnitude estimate).
+- The running of α_s (`engine/tier17d_standard_model/running.py`): the renormalisation-group equation with b0 and b1 as
+  eq. 9.3 of the PDG 2024 QCD review (revised August 2023, Huston, Rabbertz and Zanderighi), α_s(m_Z²) = 0.1180 ± 0.0009
+  from section 9.4.8 of the same review. The thresholds are the MS-bar masses m_c(m_c) = 1.2730 GeV and m_b(m_b) = 4.183 GeV
+  and the top quark's direct mass 172.57 GeV (PDG 2024 quark summary). Leading-order matching at each threshold.
+  One loop: α_s(m_τ) = 0.2794 ± 0.0050 with the two-loop model error 0.034; α_s(10 GeV) = 0.1731 ± 0.0019 with the
+  model error 0.005.
+- The record of constants.py gives α_s(m_Z) = 0.1177 ± 0.0009 (PDG 2026 eq. 10.41, as that module records it); the
+  PDG 2024 review read here gives 0.1180 ± 0.0009. The two differ by 0.3 σ and the module's constant is not changed in
+  this slice (open: which edition the constant is read from).
