@@ -18,6 +18,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     SECOND,
     Quantity,
     decimal,
+    sqrt,
 )
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
@@ -90,11 +91,24 @@ PIPE_INNER = _figure("copper pipe, inner radius")
 PIPE_OUTER = PIPE_INNER + _figure("copper pipe, wall thickness")
 PIPE_CONDUCTIVITY = 1.0 / _figure("copper pipe, resistivity")
 MAGNET_MASS = _figure("neodymium magnet, mass of one")
-MAGNET_VOLUME = math.pi * _figure("neodymium magnet, radius") ** 2 * _figure("neodymium magnet, height of one")
-# The magnets' remanence is not in the source: 1.3 T, a sintered NdFeB magnet's (grade N42), is assumed, and the
-# moment is B_r V / mu0. The prediction rests on this assumption, named in the explainer.
-REMANENCE = decimal("1.3", TESLA)
-ONE_MOMENT = REMANENCE * MAGNET_VOLUME / MU0  # A m^2: B_r V / mu0, mu0 CODATA 2022's (Tier 11a)
+MAGNET_RADIUS = _figure("neodymium magnet, radius")
+MAGNET_HEIGHT = _figure("neodymium magnet, height of one")
+FACE_FIELD = {1: _figure("field at the centre of a flat face, one magnet"),
+              2: _figure("field at the centre of a flat face, two magnets stuck together"),
+              3: _figure("field at the centre of a flat face, three magnets stuck together")}  # fmt: skip
+
+
+def stack_moment(stack):
+    """The moment of a stack of `stack` magnets, A m^2, from the field Levin measured at the centre of its flat face,
+    by his eqs. (11) and (12): a uniformly magnetized cylinder of radius r and height h = n d has the pole strength
+    q_m = 2 pi B r^2 sqrt(h^2 + r^2)/(mu0 h), and the moment q_m h = 2 pi B r^2 sqrt(h^2 + r^2)/mu0. The uniform
+    magnetization is the paper's approximation; its own test is that q_m comes out nearly the same for n = 1, 2, 3."""
+    height = MAGNET_HEIGHT * decimal(str(stack), DIMENSIONLESS)
+    return (2.0 * math.pi * FACE_FIELD[stack] * MAGNET_RADIUS ** 2
+            * sqrt(height ** 2 + MAGNET_RADIUS ** 2) / MU0)  # fmt: skip
+
+
+ONE_MOMENT = stack_moment(1)  # A m^2, from the measured 393 mT; mu0 CODATA 2022's (Tier 11a)
 
 
 def _pipe(scene, label, stack, x):
@@ -102,7 +116,7 @@ def _pipe(scene, label, stack, x):
     body = scene.add_body(label, Vector2(decimal(x, METRE), PIPE_LENGTH),
                           Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
                           MAGNET_MASS * decimal(str(stack), DIMENSIONLESS))  # fmt: skip
-    scene.carry_magnet(f"{label}'s moment", ONE_MOMENT * decimal(str(stack), DIMENSIONLESS), body.id)
+    scene.carry_magnet(f"{label}'s moment", stack_moment(stack), body.id)
     scene.add_copper_tube(f"{label}'s pipe", f"{label}'s moment", PIPE_INNER, PIPE_OUTER,
                           conductivity=PIPE_CONDUCTIVITY, axis=Vector2(0.0 * METRE, 1.0 * METRE),
                           extent=(0.0 * METRE, PIPE_LENGTH))  # fmt: skip
@@ -125,8 +139,9 @@ def copper_pipe_brake(scene):
 
 
 def copper_pipe_stacks(scene):
-    """One, two and three of Levin's magnets stuck together, each stack in its own pipe, side by side: a point dipole
-    of n times the moment and n times the mass falls n times slower, and Levin's three times of passage say otherwise.
+    """One, two and three of Levin's magnets stuck together, each stack in its own pipe, side by side, each a point
+    dipole of the moment its own measured face field gives (nearly n times one magnet's) and n times the mass: the
+    point dipole falls about n times slower, and Levin's three times of passage say otherwise.
     The run stops at 3 s, long after each stack has reached its terminal speed."""
     _falling(scene)
     for stack, x in ((1, "-0.05"), (2, "0"), (3, "0.05")):
@@ -151,7 +166,7 @@ def _pipe_evidence(scene):
     """The run's time of passage, the moment the magnet leaves the bottom, beside Levin's measured 22.9 s, a
     statement with no sigma: undecided (A0.40)."""
     _ran(scene)
-    return [("Tier 11b: the pipe's eddy brake, a point dipole of an assumed 1.3 T remanence", scene.time,
+    return [("Tier 11b: the pipe's eddy brake, a point dipole of the moment from the measured 393 mT", scene.time,
              INDUCTION["time of passage, one magnet"])]  # fmt: skip
 
 
@@ -160,7 +175,7 @@ def _stacks_evidence(scene):
     _ran(scene)
     labels = (("1 magnet", "time of passage, one magnet"), ("2 magnets", "time of passage, two magnets stuck together"),
               ("3 magnets", "time of passage, three magnets stuck together"))  # fmt: skip
-    return [(f"Tier 11b: {label}, a point dipole of n times the moment", _passage_time(scene, label),
+    return [(f"Tier 11b: {label}, a point dipole of the moment from its measured face field", _passage_time(scene, label),
              INDUCTION[record]) for label, record in labels]  # fmt: skip
 
 
@@ -192,12 +207,14 @@ TIER11B_PRESETS = [
             "way at make, the other way at break, and is still while the battery's current is steady.",
             faradays_ring, None, "horizontal"),
     _preset("COPPER_PIPE_BRAKE", "A magnet in a copper pipe falls slowly",
-            "One of Levin's neodymium magnets dropped into his 1.7 m copper pipe reaches a terminal speed of a few "
-            "centimetres a second; its time of passage is set beside his 22.9 s.",
+            "One of Levin's neodymium magnets, its moment from his measured 393 mT, dropped into his 1.7 m copper "
+            "pipe: it reaches a terminal speed of a few centimetres a second, and its time of passage is set "
+            "beside his 22.9 s.",
             copper_pipe_brake, "Magnet", "plane", _pipe_evidence),
     _preset("COPPER_PIPE_STACKS", "One, two and three magnets in the pipe: where the point dipole fails",
-            "Stacks of one, two and three magnets, each in its own pipe: a point dipole predicts times in the ratio "
-            "1 : 2 : 3, and Levin measured 22.9, 26.7 and 23.7 s.",
+            "Stacks of one, two and three magnets, each in its own pipe, each moment from Levin's measured face "
+            "field: a point dipole predicts times nearly in the ratio 1 : 2 : 3, and Levin measured 22.9, 26.7 "
+            "and 23.7 s.",
             copper_pipe_stacks, "2 magnets", "plane", _stacks_evidence),
     _preset("BAR_ON_RAILS", "A bar on rails slows as its current heats the circuit",
             "A bar at 2 m/s on rails through 0.5 T: the motional EMF B l v drives a current whose push decays the "

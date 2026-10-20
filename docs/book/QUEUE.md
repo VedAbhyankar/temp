@@ -35,7 +35,7 @@ The stage-2 revision checks every chapter for it.
 | ~~G3a. The typed figures of Chapters 25 and 26 (listed in merge f37eb924's message) and of the "In the simulation" blocks of Chapters 23 and 30, read through `{{eval}}` (the review lane, 2026-10-19)~~ | 23, 25, 26, 30 | done: `book/typed-figures` at 93e9ab64, with Chapter 16's Shinbrot comparison in both uncertainties |
 | ~~G3b. The dossiers of Chapters 25, 26 and 30 (the review lane, 2026-10-19)~~ | 25, 26, 30 | done: `book/dossiers-25-26-30` at 45e85bd0, stacked on `book/typed-figures` |
 | ~~G4. Interlude D, the geometry of numerical integration~~ | G3 | done: `book/interlude-d` (the exponential estimate's proof and three sources left Untraced in its dossier) |
-| G5. 18, induction | 17 | the Tier 11b presets on `main` |
+| ~~G5. 18, induction~~ | 17 | done: `book/ch18` (Lenz's German original, Faraday's diary and the journal's pages of Levin's paper left Untraced in its dossier) |
 | ~~G6. Interlude C, solving many contacts at once~~ | 12 | done: `book/interlude-c` from 6c314343 |
 | G7. 27, light past the Sun | 26 | |
 | G8. 28, gravitational waves | G7 | |
