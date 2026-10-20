@@ -3307,12 +3307,20 @@ class Scene(
             return self._time
         return self._objects[object_id].particle.proper_time + self.gravity_proper_time(object_id)  # A13.20
 
+    def relativistic_proper_time(self, object_id):
+        """Tier 13b's part of the body's clock alone: the closed form's proper time, its own interval (A13.20)."""
+        return self._objects[object_id].particle.proper_time
+
     def gravity_proper_time(self, object_id):
-        """The part of the body's clock the planet's weak field adds to Tier 13b's clock (A15a.5): zero
-        with no planet, else the sum over the steps of the excess rate sqrt(1 + 2Φ/c^2 - v^2/c^2) - 1/γ."""
+        """The part of the body's clock the planet's weak field adds to Tier 13b's clock (A15a.5): zero with no
+        planet, else the sum over the steps of the excess rate sqrt(1 + 2Φ/c^2 - v^2/c^2) - 1/γ, as an interval
+        whose radius is the declared error of the trapezoid rule over the steps (clocks.trapezoid_error)."""
         if not self._relativity.on:
             return 0.0 * SECOND
-        return self._relativity.clock_gravity.get(self._objects[object_id].id, 0.0) * SECOND
+        oid = self._objects[object_id].id
+        value = self._relativity.clock_gravity.get(oid, 0.0) * SECOND
+        error = self._relativity.clock_gravity_error.get(oid, 0.0) * SECOND
+        return between(value - error, value + error)
 
 
     def clock(self, object_id):
@@ -4098,11 +4106,14 @@ class Scene(
         logger.info("set_%s: %s %s at t=%s", name, object_id, value, self._time)
 
     def _gravity_state(self, obj):
-        """The planet's potential at the body's place and its squared speed now (A15a.2, A15a.5)."""
+        """The planet's potential at the body's place, its squared speed, its distance from the planet's centre
+        and its squared acceleration now (A15a.2, A15a.5)."""
         planet = self._fields["planet"]
         gm, _ = PLANETS[planet.planet]
         r = (obj.particle.x - planet.centre).magnitude()
-        return weak_field.newtonian_potential(gm, r), obj.particle.v.dot(obj.particle.v)
+        accel = self._acceleration(obj)
+        return (weak_field.newtonian_potential(gm, r), obj.particle.v.dot(obj.particle.v), r,
+                accel.dot(accel))
 
     def _gravity_clock_start(self, obj):
         """A15a.5: a relativistic scene's clock under a planet's weak field, from the body's state now. A
@@ -4118,9 +4129,9 @@ class Scene(
         """A15a.5: the clock's excess over the step, from the state at its start and its end."""
         if start is None:
             return
-        phi_0, v2_0 = start
-        phi_1, v2_1 = self._gravity_state(obj)
-        self._relativity.advance_gravity(obj.id, phi_0, v2_0, phi_1, v2_1, self._step_size, self._relativity.c)
+        gm, _ = PLANETS[self._fields["planet"].planet]
+        self._relativity.advance_gravity(obj.id, start, self._gravity_state(obj), self._step_size,
+                                         self._relativity.c, gm)
 
     def _begin_phase(self, obj, edited=None):
         """A0.32: the calculator starts a new stretch now, from its own state, or

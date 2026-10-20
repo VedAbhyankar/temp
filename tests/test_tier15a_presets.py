@@ -46,13 +46,13 @@ def test_each_preset_runs_to_its_stop_with_every_event_validated(preset):
 
 def test_pound_rebka_weak_field_agrees_and_special_relativity_alone_is_zero_within_its_bound():
     """A15a.2, A15a.3: both ways together, 4.9169 × 10^-15 against (5.13 ± 0.51) × 10^-15 agrees,
-    0.42σ. Special relativity alone gives zero with the scene's clock bound, ± 4.5 × 10^-15, which
+    0.42σ. Special relativity alone gives zero with the scene's clock bound, ± 4.44 × 10^-15 (two clocks of 1 × 10^-15 s each through the ratio, doubled both ways), which
     holds the measurement, so the verdict reads "agrees" at 1.2σ: the bound is the width, and no
     shift enters it (open: the scene's clock bound, see the explainer)."""
     evidence = evidence_of("POUND_REBKA_1960")
     flat, flat_measure = evidence["Tier 13b, the scene's clocks: no shift either way"]
     weak, weak_measure = evidence["Tier 15a, the weak field both ways: 2 (Φ_top - Φ_bottom)/c^2"]
-    assert flat.value == 0 and abs(flat.radius - 4.5e-15) < 1e-16
+    assert flat.value == 0 and abs(flat.radius - 4.44e-15) < 1e-17
     assert compare("13b", flat, flat_measure).verdict == "agrees"
     assert compare("15a", weak, weak_measure).verdict == "agrees"
     assert abs(weak.value - 4.9169e-15) < 1e-19  # twice the one-way 2.45845 × 10^-15

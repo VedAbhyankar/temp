@@ -66,9 +66,10 @@ def _pound_rebka_evidence(scene):
     (A15a.3) beside the rounding."""
     bottom = named(scene, "Bottom clock")
     top = named(scene, "Top clock")
-    flat_top = scene.proper_time(top.id) - scene.gravity_proper_time(top.id)  # Tier 13b's part alone
-    flat_bottom = scene.proper_time(bottom.id) - scene.gravity_proper_time(bottom.id)
+    flat_top = scene.relativistic_proper_time(top.id)  # Tier 13b's part alone, its own interval
+    flat_bottom = scene.relativistic_proper_time(bottom.id)
     flat = flat_top / flat_bottom - 1.0  # Tier 13b: none
+    run = scene.gravity_proper_time(top.id) - scene.gravity_proper_time(bottom.id)  # the Scene's clocks, over 1 s
     phi_bottom = metric.newtonian_potential(EARTH_GM, EARTH_RADIUS)
     phi_top = metric.newtonian_potential(EARTH_GM, EARTH_RADIUS + TOWER)
     shift = clocks.clock_rate_shift(phi_bottom, phi_top)  # Tier 15a: (Φ_top - Φ_bottom)/c^2
@@ -80,6 +81,7 @@ def _pound_rebka_evidence(scene):
     return [
         ("Tier 13b, the scene's clocks: no shift either way", 2.0 * flat, two_way),
         ("Tier 15a, the weak field both ways: 2 (Φ_top - Φ_bottom)/c^2", 2.0 * shift, two_way),
+        ("Tier 15a, the scene's clocks both ways, read from their run", 2.0 * run, two_way),
         ("Tier 15a, Pound and Rebka's ratio to the prediction, expected 1", ONE, ratio_1960),
         ("Tier 15a, Pound and Snider's ratio to the prediction, expected 1", ONE, ratio_1965),
     ]  # fmt: skip

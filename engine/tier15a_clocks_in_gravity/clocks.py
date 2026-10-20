@@ -186,3 +186,35 @@ def rate_excess(phi, speed_squared, c=C):
     flat = math.sqrt(1.0 - beta_squared)
     lift = 2.0 * u * (1.0 + beta_squared)
     return lift / (math.sqrt(flat * flat + lift) + flat)
+
+
+def excess_curvature(gm, r, v2, a2, c=C):
+    """A bound M on |d²(excess)/dt²| along a body's path, a plain number per second squared (A15a.5).
+
+    gm (m³/s²), r (m), v2 = |v|² (m²/s²), a2 = |a|² (m²/s⁴), all plain numbers, for a body under the planet's pull
+    and its given acceleration a, and the excess as rate_excess gives it, a function E(u, β²) of u = Φ/c² and β².
+    Along the path, with |∇Φ| = G M / r² and |∇∇Φ| ≤ 2 G M / r³:
+
+        |u'| ≤ u1 = G M |v| / (r² c²),                 |u''| ≤ u2 = (|a| G M / r² + 2 |v|² G M / r³) / c²
+        |u| ≤ ub = G M / (r c²),                        |β²'| ≤ b1 = 2 |v| |a| / c²
+        |β²''| ≤ b2 = 2 (3 G M |v|² / r³ + |a|²) / c²  (using |ȧ| ≤ 3 G M |v| / r³ for the pull)
+
+    The chain rule gives f'' = E_u u'' + E_β β'' + E_uu u'² + 2E_uβ u'β' + E_ββ β'²; for β² ≤ 1/2 and |u| ≤ 1/2 the
+    partials E_u, E_β, E_uu, E_uβ, E_ββ are at most 2 in size, the factor 2 below. So |f''| ≤ 2 (u2 + ub b2 + u1 b1 + u1²).
+    The bound holds for a body moved by the planet's pull and its given acceleration alone."""
+    c2 = c * c
+    speed, accel = math.sqrt(v2), math.sqrt(a2)
+    u1 = gm * speed / (r * r * c2)
+    u2 = (accel * gm / (r * r) + 2.0 * v2 * gm / (r * r * r)) / c2
+    ub = gm / (r * c2)
+    b1 = 2.0 * speed * accel / c2
+    b2 = 2.0 * (3.0 * gm * v2 / (r * r * r) + a2) / c2
+    return 2.0 * (u2 + ub * b2 + u1 * b1 + u1 * u1)
+
+
+def trapezoid_error(step, curvature):
+    """At most the trapezoid rule's error over one step of length h: h^3/12 times the bound M on |f''| (A15a.5).
+
+    The composite error of N such steps is at most N h^3 M/12 = (T h^2/12) M, the textbook bound (Burden and
+    Faires, section 4.1); the Scene sums it over its steps as the declared error of the proper time."""
+    return step * step * step * curvature / 12.0

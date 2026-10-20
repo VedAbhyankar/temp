@@ -153,7 +153,8 @@ class Relativity:
     life at rest, the scene's named events, and each body's clock at every recorded step."""
 
     __slots__ = ("on", "c", "frame", "tolerance", "lifetimes", "events", "clocks",
-                 "start_masses", "flashes", "light_clocks", "gravity_at_c", "clock_gravity")  # fmt: skip
+                 "start_masses", "flashes", "light_clocks", "gravity_at_c", "clock_gravity",
+                 "clock_gravity_error")  # fmt: skip
 
     def __init__(self):
         self.on, self.c, self.frame, self.tolerance = False, C, None, TOLERANCE
@@ -162,6 +163,7 @@ class Relativity:
         self.start_masses, self.flashes = {}, {}  # flashes: id -> (direction, energy)
         self.light_clocks = {}  # name -> (first mirror's id, second's)
         self.clock_gravity = {}  # id -> the planet's weak field's added proper time, seconds (A15a.5)
+        self.clock_gravity_error = {}  # id -> the declared error of that sum, seconds (A15a.5)
 
     # --- choices ---------------------------------------------------------------------------
 
@@ -194,15 +196,23 @@ class Relativity:
             obj.particle = dynamics.RelativisticParticle(x, v, obj.mass, c=self.c)
         self.clocks[obj.id] = (array("d"), array("d"))
         self.clock_gravity[obj.id] = 0.0  # A15a.5: the weak field's share starts at zero
+        self.clock_gravity_error[obj.id] = 0.0
 
-    def advance_gravity(self, object_id, phi_0, v2_0, phi_1, v2_1, dt, c):
+    def advance_gravity(self, object_id, start, end, dt, c, gm):
         """A15a.5: the clock's excess rate over Tier 13b's, added over the step by the trapezoid rule on the
-        step's two ends. Plain numbers in seconds; the trapezoid's own error, O(dt^3) per step, is not yet carried
-        as a model error (audit 15a, D9, open)."""
+        step's two ends, and its declared error: the trapezoid's h^3/12 times the bound on the excess's second
+        derivative (clocks.excess_curvature), the larger of the two ends. start, end: (Φ, |v|^2, r, |a|^2)."""
+        phi_0, v2_0 = start[0], start[1]
+        phi_1, v2_1 = end[0], end[1]
         excess_0 = weak_clocks.rate_excess(phi_0, v2_0, c)
         excess_1 = weak_clocks.rate_excess(phi_1, v2_1, c)
-        self.clock_gravity[object_id] = self.clock_gravity.get(object_id, 0.0) + 0.5 * dt.value * (
+        step = dt.value
+        self.clock_gravity[object_id] = self.clock_gravity.get(object_id, 0.0) + 0.5 * step * (
             excess_0 + excess_1)
+        bounds = [weak_clocks.excess_curvature(gm.value, s[2].value, s[1].value, s[3].value, c.value)
+                  for s in (start, end)]
+        error = weak_clocks.trapezoid_error(step, max(bounds))
+        self.clock_gravity_error[object_id] = self.clock_gravity_error.get(object_id, 0.0) + error
 
     # --- the calculator ---------------------------------------------------------------------
 
@@ -601,8 +611,8 @@ def body_rows(scene):
                 beta=p.v.magnitude() / c,
                 gamma=p.gamma,
                 proper_velocity=p.u,
-                proper_time=p.proper_time,
-                lag=scene.time - p.proper_time,
+                proper_time=scene.proper_time(obj.id),  # A13.20, A15a.5: with the planet's weak field
+                lag=scene.time - scene.proper_time(obj.id),
                 rest_mass=obj.mass,
             )
             if obj.mass is not None:
