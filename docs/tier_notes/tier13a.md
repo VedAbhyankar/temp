@@ -607,21 +607,24 @@ that no Stokes law exists in two dimensions, are read from the Wikipedia article
 n = 1000 (error below 1e-14). The next term of the low-Re expansion is to read (Proudman and Pearson 1957); it is not
 stated here.
 
-### Measured (blockage D/H = 1/4, four places per diameter, 32 by 16 places)
+### Measured (four places per diameter, 32 by 16 places at blockage 1/4; 32 by 32 at blockage 1/8)
 
-| Re | C_D (planes 1) | C_D (planes 2) | Lamb's C_D (unbounded) | ratio | steps |
-|---|---|---|---|---|---|
-| 0.5 | 132.2 | 133.2 | 18.65 | 7.1 | 213 |
-| 1 | 68.5 | 69.1 | 12.55 | 5.5 | 222 |
-| 2 | not converged | | | | |
-| 5 | not converged | | | | |
+| Blockage D/H | Re | C_D (planes 1) | C_D (planes 2) | Lamb's C_D (unbounded) | ratio | steps |
+|---|---|---|---|---|---|---|
+| 1/4 | 0.5 | 132.2 | 133.2 | 18.65 | 7.1 | 213 |
+| 1/4 | 1 | 68.5 | 69.1 | 12.55 | 5.5 | 222 |
+| 1/4 | 2 | 36.8 | 37.2 | 9.60 | 3.8 | 238 |
+| 1/4 | 5 | 18.0 | 18.3 | 12.80 | 1.4 | 203 |
+| 1/8 | 0.5 | 69.8 | 70.0 | 18.65 | 3.7 | 910 |
 
-The two plane pairs agree to 0.8 per cent at Re 0.5 and 1, which is the balance's own check. The Lamb column is
-unbounded; the ratio is the wall effect of this blockage together with the grid's error, which is not separated here.
+The two plane pairs agree to 0.7 to 0.8 per cent at blockage 1/4, which is the balance's own check. The Lamb column is
+unbounded: the ratio is the wall effect of the blockage together with the grid's error, which this table does not
+separate. At Re 0.5 the wall effect falls from 1/4 to 1/8 blockage, from C_D 132 to 70; the grid's error is not measured
+yet. The staircase's diameter error is -0.023 at four places per diameter.
 
-**Not converged.** At Re 2 and 5 the pressure solve did not reach `PRESSURE_TOLERANCE` in `MAX_SWEEPS`, and the run refuses
-(A13a.3.1). The cause is not diagnosed yet.
+**The N_D = 8 run failed.** At eight places per diameter and blockage 1/4 the pressure solve did not reach
+`PRESSURE_TOLERANCE` in `MAX_SWEEPS` sweeps, and the run refused (A13a.3.1). The cause is not diagnosed yet.
 
-**Not done.** The blockage sweep (`D/H` = 1/8) and the grid refinement (eight places per diameter) were started, and no
-result from them is recorded here. The Scene flow kind `cylinder`, its presets and explainers, and Tritton (1959)'s
+**Not done.** The Reynolds sweep at blockage 1/8 (Re 1, 2, 5) and the grid refinement (eight places per diameter) are
+not recorded here. The Scene flow kind `cylinder`, its presets and explainers, and Tritton (1959)'s
 measured C_D (to read, J. Fluid Mech. 6, 547) are left for the next sprint.
