@@ -41,7 +41,7 @@ def _spreading_time():
 
 
 def free_packet_spreads(scene):
-    """A free electron packet of width 1 nm, at rest at the origin, stepped by t_s / 500 up to 2 t_s."""
+    """A free electron packet of width 1 nm, at rest at the origin, stepped by t_s / 100 up to 2 t_s."""
     step = decimal(f"{SPREADING_TIME / SPREAD_STEPS:.6e}", SECOND)
     scene.add_wave_function("electron", mass=ELECTRON_MASS, origin=SPREAD_ORIGIN, spacing=SPACING, points=POINTS,
                             step=step)  # A14a.2, A14a.13: the steps of the scene's clock
