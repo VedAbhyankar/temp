@@ -12,6 +12,7 @@ import re
 
 from registry_checks import ROOT
 from simulation import presets, readings
+from viz.latex_text import convert
 
 NOTES = ROOT / "docs" / "tier_notes" / "tier2.md"
 FIGURES = ROOT / "tools" / "book_figures" / "tier2.py"
@@ -157,7 +158,7 @@ def test_the_notes_say_what_is_left_out_and_which_tier_brings_it():
 
 
 def test_the_reference_derives_in_full_what_the_lesson_quotes():
-    reference = text().split("## Reference", 1)[1]
+    reference = convert(text()).split("## Reference", 1)[1]
     for derivation in (
         "#### The centre of mass of many bodies", "#### Mass ratios along a chain",
         "#### A pendulum measures the ratio of the two masses", "#### The tides in a falling cab",

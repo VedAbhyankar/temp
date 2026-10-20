@@ -25,3 +25,4 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A6.19 | 6 | engine | A point mass turns a body with a shape by its gradient | - |
 | A6.20 | 6 | engine | The calculator of a body in space | - |
 | A6.21 | 6 | simulation | A body turning in three axes is a system on the scene's clock | - |
+| A6.22 | 6 | engine | A rod of N lumps is the thin rod, short by m L^2 / (12 N^2) | - |

@@ -10,6 +10,7 @@ _TESTS = "tests/test_tier6_rotation.py::"
 _SPACE = "tests/test_tier6_space.py::"
 _SP = f"{_PKG}.space"
 _CF = f"{_PKG}.closed_form_space"
+_SHAPES = f"{_PKG}.shapes"
 
 ASSUMPTIONS = (
     Assumption(
@@ -216,6 +217,20 @@ ASSUMPTIONS = (
          "_period",
          f"{_SPACE}test_an_oblate_planet_tilted_to_a_ring_of_mass_precesses_at_the_averaged"
          "_rate"],  # fmt: skip
+    ),
+    Assumption(
+        "A6.22",
+        "A rod of N lumps is the thin rod, short by m L^2 / (12 N^2)",
+        "A rod built of N equal lumps at the midpoints of N equal cells has the moment of inertia "
+        "sum m_i x_i^2 = (m L^2 / 12)(1 - 1/N^2), short of the thin rod's m L^2 / 12 by m L^2 / (12 N^2): "
+        "that gap is the model error, the criterion being the lump spacing against the rod, 1/N. "
+        "N is a whole number, at least one.",
+        [f"{_SHAPES}.LumpedRod.__init__", f"{_SHAPES}.LumpedRod.lumps",
+         f"{_SHAPES}.LumpedRod.inertia", f"{_SHAPES}.LumpedRod.model_error"],  # fmt: skip
+        ["tests/test_tier6_lumped_rod.py::test_a_rod_of_n_lumps_has_the_continuum_moment_less_m_l"
+         "_squared_over_12_n_squared",
+         "tests/test_tier6_lumped_rod.py::test_the_lumps_sit_at_the_midpoints_of_equal_cells"
+         "_with_equal_masses"],  # fmt: skip
     ),
 )
 

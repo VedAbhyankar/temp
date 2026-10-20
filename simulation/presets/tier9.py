@@ -8,6 +8,8 @@ function calls the Scene's public methods and nothing else, so its explainer can
 very same code.
 """
 
+import math
+
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     METRE_PER_SECOND,
@@ -23,6 +25,7 @@ from engine.tier9_oscillation import falling_slinky as slinky_law
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, sqrt
 from simulation.datasets import find
 from simulation.presets.preset import Preset
+from simulation.presets.saved_runs import SavedRun
 
 
 def spring_and_mass(scene):
@@ -489,6 +492,36 @@ def galileo_at_eighty_degrees(scene):
     scene.stop_at_time(decimal("2.9", SECOND))
 
 
+def chain_becomes_string(scene):
+    scene.set_axes(2)
+    scene.set_integrator("velocity verlet")
+    bar = decimal("1", METRE)  # the string's length L; the chains' masses total 1 kg
+    scene.set_step_size(decimal("0.00046875", SECOND))  # omega_max dt = 0.3 for N = 32 (A9.7)
+    tension = decimal("100", NEWTON)  # the string's tension T = K a, the same for every N
+    for row, (count, mode) in enumerate(
+        ((4, 1), (4, 2), (4, 3), (8, 1), (8, 2), (8, 3), (16, 1), (16, 2), (16, 3),
+         (32, 1), (32, 2), (32, 3))):  # fmt: skip
+        spacing = bar * (1.0 / count)
+        height = decimal(f"{0.1 + 0.07 * row:.2f}", METRE)
+        start = spacing * 0.5  # the cells' midpoints: the chain's ends sit half a cell in
+        ids = scene.add_chain(
+            f"N {count} mode {mode}",
+            count,
+            Vector2(start, height),
+            Vector2(bar - start, height),
+            decimal("1", KILOGRAM) * (1.0 / count),
+            tension * float(count) / bar,
+            ends="free",
+        )
+        amplitude = spacing * 0.01
+        for j, i in enumerate(ids, start=1):
+            shape = math.cos(mode * math.pi * (2 * j - 1) / (2 * count))  # A9.16: the free mode
+            place = start + spacing * float(j - 1) + amplitude * shape
+            scene.set_position(i, Vector2(place, height))
+        scene.watch_position(ids[0], start, axis=0)
+    scene.stop_at_time(decimal("0.27", SECOND))
+
+
 TIER9_PRESETS = [
     Preset(
         "SPRING_AND_MASS",
@@ -660,5 +693,17 @@ TIER9_PRESETS = [
         focus="At 80 degrees",
         view="plane",
         tier=9,
+    ),
+    Preset(
+        "CHAIN_BECOMES_STRING",
+        "A chain becomes a string",
+        "Chains of 4, 8, 16 and 32 masses on springs, one metre long in all, each started in its "
+        "lowest three normal modes. Their frequencies, read from the run, fall short of the "
+        "string's by (ka)^2/24 to the next order, the error carried beside them.",
+        chain_becomes_string,
+        focus="N 32 mode 1",
+        view="horizontal",
+        tier=9,
+        saved=SavedRun("0.27"),
     ),
 ]

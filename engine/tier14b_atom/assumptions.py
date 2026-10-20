@@ -14,6 +14,7 @@ _BALMER = "tests/test_tier14b_balmer.py::"
 _ASSUMPTIONS = "tests/test_tier14b_assumptions.py::"
 _LEVELS = "tests/test_tier14b_l_levels.py::"
 _SERIES = "tests/test_tier14b_series.py::"
+_ORB = "tests/test_tier14b_orbitals.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -121,6 +122,106 @@ ASSUMPTIONS = (
             f"{_SERIES}test_with_the_first_omitted_term_the_lyman_alpha_comparison_agrees",
             f"{_SERIES}test_the_first_omitted_term_is_the_dirac_shift_of_the_centre_by_its_formula",
             "tests/test_tier14b_series_presets.py::test_bare_the_halpha_components_disagree_and_with_the_first_omitted_term_they_agree",
+        ],
+    ),
+    Assumption(
+        "A14b.8",
+        "The spherical harmonics: Condon-Shortley phase, polar angle in [0, pi], integer |m| <= l",
+        "Y_lm = N_lm P_l^m(cos theta) e^{i m phi} with the Condon-Shortley phase (-1)^m, the associated Legendre functions "
+        "by their recurrence in x = cos theta, where sin theta >= 0 on [0, pi] so (1 - x^2)^(m/2) = sin^m theta. The "
+        "normalisation makes int |Y|^2 dOmega = 1, and the addition theorem bounds |Y_lm| by sqrt((2l+1)/4pi). The ladder "
+        "operators act on the m index with hbar = 1; the real orbitals are the combinations of +m and -m with the phase "
+        "removed. Refused: non-integer or |m| > l indices, and polar angles outside [0, pi].",
+        [
+            f"{_PKG}.angular.spherical_harmonic",
+            f"{_PKG}.angular.ladder",
+            f"{_PKG}.angular.real_harmonic",
+        ],
+        [
+            f"{_ORB}test_the_harmonics_match_their_closed_forms",
+            f"{_ORB}test_the_ladder_operators_satisfy_their_identities_with_hbar_one",
+            f"{_ORB}test_a_polar_angle_outside_zero_to_pi_is_refused",
+            f"{_ORB}test_the_real_orbitals_match_their_closed_forms",
+            f"{_ORB}test_the_2p_z_harmonic_holds_zero_on_the_plane_by_its_enclosure",
+        ],
+    ),
+    Assumption(
+        "A14b.9",
+        "The sphere's integrals are quadratures: Gauss-Legendre in cos theta, uniform steps in phi",
+        "The orthonormality of the harmonics is an integral over the sphere, replaced by a product rule: Gauss-Legendre "
+        "with n_theta nodes in x = cos theta (exact for polynomials of degree 2 n_theta - 1), and n_phi equal steps in phi "
+        "(exact for trigonometric polynomials of degree below n_phi). Criterion: for l <= 3 the integrand's x-degree is at "
+        "most 6 and its phi-frequency at most 6, so n_theta = 4 and n_phi = 8 are exact in exact arithmetic. The rule's "
+        "float error is carried as a bound (sphere_gram); its measured worst distance from delta_ab is the reported figure.",
+        [
+            f"{_PKG}.angular.gauss_legendre",
+            f"{_PKG}.angular.sphere_quadrature",
+            f"{_PKG}.angular.sphere_gram",
+        ],
+        [
+            f"{_ORB}test_gauss_legendre_is_exact_to_degree_2n_minus_1",
+            f"{_ORB}test_the_harmonics_are_orthonormal_for_l_up_to_3_by_quadrature_with_its_error_stated",
+            f"{_ORB}test_the_addition_theorem_holds_by_the_enclosures_for_l_up_to_3",
+        ],
+    ),
+    Assumption(
+        "A14b.10",
+        "The radial grid: linear interpolation, Simpson's rule for the norm, the origin's power law",
+        "The eigenfunction is the outward and inward Numerov solutions matched at 2 n^2 bohr, normalised by Simpson's rule "
+        "on the grid (its error estimated by the difference from the trapezoid sum); R(r) between grid points is the linear "
+        "interpolant of u / r, and below the first point R(r) = R(h) (r/h)^l, the leading power of the series. The "
+        "estimate of the grid's integral is labelled; its size for 2p is 1.1e-14 and <r> is 5 a0 to 8e-12 bohr.",
+        [
+            f"{_PKG}.orbital.eigenfunction",
+            f"{_PKG}.orbital.Orbital.radial",
+            f"{_PKG}.orbital.Orbital.mean_radius",
+        ],
+        [
+            f"{_ORB}test_the_radial_function_is_normalised_and_the_2p_mean_radius_is_5_a0_within_its_richardson_estimate",
+            f"{_ORB}test_the_full_2p_psi_is_normalised_by_the_product_rule_within_the_rounding_bound",
+            f"{_ORB}test_the_2p_mean_radius_from_the_full_psi_agrees_with_5_a0_within_the_richardson_estimate",
+        ],
+    ),
+    Assumption(
+        "A14b.11",
+        "The orbital integrals are quadratures: the sphere's product rule, Simpson's rule on the grid, a Richardson estimate",
+        "The norm and <r> of psi are sums: the sphere's product rule (A14b.9), exact in exact arithmetic for l <= 3, and "
+        "Simpson's rule on the grid. Simpson's error is h^4 in the asymptotic range, so the error of the coarse value at h is "
+        "estimated by 16/15 of its difference from the value at h/2 (simpson_error); the rounding of the sums is bounded by "
+        "gamma_n = n u / (1 - n u), u = 2^-53 (Higham's bound). Criterion: at least 100 grid points per bohr (h = 0.005 bohr "
+        "gives 200), and the checks against the exact values agree within the estimate. Measured: the 1s mean radius is "
+        "8.355e-9 a0 from 3/2 a0 at h, against the estimate 8.354e-9 a0; the 2p mean radius's estimate is 2.9e-11 a0.",
+        [
+            f"{_PKG}.orbital.simpson_error",
+            f"{_PKG}.orbital.product_quadrature",
+        ],
+        [
+            f"{_ORB}test_the_richardson_estimate_bounds_the_1s_error_at_the_working_step",
+            f"{_ORB}test_the_full_2p_psi_is_normalised_by_the_product_rule_within_the_rounding_bound",
+            f"{_ORB}test_the_2p_mean_radius_from_the_full_psi_agrees_with_5_a0_within_the_richardson_estimate",
+        ],
+    ),
+    Assumption(
+        "A14b.12",
+        "H2+ by two 1s orbitals of exponent 1: the LCAO's integrals in closed form, its minimum by golden section",
+        "The trial state is the gerade combination of the two 1s orbitals of exponent 1, with the closed forms S = e^-R(1 + R "
+        "+ R^2/3), J = 1/R - e^-2R(1 + 1/R), K = (1 + R)e^-R (derived in elliptic coordinates in h2plus.py, checked by quadrature), "
+        "and E(R) = (H_aa + H_ab)/(1 + S) + 1/R. The minimum is by golden-section search with width 1e-9 bohr. Its model error "
+        "is the gap to the calculated exact values of Wind (1965), as quoted by the course notes of web.ua.es: the separation "
+        "2.4928 a0 against 1.9975 a0 (+24.8 per cent), and the dissociation energy 0.06483 hartree = 1.764 eV against 0.1021 "
+        "hartree = 2.778 eV (-36.5 per cent). The gap is the single-exponent basis's error; a variable exponent is the first "
+        "omitted freedom and its size is not computed here.",
+        [
+            f"{_PKG}.h2plus.overlap",
+            f"{_PKG}.h2plus.coulomb",
+            f"{_PKG}.h2plus.exchange",
+            f"{_PKG}.h2plus.minimum",
+        ],
+        [
+            "tests/test_tier14b_h2plus.py::test_the_overlap_is_the_elliptic_integral_within_its_richardson_estimate",
+            "tests/test_tier14b_h2plus.py::test_the_trigger_two_protons_bind_an_electron_below_the_atoms_minus_one_half",
+            "tests/test_tier14b_h2plus.py::test_the_lcao_minimum_is_a_minimum_and_the_variational_bound_holds",
+            "tests/test_tier14b_h2plus.py::test_the_lcao_figures_are_the_engine_s_and_the_gaps_to_the_calculated_values_are_the_model_error",
         ],
     ),
 )

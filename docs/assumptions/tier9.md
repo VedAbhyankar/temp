@@ -35,3 +35,4 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A9.29 | 9 | engine | A slinky is a uniform spring of zero natural length, and its collapse is the continuum's | - |
 | A9.30 | 9 | engine | Every turn stays open under the weight's tension | - |
 | A9.31 | 9 | engine | The weight and the lump merge inelastically, and the weight falls with the lump | - |
+| A9.32 | 9 | engine | A chain of masses is a string at long wavelengths, with its error carried | - |

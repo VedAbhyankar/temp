@@ -143,4 +143,49 @@ class Dumbbell:
         return f"Dumbbell(length={self.length})"
 
 
-SHAPES = (Disc, Box, Dumbbell)
+class LumpedRod:
+    """A thin rod of length L along the body's own x, built of N equal lumps at the midpoints
+    of N equal cells (A6.22). The lumps are the rod's mass as a pull from far away sees it."""
+
+    __slots__ = ("length", "count")
+
+    def __init__(self, length, count):
+        self.length = _length(length, "a lumped rod's length")
+        if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+            raise ValueError(
+                f"a lumped rod has a whole number of lumps, at least one, not {count!r} (A6.22)"
+            )
+        self.count = count
+
+    def lumps(self, mass, signs=POSITIVE):
+        """N lumps of m/N, the j-th at x = L (2j + 1 - N) / (2N): the midpoint of cell j (A6.22)."""
+        each = checked_mass(mass, signs) * (1.0 / self.count)  # A2.2, as the universe has it
+        n = self.count
+        return [
+            (each, Vector2(self.length * ((2 * j + 1 - n) / (2.0 * n)), 0.0 * METRE))
+            for j in range(n)
+        ]
+
+    def inertia(self, mass, signs=POSITIVE):
+        """Its moment of inertia about its centre, the sum of m_i x_i^2 over its lumps (A6.22).
+
+        With the midpoints it is (m L^2 / 12)(1 - 1/N^2), so it falls short of the thin rod's
+        m L^2 / 12 by m L^2 / (12 N^2).
+        """
+        total = None
+        for mass_i, place in self.lumps(mass, signs):
+            term = mass_i * place[0] * place[0]
+            total = term if total is None else total + term
+        return total
+
+    def model_error(self, mass, signs=POSITIVE):
+        """A6.22: the thin rod's m L^2/12 less this moment, m L^2 / (12 N^2): the lumps' whole
+        model error, the criterion being the lump spacing against the rod's length, 1/N."""
+        n = self.count
+        return checked_mass(mass, signs) * self.length * self.length * (1.0 / (12.0 * n * n))
+
+    def __repr__(self):
+        return f"LumpedRod(length={self.length}, count={self.count})"
+
+
+SHAPES = (Disc, Box, Dumbbell, LumpedRod)

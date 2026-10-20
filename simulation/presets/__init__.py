@@ -83,6 +83,7 @@ from simulation.presets.tier17b import TIER17B_PRESETS
 from simulation.presets.tier14c import TIER14C_PRESETS
 from simulation.presets.tier14d_statistics import TIER14D_PRESETS
 from simulation.presets.tier14e import TIER14E_PRESETS
+from simulation.presets.tier14b_orbitals import TIER14B_ORBITAL_PRESETS
 from simulation.presets.tier14b_series import TIER14B_SERIES_PRESETS
 from simulation.presets.tier14e_chains import TIER14E_CHAIN_PRESETS
 from simulation.presets.tier14e_solar import TIER14E_SOLAR_PRESETS
@@ -91,10 +92,12 @@ from simulation.presets.tier15b import BLACK_HOLE_PRESETS, TIER15B_PRESETS
 from simulation.presets.tier15c import TIER15C_PRESETS
 from simulation.presets.tier15d import TIER15D_PRESETS
 from simulation.presets.tier16b_fine_structure import TIER16B_PRESETS
+from simulation.presets.tier16c_thomas import TIER16C_PRESETS
 from simulation.presets.tier17d_standard_model import TIER17D_PRESETS
 from simulation.presets.tier18a import TIER18A_PRESETS
 from simulation.presets.tier18a_expansion import TIER18A_EXPANSION_PRESETS
 from simulation.presets.tier18c import TIER18C_PRESETS
+from simulation.presets.tier18d import TIER18D_PRESETS
 from simulation.presets.tier19_stars import TIER19_PRESETS
 from simulation.scene import Scene
 
@@ -177,6 +180,7 @@ ALL = (
     + TIER14D_PRESETS
     + TIER14E_PRESETS
     + TIER14B_SERIES_PRESETS
+    + TIER14B_ORBITAL_PRESETS
     + TIER14E_CHAIN_PRESETS
     + TIER14E_SOLAR_PRESETS
     + TIER15A_PRESETS
@@ -185,10 +189,12 @@ ALL = (
     + TIER15C_PRESETS
     + TIER15D_PRESETS
     + TIER16B_PRESETS
+    + TIER16C_PRESETS
     + TIER17D_PRESETS
     + TIER18A_PRESETS
     + TIER18A_EXPANSION_PRESETS
     + TIER18C_PRESETS
+    + TIER18D_PRESETS
     + TIER19_PRESETS
 )
 

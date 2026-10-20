@@ -32,3 +32,9 @@ def test_a_line_opening_with_a_bar_that_is_no_table_is_a_paragraph():
         signal.signal(signal.SIGALRM, before)
     assert page.count("<p") == 2 and "|a| = 5." in page and "<table" in page
     assert headings == [(1, "Title", "section-0")]
+
+
+def test_an_escaped_pipe_in_a_table_cell_is_a_bar_and_does_not_divide_the_cell():
+    shown, _ = markdown_page.to_html("| Bound on \\|δ\\| | Field |\n|---|---|\n| \\|x\\| < 2 | 3 |")
+    assert "<td>|x| &lt; 2</td>" in shown and "<td>3</td>" in shown
+    assert "\\|" not in shown
