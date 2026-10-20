@@ -1290,6 +1290,7 @@
   "prob:circular-stays-circular": "28.5",
   "prob:decay-per-year": "28.3",
   "prob:e-of-energy": "28.4",
+  "prob:gw-cycles": "28.8",
   "prob:gw-limits": "28.7",
   "prob:one-pn-coefficients": "28.6",
   "prob:sky-two-fifths": "28.2",
