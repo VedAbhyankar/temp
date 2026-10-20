@@ -567,3 +567,128 @@ enters a comparison. The Hagen–Poiseuille law itself (Q = π a⁴ Δp/(8 μ L)
 model, and it is not checked here.
 
 The presets of this tier that the sections above do not link, each a world to run: [Poiseuille flow in a channel with an inflow and an outflow](preset:CHANNEL_POISEUILLE); [The channel on 4 places across](preset:CHANNEL_POISEUILLE_COARSE); [The channel on 16 places across](preset:CHANNEL_POISEUILLE_FINE).
+
+## 13a.5: a solid cylinder in the channel, its drag, and Lamb's formula (phase A slice 25)
+
+Code: `engine/tier13a_continuum/cylinder.py`; assumptions `A13a.5.1` to `A13a.5.7`; tests `tests/test_tier13a_cylinder.py`
+and `tests/test_tier13a_cylinder_presets.py` (the preset runs are marked slow); presets `CYLINDER_DRAG`,
+`CYLINDER_DRAG_RE_HALF`, `CYLINDER_DRAG_RE_TWO`, `CYLINDER_DRAG_RE_FIVE`, `CYLINDER_BLOCKAGE_EIGHTH`
+(`simulation/presets/tier13a_cylinder.py`); the Scene's flow kind `cylinder` (`simulation/flow_grid.py`); the sweep's
+record `docs/assets/cylinder_sweep.json` and its figure `docs/assets/cylinder_drag.svg`, built by
+`tools/cylinder_figure.py`. The sub-tier is numbered 13a.5 in the ids because `A13a.4.1` is the strong blast.
+
+### Conclusion: this slice does not test Lamb's formula
+
+At the blockages and grids that run in minutes, the walls dominate the drag. At blockage 1/4 the ratio of the drag to
+Lamb's unbounded value is 7.1 at Re 0.5 and 5.5 at Re 1, and at blockage 1/16 it is still 2.9 and 2.2. The unbounded
+formula cannot judge these runs. The polynomial extrapolation to zero blockage below is an illustration of the trend.
+It carries no sigma verdict against Lamb. The case that tests the formula, a blockage of 1/32 or less on sixteen places
+per diameter, takes about an hour a run in pure Python; it is written into `docs/plans/tier15_onward.md`, "Where Phase A
+ends", and is not run here.
+
+### The trigger
+
+The cavity and the channel have no obstacle, so a flow with no body in it has no force on a body to compute. The trigger
+tests in `tests/test_tier13a_cylinder.py` state it. The body-free channel's momentum balance gives zero drag to the
+steady criterion's rate times the box's area.
+
+### The body, as a staircase (A13a.5.1)
+
+A cell is solid when its centre lies inside the disc (`solid_mask`). Faces that touch a solid cell are blocked, and the
+pressure solve takes the Neumann condition across them. A tangential neighbour across a solid or wall boundary takes the
+ghost `-u`. The diameter error of the staircase, `2 sqrt(A/pi)/D - 1`, is -0.023 at four places per diameter and +0.017 at
+eight (measured).
+
+### The pressure solve: conjugate gradient in place of SOR (A13a.5.5)
+
+Successive over-relaxation at fixed omega = 1.7 stalled at eight places per diameter: its rate falls as 1 - O(1/N^2),
+and it did not reach the residual of 1e-6 per second within 5000 sweeps. The solver is now conjugate gradient on the same
+symmetric positive definite operator, warm-started from the previous phi, and it returns only when the largest residual
+is at or below 1e-6 per second. At four places per diameter it reproduces the SOR values to 1e-4 (132.2344 against
+132.2346). Each run records the last step's CG iteration count and residual in `docs/assets/cylinder_sweep.json`; the
+residual is 6e-7 to 1e-6 per second in every run.
+
+### A correction found in this sprint: the outflow corrector
+
+The Dirichlet ghost at the outflow (phi = 0 on the face) is half a place from the last cell's centre, but the corrector
+took the gradient over a full place. The two disagree by phi/h at the outflow column. The divergence there was 0.026 per
+second at Re 5, against a residual of 1e-6. Where the pressure is zero (the channel's steady state), the error is
+invisible, which is why 13a.3's channel tests did not show it. The cylinder's corrector takes the gradient over half a
+place, and the divergence after each step is at the residual (about 1e-6 per second in every run). The channel of 13a.3
+keeps the full-place gradient; its outflow divergence is not at the residual wherever the pressure is nonzero. That is a
+logged re-opening of 13a.3 for its own commit; it is not made here.
+
+### The drag, by the momentum balance (A13a.5.2)
+
+The surface of the body is not used. The force the fluid exerts on the body is the body force on the fluid in a box of
+columns `ia` to `ib`, less the momentum flux and normal stress through its planes and the shear through its walls. The
+pressure-only sum over the staircase is an independent check: at Re 1 and blockage 1/4 it is 1.47 of the total 2.85, so
+the shear on the body supplies the rest.
+
+`C_D = F / (1/2 U^2 D)` per unit length, with `U = G H^2 / (12 nu)`, the undisturbed channel's mean speed. The two plane
+pairs agree to 0.3 to 1.6 per cent in every run (the larger spreads at higher Re), which is the balance's own check.
+
+### Lamb's formula (A13a.5.3)
+
+`C_D = 8 pi / (Re (1/2 - gamma - ln(Re/8)))`, `Re = U D / nu`. The stream-function argument and the paradox that no Stokes
+law exists in two dimensions are read from the Wikipedia article on Stokes's paradox, which cites Lamb, *Hydrodynamics*
+(6th ed., 1945, pp. 602 to 604) and Van Dyke (1975). The formula is positive only below `8 exp(1/2 - gamma)`, about 7.4,
+and `lamb_coefficient` refuses above it. Euler's gamma is the Euler–Maclaurin expansion of $H_n$ at n = 1000, error below 1e-14. Its
+omitted order is not stated: the next term is to read (Proudman and Pearson 1957).
+
+### Measured (all runs: steady, residual at 1e-6 per second; the record is `docs/assets/cylinder_sweep.json`)
+
+| Places per diameter | Blockage D/H | Grid | Re | C_D | C_D (other planes) | Lamb (unbounded) | ratio |
+|---|---|---|---|---|---|---|---|
+| 4 | 1/4 | 32 x 16 | 0.5 | 132.23 | 133.21 | 18.65 | 7.09 |
+| 4 | 1/4 | 32 x 16 | 1 | 68.49 | 69.06 | 12.55 | 5.46 |
+| 4 | 1/4 | 32 x 16 | 2 | 36.78 | 37.16 | 9.60 | 3.83 |
+| 4 | 1/4 | 32 x 16 | 5 | 18.04 | 18.32 | 12.80 | 1.41 |
+| 4 | 1/8 | 32 x 32 | 0.5 | 69.78 | 70.01 | 18.65 | 3.74 |
+| 4 | 1/8 | 32 x 32 | 1 | 36.27 | 36.47 | 12.55 | 2.89 |
+| 4 | 1/8 | 32 x 32 | 2 | 20.00 | 20.18 | 9.60 | 2.08 |
+| 4 | 1/8 | 32 x 32 | 5 | 10.71 | 10.89 | 12.80 | 0.84 |
+| 4 | 1/16 | 32 x 64 | 0.5 | 53.36 | 53.49 | 18.65 | 2.86 |
+| 4 | 1/16 | 32 x 64 | 1 | 27.96 | 28.07 | 12.55 | 2.23 |
+| 4 | 1/16 | 32 x 64 | 2 | 16.02 | 16.11 | 9.60 | 1.67 |
+| 4 | 1/16 | 32 x 64 | 5 | 9.26 | 9.35 | 12.80 | 0.72 |
+| 8 | 1/4 | 64 x 32 | 0.5 | 135.71 | 136.24 | 18.65 | 7.28 |
+| 8 | 1/4 | 64 x 32 | 1 | 69.21 | 69.52 | 12.55 | 5.51 |
+| 8 | 1/4 | 64 x 32 | 2 | 36.17 | 36.36 | 9.60 | 3.77 |
+
+Two remarks on the table. The ratio falls with Re at fixed blockage, and at Re 5 with blockage 1/8 and 1/16 it drops below
+one. Lamb's formula is the leading term in the small parameter `epsilon = 1/(1/2 - gamma - ln(Re/8))`
+(`lamb_parameter`): 0.37 at Re 0.5, 0.50 at Re 1, 0.76 at Re 2 and 2.55 at Re 5. At Re 5 epsilon is above one, so the
+formula is outside its range there (epsilon passes one at Re 2.72), and its value of 12.80 at Re 5, above its 9.60 at Re 2,
+is the breakdown showing. Its own error at Re 2 is not stated (the next term is to read), so a ratio near one at Re 5 is
+not agreement. At Re 0.5 and 1 the ratio is set by the walls, as stated above.
+
+### The grid (A13a.5.6)
+
+At blockage 1/4 the drag rises by 2.6 per cent from four to eight places per diameter at Re 0.5, and by 1.1 per cent at Re
+1. The order of the drag cannot be measured from two grids, and the sixteen-place grid was not run. The staircase's
+geometric error, measured from the masked area at 16 to 256 places per diameter, is irregular: its worst value over four
+centre offsets falls from 0.017 at 16 places to 0.005 at 32, 0.002 at 64, and 0.001 at 128, which is an order of about
+1.5 over 16 to 64 places. Richardson's limit at Re 0.5 and blockage 1/4 is 139.19 with order 1 (error estimate 3.48) and
+136.87 with order 2 (error estimate 1.16), both labelled as assumptions.
+
+### The blockage: an illustration only (A13a.5.7)
+
+At four places per diameter the three blockages give a drag that falls with the blockage. A polynomial through the three
+points, evaluated at D/H = 0, gives 46.8 at Re 0.5 (the linear fit through the two smallest blockages gives 36.9) and 24.9
+at Re 1 (linear: 19.7). Against Lamb's 18.65 and 12.55, these are the trend's extrapolation and are shown as such: their
+spread between the fits is a range of the form, and it is no measured error; no sigma verdict is given. Faxen's correction
+for a cylinder between plates is to read, and no wall theory is used.
+
+### Presets and the Scene
+
+The five presets run in the Scene to the steady state before t = 2 s and report the drag through
+`drag_coefficient()`. Their explainers quote the drag to the digits printed, and the slow test reads the run and the
+explainer and checks that they agree. The figure `docs/assets/cylinder_drag.svg` plots C_D against Re for the sweep, with
+Lamb's unbounded curve drawn dashed and labelled as a reference only.
+
+### Not done
+
+Blockage 1/32 and sixteen places per diameter (the case that tests Lamb's formula, about an hour a run). Tritton (1959)'s
+measured C_D (to read, J. Fluid Mech. 6, 547). Faxen's wall correction (to read). The next term of Lamb's expansion (to
+read). The eight-place runs at blockage 1/8 for Re 1 to 5 were not finished in this sprint.
