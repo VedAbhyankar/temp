@@ -66,6 +66,83 @@ def soldner_earth_check():
     return 2.0 * SOLDNER_G / SOLDNER_V**2 * ARCSEC
 
 
+# Soldner's inputs as the scan of the Jahrbuch prints them (pp. 169-170, read 2026-10-20): the light
+# time from the Sun in decimal seconds (the scan reads 564″,8; the Wikisource transcription has 564″,6),
+# Laplace's fall in the first decimal second and the Earth's radius, both in metres.
+SOLDNER_LIGHT_TIME = 564.8  # decimal seconds, as the scan prints it
+SOLDNER_FALL = 3.66394  # m, "die Beschleunigung der Schwere daselbst", Laplace's Traité, vol. I, p. 118
+SOLDNER_RADIUS = 6369514.0  # m, the Earth's radius at the latitude whose sine squared is 1/3
+DECIMAL_SECOND = 86400.0 / 100000.0  # s, exact: the hundred-thousandth part of a day
+
+
+def soldner_g_from_fall():
+    """g in Earth radii from Laplace's 3.66394 m and the radius 6 369 514 m: his printed 0.000000575231."""
+    return SOLDNER_FALL / SOLDNER_RADIUS
+
+
+def soldner_acceleration():
+    """The surface acceleration his 2g stands for, in m/s²: 2 × 3.66394 m/(0.864 s)²."""
+    return 2.0 * SOLDNER_FALL / DECIMAL_SECOND**2
+
+
+def soldner_tang_earth():
+    """ω from his exact formula tang ω = 2g/(v√(v² − 4g)) with his printed g and v, in arcseconds."""
+    g, v = SOLDNER_G, SOLDNER_V
+    return math.atan(2.0 * g / (v * math.sqrt(v * v - 4.0 * g))) * ARCSEC
+
+
+def soldner_speed():
+    """His v in m/s: 15.562085 Earth radii in a decimal second."""
+    return SOLDNER_V * SOLDNER_RADIUS / DECIMAL_SECOND
+
+
+def soldner_c_ratio():
+    """c over his v."""
+    return C / soldner_speed()
+
+
+def earth_one_arm():
+    """Today's one-arm angle GM/(R c²) at his Earth radius, in arcseconds (Tier 5's Earth GM)."""
+    from engine.tier5_gravitation.units import EARTH_GM
+
+    return EARTH_GM.value / (SOLDNER_RADIUS * C * C) * ARCSEC
+
+
+def soldner_sun_distance():
+    """The Sun's distance his light time and v imply, in Earth radii: 564.8 × 15.562085."""
+    return SOLDNER_LIGHT_TIME * SOLDNER_V
+
+
+def modern_sun_distance():
+    """The astronomical unit in his Earth radii (IAU 2012 B2, exact in metres)."""
+    from engine.tier15c_light.shapiro import AU
+
+    return AU / SOLDNER_RADIUS
+
+
+def parallax(distance_in_radii):
+    """The Earth's radius seen from the Sun, in arcseconds, at a distance given in Earth radii."""
+    return math.asin(1.0 / distance_in_radii) * ARCSEC
+
+
+def light_time_ratio():
+    """His light time over today's AU/c."""
+    from engine.tier15c_light.shapiro import AU
+
+    return SOLDNER_LIGHT_TIME * DECIMAL_SECOND / (AU / C)
+
+
+def sun_one_arm_his_light_time():
+    """GM/(R v²) for the Sun with v = A/τ for his τ: the scale A cancels (GM = 4π²A³/T², R = Aθ), so
+    it is today's one-arm value times (τ_his/τ_today)², in arcseconds."""
+    return soldner() / 2.0 * light_time_ratio() ** 2
+
+
+def sun_one_arm_his_v():
+    """GM/(R v²) for the Sun with today's GM and R and his Earth v, in arcseconds."""
+    return soldner() / 2.0 * soldner_c_ratio() ** 2
+
+
 # --- Einstein's printed values ------------------------------------------------------------------
 
 
