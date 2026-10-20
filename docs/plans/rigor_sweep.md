@@ -219,3 +219,6 @@ Taken by the rear lane in the window's order, each a sprint of its own:
 - tests/test_tier1_families.py fails on main: docs/tier_notes/tier1.md names CANNON_RANGE_TABLE, and no such preset
   exists. Build the preset the notes describe, or correct the notes to the preset that shows it (the review of P12,
   2026-10-20).
+- Tier 17d.3: the octet's model error takes Λ_χ = 1.2 GeV as a labelled estimate with no source read, short of
+  docs/DATA.md's sourced-estimate rule (the review of 17d.3, 2026-10-20). Read a source for the chiral scale, or
+  derive the error from the octet's own SU(3)-breaking parameter.
