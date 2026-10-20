@@ -1,8 +1,24 @@
 # Tier 11b: induction
 
-This file holds only the section "Re-openings" so far; the tier's derivations, which the modules of
+This file holds the presets' lesson, "The presets", and the section "Re-openings"; the tier's derivations, which the modules of
 `engine/tier11b_induction/` cite by section name, are in `docs/plans/tier11b.md` and `docs/rigor/tier11b_audit.md`
 until they are written here.
+
+## The presets
+
+Six worlds of this tier are presets. Each is run to its stop, and every figure below is printed by its run (`python tools/run_preset.py KEY`). The run prints each quantity in base units: kg m² s⁻² is the joule, kg m² s⁻³ A⁻¹ the volt, and kg m² s⁻² A⁻¹ the weber.
+
+In [A magnet through a ring: the EMF is -dΦ/dt](preset:MAGNET_THROUGH_A_RING) the magnet moves through the ring at 1 m/s from x = 0.15 m. At 0.3 s it is at x = −0.15 m, and the ring carries I = 0.00416471 ± 2.1e-06 A, with EMF = 7.1529e-06 ± 3.6e-12 kg m²/(s³ A) and flux 3.97384e-07 ± 4.7e-13 kg m²/(s² A). The ledger prints the work by the pushes as −2.02163e-06 ± 4e-12, the field gain as 2.31118e-12 ± 3.9e-15 and the heat as |x| ≤ 4e-05, and its gap, |x| ≤ 3.8e-05, is kept.
+
+In [Faraday's ring, 1831: a pulse at make and at break](preset:FARADAYS_RING_1831) the battery's coil and the galvanometer's coil are coupled. At 0.004 s the battery's coil carries I = 6.64862e-06 A and the galvanometer's I = 6.24587e-06 A. The sources supply 6.96485e-07 ± 4e-13 kg m²/s² and the heat is 6.96105e-07 ± 1.7e-13 kg m²/s²; the gap, 3.79434e-10 ± 8.5e-17, is kept.
+
+In [A magnet in a copper pipe falls slowly](preset:COPPER_PIPE_BRAKE) the magnet falls from y = 1.7 m and reaches y = 0 at t = 26.042 ± 7.2e-15 s, at v = −0.0652961 ± 4.7e-6 m/s. The pipe's heat is 0.100164 ± 0.00076 kg m²/s². The run marks the energy and momentum laws as changing, as the environment allows, because the eddy brake is a named force that acts besides the fields. The landing event is not validated: its window, 26.041 ± 0.0031 s, does not hold the calculator's moment. The historical passage time of 22.9 s has no stated uncertainty, so the evidence row reads undecided.
+
+In [One, two and three magnets in the pipe: where the point dipole fails](preset:COPPER_PIPE_STACKS) one, two and three magnets are released side by side at x = −0.05, 0 and 0.05 m. At 3 s the single magnet is at y = 1.50455 ± 6.7e-05 m with v = −0.065296 ± 5.4e-07 m/s, the pair at y = 1.60216 ± 3.4e-05 m with v = −0.032648 ± 5.4e-07 m/s, and the trio at y = 1.63475 ± 2.3e-05 m with v = −0.0217653 ± 5.4e-07 m/s. The point-dipole rows read 26.0353, 52.0706 and 78.1058 s against the historical 22.9, 26.7 and 23.7 s; each is undecided, as no uncertainty is stated for the historical times. The stack's heat is 0.0345872 ± 0.00026 kg m²/s², and its energy and momentum laws are marked as changing, as above.
+
+In [A bar on rails slows as its current heats the circuit](preset:BAR_ON_RAILS) the bar starts at 2 m/s. At 0.2 s it is at x = 0.173133 ± 8.7e-05 m with v = 0.270671 ± 1.4e-13 m/s, against the calculator's x = 0.173046 m, which lies at the window's lower edge. The circuit's heat is 0.196442 ± 4.2e-07 kg m²/s², and the ledger's gap, |x| ≤ 1.8e-13, is kept. The run marks the energy and momentum laws as changing, as the environment allows, from t = 0.0002 s.
+
+In [A world with Lenz's law reversed: the current runs away](preset:LENZ_REVERSED), which bends Lenz's law (A11.21), the magnet moving at 1 m/s reaches x = 0.147 ± 4.2e-15 m at 0.003 s. The ring's current has grown to I = −1.11814e+06 ± 1.5e+04 A, and its field energy to 166592 ± 4.7e+03 kg m²/s². The ledger reads BROKEN, with a gap of −333184 ± 4e+04 kg m²/s².
 
 ## Re-openings
 
@@ -27,4 +43,3 @@ along x the engine gave (0, 2.13e-3, 0) V/m; the field is (0, −1.64e-4, −2.9
 adds the statement. Test: `tests/test_tier11b_induced_field.py::test_a_carried_magnets_field_is_minus_v_cross_b_not_only_v_grad_a`.
 Proof: `docs/rigor/tier11b_audit.md`, section 4.4.
 
-The presets of this tier that the sections above do not link, each a world to run: [A magnet through a ring: the EMF is -dΦ/dt](preset:MAGNET_THROUGH_A_RING); [Faraday's ring, 1831: a pulse at make and at break](preset:FARADAYS_RING_1831); [A magnet in a copper pipe falls slowly](preset:COPPER_PIPE_BRAKE); [One, two and three magnets in the pipe: where the point dipole fails](preset:COPPER_PIPE_STACKS); [A bar on rails slows as its current heats the circuit](preset:BAR_ON_RAILS); [A world with Lenz's law reversed: the current runs away](preset:LENZ_REVERSED).
