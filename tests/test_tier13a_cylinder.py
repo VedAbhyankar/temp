@@ -1,0 +1,56 @@
+"""Tier 13a.5 (phase A slice 25): the drag on a solid cylinder in the channel of 13a.3, and Lamb's formula at low Re.
+
+The trigger, in 13a's vocabulary: the cavity and the channel have no obstacle. A flow with no body in it has no force
+on a body to compute, so no drag coefficient C_D = F / (1/2 rho U^2 D) can be written for any run of 13a. The channel
+of this slice is the 13a.3 channel with a solid disc of diameter D masked out of its cells (A13a.5.1), and its drag is
+the momentum balance on a control volume that encloses the disc (A13a.5.2).
+
+The cases below encode that trigger. They fail until engine/tier13a_continuum/cylinder.py exists.
+"""
+
+import math
+
+from engine.tier13a_continuum import channel, cylinder
+
+NX = 16  # places along the channel
+NY = 8  # places across it: h = H / NY = 1/8, the disc's diameter below is 2 places
+H = 1.0  # m: the channel's width
+G = 1.0  # m/s^2: the body force per unit mass, the pressure drop G L per unit density
+NU = 0.5  # m^2/s: the viscosity of the body-free channel below
+
+
+def test_a_body_is_a_mask_of_solid_cells_whose_area_is_the_disc_to_one_cell_row():
+    # A13a.5.1: a cell is solid when its centre lies inside the disc; the masked area is the disc's to within
+    # the staircase error, which the test bounds by one cell's perimeter times the cell width.
+    h = H / 16
+    radius = 2.0 * h
+    mask = cylinder.solid_mask(nx=32, ny=16, h=h, centre=(8.0 * h, 8.0 * h), radius=radius)
+    solid_area = sum(row.count(True) for row in mask) * h * h
+    assert abs(solid_area - math.pi * radius * radius) <= 4.0 * math.pi * radius * h
+
+
+def test_a_channel_with_no_body_has_no_drag_by_the_momentum_balance():
+    # A13a.5.2: with no solid cell the balance is the body force against the walls' shear, so its drag is zero
+    # to the balance's own error (the test states it at 1e-6 of G H L, the discrete balance's residual at steady state).
+    state = cylinder.run_to_steady(nx=NX, ny=NY, nu=NU, g=G, height=H, diameter=0.0)
+    assert state.steady, "the body-free channel does not reach the steady criterion (A13a.5.1)"
+    drag = cylinder.drag(state, ia=4, ib=NX - 4)
+    assert abs(drag) <= 1e-6 * G * H * (NX - 8) / NX
+
+
+def test_the_drag_coefficient_is_the_drag_over_half_rho_U_squared_D():
+    assert cylinder.drag_coefficient(force=2.0, speed=1.0, diameter=0.5) == 2.0 / (0.5 * 1.0 * 1.0 * 0.5)
+
+
+def test_euler_gamma_is_computed_to_the_error_its_series_states():
+    # A13a.5.3: gamma from the Brent-McMillan series at n = 1000; its error is below 1e-15
+    value, bound = cylinder.euler_gamma()
+    assert abs(value - 0.5772156649015329) <= max(bound, 1e-15)
+
+
+def test_lambs_coefficient_at_low_re_follows_its_formula_and_carries_its_order():
+    # A13a.5.3: C_D = 8 pi / (Re (1/2 - gamma - ln(Re / 8))), its omitted order stated beside it
+    re = 0.5
+    expected = 8.0 * math.pi / (re * (0.5 - cylinder.euler_gamma()[0] - math.log(re / 8.0)))
+    assert math.isclose(cylinder.lamb_coefficient(re), expected, rel_tol=1e-12)
+    assert cylinder.lamb_model_error(re) > 0.0
