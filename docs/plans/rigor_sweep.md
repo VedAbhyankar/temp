@@ -203,3 +203,6 @@ Taken by the rear lane in the window's order, each a sprint of its own:
 - Explainers on main whose "At t =" lines fail the phrasing check: NEWTONS_DROPS, NEWTONS_BLADDERS, SKYDIVER; and a
   Tier 0 explainer's "At t = 3.001 s" against a run that notices the return at 2.995 s.
 - Two tests call `math.fma`, which Python 3.13 has and the project's 3.11 lacks: guard them or replace the call.
+- The record SUN_BENDS_LIGHT and docs/book/OUTLINE.md give VLBI's γ as 0.99983 ± 0.00045 from Lambert 2009; the
+  figure is not in that paper's accepted text (the book lane's reading of 2026-10-20). Trace the figure to its
+  source or replace it with Lambert's Table 1, and rerun the comparisons that use it.
