@@ -41,3 +41,12 @@ def test_each_sub_line_has_one_third_of_its_angular_strength_in_each_delta_m():
         fractions = zeeman.polarisation_fractions(l_upper, l_lower)
         for q in (-1, 0, 1):
             assert fractions[q] == pytest.approx(1.0 / 3.0, abs=1e-9)
+
+
+def test_the_sweep_explainer_prints_the_rows_the_calculator_gives():
+    text = presets.find_preset("ZEEMAN_FIELD_SWEEP").explainer
+    for field in (0.5, 1.0, 2.0, 3.0, 4.0, 5.0):
+        row = zeeman.sweep_row(field)
+        printed = (f"| {field} | {row['step_cm']:.6f} | {row['step_nm']:.6f} | {row['ratio']:.3f} |")
+        assert printed in text, printed
+        assert f"| {row['anomaly_cm']:.5f} |" in text

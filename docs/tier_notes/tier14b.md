@@ -269,9 +269,11 @@ printed value (to read). The record holds no bohr magneton of its own.
 
 The numbers at one tesla. The normal step is k = 46.686448 m^-1 = 0.46686448 cm^-1, with a relative uncertainty of 3.1e-10
 from m_e. In vacuum wavelength at the Schrodinger H-alpha centre (656.4 nm, `series.py`), the step is lambda^2 k = 0.0201196
-nm, and the span of the three components is 0.0402393 nm. The first omitted term, the reduced mass, enlarges the step by the
-factor 1 + m_e / m_p = 1.00054462, giving 0.46711880 cm^-1, so the omitted term is 2.5426e-4 cm^-1 (0.054 per cent). The
-range of the normal effect with its first omitted term is therefore 0.466864 to 0.467119 cm^-1.
+nm, and the span of the three components is 0.0402393 nm. The first omitted term, the nucleus's motion, reduces the step by the
+factor g_L = 1 - m_e / m_p = 0.99945538, giving 0.46661021 cm^-1, so the omitted term is 2.5426e-4 cm^-1 (0.054 per cent).
+The proton's orbital moment adds to the electron's, but is smaller by (m_e / m_p)^2, while the angular momentum grows by
+1 + m_e / m_p; the atom's moment per unit of L is therefore (e / 2 m_e)(1 - m_e / m_p). The range of the normal effect
+with its first omitted term is therefore 0.466610 to 0.466864 cm^-1.
 
 The diamagnetic term. Its ratio to the normal shift of an |m| = 1 state is (B / B_0) <r^2> / 4 at most, with the atomic unit
 of field B_0 = hbar / (e a0^2) = 2.35052e5 T (from the record; a0 = 5.29177e-11 m). The largest <r^2> of the levels with n <= 3

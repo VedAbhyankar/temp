@@ -65,7 +65,7 @@ def test_bohr_magneton_is_e_h_over_4_pi_m_e_from_the_codata_record_with_its_stan
 def test_the_reduced_mass_term_is_the_first_omitted_term_of_the_normal_effect():
     m_e = CODATA_2022["electron mass"].value.value
     m_p = CODATA_2022["proton mass"].value.value
-    assert zeeman.reduced_mass_factor() == pytest.approx(1.0 + m_e / m_p, rel=1e-12)
+    assert zeeman.reduced_mass_factor() == pytest.approx(1.0 - m_e / m_p, rel=1e-12)  # g_L = 1 - m_e / m_p
     # the omitted shift at one tesla, cm^-1: the normal shift times m_e / m_p (A14b.16)
     omitted = zeeman.reduced_mass_shift_cm(1.0)
     assert omitted == pytest.approx(zeeman.triplet_wavenumber_shift(1.0) * 0.01 * m_e / m_p, rel=1e-12)
@@ -75,7 +75,8 @@ def test_the_reduced_mass_term_is_the_first_omitted_term_of_the_normal_effect():
 def test_the_field_is_refused_where_the_second_order_diamagnetic_term_passes_its_bound():
     zeeman.normal_triplet(1.0)  # the trigger field is within the first-order bound
     with pytest.raises(ValueError, match="A14b.13"):
-        zeeman.normal_triplet(1000.0)  # the diamagnetic term is then above 1 per cent of the normal shift
+        zeeman.normal_triplet(1.0e4)  # the diamagnetic term is then larger than the normal shift
+    assert zeeman.diamagnetic_ratio(1.0) < 1e-3  # the model error carried at the trigger field
 
 
 def test_the_mean_square_radius_formula_agrees_with_the_radial_solve():

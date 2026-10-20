@@ -231,7 +231,8 @@ ASSUMPTIONS = (
         "The vector potential is A = B x r / 2 (uniform static B, div A = 0) and the Hamiltonian is p^2 / 2 m_e with "
         "p -> p + eA (minimal coupling). The first-order term, mu_B B L_z / hbar, is the normal effect; the second-order "
         "diamagnetic term e^2 B^2 (x^2 + y^2) / 8 m_e is not computed but bounded: its ratio to the normal shift of an "
-        "|m| = 1 state, (B / B_0) <r^2> / 4, must stay below 1 per cent, which refuses a field above about 50 T. The "
+        "|m| = 1 state, (B / B_0) <r^2> / 4, is carried as the model error and refused where it reaches 1 (about 5200 T), the "
+        "breakdown of the expansion in B. The "
         "mu_B is derived from the CODATA 2022 record (e h / 4 pi m_e); <r^2> is the closed form (n^2 / 2)(5 n^2 + 1 - "
         "3 l (l + 1)), checked against the radial solve.",
         [
@@ -281,9 +282,9 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A14b.16",
-        "The reduced mass is the first omitted term of the normal effect: the factor 1 + m_e / m_p",
-        "The orbital moment of the relative motion is -(e / 2 mu) L with mu the reduced mass, so the normal shift is "
-        "mu_B (1 + m_e / m_p) B m. A14b.13's result is the infinite-mass one; the factor 1 + m_e / m_p, from the CODATA "
+        "The reduced mass is the first omitted term of the normal effect: the factor 1 - m_e / m_p",
+        "The nucleus moves about the centre of mass, and the atom's orbital moment is -(e / 2 m_e)(1 - m_e / m_p) L, so "
+        "the normal shift is mu_B (1 - m_e / m_p) B m. A14b.13's result is the infinite-mass one; the factor 1 - m_e / m_p, from the CODATA "
         "2022 record, is its first omitted term, about 0.054 per cent of the triplet step at any field.",
         [
             f"{_PKG}.zeeman.reduced_mass_factor",

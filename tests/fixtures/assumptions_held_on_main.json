@@ -3069,7 +3069,7 @@
 "A14b.16",
 "14b",
 "engine",
-"The reduced mass is the first omitted term of the normal effect: the factor 1 + m_e / m_p"
+"The reduced mass is the first omitted term of the normal effect: the factor 1 - m_e / m_p"
 ],
 [
 "A14b.17",

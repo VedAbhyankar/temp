@@ -24,7 +24,7 @@ At t = 1.000 s, the m_l = 0 state keeps its place; it is the one level of the th
 
 The field breaks the 2l + 1 degeneracy that 14b's levels have, and the splitting is mu_B B per unit of m_l. The bohr magneton of the record is NIST's value, to 0.013 of its standard uncertainty.
 
-The model errors carried beside the shift are two. The reduced mass multiplies the shift by 1 + m_e / m_p = 1.00054462, so each unit of m_l carries an extra 2.5426 × 10⁻⁴ cm⁻¹ at one tesla (0.054 per cent); this is A14b.16's first omitted term. The spin's anomalous part is the other: at one tesla the weak-field anomaly of the largest H-alpha component is 0.37436 cm⁻¹, which is outside the weak-field range there (ZEEMAN_FIELD_SWEEP shows where that range ends). Neither is in the 0.46686 cm⁻¹ quoted above.
+The model errors carried beside the shift are two. The nucleus moves too, and its motion multiplies the shift by g_L = 1 − m_e / m_p = 0.99945538, so each unit of m_l carries 2.5426 × 10⁻⁴ cm⁻¹ less at one tesla (0.054 per cent); this is A14b.16's first omitted term. The spin's anomalous part is the other: at one tesla the weak-field anomaly of the largest H-alpha component is 0.37436 cm⁻¹, which is outside the weak-field range there (ZEEMAN_FIELD_SWEEP shows where that range ends). Neither is in the 0.46686 cm⁻¹ quoted above.
 
 ### Try
 

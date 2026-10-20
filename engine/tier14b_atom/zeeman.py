@@ -9,7 +9,8 @@ has div A = 0. Then p.A + A.p = 2 A.p, and A.p = (1/2) B.(r x p) = B L_z / 2, so
 The first-order term is mu_B B L_z / hbar, with mu_B = e hbar / (2 m_e). Its eigenvalue on |n, l, m> is mu_B B m: the
 orbital moment mu = -(e / 2 m_e) L (g_L = 1) gives -mu.B = +mu_B B m. This is the normal effect. The second-order
 (diamagnetic) term, against the first for an |m| = 1 state, is (B / B_0) <x^2 + y^2> / (4 a0^2), with the atomic unit
-of field B_0 = hbar / (e a0^2). The field is bounded so that this ratio stays below DIAMAGNETIC_LIMIT (A14b.13).
+of field B_0 = hbar / (e a0^2). This ratio is carried as the model error of the first-order term (diamagnetic_ratio),
+and the field is refused where it reaches DIAMAGNETIC_LIMIT = 1, where the expansion in B breaks down (A14b.13).
 
 The transition. A photon from (n_u, l_u, m_u) to (n_l, l_l, m_l) carries the difference of the two shifts,
 mu_B B (m_u - m_l) = mu_B B dm. The angular part of the dipole matrix element, with the components r_q of the
@@ -23,9 +24,13 @@ so the step of the triplet in frequency is omega_L / 2 pi (A14b.14).
 
 What the normal effect leaves out (its model error, each named):
 
-- The reduced mass (A14b.16). The orbital moment of the relative motion is -(e / 2 mu) L, with mu the reduced mass, so
-  the normal shift is mu_B (m_e / mu) B m = mu_B (1 + m_e / m_p) B m. The factor 1 + m_e / m_p, about 1.000545, is the
-  first omitted term; reduced_mass_shift_cm gives its size at a given field.
+- The reduced mass (A14b.16). The nucleus moves too. With the electron at r_e and the proton at r_p = -(m_e / m_p) r_e
+  about the centre of mass, the two orbital moments add to -(e / 2)(1 - (m_e / m_p)^2) r_e x v_e, and the total angular
+  momentum is L = m_e (1 + m_e / m_p) r_e x v_e, so the atom's orbital moment is -(e / 2 m_e)(1 - m_e / m_p) L: g_L =
+  1 - m_e / m_p, and the normal shift is mu_B (1 - m_e / m_p) B m. The proton's current runs with the electron's (its
+  charge and its velocity both have the opposite sign), but its moment is smaller by (m_e / m_p)^2 while the angular
+  momentum it carries is larger in proportion to m_e / m_p. The factor 1 - m_e / m_p, about 0.999455, is the first
+  omitted term; reduced_mass_shift_cm gives its size at a given field.
 - The spin (A14b.17). The electron's spin moment has g_s = 2 (1 + a_e), not g_L = 1. The anomalous part of a level's
   shift is (g_J - 1) m_J mu_B B, and the full pattern of the spin-orbit-coupled levels needs the fine-structure
   coupling of Tier 16c. In the weak-field (Lande) limit the anomaly is computed here, by anomalous_weak_field_size_cm.
@@ -63,8 +68,9 @@ BOHR_MAGNETON_SIGMA = BOHR_MAGNETON * ELECTRON_MASS_SIGMA / ELECTRON_MASS  # J/T
 BOHR_RADIUS = 4.0 * math.pi * HBAR * HBAR / (MAGNETIC_CONSTANT * SPEED_OF_LIGHT**2 * ELECTRON_MASS * ELEMENTARY_CHARGE**2)
 ATOMIC_FIELD = HBAR / (ELEMENTARY_CHARGE * BOHR_RADIUS * BOHR_RADIUS)  # T
 
-# The diamagnetic term's bound: its ratio to the normal shift of an |m| = 1 state (A14b.13). One per cent is labelled.
-DIAMAGNETIC_LIMIT = 1e-2
+# The diamagnetic term's ratio to the normal shift of an |m| = 1 state is the first-order term's model error; the expansion
+# in B breaks down where the second-order term reaches the first, ratio 1 (A14b.13, docs/DATA.md "A model's own error").
+DIAMAGNETIC_LIMIT = 1.0
 
 # The dipole's product rule: exact to binary64 rounding, a few 1e-16; the nonzero elements are of order 0.1, so a
 # tolerance of 1e-12 separates the two (A14b.15).
@@ -166,8 +172,8 @@ def h_alpha_shift_nm(B):
 
 
 def reduced_mass_factor():
-    """1 + m_e / m_p: the factor by which the reduced mass enlarges the normal shift (A14b.16)."""
-    return 1.0 + ELECTRON_MASS / PROTON_MASS
+    """1 - m_e / m_p: the factor g_L by which the nucleus's motion reduces the normal shift (A14b.16)."""
+    return 1.0 - ELECTRON_MASS / PROTON_MASS
 
 
 def reduced_mass_shift_cm(B):

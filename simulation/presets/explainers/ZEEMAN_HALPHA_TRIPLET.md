@@ -8,7 +8,7 @@ The Schrödinger line sits at 656.469606 nm in vacuum. The dipole rule allows fi
 
 The angular strengths of the three Δm are equal in each sub-line: one third for Δm = 0 and one third for each of Δm = ±1. The radial integrals of the sub-lines are not in the calculator, so the strengths of the three sub-lines against one another are not stated here.
 
-The model errors are the reduced mass, which enlarges the step by 1.00054462 to 0.46711874 cm⁻¹ (its omitted term 2.5426 × 10⁻⁴ cm⁻¹, 0.054 per cent), and the spin's anomaly, whose weak-field size is 0.37436 cm⁻¹ for the largest component, at one tesla outside its range.
+The model errors are the nucleus's motion, which reduces the step by the factor 0.99945538 to 0.46661021 cm⁻¹ (its omitted term 2.5426 × 10⁻⁴ cm⁻¹, 0.054 per cent), and the spin's anomaly, whose weak-field size is 0.37436 cm⁻¹ for the largest component, at one tesla outside its range.
 
 ### In the scene
 

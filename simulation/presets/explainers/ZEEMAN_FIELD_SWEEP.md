@@ -11,11 +11,11 @@ The normal step is linear in the field: k(B) = mu_B B / hc, 0.46686448 cm⁻¹ p
 | 0.5 | 0.233432 | 0.010060 | 0.638 | 1.2713 × 10⁻⁴ | 0.18718 |
 | 1.0 | 0.466864 | 0.020120 | 1.276 | 2.5426 × 10⁻⁴ | 0.37436 |
 | 2.0 | 0.933729 | 0.040239 | 2.552 | 5.0852 × 10⁻⁴ | 0.74872 |
-| 3.0 | 1.400593 | 0.060359 | 3.828 | 7.6278 × 10⁻⁴ | 1.12307 |
-| 4.0 | 1.867458 | 0.080479 | 5.104 | 1.01704 × 10⁻³ | 1.49743 |
+| 3.0 | 1.400593 | 0.060359 | 3.828 | 7.6279 × 10⁻⁴ | 1.12307 |
+| 4.0 | 1.867458 | 0.080479 | 5.104 | 1.01705 × 10⁻³ | 1.49743 |
 | 5.0 | 2.334322 | 0.100598 | 6.380 | 1.2713 × 10⁻³ | 1.87179 |
 
-The breakdown is where the step equals the fine interval: B = 0.78371 T. Below it the weak-field (Landé) expansion is the approximation, and the anomaly of the largest component is 0.80 of the step at every field there. Above it the field's energy exceeds the fine structure, and the Paschen–Back limit applies.
+The breakdown is where the step equals the fine interval: B = 0.78371 T. Below it the weak-field (Landé) expansion is the approximation, and the anomaly of the largest component is 0.80 of the step at every field there. Above it the field's energy exceeds the fine structure, and the pattern tends to the Paschen–Back limit as the field grows.
 
 ### In the scene
 
