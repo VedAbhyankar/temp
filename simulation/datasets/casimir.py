@@ -23,7 +23,7 @@ CASIMIR_1948 = Source(
 LAMOREAUX_1997 = Source(
     "S. K. Lamoreaux, 'Demonstration of the Casimir Force in the 0.6 to 6 um Range', Phys. Rev. Lett. 78, 5-8 (1997)",
     where="read in an open copy (https://www.mit.edu/~kardar/research/seminars/Casimir/PRL-Lamoreaux.pdf), "
-    "2026-10-16; the erratum (Phys. Rev. Lett. 81, 5475, 1998) not opened",
+    "2026-10-21 (4 pages, figures rendered; no values printed in Figs. 3 and 4); the erratum (Phys. Rev. Lett. 81, 5475, 1998) not opened",
     url="https://doi.org/10.1103/PhysRevLett.78.5",
 )
 
@@ -33,8 +33,12 @@ CASIMIR = Dataset(
     LAMOREAUX_1997,
     [
         stated("delta, the fitted excess over the theory", "0.01", DIMENSIONLESS, LAMOREAUX_1997,
-               note="printed 0.01 +- 0.05 over 216 sweeps, 'agreement with theory at the level of 5%'; the +- "
-               "convention not read"),
+               note="printed 0.01 +- 0.05 over 216 sweeps (eq. 9, p. 8), 'taken as the degree of precision'; "
+               "the paper does not define the +- as a standard deviation, so the figure stays a statement and "
+               "its verdict is undecided"),
+        stated("delta, the printed +- about it", "0.05", DIMENSIONLESS, LAMOREAUX_1997,
+               note="the +- printed with delta; its convention not stated in the paper (read 2026-10-21 in the "
+               "open copy, 4 pages)"),
         stated("lens radius of curvature", "0.113", METRE, LAMOREAUX_1997,
                note="printed 11.3 +- 0.1 cm; the erratum's 12.5 +- 0.3 cm, as later reviews report it, unverified"),
         stated("closest approach", "0.6e-6", METRE, LAMOREAUX_1997, note="printed 'about 0.6 um'"),
