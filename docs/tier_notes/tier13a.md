@@ -581,14 +581,16 @@ to 1.5 s, the rate of change of a face velocity at 0.109 s, the steady states):
 | Preset | Places across | Largest divergence over the run, main (1/s) | Fixed (1/s) | Rate at 0.109 s, main to fixed (m/s²) |
 |---|---|---|---|---|
 | CHANNEL_POISEUILLE_COARSE | 4 | 0.375 (step 1) | below 1e-6 (every step) | 0.2795 to 0.2701 |
-| CHANNEL_POISEUILLE | 8 | 0.0693 (step 2) | 9.98e-7 | 0.09887 to 0.09822 |
-| CHANNEL_POISEUILLE_FINE | 16 | 0.00919 (step 10) | 9.95e-7 | 0.06088 to 0.06074 |
+| CHANNEL_POISEUILLE | 8 | 0.6875 (step 1; 0.0693 at step 2) | 9.98e-7 | 0.09887 to 0.09822 |
+| CHANNEL_POISEUILLE_FINE | 16 | 1.344 (step 1; 0.00919 at step 10) | 9.95e-7 | 0.06088 to 0.06074 |
 
 The steady states do not move: the centre speeds (0.25 m/s), the fluxes in and out (0.1875, 0.171875 and 0.16797 m²/s),
 and the first steady times (0.5, 0.36 and 0.34 s) are those of the table above. The explainers' transient rates are
 re-read from the fixed runs and quoted to the digits printed. The regression test
 `test_the_outflow_divergence_is_at_the_solver_residual_while_the_pressure_is_not_zero` pins the 8-place channel's first
-steps, where main's divergence was 0.069 per second.
+steps, where main's divergence was 0.6875 per second at the first step and 0.0693 at the second.
+On main the divergence after the first step grows as the grid is refined (0.375, 0.6875 and 1.344 per second on 4, 8
+and 16 places), and it decays over the transient.
 
 ## 13a.5: a solid cylinder in the channel, its drag, and Lamb's formula (phase A slice 25)
 

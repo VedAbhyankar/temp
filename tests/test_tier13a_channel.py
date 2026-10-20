@@ -90,7 +90,7 @@ def test_the_step_refuses_a_time_step_past_the_explicit_diffusion_bound():
 
 def test_the_outflow_divergence_is_at_the_solver_residual_while_the_pressure_is_not_zero():
     # A13a.3.1: the outflow corrector takes the gradient over half a place, the Dirichlet ghost's place (A13a.5.1);
-    # over a full place the 8-place channel's faces had a divergence of 0.069 per second within three steps
+    # over a full place the 8-place channel's faces had a divergence of 0.6875 per second at the first step
     n, nu, g = 8, 0.5, 1.0
     nx = 2 * n
     state = channel.start(nx, n, nu, g)
