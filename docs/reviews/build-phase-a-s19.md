@@ -1,0 +1,54 @@
+# Review of build/phase-a-s19 (17c.2, φ⁴ on the lattice), 2026-10-20
+
+Verdict: fail on the correlation length; the crossing passes. The branch stays off `main` until the items below are done.
+
+## What passes
+
+- The action, its map to the standard lattice Lagrangian (m0² = 2((1 − 2λ)/κ − 2), g = λ/κ², re-derived), the Ising
+  limit K = κ, the Metropolis sweep, ΔS from the four neighbours.
+- The record and its reproduction: `python tools/phi4_crossing.py --analyse` prints κ_c(8,16) = 0.6772 ± 0.0026 and
+  κ_c(16,32) = 0.6850 ± 0.0081 (jackknife), ± 0.0094 inflated by τ = 1792, drift +0.0078, as the notes say.
+- Schaich and Loinaz's 10.8 kept in their normalisation, its map "to read".
+
+## The defect: ξ = 1/ln(C(1)/C(2)) is not a correlation length here
+
+`phi4.correlation_length` (engine/tier17c_lattice/phi4.py, line 129) uses the full correlator
+C(r) = ⟨φ_x φ_{x+r}⟩, which on a finite lattice holds the disconnected part ⟨m²⟩. In and near the ordered phase that part
+dominates, C(1)/C(2) → 1 and the "ξ" grows without bound. The record shows it:
+
+| L | κ | C(1) | C(2) | ⟨m²⟩ | ξ by the branch |
+|---|---|---|---|---|---|
+| 8 | 0.76 | 0.8438 | 0.8130 | 0.8124 | 26.93 (on a lattice of 8 sites) |
+| 32 | 0.70 | 0.6646 | 0.6021 | 0.5557 | 10.13 |
+
+A correlation length of 27 on an 8-site torus, the same at 8, 16 and 32 sites, and rising without a peak through the
+crossing into the ordered phase, all come from ⟨m²⟩, not from the decay of the connected correlator. The true ξ peaks at
+κ_c and is bounded there by L.
+
+Its reading is also inverted. The continuum limit of a lattice theory is taken by tuning κ to κ_c, where ξ/a diverges
+in infinite volume. "At κ_c the criterion ξ/a ≥ 10 fails" and "a finer lattice does not raise ξ/a at fixed κ" are both
+artefacts of the estimator. On a lattice of side L near κ_c, ξ is limited by L. At the crossing the binding limit is
+finite size (ξ ~ L), not the spacing.
+
+## Exact instructions for the next attempt
+
+1. Replace the estimator with the second-moment correlation length on the torus:
+   ξ₂ = (1 / (2 sin(π/L))) √(χ / F − 1), with χ = V⟨m²⟩ (m the mean of φ) and F = ⟨|φ̃(2π/L, 0)|²⟩ / V. Average F over
+   the two axes. (Cite a source you have read that gives this formula, with its page. Until one is read, list it in
+   docs/sources/TO_READ.md as "to read" and give no citation.) In the symmetric phase, the alternative is the
+   connected zero-momentum time-slice correlator fitted to a cosh.
+2. Record F (or the slice sums) in `run_chain` and `reduce_run`, rerun `tools/phi4_crossing.py` (the code hash changes, so
+   the record and the bit-for-bit check are rewritten), and report ξ₂/L at each κ and size. At the crossing, ξ₂/L should
+   be about the same for L = 16 and 32 (that is the crossing's own meaning).
+3. Rewrite A17c.3. The continuum passage is reached by κ → κ_c, with ξ/a ≥ 10 the criterion for the O(a²) error, read
+   where ξ is finite and below L/4 (the symmetric phase short of κ_c). At the crossing itself the limit is finite size,
+   carried by the drift. Change `continuum_check`'s callers and the test
+   `test_the_continuum_criterion_is_a_ratio_of_the_correlation_length_to_the_spacing` with it.
+4. Rewrite the notes' "The continuum passage" section (docs/tier_notes/tier17c.md), the explainer
+   `PHI4_CORRELATION_LENGTH.md` (its "What it shows", including the 40-site claim), the evidence rows of
+   `simulation/presets/tier17c_phi4.py::_correlation_evidence`, and line 23 of `PHI4_CRITICAL_COUPLING.md`, from the new
+   readings. Drop "the breakdown of the lattice description at this coupling".
+5. Keep the crossing, the inflation and the drift-as-model-error unchanged. Keep the ids A17c.2 and A17c.3. s20's
+   ids are renumbered to A17c.4 onward on its merge, so the ids stay free.
+
+The brief's premise ("ξ/a ≈ 6.8 at the crossing fails the criterion of 10") came from this estimator and is withdrawn.
