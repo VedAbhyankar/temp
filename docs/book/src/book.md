@@ -88,6 +88,7 @@ Clocks that run at different rates at different heights, orbits that turn, light
 - Chapter 26. Orbits in curved spacetime
 - Chapter 27. Light past the Sun
 - Chapter 28. Gravitational waves
+- Interlude F. Curvature
 
 ## Part XI. Continua
 
