@@ -86,6 +86,9 @@ restructuring, the way a failing scenario opens a tier:
 - the CMB's angular power spectrum (the Boltzmann hierarchy);
 - relativity's numerical evolution beyond spherical symmetry;
 - a three-dimensional scene running live at sixty frames a second.
+- a cylinder's drag in the channel at a blockage of 1/32 or less, on sixteen places per diameter (phase A slice 25,
+  tier 13a.5): about an hour a run in pure Python, and the one case that tests Lamb's formula, since at the
+  blockages that run in minutes the walls dominate (the ratio to Lamb's unbounded value is 7 at 1/4).
 
 ## Phase R: the restructuring
 
