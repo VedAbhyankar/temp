@@ -219,3 +219,25 @@ data. The leading order's 0.165 s near the printed 0.2 s sets the scale and show
 
 The preset GW150914_CHIRP runs the binary's orbit at 35 Hz and sets the sweep's figures beside the printed rise:
 [GW150914's chirp: the signal from 35 Hz to coalescence](preset:GW150914_CHIRP).
+
+## Slice 23: the 1PN frequency track and the leading-order waveform
+
+Source: Blanchet, Living Rev. Relativ. 17, 2 (2014), arXiv:1310.1528. The energy flux, from the paragraph "At long last,
+adding all pieces together", is F = (32/5) nu^2 x^5 [1 + (-1247/336 - 35 nu/12) x + 4 pi x^(3/2)]. The circular-orbit
+energy after eq. (373), Sect. 3.2.5, is E = -(mu c^2 gamma/2)[1 + (-7/4 + nu/4) gamma], and Kepler's law gives
+x = gamma[1 + (-1 + nu/3) gamma]; together E = -(mu c^2 x/2)[1 - (3/4 + nu/12) x]. Then dx/dt = -F/(dE/dx) gives
+df/dt = leading x [1 - (743/336 + 11 nu/4) x + 4 pi x^(3/2)]. The exact-fraction check is in
+tests/test_tier15d_waveform.py. The sign of the 1PN term is minus, the tail plus.
+
+The code is engine/tier15d_waves/waveform.py. The limits follow A15d.3's criterion on the time to coalescence: each
+omitted term at most 10 % of the kept terms. The leading order holds to x = 0.0259 (3.8 Hz for GW150914's total mass).
+The 1PN order holds to its tail's 10 % limit, 5.09 Hz for GW150914. The 1.5PN order's 10 % limit needs its omitted 2PN
+term, which the code does not hold; it is refused from 6.43 Hz, where the tail's size in τ reaches the 1PN term's and the
+series stops decreasing (docs/DATA.md). The explainer GW150914_TRACK gives the numbers: at 35 Hz the 1PN term is -0.329 and the
+tail +0.482; at 150 Hz -0.868 and +2.067. The post-Newtonian series cannot describe GW150914's detected band: every order
+is refused above 6.43 Hz, and the band needs the full theory (numerical relativity, Phase B).
+
+GW170817 (source frame, total 2.74 solar masses and component range 1.17 to 1.60 from the abstract of arXiv:1710.05832,
+read through its abstract only) holds to 98 Hz at leading order and 131 Hz at 1PN, and the 1.5PN order is refused from 165 to 168 Hz. The total's
+printed uncertainty, +0.04 and −0.01 solar masses, moves the limits by −1.4 % to +0.4 %. Its redshift correction is
+to read.

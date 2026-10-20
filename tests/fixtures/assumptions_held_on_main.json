@@ -3408,6 +3408,12 @@
 "The leading-order chirp: the quadrupole sweep, while v/c is small"
 ],
 [
+"A15d.4",
+"15d",
+"engine",
+"The 1PN frequency track and its waveform, refused past each order's limit (A15d.3's 10 % criterion)"
+],
+[
 "A16a.1",
 "16a",
 "engine",
@@ -3474,6 +3480,30 @@
 "Equilibrium sampling of finite lattices, with Metropolis detailed balance"
 ],
 [
+"A17c.2",
+"17c",
+"engine",
+"U(1) links are angles, and Wilson's action is gauge invariant to rounding"
+],
+[
+"A17c.3",
+"17c",
+"engine",
+"The mean plaquette of a finite torus is the exact form, and I_1/I_0 is its limit"
+],
+[
+"A17c.4",
+"17c",
+"engine",
+"Bessel functions by their power series, cut with a bounded tail"
+],
+[
+"A17c.5",
+"17c",
+"engine",
+"The lattice spacing to zero: the infinite-lattice plaquette at large beta"
+],
+[
 "A17d.1",
 "17d",
 "engine",
@@ -3496,6 +3526,24 @@
 "17d",
 "engine",
 "The inputs: Daya Bay's rate-only sin²2θ₁₃ in a three-neutrino framework, and vacuum propagation"
+],
+[
+"A17d.11",
+"17d",
+"engine",
+"The CKM matrix is unitary at tree level: the standard parametrisation as an operator, its first row against unity"
+],
+[
+"A17d.12",
+"17d",
+"engine",
+"The baryon octet's Gell-Mann–Okubo relation holds to first order in SU(3) breaking, its residual and model error labelled"
+],
+[
+"A17d.13",
+"17d",
+"engine",
+"One-loop α_s through the quark thresholds at the MS-bar masses, with the two-loop difference as its model error"
 ],
 [
 "A18.1",

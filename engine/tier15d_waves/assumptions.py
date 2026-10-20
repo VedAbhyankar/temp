@@ -64,6 +64,28 @@ ASSUMPTIONS = (
             "tests/test_tier15d_chirp.py::test_a_non_positive_chirp_mass_or_frequency_is_refused",
         ],
     ),
+    Assumption(
+        "A15d.4",
+        "The 1PN frequency track and its waveform, refused past each order's limit (A15d.3's 10 % criterion)",
+        "The frequency derivative carries its 1PN term −(743/336 + 11η/4) x and its 1.5PN tail +4π x^(3/2) "
+        "(Blanchet 2014, from the energy flux and binding energy); the terms' sizes are their model errors. The "
+        "strain is the leading-order quadrupole amplitude with the phase integrated along the track. A track or sweep "
+        "is refused past its limit, where each omitted term is at most 10 % of the kept terms (A15d.3's criterion on "
+        "the time to coalescence): x ≤ 0.0259 for the leading order (3.8 Hz at GW150914), the 1PN order's tail to "
+        "5.09 Hz; the 1.5PN order, whose 10 % limit needs the 2PN term, is refused where the series of the time "
+        "stops decreasing, the tail's size reaching the 1PN term's (6.43 Hz at GW150914). A non-positive mass or frequency "
+        "is refused.",
+        [
+            f"{_PKG}.waveform.sweep_rate",
+            f"{_PKG}.waveform.pn_terms",
+            f"{_PKG}.waveform.strain_track",
+        ],
+        [
+            "tests/test_tier15d_waveform.py::test_the_sweep_is_refused_above_each_orders_limit",
+            "tests/test_tier15d_waveform.py::test_a_strain_track_from_35_hz_is_refused_at_every_order",
+            "tests/test_tier15d_waveform.py::test_a_track_starting_above_its_refusal_frequency_is_refused",
+        ],
+    ),
 )
 
 TIER = "15d"  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
