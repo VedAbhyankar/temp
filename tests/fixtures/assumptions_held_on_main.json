@@ -3360,6 +3360,30 @@
 "Equilibrium sampling of finite lattices, with Metropolis detailed balance"
 ],
 [
+"A17c.2",
+"17c",
+"engine",
+"U(1) links are angles, and Wilson's action is gauge invariant to rounding"
+],
+[
+"A17c.3",
+"17c",
+"engine",
+"The mean plaquette of a finite torus is the exact form, and I_1/I_0 is its limit"
+],
+[
+"A17c.4",
+"17c",
+"engine",
+"Bessel functions by their power series, cut with a bounded tail"
+],
+[
+"A17c.5",
+"17c",
+"engine",
+"The lattice spacing to zero: the infinite-lattice plaquette at large beta"
+],
+[
 "A17d.1",
 "17d",
 "engine",
