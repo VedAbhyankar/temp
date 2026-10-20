@@ -66,12 +66,14 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A15d.4",
-        "The 1PN frequency track and its leading-order waveform, refused above x = 0.2",
+        "The 1PN frequency track and its waveform, refused past each order's limit (A15d.3's 10 % criterion)",
         "The frequency derivative carries its 1PN term −(743/336 + 11η/4) x and its 1.5PN tail +4π x^(3/2) "
         "(Blanchet 2014, from the energy flux and binding energy); the terms' sizes are their model errors. The "
         "strain is the leading-order quadrupole amplitude with the phase integrated along the track. A track or sweep "
-        "is refused where x = (π T_⊙ M f)^(2/3) exceeds 0.2, the owner's value for slice 23, which has no source; the 1PN "
-        "term there is about 58 % of the leading term at GW150914's η. A non-positive mass or frequency is refused.",
+        "is refused past its limit, where each omitted term is at most 10 % of the kept terms (A15d.3's criterion on "
+        "the time to coalescence): x ≤ 0.0259 for the leading order (3.8 Hz at GW150914), the 1PN order's tail to "
+        "5.09 Hz; the 1.5PN order has no limit until the 2PN term is in the code. A non-positive mass or frequency "
+        "is refused.",
         [
             f"{_PKG}.waveform.sweep_rate",
             f"{_PKG}.waveform.pn_terms",

@@ -30,3 +30,17 @@ def uniform_field_model_error(span, planet):
         raise ValueError(f"a span {span} reaches the planet's radius {radius}: refused (A0.14)")
     return 2.0 * surface_pull(planet) * span / radius
 
+
+def turning_model_error(distance, planet):
+    """g_R d / R, the first omitted term of the pull's turning over a horizontal distance d (m)
+    along the surface of `planet`: across the path the true pull turns by d / R from the
+    uniform field's constant direction, so the field misses it by g_R sin(d / R), first order
+    g_R d / R, a Quantity in m/s^2 with its range from the planet's G M and radius (A0.14, A0.15)."""
+    if distance.lower < 0.0 or distance.upper < 0.0:
+        raise ValueError(f"a horizontal distance is not negative: {distance} (A0.14)")
+    radius = PLANETS[planet][1] if planet in PLANETS else None
+    if radius is None:
+        raise ValueError(f"no planet {planet!r} in the record (A0.14)")
+    if distance.upper >= radius.lower:
+        raise ValueError(f"a distance {distance} reaches the planet's radius {radius}: refused (A0.14)")
+    return surface_pull(planet) * distance / radius

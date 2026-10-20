@@ -128,6 +128,12 @@ def gw150914_evidence(scene):
     return [("Tier 15d: the leading order's time from 35 Hz to coalescence", tau, PRINTED_RISE)]
 
 
+def gw150914_track(scene):
+    """GW150914's binary at 35 Hz, as gw150914_chirp: the frequency track's orders and their bands are read by
+    waveform.py's order_limit_frequency and sweep_rate, and shown in the explainer (A15d.4)."""
+    gw150914_chirp(scene)
+
+
 TIER15D_PRESETS = [
     _preset(
         "HULSE_TAYLOR_DECAY",
@@ -147,5 +153,14 @@ TIER15D_PRESETS = [
         gw150914_chirp,
         focus="Primary",
         evidence=gw150914_evidence,
+    ),
+    _preset(
+        "GW150914_TRACK",
+        "GW150914's frequency track: leading, 1PN and 1.5PN, and where each holds",
+        "The same binary at 35 Hz of gravitational waves. The frequency track through 1.5PN, each order's band of "
+        "validity by A15d.3's 10 % criterion: the leading order holds to 3.8 Hz and the 1PN order to 5.1 Hz, so the "
+        "detected band from 35 to 150 Hz lies beyond the post-Newtonian expansion.",
+        gw150914_track,
+        focus="Primary",
     ),
 ]
