@@ -44,3 +44,7 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A13a.3.3 | 13 | engine | The steady profile of the one-dimensional scheme is a discrete parabola, second order from the continuum one | - |
 | A13a.3.4 | 13 | engine | The explicit steps are bounded by the diffusion number and the advection number, with a safety factor | - |
 | A13a.4.1 | 13 | engine | The strong blast: a point release whose shock is far stronger than the gas's pressure | - |
+| A13a.5.1 | 13 | engine | A solid cylinder is a staircase of masked cells, with no slip at its surface by ghost cells | - |
+| A13a.5.2 | 13 | engine | The drag is the momentum balance on a control box around the cylinder, with C_D = F / (1/2 U^2 D) | - |
+| A13a.5.3 | 13 | engine | Lamb's formula gives the drag of a cylinder in an unbounded flow at low Reynolds number, with gamma computed | - |
+| A13a.5.4 | 13 | engine | A step past the cylinder is refused above the explicit diffusion bound h^2 / (4 nu) | - |

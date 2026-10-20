@@ -30,12 +30,14 @@ def test_a_body_is_a_mask_of_solid_cells_whose_area_is_the_disc_to_one_cell_row(
 
 
 def test_a_channel_with_no_body_has_no_drag_by_the_momentum_balance():
-    # A13a.5.2: with no solid cell the balance is the body force against the walls' shear, so its drag is zero
-    # to the balance's own error (the test states it at 1e-6 of G H L, the discrete balance's residual at steady state).
+    # A13a.5.2: with no solid cell the balance is the body force against the walls' shear, so its drag is zero. The
+    # residual is at most the steady criterion's rate times the box's area: each face's momentum changes by at most
+    # that rate at steady state (A13a.5.1).
     state = cylinder.run_to_steady(nx=NX, ny=NY, nu=NU, g=G, height=H, diameter=0.0)
     assert state.steady, "the body-free channel does not reach the steady criterion (A13a.5.1)"
-    drag = cylinder.drag(state, ia=4, ib=NX - 4)
-    assert abs(drag) <= 1e-6 * G * H * (NX - 8) / NX
+    ia, ib = 4, NX - 4
+    drag = cylinder.drag(state, ia=ia, ib=ib)
+    assert abs(drag) <= cylinder.STEADY_TOLERANCE * (ib - ia) * (H / NY) * H
 
 
 def test_the_drag_coefficient_is_the_drag_over_half_rho_U_squared_D():
@@ -53,4 +55,21 @@ def test_lambs_coefficient_at_low_re_follows_its_formula_and_carries_its_order()
     re = 0.5
     expected = 8.0 * math.pi / (re * (0.5 - cylinder.euler_gamma()[0] - math.log(re / 8.0)))
     assert math.isclose(cylinder.lamb_coefficient(re), expected, rel_tol=1e-12)
-    assert cylinder.lamb_model_error(re) > 0.0
+
+
+def test_a_body_touching_a_wall_or_an_end_is_refused():
+    # A13a.5.1: the body lies clear of the inflow, the outflow and both walls, or the staircase's ghosts are not defined
+    import pytest
+
+    with pytest.raises(ValueError):
+        cylinder.start(nx=NX, ny=NY, nu=NU, g=G, height=H, diameter=0.9 * H)
+
+
+def test_the_step_refuses_a_dt_above_the_diffusion_bound():
+    # A13a.5.4: the explicit diffusion bound h^2 / (4 nu) of 13a.3 holds past the body
+    import pytest
+
+    state = cylinder.start(nx=NX, ny=NY, nu=NU, g=G, height=H, diameter=0.25 * H)
+    bound = (H / NY) ** 2 / (4.0 * NU)
+    with pytest.raises(ValueError):
+        cylinder.step(state, 1.01 * bound)

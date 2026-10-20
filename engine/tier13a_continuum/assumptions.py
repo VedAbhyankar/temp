@@ -16,6 +16,8 @@ _CAV = "engine.tier13a_continuum.cavity"
 _CAV_TESTS = "tests/test_tier13a_cavity.py::"
 _CHAN = "engine.tier13a_continuum.channel"  # Re-opening of Tier 13a, 2026-10-19: the channel's open ends (13a.3)
 _CHAN_TESTS = "tests/test_tier13a_channel.py::"
+_CYL = "engine.tier13a_continuum.cylinder"
+_CYL_TESTS = "tests/test_tier13a_cylinder.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -254,6 +256,80 @@ ASSUMPTIONS = (
         ["engine.tier13a_continuum.blast.exponent", "engine.tier13a_continuum.blast.scale"],
         ["tests/test_tier13a_blast.py::test_the_strong_blasts_exponent_is_two_over_d_plus_two",
          "tests/test_tier13a_blast.py::test_the_scale_has_the_units_of_a_length_and_grows_as_the_exponent_says"],  # fmt: skip
+    ),
+    Assumption(
+        "A13a.5.1",
+        "A solid cylinder is a staircase of masked cells, with no slip at its surface by ghost cells",
+        "The body is the set of cells whose centre lies inside the disc of diameter D (solid_mask); a face touching a solid "
+        "cell is blocked, its normal velocity zero, and the pressure solve takes the Neumann condition across it. A tangential "
+        "neighbour across a solid or wall boundary takes the ghost -u, so the velocity there is zero half a place away. The "
+        "staircase's diameter error 2 sqrt(A / pi) / D - 1 is computed (staircase_diameter_error) and carried as a labelled "
+        "estimate of the body's geometry, first order in h. The steady criterion is a largest face-velocity rate of at most "
+        "1e-4 m/s^2 at G = 1 m/s^2. A body that reaches the inflow, the outflow or a wall is refused.",
+        [
+            f"{_CYL}.solid_mask",
+            f"{_CYL}.staircase_diameter_error",
+            f"{_CYL}._faces",
+            f"{_CYL}._u_wall",
+            f"{_CYL}._v_wall",
+            f"{_CYL}.start",
+            f"{_CYL}.run_to_steady",
+        ],
+        [
+            f"{_CYL_TESTS}test_a_body_is_a_mask_of_solid_cells_whose_area_is_the_disc_to_one_cell_row",
+            f"{_CYL_TESTS}test_a_channel_with_no_body_has_no_drag_by_the_momentum_balance",
+            f"{_CYL_TESTS}test_a_body_touching_a_wall_or_an_end_is_refused",
+        ],
+    ),
+    Assumption(
+        "A13a.5.2",
+        "The drag is the momentum balance on a control box around the cylinder, with C_D = F / (1/2 U^2 D)",
+        "The force the fluid exerts on the body, per unit density, is the body force on the fluid in the box of columns ia to "
+        "ib, less the momentum flux and the normal stress through its two planes and the shear through its two walls (the "
+        "surface of the body is not used: the staircase is coarse there). It is exact for the discrete steady state up to the "
+        "steady criterion's rate times the box's area, and it does not depend on the planes' places to the tested digit "
+        "(at four places per diameter and blockage 1/4, the two plane pairs agree to 0.8 per cent at Re 0.5 and 1). The coefficient "
+        "C_D = F / (1/2 U^2 D) per unit length takes U = G H^2 / (12 nu), the undisturbed channel's mean speed, which is "
+        "the free-stream speed of Lamb's formula only in the limit of a wide channel: the walls' blockage D / H is the model "
+        "error of the comparison, and no code corrects it.",
+        [
+            f"{_CYL}.drag",
+            f"{_CYL}.drag_coefficient",
+            f"{_CYL}.undisturbed_mean_speed",
+            f"{_CYL}.reynolds",
+        ],
+        [
+            f"{_CYL_TESTS}test_a_channel_with_no_body_has_no_drag_by_the_momentum_balance",
+            f"{_CYL_TESTS}test_the_drag_coefficient_is_the_drag_over_half_rho_U_squared_D",
+        ],
+    ),
+    Assumption(
+        "A13a.5.3",
+        "Lamb's formula gives the drag of a cylinder in an unbounded flow at low Reynolds number, with gamma computed",
+        "C_D = 8 pi / (Re (1/2 - gamma - ln(Re / 8))), Re = U D / nu, is the leading-order drag per unit length of a cylinder "
+        "in an unbounded uniform flow, from the logarithmic stream function that Stokes's paradox forces (no Stokes law exists "
+        "in two dimensions, Lamb 1932; the paradox's statement is read from Wikipedia's Stokes's paradox, which cites Lamb 1945, "
+        "pp. 602 to 604). gamma is Euler's constant from the Brent-McMillan series at n = 1000, error below 1e-14. The formula "
+        "is positive only below 8 exp(1/2 - gamma), about 7.4, and lamb_coefficient refuses above it. Its omitted order is not "
+        "stated here: the next term of its expansion is to read (Proudman and Pearson 1957), and the comparison carries the "
+        "walls' blockage instead.",
+        [
+            f"{_CYL}.euler_gamma",
+            f"{_CYL}.lamb_coefficient",
+            f"{_CYL}.lamb_limit",
+        ],
+        [
+            f"{_CYL_TESTS}test_euler_gamma_is_computed_to_the_error_its_series_states",
+            f"{_CYL_TESTS}test_lambs_coefficient_at_low_re_follows_its_formula_and_carries_its_order",
+        ],
+    ),
+    Assumption(
+        "A13a.5.4",
+        "A step past the cylinder is refused above the explicit diffusion bound h^2 / (4 nu)",
+        "The body's step is the channel's projection (13a.3, A13a.3.4) with the masked faces. It is refused above h^2 / (4 nu), "
+        "in step's own check on its line; the advection bound is kept by the safety factor of stable_time_step, as in 13a.3.",
+        [f"{_CYL}.step", f"{_CYL}._predict", f"{_CYL}._correct", f"{_CYL}._poisson"],
+        [f"{_CYL_TESTS}test_the_step_refuses_a_dt_above_the_diffusion_bound"],
     ),
 )
 
