@@ -216,3 +216,6 @@ Taken by the rear lane in the window's order, each a sprint of its own:
   forward as a plain range and grows from 9.3 m at 60 s to 1e6 m after 25 steps, the wrapping effect. The orbit
   needs the enclosure Tier 5 uses for its orbits (Lohner's method, `tier5_lohner_audit.md`) before a day-long run
   can carry its range.
+- tests/test_tier1_families.py fails on main: docs/tier_notes/tier1.md names CANNON_RANGE_TABLE, and no such preset
+  exists. Build the preset the notes describe, or correct the notes to the preset that shows it (the review of P12,
+  2026-10-20).
