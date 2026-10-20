@@ -8,7 +8,7 @@ Physics (rev. May 2026) and (2024); CDF Collaboration, Science 376, 170 (2022). 
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
-from engine.tier17d_standard_model.constants import GEV
+from engine.tier17d_standard_model.constants import ALPHA_S_Z_SIGMA_TEXT, ALPHA_S_Z_TEXT, GEV
 from simulation.data import Dataset, Measurement, Source
 
 MEV = GEV * 0.001  # one mega-electronvolt, in joules, from the exact GeV of constants.py
@@ -33,6 +33,11 @@ PDG_2024 = Source(
     "Particle Data Group, Review of Particle Physics (2024), Electroweak model, section 10.2",
     "α̂(5)(M_Z)⁻¹ = 127.930 ± 0.008 (MS-bar)",
     "https://pdg.lbl.gov/2024/reviews/rpp2024-rev-standard-model.pdf",
+)
+QCD_2024 = Source(
+    "Particle Data Group, Review of Particle Physics (2024), QCD review (revised August 2023), section 9.4.8",
+    "α_s(m_Z²) = 0.1180 ± 0.0009, the world average as printed (read from the review's PDF)",
+    "https://pdg.lbl.gov/2024/reviews/rpp2024-rev-qcd.pdf",
 )
 CDF = Source(
     "CDF Collaboration, 'High-precision measurement of the W boson mass with the CDF II detector', "
@@ -74,7 +79,8 @@ ELECTROWEAK = Dataset(
         _gev("W mass, CDF 2022", "80.4335", "0.0094", CDF),
         _plain("sin2 theta eff", "0.23153", "0.00016", LEP, "the effective leptonic angle, eq. (7.11)"),
         _plain("inverse alpha at m_Z", "127.930", "0.008", PDG_2024, "α(m_Z)⁻¹, MS-bar, PDG 2024"),
-        _plain("alpha_s at m_Z", "0.1177", "0.0009", PDG_2026, "α_s(m_Z), eq. (10.41)"),
+        _plain("alpha_s at m_Z", ALPHA_S_Z_TEXT, ALPHA_S_Z_SIGMA_TEXT, QCD_2024,
+               "α_s(m_Z²), section 9.4.8: the record constants.py reads"),  # fmt: skip
         _plain("Fermi constant, GeV^-2", "1.1663785e-5", "0.0000006e-5", PDG_2026, "G_F, eq. (10.24)"),
         _gev("Z mass", "91.1876", "0.0021", PDG_2026, "m_Z c², eq. (10.28), the LEP 1 combination"),
         _plain("sin2 theta, on-shell", "0.22342", "0.00009", PDG_2026, "1 - m_W²/m_Z², Table 10.2"),
