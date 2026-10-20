@@ -21,7 +21,7 @@ The Scene has no view of the scalar yet, so this world is the figures alone. The
 
 ### What it shows
 
-The line's decay length grows with κ, while the tree-level mass rises with it: the two move in opposite directions, so the tree level does not describe the line. The plaquette channel's connected correlators, at distances one to four, are flat at the offset of order 1/V that the exact plaquette sum imposes on the torus. A rate is fitted to them only where the fit has a minimum inside its grid, and at κ = 0.5 the fit returns 0.31 ± 0.08 from data that do not decay. No plaquette-channel mass is claimed.
+The line's decay length grows with κ, while the tree-level length √(β/κ) falls: the two move in opposite directions, so the tree level does not describe the line. The plaquette channel's connected correlators, at distances one to four, are flat at an offset of order −var/V: each sample's mean is subtracted, so the connected correlator summed over every displacement on the torus is zero. The plaquette cos P is even under charge conjugation and the photon's field strength is odd, so this channel is not the photon's. A rate is fitted to them only where the fit has a minimum inside its grid, and at κ = 0.5 the fit returns 0.31 ± 0.08 from data that do not decay. No plaquette-channel mass is claimed.
 
 ### Try
 

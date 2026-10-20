@@ -271,7 +271,7 @@ The ensemble is tested by the single-flip chain alone. At $\kappa = 1.5$ on the 
 | single flips only (the ensemble's test) | $-0.0008$ | $0.0092$ | $0.6941 \pm 0.0016$ |
 | orbit moves (zero by construction) | $+0.0008$ | $0.0012$ | $0.6971 \pm 0.0016$ |
 
-The single-flip chain agrees with zero within its error. A separate single-flip run on a 4 by 4 torus at $\kappa = 1.5$ gave $-0.0044 \pm 0.0065$. The orbit-move row is a gauge transformation applied after every sweep, so its zero is not a result. The gauge-invariant hop, about 0.69, is the same in both chains within their errors.
+The single-flip chain agrees with zero within its error. A separate single-flip run on a 4 by 4 torus at $\kappa = 1.5$ gave $-0.0044 \pm 0.0065$. The orbit-move row is a gauge transformation applied after every sweep, so its zero is not a result. The gauge-invariant hop, about 0.69, differs between the chains by 0.0030, 1.3 combined standard errors.
 
 The unitary gauge, $\varphi_x = 0$ everywhere, is a gauge fixing. In it $\operatorname{Re}\phi_x = 1$, and the action is the same; a gauge-variant value in that gauge is not a physical result.
 
@@ -312,9 +312,9 @@ The kappa sweep at $\beta = 1$ on the 8 by 8 torus (orbit moves on: the observab
 | 2.0 | 4.556 | 0.041 | 1.414 |
 | 3.0 | 7.204 | 0.049 | 1.732 |
 
-The line's decay length grows with $\kappa$, while the tree-level mass rises with it: the two trends are opposite, and the tree level is a different quantity from the line's. The fits assume the pure exponential, and their errors do not include the covariance between distances.
+The line's decay length grows with $\kappa$, while the tree-level length $1/(m_\gamma a) = \sqrt{\beta/\kappa}$ falls: the two trends are opposite, and the tree level is a different quantity from the line's. The fits assume the pure exponential, and their errors do not include the covariance between distances.
 
-The connected correlators of the plaquette $\cos P(x)$ and of the hop, at distances 1 to 4, are flat. Their values lie between $-0.008$ and $+0.003$, the scale of $1/V$: the plaquette sum telescopes to zero exactly on the torus (u1_lattice's form), which forces a finite-volume offset in every connected plaquette correlator. The record's plaquette cosh fit (A17c.11) is refused at $\kappa \geq 1$, since its minimum lies at the edge of the mass grid. At $\kappa = 0.5$ it returns $0.31 \pm 0.08$, a rate read from values that do not decay in the data. No photon mass and no plaquette-channel rate is claimed. The 8 by 8 torus does not resolve a decay of the plaquette channel at $\beta = 1$.
+The connected correlators of the plaquette $\cos P(x)$ and of the hop, at distances 1 to 4, are flat. Their values lie between $-0.008$ and $+0.003$, the scale of $1/V$. Each sample's mean is subtracted before averaging, so the sum of a connected correlator over every displacement on the torus is zero exactly, and every distance carries an offset of order $-\operatorname{var}/V$ (the variance of $\cos P$ over $V - 1 = 63$; without the scalar at $\beta = 1$ the variance is $(1 + I_2(1)/I_0(1))/2 - (I_1(1)/I_0(1))^2 = 0.354$, so the offset is $-0.0056$). The plaquette $\cos P$ is even under charge conjugation ($\theta \to -\theta$, $\varphi \to -\varphi$, so $P \to -P$), while the photon's field strength, $\sin P$ at leading order, is odd: this channel is not the photon's, and a photon correlator would use $\sin P$ or the plaquette angle summed over a time slice. The record's plaquette cosh fit (A17c.11) is refused at $\kappa \geq 1$, since its minimum lies at the edge of the mass grid. At $\kappa = 0.5$ it returns $0.31 \pm 0.08$, a rate read from values that do not decay in the data. No photon mass and no plaquette-channel rate is claimed. The 8 by 8 torus does not resolve a decay of the plaquette channel at $\beta = 1$.
 
 ### The passage to zero spacing (A17c.12)
 
@@ -322,7 +322,7 @@ The passage $a \to 0$ at fixed physical length is named, and its criterion is wr
 
 ### The saved record
 
-`tools/higgs_runs.py` writes `simulation/presets/runs/HIGGS_LINE_AND_PLAQUETTE.json` with the SHA-256 of the code it depends on (higgs.py, u1_lattice.py, bessel.py, montecarlo.py and the tool itself). The record's code hash is `3bb87f673576b4e36926186535140971cf0b9d7caf33a6b295932ab4d20f836f`. A slow test (`tests/test_tier17c_higgs_runs.py`) reruns the record's check chain, a 4 by 4 torus at $\beta = 1$ and $\kappa = 1$, bit for bit, and fails if the hash no longer matches. `python tools/higgs_runs.py --analyse` prints the tables from the record, and a full run takes about ten minutes.
+`tools/higgs_runs.py` writes `simulation/presets/runs/HIGGS_LINE_AND_PLAQUETTE.json` with the SHA-256 of the code it depends on (higgs.py, u1_lattice.py, bessel.py, montecarlo.py and the tool itself). The record's code hash is `f69d6cb13ab3df66084750663d9521188cb97141a1e3330ab1e5409adc7bd51d`. A slow test (`tests/test_tier17c_higgs_runs.py`) reruns the record's check chain, a 4 by 4 torus at $\beta = 1$ and $\kappa = 1$, bit for bit, and fails if the hash no longer matches. `python tools/higgs_runs.py --analyse` prints the tables from the record, and a full run takes about ten minutes.
 
 ### Literature for this slice
 
@@ -334,7 +334,7 @@ The passage $a \to 0$ at fixed physical length is named, and its criterion is wr
 ### Limits
 
 - The London limit only: the modulus is frozen at 1, and no radial mode is sampled.
-- Two dimensions, one torus: the 8 by 8 torus is the only size of the sweep, and the side criterion of A17c.12 holds on it only for correlation lengths of 2 sites or less. No continuum or thermodynamic limit is run.
+- Two dimensions, one torus: the 8 by 8 torus is the only size of the sweep, and the side criterion of A17c.12 holds on it only for correlation lengths of 2 sites or less, below the 3 sites of the other, so the two cannot hold together on a side under 12. No continuum or thermodynamic limit is run.
 - The line's decay length is a rate of the line and no photon's length; the tree-level mass is a leading order whose model error is not computed.
 - The plaquette channel's connected correlators are at the $1/V$ offset at every $\kappa$ measured, so no plaquette-channel mass is resolved.
 - The instantons, the integer topological charge of u1_lattice, are present in the samples and are not separated.

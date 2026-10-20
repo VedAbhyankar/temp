@@ -186,7 +186,10 @@ ASSUMPTIONS = (
         "the covariance between distances is not used and the pure exponential form is assumed. At beta = 0 it is "
         "exactly (I_1(kappa)/I_0(kappa))^r, which the chain is checked against. (ii) The connected correlators of the "
         "plaquette and of the hop on the torus are read as A cosh(m (r - L/2)) by weighted least squares over a grid of "
-        "m, with m a rate of the plaquette channel whose identity with the photon's mass is open. (iii) The tree-level "
+        "m, with m a rate of the plaquette channel. cos P is even under charge conjugation (theta -> -theta, phi -> "
+        "-phi), and the photon's field strength, sin P at leading order, is odd, so this channel is not the photon's; "
+        "the per-sample mean subtraction makes the sum of a connected correlator over every displacement on the torus "
+        "zero, an offset of order -var/V at every distance. (iii) The tree-level "
         "m a = sqrt(kappa/beta) is a leading order: its loop corrections are its model error, computed nowhere here. On a finite "
         "torus in two dimensions no transition is shown, and the instantons of the topological charge are not separated.",
         [

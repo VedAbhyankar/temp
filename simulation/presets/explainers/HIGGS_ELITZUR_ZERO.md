@@ -17,7 +17,7 @@ The gauge-invariant link, Re(φ* U φ), is 0.6941 ± 0.0016 with single flips an
 
 ### What it shows
 
-With single flips the zero holds within one standard error, which is the ensemble's test. The gauge-invariant link is not zero: it is the measurable object of the model, and both chains give the same value within their errors.
+With single flips the zero holds within one standard error, which is the ensemble's test. The gauge-invariant link is not zero: it is the measurable object of the model, and the two chains differ by 0.0030, 1.3 combined standard errors.
 
 ### Try
 

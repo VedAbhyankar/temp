@@ -636,4 +636,5 @@ Cited in `engine/tier17c_lattice/higgs.py` and in its assumptions, none of them 
 |---|---|---|---|
 | — | The phase diagram of the lattice Higgs model, the gauge-Higgs regimes, and whether they are separated by transitions | E. Fradkin and S. H. Shenker, *Phys. Rev. D* 19, 3682 (1979) | to read |
 | — | Elitzur's theorem: a local gauge symmetry cannot break spontaneously on the lattice; the gauge-variant one-point function is zero | S. Elitzur, *Phys. Rev. D* 12, 3978 (1975) | to read |
+| — | The two-dimensional gauge field with massless fermions and its mass e/√π, cited by the Higgs slice's notes (tier17c.md) as the next subject | J. Schwinger, *Phys. Rev.* 128, 2425 (1962) | to read |
 | — | The plaquette action β Σ (1 − Re U_P) of the lattice gauge theory | K. G. Wilson, *Phys. Rev. D* 10, 2445 (1974) | to read (named in `u1_lattice.py`, which cites it) |
