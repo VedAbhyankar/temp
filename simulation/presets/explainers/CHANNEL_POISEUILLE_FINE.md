@@ -22,7 +22,7 @@ At t = 1.500 s, after 1536 steps, the fluxes in and out are both 0.16797 m²/s, 
 
 ### What it shows
 
-Halving h three times, from CHANNEL_POISEUILLE_COARSE through CHANNEL_POISEUILLE to here, cuts the difference from the continuum parabola from 6.25 % to 1.56 % to 0.39 %, each time by four. The discrete scheme converges to Poiseuille's parabola at second order, and its flux converges with it. The fluid crossing the outflow balances the inflow at every grid.
+Halving h three times, from CHANNEL_POISEUILLE_COARSE through CHANNEL_POISEUILLE to here, cuts the difference from the continuum parabola from 6.25 % to 1.56 % to 0.39 %, each time by four. The discrete scheme converges to Poiseuille's parabola at second order, and its flux converges with it. The fluid crossing the outflow balances the inflow at every grid. The largest divergence of the faces over the whole run is below 1 × 10⁻⁶ s⁻¹, at the solver's residual.
 
 ### Try
 

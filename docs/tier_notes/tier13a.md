@@ -568,6 +568,28 @@ model, and it is not checked here.
 
 The presets of this tier that the sections above do not link, each a world to run: [Poiseuille flow in a channel with an inflow and an outflow](preset:CHANNEL_POISEUILLE); [The channel on 4 places across](preset:CHANNEL_POISEUILLE_COARSE); [The channel on 16 places across](preset:CHANNEL_POISEUILLE_FINE).
 
+### Re-opening 1 (2026-10-21): the outflow corrector at half a place
+
+Trigger: the cylinder's corrector (13a.5) takes the gradient over half a place, and the channel's took a full place, so
+the faces' divergence at the outflow was phi/h off. Where the pressure is zero (the channel's steady state) the error is
+invisible, so the steady tests of 13a.3 did not show it. The change is one line in `_correct`: the outflow column's
+gradient is (0 - phi)/(h/2), the Dirichlet ghost's own place, with A13a.3.1 and its docstring updated to match.
+
+Measured on the presets, main before the change and the fix after it (the largest divergence over every step of the run
+to 1.5 s, the rate of change of a face velocity at 0.109 s, the steady states):
+
+| Preset | Places across | Largest divergence over the run, main (1/s) | Fixed (1/s) | Rate at 0.109 s, main to fixed (m/s²) |
+|---|---|---|---|---|
+| CHANNEL_POISEUILLE_COARSE | 4 | 0.375 (step 1) | below 1e-6 (every step) | 0.2795 to 0.2701 |
+| CHANNEL_POISEUILLE | 8 | 0.0693 (step 2) | 9.98e-7 | 0.09887 to 0.09822 |
+| CHANNEL_POISEUILLE_FINE | 16 | 0.00919 (step 10) | 9.95e-7 | 0.06088 to 0.06074 |
+
+The steady states do not move: the centre speeds (0.25 m/s), the fluxes in and out (0.1875, 0.171875 and 0.16797 m²/s),
+and the first steady times (0.5, 0.36 and 0.34 s) are those of the table above. The explainers' transient rates are
+re-read from the fixed runs and quoted to the digits printed. The regression test
+`test_the_outflow_divergence_is_at_the_solver_residual_while_the_pressure_is_not_zero` pins the 8-place channel's first
+steps, where main's divergence was 0.069 per second.
+
 ## 13a.5: a solid cylinder in the channel, its drag, and Lamb's formula (phase A slice 25)
 
 Code: `engine/tier13a_continuum/cylinder.py`; assumptions `A13a.5.1` to `A13a.5.7`; tests `tests/test_tier13a_cylinder.py`
@@ -614,9 +636,7 @@ The Dirichlet ghost at the outflow (phi = 0 on the face) is half a place from th
 took the gradient over a full place. The two disagree by phi/h at the outflow column. The divergence there was 0.026 per
 second at Re 5, against a residual of 1e-6. Where the pressure is zero (the channel's steady state), the error is
 invisible, which is why 13a.3's channel tests did not show it. The cylinder's corrector takes the gradient over half a
-place, and the divergence after each step is at the residual (about 1e-6 per second in every run). The channel of 13a.3
-keeps the full-place gradient; its outflow divergence is not at the residual wherever the pressure is nonzero. That is a
-logged re-opening of 13a.3 for its own commit; it is not made here.
+place, and the divergence after each step is at the residual (about 1e-6 per second in every run). The channel of 13a.3 kept the full-place gradient until its re-opening (13a.3, Re-opening 1), which took the same half place.
 
 ### The drag, by the momentum balance (A13a.5.2)
 

@@ -86,3 +86,18 @@ def test_the_step_refuses_a_time_step_past_the_explicit_diffusion_bound():
     state = channel.start(nx=NX, ny=NY, nu=NU, g=G, height=H)
     with pytest.raises(ValueError, match="A13a.3.4"):
         channel.step(state, too_long)
+
+
+def test_the_outflow_divergence_is_at_the_solver_residual_while_the_pressure_is_not_zero():
+    # A13a.3.1: the outflow corrector takes the gradient over half a place, the Dirichlet ghost's place (A13a.5.1);
+    # over a full place the 8-place channel's faces had a divergence of 0.069 per second within three steps
+    n, nu, g = 8, 0.5, 1.0
+    nx = 2 * n
+    state = channel.start(nx, n, nu, g)
+    dt = channel.stable_time_step(nx, n, nu, g)
+    worst = 0.0
+    for _ in range(12):
+        state = channel.step(state, dt)
+        worst = max(worst, channel.max_divergence(state))
+    assert any(abs(x) > 0.0 for row in state.phi for x in row)  # the transient: the pressure is not zero
+    assert worst <= 2.0 * channel.PRESSURE_TOLERANCE
