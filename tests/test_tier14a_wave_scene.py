@@ -8,7 +8,10 @@ FFT (M3, A14a.14).
 
 import math
 
+import pytest
+
 from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, decimal
+from engine.tier3_energy.units import JOULE
 from engine.tier4_momentum.units import NEWTON_SECOND
 from engine.tier14a_waves_of_matter.constants import ELECTRON_MASS, HBAR
 from simulation.scene import Scene
@@ -46,3 +49,35 @@ def test_the_packet_reads_its_mean_momentum_through_the_fft_and_its_mean_place_a
     assert abs(reading.spread_place - WIDTH.value) <= 1e-3 * WIDTH.value  # sigma_x of a Gaussian is sigma_0
     assert len(reading.density) == POINTS and len(reading.phase) == POINTS  # the views a sandbox draws
     assert math.isclose(sum(reading.density) * SPACING.value, 1.0, rel_tol=1e-6)  # the density's sum is the norm
+
+
+def test_a_scene_takes_only_the_whole_steps_due_on_its_clock():
+    scene = Scene()
+    scene.add_wave_function("electron", mass=ELECTRON_MASS, origin=ORIGIN, spacing=SPACING, points=POINTS, step=DT)
+    scene.start_packet("electron", centre=decimal("0", METRE), width=WIDTH, momentum=MOMENTUM)
+    scene.set_step_size(decimal(f"{2.5 * DT.value:.6e}", SECOND))  # the scene's step is 2.5 wave steps
+    scene.step()  # 2.5 wave steps due: two whole steps are taken, the half step waits (A14a.13)
+    reading = scene.wave_reading("electron")
+    assert reading.steps == 2
+    assert math.isclose(reading.time, 2 * DT.value, rel_tol=1e-9)
+
+
+def test_a_named_potential_is_refused_unless_its_parameters_are_its_own_and_in_order():
+    scene = Scene()
+    with pytest.raises(ValueError):  # A14a.15: a shape that is not one of the five
+        scene.add_wave_function("a", mass=ELECTRON_MASS, origin=ORIGIN, spacing=SPACING, points=POINTS, step=DT,
+                                shape="cone")
+    with pytest.raises(ValueError):  # A14a.15: the barrier takes low, high and height, and no others
+        scene.add_wave_function("b", mass=ELECTRON_MASS, origin=ORIGIN, spacing=SPACING, points=POINTS, step=DT,
+                                shape="barrier", low=decimal("0", METRE), high=decimal("1e-9", METRE))
+    with pytest.raises(ValueError):  # A14a.15: a barrier whose low edge lies above its high edge
+        scene.add_wave_function("c", mass=ELECTRON_MASS, origin=ORIGIN, spacing=SPACING, points=POINTS, step=DT,
+                                shape="barrier", low=decimal("1e-9", METRE), high=decimal("0", METRE),
+                                height=decimal("1e-19", JOULE))
+    assert scene.systems() == []  # no refused wave function was held
+
+
+def test_the_momentum_view_needs_a_grid_whose_points_are_a_power_of_two():
+    scene = Scene()
+    with pytest.raises(ValueError):  # A14a.12: the radix-2 transform
+        scene.add_wave_function("d", mass=ELECTRON_MASS, origin=ORIGIN, spacing=SPACING, points=60, step=DT)

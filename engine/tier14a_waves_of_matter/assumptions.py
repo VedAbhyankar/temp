@@ -19,6 +19,7 @@ _OPERATORS = "tests/test_tier14a_operators.py::"
 _SOLVE = "tests/test_tier14a_solve.py::"
 _SPECTRUM = "tests/test_tier14a_spectrum.py::"
 _FFT = "tests/test_tier14a_fft.py::"
+_WAVE_SCENE = "tests/test_tier14a_wave_scene.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -175,6 +176,49 @@ ASSUMPTIONS = (
         ],
         [
             f"{_FFT}test_a_transform_of_a_length_that_is_not_a_power_of_two_is_refused_naming_a_14a_12",
+        ],
+    ),
+)
+
+ASSUMPTIONS = ASSUMPTIONS + (
+    Assumption(
+        "A14a.13",
+        "The Scene's wave function steps on the scene's clock, whole steps only",
+        "A wave function in the Scene takes the Crank-Nicolson steps due by the scene's time, each of the step its "
+        "wave was given. A step is taken whole: the scene's time between two steps is the lag the reading shows.",
+        [
+            "simulation.wave_function.WaveFunction.advance_to",
+        ],
+        [
+            f"{_WAVE_SCENE}test_a_scene_takes_only_the_whole_steps_due_on_its_clock",
+            f"{_WAVE_SCENE}test_a_packet_in_the_scene_is_stepped_on_the_clock_and_keeps_its_norm",
+        ],
+    ),
+    Assumption(
+        "A14a.14",
+        "The momentum view is the grid's discrete transform, held below the Nyquist momentum",
+        "The momentum distribution of a wave on a grid of spacing dx is the radix-2 transform of its points: index k is "
+        "the momentum 2 pi hbar k' / (n dx), with k' signed and |p| below pi hbar / dx. Its mean and spread are binary64 "
+        "numbers, a labelled estimate: the float transform's error bound (fft_error_bound) is not yet carried on the reading.",
+        [
+            "simulation.wave_function.momentum_view",
+        ],
+        [
+            f"{_WAVE_SCENE}test_the_packet_reads_its_mean_momentum_through_the_fft_and_its_mean_place_at_the_centre",
+        ],
+    ),
+    Assumption(
+        "A14a.15",
+        "A named potential is sampled at the grid's points, and its edges are refused unless they are in order",
+        "The Scene offers five named potentials: free, box, step, barrier and harmonic, each with its named parameters. "
+        "Each is sampled at the points, so an edge moves by at most half a spacing, carried as the model error of the "
+        "potential. A box or barrier whose low edge lies above its high edge is refused.",
+        [
+            "simulation.wave_function.potential_values",
+            "simulation.wave_function.sampling_error",
+        ],
+        [
+            f"{_WAVE_SCENE}test_a_named_potential_is_refused_unless_its_parameters_are_its_own_and_in_order",
         ],
     ),
 )

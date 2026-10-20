@@ -15,6 +15,9 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A14a.10 | 14a | engine | A spectrum is taken for a Hermitian operator, by exact inertia | - |
 | A14a.11 | 14a | engine | The evolution's exponent is dimensionless | - |
 | A14a.12 | 14a | engine | A transform's length is a power of two | - |
+| A14a.13 | 14a | engine | The Scene's wave function steps on the scene's clock, whole steps only | - |
+| A14a.14 | 14a | engine | The momentum view is the grid's discrete transform, held below the Nyquist momentum | - |
+| A14a.15 | 14a | engine | A named potential is sampled at the grid's points, and its edges are refused unless they are in order | - |
 | A14b.1 | 14b | engine | The electron is non-relativistic | - |
 | A14b.2 | 14b | engine | The proton is a point at the origin, infinitely heavy in the radial solve | - |
 | A14b.3 | 14b | engine | No spin and no fine structure: the Schrodinger levels are the whole of the lines | - |
