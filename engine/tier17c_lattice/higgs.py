@@ -1,5 +1,5 @@
-"""The abelian Higgs model in the London limit on 17c.3's periodic lattice (slice 27, 17c.8 to 17c.12):
-a unit-length complex scalar on the sites, coupled to the U(1) links by the gauge-covariant hop.
+"""The abelian Higgs model in the London limit on 17c.3's periodic lattice (slice 27, 17c.8 to 17c.12): a
+unit-length complex scalar on the sites, coupled to the U(1) links by the gauge-covariant hop.
 
 The continuum action. Euclidean, in two dimensions, with a gauge field A_mu (the covariant derivative
 D_mu = d_mu - i A_mu, the coupling carried by the normalisation of F):
@@ -26,24 +26,30 @@ Gauge transformation. alpha(x) acts as phi_x -> phi_x + alpha(x) and theta_mu(x)
 alpha(x + e_mu), the convention of u1_lattice. The hop's angle theta_mu(x) + phi_{x+mu} - phi_x is then
 unchanged in exact arithmetic, and so is the action (A17c.9).
 
-Tree level, one line. Expanding the Maxwell term with the scalar's mass term from the London limit at tree level
-gives m_gamma^2 = e^2 K (with v = 1), so m_gamma a = sqrt(kappa/beta). This is a leading-order estimate: the
-omitted loop corrections are its model error, which the run does not compute (A17c.11).
+Two gauge-invariant objects, and what each shows. (i) The open Wilson line with the scalar at its ends,
+C(r) = <Re(phi_x^* U_0(x) ... U_0(x+(r-1)e_0) phi_{x+r e_0})>. In the unitary gauge it is the average of an open
+line of r links. At beta = 0 the links are independent and C(r) = (I_1(kappa)/I_0(kappa))^r exactly (A17c.11).
+It carries no photon: its decay is a rate of the line's link angles, and the module does not identify it with a
+mass. (ii) The connected correlators of the local gauge-invariant fields, the plaquette cos P(x) and the hop
+cos(theta_0(x) + phi_{x+e0} - phi_x), at separation r along axis 0. On a torus their decay is read as a cosh
+(plaquette_mass), a rate in the plaquette channel, whose identity with the photon's mass is open (A17c.11).
 
-What the module does not claim. In two dimensions the global U(1) of the scalar cannot break spontaneously at
-finite temperature (Mermin and Wagner, 1966: a theorem cited from memory, listed to read in docs/sources/TO_READ.md),
-and the local gauge symmetry cannot be broken at all (Elitzur 1975). The gauge-variant one-point function of the scalar averages to zero in the
-ensemble (Elitzur, A17c.10). The gauge-invariant correlator of the Wilson line with the scalar at its ends falls
-with distance; its fall is read as a screening length, a crossover in kappa on a finite torus, and not as a
-transition (A17c.11). Instantons (the integer topological charge of u1_lattice, nonzero in the samples) are
-present in two dimensions, and the run does not separate them.
+Tree level, one line. Expanding the Maxwell term with the scalar's mass term from the London limit at tree
+level gives m_gamma^2 = e^2 K (with v = 1), so m_gamma a = sqrt(kappa/beta). This is a leading-order estimate:
+its loop corrections are its model error, which the run does not compute (A17c.11).
+
+What the module does not claim. Elitzur's theorem (Elitzur 1975, to read) says that a gauge-variant local operator
+has zero expectation value; the one-point function Re phi_x is such an operator, and its zero is tested on the
+ensemble with single flips only (A17c.10). In two dimensions the photon's mass is not identified with any rate
+above. The XY limit (beta to infinity, where the links are a pure gauge) is not run here. Instantons (the integer
+topological charge of u1_lattice, nonzero in the samples) are present, and the runs do not separate them.
 
 Metropolis. A link is proposed at theta + d, a phase at phi + d, with d uniform in [-eps, eps]; accepted with
 min(1, exp(-dS)). The proposals are symmetric, so the chain obeys detailed balance with exp(-S) (A17c.8).
 
-Sources. Wilson, Phys. Rev. D 10, 2445 (1974) (the plaquette action; not opened for this slice). Fradkin and
-Shenker, Phys. Rev. D 19, 3682 (1979), on the phase diagram of the lattice Higgs model, and Elitzur, Phys. Rev.
-D 12, 3978 (1975), on the gauge symmetry: listed to read in docs/sources/TO_READ.md; their citations stand provisional.
+Sources. Wilson, Phys. Rev. D 10, 2445 (1974) (the plaquette action; not opened for this slice), Elitzur, Phys. Rev.
+D 12, 3978 (1975), and Fradkin and Shenker, Phys. Rev. D 19, 3682 (1979): listed to read in docs/sources/TO_READ.md,
+their citations stand provisional.
 """
 
 import math
@@ -52,7 +58,10 @@ from engine.tier12_thermodynamics.montecarlo import estimate
 from engine.tier17c_lattice import u1_lattice as u1
 
 TWO_PI = 2.0 * math.pi
-SIGMA_CUT = 3.0  # A17c.11: a correlator's point enters the fit when its mean is this many standard errors above zero
+SIGMA_CUT = 3.0  # A17c.11: a correlator's point enters a fit when its mean is this many standard errors above zero
+PASSAGE_XI_MIN = 3.0  # A17c.12: a labelled choice (not derived): the correlation length in sites at which a -> 0 is read
+PASSAGE_SIDE_FACTOR = 4.0  # A17c.12: a labelled choice (not derived): the torus side in correlation lengths
+MASS_GRID_STEP = 0.001  # A17c.11: the grid of the cosh fit's mass, in lattice units
 
 
 def _check_kappa(kappa):
@@ -159,9 +168,10 @@ def metropolis_sweep(links, phases, side, beta, kappa, eps_link, eps_phase, unif
     return link_accepted / (2 * volume), phase_accepted / volume
 
 
-def wilson_line_correlators(links, phases, side, rmax):
+def line_correlators(links, phases, side, rmax):
     """C(r) for r = 1 to rmax: the mean over sites x of Re(phi_x^* W(x, r) phi_{x+r e_0}), W the product of the
-    links U_0(x) ... U_0(x + (r-1) e_0). The end points carry the scalar, so C(r) is gauge invariant (A17c.11)."""
+    links U_0(x) ... U_0(x + (r-1) e_0), the open Wilson line with the scalar at its ends (A17c.11). It is gauge
+    invariant, and carries no photon: the module reads its decay as a rate of the line only."""
     volume = side * side
     sums = [0.0] * rmax
     for x in range(volume):
@@ -174,21 +184,47 @@ def wilson_line_correlators(links, phases, side, rmax):
     return [s / volume for s in sums]
 
 
+def _connected(field, side, rmax):
+    """The connected correlator (1/V) sum_x f_x f_{x+r e_0} - (mean f)^2 for r = 1 to rmax (A17c.11)."""
+    volume = side * side
+    mean = math.fsum(field) / volume
+    out = []
+    for r in range(1, rmax + 1):
+        total = 0.0
+        for x in range(volume):
+            y = x
+            for _ in range(r):
+                y = u1._forward(side, y, 0)
+            total += field[x] * field[y]
+        out.append(total / volume - mean * mean)
+    return out
+
+
+def connected_correlators(links, phases, side, rmax):
+    """The connected correlators at separation r along axis 0 of the two gauge-invariant local fields: the plaquette
+    cos P(x), and the hop cos(theta_0(x) + phi_{x+e0} - phi_x). Returned as {"plaquette": [...], "hop": [...]} for
+    r = 1 to rmax (A17c.11)."""
+    plaquette = [math.cos(u1.plaquette_angle(links, side, x)) for x in range(side * side)]
+    hop = [math.cos(hop_angle(links, phases, side, x, 0)) for x in range(side * side)]
+    return {"plaquette": _connected(plaquette, side, rmax), "hop": _connected(hop, side, rmax)}
+
+
 def run(side, beta, kappa, eps_link, eps_phase, sweeps, settle, uniforms, seed=None, rmax=None,
         orbit_moves=False):
     """A chain from a hot start: `settle` sweeps discarded, then `sweeps` samples, one per sweep, of the mean
-    plaquette, the mean hop, the mean of Re phi, the Wilson-line correlators C(1..rmax), and the acceptances.
-    The stream is uniforms, as in u1_lattice's run; the seed is returned with the series (A17c.8).
+    plaquette, the mean hop, the mean of Re phi, the open-line correlators, the connected plaquette and hop
+    correlators, and the acceptances. The stream is uniforms, as in u1_lattice's run; the seed is returned with the
+    series (A17c.8).
     orbit_moves: after each sweep a constant gauge angle, drawn uniformly, is added to every scalar (links
-    unchanged, action unchanged, so the move is always accepted). It moves the chain around the gauge orbit
-    of the constant mode, which Metropolis single flips reach only slowly; gauge-invariant observables are
-    unchanged by it (A17c.10)."""
+    unchanged, action unchanged, so the move is always accepted). The move is a gauge transformation, so
+    gauge-variant averages over the chain hold by construction (A17c.10); gauge-invariant observables are
+    unchanged by it."""
     if rmax is None:
         rmax = side // 2
     if settle < 0 or sweeps < 2:  # A17c.8: a chain keeps two samples or more
         raise ValueError(f"a chain settles for 0 or more sweeps and keeps 2 or more, not {settle}, {sweeps}")
     if not 1 <= rmax <= side // 2:  # A17c.11: distances up to half the torus, where a torus's correlator is its own mirror
-        raise ValueError(f"the correlator reaches distances from 1 to side // 2, not {rmax}")
+        raise ValueError(f"the correlators reach distances from 1 to side // 2, not {rmax}")
     links = u1.random_links(side, uniforms)
     phases = random_phases(side, uniforms)
     for _ in range(settle):
@@ -196,7 +232,8 @@ def run(side, beta, kappa, eps_link, eps_phase, sweeps, settle, uniforms, seed=N
     volume = side * side
     series = {"seed": seed, "side": side, "beta": beta, "kappa": kappa, "rmax": rmax,
               "eps_link": eps_link, "eps_phase": eps_phase, "plaquette": [], "hop": [],
-              "phase_re": [], "correlator": [], "acceptance_link": [], "acceptance_phase": []}  # fmt: skip
+              "phase_re": [], "line": [], "plaquette_corr": [], "hop_corr": [],
+              "acceptance_link": [], "acceptance_phase": []}  # fmt: skip
     for _ in range(sweeps):
         a_link, a_phase = metropolis_sweep(links, phases, side, beta, kappa, eps_link, eps_phase, uniforms)
         if orbit_moves:
@@ -207,15 +244,32 @@ def run(side, beta, kappa, eps_link, eps_phase, sweeps, settle, uniforms, seed=N
         series["plaquette"].append(u1.mean_plaquette(links, side))
         series["hop"].append(hopping_cosines(links, phases, side) / (2 * volume))
         series["phase_re"].append(math.fsum(math.cos(p) for p in phases) / volume)
-        series["correlator"].append(wilson_line_correlators(links, phases, side, rmax))
+        series["line"].append(line_correlators(links, phases, side, rmax))
+        connected = connected_correlators(links, phases, side, rmax)
+        series["plaquette_corr"].append(connected["plaquette"])
+        series["hop_corr"].append(connected["hop"])
     return series
 
 
-def correlator_estimate(series, r):
-    """C(r) with its standard error from the run's integrated autocorrelation time (A12.62)."""
+def _estimate_at(series, key, r):
     if not 1 <= r <= series["rmax"]:
         raise ValueError(f"the run holds distances 1 to {series['rmax']}, not {r}")
-    return estimate([sample[r - 1] for sample in series["correlator"]])
+    return estimate([sample[r - 1] for sample in series[key]])
+
+
+def line_estimate(series, r):
+    """C(r) of the open Wilson line, with its standard error from the integrated autocorrelation time (A12.62)."""
+    return _estimate_at(series, "line", r)
+
+
+def plaquette_correlator_estimate(series, r):
+    """The connected plaquette correlator at distance r (A17c.11)."""
+    return _estimate_at(series, "plaquette_corr", r)
+
+
+def hop_correlator_estimate(series, r):
+    """The connected hop correlator at distance r (A17c.11)."""
+    return _estimate_at(series, "hop_corr", r)
 
 
 def phase_estimate(series):
@@ -228,42 +282,98 @@ def hop_estimate(series):
     return estimate(series["hop"])
 
 
-def screening_length(series):
-    """The screening length xi from ln C(r) = a - r / xi, by weighted least squares over the distances r = 1, 2, ...
-    where C(r) is SIGMA_CUT standard errors above zero; the first distance that fails ends the fit. Each point's
-    weight is 1 / sigma_y^2 with sigma_y = error / C (A17c.11). The fit assumes the pure exponential, and the
-    covariance between distances is not used. Returns xi, its standard error and the points used."""
+def _weighted_line(points):
+    """Weighted least squares of y = a + b r over points (r, y, sigma_y): the slope b and its standard error."""
+    weights = [1.0 / (s * s) for _, _, s in points]
+    sw = math.fsum(weights)
+    sx = math.fsum(w * r for w, (r, _, _) in zip(weights, points))
+    sy = math.fsum(w * y for w, (_, y, _) in zip(weights, points))
+    sxx = math.fsum(w * r * r for w, (r, _, _) in zip(weights, points))
+    sxy = math.fsum(w * r * y for w, (r, y, _) in zip(weights, points))
+    delta = sw * sxx - sx * sx
+    return (sw * sxy - sx * sy) / delta, math.sqrt(sw / delta)
+
+
+def line_decay_length(series):
+    """The decay length of the open Wilson line, xi_line, from ln C(r) = a - r / xi_line by weighted least squares
+    over the distances r = 1, 2, ... where C(r) is SIGMA_CUT standard errors above zero; the first distance that
+    fails ends the fit. Each point's weight is 1 / sigma_y^2 with sigma_y = error / C (A17c.11). The pure exponential
+    is assumed, and the covariance between distances is not used. This is a rate of the line's link angles, and no
+    photon's length (A17c.11). Returns xi_line, its standard error and the points used."""
     points = []
     for r in range(1, series["rmax"] + 1):
-        e = correlator_estimate(series, r)
+        e = line_estimate(series, r)
         if e.error <= 0.0:  # A17c.11: a point with no noise has no weight in the fit
-            raise ValueError(f"the correlator at distance {r} has no standard error")
+            raise ValueError(f"the line correlator at distance {r} has no standard error")
         if e.mean <= SIGMA_CUT * e.error:
             break
         points.append((r, math.log(e.mean), e.error / e.mean, e.mean, e.error))
     if len(points) < 2:  # A17c.11: a line through fewer than two points has no slope
-        raise ValueError(f"the correlator is above its noise at {len(points)} distance(s); a fit needs two (A17c.11)")
-    weights = [1.0 / (s * s) for _, _, s, _, _ in points]
-    sw = math.fsum(weights)
-    sx = math.fsum(w * r for w, (r, _, _, _, _) in zip(weights, points))
-    sy = math.fsum(w * y for w, (_, y, _, _, _) in zip(weights, points))
-    sxx = math.fsum(w * r * r for w, (r, _, _, _, _) in zip(weights, points))
-    sxy = math.fsum(w * r * y for w, (r, y, _, _, _) in zip(weights, points))
-    delta = sw * sxx - sx * sx
-    slope = (sw * sxy - sx * sy) / delta
-    slope_error = math.sqrt(sw / delta)
-    if slope >= 0.0:  # A17c.11: a screening length needs a correlator that falls with distance
-        raise ValueError(f"the correlator does not fall with distance: slope {slope}")
+        raise ValueError(f"the line correlator is above its noise at {len(points)} distance(s); a fit needs two (A17c.11)")
+    slope, slope_error = _weighted_line([(r, y, s) for r, y, s, _, _ in points])
+    if slope >= 0.0:  # A17c.11: a decay length needs a correlator that falls with distance
+        raise ValueError(f"the line correlator does not fall with distance: slope {slope}")
     xi = -1.0 / slope
     return {"xi": xi, "error": slope_error / (slope * slope),
             "points": [(r, c, err) for r, _, _, c, err in points], "slope": slope}
 
 
+def plaquette_mass(series):
+    """The rate m of the connected plaquette correlator on the torus, C_P(r) = A cosh(m (r - L/2)) for r = 1 to L/2
+    (the periodic form, A17c.11): by weighted least squares, the amplitude A solved at each m on a grid of step
+    MASS_GRID_STEP from 0.001 to 4, the best m the grid's minimum of chi^2, its error the half-width of the
+    interval where chi^2 is within 1 of the minimum. The rate is read in the plaquette channel; its identity with
+    the photon's mass is not claimed (A17c.11)."""
+    side = series["side"]
+    half = side / 2.0
+    points = []
+    for r in range(1, series["rmax"] + 1):
+        e = plaquette_correlator_estimate(series, r)
+        if e.error <= 0.0:  # A17c.11: a point with no noise has no weight
+            raise ValueError(f"the plaquette correlator at distance {r} has no standard error")
+        points.append((r, e.mean, e.error))
+    if len(points) < 3:  # A17c.11: one amplitude and one rate need three points to leave a residual
+        raise ValueError(f"a cosh fit needs three distances, not {len(points)} (A17c.11)")
+    weights = [1.0 / (s * s) for _, _, s in points]
+
+    def fit(m):
+        shapes = [math.cosh(m * (r - half)) for r, _, _ in points]
+        amplitude = (math.fsum(w * c * g for w, (_, c, _), g in zip(weights, points, shapes))
+                     / math.fsum(w * g * g for w, g in zip(weights, shapes)))
+        chi2 = math.fsum(w * (c - amplitude * g) ** 2
+                         for w, (_, c, _), g in zip(weights, points, shapes))
+        return chi2, amplitude
+
+    count = int(round(4.0 / MASS_GRID_STEP))
+    grid = [MASS_GRID_STEP * k for k in range(1, count + 1)]
+    chis = [fit(m)[0] for m in grid]
+    best = min(range(count), key=lambda k: chis[k])
+    if best in (0, count - 1):  # A17c.11: the minimum inside the grid, or the grid is too small
+        raise ValueError(f"the cosh fit's minimum lies at the edge of the grid, {grid[best]}")
+    inside = [grid[k] for k in range(count) if chis[k] <= chis[best] + 1.0]
+    chi2, amplitude = fit(grid[best])
+    error = (max(inside) - min(inside)) / 2.0
+    return {"mass": grid[best], "error": error, "amplitude": amplitude, "chi2": chi2,
+            "dof": len(points) - 2, "points": points}
+
+
+def beta_zero_line(kappa, r):
+    """(I_1(kappa)/I_0(kappa))^r as a range: the open Wilson line's correlator at beta = 0 in the unitary gauge. At
+    beta = 0 each link has the weight e^(kappa cos(theta + d)), and integrating its angle gives I_1/I_0 times e^(-id),
+    the phases telescoping along the line (A17c.11). Exact at every volume."""
+    if kappa <= 0.0:  # A17c.11: the closed form is taken at a positive hop
+        raise ValueError(f"the hopping coupling is above zero, not {kappa}")
+    if r < 1:
+        raise ValueError(f"a line has one link or more, not {r}")
+    return u1._power(u1.infinite_lattice_plaquette(kappa), r)
+
+
 def elitzur_orbit_mean(links, phases, side, beta, kappa, copies):
-    """The mean of Re phi_x over the sites, in copies of one configuration each shifted by a constant gauge
-    angle 2 pi k / copies, and the action of each copy. A constant alpha leaves every link unchanged and moves
-    every scalar: the copies have one action (A17c.9), and the mean of cos(phi + gamma) over the grid of gamma is
-    zero to rounding for copies >= 2 (A17c.10: the gauge-variant one-point function vanishes)."""
+    """The mean of Re phi_x over the sites, in copies of one configuration each shifted by a constant gauge angle
+    2 pi k / copies, and the action of each copy. A constant alpha leaves every link unchanged and moves every
+    scalar, so the copies have one action (A17c.9). The mean is the trigonometric identity
+    sum_k cos(phi + 2 pi k / n) = 0 for n >= 2, so it is zero to rounding by construction (A17c.10); it is not a test
+    of the ensemble."""
     if copies < 2:
         raise ValueError(f"a gauge orbit has two copies or more, not {copies}")
     volume = side * side
@@ -277,24 +387,23 @@ def elitzur_orbit_mean(links, phases, side, beta, kappa, copies):
     return total_cos / copies, actions
 
 
-PASSAGE_XI_MIN = 3.0  # A17c.12: the correlation length, in sites, at which the a -> 0 read is taken (a choice; no source)
-PASSAGE_SIDE_FACTOR = 4.0  # A17c.12: the torus side, in correlation lengths, at least this (a choice; no source)
-
-
-def passage_criterion(xi, side):
-    """Whether a correlation length xi, in sites, on a side x side torus meets the criterion of the passage
-    a -> 0 (A17c.12): xi at least PASSAGE_XI_MIN sites, and the side at least PASSAGE_SIDE_FACTOR xi. The model
-    error of the passage is not computed here: it is the lattice artefact, open in this slice."""
-    if xi <= 0.0:  # A17c.12: a correlation length is above zero
-        raise ValueError(f"the correlation length is above zero, not {xi}")
-    met = xi >= PASSAGE_XI_MIN and side >= PASSAGE_SIDE_FACTOR * xi
-    return {"met": met, "xi": xi, "side": side}
-
-
 def tree_level_mass_in_lattice_units(kappa, beta):
     """m_gamma a = sqrt(kappa / beta), the tree-level estimate of the module's docstring: a leading order whose
-    omitted loop corrections are its model error (A17c.11)."""
+    omitted loop corrections are its model error (A17c.11). It is set beside the plaquette channel's rate and not
+    identified with it."""
     _check_kappa(kappa)
     if beta <= 0.0:
         raise ValueError(f"the coupling beta is above zero, not {beta}")
     return math.sqrt(kappa / beta)
+
+
+def passage_criterion(xi, side):
+    """Whether a correlation length xi, in sites, on a side x side torus meets the criterion of the passage a -> 0
+    (A17c.12): xi at least PASSAGE_XI_MIN sites, and the side at least PASSAGE_SIDE_FACTOR xi. Both thresholds are
+    labelled choices; none derived: the lattice artefact (a/xi)^2 is 0.11 at xi = 3 sites, and the torus's leading
+    finite-size term e^(-L/xi) is e^(-4) = 0.018 at L = 4 xi, the orders the choices are read against. The criterion
+    is applied only to a length that is the photon's; no run here gives one (A17c.12)."""
+    if xi <= 0.0:  # A17c.12: a correlation length is above zero
+        raise ValueError(f"the correlation length is above zero, not {xi}")
+    met = xi >= PASSAGE_XI_MIN and side >= PASSAGE_SIDE_FACTOR * xi
+    return {"met": met, "xi": xi, "side": side}

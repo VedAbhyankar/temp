@@ -3561,19 +3561,19 @@
 "A17c.10",
 "17c",
 "engine",
-"Elitzur's zero: the gauge-variant one-point function averages to zero, and the unitary gauge"
+"Elitzur's zero: the gauge-variant one-point function, tested on the ensemble with single flips only"
 ],
 [
 "A17c.11",
 "17c",
 "engine",
-"The screening length: the Wilson line's correlator is a crossover on a finite torus, and no transition"
+"The line's decay length, the plaquette channel's cosh rate, and the tree-level comparison"
 ],
 [
 "A17c.12",
 "17c",
 "engine",
-"The passage to zero lattice spacing: its criterion, and its model error left open"
+"The passage to zero lattice spacing: labelled choices for its criterion, and its model error left open"
 ],
 [
 "A17d.1",

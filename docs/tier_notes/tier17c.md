@@ -235,3 +235,108 @@ with their figure is made yet.
 The runs are at one $\lambda$ and one lattice spacing; the continuum passage is not reached at the
 crossing; the finite-size extrapolation depends on $\nu = 1$ and on the form $1/L$; the U(1) links of 17c.3 and the
 three-dimensional family are not built.
+
+## The Higgs slice (17c.8 to 17c.12)
+
+A unit-length complex scalar $\phi_x = e^{i\varphi_x}$ sits on each site of the torus, and the links of the gauge field are the angles of the previous section. This is the London limit: the modulus is frozen at $\rho = 1$, and the potential's minimum on the circle $|\phi| = v = 1$ lies away from zero. The module is `engine/tier17c_lattice/higgs.py`; the assumptions are A17c.8 to A17c.12; the saved runs are `tools/higgs_runs.py`, read by the presets `HIGGS_LINE_AT_BETA_ZERO`, `HIGGS_KAPPA_SWEEP` and `HIGGS_ELITZUR_ZERO`.
+
+### The action, derived
+
+The Euclidean continuum action in two dimensions is
+
+$$
+S = \int d^2x \left[ \frac{1}{4e^2} F_{\mu\nu} F_{\mu\nu} + \frac{K}{2} |D_\mu \phi|^2 \right], \qquad D_\mu = \partial_\mu - i A_\mu,
+$$
+
+with $|\phi| = 1$ frozen. On the lattice, $U_\mu(x) = e^{i\theta_\mu(x)}$. For unit $\phi$, $|U\phi_{x+\mu} - \phi_x|^2 = 2 - 2\operatorname{Re}(\phi_x^* U \phi_{x+\mu})$, so the kinetic term is $\frac{K}{2}\sum_{x,\mu}(2 - 2\operatorname{Re}(\cdots))$. The Maxwell term gives Wilson's plaquette action: with $F_{01} = P/a^2$ for the plaquette angle $P$, the term $\frac{1}{2e^2}F_{01}^2 a^2$ per site is $\frac{1}{e^2a^2}(1 - \cos P)$. The lattice action is
+
+$$
+S = \beta \sum_x (1 - \cos P(x)) - \kappa \sum_{x,\mu} \cos\big(\theta_\mu(x) + \varphi_{x+\mu} - \varphi_x\big), \qquad \beta = \frac{1}{e^2 a^2}, \quad \kappa = K.
+$$
+
+In two dimensions $K$ is dimensionless, so $\kappa$ does not depend on $a$, and only $\beta$ grows as $a \to 0$. The Boltzmann weight is $e^{-S}$, so $\kappa > 0$ favours alignment of neighbouring scalars along a link. The tree-level photon mass, from the same Lagrangian at $v = 1$, is $m_\gamma^2 = e^2 K$, so $m_\gamma a = \sqrt{\kappa/\beta}$: a leading order, whose loop corrections are its model error and are not computed here.
+
+### Gauge covariance
+
+The gauge function $\alpha(x)$ acts as $\varphi_x \to \varphi_x + \alpha(x)$ and $\theta_\mu(x) \to \theta_\mu(x) + \alpha(x) - \alpha(x+\mu)$, the convention of u1_lattice. The hop's angle is unchanged, since the $\alpha$ terms cancel, so the action is invariant in exact arithmetic. The check on an 8 by 8 configuration (seed 5) moves every link and scalar, by up to 5.8 and 5.5 rad, and the printed change of the action is zero to the last bit of the sum: each plaquette's cosine moves by up to $2 \times 10^{-15}$, below the spacing of the sum. The tests hold the action to $10^{-12}$ per site on 4 by 4 and 5 by 5 configurations.
+
+### Elitzur's zero
+
+Elitzur's theorem says that a gauge-variant local operator has zero expectation value in a lattice gauge theory (Elitzur 1975, to read). The one-point function $\langle\operatorname{Re}\phi_x\rangle$ is gauge variant. The orbit average in the code, $\frac{1}{n}\sum_k \cos(\varphi + 2\pi k/n)$ over the copies of a configuration shifted by a constant gauge angle, is zero by the identity $\sum_k \cos(\varphi + 2\pi k/n) = 0$ for $n \geq 2$. It is zero by construction and tests no ensemble; the code reads $3 \times 10^{-17}$ for eight copies.
+
+The ensemble is tested by the single-flip chain alone. At $\kappa = 1.5$ on the 8 by 8 torus, 6000 sweeps after 1000 settling, with the seed fixed in the record:
+
+| Chain | $\langle\operatorname{Re}\phi\rangle$ | standard error | $\langle\operatorname{Re}\phi^* U\phi\rangle$ |
+|---|---|---|---|
+| single flips only (the ensemble's test) | $-0.0008$ | $0.0092$ | $0.6941 \pm 0.0016$ |
+| orbit moves (zero by construction) | $+0.0008$ | $0.0012$ | $0.6971 \pm 0.0016$ |
+
+The single-flip chain agrees with zero within its error. A separate single-flip run on a 4 by 4 torus at $\kappa = 1.5$ gave $-0.0044 \pm 0.0065$. The orbit-move row is a gauge transformation applied after every sweep, so its zero is not a result. The gauge-invariant hop, about 0.69, is the same in both chains within their errors.
+
+The unitary gauge, $\varphi_x = 0$ everywhere, is a gauge fixing. In it $\operatorname{Re}\phi_x = 1$, and the action is the same; a gauge-variant value in that gauge is not a physical result.
+
+### The open Wilson line: a closed form at beta = 0
+
+The correlator of the open Wilson line with the scalar at its ends,
+
+$$
+C(r) = \Big\langle \operatorname{Re}\big(\phi_x^*\, U_0(x) \cdots U_0(x + (r-1)e_0)\, \phi_{x+re_0}\big)\Big\rangle,
+$$
+
+averaged over the sites $x$, is a rate of the line's own link angles. It carries no photon. At $\beta = 0$ the links are independent, each with the weight $e^{\kappa\cos(\theta + \delta)}$; integrating an angle gives $(I_1(\kappa)/I_0(\kappa))\,e^{-i\delta}$, and the phases telescope along the line. So
+
+$$
+C(r) = \left(\frac{I_1(\kappa)}{I_0(\kappa)}\right)^r \quad \text{exactly, at every volume.}
+$$
+
+The record's chains on the 8 by 8 torus, 6000 sweeps, against this closed form (chain, then closed form):
+
+| $\kappa$ | $r = 1$ | $r = 2$ | $r = 3$ | $r = 4$ | largest separation |
+|---|---|---|---|---|---|
+| 0.5 | 0.2393 (0.0022) vs 0.2425 | 0.0570 (0.0021) vs 0.0588 | 0.0115 (0.0019) vs 0.0143 | 0.0013 (0.0018) vs 0.0035 | 1.5 |
+| 1.0 | 0.4469 (0.0022) vs 0.4464 | 0.2006 (0.0027) vs 0.1993 | 0.0913 (0.0025) vs 0.0890 | 0.0416 (0.0023) vs 0.0397 | 1.0 |
+| 2.0 | 0.6997 (0.0015) vs 0.6978 | 0.4891 (0.0024) vs 0.4869 | 0.3427 (0.0031) vs 0.3397 | 0.2399 (0.0034) vs 0.2371 | 1.3 |
+
+The separation is in standard errors from the closed form, and every entry is within 1.5 of it.
+
+### The decay length of the line, and the plaquette channel
+
+The kappa sweep at $\beta = 1$ on the 8 by 8 torus (orbit moves on: the observables are gauge invariant), with the fit of $\ln C(r)$ against $r$ over the distances where $C$ is three standard errors above zero:
+
+| $\kappa$ | line decay length (sites) | error | tree level $\sqrt{\kappa/\beta}$ |
+|---|---|---|---|
+| 0.25 | 0.498 | 0.035 | 0.500 |
+| 0.5 | 0.796 | 0.019 | 0.707 |
+| 1.0 | 1.588 | 0.022 | 1.000 |
+| 1.5 | 2.981 | 0.033 | 1.225 |
+| 2.0 | 4.556 | 0.041 | 1.414 |
+| 3.0 | 7.204 | 0.049 | 1.732 |
+
+The line's decay length grows with $\kappa$, while the tree-level mass rises with it: the two trends are opposite, and the tree level is a different quantity from the line's. The fits assume the pure exponential, and their errors do not include the covariance between distances.
+
+The connected correlators of the plaquette $\cos P(x)$ and of the hop, at distances 1 to 4, are flat. Their values lie between $-0.008$ and $+0.003$, the scale of $1/V$: the plaquette sum telescopes to zero exactly on the torus (u1_lattice's form), which forces a finite-volume offset in every connected plaquette correlator. The record's plaquette cosh fit (A17c.11) is refused at $\kappa \geq 1$, since its minimum lies at the edge of the mass grid. At $\kappa = 0.5$ it returns $0.31 \pm 0.08$, a rate read from values that do not decay in the data. No photon mass and no plaquette-channel rate is claimed. The 8 by 8 torus does not resolve a decay of the plaquette channel at $\beta = 1$.
+
+### The passage to zero spacing (A17c.12)
+
+The passage $a \to 0$ at fixed physical length is named, and its criterion is written as two labelled choices: a correlation length of at least 3 sites, and a torus side of at least 4 correlation lengths. They are not derived. Their orders are the ones they are read against: the lattice artefact $(a/\xi)^2 = 0.11$ at $\xi = 3$ sites, and the torus's leading finite-size term $e^{-L/\xi} = e^{-4} = 0.018$ at $L = 4\xi$. The criterion applies only to the photon's length, and no run here gives one, so no continuum value is given, and the passage is open.
+
+### The saved record
+
+`tools/higgs_runs.py` writes `simulation/presets/runs/HIGGS_LINE_AND_PLAQUETTE.json` with the SHA-256 of the code it depends on (higgs.py, u1_lattice.py, bessel.py, montecarlo.py and the tool itself). The record's code hash is `3bb87f673576b4e36926186535140971cf0b9d7caf33a6b295932ab4d20f836f`. A slow test (`tests/test_tier17c_higgs_runs.py`) reruns the record's check chain, a 4 by 4 torus at $\beta = 1$ and $\kappa = 1$, bit for bit, and fails if the hash no longer matches. `python tools/higgs_runs.py --analyse` prints the tables from the record, and a full run takes about ten minutes.
+
+### Literature for this slice
+
+- Wilson, K. G. (1974), "Confinement of quarks", Phys. Rev. D 10, 2445: the plaquette action. Not opened for this slice; it is cited in u1_lattice from the earlier sprint.
+- Elitzur, S. (1975), "Impossibility of spontaneously breaking local symmetries", Phys. Rev. D 12, 3978: the zero of the gauge-variant one-point function. To read (docs/sources/TO_READ.md).
+- Fradkin, E. and Shenker, S. H. (1979), Phys. Rev. D 19, 3682: the phase diagram of the lattice Higgs model, which this slice does not reproduce. To read (docs/sources/TO_READ.md).
+- Schwinger, J. (1962), Phys. Rev. 128, 2425: the two-dimensional gauge field's mass $e/\sqrt\pi$, the next sprint's subject. To read.
+
+### Limits
+
+- The London limit only: the modulus is frozen at 1, and no radial mode is sampled.
+- Two dimensions, one torus: the 8 by 8 torus is the only size of the sweep, and the side criterion of A17c.12 holds on it only for correlation lengths of 2 sites or less. No continuum or thermodynamic limit is run.
+- The line's decay length is a rate of the line and no photon's length; the tree-level mass is a leading order whose model error is not computed.
+- The plaquette channel's connected correlators are at the $1/V$ offset at every $\kappa$ measured, so no plaquette-channel mass is resolved.
+- The instantons, the integer topological charge of u1_lattice, are present in the samples and are not separated.
+- The XY limit ($\beta \to \infty$) is not run.
+- The Metropolis widths were set by hand (1.2 for the links, 0.9 for the scalars). The acceptances of the 8 by 8 chains, over 1000 sweeps at seed 8 with orbit moves on, were links 0.77, 0.66 and 0.56 and scalars 0.87, 0.65 and 0.51 at $\kappa = 0.5$, 1.5 and 3.

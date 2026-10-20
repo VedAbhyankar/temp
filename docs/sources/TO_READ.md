@@ -637,4 +637,3 @@ Cited in `engine/tier17c_lattice/higgs.py` and in its assumptions, none of them 
 | — | The phase diagram of the lattice Higgs model, the gauge-Higgs regimes, and whether they are separated by transitions | E. Fradkin and S. H. Shenker, *Phys. Rev. D* 19, 3682 (1979) | to read |
 | — | Elitzur's theorem: a local gauge symmetry cannot break spontaneously on the lattice; the gauge-variant one-point function is zero | S. Elitzur, *Phys. Rev. D* 12, 3978 (1975) | to read |
 | — | The plaquette action β Σ (1 − Re U_P) of the lattice gauge theory | K. G. Wilson, *Phys. Rev. D* 10, 2445 (1974) | to read (named in `u1_lattice.py`, which cites it) |
-| — | No spontaneous breaking of a continuous global symmetry in two dimensions at finite temperature (Mermin–Wagner) | N. D. Mermin and H. Wagner, *Phys. Rev. Lett.* 17, 1133 (1966); title, volume and page cited from memory | to read |
