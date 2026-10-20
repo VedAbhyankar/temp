@@ -1230,6 +1230,30 @@
 "a free scalar field on a 1+1 lattice"
 ],
 [
+"A17a.2",
+17,
+"engine",
+"a field of non-negative mass m, with its Poisson sums over K_1"
+],
+[
+"A17a.3",
+17,
+"engine",
+"Dirichlet or periodic ends, with at least one site (two when periodic)"
+],
+[
+"A17a.4",
+17,
+"engine",
+"the sphere beside a plate, by the proximity-force approximation, with d below R"
+],
+[
+"A17a.5",
+17,
+"engine",
+"the chain's passage to the continuum, with the spacing below the Compton wavelength"
+],
+[
 "A17b.1",
 "17b",
 "engine",
