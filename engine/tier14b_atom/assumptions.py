@@ -16,6 +16,7 @@ _LEVELS = "tests/test_tier14b_l_levels.py::"
 _SERIES = "tests/test_tier14b_series.py::"
 _ORB = "tests/test_tier14b_orbitals.py::"
 _HELIUM = "tests/test_tier14b_helium.py::"
+_ZEEMAN = "tests/test_tier14b_zeeman.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -227,13 +228,101 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A14b.13",
+        "The field is uniform, static and first order in B: the orbital term is mu_B B m_l, the diamagnetic term bounded",
+        "The vector potential is A = B x r / 2 (uniform static B, div A = 0) and the Hamiltonian is p^2 / 2 m_e with "
+        "p -> p + eA (minimal coupling). The first-order term, mu_B B L_z / hbar, is the normal effect; the second-order "
+        "diamagnetic term e^2 B^2 (x^2 + y^2) / 8 m_e is not computed but bounded: its ratio to the normal shift of an "
+        "|m| = 1 state, (B / B_0) <r^2> / 4, is carried as the model error and refused where it reaches 1 (about 5200 T), the "
+        "breakdown of the expansion in B. The "
+        "mu_B is derived from the CODATA 2022 record (e h / 4 pi m_e); <r^2> is the closed form (n^2 / 2)(5 n^2 + 1 - "
+        "3 l (l + 1)), checked against the radial solve.",
+        [
+            f"{_PKG}.zeeman._check_field",
+            f"{_PKG}.zeeman.orbital_shift",
+            f"{_PKG}.zeeman.bohr_magneton",
+        ],
+        [
+            f"{_ZEEMAN}test_the_trigger_at_one_tesla_the_three_m_states_of_2p_part_where_14b_keeps_one_level",
+            f"{_ZEEMAN}test_bohr_magneton_is_e_h_over_4_pi_m_e_from_the_codata_record_with_its_standard_uncertainty",
+            f"{_ZEEMAN}test_the_field_is_refused_where_the_second_order_diamagnetic_term_passes_its_bound",
+            f"{_ZEEMAN}test_the_mean_square_radius_formula_agrees_with_the_radial_solve",
+        ],
+    ),
+    Assumption(
+        "A14b.14",
+        "The normal triplet: a transition's shift is mu_B B dm with dm = 0, +-1, and its step is the Larmor frequency",
+        "The orbital moment is -(e / 2 m_e) L (g_L = 1, the spin absent, the nucleus infinitely heavy). A transition's "
+        "shift is mu_B B (m_u - m_l), so the components of H-alpha lie at -k, 0 and +k with k = mu_B B / h c; their "
+        "step in frequency is the Larmor frequency omega_L = e B / 2 m_e over 2 pi.",
+        [
+            f"{_PKG}.zeeman.normal_triplet",
+            f"{_PKG}.zeeman.triplet_wavenumber_shift",
+            f"{_PKG}.zeeman.larmor_angular_frequency",
+            f"{_PKG}.zeeman.h_alpha_shift_nm",
+        ],
+        [
+            f"{_ZEEMAN}test_the_trigger_at_one_tesla_h_alpha_splits_into_a_normal_triplet_with_delta_m_0_and_plus_minus_1",
+            f"{_ZEEMAN}test_the_larmor_frequency_is_e_B_over_2_m_e_and_the_triplet_step_is_its_frequency_over_2_pi",
+        ],
+    ),
+    Assumption(
+        "A14b.15",
+        "The dipole selection rule dm = 0, +-1 from the spherical harmonics, by an exact product rule",
+        "The angular matrix elements of the spherical components r_q between harmonics are evaluated by the product "
+        "rule of angular.py (4 Gauss points in cos theta, 8 steps in phi), exact for l <= 3. For the shells 3 and 2 the "
+        "nonzero pairs are fifteen, with dm = 0, +-1 only, and their l pairs are 14b.2's allowed pairs. The radial factor "
+        "is not part of this rule.",
+        [
+            f"{_PKG}.zeeman.dipole_element",
+            f"{_PKG}.zeeman.dipole_pairs",
+            f"{_PKG}.zeeman._component",
+        ],
+        [
+            f"{_ZEEMAN}test_the_dipole_matrix_elements_allow_only_delta_m_0_and_plus_minus_1_with_14b_s_l_rule",
+        ],
+    ),
+    Assumption(
+        "A14b.16",
+        "The reduced mass is the first omitted term of the normal effect: the factor 1 - m_e / m_p",
+        "The nucleus moves about the centre of mass, and the atom's orbital moment is -(e / 2 m_e)(1 - m_e / m_p) L, so "
+        "the normal shift is mu_B (1 - m_e / m_p) B m. A14b.13's result is the infinite-mass one; the factor 1 - m_e / m_p, from the CODATA "
+        "2022 record, is its first omitted term, about 0.054 per cent of the triplet step at any field.",
+        [
+            f"{_PKG}.zeeman.reduced_mass_factor",
+            f"{_PKG}.zeeman.reduced_mass_shift_cm",
+        ],
+        [
+            f"{_ZEEMAN}test_the_reduced_mass_term_is_the_first_omitted_term_of_the_normal_effect",
+        ],
+    ),
+    Assumption(
+        "A14b.17",
+        "The spin is the model error of the normal effect: g_s = 2 (1 + a_e), its anomaly stated in the weak-field limit",
+        "The normal effect takes g_L = 1. The spin's g_s = 2 (1 + a_e), with a_e from Fan et al. (2023), adds the "
+        "anomalous shift (g_J - 1) m_J mu_B B to each level. The weak-field (Lande) anomaly of the seven H-alpha "
+        "components is stated as its largest size, in cm^-1 at a given field. At one tesla the weak-field limit is "
+        "outside its own range (the triplet step exceeds the 2P fine interval of 0.3659 cm^-1), so the full pattern "
+        "needs the spin-orbit coupling of Tier 16c, which this tier does not add.",
+        [
+            f"{_PKG}.zeeman.lande_g",
+            f"{_PKG}.zeeman.spin_g_factor",
+            f"{_PKG}.zeeman.anomalous_weak_field_size_cm",
+        ],
+        [
+            f"{_ZEEMAN}test_the_lande_factors_of_the_hydrogen_levels_are_exact_and_the_spin_is_the_anomalous_part",
+            f"{_ZEEMAN}test_the_anomalous_weak_field_size_at_one_tesla_is_stated_and_outside_its_own_validity",
+        ],
+    ),
+    Assumption(
+        "A14b.18",
         "Helium's trial state is the product of two 1s orbitals of one exponent, with a point nucleus; the omitted correlation is the model error",
         "The energy E(zeta) = zeta^2 - 2 Z zeta + (5/8) zeta is the expectation of the non-relativistic Hamiltonian in the product "
         "of two hydrogenic 1s orbitals of exponent zeta, with the nucleus of charge Z fixed at the origin. The product carries no "
         "correlation between the electrons beyond the common exponent, so the energy lies above the exact ground state by the "
-        "correlation energy and by the variational gap of the single exponent: the model error, which the notes carry beside the "
-        "number. The minimum is at zeta = Z - 5/16 = 27/16 and E = -(27/16)^2 = -2.8477 hartree (about -77.49 eV), against "
-        "-2.75 hartree at zeta = Z; the measured total binding energy is not yet recorded (NIST ASD unread, 2026-10-20).",
+        "correlation energy and by the variational gap of the single exponent. The minimum is at zeta = Z - 5/16 = 27/16 and "
+        "E = -(27/16)^2 = -2.8477 hartree (-77.4887 eV), against -2.75 hartree at zeta = Z. Against NIST's ionisation energies "
+        "(IE1 + IE2 = 79.00515 eV, read 2026-10-20), the gap is 1.5165 eV: the model error, labelled, dominated by the electrons' "
+        "correlation; the recoil and relativistic terms are inside the gap and are not separated here.",
         [
             f"{_PKG}.helium.energy",
             f"{_PKG}.helium.energy_minimum",
@@ -244,10 +333,11 @@ ASSUMPTIONS = (
             f"{_HELIUM}test_the_first_order_estimate_at_zeta_equal_z_is_minus_two_point_seven_five_hartree",
             f"{_HELIUM}test_the_minimum_in_electron_volts_is_minus_77_point_49_with_its_rounding_range",
             f"{_HELIUM}test_the_variational_estimate_is_the_rayleigh_quotient_and_its_minimum_is_least",
+            f"{_HELIUM}test_the_model_lies_above_the_measured_total_binding_energy_and_the_gap_is_the_model_error",
         ],
     ),
     Assumption(
-        "A14b.14",
+        "A14b.19",
         "The exponent and the nuclear charge are positive numbers",
         "A non-positive exponent makes the 1s product non-normalisable and the nuclear charge's sign reverses the attraction; each "
         "is refused on the line of its check, with the id, and the refusal is tested.",
@@ -260,18 +350,22 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "A14b.15",
-        "The repulsion integral is a quadrature: the tail beyond x = 60 is dropped, and the error is a conservative Richardson bound",
-        "<1/r_12> is the double radial integral 2 int g(r) Q(r) dr, evaluated by Simpson sums: the outer one over [0, 60 / (2 zeta)] "
-        "in 400 intervals and the inner one for the enclosed charge in 200. The tail beyond x = 60 is below e^-60 times a "
-        "polynomial, negligible at binary64. The error is the Richardson estimate of the outer sum at the coarse step 2h against h, "
-        "plus the inner sum's change from 200 to 100 intervals (A14b.11): a labelled, conservative bound, which the test holds the "
-        "value to 5/8 zeta within.",
+        "A14b.20",
+        "The repulsion integral's sums stand for the integral: the criterion is the step over the scale, and the Richardson estimate is the model error",
+        "<1/r_12> = 2 int g(r) Q(r) dr is the passage from the sums to the integral, a discrete-to-continuous passage "
+        "(docs/plans/discrete_to_continuous.md, section 1). The criterion: the outer Simpson sum over [0, 60 / (2 zeta)] in 400 "
+        "intervals has step 0.15 in x = 2 zeta r, and the enclosed charge is summed in 200 intervals. The model error is the "
+        "Richardson estimate of Simpson's remainder, which is proportional to h^4 (A14b.11): |V_h - V_2h| / 15 for the outer "
+        "sum and (16/15) |V_m - V_m/2| for the inner, a labelled estimate of order h^4 and no proven bound. The tail beyond "
+        "x = 60 is below e^-60 times a polynomial, negligible at binary64. The estimate is conservative at the run's steps: at "
+        "zeta = 1 it exceeds the observed deviation from 5/8 zeta by a factor of 3.7 (n = 400). Halving the steps divides it by "
+        "about 33, faster than the leading h^4; the test asserts only a fall at least as h^3.",
         [
             f"{_PKG}.helium.repulsion_quadrature",
         ],
         [
             f"{_HELIUM}test_the_repulsion_is_five_eighths_zeta_by_quadrature_within_its_estimate",
+            f"{_HELIUM}test_the_quadrature_error_estimate_falls_as_the_fourth_power_of_the_step",
         ],
     ),
 )

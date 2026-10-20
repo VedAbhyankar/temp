@@ -8,7 +8,7 @@ engine. The variational estimate with the product of two hydrogenic 1s orbitals 
 whose minimum at zeta = Z - 5/16 = 27/16 is -(27/16)^2 = -2.8477 hartree, against the first-order value -2.75 at zeta = Z.
 
 The term (5/8) zeta is the Coulomb integral <1/r12> of the product, checked here by a quadrature in the orbitals module's
-Simpson rule with its Richardson estimate (A14b.11) and the inner sum's refinement (A14b.15).
+Simpson rule with its Richardson estimate (A14b.11) and the inner sum's refinement (A14b.20).
 """
 
 import math
@@ -17,6 +17,7 @@ import pytest
 
 from engine.tier14b_atom import helium
 from engine.tier14b_atom.constants import HARTREE_EV
+from simulation.datasets.helium import IE1_EV, IE1_SIGMA_EV, IE2_EV, IE2_SIGMA_EV
 
 
 def test_the_trigger_one_electron_atom_has_no_helium_energy_and_the_estimate_has_one():
@@ -56,8 +57,16 @@ def test_the_minimum_in_electron_volts_is_minus_77_point_49_with_its_rounding_ra
 def test_the_repulsion_is_five_eighths_zeta_by_quadrature_within_its_estimate():
     for zeta in (1.0, 27.0 / 16.0):
         value, error = helium.repulsion_quadrature(zeta)
-        assert error < 1e-4  # the estimate is a conservative bound: the Richardson step is the coarser one (A14b.15)
-        assert abs(value - 5.0 * zeta / 8.0) <= error
+        assert abs(value - 5.0 * zeta / 8.0) <= error  # the estimate bounds the deviation; no tolerance is chosen (A14b.20)
+
+
+def test_the_quadrature_error_estimate_falls_as_the_fourth_power_of_the_step():
+    # Simpson's remainder is proportional to h^4, so halving both steps should divide the estimate by 16. At these steps
+    # the observed ratio is about 33 (the estimate is conservative and falls faster than the leading order), so the test
+    # asserts only a fall at least as fast as h^3, a choice labelled here (A14b.20)
+    _, coarse = helium.repulsion_quadrature(1.0, n=200, m=100)
+    _, fine = helium.repulsion_quadrature(1.0, n=400, m=200)
+    assert coarse / fine > 8.0
 
 
 def test_the_quadrature_refuses_a_nonpositive_exponent():
@@ -73,3 +82,15 @@ def test_the_variational_estimate_is_the_rayleigh_quotient_and_its_minimum_is_le
     grid = [0.5 + 0.01 * i for i in range(300)]
     assert all(helium.energy(z, 2) >= best - 1e-15 for z in grid)
     assert not math.isnan(best)
+
+
+def test_the_model_lies_above_the_measured_total_binding_energy_and_the_gap_is_the_model_error():
+    # the total binding energy is IE1 + IE2, from NIST's ASD (read 2026-10-20, simulation/datasets/helium.py); the
+    # variational energy is an upper bound on the ground energy, so its binding lies below the measured one
+    total_ev = float(IE1_EV + IE2_EV)
+    sigma_ev = math.sqrt(float(IE1_SIGMA_EV) ** 2 + float(IE2_SIGMA_EV) ** 2)
+    model_ev = helium.energy_ev(helium.energy_minimum(2))
+    assert model_ev > -total_ev
+    gap = model_ev + total_ev  # eV, the model error: the electrons' correlation, with the recoil and the relativistic terms
+    assert gap == pytest.approx(1.51648, abs=1e-4)
+    assert sigma_ev < 1e-7  # the measured sum's standard uncertainty is far below the gap, so the gap is the model's

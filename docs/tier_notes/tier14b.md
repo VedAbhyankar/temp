@@ -255,3 +255,114 @@ Richardson estimate 8.354e-9 a0; the 2p mean radius's estimate is 2.9e-11 a0. Bo
 
 What is left: the molecular ion's exact comparison awaits a source with the Born-Oppenheimer minimum and its uncertainty;
 the energy's variable-exponent improvement (the Hylleraas or Coulson step) is a next model, and its value is left to that model.
+
+## The Zeeman effect (14b.3)
+
+The trigger. Tier 14b's Schrodinger levels contain no magnetic term. A uniform field B leaves each level's 2l + 1 states at
+one energy, so no line of hydrogen splits. At one tesla the three m states of 2p part by mu_B B, and H-alpha splits into a
+triplet. The tests in `tests/test_tier14b_zeeman.py` state both facts in 14b's vocabulary, and fail before the module
+`engine/tier14b_atom/zeeman.py` exists.
+
+The normal effect. The vector potential of a uniform field is A = B x r / 2, and the Hamiltonian is (p + eA)^2 / 2 m_e
+(minimal coupling). The first-order term is (e B / 2 m_e) L_z, so each state of orbital m_l is shifted by mu_B B m_l, with
+mu_B = e hbar / 2 m_e. The shift of a transition is mu_B B (m_u - m_l) = mu_B B dm. The dipole's angular elements, computed
+by the product rule of `angular.py` (4 Gauss points in cos theta, 8 steps in phi, exact for l <= 3), are nonzero only for
+dm = 0, +-1 between the shells 3 and 2: fifteen pairs, nine from 3d to 2p, three from 3p to 2s and three from 3s to 2p. Their
+l pairs are the allowed pairs of 14b.2 (A14b.15). So each component of H-alpha lies at -k, 0 or +k, with k = mu_B B / hc.
+The step of the triplet in frequency is the Larmor frequency omega_L = e B / 2 m_e over 2 pi.
+
+The bohr magneton is derived from the project's CODATA 2022 record, mu_B = e h / 4 pi m_e, with e and h exact and m_e
+measured (relative standard uncertainty 3.07e-10). The derived value is 9.274010065738e-24 J/T, to be compared with NIST's
+printed value (to read). The record holds no bohr magneton of its own.
+
+The numbers at one tesla. The normal step is k = 46.686448 m^-1 = 0.46686448 cm^-1, with a relative uncertainty of 3.1e-10
+from m_e. In vacuum wavelength at the Schrodinger H-alpha centre (656.4 nm, `series.py`), the step is lambda^2 k = 0.0201196
+nm, and the span of the three components is 0.0402393 nm. The first omitted term, the nucleus's motion, reduces the step by the
+factor g_L = 1 - m_e / m_p = 0.99945538, giving 0.46661021 cm^-1, so the omitted term is 2.5426e-4 cm^-1 (0.054 per cent).
+The proton's orbital moment adds to the electron's, but is smaller by (m_e / m_p)^2, while the angular momentum grows by
+1 + m_e / m_p; the atom's moment per unit of L is therefore (e / 2 m_e)(1 - m_e / m_p). The range of the normal effect
+with its first omitted term is therefore 0.466610 to 0.466864 cm^-1.
+
+The diamagnetic term. Its ratio to the normal shift of an |m| = 1 state is (B / B_0) <r^2> / 4 at most, with the atomic unit
+of field B_0 = hbar / (e a0^2) = 2.35052e5 T (from the record; a0 = 5.29177e-11 m). The largest <r^2> of the levels with n <= 3
+and m != 0 is that of 3p, 180 a0^2 by (n^2 / 2)(5 n^2 + 1 - 3 l (l + 1)), checked against the radial solve in the tests. The
+ratio at one tesla is 1.9e-4 (an upper bound), and the one-per-cent limit refuses fields above about 52 T (A14b.13).
+
+The spin is the model error of the normal effect (A14b.17). The electron's spin moment has g_s = 2 (1 + a_e) = 2.00231930436,
+with a_e = 0.00115965218059 from Fan et al. (2023), the record of `records.py`. The normal effect takes g_L = 1 and no spin.
+A level's anomaly is (g_J - 1) m_J mu_B B, where g_J is the Lande factor (Lande's formula, to read). The weak-field (Lande)
+anomaly of the seven components is at most 0.80186 mu_B B for 2P_3/2 - 3D_3/2, which is 0.37436 cm^-1 at one tesla. That
+weak-field figure is outside its own range at one tesla: the triplet step (0.4669 cm^-1) exceeds the 2P fine interval
+(0.3658881 cm^-1, `balmer.py`), so the mixing of the levels by the field is not small, and the true pattern needs the
+diagonalisation of spin-orbit and Zeeman together. That is Tier 16c's coupling, which this tier does not add. The
+pattern is therefore stated as a size only.
+
+Not in this tier: the nuclear spin and the proton's magnetic moment (absent from the Schrodinger levels, and the hyperfine
+structure of 16 is not built here), the diamagnetic shifts of the levels as energies (the bound is the statement), and the
+spin-orbit coupling.
+
+History (to read). Zeeman's observation of the splitting of sodium's D lines in a field, published in 1896 and 1897, and
+Lorentz's explanation of the normal triplet as the motion of charged particles in the field, from which he obtained the
+ratio e/m. The figures of those papers are not recorded here; they are to be read from the originals or from an open
+translation, and recorded then with their least counts (docs/DATA.md).
+
+Sources. CODATA 2022 (Mohr, Newell, Taylor and Tiesinga, Rev. Mod. Phys. 97, 025002, 2025), the records of
+`engine/tier0_kinematics_scalar/records.py`; Fan, Myers, Sukra and Gabrielse (2023, Phys. Rev. Lett. 130, 071801), for a_e;
+the Schrodinger and dipole rules as in 14b.2 above.
+
+The Zeeman presets (14b.3, sprint 2). Three presets in the family: ZEEMAN_BASE_CASE (the 2p states at one tesla, with the
+derived bohr magneton beside NIST's CODATA 2022 value), ZEEMAN_HALPHA_TRIPLET (the components and their polarisations) and
+ZEEMAN_FIELD_SWEEP (0 to 5 T, the step linear in B, the breakdown at 0.78371 T where the step equals the 2P fine interval).
+
+The bohr magneton against NIST. NIST's CODATA 2022 page for mu_B prints 9.274 010 0657(29) x 10^-24 J/T (read 2026-10-20,
+`simulation/datasets/bohr_magneton.py`). The derived value, e h / 4 pi m_e from the record, is 9.274010065738 x 10^-24 J/T.
+The difference is 3.8 x 10^-35 J/T, 0.013 of the printed standard uncertainty: they agree. The record of `records.py`
+holds no bohr magneton of its own, so the derivation is the project's and the printed value is the check.
+
+The polarisation. The angular strengths of the three Delta m in each sub-line are one third each (computed from the dipole
+elements, `zeeman.polarisation_fractions`); the radial integrals are not computed, so the sub-lines' strengths against one
+another are not stated.
+
+Tier 11a: not re-opened. This slice changes no code of tier 11a, and the plan's entry for 11a is not taken.
+
+## Helium by a variational estimate (14b.4)
+
+### The trigger
+
+The one-electron atom of this tier holds one electron. Helium has two, and its ground-state energy has no value in the engine until the trial state holds both. The first estimate takes the product of two hydrogenic 1s orbitals of one exponent zeta, phi = zeta^{3/2} e^{-zeta r} / sqrt(pi), so Psi(1, 2) = phi(1) phi(2). Its energy in hartree, with the nucleus of charge Z at the origin, is a sum of three terms, derived in `engine/tier14b_atom/helium.py`:
+
+### The kinetic term
+
+For one electron, nabla^2 phi = (zeta^2 - 2 zeta / r) phi, so <-(1/2) nabla^2> = -(1/2) zeta^2 + zeta <1/r>. With <1/r> = int 4 zeta^3 r^2 (1/r) e^{-2 zeta r} dr = zeta, one electron gives zeta^2 / 2 and two give zeta^2.
+### The nuclear attraction
+
+<-Z/r_1 - Z/r_2> = -2 Z zeta, since each electron's <1/r> = zeta.
+### The repulsion
+
+<1/r_12> = (5/8) zeta. Averaging 1/r_12 over the direction of r_2 at fixed r_1 gives 1/max(r_1, r_2). With f(r) = 4 zeta^3 r^2 e^{-2 zeta r}, which has unit integral, and Q(r) = int_0^r f = 1 - e^{-x}(1 + x + x^2/2) in x = 2 zeta r, the symmetry of the double integral gives J = 2 int g Q dr with g = f / r. In x, J = 2 zeta int_0^inf x e^{-x} Q dx, and the integral is 1 - 11/16 = 5/16, so J = (5/8) zeta.
+
+So E(zeta) = zeta^2 - 2 Z zeta + (5/8) zeta. Its derivative 2 zeta - 2 Z + 5/8 vanishes at zeta = Z - 5/16. For helium that is zeta = 27/16, where E = -(27/16)^2 = -2.84765625 hartree, which is -77.4887 eV (CODATA's 27.211386245988 eV per hartree). Setting zeta = Z gives the first-order estimate -Z^2 + (5/8) Z = -2.75 hartree, -74.8313 eV. The minimum lies 0.0977 hartree below it.
+
+### The variational principle
+
+The trial energy is a Rayleigh quotient, so no zeta gives a value below the true ground energy. The tests check that the family's least value over a grid lies at the minimum, and that the model's energy lies above the measured total (below).
+
+### The quadrature check of 5/8
+
+The 5/8 is a passage from a sum to an integral, named as A14b.20. The outer Simpson sum runs over [0, 60 / (2 zeta)] in 400 intervals, and the enclosed charge is a Simpson sum in 200. Its criterion is the step: 0.15 in x. Its model error is the Richardson estimate, |V_h - V_2h| / 15 for the outer sum and (16/15) |V_m - V_m/2| for the inner, a labelled estimate of order h^4 and not a proven bound. At zeta = 1, J = 0.6249995021, a deviation of -5.0e-7 from 5/8, against an estimate of 1.8e-6. At zeta = 27/16, J = 1.0546866598, a deviation of -8.4e-7, against 3.1e-6. The estimate is conservative at these steps, and on halving them it falls by about 33, faster than h^4. The test holds the deviation to the estimate and asserts only a fall of at least h^3.
+
+### Against NIST
+
+The first and second ionisation energies, read from NIST's Atomic Spectra Database ionisation page for helium on 2026-10-20 (`simulation/datasets/helium.py`):
+
+| Quantity | Value (eV) | Standard uncertainty (eV) | Reference code |
+| --- | --- | --- | --- |
+| He I, first ionisation | 24.587389011 | 0.000000025 | L17714 |
+| He II, second ionisation | 54.4177655282 | 0.0000000010 | L19200 |
+| Total binding, IE1 + IE2 | 79.0051545 | 0.000000025 | sum |
+
+The model's binding, -E(27/16) = 77.48867 eV, lies below the measured 79.00515 eV, as the variational principle requires. The gap, 1.51648 eV, is the model error, labelled: it is the electrons' correlation, which a product of orbitals leaves out, together with the terms of the recoil and the relativity that the infinite-mass model does not contain. This note does not split the gap among them. Its size against the measured sum, 1.9 per cent, is recorded as the first omitted freedom's error, and no tolerance is chosen for it. The CRC Handbook's values of 24.58738 and 54.41776 eV, as the Wikipedia data page reports them, agree with NIST's to the digits printed there.
+
+### Citations
+
+The derivation above is the reference for the three terms. Szabo and Ostlund's chapter 2 is not read and is not cited here; it is in `docs/sources/TO_READ.md`.
