@@ -3324,6 +3324,12 @@
 "The leading-order chirp: the quadrupole sweep, while v/c is small"
 ],
 [
+"A15d.4",
+"15d",
+"engine",
+"The 1PN frequency track and its leading-order waveform, refused above x = 0.2"
+],
+[
 "A16a.1",
 "16a",
 "engine",

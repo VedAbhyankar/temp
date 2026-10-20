@@ -64,7 +64,7 @@ def test_the_frequency_series_integrates_to_the_time_series_of_the_chirp_module(
 
 
 def test_the_sweep_is_refused_above_x_of_0p2_at_gw150914_s_masses():
-    """The waveform's bound is x = 0.2 (X_BOUND, the owner's value in the slice, not yet sourced): GW150914's sweep is
+    """The waveform's bound is x = 0.2 (X_BOUND, the owner's value in the slice, with no source yet): GW150914's sweep is
     refused above the frequency where x reaches it, about 81.6 Hz, and admitted below it."""
     m1, m2 = detector_masses()
     total, _ = _total_and_eta(m1, m2)

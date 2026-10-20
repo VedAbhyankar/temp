@@ -219,3 +219,34 @@ data. The leading order's 0.165 s near the printed 0.2 s sets the scale and show
 
 The preset GW150914_CHIRP runs the binary's orbit at 35 Hz and sets the sweep's figures beside the printed rise:
 [GW150914's chirp: the signal from 35 Hz to coalescence](preset:GW150914_CHIRP).
+
+## Slice 23: the 1PN frequency track and the leading-order waveform
+
+Source: Blanchet, Living Rev. Relativ. 17, 2 (2014), arXiv:1310.1528. The energy flux, read from the paragraph
+"At long last, adding all pieces together", is F = (32/5) ν² x⁵ [1 + (−1247/336 − 35ν/12) x + 4π x^(3/2)]. The
+binding energy of Sect. 3.2.5 is E = −(μc² x/2)[1 − (3/4 + ν/12) x]; its coefficient was not read off the page. With
+dx/dt = −F/(dE/dx), the rate is dx/dt = (64ν/5M) x⁵ [1 − (743/336 + 11ν/4) x + 4π x^(3/2)]. The frequency has the same
+relative correction. The minus on the 1PN term and the plus on the tail are the signs; the brief's "(1 + (743/336 +
+11η/4) x)" carries the 1PN sign the wrong way, and the sign of the time series in chirp.py (−32π/5) confirms the minus.
+
+The code is `engine/tier15d_waves/waveform.py`: `pn_terms` (the sizes of the 1PN and 1.5PN corrections), `sweep_rate`
+(refused above x = 0.2, A15d.4), `model_error_leading` and `model_error_1pn`, `inferred_chirp_mass_ratios`, and
+`strain_track` (h D = 4 c T_⊙ 𝓜 (π T_⊙ 𝓜 f)^(2/3) cos Φ, dΦ/dt = 2π f, by Runge–Kutta of order four).
+
+GW150914, with the detector-frame masses 39.24 and 31.61 M_⊙ (η = 0.24710, M = 70.85 M_⊙):
+
+| f (Hz) | x | 1PN term of ḟ | 1.5PN tail | chirp mass a leading fit reads, with 1PN / with tail |
+| --- | --- | --- | --- | --- |
+| 35 | 0.1138 | −0.329 | +0.482 | 0.787 / 1.089 |
+| 150 | 0.3002 | −0.868 | +2.067 | 0.297 / 1.604 |
+
+The 1PN term at 35 Hz is 33 % of the leading sweep; the tail is 48 %, larger than the 1PN term. The series does not
+converge at GW150914's 35 Hz, so the leading order's model error is a third of it and the 1PN track's is a half. The
+refusal at x = 0.2 falls at 81.6 Hz, inside the detected signal's 35 to 150 Hz rise, so a strain track from 35 Hz is
+refused before its end. The 0.2 is the owner's choice for this slice and has no source. The bound of A15d.3, a 1PN
+term of at most 10 %, would put the limit at x = 0.035, about 5.9 Hz for these masses.
+
+The integrator's step error is about 10⁻¹³ at dt = 10⁻⁵ s over 0.05 s (the track at 35 Hz to 41.3 Hz, 1.89 cycles,
+against dt = 5 × 10⁻⁶ s). The detected track's figures (Fig. 1 of Abbott et al., PRL 116, 061102, 2016) are "to read":
+the text gives "Over 0.2 s ... from 35 to 150 Hz", and the abstract "from 35 to 250 Hz"; the figure's track is not
+read, so the 1PN track is not set beside it.
