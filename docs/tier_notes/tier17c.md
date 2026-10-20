@@ -59,3 +59,74 @@ Weiss's mean field puts $kT_c/J$ at $2d = 4$ on the square lattice; the crossing
 - Each run's figures are labelled as statistical estimates. The exact value is a closed form with a proven range.
 
 The presets of this tier that the sections above do not link, each a world to run: [Onsager's critical coupling from Monte Carlo](preset:ISING_CRITICAL_COUPLING_BY_MONTE_CARLO); [The crossing's drift with the size](preset:ISING_FINITE_SIZE_DRIFT).
+
+## 17c.2: φ⁴ theory in 1+1 dimensions on the lattice
+
+A field taking every real value has no spins to flip. The lattice action used here is
+$S = \sum_x [-\kappa \sum_{\mu} \phi_x \phi_{x+\mu} + \phi_x^2 + \lambda(\phi_x^2 - 1)^2]$, with the bond counted once
+(the forward neighbours, $\mu = 1, 2$), on a periodic square lattice of spacing $a = 1$. Its weight is $e^{-S}$.
+
+### The map to the continuum Lagrangian
+
+The standard lattice Lagrangian in $\chi$ is
+$S_{\rm std} = \sum_x [\tfrac12 \sum_\mu (\chi_{x+\mu} - \chi_x)^2 + \tfrac12 m_0^2 \chi_x^2 + g\chi_x^4]$. With
+$\phi = \chi/\sqrt{\kappa}$ the action above equals $S_{\rm std}$ up to the constant $\lambda V$, when
+$m_0^2 = 2((1-2\lambda)/\kappa - 2)$ and $g = \lambda/\kappa^2$. The identity is checked to $10^{-10}$ in
+`tests/test_tier17c_phi4.py`. The Ising limit: as $\lambda$ grows, $\phi^2$ is pinned near 1 and $K = \kappa$, so
+$\kappa_c \to \tfrac12 \ln(1+\sqrt2) = 0.440687$ (Onsager, Phys. Rev. 65, 117 (1944)).
+
+### The update
+
+A Metropolis single-site move proposes $\phi \to \phi + \delta(2u-1)$ and keeps it with
+$\min(1, e^{-\Delta S})$, the acceptance being a function of the change of the action alone (A17c.2). Its detailed
+balance is checked in the tests. $\Delta S$ is read from the site's four neighbours alone, and it agrees with the
+full action's difference to $10^{-12}$. The step is $\delta = 1$: the acceptance is 0.50 to 0.62 over $\kappa$ 0.62 to 0.76.
+
+### The crossing
+
+Binder's $U_4$ is computed from $m = \sum\phi/V$ as in 17c.1, and the crossing of two sizes is
+`criticality.crossing_estimate`, with its jackknife over 20 blocks, imported unchanged. The sample is 5 000
+settling sweeps and 200 000 sampled sweeps per chain, seeded by $1000L + \mathrm{round}(1000\kappa)$.
+
+### The autocorrelation time
+
+Sokal's automatic window with $c = 5$ gives $\tau_{\rm int}$ per chain. Near the
+crossing it reaches 287 sweeps on the 16 lattice and 840 on the 32 lattice at $\kappa = 0.68$, and 1 792 at
+$\kappa = 0.76$. The jackknife error is inflated by
+$\sqrt{1 + 2\tau/b}$, $b$ the block length of 10 000 sweeps: a conservative factor, labelled as such in
+`phi4.inflate`.
+
+### The result
+
+(`simulation/presets/runs/PHI4_CRITICAL_COUPLING.json`, reproduced bit for bit by
+`tests/test_tier17c_phi4_runs.py`):
+
+| pair | $\kappa_c$ | jackknife σ | σ inflated by τ |
+|---|---|---|---|
+| 8 and 16 | 0.6772 | 0.0026 | 0.0027 |
+| 16 and 32 | 0.6850 | 0.0081 | 0.0094 |
+
+The finite-size drift between the pairs is $+0.0078$, larger than the (8, 16) error. Taking it as the model error,
+$\kappa_c = 0.685 \pm 0.009$ (statistical) $\pm 0.008$ (drift) at $\lambda = 1$. A 1/L extrapolation, exact for
+Ising's $\nu = 1$ in two dimensions, gives $0.6928$ at infinite size. These are labelled estimates; the continuum value is to read.
+
+### The continuum passage
+
+(A17c.3). The criterion is $\xi/a \ge 10$, with $\xi = 1/\ln(C(1)/C(2))$ from the
+correlator along one axis. At $\kappa_c$ the 32 lattice gives $\xi/a \approx 6.8$, so the criterion fails there. The
+value 10 is reached at $\kappa = 0.6994$ on the same lattice. A finer lattice does not raise $\xi/a$ at fixed
+$\kappa$: at $\kappa = 0.70$, $\xi$ is 10.6, 9.8 and 10.1 on 8, 16 and 32 sites, within their errors.
+
+### Schaich and Loinaz (Phys. Rev. D 79, 056008 (2009), arXiv:0902.0045)
+
+Read in its abstract: the continuum critical
+coupling $\lambda_{\rm crit} = \lambda/m^2 = 10.8\,(+0.10, -0.05)$, against a previous $10.26\,(+0.08, -0.04)$, in the
+paper's normalisation, with a logarithmic dependence on the lattice coupling. The map from that normalisation to this
+parametrisation is to read, and the paper's lattice table is not transcribed here, so no comparison of $\kappa_c$
+with their figure is made yet.
+
+### Limits
+
+The runs are at one $\lambda$ and one lattice spacing; the continuum passage is not reached at the
+crossing; the finite-size extrapolation depends on $\nu = 1$ and on the form $1/L$; the U(1) links of 17c.3 and the
+three-dimensional family are not built.
