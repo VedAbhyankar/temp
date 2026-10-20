@@ -3,7 +3,7 @@
 Two clocks held in a relativistic scene on the Earth, one at the surface and one 22.5 m above, must tick at the
 weak-field rates of Tier 15a, a shift of (Φ_top - Φ_bottom)/c^2 per unit time; the Scene's clocks were Tier 13b's,
 exactly 1 s after 1 s. A massive body in the same relativistic scene, dropped from rest 10 m above the surface,
-must fall with the planet's pull, not hang or fall at a rate fixed by its speed alone, and its calculator must agree
+must fall under the planet's pull, with its calculator agreeing
 with the Scene's step within the ranges the Scene declares.
 """
 

@@ -66,7 +66,9 @@ def _pound_rebka_evidence(scene):
     (A15a.3) beside the rounding."""
     bottom = named(scene, "Bottom clock")
     top = named(scene, "Top clock")
-    flat = scene.proper_time(top.id) / scene.proper_time(bottom.id) - 1.0  # Tier 13b: none
+    flat_top = scene.proper_time(top.id) - scene.gravity_proper_time(top.id)  # Tier 13b's part alone
+    flat_bottom = scene.proper_time(bottom.id) - scene.gravity_proper_time(bottom.id)
+    flat = flat_top / flat_bottom - 1.0  # Tier 13b: none
     phi_bottom = metric.newtonian_potential(EARTH_GM, EARTH_RADIUS)
     phi_top = metric.newtonian_potential(EARTH_GM, EARTH_RADIUS + TOWER)
     shift = clocks.clock_rate_shift(phi_bottom, phi_top)  # Tier 15a: (Φ_top - Φ_bottom)/c^2
