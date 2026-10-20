@@ -3462,6 +3462,36 @@
 "The lattice spacing to zero: the infinite-lattice plaquette at large beta"
 ],
 [
+"A17c.8",
+"17c",
+"engine",
+"The scalar's London-limit action, its Metropolis chain and its seed"
+],
+[
+"A17c.9",
+"17c",
+"engine",
+"Gauge covariance: the scalar and the links transform together, to rounding"
+],
+[
+"A17c.10",
+"17c",
+"engine",
+"Elitzur's zero: the gauge-variant one-point function averages to zero, and the unitary gauge"
+],
+[
+"A17c.11",
+"17c",
+"engine",
+"The screening length: the Wilson line's correlator is a crossover on a finite torus, and no transition"
+],
+[
+"A17c.12",
+"17c",
+"engine",
+"The passage to zero lattice spacing: its criterion, and its model error left open"
+],
+[
 "A17d.1",
 "17d",
 "engine",

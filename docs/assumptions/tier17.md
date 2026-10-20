@@ -14,6 +14,11 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A17c.3 | 17c | engine | The mean plaquette of a finite torus is the exact form, and I_1/I_0 is its limit | - |
 | A17c.4 | 17c | engine | Bessel functions by their power series, cut with a bounded tail | - |
 | A17c.5 | 17c | engine | The lattice spacing to zero: the infinite-lattice plaquette at large beta | - |
+| A17c.8 | 17c | engine | The scalar's London-limit action, its Metropolis chain and its seed | - |
+| A17c.9 | 17c | engine | Gauge covariance: the scalar and the links transform together, to rounding | - |
+| A17c.10 | 17c | engine | Elitzur's zero: the gauge-variant one-point function averages to zero, and the unitary gauge | - |
+| A17c.11 | 17c | engine | The screening length: the Wilson line's correlator is a crossover on a finite torus, and no transition | - |
+| A17c.12 | 17c | engine | The passage to zero lattice spacing: its criterion, and its model error left open | - |
 | A17d.1 | 17d | engine | The Z's widths and the W mass are tree level, with the QCD factor on quarks | - |
 | A17d.8 | 17d | engine | Vacuum oscillation between two mass states of one momentum, ultra-relativistic: P = sin²2θ sin²(K Δm² L/E) | - |
 | A17d.9 | 17d | engine | Two flavours at a point: the far hall's survival is evaluated at (L, E), without the spectrum or the solar term | - |

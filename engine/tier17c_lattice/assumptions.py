@@ -9,6 +9,8 @@ _CRIT = "engine.tier17c_lattice.criticality"
 _TESTS = "tests/test_tier17c_criticality.py::"
 _LAT = "engine.tier17c_lattice.u1_lattice"
 _GAUGE_TESTS = "tests/test_tier17c_gauge.py::"
+_HIGGS = "engine.tier17c_lattice.higgs"
+_HIGGS_TESTS = "tests/test_tier17c_higgs.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -90,6 +92,90 @@ ASSUMPTIONS = (
         "passage itself, only that the formula is taken at beta above zero.",
         [f"{_LAT}.infinite_lattice_plaquette"],
         [f"{_GAUGE_TESTS}test_the_infinite_lattice_plaquette_tends_to_one_minus_one_over_two_beta_at_large_beta"],
+    ),
+    Assumption(
+        "A17c.8",
+        "The scalar's London-limit action, its Metropolis chain and its seed",
+        "Checked by the tests named here. The scalar is a unit phase on each site (rho = 1, the London limit), the hop is "
+        "-kappa Re(phi_x^* U phi_{x+mu}) with kappa not negative, and the Boltzmann weight is exp(-S) "
+        "with S the Wilson action plus the hop (higgs.py's docstring: the map beta = 1/(e^2 a^2), "
+        "kappa = K). Both fields are updated by symmetric Metropolis proposals, so the chain obeys "
+        "detailed balance, checked as the bookkeeping of one scalar's hops. A run repeats bit for bit "
+        "from its recorded seed.",
+        [f"{_HIGGS}.action", f"{_HIGGS}.hop_angle", f"{_HIGGS}.metropolis_sweep"],
+        [
+            f"{_HIGGS_TESTS}test_a_charged_scalar_gives_the_gauge_invariant_line_a_screening_length_and_none_without_it",
+            f"{_HIGGS_TESTS}test_the_local_change_of_a_scalar_update_is_the_change_of_its_hops",
+            f"{_HIGGS_TESTS}test_the_hopping_coupling_is_not_negative_and_the_action_refuses_a_negative_one",
+            f"{_HIGGS_TESTS}test_a_run_repeats_bit_for_bit_from_its_seed",
+        ],
+    ),
+    Assumption(
+        "A17c.9",
+        "Gauge covariance: the scalar and the links transform together, to rounding",
+        "Checked by the tests named here. Under phi_x -> phi_x + alpha(x) and theta_mu(x) -> theta_mu(x) + alpha(x) - alpha(x + mu) (the "
+        "convention of A17c.2), the hop's angle and the plaquette's angle are unchanged in exact arithmetic, "
+        "and in binary64 by rounding only: the action changes by about 1e-15 per site, tested at 1e-12 per site "
+        "and the hop and plaquette at 1e-13.",
+        [f"{_HIGGS}.gauge_transform_phases", f"{_HIGGS}.gauge_transform"],
+        [
+            f"{_HIGGS_TESTS}test_a_gauge_transformation_of_links_and_scalar_leaves_the_action_unchanged",
+            f"{_HIGGS_TESTS}test_the_hop_and_the_plaquette_are_each_unchanged_by_the_gauge_transformation_to_rounding",
+        ],
+    ),
+    Assumption(
+        "A17c.10",
+        "Elitzur's zero: the gauge-variant one-point function averages to zero, and the unitary gauge",
+        "Checked by the tests named here. The gauge-variant one-point function Re phi_x is zero when averaged over the gauge orbit of a "
+        "configuration, and in the ensemble: a constant gauge angle leaves every link and the action unchanged, "
+        "so the orbit's copies have one weight. The chain's constant mode diffuses slowly under single flips, so "
+        "a run that samples the orbit (orbit_moves: a random constant angle after each sweep, always accepted) "
+        "is the one that shows the zero within its error. The unitary gauge (phi = 1 everywhere) is a gauge fixing "
+        "that the action does not feel; a gauge-variant value in it is not a physical result (Elitzur 1975, "
+        "to read; docs/sources/TO_READ.md).",
+        [f"{_HIGGS}.elitzur_orbit_mean", f"{_HIGGS}.unitary_gauge", f"{_HIGGS}.run"],
+        [
+            f"{_HIGGS_TESTS}test_elitzur_the_gauge_orbit_of_the_scalar_averages_to_zero_on_one_action",
+            f"{_HIGGS_TESTS}test_elitzur_the_scalar_has_zero_mean_in_the_ensemble_and_the_gauge_invariant_link_does_not",
+            f"{_HIGGS_TESTS}test_the_unitary_gauge_sets_every_scalar_to_one_and_keeps_the_action",
+        ],
+    ),
+    Assumption(
+        "A17c.11",
+        "The screening length: the Wilson line's correlator is a crossover on a finite torus, and no transition",
+        "Checked by the tests named here. The gauge-invariant correlator C(r) of the Wilson line with the scalar at its ends is read as exp(-r/xi) "
+        "over the distances where it is SIGMA_CUT (3) standard errors above zero, by weighted least squares of "
+        "ln C against r with weights (C/error)^2, the covariance between distances not used and the pure "
+        "exponential form assumed. On a finite torus in two dimensions there is no spontaneous breaking of the "
+        "global U(1) (Mermin and Wagner, 1966, to read) and none of the local one (Elitzur 1975), so xi is a "
+        "crossover scale, and the instantons of the topological charge are not separated. The tree-level line "
+        "m a = sqrt(kappa/beta) is a leading order: its loop corrections are its model error, computed nowhere here.",
+        [
+            f"{_HIGGS}.screening_length",
+            f"{_HIGGS}.wilson_line_correlators",
+            f"{_HIGGS}.tree_level_mass_in_lattice_units",
+            f"{_HIGGS}.run",
+        ],
+        [
+            f"{_HIGGS_TESTS}test_the_screening_length_of_an_exponential_correlator_is_recovered",
+            f"{_HIGGS_TESTS}test_the_screening_length_is_refused_for_a_correlator_above_its_noise_at_fewer_than_two_distances",
+            f"{_HIGGS_TESTS}test_the_screening_length_is_refused_for_a_correlator_that_does_not_fall",
+            f"{_HIGGS_TESTS}test_the_tree_level_mass_is_the_square_root_of_kappa_over_beta",
+            f"{_HIGGS_TESTS}test_the_run_refuses_a_correlator_beyond_half_the_torus",
+            f"{_HIGGS_TESTS}test_the_screening_length_grows_with_the_hopping_on_an_8_by_8_torus",
+        ],
+    ),
+    Assumption(
+        "A17c.12",
+        "The passage to zero lattice spacing: its criterion, and its model error left open",
+        "Checked by the tests named here. The passage a -> 0 at fixed physical correlation length takes beta = 1/(e^2 a^2) to grow while kappa = K "
+        "stays fixed (dimensionless in two dimensions). Its criterion, checked by passage_criterion, is a "
+        "correlation length of at least 3 sites and a torus side of at least 4 correlation lengths; both "
+        "thresholds are choices of this slice, with no source. The model error of the passage, the O(a^2) lattice "
+        "artefact, is not computed: no run here reaches the criterion at the couplings measured, so no continuum "
+        "value is given.",
+        [f"{_HIGGS}.passage_criterion"],
+        [f"{_HIGGS_TESTS}test_the_passage_to_zero_spacing_is_refused_until_its_criterion_holds"],
     ),
 )
 
