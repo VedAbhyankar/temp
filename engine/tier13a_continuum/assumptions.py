@@ -192,7 +192,7 @@ ASSUMPTIONS = (
         "Re-opening of Tier 13a (2026-10-19): the walled grid of A13a.2.2 with its two ends open. The inflow's "
         "normal velocity is the prescribed steady profile of A13a.3.3 and is not corrected. The outflow's pressure is "
         "fixed at zero on its face (phi = 0 beyond the last column, the Dirichlet ghost -phi of its cell); its "
-        "normal velocity is the predicted last column, corrected by the same gradient. The walls y = 0 and y = H "
+        "normal velocity is the predicted last column, corrected by the gradient over half a place from the last cell's centre to the face (A13a.5.1). The walls y = 0 and y = H "
         "keep A13a.2.2's no slip and zero normal velocity. The pressure solve is SOR, refused unless its residual "
         "reaches 1e-6 per second within MAX_SWEEPS sweeps. The steady criterion is a largest face-velocity rate of "
         "change at or below 1e-5 m/s^2. The flux in at the inflow and out at the outflow agree, since the steady "

@@ -12,9 +12,9 @@ The channel is two metres long and one metre high, on 16 by 8 cells of side 0.12
 
 ### Look
 
-At t = 0.109 s, after 28 steps, the centre speed is 0.24845 m/s and the rate of change of a face velocity is 0.0989 m/s², so the flow is still spinning up.
+At t = 0.109 s, after 28 steps, the centre speed is 0.24845 m/s and the rate of change of a face velocity is 0.0982 m/s², so the flow is still spinning up.
 
-At t = 0.250 s, after 64 steps, the centre speed is 0.24999 m/s and the rate is 5.5 × 10⁻⁴ m/s².
+At t = 0.250 s, after 64 steps, the centre speed is 0.24999 m/s and the rate is 5.6 × 10⁻⁴ m/s².
 
 At t = 0.359 s, after 92 steps, the rate first falls to the steady criterion of 10⁻⁵ m/s².
 
@@ -24,7 +24,7 @@ At t = 1.500 s, after 384 steps, the flux in at the inflow and the flux out at t
 
 ### What it shows
 
-The fluid leaves the outflow at the rate it enters the inflow, to 10⁻⁷ of the flux, and nothing reflects back from the open end: the profile at mid-channel and at the outflow agree with the discrete parabola to 10⁻⁶ m/s. The parabola is the steady state of the scheme, and its difference from the continuum parabola is a second-order error of the grid, the model error the sandbox labels; the flow itself is sound. The sweep of the grids shows its size (CHANNEL_POISEUILLE_COARSE and CHANNEL_POISEUILLE_FINE).
+The fluid leaves the outflow at the rate it enters the inflow, to 10⁻⁷ of the flux, and nothing reflects back from the open end: the profile at mid-channel and at the outflow agree with the discrete parabola to 10⁻⁶ m/s. The parabola is the steady state of the scheme, and its difference from the continuum parabola is a second-order error of the grid, the model error the sandbox labels; the flow itself is sound. The sweep of the grids shows its size (CHANNEL_POISEUILLE_COARSE and CHANNEL_POISEUILLE_FINE). The largest divergence of the faces over the whole run is below 1 × 10⁻⁶ s⁻¹, at the solver's residual, on the transient as well as at the steady state.
 
 ### Try
 

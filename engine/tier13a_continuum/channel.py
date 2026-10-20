@@ -9,7 +9,8 @@ predictor advances u* by the upwind advection, the explicit diffusion and G; the
 The ends. At the inflow x = 0 the normal velocity u is the prescribed steady profile of the one-dimensional scheme
 (A13a.3.3) and is not corrected. At the outflow x = L the predicted u* is the last interior column (zero gradient),
 the pressure is fixed at zero on the outflow face (a Dirichlet condition, ghost phi = -phi_cell), and the outflow
-velocity is corrected by the same gradient, so the flux leaves the channel wherever the pressure sends it. The
+velocity is corrected by the gradient over half a place from the last cell's centre to the face (A13a.5.1), so the
+flux leaves the channel wherever the pressure sends it. The
 tangential velocities at both ends take the zero-gradient ghost.
 
 The steady state of this scheme is x-independent: the pressure is zero, and the discrete parabola of the
@@ -239,7 +240,8 @@ def _poisson(b, phi, nx, ny, h):
 
 def _correct(us, vs, phi, nx, ny, h, inflow):
     """The velocity minus the gradient of phi on the faces the solve governs; the walls' normal faces stay zero,
-    the inflow stays at its profile, and the outflow face takes the Dirichlet ghost -phi of its cell (A13a.3.1).
+    the inflow stays at its profile, and the outflow face takes the gradient of phi over half a place, phi = 0 on
+    the face and the cell centre half a place inside it (A13a.3.1, A13a.5.1).
     """
     u = [[0.0] * ny for _ in range(nx + 1)]
     v = [[0.0] * (ny + 1) for _ in range(nx)]
@@ -249,9 +251,9 @@ def _correct(us, vs, phi, nx, ny, h, inflow):
         for j in range(ny):
             u[i][j] = us[i][j] - (phi[i][j] - phi[i - 1][j]) / h
     for j in range(ny):
-        u[nx][j] = (
-            us[nx][j] - (0.0 - phi[nx - 1][j]) / h
-        )  # A13a.3.1: the outflow face, phi = 0 beyond it
+        # A13a.3.1: phi = 0 on the outflow face, half a place from the last cell's centre (the Dirichlet ghost -phi
+        # of the solve, whose face sits at h/2); the gradient over h/2 makes the corrected divergence vanish there.
+        u[nx][j] = us[nx][j] - (0.0 - phi[nx - 1][j]) / (0.5 * h)
     for i in range(nx):
         for j in range(1, ny):
             v[i][j] = vs[i][j] - (phi[i][j] - phi[i][j - 1]) / h
