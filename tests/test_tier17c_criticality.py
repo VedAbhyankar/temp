@@ -81,7 +81,7 @@ def test_a_chain_repeats_from_its_seed_and_records_it():
 
 
 def test_the_assumption_is_enforced_where_it_is_cited_and_checked_by_tests_that_exist():
-    assert [a.id for a in ASSUMPTIONS] == ["A17c.1", "A17c.2", "A17c.3", "A17c.4", "A17c.5",
+    assert [a.id for a in ASSUMPTIONS] == ["A17c.1", "A17c.2", "A17c.3", "A17c.4", "A17c.5", "A17c.6", "A17c.7",
                                              "A17c.8", "A17c.9", "A17c.10", "A17c.11", "A17c.12"]
     assert uncited_enforcers(ASSUMPTIONS) == []
     assert missing_tests(ASSUMPTIONS) == []

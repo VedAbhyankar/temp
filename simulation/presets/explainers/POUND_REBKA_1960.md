@@ -18,9 +18,9 @@ Two massless clocks are held at 6 371 008.8 m and 6 371 031.3 m from the Earth's
 
 ### Look
 
-At t = 1.0 s, both clocks read 1.0 s. Special relativity alone, the scene's clocks differ by zero, within ± 4.5 × 10⁻¹⁵ both ways: the bound the scene's own clock readings carry, with no planet in the scene (the run prints it without the Earth). That bound is wider than the shift: it holds both the flat model's zero and the weak field's 4.9169 × 10⁻¹⁵, so the flat model's range cannot decide between the two. The evidence row prints "agrees" at 1.2σ, since some value the range allows lies within 3σ of the measurement, (5.13 ± 0.51) × 10⁻¹⁵, but that row is no test of special relativity alone. The zero is the prediction of the model; the bound is a width of the scene's clocks, and the weak field plays no part in it. Narrowing that width until the row can discriminate is an open sprint of Tier 13b's audit (Sprint 20).
+At t = 1.0 s, both clocks read 1.0 s. Special relativity alone, the scene's clocks differ by zero, within ± 4.44 × 10⁻¹⁵ both ways: each clock's proper time is 1 ± 1 × 10⁻¹⁵ s over its ten rounded steps, the ratio of two gives 2.22 × 10⁻¹⁵, and both ways doubles it (the bound the scene's own clock readings carry), with no planet in the scene (the run prints it without the Earth). That bound is wider than the shift: it holds both the flat model's zero and the weak field's 4.9169 × 10⁻¹⁵, so the flat model's range cannot decide between the two. The evidence row prints "agrees" at 1.2σ, since some value the range allows lies within 3σ of the measurement, (5.13 ± 0.51) × 10⁻¹⁵, but that row is no test of special relativity alone. The zero is the prediction of the model; the bound is a width of the scene's clocks, and the weak field plays no part in it. Narrowing that width until the row can discriminate is an open sprint of Tier 13b's audit (Sprint 20).
 
-The weak-field clocks give 4.9169 × 10⁻¹⁵ both ways, which agrees with the measurement at 0.42σ. Pound and Rebka's ratio of measured to predicted shift, 1.05 ± 0.10, lies 0.5σ from 1. Pound and Snider's 1965 ratio, 0.9990 ± 0.0076, the ± statistical with a systematic limit of 0.010 given apart (Phys. Rev. 140, B788), lies 0.13σ from 1.
+The weak-field clocks give 4.9169 × 10⁻¹⁵ both ways, which agrees with the measurement at 0.42σ. The scene's own clocks, read from the run as the gap of their proper times over the run's 1 s, give the same 4.9169 × 10⁻¹⁵ both ways (A15a.5): the held clocks feel the planet's potential at R and R + h, the scene's origin being the surface. Pound and Rebka's ratio of measured to predicted shift, 1.05 ± 0.10, lies 0.5σ from 1. Pound and Snider's 1965 ratio, 0.9990 ± 0.0076, the ± statistical with a systematic limit of 0.010 given apart (Phys. Rev. 140, B788), lies 0.13σ from 1.
 
 ### What it shows
 
@@ -36,8 +36,8 @@ Load [GPS: the height gains and the speed loses](preset:GPS_CLOCKS), which uses 
     scene.set_step_size(decimal("0.1", SECOND))
     scene.set_relativity(True)
     scene.set_planet("earth")
-    scene.add_object("Bottom clock", Vector2(ZERO, EARTH_RADIUS), STILL, NO_ACCELERATION)
-    scene.add_object("Top clock", Vector2(ZERO, EARTH_RADIUS + TOWER), STILL, NO_ACCELERATION)
+    scene.add_object("Bottom clock", Vector2(ZERO, ZERO), STILL, NO_ACCELERATION)  # the surface: R from the centre
+    scene.add_object("Top clock", Vector2(ZERO, TOWER), STILL, NO_ACCELERATION)  # R + h from the centre
     scene.stop_at_time(decimal("1", SECOND))
 
 ### Sources

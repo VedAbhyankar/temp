@@ -245,7 +245,7 @@ and Γ_ℓℓ = 83.985 ± 0.086 MeV (Table 7.1), R_inv = 5.943 ± 0.016 (eq. 7.7
 sin²θ_eff = 0.23153 ± 0.00016 (eq. 7.11), and the Standard Model's Γ_inv of 501.7 MeV as a statement with no
 uncertainty printed (Table 7.1). Particle Data Group, Review of Particle Physics (rev. May 2026): the Standard
 Model's Γ_Z = 2494.56 ± 0.73 MeV (Table 10.4), m_W = 80.3625 ± 0.0077 GeV without CDF (eq. 10.33), α_s(m_Z) =
-0.1177 ± 0.0009 (eq. 10.41). PDG 2024, section 10.2: α(m_Z)⁻¹ = 127.930 ± 0.008. CDF Collaboration, Science 376, 170
+0.1180 ± 0.0009 (PDG 2024 QCD review, section 9.4.8, read; the 2026 eq. 10.41 value 0.1177 cited by the earlier record could not be read, so it is not used). PDG 2024, section 10.2: α(m_Z)⁻¹ = 127.930 ± 0.008. CDF Collaboration, Science 376, 170
 (2022): m_W = 80.4335 ± 0.0094 GeV. The ratio method's N_ν = 2.9877 ± 0.0080 is derived in code from R_inv over the
 tree ratio (preset COUNTING_NEUTRINOS) and is not printed by LEP.
 ## Cosmology (Tier 18a)

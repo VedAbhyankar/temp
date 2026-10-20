@@ -303,6 +303,11 @@ RELATIVITY = Dataset(
             note="Section 5, the prediction beside NTS-2's measured rate.",
         ),
         stated(
+            "GPS satellite's illustrative orbital eccentricity", "1e-2", DIMENSIONLESS, ASHBY,
+            note="Section 5, after equation (39): 'For a satellite of eccentricity e = 0.01, the maximum size "
+            "of this term is about 23 ns.' Illustrative: the GPS constellation's own e is not printed in this source.",
+        ),
+        stated(
             "Earth's equatorial radius in WGS-84", "6.3781370e6", METRE, ASHBY,
             note="Section 9 and equation (13): a1.",
         ),
