@@ -22,8 +22,7 @@ from engine.tier13a_continuum import channel
 
 STEADY_TOLERANCE = 1e-4  # m/s^2: the largest face-velocity rate at steady state (A13a.5.1); the runs have G = 1 m/s^2
 PRESSURE_TOLERANCE = channel.PRESSURE_TOLERANCE
-MAX_SWEEPS = channel.MAX_SWEEPS
-SOR_OMEGA = channel.SOR_OMEGA
+MAX_ITERATIONS = 5000  # A13a.5.5: conjugate-gradient iterations before the solver refuses (sprint 2)
 MAX_TIME_VISCOUS = channel.MAX_TIME_VISCOUS
 GAMMA_TERMS = 1000  # A13a.5.3: the terms n of the Brent-McMillan series for gamma
 GAMMA_BOUND = 1e-14  # A13a.5.3: the largest error of the computed gamma, its rounding in the sum of 1000 terms
@@ -173,30 +172,54 @@ def _neighbours(fluid, i, j, nx, ny):
     return [(ni, nj) for ni, nj in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)) if 0 <= ni < nx and 0 <= nj < ny and fluid[ni][nj]]
 
 
+def _solve_cg(rhs, diag, nbrs, h2, x, max_iterations):
+    """Conjugate gradient on A x = rhs, with A x = (diag x - sum of the neighbours' x) / h2, the symmetric positive
+    definite masked Laplacian's negative (A13a.5.5). x is the warm start, returned in place with the iteration count;
+    refuses unless the largest residual reaches PRESSURE_TOLERANCE within max_iterations."""
+    n = len(rhs)
+
+    def apply(vec):
+        return [(diag[k] * vec[k] - sum(vec[m] for m in nbrs[k])) / h2 for k in range(n)]
+
+    ax = apply(x)
+    r = [rhs[k] - ax[k] for k in range(n)]
+    p = r[:]
+    rr = math.fsum(v * v for v in r)
+    for iteration in range(1, max_iterations + 1):
+        if max(abs(v) for v in r) <= PRESSURE_TOLERANCE:
+            return iteration - 1
+        ap = apply(p)
+        alpha = rr / math.fsum(p[k] * ap[k] for k in range(n))
+        for k in range(n):
+            x[k] += alpha * p[k]
+            r[k] -= alpha * ap[k]
+        rr_new = math.fsum(v * v for v in r)
+        beta = rr_new / rr
+        p = [r[k] + beta * p[k] for k in range(n)]
+        rr = rr_new
+    if max(abs(v) for v in r) <= PRESSURE_TOLERANCE:
+        return max_iterations
+    raise ValueError(f"the body's pressure did not reach the tolerance in {max_iterations} iterations (A13a.5.5)")
+
+
 def _poisson(b, phi, fluid, cells, nx, ny, h):
-    """Solves lap phi = b on the fluid cells by SOR, warm-started, to PRESSURE_TOLERANCE, refusing to return otherwise
-    (A13a.3.1, A13a.5.1)."""
-    h2 = h * h
-
-    def stencil(i, j):
-        nb = _neighbours(fluid, i, j, nx, ny)
-        s = sum(phi[ni][nj] for ni, nj in nb)
+    """Solves lap phi = b on the fluid cells by conjugate gradient, warm-started from phi, to PRESSURE_TOLERANCE, as the
+    residual's largest magnitude in the cells (A13a.5.5). Each fluid cell has k fluid neighbours and d = 1 at the outflow,
+    so its diagonal is k + 2 d and its off-diagonal entries -1 (the Neumann and Dirichlet ghosts of A13a.3.1)."""
+    index = {cell: k for k, cell in enumerate(cells)}
+    diag, nbrs, rhs, x = [], [], [], []
+    for i, j in cells:
+        nb = [index[(ni, nj)] for ni, nj in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1))
+              if (ni, nj) in index]
         d = 1 if i == nx - 1 else 0
-        return s, len(nb), d
-
-    for sweep in range(1, MAX_SWEEPS + 1):
-        for i, j in cells:
-            s, k, d = stencil(i, j)
-            gs = (s - h2 * b[i][j]) / (k + 2 * d)
-            phi[i][j] += SOR_OMEGA * (gs - phi[i][j])
-        if sweep % 4 == 0:
-            worst = 0.0
-            for i, j in cells:
-                s, k, d = stencil(i, j)
-                worst = max(worst, abs(b[i][j] - (s - (k + 2 * d) * phi[i][j]) / h2))
-            if worst <= PRESSURE_TOLERANCE:
-                return sweep
-    raise ValueError(f"the body's pressure did not reach the tolerance in {MAX_SWEEPS} sweeps (A13a.3.1)")
+        diag.append(float(len(nb) + 2 * d))
+        nbrs.append(nb)
+        rhs.append(-b[i][j])  # A x = -lap-of-phi's right side: A phi = -b
+        x.append(phi[i][j])
+    iterations = _solve_cg(rhs, diag, nbrs, h * h, x, MAX_ITERATIONS)
+    for k, (i, j) in enumerate(cells):
+        phi[i][j] = x[k]
+    return iterations
 
 
 def _correct(us, vs, phi, bu, bv, inflow, nx, ny, h):
@@ -338,3 +361,28 @@ def max_divergence(state):
         for j in range(ny)
         if not state.solid[i][j]
     )
+
+
+def richardson_limit(coarse, fine, ratio=2.0, order=1.0):
+    """The grid limit of a quantity computed at two grid spacings whose ratio is `ratio`, for an error of the given
+    order: fine + (fine - coarse) / (ratio^order - 1), with the error estimate |fine - coarse| / (ratio^order - 1)
+    (A13a.5.6, Richardson 1911). The order is an assumption: the staircase is first order at the body."""
+    if ratio <= 1.0 or order <= 0.0:
+        raise ValueError(f"Richardson's limit needs a ratio above one and an order above zero, not {ratio}, {order}")
+    factor = ratio**order - 1.0
+    return fine + (fine - coarse) / factor, abs(fine - coarse) / factor
+
+
+def extrapolate_to_zero(xs, ys):
+    """The value at x = 0 of the polynomial through the points (xs, ys), by Lagrange's formula (A13a.5.7). With two
+    points it is linear, with three quadratic; the form is a labelled choice, with no wall theory behind it."""
+    if len(xs) != len(ys) or len(set(xs)) != len(xs):
+        raise ValueError("the points need distinct abscissae, one ordinate for each (A13a.5.7)")
+    total = 0.0
+    for k, (xk, yk) in enumerate(zip(xs, ys)):
+        weight = 1.0
+        for m, xm in enumerate(xs):
+            if m != k:
+                weight *= (0.0 - xm) / (xk - xm)
+        total += yk * weight
+    return total

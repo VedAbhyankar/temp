@@ -73,3 +73,29 @@ def test_the_step_refuses_a_dt_above_the_diffusion_bound():
     bound = (H / NY) ** 2 / (4.0 * NU)
     with pytest.raises(ValueError):
         cylinder.step(state, 1.01 * bound)
+
+
+def test_the_pressure_solve_at_eight_places_per_diameter_reaches_its_tolerance():
+    # A13a.5.5: the conjugate-gradient solve reaches the residual tolerance on the eight-place grid (the SOR of sprint 1
+    # did not, within 5000 sweeps)
+    nx, ny = 64, 32
+    state = cylinder.start(nx=nx, ny=ny, nu=0.2, g=G, height=H, diameter=0.25 * H)
+    assert 0.25 * H / (H / ny) == 8.0
+    dt = channel.stable_time_step(nx, ny, 0.2, G, H)
+    for _ in range(3):
+        state = cylinder.step(state, dt)
+    assert state.steps == 3
+
+
+def test_richardson_recovers_the_limit_of_an_exact_first_order_error():
+    # A13a.5.6: f(h) = C + a h with C = 0.5, a = 3; at h and h/2 the estimate is C exactly
+    f = lambda h: 0.5 + 3.0 * h  # noqa: E731
+    limit, error = cylinder.richardson_limit(f(1.0), f(0.5), ratio=2.0, order=1.0)
+    assert math.isclose(limit, 0.5, rel_tol=1e-14, abs_tol=1e-14) and error > 0.0
+
+
+def test_the_extrapolation_to_zero_is_exact_for_a_quadratic_through_three_blockages():
+    # A13a.5.7: C(B) = 2 + 5 B - 7 B^2 through B = 1/4, 1/8, 1/16 gives C(0) = 2 exactly
+    c = lambda b: 2.0 + 5.0 * b - 7.0 * b * b  # noqa: E731
+    xs = [0.25, 0.125, 0.0625]
+    assert math.isclose(cylinder.extrapolate_to_zero(xs, [c(x) for x in xs]), 2.0, rel_tol=1e-12)

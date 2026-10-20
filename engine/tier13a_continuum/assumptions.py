@@ -331,6 +331,39 @@ ASSUMPTIONS = (
         [f"{_CYL}.step", f"{_CYL}._predict", f"{_CYL}._correct", f"{_CYL}._poisson"],
         [f"{_CYL_TESTS}test_the_step_refuses_a_dt_above_the_diffusion_bound"],
     ),
+    Assumption(
+        "A13a.5.5",
+        "The pressure solve on the masked cells is conjugate gradient, to the residual tolerance",
+        "The projection's Poisson equation on the fluid cells, with the Neumann condition across the body and walls and the "
+        "Dirichlet condition at the outflow, is symmetric and positive definite; it is solved by conjugate gradient, warm-started "
+        "from the previous phi, and returned only when the largest residual is at or below 1e-6 per second. Successive "
+        "over-relaxation with a fixed omega (13a.3) did not reach that tolerance at eight places per diameter within 5000 sweeps: "
+        "its rate falls as 1 - O(1/N^2), so its sweeps grow with the square of the grid's side. The iteration limit is 5000.",
+        [f"{_CYL}._solve_cg", f"{_CYL}._poisson"],
+        [f"{_CYL_TESTS}test_the_pressure_solve_at_eight_places_per_diameter_reaches_its_tolerance"],
+    ),
+    Assumption(
+        "A13a.5.6",
+        "The grid limit of the body's drag: Richardson's estimate from two grids, the order assumed",
+        "The drag at two grid spacings in the ratio 2 gives its limit as h -> 0 by Richardson's formula (richardson_limit) "
+        "for an error of order p, with the error estimate |f_fine - f_coarse| / (2^p - 1). The order is assumed to be one, "
+        "the staircase's first order at the body (labelled); a two-grid estimate cannot measure it. The passage from the "
+        "staircase body to the disc is a discrete-to-continuous step (discrete_to_continuous.md, section 1): its criterion is "
+        "the cell centre inside the disc, its error the staircase_diameter_error, and its limit this estimate. The sixteen-place "
+        "grid was not run: its cost in pure Python is about an hour per run.",
+        [f"{_CYL}.richardson_limit"],
+        [f"{_CYL_TESTS}test_richardson_recovers_the_limit_of_an_exact_first_order_error"],
+    ),
+    Assumption(
+        "A13a.5.7",
+        "The blockage's extrapolation to zero is a polynomial through the sweep's points, its form labelled",
+        "The wall correction of the confined cylinder is taken as a polynomial in the blockage D / H through the sweep's points "
+        "(extrapolate_to_zero), evaluated at D / H = 0. Its form is a labelled choice: no wall theory of the channel was read "
+        "for this slice (Faxén's correction for a cylinder between plates is to read). The extrapolation's error is the spread "
+        "between the linear fit through the two smallest blockages and the quadratic through all three.",
+        [f"{_CYL}.extrapolate_to_zero"],
+        [f"{_CYL_TESTS}test_the_extrapolation_to_zero_is_exact_for_a_quadratic_through_three_blockages"],
+    ),
 )
 
 TIER = 13  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
