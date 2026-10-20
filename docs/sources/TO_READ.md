@@ -627,3 +627,14 @@ Traced on 2026-10-20. The notes' helium section cites no textbook for its deriva
 | 14b.4 | The variational helium energy with the product of two 1s orbitals, its 5/8 and its minimum at 27/16 | A. Szabo and N. S. Ostlund, *Modern Quantum Chemistry* (1989), chapter 2 (section and page to read) | not read: the derivation is in the module; no citation to the book is made until its section is read |
 | 14b.4 | The first and second ionisation energies of helium from NIST's ASD: their full citations for reference codes L17714 and L19200 | NIST ASD (ver. 5.12), the reference list of its ionisation page (the page prints only the codes) | not read: the figures are read from the page, their citations are not |
 | 14b.4 | The source of the He I ionisation limit, Kandula et al. (2010), *Phys. Rev. Lett.* | the paper itself | not read: named on NIST's levels page only |
+
+## Slice 27 (17c.8 to 17c.12): the abelian Higgs model on the lattice (`docs/tier_notes/tier17c.md`, "The Higgs slice")
+
+Cited in `engine/tier17c_lattice/higgs.py` and in its assumptions, none of them opened for this slice.
+
+| Register | Figure | Source to read | State |
+|---|---|---|---|
+| — | The phase diagram of the lattice Higgs model, the gauge-Higgs regimes, and whether they are separated by transitions | E. Fradkin and S. H. Shenker, *Phys. Rev. D* 19, 3682 (1979) | to read |
+| — | Elitzur's theorem: a local gauge symmetry cannot break spontaneously on the lattice; the gauge-variant one-point function is zero | S. Elitzur, *Phys. Rev. D* 12, 3978 (1975) | to read |
+| — | The two-dimensional gauge field with massless fermions and its mass e/√π, cited by the Higgs slice's notes (tier17c.md) as the next subject | J. Schwinger, *Phys. Rev.* 128, 2425 (1962) | to read |
+| — | The plaquette action β Σ (1 − Re U_P) of the lattice gauge theory | K. G. Wilson, *Phys. Rev. D* 10, 2445 (1974) | to read (named in `u1_lattice.py`, which cites it) |

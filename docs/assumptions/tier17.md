@@ -20,6 +20,11 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A17c.5 | 17c | engine | The lattice spacing to zero: the infinite-lattice plaquette at large beta | - |
 | A17c.6 | 17c | engine | The phi^4 lattice action of a real field, with its map from the continuum Lagrangian | - |
 | A17c.7 | 17c | engine | The continuum passage is kappa to kappa_c, where the second-moment correlation length grows | - |
+| A17c.8 | 17c | engine | The scalar's London-limit action, its Metropolis chain and its seed | - |
+| A17c.9 | 17c | engine | Gauge covariance: the scalar and the links transform together, to rounding | - |
+| A17c.10 | 17c | engine | Elitzur's zero: the gauge-variant one-point function, tested on the ensemble with single flips only | - |
+| A17c.11 | 17c | engine | The line's decay length, the plaquette channel's cosh rate, and the tree-level comparison | - |
+| A17c.12 | 17c | engine | The passage to zero lattice spacing: labelled choices for its criterion, and its model error left open | - |
 | A17d.1 | 17d | engine | The Z's widths and the W mass are tree level, with the QCD factor on quarks | - |
 | A17d.8 | 17d | engine | Vacuum oscillation between two mass states of one momentum, ultra-relativistic: P = sin²2θ sin²(K Δm² L/E) | - |
 | A17d.9 | 17d | engine | Two flavours at a point: the far hall's survival is evaluated at (L, E), without the spectrum or the solar term | - |
