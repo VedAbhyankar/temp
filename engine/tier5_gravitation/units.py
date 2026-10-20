@@ -38,7 +38,20 @@ EARTH_RADIUS = Quantity(6371008.8, Dimension(length=1))
 # range of three sigmas holds all four.
 MOON_GM = Quantity(4.9028001e12, _GM, radius=SIGMAS * 1e5)  # A5.2
 MOON_RADIUS = Quantity(1737400.0, Dimension(length=1))
-PLANETS = {"earth": (EARTH_GM, EARTH_RADIUS), "moon": (MOON_GM, MOON_RADIUS)}
+# Jupiter's G M, JPL's ephemeris JUP365: 126686531.9 +- 0.42 km^3 s^-2, printed on JPL Solar System
+# Dynamics' planetary satellite physical parameters page (read 2026-10-21; the page's start 1600-01-10,
+# stop 2200-01-10). 1 km^3 = 10^9 m^3, so 1.266865319e17 m^3 s^-2 with sigma 4.2e8 m^3 s^-2. The
+# printed +- is taken as one standard uncertainty (the page does not state its convention).
+JUPITER_GM = Quantity(1.266865319e17, _GM, radius=SIGMAS * 4.2e8)  # A5.2
+# Jupiter's equatorial radius, 71492 +- 4 km, JPL's planetary physical parameters page (read 2026-10-21),
+# citing Archinal et al. (2018), the IAU/IAG report of 2015 whose nominal value this is. The ± is taken
+# as one standard uncertainty; the page prints no convention.
+JUPITER_RADIUS = Quantity(71492e3, Dimension(length=1), radius=SIGMAS * 4e3)  # A5.2
+PLANETS = {
+    "earth": (EARTH_GM, EARTH_RADIUS),
+    "moon": (MOON_GM, MOON_RADIUS),
+    "jupiter": (JUPITER_GM, JUPITER_RADIUS),
+}
 # The Sun's G M, TDB-compatible, 1.32712440041e20 m^3/s^2. IERS Table 1.1 prints the TCB-compatible
 # 1.32712442099e20 with sigma 1e10, "computed from the TDB-compatible value" of DE421 by
 # x_TDB = x_TCB (1 - L_B): 1.32712442099e20 (1 - 1.550519768e-8) = 1.3271244004127e20, and the sigma
