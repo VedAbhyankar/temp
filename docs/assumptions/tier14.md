@@ -27,6 +27,9 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A14b.10 | 14b | engine | The radial grid: linear interpolation, Simpson's rule for the norm, the origin's power law | - |
 | A14b.11 | 14b | engine | The orbital integrals are quadratures: the sphere's product rule, Simpson's rule on the grid, a Richardson estimate | - |
 | A14b.12 | 14b | engine | H2+ by two 1s orbitals of exponent 1: the LCAO's integrals in closed form, its minimum by golden section | - |
+| A14b.13 | 14b | engine | Helium's trial state is the product of two 1s orbitals of one exponent, with a point nucleus; the omitted correlation is the model error | - |
+| A14b.14 | 14b | engine | The exponent and the nuclear charge are positive numbers | - |
+| A14b.15 | 14b | engine | The repulsion integral is a quadrature: the tail beyond x = 60 is dropped, and the error is a conservative Richardson bound | - |
 | A14c.1 | 14c | engine | A spin-one-half atom is a two-amplitude state, measured ideally along a unit direction | - |
 | A14c.2 | 14c | engine | Detection is ideal and local: every pair is detected at both sides, and each outcome depends on its own direction and the pair's hidden vector alone | - |
 | A14c.3 | 14c | engine | The draws of a run come from one recorded seed, and its counts are binomial | - |

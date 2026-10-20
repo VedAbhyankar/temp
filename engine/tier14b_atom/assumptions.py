@@ -15,6 +15,7 @@ _ASSUMPTIONS = "tests/test_tier14b_assumptions.py::"
 _LEVELS = "tests/test_tier14b_l_levels.py::"
 _SERIES = "tests/test_tier14b_series.py::"
 _ORB = "tests/test_tier14b_orbitals.py::"
+_HELIUM = "tests/test_tier14b_helium.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -222,6 +223,55 @@ ASSUMPTIONS = (
             "tests/test_tier14b_h2plus.py::test_the_trigger_two_protons_bind_an_electron_below_the_atoms_minus_one_half",
             "tests/test_tier14b_h2plus.py::test_the_lcao_minimum_is_a_minimum_and_the_variational_bound_holds",
             "tests/test_tier14b_h2plus.py::test_the_lcao_figures_are_the_engine_s_and_the_gaps_to_the_calculated_values_are_the_model_error",
+        ],
+    ),
+    Assumption(
+        "A14b.13",
+        "Helium's trial state is the product of two 1s orbitals of one exponent, with a point nucleus; the omitted correlation is the model error",
+        "The energy E(zeta) = zeta^2 - 2 Z zeta + (5/8) zeta is the expectation of the non-relativistic Hamiltonian in the product "
+        "of two hydrogenic 1s orbitals of exponent zeta, with the nucleus of charge Z fixed at the origin. The product carries no "
+        "correlation between the electrons beyond the common exponent, so the energy lies above the exact ground state by the "
+        "correlation energy and by the variational gap of the single exponent: the model error, which the notes carry beside the "
+        "number. The minimum is at zeta = Z - 5/16 = 27/16 and E = -(27/16)^2 = -2.8477 hartree (about -77.49 eV), against "
+        "-2.75 hartree at zeta = Z; the measured total binding energy is not yet recorded (NIST ASD unread, 2026-10-20).",
+        [
+            f"{_PKG}.helium.energy",
+            f"{_PKG}.helium.energy_minimum",
+        ],
+        [
+            f"{_HELIUM}test_the_three_terms_are_the_kinetic_nuclear_and_repulsion_energies",
+            f"{_HELIUM}test_the_minimum_is_at_zeta_equal_z_minus_five_sixteenths",
+            f"{_HELIUM}test_the_first_order_estimate_at_zeta_equal_z_is_minus_two_point_seven_five_hartree",
+            f"{_HELIUM}test_the_minimum_in_electron_volts_is_minus_77_point_49_with_its_rounding_range",
+            f"{_HELIUM}test_the_variational_estimate_is_the_rayleigh_quotient_and_its_minimum_is_least",
+        ],
+    ),
+    Assumption(
+        "A14b.14",
+        "The exponent and the nuclear charge are positive numbers",
+        "A non-positive exponent makes the 1s product non-normalisable and the nuclear charge's sign reverses the attraction; each "
+        "is refused on the line of its check, with the id, and the refusal is tested.",
+        [
+            f"{_PKG}.helium._check_zeta",
+            f"{_PKG}.helium._check_charge",
+        ],
+        [
+            f"{_HELIUM}test_the_quadrature_refuses_a_nonpositive_exponent",
+        ],
+    ),
+    Assumption(
+        "A14b.15",
+        "The repulsion integral is a quadrature: the tail beyond x = 60 is dropped, and the error is a conservative Richardson bound",
+        "<1/r_12> is the double radial integral 2 int g(r) Q(r) dr, evaluated by Simpson sums: the outer one over [0, 60 / (2 zeta)] "
+        "in 400 intervals and the inner one for the enclosed charge in 200. The tail beyond x = 60 is below e^-60 times a "
+        "polynomial, negligible at binary64. The error is the Richardson estimate of the outer sum at the coarse step 2h against h, "
+        "plus the inner sum's change from 200 to 100 intervals (A14b.11): a labelled, conservative bound, which the test holds the "
+        "value to 5/8 zeta within.",
+        [
+            f"{_PKG}.helium.repulsion_quadrature",
+        ],
+        [
+            f"{_HELIUM}test_the_repulsion_is_five_eighths_zeta_by_quadrature_within_its_estimate",
         ],
     ),
 )
