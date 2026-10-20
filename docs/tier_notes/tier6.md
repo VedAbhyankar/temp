@@ -379,6 +379,10 @@ The spec's trigger to leave, a spinning box dropped onto a spinning box, has no 
 | A pull that turns | $\Sigma  r_i \times  F_i$ over the lumps | `tier6_rotation.turning.pull`, `Tumbling` (engine) |
 | Angular momentum, rotational energy | $I \omega, (x - P) \times  m v$; $\frac{1}{2} I \omega^2$ | `RigidBody.angular_momentum`, `rotational_kinetic_energy` (engine); the Inspector (sandbox) |
 
+## The presets
+
+[A rod from lumps](preset:ROD_FROM_LUMPS) builds the 1 kg, 1 m rod out of 2, 4, 8, 16, 32 and 64 equal lumps, each struck by one torque, and runs them to 0.5 s. At 0.5 s every rod carries the same angular momentum, 0.5 ± 1.4e-14 kg m²/s. The angle each turns falls as the lumps multiply, from 1.996 ± 0.0041 rad at two lumps to 1.49737 ± 0.0031 rad at sixty-four, the thin rod's limit. The run marks its energy and angular-momentum laws as changing, as the environment allows, because the torque is a named force.
+
 ## Literature
 
 - MIT 8.01 *Physics I: Classical Mechanics*, Fall 1999, Walter Lewin. Lecture 19, "Rotating Rigid Bodies - Moment of Inertia - Parallel Axis and Perpendicular Axis Theorem - Rotational Kinetic Energy - Fly Wheels - Neutron Stars - Pulsars"; Lecture 20, "Angular Momentum - Torques - Conservation of Angular Momentum - Spinning Neutron Stars - Stellar Collapse"; Lecture 21, "Torques - Oscillating Bodies - Hoops". The titles are quoted from the listing at archive.org/details/MIT8.01F99. The spec's range for Tier 6 runs to Lecture 24, "Rolling Motion - Gyroscopes", whose rolling needs friction (Tier 8) and whose gyroscopes need rotation in three axes. <https://archive.org/details/MIT8.01F99>

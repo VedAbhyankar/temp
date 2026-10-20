@@ -66,6 +66,10 @@ That is the size of the breakdown in the sound speed. It is shown, and not used.
 The continuum holds where lambda_J exceeds the particle spacing n^(-1/3) (A18.9, `check_continuum`). The scales are baryons
 alone: dark matter's Jeans scale is not in this engine.
 
+## The presets
+
+[Growth of structure](preset:GROWTH_BASE) runs the two hosts of the growth case, with the system's momentum, energy and angular momentum kept at their starts, and its growth values are the ones read above. [The Jeans scale at decoupling](preset:JEANS_DECOUPLING) runs to t = 1.1742296e13 ± 0.002 s, the decoupling epoch the preset names; the breakdown preset of Tier 18c stops at the same printed time, so the two runs agree on the epoch.
+
 ## What is open
 
 - Planck 2018's sigma_8 and the fsigma_8 measurements: to read. Nothing is recorded from them.

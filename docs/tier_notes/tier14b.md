@@ -324,3 +324,9 @@ elements, `zeeman.polarisation_fractions`); the radial integrals are not compute
 another are not stated.
 
 Tier 11a: not re-opened. This slice changes no code of tier 11a, and the plan's entry for 11a is not taken.
+
+## Orbitals, the Zeeman sweep and H2+: the presets
+
+[The 1s cloud](preset:ORBITAL_1S) draws |ψ|² of the 1s state on a plane through the nucleus: a disc with no node, its density the same in every direction. [The 2p_z cloud](preset:ORBITAL_2PZ) has two lobes along the z axis with a node on the plane z = 0; [the 2p_x cloud](preset:ORBITAL_2PX) is the same pair turned onto the x axis, and [the 2p_y cloud](preset:ORBITAL_2PY) lies along y, so the xz-plane shows nothing. [The 3d_z2 cloud](preset:ORBITAL_3DZ2) has no radial node, its radial function's n − l − 1 being 0, and its angular part two cones. The orbital runs print only the position of their single body at the origin, so the clouds are the picture, drawn from the wave functions.
+
+[H2+: two protons share one electron](preset:H2PLUS_LCAO) shows the LCAO energy of the two 1s orbitals against the separation of the protons; its run prints only the body's position at the origin. [Zeeman base case](preset:ZEEMAN_BASE_CASE) reads the Bohr magneton from the record, e h / 4π m_e = 9.27401e-24 against the CODATA 2022 value 9.27401e-24 ± 2.9e-33 (standard): 0.01σ, agrees. [H-alpha in one tesla](preset:ZEEMAN_HALPHA_TRIPLET) shows the normal triplet and its polarisations at one tesla, and [the field sweep from 0 to 5 T](preset:ZEEMAN_FIELD_SWEEP) shows the triplet's step linear in the field, with the breakdown to the Paschen-Back limit at the higher fields.

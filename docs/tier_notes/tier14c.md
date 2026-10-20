@@ -187,6 +187,8 @@ The slice's record. Pan, Bouwmeester, Daniell, Weinfurter and Zeilinger, Nature 
 
 Literature cited from the original papers, none opened for this section: Greenberger, Horne and Zeilinger, "Going beyond Bell's theorem" (1989, in Bell's Theorem, Quantum Theory and Conceptions of the Universe, Kluwer, 1989); Mermin, "Extreme quantum entanglement in a superposition of macroscopically distinct states", Phys. Rev. Lett. 65, 1838 (1990), and "Quantum mysteries revisited", Am. J. Phys. 58, 731 (1990). The lecture numbers of the Literature Map are to be checked against these.
 
+[Four settings of the GHZ state](preset:GHZ_FOUR_SETTINGS) runs 4000 triples, each measured in XXX, XYY, YXY or YYX, and its run prints only its stop, at t = 0.04 s. [The breakdown](preset:GHZ_LOCAL_BREAKDOWN) runs 4000 triples each carrying a local assignment of +1 and −1, and none of them matches all four products; its run also prints only its stop, at t = 0.04 s.
+
 ## The data
 
 Hensen, Bernien et al., Nature 526, 682 (2015) (DOI 10.1038/nature15759; arXiv:1508.05949, read in full for this tier), section "Loophole-free Bell test results", report $S = 2.42 \pm 0.20$ from 245 trials. The $\pm 0.20$ is the standard deviation of their conventional analysis $(p = 0.019)$; their complete analysis rejects every local-realist model with $p = 0.039$. The record is `simulation/datasets/bell_tests.py` (key `BELL_TESTS`), and docs/DATA.md states its convention.
