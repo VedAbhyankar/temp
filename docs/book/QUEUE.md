@@ -38,7 +38,7 @@ The stage-2 revision checks every chapter for it.
 | ~~G5. 18, induction~~ | 17 | done: `book/ch18` (Lenz's German original, Faraday's diary and the journal's pages of Levin's paper left Untraced in its dossier) |
 | ~~G6. Interlude C, solving many contacts at once~~ | 12 | done: `book/interlude-c` from 6c314343 |
 | G7. 27, light past the Sun | 26 | |
-| G8. 28, gravitational waves | G7 | |
+| ~~G8. 28, gravitational waves~~ | G7 | done: `book/ch28` (the commit that strikes it) |
 | G9. Interlude F, curvature | G8 | |
 | G10. 31, the black body | 30 | the FIRAS record and figure module on `wip/saved/book-quanta-ae269e-1018h` |
 | G11. 32, waves of matter | G10 | |

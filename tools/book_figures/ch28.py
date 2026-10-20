@@ -418,6 +418,19 @@ def a_of_e_check(e_end=0.1, steps=400):
     return a / (a_of_e_shape(e_end) / a_of_e_shape(e0)) - 1.0
 
 
+def e_after_shrink(factor):
+    """The eccentricity on the curve a(e) when a has fallen by `factor` from the pulsar's, by bisection."""
+    target = a_of_e_shape(ECCENTRICITY.value) / factor
+    lo, hi = 0.0, ECCENTRICITY.value
+    for _ in range(200):
+        mid = 0.5 * (lo + hi)
+        if a_of_e_shape(mid) < target:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
 def merger_time(steps=4000):
     """The time from the pulsar's a and e to coalescence, in years: ∫ de/|ė| from 0 to e₀ along a(e), by the
     midpoint rule in u = e^(19/29)... taken plainly in e with `steps` midpoints (the integrand vanishes at e = 0)."""
