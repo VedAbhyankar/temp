@@ -144,6 +144,6 @@ def test_the_mean_plaquette_on_a_4_by_4_torus_agrees_with_the_finite_volume_form
 
 
 def test_the_assumptions_are_enforced_where_cited_and_checked_by_tests_that_exist():
-    assert [a.id for a in ASSUMPTIONS] == ["A17c.1", "A17c.2", "A17c.3", "A17c.4", "A17c.5"]
+    assert [a.id for a in ASSUMPTIONS] == ["A17c.1", "A17c.2", "A17c.3", "A17c.4", "A17c.5", "A17c.6", "A17c.7"]
     assert uncited_enforcers(ASSUMPTIONS) == []
     assert missing_tests(ASSUMPTIONS) == []

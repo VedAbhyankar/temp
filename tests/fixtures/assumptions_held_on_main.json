@@ -3534,6 +3534,18 @@
 "The lattice spacing to zero: the infinite-lattice plaquette at large beta"
 ],
 [
+"A17c.6",
+"17c",
+"engine",
+"The phi^4 lattice action of a real field, with its map from the continuum Lagrangian"
+],
+[
+"A17c.7",
+"17c",
+"engine",
+"The continuum passage is kappa to kappa_c, where the second-moment correlation length grows"
+],
+[
 "A17d.1",
 "17d",
 "engine",
