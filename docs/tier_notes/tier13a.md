@@ -633,7 +633,7 @@ pairs agree to 0.3 to 1.6 per cent in every run (the larger spreads at higher Re
 `C_D = 8 pi / (Re (1/2 - gamma - ln(Re/8)))`, `Re = U D / nu`. The stream-function argument and the paradox that no Stokes
 law exists in two dimensions are read from the Wikipedia article on Stokes's paradox, which cites Lamb, *Hydrodynamics*
 (6th ed., 1945, pp. 602 to 604) and Van Dyke (1975). The formula is positive only below `8 exp(1/2 - gamma)`, about 7.4,
-and `lamb_coefficient` refuses above it. Euler's gamma is the Brent-McMillan series at n = 1000, error below 1e-14. Its
+and `lamb_coefficient` refuses above it. Euler's gamma is the Euler–Maclaurin expansion of $H_n$ at n = 1000, error below 1e-14. Its
 omitted order is not stated: the next term is to read (Proudman and Pearson 1957).
 
 ### Measured (all runs: steady, residual at 1e-6 per second; the record is `docs/assets/cylinder_sweep.json`)
@@ -657,8 +657,11 @@ omitted order is not stated: the next term is to read (Proudman and Pearson 1957
 | 8 | 1/4 | 64 x 32 | 2 | 36.17 | 36.36 | 9.60 | 3.77 |
 
 Two remarks on the table. The ratio falls with Re at fixed blockage, and at Re 5 with blockage 1/8 and 1/16 it drops below
-one. Lamb's formula is a low-Re expansion, and at Re 5 its own error is not stated (the next term is to read), so a
-ratio near one at Re 5 is not agreement. At Re 0.5 and 1 the ratio is set by the walls, as stated above.
+one. Lamb's formula is the leading term in the small parameter `epsilon = 1/(1/2 - gamma - ln(Re/8))`
+(`lamb_parameter`): 0.37 at Re 0.5, 0.50 at Re 1, 0.76 at Re 2 and 2.55 at Re 5. At Re 5 epsilon is above one, so the
+formula is outside its range there (epsilon passes one at Re 2.72), and its value of 12.80 at Re 5, above its 9.60 at Re 2,
+is the breakdown showing. Its own error at Re 2 is not stated (the next term is to read), so a ratio near one at Re 5 is
+not agreement. At Re 0.5 and 1 the ratio is set by the walls, as stated above.
 
 ### The grid (A13a.5.6)
 

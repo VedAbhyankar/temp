@@ -45,7 +45,7 @@ def test_the_drag_coefficient_is_the_drag_over_half_rho_U_squared_D():
 
 
 def test_euler_gamma_is_computed_to_the_error_its_series_states():
-    # A13a.5.3: gamma from the Brent-McMillan series at n = 1000; its error is below 1e-15
+    # A13a.5.3: gamma from the Euler-Maclaurin expansion of H_n at n = 1000; its error is below 1e-15
     value, bound = cylinder.euler_gamma()
     assert abs(value - 0.5772156649015329) <= max(bound, 1e-15)
 
@@ -55,6 +55,14 @@ def test_lambs_coefficient_at_low_re_follows_its_formula_and_carries_its_order()
     re = 0.5
     expected = 8.0 * math.pi / (re * (0.5 - cylinder.euler_gamma()[0] - math.log(re / 8.0)))
     assert math.isclose(cylinder.lamb_coefficient(re), expected, rel_tol=1e-12)
+
+
+def test_lambs_parameter_passes_one_between_re_2_and_re_5():
+    # A13a.5.3: epsilon = 1 / (1/2 - gamma - ln(Re / 8)) is below one at Re 2 and above it at Re 5, so the sweep's Re 5
+    # lies outside the formula's range; epsilon is one at Re = 8 exp(-1/2 - gamma)
+    assert cylinder.lamb_parameter(2.0) < 1.0 < cylinder.lamb_parameter(5.0)
+    edge = 8.0 * math.exp(-0.5 - cylinder.euler_gamma()[0])
+    assert math.isclose(cylinder.lamb_parameter(edge), 1.0, rel_tol=1e-12)
 
 
 def test_a_body_touching_a_wall_or_an_end_is_refused():

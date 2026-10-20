@@ -309,7 +309,9 @@ ASSUMPTIONS = (
         "C_D = 8 pi / (Re (1/2 - gamma - ln(Re / 8))), Re = U D / nu, is the leading-order drag per unit length of a cylinder "
         "in an unbounded uniform flow, from the logarithmic stream function that Stokes's paradox forces (no Stokes law exists "
         "in two dimensions, Lamb 1932; the paradox's statement is read from Wikipedia's Stokes's paradox, which cites Lamb 1945, "
-        "pp. 602 to 604). gamma is Euler's constant from the Brent-McMillan series at n = 1000, error below 1e-14. The formula "
+        "pp. 602 to 604). gamma is Euler's constant from the Euler-Maclaurin expansion of H_n at n = 1000, error below 1e-14. The formula is the "
+        "leading term in epsilon = 1 / (1/2 - gamma - ln(Re / 8)), which is 2.55 at Re 5, above one: there the formula is outside "
+        "its range (epsilon passes one at Re 2.72). The formula "
         "is positive only below 8 exp(1/2 - gamma), about 7.4, and lamb_coefficient refuses above it. Its omitted order is not "
         "stated here: the next term of its expansion is to read (Proudman and Pearson 1957), and the comparison carries the "
         "walls' blockage instead.",
@@ -317,10 +319,12 @@ ASSUMPTIONS = (
             f"{_CYL}.euler_gamma",
             f"{_CYL}.lamb_coefficient",
             f"{_CYL}.lamb_limit",
+            f"{_CYL}.lamb_parameter",
         ],
         [
             f"{_CYL_TESTS}test_euler_gamma_is_computed_to_the_error_its_series_states",
             f"{_CYL_TESTS}test_lambs_coefficient_at_low_re_follows_its_formula_and_carries_its_order",
+            f"{_CYL_TESTS}test_lambs_parameter_passes_one_between_re_2_and_re_5",
         ],
     ),
     Assumption(
@@ -359,8 +363,8 @@ ASSUMPTIONS = (
         "A13a.5.7",
         "The blockage's extrapolation to zero is a polynomial through the sweep's points: a labelled illustration that tests nothing",
         "The walls' effect on the drag is taken as a polynomial in the blockage D / H through the sweep's points "
-        "(extrapolate_to_zero), evaluated at D / H = 0. Its form is a labelled choice; no wall theory was derived or read of the "
-        "channel was read for this slice (Faxen's correction for a cylinder between plates is to read). At the blockages that "
+        "(extrapolate_to_zero), evaluated at D / H = 0. Its form is a labelled choice; no wall theory of the "
+        "channel was derived or read for this slice (Faxen's correction for a cylinder between plates is to read). At the blockages that "
         "run in minutes the walls dominate, so the value at zero is an illustration of the trend, and it carries no sigma "
         "verdict against Lamb's formula: its error is not a measured one, and this slice does not test Lamb's formula.",
         [f"{_CYL}.extrapolate_to_zero"],

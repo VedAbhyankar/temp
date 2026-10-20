@@ -4,7 +4,7 @@ The cylinder at Re 5: what drag coefficient does the fluid put on the cylinder a
 
 ### The calculator's answer
 
-Lamb's formula gives 12.80 at Re 5 (gamma from its series, to 1e-14). The channel's run gives C_D = 18.04, a ratio of 1.4 to Lamb's value. The walls of the channel dominate at this blockage of one quarter, so the formula does not judge this run.
+Lamb's formula gives 12.80 at Re 5 (gamma from its series, to 1e-14), but Re 5 is outside its range: the formula is the leading term in epsilon = 1 / (1/2 - gamma - ln(Re / 8)), which is 2.55 at Re 5, above one (A13a.5.3). The channel's run gives C_D = 18.04, a ratio of 1.4 to Lamb's value. The walls of the channel dominate at this blockage of one quarter, so the formula does not judge this run.
 
 ### In the scene
 

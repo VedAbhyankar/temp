@@ -24,7 +24,7 @@ STEADY_TOLERANCE = 1e-4  # m/s^2: the largest face-velocity rate at steady state
 PRESSURE_TOLERANCE = channel.PRESSURE_TOLERANCE
 MAX_ITERATIONS = 5000  # A13a.5.5: conjugate-gradient iterations before the solver refuses (sprint 2)
 MAX_TIME_VISCOUS = channel.MAX_TIME_VISCOUS
-GAMMA_TERMS = 1000  # A13a.5.3: the terms n of the Brent-McMillan series for gamma
+GAMMA_TERMS = 1000  # A13a.5.3: the terms n of H_n in the Euler-Maclaurin expansion for gamma
 GAMMA_BOUND = 1e-14  # A13a.5.3: the largest error of the computed gamma, its rounding in the sum of 1000 terms
 
 
@@ -41,7 +41,8 @@ class BodyState:
 
 
 def euler_gamma():
-    """Euler's constant gamma from the Brent-McMillan series at n = GAMMA_TERMS: H_n - ln n - 1/2n + 1/12n^2 - 1/120n^4,
+    """Euler's constant gamma from the Euler-Maclaurin expansion of H_n at n = GAMMA_TERMS: H_n - ln n - 1/2n + 1/12n^2 - 1/120n^4
+    (the first omitted term is 1/(252 n^6), 4e-21 at n = 1000; the rest of GAMMA_BOUND is the rounding),
     with its error bound GAMMA_BOUND (A13a.5.3). The sum is taken with math.fsum."""
     n = GAMMA_TERMS
     harmonic = math.fsum(1.0 / k for k in range(1, n + 1))
@@ -52,7 +53,8 @@ def euler_gamma():
 def lamb_coefficient(re):
     """Lamb's drag coefficient per unit length of a cylinder in an unbounded uniform flow at Reynolds number re, from the
     stream-function solution with its logarithm (A13a.5.3): C_D = 8 pi / (re (1/2 - gamma - ln(re / 8))). It is positive
-    only below LAMB_LIMIT; above it the formula is refused."""
+    only below LAMB_LIMIT; above it the formula is refused. It is the leading term in the small parameter
+    epsilon = 1 / (1/2 - gamma - ln(re / 8)) (lamb_parameter), which passes one at re = 8 exp(-1/2 - gamma), about 2.72."""
     if re <= 0.0:  # A13a.5.3: a Reynolds number above zero
         raise ValueError(f"Lamb's formula needs a Reynolds number above zero, not {re}")
     gamma = euler_gamma()[0]
@@ -60,6 +62,13 @@ def lamb_coefficient(re):
     if denominator <= 0.0:  # A13a.5.3: the formula's denominator changes sign at LAMB_LIMIT
         raise ValueError(f"Lamb's formula is refused at Re = {re}, above its limit {lamb_limit()} (A13a.5.3)")
     return 8.0 * math.pi / denominator
+
+
+def lamb_parameter(re):
+    """epsilon = 1 / (1/2 - gamma - ln(re / 8)), the small parameter of Lamb's expansion (A13a.5.3): 0.37 at Re 0.5,
+    0.50 at Re 1, 0.76 at Re 2 and 2.55 at Re 5. Above one the leading term is outside its range; the next term's
+    coefficient is to read (Proudman and Pearson 1957), so no finer bound is drawn."""
+    return 1.0 / (0.5 - euler_gamma()[0] - math.log(re / 8.0))
 
 
 def lamb_limit():
