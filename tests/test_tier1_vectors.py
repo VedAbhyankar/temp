@@ -497,3 +497,34 @@ def test_the_euclidean_direction_is_its_exact_hull_and_a_vector_near_zero_has_no
     # a single axis: +-1
     one = EUCLIDEAN.direction(Vector(Quantity(2.0, METRE, 0.1)))
     assert one[0].lower <= 1.0 <= one[0].upper and one[0].upper == 1.0
+
+
+def test_the_sine_of_an_interval_holds_its_true_range_on_its_monotone_pieces():
+    # over [1.0135, 1.7948] the maximum π/2 lies inside, so the range is [sin 1.0135, 1] exactly; the radius widening
+    # gave [0.5955, 1.3768] on main, a top beyond what sin can reach
+    angle = Quantity.from_ends(1.40415, 1.0135, 1.7948)
+    s = sin(angle)
+    assert s.upper == 1.0
+    assert s.lower <= math.sin(1.0135) and s.lower >= math.sin(1.0135) - 1e-14
+
+
+def test_the_sine_of_random_intervals_holds_every_sampled_value_and_takes_its_extremes_on_the_pieces():
+    rng = random.Random(1701)
+    tolerance = 1e-15  # math.sin's rounding, a few binary64 steps at most
+    for _ in range(200):
+        value = rng.uniform(-7.0, 7.0)
+        radius = rng.uniform(0.0, min(1.5, 8.0 - abs(value)))
+        angle = Quantity(value, DIMENSIONLESS, radius)
+        s = sin(angle)
+        width = angle.upper - angle.lower
+        samples = [math.sin(angle.lower + width * t / 2000) for t in range(2001)]
+        assert -1.0 <= s.lower <= min(samples) + tolerance
+        assert max(samples) - tolerance <= s.upper <= 1.0
+        has_max = any(angle.lower <= math.pi * (2 * k + 0.5) <= angle.upper for k in range(-3, 3))
+        has_min = any(angle.lower <= math.pi * (2 * k - 0.5) <= angle.upper for k in range(-3, 3))
+        assert (s.upper == 1.0) == has_max
+        assert (s.lower == -1.0) == has_min
+        if not has_max:  # tight on the monotone pieces: the end values, within the sampling's error
+            assert s.upper - max(samples) <= 1e-5
+        if not has_min:
+            assert min(samples) - s.lower <= 1e-5
