@@ -51,7 +51,10 @@ def sin(angle):
     from below. A maximum or minimum may lie in [L, U] when its enclosure, PI's range times 2k + 1/2 or 2k - 1/2,
     meets [L, U]; then the bound is ±1 exactly, and |sin| <= 1 holds for every angle. The test is conservative: it
     may give ±1 where the exact extremum lies just outside [L, U], and the bound then still encloses the range. Both
-    bounds are clamped to [-1, 1]. The nominal value is sin of the angle's value, clamped into the range, which
+    bounds are clamped to [-1, 1]. The radius rule of A1.8 (the centre's sine widened by the radius, since
+    |sin a - sin b| <= |a - b|) gives a second enclosure, and the range returned is the intersection of the two,
+    which holds the exact range since each does, and is never wider than either: the ends' separate roundings
+    cannot loosen a bound past the radius rule's. The nominal value is sin of the angle's value, clamped into the range, which
     changes only its rounding. An angle beyond LARGEST_ANGLE is refused (A1.9).
     """
     require(angle, DIMENSIONLESS, "an angle")
@@ -66,6 +69,8 @@ def sin(angle):
     if _may_lie_in(angle, -0.5):  # the minima π (2k - 1/2) = -π/2 + 2kπ, where sin is -1
         lower = -1.0
     lower, upper = max(lower, -1.0), min(upper, 1.0)  # |sin| <= 1 for every angle
+    widened = _series(angle, first_power=1)  # A1.8: the centre's sine widened by the radius, also an enclosure
+    lower, upper = max(lower, widened.lower), min(upper, widened.upper)  # two enclosures meet: never looser than either
     nominal = min(max(_series(Quantity(angle.value), first_power=1).value, lower), upper)
     return Quantity.from_ends(nominal, lower, upper)
 
