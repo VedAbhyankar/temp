@@ -3614,6 +3614,11 @@ class Scene(
         is inertial and centred on it, so its bodies need neither term and the World steps
         them. The ground and every place on it are carried round (ground_place), and the
         planet-fixed frame reads every body by the change of frame (planet_fixed)."""
+        if planet is not None and planet not in SIDEREAL_RATES:  # A5.27: the bound beside every run needs the rate
+            raise ValueError(
+                f"a scene stands on a planet whose sidereal rate is in the record, not {planet!r}: the "
+                "turning left out is named beside every run on a still planet (A5.27)"
+            )
         if centred and latitude is not None:  # A5.27, centred: the origin is the centre
             raise ValueError(
                 "a centred planet's origin is its centre: a place on it is given by "
