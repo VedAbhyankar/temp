@@ -15,6 +15,8 @@ from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity, req
 
 # ln 2 = 0.693147180559945309417..., held within one ulp of the float nearest it.
 LN2 = Quantity(0.6931471805599453, DIMENSIONLESS, math.ulp(0.6931471805599453))
+LN2_HI = 6.93147180369123816490e-01  # A9.5: 0x1.62e42fee00000p-1, 32 trailing zero bits (exact n·LN2_HI)
+LN2_TAIL = Quantity(1.90821492927058770002e-10, DIMENSIONLESS, 2e-26)  # A9.5: ln 2 − LN2_HI − this, ≤ 1.2e-26
 NEGLIGIBLE_TERM = 1e-20  # a series stops at the first term below this
 LARGEST_EXPONENT = 700.0  # e^700 is 1e304, near the top of binary64
 _SQRT_HALF = math.sqrt(0.5)
@@ -31,7 +33,13 @@ def exp(x):
     if abs(x.value) + x.radius > LARGEST_EXPONENT:  # A9.5: beyond binary64's reach
         raise OverflowError(f"e^{x} lies beyond the range of binary64 (A9.5)")
     turns = round(x.value / LN2.value)
-    r = x - LN2 * turns if turns else x  # A9.5: ln 2's range counted n times
+    # A9.5, Cody-Waite: ln 2 = LN2_HI + LN2_TAIL + eps with |eps| <= 1.2e-26 (Decimal at 60 digits
+    # gives ln 2 - LN2_HI - LN2_TAIL = 1.16e-26). LN2_HI's 32 trailing zero bits make n LN2_HI exact
+    # for |n| < 2^20, so the reduction's radius comes from LN2_TAIL alone, which is below ln 2's ulp.
+    if abs(turns) <= 2:  # one ln 2 suffices: the single product's radius is the smaller here
+        r = x - LN2 * turns if turns else x  # A9.5: ln 2's range counted n times
+    else:
+        r = x - LN2_HI * turns - LN2_TAIL * turns  # A9.5: the two-part reduction, for |n| >= 3
     middle = Quantity(r.value)
     term, total, k = Quantity(1.0), Quantity(1.0), 0
     while True:
