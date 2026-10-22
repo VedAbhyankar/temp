@@ -725,7 +725,7 @@ runs (`tests/test_tier1_families.py`).
 
 | Topic | Base case | Historical apparatus | Sweep | Coupled effect | Breakdown | Alternate universe |
 |---|---|---|---|---|---|---|
-| Projectile motion | `LAUNCH_45` | `SEMI_PARABOLA` | `COMPLEMENTARY_ANGLES` | missing: the air, $P13 ($`CANNON_RANGE_TABLE`, planned) | missing: the range past the field's turning, $P13 ($`LONG_SHOT`, planned) | missing, no pass sprint |
+| Projectile motion | `LAUNCH_45` | `SEMI_PARABOLA` | `COMPLEMENTARY_ANGLES` | missing: the air, $P13 (CANNON_RANGE_TABLE planned, no preset built) | missing: the range past the field's turning, $P13 (LONG_SHOT planned, no preset built) | missing, no pass sprint |
 | Relative motion | `RIVER_CROSSING` | `CATCH_ON_A_TRAIN` | missing, no pass sprint | `CLIMB_IN_A_CROSSWIND` | missing, no pass sprint | missing, no pass sprint |
 | Curvilinear motion | `UNIFORM_CIRCLE` | `MOON_CENTRIPETAL_AS_NEWTON` | `NEWTONS_POLYGON` | missing: the Moon's pull, Tier 5 | `CYCLOID_CUSP` | missing, no pass sprint |
 | Handedness | `RIGHT_HAND_WHEEL` | missing, no pass sprint | missing, no pass sprint | `MIRROR_HELIX` | missing, no pass sprint | `LEFT_HANDED_WORLD` |

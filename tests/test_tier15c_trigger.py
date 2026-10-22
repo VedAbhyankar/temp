@@ -4,8 +4,8 @@ value), against the measured deflection.
 
 The measurements (simulation/datasets/light_deflection.py): Dyson, Eddington and Davidson (Phil. Trans.
 R. Soc. A 220, 291, 1920, DOI 10.1098/rsta.1920.0009): Sobral 1.98 ± 0.12 arcseconds, Príncipe 1.61 ±
-0.30. The VLBI value of γ, 0.99983 ± 0.00045 (Lambert and Le Poncin-Lafitte, A&A 499, 331, 2009, DOI
-10.1051/0004-6361/200911714; the number as the owner's brief gives it, the paper's text not read).
+0.30. The VLBI value of γ, 0.99983 ± 0.00045 (Shapiro, Davis, Lebach and Gregory, Phys. Rev. Lett. 92, 121101,
+2004, DOI 10.1103/PhysRevLett.92.121101; the abstract's "estimated standard error", the paper's text not read).
 VLBI measures γ, so the run's γ, (2(δ − δ₂)/δ₁ − 1, with δ₁ and δ₂ the first- and second-order terms at
 the same radius), goes beside it; Soldner's value is γ = 0.
 
