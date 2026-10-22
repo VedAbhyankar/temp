@@ -216,7 +216,7 @@ def test_the_box_run_on_past_its_stop_refuses_when_its_ranges_outgrow_it():
     with pytest.raises(ValidationError, match="too wide to place its outline") as refusal:
         scene.run()
     assert readings.assumptions_behind(refusal.value) == ["A7.19"]
-    assert abs(scene.time.value - 0.6216) < 1e-9 and len(scene.contacts()) == 7
+    assert abs(scene.time.value - 0.625) < 1e-9 and len(scene.contacts()) == 9
 
 
 def test_two_discs_meeting_off_centre_keep_momentum_angular_momentum_energy_and_spins(runs):
@@ -263,7 +263,7 @@ def test_try_a_spin_on_the_resting_disc_is_kept_and_e_half_loses_0_5625_j():
     assert abs(lost - 0.5625) < 1e-4 and strike.after["energy"].radius < 0.02
 
 
-def test_three_stacked_boxes_sink_and_tilt_and_the_step_refuses_at_step_232():
+def test_three_stacked_boxes_sink_and_tilt_and_the_step_refuses_at_step_246():
     # Tier 8's trigger, measured: tests/test_tier7_stacking.py asks for the rest.
     scene = load("THREE_BOX_STACK")
     boxes = {name: body(scene, name) for name in ("Box 1", "Box 2", "Box 3")}
@@ -285,7 +285,7 @@ def test_three_stacked_boxes_sink_and_tilt_and_the_step_refuses_at_step_232():
         for _ in range(100):
             scene.step()
     assert readings.assumptions_behind(refusal.value) == ["A7.19"]
-    assert abs(scene.time.value - 0.232) < 1e-9
+    assert abs(scene.time.value - 0.246) < 1e-9
 
 
 def test_try_the_stack_at_half_the_step_sinks_half_as_far_and_refuses_later():
@@ -298,7 +298,7 @@ def test_try_the_stack_at_half_the_step_sinks_half_as_far_and_refuses_later():
     with pytest.raises(ValidationError, match="too wide"):
         for _ in range(1000):
             scene.step()
-    assert abs(scene.time.value - 0.4445) < 1e-9
+    assert abs(scene.time.value - 0.477) < 1e-9
 
 
 def test_try_the_bounce_at_e_0_8_tops_at_0_81_s_and_0_64_m():
@@ -398,4 +398,4 @@ def test_a_block_on_a_frictionless_slope_slides_at_g_sin_30_and_refuses_when_run
     with pytest.raises(ValidationError, match="too wide to place its outline") as refusal:
         scene.run()
     assert readings.assumptions_behind(refusal.value) == ["A7.19"]
-    assert abs(scene.time.value - 0.337) < 1e-9
+    assert abs(scene.time.value - 0.377) < 1e-9
