@@ -354,7 +354,37 @@
     return total.widenedBy(term.abs().add(new Quantity(angle.radius)));
   }
 
-  const sin = (angle) => series(angle, 1);
+  /** Whether a point π (2k + offset), k from -2 to 2, may lie in the angle's interval (A1.8). */
+  function mayLieIn(angle, offset) {
+    for (let k = -2; k < 3; k += 1) {
+      const point = PI.mul(2 * k + offset);
+      if (point.lower <= angle.upper && point.upper >= angle.lower) return true;
+    }
+    return false;
+  }
+
+  /** sin over the angle's interval: the ends' enclosures on its monotone pieces, ±1 where an extremum
+   * may lie inside, clamped to [-1, 1] and met with the radius rule's enclosure (A1.8). */
+  function sin(angle) {
+    Q.require(angle, DIMENSIONLESS, "an angle");
+    if (pyMax(Math.abs(angle.lower), Math.abs(angle.upper)) > LARGEST_ANGLE) {
+      // A1.9
+      throw new Q.PyValueError(`angle ${angle} is beyond ±8.0 rad: reduce it first`);
+    }
+    const lowEnd = series(new Quantity(angle.lower), 1);
+    const highEnd = series(new Quantity(angle.upper), 1);
+    let lower = pyMin(lowEnd.lower, highEnd.lower);
+    let upper = pyMax(lowEnd.upper, highEnd.upper);
+    if (mayLieIn(angle, 0.5)) upper = 1.0;
+    if (mayLieIn(angle, -0.5)) lower = -1.0;
+    lower = pyMax(lower, -1.0);
+    upper = pyMin(upper, 1.0);
+    const widened = series(angle, 1);
+    lower = pyMax(lower, widened.lower);
+    upper = pyMin(upper, widened.upper);
+    const nominal = pyMin(pyMax(series(new Quantity(angle.value), 1).value, lower), upper);
+    return Quantity.fromEnds(nominal, lower, upper, DIMENSIONLESS);
+  }
   const cos = (angle) => series(angle, 0);
 
   /** length (cos θ, sin θ), y up. */
