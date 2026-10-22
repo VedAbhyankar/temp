@@ -54,7 +54,7 @@ is the same sled at its one-minute start. Coulomb printed one figure for both, 1
 so.
 
 The table is the preset's own readout (`coulomb_starts` in `simulation/presets/tier8.py`) applied to the run: each sled's
-step at its friction's ceiling, the pulls on either side, and Coulomb's and the model's figures beside them.
+step at its friction's ceiling, the pulls on either side, and Coulomb's and the model's figures beside them. The report above gives the watches' windows, each validated.
 
 It agrees at a minute: the model's limit, 0.4647 of the weight, is what the 874-livre sled gave (0.4645, within 0.2σ of
 its own σ in the dataset), and the run holds it.
@@ -63,6 +63,27 @@ It fails at the short rests. At ½ s the model is 43σ above Coulomb's start: it
 has 0.237. At 2 s it is 57σ below: 0.422 where he has 0.447. The single time scale cannot give both a fast rise in the
 first seconds and a slow creep after; the notes' two time scales are the re-opening that the data call for, left for a
 later commit.
+
+#### What the run cannot say
+
+The start is a threshold. In the model the start depends on the rest age alone: the sled starts
+at μ_s(t) N whatever the rate of the pull, so the run tests the law and the scene's steps. Coulomb's
+printed figures give no rate of pull; the rise above is a choice of this preset, stated above.
+
+The run's start is known to one step of the pull, 0.1 % of the force. The run's own ceiling in the
+step that slipped is above the model's start by the rest's growth over the two steps before it,
+0.53 N at ½ s and less at the longer rests.
+
+Coulomb's σ is his printed precision, one livre. The reproducibility of his starts is not printed
+and is likely larger: he neglects the pulley's friction, about 1/150 of the sled's (art. 10, note),
+some 7 livres at 1116. The verdicts are in units of the printed precision.
+
+The livre is taken as 0.4895 kg, two marcs of 244.75 g, a conventional factor. The dataset does
+not trace the factor to a page, and the Zupko (1978) source was not verified in this run. The factor does not
+enter μ, but it sets the load, the pull and the forces in newtons.
+
+Both laws of conservation of momentum and energy are marked as changing: the pull is a named
+force acting from outside the sleds, and the report marks them.
 
 ### Try
 
