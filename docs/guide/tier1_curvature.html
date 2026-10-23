@@ -524,15 +524,15 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="256">    <span class="t-k">return</span> out</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; split = curvilinear.intrinsic(now)</span>
 <span class="in">&gt;&gt;&gt; split.tangential</span>
-<span class="out">Quantity(-3.3306690738754696e-15, m/s^2, radius=9.747758156208874e-14)</span>
+<span class="out">Quantity(-3.3306690738754696e-15, m/s^2, radius=8.926193117986259e-14)</span>
 <span class="in">&gt;&gt;&gt; split.normal</span>
-<span class="out">Quantity(18.000000000000004, m/s^2, radius=1.9539925233402755e-13)</span>
+<span class="out">Quantity(18.000000000000004, m/s^2, radius=1.9184653865522705e-13)</span>
 <span class="in">&gt;&gt;&gt; split.radius</span>
-<span class="out">Quantity(1.999999999999998, m, radius=4.3298697960381105e-14)</span>
+<span class="out">Quantity(1.999999999999998, m, radius=4.196643033083092e-14)</span>
 <span class="in">&gt;&gt;&gt; split.tangent.dot(split.unit_normal)</span>
-<span class="out">Quantity(0.0, 1, radius=1.2337353361147052e-14)</span>
+<span class="out">Quantity(0.0, 1, radius=1.1338152638984411e-14)</span>
 <span class="in">&gt;&gt;&gt; str(split.along + split.across)</span>
-<span class="out">'(-1.27327, -17.9549) ± 2e-13 m/s^2'</span></code></pre></div></div>
+<span class="out">'(-1.27327, -17.9549) ± 1.8e-13 m/s^2'</span></code></pre></div></div>
   <p class="note">The tangential part agrees with zero, the normal part is <var>v</var>²/<var>R</var> = 36/2 = 18 m/s², and ρ is the circle's radius. T · N agrees with zero, and the two parts add back to a.</p>
 </section>
 
@@ -559,7 +559,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.angles import PI</span>
 <span class="in">&gt;&gt;&gt; rim = curvilinear.cycloid(centre, decimal("0.336", METRE), decimal("20", SECOND**-1))</span>
 <span class="in">&gt;&gt;&gt; curvilinear.intrinsic(rim.state(decimal("0.314", SECOND))).radius</span>
-<span class="out">Quantity(0.0021405255196763743, m, radius=4.776334709688523e-12)</span>
+<span class="out">Quantity(0.0021405255196763743, m, radius=4.7719163689952104e-12)</span>
 <span class="in">&gt;&gt;&gt; curvilinear.intrinsic(rim.state(2.0 * PI / decimal("20", SECOND**-1)))</span>
 <span class="out err">IndeterminateError: the speed |x| ≤ 1.2e-13 m/s may be zero: T is undefined there (A1.21)</span>
 <span class="in">&gt;&gt;&gt; road = curvilinear.sine(centre, decimal("15", METRE_PER_SECOND), decimal("20", METRE), PI / decimal("100", METRE))</span>

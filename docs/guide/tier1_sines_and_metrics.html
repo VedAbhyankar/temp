@@ -441,7 +441,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; thirty</span>
 <span class="out">Quantity(0.5235987755982988, 1, radius=2.220446049250313e-16)</span>
 <span class="in">&gt;&gt;&gt; sin(thirty)</span>
-<span class="out">Quantity(0.49999999999999994, 1, radius=7.216449660063518e-16)</span>
+<span class="out">Quantity(0.49999999999999994, 1, radius=6.106226635438361e-16)</span>
 <span class="in">&gt;&gt;&gt; agrees(sin(thirty), Quantity(0.5))</span>
 <span class="out">True</span></code></pre></div></div>
   <p class="note">A plain number prints its dimension as <code>1</code>. The nominal sine of 30° is 0.49999999999999994, one binary64 step below ½; its range, ± 2.1 × 10⁻¹⁶, reaches ½ and holds it.</p>
@@ -455,25 +455,25 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>No power and no factorial needs computing. The term in <var>x</var><sup><var>n</var>+2</sup> is the term in <var>x</var><sup><var>n</var></sup> times one small factor, with the sign turned over:</p>
   <p class="formula"><var>x</var><sup><var>n</var>+2</sup>/(<var>n</var> + 2)! = <var>x</var><sup><var>n</var></sup>/<var>n</var>! × <var>x</var>² / ((<var>n</var> + 1)(<var>n</var> + 2))</p>
   <p>So each new term costs two products and a division, each one a <code>Quantity</code> operation whose rounding is counted:</p>
-  <figure class="code"><figcaption><span class="code-name">_series</span><span class="code-where">engine/tier1_vectors/angles.py · lines 49–67</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/angles.py" data-first="49" data-last="67"><span class="ln" data-n="49"><span class="t-k">def</span> <span class="t-f">_series</span>(angle, first_power):</span>
-<span class="ln" data-n="50">    <span class="t-d">"""sin (first_power 1) or cos (first_power 0) by its Taylor series about 0 (A1.8).</span></span>
-<span class="ln" data-n="51"></span>
-<span class="ln" data-n="52"><span class="t-d">    The range is widened by the first term left out and by the angle's own radius.</span></span>
-<span class="ln" data-n="53"><span class="t-d">    """</span></span>
-<span class="ln" data-n="54">    require(angle, DIMENSIONLESS, <span class="t-s">"an angle"</span>)</span>
-<span class="ln" data-n="55">    <span class="t-k">if</span> <span class="t-b">abs</span>(angle.value) + angle.radius &gt; LARGEST_ANGLE:  <span class="t-c"># A1.9</span></span>
-<span class="ln" data-n="56">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"angle {angle} is beyond ±{LARGEST_ANGLE} rad: reduce it first"</span>)</span>
-<span class="ln" data-n="57">    x = Quantity(angle.value)</span>
-<span class="ln" data-n="58">    term = x <span class="t-k">if</span> first_power == <span class="t-n">1</span> <span class="t-k">else</span> Quantity(<span class="t-n">1.0</span>)</span>
-<span class="ln" data-n="59">    total, power = term, first_power</span>
-<span class="ln" data-n="60">    <span class="t-k">while</span> <span class="t-k">True</span>:</span>
-<span class="ln" data-n="61">        term = -term * x * x / <span class="t-b">float</span>((power + <span class="t-n">1</span>) * (power + <span class="t-n">2</span>))</span>
-<span class="ln" data-n="62">        power += <span class="t-n">2</span></span>
-<span class="ln" data-n="63">        <span class="t-k">if</span> <span class="t-b">abs</span>(term).upper &lt; NEGLIGIBLE_TERM:</span>
-<span class="ln" data-n="64">            <span class="t-k">break</span></span>
-<span class="ln" data-n="65">        total = total + term</span>
-<span class="ln" data-n="66">    <span class="t-c"># term is now the first one left out: its size bounds everything left out.</span></span>
-<span class="ln" data-n="67">    <span class="t-k">return</span> total.widened_by(<span class="t-b">abs</span>(term) + Quantity(angle.radius))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_series</span><span class="code-where">engine/tier1_vectors/angles.py · lines 93–111</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/angles.py" data-first="93" data-last="111"><span class="ln" data-n="93"><span class="t-k">def</span> <span class="t-f">_series</span>(angle, first_power):</span>
+<span class="ln" data-n="94">    <span class="t-d">"""sin (first_power 1) or cos (first_power 0) by its Taylor series about 0 (A1.8).</span></span>
+<span class="ln" data-n="95"></span>
+<span class="ln" data-n="96"><span class="t-d">    The range is widened by the first term left out and by the angle's own radius.</span></span>
+<span class="ln" data-n="97"><span class="t-d">    """</span></span>
+<span class="ln" data-n="98">    require(angle, DIMENSIONLESS, <span class="t-s">"an angle"</span>)</span>
+<span class="ln" data-n="99">    <span class="t-k">if</span> <span class="t-b">abs</span>(angle.value) + angle.radius &gt; LARGEST_ANGLE:  <span class="t-c"># A1.9</span></span>
+<span class="ln" data-n="100">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"angle {angle} is beyond ±{LARGEST_ANGLE} rad: reduce it first"</span>)</span>
+<span class="ln" data-n="101">    x = Quantity(angle.value)</span>
+<span class="ln" data-n="102">    term = x <span class="t-k">if</span> first_power == <span class="t-n">1</span> <span class="t-k">else</span> Quantity(<span class="t-n">1.0</span>)</span>
+<span class="ln" data-n="103">    total, power = term, first_power</span>
+<span class="ln" data-n="104">    <span class="t-k">while</span> <span class="t-k">True</span>:</span>
+<span class="ln" data-n="105">        term = -term * x * x / <span class="t-b">float</span>((power + <span class="t-n">1</span>) * (power + <span class="t-n">2</span>))</span>
+<span class="ln" data-n="106">        power += <span class="t-n">2</span></span>
+<span class="ln" data-n="107">        <span class="t-k">if</span> <span class="t-b">abs</span>(term).upper &lt; NEGLIGIBLE_TERM:</span>
+<span class="ln" data-n="108">            <span class="t-k">break</span></span>
+<span class="ln" data-n="109">        total = total + term</span>
+<span class="ln" data-n="110">    <span class="t-c"># term is now the first one left out: its size bounds everything left out.</span></span>
+<span class="ln" data-n="111">    <span class="t-k">return</span> total.widened_by(<span class="t-b">abs</span>(term) + Quantity(angle.radius))</span></code></pre></div></figure>
   <p>The loop starts from <code>Quantity(angle.value)</code>, the angle's nominal value with no range: the series is summed at one exact number, and the angle's own range is added at the end (§4). The loop ends when the next term is below 10⁻²⁰; that term is left out, and its size widens the sum (§3).</p>
 </section>
 
@@ -494,7 +494,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p class="formula">sin <var>b</var> − sin <var>a</var> = cos ξ · (<var>b</var> − <var>a</var>),&emsp;&emsp;so&emsp;&emsp;|sin <var>b</var> − sin <var>a</var>| ≤ |<var>b</var> − <var>a</var>| ≤ <var>r</var></p>
   <p>and the same for the cosine. A sine never changes faster than its angle, so widening the sum by the angle's radius, <code>Quantity(angle.radius)</code> in the last line of <code>_series</code>, is enough.</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; sin(Quantity(0.5, DIMENSIONLESS, 0.01))</span>
-<span class="out">Quantity(0.479425538604203, 1, radius=0.010000000000000342)</span>
+<span class="out">Quantity(0.479425538604203, 1, radius=0.008799650433045314)</span>
 <span class="in">&gt;&gt;&gt; s, c = sin(Quantity(1.0)), cos(Quantity(1.0))</span>
 <span class="in">&gt;&gt;&gt; s * s + c * c</span>
 <span class="out">Quantity(0.9999999999999999, 1, radius=2.1094237467877974e-15)</span>

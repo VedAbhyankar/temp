@@ -502,26 +502,26 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; (f1 + (f2 + f3))[0]</span>
 <span class="out">Quantity(0.6, kg m/s^2, radius=2.220446049250313e-16)</span></code></pre></div></div>
   <p>Both ranges hold 0.6 N, and they agree. But the calculator's acceleration should be the particle's to the last bit, so that the only thing separating the simulation from the calculator is the step's truncation, which is declared. So both sum from zero in one order, the weight first and then the named forces as they were set <a class="aid" href="correctness.html#assumption-A2.13">A2.13</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">Scene._forces_on and the next 1</span><span class="code-where">simulation/scene.py · lines 3820–3839</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="3820" data-last="3839"><span class="ln" data-n="3820">    <span class="t-k">def</span> <span class="t-f">_forces_on</span>(self, obj, planet=<span class="t-k">True</span>, given=<span class="t-k">None</span>, held=<span class="t-k">True</span>):</span>
-<span class="ln" data-n="3821">        <span class="t-d">"""A2.13: the forces on a body with a mass, in the one order they are</span></span>
-<span class="ln" data-n="3822"><span class="t-d">        added: its weight in the scene's field (A2.14), then its named forces as</span></span>
-<span class="ln" data-n="3823"><span class="t-d">        they were set. `given` replaces the numbers it names by the World's stand-ins</span></span>
-<span class="ln" data-n="3824"><span class="t-d">        (A5.26)."""</span></span>
-<span class="ln" data-n="3825">        g = stepping.stand_in(self._g_on(obj, planet), given)</span>
-<span class="ln" data-n="3826">        found = [] <span class="t-k">if</span> g <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> [dynamics.weight(obj.mass, g, self.rule(<span class="t-s">"A2.2"</span>))]  <span class="t-c"># A2.2</span></span>
-<span class="ln" data-n="3827">        found += [stepping.stand_in(f, given) <span class="t-k">for</span> f <span class="t-k">in</span> obj.forces.values()]</span>
-<span class="ln" data-n="3828">        <span class="t-k">if</span> held:  <span class="t-c"># A8.10: a constraint's force, its impulse of the step before over dt</span></span>
-<span class="ln" data-n="3829">            found += [f <span class="t-k">for</span> _, f <span class="t-k">in</span> self._constraints.force_on(obj.<span class="t-b">id</span>)]</span>
-<span class="ln" data-n="3830">        <span class="t-k">return</span> found</span>
-<span class="ln" data-n="3831"></span>
-<span class="ln" data-n="3832">    <span class="t-k">def</span> <span class="t-f">_net_force</span>(self, obj, planet=<span class="t-k">True</span>, given=<span class="t-k">None</span>):</span>
-<span class="ln" data-n="3833">        <span class="t-d">"""A2.13: the forces summed from zero in the particle's own order, so the</span></span>
-<span class="ln" data-n="3834"><span class="t-d">        calculator's a = F / m is the particle's to the last bit. Without `planet`,</span></span>
-<span class="ln" data-n="3835"><span class="t-d">        the planet's pull is left out: the World takes it where it places the body."""</span></span>
-<span class="ln" data-n="3836">        total = Vector.zero(self._axes, NEWTON)</span>
-<span class="ln" data-n="3837">        <span class="t-k">for</span> force <span class="t-k">in</span> self._forces_on(obj, planet, given):</span>
-<span class="ln" data-n="3838">            total = total + force</span>
-<span class="ln" data-n="3839">        <span class="t-k">return</span> total</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Scene._forces_on and the next 1</span><span class="code-where">simulation/scene.py · lines 3852–3871</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="3852" data-last="3871"><span class="ln" data-n="3852">    <span class="t-k">def</span> <span class="t-f">_forces_on</span>(self, obj, planet=<span class="t-k">True</span>, given=<span class="t-k">None</span>, held=<span class="t-k">True</span>):</span>
+<span class="ln" data-n="3853">        <span class="t-d">"""A2.13: the forces on a body with a mass, in the one order they are</span></span>
+<span class="ln" data-n="3854"><span class="t-d">        added: its weight in the scene's field (A2.14), then its named forces as</span></span>
+<span class="ln" data-n="3855"><span class="t-d">        they were set. `given` replaces the numbers it names by the World's stand-ins</span></span>
+<span class="ln" data-n="3856"><span class="t-d">        (A5.26)."""</span></span>
+<span class="ln" data-n="3857">        g = stepping.stand_in(self._g_on(obj, planet), given)</span>
+<span class="ln" data-n="3858">        found = [] <span class="t-k">if</span> g <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> [dynamics.weight(obj.mass, g, self.rule(<span class="t-s">"A2.2"</span>))]  <span class="t-c"># A2.2</span></span>
+<span class="ln" data-n="3859">        found += [stepping.stand_in(f, given) <span class="t-k">for</span> f <span class="t-k">in</span> obj.forces.values()]</span>
+<span class="ln" data-n="3860">        <span class="t-k">if</span> held:  <span class="t-c"># A8.10: a constraint's force, its impulse of the step before over dt</span></span>
+<span class="ln" data-n="3861">            found += [f <span class="t-k">for</span> _, f <span class="t-k">in</span> self._constraints.force_on(obj.<span class="t-b">id</span>)]</span>
+<span class="ln" data-n="3862">        <span class="t-k">return</span> found</span>
+<span class="ln" data-n="3863"></span>
+<span class="ln" data-n="3864">    <span class="t-k">def</span> <span class="t-f">_net_force</span>(self, obj, planet=<span class="t-k">True</span>, given=<span class="t-k">None</span>):</span>
+<span class="ln" data-n="3865">        <span class="t-d">"""A2.13: the forces summed from zero in the particle's own order, so the</span></span>
+<span class="ln" data-n="3866"><span class="t-d">        calculator's a = F / m is the particle's to the last bit. Without `planet`,</span></span>
+<span class="ln" data-n="3867"><span class="t-d">        the planet's pull is left out: the World takes it where it places the body."""</span></span>
+<span class="ln" data-n="3868">        total = Vector.zero(self._axes, NEWTON)</span>
+<span class="ln" data-n="3869">        <span class="t-k">for</span> force <span class="t-k">in</span> self._forces_on(obj, planet, given):</span>
+<span class="ln" data-n="3870">            total = total + force</span>
+<span class="ln" data-n="3871">        <span class="t-k">return</span> total</span></code></pre></div></figure>
   <p>The scene hands the particle these same forces, in this same order, each step; the particle adds them as they come.</p>
   <figure class="code"><figcaption><span class="code-name">Particle.apply_force</span><span class="code-where">engine/tier2_dynamics/particle.py · lines 66–74</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/particle.py" data-first="66" data-last="74"><span class="ln" data-n="66">    <span class="t-k">def</span> <span class="t-f">apply_force</span>(self, force):</span>
 <span class="ln" data-n="67">        <span class="t-d">"""Add a force, a vector of newtons, to those acting on the next step (A2.4).</span></span>
@@ -581,62 +581,62 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§4</span>The calculator, stretch by stretch</h2>
   <p>While the forces on a body stay the same, its acceleration is constant, and its motion has a closed form. The scene keeps that motion as a list of stretches, one per stretch of constant force, each a <code>Phase</code> beginning at <var>t</var><sub>0</sub> at <var>x</var><sub>0</sub> moving at <var>v</var><sub>0</sub>:</p>
   <p class="formula"><var>x</var>(<var>t</var>) = <var>x</var><sub>0</sub> + <var>v</var><sub>0</sub>(<var>t</var> − <var>t</var><sub>0</sub>) + ½ <var>a</var> (<var>t</var> − <var>t</var><sub>0</sub>)²,&emsp;&emsp;<var>v</var>(<var>t</var>) = <var>v</var><sub>0</sub> + <var>a</var> (<var>t</var> − <var>t</var><sub>0</sub>)</p>
-  <figure class="code"><figcaption><span class="code-name">Phase.state</span><span class="code-where">simulation/scene.py · lines 213–224</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="213" data-last="224"><span class="ln" data-n="213">    <span class="t-k">def</span> <span class="t-f">state</span>(self, t):</span>
-<span class="ln" data-n="214">        <span class="t-d">"""(x, v) at moment t, the time since t0 worked out once, each widened by</span></span>
-<span class="ln" data-n="215"><span class="t-d">        the stretch's model error so far, if it has one (A5.28)."""</span></span>
-<span class="ln" data-n="216">        elapsed, calculator = t - self.t0, self._calculator()</span>
-<span class="ln" data-n="217">        x = calculator.position_at(self.x0, self.v0, self.a, elapsed)</span>
-<span class="ln" data-n="218">        v = calculator.velocity_at(self.v0, self.a, elapsed)</span>
-<span class="ln" data-n="219">        <span class="t-k">if</span> self.model <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="220">            x, v = x.widened_by(self.model[<span class="t-n">0</span>]), v.widened_by(self.model[<span class="t-n">1</span>])</span>
-<span class="ln" data-n="221">        <span class="t-k">return</span> (</span>
-<span class="ln" data-n="222">            x,</span>
-<span class="ln" data-n="223">            v,</span>
-<span class="ln" data-n="224">        )</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Phase.state</span><span class="code-where">simulation/scene.py · lines 216–227</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="216" data-last="227"><span class="ln" data-n="216">    <span class="t-k">def</span> <span class="t-f">state</span>(self, t):</span>
+<span class="ln" data-n="217">        <span class="t-d">"""(x, v) at moment t, the time since t0 worked out once, each widened by</span></span>
+<span class="ln" data-n="218"><span class="t-d">        the stretch's model error so far, if it has one (A5.28)."""</span></span>
+<span class="ln" data-n="219">        elapsed, calculator = t - self.t0, self._calculator()</span>
+<span class="ln" data-n="220">        x = calculator.position_at(self.x0, self.v0, self.a, elapsed)</span>
+<span class="ln" data-n="221">        v = calculator.velocity_at(self.v0, self.a, elapsed)</span>
+<span class="ln" data-n="222">        <span class="t-k">if</span> self.model <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="223">            x, v = x.widened_by(self.model[<span class="t-n">0</span>]), v.widened_by(self.model[<span class="t-n">1</span>])</span>
+<span class="ln" data-n="224">        <span class="t-k">return</span> (</span>
+<span class="ln" data-n="225">            x,</span>
+<span class="ln" data-n="226">            v,</span>
+<span class="ln" data-n="227">        )</span></code></pre></div></figure>
   <p>A stretch takes <var>a</var> = <var>F</var>/<var>m</var> from the forces in force when it begins. When a force changes, a new stretch begins, and it starts from the <em>calculator's own</em> position and velocity at that moment, the old stretch's closed form worked out there. The simulated body's state is never copied in, so Euler's lag cannot leak into the reference it is checked against <a class="aid" href="correctness.html#assumption-A0.32">A0.32</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">Scene._begin_phase</span><span class="code-where">simulation/scene.py · lines 4081–4090</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="4081" data-last="4090"><span class="ln" data-n="4081">    <span class="t-k">def</span> <span class="t-f">_begin_phase</span>(self, obj, edited=<span class="t-k">None</span>):</span>
-<span class="ln" data-n="4082">        <span class="t-d">"""A0.32: the calculator starts a new stretch now, from its own state, or</span></span>
-<span class="ln" data-n="4083"><span class="t-d">        from the body's edited position or velocity, or the velocity a collision</span></span>
-<span class="ln" data-n="4084"><span class="t-d">        set (A4.9), with the body's acceleration."""</span></span>
-<span class="ln" data-n="4085">        last, particle = obj.phases[-<span class="t-n">1</span>], obj.particle</span>
-<span class="ln" data-n="4086">        <span class="t-c"># audit section 4.4: a collision sets the place too, x⁺ = x + τ (v⁺ - v), from the model</span></span>
-<span class="ln" data-n="4087">        x0 = particle.x <span class="t-k">if</span> edited <span class="t-k">in</span> (<span class="t-s">"x"</span>, <span class="t-s">"branch"</span>, <span class="t-s">"collision"</span>) <span class="t-k">else</span> last.position(self._time)</span>
-<span class="ln" data-n="4088">        set_now = (<span class="t-s">"v"</span>, <span class="t-s">"collision"</span>, <span class="t-s">"contact"</span>, <span class="t-s">"branch"</span>)  <span class="t-c"># A4.9, A7.15: a velocity set in an instant</span></span>
-<span class="ln" data-n="4089">        v0 = particle.v <span class="t-k">if</span> edited <span class="t-k">in</span> set_now <span class="t-k">else</span> last.velocity(self._time)</span>
-<span class="ln" data-n="4090">        obj.phases.append(self._phase(obj, x0, v0, edited))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Scene._begin_phase</span><span class="code-where">simulation/scene.py · lines 4141–4150</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="4141" data-last="4150"><span class="ln" data-n="4141">    <span class="t-k">def</span> <span class="t-f">_begin_phase</span>(self, obj, edited=<span class="t-k">None</span>):</span>
+<span class="ln" data-n="4142">        <span class="t-d">"""A0.32: the calculator starts a new stretch now, from its own state, or</span></span>
+<span class="ln" data-n="4143"><span class="t-d">        from the body's edited position or velocity, or the velocity a collision</span></span>
+<span class="ln" data-n="4144"><span class="t-d">        set (A4.9), with the body's acceleration."""</span></span>
+<span class="ln" data-n="4145">        last, particle = obj.phases[-<span class="t-n">1</span>], obj.particle</span>
+<span class="ln" data-n="4146">        <span class="t-c"># audit section 4.4: a collision sets the place too, x⁺ = x + τ (v⁺ - v), from the model</span></span>
+<span class="ln" data-n="4147">        x0 = particle.x <span class="t-k">if</span> edited <span class="t-k">in</span> (<span class="t-s">"x"</span>, <span class="t-s">"branch"</span>, <span class="t-s">"collision"</span>) <span class="t-k">else</span> last.position(self._time)</span>
+<span class="ln" data-n="4148">        set_now = (<span class="t-s">"v"</span>, <span class="t-s">"collision"</span>, <span class="t-s">"contact"</span>, <span class="t-s">"branch"</span>)  <span class="t-c"># A4.9, A7.15: a velocity set in an instant</span></span>
+<span class="ln" data-n="4149">        v0 = particle.v <span class="t-k">if</span> edited <span class="t-k">in</span> set_now <span class="t-k">else</span> last.velocity(self._time)</span>
+<span class="ln" data-n="4150">        obj.phases.append(self._phase(obj, x0, v0, edited))</span></code></pre></div></figure>
   <p>Only an edit by hand of a position or a velocity, or the velocity a collision sets, starts the new stretch from the body itself: the body was put there, and no motion took it there.</p>
 </section>
 
 <section id="check">
   <h2><span class="sec">§5</span>Every step, every axis</h2>
   <p>After each step the scene compares each body with its calculator. Two ranges agree when they overlap, and two vectors agree when every axis's ranges overlap <a class="aid" href="correctness.html#assumption-A0.9">A0.9</a>; position and velocity must both agree, or the step fails <a class="aid" href="correctness.html#assumption-A0.29">A0.29</a> <a class="aid" href="correctness.html#assumption-A1.16">A1.16</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">Scene._validate</span><span class="code-where">simulation/scene.py · lines 4776–4802</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="4776" data-last="4802"><span class="ln" data-n="4776">    <span class="t-k">def</span> <span class="t-f">_validate</span>(self):</span>
-<span class="ln" data-n="4777">        <span class="t-d">"""A0.29: every body's ranges overlap the calculator's, on every axis (A1.16),</span></span>
-<span class="ln" data-n="4778"><span class="t-d">        or the step fails; a body on springs alone on a line, the oscillator's (A9.25)."""</span></span>
-<span class="ln" data-n="4779">        self._oscillation.check(self)</span>
-<span class="ln" data-n="4780">        <span class="t-k">if</span> self._relativity.on <span class="t-k">and</span> (late := self._relativity.validate(self)):  <span class="t-c"># A13.10</span></span>
-<span class="ln" data-n="4781">            <span class="t-k">raise</span> ValidationError(<span class="t-s">f"at t = {self._time}: {late}"</span>)</span>
-<span class="ln" data-n="4782">        <span class="t-k">for</span> obj <span class="t-k">in</span> self._objects.values():</span>
-<span class="ln" data-n="4783">            <span class="t-k">if</span> <span class="t-k">not</span> self._calculated(obj):  <span class="t-c"># A5.9: no closed form to check against</span></span>
-<span class="ln" data-n="4784">                <span class="t-k">continue</span></span>
-<span class="ln" data-n="4785">            particle, (x, v) = obj.particle, obj.phases[-<span class="t-n">1</span>].state(self._time)</span>
-<span class="ln" data-n="4786">            <span class="t-k">if</span> <span class="t-k">not</span> (agrees(particle.x, x) <span class="t-k">and</span> agrees(particle.v, v)):</span>
-<span class="ln" data-n="4787">                <span class="t-k">raise</span> ValidationError(</span>
-<span class="ln" data-n="4788">                    <span class="t-s">f"{obj.name} at t = {self._time}: "</span></span>
-<span class="ln" data-n="4789">                    <span class="t-s">f"simulated x = {particle.x}, v = {particle.v}; "</span></span>
-<span class="ln" data-n="4790">                    <span class="t-s">f"calculator x = {x}, v = {v}: the declared error ranges do not overlap"</span></span>
-<span class="ln" data-n="4791">                )</span>
-<span class="ln" data-n="4792">            <span class="t-k">if</span> obj.shape <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:  <span class="t-c"># A6.11: its turning, against the turning calculator</span></span>
-<span class="ln" data-n="4793">                theta, omega = obj.spins[-<span class="t-n">1</span>].state(self._time)</span>
-<span class="ln" data-n="4794">                <span class="t-k">if</span> <span class="t-k">not</span> (</span>
-<span class="ln" data-n="4795">                    quantities_agree(particle.orientation, theta)</span>
-<span class="ln" data-n="4796">                    <span class="t-k">and</span> quantities_agree(particle.omega, omega)</span>
-<span class="ln" data-n="4797">                ):</span>
-<span class="ln" data-n="4798">                    <span class="t-k">raise</span> ValidationError(</span>
-<span class="ln" data-n="4799">                        <span class="t-s">f"{obj.name} at t = {self._time}: simulated angle "</span></span>
-<span class="ln" data-n="4800">                        <span class="t-s">f"{particle.orientation}, spin {particle.omega}; calculator {theta}, "</span></span>
-<span class="ln" data-n="4801">                        <span class="t-s">f"{omega}: the declared error ranges do not overlap"</span></span>
-<span class="ln" data-n="4802">                    )</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Scene._validate</span><span class="code-where">simulation/scene.py · lines 4838–4864</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="4838" data-last="4864"><span class="ln" data-n="4838">    <span class="t-k">def</span> <span class="t-f">_validate</span>(self):</span>
+<span class="ln" data-n="4839">        <span class="t-d">"""A0.29: every body's ranges overlap the calculator's, on every axis (A1.16),</span></span>
+<span class="ln" data-n="4840"><span class="t-d">        or the step fails; a body on springs alone on a line, the oscillator's (A9.25)."""</span></span>
+<span class="ln" data-n="4841">        self._oscillation.check(self)</span>
+<span class="ln" data-n="4842">        <span class="t-k">if</span> self._relativity.on <span class="t-k">and</span> (late := self._relativity.validate(self)):  <span class="t-c"># A13.10</span></span>
+<span class="ln" data-n="4843">            <span class="t-k">raise</span> ValidationError(<span class="t-s">f"at t = {self._time}: {late}"</span>)</span>
+<span class="ln" data-n="4844">        <span class="t-k">for</span> obj <span class="t-k">in</span> self._objects.values():</span>
+<span class="ln" data-n="4845">            <span class="t-k">if</span> <span class="t-k">not</span> self._calculated(obj):  <span class="t-c"># A5.9: no closed form to check against</span></span>
+<span class="ln" data-n="4846">                <span class="t-k">continue</span></span>
+<span class="ln" data-n="4847">            particle, (x, v) = obj.particle, obj.phases[-<span class="t-n">1</span>].state(self._time)</span>
+<span class="ln" data-n="4848">            <span class="t-k">if</span> <span class="t-k">not</span> (agrees(particle.x, x) <span class="t-k">and</span> agrees(particle.v, v)):</span>
+<span class="ln" data-n="4849">                <span class="t-k">raise</span> ValidationError(</span>
+<span class="ln" data-n="4850">                    <span class="t-s">f"{obj.name} at t = {self._time}: "</span></span>
+<span class="ln" data-n="4851">                    <span class="t-s">f"simulated x = {particle.x}, v = {particle.v}; "</span></span>
+<span class="ln" data-n="4852">                    <span class="t-s">f"calculator x = {x}, v = {v}: the declared error ranges do not overlap"</span></span>
+<span class="ln" data-n="4853">                )</span>
+<span class="ln" data-n="4854">            <span class="t-k">if</span> obj.shape <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:  <span class="t-c"># A6.11: its turning, against the turning calculator</span></span>
+<span class="ln" data-n="4855">                theta, omega = obj.spins[-<span class="t-n">1</span>].state(self._time)</span>
+<span class="ln" data-n="4856">                <span class="t-k">if</span> <span class="t-k">not</span> (</span>
+<span class="ln" data-n="4857">                    quantities_agree(particle.orientation, theta)</span>
+<span class="ln" data-n="4858">                    <span class="t-k">and</span> quantities_agree(particle.omega, omega)</span>
+<span class="ln" data-n="4859">                ):</span>
+<span class="ln" data-n="4860">                    <span class="t-k">raise</span> ValidationError(</span>
+<span class="ln" data-n="4861">                        <span class="t-s">f"{obj.name} at t = {self._time}: simulated angle "</span></span>
+<span class="ln" data-n="4862">                        <span class="t-s">f"{particle.orientation}, spin {particle.omega}; calculator {theta}, "</span></span>
+<span class="ln" data-n="4863">                        <span class="t-s">f"{omega}: the declared error ranges do not overlap"</span></span>
+<span class="ln" data-n="4864">                    )</span></code></pre></div></figure>
   <p>The cart, in a scene, pushed by 200 N for 2 s and stepped every 10 ms; half a second in:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from simulation.scene import Scene</span>
 <span class="in">&gt;&gt;&gt; scene = Scene(step_size=decimal("0.01", SECOND), axes=2)</span>

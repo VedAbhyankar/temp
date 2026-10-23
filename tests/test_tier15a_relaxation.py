@@ -22,6 +22,7 @@ def test_a_planets_weak_field_is_accepted_in_a_relativistic_scene():
 def test_a_strong_planet_field_is_refused_past_the_model_tolerance(monkeypatch):
     radius = units.EARTH_GM / (Quantity(0.05, DIMENSIONLESS) * C * C)  # GM/(r c^2) = 0.05
     monkeypatch.setitem(units.PLANETS, "dense", (units.EARTH_GM, radius))
+    monkeypatch.setitem(units.SIDEREAL_RATES, "dense", units.SIDEREAL_RATES["earth"])  # A5.27
     scene = Scene(axes=2)
     scene.set_relativity(True)
     with pytest.raises(relativity.RelativityError, match="A15a.3"):  # next order 2.5e-3 > 1e-3
@@ -31,6 +32,7 @@ def test_a_strong_planet_field_is_refused_past_the_model_tolerance(monkeypatch):
 def test_a_planet_past_the_weak_field_is_refused_by_its_own_check(monkeypatch):
     radius = units.EARTH_GM / (Quantity(0.6, DIMENSIONLESS) * C * C)  # GM/(r c^2) = 0.6
     monkeypatch.setitem(units.PLANETS, "collapsed", (units.EARTH_GM, radius))
+    monkeypatch.setitem(units.SIDEREAL_RATES, "collapsed", units.SIDEREAL_RATES["earth"])  # A5.27
     scene = Scene(axes=2)
     scene.set_relativity(True)
     with pytest.raises(relativity.RelativityError, match="A15a.1"):

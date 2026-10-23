@@ -1140,22 +1140,22 @@
     if (exactlyZero(p)) {
       if (exactlyZero(q)) return []; // A0.19
       if (q.lower <= 0 && 0 <= q.upper) {
-        throw new IndeterminateError(`the velocity ${q.repr()} may be zero within its error range`);
+        throw new IndeterminateError(`the velocity ${q.repr()} may be zero within its error range (A0.11): the ranges cannot decide whether it holds (A0.11)`);
       }
       return [r.neg().div(q)];
     }
     if (p.lower <= 0 && 0 <= p.upper) {
       throw new IndeterminateError(
         `the acceleration ${p.mul(2.0).repr()} may be zero: ` +
-          "line or parabola, the calculator cannot tell",
+          "line or parabola, the calculator cannot tell (A0.11): the ranges cannot decide whether it holds (A0.11)",
       );
     }
     const discriminant = q.mul(q).sub(p.mul(4.0).mul(r));
     if (discriminant.upper < 0) return [];
     if (discriminant.lower < 0 && discriminant.upper >= 0) { // A0.11
       throw new IndeterminateError(
-        `the discriminant ${discriminant.repr()} may be negative (A0.11): ` +
-          "the body may never reach the position",
+        `the discriminant ${discriminant.repr()} may be negative: ` +
+          "the body may never reach the position (A0.11): the ranges cannot decide whether it holds (A0.11)",
       );
     }
     if (discriminant.lower <= 0) {
