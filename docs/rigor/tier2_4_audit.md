@@ -561,7 +561,7 @@ rational points).
 ## Pass 1 (2026-10-15)
 
 The window's pass over Tiers 2, 3 and 4 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07
-to 2026-10-15, CLAUDE.md's directives, `docs/DATA.md`, `discrete_to_continuous.md`, `creative_mode.md` and
+to 2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and
 `worlds.md`. It read the three engine packages, `simulation/presets/tier2.py`, `tier2_thought.py`, `tier3.py`,
 `tier3_history.py`, `tier3_thought.py`, `tier4.py`, `tier4_rockets.py` and `tier4_thought.py` (77 presets), the
 notes `tier2.md`, `tier3.md` and `tier4.md`, the guide pages `tier2_checked_every_step.html`,
@@ -579,7 +579,7 @@ What this audit did not cover and the standard asks for:
   A2.18 act at once across a rope or a spring, and `tier2.md:135` names the speed of sound with no criterion computed.
 - Data: Newton's restitution ratios (wool 5/9, glass 15/16) enter with σ unknown, so Tier 4's trigger has no
   verdict, while Newton states the precision of his chord readings ("without an error of 3 inches",
-  `tier2.md:602`), the first source of σ in `docs/DATA.md`'s order. `ROBINS_PENDULUM` (`tier4.py:440-447`) uses a 30 g
+  `tier2.md:602`), the first source of σ in `docs/guides/data.md`'s order. `ROBINS_PENDULUM` (`tier4.py:440-447`) uses a 30 g
   ball at 500 m/s with no source (`historical_presets.md:100`).
 - The line integral (owner notes 2026-10-07, item 6): the engine has no named function for the work along a path;
   `energy.work` is a constant force over one displacement. The presets the owner listed for Tiers 3 to 5 (work along

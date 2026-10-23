@@ -8,7 +8,7 @@ its trigger fails in the engine as it then stands. It builds on `docs/plans/tier
 
 ## Data
 
-Every trigger is set against what nature was measured to do (`docs/DATA.md`). A figure marked *verify* is
+Every trigger is set against what nature was measured to do (`docs/guides/data.md`). A figure marked *verify* is
 recalled from the literature and must be checked against its source before it enters `simulation/datasets/`; a
 figure is never entered unchecked.
 

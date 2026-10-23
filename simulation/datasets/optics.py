@@ -7,7 +7,7 @@ table it was read from on 2026-10-06. Ptolemy's tables carry the half degree his
 states as their accuracy; Brewster's table carries the scatter of its observed angles about
 his own calculated ones; the rest are statements without an uncertainty. Water's index is the
 IAPWS formulation and air's the modified Edlen equation, each with its stated accuracy.
-Conventions: docs/DATA.md. Untraced figures: docs/sources/TO_READ.md.
+Conventions: docs/guides/data.md. Untraced figures: docs/sources/TO_READ.md.
 """
 
 import math

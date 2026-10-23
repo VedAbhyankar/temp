@@ -1,6 +1,6 @@
 # Style
 
-This sheet fixes how the project is written: the tier notes, the walkthroughs, the explainers, the README, the
+The general rules are `style-guide.md` in this folder; this sheet adds the project's own. It fixes how the project is written: the tier notes, the walkthroughs, the explainers, the README, the
 sandbox's own words, docstrings, comments and commit messages. It follows the style rules of UniverseBuilder, the
 sister project (`~/Desktop/UniverseBuilder`, its `CLAUDE.md` §Word style and `book/STYLE.md`), which draw on Steven
 Pinker's *The Sense of Style* (classic style, the curse of knowledge) and Helen Sword's *Stylish Academic Writing*

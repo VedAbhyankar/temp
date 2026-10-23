@@ -22,7 +22,7 @@ check, and whether they go through the one named `enforce` (owner items 81 and 8
 the sprints write the raise with the id and a `# enforce:` comment naming its kind, as the Tier 11c audit did);
 whether a comparison decides by the ranges (item 76); whether the result carries its dimension and is written in
 vector notation; whether the law it computes is a named function; whether each truncated model carries its model
-error (`docs/DATA.md`, "A model's own error"), the grid as a field above all (item 86,
+error (`docs/guides/data.md`, "A model's own error"), the grid as a field above all (item 86,
 `docs/plans/discrete_to_continuous.md`, rows "A grid of field values as a field" and "A gas as a continuous fluid");
 and whether each tolerance names its derivation.
 
@@ -229,7 +229,7 @@ estimate.
 The mirrored ghost puts a no-flux wall half a place beyond each end, at x = ±W, W = n dx/2. A release at 0 on that
 interval is the image sum Σ_k G(x − 2kW, t), all images of one sign. The first omitted terms against the unbounded
 closed form are k = ±1; relative to the peak, e^(−(2W − |x|)²/4Dt), largest at a wall: e^(−W²/2σ²). The series
-decreases at every term, so `docs/DATA.md` gives no refusal: the image term is the model error, and the image sum
+decreases at every term, so `docs/guides/data.md` gives no refusal: the image term is the model error, and the image sum
 itself can serve as the closed form on the bounded grid.
 
 ### 4.6 The Courant tolerance (D2, S2)
@@ -401,7 +401,7 @@ image, relative to the peak); A13a.0.1's "six spreads" is replaced by it; the dy
 
 Register A13a.0.6, "A grid of concentrations as a field": the criterion σ/dx (places per spread) and r, Lax and
 Richtmyer's theorem, the bound of section 4.4. `diffusion.truncation_bound(scheme, D, dx, dt, T, fourth)` returns it,
-`fourth` the bound of |c_xxxx| (3c(0, t)/σ⁴ for a release). The refusal follows `docs/DATA.md`: where the bound's
+`fourth` the bound of |c_xxxx| (3c(0, t)/σ⁴ for a release). The refusal follows `docs/guides/data.md`: where the bound's
 series stops decreasing, σ/dx below about 1, `enforce("A13a.0.6", ..., lift=PRECONDITION)`. Test: the four runs of
 section 1: the observed error within the bound, and the bound falls by 4 when dx halves at fixed r.
 

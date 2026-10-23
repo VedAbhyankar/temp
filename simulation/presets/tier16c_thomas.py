@@ -46,7 +46,7 @@ def _theory_hertz(si):
 
 
 def _model_error_hertz(anomaly):
-    """The truncation's own error in hertz, the first omitted term (A16c.3, docs/DATA.md): the anomaly's part for the
+    """The truncation's own error in hertz, the first omitted term (A16c.3, docs/guides/data.md): the anomaly's part for the
     doublets without it, Dirac's next order for the doublet with it. The comparison combines it with NIST's sigma."""
     size = so.model_error(anomaly=anomaly) * C_SI
     source = ("Dirac's exact 2P3/2 - 2P1/2 less the leading term (engine/tier16c_thomas/spin_orbit.py, next_order_si)"

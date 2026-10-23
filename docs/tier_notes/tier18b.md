@@ -78,7 +78,7 @@ Ranges (A18b.6). The inputs carry their records' ranges, three standard uncertai
 Comparisons. The network's BBN value and the measurement are both from Aver, Olive and Skillman 2015 (arXiv:1503.08146,
 abstract read): the prediction Y_p = 0.2470 +- 0.0002 from the Planck baryon density, and the measurement Y_p = 0.2449
 +- 0.0040. The network is the full theory of which both estimates are truncations, so its gap to each is that estimate's
-model error, carried beside it (docs/DATA.md).
+model error, carried beside it (docs/guides/data.md).
 - The rate equation: 0.2646, 0.0176 above the network. Against the measurement the separation is 0.0197, and with the
   model error and the measured σ in quadrature, sqrt(0.0176^2 + 0.0040^2) = 0.0180, it is 1.09 of that: agreement, which
   tests little, the model error being four times the measured σ.

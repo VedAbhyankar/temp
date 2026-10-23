@@ -98,7 +98,7 @@ branches is in `HANDOVER.md`, section 8.
     Earth's turning, the Sun and the Moon pulling, guidance), built stage by stage.
 15. No closing back-reference in any text, commit message or report: "and the explainer and lesson now say so", "and
     this now does it", "noted so", "does it so". State the content itself ("the explainer gives 3.13σ, in tension").
-    A rule of `docs/STYLE.md`, checked by `tools/style.py scan`.
+    A rule of `docs/guides/project-style.md`, checked by `tools/style.py scan`.
 16. A result that holds at a coarse step and changes at a finer one is a finding to explain; it decides nothing:
     the finer, converged result decides, and the text says what the coarse run got wrong and why.
 17. Where a figure that matters historically, scientifically or mathematically has no printed uncertainty, it is

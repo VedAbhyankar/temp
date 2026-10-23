@@ -8,7 +8,7 @@ Pinker's *The Sense of Style* (classic style and the curse of knowledge), Helen 
 architecture, the discipline of notes). For the mathematics it adds N. David Mermin's "What's wrong with these
 equations?" (Physics Today 42, no. 10, 1989) and Nicholas Higham's *Handbook of Writing for the Mathematical
 Sciences* (SIAM, 1998); for figures, Edward Tufte's *The Visual Display of Quantitative Information* (1983). The
-project's word style (`docs/STYLE.md`, after `docs/reference/universebuilder_word_style.md`) holds throughout. The
+project's word style (`docs/guides/project-style.md`, after `docs/reference/universebuilder_word_style.md`) holds throughout. The
 book's architecture is `docs/book/OUTLINE.md`, its throughline.
 
 ## Voice
@@ -117,7 +117,7 @@ argument; a table of computed values where a computation has many steps.
 An approximation is a result in its own right: derived from the general law, its error bounded, its domain stated.
 The older model is kept as the limit of the newer one, with the bound.
 
-Every measured number carries its uncertainty and its source (`docs/DATA.md`); every computed number carries its range
+Every measured number carries its uncertainty and its source (`docs/guides/data.md`); every computed number carries its range
 as the engine gives it. A comparison of a theory with a measurement is stated in standard uncertainties and labelled
 statistical.
 
@@ -146,7 +146,7 @@ experiment, a point where historians differ, a technical aside. A note that grow
 the text or in an appendix.
 
 The glossary at the end gives every technical term once: the term the book uses, its definition, its symbol and unit,
-the engine's name for it, and the chapters where it matters. The terms are a controlled vocabulary (`docs/STYLE.md`,
+the engine's name for it, and the chapters where it matters. The terms are a controlled vocabulary (`docs/guides/project-style.md`,
 Terms): one term per concept, used everywhere.
 
 The chronology gives the people, experiments and publications with their dates as the sources give them; a contested

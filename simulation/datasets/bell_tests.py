@@ -10,7 +10,7 @@ its "complete" analysis (arbitrary memory, no assumed distribution) rejects ever
 model of space-like separated sites with p = 0.039.
 
 The figure is copied as printed. The paper's +- is read as one standard uncertainty, the
-convention every measured figure here takes (docs/DATA.md). The quantum value 2 root 2 and the
+convention every measured figure here takes (docs/guides/data.md). The quantum value 2 root 2 and the
 local bound 2 are predictions. They enter the comparison through engine/tier14c_spin, and
 are held outside this record.
 

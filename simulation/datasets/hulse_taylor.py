@@ -3,7 +3,7 @@ prediction is set against.
 
 Every figure is as Weisberg and Huang print it (arXiv:1606.02744, read 2026-10-12), with its
 standard uncertainty: each "±" in their text is taken as one standard deviation. The period is
-printed in days and converted here exactly, 86 400 s to the day. Conventions: docs/DATA.md.
+printed in days and converted here exactly, 86 400 s to the day. Conventions: docs/guides/data.md.
 
 The paper's printed prediction, -2.40263 ± 0.00005 × 10⁻¹² (Section 5, eq. 22), is a prediction
 and not a measurement, so it is not a row: Tier 15d computes its own and the test sets it beside

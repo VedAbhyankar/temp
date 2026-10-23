@@ -14,7 +14,7 @@ Every passage from a discrete description to a continuous one is an assumption w
 - the criterion the mathematics gives for it, as a dimensionless number of the run (a count, a ratio of lengths or
   times, a ratio of energies);
 - the model error the passage leaves, as a function of that number (the first omitted term, or a proven bound), which
-  the run carries beside its numerical range (`docs/DATA.md`, "A model's own error"; item 72);
+  the run carries beside its numerical range (`docs/guides/data.md`, "A model's own error"; item 72);
 - the check on its line: the run computes the number, carries the error, and refuses (in creative mode, records, item
   81) when the error passes the run's tolerance.
 

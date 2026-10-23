@@ -191,12 +191,12 @@ Literature cited from the original papers, none opened for this section: Greenbe
 
 ## The data
 
-Hensen, Bernien et al., Nature 526, 682 (2015) (DOI 10.1038/nature15759; arXiv:1508.05949, read in full for this tier), section "Loophole-free Bell test results", report $S = 2.42 \pm 0.20$ from 245 trials. The $\pm 0.20$ is the standard deviation of their conventional analysis $(p = 0.019)$; their complete analysis rejects every local-realist model with $p = 0.039$. The record is `simulation/datasets/bell_tests.py` (key `BELL_TESTS`), and docs/DATA.md states its convention.
+Hensen, Bernien et al., Nature 526, 682 (2015) (DOI 10.1038/nature15759; arXiv:1508.05949, read in full for this tier), section "Loophole-free Bell test results", report $S = 2.42 \pm 0.20$ from 245 trials. The $\pm 0.20$ is the standard deviation of their conventional analysis $(p = 0.019)$; their complete analysis rejects every local-realist model with $p = 0.039$. The record is `simulation/datasets/bell_tests.py` (key `BELL_TESTS`), and docs/guides/data.md states its convention.
 
 Set beside the predictions in standard uncertainties:
 
 - Quantum, 2$\sqrt{2} = 2.828$: the separation is $(2.828 - 2.42) / 0.20 = 2.0\sigma$. It agrees (within $3\sigma$).
-- Local bound, 2: the separation is $(2.42 - 2) / 0.20 = 2.1\sigma$, with the measured value above the bound. By the $3\sigma$ and $5\sigma$ convention of docs/DATA.md this separation alone does not exclude the bound: $2.1\sigma$ is inside $3\sigma$.
+- Local bound, 2: the separation is $(2.42 - 2) / 0.20 = 2.1\sigma$, with the measured value above the bound. By the $3\sigma$ and $5\sigma$ convention of docs/guides/data.md this separation alone does not exclude the bound: $2.1\sigma$ is inside $3\sigma$.
 
 The paper's own test is not a separation in $\sigma$. Under its conventional analysis (independent trials, Gaussian statistics, unbiased random inputs), which gives the standard deviation 0.20, the null hypothesis of a Gaussian local-realist model is rejected with $p = 0.019$. Under its complete analysis (arbitrary memory in the devices, the measured predictability of the random inputs, no assumed distribution), the null hypothesis that any local-realist model of space-like separated sites produced the data is rejected with $p = 0.039$, from $k = 196$ of the 245 trials in which
 

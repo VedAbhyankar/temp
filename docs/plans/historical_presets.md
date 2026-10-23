@@ -348,7 +348,7 @@ Each task is bounded to about 4 to 6 presets in one file, with the explainers, t
 modules they need. A task that adds an engine capability is a logged re-opening of the tier named (CLAUDE.md rule 5)
 and starts with its failing test (rule 4). Rungs follow `.claude/skills/delegation/SKILL.md`: a task with a Scene or
 engine capability starts at rung 3, a preset on an existing engine at rung 2. Every figure is traced to its source
-before a preset uses it (`docs/DATA.md`), and a figure that stays untraced is labelled undecided.
+before a preset uses it (`docs/guides/data.md`), and a figure that stays untraced is labelled undecided.
 
 ### Tiers 0 to 8
 

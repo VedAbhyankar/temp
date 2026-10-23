@@ -25,7 +25,7 @@ counted. Each operation was also asked whether its refusals raise with an assump
 items 81 and 88, through one named `enforce`, `docs/plans/creative_mode.md` section 1); whether each comparison
 decides by the ranges, and where the ranges leave it open, whether the run carries every outcome (items 76 and 89);
 whether it is written in vector notation; whether the law it computes is a named function; whether a truncated model
-carries its model error (`docs/DATA.md`, "A model's own error", item 72); whether each passage from the discrete to
+carries its model error (`docs/guides/data.md`, "A model's own error", item 72); whether each passage from the discrete to
 the continuous is named with its criterion and its model error (item 86, `docs/plans/discrete_to_continuous.md`);
 whether each measured figure comes from a dataset record with its source and least count; and whether each tolerance
 names its derivation.

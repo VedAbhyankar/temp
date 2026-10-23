@@ -4,7 +4,7 @@ Part of `docs/plans/tiers_8_to_13.md`. Package `engine/tier9_oscillation/`. Writ
 the same day, against the plan for Tier 8 (`docs/plans/tier8.md` on branch `wip/plan-tier8`; Tier 8 is planned and not
 built), the engine as it stands (Tier 5's `World` and `Law` in `engine/tier5_gravitation/integrators.py`, Tier 6's
 `reduced` in `engine/tier6_rotation/body.py`, Tier 1's series in `engine/tier1_vectors/angles.py`) and the
-measured-data convention of `docs/DATA.md` (A0.40, `simulation/data.py`). The sections follow the overview's order. A
+measured-data convention of `docs/guides/data.md` (A0.40, `simulation/data.py`). The sections follow the overview's order. A
 register of measured data, a section on finite propagation (the owner's thread: a push takes time to cross a body)
 and the chapter of the book are added.
 

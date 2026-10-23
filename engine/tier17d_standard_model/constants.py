@@ -13,7 +13,7 @@ charge). A mass enters as its rest energy, m c² (Tier 13b, A13.6).
   by the loops; Γ_Z at tree level is 2480.5 MeV with the effective angle, 2481.3 MeV with the
   MS-bar one, 2502.4 MeV with the on-shell one.
 - ALPHA_S_Z: α_s(m_Z²) = 0.1180 ± 0.0009, PDG 2024 QCD review, section 9.4.8 (read). The value 0.1177 that
-  this module held before cited PDG 2026 eq. (10.41), which could not be read; see docs/DATA.md.
+  this module held before cited PDG 2026 eq. (10.41), which could not be read; see docs/guides/data.md.
 - ALPHA_MZ: α̂⁽⁵⁾(m_Z)⁻¹ = 127.930 ± 0.008, MS-bar, PDG 2024, Electroweak model, section 10.2.
 
 The printed uncertainties are not carried in these Quantities; they are stated where the

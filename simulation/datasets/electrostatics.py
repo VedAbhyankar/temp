@@ -1,5 +1,5 @@
 """The inverse square of the electric force, as measured: Coulomb's torsion balance of 1785 and
-the null tests of the shell, from Cavendish's 1/50 to the bound of 1971 (docs/DATA.md).
+the null tests of the shell, from Cavendish's 1/50 to the bound of 1971 (docs/guides/data.md).
 
 Coulomb printed his three trials without an uncertainty. Each is held twice: as he printed it,
 a statement with no verdict, and with a sigma estimated from the trials' scatter about the

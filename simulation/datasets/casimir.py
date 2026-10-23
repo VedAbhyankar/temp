@@ -1,4 +1,4 @@
-"""The Casimir effect's sources and Lamoreaux's 1997 figures, as printed (docs/DATA.md; Tier 17a).
+"""The Casimir effect's sources and Lamoreaux's 1997 figures, as printed (docs/guides/data.md; Tier 17a).
 
 Casimir (1948) derives the parallel-plate energy and force; he prints no measurement, so the record holds his paper as
 the formula's source. Lamoreaux (1997) measures the force between a flat plate and a spherical lens with a torsion

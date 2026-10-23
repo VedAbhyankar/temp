@@ -9,7 +9,7 @@ each to a vacuum and to a temperature of 62 degrees Fahrenheit, and reduced thei
 examines come to "a difference of 0,30 of a vibration in 24 hours", "about 0,0003 of an inch";
 that bounds how far each of the twelve runs lies from their mean (the largest distance in the
 table is 0.00028 inch), and bounds no error of the mean. The mean's own uncertainty is the
-scatter of the twelve printed runs (docs/DATA.md, repeated readings): their standard
+scatter of the twelve printed runs (docs/guides/data.md, repeated readings): their standard
 deviation s over the square root of 12, on the reading that the runs are independent draws
 about one value. Systematic errors are not in it: the pendulum's three scales differ by
 3.7 parts in 10^5, which the preset carries into the prediction's range. The length is in inches of Sir George

@@ -20,7 +20,7 @@ from the Internet Archive's scan of the volume (identifier comptesrendusheb23aca
 pages 658 to 659. None prints an uncertainty: each is a statement (A0.40), and each
 comparison beside it is undecided, its separation quoted.
 
-Conventions: docs/DATA.md.
+Conventions: docs/guides/data.md.
 """
 
 from decimal import Decimal

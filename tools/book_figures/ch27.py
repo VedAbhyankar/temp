@@ -16,7 +16,7 @@ from engine.tier5_gravitation.units import SUN_GM
 
 ARCSEC = deflection.ARCSECONDS_PER_RADIAN
 C = deflection.C_SPEED
-PE_TO_SIGMA = 0.6745  # a probable error is 0.6745 σ for a normal distribution (docs/DATA.md)
+PE_TO_SIGMA = 0.6745  # a probable error is 0.6745 σ for a normal distribution (docs/guides/data.md)
 
 
 def gm():

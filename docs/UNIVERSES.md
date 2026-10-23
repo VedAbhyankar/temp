@@ -253,5 +253,5 @@ What our universe's measurement says. Cocconi and Salpeter (1958) proposed that 
 would differ toward its centre. Hughes, Robinson and Beltran-Lopez (Phys. Rev. Lett. 4, 342, 1960) and Drever (Phil.
 Mag. 6, 683, 1961) watched lithium-7 nuclei precess in a field the Earth's turning swung against the Galaxy, and saw no
 splitting: Rañada's review (arXiv:gr-qc/0402120, 2004) quotes Δm / m below 5 × 10⁻²³ for Drever, with no
-confidence level, and a bound's verdict reads allowed or excluded (docs/DATA.md). The preset's evidence rows read δ = 0.5 from the run,
+confidence level, and a bound's verdict reads allowed or excluded (docs/guides/data.md). The preset's evidence rows read δ = 0.5 from the run,
 excluded by 10²² times, and ours, 0, allowed.

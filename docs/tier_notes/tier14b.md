@@ -304,7 +304,7 @@ spin-orbit coupling.
 History (to read). Zeeman's observation of the splitting of sodium's D lines in a field, published in 1896 and 1897, and
 Lorentz's explanation of the normal triplet as the motion of charged particles in the field, from which he obtained the
 ratio e/m. The figures of those papers are not recorded here; they are to be read from the originals or from an open
-translation, and recorded then with their least counts (docs/DATA.md).
+translation, and recorded then with their least counts (docs/guides/data.md).
 
 Sources. CODATA 2022 (Mohr, Newell, Taylor and Tiesinga, Rev. Mod. Phys. 97, 025002, 2025), the records of
 `engine/tier0_kinematics_scalar/records.py`; Fan, Myers, Sukra and Gabrielse (2023, Phys. Rev. Lett. 130, 071801), for a_e;

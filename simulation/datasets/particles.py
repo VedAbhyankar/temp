@@ -1,5 +1,5 @@
 """The particles Tier 13b's presets push near the speed of light: their masses and the
-muon's mean life at rest, each with its source (docs/DATA.md)."""
+muon's mean life at rest, each with its source (docs/guides/data.md)."""
 
 from engine.tier0_kinematics_scalar.quantity import SECOND, Dimension
 from simulation.data import Dataset, Source, measured

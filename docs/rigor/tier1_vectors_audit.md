@@ -359,7 +359,7 @@ refusal hygiene (D4, D5). D7 crosses every integrator and wants the coordinator'
 ## Pass 1 (2026-10-15)
 
 The window's pass over Tier 1 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
-2026-10-15, CLAUDE.md's directives, `docs/DATA.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
+2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
 It read `engine/tier1_vectors/` (eleven modules), `simulation/presets/tier1.py`, `tier1_curvilinear.py`,
 `tier1_handedness.py` and `tier1_thought.py` (34 presets), `docs/tier_notes/tier1.md`, the guide pages
 `tier1_curvature.html` and `tier1_sines_and_metrics.html`, `docs/plans/historical_presets.md` (rows 60 to 69) and this
@@ -420,7 +420,7 @@ reference.
 
 A preset `GALILEOS_FOLIO_116V_FLIGHTS`: five bodies leaving a table at the speeds a sliding fall from Galileo's five
 heights gives, √(2 g h), each landing beside the landing Galileo recorded (`galileo.folio_116v_landings`), with the
-evidence rows of `docs/DATA.md`. The semi-parabola's shape holds; the sliding speeds miss by 14 to 18σ
+evidence rows of `docs/guides/data.md`. The semi-parabola's shape holds; the sliding speeds miss by 14 to 18σ
 (`historical_presets.md:61`), and the explainer names the rolling ball of Tier 8 that repairs them. The test: each
 evidence row "disagrees". The review checks the table height is labelled as Drake's reading, unverified.
 
@@ -454,7 +454,7 @@ the derivation and that the kicks are written as vector operations.
 The worker adds `X_HAT`, `Y_HAT` and `Z_HAT` to `engine/tier1_vectors/vector.py` for two and three axes (one
 function `basis(axis, axes)` with the constants as its values), moves `curvilinear.UP` onto `Y_HAT`, and logs the
 re-opening in `tier1.md`. The test: `decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT` equals the component-built
-vector; `tests/test_architecture.py` passes. The review checks the names follow `docs/STYLE.md`, Code.
+vector; `tests/test_architecture.py` passes. The review checks the names follow `docs/guides/project-style.md`, Code.
 
 ### Sprints P9 to P11: the presets in vector notation, after P8
 

@@ -1,4 +1,4 @@
-"""The electron's charge and its charge over its mass, as measured (docs/DATA.md).
+"""The electron's charge and its charge over its mass, as measured (docs/guides/data.md).
 
 Millikan's figure is printed in electrostatic units; it is converted in code at the exact
 1 C = 2 997 924 580 esu (c in cm/s over ten). Thomson's tables of 1897 are unread and stay out

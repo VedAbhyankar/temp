@@ -27,7 +27,7 @@ curvature; the fit with ²¹⁰Po left out; and the tool `tools/rigor_audit.py` 
 As in `docs/rigor/tier14d_audit.md`, section 1: an operation holds when its result encloses the exact result for every
 input in the input ranges, with every rounding counted; refusals raise with an assumption id on the line of the check
 and go through one named `enforce` (items 81 and 88); comparisons decide by ranges (item 76); a truncated or fitted
-model carries its model error, refused only where its expansion breaks down (`docs/DATA.md`, "A model's own error";
+model carries its model error, refused only where its expansion breaks down (`docs/guides/data.md`, "A model's own error";
 item 72); each passage from the discrete to the continuous is named with its criterion (item 86); each measured figure
 is read from a dataset record with source, least count and convention; each tolerance names its derivation.
 
@@ -78,9 +78,9 @@ The runs' results, used in the table:
 | H11 | alpha.py:152-167 | the Geiger–Nuttall line by ordinary least squares | holds as mathematics | slope 1.455 reproduced; the RMS divides by n where the σ of the fit needs n − 2, and the slope's σ is not returned (D5) |
 | H12 | nuclei.py:41-115 | the AME table read whole, N + Z = A checked per row, '#' rows dropped, ¹²C's zero checked | holds | sha256 and retrieval in the note; 2484 measured rows with A ≥ 16; the records carry source, page and σ as printed |
 | H13 | alpha_decay.py:61-91 | NUBASE ground states read by the file's columns, the branch "A=100" checked | holds, except D10 | the side branches printed beside A=100 (²³⁸U SF 5.44 × 10⁻⁵ %, ²²⁶Ra ¹⁴C 2.6 × 10⁻⁹ %) change the partial half-life by under 10⁻⁶, unnamed |
-| H14 | presets/tier14e.py:77-89, 139-146 | the models' own σ: residual SD with n − 5 and n − 1 degrees of freedom | holds as mathematics | 3.3163 MeV and 0.3777 decades reproduced; the comparison in quadrature is `docs/DATA.md`'s rule. The verdicts built on them are D13 |
+| H14 | presets/tier14e.py:77-89, 139-146 | the models' own σ: residual SD with n − 5 and n − 1 degrees of freedom | holds as mathematics | 3.3163 MeV and 0.3777 decades reproduced; the comparison in quadrature is `docs/guides/data.md`'s rule. The verdicts built on them are D13 |
 | D1 | every module of the tier | results as Quantities with ranges and dimensions | defect | every result is a bare float in MeV, keV, fm or s; no range anywhere; the units live in names (`_MEV_FM`, `_kev`). Tool: R1 41 rows |
-| D2 | binding.py:17-43; assumptions.py:13-25 | A14e.1, the electrons' binding neglected under 0.01 MeV per nucleon | defect | a fixed threshold, which `docs/DATA.md` forbids as a refusal rule; it refuses no existing nucleus (Z = 118 only below A = 143). The neglected term is the atomic binding's excess over the nuclear, B_e(Z) − Z·13.6 eV: 0.763 MeV for ²³⁸U, 540 times the stated σ(B) of 1.4 keV, and carried nowhere. The function's docstring calls the atomic binding "a nucleus's binding energy". The test refuses Z = 300, A = 600 |
+| D2 | binding.py:17-43; assumptions.py:13-25 | A14e.1, the electrons' binding neglected under 0.01 MeV per nucleon | defect | a fixed threshold, which `docs/guides/data.md` forbids as a refusal rule; it refuses no existing nucleus (Z = 118 only below A = 143). The neglected term is the atomic binding's excess over the nuclear, B_e(Z) − Z·13.6 eV: 0.763 MeV for ²³⁸U, 540 times the stated σ(B) of 1.4 keV, and carried nowhere. The function's docstring calls the atomic binding "a nucleus's binding energy". The test refuses Z = 300, A = 600 |
 | D3 | alpha.py:32-37, 108 | Q as the tunnelling energy | defect | the atomic Q differs from the bare nuclei's by the electrons' binding difference, 35.7 to 43.6 keV, moving log₁₀ t½ by −0.085 to −0.36 decades, of the order of the model's whole scatter (0.378); unnamed (the screening correction of Perlman and Rasmussen, 1957, to be read). Q's own σ (1.6 to 3.0 keV, ≤ 0.025 decades) is dropped at `q_value_mev` |
 | D4 | alpha.py:71-95, 108 | "the stated error of that quadrature" | defect | \|S_2N − S_N\|/15 is Richardson's estimate of S_2N's error, returned beside the extrapolated value, whose error it is not; it is no bound; `half_life_model` discards it (`G, _`). The closed form exists and is exact: the quadrature belongs in the test as the check, the closed form on ranges in the law |
 | D5 | alpha.py:98-112 | t½ = ln2/(νP), "ν a labelled estimate" | defect | the law returns a bare float with no model error. Unnamed: the WKB's (the order-one prefactor at the well's sharp edge, where WKB's connection fails; Kemble's 1/(1 + e^(2G)) beside e^(−2G), 10⁻¹⁴ here); the assault frequency's (v from Q, where the alpha's kinetic energy in a well of depth V0 is V0 + Q: ν low by √((V0 + Q)/Q), absorbed in r0); the preformation's; the fit's 0.378 decades, which only the preset holds. r0 carries no σ (0.0093 fm) |
@@ -127,10 +127,10 @@ scope, about half of it.
 The formula's first two terms are the leading orders of an expansion of the binding in A^(−1/3) (the leptodermous
 expansion: a volume, a surface, then a curvature term a_k A^(1/3) and a constant). Its terms decrease while
 a_S/(a_V A^(1/3)) < 1, that is A > (a_S/a_V)³ = 1.31 with the fitted coefficients, so the expansion itself breaks down
-only at the lightest nuclei. The refusal by `docs/DATA.md` is then A ≤ 1.31 by the coefficients' ranges, a bound that
+only at the lightest nuclei. The refusal by `docs/guides/data.md` is then A ≤ 1.31 by the coefficients' ranges, a bound that
 excludes nothing physical; the fitted range A ≥ 16 is a property of the data the fit used, recorded with it; the model
 error above it is the residual SD of its own band of A (5.57 MeV under A = 40, a smaller figure above), one figure per band. The curvature term is the first omitted term; fitted as a sixth coefficient it gives the computed size of the
-omission, and its residual change is the formula's model error by the first rule of `docs/DATA.md`. The Coulomb
+omission, and its residual change is the formula's model error by the first rule of `docs/guides/data.md`. The Coulomb
 term's Z(Z − 1) form is the uniform sphere less the self-energy of each proton's charge; the exchange term ∝ Z^(4/3) is
 the next correction, named.
 
@@ -148,7 +148,7 @@ For l = 0 the exact penetrability of a Coulomb barrier from R is P = kR/(F₀(η
 the Sommerfeld parameter, F₀ and G₀ the regular and irregular Coulomb functions. G₀ is integrated inward from a radius
 where its asymptotic expansion converges to a stated remainder, by Numerov (14b) with its error; the ratio
 P_exact/P_WKB is the WKB's computed model error emitter by emitter, in decades. The assault frequency and the
-preformation remain, and the fit's residual SD is their model error by the third rule of `docs/DATA.md`.
+preformation remain, and the fit's residual SD is their model error by the third rule of `docs/guides/data.md`.
 
 ### 4.3 The electrons in the masses (D2, D3)
 
@@ -176,7 +176,7 @@ e^(−(λ_min,daughters − λ₁)t), named.
 
 The rate is the thermal average of σ(E)v with σ = S(E)e^(−2πη)/E, the same Gamow tunnelling at low energy; the
 average's integrand peaks at E₀ = (bkT/2)^(2/3) and Laplace's method gives the closed rate with the first omitted term
-5/(12τ) (τ = 3E₀/kT), the model error by `docs/DATA.md`'s first rule, the quadrature the check. S₁₁(0) from Adelberger
+5/(12τ) (τ = 3E₀/kT), the model error by `docs/guides/data.md`'s first rule, the quadrature the check. S₁₁(0) from Adelberger
 et al., "Solar fusion cross sections II", Rev. Mod. Phys. 83, 195 (2011), read and recorded. The luminosity's check
 is the energy balance: 26.731 MeV per ⁴He less the neutrinos' mean energies (from the masses of AME 2020 and the
 spectra), giving the pp-neutrino flux at 1 au from the measured irradiance, with the measured fluxes of Borexino
@@ -325,7 +325,7 @@ Six questions, written as recommended decisions for the coordinator (item 94).
 3. A14e.2's refusal (D7). Recommended: the refusal where the leptodermous expansion breaks down, with the fitted range
    a recorded property of the data and a model error by band of A; the formula's use below A = 16 shown in a breakdown
    preset with its large model error.
-4. The WKB's model error (D5, G7). Recommended: the fitted SD now (`docs/DATA.md`'s third rule), the exact Coulomb
+4. The WKB's model error (D5, G7). Recommended: the fitted SD now (`docs/guides/data.md`'s third rule), the exact Coulomb
    penetrability (Sprint 14) after 14b's Numerov sprints, as a computed figure per emitter.
 5. The tier's remaining scope (G1, G2). Options: (a) build decay chains and the pp-chain on this branch before merge;
    (b) merge the binding and alpha slice after Sprints 1 to 13, as 14b's first part merged under item 97 (5), and build

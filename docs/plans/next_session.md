@@ -17,7 +17,7 @@ Read, in this order, before doing anything:
 2. HANDOVER.md: the banner at the top, then section 8 (the state of every branch, the saves of interrupted work,
    the other sessions), then sections 1 to 7.
 3. docs/plans/rigor_sweep.md (what to do first, its order and its gate), docs/plans/mathematics_advanced.md,
-   docs/DATA.md (the uncertainty convention and "A model's own error").
+   docs/guides/data.md (the uncertainty convention and "A model's own error").
 4. docs/plans/owner_notes_2026-10-11.md, items 58 to 74 (the owner's latest decisions), and
    .claude/skills/delegation/SKILL.md (how work is delegated: Opus 5.5 at high effort for key reviews, the book and
    orchestration; Haiku 5.5 at high effort at most for every building task, engine physics included; no Sonnet; at

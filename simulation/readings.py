@@ -2112,7 +2112,7 @@ def evidence(scene, preset):
 
 
 def model_errors(scene):
-    """The model errors the scene carries, one plain row each (A0.40, docs/DATA.md):
+    """The model errors the scene carries, one plain row each (A0.40, docs/guides/data.md):
     {"label", "size" (a figure), "basis", "source"}; [] for a scene that carries none.
 
     A truncated theory's error is declared by Scene.carry_model_error; an explainer reads its

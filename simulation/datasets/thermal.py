@@ -1,5 +1,5 @@
 """The measurements Tier 12's gas is set against: Boyle's table of the condensation of the air,
-each with its provenance (docs/DATA.md).
+each with its provenance (docs/guides/data.md).
 
 Boyle printed no uncertainty. His column D, the mercury the shut air bears, is read here with
 a sigma estimated from the table's own scatter about his hypothesis, D A constant (DATA.md,

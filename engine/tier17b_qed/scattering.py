@@ -13,7 +13,7 @@ Mott (1929). The spin-1/2 electron's cross section at lowest order in Z alpha is
 series in the form factors (Boschini et al., eq. 4, read); its lowest-order limit is the spin factor, the source for which
 (Mott 1929; Mott and Massey, The Theory of Atomic Collisions, ch. IX) is to read. The spin factor is the first term of
 an expansion of R_Mott in powers of Z alpha; the first omitted term is of relative order Z alpha (McKinley and Feshbach
-1948, to read for its coefficient and its dependence on beta and theta). Following docs/DATA.md ("A model's own error",
+1948, to read for its coefficient and its dependence on beta and theta). Following docs/guides/data.md ("A model's own error",
 item 72), that term is carried as the labelled model error mott_model_error = Z alpha, and the form is refused only
 where the expansion breaks down: Z alpha >= 1, where the first omitted term is as large as the kept one (A17b.4).
 The Sommerfeld parameter Z alpha / beta is not the criterion: at beta -> 0 the spin factor tends to 1, and Rutherford's
@@ -37,7 +37,7 @@ import math
 
 # A17b.4: each lowest-order form is an expansion in a small ratio (Z alpha for Mott, m^2 / min(s, |t|, |u|) for Bhabha).
 # Its first omitted term is carried as the model error, and the form is refused where the ratio reaches 1, the
-# expansion's breakdown (docs/DATA.md, "A model's own error"). No tolerance is chosen: the caller compares the model
+# expansion's breakdown (docs/guides/data.md, "A model's own error"). No tolerance is chosen: the caller compares the model
 # error with its own tolerance.
 EXPANSION_BREAKDOWN = 1.0
 

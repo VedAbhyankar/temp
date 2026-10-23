@@ -3,7 +3,7 @@
 Part of `docs/plans/tiers_8_to_13.md`. Package `engine/tier8_constraints/`. Written on 2026-10-06 from the draft of
 the same day, against Tier 7 as it stands on branch `wip/tier7-contacts` (the engine `engine/tier7_collision/`, the
 Scene's contact calls, the presets in `simulation/presets/tier7.py`, the notes `docs/tier_notes/tier7.md`) and the
-measured-data convention of `docs/DATA.md` (A0.40, `simulation/data.py`). The sections follow the overview's order;
+measured-data convention of `docs/guides/data.md` (A0.40, `simulation/data.py`). The sections follow the overview's order;
 a register of measured data and a section on the solver's order of operations are added.
 
 ## In one paragraph

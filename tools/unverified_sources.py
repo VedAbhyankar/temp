@@ -175,7 +175,7 @@ def shorten(text, limit=200):
 def plain(text):
     """The text of a line with its Markdown links reduced to their labels and its list mark removed.
 
-    A source's own "X, not Y" phrasing is stated positively here, as docs/STYLE.md asks: ", not read" becomes
+    A source's own "X, not Y" phrasing is stated positively here, as docs/guides/project-style.md asks: ", not read" becomes
     ", unread", which keeps the line's meaning.
     """
     text = LINK.sub(r"\1", text.replace("\\|", "|"))

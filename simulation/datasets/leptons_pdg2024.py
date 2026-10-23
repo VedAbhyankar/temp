@@ -1,4 +1,4 @@
-"""The charged leptons' masses, as the Particle Data Group's 2024 leptons table prints them (docs/DATA.md).
+"""The charged leptons' masses, as the Particle Data Group's 2024 leptons table prints them (docs/guides/data.md).
 
 Read on 2026-10-19 from the saved copy of https://pdg.lbl.gov/2024/tables/rpp2024-sum-leptons.pdf (S. Navas et al.,
 Phys. Rev. D 110, 030001 (2024)), page 1 (e, mu) and page 2 (tau), whose text layer was read by the tool that decodes

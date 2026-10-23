@@ -59,7 +59,7 @@ ASSUMPTIONS = (
         "Each truncated doublet carries its first omitted term, computed, as its model error",
         "The doublet at order alpha^4 mu c^2 omits first the anomaly's 2 a_e of itself (16b's part, 8.46e-4 cm^-1); with "
         "the anomaly it omits first Dirac's next order, the exact splitting less the leading term (1.215e-5 cm^-1, binary64, "
-        "labelled), which alpha^2 of the leading term bounds. Each is carried beside NIST's sigma in quadrature (docs/DATA.md). "
+        "labelled), which alpha^2 of the leading term bounds. Each is carried beside NIST's sigma in quadrature (docs/guides/data.md). "
         "The expansion is refused where an omitted term is not below the term before it, on the line of check_expansion.",
         [
             f"{_PKG}.spin_orbit.check_expansion",

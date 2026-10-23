@@ -5,7 +5,7 @@ thoroughly, each compared with the data of its time and of ours: Kepler's data, 
 the same for every tier at every level. Every scenario, popular or little known, wacky or unexpected, in this universe
 and in others, is a preset with an explainer read from its runs; collisions above all: rigid and deformable bodies,
 elastic and inelastic. This file is the catalogue each tier's agents build from; a row is done when its preset is on
-`main`, linked from its lesson, with its evidence rows traced per `docs/DATA.md` (or labelled undecided).
+`main`, linked from its lesson, with its evidence rows traced per `docs/guides/data.md` (or labelled undecided).
 
 The figures quoted below are the targets each agent traces to its source before a row enters a dataset; until
 traced, a figure is a pointer, and no comparison uses it.

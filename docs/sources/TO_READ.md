@@ -1,7 +1,7 @@
 # Figures still to read
 
 Figures a plan's register names whose source could not be read when the tier was built. Each stays out of
-`simulation/datasets/` until it is read in the printed source (`docs/DATA.md`: a number that cannot be traced is
+`simulation/datasets/` until it is read in the printed source (`docs/guides/data.md`: a number that cannot be traced is
 left out). The owner may place scans or PDFs beside this file, and agents read them here.
 
 ## Tier 9 (`docs/plans/tier9.md`, the register D9.1 to D9.25)

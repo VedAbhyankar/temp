@@ -30,7 +30,7 @@ Stated as checkable rules:
    the assumption when it fails, wherever a check is possible; where no check is possible, the registry says why.
    The check is the one named function `enforce` (`creative_mode.md`, sections 1 and 5): in our universe it raises;
    in creative mode a check whose kind is not `HELD` is recorded and shown, and the run goes on.
-7. Every truncated theory carries its model error (`docs/DATA.md`, "A model's own error").
+7. Every truncated theory carries its model error (`docs/guides/data.md`, "A model's own error").
 8. Every tolerance in the code is derived (from a proven bound, a rounding analysis or a stated model error) and names
    its derivation on its line; a bare `1e-12` is a defect.
 9. The book records all of it: every piece of mathematics the engine uses, with its definitions, theorems and proofs
@@ -207,7 +207,7 @@ Taken by the rear lane in the window's order, each a sprint of its own:
   figure is not in that paper's accepted text (the book lane's reading of 2026-10-20). Trace the figure to its
   source or replace it with Lambert's Table 1, and rerun the comparisons that use it.
 - Tier 14b.4 (helium): the 1.516 eV gap between the product-of-orbitals estimate and NIST's total binding energy is
-  carried as the model's own error, which docs/DATA.md excludes (a residual cannot be the source of the error it is
+  carried as the model's own error, which docs/guides/data.md excludes (a residual cannot be the source of the error it is
   judged against; the review of 14b.4, 2026-10-20). Replace it with a sourced estimate of the correlation energy
   (Hylleraas's or a modern variational value, read) and judge the gap against that.
 - Tier 14a.3: the run's tunnelling transmission sits 5.5e-9 below the lattice's exact 0.1958371269; the residue is
@@ -220,7 +220,7 @@ Taken by the rear lane in the window's order, each a sprint of its own:
   exists. Build the preset the notes describe, or correct the notes to the preset that shows it (the review of P12,
   2026-10-20).
 - Tier 17d.3: the octet's model error takes Λ_χ = 1.2 GeV as a labelled estimate with no source read, short of
-  docs/DATA.md's sourced-estimate rule (the review of 17d.3, 2026-10-20). Read a source for the chiral scale, or
+  docs/guides/data.md's sourced-estimate rule (the review of 17d.3, 2026-10-20). Read a source for the chiral scale, or
   derive the error from the octet's own SU(3)-breaking parameter.
 - Tier 13a.3 (the Poiseuille channel): the outflow corrector places the Dirichlet ghost a full place from the cell
   centre where it sits half a place away, leaving a divergence (0.026 per second at Re 5 in the cylinder's run).

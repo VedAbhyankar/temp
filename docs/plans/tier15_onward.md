@@ -135,6 +135,29 @@ planned when they stand.
   particle-mesh run of structure formation against σ₈.
 - Plasmas: particle-in-cell, Landau damping against its theory.
 
+### Advanced simulations (item 133)
+
+Each a world, judged against a measurement, built once the numerical backend and the live runtime stand:
+
+- Wind and weather: the atmosphere's flow on a turning sphere (shallow water, then a layered model), the Coriolis
+  force, Rossby waves, the trade winds and the jet stream against reanalysis; wind over a hill and in a city's
+  streets; a hurricane's spiral and its pressure profile against measured storms; sea and land breezes.
+- Air on bodies: lift and stall of a wing against wind-tunnel polars; the vortex street behind a cylinder against
+  Strouhal's number; a sail; a wind turbine against Betz's limit; a thrown ball's curve (Magnus) against measured
+  pitches.
+- Water: ocean waves and their dispersion, a tsunami crossing an ocean against a tide-gauge record, a breaking wave,
+  rivers carrying sediment.
+- Fire and smoke: a flame's buoyant plume, combustion's front, smoke rising in a room.
+- The solid Earth: seismic waves through a layered Earth against travel-time tables, an earthquake's rupture, plate
+  motion.
+- Soft and granular matter: cloth, a jelly, an avalanche of grains, a silo's flow (Beverloo's law), fracture.
+- Plasmas and magnetism: the solar wind, a dynamo, magnetohydrodynamic waves, an aurora's particles.
+- The sky at scale: two galaxies colliding, an accretion disc, a planet forming in a protoplanetary disc, star
+  formation in a collapsing cloud.
+- Climate: the Earth's energy balance, the greenhouse effect from absorption lines, ice-albedo feedback.
+- Life's physics: blood in an artery (Womersley), a bird's flight, a swimmer's wake, a flock (alignment rules
+  against measured starling data).
+
 ## Worlds
 
 The objective at the end of the project, and the rules for presets and lessons that start in Phase A, are in

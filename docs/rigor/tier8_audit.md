@@ -22,7 +22,7 @@ rounding counted. Each operation was also asked: whether a decision on a compari
 76: true when every member stands in the relation, false when none does, refused otherwise, or a named and labelled
 estimate); whether its refusals raise with an assumption id on the line of the check (item 81); whether it is written
 in vector notation; whether the law it computes is a named function; whether a truncated model carries its model
-error (`docs/DATA.md`, "A model's own error", item 72); whether each passage from the discrete to the continuous is
+error (`docs/guides/data.md`, "A model's own error", item 72); whether each passage from the discrete to the continuous is
 named with its criterion and its model error (item 86, `docs/plans/discrete_to_continuous.md`); and whether each
 tolerance names its derivation (rule 8).
 
@@ -455,7 +455,7 @@ Three questions:
 ## Pass 1 (2026-10-15)
 
 The window's pass over Tier 8 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
-2026-10-15, CLAUDE.md's directives, `docs/DATA.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
+2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
 It read `engine/tier8_constraints/`, `simulation/presets/tier8.py` and `tier8_history.py` (23 presets),
 `docs/tier_notes/tier8.md` (1176 lines), `docs/walkthrough/tier8.md` (70 lines), the guide page
 `tier8_constraints.html`, `simulation/datasets/galileo.py` and this audit, on `main` at cce0511e. Checks run: a script

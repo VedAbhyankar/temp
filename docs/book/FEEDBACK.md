@@ -28,7 +28,7 @@ of 2026-10-16 and the faults counted on the present text.
 | 09.k | `docs/plans/owner_notes_2026-10-09.md`, item k (25 to 57) |
 | 11.k | `docs/plans/owner_notes_2026-10-11.md`, item k (58 to 113) |
 | CL | `CLAUDE.md`, "The owner's standing directives", the book's lines |
-| ST | `docs/STYLE.md` |
+| ST | `docs/guides/project-style.md` |
 | BS | `docs/book/STYLE.md`, by section |
 | OL | `docs/book/OUTLINE.md` |
 | RW.k | `docs/book/REWORK.md`, step k |
@@ -77,8 +77,8 @@ of 2026-10-16 and the faults counted on the present text.
 | --- | --- | --- | --- | --- |
 | V1 | 07.1; BS Voice; SP B1.1 | A physics book: the main text never narrates the project ("the engine", "the tier", "the code") | partly | Four documents reworked (`reworked.txt`: Chapters 1, 13, 14, Interlude A); "the engine" stands 13 to 32 times in each of Chapters 2 to 11, 17, 19, Interludes B and E, Appendices A to C; the book's own opening, "This book follows a physics engine as it is built" (`book.md`) |
 | V2 | CL; BS Voice; 07.1 | The voice of a veteran professor: the experience shown in the choices of example, step and measurement | partly | Chapter 1's Patriot and Archimedes passages (met); Chapter 1, Section 1.8 on scalars is one paragraph of assertions with no number |
-| V3 | ST Word style; 07.1 | No staged framing, no definition by negation, no foil set beside a statement, no intensifiers (the lists of `docs/STYLE.md`) | met | `tools/style.py scan` reports 0 hits on `main` |
-| V4 | 08.15; ST Back-references | No sentence that closes on a word pointing back at a clause (the closers `docs/STYLE.md` lists) | met | The scan's BACKREF rule, 0 hits |
+| V3 | ST Word style; 07.1 | No staged framing, no definition by negation, no foil set beside a statement, no intensifiers (the lists of `docs/guides/project-style.md`) | met | `tools/style.py scan` reports 0 hits on `main` |
+| V4 | 08.15; ST Back-references | No sentence that closes on a word pointing back at a clause (the closers `docs/guides/project-style.md` lists) | met | The scan's BACKREF rule, 0 hits |
 | V5 | ST Emphasis | No bold, no run-in labels, no callouts; italics for a defined term, a title, a symbol | partly | Chapter 1, Section 1.5's paragraphs open on run-in labels in plain text ("The widths.", "Rounding to nearest, ties to even.", "Subnormal numbers.") |
 | V6 | ST Voice; BS Voice | Classic style, concrete, moderate sentences with one job each; no padding, no summary of what was just read | partly | Chapter 1's closing section repeats the chapter in one paragraph (SP B6.13) |
 | V7 | 08.19; SP B3.8 | Once ranges are explained, results are ordinary calculations; "proven" returns only where the guarantee is the subject | partly | Chapter 8 has 14 uses of "proven" and its kin, Appendix B 36 (SP section 0) |

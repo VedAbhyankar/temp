@@ -3,7 +3,7 @@
 Part of `docs/plans/tiers_8_to_13.md`. Package `engine/tier10_analytical/`. Written on 2026-10-06 from the draft of
 the same day, against the plans for Tiers 8 and 9 (`docs/plans/tier8.md` on `wip/plan-tier8`, `docs/plans/tier9.md`),
 the engine's dual numbers (`engine/tier5_gravitation/calculus.py`), the planet's real pull (A5.27, A5.28: G M = 3.986004418
-× 10¹⁴ m³/s², R = 6 371 008.8 m, 9.82022 m/s² at the ground) and the measured-data convention of `docs/DATA.md` (A0.40,
+× 10¹⁴ m³/s², R = 6 371 008.8 m, 9.82022 m/s² at the ground) and the measured-data convention of `docs/guides/data.md` (A0.40,
 `simulation/data.py`). The sections follow the overview's order, with a register of measured data, a section on
 finite propagation, and the lesson planned as a chapter of the book. Every number below was computed for this plan in
 plain floats from the formulas it gives, with g = 9.82022 m/s² unless a scene says otherwise; each is replaced by the

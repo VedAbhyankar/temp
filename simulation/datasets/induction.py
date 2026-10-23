@@ -5,7 +5,7 @@ Faraday's law.
 Each figure is copied as its source prints it, units and all, and converted in code. A
 figure no search could trace stays out, listed in docs/sources/TO_READ.md. Faraday, Lenz and
 Henry printed patterns with no figure; the lesson tells them as history. Conventions:
-docs/DATA.md.
+docs/guides/data.md.
 """
 
 from engine.tier0_kinematics_scalar.quantity import (
@@ -52,7 +52,7 @@ LEVIN_2006 = Source(
     "times in the section's first paragraph; the fields at a flat face and the speeds in "
     "Table I; the model in section II, eqs. (2) to (10), and section III, eqs. (11) to (13). "
     "The paper gives no uncertainty for any figure, so each figure's least count is a unit "
-    "of its last printed digit (docs/DATA.md); its mass, '6g', is printed to 1 g",
+    "of its last printed digit (docs/guides/data.md); its mass, '6g', is printed to 1 g",
     url="https://arxiv.org/abs/physics/0603270v2",
 )
 KERST_1940 = Source(

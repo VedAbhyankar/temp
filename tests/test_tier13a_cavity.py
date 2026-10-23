@@ -13,7 +13,7 @@ One grid's minimum is no statement of agreement: first-order upwinding leaves an
 of the minimum at N = 32. The test runs N = 16, 24 and 32, and Richardson's extrapolation gives the
 observed order p and the limit h -> 0. The labelled error estimate of the limit is the spread between
 the limit at the observed order and the limit at the scheme's order one from N = 24 and 32. The limit
-must agree with Ghia's value within three times that estimate (docs/DATA.md, the 3 sigma rule, the
+must agree with Ghia's value within three times that estimate (docs/guides/data.md, the 3 sigma rule, the
 estimate standing in for a standard uncertainty). Measured: p = 0.872, limit -0.21369, at order one
 -0.21066, estimate 0.0030, the gap to Ghia 0.0028. The run takes about 46 s in pure Python.
 """
@@ -25,7 +25,7 @@ GHIA_MIN_Y = cavity_ghia.least_u_place()  # the same table's y of that value, UN
 TOLERANCE_Y = 0.10  # labelled estimate: Ghia's table places near the minimum are about 0.05 to 0.17 apart
 SIDES = (16, 24, 32)  # places per side of the three grids, h = 1/16, 1/24, 1/32
 ORDER_RANGE = (0.5, 1.5)  # labelled estimate: first-order upwind, so the observed order is near one
-SIGMAS = 3.0  # docs/DATA.md: agreement within three standard uncertainties
+SIGMAS = 3.0  # docs/guides/data.md: agreement within three standard uncertainties
 N = 24  # places per side of the divergence test
 RE = 100.0
 LID = 1.0  # m/s, the top wall's speed U, with the cavity side L = 1 m

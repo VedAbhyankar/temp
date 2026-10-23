@@ -356,7 +356,7 @@ that should collapse, the black body and Mercury's 43 arcseconds, now open Parts
 ## Appendices
 
 A. The engine's arithmetic, proved. B. Numerical methods, a compendium. C. Data and its uncertainty (the GUM in
-brief, `docs/DATA.md`). D. The tier reference notes. E. The sandbox and the presets, chapter by chapter.
+brief, `docs/guides/data.md`). D. The tier reference notes. E. The sandbox and the presets, chapter by chapter.
 
 ## The questions across the arc
 

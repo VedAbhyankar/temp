@@ -17,7 +17,7 @@ vector operations the theory uses. The tiers from 14a onward did not do the same
 - groups are absent: no SU(2) acting on spinors, no Lorentz group acting on Dirac spinors, no U(1) link variables.
 
 The rule broken is the owner's: vectors in the theory are `Vector`s in the code, and the operators the theory uses are
-named functions used everywhere once added (`docs/STYLE.md`, Code).
+named functions used everywhere once added (`docs/guides/project-style.md`, Code).
 
 ## 2. What is built, in order, each a logged re-opening of the tier that first needed it
 

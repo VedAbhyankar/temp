@@ -1,5 +1,5 @@
 """The hydrogen molecular ion H2+: the exact Born-Oppenheimer values the LCAO of Tier 14b.5 is compared with, and the
-measured dissociation energy, each with its source and least count (docs/DATA.md).
+measured dissociation energy, each with its source and least count (docs/guides/data.md).
 
 A secondary source: no figure here was read in Wind's or Johnson's paper. Every figure here was read from the page cited, on 2026-10-20, at the page of Alicante's course notes on molecular
 physics (node 11 of temas-7-9, Spanish course "Quimica cuantica", web.ua.es), which quotes H. Wind, J. Chem. Phys. 42, 2371

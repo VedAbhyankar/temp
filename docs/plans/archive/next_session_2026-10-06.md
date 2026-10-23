@@ -84,7 +84,7 @@ book after, chapter by chapter for tiers that are stable.
    mathematics library, idealized objects, the history's commit messages, the restructuring, the scene language, the
    platforms.
 
-The rules everywhere (CLAUDE.md, docs/STYLE.md, the owner's notes): the code follows the theory's abstractions
+The rules everywhere (CLAUDE.md, docs/guides/project-style.md, the owner's notes): the code follows the theory's abstractions
 (vectors as Vectors, operators as named functions); rigour first (ranges, every assumption registered, cited on the
 line of its check, tested); real data with source and uncertainty, no Wikipedia; standard library only in engine/;
 no tier imports a later tier; every bent assumption changes its enforcing code; every simulation runs, a case outside
