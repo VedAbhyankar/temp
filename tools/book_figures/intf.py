@@ -253,8 +253,8 @@ def triangle_area_range():
 
 
 def earth_curvature_range():
-    """(least, greatest) Gaussian curvature of the IERS ellipsoid, in 1/km²: (1 − e²)/a² at the equator
-    to 1/(a²(1 − e²)) at the poles, with e² = f(2 − f); a and 1/f from EARTH_SHAPE's record."""
+    """(least, greatest) Gaussian curvature of the IERS ellipsoid, in 1/km²: (1 − e²)/a² at the poles
+    to 1/(a²(1 − e²)) at the equator, with e² = f(2 − f); a and 1/f from EARTH_SHAPE's record."""
     a = float(earth_shape.EQUATORIAL_RADIUS[0]) / 1000.0
     f = 1.0 / float(earth_shape.INVERSE_FLATTENING[0])
     e2 = f * (2.0 - f)
