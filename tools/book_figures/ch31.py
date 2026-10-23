@@ -31,7 +31,7 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier11a_charge.units import ELEMENTARY_CHARGE, SPEED_OF_LIGHT
+from engine.tier11a_charge.units import SPEED_OF_LIGHT
 from engine.tier12_thermodynamics.units import BOLTZMANN
 from engine.tier14d_statistics import photons
 from engine.tier14d_statistics.units import PLANCK
@@ -141,27 +141,247 @@ def occupation_gap(x):
     return 1 / math.expm1(x) - (1 / x - 0.5)
 
 
-# Planck's two constants of 1900, as his lecture of 1920 gives them, against the SI's
-PLANCK_1900_H = 6.55e-27  # erg s (Planck 1922, p. 12)
-PLANCK_1900_E = 4.69e-10  # esu (Planck 1922, p. 11)
-RUTHERFORD_GEIGER_E = 4.65e-10  # esu (Planck 1922, p. 11)
+# Planck's numbers of 1901, as printed in Ann. Phys. 309, §§ 11 and 12, pp. 562-563 (read on Wikisource, the
+# transcription of the journal's pages, 2026-10-23). He quotes no uncertainty; the least count is one unit in the
+# last printed digit.
+PLANCK_1900_H = 6.55e-27  # erg s, his (15), p. 563
+PLANCK_1900_K = 1.346e-16  # erg/grad, his (16), p. 563
+KURLBAUM_S100_S0 = 7.31e5  # erg cm⁻² s⁻¹, S₁₀₀ − S₀, p. 562 (Kurlbaum 1898, as Planck cites him)
+KURLBAUM_A = 7.061e-15  # erg cm⁻³ grad⁻⁴, Planck's reduction of it, p. 562
+LUMMER_PRINGSHEIM_B = 0.294  # cm grad, λ_m ϑ, p. 563
+PLANCK_ROOT = 4.9651  # his root of (1 − x/5) eˣ = 1, p. 563
+PLANCK_ZETA4 = 1.0823  # his 1 + 1/2⁴ + 1/3⁴ + …, p. 562
+PLANCK_C = 3e10  # cm/s, the c he used, p. 562
 
 
 def h_cgs():
     return H * 1e7  # J s to erg s
 
 
-def e_esu():
-    """The elementary charge in electrostatic units: e (C) × c (cm/s) / 10."""
-    return ELEMENTARY_CHARGE.value * C * 100 / 10
-
-
 def planck_h_short():
+    """How far Planck's h of 1901 falls below the SI's, per cent."""
     return 100 * (1 - PLANCK_1900_H / h_cgs())
 
 
-def planck_e_short():
-    return 100 * (1 - PLANCK_1900_E / e_esu())
+def planck_k_short():
+    """How far Planck's k of 1901 falls below the SI's, per cent."""
+    return 100 * (1 - PLANCK_1900_K / (K * 1e7))
+
+
+def kurlbaum_reduction():
+    """Planck's step from Kurlbaum's flux to the density at 1 K: 4 (S₁₀₀ − S₀) / (c (373⁴ − 273⁴)), erg cm⁻³ K⁻⁴."""
+    return 4 * KURLBAUM_S100_S0 / (PLANCK_C * (373**4 - 273**4))
+
+
+def a_cgs():
+    """The radiation constant a in erg cm⁻³ K⁻⁴ (1 J m⁻³ = 10 erg cm⁻³)."""
+    return radiation_constant() * 10
+
+
+def kurlbaum_short():
+    return 100 * (1 - KURLBAUM_A / a_cgs())
+
+
+def wavelength_peak_root():
+    """The root of (1 − x/5) eˣ = 1, that is x = 5 (1 − e⁻ˣ), by Newton's method from x = 5: the peak of the
+    spectrum per unit wavelength, λ_m T = h c / (x k)."""
+    x = 5.0
+    for _ in range(30):
+        f = x - 5 * (1 - math.exp(-x))
+        x -= f / (1 - 5 * math.exp(-x))
+    return x
+
+
+def wien_b_cm():
+    """λ_m T in cm K from the SI's h, k and c."""
+    return H * C / (wavelength_peak_root() * K) * 100
+
+
+def lummer_pringsheim_high():
+    return 100 * (LUMMER_PRINGSHEIM_B / wien_b_cm() - 1)
+
+
+def complexions(n, p):
+    """Planck's count of complexions, (N + P − 1)! / ((N − 1)! P!), exactly, and his first approximation
+    (N + P)^(N+P) / (N^N P^P), as natural logarithms."""
+    exact = math.lgamma(n + p) - math.lgamma(n) - math.lgamma(p + 1)
+    approx = (n + p) * math.log(n + p) - n * math.log(n) - p * math.log(p)
+    return exact, approx
+
+
+# --- the electromagnetic modes of a cube, counted -------------------------------------------------------------
+
+
+@functools.lru_cache(maxsize=None)
+def triples_within(r2):
+    """The positive integer triples with n_x² + n_y² + n_z² ≤ r2."""
+    total = 0
+    a = 1
+    while 2 + a * a <= r2:
+        b = 1
+        while 1 + a * a + b * b <= r2:
+            total += math.isqrt(r2 - a * a - b * b)
+            b += 1
+        a += 1
+    return total
+
+
+@functools.lru_cache(maxsize=None)
+def pairs_within(r2):
+    """The positive integer pairs with n_x² + n_y² ≤ r2."""
+    return sum(math.isqrt(r2 - a * a) for a in range(1, math.isqrt(r2 - 1) + 1)) if r2 >= 2 else 0
+
+
+def em_mode_count(radius, inclusive):
+    """The standing electromagnetic waves of a cube with conducting walls with |n| < radius (or ≤ radius when
+    `inclusive`): two polarizations for each triple of positive integers, one for each triple with exactly one
+    zero, none with two zeros."""
+    r2 = radius * radius - (0 if inclusive else 1)
+    return 2 * triples_within(r2) + 3 * pairs_within(r2)
+
+
+def em_mode_count_mid(radius):
+    """The count with the modes on the sphere |n| = R taken at half weight, the convention of a smooth count."""
+    return (em_mode_count(radius, False) + em_mode_count(radius, True)) / 2
+
+
+@functools.lru_cache(maxsize=None)
+def em_counts_upto(r2max):
+    """N_EM(r²) for every integer r² up to r2max, the modes with |n|² ≤ r², from one pass over the triples."""
+    shell = [0] * (r2max + 1)
+    m = math.isqrt(r2max)
+    for a in range(0, m + 1):
+        for b in range(0, m + 1):
+            ab = a * a + b * b
+            if ab > r2max:
+                break
+            for c in range(0, m + 1):
+                q = ab + c * c
+                if q > r2max:
+                    break
+                zeros = (a == 0) + (b == 0) + (c == 0)
+                if zeros <= 1:
+                    shell[q] += 2 if zeros == 0 else 1
+    out, run = [], 0
+    for v in shell:
+        run += v
+        out.append(run)
+    return out
+
+
+def em_shortfall_averaged(radius):
+    """(πR³/3 − N_EM)/R averaged over R² from radius² to (radius + 1)²: the count is constant on each [q, q + 1) of
+    R², so each interval is compared at its middle, q + ½. The sharp count's fluctuations, of order R at single
+    radii, average out and leave the edge term's 3/2."""
+    counts = em_counts_upto((max(EDGE_RADII) + 1) ** 2)
+    vals = [(math.pi * (q + 0.5) ** 1.5 / 3 - counts[q]) / math.sqrt(q + 0.5) for q in range(radius**2, (radius + 1) ** 2)]
+    return math.fsum(vals) / len(vals)
+
+
+def em_count_continuum(radius):
+    """The count to the order it is used, 2 × (πR³/6) = πR³/3."""
+    return math.pi * radius**3 / 3
+
+
+def em_count_edge(radius):
+    """The first omitted term, −3R/2: the surface terms of the two kinds of triple cancel, and the edges remain."""
+    return -1.5 * radius
+
+
+EDGE_RADII = (10, 20, 40, 80)
+
+
+def em_count_table():
+    """For each radius: the count, the continuum πR³/3, the count's shortfall over R (which approaches 3/2), and
+    the residual once the edge term is added, relative to the count."""
+    rows = []
+    for r in EDGE_RADII:
+        n = em_mode_count_mid(r)
+        rows.append((r, n, em_count_continuum(r), (em_count_continuum(r) - n) / r,
+                     (n - em_count_continuum(r) - em_count_edge(r)) / n))  # fmt: skip
+    return rows
+
+
+X_MAX = 36.0  # x³e⁻ˣ beyond x = 36 holds less than 10⁻¹⁰ of the integral π⁴/15
+
+
+@functools.lru_cache(maxsize=None)
+def discrete_energy(side):
+    """The energy of the cube's modes in units of kT, Σ x/(eˣ − 1) over the modes, for a side `side` thermal
+    wavelengths λ_T = hc/(kT) long; mode n has x = |n| λ_T / (2L). Summed over n_x ≤ n_y ≤ n_z with each triple's
+    multiplicity and polarizations."""
+    scale = 1 / (2 * side)
+    nmax = int(X_MAX / scale) + 1
+    total = 0.0
+    for a in range(0, nmax + 1):
+        for b in range(a, nmax + 1):
+            if (a * a + 2 * b * b) * scale * scale > X_MAX * X_MAX:
+                break
+            for c in range(b, nmax + 1):
+                x = math.sqrt(a * a + b * b + c * c) * scale
+                if x > X_MAX:
+                    break
+                zeros = (a == 0) + (b == 0) + (c == 0)
+                if zeros >= 2:
+                    continue
+                pol = 2 if zeros == 0 else 1
+                perms = 6 if a < b < c else (1 if a == b == c else 3)
+                total += pol * perms * x / math.expm1(x)
+    return total
+
+
+def continuum_energy(side):
+    """V a T⁴ / (kT) = (8π⁵/15) (L/λ_T)³."""
+    return 8 * math.pi**5 / 15 * side**3
+
+
+def edge_energy_fraction(side):
+    """The edge term's share of the energy, −(15/(16π³)) (λ_T/L)²."""
+    return -15 / (16 * math.pi**3) / side**2
+
+
+SIDES = (1, 2, 3)
+
+
+def energy_table():
+    """For each side L/λ_T: the discrete sum over the continuum, minus one; the edge term's prediction of that; and
+    what remains."""
+    rows = []
+    for s in SIDES:
+        d = discrete_energy(s) / continuum_energy(s) - 1
+        rows.append((s, d, edge_energy_fraction(s), d - edge_energy_fraction(s)))
+    return rows
+
+
+def corner_energy(side):
+    """What remains of the discrete energy past the volume and edge terms, in units of kT; the text derives ½."""
+    return discrete_energy(side) - continuum_energy(side) * (1 + edge_energy_fraction(side))
+
+
+def thermal_wavelength_mm():
+    """λ_T = h c/(k T) at FIRAS's temperature, mm."""
+    return H * C / (K * temperature()[0]) * 1e3
+
+
+def criterion_box_m(fraction=1e-6):
+    """The side L for which the edge term's share of the energy is `fraction` at FIRAS's temperature, m."""
+    return thermal_wavelength_mm() / 1e3 * math.sqrt(15 / (16 * math.pi**3) / fraction)
+
+
+def peak_quantity():
+    """The engine's peak frequency at FIRAS's temperature: value and radius in GHz."""
+    q = photons.peak_frequency(temperature()[0])
+    return q.value / 1e9, q.radius / 1e9
+
+
+def density_quantity():
+    q = photons.photon_energy_density(temperature()[0])
+    return q.value, q.radius
+
+
+def temperature_from_density_sigma():
+    """The peak frequency's spread from FIRAS's σ alone: ν_peak ∝ T, GHz."""
+    return peak_ghz() * temperature()[1] / temperature()[0]
 
 
 # --- FIRAS -------------------------------------------------------------------------------------------------
