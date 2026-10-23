@@ -518,3 +518,13 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      brief had also misread the continuum criterion for φ⁴: the lattice's continuum limit is taken as κ approaches
      κ_c, where ξ grows without bound, so ξ/a falling short at a finite lattice's crossing is no failure of the
      passage; the rework measures ξ by the second moment of the connected correlator.
+
+132. The owner, 2026-10-24: the presets, explainers, lessons, walkthroughs and the sandbox get what the book gets, a
+     lane of their own that raises their quality and teaching value in every dimension, starting from the first preset
+     of Tier 0 and running in tier order. The rigour sweep checked their numbers and sources but never took up the
+     owner's notes on their quality, and the consolidation (section 2 of `consolidation.md`) never began; both were
+     a coordinator's omission. The lane works as the book lane does: first a ledger, `docs/lab/FEEDBACK.md`, of every
+     note the owner has given on presets, explainers, lessons, walkthroughs, the guide and the sandbox, and every
+     learning of the sessions, each with its source and its state (met, partly, unmet); then the presets and their
+     texts reworked tier by tier against it, the consolidation into the lab (`tools/build_lab.py`) done in the same
+     pass. It starts with the lanes that follow the squash (`consolidation.md`, section 3a).

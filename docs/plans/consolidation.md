@@ -115,6 +115,25 @@ an Opus lane of its own (`builder-high`), resumed chapter after chapter:
 3. The physics and the runs the chapters draw on come from the tier notes, the audits, the datasets and the lab
    (section 2); `book_relay.md` keeps feeding the changes the sweep makes.
 
+## 3a. The lab lane (item 132)
+
+The presets and everything that teaches from them get the book's treatment: one lane, in tier order from the first
+preset of Tier 0, against a ledger.
+
+1. A ledger first, `docs/lab/FEEDBACK.md`: every note the owner has given on presets, explainers, lessons,
+   walkthroughs, the guide pages and the sandbox (`owner_notes_2026-10-07.md` to `owner_notes_2026-10-11.md`, items
+   57, 58, 69 and the rest; CLAUDE.md's directives on the simulation, worlds, alternate universes, vectors and the
+   norm; `docs/plans/worlds.md`; `docs/STYLE.md`; the sessions' records in HANDOVER; the review notes in
+   `docs/reviews/`), and the learnings of the sessions, each with its source, what it asks, and its state in the
+   present presets (met, partly, unmet).
+2. Then each tier in order: its presets made worlds with the proof's minimal model inside as a check (item 69); each
+   topic a family (base case, historical apparatus, sweep, coupled effect, breakdown, alternate universe); the
+   explainers told stage by stage with figures read from the run; the sandbox controls each preset needs; and the
+   tier's lab page built by `tools/build_lab.py` from the runs (section 2), its lesson's prose moved to the book's
+   material and the tier notes cut to the engineering record.
+3. The rigour sweep's findings on a tier are taken up in the same pass. Tests are kept in proportion to the change;
+   a tier is done when its presets and its lab page meet the ledger, checked by running them.
+
 ## 4. Other changes that raise throughput
 
 1. Figures by placeholder everywhere. Explainers, the lab and the tier notes' measured tables take each figure from
