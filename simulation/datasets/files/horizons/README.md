@@ -24,7 +24,9 @@ them.
 | b10, b199, b299, b3, b4, b5, b6, b7, b8 `_halley1705.txt` | the Sun and the planets | JD2335655.31875, JD2335656.31875, 1d (Halley's perihelion of 1682, Sept. 4, 7 h 39 m, Julian, hours from noon: Sept. 14, 19 h 39 m Gregorian; retrieved 2026-10-08) |
 | b10, b199, b299, b3, b4, b5, b6, b7, b8 `_1682noon.txt` | the Sun and the planets | JD2335641.0, JD2335642.0, 1d (the SAO/1682 epoch read as 12 h) |
 
-**Observer tables (retrieved 2026-10-08, for `simulation/datasets/galileo_moons.py`).** EPHEM_TYPE OBSERVER,
+## Observer tables (retrieved 2026-10-08, for `simulation/datasets/galileo_moons.py`)
+
+EPHEM_TYPE OBSERVER,
 QUANTITIES 6,20 (the satellite's offset from Jupiter in arcseconds, X toward the east and Y toward the north, its
 position angle, and the range), source jup365_merged:
 
