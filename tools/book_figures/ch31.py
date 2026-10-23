@@ -1,7 +1,7 @@
 """Chapter 31's numbers and figures, "The black body": the modes of a box counted against their
-continuum; Rayleigh and Jeans's line against Planck's law; Planck's interpolation drawn in his own
-variable, the reciprocal of the entropy's second derivative; Bose's count of quanta in cells; the
-FIRAS instrument and its 43 points of the cosmic background's spectrum, with their residuals.
+continuum; Rayleigh and Jeans's line against Planck's law; the entropy's curvature R for three laws;
+Planck's count of elements among resonators; the 43 points of FIRAS's spectrum of the cosmic background,
+with their residuals.
 
 Each drawing function returns one SVG element as text, for {{svg:ch31.NAME}}; each number function
 returns what the text reads with {{eval:ch31.NAME()}}. The laws are engine/tier14d_statistics/
@@ -507,7 +507,7 @@ def planck_R():
     """Planck's own variable, R = −1/(d²S/dU²) of one resonator, against its energy U, both in units of
     hν and k: Wien's law gives R ∝ U, the long-wave measurements R ∝ U², and Planck's interpolation the sum."""
     frame = Frame(80, 40, 480, 250, (0, 3), (0, 6))
-    body = [title(20, 18, "Planck's interpolation of October 1900, in his variable R")]
+    body = [title(20, 18, "The entropy's curvature: R = −1/(d²S/dU²) for three laws")]
     body.append(frame.axes(ticks(0, 3, 0.5, digits=1), ticks(0, 6, 1), "resonator energy U, in units of hν",
                            "R = −1/(d²S/dU²), in units of (hν)²/k"))  # fmt: skip
     us = [k / 50 for k in range(0, 151)]
@@ -537,41 +537,6 @@ def stars_and_bars():
         body.append(text(300, y + 4, f"cells hold {counts}", "start", "ink-2", 11))
     body.append(text(60, 220, "6 places, 2 of them walls: C(6, 2) = 15 arrangements in all", "start", "ink", 11))
     return svg(640, 240, "stars and bars", "".join(body))
-
-
-def firas_instrument():
-    """FIRAS in outline, after Mather et al. (1999): the sky horn, a Winston cone admitting a circle of the
-    sky 7° across, with the external calibrator that can fill it; a polarizing Michelson interferometer of
-    Martin and Puplett's form whose second input is an internal reference; detectors; everything at 1.5 K
-    in a dewar of superfluid helium under a conical sunshade. Schematic, not to scale."""
-    body = [title(20, 18, "FIRAS in outline (schematic, after Mather et al. 1999)")]
-    body.append(f'<rect x="40" y="70" width="560" height="200" rx="14" style="fill:#eef3fb;stroke:#5a6470"/>')
-    body.append(text(590, 262, "1.5 K, superfluid helium", "end", "ink-2", 10))
-    # sky horn
-    body.append(f'<polygon points="90,70 150,70 135,150 105,150" style="fill:#fff;stroke:#333"/>')
-    body.append(text(120, 168, "sky horn", "middle", "ink-2", 10))
-    body.append(segment(70, 40, 120, 70, "ink-3", 1.0, "3 3") + segment(170, 40, 120, 70, "ink-3", 1.0, "3 3"))
-    body.append(text(120, 38, "sky, 7° across", "middle", "ink-2", 10))
-    # calibrator
-    body.append(f'<polygon points="200,40 260,40 245,62 215,62" style="fill:#e8e2d0;stroke:#6b6455"/>')
-    body.append(text(230, 34, "external calibrator", "middle", "ink-2", 10))
-    body.append(arrow(200, 52, -40, 18, "ink-2", 1.2, 5))
-    body.append(text(268, 56, "swings in to fill the horn", "start", "ink-2", 9))
-    # reference
-    body.append(f'<rect x="96" y="200" width="48" height="30" style="fill:#e8e2d0;stroke:#6b6455"/>')
-    body.append(text(120, 248, "internal reference", "middle", "ink-2", 10))
-    # interferometer
-    body.append(f'<rect x="250" y="110" width="200" height="110" style="fill:#fff;stroke:#333"/>')
-    body.append(text(350, 160, "polarizing Michelson", "middle", "ink", 11))
-    body.append(text(350, 176, "interferometer (Martin–Puplett)", "middle", "ink-2", 10))
-    body.append(arrow(135, 130, 112, 0, "range", 1.6) + arrow(144, 215, 103, -20, "range", 1.6))
-    body.append(f'<rect x="500" y="110" width="60" height="40" style="fill:#fff;stroke:#333"/>')
-    body.append(f'<rect x="500" y="170" width="60" height="40" style="fill:#fff;stroke:#333"/>')
-    body.append(text(530, 134, "detector", "middle", "ink-2", 9) + text(530, 194, "detector", "middle", "ink-2", 9))
-    body.append(arrow(450, 140, 48, -8, "range", 1.4) + arrow(450, 190, 48, 0, "range", 1.4))
-    body.append(text(350, 296, "the instrument records the difference of sky (or calibrator) and reference",
-                     "middle", "ink-2", 10))  # fmt: skip
-    return svg(640, 310, "FIRAS outline", "".join(body))
 
 
 def firas_spectrum():
