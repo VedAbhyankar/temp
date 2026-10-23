@@ -10,6 +10,7 @@ law a bend withdraws is no longer promised, and the Laws table names the bend.
 
 import pytest
 
+from engine.tier0_kinematics_scalar.enforcement import IndeterminateError
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, decimal
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
@@ -287,8 +288,9 @@ def test_a_negative_mass_is_refused_in_our_universe_and_zero_in_every_universe()
                        mass=decimal("-1", KILOGRAM))  # fmt: skip
     assert readings.assumptions_behind(refused.value) == ["A2.2"]
     assert checked_mass(decimal("-1", KILOGRAM), "either").value == -1.0  # A2.2 bent
-    with pytest.raises(ValueError, match="surely nonzero"):  # 1/m must exist in every universe
-        checked_mass(Quantity(0.0, KILOGRAM, 0.5), "either")
+    with pytest.raises(IndeterminateError, match="surely nonzero") as open_range:  # A0.11: 0 +- 0.5 holds zero
+        checked_mass(Quantity(0.0, KILOGRAM, 0.5), "either")  # 1/m must exist in every universe
+    assert open_range.value.assumption_ids == ("A2.2", "A0.11")
     with pytest.raises(ValueError, match="either"):
         scene.bend("A2.2", "negative")
 
