@@ -344,7 +344,7 @@ D²ξ^m/dλ² = R^m_jkl u^j u^k ξ^l.  {#eq:deviation}
 
 This is the equation of {{define:geodesic deviation}}. On a surface, with {{ref:eq:surface-riemann}}, a unit speed and a separation across the motion, it reduces to ξ'' = −Kξ: on the unit sphere two meridians leaving the pole a small angle apart separate as sin s and meet again at the other pole, and on a saddle neighbouring geodesics part exponentially.
 
-In spacetime the bodies are slow and the field weak. The metric of {{ref:eq:25/weak-metric}} has $g_{tt}$ = −(1 + 2Φ/c²)c², Φ the Newtonian potential. For a slow body the velocity is nearly (1, 0, 0, 0) in t, and the geodesic equation {{ref:eq:geodesic}} is dominated by its $Γ^i_{tt}$ term, with $Γ^i_{tt}$ = −½ $g^{ii} ∂_i g_{tt}$ = ∂$_i$Φ to first order in Φ/c²:
+In spacetime the bodies are slow and the field weak. The metric of {{ref:eq:25/weak-metric}} has $g_{tt}$ = −(1 + 2Φ/c²)c², Φ the Newtonian potential. For a slow body the velocity is nearly (1, 0, 0, 0) in t, and {{ref:eq:geodesic}} is dominated by its $Γ^i_{tt}$ term, with $Γ^i_{tt}$ = −½ $g^{ii} ∂_i g_{tt}$ = ∂$_i$Φ to first order in Φ/c²:
 
 d²x^i/dt² = −∂_i Φ,
 
