@@ -253,7 +253,7 @@ The fourth is the symmetry between the pairs, $R_{mjkl} = R_{klmj}$. Write C(a; 
 
 C(a; bcd) − C(b; cda) − C(c; dab) + C(d; abc) = 2 (R_abcd − R_cdab)
 
-cancel except the two on the right; the left side is zero, so the pairs may be exchanged.
+cancel in pairs except four, which are $R_{abcd}$ twice and $−R_{cdab}$ twice; the left side is zero, so the pairs may be exchanged.
 
 These relations fix the count. An antisymmetric pair of indices takes m = n(n − 1)/2 values; a quantity symmetric in two such pairs has m(m + 1)/2 components; and the cyclic identity says something new only when its four indices are all different, once for each set of four, n(n − 1)(n − 2)(n − 3)/24 times. The difference is
 
@@ -279,7 +279,7 @@ Two contractions of the tensor carry less information and are what the field equ
 
 R_jl = R^k_jkl,  R = g^jl R_jl.  {#eq:ricci}
 
-The Ricci tensor is symmetric: $R_{jl} = g^{km} R_{mjkl}$, and exchanging the pairs and then using both antisymmetries gives $g^{km} R_{lkjm}$, which is $R_{lj}$.{{index:Ricci tensor}} On a surface {{ref:eq:surface-riemann}} gives $R_{jl}$ = K(2$g_{jl}$ − $g_{jl}$) = K $g_{jl}$ and R = 2K; the unit sphere's scalar curvature, from differences, is {{eval:intf.number(intf.sphere_ricci_scalar(), 7)}}.
+The Ricci tensor is symmetric: $R_{jl} = g^{km} R_{mjkl}$, and exchanging the pairs gives $g^{km} R_{klmj}$, which is $R_{lj}$.{{index:Ricci tensor}} On a surface {{ref:eq:surface-riemann}} gives $R_{jl}$ = K(2$g_{jl}$ − $g_{jl}$) = K $g_{jl}$ and R = 2K; the unit sphere's scalar curvature, from differences, is {{eval:intf.number(intf.sphere_ricci_scalar(), 7)}}.
 
 ## The Bianchi identity {#sec:bianchi}
 
@@ -293,7 +293,7 @@ The symbols themselves are not a tensor, and their law of change is what makes {
 
 ẍ′^a = (∂x′^a/∂x^m) ẍ^m + (∂²x′^a/∂x^i ∂x^j) ẋ^i ẋ^j = −[(∂x′^a/∂x^m) Γ^m_ij − ∂²x′^a/∂x^i ∂x^j] ẋ^i ẋ^j.
 
-Choose, at a point P, the coordinates x′^a = $x^a − x_P^a$ + ½ $Γ^a_{ij}(P) (x − x_P)^i (x − x_P)^j$. At P the matrix of first derivatives is the identity and the second derivatives are $Γ^a_{ij}(P)$, so the bracket vanishes and every geodesic through P has ẍ′ = 0 there. Then $Γ′^a_{bc} ẋ′^b ẋ′^c$ = 0 for every direction ẋ′, and a symmetric form that vanishes on every vector is zero by the polarisation identity {{ref:eq:polarisation}}: the symbols in the new coordinates vanish at P. Coordinates of this kind are called normal at P. Their existence is the local flatness that the equivalence principle of {{ref:ch:25}} asserts for a falling box: at one point, and only at one, the effects of the connection can be removed by a choice of frame. The curvature, a second derivative, cannot be removed: the change round a loop, {{ref:eq:loop}}, is a vector built linearly from the vectors V, a and b, so R transforms with one factor of the matrix of derivatives for each index, as a tensor does, and its value at P in normal coordinates is its value in every frame.
+Choose, at a point P, the coordinates x′^a = $x^a − x_P^a$ + ½ $Γ^a_{ij}(P) (x − x_P)^i (x − x_P)^j$. At P the matrix of first derivatives is the identity and the second derivatives are $Γ^a_{ij}(P)$, so the bracket vanishes and every geodesic through P has ẍ′ = 0 there. Then $Γ′^a_{bc} ẋ′^b ẋ′^c$ = 0 for every direction ẋ′, and a symmetric form that vanishes on every vector is zero by the polarisation identity {{ref:eq:polarisation}}: the symbols in the new coordinates vanish at P. Coordinates of this kind are called normal at P. Their existence is the local flatness that the equivalence principle of {{ref:ch:25}} asserts for a falling box: at a point, though not throughout a region, the effects of the connection can be removed by a choice of frame. The curvature, a second derivative, cannot be removed: the change round a loop, {{ref:eq:loop}}, is a vector built linearly from the vectors V, a and b, so R transforms with one factor of the matrix of derivatives for each index, as a tensor does, and its value at P in normal coordinates is its value in every frame.
 
 An identity between tensors that holds at P in one set of coordinates holds in all. At P in normal coordinates every Γ vanishes, so a covariant derivative of R there is an ordinary derivative, and the products of symbols in {{ref:eq:riemann}} contribute nothing to it, being products of two quantities that vanish at P:
 
@@ -362,11 +362,11 @@ The Schwarzschild metric gives the tide without the weak-field approximation. Wi
 
 (1 + ξ/2r)/(1 + ξ/r)² − 1 = −(3ξ/2r + ξ²/r²)/(1 + ξ/r)²,  {#eq:tide-error}
 
-whose first term, −(3/2)ξ/r, is the error's size for ξ ≪ r. At ξ/r = 10⁻² it is {{eval:intf.sci(intf.pair_table()[1][1], 3)}}; for the tower, ξ/r = 3.5 × 10⁻⁶, about 5 × 10⁻⁶. The two pulls computed separately and subtracted in binary64 follow {{ref:eq:tide-error}} down to ξ/r near 10⁻⁶ and then lose it, since their difference is smaller than the pulls by ξ/r and the subtraction keeps only the digits that differ: at ξ/r = 10⁻⁸ the subtracted error is {{eval:intf.sci(intf.pair_table()[4][2], 2)}} against the true {{eval:intf.sci(intf.pair_table()[4][1], 2)}} ({{ref:fig:tide}}). The tensor is the limit the difference approaches, and it is the better computation of the tide between close bodies: the second derivative of Φ, taken in closed form, carries no cancellation.
+whose first term, −(3/2)ξ/r, is the error's size for ξ ≪ r. At ξ/r = 10⁻² it is {{eval:intf.sci(intf.pair_table()[1][1], 3)}}; for the tower, ξ/r = 3.5 × 10⁻⁶, about 5 × 10⁻⁶. The two pulls computed separately and subtracted in binary64 follow {{ref:eq:tide-error}} down to ξ/r near 10⁻⁷ and then lose it, since their difference is smaller than the pulls by ξ/r and the subtraction keeps only the digits that differ: at ξ/r = 10⁻⁸ the subtracted error is {{eval:intf.sci(intf.pair_table()[4][2], 2)}} against the true {{eval:intf.sci(intf.pair_table()[4][1], 2)}} ({{ref:fig:tide}}). The tensor is the limit the difference approaches, and it is the better computation of the tide between close bodies: the second derivative of Φ, taken in closed form, carries no cancellation.
 
 ::: figure tide
 {{svg:intf.tide_figure}}
-The relative error of the linear tide 2GMξ/r³ against the separation ξ of two bodies at distance r: the exact difference of their pulls, {{ref:eq:tide-error}} (blue), its leading term (3/2)ξ/r (dashed), and the difference computed by subtracting two binary64 pulls (red), which follows the exact one until near ξ/r = 10⁻⁶ and is then lost in the rounding of the subtraction.
+The relative error of the linear tide 2GMξ/r³ against the separation ξ of two bodies at distance r: the exact difference of their pulls, {{ref:eq:tide-error}} (blue), its leading term (3/2)ξ/r (dashed), and the difference computed by subtracting two binary64 pulls (red), which follows the exact one until near ξ/r = 10⁻⁷ and is then lost in the rounding of the subtraction.
 :::
 
 ## Riemann's lecture {#sec:riemann-lecture}
@@ -406,7 +406,7 @@ Show that m(m + 1)/2 − n(n − 1)(n − 2)(n − 3)/24 with m = n(n − 1)/2 e
 ::: problem pair-exchange derivation
 Write out the four cyclic sums C(a; bcd), C(b; cda), C(c; dab) and C(d; abc), bring each term to a standard order of its pairs with the two antisymmetries, and show that C(a; bcd) − C(b; cda) − C(c; dab) + C(d; abc) = 2($R_{abcd} − R_{cdab}$).
 ::: shows
-Ten of the twelve terms cancel in pairs.
+Eight of the twelve terms cancel in pairs; the other four are $R_{abcd}$ twice and $−R_{cdab}$ twice.
 :::
 
 ::: problem torus-curvature derivation
