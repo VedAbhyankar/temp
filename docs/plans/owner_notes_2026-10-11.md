@@ -528,3 +528,7 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      learning of the sessions, each with its source and its state (met, partly, unmet); then the presets and their
      texts reworked tier by tier against it, the consolidation into the lab (`tools/build_lab.py`) done in the same
      pass. It starts with the lanes that follow the squash (`consolidation.md`, section 3a).
+
+133. The owner, 2026-10-24: the end of the project's ideas widens to more advanced simulations, wind's dynamics and
+     the like, wherever the restructured engine can reach them. Listed in `tier15_onward.md`, Phase B, "Advanced
+     simulations", each with the measurement it is judged against.
