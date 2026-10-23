@@ -54,7 +54,7 @@ first step remembers nothing. From then on each step starts from the impulses of
 each floor corner, and the boxes rest. At t = 1 Box 3 reads 0.499994 m, 6 micrometres below its start, ±2.9e-5 m.
 
 STACK_WITHOUT_MEMORY turns warm starting off. At t = 0.2 Box 3 reads 0.499494 m: 0.506 mm down, Tier 7's figure, its
-range ±9.8 mm. The same solver and the same passes; the memory is the difference.
+range ±9.7 mm. The same solver and the same passes; the memory is the difference.
 
 ## 5. to 7. A greased third, a skate, a sticky world
 

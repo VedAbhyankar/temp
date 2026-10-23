@@ -24,7 +24,7 @@ Where a body is struck decides what the blow does. The same impulse through the 
 
 ### Try
 
-Set the angle to 0 before running: the box lands flat at 0.2856 s on two corners at once, each takes an impulse of 4.20698 N s, and it leaves at 1.40 m/s without turning, its spin at 0.3 s 7.1 × 10⁻⁷ ± 7.3 × 10⁻⁷ rad/s, zero within its range. Run past 0.3 s: at 0.3058 s the other corner strikes. Each strike is found a step late, which widens the angle by the spin times the step, and the next corner strike magnifies that. Seven contacts are logged, the last at 0.6192 s; at 0.6216 s the box's angle reads 0.0024 ± 8.1 rad, its ranges have outgrown the box, and the step refuses, naming A7.19.
+Set the angle to 0 before running: the box lands flat at 0.2856 s on two corners at once, each takes an impulse of 4.20698 N s, and it leaves at 1.40 m/s without turning, its spin at 0.3 s 7.1 × 10⁻⁷ ± 7.3 × 10⁻⁷ rad/s, zero within its range. Run past 0.3 s: at 0.3058 s the other corner strikes. Each strike is found a step late, which widens the angle by the spin times the step, and the next corner strike magnifies that. Nine contacts are logged, the last at 0.6178 s; at 0.625 s the box's angle reads 0.021 ± 8.1 rad, its ranges have outgrown the box, and the step refuses, naming A7.19.
 
 ### Build it yourself
 

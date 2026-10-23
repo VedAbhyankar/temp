@@ -10,7 +10,7 @@ BLOCK_ON_A_FRICTIONLESS_SLOPE at 1 ms steps: the slope's two points carry
 0.00425228 N s each, the push across the slope, and nothing along it; at 0.2 s the
 block moves down the slope at 0.982022 m/s, 4.91011 m/s^2 read from the run,
 g sin 30 to the last digit; and its ranges, each step's contact declared as a new
-impact found a step late, grow until the step refuses at 0.337 s (A7.19).
+impact found a step late, grow until the step refuses at 0.377 s (A7.19).
 
 This test asks for surfaces and their friction, Tier 8's vocabulary, and for the
 block to stay within a hundredth of a millimetre of where it was put for a second.

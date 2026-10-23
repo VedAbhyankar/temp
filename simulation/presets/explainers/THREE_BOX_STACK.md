@@ -24,7 +24,7 @@ Tier 7's limit, measured. Sequential impulses with no memory between steps let a
 
 ### Try
 
-Run on past 0.2 s: the ranges feed one another, a box's angle range into the lever arms of the next contact and those into its spin, and at step 232, t = 0.232 s, they can no longer place Box 2's outline: the step refuses, naming A7.19. Set the step to 0.5 ms: Box 3 sinks 0.252 mm by 0.2 s, half as far, and the refusal comes at step 889, t = 0.4445 s.
+Run on past 0.2 s: the ranges feed one another, a box's angle range into the lever arms of the next contact and those into its spin, and at step 246, t = 0.246 s, they can no longer place Box 2's outline: the step refuses, naming A7.19. Set the step to 0.5 ms: Box 3 sinks 0.252 mm by 0.2 s, half as far, and the refusal comes at step 954, t = 0.477 s.
 
 ### Build it yourself
 

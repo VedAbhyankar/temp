@@ -6,7 +6,7 @@ afresh, one point after another for ten passes, with no memory of the step
 before. Measured at 1 ms steps (THREE_BOX_STACK): in 200 steps the top box sinks
 0.506 mm and tilts 1.21 mrad, every box turning from the first step, since the
 first point of each pair is solved before the second; and each step's contact,
-declared as a new impact found a step late, widens the ranges until at step 232
+declared as a new impact found a step late, widens the ranges until at step 246
 they can no longer place the boxes and the step refuses (A7.19).
 
 This test asks Tier 7 for warm starting, the impulses of the step before kept and

@@ -4,7 +4,7 @@
 
 Three boxes of 1 kg, each 0.4 m wide and 0.2 m tall, stand one on another on a floor on the Earth. They should stand
 there for good. Under Tier 7 they do not ([Three stacked boxes drift](preset:THREE_BOX_STACK)). After 0.2 s the top box
-has sunk 0.506 mm and tilted 1.207 mrad, and at 0.232 s its ranges can no longer place its outline and the step
+has sunk 0.506 mm and tilted 1.207 mrad, and at 0.246 s its ranges can no longer place its outline and the step
 refuses (A7.19).
 
 A second scene fails as plainly. A steel block set at rest on a steel slope tilted 30° should stay put: a handbook

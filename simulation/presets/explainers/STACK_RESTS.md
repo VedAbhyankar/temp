@@ -1,6 +1,6 @@
 ### The question
 
-Tier 7's three boxes sank 0.506 mm in 0.2 s and refused at 0.232 s. Each step solved their contacts from zero, and ten passes fell short of the weights. Start each step from the impulses of the step before. Do they rest?
+Tier 7's three boxes sank 0.506 mm in 0.2 s and refused at 0.246 s. Each step solved their contacts from zero, and ten passes fell short of the weights. Start each step from the impulses of the step before. Do they rest?
 
 ### The calculator's answer
 

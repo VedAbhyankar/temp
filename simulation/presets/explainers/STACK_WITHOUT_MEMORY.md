@@ -16,7 +16,7 @@ At t = 0.001 s, Box 3 at (0, 0.5 ± 2.4e-5) m, velocity (0, −0.00208264 ± 0.0
 
 At t = 0.1 s, Box 3 at (−1.3e-5 ± 0.00028, 0.499751 ± 0.0046) m, sinking at 0.0025742 m/s.
 
-At t = 0.2 s, Box 3 at (−9.4e-5 ± 0.0024, 0.499494 ± 0.0098) m: 0.506 mm down, Tier 7's figure, its range ±9.8 mm.
+At t = 0.2 s, Box 3 at (−9.4e-5 ± 0.0024, 0.499494 ± 0.0097) m: 0.506 mm down, Tier 7's figure, its range ±9.7 mm.
 
 ### What it shows
 

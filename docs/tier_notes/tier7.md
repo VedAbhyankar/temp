@@ -16,7 +16,7 @@ Forbidden at this tier (spec, Tier 7). Friction. Joints and every constraint bes
 
 ### Trigger to leave
 
-Three boxes stacked on a floor sink and tilt, and their ranges grow until the step refuses at 0.232 s (`tests/test_tier7_stacking.py`, see *The trigger to leave*).
+Three boxes stacked on a floor sink and tilt, and their ranges grow until the step refuses at 0.246 s (`tests/test_tier7_stacking.py`, see *The trigger to leave*).
 
 ## The lesson
 
@@ -419,16 +419,16 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 | Same ball, $e = 0.8$ | first top at 0.8125 ± 0.0005 s, 0.6406 ± 0.0037 m | $T (1 + e) = 0.812 \mathrm{s}$; 0.64 m |
 | Box, 2 kg, 0.4 m × 0.2 m, tilted $30\circ, e = 0.5$ | one point at $x = -0.123205 \mathrm{m}$ at 0.2528 s; $j = 3.89773 N s$; spin −14.4066 ± 0.011 rad/s; v −0.533689 ± 0.0015 m/s | $j = -(1 + e) u / K = 3.8977 N s$; $j (r \times  n) / I = -14.41 \mathrm{rad}/\mathrm{s}$ |
 | Same box, level | two points at 0.2856 s, 4.20698 N s each; spin $7.1 \times  10^{-7} \pm  7.3 \times  10^{-7} \mathrm{rad}/\mathrm{s}$ | no turning |
-| Same box run on | seven contacts; refused at 0.6216 s, A7.19 | each strike found a step late widens the angle |
+| Same box run on | nine contacts; refused at 0.625 s, A7.19 | each strike found a step late widens the angle |
 | Discs, 1 kg, r 0.1 m, 0.1 m off centre, $2 \mathrm{m}/\mathrm{s}, 5 \mathrm{rad}/\mathrm{s}, e = 1, \mathrm{d}t = 0.1 \mathrm{ms}$ | proven; $j = 1.73204 N s$; speeds 1.73204 and 1.00002 m/s; spins 5 and 0 rad/s; momentum, angular momentum $-0.075 \mathrm{kg} \mathrm{m}^2/s$ and energy 2.0625 J kept | $2 \cos  30\circ  = 1.7321, 2 \sin  30\circ  = 1 \mathrm{m}/\mathrm{s}$; $r \times  n = 0$ |
 | Same, $e = 0.5$ | energy $2.0625 \to  1.50001 \pm  0.016 \mathrm{J}$ | $\Delta{}K = -(1 - e^2) u^2 / 2\mathrm{K} = -0.5625 \mathrm{J}$ |
-| Three boxes, 1 kg, 0.4 m × 0.2 m, stacked, $e = 0, \mathrm{d}t = 1 \mathrm{ms}$ | in 200 steps Box 3 sinks 0.506 mm and tilts 1.207 mrad, Box 2 sinks 0.437 mm, Box 1 0.241 mm; Box 3's height ±9.8 mm; refused at step $232, t = 0.232 \mathrm{s}, A7.19$ | at rest for good |
-| Same at $\mathrm{d}t = 0.5 \mathrm{ms}$ | Box 3 sinks 0.252 mm by 0.2 s; refused at step $889, t = 0.4445 \mathrm{s}$ | at rest for good |
+| Three boxes, 1 kg, 0.4 m × 0.2 m, stacked, $e = 0, \mathrm{d}t = 1 \mathrm{ms}$ | in 200 steps Box 3 sinks 0.506 mm and tilts 1.207 mrad, Box 2 sinks 0.437 mm, Box 1 0.241 mm; Box 3's height ±9.7 mm; refused at step $246, t = 0.246 \mathrm{s}, A7.19$ | at rest for good |
+| Same at $\mathrm{d}t = 0.5 \mathrm{ms}$ | Box 3 sinks 0.252 mm by 0.2 s; refused at step $954, t = 0.477 \mathrm{s}$ | at rest for good |
 | Five discs, 1 kg, r 0.1 m, the first at $1 \mathrm{m}/\mathrm{s}, e = 1, \mathrm{d}t = 0.1 \mathrm{ms}$ | contacts at 0.1001, 0.1021, 0.1042, 0.1063 s, 1 N s each; Disc 5 at 1 ± 0.015 m/s, the others at rest | equal masses swap velocities |
 | Superball, 0.1 kg, in a closed box on the Earth, $e = 1, \mathrm{d}t = 0.5 \mathrm{ms}$ | nine contacts in 2 s; mechanical energy 2.09583 ± 0.2 J against 2.09101 J | kept |
 | Four dominoes, 0.1 kg, on ice, $e = 1$ between them and 0 on the ice | strikes at 0.05, 0.1, 0.15 s; Domino 4 at 1 m/s; every angle $-4.2 \times  10^{-5} \mathrm{rad}$; refused at 2.158 s when run on | each skates upright |
 | The $e = 0.5$ ball on the Moon, $\mathrm{d}t = 0.5 \mathrm{ms}$ | tops at 1.665, 2.498, 2.916 s, lowest point 0.2502, 0.0626, 0.0156 m up | the Earth's heights, times × 2.4589 |
-| Block, 1 kg, 0.2 m × 0.1 m, at rest on a slope tilted 30° on the Earth, $e = 0, \mathrm{d}t = 1 \mathrm{ms}$ | two points of 0.00425228 N s each a step; at 0.2 s, 0.982022 m/s down the slope, ranges ±3.6 and ±2.1 m/s; refused at 0.337 s, A7.19 | $g \sin  30\circ  = 4.91011 \mathrm{m}/\mathrm{s}^2, 0.982022 \mathrm{m}/\mathrm{s}$ at 0.2 s |
+| Block, 1 kg, 0.2 m × 0.1 m, at rest on a slope tilted 30° on the Earth, $e = 0, \mathrm{d}t = 1 \mathrm{ms}$ | two points of 0.00425228 N s each a step; at 0.2 s, 0.982022 m/s down the slope, ranges ±2.7 and ±1.6 m/s; refused at 0.377 s, A7.19 | $g \sin  30\circ  = 4.91011 \mathrm{m}/\mathrm{s}^2, 0.982022 \mathrm{m}/\mathrm{s}$ at 0.2 s |
 
 ### Measured data
 
@@ -454,11 +454,11 @@ The bounce's coefficient of restitution. [A ball bounces back to its height](pre
 1. Tier 4's closed forms stay, for points. The spec retires Tier 4's closed-form collisions in this tier's commit. Tier 4's 18 presets collide bodies with a mass and a radius and no shape; the contact pipeline needs an outline (A7.1), which a point has none of. So `set_collisions("elastic")` and `"stick"` remain the way points meet, and `"contact"` the way shapes meet (A7.13). For two discs meeting head on the two agree, and the closed form remains the calculator's answer for points.
 2. Restitution per pair, with the scene's as the default. The spec allows per-body or per-pair. A per-body e needs a rule to combine two bodies' figures, which no source of the Literature fixes (Box2D takes the larger); a pair's own e needs none.
 3. The ranges of a contact. The spec asks conservation "within tolerance". Every contact here carries a range: proven for a fresh pair's single point, estimated otherwise, with the contact's lag declared, so "within tolerance" means within the declared ranges (A7.9, A7.10, A7.16).
-4. The stack refuses. The spec expects the stack to jitter or sink. It sinks, and its ranges, which declare each step's contact as a new impact found a step late, grow until the step refuses at 0.232 s (A7.19). The refusal is the measured failure, beside the drift.
+4. The stack refuses. The spec expects the stack to jitter or sink. It sinks, and its ranges, which declare each step's contact as a new impact found a step late, grow until the step refuses at 0.246 s (A7.19). The refusal is the measured failure, beside the drift.
 
 ## The trigger to leave
 
-`tests/test_tier7_stacking.py` asks Tier 7 for what it cannot do. Three 1 kg boxes, 0.4 m by 0.2 m, stand one on another on a floor on the Earth with $e = 0$, and should rest there for good. Tier 7 solves each step's contacts afresh, one point after another for ten passes, with no memory of the step before ([Three stacked boxes drift](preset:THREE_BOX_STACK)). Measured at 1 ms steps, in 200 steps the top box sinks 0.506 mm and tilts 1.207 mrad, every box turning from the first step, since the first point of each pair is solved before the second; and each step's contact, declared as a new impact found a step late, widens the ranges until at step 232 they can no longer place Box 2's outline and the step refuses (A7.19). The test asks for warm starting, the impulses of the step before kept and applied first, and for the top box to rest within a hundredth of a millimetre for a second; it fails with Tier 7's vocabulary, a scene having no warm starting to turn on, and is marked as an expected failure, strictly. Contact persistence, warm starting and friction are Tier 8's.
+`tests/test_tier7_stacking.py` asks Tier 7 for what it cannot do. Three 1 kg boxes, 0.4 m by 0.2 m, stand one on another on a floor on the Earth with $e = 0$, and should rest there for good. Tier 7 solves each step's contacts afresh, one point after another for ten passes, with no memory of the step before ([Three stacked boxes drift](preset:THREE_BOX_STACK)). Measured at 1 ms steps, in 200 steps the top box sinks 0.506 mm and tilts 1.207 mrad, every box turning from the first step, since the first point of each pair is solved before the second; and each step's contact, declared as a new impact found a step late, widens the ranges until at step 246 they can no longer place Box 2's outline and the step refuses (A7.19). The test asks for warm starting, the impulses of the step before kept and applied first, and for the top box to rest within a hundredth of a millimetre for a second; it fails with Tier 7's vocabulary, a scene having no warm starting to turn on, and is marked as an expected failure, strictly. Contact persistence, warm starting and friction are Tier 8's.
 
 A second trigger, `tests/test_tier7_block_on_a_slope.py`, added when Tier 8's plan was written (a re-opening of these notes): a 1 kg block set at rest on a slope tilted 30° slides away at $g \sin  30\circ  = 4.91011 \mathrm{m}/\mathrm{s}^2$, read from the run ([A block slides off a frictionless slope](preset:BLOCK_ON_A_FRICTIONLESS_SLOPE)), since a contact that only pushes along its normal meets nothing along the slope (A7.5). Mild steel on mild steel, 0.74 at rest, would hold it. The test asks for surfaces and their friction, Tier 8's vocabulary, and is a strict expected failure.
 

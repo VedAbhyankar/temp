@@ -9,7 +9,7 @@ corner and starts to turn clockwise at 14.4 rad/s, j (r x n) / I; one falling fl
 does not turn. Two discs meeting off centre at e = 1 keep momentum, angular
 momentum and energy, and their spins. Three stacked boxes sink and tilt, measured
 as Tier 8's trigger: the top box 0.506 mm and 1.21 mrad in 200 steps of 1 ms,
-and the step refuses at step 232.
+and the step refuses at step 246.
 
 Each preset is built by the Scene's public calls alone; each explainer has its
 sections, and its code, run, builds the very same scene. Every "Try" line of the

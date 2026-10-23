@@ -14,7 +14,7 @@ A flat scene on the Earth, stepped every 1 ms, e = 0. The Slope, a static box 4 
 
 At t = 0.001 s, the first contact: two points, the block's bottom corners, each with the normal (−0.5, 0.866025) and an impulse of 0.00425228 N s, together 0.00850456 N s, the push across the slope. The block's velocity reads (−0.00425228 ± 0.0043, −0.00245506 ± 0.0074) m/s: 0.00491011 m/s down the slope, g sin 30° dt.
 
-At t = 0.2 s, the block moves at (−0.850456, −0.491011) m/s, 0.982022 m/s down the slope, which is 4.91011 m/s² × 0.2 s: the acceleration of the calculator's answer, read from the run. Its ranges read ±3.6 and ±2.1 m/s: each step's two points are solved afresh, as a new impact found a step late (A7.10), and the ranges grow far faster than the resting stack's, since the block moves along the slope.
+At t = 0.2 s, the block moves at (−0.850456, −0.491011) m/s, 0.982022 m/s down the slope, which is 4.91011 m/s² × 0.2 s: the acceleration of the calculator's answer, read from the run. Its ranges read ±2.7 and ±1.6 m/s: each step's two points are solved afresh, as a new impact found a step late (A7.10), and the ranges grow far faster than the resting stack's, since the block moves along the slope.
 
 ### What it shows
 
@@ -22,7 +22,7 @@ A contact that only pushes along its normal (A7.5) cannot hold a block on any sl
 
 ### Try
 
-Run on past 0.2 s: at 0.337 s the block's angle range has grown to ±7.5 rad and the step refuses, naming A7.19.
+Run on past 0.2 s: at 0.377 s the block's angle range has grown to ±7.6 rad and the step refuses, naming A7.19.
 
 ### Build it yourself
 
