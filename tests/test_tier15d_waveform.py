@@ -104,7 +104,7 @@ def test_the_1pn_order_holds_to_5p09_hz_where_its_omitted_tail_reaches_ten_perce
 
 def test_the_sweep_is_refused_above_each_orders_limit():
     """A15d.4: the leading, 1PN and 1.5PN sweeps are refused past their limits; the 1.5PN order's limit is where the
-    series of tau stops decreasing, its tail's size reaching the 1PN term's (docs/DATA.md), 6.43 Hz for GW150914."""
+    series of tau stops decreasing, its tail's size reaching the 1PN term's (docs/guides/data.md), 6.43 Hz for GW150914."""
     m1, m2 = detector_masses()
     for order in (0, 1, 1.5):
         limit = order_limit_frequency(m1, m2, order)

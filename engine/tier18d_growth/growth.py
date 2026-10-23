@@ -29,7 +29,7 @@ STEPS = 2000  # RK4 steps across the whole range ln(a_start) to 0 (step-doubling
 REL_TOLERANCE = 1.0e-6  # A18.10: a growth factor whose integrator error exceeds this relative size is refused
 RICHARDSON = 1.0 / (2**4 - 1)  # the error of the finer of two RK4 runs, from their difference (order 4)
 GAMMA_LINDER = 0.55  # Linder 2005 (PRD 72, 043529): f = Omega_m(a)^gamma with gamma = 0.55 in LambdaCDM (to read)
-BOX_SIGMAS = 3.0  # the box each range spans: 3 standard uncertainties either side (A0.40, docs/DATA.md)
+BOX_SIGMAS = 3.0  # the box each range spans: 3 standard uncertainties either side (A0.40, docs/guides/data.md)
 
 
 def _e_squared(a, om, ol, Or, ok):

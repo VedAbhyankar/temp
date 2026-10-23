@@ -6,7 +6,7 @@ that goes at light's speed.
 Both figures are read in their sources: Laplace's in the scan of his Traité IV, the
 gravitational-wave bound in the published paper (its arXiv copy, 1710.05834). A bound on a
 speed is an upper limit on a ratio: Laplace's, on c / c_g; the gravitational-wave bound, on
-|c_g - c| / c. Conventions: docs/DATA.md.
+|c_g - c| / c. Conventions: docs/guides/data.md.
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal

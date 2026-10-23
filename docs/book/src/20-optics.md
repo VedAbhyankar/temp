@@ -75,7 +75,7 @@ Twelve years later Foucault turned the same mirror on the speed itself, "la vite
 ::: example foucault-verdict Foucault's speed against the defined c
 The question is how far Foucault's 298 million metres a second lies from the speed of light, in standard uncertainties.
 
-The strategy is to read his stated bound as the limit of a rectangular distribution, the convention of `docs/DATA.md` for a stated maximum: σ = a/√3 = 500 000/√3 = 288 675 m/s. The prediction beside it is the speed of light in vacuum, exact since the metre was defined by it in 1983: 299 792 458 m/s. His figure is a speed in space, as his title says, so no correction for air's index enters.
+The strategy is to read his stated bound as the limit of a rectangular distribution, the convention of `docs/guides/data.md` for a stated maximum: σ = a/√3 = 500 000/√3 = 288 675 m/s. The prediction beside it is the speed of light in vacuum, exact since the metre was defined by it in 1983: 299 792 458 m/s. His figure is a speed in space, as his title says, so no correction for air's index enters.
 
 The difference is 1 792 458 m/s, 0.598 per cent of c, and in standard uncertainties 1 792 458/288 675 = 6.21σ. The verdict is that the figure disagrees: every value the prediction allows lies beyond 5σ.
 

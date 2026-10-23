@@ -96,7 +96,7 @@ both exact by definition (international agreement of 1959; the nautical mile sin
 exact. Altitudes in S1 and S3's Earth tables are geodetic heights; S3's apogee and perigee are "based upon a
 spherical Earth with a radius of 3,443.934 n mi" (6 378 165.8 m).
 
-The σ column follows `docs/DATA.md` and `docs/plans/decisions.md`, decisions 1 and 2. None of the three records
+The σ column follows `docs/guides/data.md` and `docs/plans/decisions.md`, decisions 1 and 2. None of the three records
 prints a standard uncertainty for a trajectory figure. Where two independent estimates of the same figure exist
 (the best estimate trajectory against the launch vehicle digital computer's own reckoning, S1 Tables 10-5 and 10-6;
 the recovery ship against the onboard guidance, S2 Table 7-VII), the Type B uncertainty is read from their

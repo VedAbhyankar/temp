@@ -31,7 +31,7 @@ At t = 2 s. The 45° body is at (1.41421, −1.05719) m, the calculator's place 
 
 ### Set beside the measurement
 
-Hughes, Robinson and Beltran-Lopez (1960) and Drever (1961) watched the spins of lithium-7 nuclei precess in a magnetic field as the Earth's turning swung the field's direction against the Galaxy. A nucleon whose inertia differed by direction would split the nucleus's resonance into lines that wander through the sidereal day; none appeared. Rañada's review (arXiv:gr-qc/0402120, 2004) quotes Drever's bound on the anisotropy as Δm / m below 5 × 10⁻²³, with no confidence level, and a bound's verdict reads allowed or excluded (docs/DATA.md). The evidence rows read this universe's δ from the run, a_x / a_y − 1 = 0.5, which the bound excludes by 10²² times; ours, 0, it allows.
+Hughes, Robinson and Beltran-Lopez (1960) and Drever (1961) watched the spins of lithium-7 nuclei precess in a magnetic field as the Earth's turning swung the field's direction against the Galaxy. A nucleon whose inertia differed by direction would split the nucleus's resonance into lines that wander through the sidereal day; none appeared. Rañada's review (arXiv:gr-qc/0402120, 2004) quotes Drever's bound on the anisotropy as Δm / m below 5 × 10⁻²³, with no confidence level, and a bound's verdict reads allowed or excluded (docs/guides/data.md). The evidence rows read this universe's δ from the run, a_x / a_y − 1 = 0.5, which the bound excludes by 10²² times; ours, 0, it allows.
 
 ### What it shows
 

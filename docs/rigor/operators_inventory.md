@@ -328,6 +328,6 @@ This file is the locator of every copy, on `main` and on the open branches.
 
 8. Grid operators: Duplicated across tier5 (gravity), tier11c (Yee), tier13a (Poisson); no unified Field type yet.
 
-9. Bounds summary: 2 proven derivative bounds (curvilinear central differences), 1 proven ODE diagnostic (symplectic defect), 5 proven linear algebra (LDL^T, determinant, forward/backward substitution), 7 proven Richardson factors (5 main, 2 branches). Most implementations carry no error bound on their line. Model error tracking (docs/DATA.md) and tolerance derivation (rigor_sweep.md 1.8) remain the main sweep targets.
+9. Bounds summary: 2 proven derivative bounds (curvilinear central differences), 1 proven ODE diagnostic (symplectic defect), 5 proven linear algebra (LDL^T, determinant, forward/backward substitution), 7 proven Richardson factors (5 main, 2 branches). Most implementations carry no error bound on their line. Model error tracking (docs/guides/data.md) and tolerance derivation (rigor_sweep.md 1.8) remain the main sweep targets.
 
 Scope complete: no files read beyond titles and function signatures via git grep; all callers counted by grepping the function name on the same ref.

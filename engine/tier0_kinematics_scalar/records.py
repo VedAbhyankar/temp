@@ -5,7 +5,7 @@ built from it with SIGMAS standard uncertainties either side (A0.40). The constr
 here take a figure as its source prints it, as decimal text, and read the uncertainty's
 kind; the comparisons with a theory and the data sets stay in simulation/data.py, which
 re-exports every name below so that existing imports keep working. Conventions:
-docs/DATA.md.
+docs/guides/data.md.
 
 This module is Tier 0's (re-opening 20 in docs/tier_notes/tier0.md): a record needs only the
 arithmetic of `quantity`, and the engine's constants (CODATA) read from it.

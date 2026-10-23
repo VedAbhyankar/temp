@@ -3,7 +3,7 @@
 Every figure is as Abbott et al. print it (PRL 116, 061102, 2016), each with its standard uncertainty where the paper
 gives one. A 90% credible interval (Table I) is taken as ±1.6449 standard uncertainties, a Gaussian's two-sided 90%
 quantile, with the mean half-width of its two sides; the paper prints no covariance, so the inputs are independent.
-Conventions: docs/DATA.md.
+Conventions: docs/guides/data.md.
 """
 
 import math

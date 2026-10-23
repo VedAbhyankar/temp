@@ -12,7 +12,7 @@ two plans disagree, the line below settles it.
 ## Cross-cutting decisions
 
 1. Measured figures printed without an uncertainty (Tier 8 Q9, Tier 9 Q7, Tier 11 Q11.4, 11a Q4, 11b Q5, 11d Q4,
-   Tier 12 Q2). `docs/DATA.md` as corrected (commit 0cb17eb) governs: `quoted()` alone is never used for a
+   Tier 12 Q2). `docs/guides/data.md` as corrected (commit 0cb17eb) governs: `quoted()` alone is never used for a
    historical measurement. Its σ comes from the source's own statement or instrument, from repeated readings, or from
    the scatter about a model, labelled (a σ from a model's scatter tests no claim of that same model); otherwise the comparison is
    undecided. Overrides Tier 8 Q9 and Tier 12 Q2, which kept `quoted()` in the dataset. Boyle's table is judged

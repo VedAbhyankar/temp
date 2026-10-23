@@ -1,5 +1,5 @@
 """The first measurements of charges, as printed: Geiger and Marsden's Table II of 1913 and
-Millikan's drop No. 6 of 1913 (docs/DATA.md).
+Millikan's drop No. 6 of 1913 (docs/guides/data.md).
 
 Geiger and Marsden print their counts without an uncertainty. Each is held as a statement, and
 the ratio N sin^4(phi/2) is computed in code from the count and the printed 1/sin^4(phi/2).

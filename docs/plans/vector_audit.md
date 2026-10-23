@@ -1,6 +1,6 @@
 # The audit of vectors and operators in the code (2026-10-08)
 
-Row #25 of HANDOVER.md section 8. The owner's rule (docs/STYLE.md, Code): vectors in the theory are `Vector`s in the
+Row #25 of HANDOVER.md section 8. The owner's rule (docs/guides/project-style.md, Code): vectors in the theory are `Vector`s in the
 code with vector operations; operators the theory uses are named functions used wherever they apply. A read-only
 sweep of `engine/` and `simulation/` on main (2026-10-08, ~17:00 UTC) by grep; `viz/` not checked; the vector
 operations' own definitions (engine/tier1_vectors, Tier 5's calculus.py, Tier 13b's Minkowski product) excluded.

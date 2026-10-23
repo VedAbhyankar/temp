@@ -6,7 +6,7 @@ another merges after it).
 
 The owner read the book and the simulation and gave these notes. Each is a workstream row in `HANDOVER.md` section 8,
 built under the ladder (`.claude/skills/delegation/SKILL.md`) and reviewed before `main`. The style rules they add
-are in `docs/STYLE.md` (word style: no staged framing) and `docs/book/STYLE.md` (a physics book; method choices
+are in `docs/guides/project-style.md` (word style: no staged framing) and `docs/book/STYLE.md` (a physics book; method choices
 justified; representations told apart; history mapped to modern form; paradigm changes made explicit).
 
 ## The book (book session, session_014Z4Ea87WCGPedjh4JR8MVP)

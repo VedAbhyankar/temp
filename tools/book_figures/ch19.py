@@ -11,7 +11,7 @@ rate and verdict is the engine's (engine/tier11c_fields_that_move: retarded, rad
 propagation, units; simulation.fields_that_move; simulation.data.compare on the dataset
 LIGHT_SPEED), worked as the book is built. Weber and Kohlrausch's five readings are copied
 from their memoir of 1857, p. 260; their mean and the standard uncertainty of the mean are
-worked here from those five figures (docs/DATA.md, rule 2).
+worked here from those five figures (docs/guides/data.md, rule 2).
 """
 
 import math
@@ -65,7 +65,7 @@ def maxwell_c():
 
 def weber_kohlrausch():
     """Maxwell's E = 2 x the mean of the five readings, in m/s, with the standard
-    uncertainty of the mean from their scatter, s / sqrt(5) (docs/DATA.md, rule 2), as a
+    uncertainty of the mean from their scatter, s / sqrt(5) (docs/guides/data.md, rule 2), as a
     Measurement; and the five readings as Maxwell's E in km/s."""
     five = [2.0 * r * 1e6 * 1e-3 * 1e-3 for r in FIVE_READINGS]  # 2 x 10^6 mm/s -> km/s
     mean, sd = statistics.mean(five), statistics.stdev(five)

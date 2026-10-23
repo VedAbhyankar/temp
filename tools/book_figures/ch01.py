@@ -202,7 +202,7 @@ def product_rectangle():
 
 
 def verdicts():
-    """The rule docs/DATA.md states (A0.40), drawn in units of a measurement's standard
+    """The rule docs/guides/data.md states (A0.40), drawn in units of a measurement's standard
     uncertainty: three predictions' proven ranges, each judged by simulation.data.compare."""
     source = Source("an illustration of the rule, in units of sigma; no measured figure")
     unit = measured("a measured value", "0", "1", DIMENSIONLESS, source)

@@ -69,7 +69,7 @@ BOHR_RADIUS = 4.0 * math.pi * HBAR * HBAR / (MAGNETIC_CONSTANT * SPEED_OF_LIGHT*
 ATOMIC_FIELD = HBAR / (ELEMENTARY_CHARGE * BOHR_RADIUS * BOHR_RADIUS)  # T
 
 # The diamagnetic term's ratio to the normal shift of an |m| = 1 state is the first-order term's model error; the expansion
-# in B breaks down where the second-order term reaches the first, ratio 1 (A14b.13, docs/DATA.md "A model's own error").
+# in B breaks down where the second-order term reaches the first, ratio 1 (A14b.13, docs/guides/data.md "A model's own error").
 DIAMAGNETIC_LIMIT = 1.0
 
 # The dipole's product rule: exact to binary64 rounding, a few 1e-16; the nonzero elements are of order 0.1, so a

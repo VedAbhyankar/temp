@@ -1,4 +1,4 @@
-"""Strip typographic emphasis from the project's prose (docs/STYLE.md, "Emphasis"), deterministically.
+"""Strip typographic emphasis from the project's prose (docs/guides/project-style.md, "Emphasis"), deterministically.
 
     python3 tools/strip_emphasis.py            rewrite every file the style scan reads
     python3 tools/strip_emphasis.py --check    list what would change, rewrite nothing; exit 1 if any

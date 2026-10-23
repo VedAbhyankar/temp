@@ -8,7 +8,7 @@ $$
 \mu = g\,\frac{q}{2m}\,S.
 $$
 
-For the electron, Dirac's equation fixes $g = 2$, so its anomaly $a_e = (g - 2)/2$ is zero. Measurement disagrees. Fan, Myers, Sukra and Gabrielse (Phys. Rev. Lett. 130, 071801, 2023, eq. 6) print $g/2$ = 1.001 159 652 180 59 (13) [0.13 ppt], so $a_e$ = 0.001 159 652 180 59 with a standard uncertainty of 1.3e-13. The figure and its source are in `simulation/datasets/electron_anomaly.py` and in `docs/DATA.md`.
+For the electron, Dirac's equation fixes $g = 2$, so its anomaly $a_e = (g - 2)/2$ is zero. Measurement disagrees. Fan, Myers, Sukra and Gabrielse (Phys. Rev. Lett. 130, 071801, 2023, eq. 6) print $g/2$ = 1.001 159 652 180 59 (13) [0.13 ppt], so $a_e$ = 0.001 159 652 180 59 with a standard uncertainty of 1.3e-13. The figure and its source are in `simulation/datasets/electron_anomaly.py` and in `docs/guides/data.md`.
 
 Measured against $a_e = 0$, the figure is 8.9e9 sigma away. The trigger is that gap.
 

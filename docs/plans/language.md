@@ -228,7 +228,7 @@ Readings: at 2358000 s (27.3 days) the Moon is at (3.844e8 ± 7.1e2, 2.98388e7 �
 1024.53 ± 0.0019) m/s: the World's estimated ranges (A5.6) widened over 655 steps; energy −3.7597e28 ± 6e24 J kept;
 angular momentum kept. The Moon's acceleration at the start, G M / r² = 2.6972e-3 m/s², against the surface's
 9.80665 m/s² gives 3636 with G M's range; Newton's own ratio of 3600 from the 60 Earth radii (Principia, Book III,
-Prop. IV) is the compared figure, with the dataset the Tier 5 lesson's data register gives it (`docs/DATA.md`; the
+Prop. IV) is the compared figure, with the dataset the Tier 5 lesson's data register gives it (`docs/guides/data.md`; the
 `compare` statement is `readings.evidence`'s row, written in the program).
 
 ### 3.7 A bounce (Tier 7, `BALL_BOUNCES_BACK`)
@@ -702,7 +702,7 @@ Place: `simulation/language/`, in the simulation engine, above `physics/` and `m
 `tools/` call it through `simulation.language.compile`, `run` and `format`.
 
 Modules: `lexer.py`, `syntax.py`, `parser.py`, `units.py`, `semantics.py`, `defaults.py`, `lower.py`, `run.py`,
-`render.py`, `search.py`, `format.py`, `errors.py`, `__main__.py`. Each under 600 lines (`docs/STYLE.md`, Code).
+`render.py`, `search.py`, `format.py`, `errors.py`, `__main__.py`. Each under 600 lines (`docs/guides/project-style.md`, Code).
 
 Tests, scenario-named, in `tests/test_language_*.py`:
 

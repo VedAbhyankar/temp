@@ -21,7 +21,7 @@ NX = 16  # places along it: a channel of length 2 H, so the outflow is two heigh
 NU = 0.5  # m^2/s: the kinematic viscosity; the centre speed is G H^2 / (8 nu) = 0.25 m/s
 G = 1.0  # m/s^2: the body force per unit mass, the pressure drop G L per unit density
 H = 1.0  # m: the channel's width
-SIGMAS = 3.0  # docs/DATA.md: agreement within three standard uncertainties (the model error stands in for one)
+SIGMAS = 3.0  # docs/guides/data.md: agreement within three standard uncertainties (the model error stands in for one)
 
 
 def _run():

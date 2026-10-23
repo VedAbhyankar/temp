@@ -3,7 +3,7 @@ grid's concentration c(x, t), and the same drop carried by a stream.
 
 The walkers are the particle picture of tier 12's Brownian grains, at fluorescein's diffusion
 constant D = 4.25 × 10⁻¹⁰ m²/s (Culbertson, Jacobson and Ramsey, Talanta 56, 365 (2002); its
-uncertainty is not yet recorded in docs/DATA.md).
+uncertainty is not yet recorded in docs/guides/data.md).
 Its radius is the Stokes-Einstein radius of that D in water at 298.15 K, a = k T / (6 π η D),
 η = 0.89 mPa s: 0.577 nm.
 

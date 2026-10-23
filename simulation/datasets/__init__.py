@@ -5,7 +5,7 @@ is in the catalogue, so a new dataset needs only its own module and no shared li
 of the modules' names; find(key) returns the one with that key. Each is also importable from this package by its
 name, as before (`from simulation.datasets import FRICTION`).
 
-How to add one, and the rules every figure follows: docs/DATA.md.
+How to add one, and the rules every figure follows: docs/guides/data.md.
 """
 
 import importlib

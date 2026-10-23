@@ -24,7 +24,7 @@ At t = 2 ns, 283 have left, 117 remain. Against the flux χ² = 9.96, tail 0.44:
 
 ### What it shows
 
-A beam is a biased sample of its oven. The bias is kinematic: in a second, an atom reaches the opening from as far away as its speed carries it, so the count through the opening is the density weighted by v. Miller and Kusch found "very good" agreement between their counts and the distribution deduced from a Maxwellian oven and an ideal opening (*Phys. Rev.* 99, 1314 (1955), the abstract). Their points are still to be read from the paper, so this preset sets no comparison with them: the dataset holds only their source (docs/DATA.md).
+A beam is a biased sample of its oven. The bias is kinematic: in a second, an atom reaches the opening from as far away as its speed carries it, so the count through the opening is the density weighted by v. Miller and Kusch found "very good" agreement between their counts and the distribution deduced from a Maxwellian oven and an ideal opening (*Phys. Rev.* 99, 1314 (1955), the abstract). Their points are still to be read from the paper, so this preset sets no comparison with them: the dataset holds only their source (docs/guides/data.md).
 
 ### Try
 

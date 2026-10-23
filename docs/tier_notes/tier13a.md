@@ -113,7 +113,7 @@ walkers could not reach.
 
 $D = 4.25 \times 10^{-10}$ $m^2/s$ for fluorescein in water at 25 °C, from Culbertson, Jacobson and
 Ramsey, Talanta 56, 365–373 (2002), doi 10.1016/s0039-9140(01)00602-6. The paper's
-uncertainty on this value is not yet recorded in `docs/DATA.md`; the tests use its
+uncertainty on this value is not yet recorded in `docs/guides/data.md`; the tests use its
 central value alone; the 1 % bound is on the scheme's error, and D enters only through the closed form.
 
 ## Literature
@@ -132,7 +132,7 @@ DYE_IN_A_STREAM it is the window from −2.5 to 17.5 mm, 1000 places, and the st
 m/s, set from the scene's present moment. A speed past the Courant bound (A13a.1.1) is refused,
 shown in red with its assumption, and the grid stays as it was. The profile against the Gaussian at
 250, 500 and 1000 s is in the explainer's numbers and in the tests. The uncertainty of D is not yet
-recorded in `docs/DATA.md`. The pressure projection is 13a.2, in its own section at the end.
+recorded in `docs/guides/data.md`. The pressure projection is 13a.2, in its own section at the end.
 
 ## 13a.1: advection by a current
 
@@ -244,7 +244,7 @@ compare the growth of its variance, 2Dt, with the walkers' mean square, which st
 ### Not yet done
 
 The sandbox's Dye grid page sets the drift's speed (A13a.1.1), and the grid's profile is drawn
-beside the walkers. The speed is illustrative and has no source in `docs/DATA.md`. Higher-order advection schemes are not begun.
+beside the walkers. The speed is illustrative and has no source in `docs/guides/data.md`. Higher-order advection schemes are not begun.
 
 ## 13a.2: the pressure projection
 
@@ -417,7 +417,7 @@ to the start's largest residual, so it is a guide and not a bound proved here.
 ### Not yet done
 
 The Taylor–Green decay e^{$-2\nu t$} under viscosity (optional, still to do). The lid-driven cavity at
-Re = 100 against Ghia, Ghia and Shin (1982), with its data in `docs/DATA.md`. The presets, the
+Re = 100 against Ghia, Ghia and Shin (1982), with its data in `docs/guides/data.md`. The presets, the
 explainers and the sandbox's view of the velocity field. The velocity's dimension in the presets is
 still to be decided: the Taylor–Green vortex is dimensionless, a physical flow is in m/s.
 
@@ -430,7 +430,7 @@ tests `tests/test_tier13a_cavity.py`. The periodic path of 13a.2.1 is unchanged.
 
 The lid of a square box moves at $U = 1$ along $y = L = 1$, the other three walls stand still, with no slip. The
 periodic grid cannot hold a wall, so this sub-tier needs its own boundary rule. The reference is Ghia, Ghia and
-Shin (1982), Table I, Re = 100 (`docs/DATA.md`, the minimum flagged UNVERIFIED).
+Shin (1982), Table I, Re = 100 (`docs/guides/data.md`, the minimum flagged UNVERIFIED).
 
 ### The scheme
 
@@ -486,7 +486,7 @@ labelled estimate and not a proved range: three grids determine p and f0 exactly
 next term of the expansion.
 
 The test runs the three grids (about 46 s) and asserts p between 0.5 and 1.5 and the limit within three estimates of
-Ghia's value (the $3\sigma$ rule of `docs/DATA.md`, the estimate standing in for a standard uncertainty). The earlier
+Ghia's value (the $3\sigma$ rule of `docs/guides/data.md`, the estimate standing in for a standard uncertainty). The earlier
 single-grid bound, within 25 % at $N = 24$, said only that the scheme is first order at a coarse grid; it is replaced.
 
 Two caveats rest on the reference. Ghia's −0.21090 is from memory of Table I, unverified, and the comparison rests

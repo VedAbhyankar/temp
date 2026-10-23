@@ -38,7 +38,7 @@ I read the paper (arXiv physics/0603270v2, pp. 1 to 4).
    - add the measured speeds v_exp = 7.4, 6.4 and 7.2 × 10⁻² m/s, and the paper's own model speeds
      v_theory = 7.3, 5.8 and 6.9 × 10⁻² m/s, labelled as the paper's model;
    - state that the paper gives no uncertainty for any of these, so the least count of each reading is its last
-     digit (docs/DATA.md).
+     digit (docs/guides/data.md).
    COPPER_PIPE_BRAKE (`simulation/presets/tier11b.py`, the REMANENCE literal) then reads the moment from the record.
 3. "This chapter leaves the model of a stack of finite length undone" misstates the history. The paper's whole point
    is that the point dipole fails ("the time of passage varies non-monotonically with the number of magnets"), and

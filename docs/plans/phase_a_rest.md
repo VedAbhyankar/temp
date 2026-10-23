@@ -5,7 +5,7 @@ item 110). Phase A's tiers (`tier15_onward.md`) each have their first slices. Th
 lacks: the slices its row in `tier15_onward.md` names and its notes leave out, the mathematics types that must come
 first (`mathematics_advanced.md`, section 2), and the presets that are thin. The front's builders take the slices in
 the order of section 2. Each slice starts with its failing trigger test in the vocabulary of the tier before it
-(CLAUDE.md, rule 4), puts every historical figure in a dataset record with its source and least count (`docs/DATA.md`),
+(CLAUDE.md, rule 4), puts every historical figure in a dataset record with its source and least count (`docs/guides/data.md`),
 and is a world first, with a family of presets (item 69). Six kinds make a family: the base case, the historical
 apparatus, a sweep, a coupled effect, a breakdown, and an alternate universe. Each passage the slice makes from a
 discrete description to a continuous one (a sum to an integral, levels to a continuum, carriers to a density, a chain

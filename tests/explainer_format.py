@@ -1,4 +1,4 @@
-"""The one place that knows how an explainer is laid out (docs/STYLE.md, "The explainers").
+"""The one place that knows how an explainer is laid out (docs/guides/project-style.md, "The explainers").
 
 Each section sits under a ### heading, in this order; Look holds the moments, each a
 paragraph opening "At t = ...,". An explainer that cites sources ends on "### Sources";

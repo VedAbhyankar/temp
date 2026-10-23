@@ -56,7 +56,7 @@ ASSUMPTIONS = (
         "Mott's cross section is Rutherford's times 1 - beta^2 sin^2(theta/2), the lowest order in Z alpha, with "
         "the first omitted term's order Z alpha carried as its model error, refused where Z alpha reaches 1. Bhabha's "
         "tree formula is massless, with m^2 / min(s, |t|, |u|) carried as its model error, refused where that ratio "
-        "reaches 1. Each refusal is the breakdown of its expansion (docs/DATA.md); loops are outside.",
+        "reaches 1. Each refusal is the breakdown of its expansion (docs/guides/data.md); loops are outside.",
         [f"{_PKG}.scattering.born_check", f"{_PKG}.scattering.check_massless"],
         [
             f"{_RUNNING}test_mott_is_refused_beyond_the_born_bound",

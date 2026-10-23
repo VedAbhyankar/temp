@@ -8,7 +8,7 @@ to 7; the Scene's one clock in `simulation/scene.py`, A0.22) and the plans of th
 arithmetic-geometric mean), Tier 9 (`exp` and `log` with proven ranges, the chain of masses), Tier 10
 (`LagrangianSystem`), 11a (charge, the ampere, the Boris pusher), 11c (the Yee grid, retarded fields, the Galilean
 test, the "what if" speed of light A11.41) and Tier 12 (the hard-disc gas, the kelvin). Measured figures follow
-`docs/DATA.md` (A0.40, `simulation/data.py` on `wip/tier7-contacts`). The sections follow the overview's order; added
+`docs/guides/data.md` (A0.40, `simulation/data.py` on `wip/tier7-contacts`). The sections follow the overview's order; added
 are a register of measured data, a section on finite propagation, the Scene's step in a relativistic scene, and what
 relativity changes file by file.
 

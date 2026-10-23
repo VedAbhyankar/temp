@@ -18,7 +18,7 @@ An operation holds when its result encloses the exact result for every input in 
 rounding counted. Each operation was also asked: whether one range enters twice and so widens the result (the
 dependency problem: Moore, Kearfott and Cloud, *Introduction to Interval Analysis*, SIAM 2009, section 4.1); whether
 its refusals raise with an assumption id on the line of the check; whether it is written in vector notation; whether
-the law it computes is a named function; whether a truncated model carries its model error (`docs/DATA.md`, "A
+the law it computes is a named function; whether a truncated model carries its model error (`docs/guides/data.md`, "A
 model's own error"); and whether each tolerance names its derivation.
 
 The runs:
@@ -344,7 +344,7 @@ unwidened one in at least one component. The proof is section 4.5. The review ch
 
 The worker adds `small_swing_model_error(period, amplitude)` to `closed_form_space.py`, returning period × φ₀²/4 as
 a Quantity of seconds, the first omitted term, its docstring naming it a model error to be combined in quadrature
-with the measured σ (`docs/DATA.md`). `MOON_LIBRATION`'s evidence (in `simulation/presets/tier6_3d.py`) passes it
+with the measured σ (`docs/guides/data.md`). `MOON_LIBRATION`'s evidence (in `simulation/presets/tier6_3d.py`) passes it
 with the amplitude its run reads. The test: at φ₀ = 0.1 rad the model error is T₀/400 within its range, and the
 pendulum period at ψ₀ = 0.2 rad by the arithmetic-geometric mean, T₀/M(1, cos(ψ₀/2)), differs from T₀ by less than
 1.01 times the model error. The proof is section 4.6. The review checks the factor 1/4 from ψ = 2φ.
@@ -422,7 +422,7 @@ Three questions:
 ## Pass 1 (2026-10-15)
 
 The window's pass over Tier 6 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
-2026-10-15, CLAUDE.md's directives, `docs/DATA.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
+2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
 It read `engine/tier6_rotation/` (twelve modules), `simulation/presets/tier6.py`, `tier6_3d.py` and `tier6_thought.py`
 (17 presets), `docs/tier_notes/tier6.md` (357 lines), `docs/walkthrough/tier6.md`, the guide pages
 `tier6_turning_in_a_plane.html`, `tier6_racket_and_poinsot.html` and `tier2_tier6_frames.html`,
@@ -452,7 +452,7 @@ What this audit did not cover and the standard asks for:
 - Literals: the Moon's mass 7.35e22 kg (`tier6_3d.py:175`) has no source; `EARTH_SPIN`, `EARTH_RADIUS` and `AU` are
   repeated in two preset modules (`tier6.py:25`, `tier6_3d.py:34-36`) beside Tier 5's records.
 - The lesson: `tier6.md` runs Scope, The mathematics, The physics and The simulation, with none of the sections
-  `docs/STYLE.md` asks for each law ("Why it must be so", "What breaks without it", "The numbers") and no run told
+  `docs/guides/project-style.md` asks for each law ("Why it must be so", "What breaks without it", "The numbers") and no run told
   stage by stage (`worlds.md` section 6, rule 3); the owner asked for rotation much expanded (item 36).
 - Historical apparatus missing (`historical_presets.md`): Euler's equations (1765) and Poinsot (row 138), Kamerlingh
   Onnes's pendulum (row 134), Newton's bucket (rows 79 and 136), which a turning frame can show.
@@ -549,7 +549,7 @@ The worker adds a control for `Scene.add_body_in_space`: a shape from `shapes.py
 velocity and orientation, with the Poinsot view. The test: a `viz` test adds an ellipsoid and reads its three moments
 back. The review starts a body near its middle axis and watches it flip.
 
-### Sprints P15 to P18: the lesson told law by law (docs/STYLE.md, "The tier notes"; worlds.md section 6; item 36)
+### Sprints P15 to P18: the lesson told law by law (docs/guides/project-style.md, "The tier notes"; worlds.md section 6; item 36)
 
 The worker rewrites `tier6.md`'s story around its runs, one law per sprint, each with "Why it must be so", "What breaks
 without it" and "The numbers" read from its presets: P15 rotation's first law and torque (`SPINNING_WHEEL`,

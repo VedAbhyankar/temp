@@ -1,4 +1,4 @@
-"""The figures of Bethe's 1947 paper on the electromagnetic shift of the 2S level (docs/DATA.md).
+"""The figures of Bethe's 1947 paper on the electromagnetic shift of the 2S level (docs/guides/data.md).
 
 Bethe, H. A. (1947), 'The Electromagnetic Shift of Energy Levels', Phys. Rev. 72, 339 (received 27 June 1947, the
 issue of 15 August 1947). Read on 2026-10-19 from the scanned PDF at https://www.physics.umd.edu/grt/taj/624c/Bethe1947.pdf:

@@ -3,7 +3,7 @@
 Part of `docs/plans/archive/tier11.md`, the index of Tier 11's four sub-tiers. Package `engine/tier11b_induction/`. Written on
 2026-10-06 from the 11b section of the draft, in the form of the finished Tier 8 plan, against 11a's plan
 (`docs/plans/tier11a.md`), Tier 9's plan (its damped oscillator, `docs/plans/tier9.md`) and the measured-data
-convention of `docs/DATA.md` (A0.40). Assumption ids A11.19 to A11.32; data ids D11b.n.
+convention of `docs/guides/data.md` (A0.40). Assumption ids A11.19 to A11.32; data ids D11b.n.
 
 ## In one paragraph
 

@@ -525,7 +525,7 @@ From the repository root, in Python 3.13 or later:
 ## Pass 1 (2026-10-15)
 
 The window's pass over Tier 0 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
-2026-10-15, CLAUDE.md's directives, `docs/DATA.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
+2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
 It read `engine/tier0_kinematics_scalar/` (seven modules), `simulation/presets/tier0.py`, `tier0_history.py` and
 `tier0_thought.py` (22 presets), `docs/tier_notes/tier0.md`, `docs/walkthrough/tier0.md`, `docs/guide/correctness.html`
 and this audit, on `main` at 4ec57e21. Checks run: `tools/run_preset.py BALL_DROP` (the notes' first Measured row
@@ -657,7 +657,7 @@ checks the JavaScript rounds each end outward and runs the style scan on the pag
 ### Sprint P12: sandbox controls for the register and the rate law (A0.46, A0.47)
 
 The worker adds to the sandbox a control for `Scene.set_clock_register` (the register's binary places and the tick)
-and one for `Scene.add_rate_object` (k and the start), each with a tooltip in the style of `docs/STYLE.md`, "The
+and one for `Scene.add_rate_object` (k and the start), each with a tooltip in the style of `docs/guides/project-style.md`, "The
 sandbox's words". The test: a `viz` test drives each control and reads the scene's register and the rate body back.
 The review loads `PATRIOT_CLOCK` and `SPEED_PROPORTIONAL_TO_DISTANCE` and changes each value live.
 

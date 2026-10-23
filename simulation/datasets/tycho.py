@@ -16,7 +16,7 @@ errors, Kepler's reductions and the mean elements' own, and cannot test the elli
 circles beside it (A0.40, DATA.md rule 3). The pattern of those residuals, a sine in the Earth's
 anomaly, is Tycho's solar theory carried into the places; `solar_error` estimates it and
 `shape_test` sets the ellipse against the equant by the residuals' pattern
-(simulation/presets/explainers/MARS_ELLIPSE_AND_EQUANT.md). Conventions: docs/DATA.md.
+(simulation/presets/explainers/MARS_ELLIPSE_AND_EQUANT.md). Conventions: docs/guides/data.md.
 """
 
 import math

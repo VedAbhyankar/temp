@@ -1,7 +1,7 @@
 # Delegating to sub-agents: the ladder, the brief, the review gate
 
 A guide for a coordinating session that runs sub-agents on a large project. It is project-agnostic: give it to a
-session at the start ("coordinate by docs/reference/delegation.md"), and keep the project's own rules (its tests, its
+session at the start ("coordinate by agent-delegation.md"), and keep the project's own rules (its tests, its
 standards, its merge order) in that project's files. It comes from running seven agents at a time on a large codebase,
 including what failed.
 
@@ -15,7 +15,7 @@ review. It builds little itself: its context is the project's memory, and it spe
 | coordinator | the session itself | Opus, high | plans, briefs, spot-checks numbers by hand, decides, merges, reports to the owner |
 | judge | `reviewer` | Opus, high | reviews a finished branch against its brief and the project's standard, fixes small defects, merges on a pass, writes exact notes on a fail |
 | writer | `builder-high` | Opus, high | long-form text that carries the project's voice (a book, a specification), and a key defect that the cheaper rungs failed twice |
-| builder | `worker` (the default) | Haiku, high | every building task: code, physics or domain logic, data, tests, documentation |
+| builder | `worker` (the default) | Haiku, high | every building task: code, domain logic, data, tests, documentation |
 | trial | `worker` with `model: sonnet` | Sonnet, high | a kind of task where the builder rung keeps failing review (section 6) |
 | mechanic | `clerk-high` | Haiku, high | mechanical work across many files: scripted sweeps, conflicts in generated files, tests to a template |
 | clerk | `clerk` | Haiku, medium | exact edits the brief spells out; re-running a named script and committing its output |
@@ -84,7 +84,7 @@ different files, or in sequence in one agent where each builds on the last.
 2. The branch goes to a reviewer with the brief, the report and the points to check named.
 3. The reviewer re-derives or reruns the key results, fixes small defects in commits on the branch, and merges on a
    pass.
-4. On a fail, the reviewer writes its notes as exact instructions (`docs/reviews/<branch>.md` on the branch), and the
+4. On a fail, the reviewer writes its notes as exact instructions (a review file named for the branch, committed on the branch), and the
    next builder works from them.
 5. Merges follow the project's dependency order. A branch that fails holds back only the branches that depend on it;
    independent later branches merge on their own passes.

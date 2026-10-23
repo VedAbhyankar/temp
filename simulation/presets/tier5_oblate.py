@@ -190,7 +190,7 @@ def _eagle_evidence(scene):
 
 def sun_pace():
     """The mean Sun's eastward pace in degrees a day, 360 over the tropical year, a
-    Measurement: sigma = 360 sigma_T / T^2 (docs/DATA.md, a figure converted in code)."""
+    Measurement: sigma = 360 sigma_T / T^2 (docs/guides/data.md, a figure converted in code)."""
     year = MISSION_ORBITS["the mean tropical year, days"]
     turn = decimal("360", DIMENSIONLESS)
     return Measurement(

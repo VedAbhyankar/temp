@@ -43,7 +43,7 @@ Each truncation agrees with NIST once its first omitted term is carried; the pla
 of 2 in the physics. With the anomaly the residual, -1.24e-5 cm^-1, is the next order, +1.215e-5 cm^-1 (`next_order_cm`,
 binary64 and labelled), with the opposite sign: adding it would leave -2.5e-7 cm^-1, half of NIST's sigma. The review of
 2026-10-19 replaced the first version's model error, alpha^2 of the leading term for every row, and its refusal of a
-residual beyond it, by these rules of docs/DATA.md.
+residual beyond it, by these rules of docs/guides/data.md.
 
 ## The Wigner rotation (A16c.1)
 
@@ -106,7 +106,7 @@ f alpha^4 mu c^2/16, so alpha^4 mu c^2/32 with the half (Tier 16b's leading orde
 The constants enter with three standard uncertainties either side (CODATA 2022). The anomaly part is 16b's, with three
 relative standard uncertainties of a_e, 3.3e-10, as its radius.
 
-Model error (A16c.3): each truncation carries its first omitted term, computed (docs/DATA.md). `check_expansion` refuses an
+Model error (A16c.3): each truncation carries its first omitted term, computed (docs/guides/data.md). `check_expansion` refuses an
 expansion whose omitted term is not below the term before it, where it breaks down; for hydrogen the anomaly is 2.3e-3 of
 the leading term and the next order 1.4e-2 of the anomaly.
 

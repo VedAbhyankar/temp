@@ -6,7 +6,7 @@ Two measurements give two values of the Hubble constant. Planck 2018 gives H₀ 
 
 Each value is in km/s/Mpc, converted to 1/s with the exact megaparsec (engine/tier18a_cosmology/units.py). The calculator takes the difference, SH0ES less Planck: 73.04 − 67.36 = 5.68 km s⁻¹ Mpc⁻¹. The two uncertainties are independent, so they add in quadrature: √(1.04² + 0.54²) = 1.17 km s⁻¹ Mpc⁻¹. The difference in standard uncertainties is 5.68 / 1.17 = 4.85 σ.
 
-The verdict follows the convention of docs/DATA.md (A0.40): agreement if some value the difference allows lies within 3 σ, disagreement if every value it allows lies beyond 5 σ, and "in tension" between. The calculator's least separation is 4.847 σ, so the verdict is "in tension", short of the five sigma that physics asks before it calls a discovery.
+The verdict follows the convention of docs/guides/data.md (A0.40): agreement if some value the difference allows lies within 3 σ, disagreement if every value it allows lies beyond 5 σ, and "in tension" between. The calculator's least separation is 4.847 σ, so the verdict is "in tension", short of the five sigma that physics asks before it calls a discovery.
 
 ### In the scene
 
@@ -40,4 +40,4 @@ The tension in σ falls as the uncertainties grow. With SH0ES's error doubled to
 
 - Aghanim et al., Planck 2018 results VI, A&A 641, A6 (2020), DOI 10.1051/0004-6361/201833910, Table 2 (TT,TE,EE+lowE+lensing).
 - Riess et al., ApJL 934, L7 (2022), DOI 10.3847/2041-8213/ac5c5b; arXiv:2112.04510 (baseline H₀ = 73.04 ± 1.04).
-- The verdict convention: docs/DATA.md (A0.40).
+- The verdict convention: docs/guides/data.md (A0.40).

@@ -5,7 +5,7 @@ prediction, the measured value with its standard uncertainty σ and where σ com
 separation in σ, the least separation the prediction's range allows, and the verdict. A figure
 with no known σ decides nothing ("undecided"); beside an upper limit the separation is the
 prediction's size over the limit, and the verdict "allowed" or "excluded". A verdict is
-statistical (A0.40): a measurement proves no range. The conventions are in docs/DATA.md.
+statistical (A0.40): a measurement proves no range. The conventions are in docs/guides/data.md.
 """
 
 from PySide6.QtCore import Qt
@@ -40,7 +40,7 @@ ABOUT = (
 )
 NONE = (
     "This preset sets no measurement beside its theory. A preset's evidence gives the measured "
-    "figures, each with its source (docs/DATA.md)."
+    "figures, each with its source (docs/guides/data.md)."
 )
 
 

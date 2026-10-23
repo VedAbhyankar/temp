@@ -233,7 +233,7 @@ HANDOVER lists it under "Upgrades proposed".
 Value: the owner's directive in one view: each theory's prediction set beside the data in standard uncertainties, and
 the trigger to the next tier seen as the moment a band leaves the data. Cost: 4 commits (the Scene's model switches
 as a list, the readings, the panel, the site). Needs: the datasets of each tier (the data registers in the tier plans,
-`docs/DATA.md`).
+`docs/guides/data.md`).
 
 ### 5.4 Time travel: scrub a run, branch it from any step
 

@@ -23,7 +23,7 @@ files/jpl_approx_pos.txt. The table prints no uncertainty on a or on the rate. T
 estimated from their scatter about Newton's two-body period 2 pi sqrt(a^3 / G(M + m)), with
 G M of the Sun and of each planet from DE440 (files/jpl_astro_par.txt), no parameter fitted:
 it measures what the planets' pulls on one another do to the mean elements, and cannot test
-Newton's two-body law, only the laws beside it. Conventions: docs/DATA.md.
+Newton's two-body law, only the laws beside it. Conventions: docs/guides/data.md.
 """
 
 from engine.tier0_kinematics_scalar.quantity import (

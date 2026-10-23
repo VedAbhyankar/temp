@@ -5,6 +5,9 @@ description: How the coordinating session assigns sub-agent work for this projec
 
 # Delegation: the ladder, the review gate, the record
 
+The general rules are `docs/guides/agent-delegation.md` and `docs/guides/agent-operations.md`; this file holds the
+project's ladder by kind of task and its record of outcomes.
+
 The owner's rules (2026-10-07, 2026-10-08): the coordinating, reviewing and orchestrating agent is Opus at high effort;
 sub-agents use Haiku and Opus at the efforts the ladder sets, Haiku the default and Sonnet a fallback only (2026-10-08); each task goes to the cheapest configuration that does it to the project's
 standard, found by escalation and recorded here. Quality and rigour do not drop: nothing reaches `main` before an

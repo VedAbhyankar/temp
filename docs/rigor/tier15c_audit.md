@@ -15,7 +15,7 @@ An operation holds when its result encloses the exact result for every input in 
 rounding counted. Each operation was also asked whether its refusals raise with an assumption id on the line of the
 check (items 81 and 88); whether its comparisons decide by the ranges (item 76) and what an undecided branch does
 (item 89); whether it carries dimensions; whether the law it computes is a named function; whether a truncated model
-carries its model error (`docs/DATA.md`, "A model's own error", item 72); and whether each tolerance names its
+carries its model error (`docs/guides/data.md`, "A model's own error", item 72); and whether each tolerance names its
 derivation. The brief's scope was read against the branch: the deflection with its next order and the PPN γ, the
 Shapiro delay with its geometry, a simple lens, and the data of 1919, VLBI and Cassini.
 
@@ -72,7 +72,7 @@ it need be).
 | D6 | shapiro.py:86-103, 123-148 | Simpson's rule with 4000 intervals, "within 2 × 10⁻¹¹ s of 2000 or 8000 intervals" | defect | the delay is a difference of a light distance near 10¹² m and the chord; the summation's rounding sets a floor near 2 × 10⁻¹¹ s, seen as the non-converging changes with the interval count; no bound on Simpson's truncation is derived (rule 8) |
 | D7 | shapiro.py:31-33, 160-187; presets/tier15c.py:23-25 | rule 3: measured figures in dataset records, read by the code | defect | GM_SUN = 1.32712440018 × 10²⁰ is labelled "IAU 2015 nominal"; IAU 2015 B3's nominal value is 1.3271244 × 10²⁰ exactly, and the Tier 5 record `SUN_GM` (1.32712440041 × 10²⁰ ± 3 × 10¹⁰), which the other preset reads, differs. Cassini's γ − 1 and σ are written in the engine and the σ separation is computed there (`cassini_evidence`), beside the dataset that holds the same row. R_SUN is written in three files (and in test_tier15c_trigger.py:23) |
 | D8 | shapiro.py:162-171; notes "Cassini" | Cassini's geometry, r_P = 6 AU and b = 1.6 R_sun | defect | "from the brief; unverified"; the run's delay is quoted to nine digits at a geometry nobody read. Cassini's heliocentric distance in June 2002 is an ephemeris figure (JPL Horizons) and b changes through the conjunction |
-| D9 | datasets/light_deflection.py:4-7, 31-36 | Sobral 1.98 ± 0.12 and Príncipe 1.61 ± 0.30, standard uncertainties | defect | the figures were not read in the paper; the convention of the ± was not read (Dyson, Eddington and Davidson wrote in the era of probable errors; if these are probable errors, `docs/DATA.md` gives σ = 0.18 and 0.44, the run 1.3σ and 0.3σ, Soldner 6.2σ and 1.6σ: the verdicts stand, the numbers in the notes change); no least count (the measuring micrometer, the plate scale); the Sobral astrographic plates' result, which the paper reports and sets aside, is not recorded, so the record selects |
+| D9 | datasets/light_deflection.py:4-7, 31-36 | Sobral 1.98 ± 0.12 and Príncipe 1.61 ± 0.30, standard uncertainties | defect | the figures were not read in the paper; the convention of the ± was not read (Dyson, Eddington and Davidson wrote in the era of probable errors; if these are probable errors, `docs/guides/data.md` gives σ = 0.18 and 0.44, the run 1.3σ and 0.3σ, Soldner 6.2σ and 1.6σ: the verdicts stand, the numbers in the notes change); no least count (the measuring micrometer, the plate scale); the Sobral astrographic plates' result, which the paper reports and sets aside, is not recorded, so the record selects |
 | D10 | notes "Trigger"; explainers | the history told candidly, the 1919 error budget (brief) | defect | the notes give two figures and no history: the three instrument sets, the astrographic plates set aside for a change of focus, the systematic terms (scale, temperature, the comparison plates taken months apart), the 1979 re-measurement of the Sobral plates, and the dispute over selection (Earman and Glymour 1980; Kennefick 2009) are absent |
 | D11 | datasets/light_deflection.py:9-12, 37-38 | VLBI's γ = 0.99983 ± 0.00045 | defect | "the value was not read in the text"; one measurement where the brief asks VLBI's measurements; the later geodetic-VLBI determinations (Lambert and Le Poncin-Lafitte 2011; Fomalont et al. 2009) are absent; the ±'s convention unread |
 | D12 | datasets/shapiro_delay.py:4-6, 18, 26-27 | Cassini's γ − 1 = (2.1 ± 2.3) × 10⁻⁵, a standard uncertainty | defect | the abstract prints the figure without its convention; the paper's body is unread, so kind "standard" is assumed. The 250 μs of Viking and the echoes of Shapiro (1971) are cited and unread; no measured delay meets the run anywhere |
@@ -246,7 +246,7 @@ geometry (1.6 R_sun, 6 AU) a dataset record marked unverified. Test: `engine/tie
 Read Dyson, Eddington and Davidson (1920) for each instrument's figure, the convention of its ±, the plate scale and
 the measuring micrometer's least count, and the reason the astrographic plates were set aside; read Harvey's 1979
 re-measurement (The Observatory 99, 195). Record all of them with `kind` as read (a probable error converted by
-`docs/DATA.md`). Until read, each row labelled as quoted from the brief.
+`docs/guides/data.md`). Until read, each row labelled as quoted from the brief.
 
 ### Sprint 8: the 1919 history in the notes (D10)
 
@@ -334,7 +334,7 @@ The recommended decisions, for the coordinator under item 94:
 1. The lens. Build it on this branch (Sprints 10 and 11) before 15c merges, since the brief names it and lensing is
    the deflection's main use; the alternative, moving it to 15d, splits one law across two tiers.
 2. The 1919 record. Read Dyson, Eddington and Davidson (1920) and record all three instrument sets, the astrographic
-   one with the paper's reason for setting it aside; convert probable errors by `docs/DATA.md`; tell the error budget
+   one with the paper's reason for setting it aside; convert probable errors by `docs/guides/data.md`; tell the error budget
    and the 1979 re-measurement in the notes. The precedent is item 95's readings (Boyle, Coulomb, Rosa and Grover).
 3. The deflection's proof. A labelled estimate after Sprint 1 now (the error then 10⁻¹⁵ rad); the proven enclosure of
    Sprint 18 after Tier 5's L-sprints, as item 95 decided for Tier 13b's step.

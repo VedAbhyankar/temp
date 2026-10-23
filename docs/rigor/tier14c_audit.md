@@ -22,7 +22,7 @@ rounding counted. Each operation was also asked whether its refusals raise with 
 check, written for `enforce` (owner items 81 and 88; `docs/plans/creative_mode.md` section 1; `enforce` has not
 landed on `main`, so each sprint below writes the raise with a `# enforce:` comment naming its kind); whether each
 comparison decides by the ranges (item 76) and what an undecided branch does (item 89); whether the law it computes
-is a named function; whether a truncated model carries its model error (`docs/DATA.md`, "A model's own error", item
+is a named function; whether a truncated model carries its model error (`docs/guides/data.md`, "A model's own error", item
 72); whether each sampled figure is a statistic with a named function and its derivation (the Tier 12 audit's
 section 3 and its sprints 17 and 18); and whether each tolerance names its derivation.
 
@@ -333,7 +333,7 @@ ideal state (item 72). Test: the combined σ is the quadrature sum.
    undecided. Recommendation: carry both outcomes; the counts' ranges are then a proven enclosure of the true run.
 3. The local model's tie. The great circle a · λ = 0 has probability 0; the model can give +1 there, or redraw λ.
    Recommendation: +1, registered in A14c.2: no statistic changes and the stream's order is kept.
-4. The local bound beside Hensen's S. Set as the interval [−2, 2], the convention of `docs/DATA.md` reads 2.42 ± 0.20
+4. The local bound beside Hensen's S. Set as the interval [−2, 2], the convention of `docs/guides/data.md` reads 2.42 ± 0.20
    as agreeing with locality at 2.1σ; the paper's exclusion is its p-value of 0.039. Recommendation: keep the σ
    verdict as the comparison and show the source's own test (its p-value and its analysis) as a second, labelled row.
 5. Aspect, Grangier and Roger 1982. Its APS page refuses this sandbox. Recommendation: the owner supplies the PDF or

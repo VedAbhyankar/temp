@@ -1,4 +1,4 @@
-"""The Balmer lines of hydrogen in air, as NIST's Atomic Spectra Database prints them (docs/DATA.md).
+"""The Balmer lines of hydrogen in air, as NIST's Atomic Spectra Database prints them (docs/guides/data.md).
 
 Retrieved 2026-10-12 from the ASD lines query (H I, air wavelengths, 430 to 660 nm), and saved beside
 this module as files/nist_asd_h_lines_2026-10-12.tsv; a fresh query on 2026-10-12 returned the same

@@ -42,7 +42,7 @@
     "measured": {"$ref": "#/$defs/text", "description": "One sentence in the book's Markdown: what it measured or tabulates."},
     "result": {"$ref": "#/$defs/text", "description": "Its result with its standard uncertainty and unit, as the source gives it (5.448 ± 0.033 g/cm³)."},
     "source": {"$ref": "#/$defs/text", "description": "The citation it rests on, as written inside [ ]: @gao1992patriot, 15."},
-    "data": {"$ref": "#/$defs/text", "description": "Where the repository holds its numbers: a section of docs/DATA.md or the engine's name for the data set."}
+    "data": {"$ref": "#/$defs/text", "description": "Where the repository holds its numbers: a section of docs/guides/data.md or the engine's name for the data set."}
    }
   }
  }
