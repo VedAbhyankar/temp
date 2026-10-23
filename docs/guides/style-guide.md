@@ -1,8 +1,7 @@
 # Writing style: plain, concrete, no filler
 
 A style guide for any writer, person or model, in any project. Give it to a session at the start ("follow
-docs/reference/writing_style.md") or paste it into a system prompt. It distils the rules this project enforces with
-`tools/style.py`, drawn from Steven Pinker's *The Sense of Style* (classic style, the curse of knowledge) and Helen
+style-guide.md") or paste it into a system prompt. Its rules are drawn from Steven Pinker's *The Sense of Style* (classic style, the curse of knowledge) and Helen
 Sword's *Stylish Academic Writing* (concreteness), and adds the habits that mark text as machine-written.
 
 ## 1. The core rule: say what a thing is
@@ -111,8 +110,8 @@ Read it once against this list:
 
 ## 10. A checker
 
-These regular expressions find most of the banned forms (case-insensitive). They are the core of this project's
-`tools/style.py`; a quotation keeps its source's words and is exempt.
+These regular expressions find most of the banned forms (case-insensitive). A project can run them as a
+lint step; a quotation keeps its source's words and is exempt.
 
 ```
 \b(honestly|genuinely|genuine|actually|truly|really|simply|merely)\b

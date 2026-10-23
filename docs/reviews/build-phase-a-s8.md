@@ -40,7 +40,7 @@ Verdict: fail. Re-run at the same rung (Haiku `worker`) with these notes, which 
    (Γ_{n→p} the module's K S/ħ, which includes the free decay; Γ_{p→n} = e^(−Q/T) Γ_{n→p}), integrated in T from 3 MeV
    (X_n = 1/(1 + e^(Q/T))) to T_D with dt/dT from item 1, by RK4 with a step-halving check whose difference is the labelled
    numerical margin. Report both: the sudden estimate's Y_p and the rate equation's, each beside the network's 0.2470 ± 0.0002,
-   the differences carried as the model error (item 72 of docs/DATA.md), and the comparison with Aver's 0.2449 ± 0.0040 redone
+   the differences carried as the model error (item 72 of docs/guides/data.md), and the comparison with Aver's 0.2449 ± 0.0040 redone
    with that model error in quadrature. Name the omitted terms that remain (the bottleneck's reaction rates, A18b.4; the
    radiative and recoil corrections).
 3. The texts: rewrite A18b.1 (g_* through the annihilation, the age by item 1), A18b.5 and A18b.6 (the new numbers), the

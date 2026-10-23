@@ -43,7 +43,7 @@ The 29 values, as printed, have the mean 5.448 and the standard deviation s = 0.
 >>> verdict.measurement
 {{/session}}
 
-The result signifies that Cavendish's{{index:Cavendish, Henry}} balance, read 29 times, fixed the density to about 0.75 %: a figure his paper implies and does not print. The σ rests on the scatter of his own readings, the second basis `docs/DATA.md` admits for a σ a source omits.
+The result signifies that Cavendish's{{index:Cavendish, Henry}} balance, read 29 times, fixed the density to about 0.75 %: a figure his paper implies and does not print. The σ rests on the scatter of his own readings, the second basis `docs/guides/data.md` admits for a σ a source omits.
 :::
 
 ## Type B: what a source states {#sec:type-b}
@@ -70,7 +70,7 @@ The engine's `kind="maximum"` divides by √3. The GUM's example is a handbook's
 >>> measured("copper's expansion, per degree", "16.52e-6", "0.40e-6", DIMENSIONLESS, gum, kind="maximum").sigma
 {{/session}}
 
-A figure printed with no uncertainty at all is the hard case. The digits a source prints are a habit of writing, and the GUM gives no rule that reads a σ from them. `docs/DATA.md` sets an order: the source's own statement of its precision elsewhere in the text; the scatter of repeated readings; the scatter of a table about a model. Without any of these the engine holds the figure with its σ unknown, as `stated(...)`, and every comparison with it is undecided (A0.40). Newton's{{index:Newton, Isaac!collision experiments}} ratios of restitution, "about 5 to 9" for wool and "about 15 to 16" for glass, are held so.[@newton1729, Axioms, Scholium]{{experiment:newton1687-collisions}}
+A figure printed with no uncertainty at all is the hard case. The digits a source prints are a habit of writing, and the GUM gives no rule that reads a σ from them. `docs/guides/data.md` sets an order: the source's own statement of its precision elsewhere in the text; the scatter of repeated readings; the scatter of a table about a model. Without any of these the engine holds the figure with its σ unknown, as `stated(...)`, and every comparison with it is undecided (A0.40). Newton's{{index:Newton, Isaac!collision experiments}} ratios of restitution, "about 5 to 9" for wool and "about 15 to 16" for glass, are held so.[@newton1729, Axioms, Scholium]{{experiment:newton1687-collisions}}
 
 ## Least squares, and a σ from a table's scatter {#sec:least-squares}
 
@@ -84,7 +84,7 @@ The slope is a weighted sum of the v_k, with weights (u_k − ū)/S_{uu}, so if 
 
 u(b) = √( Σ r_k² / ((n − 2) S_{uu}) ).  {#eq:slope-uncertainty}
 
-This is `simulation.datasets.galileo.power_law`. A σ found from the scatter about a model measures how well the readings follow that model, and so it cannot test the model it was fitted to: the circularity `docs/DATA.md` names in its third rule. The power law with a free b is a different model from the law of squares, b = 2, and from a uniform speed, b = 1, so its σ can test both.
+This is `simulation.datasets.galileo.power_law`. A σ found from the scatter about a model measures how well the readings follow that model, and so it cannot test the model it was fitted to: the circularity `docs/guides/data.md` names in its third rule. The power law with a free b is a different model from the law of squares, b = 2, and from a uniform speed, b = 1, so its σ can test both.
 
 ::: example folio-107v The power of the time on folio 107v
 The task is to fit b to Galileo's{{index:Galilei, Galileo}} eight distances, 32 (or 33), 130, 298, 526, 824, 1192, 1620 and 2104 punti at the times 1 to 8, and to find its standard uncertainty.[@galileo-ms72, fol. 107v, C01]
@@ -234,4 +234,4 @@ b = 0.515 ± 0.015 on 3 degrees of freedom; 1.0σ from ½, agreement; 33σ from 
 - [@gauss1857theory, arts. 172–186]: the normal law of errors, and least squares derived from it.
 - [@stigler1977robust]: Cavendish's readings and others, used to test estimators on real data.
 - [@mohr2012codata]: a modern least-squares adjustment of the constants, with the Birge ratio at work.
-- The engine's conventions for measured data are `docs/DATA.md`; the assumption they rest on, A0.40, is in `simulation/assumptions.py`, and the code is `simulation/data.py`.
+- The engine's conventions for measured data are `docs/guides/data.md`; the assumption they rest on, A0.40, is in `simulation/assumptions.py`, and the code is `simulation/data.py`.

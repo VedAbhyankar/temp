@@ -29,7 +29,7 @@ and m_p/m_e (CODATA 2022, 1836.152673426(32)) enter with three standard uncertai
 convention (A0.40). The arithmetic on them widens the range by its rounding (quantity.py). The spin-orbit factor f is
 exact.
 
-Model error (A16c.3, docs/DATA.md: where the next term is computed, the model error is its size). The leading doublet
+Model error (A16c.3, docs/guides/data.md: where the next term is computed, the model error is its size). The leading doublet
 without the anomaly omits first the anomaly's 2 a_e of itself (16b's anomaly_splitting_cm, 8.47e-4 cm^-1), computed; the
 doublet with the anomaly omits first Dirac's next order, Dirac's exact splitting less the leading term (next_order_si,
 1.215e-5 cm^-1, binary64, labelled), computed. Each is carried beside NIST's sigma in quadrature. The expansion is
@@ -156,7 +156,7 @@ def sigma_units(nist_cm, sigma_cm, *, thomas=True, anomaly=False, with_model_err
 
 
 def check_expansion(leading, omitted):
-    """A16c.3: the expansion is refused where its first omitted term is not below the term before it (docs/DATA.md:
+    """A16c.3: the expansion is refused where its first omitted term is not below the term before it (docs/guides/data.md:
     a truncated theory is refused only where its expansion breaks down). Returns the omitted term's relative size."""
     ratio = abs(omitted) / abs(leading)
     if not ratio < 1.0:  # A16c.3

@@ -802,7 +802,7 @@ class Scene(
         label: what is truncated, such as "conduction in a dilute gas"; one error per label, a
         second call under the same label replacing the first.
         size: a quantity at or above zero; basis: "first omitted term", "sourced estimate" or
-        "fit residual"; source: where the size comes from, in words (docs/DATA.md, "A model's
+        "fit residual"; source: where the size comes from, in words (docs/guides/data.md, "A model's
         own error"). The declaration belongs to the scene, so a reset keeps it. Returns the
         ModelError, which a comparison combines with the measured sigma in quadrature."""
         found = ModelError(size, basis, source)  # A0.40: refuses an unlabelled or negative one

@@ -1,4 +1,4 @@
-"""The half-lives of even-even alpha emitters, from NUBASE 2020's ground states (docs/DATA.md).
+"""The half-lives of even-even alpha emitters, from NUBASE 2020's ground states (docs/guides/data.md).
 
 Each half-life is the printed figure in its printed unit, converted to seconds in code; the
 unit's length is read from the table (y is taken as the Julian year, 365.25 days, unverified:

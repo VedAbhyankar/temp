@@ -23,7 +23,7 @@ counted. Each operation was also asked whether its refusals raise with an assump
 (owner items 81 and 88: one named `enforce`, `docs/plans/creative_mode.md` section 1); whether each comparison decides
 by the ranges, and where the ranges leave it open, whether the step is subdivided and covered by a proven range
 (items 76 and 89); whether it is written in vector notation; whether the law it computes is a named function; whether
-a truncated model carries its model error (`docs/DATA.md`, "A model's own error"; item 72), the passages from bodies
+a truncated model carries its model error (`docs/guides/data.md`, "A model's own error"; item 72), the passages from bodies
 to points and from moving charges to present-place fields above all (item 86, `docs/plans/discrete_to_continuous.md`);
 whether each measured figure comes from a dataset record with its source and uncertainty; and whether each tolerance
 names its derivation.
@@ -534,7 +534,7 @@ Six questions.
 ## Pass 1 (2026-10-15)
 
 The window's pass over Tier 11a (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
-2026-10-15, CLAUDE.md's directives, `docs/DATA.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
+2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
 It read `engine/tier11a_charge/`, `simulation/presets/tier11a.py` and `tier11a_history.py` (23 presets),
 `docs/tier_notes/tier11a.md` (307 lines), `docs/walkthrough/tier11a.md`, the guide page `tier11a_boris.html` and this
 audit, on `main` at 8b481708. Checks run: a script over the 23 keys (each has an explainer and a link from the notes;
@@ -628,7 +628,7 @@ The review checks the passage against Tier 2's "Three masses".
 ### Sprint P9: Maxwell's null test and its successors as records
 
 The worker records the null tests of the inverse square that `tier11a.md` cites as upper limits (`upper_limit`,
-`docs/DATA.md`): Cavendish (1773, the 1/50 bound), Maxwell (1873, *Treatise*, art. 74), Plimpton and Lawton (1936) and
+`docs/guides/data.md`): Cavendish (1773, the 1/50 bound), Maxwell (1873, *Treatise*, art. 74), Plimpton and Lawton (1936) and
 Williams, Faller and Hill (1971), each with its confidence as printed, and `CAVENDISHS_SHELL` sets δ beside each.
 The checkable result: each record's page; the evidence rows read "allowed" for δ = 0. The review checks each bound's
 form (on δ or on a photon mass).

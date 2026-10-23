@@ -28,7 +28,7 @@ exactly that light must be an electromagnetic disturbance (D11c.5).
 
 The verdicts are the evidence rows of [the sheets' preset](preset:SHEETS_IN_ONE_DIMENSION), read from
 `simulation/datasets/light_speed.py` with the scene's c (`tests/test_tier11c_data.py`). The rows with no stated
-uncertainty carry no verdict (`docs/DATA.md`): the sources print none, and their separate readings, from which a
+uncertainty carry no verdict (`docs/guides/data.md`): the sources print none, and their separate readings, from which a
 scatter could be estimated, are still to be read (`docs/sources/TO_READ.md`). Fizeau's own figure, read from his note, is 70948 leagues of 25 to
 the degree a second, a league the note does not define: it stays unconverted beside his apparatus
 (`LIGHT_SPEED_APPARATUS`, no evidence), and his speed enters the table in Maxwell's conversion alone.

@@ -1,7 +1,7 @@
 # The book's rework after the owner's notes of 2026-10-07
 
 The owner read the book and asked for a physics book (`docs/plans/owner_notes_2026-10-07.md`, sections "The book" and
-"The guide"; the rules are in `docs/book/STYLE.md`, Voice, and `docs/STYLE.md`, no staged framing). This file is the
+"The guide"; the rules are in `docs/book/STYLE.md`, Voice, and `docs/guides/project-style.md`, no staged framing). This file is the
 plan the book's session (session_014Z4Ea87WCGPedjh4JR8MVP) works from. Each step is one task under the ladder
 (`.claude/skills/delegation/SKILL.md`), reviewed by a `reviewer` before `main`; a step that builds on another merges
 after it.

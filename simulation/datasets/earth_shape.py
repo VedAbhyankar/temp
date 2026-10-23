@@ -16,7 +16,7 @@ not worked here (docs/sources/TO_READ.md).
 
 Today's figures are the IERS Conventions (2010), Table 1.1: the equatorial radius, J2 and the
 flattening, each with its standard uncertainty; the Earth's rate of turning is GRS80's nominal
-value, Table 1.2. Conventions: docs/DATA.md.
+value, Table 1.2. Conventions: docs/guides/data.md.
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, decimal

@@ -157,7 +157,7 @@ and the kind per line decides the rest.
 | Kind | The check | In creative mode, when it fails |
 |---|---|---|
 | `INPUT` | a value a call or a law receives | the value is used as given; every range past it is proven as before, since the criterion of section 2 leaves only checks whose ranges do not rest on the condition |
-| `PRECONDITION` | the domain of a law or a model: the frame it holds in, the regime it describes | the law is applied outside its domain; its numerical range stays proven for the model as computed, and its model error against our universe is marked unbounded from that moment (item 72's model error, `docs/DATA.md`) |
+| `PRECONDITION` | the domain of a law or a model: the frame it holds in, the regime it describes | the law is applied outside its domain; its numerical range stays proven for the model as computed, and its model error against our universe is marked unbounded from that moment (item 72's model error, `docs/guides/data.md`) |
 | `EVENT` | an event's outcome set against the rule it must keep | the outcome is applied as computed and recorded, once an earlier lift has withdrawn the law the check guards; with nothing lifted before it, the check raises, since a broken promise with every assumption held is A5.16's flag of a defect |
 | a branch the ranges leave undecided (contact or none, stick or slip) | the caller subdivides the step and decides again (item 89) | in every mode the run carries every outcome under the range that covers them all; `enforce` raises naming the id and A0.11 only where no covering range has meaning |
 

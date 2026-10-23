@@ -1,6 +1,6 @@
 """Mercury's orbit and the perihelion residual that Tier 15b's preset sets its run beside.
 
-Conventions: docs/DATA.md. The elements are the JPL mean elements at the J2000 epoch, read from the
+Conventions: docs/guides/data.md. The elements are the JPL mean elements at the J2000 epoch, read from the
 repository's copy of the table (simulation/datasets/files/jpl_approx_pos.txt, Table 1, 1800 to 2050).
 The residual is Clemence's remaining difference of 1947, as Berche and Medina print it (arXiv:2402.04643,
 Table 2); the APS page of Clemence's paper is behind a challenge and was not read.

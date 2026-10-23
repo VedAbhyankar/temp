@@ -1,4 +1,4 @@
-"""The project's word style (docs/STYLE.md), as a scan.
+"""The project's word style (docs/guides/project-style.md), as a scan.
 
     python3 tools/style.py scan      every tracked text file; exit 1 on a hit, each listed as file:line
 
@@ -48,6 +48,10 @@ SKIP = (
     "docs/guide/",  # built from the code and the registries, which are scanned at their source
     "tools/style.py",  # the rule itself, which names every phrase it bans
     "docs/reference/",  # the owner's reference style guides, quoted verbatim
+    "docs/guides/agent-operations.md",  # the owner's general guide, kept as given (owner note 134)
+    "docs/guides/agent-delegation.md",  # the owner's general guide, kept as given (owner note 134)
+    "docs/guides/research-guide.md",  # the owner's general guide, kept as given (owner note 134)
+    "docs/guides/style-guide.md",  # the owner's general guide, kept as given (owner note 134)
 )
 # Bold stays inside its paragraph and its table row, and opens after a space or a mark, not a letter or a
 # digit: "dt**2 a step" is a power.

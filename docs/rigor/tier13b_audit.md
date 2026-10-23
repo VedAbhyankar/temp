@@ -24,7 +24,7 @@ rounding counted. Each operation was also asked whether its refusals raise with 
 check and go through one named `enforce` (owner items 81 and 88, `docs/plans/creative_mode.md` section 1); whether
 each comparison decides by the ranges (item 76) and what it does with an undecided branch (item 89); whether it is
 written in vector notation with dimensions; whether the law it computes is a named function; whether a truncated
-model carries its model error (`docs/DATA.md`, "A model's own error", item 72); and whether each tolerance names its
+model carries its model error (`docs/guides/data.md`, "A model's own error", item 72); and whether each tolerance names its
 derivation.
 
 The runs:
@@ -92,7 +92,7 @@ is broken), gap (the result holds and is wider than it need be, or a piece the t
 | D10 | closed_form.py:3-4, 37-45; dynamics.py:6-7, 47-48, 96, 105; relativity.py:69-70, 208; simulation/assumptions.py:1664-1670 (A13.27) | α = F/m is "the proper acceleration, what an accelerometer reads" | defect | du/dt = F/m equals the proper acceleration only along the motion. In the momentary rest frame the accelerometer reads a₀, and γ du/dt = a₀ + (γ − 1)(a₀ · n) n (section 4.4): across the motion du/dt = a₀/γ. A body without a mass given an `a` with a part across its motion does not keep its accelerometer's reading. The physics is right for the 1-D presets (the twins, one g for a year); the name and A13.27's text are wrong in general |
 | D11 | light_clock.py:86-90; closed_form.py:54-60 | a speed or a du/dt whose range holds zero | defect | refused with IndeterminateError (no id). Item 89: a covering range has meaning in both. L₀ = \|d + (γ − 1)(d · n) n\| lies in [\|d\|, γ\|d\|] for every direction n, so its hull covers the unknown direction; the motion under a du/dt whose range holds zero lies within the steady motion's place ± ½ \|α\|ᵤₚ t² on each axis, since \|dv/dt\| ≤ \|du/dt\| (section 4.4) |
 | D12 | relativity.py:547-559; gravity.py:17-22; simulation/assumptions.py:1682-1700 (A13.30) | truncated models carry their model errors (item 72) | defect | `gravity_left_out` is general relativity's weak-field term to first order in G M/(r c²) and carries no next term; A13.30's pull keeps an aberration of order v/c against general relativity, declared in words and sized nowhere on the readings |
-| D13 | simulation/datasets/relativity.py:87-92, 103-104, 120-136, 270-280; presets/tier13b.py:40-41, 249, 260-261, 370 | measured figures with source, least count and convention (`docs/DATA.md`) | defect | Rossi and Hall's 2.4 ± 0.3 μs is "from search summaries", the paper unread. Bertozzi's v²/c² rows are `stated` with no uncertainty, though the flight time's 7 × 10⁻¹⁰ s maximum and the printed digits (0.001, and 0.1 for "1.0") give one. Michelson and Morley's readings carry no least count (printed to 0.1 division, means of six). NTS-2's rate has none ("Buisson et al. 1978, to read"). For the presets layer: `MUON_MASS` (CODATA 2018) and `MUON_LIFE` (MuLan 2013) written in code without uncertainty; 0.9952 c and Frisch and Smith's γ = 8.4 ± 2 written in code; 9.82022 m/s² for "one g" with no source |
+| D13 | simulation/datasets/relativity.py:87-92, 103-104, 120-136, 270-280; presets/tier13b.py:40-41, 249, 260-261, 370 | measured figures with source, least count and convention (`docs/guides/data.md`) | defect | Rossi and Hall's 2.4 ± 0.3 μs is "from search summaries", the paper unread. Bertozzi's v²/c² rows are `stated` with no uncertainty, though the flight time's 7 × 10⁻¹⁰ s maximum and the printed digits (0.001, and 0.1 for "1.0") give one. Michelson and Morley's readings carry no least count (printed to 0.1 division, means of six). NTS-2's rate has none ("Buisson et al. 1978, to read"). For the presets layer: `MUON_MASS` (CODATA 2018) and `MUON_LIFE` (MuLan 2013) written in code without uncertainty; 0.9952 c and Frisch and Smith's γ = 8.4 ± 2 written in code; 9.82022 m/s² for "one g" with no source |
 | G1 | lorentz.py:78-116 | the Lorentz group as a type (`mathematics_advanced.md` 2.4) | gap | 13b has a boost as a typed object acting on `FourVector`, its inverse and the identity (zero velocity); it lacks the composition of two boosts (a boost times a rotation, the Thomas–Wigner rotation), rotations, a Lorentz transformation as a linear operator on 4-vectors with ΛᵀηΛ = η checked on ranges, and the generators (the rapidity is a scalar along a line) |
 | G2 | lorentz.py:97-107; spacetime.py:93-97 | the interval kept by every boost | gap | it holds on every range (292 of 292), and is wide at high γ: at β² = 0.9999998 the range of −(a₀')² + \|a'\|² is 15 % of the interval, the cancellation of two terms of size γ² \|a\|², fed by a γ whose range is 9 × 10⁻⁷ of itself wide at β = 0.9999999,
 some three orders above the input's rounding (Sprint 12 traces it). In light-cone coordinates a boost along n multiplies a₀ − a∥ by e^φ and a₀ + a∥ by e^−φ, and the interval −(a₀ − a∥)(a₀ + a∥) + \|a⊥\|² is kept to the rounding of e^φ e^−φ |
@@ -286,7 +286,7 @@ still raises (`HELD`); a massless body given a force is recorded and the run goe
 In `scene._pull_at_light_speed`, after each step compute the retarded pulls again at the step's end and store for
 each body the estimate ½ \|F_end − F_start\| dt/m on its proper velocity and ¼ \|F_end − F_start\| dt²/m on its place
 (the first omitted term of a force held at the step's start, for a force linear in time through the step), widen the
-particle's u and x by them as a labelled estimate (A13.30, `docs/DATA.md`), and show it in the readings. Restate
+particle's u and x by them as a labelled estimate (A13.30, `docs/guides/data.md`), and show it in the readings. Restate
 A13.7 in the registry: exact for a force constant through the step; a changing force carries the estimate. The proven
 enclosure waits for question 1. Test: the Sun's move preset at dt and dt/2: the run at dt/2 lies within the run at
 dt's estimate.
@@ -427,7 +427,7 @@ Five questions.
 4. The retarded pull against general relativity (D12). The what-if keeps an aberration of order v/c that general
    relativity cancels. Options: (a) carry \|v_s\|/c × \|F\| as a model error on every reading of the pull; (b) refuse
    the pull where that error passes the scene's model tolerance. Recommended: (a), with creative mode showing the
-   departure, since `docs/DATA.md` refuses a model only where its expansion breaks down.
+   departure, since `docs/guides/data.md` refuses a model only where its expansion breaks down.
 5. Speeds near c in presets. A speed written as a float β near 1 carries the float's rounding into γ (γ = 707075 ±
    250 at β = 1 − 10⁻¹²). Recommended: presets near c give γ, the rapidity or the proper velocity (or β as an exact
    decimal string), so the range is the physics's and not the float's.

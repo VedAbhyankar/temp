@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "glossary.schema.json",
  "title": "The book's terms",
- "description": "docs/book/glossary.json: an array, one entry per technical term, in order of term. The terms are a controlled vocabulary (docs/STYLE.md, Terms): one term per concept, used everywhere. A document defines a term with {{define:TERM}} where it first gives its meaning, and marks other places with {{index:TERM}}; the glossary page gives each entry, the place it is defined and the chapters where it is used.",
+ "description": "docs/book/glossary.json: an array, one entry per technical term, in order of term. The terms are a controlled vocabulary (docs/guides/project-style.md, Terms): one term per concept, used everywhere. A document defines a term with {{define:TERM}} where it first gives its meaning, and marks other places with {{index:TERM}}; the glossary page gives each entry, the place it is defined and the chapters where it is used.",
  "type": "array",
  "items": {"$ref": "#/$defs/term"},
  "$defs": {

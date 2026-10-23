@@ -8,7 +8,7 @@ the sandbox), and its sprints are numbered P1 onward so that the three lists sta
 
 ## Pass 1 (2026-10-15)
 
-The pass was made against the owner's notes of 2026-10-07 to 2026-10-15, CLAUDE.md's directives, `docs/DATA.md`,
+The pass was made against the owner's notes of 2026-10-07 to 2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`,
 `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`. It read `engine/tier5_gravitation/` (fourteen
 modules, 3979 lines), the eleven preset modules `simulation/presets/tier5*.py` (64 presets), `docs/tier_notes/tier5.md`
 (1322 lines), `docs/walkthrough/tier5.md`, the guide pages `tier5_calculus.html`, `tier5_earth.html`,
@@ -22,7 +22,7 @@ model-error reading (only `simulation/transport_readings.py`, Tier 12, has one).
 What the two audits did not cover and the standard asks for:
 
 - A model error has no place to stand. `simulation.data.compare(theory, prediction, measurement)` (`data.py:160`)
-  takes no model error, against `docs/DATA.md` ("a comparison with data combines the model error and the measured σ
+  takes no model error, against `docs/guides/data.md` ("a comparison with data combines the model error and the measured σ
   in quadrature"), and the scene has no reading for model errors. Tier 0's Pass 1, sprints P15 and P16, builds both;
   every model-error sprint below waits for them.
 - Newton's law (A5.3) and instant action (A5.1) are truncated theories: their first omitted terms, of relative size
@@ -131,7 +131,7 @@ The worker carries the equilibrium tide's sourced estimate of its own error, the
 from it in the notes' table ("Measured ranges beside the equilibrium tide", `tier5.md:698`), with its source, as the
 model error of `SPRING_AND_NEAP_TIDES` and `TIDAL_FIELD_ROUND_THE_EARTH`; the comparisons combine it with the gauges'
 σ. The test: each evidence row reads its verdict with the model error shown. The review checks the estimate is taken
-from a source other than the residual being judged (`docs/DATA.md`).
+from a source other than the residual being judged (`docs/guides/data.md`).
 
 ### Sprint P15: Newton's mountain by a proven quadrature (item 28), after the calculus audit's 2.2
 
@@ -201,7 +201,7 @@ equinoxes missing, for Tier 6). The checkable result: every key loads. The revie
 ### Sprint P25: the lesson's order (worlds.md section 6, rule 3)
 
 The worker moves `tier5.md`'s "Scope" and "The mathematics" after the lesson's story into the reference part (the
-order of `docs/STYLE.md`, "The tier notes"), changing no sentence, and fixes the links the move breaks. The
+order of `docs/guides/project-style.md`, "The tier notes"), changing no sentence, and fixes the links the move breaks. The
 checkable result: the notes build (`tools/build_book.py` or the lessons window loads the page) and the first section
 after the opening is a physics section. The review diffs the move for lost text.
 

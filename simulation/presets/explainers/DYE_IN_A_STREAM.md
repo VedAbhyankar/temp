@@ -4,7 +4,7 @@ A drop of fluorescein is put into a stream at one point and carried downstream. 
 
 ### The calculator's answer
 
-With the current u along the axis and a release at the origin, the concentration is the still-water Gaussian moved downstream: c = M exp(-(x - ut)² / 4Dt) / √(4πDt), with D = 4.25 × 10⁻¹⁰ m²/s for fluorescein in water at 25 °C (Culbertson, Jacobson and Ramsey, Talanta 56, 365 (2002); its uncertainty is not yet recorded in `docs/DATA.md`). The centre is at ut and the variance is 2Dt, so the current changes the centre and leaves the spread alone.
+With the current u along the axis and a release at the origin, the concentration is the still-water Gaussian moved downstream: c = M exp(-(x - ut)² / 4Dt) / √(4πDt), with D = 4.25 × 10⁻¹⁰ m²/s for fluorescein in water at 25 °C (Culbertson, Jacobson and Ramsey, Talanta 56, 365 (2002); its uncertainty is not yet recorded in `docs/guides/data.md`). The centre is at ut and the variance is 2Dt, so the current changes the centre and leaves the spread alone.
 
 The speed u = 1 mm/s is illustrative. No sourced speed for a stream is recorded yet, and the explainer makes no claim about any real river.
 
@@ -67,4 +67,4 @@ scene.stop_at_time(decimal("15", SECOND))
 
 ### Sources
 
-Culbertson, Jacobson and Ramsey, *Talanta* 56, 365–373 (2002), doi 10.1016/s0039-9140(01)00602-6, for D (uncertainty not yet recorded in `docs/DATA.md`). A. Fick, *Annalen der Physik und Chemie* 170, 59 (1855), for the flux law. Strang and Hancock, MIT 18.085/18.303, for the schemes and splitting. Courant, Friedrichs and Lewy, *Mathematische Annalen* 100, 32 (1928), for the bound C ≤ 1. The current's speed is illustrative; no source is recorded for it.
+Culbertson, Jacobson and Ramsey, *Talanta* 56, 365–373 (2002), doi 10.1016/s0039-9140(01)00602-6, for D (uncertainty not yet recorded in `docs/guides/data.md`). A. Fick, *Annalen der Physik und Chemie* 170, 59 (1855), for the flux law. Strang and Hancock, MIT 18.085/18.303, for the schemes and splitting. Courant, Friedrichs and Lewy, *Mathematische Annalen* 100, 32 (1928), for the bound C ≤ 1. The current's speed is illustrative; no source is recorded for it.

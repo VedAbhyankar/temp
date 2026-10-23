@@ -3,7 +3,7 @@ move its centre: a river of speed u carries the drop downstream, and the grid's 
 follow it. A first-order upwind step carries it at u, conserving the dye on a periodic grid, while
 the Courant number C = |u| dt / dx is kept at or below one (A13a.1.1).
 
-The speed u is illustrative: a river's sourced speed is recorded with its uncertainty in docs/DATA.md
+The speed u is illustrative: a river's sourced speed is recorded with its uncertainty in docs/guides/data.md
 when the tier's notes are written.
 """
 

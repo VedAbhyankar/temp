@@ -7,7 +7,7 @@ Read with `owner_notes_2026-10-08.md` (items 1 to 24). Numbered on from there. T
 
 25. Old commit messages that break the word style are rewritten once, at the end of the project, in one
     coordinated pass (a message filter over the whole history) when no branch is open; from 2026-10-09 every new
-    commit message follows `docs/STYLE.md`.
+    commit message follows `docs/guides/project-style.md`.
 
 ## Capabilities and scenarios
 

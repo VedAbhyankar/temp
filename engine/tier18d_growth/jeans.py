@@ -32,7 +32,7 @@ RADIATION_CONSTANT = 4.0 * SIGMA_SB / C_SI  # J m^-3 K^-4
 HUBBLE_100_PER_S = 1.0e5 / MEGAPARSEC_M  # 100 km/s/Mpc in s^-1 (the h = 1 unit of the critical density)
 CRITICAL_PER_H2 = 3.0 * HUBBLE_100_PER_S**2 / (8.0 * math.pi * G_SI)  # kg/m^3 per h^2
 Z_STAR = (1089.92, 0.25)  # Planck 2018 Table 2, z_* (1807.06209; record PLANCK_Z_STAR in simulation/datasets/cosmology.py)
-BOX_SIGMAS = 3.0  # the box each range spans: 3 standard uncertainties either side (A0.40, docs/DATA.md)
+BOX_SIGMAS = 3.0  # the box each range spans: 3 standard uncertainties either side (A0.40, docs/guides/data.md)
 Y_HELIUM = Y_P[0]
 X_HYDROGEN = 1.0 - Y_HELIUM
 

@@ -15,7 +15,7 @@ criterion of A15d.3: at most 10 %.
   reaches 10 % of what it keeps.
 - The 1.5PN order keeps the tail. Its omitted 2PN term is not in the code, so its 10 % limit is not known; it is
   refused from 6.4 Hz, where the tail's size in the time to coalescence reaches the 1PN term's and the series stops
-  decreasing (docs/DATA.md).
+  decreasing (docs/guides/data.md).
 
 ### In the scene
 

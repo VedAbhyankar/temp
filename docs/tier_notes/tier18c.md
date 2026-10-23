@@ -10,7 +10,7 @@ With x_e the free-electron fraction and n_H the hydrogen nuclei density, (S) giv
 
     x_e^2 / (1 - x_e) = S(T) / n_H(z),   n_H(z) = X Omega_b h^2 rho_c (1 + z)^3 / m_p,
 
-so x_e = 2 / (1 + sqrt(1 + 4 / a)) with a = S(T) / n_H. The inputs, each at its 3 sigma box (docs/DATA.md, A0.40):
+so x_e = 2 / (1 + sqrt(1 + 4 / a)) with a = S(T) / n_H. The inputs, each at its 3 sigma box (docs/guides/data.md, A0.40):
 
 - Omega_b h^2 = 0.0224 +- 0.0001: Planck 2018, the abstract (Aghanim et al., A&A 641, A6 (2020), arXiv:1807.06209),
   "a combined analysis". Recorded as `PLANCK_OMEGA_B_H2` in `simulation/datasets/cosmology.py`, least count 1e-4. 

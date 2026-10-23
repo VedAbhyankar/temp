@@ -18,7 +18,7 @@ la lumiere dans l'espace" (p. 501; p. 796), so it is set beside the exact c itse
 bounds its corrections at 500 000 m/s, read as a maximum (sigma = a / sqrt(3), A0.40). Fizeau
 printed his figure in leagues of 25 to the degree, a league his note does not define, so it is
 held unconverted with the apparatus. Rømer's 22 minutes, Maxwell's quotation and Weber and
-Kohlrausch's ratio are as Tier 11c recorded them. Conventions: docs/DATA.md.
+Kohlrausch's ratio are as Tier 11c recorded them. Conventions: docs/guides/data.md.
 """
 
 from engine.tier0_kinematics_scalar.quantity import (

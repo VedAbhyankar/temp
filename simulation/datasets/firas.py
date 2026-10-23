@@ -1,5 +1,5 @@
 """The cosmic microwave background's temperature, as COBE's FIRAS instrument fixed it: the black
-body Tier 14d's photon gas is set beside (docs/DATA.md, "Tier 14d").
+body Tier 14d's photon gas is set beside (docs/guides/data.md, "Tier 14d").
 
 Fixsen (2009) gives T = 2.72548 +/- 0.00057 K for the whole spectrum. The record holds the
 temperature alone. The 43 spectral points that FIRAS measured are not in this record, and no

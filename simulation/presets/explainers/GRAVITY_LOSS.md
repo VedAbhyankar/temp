@@ -67,4 +67,4 @@ scene.stop_at_time(decimal("70", SECOND))
 
 ### Sources
 
-The rocket is chosen. The Earth's pull: G M = 398 600.4418 km³/s² with a σ of 0.0008 km³/s² and the mean radius 6 371.0088 km, as in Tier 5's `PLANETS` (A5.27, docs/DATA.md).
+The rocket is chosen. The Earth's pull: G M = 398 600.4418 km³/s² with a σ of 0.0008 km³/s² and the mean radius 6 371.0088 km, as in Tier 5's `PLANETS` (A5.27, docs/guides/data.md).

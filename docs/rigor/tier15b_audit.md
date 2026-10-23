@@ -17,7 +17,7 @@ counted, or when it is a labelled estimate whose label names why it is one and h
 also asked whether its refusals raise with an assumption id on the line of the check, in the form `enforce(id, holds,
 message, error, lift=kind)` (owner items 81, 88 and 89; `docs/plans/creative_mode.md`); whether each decision is taken
 on ranges (item 76); whether the law it computes is a named function with dimensions; whether a truncated model
-carries its model error (`docs/DATA.md`, "A model's own error", item 72); and whether each tolerance names its
+carries its model error (`docs/guides/data.md`, "A model's own error", item 72); and whether each tolerance names its
 derivation. Verdicts: holds; defect (a claim that fails, shown by a run or a derivation, or a rule of the sweep
 broken); gap (a claim that may hold, whose proof or check is missing).
 

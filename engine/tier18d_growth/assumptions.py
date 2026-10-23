@@ -30,7 +30,7 @@ ASSUMPTIONS = (
         "The growth rate is approximated by f = Omega_m(a)^0.55 (Linder 2005), carried with its residual as its model error",
         "The growth rate f = d ln D / d ln a is close to Omega_m(a)^gamma with gamma = 0.55 in LambdaCDM (Linder 2005, "
         "PRD 72, 043529, to read). The approximation is a model: its residual against the integrated growth is the "
-        "model error, carried beside the rate and not dropped (docs/DATA.md). The check refuses a matter share outside "
+        "model error, carried beside the rate and not dropped (docs/guides/data.md). The check refuses a matter share outside "
         "(0, 1], where the power is not defined, and a growth factor that is not monotone over the Planck box.",
         [f"{_GROWTH}.linder_rate", f"{_GROWTH}.growth_rate_model_error", f"{_GROWTH}.growth_factor_range"],
         [

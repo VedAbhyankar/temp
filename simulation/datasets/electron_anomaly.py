@@ -1,4 +1,4 @@
-"""The electron's anomalous magnetic moment and the fine-structure constant, as measured (docs/DATA.md).
+"""The electron's anomalous magnetic moment and the fine-structure constant, as measured (docs/guides/data.md).
 
 The anomaly is Fan, Myers, Sukra and Gabrielse's eq. (6), g/2 = 1.001 159 652 180 59 (13), read
 from the arXiv text of 2209.13084 as printed; a_e = g/2 - 1, so its figure is the same with the

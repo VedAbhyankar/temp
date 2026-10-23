@@ -60,7 +60,7 @@ every tier of that scope, and the rigour sweep (`docs/plans/rigor_sweep.md`) is 
 | `docs/guide/` | The guides: HTML pages built from the engine (`tools/build_guide.py`), one for dimensions and error ranges and one for each tier's hardest parts. Start at `docs/guide/index.html`. |
 | `docs/plans/README.md` | The index of the plans and the owner's notes (`owner_notes_2026-10-11.md` is the latest), each file with its state: live, record or archived. |
 | `docs/ASSUMPTIONS.md` | How assumptions are named (`A<tier>.<n>`, append-only), and the index of the tiers; the table of each tier is in `docs/assumptions/tier<N>.md`, written by `tools/assumptions_table.py`. |
-| `docs/STYLE.md` | The word style and voice, enforced by `tools/style.py scan`. |
+| `docs/guides/project-style.md` | The word style and voice, enforced by `tools/style.py scan`. |
 | `simulation/presets/tierN.py` | The presets, each built by the Scene's public calls alone; `explainers/<KEY>.md` is each one's explainer. |
 | `tests/` | One test module per tier and layer, scenario-named, plus the registry, architecture, style, guide and notes checks. |
 | `tools/` | The working scripts, each described in `tools/README.md`. |
@@ -68,7 +68,7 @@ every tier of that scope, and the rigour sweep (`docs/plans/rigor_sweep.md`) is 
 | `docs/RIGOR_AUDIT.md` | The audit tool's report (`tools/rigor_audit.py scan`; `--all-refs` scans main and every open branch): one row per finding, by rule R1 to R6, counted by package. |
 | `docs/rigor/` | The Opus audits, each with its findings and ordered fix sprints: Tier 0's `Quantity`, the elementary functions in every tier, Tier 1, Tier 5's calculus, Tier 5's Lohner enclosures; the inventory of every mathematical operation (`operators_inventory.md`). |
 | `docs/plans/mathematics_advanced.md` | The mathematics the advanced tiers need, built as types with proofs: complex discs, linear algebra and operators, the Fourier transform, groups, fields on grids, gauge links. |
-| `docs/DATA.md`, `simulation/datasets/` | The uncertainty convention (3σ agree, 5σ disagree; a model's own error) and the dataset records every measured figure is read from, each with its source, least count and convention. |
+| `docs/guides/data.md`, `simulation/datasets/` | The uncertainty convention (3σ agree, 5σ disagree; a model's own error) and the dataset records every measured figure is read from, each with its source, least count and convention. |
 | `docs/plans/tier15_onward.md`, `status.md` | Phase A (Tiers 13a to 19), Phase R and Phase B; the status of every tier, at the level of capabilities. |
 | `docs/plans/history_roadtree.md`, `worlds.md` | The history of physics as a road-tree of paradigms; worlds as the form of a preset. |
 
@@ -179,7 +179,7 @@ Phase R and Phase B (`docs/plans/tier15_onward.md`) are not begun. The advanced 
   by the ranges (true, false, or refused under A0.11), and ranges are written by the GUM's digits.
 - A theory's own error. A truncated theory (leading order, tree level, a cut series, a fitted model) carries its model
   error, the first omitted term or a sourced estimate of it, beside its numerical range, and comparisons with data
-  combine it with the measured σ: within 3σ agree, beyond 5σ disagree (`docs/DATA.md`, item 72, A0.40).
+  combine it with the measured σ: within 3σ agree, beyond 5σ disagree (`docs/guides/data.md`, item 72, A0.40).
 - Bends. An alternate universe bends one named assumption (`simulation/bends.py`, `docs/UNIVERSES.md`): restitution
   above 1, negative mass, inverse-cube gravity, a space of four axes, collisions that break momentum. The check on the
   assumption's line changes with the bend; nothing still enforces the old rule silently.
@@ -207,7 +207,7 @@ every tier of the scope, 0 to 19 and the phases after it.
   measure of progress. Do not run the full suite after every change.
 - Explanations. Each tier has notes (a lesson), a granular walkthrough committed with the tier, explainers for
   every preset with numbers read from runs, and a guide page for its hardest parts. Write in the style of
-  `docs/STYLE.md`.
+  `docs/guides/project-style.md`.
 - Assets are local files. HTML pages and other assets are saved in the repo (`docs/guide/`, built by a
   script), for the owner to open directly.
 - Keep dt small enough that the integrator's error does not affect the results a preset shows.
@@ -235,7 +235,7 @@ Standing facts about the code:
 
 Runs are cached by code hash (`simulation/run_cache.py`, `.cache/runs/`, `RUN_CACHE=0` to turn off, `RUN_CACHE=verify` to compare bit for bit); `tests/test_simulation_presets.py` and `tools/run_preset.py` read through it.
 
-Read first, in order: the banner at the top of this file; `docs/plans/rigor_sweep.md`; `docs/plans/mathematics_advanced.md`; `docs/plans/owner_notes_2026-10-11.md`, items 126 to 133 (the latest decisions, with items 58 to 74 before them); `docs/DATA.md` (the uncertainty convention and "A model's own error"); `.claude/skills/delegation/SKILL.md`; then `docs/plans/status.md`, `docs/plans/consolidation.md` (the two speeds, item 111), `docs/plans/phase_a_rest.md` and `docs/plans/tier15_onward.md`.
+Read first, in order: the banner at the top of this file; `docs/plans/rigor_sweep.md`; `docs/plans/mathematics_advanced.md`; `docs/plans/owner_notes_2026-10-11.md`, items 126 to 133 (the latest decisions, with items 58 to 74 before them); `docs/guides/data.md` (the uncertainty convention and "A model's own error"); `.claude/skills/delegation/SKILL.md`; then `docs/plans/status.md`, `docs/plans/consolidation.md` (the two speeds, item 111), `docs/plans/phase_a_rest.md` and `docs/plans/tier15_onward.md`.
 
 The work that stands, in the order it is to be taken up. Done items are cut from this list; each was checked against the history of `main` and the files named.
 
@@ -250,7 +250,7 @@ The work that stands, in the order it is to be taken up. Done items are cut from
    - Tier 14d.2: the box's sum over states taken as an integral has no named criterion or model error; the trap's finite-size shift is the model to follow.
    - Explainers whose "At t =" lines fail the phrasing check: NEWTONS_DROPS, NEWTONS_BLADDERS, SKYDIVER; and a Tier 0 explainer's "At t = 3.001 s" against a run that notices the return at 2.995 s.
    - Two tests call `math.fma`, which Python 3.13 has and the project's 3.11 lacks: guard them or replace the call.
-   - Tier 14b.4 (helium): the 1.516 eV gap is carried as the model's own error, which `docs/DATA.md` excludes; replace it with a sourced estimate of the correlation energy and judge the gap against that.
+   - Tier 14b.4 (helium): the 1.516 eV gap is carried as the model's own error, which `docs/guides/data.md` excludes; replace it with a sourced estimate of the correlation energy and judge the gap against that.
    - Tier 14a.3: the run's tunnelling transmission sits 5.5e-9 below the lattice's exact 0.1958371269; a run to 3 t_s would test the inside weight as the likely cause.
    - A body on an orbit in the relativistic Scene (15a.2's GPS satellite): the declared range grows from 9.3 m at 60 s to 1e6 m after 25 steps; the orbit needs Lohner's enclosure (`docs/rigor/tier5_lohner_audit.md`) before a day-long run can carry its range.
    - Tier 17d.3: the octet's model error takes Λ_χ = 1.2 GeV as a labelled estimate with no source read; read a source for the chiral scale, or derive the error from the octet's own SU(3)-breaking parameter.
@@ -260,6 +260,15 @@ The work that stands, in the order it is to be taken up. Done items are cut from
 4. The book lane (`docs/book/QUEUE.md`, the Opus lane of item 113): next is Chapter 32, waves of matter (G11), after G10 (Chapter 31, `ab35a853`, merged as `f5890473`); G9 (Interlude F) is on `main`. Every task carries the thread from discrete to continuous (`docs/plans/discrete_to_continuous.md`, section 4).
 5. The lab lane (owner note 132; `docs/plans/consolidation.md` section 3a). First its ledger, `docs/lab/FEEDBACK.md`, of every note on presets, explainers, lessons, walkthroughs, the guide and the sandbox, each with its source and its state (met, partly, unmet); the file is still to be written, and `docs/lab/` does not yet exist on `main`. Then the presets and their texts reworked tier by tier from Tier 0's first preset, the lab page built by `tools/build_lab.py`.
 6. The advanced simulations (owner note 133; `docs/plans/tier15_onward.md`, Phase B, "Advanced simulations"): wind and weather, air on bodies, water, fire, the solid Earth, soft matter, plasmas, the sky at scale, climate, and life's physics, each judged against the measurement its plan names. Each waits for the restructured engine to reach it.
+7. The guides (owner note 134, `docs/guides/README.md`), work they open: (a) `tools/guard.sh`, a memory guard with
+   the lock classes `suite`, `render` and `scratch`, used for the test shards, the films and agents' runs; (b) the
+   long runs (the full suite in shards, the Tier 14a suite, the films) as detached scripts in `tools/` with logs in
+   `logs/` and one watcher each, every script listed in `tools/README.md`; (c) the sources cited from an abstract
+   alone (Fixsen 2009 in Chapter 31, Shapiro et al. 2004 in Chapter 27 and SUN_BENDS_LIGHT) read in full or marked
+   "not read", and the dossiers checked for any other; (d) `.claude/skills/delegation/SKILL.md` cut to the project's
+   ladder and record, the general rules left to `docs/guides/agent-delegation.md`; (e) every brief and review
+   checks `research-guide.md`'s rules: sources in full, a reading log per dossier, claims with their kind, gaps
+   tested against a search.
 
 Two speeds run at once (owner item 111, `docs/plans/consolidation.md`): the front merges and builds the scope forward; the rear runs the rigour sweep from Tier 0. Each stage is committed and pushed, and this section is brought up to date at the same stop.
 

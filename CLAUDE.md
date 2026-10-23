@@ -8,6 +8,12 @@ scenarios, literature citations, assumptions registry, telemetry layer):
 Read that doc in full before writing any code. It is the source of truth; this file
 is just the distilled operating rules so you don't have to re-fetch it every turn.
 
+## The guides
+
+Every instruction that binds the whole project is in `docs/guides/` (its `README.md` is the index): agent
+operations, delegation, research, the word style, the project's style and the measured data. This file holds the
+project's own rules and wins where a general guide differs; folders keep only notes of their own.
+
 ## Non-negotiable rules
 
 1. No `numpy`, `scipy`, or any third-party vector/matrix/physics library in `engine/`.
@@ -97,14 +103,14 @@ Gathered since the sessions that built Tiers 0-7 and at every session since; the
 - Substance over tests: physics, simulation, presets and explanations first; tests
   later, and not the measure of progress.
 - Each tier gets notes, a granular walkthrough, explainers, and a guide page for its
-  hardest parts (docs/guide/pages/), in the word style of docs/STYLE.md
+  hardest parts (docs/guide/pages/), in the word style of docs/guides/project-style.md
   (`python tools/style.py scan` reports 0 hits).
 - Assets (HTML pages and the like) are local files in the repo, built by a script,
   never published as links.
 - Keep dt small enough that the integrator's error does not affect results.
 - Delegate and parallelise large work to agents in worktrees; granular commits.
 - Real data in every trigger and lesson, historical above all, each figure with its source and uncertainty
-  (`docs/DATA.md`); each theory's prediction set beside it in standard uncertainties (3σ agree, 5σ disagree).
+  (`docs/guides/data.md`); each theory's prediction set beside it in standard uncertainties (3σ agree, 5σ disagree).
 - The lessons are per-tier documents (`docs/tier_notes/tierN.md`). The book is a book (`docs/book/`): authored in
   the voice of a veteran professor, in parts whose chapters run into one another along shared arcs, chapters of
   differing shape, rigorous, richly illustrated and interactive, with history and numerical methods in depth
@@ -129,14 +135,14 @@ Gathered since the sessions that built Tiers 0-7 and at every session since; the
   with numbers; historical statements are shown in their own form and mapped to the modern one; every change of
   representation (x-t graph against x-y path, components against vectors, frames) is said explicitly and drawn.
 - No staged framing in any text ("for exactly this reason", "this answers this question", "one and only one
-  purpose"): state the fact, and the motivation in its own sentence where it matters (`docs/STYLE.md`).
+  purpose"): state the fact, and the motivation in its own sentence where it matters (`docs/guides/project-style.md`).
 - More control in the simulation: vectors toggled on and off, vector and Cartesian views side by side, the norm of a
   vector a Scene choice apart from the distance between bodies, each with its wacky world, live in the sandbox.
 - Merge work as it passes review, in dependency order. The owner's notes come from whatever `main` they last pulled
   (`docs/plans/owner_notes_*.md`).
 - The code follows the architecture and the theory's abstractions: vectors in the theory are `Vector`s in the code,
   with vector operations; operators the theory uses (differentiation, integration, the gradient) are named functions
-  used everywhere they apply, once added (`docs/STYLE.md`, Code).
+  used everywhere they apply, once added (`docs/guides/project-style.md`, Code).
 - Delegation (2026-10-11, amended 2026-10-14 by item 87): Opus 5.5 and Haiku 5.5, with Sonnet 5.5 at high effort as a
   trial rung. Haiku at high effort at most builds everything outside the book, engine physics included; Opus at high
   effort only, for the key reviews, the book and the orchestration; where a kind of task fails often on Haiku, the
@@ -177,4 +183,4 @@ Gathered since the sessions that built Tiers 0-7 and at every session since; the
   owner's notes, and proceeds; the owner may overrule.
 - Model error (2026-10-12, item 72): a truncated theory (leading order, tree level, a cut series, a fitted model) carries
   its model error, the first omitted term or a sourced estimate of it, beside its numerical range; comparisons combine it
-  with the measured σ; refusal only where the expansion breaks down (`docs/DATA.md`).
+  with the measured σ; refusal only where the expansion breaks down (`docs/guides/data.md`).

@@ -2,7 +2,7 @@
 15a's presets set beside the weak-field clock.
 
 The GPS figures live in simulation/datasets/relativity.py (Ashby 2003, equations 18, 35 and 36), and
-this module refers to them by their labels. Conventions: docs/DATA.md.
+this module refers to them by their labels. Conventions: docs/guides/data.md.
 
 Pound and Rebka's figures are traced through two secondary sources that print them, since the
 paper's page could not be read from the review's container (2026-10-12: the APS page sits behind a

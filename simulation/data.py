@@ -2,7 +2,7 @@
 
 A measured figure keeps the standard uncertainty its source states. A theory's prediction,
 a proven range, is compared with it in standard uncertainties, and the verdict is labelled
-statistical: no measurement proves a range. Conventions: docs/DATA.md.
+statistical: no measurement proves a range. Conventions: docs/guides/data.md.
 """
 
 import math
@@ -59,7 +59,7 @@ class ModelError:
     basis: "first omitted term" (the size of the next term, where it is computed),
     "sourced estimate" (an estimate of its size taken from a cited source, the residual being
     judged excluded as a source) or "fit residual" (a fitted model's residual standard
-    deviation); source: where the size comes from, in words (A0.40, docs/DATA.md,
+    deviation); source: where the size comes from, in words (A0.40, docs/guides/data.md,
     "A model's own error")."""
 
     __slots__ = ("size", "basis", "source")

@@ -6,7 +6,7 @@ In 1662 Robert Boyle shut a column of air in the short leg of a J-shaped glass t
 
 A gas of N discs at temperature T in a box of volume V presses on its walls with P = Z N k T / V, Z the compressibility factor (A12.2). At fixed N and T the product P V stays N k T Z, constant wherever Z is near 1. Here each tube holds 200 argon-like discs at 288.15 K, its height 3.8 nm a space, chosen, and its width 50 nm. The centres reach the tube less a radius on each side (A12.33), so at 48 spaces they cover η = 0.0020 of it and at 12 spaces 0.0081; Henderson's Z rises from 1.0040 to 1.0164, and the pressure at 12 spaces is 4.0225 × 1.0164/1.0040 = 4.072 times that at 48 (the first factor is the ratio of the centres' areas).
 
-Boyle printed no uncertainty. His table of 25 readings is read here with a sigma from its own scatter about his hypothesis, D A constant (docs/DATA.md, rule 3): 0.36% of each reading, 0.104 inch at 48 spaces and 0.420 inch at 12, between one and two sixteenths of an inch where he read in sixteenths. That sigma cannot test the hypothesis it was read about. It can set a different model beside the table: hard discs, D = K Z(η_A)/A with η_A = 0.0020 × 48/A, its one constant K fitted to the 25 rows.
+Boyle printed no uncertainty. His table of 25 readings is read here with a sigma from its own scatter about his hypothesis, D A constant (docs/guides/data.md, rule 3): 0.36% of each reading, 0.104 inch at 48 spaces and 0.420 inch at 12, between one and two sixteenths of an inch where he read in sixteenths. That sigma cannot test the hypothesis it was read about. It can set a different model beside the table: hard discs, D = K Z(η_A)/A with η_A = 0.0020 × 48/A, its one constant K fitted to the 25 rows.
 
 ### In the scene
 

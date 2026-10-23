@@ -74,7 +74,7 @@ Captions
 
 Style
 - Dark text on white. Colours and sizes come from `figures/lib/style.py`, and only from there.
-- Labels and captions follow `docs/STYLE.md`.
+- Labels and captions follow `docs/guides/project-style.md`.
 
 Sound and motion
 - `sound.write_wav` writes samples as 16-bit mono WAV, scaled to the largest value; the figure's

@@ -58,7 +58,7 @@ def sheets_in_one_dimension(scene):
 def speed_of_light_evidence(scene):
     """Maxwell's 1/sqrt(mu0 eps0), the scene's c (exact in our universe, a what if's when
     bent), beside every measurement of light's speed and the bench's ratio of units: in vacuum
-    c, across the Earth's orbit 2 au / c (D11c.1 to D11c.5, D11c.7; docs/DATA.md). LIGHT_SPEED
+    c, across the Earth's orbit 2 au / c (D11c.1 to D11c.5, D11c.7; docs/guides/data.md). LIGHT_SPEED
     holds speeds alone; the apparatus beside them is LIGHT_SPEED_APPARATUS, which is no evidence.
     Foucault's 1862 figure is the speed in space (C. R. 55, p. 501 and p. 796), so it meets c
     itself (re-opened for Tier 11d's reading of his pages)."""

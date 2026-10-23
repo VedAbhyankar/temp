@@ -81,7 +81,7 @@ def order_limit_frequency(m1, m2, order):
     order 0: the leading order, while its omitted 1PN term of τ is at most 10 % (A15d.3, at equal masses).
     order 1: the 1PN order, while its omitted 1.5PN tail of τ is at most 10 % of the 1PN-corrected series, at η.
     order 1.5: its 10 % limit needs the omitted 2PN term, which the code does not hold. It is refused at least where the series
-    of τ stops decreasing, the tail's size (32π/5) x^(3/2) reaching the 1PN term's a x: x = (a / (32π/5))^2 (docs/DATA.md,
+    of τ stops decreasing, the tail's size (32π/5) x^(3/2) reaching the 1PN term's a x: x = (a / (32π/5))^2 (docs/guides/data.md,
     "A model's own error": a truncated theory is refused where its successive terms stop decreasing)."""
     if order == 0:
         x = X_BOUND

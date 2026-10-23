@@ -26,7 +26,7 @@ rounding counted. Each operation was also asked whether its refusals raise with 
 check, in the form of the one named `enforce` (owner items 81 and 88, `docs/plans/creative_mode.md` section 1);
 whether each comparison decides by the ranges, or refuses, or (item 89) subdivides and then carries a range that
 covers every outcome; whether it is written in vector notation; whether the law it computes is a named function;
-whether a truncated model carries its model error (`docs/DATA.md`, "A model's own error"); whether each passage from
+whether a truncated model carries its model error (`docs/guides/data.md`, "A model's own error"); whether each passage from
 the discrete to the continuous is named with its criterion and its model error (item 86,
 `docs/plans/discrete_to_continuous.md` section 1); and whether each tolerance names its derivation.
 
@@ -592,7 +592,7 @@ Six questions.
 ## Pass 1 (2026-10-15)
 
 The window's pass over Tier 10 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
-2026-10-15, CLAUDE.md's directives, `docs/DATA.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
+2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
 It read `engine/tier10_analytical/`, `simulation/presets/tier10.py` (11 presets), `docs/tier_notes/tier10.md` (218
 lines), `docs/walkthrough/tier10.md` (56 lines), the guide page `tier10_least_action.html` and this audit, on `main` at
 5a306b05. Checks run: a script over the 11 keys (each has an explainer, a link from the notes and a place in the

@@ -36,7 +36,7 @@ them; JPL's mean-element table prints for Io and Europa the period of the mean a
 the turning of the periapsis moves off the sidereal one), JPL's mean semimajor axes, JPL's G M
 of Jupiter and of each moon (JUP365) with their uncertainties, the equatorial radius and the
 sidereal year of Jupiter (JPL), and J2 from NASA's Jupiter fact sheet. Conventions:
-docs/DATA.md.
+docs/guides/data.md.
 """
 
 import math

@@ -22,7 +22,7 @@ rounding counted. Each operation was also asked whether its refusals raise with 
 check, and whether they go through one named `enforce` (owner items 81 and 88, `docs/plans/creative_mode.md`
 section 1); whether each comparison decides by the ranges (item 76) and what it does with an undecided branch (item
 89); whether it is written in vector notation with dimensions; whether the law it computes is a named function;
-whether a truncated model carries its model error (`docs/DATA.md`, "A model's own error"), the grid as a field above
+whether a truncated model carries its model error (`docs/guides/data.md`, "A model's own error"), the grid as a field above
 all (item 86, `docs/plans/discrete_to_continuous.md`, row "A grid of field values as a field"); and whether each
 tolerance names its derivation.
 
@@ -89,9 +89,9 @@ is broken), gap (the result holds and is wider than it need be, or a piece the t
 | D12 | field_momentum.py:69-199; simulation/fields_that_move.py:300-333 | the rate of the field's interaction momentum and the account of A11.45 | defect | floats throughout: Gauss–Legendre nodes by Newton's method stopped at `1e-16` with no error bound (a fourth quadrature in `operators_inventory.md`), `h = 1e-4 * gap / fastest` underived, the centred difference's truncation uncounted, the quadrature's error estimated by refinement and returned as a float; `holds` when the gap is within `3.0 * estimate` plus the forces' radius, a factor by taste, decided on nominal values |
 | D13 | propagation.py:25-105 | the crossing ratio, Coulomb's bound, the push across a body, the delayed binary | defect | bare floats: no range, no units. `delayed_binary` finds each retarded time by 40 fixed-point steps of contraction factor 1/ratio, with no bound on the remainder (at ratio = 1.1 the factor (1/1.1)⁴⁰ = 0.022); the history is read by linear interpolation and the orbit by Verlet, neither error counted; "about 4πv/c_g of itself each orbit" is an estimate with no label |
 | D14 | galilean.py:14-23 | Faraday's residual is zero, Ampère's is not | defect | floats: (1 − v/c) − (c − v)/c rounds to a value that need not be 0, so the trigger's zero is shown, unproven; on quantities the residual's range holds 0 |
-| D15 | layer_reflection.py:36-41, 216-220; simulation/fields_that_move.py:413-416 | a layer returning more than 1 % is shown failing (A11.41) | defect | `TARGET = 0.01` is a fixed percentage threshold, which `docs/DATA.md` excludes as a rule, decided on the upper end alone; `energy ± energy_bound` rounded to nearest (a half-unit hole at each end of "returned"); "left" a bare float |
+| D15 | layer_reflection.py:36-41, 216-220; simulation/fields_that_move.py:413-416 | a layer returning more than 1 % is shown failing (A11.41) | defect | `TARGET = 0.01` is a fixed percentage threshold, which `docs/guides/data.md` excludes as a rule, decided on the upper end alone; `energy ± energy_bound` rounded to nearest (a half-unit hole at each end of "returned"); "left" a bare float |
 | D16 | simulation/propagation.py:54-75, 200-245 | each interaction acting at once flagged past the model tolerance (A11.52) | defect | the crossing ratio is worked from the nominal places and speeds in floats and compared with `>`: a midpoint decision with no A0.27 label (item 76) |
-| D17 | simulation/presets/tier11c.py:58-73; simulation/datasets/light_speed.py:183-187; simulation/datasets/induction.py:35-44 | Maxwell's 1/√(μ₀ε₀) set beside the measurements of light's speed | defect | no named function computes 1/√(μ₀ε₀); the preset reads the scene's c, and since ε₀ is defined as 1/(μ₀c²) the comparison is circular. The bench's prediction is Weber and Kohlrausch's ratio of units, whose row was taken from search summaries of Longair's commentary, its uncertainty "unread" (their 1857 paper not read): the source's own statement or scatter is the first choice of `docs/DATA.md`, and "the source prints none" is not yet established. Foucault's bound (σ = 500 000/√3 m/s, a maximum) and Evenson's 299 792 456.2(1.1) m/s are recorded with source and convention and hold |
+| D17 | simulation/presets/tier11c.py:58-73; simulation/datasets/light_speed.py:183-187; simulation/datasets/induction.py:35-44 | Maxwell's 1/√(μ₀ε₀) set beside the measurements of light's speed | defect | no named function computes 1/√(μ₀ε₀); the preset reads the scene's c, and since ε₀ is defined as 1/(μ₀c²) the comparison is circular. The bench's prediction is Weber and Kohlrausch's ratio of units, whose row was taken from search summaries of Longair's commentary, its uncertainty "unread" (their 1857 paper not read): the source's own statement or scatter is the first choice of `docs/guides/data.md`, and "the source prints none" is not yet established. Foucault's bound (σ = 500 000/√3 m/s, a maximum) and Evenson's 299 792 456.2(1.1) m/s are recorded with source and convention and hold |
 | D18 | engine/tier11a_charge/units.py (read by yee.py:32-33) | μ₀ as a dataset record | defect, Tier 11a's | CODATA 2018's 1.25663706212(19) × 10⁻⁶ N/A² is written in code; CODATA 2022 gives 1.25663706127(20) × 10⁻⁶. The record and the update belong to the Tier 11a audit; 11c's `MU0_SHARE` follows |
 | D19 | yee.py:569-572; field_momentum.py:290-316 | the field's energy and the account in joules | defect | `energy()` returns a bare float in joules; the account's `scale = ½ε₀ds^d` is a float product whose rounding is said to be covered by "eps0's measured share, generously twice it", with no line of proof; "residual" and "bound" are returned as bare floats |
 | G1 | grid_rounding.py:143-160 | the radius at S√d = 1 | gap | sound and quadratic in the steps: Σ each·(H − h) summed over half-steps. Along d'Alembert's two characteristics a value gathers at most two contributions of weight at most 1 from each earlier half-step, a bound linear in the steps; the run shows the error at 5.9e-4 of the radius after 60 steps |
@@ -223,7 +223,7 @@ grid's rounding radius); the Courant number S; and the order. Below N = 2 the gr
 aliases onto a longer one (the sampling theorem), and the passage refuses. Above it the model error of a wave of
 amplitude a after n steps is at most a·min(2, 2n\|asin(Sσ) − Sπ/N\|), exact per wave by H8. On a line its expansion
 in x = π/N begins (S² − 1)x²/6 (from sin x = x − x³/6 + ... and asin y = y + y³/6 + ...); where the series' terms
-stop decreasing, `docs/DATA.md` would place a refusal earlier than N = 2 (question 7).
+stop decreasing, `docs/guides/data.md` would place a refusal earlier than N = 2 (question 7).
 
 ## 5. The simulation's checks
 
@@ -425,7 +425,7 @@ Seven questions.
 3. The layer's reflection (D15). The 1 % target is a fixed percentage. Recommended: the measured √R carried as a model
    error on the grid's readings and judged against the scene's model tolerance (Sprint 12).
 4. The momentum account's factor 3 (D12). The refinement's estimate can be (a) declared a standard uncertainty,
-   labelled, so that the account agrees within 3σ and disagrees beyond 5σ by `docs/DATA.md`'s rule; or (b) replaced
+   labelled, so that the account agrees within 3σ and disagrees beyond 5σ by `docs/guides/data.md`'s rule; or (b) replaced
    by a proven quadrature bound, which needs bounds on the fields' derivatives over all space. Recommended: (a) now,
    (b) when Tier 5's quadratures carry their remainders.
 5. Weber and Kohlrausch (D17). Their ratio of units entered through a quotation found in search summaries, its
@@ -437,6 +437,6 @@ Seven questions.
    1.25663706127(20) × 10⁻⁶ N/A² as the value used, CODATA 2018's kept as history, done in the Tier 11a audit's
    sprints.
 7. The passage's refusal (D11 a). Sprint 11a refuses below N = 2 cells a wavelength, where the grid aliases the
-   wave. `docs/DATA.md` asks for a refusal where the expansion breaks down, which for the phase error's series in
+   wave. `docs/guides/data.md` asks for a refusal where the expansion breaks down, which for the phase error's series in
    (π/N)² may lie above 2 cells. Recommended: refuse at the point the series' computed terms stop decreasing, the
    model error carried above it, creative mode recording a run below it.

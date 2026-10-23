@@ -3,7 +3,7 @@
 Part of `docs/plans/tiers_8_to_13.md`. Package `engine/tier12_thermodynamics/`. It can open when 11a closes, beside
 11b to 11d (decision D2). Written on 2026-10-06 from the draft of the same day, in the form of the finished Tier 8 plan
 (`docs/plans/tier8.md` on `wip/plan-tier8`), against the engine as it stands on `main` (Tiers 0 to 7), the plans of
-Tiers 8 to 11 and 13b on `wip/plans-tiers-8-13`, the measured-data convention of `docs/DATA.md` (A0.40, on
+Tiers 8 to 11 and 13b on `wip/plans-tiers-8-13`, the measured-data convention of `docs/guides/data.md` (A0.40, on
 `wip/tier7-contacts`) and `docs/plans/beyond_tier_13.md`, which takes two of Tier 12's failures as the quantum line's
 triggers. The sections follow the overview's order; a register of measured data, a section on finite propagation and
 a section on the order of events within a run are added.

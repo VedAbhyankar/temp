@@ -1,4 +1,4 @@
-"""Effective temperatures of main-sequence spectral types, from Mamajek's archived table (Tier 19; docs/DATA.md).
+"""Effective temperatures of main-sequence spectral types, from Mamajek's archived table (Tier 19; docs/guides/data.md).
 
 The table is the updated form of Pecaut and Mamajek (2013), Table 5, version 2022.04.16, saved in files/ on 2026-10-17
 (EEM_dwarf_UBVIJHK_colors_Teff_2026-10-17.txt, with its NOTE). Each Teff is read from the file in code: the row of the

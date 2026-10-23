@@ -13,10 +13,10 @@ Verdict: fail on one defect, the units of the doublet. Re-run at the same rung (
 
 - The constants: alpha from Tier 0's CODATA 2022 record, R_inf and m_p/m_e from CODATA 2022, each with three standard
   uncertainties either side (the records' convention), in place of CODATA 2018 values with one sigma as the radius.
-- The model error (docs/DATA.md): each truncation carries its first omitted term, computed. Without the anomaly, the
+- The model error (docs/guides/data.md): each truncation carries its first omitted term, computed. Without the anomaly, the
   anomaly's part (8.457e-4 cm^-1); with it, Dirac's next order (1.215e-5 cm^-1). The first version used alpha^2 of the
   leading term for every row.
-- The refusal: check_leading_order refused a residual beyond the model error, against docs/DATA.md (a truncated theory is
+- The refusal: check_leading_order refused a residual beyond the model error, against docs/guides/data.md (a truncated theory is
   refused only where its expansion breaks down). Replaced by check_expansion, which refuses an omitted term not below the
   term before it. The comparisons now read: plain sum +431 combined sigma (disagrees), Thomas half -1.01, with the anomaly
   -1.02 (both agree).
@@ -27,7 +27,7 @@ Verdict: fail on one defect, the units of the doublet. Re-run at the same rung (
 `engine/tier16c_thomas/spin_orbit.py` holds wavenumbers in cm^-1 inside Quantities whose dimension is m^-1
 (`INVERSE_LENGTH = Dimension(length=-1)`; `reduced_mass_rest` multiplies by 0.01 and keeps the dimension). A Quantity that
 prints "0.365 1/m" while it means 0.365 cm^-1 = 36.5 m^-1 is a dimensional error by a factor 100, which the dimension
-checks cannot catch. docs/DATA.md (line 122) holds printed cm^-1 as m^-1, times 100.
+checks cannot catch. docs/guides/data.md (line 122) holds printed cm^-1 as m^-1, times 100.
 
 Fix:
 1. In spin_orbit.py keep every Quantity in SI, m^-1: remove the `* 0.01` in `reduced_mass_rest` (2 R_inf/alpha^2 is then in

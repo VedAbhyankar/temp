@@ -75,7 +75,7 @@ Read with `owner_notes_2026-10-09.md` (items 25 to 57). Numbered on from there.
 72. A simplified formula's failure is expected and shown; the threshold where it is refused is the coordinator's
     judgement. Decided: no fixed percentage. A truncated theory carries its model error (the first omitted term, or a
     sourced estimate) beside its numerical range; comparisons combine it with the measured σ; refusal only where the
-    expansion breaks down (`docs/DATA.md`, "A model's own error"). Item 70's 10 % is withdrawn.
+    expansion breaks down (`docs/guides/data.md`, "A model's own error"). Item 70's 10 % is withdrawn.
 73. The advanced physics (groups, fields, gauges, operators) is built on mathematics the project builds itself, as
     vectors were, complex numbers included. The tiers from 14a onward used Python's complex and ad hoc matrices; the
     plan to build the types (complex discs, linear algebra, the FFT, groups, fields, lattice gauge links) is
@@ -263,7 +263,7 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
     refusal kinds as the audit gives them (a real potential a precondition, Im V ≤ 0 held, the starting norm an input).
 97. Decided by the coordinator under item 94, from the audit of Tier 14b (`docs/rigor/tier14b_audit.md` on
     `wip/rigor-tier14b`): (1) CODATA 2022 in one record shared with Tier 11a's μ₀ and the dalton (item 95); (2) the
-    one-sided fine-structure shift carried as a labelled model error by `docs/DATA.md`'s rule until Tier 16 computes
+    one-sided fine-structure shift carried as a labelled model error by `docs/guides/data.md`'s rule until Tier 16 computes
     it; (3) sprints S1 to S4 now (the Numerov first step restores order 4), S11's proven enclosures once 14a's types
     land; (4) helium's lower bound (Temple's) labelled open; (5) 14b's merge held until S1 to S10 land, then the
     hydrogen slice merges as 14b's first part, the rest of its brief (Zeeman, helium, Lyman, presets, the large-n
@@ -532,3 +532,13 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
 133. The owner, 2026-10-24: the end of the project's ideas widens to more advanced simulations, wind's dynamics and
      the like, wherever the restructured engine can reach them. Listed in `tier15_onward.md`, Phase B, "Advanced
      simulations", each with the measurement it is judged against.
+
+134. The owner, 2026-10-24: four guides of the owner's, shared with other projects, become this project's guiding
+     set: `agent-operations.md`, `agent-delegation.md`, `research-guide.md` and `style-guide.md`. Every instruction
+     that binds the whole project moves to one place, `docs/guides/`, with an index (`docs/guides/README.md`);
+     folders keep only notes of their own. The coordinator's rulings (item 94): `docs/STYLE.md` and `docs/DATA.md`
+     move into the folder as `project-style.md` and `data.md`, every reference rewritten; `docs/reference/`'s
+     `writing_style.md` and `delegation.md`, earlier drafts of two of the four, are removed; `CLAUDE.md` stays at
+     the root and wins where a general guide differs; the conflicts between the guides are reconciled in the index
+     (the number of agents, sources read in full, the memory guard, long runs as detached scripts, the status list),
+     and the work they open is listed in HANDOVER, section 8.

@@ -123,7 +123,7 @@ preset of Tier 0, against a ledger.
 1. A ledger first, `docs/lab/FEEDBACK.md`: every note the owner has given on presets, explainers, lessons,
    walkthroughs, the guide pages and the sandbox (`owner_notes_2026-10-07.md` to `owner_notes_2026-10-11.md`, items
    57, 58, 69 and the rest; CLAUDE.md's directives on the simulation, worlds, alternate universes, vectors and the
-   norm; `docs/plans/worlds.md`; `docs/STYLE.md`; the sessions' records in HANDOVER; the review notes in
+   norm; `docs/plans/worlds.md`; `docs/guides/project-style.md`; the sessions' records in HANDOVER; the review notes in
    `docs/reviews/`), and the learnings of the sessions, each with its source, what it asks, and its state in the
    present presets (met, partly, unmet).
 2. Then each tier in order: its presets made worlds with the proof's minimal model inside as a check (item 69); each
@@ -153,6 +153,6 @@ preset of Tier 0, against a ledger.
 
 1. Now: the two speeds (section 1), with the lanes above.
 2. With the merges: each tier's documents at the depth of the others (`README.md`, `status.md`, HANDOVER section 4,
-   `docs/UNIVERSES.md`, `docs/DATA.md`, `docs/ASSUMPTIONS.md` rebuilt).
+   `docs/UNIVERSES.md`, `docs/guides/data.md`, `docs/ASSUMPTIONS.md` rebuilt).
 3. After the merges: section 4's items 2 and 3 (one sprint each, front), then item 1 and the lab, tier by tier (rear).
 4. The book's lane from now: the ledger, then Chapter 1 rewritten, for the owner to iterate on (item 113).

@@ -108,7 +108,7 @@ $$
 
 with the abstract's value; with Table 2's $67.36 \pm 0.54$, 4.85$\sigma$.
 
-Under the convention of `docs/DATA.md` (A0.40): a comparison agrees if some allowed value lies within 3$\sigma$, disagrees if every allowed value lies beyond 5$\sigma$, and is in tension between. At 4.9$\sigma$ the two figures are in tension, short of disagreement: the value lies between the two thresholds. Five sigma is the threshold physics asks before it calls a discovery, and the tension does not reach it. The tension is a statistical statement about two measurements, each of which carries its own systematic errors.
+Under the convention of `docs/guides/data.md` (A0.40): a comparison agrees if some allowed value lies within 3$\sigma$, disagrees if every allowed value lies beyond 5$\sigma$, and is in tension between. At 4.9$\sigma$ the two figures are in tension, short of disagreement: the value lies between the two thresholds. Five sigma is the threshold physics asks before it calls a discovery, and the tension does not reach it. The tension is a statistical statement about two measurements, each of which carries its own systematic errors.
 
 ## Sources
 

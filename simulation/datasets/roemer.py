@@ -11,7 +11,7 @@ Observatory together, is disputed (Bobis and Lequeux 2008; Fabricius 2019). It g
 emersion of Io on 9 November 1676 seen at Paris "at 5 a Clock, 35'. 45''. at Night, 10 minutes
 later than it was to be expected, by deducing it from those that had been observed in the
 Month of August". It prints no uncertainty, and names no day in August: every comparison with
-these figures is undecided (A0.40). Conventions: docs/DATA.md.
+these figures is undecided (A0.40). Conventions: docs/guides/data.md.
 """
 
 from engine.tier0_kinematics_scalar.quantity import SECOND, decimal

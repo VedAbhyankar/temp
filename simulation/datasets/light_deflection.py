@@ -1,6 +1,6 @@
 """The deflection of starlight grazing the Sun, as measured, for Tier 15c's preset SUN_BENDS_LIGHT.
 
-Units: arcseconds, at an impact parameter of the Sun's radius. Conventions: docs/DATA.md.
+Units: arcseconds, at an impact parameter of the Sun's radius. Conventions: docs/guides/data.md.
 
 - Sobral and Príncipe (1919): Dyson, Eddington and Davidson, Phil. Trans. R. Soc. A 220, 291 (1920),
   DOI 10.1098/rsta.1920.0009, read on the printed page (a JSTOR scan, 2026-10-18): section 39, p. 331,

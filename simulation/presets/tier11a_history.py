@@ -1,5 +1,5 @@
 """Tier 11a's historical presets: each one the apparatus and the numbers of one experiment,
-traced to its printed source (simulation/datasets/charges_history.py, docs/DATA.md).
+traced to its printed source (simulation/datasets/charges_history.py, docs/guides/data.md).
 
 Each build function calls the Scene's public methods and nothing else, written out in full
 so its explainer can show the very same code.

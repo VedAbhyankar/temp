@@ -4,7 +4,7 @@ calculators read. Each figure as its source prints it, in MeV or GeV, with its s
 
 Sources: LEP Electroweak Working Group et al., Physics Reports 427, 257 (2006), arXiv:hep-ex/0509008 (the journal
 reference is not in the arXiv text and is marked unverified there); Particle Data Group, Review of Particle
-Physics (rev. May 2026) and (2024); CDF Collaboration, Science 376, 170 (2022). The conventions: docs/DATA.md.
+Physics (rev. May 2026) and (2024); CDF Collaboration, Science 376, 170 (2022). The conventions: docs/guides/data.md.
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal

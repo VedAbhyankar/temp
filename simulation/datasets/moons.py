@@ -16,7 +16,7 @@ American edition, p. 386 (the table) and p. 398 (Book III, Prop. VIII, Cor. 1, J
 The modern figures are NASA's Jovian Satellite Fact Sheet (sidereal periods to the millionth
 of a day, semi-major axes to 100 km) and DE440's G M of the Sun and of Jupiter's system. The
 fact sheet prints no uncertainty: its rows are statements, and the comparisons with them are
-undecided (A0.40). Conventions: docs/DATA.md.
+undecided (A0.40). Conventions: docs/guides/data.md.
 """
 
 import math

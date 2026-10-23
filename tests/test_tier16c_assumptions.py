@@ -50,7 +50,7 @@ def test_a_moment_not_above_one_is_refused():
 
 
 def test_an_expansion_whose_omitted_term_is_not_below_the_term_before_it_is_refused():
-    # docs/DATA.md: a truncated theory is refused only where its expansion breaks down
+    # docs/guides/data.md: a truncated theory is refused only where its expansion breaks down
     with pytest.raises(ValueError, match="A16c.3"):
         check_expansion(1.0, 2.0)
     assert check_expansion(doublet(thomas=True).value, next_order_si()) < 1e-4

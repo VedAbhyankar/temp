@@ -19,7 +19,7 @@ rounding counted. Each operation was also asked whether one range enters twice a
 problem: Moore, Kearfott and Cloud, *Introduction to Interval Analysis*, SIAM 2009, section 4.1); whether its
 refusals raise with an assumption id on the line of the check (owner item 81); whether each comparison decides by the
 ranges or refuses (item 76); whether it is written in vector notation; whether the law it computes is a named
-function; whether a truncated model carries its model error (`docs/DATA.md`, "A model's own error"), the passage from
+function; whether a truncated model carries its model error (`docs/guides/data.md`, "A model's own error"), the passage from
 the chain to the string above all (item 86, `docs/plans/discrete_to_continuous.md`); and whether each tolerance names
 its derivation.
 
@@ -255,7 +255,7 @@ n-th mode at cq, q = nπ/L. The chain's n-th mode is 2√(k/m) sin(qa/2). With x
 0 ≤ 1 − sin x / x ≤ x²/6 for every real x, since x − x³/6 ≤ sin x ≤ x for x ≥ 0. So the chain's frequency falls
 short of the string's by at most (qa)²/24 of itself, the criterion qa and the model error of the passage. The group
 speed falls short by at most (qa)²/8, since 1 − cos x ≤ x²/2. Neither bound needs a refusal: each holds at every qa,
-and a comparison combines it with the measured σ (`docs/DATA.md`).
+and a comparison combines it with the measured σ (`docs/guides/data.md`).
 
 ### 4.6 The rigid limit (H9)
 
@@ -295,7 +295,7 @@ u_s²)^(−3/2). The linear wave equation leaves out a relative 1 − (1 + u_s²
 term, the model error of A9.11. An elastic string's tension also grows with its stretch, a term of the same order
 (G. F. Carrier, "On the non-linear vibration problem of the elastic string", Quarterly of Applied Mathematics 3, 1945,
 157-165), carried as a labelled estimate of the same size. The binomial series of (1 + y)^(−3/2) converges for
-|y| < 1, so the expansion breaks down at |u_s| = 1, where the refusal belongs (`docs/DATA.md`); the flag at 0.1 is a
+|y| < 1, so the expansion breaks down at |u_s| = 1, where the refusal belongs (`docs/guides/data.md`); the flag at 0.1 is a
 fixed threshold in its place.
 
 ## 5. The simulation's checks
@@ -394,7 +394,7 @@ N/m³ each raise with the id.
 ### Sprint 7: Rayleigh's model error (D18)
 
 Add `rayleigh_model_error(load, spring_mass, frequency)` to `closed_form.py`: `frequency * mu * mu / 90.0`, μ =
-m_s/m, its docstring the expansion of section 4.3 and the label "the first omitted term (docs/DATA.md)". Callers that
+m_s/m, its docstring the expansion of section 4.3 and the label "the first omitted term (docs/guides/data.md)". Callers that
 set Rayleigh's frequency beside a run combine it in quadrature with the run's σ. The test: at μ = 0.01 and 0.1, the
 gap between `rayleigh_frequency` and `spring_with_mass` lies within 1.1 times the model error and above 0.9 times it.
 
@@ -521,7 +521,7 @@ Five questions.
 ## Pass 1 (2026-10-15)
 
 The window's pass over Tier 9 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
-2026-10-15, CLAUDE.md's directives, `docs/DATA.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
+2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
 It read `engine/tier9_oscillation/`, `simulation/presets/tier9.py`, `tier9_collisions.py`, `tier9_drag.py` and
 `bounce_drag.py` (25 presets), `docs/tier_notes/tier9.md` (255 lines), `docs/walkthrough/tier9.md` (92 lines), the guide
 page `tier9_a_push_takes_time.html`, `simulation/datasets/oscillators.py` and this audit, on `main` at f9263eb3. Checks
@@ -567,7 +567,7 @@ review checks the spread's source.
 
 The worker digitises Schlichting's plotted C_d against Re for a sphere (*Boundary-Layer Theory*, the edition and figure
 named), labelled as digitised with the method, into `sphere_drag.py`, and fits Morrison's correlation's residual
-standard deviation over the points (`docs/DATA.md`, a fitted model), which replaces P2's spread as the model error. The
+standard deviation over the points (`docs/guides/data.md`, a fitted model), which replaces P2's spread as the model error. The
 test: the record holds the points and the residual; the drag presets read it. The review checks the digitisation note
 and that no point is judged against a fit to itself.
 
@@ -604,7 +604,7 @@ The worker sets the material of each body in `STEEL_CRADLE`, `BALL_STACK`, `CRUM
 read from them where they stand for a real material and commented "chosen" where they do not. The test: with Tier 7's
 sprint 12 in place, every Tier 9 preset runs to its stop. The review spot-runs two presets.
 
-### Sprints P9 to P12: the lesson told along its runs (docs/STYLE.md, "The tier notes"; worlds.md section 6)
+### Sprints P9 to P12: the lesson told along its runs (docs/guides/project-style.md, "The tier notes"; worlds.md section 6)
 
 The worker rewrites `tier9.md`'s lesson around its runs, each law with "Why it must be so", "What breaks without it",
 "The numbers" read from its presets, its history told in full and its model error named: P9 the spring and Hooke's law

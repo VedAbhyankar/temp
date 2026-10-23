@@ -24,7 +24,7 @@ undecided contact meets item 78's rule (subdivide, then refuse naming the id; it
 subdivision the run carries every outcome under a range that covers them all, and refuses naming the id only where no
 covering range has meaning); whether its refusals raise with an
 assumption id on the line of the check (item 81); whether a truncated or idealised model carries its model error
-(`docs/DATA.md`, "A model's own error"; item 72); whether each passage from the discrete to the continuous is
+(`docs/guides/data.md`, "A model's own error"; item 72); whether each passage from the discrete to the continuous is
 named with its criterion (item 86); whether the law it computes is a named function in vector notation; and whether
 each tolerance names its derivation (rule 8).
 
@@ -379,7 +379,7 @@ refuses naming A7.21. The review checks the band against `rigid_limit.blow_bound
 
 `SpeedLaw` gains `model_error`, a labelled standard uncertainty of e or the words "the source prints none"; the ice
 law carries the words with the dataset's note, and its HIGHEST the label "an estimate: Paper II's greatest speed".
-`restitution()` returns the range with the model error beside it, as `docs/DATA.md` asks. The test: the ice law's
+`restitution()` returns the range with the model error beside it, as `docs/guides/data.md` asks. The test: the ice law's
 range names its model error's source. The review checks the dataset text matches the papers' sections cited.
 
 ### Sprint 14 onward: several points proven (D8), the passage at several contacts (G4), the operators (G6), A7.11's limit (G5)
@@ -428,7 +428,7 @@ Five questions:
 ## Pass 1 (2026-10-15)
 
 The window's pass over Tier 7 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
-2026-10-15, CLAUDE.md's directives, `docs/DATA.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
+2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
 It read `engine/tier7_collision/` (eleven modules), `simulation/presets/tier7.py`, `tier7_billiards.py`, `tier7_ice.py`
 and `tier7_universes.py` (22 presets), `docs/tier_notes/tier7.md` (475 lines), `docs/walkthrough/tier7.md` (91 lines),
 the guide page `tier7_contacts.html`, `simulation/rigidity.py` and this audit, on `main` at ac5efa0a. Checks run: a

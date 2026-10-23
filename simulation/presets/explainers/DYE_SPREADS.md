@@ -60,4 +60,4 @@ scene.stop_at_time(decimal("1000", SECOND))
 
 ### Sources
 
-Culbertson, Jacobson and Ramsey, *Talanta* 56, 365–373 (2002), doi 10.1016/s0039-9140(01)00602-6, for D (uncertainty not yet recorded in `docs/DATA.md`). A. Fick, *Annalen der Physik und Chemie* 170, 59 (1855), for the flux law. Strang and Hancock, MIT 18.085/18.303, for the schemes. J. Crank and P. Nicolson, *Proceedings of the Cambridge Philosophical Society* 43, 50 (1947), for the implicit scheme.
+Culbertson, Jacobson and Ramsey, *Talanta* 56, 365–373 (2002), doi 10.1016/s0039-9140(01)00602-6, for D (uncertainty not yet recorded in `docs/guides/data.md`). A. Fick, *Annalen der Physik und Chemie* 170, 59 (1855), for the flux law. Strang and Hancock, MIT 18.085/18.303, for the schemes. J. Crank and P. Nicolson, *Proceedings of the Cambridge Philosophical Society* 43, 50 (1947), for the implicit scheme.

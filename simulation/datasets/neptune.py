@@ -15,9 +15,9 @@ pp. 18 and 25, checked on the page images. Challis's account is read in the Mont
 
 None prints an uncertainty for a predicted element: each is a statement (A0.40). Le Verrier's
 residuals of his theory are statements too; their scatter is used only as an estimate of the
-observations' precision, labelled (docs/DATA.md, rule 3).
+observations' precision, labelled (docs/guides/data.md, rule 3).
 
-Conventions: docs/DATA.md.
+Conventions: docs/guides/data.md.
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS
