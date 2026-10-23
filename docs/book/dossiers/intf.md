@@ -13,7 +13,7 @@ by `tools/book_figures/ch26.py` for the preset's run. The engine's code read on 
 |---|---|---|---|
 | "the greatest of the triangles which we have measured in recent years"; Hohehagen, Brocken, Inselberg; the excess 14″.85348; the reductions −4″.95113, −4″.95104, −4″.95131; "the difference can always be regarded as insensible" | `gauss1902general` | Art. 28, p. 43 | Project Gutenberg ebook 36856, its TeX transcription (the printed pages from its page markers), 2026-10-23 |
 | The sides "about 107, 85, 69 kilometers … according to Wangerin" | `gauss1902general` | translators' note to Art. 28, p. 77 | As above |
-| Legendre's theorem: the angles reduced by a third of the excess | `gauss1902general` | translators' note to Art. 27, p. 77 | As above (Legendre's own text unread) |
+| Legendre's theorem: the angles reduced by a third of the excess | `gauss1902general` | Art. 27, p. 42, and the translators' note to it, p. 77 | As above (Legendre's own text unread) |
 | "the general expression for the linear element"; E, F, G; the theorem "If a curved surface is developed upon any other surface whatever, the measure of curvature in each point remains unchanged" | `gauss1902general` | Art. 12, p. 20 | As above |
 | "a total or integral curvature …"; "the ratio of the infinitely small areas …" | `gauss1902general` | Art. 6, pp. 9–10 | As above |
 | The angle-excess theorem, "if the whole surface of the sphere is set equal to 720 degrees" | `gauss1902general` | Art. 20, p. 30 | As above |
