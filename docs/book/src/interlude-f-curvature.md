@@ -265,7 +265,7 @@ R_mjkl = K (g_mk g_jl − g_ml g_jk),  {#eq:surface-riemann}
 
 which has all four symmetries and the right value of $R_{1212}$, K det g. The relations hold for the differences as well, with the error of the differences. On a three-dimensional metric with no symmetry at all, $g_{11}$ = 1 + 0.3 sin y, $g_{12}$ = 0.1 xz, $g_{13}$ = 0, $g_{22}$ = 1 + 0.2 x², $g_{23}$ = 0.1 sin y, $g_{33}$ = 1 + 0.1 z² + 0.2 xy, at the point (0.5, 0.4, 0.3), the two antisymmetries and the exchange of pairs hold to {{eval:intf.sci(intf.riemann_symmetries()[1], 2)}} against components as large as {{eval:intf.number(intf.riemann_symmetries()[3], 3)}}, the truncation of the outer difference; the cyclic identity holds to {{eval:intf.sci(max(intf.riemann_symmetries()[2], 1e-17), 1)}}, the rounding alone, since the differenced symbols are symmetric exactly and the cancellation above is term by term.
 
-Elwin Bruno Christoffel, then at Zürich, posed the question these identities answer in a paper of 1869 in Crelle's journal: given two quadratic differential forms F and F′,
+E. B. Christoffel, then at Zürich, posed the question these identities answer in a paper of 1869 in Crelle's journal: given two quadratic differential forms F and F′,
 
 > so kann man sich die Frage vorlegen, welche Bedingungen erforderlich sind, damit der eine in den andern transformirt werden könne[@christoffel1869transformation, § 1, p. 46]
 
