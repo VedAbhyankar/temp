@@ -315,9 +315,9 @@ For x > 0, 1/(eˣ − 1) = e⁻ˣ/(1 − e⁻ˣ) = Σ_{m=1}^∞ e^{−mx}, a geo
 
 The sum ζ(4) is found exactly from a Fourier series. On −π < x < π, the function x² has the series x² = π²/3 + 4 Σ_{n=1}^∞ (−1)ⁿ cos(nx)/n², its coefficients (1/π)∫x² cos(nx) dx worked by two integrations by parts. Parseval's theorem sets the mean square of a function equal to the sum of the squares of its coefficients: (1/π) ∫_{−π}^{π} x⁴ dx = 2(π²/3)² + Σ_{n=1}^∞ 16/n⁴. The left side is 2π⁴/5, so 16 ζ(4) = 2π⁴/5 − 2π⁴/9 = 8π⁴/45, and
 
-ζ(4) = π⁴/90 = {{eval:number(ch31.zeta4_exact(), 10)}}.  {#eq:zeta4}
+ζ(4) = π⁴/90.  {#eq:zeta4}
 
-A sum can also be enclosed without the theorem. The terms decrease, so the tail past N is less than the integral ∫_N^∞ dx/x⁴ = 1/(3N³), and the partial sum to N = 1000 with that bound puts ζ(4) between {{eval:number(ch31.zeta4_bounds()[0], 13)}} and {{eval:number(ch31.zeta4_bounds()[1], 13)}}, an interval that holds π⁴/90. Planck's 1.0823 is ζ(4) to five figures [@planck1901, 562]. Putting {{ref:eq:zeta-integral}} and {{ref:eq:zeta4}} into {{ref:eq:total-integral}},
+Its value is {{eval:number(ch31.zeta4_exact(), 10)}}. A sum can also be enclosed without the theorem. The terms decrease, so the tail past N is less than the integral ∫_N^∞ dx/x⁴ = 1/(3N³), and the partial sum to N = 1000 with that bound puts ζ(4) between {{eval:number(ch31.zeta4_bounds()[0], 13)}} and {{eval:number(ch31.zeta4_bounds()[1], 13)}}, an interval that holds π⁴/90. Planck's 1.0823 is ζ(4) to five figures [@planck1901, 562]. Putting {{ref:eq:zeta-integral}} and {{ref:eq:zeta4}} into {{ref:eq:total-integral}},
 
 u_total = a T⁴,  a = 8π⁵ k⁴/(15 h³ c³).  {#eq:radiation-constant}
 
