@@ -85,7 +85,7 @@ AID = re.compile(r"\bA(\d+)\.(\d+)\b")
 REF = re.compile(
     "\x01(ref|num):(fig|eq|sec|ex|prob|ch|part):(?:([0-9]+|[A-Z][A-Za-z]?)/)?([A-Za-z0-9_-]+)\x01"
 )
-MODULES = r"ch\d\d|int[a-e]|app[a-e]|epilogue|preface|tier\d+"
+MODULES = r"ch\d\d|int[a-f]|app[a-e]|epilogue|preface|tier\d+"
 APPLET_DEFINED = re.compile(rf"""\.define\(\s*["']((?:{MODULES})\.\w+)["']""")
 MODULE = re.compile(MODULES)
 NOTE_NAME = re.compile(r"tier(\d+)\.md")
