@@ -39,8 +39,8 @@ The stage-2 revision checks every chapter for it.
 | ~~G6. Interlude C, solving many contacts at once~~ | 12 | done: `book/interlude-c` from 6c314343 |
 | ~~G7. 27, light past the Sun~~ | 26 | done: `book/ch27`, the second half (VLBI, the delay, the lens, the ending, problems) on the first |
 | ~~G8. 28, gravitational waves~~ | G7 | done: `book/ch28`, the second half (de/dt and a(e), the chirp at leading order and 1PN, GW150914 told from Abbott et al. 2016 and beyond every order in its band, the ending into Interlude F, five problems) on the first |
-| G9. Interlude F, curvature | G8 | |
-| ~~G10. 31, the black body~~ | 30 | `book/ch31` (first half) and `book/ch31-2` (second half) |
+| ~~G9. Interlude F, curvature~~ | G8 | done: `book/interlude-f`, the first half (F.1 to F.6), and `book/interlude-f-2`, the second (Gauss's theorem for every surface, the symmetries, Ricci, Bianchi and Einstein, tides as curvature, Riemann's lecture, six problems) |
+| ~~G10. 31, the black body~~ | 30 | done: `book/ch31`, the first half (the cavity, the modes counted with their edge term, Rayleigh–Jeans, the displacement law, Planck 1901, FIRAS), and `book/ch31-2`, the second (Einstein 1905 and 1917, the count of quanta in cells, σ, seven problems) |
 | G11. 32, waves of matter | G10 | |
 | G12. 33, the hydrogen atom | G11 | |
 | G13. Interlude G, unitary steps and eigenvalues | G12 | |
