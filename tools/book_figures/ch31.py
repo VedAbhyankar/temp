@@ -583,3 +583,47 @@ def firas_residuals():
     body.append(text(320, 300, f"the peak brightness is {peak_intensity():.0f} MJy/sr: 50 kJy/sr is "
                      f"{50 / (peak_intensity() * 1e3) * 1e6:.0f} parts per million of it", "middle", "ink-2", 10))  # fmt: skip
     return svg(640, 320, "FIRAS residuals", "".join(body))
+
+
+# --- the second half: Einstein's quanta, the A and B coefficients, σ ------------------------------------------------
+
+
+def wien_mean_quantum():
+    """The mean energy per quantum, in units of kT, of radiation that follows Wien's law: ∫x³e⁻ˣdx / ∫x²e⁻ˣdx = 3! / 2!."""
+    return math.factorial(3) / math.factorial(2)
+
+
+def planck_mean_quantum():
+    """The same mean for Planck's law, ∫x³/(eˣ − 1) / ∫x²/(eˣ − 1) = 6ζ(4)/(2ζ(3)), with ζ(3) summed to 10⁶ terms
+    plus the tail's integral bound."""
+    zeta3 = math.fsum(1 / m**3 for m in range(1, 10**6 + 1)) + 1 / (2 * (10**6) ** 2)
+    return 6 * zeta4_exact() / (2 * zeta3)
+
+
+def stimulated_over_spontaneous(nu):
+    """B ρ / A = 1/(e^{hν/kT} − 1) at FIRAS's temperature: stimulated over spontaneous emission at ν."""
+    return photons.bose_einstein_occupation(nu, temperature()[0])
+
+
+def a_over_b(nu):
+    """A/B = 8πhν³/c³, J s m⁻³, the ratio Einstein's balance fixes."""
+    return 8 * math.pi * H * nu**3 / C**3
+
+
+def kurlbaum_sigma():
+    """σ = a c/4 from Planck's reading of Kurlbaum, a = 7.061 × 10⁻¹⁵ erg cm⁻³ K⁻⁴ and c = 3 × 10¹⁰ cm/s, in SI
+    units (1 erg cm⁻² s⁻¹ = 10⁻³ W m⁻²)."""
+    return KURLBAUM_A * PLANCK_C / 4 * 1e-3
+
+
+CODATA_SIGMA = 5.670374419e-8  # W m⁻² K⁻⁴, the 2022 CODATA value as NIST prints it, "5.670 374 419...", exact
+
+
+def sigma_digits_agree():
+    """The engine's σ against the printed CODATA digits: the difference over the last printed digit's unit."""
+    return (stefan_constant() - CODATA_SIGMA) / 1e-17
+
+
+def flux_at(t):
+    """σT⁴ in W/m² at temperature t."""
+    return stefan_constant() * t**4

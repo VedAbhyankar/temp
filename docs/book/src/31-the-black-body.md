@@ -220,3 +220,167 @@ At T = {{eval:ch31.temperature()[0]}} K, {{ref:eq:planck-law}} puts the peak of 
 :::
 
 The spectrum Planck fitted to two numbers in 1900 describes, to within the uncertainty of each of 43 points published in 1996, light that has filled the universe since long before any furnace. Planck's elements belonged to the walls. Whether the light in the cavity itself comes in elements of hν is the question Einstein put in 1905, and it is where this chapter goes next.
+
+## Light in quanta: Einstein's heuristic of 1905 {#sec:einstein-1905}
+
+Einstein's paper of 1905 opens on the contrast this chapter has followed from the start, between a sum and a continuum. "Während wir uns nämlich den Zustand eines Körpers durch die Lagen und Geschwindigkeiten einer zwar sehr großen, jedoch endlichen Anzahl von Atomen und Elektronen für vollkommen bestimmt ansehen, bedienen wir uns zur Bestimmung des elektromagnetischen Zustandes eines Raumes kontinuierlicher räumlicher Funktionen": while we regard the state of a body as fully fixed by the positions and velocities of a very large but finite number of atoms and electrons, we use continuous functions of space to fix the electromagnetic state of a region [@einstein1905heuristic, 132]. The energy of a body "kann nicht in beliebig viele, beliebig kleine Teile zerfallen", cannot fall into arbitrarily many, arbitrarily small parts, while the energy of a ray from a point source spreads continuously over an ever larger volume [@einstein1905heuristic, 132]. Optical observations, he notes, concern averages over time. His proposal is that the energy of light, in its production and conversion, "besteht ... aus einer endlichen Zahl von in Raumpunkten lokalisierten Energiequanten, welche sich bewegen, ohne sich zu teilen und nur als Ganze absorbiert und erzeugt werden können": consists of a finite number of energy quanta localized at points of space, which move without dividing and can be absorbed and produced only whole [@einstein1905heuristic, 133]. {{index:light quantum}}
+
+The argument for it uses no assumption about matter. It takes the radiation in a band from ν to ν + dν, of energy E, in a volume v, and asks how its entropy depends on v where Wien's law {{ref:eq:wien-exponential}} holds. Write Wien's law as u = αν³ e^{−βν/T}, with Einstein's α and β; in the constants of Section {{ref:sec:planck}}, β = h/k. The energy is E = v u dν, and 1/T = dS/dE. Solving Wien's law for 1/T,
+
+1/T = −(1/(βν)) ln(E/(v α ν³ dν)),  {#eq:wien-temperature}
+
+and integrating in E at fixed v,
+
+S = −(E/(βν)) [ln(E/(v α ν³ dν)) − 1].  {#eq:wien-entropy}
+
+The entropy of the same energy in two volumes then differs by
+
+S − S₀ = (E/(βν)) ln(v/v₀).  {#eq:volume-entropy}
+
+Boltzmann's principle, S − S₀ = k ln W, turns this into a probability. For n points moving independently in a volume v₀, the probability that all of them are found at one moment in a part v of it is W = (v/v₀)ⁿ, and the entropy difference is kn ln(v/v₀). The two expressions agree if n = E/(kβν) = E/(hν). Einstein concludes, "Monochromatische Strahlung von geringer Dichte (innerhalb des Gültigkeitsbereiches der Wienschen Strahlungsformel) verhält sich in wärmetheoretischer Beziehung so, wie wenn sie aus voneinander unabhängigen Energiequanten von der Größe Rβν/N bestünde": monochromatic radiation of low density, within the range where Wien's formula holds, behaves in its thermal properties as if it consisted of independent energy quanta of size Rβν/N [@einstein1905heuristic, 143]. In his symbols R is the gas constant and N the number of molecules in a gram-molecule, so R/N is Boltzmann's k, and Rβν/N = kβν = hν. For radiation of energy E = 10 hν, the probability of finding it all in half its volume is 2⁻¹⁰, about one in a thousand; for a joule of visible light the exponent is a few times 10¹⁸.
+
+The mean energy of a quantum under Wien's law is the total energy over the number of quanta, ∫x³e⁻ˣdx / ∫x²e⁻ˣdx in units of kT, which is 3!/2! = {{eval:number(ch31.wien_mean_quantum(), 2)}} kT; Einstein sets it beside the mean kinetic energy of a molecule's centre of mass at the same temperature [@einstein1905heuristic, 143], which is (3/2)kT. Under Planck's law the same ratio is 6ζ(4)/(2ζ(3)) = {{eval:number(ch31.planck_mean_quantum(), 4)}} kT.
+
+The criterion is in Einstein's own condition, low density. In Planck's law the mean number of quanta in a mode is n̄ = 1/(eˣ − 1), with x = hν/(kT). Where x ≫ 1, n̄ ≈ e⁻ˣ is far below 1, the quanta in a mode are rare and independent, and Wien's law and the particle count hold. Where x ≪ 1, n̄ ≈ 1/x is large: at {{eval:ch31.temperature()[0]}} K and 1 GHz it is {{eval:number(ch31.stimulated_over_spontaneous(1e9), 3)}}, and a mode holds so many quanta that its energy, kT(1 − x/2 + …), is the continuous wave's of Section {{ref:sec:rayleigh-jeans}}. At the peak of the cosmic background, n̄ = {{eval:number(ch31.stimulated_over_spontaneous(ch31.peak_ghz() * 1e9), 3)}}. Light is a continuous field where the quanta per mode are many, and a set of independent quanta where they are few; the passage from one picture to the other is controlled by the one number n̄. {{index:discrete to continuous!quanta in a mode}}
+
+Einstein applied the hypothesis to the electrons that ultraviolet light ejects from a metal. "Die einfachste Vorstellung ist die, daß ein Lichtquant seine ganze Energie an ein einziges Elektron abgibt": the simplest picture is that a light quantum gives its whole energy to a single electron [@einstein1905heuristic, 145]. An electron leaving the surface must do a work P characteristic of the body, so the fastest electrons leave with kinetic energy Rβν/N − P, and the positive potential Π that just stops them satisfies Π times the electron's charge (its "elektrische Masse") = Rβν/N − P [@einstein1905heuristic, 145–146]. In modern symbols, eV_stop = hν − W: the stopping potential rises in a straight line with frequency, with slope h/e, the same for every metal, and the intensity of the light changes the number of electrons and leaves their greatest energy unchanged.
+
+::: sim
+`photons.bose_einstein_occupation` gives n̄ = 1/(eˣ − 1) with x from the exact h and k; `ch31.wien_mean_quantum` and `ch31.planck_mean_quantum` are the two ratios of moments, the second with ζ(3) summed to 10⁶ terms and its tail bounded by 1/(2 × 10¹²).
+:::
+
+## Emission and absorption: Einstein's coefficients of 1917 {#sec:einstein-1917}
+
+Einstein returned to Planck's law in a paper printed in the Physikalische Zeitschrift in 1917, first printed in the Mitteilungen of the Physical Society of Zürich in 1916 [@einstein1917quantentheorie, 121]. It begins on the resemblance between the black body's spectrum and Maxwell's distribution of molecular speeds, "zu frappant, als daß sie lange hätte verborgen bleiben können", too striking to have stayed hidden long, and states the position the theory had reached: "Heute wissen wir, daß keine Betrachtung, welche auf die klassische Mechanik und Elektrodynamik aufgebaut ist, eine brauchbare Strahlungsformel liefern kann": today we know that no consideration built on classical mechanics and electrodynamics can give a usable radiation formula [@einstein1917quantentheorie, 121]. The derivation that follows uses molecules in place of Planck's resonators, and its hypotheses are about single acts of emission and absorption. {{index:Einstein coefficients}}
+
+A molecule can take only a discrete series of states Z₁, Z₂, …, with energies ε₁, ε₂, …. In a gas at temperature T their relative frequencies follow the canonical distribution,
+
+W_n = p_n e^{−ε_n/(kT)},  {#eq:canonical}
+
+with p_n the statistical weight of the state, Einstein's equation (5), which he calls "der Ausdruck der weitgehendsten Verallgemeinerung des Maxwellschen Verteilungsgesetzes", the most far-reaching generalization of Maxwell's distribution law [@einstein1917quantentheorie, 122]. Take two states with ε_m > ε_n and a transition between them that emits or absorbs radiation of frequency ν. Einstein's hypotheses, carried over from what classical theory says of a Planck resonator, are three [@einstein1917quantentheorie, 122–123]:
+
+- emission without outside cause ("Ausstrahlung"), from Z_m to Z_n, with probability dW = A_m^n dt in a time dt, a statistical law he compares with radioactive decay;
+- absorption under radiation of density ρ at frequency ν ("Einstrahlung"), from Z_n to Z_m, with dW = B_n^m ρ dt;
+- emission under the same radiation, from Z_m to Z_n, with dW = B_m^n ρ dt.
+
+The third is called today stimulated emission; Einstein groups it with the second as "Zustandsänderungen durch Einstrahlung", changes of state by irradiation, by analogy with a resonator on which an oscillating field does positive or negative work depending on the phases [@einstein1917quantentheorie, 123]. {{index:stimulated emission}}
+
+Equilibrium requires, in his words, "daß pro Zeiteinheit durchschnittlich ebenso viele Elementarprozesse vom Typus (B) stattfinden als von den Typen (A) und (B′) zusammen": as many elementary absorptions per unit time, on average, as emissions of both kinds together [@einstein1917quantentheorie, 124]. With the populations of {{ref:eq:canonical}},
+
+p_n e^{−ε_n/(kT)} B_n^m ρ = p_m e^{−ε_m/(kT)} (B_m^n ρ + A_m^n).  {#eq:detailed-balance}
+
+We can now solve for ρ. If ρ grows without bound as T does, which the Rayleigh–Jeans limit of Section {{ref:sec:rayleigh-jeans}} requires, the exponentials tend to 1 and the A term becomes negligible, so p_n B_n^m = p_m B_m^n. The A and B coefficients are properties of the molecule, independent of T, so this relation holds at every temperature, and {{ref:eq:detailed-balance}} gives
+
+ρ = (A_m^n/B_m^n) · 1/(e^{(ε_m − ε_n)/(kT)} − 1).  {#eq:einstein-rho}
+
+Wien's displacement law {{ref:eq:planck-displacement}} asks that ρ be ν³ times a function of ν/T. The exponent must then be a constant times ν/T, so ε_m − ε_n = hν, and A_m^n/B_m^n = α ν³ with α independent of the molecule. The low-frequency limit fixes α: there ρ ≈ (A/B) kT/(hν), and equating it with the mode count times kT, {{ref:eq:rayleigh-jeans}}, gives
+
+A_m^n/B_m^n = 8π h ν³/c³.  {#eq:a-over-b}
+
+With that, {{ref:eq:einstein-rho}} is Planck's law {{ref:eq:planck-law}}. Three things are new. The derivation needs no model of the emitter beyond its discrete states. The energy of a transition is hν, the frequency condition of Bohr's atom ({{ref:ch:33}}). And the law cannot be had without the third process: drop B_m^n, and {{ref:eq:detailed-balance}} gives ρ proportional to e^{−hν/(kT)}, Wien's law, which fails at low frequency.
+
+The ratio of stimulated to spontaneous emission is B_m^n ρ/A_m^n = 1/(eˣ − 1), the same n̄ as before. At the cosmic background's peak it is {{eval:number(ch31.stimulated_over_spontaneous(ch31.peak_ghz() * 1e9), 3)}}, and at 1 GHz {{eval:number(ch31.stimulated_over_spontaneous(1e9), 3)}}. Where the modes are crowded, stimulated emission dominates, each emitted quantum joins a mode already occupied, and the radiation behaves as a classical wave amplified in phase.
+
+The paper's second question concerns momentum. A body that radiates energy ε all in one direction recoils with momentum ε/c, while a spherical wave carries none away [@einstein1917quantentheorie, 122]. Einstein finds that the theory is consistent only if the elementary processes are fully directed, "wenn wir jene Elementarprozesse als vollständig gerichtete Vorgänge auffassen" [@einstein1917quantentheorie, 122]: a quantum of energy hν carries momentum hν/c in a definite direction, in emission as in absorption.
+
+::: sim
+`ch31.stimulated_over_spontaneous` evaluates `photons.bose_einstein_occupation` at {{eval:ch31.temperature()[0]}} K; `ch31.a_over_b` is {{ref:eq:a-over-b}}, {{eval:number(ch31.a_over_b(1e9), 4)}} J s m⁻³ at 1 GHz.
+:::
+
+## Counting the quanta {#sec:bose}
+
+The mode count of Section {{ref:sec:modes}} can be read as a count of cells for the quanta themselves. A quantum of frequency ν has momentum p = hν/c. The momenta between p and p + dp in a volume V fill a region of phase space of volume V × 4πp² dp, and if each quantum state takes a cell of volume h³, with two states of polarization, the number of states is
+
+g = 2 × 4π p² dp V/h³ = 8π ν² dν V/c³,  {#eq:cells}
+
+the mode count {{ref:eq:mode-density}} again, now in the language of particles. A derivation of Planck's law from a count of light quanta in cells of this kind was published by Bose in 1924 [@bose1924, 178–181]. The occupation follows from counting alone. Distribute n indistinguishable quanta among the g cells of one band: the number of arrangements is the count of {{ref:eq:complexions}}, with n marks and g − 1 walls ({{ref:fig:marks}}),
+
+W = (n + g − 1)!/(n! (g − 1)!).  {#eq:bose-count}
+
+Planck's count of elements among resonators and this count of quanta among cells are one formula; what is counted has changed. With Stirling's form for large n and g, ln W ≈ (n + g) ln(n + g) − n ln n − g ln g. The entropy k Σ ln W over all bands is greatest, at a fixed total energy Σ n hν and with no limit on the number of quanta, where the derivative of ln W with respect to n, ln((n + g)/n), equals hν/(kT) in every band. Then
+
+n/g = 1/(e^{hν/(kT)} − 1),  {#eq:bose-occupation}
+
+the occupation of {{ref:eq:mean-energy}}, and with {{ref:eq:cells}} and hν per quantum, Planck's law. No oscillator and no wall enters. The quanta are indistinguishable: an arrangement is fixed by how many quanta each cell holds, and exchanging two quanta gives no new arrangement. Counting them as distinguishable gives gⁿ/n! arrangements in the dilute limit and Wien's law. {{index:indistinguishable particles}}
+
+## The Stefan–Boltzmann constant {#sec:stefan}
+
+The total energy density is the integral of Planck's law over all frequencies. With x = hν/(kT),
+
+u_total = (8π h/c³) (kT/h)⁴ ∫₀^∞ x³/(eˣ − 1) dx.  {#eq:total-integral}
+
+For x > 0, 1/(eˣ − 1) = e⁻ˣ/(1 − e⁻ˣ) = Σ_{m=1}^∞ e^{−mx}, a geometric series of positive terms, so the integral of the sum is the sum of the integrals (the monotone convergence theorem); Planck integrated term by term in this way in 1901 [@planck1901, 562]. Each term is ∫₀^∞ x³ e^{−mx} dx = 3!/m⁴, so
+
+∫₀^∞ x³/(eˣ − 1) dx = 6 ζ(4),  ζ(4) = Σ_{m=1}^∞ 1/m⁴.  {#eq:zeta-integral}
+
+The sum ζ(4) is found exactly from a Fourier series. On −π < x < π, the function x² has the series x² = π²/3 + 4 Σ_{n=1}^∞ (−1)ⁿ cos(nx)/n², its coefficients (1/π)∫x² cos(nx) dx worked by two integrations by parts. Parseval's theorem sets the mean square of a function equal to the sum of the squares of its coefficients: (1/π) ∫_{−π}^{π} x⁴ dx = 2(π²/3)² + Σ_{n=1}^∞ 16/n⁴. The left side is 2π⁴/5, so 16 ζ(4) = 2π⁴/5 − 2π⁴/9 = 8π⁴/45, and
+
+ζ(4) = π⁴/90 = {{eval:number(ch31.zeta4_exact(), 10)}}.  {#eq:zeta4}
+
+A sum can also be enclosed without the theorem. The terms decrease, so the tail past N is less than the integral ∫_N^∞ dx/x⁴ = 1/(3N³), and the partial sum to N = 1000 with that bound puts ζ(4) between {{eval:number(ch31.zeta4_bounds()[0], 13)}} and {{eval:number(ch31.zeta4_bounds()[1], 13)}}, an interval that holds π⁴/90. Planck's 1.0823 is ζ(4) to five figures [@planck1901, 562]. Putting {{ref:eq:zeta-integral}} and {{ref:eq:zeta4}} into {{ref:eq:total-integral}},
+
+u_total = a T⁴,  a = 8π⁵ k⁴/(15 h³ c³).  {#eq:radiation-constant}
+
+The power leaving a hole of unit area is the energy density times c times the average of cos θ over the directions that leave, each weighted by the solid angle. Over the hemisphere, ∫ cos θ dΩ = 2π ∫₀^{π/2} cos θ sin θ dθ = π, and divided by the full 4π this is ¼. The flux is therefore c u_total/4 = σT⁴, with
+
+σ = a c/4 = 2π⁵ k⁴/(15 h³ c²).  {#eq:stefan-constant}
+
+From the exact h, k and c of the SI, σ = {{eval:number(ch31.stefan_constant(), 10)}} W m⁻² K⁻⁴. The 2022 CODATA recommended value is printed as 5.670 374 419... × 10⁻⁸ W m⁻² K⁻⁴, exact, with no standard uncertainty [@codata2022sigma]; the two agree to every printed digit, the computed value differing from the printed one by {{eval:number(ch31.sigma_digits_agree(), 2)}} of a unit in the last printed place, which is the truncation of the print. Kurlbaum's measurement as Planck reduced it, a = 7.061 × 10⁻¹⁵ erg cm⁻³ K⁻⁴ with c = 3 × 10¹⁰ cm/s, gives σ = {{eval:number(ch31.kurlbaum_sigma(), 4)}} W m⁻² K⁻⁴, {{eval:number(100 * (1 - ch31.kurlbaum_sigma() / ch31.stefan_constant()), 2)}} per cent low. At {{eval:ch31.temperature()[0]}} K a black surface radiates σT⁴ = {{eval:number(ch31.flux_at(ch31.temperature()[0]) * 1e6, 4)}} μW/m². {{index:Stefan–Boltzmann constant}}
+
+The integral {{ref:eq:total-integral}} can also be taken as a sum. Simpson's rule on 4000 panels from x = 0 to x = 60, beyond which the integrand holds less than 2 × 10⁻²¹ of the total, gives at {{eval:ch31.temperature()[0]}} K a total {{eval:number(ch31.quadrature()[0], 12)}} J/m³, differing from a T⁴ by {{eval:number(ch31.quadrature()[2], 3)}} J/m³; Richardson's estimate from 2000 panels, the difference of the two sums over 15 since Simpson's error falls as the fourth power of the panel width, is {{eval:number(ch31.quadrature()[1], 3)}} J/m³. The discrete sum of panels and the continuous integral differ by about one part in 10¹⁰, and the estimate of that difference is right to its first two figures.
+
+::: sim
+`photons.radiation_constant` is {{ref:eq:radiation-constant}} by the engine's Quantity arithmetic from the exact constants; `photons.planck_energy_density_by_quadrature` is the Simpson sum with Richardson's estimate; `ch31.zeta4_bounds` the enclosure of ζ(4), and `ch31.stefan_constant` a c/4.
+:::
+
+## Light that comes in quanta {#sec:quanta-end}
+
+The radiation of a cavity is fixed by its temperature alone. Its modes, counted, number 8πν²/c³ per unit volume and frequency, and the error of that count is a share (15/(16π³))(λ_T/L)² of the energy. Equipartition gives each mode kT and the cavity an infinite energy; the measured spectrum gives each mode hν/(e^{hν/kT} − 1), which Planck obtained by dividing a resonator's energy into elements hν, Einstein by treating light of low density as independent quanta and then by balancing emission and absorption with a stimulated term, and the count of indistinguishable quanta in cells of h³ by counting alone. The sky's microwave background follows this law at 43 frequencies within each point's uncertainty, at 2.72548 ± 0.00057 K. Light comes in quanta of energy hν and momentum hν/c. The next question is whether matter also behaves as a wave.
+
+## Problems
+
+::: problem kirchhoff-filter conceptual
+A cavity at temperature T contains a body whose absorptivity is 0.2 at 500 THz and 0.9 at 50 THz. What does the second law fix about its emission at each of these frequencies, and what would go wrong if its emission at 500 THz were the black body's?
+::: shows
+That e_ν/a_ν is the black body's (c/4)u(ν, T) at each frequency, so the body emits 0.2 and 0.9 of the black body's power at the two frequencies; and that emission at 500 THz equal to the black body's would, with a filter passing that band, carry a net flow of heat from the body to the wall at one temperature.
+:::
+
+::: problem edge-count derivation
+Derive {{ref:eq:count-exact}} from G₃ = 1 + 6P₁ + 12P₂ + 8P₃ and {{ref:eq:count}}, and show that a scalar field vanishing on the walls, with one state per positive triple, has the count πR³/6 − 3πR²/8 + O(R). Which of the two counts has a surface term, and why does the electromagnetic one lose it?
+::: shows
+The elimination of P₃, the cancellation of 12P₂/4 against 3P₂, the face term of the scalar count from the three quarter-discs of area πR²/4 each, half of whose points lie on the excluded planes, and the restoration of that term by the single polarization of the triples with one zero.
+:::
+
+::: problem planck-limit derivation
+From Planck's entropy {{ref:eq:planck-s}}, show that letting ε → 0 at fixed U gives U = kT, and that for ε = hν and U ≪ hν the entropy gives Wien's law {{ref:eq:wien-exponential}}. What is the first omitted term of U in each limit?
+::: shows
+S → k ln(U/ε) + k + O(ε/U) and dS/dU = k/U; for U ≪ hν, dS/dU ≈ (k/(hν)) ln(hν/U), so U = hν e^{−hν/(kT)}; the omitted terms −½ε in the first and +hν e^{−2hν/(kT)} in the second.
+:::
+
+::: problem einstein-volume derivation
+Starting from Wien's law, derive {{ref:eq:wien-entropy}} and {{ref:eq:volume-entropy}}. Then repeat the calculation with the Rayleigh–Jeans law and show that the entropy's dependence on volume is no longer that of independent points.
+::: shows
+The integration of 1/T = dS/dE at fixed v; for Rayleigh–Jeans, 1/T = 8πν²k v dν/(c³E), S = (8πν²k v dν/c³) ln E + f(v), whose dependence on v at fixed E is not proportional to E ln v.
+:::
+
+::: problem stimulated estimate
+Estimate the ratio of stimulated to spontaneous emission for a visible transition at 500 THz in a lamp whose radiation is a black body's at 3000 K, and for a transition at 1.4 GHz in the cosmic background at 2.725 K. In which is the radiation better described as a classical wave?
+::: shows
+x = hν/(kT) ≈ 8.0 and ≈ 0.025, so ratios of about 3 × 10⁻⁴ and about 40; the second, where each mode holds many quanta.
+:::
+
+::: problem sigma-computation computational
+Using the exact SI values of h, k and c, compute σ = 2π⁵k⁴/(15h³c²) in binary64 and with outward rounding, and compare both with the CODATA value printed as 5.670 374 419... × 10⁻⁸ W m⁻² K⁻⁴. Then compute the integral {{ref:eq:zeta-integral}} by Simpson's rule on 0 < x < 60 with 50, 100 and 200 panels, and show that the error falls as the fourth power of the panel width.
+::: shows
+σ to ten figures and an interval of a few units in the sixteenth figure that holds the printed digits; the three Simpson sums, their differences from π⁴/15 in ratios near 16, and the treatment of the integrand at x = 0, where x³/(eˣ − 1) tends to 0.
+:::
+
+::: problem firas-shift computational
+Using the 43 rows of the FIRAS file, fit the residuals by a shift of temperature as in Section {{ref:sec:firas}}, and then also by a shift together with a multiple of the Galaxy model in column 5. How does the temperature shift and its uncertainty change, and what does the second fit's χ² say about the Galaxy's share?
+::: shows
+The two weighted least-squares fits with their normal equations, δT and its σ in each, the χ² of each with its degrees of freedom, and a statement in standard uncertainties of whether the Galaxy coefficient differs from zero.
+:::
+
+## Further reading
+
+Planck's paper of 1901 is short and can be read in an afternoon [@planck1901]; Einstein's two papers carry the argument from the quanta of 1905 to the coefficients of 1917 [@einstein1905heuristic; @einstein1917quantentheorie]. The FIRAS spectrum is published with its table [@fixsen1996firas], and the temperature of the background is reviewed by Fixsen [@fixsen2009temperature].
