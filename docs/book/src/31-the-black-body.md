@@ -14,7 +14,7 @@ Every computed number in this chapter is worked out as the book is built, by the
 
 ## The cavity and Kirchhoff's law {#sec:cavity}
 
-Take a closed enclosure whose walls are held at a temperature T, and wait. Radiation leaves every element of the wall and is absorbed by others; at equilibrium the space inside holds a steady radiation, with an energy density u(ν, T) dν in each band of frequency from ν to ν + dν. Put a body inside, at the same temperature. Let e_ν be the power it emits per unit area and per unit frequency, and a_ν the fraction of the radiation falling on it at ν that it absorbs. In equilibrium the body emits at each frequency what it absorbs there, or its temperature would drift, so e_ν = a_ν × (the power per unit area falling on it at ν). The power falling on it is a property of the cavity's radiation alone. The ratio e_ν/a_ν is therefore the same for every body at the same temperature: a function of ν and T only. A body that absorbs everything, a_ν = 1, emits that function itself, and is called a *black body*. {{index:black body}} {{index:Kirchhoff's law}}
+Take a closed enclosure whose walls are held at a temperature T, and wait. Radiation leaves every element of the wall and is absorbed by others; at equilibrium the space inside holds a steady radiation, with an energy density u(ν, T) dν in each band of frequency from ν to ν + dν. Put a body inside, at the same temperature. Let e_ν be the power it emits per unit area and per unit frequency, and a_ν the fraction of the radiation falling on it at ν that it absorbs. In equilibrium the body emits at each frequency what it absorbs there, so e_ν = a_ν × (the power per unit area falling on it at ν); a balance of the totals alone would keep its temperature steady, and the next paragraph shows why the balance holds band by band. The power falling on it is a property of the cavity's radiation alone. The ratio e_ν/a_ν is therefore the same for every body at the same temperature: a function of ν and T only. A body that absorbs everything, a_ν = 1, emits that function itself, and is called a *black body*. {{index:black body}} {{index:Kirchhoff's law}}
 
 The second law of thermodynamics forbids the ratio from depending on the material, frequency by frequency. Suppose a wall of one material emitted more at some ν, relative to its absorption, than a wall of another. A filter passing only that band, placed between them, would carry a net flow of energy from one wall to the other at a common temperature, and a heat engine run on the difference would turn heat from one reservoir into work, which {{ref:ch:22}} showed cannot happen. The same argument with a filter that passes one polarization or one direction shows that the cavity's radiation is unpolarized and the same in every direction. The radiation inside is then fixed by T alone, and so is its spectrum.
 
@@ -22,7 +22,7 @@ The hole in the furnace's wall is a black body in this sense. Radiation entering
 
 B_ν = (c/4π) u(ν, T),  {#eq:intensity}
 
-where c is the speed of light: the energy density moving at c, spread over 4π steradians. Planck's paper of 1901 lists this proposition first among the foundations of the theory of heat radiation, naming it "dem Kirchhoff'schen Satz von der Proportionalität des Emissions- und des Absorptionsvermögens", Kirchhoff's theorem of the proportionality of the emissive and the absorptive power [@planck1901, 558]. The universal function u(ν, T) is what the rest of this chapter seeks.
+where c is the speed of light: the energy density moving at c, spread over 4π steradians. Planck's paper of 1901 names this proposition beside the displacement law of Section {{ref:sec:wien}} as the firmly founded base of the theory of heat radiation, calling it "dem Kirchhoff'schen Satz von der Proportionalität des Emissions- und des Absorptionsvermögens", Kirchhoff's theorem of the proportionality of the emissive and the absorptive power [@planck1901, 558]. The universal function u(ν, T) is what the rest of this chapter seeks.
 
 ## The modes of a box {#sec:modes}
 
@@ -54,7 +54,7 @@ The pairs P₂ have dropped out. Each octant alone falls short of its volume by 
 
 N(R) = π R³/3 − 3R/2 + (the lattice-point remainder)/4 + O(1).  {#eq:weyl}
 
-The first omitted term of {{ref:eq:count-continuum}} is −3R/2, carried by the twelve edges of the cube; its share of the count is 9/(2πR²) = 9c²/(8πL²ν²). In a box one metre on a side at 160 GHz, R = 2Lν/c ≈ 1070 and the share is about 1.2 × 10⁻⁶.
+The first omitted term of {{ref:eq:count-continuum}} is −3R/2, carried by the twelve edges of the cube; its share of the count is 9/(2πR²) = 9c²/(8πL²ν²). In a box one metre on a side at 160 GHz, R = 2Lν/c ≈ 1067 and the share is about 1.3 × 10⁻⁶.
 
 ::: figure lattice
 {{svg:ch31.mode_lattice}}
@@ -93,7 +93,7 @@ This is the law that carries the names of Rayleigh and Jeans. Planck reached the
 
 with 𝔲 his energy density per unit frequency and U the mean energy of a resonator [@planck1901, 560, eq. 8]. Read term by term, his U is the mean energy of one mode, and his relation is {{ref:eq:mode-density}} times it: the count of modes and the balance of a resonator with its field give one factor. With U = kT, his relation is the Rayleigh–Jeans law.
 
-The law rises as ν² without a peak. The energy in the band below a cutoff ν_c is its integral, 8πkTν_c³/(3c³), and grows without bound as the cutoff is raised: a cavity in equilibrium would hold an infinite energy, nearly all of it at the highest frequencies. This is the failure later named the ultraviolet catastrophe. At {{eval:ch31.temperature()[0]}} K the Rayleigh–Jeans energy below 1 THz alone is {{eval:number(ch31.rj_below_thz_over_total(), 3)}} times the total energy density that Planck's law of Section {{ref:sec:planck}} gives at that temperature, and at the spectrum's peak the law exceeds the measured density by a factor {{eval:number(ch31.rj_over_planck(ch31.peak_ghz() * 1e9), 3)}}. At the lowest frequencies the law agrees with measurement ({{ref:fig:spectra}}), and Section {{ref:sec:planck}} shows the condition, hν ≪ kT, under which it holds. {{index:ultraviolet catastrophe}} {{index:Rayleigh–Jeans law}}
+The law rises as ν² without a peak. The energy in the band below a cutoff ν_c is its integral, 8πkTν_c³/(3c³), and grows without bound as the cutoff is raised: a cavity in equilibrium would hold an infinite energy, nearly all of it at the highest frequencies. This is the failure later named the ultraviolet catastrophe. At {{eval:ch31.temperature()[0]}} K the Rayleigh–Jeans energy below 1 THz alone is {{eval:number(ch31.rj_below_thz_over_total(), 3)}} times the total energy density that Planck's law of Section {{ref:sec:planck}} gives at that temperature, and at the peak of Planck's spectrum the law exceeds Planck's density at that frequency by a factor {{eval:number(ch31.rj_over_planck(ch31.peak_ghz() * 1e9), 3)}}. At the lowest frequencies the law agrees with measurement ({{ref:fig:spectra}}), and Section {{ref:sec:planck}} shows the condition, hν ≪ kT, under which it holds. {{index:ultraviolet catastrophe}} {{index:Rayleigh–Jeans law}}
 
 ::: figure spectra
 {{svg:ch31.spectra}}
@@ -106,7 +106,7 @@ The spectrum of a black body at {{eval:ch31.temperature()[0]}} K on logarithmic 
 
 ## Wien's displacement law {#sec:wien}
 
-Thermodynamics and electrodynamics together fix part of u(ν, T) without any model of its modes' energy. The derivation compresses a cavity's radiation slowly with a moving mirror: the radiation stays black, its frequencies are shifted by the Doppler effect, and its temperature rises. Planck attributes the result to Wien, citing Wien's paper in the Berlin Academy's proceedings of 9 February 1893 [@planck1901, 558, note 10], and quotes it the result "in der ihm von M. Thiesen gegebenen Fassung", in the form M. Thiesen gave it:
+Thermodynamics and electrodynamics together fix part of u(ν, T) without any model of its modes' energy. The derivation compresses a cavity's radiation slowly with a moving mirror: the radiation stays black, its frequencies are shifted by the Doppler effect, and its temperature rises. Planck attributes the result to Wien, citing Wien's paper in the Berlin Academy's proceedings of 9 February 1893 [@planck1901, 558, footnote], and quotes the result "in der ihm von M. Thiesen gegebenen Fassung", in the form M. Thiesen gave it:
 
 E · dλ = ϑ⁵ ψ(λϑ) · dλ,  {#eq:thiesen}
 
@@ -126,7 +126,7 @@ Wien proposed an F of his own, an exponential, u = (8πhν³/c³) e^{−hν/(kT)
 
 u_W(ν, T) = (8π h ν³/c³) e^{−hν/(kT)}.  {#eq:wien-exponential}
 
-It has a peak and a finite total, and it agrees with the measured spectra at high frequency. Planck opens his paper of 1901 on its failure: the recent measurements of Lummer and Pringsheim, and "noch auffälliger", still more strikingly, those of Rubens and Kurlbaum, "haben gezeigt, dass ... das Gesetz der Energieverteilung im Normalspectrum keine allgemeine Gültigkeit besitzt", have shown that the law of the distribution of energy in the normal spectrum has no general validity [@planck1901, 553]. The two laws fail at opposite ends of the spectrum, Rayleigh and Jeans's at high frequency and Wien's at low ({{ref:fig:spectra}}).
+It has a peak and a finite total, and it agrees with the measured spectra at high frequency. Planck opens his paper of 1901 on its failure: the recent measurements of Lummer and Pringsheim, and "noch auffälliger", still more strikingly, those of Rubens and Kurlbaum, "haben gezeigt, dass das ... Gesetz der Energieverteilung im Normalspectrum keine allgemeine Gültigkeit besitzt", have shown that the law of the distribution of energy in the normal spectrum has no general validity [@planck1901, 553]. The two laws fail at opposite ends of the spectrum, Rayleigh and Jeans's at high frequency and Wien's at low ({{ref:fig:spectra}}).
 
 ## Planck's step {#sec:planck}
 
@@ -213,10 +213,10 @@ The residuals of the spectrum from a black body of 2.725 K, each with its standa
 
 The shape fixes the temperature relative to the black body the residuals are taken from; the temperature itself rests on the absolute calibration. Fixsen's review of 2009 gives two values. The FIRAS data "independently recalibrated using the WMAP data" give 2.7260 ± 0.0013 K, and the determination from the measurements in the literature gives "2.72548 +/- 0.00057 K" [@fixsen2009temperature, abstract]. The ± is one standard deviation. The 2.725 K on which the file's column 2 is built lies {{eval:number((ch31.temperature()[0] - ch31.BASE_T) / ch31.temperature()[1], 2)}} σ below the combined value and {{eval:number((2.7260 - ch31.BASE_T) / 0.0013, 2)}} σ below the recalibrated FIRAS value: all three agree. {{index:FIRAS}}
 
-At T = {{eval:ch31.temperature()[0]}} K, {{ref:eq:planck-law}} puts the peak of u per unit frequency at x = {{eval:number(ch31.peak_root(), 7)}}, ν = x kT/h = {{eval:number(ch31.peak_quantity()[0], 6)}} GHz. The temperature's σ of 0.00057 K moves it by ±{{eval:number(ch31.temperature_from_density_sigma(), 2)}} GHz; the arithmetic contributes a range of {{eval:number(ch31.peak_quantity()[1], 2)}} GHz, far inside that. The total energy density a T⁴ is {{eval:number(ch31.density_quantity()[0], 5)}} J/m³.
+At T = {{eval:ch31.temperature()[0]}} K, {{ref:eq:planck-law}} puts the peak of u per unit frequency at x = {{eval:number(ch31.peak_root(), 7)}}, ν = x kT/h = {{eval:number(ch31.peak_quantity()[0], 6)}} GHz. The temperature's σ of 0.00057 K moves it by ±{{eval:number(ch31.temperature_from_density_sigma(), 2)}} GHz; the arithmetic contributes a range of {{eval:number(ch31.peak_quantity()[1], 2)}} GHz, far inside that. The total energy density a T⁴ is {{eval:number(ch31.density_quantity()[0], 5)}} J/m³, and the temperature's σ, entering as its fourth power, moves it by ±{{eval:number(4 * ch31.density_quantity()[0] * ch31.temperature()[1] / ch31.temperature()[0], 2)}} J/m³.
 
 ::: sim
-[The black body at FIRAS's temperature](preset:BLACK_BODY_FIRAS) runs `photons.peak_frequency` and `photons.photon_energy_density` at {{eval:ch31.temperature()[0]}} K, the record `FIRAS` (Fixsen 2009) with its range at three standard uncertainties (A0.40); `python tools/run_preset.py BLACK_BODY_FIRAS` gives the peak at {{eval:number(ch31.peak_quantity()[0], 6)}} GHz with a range of {{eval:number(ch31.peak_quantity()[1], 2)}} GHz and a T⁴ = {{eval:number(ch31.density_quantity()[0], 5)}} ± {{eval:number(ch31.density_quantity()[1], 2)}} J/m³ from the exact constants. `ch31.residual_fit` reads the 43 rows and fits (∂B_ν/∂T) δT by weighted least squares, with ∂B_ν/∂T by a central difference of `photons.planck_density`.
+[The black body at FIRAS's temperature](preset:BLACK_BODY_FIRAS) sets the cavity's wall at {{eval:ch31.temperature()[0]}} K, the record `FIRAS` (Fixsen 2009). `ch31.peak_quantity` and `ch31.density_quantity` run `photons.peak_frequency` and `photons.photon_energy_density` at the record's value, and give the peak at {{eval:number(ch31.peak_quantity()[0], 6)}} GHz with a range of {{eval:number(ch31.peak_quantity()[1], 2)}} GHz and a T⁴ = {{eval:number(ch31.density_quantity()[0], 5)}} J/m³ with a range of {{eval:number(ch31.density_quantity()[1], 2)}} J/m³: the ranges of the arithmetic on the exact constants alone. The temperature's σ is carried apart, by ν_m ∝ T and u ∝ T⁴ (`ch31.temperature_from_density_sigma`). `ch31.residual_fit` reads the 43 rows and fits (∂B_ν/∂T) δT by weighted least squares, with ∂B_ν/∂T by a central difference of `photons.planck_density`.
 :::
 
 The spectrum Planck fitted to two numbers in 1900 describes, to within the uncertainty of each of 43 points published in 1996, light that has filled the universe since long before any furnace. Planck's elements belonged to the walls. Whether the light in the cavity itself comes in elements of hν is the question Einstein put in 1905, and it is where this chapter goes next.
@@ -293,7 +293,7 @@ The mode count of Section {{ref:sec:modes}} can be read as a count of cells for 
 
 g = 2 × 4π p² dp V/h³ = 8π ν² dν V/c³,  {#eq:cells}
 
-the mode count {{ref:eq:mode-density}} again, now in the language of particles. A derivation of Planck's law from a count of light quanta in cells of this kind was published by Bose in 1924 [@bose1924, 178–181]. The occupation follows from counting alone. Distribute n indistinguishable quanta among the g cells of one band: the number of arrangements is the count of {{ref:eq:complexions}}, with n marks and g − 1 walls ({{ref:fig:marks}}),
+the mode count {{ref:eq:mode-density}} again, now in the language of particles. A derivation of Planck's law from a count of light quanta in cells of this kind is Bose's, of 1924 [@bose1924]; the steps below follow the standard reconstruction, and his paper's own steps are still to read. The occupation follows from counting alone. Distribute n indistinguishable quanta among the g cells of one band: the number of arrangements is the count of {{ref:eq:complexions}}, with n marks and g − 1 walls ({{ref:fig:marks}}),
 
 W = (n + g − 1)!/(n! (g − 1)!).  {#eq:bose-count}
 
@@ -301,7 +301,7 @@ Planck's count of elements among resonators and this count of quanta among cells
 
 n/g = 1/(e^{hν/(kT)} − 1),  {#eq:bose-occupation}
 
-the occupation of {{ref:eq:mean-energy}}, and with {{ref:eq:cells}} and hν per quantum, Planck's law. No oscillator and no wall enters. The quanta are indistinguishable: an arrangement is fixed by how many quanta each cell holds, and exchanging two quanta gives no new arrangement. Counting them as distinguishable gives gⁿ/n! arrangements in the dilute limit and Wien's law. {{index:indistinguishable particles}}
+the occupation of {{ref:eq:mean-energy}}, and with {{ref:eq:cells}} and hν per quantum, Planck's law. No oscillator and no wall enters. The quanta are indistinguishable: an arrangement is fixed by how many quanta each cell holds, and exchanging two quanta gives no new arrangement. In the dilute limit, n ≪ g, the count tends to gⁿ/n!, the count of distinguishable quanta, gⁿ, divided by the n! exchanges among them; the same maximization then gives n/g = e^{−hν/(kT)}, Wien's law. {{index:indistinguishable particles}}
 
 ## The Stefan–Boltzmann constant {#sec:stefan}
 
@@ -335,7 +335,7 @@ The integral {{ref:eq:total-integral}} can also be taken as a sum. Simpson's rul
 
 ## Light that comes in quanta {#sec:quanta-end}
 
-The radiation of a cavity is fixed by its temperature alone. Its modes, counted, number 8πν²/c³ per unit volume and frequency, and the error of that count is a share (15/(16π³))(λ_T/L)² of the energy. Equipartition gives each mode kT and the cavity an infinite energy; the measured spectrum gives each mode hν/(e^{hν/kT} − 1), which Planck obtained by dividing a resonator's energy into elements hν, Einstein by treating light of low density as independent quanta and then by balancing emission and absorption with a stimulated term, and the count of indistinguishable quanta in cells of h³ by counting alone. The sky's microwave background follows this law at 43 frequencies within each point's uncertainty, at 2.72548 ± 0.00057 K. Light comes in quanta of energy hν and momentum hν/c. The next question is whether matter also behaves as a wave.
+The radiation of a cavity is fixed by its temperature alone. Its modes, counted, number 8πν²/c³ per unit volume and frequency, and the error of that count is a share (15/(16π³))(λ_T/L)² of the energy. Equipartition gives each mode kT and the cavity an infinite energy; the measured spectrum gives each mode hν/(e^{hν/kT} − 1), which Planck obtained by dividing a resonator's energy into elements hν, Einstein by treating light of low density as independent quanta and then by balancing emission and absorption with a stimulated term, and the count of indistinguishable quanta in cells of h³ by counting alone. The sky's microwave background follows this law at 43 frequencies, its residuals with a χ² of {{eval:number(ch31.residual_fit()[3], 4)}} for {{eval:ch31.residual_fit()[4] - 1}} degrees of freedom, at 2.72548 ± 0.00057 K. Light comes in quanta of energy hν and momentum hν/c. The next question is whether matter also behaves as a wave.
 
 ## Problems
 
