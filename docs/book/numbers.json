@@ -1306,6 +1306,28 @@
   "sec:peters": "28.5",
   "sec:verdict": "28.6"
  },
+ "IF": {
+  "eq:bilinear": "IF.3",
+  "eq:christoffel-low": "IF.8",
+  "eq:gauss-element": "IF.1",
+  "eq:gaussian-curvature": "IF.18",
+  "eq:geodesic": "IF.9",
+  "eq:lambda": "IF.7",
+  "eq:loop": "IF.15",
+  "eq:metric": "IF.2",
+  "eq:metric-transform": "IF.5",
+  "eq:polarisation": "IF.4",
+  "eq:riemann": "IF.16",
+  "eq:sphere": "IF.6",
+  "eq:sphere-symbols": "IF.10",
+  "eq:transport": "IF.11",
+  "sec:christoffel": "IF.2",
+  "sec:differences": "IF.5",
+  "sec:gauss": "IF.6",
+  "sec:metric": "IF.1",
+  "sec:riemann": "IF.4",
+  "sec:stepped": "IF.3"
+ },
  "29": {
   "eq:binomial": "29.1",
   "eq:binomial-noise": "29.2",
