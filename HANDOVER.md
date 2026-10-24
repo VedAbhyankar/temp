@@ -229,6 +229,23 @@ every tier of the scope, 0 to 19 and the phases after it.
 
 ## 8. Open work and known issues
 
+Known failing tests at the squash (2026-10-24, `main` at 0453cd80; the "not slow" half run in part, the slow half
+not run, so the list is incomplete; the rear's first sprint runs `tools/run_suite.sh` detached and finishes it):
+
+- `tests/test_suite_shards.py`: 19 slow-marked files have no CI job; the workflow file needs the job added, which the
+  push token cannot do (it lacks the `workflow` scope), so the owner adds it or grants the scope.
+- `tests/test_viz_momentum_and_gravitation.py::test_a_refusal_names_its_assumption_and_the_assumptions_panel_flags_it`:
+  the time radius is 2.2e-19 against the test's 1.1e-19, failing since before 3efbda28.
+- `tests/test_simulation_surface.py::test_each_ball_is_in_one_field_and_newtons_ball_lands_inside_the_uniform_balls_range`:
+  the radius tightened to 0.00216 against the test's 0.0029.
+- `tests/test_tier2_presets.py::test_launched_masses_share_one_path_to_the_rounding_of_m_g_over_m`: 4.6e-15 against
+  1e-15, broken between e99683c6 and 39051845.
+- `tests/test_viz_energy.py::test_tier_0_and_tier_1_scenes_show_no_energy`, and three of `tests/test_viz_plane.py`
+  (a flat scene's view, the 45-degree launch built by hand at 2.888 s against the preset's 2.882 s, the relative
+  panel's caption): not traced.
+- The two `pytest` shards of the review's run of 2026-10-24 ran more than four hours: the suite's "not slow" half
+  holds files whose run is long, to be found from `tools/test_durations.json` and marked.
+
 Standing facts about the code:
 
 - Registries split per tier (2026-10-16, `infra/registry-split`, owner item 111): each tier's assumptions are its own module (`engine/tier<N>.../assumptions.py`, `simulation/tier_assumptions/tier<N>.py`), found by `simulation/registry.py`; datasets are found by module. A new tier adds its own files only.
