@@ -155,7 +155,7 @@ def main():
                 lines.append("running:")
                 lines += [f"  {n}  {(now - t0) / 60:.0f} min" for n, (_, t0) in sorted(running.items())]
             (out / "status.txt").write_text("\n".join(lines) + "\n")
-            if not running and not queue:
+            if not any(t.is_alive() for t in threads):
                 return
             time.sleep(30)
 
