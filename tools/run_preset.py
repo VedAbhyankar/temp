@@ -183,6 +183,7 @@ def report(scene, label):
         )
     for line in system_readings.report_lines(scene):
         print(line)
+    grid_report(scene, _LINE)
     frame_report(snapshot["frame"])
     lagrangian_report(scene)
     path_report(snapshot)
@@ -449,6 +450,56 @@ def contact_report(row):
         )
 
 
+_LINE = None  # the run's --line, read by report()
+
+
+def grid_report(scene, line=None):
+    """Each flow and dye grid as the sandbox shows it (system_readings.flow and dye_grid), read by name: a flow's largest
+    speed, divergence, steady flag and rate; a dye grid's mass (the sum c dx, kg/m^2), its peak and the peak's place.
+    With --line x=X (or y=Y), the flow's profile along the place nearest X (or Y), and the dye's value at the place
+    nearest X: the figures an explainer quotes come from here, read by the tool."""
+    axis, at = None, None
+    if line:
+        axis, _, value = line.partition("=")
+        if axis not in ("x", "y") or not value:
+            raise SystemExit(f"run_preset: --line takes x=VALUE or y=VALUE, not {line!r}")
+        at = float(value)
+    for name in scene.flow_names():
+        row = system_readings.flow(scene, name)
+        speeds = [(u * u + v * v) ** 0.5 for u, v in zip(row["u"], row["v"])]
+        top = max(range(len(speeds)), key=speeds.__getitem__)
+        rate = "none" if row["rate"] is None else f"{row['rate']:.4g} m/s^2"
+        print(
+            f"  flow {name}: t = {row['time']:.6g} s, largest speed {speeds[top]:.6g} m/s at x = "
+            f"{row['x'][top]:.4g}, y = {row['y'][top]:.4g}, largest divergence {row['max_divergence']:.4g} 1/s, "
+            f"steady {row['steady']}, rate {rate}"
+        )
+        if axis is None:
+            continue
+        coord = row[axis]
+        nearest = min(set(coord), key=lambda c: abs(c - at))
+        other = "y" if axis == "x" else "x"
+        cut = [k for k, c in enumerate(coord) if c == nearest]
+        least = min(cut, key=lambda k: row["u"][k])
+        print(f"    along {axis} = {nearest:.4g}: least u {row['u'][least]:.6g} at {other} = {row[other][least]:.4g}")
+        for k in cut:
+            print(f"      {other} = {row[other][k]:.4f}  u = {row['u'][k]:.6g}  v = {row['v'][k]:.6g}")
+    for system in scene.systems():
+        if getattr(system, "kind", None) != "dye grid":
+            continue
+        grid = system_readings.dye_grid(scene, system.name)
+        name = system.name
+        c, x = grid["c"], grid["x"]
+        peak = max(range(len(c)), key=c.__getitem__)
+        print(
+            f"  dye grid {name}: t = {grid['time']:.6g} s, mass {grid['mass']:.8g} kg/m^2, peak {c[peak]:.6g} kg/m^3 "
+            f"at x = {x[peak]:.6g} m, speed {grid['speed']:.4g} m/s"
+        )
+        if axis == "x":
+            nearest = min(range(len(x)), key=lambda k: abs(x[k] - at))
+            print(f"    along x = {x[nearest]:.6g} m: c = {c[nearest]:.6g} kg/m^3")
+
+
 def run_under_pypy(argv):
     """Replace this process by the same command under PyPy; exit 2 with a message if it is absent.
 
@@ -485,7 +536,10 @@ def main(argv=None):
     parser.add_argument("--saved", action="store_true", help="print the preset's saved run")
     parser.add_argument("--record", action="store_true", help="run its saved run and save it")
     parser.add_argument("--layer", action="store_true", help="measure each absorbing layer")
+    parser.add_argument("--line", help="a profile along a named line, x=VALUE or y=VALUE, for flows and dye grids")
     arguments = parser.parse_args(argv)
+    global _LINE
+    _LINE = arguments.line
     if (arguments.pypy or os.environ.get("PYPY")) and sys.implementation.name != "pypy":
         run_under_pypy(sys.argv[1:] if argv is None else list(argv))
     if sys.implementation.name == "pypy":
