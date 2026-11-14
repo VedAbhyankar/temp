@@ -1,0 +1,235 @@
+"""The writer: a preset's build function, recorded, as a program in the language's text form (language.md, 2, item 9).
+
+The Scene keeps no record of its public calls, so the writer builds the preset on a recording proxy:
+each call is made on a real Scene, with its arguments and its result, and then written as a line of the
+program. A call the language cannot say yet is written as a comment, "# not yet: name(...)", and
+unlowered() lists those lines. A getter, a call that changes no state, is not written at all: the
+writer keeps the mutating calls it knows, and the rest appear as "not yet" lines so none is lost quietly.
+"""
+
+import re
+
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND
+from simulation.language.compile import required_tier
+from simulation.presets import find_preset
+from simulation.scene import Scene
+from simulation.language.units import text_of
+
+NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+AXIS_LETTERS = "xyz"
+
+
+class _Recorder:
+    """A proxy around a Scene: each public call is made on the Scene, and recorded with its result."""
+
+    def __init__(self, scene):
+        self.scene = scene
+        self.calls = []
+
+    def __getattr__(self, name):
+        attribute = getattr(self.scene, name)
+        if not callable(attribute) or name.startswith("_"):
+            return attribute
+
+        def call(*args, **kwargs):
+            result = attribute(*args, **kwargs)
+            self.calls.append((name, args, kwargs, result))
+            return result
+        return call
+
+
+def program_of(key):
+    """The preset's program, in the language's text form: the tier it needs, its bodies, forces, watches
+    and stop. The preset's own Scene is built the same way, on a fresh Scene."""
+    preset = find_preset(key)
+    recorder = _Recorder(Scene())
+    preset.build(recorder)
+    return _Writer(preset, recorder.calls).text()
+
+
+def unlowered(text):
+    """The "# not yet" lines of a program: the calls the language does not say yet."""
+    return [line for line in text.split("\n") if line.startswith("# not yet:")]
+
+
+class _Writer:
+    def __init__(self, preset, calls):
+        self.preset, self.calls = preset, calls
+        self.names = {}  # object id -> body name
+        self.watch_labels = {}  # id of a watch -> its label in the program
+        self.force_lines = {}  # (object id, force name) -> the index of its force line
+        self.body = []  # the statements, in the order the preset made their calls
+        self.count = 0  # the watches written
+
+    def text(self):
+        for name, args, kwargs, result in self.calls:
+            getattr(self, f"_{name}", self._unlowered)(name, args, kwargs, result)
+        required = required_tier("\n".join(self.body))
+        tier = max(self.preset.tier, required)
+        head = [f'scene "{self.preset.name}"']
+        if required > self.preset.tier:
+            head.append(f"# the preset is labelled Tier {self.preset.tier}; its calls need Tier {required}")
+        head.append(f"tier {tier}")
+        return "\n".join(head + self.body) + "\n"
+
+    # --- settings ------------------------------------------------------------------------
+
+    def _set_axes(self, name, args, kwargs, result):
+        self.body.append(f"axes {args[0]}")
+
+    def _set_step_size(self, name, args, kwargs, result):
+        self.body.append(f"step {_quantity(args[0], SECOND)}")
+
+    def _set_integrator(self, name, args, kwargs, result):
+        self.body.append(f"integrator {args[0]}")
+
+    def _set_collisions(self, name, args, kwargs, result):
+        self.body.append(f"collisions {args[0]}")
+
+    def _set_restitution(self, name, args, kwargs, result):
+        self.body.append(f"restitution {_quantity(args[0], DIMENSIONLESS)}")
+
+    def _set_planet(self, name, args, kwargs, result):
+        planet = args[0] if args else kwargs.get("planet")
+        self.body.append(f"planet {planet or 'none'}")
+
+    def _set_gravitation(self, name, args, kwargs, result):
+        self.body.append(f"gravitation {'on' if args[0] else 'off'}")
+
+    # --- bodies, statics and their shapes ------------------------------------------------
+
+    def _add_body(self, name, args, kwargs, result):
+        bound = _bind(args, kwargs, ("name", "x", "v", "mass", "color", "radius", "gm"))
+        if bound.get("gm") is not None:
+            return self._not_yet(name, args, kwargs)
+        self._body(result, bound, [f"  mass {_quantity(bound['mass'], None)}"]
+                   + ([f"  radius {_quantity(bound['radius'], None)}"] if bound.get("radius") is not None else []))
+
+    def _add_object(self, name, args, kwargs, result):
+        bound = _bind(args, kwargs, ("name", "x", "v", "a", "color"))
+        self._body(result, bound, [])
+
+    def _add_rigid_body(self, name, args, kwargs, result):
+        bound = _bind(args, kwargs, ("name", "x", "v", "mass", "shape", "orientation", "omega", "color"))
+        if bound.get("orientation") is not None or bound.get("omega") is not None:
+            return self._not_yet(name, args, kwargs)
+        lines = [f"  mass {_quantity(bound['mass'], None)}", f"  shape {_shape(bound['shape'])}"]
+        self._body(result, bound, lines)
+
+    def _add_static_body(self, name, args, kwargs, result):
+        bound = _bind(args, kwargs, ("name", "x", "shape", "orientation", "color"))
+        if bound.get("orientation") is not None:
+            return self._not_yet(name, args, kwargs)
+        self.names[result.id] = result.name
+        self.body += [f"static {_name(result.name)}", f"  shape {_shape(bound['shape'])}",
+                      f"  x {_vector(bound['x'])}", ""]
+
+    def _body(self, result, bound, lines):
+        self.names[result.id] = result.name
+        velocity = bound.get("v")
+        block = [f"body {_name(result.name)}"] + lines
+        if bound.get("x") is not None:
+            block.append(f"  x {_vector(bound['x'])}")
+        if velocity is not None:
+            block.append(f"  v {_vector(velocity)}")
+        if bound.get("a") is not None:
+            block.append(f"  a {_vector(bound['a'])}")
+        self.body += block + [""]
+
+    # --- forces: a set_force at the start, a schedule to its end (the merged "from ... to") ----
+
+    def _set_force(self, name, args, kwargs, result):
+        object_id, force_name, force = args[0], args[1], args[2]
+        if force is None:
+            return self._not_yet(name, args, kwargs)
+        self.force_lines[(object_id, force_name)] = len(self.body)
+        self.body.append(f"force {force_name} on {self.names[object_id]} = {_vector(force)}")
+
+    def _schedule_force(self, name, args, kwargs, result):
+        object_id, time, force_name, force = args[0], args[1], args[2], args[3]
+        index = self.force_lines.get((object_id, force_name))
+        if force is None:
+            if index is None:
+                return self._not_yet(name, args, kwargs)
+            line = self.body[index]
+            if " from " not in line:
+                line += " from 0 s"
+            self.body[index] = line + f" to {_quantity(time, SECOND)}"
+            return
+        self.force_lines[(object_id, force_name)] = len(self.body)
+        self.body.append(f"force {force_name} on {self.names[object_id]} = {_vector(force)} "
+                         f"from {_quantity(time, SECOND)}")
+
+    # --- watches and the stop ----------------------------------------------------------
+
+    def _watch_position(self, name, args, kwargs, result):
+        object_id, target = args[0], args[1]
+        axis = kwargs.get("axis", args[2] if len(args) > 2 else None) or 0
+        self._watch(result, f"{self.names[object_id]}.{AXIS_LETTERS[axis]} reaches {_quantity(target, METRE)}")
+
+    def _watch_velocity(self, name, args, kwargs, result):
+        object_id, target = args[0], args[1]
+        axis = kwargs.get("axis", args[2] if len(args) > 2 else None) or 0
+        self._watch(result, f"{self.names[object_id]}.v.{AXIS_LETTERS[axis]} reaches "
+                            f"{_quantity(target, METRE_PER_SECOND)}")
+
+    def _watch_meeting(self, name, args, kwargs, result):
+        self._watch(result, f"{self.names[args[0]]} meets {self.names[args[1]]}")
+
+    def _watch(self, watch, clause):
+        self.count += 1
+        label = f"w{self.count}"
+        self.watch_labels[id(watch)] = label
+        self.body.append(f"watch {label}: {clause}")
+
+    def _stop_at_time(self, name, args, kwargs, result):
+        self.body += [f"stop at {_quantity(args[0], SECOND)}", ""]
+
+    def _stop_when(self, name, args, kwargs, result):
+        self.body += [f"stop when {self.watch_labels[id(args[0])]}", ""]
+
+    # --- what the language does not say yet ----------------------------------------------
+
+    def _unlowered(self, name, args, kwargs, result):
+        self._not_yet(name, args, kwargs)
+
+    def _not_yet(self, name, args, kwargs):
+        shown = [repr(arg) for arg in args if isinstance(arg, str)]
+        shown += [f"{key}=..." for key in kwargs]
+        self.body.append(f"# not yet: {name}({', '.join(shown)})")
+
+
+def _bind(args, kwargs, names):
+    bound = dict(zip(names, args))
+    bound.update(kwargs)
+    return bound
+
+
+def _name(text):
+    return text if NAME.fullmatch(text) else f'"{text}"'
+
+
+def _number(value):
+    return repr(float(value))
+
+
+def _quantity(quantity, fallback):
+    """A Quantity as a literal: its value in SI, then its unit; a dimensionless one has no unit."""
+    dimension = quantity.dimension if fallback is None else fallback
+    if dimension == DIMENSIONLESS:
+        return _number(quantity.value)
+    return f"{_number(quantity.value)} {text_of(dimension)}"
+
+
+def _vector(vector):
+    unit = text_of(vector.dimension)
+    return f"({', '.join(_number(part.value) for part in vector)}) {unit}"
+
+
+def _shape(shape):
+    kind = type(shape).__name__
+    if kind == "Disc":
+        return f"disc {_quantity(shape.radius, None)}"
+    if kind == "Box":
+        return f"box {_quantity(shape.width, None)} by {_quantity(shape.height, None)}"
+    raise ValueError(f"the writer has no shape {kind} yet")
