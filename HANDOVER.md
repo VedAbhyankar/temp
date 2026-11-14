@@ -229,22 +229,34 @@ every tier of the scope, 0 to 19 and the phases after it.
 
 ## 8. Open work and known issues
 
-Known failing tests at the squash (2026-10-24, `main` at 0453cd80; the "not slow" half run in part, the slow half
-not run, so the list is incomplete; the rear's first sprint runs `tools/run_suite.sh` detached and finishes it):
+Known failing tests at the squash (the whole suite run 2026-10-25 on `dfa2d0ff` by `tools/night_suite.py`, 441 files,
+13.2 CPU hours; every file finished or was killed; `logs/night_20261025_135246/summary.md` has the record):
 
-- `tests/test_suite_shards.py`: 19 slow-marked files have no CI job; the workflow file needs the job added, which the
-  push token cannot do (it lacks the `workflow` scope), so the owner adds it or grants the scope.
-- `tests/test_viz_momentum_and_gravitation.py::test_a_refusal_names_its_assumption_and_the_assumptions_panel_flags_it`:
-  the time radius is 2.2e-19 against the test's 1.1e-19, failing since before 3efbda28.
-- `tests/test_simulation_surface.py::test_each_ball_is_in_one_field_and_newtons_ball_lands_inside_the_uniform_balls_range`:
-  the radius tightened to 0.00216 against the test's 0.0029.
-- `tests/test_tier2_presets.py::test_launched_masses_share_one_path_to_the_rounding_of_m_g_over_m`: 4.6e-15 against
-  1e-15, broken between e99683c6 and 39051845.
-- `tests/test_viz_energy.py::test_tier_0_and_tier_1_scenes_show_no_energy`, and three of `tests/test_viz_plane.py`
-  (a flat scene's view, the 45-degree launch built by hand at 2.888 s against the preset's 2.882 s, the relative
-  panel's caption): not traced.
-- The two `pytest` shards of the review's run of 2026-10-24 ran more than four hours: the suite's "not slow" half
-  holds files whose run is long, to be found from `tools/test_durations.json` and marked.
+- `tests/test_lessons.py`: 38 of 1,603 fail. 16 Phase A presets have no link from their tier's lesson
+  (ALPHA_S_RUNNING, the CYLINDER_DRAG family and CYLINDER_BLOCKAGE_EIGHTH, FIRST_ROW_UNITARITY, GW150914_TRACK, the
+  three HIGGS presets, OCTET_GMO_RESIDUAL, PHI4_CORRELATION_LENGTH, PHI4_CRITICAL_COUPLING, TUNNELLING_THROUGH_A_BARRIER,
+  WAVE_PACKET_SPREADS): the lessons need the links and their text. 22 lesson links fail "loads that very scene"
+  (BLACK_HOLE_ORBITS, MERCURY_PERIHELION, SUN_BENDS_LIGHT, SHAPIRO_DELAY_CASSINI, the four EXPANDING presets,
+  STACK_WITHOUT_MEMORY, UNIFORM_CIRCLE, MOON_CENTRIPETAL and its Newton twin, NEWTONS_POLYGON, PROJECTILE_DECOMPOSED,
+  CAR_THROUGH_A_BEND, S_BEND, CYCLOID_CUSP, MIRROR_HELIX, LEFT_HANDED_WORLD, RIGHT_HAND_WHEEL, WHEEL_SPUN_UP,
+  HALPHA_ALLOWED_COMPONENTS): the check counts objects, systems, gases, strings and Lagrangian systems only, so a scene
+  held in a newer kind of system reads as empty; verify before changing the check or the presets.
+- `tests/test_viz_sandbox.py`: killed at 8.3 GB after 120 of 567 tests and 3.4 hours; a memory leak in the sandbox
+  tests, to fix (a cap is not the fix).
+- `tests/test_viz_plane.py` (3), `tests/test_viz_vector_views.py` (2), `tests/test_viz_energy.py` (1),
+  `tests/test_viz_momentum_and_gravitation.py` (1, time radius 2.2e-19 against 1.1e-19), `tests/test_simulation_surface.py`
+  (1, radius 0.00216 against 0.0029), `tests/test_tier2_presets.py` (1, launched masses 4.6e-15 against 1e-15): stale
+  tolerances and display checks.
+- `tests/test_suite_shards.py`: 19 slow-marked files have no CI job; the workflow file needs the job, which the push
+  token cannot write (no `workflow` scope).
+
+The suite's time (owner, 2026-10-24: a suite of this length is unsustainable): 377 of 441 files run under a minute; ten
+files hold 9.5 of the 13.2 hours. `test_lessons.py` previews every linked preset in Qt (one preview, THE_EARTH_RECOILS,
+ran 22 hours; the slow previews 3.7 hours in one shard); `test_saved_runs.py` 98 minutes; Tier 14a's three files 146
+minutes; `test_viz_sandbox.py` 3.4 hours and the leak; `test_viz_plane.py` and `test_viz_dynamics.py` 28 minutes at
+2 GB and 1.5 GB. The fix, after the squash: a default suite of the fast files and the fast parts of these (about 15
+minutes on 8 cores), the previews, saved runs and the 14a sweeps in a nightly job, and the leak fixed. Per-file times
+are in `logs/night_20261025_135246/durations.json`, to replace `tools/test_durations.json` once reviewed.
 
 Standing facts about the code:
 
