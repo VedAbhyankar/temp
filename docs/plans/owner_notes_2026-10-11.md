@@ -1,0 +1,544 @@
+# The owner's notes of 2026-10-11
+
+Read with `owner_notes_2026-10-09.md` (items 25 to 57). Numbered on from there.
+
+## The simulation
+
+58. A scheduled change adds to what the preset set; it does not replace it. A preset that gives a body −9.8 m/s² from
+    t = 0, with 6 m/s² added at t = 3 s, gives the body −3.8 m/s² from t = 3 s: the added change acts on top of the
+    preset's setting. The same for every scheduled cause (an acceleration, a force, a field) set in a preset or the
+    sandbox: a change is a contribution that superposes on the others, with its own start and, where given, its own
+    end. A logged re-opening of Tier 0 (A0.26, "from `time` on, body has acceleration a"), and of each later
+    schedule that replaces; the presets that relied on replacement keep their motion through explicit ends.
+
+## The book
+
+59. The book knows its common themes without a fixed per-chapter form. The threads of `OUTLINE.md` are the book's
+    underlying unity and are not a template: no chapter carries a set paragraph per thread, a "what we gain"
+    closing, or any other formula repeated chapter by chapter; a theme is taken up where the argument reaches it,
+    at the length it needs there, and the reader sees it recur because the physics recurs.
+    The themes that need the most care:
+    - conserved quantities and invariants: what is conserved, under what conditions, why (symmetry, Noether), and
+      how each was found and argued for in its time;
+    - the philosophy of physics in its treatment of them: whether a conserved quantity is discovered or defined,
+      what makes a quantity physical and not bookkeeping, what an invariant tells us that a component does not;
+    - the historical decisions in which a mathematical quantity was given physical standing on theoretical grounds
+      (a heuristic, a pattern, beauty, an analogy with an earlier theory) before or beyond the evidence, each told
+      with what was argued then and what the evidence later showed. Examples: discreteness from a mathematical
+      device to physical reality (Planck's energy elements of 1900, Einstein's light quanta of 1905); relativistic
+      momentum and energy defined so that conservation survives the Lorentz transformation; spin, from an
+      analogy with a turning body (Uhlenbeck and Goudsmit 1925) to an intrinsic quantity with no such picture
+      (Pauli, Dirac 1928); Dirac's delta function, a physicist's object before Schwartz's distributions (1945)
+      made it mathematics; Maxwell's displacement current, added for consistency and symmetry; vis viva and the
+      quantity of motion, each argued for as the true measure of force.
+
+## The history of physics, the book's new form, the direction (evening)
+
+60. A road-tree of the history of physics: a graph flowing top to bottom in time, granular and detailed and also
+    organised by category, from a definite and reliable beginning to the present. Every node a paradigm, viewpoint or
+    worldview with enough established, coherent literature to stand as one. Coverage: the physics before the classical
+    period around the world, from antiquity to the eve of the Newtonian era; the pre-Newtonian; the Newtonian with
+    kinematics; classical physics in all its branches (gravitation, forces, Lagrange, Hamilton, electrostatics,
+    magnetism, Maxwell and the rest); relativity; quantum mechanics; quantum field theory; the standard model and what
+    lies beyond it; the surrounding sciences (thermodynamics, statistical mechanics); cosmology (ΛCDM and its
+    precursors). Each node with a detailed literature survey covering every aspect. Comprehensive and worldwide, with
+    attention to definitive contributions less often mentioned because of bias: India (ancient and twentieth-century),
+    China, and every other region that contributed.
+61. The book becomes this whole history, told as a university physics book with its proofs, mathematics and physics.
+    The project mutates into that. The engine was built from plain kinematics; the book is presented as a history of
+    physics, which today begins only at Galileo's time and will begin at the reliable beginning of item 60 and run to
+    modern physics.
+62. Long term: an advanced engine for realistic live simulations ("like the keplar project", the owner's words),
+    after the restructuring that separates the physics and the mathematics engines.
+63. More and more advanced: general relativity, quantum mechanics and what follows them are the direction now.
+64. Every instruction is thought through before it is characterised, divided, delegated, scheduled and executed.
+65. Reports to the owner stay at the level of capabilities, tiers and plans, without the individual fixes.
+
+## The restructuring's place, and the tiers after 15 (2026-10-12)
+
+66. The restructuring of the architecture comes once the initial design has reached its limits for everything it can
+    model; until 2026-10-12 it was
+    planned for the end of the project. It brings the mathematical optimisations and numpy and the other libraries
+    that pay. Plan: `tier15_onward.md` (Phases A, R and B).
+67. Tiers 16 to 18 adopted (relativistic quantum mechanics; quantum fields with QED and the standard model as
+    calculators; cosmology), with 14e (nuclei) and 19 (stars) added by the coordinator to cover lanes 3 and 12.
+68. Sprints of 5 to 10 minutes, granular; at most seven agents at once.
+69. The presets, the sandbox and the simulations are lacklustre, and the lessons are blocks of text that point to a
+    preset dryly, with a thin account of the run as it unfolds. Advanced material needs more presets exploring more
+    aspects, since more objects and effects interact, and meatier lessons built around them; render time does not
+    matter. At the end of the project, a problem statement and objective for this, tied to the scripting language:
+    the simulation as a script problem, measured by how complex a world can be expressed. Plan: `worlds.md`.
+70. The threshold where a leading-order approximation is refused (15d's chirp: the first correction above 10 %) is
+    put to the owner as a tolerance choice (CLAUDE.md rule 9); 10 % stands until the owner sets another.
+71. The player's 3D: the coordinator's call, on the owner's request: three.js, vendored as a pinned local file in
+    `viz/vendor/` with its licence and a tested checksum (`worlds.md` section 5).
+72. A simplified formula's failure is expected and shown; the threshold where it is refused is the coordinator's
+    judgement. Decided: no fixed percentage. A truncated theory carries its model error (the first omitted term, or a
+    sourced estimate) beside its numerical range; comparisons combine it with the measured σ; refusal only where the
+    expansion breaks down (`docs/guides/data.md`, "A model's own error"). Item 70's 10 % is withdrawn.
+73. The advanced physics (groups, fields, gauges, operators) is built on mathematics the project builds itself, as
+    vectors were, complex numbers included. The tiers from 14a onward used Python's complex and ad hoc matrices; the
+    plan to build the types (complex discs, linear algebra, the FFT, groups, fields, lattice gauge links) is
+    `mathematics_advanced.md`.
+74. Unpardonable: the advanced tiers' mathematics fell below the project's rigour. Rigour, accuracy, precision,
+    error tracking, least counts and dimensional accuracy are paramount; no deviation unless explicitly approved after
+    a detailed inquiry, or a source without uncertainty. Stop all other work; do the rigour sweep and fix it, then
+    return to the rest. All the mathematics built (calculus, analysis, set theory, whatever is needed, Fourier however
+    complex); the same for physics and its laws; historical data in the code and used; assumptions enforced in code as
+    exceptions where possible; the book a complete record of all the mathematics with its proofs, rigorous,
+    exhaustive, self-contained. Plan: `rigor_sweep.md`. The handover and a prompt for a brand-new session on another
+    account, the open sessions and workstreams captured (`HANDOVER.md` section 8, `next_session.md`).
+
+## The rigour sweep's first decisions (2026-10-13)
+
+Put to the owner by the coordinating session from the Opus audit of Tier 0's `Quantity` (`docs/rigor/tier0_quantity_audit.md`,
+section 4), each with its alternatives and costs; the owner chose the recommended option in each.
+
+75. A quantity stores its nominal value and both proven ends (O7, sprint F12). The radius becomes a derived property;
+    every reader of the nominal value stays bit for bit the same; a wide one-signed range such as exp(0 ± 50) keeps its
+    lower end. Cost accepted: about 1.5 times the arithmetic's time and the tests that pin a radius's last digit.
+76. Comparisons decide by the ranges (O1, sprint F5): true when every member stands in the relation, false when none
+    does, refused (A0.11) otherwise; the midpoint comparison stays as a named, labelled estimate where the simulation
+    detects events (A0.27).
+77. A range is written by the GUM's convention (O5; JCGM 100:2008, 7.2.6): the uncertainty to at most two significant
+    digits, the midpoint to the same decimal place, both rounded so that the written range holds the computed one.
+
+## The owner's answers to the audit of Tiers 2 to 4 (2026-10-13, afternoon)
+
+Put by the coordinating session from `docs/rigor/tier2_4_audit.md`, section 7.
+
+78. A contact the ranges cannot decide (D7, Sprint 13). The owner asked first for any way to estimate before refusing.
+    The coordinator's answer, recorded as the rule: the step is subdivided and the contact decided again on the
+    narrower ranges of each part (the time of contact bracketed as a root, proven, no heuristic); when the inputs' own
+    ranges leave it undecided at every subdivision, the step is refused naming A4.4. A midpoint decision exists only
+    as a named, labelled estimate (item 76's A0.27 form); the scene's default is the subdivision, then the refusal.
+79. Descartes's "equal" (D8, Sprint 14) is equality within a least count the scene states, a Scene setting with its
+    unit (by default the least count of the inputs), decided by the ranges as item 76 rules: equal when both ranges
+    lie within it of each other, unequal when neither can, refused otherwise. `SAME = 1e-3` and the bare floats go.
+80. Frames and negative mass (D4): follow the bend. In our universe frames keep masses positive and the check raises
+    under A2.2; when A2.2 is bent, frames pass the sign through, and the registry entry states both rules.
+81. A creative mode ("god mode"). Beside our universe and its bends one at a time, a scene may be set to a mode in
+    which the assumptions are not enforced, except the error ranges and the dimensions, which hold in every mode. The
+    coordinator's reading, to build: every refusal goes through one named check that cites its assumption id (the
+    sweep's "ids on every refusal" sprints route each one there); in creative mode a check that fails is recorded and
+    shown (the Assumptions panel, the Laws table, the run's log, with the moment) and the run goes on, while a range or
+    dimension check still raises. A Scene call and a sandbox control set the mode; presets may use it.
+
+## The owner's answers to the audit of Tier 6 (2026-10-14)
+
+Put by the coordinating session from `docs/rigor/tier6_audit.md`, "For the owner"; the owner chose the recommended
+option in each.
+
+82. A body in space carries its start range by Lohner's method (D2): a proven enclosure in a moving frame, on the
+    machinery Tier 5 has (hardened by its Lohner audit's sprints). Grönwall's bound, e^(1000 t) for the racket, is not
+    used.
+83. The space body's run is rebuilt on the typed operations (Quantity, Vector, a named integrator); the private
+    binary64 loop goes.
+84. The tennis racket is built from a measured racket: a dataset record of its moments of inertia with source and least
+    count, read by the preset; the ellipsoid stays as an idealisation with its limit named.
+
+## The owner's notes of 2026-10-14
+
+85. The port and the optimisation, at the end. After the restructuring (Phase R), the engine is mapped to an
+    efficient compiled language such as C++, optimised hard, and kept easy for a person to read in the code itself as well as in its docstrings. Optimisation in general: the `Quantity`, the error validation and the dimension checks
+    are optimised, reduced or removed as appropriate. The coordinator's reading, to plan by: a dimension check moves
+    to compile time where the type system can carry it (no cost at run time); range arithmetic uses the hardware's
+    directed rounding; a run-time check goes only where a proof or the type system makes it redundant, the proof
+    cited where the check stood; the reference engine stays as the oracle every fast result is tested against.
+    Plan: `tier15_onward.md`, "Phase R", stage 8.
+86. From discrete to continuous, everywhere. The book takes up, rigorously and as part of its argument, how the
+    mathematics and the physics pass from the discrete to the continuous: charge carried by discrete particles and
+    treated as a continuous density and a current; time taken as continuous and the derivative that rests on it;
+    sums becoming integrals, steps becoming flows, grids becoming fields, the dQ of the laws. The code enforces each
+    passage by the criterion the mathematics gives for it, with its model error, and presets show the passage. Plan:
+    `discrete_to_continuous.md`.
+87. Watch the Haiku agents' success by kind and complexity of task. Where a kind fails often, launch, with some
+    chance, a Sonnet 5.5 agent at high effort in place of Haiku for a task of that kind, and keep the record (this
+    amends the rule of 2026-10-11 that no Sonnet is used; `.claude/skills/delegation/SKILL.md`, "Escalation").
+
+## The owner's answers on the creative mode (2026-10-14)
+
+Put by the coordinating session from `docs/plans/creative_mode.md`, "Questions for the owner".
+
+88. The creative mode's rules. (1) From the first lifted check every law's promise is withdrawn (the laws are still
+    measured and shown); each tier's audit later records which laws each assumption carries, with proof, and only
+    those are withdrawn. (2) An event's post-check (A4.10's broken law) is lifted only after an earlier lift: with
+    every assumption held, it marks a defect. (3) A lifted precondition marks its model error unbounded, and the
+    computed first omitted term replaces that preset by preset (item 72). (4) A bend's allowed values that come from
+    an assumption, a law or a model go when that assumption is lifted: in creative mode the value is set freely and
+    the assumption shown as lifted. Only a limit that protects a proven range, a dimension, or a computation with no
+    meaning past it (a division by a range holding zero) still holds.
+
+## The owner's answers to the audits of Tiers 7 to 9 (2026-10-14 and 15)
+
+Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.md` and `tier9_audit.md`.
+
+89. A branch the ranges leave undecided (amending item 78; the owner: "whatever preserves the rigour of the physics").
+    The step is first subdivided and decided again on the narrower ranges. When the inputs' own ranges still leave
+    it open (contact or none, stick or slip), the run carries every outcome the ranges allow and declares the range
+    that covers them all: a proven enclosure of the true outcome, wider where the physics is undecided. A refusal
+    naming the id remains only where no covering range has meaning.
+90. Tier 7. (1) Every body in contact carries a material from a dataset record (density, elastic modulus), so the
+    rigid-body idealisation (A7.21) has a computed criterion, the contact time against the time sound takes to cross
+    the body, and a model error. (3) The ice law records that its source prints no scatter, and beside it the
+    scatter read off the source's figures as a labelled estimate, with how it was read. (4) A7.5's bound on how far
+    a push's line of action may move is derived from the contact model and the bodies' size, as the physics gives
+    it, in place of the fixed 0.1 m. (2), several contact points at once, is open: the owner asked for the option
+    of proving it now to be explained.
+91. Tier 7 and Tier 8 (2026-10-15). (1) Several contacts at once are proven now: the impulses solve a linear
+    complementarity problem; projected Gauss–Seidel converges for a positive definite A (Cryer 1971); Mathias and
+    Pang's bound (1990) turns the natural residual into a proven error on every impulse, with a proven lower bound on
+    A's least eigenvalue from an interval Cholesky factorisation; the solver runs until the bound is under the run's
+    tolerance or refuses. The matrix type this needs is built first and grows into `mathematics_advanced.md` 2.2. The
+    rigid model's indeterminacy at exactly simultaneous contacts is named as an assumption, with a preset beside it.
+    (2) Tier 8's solve: the estimate's label sized now; joint-only islands proven after Tier 5's Lohner sprints;
+    contacts and friction proven with (1). (3) Painlevé's paradox: a new assumption names it, the step is refused
+    when its condition holds (a law with no outcome, so held in creative mode too), and a preset with its lesson shows
+    it.
+92. Tier 9 (2026-10-15). (1) A linear chain carries a proven bound mode by mode, each normal mode an exactly solvable
+    oscillator; a nonlinear system keeps a labelled estimate. (2) Sphere drag carries the residual of Morrison's
+    correlation fitted to Schlichting's digitised points (labelled as digitised); until then the measured C_d spread
+    0.39 to 0.48 in its Reynolds range, as a labelled estimate. (3) The string at a Courant number below 1 carries
+    its proven continuum error; r = 1 stays the default. (4) The small-slope flag becomes the model error
+    (3/2)(du/ds)², refused at a slope of 1; a softening cubic spring is refused until its exact period is built.
+93. Tier 10 (2026-10-15). (1) Lohner's enclosure for the presets compared with a closed form or data, after Tier 5's
+    L-sprints; chaos stays a labelled estimate with the proven horizon the enclosure gives. (2) Noether's promise
+    decided both ways: from the structure of L (the straight-line condition stated in A10.6) and checked over the box
+    of states the run visits. (3) A10.9 carries the proven range of M(q) − M₀ over each step as model error, refusing
+    where it is surely nonzero. (4) A kept quantity shows no verdict until a proven bound exists: no "BROKEN", no
+    "consistent", only the measured change and its estimate, labelled; the verdict returns with the proof.
+94. The owner's standing rule (2026-10-15): from now on the coordinating session decides every question it would put
+    to the owner, taking the best decision by the project's rules (rigour first, the owner's earlier answers as
+    precedent), records each decision here with its reason, and proceeds without waiting. The owner may overrule any
+    of them.
+95. Decided by the coordinator under item 94, from the audits' "For the owner" sections (each audit's numbering):
+    - Tier 10: (5) Lindstedt's single-mode term as the modes' model error, refused near internal resonances, the
+      coupled term later; (6) Jupiter's eccentricity 0.0484 carried as the model error of Jacobi's integral, the
+      elliptic restricted problem a later Scene switch.
+    - Tier 11a: (1) an engine-side record module in Tier 0 (a logged re-opening) that `simulation/datasets/`
+      re-exports; (2) Boris's runs in varying fields labelled now, proven after Tier 5's L-sprints; (3) the logarithm
+      branch at δ = 1 built, so the inverse-cube universe runs; (4) Coulomb's "2 or 3 degrees" read as a 3° maximum, a
+      labelled reduction beside the printed figures, the leak and the polarisation named as systematic terms; (5) γ − 1
+      carried as the Newtonian model error, refused only at β ≥ 1; (6) the present-place field refused beyond
+      β = 0.786, β² carried below.
+    - Tier 11b: (1) the carried magnet's field corrected to −v × B; (2) the coupled loops' proven bound; (3) (3/2)ε²
+      carried, refused at 1; (4) the magnet a uniformly magnetized cylinder; (5) Schottky's 1/√N now, the thermal
+      term with Tier 12's temperature; (6) Rosa and Grover (1912) read first, the bound labelled until then; (7) in
+      creative mode Lenz's sign any real number (item 88).
+    - Tier 11c: (1) Faraday switched off: a radius that grows linearly, the run going on; (2) the truncation proven
+      for linear sources of known spectrum, labelled elsewhere; (3) the layer's √R carried as model error; (4) by
+      item 93's precedent the momentum account shows no verdict until the proven quadrature bound exists; (5)
+      Weber and Kohlrausch's 1857 paper and Rosa and Dorsey (1907) read from the page; (6) μ₀ from CODATA 2022 in a
+      record, 2018's kept as history; (7) the grid's refusal where the phase-error series' terms stop decreasing.
+    - Tier 11d: (1) total internal reflection returned as a typed outcome in place of an exception; (2) rays refused below Fresnel number
+      1 as a precondition (recorded in creative mode); (3) IAPWS R9-97 and Ciddor (1996) read for their conventions,
+      each entered as a labelled model error; (4) one comparison per Ptolemy table, the table's arithmetic told; (5)
+      plotted floats allowed for drawing only, under a label type no figure accepts; (6) Fraunhofer's and Hankel's
+      regimes as model errors, refused where their terms stop decreasing; (7) A11.54 to the grid as a field, 11d's
+      reservations released.
+    - Tier 12: (1) A12.5's loss of proof kept with the box as the covering range, readings past it labelled ensemble
+      statistics, Lohner's representation after Tier 5; (2) A12.105, the thermodynamic limit, with its criterion and
+      model error; (3) the virial series' first omitted term as model error, with Kolafa, Labík and Malijevský (2004)
+      as the measured check; (4) the fixed thresholds replaced by computed model errors; (5) Metropolis's acceptance
+      decided exactly by ranges; (6) Boyle's 1662 table read from the facsimile; (7) Perrin's grain-radius scatter
+      added to σ; (8) the dalton from CODATA 2022.
+    - Tier 13a: (1) Ghia's Table I read from the paper, the cavity's verdict withheld until then, with one modern
+      fine-grid solution; (2) "the source prints none" for Ghia, his grid's error a sourced model error; (3) grids of
+      32, 48 and 64; (4) the Poisson tolerances kept as settings, the divergence left carried as model error; (5) the
+      periodic Crank–Nicolson; (6) Poiseuille after the reading, from his 1846 memoir; (7) the cavity names its fluid.
+    - Tier 13b: (1) the step under a changing pull a labelled estimate now, Lohner's delay enclosure later; (2) du/dt
+      named for what it is and the proper acceleration added; (3) Rossi and Hall (1941) read, the row labelled until
+      then; (4) |v_s|/c × |F| carried as the retarded pull's model error; (5) presets near c given by γ, the rapidity,
+      the proper velocity or an exact decimal β.
+96. Decided by the coordinator under item 94, from the audit of Tier 14a (`docs/rigor/tier14a_audit.md` on
+    `wip/rigor-tier14a`): (1) `ComplexDisc`, mathematics_advanced.md 2.1, is built in 14a; Tier 11d's rectangular
+    `Complex` encloses the same object another way, so the two are not left side by side: when 14a merges, a sprint
+    makes one complex type with its enclosures named (disc, rectangle) and maps 11d's phasors onto it; (2) a state is
+    held as float components with one proven error radius in the state's norm, since per-component discs grow with
+    τE; (3) the operator type is built on the matrix type item 91 builds for Tier 7; (4) the named FFT with its
+    rounding bound is built in 14a; (5) the space error proven for the free packet and the box, a labelled estimate
+    for the barrier until a proof exists; (6) Davisson and Germer's paper read for the voltmeter's resolution, the
+    voltage's σ marked unknown until then; (7) Tonomura's paper read and recorded (his apparatus was a biprism, which the record says), the
+    present geometry kept as a labelled preset with no data comparison; (8) the grid refused at k·dx ≥ π; (9) the
+    refusal kinds as the audit gives them (a real potential a precondition, Im V ≤ 0 held, the starting norm an input).
+97. Decided by the coordinator under item 94, from the audit of Tier 14b (`docs/rigor/tier14b_audit.md` on
+    `wip/rigor-tier14b`): (1) CODATA 2022 in one record shared with Tier 11a's μ₀ and the dalton (item 95); (2) the
+    one-sided fine-structure shift carried as a labelled model error by `docs/guides/data.md`'s rule until Tier 16 computes
+    it; (3) sprints S1 to S4 now (the Numerov first step restores order 4), S11's proven enclosures once 14a's types
+    land; (4) helium's lower bound (Temple's) labelled open; (5) 14b's merge held until S1 to S10 land, then the
+    hydrogen slice merges as 14b's first part, the rest of its brief (Zeeman, helium, Lyman, presets, the large-n
+    correspondence) following; (6) the 14a work found on `wip/tier14b` is already on `wip/tier14a-tunnel`, which merges
+    before 14b, so nothing is cherry-picked.
+98. Decided by the coordinator under item 94, from the audits of Tiers 14c and 14d (on `wip/rigor-tier14c`,
+    `wip/rigor-tier14d`). Tier 14c: (1) the complex type waits for 14a's disc (item 96); (2) a draw inside a
+    probability's rounding range carries both outcomes (item 89); (3) the local model's tie at a zero projection gives
+    +1, registered; (4) the local bound compared as the interval [−2, 2], with a labelled row for Hensen's p-value;
+    (5) Aspect, Grangier and Roger (1982) read from the published paper by a reading sprint with web access, labelled
+    until read; (6) Hensen's own expected S as the model error; (7) the SI's defining constants in one record, exact by
+    definition; (8) SU(2) built on this branch (mathematics_advanced.md 2.4); (9) Stern–Gerlach as a world.
+    Tier 14d: (1) the non-relativistic radius kept as the failure shown, with no verdict, the verdict from the
+    full-pressure star; (2) M_Ch kept as the ideal limit, labelled, its Coulomb and general-relativity corrections
+    quoted once the source is read; (3) the condensation built in 14d; (4) FIRAS's 43 points recorded and T fitted;
+    (5) the mass per electron from m_u and a composition record, Tier 19 rebased onto it; (6) A14d.4, the sum over
+    modes, with a small-cavity preset; (7) Sirius B's radius with its published systematic σ combined, the core
+    temperature from a cooling model. The audit tool's id pattern misses lettered ids (A14d.1): fixed in its own sprint.
+99. Decided by the coordinator under item 94, from the audit of Tier 14e (`docs/rigor/tier14e_audit.md` on
+    `wip/rigor-tier14e`): (1) the electrons' binding subtracted (Lunney, Pearson and Thibault 2003), read from the
+    paper before it enters the code; (2) leave-one-out verdicts, so Po-210 disagrees at 7.9σ with the shell named as
+    the cause; (3) A14e.2 refused where the liquid-drop expansion breaks down, its model error carried by band of A;
+    (4) the fitted scatter as the WKB's model error now, the exact Coulomb penetrability after 14b's Numerov sprints;
+    (5) the binding and alpha slice merges after sprints 1 to 13, decay chains and the pp-chain built as 14e's second
+    part (item 97's precedent); (6) the constants from the shared CODATA 2022 record. Figures from the auditor's
+    scratch runs (Lunney's formula, Perlman and Rasmussen's screening, NUBASE 2020's year) are read from the sources
+    before they enter the code.
+100. A sliding window (2026-10-15). The owner: the work spread too wide; increase depth and throughput, shorten the
+     round trip, move forward. Every agent now works in a window of three consecutive groups of tiers, with build
+     lanes resumed sprint after sprint, review lanes that judge stacks, and a pass lane that checks each entering
+     group against every note, theme and complaint and writes new sprints; the window slides by one group when the
+     oldest has nothing left it can do, and wraps to Tier 0 for the next round (`docs/plans/window.md`).
+101. Decided by the coordinator under item 94, Tier 1's D7 (`nominal()` returns a vector of exact quantities, dropping
+     each range across a function boundary): `nominal()` becomes a labelled estimate, the type Tier 0 re-opens for
+     estimates (`tier5_calculus_audit.md` 2.0), which no consumer of a proven range accepts; each of its call sites
+     then reads the ranges or takes the estimate by name. A scout's list of the call sites comes first, in the Tier 1
+     audit.
+102. Decided by the coordinator under item 94, from pass 1 over Tier 5 (`docs/rigor/tier5_pass.md`, P11 and P12):
+     Mercury keeps two rows. The first is Newton's prediction alone, 530.12″ a century against the observed
+     574.095 ± 0.647″, a disagreement at 68σ: the historical anomaly Le Verrier found, and the lesson's point. The
+     second carries the model error of Newtonian gravity as item 72 allows, a sourced estimate of the first omitted
+     term: the post-Newtonian advance 6πGM/(c²a(1 − e²)), 42.98″ a century, cited to Einstein (1915) and computed in
+     Tier 5 from Newtonian quantities and c as a record, with the forward reference to Tier 15b, where it is derived.
+     No Tier 5 module imports Tier 15. Every other model error waits on Tier 0's P15 and P16 (a model error in
+     `simulation.data.compare` and in the scene's readings), which go first in the Tier 0 lane.
+103. Spacetime views (2026-10-15). Diagrams with light cones, events and world lines for a scene of one, two or three
+     space axes: the ct–x plane for 1+1; a three-dimensional view for 2+1; for 3+1, linked panels (the space at a time
+     with each light front as a sphere, the three ct–q projections, ct against the place along the boost, ct against
+     the distance from an event). The coordinator's reading and placement: `docs/plans/spacetime_views.md`, built in
+     the window as Tier 13b's group.
+104. Decided by the coordinator under item 94, the written form of a point (the F12d review: a one-point range is
+     written in the format's digits, so the float nearest 1/3 prints "0.333333", a text that does not hold the value):
+     a point whose value the digits write exactly is written as those digits ("2", "0.5"); any other point is written
+     as the shortest decimal that rounds back to it, with the two-digit radius, rounded up, that makes the written
+     range hold it (F2's rule and item 77's digits), e.g. "0.3333333333333333 ± 1.9e-17".
+105. Decided by the coordinator under item 94: Tier 12's dalton moves to CODATA 2022 (item 95, Tier 12 (8)). Reading it
+     from the record turns two of Szilard's demon verdicts from "agrees" to "in tension"; a change of the dalton by a
+     part in 10¹⁰ cannot move a sound verdict, so the verdict's sensitivity is itself a finding: the demon's runs are
+     chaotic samples whose drawn path changes with any change of a float, and the verdict's σ must include the spread
+     over the ensemble (or the seed's run be labelled one draw). The record is not held back to keep a verdict; the
+     sensitivity goes to Tier 12's audit as a sprint.
+106. Decided by the coordinator under item 94, from the Tier 0 lane's open questions: (1) an integer that binary64 cannot
+     hold, such as 2⁵³ + 1, is accepted as a range that holds it, its value the nearest float and its ends rounded
+     outward (an input means what it says, F8), in place of a refusal; (2) a model error beside an upper limit widens
+     the prediction by the model error's size before the limit is tested; (3) a model error the source prints as a
+     bound (A12.91) is carried as that bound and labelled; no σ is read from it.
+107. Decided by the coordinator under item 94, the Earth's GM and its time scale. The foundations lane found the code's
+     GM⊕ = 3.986004418 × 10¹⁴ m³/s² (IERS) 6.3 × 10⁶ m³/s² above JPL DE440's 3.98600435507 × 10¹⁴, about eight times
+     the IERS uncertainty (8 × 10⁵). The coordinator read IERS Conventions (2010), chapter 1, Table 1.1: the IERS value
+     is TCG-compatible; the TT-compatible value is 3.986004415 × 10¹⁴ (x_TT = x_TCG (1 − L_G), L_G = 6.969290134 ×
+     10⁻¹⁰), and DE440's is TDB-compatible (x_TDB = x_TCB (1 − L_B), L_B = 1.550519768 × 10⁻⁸). The difference is the
+     time scale each value is compatible with; neither value is wrong. Every GM record states its time scale; a geocentric scene
+     uses the TT-compatible value, a heliocentric one the TDB-compatible values of one ephemeris; the conversion is a
+     named function with L_G and L_B from the same table.
+108. Decided by the coordinator under item 94, how item 89's subdivision is done. The Tiers 2 to 4 lane's sprint 13
+     sampled eight instants inside one step's ranges, which do not narrow, so grazing and touching contacts stayed
+     undecided, their covering ranges spread until the centres might coincide, and five collision presets refused.
+     The subdivision re-steps the motion: the step is redone at dt/2, dt/4 and on, so the integrator's error and the
+     places' ranges narrow with it, up to a cap of halvings derived from the run's tolerance; contact is decided on
+     each sub-step's ranges; only past the cap does the step carry the outcomes' covering range, and it refuses
+     (A4.4) only where the bodies' centres may coincide. Bodies that touch exactly (a resting contact, a billiard
+     break) are decided as touching. The coordinator names this an Opus sprint.
+109. Decided by the coordinator under item 94, a zero's sign. Rewriting Tier 1's presets in vector notation (a scalar
+     times a basis vector) left −0.0 where the component form held +0.0, so 16 presets differ bit for bit only in the
+     sign of a zero. A quantity's value and ends hold +0.0 for every zero (as F8 made every zero input +0.0): the
+     constructor normalises −0.0, so readings and written ranges never show "−0", and the rewrite's presets are
+     identical bit for bit. IEEE arithmetic inside an operation is untouched.
+110. The owner, 2026-10-16: the tiers past 13b are to be merged into `main`, which has stood at 13b for too long.
+     The coordinator's ruling on how (item 94): the freeze on branch tiers (`rigor_sweep.md` section 5) ends, and each
+     branch tier merges by a gate of its own, in tier order (13a's slices 3 onward, 14a with its tunnelling, 14b to
+     14e, 15a to 15d, 16a, 16b, 17a to 17d, 18a, 19), on the standard the tiers already on `main` keep. The gate:
+     (1) the branch brought up to `main`, the registry rows merged and the generated tables rebuilt by their scripts;
+     (2) on the merged tree the tier's tests, `test_architecture`, `test_style` and the style scan (0 hits) pass, with
+     no earlier tier's test newly failing; (3) the sweep's first rule holds for every number the tier shows: a proven
+     enclosure, or a value labelled an estimate where it is computed in floats (Python's `complex`, private matrices
+     and transforms stay until `mathematics_advanced.md` replaces them, and each figure they give is labelled so); no
+     dimension error; every historical figure in a dataset record with its source and least count; (4) the tier's
+     audit (written for 14a to 14e; for a tier not yet audited, the tool's rows) merged with it, its findings open
+     sprints on `main` that the window takes up in its rounds; (5) an Opus review merges it. A merge lane does this
+     beside the window's lanes. The sweep's whole gate stays the measure of the sweep; it no longer holds the branches
+     off `main`.
+111. The owner, 2026-10-16: the agents in two speeds where it raises throughput and shortens the round, a fast front
+     that moves the scope forward with no loss of rigour and a slow rear that passes over every tier from behind; the
+     documents (book, guide, walkthrough, history, tier notes) cut into families that make sense; the book is
+     unreadable, a set of technical explanations under chapter titles, and is to be written by someone other than the
+     coordinating session's models (the owner, or another model). The coordinator's plan, judged to pay: front of four
+     agents, rear of three, the rear's sprints taken by severity; the documents in five families, the walkthrough, guide
+     and explainers merged into one generated lab; the book's writing handed over with a source pack per chapter and
+     a trial chapter for the owner to judge (`docs/plans/consolidation.md`).
+112. Decided by the coordinator under item 94, Tier 13b's A13.16 (a planet's pull refused in a relativistic scene)
+     against Tier 15a's Pound–Rebka and GPS clocks, found preparing 15a's merge. Tier 15a is the tier that brings
+     gravity into relativity, so it relaxes A13.16 in a logged re-opening of 13b: a relativistic scene takes a
+     planet's field through 15a's weak-field metric, and the check on A13.16's line becomes the weak field's own,
+     refusing where GM/rc² is too large for the metric's first order at the run's tolerance, the next order carried as
+     the model error. The 15a presets stand.
+
+113. The owner, 2026-10-17, overruling item 111's handing over of the book: the coordinating session keeps writing the
+     book, with the same vigour and rigour as the rest, and with every fix, comment, complaint and note on the book the
+     owner has given over time, in every note and in other sessions' documents; it gives its best version and the
+     owner iterates on it. The book gets an Opus lane: a ledger of all the book's feedback first
+     (`docs/book/FEEDBACK.md`), then the chapters rewritten against it, Chapter 1 first, each chapter one argument from
+     its question to its answer (`consolidation.md` section 3).
+114. Decided by the coordinator under item 94, tier order and 15d. The merges keep tier order, except that a tier not
+     yet prepared does not hold back the tiers after it when none of them depends on it: 15d (gravitational waves) is
+     prepared after the registry split, and 16a onward merge before it once a search shows no import of 15d in them.
+     15d merges when it is ready.
+115. The owner, 2026-10-17, for the end of the project: the final sandbox a world the reader roams in the first person,
+     as the observer of Einstein's thought experiments (beside a ray of light, falling freely) or as a ship in space, up
+     to generated worlds; the reader plays the measuring instrument. A first plan: `roam.md` (the observer as a world line
+     with instruments, what the eye sees from the past light cone against what the frame says is now, the worlds W0 to
+     W6 in order of build, rigour inside a game).
+116. The owner, 2026-10-17, asked why the book's chapters lag the tiers built. The coordinator's answer and ruling
+     (item 94): the outline was written when the scope ended at 13b and was not
+     extended to 13a and 14a to 19; the book's
+     session went idle on 2026-10-11 and its lane was not taken up; item 74 stopped all work but the sweep; item 111
+     paused it again until item 113. Of the outline's 24 chapters, 16 exist; 12, 15, 16, 18, 20, 21, 23 and 24 and
+     Interludes C and D are unwritten, and the tiers past 13b have no part. A second Opus book lane opens: first the
+     outline extended to every tier built (13a and 14a to 19, in the history road-tree's order), then the missing
+     chapters written against the ledger (`docs/book/FEEDBACK.md`) to Chapter 1's standard, while the first lane rewrites
+     the existing chapters in order. Each tier that merges from now on brings its chapter's place in the outline.
+117. The owner, 2026-10-17: tests come after the implementation, at every level. The tests are the hull of the project,
+     its convex covering: they cover the minimal working version (each tier's trigger and scenarios). The substance is
+     tested afterwards, being more granular and slower to test. Every preset is still to work. The measure is not to
+     become the goal: once a count of passing tests, findings closed or sprints done is what the work optimises, the
+     project's value and rigour are lost. The coordinator's reading: a tier's trigger test still comes first (CLAUDE.md
+     rule 4, the hull); a sprint's brief names the physics, preset or text it changes and how that is checked by a run,
+     and a granular test follows the substance; a failing test is fixed when it shows physics, a preset or a figure
+     wrong, and a pin that is only stale is updated as part of that work; reports lead with what changed in the
+     physics, the presets and the text, and give counts only as context.
+118. The owner, 2026-10-17, on the book's form: a requirement that things fit "one page" is wrong. The book is one
+     continuous text covering the whole arc of physics in the paradigms the project has chosen; a formulaic
+     presentation of section after section and chapter after chapter is what it must avoid. The cut into chapters, the exercises, the
+     mathematical notes and the appendices come after the whole text is built; since the text is written in stretches,
+     each stretch is written with the whole book's long horizon in mind: what came before is taken up, what comes later
+     is prepared, a thread runs on across any cut. The coordinator's reading for the book lanes: headings are
+     provisional marks in one text; nothing is written to fill a chapter's form; exercises, problem sets, proofs set
+     apart and appendices wait for the whole; each stretch opens by reading the text before it and ends by leaving the
+     next stretch its question.
+119. The owner, 2026-10-18: the book looks the same as a hundred notes ago; it has gaps; it does not follow the tiers as
+     they are built; where is the text for the tiers built, and the diagrams, the better presets, the coverage, the
+     style notes. The facts, checked: between 2026-10-12 and 2026-10-18 the book's text changed in Chapter 1 only (and
+     one line of Chapter 6); nothing past Tier 13b has text; eight stretches of Parts I to IX are unwritten. The
+     coordinator's ruling: the book becomes the largest share of the agents, four Opus lanes at once: A rewrites the
+     existing text of Parts I to IV in order, B fills the gaps of Parts I to IX, C writes continua and the quanta (13a,
+     14a to 14e), D writes gravitation as geometry to the stars (15a to 19); each draws its figures with its text; review
+     lane A merges each stretch into main within the hour of its push, so the book changes on main many times a day.
+     From now on a tier that is built brings its stretch of the book in the same round (the front), and the rear rewrite
+     carries the owner's paradigm notes (items 59, 86, 113, 118) over the text already there.
+120. The owner, 2026-10-17: the roaming worlds of item 115 at the depth of Kerbal Space Program, with Minecraft's
+     immersion: craft built from parts, flown, docked and landed, in premade and generated worlds. Recorded in
+     `roam.md` section 8: parts as records, the full n-body pull against patched conics with the plan's model error,
+     atmosphere and entry heating, terrain from elevation data, the instruments as the display with ranges, levels of
+     detail chosen by the declared error, a game-engine front end fed by the readings; the first world at this depth
+     (a rocket, the Earth and the Moon) after Phase R.
+121. The owner, 2026-10-18: the roaming plan was written around the owner's examples (Einstein's thought experiments,
+     Kerbal Space Program) where it should set out the structure and the vision, with a proper plan of how the reader
+     can expect it to work. `roam.md` is rewritten so: the vision; six layers (engines, world, regimes, observer,
+     perception, front end), each with its job and what exists; how a reader uses any world (enter, look, inspect,
+     measure, make, time, scale, keep); the kinds of world across every scale, the examples as instances; rigour
+     inside the experience; what it rests on; five stages with what the reader gets at each; the open decisions and
+     how each is settled.
+122. The owner, 2026-10-18: the missing book chapters come first, separate from the rigour sweep and from the revision
+     of the existing text under the whole-arc paradigm (item 118), whose cuts come later. The coordinator's ruling: all
+     four book lanes write missing text; A takes the gaps 20, 21, 23 and 24 (after pushing Chapter 4), B the gaps 12,
+     15, 16 and 18 with Interludes C and D, C the continua and the quanta (13a, 14a to 14e), D gravitation to the stars
+     (15a to 19). The revision of the existing chapters waits until the missing ones exist.
+123. The owner, 2026-10-19: one agent for the book, its work queued as a graph in which the missing text comes first
+     and the revision after; the rest of the agents in the front and rear of item 111. The coordinator's ruling: the
+     queue is `docs/book/QUEUE.md` (stage 0 the stretches waiting for the merge, stage 1 the missing text in reading
+     order with each task's predecessors, stage 2 the revision, stage 3 the cuts and apparatus); the front's review
+     lane merges book stretches with the rest; the front is a review lane and two builders, the rear two sweep lanes.
+     Each agent starts fresh with a short brief and is replaced after a few sprints, which keeps the cost of long
+     contexts down (2026-10-18, the usage spent in minutes on seven resumed agents).
+124. The owner, 2026-10-19: the first films (a blast in a gas, light from a pair) took one engine class each and
+     did the rest in their own scripts; a film is meant as the first form of the scripting language (item 57), so it
+     should use the project's own calls. The coordinator's ruling: `docs/plans/films.md`. A film's script holds the
+     scene's Scene calls and the shots, nothing else; the physics each film lacked goes into the engine (the
+     charge-conserving deposit, a charge's cyclotron path, the Sedov-Taylor law), the readings into the simulation,
+     the drawing into `viz/film/`, the recorder into `tools/film.py`; the films are made again from scripts that way.
+     Films are drawn dark; the sandbox keeps dark text on white. The films and their scripts are kept in
+     `~/Desktop/renderings/`, one directory each.
+
+125. The coordinator, 2026-10-19 (item 94; CLAUDE.md rules 3 and 8): Saha's equation lived in Tier 19
+     (`engine/tier19_stars/saha.py`), and recombination (slice 9, Tier 18c) needs it, which would make Tier 18 import
+     a later tier. The boundary was wrong: Saha's equation is the statistical mechanics of ionisation, the subject of
+     Tier 14d, and stars are one place it is used. Ruling: the law moves to `engine/tier14d_statistics/saha.py` in a
+     logged re-opening of Tier 14d. Tier 19 imports it from there in a logged re-opening of its own, with its
+     presets' figures unchanged to the last digit. Tier 18c imports it as well. The owner may overrule.
+
+126. The owner, 2026-10-19: the project's sunset before the restructuring. Before Phase R begins, main's history is
+     squashed into one commit. The coordinator's plan for it: (1) main's tip is tagged `archive/main-full-history`
+     and the tag is never deleted, so nothing is lost; (2) the squash is a single root commit holding main's tree,
+     pushed to main with the owner's explicit go at that moment, since it rewrites main and every clone and open
+     branch loses its common history with it, so the review queues are drained first; (3) a separate branch
+     `history/tiered` rebuilds a readable history from the archive: one commit or a few per tier, in tier order,
+     each tier's capability, assumptions, presets and notes together, with no Co-Authored-By line in any message;
+     its final tree equals the squashed main's, checked with `git diff`. The rebuild runs while the restructuring
+     does. The rigour sweep goes on from behind on its own branches cut from the squashed main, so its fixes can be
+     carried into the restructured engines later; one agent works on the book's fixes. The restructuring comes
+     before any further mathematical optimisation (Phase R's stage 1, the three engines, before stage 4).
+
+127. The owner, 2026-10-19: the falling slinky as a real example. A spring hangs from a ceiling with a weight at
+     its end over a floor; it is let go at the top; the film shows the tension's change running down the coils and
+     when the weight starts to fall and hits the floor, beside the same system with the change arriving at once
+     (A5 relaxed and kept). The coordinator's derivation, from momentum alone (the external force is the total
+     weight, and what lies below the collapse front is still at rest): for a slinky of mass m and stiffness k with
+     zero natural length and an end mass M, the front reaches the weight at t_c = sqrt(m (m + 3M) / (3k (m + M))),
+     the weight then moves at g t_c, and it reaches a floor h below it at sqrt(t_c^2 + 2h/g), against sqrt(2h/g)
+     when the news arrives at once. For M = 0 this is sqrt(m/3k) = 0.2887 s, the run's 0.288 to 0.289 s on
+     FALLING_SLINKY.
+
+128. The owner, 2026-10-19: the switch between a plane and space (2D and 3D) is to be flawless and easy, and the
+     3D view done well. The coordinator queues it in the rigour sweep's backlog: every preset family switched both
+     ways (A1.14), its readings and views checked, and the 3D view's quality judged against the 2D view's.
+
+129. The owner, 2026-10-19: the book's sources widen. The owner will provide transcripts of open lectures on
+     physics, open books, and books the owner may use through their authors. The book lane uses them, with the
+     whole project's notes and runs, as references for the whole book. The coordinator's rulings: sources the
+     project may not publish are kept locally outside git (`docs/sources/library/`, ignored) and cited by locator
+     (book, edition, page; lecture, minute) and quoted only briefly. A research lane first builds a reading map, by
+     chapter, of where each source treats each topic, so the book lane writes from located passages.
+
+130. The coordinator, 2026-10-19 (item 94; the rule that merges go in tier order): a branch that fails review no
+     longer holds back the later tiers' branches that do not depend on it. Tier order keeps a re-opening ahead of
+     the tiers that build on it; where a later branch imports nothing from the failed one and re-opens nothing it
+     changes, the later branch merges on its own pass. 16c's failed review (a units defect) held 17d.2, 18b and 18c,
+     which import nothing from 16c; the three merged on 2026-10-19 and 16c follows when fixed.
+
+131. The coordinator, 2026-10-20 (item 94; ruling 130): when two branches of one tier register the same assumption
+     ids, the branch merged first keeps them and the later one renumbers. 17c.3 (U(1) gauge, A17c.2 to A17c.5) passed
+     and merged while 17c.2 (φ⁴) failed review, so φ⁴'s ids become A17c.6 and A17c.7 in its rework. The coordinator's
+     brief had also misread the continuum criterion for φ⁴: the lattice's continuum limit is taken as κ approaches
+     κ_c, where ξ grows without bound, so ξ/a falling short at a finite lattice's crossing is no failure of the
+     passage; the rework measures ξ by the second moment of the connected correlator.
+
+132. The owner, 2026-10-24: the presets, explainers, lessons, walkthroughs and the sandbox get what the book gets, a
+     lane of their own that raises their quality and teaching value in every dimension, starting from the first preset
+     of Tier 0 and running in tier order. The rigour sweep checked their numbers and sources but never took up the
+     owner's notes on their quality, and the consolidation (section 2 of `consolidation.md`) never began; both were
+     a coordinator's omission. The lane works as the book lane does: first a ledger, `docs/lab/FEEDBACK.md`, of every
+     note the owner has given on presets, explainers, lessons, walkthroughs, the guide and the sandbox, and every
+     learning of the sessions, each with its source and its state (met, partly, unmet); then the presets and their
+     texts reworked tier by tier against it, the consolidation into the lab (`tools/build_lab.py`) done in the same
+     pass. It starts with the lanes that follow the squash (`consolidation.md`, section 3a).
+
+133. The owner, 2026-10-24: the end of the project's ideas widens to more advanced simulations, wind's dynamics and
+     the like, wherever the restructured engine can reach them. Listed in `tier15_onward.md`, Phase B, "Advanced
+     simulations", each with the measurement it is judged against.
+
+134. The owner, 2026-10-24: four guides of the owner's, shared with other projects, become this project's guiding
+     set: `agent-operations.md`, `agent-delegation.md`, `research-guide.md` and `style-guide.md`. Every instruction
+     that binds the whole project moves to one place, `docs/guides/`, with an index (`docs/guides/README.md`);
+     folders keep only notes of their own. The coordinator's rulings (item 94): `docs/STYLE.md` and `docs/DATA.md`
+     move into the folder as `project-style.md` and `data.md`, every reference rewritten; `docs/reference/`'s
+     `writing_style.md` and `delegation.md`, earlier drafts of two of the four, are removed; `CLAUDE.md` stays at
+     the root and wins where a general guide differs; the conflicts between the guides are reconciled in the index
+     (the number of agents, sources read in full, the memory guard, long runs as detached scripts, the status list),
+     and the work they open is listed in HANDOVER, section 8.

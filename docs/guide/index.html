@@ -1,0 +1,420 @@
+<title>The Engine's Guides</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap");
+
+/* Layout: a reference column (prose held near 65 characters, code and instruments wider)
+   beside a sticky contents rail on wide screens; instruments are framed panels in the
+   column; blue always means a range the engine computed, pink the exact value. */
+:root {
+  --paper: #f1f4f6;
+  --sheet: #fbfcfd;
+  --ink: #132130;
+  --ink-2: #44566a;
+  --ink-3: #66788a;
+  --rule: #d4dde5;
+  --rule-strong: #b3c0cc;
+  --range: #1d5fc8;
+  --truth: #c2185b;
+  --pass: #17734a;
+  --refuse: #8a5a00;
+  --fail: #b3261e;
+  --code-bg: #edf2f5;
+  --t-k: #6b33a6;
+  --t-s: #18683f;
+  --t-d: #5a6b7c;
+  --t-c: #5f7183;
+  --t-n: #9c420c;
+  --t-f: #1a56b5;
+  --t-b: #0d6577;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "STIX Two Text", "Cambria", "Georgia", "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", "Menlo", "Consolas", monospace;
+  --measure: 65ch;
+  --wide: 58rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e151c;
+    --sheet: #141e27;
+    --ink: #dbe5ee;
+    --ink-2: #a9b8c6;
+    --ink-3: #8597a9;
+    --rule: #263544;
+    --rule-strong: #3a4b5d;
+    --range: #5b8fe8;
+    --truth: #e25d8e;
+    --pass: #5cc98c;
+    --refuse: #e0b04f;
+    --fail: #ff7a6e;
+    --code-bg: #101920;
+    --t-k: #c39af0;
+    --t-s: #8fd3a8;
+    --t-d: #8597a9;
+    --t-c: #8597a9;
+    --t-n: #f0a46c;
+    --t-f: #8db3f3;
+    --t-b: #6cc6d8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e151c;
+  --sheet: #141e27;
+  --ink: #dbe5ee;
+  --ink-2: #a9b8c6;
+  --ink-3: #8597a9;
+  --rule: #263544;
+  --rule-strong: #3a4b5d;
+  --range: #5b8fe8;
+  --truth: #e25d8e;
+  --pass: #5cc98c;
+  --refuse: #e0b04f;
+  --fail: #ff7a6e;
+  --code-bg: #101920;
+  --t-k: #c39af0;
+  --t-s: #8fd3a8;
+  --t-d: #8597a9;
+  --t-c: #8597a9;
+  --t-n: #f0a46c;
+  --t-f: #8db3f3;
+  --t-b: #6cc6d8;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1.5rem; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+.page {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding-inline: max(16px, 3vw);
+  padding-block: 2.5rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+}
+main { min-width: 0; }
+@media (min-width: 1120px) {
+  .page { grid-template-columns: 13.5rem minmax(0, 1fr); column-gap: 3.5rem; }
+  .masthead { grid-column: 1 / -1; }
+  nav.contents {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+    align-self: start;
+    max-height: calc(100vh - 3rem);
+    overflow: auto;
+  }
+}
+
+/* type */
+h1, h2 { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 6vw, 4.1rem); line-height: 1.02; margin: 0.4rem 0 1.2rem; font-variation-settings: "opsz" 96; }
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.1rem); line-height: 1.15; margin: 0 0 1rem; display: flex; gap: 0.7rem; align-items: baseline; }
+h2 .sec { font-family: var(--font-mono); font-weight: 500; font-size: 0.55em; color: var(--range); letter-spacing: 0; }
+h3 { font-family: var(--font-body); font-weight: 600; font-size: 1.22rem; margin: 2.2rem 0 0.6rem; text-wrap: balance; }
+p, ul, ol, .formula, dl.terms { max-width: var(--measure); }
+p { margin: 0 0 1rem; }
+a { color: var(--range); text-underline-offset: 0.18em; }
+code, samp, kbd { font-family: var(--font-mono); font-size: 0.86em; }
+p code, li code, td code, dd code { background: var(--code-bg); padding: 0.05em 0.3em; border-radius: 3px; }
+p code, li code, dd code { overflow-wrap: anywhere; }
+var { font-style: italic; }
+sub, sup { line-height: 0; }
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin: 0;
+  max-width: none;
+}
+.lede { font-size: 1.24rem; line-height: 1.55; color: var(--ink); max-width: 62ch; }
+.muted { color: var(--ink-2); }
+:focus-visible { outline: 2px solid var(--range); outline-offset: 2px; border-radius: 2px; }
+
+/* the masthead */
+.masthead { display: grid; gap: 1.5rem; }
+.hero-figure {
+  display: grid;
+  gap: 0.9rem;
+  max-width: var(--wide);
+  border-top: 2px solid var(--ink);
+  padding-top: 1.1rem;
+}
+.hero-figure .session { font-size: 0.95rem; }
+.promises { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; max-width: var(--wide); }
+.promise { border: 1px solid var(--rule-strong); background: var(--sheet); border-radius: 6px; padding: 1rem 1.15rem 1.1rem; min-width: 0; }
+.promise h2 { font-size: 1.25rem; margin: 0 0 0.5rem; display: block; }
+.promise p { margin: 0; font-size: 1rem; color: var(--ink-2); }
+.promise .aid { margin-right: 0.4rem; }
+
+/* contents */
+nav.contents { font-family: var(--font-mono); font-size: 0.8rem; min-width: 0; }
+nav.contents p { margin: 0 0 0.6rem; color: var(--ink-2); letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.72rem; }
+nav.contents ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+nav.contents a { display: grid; grid-template-columns: 2.4ch 1fr; gap: 0.6rem; color: var(--ink-2); text-decoration: none; padding: 0.2rem 0.3rem; border-radius: 3px; }
+nav.contents a:hover { color: var(--ink); background: var(--code-bg); }
+nav.contents a span { color: var(--range); }
+@media (max-width: 1119px) {
+  nav.contents { border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 1rem; background: var(--sheet); }
+  nav.contents ol { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+}
+
+/* sections */
+main > section { padding-block: 2.6rem 0.5rem; border-top: 1px solid var(--rule); margin-top: 1.4rem; }
+main > section:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.formula {
+  font-family: var(--font-body);
+  font-size: 1.12rem;
+  background: var(--sheet);
+  border-left: 3px solid var(--range);
+  padding: 0.55rem 1rem;
+  margin: 0 0 1rem;
+  overflow-x: auto;
+}
+.formula + .formula { margin-top: -0.6rem; }
+dl.terms { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.35rem 1rem; margin: 0 0 1rem; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; }
+.aid {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--range);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0.02rem 0.32rem;
+  white-space: nowrap;
+}
+a.aid { text-decoration: none; }
+
+/* code cut from the source */
+figure.code { margin: 1.1rem 0 1.4rem; max-width: var(--wide); border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg); min-width: 0; }
+figure.code figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  padding: 0.45rem 0.85rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+.code-name { font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.code-where { color: var(--ink-3); overflow-wrap: anywhere; }
+.code-scroll, .session-scroll { overflow-x: auto; }
+pre { margin: 0; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.55; tab-size: 4; }
+figure.code pre { padding: 0.7rem 0.9rem 0.8rem 0.4rem; }
+.ln::before {
+  content: attr(data-n);
+  display: inline-block;
+  width: 4ch;
+  margin-right: 1.4ch;
+  text-align: right;
+  color: var(--ink-3);
+  opacity: 0.75;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.t-k { color: var(--t-k); }
+.t-s { color: var(--t-s); }
+.t-d { color: var(--t-d); font-style: italic; }
+.t-c { color: var(--t-c); font-style: italic; }
+.t-n { color: var(--t-n); }
+.t-f { color: var(--t-f); font-weight: 500; }
+.t-b { color: var(--t-b); }
+
+/* an interpreter transcript, run as the page was built */
+.session {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink);
+  border-radius: 0 6px 6px 0;
+  margin: 1rem 0 1.3rem;
+  max-width: var(--wide);
+  min-width: 0;
+}
+.session pre { padding: 0.75rem 1rem; font-size: 0.82rem; }
+.session .in { color: var(--ink); }
+.session .out { color: var(--ink-2); display: inline-block; padding-left: 2ch; }
+.session .out.err { color: var(--refuse); }
+.session-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding: 0.4rem 1rem 0;
+}
+
+/* tables */
+.table-scroll { overflow-x: auto; max-width: var(--wide); margin: 1rem 0 1.4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--rule); }
+thead th { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); background: var(--code-bg); }
+tbody tr:last-child > * { border-bottom: 0; }
+td samp, td code { white-space: nowrap; }
+td.refused { color: var(--refuse); font-family: var(--font-mono); font-size: 0.85em; }
+table.assumptions { min-width: 52rem; }
+table.assumptions td p { margin: 0.2rem 0 0; color: var(--ink-2); font-size: 0.93rem; }
+table.assumptions tr.group th { background: var(--paper); font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; }
+table.assumptions .count { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-3); margin-left: 0.4rem; }
+ul.names { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+ul.names code { font-size: 0.74rem; white-space: normal; overflow-wrap: anywhere; background: none; padding: 0; color: var(--ink-2); }
+tr:target { background: color-mix(in srgb, var(--range) 10%, transparent); }
+
+/* instruments */
+.instrument {
+  margin: 1.6rem 0 2rem;
+  max-width: var(--wide);
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--sheet);
+  min-width: 0;
+}
+.instrument > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.8rem;
+  padding: 0.7rem 1.1rem;
+  border-bottom: 1px solid var(--rule);
+}
+.instrument > header h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; }
+.instrument > header .tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--range);
+}
+.instrument > header p { margin: 0; flex: 0 0 100%; max-width: none; font-size: 0.95rem; color: var(--ink-2); }
+.instrument .body { padding: 1rem 1.1rem 1.2rem; display: grid; gap: 1rem; min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 0.8rem 1rem; align-items: end; }
+.controls label { display: grid; gap: 0.3rem; font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-2); min-width: 0; }
+.controls label.grow { flex: 1 1 18rem; }
+input, select, button { font-family: var(--font-mono); font-size: 0.95rem; color: var(--ink); }
+input[type="text"], input[type="number"], select {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.45rem 0.6rem;
+  min-width: 0;
+  width: 100%;
+}
+input.short { width: 9.5rem; }
+button {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.42rem 0.75rem;
+  cursor: pointer;
+}
+button:hover { border-color: var(--range); }
+button.primary { background: var(--range); border-color: var(--range); color: var(--sheet); font-weight: 500; }
+input[type="range"] { width: 100%; accent-color: var(--range); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip { font-size: 0.78rem; padding: 0.22rem 0.55rem; border-radius: 999px; }
+.readout { font-family: var(--font-mono); font-size: 0.86rem; font-variant-numeric: tabular-nums; min-width: 0; }
+.readout dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.3rem 1rem; margin: 0; }
+.readout dt { color: var(--ink-2); }
+.readout dd { margin: 0; overflow-wrap: anywhere; }
+.big-result { font-family: var(--font-mono); font-size: 1.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.verdict { font-family: var(--font-mono); font-weight: 500; }
+.verdict.ok { color: var(--pass); }
+.verdict.no { color: var(--fail); }
+.verdict.refused { color: var(--refuse); }
+.refusal { font-family: var(--font-mono); font-size: 0.9rem; color: var(--refuse); overflow-wrap: anywhere; }
+.refusal b { font-weight: 600; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
+.grid-2 > * { min-width: 0; }
+.pane { border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 0.9rem; background: var(--paper); min-width: 0; }
+.pane h4 { margin: 0 0 0.6rem; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.stack { display: grid; gap: 1rem; min-width: 0; }
+.stack > * { min-width: 0; }
+.inst-table { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; }
+.inst-table table { font-family: var(--font-mono); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.inst-table th, .inst-table td { padding: 0.35rem 0.6rem; white-space: nowrap; }
+.inst-table thead th { text-transform: none; letter-spacing: 0; font-size: 0.74rem; }
+.note { font-size: 0.92rem; color: var(--ink-2); margin: 0; }
+
+/* the range strip and the charts */
+.strip svg, .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart { min-width: 0; position: relative; }
+.axis { stroke: var(--ink-3); stroke-width: 1; }
+.grid { stroke: var(--rule); stroke-width: 1; }
+.band { fill: color-mix(in srgb, var(--range) 16%, transparent); stroke: var(--range); stroke-width: 1.5; }
+.window-band { fill: color-mix(in srgb, var(--range) 13%, transparent); }
+.value-tick { stroke: var(--ink); stroke-width: 2; }
+.truth-tick { stroke: var(--truth); stroke-width: 2.5; stroke-linecap: round; }
+.truth-dot { fill: var(--truth); stroke: var(--sheet); stroke-width: 2; }
+.truth-line { fill: none; stroke: var(--truth); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.range-line { fill: none; stroke: var(--range); stroke-width: 2; stroke-linejoin: round; }
+.range-dot { fill: var(--range); stroke: var(--sheet); stroke-width: 2; }
+.error-bar { stroke: var(--range); stroke-width: 2; stroke-linecap: round; }
+.ground { stroke: var(--ink-2); stroke-width: 1.5; }
+.crosshair { stroke: var(--ink-3); stroke-width: 1; }
+svg text { fill: var(--ink-2); font-family: var(--font-mono); font-size: 11px; }
+svg text.label-strong { fill: var(--ink); font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.key { display: inline-block; width: 1.2rem; height: 0; border-top: 2.5px solid; }
+.key.range { border-color: var(--range); }
+.key.truth { border-color: var(--truth); }
+.key.wash { height: 0.7rem; border: 0; background: color-mix(in srgb, var(--range) 22%, transparent); }
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.35rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tooltip b { color: var(--ink); font-weight: 500; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.charts > figure { margin: 0; min-width: 0; }
+.charts figcaption { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-2); margin-bottom: 0.3rem; }
+
+footer.colophon { border-top: 2px solid var(--ink); margin-top: 3rem; padding-top: 1.2rem; }
+footer.colophon li { margin-bottom: 0.4rem; }
+
+@media (max-width: 560px) {
+  body { font-size: 1.06rem; }
+  .readout dl, dl.terms { grid-template-columns: minmax(0, 1fr); }
+  .readout dd { margin-bottom: 0.35rem; }
+  input.short { width: 100%; }
+  .controls label { flex: 1 1 8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · every tier · the hardest parts, worked through</p>
+  <h1>The Engine's Guides</h1>
+  <p class="lede">One page for each part of the engine that is hard to follow from the code alone. Every page is built from the engine itself: the code shown is cut from its files with its line numbers, every <code>&gt;&gt;&gt;</code> line was run as the page was made, and every drawing plots numbers the engine worked out.</p>
+</header>
+<main>
+<section id="pages">
+  <ol class="pages"><li><a href="correctness.html">Dimensions and Error Ranges</a><p class="muted">Every number in this engine carries two things a calculator throws away: its dimension, and a range that provably holds the exact answer. This guide shows how, from the bits of a binary64 number to a falling ball&#x27;s proven landing window.</p></li><li><a href="tier10_least_action.html">One Function, Every Motion</a><p class="muted">Tier 10 replaces every force with one function, L = T − U, and finds the motion as the path along which the action ∫ L dt is stationary. This page measures the action of wiggled paths, takes the equations of motion from L by dual numbers, turns the coordinates with the Earth, cuts a chaotic run with Poincaré&#x27;s section, lets Noether&#x27;s theorem sort the laws a system keeps, and proves where Lagrange&#x27;s points lie. Each part is shown on its own.</p></li><li><a href="tier11a_boris.html">Turning a Velocity Without Changing Its Size</a><p class="muted">A proton crosses 1 T at 10⁶ m/s and runs a circle of 1.04397 cm. The step the engine moves it by keeps its speed to rounding at any size of step, and lands every vertex on a circle that is 1.25 × 10⁻⁵ too large and falls 5.24 × 10⁻⁵ rad a turn behind, at the step the preset uses. This page derives the step, runs it, and proves the two errors from the orbit it has in closed form.</p></li><li><a href="tier11c_yee_grid.html">The Yee Grid and Its Step</a><p class="muted">A pulse of E released on a line splits into two halves that run at c, one cell a step when the step is c ds, and a plane&#x27;s grid refuses a step a hair longer than ds / (c √2). Tier 11c gets both facts from one scheme: E and c B held at staggered places, each moved half a step by the other&#x27;s curl. This page shows the scheme, derives the condition on its step from the waves it carries, reads the error of its phase speed as a proven range, and shows why Gauss&#x27;s law needs no check on it.</p></li><li><a href="tier12_random_walk.html">How a Walk Counts Atoms</a><p class="muted">A gamboge grain 0.367 µm in radius, marked every 30 seconds under Perrin&#x27;s microscope, moves about 8 µm between marks. That distance counts the atoms in a mole. Tier 12 turns the count into code: the drag on the grain, Einstein&#x27;s relation between the drag and the wandering, the walk as the limit of Newton&#x27;s law, Gaussian steps made from uniform numbers, Perrin&#x27;s rings tested by chi-squared, and, by the same molecular bookkeeping, the heat a gas carries from a hot wall to a cold one. This page shows each part, one idea at a time.</p></li><li><a href="tier13b_the_interval.html">The Interval Every Frame Agrees On</a><p class="muted">An electron pushed through a megavolt leaves at 0.941 c, two balls that stick at 0.6 c weigh 2.5 kg, and a ship at one g for a year ages 0.875 years. Tier 13b gets each number from one quantity every inertial frame agrees on, the interval between two events, and from the 4-vectors it measures. This page shows the parts where the arithmetic is hardest: subtractions of nearly equal numbers avoided, a boost with no unit vector, and a closed form that moves a body exactly.</p></li><li><a href="tier1_curvature.html">Curvature and the Moving Frame</a><p class="muted">A stone on a circle at a steady 6 m/s accelerates at 18 m/s², and its acceleration turns with it. Tier 1 places such a body on a path given as r(t), and splits its acceleration along the path&#x27;s unit tangent T and unit normal N: a = (dv/dt) T + (v²/ρ) N. This page shows how the engine takes each part from v and a, where the split is refused, how the radius of curvature ρ comes out of the cross product, and how velocity and acceleration come from sampled places with their errors bounded.</p></li><li><a href="tier1_sines_and_metrics.html">Proven Sines, Chosen Lengths</a><p class="muted">A launch at 20 m/s and 45° needs cos 45° and sin 45°, and a range that surely holds each. A vector needs a length, and space needs a rule for it. Tier 1 sums its own sines from their series and bounds what it leaves out; it measures a length by the metric the scene chooses, and refuses a slope where the largest component is undecided. This page shows how, one idea at a time.</p></li><li><a href="tier2_checked_every_step.html">Checked Every Step</a><p class="muted">A body with a mass is moved by forces: the net force over the mass gives its acceleration, and forward Euler steps it, declaring what each step leaves out. Beside it the scene works out the same history in closed form, and after every step the two must agree on every axis. This page shows how the forces become an acceleration, why the declared error is exactly the true one, how the calculator follows each change of force, and what it means when the check fails.</p></li><li><a href="tier2_tier6_frames.html">Frames That Move</a><p class="muted">The scene steps in its own frame, where Newton&#x27;s laws hold. A passenger in a falling elevator and a child on a merry-go-round read it from frames that move, and there the laws fail until the frame&#x27;s own forces are counted: −m A for a frame that accelerates, and the centrifugal, Coriolis and Euler forces for one that turns. This page derives each force from the general law, the product rule on the coordinates the frame reads, and shows the check that holds the two computations together at every step.</p></li><li><a href="tier3_energy_account.html">The Energy Account</a><p class="muted">The work the forces do on a body is the kinetic energy it gains. Tier 3 checks that account on every body, from the simulation&#x27;s own run, stretch by stretch of constant force, with every number in a range. It also measures what forward Euler does to a falling ball&#x27;s energy: the nominal value climbs, and the declared range still holds the energy the ball started with. This page shows both, one idea at a time.</p></li><li><a href="tier4_two_points_meet.html">Two Points Meet</a><p class="muted">A 0.17 kg billiard ball rolls at 2 m/s into an identical ball at rest; the first stops dead and the second leaves at 2 m/s. Tier 4 decides when two bodies touch and close, works out their velocities after in closed form from what they keep, checks that momentum was kept within the ranges, and brackets the moment of contact between two steps. This page shows each part, one idea at a time.</p></li><li><a href="tier5_calculus.html">Slopes Without Steps</a><p class="muted">Tier 5 needs the slope of a field at a place: the force is the negative gradient of the potential energy, and whether a force has a potential at all is decided by its curl. The engine takes every slope exactly, within a proven range, with no step to choose. This page shows how, one idea at a time.</p></li><li><a href="tier5_earth.html">The Earth&#x27;s Pull</a><p class="muted">There is no uniform gravitational field in nature. The Earth pulls toward its centre, and the pull falls as the square of the distance. The engine gives a scene the Earth&#x27;s real pull, with the Earth as its fixed background, and shows when the uniform field of the textbooks is close enough: within the run&#x27;s own declared error, or not.</p></li><li><a href="tier5_phase_space.html">A Step as a Map of the Plane</a><p class="muted">A square of a glider&#x27;s starting states, 0.016 J s of phase space, carried 25 steps: forward Euler leaves it 4.5522 times larger, the leapfrog leaves it the same to 1.3 parts in 10¹⁵, and RK4 leaves it 8.41 parts in 10⁵ smaller. A kick is a vertical shear of the plane and a drift a horizontal one; each keeps area, and so does any product of them. This page draws the shears from the sandbox and derives every determinant.</p></li><li><a href="tier5_world.html">The World&#x27;s Error</a><p class="muted">Under gravitation the World steps one run from the middle of every range, and the inputs&#x27; true values make another. This page derives how far apart the two can be, part by part: the first order and the second along the inputs, a remainder bounded over every place the run can be in, and every rounding, carried in a box that turns with the orbit. Each part is checked against runs in 50-digit arithmetic. The one part that stays an estimate, the truncation, is shown where it falls short.</p></li><li><a href="tier6_racket_and_poinsot.html">A Racket Flips Over Its Middle Axis</a><p class="muted">Spun about the axis across its strings, a tennis racket comes down with its face turned away, though nothing pushes on it in the air. Euler&#x27;s equations and two kept quantities, the angular momentum and the energy, fix the path the spin takes in the racket&#x27;s own axes. This page reads that path the way Poinsot drew it in 1834, and works out the period and the growth rate the racket&#x27;s preset uses.</p></li><li><a href="tier6_turning_in_a_plane.html">Turning in a Plane</a><p class="muted">A body with a shape has an angle and a spin, and a force applied off its centre turns it. Tier 6 measures the turning effect with the cross product, the resistance to it with the moment of inertia, places a body&#x27;s parts with a turned vector, and checks every step of turning against its own calculator. Then it lets a planet turn Tier 5&#x27;s asteroid. This page shows each part, one idea at a time.</p></li><li><a href="tier7_contacts.html">Where Shapes Touch</a><p class="muted">A 2 kg box tilted 30° falls onto a floor and lands on its lowest corner, 0.123 m left of its centre. The floor pushes up there with an impulse of 3.898 N s, which stops most of its fall and spins it clockwise at 14.4 rad/s. Tier 7 finds the corner, the line the push acts along, and the impulse that sends the box off as the coefficient of restitution asks. This page shows each part, one idea at a time.</p></li><li><a href="tier8_constraints.html">Joints That Hold</a><p class="muted">A 1 kg disc on a rigid rod 1 m long is let go level with its pin. It passes the bottom between 0.580 s and 0.609 s, where Gauss&#x27;s arithmetic-geometric mean puts it at 0.591652 s and the small-angle formula at 0.501256 s. Until Tier 8 found why, the same run refused at 0.268 s, its rod kept to a micrometre and its place&#x27;s range grown to 3.9 m. This page shows the four hardest parts of Tier 8: when friction holds, why a joint&#x27;s ranges grew and what holds them, why the force a step carries is known to two steps&#x27; remainder, and the period of a wide swing.</p></li><li><a href="tier9_a_push_takes_time.html">A Push Takes Time</a><p class="muted">A metre of mild steel pushed at one end with 1000 N: its far end stays still for 192.31 µs, the time sound takes to cross it at 5200 m/s, and after that every point keeps within 24.65 µm of a rigid bar pushed the same way. A slinky let go at its top keeps its bottom still for T₀/√48, on the Earth and on the Moon alike. Tier 9 builds bodies from masses and springs and proves how far a rigid body is from them. This page shows each part, one idea at a time.</p></li></ol>
+  <p class="note">Rebuild every page with <code>python tools/build_guide.py</code>. The pages are files in <code>docs/guide/</code>; open them in any browser.</p>
+</section>
+</main>
+</div>

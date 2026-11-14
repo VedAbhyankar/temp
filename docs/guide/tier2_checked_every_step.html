@@ -1,0 +1,714 @@
+<title>Checked Every Step</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap");
+
+/* Layout: a reference column (prose held near 65 characters, code and instruments wider)
+   beside a sticky contents rail on wide screens; instruments are framed panels in the
+   column; blue always means a range the engine computed, pink the exact value. */
+:root {
+  --paper: #f1f4f6;
+  --sheet: #fbfcfd;
+  --ink: #132130;
+  --ink-2: #44566a;
+  --ink-3: #66788a;
+  --rule: #d4dde5;
+  --rule-strong: #b3c0cc;
+  --range: #1d5fc8;
+  --truth: #c2185b;
+  --pass: #17734a;
+  --refuse: #8a5a00;
+  --fail: #b3261e;
+  --code-bg: #edf2f5;
+  --t-k: #6b33a6;
+  --t-s: #18683f;
+  --t-d: #5a6b7c;
+  --t-c: #5f7183;
+  --t-n: #9c420c;
+  --t-f: #1a56b5;
+  --t-b: #0d6577;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "STIX Two Text", "Cambria", "Georgia", "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", "Menlo", "Consolas", monospace;
+  --measure: 65ch;
+  --wide: 58rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e151c;
+    --sheet: #141e27;
+    --ink: #dbe5ee;
+    --ink-2: #a9b8c6;
+    --ink-3: #8597a9;
+    --rule: #263544;
+    --rule-strong: #3a4b5d;
+    --range: #5b8fe8;
+    --truth: #e25d8e;
+    --pass: #5cc98c;
+    --refuse: #e0b04f;
+    --fail: #ff7a6e;
+    --code-bg: #101920;
+    --t-k: #c39af0;
+    --t-s: #8fd3a8;
+    --t-d: #8597a9;
+    --t-c: #8597a9;
+    --t-n: #f0a46c;
+    --t-f: #8db3f3;
+    --t-b: #6cc6d8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e151c;
+  --sheet: #141e27;
+  --ink: #dbe5ee;
+  --ink-2: #a9b8c6;
+  --ink-3: #8597a9;
+  --rule: #263544;
+  --rule-strong: #3a4b5d;
+  --range: #5b8fe8;
+  --truth: #e25d8e;
+  --pass: #5cc98c;
+  --refuse: #e0b04f;
+  --fail: #ff7a6e;
+  --code-bg: #101920;
+  --t-k: #c39af0;
+  --t-s: #8fd3a8;
+  --t-d: #8597a9;
+  --t-c: #8597a9;
+  --t-n: #f0a46c;
+  --t-f: #8db3f3;
+  --t-b: #6cc6d8;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1.5rem; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+.page {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding-inline: max(16px, 3vw);
+  padding-block: 2.5rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+}
+main { min-width: 0; }
+@media (min-width: 1120px) {
+  .page { grid-template-columns: 13.5rem minmax(0, 1fr); column-gap: 3.5rem; }
+  .masthead { grid-column: 1 / -1; }
+  nav.contents {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+    align-self: start;
+    max-height: calc(100vh - 3rem);
+    overflow: auto;
+  }
+}
+
+/* type */
+h1, h2 { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 6vw, 4.1rem); line-height: 1.02; margin: 0.4rem 0 1.2rem; font-variation-settings: "opsz" 96; }
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.1rem); line-height: 1.15; margin: 0 0 1rem; display: flex; gap: 0.7rem; align-items: baseline; }
+h2 .sec { font-family: var(--font-mono); font-weight: 500; font-size: 0.55em; color: var(--range); letter-spacing: 0; }
+h3 { font-family: var(--font-body); font-weight: 600; font-size: 1.22rem; margin: 2.2rem 0 0.6rem; text-wrap: balance; }
+p, ul, ol, .formula, dl.terms { max-width: var(--measure); }
+p { margin: 0 0 1rem; }
+a { color: var(--range); text-underline-offset: 0.18em; }
+code, samp, kbd { font-family: var(--font-mono); font-size: 0.86em; }
+p code, li code, td code, dd code { background: var(--code-bg); padding: 0.05em 0.3em; border-radius: 3px; }
+p code, li code, dd code { overflow-wrap: anywhere; }
+var { font-style: italic; }
+sub, sup { line-height: 0; }
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin: 0;
+  max-width: none;
+}
+.lede { font-size: 1.24rem; line-height: 1.55; color: var(--ink); max-width: 62ch; }
+.muted { color: var(--ink-2); }
+:focus-visible { outline: 2px solid var(--range); outline-offset: 2px; border-radius: 2px; }
+
+/* the masthead */
+.masthead { display: grid; gap: 1.5rem; }
+.hero-figure {
+  display: grid;
+  gap: 0.9rem;
+  max-width: var(--wide);
+  border-top: 2px solid var(--ink);
+  padding-top: 1.1rem;
+}
+.hero-figure .session { font-size: 0.95rem; }
+.promises { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; max-width: var(--wide); }
+.promise { border: 1px solid var(--rule-strong); background: var(--sheet); border-radius: 6px; padding: 1rem 1.15rem 1.1rem; min-width: 0; }
+.promise h2 { font-size: 1.25rem; margin: 0 0 0.5rem; display: block; }
+.promise p { margin: 0; font-size: 1rem; color: var(--ink-2); }
+.promise .aid { margin-right: 0.4rem; }
+
+/* contents */
+nav.contents { font-family: var(--font-mono); font-size: 0.8rem; min-width: 0; }
+nav.contents p { margin: 0 0 0.6rem; color: var(--ink-2); letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.72rem; }
+nav.contents ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+nav.contents a { display: grid; grid-template-columns: 2.4ch 1fr; gap: 0.6rem; color: var(--ink-2); text-decoration: none; padding: 0.2rem 0.3rem; border-radius: 3px; }
+nav.contents a:hover { color: var(--ink); background: var(--code-bg); }
+nav.contents a span { color: var(--range); }
+@media (max-width: 1119px) {
+  nav.contents { border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 1rem; background: var(--sheet); }
+  nav.contents ol { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+}
+
+/* sections */
+main > section { padding-block: 2.6rem 0.5rem; border-top: 1px solid var(--rule); margin-top: 1.4rem; }
+main > section:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.formula {
+  font-family: var(--font-body);
+  font-size: 1.12rem;
+  background: var(--sheet);
+  border-left: 3px solid var(--range);
+  padding: 0.55rem 1rem;
+  margin: 0 0 1rem;
+  overflow-x: auto;
+}
+.formula + .formula { margin-top: -0.6rem; }
+dl.terms { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.35rem 1rem; margin: 0 0 1rem; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; }
+.aid {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--range);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0.02rem 0.32rem;
+  white-space: nowrap;
+}
+a.aid { text-decoration: none; }
+
+/* code cut from the source */
+figure.code { margin: 1.1rem 0 1.4rem; max-width: var(--wide); border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg); min-width: 0; }
+figure.code figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  padding: 0.45rem 0.85rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+.code-name { font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.code-where { color: var(--ink-3); overflow-wrap: anywhere; }
+.code-scroll, .session-scroll { overflow-x: auto; }
+pre { margin: 0; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.55; tab-size: 4; }
+figure.code pre { padding: 0.7rem 0.9rem 0.8rem 0.4rem; }
+.ln::before {
+  content: attr(data-n);
+  display: inline-block;
+  width: 4ch;
+  margin-right: 1.4ch;
+  text-align: right;
+  color: var(--ink-3);
+  opacity: 0.75;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.t-k { color: var(--t-k); }
+.t-s { color: var(--t-s); }
+.t-d { color: var(--t-d); font-style: italic; }
+.t-c { color: var(--t-c); font-style: italic; }
+.t-n { color: var(--t-n); }
+.t-f { color: var(--t-f); font-weight: 500; }
+.t-b { color: var(--t-b); }
+
+/* an interpreter transcript, run as the page was built */
+.session {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink);
+  border-radius: 0 6px 6px 0;
+  margin: 1rem 0 1.3rem;
+  max-width: var(--wide);
+  min-width: 0;
+}
+.session pre { padding: 0.75rem 1rem; font-size: 0.82rem; }
+.session .in { color: var(--ink); }
+.session .out { color: var(--ink-2); display: inline-block; padding-left: 2ch; }
+.session .out.err { color: var(--refuse); }
+.session-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding: 0.4rem 1rem 0;
+}
+
+/* tables */
+.table-scroll { overflow-x: auto; max-width: var(--wide); margin: 1rem 0 1.4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--rule); }
+thead th { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); background: var(--code-bg); }
+tbody tr:last-child > * { border-bottom: 0; }
+td samp, td code { white-space: nowrap; }
+td.refused { color: var(--refuse); font-family: var(--font-mono); font-size: 0.85em; }
+table.assumptions { min-width: 52rem; }
+table.assumptions td p { margin: 0.2rem 0 0; color: var(--ink-2); font-size: 0.93rem; }
+table.assumptions tr.group th { background: var(--paper); font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; }
+table.assumptions .count { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-3); margin-left: 0.4rem; }
+ul.names { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+ul.names code { font-size: 0.74rem; white-space: normal; overflow-wrap: anywhere; background: none; padding: 0; color: var(--ink-2); }
+tr:target { background: color-mix(in srgb, var(--range) 10%, transparent); }
+
+/* instruments */
+.instrument {
+  margin: 1.6rem 0 2rem;
+  max-width: var(--wide);
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--sheet);
+  min-width: 0;
+}
+.instrument > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.8rem;
+  padding: 0.7rem 1.1rem;
+  border-bottom: 1px solid var(--rule);
+}
+.instrument > header h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; }
+.instrument > header .tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--range);
+}
+.instrument > header p { margin: 0; flex: 0 0 100%; max-width: none; font-size: 0.95rem; color: var(--ink-2); }
+.instrument .body { padding: 1rem 1.1rem 1.2rem; display: grid; gap: 1rem; min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 0.8rem 1rem; align-items: end; }
+.controls label { display: grid; gap: 0.3rem; font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-2); min-width: 0; }
+.controls label.grow { flex: 1 1 18rem; }
+input, select, button { font-family: var(--font-mono); font-size: 0.95rem; color: var(--ink); }
+input[type="text"], input[type="number"], select {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.45rem 0.6rem;
+  min-width: 0;
+  width: 100%;
+}
+input.short { width: 9.5rem; }
+button {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.42rem 0.75rem;
+  cursor: pointer;
+}
+button:hover { border-color: var(--range); }
+button.primary { background: var(--range); border-color: var(--range); color: var(--sheet); font-weight: 500; }
+input[type="range"] { width: 100%; accent-color: var(--range); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip { font-size: 0.78rem; padding: 0.22rem 0.55rem; border-radius: 999px; }
+.readout { font-family: var(--font-mono); font-size: 0.86rem; font-variant-numeric: tabular-nums; min-width: 0; }
+.readout dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.3rem 1rem; margin: 0; }
+.readout dt { color: var(--ink-2); }
+.readout dd { margin: 0; overflow-wrap: anywhere; }
+.big-result { font-family: var(--font-mono); font-size: 1.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.verdict { font-family: var(--font-mono); font-weight: 500; }
+.verdict.ok { color: var(--pass); }
+.verdict.no { color: var(--fail); }
+.verdict.refused { color: var(--refuse); }
+.refusal { font-family: var(--font-mono); font-size: 0.9rem; color: var(--refuse); overflow-wrap: anywhere; }
+.refusal b { font-weight: 600; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
+.grid-2 > * { min-width: 0; }
+.pane { border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 0.9rem; background: var(--paper); min-width: 0; }
+.pane h4 { margin: 0 0 0.6rem; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.stack { display: grid; gap: 1rem; min-width: 0; }
+.stack > * { min-width: 0; }
+.inst-table { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; }
+.inst-table table { font-family: var(--font-mono); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.inst-table th, .inst-table td { padding: 0.35rem 0.6rem; white-space: nowrap; }
+.inst-table thead th { text-transform: none; letter-spacing: 0; font-size: 0.74rem; }
+.note { font-size: 0.92rem; color: var(--ink-2); margin: 0; }
+
+/* the range strip and the charts */
+.strip svg, .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart { min-width: 0; position: relative; }
+.axis { stroke: var(--ink-3); stroke-width: 1; }
+.grid { stroke: var(--rule); stroke-width: 1; }
+.band { fill: color-mix(in srgb, var(--range) 16%, transparent); stroke: var(--range); stroke-width: 1.5; }
+.window-band { fill: color-mix(in srgb, var(--range) 13%, transparent); }
+.value-tick { stroke: var(--ink); stroke-width: 2; }
+.truth-tick { stroke: var(--truth); stroke-width: 2.5; stroke-linecap: round; }
+.truth-dot { fill: var(--truth); stroke: var(--sheet); stroke-width: 2; }
+.truth-line { fill: none; stroke: var(--truth); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.range-line { fill: none; stroke: var(--range); stroke-width: 2; stroke-linejoin: round; }
+.range-dot { fill: var(--range); stroke: var(--sheet); stroke-width: 2; }
+.error-bar { stroke: var(--range); stroke-width: 2; stroke-linecap: round; }
+.ground { stroke: var(--ink-2); stroke-width: 1.5; }
+.crosshair { stroke: var(--ink-3); stroke-width: 1; }
+svg text { fill: var(--ink-2); font-family: var(--font-mono); font-size: 11px; }
+svg text.label-strong { fill: var(--ink); font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.key { display: inline-block; width: 1.2rem; height: 0; border-top: 2.5px solid; }
+.key.range { border-color: var(--range); }
+.key.truth { border-color: var(--truth); }
+.key.wash { height: 0.7rem; border: 0; background: color-mix(in srgb, var(--range) 22%, transparent); }
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.35rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tooltip b { color: var(--ink); font-weight: 500; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.charts > figure { margin: 0; min-width: 0; }
+.charts figcaption { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-2); margin-bottom: 0.3rem; }
+
+footer.colophon { border-top: 2px solid var(--ink); margin-top: 3rem; padding-top: 1.2rem; }
+footer.colophon li { margin-bottom: 0.4rem; }
+
+@media (max-width: 560px) {
+  body { font-size: 1.06rem; }
+  .readout dl, dl.terms { grid-template-columns: minmax(0, 1fr); }
+  .readout dd { margin-bottom: 0.35rem; }
+  input.short { width: 100%; }
+  .controls label { flex: 1 1 8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 2 · forces to acceleration, Euler's declared error, and the calculator's check</p>
+  <h1>Checked Every Step</h1>
+  <p class="lede">A body with a mass is moved by forces: the net force over the mass gives its acceleration, and forward Euler steps it, declaring what each step leaves out. Beside it the scene works out the same history in closed form, and after every step the two must agree on every axis. This page shows how the forces become an acceleration, why the declared error is exactly the true one, how the calculator follows each change of force, and what it means when the check fails.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. The drawing plots values the engine worked out. <a href="index.html">Every guide</a> · <a href="correctness.html">Dimensions and error ranges</a>.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#mass"><span>1</span>One over the mass</a></li>
+    <li><a href="#order"><span>2</span>Forces summed in one order</a></li>
+    <li><a href="#euler"><span>3</span>What a step leaves out</a></li>
+    <li><a href="#calculator"><span>4</span>The calculator, stretch by stretch</a></li>
+    <li><a href="#check"><span>5</span>Every step, every axis</a></li>
+    <li><a href="#exact"><span>6</span>The declared error is the true error</a></li>
+    <li><a href="#failure"><span>7</span>What a failure means</a></li>
+    <li><a href="#sources"><span>8</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="mass">
+  <h2><span class="sec">§1</span>One over the mass</h2>
+  <p>Newton's second law gives a body's acceleration from the net force on it, <var>a</var> = <var>F</var>/<var>m</var> <a class="aid" href="correctness.html#assumption-A2.3">A2.3</a>. The engine writes it as the force, a vector of newtons, times one number, 1/<var>m</var>:</p>
+  <figure class="code"><figcaption><span class="code-name">acceleration</span><span class="code-where">engine/tier2_dynamics/closed_form.py · lines 93–116</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/closed_form.py" data-first="93" data-last="116"><span class="ln" data-n="93"><span class="t-k">def</span> <span class="t-f">acceleration</span>(net_force, mass, signs=POSITIVE, anisotropy=ISOTROPIC):</span>
+<span class="ln" data-n="94">    <span class="t-d">"""The acceleration a net force, a vector of newtons, gives a mass (A2.3).</span></span>
+<span class="ln" data-n="95"></span>
+<span class="ln" data-n="96"><span class="t-d">    a = F * (1/m)</span></span>
+<span class="ln" data-n="97"></span>
+<span class="ln" data-n="98"><span class="t-d">    signs: the signs a mass may take, as the universe has A2.2</span></span>
+<span class="ln" data-n="99"><span class="t-d">    anisotropy: δ, 0 in our universe (A2.21). Bent, the mass is a tensor,</span></span>
+<span class="ln" data-n="100"><span class="t-d">    M = m (1 + δ ŷŷ), and a = M⁻¹ F. Since ŷŷ projects onto y, M⁻¹ = (1/m)(1 − δ/(1 + δ) ŷŷ):</span></span>
+<span class="ln" data-n="101"></span>
+<span class="ln" data-n="102"><span class="t-d">        a = (F_⊥ + (F_y / (1 + δ)) ŷ) * (1/m),  F_y the push's part along ŷ, F_⊥ the rest</span></span>
+<span class="ln" data-n="103"><span class="t-d">    """</span></span>
+<span class="ln" data-n="104">    checked_vector(net_force, NEWTON, <span class="t-s">"a net force"</span>)</span>
+<span class="ln" data-n="105">    inverse = <span class="t-n">1</span> / checked_mass(mass, signs)</span>
+<span class="ln" data-n="106">    <span class="t-k">if</span> anisotropy.value == <span class="t-n">0.0</span> <span class="t-k">and</span> anisotropy.radius == <span class="t-n">0.0</span>:  <span class="t-c"># A2.21: ours, one inertia</span></span>
+<span class="ln" data-n="107">        <span class="t-k">return</span> net_force * inverse</span>
+<span class="ln" data-n="108">    checked_anisotropy(anisotropy)</span>
+<span class="ln" data-n="109">    <span class="t-c"># A2.21: a = (1/m) (F_⊥ + (F_y / (1 + δ)) ŷ), F_⊥ = Σ_{k≠y} F_k ê_k (audit section 4.1).</span></span>
+<span class="ln" data-n="110">    <span class="t-c"># Each of F_k, m and δ occurs once, so the range is the exact one (G1); the basis vectors</span></span>
+<span class="ln" data-n="111">    <span class="t-c"># are built once per call.</span></span>
+<span class="ln" data-n="112">    up = Vector(*(Quantity(<span class="t-b">float</span>(i == <span class="t-n">1</span>), Dimension()) <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(net_force.axes)))  <span class="t-c"># ŷ</span></span>
+<span class="ln" data-n="113">    zero = Quantity(<span class="t-n">0.0</span>, NEWTON)</span>
+<span class="ln" data-n="114">    across = Vector(*(zero <span class="t-k">if</span> i == <span class="t-n">1</span> <span class="t-k">else</span> net_force[i] <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(net_force.axes)))  <span class="t-c"># F_⊥</span></span>
+<span class="ln" data-n="115">    along = net_force[<span class="t-n">1</span>] * (<span class="t-n">1</span> / (<span class="t-n">1.0</span> + anisotropy))  <span class="t-c"># A2.21: M⁻¹'s part along ŷ, 1/(1 + δ)</span></span>
+<span class="ln" data-n="116">    <span class="t-k">return</span> (across + up * along) * inverse</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">checked_mass</span><span class="code-where">engine/tier2_dynamics/closed_form.py · lines 131–151</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/closed_form.py" data-first="131" data-last="151"><span class="ln" data-n="131"><span class="t-k">def</span> <span class="t-f">checked_mass</span>(mass, signs, meaning=<span class="t-k">None</span>):</span>
+<span class="ln" data-n="132">    <span class="t-d">"""`mass`, checked to be a surely positive number of kilograms (A2.2).</span></span>
+<span class="ln" data-n="133"></span>
+<span class="ln" data-n="134"><span class="t-d">    signs: the signs a mass may take, as the universe has A2.2, stated at every call so that</span></span>
+<span class="ln" data-n="135"><span class="t-d">    no check keeps our universe's rule where a scene bends it. "either" takes a mass surely</span></span>
+<span class="ln" data-n="136"><span class="t-d">    nonzero, of either sign, since 1/m must exist; a range that holds zero is refused in every</span></span>
+<span class="ln" data-n="137"><span class="t-d">    universe.</span></span>
+<span class="ln" data-n="138"><span class="t-d">    meaning: where the formula that takes the mass has no meaning for a negative one, what it</span></span>
+<span class="ln" data-n="139"><span class="t-d">    lacks; a negative mass is then refused with those words, in every universe.</span></span>
+<span class="ln" data-n="140"><span class="t-d">    """</span></span>
+<span class="ln" data-n="141">    require(mass, KILOGRAM, <span class="t-s">"a mass"</span>)</span>
+<span class="ln" data-n="142">    <span class="t-k">if</span> checked_signs(signs) == POSITIVE:  <span class="t-c"># A2.2, as the universe has it</span></span>
+<span class="ln" data-n="143">        enforce(<span class="t-s">"A2.2"</span>, decide(mass, <span class="t-s">"&gt;"</span>, _ZERO_KG),</span>
+<span class="ln" data-n="144">                <span class="t-s">f"a mass is surely positive, not {mass!r}"</span>, <span class="t-b">ValueError</span>, lift=INPUT)  <span class="t-c"># fmt: skip</span></span>
+<span class="ln" data-n="145">    <span class="t-c"># A2.2: 1/m exists in every universe, so a mass surely nonzero holds in every mode</span></span>
+<span class="ln" data-n="146">    enforce(<span class="t-s">"A2.2"</span>, decide(mass, <span class="t-s">"!="</span>, _ZERO_KG),</span>
+<span class="ln" data-n="147">            <span class="t-s">f"a mass is surely nonzero, of either sign, so that 1/m exists, not {mass!r}"</span>, <span class="t-b">ValueError</span>)  <span class="t-c"># fmt: skip</span></span>
+<span class="ln" data-n="148">    <span class="t-k">if</span> meaning <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:  <span class="t-c"># A2.2 bent: the formula has no meaning below zero</span></span>
+<span class="ln" data-n="149">        enforce(<span class="t-s">"A2.2"</span>, decide(mass, <span class="t-s">"&gt;"</span>, _ZERO_KG),</span>
+<span class="ln" data-n="150">                <span class="t-s">f"{meaning}, so the negative mass {mass!r} is refused"</span>, <span class="t-b">ValueError</span>)  <span class="t-c"># fmt: skip</span></span>
+<span class="ln" data-n="151">    <span class="t-k">return</span> mass</span></code></pre></div></figure>
+  <p>A mass must be surely positive, its whole range above zero <a class="aid" href="correctness.html#assumption-A2.2">A2.2</a>, so 1/<var>m</var> never divides by a range that holds zero. A shopping cart of 20 kg and a car of 1000 kg take the same push of 200 N:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2, agrees</span>
+<span class="in">&gt;&gt;&gt; from engine.tier2_dynamics.units import KILOGRAM, NEWTON</span>
+<span class="in">&gt;&gt;&gt; from engine.tier2_dynamics import closed_form as dynamics</span>
+<span class="in">&gt;&gt;&gt; push = Vector2(decimal("200", NEWTON), 0.0 * NEWTON)</span>
+<span class="in">&gt;&gt;&gt; 1 / decimal("20", KILOGRAM)</span>
+<span class="out">Quantity(0.05, 1/kg, radius=6.938893903907228e-18)</span>
+<span class="in">&gt;&gt;&gt; dynamics.acceleration(push, decimal("20", KILOGRAM))</span>
+<span class="out">Vector(Quantity(10.0, m/s^2, radius=3.552713678800501e-15), Quantity(0.0, m/s^2, radius=0.0))</span>
+<span class="in">&gt;&gt;&gt; dynamics.acceleration(push, decimal("1000", KILOGRAM))</span>
+<span class="out">Vector(Quantity(0.2, m/s^2, radius=5.551115123125783e-17), Quantity(0.0, m/s^2, radius=0.0))</span>
+<span class="in">&gt;&gt;&gt; dynamics.acceleration(push, Quantity(0.5, KILOGRAM, 1.0))</span>
+<span class="out err">IndeterminateError: a mass is surely positive, not Quantity(0.5, kg, radius=1.0) (A2.2): the ranges cannot decide whether it holds (A0.11)</span></code></pre></div></div>
+  <p class="note">0.05 has no exact binary64 value, so 1/20 kg carries half an ulp, 3.5 × 10⁻¹⁸ per kg. Scaled by 200 N it becomes 10 ± 1.2 × 10⁻¹⁵ m/s². The force has no <var>y</var> component, and the acceleration's is exactly zero. A mass of 0.5 ± 1 kg may be zero or negative, and is refused.</p>
+</section>
+
+<section id="order">
+  <h2><span class="sec">§2</span>Forces summed in one order</h2>
+  <p>The net force is the vector sum of every force on the body <a class="aid" href="correctness.html#assumption-A2.4">A2.4</a>. Floating-point addition rounds each partial sum, so the order of the terms can change the last bit of the total:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; f1, f2, f3 = (Vector2(decimal(text, NEWTON), 0.0 * NEWTON) for text in ("0.1", "0.2", "0.3"))</span>
+<span class="in">&gt;&gt;&gt; ((f1 + f2) + f3)[0]</span>
+<span class="out">Quantity(0.6000000000000001, kg m/s^2, radius=2.220446049250313e-16)</span>
+<span class="in">&gt;&gt;&gt; (f1 + (f2 + f3))[0]</span>
+<span class="out">Quantity(0.6, kg m/s^2, radius=2.220446049250313e-16)</span></code></pre></div></div>
+  <p>Both ranges hold 0.6 N, and they agree. But the calculator's acceleration should be the particle's to the last bit, so that the only thing separating the simulation from the calculator is the step's truncation, which is declared. So both sum from zero in one order, the weight first and then the named forces as they were set <a class="aid" href="correctness.html#assumption-A2.13">A2.13</a>:</p>
+  <figure class="code"><figcaption><span class="code-name">Scene._forces_on and the next 1</span><span class="code-where">simulation/scene.py · lines 3852–3871</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="3852" data-last="3871"><span class="ln" data-n="3852">    <span class="t-k">def</span> <span class="t-f">_forces_on</span>(self, obj, planet=<span class="t-k">True</span>, given=<span class="t-k">None</span>, held=<span class="t-k">True</span>):</span>
+<span class="ln" data-n="3853">        <span class="t-d">"""A2.13: the forces on a body with a mass, in the one order they are</span></span>
+<span class="ln" data-n="3854"><span class="t-d">        added: its weight in the scene's field (A2.14), then its named forces as</span></span>
+<span class="ln" data-n="3855"><span class="t-d">        they were set. `given` replaces the numbers it names by the World's stand-ins</span></span>
+<span class="ln" data-n="3856"><span class="t-d">        (A5.26)."""</span></span>
+<span class="ln" data-n="3857">        g = stepping.stand_in(self._g_on(obj, planet), given)</span>
+<span class="ln" data-n="3858">        found = [] <span class="t-k">if</span> g <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> [dynamics.weight(obj.mass, g, self.rule(<span class="t-s">"A2.2"</span>))]  <span class="t-c"># A2.2</span></span>
+<span class="ln" data-n="3859">        found += [stepping.stand_in(f, given) <span class="t-k">for</span> f <span class="t-k">in</span> obj.forces.values()]</span>
+<span class="ln" data-n="3860">        <span class="t-k">if</span> held:  <span class="t-c"># A8.10: a constraint's force, its impulse of the step before over dt</span></span>
+<span class="ln" data-n="3861">            found += [f <span class="t-k">for</span> _, f <span class="t-k">in</span> self._constraints.force_on(obj.<span class="t-b">id</span>)]</span>
+<span class="ln" data-n="3862">        <span class="t-k">return</span> found</span>
+<span class="ln" data-n="3863"></span>
+<span class="ln" data-n="3864">    <span class="t-k">def</span> <span class="t-f">_net_force</span>(self, obj, planet=<span class="t-k">True</span>, given=<span class="t-k">None</span>):</span>
+<span class="ln" data-n="3865">        <span class="t-d">"""A2.13: the forces summed from zero in the particle's own order, so the</span></span>
+<span class="ln" data-n="3866"><span class="t-d">        calculator's a = F / m is the particle's to the last bit. Without `planet`,</span></span>
+<span class="ln" data-n="3867"><span class="t-d">        the planet's pull is left out: the World takes it where it places the body."""</span></span>
+<span class="ln" data-n="3868">        total = Vector.zero(self._axes, NEWTON)</span>
+<span class="ln" data-n="3869">        <span class="t-k">for</span> force <span class="t-k">in</span> self._forces_on(obj, planet, given):</span>
+<span class="ln" data-n="3870">            total = total + force</span>
+<span class="ln" data-n="3871">        <span class="t-k">return</span> total</span></code></pre></div></figure>
+  <p>The scene hands the particle these same forces, in this same order, each step; the particle adds them as they come.</p>
+  <figure class="code"><figcaption><span class="code-name">Particle.apply_force</span><span class="code-where">engine/tier2_dynamics/particle.py · lines 66–74</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/particle.py" data-first="66" data-last="74"><span class="ln" data-n="66">    <span class="t-k">def</span> <span class="t-f">apply_force</span>(self, force):</span>
+<span class="ln" data-n="67">        <span class="t-d">"""Add a force, a vector of newtons, to those acting on the next step (A2.4).</span></span>
+<span class="ln" data-n="68"></span>
+<span class="ln" data-n="69"><span class="t-d">        The force is given from outside. No other body's place or motion sets it (A2.9).</span></span>
+<span class="ln" data-n="70"><span class="t-d">        """</span></span>
+<span class="ln" data-n="71">        closed_form.checked_vector(force, NEWTON, <span class="t-s">"a force"</span>, <span class="t-s">"A2.4"</span>)</span>
+<span class="ln" data-n="72">        enforce(<span class="t-s">"A2.4"</span>, force.axes == self.axes,  <span class="t-c"># the vector's shape (A1.2)</span></span>
+<span class="ln" data-n="73">                <span class="t-s">f"this particle has {self.axes} axes, not {force.axes}: {force}"</span>, AxisCountError)  <span class="t-c"># fmt: skip</span></span>
+<span class="ln" data-n="74">        self._net_force = self._net_force + force  <span class="t-c"># A2.4</span></span></code></pre></div></figure>
+</section>
+
+<section id="euler">
+  <h2><span class="sec">§3</span>What a step leaves out</h2>
+  <p>A force is constant through the step it acts in <a class="aid" href="correctness.html#assumption-A2.5">A2.5</a>, so over one step of length <var>dt</var> the exact motion is</p>
+  <p class="formula"><var>x</var>(<var>t</var> + <var>dt</var>) = <var>x</var> + <var>v</var> <var>dt</var> + ½ <var>a</var> <var>dt</var>²,&emsp;&emsp;<var>v</var>(<var>t</var> + <var>dt</var>) = <var>v</var> + <var>a</var> <var>dt</var></p>
+  <p>Forward Euler takes the first two terms of each:</p>
+  <p class="formula"><var>x</var> ← <var>x</var> + <var>v</var> <var>dt</var>,&emsp;&emsp;<var>v</var> ← <var>v</var> + <var>a</var> <var>dt</var></p>
+  <p>It leaves out exactly ½ <var>a</var> <var>dt</var>² from the position, and nothing from the velocity. The engine knows that amount, so it declares it: on each axis <var>i</var> the position's range grows by ½ |<var>a</var><sub><var>i</var></sub>| <var>dt</var>² <a class="aid" href="correctness.html#assumption-A1.7">A1.7</a>. Tier 2's particle sets <var>a</var> from the forces and hands the step to Tier 1's, which does this:</p>
+  <figure class="code"><figcaption><span class="code-name">Particle.step</span><span class="code-where">engine/tier2_dynamics/particle.py · lines 76–87</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/particle.py" data-first="76" data-last="87"><span class="ln" data-n="76">    <span class="t-k">def</span> <span class="t-f">step</span>(self, dt):</span>
+<span class="ln" data-n="77">        <span class="t-d">"""Advance by dt with Tier 1's forward Euler, then clear the forces (A2.5).</span></span>
+<span class="ln" data-n="78"></span>
+<span class="ln" data-n="79"><span class="t-d">            a = F * (1/m)  (A2.3)</span></span>
+<span class="ln" data-n="80"></span>
+<span class="ln" data-n="81"><span class="t-d">        With no force, a is zero and the velocity unchanged (A2.6). The frame is</span></span>
+<span class="ln" data-n="82"><span class="t-d">        inertial, so no fictitious force is added (A2.10).</span></span>
+<span class="ln" data-n="83"><span class="t-d">        """</span></span>
+<span class="ln" data-n="84">        self._a = closed_form.acceleration(self._net_force, self._mass, self._signs)  <span class="t-c"># A2.2</span></span>
+<span class="ln" data-n="85">        <span class="t-b">super</span>().step(dt)</span>
+<span class="ln" data-n="86">        self._acting = self._net_force</span>
+<span class="ln" data-n="87">        self._net_force = Vector.zero(self.axes, NEWTON)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Particle.step</span><span class="code-where">engine/tier1_vectors/particle.py · lines 81–92</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/particle.py" data-first="81" data-last="92"><span class="ln" data-n="81">    <span class="t-k">def</span> <span class="t-f">step</span>(self, dt):</span>
+<span class="ln" data-n="82">        <span class="t-d">"""Advance by dt with forward Euler, each axis as Tier 0's Particle1D would (A1.5).</span></span>
+<span class="ln" data-n="83"></span>
+<span class="ln" data-n="84"><span class="t-d">        x += v*dt, each component's range widened by 0.5*|a_i|*dt**2 (A1.7)</span></span>
+<span class="ln" data-n="85"><span class="t-d">        v += a*dt</span></span>
+<span class="ln" data-n="86"><span class="t-d">        """</span></span>
+<span class="ln" data-n="87">        require(dt, SECOND, <span class="t-s">"a time step dt"</span>)</span>
+<span class="ln" data-n="88">        <span class="t-k">if</span> dt.lower &lt;= <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="89">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"time only steps forward: dt must be surely positive, not {dt!r}"</span>)</span>
+<span class="ln" data-n="90">        truncation = <span class="t-n">0.5</span> * self._a.axis_sizes() * dt * dt  <span class="t-c"># 1/2 |a_i| dt^2 on each axis (A1.7)</span></span>
+<span class="ln" data-n="91">        self._x = (self._x + self._v * dt).widened_by(truncation)</span>
+<span class="ln" data-n="92">        self._v = self._v + self._a * dt</span></code></pre></div></figure>
+  <p>One step of 10 ms, from rest, under the push:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier2_dynamics.particle import Particle</span>
+<span class="in">&gt;&gt;&gt; lone = Particle(Vector2(0.0 * METRE, 0.0 * METRE), Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND), decimal("20", KILOGRAM))</span>
+<span class="in">&gt;&gt;&gt; lone.apply_force(push)</span>
+<span class="in">&gt;&gt;&gt; lone.step(decimal("0.01", SECOND))</span>
+<span class="in">&gt;&gt;&gt; lone.x</span>
+<span class="out">Vector(Quantity(0.0, m, radius=0.0005000000000000004), Quantity(0.0, m, radius=0.0))</span>
+<span class="in">&gt;&gt;&gt; lone.v</span>
+<span class="out">Vector(Quantity(0.1, m/s, radius=5.551115123125783e-17), Quantity(0.0, m/s, radius=0.0))</span></code></pre></div></div>
+  <p class="note">Euler leaves the cart where it was, (0, 0) m, since it moved at the velocity the step began with, zero. Its <var>x</var> range is ± 0.0005 m: ½ × 10 m/s² × (0.01 s)². The exact place, ½ <var>a</var> <var>dt</var>² = 0.0005 m along, sits on the range's upper edge. The <var>y</var> axis has no acceleration and declares nothing.</p>
+</section>
+
+<section id="calculator">
+  <h2><span class="sec">§4</span>The calculator, stretch by stretch</h2>
+  <p>While the forces on a body stay the same, its acceleration is constant, and its motion has a closed form. The scene keeps that motion as a list of stretches, one per stretch of constant force, each a <code>Phase</code> beginning at <var>t</var><sub>0</sub> at <var>x</var><sub>0</sub> moving at <var>v</var><sub>0</sub>:</p>
+  <p class="formula"><var>x</var>(<var>t</var>) = <var>x</var><sub>0</sub> + <var>v</var><sub>0</sub>(<var>t</var> − <var>t</var><sub>0</sub>) + ½ <var>a</var> (<var>t</var> − <var>t</var><sub>0</sub>)²,&emsp;&emsp;<var>v</var>(<var>t</var>) = <var>v</var><sub>0</sub> + <var>a</var> (<var>t</var> − <var>t</var><sub>0</sub>)</p>
+  <figure class="code"><figcaption><span class="code-name">Phase.state</span><span class="code-where">simulation/scene.py · lines 216–227</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="216" data-last="227"><span class="ln" data-n="216">    <span class="t-k">def</span> <span class="t-f">state</span>(self, t):</span>
+<span class="ln" data-n="217">        <span class="t-d">"""(x, v) at moment t, the time since t0 worked out once, each widened by</span></span>
+<span class="ln" data-n="218"><span class="t-d">        the stretch's model error so far, if it has one (A5.28)."""</span></span>
+<span class="ln" data-n="219">        elapsed, calculator = t - self.t0, self._calculator()</span>
+<span class="ln" data-n="220">        x = calculator.position_at(self.x0, self.v0, self.a, elapsed)</span>
+<span class="ln" data-n="221">        v = calculator.velocity_at(self.v0, self.a, elapsed)</span>
+<span class="ln" data-n="222">        <span class="t-k">if</span> self.model <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="223">            x, v = x.widened_by(self.model[<span class="t-n">0</span>]), v.widened_by(self.model[<span class="t-n">1</span>])</span>
+<span class="ln" data-n="224">        <span class="t-k">return</span> (</span>
+<span class="ln" data-n="225">            x,</span>
+<span class="ln" data-n="226">            v,</span>
+<span class="ln" data-n="227">        )</span></code></pre></div></figure>
+  <p>A stretch takes <var>a</var> = <var>F</var>/<var>m</var> from the forces in force when it begins. When a force changes, a new stretch begins, and it starts from the <em>calculator's own</em> position and velocity at that moment, the old stretch's closed form worked out there. The simulated body's state is never copied in, so Euler's lag cannot leak into the reference it is checked against <a class="aid" href="correctness.html#assumption-A0.32">A0.32</a>:</p>
+  <figure class="code"><figcaption><span class="code-name">Scene._begin_phase</span><span class="code-where">simulation/scene.py · lines 4141–4150</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="4141" data-last="4150"><span class="ln" data-n="4141">    <span class="t-k">def</span> <span class="t-f">_begin_phase</span>(self, obj, edited=<span class="t-k">None</span>):</span>
+<span class="ln" data-n="4142">        <span class="t-d">"""A0.32: the calculator starts a new stretch now, from its own state, or</span></span>
+<span class="ln" data-n="4143"><span class="t-d">        from the body's edited position or velocity, or the velocity a collision</span></span>
+<span class="ln" data-n="4144"><span class="t-d">        set (A4.9), with the body's acceleration."""</span></span>
+<span class="ln" data-n="4145">        last, particle = obj.phases[-<span class="t-n">1</span>], obj.particle</span>
+<span class="ln" data-n="4146">        <span class="t-c"># audit section 4.4: a collision sets the place too, x⁺ = x + τ (v⁺ - v), from the model</span></span>
+<span class="ln" data-n="4147">        x0 = particle.x <span class="t-k">if</span> edited <span class="t-k">in</span> (<span class="t-s">"x"</span>, <span class="t-s">"branch"</span>, <span class="t-s">"collision"</span>) <span class="t-k">else</span> last.position(self._time)</span>
+<span class="ln" data-n="4148">        set_now = (<span class="t-s">"v"</span>, <span class="t-s">"collision"</span>, <span class="t-s">"contact"</span>, <span class="t-s">"branch"</span>)  <span class="t-c"># A4.9, A7.15: a velocity set in an instant</span></span>
+<span class="ln" data-n="4149">        v0 = particle.v <span class="t-k">if</span> edited <span class="t-k">in</span> set_now <span class="t-k">else</span> last.velocity(self._time)</span>
+<span class="ln" data-n="4150">        obj.phases.append(self._phase(obj, x0, v0, edited))</span></code></pre></div></figure>
+  <p>Only an edit by hand of a position or a velocity, or the velocity a collision sets, starts the new stretch from the body itself: the body was put there, and no motion took it there.</p>
+</section>
+
+<section id="check">
+  <h2><span class="sec">§5</span>Every step, every axis</h2>
+  <p>After each step the scene compares each body with its calculator. Two ranges agree when they overlap, and two vectors agree when every axis's ranges overlap <a class="aid" href="correctness.html#assumption-A0.9">A0.9</a>; position and velocity must both agree, or the step fails <a class="aid" href="correctness.html#assumption-A0.29">A0.29</a> <a class="aid" href="correctness.html#assumption-A1.16">A1.16</a>:</p>
+  <figure class="code"><figcaption><span class="code-name">Scene._validate</span><span class="code-where">simulation/scene.py · lines 4838–4864</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="4838" data-last="4864"><span class="ln" data-n="4838">    <span class="t-k">def</span> <span class="t-f">_validate</span>(self):</span>
+<span class="ln" data-n="4839">        <span class="t-d">"""A0.29: every body's ranges overlap the calculator's, on every axis (A1.16),</span></span>
+<span class="ln" data-n="4840"><span class="t-d">        or the step fails; a body on springs alone on a line, the oscillator's (A9.25)."""</span></span>
+<span class="ln" data-n="4841">        self._oscillation.check(self)</span>
+<span class="ln" data-n="4842">        <span class="t-k">if</span> self._relativity.on <span class="t-k">and</span> (late := self._relativity.validate(self)):  <span class="t-c"># A13.10</span></span>
+<span class="ln" data-n="4843">            <span class="t-k">raise</span> ValidationError(<span class="t-s">f"at t = {self._time}: {late}"</span>)</span>
+<span class="ln" data-n="4844">        <span class="t-k">for</span> obj <span class="t-k">in</span> self._objects.values():</span>
+<span class="ln" data-n="4845">            <span class="t-k">if</span> <span class="t-k">not</span> self._calculated(obj):  <span class="t-c"># A5.9: no closed form to check against</span></span>
+<span class="ln" data-n="4846">                <span class="t-k">continue</span></span>
+<span class="ln" data-n="4847">            particle, (x, v) = obj.particle, obj.phases[-<span class="t-n">1</span>].state(self._time)</span>
+<span class="ln" data-n="4848">            <span class="t-k">if</span> <span class="t-k">not</span> (agrees(particle.x, x) <span class="t-k">and</span> agrees(particle.v, v)):</span>
+<span class="ln" data-n="4849">                <span class="t-k">raise</span> ValidationError(</span>
+<span class="ln" data-n="4850">                    <span class="t-s">f"{obj.name} at t = {self._time}: "</span></span>
+<span class="ln" data-n="4851">                    <span class="t-s">f"simulated x = {particle.x}, v = {particle.v}; "</span></span>
+<span class="ln" data-n="4852">                    <span class="t-s">f"calculator x = {x}, v = {v}: the declared error ranges do not overlap"</span></span>
+<span class="ln" data-n="4853">                )</span>
+<span class="ln" data-n="4854">            <span class="t-k">if</span> obj.shape <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:  <span class="t-c"># A6.11: its turning, against the turning calculator</span></span>
+<span class="ln" data-n="4855">                theta, omega = obj.spins[-<span class="t-n">1</span>].state(self._time)</span>
+<span class="ln" data-n="4856">                <span class="t-k">if</span> <span class="t-k">not</span> (</span>
+<span class="ln" data-n="4857">                    quantities_agree(particle.orientation, theta)</span>
+<span class="ln" data-n="4858">                    <span class="t-k">and</span> quantities_agree(particle.omega, omega)</span>
+<span class="ln" data-n="4859">                ):</span>
+<span class="ln" data-n="4860">                    <span class="t-k">raise</span> ValidationError(</span>
+<span class="ln" data-n="4861">                        <span class="t-s">f"{obj.name} at t = {self._time}: simulated angle "</span></span>
+<span class="ln" data-n="4862">                        <span class="t-s">f"{particle.orientation}, spin {particle.omega}; calculator {theta}, "</span></span>
+<span class="ln" data-n="4863">                        <span class="t-s">f"{omega}: the declared error ranges do not overlap"</span></span>
+<span class="ln" data-n="4864">                    )</span></code></pre></div></figure>
+  <p>The cart, in a scene, pushed by 200 N for 2 s and stepped every 10 ms; half a second in:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from simulation.scene import Scene</span>
+<span class="in">&gt;&gt;&gt; scene = Scene(step_size=decimal("0.01", SECOND), axes=2)</span>
+<span class="in">&gt;&gt;&gt; cart = scene.add_body("Cart", x=Vector2(0.0 * METRE, 0.0 * METRE), v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND), mass=decimal("20", KILOGRAM))</span>
+<span class="in">&gt;&gt;&gt; scene.set_force(cart.id, "push", push)</span>
+<span class="in">&gt;&gt;&gt; scene.schedule_force(cart.id, decimal("2", SECOND), "push", None)</span>
+<span class="out">ScheduledForce('obj1', at 2 s, push = None)</span>
+<span class="in">&gt;&gt;&gt; for _ in range(50): scene.step()</span>
+<span class="in">&gt;&gt;&gt; now = scene.reading(cart.id)</span>
+<span class="in">&gt;&gt;&gt; now.x[0], now.calculator_x[0]</span>
+<span class="out">(Quantity(1.2250000000000005, m, radius=0.025000000000006573), Quantity(1.25, m, radius=1.3322676295501878e-15))</span>
+<span class="in">&gt;&gt;&gt; now.x[0].upper</span>
+<span class="out">1.250000000000006</span>
+<span class="in">&gt;&gt;&gt; agrees(now.x, now.calculator_x) and agrees(now.v, now.calculator_v)</span>
+<span class="out">True</span></code></pre></div></div>
+  <p class="note">At 0.5 s Euler has the cart at 1.225 m, 0.025 m short of the calculator's 1.25 m, with a declared radius of 0.025 m. The range's upper end, 1.250000000000004 m, reaches the calculator's value: they agree, at the very edge.</p>
+</section>
+
+<section id="exact">
+  <h2><span class="sec">§6</span>The declared error is the true error</h2>
+  <p>The edge is no accident. From rest under a constant <var>a</var>, Euler's velocity after <var>n</var> steps is <var>a</var> <var>n</var> <var>dt</var>, exact, and its position is the sum of the velocities it moved at:</p>
+  <p class="formula"><var>x</var><sub><var>n</var></sub> = Σ<sub><var>k</var>=0</sub><sup><var>n</var>−1</sup> <var>a</var> <var>k</var> <var>dt</var> · <var>dt</var> = ½ <var>a</var> <var>n</var>(<var>n</var> − 1) <var>dt</var>² = ½ <var>a</var> <var>t</var>(<var>t</var> − <var>dt</var>)</p>
+  <p>The exact place is ½ <var>a</var> <var>t</var>², so Euler lags by ½ <var>a</var> <var>t</var> <var>dt</var>. Its declared radius grew by ½ |<var>a</var>| <var>dt</var>² in each of the <var>n</var> steps, to <var>n</var> · ½ |<var>a</var>| <var>dt</var>² = ½ |<var>a</var>| <var>t</var> <var>dt</var>: the lag, exactly. Under a constant force the range's edge is the truth, step after step. When the push ends both move on at the same velocity, so the lag stops growing, and so does the radius.</p>
+  <div class="chart" style="max-width: 40rem"><svg class="guide-figure" viewBox="0 0 570 320" role="img" aria-label="The cart&#x27;s simulated position less the calculator&#x27;s, with its range" style="font-family:var(--font-mono)"><line class="grid" x1="78.0" y1="270.0" x2="548.0" y2="270.0"/><text x="72.0" y="274.0" text-anchor="end" font-size="11">-0.3</text><line class="grid" x1="78.0" y1="234.7" x2="548.0" y2="234.7"/><text x="72.0" y="238.7" text-anchor="end" font-size="11">-0.25</text><line class="grid" x1="78.0" y1="199.4" x2="548.0" y2="199.4"/><text x="72.0" y="203.4" text-anchor="end" font-size="11">-0.2</text><line class="grid" x1="78.0" y1="164.1" x2="548.0" y2="164.1"/><text x="72.0" y="168.1" text-anchor="end" font-size="11">-0.15</text><line class="grid" x1="78.0" y1="128.8" x2="548.0" y2="128.8"/><text x="72.0" y="132.8" text-anchor="end" font-size="11">-0.1</text><line class="grid" x1="78.0" y1="93.5" x2="548.0" y2="93.5"/><text x="72.0" y="97.5" text-anchor="end" font-size="11">-0.05</text><line class="grid" x1="78.0" y1="58.2" x2="548.0" y2="58.2"/><text x="72.0" y="62.2" text-anchor="end" font-size="11">0</text><line class="grid" x1="78.0" y1="30.0" x2="78.0" y2="270.0"/><text x="78.0" y="286.0" text-anchor="middle" font-size="11">0 s</text><line class="grid" x1="156.3" y1="30.0" x2="156.3" y2="270.0"/><text x="156.3" y="286.0" text-anchor="middle" font-size="11">0.5 s</text><line class="grid" x1="234.7" y1="30.0" x2="234.7" y2="270.0"/><text x="234.7" y="286.0" text-anchor="middle" font-size="11">1 s</text><line class="grid" x1="313.0" y1="30.0" x2="313.0" y2="270.0"/><text x="313.0" y="286.0" text-anchor="middle" font-size="11">1.5 s</text><line class="grid" x1="391.3" y1="30.0" x2="391.3" y2="270.0"/><text x="391.3" y="286.0" text-anchor="middle" font-size="11">2 s</text><line class="grid" x1="469.7" y1="30.0" x2="469.7" y2="270.0"/><text x="469.7" y="286.0" text-anchor="middle" font-size="11">2.5 s</text><line class="grid" x1="548.0" y1="30.0" x2="548.0" y2="270.0"/><text x="548.0" y="286.0" text-anchor="middle" font-size="11">3 s</text><line class="axis" x1="78.0" y1="270.0" x2="548.0" y2="270.0"/><line class="axis" x1="78.0" y1="30.0" x2="78.0" y2="270.0"/><text x="313.0" y="304.0" text-anchor="middle" font-size="11">time</text><text x="72.0" y="20.0" text-anchor="start" font-size="11">simulated x − calculator&#x27;s x, m</text><polygon class="band" points="78.0,58.2 79.6,58.2 81.1,58.2 82.7,58.2 84.3,58.2 85.8,58.2 87.4,58.2 89.0,58.2 90.5,58.2 92.1,58.2 93.7,58.2 95.2,58.2 96.8,58.2 98.4,58.2 99.9,58.2 101.5,58.2 103.1,58.2 104.6,58.2 106.2,58.2 107.8,58.2 109.3,58.2 110.9,58.2 112.5,58.2 114.0,58.2 115.6,58.2 117.2,58.2 118.7,58.2 120.3,58.2 121.9,58.2 123.4,58.2 125.0,58.2 126.6,58.2 128.1,58.2 129.7,58.2 131.3,58.2 132.8,58.2 134.4,58.2 136.0,58.2 137.5,58.2 139.1,58.2 140.7,58.2 142.2,58.2 143.8,58.2 145.4,58.2 146.9,58.2 148.5,58.2 150.1,58.2 151.6,58.2 153.2,58.2 154.8,58.2 156.3,58.2 157.9,58.2 159.5,58.2 161.0,58.2 162.6,58.2 164.2,58.2 165.7,58.2 167.3,58.2 168.9,58.2 170.4,58.2 172.0,58.2 173.6,58.2 175.1,58.2 176.7,58.2 178.3,58.2 179.8,58.2 181.4,58.2 183.0,58.2 184.5,58.2 186.1,58.2 187.7,58.2 189.2,58.2 190.8,58.2 192.4,58.2 193.9,58.2 195.5,58.2 197.1,58.2 198.6,58.2 200.2,58.2 201.8,58.2 203.3,58.2 204.9,58.2 206.5,58.2 208.0,58.2 209.6,58.2 211.2,58.2 212.7,58.2 214.3,58.2 215.9,58.2 217.4,58.2 219.0,58.2 220.6,58.2 222.1,58.2 223.7,58.2 225.3,58.2 226.8,58.2 228.4,58.2 230.0,58.2 231.5,58.2 233.1,58.2 234.7,58.2 236.2,58.2 237.8,58.2 239.4,58.2 240.9,58.2 242.5,58.2 244.1,58.2 245.6,58.2 247.2,58.2 248.8,58.2 250.3,58.2 251.9,58.2 253.5,58.2 255.0,58.2 256.6,58.2 258.2,58.2 259.7,58.2 261.3,58.2 262.9,58.2 264.4,58.2 266.0,58.2 267.6,58.2 269.1,58.2 270.7,58.2 272.3,58.2 273.8,58.2 275.4,58.2 277.0,58.2 278.5,58.2 280.1,58.2 281.7,58.2 283.2,58.2 284.8,58.2 286.4,58.2 287.9,58.2 289.5,58.2 291.1,58.2 292.6,58.2 294.2,58.2 295.8,58.2 297.3,58.2 298.9,58.2 300.5,58.2 302.0,58.2 303.6,58.2 305.2,58.2 306.7,58.2 308.3,58.2 309.9,58.2 311.4,58.2 313.0,58.2 314.6,58.2 316.1,58.2 317.7,58.2 319.3,58.2 320.8,58.2 322.4,58.2 324.0,58.2 325.5,58.2 327.1,58.2 328.7,58.2 330.2,58.2 331.8,58.2 333.4,58.2 334.9,58.2 336.5,58.2 338.1,58.2 339.6,58.2 341.2,58.2 342.8,58.2 344.3,58.2 345.9,58.2 347.5,58.2 349.0,58.2 350.6,58.2 352.2,58.2 353.7,58.2 355.3,58.2 356.9,58.2 358.4,58.2 360.0,58.2 361.6,58.2 363.1,58.2 364.7,58.2 366.3,58.2 367.8,58.2 369.4,58.2 371.0,58.2 372.5,58.2 374.1,58.2 375.7,58.2 377.2,58.2 378.8,58.2 380.4,58.2 381.9,58.2 383.5,58.2 385.1,58.2 386.6,58.2 388.2,58.2 389.8,58.2 391.3,58.2 392.9,58.2 394.5,58.2 396.0,58.2 397.6,58.2 399.2,58.2 400.7,58.2 402.3,58.2 403.9,58.2 405.4,58.2 407.0,58.2 408.6,58.2 410.1,58.2 411.7,58.2 413.3,58.2 414.8,58.2 416.4,58.2 418.0,58.2 419.5,58.2 421.1,58.2 422.7,58.2 424.2,58.2 425.8,58.2 427.4,58.2 428.9,58.2 430.5,58.2 432.1,58.2 433.6,58.2 435.2,58.2 436.8,58.2 438.3,58.2 439.9,58.2 441.5,58.2 443.0,58.2 444.6,58.2 446.2,58.2 447.7,58.2 449.3,58.2 450.9,58.2 452.4,58.2 454.0,58.2 455.6,58.2 457.1,58.2 458.7,58.2 460.3,58.2 461.8,58.2 463.4,58.2 465.0,58.2 466.5,58.2 468.1,58.2 469.7,58.2 471.2,58.2 472.8,58.2 474.4,58.2 475.9,58.2 477.5,58.2 479.1,58.2 480.6,58.2 482.2,58.2 483.8,58.2 485.3,58.2 486.9,58.2 488.5,58.2 490.0,58.2 491.6,58.2 493.2,58.2 494.7,58.2 496.3,58.2 497.9,58.2 499.4,58.2 501.0,58.2 502.6,58.2 504.1,58.2 505.7,58.2 507.3,58.2 508.8,58.2 510.4,58.2 512.0,58.2 513.5,58.2 515.1,58.2 516.7,58.2 518.2,58.2 519.8,58.2 521.4,58.2 522.9,58.2 524.5,58.2 526.1,58.2 527.6,58.2 529.2,58.2 530.8,58.2 532.3,58.2 533.9,58.2 535.5,58.2 537.0,58.2 538.6,58.2 540.2,58.2 541.7,58.2 543.3,58.2 544.9,58.2 546.4,58.2 548.0,58.2 548.0,199.4 546.4,199.4 544.9,199.4 543.3,199.4 541.7,199.4 540.2,199.4 538.6,199.4 537.0,199.4 535.5,199.4 533.9,199.4 532.3,199.4 530.8,199.4 529.2,199.4 527.6,199.4 526.1,199.4 524.5,199.4 522.9,199.4 521.4,199.4 519.8,199.4 518.2,199.4 516.7,199.4 515.1,199.4 513.5,199.4 512.0,199.4 510.4,199.4 508.8,199.4 507.3,199.4 505.7,199.4 504.1,199.4 502.6,199.4 501.0,199.4 499.4,199.4 497.9,199.4 496.3,199.4 494.7,199.4 493.2,199.4 491.6,199.4 490.0,199.4 488.5,199.4 486.9,199.4 485.3,199.4 483.8,199.4 482.2,199.4 480.6,199.4 479.1,199.4 477.5,199.4 475.9,199.4 474.4,199.4 472.8,199.4 471.2,199.4 469.7,199.4 468.1,199.4 466.5,199.4 465.0,199.4 463.4,199.4 461.8,199.4 460.3,199.4 458.7,199.4 457.1,199.4 455.6,199.4 454.0,199.4 452.4,199.4 450.9,199.4 449.3,199.4 447.7,199.4 446.2,199.4 444.6,199.4 443.0,199.4 441.5,199.4 439.9,199.4 438.3,199.4 436.8,199.4 435.2,199.4 433.6,199.4 432.1,199.4 430.5,199.4 428.9,199.4 427.4,199.4 425.8,199.4 424.2,199.4 422.7,199.4 421.1,199.4 419.5,199.4 418.0,199.4 416.4,199.4 414.8,199.4 413.3,199.4 411.7,199.4 410.1,199.4 408.6,199.4 407.0,199.4 405.4,199.4 403.9,199.4 402.3,199.4 400.7,199.4 399.2,199.4 397.6,199.4 396.0,199.4 394.5,199.4 392.9,199.4 391.3,199.4 389.8,198.7 388.2,198.0 386.6,197.3 385.1,196.6 383.5,195.9 381.9,195.2 380.4,194.5 378.8,193.8 377.2,193.1 375.7,192.4 374.1,191.6 372.5,190.9 371.0,190.2 369.4,189.5 367.8,188.8 366.3,188.1 364.7,187.4 363.1,186.7 361.6,186.0 360.0,185.3 358.4,184.6 356.9,183.9 355.3,183.2 353.7,182.5 352.2,181.8 350.6,181.1 349.0,180.4 347.5,179.6 345.9,178.9 344.3,178.2 342.8,177.5 341.2,176.8 339.6,176.1 338.1,175.4 336.5,174.7 334.9,174.0 333.4,173.3 331.8,172.6 330.2,171.9 328.7,171.2 327.1,170.5 325.5,169.8 324.0,169.1 322.4,168.4 320.8,167.6 319.3,166.9 317.7,166.2 316.1,165.5 314.6,164.8 313.0,164.1 311.4,163.4 309.9,162.7 308.3,162.0 306.7,161.3 305.2,160.6 303.6,159.9 302.0,159.2 300.5,158.5 298.9,157.8 297.3,157.1 295.8,156.4 294.2,155.6 292.6,154.9 291.1,154.2 289.5,153.5 287.9,152.8 286.4,152.1 284.8,151.4 283.2,150.7 281.7,150.0 280.1,149.3 278.5,148.6 277.0,147.9 275.4,147.2 273.8,146.5 272.3,145.8 270.7,145.1 269.1,144.4 267.6,143.6 266.0,142.9 264.4,142.2 262.9,141.5 261.3,140.8 259.7,140.1 258.2,139.4 256.6,138.7 255.0,138.0 253.5,137.3 251.9,136.6 250.3,135.9 248.8,135.2 247.2,134.5 245.6,133.8 244.1,133.1 242.5,132.4 240.9,131.6 239.4,130.9 237.8,130.2 236.2,129.5 234.7,128.8 233.1,128.1 231.5,127.4 230.0,126.7 228.4,126.0 226.8,125.3 225.3,124.6 223.7,123.9 222.1,123.2 220.6,122.5 219.0,121.8 217.4,121.1 215.9,120.4 214.3,119.6 212.7,118.9 211.2,118.2 209.6,117.5 208.0,116.8 206.5,116.1 204.9,115.4 203.3,114.7 201.8,114.0 200.2,113.3 198.6,112.6 197.1,111.9 195.5,111.2 193.9,110.5 192.4,109.8 190.8,109.1 189.2,108.4 187.7,107.6 186.1,106.9 184.5,106.2 183.0,105.5 181.4,104.8 179.8,104.1 178.3,103.4 176.7,102.7 175.1,102.0 173.6,101.3 172.0,100.6 170.4,99.9 168.9,99.2 167.3,98.5 165.7,97.8 164.2,97.1 162.6,96.4 161.0,95.6 159.5,94.9 157.9,94.2 156.3,93.5 154.8,92.8 153.2,92.1 151.6,91.4 150.1,90.7 148.5,90.0 146.9,89.3 145.4,88.6 143.8,87.9 142.2,87.2 140.7,86.5 139.1,85.8 137.5,85.1 136.0,84.4 134.4,83.6 132.8,82.9 131.3,82.2 129.7,81.5 128.1,80.8 126.6,80.1 125.0,79.4 123.4,78.7 121.9,78.0 120.3,77.3 118.7,76.6 117.2,75.9 115.6,75.2 114.0,74.5 112.5,73.8 110.9,73.1 109.3,72.4 107.8,71.6 106.2,70.9 104.6,70.2 103.1,69.5 101.5,68.8 99.9,68.1 98.4,67.4 96.8,66.7 95.2,66.0 93.7,65.3 92.1,64.6 90.5,63.9 89.0,63.2 87.4,62.5 85.8,61.8 84.3,61.1 82.7,60.4 81.1,59.6 79.6,58.9 78.0,58.2"/><polyline points="78.0,58.2 548.0,58.2" style="fill:none;stroke:var(--truth);stroke-width:2.2;stroke-linejoin:round"/><polyline points="78.0,58.2 79.6,58.6 81.1,58.9 82.7,59.3 84.3,59.6 85.8,60.0 87.4,60.4 89.0,60.7 90.5,61.1 92.1,61.4 93.7,61.8 95.2,62.1 96.8,62.5 98.4,62.8 99.9,63.2 101.5,63.5 103.1,63.9 104.6,64.2 106.2,64.6 107.8,64.9 109.3,65.3 110.9,65.6 112.5,66.0 114.0,66.4 115.6,66.7 117.2,67.1 118.7,67.4 120.3,67.8 121.9,68.1 123.4,68.5 125.0,68.8 126.6,69.2 128.1,69.5 129.7,69.9 131.3,70.2 132.8,70.6 134.4,70.9 136.0,71.3 137.5,71.6 139.1,72.0 140.7,72.4 142.2,72.7 143.8,73.1 145.4,73.4 146.9,73.8 148.5,74.1 150.1,74.5 151.6,74.8 153.2,75.2 154.8,75.5 156.3,75.9 157.9,76.2 159.5,76.6 161.0,76.9 162.6,77.3 164.2,77.6 165.7,78.0 167.3,78.4 168.9,78.7 170.4,79.1 172.0,79.4 173.6,79.8 175.1,80.1 176.7,80.5 178.3,80.8 179.8,81.2 181.4,81.5 183.0,81.9 184.5,82.2 186.1,82.6 187.7,82.9 189.2,83.3 190.8,83.6 192.4,84.0 193.9,84.4 195.5,84.7 197.1,85.1 198.6,85.4 200.2,85.8 201.8,86.1 203.3,86.5 204.9,86.8 206.5,87.2 208.0,87.5 209.6,87.9 211.2,88.2 212.7,88.6 214.3,88.9 215.9,89.3 217.4,89.6 219.0,90.0 220.6,90.4 222.1,90.7 223.7,91.1 225.3,91.4 226.8,91.8 228.4,92.1 230.0,92.5 231.5,92.8 233.1,93.2 234.7,93.5 236.2,93.9 237.8,94.2 239.4,94.6 240.9,94.9 242.5,95.3 244.1,95.6 245.6,96.0 247.2,96.4 248.8,96.7 250.3,97.1 251.9,97.4 253.5,97.8 255.0,98.1 256.6,98.5 258.2,98.8 259.7,99.2 261.3,99.5 262.9,99.9 264.4,100.2 266.0,100.6 267.6,100.9 269.1,101.3 270.7,101.6 272.3,102.0 273.8,102.4 275.4,102.7 277.0,103.1 278.5,103.4 280.1,103.8 281.7,104.1 283.2,104.5 284.8,104.8 286.4,105.2 287.9,105.5 289.5,105.9 291.1,106.2 292.6,106.6 294.2,106.9 295.8,107.3 297.3,107.6 298.9,108.0 300.5,108.4 302.0,108.7 303.6,109.1 305.2,109.4 306.7,109.8 308.3,110.1 309.9,110.5 311.4,110.8 313.0,111.2 314.6,111.5 316.1,111.9 317.7,112.2 319.3,112.6 320.8,112.9 322.4,113.3 324.0,113.6 325.5,114.0 327.1,114.4 328.7,114.7 330.2,115.1 331.8,115.4 333.4,115.8 334.9,116.1 336.5,116.5 338.1,116.8 339.6,117.2 341.2,117.5 342.8,117.9 344.3,118.2 345.9,118.6 347.5,118.9 349.0,119.3 350.6,119.6 352.2,120.0 353.7,120.4 355.3,120.7 356.9,121.1 358.4,121.4 360.0,121.8 361.6,122.1 363.1,122.5 364.7,122.8 366.3,123.2 367.8,123.5 369.4,123.9 371.0,124.2 372.5,124.6 374.1,124.9 375.7,125.3 377.2,125.6 378.8,126.0 380.4,126.4 381.9,126.7 383.5,127.1 385.1,127.4 386.6,127.8 388.2,128.1 389.8,128.5 391.3,128.8 392.9,128.8 394.5,128.8 396.0,128.8 397.6,128.8 399.2,128.8 400.7,128.8 402.3,128.8 403.9,128.8 405.4,128.8 407.0,128.8 408.6,128.8 410.1,128.8 411.7,128.8 413.3,128.8 414.8,128.8 416.4,128.8 418.0,128.8 419.5,128.8 421.1,128.8 422.7,128.8 424.2,128.8 425.8,128.8 427.4,128.8 428.9,128.8 430.5,128.8 432.1,128.8 433.6,128.8 435.2,128.8 436.8,128.8 438.3,128.8 439.9,128.8 441.5,128.8 443.0,128.8 444.6,128.8 446.2,128.8 447.7,128.8 449.3,128.8 450.9,128.8 452.4,128.8 454.0,128.8 455.6,128.8 457.1,128.8 458.7,128.8 460.3,128.8 461.8,128.8 463.4,128.8 465.0,128.8 466.5,128.8 468.1,128.8 469.7,128.8 471.2,128.8 472.8,128.8 474.4,128.8 475.9,128.8 477.5,128.8 479.1,128.8 480.6,128.8 482.2,128.8 483.8,128.8 485.3,128.8 486.9,128.8 488.5,128.8 490.0,128.8 491.6,128.8 493.2,128.8 494.7,128.8 496.3,128.8 497.9,128.8 499.4,128.8 501.0,128.8 502.6,128.8 504.1,128.8 505.7,128.8 507.3,128.8 508.8,128.8 510.4,128.8 512.0,128.8 513.5,128.8 515.1,128.8 516.7,128.8 518.2,128.8 519.8,128.8 521.4,128.8 522.9,128.8 524.5,128.8 526.1,128.8 527.6,128.8 529.2,128.8 530.8,128.8 532.3,128.8 533.9,128.8 535.5,128.8 537.0,128.8 538.6,128.8 540.2,128.8 541.7,128.8 543.3,128.8 544.9,128.8 546.4,128.8 548.0,128.8" style="fill:none;stroke:var(--range);stroke-width:2.0;stroke-linejoin:round"/><line x1="391.3" y1="30.0" x2="391.3" y2="270.0" style="stroke:var(--ink-3);stroke-width:1;stroke-dasharray:4 3"/><text x="397.3" y="42.0" text-anchor="start" font-size="11">the push ends at 2 s</text><line x1="90.5" y1="206.0" x2="112.5" y2="206.0" style="stroke:var(--truth);stroke-width:2.4"/><text x="120.5" y="210.0" text-anchor="start" font-size="11" style="fill:var(--truth)">the calculator: zero by definition</text><line x1="90.5" y1="224.0" x2="112.5" y2="224.0" style="stroke:var(--range);stroke-width:2.4"/><text x="120.5" y="228.0" text-anchor="start" font-size="11" style="fill:var(--range)">the simulation&#x27;s nominal x, lagging</text><text x="95.2" y="246.0" text-anchor="start" font-size="11" style="fill:var(--range)">shaded: the range Euler declared</text></svg></div>
+  <p class="note" style="margin-bottom: 1.2rem">The pushed cart's simulated <var>x</var> less the calculator's, at each of the 301 recorded steps, with the range the steps declared. The top edge of the shaded range stays on zero, the calculator, throughout; the lag reaches 0.1 m at 2 s, ½ × 10 m/s² × 2 s × 0.01 s, and stays there.</p>
+  <p>Run on to 3 s, the scene holds two stretches. The second begins at 2 s from the calculator's own (20, 0) m and (20, 0) m/s, while the body itself was 0.1 m behind:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; scene.stop_at_time(decimal("3", SECOND))</span>
+<span class="in">&gt;&gt;&gt; scene.run()</span>
+<span class="out">True</span>
+<span class="in">&gt;&gt;&gt; for p in cart.phases: print(f"from {p.t0}: x0 = {p.x0}, v0 = {p.v0}, a = {p.a}")</span>
+<span class="out">from 0 s: x0 = (0, 0) m, v0 = (0, 0) m/s, a = (10, 0) ± 3.6e-15 m/s^2
+from 2 ± 4.5e-16 s: x0 = (20, 0) ± 2.1e-14 m, v0 = (20, 0) ± 1.4e-14 m/s, a = (0, 0) m/s^2</span>
+<span class="in">&gt;&gt;&gt; print(scene.reading(cart.id).x, "against", scene.reading(cart.id).calculator_x)</span>
+<span class="out">(39.9, 0) ± 0.1 m against (40, 0) ± 6.4e-14 m</span></code></pre></div></div>
+  <p class="note">At 3 s the cart is at 39.9 ± 0.1 m against the calculator's 40 m: the same 0.1 m lag it had at 2 s, inside the same 0.1 m radius.</p>
+</section>
+
+<section id="failure">
+  <h2><span class="sec">§7</span>What a failure means</h2>
+  <p>The scene never nudges a body toward its calculator. The two run apart, each by its own arithmetic, and the check only asks whether the ranges still overlap. When they stop overlapping, a bound the engine declared was broken: the step left out more than it said. The step raises <code>ValidationError</code>, naming the body, the moment, and both states, and the run stops there.</p>
+  <p>To see one, replace Tier 1's step, the one every body with a mass uses, by a step that declares nothing, and take one step:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.particle import Particle as KinematicParticle</span>
+<span class="in">&gt;&gt;&gt; careful = KinematicParticle.step</span>
+<span class="in">&gt;&gt;&gt; def overconfident(self, dt): self._x = self._x + self._v * dt; self._v = self._v + self._a * dt</span>
+<span class="in">&gt;&gt;&gt; KinematicParticle.step = overconfident</span>
+<span class="in">&gt;&gt;&gt; trial = Scene(step_size=decimal("0.01", SECOND), axes=2)</span>
+<span class="in">&gt;&gt;&gt; sled = trial.add_body("Sled", x=Vector2(0.0 * METRE, 0.0 * METRE), v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND), mass=decimal("20", KILOGRAM))</span>
+<span class="in">&gt;&gt;&gt; trial.set_force(sled.id, "push", push)</span>
+<span class="in">&gt;&gt;&gt; trial.step()</span>
+<span class="out err">ValidationError: Sled at t = 0.01 ± 2e-18 s: simulated x = (0, 0) m, v = (0.1, 0) ± 5.6e-17 m/s; calculator x = (0.0005, 0) ± 4.3e-19 m, v = (0.1, 0) ± 5.6e-17 m/s: the declared error ranges do not overlap</span>
+<span class="in">&gt;&gt;&gt; KinematicParticle.step = careful</span></code></pre></div></div>
+  <p class="note">The first step fails. The sled is at (0, 0) m with no range, the calculator at 0.0005 m with a range of 1.9 × 10⁻¹⁹ m, and the two do not overlap. The velocities agree, since Euler's velocity is exact under a constant force; the position alone is caught. The engine's own test does the same to Tier 1's step and expects this failure on the first step.</p>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§8</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A2.3">A2.3</a> A body's acceleration in a step is the net force on it then times one over its mass, and the step is Tier 1's forward Euler on that acceleration, axis by axis. A scene's universe may bend that to Aristotle's law (A0.43): the net force gives a body the velocity F / R, R the medium's resistance in kg/s, stepped by forward Euler on x' = F(x) / R; a rigid body, a spring, a charge, a collision and gravitation between bodies are refused there.</p>
+  <p><a class="aid" href="correctness.html#assumption-A2.2">A2.2</a> A body's mass is a scalar in kilograms, the SI unit Tier 2 names with the newton, kg m/s^2; it is surely positive, zero, negative or possibly either is refused, and it measures how much the body resists a change of velocity. A scene's universe may bend the sign (A0.43): its masses may then be negative, surely nonzero, one mass resisting a push, feeling a pull and making one (Bondi 1957); a range holding zero is refused in every universe. Every check of a mass states the universe's signs on its line. Where a formula has no meaning for a negative mass it refuses one with its reason: a circular orbit about it, a gas of such molecules, a rigid body's contacts, a body turning in three axes; a collision, or a lump of bodies that met, whose masses may sum to zero is refused. Charges, joints, frames and relativity keep masses positive, and a scene that gives one of them a negative mass is refused.</p>
+  <p><a class="aid" href="correctness.html#assumption-A2.4">A2.4</a> The net force on a body is the vector sum of every force applied to it for a step; a force is a vector of newtons with the body's number of axes, and has no class of its own.</p>
+  <p><a class="aid" href="correctness.html#assumption-A2.13">A2.13</a> For a body with a mass, each stretch of the calculator's motion has the acceleration its forces give, F / m, the forces summed from zero in the order the particle adds them, weight first; each change of a force begins a new stretch.</p>
+  <p><a class="aid" href="correctness.html#assumption-A2.5">A2.5</a> Forces are gathered for the next step, act through it, constant as acceleration is (A0.15), and are then cleared: what should go on acting is applied again each step. No line can check it: the clearing after a step is construction, and a force that outlived its step would show in the next step's sum, which the test named beside this entry holds.</p>
+  <p><a class="aid" href="correctness.html#assumption-A1.7">A1.7</a> Forward Euler declares its truncation on each axis separately, 0.5*|a_i|*dt**2 a step in that component's range; the velocity's components carry rounding alone.</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.32">A0.32</a> The calculator's motion for a body starts from the body's start and takes every edit and every change of acceleration at the moment the simulation does, in closed form.</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.9">A0.9</a> Physical quantities are never compared with ==; two agree when their error ranges overlap, and a phenomenon is validated only when its range overlaps the reference's.</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.29">A0.29</a> After every step every body's simulated ranges must overlap the calculator's; if they do not, an error bound was broken, and the step raises ValidationError.</p>
+  <p><a class="aid" href="correctness.html#assumption-A1.16">A1.16</a> After every step each body's position and velocity agree with the calculator's on every axis, or the step fails: an axis that drifts out of its range is never hidden by the others.</p>
+  <ul>
+    <li>MIT 8.01 <em>Physics I: Classical Mechanics</em>, Fall 1999, Walter Lewin, Lecture 6, "Newton's First, Second, and Third Laws": F = ma as a vector relationship, the same force on ten times the mass giving a tenth of the acceleration.</li>
+    <li>Isaac Newton, <em>Principia</em> (1687), Law II and Corollary I, in Andrew Motte's translation (1729): the second law and the parallelogram of forces.</li>
+    <li>MIT 18.03 <em>Differential Equations</em>, Spring 2010, Arthur Mattuck, Lecture 2, "Euler's Numerical Method for y'=f(x,y)": the forward Euler step and its first-order error.</li>
+    <li>Daniel Shiffman, <em>The Nature of Code</em> (2024 edition), Chapter 2, "Forces": force accumulation, forces cleared after each step, and factoring in mass.</li>
+  </ul>
+</section>
+</main>
+</div>

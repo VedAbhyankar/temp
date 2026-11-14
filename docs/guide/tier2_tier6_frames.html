@@ -1,0 +1,556 @@
+<title>Frames That Move</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap");
+
+/* Layout: a reference column (prose held near 65 characters, code and instruments wider)
+   beside a sticky contents rail on wide screens; instruments are framed panels in the
+   column; blue always means a range the engine computed, pink the exact value. */
+:root {
+  --paper: #f1f4f6;
+  --sheet: #fbfcfd;
+  --ink: #132130;
+  --ink-2: #44566a;
+  --ink-3: #66788a;
+  --rule: #d4dde5;
+  --rule-strong: #b3c0cc;
+  --range: #1d5fc8;
+  --truth: #c2185b;
+  --pass: #17734a;
+  --refuse: #8a5a00;
+  --fail: #b3261e;
+  --code-bg: #edf2f5;
+  --t-k: #6b33a6;
+  --t-s: #18683f;
+  --t-d: #5a6b7c;
+  --t-c: #5f7183;
+  --t-n: #9c420c;
+  --t-f: #1a56b5;
+  --t-b: #0d6577;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "STIX Two Text", "Cambria", "Georgia", "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", "Menlo", "Consolas", monospace;
+  --measure: 65ch;
+  --wide: 58rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e151c;
+    --sheet: #141e27;
+    --ink: #dbe5ee;
+    --ink-2: #a9b8c6;
+    --ink-3: #8597a9;
+    --rule: #263544;
+    --rule-strong: #3a4b5d;
+    --range: #5b8fe8;
+    --truth: #e25d8e;
+    --pass: #5cc98c;
+    --refuse: #e0b04f;
+    --fail: #ff7a6e;
+    --code-bg: #101920;
+    --t-k: #c39af0;
+    --t-s: #8fd3a8;
+    --t-d: #8597a9;
+    --t-c: #8597a9;
+    --t-n: #f0a46c;
+    --t-f: #8db3f3;
+    --t-b: #6cc6d8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e151c;
+  --sheet: #141e27;
+  --ink: #dbe5ee;
+  --ink-2: #a9b8c6;
+  --ink-3: #8597a9;
+  --rule: #263544;
+  --rule-strong: #3a4b5d;
+  --range: #5b8fe8;
+  --truth: #e25d8e;
+  --pass: #5cc98c;
+  --refuse: #e0b04f;
+  --fail: #ff7a6e;
+  --code-bg: #101920;
+  --t-k: #c39af0;
+  --t-s: #8fd3a8;
+  --t-d: #8597a9;
+  --t-c: #8597a9;
+  --t-n: #f0a46c;
+  --t-f: #8db3f3;
+  --t-b: #6cc6d8;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1.5rem; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+.page {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding-inline: max(16px, 3vw);
+  padding-block: 2.5rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+}
+main { min-width: 0; }
+@media (min-width: 1120px) {
+  .page { grid-template-columns: 13.5rem minmax(0, 1fr); column-gap: 3.5rem; }
+  .masthead { grid-column: 1 / -1; }
+  nav.contents {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+    align-self: start;
+    max-height: calc(100vh - 3rem);
+    overflow: auto;
+  }
+}
+
+/* type */
+h1, h2 { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 6vw, 4.1rem); line-height: 1.02; margin: 0.4rem 0 1.2rem; font-variation-settings: "opsz" 96; }
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.1rem); line-height: 1.15; margin: 0 0 1rem; display: flex; gap: 0.7rem; align-items: baseline; }
+h2 .sec { font-family: var(--font-mono); font-weight: 500; font-size: 0.55em; color: var(--range); letter-spacing: 0; }
+h3 { font-family: var(--font-body); font-weight: 600; font-size: 1.22rem; margin: 2.2rem 0 0.6rem; text-wrap: balance; }
+p, ul, ol, .formula, dl.terms { max-width: var(--measure); }
+p { margin: 0 0 1rem; }
+a { color: var(--range); text-underline-offset: 0.18em; }
+code, samp, kbd { font-family: var(--font-mono); font-size: 0.86em; }
+p code, li code, td code, dd code { background: var(--code-bg); padding: 0.05em 0.3em; border-radius: 3px; }
+p code, li code, dd code { overflow-wrap: anywhere; }
+var { font-style: italic; }
+sub, sup { line-height: 0; }
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin: 0;
+  max-width: none;
+}
+.lede { font-size: 1.24rem; line-height: 1.55; color: var(--ink); max-width: 62ch; }
+.muted { color: var(--ink-2); }
+:focus-visible { outline: 2px solid var(--range); outline-offset: 2px; border-radius: 2px; }
+
+/* the masthead */
+.masthead { display: grid; gap: 1.5rem; }
+.hero-figure {
+  display: grid;
+  gap: 0.9rem;
+  max-width: var(--wide);
+  border-top: 2px solid var(--ink);
+  padding-top: 1.1rem;
+}
+.hero-figure .session { font-size: 0.95rem; }
+.promises { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; max-width: var(--wide); }
+.promise { border: 1px solid var(--rule-strong); background: var(--sheet); border-radius: 6px; padding: 1rem 1.15rem 1.1rem; min-width: 0; }
+.promise h2 { font-size: 1.25rem; margin: 0 0 0.5rem; display: block; }
+.promise p { margin: 0; font-size: 1rem; color: var(--ink-2); }
+.promise .aid { margin-right: 0.4rem; }
+
+/* contents */
+nav.contents { font-family: var(--font-mono); font-size: 0.8rem; min-width: 0; }
+nav.contents p { margin: 0 0 0.6rem; color: var(--ink-2); letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.72rem; }
+nav.contents ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+nav.contents a { display: grid; grid-template-columns: 2.4ch 1fr; gap: 0.6rem; color: var(--ink-2); text-decoration: none; padding: 0.2rem 0.3rem; border-radius: 3px; }
+nav.contents a:hover { color: var(--ink); background: var(--code-bg); }
+nav.contents a span { color: var(--range); }
+@media (max-width: 1119px) {
+  nav.contents { border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 1rem; background: var(--sheet); }
+  nav.contents ol { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+}
+
+/* sections */
+main > section { padding-block: 2.6rem 0.5rem; border-top: 1px solid var(--rule); margin-top: 1.4rem; }
+main > section:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.formula {
+  font-family: var(--font-body);
+  font-size: 1.12rem;
+  background: var(--sheet);
+  border-left: 3px solid var(--range);
+  padding: 0.55rem 1rem;
+  margin: 0 0 1rem;
+  overflow-x: auto;
+}
+.formula + .formula { margin-top: -0.6rem; }
+dl.terms { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.35rem 1rem; margin: 0 0 1rem; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; }
+.aid {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--range);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0.02rem 0.32rem;
+  white-space: nowrap;
+}
+a.aid { text-decoration: none; }
+
+/* code cut from the source */
+figure.code { margin: 1.1rem 0 1.4rem; max-width: var(--wide); border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg); min-width: 0; }
+figure.code figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  padding: 0.45rem 0.85rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+.code-name { font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.code-where { color: var(--ink-3); overflow-wrap: anywhere; }
+.code-scroll, .session-scroll { overflow-x: auto; }
+pre { margin: 0; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.55; tab-size: 4; }
+figure.code pre { padding: 0.7rem 0.9rem 0.8rem 0.4rem; }
+.ln::before {
+  content: attr(data-n);
+  display: inline-block;
+  width: 4ch;
+  margin-right: 1.4ch;
+  text-align: right;
+  color: var(--ink-3);
+  opacity: 0.75;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.t-k { color: var(--t-k); }
+.t-s { color: var(--t-s); }
+.t-d { color: var(--t-d); font-style: italic; }
+.t-c { color: var(--t-c); font-style: italic; }
+.t-n { color: var(--t-n); }
+.t-f { color: var(--t-f); font-weight: 500; }
+.t-b { color: var(--t-b); }
+
+/* an interpreter transcript, run as the page was built */
+.session {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink);
+  border-radius: 0 6px 6px 0;
+  margin: 1rem 0 1.3rem;
+  max-width: var(--wide);
+  min-width: 0;
+}
+.session pre { padding: 0.75rem 1rem; font-size: 0.82rem; }
+.session .in { color: var(--ink); }
+.session .out { color: var(--ink-2); display: inline-block; padding-left: 2ch; }
+.session .out.err { color: var(--refuse); }
+.session-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding: 0.4rem 1rem 0;
+}
+
+/* tables */
+.table-scroll { overflow-x: auto; max-width: var(--wide); margin: 1rem 0 1.4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--rule); }
+thead th { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); background: var(--code-bg); }
+tbody tr:last-child > * { border-bottom: 0; }
+td samp, td code { white-space: nowrap; }
+td.refused { color: var(--refuse); font-family: var(--font-mono); font-size: 0.85em; }
+table.assumptions { min-width: 52rem; }
+table.assumptions td p { margin: 0.2rem 0 0; color: var(--ink-2); font-size: 0.93rem; }
+table.assumptions tr.group th { background: var(--paper); font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; }
+table.assumptions .count { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-3); margin-left: 0.4rem; }
+ul.names { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+ul.names code { font-size: 0.74rem; white-space: normal; overflow-wrap: anywhere; background: none; padding: 0; color: var(--ink-2); }
+tr:target { background: color-mix(in srgb, var(--range) 10%, transparent); }
+
+/* instruments */
+.instrument {
+  margin: 1.6rem 0 2rem;
+  max-width: var(--wide);
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--sheet);
+  min-width: 0;
+}
+.instrument > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.8rem;
+  padding: 0.7rem 1.1rem;
+  border-bottom: 1px solid var(--rule);
+}
+.instrument > header h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; }
+.instrument > header .tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--range);
+}
+.instrument > header p { margin: 0; flex: 0 0 100%; max-width: none; font-size: 0.95rem; color: var(--ink-2); }
+.instrument .body { padding: 1rem 1.1rem 1.2rem; display: grid; gap: 1rem; min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 0.8rem 1rem; align-items: end; }
+.controls label { display: grid; gap: 0.3rem; font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-2); min-width: 0; }
+.controls label.grow { flex: 1 1 18rem; }
+input, select, button { font-family: var(--font-mono); font-size: 0.95rem; color: var(--ink); }
+input[type="text"], input[type="number"], select {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.45rem 0.6rem;
+  min-width: 0;
+  width: 100%;
+}
+input.short { width: 9.5rem; }
+button {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.42rem 0.75rem;
+  cursor: pointer;
+}
+button:hover { border-color: var(--range); }
+button.primary { background: var(--range); border-color: var(--range); color: var(--sheet); font-weight: 500; }
+input[type="range"] { width: 100%; accent-color: var(--range); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip { font-size: 0.78rem; padding: 0.22rem 0.55rem; border-radius: 999px; }
+.readout { font-family: var(--font-mono); font-size: 0.86rem; font-variant-numeric: tabular-nums; min-width: 0; }
+.readout dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.3rem 1rem; margin: 0; }
+.readout dt { color: var(--ink-2); }
+.readout dd { margin: 0; overflow-wrap: anywhere; }
+.big-result { font-family: var(--font-mono); font-size: 1.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.verdict { font-family: var(--font-mono); font-weight: 500; }
+.verdict.ok { color: var(--pass); }
+.verdict.no { color: var(--fail); }
+.verdict.refused { color: var(--refuse); }
+.refusal { font-family: var(--font-mono); font-size: 0.9rem; color: var(--refuse); overflow-wrap: anywhere; }
+.refusal b { font-weight: 600; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
+.grid-2 > * { min-width: 0; }
+.pane { border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 0.9rem; background: var(--paper); min-width: 0; }
+.pane h4 { margin: 0 0 0.6rem; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.stack { display: grid; gap: 1rem; min-width: 0; }
+.stack > * { min-width: 0; }
+.inst-table { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; }
+.inst-table table { font-family: var(--font-mono); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.inst-table th, .inst-table td { padding: 0.35rem 0.6rem; white-space: nowrap; }
+.inst-table thead th { text-transform: none; letter-spacing: 0; font-size: 0.74rem; }
+.note { font-size: 0.92rem; color: var(--ink-2); margin: 0; }
+
+/* the range strip and the charts */
+.strip svg, .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart { min-width: 0; position: relative; }
+.axis { stroke: var(--ink-3); stroke-width: 1; }
+.grid { stroke: var(--rule); stroke-width: 1; }
+.band { fill: color-mix(in srgb, var(--range) 16%, transparent); stroke: var(--range); stroke-width: 1.5; }
+.window-band { fill: color-mix(in srgb, var(--range) 13%, transparent); }
+.value-tick { stroke: var(--ink); stroke-width: 2; }
+.truth-tick { stroke: var(--truth); stroke-width: 2.5; stroke-linecap: round; }
+.truth-dot { fill: var(--truth); stroke: var(--sheet); stroke-width: 2; }
+.truth-line { fill: none; stroke: var(--truth); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.range-line { fill: none; stroke: var(--range); stroke-width: 2; stroke-linejoin: round; }
+.range-dot { fill: var(--range); stroke: var(--sheet); stroke-width: 2; }
+.error-bar { stroke: var(--range); stroke-width: 2; stroke-linecap: round; }
+.ground { stroke: var(--ink-2); stroke-width: 1.5; }
+.crosshair { stroke: var(--ink-3); stroke-width: 1; }
+svg text { fill: var(--ink-2); font-family: var(--font-mono); font-size: 11px; }
+svg text.label-strong { fill: var(--ink); font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.key { display: inline-block; width: 1.2rem; height: 0; border-top: 2.5px solid; }
+.key.range { border-color: var(--range); }
+.key.truth { border-color: var(--truth); }
+.key.wash { height: 0.7rem; border: 0; background: color-mix(in srgb, var(--range) 22%, transparent); }
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.35rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tooltip b { color: var(--ink); font-weight: 500; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.charts > figure { margin: 0; min-width: 0; }
+.charts figcaption { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-2); margin-bottom: 0.3rem; }
+
+footer.colophon { border-top: 2px solid var(--ink); margin-top: 3rem; padding-top: 1.2rem; }
+footer.colophon li { margin-bottom: 0.4rem; }
+
+@media (max-width: 560px) {
+  body { font-size: 1.06rem; }
+  .readout dl, dl.terms { grid-template-columns: minmax(0, 1fr); }
+  .readout dd { margin-bottom: 0.35rem; }
+  input.short { width: 100%; }
+  .controls label { flex: 1 1 8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tiers 2 and 6 · a frame that accelerates, a frame that turns, and the first law's verdict in each</p>
+  <h1>Frames That Move</h1>
+  <p class="lede">The scene steps in its own frame, where Newton's laws hold. A passenger in a falling elevator and a child on a merry-go-round read it from frames that move, and there the laws fail until the frame's own forces are counted: −m A for a frame that accelerates, and the centrifugal, Coriolis and Euler forces for one that turns. This page derives each force from the general law, the product rule on the coordinates the frame reads, and shows the check that holds the two computations together at every step.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. <a href="index.html">Every guide</a> · <a href="correctness.html">Dimensions and error ranges</a>.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#accelerating"><span>1</span>A frame that accelerates, and its frame force</a></li>
+    <li><a href="#turning"><span>2</span>A frame that turns, by the product rule</a></li>
+    <li><a href="#check"><span>3</span>The verdict, checked every step</a></li>
+    <li><a href="#sources"><span>4</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="accelerating">
+  <h2><span class="sec">§1</span>A frame that accelerates, and its frame force</h2>
+  <p>A frame whose origin is at <var>X</var>, with its axes parallel to the scene's, reads a body at <var>x</var> as <var>x</var>′ = <var>x</var> − <var>X</var>. Differentiating twice gives <var>a</var>′ = <var>a</var> − <var>A</var>, and with <var>m a</var> = <var>F</var>:</p>
+  <p class="formula"><var>m a</var>′ = <var>F</var> − <var>m A</var></p>
+  <p>The frame force −<var>m A</var> is proportional to the mass, as a weight is. In a freely falling elevator <var>A</var> is the pull per kilogram where the elevator is, and the frame force cancels every weight.</p>
+  <figure class="code"><figcaption><span class="code-name">seen</span><span class="code-where">engine/tier2_dynamics/frames.py · lines 17–27</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/frames.py" data-first="17" data-last="27"><span class="ln" data-n="17"><span class="t-k">def</span> <span class="t-f">seen</span>(quantity, of_origin):</span>
+<span class="ln" data-n="18">    <span class="t-d">"""A place, velocity or acceleration as the frame reads it (A2.20).</span></span>
+<span class="ln" data-n="19"></span>
+<span class="ln" data-n="20"><span class="t-d">    x' = x - X,  v' = v - V,  a' = a - A</span></span>
+<span class="ln" data-n="21"><span class="t-d">    """</span></span>
+<span class="ln" data-n="22">    q = _vector(quantity)</span>
+<span class="ln" data-n="23">    o = _vector(of_origin)</span>
+<span class="ln" data-n="24">    enforce(<span class="t-s">"A2.20"</span>, q.dimension == o.dimension,  <span class="t-c"># a quantity and the frame's in one dimension (A0.5)</span></span>
+<span class="ln" data-n="25">            <span class="t-s">f"a frame's vectors must have the same dimension, not {q.dimension} and {o.dimension}"</span>,</span>
+<span class="ln" data-n="26">            DimensionError)  <span class="t-c"># fmt: skip</span></span>
+<span class="ln" data-n="27">    <span class="t-k">return</span> q - o</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">frame_force</span><span class="code-where">engine/tier2_dynamics/frames.py · lines 30–37</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/frames.py" data-first="30" data-last="37"><span class="ln" data-n="30"><span class="t-k">def</span> <span class="t-f">frame_force</span>(mass, origin_acceleration, signs=closed_form.POSITIVE):</span>
+<span class="ln" data-n="31">    <span class="t-d">"""The force the frame adds to every body with a mass, its origin accelerating (A2.20).</span></span>
+<span class="ln" data-n="32"></span>
+<span class="ln" data-n="33"><span class="t-d">    F_frame = -m A</span></span>
+<span class="ln" data-n="34"><span class="t-d">    """</span></span>
+<span class="ln" data-n="35">    m = closed_form.checked_mass(mass, signs)  <span class="t-c"># A2.2, as the universe has it</span></span>
+<span class="ln" data-n="36">    <span class="t-k">return</span> -m * closed_form.checked_vector(origin_acceleration, METRE_PER_SECOND_SQUARED,</span>
+<span class="ln" data-n="37">                                           <span class="t-s">"the frame's acceleration (A2.20)"</span>)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">unexplained</span><span class="code-where">engine/tier2_dynamics/frames.py · lines 40–47</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/frames.py" data-first="40" data-last="47"><span class="ln" data-n="40"><span class="t-k">def</span> <span class="t-f">unexplained</span>(seen_acceleration, counted_force, mass):</span>
+<span class="ln" data-n="41">    <span class="t-d">"""The acceleration seen in the frame that the forces counted there leave over (A2.20).</span></span>
+<span class="ln" data-n="42"></span>
+<span class="ln" data-n="43"><span class="t-d">    a' - F_counted (1/m): zero on every axis where the first two laws hold. Only the scene's</span></span>
+<span class="ln" data-n="44"><span class="t-d">    own frame is inertial (A2.10): read in any other, the leftover is zero only once every</span></span>
+<span class="ln" data-n="45"><span class="t-d">    term of that frame is counted.</span></span>
+<span class="ln" data-n="46"><span class="t-d">    """</span></span>
+<span class="ln" data-n="47">    <span class="t-k">return</span> _vector(seen_acceleration) - closed_form.acceleration(counted_force, mass)  <span class="t-c"># A2.10</span></span></code></pre></div></figure>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, decimal</span>
+<span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2</span>
+<span class="in">&gt;&gt;&gt; from engine.tier2_dynamics import frames</span>
+<span class="in">&gt;&gt;&gt; from engine.tier2_dynamics.units import KILOGRAM, NEWTON</span>
+<span class="in">&gt;&gt;&gt; MS2 = METRE / (SECOND * SECOND)</span>
+<span class="in">&gt;&gt;&gt; A = Vector2(0.0 * MS2, decimal("-9.81993", MS2))</span>
+<span class="in">&gt;&gt;&gt; apple = decimal("0.2", KILOGRAM)</span>
+<span class="in">&gt;&gt;&gt; weight = Vector2(0.0 * NEWTON, decimal("-1.963986", NEWTON))</span>
+<span class="in">&gt;&gt;&gt; frames.frame_force(apple, A)</span>
+<span class="out">Vector(Quantity(0.0, kg m/s^2, radius=0.0), Quantity(1.963986, kg m/s^2, radius=6.661338147750939e-16))</span>
+<span class="in">&gt;&gt;&gt; seen_a = frames.seen(Vector2(0.0 * MS2, decimal("-9.81993", MS2)), A)</span>
+<span class="in">&gt;&gt;&gt; frames.holds(frames.unexplained(seen_a, weight + frames.frame_force(apple, A), apple))</span>
+<span class="out">True</span>
+<span class="in">&gt;&gt;&gt; frames.holds(frames.unexplained(seen_a, weight, apple))</span>
+<span class="out">False</span></code></pre></div></div>
+  <p class="note">Counted, the frame force leaves nothing unexplained; uncounted, the apple's weight acts on a body that does not accelerate in the frame, and the verdict fails.</p>
+</section>
+
+<section id="turning">
+  <h2><span class="sec">§2</span>A frame that turns, by the product rule</h2>
+  <p>Let the frame turn with a rigid body at the angle θ, the spin ω and the angular acceleration α. With <var>d</var> = <var>x</var> − <var>X</var>, <var>c</var> = cos θ and <var>s</var> = sin θ, it reads <var>x</var>′ = <var>c d</var> − <var>s</var> (<var>k</var> × <var>d</var>). The chain rule gives ċ = −<var>s</var> ω, ṡ = <var>c</var> ω, c̈ = −<var>c</var> ω² − <var>s</var> α and s̈ = −<var>s</var> ω² + <var>c</var> α; the product rule, applied twice, gives the acceleration the frame reads. <code>motion</code> computes it so:</p>
+  <figure class="code"><figcaption><span class="code-name">motion</span><span class="code-where">engine/tier6_rotation/frames.py · lines 35–57</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/frames.py" data-first="35" data-last="57"><span class="ln" data-n="35"><span class="t-k">def</span> <span class="t-f">motion</span>(d, d_rate, d_acceleration, theta, omega, alpha):</span>
+<span class="ln" data-n="36">    <span class="t-d">"""The place, velocity and acceleration the frame reads, by the product rule (A6.13).</span></span>
+<span class="ln" data-n="37"></span>
+<span class="ln" data-n="38"><span class="t-d">    d, d_rate, d_acceleration: x - X and its first two time derivatives</span></span>
+<span class="ln" data-n="39"><span class="t-d">        x' = c d - s (k × d),  c = cos θ, s = sin θ</span></span>
+<span class="ln" data-n="40"><span class="t-d">        ċ = -s ω,  ṡ = c ω,  c̈ = -c ω² - s α,  s̈ = -s ω² + c α</span></span>
+<span class="ln" data-n="41"><span class="t-d">    """</span></span>
+<span class="ln" data-n="42">    c, s = _cos_sin(theta)</span>
+<span class="ln" data-n="43">    c_rate, s_rate = -s * omega, c * omega</span>
+<span class="ln" data-n="44">    c_curve = -c * omega * omega - s * alpha</span>
+<span class="ln" data-n="45">    s_curve = -s * omega * omega + c * alpha</span>
+<span class="ln" data-n="46">    k_d, k_rate, k_acceleration = (perpendicular(u) <span class="t-k">for</span> u <span class="t-k">in</span> (d, d_rate, d_acceleration))</span>
+<span class="ln" data-n="47">    place = c * d - s * k_d</span>
+<span class="ln" data-n="48">    velocity = c_rate * d + c * d_rate - s_rate * k_d - s * k_rate</span>
+<span class="ln" data-n="49">    acceleration = (</span>
+<span class="ln" data-n="50">        c_curve * d</span>
+<span class="ln" data-n="51">        + (<span class="t-n">2.0</span> * c_rate) * d_rate</span>
+<span class="ln" data-n="52">        + c * d_acceleration</span>
+<span class="ln" data-n="53">        - s_curve * k_d</span>
+<span class="ln" data-n="54">        - (<span class="t-n">2.0</span> * s_rate) * k_rate</span>
+<span class="ln" data-n="55">        - s * k_acceleration</span>
+<span class="ln" data-n="56">    )</span>
+<span class="ln" data-n="57">    <span class="t-k">return</span> place, velocity, acceleration</span></code></pre></div></figure>
+  <p>Collected, with <var>k</var> × <var>x</var>′ = <var>c k</var> × <var>d</var> + <var>s d</var> and <var>v</var>′ = Rᵀ ḋ − ω <var>k</var> × <var>x</var>′, the same acceleration is</p>
+  <p class="formula"><var>a</var>′ = Rᵀ (<var>a</var> − <var>A</var>) + ω² <var>x</var>′ − 2 ω <var>k</var> × <var>v</var>′ − α <var>k</var> × <var>x</var>′</p>
+  <p>and the frame's four forces are its terms times <var>m</var>. <code>forces</code> computes them so:</p>
+  <figure class="code"><figcaption><span class="code-name">forces</span><span class="code-where">engine/tier6_rotation/frames.py · lines 60–73</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/frames.py" data-first="60" data-last="73"><span class="ln" data-n="60"><span class="t-k">def</span> <span class="t-f">forces</span>(mass, place, velocity, origin_acceleration, omega, alpha,</span>
+<span class="ln" data-n="61">           signs=closed_form.POSITIVE):  <span class="t-c"># fmt: skip</span></span>
+<span class="ln" data-n="62">    <span class="t-d">"""The four forces a turning frame adds to a body, by name (A6.13).</span></span>
+<span class="ln" data-n="63"></span>
+<span class="ln" data-n="64"><span class="t-d">    origin_acceleration: A read along the frame's axes, Rᵀ A</span></span>
+<span class="ln" data-n="65"><span class="t-d">        frame -m Rᵀ A,  centrifugal m ω² x',  Coriolis -2 m ω k × v',  Euler -m α k × x'</span></span>
+<span class="ln" data-n="66"><span class="t-d">    """</span></span>
+<span class="ln" data-n="67">    m = closed_form.checked_mass(mass, signs)  <span class="t-c"># A2.2, as the universe has it</span></span>
+<span class="ln" data-n="68">    <span class="t-k">return</span> {</span>
+<span class="ln" data-n="69">        <span class="t-s">"frame"</span>: moving.frame_force(m, origin_acceleration, signs),</span>
+<span class="ln" data-n="70">        <span class="t-s">"centrifugal"</span>: (m * omega * omega) * place,</span>
+<span class="ln" data-n="71">        <span class="t-s">"Coriolis"</span>: (-<span class="t-n">2.0</span> * m * omega) * perpendicular(velocity),</span>
+<span class="ln" data-n="72">        <span class="t-s">"Euler"</span>: (-m * alpha) * perpendicular(place),</span>
+<span class="ln" data-n="73">    }</span></code></pre></div></figure>
+</section>
+
+<section id="check">
+  <h2><span class="sec">§3</span>The verdict, checked every step</h2>
+  <p>After every step the scene sets the two computations side by side for every body with a mass: the acceleration the frame reads, and the forces counted there over the mass. Their difference must hold zero within its ranges, or the step fails naming A2.20 or A6.13. A mistake in one term, a Coriolis force with the wrong factor, fails it, as <code>tests/test_simulation_rotation.py</code> shows by taking the Coriolis force out.</p>
+  <figure class="code"><figcaption><span class="code-name">check</span><span class="code-where">simulation/frames.py · lines 216–231</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/frames.py" data-first="216" data-last="231"><span class="ln" data-n="216"><span class="t-k">def</span> <span class="t-f">check</span>(scene):</span>
+<span class="ln" data-n="217">    <span class="t-d">"""After every step, with the frame's forces counted, every body's motion in the frame</span></span>
+<span class="ln" data-n="218"><span class="t-d">    is explained by them, or FrameError names the body (A2.20, A6.13)."""</span></span>
+<span class="ln" data-n="219">    <span class="t-k">if</span> scene.frame <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> <span class="t-k">not</span> scene.fictitious_forces:</span>
+<span class="ln" data-n="220">        <span class="t-k">return</span></span>
+<span class="ln" data-n="221">    rider = scene.get_object(scene.frame[<span class="t-s">"rider"</span>]).name</span>
+<span class="ln" data-n="222">    <span class="t-k">for</span> row <span class="t-k">in</span> observe(scene):</span>
+<span class="ln" data-n="223">        <span class="t-k">if</span> row[<span class="t-s">"holds"</span>]:</span>
+<span class="ln" data-n="224">            <span class="t-k">continue</span></span>
+<span class="ln" data-n="225">        left = (</span>
+<span class="ln" data-n="226">            <span class="t-s">f"{row['name']} accelerates at {row['a']} with {row['counted']} counted on it: "</span></span>
+<span class="ln" data-n="227">            <span class="t-s">f"{row['unexplained']} is left unexplained"</span></span>
+<span class="ln" data-n="228">        )</span>
+<span class="ln" data-n="229">        <span class="t-k">if</span> scene.frame[<span class="t-s">"turning"</span>]:  <span class="t-c"># A6.13: the four forces of a frame that turns</span></span>
+<span class="ln" data-n="230">            <span class="t-k">raise</span> FrameError(<span class="t-s">f"in the frame riding {rider}, turning with it, {left} (A6.13)"</span>)</span>
+<span class="ln" data-n="231">        <span class="t-k">raise</span> FrameError(<span class="t-s">f"in the frame riding {rider}, {left} (A2.20)"</span>)  <span class="t-c"># A2.20: the verdict</span></span></code></pre></div></figure>
+  <p class="note">In <a href="../tier_notes/tier6.md">Tier 6's notes</a> the ball across the merry-go-round reads, at 2 s, <var>x</var>′ = 2 (cos 2, −sin 2) m, and Foucault's pendulum at Blumenau turns its plane at 6.81 ± 0.10 degrees an hour, beside four runs of 6.8 to 7.1 ± 0.3.</p>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§4</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A2.10">A2.10</a> Newton's laws hold in the frame positions are given in, which is itself not accelerating: a body's acceleration is the net force over its mass and nothing more, no fictitious force ever added. Re-opened in Tier 2: the scene may be read from a frame that accelerates, where the frame force -m A is counted (A2.20); it still steps in this one. Restated in Tier 10: the scene's frame is inertial, and turning coordinates are a choice of coordinates, and the scene never steps in them; read in them, a body at rest breaks the first law until the Coriolis and centrifugal terms are counted, which in a Lagrangian come from L itself (A10.12). No line can check it here: frames.unexplained counts the fictitious terms only where a frame is read, and the scene's frame is inertial by definition.</p>
+  <p><a class="aid" href="correctness.html#assumption-A2.20">A2.20</a> The scene steps in its own frame, inertial (A2.10). It may be read from a frame riding a body with a mass: its origin at the body's centre X, its axes parallel to the scene's. There a body reads x' = x - X, v' = v - V and a' = a - A, and the first two laws hold once the frame force -m A is counted on every body. After every step, with the frame's forces counted, each body's a' less the forces counted over its mass must hold zero within its ranges, or the step fails. Uncounted, the readings show the laws failing wherever A is not zero.</p>
+  <p><a class="aid" href="correctness.html#assumption-A6.13">A6.13</a> Tier 6 re-opened: a frame riding a rigid body may turn with it, its axes at the body's angle θ, turning at ω with α the body's named torques over its moment of inertia. A body reads x' = Rᵀ (x - X), and its acceleration there by the product rule. The first two laws hold there once four forces are counted: the frame force -m Rᵀ A, the centrifugal m ω² x', the Coriolis -2 m ω k × v' and the Euler -m α k × x'. After every step, counted, the two computations must agree within their ranges, or the step fails. Only in a plane (A6.5).</p>
+  <ul>
+    <li>D. Kleppner and R. Kolenkow, An Introduction to Mechanics (2nd ed., 2014), chapter 9, "Noninertial Systems and Fictitious Forces".</li>
+    <li>G.-G. Coriolis, "Sur les équations du mouvement relatif des systèmes de corps", Journal de l'École polytechnique 15, 142 (1835).</li>
+    <li>A. Einstein, Jahrbuch der Radioaktivität und Elektronik 4, 411 (1907), section 17.</li>
+  </ul>
+</section>
+</main>
+</div>

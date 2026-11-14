@@ -1,0 +1,169 @@
+<title>Checked Every Step</title>
+<style>
+{{style}}
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 2 · forces to acceleration, Euler's declared error, and the calculator's check</p>
+  <h1>Checked Every Step</h1>
+  <p class="lede">A body with a mass is moved by forces: the net force over the mass gives its acceleration, and forward Euler steps it, declaring what each step leaves out. Beside it the scene works out the same history in closed form, and after every step the two must agree on every axis. This page shows how the forces become an acceleration, why the declared error is exactly the true one, how the calculator follows each change of force, and what it means when the check fails.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. The drawing plots values the engine worked out. <a href="index.html">Every guide</a> · <a href="correctness.html">Dimensions and error ranges</a>.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#mass"><span>1</span>One over the mass</a></li>
+    <li><a href="#order"><span>2</span>Forces summed in one order</a></li>
+    <li><a href="#euler"><span>3</span>What a step leaves out</a></li>
+    <li><a href="#calculator"><span>4</span>The calculator, stretch by stretch</a></li>
+    <li><a href="#check"><span>5</span>Every step, every axis</a></li>
+    <li><a href="#exact"><span>6</span>The declared error is the true error</a></li>
+    <li><a href="#failure"><span>7</span>What a failure means</a></li>
+    <li><a href="#sources"><span>8</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="mass">
+  <h2><span class="sec">§1</span>One over the mass</h2>
+  <p>Newton's second law gives a body's acceleration from the net force on it, <var>a</var> = <var>F</var>/<var>m</var> <a class="aid" href="correctness.html#assumption-A2.3">A2.3</a>. The engine writes it as the force, a vector of newtons, times one number, 1/<var>m</var>:</p>
+  {{code:engine/tier2_dynamics/closed_form.py:acceleration}}
+  {{code:engine/tier2_dynamics/closed_form.py:checked_mass}}
+  <p>A mass must be surely positive, its whole range above zero <a class="aid" href="correctness.html#assumption-A2.2">A2.2</a>, so 1/<var>m</var> never divides by a range that holds zero. A shopping cart of 20 kg and a car of 1000 kg take the same push of 200 N:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier0_kinematics_scalar.quantity import *
+>>> from engine.tier1_vectors.vector import Vector2, agrees
+>>> from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+>>> from engine.tier2_dynamics import closed_form as dynamics
+>>> push = Vector2(decimal("200", NEWTON), 0.0 * NEWTON)
+>>> 1 / decimal("20", KILOGRAM)
+>>> dynamics.acceleration(push, decimal("20", KILOGRAM))
+>>> dynamics.acceleration(push, decimal("1000", KILOGRAM))
+>>> dynamics.acceleration(push, Quantity(0.5, KILOGRAM, 1.0))
+{{/session}}</code></pre></div></div>
+  <p class="note">0.05 has no exact binary64 value, so 1/20 kg carries half an ulp, 3.5 × 10⁻¹⁸ per kg. Scaled by 200 N it becomes 10 ± 1.2 × 10⁻¹⁵ m/s². The force has no <var>y</var> component, and the acceleration's is exactly zero. A mass of 0.5 ± 1 kg may be zero or negative, and is refused.</p>
+</section>
+
+<section id="order">
+  <h2><span class="sec">§2</span>Forces summed in one order</h2>
+  <p>The net force is the vector sum of every force on the body <a class="aid" href="correctness.html#assumption-A2.4">A2.4</a>. Floating-point addition rounds each partial sum, so the order of the terms can change the last bit of the total:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> f1, f2, f3 = (Vector2(decimal(text, NEWTON), 0.0 * NEWTON) for text in ("0.1", "0.2", "0.3"))
+>>> ((f1 + f2) + f3)[0]
+>>> (f1 + (f2 + f3))[0]
+{{/session}}</code></pre></div></div>
+  <p>Both ranges hold 0.6 N, and they agree. But the calculator's acceleration should be the particle's to the last bit, so that the only thing separating the simulation from the calculator is the step's truncation, which is declared. So both sum from zero in one order, the weight first and then the named forces as they were set <a class="aid" href="correctness.html#assumption-A2.13">A2.13</a>:</p>
+  {{code:simulation/scene.py:Scene._forces_on+1}}
+  <p>The scene hands the particle these same forces, in this same order, each step; the particle adds them as they come.</p>
+  {{code:engine/tier2_dynamics/particle.py:Particle.apply_force}}
+</section>
+
+<section id="euler">
+  <h2><span class="sec">§3</span>What a step leaves out</h2>
+  <p>A force is constant through the step it acts in <a class="aid" href="correctness.html#assumption-A2.5">A2.5</a>, so over one step of length <var>dt</var> the exact motion is</p>
+  <p class="formula"><var>x</var>(<var>t</var> + <var>dt</var>) = <var>x</var> + <var>v</var> <var>dt</var> + ½ <var>a</var> <var>dt</var>²,&emsp;&emsp;<var>v</var>(<var>t</var> + <var>dt</var>) = <var>v</var> + <var>a</var> <var>dt</var></p>
+  <p>Forward Euler takes the first two terms of each:</p>
+  <p class="formula"><var>x</var> ← <var>x</var> + <var>v</var> <var>dt</var>,&emsp;&emsp;<var>v</var> ← <var>v</var> + <var>a</var> <var>dt</var></p>
+  <p>It leaves out exactly ½ <var>a</var> <var>dt</var>² from the position, and nothing from the velocity. The engine knows that amount, so it declares it: on each axis <var>i</var> the position's range grows by ½ |<var>a</var><sub><var>i</var></sub>| <var>dt</var>² <a class="aid" href="correctness.html#assumption-A1.7">A1.7</a>. Tier 2's particle sets <var>a</var> from the forces and hands the step to Tier 1's, which does this:</p>
+  {{code:engine/tier2_dynamics/particle.py:Particle.step}}
+  {{code:engine/tier1_vectors/particle.py:Particle.step}}
+  <p>One step of 10 ms, from rest, under the push:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier2_dynamics.particle import Particle
+>>> lone = Particle(Vector2(0.0 * METRE, 0.0 * METRE), Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND), decimal("20", KILOGRAM))
+>>> lone.apply_force(push)
+>>> lone.step(decimal("0.01", SECOND))
+>>> lone.x
+>>> lone.v
+{{/session}}</code></pre></div></div>
+  <p class="note">Euler leaves the cart where it was, (0, 0) m, since it moved at the velocity the step began with, zero. Its <var>x</var> range is ± 0.0005 m: ½ × 10 m/s² × (0.01 s)². The exact place, ½ <var>a</var> <var>dt</var>² = 0.0005 m along, sits on the range's upper edge. The <var>y</var> axis has no acceleration and declares nothing.</p>
+</section>
+
+<section id="calculator">
+  <h2><span class="sec">§4</span>The calculator, stretch by stretch</h2>
+  <p>While the forces on a body stay the same, its acceleration is constant, and its motion has a closed form. The scene keeps that motion as a list of stretches, one per stretch of constant force, each a <code>Phase</code> beginning at <var>t</var><sub>0</sub> at <var>x</var><sub>0</sub> moving at <var>v</var><sub>0</sub>:</p>
+  <p class="formula"><var>x</var>(<var>t</var>) = <var>x</var><sub>0</sub> + <var>v</var><sub>0</sub>(<var>t</var> − <var>t</var><sub>0</sub>) + ½ <var>a</var> (<var>t</var> − <var>t</var><sub>0</sub>)²,&emsp;&emsp;<var>v</var>(<var>t</var>) = <var>v</var><sub>0</sub> + <var>a</var> (<var>t</var> − <var>t</var><sub>0</sub>)</p>
+  {{code:simulation/scene.py:Phase.state}}
+  <p>A stretch takes <var>a</var> = <var>F</var>/<var>m</var> from the forces in force when it begins. When a force changes, a new stretch begins, and it starts from the <em>calculator's own</em> position and velocity at that moment, the old stretch's closed form worked out there. The simulated body's state is never copied in, so Euler's lag cannot leak into the reference it is checked against <a class="aid" href="correctness.html#assumption-A0.32">A0.32</a>:</p>
+  {{code:simulation/scene.py:Scene._begin_phase}}
+  <p>Only an edit by hand of a position or a velocity, or the velocity a collision sets, starts the new stretch from the body itself: the body was put there, and no motion took it there.</p>
+</section>
+
+<section id="check">
+  <h2><span class="sec">§5</span>Every step, every axis</h2>
+  <p>After each step the scene compares each body with its calculator. Two ranges agree when they overlap, and two vectors agree when every axis's ranges overlap <a class="aid" href="correctness.html#assumption-A0.9">A0.9</a>; position and velocity must both agree, or the step fails <a class="aid" href="correctness.html#assumption-A0.29">A0.29</a> <a class="aid" href="correctness.html#assumption-A1.16">A1.16</a>:</p>
+  {{code:simulation/scene.py:Scene._validate}}
+  <p>The cart, in a scene, pushed by 200 N for 2 s and stepped every 10 ms; half a second in:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from simulation.scene import Scene
+>>> scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+>>> cart = scene.add_body("Cart", x=Vector2(0.0 * METRE, 0.0 * METRE), v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND), mass=decimal("20", KILOGRAM))
+>>> scene.set_force(cart.id, "push", push)
+>>> scene.schedule_force(cart.id, decimal("2", SECOND), "push", None)
+>>> for _ in range(50): scene.step()
+>>> now = scene.reading(cart.id)
+>>> now.x[0], now.calculator_x[0]
+>>> now.x[0].upper
+>>> agrees(now.x, now.calculator_x) and agrees(now.v, now.calculator_v)
+{{/session}}</code></pre></div></div>
+  <p class="note">At 0.5 s Euler has the cart at 1.225 m, 0.025 m short of the calculator's 1.25 m, with a declared radius of 0.025 m. The range's upper end, 1.250000000000004 m, reaches the calculator's value: they agree, at the very edge.</p>
+</section>
+
+<section id="exact">
+  <h2><span class="sec">§6</span>The declared error is the true error</h2>
+  <p>The edge is no accident. From rest under a constant <var>a</var>, Euler's velocity after <var>n</var> steps is <var>a</var> <var>n</var> <var>dt</var>, exact, and its position is the sum of the velocities it moved at:</p>
+  <p class="formula"><var>x</var><sub><var>n</var></sub> = Σ<sub><var>k</var>=0</sub><sup><var>n</var>−1</sup> <var>a</var> <var>k</var> <var>dt</var> · <var>dt</var> = ½ <var>a</var> <var>n</var>(<var>n</var> − 1) <var>dt</var>² = ½ <var>a</var> <var>t</var>(<var>t</var> − <var>dt</var>)</p>
+  <p>The exact place is ½ <var>a</var> <var>t</var>², so Euler lags by ½ <var>a</var> <var>t</var> <var>dt</var>. Its declared radius grew by ½ |<var>a</var>| <var>dt</var>² in each of the <var>n</var> steps, to <var>n</var> · ½ |<var>a</var>| <var>dt</var>² = ½ |<var>a</var>| <var>t</var> <var>dt</var>: the lag, exactly. Under a constant force the range's edge is the truth, step after step. When the push ends both move on at the same velocity, so the lag stops growing, and so does the radius.</p>
+  <div class="chart" style="max-width: 40rem">{{svg:euler_error_axis}}</div>
+  <p class="note" style="margin-bottom: 1.2rem">The pushed cart's simulated <var>x</var> less the calculator's, at each of the 301 recorded steps, with the range the steps declared. The top edge of the shaded range stays on zero, the calculator, throughout; the lag reaches 0.1 m at 2 s, ½ × 10 m/s² × 2 s × 0.01 s, and stays there.</p>
+  <p>Run on to 3 s, the scene holds two stretches. The second begins at 2 s from the calculator's own (20, 0) m and (20, 0) m/s, while the body itself was 0.1 m behind:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> scene.stop_at_time(decimal("3", SECOND))
+>>> scene.run()
+>>> for p in cart.phases: print(f"from {p.t0}: x0 = {p.x0}, v0 = {p.v0}, a = {p.a}")
+>>> print(scene.reading(cart.id).x, "against", scene.reading(cart.id).calculator_x)
+{{/session}}</code></pre></div></div>
+  <p class="note">At 3 s the cart is at 39.9 ± 0.1 m against the calculator's 40 m: the same 0.1 m lag it had at 2 s, inside the same 0.1 m radius.</p>
+</section>
+
+<section id="failure">
+  <h2><span class="sec">§7</span>What a failure means</h2>
+  <p>The scene never nudges a body toward its calculator. The two run apart, each by its own arithmetic, and the check only asks whether the ranges still overlap. When they stop overlapping, a bound the engine declared was broken: the step left out more than it said. The step raises <code>ValidationError</code>, naming the body, the moment, and both states, and the run stops there.</p>
+  <p>To see one, replace Tier 1's step, the one every body with a mass uses, by a step that declares nothing, and take one step:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier1_vectors.particle import Particle as KinematicParticle
+>>> careful = KinematicParticle.step
+>>> def overconfident(self, dt): self._x = self._x + self._v * dt; self._v = self._v + self._a * dt
+>>> KinematicParticle.step = overconfident
+>>> trial = Scene(step_size=decimal("0.01", SECOND), axes=2)
+>>> sled = trial.add_body("Sled", x=Vector2(0.0 * METRE, 0.0 * METRE), v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND), mass=decimal("20", KILOGRAM))
+>>> trial.set_force(sled.id, "push", push)
+>>> trial.step()
+>>> KinematicParticle.step = careful
+{{/session}}</code></pre></div></div>
+  <p class="note">The first step fails. The sled is at (0, 0) m with no range, the calculator at 0.0005 m with a range of 1.9 × 10⁻¹⁹ m, and the two do not overlap. The velocities agree, since Euler's velocity is exact under a constant force; the position alone is caught. The engine's own test does the same to Tier 1's step and expects this failure on the first step.</p>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§8</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A2.3">A2.3</a> {{assumption:A2.3}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A2.2">A2.2</a> {{assumption:A2.2}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A2.4">A2.4</a> {{assumption:A2.4}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A2.13">A2.13</a> {{assumption:A2.13}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A2.5">A2.5</a> {{assumption:A2.5}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A1.7">A1.7</a> {{assumption:A1.7}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.32">A0.32</a> {{assumption:A0.32}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.9">A0.9</a> {{assumption:A0.9}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.29">A0.29</a> {{assumption:A0.29}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A1.16">A1.16</a> {{assumption:A1.16}}</p>
+  <ul>
+    <li>MIT 8.01 <em>Physics I: Classical Mechanics</em>, Fall 1999, Walter Lewin, Lecture 6, "Newton's First, Second, and Third Laws": F = ma as a vector relationship, the same force on ten times the mass giving a tenth of the acceleration.</li>
+    <li>Isaac Newton, <em>Principia</em> (1687), Law II and Corollary I, in Andrew Motte's translation (1729): the second law and the parallelogram of forces.</li>
+    <li>MIT 18.03 <em>Differential Equations</em>, Spring 2010, Arthur Mattuck, Lecture 2, "Euler's Numerical Method for y'=f(x,y)": the forward Euler step and its first-order error.</li>
+    <li>Daniel Shiffman, <em>The Nature of Code</em> (2024 edition), Chapter 2, "Forces": force accumulation, forces cleared after each step, and factoring in mass.</li>
+  </ul>
+</section>
+</main>
+</div>

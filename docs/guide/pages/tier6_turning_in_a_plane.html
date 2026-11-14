@@ -1,0 +1,196 @@
+<title>Turning in a Plane</title>
+<style>
+{{style}}
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 6 · the cross product, torque, the moment of inertia, a turned vector, and the turning calculator</p>
+  <h1>Turning in a Plane</h1>
+  <p class="lede">A body with a shape has an angle and a spin, and a force applied off its centre turns it. Tier 6 measures the turning effect with the cross product, the resistance to it with the moment of inertia, places a body's parts with a turned vector, and checks every step of turning against its own calculator. Then it lets a planet turn Tier 5's asteroid. This page shows each part, one idea at a time.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. The drawings place values the engine worked out. <a href="index.html">Every guide</a> · <a href="correctness.html">Dimensions and error ranges</a>.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#cross"><span>1</span>The cross product, a signed area</a></li>
+    <li><a href="#torque"><span>2</span>Torque, r × F</a></li>
+    <li><a href="#inertia"><span>3</span>The moment of inertia of a shape</a></li>
+    <li><a href="#parallel"><span>4</span>Parallel axes, and a rod held at its end</a></li>
+    <li><a href="#turned"><span>5</span>A vector turned by an angle</a></li>
+    <li><a href="#step"><span>6</span>A step of turning, and what it leaves out</a></li>
+    <li><a href="#calculator"><span>7</span>The turning calculator, every step</a></li>
+    <li><a href="#pull"><span>8</span>A pull that turns</a></li>
+    <li><a href="#sources"><span>9</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="cross">
+  <h2><span class="sec">§1</span>The cross product, a signed area</h2>
+  <p>In a plane the cross product of <var>a</var> = (<var>a</var><sub><var>x</var></sub>, <var>a</var><sub><var>y</var></sub>) and <var>b</var> = (<var>b</var><sub><var>x</var></sub>, <var>b</var><sub><var>y</var></sub>) is one number:</p>
+  <p class="formula"><var>a</var> × <var>b</var> = <var>a</var><sub><var>x</var></sub><var>b</var><sub><var>y</var></sub> − <var>a</var><sub><var>y</var></sub><var>b</var><sub><var>x</var></sub> = |<var>a</var>| |<var>b</var>| sin θ</p>
+  <p>with θ the angle turned counterclockwise from <var>a</var> to <var>b</var>. Its size is the area of the parallelogram the two span, base |<var>a</var>| times height |<var>b</var>| sin θ; its sign says which way <var>b</var> lies from <var>a</var>, positive counterclockwise. It entered Tier 1's vectors when torque needed it, its two products and difference rounded and counted, its dimension the product of the two <a class="aid" href="correctness.html#assumption-A1.6">A1.6</a>:</p>
+  {{code:engine/tier1_vectors/vector.py:Vector.cross}}
+  <div class="chart" style="max-width: 36rem">{{svg:cross_area}}</div>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier0_kinematics_scalar.quantity import *
+>>> from engine.tier1_vectors.vector import Vector2, Vector3, agrees
+>>> a, b = Vector2(decimal("3", METRE), 0.0 * METRE), Vector2(decimal("1", METRE), decimal("2", METRE))
+>>> a.cross(b), b.cross(a), a.cross(a)
+>>> Vector3(1.0 * METRE, 0.0 * METRE, 0.0 * METRE).cross(Vector3(0.0 * METRE, 1.0 * METRE, 0.0 * METRE))
+{{/session}}</code></pre></div></div>
+  <p class="note">The parallelogram has base 3 m and height 2 m: 6 m². Turned the other way round the sign changes, and a vector crossed with itself spans no area. In space the cross product is a vector, and waits for a tier that turns bodies in three axes.</p>
+</section>
+
+<section id="torque">
+  <h2><span class="sec">§2</span>Torque, r × F</h2>
+  <p>A force <var>F</var> applied at the point <var>r</var> from a body's centre of mass turns the body with the torque</p>
+  <p class="formula">τ = <var>r</var> × <var>F</var> = |<var>r</var>| |<var>F</var>| sin θ</p>
+  <p>The part of the force across the lever arm turns; the part along it pulls on the centre and turns nothing. The same force also moves the centre as any force does <a class="aid" href="correctness.html#assumption-A6.3">A6.3</a>. A torque is a newton metre, kg m²/s², the dimension of a joule; the units algebra cannot tell the two apart, though a torque is a force crossed with a lever arm and a work a force dotted with a displacement <a class="aid" href="correctness.html#assumption-A6.1">A6.1</a>.</p>
+  {{code:engine/tier6_rotation/closed_form.py:torque}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier1_vectors.angles import degrees, polar
+>>> from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+>>> from engine.tier6_rotation import closed_form, shapes
+>>> arm = Vector2(decimal("0.5", METRE), 0.0 * METRE)
+>>> closed_form.torque(arm, Vector2(0.0 * NEWTON, decimal("10", NEWTON)))
+>>> closed_form.torque(arm, Vector2(decimal("10", NEWTON), 0.0 * NEWTON))
+>>> closed_form.torque(arm, polar(decimal("10", NEWTON), degrees(decimal("30", DIMENSIONLESS))))
+{{/session}}</code></pre></div></div>
+  <p class="note">10 N square to a 0.5 m arm gives 5 N m, counterclockwise. Along the arm it gives none. At 30° to it, 0.5 m × 10 N × sin 30° = 2.5 N m, its range from Tier 1's proven sine of 30°.</p>
+</section>
+
+<section id="inertia">
+  <h2><span class="sec">§3</span>The moment of inertia of a shape</h2>
+  <p>A body resists a change of spin as it resists a change of velocity. The measure is its moment of inertia about the axis, each bit of mass weighted by the square of its distance from it:</p>
+  <p class="formula"><var>I</var> = Σ <var>m</var><sub><var>i</var></sub> <var>r</var><sub><var>i</var></sub>² = ∫ <var>r</var>² d<var>m</var></p>
+  <p>For mass spread evenly over a shape the integral has a closed form <a class="aid" href="correctness.html#assumption-A6.2">A6.2</a>. A thin rod of length <var>L</var> has d<var>m</var> = (<var>m</var>/<var>L</var>) d<var>x</var> from −<var>L</var>/2 to <var>L</var>/2, so <var>I</var> = (<var>m</var>/<var>L</var>) · <var>L</var>³/12 = <var>m</var><var>L</var>²/12. A box of width <var>w</var> and height <var>h</var> adds a rod's share for each direction, <var>r</var>² = <var>x</var>² + <var>y</var>²: <var>m</var>(<var>w</var>² + <var>h</var>²)/12. A disc of radius <var>R</var> has rings of mass (<var>m</var>/π<var>R</var>²) 2π<var>r</var> d<var>r</var>, so <var>I</var> = ½ <var>m</var><var>R</var>². A dumbbell has two lumps of <var>m</var>/2 at <var>L</var>/2: <var>m</var><var>L</var>²/4.</p>
+  {{code:engine/tier6_rotation/shapes.py:Disc.inertia}}
+  {{code:engine/tier6_rotation/shapes.py:Box.inertia}}
+  {{code:engine/tier6_rotation/shapes.py:Dumbbell.inertia}}
+  <p>One mass of 6 kg in four shapes, each 1 m across, and the angular acceleration one torque of 1 N m gives each, α = τ/<var>I</var> <a class="aid" href="correctness.html#assumption-A6.4">A6.4</a>:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> mass, one = decimal("6", KILOGRAM), decimal("1", METRE)
+>>> forms = [shapes.Disc(decimal("0.5", METRE)), shapes.Box(one, one), shapes.Box(one, 0.0 * METRE), shapes.Dumbbell(one)]
+>>> for shape in forms: print(shape, "| I =", shape.inertia(mass), "| alpha =", closed_form.angular_acceleration(decimal("1", NEWTON) * METRE, shape.inertia(mass)))
+{{/session}}</code></pre></div></div>
+  <p class="note">The rod, its mass on a line through the centre, has the smallest moment, 0.5 kg m², and turns fastest, at 2 rad/s². The disc has 0.75 kg m² and the square 1 kg m². The dumbbell, its mass all at the ends, has 1.5 kg m² and turns slowest. A newton metre over a kilogram square metre is 1/s², a radian per second squared.</p>
+</section>
+
+<section id="parallel">
+  <h2><span class="sec">§4</span>Parallel axes, and a rod held at its end</h2>
+  <p>About an axis a distance <var>d</var> from the centre of mass, each bit's offset is <var>r</var><sub><var>i</var></sub> + <var>d</var>, and</p>
+  <p class="formula">Σ <var>m</var><sub><var>i</var></sub> |<var>r</var><sub><var>i</var></sub> + <var>d</var>|² = Σ <var>m</var><sub><var>i</var></sub> <var>r</var><sub><var>i</var></sub>² + 2 <var>d</var> · Σ <var>m</var><sub><var>i</var></sub> <var>r</var><sub><var>i</var></sub> + <var>m</var> <var>d</var>² = <var>I</var> + <var>m</var> <var>d</var>²</p>
+  <p>The middle sum vanishes: about the centre of mass the offsets, weighted by mass, sum to zero. That is the parallel-axis theorem <a class="aid" href="correctness.html#assumption-A6.2">A6.2</a>.</p>
+  {{code:engine/tier6_rotation/closed_form.py:parallel_axis}}
+  <p>A 2 kg rod 1.2 m long, held level at one end and let go: about that end <var>I</var> = <var>m</var><var>L</var>²/12 + <var>m</var>(<var>L</var>/2)² = <var>m</var><var>L</var>²/3. Its weight acts at the centre, <var>L</var>/2 out, with the torque <var>m</var><var>g</var><var>L</var>/2, so at the moment of release α = (<var>m</var><var>g</var><var>L</var>/2)/(<var>m</var><var>L</var>²/3) = 3<var>g</var>/2<var>L</var>:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> rod_mass, length = decimal("2", KILOGRAM), decimal("1.2", METRE)
+>>> about_end = closed_form.parallel_axis(shapes.Box(length, 0.0 * METRE).inertia(rod_mass), rod_mass, length * 0.5)
+>>> weight = Vector2(0.0 * NEWTON, decimal("-9.8", METRE_PER_SECOND_SQUARED) * rod_mass)
+>>> about_end, closed_form.angular_acceleration(closed_form.torque(Vector2(length * 0.5, 0.0 * METRE), weight), about_end)
+{{/session}}</code></pre></div></div>
+  <p class="note">0.96 kg m², <var>m</var><var>L</var>²/3, and −12.25 rad/s², 3 × 9.8 / (2 × 1.2): clockwise, the rod swinging down. Holding the end through the swing is a constraint, Tier 8's; Tier 6 gives the moment of release.</p>
+</section>
+
+<section id="turned">
+  <h2><span class="sec">§5</span>A vector turned by an angle</h2>
+  <p>A body's parts sit at fixed places in its own frame. Its angle θ turns each one, <var>r</var>, to <var>R</var>(θ) <var>r</var> in the scene. The rotation matrix gives</p>
+  <p class="formula"><var>R</var>(θ) <var>r</var> = (<var>r</var><sub><var>x</var></sub> cos θ − <var>r</var><sub><var>y</var></sub> sin θ, <var>r</var><sub><var>x</var></sub> sin θ + <var>r</var><sub><var>y</var></sub> cos θ) = <var>r</var> cos θ + <var>r</var><sup>⊥</sup> sin θ</p>
+  <p>where <var>r</var><sup>⊥</sup> = (−<var>r</var><sub><var>y</var></sub>, <var>r</var><sub><var>x</var></sub>) is <var>r</var> turned a quarter turn counterclockwise, the direction a point at <var>r</var> moves as the body turns about its centre. The quarter turn swaps two components and negates one, so it adds no rounding. The engine writes the turn in vector notation, a vector times a number plus a vector times a number:</p>
+  {{code:engine/tier6_rotation/body.py:perpendicular}}
+  {{code:engine/tier6_rotation/body.py:turned}}
+  <p>Tier 1's sines refuse an angle beyond 8 rad, and a spinning body passes that in a few turns. So the angle is first brought back into (−π, π] by whole turns, θ − 2π<var>k</var>, with π's own range counted 2<var>k</var> times, by Tier 1's <code>reduced</code>, which Tier 6 wrote for an orientation and Tier 1 took over when a spring's phase passed 8 rad:</p>
+  {{code:engine/tier1_vectors/angles.py:reduced}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier6_rotation.body import perpendicular, turned, reduced
+>>> perpendicular(Vector2(decimal("3", METRE), decimal("4", METRE)))
+>>> lump = Vector2(decimal("50", METRE), 0.0 * METRE)
+>>> print(turned(lump, degrees(decimal("45", DIMENSIONLESS))))
+>>> reduced(Quantity(100.0))
+>>> print(turned(lump, Quantity(100.0)), "| length", turned(lump, Quantity(100.0)).magnitude())
+{{/session}}</code></pre></div></div>
+  <p class="note">The dumbbell's end lump, 50 m along its own <var>x</var>, sits at (35.3553, 35.3553) m from the centre when the body lies at 45°. After 100 rad, almost sixteen turns, the angle reduces to −0.531 rad, and the lump is still 50 m from the centre within 10⁻¹² m.</p>
+</section>
+
+<section id="step">
+  <h2><span class="sec">§6</span>A step of turning, and what it leaves out</h2>
+  <p>Turning under a constant torque is Tier 0's motion with new names: θ for <var>x</var>, ω for <var>v</var>, α = τ/<var>I</var> for <var>a</var>. Over one step the exact turn is θ + ω <var>dt</var> + ½ α <var>dt</var>². Forward Euler turns at the spin the step began with, θ ← θ + ω <var>dt</var>, then ω ← ω + α <var>dt</var>, and leaves out ½ α <var>dt</var>², which it declares in the angle's range; symplectic Euler updates ω first and declares as much; velocity Verlet turns by ω <var>dt</var> + ½ α <var>dt</var>², exact under a torque constant through the step <a class="aid" href="correctness.html#assumption-A6.4">A6.4</a>:</p>
+  {{code:engine/tier6_rotation/body.py:RigidBody.turn}}
+</section>
+
+<section id="calculator">
+  <h2><span class="sec">§7</span>The turning calculator, every step</h2>
+  <p>As a body's motion has its calculator, so does its turning: <code>Spin</code>, a stretch of constant torque in closed form, θ(<var>t</var>) = θ<sub>0</sub> + ω<sub>0</sub>(<var>t</var> − <var>t</var><sub>0</sub>) + ½ α (<var>t</var> − <var>t</var><sub>0</sub>)², begun again at every change of torque, from its own angle and spin, and at every edit by hand. After every step the simulated angle and spin must agree with it, or the step fails <a class="aid" href="correctness.html#assumption-A6.11">A6.11</a>:</p>
+  {{code:simulation/scene.py:Spin}}
+  {{code:simulation/scene.py:Scene._spin}}
+  <p>The preset <code>MOTOR_SPINS_A_WHEEL</code>: a 4 kg disc of radius 0.5 m, <var>I</var> = 0.5 kg m², driven by 5 N m for 2 s, stepped every millisecond. Then the same wheel under velocity Verlet:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from simulation.presets import find_preset, load
+>>> motor = load(find_preset("MOTOR_SPINS_A_WHEEL"))
+>>> wheel = motor.objects()[0]
+>>> motor.run()
+>>> now = motor.turning_of(wheel.id)
+>>> print(now["orientation"], "against", now["calculator_orientation"], "| spin", now["omega"], "against", now["calculator_omega"])
+>>> agrees(now["orientation"], now["calculator_orientation"])
+>>> verlet = load(find_preset("MOTOR_SPINS_A_WHEEL"))
+>>> verlet.set_integrator("velocity verlet")
+>>> verlet.run()
+>>> print(verlet.turning_of(verlet.objects()[0].id)["orientation"])
+{{/session}}</code></pre></div></div>
+  <p class="note">Euler's wheel has turned 19.99 ± 0.01 rad against the calculator's 20 rad: it lags by ½ α <var>t</var> <var>dt</var> = ½ × 10 rad/s² × 2 s × 0.001 s = 0.01 rad, and declares exactly that, as Tier 2's cart declares its lag. Its spin, 20 rad/s, is exact up to rounding. Under Verlet the angle is 20 rad with a range of rounding alone.</p>
+</section>
+
+<section id="pull">
+  <h2><span class="sec">§8</span>A pull that turns</h2>
+  <p>A pull from far away acts on each lump of a body where the lump is <a class="aid" href="correctness.html#assumption-A6.6">A6.6</a>. A disc's or a box's mass is taken at its centre, so a distant mass pulls it with no torque. A dumbbell's two lumps sit at different distances from a planet, so they are pulled with different forces, and the torque about the centre is the sum over the lumps of each one's turned offset crossed with its pull:</p>
+  <p class="formula">τ = Σ<sub><var>i</var></sub> <var>R</var>(θ) <var>r</var><sub><var>i</var></sub> × <var>F</var><sub><var>i</var></sub></p>
+  {{code:engine/tier6_rotation/turning.py:pull}}
+  <p>Tier 5's asteroid: two lumps of 10⁹ kg joined 100 m apart, 10 000 km from a planet of 6 × 10²⁴ kg, on a circular orbit, lying at 45° to the line to the planet and not turning. A disc of the same mass beside it:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier5_gravitation import gravity
+>>> from engine.tier6_rotation.body import RigidBody
+>>> from engine.tier6_rotation import turning
+>>> planet, centre = decimal("6e24", KILOGRAM), Vector2(0.0 * METRE, 0.0 * METRE)
+>>> start, speed = Vector2(decimal("1e7", METRE), 0.0 * METRE), gravity.circular_speed(planet, decimal("1e7", METRE))
+>>> def tumbler(shape): body = RigidBody(start, Vector2(0.0 * METRE_PER_SECOND, speed), decimal("2e9", KILOGRAM), shape, orientation=degrees(decimal("45", DIMENSIONLESS))); return body, turning.Tumbling(body, [(planet, centre)])
+>>> asteroid, run = tumbler(shapes.Dumbbell(decimal("100", METRE)))
+>>> disc, disc_run = tumbler(shapes.Disc(decimal("50", METRE)))
+>>> turning.pull(asteroid, [(planet, centre)])[1], turning.pull(disc, [(planet, centre)])[1]
+{{/session}}</code></pre></div></div>
+  <p class="note" style="margin-bottom: 1.2rem">The disc feels no torque at all. The asteroid's torque is −3.0 × 10⁶ N m, but its range, ± 6.4 × 10⁶ N m, holds zero. Each lump's pull, 4 × 10⁹ N, carries G's 22 parts per million, 9 × 10⁴ N, and the torque is the small difference of two large ones whose ranges add: interval arithmetic treats the two G's as two measurements. One G scales both pulls alike, so the sign is surely clockwise; the ranges cannot show it.</p>
+  <p>The engine steps the pulled body by velocity Verlet in its place and its angle together. The forces now depend on where the body is and which way it lies, so no closed form checks it; the error each step leaves out is estimated from a shadow run at half the step, their gap times 4/3, and declared in the ranges of the place, the velocity, the angle and the spin <a class="aid" href="correctness.html#assumption-A6.8">A6.8</a>:</p>
+  {{code:engine/tier6_rotation/turning.py:Tumbling.step}}
+  <p>With the planet fixed, every pull points at the planet's centre, so the asteroid's angular momentum about that centre, its spin <var>I</var>ω plus its orbit (<var>x</var> − <var>X</var>) × <var>m</var><var>v</var>, has no torque to change it <a class="aid" href="correctness.html#assumption-A6.7">A6.7</a>. Ten minutes on:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> before = asteroid.angular_momentum(about=centre)
+>>> for _ in range(600): run.step(decimal("1", SECOND)); disc_run.step(decimal("1", SECOND))
+>>> asteroid.omega, disc.omega
+>>> print(before, "before;", asteroid.angular_momentum(about=centre), "after")
+>>> agrees(asteroid.angular_momentum(about=centre), before)
+{{/session}}</code></pre></div></div>
+  <div class="chart" style="max-width: 40rem">{{svg:asteroid_spin}}</div>
+  <p class="note">The asteroid turns clockwise, toward the line to the planet, its spin reaching −3.12 × 10⁻⁴ rad/s in 600 s, with an estimated range of 5.9 × 10⁻⁶ rad/s; the disc does not turn. The spin the planet gives it comes out of its orbit, and their sum about the planet's centre, 1.26564 × 10²⁰ kg m²/s, agrees with its start. These ranges are the half-step estimate's, carried on the run's nominal values: G's range enters each step's forces, but the gap another G within its range would open over 600 s is not in them. The Moon keeps one face to the Earth by this torque.</p>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§9</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A1.6">A1.6</a> {{assumption:A1.6}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A6.1">A6.1</a> {{assumption:A6.1}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A6.2">A6.2</a> {{assumption:A6.2}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A6.3">A6.3</a> {{assumption:A6.3}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A6.4">A6.4</a> {{assumption:A6.4}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A6.6">A6.6</a> {{assumption:A6.6}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A6.7">A6.7</a> {{assumption:A6.7}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A6.8">A6.8</a> {{assumption:A6.8}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A6.11">A6.11</a> {{assumption:A6.11}}</p>
+  <ul>
+    <li>MIT 8.01 <em>Physics I: Classical Mechanics</em>, Fall 1999, Walter Lewin, Lecture 19, "Rotating Rigid Bodies - Moment of Inertia - Parallel Axis and Perpendicular Axis Theorem - Rotational Kinetic Energy - Fly Wheels - Neutron Stars - Pulsars": the moment of inertia and the parallel-axis theorem.</li>
+    <li>MIT 8.01 Fall 1999 (Lewin), Lecture 20, "Angular Momentum - Torques - Conservation of Angular Momentum - Spinning Neutron Stars - Stellar Collapse", and Lecture 21, "Torques - Oscillating Bodies - Hoops": torque, τ = I α, and angular momentum kept.</li>
+    <li>MIT 8.01 Fall 1999 (Lewin), Lecture 3, "Vectors - Dot Products - Cross Products - 3D Kinematics": the cross product.</li>
+  </ul>
+</section>
+</main>
+</div>

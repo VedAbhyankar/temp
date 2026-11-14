@@ -1,0 +1,7 @@
+Retrieved 2026-10-12 with curl through the agent proxy, from
+https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt (HTTP 200, 761906 bytes).
+sha256 1585a5eea86c5e17e90307c7e6e786d060049c4039e392a261ff6db977df9859
+NUBASE 2020: F. G. Kondev, M. Wang, W. J. Huang, S. Naimi and G. Audi, Chinese Physics C 45,
+030001 (2021), doi:10.1088/1674-1137/abddae (DOI confirmed by Crossref, 2026-10-12).
+Read by simulation/datasets/alpha_decay.py. The 238U half-life is printed 4.463 Gy +- 0.003 Gy
+here (the brief's 4.468e9 y is not this edition's figure).

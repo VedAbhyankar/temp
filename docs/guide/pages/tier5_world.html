@@ -1,0 +1,174 @@
+<title>The World's Error</title>
+<style>
+{{style}}
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 5, re-opened · two runs, one range: what a World under gravitation declares</p>
+  <h1>The World's Error</h1>
+  <p class="lede">Under gravitation the World steps one run from the middle of every range, and the inputs' true values make another. This page derives how far apart the two can be, part by part: the first order and the second along the inputs, a remainder bounded over every place the run can be in, and every rounding, carried in a box that turns with the orbit. Each part is checked against runs in 50-digit arithmetic. The one part that stays an estimate, the truncation, is shown where it falls short.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. The drawings were worked out by the engine as the page was made. <a href="index.html">Every guide</a> · <a href="tier5_calculus.html">Slopes without steps</a> · <a href="tier5_earth.html">The Earth's pull</a>.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#runs"><span>1</span>Two runs</a></li>
+    <li><a href="#shears"><span>2</span>An integrator as shears</a></li>
+    <li><a href="#first"><span>3</span>The first order</a></li>
+    <li><a href="#second"><span>4</span>The second order, and the corners</a></li>
+    <li><a href="#remainder"><span>5</span>The remainder, over a box</a></li>
+    <li><a href="#rounding"><span>6</span>Every rounding counted</a></li>
+    <li><a href="#wrapping"><span>7</span>A box that turns with the orbit</a></li>
+    <li><a href="#truncation"><span>8</span>The truncation, estimated</a></li>
+    <li><a href="#sources"><span>9</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="runs">
+  <h2><span class="sec">§1</span>Two runs</h2>
+  <p>A 1 kg body circles 10¹² kg at 10 m. Its speed, √(G<var>M</var>/<var>r</var>), and its period, 2π √(<var>r</var>³/G<var>M</var>), are worked from G, and carry G's range: three standard uncertainties, 67 parts per million <a class="aid" href="correctness.html#assumption-A5.2">A5.2</a>. The step is a two-hundredth of the period, and carries it too.</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier0_kinematics_scalar.quantity import *
+>>> from engine.tier1_vectors.vector import Vector2
+>>> from engine.tier2_dynamics.particle import Particle
+>>> from engine.tier2_dynamics.units import KILOGRAM
+>>> from engine.tier5_gravitation import gravity, integrators, sensitivity
+>>> from engine.tier5_gravitation.units import G
+>>> mass, r, origin = decimal("1e12", KILOGRAM), decimal("10", METRE), Vector2(0.0 * METRE, 0.0 * METRE)
+>>> speed, period = gravity.circular_speed(mass, r), gravity.period(mass, r)
+>>> dt = period * (1.0 / 200)
+>>> print(speed, period, dt, sep="\n")
+{{/session}}</code></pre></div></div>
+  <p>The World steps one run, the <em>nominal run</em>, from the middle of every range. The true G, the true speed and the true step lie somewhere in their ranges, and the same integrator, stepping from them in exact arithmetic, makes another run. A body's range must hold that run. The World seeds every input whose range is wider than 2⁻⁴⁰ of it: here the start's speed, G and the step.</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> moon = Particle(x=Vector2(r, 0.0 * METRE), v=Vector2(0.0 * METRE_PER_SECOND, speed), mass=decimal("1", KILOGRAM))
+>>> world = integrators.World([moon], integrators.fixed_masses([(mass, origin)]), "velocity verlet")
+>>> [made.kind for _, made in world.sensitivity.inputs]
+>>> [str(number) for number in world.seeded(dt)]
+>>> for _ in range(200): world.step(dt)
+>>> print(moon.x[0], moon.x[1], sep="\n")
+{{/session}}</code></pre></div></div>
+  <p class="note">After one orbit the closed-form circle is back at (10, 0) m. The nominal run is 2.07 cm behind it on <var>y</var>, and the declared range on <var>y</var>, ± 4.6 cm, holds it. The sections below take that range apart.</p>
+</section>
+
+<section id="shears">
+  <h2><span class="sec">§2</span>An integrator as shears</h2>
+  <p>Each integrator is a sequence of two moves on the state (<var>x</var>, <var>v</var>). A <em>kick</em> is <var>v</var> ← <var>v</var> + <var>c</var> <var>h</var> a(<var>x</var>); a <em>drift</em> is <var>x</var> ← <var>x</var> + <var>c</var> <var>h</var> <var>v</var>. Velocity Verlet is a half kick with the places at the step's start, a whole drift, and a half kick with the new places:</p>
+  {{code:engine/tier5_gravitation/sensitivity.py:PROGRAMS}}
+  <p>A drift is linear in the state, so it moves every deviation exactly: a deviation's place gains <var>c</var> <var>h</var> times its velocity. Every error the World must bound is made at a kick, where the pull a(<var>x</var>) is taken at a place the true run does not share.</p>
+</section>
+
+<section id="first">
+  <h2><span class="sec">§3</span>The first order</h2>
+  <p>Write each seeded input as its middle plus <var>e</var>ᵢ times its radius <var>r</var>ᵢ, with |<var>e</var>ᵢ| ≤ 1. The true run's deviation from the nominal run, after any number of steps, is then</p>
+  <p class="formula"><var>d</var> = Σᵢ <var>u</var>ᵢ <var>e</var>ᵢ + ½ Σᵢⱼ <var>w</var>ᵢⱼ <var>e</var>ᵢ <var>e</var>ⱼ + <var>r</var></p>
+  <p>a first-order column <var>u</var>ᵢ for each input, a second-order column <var>w</var>ᵢⱼ for each pair, and a rest <var>r</var>. At a kick, <var>u</var>ᵢ's velocity gains <var>c</var> <var>h</var> (A <var>u</var>ᵢ + B <var>r</var>ᵢ), with A = ∂a/∂<var>x</var> and B = ∂a/∂<var>p</var> the pull's slopes, each by one dual number <a class="aid" href="correctness.html#assumption-A5.18">A5.18</a>. The columns are the variational equation of the integrator's own map. An input with a narrower range, a decimal's gap, is left to each step's rounding <a class="aid" href="correctness.html#assumption-A5.23">A5.23</a>:</p>
+  {{code:engine/tier5_gravitation/sensitivity.py:significant}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> sensitivity.significant(G), sensitivity.significant(decimal("2.58", METRE_PER_SECOND))
+>>> carried = world.sensitivity
+>>> parts = (("first order F", carried.first_order()), ("second order Q", carried.second_order()), ("rest R", carried.rest.hull()))
+>>> for name, part in parts: print(f"{name:>15}: on x {part[0]:.3g} m, on y {part[1]:.3g} m")
+{{/session}}</code></pre></div></div>
+  <p class="note">The first order is 2.54 cm along the track and 0.05 mm across it: the ranges of G, the speed and the step move where on the circle the body is after one orbit, and barely how far out.</p>
+</section>
+
+<section id="second">
+  <h2><span class="sec">§4</span>The second order, and the corners</h2>
+  <p>The second-order column along a pair of inputs gains <var>c</var> <var>h</var> (A <var>w</var>ᵢⱼ + Kᵢⱼ) at a kick, with Kᵢⱼ the pull's second derivative along the two inputs' directions, taken by two nested dual numbers, each seed tagged so that the two never mix <a class="aid" href="correctness.html#assumption-A5.24">A5.24</a>:</p>
+  {{code:engine/tier5_gravitation/slopes.py:curvature}}
+  <p>The check is a run from each corner of the inputs' ranges, G, the speed and the step each at one end, worked in 50-digit decimal arithmetic, which stands in for exact arithmetic. Each corner run, less the nominal run, must lie inside the declared F + Q + R at every step. The farthest one rides the edge:</p>
+  {{svg:world_corners}}
+  <p class="note">Shaded: the declared first order, second order and rest across the track. Pink: the eight corner runs. Along G alone, half the sum of the runs at G's two ends is the second-order column's half to 1 part in 10⁸ (<code>tests/test_tier5_world_error.py</code>).</p>
+</section>
+
+<section id="remainder">
+  <h2><span class="sec">§5</span>The remainder, over a box</h2>
+  <p>What no column holds is the kick's remainder. It is bounded on each velocity by |<var>c</var> <var>h</var>| (E + X + P), each part worked on a <em>box</em>: the nominal places widened on each axis by F + Q + R, which holds every place the true run can be in, with every parameter over its range.</p>
+  <ul>
+    <li>E, the third order: Kᵢⱼ worked over the box, its radius how far the second derivative anywhere there can be from the middle used.</li>
+    <li>X, the slopes' spread: the second order and the rest move with the slope A(ξ) at some place ξ of the box, where the columns used A. By the mean value theorem, |A(ξ) − A| ≤ Σₖ Hₖ |ξₖ − <var>x̂</var>ₖ|, Hₖ the size of the Hessian over the box. X is that spread times Q + R.</li>
+    <li>P, the slopes' own rounding: their radii times F.</li>
+  </ul>
+  {{code:engine/tier5_gravitation/sensitivity.py:_Pull.spread}}
+  <p>The spread can also be taken by working the slopes over the whole box in interval arithmetic. That costs less, 6 evaluations of the pull for three bodies in a plane where the Hessian takes 21, and overstates the spread: the same place enters the formula several times, and each entry widens the result. Two and a half orbits in, at (−10, 0) m, one entry is overstated eightfold. The rest, fed by X, widens the box, which widens the spread: the World's first version of this bound let the rest feed itself until it reached 10.9 m in three orbits. Now the World takes the Hessian's bound where X leads the remainder and keeps the smaller of the two:</p>
+  {{svg:world_rest_growth}}
+  <p class="note">Log scale. For two orbits the rest is fed by the third order, E; in the third it feeds itself through X, about twentyfold an orbit. The bound stays proven, and over more orbits at ranges as wide as G's it grows loose. Where the box reaches a place with no slope, a body's centre or a kink of the taxicab metric, the remainder is estimated from the slopes at the nominal places, and the World counts the step in <code>Sensitivity.estimated</code>.</p>
+</section>
+
+<section id="rounding">
+  <h2><span class="sec">§6</span>Every rounding counted</h2>
+  <p>Two arithmetics round <a class="aid" href="correctness.html#assumption-A5.25">A5.25</a>. The nominal step is worked in interval arithmetic from its point state, so the radius of its result, ρ, holds every rounding of the step. Its places are stored rounded, within ρ of the exact ones, so Verlet's second kick takes its slopes over the places widened by ρ. The World's own float arithmetic on the columns rounds too: a float sum of <var>N</var> terms lies within γ<sub><var>N</var></sub> of the sum of its terms' sizes.</p>
+  {{code:engine/tier5_gravitation/enclosure.py:gamma}}
+  <p>With G taken as its middle and exact, a start of 2.5 m/s and a step of 0.125 s, nothing is seeded: the first and second order are zero, and the rest holds the rounding alone. Against a 50-digit run of the same steps:</p>
+  {{svg:world_rounding}}
+  <p class="note">The rounding is 1.2 × 10⁻¹³ after 200 steps, and the bound 3.3 × 10⁻¹², about thirty times as wide.</p>
+</section>
+
+<section id="wrapping">
+  <h2><span class="sec">§7</span>A box that turns with the orbit</h2>
+  <p>Each step adds fresh deviations to the rest, and the step's Jacobian J carries the rest on. A box square to the axes cannot follow a turn: a square turned by an angle <var>t</var> needs a box cos <var>t</var> + sin <var>t</var> times as wide to hold it. A turn in <var>N</var> steps then grows the box by (cos 2π/<var>N</var> + sin 2π/<var>N</var>)<sup><var>N</var></sup>, which tends to e<sup>2π</sup> = 535 as the steps grow fine: the <em>wrapping effect</em>. The World holds the rest in a parallelepiped whose columns turn with the motion, made orthonormal again each step, Lohner's QR method:</p>
+  {{svg:world_wrapping}}
+  {{code:engine/tier5_gravitation/enclosure.py:Enclosure.advance}}
+  <p class="note">The new widths are |Q⁻¹ D J C| <var>w</var> + |Q⁻¹ D| <var>f</var>, Q the new basis, D a power of two for each number so that metres and metres per second weigh alike, <var>f</var> the fresh deviations. Q is orthonormal to rounding; while ‖QᵀQ − I‖ ≤ ε &lt; ½ the World adds ε/(1 − ε) for Q⁻¹'s distance from Qᵀ. After each block of eight steps the columns, each times its width, are frozen and moved by J exactly from then on.</p>
+</section>
+
+<section id="truncation">
+  <h2><span class="sec">§8</span>The truncation, estimated</h2>
+  <p>Beside the proven parts the World declares the integrator's truncation, which it estimates <a class="aid" href="correctness.html#assumption-A5.6">A5.6</a>. It carries two shadows from the same start, stepped at half and at a quarter of the step. Richardson's table takes the error's first two powers of the step out of the three runs: <var>h</var><sup><var>p</var></sup> and <var>h</var><sup><var>q</var></sup>, 1 and 2 for either Euler, 2 and 4 for Verlet. Its estimate of the run's error goes on each axis, and the length of its second column, the term a two-run estimate leaves out, goes on every axis as the margin for the rest.</p>
+  {{code:engine/tier5_gravitation/integrators.py:World._declared}}
+  <p>Take G as its middle, exact, so that nothing is seeded and the range is the estimate and the rounding alone, and step the circle at a hundred steps an orbit:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> import math
+>>> exact_G, gm = Quantity(G.value, G.dimension), G.value * 1e12
+>>> def pull(masses, places, given=None): return [gravity.acceleration(mass, origin, x, exact_G) for x in places]
+>>> law = integrators.Law(pull, lambda masses, places: None, uniform=False)
+>>> twin = Particle(x=Vector2(r, 0.0 * METRE), v=Vector2(0.0 * METRE_PER_SECOND, Quantity(math.sqrt(gm / 10), METRE_PER_SECOND)), mass=decimal("1", KILOGRAM))
+>>> exact_world = integrators.World([twin], law, "velocity verlet")
+>>> h = Quantity(2 * math.pi * math.sqrt(1000 / gm) / 100, SECOND)
+>>> for _ in range(100): exact_world.step(h)
+>>> circle_y = 10 * math.sin(math.sqrt(gm / 1000) * 100 * h.value)
+>>> print(f"the run is {abs(twin.x[1].value - circle_y):.6f} m from the circle; declared {twin.x[1].radius:.6f} m")
+{{/session}}</code></pre></div></div>
+  <p>The hardest case is forward Euler's first step. The pull at the start points along −x, so across the track, on y, one step of <var>h</var> and two of <var>h</var>/2 both reach <var>y</var> = <var>v h</var>. A two-run estimate declares nothing on y, while the circle lies <var>r</var>(θ − sin θ) = 4.13 × 10⁻⁴ m short of the run. The run at <var>h</var>/4 sees it:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> first = Particle(x=Vector2(r, 0.0 * METRE), v=Vector2(0.0 * METRE_PER_SECOND, Quantity(math.sqrt(gm / 10), METRE_PER_SECOND)), mass=decimal("1", KILOGRAM))
+>>> euler_world = integrators.World([first], law, "explicit euler")
+>>> euler_world.step(h)
+>>> theta = math.sqrt(gm / 1000) * h.value
+>>> print(f"the run is {abs(first.x[1].value - 10 * math.sin(theta)):.3e} m from the circle on y; declared {first.x[1].radius:.3e} m")
+{{/session}}</code></pre></div></div>
+  <p class="note">The two-run estimate, (<var>a</var> − <var>b</var>) 2<sup><var>p</var></sup>/(2<sup><var>p</var></sup> − 1) axis by axis, fell 3 × 10⁻⁵ m short of Verlet's miss here, 4 parts in 10⁴, and declared nothing on y at Euler's first step; the table holds both (Tier 5's re-opening 12). It is an estimate: once forward Euler's run has left the orbit, its error as large as the orbit, its range may miss, on a coarsely stepped ellipse or on the circle after enough turns (A5.6). A proven truncation, each step's local error bounded over the box by its Taylor remainder, is the open step.</p>
+  <p>The table reads a series in powers of <var>h</var>, and a power series converges only inside a disc. Its radius ρ is the time, real or complex, to the nearest collision of the body with the mass that pulls it; on every Kepler ellipse ρ ≥ 0.7591/κ, κ the pull rate, the larger of √(|J|<sub>F</sub>/2) and |J v|/|a|, proven by 70 795 boxes of outward-rounded interval arithmetic, less near-radial orbits a moment from their collision, which the World flags with unbound ones, their runs going on <a class="aid" href="correctness.html#assumption-A5.32">A5.32</a>. Before each step the World reads the step's turn <var>h</var> κ and allows it only strictly under 0.379, 0.00055 under half the proven bound; each step carries its own flag, and the Laws table reads its verdicts as resting on untrusted ranges from the first. A body 0.5 m from the mass at periapsis of an ellipse of eccentricity 0.95, stepped 200 times a period under Verlet, turns 3.92 rad in its first step, 2.9 radii: every shadow fails with the run, and the share of the third column stays under ½ while the range misses at step 196. The turn flags the first step:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> rp = 0.5
+>>> close = Particle(x=Vector2(Quantity(rp, METRE), 0.0 * METRE), v=Vector2(0.0 * METRE_PER_SECOND, Quantity(math.sqrt(gm * 1.95 / rp), METRE_PER_SECOND)), mass=decimal("1", KILOGRAM))
+>>> passing = integrators.World([close], law, "velocity verlet")
+>>> passing.step(Quantity(2 * math.pi * math.sqrt(1000 / gm) / 200, SECOND))
+>>> print(f"turn {passing.turn:.2f} against {integrators.TURN_LIMIT}; flagged at step {passing.estimate_left} by the {passing.left_by}")
+{{/session}}</code></pre></div></div>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§9</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A5.23">A5.23</a>{{assumption:A5.23}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A5.24">A5.24</a>{{assumption:A5.24}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A5.25">A5.25</a>{{assumption:A5.25}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A5.26">A5.26</a>{{assumption:A5.26}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A5.6">A5.6</a>{{assumption:A5.6}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A5.32">A5.32</a>{{assumption:A5.32}}</p>
+  <ul>
+    <li>E. Hairer, S. P. Nørsett and G. Wanner, <em>Solving Ordinary Differential Equations I</em>, 2nd ed. (Springer, 1993), Section I.14: the variational equation.</li>
+    <li>R. J. Lohner, "Enclosing the solutions of ordinary initial and boundary value problems", in E. Kaucher, U. Kulisch and C. Ullrich (eds.), <em>Computer Arithmetic</em> (Teubner, 1987), 255–286: the QR method and the wrapping effect.</li>
+    <li>R. E. Moore, R. B. Kearfott and M. J. Cloud, <em>Introduction to Interval Analysis</em> (SIAM, 2009), Section 6.4: the mean value form.</li>
+    <li>N. J. Higham, <em>Accuracy and Stability of Numerical Algorithms</em>, 2nd ed. (SIAM, 2002), Chapter 3, Lemma 3.1: γ<sub><var>n</var></sub>.</li>
+    <li>A. Griewank and A. Walther, <em>Evaluating Derivatives</em>, 2nd ed. (SIAM, 2008), Chapter 3: forward differentiation by dual numbers.</li>
+    <li>MIT 18.03 Spring 2010 (Mattuck), Lecture 2: Euler's method and its error, the integrators' starting point.</li>
+    <li>J. M. A. Danby, <em>Fundamentals of Celestial Mechanics</em>, 2nd ed. (Willmann-Bell, 1988), Section 6.6: Kepler's equation and its solution in series.</li>
+  </ul>
+</section>
+</main>
+</div>

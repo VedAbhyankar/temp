@@ -1,0 +1,646 @@
+<title>The Yee Grid and Its Step</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap");
+
+/* Layout: a reference column (prose held near 65 characters, code and instruments wider)
+   beside a sticky contents rail on wide screens; instruments are framed panels in the
+   column; blue always means a range the engine computed, pink the exact value. */
+:root {
+  --paper: #f1f4f6;
+  --sheet: #fbfcfd;
+  --ink: #132130;
+  --ink-2: #44566a;
+  --ink-3: #66788a;
+  --rule: #d4dde5;
+  --rule-strong: #b3c0cc;
+  --range: #1d5fc8;
+  --truth: #c2185b;
+  --pass: #17734a;
+  --refuse: #8a5a00;
+  --fail: #b3261e;
+  --code-bg: #edf2f5;
+  --t-k: #6b33a6;
+  --t-s: #18683f;
+  --t-d: #5a6b7c;
+  --t-c: #5f7183;
+  --t-n: #9c420c;
+  --t-f: #1a56b5;
+  --t-b: #0d6577;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "STIX Two Text", "Cambria", "Georgia", "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", "Menlo", "Consolas", monospace;
+  --measure: 65ch;
+  --wide: 58rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e151c;
+    --sheet: #141e27;
+    --ink: #dbe5ee;
+    --ink-2: #a9b8c6;
+    --ink-3: #8597a9;
+    --rule: #263544;
+    --rule-strong: #3a4b5d;
+    --range: #5b8fe8;
+    --truth: #e25d8e;
+    --pass: #5cc98c;
+    --refuse: #e0b04f;
+    --fail: #ff7a6e;
+    --code-bg: #101920;
+    --t-k: #c39af0;
+    --t-s: #8fd3a8;
+    --t-d: #8597a9;
+    --t-c: #8597a9;
+    --t-n: #f0a46c;
+    --t-f: #8db3f3;
+    --t-b: #6cc6d8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e151c;
+  --sheet: #141e27;
+  --ink: #dbe5ee;
+  --ink-2: #a9b8c6;
+  --ink-3: #8597a9;
+  --rule: #263544;
+  --rule-strong: #3a4b5d;
+  --range: #5b8fe8;
+  --truth: #e25d8e;
+  --pass: #5cc98c;
+  --refuse: #e0b04f;
+  --fail: #ff7a6e;
+  --code-bg: #101920;
+  --t-k: #c39af0;
+  --t-s: #8fd3a8;
+  --t-d: #8597a9;
+  --t-c: #8597a9;
+  --t-n: #f0a46c;
+  --t-f: #8db3f3;
+  --t-b: #6cc6d8;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1.5rem; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+.page {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding-inline: max(16px, 3vw);
+  padding-block: 2.5rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+}
+main { min-width: 0; }
+@media (min-width: 1120px) {
+  .page { grid-template-columns: 13.5rem minmax(0, 1fr); column-gap: 3.5rem; }
+  .masthead { grid-column: 1 / -1; }
+  nav.contents {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+    align-self: start;
+    max-height: calc(100vh - 3rem);
+    overflow: auto;
+  }
+}
+
+/* type */
+h1, h2 { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 6vw, 4.1rem); line-height: 1.02; margin: 0.4rem 0 1.2rem; font-variation-settings: "opsz" 96; }
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.1rem); line-height: 1.15; margin: 0 0 1rem; display: flex; gap: 0.7rem; align-items: baseline; }
+h2 .sec { font-family: var(--font-mono); font-weight: 500; font-size: 0.55em; color: var(--range); letter-spacing: 0; }
+h3 { font-family: var(--font-body); font-weight: 600; font-size: 1.22rem; margin: 2.2rem 0 0.6rem; text-wrap: balance; }
+p, ul, ol, .formula, dl.terms { max-width: var(--measure); }
+p { margin: 0 0 1rem; }
+a { color: var(--range); text-underline-offset: 0.18em; }
+code, samp, kbd { font-family: var(--font-mono); font-size: 0.86em; }
+p code, li code, td code, dd code { background: var(--code-bg); padding: 0.05em 0.3em; border-radius: 3px; }
+p code, li code, dd code { overflow-wrap: anywhere; }
+var { font-style: italic; }
+sub, sup { line-height: 0; }
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin: 0;
+  max-width: none;
+}
+.lede { font-size: 1.24rem; line-height: 1.55; color: var(--ink); max-width: 62ch; }
+.muted { color: var(--ink-2); }
+:focus-visible { outline: 2px solid var(--range); outline-offset: 2px; border-radius: 2px; }
+
+/* the masthead */
+.masthead { display: grid; gap: 1.5rem; }
+.hero-figure {
+  display: grid;
+  gap: 0.9rem;
+  max-width: var(--wide);
+  border-top: 2px solid var(--ink);
+  padding-top: 1.1rem;
+}
+.hero-figure .session { font-size: 0.95rem; }
+.promises { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; max-width: var(--wide); }
+.promise { border: 1px solid var(--rule-strong); background: var(--sheet); border-radius: 6px; padding: 1rem 1.15rem 1.1rem; min-width: 0; }
+.promise h2 { font-size: 1.25rem; margin: 0 0 0.5rem; display: block; }
+.promise p { margin: 0; font-size: 1rem; color: var(--ink-2); }
+.promise .aid { margin-right: 0.4rem; }
+
+/* contents */
+nav.contents { font-family: var(--font-mono); font-size: 0.8rem; min-width: 0; }
+nav.contents p { margin: 0 0 0.6rem; color: var(--ink-2); letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.72rem; }
+nav.contents ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+nav.contents a { display: grid; grid-template-columns: 2.4ch 1fr; gap: 0.6rem; color: var(--ink-2); text-decoration: none; padding: 0.2rem 0.3rem; border-radius: 3px; }
+nav.contents a:hover { color: var(--ink); background: var(--code-bg); }
+nav.contents a span { color: var(--range); }
+@media (max-width: 1119px) {
+  nav.contents { border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 1rem; background: var(--sheet); }
+  nav.contents ol { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+}
+
+/* sections */
+main > section { padding-block: 2.6rem 0.5rem; border-top: 1px solid var(--rule); margin-top: 1.4rem; }
+main > section:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.formula {
+  font-family: var(--font-body);
+  font-size: 1.12rem;
+  background: var(--sheet);
+  border-left: 3px solid var(--range);
+  padding: 0.55rem 1rem;
+  margin: 0 0 1rem;
+  overflow-x: auto;
+}
+.formula + .formula { margin-top: -0.6rem; }
+dl.terms { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.35rem 1rem; margin: 0 0 1rem; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; }
+.aid {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--range);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0.02rem 0.32rem;
+  white-space: nowrap;
+}
+a.aid { text-decoration: none; }
+
+/* code cut from the source */
+figure.code { margin: 1.1rem 0 1.4rem; max-width: var(--wide); border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg); min-width: 0; }
+figure.code figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  padding: 0.45rem 0.85rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+.code-name { font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.code-where { color: var(--ink-3); overflow-wrap: anywhere; }
+.code-scroll, .session-scroll { overflow-x: auto; }
+pre { margin: 0; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.55; tab-size: 4; }
+figure.code pre { padding: 0.7rem 0.9rem 0.8rem 0.4rem; }
+.ln::before {
+  content: attr(data-n);
+  display: inline-block;
+  width: 4ch;
+  margin-right: 1.4ch;
+  text-align: right;
+  color: var(--ink-3);
+  opacity: 0.75;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.t-k { color: var(--t-k); }
+.t-s { color: var(--t-s); }
+.t-d { color: var(--t-d); font-style: italic; }
+.t-c { color: var(--t-c); font-style: italic; }
+.t-n { color: var(--t-n); }
+.t-f { color: var(--t-f); font-weight: 500; }
+.t-b { color: var(--t-b); }
+
+/* an interpreter transcript, run as the page was built */
+.session {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink);
+  border-radius: 0 6px 6px 0;
+  margin: 1rem 0 1.3rem;
+  max-width: var(--wide);
+  min-width: 0;
+}
+.session pre { padding: 0.75rem 1rem; font-size: 0.82rem; }
+.session .in { color: var(--ink); }
+.session .out { color: var(--ink-2); display: inline-block; padding-left: 2ch; }
+.session .out.err { color: var(--refuse); }
+.session-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding: 0.4rem 1rem 0;
+}
+
+/* tables */
+.table-scroll { overflow-x: auto; max-width: var(--wide); margin: 1rem 0 1.4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--rule); }
+thead th { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); background: var(--code-bg); }
+tbody tr:last-child > * { border-bottom: 0; }
+td samp, td code { white-space: nowrap; }
+td.refused { color: var(--refuse); font-family: var(--font-mono); font-size: 0.85em; }
+table.assumptions { min-width: 52rem; }
+table.assumptions td p { margin: 0.2rem 0 0; color: var(--ink-2); font-size: 0.93rem; }
+table.assumptions tr.group th { background: var(--paper); font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; }
+table.assumptions .count { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-3); margin-left: 0.4rem; }
+ul.names { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+ul.names code { font-size: 0.74rem; white-space: normal; overflow-wrap: anywhere; background: none; padding: 0; color: var(--ink-2); }
+tr:target { background: color-mix(in srgb, var(--range) 10%, transparent); }
+
+/* instruments */
+.instrument {
+  margin: 1.6rem 0 2rem;
+  max-width: var(--wide);
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--sheet);
+  min-width: 0;
+}
+.instrument > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.8rem;
+  padding: 0.7rem 1.1rem;
+  border-bottom: 1px solid var(--rule);
+}
+.instrument > header h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; }
+.instrument > header .tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--range);
+}
+.instrument > header p { margin: 0; flex: 0 0 100%; max-width: none; font-size: 0.95rem; color: var(--ink-2); }
+.instrument .body { padding: 1rem 1.1rem 1.2rem; display: grid; gap: 1rem; min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 0.8rem 1rem; align-items: end; }
+.controls label { display: grid; gap: 0.3rem; font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-2); min-width: 0; }
+.controls label.grow { flex: 1 1 18rem; }
+input, select, button { font-family: var(--font-mono); font-size: 0.95rem; color: var(--ink); }
+input[type="text"], input[type="number"], select {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.45rem 0.6rem;
+  min-width: 0;
+  width: 100%;
+}
+input.short { width: 9.5rem; }
+button {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.42rem 0.75rem;
+  cursor: pointer;
+}
+button:hover { border-color: var(--range); }
+button.primary { background: var(--range); border-color: var(--range); color: var(--sheet); font-weight: 500; }
+input[type="range"] { width: 100%; accent-color: var(--range); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip { font-size: 0.78rem; padding: 0.22rem 0.55rem; border-radius: 999px; }
+.readout { font-family: var(--font-mono); font-size: 0.86rem; font-variant-numeric: tabular-nums; min-width: 0; }
+.readout dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.3rem 1rem; margin: 0; }
+.readout dt { color: var(--ink-2); }
+.readout dd { margin: 0; overflow-wrap: anywhere; }
+.big-result { font-family: var(--font-mono); font-size: 1.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.verdict { font-family: var(--font-mono); font-weight: 500; }
+.verdict.ok { color: var(--pass); }
+.verdict.no { color: var(--fail); }
+.verdict.refused { color: var(--refuse); }
+.refusal { font-family: var(--font-mono); font-size: 0.9rem; color: var(--refuse); overflow-wrap: anywhere; }
+.refusal b { font-weight: 600; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
+.grid-2 > * { min-width: 0; }
+.pane { border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 0.9rem; background: var(--paper); min-width: 0; }
+.pane h4 { margin: 0 0 0.6rem; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.stack { display: grid; gap: 1rem; min-width: 0; }
+.stack > * { min-width: 0; }
+.inst-table { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; }
+.inst-table table { font-family: var(--font-mono); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.inst-table th, .inst-table td { padding: 0.35rem 0.6rem; white-space: nowrap; }
+.inst-table thead th { text-transform: none; letter-spacing: 0; font-size: 0.74rem; }
+.note { font-size: 0.92rem; color: var(--ink-2); margin: 0; }
+
+/* the range strip and the charts */
+.strip svg, .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart { min-width: 0; position: relative; }
+.axis { stroke: var(--ink-3); stroke-width: 1; }
+.grid { stroke: var(--rule); stroke-width: 1; }
+.band { fill: color-mix(in srgb, var(--range) 16%, transparent); stroke: var(--range); stroke-width: 1.5; }
+.window-band { fill: color-mix(in srgb, var(--range) 13%, transparent); }
+.value-tick { stroke: var(--ink); stroke-width: 2; }
+.truth-tick { stroke: var(--truth); stroke-width: 2.5; stroke-linecap: round; }
+.truth-dot { fill: var(--truth); stroke: var(--sheet); stroke-width: 2; }
+.truth-line { fill: none; stroke: var(--truth); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.range-line { fill: none; stroke: var(--range); stroke-width: 2; stroke-linejoin: round; }
+.range-dot { fill: var(--range); stroke: var(--sheet); stroke-width: 2; }
+.error-bar { stroke: var(--range); stroke-width: 2; stroke-linecap: round; }
+.ground { stroke: var(--ink-2); stroke-width: 1.5; }
+.crosshair { stroke: var(--ink-3); stroke-width: 1; }
+svg text { fill: var(--ink-2); font-family: var(--font-mono); font-size: 11px; }
+svg text.label-strong { fill: var(--ink); font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.key { display: inline-block; width: 1.2rem; height: 0; border-top: 2.5px solid; }
+.key.range { border-color: var(--range); }
+.key.truth { border-color: var(--truth); }
+.key.wash { height: 0.7rem; border: 0; background: color-mix(in srgb, var(--range) 22%, transparent); }
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.35rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tooltip b { color: var(--ink); font-weight: 500; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.charts > figure { margin: 0; min-width: 0; }
+.charts figcaption { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-2); margin-bottom: 0.3rem; }
+
+footer.colophon { border-top: 2px solid var(--ink); margin-top: 3rem; padding-top: 1.2rem; }
+footer.colophon li { margin-bottom: 0.4rem; }
+
+@media (max-width: 560px) {
+  body { font-size: 1.06rem; }
+  .readout dl, dl.terms { grid-template-columns: minmax(0, 1fr); }
+  .readout dd { margin-bottom: 0.35rem; }
+  input.short { width: 100%; }
+  .controls label { flex: 1 1 8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 11c · E and c B half a cell and half a step apart, the Courant condition, the grid's dispersion, and Gauss's law kept by the stencil</p>
+  <h1>The Yee Grid and Its Step</h1>
+  <p class="lede">A pulse of E released on a line splits into two halves that run at c, one cell a step when the step is c ds, and a plane's grid refuses a step a hair longer than ds / (c √2). Tier 11c gets both facts from one scheme: E and c B held at staggered places, each moved half a step by the other's curl. This page shows the scheme, derives the condition on its step from the waves it carries, reads the error of its phase speed as a proven range, and shows why Gauss's law needs no check on it.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. <a href="index.html">Every guide</a> · <a href="correctness.html">Dimensions and error ranges</a>.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#stagger"><span>1</span>Two fields, half a step apart</a></li>
+    <li><a href="#exact"><span>2</span>One cell a step, exactly</a></li>
+    <li><a href="#courant"><span>3</span>The Courant condition</a></li>
+    <li><a href="#dispersion"><span>4</span>What the grid does to a wave</a></li>
+    <li><a href="#gauss"><span>5</span>Gauss's law, kept by the stencil</a></li>
+    <li><a href="#sources"><span>6</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="stagger">
+  <h2><span class="sec">§1</span>Two fields, half a step apart</h2>
+  <p>In empty space Faraday's law reads curl <var>E</var> = −∂<var>B</var>/∂<var>t</var> and Ampère–Maxwell's reads curl <var>B</var> = μ₀ ε₀ ∂<var>E</var>/∂<var>t</var>. Each field's change in time is the other's curl in space. Kane Yee (1966) kept that pairing on the grid itself: on a line, E<sub>y</sub> sits on the nodes and <var>c B</var><sub>z</sub> half-way between them, and <var>c B</var> is taken half a step in time apart from E <a class="aid" href="correctness.html#assumption-A11.35">A11.35</a>. A curl across one cell then reads two neighbours that straddle the place it is made for, with no averaging. With the Courant number <var>S</var> = <var>c</var> d<var>t</var> / d<var>s</var>, holding <var>c B</var> in the unit of E:</p>
+  <p class="formula"><var>c B</var> ← <var>c B</var> − <var>S</var> curl <var>E</var> &nbsp;&nbsp;&nbsp; <var>E</var> ← <var>E</var> + <var>S</var> curl (<var>c B</var>) − (d<var>t</var> / ε₀) <var>J</var></p>
+  <p>A full step is the two half-steps in turn. <code>half_step</code> refuses to take one law twice in a row, since after a Faraday half-step <var>c B</var> is already half a step ahead of E and the same law would carry it a whole step ahead:</p>
+  <figure class="code"><figcaption><span class="code-name">YeeGrid.half_step</span><span class="code-where">engine/tier11c_fields_that_move/yee.py · lines 315–368</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier11c_fields_that_move/yee.py" data-first="315" data-last="368"><span class="ln" data-n="315">    <span class="t-k">def</span> <span class="t-f">half_step</span>(self, law, kicks=<span class="t-k">None</span>):</span>
+<span class="ln" data-n="316">        <span class="t-d">"""One half-step of `law`, "faraday" or "ampere"; the two alternate (A11.35).</span></span>
+<span class="ln" data-n="317"></span>
+<span class="ln" data-n="318"><span class="t-d">        kicks: for "ampere", {(axis, flat index): (dt / eps0) J} in V/m, the current's share</span></span>
+<span class="ln" data-n="319"><span class="t-d">        (A11.33), as current_kicks gives them."""</span></span>
+<span class="ln" data-n="320">        <span class="t-k">if</span> law <span class="t-k">not</span> <span class="t-k">in</span> LAWS:</span>
+<span class="ln" data-n="321">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a half-step follows one of {LAWS}, not {law!r}"</span>)</span>
+<span class="ln" data-n="322">        <span class="t-k">if</span> self.last == law:  <span class="t-c"># A11.35: E and c B are staggered in time, so the laws alternate</span></span>
+<span class="ln" data-n="323">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(</span>
+<span class="ln" data-n="324">                <span class="t-s">f"a half-step of {law} follows a half-step of the other law: E and c B are "</span></span>
+<span class="ln" data-n="325">                <span class="t-s">"staggered by half a step, each moved by the other's curl (A11.35)"</span></span>
+<span class="ln" data-n="326">            )</span>
+<span class="ln" data-n="327">        S = self.courant</span>
+<span class="ln" data-n="328">        source, target = (self.E, self.cB) <span class="t-k">if</span> law == <span class="t-s">"faraday"</span> <span class="t-k">else</span> (self.cB, self.E)</span>
+<span class="ln" data-n="329">        sign = -<span class="t-n">1.0</span> <span class="t-k">if</span> law == <span class="t-s">"faraday"</span> <span class="t-k">else</span> <span class="t-n">1.0</span></span>
+<span class="ln" data-n="330">        switched_on = self.faraday_on <span class="t-k">if</span> law == <span class="t-s">"faraday"</span> <span class="t-k">else</span> self.ampere_on  <span class="t-c"># A11.51</span></span>
+<span class="ln" data-n="331">        e_axes, b_axes = self.held()</span>
+<span class="ln" data-n="332">        largest = self.rounding.largest([self.E[a] <span class="t-k">for</span> a <span class="t-k">in</span> e_axes], [self.cB[a] <span class="t-k">for</span> a <span class="t-k">in</span> b_axes])</span>
+<span class="ln" data-n="333">        kicks = kicks <span class="t-k">or</span> {}</span>
+<span class="ln" data-n="334">        written, olds = <span class="t-n">0</span>, {}</span>
+<span class="ln" data-n="335">        <span class="t-k">if</span> switched_on:</span>
+<span class="ln" data-n="336">            <span class="t-k">for</span> a, terms <span class="t-k">in</span> self._updates[law]:</span>
+<span class="ln" data-n="337">                old = olds[a] = target[a]</span>
+<span class="ln" data-n="338">                <span class="t-k">if</span> <span class="t-b">len</span>(terms) == <span class="t-n">2</span>:</span>
+<span class="ln" data-n="339">                    (f1, s1, _, _, p1, m1), (f2, s2, _, _, p2, m2) = terms</span>
+<span class="ln" data-n="340">                    k1, k2 = sign * S * s1, sign * S * s2</span>
+<span class="ln" data-n="341">                    g1, g2 = source[f1], source[f2]</span>
+<span class="ln" data-n="342">                    new = [x + (k1 * (a - b) + k2 * (c - d))</span>
+<span class="ln" data-n="343">                           <span class="t-k">for</span> x, a, b, c, d <span class="t-k">in</span> <span class="t-b">zip</span>(old, p1(g1), m1(g1), p2(g2), m2(g2))]  <span class="t-c"># fmt: skip</span></span>
+<span class="ln" data-n="344">                <span class="t-k">else</span>:</span>
+<span class="ln" data-n="345">                    f1, s1, _, _, p1, m1 = terms[<span class="t-n">0</span>]</span>
+<span class="ln" data-n="346">                    k1, g1 = sign * S * s1, source[f1]</span>
+<span class="ln" data-n="347">                    new = [x + k1 * (a - b) <span class="t-k">for</span> x, a, b <span class="t-k">in</span> <span class="t-b">zip</span>(old, p1(g1), m1(g1))]</span>
+<span class="ln" data-n="348">                new.append(<span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="349">                target[a] = new</span>
+<span class="ln" data-n="350">                written += self.size</span>
+<span class="ln" data-n="351">        <span class="t-k">if</span> law == <span class="t-s">"ampere"</span>:</span>
+<span class="ln" data-n="352">            self.sourced = self.sourced <span class="t-k">or</span> <span class="t-b">bool</span>(kicks)</span>
+<span class="ln" data-n="353">            <span class="t-k">for</span> (a, index), kick <span class="t-k">in</span> kicks.items():</span>
+<span class="ln" data-n="354">                self.E[a][index] -= kick  <span class="t-c"># A11.33: the current drains E, (dt / eps0) J</span></span>
+<span class="ln" data-n="355">            self.amperes += <span class="t-n">1</span></span>
+<span class="ln" data-n="356">        <span class="t-k">else</span>:</span>
+<span class="ln" data-n="357">            self.faradays += <span class="t-n">1</span></span>
+<span class="ln" data-n="358">        drunk, sizes = [], []</span>
+<span class="ln" data-n="359">        <span class="t-k">for</span> a, index, keep, scale, alpha <span class="t-k">in</span> self._layer[<span class="t-s">"E"</span> <span class="t-k">if</span> law == <span class="t-s">"ampere"</span> <span class="t-k">else</span> <span class="t-s">"B"</span>]:  <span class="t-c"># A11.41</span></span>
+<span class="ln" data-n="360">            previous = olds[a][index] <span class="t-k">if</span> a <span class="t-k">in</span> olds <span class="t-k">else</span> target[a][index]</span>
+<span class="ln" data-n="361">            target[a][index] = now = keep * previous + scale * (target[a][index] - previous)</span>
+<span class="ln" data-n="362">            both = now + previous</span>
+<span class="ln" data-n="363">            drunk.append(alpha * both * both)  <span class="t-c"># A11.39: the loss's fall of the energy</span></span>
+<span class="ln" data-n="364">            sizes.append(alpha * <span class="t-b">abs</span>(both))</span>
+<span class="ln" data-n="365">        <span class="t-k">if</span> drunk:</span>
+<span class="ln" data-n="366">            self.absorbed.append(math.fsum(drunk), math.fsum(sizes), self.alphas[law], drunk)</span>
+<span class="ln" data-n="367">        self.rounding.injected(written, largest, <span class="t-b">tuple</span>(kicks.values()), self.layered)</span>
+<span class="ln" data-n="368">        self.last = law</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">YeeGrid.step</span><span class="code-where">engine/tier11c_fields_that_move/yee.py · lines 381–384</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier11c_fields_that_move/yee.py" data-first="381" data-last="384"><span class="ln" data-n="381">    <span class="t-k">def</span> <span class="t-f">step</span>(self, kicks=<span class="t-k">None</span>):</span>
+<span class="ln" data-n="382">        <span class="t-d">"""A full step: Faraday's half-step, then Ampere-Maxwell's with the current (A11.35)."""</span></span>
+<span class="ln" data-n="383">        self.half_step(<span class="t-s">"faraday"</span>)</span>
+<span class="ln" data-n="384">        self.half_step(<span class="t-s">"ampere"</span>, kicks)</span></code></pre></div></figure>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; import math</span>
+<span class="in">&gt;&gt;&gt; from engine.tier11c_fields_that_move import dispersion</span>
+<span class="in">&gt;&gt;&gt; from engine.tier11c_fields_that_move.yee import CourantError, YeeGrid, courant_limit</span>
+<span class="in">&gt;&gt;&gt; line = YeeGrid((8,), 1.0, 1.0)</span>
+<span class="in">&gt;&gt;&gt; line.half_step("faraday")</span>
+<span class="in">&gt;&gt;&gt; line.half_step("faraday")</span>
+<span class="out err">ValueError: a half-step of faraday follows a half-step of the other law: E and c B are staggered by half a step, each moved by the other's curl (A11.35)</span>
+<span class="in">&gt;&gt;&gt; (line.faradays, line.amperes)</span>
+<span class="out">(1, 0)</span></code></pre></div></div>
+  <p class="note">The second Faraday half-step is refused with the law named, and the count shows one Faraday half-step taken and no Ampère–Maxwell one.</p>
+</section>
+
+<section id="exact">
+  <h2><span class="sec">§2</span>One cell a step, exactly</h2>
+  <p>Take a line at <var>S</var> = 1 and a pulse of E, <var>f</var>(<var>x</var>), released from rest: <code>start_at_rest</code> sets <var>c B</var> half a step back to <var>S</var>/2 times the curl of E, so that each wave is symmetric about <var>t</var> = 0 <a class="aid" href="correctness.html#assumption-A11.38">A11.38</a>. At <var>S</var> = 1 the two half-steps are the discrete form of d'Alembert's solution, E(<var>x</var>, <var>n</var>) = ½ [<var>f</var>(<var>x</var> − <var>n</var> d<var>s</var>) + <var>f</var>(<var>x</var> + <var>n</var> d<var>s</var>)]: half the pulse runs left and half right, one cell a step. The check below paints a Gaussian two cells wide on 40 cells of 1 m (the unit is the grid's own: only <var>S</var> matters), takes 5 steps, and sets each node against d'Alembert's value.</p>
+  <figure class="code"><figcaption><span class="code-name">YeeGrid.start_at_rest</span><span class="code-where">engine/tier11c_fields_that_move/yee.py · lines 432–446</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier11c_fields_that_move/yee.py" data-first="432" data-last="446"><span class="ln" data-n="432">    <span class="t-k">def</span> <span class="t-f">start_at_rest</span>(self):</span>
+<span class="ln" data-n="433">        <span class="t-d">"""Set c B half a step back from the painted E as a field released from rest: c B at</span></span>
+<span class="ln" data-n="434"><span class="t-d">        -dt/2 is S/2 times the curl of E, so the first Faraday half-step carries it to -S/2</span></span>
+<span class="ln" data-n="435"><span class="t-d">        times the curl at +dt/2, symmetric about t = 0. Each plane wave of E then reads</span></span>
+<span class="ln" data-n="436"><span class="t-d">        cos(omega n dt) of its painted value at step n, exactly (A11.38)."""</span></span>
+<span class="ln" data-n="437">        largest = self.largest()</span>
+<span class="ln" data-n="438">        <span class="t-k">for</span> a, terms <span class="t-k">in</span> self._updates[<span class="t-s">"faraday"</span>]:</span>
+<span class="ln" data-n="439">            total = self.cB[a]</span>
+<span class="ln" data-n="440">            <span class="t-k">for</span> f, s, _, _, plus, minus <span class="t-k">in</span> terms:</span>
+<span class="ln" data-n="441">                g, k = self.E[f], <span class="t-n">0.5</span> * self.courant * s</span>
+<span class="ln" data-n="442">                total = [t + k * (p - m) <span class="t-k">for</span> t, p, m <span class="t-k">in</span> <span class="t-b">zip</span>(total, plus(g), minus(g))]</span>
+<span class="ln" data-n="443">            self.cB[a] = total[: self.size] + [<span class="t-n">0.0</span>]</span>
+<span class="ln" data-n="444">        self.rounding.added(</span>
+<span class="ln" data-n="445">            <span class="t-n">3</span> * self.size, _up(gamma(<span class="t-n">6</span>) * _up((<span class="t-n">1.0</span> + <span class="t-n">2.0</span> * self.courant) * largest))</span>
+<span class="ln" data-n="446">        )</span></code></pre></div></figure>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; def f(x): return math.exp(-(((x - 20.0) / 2.0) ** 2))</span>
+<span class="in">&gt;&gt;&gt; pulse = YeeGrid((40,), 1.0, 1.0)</span>
+<span class="in">&gt;&gt;&gt; pulse.paint("E", 1, lambda place: f(place[0]))</span>
+<span class="in">&gt;&gt;&gt; pulse.start_at_rest()</span>
+<span class="in">&gt;&gt;&gt; for _ in range(5): pulse.step()</span>
+<span class="in">&gt;&gt;&gt; [round(pulse.value("E", 1, (i, 0, 0)), 6) for i in (14, 15, 16, 20, 24, 25, 26)]</span>
+<span class="out">[0.3894, 0.5, 0.3894, 0.00193, 0.3894, 0.5, 0.3894]</span>
+<span class="in">&gt;&gt;&gt; [round(0.5 * (f(i - 5.0) + f(i + 5.0)), 6) for i in (14, 15, 16, 20, 24, 25, 26)]</span>
+<span class="out">[0.3894, 0.5, 0.3894, 0.00193, 0.3894, 0.5, 0.3894]</span>
+<span class="in">&gt;&gt;&gt; max(abs(pulse.value("E", 1, (i, 0, 0)) - 0.5 * (f(i - 5.0) + f(i + 5.0))) for i in range(40)) &lt; 1e-15</span>
+<span class="out">True</span></code></pre></div></div>
+  <p class="note">The two halves stand at nodes 15 and 25, five cells from where the pulse began, each at half its height, and every node of the line agrees with d'Alembert's formula to rounding. At <var>S</var> below 1 the same scheme no longer lands on whole cells, and the waves it carries meet the effect of §4.</p>
+</section>
+
+<section id="courant">
+  <h2><span class="sec">§3</span>The Courant condition</h2>
+  <p>Put a plane wave e<sup>i(<var>k</var>·<var>x</var> − ω <var>t</var>)</sup> into the two half-steps. The curl across one cell turns <var>k</var><sub>i</sub> into 2 sin(<var>k</var><sub>i</sub> d<var>s</var> / 2)/d<var>s</var>, and the time difference turns ω into 2 sin(ω d<var>t</var> / 2)/d<var>t</var>. The two laws, taken together, give</p>
+  <p class="formula">sin(ω d<var>t</var> / 2) = <var>S</var> σ, &nbsp;&nbsp; σ² = Σ<sub>i</sub> sin²(<var>k</var><sub>i</sub> d<var>s</var> / 2)</p>
+  <p>the scheme's exact relation, wave by wave (Taflove and Hagness, chapter 4). For ω to be real the sine must stay at most 1. If <var>S</var> σ exceeds 1, ω d<var>t</var> / 2 = π/2 + i arcosh(<var>S</var> σ): the wave's amplitude grows by e<sup>2 arcosh(<var>S</var> σ)</sup> a step, without bound. The shortest wave on a line, <var>k</var> d<var>s</var> = π, has σ = 1, so <var>S</var> ≤ 1. On <var>d</var> axes the wave along the diagonal of a cell has σ² = <var>d</var>, so</p>
+  <p class="formula"><var>S</var> ≤ 1 / √<var>d</var> &nbsp;&nbsp;&nbsp; <a class="aid" href="correctness.html#assumption-A11.36">A11.36</a></p>
+  <p>The engine judges this on the exact value of the float it is given, in integers, and refuses a grid past it. At the limit itself <var>S</var> σ reaches 1 for the diagonal's shortest wave alone: its two roots meet, and that one wave can grow in proportion to the step count, linearly, far slower than any wave past the limit. A smooth field holds almost none of it.</p>
+  <figure class="code"><figcaption><span class="code-name">courant_limit</span><span class="code-where">engine/tier11c_fields_that_move/yee.py · lines 47–58</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier11c_fields_that_move/yee.py" data-first="47" data-last="58"><span class="ln" data-n="47"><span class="t-k">def</span> <span class="t-f">courant_limit</span>(axes):</span>
+<span class="ln" data-n="48">    <span class="t-d">"""The largest stable Courant number on a grid of `axes` axes that a float can hold: the</span></span>
+<span class="ln" data-n="49"><span class="t-d">    largest float S with S^2 d at most 1, judged exactly as the grid's check judges it</span></span>
+<span class="ln" data-n="50"><span class="t-d">    (A11.36). 1.0 on a line, 0.7071067811865475 on a plane (the float nearest 1/sqrt(2),</span></span>
+<span class="ln" data-n="51"><span class="t-d">    which lies below it), 0.5773502691896257 in space (one below the float nearest</span></span>
+<span class="ln" data-n="52"><span class="t-d">    1/sqrt(3), 0.5773502691896258, which lies above it and is refused)."""</span></span>
+<span class="ln" data-n="53">    s = <span class="t-n">1.0</span> / math.sqrt(axes)</span>
+<span class="ln" data-n="54">    <span class="t-k">while</span> courant_against_limit(s, axes) &gt; <span class="t-n">0</span>:  <span class="t-c"># A11.36: above the limit, step down</span></span>
+<span class="ln" data-n="55">        s = math.nextafter(s, <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="56">    <span class="t-k">while</span> courant_against_limit(math.nextafter(s, math.inf), axes) &lt;= <span class="t-n">0</span>:</span>
+<span class="ln" data-n="57">        s = math.nextafter(s, math.inf)</span>
+<span class="ln" data-n="58">    <span class="t-k">return</span> s</span></code></pre></div></figure>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; [round(courant_limit(d), 6) for d in (1, 2, 3)]</span>
+<span class="out">[1.0, 0.707107, 0.57735]</span>
+<span class="in">&gt;&gt;&gt; YeeGrid((10, 10), 0.01, 0.8)</span>
+<span class="out err">CourantError: the Courant number S = 0.8 on 2 axes is past 1/sqrt(2), whose largest float at or below is 0.7071067811865475: some wave grows without bound (A11.36)</span>
+<span class="in">&gt;&gt;&gt; YeeGrid((10, 10, 10), 0.01, 0.6)</span>
+<span class="out err">CourantError: the Courant number S = 0.6 on 3 axes is past 1/sqrt(3), whose largest float at or below is 0.5773502691896257: some wave grows without bound (A11.36)</span>
+<span class="in">&gt;&gt;&gt; YeeGrid((10, 10), 0.01, 0.7).courant</span>
+<span class="out">0.7</span>
+<span class="in">&gt;&gt;&gt; round(2.0 * math.acosh(1.1), 4), round(math.exp(2.0 * math.acosh(1.1)), 3)</span>
+<span class="out">(0.8871, 2.428)</span></code></pre></div></div>
+  <p class="note">A plane at <var>S</var> = 0.8 and a space at <var>S</var> = 0.6 are refused with the limit and the assumption named. A plane at <var>S</var> = 0.7, just under its limit of 0.707107, is accepted. On a line at <var>S</var> = 1.1 the shortest wave would grow by e<sup>0.887</sup> = 2.43 a step: after 30 steps, by a factor of 3.6 × 10<sup>11</sup>.</p>
+</section>
+
+<section id="dispersion">
+  <h2><span class="sec">§4</span>What the grid does to a wave</h2>
+  <p>The same relation says how fast a wave of wavelength λ runs on the grid. Nature's wave has ω = <var>c</var> |<var>k</var>|; the grid's has sin(ω d<var>t</var> / 2) = <var>S</var> σ, so its phase speed is ω / (<var>c</var> |<var>k</var>|) of <var>c</var>, with the arcsine of <var>S</var> σ in place of <var>S</var> |<var>k</var>| d<var>s</var> / 2. At <var>S</var> = 1 on a line the two agree for every <var>k</var>; for <var>S</var> below 1 the grid's waves run slow, shorter ones the slower. <code>phase_error</code> computes the error as a proven range, from the exact relation:</p>
+  <figure class="code"><figcaption><span class="code-name">phase_error</span><span class="code-where">engine/tier11c_fields_that_move/dispersion.py · lines 69–85</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier11c_fields_that_move/dispersion.py" data-first="69" data-last="85"><span class="ln" data-n="69"><span class="t-k">def</span> <span class="t-f">phase_error</span>(cells_per_wavelength, courant, direction=(<span class="t-n">1.0</span>,)):</span>
+<span class="ln" data-n="70">    <span class="t-d">"""The relative error of the grid's phase speed, omega / (c |k|) - 1, for a plane wave</span></span>
+<span class="ln" data-n="71"><span class="t-d">    of `cells_per_wavelength` cells a wavelength along the unit `direction` (one entry per</span></span>
+<span class="ln" data-n="72"><span class="t-d">    axis), at Courant number S: exact, as a proven range (A11.38).</span></span>
+<span class="ln" data-n="73"></span>
+<span class="ln" data-n="74"><span class="t-d">        omega dt / 2 = asin(S sigma),  c |k| dt / 2 = S pi / N,  sigma^2 = sum sin^2(pi n_i / N)</span></span>
+<span class="ln" data-n="75"><span class="t-d">    """</span></span>
+<span class="ln" data-n="76">    S, N = Quantity(<span class="t-b">float</span>(courant)), <span class="t-b">float</span>(cells_per_wavelength)</span>
+<span class="ln" data-n="77">    sigma2 = Quantity(<span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="78">    <span class="t-k">for</span> n_i <span class="t-k">in</span> direction:</span>
+<span class="ln" data-n="79">        theta = PI * Quantity(<span class="t-b">float</span>(<span class="t-b">abs</span>(n_i))) / N</span>
+<span class="ln" data-n="80">        sigma2 = sigma2 + calculus.sin(theta) * calculus.sin(theta)</span>
+<span class="ln" data-n="81">    norm = math.fsum(n * n <span class="t-k">for</span> n <span class="t-k">in</span> direction)</span>
+<span class="ln" data-n="82">    <span class="t-k">if</span> <span class="t-b">abs</span>(norm - <span class="t-n">1.0</span>) &gt; <span class="t-n">1e-12</span>:</span>
+<span class="ln" data-n="83">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a direction is a unit vector, not {direction!r}"</span>)</span>
+<span class="ln" data-n="84">    sigma = calculus.sqrt(sigma2) <span class="t-k">if</span> sigma2.value &gt; <span class="t-n">0.0</span> <span class="t-k">else</span> Quantity(<span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="85">    <span class="t-k">return</span> asin(S * sigma) / (S * PI / N) - <span class="t-n">1.0</span></span></code></pre></div></figure>
+  <p>Along an axis with 10 cells to a wavelength and <var>S</var> = 0.5, the error is −1.241%: after 10 wavelengths, 100 cells, the pulse is 1.24 cells behind where light would put it. Across a diagonal the same wave runs slow by a third as much, and at <var>S</var> = 1/√2 on a plane the diagonal wave is exact. Doubling the cells to a wavelength cuts the error by four, the mark of a second-order scheme:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier11c_fields_that_move.dispersion import diagonal, phase_error</span>
+<span class="in">&gt;&gt;&gt; [round(100 * phase_error(n, 0.5).value, 4) for n in (10, 20, 40)]</span>
+<span class="out">[-1.2412, -0.3089, -0.0771]</span>
+<span class="in">&gt;&gt;&gt; [round(100 * phase_error(n, 0.5, diagonal(2)).value, 4) for n in (10, 20, 40)]</span>
+<span class="out">[-0.4148, -0.103, -0.0257]</span>
+<span class="in">&gt;&gt;&gt; abs(phase_error(20, 1.0 / math.sqrt(2.0), diagonal(2)).value) &lt; 1e-12</span>
+<span class="out">True</span>
+<span class="in">&gt;&gt;&gt; abs(phase_error(20, 1.0).value) &lt; 1e-12</span>
+<span class="out">True</span></code></pre></div></div>
+  <p class="note">The three rows are those of <a href="../tier_notes/tier11c.md">Tier 11c's table</a>: −1.241, −0.309 and −0.077 percent along an axis, and −0.415, −0.103 and −0.026 along a diagonal. The last two lines are the exact cases: a plane's diagonal at its own limit, and a line at <var>S</var> = 1.</p>
+  <p>What can be proved stops at the grid's boundaries. A pulse released from rest on a periodic grid has each of its waves read cos(ω <var>n</var> d<var>t</var>) at step <var>n</var>, and <code>pulse_error_bound</code> sums the waves' errors into a bound on every node. A source switched on, a conducting wall or an absorbing layer couples the waves, and the error there is an estimate: a run at half the cell and half the step at the same <var>S</var>, the gap times 4/3.</p>
+</section>
+
+<section id="gauss">
+  <h2><span class="sec">§5</span>Gauss's law, kept by the stencil</h2>
+  <p>Nothing in the two half-steps looks at div E. The grid keeps it anyway. On the staggered grid each face's <var>c B</var> enters the divergence of E at a node twice, once from each side and with opposite signs, so the discrete divergence of the discrete curl is zero term by term, however the field is stepped. Starting from a divergence-free E, the divergence stays zero to rounding: no correction step and no cleaning. A field painted as a bump of E along an axis of the grid, where the swirl is a curl, would hold a divergence, a charge no one placed, and the scene refuses to paint it <a class="aid" href="correctness.html#assumption-A11.50">A11.50</a>.</p>
+  <figure class="code"><figcaption><span class="code-name">YeeGrid.divergence</span><span class="code-where">engine/tier11c_fields_that_move/yee.py · lines 574–590</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier11c_fields_that_move/yee.py" data-first="574" data-last="590"><span class="ln" data-n="574">    <span class="t-k">def</span> <span class="t-f">divergence</span>(self):</span>
+<span class="ln" data-n="575">        <span class="t-d">"""The discrete divergence of E at each node, in V/m per cell: sum over the axes of</span></span>
+<span class="ln" data-n="576"><span class="t-d">        E_a(i + 1/2) - E_a(i - 1/2). Times eps0 / ds it is the charge density Gauss asks.</span></span>
+<span class="ln" data-n="577"><span class="t-d">        A node on a wall reads zero: there E ends on the charge the wall's surface holds,</span></span>
+<span class="ln" data-n="578"><span class="t-d">        induced by the field, and Gauss's law is the wall's (A11.41)."""</span></span>
+<span class="ln" data-n="579">        found = [<span class="t-n">0.0</span>] * self.size</span>
+<span class="ln" data-n="580">        <span class="t-k">for</span> index <span class="t-k">in</span> <span class="t-b">range</span>(self.size):</span>
+<span class="ln" data-n="581">            index3 = self.unflat(index)</span>
+<span class="ln" data-n="582">            <span class="t-k">if</span> <span class="t-b">any</span>(</span>
+<span class="ln" data-n="583">                self.boundary[a] != <span class="t-s">"periodic"</span> <span class="t-k">and</span> index3[a] <span class="t-k">in</span> (<span class="t-n">0</span>, self.cells[a])</span>
+<span class="ln" data-n="584">                <span class="t-k">for</span> a <span class="t-k">in</span> <span class="t-b">range</span>(self.axes)</span>
+<span class="ln" data-n="585">            ):</span>
+<span class="ln" data-n="586">                <span class="t-k">continue</span></span>
+<span class="ln" data-n="587">            <span class="t-k">for</span> a <span class="t-k">in</span> <span class="t-b">range</span>(self.axes):</span>
+<span class="ln" data-n="588">                back = self._shift(index3, a, -<span class="t-n">1</span>)</span>
+<span class="ln" data-n="589">                found[index] += self.E[a][index] - self.E[a][back]</span>
+<span class="ln" data-n="590">        <span class="t-k">return</span> found</span></code></pre></div></figure>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; plane = YeeGrid((24, 24), 1.0, 0.5)</span>
+<span class="in">&gt;&gt;&gt; plane.paint_swirl("E", 2, lambda place: math.exp(-(((place[0] - 12.0) ** 2 + (place[1] - 12.0) ** 2) / 8.0)))</span>
+<span class="out">[0, 1]</span>
+<span class="in">&gt;&gt;&gt; for _ in range(40): plane.step()</span>
+<span class="in">&gt;&gt;&gt; max(abs(x) for x in plane.divergence()) &lt; 1e-15</span>
+<span class="out">True</span>
+<span class="in">&gt;&gt;&gt; max(abs(x) for x in plane.E[0]) &gt; 0.1</span>
+<span class="out">True</span></code></pre></div></div>
+  <p class="note">A swirl of E in the plane, 0.288 V/m at its largest, has no divergence to begin with. After 40 steps the field it became is still 0.126 V/m at its largest, and the divergence at every node is below 10<sup>−15</sup>.</p>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§6</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A11.35">A11.35</a> On the Yee grid E sits on the edges of each cell and B on its faces, B half a step apart from E in time; they are stepped by alternating half-steps, Faraday's moving c B by S times the curl of E and Ampere-Maxwell's moving E by S times the curl of c B. A half-step of the law just taken is refused.</p>
+  <p><a class="aid" href="correctness.html#assumption-A11.36">A11.36</a> The Courant number S = c dt / ds is surely at most 1 / sqrt(d) on d axes, judged on the exact value of the float given, or on the whole range of a quantity given; a longer step lets some wave grow without bound and is refused, and so is a range that straddles the limit. Every float at or below the limit is accepted, the largest included, and the grid's rounding bound is worked out from the exact 1 - S^2 d.</p>
+  <p><a class="aid" href="correctness.html#assumption-A11.37">A11.37</a> On a line at S = 1 in vacuum the scheme is the discrete d'Alembert solution: a sheet of current between two nodes gives each node -K(t - r/c) / (2 eps0 c) to rounding, and an error made once spreads to values no larger than itself.</p>
+  <p><a class="aid" href="correctness.html#assumption-A11.38">A11.38</a> Each plane wave's phase error is exact, from sin(omega dt / 2) = S sigma. A proven bound on a field's error is claimed only for a Gaussian released from rest on a periodic grid in vacuum, its painted floats taken within 8 units of the last place of the Gaussian; every other run's truncation is estimated by refinement, half the cell and half the step, the gap times 4/3, the observed order checked.</p>
+  <ul>
+    <li>K. S. Yee, "Numerical solution of initial boundary value problems involving Maxwell's equations in isotropic media", IEEE Transactions on Antennas and Propagation 14, 302 (1966).</li>
+    <li>R. Courant, K. Friedrichs and H. Lewy, "Über die partiellen Differenzengleichungen der mathematischen Physik", Mathematische Annalen 100, 32 (1928).</li>
+    <li>A. Taflove and S. C. Hagness, Computational Electrodynamics: The Finite-Difference Time-Domain Method (3rd ed., 2005), chapter 4, "Numerical stability and dispersion".</li>
+  </ul>
+</section>
+</main>
+</div>

@@ -1,0 +1,626 @@
+<title>Curvature and the Moving Frame</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap");
+
+/* Layout: a reference column (prose held near 65 characters, code and instruments wider)
+   beside a sticky contents rail on wide screens; instruments are framed panels in the
+   column; blue always means a range the engine computed, pink the exact value. */
+:root {
+  --paper: #f1f4f6;
+  --sheet: #fbfcfd;
+  --ink: #132130;
+  --ink-2: #44566a;
+  --ink-3: #66788a;
+  --rule: #d4dde5;
+  --rule-strong: #b3c0cc;
+  --range: #1d5fc8;
+  --truth: #c2185b;
+  --pass: #17734a;
+  --refuse: #8a5a00;
+  --fail: #b3261e;
+  --code-bg: #edf2f5;
+  --t-k: #6b33a6;
+  --t-s: #18683f;
+  --t-d: #5a6b7c;
+  --t-c: #5f7183;
+  --t-n: #9c420c;
+  --t-f: #1a56b5;
+  --t-b: #0d6577;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "STIX Two Text", "Cambria", "Georgia", "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", "Menlo", "Consolas", monospace;
+  --measure: 65ch;
+  --wide: 58rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e151c;
+    --sheet: #141e27;
+    --ink: #dbe5ee;
+    --ink-2: #a9b8c6;
+    --ink-3: #8597a9;
+    --rule: #263544;
+    --rule-strong: #3a4b5d;
+    --range: #5b8fe8;
+    --truth: #e25d8e;
+    --pass: #5cc98c;
+    --refuse: #e0b04f;
+    --fail: #ff7a6e;
+    --code-bg: #101920;
+    --t-k: #c39af0;
+    --t-s: #8fd3a8;
+    --t-d: #8597a9;
+    --t-c: #8597a9;
+    --t-n: #f0a46c;
+    --t-f: #8db3f3;
+    --t-b: #6cc6d8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e151c;
+  --sheet: #141e27;
+  --ink: #dbe5ee;
+  --ink-2: #a9b8c6;
+  --ink-3: #8597a9;
+  --rule: #263544;
+  --rule-strong: #3a4b5d;
+  --range: #5b8fe8;
+  --truth: #e25d8e;
+  --pass: #5cc98c;
+  --refuse: #e0b04f;
+  --fail: #ff7a6e;
+  --code-bg: #101920;
+  --t-k: #c39af0;
+  --t-s: #8fd3a8;
+  --t-d: #8597a9;
+  --t-c: #8597a9;
+  --t-n: #f0a46c;
+  --t-f: #8db3f3;
+  --t-b: #6cc6d8;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1.5rem; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+.page {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding-inline: max(16px, 3vw);
+  padding-block: 2.5rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+}
+main { min-width: 0; }
+@media (min-width: 1120px) {
+  .page { grid-template-columns: 13.5rem minmax(0, 1fr); column-gap: 3.5rem; }
+  .masthead { grid-column: 1 / -1; }
+  nav.contents {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+    align-self: start;
+    max-height: calc(100vh - 3rem);
+    overflow: auto;
+  }
+}
+
+/* type */
+h1, h2 { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 6vw, 4.1rem); line-height: 1.02; margin: 0.4rem 0 1.2rem; font-variation-settings: "opsz" 96; }
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.1rem); line-height: 1.15; margin: 0 0 1rem; display: flex; gap: 0.7rem; align-items: baseline; }
+h2 .sec { font-family: var(--font-mono); font-weight: 500; font-size: 0.55em; color: var(--range); letter-spacing: 0; }
+h3 { font-family: var(--font-body); font-weight: 600; font-size: 1.22rem; margin: 2.2rem 0 0.6rem; text-wrap: balance; }
+p, ul, ol, .formula, dl.terms { max-width: var(--measure); }
+p { margin: 0 0 1rem; }
+a { color: var(--range); text-underline-offset: 0.18em; }
+code, samp, kbd { font-family: var(--font-mono); font-size: 0.86em; }
+p code, li code, td code, dd code { background: var(--code-bg); padding: 0.05em 0.3em; border-radius: 3px; }
+p code, li code, dd code { overflow-wrap: anywhere; }
+var { font-style: italic; }
+sub, sup { line-height: 0; }
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin: 0;
+  max-width: none;
+}
+.lede { font-size: 1.24rem; line-height: 1.55; color: var(--ink); max-width: 62ch; }
+.muted { color: var(--ink-2); }
+:focus-visible { outline: 2px solid var(--range); outline-offset: 2px; border-radius: 2px; }
+
+/* the masthead */
+.masthead { display: grid; gap: 1.5rem; }
+.hero-figure {
+  display: grid;
+  gap: 0.9rem;
+  max-width: var(--wide);
+  border-top: 2px solid var(--ink);
+  padding-top: 1.1rem;
+}
+.hero-figure .session { font-size: 0.95rem; }
+.promises { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; max-width: var(--wide); }
+.promise { border: 1px solid var(--rule-strong); background: var(--sheet); border-radius: 6px; padding: 1rem 1.15rem 1.1rem; min-width: 0; }
+.promise h2 { font-size: 1.25rem; margin: 0 0 0.5rem; display: block; }
+.promise p { margin: 0; font-size: 1rem; color: var(--ink-2); }
+.promise .aid { margin-right: 0.4rem; }
+
+/* contents */
+nav.contents { font-family: var(--font-mono); font-size: 0.8rem; min-width: 0; }
+nav.contents p { margin: 0 0 0.6rem; color: var(--ink-2); letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.72rem; }
+nav.contents ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+nav.contents a { display: grid; grid-template-columns: 2.4ch 1fr; gap: 0.6rem; color: var(--ink-2); text-decoration: none; padding: 0.2rem 0.3rem; border-radius: 3px; }
+nav.contents a:hover { color: var(--ink); background: var(--code-bg); }
+nav.contents a span { color: var(--range); }
+@media (max-width: 1119px) {
+  nav.contents { border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 1rem; background: var(--sheet); }
+  nav.contents ol { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+}
+
+/* sections */
+main > section { padding-block: 2.6rem 0.5rem; border-top: 1px solid var(--rule); margin-top: 1.4rem; }
+main > section:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.formula {
+  font-family: var(--font-body);
+  font-size: 1.12rem;
+  background: var(--sheet);
+  border-left: 3px solid var(--range);
+  padding: 0.55rem 1rem;
+  margin: 0 0 1rem;
+  overflow-x: auto;
+}
+.formula + .formula { margin-top: -0.6rem; }
+dl.terms { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.35rem 1rem; margin: 0 0 1rem; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; }
+.aid {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--range);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0.02rem 0.32rem;
+  white-space: nowrap;
+}
+a.aid { text-decoration: none; }
+
+/* code cut from the source */
+figure.code { margin: 1.1rem 0 1.4rem; max-width: var(--wide); border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg); min-width: 0; }
+figure.code figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  padding: 0.45rem 0.85rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+.code-name { font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.code-where { color: var(--ink-3); overflow-wrap: anywhere; }
+.code-scroll, .session-scroll { overflow-x: auto; }
+pre { margin: 0; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.55; tab-size: 4; }
+figure.code pre { padding: 0.7rem 0.9rem 0.8rem 0.4rem; }
+.ln::before {
+  content: attr(data-n);
+  display: inline-block;
+  width: 4ch;
+  margin-right: 1.4ch;
+  text-align: right;
+  color: var(--ink-3);
+  opacity: 0.75;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.t-k { color: var(--t-k); }
+.t-s { color: var(--t-s); }
+.t-d { color: var(--t-d); font-style: italic; }
+.t-c { color: var(--t-c); font-style: italic; }
+.t-n { color: var(--t-n); }
+.t-f { color: var(--t-f); font-weight: 500; }
+.t-b { color: var(--t-b); }
+
+/* an interpreter transcript, run as the page was built */
+.session {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink);
+  border-radius: 0 6px 6px 0;
+  margin: 1rem 0 1.3rem;
+  max-width: var(--wide);
+  min-width: 0;
+}
+.session pre { padding: 0.75rem 1rem; font-size: 0.82rem; }
+.session .in { color: var(--ink); }
+.session .out { color: var(--ink-2); display: inline-block; padding-left: 2ch; }
+.session .out.err { color: var(--refuse); }
+.session-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding: 0.4rem 1rem 0;
+}
+
+/* tables */
+.table-scroll { overflow-x: auto; max-width: var(--wide); margin: 1rem 0 1.4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--rule); }
+thead th { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); background: var(--code-bg); }
+tbody tr:last-child > * { border-bottom: 0; }
+td samp, td code { white-space: nowrap; }
+td.refused { color: var(--refuse); font-family: var(--font-mono); font-size: 0.85em; }
+table.assumptions { min-width: 52rem; }
+table.assumptions td p { margin: 0.2rem 0 0; color: var(--ink-2); font-size: 0.93rem; }
+table.assumptions tr.group th { background: var(--paper); font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; }
+table.assumptions .count { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-3); margin-left: 0.4rem; }
+ul.names { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+ul.names code { font-size: 0.74rem; white-space: normal; overflow-wrap: anywhere; background: none; padding: 0; color: var(--ink-2); }
+tr:target { background: color-mix(in srgb, var(--range) 10%, transparent); }
+
+/* instruments */
+.instrument {
+  margin: 1.6rem 0 2rem;
+  max-width: var(--wide);
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--sheet);
+  min-width: 0;
+}
+.instrument > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.8rem;
+  padding: 0.7rem 1.1rem;
+  border-bottom: 1px solid var(--rule);
+}
+.instrument > header h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; }
+.instrument > header .tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--range);
+}
+.instrument > header p { margin: 0; flex: 0 0 100%; max-width: none; font-size: 0.95rem; color: var(--ink-2); }
+.instrument .body { padding: 1rem 1.1rem 1.2rem; display: grid; gap: 1rem; min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 0.8rem 1rem; align-items: end; }
+.controls label { display: grid; gap: 0.3rem; font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-2); min-width: 0; }
+.controls label.grow { flex: 1 1 18rem; }
+input, select, button { font-family: var(--font-mono); font-size: 0.95rem; color: var(--ink); }
+input[type="text"], input[type="number"], select {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.45rem 0.6rem;
+  min-width: 0;
+  width: 100%;
+}
+input.short { width: 9.5rem; }
+button {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.42rem 0.75rem;
+  cursor: pointer;
+}
+button:hover { border-color: var(--range); }
+button.primary { background: var(--range); border-color: var(--range); color: var(--sheet); font-weight: 500; }
+input[type="range"] { width: 100%; accent-color: var(--range); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip { font-size: 0.78rem; padding: 0.22rem 0.55rem; border-radius: 999px; }
+.readout { font-family: var(--font-mono); font-size: 0.86rem; font-variant-numeric: tabular-nums; min-width: 0; }
+.readout dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.3rem 1rem; margin: 0; }
+.readout dt { color: var(--ink-2); }
+.readout dd { margin: 0; overflow-wrap: anywhere; }
+.big-result { font-family: var(--font-mono); font-size: 1.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.verdict { font-family: var(--font-mono); font-weight: 500; }
+.verdict.ok { color: var(--pass); }
+.verdict.no { color: var(--fail); }
+.verdict.refused { color: var(--refuse); }
+.refusal { font-family: var(--font-mono); font-size: 0.9rem; color: var(--refuse); overflow-wrap: anywhere; }
+.refusal b { font-weight: 600; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
+.grid-2 > * { min-width: 0; }
+.pane { border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 0.9rem; background: var(--paper); min-width: 0; }
+.pane h4 { margin: 0 0 0.6rem; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.stack { display: grid; gap: 1rem; min-width: 0; }
+.stack > * { min-width: 0; }
+.inst-table { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; }
+.inst-table table { font-family: var(--font-mono); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.inst-table th, .inst-table td { padding: 0.35rem 0.6rem; white-space: nowrap; }
+.inst-table thead th { text-transform: none; letter-spacing: 0; font-size: 0.74rem; }
+.note { font-size: 0.92rem; color: var(--ink-2); margin: 0; }
+
+/* the range strip and the charts */
+.strip svg, .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart { min-width: 0; position: relative; }
+.axis { stroke: var(--ink-3); stroke-width: 1; }
+.grid { stroke: var(--rule); stroke-width: 1; }
+.band { fill: color-mix(in srgb, var(--range) 16%, transparent); stroke: var(--range); stroke-width: 1.5; }
+.window-band { fill: color-mix(in srgb, var(--range) 13%, transparent); }
+.value-tick { stroke: var(--ink); stroke-width: 2; }
+.truth-tick { stroke: var(--truth); stroke-width: 2.5; stroke-linecap: round; }
+.truth-dot { fill: var(--truth); stroke: var(--sheet); stroke-width: 2; }
+.truth-line { fill: none; stroke: var(--truth); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.range-line { fill: none; stroke: var(--range); stroke-width: 2; stroke-linejoin: round; }
+.range-dot { fill: var(--range); stroke: var(--sheet); stroke-width: 2; }
+.error-bar { stroke: var(--range); stroke-width: 2; stroke-linecap: round; }
+.ground { stroke: var(--ink-2); stroke-width: 1.5; }
+.crosshair { stroke: var(--ink-3); stroke-width: 1; }
+svg text { fill: var(--ink-2); font-family: var(--font-mono); font-size: 11px; }
+svg text.label-strong { fill: var(--ink); font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.key { display: inline-block; width: 1.2rem; height: 0; border-top: 2.5px solid; }
+.key.range { border-color: var(--range); }
+.key.truth { border-color: var(--truth); }
+.key.wash { height: 0.7rem; border: 0; background: color-mix(in srgb, var(--range) 22%, transparent); }
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.35rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tooltip b { color: var(--ink); font-weight: 500; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.charts > figure { margin: 0; min-width: 0; }
+.charts figcaption { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-2); margin-bottom: 0.3rem; }
+
+footer.colophon { border-top: 2px solid var(--ink); margin-top: 3rem; padding-top: 1.2rem; }
+footer.colophon li { margin-bottom: 0.4rem; }
+
+@media (max-width: 560px) {
+  body { font-size: 1.06rem; }
+  .readout dl, dl.terms { grid-template-columns: minmax(0, 1fr); }
+  .readout dd { margin-bottom: 0.35rem; }
+  input.short { width: 100%; }
+  .controls label { flex: 1 1 8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 1 · re-opening 9: curvilinear motion</p>
+  <h1>Curvature and the Moving Frame</h1>
+  <p class="lede">A stone on a circle at a steady 6 m/s accelerates at 18 m/s², and its acceleration turns with it. Tier 1 places such a body on a path given as r(<var>t</var>), and splits its acceleration along the path's unit tangent T and unit normal N: a = (d<var>v</var>/d<var>t</var>) T + (<var>v</var>²/ρ) N. This page shows how the engine takes each part from v and a, where the split is refused, how the radius of curvature ρ comes out of the cross product, and how velocity and acceleration come from sampled places with their errors bounded.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. <a href="index.html">Every guide</a> · <a href="correctness.html">Dimensions and error ranges</a> · the lesson: <code>docs/tier_notes/tier1.md</code>, Section 5.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#path"><span>1</span>A path with exact derivatives</a></li>
+    <li><a href="#frame"><span>2</span>The moving frame T, N</a></li>
+    <li><a href="#rho"><span>3</span>The radius of curvature from v × a</a></li>
+    <li><a href="#refused"><span>4</span>Where the frame does not exist</a></li>
+    <li><a href="#polar"><span>5</span>The polar split</a></li>
+    <li><a href="#sampled"><span>6</span>From sampled places</a></li>
+    <li><a href="#sources"><span>7</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="path">
+  <h2><span class="sec">§1</span>A path with exact derivatives</h2>
+  <p>A path is three functions of time: the place r(<var>t</var>), its velocity v = dr/d<var>t</var> and its acceleration a = dv/d<var>t</var>. The engine writes all three in closed form, each derivative worked by hand, and evaluates them in its interval arithmetic, so each value carries a range that holds the exact one <a class="aid" href="correctness.html#assumption-A1.20">A1.20</a>. On a circle the angle θ = θ₀ + ω₀<var>t</var> + ½α<var>t</var>² carries the unit vectors ê<sub>r</sub> = (cos θ, sin θ) and ê<sub>θ</sub>, a quarter turn ahead; since dê<sub>r</sub>/d<var>t</var> = θ̇ ê<sub>θ</sub> and dê<sub>θ</sub>/d<var>t</var> = −θ̇ ê<sub>r</sub>,</p>
+  <p class="formula">r = c + <var>R</var> ê<sub>r</sub>,&emsp; v = <var>R</var>θ̇ ê<sub>θ</sub>,&emsp; a = <var>R</var>θ̈ ê<sub>θ</sub> − <var>R</var>θ̇² ê<sub>r</sub></p>
+  <figure class="code"><figcaption><span class="code-name">circle</span><span class="code-where">engine/tier1_vectors/curvilinear.py · lines 91–134</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/curvilinear.py" data-first="91" data-last="134"><span class="ln" data-n="91"><span class="t-k">def</span> <span class="t-f">circle</span>(centre, radius, phase, rate, rate_change=<span class="t-k">None</span>):</span>
+<span class="ln" data-n="92">    <span class="t-d">"""A circle about `centre` of `radius`, its angle θ = θ₀ + ω₀t + ½αt² from x̂ (A1.20).</span></span>
+<span class="ln" data-n="93"></span>
+<span class="ln" data-n="94"><span class="t-d">        r = c + R ê_r,   v = R θ̇ ê_θ,   a = R θ̈ ê_θ - R θ̇² ê_r</span></span>
+<span class="ln" data-n="95"></span>
+<span class="ln" data-n="96"><span class="t-d">    ê_r = (cos θ, sin θ) and ê_θ, a quarter turn ahead of it; rate ω₀ in rad/s, rate_change</span></span>
+<span class="ln" data-n="97"><span class="t-d">    α in rad/s², zero when None.</span></span>
+<span class="ln" data-n="98"><span class="t-d">    """</span></span>
+<span class="ln" data-n="99">    require(radius, METRE, <span class="t-s">"a radius"</span>)</span>
+<span class="ln" data-n="100">    require(phase, DIMENSIONLESS, <span class="t-s">"an angle"</span>)</span>
+<span class="ln" data-n="101">    require(rate, PER_SECOND, <span class="t-s">"a rate of turning"</span>)</span>
+<span class="ln" data-n="102">    alpha = Quantity(<span class="t-n">0.0</span>, PER_SECOND_SQUARED) <span class="t-k">if</span> rate_change <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> rate_change</span>
+<span class="ln" data-n="103">    require(alpha, PER_SECOND_SQUARED, <span class="t-s">"a rate of change of the rate of turning"</span>)</span>
+<span class="ln" data-n="104"></span>
+<span class="ln" data-n="105">    <span class="t-k">def</span> <span class="t-f">angle</span>(t):</span>
+<span class="ln" data-n="106">        <span class="t-k">return</span> phase + rate * t + <span class="t-n">0.5</span> * alpha * t * t</span>
+<span class="ln" data-n="107"></span>
+<span class="ln" data-n="108">    <span class="t-k">def</span> <span class="t-f">angle_rate</span>(t):</span>
+<span class="ln" data-n="109">        <span class="t-k">return</span> rate + alpha * t</span>
+<span class="ln" data-n="110"></span>
+<span class="ln" data-n="111">    <span class="t-k">def</span> <span class="t-f">r</span>(t):</span>
+<span class="ln" data-n="112">        <span class="t-k">return</span> centre + radius * _unit(angle(t))</span>
+<span class="ln" data-n="113"></span>
+<span class="ln" data-n="114">    <span class="t-k">def</span> <span class="t-f">v</span>(t):</span>
+<span class="ln" data-n="115">        <span class="t-k">return</span> (radius * angle_rate(t)) * _unit(angle(t) + QUARTER_TURN)</span>
+<span class="ln" data-n="116"></span>
+<span class="ln" data-n="117">    <span class="t-k">def</span> <span class="t-f">a</span>(t):</span>
+<span class="ln" data-n="118">        theta, omega = angle(t), angle_rate(t)</span>
+<span class="ln" data-n="119">        <span class="t-k">return</span> (radius * alpha) * _unit(theta + QUARTER_TURN) - (radius * omega * omega) * _unit(</span>
+<span class="ln" data-n="120">            theta</span>
+<span class="ln" data-n="121">        )</span>
+<span class="ln" data-n="122"></span>
+<span class="ln" data-n="123">    <span class="t-k">def</span> <span class="t-f">bound</span>(order, t0, t1):</span>
+<span class="ln" data-n="124">        <span class="t-c"># |θ̇| is largest at an end of the interval, θ̇ being linear in t.</span></span>
+<span class="ln" data-n="125">        fastest = <span class="t-b">max</span>(<span class="t-b">abs</span>(angle_rate(t0)).upper, <span class="t-b">abs</span>(angle_rate(t1)).upper)</span>
+<span class="ln" data-n="126">        w, s = Quantity(fastest, PER_SECOND), <span class="t-b">abs</span>(alpha)</span>
+<span class="ln" data-n="127">        <span class="t-k">if</span> order == <span class="t-n">3</span>:  <span class="t-c"># jerk = -R θ̇³ ê_θ - 3 R θ̇ θ̈ ê_r</span></span>
+<span class="ln" data-n="128">            <span class="t-c"># triangle inequality: |jerk| ≤ |R| (|θ̇|³ + 3 |θ̇| |θ̈|), R signed (A1.24)</span></span>
+<span class="ln" data-n="129">            <span class="t-k">return</span> <span class="t-b">abs</span>(radius) * (w * w * w + <span class="t-n">3.0</span> * w * s)</span>
+<span class="ln" data-n="130">        <span class="t-c"># snap = R (θ̇⁴ - 3 θ̈²) ê_r - 6 R θ̇² θ̈ ê_θ: |snap| ≤ |R| (θ̇⁴ + 6 θ̇² |θ̈| + 3 θ̈²) (A1.24)</span></span>
+<span class="ln" data-n="131">        <span class="t-k">return</span> <span class="t-b">abs</span>(radius) * (w * w * w * w + <span class="t-n">6.0</span> * w * w * s + <span class="t-n">3.0</span> * s * s)</span>
+<span class="ln" data-n="132"></span>
+<span class="ln" data-n="133">    parts = {<span class="t-s">"centre"</span>: centre, <span class="t-s">"radius"</span>: radius, <span class="t-s">"phase"</span>: phase, <span class="t-s">"rate"</span>: rate, <span class="t-s">"rate_change"</span>: alpha}</span>
+<span class="ln" data-n="134">    <span class="t-k">return</span> Path(<span class="t-s">"circle"</span>, parts, r, v, a, bound)</span></code></pre></div></figure>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2</span>
+<span class="in">&gt;&gt;&gt; from engine.tier1_vectors import curvilinear</span>
+<span class="in">&gt;&gt;&gt; centre = Vector2(0.0 * METRE, 0.0 * METRE)</span>
+<span class="in">&gt;&gt;&gt; stone = curvilinear.circle(centre, decimal("2", METRE), Quantity(0.0), decimal("3", SECOND**-1))</span>
+<span class="in">&gt;&gt;&gt; now = stone.state(decimal("0.5", SECOND))</span>
+<span class="in">&gt;&gt;&gt; str(now.v)</span>
+<span class="out">'(-5.98497, 0.424423) ± 2.8e-14 m/s'</span>
+<span class="in">&gt;&gt;&gt; str(now.a)</span>
+<span class="out">'(-1.27327, -17.9549) ± 2.1e-14 m/s^2'</span>
+<span class="in">&gt;&gt;&gt; now.a.magnitude()</span>
+<span class="out">Quantity(18.000000000000004, m/s^2, radius=2.4868995751603507e-14)</span></code></pre></div></div>
+  <p class="note">At 0.5 s the stone moves at 6 m/s and accelerates at 18 m/s², toward the centre, each component with its own range.</p>
+</section>
+
+<section id="frame">
+  <h2><span class="sec">§2</span>The moving frame T, N</h2>
+  <p>The unit tangent is the velocity scaled by the reciprocal of the speed, T = (1/<var>v</var>) v. Writing v = <var>v</var> T and differentiating, a = (d<var>v</var>/d<var>t</var>) T + <var>v</var> (dT/d<var>t</var>). T has length one throughout, so T · dT/d<var>t</var> = 0: dT/d<var>t</var> lies across the path. Its size is <var>v</var> times the curvature κ, the turn of T per metre of path, and its direction is the unit normal N. With ρ = 1/κ,</p>
+  <p class="formula">a = (d<var>v</var>/d<var>t</var>) T + (<var>v</var>²/ρ) N</p>
+  <p>The engine takes the tangential part as a projection, d<var>v</var>/d<var>t</var> = a · T, and the normal vector as what remains of a, a − (d<var>v</var>/d<var>t</var>) T, scaled to length one:</p>
+  <figure class="code"><figcaption><span class="code-name">intrinsic</span><span class="code-where">engine/tier1_vectors/curvilinear.py · lines 230–256</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/curvilinear.py" data-first="230" data-last="256"><span class="ln" data-n="230"><span class="t-k">def</span> <span class="t-f">intrinsic</span>(state):</span>
+<span class="ln" data-n="231">    <span class="t-d">"""The intrinsic split of a path's acceleration at one moment (A1.21, A1.22).</span></span>
+<span class="ln" data-n="232"></span>
+<span class="ln" data-n="233"><span class="t-d">        T = v / |v|,   dv/dt = a · T,   v²/ρ = |v × a| / |v|,   N = (a - (dv/dt) T) / (v²/ρ)</span></span>
+<span class="ln" data-n="234"><span class="t-d">    """</span></span>
+<span class="ln" data-n="235">    r, v, a = state.r, state.v, state.a</span>
+<span class="ln" data-n="236">    speed = v.magnitude()</span>
+<span class="ln" data-n="237">    <span class="t-k">if</span> speed.lower &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A1.21: no direction of motion at a stop</span></span>
+<span class="ln" data-n="238">        <span class="t-k">raise</span> IndeterminateError(<span class="t-s">f"the speed {speed} may be zero: T is undefined there (A1.21)"</span>)</span>
+<span class="ln" data-n="239">    out = Intrinsic()</span>
+<span class="ln" data-n="240">    out.speed = speed</span>
+<span class="ln" data-n="241">    out.tangent = (<span class="t-n">1.0</span> / speed) * v</span>
+<span class="ln" data-n="242">    out.tangential = a.dot(out.tangent)</span>
+<span class="ln" data-n="243">    turn = v.cross(a)  <span class="t-c"># a number in a plane, a vector in space</span></span>
+<span class="ln" data-n="244">    size = <span class="t-b">abs</span>(turn) <span class="t-k">if</span> <span class="t-b">isinstance</span>(turn, Quantity) <span class="t-k">else</span> turn.magnitude()</span>
+<span class="ln" data-n="245">    out.normal = size / speed</span>
+<span class="ln" data-n="246">    out.along = out.tangential * out.tangent</span>
+<span class="ln" data-n="247">    out.across = a - out.along</span>
+<span class="ln" data-n="248">    cube = speed * speed * speed</span>
+<span class="ln" data-n="249">    out.curvature = size / cube</span>
+<span class="ln" data-n="250">    out.signed = turn / cube <span class="t-k">if</span> <span class="t-b">isinstance</span>(turn, Quantity) <span class="t-k">else</span> <span class="t-k">None</span></span>
+<span class="ln" data-n="251">    out.unit_normal = out.radius = out.centre = <span class="t-k">None</span></span>
+<span class="ln" data-n="252">    <span class="t-k">if</span> out.normal.lower &gt; <span class="t-n">0.0</span>:  <span class="t-c"># A1.22: N and ρ only where the path surely turns</span></span>
+<span class="ln" data-n="253">        out.unit_normal = (<span class="t-n">1.0</span> / out.normal) * out.across</span>
+<span class="ln" data-n="254">        out.radius = speed * speed / out.normal</span>
+<span class="ln" data-n="255">        out.centre = r + out.radius * out.unit_normal</span>
+<span class="ln" data-n="256">    <span class="t-k">return</span> out</span></code></pre></div></figure>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; split = curvilinear.intrinsic(now)</span>
+<span class="in">&gt;&gt;&gt; split.tangential</span>
+<span class="out">Quantity(-3.3306690738754696e-15, m/s^2, radius=8.926193117986259e-14)</span>
+<span class="in">&gt;&gt;&gt; split.normal</span>
+<span class="out">Quantity(18.000000000000004, m/s^2, radius=1.9184653865522705e-13)</span>
+<span class="in">&gt;&gt;&gt; split.radius</span>
+<span class="out">Quantity(1.999999999999998, m, radius=4.196643033083092e-14)</span>
+<span class="in">&gt;&gt;&gt; split.tangent.dot(split.unit_normal)</span>
+<span class="out">Quantity(0.0, 1, radius=1.1338152638984411e-14)</span>
+<span class="in">&gt;&gt;&gt; str(split.along + split.across)</span>
+<span class="out">'(-1.27327, -17.9549) ± 1.8e-13 m/s^2'</span></code></pre></div></div>
+  <p class="note">The tangential part agrees with zero, the normal part is <var>v</var>²/<var>R</var> = 36/2 = 18 m/s², and ρ is the circle's radius. T · N agrees with zero, and the two parts add back to a.</p>
+</section>
+
+<section id="rho">
+  <h2><span class="sec">§3</span>The radius of curvature from v × a</h2>
+  <p>Crossing v = <var>v</var> T with a = (d<var>v</var>/d<var>t</var>) T + (<var>v</var>²/ρ) N removes the tangential part, since T × T = 0, and leaves v × a = (<var>v</var>³/ρ) T × N, of size <var>v</var>³/ρ. So</p>
+  <p class="formula">κ = |v × a| / <var>v</var>³,&emsp; <var>v</var>²/ρ = |v × a| / <var>v</var></p>
+  <p>In a plane the cross product is a number, and its sign says which way the path turns. Huygens's radius of curvature of a curve <var>y</var>(<var>x</var>), ρ = (1 + <var>y</var>′²)<sup>3/2</sup>/|<var>y</var>″| (<em>Horologium oscillatorium</em>, 1673, Part III, in modern form), is the same quantity: with <var>y</var>′ = <var>v<sub>y</sub></var>/<var>v<sub>x</sub></var> and <var>y</var>″ = (<var>v<sub>x</sub></var><var>a<sub>y</sub></var> − <var>v<sub>y</sub></var><var>a<sub>x</sub></var>)/<var>v<sub>x</sub></var>³ it becomes <var>v</var>³/|v × a|. A projectile at its apex has <var>y</var>′ = 0 and <var>y</var>″ = −<var>g</var>/<var>v<sub>x</sub></var>², so ρ = <var>v<sub>x</sub></var>²/<var>g</var>:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; g = decimal("9.8", METRE_PER_SECOND_SQUARED)</span>
+<span class="in">&gt;&gt;&gt; throw = curvilinear.constant_acceleration(centre, Vector2(decimal("14", METRE_PER_SECOND), decimal("9.8", METRE_PER_SECOND)), Vector2(0.0 * METRE_PER_SECOND_SQUARED, -g))</span>
+<span class="in">&gt;&gt;&gt; apex = curvilinear.intrinsic(throw.state(decimal("1", SECOND)))</span>
+<span class="in">&gt;&gt;&gt; apex.radius</span>
+<span class="out">Quantity(20.0, m, radius=2.842170943040401e-14)</span>
+<span class="in">&gt;&gt;&gt; agrees(apex.radius, decimal("14", METRE_PER_SECOND) ** 2 / g)</span>
+<span class="out">True</span>
+<span class="in">&gt;&gt;&gt; apex.signed</span>
+<span class="out">Quantity(-0.05, 1/m, radius=7.632783294297951e-17)</span></code></pre></div></div>
+  <p class="note">Thrown at (14, 9.8) m/s, the ball tops out at 1 s, where ρ = 14²/9.8 = 20 m. The signed curvature is negative: the path turns clockwise.</p>
+</section>
+
+<section id="refused">
+  <h2><span class="sec">§4</span>Where the frame does not exist</h2>
+  <p>T needs a direction of motion. A point on the rim of a rolling wheel stops each time it touches the ground, and there its speed's range holds zero: T, N and ρ are refused <a class="aid" href="correctness.html#assumption-A1.21">A1.21</a>. N needs a turn: on the S-bend's crossing the normal part's range holds zero: N has no direction and ρ is unbounded, infinite at the exact crossing where the osculating circle becomes the tangent line, so the curvature is reported with no N and no ρ <a class="aid" href="correctness.html#assumption-A1.22">A1.22</a>.</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.angles import PI</span>
+<span class="in">&gt;&gt;&gt; rim = curvilinear.cycloid(centre, decimal("0.336", METRE), decimal("20", SECOND**-1))</span>
+<span class="in">&gt;&gt;&gt; curvilinear.intrinsic(rim.state(decimal("0.314", SECOND))).radius</span>
+<span class="out">Quantity(0.0021405255196763743, m, radius=4.7719163689952104e-12)</span>
+<span class="in">&gt;&gt;&gt; curvilinear.intrinsic(rim.state(2.0 * PI / decimal("20", SECOND**-1)))</span>
+<span class="out err">IndeterminateError: the speed |x| ≤ 1.2e-13 m/s may be zero: T is undefined there (A1.21)</span>
+<span class="in">&gt;&gt;&gt; road = curvilinear.sine(centre, decimal("15", METRE_PER_SECOND), decimal("20", METRE), PI / decimal("100", METRE))</span>
+<span class="in">&gt;&gt;&gt; crossing = curvilinear.intrinsic(road.state(0.0 * SECOND))</span>
+<span class="in">&gt;&gt;&gt; crossing.curvature, crossing.radius</span>
+<span class="out">(Quantity(0.0, 1/m, radius=0.0), None)</span></code></pre></div></div>
+  <p class="note">0.16 ms before the cusp ρ is 2.1 mm, and at the cusp the split is refused, its reason naming A1.21. At the road's crossing the curvature is exactly 0, so ρ is infinite, and the engine gives None for it.</p>
+</section>
+
+<section id="polar">
+  <h2><span class="sec">§5</span>The polar split</h2>
+  <p>About a pole in a plane, r = <var>r</var> ê<sub>r</sub>, and differentiating twice with the turning basis of §1 gives</p>
+  <p class="formula">a = (<var>r̈</var> − <var>r</var>θ̇²) ê<sub>r</sub> + (<var>r</var>θ̈ + 2<var>ṙ</var>θ̇) ê<sub>θ</sub></p>
+  <p>The engine forms <var>ṙ</var> = v · r̂, θ̇ = (r × v)/<var>r</var>², <var>r̈</var> = (v · v + r · a − <var>ṙ</var>²)/<var>r</var> and θ̈ = (r × a)/<var>r</var>² − 2<var>ṙ</var>θ̇/<var>r</var> from the path's vectors, and the two parts from them <a class="aid" href="correctness.html#assumption-A1.23">A1.23</a>. A body moving straight past the pole has no acceleration, though its <var>r̈</var> and θ̈ are not zero; the terms cancel:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; still = Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED)</span>
+<span class="in">&gt;&gt;&gt; line = curvilinear.constant_acceleration(Vector2(decimal("-30", METRE), decimal("10", METRE)), Vector2(decimal("6", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND), still)</span>
+<span class="in">&gt;&gt;&gt; parts = curvilinear.polar_split(line.state(decimal("3", SECOND)), centre)</span>
+<span class="in">&gt;&gt;&gt; parts.r_accel, parts.theta_accel</span>
+<span class="out">(Quantity(0.9445343601607081, m/s^2, radius=1.3322676295501878e-15), Quantity(-0.1451222789572696, 1/s^2, radius=1.6653345369377348e-16))</span>
+<span class="in">&gt;&gt;&gt; parts.radial, parts.transverse</span>
+<span class="out">(Quantity(0.0, m/s^2, radius=0.0), Quantity(0.0, m/s^2, radius=0.0))</span></code></pre></div></div>
+</section>
+
+<section id="sampled">
+  <h2><span class="sec">§6</span>From sampled places</h2>
+  <p>Places sampled <var>h</var> apart give the velocity and acceleration by central differences. Taylor's theorem with Lagrange's remainder on each axis bounds what they leave out by <var>M</var>₃<var>h</var>²/6 and <var>M</var>₄<var>h</var>²/12, where <var>M</var>₃ and <var>M</var>₄ bound the third and fourth derivatives over the samples; the engine widens each axis's range by it, and the quantities count every rounding <a class="aid" href="correctness.html#assumption-A1.24">A1.24</a>.</p>
+  <figure class="code"><figcaption><span class="code-name">sampled_velocity</span><span class="code-where">engine/tier1_vectors/curvilinear.py · lines 322–333</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/curvilinear.py" data-first="322" data-last="333"><span class="ln" data-n="322"><span class="t-k">def</span> <span class="t-f">sampled_velocity</span>(before, after, h, jerk):</span>
+<span class="ln" data-n="323">    <span class="t-d">"""v at the middle of three samples h apart, by the central difference (A1.24).</span></span>
+<span class="ln" data-n="324"></span>
+<span class="ln" data-n="325"><span class="t-d">        v ≈ (r(t+h) - r(t-h)) / 2h,   truncation ≤ M₃ h² / 6 on each axis</span></span>
+<span class="ln" data-n="326"></span>
+<span class="ln" data-n="327"><span class="t-d">    jerk: M₃, a bound on |d³r/dt³| over [t-h, t+h]; the samples' own ranges and every</span></span>
+<span class="ln" data-n="328"><span class="t-d">    rounding are counted by the quantities.</span></span>
+<span class="ln" data-n="329"><span class="t-d">    """</span></span>
+<span class="ln" data-n="330">    require(h, SECOND, <span class="t-s">"a sample spacing"</span>)</span>
+<span class="ln" data-n="331">    require(jerk, METRE / SECOND**<span class="t-n">3</span>, <span class="t-s">"a bound on the third derivative"</span>)</span>
+<span class="ln" data-n="332">    middle = (<span class="t-n">1.0</span> / (<span class="t-n">2.0</span> * h)) * (after - before)</span>
+<span class="ln" data-n="333">    <span class="t-k">return</span> middle.widened_by(_each_axis(jerk * h * h / <span class="t-n">6.0</span>, middle.axes))  <span class="t-c"># A1.24</span></span></code></pre></div></figure>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; t = decimal("0.5", SECOND)</span>
+<span class="in">&gt;&gt;&gt; def sampled(h): return curvilinear.sampled_velocity(stone.position(t - h), stone.position(t + h), h, stone.bound(3, t - h, t + h))[0]</span>
+<span class="in">&gt;&gt;&gt; [(s, sampled(decimal(s, SECOND)).radius) for s in ("0.1", "1e-3", "1e-6", "1e-8")]</span>
+<span class="out">[('0.1', 0.09000000000002117), ('1e-3', 9.00000141879076e-06), ('1e-6', 1.0220810864325358e-09), ('1e-8', 1.3461454617669233e-07)]</span>
+<span class="in">&gt;&gt;&gt; all(agrees(sampled(decimal(s, SECOND)), now.v[0]) for s in ("0.1", "1e-3", "1e-6", "1e-8"))</span>
+<span class="out">True</span></code></pre></div></div>
+  <p class="note">At large <var>h</var> the declared truncation, <var>R</var>ω³<var>h</var>²/6 = 9<var>h</var>² m/s, sets the range; below about 2 × 10⁻⁶ s the rounding of the places, divided by 2<var>h</var>, takes over and the range grows again. Every range holds the exact velocity.</p>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§7</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A1.20">A1.20</a> A prescribed path gives its place r(t), its velocity v = dr/dt and its acceleration a = dv/dt as closed forms, each derivative worked by hand, so each value carries a proven range; nothing causes the motion, and the path's vectors are of length, velocity and acceleration and share one number of axes.</p>
+  <p><a class="aid" href="correctness.html#assumption-A1.21">A1.21</a> The unit tangent T = v/|v| exists where the speed's range lies wholly above zero; at a stop, such as the cusp of a cycloid, T, N and the radius of curvature are refused.</p>
+  <p><a class="aid" href="correctness.html#assumption-A1.22">A1.22</a> The unit normal N, the radius of curvature v²/a_n and the centre of curvature exist where the normal part a_n lies wholly above zero; where its range holds zero, at an inflection or on a straight stretch, N has no direction and ρ is unbounded above (infinite where the curvature is exactly zero), so the curvature is reported and N and ρ are not.</p>
+  <p><a class="aid" href="correctness.html#assumption-A1.23">A1.23</a> The radial and transverse parts a_r = r̈ - r θ̇² and a_θ = r θ̈ + 2 ṙ θ̇ are taken about a pole in a plane of two axes, where the distance from the pole lies wholly above zero.</p>
+  <p><a class="aid" href="correctness.html#assumption-A1.24">A1.24</a> A velocity from three samples h apart, (r(t+h) - r(t-h))/2h, is widened on each axis by M3 h²/6, and an acceleration, (r(t+h) - 2r(t) + r(t-h))/h², by M4 h²/12, where M3 and M4 bound the third and fourth derivatives over the samples (Taylor's theorem with Lagrange's remainder); the samples' ranges and every rounding are counted by the quantities.</p>
+  <p><a class="aid" href="correctness.html#assumption-A1.25">A1.25</a> A body on a prescribed path is placed by the engine's closed form at the scene's time; no integrator steps it, so it carries no declared error, and the readings split its acceleration along T and N and about its pole, in a scene of two or three axes.</p>
+  <ul>
+    <li>MIT 8.01 <em>Physics I: Classical Mechanics</em>, Fall 1999, Walter Lewin, Lecture 5, "Circular Motion": a = <var>v</var>²/<var>r</var>, and the tangential and centripetal parts of the acceleration.</li>
+    <li>Christiaan Huygens, <em>De vi centrifuga</em> (written 1659, published 1703), and <em>Horologium oscillatorium</em> (1673), Part III: <var>v</var>²/<var>r</var>, and the radius of curvature and the evolute.</li>
+    <li>Isaac Newton, <em>Philosophiæ Naturalis Principia Mathematica</em> (1687), Book I, Propositions 1 to 4.</li>
+    <li>MIT 18.01 <em>Single Variable Calculus</em>, Fall 2006, David Jerison, Lecture 38, "Taylor's Series": the Lagrange form of the remainder behind the central differences' truncation.</li>
+  </ul>
+</section>
+</main>
+</div>

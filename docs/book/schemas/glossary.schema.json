@@ -1,0 +1,28 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "glossary.schema.json",
+ "title": "The book's terms",
+ "description": "docs/book/glossary.json: an array, one entry per technical term, in order of term. The terms are a controlled vocabulary (docs/guides/project-style.md, Terms): one term per concept, used everywhere. A document defines a term with {{define:TERM}} where it first gives its meaning, and marks other places with {{index:TERM}}; the glossary page gives each entry, the place it is defined and the chapters where it is used.",
+ "type": "array",
+ "items": {"$ref": "#/$defs/term"},
+ "$defs": {
+  "text": {"type": "string", "minLength": 1},
+  "term": {
+   "type": "object",
+   "required": ["term", "definition"],
+   "additionalProperties": false,
+   "properties": {
+    "term": {
+     "type": "string",
+     "pattern": "^[^\\s|!{}][^|!{}]*[^\\s|!{}]$|^[^\\s|!{}]$",
+     "description": "The term as the book writes it, in lower case unless it is a name (unit roundoff, binary64, Kepler's third law)."
+    },
+    "definition": {"$ref": "#/$defs/text", "description": "One or two sentences in the book's Markdown, a line long: $…$ for a formula, [@key, locus] for a source, {{ref:sec:1/LABEL}} for a place in a document."},
+    "symbol": {"$ref": "#/$defs/text", "description": "Its symbol as the book writes it, in Unicode (u, v_a, Δt)."},
+    "unit": {"$ref": "#/$defs/text", "description": "Its SI unit (m/s², J), or 1 for a number with no unit."},
+    "engine": {"$ref": "#/$defs/text", "description": "The engine's name for it, as code (Quantity.radius, engine.tier1_vectors.Vector)."},
+    "see": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}, "description": "Related terms, each a term of this file."}
+   }
+  }
+ }
+}

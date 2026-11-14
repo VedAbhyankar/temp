@@ -1,0 +1,19 @@
+# Documents of docs/book/src/ whose rework is finished: one per line, the file's name without .md.
+# tests/test_book.py holds each one to the rule that its main text never names the project ("the engine",
+# "the tier", "the code", "the simulation's code"); the project's narration goes in ::: sim blocks.
+# See docs/book/REWORK.md. Add a line when a document's rework merges.
+14-waves-and-the-speed-of-a-push
+01-numbers
+13-oscillators
+interlude-a-how-a-computer-adds
+02-falling
+03-space
+29-diffusion
+04-force-and-mass
+20-optics
+21-temperature-and-pressure
+23-the-same-speed-for-everyone
+12-constraint-and-friction
+25-clocks-in-gravity
+26-orbits-in-curved-spacetime
+30-flow

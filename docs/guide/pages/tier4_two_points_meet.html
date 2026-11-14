@@ -1,0 +1,176 @@
+<title>Two Points Meet</title>
+<style>
+{{style}}
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 4 · collisions in closed form, momentum kept within ranges, and the moment of contact</p>
+  <h1>Two Points Meet</h1>
+  <p class="lede">A 0.17 kg billiard ball rolls at 2 m/s into an identical ball at rest; the first stops dead and the second leaves at 2 m/s. Tier 4 decides when two bodies touch and close, works out their velocities after in closed form from what they keep, checks that momentum was kept within the ranges, and brackets the moment of contact between two steps. This page shows each part, one idea at a time.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. The drawing places values the engine worked out. <a href="index.html">Every guide</a> · <a href="correctness.html">Dimensions and error ranges</a>.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#touching"><span>1</span>Touching, compared in squares</a></li>
+    <li><a href="#closing"><span>2</span>Closing: the sign of a dot product</a></li>
+    <li><a href="#line"><span>3</span>One dimension, along the line of centres</a></li>
+    <li><a href="#elastic"><span>4</span>The elastic collision, with no unit vector</a></li>
+    <li><a href="#stuck"><span>5</span>Sticking, and the energy it loses</a></li>
+    <li><a href="#kept"><span>6</span>Kept, within ranges</a></li>
+    <li><a href="#moment"><span>7</span>The moment of contact, bracketed</a></li>
+    <li><a href="#sources"><span>8</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="touching">
+  <h2><span class="sec">§1</span>Touching, compared in squares</h2>
+  <p>A body is still a point. For collisions it is given a radius, a placeholder for a size that says only whether two bodies touch: their centres are no farther apart than the sum of their radii <a class="aid" href="correctness.html#assumption-A4.4">A4.4</a>. A distance needs a square root, and a root rounds. Both sides are lengths, and squaring keeps their order, so the engine compares the squares:</p>
+  <p class="formula">|<var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>|² ≤ (<var>r</var><sub>1</sub> + <var>r</var><sub>2</sub>)²,&emsp;&emsp;that is&emsp;&emsp;(<var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>) · (<var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>) ≤ (<var>r</var><sub>1</sub> + <var>r</var><sub>2</sub>)²</p>
+  {{code:engine/tier4_momentum/collisions.py:touching}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier0_kinematics_scalar.quantity import *
+>>> from engine.tier1_vectors.vector import Vector2, agrees
+>>> from engine.tier2_dynamics.units import KILOGRAM
+>>> from engine.tier3_energy import energy
+>>> from engine.tier4_momentum import collisions, momentum
+>>> MS = METRE_PER_SECOND
+>>> def at(x): return Vector2(decimal(x, METRE), 0.0 * METRE)
+>>> def moving(v): return Vector2(decimal(v, MS), 0.0 * MS)
+>>> r, here = decimal("0.0285", METRE), at("0")
+>>> collisions.touching(here, r, at("0.05"), r)
+>>> collisions.touching(here, r, at("0.06"), r)
+{{/session}}</code></pre></div></div>
+  <p class="note">Two balls of radius 28.5 mm touch with their centres 50 mm apart, and are apart at 60 mm. The decision is made on the nominal values the steps reached, as an event is noticed: a yes or a no, with no range.</p>
+</section>
+
+<section id="closing">
+  <h2><span class="sec">§2</span>Closing: the sign of a dot product</h2>
+  <p>Two bodies that touch while moving apart must not collide again: two gliders pushed apart from touching leave freely. Whether the gap is shrinking is the sign of its rate of change:</p>
+  <p class="formula">d/d<var>t</var> |<var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>|² = 2 (<var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>) · (<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>)</p>
+  <p>The bodies close when that dot product is negative <a class="aid" href="correctness.html#assumption-A4.5">A4.5</a>. No root, no division, no angle:</p>
+  {{code:engine/tier4_momentum/collisions.py:closing}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> still, there = moving("0"), at("0.057")
+>>> collisions.closing(here, moving("2"), there, still)
+>>> collisions.closing(here, moving("-2"), there, still)
+{{/session}}</code></pre></div></div>
+</section>
+
+<section id="line">
+  <h2><span class="sec">§3</span>One dimension, along the line of centres</h2>
+  <p>Two points can push on each other only along the line through them, the line of centres, with unit vector <var>n</var> = (<var>x</var><sub>2</sub> − <var>x</var><sub>1</sub>)/|<var>x</var><sub>2</sub> − <var>x</var><sub>1</sub>|. So a collision changes each velocity only along <var>n</var>; the components across it are untouched, and nothing spins <a class="aid" href="correctness.html#assumption-A4.5">A4.5</a>. Along <var>n</var> the collision is a problem in one dimension. Write <var>u</var><sub>1</sub> and <var>u</var><sub>2</sub> for the velocities' components along it. An elastic collision keeps both the momentum and the kinetic energy <a class="aid" href="correctness.html#assumption-A4.6">A4.6</a>:</p>
+  <p class="formula"><var>m</var><sub>1</sub>(<var>u</var><sub>1</sub> − <var>u</var><sub>1</sub>′) = <var>m</var><sub>2</sub>(<var>u</var><sub>2</sub>′ − <var>u</var><sub>2</sub>)</p>
+  <p class="formula"><var>m</var><sub>1</sub>(<var>u</var><sub>1</sub>² − <var>u</var><sub>1</sub>′²) = <var>m</var><sub>2</sub>(<var>u</var><sub>2</sub>′² − <var>u</var><sub>2</sub>²)</p>
+  <p>Each side of the second is a difference of squares, (<var>u</var> − <var>u</var>′)(<var>u</var> + <var>u</var>′). Divide it by the first, and what is left is <var>u</var><sub>1</sub> + <var>u</var><sub>1</sub>′ = <var>u</var><sub>2</sub> + <var>u</var><sub>2</sub>′: the speed at which the bodies part equals the speed at which they met. With the momentum equation, that gives the one answer besides "nothing happens":</p>
+  <p class="formula"><var>u</var><sub>1</sub>′ = ((<var>m</var><sub>1</sub> − <var>m</var><sub>2</sub>)<var>u</var><sub>1</sub> + 2<var>m</var><sub>2</sub><var>u</var><sub>2</sub>) / (<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)</p>
+  <p class="formula"><var>u</var><sub>2</sub>′ =((<var>m</var><sub>2</sub> − <var>m</var><sub>1</sub>)<var>u</var><sub>2</sub> + 2<var>m</var><sub>1</sub><var>u</var><sub>1</sub>) / (<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)</p>
+  <p>Equal masses swap their components along the line. A heavy striker goes on, slower; a light one comes back.</p>
+</section>
+
+<section id="elastic">
+  <h2><span class="sec">§4</span>The elastic collision, with no unit vector</h2>
+  <p>Subtracting the formulas above, each body's change along the line is a share of the relative velocity's part along it: <var>u</var><sub>1</sub>′ − <var>u</var><sub>1</sub> = −(2<var>m</var><sub>2</sub>/(<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)) (<var>u</var><sub>1</sub> − <var>u</var><sub>2</sub>). The relative velocity's part along the line, as a vector, is ((<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>) · <var>n</var>) <var>n</var>, and with <var>d</var> = <var>x</var><sub>1</sub> − <var>x</var><sub>2</sub> that is ((<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>) · <var>d</var> / <var>d</var> · <var>d</var>) <var>d</var>: the two square roots that <var>n</var> would need cancel. So the engine writes</p>
+  <p class="formula"><var>v</var><sub>1</sub>′ = <var>v</var><sub>1</sub> − (2<var>m</var><sub>2</sub>/(<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)) ((<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>) · <var>d</var> / <var>d</var> · <var>d</var>) <var>d</var></p>
+  <p class="formula"><var>v</var><sub>2</sub>′ = <var>v</var><sub>2</sub> + (2<var>m</var><sub>1</sub>/(<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)) ((<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>) · <var>d</var> / <var>d</var> · <var>d</var>) <var>d</var></p>
+  {{code:engine/tier4_momentum/collisions.py:elastic}}
+  <p>Three collisions: the stop shot, equal masses head on; a 6 kg bowling ball at 5 m/s into a 1.5 kg pin; and a 0.06 kg tennis ball at 10 m/s into a 0.54 kg basketball:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> m = decimal("0.17", KILOGRAM)
+>>> print(*collisions.elastic(m, here, moving("2"), m, there, still))
+>>> bowling_ball, pin = decimal("6", KILOGRAM), decimal("1.5", KILOGRAM)
+>>> print(*collisions.elastic(bowling_ball, here, moving("5"), pin, at("0.17"), still))
+>>> tennis_ball, basketball = decimal("0.06", KILOGRAM), decimal("0.54", KILOGRAM)
+>>> print(*collisions.elastic(tennis_ball, here, moving("10"), basketball, at("0.149"), still))
+{{/session}}</code></pre></div></div>
+  <p class="note" style="margin-bottom: 1.2rem">The cue ball stops, 0 within 1.3 × 10⁻¹⁵ m/s, and the struck ball leaves at 2 m/s. The bowling ball goes on at 3 m/s and the pin leaves at 8. The tennis ball comes back at 8 m/s and the basketball leaves at 2.</p>
+  <p>Off centre, equal masses with one at rest leave at right angles. Momentum gives <var>p</var><sub>1</sub> = <var>p</var><sub>1</sub>′ + <var>p</var><sub>2</sub>′; kinetic energy, for equal masses, |<var>p</var><sub>1</sub>|² = |<var>p</var><sub>1</sub>′|² + |<var>p</var><sub>2</sub>′|². Squaring the first and taking the second away leaves 2 <var>p</var><sub>1</sub>′ · <var>p</var><sub>2</sub>′ = 0. A cut shot, the struck ball's centre 57 mm away along (0.6, 0.8):</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> struck = Vector2(decimal("0.0342", METRE), decimal("0.0456", METRE))
+>>> cue_after, struck_after = collisions.elastic(m, here, moving("2"), m, struck, still)
+>>> print(cue_after, struck_after)
+>>> cue_after.dot(struck_after)
+{{/session}}</code></pre></div></div>
+  <div class="chart" style="max-width: 38rem">{{svg:cut_shot}}</div>
+  <p class="note">The struck ball leaves along the line of centres at (0.72, 0.96) m/s; the cue ball keeps the rest of its velocity, (1.28, −0.96) m/s, square to it. Their dot product is −2.2 × 10⁻¹⁶ with a range of 2.3 × 10⁻¹⁵ m²/s², which holds 0.</p>
+</section>
+
+<section id="stuck">
+  <h2><span class="sec">§5</span>Sticking, and the energy it loses</h2>
+  <p>Bodies that stick share one velocity, and momentum alone fixes it <a class="aid" href="correctness.html#assumption-A4.7">A4.7</a>:</p>
+  <p class="formula"><var>v</var>′ = (<var>m</var><sub>1</sub><var>v</var><sub>1</sub> + <var>m</var><sub>2</sub><var>v</var><sub>2</sub>) / (<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)</p>
+  {{code:engine/tier4_momentum/collisions.py:stuck}}
+  <p>The kinetic energy before less the kinetic energy after works out, with a line of algebra, to a quantity that depends only on the speed of closing:</p>
+  <p class="formula">Δ<var>K</var> = ½ μ |<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>|²,&emsp;&emsp;μ = <var>m</var><sub>1</sub><var>m</var><sub>2</sub> / (<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>), the reduced mass</p>
+  <p>A 2 kg glider at 3 m/s sticks to a 1 kg glider at rest:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> m1, m2, v1 = decimal("2", KILOGRAM), decimal("1", KILOGRAM), moving("3")
+>>> together = collisions.stuck(m1, v1, m2, still)
+>>> print(together)
+>>> lost = energy.kinetic(m1, v1) + energy.kinetic(m2, still) - energy.kinetic(m1 + m2, together)
+>>> predicted = 0.5 * (m1 * m2 / (m1 + m2)) * (v1 - still).dot(v1 - still)
+>>> print(lost, "lost;", predicted, "by the formula")
+>>> agrees(lost, predicted)
+{{/session}}</code></pre></div></div>
+  <p class="note">They go on at 2 m/s. 9 J of kinetic energy becomes 6 J: 3 J is lost, ½ × ⅔ kg × (3 m/s)², and the two ranges agree. Tier 3's energy diagnostic sees the loss: the kinetic energy before and after do not overlap.</p>
+</section>
+
+<section id="kept">
+  <h2><span class="sec">§6</span>Kept, within ranges</h2>
+  <p>The formulas keep momentum exactly, as algebra. Worked in the engine's arithmetic, every product and quotient rounds, so the momentum after is a range that must overlap the momentum before. In a scene every collision is logged with its bodies' velocities, total momentum and total kinetic energy before and after; momentum must be kept, and kinetic energy too if the collision is elastic, or the step fails <a class="aid" href="correctness.html#assumption-A4.10">A4.10</a> <a class="aid" href="correctness.html#assumption-A4.3">A4.3</a>:</p>
+  {{code:simulation/scene.py:Collision}}
+  <p>Ranges in the positions carry through. A ball moving in a field has Euler's declared error in its place; a place known to half a millimetre gives a line of centres known to about a hundredth of a radian, and the velocities after carry that:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> blurred = Vector2(Quantity(0.0342, METRE, 0.0005), Quantity(0.0456, METRE, 0.0005))
+>>> cue_after, struck_after = collisions.elastic(m, here, moving("2"), m, blurred, still)
+>>> print(cue_after, struck_after)
+>>> before = momentum.total_momentum([(m, moving("2")), (m, still)])
+>>> after = momentum.total_momentum([(m, cue_after), (m, struck_after)])
+>>> print(before, "before;", after, "after")
+>>> agrees(before, after)
+{{/session}}</code></pre></div></div>
+  <p class="note">The velocities after are known to about 0.05 m/s. The total momentum after is (0.34, 0) ± 0.017 kg m/s and agrees with the 0.34 kg m/s before. Its range is wide because interval arithmetic treats the two velocities' ranges as independent: it cannot see that what one ball loses along the line the other gains. The range is honest, and it still holds the momentum kept.</p>
+</section>
+
+<section id="moment">
+  <h2><span class="sec">§7</span>The moment of contact, bracketed</h2>
+  <p>A scene looks for contacts after each step: every pair of bodies with a radius that touch while closing collides there and then, by the closed form, pair after pair. Each body's calculator starts a new stretch from its new velocity <a class="aid" href="correctness.html#assumption-A4.9">A4.9</a>. The true moment of first contact lies somewhere within the step that found them touching, and the engine does not search inside the step for it; that is Tier 7's.</p>
+  <p>It can be bracketed all the same. Motion is continuous, and by the intermediate value theorem a body surely short of a place at one moment and surely past it at a later one reached it in between. The moment lies in the span of the two, their own ranges included <a class="aid" href="correctness.html#assumption-A0.21">A0.21</a>:</p>
+  {{code:engine/tier0_kinematics_scalar/quantity.py:between}}
+  <p>The stop shot: the object ball sits 0.5 m away, so the balls first touch when the cue ball's centre is 57 mm short of it, at 0.443 m, which at 2 m/s is 0.2215 s. The cue ball stops there, so a watch on it reaching 0.44 m, 1.5 ms before the touch, asks the scene when it passes a place on the way, and the scene proves a window for it <a class="aid" href="correctness.html#assumption-A0.28">A0.28</a>:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from simulation.presets import find_preset, load
+>>> shot = load(find_preset("STOP_SHOT"))
+>>> cue, ball = shot.objects()
+>>> first_touch = shot.watch_position(cue.id, decimal("0.44", METRE), axis=0)
+>>> shot.run()
+>>> found = shot.collisions()[0]
+>>> print(found.time, found.kind, found.momentum_kept, found.energy_kept)
+>>> print(*found.velocities_after)
+>>> touch = shot.occurrences(first_touch)[0]
+>>> print(touch.window_start, touch.noticed, touch.window)
+>>> print(touch.calculator, touch.validated)
+{{/session}}</code></pre></div></div>
+  <p class="note">Stepped every 0.1 ms, the scene finds the balls touching at the end of the step to 0.2215 s, the moment of first touch: the distance between the centres is 0.057 m to within the rounding the steps have gathered, an exact touch, and the scene decides it as touching. It collides them there, elastically, with momentum and kinetic energy both kept: the cue ball stops within 4.5 × 10⁻¹⁵ m/s and the struck ball leaves at 2 ± 4.4 × 10⁻¹⁵ m/s. The watch's window runs from the last moment the cue ball was surely short of 0.44 m to the first it was surely past; it holds the calculator's 0.22 s, and the event is validated.</p>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§8</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A4.4">A4.4</a> {{assumption:A4.4}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A4.5">A4.5</a> {{assumption:A4.5}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A4.6">A4.6</a> {{assumption:A4.6}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A4.7">A4.7</a> {{assumption:A4.7}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A4.3">A4.3</a> {{assumption:A4.3}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A4.10">A4.10</a> {{assumption:A4.10}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A4.9">A4.9</a> {{assumption:A4.9}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.21">A0.21</a> {{assumption:A0.21}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.28">A0.28</a> {{assumption:A0.28}}</p>
+  <ul>
+    <li>MIT 8.01 <em>Physics I: Classical Mechanics</em>, Fall 1999, Walter Lewin, Lecture 15, "Momentum - Conservation of Momentum - Center of Mass", and Lecture 16, "Collisions - Elastic and Inelastic - Center of Mass Frame of Reference": momentum kept, elastic and sticking collisions, the energy a sticking collision loses.</li>
+  </ul>
+</section>
+</main>
+</div>

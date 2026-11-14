@@ -1,0 +1,66 @@
+### The question
+
+A cart rolls along level ground at 2 m/s. Someone on it throws a ball straight up, at 9.8 m/s as they see it. Where does the ball come down: behind the cart, or back in it?
+
+### The calculator's answer
+
+Over the ground, the ball's velocity is the throw plus the cart's: (0, 9.8) + (2, 0) = (2, 9.8) m/s. Up, it is Tier 0's thrown ball: it stops rising at t = 9.8 / 9.820223 = 0.99794 s, 4.8899 m up, and is back at y = 0 at t = 1.99588 s. Along, it covers 2t, exactly as the cart does, so at 1.99588 s both are at x = 3.99176 m: the ball lands back in the cart. Seen from the cart, its velocity is (2, 9.8) − (2, 0) = (0, 9.8) m/s at the start. At every moment it is straight above the cart: it goes straight up and straight down.
+
+### In the scene
+
+A flat scene. The Cart starts at (0, 0) m, moving at (2, 0) m/s, with no acceleration. The Ball starts at (0, 0) m, moving at (0, 9.8) + (2, 0) m/s, with a = (0, −9.820223) m/s². The scene is stepped every 0.5 ms. Two watches ask when the ball's v_y reaches 0 and when its y reaches 0; the scene stops at the second.
+
+### Look
+
+At t = 1 s, the Cart is at (2, 0) m, moving at 2 m/s. The Ball is at (2 ± 2.3 × 10⁻¹³, 4.89234 ± 0.0025) m, against the calculator's (2, 4.88989) m, and v = (2, −0.0202) m/s: it has just passed the top, which is an event with window 0.99775 ± 0.00026 s, 0.99749 s to 0.99801 s, holding the calculator's 0.997941 s: validated.
+
+At t = 1.9965 s, the ball is back at the ground and the scene stops. Its landing window runs from 1.99549 s to 1.99701 s, 1.99625 ± 0.00076 s, and holds the calculator's 1.99588 s: validated. At that step the cart is at 3.993 m and the ball at (3.993, ≤ 0.0061) m: the ball lands in the cart's place, 3.99 m along.
+
+### What it shows
+
+Galileo's ship: whatever is dropped or thrown up aboard a moving ship comes down at the foot of the mast, because it shares the ship's motion. From the ground the ball's path is a parabola 3.99176 m long; from the cart, a straight line up and down. Both describe one motion. The ball and the cart have the same velocity along and no acceleration along, so their x are the same numbers at every step. A watch for the ball meeting the cart along x would never answer. They are level along x all the time, moving as one, and moving as one is not meeting (A0.19).
+
+### Try
+
+Brake the cart: give it a = (−1, 0) m/s². It comes to rest at 2 s, at x = 2 m. The ball, still moving along at 2 m/s, lands at x = 3.99176 m, 1.99176 m ahead of it. Seen from the braking cart, the ball drifts forward and lands moving at (1.99588, −9.8) m/s, the cart still creeping at 0.00412 m/s.
+
+### Build it yourself
+
+```python
+from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
+scene.set_axes(2)
+scene.set_step_size(decimal("0.0005", SECOND))
+pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
+scene.carry_model_error(
+    "the uniform field over the flight",
+    uniform_field_model_error(decimal("4.9", METRE), "earth"),
+    "first omitted term",
+    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+)
+scene.carry_model_error(
+    "the field's turning over the flight",
+    turning_model_error(decimal("4.0", METRE), "earth"),
+    "first omitted term",
+    "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
+)
+cart_velocity = Vector2(decimal("2", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
+throw = Vector2(0.0 * METRE_PER_SECOND, decimal("9.8", METRE_PER_SECOND))
+scene.add_object(
+    "Cart",
+    x=Vector2(0.0 * METRE, 0.0 * METRE),
+    v=cart_velocity,
+    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+)
+ball = scene.add_object(
+    "Ball",
+    x=Vector2(0.0 * METRE, 0.0 * METRE),
+    v=throw + cart_velocity,
+    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, pull),
+)
+scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
+scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
+```
+
+### Sources
+
+Galileo, *Dialogue Concerning the Two Chief World Systems*, Second Day (the stone let fall from the mast of a moving ship lands at its foot); MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (relative velocity by vector subtraction).
