@@ -20,6 +20,7 @@ Derivation: the projection method is Chorin (1968), Mathematics of Computation 2
 
 import math
 
+from engine.tier0_kinematics_scalar.enforcement import enforce
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, UNIT_ROUNDOFF, Quantity
 from engine.tier1_vectors.vector import Vector2
 from engine.tier13a_continuum.advection import CFL_TOLERANCE, courant_number
@@ -147,8 +148,13 @@ def solve_poisson(b, h, tolerance=PROJECTION_TOLERANCE):
     raise ValueError(f"the projection did not reach the residual tolerance in {MAX_SWEEPS} sweeps (A13a.2.1)")
 
 
-def project(field, h, tolerance=PROJECTION_TOLERANCE):
-    """The velocity minus grad p, where laplacian p = div field: its divergence is the residual (A13a.2.1)."""
+def project(field, h, tolerance=PROJECTION_TOLERANCE, projected=True):
+    """The velocity minus grad p, where laplacian p = div field: its divergence is the residual (A13a.2.1).
+    `projected` is the universe's A13a.2.1: True in ours. Where the universe bends the incompressibility, no pressure
+    acts and the field is returned as it came, its divergence what the self-advection left."""
+    enforce("A13a.2.1", isinstance(projected, bool), f"the projection is on or off, not {projected!r}", TypeError)
+    if not projected:  # A13a.2.1, as the universe has it: no pressure, nothing removes the divergence
+        return field
     p, _ = solve_poisson(divergence(field, h), h, tolerance)
     g = gradient(p, h, field.dimension)
     n = len(field.u)

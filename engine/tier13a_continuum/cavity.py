@@ -17,6 +17,8 @@ The reference is Ghia, Ghia and Shin (1982), Table I, the centreline x = 1/2 at 
 
 import math
 
+from engine.tier0_kinematics_scalar.enforcement import PRECONDITION, enforce
+
 PRESSURE_TOLERANCE = 1e-6  # 1/s: the largest divergence left after the correction (A13a.2.2)
 STEADY_TOLERANCE = 1e-3  # 1/s: the largest rate of change of a face velocity at steady state (A13a.2.2)
 MAX_SWEEPS = 5000  # A13a.2.2: SOR sweeps before the solver refuses to converge
@@ -143,14 +145,37 @@ def _correct(us, vs, phi, n, h):
     return u, v
 
 
+POSITIVE = "positive"  # our universe's viscosity: nu above zero, so Re above zero (A13a.2.2)
+SIGNS = (POSITIVE, "either")  # the rules a universe may bend A13a.2.2's sign to: "either" admits nu below zero too
+
+
+def checked_signs(signs):
+    """The signs a viscosity may take: "positive" in our universe, else "either" (A13a.2.2)."""
+    enforce("A13a.2.2", signs in SIGNS,  # a setting outside the list names no rule
+            f"the signs a viscosity may take are one of {SIGNS}, not {signs!r}", ValueError)  # fmt: skip
+    return signs
+
+
+def checked_reynolds(reynolds, signs=POSITIVE):
+    """Re as the universe has A13a.2.2: above zero in ours; nonzero, of either sign, where it is bent. Re below zero is
+    nu below zero: the viscous term nu laplacian u then adds to the velocity's curvature in place of smoothing it."""
+    checked_signs(signs)
+    holds = reynolds > 0.0 if signs == POSITIVE else reynolds != 0.0  # A13a.2.2, as the universe has it
+    enforce("A13a.2.2", holds, f"a Reynolds number {'above zero' if signs == POSITIVE else 'not zero'}, not {reynolds}",
+            ValueError, lift=PRECONDITION)  # fmt: skip
+    return reynolds
+
+
 def stable_time_step(n, lid, nu, length=1.0):
-    """A step below the explicit bound 1 / (2 U / h + 4 nu / h^2), with a factor 0.9 (A13a.2.2)."""
+    """A step below the explicit bound 1 / (2 U / h + 4 |nu| / h^2), with a factor 0.9 (A13a.2.2)."""
     h = length / n
-    return 0.9 / (2.0 * lid / h + 4.0 * nu / (h * h))
+    return 0.9 / (2.0 * lid / h + 4.0 * abs(nu) / (h * h))
 
 
-def start(n, reynolds, lid=1.0, length=1.0):
-    """The cavity at rest at time zero, of n places per side, Re = U L / nu (A13a.2.2)."""
+def start(n, reynolds, lid=1.0, length=1.0, signs=POSITIVE):
+    """The cavity at rest at time zero, of n places per side, Re = U L / nu (A13a.2.2). `signs` is the universe's
+    A13a.2.2: Re may be below zero where it is bent."""
+    checked_reynolds(reynolds, signs)  # A13a.2.2, as the universe has it
     if n < 4:  # A13a.2.2: the cavity has four or more places per side
         raise ValueError(f"a cavity of four or more places per side, not {n}")
     h = length / n
