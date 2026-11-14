@@ -5,7 +5,7 @@
 No figure of any of these sources is held here. The papers were not opened for this record, so every table is marked
 "to read": its printed figures, least count and uncertainty enter the record only once the page is read from the
 printed source (docs/sources/TO_READ.md, section "Tier 13a"). A preset that compares its run with one of these records
-says so in its explainer, and its comparison stays undecided until the figures are entered.
+states the comparison in its explainer, and its comparison stays undecided until the figures are entered.
 """
 
 from simulation.data import Dataset, Source
