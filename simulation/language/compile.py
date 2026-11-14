@@ -250,7 +250,7 @@ class _Lowering:
             self.questions.append(stmt)
             self.notes.append(f"line {stmt.line}: a question, read by the run (sprint 2); kept in the program")
         elif isinstance(stmt, S.Param):
-            raise _line_error(self.path, stmt, "a param is searched by the parameter search, not built yet.",
+            raise _line_error(self.path, stmt, "a param is searched by the parameter search, which a later sprint builds.",
                               "Give the value as a number, until the search is built.")
         elif isinstance(stmt, S.Unbuilt):
             raise _line_error(self.path, stmt, f"{stmt.keyword} is in the grammar; its lowering is not built yet.",
@@ -452,7 +452,7 @@ class _Lowering:
                               "Give it a value with let, or write the number.")
         if isinstance(node, S.Call):
             return self.call(node)
-        raise _line_error(self.path, node, "this is a reading, which a question asks, not a value.",
+        raise _line_error(self.path, node, "this is a reading, which a question asks; it has no value.",
                           "Use a question, or write the value as a number with its unit.")
 
     def quantity(self, node):

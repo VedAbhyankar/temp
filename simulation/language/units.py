@@ -38,7 +38,7 @@ def dimension_and_scale(parts):
     dimension, scale = DIMENSIONLESS, Decimal(1)
     for name, exponent, sign in parts:
         unit_dimension, unit_scale = UNITS[name]
-        if unit_scale is None:  # deg: its scale is a conversion, not a power of ten
+        if unit_scale is None:  # deg: its scale is a conversion, and no power of ten
             scale = None
             dimension = dimension * unit_dimension
             continue
@@ -49,5 +49,5 @@ def dimension_and_scale(parts):
 
 
 def text_of(dimension):
-    """A dimension as a unit the language reads back: "m/s^2", "kg m/s^2", or "1" when none."""
-    return str(dimension)
+    """A dimension as a unit the language reads back: "m/s^2", "N" for a newton, or "1" when none."""
+    return "N" if dimension == NEWTON else str(dimension)
