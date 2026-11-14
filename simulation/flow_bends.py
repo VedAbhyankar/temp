@@ -138,7 +138,8 @@ universe.register_bend(
     ours_value=cavity.POSITIVE,
     allowed="positive, or either sign and surely nonzero",
     meaning="A viscosity below zero turns the viscous stress into a source: the lid's shear steepens in place of "
-    "spreading, every mode of the velocity grows as exp(|nu| k^2 t) and the run leaves every bound. Only the "
+    "spreading, every mode of the velocity grows as exp(|nu| k^2 t) until the fluid outruns the lid and the step, its explicit "
+    "bound read at the fastest face, is refused. Only the "
     "walled cavity takes it; the explicit step's bound reads |nu|.",
     checked=cavity.checked_signs,
     rule=_viscosity_rule,

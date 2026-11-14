@@ -98,8 +98,8 @@ TIER13A_CYLINDER_PRESETS = [
         "CYLINDER_DRAG_RE_FORTY_SEVEN",
         "The cylinder in the channel at Re 47 (the street's onset, refused by the grid)",
         "The same cylinder at Reynolds number 47, where an unbounded flow starts to shed its vortex street. On 16 places "
-        "across the cylinder is four cells wide, so the grid cannot hold the street: the run settles to a steady wake, and "
-        "the explainer reads that as the model's breakdown.",
+        "across the cylinder is four cells wide, so the grid cannot hold the street: the run is not steady at 2 s and its "
+        "largest speed is a jet of 7.04 m/s at the staircase's corner, the model's breakdown.",
         cylinder_drag_re_forty_seven,
         focus="Cylinder, Re 47, blockage 1/4",
         view="systems",

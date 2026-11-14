@@ -6,17 +6,17 @@ The same drop in the same stream as DYE_IN_A_STREAM, with the step halved, so th
 
 The upwind step of a current u on places dx has the modified equation c_t + u c_x = (u dx / 2)(1 − C) c_xx, so its artificial diffusion is D_num = u dx (1 − C) / 2. With u = 1 mm/s, dx = 20 µm and C = 1/2 this is 5.0 × 10⁻⁹ m²/s, which is 11.8 times fluorescein's D = 4.25 × 10⁻¹⁰ m²/s (Culbertson, Jacobson and Ramsey, Talanta 56, 365 (2002)).
 
-A Gaussian released 50 s before the start, whose variance grows at 2 (D + D_num) after that, has a peak of 1/√(2π σ²) with σ² = 2D(50 s + t) + 2 D_num t. From that, the peak is 1282 kg/m³ at 5 s and 880 kg/m³ at 15 s. These are the calculator's values; the run's readings below are compared with them.
+A Gaussian released 50 s before the start, whose variance grows at 2 (D + D_num) after that, has a peak of 1/√(2π σ²) with σ² = 2D(50 s + t) + 2 D_num t. From that, the peak is 1282.6 kg/m³ at 5 s and 880.6 kg/m³ at 15 s. These are the calculator's values; the run's readings below are compared with them.
 
 ### In the scene
 
-The same 10 000 walkers of fluorescein as DYE_IN_A_STREAM, carried at 1 mm/s, and the same grid, with the step of 0.01 s, which gives C = u dt / dx = 0.5. The grid is on one axis (set_axes(1)); in a plane or in space the same upwind step would run along each axis, and a solid grid is not built in 13a.
+The same 10 000 walkers of fluorescein as DYE_IN_A_STREAM, carried at 1 mm/s, and the same grid, with the step of 0.01 s, which gives C = u dt / dx = 0.5. 2D/3D: the grid is on one axis (set_axes(1)); in a plane or in space the same upwind step would run along each axis, and a solid grid is not built in 13a.
 
 ### Look
 
 At 5 s the grid's peak is 1281.8 kg/m³, at x = 4.99 mm, against 1843.3 kg/m³ at C = 1 (the closed form for fluorescein's D alone is 1845.1). At 15 s the peak is 880.3 kg/m³, at x = 15.0 mm, against 1696.1 at C = 1 and 1697.2 for the closed form.
 
-The calculator's peaks are 1282 at 5 s and 880 at 15 s, so the grid agrees with the modified equation to 0.1 % at both times. Its total mass is 1 kg/m² throughout.
+The calculator's peaks are 1282.6 at 5 s and 880.6 at 15 s, so the grid agrees with the modified equation to 0.1 % at both times. Its total mass is 1 kg/m² throughout.
 
 ### What it shows
 

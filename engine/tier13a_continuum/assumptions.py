@@ -181,9 +181,12 @@ ASSUMPTIONS = (
         "three grids (N = 16, 24, 32), its observed order checked near one, its error estimated by the spread "
         "between the limits at the observed order and at order one. "
         "The Ghia minimum is UNVERIFIED (from memory of Table I, the paper not opened). The periodic path of 13a.2.1 "
-        "is unchanged.",
+        "is unchanged. Each step is refused past the explicit bound 1 / (2 |u|max / h + 4 |nu| / h^2), |u|max the "
+        "fastest face or the lid, whichever is faster: the step set at the call from the lid's speed holds only while "
+        "no face outruns the lid.",
         [
             f"{_CAV}.run_to_steady",
+            f"{_CAV}.step",
             f"{_CAV}._ghost_u",
             f"{_CAV}._ghost_v",
             f"{_CAV}._poisson",

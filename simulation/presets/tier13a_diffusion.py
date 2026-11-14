@@ -50,7 +50,7 @@ def dye_spreads(scene):
     scene.stop_at_time(decimal("1000", SECOND))
 
 
-COARSE_DX = decimal("5e-4", METRE)  # m: 0.5 mm, about 1.8 places per spread at 1000 s (breakdown: grid too coarse)
+COARSE_DX = decimal("5e-4", METRE)  # m: 0.5 mm, about 1.9 places per spread at 1000 s (breakdown: grid too coarse)
 COARSE_CELLS = 80  # places: a 40 mm window, 21 spreads at 1000 s on each side
 TEN_D = 4.25e-9  # m²/s: ten times fluorescein's D, the sweep's second point (grid only)
 TEN_D_STOP = decimal("100", SECOND)  # s: read 150 s after the release, so D t is that of fluorescein at 1500 s
@@ -134,7 +134,7 @@ TIER13A_PRESETS = [
     Preset(
         "DYE_SPREADS_COARSE_GRID",
         "A drop of dye on a grid of 0.5 mm places",
-        "The same drop of fluorescein on 80 places 0.5 mm apart, a 40 mm window: about 1.8 places per spread at "
+        "The same drop of fluorescein on 80 places 0.5 mm apart, a 40 mm window: about 1.9 places per spread at "
         "1000 s, so the grid's peak falls short of the closed form. The breakdown of 13a.0's grid.",
         dye_spreads_coarse_grid,
         focus="Fluorescein grid, 0.5 mm places",

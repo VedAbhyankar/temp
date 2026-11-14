@@ -187,10 +187,16 @@ def start(n, reynolds, lid=1.0, length=1.0, signs=POSITIVE):
 
 
 def step(state, dt):
-    """One projection step of length dt from the state: the predictor, the Poisson solve from the state's
+    """One projection step of length dt from the state, refused past the explicit bound read at the fastest face
+    (A13a.2.2): the predictor, the Poisson solve from the state's
     phi (warm start, copied, so the old state is left as it was), and the corrector (A13a.2.2).
     Returns the new state; its steady flag is False, the steady criterion being the caller's (rate)."""
     n, h = state.n, state.h
+    fastest = max(state.lid, max(abs(x) for row in state.u for x in row), max(abs(x) for row in state.v for x in row))
+    bound = 1.0 / (2.0 * fastest / h + 4.0 * abs(state.nu) / (h * h))  # m/s, s: the explicit bound at the fastest face
+    enforce("A13a.2.2", dt <= bound,  # the bound of the call holds while no face outruns the lid
+            f"the cavity's step is stable only up to 1 / (2 |u|max / h + 4 |nu| / h^2) = {bound:.6g} s with the fastest "
+            f"face at {fastest:.6g} m/s, not {dt:.6g} s", ValueError)  # fmt: skip
     us, vs = _predict(state.u, state.v, n, h, state.nu, state.lid, dt)
     b = _cell_divergence(us, vs, n, h)
     phi = [row[:] for row in state.phi]

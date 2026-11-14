@@ -649,4 +649,4 @@ is in `simulation/datasets/poiseuille.py`.
 | GHIA_1982_RE_400 | Ghia's centreline u at Re = 400, column Re = 400 | U. Ghia, K. N. Ghia and C. T. Shin, J. Comput. Phys. 48, 387-411 (1982), Table I | to read |
 | CYLINDER_DRAG_LOW_RE | Drag coefficient of a cylinder against Re at low Re | D. J. Tritton, J. Fluid Mech. 6, 547-567 (1959), table; C. Wieselsberger, Phys. Z. 22, 321 (1921), citation to check | to read |
 | DIFFUSION_GRAHAM_FICK | Diffusion rates of salts, Graham (1850); Fick's law (1855) | T. Graham (1850), Phil. Trans., volume and pages to check; A. Fick, Ann. Phys. 170, 59-86 (1855) | to read |
-| PIPE_TRANSITION_REYNOLDS | Critical velocity of the dye band against diameter | O. Reynolds, Phil. Trans. 174, 935-982 (1883) | to read |
+| PIPE_TRANSITION_REYNOLDS | Table I's three diameters and the mean log B entered from an OCR of the scan; the per-run velocities and temperatures, and the viscosity formula's coefficients of p. 953, not entered | O. Reynolds, Phil. Trans. 174, 935-982 (1883), Table I, p. 954 | read by OCR; to confirm on a page image |

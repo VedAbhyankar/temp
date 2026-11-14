@@ -8,7 +8,9 @@ Lamb's formula, C_D = 8 π / (Re (1/2 − γ − ln(Re / 8))), is positive only 
 
 ### In the scene
 
-The channel is one metre high on 16 places across, and the cylinder of diameter 0.25 m is four cells wide. The viscosity follows from Re = U D / ν with U = 0.5774 m/s, so ν = 0.00307 m²/s. The explicit viscous bound is far above the step of 0.0034 s, and the advection bound h / U is 0.108 s, so the run is stable at both bounds.
+The channel is one metre high on 16 places across, and the cylinder of diameter 0.25 m is four cells wide. The viscosity follows from Re = U D / ν with U = 0.5774 m/s, so ν = 0.00307 m²/s. The explicit viscous bound is far above the step of 1/192 s = 0.0052 s, and the advection bound h / U is 0.108 s at the mean speed and 0.0089 s at the corner jet of 7.04 m/s, so the run is stable at both bounds.
+
+2D/3D: two axes, a cylinder of infinite span. A finite cylinder sheds from its ends as well, and in three axes the street's onset moves with the span and the end conditions; tier 13a builds no three-axis flow.
 
 ### Look
 
@@ -16,7 +18,7 @@ Every figure below is read from the run with `tools/run_preset.py CYLINDER_DRAG_
 
 At t = 0.99 s the largest speed is 7.04 m/s at x = 0.594, y = 0.781, against the mean speed of 0.577 m/s. The steady flag is not set, and the rate of change is 0.166 m/s².
 
-At t = 1.99 s (after 200 steps) the largest speed is still 7.04 m/s at the same place. The rate has fallen to 3.3 × 10⁻⁴ m/s², which is above the cylinder's steady criterion of 10⁻⁴ m/s², so the flow is not steady at the time read. The largest divergence is 9.6 × 10⁻⁷ s⁻¹, at the projection's residual.
+At t = 1.99 s (after 383 steps of the flow) the largest speed is still 7.04 m/s at the same place. The rate has fallen to 3.3 × 10⁻⁴ m/s², which is above the cylinder's steady criterion of 10⁻⁴ m/s², so the flow is not steady at the time read. The largest divergence is 9.6 × 10⁻⁷ s⁻¹, at the projection's residual.
 
 Along y = 0.4688 the least u is −0.34114 at x = 0.781, a reverse flow in the wake about 0.6 of the mean speed.
 

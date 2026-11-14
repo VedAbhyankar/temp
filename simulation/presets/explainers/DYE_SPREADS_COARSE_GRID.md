@@ -4,9 +4,9 @@ The same drop of fluorescein as DYE_SPREADS, put on a grid whose places are 0.5 
 
 ### The calculator's answer
 
-The concentration after time t from a point release of mass M is c = M exp(-x² / 4Dt) / √(4πDt), with D = 4.25 × 10⁻¹⁰ m²/s (Culbertson, Jacobson and Ramsey, Talanta 56, 365 (2002); its uncertainty is not yet recorded). The spread √(2Dt) is 0.92 mm at 1000 s, and 0.21 mm at the drop's release, which the grid takes 50 s before its start.
+The concentration after time t from a point release of mass M is c = M exp(-x² / 4Dt) / √(4πDt), with D = 4.25 × 10⁻¹⁰ m²/s (Culbertson, Jacobson and Ramsey, Talanta 56, 365 (2002); its uncertainty is not yet recorded). The spread √(2Dt), t counted from the release 50 s before the grid starts, is 0.21 mm at the grid's start and 0.94 mm at 1000 s.
 
-A grid of places spaced dx resolves a spread σ when dx is well below σ. At 1000 s the spacing is 1.8 spreads per place's width, and at the release 2.4 places per spread. Below about four places per spread the sampled sum c dx stops being the mass, and the profile's peak is set by where the places happen to fall.
+A grid of places spaced dx resolves a spread σ when dx is well below σ. At 1000 s a spread is 1.9 places, and at the grid's start it is 0.41 of a place: a place is 2.4 spreads wide. Below about four places per spread the sampled sum c dx stops being the mass, and the profile's peak is set by where the places happen to fall.
 
 ### In the scene
 

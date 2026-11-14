@@ -4,11 +4,13 @@ In our universe the viscous term ν∇²u smooths the velocity, with ν above ze
 
 ### The calculator's answer
 
-A mode of wavenumber k of the velocity is multiplied by exp(−ν k² t) in the continuum: it dies for ν above zero, and grows as exp(|ν| k² t) for ν below zero, fastest for the shortest wavelengths. On this grid the shortest wave has k = π / h = 75.4 m⁻¹, and |ν| k² = 57 s⁻¹: a growth of e^(57 t), a factor of 3 × 10² in 0.1 s by this estimate alone. The explicit predictor's own factor at that mode, 1 + 4 |ν| dt / h² with dt = 0.01267 s, is 1.29 a step. The run grows faster than either: from 8.7 m/s at 0.253 s to 3.5 × 10⁵ m/s at 0.355 s, a factor of 4 × 10⁴ in 8 steps, since the lid's shear and the velocity's own transport feed what the viscous term amplifies (the feedback is not isolated here: a labelled estimate). There is no steady state to compare with: the steady criterion of A13a.2.2 is never met.
+A mode of wavenumber k of the velocity is multiplied by exp(−ν k² t) in the continuum: it dies for ν above zero, and grows as exp(|ν| k² t) for ν below zero, fastest for the shortest wavelengths. On this grid the shortest wave has k = π / h = 75.4 m⁻¹, and |ν| k² = 57 s⁻¹: a growth of e^(57 t), a factor of 3 × 10² in 0.1 s by this estimate alone. The explicit predictor's own factor at that mode, 1 + 4 |ν| dt / h² with dt = 0.01267 s, is 1.29 a step; at the grid's checkerboard, k = √2 π / h, it is 1 + 8 |ν| dt / h² = 1.58 a step, and the continuum's |ν| k² is 114 s⁻¹.
+
+The step is 0.9 of the explicit bound 1 / (2 U / h + 4 |ν| / h²) with U the lid's speed, and that bound holds only while no face moves faster than the lid. The viscous term here drives the fluid past the lid: the bound is passed once the fastest face exceeds (1 / dt − 4 |ν| / h²) h / 2 = (78.93 − 23.04) / 48 = 1.164 m/s. The fastest face grows 0.134, 0.296, 0.493, 0.734, 1.028 and 1.390 m/s over the first six steps, a factor near 1.35 a step at the end, between the one-axis and the checkerboard factors. So the seventh step, at 0.0887 s, is past the bound. Past it the upwind step's own factor |1 − 2C| exceeds one as well, and a run that went on would show the scheme's growth and not the viscosity's: the check on the step stops the run there (A13a.2.2). There is no steady state to compare with: the steady criterion of A13a.2.2 is never met.
 
 ### In the scene
 
-The cavity of LID_DRIVEN_CAVITY at Re = −100 with the viscosity bent to either sign before the run (`scene.bend("A13a.2.2", "either")`), stopped at 0.36 s, 28 steps. The explicit step's bound reads |ν|: 1 / (2 U / h + 4 |ν| / h²) = 0.01408 s, and the step is 0.9 of it. In our universe the cavity is refused at the call, naming A13a.2.2. The bend reaches the cavity alone; the channel and the cylinder keep ν above zero (A13a.3.2).
+The cavity of LID_DRIVEN_CAVITY at Re = −100 with the viscosity bent to either sign before the run (`scene.bend("A13a.2.2", "either")`), stopped at 0.08 s, 6 steps. The explicit step's bound reads |ν|: 1 / (2 U / h + 4 |ν| / h²) = 0.01408 s at the lid's speed, and the step is 0.9 of it; each step reads the bound again at the fastest face. In our universe the cavity is refused at the call, naming A13a.2.2. The bend reaches the cavity alone; the channel and the cylinder keep ν above zero (A13a.3.2).
 
 2D/3D: two axes, as in the base case. A viscosity below zero in three axes would add the third direction's modes to the same growth.
 
@@ -16,13 +18,11 @@ The cavity of LID_DRIVEN_CAVITY at Re = −100 with the viscosity bent to either
 
 At t = 0. The cavity is at rest.
 
-At t = 0.0887 s. The largest speed at a cell centre is 1.83 m/s, nearly twice the lid's, at x = 0.479 m just below the lid: the fluid moves faster than the wall that drives it. The divergence stays at the pressure solve's residual, 8.3 × 10⁻⁷ s⁻¹.
+At t = 0.0507 s, after 4 steps. The largest speed at a cell centre is 0.734 m/s at x = 0.521 m, y = 0.979 m, just below the lid, and the largest rate of change of a face velocity 19 m/s². The divergence stays at the pressure solve's residual, 8.9 × 10⁻⁷ s⁻¹.
 
-At t = 0.190 s. The largest speed is 9.996 m/s, ten times the lid's, at x = 0.396 m, y = 0.979 m.
+At t = 0.0760 s, after 6 steps. The largest centre speed is 1.389 m/s at the same place, 1.39 times the lid's: the fluid moves faster than the wall that drives it, and the rate is 28.5 m/s². The divergence is 7.6 × 10⁻⁷ s⁻¹.
 
-At t = 0.279 s. The largest centre speed is 9.57 m/s and the largest rate of change of a face velocity 550 m/s²; the centre reading lags the face speeds, which are the larger.
-
-At t = 0.355 s, the 28th step. The largest face speed is 3.5 × 10⁵ m/s, 3.5 × 10⁵ times the lid's. The next step, at 0.367 s, is refused: the pressure's relaxation does not reach its tolerance in 5000 sweeps (A13a.2.2), as the right side of its equation has grown past what the solver can settle. The readings are estimates computed in floats.
+At t = 0.0887 s, the seventh step. Refused: the bound read at the fastest face, 1.390 m/s, is 0.01114 s, below the step of 0.01267 s (A13a.2.2). The readings are estimates computed in floats.
 
 ### What it shows
 
@@ -39,7 +39,7 @@ from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, SECOND, de
 
 scene.bend("A13a.2.2", "either")
 scene.add_flow("Lid-driven cavity, Re = -100", kind="cavity", n=24, Re=-100.0, lid=decimal("1", METRE_PER_SECOND))
-scene.stop_at_time(decimal("0.36", SECOND))
+scene.stop_at_time(decimal("0.08", SECOND))
 ```
 
 ### Sources

@@ -10,7 +10,9 @@ The breakdown is the grid's, and the run shows it. The record GHIA_1982_RE_400 h
 
 ### In the scene
 
-A walled 24 by 24 grid, staggered as at Re 100, with the projection of A13a.2.2. The step is 0.01 s, below the explicit bound of 0.0199 s at this Re, so the run takes 6000 steps to its time limit of 60 s, the cavity's MAX_TIME. The steady criterion is a rate of change of a face velocity at or below 10⁻³ m/s².
+A walled 24 by 24 grid, staggered as at Re 100, with the projection of A13a.2.2. The step is 0.9 of the explicit bound of 0.0199 s at this Re, 0.01789 s, so the run takes 3353 steps to its time limit of 60 s, the cavity's MAX_TIME. The steady criterion is a rate of change of a face velocity at or below 10⁻³ m/s².
+
+2D/3D: two axes, as at Re 400. In a cube the lid's flow is no longer two-dimensional at Re 1000 (end walls and corner eddies), so a third axis changes the physics as well as the grid; tier 13a builds no three-axis flow.
 
 ### Look
 

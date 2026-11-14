@@ -24,7 +24,7 @@ NO_PROJECTION_CELLS = 32
 NO_PROJECTION_STOP = decimal("1.5", SECOND)  # 15 steps of h / 2: the divergence has passed 1 per second, the vortex's own gradient
 
 NEGATIVE_RE = -100.0
-NEGATIVE_RE_STOP = decimal("0.36", SECOND)  # 28 steps: the largest face speed is 3.5e5 m/s; step 29 (0.367 s) is refused (A13a.2.2)
+NEGATIVE_RE_STOP = decimal("0.08", SECOND)  # 6 steps: the fastest face is 1.39 m/s; step 7 (0.0887 s) passes the bound (A13a.2.2)
 
 
 def diffusion_run_backwards(scene):
@@ -73,8 +73,8 @@ TIER13A_UNIVERSE_PRESETS = [
         "CAVITY_OF_NEGATIVE_VISCOSITY",
         "The cavity at a viscosity below zero (Re = -100)",
         "The lid-driven cavity of LID_DRIVEN_CAVITY at Re = -100 on 24 by 24 places: the viscous term steepens the "
-        "velocity in place of smoothing it, the largest speed passes ten times the lid's by 0.19 s, and the pressure "
-        "solve refuses at 0.367 s.",
+        "velocity in place of smoothing it, the fastest face passes the lid's speed by 0.063 s, and the seventh step, at "
+        "0.0887 s, is refused: the explicit bound read at the fastest face is passed.",
         cavity_of_negative_viscosity,
         focus="Lid-driven cavity, Re = -100",
         view="systems",

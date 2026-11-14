@@ -10,13 +10,15 @@ The grid's own viscosity is the first-order upwind term |u| h / 2, labelled esti
 
 ### In the scene
 
-A walled grid of 24 by 24 places on a staggered (MAC) arrangement, as at Re 100 (LID_DRIVEN_CAVITY). Each step is Chorin's projection (A13a.2.2), the pressure solved to a divergence of 10⁻⁶ s⁻¹. The step is 0.01 s, below the explicit bound 1 / (2 U / h + 4 ν / h²), which at this Re is 0.0186 s. The run stops at 20 s, after 2000 steps, and reads the steady flag and rate at that moment.
+A walled grid of 24 by 24 places on a staggered (MAC) arrangement, as at Re 100 (LID_DRIVEN_CAVITY). Each step is Chorin's projection (A13a.2.2), the pressure solved to a divergence of 10⁻⁶ s⁻¹. The step is 0.9 of the explicit bound 1 / (2 U / h + 4 ν / h²), which at this Re is 0.0186 s: 0.01674 s. The run stops at 20 s, after 1194 steps of the flow, and reads the steady flag and rate at that moment.
+
+2D/3D: two axes, the square's plane. A cube driven by one lid adds a third velocity component and a third face family to the staggered grid, and its numerical viscosity |u| h / 2 enters along each axis; tier 13a builds no three-axis flow.
 
 ### Look
 
 Every figure below is read from the run with `tools/run_preset.py LID_DRIVEN_CAVITY_RE_400 --at 20 --line x=0.5`. The grid's places sit at the cell centres, so the nearest line to x = 0.5 is x = 0.5208, the twelfth place.
 
-At t = 20.0 s (t = 19.989 s at the last reading, after 2000 steps) the largest speed is 0.771 m/s at x = 0.6875, y = 0.979, near the lid. The largest divergence is 9.6 × 10⁻⁷ s⁻¹, at the projection's residual. The steady flag is set, and the largest rate of change of a face velocity is 3.7 × 10⁻⁴ m/s², below the 10⁻³ m/s² of the criterion.
+At t = 20.0 s (t = 19.989 s at the last reading, after 1194 steps of the flow) the largest speed is 0.771 m/s at x = 0.6875, y = 0.979, near the lid. The largest divergence is 9.6 × 10⁻⁷ s⁻¹, at the projection's residual. The steady flag is set, and the largest rate of change of a face velocity is 3.7 × 10⁻⁴ m/s², below the 10⁻³ m/s² of the criterion.
 
 Along x = 0.5208 the least u is −0.17474 at y = 0.4375. The reverse flow is weaker than at Re 100 on the same grid, where the same reading is −0.19149 at y = 0.4792 at t = 7.69 s.
 

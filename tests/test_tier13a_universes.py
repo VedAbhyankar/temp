@@ -6,7 +6,7 @@ bent universe's run, in the vocabulary of the tier: a diffusivity, a divergence,
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, SECOND, Quantity, decimal
 from engine.tier13a_continuum import projection
 from simulation.grid_field import SQUARE_METRE_PER_SECOND
 from simulation.presets.tier13a_diffusion import DX, drop
@@ -62,5 +62,5 @@ def test_a_reynolds_number_below_zero_is_refused_in_our_universe_and_grows_in_a_
     scene.bend("A13a.2.2", "either")
     scene.add_flow("c", kind="cavity", n=24, Re=-100.0, lid=lid)
     scene.stop_at_time(decimal("0.2", SECOND))
-    scene.run()
-    assert max(abs(p[2][0].value) for p in scene.flow_readings("c")["places"]) > 5.0  # beyond five times the lid's speed
+    with pytest.raises(ValueError, match="fastest face"):  # A13a.2.2: the bound read at the fastest face, not the lid
+        scene.run()

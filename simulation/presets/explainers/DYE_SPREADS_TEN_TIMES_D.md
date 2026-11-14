@@ -4,7 +4,7 @@ If the same drop spread ten times faster, would its profile be the same shape at
 
 ### The calculator's answer
 
-The concentration after time t from a point release of mass M is c = M exp(-x² / 4Dt) / √(4πDt). For D = 4.25 × 10⁻⁹ m²/s, ten times fluorescein's D (Culbertson, Jacobson and Ramsey, Talanta 56, 365 (2002)), the drop released 50 s before the start has a spread of 2.06 mm at that release and √(2 D · 150 s) = 2.92 mm at 100 s.
+The concentration after time t from a point release of mass M is c = M exp(-x² / 4Dt) / √(4πDt). For D = 4.25 × 10⁻⁹ m²/s, ten times fluorescein's D (Culbertson, Jacobson and Ramsey, Talanta 56, 365 (2002)), the drop released 50 s before the start has a spread of √(2 D · 50 s) = 0.65 mm at the grid's start and √(2 D · 150 s) = 1.13 mm at 100 s.
 
 The shape depends on the product D t. The grid's time since release, 150 s, times ten gives D t of fluorescein at 1500 s. So at 100 s the profile is fluorescein's at 1500 s.
 

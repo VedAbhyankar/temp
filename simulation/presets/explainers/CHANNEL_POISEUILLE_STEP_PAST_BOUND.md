@@ -8,7 +8,7 @@ With h = H / 8 = 0.125 m and ν = 0.5 m²/s, the bound is h² / (4 ν) = 0.01562
 
 ### In the scene
 
-The channel of 13a.3, 8 places across and 16 along, driven by G = 1 m/s² with ν = 0.5 m²/s, and the step of 0.01 s. The channel is a plane flow in two dimensions; a three-dimensional channel would need a third index, which 13a does not build.
+The channel of 13a.3, 8 places across and 16 along, driven by G = 1 m/s² with ν = 0.5 m²/s, and the step of 0.01 s. 2D/3D: the channel is a plane flow in two dimensions; a three-dimensional channel would need a third index, which 13a does not build.
 
 ### Look
 
