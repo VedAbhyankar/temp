@@ -542,3 +542,12 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      the root and wins where a general guide differs; the conflicts between the guides are reconciled in the index
      (the number of agents, sources read in full, the memory guard, long runs as detached scripts, the status list),
      and the work they open is listed in HANDOVER, section 8.
+
+135. The owner, 2026-11-14: the three-way split (Phase R stage 1) and the scriptification of scenes (the scene
+     language, item 57; worlds, item 69) are of high importance and are to be got going within the work under way.
+     The coordinator's ruling (item 94): the split moves forward to the first quiet point, right after Tier 13a's
+     families merge and before Tier 13b starts, as one sprint of scripted moves checked by the suite, so every later
+     sprint works on the new layout; the scene language starts now as a second lane in its own package
+     (`simulation/language/`, which the split keeps under `simulation/`), building `language.md`'s compiler slice by
+     slice from the examples of its section 3, with a writer that turns an existing preset into a program so the
+     presets become scripts as the lane advances; the strands of `roadmap.md` section 2 otherwise keep their order.

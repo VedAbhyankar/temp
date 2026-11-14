@@ -20,14 +20,17 @@ Phase B what only the restructured engine reaches, a compiled port, and the adva
 ## 2. The order of work (owner, 2026-11-14)
 
 One strand at a time, one builder at a time with an Opus review after each sprint, small items done by the
-coordinator inline. The book and the history wait; infrastructure is taken up only where a step needs it.
+coordinator inline; the scene language runs beside as a second lane (note 135). The book and the history wait;
+infrastructure is taken up only where a step needs it.
 
 | Step | Strand | Section | Ends when |
 | --- | --- | --- | --- |
-| 1 | Simulation depth: the lab ledger, then Tiers 13a to 19 one at a time | 3 | every topic of Tiers 13a to 19 has its family, its explainers from runs and its lesson link, and the 2D/3D switch holds for each family |
+| 1 | Simulation depth: the lab ledger, then Tier 13a | 3 | Tier 13a's families stand and are merged |
+| 1a | Phase R stage 1, the three-engine split, at the quiet point after Tier 13a (note 135) | 6 | the suite passes on the new layout |
+| 1b | Simulation depth continued: Tiers 13b to 19 one at a time | 3 | every topic of Tiers 13a to 19 has its family, its explainers from runs and its lesson link, and the 2D/3D switch holds for each family |
+| alongside | The scene language (note 135), a second lane in `simulation/language/`: the compiler slice by slice from `language.md` section 3, a writer that turns a preset into a program, films' shots as its camera part | 9 | every preset has its program and the benchmark worlds are written in it |
 | 2 | The rigour sweep's gate, tier by tier from 0 to 19, each backlog item and failing test closed when its tier comes | 4 | every tier passes the gate of `rigor_sweep.md` section 7 |
 | 3 | Renderings: the five films reviewed and improved, the flagships made, new ones listed | 5 | the twelve flagships made |
-| 4 | Phase R stage 1, the three-engine split | 6 | the suite passes on the new layout |
 | 5 | Phase R stages 2 to 7 | 6 | the numeric backend, the algorithms, the benchmarks and the platforms stand |
 | 6 | The book to the epilogue, the ledger pass, the owner's sources | 7 | QUEUE.md is struck through |
 | 7 | History: the road-tree; `history/tiered` | 8 | |
