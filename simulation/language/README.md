@@ -27,8 +27,8 @@ readings as `tools/run_preset.py` does; `world.py check FILE.scene` prints the d
   `velocity verlet`, `collisions elastic` or `contact`, `restitution e`, `planet earth|moon|none`,
   `gravitation on|off`, `laws ...` (the run watches them; not lowered yet).
 - `body NAME` or `static NAME` blocks, with `mass`, `radius`, `x`, `v`, `a` and `shape disc|box|dumbbell|ring`.
-  A body with a mass is a `Scene.add_body` (or `add_rigid_body` with a shape); a body without one is moved by
-  its acceleration, `add_object`.
+  A body with a mass is a `Scene.add_body` (or `add_rigid_body` with a shape), and an `a` on it is refused; a body
+  without one is moved by its acceleration, `add_object`.
 - Quantities: a number with a unit (`0.5 kg`, `9.8 m/s^2`, `1 ms`, `2358000 s`, `N`, `deg`), a range with
   `+- r` and a quoted figure with `(quoted)`. A vector is `(a, b) unit`. Arithmetic on quantities, `polar`,
   `cos`, `sin`, `sqrt`, `degrees`, with the engine's own `Dimension` algebra.
@@ -56,9 +56,13 @@ The tier a feature needs is the one the plan's examples cite (vectors in two axe
 elastic collisions, contacts, the planet's pull, the Verlet integrator, shapes). That table is in `compile.py`
 (`FEATURE_TIERS`) until a `physics.tiers` module exists; the plan names it as the owner of the ladder.
 
-`BALL_DROP` is labelled Tier 0 in its preset and uses the planet's real pull, which the table puts at Tier 5. The
-writer writes `tier 5` and a comment saying so, and the round trip reads the same figures: the tier label of
-the preset is the thing that disagrees; the calls agree.
+The tier a program states is the tier of its concept, as a preset's is. The planet's pull is the ground every tier
+stands on (A5.27; the directive "near the ground use the planet's real pull"): `planet` needs no tier, and on a
+planet the mass and the axes of the bodies it pulls are the environment, so `BALL_DROP` reads `tier 0`, as its
+preset is labelled, and a force or a radius under `tier 0` is still refused.
+
+Quantities are written as language.md section 4 has them, `0.17 kg +- 0.5 g`; the writer writes a range wherever
+it is wider than the one its decimal literal carries by itself (the planet's pull in `LAUNCH_45`, 5.9e-8 m/s^2).
 
 ## How a program runs
 

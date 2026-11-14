@@ -39,7 +39,7 @@ FEATURE_TIERS = {
     "elastic": (4, "elastic collisions (A4.8)"),
     "shape": (6, "a shape, for rigid bodies (A6.1)"),
     "verlet": (5, "the velocity Verlet integrator (A5.7)"),
-    "planet": (5, "the planet's pull (A5.27)"),
+    "planet": (0, "the planet's pull, the ground every tier stands on (A5.27)"),
     "gravitation": (5, "gravitation (A5.1)"),
     "contact": (7, "contacts (A7.1)"),
     "restitution": (7, "restitution (A7.9)"),
@@ -97,6 +97,11 @@ class _Checker:
 
     def __init__(self, tree, path, declared):
         self.tree, self.path, self.declared = tree, path, declared
+        # A scene on a planet stands on its real pull at every tier (A5.27, the owner's directive "near the ground
+        # use the planet's real pull"): the bodies it pulls carry the mass and the axes the pull acts through, and
+        # these are the environment; the scene's concept is what its tier names. A preset's tier is the tier of its concept.
+        self.on_planet = any(isinstance(stmt, S.Setting) and stmt.name == "planet" and stmt.value != "none"
+                             for stmt in tree.statements)
 
     def vector_lengths(self):
         lengths = set()
@@ -131,13 +136,13 @@ class _Checker:
         if isinstance(stmt, S.Body):
             found = []
             for prop in stmt.props:
-                if prop.name == "mass":
+                if prop.name == "mass" and not self.on_planet:
                     found.append(("mass", prop))
                 if prop.name == "radius":
                     found.append(("radius", prop))
                 if prop.name == "shape":
                     found.append(("shape", prop))
-                if isinstance(prop.value, S.Vector):
+                if isinstance(prop.value, S.Vector) and not self.on_planet:
                     found.append(("vector", prop))
             if stmt.kind == "static":
                 found.append(("shape", stmt))
@@ -306,6 +311,10 @@ class _Lowering:
         x = self.vector_or_default(stmt.name, props, "x", METRE, "zero position")
         v = self.vector_or_default(stmt.name, props, "v", METRE_PER_SECOND, "zero velocity")
         mass = self.value(props["mass"].value) if "mass" in props else None
+        if mass is not None and "a" in props:
+            raise _line_error(self.path, props["a"],
+                              f"{stmt.name} has a mass, and a body with a mass is moved by its forces and fields.",
+                              "Leave the acceleration out, or write a force; a body without a mass takes an a.")
         if mass is None and "shape" not in props and "radius" not in props:
             obj = self.add_moved(stmt, props, x, v)
         elif "shape" in props:
@@ -478,10 +487,8 @@ class _Lowering:
             dimension, scale = dimension_and_scale(node.unit)
             factor = angles.degrees(decimal("1", DIMENSIONLESS)) if scale is None else decimal(
                 _exact("1", scale), dimension)
-        items = [self.evaluate(item) for item in node.items]
-        if factor is not None:
-            items = [item * factor for item in items]
-        return Vector(*items)
+        vector = Vector(*[self.evaluate(item) for item in node.items])
+        return vector if factor is None else factor * vector
 
     def call(self, node):
         args = [self.evaluate(arg) for arg in node.args]

@@ -802,6 +802,9 @@ the command `tools/world.py` (`run`, `check`, `write`), the six programs in `wor
 agree: every body's position and velocity, and the time, have overlapping ranges after the same stop. Not built:
 the asks and the comparisons (kept on `Compiled.questions`, read by the run in the next sprint), `param` and `find`,
 the watch extremes, datasets, the properties charge, angle, omega, lifetime and colour, `carry_model_error` and force
-pairs (written as `# not yet` lines). The finding: `BALL_DROP` is labelled Tier 0 and uses the planet's real pull,
-which the feature table places at Tier 5; the writer states `tier 5` and says so, and the round trip agrees. The
-feature table is `FEATURE_TIERS` in `compile.py` until a `physics.tiers` module exists.
+pairs (written as `# not yet` lines). The finding: `BALL_DROP` is labelled Tier 0 and uses the planet's real pull, which the first feature table placed
+at Tier 5. The review's decision (2026-11-15): a program's tier is the tier of its concept, as a preset's is; the
+planet's pull is the ground every tier stands on (A5.27), so `planet` needs no tier and, on a planet, neither do the
+mass and the axes of the bodies it pulls; `BALL_DROP` reads `tier 0`. The feature table is `FEATURE_TIERS` in
+`compile.py` until a `physics.tiers` module exists; the ladder's order is `viz/tiers.py`'s, which the simulation
+may not import, so the module that owns it moves below the simulation when the compiler first needs a sub-tier.

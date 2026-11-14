@@ -9,7 +9,7 @@ writer keeps the mutating calls it knows, and the rest appear as "not yet" lines
 
 import re
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
 from simulation.language.compile import required_tier
 from simulation.presets import find_preset
 from simulation.scene import Scene
@@ -216,12 +216,21 @@ def _number(value):
 def _quantity(quantity, fallback):
     """A Quantity as a literal: its value in SI, then its unit; a dimensionless one has no unit."""
     dimension = quantity.dimension if fallback is None else fallback
-    if dimension == DIMENSIONLESS:
-        return _number(quantity.value)
-    return f"{_number(quantity.value)} {text_of(dimension)}"
+    unit = "" if dimension == DIMENSIONLESS else f" {text_of(dimension)}"
+    text = f"{_number(quantity.value)}{unit}"
+    if _ranged(quantity):
+        text += f" +- {_number(quantity.radius)}{unit}"  # the range is written with the value
+    return text
+
+
+def _ranged(quantity):
+    """Whether a quantity's range is wider than the one the reader gives its decimal literal by itself."""
+    return quantity.radius > decimal(_number(quantity.value), quantity.dimension).radius
 
 
 def _vector(vector):
+    if any(_ranged(part) for part in vector):
+        return f"({', '.join(_quantity(part, None) for part in vector)})"
     unit = text_of(vector.dimension)
     return f"({', '.join(_number(part.value) for part in vector)}) {unit}"
 

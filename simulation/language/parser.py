@@ -419,6 +419,7 @@ class _Parser:
     def number(self):
         tok = self.take()
         uncertainty = None
+        unit = self.unit()  # quantity = NUMBER unit [ uncertainty ], language.md section 4: 0.17 kg +- 0.5 g
         if self.is_op("+-"):
             self.take()
             radius = self.expect("NUMBER", rule="an uncertainty")
@@ -426,7 +427,6 @@ class _Parser:
         elif self.is_op("(") and self.is_word("quoted", 1) and self.is_op(")", 2):
             self.pos += 3
             uncertainty = ("quoted", None, None)
-        unit = self.unit()
         if self.is_word("from") and self.is_word("dataset", 1):
             raise self.error(self.peek(), "a dataset is not read by this compiler yet.",
                              "Write the figure with its unit and its uncertainty, +- or (quoted).")
