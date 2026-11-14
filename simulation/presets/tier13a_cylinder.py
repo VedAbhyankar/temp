@@ -38,6 +38,10 @@ def cylinder_drag_re_five(scene):
     _cylinder(scene, "Cylinder, Re 5, blockage 1/4", 16, 0.25, 5.0)
 
 
+def cylinder_drag_re_forty_seven(scene):
+    _cylinder(scene, "Cylinder, Re 47, blockage 1/4", 16, 0.25, 47.0)
+
+
 def cylinder_blockage_eighth(scene):
     _cylinder(scene, "Cylinder, Re 1, blockage 1/8", 32, 0.125, 1.0)
 
@@ -87,6 +91,17 @@ TIER13A_CYLINDER_PRESETS = [
         "effect falls with the blockage, and its drag falls to about half the drag at blockage 1/4.",
         cylinder_blockage_eighth,
         focus="Cylinder, Re 1, blockage 1/8",
+        view="systems",
+        tier="13a",
+    ),
+    Preset(
+        "CYLINDER_DRAG_RE_FORTY_SEVEN",
+        "The cylinder in the channel at Re 47 (the street's onset, refused by the grid)",
+        "The same cylinder at Reynolds number 47, where an unbounded flow starts to shed its vortex street. On 16 places "
+        "across the cylinder is four cells wide, so the grid cannot hold the street: the run is not steady at 2 s and its "
+        "largest speed is a jet of 7.04 m/s at the staircase's corner, the model's breakdown.",
+        cylinder_drag_re_forty_seven,
+        focus="Cylinder, Re 47, blockage 1/4",
         view="systems",
         tier="13a",
     ),

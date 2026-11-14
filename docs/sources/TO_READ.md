@@ -638,3 +638,15 @@ Cited in `engine/tier17c_lattice/higgs.py` and in its assumptions, none of them 
 | — | Elitzur's theorem: a local gauge symmetry cannot break spontaneously on the lattice; the gauge-variant one-point function is zero | S. Elitzur, *Phys. Rev. D* 12, 3978 (1975) | to read |
 | — | The two-dimensional gauge field with massless fermions and its mass e/√π, cited by the Higgs slice's notes (tier17c.md) as the next subject | J. Schwinger, *Phys. Rev.* 128, 2425 (1962) | to read |
 | — | The plaquette action β Σ (1 − Re U_P) of the lattice gauge theory | K. G. Wilson, *Phys. Rev. D* 10, 2445 (1974) | to read (named in `u1_lattice.py`, which cites it) |
+
+## Tier 13a (`docs/tier_notes/tier13a.md`, the families of sprint 2, lab pass 2026-11-14)
+
+Records in `simulation/datasets/tier13a_flows.py`, all with no figure held until read; the Hagen and Poiseuille record
+is in `simulation/datasets/poiseuille.py`.
+
+| Record | Figure | Source to read | State |
+|---|---|---|---|
+| GHIA_1982_RE_400 | Ghia's centreline u at Re = 400, column Re = 400 | U. Ghia, K. N. Ghia and C. T. Shin, J. Comput. Phys. 48, 387-411 (1982), Table I | to read |
+| CYLINDER_DRAG_LOW_RE | Drag coefficient of a cylinder against Re at low Re | D. J. Tritton, J. Fluid Mech. 6, 547-567 (1959), table; C. Wieselsberger, Phys. Z. 22, 321 (1921), citation to check | to read |
+| DIFFUSION_GRAHAM_FICK | Diffusion rates of salts, Graham (1850); Fick's law (1855) | T. Graham (1850), Phil. Trans., volume and pages to check; A. Fick, Ann. Phys. 170, 59-86 (1855) | to read |
+| PIPE_TRANSITION_REYNOLDS | Table I's three diameters and the mean log B entered from an OCR of the scan; the per-run velocities and temperatures, and the viscosity formula's coefficients of p. 953, left for a later pass | O. Reynolds, Phil. Trans. 174, 935-982 (1883), Table I, p. 954 | read by OCR; to confirm on a page image |
