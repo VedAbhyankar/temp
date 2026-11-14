@@ -118,7 +118,10 @@ Source: item 126 (before further mathematics), item 85 (the compiled port); plan
 `architecture.md`, `platforms.md`.
 
 1. Stage 1, the split: `mathematics/`, `physics/`, `simulation/`, with `viz/` and `tools/` as interfaces and the tier
-   a module constant; imports rewritten by script; the architecture test kept; CLAUDE.md rule 1 amended so the
+   a module constant; the tiers' order (13a before 13b, the lettered sub-tiers) in one place the simulation may
+   import, which the scene language's compiler and viz/tiers.py both read (the language review of 2026-11-15 found
+   the compiler ordering tiers by integer, so 13a and 13b compare equal); imports rewritten by script; the
+   architecture test kept; CLAUDE.md rule 1 amended so the
    reference engine stays in the standard library and the numeric backend may use numpy. A code move with the suite
    as its check: a day or two (the owner, 2026-11-14). On branch `phase-r`, merged when the suite passes.
 2. Stage 2, the backends: `reference` (today's code) and `numeric` (numpy; scipy's sparse solvers and FFT where they
