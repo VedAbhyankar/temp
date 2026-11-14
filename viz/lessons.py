@@ -101,6 +101,7 @@ _FIGURE = re.compile(r"^:::\s*figure\s+([\w-]+)\s*\n(.*?)^:::\s*$", re.M | re.S)
 _DIRECTIVE_LINE = re.compile(r"^\{\{(?:svg|applet|code):[^{}]*\}\}\s*$\n?", re.M)
 _SESSION = re.compile(r"^\{\{session\}\}\n(.*?)^\{\{/session\}\}\s*$", re.M | re.S)
 _EQUATION_LABEL = re.compile(r"\s*\{#eq:([\w-]+)\}\s*$", re.M)
+_LABELLED_DISPLAY = re.compile(r"^\$\$(.+?)\$\$[ \t]*\{#eq:([\w-]+)\}[ \t]*$", re.M)
 _REFERENCE = re.compile(r"\{\{ref:(fig|eq):(?:(\d+)/)?([\w-]+)\}\}")
 _INLINE = re.compile(r"\{\{(?:eval|repr|assumption):([^{}]*)\}\}")
 
@@ -140,6 +141,12 @@ def readable(text, tier):
     text = _FIGURE.sub(figure, text)
     text = _SESSION.sub(lambda m: "```\n" + m.group(1) + "```", text)
     text = _DIRECTIVE_LINE.sub("", text)
+    text = _LABELLED_DISPLAY.sub(
+        lambda m: f"$${m.group(1)} \\tag{{{own[f'eq:{m.group(2)}']}}}$$"
+        if f"eq:{m.group(2)}" in own
+        else f"$${m.group(1)}$$",
+        text,
+    )
     text = _EQUATION_LABEL.sub(equation, text)
     text = _REFERENCE.sub(reference, text)
     return unicode_math(_INLINE.sub(lambda m: f"`{m.group(1)}`", text))
