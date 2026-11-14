@@ -45,7 +45,7 @@ The explainers are in `simulation/presets/explainers/`, one file per preset key.
 | L12 | CLAUDE.md, "explainers for every preset"; project-style.md, "The explainers" | Every preset has an explainer. | met | 545 of 545 presets have `explainers/<KEY>.md`; the folder holds 545 files. |
 | L13 | project-style.md, "The explainers" | Each explainer keeps its sections. | partly | Headings missing: "Sources" in 72 files, "Try" in 41, "The question" in 8, "The calculator's answer" in 12, "In the scene" in 12, "What it shows" in 14, "Build it yourself" in 13. |
 | L14 | project-style.md, "The explainers" | The moments (t = ...) give the numbers the sandbox shows at that moment, each checked by running the preset. | partly | 471 of 545 explainers hold a "t = " line; 74 hold none. The check by running is not recorded in the repository. |
-| L15 | CLAUDE.md, "numbers read from runs"; worlds.md section 6, rule 4 | Every figure an explainer quotes is read from the run, not typed. | partly | 43 explainers contain the literal "9.8" followed by a non-digit. `BALL_FROM_A_MOVING_CART` holds 9 such occurrences and `GALILEOS_CHORDS` holds 3 (L22). Which are the value of g and which are given speeds was not sorted in this pass. |
+| L15 | CLAUDE.md, "numbers read from runs"; worlds.md section 6, rule 4 | Every figure an explainer quotes is read from the run by name. | partly | 43 explainers contain the literal "9.8" followed by a non-digit. `BALL_FROM_A_MOVING_CART` holds 9 such occurrences and `GALILEOS_CHORDS` holds 3 (L22). Which are the value of g and which are given speeds was not sorted in this pass. |
 | L16 | worlds.md section 6, rule 4; owner_notes_2026-10-11.md item 69 | The explainer is the run's narrative, keyed to its events and times: at each moment what happens, why, and what to compare. | unmet | The template is set-up first ("The question", "In the scene"). No event track exists (`simulation/language/` is absent), so the explainers cannot key their text to events. |
 | L17 | rigor_sweep.md section 8, backlog | The "At t =" lines fail the phrasing check in NEWTONS_DROPS, NEWTONS_BLADDERS and SKYDIVER; a Tier 0 explainer gives "At t = 3.001 s" where its run notices the return at 2.995 s. | unmet | Open in the backlog of 2026-10-19; the check was not re-run in this pass. |
 | L18 | owner_notes_2026-10-09.md item 32 | A graphics library of shapes and conventions (arrows, labels, scale bars, exaggeration marks, dimension lines, angle arcs, axes), built once and used by every figure; each figure generated from a sandbox run by a script in its own directory. | unmet | No scale-bar or dimension-line code in `viz/` (grep). `docs/tier_notes/figures/` holds one SVG. |
@@ -59,7 +59,7 @@ The explainers are in `simulation/presets/explainers/`, one file per preset key.
 | L21 | docs/reviews/rigor-g1-p12.md, item 1 | The explainer CLIFF_LAUNCH solves with the g of its run, not 9.8 m/s². | met | 0 literal "9.8" occurrences; 3 of "9.820". |
 | L22 | docs/reviews/rigor-g1-p12.md, item 2 | BALL_FROM_A_MOVING_CART and GALILEOS_CHORDS: each figure read against its run with `tools/run_preset.py`. | partly | 9 and 3 literal "9.8" occurrences remain. The check against the run is not recorded in the repository. |
 | L23 | docs/reviews/rigor-g1-p12.md, item 3 | `simulation/presets/tier1_handedness.py` takes g from the planet record or keeps the literal with its reason. | met | 0 occurrences of "9.8" in that module. |
-| L24 | docs/reviews/docs-tier-notes-format.md, item 2 | Preset names and assumption ids are kept as written, not turned into mathematics (LAUNCH_45 became LAUNCH₄5). | partly | 14 tier-note files contain subscript digits. Whether a preset key or an id is still altered was not checked in this pass. |
+| L24 | docs/reviews/docs-tier-notes-format.md, item 2 | Preset names and assumption ids are kept in plain characters; LAUNCH_45 became LAUNCH₄5 in one review. | partly | 14 tier-note files contain subscript digits. Whether a preset key or an id is still altered was not checked in this pass. |
 
 ## 4. Lessons, walkthroughs, the guide and the lab
 
@@ -187,7 +187,7 @@ walkthrough, 14 a guide page; 39 tier-note files.
 1. The lab does not exist yet (L32, L33): no `docs/lab/` page, no `tools/build_lab.py`, and the lesson prose still sits in the tier notes.
 2. Walkthroughs and guide pages thin out after Tier 12: 23 tiers have no walkthrough (L26) and 25 have no guide page (L27), every tier from 14a to 19 among them.
 3. The worlds are absent: 0 of the eight benchmark worlds, no world language, and no creative mode (L3, L4, L47).
-4. The explainers narrate the set-up, not the run: 74 explainers have no moment line, 43 carry literal 9.8, and no explainer keys its text to events (L14, L15, L16).
+4. The explainers narrate the set-up before the run: 74 explainers have no moment line, 43 carry literal 9.8, and no explainer keys its text to events (L14, L15, L16).
 5. The sandbox lacks the colour by magnitude, the height view, the norm control and the 3D judgement (L19, L20, L38, L45).
 
 ## 13. Not covered in this pass
