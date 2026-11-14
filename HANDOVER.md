@@ -229,6 +229,8 @@ every tier of the scope, 0 to 19 and the phases after it.
 
 ## 8. Open work and known issues
 
+The order of all the work left is `docs/plans/roadmap.md` (2026-11-14); this section holds the live state.
+
 Known failing tests at the squash (the whole suite run 2026-10-25 on `dfa2d0ff` by `tools/night_suite.py`, 441 files,
 13.2 CPU hours; every file finished or was killed; `logs/night_20261025_135246/summary.md` has the record):
 

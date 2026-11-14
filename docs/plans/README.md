@@ -24,7 +24,8 @@ record keeps what the owner said or a decision taken, and an archived file is su
 - `spacetime_views.md`: spacetime diagrams with cones, events and world lines for one, two and three space axes, and where they are built (item 103). Live.
 - `status.md`: the status and plans tier by tier, from Tier 0 to the planned future. Live.
 - `history_roadtree.md`: the road-tree of the history of physics, the plan (owner items 60 and 61). Live.
-- `roadmap.md`: the roadmap from 2026-10-09: lanes, order, feasibility, estimates and delegation. Live plan.
+- `roadmap.md`: the roadmap of 2026-11-14: everything left to do, in the owner's order, each item with its source and state. Live plan; the one plan of the work left.
+- `archive/roadmap_2026-10-09.md`: the roadmap of 2026-10-09 (lanes, estimates, delegation). Superseded.
 - `decisions.md`: the decisions on the plans, numbered, and cited by the code, the tests and the explainers. Record.
 - `mission.md`: a mission end to end, Apollo 11 from the pad to the Pacific (owner's notes item 14). Live plan.
 - `historical_presets.md`: the audit of the historical examples and their presets. Live plan.
