@@ -1,0 +1,53 @@
+"""The unit table of the language (language.md, 6.1): each unit name, its dimension and its exact scale.
+
+A scale is a power of ten or an exact product (min, h), so a literal is shifted to SI by an exact decimal
+shift (A0.6: a value is held in SI). `deg` is not a scale: its angle goes through angles.degrees(), as
+the engine's own angles do. The table holds only the units the six examples of sprint 1 use, and the
+sprint that adds a unit adds its row here.
+"""
+
+from decimal import Decimal
+
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND
+from engine.tier2_dynamics.units import KILOGRAM
+
+NEWTON = KILOGRAM * METRE / SECOND**2
+
+# name -> (dimension, scale to SI); the scale of "deg" is None, the angle is degrees().
+UNITS = {
+    "m": (METRE, Decimal(1)),
+    "km": (METRE, Decimal(1000)),
+    "cm": (METRE, Decimal("0.01")),
+    "mm": (METRE, Decimal("0.001")),
+    "s": (SECOND, Decimal(1)),
+    "ms": (SECOND, Decimal("0.001")),
+    "us": (SECOND, Decimal("0.000001")),
+    "min": (SECOND, Decimal(60)),
+    "h": (SECOND, Decimal(3600)),
+    "kg": (KILOGRAM, Decimal(1)),
+    "g": (KILOGRAM, Decimal("0.001")),
+    "N": (NEWTON, Decimal(1)),
+    "rad": (DIMENSIONLESS, Decimal(1)),
+    "deg": (DIMENSIONLESS, None),
+}
+
+
+def dimension_and_scale(parts):
+    """The dimension and the exact scale of a unit written as parts: (name, exponent, sign) each,
+    sign -1 after a slash. Returns (Dimension, Decimal scale), or (Dimension, None) for a degree."""
+    dimension, scale = DIMENSIONLESS, Decimal(1)
+    for name, exponent, sign in parts:
+        unit_dimension, unit_scale = UNITS[name]
+        if unit_scale is None:  # deg: its scale is a conversion, not a power of ten
+            scale = None
+            dimension = dimension * unit_dimension
+            continue
+        dimension = dimension * unit_dimension**(sign * exponent)
+        if scale is not None:
+            scale = scale * unit_scale**(sign * exponent)
+    return dimension, scale
+
+
+def text_of(dimension):
+    """A dimension as a unit the language reads back: "m/s^2", "kg m/s^2", or "1" when none."""
+    return str(dimension)
