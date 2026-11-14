@@ -1,0 +1,524 @@
+"""The compiler: a program's text to a Scene, by the Scene's own public calls (language.md, 5.3 and 5.4).
+
+It checks the tree in order (names, dimensions, axes, tiers, the features the program uses), fills the
+settings the program leaves unsaid with the Scene's own defaults, and reports each default it used. It
+then makes the calls a preset's build function makes, in the program's order, and computes no physics:
+every value is a Quantity or a Vector built by the engine's own arithmetic, and every law is the Scene's.
+
+The semantic pass and the lowering are one module for sprint 1; language.md 5.3 and 5.4 name them as two,
+and the sprint that adds the asks and the parameter search splits them.
+"""
+
+from dataclasses import dataclass, field
+from decimal import Decimal, localcontext
+
+from engine.tier0_kinematics_scalar.enforcement import DimensionError
+from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    Quantity,
+    decimal,
+    sqrt,
+)
+from engine.tier1_vectors import angles
+from engine.tier1_vectors.vector import Vector
+from engine.tier6_rotation import shapes
+from simulation import scene as scene_module
+from simulation.language import syntax as S
+from simulation.language.parser import parse
+from simulation.language.units import UNITS, dimension_and_scale
+
+# The tier each feature needs, and the assumption that makes it so, as the plan's examples cite them.
+FEATURE_TIERS = {
+    "vector": (1, "vectors in two axes (A1.14)"),
+    "mass": (2, "a mass (A2.2)"),
+    "force": (2, "forces (A2.12)"),
+    "radius": (4, "a radius, for collisions (A4.8)"),
+    "elastic": (4, "elastic collisions (A4.8)"),
+    "shape": (6, "a shape, for rigid bodies (A6.1)"),
+    "verlet": (5, "the velocity Verlet integrator (A5.7)"),
+    "planet": (5, "the planet's pull (A5.27)"),
+    "gravitation": (5, "gravitation (A5.1)"),
+    "contact": (7, "contacts (A7.1)"),
+    "restitution": (7, "restitution (A7.9)"),
+}
+INTEGRATORS = {"explicit euler": 0, "velocity verlet": 5}
+COLLISIONS = {"elastic": "elastic", "contact": "contact"}
+PROPERTY_DIMENSION = {"mass": "kg", "x": "m", "v": "m/s", "a": "m/s^2", "radius": "m"}
+NOT_BUILT_PROPERTIES = ("charge", "angle", "omega", "lifetime", "colour")
+AXES = {"x": 0, "y": 1, "z": 2}
+
+
+@dataclass
+class Compiled:
+    """What compile_program gives: the Scene, the tier and axes it stands on, the defaults the program
+    left unsaid (each a line for the caller to print), the notes on what the run will read, and the
+    program's asks and comparisons, kept for the run (sprint 2)."""
+
+    scene: object
+    tier: int
+    axes: int
+    defaults: list = field(default_factory=list)
+    notes: list = field(default_factory=list)
+    questions: list = field(default_factory=list)
+
+
+def compile(text, path="<program>"):
+    """The Scene a program describes; its defaults and notes are in compile_program's result."""
+    return compile_program(text, path).scene
+
+
+def required_tier(text, path="<program>"):
+    """The tier the program's statements need, the greatest over them; a program's tier line is not read."""
+    tree = parse(_without_tier(text), path)
+    return _Checker(tree, path, declared=None).check_tiers()
+
+
+def compile_program(text, path="<program>"):
+    """Check the program and build its Scene. Raises LanguageError at the line that is refused."""
+    tree = parse(text, path)
+    return _Lowering(tree, path).run()
+
+
+def _without_tier(text):
+    return "\n".join(line for line in text.split("\n") if not line.strip().startswith("tier "))
+
+
+def _line_error(path, node, message, fix):
+    return S.LanguageError(path, node.line, node.col, message, fix)
+
+
+# --- the checks that need the whole program -------------------------------------------------------
+
+class _Checker:
+    """The tier and axes checks of a tree: which statements need which tier, and the axes its vectors use."""
+
+    def __init__(self, tree, path, declared):
+        self.tree, self.path, self.declared = tree, path, declared
+
+    def vector_lengths(self):
+        lengths = set()
+        for stmt in self.tree.statements:
+            values = []
+            if isinstance(stmt, S.Body):
+                values = [prop.value for prop in stmt.props if isinstance(prop.value, S.Vector)]
+            elif isinstance(stmt, S.Force):
+                values = [stmt.value]
+            elif isinstance(stmt, S.Let):
+                values = [stmt.value]
+            for value in values:
+                if isinstance(value, S.Vector):
+                    lengths.add(len(value.items))
+        return lengths
+
+    def requirements(self, stmt):
+        """The (tier, feature, node) each statement needs."""
+        if isinstance(stmt, S.Setting):
+            name, value = stmt.name, stmt.value
+            if name == "restitution":
+                return [("restitution", stmt)]
+            if name == "integrator" and value == "velocity verlet":
+                return [("verlet", stmt)]
+            if name == "collisions":
+                return [("elastic" if value == "elastic" else "contact", stmt)]
+            if name == "planet" and value != "none":
+                return [("planet", stmt)]
+            if name == "gravitation" and value:
+                return [("gravitation", stmt)]
+            return []
+        if isinstance(stmt, S.Body):
+            found = []
+            for prop in stmt.props:
+                if prop.name == "mass":
+                    found.append(("mass", prop))
+                if prop.name == "radius":
+                    found.append(("radius", prop))
+                if prop.name == "shape":
+                    found.append(("shape", prop))
+                if isinstance(prop.value, S.Vector):
+                    found.append(("vector", prop))
+            if stmt.kind == "static":
+                found.append(("shape", stmt))
+            return found
+        if isinstance(stmt, S.Force):
+            return [("force", stmt)]
+        return []
+
+    def check_tiers(self):
+        required = 0
+        for stmt in self.tree.statements:
+            for feature, node in self.requirements(stmt):
+                tier, _ = FEATURE_TIERS[feature]
+                required = max(required, tier)
+        return required
+
+    def check_declared(self):
+        """Each statement against the tier the program declares, refused at its line."""
+        for stmt in self.tree.statements:
+            for feature, node in self.requirements(stmt):
+                tier, why = FEATURE_TIERS[feature]
+                if self.declared is not None and tier > self.declared:
+                    raise _line_error(
+                        self.path, node,
+                        f"this scene stands on Tier {self.declared}, and {why} needs Tier {tier}.",
+                        f'Write "tier {tier}", or leave {why.split(" (")[0]} out.')
+
+
+# --- lowering: the tree to the Scene's calls -----------------------------------------------------
+
+class _Lowering:
+    def __init__(self, tree, path):
+        self.tree, self.path = tree, path
+        self.defaults, self.notes, self.questions = [], [], []
+        self.bodies = {}  # name -> SceneObject
+        self.watches = {}  # label -> Watch
+        self.env = {}  # let names -> value
+        self.declared = None
+        self.axes = 1
+
+    def run(self):
+        checker = _Checker(self.tree, self.path, declared=None)
+        lengths = checker.vector_lengths()
+        if len(lengths) > 1:
+            raise S.LanguageError(self.path, 1, 1,
+                                  f"the program mixes vectors of {sorted(lengths)} components.",
+                                  "Give every vector the same number of components: two, or three.")
+        self.axes = lengths.pop() if lengths else 1
+        stated = [stmt for stmt in self.tree.statements if isinstance(stmt, S.Setting) and stmt.name == "tier"]
+        if stated:
+            self.declared = int(_leading_integer(stated[0].value))
+        checker.declared = self.declared
+        checker.check_declared()
+        required = checker.check_tiers()
+        tier = self.declared if self.declared is not None else required
+        if self.declared is None:
+            self.defaults.append(f"tier: not stated; the greatest the statements need, {tier}")
+        self.tier = tier
+        self.scene = scene_module.Scene()
+        if self.axes != 1:
+            self.scene.set_axes(self.axes)
+        self.defaults_for_settings()
+        for stmt in self.tree.statements:
+            self.statement(stmt)
+        return Compiled(self.scene, tier, self.axes, self.defaults, self.notes, self.questions)
+
+    def defaults_for_settings(self):
+        stated = {stmt.name for stmt in self.tree.statements if isinstance(stmt, S.Setting)}
+        if "axes" not in stated:
+            self.defaults.append(f"axes: not stated; {self.axes}, from the vectors the program writes")
+        if "step" not in stated:
+            self.defaults.append(f"step: not stated; the Scene's default {self.scene.step_size.value} s")
+        if "integrator" not in stated:
+            self.defaults.append("integrator: not stated; explicit euler (A5.7, the default)")
+        if "gravitation" not in stated:
+            self.defaults.append("gravitation: not stated; off")
+        if "planet" not in stated:
+            self.defaults.append("planet: not stated; none")
+        if "collisions" not in stated:
+            self.defaults.append("collisions: not stated; none")
+        if "restitution" not in stated:
+            self.defaults.append("restitution: not stated; the Scene's default")
+
+    def statement(self, stmt):
+        try:
+            self.lower(stmt)
+        except (DimensionError, TypeError, ValueError) as error:
+            raise S.LanguageError(self.path, stmt.line, stmt.col,
+                                  f"the engine refuses this line: {error}",
+                                  "Check the units of its values, and the names of its bodies.") from error
+
+    def lower(self, stmt):
+        if isinstance(stmt, S.Header):
+            self.title = stmt.title
+        elif isinstance(stmt, S.Setting):
+            self.setting(stmt)
+        elif isinstance(stmt, S.Body):
+            self.body(stmt)
+        elif isinstance(stmt, S.Force):
+            self.force(stmt)
+        elif isinstance(stmt, S.Watch):
+            self.watch(stmt)
+        elif isinstance(stmt, S.Stop):
+            self.stop(stmt)
+        elif isinstance(stmt, S.Laws):
+            self.notes.append(f"laws {' '.join(stmt.names)}: the run watches them; not lowered in sprint 1")
+        elif isinstance(stmt, S.Let):
+            self.env[stmt.name] = self.value(stmt.value)
+        elif isinstance(stmt, (S.Ask, S.Compare)):
+            self.questions.append(stmt)
+            self.notes.append(f"line {stmt.line}: a question, read by the run (sprint 2); kept in the program")
+        elif isinstance(stmt, S.Param):
+            raise _line_error(self.path, stmt, "a param is searched by the parameter search, not built yet.",
+                              "Give the value as a number, until the search is built.")
+        elif isinstance(stmt, S.Unbuilt):
+            raise _line_error(self.path, stmt, f"{stmt.keyword} is in the grammar; its lowering is not built yet.",
+                              "docs/plans/language.md names the sprint that builds it.")
+
+    def setting(self, stmt):
+        name, value = stmt.name, stmt.value
+        if name == "tier":
+            return
+        if name == "axes":
+            return
+        if name == "step":
+            self.scene.set_step_size(self.value(value))
+        elif name == "restitution":
+            self.scene.set_restitution(self.value(value))
+        elif name == "integrator":
+            if value not in INTEGRATORS:
+                raise _line_error(self.path, stmt, f"integrator {value} is not built.",
+                                  f"The integrators built are: {', '.join(INTEGRATORS)}.")
+            self.scene.set_integrator(value)
+        elif name == "collisions":
+            if value not in COLLISIONS:
+                raise _line_error(self.path, stmt, f"collisions {value} is not built.",
+                                  "Write collisions elastic, or collisions contact.")
+            self.scene.set_collisions(COLLISIONS[value])
+        elif name == "planet":
+            self.scene.set_planet(None if value == "none" else value)
+        elif name == "gravitation":
+            self.scene.set_gravitation(bool(value))
+        elif name == "metric":
+            raise _line_error(self.path, stmt, "a metric line is not lowered in sprint 1.",
+                              "Leave the metric out: the Euclidean one is the default (A1.3).")
+
+    def body(self, stmt):
+        if stmt.name in self.bodies:
+            raise _line_error(self.path, stmt, f"{stmt.name} is already a body.",
+                              "Give each body one name.")
+        if stmt.kind == "static":
+            self.static(stmt)
+            return
+        props = {}
+        for prop in stmt.props:
+            if prop.name in NOT_BUILT_PROPERTIES:
+                raise _line_error(self.path, prop, f"a {prop.name} is not lowered in sprint 1.",
+                                  "Leave it out, until the sprint that builds it.")
+            if prop.name in props:
+                raise _line_error(self.path, prop, f"{stmt.name} has two {prop.name} lines.",
+                                  "Keep one.")
+            props[prop.name] = prop
+        for name, prop in props.items():
+            if name in PROPERTY_DIMENSION and name != "shape":
+                self.check_dimension(stmt.name, prop, name)
+        x = self.vector_or_default(stmt.name, props, "x", METRE, "zero position")
+        v = self.vector_or_default(stmt.name, props, "v", METRE_PER_SECOND, "zero velocity")
+        mass = self.value(props["mass"].value) if "mass" in props else None
+        if mass is None and "shape" not in props and "radius" not in props:
+            obj = self.add_moved(stmt, props, x, v)
+        elif "shape" in props:
+            if mass is None:
+                raise _line_error(self.path, stmt, f"{stmt.name} is a rigid body, and needs a mass.",
+                                  "Write mass with its kilograms.")
+            shape = self.shape(props["shape"].value)
+            obj = self.scene.add_rigid_body(stmt.name, x=x, v=v, mass=mass, shape=shape)
+        else:
+            if mass is None:
+                raise _line_error(self.path, stmt, f"{stmt.name} has a radius but no mass.",
+                                  "Write its mass, or leave the radius out.")
+            radius = self.value(props["radius"].value) if "radius" in props else None
+            obj = self.scene.add_body(stmt.name, x=x, v=v, mass=mass, radius=radius)
+        self.bodies[stmt.name] = obj
+
+    def add_moved(self, stmt, props, x, v):
+        a = self.vector_or_default(stmt.name, props, "a", METRE_PER_SECOND_SQUARED, "zero acceleration")
+        return self.scene.add_object(stmt.name, x=x, v=v, a=a)
+
+    def static(self, stmt):
+        props = {prop.name: prop for prop in stmt.props}
+        if "shape" not in props:
+            raise _line_error(self.path, stmt, f"static {stmt.name} has no shape.",
+                              "Write shape box 4 m by 1 m, or another shape.")
+        x = self.vector_or_default(stmt.name, props, "x", METRE, "zero position")
+        shape = self.shape(props["shape"].value)
+        self.bodies[stmt.name] = self.scene.add_static_body(stmt.name, x=x, shape=shape)
+
+    def shape(self, node):
+        kind = node.kind
+        if kind == "disc":
+            return shapes.Disc(self.value(node.dims[0]))
+        if kind == "box":
+            return shapes.Box(self.value(node.dims[0]), self.value(node.dims[1]))
+        if kind == "dumbbell":
+            return shapes.Dumbbell(self.value(node.dims[0]))
+        return shapes.Ring(self.value(node.dims[0]))
+
+    def vector_or_default(self, name, props, key, dimension, what):
+        if key in props:
+            value = self.value(props[key].value)
+            self.check_dimension(name, props[key], key)
+            return value
+        self.defaults.append(f"{name}.{key}: not stated; a {what}")
+        return Vector.zero(self.axes, dimension) if self.axes != 1 else decimal("0", dimension)
+
+    def check_dimension(self, name, prop, key):
+        if key == "shape":
+            return
+        expected = PROPERTY_DIMENSION[key]
+        have = self.value(prop.value)
+        want = _dimension_of(expected)
+        if have.dimension != want:
+            raise _line_error(self.path, prop,
+                              f"a {key} is in {expected}, and {name}'s {key} is in {have.dimension}.",
+                              f"Give the {key} in {expected}.")
+
+    def force(self, stmt):
+        obj = self.bodies.get(stmt.body)
+        if obj is None:
+            raise _line_error(self.path, stmt, f"{stmt.body} is not a body.", "Name a body given above.")
+        value = self.value(stmt.value)
+        start = self.value(stmt.start) if stmt.start is not None else None
+        end = self.value(stmt.end) if stmt.end is not None else None
+        if start is None or start.value == 0.0:
+            self.scene.set_force(obj.id, stmt.name, value)
+        else:
+            self.scene.schedule_force(obj.id, start, stmt.name, value)
+        if end is not None:
+            self.scene.schedule_force(obj.id, end, stmt.name, None)
+
+    def watch(self, stmt):
+        if stmt.op == "meets":
+            first = self.bodies.get(stmt.reading.name)
+            second = self.bodies.get(stmt.value.name)
+            if first is None or second is None:
+                raise _line_error(self.path, stmt, "a meeting watch names two bodies given above.",
+                                  "Give both bodies, then watch them meet.")
+            made = self.scene.watch_meeting(first.id, second.id)
+        elif stmt.op == "reaches":
+            parts = stmt.reading.parts
+            obj = self.bodies.get(parts[0])
+            if obj is None:
+                raise _line_error(self.path, stmt, f"{parts[0]} is not a body.", "Name a body given above.")
+            target = self.value(stmt.value)
+            if len(parts) == 2 and parts[1] in AXES:
+                made = self.scene.watch_position(obj.id, target, axis=AXES[parts[1]])
+            elif len(parts) == 3 and parts[1] == "v" and parts[2] in AXES:
+                made = self.scene.watch_velocity(obj.id, target, axis=AXES[parts[2]])
+            else:
+                raise _line_error(self.path, stmt, f"{'.'.join(parts)} is not a reading a watch takes.",
+                                  "Write Ball.y, or Ball.v.y, as the watch reads.")
+        else:
+            raise _line_error(self.path, stmt, f"a watch with {stmt.op} is not built yet.",
+                              "Write it with reaches, until the sprint that builds the extremes.")
+        if stmt.label is not None:
+            self.watches[stmt.label] = made
+
+    def stop(self, stmt):
+        if stmt.at is not None:
+            self.scene.stop_at_time(self.value(stmt.at))
+        else:
+            if stmt.watch not in self.watches:
+                raise _line_error(self.path, stmt, f"{stmt.watch} is not a watch given above.",
+                                  "Name a watch with a label, such as watch landing: ...")
+            self.scene.stop_when(self.watches[stmt.watch])
+
+    # --- values -----------------------------------------------------------------------------
+
+    def value(self, node):
+        """A node's value: a Quantity, or a Vector of them, by the engine's arithmetic."""
+        try:
+            return self.evaluate(node)
+        except (DimensionError, TypeError) as error:
+            raise S.LanguageError(self.path, node.line, node.col,
+                                  f"this expression adds or compares different dimensions: {error}",
+                                  "Give both sides one dimension; a position is a length.") from error
+
+    def evaluate(self, node):
+        if isinstance(node, S.Number):
+            return decimal(_exact(node.text, Decimal(1)), DIMENSIONLESS)
+        if isinstance(node, S.Quantity):
+            return self.quantity(node)
+        if isinstance(node, S.Vector):
+            return self.vector(node)
+        if isinstance(node, S.Negate):
+            return -self.evaluate(node.operand)
+        if isinstance(node, S.Binary):
+            left, right = self.evaluate(node.left), self.evaluate(node.right)
+            if node.op == "+":
+                return left + right
+            if node.op == "-":
+                return left - right
+            if node.op == "*":
+                return left * right
+            return left / right
+        if isinstance(node, S.Power):
+            return self.evaluate(node.base) ** node.exponent
+        if isinstance(node, S.Name):
+            if node.name in self.env:
+                return self.env[node.name]
+            raise _line_error(self.path, node, f"{node.name} is not a name the program gives.",
+                              "Give it a value with let, or write the number.")
+        if isinstance(node, S.Call):
+            return self.call(node)
+        raise _line_error(self.path, node, "this is a reading, which a question asks, not a value.",
+                          "Use a question, or write the value as a number with its unit.")
+
+    def quantity(self, node):
+        dimension, scale = dimension_and_scale(node.unit)
+        if scale is None:  # deg
+            value = angles.degrees(decimal(node.text, DIMENSIONLESS))
+        else:
+            value = decimal(_exact(node.text, scale), dimension)
+        if node.uncertainty is None:
+            return value
+        kind, radius_text, radius_unit = node.uncertainty
+        if kind == "quoted":  # half a unit in the last place, as the number is written
+            exponent = Decimal(node.text).as_tuple().exponent
+            radius = decimal(_exact(format(Decimal(10) ** exponent / 2, "f"), scale or Decimal(1)), dimension)
+        else:
+            radius = self.quantity(S.Quantity(node.line, node.col, radius_text, radius_unit or node.unit, None))
+        low, high = value - radius, value + radius
+        return Quantity.from_ends(value.value, low.lower, high.upper, dimension)
+
+    def vector(self, node):
+        factor = None
+        if node.unit:
+            dimension, scale = dimension_and_scale(node.unit)
+            factor = angles.degrees(decimal("1", DIMENSIONLESS)) if scale is None else decimal(
+                _exact("1", scale), dimension)
+        items = [self.evaluate(item) for item in node.items]
+        if factor is not None:
+            items = [item * factor for item in items]
+        return Vector(*items)
+
+    def call(self, node):
+        args = [self.evaluate(arg) for arg in node.args]
+        if node.name == "polar":
+            return angles.polar(args[0], args[1])
+        if node.name in ("cos", "sin"):
+            return getattr(angles, node.name)(args[0])
+        if node.name == "sqrt":
+            return sqrt(args[0])
+        if node.name == "degrees":
+            return angles.degrees(args[0])
+        raise _line_error(self.path, node, f"{node.name} is not a function of the language.",
+                          "The functions are polar, cos, sin, sqrt and degrees.")
+
+
+def _exact(text, scale):
+    """The decimal written, shifted to SI by an exact scale, as the text decimal() reads."""
+    with localcontext() as context:
+        context.prec = 80
+        return format(Decimal(text) * scale, "f")
+
+
+def _dimension_of(unit_text):
+    dimension = DIMENSIONLESS
+    for part in unit_text.split("/")[0].split():
+        dimension = dimension * UNITS[part][0]
+    if "/" in unit_text:
+        for part in unit_text.split("/")[1].split():
+            name, _, power = part.partition("^")
+            dimension = dimension / UNITS[name][0] ** int(power or 1)
+    return dimension
+
+
+def _leading_integer(text):
+    digits = ""
+    for char in text:
+        if not char.isdigit():
+            break
+        digits += char
+    return digits
