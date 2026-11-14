@@ -17,25 +17,50 @@ written in a world language and measured against benchmark worlds (items 57 and 
 specification's Tiers 0 to 13 (done), Phase A to the design's limits (done 2026-10-22), Phase R the restructuring,
 Phase B what only the restructured engine reaches, a compiled port, and the advanced simulations of item 133.
 
-## 2. The order of work (owner, 2026-11-14)
+## 2. How the work runs (owner, 2026-11-14 and 2026-11-15, notes 135 and 136)
 
-One strand at a time, one builder at a time with an Opus review after each sprint, small items done by the
-coordinator inline; the scene language runs beside as a second lane (note 135). The book and the history wait;
-infrastructure is taken up only where a step needs it.
+Three lanes, each a loop with a number that measures it, and one review gate. A lane runs one builder at a time;
+the coordinator does small jobs inline, checks every report against the repository, and keeps this file and
+HANDOVER current.
 
-| Step | Strand | Section | Ends when |
+| Lane | The loop | Its measure | Now |
 | --- | --- | --- | --- |
-| 1 | Simulation depth: the lab ledger, then Tier 13a | 3 | Tier 13a's families stand and are merged |
-| 1a | Phase R stage 1, the three-engine split, at the quiet point after Tier 13a (note 135) | 6 | the suite passes on the new layout |
-| 1b | Simulation depth continued: Tiers 13b to 19 one at a time | 3 | every topic of Tiers 13a to 19 has its family, its explainers from runs and its lesson link, and the 2D/3D switch holds for each family |
-| alongside | The scene language (note 135), a second lane in `simulation/language/`: the compiler slice by slice from `language.md` section 3, a writer that turns a preset into a program, films' shots as its camera part | 9 | every preset has its program and the benchmark worlds are written in it |
-| 2 | The rigour sweep's gate, tier by tier from 0 to 19, each backlog item and failing test closed when its tier comes | 4 | every tier passes the gate of `rigor_sweep.md` section 7 |
-| 3 | Renderings: the five films reviewed and improved, the flagships made, new ones listed | 5 | the twelve flagships made |
-| 5 | Phase R stages 2 to 7 | 6 | the numeric backend, the algorithms, the benchmarks and the platforms stand |
-| 6 | The book to the epilogue, the ledger pass, the owner's sources | 7 | QUEUE.md is struck through |
-| 7 | History: the road-tree; `history/tiered` | 8 | |
-| 8 | Worlds and the scene language | 9 | the benchmark worlds W1 to W8 play |
-| 9 | Phase B, then Phase R stage 8 (the compiled port), then the advanced simulations | 10 | |
+| A. The tier pass | One tier at a time, visited once: its families and worlds (section 3), its gate with its backlog items and failing tests (section 4), and its clarity (section 2a), then the Opus review and the merge. Order: 13a to 19, then 0 to 12. | tiers passed, of 38 | 13a's families in review; its gate and clarity follow the split |
+| B. The scene language | `tools/language_coverage.py` writes every preset as a program and compiles it back; the sprint takes the calls most presets still need and the errors most presets hit, adds them to the grammar, the compiler and the writer; the review; the coverage run again. What the presets teach about the format (a construct that reads badly, a default that hides a choice) changes the grammar in `language.md` in the same sprint. | presets whole, of all | first slice on `main`; the first coverage run made 2026-11-15 |
+| C. Structure | One-off steps at quiet points: the three-engine split (section 6, stage 1) after 13a's families merge; then the suite's time (section 11); then Phase R's later stages. | each step's own check | the split next |
+| The gate | An Opus review of every branch that changes logic, a figure, a claim or a text a reader sees; fixes on the branch; the merge. | | |
+
+After the lanes: renderings (section 5) take a builder whenever lane A waits on a review; the book, the history
+and worlds keep their places (sections 7 to 9); Phase B and the advanced simulations follow Phase R (section 10).
+
+The standards carried through every lane: the mathematics and the physics are built here from nothing, so a new
+piece uses the project's own types and named functions (the quantity with its range and dimension, the vector and
+its operations, the interval functions, the named laws) and adds a type or a function with its proof where one is
+missing; nothing computes on bare floats beside them, in the engine, the simulation, the language or the tools that
+quote figures (CLAUDE.md, item 74).
+
+## 2a. Clarity (note 136)
+
+The owner's judgement of 2026-11-15: the project looks and feels bulky, without clarity about what is happening.
+The measures, taken on `main` that day: 23 per cent of `engine/`'s lines are docstrings (12,893 of 54,803), 309
+docstrings across the code run past 12 lines; the README is 734 lines; `docs/plans/` holds 44 files, 14 of them
+plans of work that is finished.
+
+1. Docstrings. A docstring says what the function gives, what it takes, and the assumption ids it enforces, in at
+   most about six lines. A proof, a derivation or a history moves to the tier's notes under "Methods and proofs",
+   one heading per function, and the docstring ends on the pointer (`Proof: docs/tier_notes/tier0.md, "decide"`).
+   The proof is moved whole and uncut: the rule that every operation carries its proof stands (item 74), and its
+   place changes. `tools/docstrings.py` lists the long ones by tier; each tier's pass clears its list.
+2. Explanations where a reader arrives. Each package gets a short README (what it holds, the order to read it in,
+   the three or four ideas it rests on); each module opens on one paragraph that says what it is for.
+3. The front door. The README becomes a page: what the project is, how to run the sandbox and a world, a map of
+   the folders, the tiers in one table, where to read next. The per-tier paragraphs move to the lab pages.
+4. The plans. Finished plans go to `docs/plans/archive/` with their references rewritten; the index fits a screen.
+5. The layout. The split (section 6) gives the code its three engines; `worlds/` holds programs; `logs/`,
+   caches and builds stay out of git.
+6. Presets. A preset's module reads top to bottom as the world it builds; constants named for what they are;
+   and, as lane B advances, the preset is its program in `worlds/` with the Python build kept only where the
+   language cannot yet say it.
 
 ## 3. Simulation depth (step 1)
 

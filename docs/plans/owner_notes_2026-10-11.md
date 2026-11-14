@@ -551,3 +551,15 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      (`simulation/language/`, which the split keeps under `simulation/`), building `language.md`'s compiler slice by
      slice from the examples of its section 3, with a writer that turns an existing preset into a program so the
      presets become scripts as the lane advances; the strands of `roadmap.md` section 2 otherwise keep their order.
+
+136. The owner, 2026-11-15: the writer of programs must work for every preset, checked constantly by a lane that
+     uses what it finds to refine the language, its format and its compiler; the standards of the mathematics and
+     the physics, built here from nothing with their abstractions, are carried through everything; the project is
+     to be optimised, consolidated and organised: more explanations, the bulky docstrings removed, the presets
+     raised; it looks and feels bulky without clarity about what is happening. The coordinator is to organise its
+     own way of working over all of it. The coordinator's rulings (item 94), in `roadmap.md` sections 2 and 2a: the
+     work runs as three lanes, each a loop with a measure (the tier pass, visited once per tier for families, gate
+     and clarity; the scene language against `tools/language_coverage.py`'s count of presets whole; structure at
+     quiet points); a docstring keeps to about six lines and its proof moves whole to the tier's notes with a
+     pointer, so item 74's rule that every operation carries its proof stands and only its place changes; the
+     README becomes a front page; finished plans are archived.

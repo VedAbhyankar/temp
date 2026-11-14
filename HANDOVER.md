@@ -229,7 +229,22 @@ every tier of the scope, 0 to 19 and the phases after it.
 
 ## 8. Open work and known issues
 
-The order of all the work left is `docs/plans/roadmap.md` (2026-11-14); this section holds the live state.
+The order of all the work left and the way it runs are in `docs/plans/roadmap.md` (sections 2 and 2a); this section
+holds the live state.
+
+The scoreboard, each figure read from the repository or a run and brought up to date at every stop:
+
+| Measure | Value | Date | Read from |
+| --- | --- | --- | --- |
+| Tiers through the tier pass (families, gate, clarity) | 0 of 38 | 2026-11-15 | `roadmap.md` section 2, lane A |
+| Presets | 545 on `main`, 13 more in review for Tier 13a | 2026-11-15 | `simulation.presets.ALL` |
+| Presets the scene language says whole | 62 of 545 (176 partly, 30 fail to compile, 277 the writer cannot write) | 2026-11-15 | `docs/lab/language_coverage.md`, by `tools/language_coverage.py` |
+| Failing tests known | 48, in 9 files | 2026-10-25 | the list below |
+| The suite | 441 files, 13.2 CPU hours, ten files hold 9.5 | 2026-10-25 | `logs/night_20261025_135246/` |
+| Docstrings past 12 lines | 309 (engine 191, simulation 76, viz 17, tools 25); 23 per cent of `engine/`'s lines are docstrings | 2026-11-15 | an `ast` count, to become `tools/docstrings.py` |
+| The book | Chapters 1 to 31 and Interludes A to F of 46 chapters and 7 interludes | 2026-10-24 | `docs/book/QUEUE.md` |
+| Films | 5 made, of 12 flagships and one or more a tier | 2026-10-19 | `docs/plans/renderings.md` |
+| Lab ledger | 10 met, 32 partly, 12 unmet of 54 notes | 2026-11-14 | `docs/lab/FEEDBACK.md` |
 
 Known failing tests at the squash (the whole suite run 2026-10-25 on `dfa2d0ff` by `tools/night_suite.py`, 441 files,
 13.2 CPU hours; every file finished or was killed; `logs/night_20261025_135246/summary.md` has the record):
