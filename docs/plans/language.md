@@ -789,3 +789,22 @@ of Tier 5, `tier5: a World's sensitivities read out`, logged).
 | 8 | Loops and conditionals | None. A sweep (`IDEAL_GAS_LAW` at three N and three T) is a `sweep` statement, added when Tier 12 needs it, as a list of programs the runner expands; no control flow inside a program. |
 | 9 | `with relativity off` and its kin: a variant that runs the scene again under a switched model | Accept; it is the "theories side by side" directive in one line, and the platforms plan's section 6 builds the view on it. |
 | 10 | Where the compiler lives: `simulation/language/` or a fourth package | In the simulation engine. It produces Scene calls and nothing else; a fourth package would import everything the simulation does and add a layer with one client. |
+
+## Built
+
+Sprint 1 of the language (2026-11-15, branch `lang/compiler-1`; owner note 135). Built: `simulation/language/`,
+the reader (`lexer.py`, `syntax.py`, `parser.py`, the grammar of section 4 for every construct of sections 3.1 to
+3.7 that a preset uses), the checker and the lowering (`compile.py`: names, dimensions against each property, the
+axes, the tiers the statements need, the defaults reported, the Scene's own calls), the writer (`program.py`:
+`program_of(KEY)`, a recording proxy around a Scene, since the Scene keeps no call record; the Engine is untouched),
+the command `tools/world.py` (`run`, `check`, `write`), the six programs in `worlds/examples/`, `tests/test_language.py`
+(the round trip of six presets and one refusal at its line), and `simulation/language/README.md`. The round trips
+agree: every body's position and velocity, and the time, have overlapping ranges after the same stop. Not built:
+the asks and the comparisons (kept on `Compiled.questions`, read by the run in the next sprint), `param` and `find`,
+the watch extremes, datasets, the properties charge, angle, omega, lifetime and colour, `carry_model_error` and force
+pairs (written as `# not yet` lines). The finding: `BALL_DROP` is labelled Tier 0 and uses the planet's real pull, which the first feature table placed
+at Tier 5. The review's decision (2026-11-15): a program's tier is the tier of its concept, as a preset's is; the
+planet's pull is the ground every tier stands on (A5.27), so `planet` needs no tier and, on a planet, neither do the
+mass and the axes of the bodies it pulls; `BALL_DROP` reads `tier 0`. The feature table is `FEATURE_TIERS` in
+`compile.py` until a `physics.tiers` module exists; the ladder's order is `viz/tiers.py`'s, which the simulation
+may not import, so the module that owns it moves below the simulation when the compiler first needs a sub-tier.

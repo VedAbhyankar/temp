@@ -1,0 +1,14 @@
+scene "Ball dropped from 20 m"
+tier 0
+axes 2
+step 0.001 s
+planet earth
+body Ball
+  mass 1.0 kg
+  x (0.0, 20.0) m
+  v (0.0, 0.0) m/s
+
+# not yet: carry_model_error('the uniform field over the drop', 'first omitted term', "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)")
+watch w1: Ball.y reaches 0.0 m
+stop when w1
+
