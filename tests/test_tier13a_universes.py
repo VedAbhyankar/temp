@@ -62,5 +62,5 @@ def test_a_reynolds_number_below_zero_is_refused_in_our_universe_and_grows_in_a_
     scene.bend("A13a.2.2", "either")
     scene.add_flow("c", kind="cavity", n=24, Re=-100.0, lid=lid)
     scene.stop_at_time(decimal("0.2", SECOND))
-    with pytest.raises(ValueError, match="fastest face"):  # A13a.2.2: the bound read at the fastest face, not the lid
+    with pytest.raises(ValueError, match="fastest face"):  # A13a.2.2: the bound read at the fastest face, past the lid's
         scene.run()
