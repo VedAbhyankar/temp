@@ -47,6 +47,21 @@ def lid_driven_cavity(scene):
     scene.stop_at_time(CAVITY_STOP)
 
 
+LOOSE_TOLERANCE = 1e-4  # 1/s: eight orders above the base case's 1e-12, the sweeps' stopping rule (A13a.2.1)
+COURANT_TWO_STEP = decimal("0.4", SECOND)  # u dt / h = 2.04 at the vortex's peak speed of 1 m/s on h = 0.196 m (A13a.1.1)
+
+
+def taylor_green_loose_projection(scene):
+    scene.add_flow("Taylor-Green vortex, loose projection", kind="taylor_green", n=VORTEX_CELLS,
+                   tolerance=LOOSE_TOLERANCE)  # fmt: skip
+    scene.stop_at_time(VORTEX_STOP)
+
+
+def taylor_green_courant_two(scene):
+    scene.add_flow("Taylor-Green vortex, Courant two", kind="taylor_green", n=VORTEX_CELLS, dt=COURANT_TWO_STEP)
+    scene.stop_at_time(VORTEX_STOP)
+
+
 TIER13A_FLOW_PRESETS = [
     Preset(
         "TAYLOR_GREEN_PROJECTED",
@@ -86,6 +101,26 @@ TIER13A_FLOW_PRESETS = [
         "about twenty times the physical one, so the run is a breakdown of the first-order scheme, shown by its numbers.",
         lid_driven_cavity_re_1000,
         focus="Lid-driven cavity, Re = 1000",
+        view="systems",
+        tier="13a",
+    ),
+    Preset(
+        "TAYLOR_GREEN_LOOSE_PROJECTION",
+        "The vortex projected to a loose residual",
+        "The vortex of TAYLOR_GREEN_PROJECTED with the Gauss-Seidel sweeps stopped at a residual of 10⁻⁴ per second in "
+        "place of 10⁻¹²: the divergence left after each step is the residual, and the sweeps' count falls with it.",
+        taylor_green_loose_projection,
+        focus="Taylor-Green vortex, loose projection",
+        view="systems",
+        tier="13a",
+    ),
+    Preset(
+        "TAYLOR_GREEN_COURANT_TWO",
+        "The vortex's self-advection past the Courant bound",
+        "The vortex with the step set to 0.4 s, a Courant number of 2.04 at its peak speed: the upwind step of the "
+        "self-advection is refused at the call, naming A13a.1.1.",
+        taylor_green_courant_two,
+        focus="Taylor-Green vortex, Courant two",
         view="systems",
         tier="13a",
     ),

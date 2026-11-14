@@ -2,13 +2,14 @@
 1982), the drag of a cylinder at low Reynolds number (Wieselsberger 1921, Tritton 1959), the diffusion of a solute
 (Graham 1850, Fick 1855), and the transition of a pipe's flow (Reynolds 1883).
 
-No figure of any of these sources is held here. The papers were not opened for this record, so every table is marked
-"to read": its printed figures, least count and uncertainty enter the record only once the page is read from the
-printed source (docs/sources/TO_READ.md, section "Tier 13a"). A preset that compares its run with one of these records
+Of these sources only Reynolds 1883 is read (its Table I, p. 954, from the open scan; the figures are those of an OCR
+of that scan, to confirm against a page image). The others are marked "to read": their printed figures, least count and
+uncertainty enter the record only once the page is read from the printed source (docs/sources/TO_READ.md, section "Tier 13a"). A preset that compares its run with one of these records
 states the comparison in its explainer, and its comparison stays undecided until the figures are entered.
 """
 
-from simulation.data import Dataset, Source
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE
+from simulation.data import Dataset, Source, stated
 
 GHIA_TABLE_I_RE_400 = Source(
     "U. Ghia, K. N. Ghia and C. T. Shin, High-Re solutions for incompressible flow using the Navier-Stokes equations "
@@ -80,16 +81,36 @@ REYNOLDS_1883 = Source(
     "O. Reynolds, An experimental investigation of the circumstances which determine whether the motion of water shall "
     "be direct or sinuous, and of the law of resistance in parallel channels, Philosophical Transactions of the Royal "
     "Society 174, 935-982 (1883)",
-    where="the table of the critical velocity at which the dye band breaks up, against the diameter (NOT READ)",
-    url="",
+    where="Table I, p. 954 (the three glass pipes' diameters and the mean of log B), and p. 953 (the viscosity "
+    "formula); read 2026-11-14 from the JSTOR scan of the paper, OCR text (digits to confirm against a page image)",
+    url="https://doi.org/10.1098/rstl.1883.0029",
 )
+
+PIPE_1_DIAMETER = "Reynolds 1883: the diameter of glass pipe No. 1"
+PIPE_2_DIAMETER = "Reynolds 1883: the diameter of glass pipe No. 2"
+PIPE_3_DIAMETER = "Reynolds 1883: the diameter of glass pipe No. 3"
+LOG_B_MEAN = "Reynolds 1883: the mean of log B over the 29 experiments of Table I"
+LEAST_DIAMETER_NOTE = "printed to its last digit, which is the least count; the diameters were found by filling the tubes with water."
 
 PIPE_TRANSITION_REYNOLDS = Dataset(
     "PIPE_TRANSITION_REYNOLDS",
     "Reynolds (1883): the velocity at which a dye band in a pipe breaks up, against the diameter and temperature",
     REYNOLDS_1883,
-    [],
-    note="No figure held: Reynolds's critical velocities and the dye band's breakup are to read in the printed tables. "
+    [
+        stated(PIPE_1_DIAMETER, "0.0268", METRE, REYNOLDS_1883, "Table I heading, 0.0268 metre; " + LEAST_DIAMETER_NOTE
+               + " Least count 1e-4 m."),
+        stated(PIPE_2_DIAMETER, "0.01527", METRE, REYNOLDS_1883, "Table I heading, 0.01527 metre. Least count 1e-5 m."),
+        stated(PIPE_3_DIAMETER, "0.007886", METRE, REYNOLDS_1883, "Table I heading, 0.007886 metre. Least count 1e-6 m."),
+        stated(LOG_B_MEAN, "1.64139", DIMENSIONLESS, REYNOLDS_1883,
+               "Table I foot and the paper's summary of results: log B = 1.64139, B = 43.79 (least count 1e-5 in the log). B is the "
+               "table's constant in its columns: the critical velocity times the diameter is P / B in metres and "
+               "seconds, P the viscosity's relative value 1 / (1 + 0.03368 T + 0.000221 T^2), T in centigrade (p. 953; "
+               "the relation read from the arithmetic of the table's rows; no printed sentence gives it). The log B "
+               "of the 29 runs ranges from 1.59371 to 1.67930, B from 39.2 to 47.8: the runs scatter by about 10 %, "
+               "and no uncertainty of the mean is printed. Unit of B not recorded."),
+    ],
+    note="Three diameters and the mean of log B enter, from the Table I of the open scan (OCR; the digits to confirm "
+    "on a page image). The per-experiment velocities and temperatures are not entered. "
     "The number Re = U D / nu at the breakup is the model's breakdown for the channel of Tier 13a.3, which is "
     "laminar below the transition and is not run above it.",
 )

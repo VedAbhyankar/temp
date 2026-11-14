@@ -63,8 +63,10 @@ class FlowField:
 
     kind = "flow"
 
-    def __init__(self, name, flow, n, dt, reynolds, lid, initial, nx=None, projected=True):
+    def __init__(self, name, flow, n, dt, reynolds, lid, initial, nx=None, projected=True,
+                 tolerance=projection.PROJECTION_TOLERANCE):
         self.name, self.flow, self.n, self.dt = name, flow, n, dt
+        self.tolerance = tolerance  # 1/s: the residual the projection's sweeps stop at (A13a.2.1)
         self.projected = projected  # the universe's A13a.2.1: the vortex's pressure projection on or off
         self.nx = n if nx is None else nx  # the channel's places along the flow (A13a.3.1); n across it
         self.reynolds, self.lid = reynolds, lid  # the cavity's Re and lid speed in m/s; None for the vortex
@@ -116,7 +118,7 @@ class FlowField:
         if self.flow == "taylor_green":  # A13a.2.1: the self-advection, then the projection
             star = projection.advect_self(self.state, self.h, dt)
             self.predicted = projection.max_divergence(star, self.h)
-            self.state = projection.project(star, self.h, projected=self.projected)  # A13a.2.1, as the universe has it
+            self.state = projection.project(star, self.h, self.tolerance, projected=self.projected)  # A13a.2.1, as the universe has it
         elif self.flow == "channel":  # A13a.3.1: the inflow, the body force, the outflow's pressure, the projection
             new = channel.step(self.state, dt)
             self.rate = channel.rate(self.state, new, dt)
@@ -174,7 +176,8 @@ def _check_positive(value, role):
 class FlowMixin:
     """The Scene's calls for two-dimensional flows."""
 
-    def add_flow(self, name, kind="taylor_green", n=32, Re=None, lid=None, dt=None, nu=None, diameter=None):
+    def add_flow(self, name, kind="taylor_green", n=32, Re=None, lid=None, dt=None, nu=None, diameter=None,
+                 tolerance=None):
         """A flow `name` of `n` places per side (A13a.2). kind "taylor_green" starts the periodic vortex, stepped
         by its self-advection and the pressure projection; kind "cavity" starts the walled cavity at rest, with
         Reynolds number `Re` and its top wall at `lid` (metres a second, one metre a second unless given). `dt`
@@ -190,7 +193,9 @@ class FlowMixin:
         if not isinstance(n, int) or isinstance(n, bool):
             raise TypeError(f"a number of places per side must be an integer, not {n!r}")
         if kind == "taylor_green":
-            return self._add_vortex(name, n, Re, lid, dt)
+            return self._add_vortex(name, n, Re, lid, dt, tolerance)
+        if tolerance is not None and kind != "taylor_green":  # A13a.2.1: the vortex's Gauss-Seidel residual alone
+            raise ValueError("a residual tolerance sets the periodic vortex's projection alone (A13a.2.1)")
         if kind == "channel":
             return self._add_channel(name, n, Re, lid, dt, nu)
         if kind == "cylinder":
@@ -241,7 +246,7 @@ class FlowMixin:
         flow.diameter = diameter
         return self.add_system(flow)
 
-    def _add_vortex(self, name, n, Re, lid, dt):
+    def _add_vortex(self, name, n, Re, lid, dt, tolerance=None):
         if n < 3:  # A13a.2.1: a periodic grid of three or more places per side
             raise ValueError(f"a periodic grid of three or more places per side, not {n} (A13a.2.1)")
         if Re is not None:  # A13a.2.1: the periodic projection has no viscous term
@@ -255,9 +260,12 @@ class FlowMixin:
         courant = courant_number(TAYLOR_GREEN_PEAK, dt.upper, h)  # A13a.1.1: |u| dt / h at most one
         if courant > 1.0 + CFL_TOLERANCE:
             raise ValueError(f"the upwind step is stable only for |u| dt / h <= 1 (A13a.1.1), not {courant:.6g}")
+        tolerance = projection.PROJECTION_TOLERANCE if tolerance is None else tolerance
+        if not isinstance(tolerance, (int, float)) or isinstance(tolerance, bool) or not tolerance > 0.0:
+            raise ValueError(f"a residual tolerance above zero in 1/s (A13a.2.1), not {tolerance!r}")
         initial = projection.taylor_green(n, h)
         return self.add_system(FlowField(name, "taylor_green", n, dt, None, None, initial,
-                                         projected=self.rule("A13a.2.1")))  # A13a.2.1, as the universe has it
+                                         projected=self.rule("A13a.2.1"), tolerance=tolerance))  # A13a.2.1, as the universe has it
 
     def _add_cavity(self, name, n, Re, lid, dt):
         if n < 4:  # A13a.2.2: a cavity of four or more places per side
