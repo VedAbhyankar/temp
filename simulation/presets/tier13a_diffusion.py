@@ -26,12 +26,12 @@ CELLS = 1000  # the window's places: 20 mm at 20 um, fitted to pure Python's run
 DX = decimal("2e-5", METRE)  # m: 20 um, as in 13a.0 and 13a.1
 
 
-def drop(window_centre):
+def drop(window_centre, diffusivity=D, cells=CELLS, dx=DX.value):
     """The grid's drop on its window: 1 kg/m² released at the origin RELEASE s before the start,
     the closed form of 13a.0 at each place (A13a.0.2)."""
     return [
-        Quantity(diffusion.gaussian(window_centre + x, D, RELEASE), KILOGRAM_PER_CUBIC_METRE)
-        for x in diffusion.positions(CELLS, DX.value)
+        Quantity(diffusion.gaussian(window_centre + x, diffusivity, RELEASE), KILOGRAM_PER_CUBIC_METRE)
+        for x in diffusion.positions(cells, dx)
     ]  # fmt: skip
 
 
@@ -48,6 +48,28 @@ def dye_spreads(scene):
     scene.add_field("Fluorescein grid", drop(0.0), DX, GRID_STEP,
                     decimal(str(D), SQUARE_METRE_PER_SECOND))  # fmt: skip
     scene.stop_at_time(decimal("1000", SECOND))
+
+
+COARSE_DX = decimal("5e-4", METRE)  # m: 0.5 mm, about 1.8 places per spread at 1000 s (breakdown: grid too coarse)
+COARSE_CELLS = 80  # places: a 40 mm window, 21 spreads at 1000 s on each side
+TEN_D = 4.25e-9  # m²/s: ten times fluorescein's D, the sweep's second point (grid only)
+TEN_D_STOP = decimal("100", SECOND)  # s: read 150 s after the release, so D t is that of fluorescein at 1500 s
+
+
+def dye_spreads_coarse_grid(scene):
+    scene.set_axes(1)
+    scene.set_step_size(INTERVAL)
+    scene.add_field("Fluorescein grid, 0.5 mm places", drop(0.0, cells=COARSE_CELLS, dx=COARSE_DX.value),
+                    COARSE_DX, GRID_STEP, decimal(str(D), SQUARE_METRE_PER_SECOND))  # fmt: skip
+    scene.stop_at_time(decimal("1000", SECOND))
+
+
+def dye_spreads_ten_times_d(scene):
+    scene.set_axes(1)
+    scene.set_step_size(decimal("25", SECOND))
+    scene.add_field("Fluorescein grid at ten times D", drop(0.0, diffusivity=TEN_D), DX, GRID_STEP,
+                    decimal(str(TEN_D), SQUARE_METRE_PER_SECOND))  # fmt: skip
+    scene.stop_at_time(TEN_D_STOP)
 
 
 STREAM_SPEED = decimal("1e-3", METRE_PER_SECOND)  # illustrative: a millimetre a second (A13a.1.1)
@@ -90,6 +112,27 @@ TIER13A_PRESETS = [
         "13a's diffusion, is within one percent of the Gaussian.",
         dye_spreads,
         focus="Fluorescein, 0.577 nm",
+        view="systems",
+        tier="13a",
+    ),
+    Preset(
+        "DYE_SPREADS_COARSE_GRID",
+        "A drop of dye on a grid of 0.5 mm places",
+        "The same drop of fluorescein on 80 places 0.5 mm apart, a 40 mm window: about 1.8 places per spread at "
+        "1000 s, so the grid's peak falls short of the closed form. The breakdown of 13a.0's grid.",
+        dye_spreads_coarse_grid,
+        focus="Fluorescein grid, 0.5 mm places",
+        view="systems",
+        tier="13a",
+    ),
+    Preset(
+        "DYE_SPREADS_TEN_TIMES_D",
+        "The same drop at ten times the diffusion constant",
+        "The grid's drop with D = 4.25 × 10⁻⁹ m²/s, ten times fluorescein's, read at 100 s, 150 s after its "
+        "release: its profile is fluorescein's at 1500 s, and the grid matches the closed form to 10⁻⁵ of its peak. "
+        "The sweep across D.",
+        dye_spreads_ten_times_d,
+        focus="Fluorescein grid at ten times D",
         view="systems",
         tier="13a",
     ),
