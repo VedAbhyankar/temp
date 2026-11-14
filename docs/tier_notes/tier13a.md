@@ -530,7 +530,7 @@ is the 0.0241.
 
 Code: `engine/tier13a_continuum/channel.py`, assumptions A13a.3.1 to A13a.3.4 in
 `engine/tier13a_continuum/assumptions.py`, tests `tests/test_tier13a_channel.py` and
-`tests/test_tier13a_channel_presets.py`, the Scene kind in `simulation/flow_grid.py`, presets `CHANNEL_POISEUILLE`,
+`tests/test_tier13a_channel_presets.py`, the Scene kind in `simulation/flow_grid.py`, presets [CHANNEL_POISEUILLE](preset:CHANNEL_POISEUILLE),
 `_COARSE` and `_FINE` (`simulation/presets/tier13a_channel.py`), the record `POISEUILLE_HAGEN`
 (`simulation/datasets/poiseuille.py`, no figure held).
 
@@ -595,8 +595,8 @@ and 16 places), and it decays over the transient.
 ## 13a.5: a solid cylinder in the channel, its drag, and Lamb's formula (phase A slice 25)
 
 Code: `engine/tier13a_continuum/cylinder.py`; assumptions `A13a.5.1` to `A13a.5.7`; tests `tests/test_tier13a_cylinder.py`
-and `tests/test_tier13a_cylinder_presets.py` (the preset runs are marked slow); presets `CYLINDER_DRAG`,
-`CYLINDER_DRAG_RE_HALF`, `CYLINDER_DRAG_RE_TWO`, `CYLINDER_DRAG_RE_FIVE`, `CYLINDER_BLOCKAGE_EIGHTH`
+and `tests/test_tier13a_cylinder_presets.py` (the preset runs are marked slow); presets [CYLINDER_DRAG](preset:CYLINDER_DRAG),
+[CYLINDER_DRAG_RE_HALF](preset:CYLINDER_DRAG_RE_HALF), [CYLINDER_DRAG_RE_TWO](preset:CYLINDER_DRAG_RE_TWO), [CYLINDER_DRAG_RE_FIVE](preset:CYLINDER_DRAG_RE_FIVE), [CYLINDER_BLOCKAGE_EIGHTH](preset:CYLINDER_BLOCKAGE_EIGHTH)
 (`simulation/presets/tier13a_cylinder.py`); the Scene's flow kind `cylinder` (`simulation/flow_grid.py`); the sweep's
 record `docs/assets/cylinder_sweep.json` and its figure `docs/assets/cylinder_drag.svg`, built by
 `tools/cylinder_figure.py`. The sub-tier is numbered 13a.5 in the ids because `A13a.4.1` is the strong blast.
@@ -714,3 +714,7 @@ Lamb's unbounded curve drawn dashed and labelled as a reference only.
 Blockage 1/32 and sixteen places per diameter (the case that tests Lamb's formula, about an hour a run). Tritton (1959)'s
 measured C_D (to read, J. Fluid Mech. 6, 547). Faxen's wall correction (to read). The next term of Lamb's expansion (to
 read). The eight-place runs at blockage 1/8 for Re 1 to 5 were not finished in this sprint.
+
+## The 13a families (lab pass, 2026-11-14)
+
+Each topic's family: the base case, the historical apparatus where one is built, a sweep, the breakdown, and the alternate universe where a Scene switch bends its assumption. Built in this pass: the diffusion's coarse grid and its sweep across D ([DYE_SPREADS_COARSE_GRID](preset:DYE_SPREADS_COARSE_GRID), [DYE_SPREADS_TEN_TIMES_D](preset:DYE_SPREADS_TEN_TIMES_D)); the stream's sweep at Courant one half and its breakdown past one ([DYE_IN_A_STREAM_HALF_COURANT](preset:DYE_IN_A_STREAM_HALF_COURANT), [DYE_IN_A_STREAM_COURANT_TWO](preset:DYE_IN_A_STREAM_COURANT_TWO)); the channel's breakdown past the explicit bound ([CHANNEL_POISEUILLE_STEP_PAST_BOUND](preset:CHANNEL_POISEUILLE_STEP_PAST_BOUND)). Not yet built, each with the reason in its explainer: the historical apparatus of Fick and Graham, of Hagen and Poiseuille, of Reynolds (1883), of Ghia, Ghia and Shin's cavity profiles and of Tritton's or Wieselsberger's drag (their records are marked to read); the alternate universes (diffusion run backwards, viscosity that grows with speed, a world without the projection), which need a bendable assumption in 13a; the coupled effect of buoyancy with Tier 12's temperature, which 13a does not couple.

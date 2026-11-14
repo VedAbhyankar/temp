@@ -79,16 +79,32 @@ STREAM_CENTRE = 7.5e-3  # m: the window runs from -2.5 mm to 17.5 mm, the drop s
 STREAM_SPAN = decimal("15", SECOND)  # u t = 15 mm stays inside the window's 17.5 mm
 
 
-def dye_in_a_stream(scene):
+def _dye_in_a_stream(scene, tick):
     scene.set_axes(1)
     scene.set_step_size(STREAM_INTERVAL)
     scene.add_brownian_grains("Fluorescein in a stream, 0.577 nm", 10000, decimal("0.577e-9", METRE),
                               decimal("298.15", KELVIN), decimal("0.89e-3", PASCAL_SECOND),
                               STREAM_INTERVAL, axes=1, seed=13, drift=STREAM_SPEED)  # fmt: skip
-    scene.add_field("Fluorescein grid in a stream", drop(STREAM_CENTRE), DX, STREAM_TICK,
+    scene.add_field("Fluorescein grid in a stream", drop(STREAM_CENTRE), DX, tick,
                     decimal(str(D), SQUARE_METRE_PER_SECOND), speed=STREAM_SPEED,
                     centre=decimal(str(STREAM_CENTRE), METRE))  # fmt: skip
     scene.stop_at_time(STREAM_SPAN)
+
+
+def dye_in_a_stream(scene):
+    _dye_in_a_stream(scene, STREAM_TICK)
+
+
+STREAM_TICK_HALF = decimal("0.01", SECOND)  # C = 0.5: the sweep's second point, twice the numerical diffusion
+STREAM_TICK_TWO = decimal("0.04", SECOND)  # C = 2: above the Courant bound, so the Scene's check refuses the step
+
+
+def dye_in_a_stream_half_courant(scene):
+    _dye_in_a_stream(scene, STREAM_TICK_HALF)
+
+
+def dye_in_a_stream_courant_two(scene):
+    _dye_in_a_stream(scene, STREAM_TICK_TWO)
 
 
 TIER13A_PRESETS = [
@@ -133,6 +149,26 @@ TIER13A_PRESETS = [
         "The sweep across D.",
         dye_spreads_ten_times_d,
         focus="Fluorescein grid at ten times D",
+        view="systems",
+        tier="13a",
+    ),
+    Preset(
+        "DYE_IN_A_STREAM_HALF_COURANT",
+        "A drop of dye in a stream, at half the Courant number",
+        "The same stream and drop with the step halved to a Courant number of one half: the sweep's second point, "
+        "where the upwind scheme's numerical diffusion is about twice the base case's.",
+        dye_in_a_stream_half_courant,
+        focus="Fluorescein in a stream, Courant 1/2",
+        view="systems",
+        tier="13a",
+    ),
+    Preset(
+        "DYE_IN_A_STREAM_COURANT_TWO",
+        "A drop of dye in a stream past the Courant bound",
+        "The same stream and drop with the step doubled to a Courant number of two: the upwind step is refused, and the "
+        "refusal is the run's breakdown.",
+        dye_in_a_stream_courant_two,
+        focus="Fluorescein in a stream, Courant 2",
         view="systems",
         tier="13a",
     ),
