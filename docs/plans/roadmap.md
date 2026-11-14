@@ -40,7 +40,10 @@ Source: items 69 (worlds and families), 132 (the lab lane), 128 (the 2D/3D switc
 superpose), the directives on controls and views in CLAUDE.md; plan `consolidation.md` section 3a and `worlds.md`.
 
 1. The ledger `docs/lab/FEEDBACK.md`: every owner note on presets, explainers, lessons, walkthroughs, guide pages and
-   the sandbox, each marked met, partly or unmet against the repository. In progress (branch `lab/ledger`).
+   the sandbox, each marked met, partly or unmet against the repository. Done 2026-11-14: 54 notes, 10 met, 32 partly,
+   12 unmet; the largest gaps are the lab pages (none built), walkthroughs and guide pages missing for 23 and 25 tiers,
+   explainers without their moment lines (74) or with a literal 9.8 (43), and the sandbox's colour-by-magnitude,
+   height view and norm control.
 2. Tiers 13a to 19, in tier order, one tier a sprint: each topic a family (base case, historical apparatus, sweep,
    coupled effect, breakdown, alternate universe), each preset a world with the proof's minimal model inside as a
    check, explainers told stage by stage with figures read from the run, the sandbox controls the preset needs, the

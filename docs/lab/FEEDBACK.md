@@ -219,3 +219,12 @@ Tiers 0 to 12, in order:
 14. 12: 52 presets, 11 with evidence, 4 bent; a walkthrough and a guide page exist.
 
 Across every tier, the lab page (L32) and the move of the lesson prose (L33) begin with the first preset of Tier 0.
+
+## 15. Checks by the coordinator at the merge (2026-11-14)
+
+The sixteen presets HANDOVER section 8 lists under `test_lessons.py` fail the test that reads links of the form
+`[Name](preset:KEY)` from the preset's own tier's notes. Twelve of them are named in those notes without the link
+(the CYLINDER_DRAG family and CYLINDER_BLOCKAGE_EIGHTH, GW150914_TRACK, the three HIGGS presets,
+PHI4_CRITICAL_COUPLING, TUNNELLING_THROUGH_A_BARRIER, WAVE_PACKET_SPREADS); four are neither named nor linked
+(ALPHA_S_RUNNING, FIRST_ROW_UNITARITY, OCTET_GMO_RESIDUAL, PHI4_CORRELATION_LENGTH). Both counts stand: 16 unlinked,
+4 unnamed. The order of work in section 14 is the owner's of 2026-11-14, recorded in `docs/plans/roadmap.md` section 2.
