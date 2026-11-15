@@ -99,8 +99,12 @@ def differences(old, new, path=""):
 def renamed(value):
     """The value with every path string of the old layout rewritten as the move rewrites it (--rewrite):
     the one difference a move may make to a reading, in a text such as an assumption's enforcing path."""
-    sys.path.insert(0, os.path.join(ROOT, "tools"))
-    from split_layout import rewrite_text
+    tools = os.path.join(ROOT, "tools")
+    sys.path.insert(0, tools)
+    try:
+        from split_layout import rewrite_text
+    finally:
+        sys.path.remove(tools)  # tools/ holds modules named like the engine's own (world.py, style.py)
 
     if isinstance(value, str):
         return rewrite_text(value) if "engine" in value else value

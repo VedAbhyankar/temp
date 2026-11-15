@@ -85,7 +85,7 @@ ASSUMPTIONS = (
         [f"{_PARTICLE}.step"],
         [
             f"{_REGISTRY}test_the_same_drop_run_twice_gives_identical_numbers",
-            f"{_LAYERS}test_the_engine_runs_on_the_math_module_alone",
+            f"{_LAYERS}test_the_mathematics_runs_on_the_math_module_alone",
         ],
     ),
     Assumption(
@@ -248,7 +248,7 @@ ASSUMPTIONS = (
         [_PARTICLE],
         [
             f"{_REGISTRY}test_a_particle_is_a_point_with_position_velocity_and_acceleration_alone",
-            f"{_LAYERS}test_no_tier_names_a_concept_from_a_later_tier",
+            f"{_LAYERS}test_no_module_names_a_concept_from_a_later_tier",
         ],
     ),
     Assumption(
