@@ -12,9 +12,9 @@ from fractions import Fraction
 
 import pytest
 
-from engine.tier15d_waves.chirp import MAX_FIRST_CORRECTION, T_SUN
-from engine.tier15d_waves.chirp import TAIL_COEFFICIENT as TAU_TAIL_COEFFICIENT
-from engine.tier15d_waves.waveform import (
+from physics.relativity.general.chirp import MAX_FIRST_CORRECTION, T_SUN
+from physics.relativity.general.chirp import TAIL_COEFFICIENT as TAU_TAIL_COEFFICIENT
+from physics.relativity.general.waveform import (
     X_BOUND,
     frequency_coefficient_1pn,
     frequency_of_x,

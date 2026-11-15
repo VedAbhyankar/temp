@@ -11,18 +11,11 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier6_rotation import shapes
-from engine.tier6_rotation.units import RADIAN_PER_SECOND
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.rotation import shapes
+from mathematics.units_rotation import RADIAN_PER_SECOND
 from simulation.data import compare
 from simulation.datasets.galileo import PUNTO
 from simulation.presets import tier8_history

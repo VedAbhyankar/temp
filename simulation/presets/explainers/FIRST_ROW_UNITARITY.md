@@ -6,7 +6,7 @@ Does the first row of the quark-mixing matrix sum to one? In the three-generatio
 
 ### The calculator's answer
 
-The matrix is built in the standard parametrisation, with three angles and one phase, as an operator of complex discs (`engine/tier17d_standard_model/ckm.py`). The product V†V is formed with the operator algebra, and each entry of the product holds the identity to within the radius of its disc, about 9 × 10⁻¹⁵. So unitarity holds as an operator identity, to that bound.
+The matrix is built in the standard parametrisation, with three angles and one phase, as an operator of complex discs (`physics/fields/standard_model/ckm.py`). The product V†V is formed with the operator algebra, and each entry of the product holds the identity to within the radius of its disc, about 9 × 10⁻¹⁵. So unitarity holds as an operator identity, to that bound.
 
 The first row's elements are read from the PDG 2024 review of the CKM matrix: |V_ud| = 0.97367 ± 0.00032 (eq. 12.7), |V_us| = 0.22431 ± 0.00085 (eq. 12.8) and |V_ub| = (3.82 ± 0.20) × 10⁻³ (eq. 12.12). Their squares sum to 0.998363. The σ of the sum, propagated linearly from the three elements, is 0.00073. The sum falls short of one by 0.001637, which is 2.2 σ.
 
@@ -33,7 +33,7 @@ Move |V_ud| by its uncertainty of 0.00032: the sum moves by 0.00062, about 0.85 
 
 ### Build it yourself
 
-`first_row_sum()` and `first_row_sigma()` in `engine/tier17d_standard_model/ckm.py` give the sum and its σ; `first_row_deficit_in_sigma()` gives the deficit in σ; `ckm_operator(s12, s23, s13, delta)` builds the matrix as an operator, and `unitarity_bound(v)` returns the proven radius of V†V.
+`first_row_sum()` and `first_row_sigma()` in `physics/fields/standard_model/ckm.py` give the sum and its σ; `first_row_deficit_in_sigma()` gives the deficit in σ; `ckm_operator(s12, s23, s13, delta)` builds the matrix as an operator, and `unitarity_bound(v)` returns the proven radius of V†V.
 
 ### Sources
 

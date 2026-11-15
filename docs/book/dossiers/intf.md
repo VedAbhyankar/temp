@@ -4,7 +4,7 @@ The first half (Sections F.1 to F.6: the metric, geodesics and the Christoffel s
 Riemann tensor by transport round a loop, a curvature from differences, Gauss's measure and his triangle), written
 2026-10-23. The mathematics is derived in the text; every number is computed as the book is built by
 `tools/book_figures/intf.py`, which checks each differenced quantity against the closed form the text derives, and
-by `tools/book_figures/ch26.py` for the preset's run. The engine's code read on main: `engine/tier15b_geodesics/`
+by `tools/book_figures/ch26.py` for the preset's run. The engine's code read on main: `physics/relativity/general/`
 (`orbit.py`, `perihelion.py`) and `simulation/presets/tier15b.py`.
 
 ## Sources read
@@ -47,7 +47,7 @@ by `tools/book_figures/ch26.py` for the preset's run. The engine's code read on 
 | "Multiplied by −¾ it becomes equal to the quantity which Privy Councillor Gauss has called the total curvature of a surface"; "provided there be no identical relations among these values" | `riemann1873hypotheses` | Part II, § 2 | As above |
 | "das Krümmungsmass einer Fläche" | `riemann1867hypothesen` | Part II, § 2 | Wilkins's transcription of the German (its "ganannt" a transcription slip, left outside the quotation) |
 | "Now it seems that the empirical notions … cease to be valid for the infinitely small" | `riemann1873hypotheses` | Part III, § 3 | As above |
-| The Earth's G M and mean radius | `EARTH_GM`, `EARTH_RADIUS` | `engine/tier5_gravitation/units.py` | Through the engine's constants |
+| The Earth's G M and mean radius | `EARTH_GM`, `EARTH_RADIUS` | `physics/gravitation/units.py` | Through the engine's constants |
 
 ### Derived or computed in the text
 

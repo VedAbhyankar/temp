@@ -2,7 +2,7 @@
 
 from registry_checks import missing_tests, numbered, uncited_enforcers
 
-from engine.tier11d_optics.assumptions import ASSUMPTIONS
+from physics.assumptions.tier11d import ASSUMPTIONS
 
 
 def test_every_tier_11d_assumption_names_code_that_cites_it_and_tests_that_exist():

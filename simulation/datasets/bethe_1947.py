@@ -10,7 +10,7 @@ Lamb and Retherford's shift is the one Bethe quotes (his introduction: "about 10
 paper, Phys. Rev. 72, 241 (1947), is not read here; its DOI is the one docs/tier_notes/tier16b.md checked against Crossref.
 """
 
-from engine.tier0_kinematics_scalar.quantity import Dimension
+from mathematics.quantity import Dimension
 from simulation.data import Dataset, Source, stated
 
 DIMENSIONLESS = Dimension()
@@ -47,5 +47,5 @@ BETHE_1947 = Dataset(
         stated("the observed 2S-2P shift, as Bethe quotes it", "1000000000", FREQUENCY, LAMB_RETHERFORD_AS_BETHE_QUOTES,
                note="'about 1000 megacycles'; the same quantity printed as 0.033 cm^-1"),
     ],
-    note="Read by tests/test_tier17b_bethe.py; the estimate is engine/tier17b_qed/bethe.py.",
+    note="Read by tests/test_tier17b_bethe.py; the estimate is physics/fields/qed/bethe.py.",
 )

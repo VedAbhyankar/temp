@@ -43,4 +43,4 @@ scene.stop_at_time(decimal("0.2", SECOND))
 
 ### Sources
 
-The motional EMF is Faraday's law applied to a moving circuit (Faraday 1832, Philosophical Transactions 122, 125). The closed form v₀ e^(−t/τ) is `engine/tier11b_induction/motional.py`'s `BarOnRails`. The bar, the rails and the field are chosen and are no historical figures.
+The motional EMF is Faraday's law applied to a moving circuit (Faraday 1832, Philosophical Transactions 122, 125). The closed form v₀ e^(−t/τ) is `physics/electromagnetism/induction/motional.py`'s `BarOnRails`. The bar, the rails and the field are chosen and are no historical figures.

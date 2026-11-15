@@ -1,9 +1,10 @@
-"""Tier 15c's assumptions A15c.1 to A15c.4 (engine/tier15c_light/assumptions.py): each check is refused
+"""Tier 15c's assumptions A15c.1 to A15c.4 (physics/assumptions/tier15c.py): each check is refused
 by name, and the registry names the four in order."""
 
 import pytest
 
-from engine.tier15c_light import assumptions, shapiro
+from physics.assumptions import tier15c as assumptions
+from physics.relativity.general import shapiro
 
 GM = shapiro.GM_SUN
 C = shapiro.C_SPEED

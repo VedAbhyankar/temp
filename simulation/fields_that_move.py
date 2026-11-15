@@ -13,15 +13,15 @@ import functools
 import logging
 import math
 
-from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, require
-from engine.tier10_analytical import numbers
-from engine.tier11c_fields_that_move import dispersion, layer_reflection, retarded
-from engine.tier11c_fields_that_move.field_momentum import (
+from mathematics.quantity import METRE, Quantity, require
+from mathematics import numbers
+from physics.electromagnetism.fields_that_move import dispersion, layer_reflection, retarded
+from physics.electromagnetism.fields_that_move.field_momentum import (
     EnergyAccount,
     interaction_momentum_rate,
 )
-from engine.tier11c_fields_that_move.units import COULOMB, VOLT_PER_METRE
-from engine.tier11c_fields_that_move.yee import LIGHT, YeeGrid
+from physics.electromagnetism.fields_that_move.units import COULOMB, VOLT_PER_METRE
+from physics.electromagnetism.fields_that_move.yee import LIGHT, YeeGrid
 from simulation import universe as universes
 
 logger = logging.getLogger("simulation.scene")

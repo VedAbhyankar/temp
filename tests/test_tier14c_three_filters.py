@@ -8,9 +8,9 @@ each. The first z filter's choice is forgotten: that is the three-filter result.
 
 import pytest
 
-from engine.tier14c_spin.measurement import measure, probability
-from engine.tier14c_spin.pauli import AXIS_X, AXIS_Z
-from engine.tier14c_spin.spinor import Spinor
+from physics.quantum.spin.measurement import measure, probability
+from physics.quantum.spin.pauli import AXIS_X, AXIS_Z
+from physics.quantum.spin.spinor import Spinor
 
 TOLERANCE = 1e-12
 SPIN_UP_Z = Spinor(1.0, 0.0)

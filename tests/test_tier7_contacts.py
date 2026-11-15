@@ -35,7 +35,7 @@ The scenarios, at the engine:
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -44,16 +44,16 @@ from engine.tier0_kinematics_scalar.quantity import (
     agrees,
     decimal,
 )
-from engine.tier1_vectors import angles
-from engine.tier1_vectors.vector import Vector2
-from engine.tier1_vectors.vector import agrees as vectors_agree
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier6_rotation import shapes
-from engine.tier6_rotation.body import RigidBody
-from engine.tier6_rotation.units import RADIAN_PER_SECOND, RADIAN_PER_SECOND_SQUARED
-from engine.tier7_collision import broad, narrow, outline, solver
-from engine.tier7_collision.assumptions import ASSUMPTIONS
-from engine.tier7_collision.static import StaticBody
+from mathematics import angles
+from mathematics.vector import Vector2
+from mathematics.vector import agrees as vectors_agree
+from mathematics.units_dynamics import KILOGRAM
+from physics.rotation import shapes
+from physics.rotation.body import RigidBody
+from mathematics.units_rotation import RADIAN_PER_SECOND, RADIAN_PER_SECOND_SQUARED
+from physics.collision import broad, narrow, outline, solver
+from physics.assumptions.tier7 import ASSUMPTIONS
+from physics.collision.static import StaticBody
 from registry_checks import missing_tests, numbered, uncited_enforcers
 
 MS = METRE_PER_SECOND

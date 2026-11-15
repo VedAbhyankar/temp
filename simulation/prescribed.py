@@ -1,6 +1,6 @@
 """Prescribed paths in the Scene: a body moved along r(t) in closed form, read at the scene's clock.
 
-A prescribed path (engine/tier1_vectors/curvilinear.py) has no integrator: the scene evaluates
+A prescribed path (physics/kinematics/curvilinear.py) has no integrator: the scene evaluates
 r, v and a at its own time, and the readings split a along the tangent and the normal, and
 about the path's pole (A1.25). rows() gives each path as plain data for the sandbox, with its
 trace sampled once over the run.
@@ -8,9 +8,9 @@ trace sampled once over the run.
 Derivation: docs/tier_notes/tier1.md, "Curvilinear motion".
 """
 
-from engine.tier0_kinematics_scalar.quantity import IndeterminateError, Quantity, SECOND
-from engine.tier1_vectors import curvilinear
-from engine.tier1_vectors.vector import AxisCountError, Vector
+from mathematics.quantity import IndeterminateError, Quantity, SECOND
+from physics.kinematics import curvilinear
+from mathematics.vector import AxisCountError, Vector
 
 PALETTE = ("#c0392b", "#7d3c98", "#1f618d", "#117a65", "#b9770e")
 TRACE_SAMPLES = 160  # places sampled along a path, for drawing it

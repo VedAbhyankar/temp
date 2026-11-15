@@ -6,7 +6,7 @@ chronology.
 Each function returns one SVG element as text, for {{svg:ch21.NAME}}. Every number drawn is
 the engine's or a dataset's, worked out as the book is built: the presets IDEAL_GAS_LAW and
 MAXWELL_BOLTZMANN_FROM_ONE_SPEED run and read through simulation.gas_readings; the curves from
-engine/tier12_thermodynamics (distributions, equations_of_state); Boyle's rows from
+physics/thermodynamics (distributions, equations_of_state); Boyle's rows from
 simulation/datasets/thermal.py and Miller and Kusch's from simulation/datasets/miller_kusch.py.
 """
 
@@ -28,10 +28,10 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier0_kinematics_scalar.quantity import SECOND, decimal
-from engine.tier12_thermodynamics import distributions
-from engine.tier12_thermodynamics import equations_of_state as states
-from engine.tier12_thermodynamics.units import BOLTZMANN
+from mathematics.quantity import SECOND, decimal
+from physics.thermodynamics import distributions
+from physics.thermodynamics import equations_of_state as states
+from physics.thermodynamics.units import BOLTZMANN
 from simulation import gas_readings, presets
 from simulation.datasets.miller_kusch import POINTS, point
 from simulation.datasets.thermal import BOYLE_ROWS, boyle_hypothesis_constant, boyle_row

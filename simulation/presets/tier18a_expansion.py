@@ -3,14 +3,14 @@
 The observer is the galaxy at the grid's corner. Each galaxy is a body on a prescribed path whose position is a(t)
 times its comoving position, so the grid grows and the sandbox draws it. The scene's clock starts at z = 3 (cosmic
 time t(z = 3)) and stops at today's age. Where q = 0 is reached, the run marks the deceleration's turn to
-acceleration as an event; a universe that never accelerates has no such event. Engine: engine/tier18a_cosmology/expansion.py.
+acceleration as an event; a universe that never accelerates has no such event. Engine: physics/cosmology/expansion/expansion.py.
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, Quantity
-from engine.tier18a_cosmology.expansion import acceleration_onset_redshift, cosmic_time
-from engine.tier18a_cosmology.friedmann import age
-from engine.tier18a_cosmology.units import JULIAN_YEAR_S, MEGAPARSEC_M
-from engine.tier1_vectors.vector import Vector2
+from mathematics.quantity import METRE, SECOND, Quantity
+from physics.cosmology.expansion.expansion import acceleration_onset_redshift, cosmic_time
+from physics.cosmology.expansion.friedmann import age
+from physics.cosmology.expansion.units import JULIAN_YEAR_S, MEGAPARSEC_M
+from mathematics.vector import Vector2
 from simulation.presets.preset import Preset
 
 H0 = 67.36  # km/s/Mpc, Planck 2018 (Aghanim et al. 2020, Table 2); the same H0 in every universe here

@@ -20,7 +20,7 @@ observations' precision, labelled (docs/guides/data.md, rule 3).
 Conventions: docs/guides/data.md.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS
+from mathematics.quantity import DIMENSIONLESS
 from simulation.data import Dataset, Source, stated
 
 LE_VERRIER_AUGUST = Source(

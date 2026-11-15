@@ -6,10 +6,10 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier9_oscillation.units import LIGHT, STIFFNESS
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from mathematics.units_oscillation import LIGHT, STIFFNESS
 from simulation import presets, readings
 from simulation.scene import Scene
 

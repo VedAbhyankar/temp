@@ -11,8 +11,8 @@ Derivation: docs/tier_notes/tier16b.md (to be written with the engine).
 
 import pytest
 
-from engine.tier14b_atom.constants import RYDBERG_INFINITE
-from engine.tier14b_atom.radial import eigenvalue
+from physics.quantum.atom.constants import RYDBERG_INFINITE
+from physics.quantum.atom.radial import eigenvalue
 
 from simulation.datasets.hydrogen_lines import NIST_SPLITTING_CM  # cm^-1, 2P3/2 minus 2P1/2, the record
 from simulation.datasets.hydrogen_lines import NIST_SPLITTING_SIGMA_CM as NIST_SIGMA_CM  # the levels' in quadrature

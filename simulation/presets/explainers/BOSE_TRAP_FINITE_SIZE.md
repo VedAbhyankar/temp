@@ -54,7 +54,7 @@ still inside its bound there, since ħω̄ / kT_c = 0.0494.
 ### Build it yourself
 
 `critical_temperature_trap(N, omega_bar)`, `trap_model_error(N, omega_bar)` and `critical_temperature_trap_discrete(N, omega_bar)` are in
-`engine/tier14d_statistics/condensation.py`; the level sum is `excited_atoms_trap_discrete(t)` in the same module.
+`physics/quantum/statistics/condensation.py`; the level sum is `excited_atoms_trap_discrete(t)` in the same module.
 
 ### Sources
 

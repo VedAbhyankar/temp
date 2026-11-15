@@ -18,10 +18,10 @@ from decimal import Decimal, getcontext
 
 from registry_checks import missing_tests, uncited_enforcers
 
-from engine.tier12_thermodynamics.montecarlo import separation
-from engine.tier17c_lattice import bessel
-from engine.tier17c_lattice import u1_lattice as u1
-from engine.tier17c_lattice.assumptions import ASSUMPTIONS
+from mathematics.montecarlo import separation
+from mathematics import bessel_t17c as bessel
+from physics.fields.lattice import u1_lattice as u1
+from physics.assumptions.tier17c import ASSUMPTIONS
 
 
 def _reference_bessel(order, beta):

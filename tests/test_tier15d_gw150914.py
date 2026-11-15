@@ -5,9 +5,9 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, Quantity
-from engine.tier13b_relativity.spacetime import C
-from engine.tier15d_waves.chirp import (
+from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity
+from mathematics.spacetime import C
+from physics.relativity.general.chirp import (
     BREAKDOWN_V_OVER_C,
     HERTZ,
     MAX_V_OVER_C,
@@ -16,8 +16,8 @@ from engine.tier15d_waves.chirp import (
     time_to_coalescence,
     velocity_over_c,
 )
-from engine.tier15d_waves.inspiral import chirp_mass
-from engine.tier5_gravitation.units import SUN_GM
+from physics.relativity.general.inspiral import chirp_mass
+from physics.gravitation.units import SUN_GM
 from simulation import readings
 from simulation.datasets import find
 from simulation.datasets.gw150914 import detector_chirp_mass, detector_masses

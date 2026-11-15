@@ -9,7 +9,7 @@ each uncertainty as one standard deviation (Wang et al., Part II).
 import re
 from pathlib import Path
 
-from engine.tier0_kinematics_scalar.quantity import Dimension, decimal
+from mathematics.quantity import Dimension, decimal
 from simulation.data import Dataset, Source, measured
 
 AME_TABLE = Path(__file__).resolve().parent / "files" / "ame2020_mass_1.mas20_2026-10-12.txt"

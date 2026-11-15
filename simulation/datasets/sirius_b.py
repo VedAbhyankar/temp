@@ -9,7 +9,7 @@ text (searched for "0.00864" and "0.0086"), so it is not a record here: it stays
 Tier 14d uses the figure the text prints.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS
+from mathematics.quantity import DIMENSIONLESS
 from simulation.data import Dataset, Source, measured
 
 BOND = Source(

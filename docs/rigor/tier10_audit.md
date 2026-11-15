@@ -1,7 +1,7 @@
 # Tier 10's analytical mechanics: the rigour audit
 
 Written 2026-10-15 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 2, and section 7's row for
-Tier 10). It audits `engine/tier10_analytical/` on `main` at c9734071: `coordinates.py`, `numbers.py`, `lagrangian.py`,
+Tier 10). It audits `physics/analytical/` on `main` at c9734071: `coordinates.py`, `numbers.py`, `lagrangian.py`,
 `hamiltonian.py`, `linear.py`, `integrators.py`, `krawczyk.py`, `bands.py`, `noether.py`, `brackets.py`, `modes.py`,
 `central.py`, `potentials.py`, `frames.py`, `catalog.py`, `typed.py`, `action.py`, `cloud.py`, `chaos.py`,
 `section.py` and `assumptions.py`, with the simulation code that enforces Tier 10's assumptions
@@ -124,7 +124,7 @@ theory uses is missing).
 
 ### The tool's 94 findings
 
-`docs/RIGOR_AUDIT.md` lists 94 findings for `engine/tier10_analytical`. Ruled: 37 defects, 21 gaps, 36 false
+`docs/RIGOR_AUDIT.md` lists 94 findings for `physics/analytical`. Ruled: 37 defects, 21 gaps, 36 false
 positives.
 
 R1, bare floats (41): 24 defects, 7 gaps, 10 false positives.
@@ -371,7 +371,7 @@ The registry rows A10.17 to A10.21 (simulation/assumptions.py:1400-1444) each na
 
 Each sprint is one worker's 5 to 10 minutes, with a test that would have caught the defect. Line numbers are those of
 c9734071. Refusals are written in the form of `enforce` (`docs/plans/creative_mode.md`, section 1); until
-`engine/tier0_kinematics_scalar/enforcement.py` lands on `main`, a sprint raises the same exception with the same
+`mathematics/enforcement.py` lands on `main`, a sprint raises the same exception with the same
 message and id, and sprint 11 converts them. None touches `quantity.py` or another tier's files, so the sprints run
 beside other tiers' (`rigor_sweep.md`, section 7).
 
@@ -593,7 +593,7 @@ Six questions.
 
 The window's pass over Tier 10 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
 2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
-It read `engine/tier10_analytical/`, `simulation/presets/tier10.py` (11 presets), `docs/tier_notes/tier10.md` (218
+It read `physics/analytical/`, `simulation/presets/tier10.py` (11 presets), `docs/tier_notes/tier10.md` (218
 lines), `docs/walkthrough/tier10.md` (56 lines), the guide page `tier10_least_action.html` and this audit, on `main` at
 5a306b05. Checks run: a script over the 11 keys (each has an explainer, a link from the notes and a place in the
 walkthrough); `tier10.md` searched for "model error" (no hit); the presets' data reads (one evidence function,

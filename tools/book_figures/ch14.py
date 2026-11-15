@@ -4,7 +4,7 @@ air as Newton, Laplace and the kinetic theory predict it beside the measurements
 slinky's wait against the film, and the error of treating a bar as rigid.
 
 Each function returns one SVG element as text, for {{svg:ch14.NAME}}. The frequencies are
-the engine's (engine/tier9_oscillation/chain.py), the slinky's collapse time and the rigid
+the engine's (physics/oscillation/chain.py), the slinky's collapse time and the rigid
 limit's bands its closed forms (closed_form.py, rigid_limit.py), the predictions for air
 those of simulation/presets/tier12_piston.py, the measurements those of simulation/datasets.
 """
@@ -25,16 +25,10 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    METRE_PER_SECOND_SQUARED,
-    SECOND,
-    decimal,
-)
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier9_oscillation import chain, closed_form, rigid_limit
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
+from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
+from mathematics.units_dynamics import KILOGRAM
+from physics.oscillation import chain, closed_form, rigid_limit
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 from simulation.data import compare
 from simulation.datasets import find
 

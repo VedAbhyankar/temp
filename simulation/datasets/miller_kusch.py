@@ -19,7 +19,7 @@ points can be tested against Maxwell and Boltzmann's distribution without circul
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
+from mathematics.quantity import DIMENSIONLESS, decimal
 from simulation.data import Dataset, Measurement, Source
 
 ROOT_THREE = math.sqrt(3.0)

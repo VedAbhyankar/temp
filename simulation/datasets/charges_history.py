@@ -9,7 +9,7 @@ of air, the plates' distance, the voltmeter, the cross-hairs) carry his stated m
 rectangular distributions (A0.40).
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS
+from mathematics.quantity import DIMENSIONLESS
 from simulation.data import Dataset, Source, measured, stated
 
 GEIGER_MARSDEN_1913 = Source(

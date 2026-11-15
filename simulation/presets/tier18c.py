@@ -2,18 +2,18 @@
 
 Each world is the Hubble flow of Tier 18a, two free galaxies on one line with no force, run to the cosmic time of an
 epoch: the base case to Saha's half-ionisation, the breakdown to Planck's z_*. The figures the explainers quote come from
-engine/tier18c_recombination (the redshifts, with their proven ranges) and from simulation/datasets/cosmology.py (Planck's
+physics/cosmology/recombination (the redshifts, with their proven ranges) and from simulation/datasets/cosmology.py (Planck's
 z_*). Each build function calls the Scene's public methods and nothing else.
 """
 
 from functools import lru_cache
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier18a_cosmology.units import MEGAPARSEC_M
-from engine.tier18c_recombination.optical_depth import cosmic_time, last_scattering_range
-from engine.tier18c_recombination.recombination import half_ionised_range, redshift_half_ionised
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.cosmology.expansion.units import MEGAPARSEC_M
+from physics.cosmology.recombination.optical_depth import cosmic_time, last_scattering_range
+from physics.cosmology.recombination.recombination import half_ionised_range, redshift_half_ionised
 from simulation.datasets.cosmology import PLANCK_H0, PLANCK_Z_STAR
 from simulation.presets.preset import Preset
 
@@ -61,7 +61,7 @@ def saha_tau_one():
 
 
 def _tau_centre():
-    from engine.tier18c_recombination.optical_depth import redshift_tau_one
+    from physics.cosmology.recombination.optical_depth import redshift_tau_one
 
     return redshift_tau_one()
 

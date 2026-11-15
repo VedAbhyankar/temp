@@ -1,6 +1,6 @@
 # Tier 18b: Big Bang nucleosynthesis, the classic estimate (slice 8)
 
-The estimate runs the early universe in five steps, each a named function in `engine/tier18b_nucleosynthesis/nucleosynthesis.py`.
+The estimate runs the early universe in five steps, each a named function in `physics/cosmology/nucleosynthesis/nucleosynthesis.py`.
 
 1. The radiation era through the electron-positron annihilation (A18b.1). The photons and the pairs share the temperature
    T; the pairs' energy density, pressure and entropy are their Fermi-Dirac integrals with the electron's mass,

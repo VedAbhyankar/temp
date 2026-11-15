@@ -7,7 +7,7 @@ period decay against the measurement.
 
 Each drawing function returns one SVG element as text, for {{svg:ch28.NAME}}; the other functions
 return the numbers the text reads through {{eval}}. The prediction is the engine's
-(engine/tier15d_waves/inspiral.py); the measurement is the record HULSE_TAYLOR
+(physics/relativity/general/inspiral.py); the measurement is the record HULSE_TAYLOR
 (simulation/datasets/hulse_taylor.py, Weisberg and Huang 2016).
 """
 
@@ -15,9 +15,9 @@ import math
 from functools import lru_cache
 
 from book_figures.ch0_marks import Frame, dots, key, line, number, segment, svg, text, ticks
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
-from engine.tier5_gravitation.units import G, SUN_GM
-from engine.tier15d_waves import inspiral
+from mathematics.quantity import DIMENSIONLESS, Quantity
+from physics.gravitation.units import G, SUN_GM
+from physics.relativity.general import inspiral
 from simulation.data import compare
 from simulation.datasets.hulse_taylor import (
     ADVANCE,
@@ -483,7 +483,7 @@ def gw_source_chirp():
 
 def gw_limits():
     """The frequencies, Hz, up to which the leading, 1PN and 1.5PN orders hold (A15d.4)."""
-    from engine.tier15d_waves import waveform
+    from physics.relativity.general import waveform
 
     m1, m2 = gw_masses()
     return [waveform.order_limit_frequency(m1, m2, order) for order in (0, 1, 1.5)]
@@ -491,7 +491,7 @@ def gw_limits():
 
 def gw_terms(f=35.0):
     """(x, v/c, the 1PN term of ḟ, the 1.5PN tail of ḟ) at f, as fractions of the leading sweep."""
-    from engine.tier15d_waves import waveform
+    from physics.relativity.general import waveform
 
     m1, m2 = gw_masses()
     x = waveform.x_of_frequency(m1, m2, f)
@@ -501,8 +501,8 @@ def gw_terms(f=35.0):
 
 def gw_tau_partial_sums(f=35.0):
     """τ from f to coalescence: leading, with 1PN, with the 1.5PN tail, in s."""
-    from engine.tier15d_waves import waveform
-    from engine.tier15d_waves.chirp import T_SUN
+    from physics.relativity.general import waveform
+    from physics.relativity.general.chirp import T_SUN
 
     m1, m2 = gw_masses()
     mc = inspiral.chirp_mass(m1, m2)
@@ -513,21 +513,21 @@ def gw_tau_partial_sums(f=35.0):
 
 
 def gw_tau_coefficients():
-    from engine.tier15d_waves import waveform
+    from physics.relativity.general import waveform
 
     m1, m2 = gw_masses()
     return waveform.tau_series_coefficients(waveform.symmetric_mass_ratio(m1, m2))
 
 
 def gw_eta():
-    from engine.tier15d_waves import waveform
+    from physics.relativity.general import waveform
 
     return waveform.symmetric_mass_ratio(*gw_masses())
 
 
 def gw_hd(f=35.0):
     """h D, in m, at f: the leading-order amplitude times the distance."""
-    from engine.tier15d_waves import waveform
+    from physics.relativity.general import waveform
 
     return waveform.amplitude_times_distance(*gw_masses(), f)
 
@@ -565,7 +565,7 @@ def gw_cycles(f1=35.0, f2=150.0):
     is (3/5)(f1^{-5/3} − f2^{-5/3}), so N = (1/(32 π^{8/3})) T^{-5/3} (f1^{-5/3} − f2^{-5/3}).
     The leading order is refused across this band for GW150914 (A15d.4); the count is a scale.
     """
-    from engine.tier15d_waves.chirp import T_SUN
+    from physics.relativity.general.chirp import T_SUN
 
     if not 0.0 < f1 < f2:
         raise ValueError("gw_cycles needs 0 < f1 < f2")
@@ -576,7 +576,7 @@ def gw_cycles(f1=35.0, f2=150.0):
 
 def gw_cycles_numeric(f1=35.0, f2=150.0, steps=4000):
     """The same count by a midpoint sum of f/(df/dt) in f, a check on gw_cycles."""
-    from engine.tier15d_waves.chirp import T_SUN
+    from physics.relativity.general.chirp import T_SUN
 
     t = T_SUN * inspiral.chirp_mass(*gw_masses())
     rate = 96.0 / 5.0 * math.pi ** (8.0 / 3.0) * t ** (5.0 / 3.0)

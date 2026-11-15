@@ -1,18 +1,12 @@
 """Tier 11b's induced electric field: a changing B makes an E with a curl and no source
 (docs/plans/tier11b.md, commit 7)."""
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    agrees,
-)
-from engine.tier1_vectors.angles import PI
-from engine.tier1_vectors.vector import Vector
-from engine.tier11a_charge.magnetic import PointDipole
-from engine.tier11a_charge.units import AMPERE_METRE_SQUARED, TESLA, VOLT, WEBER
-from engine.tier11b_induction import induced_field as induced
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, agrees
+from mathematics.angles import PI
+from mathematics.vector import Vector
+from physics.electromagnetism.charge.magnetic import PointDipole
+from physics.electromagnetism.charge.units import AMPERE_METRE_SQUARED, TESLA, VOLT, WEBER
+from physics.electromagnetism.induction import induced_field as induced
 
 
 def m(*values):

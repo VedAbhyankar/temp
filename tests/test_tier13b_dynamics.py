@@ -3,7 +3,7 @@ collisions and flashes that keep the 4-momentum. Each test is a scenario of the 
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -12,11 +12,11 @@ from engine.tier0_kinematics_scalar.quantity import (
     agrees,
     decimal,
 )
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier3_energy.units import JOULE
-from engine.tier13b_relativity import closed_form, collisions, dynamics, limits, lorentz
-from engine.tier13b_relativity.spacetime import C, minkowski
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.units_energy import JOULE
+from physics.relativity.special import closed_form, collisions, dynamics, limits, lorentz
+from mathematics.spacetime import C, minkowski
 
 ZERO = 0.0 * METRE
 STILL = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)

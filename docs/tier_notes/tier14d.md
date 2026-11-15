@@ -1,6 +1,6 @@
 # Tier 14d: the photon gas
 
-Tier 12 counted the arrangements of classical bodies. Tier 14d counts indistinguishable quanta, and its first case is light in a closed cavity: a gas of photons in equilibrium with a black wall at temperature T. Its code is `engine/tier14d_statistics/`, and its trigger is the test `tests/test_tier14d_statistics.py`.
+Tier 12 counted the arrangements of classical bodies. Tier 14d counts indistinguishable quanta, and its first case is light in a closed cavity: a gas of photons in equilibrium with a black wall at temperature T. Its code is `physics/quantum/statistics/`, and its trigger is the test `tests/test_tier14d_statistics.py`.
 
 ## The trigger: equipartition in a cavity
 
@@ -180,7 +180,7 @@ pressure of 1.12e20 Pa, and gravity demands a mean pressure of 1.30e22 Pa: the c
 and would need 1.2e9 K to hold the star up. The Fermi gas's degeneracy pressure does not depend on the temperature:
 at the star's mean density the non-relativistic formula gives 1.66e22 Pa, but there $p_F = 1.12$ $m_e c$, beyond that formula's expansion (it converges for $p_F$ < $m_e c$, audit section 4.1); the exact pressure, Chandrasekhar's P(x) by Simpson's rule on $(8\pi/3h^3)\int p^3v$ dp (an estimate; its sum with half the panels differs by $1.4 \times 10^{-14}$), is $1.216 \times 10^{22}$ Pa, 0.938 of the demand, the same order (the demand is a uniform sphere's, itself a model, audit D3).
 
-The derivation is in the docstring of `engine/tier14d_statistics/fermions.py`. Electrons are spin-1/2: two per cell
+The derivation is in the docstring of `physics/quantum/statistics/fermions.py`. Electrons are spin-1/2: two per cell
 h³ in momentum space, so $n = 8\pi p_F^3$ / (3h³) and $p_F = \hbar(3\pi^2n)^{(1/3)}$. The pressure integral $P = (8\pi / 3h^3) \int p^3 v$ dp
 with v = pc²/E gives $P = (2/5) n E_F$ in the non-relativistic limit, P_NR = $(3\pi^2)^{(2/3)} \hbar^2$ $n^{(5/3)}$ / (5 $m_e$), and
 $P = n p_F c / 4$ in the ultra-relativistic limit. The test of the closed forms is Simpson's rule on the integral.
@@ -219,8 +219,8 @@ and Lane (1870) and Emden (1907), on the polytrope, are cited by their titles an
 ## Re-openings (owner ruling note 125)
 
 1. Saha's equation (S), the partition function's cut (A19.3) and the neutral fraction (N) moved here from
-   `engine/tier19_stars/saha.py` in a logged re-opening of this tier. Tier 19 imports them from here, and Tier 18c will. The
-   A19.3 entry moved with its id and its checks; its paths now name `engine.tier14d_statistics.saha`, and its tests stay
+   `physics/stars/saha.py` in a logged re-opening of this tier. Tier 19 imports them from here, and Tier 18c will. The
+   A19.3 entry moved with its id and its checks; its paths now name `physics.quantum.statistics.saha`, and its tests stay
    in `tests/test_tier19_saha.py`.
 2. The Balmer functions (Boltzmann's n = 2 share, the Balmer share and its peak) and Payne's abundances, which came with
    the move, return to Tier 19 (its re-opening 2): they are a star's, and this tier keeps the law alone.
@@ -266,7 +266,7 @@ In an isotropic harmonic trap of mean angular frequency $\bar\omega$ the density
 
   $k T_c = \hbar \bar\omega (N/\zeta(3))^{1/3}$, $N_0/N = 1 - (T/T_c)^3$ below $T_c$.
 
-Both critical temperatures are computed from the zeta enclosures of `engine/tier14d_statistics/zeta.py`. $\zeta(3/2)$ lies in $[2.6123753328, 2.6123753645]$ (width $3.2 \times 10^{-8}$, 1e5 terms; the integral-test tail bounds the rest), and $\zeta(3)$ in $[1.2020569027, 1.2020569037]$ (width $1.0 \times 10^{-9}$, 1e3 terms). The rounding of the partial sum is bounded by $(N+3)u(1.01)$ relative, $u = 2^{-53}$, and the tails by $4u$ each, outward.
+Both critical temperatures are computed from the zeta enclosures of `mathematics/zeta.py`. $\zeta(3/2)$ lies in $[2.6123753328, 2.6123753645]$ (width $3.2 \times 10^{-8}$, 1e5 terms; the integral-test tail bounds the rest), and $\zeta(3)$ in $[1.2020569027, 1.2020569037]$ (width $1.0 \times 10^{-9}$, 1e3 terms). The rounding of the partial sum is bounded by $(N+3)u(1.01)$ relative, $u = 2^{-53}$, and the tails by $4u$ each, outward.
 
 The numbers, as computed: For $^{87}$Rb (mass $86.909180529(6)$ u, read from the AME 2020 row of the saved table, with 3σ carried) at $n = 10^{20} \mathrm{m}^{-3}$, $T_c = 398.33069$ nK, with range $398.330689$ to $398.330694$ nK (width $1 \times 10^{-8}$ relative). At half $T_c$ the box's condensate fraction is $0.6464466094$ (range $0.6464466073$ to $0.6464466116$). For $10^5$ atoms at $\bar\omega = 2\pi \times 100$ Hz, $T_c = 209.5$ nK, and the trap fraction at $T = T_c/2$ is $0.875$ exactly. The ratio $\hbar\bar\omega/kT_c$ is $0.0225$ there, below the derived bound of A14d.4.
 

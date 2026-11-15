@@ -1046,7 +1046,7 @@ Every figure is read with `python tools/run_preset.py KEY --at …`, which print
 
 ## Assumptions
 
-The engine's (`engine/tier11d_optics/assumptions.py`) and the simulation's (`simulation/optics_assumptions.py`), each enforced in the code that cites its id on the line of the check and named with the tests that check it:
+The engine's (`physics/assumptions/tier11d.py`) and the simulation's (`simulation/optics_assumptions.py`), each enforced in the code that cites its id on the line of the check and named with the tests that check it:
 
 | Id | Assumption | Its limit |
 |---|---|---|
@@ -1119,7 +1119,7 @@ The plan's A11.54 to A11.56 and A11.63, the grid's materials and its reading of 
 
 | Concept | Code |
 |---|---|
-| inverse functions, $\exp$, Bessel's $J_0$ and $J_1$ | `engine/tier11d_optics/functions.py` |
+| inverse functions, $\exp$, Bessel's $J_0$ and $J_1$ | `mathematics/functions_t11d.py` |
 | phasors | `complex_numbers.Complex`, `expi`, `sqrt` |
 | Snell, Fresnel, Brewster, the critical angle, the evanescent depth, tunnelling | `fresnel.snell`, `Coefficients`, `reflectance`, `brewster_angle`, `critical_angle`, `evanescent_depth`, `frustrated_transmission` |
 | thin films and stacks | `layers.stack`, `layers.airy_sum`, `layers.quarter_wave` |

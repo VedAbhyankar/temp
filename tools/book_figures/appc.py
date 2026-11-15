@@ -23,7 +23,7 @@ from book_figures.ch0_marks import (
     ticks,
 )
 from book_figures.ch07 import cavendish_numbers
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
+from mathematics.quantity import DIMENSIONLESS, decimal
 from simulation.data import DISCOVERY, SIGMAS, compare
 from simulation.datasets import galileo
 from simulation.datasets.galileo import GALILEO

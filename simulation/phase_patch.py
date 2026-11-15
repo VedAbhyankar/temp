@@ -31,17 +31,11 @@ map of the plane".
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    require,
-)
-from engine.tier1_vectors.vector import Vector
-from engine.tier10_analytical import integrators as tier10
-from engine.tier10_analytical.coordinates import State
-from engine.tier2_dynamics.units import KILOGRAM
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, require
+from mathematics.vector import Vector
+from physics.analytical import integrators as tier10
+from physics.analytical.coordinates import State
+from mathematics.units_dynamics import KILOGRAM
 
 MOMENTUM = KILOGRAM * METRE_PER_SECOND
 METHODS = ("explicit euler", "symplectic euler", "velocity verlet", "rk4")

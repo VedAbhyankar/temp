@@ -5,14 +5,9 @@ public methods and nothing else, written out in full so its explainer can show t
 code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    decimal,
-)
-from engine.tier1_vectors import helix
-from engine.tier1_vectors.vector import Y_HAT2, Vector, Vector2, Vector3
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from physics.kinematics import helix
+from mathematics.vector import Y_HAT2, Vector, Vector2, Vector3
 from simulation.presets.preset import Preset
 from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
 

@@ -29,8 +29,9 @@ from pathlib import Path
 
 import pytest
 
-from engine.tier0_kinematics_scalar import Particle1D, closed_form
-from engine.tier0_kinematics_scalar.quantity import (
+from physics.kinematics.line_particle import Particle1D
+from physics.kinematics import line_closed_form as closed_form
+from mathematics.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,

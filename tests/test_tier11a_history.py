@@ -5,17 +5,10 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    SECOND,
-    Dimension,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier11a_charge.units import COULOMB, TESLA, VOLT_PER_METRE
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Dimension, Quantity, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.electromagnetism.charge.units import COULOMB, TESLA, VOLT_PER_METRE
 from simulation.scene import Scene, ValidationError
 
 M, MS = METRE, Dimension(length=1, time=-1)

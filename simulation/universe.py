@@ -8,7 +8,7 @@ the assumption reads the scene's rule on the line of its check (A0.43). The cont
 tier registers a bend, how a check reads it and how a preset shows it: docs/UNIVERSES.md.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity, decimal
+from mathematics.quantity import DIMENSIONLESS, Quantity, decimal
 
 BEFORE_A_RUN = "before a run"
 AT_ANY_MOMENT = "at any moment"

@@ -7,8 +7,8 @@ reference is not in the arXiv text and is marked unverified there); Particle Dat
 Physics (rev. May 2026) and (2024); CDF Collaboration, Science 376, 170 (2022). The conventions: docs/guides/data.md.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
-from engine.tier17d_standard_model.constants import ALPHA_S_Z_SIGMA_TEXT, ALPHA_S_Z_TEXT, GEV
+from mathematics.quantity import DIMENSIONLESS, decimal
+from physics.fields.standard_model.constants import ALPHA_S_Z_SIGMA_TEXT, ALPHA_S_Z_TEXT, GEV
 from simulation.data import Dataset, Measurement, Source
 
 MEV = GEV * 0.001  # one mega-electronvolt, in joules, from the exact GeV of constants.py

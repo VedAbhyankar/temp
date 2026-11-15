@@ -10,7 +10,7 @@ import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
+from mathematics.quantity import DIMENSIONLESS, decimal
 from simulation import presets, readings
 from simulation.presets.universes import UNIVERSE_PRESETS
 

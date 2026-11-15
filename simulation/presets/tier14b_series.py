@@ -7,10 +7,10 @@ seven allowed components of NIST's table, each separately. HYDROGEN_LEVELS_BY_L 
 the Coulomb values (A14b.5). The explainers read their numbers from the evidence rows and the runs.
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier14b_atom import radial_l, series
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.quantum.atom import radial_l, series
 from simulation.data import Measurement
 from simulation.datasets.hydrogen_series import HALPHA_COMPONENTS, HYDROGEN_SERIES, LYMAN_ALPHA_OBS
 from simulation.presets.preset import Preset

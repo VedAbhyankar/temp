@@ -6,9 +6,9 @@ import inspect
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, decimal
-from engine.tier5_gravitation.units import EARTH_GM
-from engine.tier13b_relativity.spacetime import C
+from mathematics.quantity import SECOND, decimal
+from physics.gravitation.units import EARTH_GM
+from mathematics.spacetime import C
 from simulation import presets, readings
 from simulation import relativity as relativistic
 from simulation.datasets.relativity import RELATIVITY

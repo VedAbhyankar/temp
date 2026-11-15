@@ -434,7 +434,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>A constant force <var>F</var> does work on a body that moves through a displacement <var>d</var>:</p>
   <p class="formula"><var>W</var> = <var>F</var> · <var>d</var> = <var>F</var><sub><var>x</var></sub><var>d</var><sub><var>x</var></sub> + <var>F</var><sub><var>y</var></sub><var>d</var><sub><var>y</var></sub> (+ <var>F</var><sub><var>z</var></sub><var>d</var><sub><var>z</var></sub>)</p>
   <p>Only the part of the force along the motion does work <a class="aid" href="correctness.html#assumption-A3.2">A3.2</a>. The dot product entered Tier 1's vectors when work needed it: each product and each sum is the engine's arithmetic, its rounding counted, and the dimensions multiply, newtons by metres into joules <a class="aid" href="correctness.html#assumption-A3.1">A3.1</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">Vector.dot</span><span class="code-where">engine/tier1_vectors/vector.py · lines 160–184</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="160" data-last="184"><span class="ln" data-n="160">    <span class="t-k">def</span> <span class="t-f">dot</span>(self, other):</span>
+  <figure class="code"><figcaption><span class="code-name">Vector.dot</span><span class="code-where">mathematics/vector.py · lines 160–184</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/vector.py" data-first="160" data-last="184"><span class="ln" data-n="160">    <span class="t-k">def</span> <span class="t-f">dot</span>(self, other):</span>
 <span class="ln" data-n="161">        <span class="t-d">"""The dot product, its dimension the product of the two: force · displacement is work.</span></span>
 <span class="ln" data-n="162"></span>
 <span class="ln" data-n="163"><span class="t-d">            a · b = Σ a_i b_i</span></span>
@@ -459,7 +459,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="182">        <span class="t-k">for</span> first, second <span class="t-k">in</span> pairs:</span>
 <span class="ln" data-n="183">            total = total + first * second</span>
 <span class="ln" data-n="184">        <span class="t-k">return</span> total</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">work</span><span class="code-where">engine/tier3_energy/energy.py · lines 21–28</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier3_energy/energy.py" data-first="21" data-last="28"><span class="ln" data-n="21"><span class="t-k">def</span> <span class="t-f">work</span>(force, displacement):</span>
+  <figure class="code"><figcaption><span class="code-name">work</span><span class="code-where">physics/energy/energy.py · lines 21–28</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/energy/energy.py" data-first="21" data-last="28"><span class="ln" data-n="21"><span class="t-k">def</span> <span class="t-f">work</span>(force, displacement):</span>
 <span class="ln" data-n="22">    <span class="t-d">"""The work a constant force does over a displacement, in joules (A3.2).</span></span>
 <span class="ln" data-n="23"></span>
 <span class="ln" data-n="24"><span class="t-d">    W = F · d</span></span>
@@ -468,10 +468,10 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="27">    checked_vector(displacement, METRE, <span class="t-s">"a displacement"</span>)</span>
 <span class="ln" data-n="28">    <span class="t-k">return</span> force.dot(displacement)</span></code></pre></div></figure>
   <p>A probe gliding at 10 m/s along <var>x</var> is pushed across its motion by 2 N for 5 s. It travels 50 m along and 25 m across, 55.9 m in all, and the push does work only through the 25 m along itself:</p>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
-<span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2, agrees</span>
-<span class="in">&gt;&gt;&gt; from engine.tier2_dynamics.units import KILOGRAM, NEWTON</span>
-<span class="in">&gt;&gt;&gt; from engine.tier3_energy import energy</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2, agrees</span>
+<span class="in">&gt;&gt;&gt; from mathematics.units_dynamics import KILOGRAM, NEWTON</span>
+<span class="in">&gt;&gt;&gt; from physics.energy import energy</span>
 <span class="in">&gt;&gt;&gt; across = Vector2(0.0 * NEWTON, decimal("2", NEWTON))</span>
 <span class="in">&gt;&gt;&gt; energy.work(across, Vector2(decimal("50", METRE), decimal("25", METRE)))</span>
 <span class="out">Quantity(50.0, kg m^2/s^2, radius=0.0)</span>
@@ -487,7 +487,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>and the kinetic energy gained is</p>
   <p class="formula">½ <var>m</var> (<var>v</var><sub>0</sub> + <var>a</var><var>t</var>) · (<var>v</var><sub>0</sub> + <var>a</var><var>t</var>) − ½ <var>m</var> <var>v</var><sub>0</sub> · <var>v</var><sub>0</sub> = <var>m</var> <var>a</var> · <var>v</var><sub>0</sub> <var>t</var> + ½ <var>m</var> |<var>a</var>|² <var>t</var>²</p>
   <p>The same expression: the work done on a body is the kinetic energy it gains, exactly. Energy is worked out from a body's state after a step, and nothing in a step uses it <a class="aid" href="correctness.html#assumption-A3.5">A3.5</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">kinetic</span><span class="code-where">engine/tier3_energy/energy.py · lines 41–65</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier3_energy/energy.py" data-first="41" data-last="65"><span class="ln" data-n="41"><span class="t-k">def</span> <span class="t-f">kinetic</span>(mass, velocity, signs=POSITIVE, norm=<span class="t-k">None</span>):</span>
+  <figure class="code"><figcaption><span class="code-name">kinetic</span><span class="code-where">physics/energy/energy.py · lines 41–65</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/energy/energy.py" data-first="41" data-last="65"><span class="ln" data-n="41"><span class="t-k">def</span> <span class="t-f">kinetic</span>(mass, velocity, signs=POSITIVE, norm=<span class="t-k">None</span>):</span>
 <span class="ln" data-n="42">    <span class="t-d">"""The kinetic energy of a mass moving at `velocity`, in joules (A3.3).</span></span>
 <span class="ln" data-n="43"></span>
 <span class="ln" data-n="44"><span class="t-d">    K = ½ m |v|² = ½ m Σ v_i²</span></span>
@@ -629,7 +629,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§5</span>Potential energy, and what is kept</h2>
   <p>A uniform field's work depends only on where a body starts and ends: −<var>m</var><var>g</var> · (<var>x</var><sub>end</sub> − <var>x</var><sub>start</sub>). So it can be written as the loss of a potential energy, zero at a reference point chosen for it <a class="aid" href="correctness.html#assumption-A3.4">A3.4</a>:</p>
   <p class="formula"><var>U</var> = −<var>m</var> <var>g</var> · (<var>x</var> − <var>x</var><sub>ref</sub>) = <var>m</var> |<var>g</var>| <var>h</var> for <var>g</var> pointing down, <var>h</var> the height above the reference</p>
-  <figure class="code"><figcaption><span class="code-name">potential</span><span class="code-where">engine/tier3_energy/energy.py · lines 68–78</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier3_energy/energy.py" data-first="68" data-last="78"><span class="ln" data-n="68"><span class="t-k">def</span> <span class="t-f">potential</span>(mass, field, position, reference, signs=POSITIVE):</span>
+  <figure class="code"><figcaption><span class="code-name">potential</span><span class="code-where">physics/energy/energy.py · lines 68–78</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/energy/energy.py" data-first="68" data-last="78"><span class="ln" data-n="68"><span class="t-k">def</span> <span class="t-f">potential</span>(mass, field, position, reference, signs=POSITIVE):</span>
 <span class="ln" data-n="69">    <span class="t-d">"""A mass's potential energy in a uniform field, zero at `reference` (A3.4).</span></span>
 <span class="ln" data-n="70"></span>
 <span class="ln" data-n="71"><span class="t-d">        U = -m g · (x - x_ref)</span></span>

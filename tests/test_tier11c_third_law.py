@@ -2,8 +2,8 @@
 momentum changes at minus the forces' sum, so momentum counting the field's holds (A11.44,
 A11.45, A11.53)."""
 
-from engine.tier11c_fields_that_move.field_momentum import interaction_momentum_rate
-from engine.tier11c_fields_that_move.retarded import LIGHT
+from physics.electromagnetism.fields_that_move.field_momentum import interaction_momentum_rate
+from physics.electromagnetism.fields_that_move.retarded import LIGHT
 from simulation import readings
 from simulation.presets import find_preset
 from simulation.scene import Scene

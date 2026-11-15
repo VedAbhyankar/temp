@@ -4,7 +4,7 @@ about a sixteenth of an inch at the start and seven at the end."""
 
 import math
 
-from engine.tier12_thermodynamics import statistics
+from mathematics import statistics
 from simulation.datasets import find
 from simulation.datasets.thermal import (
     BOYLE_ROWS,

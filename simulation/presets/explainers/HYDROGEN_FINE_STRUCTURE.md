@@ -6,7 +6,7 @@ Schrödinger's levels depend on n alone, so the n = 2 doublet of hydrogen, 2P3/2
 
 ### The calculator's answer
 
-Every figure below is computed in binary64 from the closed forms of `engine/tier16b_fine_structure`: an estimate. A splitting is a difference of two energies about 10⁵ times larger, which costs about five of binary64's sixteen digits, so its rounding stays below 10⁻¹⁰ of it, far below the last digit shown. The distances in σ are statistical (A0.40), NIST's uncertainty with the theory's recoil and radiative scales.
+Every figure below is computed in binary64 from the closed forms of `physics/quantum/fine_structure`: an estimate. A splitting is a difference of two energies about 10⁵ times larger, which costs about five of binary64's sixteen digits, so its rounding stays below 10⁻¹⁰ of it, far below the last digit shown. The distances in σ are statistical (A0.40), NIST's uncertainty with the theory's recoil and radiative scales.
 
 Schrödinger's splitting is 0 cm⁻¹ at every n (A14b.3).
 
@@ -53,7 +53,7 @@ Compare the n = 2 and n = 3 Dirac splittings: 0.3650421 cm⁻¹ and 0.1081608 cm
 
 ### Build it yourself
 
-The Dirac levels are `energy_above_rest(n, j, mc2)` and `splitting_3_2_minus_1_2(mc2, n)` in `engine/tier16b_fine_structure/dirac.py`; the anomaly's part is `anomaly_splitting_cm(n=n)` in `fine_structure.py`, which scales as 8/n³. The levels in the table use the reduced mass, `reduced_mass_rest_cm()`. The NIST levels are in `constants.py`.
+The Dirac levels are `energy_above_rest(n, j, mc2)` and `splitting_3_2_minus_1_2(mc2, n)` in `physics/quantum/fine_structure/dirac.py`; the anomaly's part is `anomaly_splitting_cm(n=n)` in `fine_structure.py`, which scales as 8/n³. The levels in the table use the reduced mass, `reduced_mass_rest_cm()`. The NIST levels are in `constants.py`.
 
 ### Sources
 

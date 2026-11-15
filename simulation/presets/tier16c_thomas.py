@@ -2,7 +2,7 @@
 WIGNER_SWEEP, the Wigner rotation of two perpendicular boosts swept in beta.
 
 Two calculator presets, as Tier 16b's are: each scene holds one body at rest and stops after one second. The doublet and
-the rotation are closed forms (engine/tier16c_thomas), so the motion plays no part in them. The explainers' numbers are
+the rotation are closed forms (physics/quantum/thomas), so the motion plays no part in them. The explainers' numbers are
 the engine's, written by the generator from these same functions and checked by tests/test_tier16c_presets.py.
 
 Each evidence row is a theory's doublet beside NIST's measured figure, in hertz. The theory's range is its proven
@@ -11,10 +11,18 @@ next order for the doublet with it), is the entry's ModelError, combined with NI
 (A0.40).
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Dimension, Quantity, decimal
-from engine.tier16c_thomas import spin_orbit as so
-from engine.tier16c_thomas.thomas import C_SI
-from engine.tier16c_thomas.wigner import wigner_angle_perpendicular, wigner_cosine
+from mathematics.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    SECOND,
+    Dimension,
+    Quantity,
+    decimal,
+)
+from physics.quantum.thomas import spin_orbit as so
+from physics.quantum.thomas.thomas import C_SI
+from physics.quantum.thomas.wigner import wigner_angle_perpendicular, wigner_cosine
 from simulation.presets import tier16b_fine_structure as tier16b
 from simulation.data import ModelError
 from simulation.presets.preset import Preset
@@ -49,7 +57,7 @@ def _model_error_hertz(anomaly):
     """The truncation's own error in hertz, the first omitted term (A16c.3, docs/guides/data.md): the anomaly's part for the
     doublets without it, Dirac's next order for the doublet with it. The comparison combines it with NIST's sigma."""
     size = so.model_error(anomaly=anomaly) * C_SI
-    source = ("Dirac's exact 2P3/2 - 2P1/2 less the leading term (engine/tier16c_thomas/spin_orbit.py, next_order_si)"
+    source = ("Dirac's exact 2P3/2 - 2P1/2 less the leading term (physics/quantum/thomas/spin_orbit.py, next_order_si)"
               if anomaly else "the anomaly's part of the doublet (Tier 16b, anomaly_splitting_cm)")
     return ModelError(Quantity(size.value, FREQUENCY), "first omitted term", source)
 

@@ -18,7 +18,7 @@ Parliamentary standard gives two other figures, which are statements. Figures ar
 printed (Kater's comma is a decimal point) and converted in code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, decimal, sqrt
+from mathematics.quantity import DIMENSIONLESS, METRE, decimal, sqrt
 from simulation.data import Dataset, Measurement, Source, stated
 
 KATER_1818 = Source(

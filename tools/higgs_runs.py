@@ -10,7 +10,7 @@ channel's cosh rate); Elitzur's rows (the single-flip chain and the orbit-move c
 value; and a check chain, a 4 by 4 torus at beta 1 and kappa 1, whose series are exact hexadecimal floats. The test
 tests/test_tier17c_higgs_runs.py reruns the check chain bit for bit and compares the code hash.
 
-Every chain is engine.tier17c_lattice.higgs.run, seeded by the stream of Python's seeded generator; the seeds are in
+Every chain is physics.fields.lattice.higgs.run, seeded by the stream of Python's seeded generator; the seeds are in
 the record. The code hash is the SHA-256 of the source files the record depends on (CODE_FILES below), so a change to
 any of them makes the record stale. Standard library and the engine only.
 """
@@ -26,16 +26,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from engine.tier12_thermodynamics.montecarlo import separation  # noqa: E402
-from engine.tier17c_lattice import higgs  # noqa: E402
-from engine.tier17c_lattice import u1_lattice as u1  # noqa: E402
+from mathematics.montecarlo import separation  # noqa: E402
+from physics.fields.lattice import higgs  # noqa: E402
+from physics.fields.lattice import u1_lattice as u1  # noqa: E402
 
 RECORD = ROOT / "simulation" / "presets" / "runs" / "HIGGS_LINE_AND_PLAQUETTE.json"
 CODE_FILES = (
-    "engine/tier17c_lattice/higgs.py",
-    "engine/tier17c_lattice/u1_lattice.py",
-    "engine/tier17c_lattice/bessel.py",
-    "engine/tier12_thermodynamics/montecarlo.py",
+    "physics/fields/lattice/higgs.py",
+    "physics/fields/lattice/u1_lattice.py",
+    "mathematics/bessel_t17c.py",
+    "mathematics/montecarlo.py",
     "tools/higgs_runs.py",
 )
 SIDE, BETA, EPS_LINK, EPS_PHASE, RMAX = 8, 1.0, 1.2, 0.9, 4

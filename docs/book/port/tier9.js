@@ -4,9 +4,9 @@
  * range, the complete elliptic integral of the first kind, and a pendulum's period over its
  * small-swing period at any amplitude.
  *
- * Sources: engine/tier9_oscillation/elliptic.py (arithmetic_geometric_mean,
- * complete_elliptic_k, period_ratio); engine/tier9_oscillation/closed_form.py
- * (pendulum_period_ratio); engine/tier1_vectors/angles.py (reduced, from the port of
+ * Sources: mathematics/elliptic_t9.py (arithmetic_geometric_mean,
+ * complete_elliptic_k, period_ratio); physics/oscillation/closed_form.py
+ * (pendulum_period_ratio); mathematics/angles.py (reduced, from the port of
  * Tier 1's cos and PI).
  *
  * Each operation is the engine's, done in the same order on the same operands, so it gives

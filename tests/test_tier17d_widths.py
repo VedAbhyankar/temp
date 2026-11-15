@@ -9,16 +9,16 @@ tree level leaves out, stated as such in A17d.1.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
-from engine.tier17d_standard_model.constants import (
+from mathematics.quantity import DIMENSIONLESS, decimal
+from physics.fields.standard_model.constants import (
     ALPHA_S_Z,
     FERMI_CONSTANT,
     GEV,
     SIN2_THETA_W,
     Z_REST_ENERGY,
 )
-from engine.tier17d_standard_model.fermions import FERMIONS, NEUTRINO
-from engine.tier17d_standard_model.widths import (
+from physics.fields.standard_model.fermions import FERMIONS, NEUTRINO
+from physics.fields.standard_model.widths import (
     neutrino_width,
     partial_width,
     partial_widths,

@@ -13,7 +13,7 @@ recoil included; the engine's infinite-mass model is compared with it in tests/t
 
 from decimal import Decimal
 
-from engine.tier0_kinematics_scalar.quantity import Dimension
+from mathematics.quantity import Dimension
 from simulation.data import Dataset, Source, measured
 
 ELEMENTARY_CHARGE = Decimal("1.602176634E-19")  # C, exact by the SI of 2019: the eV-to-joule factor

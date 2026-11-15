@@ -4,17 +4,16 @@ each refused in our universe where it is enforced and allowed where the scene be
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    decimal,
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.vector import Vector2, Vector3
+from mathematics.units_dynamics import KILOGRAM
+from physics.electromagnetism.charge.units import (
+    AMPERE_METRE,
+    COULOMB,
+    ELEMENTARY_CHARGE,
+    PROTON_MASS,
 )
-from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier11a_charge.units import AMPERE_METRE, COULOMB, ELEMENTARY_CHARGE, PROTON_MASS
-from engine.tier11a_charge.units import TESLA
+from physics.electromagnetism.charge.units import TESLA
 from simulation import readings
 from simulation.scene import Scene
 

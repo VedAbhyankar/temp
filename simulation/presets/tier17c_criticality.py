@@ -3,15 +3,15 @@ crossing of two lattice sizes, against Onsager's exact 2 / ln(1 + sqrt 2), and t
 size of the lattices.
 
 Each build places the lattices at Onsager's t_c in the Scene (Tier 12's Metropolis lattices, so the world is on
-the screen), and the figures come from the runs of `engine.tier17c_lattice.criticality`: a chain per size and
+the screen), and the figures come from the runs of `physics.fields.monte_carlo.criticality`: a chain per size and
 temperature, read through the run cache (simulation/run_cache.py), its crossing with the jackknife's standard error.
 The statistical sigma is the jackknife's; Onsager's value is an exact closed form with its proven range.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
-from engine.tier12_thermodynamics import ising_exact
-from engine.tier0_kinematics_scalar.records import Measurement, Source
-from engine.tier17c_lattice import criticality as crit
+from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
+from physics.thermodynamics import ising_exact
+from physics.kinematics.records import Measurement, Source
+from physics.fields.monte_carlo import criticality as crit
 from simulation import run_cache
 from simulation.presets.preset import Preset
 
@@ -57,7 +57,7 @@ def _crossing(pair):
         f"Binder crossing of {pair[0]} and {pair[1]} a side, kT_c/J",
         Quantity(mean, DIMENSIONLESS),
         Quantity(error, DIMENSIONLESS),
-        Source("this run: Metropolis chains of engine.tier17c_lattice.criticality",
+        Source("this run: Metropolis chains of physics.fields.monte_carlo.criticality",
                where=f"{SAMPLES} sweeps after {SETTLE}, at kT/J {GRID[0]} to {GRID[-1]}"),
         basis=f"jackknife over {BLOCKS} blocks",
     )

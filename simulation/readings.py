@@ -21,7 +21,7 @@ import linecache
 from bisect import bisect_left
 import re
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -30,18 +30,18 @@ from engine.tier0_kinematics_scalar.quantity import (
     Quantity,
     require,
 )
-from engine.tier0_kinematics_scalar.quantity import agrees as quantities_agree
-from engine.tier0_kinematics_scalar.quantity import rounded_up  # noqa: F401  (the sandbox writes ranges rounded up)
-from engine.tier1_vectors import closed_form as vector_calculator
-from engine.tier1_vectors.telemetry import TELEMETRY
-from engine.tier1_vectors.vector import Vector
-from engine.tier1_vectors.vector import agrees as vectors_agree
-from engine.tier2_dynamics import closed_form as dynamics
-from engine.tier3_energy import energy as energies
-from engine.tier4_momentum import momentum as momenta
-from engine.tier5_gravitation import gravity as gravitation
-from engine.tier6_rotation.shapes import Ball, Box, Disc, Dumbbell, LumpedRod, Ring
-from engine.tier7_collision.restitution import SpeedLaw
+from mathematics.quantity import agrees as quantities_agree
+from mathematics.quantity import rounded_up  # noqa: F401  (the sandbox writes ranges rounded up)
+from physics.kinematics import vector_closed_form as vector_calculator
+from physics.kinematics.telemetry import TELEMETRY
+from mathematics.vector import Vector
+from mathematics.vector import agrees as vectors_agree
+from physics.dynamics import closed_form as dynamics
+from physics.energy import energy as energies
+from physics.momentum import momentum as momenta
+from physics.gravitation import gravity as gravitation
+from physics.rotation.shapes import Ball, Box, Disc, Dumbbell, LumpedRod, Ring
+from physics.collision.restitution import SpeedLaw
 from simulation import oscillator
 from simulation import handedness as frame_sense
 from simulation import phase_patch as patches
@@ -557,7 +557,7 @@ def orbit(scene, object_id):
     (a plane) or h (space), "energy": eps, "verdict": "bound", "unbound" or "undecided"},
     each a figure; None for a body with no mass, the primary itself, or a scene without
     gravitation between bodies."""
-    from engine.tier5_gravitation.units import G
+    from physics.gravitation.units import G
     from simulation.orbit_readings import kepler_state  # A5.51
 
     if not scene.gravitation or scene.axes == 1 or scene.axes > 3:  # A1.27: no cross in four axes

@@ -9,7 +9,7 @@ import math
 
 import pytest
 
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 from simulation import presets
 from simulation.datasets.relativity import RELATIVITY
 from simulation.presets.evidence import named

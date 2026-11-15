@@ -138,7 +138,7 @@ Every tier, as of 2026-10-24: all on `main`, 545 presets. The counts are taken f
 | 17c | lattice Monte Carlo | main | On main (2026-10-17, item 110); the notes and two presets added after the merge (`e852dc31`); the φ⁴ and U(1) slices merged (`build/phase-a-s27`). 7 presets. | Gate audit (`docs/rigor/tier17c_audit.md`); the rest open |
 | 17d | the standard model as calculators | main | On main (2026-10-17, item 110), gate-reviewed by lane B; 17d.2 merged 2026-10-19. 6 presets. | Gate audit (`docs/rigor/tier17d_audit.md`); the octet's model error (17d.3, section 8) and the rest open |
 | 18a | cosmology | main | On main (2026-10-17, item 110), gate-reviewed by lane B. 7 presets. | Gate audit (`docs/rigor/tier18a_audit.md`); the age from the right column; the rest open |
-| 18b | the first minutes | main | On main (merged 2026-10-19, item 130; `engine/tier18b_nucleosynthesis`, slice 8). Its lesson is `docs/tier_notes/tier18b.md`. 0 presets. | No row in section 7 yet |
+| 18b | the first minutes | main | On main (merged 2026-10-19, item 130; `physics/cosmology/nucleosynthesis`, slice 8). Its lesson is `docs/tier_notes/tier18b.md`. 0 presets. | No row in section 7 yet |
 | 18c | recombination | main | On main (merged 2026-10-19, item 130; slice 9). 2 presets. | No row in section 7 yet |
 | 18d | the growth of structure | main | On main (slice 15, `build/phase-a-s15`). 2 presets (the growth base, the Jeans decoupling). | No row in section 7 yet |
 | 19 | stars | main | On main (2026-10-17, item 110), gate-reviewed by lane B. 3 presets. | Gate audit (`docs/rigor/tier19_audit.md`); the records and labels at the merge; the rest open |

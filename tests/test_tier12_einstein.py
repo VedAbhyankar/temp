@@ -5,12 +5,12 @@ import random
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, Quantity
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier4_momentum.units import NEWTON_SECOND
-from engine.tier12_thermodynamics import einstein, kinetic
-from engine.tier12_thermodynamics.gas import Disc, HardDiscGas
+from mathematics.quantity import METRE, SECOND, Quantity
+from mathematics.vector import Vector
+from mathematics.units_dynamics import KILOGRAM
+from mathematics.units_momentum import NEWTON_SECOND
+from physics.thermodynamics import einstein, kinetic
+from physics.thermodynamics.gas import Disc, HardDiscGas
 
 MPS = METRE / SECOND
 K = 1.380649e-23
@@ -135,9 +135,9 @@ def test_the_relation_reads_d_and_mu_from_walks_made_to_obey_it():
 
 def _small(scene, pairs=3, seed=4, stored=None, start="3e-9"):
     """A small gas for quick runs: 60 light discs in 8 nm by 8 nm, 10 ps sampled."""
-    from engine.tier0_kinematics_scalar.quantity import decimal
-    from engine.tier2_dynamics.units import NEWTON
-    from engine.tier12_thermodynamics.units import KELVIN
+    from mathematics.quantity import decimal
+    from mathematics.units_dynamics import NEWTON
+    from physics.thermodynamics.units import KELVIN
 
     scene.set_axes(2)
     scene.set_step_size(decimal("12e-12", SECOND))
@@ -219,9 +219,9 @@ def test_the_saved_pairs_are_the_runs_of_their_seed():
 def test_the_explainer_has_its_sections_and_its_code_builds_the_presets_scene():
     import re
 
-    from engine.tier0_kinematics_scalar import quantity
-    from engine.tier2_dynamics.units import NEWTON
-    from engine.tier12_thermodynamics.units import KELVIN
+    from mathematics import quantity
+    from mathematics.units_dynamics import NEWTON
+    from physics.thermodynamics.units import KELVIN
     from simulation.presets import find_preset
     from simulation.scene import Scene
 

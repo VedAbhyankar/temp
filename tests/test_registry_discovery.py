@@ -19,7 +19,7 @@ from simulation.readings import assumptions_held
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "assumptions_held_on_main.json"
 
 FAKE_ASSUMPTIONS = '''
-from engine.tier0_kinematics_scalar.assumptions import Assumption
+from physics.assumptions.tier0 import Assumption
 
 ASSUMPTIONS = (
     Assumption("A99.1", "A fake tier's assumption", "found by discovery alone",

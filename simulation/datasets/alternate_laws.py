@@ -9,7 +9,7 @@ the nuclear spin of lithium-7 precess in the Earth's field as the Earth turns th
 direction against the Galaxy: an inertia that depends on direction would split the line.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, decimal
+from mathematics.quantity import DIMENSIONLESS, SECOND, decimal
 from simulation.data import Dataset, Measurement, Source, upper_limit
 
 JULIAN_YEAR = decimal("31557600", SECOND)  # 365.25 days of 86400 s, the astronomers' year

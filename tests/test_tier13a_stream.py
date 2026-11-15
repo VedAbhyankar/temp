@@ -10,8 +10,8 @@ import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier12_thermodynamics.units import KELVIN, PASCAL_SECOND
+from mathematics import quantity
+from physics.thermodynamics.units import KELVIN, PASCAL_SECOND
 from simulation import presets, readings
 from simulation.presets.tier13a_diffusion import TIER13A_PRESETS
 from simulation.scene import Scene
@@ -35,7 +35,7 @@ def _walkers(scene):
 
 
 def test_the_periodic_ends_carry_the_dye_across_the_seam_and_keep_it():
-    from engine.tier13a_continuum import advection
+    from physics.continuum import advection
 
     # A13a.1.2: the dye leaving the last place re-enters the first. At C = 1 all the dye in the last
     # place reaches the first in one step; a run at C = 1/2 across the seam keeps its mass.
@@ -53,7 +53,7 @@ def test_the_periodic_ends_carry_the_dye_across_the_seam_and_keep_it():
 
 
 def test_the_split_step_is_one_advection_step_then_one_diffusion_step():
-    from engine.tier13a_continuum import advection, diffusion
+    from physics.continuum import advection, diffusion
 
     # Operator splitting: one upwind advection step, then one Crank-Nicolson diffusion step at the
     # diffusion number of 13a.0.

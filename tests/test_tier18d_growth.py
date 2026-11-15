@@ -8,10 +8,10 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.records import CODATA_2022
-from engine.tier18a_cosmology import friedmann
-from engine.tier18c_recombination.optical_depth import OMEGA_M, OMEGA_M_SIGMA, OMEGA_R
-from engine.tier18d_growth import growth, jeans
+from physics.kinematics.records import CODATA_2022
+from physics.cosmology.expansion import friedmann
+from physics.cosmology.recombination.optical_depth import OMEGA_M, OMEGA_M_SIGMA, OMEGA_R
+from physics.cosmology.growth import growth, jeans
 
 
 def test_an_einstein_de_sitter_overdensity_grows_exactly_as_the_scale_factor():
@@ -96,7 +96,7 @@ def test_a_fluid_is_refused_where_its_jeans_length_is_below_the_particle_spacing
 def test_every_tier_18d_assumption_names_code_that_cites_it_and_tests_that_exist():
     from registry_checks import missing_tests, uncited_enforcers
 
-    from engine.tier18d_growth.assumptions import ASSUMPTIONS
+    from physics.assumptions.tier18d import ASSUMPTIONS
 
     assert uncited_enforcers(ASSUMPTIONS) == []
     assert missing_tests(ASSUMPTIONS) == []
@@ -104,7 +104,7 @@ def test_every_tier_18d_assumption_names_code_that_cites_it_and_tests_that_exist
 
 
 def test_the_after_decoupling_sound_speed_is_bounded_by_saha_s_mu_and_the_ionised_gas_s():
-    from engine.tier18d_growth import jeans
+    from physics.cosmology.growth import jeans
 
     ionised, saha = jeans.molecular_weight_bounds(jeans.Z_STAR[0])
     assert ionised == pytest.approx(1.0 / (2.0 * jeans.X_HYDROGEN + jeans.Y_HELIUM / 4.0), rel=1e-15)

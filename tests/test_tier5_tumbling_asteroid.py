@@ -17,10 +17,10 @@ Tier 5 cannot do. Rotation and rigid bodies are Tier 6's.
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, decimal
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.particle import Particle
-from engine.tier2_dynamics.units import KILOGRAM
+from mathematics.quantity import METRE, METRE_PER_SECOND, decimal
+from mathematics.vector import Vector2
+from physics.dynamics.particle import Particle
+from mathematics.units_dynamics import KILOGRAM
 
 
 @pytest.mark.xfail(

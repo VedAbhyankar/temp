@@ -7,7 +7,7 @@ import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
+from mathematics import quantity
 from simulation import presets, readings, system_readings
 from simulation.presets.tier11d import TIER11D_PRESETS
 from simulation.presets.tier11d_bench import TIER11D_BENCH_PRESETS

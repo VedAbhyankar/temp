@@ -11,8 +11,8 @@ import math
 
 import pytest
 
-from engine.tier14a_waves_of_matter.constants import ELECTRON_MASS, HBAR
-from engine.tier14a_waves_of_matter.lattice import (
+from physics.quantum.waves.constants import ELECTRON_MASS, HBAR
+from physics.quantum.waves.lattice import (
     continuum_energy,
     dispersion_gap,
     lattice_energy,

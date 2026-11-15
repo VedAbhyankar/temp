@@ -90,7 +90,7 @@ Reeder, J. Opt. Soc. Am. 62, 958 (1972), for the air conversion, which differs f
 
 ## 14b.2: levels for l > 0, the dipole rule, Lyman-alpha and the H-alpha components
 
-Code: `engine/tier14b_atom/radial_l.py` (the radial equation for any l, A14b.5), `selection.py` (the dipole rule
+Code: `physics/quantum/atom/radial_l.py` (the radial equation for any l, A14b.5), `selection.py` (the dipole rule
 Delta l = +-1, A14b.6), `series.py` (the Schrodinger lines and the first omitted term, A14b.7); the l = 0 solver
 `radial.py` is unchanged. Tests `tests/test_tier14b_l_levels.py` (the trigger, written first and failing on the missing
 modules), `tests/test_tier14b_series.py`, `tests/test_tier14b_series_presets.py`. Presets `LYMAN_ALPHA_SCHRODINGER`,
@@ -226,7 +226,7 @@ written. The book's chapter on the hydrogen atom has no section on the spherical
 The trigger is the one-proton run: the radial levels of Section 14b.5 hold one electron about one nucleus, so they cannot
 say whether an electron shared between two protons is bound. The LCAO takes the gerade combination
 psi = (phi_a + phi_b)/sqrt(2(1 + S)) of the 1s orbitals of exponent 1, and the closed forms (derived in elliptic
-coordinates in engine/tier14b_atom/h2plus.py) are
+coordinates in physics/quantum/atom/h2plus.py) are
 
     S = e^{-R}(1 + R + R^2/3),   J = 1/R - e^{-2R}(1 + 1/R),   K = (1 + R) e^{-R}.
 
@@ -261,7 +261,7 @@ the energy's variable-exponent improvement (the Hylleraas or Coulson step) is a 
 The trigger. Tier 14b's Schrodinger levels contain no magnetic term. A uniform field B leaves each level's 2l + 1 states at
 one energy, so no line of hydrogen splits. At one tesla the three m states of 2p part by mu_B B, and H-alpha splits into a
 triplet. The tests in `tests/test_tier14b_zeeman.py` state both facts in 14b's vocabulary, and fail before the module
-`engine/tier14b_atom/zeeman.py` exists.
+`physics/quantum/atom/zeeman.py` exists.
 
 The normal effect. The vector potential of a uniform field is A = B x r / 2, and the Hamiltonian is (p + eA)^2 / 2 m_e
 (minimal coupling). The first-order term is (e B / 2 m_e) L_z, so each state of orbital m_l is shifted by mu_B B m_l, with
@@ -307,7 +307,7 @@ ratio e/m. The figures of those papers are not recorded here; they are to be rea
 translation, and recorded then with their least counts (docs/guides/data.md).
 
 Sources. CODATA 2022 (Mohr, Newell, Taylor and Tiesinga, Rev. Mod. Phys. 97, 025002, 2025), the records of
-`engine/tier0_kinematics_scalar/records.py`; Fan, Myers, Sukra and Gabrielse (2023, Phys. Rev. Lett. 130, 071801), for a_e;
+`physics/kinematics/records.py`; Fan, Myers, Sukra and Gabrielse (2023, Phys. Rev. Lett. 130, 071801), for a_e;
 the Schrodinger and dipole rules as in 14b.2 above.
 
 The Zeeman presets (14b.3, sprint 2). Three presets in the family: ZEEMAN_BASE_CASE (the 2p states at one tesla, with the
@@ -335,7 +335,7 @@ Tier 11a: not re-opened. This slice changes no code of tier 11a, and the plan's 
 
 ### The trigger
 
-The one-electron atom of this tier holds one electron. Helium has two, and its ground-state energy has no value in the engine until the trial state holds both. The first estimate takes the product of two hydrogenic 1s orbitals of one exponent zeta, phi = zeta^{3/2} e^{-zeta r} / sqrt(pi), so Psi(1, 2) = phi(1) phi(2). Its energy in hartree, with the nucleus of charge Z at the origin, is a sum of three terms, derived in `engine/tier14b_atom/helium.py`:
+The one-electron atom of this tier holds one electron. Helium has two, and its ground-state energy has no value in the engine until the trial state holds both. The first estimate takes the product of two hydrogenic 1s orbitals of one exponent zeta, phi = zeta^{3/2} e^{-zeta r} / sqrt(pi), so Psi(1, 2) = phi(1) phi(2). Its energy in hartree, with the nucleus of charge Z at the origin, is a sum of three terms, derived in `physics/quantum/atom/helium.py`:
 
 ### The kinetic term
 

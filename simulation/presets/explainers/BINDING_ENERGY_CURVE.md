@@ -36,8 +36,8 @@ Load [Alpha decay by tunnelling](preset:ALPHA_DECAY_GAMOW) to see the same nucle
 ### Build it yourself
 
 ```python
-from engine.tier14e_nuclei.binding import binding_energy_mev
-from engine.tier14e_nuclei.semf import FITTED, peak, semf_binding_mev
+from physics.quantum.nuclei.binding import binding_energy_mev
+from physics.quantum.nuclei.semf import FITTED, peak, semf_binding_mev
 from simulation.datasets.nuclei import NUCLEI
 
 

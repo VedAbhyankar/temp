@@ -1,6 +1,6 @@
 """Chapter 8's figures, "The long run", and Interlude B's, "Truncation, rounding and the
 declared error": orbits stepped by the engine's three integrators
-(engine/tier5_gravitation/integrators.py), the World's declared error, three bodies, and
+(physics/gravitation/laws.py), the World's declared error, three bodies, and
 the error of a difference quotient in the engine's arithmetic.
 
 Each function returns one SVG element as text, for {{svg:ch08.NAME}}.
@@ -27,17 +27,11 @@ from book_figures.ch0_marks import (
     title,
 )
 from book_figures.ch07 import nominal_run
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation import gravity, integrators
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation import gravity, laws as integrators
+from simulation import world as world_module
 
 METHODS = ("explicit euler", "symplectic euler", "velocity verlet")
 NAMES = {"explicit euler": "forward Euler", "symplectic euler": "symplectic Euler",
@@ -173,7 +167,7 @@ def declared(method, steps=100):
     law = integrators.fixed_masses([(SOURCE, ORIGIN)])
     body = SimpleNamespace(x=Vector2(RADIUS, 0.0 * METRE), v=Vector2(0.0 * METRE_PER_SECOND, speed),
                            mass=decimal("1", KILOGRAM))  # fmt: skip
-    world = integrators.World([body], law, "velocity verlet" if method is None else method)
+    world = world_module.World([body], law, "velocity verlet" if method is None else method)
     dt = period / steps
     w = 2.0 * math.pi / period.value
     rows = []
@@ -224,7 +218,7 @@ def figure_eight_run(steps=633, dt="0.01"):
     bodies = [SimpleNamespace(x=Vector2(decimal(x, METRE), decimal(y, METRE)),
                               v=Vector2(decimal(vx, METRE_PER_SECOND), decimal(vy, METRE_PER_SECOND)),
                               mass=decimal(EIGHT_MASS, KILOGRAM)) for x, y, vx, vy in EIGHT]  # fmt: skip
-    world = integrators.World(bodies, law, "velocity verlet")
+    world = world_module.World(bodies, law, "velocity verlet")
     masses = world.masses()
     xs, vs = [b.x.nominal() for b in bodies], [b.v.nominal() for b in bodies]
     h = decimal(dt, SECOND)

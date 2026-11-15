@@ -15,10 +15,10 @@ import random
 import pytest
 from registry_checks import missing_tests, uncited_enforcers
 
-from engine.tier12_thermodynamics import ising, ising_exact
-from engine.tier12_thermodynamics.montecarlo import separation
-from engine.tier17c_lattice import criticality as crit
-from engine.tier17c_lattice.assumptions import ASSUMPTIONS
+from physics.thermodynamics import ising, ising_exact
+from mathematics.montecarlo import separation
+from physics.fields.monte_carlo import criticality as crit
+from physics.assumptions.tier17c import ASSUMPTIONS
 
 _ONSAGER_RANGE = ising_exact.critical_temperature()  # the proven range of 2 / ln(1 + sqrt 2) (A0.48)
 assert _ONSAGER_RANGE.lower <= 2.0 / math.log(1.0 + math.sqrt(2.0)) <= _ONSAGER_RANGE.upper

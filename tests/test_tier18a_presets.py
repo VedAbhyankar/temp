@@ -3,8 +3,8 @@ verdicts the sandbox sets beside them, and the worlds they run."""
 
 import math
 
-from engine.tier18a_cosmology.fit import chi2_at
-from engine.tier18a_cosmology.units import GYR_PER_INVERSE_HUBBLE
+from physics.cosmology.expansion.fit import chi2_at
+from physics.cosmology.expansion.units import GYR_PER_INVERSE_HUBBLE
 from simulation import readings
 from simulation.datasets.pantheon_plus import table
 from simulation.presets import find_preset

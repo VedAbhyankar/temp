@@ -9,7 +9,7 @@ Coulomb's woods after long repose, Morin's oak) stay out until traced to a page 
 printed source (DATA.md). Derivation and history: docs/tier_notes/tier8.md, "The data".
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
+from mathematics.quantity import DIMENSIONLESS, decimal
 from simulation.data import Dataset, Measurement, Source, measured, stated
 
 AMONTONS_1699 = Source(

@@ -122,7 +122,7 @@ zero have not yet converged and each carried force is known only to what they le
 Decision Q2 kept the stack's nominal demand, the top box within 0.01 mm of 0.5 m for a second. Its range was first held
 to caps set on measured values, 3e-5, 4e-5 and 4.2e-5 m, each raised when a run moved past the last. A limit raised
 to fit a result checks nothing. The range is now derived from its terms, step by step, and the test checks the run
-against the derived value (`engine/tier8_constraints/budget.py`, `tests/test_tier7_stacking.py`).
+against the derived value (`physics/constraints/budget.py`, `tests/test_tier7_stacking.py`).
 
 Follow the top box's height through one step of length dt. Forward Euler moves it by v dt with the velocity of the
 step's start, so the velocity's width $w_(n-1)$, declared by the last solve, enters the place as $\mathrm{d}t w_(n-1)$. Euler leaves
@@ -581,7 +581,7 @@ an exponential one.
 ### Lohner's frame
 
 The fix at that root is to carry the error as one set, the place's and the velocity's together, through the step's
-Jacobian (A8.21, `engine/tier8_constraints/lohner.py`). The set is ${L Q u + \Sigma  s_k n_k$ : $|u_j| \le  r_j, |s_k| \le  c_k}. Q$ is a
+Jacobian (A8.21, `mathematics/lohner.py`). The set is ${L Q u + \Sigma  s_k n_k$ : $|u_j| \le  r_j, |s_k| \le  c_k}. Q$ is a
 square frame, orthogonal, and r a box in it; it holds the error's part along the joints, which the true bodies and the
 nominal ones both move on. L restores the velocity's part across the joints, which follows the places: a true body on
 its joint moves along it, $J(q$*) w* $= 0$, so $J \delta{}w = -J$ ŵ − H δq − (second order), H δq = (dJ $\delta{}q)$ ŵ. The $n_k$ are the parts
@@ -659,7 +659,7 @@ and the true centre moves inward at $\omega  |r|$ times that angle, 5.4e-8 m/s.
 The range per axis on $v_x$ was 0. A 1 kg disc of radius 0.2 m hung by its rim on a 1 m rod spins at 1.4e-12 rad/s after
 one step, where its range was 1.8e-13 rad/s.
 
-The bound follows each body through the step (`engine/tier8_constraints/within.py`). For each body,
+The bound follows each body through the step (`physics/constraints/within.py`). For each body,
 
     x(s) − x⁺ = ∫ₜˢ (v(u) − v₀) du − (t + dt − s) v₀,
 
@@ -1270,7 +1270,7 @@ step, where a real slinky's bottom waits about 0.3 s for the news of the release
 
 | Concept | Code |
 |---|---|
-| A constraint, its rows | `engine/tier8_constraints/constraint.py`, `rows.py` |
+| A constraint, its rows | `physics/constraints/constraint.py`, `rows.py` |
 | The contact with friction and memory | `contact.py`, `friction.py` |
 | The declared ranges | `declared.py` |
 | Joints | `joints.py` |

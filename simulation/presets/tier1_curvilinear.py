@@ -7,7 +7,7 @@ simulation/datasets/moon_test.py and traced in MOON_CENTRIPETAL's explainer;
 every other figure is illustrative, chosen for the scene, and labelled so there.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -17,10 +17,10 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     sqrt,
 )
-from engine.tier1_vectors import curvilinear
-from engine.tier1_vectors.angles import PI, degrees, polar
-from engine.tier1_vectors.polygon import polygon_path
-from engine.tier1_vectors.vector import Y_HAT2, Vector, Vector2
+from physics.kinematics import curvilinear
+from mathematics.angles import PI, degrees, polar
+from physics.kinematics.polygon import polygon_path
+from mathematics.vector import Y_HAT2, Vector, Vector2
 from simulation.datasets.huygens_centrifuga import HUYGENS_G
 from simulation.datasets.moon_test import (
     MOON_MEAN_DISTANCE,

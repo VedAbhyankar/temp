@@ -31,8 +31,8 @@ Turn the 53.12° ray to 56.60° and fill the pool with N-BK7: the same right ang
 ### Build it yourself
 
 ```python
-from engine.tier1_vectors.vector import Vector2
-from engine.tier11d_optics import functions
+from mathematics.vector import Vector2
+from mathematics import functions_t11d as functions
 
 scene.set_step_size(decimal("1e-11", SECOND))
 scene.stop_at_time(decimal("6e-10", SECOND))

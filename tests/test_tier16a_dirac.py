@@ -23,7 +23,7 @@ POSITIVE_BOUND = 1e-9  # hbar/mc: the oscillation amplitude of a positive-energy
 
 
 def test_zitterbewegung_of_a_mixed_packet_oscillates_at_two_mc_squared_over_hbar():
-    from engine.tier16a_relativistic import dirac
+    from physics.quantum.relativistic import dirac
 
     mixed = dirac.gaussian_packet(GRID_POINTS, LENGTH, PACKET_CENTRE, PACKET_WIDTH, positive_only=False)
     series = dirac.mean_position_series(mixed, TIMES, GRID_POINTS, LENGTH)
@@ -35,7 +35,7 @@ def test_zitterbewegung_of_a_mixed_packet_oscillates_at_two_mc_squared_over_hbar
 
 
 def test_a_packet_of_positive_energy_alone_shows_no_zitterbewegung():
-    from engine.tier16a_relativistic import dirac
+    from physics.quantum.relativistic import dirac
 
     positive = dirac.gaussian_packet(GRID_POINTS, LENGTH, PACKET_CENTRE, PACKET_WIDTH, positive_only=True)
     series = dirac.mean_position_series(positive, TIMES, GRID_POINTS, LENGTH)
@@ -51,7 +51,7 @@ def test_a_packet_of_positive_energy_alone_shows_no_zitterbewegung():
 
 def test_a_packet_too_narrow_for_the_grid_is_refused():
     # A16a.3: width 0.5 on dx = 0.5 has exp(-(pi)^2) = 5e-5 at Nyquist, above 1e-8: refused.
-    from engine.tier16a_relativistic import dirac
+    from physics.quantum.relativistic import dirac
 
     try:
         dirac.gaussian_packet(GRID_POINTS, LENGTH, PACKET_CENTRE, 0.5, positive_only=False)

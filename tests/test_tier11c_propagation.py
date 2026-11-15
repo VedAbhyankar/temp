@@ -1,10 +1,10 @@
 """Tier 11c: every interaction a scene computes at once declares its crossing ratio, and is
 flagged with its assumption named past the model tolerance (A11.52)."""
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, decimal
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier11c_fields_that_move.units import COULOMB
+from mathematics.quantity import METRE, METRE_PER_SECOND, decimal
+from mathematics.vector import Vector
+from mathematics.units_dynamics import KILOGRAM
+from physics.electromagnetism.fields_that_move.units import COULOMB
 from simulation import readings
 from simulation.presets import find_preset
 from simulation.scene import Scene

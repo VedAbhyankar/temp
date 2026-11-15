@@ -6,9 +6,10 @@ Each build function calls the Scene's public methods and nothing else, so its ex
 show the very same code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
-from engine.tier1_vectors.vector import Vector2
-from engine.tier11d_optics import fresnel, functions, interference
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from mathematics.vector import Vector2
+from physics.electromagnetism.optics import fresnel, interference
+from mathematics import functions_t11d as functions
 from simulation.datasets import find
 from simulation.datasets.optics import PTOLEMY_INCIDENCE, descartes_index
 from simulation.presets.preset import Preset
@@ -226,7 +227,7 @@ def _brewster_evidence(scene):
 
 
 def _rainbow_evidence(scene):
-    from engine.tier11d_optics import deviation
+    from physics.electromagnetism.optics import deviation
 
     table = find("OPTICS")
     n = descartes_index()

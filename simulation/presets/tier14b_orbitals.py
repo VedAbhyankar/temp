@@ -3,10 +3,10 @@ linear combination of two 1s orbitals.
 
 All six are calculator presets, as the other tier 14b families are: the scene holds one body at rest, and the numbers are
 the engine's. The clouds are readings of simulation/orbital_readings.py, which the sandbox draws on a plane through the
-nucleus; the H2+ curve is engine/tier14b_atom/h2plus.py, its reference values the record of simulation/datasets/h2plus.py.
+nucleus; the H2+ curve is physics/quantum/atom/h2plus.py, its reference values the record of simulation/datasets/h2plus.py.
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
 from simulation.presets.preset import Preset
 
 

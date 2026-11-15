@@ -7,8 +7,8 @@ the RK4 error (A15b.4), plus the Newtonian twin's numerical zero, which is the i
 floor on a shift that should be 0.
 """
 
-from engine.tier15b_geodesics import perihelion as P
-from engine.tier5_gravitation.units import SUN_GM
+from physics.relativity.general import perihelion as P
+from physics.gravitation.units import SUN_GM
 
 AU = 149597870700.0  # metres, exact (IAU 2012 B2)
 GM = float(SUN_GM.value)

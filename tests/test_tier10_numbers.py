@@ -2,8 +2,8 @@
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import Quantity, METRE, DimensionError
-from engine.tier10_analytical import numbers
+from mathematics.quantity import Quantity, METRE, DimensionError
+from mathematics import numbers
 from tests.rigor_helpers import holds
 
 

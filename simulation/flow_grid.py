@@ -23,7 +23,7 @@ The calls a preset and the sandbox make are FlowMixin's; the Scene inherits them
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -32,9 +32,9 @@ from engine.tier0_kinematics_scalar.quantity import (
     Quantity,
     require,
 )
-from engine.tier1_vectors.vector import Vector2
-from engine.tier13a_continuum import cavity, channel, cylinder, projection
-from engine.tier13a_continuum.advection import CFL_TOLERANCE, courant_number
+from mathematics.vector import Vector2
+from physics.continuum import cavity, channel, cylinder, projection
+from physics.continuum.advection import CFL_TOLERANCE, courant_number
 
 KINDS = ("taylor_green", "cavity", "channel", "cylinder")
 CHANNEL_HEIGHT = 1.0  # m: the channel's width H (A13a.3.1)

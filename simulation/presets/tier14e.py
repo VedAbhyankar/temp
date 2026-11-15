@@ -9,18 +9,12 @@ readings are the evidence rows; the explainers read their numbers from runs.
 import functools
 from math import log, log10, sqrt
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier14e_nuclei.alpha import fit_r0, half_life_model, q_value_mev
-from engine.tier14e_nuclei.binding import binding_energy_mev
-from engine.tier14e_nuclei.semf import A_MIN, FITTED, semf_binding_mev
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.quantum.nuclei.alpha import fit_r0, half_life_model, q_value_mev
+from physics.quantum.nuclei.binding import binding_energy_mev
+from physics.quantum.nuclei.semf import A_MIN, FITTED, semf_binding_mev
 from simulation.data import Measurement, measured
 from simulation.datasets.alpha_decay import EMITTERS
 from simulation.datasets.nuclei import (

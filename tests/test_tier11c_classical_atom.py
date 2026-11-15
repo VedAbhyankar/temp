@@ -11,14 +11,14 @@ so the classical model is the failing one. Derivation: docs/tier_notes/tier14a.m
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND_SQUARED, Quantity
-from engine.tier11a_charge.units import (
+from mathematics.quantity import METRE_PER_SECOND_SQUARED, Quantity
+from physics.electromagnetism.charge.units import (
     COULOMB_CONSTANT,
     ELECTRON_MASS,
     ELEMENTARY_CHARGE,
     SPEED_OF_LIGHT,
 )
-from engine.tier11c_fields_that_move.radiation import larmor_power
+from physics.electromagnetism.fields_that_move.radiation import larmor_power
 
 BOHR_RADIUS = 5.29177210903e-11  # m, CODATA 2018 (a0 = 5.291 772 109 03(80) x 10^-11 m)
 WINDOW = 2e-11  # s, the time the orbit must keep its radius

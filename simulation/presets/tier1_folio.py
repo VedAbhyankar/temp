@@ -17,10 +17,10 @@ its model error is the difference between the two landings. The sliding row carr
 (DATA.md, item 72); the rolling row carries none, and names its idealisations, the groove and the ball's slipping, as its
 limits. The verdicts are the comparison's (readings.evidence), in standard deviations; none is written here.
 
-The earth's pull is `scene.set_planet("earth")`, with g = GM/R² from engine/tier5_gravitation/units.py.
+The earth's pull is `scene.set_planet("earth")`, with g = GM/R² from physics/gravitation/units.py.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -29,10 +29,10 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     sqrt,
 )
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
-from engine.tier6_rotation.shapes import Ball
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
+from physics.rotation.shapes import Ball
 from simulation.datasets.galileo import FOLIO_116V_LANDINGS, HEIGHTS_116V, PUNTO, TABLE_116V
 from simulation.presets.preset import Preset
 

@@ -10,7 +10,7 @@ Derivation: docs/tier_notes/tier0.md, "A clock that chops" and "A speed in propo
 distance"; docs/tier_notes/tier3.md for Leibniz.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -18,9 +18,9 @@ from engine.tier0_kinematics_scalar.quantity import (
     SECOND,
     decimal,
 )
-from engine.tier0_kinematics_scalar.rate_law import PER_SECOND
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from physics.kinematics.rate_law import PER_SECOND
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM, NEWTON
 from simulation.datasets.galileo import (
     DISTANCES_107V,
     GALILEO,

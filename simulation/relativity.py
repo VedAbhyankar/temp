@@ -15,7 +15,7 @@ import functools
 import math
 from bisect import bisect_right
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -27,13 +27,15 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     require,
 )
-from engine.tier0_kinematics_scalar.quantity import agrees as quantities_agree
-from engine.tier1_vectors.vector import Vector, agrees
-from engine.tier5_gravitation.units import G
-from engine.tier13b_relativity import closed_form, collisions, dynamics, functions, gravity, limits
-from engine.tier13b_relativity import lorentz, spacetime
-from engine.tier13b_relativity.spacetime import C
-from engine.tier15a_clocks_in_gravity import clocks as weak_clocks
+from mathematics.quantity import agrees as quantities_agree
+from mathematics.vector import Vector, agrees
+from physics.gravitation.units import G
+from physics.relativity.special import closed_form, collisions, dynamics, gravity, limits
+from mathematics import functions_t13b as functions
+from physics.relativity.special import lorentz
+from mathematics import spacetime
+from mathematics.spacetime import C
+from physics.relativity.general import clocks as weak_clocks
 
 TOLERANCE = decimal("1e-3", DIMENSIONLESS)  # Newton's model error flagged past this (Q14)
 BISECTIONS = 60  # halvings of a step that place a calculator's moment

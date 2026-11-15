@@ -5,7 +5,7 @@ the Tacoma Narrows twist), three integrators' energy on one oscillator, and the 
 pendulum against its amplitude beside Gauss's table of 1799.
 
 Each function returns one SVG element as text, for {{svg:ch13.NAME}}. Every motion drawn is
-the engine's closed form (engine/tier9_oscillation/closed_form.py), every step its integrator
+the engine's closed form (physics/oscillation/closed_form.py), every step its integrator
 on a line (linear.scheme), every period its arithmetic-geometric mean (elliptic.py), each
 worked as the book is built. Gauss's figures are his table as printed (Werke III, 1876, 403).
 """
@@ -13,16 +13,9 @@ worked as the book is built. Gauss's figures are his table as printed (Werke III
 import math
 
 from book_figures.ch0_marks import Frame, SERIES, dots, key, line, segment, svg, text, ticks, title
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier9_oscillation import closed_form, linear
-from engine.tier9_oscillation.units import PER_SECOND
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from physics.oscillation import closed_form, linear
+from mathematics.units_oscillation import PER_SECOND
 
 OMEGA = decimal("10", PER_SECOND)  # 1 kg on 100 N/m
 START = decimal("-0.1", METRE)  # pulled 0.1 m below the balance

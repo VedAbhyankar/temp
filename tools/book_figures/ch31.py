@@ -4,7 +4,7 @@ Planck's count of elements among resonators; the 43 points of FIRAS's spectrum o
 with their residuals.
 
 Each drawing function returns one SVG element as text, for {{svg:ch31.NAME}}; each number function
-returns what the text reads with {{eval:ch31.NAME()}}. The laws are engine/tier14d_statistics/
+returns what the text reads with {{eval:ch31.NAME()}}. The laws are physics/quantum/statistics/
 photons.py's; the constants are the SI's exact h, k and c; the measured spectrum is the file
 simulation/datasets/files/firas_monopole_spec_v1_2026-10-18.txt (Fixsen et al. 1996, Table 4, as
 NASA's LAMBDA archive serves it), and the temperature the record FIRAS (Fixsen 2009).
@@ -31,10 +31,10 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier11a_charge.units import SPEED_OF_LIGHT
-from engine.tier12_thermodynamics.units import BOLTZMANN
-from engine.tier14d_statistics import photons
-from engine.tier14d_statistics.units import PLANCK
+from physics.electromagnetism.charge.units import SPEED_OF_LIGHT
+from physics.thermodynamics.units import BOLTZMANN
+from physics.quantum.statistics import photons
+from physics.quantum.statistics.units import PLANCK
 from simulation.datasets.firas import FIRAS
 
 GREEN, AMBER, VIOLET = SERIES[2], SERIES[3], SERIES[4]

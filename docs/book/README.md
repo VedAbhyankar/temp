@@ -102,7 +102,7 @@ The distance in the n-th second, ½ g (n² − (n − 1)²) = ½ g (2n − 1), a
 The product of two doubles is rounded to the nearer double, so the error of one multiplication is at most u times the product.
 
 ::: sim
-`Quantity.__mul__` in `engine/tier0_kinematics_scalar/quantity.py` rounds the radius up (A0.8); `python tools/run_preset.py CAR_FROM_REST --at 10` shows the clock at 10 ± {{eval:radius_of_the_clock}} s. {{index:range!product of}}
+`Quantity.__mul__` in `mathematics/quantity.py` rounds the radius up (A0.8); `python tools/run_preset.py CAR_FROM_REST --at 10` shows the clock at 10 ± {{eval:radius_of_the_clock}} s. {{index:range!product of}}
 :::
 ```
 

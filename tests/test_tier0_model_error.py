@@ -7,8 +7,8 @@ record's G M and R), against the 9.82022 m/s^2 surface pull it expands about.
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, agrees
-from engine.tier5_gravitation.units import EARTH_RADIUS
+from mathematics.quantity import METRE, Quantity, agrees
+from physics.gravitation.units import EARTH_RADIUS
 from simulation.uniform_field import surface_pull, uniform_field_model_error
 
 

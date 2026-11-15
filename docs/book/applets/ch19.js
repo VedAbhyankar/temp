@@ -1,6 +1,6 @@
 /*
  * Chapter 19's applet, "Maxwell's equations and light". Every field is worked by the port of
- * the engine's retarded field, docs/book/port/tier11c.js (engine/tier11c_fields_that_move/
+ * the engine's retarded field, docs/book/port/tier11c.js (physics/electromagnetism/fields_that_move/
  * retarded.py): the retarded time with its proven bracket, Liénard and Wiechert's field,
  * Heaviside's field and Coulomb's.
  *

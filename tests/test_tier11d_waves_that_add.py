@@ -8,10 +8,11 @@ bright where the air is an odd number of quarter waves thick, and λ = 4 × (1/1
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, agrees, decimal
-from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND
-from engine.tier1_vectors.vector import Vector2
-from engine.tier11d_optics import diffraction, functions, interference
+from mathematics.quantity import METRE, Quantity, agrees, decimal
+from mathematics.quantity import METRE_PER_SECOND
+from mathematics.vector import Vector2
+from physics.electromagnetism.optics import diffraction, interference
+from mathematics import functions_t11d as functions
 
 DEG = functions.PI / 180.0
 NM = 1e-9

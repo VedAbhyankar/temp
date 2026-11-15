@@ -14,7 +14,7 @@ items below are done. The same rung with these notes will do.
 
 ## The defect: the measured ξ is not a screening length
 
-`higgs.screening_length` (engine/tier17c_lattice/higgs.py, line 231) fits C(r) = ⟨Re(φ_x* U_0(x)…U_0(x+(r−1)e_0) φ_{x+r})⟩.
+`higgs.screening_length` (physics/fields/lattice/higgs.py, line 231) fits C(r) = ⟨Re(φ_x* U_0(x)…U_0(x+(r−1)e_0) φ_{x+r})⟩.
 In the unitary gauge (φ = 1) this is ⟨cos(θ_0(x) + … + θ_0(x+r−1))⟩, an open Wilson line of r links. At β = 0 there is no
 gauge dynamics and no photon. The links are then independent with weight e^{κ cos θ}, and C(r) = (I_1(κ)/I_0(κ))^r exactly,
 so the length is −1/ln(I_1(κ)/I_0(κ)). It grows with κ because the hop pins each link's angle. The reviewer's run (8 by 8,

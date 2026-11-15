@@ -20,7 +20,7 @@ At the centre's own composition, μ_c = 0.8549, the same ball has T_c = 1.676 ×
 
 ### In the scene
 
-A calculator: a plane of two axes, one step of a second, stopped at one second. One body, the Sun, stands at rest at the origin with the Sun's mass; nothing moves. The luminosity comes from `polytrope_luminosity_w` in `engine/tier14e_nuclei/solar.py`, and the sweep in the explainer's code.
+A calculator: a plane of two axes, one step of a second, stopped at one second. One body, the Sun, stands at rest at the origin with the Sun's mass; nothing moves. The luminosity comes from `polytrope_luminosity_w` in `physics/quantum/nuclei/solar.py`, and the sweep in the explainer's code.
 
 ### What it shows
 
@@ -45,7 +45,7 @@ Load [The pp reaction at the Sun's centre](preset:PP_CHAIN_GAMOW_PEAK): the rate
 ### Build it yourself
 
 ```python
-from engine.tier14e_nuclei import solar
+from physics.quantum.nuclei import solar
 
 zero_age = solar.polytrope_luminosity_w(0.6135)
 print("L_nuc / L_sun", round(zero_age.value / solar.SOLAR_LUMINOSITY_W, 4))

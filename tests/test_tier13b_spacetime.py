@@ -11,7 +11,7 @@ the arms alike, and the fringes stay put, as they did in 1887 (under 0.02).
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -20,9 +20,9 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     sqrt,
 )
-from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier13b_relativity import lorentz
-from engine.tier13b_relativity.spacetime import (
+from mathematics.vector import Vector2, Vector3
+from physics.relativity.special import lorentz
+from mathematics.spacetime import (
     C,
     FourVector,
     event,

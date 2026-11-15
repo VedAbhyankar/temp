@@ -1,7 +1,7 @@
 /*
  * Chapter 17's applet, "Charges at rest and in motion". Every number is worked by the ports
  * of the engine's arithmetic: Boris's step, the arctangent with its range and Boris's
- * closed-form errors from docs/book/port/tier11a.js (engine/tier11a_charge/lorentz.py,
+ * closed-form errors from docs/book/port/tier11a.js (physics/electromagnetism/charge/lorentz.py,
  * functions.py), the vectors of port/tier1.js and the turn of port/tier7.js.
  *
  *   ch17.boris  a charge stepped by Boris across a uniform B, with or without an E across

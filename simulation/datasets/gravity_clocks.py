@@ -12,7 +12,7 @@ general relativity" (luth.obspm.fr/IHP06/lectures/mester-vinet/IHP-2GravRedshift
 1965 paper as a search of the APS page returned it. Each is to be checked against the printed page.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE
+from mathematics.quantity import DIMENSIONLESS, METRE
 from simulation.data import Dataset, Source, measured, stated
 
 POUND_REBKA = Source(

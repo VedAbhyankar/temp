@@ -5,12 +5,12 @@ on a body to compute, so no drag coefficient C_D = F / (1/2 rho U^2 D) can be wr
 of this slice is the 13a.3 channel with a solid disc of diameter D masked out of its cells (A13a.5.1), and its drag is
 the momentum balance on a control volume that encloses the disc (A13a.5.2).
 
-The cases below encode that trigger. They fail until engine/tier13a_continuum/cylinder.py exists.
+The cases below encode that trigger. They fail until physics/continuum/cylinder.py exists.
 """
 
 import math
 
-from engine.tier13a_continuum import channel, cylinder
+from physics.continuum import channel, cylinder
 
 NX = 16  # places along the channel
 NY = 8  # places across it: h = H / NY = 1/8, the disc's diameter below is 2 places

@@ -11,11 +11,11 @@ import random
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import Quantity
-from engine.tier1_vectors.vector import Vector3
-from engine.tier14c_spin.local import alice, bob, local_chsh
-from engine.tier14c_spin.pauli import in_plane, on_sphere
-from engine.tier14c_spin.two_spin import standard_directions
+from mathematics.quantity import Quantity
+from mathematics.vector import Vector3
+from physics.quantum.spin.local import alice, bob, local_chsh
+from physics.quantum.spin.pauli import in_plane, on_sphere
+from physics.quantum.spin.two_spin import standard_directions
 
 SEED = 1964
 PAIRS = 20000

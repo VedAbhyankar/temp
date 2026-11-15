@@ -19,15 +19,9 @@ import pytest
 
 from registry_checks import ROOT, missing_tests, uncited_enforcers
 
-from engine.tier0_kinematics_scalar import Particle1D
-from engine.tier0_kinematics_scalar.assumptions import ASSUMPTIONS
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    METRE_PER_SECOND_SQUARED,
-    SECOND,
-    decimal,
-)
+from physics.kinematics.line_particle import Particle1D
+from physics.assumptions.tier0 import ASSUMPTIONS
+from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
 
 ENGINE_TIER0 = ROOT / "engine" / "tier0_kinematics_scalar"
 
@@ -174,7 +168,7 @@ def test_an_assumption_is_liftable_only_once_a_sprint_has_classified_it():
         assert assumption_id in by_id, assumption_id
     for a in ASSUMPTIONS:  # the slot's default keeps every unclassified id held
         assert a.liftable in (True, False)
-    from engine.tier0_kinematics_scalar.assumptions import Assumption
+    from physics.assumptions.tier0 import Assumption
 
     assert Assumption("A0.99", "t", "s", [], []).liftable is False
     assert Assumption("A0.99", "t", "s", [], [], liftable=True).liftable is True
@@ -199,7 +193,7 @@ def test_a0_2_names_both_steps_and_the_passages_table():
     section 1): the criterion and the model error of each."""
     from pathlib import Path
 
-    from engine.tier0_kinematics_scalar.assumptions import ASSUMPTIONS
+    from physics.assumptions.tier0 import ASSUMPTIONS
 
     [a2] = [a for a in ASSUMPTIONS if a.id == "A0.2"]
     assert any(name.endswith("Particle1D.step") for name in a2.enforced_by)

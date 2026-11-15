@@ -9,12 +9,12 @@ since a lattice's exact energy is the same at every frame of a stretch.
 import functools
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
-from engine.tier12_thermodynamics import brownian as walk
-from engine.tier12_thermodynamics import counting, cycles, einstein, ising_exact, kinetic
-from engine.tier12_thermodynamics import montecarlo, statistics
-from engine.tier12_thermodynamics import van_der_waals as vdw
-from engine.tier12_thermodynamics.units import AVOGADRO, BOLTZMANN
+from mathematics.quantity import DIMENSIONLESS, Quantity
+from physics.thermodynamics import brownian as walk
+from physics.thermodynamics import counting, cycles, einstein, ising_exact, kinetic
+from mathematics import montecarlo, statistics
+from physics.thermodynamics import van_der_waals as vdw
+from physics.thermodynamics.units import AVOGADRO, BOLTZMANN
 from simulation import bodies_in_space, data, demon, fluids, induction, optics_readings, wave_bench_readings
 from simulation.readings import figure
 from simulation.spin_beam import spin_beam_of, spin_pairs_of

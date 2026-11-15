@@ -113,7 +113,7 @@ $$
 $$
 
 
-The left side is tridiagonal, with diagonal $1 + i \tau (\hbar^2/m \mathrm{dx}^2 + V_j)$ and off-diagonal $i \tau (-\hbar^2/2m \mathrm{dx}^2)$. The system is solved by the Thomas algorithm (Thomas, 1949; Press et al., Numerical Recipes, §2.4): a forward sweep divides each row by its pivot and eliminates the lower band, then a back substitution runs from the last point to the first. The solver is `thomas_solve` in `engine/tier14a_waves_of_matter/schrodinger.py`, and it is tested against dense elimination with partial pivoting on a random complex system of 12 rows (agreement to $10^{-13}$).
+The left side is tridiagonal, with diagonal $1 + i \tau (\hbar^2/m \mathrm{dx}^2 + V_j)$ and off-diagonal $i \tau (-\hbar^2/2m \mathrm{dx}^2)$. The system is solved by the Thomas algorithm (Thomas, 1949; Press et al., Numerical Recipes, §2.4): a forward sweep divides each row by its pivot and eliminates the lower band, then a back substitution runs from the last point to the first. The solver is `thomas_solve` in `physics/quantum/waves/schrodinger.py`, and it is tested against dense elimination with partial pivoting on a random complex system of 12 rows (agreement to $10^{-13}$).
 
 Why the norm is kept. For a Hermitian H, the matrix $U = (1 + i \tau H)^{-1} (1 - i \tau H)$ is unitary: $U\dagger U = 1$ holds whenever $H = H\dagger$. So in exact arithmetic the norm $\int|\psi|^2 \mathrm{dx}$ is unchanged by each step, for any dt and any V. The explicit step $\psi - i (\mathrm{dt}/\hbar) H \psi$ does not keep the norm. Its norm changes by $(\mathrm{dt}/\hbar)^2 \langle H\psi|H\psi$⟩ per step, since the cross terms cancel when $\langle\psi|H\psi$⟩ is real. For the packet at $\mathrm{dt} = t_s / 500$ the explicit step changes the norm by $7.5 \times 10^{-7}$ in one step, against a budget of $7.8 \times 10^{-14}$, while the Crank-Nicolson step changes it by $4 \times 10^{-16}$. The test `test_explicit_euler_breaks_the_budget_in_its_first_step` asserts the first gap, and the second is inside the budget.
 
@@ -251,9 +251,9 @@ The build-up follows the plan's A8: each arrival is drawn by rejection from the 
 
 ## Complex discs (M1)
 
-A complex amplitude is a disc: the set {x : |x − c| ≤ r} of the complex plane, with the centre c = re + i im as two binary64 numbers, the radius r a binary64 number rounded up, and the dimension of the amplitude as a `Quantity` has it. The disc holds the exact value. The type is `ComplexDisc` in `engine/tier14a_waves_of_matter/complex_disc.py`, and the reason for it is the one in the first section of `mathematics_advanced.md`: Python's `complex` is a pair of binary64 numbers with no range and no unit, so the norm of a packet after a thousand Crank-Nicolson steps had no proven range (audit 14a, D1).
+A complex amplitude is a disc: the set {x : |x − c| ≤ r} of the complex plane, with the centre c = re + i im as two binary64 numbers, the radius r a binary64 number rounded up, and the dimension of the amplitude as a `Quantity` has it. The disc holds the exact value. The type is `ComplexDisc` in `mathematics/complex_disc.py`, and the reason for it is the one in the first section of `mathematics_advanced.md`: Python's `complex` is a pair of binary64 numbers with no range and no unit, so the norm of a packet after a thousand Crank-Nicolson steps had no proven range (audit 14a, D1).
 
-The arithmetic is circular arithmetic (Gargantini and Henrici, 1972): an operation takes two discs and returns the disc whose centre is the rounded value of the operation on the centres, and whose radius is the formula's bound on the distance from that centre to every exact result. Every end of every range is rounded outward by the Quantity arithmetic of Tier 0, which is proved in `engine/tier0_kinematics_scalar/quantity.py` (A0.8), so the proofs below give the enclosures and rest on the range rules.
+The arithmetic is circular arithmetic (Gargantini and Henrici, 1972): an operation takes two discs and returns the disc whose centre is the rounded value of the operation on the centres, and whose radius is the formula's bound on the distance from that centre to every exact result. Every end of every range is rounded outward by the Quantity arithmetic of Tier 0, which is proved in `mathematics/quantity.py` (A0.8), so the proofs below give the enclosures and rest on the range rules.
 
 Sum and difference. For x in z = (c₁, r₁) and y in w = (c₂, r₂), |x ± y − (c₁ ± c₂)| ≤ r₁ + r₂. The centre s = fl(c₁ ± c₂) has a rounding error of at most e = e_re + e_im, where e_re and e_im are the half-widths of the real and imaginary sums' ranges. So |x ± y − s| ≤ r₁ + r₂ + e, and `add` and `subtract` return that radius, rounded up.
 
@@ -317,7 +317,7 @@ What this slice does not do. The solve, the grid and the readings of `observable
 
 ## Complex vectors (M2)
 
-A state of the grid is a tuple of complex discs, `ComplexVector`, in `engine/tier14a_waves_of_matter/complex_vector.py`: the set of states x with x_j in u_j for every component j. A component's disc holds its own enclosure, so the set of states is a box in the discs, and every operation returns the disc or vector that holds its exact value on every state of the box. The vector is never compared with ==, as a disc is not.
+A state of the grid is a tuple of complex discs, `ComplexVector`, in `mathematics/complex_vector.py`: the set of states x with x_j in u_j for every component j. A component's disc holds its own enclosure, so the set of states is a box in the discs, and every operation returns the disc or vector that holds its exact value on every state of the box. The vector is never compared with ==, as a disc is not.
 
 Sum and scaling. The sum of two states has as components the disc sums of their components (`add_vectors`), and a scaled state the disc products of the factor and each component (`scale_vector`); the proofs are those of `add` and `multiply`, component by component.
 
@@ -331,7 +331,7 @@ Checks: the inner product of two 64-component states, with components of order 1
 
 ## Operators (M2)
 
-An operator is a square matrix of discs, `Operator`, in `engine/tier14a_waves_of_matter/operators.py`: the set of matrices whose entry (i, j) lies in the disc a_ij. Every operation returns a matrix or disc holding its exact value on every matrix of the set, by the proofs of `complex_disc.py` applied entry by entry.
+An operator is a square matrix of discs, `Operator`, in `mathematics/operators.py`: the set of matrices whose entry (i, j) lies in the disc a_ij. Every operation returns a matrix or disc holding its exact value on every matrix of the set, by the proofs of `complex_disc.py` applied entry by entry.
 
 Action. (A u)_i = Σ_j a_ij u_j: each product is `multiply(a_ij, u_j)`, each sum `add`, and the proofs of those two give the enclosure (`apply`, A14a.9 refusing a state of another size).
 
@@ -349,7 +349,7 @@ What this slice leaves out. The spectrum of a Hermitian matrix with the Weyl and
 
 ## The solve with a proven error (audit 14a, Sprint 5)
 
-`solve_shifted(lower, diag, upper, rhs)` in `engine/tier14a_waves_of_matter/schrodinger.py` solves (I + iH) x = b for a real symmetric H, with the Thomas sweep in binary64, and returns the floats with a bound on their l2 error. The residual b − A x̂ is formed in discs, so the bound holds for every b the right side's discs enclose.
+`solve_shifted(lower, diag, upper, rhs)` in `physics/quantum/waves/schrodinger.py` solves (I + iH) x = b for a real symmetric H, with the Thomas sweep in binary64, and returns the floats with a bound on their l2 error. The residual b − A x̂ is formed in discs, so the bound holds for every b the right side's discs enclose.
 
 Proof. Take A with its stored band numbers as exact. For H real and symmetric and any y, ⟨y, Hy⟩ is real, so Re⟨y, Ay⟩ = |y|², and by Cauchy–Schwarz |Ay| |y| ≥ |y|², so ‖A⁻¹‖₂ ≤ 1. Then x − x̂ = A⁻¹(b − Ax̂), so ‖x − x̂‖₂ ≤ ‖b − Ax̂‖₂. The residual's discs enclose b − Ax̂ for every b in the right side, and their moduli (`modulus`, the triangle inequality) give |r_i| ≤ the upper end of the modulus range, whose squares' sum (Quantity's sum and sqrt, A0.8) bounds ‖r‖₂. The Thomas sweep's own rounding is not added: it is part of x̂, and the residual sees it. The precondition, checked on the bands, is A = I + iH: a unit real diagonal, imaginary off-diagonals equal across each pair (A14a.2, enforced with `lift=PRECONDITION`). A matrix outside that form is refused, since the sign of Re⟨y, Ay⟩ is what the bound uses.
 
@@ -390,7 +390,7 @@ What this slice left to the next. The observables switch was partial here: `norm
 
 ## Spectrum and evolution (M2, sprint five)
 
-`eigenvalue_enclosures(a)` in `engine/tier14a_waves_of_matter/spectrum.py` returns the eigenvalues of a Hermitian operator in ascending order, each as a `Quantity` range; `evolution(a, time, scale)` returns exp(−i time a / scale) as an operator of discs, with its error in the 2-norm as a range.
+`eigenvalue_enclosures(a)` in `mathematics/spectrum.py` returns the eigenvalues of a Hermitian operator in ascending order, each as a `Quantity` range; `evolution(a, time, scale)` returns exp(−i time a / scale) as an operator of discs, with its error in the 2-norm as a range.
 
 Weyl's theorem for the entries' radii. For Hermitian A with centre C, A − C has entries of modulus at most their radii, so ‖A − C‖₂ ≤ ‖A − C‖_F ≤ (Σ r_ij²)^½. Weyl's inequality (Weyl 1912; by Courant–Fischer, |λ_k(A) − λ_k(C)| ≤ ‖A − C‖₂) gives each eigenvalue of the set within that bound of the centre's. The enclosure is widened by it, rounded up by Quantity (A0.8). This is the Bauer–Fike bound for a Hermitian matrix, where the condition number of the eigenvector matrix is 1.
 
@@ -423,7 +423,7 @@ What this slice leaves out. The spectrum of a non-Hermitian operator (the Bauer�
 
 ## The Fourier transform (M3)
 
-`fft` in `engine/tier14a_waves_of_matter/fft.py` is one radix-2 transform (decimation in time) of n = 2^t discs, y_k = Σ_j w^(jk) x_j with w = exp(−2πi/n); `dft_direct` is the sum of n² products for comparison; `fft_float` is the same butterflies in binary64 numbers, whose error `fft_error_bound` bounds. The length is refused unless it is a power of two (A14a.12).
+`fft` in `mathematics/fft.py` is one radix-2 transform (decimation in time) of n = 2^t discs, y_k = Σ_j w^(jk) x_j with w = exp(−2πi/n); `dft_direct` is the sum of n² products for comparison; `fft_float` is the same butterflies in binary64 numbers, whose error `fft_error_bound` bounds. The length is refused unless it is a power of two (A14a.12).
 
 Proof of the enclosure. The twiddle w_k = exp(−2πik/m) is `expi` of the range PI·(−2k/m), so its disc holds the exact twiddle (A1.8, the proof of expi in complex_disc). Induction over the stages: after the bit-reversal, which moves discs and their enclosures together, each block of size m holds, in every disc, the exact transform of its exact inputs. A butterfly takes the exact pair (u, v) and forms t = w_k v (multiply holds w_k v for every exact v), then u + t and u − t (add and subtract hold the exact sums). After log₂ n stages every disc holds the exact transform. `dft_direct` is the same argument with one product and one sum per term.
 

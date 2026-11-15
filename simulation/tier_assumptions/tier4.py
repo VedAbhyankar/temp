@@ -3,7 +3,7 @@
 Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
 """
 
-from engine.tier0_kinematics_scalar.assumptions import Assumption
+from physics.assumptions.tier0 import Assumption
 
 _SCENE = "simulation.scene.Scene"
 _COLLIDE = "tests/test_simulation_collisions.py::"
@@ -112,7 +112,7 @@ ASSUMPTIONS = (
             "simulation.bends._law_withholds",
             "simulation.interactions._collisions",
             "simulation.interactions.check",
-            "engine.tier4_momentum.descartes.collide",
+            "physics.momentum.descartes.collide",
         ],
         [
             "tests/test_tier4_descartes.py::test_each_rule_is_the_collision_a_scene_gives_on_a_line",

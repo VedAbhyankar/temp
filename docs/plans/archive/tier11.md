@@ -8,10 +8,10 @@ its own.
 
 | File | Sub-tier | Package | Opened by (in the sub-tier before's vocabulary) | Leaves by |
 |---|---|---|---|---|
-| `docs/plans/tier11a.md` | 11a: charge, static fields and the Lorentz force | `engine/tier11a_charge/` | Tier 10's two charged pith balls hang straight down | a magnet pushed into a copper ring drives no current; a charged gas has no temperature (Tier 12) |
-| `docs/plans/tier11b.md` | 11b: induction, in the quasi-static limit | `engine/tier11b_induction/` | the magnet and the ring | a charge 1 m from a ring feels the ring's current switched on at once |
-| `docs/plans/tier11c.md` | 11c: fields that move, and the end of instantaneous action | `engine/tier11c_fields_that_move/` | the charge that answers too soon | a plane wave meets glass the grid cannot hold; Maxwell's equations fail under Galileo's change of frame (13b) |
-| `docs/plans/tier11d.md` | 11d: optics, the field in matter | `engine/tier11d_optics/` | the glass slab | 11d closes the electromagnetic track; its open question is 13b's |
+| `docs/plans/tier11a.md` | 11a: charge, static fields and the Lorentz force | `physics/electromagnetism/charge/` | Tier 10's two charged pith balls hang straight down | a magnet pushed into a copper ring drives no current; a charged gas has no temperature (Tier 12) |
+| `docs/plans/tier11b.md` | 11b: induction, in the quasi-static limit | `physics/electromagnetism/induction/` | the magnet and the ring | a charge 1 m from a ring feels the ring's current switched on at once |
+| `docs/plans/tier11c.md` | 11c: fields that move, and the end of instantaneous action | `physics/electromagnetism/fields_that_move/` | the charge that answers too soon | a plane wave meets glass the grid cannot hold; Maxwell's equations fail under Galileo's change of frame (13b) |
+| `docs/plans/tier11d.md` | 11d: optics, the field in matter | `physics/electromagnetism/optics/` | the glass slab | 11d closes the electromagnetic track; its open question is 13b's |
 
 ## The owner's decisions, recorded
 
@@ -105,7 +105,7 @@ k = (μ₀/4π) c², once, so that ε₀ μ₀ c² = 1 holds exactly within the 
 
 Tier 5's `Environment` holds fields by name, each with its
 members, each written in the "force" or the "potential" formulation, read at any place by `field_at`, `potential_at`
-and `curl_at` (`engine/tier5_gravitation/fields.py`), and differentiated exactly by dual numbers (`calculus.py`).
+and `curl_at` (`physics/gravitation/fields.py`), and differentiated exactly by dual numbers (`calculus.py`).
 Tier 11 keeps that idiom and grows it in four steps:
 
 | Sub-tier | What the environment gains | Formulations |

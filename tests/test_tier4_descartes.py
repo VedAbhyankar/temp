@@ -2,23 +2,23 @@
 
 The scenario tests run each rule's case on a line: a is on the left, b on the right, closing.
 Each case checks the outcome, Descartes's quantity of motion (size times speed, a scalar), and
-the vector momentum that Newton keeps. The rules are in engine/tier4_momentum/descartes.py.
+the vector momentum that Newton keeps. The rules are in physics/momentum/descartes.py.
 """
 
 import pytest
 
-from engine.tier4_momentum import descartes
+from physics.momentum import descartes
 
 
 def _kg(x):
-    from engine.tier2_dynamics.units import KILOGRAM
-    from engine.tier0_kinematics_scalar.quantity import Quantity
+    from mathematics.units_dynamics import KILOGRAM
+    from mathematics.quantity import Quantity
 
     return Quantity(x, KILOGRAM)
 
 
 def _ms(x):
-    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, Quantity
+    from mathematics.quantity import METRE_PER_SECOND, Quantity
 
     return Quantity(x, METRE_PER_SECOND)
 
@@ -26,8 +26,8 @@ def _ms(x):
 def _least():
     """The least counts of "equal" the rules are read with: a thousandth of a metre per second
     and of a kilogram (owner notes, item 79); the scene states its own."""
-    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, Quantity
-    from engine.tier2_dynamics.units import KILOGRAM
+    from mathematics.quantity import METRE_PER_SECOND, Quantity
+    from mathematics.units_dynamics import KILOGRAM
 
     return Quantity(1e-3, METRE_PER_SECOND), Quantity(1e-3, KILOGRAM)
 
@@ -158,9 +158,9 @@ def test_the_case_names_the_rule_it_applies():
 
 import pytest  # noqa: E402  (the scene tests follow the law's tests)
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal  # noqa: E402
-from engine.tier1_vectors.vector import Vector2  # noqa: E402
-from engine.tier2_dynamics.units import KILOGRAM  # noqa: E402
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal  # noqa: E402
+from mathematics.vector import Vector2  # noqa: E402
+from mathematics.units_dynamics import KILOGRAM  # noqa: E402
 from simulation import readings  # noqa: E402
 from simulation.scene import Scene  # noqa: E402
 
@@ -275,8 +275,8 @@ def test_two_bodies_meeting_at_unequal_speeds_head_on_are_refused_by_the_run():
 # --- sprint 14 (D8, A4.16): the rules on quantities, 'equal' within a stated least count ---------
 
 def _quantities():
-    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, Quantity
-    from engine.tier2_dynamics.units import KILOGRAM
+    from mathematics.quantity import METRE_PER_SECOND, Quantity
+    from mathematics.units_dynamics import KILOGRAM
 
     return Quantity, METRE_PER_SECOND, KILOGRAM
 

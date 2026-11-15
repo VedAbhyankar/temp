@@ -31,8 +31,8 @@ Figures are copied as printed; the conversion from cm/s to m/s is done in code, 
 
 from decimal import Decimal
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE_PER_SECOND, decimal, quoted
-from engine.tier7_collision.restitution import SpeedLaw
+from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, decimal, quoted
+from physics.collision.restitution import SpeedLaw
 from simulation.data import Dataset, Source, stated
 
 BRIDGES_1984 = Source(

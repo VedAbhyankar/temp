@@ -28,15 +28,15 @@ wrote them.
 
 | Rule | File | Line | Code | Reason |
 |---|---|---:|---|---|
-| R4 | `engine/tier17a_fields/assumptions.py` | 12 | `Assumption(` | id A17a.1 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R1 | `engine/tier17a_fields/casimir.py` | 90 | `return spacing * float(count + 1)` | returns arithmetic on a bare float |
-| R1 | `engine/tier17a_fields/casimir.py` | 99 | `return bulk, surface` | returns bulk, a name bound to a bare float |
-| R6 | `engine/tier17a_fields/casimir.py` | 109 | `def continuum_casimir_energy(length):` | parameter length (a physical quantity) is passed to math or has .value accessed |
-| R1 | `engine/tier17a_fields/casimir.py` | 115 | `return (PI * HBAR * LIGHT) * (-1.0) / (24.0 * length)` | returns arithmetic on a bare float |
-| R3 | `engine/tier17a_fields/casimir.py` | 115 | `return (PI * HBAR * LIGHT) * (-1.0) / (24.0 * length)` | 24.0 has 3 significant digits: a figure, to be a dataset record with its source |
-| R1 | `engine/tier17a_fields/casimir.py` | 120 | `return (PI * HBAR * LIGHT) * (-1.0) / (24.0 * length * length)` | returns arithmetic on a bare float |
-| R3 | `engine/tier17a_fields/casimir.py` | 120 | `return (PI * HBAR * LIGHT) * (-1.0) / (24.0 * length * length)` | 24.0 has 3 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier17a_fields/units.py` | 14 | `_PLANCK = 6.62607015e-34  # h, exact` | 6.62607015e-34 has 9 significant digits: a figure, to be a dataset record with its source |
+| R4 | `physics/assumptions/tier17a.py` | 12 | `Assumption(` | id A17a.1 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R1 | `physics/fields/casimir.py` | 90 | `return spacing * float(count + 1)` | returns arithmetic on a bare float |
+| R1 | `physics/fields/casimir.py` | 99 | `return bulk, surface` | returns bulk, a name bound to a bare float |
+| R6 | `physics/fields/casimir.py` | 109 | `def continuum_casimir_energy(length):` | parameter length (a physical quantity) is passed to math or has .value accessed |
+| R1 | `physics/fields/casimir.py` | 115 | `return (PI * HBAR * LIGHT) * (-1.0) / (24.0 * length)` | returns arithmetic on a bare float |
+| R3 | `physics/fields/casimir.py` | 115 | `return (PI * HBAR * LIGHT) * (-1.0) / (24.0 * length)` | 24.0 has 3 significant digits: a figure, to be a dataset record with its source |
+| R1 | `physics/fields/casimir.py` | 120 | `return (PI * HBAR * LIGHT) * (-1.0) / (24.0 * length * length)` | returns arithmetic on a bare float |
+| R3 | `physics/fields/casimir.py` | 120 | `return (PI * HBAR * LIGHT) * (-1.0) / (24.0 * length * length)` | 24.0 has 3 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/fields/units.py` | 14 | `_PLANCK = 6.62607015e-34  # h, exact` | 6.62607015e-34 has 9 significant digits: a figure, to be a dataset record with its source |
 
 ## For the gate
 
@@ -59,8 +59,8 @@ mode sums, printed as floats; a figure with a range states the range, and these 
 - `docs/tier_notes/tier17a.md:83`: the table of the lattice energies, the same floats with a radius column.
 - `docs/tier_notes/tier17a.md:41`: the Euler–Maclaurin sum, with its terms given as numbers in the proof's own text.
 
-Engine: `engine/tier17a_fields/casimir.py` evaluates the sum and the Euler–Maclaurin terms as floats (the tool's rows
-name them); `engine/tier17a_fields/units.py:14` is `_PLANCK = 6.62607015e-34`, an exact SI value written as a float.
+Engine: `physics/fields/casimir.py` evaluates the sum and the Euler–Maclaurin terms as floats (the tool's rows
+name them); `physics/fields/units.py:14` is `_PLANCK = 6.62607015e-34`, an exact SI value written as a float.
 
 ### (b) Historical figures not in a dataset record
 
@@ -84,7 +84,7 @@ Checked, none failing: the lattice energy scale ħc/a (`CASIMIR_LATTICE.md:7`, a
 (`CASIMIR_LATTICE.md:17`, J/m², since ħc is J·m); the pressure −π²ħc/(240 d⁴) (`:17`, Pa); the rescaling to 100 nm,
 a factor 10⁴ (`:35`, pressure ∝ d⁻⁴, dimensionless).
 
-Engine: `engine/tier17a_fields/units.py:3` names ħ in J s, and `:14` gives h as a float in J s, consistent with the name.
+Engine: `physics/fields/units.py:3` names ħ in J s, and `:14` gives h as a float in J s, consistent with the name.
 No mismatch found by a check of each line's units.
 
 ## Gate review (2026-10-17, item 110)

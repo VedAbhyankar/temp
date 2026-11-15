@@ -8,7 +8,7 @@ and the centre of mass; a scene's rocket keeps the system's momentum with its ex
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -17,11 +17,11 @@ from engine.tier0_kinematics_scalar.quantity import (
     agrees,
     decimal,
 )
-from engine.tier1_vectors.vector import Vector2
-from engine.tier1_vectors.vector import agrees as vectors_agree
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier4_momentum import momentum, rocket
-from engine.tier9_oscillation.functions import log
+from mathematics.vector import Vector2
+from mathematics.vector import agrees as vectors_agree
+from mathematics.units_dynamics import KILOGRAM
+from physics.momentum import momentum, rocket
+from mathematics.functions import log
 from simulation import rockets
 from simulation.scene import Scene
 

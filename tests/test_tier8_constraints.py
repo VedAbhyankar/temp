@@ -6,7 +6,7 @@ compares the run with the formula derived in docs/tier_notes/tier8.md.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -14,12 +14,12 @@ from engine.tier0_kinematics_scalar.quantity import (
     SECOND,
     decimal,
 )
-from engine.tier1_vectors import angles
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier6_rotation import shapes
-from engine.tier8_constraints.friction import checked_friction
-from engine.tier8_constraints.pendulum import simple_period, small_angle_error
+from mathematics import angles
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.rotation import shapes
+from physics.constraints.friction import checked_friction
+from physics.constraints.pendulum import simple_period, small_angle_error
 from simulation.scene import Scene
 
 ZERO_V = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
@@ -165,8 +165,8 @@ def test_a_joints_line_turns_within_its_proven_range():
     gap's ranges, and a reach along the line widens it far less than one across it."""
     import random
 
-    from engine.tier0_kinematics_scalar.quantity import Quantity
-    from engine.tier8_constraints.joints import direction_range
+    from mathematics.quantity import Quantity
+    from physics.constraints.joints import direction_range
 
     rng = random.Random(8)
     for _ in range(200):
@@ -231,7 +231,7 @@ def test_a_universe_whose_friction_pushes_speeds_a_shoved_block_up_at_0_2_g():
     a block shoved at 1 m/s on a flat floor slides faster at 0.2 g = 1.96404 m/s^2."""
     import pytest
 
-    from engine.tier8_constraints.friction import INVERTED, PUSHING
+    from physics.constraints.friction import INVERTED, PUSHING
 
     with pytest.raises(ValueError, match="A8.3"):
         checked_friction(decimal("0.3", DIMENSIONLESS), decimal("-0.2", DIMENSIONLESS))

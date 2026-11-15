@@ -170,7 +170,7 @@ commit 0.1), which times every preset, and none changes a single bit of any read
    through their descriptors, a leaner `_make`, and `math.fma` (Python 3.13) for TwoProduct gain under 3 % each
    and perhaps 30 % together; the readings' bits are unchanged by construction and the comparison tool proves it.
 3. Floats in the run, quantities at every reading, where a tier's plan already chose it: Tier 10's two arithmetics
-   (`engine/tier10_analytical/numbers.py` on `wip/tier10`: floats for the run, proven quantities for every
+   (`mathematics/numbers.py` on `wip/tier10`: floats for the run, proven quantities for every
    reading), Tier 11c's grid in floats with one proven rounding bound from its discrete energy (D11), Tier 12's gas
    (`set_gas_arithmetic`). The pattern is a Scene choice per component and shows in the record; the Laws table
    labels the ranges it affects as the plans say.

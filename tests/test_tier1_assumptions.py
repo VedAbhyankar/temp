@@ -9,8 +9,8 @@ from pathlib import Path
 
 from registry_checks import missing_tests, uncited_enforcers
 
-from engine.tier0_kinematics_scalar.assumptions import ASSUMPTIONS as TIER0
-from engine.tier1_vectors.assumptions import ASSUMPTIONS
+from physics.assumptions.tier0 import ASSUMPTIONS as TIER0
+from physics.assumptions.tier1 import ASSUMPTIONS
 
 
 def test_every_tier_1_assumption_names_code_that_cites_it_and_tests_that_exist():

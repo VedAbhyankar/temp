@@ -7,8 +7,8 @@ nodes from the run (n - l - 1).
 
 import pytest
 
-from engine.tier14b_atom import h2plus, orbital
-from engine.tier14b_atom.constants import HARTREE_EV
+from physics.quantum.atom import h2plus, orbital
+from physics.quantum.atom.constants import HARTREE_EV
 from simulation import presets
 from simulation.orbital_readings import circle_sign_changes
 from simulation.presets import tier14b_orbitals

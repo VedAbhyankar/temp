@@ -14,23 +14,23 @@ the engine on main at the branch point (origin/main 60cb5b2), in the module docs
 
 | Section | Read in |
 |---|---|
-| Forward Euler | `engine/tier0_kinematics_scalar/particle.py` `Particle1D.step`; `engine/tier5_gravitation/integrators.py` `World._advance`, `_proven_truncation`, `_declared`; `engine/tier9_oscillation/stepping.py`, `linear.py` `scheme`; `engine/tier10_analytical/integrators.py` `forward_euler` |
-| Runge–Kutta | `engine/tier10_analytical/integrators.py` `rk4`, `ORDERS`; A10.10 in `engine/tier10_analytical/assumptions.py` |
-| Symplectic Euler, Verlet | as forward Euler; `engine/tier6_rotation/turning.py` `Tumbling.step`, `_verlet`; `integrators.stormer_verlet`, `separable_mass` (A10.9); `engine/tier10_analytical/bands.py`; `engine/tier11d_optics/graded.py` `verlet_ray`; `engine/tier11b_induction/magnet_and_ring.py` |
-| Implicit midpoint | `integrators.implicit_midpoint`, `NEWTON_LIMIT = 40`; `engine/tier10_analytical/krawczyk.py`; `engine/tier11b_induction/network.py` `CoupledCircuits.step` |
-| Leapfrog | `engine/tier9_oscillation/string.py` (A9.8 to A9.10) |
-| Exact steps | `engine/tier11b_induction/ring.py` `Ring.step` (A11.24); `engine/tier13b_relativity/dynamics.py`, `closed_form.py`; `engine/tier12_thermodynamics/meeting.py` `discs_meet`, `gas.py`, `heap.py` |
-| Boris | `engine/tier11a_charge/lorentz.py`, `charged_world.py` |
-| Richardson | the modules above; `engine/tier10_analytical/cloud.py`; `simulation/lagrangian_systems.py`; `engine/tier11b_induction/flux.py`; `engine/tier11d_optics/diffraction.py` `integrated` |
-| Proven truncation, sensitivity | `engine/tier9_oscillation/linear.py` `LineBound`, `checked_step`; `engine/tier5_gravitation/sensitivity.py` `PROGRAMS`; `enclosure.py` |
-| Dual numbers | `engine/tier5_gravitation/calculus.py`; `engine/tier10_analytical/numbers.py` |
-| Series | `engine/tier1_vectors/angles.py`; `engine/tier9_oscillation/functions.py`; `engine/tier11a_charge/functions.py`; `engine/tier11d_optics/functions.py`, `diffraction.fresnel_integrals`; `engine/tier12_thermodynamics/exponential.py`; `engine/tier13b_relativity/functions.py` |
-| AGM | `engine/tier8_constraints/elliptic.py`, `pendulum.py`; `engine/tier9_oscillation/elliptic.py`; `engine/tier11a_charge/elliptic.py` |
-| Quadrature | `flux.py` (64 points), `cloud.py`, `engine/tier11b_induction/motional.py`, `diffraction._panels` (8 Gauss–Legendre points) |
-| Equations | `engine/tier11a_charge/closed_form.py` `pith_ball_angle`; `engine/tier12_thermodynamics/van_der_waals.py`, `statistics.critical_value`; `engine/tier10_analytical/modes.py`, `linear.py`; `network.check_positive_definite`, `solve`; `engine/tier7_collision/declared.py` `_solve`; `engine/tier8_constraints/declared.py` `_solve_many` |
-| Contact | `engine/tier7_collision/solver.py` (`ITERATIONS = 10`), `impulse.py`, `declared.py`; `engine/tier8_constraints/constraint.py`, `correction.py` |
-| Statistics | `engine/tier12_thermodynamics/ising.py`, `statistics.py`, `montecarlo.py`; `engine/tier10_analytical/chaos.py` |
-| Yee grid, retarded time (added in review; Tier 11c reached main after the branch point) | `engine/tier11c_fields_that_move/yee.py`, `dispersion.py`, `refinement.py`, `grid_rounding.py`, `retarded.py`; A11.35 to A11.39, A11.42, A11.43 in its `assumptions.py` |
+| Forward Euler | `physics/kinematics/line_particle.py` `Particle1D.step`; `physics/gravitation/laws.py` `World._advance`, `_proven_truncation`, `_declared`; `physics/oscillation/stepping.py`, `linear.py` `scheme`; `physics/analytical/integrators.py` `forward_euler` |
+| Runge–Kutta | `physics/analytical/integrators.py` `rk4`, `ORDERS`; A10.10 in `physics/assumptions/tier10.py` |
+| Symplectic Euler, Verlet | as forward Euler; `physics/rotation/turning.py` `Tumbling.step`, `_verlet`; `integrators.stormer_verlet`, `separable_mass` (A10.9); `physics/analytical/bands.py`; `physics/electromagnetism/optics/graded.py` `verlet_ray`; `physics/electromagnetism/induction/magnet_and_ring.py` |
+| Implicit midpoint | `integrators.implicit_midpoint`, `NEWTON_LIMIT = 40`; `physics/analytical/krawczyk.py`; `physics/electromagnetism/induction/network.py` `CoupledCircuits.step` |
+| Leapfrog | `physics/oscillation/string.py` (A9.8 to A9.10) |
+| Exact steps | `physics/electromagnetism/induction/ring.py` `Ring.step` (A11.24); `physics/relativity/special/dynamics.py`, `closed_form.py`; `physics/thermodynamics/meeting.py` `discs_meet`, `gas.py`, `heap.py` |
+| Boris | `physics/electromagnetism/charge/lorentz.py`, `charged_world.py` |
+| Richardson | the modules above; `physics/analytical/cloud.py`; `simulation/lagrangian_systems.py`; `physics/electromagnetism/induction/flux.py`; `physics/electromagnetism/optics/diffraction.py` `integrated` |
+| Proven truncation, sensitivity | `physics/oscillation/linear.py` `LineBound`, `checked_step`; `mathematics/sensitivity.py` `PROGRAMS`; `enclosure.py` |
+| Dual numbers | `mathematics/calculus.py`; `mathematics/numbers.py` |
+| Series | `mathematics/angles.py`; `mathematics/functions.py`; `mathematics/functions_t11a.py`; `mathematics/functions_t11d.py`, `diffraction.fresnel_integrals`; `mathematics/exponential.py`; `mathematics/functions_t13b.py` |
+| AGM | `mathematics/elliptic.py`, `pendulum.py`; `mathematics/elliptic_t9.py`; `mathematics/elliptic_t11a.py` |
+| Quadrature | `flux.py` (64 points), `cloud.py`, `physics/electromagnetism/induction/motional.py`, `diffraction._panels` (8 Gauss–Legendre points) |
+| Equations | `physics/electromagnetism/charge/closed_form.py` `pith_ball_angle`; `physics/thermodynamics/van_der_waals.py`, `statistics.critical_value`; `physics/analytical/modes.py`, `linear.py`; `network.check_positive_definite`, `solve`; `physics/collision/declared.py` `_solve`; `physics/constraints/declared.py` `_solve_many` |
+| Contact | `physics/collision/solver.py` (`ITERATIONS = 10`), `impulse.py`, `declared.py`; `physics/constraints/constraint.py`, `correction.py` |
+| Statistics | `physics/thermodynamics/ising.py`, `statistics.py`, `montecarlo.py`; `physics/analytical/chaos.py` |
+| Yee grid, retarded time (added in review; Tier 11c reached main after the branch point) | `physics/electromagnetism/fields_that_move/yee.py`, `dispersion.py`, `refinement.py`, `grid_rounding.py`, `retarded.py`; A11.35 to A11.39, A11.42, A11.43 in its `assumptions.py` |
 
 ## The engine's numbers (Figures B.1 to B.3)
 

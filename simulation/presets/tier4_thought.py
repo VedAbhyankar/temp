@@ -15,18 +15,11 @@ in full so its explainer can show the very same code.
 Derivations: docs/tier_notes/tier4.md.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier6_rotation import shapes
-from engine.tier7_collision.impulse import impulse
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.rotation import shapes
+from physics.collision.impulse import impulse
 from simulation.datasets import find
 from simulation.presets.preset import Preset
 

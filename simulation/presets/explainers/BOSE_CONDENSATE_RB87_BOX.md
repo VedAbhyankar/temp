@@ -48,7 +48,7 @@ The critical temperature grows as the density to the two-thirds power. At 8 × 1
 
 ### Build it yourself
 
-`critical_temperature_box(n, m)` and `condensate_fraction_box(t, t_c)` are in `engine/tier14d_statistics/condensation.py`; the mass is
+`critical_temperature_box(n, m)` and `condensate_fraction_box(t, t_c)` are in `physics/quantum/statistics/condensation.py`; the mass is
 `rb87_atomic_mass()` in `simulation/presets/tier14d_statistics.py`. A14d.3 holds on the lines of the two fraction functions.
 
 ### Sources

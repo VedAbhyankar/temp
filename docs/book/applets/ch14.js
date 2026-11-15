@@ -2,7 +2,7 @@
  * Chapter 14's applet, "Waves, and the speed of a push". Every number is worked by the ports
  * of the engine's arithmetic: Tier 0's quantities (kit.Q: decimal, sqrt, mul, div) and
  * Tier 1's sines with ranges (PhysicsTier1: PI, sin), in the order of
- * engine/tier9_oscillation/chain.py's normal_modes and A_MILLION_BEADS's chain. The motion
+ * physics/oscillation/chain.py's normal_modes and A_MILLION_BEADS's chain. The motion
  * drawn is the mode's shape times cos ω t, a picture of the closed form; nothing is stepped.
  *
  *   ch14.beads  a 1 kg steel bar 1 m long as N beads, k a²/m = c² with c = 5200 m/s, free at

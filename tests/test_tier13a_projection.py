@@ -17,7 +17,7 @@ DT = 0.5 * H  # s: a Courant number of one half at the vortex's peak speed of on
 
 
 def test_the_self_advected_vortex_gains_a_divergence_without_pressure():
-    from engine.tier13a_continuum import projection
+    from physics.continuum import projection
 
     # The vortex is divergence-free on the grid at the start, to rounding; one upwind step of each
     # component by the velocity makes its divergence grow to 0.19 per second on this grid (measured).
@@ -28,7 +28,7 @@ def test_the_self_advected_vortex_gains_a_divergence_without_pressure():
 
 
 def test_the_projected_vortex_keeps_its_divergence_below_1e10_after_a_step():
-    from engine.tier13a_continuum import projection
+    from physics.continuum import projection
 
     # The projection solves the Poisson equation laplacian p = div u* on the periodic grid and
     # subtracts grad p; the divergence left is the solver's residual, held to 1e-12 per second.
@@ -38,9 +38,9 @@ def test_the_projected_vortex_keeps_its_divergence_below_1e10_after_a_step():
 
 
 def test_a_place_reads_as_a_vector_of_quantities_in_the_field_dimension():
-    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND
-    from engine.tier1_vectors.vector import Vector
-    from engine.tier13a_continuum import projection
+    from mathematics.quantity import METRE_PER_SECOND
+    from mathematics.vector import Vector
+    from physics.continuum import projection
 
     # The vortex at place (N/4, 0) has u = sin(pi/2) cos 0 = 1 and v = 0: the reading is a Vector
     # of two Quantities, and the field's dimension is carried to each of them.

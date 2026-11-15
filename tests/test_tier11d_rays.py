@@ -3,16 +3,10 @@ the paraxial lens; the limit of the paraxial lens shown by its spherical aberrat
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    IndeterminateError,
-    Quantity,
-    agrees,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier11d_optics import fresnel, functions, paraxial, rays
+from mathematics.quantity import DIMENSIONLESS, METRE, IndeterminateError, Quantity, agrees, decimal
+from mathematics.vector import Vector2, Vector3
+from physics.electromagnetism.optics import fresnel, paraxial, rays
+from mathematics import functions_t11d as functions
 
 DEG = functions.PI / 180.0
 N_BK7 = decimal("1.51680", DIMENSIONLESS)

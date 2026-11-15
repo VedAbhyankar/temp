@@ -39,11 +39,11 @@
 <p>A dual number is a pair a + b ε, with the rule ε² = 0. Sums and products follow:</p>
 <div class="equation" id="eq-dual-product"><math display="block" aria-label="(a + b ε)(c + d ε) = a c + (a d + b c) ε,"><mrow><mrow><mo>(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mspace width="0.17em"></mspace><mi>ε</mi><mo>)</mo></mrow><mrow><mo>(</mo><mi>c</mi><mo>+</mo><mi>d</mi><mspace width="0.17em"></mspace><mi>ε</mi><mo>)</mo></mrow><mo>=</mo><mi>a</mi><mspace width="0.17em"></mspace><mi>c</mi><mo>+</mo><mrow><mo>(</mo><mi>a</mi><mspace width="0.17em"></mspace><mi>d</mi><mo>+</mo><mi>b</mi><mspace width="0.17em"></mspace><mi>c</mi><mo>)</mo></mrow><mspace width="0.17em"></mspace><mi>ε</mi><mo>,</mo></mrow></math><span class="eq-no">(9.5)</span></div>
 <p>and the ε part of the product is the product rule. A function f extended to dual numbers by f(a + b ε) = f(a) + f′(a) b ε obeys the chain rule automatically: evaluating φ at x + ε u_k, with u_k the unit vector along axis k, gives φ(x) + ∂φ/∂x_k ε in one evaluation, with no step to choose and nothing subtracted. The engine's dual numbers carry the engine's ranges in both parts, so the slope comes out with its rounding bounded, and <code>calculus.gradient</code> returns the gradient with its range (<abbr class="aid" title="A scalar field, a function giving one number at each place, has a gradient, the vector of its partial derivatives; a vector field has a divergence, the sum of each component&#x27;s partial along its own axis, and a curl, dF_y/dx - dF_x/dy in two axes and a vector in three. The engine takes each partial by one dual number seeded along its axis, exact within its range, each rounding counted. Each seed has its own tag, a later seed&#x27;s larger; a dual whose parts are duals of an earlier seed carries second derivatives, and a later seed takes an earlier one&#x27;s dual as a constant, so derivatives along different seeds never mix.">A5.18</abbr>):</p>
-<div class="session"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import decimal, METRE</span>
-<span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2, Vector3</span>
-<span class="in">&gt;&gt;&gt; from engine.tier2_dynamics.units import KILOGRAM</span>
-<span class="in">&gt;&gt;&gt; from engine.tier5_gravitation import calculus, gravity</span>
-<span class="in">&gt;&gt;&gt; from engine.tier5_gravitation.units import G</span>
+<div class="session"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import decimal, METRE</span>
+<span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2, Vector3</span>
+<span class="in">&gt;&gt;&gt; from mathematics.units_dynamics import KILOGRAM</span>
+<span class="in">&gt;&gt;&gt; from physics.gravitation import calculus, gravity</span>
+<span class="in">&gt;&gt;&gt; from physics.gravitation.units import G</span>
 <span class="in">&gt;&gt;&gt; M = decimal("1e12", KILOGRAM)</span>
 <span class="in">&gt;&gt;&gt; phi = lambda x: -(G * M) / calculus.sqrt(x.dot(x))</span>
 <span class="in">&gt;&gt;&gt; here = Vector2(decimal("6", METRE), decimal("8", METRE))</span>

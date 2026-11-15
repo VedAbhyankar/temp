@@ -9,7 +9,7 @@ from fractions import Fraction
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -19,10 +19,10 @@ from engine.tier0_kinematics_scalar.quantity import (
     agrees,
     decimal,
 )
-from engine.tier1_vectors import curvilinear as path
-from engine.tier1_vectors.angles import PI, degrees, polar, sin
-from engine.tier1_vectors.vector import AxisCountError, Vector, Vector2, Vector3
-from engine.tier1_vectors.vector import agrees as vectors_agree
+from physics.kinematics import curvilinear as path
+from mathematics.angles import PI, degrees, polar, sin
+from mathematics.vector import AxisCountError, Vector, Vector2, Vector3
+from mathematics.vector import agrees as vectors_agree
 
 PS, PS2 = SECOND**-1, SECOND**-2
 ORIGIN = Vector2(0.0 * METRE, 0.0 * METRE)

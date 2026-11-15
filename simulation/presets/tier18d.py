@@ -2,13 +2,13 @@
 
 Each world is the Hubble flow of Tier 18a, two free galaxies on one line with no force (Tier 18c's flow), run to the cosmic
 time of an epoch: the base case to a = 0.5 (z = 1), where D(a) and f are read, and the Jeans case to Planck's z_* = 1089.92,
-where the baryons decouple. The figures the explainers quote come from engine/tier18d_growth (the growth factor and rate
+where the baryons decouple. The figures the explainers quote come from physics/cosmology/growth (the growth factor and rate
 with their errors, the Jeans scales with their ranges) and are checked by tests/test_tier18d_presets.py. Each build
 function calls the Scene's public methods and nothing else.
 """
 
-from engine.tier18c_recombination.optical_depth import cosmic_time
-from engine.tier18d_growth.jeans import Z_STAR
+from physics.cosmology.recombination.optical_depth import cosmic_time
+from physics.cosmology.growth.jeans import Z_STAR
 from simulation.presets.preset import Preset
 from simulation.presets.tier18c import _flow
 

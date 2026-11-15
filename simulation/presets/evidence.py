@@ -6,17 +6,11 @@ after the steps, and nothing in the scene uses it (A3.9).
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier0_kinematics_scalar.quantity import sqrt
-from engine.tier1_vectors.angles import PI
-from engine.tier1_vectors.vector import Vector
-from engine.tier5_gravitation.units import G
+from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.quantity import sqrt
+from mathematics.angles import PI
+from mathematics.vector import Vector
+from physics.gravitation.units import G
 from simulation.datasets.alternate_laws import ALTERNATE_LAWS
 from simulation.datasets.antimatter import ANTIMATTER
 from simulation.datasets.collisions import COLLISIONS

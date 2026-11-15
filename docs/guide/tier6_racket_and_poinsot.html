@@ -429,7 +429,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§1</span>Euler's equations for a free body</h2>
   <p>A body's angular momentum about its centre is <var>L</var> = <var>I</var> <var>ω</var>. The inertia tensor <var>I</var> takes the spin to the angular momentum. In the body's own axes it is diagonal, with the principal moments <var>I</var><sub>1</sub>, <var>I</var><sub>2</sub> and <var>I</var><sub>3</sub> on its diagonal <a class="aid" href="correctness.html#assumption-A6.15">A6.15</a>. A solid ellipsoid of mass <var>m</var> and semi-axes <var>a</var>, <var>b</var> and <var>c</var> along those axes has</p>
   <p class="formula"><var>I</var><sub>1</sub> = <var>m</var> (<var>b</var>² + <var>c</var>²)/5, <var>I</var><sub>2</sub> = <var>m</var> (<var>c</var>² + <var>a</var>²)/5, <var>I</var><sub>3</sub> = <var>m</var> (<var>a</var>² + <var>b</var>²)/5</p>
-  <figure class="code"><figcaption><span class="code-name">Ellipsoid.moments</span><span class="code-where">engine/tier6_rotation/space.py · lines 56–65</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/space.py" data-first="56" data-last="65"><span class="ln" data-n="56">    <span class="t-k">def</span> <span class="t-f">moments</span>(self, mass, signs=POSITIVE):</span>
+  <figure class="code"><figcaption><span class="code-name">Ellipsoid.moments</span><span class="code-where">physics/rotation/space.py · lines 56–65</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/rotation/space.py" data-first="56" data-last="65"><span class="ln" data-n="56">    <span class="t-k">def</span> <span class="t-f">moments</span>(self, mass, signs=POSITIVE):</span>
 <span class="ln" data-n="57">        <span class="t-d">"""Its principal moments, its mass spread evenly (A6.15).</span></span>
 <span class="ln" data-n="58"></span>
 <span class="ln" data-n="59"><span class="t-d">        I_1 = m (b² + c²) / 5,  I_2 = m (c² + a²) / 5,  I_3 = m (a² + b²) / 5</span></span>
@@ -440,7 +440,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="64">        a, b, c = self.semi_axes</span>
 <span class="ln" data-n="65">        <span class="t-k">return</span> (m * (b * b + c * c) / <span class="t-n">5.0</span>, m * (c * c + a * a) / <span class="t-n">5.0</span>, m * (a * a + b * b) / <span class="t-n">5.0</span>)</span></code></pre></div></figure>
   <p>With no torque, the spin's rate in the body's axes follows Euler's equations, <var>I</var> <var>ω̇</var> = −<var>ω</var> × (<var>I</var> <var>ω</var>). Two quantities are kept: the angular momentum in space, and the energy <var>E</var> = ½ <var>ω</var> · <var>I</var> <var>ω</var> <a class="aid" href="correctness.html#assumption-A6.16">A6.16</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">euler_rates</span><span class="code-where">engine/tier6_rotation/space.py · lines 230–238</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/space.py" data-first="230" data-last="238"><span class="ln" data-n="230"><span class="t-k">def</span> <span class="t-f">euler_rates</span>(tensor, omega, torque):</span>
+  <figure class="code"><figcaption><span class="code-name">euler_rates</span><span class="code-where">physics/rotation/space.py · lines 230–238</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/rotation/space.py" data-first="230" data-last="238"><span class="ln" data-n="230"><span class="t-k">def</span> <span class="t-f">euler_rates</span>(tensor, omega, torque):</span>
 <span class="ln" data-n="231">    <span class="t-d">"""ω̇ in the body's frame from Euler's equations (A6.16).</span></span>
 <span class="ln" data-n="232"></span>
 <span class="ln" data-n="233"><span class="t-d">        I ω̇ = τ - ω × (I ω)</span></span>
@@ -450,12 +450,12 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="237">    turn = -omega.cross(tensor.apply(omega))</span>
 <span class="ln" data-n="238">    <span class="t-k">return</span> tensor.solve(turn <span class="t-k">if</span> torque <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> torque + turn)</span></code></pre></div></figure>
   <p>The racket of the preset is a solid ellipsoid of 0.3 kg with semi-axes 0.34 m along the handle, 0.14 m across the strings and 0.012 m through the face. Its moments follow from the function above:</p>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
-<span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector3</span>
-<span class="in">&gt;&gt;&gt; from engine.tier2_dynamics.units import KILOGRAM</span>
-<span class="in">&gt;&gt;&gt; from engine.tier6_rotation import closed_form_space</span>
-<span class="in">&gt;&gt;&gt; from engine.tier6_rotation.space import Ellipsoid, InertiaTensor</span>
-<span class="in">&gt;&gt;&gt; from engine.tier6_rotation.units import KILOGRAM_METRE_SQUARED, RADIAN_PER_SECOND</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from mathematics.vector import Vector3</span>
+<span class="in">&gt;&gt;&gt; from mathematics.units_dynamics import KILOGRAM</span>
+<span class="in">&gt;&gt;&gt; from physics.rotation import closed_form_space</span>
+<span class="in">&gt;&gt;&gt; from physics.rotation.space import Ellipsoid, InertiaTensor</span>
+<span class="in">&gt;&gt;&gt; from mathematics.units_rotation import KILOGRAM_METRE_SQUARED, RADIAN_PER_SECOND</span>
 <span class="in">&gt;&gt;&gt; racket = Ellipsoid(decimal("0.34", METRE), decimal("0.14", METRE), decimal("0.012", METRE))</span>
 <span class="in">&gt;&gt;&gt; racket.moments(decimal("0.3", KILOGRAM))</span>
 <span class="out">(Quantity(0.00118464, kg m^2, radius=1.3010426069826053e-18), Quantity(0.006944640000000002, kg m^2, radius=6.938893903907228e-18), Quantity(0.008112000000000001, kg m^2, radius=6.938893903907228e-18))</span>
@@ -469,7 +469,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§2</span>Poinsot's construction</h2>
   <p>Seen from the body, the tip of <var>L</var> is held on two surfaces at once. One is the sphere of constant size, <var>L</var><sub>1</sub>² + <var>L</var><sub>2</sub>² + <var>L</var><sub>3</sub>² = <var>L</var>². The other is the ellipsoid of constant energy, <var>L</var><sub>1</sub>²/<var>I</var><sub>1</sub> + <var>L</var><sub>2</sub>²/<var>I</var><sub>2</sub> + <var>L</var><sub>3</sub>²/<var>I</var><sub>3</sub> = 2<var>E</var>. The tip runs along the curve where the two meet, the polhode. Poinsot read this construction to the Académie des sciences in 1834. It shows the shape of the motion without solving the equations.</p>
   <p>Where the sphere cuts the ellipsoid decides the curve. With <var>L</var>²/(2<var>E</var>) between <var>I</var><sub>1</sub> and <var>I</var><sub>2</sub>, the polhode loops round the least axis. Between <var>I</var><sub>2</sub> and <var>I</var><sub>3</sub>, it loops round the greatest axis. At <var>I</var><sub>2</sub> exactly it is the separatrix, the polhode through the middle axis. The period of a loop is <var>T</var> = 4 <var>K</var>(<var>k</var>)/<var>p</var> <a class="aid" href="correctness.html#assumption-A6.20">A6.20</a>, and the calculator computes it from the moments and the spin:</p>
-  <figure class="code"><figcaption><span class="code-name">polhode_period</span><span class="code-where">engine/tier6_rotation/closed_form_space.py · lines 58–82</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/closed_form_space.py" data-first="58" data-last="82"><span class="ln" data-n="58"><span class="t-k">def</span> <span class="t-f">polhode_period</span>(tensor, omega):</span>
+  <figure class="code"><figcaption><span class="code-name">polhode_period</span><span class="code-where">physics/rotation/closed_form_space.py · lines 58–82</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/rotation/closed_form_space.py" data-first="58" data-last="82"><span class="ln" data-n="58"><span class="t-k">def</span> <span class="t-f">polhode_period</span>(tensor, omega):</span>
 <span class="ln" data-n="59">    <span class="t-d">"""The period of a free body's ω, read in its own frame (Landau and Lifshitz §37; A6.20).</span></span>
 <span class="ln" data-n="60"></span>
 <span class="ln" data-n="61"><span class="t-d">    T = 4 K(k) / p = 2π / (p M(1, k'))</span></span>
@@ -495,7 +495,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="81">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">"the spin may lie on the separatrix, where the period is infinite"</span>)</span>
 <span class="ln" data-n="82">    <span class="t-k">return</span> angles.PI * <span class="t-n">2.0</span> / (p * agm(Quantity(<span class="t-n">1.0</span>), k_prime))</span></code></pre></div></figure>
   <p>The bracket <var>M</var>(1, <var>k</var>′) is the arithmetic-geometric mean. Its two iterates enclose it at every step, so the period carries a proven range:</p>
-  <figure class="code"><figcaption><span class="code-name">agm</span><span class="code-where">engine/tier6_rotation/closed_form_space.py · lines 19–47</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/closed_form_space.py" data-first="19" data-last="47"><span class="ln" data-n="19"><span class="t-k">def</span> <span class="t-f">agm</span>(a, b):</span>
+  <figure class="code"><figcaption><span class="code-name">agm</span><span class="code-where">physics/rotation/closed_form_space.py · lines 19–47</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/rotation/closed_form_space.py" data-first="19" data-last="47"><span class="ln" data-n="19"><span class="t-k">def</span> <span class="t-f">agm</span>(a, b):</span>
 <span class="ln" data-n="20">    <span class="t-d">"""The arithmetic-geometric mean of two positive numbers, as a proven range (A6.20).</span></span>
 <span class="ln" data-n="21"></span>
 <span class="ln" data-n="22"><span class="t-d">    a ← (a + b) / 2,  b ← √(a b)</span></span>
@@ -550,7 +550,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p class="formula"><var>ε̈</var><sub>1</sub> = <var>Ω</var>² (<var>I</var><sub>2</sub> − <var>I</var><sub>1</sub>)(<var>I</var><sub>3</sub> − <var>I</var><sub>2</sub>) / (<var>I</var><sub>1</sub> <var>I</var><sub>3</sub>) <var>ε</var><sub>1</sub>.</p>
   <p>About the middle axis both brackets are positive, the factor of <var>ε</var><sub>1</sub> is positive, and the slip grows as <var>e</var><sup><var>λt</var></sup>. About the least or the greatest axis the same steps give a factor of the other sign, and the slip swings about zero: the small loops of §2. A slip about the middle axis grows at first as <var>e</var><sup><var>λt</var></sup>, with the growth rate <a class="aid" href="correctness.html#assumption-A6.20">A6.20</a></p>
   <p class="formula"><var>λ</var> = <var>Ω</var> √((<var>I</var><sub>2</sub> − <var>I</var><sub>1</sub>)(<var>I</var><sub>3</sub> − <var>I</var><sub>2</sub>) / (<var>I</var><sub>1</sub> <var>I</var><sub>3</sub>))</p>
-  <figure class="code"><figcaption><span class="code-name">growth_rate</span><span class="code-where">engine/tier6_rotation/closed_form_space.py · lines 85–91</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/closed_form_space.py" data-first="85" data-last="91"><span class="ln" data-n="85"><span class="t-k">def</span> <span class="t-f">growth_rate</span>(tensor, spin):</span>
+  <figure class="code"><figcaption><span class="code-name">growth_rate</span><span class="code-where">physics/rotation/closed_form_space.py · lines 85–91</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/rotation/closed_form_space.py" data-first="85" data-last="91"><span class="ln" data-n="85"><span class="t-k">def</span> <span class="t-f">growth_rate</span>(tensor, spin):</span>
 <span class="ln" data-n="86">    <span class="t-d">"""How fast a small disturbance of a spin about the intermediate axis grows (A6.20).</span></span>
 <span class="ln" data-n="87"></span>
 <span class="ln" data-n="88"><span class="t-d">    λ = Ω √((I₂ - I₁)(I₃ - I₂) / (I₁ I₃))</span></span>

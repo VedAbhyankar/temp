@@ -27,7 +27,7 @@
 <main>
 <section id="why">
   <h2><span class="sec">§1</span>Why the leapfrog is not enough</h2>
-  <p>Tier 5's velocity Verlet needs the force at the new place before the new velocity is known. The magnetic force <var>q</var> <var>v</var> × <var>B</var> depends on the velocity itself, so the half kick that uses it would need the very velocity it computes. Boris's step (1970) breaks the knot by splitting the electric kick from the magnetic turn: half a kick by <var>E</var>, a turn of <var>v</var> about <var>B</var> that is a rotation and nothing else, half a kick again. The turn changes no speed, since a rotation cannot, and that is what the force's lack of work asks (<a class="aid" href="correctness.html#assumption-A11.6">A11.6</a>). {{code:engine/tier11a_charge/lorentz.py:boris_velocity}}</p>
+  <p>Tier 5's velocity Verlet needs the force at the new place before the new velocity is known. The magnetic force <var>q</var> <var>v</var> × <var>B</var> depends on the velocity itself, so the half kick that uses it would need the very velocity it computes. Boris's step (1970) breaks the knot by splitting the electric kick from the magnetic turn: half a kick by <var>E</var>, a turn of <var>v</var> about <var>B</var> that is a rotation and nothing else, half a kick again. The turn changes no speed, since a rotation cannot, and that is what the force's lack of work asks (<a class="aid" href="correctness.html#assumption-A11.6">A11.6</a>). {{code:physics/electromagnetism/charge/lorentz.py:boris_velocity}}</p>
   <p>Write <var>t</var> = (<var>q</var> <var>B</var>/<var>m</var>)(d<var>t</var>/2) and <var>s</var> = 2 <var>t</var>/(1 + <var>t</var>²). The function adds the half kick, forms <var>v</var>′ = <var>v</var><sup>−</sup> + <var>v</var><sup>−</sup> × <var>t</var>, then <var>v</var><sup>+</sup> = <var>v</var><sup>−</sup> + <var>v</var>′ × <var>s</var>, then adds the half kick again.</p>
 </section>
 
@@ -38,10 +38,10 @@
   <p>With <var>t</var> = tan(<var>θ</var>/2) the two fractions are cos <var>θ</var> and sin <var>θ</var>, and the line is Rodrigues's rotation of <var>v</var><sup>−</sup> by <var>θ</var> about <var>t</var>. The speed is kept because cos² + sin² = 1, in exact arithmetic and to rounding in the engine's. A proton at 10⁶ m/s, turned at Ω d<var>t</var> = 0.5:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> from functools import reduce
->>> from engine.tier0_kinematics_scalar.quantity import *
->>> from engine.tier1_vectors.vector import Vector2
->>> from engine.tier11a_charge import lorentz
->>> from engine.tier11a_charge.units import ELEMENTARY_CHARGE, PROTON_MASS, TESLA, VOLT_PER_METRE
+>>> from mathematics.quantity import *
+>>> from mathematics.vector import Vector2
+>>> from physics.electromagnetism.charge import lorentz
+>>> from physics.electromagnetism.charge.units import ELEMENTARY_CHARGE, PROTON_MASS, TESLA, VOLT_PER_METRE
 >>> q, m, B = ELEMENTARY_CHARGE, PROTON_MASS, decimal("1", TESLA)
 >>> omega = q * B / m
 >>> omega
@@ -58,7 +58,7 @@
 
 <section id="angle">
   <h2><span class="sec">§3</span>The angle it turns</h2>
-  <p>The field turns the velocity by Ω d<var>t</var> in a step, Ω = <var>q</var> <var>B</var>/<var>m</var>. Boris turns it by 2 atan(Ω d<var>t</var>/2), because |<var>t</var>| = Ω d<var>t</var>/2 = tan(<var>θ</var>/2). The two differ at third order: 2 atan(<var>x</var>/2) = <var>x</var> − <var>x</var>³/12 + <var>x</var>⁵/80 − …, so the step turns the velocity short by <var>x</var>³/12 each time, <var>x</var> = Ω d<var>t</var>. {{code:engine/tier11a_charge/lorentz.py:boris_angle}} {{code:engine/tier11a_charge/lorentz.py:boris_phase_error}}</p>
+  <p>The field turns the velocity by Ω d<var>t</var> in a step, Ω = <var>q</var> <var>B</var>/<var>m</var>. Boris turns it by 2 atan(Ω d<var>t</var>/2), because |<var>t</var>| = Ω d<var>t</var>/2 = tan(<var>θ</var>/2). The two differ at third order: 2 atan(<var>x</var>/2) = <var>x</var> − <var>x</var>³/12 + <var>x</var>⁵/80 − …, so the step turns the velocity short by <var>x</var>³/12 each time, <var>x</var> = Ω d<var>t</var>. {{code:physics/electromagnetism/charge/lorentz.py:boris_angle}} {{code:physics/electromagnetism/charge/lorentz.py:boris_phase_error}}</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> lorentz.boris_angle(q, m, B, dt)
 >>> lorentz.boris_phase_error(omega * dt)
@@ -69,7 +69,7 @@
 
 <section id="orbit">
   <h2><span class="sec">§4</span>The orbit, in closed form</h2>
-  <p>In a uniform <var>B</var> with no <var>E</var> the velocity rotates by <var>φ</var> a step, so the velocity of step <var>j</var> is <var>v</var><sub>∥</sub> + <var>v</var><sub>⊥</sub> cos <var>jφ</var> + (<var>b</var> × <var>v</var><sub>⊥</sub>) sin <var>jφ</var>, and the place is the sum of the steps, each a d<var>t</var> times a velocity. The sums of cosines and sines of equally spaced angles are closed: <var>C</var><sub>n</sub> = sin(<var>nφ</var>/2) cos((<var>n</var> − 1)<var>φ</var>/2)/sin(<var>φ</var>/2), and <var>S</var><sub>n</sub> the same with the sine. The engine holds the sum as a function, so that any step of the orbit is known without taking the steps before it. {{code:engine/tier11a_charge/lorentz.py:boris_orbit}}</p>
+  <p>In a uniform <var>B</var> with no <var>E</var> the velocity rotates by <var>φ</var> a step, so the velocity of step <var>j</var> is <var>v</var><sub>∥</sub> + <var>v</var><sub>⊥</sub> cos <var>jφ</var> + (<var>b</var> × <var>v</var><sub>⊥</sub>) sin <var>jφ</var>, and the place is the sum of the steps, each a d<var>t</var> times a velocity. The sums of cosines and sines of equally spaced angles are closed: <var>C</var><sub>n</sub> = sin(<var>nφ</var>/2) cos((<var>n</var> − 1)<var>φ</var>/2)/sin(<var>φ</var>/2), and <var>S</var><sub>n</sub> the same with the sine. The engine holds the sum as a function, so that any step of the orbit is known without taking the steps before it. {{code:physics/electromagnetism/charge/lorentz.py:boris_orbit}}</p>
   <p>Thirteen steps taken one at a time, by <code>boris_step</code>, and the thirteenth place from the closed form:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> origin = Vector2(0.0 * METRE, 0.0 * METRE)
@@ -87,7 +87,7 @@
   <h2><span class="sec">§5</span>The two errors</h2>
   <p>Each step is a side of length d<var>t</var> |<var>v</var>| and the velocity turns by <var>θ</var> between sides, so the vertices lie on a regular polygon, and a regular polygon of side <var>a</var> and exterior angle <var>θ</var> has the circumradius <var>a</var>/(2 sin(<var>θ</var>/2)). With tan(<var>θ</var>/2) = <var>x</var>/2, sin(<var>θ</var>/2) = (<var>x</var>/2)/√(1 + (<var>x</var>/2)²), and the circle of the vertices has the radius</p>
   <p class="formula"><var>R</var> = (<var>v</var>/Ω) √(1 + (Ω d<var>t</var>/2)²).</p>
-  <p>The true circle has <var>v</var>/Ω. So the polygon's circle is larger by the factor √(1 + (<var>x</var>/2)²) = 1 + <var>x</var>²/8 − …: the first error. The second is the phase: the vertex of step <var>n</var> lies at the angle <var>nθ</var> about the polygon's centre, the true place at <var>nx</var>, and each turn of the polygon, 2π/<var>θ</var> steps, falls behind by 2π (<var>x</var> − <var>θ</var>)/<var>θ</var> ≈ π <var>x</var>²/6. {{code:engine/tier11a_charge/lorentz.py:boris_radius_factor}}</p>
+  <p>The true circle has <var>v</var>/Ω. So the polygon's circle is larger by the factor √(1 + (<var>x</var>/2)²) = 1 + <var>x</var>²/8 − …: the first error. The second is the phase: the vertex of step <var>n</var> lies at the angle <var>nθ</var> about the polygon's centre, the true place at <var>nx</var>, and each turn of the polygon, 2π/<var>θ</var> steps, falls behind by 2π (<var>x</var> − <var>θ</var>)/<var>θ</var> ≈ π <var>x</var>²/6. {{code:physics/electromagnetism/charge/lorentz.py:boris_radius_factor}}</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> lorentz.boris_radius_factor(decimal("0.1", DIMENSIONLESS)) - 1.0
 >>> lorentz.boris_radius_factor(decimal("0.01", DIMENSIONLESS)) - 1.0
@@ -109,7 +109,7 @@
   <h2><span class="sec">§6</span>How small a step</h2>
   <p>The rule of the engine is a step small enough that the integrator's error does not touch the result. The result asked of a charge in a magnetic field is its radius and its phase, so the step is chosen from the two errors, and their ratio to what the physics leaves out. A proton at 10⁶ m/s is slow: β = 0.00334, and Newton's mechanics leaves out a phase of 2π (1 − 1/γ) = 3.50 × 10⁻⁵ rad a turn, which relativity gives and Tier 13b will carry. The step of Ω d<var>t</var> = 0.01 falls 5.24 × 10⁻⁵ rad a turn behind, 1.5 times that, and Ω d<var>t</var> = 0.005 would fall 1.3 × 10⁻⁵ behind, below it. Where the lag is the answer the page asks, halve the step and read it again: it falls fourfold.</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from engine.tier5_gravitation.calculus import sqrt
+>>> from mathematics.calculus import sqrt
 >>> beta = decimal("1e6", METRE_PER_SECOND) / decimal("299792458", METRE_PER_SECOND)
 >>> beta
 >>> beta * beta / (1.0 + sqrt(1.0 - beta * beta))

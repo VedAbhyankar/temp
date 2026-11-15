@@ -3,8 +3,8 @@ angles, Galileo's horizontal projections on folio 116v, the stone from the mast 
 the shore and the deck, and the length of one displacement under three metrics.
 
 Each function returns one SVG element as text, for {{svg:ch03.NAME}}. Every motion is the
-engine's Tier 1 calculator (engine/tier1_vectors/closed_form.py) and every length its
-metric (engine/tier1_vectors/metric.py); folio 116v's figures are copied from the sources
+engine's Tier 1 calculator (physics/kinematics/vector_closed_form.py) and every length its
+metric (mathematics/metric.py); folio 116v's figures are copied from the sources
 named beside them.
 """
 
@@ -22,7 +22,7 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -30,10 +30,10 @@ from engine.tier0_kinematics_scalar.quantity import (
     SECOND,
     decimal,
 )
-from engine.tier1_vectors import closed_form
-from engine.tier1_vectors.angles import degrees, polar
-from engine.tier1_vectors.metric import CHEBYSHEV, EUCLIDEAN, MANHATTAN
-from engine.tier1_vectors.vector import Vector2
+from physics.kinematics import vector_closed_form as closed_form
+from mathematics.angles import degrees, polar
+from mathematics.metric import CHEBYSHEV, EUCLIDEAN, MANHATTAN
+from mathematics.vector import Vector2
 from simulation.data import Source, compare, scatter_estimated
 
 
@@ -305,8 +305,8 @@ def path_and_clock():
 
 def projectile_split(t_text):
     """The intrinsic split of the 45° launch at 20 m/s under the pull of PULL, at time t:
-    engine.tier1_vectors.curvilinear.intrinsic on its constant-acceleration path."""
-    from engine.tier1_vectors.curvilinear import constant_acceleration, intrinsic
+    physics.kinematics.curvilinear.intrinsic on its constant-acceleration path."""
+    from physics.kinematics.curvilinear import constant_acceleration, intrinsic
 
     path = constant_acceleration(metres(0, 0), launch("20", "45"), PULL)
     return intrinsic(path.state(decimal(t_text, SECOND)))
@@ -366,7 +366,7 @@ def surface_pull():
 
 def sine_of_degrees(text):
     """The sine of an angle given in degrees, as a quantity with its range (A1.8)."""
-    from engine.tier1_vectors.angles import sin
+    from mathematics.angles import sin
 
     return sin(degrees(decimal(text, DIMENSIONLESS)))
 

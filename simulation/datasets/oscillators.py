@@ -8,8 +8,8 @@ beside them. The Millennium Bridge's figures are Dallard et al.'s own, by page. 
 crowd of about 165 walkers is untraced and is left out (docs/sources/TO_READ.md).
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, Dimension
-from engine.tier2_dynamics.units import KILOGRAM
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Dimension
+from mathematics.units_dynamics import KILOGRAM
 from simulation.data import Dataset, Source, stated
 
 FREQUENCY = Dimension(time=-1)

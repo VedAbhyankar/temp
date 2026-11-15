@@ -11,16 +11,10 @@ angular momentum and lets energy change; in Euclidean space both keep both.
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    METRE_PER_SECOND_SQUARED,
-    SECOND,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation import gravity
+from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation import gravity
 from registry_checks import missing_tests, uncited_enforcers
 from simulation import readings
 from simulation.assumptions import TIER5_ENVIRONMENT_ASSUMPTIONS
@@ -271,9 +265,9 @@ def test_the_world_takes_the_planets_g_m_and_a_named_force_as_its_inputs():
     # Earth's G M (6 parts in a billion at 3 sigma) and a push measured to 2 %, and
     # takes the World's stand-in for each: G M doubled doubles the pull. Stepped, the
     # World seeds both and carries their ranges into the ball's.
-    from engine.tier2_dynamics.units import NEWTON
-    from engine.tier0_kinematics_scalar.quantity import Quantity
-    from engine.tier5_gravitation.units import EARTH_GM
+    from mathematics.units_dynamics import NEWTON
+    from mathematics.quantity import Quantity
+    from physics.gravitation.units import EARTH_GM
 
     scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
     scene.set_integrator("velocity verlet")

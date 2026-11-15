@@ -4,21 +4,15 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND_SQUARED,
-    Quantity,
-    agrees,
-    decimal,
-)
-from engine.tier1_vectors import angles
-from engine.tier1_vectors.metric import EUCLIDEAN
-from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier5_gravitation import calculus
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, G
-from engine.tier11a_charge import closed_form, coulomb, electrostatics
-from engine.tier11a_charge.units import (
+from mathematics.quantity import METRE, METRE_PER_SECOND_SQUARED, Quantity, agrees, decimal
+from mathematics import angles
+from mathematics.metric import EUCLIDEAN
+from mathematics.vector import Vector2, Vector3
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics import calculus
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, G
+from physics.electromagnetism.charge import closed_form, coulomb, electrostatics
+from physics.electromagnetism.charge.units import (
     COULOMB,
     COULOMB_CONSTANT,
     ELEMENTARY_CHARGE,
@@ -125,8 +119,8 @@ def test_in_a_universe_where_like_charges_attract_the_pith_balls_hang_together()
 
 
 def test_the_constants_are_written_once_so_that_epsilon0_mu0_c_squared_is_one():
-    from engine.tier1_vectors.angles import PI
-    from engine.tier11a_charge.units import EPSILON0, MU0, SPEED_OF_LIGHT
+    from mathematics.angles import PI
+    from physics.electromagnetism.charge.units import EPSILON0, MU0, SPEED_OF_LIGHT
 
     assert agrees(EPSILON0 * MU0 * SPEED_OF_LIGHT * SPEED_OF_LIGHT, Quantity(1.0))
     assert agrees(COULOMB_CONSTANT * 4.0 * PI * EPSILON0, Quantity(1.0))
@@ -136,7 +130,7 @@ def test_the_constants_are_written_once_so_that_epsilon0_mu0_c_squared_is_one():
     # three standard uncertainties (pi to a float, whose 1.2e-16 relative error is far inside)
     from fractions import Fraction
 
-    from engine.tier0_kinematics_scalar.records import CODATA_2022
+    from physics.kinematics.records import CODATA_2022
 
     mu0 = CODATA_2022["magnetic constant"]
     c_squared = Fraction(299792458) ** 2 / (4 * Fraction(math.pi))
@@ -148,7 +142,7 @@ def test_the_constants_are_written_once_so_that_epsilon0_mu0_c_squared_is_one():
 def test_an_environment_reads_gravitation_and_charge_apart_each_in_its_own_unit():
     # Tier 5's re-opening: two 1 kg bodies of 1 uC, 1 m apart, in gravitation and the
     # electric interaction; the field at a third place is read kind by kind.
-    from engine.tier5_gravitation.fields import Environment, Gravitation
+    from physics.gravitation.fields import Environment, Gravitation
 
     made = Environment()
     made.add("gravitation", Gravitation(), {0, 1})

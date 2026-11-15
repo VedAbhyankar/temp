@@ -8,7 +8,7 @@ as a statement, its least count the printed unit, 1 K (A0.40).
 
 from pathlib import Path
 
-from engine.tier0_kinematics_scalar.quantity import Dimension
+from mathematics.quantity import Dimension
 from simulation.data import Dataset, Source, stated
 
 KELVIN = Dimension(temperature=1)

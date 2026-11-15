@@ -10,7 +10,7 @@ three axes, a critical value of Binder's cumulant) are numerical results with th
 uncertainties: measurements of the model by computation, labelled so.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS
+from mathematics.quantity import DIMENSIONLESS
 from simulation.data import Dataset, Source, measured
 
 TARONI = Source(

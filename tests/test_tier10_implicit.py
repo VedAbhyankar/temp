@@ -20,9 +20,9 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, Quantity
-from engine.tier10_analytical import integrators, krawczyk
-from engine.tier10_analytical.coordinates import State
+from mathematics.quantity import SECOND, Quantity
+from physics.analytical import integrators, krawczyk
+from physics.analytical.coordinates import State
 
 from test_tier10_lagrangian import double_pendulum
 

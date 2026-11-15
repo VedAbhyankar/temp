@@ -9,11 +9,12 @@ pale to deep that reads on white.
 import html
 import math
 
-from engine.tier0_kinematics_scalar.quantity import METRE, IndeterminateError, decimal
-from engine.tier1_vectors.metric import EUCLIDEAN, MANHATTAN
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation import fields
+from mathematics.quantity import METRE, IndeterminateError, decimal
+from mathematics.metric import EUCLIDEAN, MANHATTAN
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation import fields
+from simulation import world as world_module
 
 # a scale from pale to deep, for sizes: light blue-grey to deep navy (reads on white)
 _SCALE = ((0.80, 0.86, 0.92), (0.45, 0.62, 0.82), (0.18, 0.38, 0.70), (0.07, 0.15, 0.38))
@@ -219,9 +220,9 @@ _SCENES = (
 def _flight(height, speed, angle, step, planet):
     """One flight, forward Euler at `step`, in the Earth's real pull or in a uniform
     field of its pull at the ground, until the uniform run lands: the scene, the body."""
-    from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE_PER_SECOND, SECOND
-    from engine.tier1_vectors import angles
-    from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
+    from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, SECOND
+    from mathematics import angles
+    from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
     from simulation.scene import Scene
 
     scene = Scene(step_size=decimal(step, SECOND), axes=2)
@@ -423,11 +424,11 @@ def _powers_of_ten(low, high, every=1):
 
 def sine_series_terms():
     """The size of each term of sin x's series, x - x^3/3! + x^5/5! - ..., at three
-    angles, worked in the engine's arithmetic as engine/tier1_vectors/angles.py's
+    angles, worked in the engine's arithmetic as mathematics/angles.py's
     _series works them (each term the last times -x^2 / ((n+1)(n+2))), up to the first
     term below 1e-20, the one left out, whose size bounds the rest (A1.8)."""
-    from engine.tier0_kinematics_scalar.quantity import Quantity
-    from engine.tier1_vectors import angles
+    from mathematics.quantity import Quantity
+    from mathematics import angles
 
     frame = _Frame(70, 24, 470, 250, (0, 55), (1e-22, 1e4), ylog=True)
     parts = [frame.axes([(n, str(n)) for n in range(0, 56, 5)], _powers_of_ten(-22, 4, 2),
@@ -463,8 +464,8 @@ def sine_series_terms():
 def sine_radius():
     """The radius of the engine's sin x and cos x for x from 0 to 8 rad (A1.8): the
     rounding of the series, which grows with its largest term, about e^x / sqrt(2 pi x)."""
-    from engine.tier0_kinematics_scalar.quantity import Quantity
-    from engine.tier1_vectors import angles
+    from mathematics.quantity import Quantity
+    from mathematics import angles
 
     frame = _Frame(70, 24, 470, 230, (0, 8), (1e-17, 1e-11), ylog=True)
     parts = [frame.axes([(n, str(n)) for n in range(0, 9)], _powers_of_ten(-17, -11),
@@ -483,8 +484,8 @@ def unit_circles():
     direction (cos t, sin t), from the engine's own cos and sin, scaled to length one by
     the metric's direction(). The marks are the walk (3, 4) m scaled so: (0.6, 0.8) by
     Pythagoras, (3/7, 4/7) by the taxicab, (0.75, 1) by the largest component."""
-    from engine.tier1_vectors import angles
-    from engine.tier1_vectors.metric import CHEBYSHEV
+    from mathematics import angles
+    from mathematics.metric import CHEBYSHEV
 
     size = 340
     frame = _Frame(40, 20, size - 60, size - 60, (-1.25, 1.25), (-1.25, 1.25))
@@ -518,8 +519,8 @@ def unit_circles():
 def _pushed_cart():
     """A 20 kg cart pushed by 200 N along x for 2 s, then coasting to 3 s, stepped every
     10 ms: the scene the Tier 2 guide runs."""
-    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, SECOND
-    from engine.tier2_dynamics.units import NEWTON
+    from mathematics.quantity import METRE_PER_SECOND, SECOND
+    from mathematics.units_dynamics import NEWTON
     from simulation.scene import Scene
 
     scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
@@ -615,8 +616,8 @@ def cut_shot():
     identical ball at rest, whose centre lies 0.057 m away along (0.6, 0.8). The
     velocities after are tier4_momentum.collisions.elastic's: each ball's change lies
     along the line of centres, and the two leave at right angles (A4.5, A4.6)."""
-    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND
-    from engine.tier4_momentum import collisions
+    from mathematics.quantity import METRE_PER_SECOND
+    from physics.momentum import collisions
 
     mass = decimal("0.17", KILOGRAM)
     cue, struck = Vector2(0.0 * METRE, 0.0 * METRE), Vector2(decimal("0.0342", METRE),
@@ -714,10 +715,10 @@ def cross_area():
 def _asteroid(shape, sources, speed):
     """Tier 5's asteroid as a rigid body: 2e9 kg, 10 000 km from a 6e24 kg planet, on
     a circular orbit, lying at 45 degrees to the line to the planet and not turning."""
-    from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE_PER_SECOND
-    from engine.tier1_vectors.angles import degrees
-    from engine.tier6_rotation import turning
-    from engine.tier6_rotation.body import RigidBody
+    from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND
+    from mathematics.angles import degrees
+    from physics.rotation import turning
+    from physics.rotation.body import RigidBody
 
     body = RigidBody(Vector2(decimal("1e7", METRE), 0.0 * METRE),
                      Vector2(0.0 * METRE_PER_SECOND, speed), decimal("2e9", KILOGRAM), shape,
@@ -730,9 +731,9 @@ def asteroid_spin():
     tier6_rotation/turning.py's Tumbling), with the range the half-step estimate
     declares (A6.8): the planet pulls its near lump harder than its far one, and turns it
     clockwise, toward the line between them (A6.6)."""
-    from engine.tier0_kinematics_scalar.quantity import SECOND
-    from engine.tier5_gravitation import gravity
-    from engine.tier6_rotation import shapes
+    from mathematics.quantity import SECOND
+    from physics.gravitation import gravity
+    from physics.rotation import shapes
 
     planet, centre = decimal("6e24", KILOGRAM), Vector2(0.0 * METRE, 0.0 * METRE)
     speed = gravity.circular_speed(planet, decimal("1e7", METRE))
@@ -767,10 +768,10 @@ def asteroid_spin():
 def _tier7_box(height):
     """The guide's 0.4 m by 0.2 m box tilted 30 degrees, its centre `height` m up, and a
     floor 4 m wide with its top at y = 0: their outlines, worked by the engine (A7.1)."""
-    from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS
-    from engine.tier1_vectors import angles
-    from engine.tier6_rotation import shapes
-    from engine.tier7_collision import outline
+    from mathematics.quantity import DIMENSIONLESS
+    from mathematics import angles
+    from physics.rotation import shapes
+    from physics.collision import outline
 
     tilt = angles.degrees(decimal("30", DIMENSIONLESS))
     box = outline.outline(shapes.Box(decimal("0.4", METRE), decimal("0.2", METRE)),
@@ -785,7 +786,7 @@ def separating_axes():
     shadow on two axes: the floor's top normal (0, 1), where a gap shows, so a line
     separates them (A7.3); and the box's own face normal at 30 degrees, where the shadows
     overlap. The separations are the engine's narrow.separations."""
-    from engine.tier7_collision import narrow
+    from physics.collision import narrow
 
     box, floor = _tier7_box("0.2366")
     gaps = narrow.separations(floor, box)
@@ -883,10 +884,10 @@ def _circling(steps_per_orbit, exact_inputs=False):
     exact and the speed and the step 2.5 m/s and 0.125 s, so that nothing is seeded.
     Returns the World, the body, the step, and (G M, v0, h), each a float with its
     radius, for a 50-digit run to start from."""
-    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, SECOND, Quantity
-    from engine.tier2_dynamics.particle import Particle
-    from engine.tier5_gravitation import gravity, integrators
-    from engine.tier5_gravitation.units import G
+    from mathematics.quantity import METRE_PER_SECOND, SECOND, Quantity
+    from physics.dynamics.particle import Particle
+    from physics.gravitation import gravity, laws as integrators
+    from physics.gravitation.units import G
 
     mass, origin = decimal("1e12", KILOGRAM), Vector2(0.0 * METRE, 0.0 * METRE)
     if exact_inputs:
@@ -904,7 +905,7 @@ def _circling(steps_per_orbit, exact_inputs=False):
         constant = G
     moon = Particle(x=Vector2(decimal("10", METRE), 0.0 * METRE),
                     v=Vector2(0.0 * METRE_PER_SECOND, speed), mass=decimal("1", KILOGRAM))  # fmt: skip
-    world = integrators.World([moon], law, "velocity verlet")
+    world = world_module.World([moon], law, "velocity verlet")
     inputs = ((constant.value * mass.value, constant.radius * mass.value),
               (speed.value, speed.radius), (dt.value, dt.radius))  # fmt: skip
     return world, moon, dt, inputs
@@ -945,7 +946,7 @@ def world_wrapping():
     deviations turns by 2 pi / 16 each step. Boxed square to the axes after every step,
     its half-width grows by cos t + sin t a step; carried as a parallelepiped whose
     columns turn with it, it stays the turned square."""
-    from engine.tier5_gravitation.enclosure import Enclosure
+    from mathematics.enclosure import Enclosure
 
     turn = 2.0 * math.pi / 16
     c, s = math.cos(turn), math.sin(turn)
@@ -1034,7 +1035,7 @@ def world_rest_growth():
     Q and the rest R, the larger of x and y, after every step (A5.23 to A5.25); R twice,
     with the slopes' spread taken over the whole box (the method before the Hessian) and
     as the World takes it now, by the Hessian where the spread leads (A5.24)."""
-    from engine.tier5_gravitation import sensitivity
+    from mathematics import sensitivity
 
     def run(loose):
         original = sensitivity._Pull.spread
@@ -1107,12 +1108,8 @@ def world_rounding():
 def _boris_inputs(omega_dt):
     """A proton at 10^6 m/s across 1 T in a plane, stepped at Omega dt = omega_dt: the charge,
     the mass, B, the first velocity, the step, the exact radius and Omega, as Quantities."""
-    from engine.tier0_kinematics_scalar.quantity import (
-        DIMENSIONLESS,
-        METRE_PER_SECOND,
-        Quantity,
-    )
-    from engine.tier11a_charge.units import ELEMENTARY_CHARGE, PROTON_MASS, TESLA
+    from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, Quantity
+    from physics.electromagnetism.charge.units import ELEMENTARY_CHARGE, PROTON_MASS, TESLA
 
     q, m, b = ELEMENTARY_CHARGE, PROTON_MASS, decimal("1", TESLA)
     speed = decimal("1e6", METRE_PER_SECOND)
@@ -1126,7 +1123,7 @@ def boris_polygon():
     on the circle the vertices share, beside the true circle and the true places at the same
     times. The polygon's circle is larger by sqrt(1 + (Omega dt/2)^2) and its vertices fall
     behind the true places by Omega dt - 2 atan(Omega dt/2) a step (A11.12)."""
-    from engine.tier11a_charge import lorentz
+    from physics.electromagnetism.charge import lorentz
 
     q, m, b, v, dt, radius, omega = _boris_inputs(0.5)
     r = radius.value
@@ -1195,8 +1192,8 @@ def _circumcentre(a, b, c):
 def boris_errors():
     """The two errors against Omega dt on log axes: the polygon's radius too large, and the
     phase it falls behind in a turn. Both fall as (Omega dt)^2: halve the step, a quarter."""
-    from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
-    from engine.tier11a_charge import lorentz
+    from mathematics.quantity import DIMENSIONLESS, Quantity
+    from physics.electromagnetism.charge import lorentz
 
     steps = [10.0 ** (-2.0 + 0.1 * k) for k in range(0, 17)]  # 0.01 to 0.316
     radius, phase = [], []

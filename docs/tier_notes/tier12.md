@@ -1002,33 +1002,33 @@ Maxwell and Boltzmann's distribution is Newton's mechanics read statistically, a
 
 | Concept | Code |
 |---|---|
-| a gas of hard discs or spheres, stepped event by event | `engine/tier12_thermodynamics/gas.py`: `Disc`, `HardDiscGas`; `meeting.py`, `heap.py`, `cells.py`, `walls.py` |
-| temperature and pressure | `engine/tier12_thermodynamics/diagnostics.py`: `temperature`, `pressure`, `virial_pressure`; `HardDiscGas.pressure`, `volume` |
+| a gas of hard discs or spheres, stepped event by event | `physics/thermodynamics/gas.py`: `Disc`, `HardDiscGas`; `meeting.py`, `heap.py`, `cells.py`, `walls.py` |
+| temperature and pressure | `physics/thermodynamics/diagnostics.py`: `temperature`, `pressure`, `virial_pressure`; `HardDiscGas.pressure`, `volume` |
 | the spread of speeds and the chi-squared test | `distributions.py`: `maxwell_boltzmann`, `shell_marginal`, `effusion`, `effusion_density`, `knudsen`, `speed_test`; `statistics.py` |
 | a gas in the scene, its readings | `simulation/gases.py`: `Scene.add_gas`, `set_gas_hole`, `reverse_gas`; `simulation/gas_readings.py` |
 | Boyle's table | `simulation/datasets/thermal.py`: `THERMAL` |
-| a quasi-static leg | `engine/tier12_thermodynamics/cycles.py`: `isothermal`, `adiabatic`, `isochoric`, `isobaric` |
+| a quasi-static leg | `physics/thermodynamics/cycles.py`: `isothermal`, `adiabatic`, `isochoric`, `isobaric` |
 | a cycle, its efficiency | `cycles.Cycle`, `carnot`, `otto`, `stirling`, `diesel`, `carnot_efficiency`, `curzon_ahlborn` |
-| molecules and a piston | `engine/tier12_thermodynamics/piston.py`: `PistonGas` |
+| molecules and a piston | `physics/thermodynamics/piston.py`: `PistonGas` |
 | an engine in the scene | `simulation/engines.py`: `Scene.add_heat_engine` |
 | its readings | `simulation/system_readings.py`: `heat_engine`, `velocity_histogram` |
 | the plants | `simulation/datasets/engines.py`: `ENGINES` |
-| $\Omega(N, q)$, $S = k \ln$ W, 1/T = dS/dU | `engine/tier12_thermodynamics/counting.py`: `einstein_multiplicity`, `pair_table`, `solid_temperature` |
+| $\Omega(N, q)$, $S = k \ln$ W, 1/T = dS/dU | `physics/thermodynamics/counting.py`: `einstein_multiplicity`, `pair_table`, `solid_temperature` |
 | hops, urns, a ring | `counting.EinsteinPair`, `Urns`, `KacRing`, `mean_recurrence`, `kac_prediction` |
 | counted systems in the scene | `simulation/counted.py`: `add_einstein_solids`, `add_urns`, `add_kac_ring`, `reverse_ring` |
-| van der Waals, Maxwell's line | `engine/tier12_thermodynamics/van_der_waals.py`: `pressure`, `spinodal`, `coexistence`, `liquid_share`, `constants` |
+| van der Waals, Maxwell's line | `physics/thermodynamics/van_der_waals.py`: `pressure`, `spinodal`, `coexistence`, `liquid_share`, `constants` |
 | a fluid in the scene | `simulation/fluids.py`: `add_van_der_waals`; `system_readings.fluid` |
 | carbon dioxide | `simulation/datasets/carbon_dioxide.py`: `CARBON_DIOXIDE` |
 | Szilard's engine, Landauer's erasure | `simulation/demon.py`: `add_szilard_engine`; `system_readings.szilard` |
-| Brownian grains: drag, Einstein's relation, the walk, the rings | `engine/tier12_thermodynamics/brownian.py`: `drag_coefficient`, `diffusion_constant`, `check_walk`, `normal_pair`, `ring_shares`, `shape_test`, `avogadro` |
+| Brownian grains: drag, Einstein's relation, the walk, the rings | `physics/thermodynamics/brownian.py`: `drag_coefficient`, `diffusion_constant`, `check_walk`, `normal_pair`, `ring_shares`, `shape_test`, `avogadro` |
 | grains in the scene, their readings | `simulation/brownian.py`: `Scene.add_brownian_grains`; `system_readings.grains` |
 | Perrin's measurements | `simulation/datasets/brownian.py`: `BROWNIAN` |
-| $\eta$, $\kappa$, D of hard bodies | `engine/tier12_thermodynamics/transport.py`: `viscosity`, `conductivity`, `self_diffusion`, `model_error`, `line_fit` |
+| $\eta$, $\kappa$, D of hard bodies | `physics/thermodynamics/transport.py`: `viscosity`, `conductivity`, `self_diffusion`, `model_error`, `line_fit` |
 | a hot wall and a cold one, the flux and the gradient | `Scene.set_gas_wall`; `HardDiscGas.wall_heat`; `simulation/transport_readings.py`: `conduction` |
 | Maxwell's viscosity of air | `simulation/datasets/transport.py`: `TRANSPORT` |
-| S(0), the count in part of a box | `engine/tier12_thermodynamics/fluctuations.py`: `structure_factor`, `part_variance`; `gas_readings.half_count` |
+| S(0), the count in part of a box | `physics/thermodynamics/fluctuations.py`: `structure_factor`, `part_variance`; `gas_readings.half_count` |
 | universes bent: molecules that never meet, free erasure, grains unkicked | `simulation/thermal_bends.py`: A12.3, A12.83, A12.90 |
-| a piston, its work and the adiabat of hard bodies | `engine/tier12_thermodynamics/moving_wall.py`: `MovingWall`; `equations_of_state.py`: `adiabat_temperature`, `adiabat_in_box`, `hard_body_entropy_change`; `Scene.set_gas_piston` |
+| a piston, its work and the adiabat of hard bodies | `physics/thermodynamics/moving_wall.py`: `MovingWall`; `equations_of_state.py`: `adiabat_temperature`, `adiabat_in_box`, `hard_body_entropy_change`; `Scene.set_gas_piston` |
 | sound and a front driven by a piston | `equations_of_state.py`: `sound_speed`, `shock_speed`, `piston_front`; `simulation/piston_readings.py`: `piston`, `sound` |
 | Newton's and Laplace's sound against measurement | `simulation/datasets/sound_history.py`: `SOUND_HISTORY`; `simulation/datasets/sound.py`: `ARGON_SOUND`; `simulation/presets/tier12_piston.py` |
 | electrons faster than light, the trigger | `gas_readings.faster_than_light`; `tests/test_tier12_hot_electron_gas.py` |

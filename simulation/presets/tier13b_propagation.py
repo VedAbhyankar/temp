@@ -6,16 +6,10 @@ a rigid rod that moves at once. Each build function calls the Scene's public met
 nothing else.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    METRE_PER_SECOND_SQUARED,
-    SECOND,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier5_gravitation.units import EARTH_GM, G
+from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.gravitation.units import EARTH_GM, G
 from simulation.datasets import find
 from simulation.datasets.third_law import ASTRONOMICAL_UNIT, GM_SUN
 from simulation.presets.preset import Preset

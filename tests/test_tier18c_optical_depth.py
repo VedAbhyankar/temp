@@ -10,14 +10,14 @@ import math
 
 import pytest
 
-from engine.tier18c_recombination.optical_depth import (
+from physics.cosmology.recombination.optical_depth import (
     cosmic_time,
     hubble_rate,
     last_scattering_range,
     optical_depth,
     redshift_tau_one,
 )
-from engine.tier18c_recombination.recombination import OMEGA_B_H2, T0_FIRAS, Y_P
+from physics.cosmology.recombination.recombination import OMEGA_B_H2, T0_FIRAS, Y_P
 
 GYR = 3.15576e16  # s
 
@@ -55,7 +55,7 @@ def test_a18_6_refuses_a_bracket_without_tau_one_and_an_open_lambda():
 
 
 def test_tau_falls_as_h0_and_omega_m_rise_so_two_corners_bound_the_range():  # A18.6
-    from engine.tier18c_recombination.optical_depth import H0_KM_PER_S_PER_MPC, OMEGA_M
+    from physics.cosmology.recombination.optical_depth import H0_KM_PER_S_PER_MPC, OMEGA_M
 
     z = 1291.0
     centre = optical_depth(z)

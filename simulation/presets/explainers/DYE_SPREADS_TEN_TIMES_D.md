@@ -29,7 +29,7 @@ Ten times D brings the same drop to its spreading in a tenth of the time, and th
 ### Build it yourself
 
 ```python
-from engine.tier0_kinematics_scalar.quantity import SECOND, decimal
+from mathematics.quantity import SECOND, decimal
 from simulation.presets.tier13a_diffusion import drop, DX, GRID_STEP
 from simulation.grid_field import SQUARE_METRE_PER_SECOND
 

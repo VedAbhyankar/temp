@@ -4,10 +4,10 @@ import math
 
 import pytest
 
-from engine.tier19_stars.eddington import eddington_luminosity, electron_scattering_opacity
-from engine.tier5_gravitation.units import G
-from engine.tier19_stars.eddington import OPACITY_FORM_SHARE
-from engine.tier19_stars.units import SOLAR_INITIAL_HYDROGEN, SOLAR_LUMINOSITY, SOLAR_MASS
+from physics.stars.eddington import eddington_luminosity, electron_scattering_opacity
+from physics.gravitation.units import G
+from physics.stars.eddington import OPACITY_FORM_SHARE
+from physics.stars.units import SOLAR_INITIAL_HYDROGEN, SOLAR_LUMINOSITY, SOLAR_MASS
 
 SOLAR_HYDROGEN_FRACTION = SOLAR_INITIAL_HYDROGEN  # X_init = 0.7077, the standard model's zero-age Sun
 

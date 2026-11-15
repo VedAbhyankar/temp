@@ -6,12 +6,12 @@ explainer can show the very same code.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, decimal
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier12_thermodynamics import distributions, kinetic
-from engine.tier12_thermodynamics import equations_of_state as states
-from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from mathematics.vector import Vector
+from mathematics.units_dynamics import KILOGRAM
+from physics.thermodynamics import distributions, kinetic
+from physics.thermodynamics import equations_of_state as states
+from physics.thermodynamics.units import BOLTZMANN, KELVIN
 from simulation.datasets.miller_kusch import point
 from simulation.datasets.thermal import BOYLE_ROWS, boyle_row
 from simulation.presets.preset import Preset

@@ -2,7 +2,7 @@
 
 Part of `docs/plans/tiers_8_to_13.md`, whose section 7.1 bounds Newtonian mechanics as relativity's limit and whose
 section 8 lists what relativity changes across the codebase; this file carries both down to files, functions and
-commits. Package `engine/tier13b_relativity/`. Written on 2026-10-06 from the draft of the same day, in the form of the
+commits. Package `physics/relativity/special/`. Written on 2026-10-06 from the draft of the same day, in the form of the
 finished Tier 8 plan (`docs/plans/tier8.md` on `wip/plan-tier8`), against the code on `wip/plans-tiers-8-13` (Tiers 0
 to 7; the Scene's one clock in `simulation/scene.py`, A0.22) and the plans of the tiers 13b stands on: Tier 8 (the
 arithmetic-geometric mean), Tier 9 (`exp` and `log` with proven ranges, the chain of masses), Tier 10
@@ -421,7 +421,7 @@ zero or positive.
 
 Two code-level facts decide where the product lives (question Q2):
 
-- `Metric` in `engine/tier1_vectors/metric.py` holds norms. Its `length` returns a size at least zero and its
+- `Metric` in `mathematics/metric.py` holds norms. Its `length` returns a size at least zero and its
   `direction` divides by that size, and Tier 5's force formulation calls `metric.direction`. The Minkowski square of a
   lightlike separation is zero for two distinct events, and that of a timelike one is negative: no `Metric` can hold
   it, and a scene that chose it as its metric of space would divide by zero in its first force. The overview's
@@ -619,7 +619,7 @@ an order of magnitude and no proof.
 
 ## Engine additions
 
-`engine/tier13b_relativity/`, on the `math` module alone, importing nothing from a later tier. It uses Tier 1's
+`physics/relativity/special/`, on the `math` module alone, importing nothing from a later tier. It uses Tier 1's
 `Vector`, Tier 9's `exp` and `log`, 11a's units and charges, and 11c's `retarded.Trajectory` and `retarded_time`. Its
 names may use every word up to Tier 13's (`minkowski`, `lorentz`, `relativistic`); the architecture test gains a row
 reserving spacetime's own words (commit 5).
@@ -657,29 +657,29 @@ reserving spacetime's own words (commit 5).
 
 | File, class or function | Assumption | Now | In a relativistic scene | Commit |
 |---|---|---|---|---|
-| `engine/tier0_kinematics_scalar/particle.py`, `Particle1D` | A0.1 (spec A4), A0.17 | a particle keeps no clock; one time for everything | unchanged code; A0.1 reads "one clock per frame; a body's own time is 13b's proper time", its lag bounded by `limits.clock_bound` | `tier0: one clock per frame, and a proper time for each body` |
+| `physics/kinematics/line_particle.py`, `Particle1D` | A0.1 (spec A4), A0.17 | a particle keeps no clock; one time for everything | unchanged code; A0.1 reads "one clock per frame; a body's own time is 13b's proper time", its lag bounded by `limits.clock_bound` | `tier0: one clock per frame, and a proper time for each body` |
 | `simulation/scene.py`, `Scene.time`, `Scene.step` | A0.22 | the scene's one clock; every body steps dt | the coordinate time of the scene's frame (A13.20); `Scene.proper_time(id)`; each body's τ advanced and recorded; the pusher chosen per body | `tier0: the Scene's clock is its frame's, and each body keeps its own` |
 | `simulation/scene.py`, `Occurrence`, `_Tracker`, `watch_*` | A0.27, A0.28, A0.30, A0.38 | an event is a moment with a proven window; events pair in order | an event is a point (t, x) with its window (A13.21); `watch_proper_time`; order across frames (A13.22) | `tier0: the Scene's events are points of spacetime` |
 | `simulation/scene.py`, `Phase`, `Spin` | A0.32 | Tier 8 makes a stretch any closed form with `state(t)` | 13b's `SteadyMotion`, `ConstantForce`, `Helix` and `CrossedFields` join, each with `proper_time(t)` | 13b's own commit 16, on Tier 8's re-opening |
 | `simulation/data.py`, `measured`, `compare` | A0.40 | a figure with a standard uncertainty | `limit(label, bound, dimension, source)`, verdicts "allowed" and "excluded" (question Q7) | `tier0: a measurement may be an upper limit` |
-| `engine/tier1_vectors/vector.py`, `Vector` | A1.1, A1.11 | each operation returns a `Vector` | each operation returns `type(self)`, so a `FourVector` stays one | `tier1: a vector's operations keep its kind` |
-| `engine/tier1_vectors/metric.py`, `Metric` | A1.3 (spec A3) | norms of space, Euclidean by default | unchanged code; A1.3 and the docstring: the metric measures space within one frame, and spacetime's interval is 13b's | `tier1: the metric measures space; spacetime's interval is Tier 13b's` |
-| `engine/tier1_vectors/closed_form.py`, `relative_velocity` | A1.13 | Galilean, with no limit on size | kept; A1.13 reads "the limit of Lorentz's composition, its error bounded by `limits.galilean_addition_bound`" | `tier1: velocities add as the limit of Lorentz's composition` |
-| `engine/tier2_dynamics/particle.py`, `Particle` | A2.1 (spec A9) | mass is conserved | kept in Newtonian scenes; in relativistic ones each body's rest mass is invariant and a composite's includes its internal energy (A13.8) | `tier2: mass is kept in Newtonian scenes` |
+| `mathematics/vector.py`, `Vector` | A1.1, A1.11 | each operation returns a `Vector` | each operation returns `type(self)`, so a `FourVector` stays one | `tier1: a vector's operations keep its kind` |
+| `mathematics/metric.py`, `Metric` | A1.3 (spec A3) | norms of space, Euclidean by default | unchanged code; A1.3 and the docstring: the metric measures space within one frame, and spacetime's interval is 13b's | `tier1: the metric measures space; spacetime's interval is Tier 13b's` |
+| `physics/kinematics/vector_closed_form.py`, `relative_velocity` | A1.13 | Galilean, with no limit on size | kept; A1.13 reads "the limit of Lorentz's composition, its error bounded by `limits.galilean_addition_bound`" | `tier1: velocities add as the limit of Lorentz's composition` |
+| `physics/dynamics/particle.py`, `Particle` | A2.1 (spec A9) | mass is conserved | kept in Newtonian scenes; in relativistic ones each body's rest mass is invariant and a composite's includes its internal energy (A13.8) | `tier2: mass is kept in Newtonian scenes` |
 | the same | A2.3 | F = m a | the limit of F = dp/dt, within `limits.newtonian_bound` | `tier2: F = m a as the limit of F = dp/dt` |
 | `simulation/scene.py`, the push pairs | A2.15 | equal and opposite at once, at two places | flagged as action at a distance (A13.15) | `tier2: a push between two bodies acts at a distance, flagged in a relativistic scene` |
-| `engine/tier3_energy/energy.py`, `kinetic_energy` | A3.3 | ½ m v · v | the limit of (γ − 1) m c², within `limits.kinetic_energy_bound` | `tier3: kinetic energy as the limit of (γ − 1) m c²` |
+| `physics/energy/energy.py`, `kinetic_energy` | A3.3 | ½ m v · v | the limit of (γ − 1) m c², within `limits.kinetic_energy_bound` | `tier3: kinetic energy as the limit of (γ − 1) m c²` |
 | `simulation/readings.py`, `energy_ledger` | A3.5 | kinetic, potential; heat at Tier 8, field at 11c | a line for rest energy: heat and sticking collisions move energy into rest mass | `tier3: the energy account books rest energy` |
-| `engine/tier4_momentum/momentum.py` | A4.1, A4.3 | m v | the limit of γ m v, within `limits.momentum_bound` | `tier4: momentum as the limit of γ m v` |
-| `engine/tier4_momentum/collisions.py` | A4.5, A4.6, A4.7 | Newton's elastic and sticking collisions | 13b's `collisions` in relativistic scenes; A4.7 reads "bodies that stick lose kinetic energy to rest energy" | `tier4: collisions keep the 4-momentum in a relativistic scene` |
-| `engine/tier5_gravitation/gravity.py`, `integrators.py` | A5.1 (spec A5) | at once | unchanged code; flagged in a relativistic scene (A13.16) | `tier5: gravitation stays Newton's, flagged in a relativistic scene` |
+| `physics/momentum/momentum.py` | A4.1, A4.3 | m v | the limit of γ m v, within `limits.momentum_bound` | `tier4: momentum as the limit of γ m v` |
+| `physics/momentum/collisions.py` | A4.5, A4.6, A4.7 | Newton's elastic and sticking collisions | 13b's `collisions` in relativistic scenes; A4.7 reads "bodies that stick lose kinetic energy to rest energy" | `tier4: collisions keep the 4-momentum in a relativistic scene` |
+| `physics/gravitation/gravity.py`, `integrators.py` | A5.1 (spec A5) | at once | unchanged code; flagged in a relativistic scene (A13.16) | `tier5: gravitation stays Newton's, flagged in a relativistic scene` |
 | `simulation/readings.py`, the laws registry (P6), the Symmetries table | A5.16 | energy, momentum, angular momentum, each a law | the 4-momentum as one law; the boost charge; the Lorentz-boost row of the Symmetries table, checked by transforming forces and fields | `tier5: the laws gain the 4-momentum and the boost charge` |
-| `engine/tier6_rotation/body.py` | A6.5 | ω unbounded | a rim speed ω r reaching c refused in a relativistic scene, flagged in a Newtonian one | `tier6: a rim faster than light is refused in a relativistic scene` |
-| `engine/tier7_collision/solver.py` | A7.5 to A7.10 | a push crosses a rigid body at once | declared bounds (A13.14) | `tier7: a rigid body in a relativistic scene declares its size over c` |
-| `engine/tier8_constraints/joints.py` | A8.5 | a rigid length kept at once | flagged (A13.15) | `tier8: a joint acts at a distance, flagged in a relativistic scene` |
+| `physics/rotation/body.py` | A6.5 | ω unbounded | a rim speed ω r reaching c refused in a relativistic scene, flagged in a Newtonian one | `tier6: a rim faster than light is refused in a relativistic scene` |
+| `physics/collision/solver.py` | A7.5 to A7.10 | a push crosses a rigid body at once | declared bounds (A13.14) | `tier7: a rigid body in a relativistic scene declares its size over c` |
+| `physics/constraints/joints.py` | A8.5 | a rigid length kept at once | flagged (A13.15) | `tier8: a joint acts at a distance, flagged in a relativistic scene` |
 | Tier 9's spring | A9.1, A9.2 | a massless spring pushes both ends at once | flagged (A13.15); the chain of masses carries the push | `tier9: a massless spring acts at a distance, flagged in a relativistic scene` |
-| `engine/tier10_analytical/lagrangian.py`, `LagrangianSystem` | A10.1 | L = T − U | T = m c² (1 − √(1 − q̇ · q̇/c²)) accepted, if Tier 10 holds its kinetic term quadratic (question Q11) | `tier10: a kinetic term may be any function of the velocities` |
-| `engine/tier11a_charge/lorentz.py`, `boris_step` | 11a's pusher assumption | the Boris pusher | kept as the limit γ → 1 of 13b's | `tier11a: the Boris pusher as the limit of its relativistic form` |
+| `physics/analytical/lagrangian.py`, `LagrangianSystem` | A10.1 | L = T − U | T = m c² (1 − √(1 − q̇ · q̇/c²)) accepted, if Tier 10 holds its kinetic term quadratic (question Q11) | `tier10: a kinetic term may be any function of the velocities` |
+| `physics/electromagnetism/charge/lorentz.py`, `boris_step` | 11a's pusher assumption | the Boris pusher | kept as the limit γ → 1 of 13b's | `tier11a: the Boris pusher as the limit of its relativistic form` |
 | 11c's grid charges, `deposition.py` | 11c's | Boris | 13b's pusher; `galilean.py` stays as the trigger's record | `tier11c: charges on the grid move by the relativistic pusher` |
 | Tier 12's `temperature` | Tier 12's | kT = ⟨½ m v · v⟩ in two dimensions | kT = ⟨p · v⟩/2 (A13.17) | `tier12: temperature from ⟨p · v⟩, of which ⟨m v · v⟩ is the limit` |
 | Tier 12's collisions | Tier 12's | Tier 4's elastic formula | 13b's elastic collision in relativistic scenes | `tier12: the gas collides by the 4-momentum in a relativistic scene` |

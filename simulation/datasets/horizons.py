@@ -20,9 +20,9 @@ each comparison with them names the figure as a statement (A0.40, DATA.md).
 
 from pathlib import Path
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, decimal
-from engine.tier1_vectors.vector import Vector
-from engine.tier5_gravitation.long_run import GM
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, decimal
+from mathematics.vector import Vector
+from physics.gravitation.long_run import GM
 from simulation.data import Source
 
 FILES = Path(__file__).resolve().parent / "files" / "horizons"

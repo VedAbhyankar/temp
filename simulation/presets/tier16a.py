@@ -2,7 +2,7 @@
 Klein-Gordon field on a grid, and a Dirac particle of the muon's mass.
 
 All five are calculator presets, as Tiers 14a, 14b and 14d are: the scene holds one body at rest, and the numbers are the
-engine's, read from the runs of engine/tier16a_relativistic (the Dirac packet's mean position, the Klein step's closed form and
+engine's, read from the runs of physics/quantum/relativistic (the Dirac packet's mean position, the Klein step's closed form and
 its packet average, the Klein-Gordon lattice's group velocity) and from the records in simulation/datasets (particles.py).
 The Klein step's run (klein.scatter) takes over a minute on both grids, so its figures are quoted in the explainer and checked
 by the tests of tests/test_tier16a_klein.py; the preset itself computes no run.
@@ -10,10 +10,10 @@ by the tests of tests/test_tier16a_klein.py; the preset itself computes no run.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from engine.tier11a_charge.units import SPEED_OF_LIGHT
-from engine.tier14a_waves_of_matter.constants import ELECTRON_MASS, HBAR
-from engine.tier16a_relativistic import dirac, klein, klein_gordon
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from physics.electromagnetism.charge.units import SPEED_OF_LIGHT
+from physics.quantum.waves.constants import ELECTRON_MASS, HBAR
+from physics.quantum.relativistic import dirac, klein, klein_gordon
 from simulation.datasets.particles import PARTICLES
 from simulation.presets.preset import Preset
 

@@ -2,7 +2,7 @@
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -11,12 +11,12 @@ from engine.tier0_kinematics_scalar.quantity import (
     agrees,
     decimal,
 )
-from engine.tier1_vectors.vector import Vector2
-from engine.tier1_vectors.vector import agrees as vectors_agree
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier11a_charge import lorentz
-from engine.tier11a_charge.units import COULOMB, ELEMENTARY_CHARGE, PROTON_MASS, TESLA
-from engine.tier11a_charge.units import VOLT_PER_METRE
+from mathematics.vector import Vector2
+from mathematics.vector import agrees as vectors_agree
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.electromagnetism.charge import lorentz
+from physics.electromagnetism.charge.units import COULOMB, ELEMENTARY_CHARGE, PROTON_MASS, TESLA
+from physics.electromagnetism.charge.units import VOLT_PER_METRE
 from simulation import charge_readings
 from simulation.assumptions import TIER11A_ASSUMPTIONS
 from simulation.scene import Scene, ValidationError
@@ -135,7 +135,7 @@ def test_the_charges_assumptions_are_registered_cited_and_tested():
 
 
 def test_the_electrical_units_are_printed_by_name():
-    from engine.tier11a_charge.units import FARAD, HENRY, OHM, VOLT, WEBER
+    from physics.electromagnetism.charge.units import FARAD, HENRY, OHM, VOLT, WEBER
     from viz.formatting import figure_text, unit_symbol
 
     named = [unit_symbol(str(u)) for u in (COULOMB, VOLT, VOLT_PER_METRE, TESLA, WEBER, HENRY,

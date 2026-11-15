@@ -62,9 +62,10 @@ import logging
 import math
 from array import array
 
-from engine.tier0_kinematics_scalar import Particle1D, closed_form
-from engine.tier0_kinematics_scalar.enforcement import decide, enforce
-from engine.tier0_kinematics_scalar.quantity import (
+from physics.kinematics.line_particle import Particle1D
+from physics.kinematics import line_closed_form as closed_form
+from mathematics.enforcement import decide, enforce
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -77,46 +78,46 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     require,
 )
-from engine.tier0_kinematics_scalar.quantity import agrees as quantities_agree
-from engine.tier1_vectors import closed_form as vector_calculator
-from engine.tier1_vectors.particle import Particle
-from engine.tier1_vectors.vector import AxisCountError, Vector, agrees
-from engine.tier2_dynamics import closed_form as dynamics
-from engine.tier2_dynamics import pairs
-from engine.tier2_dynamics.particle import Particle as MassiveParticle
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier3_energy import energy as energies
-from engine.tier4_momentum import collisions as two_bodies
-from engine.tier4_momentum import descartes
-from engine.tier4_momentum import momentum as momenta
-from engine.tier5_gravitation import gravity
-from engine.tier15a_clocks_in_gravity import clocks as weak_clocks  # A15a.5: a clock's excess rate
-from engine.tier15a_clocks_in_gravity import metric as weak_field  # A15a.1, A15a.3 (item 112)
-from engine.tier5_gravitation import fields as environment
-from engine.tier5_gravitation import integrators as stepping
-from engine.tier6_rotation import planet_frame
-from engine.tier5_gravitation.units import GM, PLANETS, SIDEREAL_RATES, G
-from engine.tier1_vectors import handedness as chirality
-from engine.tier1_vectors.metric import EUCLIDEAN, METRICS
-from engine.tier6_rotation import closed_form as turning
-from engine.tier6_rotation.body import RigidBody
-from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
-from engine.tier7_collision.static import StaticBody
-from engine.tier8_constraints.friction import ReposeLaw, SaturatingRepose
+from mathematics.quantity import agrees as quantities_agree
+from physics.kinematics import vector_closed_form as vector_calculator
+from physics.kinematics.vector_particle import Particle
+from mathematics.vector import AxisCountError, Vector, agrees
+from physics.dynamics import closed_form as dynamics
+from physics.dynamics import pairs
+from physics.dynamics.particle import Particle as MassiveParticle
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.energy import energy as energies
+from physics.momentum import collisions as two_bodies
+from physics.momentum import descartes
+from physics.momentum import momentum as momenta
+from physics.gravitation import gravity
+from physics.relativity.general import clocks as weak_clocks  # A15a.5: a clock's excess rate
+from physics.relativity.general import metric as weak_field  # A15a.1, A15a.3 (item 112)
+from physics.gravitation import fields as environment
+from physics.gravitation import laws as stepping
+from physics.rotation import planet_frame
+from physics.gravitation.units import GM, PLANETS, SIDEREAL_RATES, G
+from mathematics import handedness as chirality
+from mathematics.metric import EUCLIDEAN, METRICS
+from physics.rotation import closed_form as turning
+from physics.rotation.body import RigidBody
+from mathematics.units_rotation import NEWTON_METRE, RADIAN_PER_SECOND
+from physics.collision.static import StaticBody
+from physics.constraints.friction import ReposeLaw, SaturatingRepose
 from simulation import constraints as holding
 from simulation.data import ModelError
-from engine.tier9_oscillation import air_drag, driving
-from engine.tier9_oscillation import spring as elements
-from engine.tier11a_charge import coulomb, electrostatics, magnetic
-from engine.tier11a_charge import lorentz as lorentz_force
-from engine.tier11a_charge.units import TESLA, VOLT_PER_METRE
+from physics.oscillation import air_drag, driving
+from physics.oscillation import spring as elements
+from physics.electromagnetism.charge import coulomb, electrostatics, magnetic
+from physics.electromagnetism.charge import lorentz as lorentz_force
+from physics.electromagnetism.charge.units import TESLA, VOLT_PER_METRE
 from simulation import charges as charging
 from simulation import bends  # noqa: F401  registers Tiers 0 to 6's bends (A0.43)
 from simulation import handedness as frame_sense  # A1.27: the frames' handedness, read
 from simulation import thermal_bends  # noqa: F401  registers Tier 12's bends (A0.43)
 from simulation import flow_bends  # noqa: F401  registers Tier 13a's bends (A0.43)
-from engine.tier13b_relativity import dynamics as dynamics_light
-from engine.tier13b_relativity import light_clock, lorentz
+from physics.relativity.special import dynamics as dynamics_light
+from physics.relativity.special import light_clock, lorentz
 from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, relativity, rigidity
 from simulation.brownian import BrownianMixin
@@ -145,6 +146,7 @@ from simulation.systems import SystemsMixin
 from simulation.wave_function import WaveFunctionMixin  # Tier 14a: the wave function in the Scene (A14a.13)
 from simulation.bodies_in_space import SpaceMixin
 from simulation import universe as universes
+from simulation import world as world_module
 
 logger = logging.getLogger(__name__)
 
@@ -1464,7 +1466,7 @@ class Scene(
             length = (anchor_first - tangent_1).magnitude() + (anchor_second - tangent_2).magnitude()
         wheel_id = None
         if wheel_mass is not None:  # A8.27: a disc of the radius, pinned at the axle
-            from engine.tier6_rotation import shapes
+            from physics.rotation import shapes
 
             wheel = self.add_rigid_body(
                 f"{name} wheel", x=axle, v=Vector(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
@@ -2281,7 +2283,7 @@ class Scene(
         integrator (A5.7), made afresh whenever the bodies change."""
         if self._world is None:
             bodies = self._world_bodies()
-            self._world = stepping.World(
+            self._world = world_module.World(
                 [o.particle for o in bodies], self._law(), self._integrator
             )
         return self._world
@@ -2766,7 +2768,7 @@ class Scene(
     # --- systems in generalized coordinates (Tier 10) -------------------------------------
 
     def add_lagrangian_system(self, name, kind, start, parameters=None):
-        """A10.17: a system from the catalogue (engine.tier10_analytical.catalog.KINDS) named
+        """A10.17: a system from the catalogue (physics.analytical.catalog.KINDS) named
         `name`, its `parameters` in place of the defaults, started at `start` = (q, q_dot),
         one quantity per coordinate each. Stepped on the scene's clock by its integrator."""
         self._norm_refuses("a system in generalized coordinates")  # A1.26

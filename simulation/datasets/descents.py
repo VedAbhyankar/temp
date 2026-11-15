@@ -6,7 +6,7 @@ The source prints no uncertainty, so each time is a statement and decides nothin
 (A0.40); the pattern across the paths is the evidence.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
 from simulation.data import Dataset, Measurement, Source, stated
 
 AKOGLU_2017 = Source(

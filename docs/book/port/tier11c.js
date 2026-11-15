@@ -4,7 +4,7 @@
  * Wiechert's field, Heaviside's field of a charge in uniform motion and Coulomb's from a
  * place, and the paths a charge can take (at rest, uniform, stopping, starting).
  *
- * Source: engine/tier11c_fields_that_move/retarded.py (Path and its kinds, _g,
+ * Source: physics/electromagnetism/fields_that_move/retarded.py (Path and its kinds, _g,
  * retarded_time, lienard_wiechert, heaviside_field, coulomb_field), with math.fsum for a
  * path's fastest speed, and Tier 0's square root on a quantity, which numbers.sqrt and
  * calculus.sqrt call.

@@ -7,8 +7,9 @@ import random
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import IndeterminateError, Quantity
-from engine.tier11a_charge import functions, lorentz
+from mathematics.quantity import IndeterminateError, Quantity
+from mathematics import functions_t11a as functions
+from physics.electromagnetism.charge import lorentz
 from tests.rigor_helpers import holds
 
 PI_60 = Decimal("3.14159265358979323846264338327950288419716939937510582097494")

@@ -3,7 +3,7 @@
 Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
 """
 
-from engine.tier0_kinematics_scalar.assumptions import Assumption
+from physics.assumptions.tier0 import Assumption
 
 _SCENE = "simulation.scene.Scene"
 _DYNAMICS = "tests/test_simulation_dynamics.py::"
@@ -130,13 +130,13 @@ ASSUMPTIONS = (
             "simulation.interactions.interactions",
             "simulation.interactions.promises",
             "simulation.scene.Collision",
-            "engine.tier2_dynamics.pairs.reaction",
-            "engine.tier2_dynamics.pairs.balanced",
-            "engine.tier4_momentum.collisions.elastic",
-            "engine.tier4_momentum.collisions.stuck",
-            "engine.tier5_gravitation.fields.Gravitation.pair_force",
-            "engine.tier5_gravitation.fields.Gravitation.forces",
-            "engine.tier7_collision.solver.apply_impulse",
+            "physics.dynamics.pairs.reaction",
+            "physics.dynamics.pairs.balanced",
+            "physics.momentum.collisions.elastic",
+            "physics.momentum.collisions.stuck",
+            "physics.gravitation.fields.Gravitation.pair_force",
+            "physics.gravitation.fields.Gravitation.forces",
+            "physics.collision.solver.apply_impulse",
             "simulation.charges.Charges.withheld",
         ],
         [
@@ -201,10 +201,10 @@ ASSUMPTIONS = (
             "simulation.frames.observe",
             "simulation.frames.check",
             "simulation.readings.frame",
-            "engine.tier2_dynamics.frames.seen",
-            "engine.tier2_dynamics.frames.frame_force",
-            "engine.tier2_dynamics.frames.unexplained",
-            "engine.tier2_dynamics.frames.holds",
+            "physics.dynamics.frames.seen",
+            "physics.dynamics.frames.frame_force",
+            "physics.dynamics.frames.unexplained",
+            "physics.dynamics.frames.holds",
         ],
         [
             f"{_DYNAMICS}test_in_a_falling_elevator_the_laws_hold_once_the_frame_force_is_counted",
@@ -221,8 +221,8 @@ ASSUMPTIONS = (
         "collisions, relativity and Aristotle's law are refused. Drever's 1961 nuclear "
         "precession bounds δ below 5e-23.",
         [
-            "engine.tier2_dynamics.closed_form.acceleration",
-            "engine.tier2_dynamics.closed_form.checked_anisotropy",
+            "physics.dynamics.closed_form.acceleration",
+            "physics.dynamics.closed_form.checked_anisotropy",
             f"{_SCENE}.step",
         ],
         [

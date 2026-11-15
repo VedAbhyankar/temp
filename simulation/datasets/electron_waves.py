@@ -12,8 +12,8 @@ of 50 kV is held as a statement, UNVERIFIED. The run's slit separation and scree
 are an illustrative geometry, labelled so in `simulation/wave_runs.py`, and no figure here stands for them.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE
-from engine.tier11a_charge.units import VOLT
+from mathematics.quantity import DIMENSIONLESS, METRE
+from physics.electromagnetism.charge.units import VOLT
 from simulation.data import Dataset, Source, measured, stated
 
 

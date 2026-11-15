@@ -24,7 +24,7 @@ $$
 $$
 
 
-`engine/tier14c_spin/spinor.py` checks the norm to NORM_TOLERANCE = $10^{-12}$ on every state it builds, and refuses a state of norm two (`test_a_state_of_norm_two_is_refused`). Each state is a point on the unit sphere of the Bloch picture: a ray in the two-dimensional complex space, up to a phase, is the same physical state. The phase is therefore not a property of the atom. It shows only when two amplitudes interfere, as in the sequential filters below.
+`physics/quantum/spin/spinor.py` checks the norm to NORM_TOLERANCE = $10^{-12}$ on every state it builds, and refuses a state of norm two (`test_a_state_of_norm_two_is_refused`). Each state is a point on the unit sphere of the Bloch picture: a ray in the two-dimensional complex space, up to a phase, is the same physical state. The phase is therefore not a property of the atom. It shows only when two amplitudes interfere, as in the sequential filters below.
 
 `from_uniform(u, v)` maps two numbers in [0, 1) to a state drawn uniformly over the sphere (Archimedes' theorem for the height and the azimuth), so that a seed fixes a state reproducibly.
 
@@ -56,7 +56,7 @@ $$
 \sigma_x \sigma_y = i \sigma_z
 $$
 
-and cyclically. The code writes them as the tuples in `engine/tier14c_spin/pauli.py` (SIGMA_X, SIGMA_Y, SIGMA_Z), and the direction n as a Tier 1 `Vector3`, combined with the matrices by scalar times matrix. Its norm is checked to UNIT_TOLERANCE = $10^{-12}$ (`along`). The eigenvalues of $\sigma \cdot n$ are $\pm1$, so the possible results of measuring $S_n$ are $\pm\hbar/2$ and nothing else; this is why the two spots of the trigger sit at $\pm\mu$.
+and cyclically. The code writes them as the tuples in `physics/quantum/spin/pauli.py` (SIGMA_X, SIGMA_Y, SIGMA_Z), and the direction n as a Tier 1 `Vector3`, combined with the matrices by scalar times matrix. Its norm is checked to UNIT_TOLERANCE = $10^{-12}$ (`along`). The eigenvalues of $\sigma \cdot n$ are $\pm1$, so the possible results of measuring $S_n$ are $\pm\hbar/2$ and nothing else; this is why the two spots of the trigger sit at $\pm\mu$.
 
 The operators are the theory's objects: the physical quantity is the operator, the number a measurement returns is one of its eigenvalues, and the state is what carries the probabilities.
 
@@ -144,7 +144,7 @@ S(\lambda) = A(a)[B(b) - B(b')] + A(a')[B(b) + B(b')].
 $$
 
 
-Since B(b) and B(b′) are each $\pm1$, one bracket is 0 and the other is $\pm2$. So A(a) and A(a′) multiply a bracket that is 0 or $\pm2$, and $|S(\lambda)| = 2$ for every $\lambda$. Averaging over $\lambda$, $|S| \le 2$. This is the local bound, and `engine/tier14c_spin/local.py` computes the same sum for a sampled set of hidden vectors (`local_chsh`), with `test_a_local_model_stays_at_or_below_two_within_its_sampling_sigma`. The local model there gives sign$(a \cdot \lambda)$ at the first side and −sign$(b \cdot \lambda)$ at the second, so its correlation is E(a, b) = −1 + 2θ/π, linear in the angle $\theta$ between a and b; at the standard angles below each of its four terms is ½, and its S is 2, on the bound.
+Since B(b) and B(b′) are each $\pm1$, one bracket is 0 and the other is $\pm2$. So A(a) and A(a′) multiply a bracket that is 0 or $\pm2$, and $|S(\lambda)| = 2$ for every $\lambda$. Averaging over $\lambda$, $|S| \le 2$. This is the local bound, and `physics/quantum/spin/local.py` computes the same sum for a sampled set of hidden vectors (`local_chsh`), with `test_a_local_model_stays_at_or_below_two_within_its_sampling_sigma`. The local model there gives sign$(a \cdot \lambda)$ at the first side and −sign$(b \cdot \lambda)$ at the second, so its correlation is E(a, b) = −1 + 2θ/π, linear in the angle $\theta$ between a and b; at the standard angles below each of its four terms is ½, and its S is 2, on the bound.
 
 The quantum value. Put the four directions in the x-y plane at the angles of `two_spin.standard_directions`: a at 0, a′ at $-\pi/2$, b at $3\pi/4$ and b′ at $\pi/4$. With $E = -a \cdot b = -\cos \theta$, the angles between the directions are $3\pi/4$ for (a, b), $\pi/4$ for (a, b′), $5\pi/4$ for (a′, b) and $3\pi/4$ for (a′, b′), so E(a, b) = E(a′, b) = E(a′, b′) = +1/$\sqrt{2}$ and E(a, b′) = −1/$\sqrt{2}$. The sum is $S = 1/\sqrt{2} + 1/\sqrt{2} + 1/\sqrt{2} + 1/\sqrt{2} = 2\sqrt{2} \approx 2.828$. Tsirelson (Letters in Mathematical Physics 4, 93 (1980)) showed that 2$\sqrt{2}$ is the largest |S| the quantum theory allows for any state and any choice of directions. The code checks the value at these angles (`test_chsh_at_the_standard_angles_reaches_two_root_two`).
 

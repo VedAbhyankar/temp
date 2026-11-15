@@ -4,7 +4,7 @@ Two measurements give two values of the Hubble constant. Planck 2018 gives H₀ 
 
 ### The calculator's answer
 
-Each value is in km/s/Mpc, converted to 1/s with the exact megaparsec (engine/tier18a_cosmology/units.py). The calculator takes the difference, SH0ES less Planck: 73.04 − 67.36 = 5.68 km s⁻¹ Mpc⁻¹. The two uncertainties are independent, so they add in quadrature: √(1.04² + 0.54²) = 1.17 km s⁻¹ Mpc⁻¹. The difference in standard uncertainties is 5.68 / 1.17 = 4.85 σ.
+Each value is in km/s/Mpc, converted to 1/s with the exact megaparsec (physics/cosmology/expansion/units.py). The calculator takes the difference, SH0ES less Planck: 73.04 − 67.36 = 5.68 km s⁻¹ Mpc⁻¹. The two uncertainties are independent, so they add in quadrature: √(1.04² + 0.54²) = 1.17 km s⁻¹ Mpc⁻¹. The difference in standard uncertainties is 5.68 / 1.17 = 4.85 σ.
 
 The verdict follows the convention of docs/guides/data.md (A0.40): agreement if some value the difference allows lies within 3 σ, disagreement if every value it allows lies beyond 5 σ, and "in tension" between. The calculator's least separation is 4.847 σ, so the verdict is "in tension", short of the five sigma that physics asks before it calls a discovery.
 

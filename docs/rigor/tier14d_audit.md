@@ -1,7 +1,7 @@
 # Tier 14d's quantum statistics: the rigour audit
 
 Written 2026-10-15 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 2, and section 7's row for
-Tiers 14a to 14e). It audits the open branch `wip/tier14d` at 704c5752: `engine/tier14d_statistics/` (`photons.py`,
+Tiers 14a to 14e). It audits the open branch `wip/tier14d` at 704c5752: `physics/quantum/statistics/` (`photons.py`,
 `fermions.py`, `lane_emden.py`, `units.py`, `assumptions.py`), its two dataset records (`simulation/datasets/firas.py`,
 `simulation/datasets/sirius_b.py`), its presets and explainers (`simulation/presets/tier14d_statistics.py`,
 `BLACK_BODY_FIRAS.md`, `SIRIUS_B_DEGENERATE.md`), its tests and `docs/tier_notes/tier14d.md`, against the tier's scope
@@ -75,7 +75,7 @@ The runs' results, used in the table:
 | H9 | fermions.py:117-124 | P = nkT; ⟨P⟩ = 3GM²/(20πR⁴) for a uniform sphere | holds as mathematics | 3V⟨P⟩ = \|Ω\| with Ω = −(3/5)GM²/R; the model error of the uniform sphere is D3 |
 | H10 | simulation/datasets/firas.py; sirius_b.py | T = 2.72548 ± 0.00057 K (Fixsen 2009); M = 1.018 ± 0.011 M_☉, R = 0.008098 ± 0.000046 R_☉ (Bond et al. 2017) | holds, except D11 | records with source, DOI, the text read and the 1σ convention stated; the brief's unverified radius 0.00864 kept out of the record, with the search stated |
 | H11 | photons.py:73-74; assumptions.py:11-22 | A14d.1 raises with its id on the line of its check, registered and tested | holds, except D7 | `if chemical_potential != 0.0:  # A14d.1` and the message names A14d.1; `test_a_nonzero_chemical_potential_is_refused_by_a14d_1` |
-| H12 | engine/tier14d_statistics/*.py | no tier imports a later tier | holds | imports from Tiers 0, 3, 5, 11a and 12 only; `tests/test_architecture.py` passes |
+| H12 | physics/quantum/statistics/*.py | no tier imports a later tier | holds | imports from Tiers 0, 3, 5, 11a and 12 only; `tests/test_architecture.py` passes |
 | D1 | photons.py:78-117; fermions.py:56-155; lane_emden.py; units.py:18-19 | every number a proven enclosure or a labelled estimate, with its dimension (rules 1, 2) | defect | the occupations, u(ν, T), the Rayleigh–Jeans density and energy, p_F, the four pressures, the virial demand, M_Ch, R, ξ₁, ω and both quadratures return bare floats with no unit; ω₃'s error is computed and discarded (`_, omega_3, _`); `SOLAR_MASS = SUN_GM.value / G.value` drops G's range (its relative σ 2.2e-5 enters M_Ch/M_☉ as G^(−1/2)); `HBAR` is a float whose rounding is unlabelled and whose comment says "exactly". Tool: 30 R1 and 2 R6 rows |
 | D2 | photons.py:30-35, 84; fermions.py:61-64 | the exponential with a bound | defect | `math.exp` and `math.expm1` carry no error bound (elementary functions D5); H1's radius rests on a libm residual |
 | D3 | photons.py:87-96; fermions.py:70-155 | each truncated model carries its model error (rule 7, item 72) | defect | none does. The Rayleigh–Jeans limit's first omitted term is −hν/2 per mode, relative x/2; the non-relativistic pressure's −(5/14)x² (run: 5.10e-5 at x = 0.0119); the ultra-relativistic's −1/x² (run: 3.25e-6 at x = 554); the zero temperature's Sommerfeld term (5π²/12)(kT/E_F)²; the uniform sphere's demand against a polytrope's, \|Ω\| = 3GM²/((5 − n)R), 1.43 times larger at n = 3/2 and 2.5 times at n = 3; Chandrasekhar's mass the ideal polytrope's, with the Coulomb lattice, general relativity's instability, neutronization, rotation and composition omitted (section 4.4) |
@@ -96,7 +96,7 @@ The runs' results, used in the table:
 | G5 | photons.py:56-57 | the peak root's docstring | gap | the docstring divides by 0.82, which exceeds the true minimum slope 0.81757 and would not hold; the code divides by 0.81, which does. That x lies in [2.8, 2.9] is true and unchecked |
 | G6 | units.py:16-18 | HBAR | gap | the binary64 of h/2π, correctly rounded in the run, held as a float; a Quantity with its half-ulp would carry it |
 | G7 | tools/rigor_audit.py:66 (main) | the tool reads Tier 14d's ids | gap | `ASSUMPTION_ID = re.compile(r"\bA\d+\.\d+\b")` does not match A14d.1, so its two R4 rows ("no enforcing citation") are false and every lettered tier (14a to 17d) is misread; `operators_inventory.md` has no 14d rows (RK4, two Simpson sums, Newton, Richardson) |
-| G8 | origin/wip/tier19: engine/tier14d_statistics/{fermions,units,assumptions}.py | one Lane–Emden, one copy of 14d | gap | Tier 19's `structure.py` imports `solve_lane_emden` from 14d, so the solver is not duplicated; the Tier 19 branch carries an older copy of three 14d files with m_H for the mass per electron (13 lines differ), which conflicts with this branch at merge and states the opposite physics |
+| G8 | origin/wip/tier19: physics/quantum/statistics/{fermions,units,assumptions}.py | one Lane–Emden, one copy of 14d | gap | Tier 19's `structure.py` imports `solve_lane_emden` from 14d, so the solver is not duplicated; the Tier 19 branch carries an older copy of three 14d files with m_H for the mass per electron (13 lines differ), which conflicts with this branch at merge and states the opposite physics |
 
 ### The tool's findings
 

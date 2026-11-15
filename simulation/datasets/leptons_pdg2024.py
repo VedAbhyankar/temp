@@ -13,7 +13,7 @@ from the exact e and c: 1.602 176 634 x 10^-13 J divided by c^2 = (299 792 458 m
 the CODATA 2018 records of simulation/datasets/particles.py to the digits both print, which checks the factor.
 """
 
-from engine.tier0_kinematics_scalar.quantity import Dimension
+from mathematics.quantity import Dimension
 from simulation.data import Dataset, Source, measured
 
 KILOGRAM = Dimension(mass=1)

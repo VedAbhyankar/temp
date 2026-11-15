@@ -12,9 +12,9 @@ Conventions: docs/guides/data.md. Untraced figures: docs/sources/TO_READ.md.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, Quantity, decimal, sqrt
-from engine.tier11d_optics import functions
-from engine.tier11d_optics.indices import Dispersion, sellmeier
+from mathematics.quantity import DIMENSIONLESS, METRE, Quantity, decimal, sqrt
+from mathematics import functions_t11d as functions
+from physics.electromagnetism.optics.indices import Dispersion, sellmeier
 from simulation.data import Dataset, Source, measured, scatter_estimated, stated
 
 PTOLEMY = Source(

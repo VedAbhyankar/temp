@@ -4,7 +4,7 @@ Each explainer quotes numbers read from the engine's runs; these tests recompute
 the text, as tests/test_tier17d_presets.py does for the Z's widths and the neutrino count.
 """
 
-from engine.tier17d_standard_model import ckm, octet, running
+from physics.fields.standard_model import ckm, octet, running
 from simulation.presets import find_preset
 from simulation.presets.tier17d_mixing import TIER17D_MIXING_PRESETS, alpha_s_evidence, first_row_evidence, octet_evidence
 

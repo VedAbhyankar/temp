@@ -14,7 +14,7 @@ What it does, in order:
 
 1. checks every file under engine/ has a row in LAYOUT (the table, data first);
 2. rewrites every `from engine.X import ...` and `import engine.X as ...` line of every tracked Python
-   file by `ast` (the statement is replaced, never a regex over code bodies);
+   file by `ast` (the statement is replaced; no regex runs over code bodies);
 3. rewrites the paths and dotted names that name a moved file in every tracked text file (Markdown,
    HTML, JSON, Python strings and comments), and `from engine...` lines quoted in text;
 4. `git mv`s each file, splitting engine/tier5_gravitation/integrators.py into the laws (physics) and
@@ -462,8 +462,8 @@ LAYOUT = {
 SPLIT_OLD = "engine/tier5_gravitation/integrators.py"
 LAWS_NEW, WORLD_NEW = "physics/gravitation/laws.py", "simulation/world.py"
 WORLD_NAMES = {"World"}
-# the files whose paths are history, not references: the plan that lists the old places, the owner's notes
-KEEP_PATHS = {"docs/plans/architecture.md"}
+# the files whose paths record the past: the plan that lists the old places, the owner's notes
+KEEP_PATHS = {"docs/plans/architecture.md", "Physics Engine From Scratch — Tiered Build Specification.md"}
 KEEP_PREFIXES = ("docs/plans/owner_notes_", "logs/")
 TEXT_SUFFIXES = {".py", ".md", ".html", ".json", ".txt", ".yml", ".yaml", ".toml", ".sh", ".scene", ".js", ".css", ".svg", ".tsv", ".cfg"}
 PACKAGE_DOCS = {

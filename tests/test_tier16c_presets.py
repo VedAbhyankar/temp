@@ -1,8 +1,8 @@
 """Tier 16c's presets: THOMAS_DOUBLET and WIGNER_SWEEP are registered, hold one body at rest, have their explainers' sections
 in order, and print the engine's own figures; the evidence rows agree or disagree as the budget says (A16c.2, A16c.3)."""
 
-from engine.tier16c_thomas import spin_orbit as so
-from engine.tier16c_thomas.wigner import wigner_angle_perpendicular
+from physics.quantum.thomas import spin_orbit as so
+from physics.quantum.thomas.wigner import wigner_angle_perpendicular
 from simulation.presets import TIER16C_PRESETS
 from simulation.presets.tier16c_thomas import (
     SWEEP_BETAS,
@@ -67,7 +67,7 @@ def test_the_sweep_angle_at_point_six_is_two_arctan_one_ninth():
 
 
 def test_the_evidence_rows_split_the_plain_sum_from_the_thomas_half():
-    from engine.tier16b_fine_structure.constants import LIGHT_CM_PER_S
+    from physics.quantum.fine_structure.constants import LIGHT_CM_PER_S
     from simulation.datasets.hydrogen_lines import NIST_SPLITTING_CM, NIST_SPLITTING_SIGMA_CM
 
     plain, half, with_anomaly = thomas_evidence(None)

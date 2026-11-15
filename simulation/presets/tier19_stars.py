@@ -2,19 +2,14 @@
 
 Both are calculator presets. A ball of gas in hydrostatic equilibrium and a luminosity at which radiation balances gravity
 are closed forms with no motion in them, so each scene holds one body at rest and stops after one second. The numbers in each
-explainer are the engine's, read from structure.py and eddington.py, and the records in engine/tier19_stars/units.py.
+explainer are the engine's, read from structure.py and eddington.py, and the records in physics/stars/units.py.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    decimal,
-)
-from engine.tier19_stars.eddington import eddington_luminosity
-from engine.tier19_stars.saha import balmer_peak
-from engine.tier19_stars.structure import ball, mean_molecular_weight, uniform_ball
-from engine.tier19_stars.units import (
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from physics.stars.eddington import eddington_luminosity
+from physics.stars.saha import balmer_peak
+from physics.stars.structure import ball, mean_molecular_weight, uniform_ball
+from physics.stars.units import (
     SOLAR_CENTRAL_HELIUM,
     SOLAR_CENTRAL_HYDROGEN,
     SOLAR_CENTRAL_METALS,

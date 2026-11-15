@@ -9,7 +9,7 @@
 Build calls only the Scene's public methods, the calls the sandbox's controls make.
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.quantity import METRE_PER_SECOND, SECOND, Quantity, decimal
 from simulation.grid_field import SQUARE_METRE_PER_SECOND
 from simulation.presets.preset import Preset
 from simulation.presets.tier13a_diffusion import DX, drop

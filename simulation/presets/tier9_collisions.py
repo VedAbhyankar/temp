@@ -7,18 +7,12 @@ its explainer can show the very same code. Derivations: the explainers, and
 docs/tier_notes/tier9.md, "Collisions that take time".
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier0_kinematics_scalar.quantity import sqrt
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
-from engine.tier9_oscillation.units import STIFFNESS
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.quantity import sqrt
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
+from mathematics.units_oscillation import STIFFNESS
 from simulation.presets.preset import Preset
 
 PASCAL = NEWTON / (METRE * METRE)

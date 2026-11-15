@@ -138,4 +138,4 @@ Tiesinga, E. et al., 2021, CODATA recommended values of the fundamental physical
 
 ## What is not in the tier
 
-The recoil coefficient beyond the reduced mass, the radiative corrections (the Lamb shift and the $\alpha(Z\alpha)^6$ terms), the hyperfine structure, and the derivation of $a_e$ are not in Tier 16b. The assumptions that bound them are A16b.1 (reduced mass, recoil bounded), A16b.2 (levels depend on $n$ and $j$ alone) and A16b.3 (the anomaly at leading order, as measured). Their registry is `engine/tier16b_fine_structure/assumptions.py`; Tier 16a's four assumptions are registered beside them in `docs/ASSUMPTIONS.md`.
+The recoil coefficient beyond the reduced mass, the radiative corrections (the Lamb shift and the $\alpha(Z\alpha)^6$ terms), the hyperfine structure, and the derivation of $a_e$ are not in Tier 16b. The assumptions that bound them are A16b.1 (reduced mass, recoil bounded), A16b.2 (levels depend on $n$ and $j$ alone) and A16b.3 (the anomaly at leading order, as measured). Their registry is `physics/assumptions/tier16b.py`; Tier 16a's four assumptions are registered beside them in `docs/ASSUMPTIONS.md`.

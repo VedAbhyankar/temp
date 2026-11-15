@@ -10,10 +10,10 @@ continuous band. The observed beam has two spots. The test asks the model for tw
 import math
 import random
 
-from engine.tier14c_spin.beam import measure_beam
-from engine.tier14c_spin.measurement import HBAR, outcome_value
-from engine.tier14c_spin.pauli import AXIS_Z
-from engine.tier14c_spin.spinor import from_uniform
+from physics.quantum.spin.beam import measure_beam
+from physics.quantum.spin.measurement import HBAR, outcome_value
+from physics.quantum.spin.pauli import AXIS_Z
+from physics.quantum.spin.spinor import from_uniform
 
 SEED = 1922
 ATOMS = 4000

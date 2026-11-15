@@ -6,8 +6,8 @@ import re
 import pytest
 
 import simulation.presets.tier11a_history as history
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier0_kinematics_scalar.quantity import SECOND, decimal
+from mathematics import quantity
+from mathematics.quantity import SECOND, decimal
 from simulation import presets, readings
 from simulation.scene import Scene
 from tests.test_simulation_presets import SECTIONS

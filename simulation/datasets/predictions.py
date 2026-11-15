@@ -25,7 +25,7 @@ Conventions: docs/guides/data.md.
 
 from decimal import Decimal
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND
+from mathematics.quantity import DIMENSIONLESS, SECOND
 from simulation.data import Dataset, Source, measured, stated
 from simulation.datasets.horizons import HORIZONS
 

@@ -29,14 +29,14 @@
 <section id="mass">
   <h2><span class="sec">§1</span>One over the mass</h2>
   <p>Newton's second law gives a body's acceleration from the net force on it, <var>a</var> = <var>F</var>/<var>m</var> <a class="aid" href="correctness.html#assumption-A2.3">A2.3</a>. The engine writes it as the force, a vector of newtons, times one number, 1/<var>m</var>:</p>
-  {{code:engine/tier2_dynamics/closed_form.py:acceleration}}
-  {{code:engine/tier2_dynamics/closed_form.py:checked_mass}}
+  {{code:physics/dynamics/closed_form.py:acceleration}}
+  {{code:physics/dynamics/closed_form.py:checked_mass}}
   <p>A mass must be surely positive, its whole range above zero <a class="aid" href="correctness.html#assumption-A2.2">A2.2</a>, so 1/<var>m</var> never divides by a range that holds zero. A shopping cart of 20 kg and a car of 1000 kg take the same push of 200 N:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from engine.tier0_kinematics_scalar.quantity import *
->>> from engine.tier1_vectors.vector import Vector2, agrees
->>> from engine.tier2_dynamics.units import KILOGRAM, NEWTON
->>> from engine.tier2_dynamics import closed_form as dynamics
+>>> from mathematics.quantity import *
+>>> from mathematics.vector import Vector2, agrees
+>>> from mathematics.units_dynamics import KILOGRAM, NEWTON
+>>> from physics.dynamics import closed_form as dynamics
 >>> push = Vector2(decimal("200", NEWTON), 0.0 * NEWTON)
 >>> 1 / decimal("20", KILOGRAM)
 >>> dynamics.acceleration(push, decimal("20", KILOGRAM))
@@ -57,7 +57,7 @@
   <p>Both ranges hold 0.6 N, and they agree. But the calculator's acceleration should be the particle's to the last bit, so that the only thing separating the simulation from the calculator is the step's truncation, which is declared. So both sum from zero in one order, the weight first and then the named forces as they were set <a class="aid" href="correctness.html#assumption-A2.13">A2.13</a>:</p>
   {{code:simulation/scene.py:Scene._forces_on+1}}
   <p>The scene hands the particle these same forces, in this same order, each step; the particle adds them as they come.</p>
-  {{code:engine/tier2_dynamics/particle.py:Particle.apply_force}}
+  {{code:physics/dynamics/particle.py:Particle.apply_force}}
 </section>
 
 <section id="euler">
@@ -67,11 +67,11 @@
   <p>Forward Euler takes the first two terms of each:</p>
   <p class="formula"><var>x</var> ← <var>x</var> + <var>v</var> <var>dt</var>,&emsp;&emsp;<var>v</var> ← <var>v</var> + <var>a</var> <var>dt</var></p>
   <p>It leaves out exactly ½ <var>a</var> <var>dt</var>² from the position, and nothing from the velocity. The engine knows that amount, so it declares it: on each axis <var>i</var> the position's range grows by ½ |<var>a</var><sub><var>i</var></sub>| <var>dt</var>² <a class="aid" href="correctness.html#assumption-A1.7">A1.7</a>. Tier 2's particle sets <var>a</var> from the forces and hands the step to Tier 1's, which does this:</p>
-  {{code:engine/tier2_dynamics/particle.py:Particle.step}}
-  {{code:engine/tier1_vectors/particle.py:Particle.step}}
+  {{code:physics/dynamics/particle.py:Particle.step}}
+  {{code:physics/kinematics/vector_particle.py:Particle.step}}
   <p>One step of 10 ms, from rest, under the push:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from engine.tier2_dynamics.particle import Particle
+>>> from physics.dynamics.particle import Particle
 >>> lone = Particle(Vector2(0.0 * METRE, 0.0 * METRE), Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND), decimal("20", KILOGRAM))
 >>> lone.apply_force(push)
 >>> lone.step(decimal("0.01", SECOND))
@@ -133,7 +133,7 @@
   <p>The scene never nudges a body toward its calculator. The two run apart, each by its own arithmetic, and the check only asks whether the ranges still overlap. When they stop overlapping, a bound the engine declared was broken: the step left out more than it said. The step raises <code>ValidationError</code>, naming the body, the moment, and both states, and the run stops there.</p>
   <p>To see one, replace Tier 1's step, the one every body with a mass uses, by a step that declares nothing, and take one step:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from engine.tier1_vectors.particle import Particle as KinematicParticle
+>>> from physics.kinematics.vector_particle import Particle as KinematicParticle
 >>> careful = KinematicParticle.step
 >>> def overconfident(self, dt): self._x = self._x + self._v * dt; self._v = self._v + self._a * dt
 >>> KinematicParticle.step = overconfident

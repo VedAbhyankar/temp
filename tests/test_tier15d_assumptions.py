@@ -4,8 +4,8 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, Quantity
-from engine.tier5_gravitation.units import SIGMAS
+from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity
+from physics.gravitation.units import SIGMAS
 from simulation.datasets.hulse_taylor import (
     ADVANCE,
     ECCENTRICITY,
@@ -14,7 +14,7 @@ from simulation.datasets.hulse_taylor import (
     MASS_PULSAR,
     PERIOD,
 )
-from engine.tier15d_waves.inspiral import (
+from physics.relativity.general.inspiral import (
     enhancement,
     masses_from_timing,
     period_derivative,

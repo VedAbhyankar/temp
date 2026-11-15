@@ -1,5 +1,5 @@
 """Chapter 7's figures, "Universal gravitation": each drawn from the engine's own
-arithmetic (engine/tier5_gravitation/) or from a source's printed figures, cited where
+arithmetic (physics/gravitation/) or from a source's printed figures, cited where
 they are held.
 
 Each function returns one SVG element as text, for {{svg:ch07.NAME}}.
@@ -26,19 +26,13 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Dimension,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation import gravity, integrators
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, G
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Dimension, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation import gravity, laws as integrators
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, G
 from simulation.data import Source, compare, measured, stated
+from simulation import world as world_module
 
 # --- Newton's Moon test (Principia, 3rd ed., Book III, Prop. IV) -----------------------------
 
@@ -309,7 +303,7 @@ def nominal_run(sources, start, speed, dt, steps, method="velocity verlet"):
     (integrators.World's step, on the nominal run) about fixed masses: [(t, x, v)]."""
     law = integrators.fixed_masses(sources)
     body = SimpleNamespace(x=start, v=speed, mass=decimal("1", KILOGRAM))
-    world = integrators.World([body], law, method)
+    world = world_module.World([body], law, method)
     x, v = [start.nominal()], [speed.nominal()]
     out = [(0.0, x[0], v[0])]
     for k in range(steps):

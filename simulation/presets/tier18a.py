@@ -4,24 +4,18 @@ universe for three sets of parameters, and the Hubble tension between two measur
 Each world is a Hubble flow: free galaxies on a line, each with the velocity H0 x of Hubble's law at t = 0,
 under no force. With no force the flow is exact (the empty universe, Milne's), so the scene runs it step by
 step and the calculator checks every step. The figures the explainers quote come from the calculator: the
-distance moduli, the fit and the ages, from engine/tier18a_cosmology, and the measurements, from
+distance moduli, the fit and the ages, from physics/cosmology/expansion, and the measurements, from
 simulation/datasets. Each build function calls the Scene's public methods and nothing else.
 """
 
 from functools import lru_cache
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier18a_cosmology.fit import chi2_at
-from engine.tier18a_cosmology.friedmann import age, distance_modulus
-from engine.tier18a_cosmology.units import MEGAPARSEC_M
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.cosmology.expansion.fit import chi2_at
+from physics.cosmology.expansion.friedmann import age, distance_modulus
+from physics.cosmology.expansion.units import MEGAPARSEC_M
 from simulation.data import Measurement
 from simulation.datasets.cosmology import (
     GIGAYEAR,

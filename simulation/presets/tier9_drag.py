@@ -12,7 +12,7 @@ with every range its inputs carry.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -22,12 +22,12 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     sqrt,
 )
-from engine.tier1_vectors.angles import PI
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
-from engine.tier9_oscillation.air_drag import AirDrag
-from engine.tier9_oscillation.units import DENSITY, VISCOSITY
+from mathematics.angles import PI
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
+from physics.oscillation.air_drag import AirDrag
+from mathematics.units_oscillation import DENSITY, VISCOSITY
 from simulation.data import Measurement
 from simulation.datasets import find
 from simulation.datasets.sound import SOUND

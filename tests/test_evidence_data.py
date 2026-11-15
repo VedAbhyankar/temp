@@ -7,7 +7,7 @@ that a preset sets each theory's prediction beside it with the verdict the lesso
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import Dimension
+from mathematics.quantity import Dimension
 
 from simulation import presets, readings
 from simulation.datasets import find
@@ -195,7 +195,7 @@ def test_newtons_moon_test_as_printed_and_the_probes_minute_beside_it():
 def test_the_drag_bound_is_the_closed_form_of_the_ball_dropped_through_air():
     """Integrate the fall and the rise under the bound's own drag, a step at a time, and read
     sqrt(h_a / h_b) off the heights: it is the formula's value."""
-    from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
+    from mathematics.quantity import DIMENSIONLESS, decimal
     from simulation.datasets.bounces import DROP_HEIGHT
     from simulation.presets import bounce_drag
     from simulation.presets.tier5_surface import surface_pull_range
@@ -257,7 +257,7 @@ def test_the_balls_limits_as_the_rulebooks_print_them():
 def test_the_drag_bound_takes_the_largest_lightest_regulation_ball_and_more_drag_lowers_it():
     # A7.22: each ball is a smooth sphere at its rules' greatest size and least mass; a greater
     # drag (a smaller or heavier ball would give less, seams or felt more) lowers the bound.
-    from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
+    from mathematics.quantity import DIMENSIONLESS, decimal
     from simulation.presets import bounce_drag
     from simulation.presets.tier5_surface import surface_pull_range
 

@@ -5,7 +5,7 @@ from about 140 degrees and 170 degrees again and again, read the angles from str
 photographs at 25 frames a second, and fitted the separation between trials to e^(lambda t).
 """
 
-from engine.tier0_kinematics_scalar.quantity import Dimension
+from mathematics.quantity import Dimension
 from simulation.data import Dataset, Source, measured, stated
 
 PER_SECOND = Dimension(time=-1)

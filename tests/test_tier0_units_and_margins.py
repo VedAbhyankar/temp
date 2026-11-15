@@ -16,9 +16,9 @@ from fractions import Fraction
 
 import pytest
 
-from engine.tier0_kinematics_scalar import closed_form
-from engine.tier0_kinematics_scalar import quantity as quantity_module
-from engine.tier0_kinematics_scalar.quantity import (
+from physics.kinematics import line_closed_form as closed_form
+from mathematics import quantity as quantity_module
+from mathematics.quantity import (
     DIMENSIONLESS,
     Dimension,
     METRE,
@@ -998,7 +998,7 @@ def test_the_four_comparisons_agree_with_the_exact_members_of_five_hundred_rando
 
 
 def test_every_zero_a_quantity_holds_is_plus_zero_and_no_reading_prints_minus_zero():
-    from engine.tier1_vectors.vector import Vector2
+    from mathematics.vector import Vector2
 
     def sign(x):
         return math.copysign(1.0, x)

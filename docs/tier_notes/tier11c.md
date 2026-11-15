@@ -740,7 +740,7 @@ Tier 11c is closed. Each change made to it since is logged here.
    proven, and past $\pi/2$ the sine falls, so the proof never came. On [0, $\pi/2$] the sine rises, so $\sin$(low) ≤ x.lower
    proves low $\le \asin$(x.lower) and $\sin$(high) ≥ x.upper proves high $\ge \asin$(x.upper); a high past $\pi/2$ is an upper bound
    of $\asin$ on [0, 1] already. Each end now moves by 4, 16, 64, ... units in the last place; the upper end stops at
-   $(\pi/2)$.upper from `engine.tier1_vectors.angles.PI`, the lower at 0, and an end not proven in 30 moves is set there.
+   $(\pi/2)$.upper from `mathematics.angles.PI`, the lower at 0, and an end not proven in 30 moves is set there.
    Each loop ends within 30 moves (near 1 the moves reach $\pi/2$ sooner, $4^{30}$ ulp$(1) = 2^8$), and the range holds
    $\asin(x)$ for every x in [0, 1). The refusal of x outside [0, 1) names A11.38 on its line (`dispersion.asin`).
 
@@ -755,15 +755,15 @@ Tier 11c is closed. Each change made to it since is logged here.
 
 | Concept | Code |
 |---|---|
-| The Yee grid, its half-steps, sources, walls | `engine/tier11c_fields_that_move/yee.py` |
-| The rounding radius | `engine/tier11c_fields_that_move/grid_rounding.py` |
-| Exact dispersion and the pulse's proven bound | `engine/tier11c_fields_that_move/dispersion.py` |
-| Refinement | `engine/tier11c_fields_that_move/refinement.py` |
-| Retarded time, Liénard–Wiechert, Heaviside | `engine/tier11c_fields_that_move/retarded.py` |
-| Larmor, the dipole, radiation reaction | `engine/tier11c_fields_that_move/radiation.py` |
-| Crossing ratios, the rigid push's bound, Laplace's delayed pull | `engine/tier11c_fields_that_move/propagation.py` |
-| Maxwell under Galileo | `engine/tier11c_fields_that_move/galilean.py` |
-| The layer's reflection, measured | `engine/tier11c_fields_that_move/layer_reflection.py` |
+| The Yee grid, its half-steps, sources, walls | `physics/electromagnetism/fields_that_move/yee.py` |
+| The rounding radius | `physics/electromagnetism/fields_that_move/grid_rounding.py` |
+| Exact dispersion and the pulse's proven bound | `physics/electromagnetism/fields_that_move/dispersion.py` |
+| Refinement | `physics/electromagnetism/fields_that_move/refinement.py` |
+| Retarded time, Liénard–Wiechert, Heaviside | `physics/electromagnetism/fields_that_move/retarded.py` |
+| Larmor, the dipole, radiation reaction | `physics/electromagnetism/fields_that_move/radiation.py` |
+| Crossing ratios, the rigid push's bound, Laplace's delayed pull | `physics/electromagnetism/fields_that_move/propagation.py` |
+| Maxwell under Galileo | `physics/electromagnetism/fields_that_move/galilean.py` |
+| The layer's reflection, measured | `physics/electromagnetism/fields_that_move/layer_reflection.py` |
 | The scene's grids, sources, probes, what ifs | `simulation/fields_that_move.py` |
 
 ### Literature

@@ -6,14 +6,8 @@ filmed at 300 frames a second, their bottoms still until the collapse front arri
 Figures are copied as printed, in the printed units, and converted in code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    SECOND,
-    Dimension,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.angles import PI
+from mathematics.quantity import DIMENSIONLESS, SECOND, Dimension, Quantity, decimal
+from mathematics.angles import PI
 from simulation.data import Dataset, Measurement, Source, measured, stated
 
 RADIAN_PER_SECOND = Dimension(time=-1)

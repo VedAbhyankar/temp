@@ -7,7 +7,7 @@ so its explainer can show the very same code.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -16,13 +16,13 @@ from engine.tier0_kinematics_scalar.quantity import (
     Quantity,
     decimal,
 )
-from engine.tier1_vectors.angles import PI
-from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier5_gravitation.calculus import sqrt
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
-from engine.tier11a_charge import closed_form
-from engine.tier11a_charge.units import (
+from mathematics.angles import PI
+from mathematics.vector import Vector2, Vector3
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.calculus import sqrt
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
+from physics.electromagnetism.charge import closed_form
+from physics.electromagnetism.charge.units import (
     ATOMIC_MASS_UNIT,
     COULOMB,
     COULOMB_CONSTANT,

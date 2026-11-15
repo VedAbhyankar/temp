@@ -19,7 +19,7 @@ of the step before.
 
 The range asked, 1e-5 m, was set before the range was measured; the nominal height
 keeps it (Tier 8's plan, decision Q2). The range itself is checked against the bound
-derived from its terms (engine/tier8_constraints/budget.py; docs/tier_notes/tier8.md,
+derived from its terms (physics/constraints/budget.py; docs/tier_notes/tier8.md,
 "Why the stack's range stays near 3e-5 m"): each step's velocity width carried by
 Euler's step, Euler's error with the acceleration known to the pull's range and the
 carried force's residual of two steps (A8.10), the pull's variation over the step
@@ -31,17 +31,11 @@ The earlier caps, 3e-5, 4e-5 and 4.2e-5 m, each set on a measured value, are ret
 (docs/tier_notes/tier7.md, "Re-openings").
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier6_rotation import shapes
-from engine.tier8_constraints.budget import StepTerms, place_range
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.rotation import shapes
+from physics.constraints.budget import StepTerms, place_range
 from simulation.scene import Scene
 
 GRADIENT = 2.0 * 9.83 / 6.3e6  # 1/s^2: the Earth's pull changes by at most 2 g / r a metre (A5.28)

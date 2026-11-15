@@ -9,8 +9,8 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
-from engine.tier8_constraints.friction import SLIDES, STICKS, Friction, ReposeLaw
+from mathematics.quantity import DIMENSIONLESS, decimal
+from physics.constraints.friction import SLIDES, STICKS, Friction, ReposeLaw
 
 MU0, B, C = 0.40, 0.05, 1.0  # a law of the scale of the repose data: plain numbers, one set
 
@@ -68,7 +68,7 @@ MU0_FIT, MU_INF_FIT, TAU_FIT = 0.108, 0.4647, 0.943  # the refit with mu0 = mu_k
 
 
 def test_a_saturating_repose_law_rises_and_levels_off():
-    from engine.tier8_constraints.friction import SaturatingRepose
+    from physics.constraints.friction import SaturatingRepose
 
     law = SaturatingRepose(MU0_FIT, MU_INF_FIT, TAU_FIT)
     nominal = [law.static_at(t) for t in (0.5, 2.0, 10.0, 60.0)]
@@ -104,7 +104,7 @@ def test_coulombs_oak_rejects_the_single_timescale_fit():
 
 def test_mu_s_stays_at_least_mu_k_for_every_rest_time():
     """A8.3: kinetic friction is at most static at every rest time, so the law starts at mu_k."""
-    from engine.tier8_constraints.friction import SaturatingRepose
+    from physics.constraints.friction import SaturatingRepose
     from simulation.datasets.coulomb_repose import KINETIC_MU_K
 
     law = SaturatingRepose(KINETIC_MU_K, MU_INF_FIT, TAU_FIT)

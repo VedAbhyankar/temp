@@ -8,11 +8,11 @@ it back and tests that exist.
 import pytest
 from registry_checks import missing_tests, uncited_enforcers
 
-from engine.tier0_kinematics_scalar.quantity import Quantity
-from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier14c_spin.assumptions import ASSUMPTIONS
-from engine.tier14c_spin.pauli import AXIS_Z, along
-from engine.tier14c_spin.spinor import Spinor
+from mathematics.quantity import Quantity
+from mathematics.vector import Vector2, Vector3
+from physics.assumptions.tier14c import ASSUMPTIONS
+from physics.quantum.spin.pauli import AXIS_Z, along
+from physics.quantum.spin.spinor import Spinor
 
 
 def test_every_tier_14c_assumption_names_code_that_cites_it_and_tests_that_exist():

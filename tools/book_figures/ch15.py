@@ -5,7 +5,7 @@ bodies of the Sun, Jupiter and a Trojan in axes that turn.
 
 Each figure function returns one SVG element as text, for {{svg:ch15.NAME}}; the others give
 the numbers the text reads by {{eval:...}}. Modes, equilibria and actions are the engine's
-(engine/tier10_analytical: catalog, modes, action, integrators); the runs are the presets'
+(physics/analytical: catalog, modes, action, integrators); the runs are the presets'
 (simulation/presets/tier10.py), read through simulation.run_cache.
 """
 
@@ -13,7 +13,7 @@ import functools
 import math
 
 from book_figures.ch0_marks import Frame, dots, key, line, number, segment, svg, text, ticks, title
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 
 
 def ground_g():
@@ -28,7 +28,7 @@ def ground_g():
 def double_modes(upside_down=False):
     """The double pendulum's two normal modes about hanging straight down (or straight up):
     1 kg bobs on 1 m rods in the Earth's pull, each root of det(K − ω² M) = 0 proven."""
-    from engine.tier10_analytical import catalog, modes
+    from physics.analytical import catalog, modes
 
     at = [math.pi, math.pi] if upside_down else [0.0, 0.0]
     return tuple(modes.normal_modes(catalog.double_pendulum(), at))
@@ -83,9 +83,9 @@ def modes_figure():
 def thrown_ball_wiggle(size=0.1, span=1.0, nodes=200):
     """ΔS of a 1 kg ball thrown up at 4.9 m/s for `span` s, its true path (RK4, four substeps
     a node) wiggled by ε sin(π t/τ) of `size` m; (ΔS, Simpson's estimate), in J s."""
-    from engine.tier10_analytical import catalog, integrators
-    from engine.tier10_analytical.action import action, wiggled
-    from engine.tier10_analytical.integrators import State
+    from physics.analytical import catalog, integrators
+    from physics.analytical.action import action, wiggled
+    from physics.analytical.integrators import State
 
     system, h = catalog.thrown_ball(), span / nodes
     state = State([0.0], [4.9], 0.0)
@@ -114,8 +114,8 @@ def ball_closed_form(size=0.1, span=1.0):
 def pendulum_wiggle(span, size=0.01, nodes=200):
     """ΔS of a 1 m, 1 kg pendulum at rest at the bottom, wiggled by `size` rad over `span` s,
     in J s."""
-    from engine.tier10_analytical import catalog
-    from engine.tier10_analytical.action import action, wiggled
+    from physics.analytical import catalog
+    from physics.analytical.action import action, wiggled
 
     system = catalog.pendulum()
     times = [k * span / nodes for k in range(nodes + 1)]
@@ -244,8 +244,8 @@ def hoop_figure():
 
 @functools.lru_cache(maxsize=None)
 def _hoop(spin):
-    from engine.tier0_kinematics_scalar.quantity import Quantity
-    from engine.tier10_analytical import catalog, modes
+    from mathematics.quantity import Quantity
+    from physics.analytical import catalog, modes
 
     system = catalog.bead_on_hoop(spin=Quantity(spin, catalog.bead_on_hoop().parameters["spin"].dimension))
     rest = modes.equilibrium(system, [1.0])
@@ -409,8 +409,8 @@ def lagrange_figure():
 
 def rod_share(length=1.0):
     """ℓ/R: the share by which the planet's pull weakens over a rod of `length` metres, to its
-    first order, with the Earth's mean radius of engine/tier5_gravitation/units.py."""
-    from engine.tier5_gravitation.units import EARTH_RADIUS
+    first order, with the Earth's mean radius of physics/gravitation/units.py."""
+    from physics.gravitation.units import EARTH_RADIUS
 
     return length / EARTH_RADIUS.value
 

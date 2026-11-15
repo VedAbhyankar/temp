@@ -12,10 +12,10 @@ within a factor of 1.5 of the standard model.
 
 import math
 
-from engine.tier5_gravitation.units import G
-from engine.tier12_thermodynamics.units import BOLTZMANN, DALTON
-from engine.tier19_stars.structure import ball, mean_molecular_weight, uniform_ball
-from engine.tier19_stars.units import (
+from physics.gravitation.units import G
+from physics.thermodynamics.units import BOLTZMANN, DALTON
+from physics.stars.structure import ball, mean_molecular_weight, uniform_ball
+from physics.stars.units import (
     SOLAR_CENTRAL_HELIUM,
     SOLAR_CENTRAL_HYDROGEN,
     SOLAR_CENTRAL_METALS,
@@ -25,7 +25,7 @@ from engine.tier19_stars.units import (
     SOLAR_MASS,
     SOLAR_RADIUS,
 )
-from engine.tier14d_statistics.lane_emden import solve_lane_emden
+from physics.quantum.statistics.lane_emden import solve_lane_emden
 from simulation.datasets import find
 
 MU = mean_molecular_weight(SOLAR_INITIAL_HYDROGEN, SOLAR_INITIAL_HELIUM, SOLAR_INITIAL_METALS)  # the zero-age Sun's

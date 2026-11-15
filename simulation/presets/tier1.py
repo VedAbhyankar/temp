@@ -4,7 +4,7 @@ methods and nothing else, written out in full so its explainer can show the
 very same code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -12,8 +12,8 @@ from engine.tier0_kinematics_scalar.quantity import (
     SECOND,
     decimal,
 )
-from engine.tier1_vectors.angles import cos, degrees, polar, spherical
-from engine.tier1_vectors.vector import Y_HAT2, Vector, Vector2, Vector3
+from mathematics.angles import cos, degrees, polar, spherical
+from mathematics.vector import Y_HAT2, Vector, Vector2, Vector3
 from simulation.presets.preset import Preset
 from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
 

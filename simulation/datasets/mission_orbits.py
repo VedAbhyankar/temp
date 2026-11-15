@@ -9,8 +9,8 @@ its last digit is taken as a stated maximum, a = half a unit, sigma = a / sqrt(3
 spread of three estimates. 1 ft = 0.3048 m and 1 nmi = 1852 m, exact.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND
-from engine.tier0_kinematics_scalar.quantity import SECOND, decimal
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND
+from mathematics.quantity import SECOND, decimal
 from simulation.data import Dataset, Source, measured, stated
 
 ORLOFF = Source(

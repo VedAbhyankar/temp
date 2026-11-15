@@ -7,11 +7,11 @@ must fall under the planet's pull, with its calculator agreeing
 with the Scene's step within the ranges the Scene declares.
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
-from engine.tier15a_clocks_in_gravity import clocks, metric
+from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
+from physics.relativity.general import clocks, metric
 from simulation.scene import Scene
 
 HARVARD_TOWER = decimal("22.5", METRE)

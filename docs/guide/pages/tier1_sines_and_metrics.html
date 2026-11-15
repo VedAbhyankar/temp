@@ -32,8 +32,8 @@
   <p>Python's <code>math.sin</code> calls the platform's C library, and the C standard leaves the accuracy of its mathematical functions to the implementation, which "may state that the accuracy is unknown". A sine that is off by an unknown amount cannot sit in a range that promises to hold the exact value <a class="aid" href="correctness.html#assumption-A0.8">A0.8</a>. So Tier 1 works out sin and cos itself, in the engine's own interval arithmetic, every rounding counted <a class="aid" href="correctness.html#assumption-A1.8">A1.8</a>.</p>
   <p>An angle is a plain number, in radians; degrees are converted by π/180 <a class="aid" href="correctness.html#assumption-A1.9">A1.9</a>. π itself is <code>math.pi</code>, the binary64 number nearest π, given half an ulp of range, which holds π:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from engine.tier0_kinematics_scalar.quantity import *
->>> from engine.tier1_vectors.angles import sin, cos, degrees, PI
+>>> from mathematics.quantity import *
+>>> from mathematics.angles import sin, cos, degrees, PI
 >>> PI
 >>> thirty = degrees(decimal("30", DIMENSIONLESS))
 >>> thirty
@@ -51,7 +51,7 @@
   <p>No power and no factorial needs computing. The term in <var>x</var><sup><var>n</var>+2</sup> is the term in <var>x</var><sup><var>n</var></sup> times one small factor, with the sign turned over:</p>
   <p class="formula"><var>x</var><sup><var>n</var>+2</sup>/(<var>n</var> + 2)! = <var>x</var><sup><var>n</var></sup>/<var>n</var>! × <var>x</var>² / ((<var>n</var> + 1)(<var>n</var> + 2))</p>
   <p>So each new term costs two products and a division, each one a <code>Quantity</code> operation whose rounding is counted:</p>
-  {{code:engine/tier1_vectors/angles.py:_series}}
+  {{code:mathematics/angles.py:_series}}
   <p>The loop starts from <code>Quantity(angle.value)</code>, the angle's nominal value with no range: the series is summed at one exact number, and the angle's own range is added at the end (§4). The loop ends when the next term is below 10⁻²⁰; that term is left out, and its size widens the sum (§3).</p>
 </section>
 
@@ -91,17 +91,17 @@
 >>> sin(Quantity(8.0))
 >>> sin(Quantity(8.5))
 {{/session}}</code></pre></div></div>
-  <p>A launch angle never comes near the limit. Tier 6's bodies turn through many turns, and before it takes a sine it brings each angle back into (−π, π] by whole turns, <var>θ</var> − 2π<var>k</var>, with π's range counted <var>k</var> times (<code>engine/tier6_rotation/body.py</code>, <code>reduced</code>).</p>
+  <p>A launch angle never comes near the limit. Tier 6's bodies turn through many turns, and before it takes a sine it brings each angle back into (−π, π] by whole turns, <var>θ</var> − 2π<var>k</var>, with π's range counted <var>k</var> times (<code>physics/rotation/body.py</code>, <code>reduced</code>).</p>
 </section>
 
 <section id="length">
   <h2><span class="sec">§6</span>A length that never goes below zero</h2>
   <p>A vector's Euclidean length is Pythagoras's, |<var>v</var>| = √(<var>v</var><sub>1</sub>² + … + <var>v</var><sub><var>N</var></sub>²). A walk 3 m east and 4 m north ends 5 m away, exactly: 9 + 16 = 25, and √25 = 5 with no rounding at all.</p>
   <p>The sum of squares cannot be negative, yet its range can reach below zero. A component of 0 ± <var>r</var>, a body at rest within rounding, has a square of 0 ± <var>r</var>² by the engine's product rule, and the range [−<var>r</var>², <var>r</var>²] holds negative values. The square root of such a range is refused <a class="aid" href="correctness.html#assumption-A0.11">A0.11</a>. The length knows better, and cuts the range at zero <a class="aid" href="correctness.html#assumption-A1.3">A1.3</a>:</p>
-  {{code:engine/tier1_vectors/vector.py:Vector.magnitude}}
+  {{code:mathematics/vector.py:Vector.magnitude}}
   <p>The range [0, <var>U</var>] is written as the midpoint <var>U</var>/2 with radius <var>U</var>/2. Both halvings are exact in binary, so the lower end is exactly zero and the upper end exactly <var>U</var>.</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from engine.tier1_vectors.vector import Vector2
+>>> from mathematics.vector import Vector2
 >>> Vector2(decimal("3", METRE), decimal("4", METRE)).magnitude()
 >>> resting = Vector2(Quantity(0.0, METRE_PER_SECOND, 1e-9), Quantity(0.0, METRE_PER_SECOND, 1e-9))
 >>> speed = resting.magnitude()
@@ -119,10 +119,10 @@
     <dt>manhattan</dt><dd>|<var>d</var>|<sub>1</sub> = Σ |<var>d</var><sub><var>i</var></sub>|: the distance a taxi drives along a grid.</dd>
     <dt>chebyshev</dt><dd>|<var>d</var>|<sub>∞</sub> = max |<var>d</var><sub><var>i</var></sub>|: a king's moves on a chessboard.</dd>
   </dl>
-  {{code:engine/tier1_vectors/metric.py:Metric.length}}
+  {{code:mathematics/metric.py:Metric.length}}
   <p>A metric also gives a direction: the vector scaled to length one by that metric, the unit a force given as a cause points along at Tier 5. The same walk has three lengths and three unit directions:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from engine.tier1_vectors.metric import EUCLIDEAN, MANHATTAN, CHEBYSHEV, largest
+>>> from mathematics.metric import EUCLIDEAN, MANHATTAN, CHEBYSHEV, largest
 >>> walk = Vector2(decimal("3", METRE), decimal("4", METRE))
 >>> [str(metric.length(walk)) for metric in (EUCLIDEAN, MANHATTAN, CHEBYSHEV)]
 >>> [str(metric.direction(walk)) for metric in (EUCLIDEAN, MANHATTAN, CHEBYSHEV)]
@@ -136,7 +136,7 @@
   <h2><span class="sec">§8</span>The largest component, undecided</h2>
   <p>The chebyshev length needs the largest of several ranges. When one range lies wholly above every other, that component is the largest, and it is returned as it is. When the ranges overlap, the largest is undecided. It is still bounded. For <var>a</var> in [<var>a</var><sub>−</sub>, <var>a</var><sub>+</sub>] and <var>b</var> in [<var>b</var><sub>−</sub>, <var>b</var><sub>+</sub>],</p>
   <p class="formula">max(<var>a</var>, <var>b</var>) lies in [max(<var>a</var><sub>−</sub>, <var>b</var><sub>−</sub>), max(<var>a</var><sub>+</sub>, <var>b</var><sub>+</sub>)]</p>
-  {{code:engine/tier1_vectors/metric.py:largest}}
+  {{code:mathematics/metric.py:largest}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> CHEBYSHEV.length(Vector2(Quantity(3.0, METRE, 0.1), Quantity(2.0, METRE, 0.1)))
 >>> CHEBYSHEV.length(Vector2(Quantity(3.0, METRE, 0.1), Quantity(3.05, METRE, 0.01)))
@@ -144,7 +144,7 @@
   <p class="note" style="margin-bottom: 1.2rem">In the first, 3 ± 0.1 m lies wholly above 2 ± 0.1 m and is returned. In the second, 3 ± 0.1 m and 3.05 ± 0.01 m overlap. The largest is at least 3.04 m, since the second is, and at most 3.1 m, since neither exceeds it: 3.07 ± 0.03 m, a range neither component has.</p>
   <p>A slope is another matter. Tier 5 differentiates a field by carrying dual numbers through the metric. The function max(|<var>x</var>|, |<var>y</var>|) has a crease where |<var>x</var>| = |<var>y</var>|: on one side its slope along <var>x</var> is 1, on the other 0. Where the ranges cannot say which side a place is on, there is no slope to give, and the engine refuses it <a class="aid" href="correctness.html#assumption-A1.3">A1.3</a>:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from engine.tier5_gravitation.calculus import partial
+>>> from mathematics.calculus import partial
 >>> partial(CHEBYSHEV.length, Vector2(decimal("3", METRE), decimal("2", METRE)), 0)
 >>> partial(CHEBYSHEV.length, Vector2(decimal("3", METRE), decimal("2", METRE)), 1)
 >>> partial(CHEBYSHEV.length, Vector2(decimal("3", METRE), decimal("3", METRE)), 0)

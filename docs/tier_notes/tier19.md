@@ -54,7 +54,7 @@ $$
 \frac{1}{\xi^2}\frac{d}{d\xi}\left(\xi^2\frac{d\theta}{d\xi}\right) = -\theta^n, \qquad \theta(0) = 1,\quad \theta'(0) = 0. \tag{4}
 $$
 
-Equation (4) has a first zero $\xi_1$ where the density, and so the pressure, vanish: the surface. Tier 14d's solver (`engine/tier14d_statistics/lane_emden.py`) integrates (4) with a Richardson-extrapolated step, and returns $\xi_1$ and $\omega_n = -\xi_1^2\,\theta'(\xi_1)$. From these:
+Equation (4) has a first zero $\xi_1$ where the density, and so the pressure, vanish: the surface. Tier 14d's solver (`physics/quantum/statistics/lane_emden.py`) integrates (4) with a Richardson-extrapolated step, and returns $\xi_1$ and $\omega_n = -\xi_1^2\,\theta'(\xi_1)$. From these:
 
 - the mass $M = 4\pi\alpha^3\rho_c\,\omega_n$ and the radius $R = \alpha\xi_1$, so the density ratio is $\rho_c/\bar\rho = \xi_1^3/(3\omega_n)$;
 - the central pressure $P_c = K\rho_c^{1+1/n} = 4\pi G\alpha^2\rho_c^2/(n+1)$, the value that the equilibrium fixes;
@@ -222,8 +222,8 @@ Both presets are calculator presets: one body at rest, stopped after one second,
 
 ## Re-openings (owner ruling note 125)
 
-1. Saha's equation moved to Tier 14d (its first step). The module `engine/tier19_stars/saha.py` was at first a re-export shim:
-   every name its callers import is read from `engine.tier14d_statistics.saha`, and no figure changes (BALMER_PEAK
+1. Saha's equation moved to Tier 14d (its first step). The module `physics/stars/saha.py` was at first a re-export shim:
+   every name its callers import is read from `physics.quantum.statistics.saha`, and no figure changes (BALMER_PEAK
    and the Tier 19 tests give the same values to the last digit, checked before and after).
 2. The stellar functions (Boltzmann's n = 2 share, the Balmer share N_2 / N_total and its peak, and Payne's abundances)
    return to this module from the shim, which is replaced: the module imports the law from Tier 14d and keeps only what
@@ -231,9 +231,9 @@ Both presets are calculator presets: one body at rest, stopped after one second,
 
 ## Assumptions
 
-- A19.1: the polytrope's index lies in $[0, 3]$ (`engine/tier19_stars/structure.py`); the radiation pressure at the centre is below $10^{-2}$ of the gas pressure.
-- A19.2: the opacity is electron scattering alone, $\kappa = 0.02\,(1 + X)$ m²/kg, with $X$ in $[0, 1]$ (`engine/tier19_stars/eddington.py`).
-- A19.3: the hydrogen partition function is cut at $n = 10$, and refused above a $2 \times 10^{-3}$ effect of doubling the cut (`engine/tier19_stars/saha.py`).
+- A19.1: the polytrope's index lies in $[0, 3]$ (`physics/stars/structure.py`); the radiation pressure at the centre is below $10^{-2}$ of the gas pressure.
+- A19.2: the opacity is electron scattering alone, $\kappa = 0.02\,(1 + X)$ m²/kg, with $X$ in $[0, 1]$ (`physics/stars/eddington.py`).
+- A19.3: the hydrogen partition function is cut at $n = 10$, and refused above a $2 \times 10^{-3}$ effect of doubling the cut (`physics/stars/saha.py`).
 
 ## Sources
 
@@ -242,7 +242,7 @@ Both presets are calculator presets: one body at rest, stopped after one second,
 - Chandrasekhar, S. (1939), An Introduction to the Study of Stellar Structure, University of Chicago Press. Crossref returns a reissue record for this title, which is unconfirmed as the 1939 book; the book was not read.
 - Eddington, A. S. (1926), The Internal Constitution of the Stars, Cambridge University Press. Confirmed in Crossref: doi:10.1017/cbo9780511600005 (Cambridge Library Collection reissue, 1988).
 - Bahcall, J. N., Pinsonneault, M. H. and Basu, S. (2001), "Solar Models: Current Epoch and Time Dependences, Neutrinos, and Helioseismological Properties", The Astrophysical Journal 555, 990. Confirmed in Crossref: doi:10.1086/321493; [arXiv:astro-ph/0010346](https://arxiv.org/abs/astro-ph/0010346), Table 5, row "Standard", read for $T_c$, $\rho_c$, $P_c$, $Y_{\mathrm{init}}$, $Z_{\mathrm{init}}$, $Y_c$ and $Z_c$ (`simulation/datasets/sun.py`).
-- Prsa, A. et al. (2016), "Nominal values for selected solar and planetary quantities", The Astronomical Journal 152, 41, for the IAU 2015 solar constants (`engine/tier19_stars/units.py`).
+- Prsa, A. et al. (2016), "Nominal values for selected solar and planetary quantities", The Astronomical Journal 152, 41, for the IAU 2015 solar constants (`physics/stars/units.py`).
 - Saha, M. N. (1920), "Ionization in the solar chromosphere", Philosophical Magazine 40, 472–488, doi:10.1080/14786441008636148. Confirmed in Crossref; the text was not read.
 - Saha, M. N. (1921), "On a physical theory of stellar spectra", Proceedings of the Royal Society A 99, 135–153, doi:10.1098/rspa.1921.0029; read in the scan at <https://archive.org/details/philtrans09879780>, pp. 139–140 as printed.
 - Payne, C. H. (1925), Stellar Atmospheres, Harvard Observatory Monographs 1; read in the scan at <https://archive.org/details/in.ernet.dli.2015.212833>: Table XXVIII at p. 184 (the page image), the quotations at pp. 86 and 188 (the text layer, whose page marks are OCR).
@@ -250,14 +250,14 @@ Both presets are calculator presets: one body at rest, stopped after one second,
 - Fowler, R. H. and Milne, E. A. (1923), "The intensities of absorption lines in stellar spectra, and the temperatures and pressures in the reversing layers of stars", Monthly Notices of the Royal Astronomical Society 83, 403–424, doi:10.1093/mnras/83.7.403. Confirmed in Crossref; the text was not read.
 - Castelli, F. and Kurucz, R. L. (2003), "New grids of ATLAS9 model atmospheres", IAU Symposium 210, A20, arXiv:astro-ph/0405087; the model ap00t9750g40k2odfnew.dat read from the grid at <https://wwwuser.oats.inaf.it/fiorella.castelli/grids/gridp00k2odfnew/> for $P_e$ against depth.
 - Pecaut, M. J. and Mamajek, E. E. (2013), "Intrinsic colors, temperatures, and bolometric corrections of pre-main sequence stars", The Astrophysical Journal Supplement Series 208, 9, arXiv:1307.2657, Table 5; read in its updated form, version 2022.04.16, archived on 2026-10-17 as `simulation/datasets/files/EEM_dwarf_UBVIJHK_colors_Teff_2026-10-17.txt` (from <https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt>); the record STELLAR_TYPES reads A0V 9700 K from it.
-- Tiesinga, E. et al. (2021), "CODATA recommended values of the fundamental physical constants: 2018", Reviews of Modern Physics 93, 025010, for $\chi$ and the electron and proton masses (`engine/tier19_stars/saha.py`).
-- The Sun's luminosity, $3.828 \times 10^{26}$ W, and the 100 solar-mass luminosity of $10^6 L_\odot$ are as stated in `engine/tier19_stars/units.py` and the preset explainer; the latter is illustrative and unsourced.
+- Tiesinga, E. et al. (2021), "CODATA recommended values of the fundamental physical constants: 2018", Reviews of Modern Physics 93, 025010, for $\chi$ and the electron and proton masses (`physics/stars/saha.py`).
+- The Sun's luminosity, $3.828 \times 10^{26}$ W, and the 100 solar-mass luminosity of $10^6 L_\odot$ are as stated in `physics/stars/units.py` and the preset explainer; the latter is illustrative and unsourced.
 
 ## 19.2 The main sequence's lifetime and mass scaling (slice 6)
 
 The polytrope of 19.1 has no source of energy. Two things are added on the pp chain of Tier 14e.3 and on Eddington's standard model. The lifetime is $t = f \varepsilon M c^2 / L$, with $\varepsilon$ = `NET_MEV` / ($4 m_p c^2$) = $0.0071224$ from the pp chain's net energy (A14e.7) and the burnt fraction $f$ in $[0.07, 0.12]$, the burnt hydrogen's share of the star's mass (A19.4, a labelled estimate; Kippenhahn, Weigert and Weiss 2012, the main-sequence chapter, to read). For the Sun this gives 7.4 to 12.6 Gyr at the present luminosity.
 
-The mass scaling is $a(\beta) = (4 - \beta)/(4 - 3\beta)$, derived in `engine/tier19_stars/main_sequence.py` from $L = (1 - \beta) L_{\mathrm{Edd}}$ and Eddington's quartic $(1 - \beta)/\beta^4 \propto \mu^4 M^2$ (A19.5). The exponent runs from 1 in the radiation limit to 3 in the gas limit; for the Sun $1 - \beta$ is $2.6e-5$ and $a = 2.9998$, so a solar-type star's luminosity goes as $M$ cubed in this model.
+The mass scaling is $a(\beta) = (4 - \beta)/(4 - 3\beta)$, derived in `physics/stars/main_sequence.py` from $L = (1 - \beta) L_{\mathrm{Edd}}$ and Eddington's quartic $(1 - \beta)/\beta^4 \propto \mu^4 M^2$ (A19.5). The exponent runs from 1 in the radiation limit to 3 in the gas limit; for the Sun $1 - \beta$ is $2.6e-5$ and $a = 2.9998$, so a solar-type star's luminosity goes as $M$ cubed in this model.
 
 Not in this slice: the Kramers opacity's exponent (the radiative homology's radius dependence is not closed here); the comparison with the binaries of Torres, Andersen and Gimenez (2010), whose masses and luminosities are to read; the Sun's past luminosity in the lifetime.
 

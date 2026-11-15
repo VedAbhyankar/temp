@@ -61,11 +61,11 @@ STYLE = GUIDE / "style.css"
 SCRIPTS = (GUIDE / "quantity.js", GUIDE / "applets.js")
 
 SOURCES = {
-    "quantity": "engine/tier0_kinematics_scalar/quantity.py",
-    "particle": "engine/tier0_kinematics_scalar/particle.py",
-    "closed_form": "engine/tier0_kinematics_scalar/closed_form.py",
-    "vector": "engine/tier1_vectors/vector.py",
-    "angles": "engine/tier1_vectors/angles.py",
+    "quantity": "mathematics/quantity.py",
+    "particle": "physics/kinematics/line_particle.py",
+    "closed_form": "physics/kinematics/line_closed_form.py",
+    "vector": "mathematics/vector.py",
+    "angles": "mathematics/angles.py",
     "scene": "simulation/scene.py",
     "test_arithmetic": "tests/test_tier0_units_and_margins.py",
     "test_drop": "tests/test_tier0_ball_drop.py",
@@ -253,7 +253,7 @@ def code_figure(file_key, spec):
 def _raised_by_the_engine(error):
     """Whether an error is one the engine or the simulation defines and raises, such as
     the scene's ValidationError: shown on the page like a refusal."""
-    return type(error).__module__.split(".")[0] in ("engine", "simulation")
+    return type(error).__module__.split(".")[0] in ("mathematics", "physics", "simulation")
 
 
 class Session:

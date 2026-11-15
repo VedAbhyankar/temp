@@ -10,10 +10,10 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, decimal
-from engine.tier3_energy.units import JOULE
-from engine.tier4_momentum.units import NEWTON_SECOND
-from engine.tier14a_waves_of_matter.constants import ELECTRON_MASS, HBAR
+from mathematics.quantity import METRE, SECOND, decimal
+from mathematics.units_energy import JOULE
+from mathematics.units_momentum import NEWTON_SECOND
+from physics.quantum.waves.constants import ELECTRON_MASS, HBAR
 from simulation.scene import Scene
 
 SPACING = decimal("0.25e-9", METRE)  # dx, m

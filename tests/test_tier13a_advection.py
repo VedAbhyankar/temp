@@ -38,7 +38,7 @@ def _variance(x, c):
 
 
 def test_the_dye_carried_by_a_current_moves_its_centre_and_keeps_its_mass():
-    from engine.tier13a_continuum import advection, diffusion
+    from physics.continuum import advection, diffusion
 
     # The trigger: the diffusion of 13a.0 holds the centre at X0 whatever the time, since no
     # term of it moves a profile; the current must carry it to X0 + u T, within one place.
@@ -50,7 +50,7 @@ def test_the_dye_carried_by_a_current_moves_its_centre_and_keeps_its_mass():
 
 
 def test_the_upwind_step_refuses_a_courant_number_above_one():
-    from engine.tier13a_continuum import advection
+    from physics.continuum import advection
 
     # A13a.1.1: the step is refused for |u| dt / dx above one, for a current in either direction.
     c = [0.0, 1.0, 0.0, 0.0, 0.0]
@@ -62,7 +62,7 @@ def test_the_upwind_step_refuses_a_courant_number_above_one():
 
 
 def test_at_courant_one_the_upwind_step_is_an_exact_shift_by_one_place():
-    from engine.tier13a_continuum import advection
+    from physics.continuum import advection
 
     # At C = 1 the upwind step takes each place's dye to its downstream neighbour, exactly, on a
     # periodic grid: no numerical diffusion is left (see the estimate below).
@@ -75,7 +75,7 @@ def test_at_courant_one_the_upwind_step_is_an_exact_shift_by_one_place():
 
 
 def test_the_numerical_diffusion_is_the_labelled_estimate_u_dx_one_minus_c_over_two():
-    from engine.tier13a_continuum import advection, diffusion
+    from physics.continuum import advection, diffusion
 
     # ESTIMATE, labelled: the first-order upwind step has the modified equation
     # c_t + u c_x = D_num c_xx + O(dx^2), with D_num = u dx (1 - C) / 2 (A13a.1.1). Its variance

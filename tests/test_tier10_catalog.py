@@ -15,9 +15,9 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, decimal
-from engine.tier10_analytical import catalog, integrators, modes
-from engine.tier10_analytical.coordinates import State
+from mathematics.quantity import DIMENSIONLESS, SECOND, decimal
+from physics.analytical import catalog, integrators, modes
+from physics.analytical.coordinates import State
 
 G = 3.986004418e14 / 6371008.8**2  # the Earth's pull at its mean radius, 9.82022 m/s^2
 

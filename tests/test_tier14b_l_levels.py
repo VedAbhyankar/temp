@@ -11,7 +11,7 @@ The reference wavelengths are NIST's Ritz values read on 2026-10-19 (simulation/
 
 import pytest
 
-from engine.tier14b_atom import radial_l, selection
+from physics.quantum.atom import radial_l, selection
 
 LEVEL_TOLERANCE = 2e-6  # hartree: the run's labelled error at h = 0.005 bohr (A14b.5), with its margin
 

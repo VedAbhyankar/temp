@@ -2,7 +2,7 @@
 
 Written 2026-10-15 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 2, and section 7's row for
 Tiers 15a to 15d). It audits what `wip/tier15b` adds beyond `wip/tier15a` (`git diff origin/wip/tier15a...
-origin/wip/tier15b`, 17 files): `engine/tier15b_geodesics/` (`orbit.py`, `perihelion.py`, `plunge.py`, `radii.py`,
+origin/wip/tier15b`, 17 files): `physics/relativity/general/` (`orbit.py`, `perihelion.py`, `plunge.py`, `radii.py`,
 `assumptions.py`), the dataset `simulation/datasets/mercury_perihelion.py`, the presets `simulation/presets/tier15b.py`
 with their two explainers, the five test modules `tests/test_tier15b_*.py` and the lesson `docs/tier_notes/tier15b.md`.
 Tier 15a's metric and clocks, Tier 5's `SUN_GM` and Tier 13b's `C` are read where 15b calls them and belong to their
@@ -38,7 +38,7 @@ The runs (scratch scripts, Python 3 from the worktree):
   h = 10⁻⁴ and 2 × 10⁻⁴.
 
 The tool (`tools/rigor_audit.py` from `main`, run over the branch and then removed) reports 35 findings in
-`engine/tier15b_geodesics/` (R1 18, R3 6, R4 8, R5 3) and 9 in `simulation/presets/tier15b.py` (R1 2, R3 4, R4 3);
+`physics/relativity/general/` (R1 18, R3 6, R4 8, R5 3) and 9 in `simulation/presets/tier15b.py` (R1 2, R3 4, R4 3);
 none in the dataset. Its R5 rows for `_hermite_crossing` and `run` ("complex_multiply") are false positives of the
 pattern; its R5 row for `rk4_step` is real (section 2, D10). Its R3 row for `JULIAN_CENTURY` is a definition (36 525
 days of 86 400 SI seconds), exact, to be named as such.
@@ -280,7 +280,7 @@ ids: A15b.5 (D1) and A15b.6 (D6).
 ### D10. One function for each operation (R5)
 
 `orbit.rk4_step` and the RK4 written inline in `plunge.plunge` are the fifth and sixth copies of classical RK4; Tier
-10's `engine/tier10_analytical/integrators.rk4` is the named one, an earlier tier, importable. `orbit.coefficients`
+10's `physics/analytical/integrators.rk4` is the named one, an earlier tier, importable. `orbit.coefficients`
 computes r_s = 2GM/c² beside Tier 15a's `schwarzschild_radius`. `plunge.horizon_proper_time` writes Simpson's rule a
 third time (Tier 15a's `clocks._simpson`, the test's own), pending the named quadrature of the calculus audit.
 

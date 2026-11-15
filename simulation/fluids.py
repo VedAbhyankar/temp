@@ -11,7 +11,7 @@ constants, so that its readings are in kelvin and pascal.
 import functools
 import math
 
-from engine.tier12_thermodynamics import van_der_waals as vdw
+from physics.thermodynamics import van_der_waals as vdw
 
 
 class FluidSystem:

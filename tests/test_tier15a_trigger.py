@@ -7,11 +7,11 @@ give no shift, 10.1σ from the measurement.
 Tier 15a passes the trigger: its clocks at the two heights differ by the measured shift. The
 Tier 13b clocks stay in the test as the flat limit, the case Φ = 0."""
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, decimal
-from engine.tier1_vectors.vector import Vector2
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
-from engine.tier13b_relativity.light_clock import LightClock
-from engine.tier15a_clocks_in_gravity import clocks, metric
+from mathematics.quantity import METRE, METRE_PER_SECOND, decimal
+from mathematics.vector import Vector2
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
+from physics.relativity.special.light_clock import LightClock
+from physics.relativity.general import clocks, metric
 
 HARVARD_TOWER = decimal("22.5", METRE)  # Jefferson Tower, Pound and Rebka's flight path
 MEASURED_BOTH_WAYS, MEASURED_SIGMA = 5.13e-15, 0.51e-15  # Pound and Rebka (1960), both ways

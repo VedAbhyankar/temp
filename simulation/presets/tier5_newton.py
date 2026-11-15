@@ -8,7 +8,7 @@ out in full so its explainer can show the very same code. Each evidence function
 scene's universe and sets each law's prediction beside the measured figures (A0.40).
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     between,
     Quantity,
@@ -18,11 +18,11 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     sqrt,
 )
-from engine.tier1_vectors.angles import PI
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.fields import INVERSE_SQUARE
-from engine.tier5_gravitation.units import EARTH_GM, SIDEREAL_RATES
+from mathematics.angles import PI
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation.fields import INVERSE_SQUARE
+from physics.gravitation.units import EARTH_GM, SIDEREAL_RATES
 from simulation.datasets.third_law import (
     ASTRONOMICAL_UNIT,
     GM_SUN,

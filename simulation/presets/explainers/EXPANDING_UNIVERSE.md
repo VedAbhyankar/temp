@@ -14,7 +14,7 @@ The universe is flat (assumption A18.1): Ω_m + Ω_Λ + Ω_r = 1. Planck 2018's 
 t(a) = (1/H₀) ∫₀^a da′ / (a′ E(a′)), with E = H/H₀. With a = u² the integral is the age's own integral (friedmann.age),
 so t(1) = 13.795 Gyr. The scale factor is its inverse, a(t), found by bisection to 10⁻¹⁵. The deceleration parameter
 q = −ä a / ȧ² is zero where 0.5 Ω_m (1 + z)³ + Ω_r (1 + z)⁴ = Ω_Λ; for these values that is z = 0.631, and the
-universe accelerates at every redshift below it. Engine: engine/tier18a_cosmology/expansion.py. The check of the step is
+universe accelerates at every redshift below it. Engine: physics/cosmology/expansion/expansion.py. The check of the step is
 A18.1's: H² stays positive at every scale factor computed, and the scale factor at the age is 1 to 10⁻¹⁵.
 
 The scene's clock starts at z = 3, cosmic time 2.139 Gyr, and stops today at 13.795 Gyr. The run is 11.657 Gyr in 400

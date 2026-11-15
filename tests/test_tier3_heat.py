@@ -3,17 +3,11 @@ A3.13), written before the code, and Joule's paddle-wheel of 1849 run on it."""
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Dimension,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier3_energy import heat
-from engine.tier3_energy.units import JOULE, JOULE_PER_KILOGRAM_KELVIN, KELVIN
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Dimension, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.energy import heat
+from mathematics.units_energy import JOULE, JOULE_PER_KILOGRAM_KELVIN, KELVIN
 from simulation.scene import Scene
 
 KG_PER_SECOND = Dimension(0, -1, mass=1)
@@ -78,7 +72,7 @@ SECTIONS = ("### The question", "### The calculator's answer", "### In the scene
 def test_each_history_explainer_has_its_sections_and_its_code_builds_the_same_scene():
     import re
 
-    from engine.tier0_kinematics_scalar import quantity
+    from mathematics import quantity
     from simulation import presets, readings
     from simulation.presets import tier3_history
 
@@ -97,7 +91,7 @@ def test_each_history_explainer_has_its_sections_and_its_code_builds_the_same_sc
 def test_a_heat_capacity_is_surely_positive():
     """Rigour sweep, docs/rigor/tier2_4_audit.md sprint 6 (D6): a mass or a specific heat
     whose range reaches zero or below is refused, naming A3.12."""
-    from engine.tier0_kinematics_scalar.quantity import Quantity
+    from mathematics.quantity import Quantity
 
     water = decimal("4186", JOULE_PER_KILOGRAM_KELVIN)
     for mass in (decimal("-1", KILOGRAM), Quantity(0.5, KILOGRAM, 1.0)):

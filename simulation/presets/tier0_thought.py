@@ -8,13 +8,7 @@ Scene's public methods and nothing else, written out in full so its explainer ca
 show the very same code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    METRE_PER_SECOND_SQUARED,
-    SECOND,
-    decimal,
-)
+from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
 from simulation.presets.preset import Preset
 from simulation.uniform_field import surface_pull, uniform_field_model_error
 

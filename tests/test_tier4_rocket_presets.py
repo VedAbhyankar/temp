@@ -12,9 +12,9 @@ import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier1_vectors import vector
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from mathematics import quantity
+from mathematics import vector
+from mathematics.units_dynamics import KILOGRAM, NEWTON
 from simulation import presets, readings, rockets
 from simulation.presets.tier4_rockets import TIER4_ROCKET_PRESETS
 from simulation.scene import Scene

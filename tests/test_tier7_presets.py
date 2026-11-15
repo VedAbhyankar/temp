@@ -23,16 +23,10 @@ import sys
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    SECOND,
-    agrees,
-    decimal,
-)
-from engine.tier1_vectors.vector import agrees as vectors_agree
-from engine.tier5_gravitation.units import EARTH_RADIUS
-from engine.tier6_rotation.units import RADIAN_PER_SECOND
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, agrees, decimal
+from mathematics.vector import agrees as vectors_agree
+from physics.gravitation.units import EARTH_RADIUS
+from mathematics.units_rotation import RADIAN_PER_SECOND
 from simulation import presets, readings
 from simulation.presets import tier7
 from simulation.presets.universes import UNIVERSE_PRESETS

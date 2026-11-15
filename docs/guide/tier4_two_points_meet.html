@@ -432,7 +432,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§1</span>Touching, compared in squares</h2>
   <p>A body is still a point. For collisions it is given a radius, a placeholder for a size that says only whether two bodies touch: their centres are no farther apart than the sum of their radii <a class="aid" href="correctness.html#assumption-A4.4">A4.4</a>. A distance needs a square root, and a root rounds. Both sides are lengths, and squaring keeps their order, so the engine compares the squares:</p>
   <p class="formula">|<var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>|² ≤ (<var>r</var><sub>1</sub> + <var>r</var><sub>2</sub>)²,&emsp;&emsp;that is&emsp;&emsp;(<var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>) · (<var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>) ≤ (<var>r</var><sub>1</sub> + <var>r</var><sub>2</sub>)²</p>
-  <figure class="code"><figcaption><span class="code-name">touching</span><span class="code-where">engine/tier4_momentum/collisions.py · lines 57–66</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier4_momentum/collisions.py" data-first="57" data-last="66"><span class="ln" data-n="57"><span class="t-k">def</span> <span class="t-f">touching</span>(x1, r1, x2, r2):</span>
+  <figure class="code"><figcaption><span class="code-name">touching</span><span class="code-where">physics/momentum/collisions.py · lines 57–66</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/momentum/collisions.py" data-first="57" data-last="66"><span class="ln" data-n="57"><span class="t-k">def</span> <span class="t-f">touching</span>(x1, r1, x2, r2):</span>
 <span class="ln" data-n="58">    <span class="t-d">"""Whether two bodies' centres are no farther apart than the sum of their radii (A4.4).</span></span>
 <span class="ln" data-n="59"></span>
 <span class="ln" data-n="60"><span class="t-d">        |x1 - x2| &lt;= r1 + r2</span></span>
@@ -442,11 +442,11 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="64">    _positions(x1, x2)</span>
 <span class="ln" data-n="65">    reach = require(r1, METRE, <span class="t-s">"a radius"</span>) + require(r2, METRE, <span class="t-s">"a radius"</span>)</span>
 <span class="ln" data-n="66">    <span class="t-k">return</span> within((x1 - x2).magnitude(), reach)</span></code></pre></div></figure>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
-<span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2, agrees</span>
-<span class="in">&gt;&gt;&gt; from engine.tier2_dynamics.units import KILOGRAM</span>
-<span class="in">&gt;&gt;&gt; from engine.tier3_energy import energy</span>
-<span class="in">&gt;&gt;&gt; from engine.tier4_momentum import collisions, momentum</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2, agrees</span>
+<span class="in">&gt;&gt;&gt; from mathematics.units_dynamics import KILOGRAM</span>
+<span class="in">&gt;&gt;&gt; from physics.energy import energy</span>
+<span class="in">&gt;&gt;&gt; from physics.momentum import collisions, momentum</span>
 <span class="in">&gt;&gt;&gt; MS = METRE_PER_SECOND</span>
 <span class="in">&gt;&gt;&gt; def at(x): return Vector2(decimal(x, METRE), 0.0 * METRE)</span>
 <span class="in">&gt;&gt;&gt; def moving(v): return Vector2(decimal(v, MS), 0.0 * MS)</span>
@@ -463,7 +463,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>Two bodies that touch while moving apart must not collide again: two gliders pushed apart from touching leave freely. Whether the gap is shrinking is the sign of its rate of change:</p>
   <p class="formula">d/d<var>t</var> |<var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>|² = 2 (<var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>) · (<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>)</p>
   <p>The bodies close when that dot product is negative <a class="aid" href="correctness.html#assumption-A4.5">A4.5</a>. No root, no division, no angle:</p>
-  <figure class="code"><figcaption><span class="code-name">closing</span><span class="code-where">engine/tier4_momentum/collisions.py · lines 69–84</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier4_momentum/collisions.py" data-first="69" data-last="84"><span class="ln" data-n="69"><span class="t-k">def</span> <span class="t-f">closing</span>(x1, v1, x2, v2):</span>
+  <figure class="code"><figcaption><span class="code-name">closing</span><span class="code-where">physics/momentum/collisions.py · lines 69–84</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/momentum/collisions.py" data-first="69" data-last="84"><span class="ln" data-n="69"><span class="t-k">def</span> <span class="t-f">closing</span>(x1, v1, x2, v2):</span>
 <span class="ln" data-n="70">    <span class="t-d">"""Whether two bodies are drawing nearer (A4.5): "surely" where the range of</span></span>
 <span class="ln" data-n="71"></span>
 <span class="ln" data-n="72"><span class="t-d">        (v1 - v2) · (x1 - x2)</span></span>
@@ -502,7 +502,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>Subtracting the formulas above, each body's change along the line is a share of the relative velocity's part along it: <var>u</var><sub>1</sub>′ − <var>u</var><sub>1</sub> = −(2<var>m</var><sub>2</sub>/(<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)) (<var>u</var><sub>1</sub> − <var>u</var><sub>2</sub>). The relative velocity's part along the line, as a vector, is ((<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>) · <var>n</var>) <var>n</var>, and with <var>d</var> = <var>x</var><sub>1</sub> − <var>x</var><sub>2</sub> that is ((<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>) · <var>d</var> / <var>d</var> · <var>d</var>) <var>d</var>: the two square roots that <var>n</var> would need cancel. So the engine writes</p>
   <p class="formula"><var>v</var><sub>1</sub>′ = <var>v</var><sub>1</sub> − (2<var>m</var><sub>2</sub>/(<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)) ((<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>) · <var>d</var> / <var>d</var> · <var>d</var>) <var>d</var></p>
   <p class="formula"><var>v</var><sub>2</sub>′ = <var>v</var><sub>2</sub> + (2<var>m</var><sub>1</sub>/(<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)) ((<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>) · <var>d</var> / <var>d</var> · <var>d</var>) <var>d</var></p>
-  <figure class="code"><figcaption><span class="code-name">elastic</span><span class="code-where">engine/tier4_momentum/collisions.py · lines 139–160</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier4_momentum/collisions.py" data-first="139" data-last="160"><span class="ln" data-n="139"><span class="t-k">def</span> <span class="t-f">elastic</span>(m1, x1, v1, m2, x2, v2, reaction=PAIR, signs=POSITIVE):</span>
+  <figure class="code"><figcaption><span class="code-name">elastic</span><span class="code-where">physics/momentum/collisions.py · lines 139–160</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/momentum/collisions.py" data-first="139" data-last="160"><span class="ln" data-n="139"><span class="t-k">def</span> <span class="t-f">elastic</span>(m1, x1, v1, m2, x2, v2, reaction=PAIR, signs=POSITIVE):</span>
 <span class="ln" data-n="140">    <span class="t-d">"""The two velocities after an elastic collision of two point masses (A4.5, A4.6).</span></span>
 <span class="ln" data-n="141"></span>
 <span class="ln" data-n="142"><span class="t-d">        v1' = v1 - 2 λ m2 / (m1 + λ m2) ((v1 - v2) · n) n</span></span>
@@ -550,7 +550,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§5</span>Sticking, and the energy it loses</h2>
   <p>Bodies that stick share one velocity, and momentum alone fixes it <a class="aid" href="correctness.html#assumption-A4.7">A4.7</a>:</p>
   <p class="formula"><var>v</var>′ = (<var>m</var><sub>1</sub><var>v</var><sub>1</sub> + <var>m</var><sub>2</sub><var>v</var><sub>2</sub>) / (<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)</p>
-  <figure class="code"><figcaption><span class="code-name">stuck</span><span class="code-where">engine/tier4_momentum/collisions.py · lines 195–213</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier4_momentum/collisions.py" data-first="195" data-last="213"><span class="ln" data-n="195"><span class="t-k">def</span> <span class="t-f">stuck</span>(m1, v1, m2, v2, reaction=PAIR, signs=POSITIVE):</span>
+  <figure class="code"><figcaption><span class="code-name">stuck</span><span class="code-where">physics/momentum/collisions.py · lines 195–213</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/momentum/collisions.py" data-first="195" data-last="213"><span class="ln" data-n="195"><span class="t-k">def</span> <span class="t-f">stuck</span>(m1, v1, m2, v2, reaction=PAIR, signs=POSITIVE):</span>
 <span class="ln" data-n="196">    <span class="t-d">"""The one velocity two bodies share after sticking together (A4.7).</span></span>
 <span class="ln" data-n="197"></span>
 <span class="ln" data-n="198"><span class="t-d">        v' = (m1 v1 + λ m2 v2) / (m1 + λ m2)</span></span>
@@ -646,7 +646,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§7</span>The moment of contact, bracketed</h2>
   <p>A scene looks for contacts after each step: every pair of bodies with a radius that touch while closing collides there and then, by the closed form, pair after pair. Each body's calculator starts a new stretch from its new velocity <a class="aid" href="correctness.html#assumption-A4.9">A4.9</a>. The true moment of first contact lies somewhere within the step that found them touching, and the engine does not search inside the step for it; that is Tier 7's.</p>
   <p>It can be bracketed all the same. Motion is continuous, and by the intermediate value theorem a body surely short of a place at one moment and surely past it at a later one reached it in between. The moment lies in the span of the two, their own ranges included <a class="aid" href="correctness.html#assumption-A0.21">A0.21</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">between</span><span class="code-where">engine/tier0_kinematics_scalar/quantity.py · lines 939–953</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier0_kinematics_scalar/quantity.py" data-first="939" data-last="953"><span class="ln" data-n="939"><span class="t-k">def</span> <span class="t-f">between</span>(a, b):</span>
+  <figure class="code"><figcaption><span class="code-name">between</span><span class="code-where">mathematics/quantity.py · lines 939–953</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/quantity.py" data-first="939" data-last="953"><span class="ln" data-n="939"><span class="t-k">def</span> <span class="t-f">between</span>(a, b):</span>
 <span class="ln" data-n="940">    <span class="t-d">"""The range from a to b, either way round, their own ranges included.</span></span>
 <span class="ln" data-n="941"></span>
 <span class="ln" data-n="942"><span class="t-d">    It is an event's window: by continuity, the event lies between a moment surely</span></span>

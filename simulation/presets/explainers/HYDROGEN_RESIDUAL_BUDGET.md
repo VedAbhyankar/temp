@@ -6,7 +6,7 @@ How much of NIST's 0.3658881 cm⁻¹ does each theory account for? Schrödinger'
 
 ### The calculator's answer
 
-Every figure below is computed in binary64 from the closed forms of `engine/tier16b_fine_structure`: an estimate. A splitting is a difference of two energies about 10⁵ times larger, which costs about five of binary64's sixteen digits, so its rounding stays below 10⁻¹⁰ of it, far below the last digit shown. The distances in σ are statistical (A0.40), NIST's uncertainty with the theory's recoil and radiative scales.
+Every figure below is computed in binary64 from the closed forms of `physics/quantum/fine_structure`: an estimate. A splitting is a difference of two energies about 10⁵ times larger, which costs about five of binary64's sixteen digits, so its rounding stays below 10⁻¹⁰ of it, far below the last digit shown. The distances in σ are statistical (A0.40), NIST's uncertainty with the theory's recoil and radiative scales.
 
 The budget reads one line at a time, in MHz and in standard uncertainties of NIST's splitting, 14.99 kHz each.
 
@@ -37,7 +37,7 @@ Set the anomaly to zero, and the Dirac plus a_e line becomes the Dirac line: the
 
 ### Build it yourself
 
-The Dirac splitting is `splitting_3_2_minus_1_2` in `engine/tier16b_fine_structure/dirac.py`. The budget's lines are `splitting_residual_cm()`, `anomaly_splitting_cm()` and `residual_after_anomaly_cm()` in `fine_structure.py`, and `check_recoil_scale` refuses any residual beyond the outside terms (A16b.1, A16b.3).
+The Dirac splitting is `splitting_3_2_minus_1_2` in `physics/quantum/fine_structure/dirac.py`. The budget's lines are `splitting_residual_cm()`, `anomaly_splitting_cm()` and `residual_after_anomaly_cm()` in `fine_structure.py`, and `check_recoil_scale` refuses any residual beyond the outside terms (A16b.1, A16b.3).
 
 ### Sources
 

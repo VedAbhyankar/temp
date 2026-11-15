@@ -9,7 +9,7 @@ the two stretches. A change with an end adds only until that end: from 4 s the b
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,

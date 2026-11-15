@@ -7,9 +7,9 @@ used twice.
 
 from registry_checks import missing_tests, uncited_enforcers, unexplained
 
-from engine.tier0_kinematics_scalar.assumptions import ASSUMPTIONS as TIER0
-from engine.tier1_vectors.assumptions import ASSUMPTIONS as TIER1
-from engine.tier2_dynamics.assumptions import ASSUMPTIONS
+from physics.assumptions.tier0 import ASSUMPTIONS as TIER0
+from physics.assumptions.tier1 import ASSUMPTIONS as TIER1
+from physics.assumptions.tier2 import ASSUMPTIONS
 
 
 def test_every_tier_2_assumption_names_code_that_cites_it_and_tests_that_exist():

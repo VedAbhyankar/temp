@@ -430,7 +430,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="outline">
   <h2><span class="sec">§1</span>An outline, turned to the body's angle</h2>
   <p>Tier 6 gave a body a shape for its moment of inertia. Tier 7 needs where the shape lies. A box's outline is its four corners, counterclockwise, and the outward normal of each face, each turned by the body's angle θ: with <var>u</var> = (cos θ, sin θ) along the box's own x axis and <var>u</var>⊥ = (−sin θ, cos θ) along its y axis, a corner of a box <var>w</var> by <var>h</var> lies at <var>x</var> ± ½<var>w</var> <var>u</var> ± ½<var>h</var> <var>u</var>⊥ <a class="aid" href="correctness.html#assumption-A7.1">A7.1</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">outline</span><span class="code-where">engine/tier7_collision/outline.py · lines 56–73</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier7_collision/outline.py" data-first="56" data-last="73"><span class="ln" data-n="56"><span class="t-k">def</span> <span class="t-f">outline</span>(shape, x, theta):</span>
+  <figure class="code"><figcaption><span class="code-name">outline</span><span class="code-where">physics/collision/outline.py · lines 56–73</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/collision/outline.py" data-first="56" data-last="73"><span class="ln" data-n="56"><span class="t-k">def</span> <span class="t-f">outline</span>(shape, x, theta):</span>
 <span class="ln" data-n="57">    <span class="t-d">"""A Round for a disc, a Polygon for a box, centred at x and turned by theta (A7.1).</span></span>
 <span class="ln" data-n="58"></span>
 <span class="ln" data-n="59"><span class="t-d">    A rod or a dumbbell is refused.</span></span>
@@ -448,15 +448,15 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="71">    right, top = shape.width * <span class="t-n">0.5</span> * along, shape.height * <span class="t-n">0.5</span> * up</span>
 <span class="ln" data-n="72">    corners = [x + right - top, x + right + top, x - right + top, x - right - top]</span>
 <span class="ln" data-n="73">    <span class="t-k">return</span> Polygon(x, corners, [along, up, -along, -up])</span></code></pre></div></figure>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
-<span class="in">&gt;&gt;&gt; from engine.tier1_vectors import angles</span>
-<span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2</span>
-<span class="in">&gt;&gt;&gt; from engine.tier2_dynamics.units import KILOGRAM</span>
-<span class="in">&gt;&gt;&gt; from engine.tier6_rotation import shapes</span>
-<span class="in">&gt;&gt;&gt; from engine.tier6_rotation.body import RigidBody</span>
-<span class="in">&gt;&gt;&gt; from engine.tier7_collision import narrow, outline, solver</span>
-<span class="in">&gt;&gt;&gt; from engine.tier7_collision.impulse import impulse, inverse_effective_mass</span>
-<span class="in">&gt;&gt;&gt; from engine.tier7_collision.static import StaticBody</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from physics.kinematics import angles</span>
+<span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2</span>
+<span class="in">&gt;&gt;&gt; from mathematics.units_dynamics import KILOGRAM</span>
+<span class="in">&gt;&gt;&gt; from physics.rotation import shapes</span>
+<span class="in">&gt;&gt;&gt; from physics.rotation.body import RigidBody</span>
+<span class="in">&gt;&gt;&gt; from physics.collision import narrow, outline, solver</span>
+<span class="in">&gt;&gt;&gt; from physics.collision.impulse import impulse, inverse_effective_mass</span>
+<span class="in">&gt;&gt;&gt; from physics.collision.static import StaticBody</span>
 <span class="in">&gt;&gt;&gt; MS = METRE_PER_SECOND</span>
 <span class="in">&gt;&gt;&gt; def at(x, y): return Vector2(decimal(x, METRE), decimal(y, METRE))</span>
 <span class="in">&gt;&gt;&gt; box_shape = shapes.Box(decimal("0.4", METRE), decimal("0.2", METRE))</span>
@@ -473,7 +473,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p class="formula"><var>s</var>(<var>n</var>) = min<sub><var>w</var></sub> <var>n</var> · (<var>w</var> − <var>v</var>),&emsp;&emsp;apart if some <var>s</var>(<var>n</var>) &gt; 0</p>
   <div class="chart" style="max-width: 44rem"><svg class="guide-figure" viewBox="0 0 700 300" role="img" aria-label="A box above a floor and its shadow on the floor&#x27;s normal" style="font-family:var(--font-mono)"><rect x="11.6" y="250.0" width="436.8" height="40" class="band"/><text x="17.6" y="276.0" text-anchor="start" font-size="11">Floor: top at y = 0</text><polygon points="346.1,120.0 294.1,29.9 113.9,133.9 165.9,224.0" style="fill:none;stroke:var(--range);stroke-width:2"/><line x1="490.0" y1="281.2" x2="490.0" y2="16.0" style="stroke:var(--ink-3);stroke-width:1.2"/><text x="496.0" y="20.0" text-anchor="start" font-size="11" class="label-strong">axis n = (0, 1)</text><text x="500.0" y="94.0" text-anchor="start" font-size="11">the box&#x27;s shadow</text><text x="500.0" y="270.8" text-anchor="start" font-size="11">the floor&#x27;s</text><line x1="490.0" y1="224.0" x2="490.0" y2="29.9" style="stroke:var(--range);stroke-width:5"/><line x1="490.0" y1="250.0" x2="490.0" y2="281.2" style="stroke:var(--ink-2);stroke-width:5"/><text x="500.0" y="241.0" text-anchor="start" font-size="11">gap 50.0 mm: apart</text><line x1="165.9" y1="224.0" x2="490.0" y2="224.0" style="stroke:var(--ink-3);stroke-width:0.8;stroke-dasharray:3 3"/><line x1="11.6" y1="250.0" x2="490.0" y2="250.0" style="stroke:var(--ink-3);stroke-width:0.8;stroke-dasharray:3 3"/><text x="157.9" y="220.0" text-anchor="end" font-size="11">lowest corner</text><line x1="11.6" y1="237.0" x2="448.4" y2="237.0" style="stroke:var(--truth);stroke-width:1.4;stroke-dasharray:6 4"/><text x="11.6" y="231.0" text-anchor="start" font-size="11" class="label-strong" style="fill:var(--truth)">a separating line</text></svg></div>
   <p class="note">The same box 5 cm above the floor. On the floor's normal (0, 1) its shadow, from its lowest corner to its highest, and the floor's, up to y = 0, leave a gap of 50 mm: a line runs between the two shapes, and they are apart. One axis with a gap is enough; the test tries every face's normal until it finds one, and when none has a gap, the shapes touch.</p>
-  <figure class="code"><figcaption><span class="code-name">separations</span><span class="code-where">engine/tier7_collision/narrow.py · lines 223–232</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier7_collision/narrow.py" data-first="223" data-last="232"><span class="ln" data-n="223"><span class="t-k">def</span> <span class="t-f">separations</span>(p, q):</span>
+  <figure class="code"><figcaption><span class="code-name">separations</span><span class="code-where">physics/collision/narrow.py · lines 223–232</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/collision/narrow.py" data-first="223" data-last="232"><span class="ln" data-n="223"><span class="t-k">def</span> <span class="t-f">separations</span>(p, q):</span>
 <span class="ln" data-n="224">    <span class="t-d">"""For each face of the polygon p, the gap to the polygon q, as a list of s_i.</span></span>
 <span class="ln" data-n="225"></span>
 <span class="ln" data-n="226"><span class="t-d">        s_i = min over q's corners w of n_i . (w - v_i)</span></span>
@@ -508,7 +508,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§4</span>The impulse at a point</h2>
   <p>Each body's material at the point moves at <var>v</var> + ω <var>r</var>⊥, <var>r</var> the point's offset from its centre. The closing speed is the part of their difference along <var>n</var>, <var>u</var> = <var>n</var> · <var>v</var><sub>b</sub> + (<var>r</var><sub>b</sub> × <var>n</var>) ω<sub>b</sub> − <var>n</var> · <var>v</var><sub>a</sub> − (<var>r</var><sub>a</sub> × <var>n</var>) ω<sub>a</sub>. An impulse <var>j</var> <var>n</var> on b and −<var>j</var> <var>n</var> on a moves each centre by ±<var>j</var> <var>n</var> / <var>m</var> and turns each body by ±<var>j</var> (<var>r</var> × <var>n</var>) / <var>I</var>, and so changes <var>u</var> by <var>j</var> <var>K</var>. Restitution asks <var>u</var>′ = −<var>e</var> <var>u</var> <a class="aid" href="correctness.html#assumption-A7.5">A7.5</a> <a class="aid" href="correctness.html#assumption-A7.6">A7.6</a>:</p>
   <p class="formula"><var>K</var> = 1/<var>m</var><sub>a</sub> + 1/<var>m</var><sub>b</sub> + (<var>r</var><sub>a</sub> × <var>n</var>)² / <var>I</var><sub>a</sub> + (<var>r</var><sub>b</sub> × <var>n</var>)² / <var>I</var><sub>b</sub>,&emsp;&emsp;<var>j</var> = −(1 + <var>e</var>) <var>u</var> / <var>K</var></p>
-  <figure class="code"><figcaption><span class="code-name">inverse_effective_mass</span><span class="code-where">engine/tier7_collision/impulse.py · lines 139–154</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier7_collision/impulse.py" data-first="139" data-last="154"><span class="ln" data-n="139"><span class="t-k">def</span> <span class="t-f">inverse_effective_mass</span>(a, b, rn_a, rn_b, reaction=<span class="t-n">1.0</span>):</span>
+  <figure class="code"><figcaption><span class="code-name">inverse_effective_mass</span><span class="code-where">physics/collision/impulse.py · lines 139–154</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/collision/impulse.py" data-first="139" data-last="154"><span class="ln" data-n="139"><span class="t-k">def</span> <span class="t-f">inverse_effective_mass</span>(a, b, rn_a, rn_b, reaction=<span class="t-n">1.0</span>):</span>
 <span class="ln" data-n="140">    <span class="t-d">"""K, how much the closing speed changes per unit of impulse.</span></span>
 <span class="ln" data-n="141"></span>
 <span class="ln" data-n="142"><span class="t-d">        K = 1/m_a + 1/m_b + (r_a x n)^2 / I_a + (r_b x n)^2 / I_b</span></span>
@@ -524,7 +524,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="152">        inverse_mass(a) + inverse_mass(b)</span>
 <span class="ln" data-n="153">        + inverse_inertia(a) * square(rn_a) + inverse_inertia(b) * square(rn_b)</span>
 <span class="ln" data-n="154">    )  <span class="t-c"># fmt: skip</span></span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">impulse</span><span class="code-where">engine/tier7_collision/impulse.py · lines 73–81</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier7_collision/impulse.py" data-first="73" data-last="81"><span class="ln" data-n="73"><span class="t-k">def</span> <span class="t-f">impulse</span>(closing, k, e, within=OURS):</span>
+  <figure class="code"><figcaption><span class="code-name">impulse</span><span class="code-where">physics/collision/impulse.py · lines 73–81</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/collision/impulse.py" data-first="73" data-last="81"><span class="ln" data-n="73"><span class="t-k">def</span> <span class="t-f">impulse</span>(closing, k, e, within=OURS):</span>
 <span class="ln" data-n="74">    <span class="t-d">"""The impulse at one point, nothing where the point separates.</span></span>
 <span class="ln" data-n="75"></span>
 <span class="ln" data-n="76"><span class="t-d">        j = (1 + e) max(-u, 0) / K</span></span>
@@ -567,7 +567,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§6</span>The bounce in the Earth's potential</h2>
   <p>A ball dropped from <var>h</var> meets a floor at <var>u</var> and leaves at <var>e</var> <var>u</var>. In a uniform field, ½ <var>u</var>² = <var>g</var> <var>h</var> and ½ (<var>e</var> <var>u</var>)² = <var>g</var> <var>h</var>′, so <var>h</var>′ = <var>e</var>² <var>h</var>. The Earth's pull is <var>G</var> <var>M</var> / <var>r</var>², from the potential −<var>G</var> <var>M</var> / <var>r</var>. Falling from <var>R</var> + <var>h</var> to <var>R</var> gives <var>u</var>² = 2 <var>G</var> <var>M</var> <var>h</var> / (<var>R</var> (<var>R</var> + <var>h</var>)), and rising at <var>e</var> <var>u</var> to <var>h</var>′ needs the same with <var>h</var>′, so</p>
   <p class="formula"><var>h</var>′ / (<var>R</var> + <var>h</var>′) = <var>e</var>² <var>h</var> / (<var>R</var> + <var>h</var>),&emsp;&emsp;<var>h</var>′ = <var>e</var>² <var>h</var> / (1 + (1 − <var>e</var>²) <var>h</var> / <var>R</var>)</p>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier5_gravitation.units import EARTH_RADIUS</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from physics.gravitation.units import EARTH_RADIUS</span>
 <span class="in">&gt;&gt;&gt; big_r = EARTH_RADIUS.value + 0.1</span>
 <span class="in">&gt;&gt;&gt; rise = 0.25 / (1 + 0.75 * 1.0 / big_r)</span>
 <span class="in">&gt;&gt;&gt; rise, 0.25 - rise</span>

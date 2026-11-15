@@ -4,12 +4,13 @@
     python tools/compare_runs.py write SNAPSHOT.json KEY ...    only these presets
     python tools/compare_runs.py --against SNAPSHOT.json        snapshot now, report every difference
     python tools/compare_runs.py --against SNAPSHOT.json --out NEW.json
+    python tools/compare_runs.py --against SNAPSHOT.json --rewrite   after the move: old path strings rewritten as the move did
 
 The check of a move (Phase R stage 1, docs/plans/architecture.md section 6): the snapshot taken
 before it and the one taken after must be equal, bit for bit. Each preset runs in its own process
 for isolation; the steps a preset takes are STEPS, or its entry in SLOW_STEPS when a step is slow,
 fewer if the scene stops first, and the count is written beside the readings. A float is written
-with its hexadecimal form, so equality is of bits, not of decimal text. It reads
+with its hexadecimal form, so equality is of the bits themselves. It reads
 `simulation.readings`, as the sandbox does, and computes no physics.
 """
 
@@ -95,6 +96,21 @@ def differences(old, new, path=""):
         yield path, old, new
 
 
+def renamed(value):
+    """The value with every path string of the old layout rewritten as the move rewrites it (--rewrite):
+    the one difference a move may make to a reading, in a text such as an assumption's enforcing path."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from split_layout import rewrite_text
+
+    if isinstance(value, str):
+        return rewrite_text(value)
+    if isinstance(value, dict):
+        return {k: renamed(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [renamed(v) for v in value]
+    return value
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("command", nargs="?", choices=["write"])
@@ -102,10 +118,13 @@ def main(argv=None):
     parser.add_argument("keys", nargs="*")
     parser.add_argument("--against", help="a snapshot to compare the present tree with")
     parser.add_argument("--out", help="where --against writes the present snapshot")
+    parser.add_argument("--rewrite", action="store_true", help="rewrite the old snapshot's path strings first")
     parser.add_argument("--workers", type=int)
     arguments = parser.parse_args(argv)
     if arguments.against:
         old = json.load(open(arguments.against))
+        if arguments.rewrite:
+            old = renamed(old)
         keys = [k for k in old if k != "_meta"]
         new = take(keys, arguments.workers)
         if arguments.out:

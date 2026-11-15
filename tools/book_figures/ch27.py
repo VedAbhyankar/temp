@@ -2,7 +2,7 @@
 own printed numbers, Einstein's values of 1911 and 1915, the null orbit's run, and the 1919 plates as
 Dyson, Eddington and Davidson (1920) recorded and reduced them.
 
-The deflections are the engine's (engine/tier15c_light/deflection.py) at b = R_sun (IAU 2015 nominal) with
+The deflections are the engine's (physics/relativity/general/deflection.py) at b = R_sun (IAU 2015 nominal) with
 the Sun's GM of Tier 5; the 1919 figures are transcribed from the paper's printed pages (the Internet
 Archive scan philtrans06337895: section 21, p. 306; section 37, pp. 327-328; section 39, pp. 331-332).
 """
@@ -10,9 +10,9 @@ Archive scan philtrans06337895: section 21, p. 306; section 37, pp. 327-328; sec
 import math
 from functools import lru_cache
 
-from engine.tier15c_light import deflection
-from engine.tier15c_light.shapiro import R_SUN
-from engine.tier5_gravitation.units import SUN_GM
+from physics.relativity.general import deflection
+from physics.relativity.general.shapiro import R_SUN
+from physics.gravitation.units import SUN_GM
 
 ARCSEC = deflection.ARCSECONDS_PER_RADIAN
 C = deflection.C_SPEED
@@ -103,7 +103,7 @@ def soldner_c_ratio():
 
 def earth_one_arm():
     """Today's one-arm angle GM/(R c²) at his Earth radius, in arcseconds (Tier 5's Earth GM)."""
-    from engine.tier5_gravitation.units import EARTH_GM
+    from physics.gravitation.units import EARTH_GM
 
     return EARTH_GM.value / (SOLDNER_RADIUS * C * C) * ARCSEC
 
@@ -115,7 +115,7 @@ def soldner_sun_distance():
 
 def modern_sun_distance():
     """The astronomical unit in his Earth radii (IAU 2012 B2, exact in metres)."""
-    from engine.tier15c_light.shapiro import AU
+    from physics.relativity.general.shapiro import AU
 
     return AU / SOLDNER_RADIUS
 
@@ -127,7 +127,7 @@ def parallax(distance_in_radii):
 
 def light_time_ratio():
     """His light time over today's AU/c."""
-    from engine.tier15c_light.shapiro import AU
+    from physics.relativity.general.shapiro import AU
 
     return SOLDNER_LIGHT_TIME * DECIMAL_SECOND / (AU / C)
 
@@ -269,14 +269,14 @@ def deflection_from_gamma(gamma):
 def cassini():
     """The engine's round trip at the record's Cassini geometry (b = 1.6 R_sun, r_P = 6 AU, taken as illustrative):
     the evidence dict of shapiro.cassini_evidence, seconds."""
-    from engine.tier15c_light import shapiro
+    from physics.relativity.general import shapiro
 
     return shapiro.cassini_evidence()
 
 
 def cassini_geometry():
     """b in metres and in solar radii, r_E and r_P in AU, of the record SHAPIRO_DELAY_CASSINI."""
-    from engine.tier15c_light import shapiro
+    from physics.relativity.general import shapiro
 
     p = shapiro.SHAPIRO_DELAY_CASSINI
     return p["b"], p["b_over_r_sun"], p["r_e_au"], p["r_p_au"]
@@ -298,7 +298,7 @@ def doppler_estimate(b_rate=3.0e4):
 def lens_example():
     """The Sun as a point lens at D_l = 1 kpc with a source at D_s = 2 kpc (lens.einstein_radius_range_example), and a
     source at u = β/θ_E = 0.5: θ_E, θ_+, θ_- in milliarcseconds, and the magnifications μ_+, μ_-, total."""
-    from engine.tier15c_light import lens
+    from physics.relativity.general import lens
 
     theta_e = lens.einstein_radius_range_example()
     images = lens.image_angles(0.5, theta_e)
@@ -311,6 +311,6 @@ def lens_example():
 
 def lens_impact_parameter():
     """D_l θ_E for the example, in AU: how close the lensed rays pass the Sun at 1 kpc."""
-    from engine.tier15c_light import lens
+    from physics.relativity.general import lens
 
     return lens.KPC_M * lens.einstein_radius_range_example().value / lens.AU

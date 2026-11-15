@@ -4,7 +4,7 @@ same 10 years; and the yearly signals arrive as the Doppler factor says (A13.1, 
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, decimal
+from mathematics.quantity import DIMENSIONLESS, SECOND, decimal
 from simulation import presets, readings
 
 YEAR = decimal("31557600", SECOND)

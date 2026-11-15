@@ -4,23 +4,17 @@ add_universe takes the universe's H0 (km/s/Mpc) and densities (A18.1: flat, enfo
 is cosmic time counted from the scene's start, which is the universe's time at start_redshift. add_comoving_galaxy
 takes a galaxy's comoving position (a Vector of lengths, in metres, converted by the exact megaparsec). Galaxies
 feel no force: the universe moves them, so a galaxy's proper position is a(t) times its comoving position at every
-reading. The readings are computed by the engine's functions (engine/tier18a_cosmology/expansion.py) at the scene's time.
+reading. The readings are computed by the engine's functions (physics/cosmology/expansion/expansion.py) at the scene's time.
 """
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    METRE_PER_SECOND_SQUARED,
-    SECOND,
-    Quantity,
-)
-from engine.tier1_vectors import curvilinear
-from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier18a_cosmology import expansion
-from engine.tier18a_cosmology.friedmann import age
-from engine.tier18a_cosmology.units import JULIAN_YEAR_S, MEGAPARSEC_M
+from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, Quantity
+from physics.kinematics import curvilinear
+from mathematics.vector import Vector2, Vector3
+from physics.cosmology.expansion import expansion
+from physics.cosmology.expansion.friedmann import age
+from physics.cosmology.expansion.units import JULIAN_YEAR_S, MEGAPARSEC_M
 
 SECONDS_PER_GYR = JULIAN_YEAR_S * 1.0e9
 

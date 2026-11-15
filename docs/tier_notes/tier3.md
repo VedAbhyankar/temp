@@ -415,7 +415,7 @@ At every stop of every preset the work done on each body agrees with the kinetic
 
 ### Assumptions
 
-Every assumption is stated in code, beside the code that enforces it and the tests that check it, and the enforcing code cites the assumption back by its id. Tests fail if an entry names missing code or a missing test, if the code does not cite its entry, or if an entry is missing here. The registries in `engine/tier3_energy/assumptions.py` and `simulation/assumptions.py` (`TIER3_ASSUMPTIONS`) are authoritative. The assumptions of Tiers 0, 1 and 2 all still hold.
+Every assumption is stated in code, beside the code that enforces it and the tests that check it, and the enforcing code cites the assumption back by its id. Tests fail if an entry names missing code or a missing test, if the code does not cite its entry, or if an entry is missing here. The registries in `physics/assumptions/tier3.py` and `simulation/assumptions.py` (`TIER3_ASSUMPTIONS`) are authoritative. The assumptions of Tiers 0, 1 and 2 all still hold.
 
 | Id | Title | Statement | Enforced by |
 |---|---|---|---|

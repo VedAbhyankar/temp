@@ -3,7 +3,7 @@ interferometer and their readings of 1887, a light clock at rest and moving, the
 simultaneity of two frames, and the twins' world lines.
 
 Each function returns one SVG element as text, for {{svg:ch23.NAME}}, or a number the text
-reads by {{eval:...}}. Every number is Tier 13b's arithmetic (engine/tier13b_relativity/), or
+reads by {{eval:...}}. Every number is Tier 13b's arithmetic (physics/relativity/special/), or
 a source's figure from the records of simulation/datasets/relativity.py and particles.py.
 """
 
@@ -23,11 +23,11 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, decimal
-from engine.tier13b_relativity import functions
-from engine.tier13b_relativity.lorentz import add_velocities, gamma_of_speed, rapidity
-from engine.tier13b_relativity.spacetime import C
-from engine.tier1_vectors.vector import Vector2
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from mathematics import functions_t13b as functions
+from physics.relativity.special.lorentz import add_velocities, gamma_of_speed, rapidity
+from mathematics.spacetime import C
+from mathematics.vector import Vector2
 
 # --- the speeds and the factor γ -----------------------------------------------------------------
 
@@ -238,8 +238,8 @@ def train_flash():
     """A train 300 m long at 0.6 c, a flash from its middle: the moments its rear and front are lit,
     in the train's frame (both at once) and in the ground's, each in seconds, by the Lorentz
     transformation of the train-frame events."""
-    from engine.tier13b_relativity.lorentz import Boost
-    from engine.tier13b_relativity.spacetime import event, time_of
+    from physics.relativity.special.lorentz import Boost
+    from mathematics.spacetime import event, time_of
 
     half = decimal("150", METRE)
     t_train = half / C
@@ -282,7 +282,7 @@ def simultaneity():
 def barn_gap():
     """The pole at γ = 2 and the barn 10 m long: (the pole's speed over c, √3/2; the time between the
     two door-shuttings in the pole's frame, γ v (10 m)/c², by equation (lorentz-t), in seconds)."""
-    from engine.tier0_kinematics_scalar.quantity import sqrt
+    from mathematics.quantity import sqrt
 
     beta = sqrt(decimal("0.75", DIMENSIONLESS))
     g = decimal("2", DIMENSIONLESS)

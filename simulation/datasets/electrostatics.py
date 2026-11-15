@@ -10,7 +10,7 @@ how well three trials share one scale; it cannot test the law.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
+from mathematics.quantity import DIMENSIONLESS, Quantity
 from simulation.data import Dataset, Source, measured, scatter_estimated, stated, upper_limit
 
 COULOMB_MEMOIR = Source(

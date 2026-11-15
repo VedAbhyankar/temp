@@ -1,7 +1,7 @@
 # Tier 11d's optics: the rigour audit
 
 Written 2026-10-15 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 2, and section 7's row for
-Tier 11d). It audits `engine/tier11d_optics/` on `main` at 6fef1932: `complex_numbers.py`, `functions.py`,
+Tier 11d). It audits `physics/electromagnetism/optics/` on `main` at 6fef1932: `complex_numbers.py`, `functions.py`,
 `indices.py`, `fresnel.py`, `rays.py`, `graded.py`, `paraxial.py`, `deviation.py`, `guides.py`, `layers.py`,
 `interference.py`, `diffraction.py`, `polarization.py`, `scattering.py` and `assumptions.py`, with the simulation code
 that enforces Tier 11d's assumptions: `simulation/optics.py`, `simulation/optics_assumptions.py`,
@@ -24,7 +24,7 @@ branches.
 An operation holds when its result encloses the exact result for every input in the input ranges, with every
 rounding counted. Each operation was also asked whether its refusals raise with an assumption id on the line of the
 check and go through one named `enforce` (owner items 81 and 88, `docs/plans/creative_mode.md` section 1; the module
-`engine/tier0_kinematics_scalar/enforcement.py` is not yet on main); whether each comparison decides by the ranges
+`mathematics/enforcement.py` is not yet on main); whether each comparison decides by the ranges
 (item 76) and what it does with a branch the ranges leave open (item 89); whether it is written in vector notation
 with dimensions; whether the law it computes is a named function; whether a truncated model carries its model error
 (`docs/guides/data.md`, "A model's own error", item 72); whether each passage from the discrete to the continuous is named
@@ -119,7 +119,7 @@ is broken), gap (the result holds and is wider than it need be, or a piece the t
 
 ### The tool's 172 findings
 
-`docs/RIGOR_AUDIT.md` lists 172 findings for `engine/tier11d_optics`. Ruled: 99 defects, 0 gaps, 73 false positives.
+`docs/RIGOR_AUDIT.md` lists 172 findings for `physics/electromagnetism/optics`. Ruled: 99 defects, 0 gaps, 73 false positives.
 
 R1, bare floats (58): 17 defects, 41 false positives.
 

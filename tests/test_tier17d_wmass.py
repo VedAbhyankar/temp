@@ -9,15 +9,15 @@ residual of the tree value is labelled as the loop correction Δr; it is a resid
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
-from engine.tier17d_standard_model.constants import (
+from mathematics.quantity import DIMENSIONLESS, decimal
+from physics.fields.standard_model.constants import (
     ALPHA_MZ,
     ALPHA_ZERO,
     FERMI_CONSTANT,
     GEV,
     Z_REST_ENERGY,
 )
-from engine.tier17d_standard_model.wmass import tree_w_mass
+from physics.fields.standard_model.wmass import tree_w_mass
 from simulation.data import Measurement, Source, compare
 
 PDG_2026 = Source(

@@ -618,7 +618,7 @@ Deutsch, Brennen and Jessen on neutral atoms, and is not the Pan et al. paper.)
 | Jackson, J. D., Classical Electrodynamics, its section on Thomas precession | The same factor and sense, in the textbook's form | to read |
 | Higham, N. J., Accuracy and Stability of Numerical Algorithms, chapter 3 | The rounding bound of a product of n factors (the n u estimate in groups.py) | to read |
 
-## Tier 14b.4 (`engine/tier14b_atom/helium.py`)
+## Tier 14b.4 (`physics/quantum/atom/helium.py`)
 
 Traced on 2026-10-20. The notes' helium section cites no textbook for its derivation: the three terms are derived in the module's docstring and checked by the tests.
 
@@ -630,7 +630,7 @@ Traced on 2026-10-20. The notes' helium section cites no textbook for its deriva
 
 ## Slice 27 (17c.8 to 17c.12): the abelian Higgs model on the lattice (`docs/tier_notes/tier17c.md`, "The Higgs slice")
 
-Cited in `engine/tier17c_lattice/higgs.py` and in its assumptions, none of them opened for this slice.
+Cited in `physics/fields/lattice/higgs.py` and in its assumptions, none of them opened for this slice.
 
 | Register | Figure | Source to read | State |
 |---|---|---|---|

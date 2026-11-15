@@ -25,7 +25,7 @@ from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = "docs/RIGOR_AUDIT.md"
-SCOPE = ("engine", "simulation")
+SCOPE = ("mathematics", "physics", "simulation")
 PRESETS = "simulation/presets/"
 DATASETS = "simulation/datasets/"
 # The refs a full scan reads (docs/plans/rigor_sweep.md, section 2): main, and every open branch whose name
@@ -37,8 +37,8 @@ OPEN_BRANCHES = ("origin/wip/tier", "origin/wip/worlds-pilot-bridge")
 # implementation, and is flagged only when no outward rounding (OUTWARD) takes its result. The reviewer judges
 # each addition: the Tier 0 quantity, and Tier 11d's complex numbers whose parts are quantities.
 ENCLOSURE_MODULES = (
-    "engine/tier0_kinematics_scalar/quantity.py",
-    "engine/tier11d_optics/complex_numbers.py",
+    "mathematics/quantity.py",
+    "mathematics/complex_numbers.py",
 )
 # R1: a call that widens a float outward: math.nextafter, or a helper whose name holds one of these words.
 OUTWARD = re.compile(r"(nextafter|down|up|out|widen|enclos)", re.IGNORECASE)
@@ -67,7 +67,7 @@ ASSUMPTION_ID = re.compile(r"\bA\d+[a-z]?\.\d+\b")
 # R3: calls whose integer arguments are counts or indices, which are not figures.
 COUNT_CALLS = frozenset({"range", "len", "enumerate", "combinations", "permutations"})
 # R4: a call whose name starts with one of these enforces an assumption. `enforce` is the one check
-# every refusal goes through (engine/tier0_kinematics_scalar/enforcement.py, A0.49).
+# every refusal goes through (mathematics/enforcement.py, A0.49).
 ENFORCING_PREFIXES = ("require", "check", "refuse", "enforce")  # the whole name, or the word before an underscore
 # R5: the names of the operations the theory uses, and the word forms that count as one of them.
 DUPLICATE_WORDS = frozenset(
@@ -140,7 +140,7 @@ def parse(path, text):
 
 
 def package_of(path):
-    """The package a file belongs to: its directory, as engine/tier0_kinematics_scalar or simulation/presets."""
+    """The package a file belongs to: its directory, as physics/kinematics or simulation/presets."""
     return path.rsplit("/", 1)[0] if "/" in path else "."
 
 
@@ -446,7 +446,7 @@ def r3_data(src):
     any literal with 2 or fewer significant digits; the files of simulation/datasets/, where figures belong.
     The reviewer decides on each flag.
     """
-    if not (src.path.startswith("engine/") or src.path.startswith(PRESETS)):
+    if not (src.path.startswith(("engine/", "mathematics/", "physics/")) or src.path.startswith(PRESETS)):
         return []
     if src.path.startswith(DATASETS):
         return []
@@ -535,6 +535,8 @@ def r4_citations(src):
 def is_registry(path):
     """True for an assumption registry: engine/<package>/assumptions.py, or simulation/*assumptions.py."""
     parts = path.split("/")
+    if len(parts) == 3 and parts[0] == "physics" and parts[1] == "assumptions" and parts[2].endswith(".py") and parts[2] != "__init__.py":
+        return True
     if len(parts) == 3 and parts[0] == "engine" and parts[2] == "assumptions.py":
         return True
     return len(parts) == 2 and parts[0] == "simulation" and parts[1].endswith("assumptions.py")

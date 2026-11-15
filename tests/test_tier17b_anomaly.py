@@ -15,14 +15,14 @@ import math
 
 import pytest
 
-from engine.tier17b_qed.anomaly import (
+from physics.fields.qed.anomaly import (
     DIRAC_ANOMALY,
     petermann_sommerfield_a2,
     qed_anomaly,
     qed_anomaly_uncertainty,
     zeta3,
 )
-from engine.tier17b_qed.constants import ALPHA, ALPHA_UNCERTAINTY
+from physics.fields.qed.constants import ALPHA, ALPHA_UNCERTAINTY
 from simulation.datasets.electron_anomaly import ELECTRON_ANOMALY
 
 MEASURED = ELECTRON_ANOMALY["a_e"].value.value

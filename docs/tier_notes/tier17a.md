@@ -24,7 +24,7 @@ Out. Interactions; mixed ends; the 3D sphere–plate geometry beyond its proximi
 
 ## Assumptions
 
-A17a.1 (`engine/tier17a_fields/assumptions.py`): the field is free, massless and non-interacting, so each mode is an independent oscillator; its ends are Dirichlet; the lattice has spacing $a$, which cuts the wavenumbers off above $\pi/a$; the box's length is $L = (N + 1)\,a$. The check on its line refuses a lattice with no site or with a spacing that is not above zero, and `continuum_casimir_energy` refuses a box with no length. The tests refuse a lattice that breaks it: `test_a_lattice_with_no_sites_or_no_spacing_is_refused_by_assumption_a17a_1`.
+A17a.1 (`physics/assumptions/tier17a.py`): the field is free, massless and non-interacting, so each mode is an independent oscillator; its ends are Dirichlet; the lattice has spacing $a$, which cuts the wavenumbers off above $\pi/a$; the box's length is $L = (N + 1)\,a$. The check on its line refuses a lattice with no site or with a spacing that is not above zero, and `continuum_casimir_energy` refuses a box with no length. The tests refuse a lattice that breaks it: `test_a_lattice_with_no_sites_or_no_spacing_is_refused_by_assumption_a17a_1`.
 
 ## Quantizing a normal mode
 
@@ -193,7 +193,7 @@ The 3D measurement's data points, and the theory set beside them in standard unc
 
 ## Slice 24: a massive field, periodic ends, and the sphere–plate sum
 
-Trigger, in this tier's vocabulary: the field is massless with Dirichlet ends, so its Casimir energy is $-\pi\hbar c/(24L)$ and no other. Three things have no code: the same field with a mass $m$, whose energy depends on $mL$; the chain with periodic ends, whose energy is $-\pi\hbar c/(6L)$; and Lamoreaux's sphere beside a plate. The tests are in `tests/test_tier17a_massive_and_plates.py` (failing, then passing) and `tests/test_tier17a_massive.py`. Code: `engine/tier17a_fields/massive.py`, `bessel.py`, `sphere_plate.py`. Assumptions A17a.2 to A17a.5 are registered. A17a.1 names its two relaxations (a mass by A17a.2, periodic ends by A17a.3), and its closed forms stand at $m = 0$.
+Trigger, in this tier's vocabulary: the field is massless with Dirichlet ends, so its Casimir energy is $-\pi\hbar c/(24L)$ and no other. Three things have no code: the same field with a mass $m$, whose energy depends on $mL$; the chain with periodic ends, whose energy is $-\pi\hbar c/(6L)$; and Lamoreaux's sphere beside a plate. The tests are in `tests/test_tier17a_massive_and_plates.py` (failing, then passing) and `tests/test_tier17a_massive.py`. Code: `physics/fields/massive.py`, `bessel.py`, `sphere_plate.py`. Assumptions A17a.2 to A17a.5 are registered. A17a.1 names its two relaxations (a mass by A17a.2, periodic ends by A17a.3), and its closed forms stand at $m = 0$.
 
 Notation: $\Omega = mc^2/\hbar$ (rad/s), $\mu = mc/\hbar = \Omega/c$ (the inverse Compton wavelength, 1/m), $\kappa = 2c/a$.
 
@@ -237,7 +237,7 @@ attractive. The expansion is in $d/R$. Its first correction is of relative order
 
 ### Numbers read from the runs
 
-Each figure comes from `engine/tier17a_fields` as it stands at this commit. Masses are set by $\mu L$ at $L = 1$ m, or at $L = 201$ m where noted.
+Each figure comes from `physics/fields` as it stands at this commit. Masses are set by $\mu L$ at $L = 1$ m, or at $L = 201$ m where noted.
 
 | Check | Value |
 |---|---|

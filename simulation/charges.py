@@ -10,7 +10,7 @@ its new place, its named forces) join the electric kick.
 Derivation: docs/tier_notes/tier11a.md, "The step that turns a velocity".
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     Dimension,
@@ -18,13 +18,14 @@ from engine.tier0_kinematics_scalar.quantity import (
     Quantity,
     require,
 )
-from engine.tier1_vectors.angles import PI
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.units import NEWTON
-from engine.tier5_gravitation.calculus import sqrt
-from engine.tier5_gravitation.fields import Environment
-from engine.tier11a_charge import coulomb, electrostatics, functions, lorentz, magnetic
-from engine.tier11a_charge.units import (
+from mathematics.angles import PI
+from mathematics.vector import Vector
+from mathematics.units_dynamics import NEWTON
+from mathematics.calculus import sqrt
+from physics.gravitation.fields import Environment
+from physics.electromagnetism.charge import coulomb, electrostatics, lorentz, magnetic
+from mathematics import functions_t11a as functions
+from physics.electromagnetism.charge.units import (
     AMPERE,
     AMPERE_METRE,
     COULOMB,

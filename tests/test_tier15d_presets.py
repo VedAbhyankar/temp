@@ -3,9 +3,12 @@ explainer prints, checked against the engine."""
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, Quantity
+from mathematics.quantity import SECOND, Quantity
 from simulation.datasets.hulse_taylor import ADVANCE, ECCENTRICITY, EINSTEIN_DELAY, PERIOD
-from engine.tier15d_waves.inspiral import cumulative_periastron_shift, timing_period_derivative
+from physics.relativity.general.inspiral import (
+    cumulative_periastron_shift,
+    timing_period_derivative,
+)
 from simulation import readings
 from simulation.datasets import find
 from simulation.presets import find_preset

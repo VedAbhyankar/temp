@@ -6,7 +6,7 @@ Two boosts, one by β along x and then one by β along y, do not compose to a bo
 
 ### The calculator's answer
 
-Every figure below is computed by `engine/tier16c_thomas/wigner.py` as a quantity with its range. The angle is 2 arctan of the closed form tan(θ/2) = γβ·γβ/((γ+1)(γ+1)); the cosine is (tr R − 1)/2 from the 4 × 4 matrix product, whose range must contain the closed form's cosine.
+Every figure below is computed by `physics/quantum/thomas/wigner.py` as a quantity with its range. The angle is 2 arctan of the closed form tan(θ/2) = γβ·γβ/((γ+1)(γ+1)); the cosine is (tr R − 1)/2 from the 4 × 4 matrix product, whose range must contain the closed form's cosine.
 
 | β | γ | θ (rad), range | θ (degrees) | cos θ from the matrix, range |
 | --- | --- | --- | --- | --- |
@@ -43,5 +43,5 @@ Call `wigner.wigner_angle_perpendicular` with two perpendicular velocity vectors
 
 ### Sources
 
-- Tier 13b's Lorentz transformation (`engine/tier13b_relativity/lorentz.py`), against which `groups.boost` is checked in the tests.
+- Tier 13b's Lorentz transformation (`physics/relativity/special/lorentz.py`), against which `groups.boost` is checked in the tests.
 - The closed form is derived in `docs/tier_notes/tier16c.md`; no external source is cited for it.

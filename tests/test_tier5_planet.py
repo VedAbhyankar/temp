@@ -7,12 +7,12 @@ form with the pull at one place leaves out (A5.28)."""
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, agrees, between, decimal
-from engine.tier1_vectors.metric import EUCLIDEAN
-from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier1_vectors.vector import agrees as vectors_agree
-from engine.tier5_gravitation.fields import PlanetField
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
+from mathematics.quantity import METRE, SECOND, agrees, between, decimal
+from mathematics.metric import EUCLIDEAN
+from mathematics.vector import Vector2, Vector3
+from mathematics.vector import agrees as vectors_agree
+from physics.gravitation.fields import PlanetField
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 
 MS2 = METRE / (SECOND * SECOND)
 

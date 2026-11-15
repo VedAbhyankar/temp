@@ -10,13 +10,8 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    IndeterminateError,
-    Quantity,
-    decimal,
-)
-from engine.tier13b_relativity import functions
+from mathematics.quantity import DIMENSIONLESS, IndeterminateError, Quantity, decimal
+from mathematics import functions_t13b as functions
 
 GRID = [-40.0, -3.1, -0.7, -0.5, -0.31, -1e-9, 0.0, 1e-12, 0.2, 0.49, 0.51, 1.3, 9.0, 120.0]
 PAIRS = (
@@ -80,7 +75,7 @@ def test_exp_uses_no_libm(monkeypatch):
 
     from tests.rigor_helpers import holds
 
-    monkeypatch.setattr("engine.tier13b_relativity.functions.math.exp", _refused)
+    monkeypatch.setattr("mathematics.functions_t13b.math.exp", _refused)
     spread = functions.exp(Quantity(3.0, DIMENSIONLESS, 0.1))
     below = functions.exp(Quantity(-800.0, DIMENSIONLESS))
     with localcontext() as context:

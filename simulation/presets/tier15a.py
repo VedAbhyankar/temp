@@ -1,11 +1,11 @@
 """Tier 15a's presets: a clock at each of two heights in the Earth's field, and GPS's clocks over a day.
 
 Each build function calls the Scene's public methods and nothing else. The evidence functions read
-the scene's clocks and the weak-field clock of engine/tier15a_clocks_in_gravity, and set the
+the scene's clocks and the weak-field clock of physics/relativity/general, and set the
 figures beside the measurements (simulation/datasets/gravity_clocks.py, simulation/datasets/relativity.py).
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -16,11 +16,11 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     sqrt,
 )
-from engine.tier1_vectors.vector import Vector2
-from engine.tier13b_relativity.spacetime import C
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, SIDEREAL_RATES
-from engine.tier15a_clocks_in_gravity import clocks, metric
+from mathematics.vector import Vector2
+from mathematics.spacetime import C
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, SIDEREAL_RATES
+from physics.relativity.general import clocks, metric
 from simulation.datasets.gravity_clocks import GRAVITY_CLOCKS
 from simulation.datasets.relativity import RELATIVITY
 from simulation.presets.evidence import named

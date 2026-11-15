@@ -1,7 +1,7 @@
 /*
  * Chapter 4's applets, "Force and mass". Every number shown is worked by the port of the
  * engine's arithmetic (docs/guide/quantity.js, kit.Q), each with its range; the Earth's
- * pull is G M / R² from the engine's constants (engine/tier5_gravitation/units.py: G M
+ * pull is G M / R² from the engine's constants (physics/gravitation/units.py: G M
  * with three standard uncertainties as its range, R the mean radius).
  *
  *   ch04.pendulums  Newton's test of the two masses: two pendulums whose masses differ by

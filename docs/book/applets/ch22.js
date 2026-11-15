@@ -1,6 +1,6 @@
 /*
  * Chapter 22's applets, "Entropy and time's arrow". Every count, logarithm and tick is worked
- * by the port of Tier 12's arithmetic, docs/book/port/tier12.js (engine/tier12_thermodynamics:
+ * by the port of Tier 12's arithmetic, docs/book/port/tier12.js (physics/thermodynamics:
  * exponential.log_of_whole, counting), held to the engine bit for bit by tests/test_book.py.
  *
  *   ch22.solids  two Einstein solids sharing their quanta: ln W for every share, counted

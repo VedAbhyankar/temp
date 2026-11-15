@@ -54,4 +54,4 @@ scene.stop_at_time(decimal("3", SECOND))
 
 ### Sources
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 16, "Collisions - Elastic and Inelastic - Center of Mass Frame of Reference"; the Moon's G M and radius as the engine holds them (Tier 5, `engine/tier5_gravitation/units.py`).
+MIT 8.01 Fall 1999 (Lewin), Lecture 16, "Collisions - Elastic and Inelastic - Center of Mass Frame of Reference"; the Moon's G M and radius as the engine holds them (Tier 5, `physics/gravitation/units.py`).

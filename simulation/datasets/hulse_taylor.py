@@ -12,7 +12,7 @@ the paper's.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, Quantity
+from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity
 from simulation.data import Dataset, Source, measured
 
 WEISBERG_HUANG = Source(

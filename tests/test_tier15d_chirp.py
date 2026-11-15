@@ -19,9 +19,9 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
-from engine.tier5_gravitation.units import SIGMAS
-from engine.tier15d_waves.chirp import (
+from mathematics.quantity import DIMENSIONLESS, Quantity
+from physics.gravitation.units import SIGMAS
+from physics.relativity.general.chirp import (
     BREAKDOWN_V_OVER_C,
     HERTZ,
     MAX_FIRST_CORRECTION,
@@ -32,7 +32,7 @@ from engine.tier15d_waves.chirp import (
     time_to_coalescence,
     velocity_over_c,
 )
-from engine.tier15d_waves.inspiral import chirp_mass
+from physics.relativity.general.inspiral import chirp_mass
 
 Z90 = 1.6449  # the two-sided 90% quantile of a Gaussian, in standard uncertainties
 

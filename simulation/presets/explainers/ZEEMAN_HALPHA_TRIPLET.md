@@ -40,6 +40,6 @@ scene.stop_at_time(decimal("1", SECOND))
 
 ### Sources
 
-- The Schrödinger H-alpha centre from `engine/tier14b_atom/series.py`; the dipole pairs from `engine/tier14b_atom/zeeman.py` (A14b.14, A14b.15).
+- The Schrödinger H-alpha centre from `physics/quantum/atom/series.py`; the dipole pairs from `physics/quantum/atom/zeeman.py` (A14b.14, A14b.15).
 - CODATA 2022 and the record of `records.py`, as in ZEEMAN_BASE_CASE.
 - Zeeman's observations of 1896 to 1897, and Lorentz's account of them: to read.

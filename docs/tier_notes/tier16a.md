@@ -80,7 +80,7 @@ $$
 s^2 + \left(\frac{\omega_C\,dt}{2}\right)^2 \le 1.
 $$
 
-This is the bound A16a.1, and `check_stability` in `engine/tier16a_relativistic/klein_gordon.py` refuses a step past it on the line of its check. The bound implies $c\,dt \le dx$.
+This is the bound A16a.1, and `check_stability` in `physics/quantum/relativistic/klein_gordon.py` refuses a step past it on the line of its check. The bound implies $c\,dt \le dx$.
 
 ### The lattice group velocity
 
@@ -148,7 +148,7 @@ The eigenvector of $+E$ is $(\hbar c k,\ E - mc^2)$, and that of $-E$ is $(\hbar
 
 The projectors onto the two branches are $P_\pm = (1 \pm H/E)/2$. They satisfy $H P_\pm = \pm E P_\pm$, and $P_+ + P_- = 1$. The positive branch carries the particle. The negative branch belongs to the same solutions, and a packet containing both branches shows the interference that gives zitterbewegung.
 
-The Dirac equation in 1+1 dimensions is solved here on a periodic grid by its exact Fourier modes, in `engine/tier16a_relativistic/dirac.py`. Each mode evolves by
+The Dirac equation in 1+1 dimensions is solved here on a periodic grid by its exact Fourier modes, in `physics/quantum/relativistic/dirac.py`. Each mode evolves by
 
 $$
 e^{-iH(k)t} = \cos(Et) - i\sin(Et)\,\frac{H}{E},

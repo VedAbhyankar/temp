@@ -431,7 +431,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§1</span>A path with exact derivatives</h2>
   <p>A path is three functions of time: the place r(<var>t</var>), its velocity v = dr/d<var>t</var> and its acceleration a = dv/d<var>t</var>. The engine writes all three in closed form, each derivative worked by hand, and evaluates them in its interval arithmetic, so each value carries a range that holds the exact one <a class="aid" href="correctness.html#assumption-A1.20">A1.20</a>. On a circle the angle θ = θ₀ + ω₀<var>t</var> + ½α<var>t</var>² carries the unit vectors ê<sub>r</sub> = (cos θ, sin θ) and ê<sub>θ</sub>, a quarter turn ahead; since dê<sub>r</sub>/d<var>t</var> = θ̇ ê<sub>θ</sub> and dê<sub>θ</sub>/d<var>t</var> = −θ̇ ê<sub>r</sub>,</p>
   <p class="formula">r = c + <var>R</var> ê<sub>r</sub>,&emsp; v = <var>R</var>θ̇ ê<sub>θ</sub>,&emsp; a = <var>R</var>θ̈ ê<sub>θ</sub> − <var>R</var>θ̇² ê<sub>r</sub></p>
-  <figure class="code"><figcaption><span class="code-name">circle</span><span class="code-where">engine/tier1_vectors/curvilinear.py · lines 91–134</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/curvilinear.py" data-first="91" data-last="134"><span class="ln" data-n="91"><span class="t-k">def</span> <span class="t-f">circle</span>(centre, radius, phase, rate, rate_change=<span class="t-k">None</span>):</span>
+  <figure class="code"><figcaption><span class="code-name">circle</span><span class="code-where">physics/kinematics/curvilinear.py · lines 91–134</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/kinematics/curvilinear.py" data-first="91" data-last="134"><span class="ln" data-n="91"><span class="t-k">def</span> <span class="t-f">circle</span>(centre, radius, phase, rate, rate_change=<span class="t-k">None</span>):</span>
 <span class="ln" data-n="92">    <span class="t-d">"""A circle about `centre` of `radius`, its angle θ = θ₀ + ω₀t + ½αt² from x̂ (A1.20).</span></span>
 <span class="ln" data-n="93"></span>
 <span class="ln" data-n="94"><span class="t-d">        r = c + R ê_r,   v = R θ̇ ê_θ,   a = R θ̈ ê_θ - R θ̇² ê_r</span></span>
@@ -475,9 +475,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="132"></span>
 <span class="ln" data-n="133">    parts = {<span class="t-s">"centre"</span>: centre, <span class="t-s">"radius"</span>: radius, <span class="t-s">"phase"</span>: phase, <span class="t-s">"rate"</span>: rate, <span class="t-s">"rate_change"</span>: alpha}</span>
 <span class="ln" data-n="134">    <span class="t-k">return</span> Path(<span class="t-s">"circle"</span>, parts, r, v, a, bound)</span></code></pre></div></figure>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
-<span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2</span>
-<span class="in">&gt;&gt;&gt; from engine.tier1_vectors import curvilinear</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2</span>
+<span class="in">&gt;&gt;&gt; from physics.kinematics import curvilinear</span>
 <span class="in">&gt;&gt;&gt; centre = Vector2(0.0 * METRE, 0.0 * METRE)</span>
 <span class="in">&gt;&gt;&gt; stone = curvilinear.circle(centre, decimal("2", METRE), Quantity(0.0), decimal("3", SECOND**-1))</span>
 <span class="in">&gt;&gt;&gt; now = stone.state(decimal("0.5", SECOND))</span>
@@ -495,7 +495,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>The unit tangent is the velocity scaled by the reciprocal of the speed, T = (1/<var>v</var>) v. Writing v = <var>v</var> T and differentiating, a = (d<var>v</var>/d<var>t</var>) T + <var>v</var> (dT/d<var>t</var>). T has length one throughout, so T · dT/d<var>t</var> = 0: dT/d<var>t</var> lies across the path. Its size is <var>v</var> times the curvature κ, the turn of T per metre of path, and its direction is the unit normal N. With ρ = 1/κ,</p>
   <p class="formula">a = (d<var>v</var>/d<var>t</var>) T + (<var>v</var>²/ρ) N</p>
   <p>The engine takes the tangential part as a projection, d<var>v</var>/d<var>t</var> = a · T, and the normal vector as what remains of a, a − (d<var>v</var>/d<var>t</var>) T, scaled to length one:</p>
-  <figure class="code"><figcaption><span class="code-name">intrinsic</span><span class="code-where">engine/tier1_vectors/curvilinear.py · lines 230–256</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/curvilinear.py" data-first="230" data-last="256"><span class="ln" data-n="230"><span class="t-k">def</span> <span class="t-f">intrinsic</span>(state):</span>
+  <figure class="code"><figcaption><span class="code-name">intrinsic</span><span class="code-where">physics/kinematics/curvilinear.py · lines 230–256</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/kinematics/curvilinear.py" data-first="230" data-last="256"><span class="ln" data-n="230"><span class="t-k">def</span> <span class="t-f">intrinsic</span>(state):</span>
 <span class="ln" data-n="231">    <span class="t-d">"""The intrinsic split of a path's acceleration at one moment (A1.21, A1.22).</span></span>
 <span class="ln" data-n="232"></span>
 <span class="ln" data-n="233"><span class="t-d">        T = v / |v|,   dv/dt = a · T,   v²/ρ = |v × a| / |v|,   N = (a - (dv/dt) T) / (v²/ρ)</span></span>
@@ -556,7 +556,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="refused">
   <h2><span class="sec">§4</span>Where the frame does not exist</h2>
   <p>T needs a direction of motion. A point on the rim of a rolling wheel stops each time it touches the ground, and there its speed's range holds zero: T, N and ρ are refused <a class="aid" href="correctness.html#assumption-A1.21">A1.21</a>. N needs a turn: on the S-bend's crossing the normal part's range holds zero: N has no direction and ρ is unbounded, infinite at the exact crossing where the osculating circle becomes the tangent line, so the curvature is reported with no N and no ρ <a class="aid" href="correctness.html#assumption-A1.22">A1.22</a>.</p>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.angles import PI</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.angles import PI</span>
 <span class="in">&gt;&gt;&gt; rim = curvilinear.cycloid(centre, decimal("0.336", METRE), decimal("20", SECOND**-1))</span>
 <span class="in">&gt;&gt;&gt; curvilinear.intrinsic(rim.state(decimal("0.314", SECOND))).radius</span>
 <span class="out">Quantity(0.0021405255196763743, m, radius=4.7719163689952104e-12)</span>
@@ -586,7 +586,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="sampled">
   <h2><span class="sec">§6</span>From sampled places</h2>
   <p>Places sampled <var>h</var> apart give the velocity and acceleration by central differences. Taylor's theorem with Lagrange's remainder on each axis bounds what they leave out by <var>M</var>₃<var>h</var>²/6 and <var>M</var>₄<var>h</var>²/12, where <var>M</var>₃ and <var>M</var>₄ bound the third and fourth derivatives over the samples; the engine widens each axis's range by it, and the quantities count every rounding <a class="aid" href="correctness.html#assumption-A1.24">A1.24</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">sampled_velocity</span><span class="code-where">engine/tier1_vectors/curvilinear.py · lines 322–333</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/curvilinear.py" data-first="322" data-last="333"><span class="ln" data-n="322"><span class="t-k">def</span> <span class="t-f">sampled_velocity</span>(before, after, h, jerk):</span>
+  <figure class="code"><figcaption><span class="code-name">sampled_velocity</span><span class="code-where">physics/kinematics/curvilinear.py · lines 322–333</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/kinematics/curvilinear.py" data-first="322" data-last="333"><span class="ln" data-n="322"><span class="t-k">def</span> <span class="t-f">sampled_velocity</span>(before, after, h, jerk):</span>
 <span class="ln" data-n="323">    <span class="t-d">"""v at the middle of three samples h apart, by the central difference (A1.24).</span></span>
 <span class="ln" data-n="324"></span>
 <span class="ln" data-n="325"><span class="t-d">        v ≈ (r(t+h) - r(t-h)) / 2h,   truncation ≤ M₃ h² / 6 on each axis</span></span>

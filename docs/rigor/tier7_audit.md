@@ -1,7 +1,7 @@
 # Tier 7's contacts: the rigour audit
 
 Written 2026-10-14 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 2, and section 7's row for
-Tier 7). It audits `engine/tier7_collision/` on `main` at 757af9c2: `outline.py`, `broad.py`, `narrow.py`,
+Tier 7). It audits `physics/collision/` on `main` at 757af9c2: `outline.py`, `broad.py`, `narrow.py`,
 `impulse.py`, `solver.py`, `declared.py`, `restitution.py`, `rounding.py`, `static.py` and `assumptions.py`, with the
 simulation code that enforces Tier 7's assumptions (`simulation/contacts.py`, `simulation/rigidity.py`, the A7.12 to
 A7.22 rows of `simulation/assumptions.py` and their checks in `simulation/scene.py`) and the dataset the engine's
@@ -83,7 +83,7 @@ theory uses is missing).
 
 ### The tool's 76 findings
 
-`docs/RIGOR_AUDIT.md` lists 76 findings for `engine/tier7_collision`. Ruled: 20 defects, 4 gaps, 52 false positives.
+`docs/RIGOR_AUDIT.md` lists 76 findings for `physics/collision`. Ruled: 20 defects, 4 gaps, 52 false positives.
 
 R1, bare floats (15): 4 defects, 11 false positives.
 
@@ -220,7 +220,7 @@ follows from the tolerance, and a run that does not reach it within a stated cap
 ### 4.7 The rigid limit's model error (D9, G4)
 
 A body moved as one ignores the time τ = L/c a push takes to cross it. For a uniform bar after a blow Δv, every point
-stays within Δv τ of the rigid motion (A9.14, `engine/tier9_oscillation/rigid_limit.py`); for a disc or a box the
+stays within Δv τ of the rigid motion (A9.14, `physics/oscillation/rigid_limit.py`); for a disc or a box the
 bar's bound on the longest chord is an estimate. The number of item 86 is τ/dt: the rigid step is consistent where
 τ is small beside dt and beside the time between contacts. At simultaneous contacts the rigid limit has no unique
 answer: three equal steel balls in a row struck at one end end with the first two at rest for stiff contacts in
@@ -429,7 +429,7 @@ Five questions:
 
 The window's pass over Tier 7 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
 2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
-It read `engine/tier7_collision/` (eleven modules), `simulation/presets/tier7.py`, `tier7_billiards.py`, `tier7_ice.py`
+It read `physics/collision/` (eleven modules), `simulation/presets/tier7.py`, `tier7_billiards.py`, `tier7_ice.py`
 and `tier7_universes.py` (22 presets), `docs/tier_notes/tier7.md` (475 lines), `docs/walkthrough/tier7.md` (91 lines),
 the guide page `tier7_contacts.html`, `simulation/rigidity.py` and this audit, on `main` at ac5efa0a. Checks run: a
 script over the 22 keys (every preset has an explainer and a link from the notes; 10 are absent from the

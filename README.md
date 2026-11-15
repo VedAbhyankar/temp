@@ -40,7 +40,7 @@ Tier 10, the Lagrangian and the Hamiltonian, writes a system's motion from one f
 
 Tier 11a, charges, static fields and the Lorentz force, adds charge, a property of a body like its mass, a number of coulombs of either sign, with the ampere a base dimension. Coulomb's law, F = k q₁ q₂ (x₁ − x₂)/|x₁ − x₂|³, is gravitation's twin. It is set beside Coulomb's torsion balance of 1785 and beside the null test of a charged shell, whose field inside is zero only under the inverse square: Cavendish's test of 1773 bounds the exponent's departure δ, in a force 1/r^(2+δ), by |δ| < 1/50, and Williams, Faller and Hill's of 1971 finds δ = (2.7 ± 3.1) × 10⁻¹⁶. Fixed sources give a potential φ and a field E = −∇φ; wires, loops and magnets give B by the Biot–Savart law, with its vector potential A; and the Lorentz force q(E + v × B) moves a charge by the Boris step. A force that depends on the velocity has no potential of the places alone, Tier 10's trigger; the charged L = ½ m v · v − q φ + q v · A gives it through Tier 10's Euler–Lagrange equations. Every field is the field of its sources where they are now (A11.8). Twenty-three presets, from like and unlike charges and Coulomb's balance to Millikan's drop, Thomson's tube and the aurora. See `docs/tier_notes/tier11a.md` and `docs/walkthrough/tier11a.md`.
 
-Tier 11b, induction in the quasi-static limit, adds the magnetic flux through a ring and Faraday's law: a ring whose current is a state, driven by the EMF of a changing flux and held back by its resistance and self-inductance, pushes back on the magnet that drives it, Lenz's law. It adds motional EMF, q v × B on a moving conductor's charges; mutual inductance; the energy kept in a magnetic field; circuits of lumped elements, RC, RL, LC and RLC in closed form, and coupled loops stepped by Kirchhoff's voltage law; the transformer; eddy currents in a copper tube as a stack of rings, the brake a falling magnet feels; and the induced electric field, E = −∂A/∂t, whose lines close on themselves. Every field is still that of its sources' present state, and the quasi-static ratio says how far that can be trusted. The engine, its Scene support (`simulation/induction.py`) and its data (`simulation/datasets/induction.py`: Faraday's ring of 1831, Weber and Kohlrausch's ratio of units) are on `main`; no presets or lesson yet. See `docs/plans/tier11b.md` and `engine/tier11b_induction/`.
+Tier 11b, induction in the quasi-static limit, adds the magnetic flux through a ring and Faraday's law: a ring whose current is a state, driven by the EMF of a changing flux and held back by its resistance and self-inductance, pushes back on the magnet that drives it, Lenz's law. It adds motional EMF, q v × B on a moving conductor's charges; mutual inductance; the energy kept in a magnetic field; circuits of lumped elements, RC, RL, LC and RLC in closed form, and coupled loops stepped by Kirchhoff's voltage law; the transformer; eddy currents in a copper tube as a stack of rings, the brake a falling magnet feels; and the induced electric field, E = −∂A/∂t, whose lines close on themselves. Every field is still that of its sources' present state, and the quasi-static ratio says how far that can be trusted. The engine, its Scene support (`simulation/induction.py`) and its data (`simulation/datasets/induction.py`: Faraday's ring of 1831, Weber and Kohlrausch's ratio of units) are on `main`; no presets or lesson yet. See `docs/plans/tier11b.md` and `physics/electromagnetism/induction/`.
 
 Tier 11c, fields that move, gives every interaction light's delay: a sheet of current switched on at t = 0 reaches a second sheet 1 m away after 1 m / c = 3.33564 ns, where every force before it acts at once. Charge conservation demands Maxwell's displacement current, ε₀ ∂E/∂t, in Ampère's law, and with it the two curls make a wave at 1/√(μ₀ ε₀). The Yee grid steps Maxwell's equations on one, two or three axes, E on the edges of each cell and B on its faces; its dispersion is proven, its rounding bounded through its discrete energy, and its truncation estimated by refinement where no proof is practical. Light's measured speeds stand beside the prediction: Weber and Kohlrausch's ratio of units of 1856, 310 740 km/s with no stated uncertainty, is undecided (+3.65%); Foucault's figure of 1862, his bound read as a maximum, disagrees at 6.21σ; Evenson's of 1972 agrees at 1.64σ. A point charge's field comes from its own past (Liénard and Wiechert), an accelerated charge radiates Larmor's power, between moving charges the third law's strong form fails and the field's momentum makes up the difference, and every force so far is looked back on at its finite speed. Thirteen presets, from the two sheets to a dipole that radiates and gravity at light's speed. See `docs/tier_notes/tier11c.md` and `docs/walkthrough/tier11c.md`.
 
@@ -93,44 +93,44 @@ The guides (`docs/guide/index.html`) walk through each tier's hardest parts, bui
 ## Layout
 
 ```
-engine/tier0_kinematics_scalar/   mathematics and physics, the math module alone
+physics/kinematics/   mathematics and physics, the math module alone
     quantity.py      units algebra (length, time) and proven error ranges
     closed_form.py   the calculator: constant-acceleration motion in closed form
     particle.py      Particle1D, stepped by forward Euler, its error declared
     assumptions.py   the engine's assumptions, each with where it is enforced
-engine/tier1_vectors/             vectors, angles, Particle, its calculator, telemetry
+physics/kinematics/             vectors, angles, Particle, its calculator, telemetry
     vector.py        Vector of any number of axes, componentwise ranges, Euclidean length
     angles.py        pi, degrees, sin and cos with proven ranges, polar and spherical
     particle.py      Particle: forward Euler axis by axis, its telemetry
     closed_form.py   the calculator on vectors; relative velocity and position
     telemetry.py     the registry every tier adds its readings to
     assumptions.py   A1.1-A1.3 and A1.4-A1.13
-engine/tier2_dynamics/            mass, force, F = ma
+physics/dynamics/            mass, force, F = ma
     units.py         the kilogram and the newton
     closed_form.py   a = F (1/m) and the weight m g, with ranges
     particle.py      Particle: Tier 1's, given a mass, a force accumulator and a = F/m
     assumptions.py   A2.1 and A2.2-A2.9
-engine/tier3_energy/              work, energy and power, read after the steps
+physics/energy/              work, energy and power, read after the steps
     energy.py        work F · d, kinetic energy ½ m v · v, potential energy, power F · v
-engine/tier4_momentum/            momentum, impulse, two point masses colliding
+physics/momentum/            momentum, impulse, two point masses colliding
     momentum.py      p = m v and the impulse F dt
     collisions.py    elastic and sticking collisions in closed form
-engine/tier5_gravitation/         gravitation, the environment, three integrators
+physics/gravitation/         gravitation, the environment, three integrators
     gravity.py       F = G m₁ m₂ / r², the uniform field derived from it
     fields.py        the environment: the metric, fields with members, force or potential
     calculus.py      gradient, divergence and curl by dual numbers
     integrators.py   the World: bodies stepped together by Euler, symplectic Euler or Verlet
     sensitivity.py   the World's error carried from its inputs (with slopes.py, enclosure.py)
-engine/tier6_rotation/            a rigid body in a plane: shape, angle, spin, torque
+physics/rotation/            a rigid body in a plane: shape, angle, spin, torque
     body.py          RigidBody, turned by torques
     shapes.py        disc, box and dumbbell, with their moments of inertia
     turning.py       the pull of fixed masses on each lump of a body
-engine/tier7_collision/           where shapes touch, and the impulses that part them
+physics/collision/           where shapes touch, and the impulses that part them
     broad.py, narrow.py   bounding boxes, then the separating axis test and the manifold
     impulse.py, solver.py the impulse at a point, and sequential impulses
     static.py        floors and walls that nothing moves
     declared.py      the ranges a contact's result carries
-engine/tier8_constraints/         constraints, friction, joints and the solve with a memory
+physics/constraints/         constraints, friction, joints and the solve with a memory
     rows.py          a constraint's row: one direction along which an impulse keeps two velocities
     constraint.py    the constraint, named; the solve over its rows, warm started
     contact.py       Tier 7's contact as a constraint: a normal row, a friction row and a memory
@@ -140,7 +140,7 @@ engine/tier8_constraints/         constraints, friction, joints and the solve wi
     declared.py      the ranges a solve's result carries, estimated (A8.8)
     lohner.py        Lohner's QR method: a joint island's error as a box in a turned frame
     pendulum.py      a pendulum's exact period at any amplitude, with elliptic.py
-engine/tier9_oscillation/         springs, damping, driving, chains, the string, the rigid limit
+physics/oscillation/         springs, damping, driving, chains, the string, the rigid limit
     spring.py        a spring, a dashpot and drag; system.py and stepping.py join and step the bodies
     driving.py       a driving force F₀ cos(Ωt + φ), its work booked
     closed_form.py   the oscillator in closed form, the calculator; linear.py, a run's proven error
@@ -149,7 +149,7 @@ engine/tier9_oscillation/         springs, damping, driving, chains, the string,
     rigid_limit.py   the rigid body as the limit of an elastic one, the error proven for a bar
     elliptic.py      the arithmetic-geometric mean and the exact periods it gives
     air_drag.py      air drag that grows with the square of the speed
-engine/tier10_analytical/         generalized coordinates, the Lagrangian and the Hamiltonian
+physics/analytical/         generalized coordinates, the Lagrangian and the Hamiltonian
     coordinates.py   generalized coordinates, each with a name and a dimension
     lagrangian.py    a system and its equations of motion from L = T − U, by nested dual numbers
     linear.py        the mass matrix factored and solved, in either arithmetic
@@ -166,7 +166,7 @@ engine/tier10_analytical/         generalized coordinates, the Lagrangian and th
     section.py       Poincaré's sections, each crossing in its window
     action.py        the action of a path, and its change when the path is wiggled
     typed.py         a Lagrangian typed as text, read by a parser with no eval
-engine/tier11a_charge/            charge, static fields, currents and the Lorentz force
+physics/electromagnetism/charge/            charge, static fields, currents and the Lorentz force
     units.py         the ampere, the coulomb, the volt, the tesla and the constants
     coulomb.py       Coulomb's law among charged bodies, gravitation's twin
     electrostatics.py fixed sources: point charges, shells, dipoles, a uniform field; φ and E = −∇φ
@@ -175,7 +175,7 @@ engine/tier11a_charge/            charge, static fields, currents and the Lorent
     lorentz.py       the Lorentz force q(E + v × B) and the Boris step
     charged_world.py charged bodies stepped together by Boris through the fields
     lagrangian.py    the Lorentz force from the charged Lagrangian
-engine/tier11b_induction/         induction in the quasi-static limit
+physics/electromagnetism/induction/         induction in the quasi-static limit
     flux.py          the flux through a ring, and the inductances
     ring.py          a ring whose current is a state, driven by Faraday's law
     magnet_and_ring.py a magnet on a ring's axis and the ring that pushes it back
@@ -186,7 +186,7 @@ engine/tier11b_induction/         induction in the quasi-static limit
     transformer.py   two coupled coils in their steady state
     eddy.py          eddy currents in a copper tube as a stack of rings
     quasi_static.py  the quasi-static ratio: how far fields of the present state can be trusted
-engine/tier11c_fields_that_move/  Maxwell's equations on a grid, fields from the past
+physics/electromagnetism/fields_that_move/  Maxwell's equations on a grid, fields from the past
     yee.py           Maxwell's equations on a Yee grid of one, two or three axes: E on edges, B on faces
     dispersion.py    the grid's dispersion, proven; refinement.py, its truncation estimated
     grid_rounding.py the grid's rounding, bounded through its discrete energy
@@ -196,7 +196,7 @@ engine/tier11c_fields_that_move/  Maxwell's equations on a grid, fields from the
     radiation.py     Larmor's power, the dipole's pattern, the size of the radiation reaction left out
     galilean.py      Maxwell's equations seen by Galileo's rules: the test they fail
     propagation.py   every force so far, looked back on at its finite speed
-engine/tier11d_optics/            light in matter, rays, waves that add
+physics/electromagnetism/optics/            light in matter, rays, waves that add
     complex_numbers.py complex numbers whose parts carry ranges
     indices.py       the index against wavelength: Sellmeier's and Cauchy's formulas
     fresnel.py       Snell's law and Fresnel's equations at a flat boundary
@@ -209,7 +209,7 @@ engine/tier11d_optics/            light in matter, rays, waves that add
     diffraction.py   slits, edges, round holes and discs by scalar wave theory
     guides.py        a fibre and a waveguide's cutoff
     scattering.py    scattering by molecules: why the sky is blue
-engine/tier12_thermodynamics/     many bodies read statistically
+physics/thermodynamics/     many bodies read statistically
     gas.py           hard discs stepped from collision to collision; meeting.py, heap.py, cells.py, walls.py
     arithmetic.py    proven ranges, and binary64 past the horizon of proof
     diagnostics.py   temperature and pressure, read from bodies and walls
@@ -221,12 +221,12 @@ engine/tier12_thermodynamics/     many bodies read statistically
     brownian.py      Brownian motion and the count of atoms; einstein.py, Einstein's relation
     transport.py     viscosity, heat conduction and diffusion in a dilute gas
     ising.py         the Ising model; ising_exact.py, its exact results; montecarlo.py, their statistics
-engine/tier13a_continuum/         a field on a grid
+physics/continuum/         a field on a grid
     diffusion.py     13a.0: diffusion on one axis, explicit (FTCS) and Crank–Nicolson
     advection.py     13a.1: advection by a uniform current, upwind in flux form, on a periodic grid
     projection.py    13a.2: the pressure projection on a periodic square grid
     cavity.py        13a.2.2: the lid-driven cavity on a staggered grid
-engine/tier13b_relativity/        special relativity
+physics/relativity/special/        special relativity
     lorentz.py       the Lorentz transformation: γ, proper velocity, rapidity, velocities composed, Doppler
     spacetime.py     events and 4-vectors, measured by the Minkowski product
     light_clock.py   a light clock, its mirrors across, along or at any angle to its motion
@@ -235,68 +235,68 @@ engine/tier13b_relativity/        special relativity
     closed_form.py   the exact motion under a constant force
     limits.py        Newton's mechanics as the slow limit, its model error in closed form
     gravity.py       Newton's pull aimed at the source's retarded place
-engine/tier14a_waves_of_matter/   waves of matter
+physics/quantum/waves/   waves of matter
     grid.py          a grid with walls, its Laplacian and the Thomas solve
     schrodinger.py   the Crank–Nicolson step, its norm checked against its rounding budget
     observables.py   the norm, the mean place, the spread and the overlap on the grid
     diffraction.py   de Broglie's wavelength, its relativistic bound, and the orders of a row
     double_slit.py   the two-slit pattern at de Broglie's wavelength
-engine/tier14b_atom/              the atom
+physics/quantum/atom/              the atom
     radial.py        the radial equation for l = 0 by Numerov's method and shooting, the levels and <r>
     balmer.py        the Balmer lines with the reduced mass, in vacuum and in air
-engine/tier14c_spin/              spin and entanglement
+physics/quantum/spin/              spin and entanglement
     spinor.py        a spin one half as a two-component state
     pauli.py         the Pauli matrices and a spin's component along a direction
     measurement.py   a measurement along an axis, its Born probabilities and a seeded draw
     two_spin.py      two spins, the singlet, the joint draw and the CHSH sum
     local.py         Bell's local hidden-variable model
     beam.py          a beam of spins through a magnet
-engine/tier14d_statistics/        quantum statistics
+physics/quantum/statistics/        quantum statistics
     photons.py       the cavity's modes, Rayleigh–Jeans, Planck's law, its peak and a T^4
     fermions.py      a Fermi gas: its energy, its degenerate pressure, relativistic and not
     lane_emden.py    Lane's equation for a polytrope, and Chandrasekhar's limit
-engine/tier14e_nuclei/            nuclei
+physics/quantum/nuclei/            nuclei
     binding.py       binding energies from atomic mass excesses
     semf.py          the semi-empirical mass formula and its fit
     alpha.py         Gamow's tunnelling and the Geiger-Nuttall law
-engine/tier15a_clocks_in_gravity/ clocks in gravity
+physics/relativity/general/ clocks in gravity
     metric.py        the weak-field metric and the Newtonian potential, its next order
     clocks.py        a clock's rate at rest, the first-order shift with its proven remainder, proper time along a path
     schwarzschild.py the exact static clock outside a mass
-engine/tier15b_geodesics/         geodesics of the Schwarzschild metric
+physics/relativity/general/         geodesics of the Schwarzschild metric
     orbit.py         the orbit equation in u = 1/r and its RK4 step
     perihelion.py    a run's perihelia, the advance per orbit and per century, the closed form
     radii.py         the effective potential, the circular orbits and the innermost stable one
     plunge.py        a fall inside the innermost stable orbit, in proper and coordinate time
-engine/tier15c_light/             light in the Sun's field
+physics/relativity/general/             light in the Sun's field
     deflection.py    the null orbit's deflection, Soldner's half, the series, γ from a deflection
     shapiro.py       the Shapiro delay along the null geodesic, its closed form and the metric's γ
-engine/tier15d_waves/             gravitational waves
+physics/relativity/general/             gravitational waves
     inspiral.py      Peters and Mathews' period derivative, the masses from the timing, the periastron shift
     chirp.py         a chirp's frequency, its rate, the chirp mass and the time to coalescence
-engine/tier16a_relativistic/      relativistic waves
+physics/quantum/relativistic/      relativistic waves
     klein_gordon.py  the Klein-Gordon equation by leapfrog, its dispersion and the lattice group velocity
     dirac.py         Dirac's equation in one dimension, a packet's zitterbewegung
     klein.py         a Dirac packet at a potential step, Klein's reflection
-engine/tier16b_fine_structure/    hydrogen's fine structure
+physics/quantum/fine_structure/    hydrogen's fine structure
     dirac.py         Dirac's levels of hydrogen and their expansion to order alpha^4
     fine_structure.py the n = 2 doublet with the reduced mass, the anomaly's part, the Lamb residual
-engine/tier17a_fields/            a scalar field on a lattice
+physics/fields/            a scalar field on a lattice
     casimir.py       the lattice's modes, the vacuum energy, its Euler-Maclaurin split, the Casimir energy and force
-engine/tier17b_qed/               QED as calculators
+physics/fields/qed/               QED as calculators
     anomaly.py       the electron's anomaly as a series in alpha/pi, each order with its model error
     klein_nishina.py Compton scattering's cross section and its Thomson limit
-engine/tier17c_lattice/           lattice Monte Carlo
+physics/fields/lattice/           lattice Monte Carlo
     criticality.py   Binder's cumulant, its crossing, and beta/nu from the lattice sizes
-engine/tier17d_standard_model/    the standard model as calculators
+physics/fields/standard_model/    the standard model as calculators
     fermions.py      the fermions' couplings to the Z
     widths.py        the Z's partial widths at tree level with the QCD factor, the neutrino count
     wmass.py         the W's mass at tree level and the loop correction the measured mass implies
-engine/tier18a_cosmology/         the expansion's history
+physics/cosmology/expansion/         the expansion's history
     friedmann.py     H(z), the distances and the distance modulus of flat and curved models
     expansion.py     the scale factor's history and the age
     fit.py           Omega_m fitted to the supernovae by chi-squared
-engine/tier19_stars/              stars
+physics/stars/              stars
     structure.py     Lane and Emden's polytropes, the central pressure and temperature
     eddington.py     Eddington's limiting luminosity
     saha.py          Saha's ionisation and Boltzmann's excitation, the Balmer lines' peak
@@ -399,7 +399,7 @@ python3 -m pytest tests/test_tier1_pushed_cart.py -rx      # the trigger to leav
 In code, the scenes the sandbox builds:
 
 ```python
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
+from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
 from simulation import readings
 from simulation.scene import Scene
 
@@ -414,9 +414,9 @@ print(readings.event_rows(scene)[0])   # noticed 2.021 s; window 2.020 to 2.022 
 and in two axes, a ball launched at 20 m/s and 45 degrees:
 
 ```python
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND_SQUARED, SECOND, decimal
-from engine.tier1_vectors.angles import degrees, polar
-from engine.tier1_vectors.vector import Vector2
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND_SQUARED, SECOND, decimal
+from mathematics.angles import degrees, polar
+from mathematics.vector import Vector2
 from simulation import readings
 from simulation.scene import Scene
 
@@ -442,9 +442,9 @@ python3 -m pytest tests/test_tier2_billiards.py -rx         # the trigger to lea
 In code, a 1 kg block pushed by 5 N:
 
 ```python
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM, NEWTON
 from simulation import readings
 from simulation.scene import Scene
 

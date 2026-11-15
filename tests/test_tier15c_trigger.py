@@ -14,7 +14,7 @@ Tier 15c agrees with each within 3σ: the trigger is passed when the run's defle
 
 import math
 
-from engine.tier5_gravitation.units import SUN_GM
+from physics.gravitation.units import SUN_GM
 
 ARCSECONDS_PER_RADIAN = 206264.80624709636
 R_SUN = 6.957e8  # metres, IAU 2015 nominal (Prsa et al. 2016)
@@ -33,7 +33,7 @@ def _sigma(a, sigma_a, b, sigma_b):
 def test_a_light_ray_grazing_the_sun_bends_by_the_gr_value_and_not_by_soldners():
     """Soldner's Newtonian 0.876″ is beyond 5σ from VLBI and from Sobral; the null orbit's deflection
     from the run agrees with VLBI, Sobral and Príncipe within 3σ."""
-    from engine.tier15c_light import deflection
+    from physics.relativity.general import deflection
 
     soldner = deflection.soldner_deflection(GM_SUN, R_SUN, C) * ARCSECONDS_PER_RADIAN
     gr, _ = deflection.null_deflection(GM_SUN, R_SUN, c=C)
@@ -51,7 +51,7 @@ def test_the_run_is_the_first_and_second_order_terms_and_its_error_is_declared()
     """The run against the expansion 4GM/(c² b) + (15π/4)(GM/(c² b))², at b = R_sun: they agree to 1e-6
     arcseconds, the third-order term being of order 1e-10 arcseconds; the step-doubling estimate (A15b.4)
     is below 1e-7 arcseconds. The run's γ is 1 to 1e-6."""
-    from engine.tier15c_light import deflection
+    from physics.relativity.general import deflection
 
     run, estimate = deflection.null_deflection(GM_SUN, R_SUN, c=C)
     series = deflection.first_order_deflection(GM_SUN, R_SUN, C) + deflection.second_order_term(GM_SUN, R_SUN, C)

@@ -1,7 +1,7 @@
 """The innermost stable circular orbit (r = 3 r_s) and the photon sphere (r = 1.5 r_s), each proven by
 exact sign changes (A15b.1). Tier 15b's vocabulary: the effective potential V(x) = (1 − 1/x)(1 + λ/x²)."""
 
-from engine.tier15b_geodesics import radii
+from physics.relativity.general import radii
 
 
 def test_the_isco_is_at_three_r_s_by_a_sign_change_of_dlambda_dx():

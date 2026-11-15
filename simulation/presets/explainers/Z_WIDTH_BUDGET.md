@@ -51,7 +51,7 @@ Move the effective angle by its uncertainty, sin²θ_eff = 0.23153 ± 0.00016: t
 
 ### Build it yourself
 
-`partial_widths(z, G_F, sin²θ_eff, α_s)` in `engine/tier17d_standard_model/widths.py` gives each open channel with its colour factor and phase space; `total_width_for_kinds(...)` sums them with the neutrinos by count; the species and their T3, Q, N_c and masses are in `engine/tier17d_standard_model/fermions.py`.
+`partial_widths(z, G_F, sin²θ_eff, α_s)` in `physics/fields/standard_model/widths.py` gives each open channel with its colour factor and phase space; `total_width_for_kinds(...)` sums them with the neutrinos by count; the species and their T3, Q, N_c and masses are in `physics/fields/standard_model/fermions.py`.
 
 ### Sources
 

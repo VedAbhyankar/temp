@@ -26,9 +26,9 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier0_kinematics_scalar import closed_form
-from engine.tier0_kinematics_scalar.particle import Particle1D
-from engine.tier0_kinematics_scalar.quantity import (
+from physics.kinematics import line_closed_form as closed_form
+from physics.kinematics.line_particle import Particle1D
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -301,7 +301,7 @@ def g_model_error(height="20"):
 def kater_pull():
     """g at London from Kater's seconds pendulum of 1818, g = π² L for a period of 2 s, with
     the standard uncertainty of the mean of his twelve runs: (g, σ), in m/s²."""
-    from engine.tier1_vectors.angles import PI
+    from mathematics.angles import PI
     from simulation.datasets.seconds_pendulum import KATER
 
     length = KATER["Kater's seconds pendulum, London, Shuckburgh's scale"]
@@ -334,7 +334,7 @@ def thrown_root():
 
 def earth_gm():
     """The Earth's G M from the planet record (A5.27), TT-compatible."""
-    from engine.tier5_gravitation.units import PLANETS
+    from physics.gravitation.units import PLANETS
 
     return PLANETS["earth"][0]
 

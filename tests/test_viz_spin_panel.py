@@ -12,7 +12,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, Quantity  # noqa: E402
+from mathematics.quantity import SECOND, Quantity  # noqa: E402
 from simulation import system_readings  # noqa: E402
 from simulation.presets import find_preset  # noqa: E402
 from simulation.scene import Scene  # noqa: E402

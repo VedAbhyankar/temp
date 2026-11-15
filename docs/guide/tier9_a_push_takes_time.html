@@ -429,16 +429,16 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="hooke">
   <h2><span class="sec">§1</span>Hooke's law, the bottom of every potential</h2>
   <p>Near a minimum <var>x</var>₀ of any smooth potential, Taylor's theorem gives <var>U</var>(<var>x</var>) = <var>U</var>(<var>x</var>₀) + ½ <var>U</var>″(<var>x</var>₀) δ² with an error at most max|<var>U</var>‴| |δ|³ / 6, so the force is −<var>k</var> δ with <var>k</var> = <var>U</var>″(<var>x</var>₀), its error at most ½ max|<var>U</var>‴| δ². A spring's tension is that law along the line between its ends <a class="aid" href="correctness.html#assumption-A9.1">A9.1</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">Spring.tension</span><span class="code-where">engine/tier9_oscillation/spring.py · lines 47–53</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier9_oscillation/spring.py" data-first="47" data-last="53"><span class="ln" data-n="47">    <span class="t-k">def</span> <span class="t-f">tension</span>(self, length):</span>
+  <figure class="code"><figcaption><span class="code-name">Spring.tension</span><span class="code-where">physics/oscillation/spring.py · lines 47–53</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/oscillation/spring.py" data-first="47" data-last="53"><span class="ln" data-n="47">    <span class="t-k">def</span> <span class="t-f">tension</span>(self, length):</span>
 <span class="ln" data-n="48">        <span class="t-d">"""The pull along the spring at a length l: k (l - l_0) + c (l - l_0)^3 (A9.1)."""</span></span>
 <span class="ln" data-n="49">        stretch = length - self.rest_length</span>
 <span class="ln" data-n="50">        found = self.stiffness * stretch</span>
 <span class="ln" data-n="51">        <span class="t-k">if</span> self.cubic <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
 <span class="ln" data-n="52">            found = found + self.cubic * stretch * stretch * stretch</span>
 <span class="ln" data-n="53">        <span class="t-k">return</span> found</span></code></pre></div></figure>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
-<span class="in">&gt;&gt;&gt; from engine.tier9_oscillation.units import STIFFNESS, CUBIC_STIFFNESS, LIGHT</span>
-<span class="in">&gt;&gt;&gt; from engine.tier9_oscillation.spring import Spring</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from mathematics.units_oscillation import STIFFNESS, CUBIC_STIFFNESS, LIGHT</span>
+<span class="in">&gt;&gt;&gt; from physics.oscillation.spring import Spring</span>
 <span class="in">&gt;&gt;&gt; soft = Spring(decimal("100", STIFFNESS), decimal("1", METRE), decimal("10000", CUBIC_STIFFNESS))</span>
 <span class="in">&gt;&gt;&gt; soft.tension(decimal("1.001", METRE))</span>
 <span class="out">Quantity(0.10000999999998898, kg m/s^2, radius=2.2218338280310945e-14)</span>
@@ -453,7 +453,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§2</span>The exact period, by the arithmetic-geometric mean</h2>
   <p>A pendulum swinging to θ₀ has the period <var>T</var> = (2<var>T</var>₀/π) <var>K</var>(sin(θ₀/2)), <var>K</var> the complete elliptic integral of the first kind. Gauss found <var>K</var>(<var>k</var>) = π / (2 <var>M</var>(1, √(1 − <var>k</var>²))), with <var>M</var> the arithmetic-geometric mean: halve the sum and take the root of the product, again and again. Every geometric mean is below <var>M</var> and every arithmetic mean above it, and their gap squares each step, so the last bracket is the range <a class="aid" href="correctness.html#assumption-A9.23">A9.23</a>:</p>
   <p class="formula"><var>T</var> / <var>T</var>₀ = 1 / <var>M</var>(1, cos(θ₀/2))</p>
-  <figure class="code"><figcaption><span class="code-name">arithmetic_geometric_mean</span><span class="code-where">engine/tier9_oscillation/elliptic.py · lines 18–31</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier9_oscillation/elliptic.py" data-first="18" data-last="31"><span class="ln" data-n="18"><span class="t-k">def</span> <span class="t-f">arithmetic_geometric_mean</span>(a, b):</span>
+  <figure class="code"><figcaption><span class="code-name">arithmetic_geometric_mean</span><span class="code-where">mathematics/elliptic_t9.py · lines 18–31</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/elliptic_t9.py" data-first="18" data-last="31"><span class="ln" data-n="18"><span class="t-k">def</span> <span class="t-f">arithmetic_geometric_mean</span>(a, b):</span>
 <span class="ln" data-n="19">    <span class="t-d">"""M(a, b) of two surely positive quantities of one dimension, its range the bracket</span></span>
 <span class="ln" data-n="20"><span class="t-d">    [b_n, a_n] at the last step (A9.23)."""</span></span>
 <span class="ln" data-n="21">    <span class="t-k">if</span> a.lower &lt;= <span class="t-n">0.0</span> <span class="t-k">or</span> b.lower &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A9.23: the mean of two positive numbers</span></span>
@@ -467,8 +467,8 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="29">    top, bottom = <span class="t-b">max</span>(high.upper, low.upper), <span class="t-b">min</span>(high.lower, low.lower)</span>
 <span class="ln" data-n="30">    middle = <span class="t-n">0.5</span> * top + <span class="t-n">0.5</span> * bottom</span>
 <span class="ln" data-n="31">    <span class="t-k">return</span> Quantity(middle, a.dimension, <span class="t-b">max</span>(top - middle, middle - bottom) * (<span class="t-n">1.0</span> + <span class="t-n">2.0</span>**-<span class="t-n">50</span>))</span></code></pre></div></figure>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.angles import cos, degrees</span>
-<span class="in">&gt;&gt;&gt; from engine.tier9_oscillation.elliptic import period_ratio</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.angles import cos, degrees</span>
+<span class="in">&gt;&gt;&gt; from mathematics.elliptic_t9 import period_ratio</span>
 <span class="in">&gt;&gt;&gt; def ratio(swing): return period_ratio(cos(degrees(decimal(swing, DIMENSIONLESS)) * 0.5))</span>
 <span class="in">&gt;&gt;&gt; ratio("2"), ratio("30"), ratio("80")</span>
 <span class="out">(Quantity(1.0000761596715664, 1, radius=1.7763568394002505e-15), Quantity(1.017408797595956, 1, radius=1.9984014443252818e-15), Quantity(1.137492559923922, 1, radius=2.6645352591003757e-15))</span></code></pre></div></div>
@@ -478,7 +478,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="chain">
   <h2><span class="sec">§3</span>A chain's modes and the speed of sound</h2>
   <p>Masses <var>m</var>, <var>a</var> apart, on springs <var>k</var>: Newton's second law on mass <var>j</var> is <var>m</var> ü<sub><var>j</var></sub> = <var>k</var> (<var>u</var><sub><var>j</var>+1</sub> − 2<var>u</var><sub><var>j</var></sub> + <var>u</var><sub><var>j</var>−1</sub>). A wave cos(<var>q</var> <var>j</var> <var>a</var> − ω<var>t</var>) solves it when ω = 2 √(<var>k</var>/<var>m</var>) |sin(<var>q</var><var>a</var>/2)|; long waves travel at <var>v</var> = <var>a</var> √(<var>k</var>/<var>m</var>), and a pulse's group speed falls short of it by at most (<var>q</var><var>a</var>)²/8. With ends, standing waves are the normal modes, each a closed form in Tier 1's sines <a class="aid" href="correctness.html#assumption-A9.16">A9.16</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">normal_modes</span><span class="code-where">engine/tier9_oscillation/chain.py · lines 42–65</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier9_oscillation/chain.py" data-first="42" data-last="65"><span class="ln" data-n="42"><span class="t-k">def</span> <span class="t-f">normal_modes</span>(count, mass, stiffness, ends):</span>
+  <figure class="code"><figcaption><span class="code-name">normal_modes</span><span class="code-where">physics/oscillation/chain.py · lines 42–65</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/oscillation/chain.py" data-first="42" data-last="65"><span class="ln" data-n="42"><span class="t-k">def</span> <span class="t-f">normal_modes</span>(count, mass, stiffness, ends):</span>
 <span class="ln" data-n="43">    <span class="t-d">"""[(w_n, [s_(n 1), ..., s_(n N)])]: each normal mode's angular frequency and shape, from</span></span>
 <span class="ln" data-n="44"><span class="t-d">    the lowest, for a chain of `count` masses with `ends` "fixed", "free" or "fixed-free"</span></span>
 <span class="ln" data-n="45"><span class="t-d">    (fixed at the first mass's side, free at the last's) (A9.16)."""</span></span>
@@ -502,8 +502,8 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="63">            shape = [sin(_turn(k * j, <span class="t-n">2</span> * count + <span class="t-n">1</span>)) <span class="t-k">for</span> j <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">1</span>, count + <span class="t-n">1</span>)]</span>
 <span class="ln" data-n="64">        modes.append((omega, shape))</span>
 <span class="ln" data-n="65">    <span class="t-k">return</span> modes</span></code></pre></div></figure>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier2_dynamics.units import KILOGRAM</span>
-<span class="in">&gt;&gt;&gt; from engine.tier9_oscillation import chain</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.units_dynamics import KILOGRAM</span>
+<span class="in">&gt;&gt;&gt; from physics.oscillation import chain</span>
 <span class="in">&gt;&gt;&gt; c, bar = decimal("5200", METRE_PER_SECOND), decimal("1", METRE)</span>
 <span class="in">&gt;&gt;&gt; def lowest(n): bead = decimal("1", KILOGRAM) * (1.0 / n); a = bar * (1.0 / n); return chain.normal_modes(n, bead, bead * (c / a) * (c / a), "free")[1][0] * (1.0 / (2.0 * 3.141592653589793))</span>
 <span class="in">&gt;&gt;&gt; lowest(6), lowest(24)</span>
@@ -514,10 +514,10 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="slinky">
   <h2><span class="sec">§4</span>The slinky's wait</h2>
   <p>A hung slinky carries at each point the weight below it. Let go at the top, the turns collapse onto one another, and below the front each turn still hangs in balance. The lump at the front carries the whole weight's impulse, <var>M</var> <var>g</var> <var>t</var>; for an ideal slinky that gives the front's place (1 − ξ) ξ dξ = −(<var>k</var>/<var>M</var>) <var>t</var> d<var>t</var> in the mass fraction ξ below it, and the front reaches the bottom at √(<var>M</var>/(3<var>k</var>)). The pull <var>g</var> has cancelled.</p>
-  <figure class="code"><figcaption><span class="code-name">slinky_collapse_time</span><span class="code-where">engine/tier9_oscillation/closed_form.py · lines 163–165</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier9_oscillation/closed_form.py" data-first="163" data-last="165"><span class="ln" data-n="163"><span class="t-k">def</span> <span class="t-f">slinky_collapse_time</span>(mass, stiffness):</span>
+  <figure class="code"><figcaption><span class="code-name">slinky_collapse_time</span><span class="code-where">physics/oscillation/closed_form.py · lines 163–165</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/oscillation/closed_form.py" data-first="163" data-last="165"><span class="ln" data-n="163"><span class="t-k">def</span> <span class="t-f">slinky_collapse_time</span>(mass, stiffness):</span>
 <span class="ln" data-n="164">    <span class="t-d">"""How long an ideal slinky's bottom hangs still after its top is let go: sqrt(M / (3 k))."""</span></span>
 <span class="ln" data-n="165">    <span class="t-k">return</span> sqrt(mass / (stiffness * <span class="t-n">3.0</span>))</span></code></pre></div></figure>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier9_oscillation import closed_form</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from physics.oscillation import closed_form</span>
 <span class="in">&gt;&gt;&gt; slinky_mass, period = decimal("0.0487", KILOGRAM), decimal("1.77", SECOND)</span>
 <span class="in">&gt;&gt;&gt; closed_form.slinky_collapse_time(slinky_mass, slinky_mass * 16.0 / (period * period))</span>
 <span class="out">Quantity(0.2554774941164094, s, radius=2.220446049250313e-16)</span></code></pre></div></div>
@@ -527,11 +527,11 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="rigid">
   <h2><span class="sec">§5</span>The rigid body as a limit, with its band</h2>
   <p>A uniform bar of length <var>L</var> and sound speed <var>c</var> takes τ = <var>L</var>/<var>c</var> to pass a push across. Pushed steadily from rest, write its displacement as the rigid ½ <var>a</var> <var>t</var>², a quasi-static profile φ with φ″ = <var>a</var>/<var>c</var>² and mean zero, so max|φ| = <var>a</var><var>L</var>²/(3<var>c</var>²), and a wave <var>w</var> that starts at −φ. By d'Alembert's formula <var>w</var> stays within the range of its start, so every point keeps within 2 max|φ| = (2/3) <var>a</var> τ² of the rigid motion. After a blow that gives the bar Δ<var>v</var>, the velocity pulse's running integral keeps every point within Δ<var>v</var> τ <a class="aid" href="correctness.html#assumption-A9.14">A9.14</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">steady_push_bound</span><span class="code-where">engine/tier9_oscillation/rigid_limit.py · lines 38–41</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier9_oscillation/rigid_limit.py" data-first="38" data-last="41"><span class="ln" data-n="38"><span class="t-k">def</span> <span class="t-f">steady_push_bound</span>(acceleration, crossing):</span>
+  <figure class="code"><figcaption><span class="code-name">steady_push_bound</span><span class="code-where">physics/oscillation/rigid_limit.py · lines 38–41</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/oscillation/rigid_limit.py" data-first="38" data-last="41"><span class="ln" data-n="38"><span class="t-k">def</span> <span class="t-f">steady_push_bound</span>(acceleration, crossing):</span>
 <span class="ln" data-n="39">    <span class="t-d">"""(2/3) a tau^2: how far any point of a uniform bar pushed steadily from rest strays from</span></span>
 <span class="ln" data-n="40"><span class="t-d">    the rigid body's motion, a = F / M (A9.14)."""</span></span>
 <span class="ln" data-n="41">    <span class="t-k">return</span> <span class="t-b">abs</span>(acceleration) * crossing * crossing * (<span class="t-n">2.0</span> / <span class="t-n">3.0</span>)</span></code></pre></div></figure>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier9_oscillation import rigid_limit</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from physics.oscillation import rigid_limit</span>
 <span class="in">&gt;&gt;&gt; tau = rigid_limit.crossing_time(decimal("1", METRE), decimal("5200", METRE_PER_SECOND))</span>
 <span class="in">&gt;&gt;&gt; tau</span>
 <span class="out">Quantity(0.0001923076923076923, s, radius=2.710505431213761e-20)</span>

@@ -6,17 +6,17 @@ import math
 import pytest
 from registry_checks import missing_tests, numbered, uncited_enforcers
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, Quantity
-from engine.tier0_kinematics_scalar.assumptions import ASSUMPTIONS as TIER0
-from engine.tier1_vectors.assumptions import ASSUMPTIONS as TIER1
-from engine.tier2_dynamics.assumptions import ASSUMPTIONS as TIER2
-from engine.tier3_energy.assumptions import ASSUMPTIONS as TIER3
-from engine.tier4_momentum.assumptions import ASSUMPTIONS as TIER4
-from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5
-from engine.tier10_analytical import catalog
-from engine.tier10_analytical.assumptions import ASSUMPTIONS
-from engine.tier10_analytical.lagrangian import LagrangianSystem
-from engine.tier10_analytical.linear import SingularMassError
+from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity
+from physics.assumptions.tier0 import ASSUMPTIONS as TIER0
+from physics.assumptions.tier1 import ASSUMPTIONS as TIER1
+from physics.assumptions.tier2 import ASSUMPTIONS as TIER2
+from physics.assumptions.tier3 import ASSUMPTIONS as TIER3
+from physics.assumptions.tier4 import ASSUMPTIONS as TIER4
+from physics.assumptions.tier5 import ASSUMPTIONS as TIER5
+from physics.analytical import catalog
+from physics.assumptions.tier10 import ASSUMPTIONS
+from physics.analytical.lagrangian import LagrangianSystem
+from mathematics.linear import SingularMassError
 
 
 def test_every_tier_10_assumption_names_code_that_cites_it_and_tests_that_exist():

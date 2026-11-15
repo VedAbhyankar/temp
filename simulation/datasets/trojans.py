@@ -20,7 +20,7 @@ import csv
 import math
 from pathlib import Path
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
+from mathematics.quantity import DIMENSIONLESS, decimal
 from simulation.data import Dataset, Measurement, Source
 
 FILE = Path(__file__).resolve().parent / "files" / "jupiter_trojans_2026-10-07.csv"

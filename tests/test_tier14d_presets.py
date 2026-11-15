@@ -5,10 +5,10 @@ body, and each explainer's numbers are the engine's, checked here by recomputing
 import re
 from pathlib import Path
 
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier11a_charge.units import ELECTRON_MASS, SPEED_OF_LIGHT
-from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
-from engine.tier14d_statistics.fermions import (
+from mathematics import quantity
+from physics.electromagnetism.charge.units import ELECTRON_MASS, SPEED_OF_LIGHT
+from physics.thermodynamics.units import BOLTZMANN, KELVIN
+from physics.quantum.statistics.fermions import (
     chandrasekhar_mass,
     classical_pressure,
     degeneracy_pressure_nonrelativistic,
@@ -17,15 +17,15 @@ from engine.tier14d_statistics.fermions import (
     nonrelativistic_polytrope_radius,
     virial_mean_pressure,
 )
-from engine.tier14d_statistics.lane_emden import solve_lane_emden
-from engine.tier14d_statistics.photons import (
+from physics.quantum.statistics.lane_emden import solve_lane_emden
+from physics.quantum.statistics.photons import (
     peak_frequency,
     photon_energy_density,
     planck_density,
     radiation_constant,
     rayleigh_jeans_density,
 )
-from engine.tier14d_statistics.units import SOLAR_MASS, SOLAR_RADIUS
+from physics.quantum.statistics.units import SOLAR_MASS, SOLAR_RADIUS
 from simulation import presets, readings
 from simulation.presets import tier14d_statistics as tier14d
 from simulation.datasets import find
@@ -171,8 +171,8 @@ def test_the_bose_explainers_have_the_seven_sections_in_order():
 
 
 def test_the_box_explainer_quotes_the_engine_s_mass_critical_temperature_range_and_fractions():
-    from engine.tier11a_charge.units import ATOMIC_MASS_UNIT
-    from engine.tier14d_statistics.condensation import condensate_fraction_box
+    from physics.electromagnetism.charge.units import ATOMIC_MASS_UNIT
+    from physics.quantum.statistics.condensation import condensate_fraction_box
 
     text = presets.find_preset("BOSE_CONDENSATE_RB87_BOX").explainer
     mass_u = tier14d.rb87_atomic_mass().value / ATOMIC_MASS_UNIT.value

@@ -1,12 +1,12 @@
 """The baryon octet's masses and the light quark masses, for Tier 17d's Gell-Mann–Okubo preset.
 
-The values are the engine's records (engine/tier17d_standard_model/octet.py holds the one copy, read from the PDG 2024
+The values are the engine's records (physics/fields/standard_model/octet.py holds the one copy, read from the PDG 2024
 baryon and quark summary tables); this module gives each its source and standard uncertainty in MeV.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
-from engine.tier17d_standard_model import octet
-from engine.tier17d_standard_model.constants import GEV
+from mathematics.quantity import DIMENSIONLESS, decimal
+from physics.fields.standard_model import octet
+from physics.fields.standard_model.constants import GEV
 from simulation.data import Dataset, Measurement, Source
 
 MEV = GEV * 0.001  # one mega-electronvolt, in joules

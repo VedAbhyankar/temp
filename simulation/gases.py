@@ -14,15 +14,15 @@ Derivation: docs/tier_notes/tier12.md, "A gas stepped from collision to collisio
 import math
 import random
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, Quantity, require
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier4_momentum.units import NEWTON_SECOND
-from engine.tier12_thermodynamics import diagnostics, walls
-from engine.tier12_thermodynamics.gas import NO_GAS, Disc, HardDiscGas
-from engine.tier12_thermodynamics.moving_wall import MovingWall
-from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
+from mathematics.quantity import METRE, SECOND, Quantity, require
+from mathematics.vector import Vector
+from physics.dynamics.closed_form import checked_mass, checked_vector
+from mathematics.units_dynamics import KILOGRAM
+from mathematics.units_momentum import NEWTON_SECOND
+from physics.thermodynamics import diagnostics, walls
+from physics.thermodynamics.gas import NO_GAS, Disc, HardDiscGas
+from physics.thermodynamics.moving_wall import MovingWall
+from physics.thermodynamics.units import BOLTZMANN, KELVIN
 
 STARTS = ("maxwellian", "one speed")
 ARITHMETICS = ("ranges", "binary64")

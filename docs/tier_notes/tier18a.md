@@ -6,7 +6,7 @@ Hubble's line, $v = H_0 d$, holds for nearby galaxies (Hubble 1929). A galaxy's 
 
 A static Newtonian universe, Tier 5's gravity with no expansion, has no redshift at all: its galaxies do not recede. A universe of matter alone decelerates, and its distance–redshift relation is the Einstein–de Sitter curve. Distant type Ia supernovae lie fainter than that curve predicts (Riess et al. 1998; Perlmutter et al. 1999), which a matter-only, decelerating universe does not reproduce. Flat $\Lambda$CDM with $\Omega_m = 0.315$ puts them farther away.
 
-At $z = 0.5$ the two distance moduli differ by +0.388 mag, and at $z = 1.0$ by +0.579 mag (computed in binary64 in `engine/tier18a_cosmology/friedmann.py`: estimates, as are this lesson's other engine figures unless a range is stated). The trigger test is `tests/test_tier18a_cosmology.py`.
+At $z = 0.5$ the two distance moduli differ by +0.388 mag, and at $z = 1.0$ by +0.579 mag (computed in binary64 in `physics/cosmology/expansion/friedmann.py`: estimates, as are this lesson's other engine figures unless a range is stated). The trigger test is `tests/test_tier18a_cosmology.py`.
 
 ## The Friedmann equation
 
@@ -64,7 +64,7 @@ $$
 d_L(z) = (1+z)\,c\int_0^z \frac{dz'}{H(z')}.
 $$
 
-The code evaluates the integral by Gauss–Legendre quadrature (`engine/tier18a_cosmology/quadrature.py`), five points per panel and eight panels, with the error $\lvert I(16\text{ panels}) - I(8\text{ panels})\rvert$. For the $z$ values here that error is below $10^{-12}$ in the integral, and the moduli below $10^{-14}$ mag.
+The code evaluates the integral by Gauss–Legendre quadrature (`mathematics/quadrature.py`), five points per panel and eight panels, with the error $\lvert I(16\text{ panels}) - I(8\text{ panels})\rvert$. For the $z$ values here that error is below $10^{-12}$ in the integral, and the moduli below $10^{-14}$ mag.
 
 ## The distance modulus
 
@@ -90,7 +90,7 @@ $$
 t_0 = \frac{1}{H_0}\int_0^1 \frac{2u^3}{\sqrt{\Omega_r + \Omega_m u^2 + \Omega_k u^4 + \Omega_\Lambda u^8}}\,du.
 $$
 
-The integrand is finite at $u = 0$, so the quadrature needs no endpoint treatment. The constant $1/H_0$ in gigayears is $977.79/(H_0/(\mathrm{km\,s^{-1}\,Mpc^{-1}}))$, with one megaparsec in metres exact by the IAU definitions (`engine/tier18a_cosmology/units.py`).
+The integrand is finite at $u = 0$, so the quadrature needs no endpoint treatment. The constant $1/H_0$ in gigayears is $977.79/(H_0/(\mathrm{km\,s^{-1}\,Mpc^{-1}}))$, with one megaparsec in metres exact by the IAU definitions (`physics/cosmology/expansion/units.py`).
 
 ## The numbers
 
@@ -134,7 +134,7 @@ $$
 \chi^2 = \sum w r^2 - \frac{\left(\sum w r\right)^2}{\sum w},
 $$
 
-derived in `engine/tier18a_cosmology/fit.py`, so the fit does not depend on the value of $H_0$ or $M$.
+derived in `physics/cosmology/expansion/fit.py`, so the fit does not depend on the value of $H_0$ or $M$.
 
 Flat $\Lambda$CDM, $\Omega_m$ scanned in steps of 0.05, then 0.005 about the minimum, with a parabola through the three points at the minimum:
 

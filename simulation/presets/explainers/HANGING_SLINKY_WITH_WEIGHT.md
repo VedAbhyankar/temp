@@ -77,4 +77,4 @@ scene.stop_at_time(decimal("0.7", SECOND))
 
 ### Sources
 
-The formula is derived in engine/tier9_oscillation/falling_slinky.py. The model slinky's values are labelled model values: the 0.215 kg and 1 N/m are chosen for this preset. The M = 0 limit is the ideal slinky of FALLING_SLINKY, whose explainer gives its sources.
+The formula is derived in physics/oscillation/falling_slinky.py. The model slinky's values are labelled model values: the 0.215 kg and 1 N/m are chosen for this preset. The M = 0 limit is the ideal slinky of FALLING_SLINKY, whose explainer gives its sources.

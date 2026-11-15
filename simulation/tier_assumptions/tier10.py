@@ -3,7 +3,7 @@
 Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
 """
 
-from engine.tier0_kinematics_scalar.assumptions import Assumption
+from physics.assumptions.tier0 import Assumption
 
 _SCENE = "simulation.scene.Scene"
 _SYSTEMS = "simulation.lagrangian_systems.Systems"
@@ -35,7 +35,7 @@ ASSUMPTIONS = (
         "A phase cloud is a loop of states about a system's start, each stepped by the "
         "system's integrator; its area is the loop integral of p dq, with Richardson's "
         "estimate from every other point.",
-        [f"{_SCENE}.add_phase_cloud", "engine.tier10_analytical.cloud.PhaseCloud.area"],
+        [f"{_SCENE}.add_phase_cloud", "physics.analytical.cloud.PhaseCloud.area"],
         [f"{_GENERAL}test_a_cloud_of_pendulum_states_keeps_its_area_under_verlet"],
     ),
     Assumption(

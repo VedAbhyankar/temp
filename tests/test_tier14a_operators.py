@@ -8,9 +8,9 @@ from fractions import Fraction
 
 import pytest
 
-from engine.tier14a_waves_of_matter.complex_disc import ComplexDisc
-from engine.tier14a_waves_of_matter.complex_vector import ComplexVector
-from engine.tier14a_waves_of_matter.operators import (
+from mathematics.complex_disc import ComplexDisc
+from mathematics.complex_vector import ComplexVector
+from mathematics.operators import (
     Operator,
     adjoint,
     apply,

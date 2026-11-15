@@ -25,7 +25,7 @@ F = −k x,  {#eq:hooke}
 The error term has a size. A spring whose force is F = −k x − c x³, with k = 100 N/m and c = 10⁴ N/m³, has its cubic term equal to 10⁻⁴ of the linear one at 1 mm and equal to it at 10 cm. The first is a spring obeying Hooke's law to one part in ten thousand; the second is a different law.
 
 ::: sim
-The spring is `Spring` in `engine/tier9_oscillation/spring.py`, its stiffness surely positive in our universe (A9.1) and its own mass left out (A9.2). The cubic spring's exact period is `cubic_period` in `closed_form.py` (A9.23): 3.75 × 10⁻⁵ shorter than the harmonic 0.628319 s at 1 mm, 24.1 % shorter at 10 cm. {{index:Hooke's law}}
+The spring is `Spring` in `physics/oscillation/spring.py`, its stiffness surely positive in our universe (A9.1) and its own mass left out (A9.2). The cubic spring's exact period is `cubic_period` in `closed_form.py` (A9.23): 3.75 × 10⁻⁵ shorter than the harmonic 0.628319 s at 1 mm, 24.1 % shorter at 10 cm. {{index:Hooke's law}}
 :::
 
 The sign of k is the sign of the curvature. At a maximum of U, k < 0, and the force pushes the body away from the balance: x″ = |k| x/m, whose solutions grow as cosh(√(|k|/m) t). Matter that holds its shape sits at minima of its energy, so its springs pull back; a universe with springs that push would hold no shape at all.
@@ -86,7 +86,7 @@ A 1 kg block on a 100 N/m spring, let go 0.1 m from its balance. Left: its displ
 A constant force leaves the period alone. Hang the block in the Earth's pull, g = 9.82022 m/s² at the latitude the scene uses: the spring's energy plus the weight's, ½ k x² − m g x, is a parabola of the same curvature k with its bottom moved down by m g/k = 0.0982022 m. Measured from that new balance the motion is equation {{num:eq:cosine}} again, with the same ω₀. A spring scale hung in a lift therefore keeps its period whatever the lift does at constant acceleration.
 
 ::: sim
-[A block bounces on a spring](preset:SPRING_AND_MASS) hangs 1 kg from 100 N/m in the Earth's pull and lets it go 0.1 m below its balance, stepped by symplectic Euler at dt = 1 ms beside the oscillator's closed form, `harmonic` in `engine/tier9_oscillation/closed_form.py`, checked every step (A9.25). A watch on the vertical velocity finds it at zero at 0.314 ± 0.002 s and 0.6285 ± 0.0035 s, holding the half and whole periods, 0.31416 s and 0.62832 s. At 0.7 s the run has the block 0.07506 ± 0.0035 m below the balance, the calculator 0.0753902 m, which is −0.1 cos 7 m. {{index:simple harmonic motion}}
+[A block bounces on a spring](preset:SPRING_AND_MASS) hangs 1 kg from 100 N/m in the Earth's pull and lets it go 0.1 m below its balance, stepped by symplectic Euler at dt = 1 ms beside the oscillator's closed form, `harmonic` in `physics/oscillation/closed_form.py`, checked every step (A9.25). A watch on the vertical velocity finds it at zero at 0.314 ± 0.002 s and 0.6285 ± 0.0035 s, holding the half and whole periods, 0.31416 s and 0.62832 s. At 0.7 s the run has the block 0.07506 ± 0.0035 m below the balance, the calculator 0.0753902 m, which is −0.1 cos 7 m. {{index:simple harmonic motion}}
 :::
 
 ::: example energy-check The block's speed at the balance
@@ -137,7 +137,7 @@ One spring and mass, ω₀ = 10 rad/s, let go 0.1 m below its balance under thre
 :::
 
 ::: sim
-[Damped three ways](preset:DAMPED_THREE_WAYS) hangs three 1 kg blocks on 100 N/m with dashpots of 4, 20 and 50 kg/s, stepped by velocity Verlet at 1 ms. `damped` in `engine/tier9_oscillation/closed_form.py` decides the regime on the range of γ − ω₀ and sums the series of C and S where that range holds zero or μ²t² is small (A9.15). At 1.5 s the runs stand 1.7828 mm above, 0.002 mm above and 4.57 mm below their balances, each within 7 µm of its closed form; the dashpots' heat, summed over each step, is 1.49779 ± 0.00068 J, and the blocks have lost 1.4979 J of the 1.5 J they started with (A9.18). {{index:critical damping}}
+[Damped three ways](preset:DAMPED_THREE_WAYS) hangs three 1 kg blocks on 100 N/m with dashpots of 4, 20 and 50 kg/s, stepped by velocity Verlet at 1 ms. `damped` in `physics/oscillation/closed_form.py` decides the regime on the range of γ − ω₀ and sums the series of C and S where that range holds zero or μ²t² is small (A9.15). At 1.5 s the runs stand 1.7828 mm above, 0.002 mm above and 4.57 mm below their balances, each within 7 µm of its closed form; the dashpots' heat, summed over each step, is 1.49779 ± 0.00068 J, and the blocks have lost 1.4979 J of the 1.5 J they started with (A9.18). {{index:critical damping}}
 :::
 
 The damping of a structure is usually given as ζ. The Millennium Bridge as built had 0.6 to 0.8 % of critical damping in its modes, as measured after the closure, against the 0.5 % assumed in its design; the retrofit's viscous dampers and tuned mass dampers raised the lateral modes past 20 %.[@dallard2001footbridge, 17, 21] An oscillator with ζ = 0.005 rings for about 1/(2πζ) = 32 cycles before its amplitude falls by the factor e.
@@ -168,7 +168,7 @@ The steady swing of a driven oscillator over the static stretch F₀/k, against 
 With no damping and the drive exactly in tune, D = 0 and equation {{num:eq:steady}} fails. The steady motion is then x = (f/(2ω₀)) t sin ω₀t, as substitution into equation {{num:eq:driven}} with γ = 0 confirms: the swing grows in proportion to the time, by f/(2ω₀) each second. The drive does work on every cycle because its force and the velocity stay in step. Off tune and undamped, the drive slides in and out of step, and the swing from rest beats: x = (f/(ω₀² − Ω²))(cos Ωt − cos ω₀t), bounded by 2f/|ω₀² − Ω²|, its envelope repeating every 2π/|ω₀ − Ω|.
 
 ::: sim
-[Driven at its own frequency](preset:RESONANCE) drives two 1 kg blocks on 100 N/m with 1 N, one at 10 rad/s and one at 8 rad/s, stepped by velocity Verlet at 1 ms; `driven` in `engine/tier9_oscillation/closed_form.py` is the calculator (A9.4, A9.25). At 1.6 s the tuned block is at −0.0230352 ± 9.2 × 10⁻⁶ m beside the closed form's −0.0230323 m, on an envelope that has grown at 0.05 m a second; the other is at 0.0536237 ± 6 × 10⁻⁶ m, inside its bound of 0.0556 m, its beat lasting π s. The drives have done 0.483542 ± 6.2 × 10⁻⁵ J of work and the blocks hold 0.483546 ± 0.00019 J (A9.18). {{index:resonance}}
+[Driven at its own frequency](preset:RESONANCE) drives two 1 kg blocks on 100 N/m with 1 N, one at 10 rad/s and one at 8 rad/s, stepped by velocity Verlet at 1 ms; `driven` in `physics/oscillation/closed_form.py` is the calculator (A9.4, A9.25). At 1.6 s the tuned block is at −0.0230352 ± 9.2 × 10⁻⁶ m beside the closed form's −0.0230323 m, on an envelope that has grown at 0.05 m a second; the other is at 0.0536237 ± 6 × 10⁻⁶ m, inside its bound of 0.0556 m, its beat lasting π s. The drives have done 0.483542 ± 6.2 × 10⁻⁵ J of work and the blocks hold 0.483546 ± 0.00019 J (A9.18). {{index:resonance}}
 :::
 
 ## Growth without a drive: the two bridges {#sec:bridges}
@@ -226,7 +226,7 @@ The energy of the 1 kg, 100 N/m oscillator over 20 periods at ω₀h = 0.2, as a
 :::
 
 ::: sim
-`scheme` in `engine/tier9_oscillation/linear.py` is the step on a line, the same arithmetic as the SpringWorld's. A run of a body held alone on a line carries a proven bound in place of an estimate: the exact flow and the step written as matrices with ranges, the local error of each step grown by the flow's norm to the end (A9.6), and a step with ω₀h ≥ 2 refused for Verlet and symplectic Euler, which are unstable past it (A9.7). {{index:symplectic Euler}}{{index:velocity Verlet}}
+`scheme` in `physics/oscillation/linear.py` is the step on a line, the same arithmetic as the SpringWorld's. A run of a body held alone on a line carries a proven bound in place of an estimate: the exact flow and the step written as matrices with ranges, the local error of each step grown by the flow's norm to the end (A9.6), and a step with ω₀h ≥ 2 refused for Verlet and symplectic Euler, which are unstable past it (A9.7). {{index:symplectic Euler}}{{index:velocity Verlet}}
 :::
 
 ## The exact period of a finite swing {#sec:agm}
@@ -287,7 +287,7 @@ Gauss's mean computing a pendulum's period. Move the amplitude and watch the gap
 :::
 
 ::: sim
-`arithmetic_geometric_mean` in `engine/tier9_oscillation/elliptic.py` carries both sequences as ranges and returns the bracket [b_n, a_n] of its last step as M's range; `pendulum_period_ratio` in `closed_form.py` gives T/T₀ = 1.137492559923922 ± 5.1 × 10⁻¹⁴ at 80° and 1.0000761596715666 ± 2.7 × 10⁻¹⁴ at 2° (A9.23). Every check that sets a linear frequency beside a finite swing states this correction (A9.24). [Galileo's pendulums at 80 and 2 degrees](preset:GALILEO_AT_EIGHTY_DEGREES) swings two 1 kg bobs on 1 m cords of 100,000 N/m in the Earth's pull, stepped by velocity Verlet at 0.5 ms; a watch on each bob's crossing under its pivot gives the periods 2.2810 ± 0.0005 s and 2.0055 ± 0.0005 s, holding the exact 2.28070 s and 2.00518 s. The narrow bob's window holds the harmonic 2.00502 s as well: at 2° the run cannot tell the exact period from the linear one, at 80° it can. The applet above runs `docs/book/port/tier9.js`, which `tests/test_book.py` holds to the engine bit for bit. {{index:arithmetic-geometric mean}}
+`arithmetic_geometric_mean` in `mathematics/elliptic_t9.py` carries both sequences as ranges and returns the bracket [b_n, a_n] of its last step as M's range; `pendulum_period_ratio` in `closed_form.py` gives T/T₀ = 1.137492559923922 ± 5.1 × 10⁻¹⁴ at 80° and 1.0000761596715666 ± 2.7 × 10⁻¹⁴ at 2° (A9.23). Every check that sets a linear frequency beside a finite swing states this correction (A9.24). [Galileo's pendulums at 80 and 2 degrees](preset:GALILEO_AT_EIGHTY_DEGREES) swings two 1 kg bobs on 1 m cords of 100,000 N/m in the Earth's pull, stepped by velocity Verlet at 0.5 ms; a watch on each bob's crossing under its pivot gives the periods 2.2810 ± 0.0005 s and 2.0055 ± 0.0005 s, holding the exact 2.28070 s and 2.00518 s. The narrow bob's window holds the harmonic 2.00502 s as well: at 2° the run cannot tell the exact period from the linear one, at 80° it can. The applet above runs `docs/book/port/tier9.js`, which `tests/test_book.py` holds to the engine bit for bit. {{index:arithmetic-geometric mean}}
 :::
 
 ## What oscillators establish {#sec:conclusion}

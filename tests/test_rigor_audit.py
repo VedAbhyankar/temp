@@ -20,7 +20,7 @@ def _load():
 
 
 audit = _load()
-TIER2 = "engine/tier2_dynamics/a.py"
+TIER2 = "physics/dynamics/a.py"
 
 
 def flagged(rule, files):
@@ -50,7 +50,7 @@ def test_r1_flags_a_math_function_imported_under_another_name():
 
 
 def test_r1_flags_a_math_call_in_simulation_and_an_unwidened_one_in_an_enclosure_module():
-    quantity = "engine/tier0_kinematics_scalar/quantity.py"
+    quantity = "mathematics/quantity.py"
     files = {
         quantity: (
             "import math\n\ndef f(x):\n    return math.sqrt(x)\n\n"
@@ -262,7 +262,7 @@ def test_r4_accepts_a_require_call_naming_the_id_or_a_helper_that_raises_it():
 
 def test_r4_flags_a_registry_id_that_no_enforcing_citation_names():
     registry = (
-        "engine/tier2_dynamics/assumptions.py",
+        "physics/assumptions/tier2.py",
         'ASSUMPTIONS = (\n    Assumption("A2.1", "a mass is fixed", "statement", ("x",), ("y",)),\n'
         '    Assumption("A2.2", "a step is small", "statement", ("x",), ("y",)),\n)\n',
     )
@@ -278,36 +278,36 @@ def test_r4_flags_a_registry_id_that_no_enforcing_citation_names():
 
 def test_r5_flags_one_operation_defined_in_two_modules():
     files = {
-        "engine/tier1_vectors/a.py": "def dft(xs):\n    return xs\n",
-        "engine/tier9_oscillation/b.py": "def dft(samples):\n    return samples\n",
+        "physics/kinematics/a.py": "def dft(xs):\n    return xs\n",
+        "physics/oscillation/b.py": "def dft(samples):\n    return samples\n",
     }
-    assert flagged("R5", files) == [("engine/tier1_vectors/a.py", 1), ("engine/tier9_oscillation/b.py", 1)]
+    assert flagged("R5", files) == [("physics/kinematics/a.py", 1), ("physics/oscillation/b.py", 1)]
 
 
 def test_r5_reads_word_forms_and_leaves_words_that_only_contain_a_name():
     files = {
-        "engine/tier1_vectors/a.py": "def trapezoidal_rule(f):\n    return f\n\ndef newtonian_gravity(m):\n    return m\n",
-        "engine/tier9_oscillation/b.py": "def trapezoidal_rule(g):\n    return g\n\ndef newtonian_gravity(n):\n    return n\n",
-        "engine/tier5_gravitation/c.py": "def fourier_transform(h):\n    return h\n\ndef integrate(k):\n    return k\n",
+        "physics/kinematics/a.py": "def trapezoidal_rule(f):\n    return f\n\ndef newtonian_gravity(m):\n    return m\n",
+        "physics/oscillation/b.py": "def trapezoidal_rule(g):\n    return g\n\ndef newtonian_gravity(n):\n    return n\n",
+        "physics/gravitation/c.py": "def fourier_transform(h):\n    return h\n\ndef integrate(k):\n    return k\n",
     }
     assert flagged("R5", files) == [
-        ("engine/tier1_vectors/a.py", 1),
-        ("engine/tier9_oscillation/b.py", 1),
+        ("physics/kinematics/a.py", 1),
+        ("physics/oscillation/b.py", 1),
     ]
 
 
 def test_r5_groups_one_operation_under_different_names_and_reads_the_elementary_functions():
     files = {
-        "engine/tier0_kinematics_scalar/a.py": "def exp(q):\n    return q\n",
-        "engine/tier12_thermodynamics/b.py": "def exp_upper(x):\n    return x\n",
-        "engine/tier5_gravitation/c.py": "def central_difference(f):\n    return f\n",
-        "engine/tier9_oscillation/d.py": "def difference_quotient(f):\n    return f\n",
+        "physics/kinematics/a.py": "def exp(q):\n    return q\n",
+        "physics/thermodynamics/b.py": "def exp_upper(x):\n    return x\n",
+        "physics/gravitation/c.py": "def central_difference(f):\n    return f\n",
+        "physics/oscillation/d.py": "def difference_quotient(f):\n    return f\n",
     }
     assert flagged("R5", files) == [
-        ("engine/tier0_kinematics_scalar/a.py", 1),
-        ("engine/tier12_thermodynamics/b.py", 1),
-        ("engine/tier5_gravitation/c.py", 1),
-        ("engine/tier9_oscillation/d.py", 1),
+        ("physics/kinematics/a.py", 1),
+        ("physics/thermodynamics/b.py", 1),
+        ("physics/gravitation/c.py", 1),
+        ("physics/oscillation/d.py", 1),
     ]
 
 
@@ -368,42 +368,42 @@ def test_r6_flags_a_dimensioned_parameter_whose_value_attribute_is_accessed():
 
 def test_r5_operation_shapes_central_difference():
     files = {
-        "engine/tier5_gravitation/a.py": "def deriv_1(f, x, h):\n    return (f(x + h) - f(x - h)) / (2 * h)\n",
-        "engine/tier9_oscillation/b.py": "def numerical_derivative(func, val, step):\n    return (func(val + step) - func(val - step)) / (2 * step)\n",
+        "physics/gravitation/a.py": "def deriv_1(f, x, h):\n    return (f(x + h) - f(x - h)) / (2 * h)\n",
+        "physics/oscillation/b.py": "def numerical_derivative(func, val, step):\n    return (func(val + step) - func(val - step)) / (2 * step)\n",
     }
-    assert flagged("R5", files) == [("engine/tier5_gravitation/a.py", 1), ("engine/tier9_oscillation/b.py", 1)]
+    assert flagged("R5", files) == [("physics/gravitation/a.py", 1), ("physics/oscillation/b.py", 1)]
 
 
 def test_r5_operation_shapes_simpson_weights():
     files = {
-        "engine/tier5_gravitation/a.py": "def simpson(samples):\n    s = samples[0] + 4 * samples[1] + samples[2]\n    return s / 3\n",
-        "engine/tier9_oscillation/b.py": "def integrate_simpson(vals):\n    return (vals[0] + 4 * vals[1] + vals[2]) / 3\n",
+        "physics/gravitation/a.py": "def simpson(samples):\n    s = samples[0] + 4 * samples[1] + samples[2]\n    return s / 3\n",
+        "physics/oscillation/b.py": "def integrate_simpson(vals):\n    return (vals[0] + 4 * vals[1] + vals[2]) / 3\n",
     }
-    assert flagged("R5", files) == [("engine/tier5_gravitation/a.py", 1), ("engine/tier9_oscillation/b.py", 1)]
+    assert flagged("R5", files) == [("physics/gravitation/a.py", 1), ("physics/oscillation/b.py", 1)]
 
 
 def test_r5_operation_shapes_newton_update():
     files = {
-        "engine/tier5_gravitation/a.py": "def newton_method(f, df, x0):\n    x = x0\n    for _ in range(10):\n        x = x - f(x) / df(x)\n    return x\n",
-        "engine/tier9_oscillation/b.py": "def find_root(func, deriv, guess):\n    x = guess\n    while True:\n        x = x - func(x) / deriv(x)\n        if x > 100: break\n    return x\n",
+        "physics/gravitation/a.py": "def newton_method(f, df, x0):\n    x = x0\n    for _ in range(10):\n        x = x - f(x) / df(x)\n    return x\n",
+        "physics/oscillation/b.py": "def find_root(func, deriv, guess):\n    x = guess\n    while True:\n        x = x - func(x) / deriv(x)\n        if x > 100: break\n    return x\n",
     }
-    assert flagged("R5", files) == [("engine/tier5_gravitation/a.py", 1), ("engine/tier9_oscillation/b.py", 1)]
+    assert flagged("R5", files) == [("physics/gravitation/a.py", 1), ("physics/oscillation/b.py", 1)]
 
 
 def test_r5_operation_shapes_richardson_extrapolation():
     files = {
-        "engine/tier5_gravitation/a.py": "def richardson(a, b, p):\n    return (2**p * a - b) / (2**p - 1)\n",
-        "engine/tier9_oscillation/b.py": "def extrapolate(val1, val2):\n    return (4 * val1 - val2) / 3\n",
+        "physics/gravitation/a.py": "def richardson(a, b, p):\n    return (2**p * a - b) / (2**p - 1)\n",
+        "physics/oscillation/b.py": "def extrapolate(val1, val2):\n    return (4 * val1 - val2) / 3\n",
     }
-    assert flagged("R5", files) == [("engine/tier5_gravitation/a.py", 1), ("engine/tier9_oscillation/b.py", 1)]
+    assert flagged("R5", files) == [("physics/gravitation/a.py", 1), ("physics/oscillation/b.py", 1)]
 
 
 def test_r5_operation_shapes_complex_multiply():
     files = {
-        "engine/tier11d_optics/a.py": "def cmul(a, b, c, d):\n    real = a * c - b * d\n    imag = a * d + b * c\n    return real, imag\n",
-        "engine/tier1_vectors/b.py": "def multiply_complex(a_re, a_im, b_re, b_im):\n    res_re = a_re * b_re - a_im * b_im\n    res_im = a_re * b_im + a_im * b_re\n    return res_re, res_im\n",
+        "physics/electromagnetism/optics/a.py": "def cmul(a, b, c, d):\n    real = a * c - b * d\n    imag = a * d + b * c\n    return real, imag\n",
+        "physics/kinematics/b.py": "def multiply_complex(a_re, a_im, b_re, b_im):\n    res_re = a_re * b_re - a_im * b_im\n    res_im = a_re * b_im + a_im * b_re\n    return res_re, res_im\n",
     }
-    assert flagged("R5", files) == [("engine/tier11d_optics/a.py", 1), ("engine/tier1_vectors/b.py", 1)]
+    assert flagged("R5", files) == [("physics/electromagnetism/optics/a.py", 1), ("physics/kinematics/b.py", 1)]
 
 
 def test_r5_operation_shapes_matrix_product():
@@ -416,8 +416,8 @@ def test_r5_operation_shapes_matrix_product():
 
 def test_r5_operation_shapes_no_false_positives():
     files = {
-        "engine/tier5_gravitation/a.py": "def plain_sum(a, b):\n    return a + b\n",
-        "engine/tier9_oscillation/b.py": "def other_sum(x, y):\n    return x + y\n",
+        "physics/gravitation/a.py": "def plain_sum(a, b):\n    return a + b\n",
+        "physics/oscillation/b.py": "def other_sum(x, y):\n    return x + y\n",
     }
     assert flagged("R5", files) == []
 
@@ -428,8 +428,8 @@ def test_r5_operation_shapes_no_false_positives():
 def test_the_findings_are_sorted_and_the_scan_is_repeatable():
     files = {
         TIER2: "G = 9.81\nx = 1j\ndef close(a, b):\n    return abs(a - b) < 1e-9\n",
-        "engine/tier1_vectors/a.py": "def dft(xs):\n    return xs\n",
-        "engine/tier9_oscillation/b.py": "def dft(samples):\n    return samples\n",
+        "physics/kinematics/a.py": "def dft(xs):\n    return xs\n",
+        "physics/oscillation/b.py": "def dft(samples):\n    return samples\n",
     }
     texts = {path: textwrap.dedent(text) for path, text in files.items()}
     first, _ = audit.analyse(texts)
@@ -463,8 +463,8 @@ def test_the_report_of_several_refs_counts_each_and_lists_a_branch_s_own_finding
 
 def test_a_ref_is_read_through_git_without_a_checkout():
     texts = audit.collect("HEAD")
-    assert "engine/tier0_kinematics_scalar/quantity.py" in texts
-    assert texts["engine/tier0_kinematics_scalar/quantity.py"].startswith('"""')
+    assert "mathematics/quantity.py" in texts
+    assert texts["mathematics/quantity.py"].startswith('"""')
 
 
 def test_assumption_ids_of_lettered_tiers_are_found():

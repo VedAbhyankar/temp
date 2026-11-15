@@ -432,7 +432,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>Take a true path <var>q</var>(<var>t</var>) and add a wiggle that vanishes at both ends, η(<var>t</var>) = ε sin(π<var>t</var>/τ). To second order the action changes by</p>
   <p class="formula"><var>S</var>(ε) − <var>S</var>(0) = ½ ∫ (<var>M</var> η̇² − <var>K</var> η²) d<var>t</var></p>
   <p>with <var>M</var> the mass and <var>K</var> the curvature of <var>U</var>; the first-order term is zero because the path is true. For a ball in a pull, <var>K</var> = 0 and the change is <var>m</var>π²ε²/(4τ): a minimum. For a pendulum, <var>K</var> = <var>m g ℓ</var> and the change is (<var>m ℓ</var>²ε²τ/4)(π²/τ² − ω²), negative once τ passes half a period. The engine integrates <var>L</var> along a path by Simpson's rule and estimates the rule's error by Richardson's:</p>
-  <figure class="code"><figcaption><span class="code-name">action</span><span class="code-where">engine/tier10_analytical/action.py · lines 29–41</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier10_analytical/action.py" data-first="29" data-last="41"><span class="ln" data-n="29"><span class="t-k">def</span> <span class="t-f">action</span>(system, times, path):</span>
+  <figure class="code"><figcaption><span class="code-name">action</span><span class="code-where">physics/analytical/action.py · lines 29–41</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/analytical/action.py" data-first="29" data-last="41"><span class="ln" data-n="29"><span class="t-k">def</span> <span class="t-f">action</span>(system, times, path):</span>
 <span class="ln" data-n="30">    <span class="t-d">"""S along a path by Simpson's rule, and its error estimate (A10.10): path(t) gives</span></span>
 <span class="ln" data-n="31"><span class="t-d">    (q, q_dot) in floats at each of `times`, equally spaced, an even number of steps."""</span></span>
 <span class="ln" data-n="32">    n = <span class="t-b">len</span>(times) - <span class="t-n">1</span></span>
@@ -446,9 +446,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="40">    coarse = _simpson(values[::<span class="t-n">2</span>], times[<span class="t-n">2</span>] - times[<span class="t-n">0</span>])</span>
 <span class="ln" data-n="41">    <span class="t-k">return</span> fine, <span class="t-b">abs</span>(fine - coarse) / <span class="t-n">15.0</span>  <span class="t-c"># A10.10: Richardson's estimate</span></span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; import math</span>
-<span class="in">&gt;&gt;&gt; from engine.tier10_analytical import catalog, integrators</span>
-<span class="in">&gt;&gt;&gt; from engine.tier10_analytical.action import action, wiggled</span>
-<span class="in">&gt;&gt;&gt; from engine.tier10_analytical.coordinates import State</span>
+<span class="in">&gt;&gt;&gt; from physics.analytical import catalog, integrators</span>
+<span class="in">&gt;&gt;&gt; from physics.analytical.action import action, wiggled</span>
+<span class="in">&gt;&gt;&gt; from physics.analytical.coordinates import State</span>
 <span class="in">&gt;&gt;&gt; pendulum = catalog.pendulum()</span>
 <span class="in">&gt;&gt;&gt; times = [k * 1.5 / 200 for k in range(201)]</span>
 <span class="in">&gt;&gt;&gt; rest = lambda t: ([0.0], [0.0])</span>
@@ -464,7 +464,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="duals">
   <h2><span class="sec">§2</span>The equations from L, by dual numbers</h2>
   <p>The Euler–Lagrange equations, d/d<var>t</var> ∂<var>L</var>/∂<var>q̇</var> = ∂<var>L</var>/∂<var>q</var>, need derivatives of <var>L</var>. A dual number <var>a</var> + <var>b</var>ε with ε² = 0 carries its slope <var>b</var> exactly through every operation, so one evaluation of the places at a seeded state gives every velocity: <var>x</var>(<var>q</var> + <var>s q̇</var>, <var>t</var> + <var>s</var>) has slope ẋ in <var>s</var> <a class="aid" href="correctness.html#assumption-A10.2">A10.2</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">LagrangianSystem._motion</span><span class="code-where">engine/tier10_analytical/lagrangian.py · lines 117–127</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier10_analytical/lagrangian.py" data-first="117" data-last="127"><span class="ln" data-n="117">    <span class="t-k">def</span> <span class="t-f">_motion</span>(self, q, q_dot, t, proven):</span>
+  <figure class="code"><figcaption><span class="code-name">LagrangianSystem._motion</span><span class="code-where">physics/analytical/lagrangian.py · lines 117–127</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/analytical/lagrangian.py" data-first="117" data-last="127"><span class="ln" data-n="117">    <span class="t-k">def</span> <span class="t-f">_motion</span>(self, q, q_dot, t, proven):</span>
 <span class="ln" data-n="118">        <span class="t-d">"""Each mass's velocity and each body's turning rate, by one seed along (q_dot, 1):</span></span>
 <span class="ln" data-n="119"><span class="t-d">        x(q + s q_dot, t + s), whose slope in s is x_dot."""</span></span>
 <span class="ln" data-n="120">        tag = new_tag(proven)</span>
@@ -486,7 +486,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="turning">
   <h2><span class="sec">§3</span>Coordinates that turn with the Earth</h2>
   <p>The scene's frame is inertial <a class="aid" href="correctness.html#assumption-A2.10">A2.10</a>. A system may name its places in the ground's axes, east, up and north, and the engine reads them into the stars' frame before it writes <var>T</var> <a class="aid" href="correctness.html#assumption-A10.12">A10.12</a>. The Coriolis and centrifugal terms then come out of <var>L</var>.</p>
-  <figure class="code"><figcaption><span class="code-name">on_turning_planet</span><span class="code-where">engine/tier10_analytical/frames.py · lines 68–87</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier10_analytical/frames.py" data-first="68" data-last="87"><span class="ln" data-n="68"><span class="t-k">def</span> <span class="t-f">on_turning_planet</span>(places, rate=<span class="t-s">"spin"</span>, latitude=<span class="t-s">"latitude"</span>, radius=<span class="t-s">"radius"</span>, gm=<span class="t-s">"gm"</span>):</span>
+  <figure class="code"><figcaption><span class="code-name">on_turning_planet</span><span class="code-where">physics/analytical/frames.py · lines 68–87</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/analytical/frames.py" data-first="68" data-last="87"><span class="ln" data-n="68"><span class="t-k">def</span> <span class="t-f">on_turning_planet</span>(places, rate=<span class="t-s">"spin"</span>, latitude=<span class="t-s">"latitude"</span>, radius=<span class="t-s">"radius"</span>, gm=<span class="t-s">"gm"</span>):</span>
 <span class="ln" data-n="69">    <span class="t-d">"""Places given in the ground's axes (east, up, north) of a planet turning at the</span></span>
 <span class="ln" data-n="70"><span class="t-d">    parameter `rate`, at the plumb line's latitude, the parameter `latitude`, as places from</span></span>
 <span class="ln" data-n="71"><span class="t-d">    its centre in the frame fixed to the stars (A10.12, A5.30). The origin sits at the</span></span>
@@ -518,7 +518,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="section">
   <h2><span class="sec">§4</span>Poincaré's section and its window</h2>
   <p>A run is cut where <var>q</var><sub>1</sub> = 0, crossed upward. The crossing lies inside a step; the engine finds it on the step's interpolant of order five, which matches <var>q</var>, <var>q̇</var> and <var>q̈</var> at both ends, and gives as its window the distance to the cubic's root <a class="aid" href="correctness.html#assumption-A10.14">A10.14</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">PoincareSection.crossing</span><span class="code-where">engine/tier10_analytical/section.py · lines 69–90</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier10_analytical/section.py" data-first="69" data-last="90"><span class="ln" data-n="69">    <span class="t-k">def</span> <span class="t-f">crossing</span>(self, system, before, after):</span>
+  <figure class="code"><figcaption><span class="code-name">PoincareSection.crossing</span><span class="code-where">physics/analytical/section.py · lines 69–90</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/analytical/section.py" data-first="69" data-last="90"><span class="ln" data-n="69">    <span class="t-k">def</span> <span class="t-f">crossing</span>(self, system, before, after):</span>
 <span class="ln" data-n="70">        <span class="t-d">"""The crossing between two states h apart (floats), or None where the run does not</span></span>
 <span class="ln" data-n="71"><span class="t-d">        cross in the asked sense within the step (A10.14)."""</span></span>
 <span class="ln" data-n="72">        target = self._target(before, after)</span>
@@ -540,7 +540,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="88">        t = before.t + fine * h</span>
 <span class="ln" data-n="89">        p = [<span class="t-b">float</span>(x) <span class="t-k">for</span> x <span class="t-k">in</span> system.momenta(q, q_dot, t)]</span>
 <span class="ln" data-n="90">        <span class="t-k">return</span> Crossing(t, q, q_dot, p, window)</span></code></pre></div></figure>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier10_analytical.section import PoincareSection</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from physics.analytical.section import PoincareSection</span>
 <span class="in">&gt;&gt;&gt; cut = PoincareSection(0, 0.0, upward=False)</span>
 <span class="in">&gt;&gt;&gt; before = State([math.pi / 6], [0.0], 0.0)</span>
 <span class="in">&gt;&gt;&gt; hit = None</span>
@@ -553,7 +553,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="noether">
   <h2><span class="sec">§5</span>Noether's verdicts, and a bent law</h2>
   <p>A symmetry of <var>L</var> keeps a quantity. The engine decides each symmetry by the slope of <var>L</var> along it, one dual seed, in the proven arithmetic: exactly zero is a promise, a range holding zero is evidence, a range excluding zero breaks it <a class="aid" href="correctness.html#assumption-A10.6">A10.6</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">verdict</span><span class="code-where">engine/tier10_analytical/noether.py · lines 117–130</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier10_analytical/noether.py" data-first="117" data-last="130"><span class="ln" data-n="117"><span class="t-k">def</span> <span class="t-f">verdict</span>(system, symmetry, states):</span>
+  <figure class="code"><figcaption><span class="code-name">verdict</span><span class="code-where">physics/analytical/noether.py · lines 117–130</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/analytical/noether.py" data-first="117" data-last="130"><span class="ln" data-n="117"><span class="t-k">def</span> <span class="t-f">verdict</span>(system, symmetry, states):</span>
 <span class="ln" data-n="118">    <span class="t-d">"""PROMISED, EVIDENCE or BROKEN for a symmetry, from its slope at each (q, q_dot, t),</span></span>
 <span class="ln" data-n="119"><span class="t-d">    taken in the proven arithmetic, where rounding is a range (A10.6)."""</span></span>
 <span class="ln" data-n="120">    found = PROMISED</span>
@@ -567,7 +567,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="128">            <span class="t-k">return</span> BROKEN</span>
 <span class="ln" data-n="129">        found = EVIDENCE  <span class="t-c"># A10.6: zero within its range, at the states checked</span></span>
 <span class="ln" data-n="130">    <span class="t-k">return</span> found</span></code></pre></div></figure>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier10_analytical import noether</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from physics.analytical import noether</span>
 <span class="in">&gt;&gt;&gt; start = [([1.0, 0.0], [0.0, 1.01], 0.0)]</span>
 <span class="in">&gt;&gt;&gt; [(type(s).__name__, v) for s, v in noether.promised_quantities(catalog.central_power(exponent=3.0), start)]</span>
 <span class="out">[('TimeShift', 'promised'), ('Shift', 'broken'), ('Shift', 'promised')]</span></code></pre></div></div>
@@ -577,7 +577,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="lagrange">
   <h2><span class="sec">§6</span>Lagrange's points, proven</h2>
   <p>In axes turning with the Sun and Jupiter, a body held still feels <var>U</var><sub>eff</sub> = <var>U</var> − ½<var>m</var>Ω²|<var>y</var>|². Its stationary points are found by Newton's method and proven by Krawczyk's test: the image of a box under the Krawczyk operator lying inside the box proves one zero there <a class="aid" href="correctness.html#assumption-A10.8">A10.8</a>.</p>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier10_analytical import modes</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from physics.analytical import modes</span>
 <span class="in">&gt;&gt;&gt; sun = catalog.sun_and_jupiter()</span>
 <span class="in">&gt;&gt;&gt; a, mu = sun.parameters["distance"].value, sun.parameters["share"].value</span>
 <span class="in">&gt;&gt;&gt; point = modes.equilibrium(sun, [(0.5 - mu) * a, math.sqrt(3) / 2 * a])</span>

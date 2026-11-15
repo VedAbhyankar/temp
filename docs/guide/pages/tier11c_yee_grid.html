@@ -29,12 +29,12 @@
   <p>In empty space Faraday's law reads curl <var>E</var> = −∂<var>B</var>/∂<var>t</var> and Ampère–Maxwell's reads curl <var>B</var> = μ₀ ε₀ ∂<var>E</var>/∂<var>t</var>. Each field's change in time is the other's curl in space. Kane Yee (1966) kept that pairing on the grid itself: on a line, E<sub>y</sub> sits on the nodes and <var>c B</var><sub>z</sub> half-way between them, and <var>c B</var> is taken half a step in time apart from E <a class="aid" href="correctness.html#assumption-A11.35">A11.35</a>. A curl across one cell then reads two neighbours that straddle the place it is made for, with no averaging. With the Courant number <var>S</var> = <var>c</var> d<var>t</var> / d<var>s</var>, holding <var>c B</var> in the unit of E:</p>
   <p class="formula"><var>c B</var> ← <var>c B</var> − <var>S</var> curl <var>E</var> &nbsp;&nbsp;&nbsp; <var>E</var> ← <var>E</var> + <var>S</var> curl (<var>c B</var>) − (d<var>t</var> / ε₀) <var>J</var></p>
   <p>A full step is the two half-steps in turn. <code>half_step</code> refuses to take one law twice in a row, since after a Faraday half-step <var>c B</var> is already half a step ahead of E and the same law would carry it a whole step ahead:</p>
-  {{code:engine/tier11c_fields_that_move/yee.py:YeeGrid.half_step}}
-  {{code:engine/tier11c_fields_that_move/yee.py:YeeGrid.step}}
+  {{code:physics/electromagnetism/fields_that_move/yee.py:YeeGrid.half_step}}
+  {{code:physics/electromagnetism/fields_that_move/yee.py:YeeGrid.step}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> import math
->>> from engine.tier11c_fields_that_move import dispersion
->>> from engine.tier11c_fields_that_move.yee import CourantError, YeeGrid, courant_limit
+>>> from physics.electromagnetism.fields_that_move import dispersion
+>>> from physics.electromagnetism.fields_that_move.yee import CourantError, YeeGrid, courant_limit
 >>> line = YeeGrid((8,), 1.0, 1.0)
 >>> line.half_step("faraday")
 >>> line.half_step("faraday")
@@ -46,7 +46,7 @@
 <section id="exact">
   <h2><span class="sec">§2</span>One cell a step, exactly</h2>
   <p>Take a line at <var>S</var> = 1 and a pulse of E, <var>f</var>(<var>x</var>), released from rest: <code>start_at_rest</code> sets <var>c B</var> half a step back to <var>S</var>/2 times the curl of E, so that each wave is symmetric about <var>t</var> = 0 <a class="aid" href="correctness.html#assumption-A11.38">A11.38</a>. At <var>S</var> = 1 the two half-steps are the discrete form of d'Alembert's solution, E(<var>x</var>, <var>n</var>) = ½ [<var>f</var>(<var>x</var> − <var>n</var> d<var>s</var>) + <var>f</var>(<var>x</var> + <var>n</var> d<var>s</var>)]: half the pulse runs left and half right, one cell a step. The check below paints a Gaussian two cells wide on 40 cells of 1 m (the unit is the grid's own: only <var>S</var> matters), takes 5 steps, and sets each node against d'Alembert's value.</p>
-  {{code:engine/tier11c_fields_that_move/yee.py:YeeGrid.start_at_rest}}
+  {{code:physics/electromagnetism/fields_that_move/yee.py:YeeGrid.start_at_rest}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> def f(x): return math.exp(-(((x - 20.0) / 2.0) ** 2))
 >>> pulse = YeeGrid((40,), 1.0, 1.0)
@@ -67,7 +67,7 @@
   <p>the scheme's exact relation, wave by wave (Taflove and Hagness, chapter 4). For ω to be real the sine must stay at most 1. If <var>S</var> σ exceeds 1, ω d<var>t</var> / 2 = π/2 + i arcosh(<var>S</var> σ): the wave's amplitude grows by e<sup>2 arcosh(<var>S</var> σ)</sup> a step, without bound. The shortest wave on a line, <var>k</var> d<var>s</var> = π, has σ = 1, so <var>S</var> ≤ 1. On <var>d</var> axes the wave along the diagonal of a cell has σ² = <var>d</var>, so</p>
   <p class="formula"><var>S</var> ≤ 1 / √<var>d</var> &nbsp;&nbsp;&nbsp; <a class="aid" href="correctness.html#assumption-A11.36">A11.36</a></p>
   <p>The engine judges this on the exact value of the float it is given, in integers, and refuses a grid past it. At the limit itself <var>S</var> σ reaches 1 for the diagonal's shortest wave alone: its two roots meet, and that one wave can grow in proportion to the step count, linearly, far slower than any wave past the limit. A smooth field holds almost none of it.</p>
-  {{code:engine/tier11c_fields_that_move/yee.py:courant_limit}}
+  {{code:physics/electromagnetism/fields_that_move/yee.py:courant_limit}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> [round(courant_limit(d), 6) for d in (1, 2, 3)]
 >>> YeeGrid((10, 10), 0.01, 0.8)
@@ -81,10 +81,10 @@
 <section id="dispersion">
   <h2><span class="sec">§4</span>What the grid does to a wave</h2>
   <p>The same relation says how fast a wave of wavelength λ runs on the grid. Nature's wave has ω = <var>c</var> |<var>k</var>|; the grid's has sin(ω d<var>t</var> / 2) = <var>S</var> σ, so its phase speed is ω / (<var>c</var> |<var>k</var>|) of <var>c</var>, with the arcsine of <var>S</var> σ in place of <var>S</var> |<var>k</var>| d<var>s</var> / 2. At <var>S</var> = 1 on a line the two agree for every <var>k</var>; for <var>S</var> below 1 the grid's waves run slow, shorter ones the slower. <code>phase_error</code> computes the error as a proven range, from the exact relation:</p>
-  {{code:engine/tier11c_fields_that_move/dispersion.py:phase_error}}
+  {{code:physics/electromagnetism/fields_that_move/dispersion.py:phase_error}}
   <p>Along an axis with 10 cells to a wavelength and <var>S</var> = 0.5, the error is −1.241%: after 10 wavelengths, 100 cells, the pulse is 1.24 cells behind where light would put it. Across a diagonal the same wave runs slow by a third as much, and at <var>S</var> = 1/√2 on a plane the diagonal wave is exact. Doubling the cells to a wavelength cuts the error by four, the mark of a second-order scheme:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from engine.tier11c_fields_that_move.dispersion import diagonal, phase_error
+>>> from physics.electromagnetism.fields_that_move.dispersion import diagonal, phase_error
 >>> [round(100 * phase_error(n, 0.5).value, 4) for n in (10, 20, 40)]
 >>> [round(100 * phase_error(n, 0.5, diagonal(2)).value, 4) for n in (10, 20, 40)]
 >>> abs(phase_error(20, 1.0 / math.sqrt(2.0), diagonal(2)).value) < 1e-12
@@ -97,7 +97,7 @@
 <section id="gauss">
   <h2><span class="sec">§5</span>Gauss's law, kept by the stencil</h2>
   <p>Nothing in the two half-steps looks at div E. The grid keeps it anyway. On the staggered grid each face's <var>c B</var> enters the divergence of E at a node twice, once from each side and with opposite signs, so the discrete divergence of the discrete curl is zero term by term, however the field is stepped. Starting from a divergence-free E, the divergence stays zero to rounding: no correction step and no cleaning. A field painted as a bump of E along an axis of the grid, where the swirl is a curl, would hold a divergence, a charge no one placed, and the scene refuses to paint it <a class="aid" href="correctness.html#assumption-A11.50">A11.50</a>.</p>
-  {{code:engine/tier11c_fields_that_move/yee.py:YeeGrid.divergence}}
+  {{code:physics/electromagnetism/fields_that_move/yee.py:YeeGrid.divergence}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> plane = YeeGrid((24, 24), 1.0, 0.5)
 >>> plane.paint_swirl("E", 2, lambda place: math.exp(-(((place[0] - 12.0) ** 2 + (place[1] - 12.0) ** 2) / 8.0)))

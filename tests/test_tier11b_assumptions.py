@@ -3,7 +3,7 @@ checked."""
 
 from registry_checks import missing_tests, numbered, uncited_enforcers
 
-from engine.tier11b_induction.assumptions import ASSUMPTIONS
+from physics.assumptions.tier11b import ASSUMPTIONS
 from simulation.induction_assumptions import TIER11B_SIMULATION
 
 

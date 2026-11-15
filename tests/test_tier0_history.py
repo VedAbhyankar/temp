@@ -11,16 +11,9 @@ from fractions import Fraction
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    SECOND,
-    IndeterminateError,
-    Quantity,
-    decimal,
-)
-from engine.tier0_kinematics_scalar.rate_law import RateParticle1D, exp, position_at
-from engine.tier0_kinematics_scalar.register import chopped
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, IndeterminateError, Quantity, decimal
+from physics.kinematics.rate_law import RateParticle1D, exp, position_at
+from mathematics.register import chopped
 from simulation.scene import Scene
 
 PER_SECOND = DIMENSIONLESS / SECOND

@@ -8,8 +8,8 @@ sprint that adds a unit adds its row here.
 
 from decimal import Decimal
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND
-from engine.tier2_dynamics.units import KILOGRAM
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND
+from mathematics.units_dynamics import KILOGRAM
 
 NEWTON = KILOGRAM * METRE / SECOND**2
 

@@ -4,8 +4,8 @@ B/A peak near A = 56 to 62 (A14e.2)."""
 
 import pytest
 
-from engine.tier14e_nuclei.binding import binding_energy_mev, electron_binding_mev
-from engine.tier14e_nuclei.semf import (
+from physics.quantum.nuclei.binding import binding_energy_mev, electron_binding_mev
+from physics.quantum.nuclei.semf import (
     A_MIN,
     FITTED,
     fit_coefficients,

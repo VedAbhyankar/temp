@@ -8,7 +8,7 @@ seeds (decision 6), and the preset's evidence sets them beside what the sky did.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -18,10 +18,10 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     sqrt,
 )
-from engine.tier1_vectors.angles import PI
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.units import EARTH_GM, G
+from mathematics.angles import PI
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation.units import EARTH_GM, G
 from simulation import predictions
 from simulation.data import ROOT_THREE, Measurement
 from simulation.datasets import cavendish, horizons

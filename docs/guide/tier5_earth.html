@@ -433,7 +433,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>The Earth is a sphere of mass <var>M</var> and radius <var>R</var>, fixed, its centre straight below the scene's origin at depth <var>R</var>, so that the origin is on the ground and <var>y</var> is the height above it. Its potential, a scalar field, is Newton's, written to be zero at that ground:</p>
   <p class="formula">φ(<var>x</var>) = G<var>M</var>/<var>R</var> − G<var>M</var>/<var>r</var> = G<var>M</var> (<var>r</var> − <var>R</var>) / (<var>r</var> <var>R</var>),   <var>r</var> the distance from the centre</p>
   <p>Its field is g = −∇φ, pointing to the centre, of size G<var>M</var>/<var>r</var>². A body's potential energy is U = <var>m</var>φ and its weight F = <var>m</var>g. G<var>M</var> is taken as measured, from the orbits of satellites: 3.986004418 × 10¹⁴ m³/s², known to two parts in a billion, where G alone is known to 22 parts per million <a class="aid" href="correctness.html#assumption-A5.27">A5.27</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">PlanetField.potential_at</span><span class="code-where">engine/tier5_gravitation/fields.py · lines 272–287</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/fields.py" data-first="272" data-last="287"><span class="ln" data-n="272">    <span class="t-k">def</span> <span class="t-f">potential_at</span>(self, at, masses=(), positions=(), metric=EUCLIDEAN):</span>
+  <figure class="code"><figcaption><span class="code-name">PlanetField.potential_at</span><span class="code-where">physics/gravitation/fields.py · lines 272–287</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/gravitation/fields.py" data-first="272" data-last="287"><span class="ln" data-n="272">    <span class="t-k">def</span> <span class="t-f">potential_at</span>(self, at, masses=(), positions=(), metric=EUCLIDEAN):</span>
 <span class="ln" data-n="273">        <span class="t-d">"""phi at `at`: zero at the ground below the origin (A5.27), or far away, centred.</span></span>
 <span class="ln" data-n="274"></span>
 <span class="ln" data-n="275"><span class="t-d">        Centred, of degree 2: -(G M / r) [1 - J2 (a_E / r)^2 P2(sin lat)] (A5.46).</span></span>
@@ -449,7 +449,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="285">        p2 = <span class="t-n">1.5</span> * s * s - <span class="t-n">0.5</span>  <span class="t-c"># P2(s) = (3 s^2 - 1) / 2</span></span>
 <span class="ln" data-n="286">        ratio = self.reference / r</span>
 <span class="ln" data-n="287">        <span class="t-k">return</span> -(self.gm / r) * (<span class="t-n">1.0</span> - self.j2 * ratio * ratio * p2)  <span class="t-c"># A5.46: degree 2</span></span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">PlanetField.field_at</span><span class="code-where">engine/tier5_gravitation/fields.py · lines 289–313</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/fields.py" data-first="289" data-last="313"><span class="ln" data-n="289">    <span class="t-k">def</span> <span class="t-f">field_at</span>(self, at, masses=(), positions=(), metric=EUCLIDEAN):</span>
+  <figure class="code"><figcaption><span class="code-name">PlanetField.field_at</span><span class="code-where">physics/gravitation/fields.py · lines 289–313</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/gravitation/fields.py" data-first="289" data-last="313"><span class="ln" data-n="289">    <span class="t-k">def</span> <span class="t-f">field_at</span>(self, at, masses=(), positions=(), metric=EUCLIDEAN):</span>
 <span class="ln" data-n="290">        <span class="t-d">"""g = -grad phi, by the calculus's gradient, or the law the scene's formulation names</span></span>
 <span class="ln" data-n="291"><span class="t-d">        (A5.12, A5.27): G M / r^2 toward the centre, or, of degree 2, -grad phi worked by hand</span></span>
 <span class="ln" data-n="292"><span class="t-d">        (A5.46):</span></span>
@@ -474,10 +474,10 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="311">        bulge = central * (share * (<span class="t-n">1.0</span> - <span class="t-n">5.0</span> * s * s))  <span class="t-c"># A5.46: the gradient's radial part</span></span>
 <span class="ln" data-n="312">        pole = _pole(at.axes) * ((<span class="t-n">2.0</span> * share) * self.gm * z / (r * r * r))  <span class="t-c"># and its polar part</span></span>
 <span class="ln" data-n="313">        <span class="t-k">return</span> central + bulge - pole</span></code></pre></div></figure>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
-<span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2</span>
-<span class="in">&gt;&gt;&gt; from engine.tier5_gravitation.fields import PlanetField</span>
-<span class="in">&gt;&gt;&gt; from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2</span>
+<span class="in">&gt;&gt;&gt; from physics.gravitation.fields import PlanetField</span>
+<span class="in">&gt;&gt;&gt; from physics.gravitation.units import EARTH_GM, EARTH_RADIUS</span>
 <span class="in">&gt;&gt;&gt; earth = PlanetField("earth", 2)</span>
 <span class="in">&gt;&gt;&gt; print(earth.field_at(Vector2(0.0 * METRE, 0.0 * METRE)))</span>
 <span class="out">(0, -9.82022) ± 5.9e-08 m/s^2</span>
@@ -544,7 +544,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="calculator">
   <h2><span class="sec">§7</span>Keeping the calculator honest</h2>
   <p>A body in the Earth's real pull keeps its calculator: a closed form with a constant acceleration, the pull where the stretch began. What that leaves out is bounded every step, from how far the pull can vary over the places the body could reach in the step <a class="aid" href="correctness.html#assumption-A5.28">A5.28</a>. The variation is worked out on a place whose ranges span that region, so the engine's arithmetic holds the pull at every point of it:</p>
-  <figure class="code"><figcaption><span class="code-name">PlanetField.variation</span><span class="code-where">engine/tier5_gravitation/fields.py · lines 327–334</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/fields.py" data-first="327" data-last="334"><span class="ln" data-n="327">    <span class="t-k">def</span> <span class="t-f">variation</span>(self, region, at, metric=EUCLIDEAN):</span>
+  <figure class="code"><figcaption><span class="code-name">PlanetField.variation</span><span class="code-where">physics/gravitation/fields.py · lines 327–334</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/gravitation/fields.py" data-first="327" data-last="334"><span class="ln" data-n="327">    <span class="t-k">def</span> <span class="t-f">variation</span>(self, region, at, metric=EUCLIDEAN):</span>
 <span class="ln" data-n="328">        <span class="t-d">"""How far the field anywhere in `region` can differ from its value at `at` (A5.28).</span></span>
 <span class="ln" data-n="329"></span>
 <span class="ln" data-n="330"><span class="t-d">        A vector of nonnegative bounds in m/s^2, axis by axis.</span></span>
@@ -589,7 +589,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="4827">                dx + dv * dt + spread * (<span class="t-n">0.5</span> * dt * dt),</span>
 <span class="ln" data-n="4828">                dv + spread * dt,</span>
 <span class="ln" data-n="4829">            )</span></code></pre></div></figure>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier2_dynamics.units import KILOGRAM</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.units_dynamics import KILOGRAM</span>
 <span class="in">&gt;&gt;&gt; from simulation.scene import Scene</span>
 <span class="in">&gt;&gt;&gt; scene = Scene(step_size=decimal("0.001", SECOND), axes=2)</span>
 <span class="in">&gt;&gt;&gt; scene.set_planet("earth")</span>

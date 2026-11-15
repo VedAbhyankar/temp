@@ -12,7 +12,7 @@ from fractions import Fraction
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -22,12 +22,12 @@ from engine.tier0_kinematics_scalar.quantity import (
     agrees,
     decimal,
 )
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics import closed_form
-from engine.tier2_dynamics.particle import Particle
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier3_energy import energy
-from engine.tier3_energy.units import JOULE, WATT
+from mathematics.vector import Vector2
+from physics.dynamics import closed_form
+from physics.dynamics.particle import Particle
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.energy import energy
+from mathematics.units_energy import JOULE, WATT
 
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
 EARTH = Vector2(0.0 * MS2, decimal("-9.8", MS2))

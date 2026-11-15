@@ -32,14 +32,14 @@
   <p>A constant force <var>F</var> does work on a body that moves through a displacement <var>d</var>:</p>
   <p class="formula"><var>W</var> = <var>F</var> · <var>d</var> = <var>F</var><sub><var>x</var></sub><var>d</var><sub><var>x</var></sub> + <var>F</var><sub><var>y</var></sub><var>d</var><sub><var>y</var></sub> (+ <var>F</var><sub><var>z</var></sub><var>d</var><sub><var>z</var></sub>)</p>
   <p>Only the part of the force along the motion does work <a class="aid" href="correctness.html#assumption-A3.2">A3.2</a>. The dot product entered Tier 1's vectors when work needed it: each product and each sum is the engine's arithmetic, its rounding counted, and the dimensions multiply, newtons by metres into joules <a class="aid" href="correctness.html#assumption-A3.1">A3.1</a>.</p>
-  {{code:engine/tier1_vectors/vector.py:Vector.dot}}
-  {{code:engine/tier3_energy/energy.py:work}}
+  {{code:mathematics/vector.py:Vector.dot}}
+  {{code:physics/energy/energy.py:work}}
   <p>A probe gliding at 10 m/s along <var>x</var> is pushed across its motion by 2 N for 5 s. It travels 50 m along and 25 m across, 55.9 m in all, and the push does work only through the 25 m along itself:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from engine.tier0_kinematics_scalar.quantity import *
->>> from engine.tier1_vectors.vector import Vector2, agrees
->>> from engine.tier2_dynamics.units import KILOGRAM, NEWTON
->>> from engine.tier3_energy import energy
+>>> from mathematics.quantity import *
+>>> from mathematics.vector import Vector2, agrees
+>>> from mathematics.units_dynamics import KILOGRAM, NEWTON
+>>> from physics.energy import energy
 >>> across = Vector2(0.0 * NEWTON, decimal("2", NEWTON))
 >>> energy.work(across, Vector2(decimal("50", METRE), decimal("25", METRE)))
 >>> energy.work(Vector2(decimal("0.1", NEWTON), decimal("0.2", NEWTON)), Vector2(decimal("0.3", METRE), decimal("0.7", METRE)))
@@ -54,7 +54,7 @@
   <p>and the kinetic energy gained is</p>
   <p class="formula">½ <var>m</var> (<var>v</var><sub>0</sub> + <var>a</var><var>t</var>) · (<var>v</var><sub>0</sub> + <var>a</var><var>t</var>) − ½ <var>m</var> <var>v</var><sub>0</sub> · <var>v</var><sub>0</sub> = <var>m</var> <var>a</var> · <var>v</var><sub>0</sub> <var>t</var> + ½ <var>m</var> |<var>a</var>|² <var>t</var>²</p>
   <p>The same expression: the work done on a body is the kinetic energy it gains, exactly. Energy is worked out from a body's state after a step, and nothing in a step uses it <a class="aid" href="correctness.html#assumption-A3.5">A3.5</a>:</p>
-  {{code:engine/tier3_energy/energy.py:kinetic}}
+  {{code:physics/energy/energy.py:kinetic}}
 </section>
 
 <section id="short">
@@ -106,7 +106,7 @@
   <h2><span class="sec">§5</span>Potential energy, and what is kept</h2>
   <p>A uniform field's work depends only on where a body starts and ends: −<var>m</var><var>g</var> · (<var>x</var><sub>end</sub> − <var>x</var><sub>start</sub>). So it can be written as the loss of a potential energy, zero at a reference point chosen for it <a class="aid" href="correctness.html#assumption-A3.4">A3.4</a>:</p>
   <p class="formula"><var>U</var> = −<var>m</var> <var>g</var> · (<var>x</var> − <var>x</var><sub>ref</sub>) = <var>m</var> |<var>g</var>| <var>h</var> for <var>g</var> pointing down, <var>h</var> the height above the reference</p>
-  {{code:engine/tier3_energy/energy.py:potential}}
+  {{code:physics/energy/energy.py:potential}}
   <p>The scene measures it from its origin <a class="aid" href="correctness.html#assumption-A3.8">A3.8</a>. Where the weight alone acts, the work–energy theorem says <var>K</var> gains what <var>U</var> loses, so the mechanical energy <var>E</var> = <var>K</var> + <var>U</var> stays the same in the exact motion. Worked out after each step of the simulation, it checks the step.</p>
 </section>
 
