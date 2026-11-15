@@ -147,7 +147,7 @@ class _Writer:
         if force is None:
             return self._not_yet(name, args, kwargs)
         self.force_lines[(object_id, force_name)] = len(self.body)
-        self.body.append(f"force {force_name} on {self.names[object_id]} = {_vector(force)}")
+        self.body.append(f"force {_name(force_name)} on {_name(self.names[object_id])} = {_vector(force)}")
 
     def _schedule_force(self, name, args, kwargs, result):
         object_id, time, force_name, force = args[0], args[1], args[2], args[3]
@@ -161,7 +161,7 @@ class _Writer:
             self.body[index] = line + f" to {_quantity(time, SECOND)}"
             return
         self.force_lines[(object_id, force_name)] = len(self.body)
-        self.body.append(f"force {force_name} on {self.names[object_id]} = {_vector(force)} "
+        self.body.append(f"force {_name(force_name)} on {_name(self.names[object_id])} = {_vector(force)} "
                          f"from {_quantity(time, SECOND)}")
 
     # --- watches and the stop ----------------------------------------------------------

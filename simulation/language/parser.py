@@ -313,8 +313,8 @@ class _Parser:
                 self.take()
                 axis = self.expect("NAME", rule="a meeting's axis").text
             self.end_line()
-            return Watch(tok.line, tok.col, label, Name(head.line, head.col, head.text), "meets",
-                         Name(other.line, other.col, other.text), axis)
+            return Watch(tok.line, tok.col, label, Name(head.line, head.col, head.text.strip('"')), "meets",
+                         Name(other.line, other.col, other.text.strip('"')), axis)
         reading = self.reading_tail(head)
         op = self.take()
         if op.text not in ("reaches", "max", "min") or op.kind != "NAME":
