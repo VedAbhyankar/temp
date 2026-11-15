@@ -236,8 +236,9 @@ The scoreboard, each figure read from the repository or a run and brought up to 
 
 | Measure | Value | Date | Read from |
 | --- | --- | --- | --- |
-| Tiers through the tier pass (families, gate, clarity) | 0 of 38 | 2026-11-15 | `roadmap.md` section 2, lane A |
-| Presets | 545 on `main`, 13 more in review for Tier 13a | 2026-11-15 | `simulation.presets.ALL` |
+| Tiers through the tier pass (families, gate, clarity) | 0 of 38; Tier 13a's families merged (65394c44), its gate and clarity next | 2026-11-15 | `roadmap.md` section 2, lane A |
+| Presets | 558 on `main` (Tier 13a's 13 merged) | 2026-11-15 | `simulation.presets.ALL` |
+| Sandbox frame time (target 16.7 ms) | being measured: `tools/frame_profile.py` | 2026-11-15 | `docs/lab/performance.md` |
 | Presets the scene language says whole | 62 of 545 (176 partly, 30 fail to compile, 277 the writer cannot write) | 2026-11-15 | `docs/lab/language_coverage.md`, by `tools/language_coverage.py` |
 | Failing tests known | 48, in 9 files | 2026-10-25 | the list below |
 | The suite | 441 files, 13.2 CPU hours, ten files hold 9.5 | 2026-10-25 | `logs/night_20261025_135246/` |

@@ -563,3 +563,11 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      quiet points); a docstring keeps to about six lines and its proof moves whole to the tier's notes with a
      pointer, so item 74's rule that every operation carries its proof stands and only its place changes; the
      README becomes a front page; finished plans are archived.
+
+137. The owner, 2026-11-15: every simulation lags in the sandbox, the charges, light and thermodynamics presets most;
+     optimise and review properly. The coordinator's ruling (item 94): a fourth lane, speed (`roadmap.md` section 2,
+     lane D): measure every preset's frame first (`tools/frame_profile.py`, stepping and drawing apart, the slowest
+     profiled), then fix the largest hot spot each sprint, measured again after; no fix may drop or narrow a range a
+     reader reads, so the gains come from caching what has not changed, computing fields only when their sources
+     move, drawing once into an image, refreshing slow panels less often, and plain floats for what is drawn only.
+     Target: 60 frames a second. The fixes start on the split's layout, after it merges.
