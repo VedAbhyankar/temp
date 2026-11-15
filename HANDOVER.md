@@ -238,7 +238,7 @@ The scoreboard, each figure read from the repository or a run and brought up to 
 | --- | --- | --- | --- |
 | Tiers through the tier pass (families, gate, clarity) | 0 of 38; Tier 13a's families merged (65394c44), its gate and clarity next | 2026-11-15 | `roadmap.md` section 2, lane A |
 | Presets | 558 on `main` (Tier 13a's 13 merged) | 2026-11-15 | `simulation.presets.ALL` |
-| Sandbox frame time (target 16.7 ms) | being measured: `tools/frame_profile.py` | 2026-11-15 | `docs/lab/performance.md` |
+| Sandbox frame time (target 16.7 ms) | median 58.8 ms; 159 of 540 presets within 16.7 ms; worst ISING_CRITICAL_SLOWING_DOWN 163 s a frame (a shared machine: upper bounds, good to about 2x) | 2026-11-15 | `docs/lab/performance.md` |
 | Presets the scene language says whole | 162 of 558 (314 partly, 59 outside the Scene in Tiers 14a to 19, 2 fail to compile, 21 the writer cannot write) | 2026-11-15 | `docs/lab/language_coverage.md`, by `tools/language_coverage.py` |
 | Failing tests known | 48, in 9 files | 2026-10-25 | the list below |
 | The suite | 441 files, 13.2 CPU hours, ten files hold 9.5 | 2026-10-25 | `logs/night_20261025_135246/` |
