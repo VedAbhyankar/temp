@@ -27,7 +27,7 @@ could not handle, starts with a failing test, and ends when its scenarios pass. 
   (`quantity.py`, `vector.py`, the series and the enclosures); `physics/` the laws by subject (`kinematics/`,
   `gravitation/`, `electromagnetism/charge/`, `quantum/atom/`, ...), with the assumptions registries in
   `physics/assumptions/` and the tiers' order in `physics/tiers.py`. Every module declares `TIER`, the tier that
-  introduced it (Tiers 0 to 19), and never imports a module of a later tier.
+  introduced it (Tiers 0 to 19), and imports modules of its own tier or earlier ones alone.
 - `simulation/`: the `Scene` (bodies on one clock, the calculator that checks every step, watches and events, the
   environment's fields, the laws checked), `readings` (everything the sandbox shows, as plain data), the presets
   with their explainers, and the assumption registries.

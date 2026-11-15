@@ -495,7 +495,7 @@ two, `arithmetic.py` for `quantity.py`) has happened; `viz/` reads the simulatio
 `tools/` is the exception to section 2's rule that interfaces read `simulation/` alone: 53 of its files import the
 engines directly, 279 import lines in all (141 of `physics`, 138 of `mathematics`), most of them the book's and the
 guide's figure scripts (`tools/guide_figures.py` 41, `tools/book_figures/ch*.py` the rest), which draw a law's curve
-from the law itself. Routing them through `simulation/` would add a facade per law with no reader but the figures,
+from the law itself. Routing them through `simulation/` would add a facade per law read by the figures alone,
 a change of code in a stage that changes none, so they stay as they are for stage 1 and no test holds `tools/` to
 the layering; the rerouting is filed in HANDOVER section 8 for stage 2, where the figures move to `figures/`, the
 package the architecture test already holds to `simulation/` and the standard library.
