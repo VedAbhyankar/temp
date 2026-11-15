@@ -11,22 +11,45 @@ Sciences* (SIAM, 1998); for figures, Edward Tufte's *The Visual Display of Quant
 project's word style (`docs/guides/project-style.md`, after `docs/reference/universebuilder_word_style.md`) holds throughout. The
 book's architecture is `docs/book/OUTLINE.md`, its throughline.
 
+## What the book is
+
+The book is the world, built from nothing and told in full (owner, 2026-11-15, note 139). A reader who wants to build
+the universe from scratch, with no physics or mathematics beyond school arithmetic assumed, finds everything here: every
+term defined where it is first needed, every piece of mathematics introduced where the argument needs it and proved
+there, every experiment told with its apparatus and numbers before its law, every number with how it was measured. It
+is self-contained: nothing is sent elsewhere to be learnt. It is as rigorous as the subject allows, at full
+depth; it stays clear and readable by explaining more where the matter is hard. Heavy but not dense, vast
+but not opaque: long where the matter is long, each paragraph carrying one step, each step shown.
+
 ## Voice
 
-The author is a physicist and mathematician who has taught this material for decades, writing in the register of a
-university-press textbook. The experience shows in what the author chooses: the example that makes a law visible, the
-step a student stumbles on and the sentence that closes the gap, the measurement that settled a dispute. It shows in
-the choices, and nowhere as anecdote or pose.
+The model is David Griffiths (*Introduction to Electrodynamics*, *Introduction to Quantum Mechanics*), as the owner
+set on 2026-11-15 (owner note 138): a university physics text that a student reads alone and understands. Its moves:
 
-Classic style. The author has seen something, in nature, in a calculation or in the sandbox, and shows it to the
-reader: the experiment, what it found, why it matters, what follows. The reader is intelligent and does not yet know
-the matter; every term, symbol and step the reader needs is given where it is first needed. The test is the curse of
-knowledge: what a specialist would skip, the book explains.
+- Intuition first, then the mathematics, then what the mathematics says about the picture. A law is met as an answer
+  to a question the reader can see.
+- Every step of a derivation shown, with the reason for the step beside it; nothing "is easily shown". Where a step
+  is long, it is set as a worked example, numbered (Example 5.3), with its figure.
+- Direct address. The reader is "you" where the reader does something or is about to make a mistake ("you might
+  expect the tension to be mg; it is less"); the authorial "we" walks through a derivation. The tone is that of a
+  teacher at the board: plain, warm, exact, honest about what is subtle and what is still open.
+- Footnotes for the aside that would break the line of the argument: a historical note, a deeper result, a
+  caution.
+- Problems at each section's end, graded, with the answer to every numerical one checked against a run.
+- A figure wherever there is an object, an example, or an equation that says something about space or time
+  (owner note 138): the free-body diagram of every body a force acts on, the graph of every function a result
+  depends on, the apparatus of every experiment, the energy levels of every quantum system, the cycle of every
+  engine. A passage with an object and no figure is unfinished.
 
-Formal and modern. Precise, measured, without colloquialism or rhetoric. The authorial "we" is used for walking the
-reader through a derivation or a computation ("we can now integrate the second equation"), and nowhere else. The
-reader is addressed by what the reader does ("loading the preset shows"), in the third person or the imperative of an
-instruction.
+The project's word rules hold beside it (`docs/guides/style-guide.md`, `docs/guides/project-style.md`): no bold, no
+intensifiers, no staged framing, no rhetorical question left unanswered in the next sentence. The main text never
+narrates the project.
+
+The author is a physicist and mathematician who has taught this material for decades. The experience shows in what
+the author chooses: the example that makes a law visible, the step a student stumbles on and the sentence that
+closes the gap, the measurement that settled a dispute. The reader is intelligent and does not yet know the matter;
+every term, symbol and step the reader needs is given where it is first needed. The test is the curse of knowledge:
+what a specialist would skip, the book explains.
 
 Concrete. Ideas are carried by things and numbers: the 0.17 kg billiard ball at 2 m/s, the 22.5 m tower at Harvard,
 Andrews's isotherm at 31.1 °C. Each abstraction is followed by its example, worked.

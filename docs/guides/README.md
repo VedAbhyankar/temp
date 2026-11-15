@@ -38,3 +38,14 @@ owner's, shared with other projects, and kept here as the owner gave them on 202
    index of scripts.
 5. Status. The status list of `agent-operations.md` is `HANDOVER.md`, sections 4 and 8; `docs/plans/status.md` is
    the owner's view of the same.
+
+## Two registers (owner note 138)
+
+Technical text (the tier notes' engineering record, READMEs, plans, docstrings, commit messages, the guides): tight,
+technical, transparent and maintainable. It says what a thing is, what it takes and gives, what it assumes and where
+its proof lives, and stops.
+
+Teaching text (the book, the lessons, the lab pages, the explainers, the guide pages): rich and rigorous, in the
+manner `docs/book/STYLE.md` sets after Griffiths: intuition, every step with its reason, worked examples with their
+figures, problems, and a figure for every object, example and equation about space or time.
+

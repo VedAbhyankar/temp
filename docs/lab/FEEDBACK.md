@@ -228,3 +228,11 @@ The sixteen presets HANDOVER section 8 lists under `test_lessons.py` fail the te
 PHI4_CRITICAL_COUPLING, TUNNELLING_THROUGH_A_BARRIER, WAVE_PACKET_SPREADS); four are neither named nor linked
 (ALPHA_S_RUNNING, FIRST_ROW_UNITARITY, OCTET_GMO_RESIDUAL, PHI4_CORRELATION_LENGTH). Both counts stand: 16 unlinked,
 4 unnamed. The order of work in section 14 is the owner's of 2026-11-14, recorded in `docs/plans/roadmap.md` section 2.
+
+## 16. The owner's notes of 2026-11-15 (owner note 138)
+
+| Id | Source | What it asks | State | Evidence |
+| --- | --- | --- | --- | --- |
+| L55 | owner note 138 | A figure for every object, example and equation in a lesson, an explainer and a lab page: free-body diagrams, graphs, apparatus, energy levels, cycles; aligned and legible. | unmet | the lessons of Tiers 14a to 14d hold no figure (0 in 23,435 words); Tier 12's lesson 4 in 17,964 words; no free-body diagram generator exists |
+| L56 | owner note 138 | Pedagogical text rich and rigorous in the Griffiths manner; technical text tight, transparent, maintainable. | partly | `docs/guides/README.md`, "Two registers" |
+

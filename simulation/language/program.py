@@ -9,7 +9,8 @@ writer keeps the mutating calls it knows, and the rest appear as "not yet" lines
 
 import re
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from simulation import tiers as ladder
 from simulation.language.compile import required_tier
 from simulation.presets import find_preset
 from simulation.scene import Scene
@@ -60,14 +61,15 @@ class _Writer:
         self.force_lines = {}  # (object id, force name) -> the index of its force line
         self.body = []  # the statements, in the order the preset made their calls
         self.count = 0  # the watches written
+        self.axes = 1  # the axes of the positions and velocities: 1 unless the preset sets more
 
     def text(self):
         for name, args, kwargs, result in self.calls:
             getattr(self, f"_{name}", self._unlowered)(name, args, kwargs, result)
         required = required_tier("\n".join(self.body))
-        tier = max(self.preset.tier, required)
-        head = [f'scene "{self.preset.name}"']
-        if required > self.preset.tier:
+        tier = ladder.later_of(self.preset.tier, required)
+        head = [f'scene "{self.preset.name}"', f"axes {self.axes}"]
+        if ladder.position(required) > ladder.position(self.preset.tier):
             head.append(f"# the preset is labelled Tier {self.preset.tier}; its calls need Tier {required}")
         head.append(f"tier {tier}")
         return "\n".join(head + self.body) + "\n"
@@ -75,7 +77,7 @@ class _Writer:
     # --- settings ------------------------------------------------------------------------
 
     def _set_axes(self, name, args, kwargs, result):
-        self.body.append(f"axes {args[0]}")
+        self.axes = args[0]  # written in the header, as the program's first settings
 
     def _set_step_size(self, name, args, kwargs, result):
         self.body.append(f"step {_quantity(args[0], SECOND)}")
@@ -111,9 +113,11 @@ class _Writer:
 
     def _add_rigid_body(self, name, args, kwargs, result):
         bound = _bind(args, kwargs, ("name", "x", "v", "mass", "shape", "orientation", "omega", "color"))
-        if bound.get("orientation") is not None or bound.get("omega") is not None:
-            return self._not_yet(name, args, kwargs)
         lines = [f"  mass {_quantity(bound['mass'], None)}", f"  shape {_shape(bound['shape'])}"]
+        if bound.get("orientation") is not None:
+            lines.append(f"  angle {_radians(bound['orientation'], 'rad')}")
+        if bound.get("omega") is not None:
+            lines.append(f"  omega {_radians(bound['omega'], 'rad/s')}")
         self._body(result, bound, lines)
 
     def _add_static_body(self, name, args, kwargs, result):
@@ -143,7 +147,7 @@ class _Writer:
         if force is None:
             return self._not_yet(name, args, kwargs)
         self.force_lines[(object_id, force_name)] = len(self.body)
-        self.body.append(f"force {force_name} on {self.names[object_id]} = {_vector(force)}")
+        self.body.append(f"force {_name(force_name)} on {_name(self.names[object_id])} = {_vector(force)}")
 
     def _schedule_force(self, name, args, kwargs, result):
         object_id, time, force_name, force = args[0], args[1], args[2], args[3]
@@ -157,7 +161,7 @@ class _Writer:
             self.body[index] = line + f" to {_quantity(time, SECOND)}"
             return
         self.force_lines[(object_id, force_name)] = len(self.body)
-        self.body.append(f"force {force_name} on {self.names[object_id]} = {_vector(force)} "
+        self.body.append(f"force {_name(force_name)} on {_name(self.names[object_id])} = {_vector(force)} "
                          f"from {_quantity(time, SECOND)}")
 
     # --- watches and the stop ----------------------------------------------------------
@@ -165,16 +169,38 @@ class _Writer:
     def _watch_position(self, name, args, kwargs, result):
         object_id, target = args[0], args[1]
         axis = kwargs.get("axis", args[2] if len(args) > 2 else None) or 0
-        self._watch(result, f"{self.names[object_id]}.{AXIS_LETTERS[axis]} reaches {_quantity(target, METRE)}")
+        self._watch(result, f"{_name(self.names[object_id])}.{AXIS_LETTERS[axis]} reaches {_quantity(target, METRE)}")
 
     def _watch_velocity(self, name, args, kwargs, result):
         object_id, target = args[0], args[1]
         axis = kwargs.get("axis", args[2] if len(args) > 2 else None) or 0
-        self._watch(result, f"{self.names[object_id]}.v.{AXIS_LETTERS[axis]} reaches "
+        self._watch(result, f"{_name(self.names[object_id])}.v.{AXIS_LETTERS[axis]} reaches "
                             f"{_quantity(target, METRE_PER_SECOND)}")
 
     def _watch_meeting(self, name, args, kwargs, result):
-        self._watch(result, f"{self.names[args[0]]} meets {self.names[args[1]]}")
+        axis = kwargs.get("axis", args[2] if len(args) > 2 else None)
+        on = "" if axis is None else f" on {AXIS_LETTERS[axis]}"
+        self._watch(result, f"{_name(self.names[args[0]])} meets {_name(self.names[args[1]])}{on}")
+
+    def _bend(self, name, args, kwargs, result):
+        assumption, value = args[0], args[1]
+        if isinstance(value, bool):
+            text = "on" if value else "off"
+        elif isinstance(value, str):
+            text = value
+        elif isinstance(value, Quantity):
+            text = _quantity(value, None)
+        elif isinstance(value, int):  # a count, such as the axes
+            text = str(value)
+        elif isinstance(value, tuple):  # a range, written as a vector of its two ends
+            text = "(" + ", ".join(_quantity(end, None) for end in value) + ")"
+        else:
+            text = _number(value)
+        self.body.append(f"bend {assumption} {text}")
+
+    def _carry_model_error(self, name, args, kwargs, result):
+        label, size, basis, source = args[0], args[1], args[2], args[3]
+        self.body.append(f'model error "{label}" {_quantity(size, None)} by "{basis}" from "{source}"')
 
     def _watch(self, watch, clause):
         self.count += 1
@@ -229,10 +255,22 @@ def _ranged(quantity):
 
 
 def _vector(vector):
+    if isinstance(vector, Quantity):  # a one-axis scene's position or velocity is a scalar, written as one
+        return _quantity(vector, None)
     if any(_ranged(part) for part in vector):
         return f"({', '.join(_quantity(part, None) for part in vector)})"
     unit = text_of(vector.dimension)
     return f"({', '.join(_number(part.value) for part in vector)}) {unit}"
+
+
+def _radians(value, unit):
+    """An angle or an angular speed in radians, with its range where the preset's is wider than the literal's."""
+    if not isinstance(value, Quantity):
+        return f"{_number(value)} {unit}"
+    text = f"{_number(value.value)} {unit}"
+    if _ranged(value):
+        text += f" +- {_number(value.radius)} {unit}"
+    return text
 
 
 def _shape(shape):

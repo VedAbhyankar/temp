@@ -211,3 +211,14 @@ Met in Chapter 1: S1 (one question, from the Patriot's clock to its answer at th
 Partly met in Chapter 1: F1 and F2 (captions name every mark by what it is; the label overlaps of LAYOUT_AUDIT's LEFT rows remain in the drawings), S15 (no bent world of arithmetic yet, such as a format that chops), H2 (Archimedes's table of doublings and Euclid's figure of equimultiples are still to be drawn), F5 (the applet that steps a range through a computation is still a still figure).
 
 Left for later documents: Interlude A's section on intervals, which still states the midpoint-and-radius rules of Chapter 1's earlier form; C1 (one-click citations, a build task); every entry of other chapters.
+
+## 12. The owner's notes of 2026-11-15 (owner note 138)
+
+| Id | What it asks | State |
+| --- | --- | --- |
+| N1 | The voice of a university book writer in the manner of Griffiths: intuition first, every step shown with its reason, worked examples numbered with their figures, direct address, footnotes for asides, graded problems (STYLE.md, "Voice"). | unmet: the voice rule was rewritten on 2026-11-15; no chapter yet written to it |
+| N2 | A figure wherever there is an object, an example or an equation about space or time: free-body diagrams for every body a force acts on, graphs of every function a result depends on, the apparatus of every experiment, energy levels, cycles. | unmet: 31 chapters carry 1 to 16 figures each (Chapter 27 one figure in 6,742 words, Chapter 28 two in 9,152); no free-body diagram is generated anywhere in the repository |
+| N3 | Figures aligned and legible; the thermodynamics figures are misaligned (`LAYOUT_AUDIT.md`). | partly: the audit lists the overlaps; none fixed since |
+| N4 | Rich and rigorous: every guideline, note and criticism of the owner applied to the book, the lessons and the presets alike. | this ledger and `docs/lab/FEEDBACK.md` |
+| N5 | The book is the world book: self-contained, as rigorous as possible, accessible to anyone who wants to build the universe from scratch, with everything explained, at full depth and with full clarity and readability; heavy but not dense, vast but not opaque (STYLE.md, "What the book is"; note 139). | partly: rigour and self-containment are the book's stated aims since 2026-10-08; clarity and density judged chapter by chapter |
+

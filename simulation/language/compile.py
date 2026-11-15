@@ -26,6 +26,7 @@ from mathematics import angles
 from mathematics.vector import Vector
 from physics.rotation import shapes
 from simulation import scene as scene_module
+from simulation import tiers as ladder
 from simulation.language import syntax as S
 from simulation.language.parser import parse
 from simulation.language.units import UNITS, dimension_and_scale
@@ -44,10 +45,11 @@ FEATURE_TIERS = {
     "contact": (7, "contacts (A7.1)"),
     "restitution": (7, "restitution (A7.9)"),
 }
-INTEGRATORS = {"explicit euler": 0, "velocity verlet": 5}
-COLLISIONS = {"elastic": "elastic", "contact": "contact"}
-PROPERTY_DIMENSION = {"mass": "kg", "x": "m", "v": "m/s", "a": "m/s^2", "radius": "m"}
-NOT_BUILT_PROPERTIES = ("charge", "angle", "omega", "lifetime", "colour")
+INTEGRATORS = {"explicit euler": 0, "symplectic euler": 5, "velocity verlet": 5}
+COLLISIONS = {"elastic": "elastic", "stick": "stick", "contact": "contact"}
+PROPERTY_DIMENSION = {"mass": "kg", "x": "m", "v": "m/s", "a": "m/s^2", "radius": "m", "angle": "rad",
+                      "omega": "rad/s"}
+NOT_BUILT_PROPERTIES = ("charge", "lifetime", "colour")
 AXES = {"x": 0, "y": 1, "z": 2}
 
 
@@ -152,11 +154,12 @@ class _Checker:
         return []
 
     def check_tiers(self):
-        required = 0
+        """The tier label the statements need: the latest by position in the ladder (simulation/tiers.py)."""
+        required = "0"
         for stmt in self.tree.statements:
             for feature, node in self.requirements(stmt):
                 tier, _ = FEATURE_TIERS[feature]
-                required = max(required, tier)
+                required = ladder.later_of(required, str(tier))
         return required
 
     def check_declared(self):
@@ -164,7 +167,7 @@ class _Checker:
         for stmt in self.tree.statements:
             for feature, node in self.requirements(stmt):
                 tier, why = FEATURE_TIERS[feature]
-                if self.declared is not None and tier > self.declared:
+                if self.declared is not None and ladder.position(str(tier)) > ladder.position(self.declared):
                     raise _line_error(
                         self.path, node,
                         f"this scene stands on Tier {self.declared}, and {why} needs Tier {tier}.",
@@ -190,10 +193,21 @@ class _Lowering:
             raise S.LanguageError(self.path, 1, 1,
                                   f"the program mixes vectors of {sorted(lengths)} components.",
                                   "Give every vector the same number of components: two, or three.")
-        self.axes = lengths.pop() if lengths else 1
+        self.axes = min(lengths) if lengths else 1  # a stated axes line, below, says the same or refuses
+        stated_axes = [stmt for stmt in self.tree.statements if isinstance(stmt, S.Setting) and stmt.name == "axes"]
+        if stated_axes:
+            if lengths and stated_axes[0].value not in lengths:
+                raise _line_error(self.path, stated_axes[0],
+                                  f"the program says {stated_axes[0].value} axes, and its vectors have {sorted(lengths)}.",
+                                  "Write the axes the vectors have, or write the vectors with the axes stated.")
+            self.axes = stated_axes[0].value
         stated = [stmt for stmt in self.tree.statements if isinstance(stmt, S.Setting) and stmt.name == "tier"]
         if stated:
-            self.declared = int(_leading_integer(stated[0].value))
+            self.declared = stated[0].value
+            try:
+                ladder.position(self.declared)
+            except ValueError as failure:
+                raise _line_error(self.path, stated[0], str(failure), "Write a tier label of the ladder, such as 11a.")
         checker.declared = self.declared
         checker.check_declared()
         required = checker.check_tiers()
@@ -202,11 +216,15 @@ class _Lowering:
             self.defaults.append(f"tier: not stated; the greatest the statements need, {tier}")
         self.tier = tier
         self.scene = scene_module.Scene()
+        for stmt in self.tree.statements:  # a bent assumption is set before the scene's other calls (A0.43)
+            if isinstance(stmt, S.Bend):
+                self.statement(stmt)
         if self.axes != 1:
             self.scene.set_axes(self.axes)
         self.defaults_for_settings()
         for stmt in self.tree.statements:
-            self.statement(stmt)
+            if not isinstance(stmt, S.Bend):  # the bends were lowered first, above
+                self.statement(stmt)
         return Compiled(self.scene, tier, self.axes, self.defaults, self.notes, self.questions)
 
     def defaults_for_settings(self):
@@ -247,6 +265,10 @@ class _Lowering:
             self.watch(stmt)
         elif isinstance(stmt, S.Stop):
             self.stop(stmt)
+        elif isinstance(stmt, S.Bend):
+            self.bend(stmt)  # called from run(), before the scene's other calls
+        elif isinstance(stmt, S.ModelError):
+            self.scene.carry_model_error(stmt.label, self.value(stmt.size), stmt.basis, stmt.source)
         elif isinstance(stmt, S.Laws):
             self.notes.append(f"laws {' '.join(stmt.names)}: the run watches them; not lowered in sprint 1")
         elif isinstance(stmt, S.Let):
@@ -260,6 +282,20 @@ class _Lowering:
         elif isinstance(stmt, S.Unbuilt):
             raise _line_error(self.path, stmt, f"{stmt.keyword} is in the grammar; its lowering is not built yet.",
                               "docs/plans/language.md names the sprint that builds it.")
+
+    def bend(self, stmt):
+        value = stmt.value
+        if isinstance(value, S.Name) and value.name in ("on", "off"):
+            setting = value.name == "on"
+        elif isinstance(value, S.Name):
+            setting = value.name
+        elif isinstance(value, S.Number) and "." not in value.text and "e" not in value.text.lower():
+            setting = int(value.text)  # a count, such as the axes A1.14 bends to: an integer, a count
+        elif isinstance(value, S.Vector):  # a bent range, such as A7.6's restitution from 0 to 2: (0, 2)
+            setting = tuple(self.value(item) for item in value.items)
+        else:
+            setting = self.value(value)
+        self.scene.bend(stmt.assumption, setting)
 
     def setting(self, stmt):
         name, value = stmt.name, stmt.value
@@ -305,6 +341,9 @@ class _Lowering:
                 raise _line_error(self.path, prop, f"{stmt.name} has two {prop.name} lines.",
                                   "Keep one.")
             props[prop.name] = prop
+        if ("angle" in props or "omega" in props) and "shape" not in props:
+            raise _line_error(self.path, stmt, f"{stmt.name} turns, and only a rigid body, with a shape, turns.",
+                              "Give it a shape, or leave the angle and omega out.")
         for name, prop in props.items():
             if name in PROPERTY_DIMENSION and name != "shape":
                 self.check_dimension(stmt.name, prop, name)
@@ -322,7 +361,10 @@ class _Lowering:
                 raise _line_error(self.path, stmt, f"{stmt.name} is a rigid body, and needs a mass.",
                                   "Write mass with its kilograms.")
             shape = self.shape(props["shape"].value)
-            obj = self.scene.add_rigid_body(stmt.name, x=x, v=v, mass=mass, shape=shape)
+            orientation = self.value(props["angle"].value) if "angle" in props else None
+            omega = self.value(props["omega"].value) if "omega" in props else None
+            obj = self.scene.add_rigid_body(stmt.name, x=x, v=v, mass=mass, shape=shape,
+                                            orientation=orientation, omega=omega)
         else:
             if mass is None:
                 raise _line_error(self.path, stmt, f"{stmt.name} has a radius but no mass.",
@@ -394,7 +436,13 @@ class _Lowering:
             if first is None or second is None:
                 raise _line_error(self.path, stmt, "a meeting watch names two bodies given above.",
                                   "Give both bodies, then watch them meet.")
-            made = self.scene.watch_meeting(first.id, second.id)
+            if stmt.axis is not None and AXES.get(stmt.axis, self.axes) >= self.axes:
+                raise _line_error(self.path, stmt, f"{stmt.axis} is no axis of this scene of {self.axes} axes.",
+                                  "Watch the meeting on x, y or z, an axis the scene has.")
+            if stmt.axis is None:
+                made = self.scene.watch_meeting(first.id, second.id)
+            else:
+                made = self.scene.watch_meeting(first.id, second.id, axis=AXES[stmt.axis])
         elif stmt.op == "reaches":
             parts = stmt.reading.parts
             obj = self.bodies.get(parts[0])
@@ -522,10 +570,3 @@ def _dimension_of(unit_text):
     return dimension
 
 
-def _leading_integer(text):
-    digits = ""
-    for char in text:
-        if not char.isdigit():
-            break
-        digits += char
-    return digits
