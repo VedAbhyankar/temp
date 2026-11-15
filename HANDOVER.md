@@ -232,6 +232,15 @@ every tier of the scope, 0 to 19 and the phases after it.
 The order of all the work left and the way it runs are in `docs/plans/roadmap.md` (sections 2 and 2a); this section
 holds the live state.
 
+Paused 2026-11-15 at the owner's order (the machine's CPU needed for other work). Where each lane stopped:
+the split (`phase-r/split`, Phase R stage 1) is built and in Opus review, with the snapshot of all 558 presets
+equal before and after the move; its whole-suite run was stopped at 268 of 443 files, 7 not passing so far
+(the two Tier 13a preset files and the two Tier 17c records to check against the move, the rest known), so the
+review resumes by finishing that run and then merges. The speed lane's first sprint (the step deadline, cached
+curves, gauges at 5 per second, then the bit-for-bit fast paths) waits for the split. The scene language's sprint
+3 restarts from `main` (162 of 558 presets whole). The figure library and the rolling window start after the
+split. Nothing runs in the background.
+
 The scoreboard, each figure read from the repository or a run and brought up to date at every stop:
 
 | Measure | Value | Date | Read from |
