@@ -15,7 +15,7 @@ from mathematics.quantity import DIMENSIONLESS, METRE, Quantity, between, requir
 from mathematics import angles
 from mathematics.angles import PI
 from mathematics.calculus import sqrt
-from mathematics import functions_t11a as functions
+from mathematics import elementary as functions
 from physics.electromagnetism.charge.coulomb import OURS
 from physics.electromagnetism.charge.units import COULOMB, MU0
 

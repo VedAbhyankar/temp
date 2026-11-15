@@ -13,7 +13,7 @@ TIER = (11, "b")  # the tier that introduced this module
 
 from mathematics.quantity import require, sqrt
 from physics.oscillation import closed_form
-from mathematics.functions_t11a import atan, exp
+from mathematics.elementary import atan, exp
 from physics.electromagnetism.charge.units import FARAD, HENRY, OHM, VOLT
 
 

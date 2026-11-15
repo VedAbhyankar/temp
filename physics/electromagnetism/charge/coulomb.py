@@ -24,7 +24,7 @@ from mathematics.metric import EUCLIDEAN
 from mathematics.vector import Vector
 from physics.gravitation import potential
 from physics.gravitation.fields import Field
-from mathematics import functions_t11a as functions
+from mathematics import elementary as functions
 from physics.electromagnetism.charge.units import COULOMB, COULOMB_CONSTANT, VOLT, VOLT_PER_METRE
 
 ONE_METRE = Quantity(1.0, METRE)  # the length at which a bent law agrees with Coulomb's

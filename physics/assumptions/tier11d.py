@@ -62,7 +62,7 @@ ASSUMPTIONS = (
     _a(67, "Inverse functions are enclosed through the forward ones",
        "exp, asin, acos, atan, atan2 and Bessel's J0 and J1 carry proven ranges: an inverse is "
        "bracketed by two angles whose proven sines lie either side of the value.",
-       ["mathematics.functions_t11d.exp", "mathematics.functions_t11d.asin", "mathematics.functions_t11d.atan2", "mathematics.functions_t11d.bessel_zero"],
+       ["mathematics.trigonometric.exp", "mathematics.trigonometric.asin", "mathematics.trigonometric.atan2", "mathematics.trigonometric.bessel_zero"],
        [f"{_BOUNDARY}test_the_inverse_sines_hold_the_angle_they_came_from",
         f"{_BOUNDARY}test_exp_holds_the_float_exponential_and_refuses_a_number_too_large"]),
     _a(68, "A stack of layers is exact for one plane wave",

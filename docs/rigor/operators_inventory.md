@@ -68,8 +68,8 @@ This file is the locator of every copy, on `main` and on the open branches.
 
 | Ref | File:Line | Name | Operation | Bound | Status | Callers |
 |-----|-----------|------|-----------|-------|--------|---------|
-| main | mathematics/elliptic_t11a.py:67 | `k_integral(m)` | Complete elliptic integral of first kind, K(m) | Uses `_by_its_ends` recursion | Absent | tier11a charge, tier11b induction (7 callers) |
-| main | mathematics/elliptic_t11a.py:78 | `e_integral(m)` | Complete elliptic integral of second kind, E(m) | Uses `_by_its_ends` recursion | Absent | tier11a charge, tier11b induction (7 callers) |
+| main | mathematics/elliptic_integrals.py:67 | `k_integral(m)` | Complete elliptic integral of first kind, K(m) | Uses `_by_its_ends` recursion | Absent | tier11a charge, tier11b induction (7 callers) |
+| main | mathematics/elliptic_integrals.py:78 | `e_integral(m)` | Complete elliptic integral of second kind, E(m) | Uses `_by_its_ends` recursion | Absent | tier11a charge, tier11b induction (7 callers) |
 
 ### Gauss-Legendre Quadrature
 
@@ -95,13 +95,13 @@ This file is the locator of every copy, on `main` and on the open branches.
 
 | Ref | File:Line | Name | Operation | Bound | Status | Callers |
 |-----|-----------|------|-----------|-------|--------|---------|
-| main | mathematics/elliptic_t11a.py:102 | `_series_slope(m, second_kind)` | Series for K and E derivative slopes | None stated | Absent | elliptic.py internal |
-| main | mathematics/functions_t11a.py:69 | `_log_series(u)` | Series for log(1+u) | None stated | Absent | functions.py internal |
-| main | mathematics/functions_t11a.py:107 | `_atan_series(y)` | Series for atan(y) | None stated | Absent | functions.py internal |
+| main | mathematics/elliptic_integrals.py:102 | `_series_slope(m, second_kind)` | Series for K and E derivative slopes | None stated | Absent | elliptic.py internal |
+| main | mathematics/elementary.py:69 | `_log_series(u)` | Series for log(1+u) | None stated | Absent | functions.py internal |
+| main | mathematics/elementary.py:107 | `_atan_series(y)` | Series for atan(y) | None stated | Absent | functions.py internal |
 | main | physics/electromagnetism/optics/diffraction.py:51 | `_series(u)` | Fresnel integral series expansion | None stated | Absent | diffraction.py |
-| tier14a/tier16a | mathematics/functions_t13b.py:26 | `_series_sum(first, ratio, limit)` | Geometric series summation | None stated | Absent | relativity calculations |
-| tier14a/tier16a | mathematics/functions_t13b.py:54 | `_exp_series(r)` | Exponential series expansion | None stated | Absent | relativity functions |
-| tier14a/tier16a | mathematics/functions_t13b.py:60 | `_atanh_series(z)` | atanh series expansion | None stated | Absent | relativity functions |
+| tier14a/tier16a | mathematics/hyperbolic.py:26 | `_series_sum(first, ratio, limit)` | Geometric series summation | None stated | Absent | relativity calculations |
+| tier14a/tier16a | mathematics/hyperbolic.py:54 | `_exp_series(r)` | Exponential series expansion | None stated | Absent | relativity functions |
+| tier14a/tier16a | mathematics/hyperbolic.py:60 | `_atanh_series(z)` | atanh series expansion | None stated | Absent | relativity functions |
 
 ## 4. Root Finding
 
@@ -292,7 +292,7 @@ This file is the locator of every copy, on `main` and on the open branches.
 | Ref | File:Line | Name | Operation | Bound | Status | Callers |
 |-----|-----------|------|-----------|-------|--------|---------|
 | main | mathematics/elliptic.py:15 | `arithmetic_geometric_mean(a, b)` | AGM iteration for elliptic integrals | None stated | Absent | elliptic.py (tier8/tier9) |
-| main | mathematics/elliptic_t9.py:18 | `arithmetic_geometric_mean(a, b)` | AGM iteration (duplicate) | None stated | Absent | elliptic.py |
+| main | mathematics/elliptic_period.py:18 | `arithmetic_geometric_mean(a, b)` | AGM iteration (duplicate) | None stated | Absent | elliptic.py |
 
 ## 11. Richardson Extrapolation
 

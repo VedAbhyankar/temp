@@ -142,7 +142,7 @@ Every $b_n$ is at most the mean $M$ and every $a_n$ at least it, and the gap squ
 
 $$\frac{T}{T_0} = \frac{1}{M\bigl(1, \cos(\theta_0/2)\bigr)}$$
 
-exactly, with the bracket as its range (A9.23, mathematics/elliptic_t9.py).
+exactly, with the bracket as its range (A9.23, mathematics/elliptic_period.py).
 
 | $\theta_0$ | $T/T_0$ |
 | ---------- | ------- |
@@ -471,7 +471,7 @@ Tier 8's joints hold each length by correcting the velocities and moving the bod
 | --------------------------------------------------------------------- | --------------------------------------------------- |
 | A spring, a dashpot, drag, a contact spring                           | physics/oscillation/spring.py                  |
 | The oscillator's closed forms, the slinky's collapse, the cubic clock | physics/oscillation/closed_form.py             |
-| The arithmetic-geometric mean and the exact period                    | mathematics/elliptic_t9.py                |
+| The arithmetic-geometric mean and the exact period                    | mathematics/elliptic_period.py                |
 | exp and log with ranges                                               | mathematics/functions.py               |
 | Bodies stepped together on springs                                    | physics/oscillation/system.py, stepping.py     |
 | The proven bound for a linear oscillator                              | physics/oscillation/linear.py                  |

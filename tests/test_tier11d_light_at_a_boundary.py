@@ -19,7 +19,7 @@ from mathematics.quantity import (
     sqrt,
 )
 from physics.electromagnetism.optics import fresnel, layers
-from mathematics import functions_t11d as functions
+from mathematics import trigonometric as functions
 from mathematics.complex_numbers import Complex, expi, sqrt as complex_sqrt
 
 DEG = functions.PI / 180.0

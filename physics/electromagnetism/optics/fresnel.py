@@ -12,7 +12,7 @@ coefficients".
 TIER = (11, "d")  # the tier that introduced this module
 
 from mathematics.quantity import DIMENSIONLESS, METRE, IndeterminateError, Quantity, require, sqrt
-from mathematics import functions_t11d as functions
+from mathematics import trigonometric as functions
 from mathematics.complex_numbers import Complex, sqrt as complex_sqrt
 
 POLARIZATIONS = ("s", "p", "unpolarized")

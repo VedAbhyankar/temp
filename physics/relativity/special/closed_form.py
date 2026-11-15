@@ -20,7 +20,7 @@ from mathematics.quantity import (
     sqrt,
 )
 from mathematics.vector import Vector
-from mathematics import functions_t13b as functions
+from mathematics import hyperbolic as functions
 from mathematics.spacetime import C
 
 

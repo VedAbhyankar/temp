@@ -14,7 +14,7 @@ TIER = (11, "d")  # the tier that introduced this module
 
 from mathematics.quantity import DIMENSIONLESS, METRE, IndeterminateError, Quantity, require, sqrt
 from mathematics.vector import Vector2
-from mathematics import functions_t11d as functions
+from mathematics import trigonometric as functions
 
 PER_METRE = DIMENSIONLESS / METRE
 

@@ -20,7 +20,7 @@ from mathematics.vector import Vector
 from mathematics.units_dynamics import NEWTON
 from mathematics.units_energy import JOULE
 from mathematics import calculus
-from mathematics.functions_t11a import sin
+from mathematics.elementary import sin
 from physics.electromagnetism.charge.magnetic import PointDipole
 from physics.electromagnetism.charge.units import (
     AMPERE,

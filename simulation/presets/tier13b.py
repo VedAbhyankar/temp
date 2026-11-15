@@ -26,7 +26,7 @@ from physics.electromagnetism.charge.units import (
     VOLT_PER_METRE,
 )
 from physics.relativity.special import dynamics, lorentz
-from mathematics import functions_t13b as functions
+from mathematics import hyperbolic as functions
 from mathematics.spacetime import C
 from simulation import relativity as relativistic
 from simulation.datasets.particles import PARTICLES

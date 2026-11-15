@@ -18,7 +18,7 @@ TIER = (11, "b")  # the tier that introduced this module
 from mathematics.quantity import METRE, SECOND, Quantity, require
 from mathematics.angles import PI
 from mathematics.units_energy import JOULE
-from mathematics.functions_t11a import exp
+from mathematics.elementary import exp
 from physics.electromagnetism.charge.units import AMPERE, OHM, VOLT, WEBER
 from physics.electromagnetism.induction.flux import self_inductance_of_ring
 

@@ -243,7 +243,7 @@ ASSUMPTIONS = (
             f"{_PKG}.closed_form.pendulum_period_ratio",
             f"{_PKG}.closed_form.twist_period_ratio",
             f"{_PKG}.closed_form.cubic_period",
-            "mathematics.elliptic_t9.arithmetic_geometric_mean",
+            "mathematics.elliptic_period.arithmetic_geometric_mean",
         ],
         [
             f"{_MATHS}test_a_pendulums_period_grows_with_its_swing_as_the_arithmetic_geometric"

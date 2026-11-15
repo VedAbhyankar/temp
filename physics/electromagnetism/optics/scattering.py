@@ -16,7 +16,7 @@ Derivation: docs/tier_notes/tier11d.md, "The blue sky and the red Sun".
 TIER = (11, "d")  # the tier that introduced this module
 
 from mathematics.quantity import DIMENSIONLESS, METRE, Quantity, require, sqrt
-from mathematics import functions_t11d as functions
+from mathematics import trigonometric as functions
 
 PER_CUBIC_METRE = DIMENSIONLESS / (METRE * METRE * METRE)
 PER_SQUARE_METRE = DIMENSIONLESS / (METRE * METRE)

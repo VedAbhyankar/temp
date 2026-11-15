@@ -11,7 +11,7 @@ import math
 from mathematics.quantity import METRE, IndeterminateError, Quantity
 from mathematics.vector import Vector2
 from physics.electromagnetism.optics import deviation, fresnel, paraxial, rays
-from mathematics import functions_t11d as functions
+from mathematics import trigonometric as functions
 from simulation.optics import LIGHT_SPEED, SODIUM_D, least_time_crossing
 
 DEGREE = 180.0 / math.pi

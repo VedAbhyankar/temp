@@ -48,7 +48,7 @@ ASSUMPTIONS = (Assumption(
     "γ and the hyperbolic functions carry proven ranges",
     "γ and γ - 1 come from the proper velocity with no subtraction of nearly equal "
     "numbers; exp, log, sinh, cosh, tanh, asinh and atanh carry proven ranges.",
-    [f"{_PKG}.lorentz.gamma", "mathematics.functions_t13b.atanh", f"{_PKG}.closed_form"],
+    [f"{_PKG}.lorentz.gamma", "mathematics.hyperbolic.atanh", f"{_PKG}.closed_form"],
     [f"{_FUNCTIONS}test_each_functions_range_holds_the_value_at_every_argument_of_a_grid"],
 ), Assumption("A13.6", "A body's state is its place and proper velocity", "u = γ v; p = m u; E = γ m c^2; and E^2 = (p c)^2 + (m c^2)^2.", [
     f"{_PKG}.dynamics.RelativisticParticle.momentum",

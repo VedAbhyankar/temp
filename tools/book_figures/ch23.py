@@ -24,7 +24,7 @@ from book_figures.ch0_marks import (
     title,
 )
 from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
-from mathematics import functions_t13b as functions
+from mathematics import hyperbolic as functions
 from physics.relativity.special.lorentz import add_velocities, gamma_of_speed, rapidity
 from mathematics.spacetime import C
 from mathematics.vector import Vector2

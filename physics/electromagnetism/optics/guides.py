@@ -22,7 +22,7 @@ from mathematics.quantity import (
     require,
     sqrt,
 )
-from mathematics import functions_t11d as functions
+from mathematics import trigonometric as functions
 
 HERTZ = Dimension(time=-1)
 METRE_PER_SECOND = Dimension(length=1, time=-1)

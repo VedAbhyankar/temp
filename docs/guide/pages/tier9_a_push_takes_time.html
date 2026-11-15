@@ -44,10 +44,10 @@
   <h2><span class="sec">§2</span>The exact period, by the arithmetic-geometric mean</h2>
   <p>A pendulum swinging to θ₀ has the period <var>T</var> = (2<var>T</var>₀/π) <var>K</var>(sin(θ₀/2)), <var>K</var> the complete elliptic integral of the first kind. Gauss found <var>K</var>(<var>k</var>) = π / (2 <var>M</var>(1, √(1 − <var>k</var>²))), with <var>M</var> the arithmetic-geometric mean: halve the sum and take the root of the product, again and again. Every geometric mean is below <var>M</var> and every arithmetic mean above it, and their gap squares each step, so the last bracket is the range <a class="aid" href="correctness.html#assumption-A9.23">A9.23</a>:</p>
   <p class="formula"><var>T</var> / <var>T</var>₀ = 1 / <var>M</var>(1, cos(θ₀/2))</p>
-  {{code:mathematics/elliptic_t9.py:arithmetic_geometric_mean}}
+  {{code:mathematics/elliptic_period.py:arithmetic_geometric_mean}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> from mathematics.angles import cos, degrees
->>> from mathematics.elliptic_t9 import period_ratio
+>>> from mathematics.elliptic_period import period_ratio
 >>> def ratio(swing): return period_ratio(cos(degrees(decimal(swing, DIMENSIONLESS)) * 0.5))
 >>> ratio("2"), ratio("30"), ratio("80")
 {{/session}}</code></pre></div></div>

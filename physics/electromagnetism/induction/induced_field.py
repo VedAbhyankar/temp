@@ -27,7 +27,7 @@ from mathematics.vector import Vector
 from mathematics import calculus
 from mathematics.calculus import sqrt
 from physics.rotation.body import perpendicular
-from mathematics import elliptic_t11a as elliptic
+from mathematics import elliptic_integrals as elliptic
 from physics.electromagnetism.charge.units import (
     AMPERE,
     COULOMB,

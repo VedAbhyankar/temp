@@ -12,7 +12,7 @@ Derivation: docs/tier_notes/tier11d.md, "Polarization and Malus's law".
 TIER = (11, "d")  # the tier that introduced this module
 
 from mathematics.quantity import Quantity
-from mathematics import functions_t11d as functions
+from mathematics import trigonometric as functions
 from mathematics.complex_numbers import ONE, ZERO, Complex, expi
 
 ROOT_HALF = functions.sin(functions.PI * 0.25)  # 1/sqrt(2), with its range

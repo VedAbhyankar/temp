@@ -12,7 +12,7 @@ Derivation: docs/tier_notes/tier11d.md, "The bow in the drop" and "Newton's pris
 TIER = (11, "d")  # the tier that introduced this module
 
 from mathematics.quantity import DIMENSIONLESS, IndeterminateError, Quantity, between, require, sqrt
-from mathematics import functions_t11d as functions
+from mathematics import trigonometric as functions
 
 PI = functions.PI
 

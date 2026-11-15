@@ -24,8 +24,8 @@ the engine on main at the branch point (origin/main 60cb5b2), in the module docs
 | Richardson | the modules above; `physics/analytical/cloud.py`; `simulation/lagrangian_systems.py`; `physics/electromagnetism/induction/flux.py`; `physics/electromagnetism/optics/diffraction.py` `integrated` |
 | Proven truncation, sensitivity | `physics/oscillation/linear.py` `LineBound`, `checked_step`; `mathematics/sensitivity.py` `PROGRAMS`; `enclosure.py` |
 | Dual numbers | `mathematics/calculus.py`; `mathematics/numbers.py` |
-| Series | `mathematics/angles.py`; `mathematics/functions.py`; `mathematics/functions_t11a.py`; `mathematics/functions_t11d.py`, `diffraction.fresnel_integrals`; `mathematics/exponential.py`; `mathematics/functions_t13b.py` |
-| AGM | `mathematics/elliptic.py`, `pendulum.py`; `mathematics/elliptic_t9.py`; `mathematics/elliptic_t11a.py` |
+| Series | `mathematics/angles.py`; `mathematics/functions.py`; `mathematics/elementary.py`; `mathematics/trigonometric.py`, `diffraction.fresnel_integrals`; `mathematics/exponential.py`; `mathematics/hyperbolic.py` |
+| AGM | `mathematics/elliptic.py`, `pendulum.py`; `mathematics/elliptic_period.py`; `mathematics/elliptic_integrals.py` |
 | Quadrature | `flux.py` (64 points), `cloud.py`, `physics/electromagnetism/induction/motional.py`, `diffraction._panels` (8 Gauss–Legendre points) |
 | Equations | `physics/electromagnetism/charge/closed_form.py` `pith_ball_angle`; `physics/thermodynamics/van_der_waals.py`, `statistics.critical_value`; `physics/analytical/modes.py`, `linear.py`; `network.check_positive_definite`, `solve`; `physics/collision/declared.py` `_solve`; `physics/constraints/declared.py` `_solve_many` |
 | Contact | `physics/collision/solver.py` (`ITERATIONS = 10`), `impulse.py`, `declared.py`; `physics/constraints/constraint.py`, `correction.py` |

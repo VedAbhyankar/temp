@@ -14,7 +14,7 @@ import math
 from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, sqrt
 from mathematics.vector import Vector2
 from physics.electromagnetism.optics import diffraction, fresnel, guides, interference, layers, rays
-from mathematics import functions_t11d as functions
+from mathematics import trigonometric as functions
 from mathematics.complex_numbers import Complex
 from simulation.datasets.optics import INCH, NEWTON_RING_UNIT_INCH
 from simulation.optics import LIGHT_SPEED, medium

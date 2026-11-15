@@ -3,7 +3,7 @@
  * JavaScript for the book's applets: the arctangent with a proven range, Boris's lag and
  * radius in closed form, and the step itself in a plane.
  *
- * Sources: mathematics/functions_t11a.py (_bound, _atan_series, _atan_unit, atan),
+ * Sources: mathematics/elementary.py (_bound, _atan_series, _atan_unit, atan),
  * lorentz.py (magnetic_part in a plane, boris_velocity, boris_step for fields the same
  * everywhere, boris_phase_error, boris_radius_factor); mathematics/calculus.py
  * (sqrt, Tier 0's on a quantity); physics/rotation/body.py (perpendicular, from the

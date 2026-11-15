@@ -5,7 +5,7 @@ import math
 
 from mathematics.quantity import METRE, Quantity
 from physics.electromagnetism.optics import deviation
-from mathematics import functions_t11d as functions
+from mathematics import trigonometric as functions
 from simulation import presets
 from simulation.datasets.optics import (
     PTOLEMY_INCIDENCE,

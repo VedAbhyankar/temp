@@ -13,7 +13,7 @@ from mathematics.quantity import METRE, IndeterminateError, Quantity, require
 from mathematics.vector import Vector
 from physics.gravitation import potential
 from mathematics.calculus import sqrt
-from mathematics import functions_t11a as functions
+from mathematics import elementary as functions
 from physics.electromagnetism.charge.coulomb import OURS, _nonzero
 from physics.electromagnetism.charge.units import COULOMB, COULOMB_METRE, VOLT, VOLT_PER_METRE
 

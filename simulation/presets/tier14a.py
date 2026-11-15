@@ -12,7 +12,7 @@ from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
 from mathematics.units_dynamics import KILOGRAM
 from mathematics.units_energy import JOULE
 from physics.electromagnetism.charge.units import PROTON_MASS
-from mathematics.functions_t11d import degrees as angle_degrees
+from mathematics.trigonometric import degrees as angle_degrees
 from physics.quantum.waves.constants import ELECTRON_MASS
 from physics.quantum.waves.diffraction import ELECTRON_VOLT, beam_orders, wavelength
 from simulation import wave_runs

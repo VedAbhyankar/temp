@@ -19,7 +19,7 @@ TIER = (11, "b")  # the tier that introduced this module
 from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, Quantity, require
 from mathematics.angles import PI
 from mathematics.units_dynamics import KILOGRAM, NEWTON
-from mathematics.functions_t11a import exp
+from mathematics.elementary import exp
 from physics.electromagnetism.charge.units import AMPERE_METRE_SQUARED, MU0, OHM
 from physics.electromagnetism.induction.flux import dipole_flux_on_axis, slope
 

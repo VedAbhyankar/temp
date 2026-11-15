@@ -20,7 +20,7 @@ from mathematics.quantity import (
     sqrt as real_sqrt,
 )
 from mathematics.quantity import agrees as quantities_agree
-from mathematics import functions_t11d as functions
+from mathematics import trigonometric as functions
 
 
 class Complex:

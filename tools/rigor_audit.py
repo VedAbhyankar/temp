@@ -2,7 +2,7 @@
 """The rigour audit: the findings of docs/plans/rigor_sweep.md, section 2, read from the source.
 
     python3 tools/rigor_audit.py scan                  writes docs/RIGOR_AUDIT.md from the working tree
-    python3 tools/rigor_audit.py scan --ref REF        reads engine/ and simulation/ at a git ref (git cat-file)
+    python3 tools/rigor_audit.py scan --ref REF        reads mathematics/, physics/ and simulation/ at a git ref (git cat-file)
     python3 tools/rigor_audit.py scan --all-refs       reads origin/main and every open branch (OPEN_BRANCHES),
                                                        one count row per ref and each branch's own findings
     python3 tools/rigor_audit.py scan --out PATH       writes the report to PATH instead

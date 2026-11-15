@@ -5,7 +5,7 @@ import pytest
 
 from mathematics.quantity import METRE, Quantity, agrees
 from mathematics.vector import Vector2
-from mathematics import functions_t11d as functions
+from mathematics import trigonometric as functions
 from physics.electromagnetism.optics import guides, interference, polarization, rays
 
 DEG = functions.PI / 180.0

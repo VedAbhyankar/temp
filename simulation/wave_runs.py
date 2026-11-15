@@ -14,7 +14,7 @@ import random
 
 from mathematics.quantity import METRE, UNIT_ROUNDOFF, Quantity
 from mathematics.angles import PI
-from mathematics.functions_t11d import degrees as angle_degrees
+from mathematics.trigonometric import degrees as angle_degrees
 from physics.quantum.waves.constants import ELECTRON_MASS, HBAR
 from physics.quantum.waves.diffraction import ELECTRON_VOLT, beam_orders, wavelength
 from physics.quantum.waves.double_slit import (

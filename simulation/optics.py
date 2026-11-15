@@ -15,7 +15,7 @@ import math
 
 from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal, require, sqrt
 from mathematics.vector import Vector2
-from mathematics import functions_t11d as functions
+from mathematics import trigonometric as functions
 from physics.electromagnetism.optics import graded, rays
 from physics.electromagnetism.optics.indices import Dispersion
 from simulation.datasets import optics as data

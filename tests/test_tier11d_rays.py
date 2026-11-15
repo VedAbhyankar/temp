@@ -6,7 +6,7 @@ import pytest
 from mathematics.quantity import DIMENSIONLESS, METRE, IndeterminateError, Quantity, agrees, decimal
 from mathematics.vector import Vector2, Vector3
 from physics.electromagnetism.optics import fresnel, paraxial, rays
-from mathematics import functions_t11d as functions
+from mathematics import trigonometric as functions
 
 DEG = functions.PI / 180.0
 N_BK7 = decimal("1.51680", DIMENSIONLESS)

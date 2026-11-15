@@ -89,7 +89,7 @@ def test_a_chain_of_beads_rings_below_the_bars_note_by_at_most_x_squared_over_6(
 def test_galileos_wide_pendulum_swings_with_the_agms_period_and_falls_behind():
     from mathematics.quantity import DIMENSIONLESS, decimal
     from mathematics.angles import cos, degrees
-    from mathematics.elliptic_t9 import period_ratio
+    from mathematics.elliptic_period import period_ratio
 
     scene = presets.load(presets.find_preset("GALILEO_AT_EIGHTY_DEGREES"))
     scene.run()

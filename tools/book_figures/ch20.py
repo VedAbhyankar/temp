@@ -30,7 +30,7 @@ from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
 from mathematics.quantity import sqrt as root
 from mathematics.vector import Vector2
 from physics.electromagnetism.optics import diffraction, fresnel, interference, layers
-from mathematics import functions_t11d as functions
+from mathematics import trigonometric as functions
 from simulation.datasets.optics import INCH, N_BK7_INDICES, n_bk7, water
 from simulation.optics import least_time_crossing
 

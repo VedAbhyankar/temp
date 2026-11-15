@@ -17,7 +17,7 @@ from mathematics.quantity import DIMENSIONLESS, Quantity, require
 from mathematics.vector import Vector
 from mathematics.calculus import sqrt
 from physics.rotation.body import perpendicular
-from mathematics import functions_t11a as functions
+from mathematics import elementary as functions
 from physics.electromagnetism.charge.units import COULOMB
 
 

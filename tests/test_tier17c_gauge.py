@@ -19,7 +19,7 @@ from decimal import Decimal, getcontext
 from registry_checks import missing_tests, uncited_enforcers
 
 from mathematics.montecarlo import separation
-from mathematics import bessel_t17c as bessel
+from mathematics import bessel_i as bessel
 from physics.fields.lattice import u1_lattice as u1
 from physics.assumptions.tier17c import ASSUMPTIONS
 

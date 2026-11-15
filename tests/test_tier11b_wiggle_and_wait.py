@@ -5,7 +5,7 @@ import pytest
 
 from mathematics.quantity import METRE, SECOND, Quantity
 from mathematics.vector import Vector
-from mathematics.functions_t11a import exp
+from mathematics.elementary import exp
 from physics.electromagnetism.charge.units import COULOMB, VOLT
 from physics.electromagnetism.induction import induced_field as induced
 from physics.electromagnetism.induction.ring import Ring

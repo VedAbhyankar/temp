@@ -1,6 +1,6 @@
 /*
  * Chapter 13's applet, "Oscillators". Every number is worked by the port of the engine's
- * arithmetic-geometric mean, docs/book/port/tier9.js (mathematics/elliptic_t9.py,
+ * arithmetic-geometric mean, docs/book/port/tier9.js (mathematics/elliptic_period.py,
  * closed_form.py), on Tier 0's quantities and Tier 1's cosine with ranges.
  *
  *   ch13.period  a pendulum let go at the amplitude θ₀: Gauss's two sequences a_n and b_n

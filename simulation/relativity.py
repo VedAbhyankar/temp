@@ -31,7 +31,7 @@ from mathematics.quantity import agrees as quantities_agree
 from mathematics.vector import Vector, agrees
 from physics.gravitation.units import G
 from physics.relativity.special import closed_form, collisions, dynamics, gravity, limits
-from mathematics import functions_t13b as functions
+from mathematics import hyperbolic as functions
 from physics.relativity.special import lorentz
 from mathematics import spacetime
 from mathematics.spacetime import C

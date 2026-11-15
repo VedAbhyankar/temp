@@ -80,8 +80,8 @@ ASSUMPTIONS = (
        "and atan(y/x) - pi where y is surely below 0; a range of y that holds 0 and reaches below "
        "it is refused, since its angles lie near +pi and near -pi and no range in (-pi, pi] "
        "narrower than 2 pi holds them (re-opened by the rigour sweep, 2026-10-13).",
-       ["mathematics.elliptic_t11a.k_integral", "mathematics.elliptic_t11a.e_integral", "mathematics.elliptic_t11a._by_its_ends", "mathematics.functions_t11a.exp",
-        "mathematics.functions_t11a.log", "mathematics.functions_t11a.atan", "mathematics.functions_t11a.atan2"],
+       ["mathematics.elliptic_integrals.k_integral", "mathematics.elliptic_integrals.e_integral", "mathematics.elliptic_integrals._by_its_ends", "mathematics.elementary.exp",
+        "mathematics.elementary.log", "mathematics.elementary.atan", "mathematics.elementary.atan2"],
        [f"{_M}test_k_and_e_and_the_series_functions_hold_their_exact_values",
         f"{_M}test_a_loops_field_at_a_ranged_place_holds_the_field_at_every_place_in_the_range",
         "tests/test_tier11a_functions.py::test_atan2_refuses_across_the_cut"]),

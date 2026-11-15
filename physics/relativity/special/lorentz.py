@@ -16,7 +16,7 @@ TIER = (13, "b")  # the tier that introduced this module
 
 from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, IndeterminateError, require, sqrt
 from mathematics.vector import Vector
-from mathematics import functions_t13b as functions
+from mathematics import hyperbolic as functions
 from mathematics.spacetime import C, FourVector
 
 

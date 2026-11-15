@@ -857,7 +857,7 @@ def engine_contact_answer(case):
 
 
 def engine_charge_answer(case):
-    from mathematics import functions_t11a as functions
+    from mathematics import elementary as functions
     from physics.electromagnetism.charge import lorentz
 
     if case["kind"] == "atan":
@@ -1008,7 +1008,7 @@ def engine_port_answer(case):
 
 def engine_mean_answer(case):
     from physics.oscillation import closed_form
-    from mathematics import elliptic_t9 as elliptic
+    from mathematics import elliptic_period as elliptic
 
     if case["kind"] == "agm":
         a, b = port_quantity(case["a"]), port_quantity(case["b"])

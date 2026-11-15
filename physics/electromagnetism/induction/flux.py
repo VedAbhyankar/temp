@@ -19,8 +19,8 @@ from mathematics.angles import PI
 from mathematics.vector import Vector
 from mathematics import calculus
 from mathematics.calculus import sqrt
-from mathematics.elliptic_t11a import e_integral, k_integral
-from mathematics.functions_t11a import log
+from mathematics.elliptic_integrals import e_integral, k_integral
+from mathematics.elementary import log
 from physics.electromagnetism.charge.units import AMPERE_METRE_SQUARED, MU0, TESLA_METRE
 
 THIN_RING = 0.1  # the thin-ring formula is used for b/a at most this (A11.22)

@@ -24,7 +24,7 @@ from mathematics.units_dynamics import NEWTON
 from mathematics.calculus import sqrt
 from physics.gravitation.fields import Environment
 from physics.electromagnetism.charge import coulomb, electrostatics, lorentz, magnetic
-from mathematics import functions_t11a as functions
+from mathematics import elementary as functions
 from physics.electromagnetism.charge.units import (
     AMPERE,
     AMPERE_METRE,

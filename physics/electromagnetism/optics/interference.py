@@ -20,7 +20,7 @@ from mathematics.quantity import (
     require,
     sqrt,
 )
-from mathematics import functions_t11d as functions
+from mathematics import trigonometric as functions
 from mathematics.complex_numbers import ZERO, expi
 
 SPREADING = {"plane": 0, "cylindrical": 1, "spherical": 2}  # a wave's amplitude ~ r^(-k/2)

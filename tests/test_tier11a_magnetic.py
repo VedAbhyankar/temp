@@ -136,7 +136,7 @@ def test_a_flat_scene_refuses_a_magnet_in_its_plane_and_a_field_along_it():
 def test_k_and_e_and_the_series_functions_hold_their_exact_values():
     import math
 
-    from mathematics import elliptic_t11a as elliptic, functions_t11a as functions
+    from mathematics import elliptic_integrals as elliptic, elementary as functions
 
     assert agrees(elliptic.k_integral(Quantity(0.25)), Quantity(1.6857503548, radius=1e-10))
     assert agrees(elliptic.e_integral(Quantity(0.25)), Quantity(1.4674622093, radius=1e-10))

@@ -67,7 +67,7 @@ import math
 from mathematics.quantity import DIMENSIONLESS, Quantity
 from mathematics.exponential import exp as _exp
 from mathematics.montecarlo import estimate
-from mathematics import bessel_t17c as bessel
+from mathematics import bessel_i as bessel
 
 TWO_PI = 2.0 * math.pi
 CHARGE_TOLERANCE = 1e-9  # A17c.2: a topological charge is read as an integer to this tolerance

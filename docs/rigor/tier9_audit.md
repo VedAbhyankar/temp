@@ -367,7 +367,7 @@ False.
 
 ### Sprint 4: one arithmetic-geometric mean (D3, A9.23)
 
-Delete `STEPS` and `arithmetic_geometric_mean` from `mathematics/elliptic_t9.py` and import
+Delete `STEPS` and `arithmetic_geometric_mean` from `mathematics/elliptic_period.py` and import
 `arithmetic_geometric_mean` from `mathematics/elliptic.py`, which stops at its narrowest bracket (Tier 9
 may import Tier 8). Tier 9's `complete_elliptic_k(k)` and `period_ratio` stay, calling it; `closed_form.py` imports
 the mean from Tier 8 as well. The test: `arithmetic_geometric_mean(Quantity(1.0), Quantity(0.5))` is at most 2.5e-15

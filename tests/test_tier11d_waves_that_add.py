@@ -12,7 +12,7 @@ from mathematics.quantity import METRE, Quantity, agrees, decimal
 from mathematics.quantity import METRE_PER_SECOND
 from mathematics.vector import Vector2
 from physics.electromagnetism.optics import diffraction, interference
-from mathematics import functions_t11d as functions
+from mathematics import trigonometric as functions
 
 DEG = functions.PI / 180.0
 NM = 1e-9

@@ -19,21 +19,21 @@ evaluation held its exact value. The defects lie at the edges.
 
 | # | Severity | Defect | Where | Counterexample |
 |---|---|---|---|---|
-| D1 | unsound | atan2 returns a range on one side of the negative x axis when y's range reaches both sides | `mathematics/functions_t11a.py:141-143` | `atan2(-1e-12 ± 1e-10, -1)` gives [-3.1415926536888, -3.1415926534888]; at y = +5e-11 the angle is +3.14159265353979, outside the range |
+| D1 | unsound | atan2 returns a range on one side of the negative x axis when y's range reaches both sides | `mathematics/elementary.py:141-143` | `atan2(-1e-12 ± 1e-10, -1)` gives [-3.1415926536888, -3.1415926534888]; at y = +5e-11 the angle is +3.14159265353979, outside the range |
 | D2 | dimension check bypassed | Tier 5's cache of sines keys on (name, value, radius) and drops the dimension | `mathematics/calculus.py:170-179` | `calculus.sin(0.5 m)` refuses when fresh; after `calculus.sin(0.5)` it returns [0.479425538604203, 0.479425538604203] of dimension 1 |
 | D3 | no termination | the bracket loop of Tier 11c's asin walks past π/2, where the sine falls again | `physics/electromagnetism/fields_that_move/dispersion.py:44-47` | `dispersion.asin(1 - 2^-53)`, inside its stated domain [0, 1), runs past a 5 s alarm |
 | D4 | crash | `power` calls `int()` on a whole-valued `Quantity` exponent | `mathematics/numbers.py:276-280` | `numbers.power(2, 2 ± 0.1)` raises `TypeError: int() argument must be ... not 'Quantity'`; had it run, the exponent's radius would be dropped |
-| D5 | proof rests on libm | spreads bounded with `math.expm1` and `math.exp`, whose accuracy IEEE 754 leaves to the platform | `mathematics/functions.py:44`; `mathematics/functions_t13b.py:89,94` | none found; the bound is unproven, so a platform with a poor libm may break it |
+| D5 | proof rests on libm | spreads bounded with `math.expm1` and `math.exp`, whose accuracy IEEE 754 leaves to the platform | `mathematics/functions.py:44`; `mathematics/hyperbolic.py:89,94` | none found; the bound is unproven, so a platform with a poor libm may break it |
 | D6 | refusals that the result does not need | e^709 = 8.2e307 and e^-709 = 1.2e-308 are binary64 numbers; asinh and acosh of 1e200 overflow in x² | `rate_law.py:31`, `tier9 functions.py:31`, `tier11d functions.py:53`, `tier12 exponential.py:153`, `tier13b functions.py:86,203`, `tier12 exponential.py:112` | `exp(709)` refused by six copies, computed by Tier 11a; `exp(-709)` refused by four; `asinh(1e200)` and `acosh(1e200)` raise `OverflowError` (true value 461.21) |
 | D7 | refusal with no id on its line | rule 6 of the sweep | listed in section 3 | `sqrt(-1)` raises `ValueError` with no id |
 | D8 | domain edges treated two ways | Tier 11d's asin cuts a range that reaches past ±1; Tier 11a's refuses | `tier11d functions.py:159-175`; `tier11a functions.py:151-155` | `asin(1 ± 0.1)`: Tier 11d gives [1.1198, 1.5708]; Tier 11a raises `IndeterminateError` |
 | D9 | width: angle reduction | 2π is held to 53 bits, so the reduced angle's radius grows as k ulp(π) | `angles.py:16,35`; `calculus.py:173-179`; `tier11d functions.py:98-99` | `sin(1e15)` gives [0.756, 0.945] around 0.858; `sin(1e10)` has a relative width 6.5e-6 |
 | D10 | width: unreduced series | Tier 1 sums its series up to 8 rad, where the rounding grows as e^abs(x) | `mathematics/angles.py:55` | `angles.cos(7.9)` has width 1.0e-12; reduced first (Tier 11a) it is 1.0e-15; `sin(π)` has width 1.8e-15 around 1.2e-16 |
-| D11 | width: absolute margins | Tier 11d's inverse functions open their bracket by 2e-15 whatever the size of y | `mathematics/functions_t11d.py:130` | `atan(1e-300)` and `asin(1e-300)` give [-2.0e-15, 2.0e-15] |
+| D11 | width: absolute margins | Tier 11d's inverse functions open their bracket by 2e-15 whatever the size of y | `mathematics/trigonometric.py:130` | `atan(1e-300)` and `asin(1e-300)` give [-2.0e-15, 2.0e-15] |
 | D12 | width: cancellation and dependence | sinh as (e^x - e^-x)/2 near 0; tanh across 0; a sine widened by its argument's radius past 1 | `tier11d functions.py:80`; `tier12 exponential.py:92,107`; `angles.py:67` | `sinh(1e-10)` relative width 1.7e-7 (11d) and 7.2e-7 (12); `tier12 tanh(0 ± 0.1)` gives [-0.122, 0.102]; `angles.sin(1 ± 0.5)` gives an upper end 1.34 |
 | D13 | proof unwritten | margins that hold by the slack of `_up` or by one extra ulp, with no line of proof | section 3 | none found |
 | D14 | bare float results | Tier 10's float run and the branches' libm calls return plain floats (rule 1) | `mathematics/numbers.py:193-245`; branches, section 4 | `numbers.exp(1.0)` returns 2.718281828459045 with no range |
-| D15 | duplicate, stops without a derivation | five arithmetic-geometric means, four stopping rules: Tier 6's `agm` stops at its narrowest span (Tier 6 audit sprint 5, proof in its section 4.4); Tier 8's orders its inputs by value, compares a first width a.upper - b.lower that understates the span of overlapping boxes, and returns the step past the narrowest; Tier 9's stops at a bare 4e-16 of the top, with 12 steps and the comment's six-step claim unchecked; Tier 11a's `_agm` stops when c < 1e-12, the AGM inside its own K and E with the sum of c_n²; Tier 12's `mean_of_means` stops when the radius stops halving, at most 64 steps | `physics/rotation/closed_form_space.py:19`; `mathematics/elliptic.py:15`; `mathematics/elliptic_t9.py:15,18-26`; `mathematics/elliptic_t11a.py:30,51`; `mathematics/exponential.py:120` | none found unsound; the same M(1, 0.5) comes out of five codes at different widths (review of Tier 6 sprints 1, 4, 5, 2026-10-14) |
+| D15 | duplicate, stops without a derivation | five arithmetic-geometric means, four stopping rules: Tier 6's `agm` stops at its narrowest span (Tier 6 audit sprint 5, proof in its section 4.4); Tier 8's orders its inputs by value, compares a first width a.upper - b.lower that understates the span of overlapping boxes, and returns the step past the narrowest; Tier 9's stops at a bare 4e-16 of the top, with 12 steps and the comment's six-step claim unchecked; Tier 11a's `_agm` stops when c < 1e-12, the AGM inside its own K and E with the sum of c_n²; Tier 12's `mean_of_means` stops when the radius stops halving, at most 64 steps | `physics/rotation/closed_form_space.py:19`; `mathematics/elliptic.py:15`; `mathematics/elliptic_period.py:15,18-26`; `mathematics/elliptic_integrals.py:30,51`; `mathematics/exponential.py:120` | none found unsound; the same M(1, 0.5) comes out of five codes at different widths (review of Tier 6 sprints 1, 4, 5, 2026-10-14) |
 
 One finding belongs to the `Quantity` audit and is passed to it: a midpoint-radius range cannot hold a wide positive
 interval without reaching below zero. `tier12.exp(0 ± 50)` gives [-2.6e6, 5.2e21] and `tier9.exp(0 ± 0.9)` gives
@@ -96,23 +96,23 @@ counterexample breaks the claim of the docstring.
 
 | Function | file:line | Method | Verdict | Evidence |
 |---|---|---|---|---|
-| exp | `mathematics/functions_t11a.py:41` | halve to abs(r) <= 1/2, series with relative stop 1e-18, tail <= 2t, square back; radius by e^x d/(1 - d) | holds | the one copy that returns e^709 and a tight e^-745; refuses a radius >= 1/2 |
-| log | `mathematics/functions_t11a.py:85` | m 2^e, 2 atanh(u) in interval arithmetic, tail t/(1 - u²), radius by d/(x - d) | holds | LN2 = 2 atanh(1/3) carries its own range |
-| power | `mathematics/functions_t11a.py:102` | exp(p ln x) | holds | `power(2, 2 ± 0.1)` gives [3.702, 4.298] around [3.732, 4.287] |
-| atan | `mathematics/functions_t11a.py:126` | alternating series on abs(y) <= tan(π/8), reduced by π/4 + atan((y - 1)/(y + 1)) and π/2 - atan(1/y); radius by Lipschitz 1 | holds | `_TAN_PI_8 = 0.41421356237309503` is labelled "rounded up" and lies 1.43e-17 below tan(π/8); the series converges on either side of the threshold, so the label is wrong and the range is sound |
-| atan2 | `mathematics/functions_t11a.py:137` | atan(y/x) by quadrant, ±π chosen by the sign of y's midpoint | defect | D1; the refusal at line 148 carries no id |
-| asin | `mathematics/functions_t11a.py:151` | atan(s/sqrt(1 - s²)) | holds | refuses a range touching ±1 through sqrt (D8) |
-| sin, cos | `mathematics/functions_t11a.py:158,165` | Tier 1's series after Tier 1's reduction | holds | D9 |
+| exp | `mathematics/elementary.py:41` | halve to abs(r) <= 1/2, series with relative stop 1e-18, tail <= 2t, square back; radius by e^x d/(1 - d) | holds | the one copy that returns e^709 and a tight e^-745; refuses a radius >= 1/2 |
+| log | `mathematics/elementary.py:85` | m 2^e, 2 atanh(u) in interval arithmetic, tail t/(1 - u²), radius by d/(x - d) | holds | LN2 = 2 atanh(1/3) carries its own range |
+| power | `mathematics/elementary.py:102` | exp(p ln x) | holds | `power(2, 2 ± 0.1)` gives [3.702, 4.298] around [3.732, 4.287] |
+| atan | `mathematics/elementary.py:126` | alternating series on abs(y) <= tan(π/8), reduced by π/4 + atan((y - 1)/(y + 1)) and π/2 - atan(1/y); radius by Lipschitz 1 | holds | `_TAN_PI_8 = 0.41421356237309503` is labelled "rounded up" and lies 1.43e-17 below tan(π/8); the series converges on either side of the threshold, so the label is wrong and the range is sound |
+| atan2 | `mathematics/elementary.py:137` | atan(y/x) by quadrant, ±π chosen by the sign of y's midpoint | defect | D1; the refusal at line 148 carries no id |
+| asin | `mathematics/elementary.py:151` | atan(s/sqrt(1 - s²)) | holds | refuses a range touching ±1 through sqrt (D8) |
+| sin, cos | `mathematics/elementary.py:158,165` | Tier 1's series after Tier 1's reduction | holds | D9 |
 
 ### Tier 11d: `functions.py`, `complex_numbers.py`
 
 | Function | file:line | Method | Verdict | Evidence |
 |---|---|---|---|---|
-| exp | `mathematics/functions_t11d.py:46` | halve to abs(r) <= 1/2, series, tail <= 2t, square back, radius by r/(1 - r) | holds | the refusal at lines 71-72 carries no id; D6 at line 53 |
-| sinh, cosh | `mathematics/functions_t11d.py:78,83` | (e^x ∓ e^-x)/2 | holds | D12 near 0 |
-| reduced, sin, cos, tan | `mathematics/functions_t11d.py:91-114` | as Tier 1, the turn count from `math.pi`, 2π's range counted k times | holds | D9; tan refuses through A0.11 in the divisor |
-| asin, acos, atan | `mathematics/functions_t11d.py:147,178,183` | a float guess bracketed until the proven forward function crosses y; asin beyond 1/2 by π/2 - 2 asin(sqrt((1 - y)/2)) | holds | D11 near 0; D8 at the ends |
-| atan2 | `mathematics/functions_t11d.py:206` | quadrants by y's sign where x may be negative; refuses a range across the negative x axis | holds | the one atan2 whose refusal covers the cut; its dimension check raises `TypeError` with no id |
+| exp | `mathematics/trigonometric.py:46` | halve to abs(r) <= 1/2, series, tail <= 2t, square back, radius by r/(1 - r) | holds | the refusal at lines 71-72 carries no id; D6 at line 53 |
+| sinh, cosh | `mathematics/trigonometric.py:78,83` | (e^x ∓ e^-x)/2 | holds | D12 near 0 |
+| reduced, sin, cos, tan | `mathematics/trigonometric.py:91-114` | as Tier 1, the turn count from `math.pi`, 2π's range counted k times | holds | D9; tan refuses through A0.11 in the divisor |
+| asin, acos, atan | `mathematics/trigonometric.py:147,178,183` | a float guess bracketed until the proven forward function crosses y; asin beyond 1/2 by π/2 - 2 asin(sqrt((1 - y)/2)) | holds | D11 near 0; D8 at the ends |
+| atan2 | `mathematics/trigonometric.py:206` | quadrants by y's sign where x may be negative; refuses a range across the negative x axis | holds | the one atan2 whose refusal covers the cut; its dimension check raises `TypeError` with no id |
 | exp, sin, cos, sqrt of a complex number | `mathematics/complex_numbers.py:143-185` | built on the real functions above | holds as far as they hold | sqrt refuses across the negative real axis (A11.58) |
 
 ### Tier 11c: `dispersion.py`
@@ -137,9 +137,9 @@ counterexample breaks the claim of the docstring.
 
 | Function | file:line | Method | Verdict | Evidence |
 |---|---|---|---|---|
-| exp | `mathematics/functions_t13b.py:79` | x = k ln 2 + r, series at r's midpoint, tail <= 2t, r's radius by slope `math.exp(abs(r) + rho + 1e-12)` 2^k, x's radius by e^(x.upper) from its own exp | gap | D5: the slope and the floor `0.5 math.exp(-700)(1 + 2^-40)` rest on libm, the margin 1e-12 is bare |
-| log | `mathematics/functions_t13b.py:103` | m 2^e, atanh series, slope 2/(1 - 0.18²), x's radius by 1/x.lower | holds | the ValueError carries no id |
-| sinh, cosh, tanh, asinh, atanh | `mathematics/functions_t13b.py:125-235` | series for abs(x) <= 1/2, exp or log beyond; spread by a proven slope bound over the range | holds | the best near 0 (sinh(1e-10) tight); asinh(1e200) overflows in x² (D6); a reach above 700 makes the radius infinite and the result refuses through A0.2 |
+| exp | `mathematics/hyperbolic.py:79` | x = k ln 2 + r, series at r's midpoint, tail <= 2t, r's radius by slope `math.exp(abs(r) + rho + 1e-12)` 2^k, x's radius by e^(x.upper) from its own exp | gap | D5: the slope and the floor `0.5 math.exp(-700)(1 + 2^-40)` rest on libm, the margin 1e-12 is bare |
+| log | `mathematics/hyperbolic.py:103` | m 2^e, atanh series, slope 2/(1 - 0.18²), x's radius by 1/x.lower | holds | the ValueError carries no id |
+| sinh, cosh, tanh, asinh, atanh | `mathematics/hyperbolic.py:125-235` | series for abs(x) <= 1/2, exp or log beyond; spread by a proven slope bound over the range | holds | the best near 0 (sinh(1e-10) tight); asinh(1e200) overflows in x² (D6); a reach above 700 makes the radius infinite and the result refuses through A0.2 |
 
 ## 3. The refusals and margins without an id or a proof
 
@@ -220,7 +220,7 @@ The test of a range uses one helper, written in S1 and imported by every later t
 
 | Item | Content |
 |---|---|
-| Change | In `mathematics/functions_t11a.py`, the branch `x.upper < 0.0`: return `atan(y/x) + PI` when `y.lower >= 0.0`, `atan(y/x) - PI` when `y.upper < 0.0`, and raise `IndeterminateError` citing A11.10 on the line of the check otherwise; add A11.10 to the refusal at line 148. |
+| Change | In `mathematics/elementary.py`, the branch `x.upper < 0.0`: return `atan(y/x) + PI` when `y.lower >= 0.0`, `atan(y/x) - PI` when `y.upper < 0.0`, and raise `IndeterminateError` citing A11.10 on the line of the check otherwise; add A11.10 to the refusal at line 148. |
 | Failing test | `tests/test_tier11a_functions.py::test_atan2_refuses_across_the_cut`: `atan2(Quantity(-1e-12, radius=1e-10), Quantity(-1.0))` raises `IndeterminateError`; on `main` it returns a range missing +3.14159265353979. A second test: `atan2(Quantity(0.0), Quantity(-1.0))` holds π. |
 | Assumption ids | A11.10 (functions with proven ranges); A0.11 (no guessing). |
 | Review | that y exactly zero with x < 0 returns π (the half-open range (-π, π]); that `y.lower >= 0` admits y = 0 at the lower end only. |
@@ -288,7 +288,7 @@ With U an upper bound of e^rho, e^rho - 1 <= rho U. The spread of e^r over r's r
 
 | Item | Content |
 |---|---|
-| Change | In `mathematics/functions_t13b.py`: the slope at line 94 becomes `exp_upper(abs(r.value) + r.radius) * 2.0**k` with the sum rounded up by `math.nextafter`; the floor at line 89 becomes `exp_upper(-LARGEST_EXPONENT)`; the 1e-12 goes. |
+| Change | In `mathematics/hyperbolic.py`: the slope at line 94 becomes `exp_upper(abs(r.value) + r.radius) * 2.0**k` with the sum rounded up by `math.nextafter`; the floor at line 89 becomes `exp_upper(-LARGEST_EXPONENT)`; the 1e-12 goes. |
 | Failing test | `tests/test_tier13b_functions.py::test_exp_uses_no_libm`: patch `math.exp` to raise; `exp(Quantity(3.0, radius=0.1))` and `exp(Quantity(-800.0))` return ranges holding e^2.9, e^3.1 and e^-800. |
 | Assumption ids | A13.5, A0.2. |
 | Review | that `exp_upper` at an exact point does not reach the slope branch again (its argument has radius zero); that e^ξ over r's range is at most e^(abs(r) + rho). |
@@ -386,7 +386,7 @@ The proof. None new: the callers receive ranges from the S9 proof.
 
 | Item | Content |
 |---|---|
-| Change | In `mathematics/functions_t11a.py`, exp, log, power and LN2 become imports; in `mathematics/functions_t11d.py`, exp. |
+| Change | In `mathematics/elementary.py`, exp, log, power and LN2 become imports; in `mathematics/trigonometric.py`, exp. |
 | Failing test | Tier 11a's and 11d's function tests pass; `functions.exp is exponential.exp` for each. |
 | Assumption ids | A11.10's exp and log rows point to A0.52. |
 | Review | that Tier 11a's refusal of a radius >= 1/2 is gone without a caller depending on it. |

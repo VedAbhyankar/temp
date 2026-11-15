@@ -25,7 +25,7 @@ from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND,
 from mathematics import angles
 from mathematics.units_dynamics import KILOGRAM, NEWTON
 from physics.oscillation import closed_form
-from mathematics import elliptic_t9 as elliptic, functions
+from mathematics import elliptic_period as elliptic, functions
 from mathematics.units_oscillation import CUBIC_STIFFNESS, PER_SECOND, STIFFNESS
 
 KG = decimal("1", KILOGRAM)

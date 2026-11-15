@@ -13,7 +13,7 @@ TIER = (9, "")  # the tier that introduced this module
 from mathematics.quantity import DIMENSIONLESS, Quantity, require, sqrt
 from mathematics.angles import PI, cos, reduced, sin
 from mathematics import functions
-from mathematics.elliptic_t9 import arithmetic_geometric_mean, complete_elliptic_k
+from mathematics.elliptic_period import arithmetic_geometric_mean, complete_elliptic_k
 
 SERIES_REACH = 4.0  # the near-critical series is summed for |mu^2 t^2| up to this
 NEGLIGIBLE_TERM = 1e-20

@@ -22,7 +22,7 @@ from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity, require, sqr
 from mathematics.units_dynamics import KILOGRAM, NEWTON
 from physics.rotation.body import perpendicular
 from mathematics.units_rotation import RADIAN_PER_SECOND
-from mathematics.functions_t11a import atan, exp
+from mathematics.elementary import atan, exp
 from physics.electromagnetism.charge.units import AMPERE, COULOMB, HENRY, OHM, TESLA, VOLT
 
 KILOGRAM_METRE_SQUARED = KILOGRAM * METRE * METRE

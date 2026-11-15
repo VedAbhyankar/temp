@@ -34,7 +34,7 @@ RECORD = ROOT / "simulation" / "presets" / "runs" / "HIGGS_LINE_AND_PLAQUETTE.js
 CODE_FILES = (
     "physics/fields/lattice/higgs.py",
     "physics/fields/lattice/u1_lattice.py",
-    "mathematics/bessel_t17c.py",
+    "mathematics/bessel_i.py",
     "mathematics/montecarlo.py",
     "tools/higgs_runs.py",
 )

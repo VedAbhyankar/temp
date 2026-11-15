@@ -490,8 +490,15 @@ function computes. `tools/compare_runs.py` took every preset's readings after 20
 it, and the two snapshots are equal bit for bit once the path strings of the old layout are rewritten as the
 move rewrote them. Where this section and sections 2 to 6 differ, this section is what was built: modules keep
 their own boundaries and names, so none of the merges of section 6 (`series.py` from two modules, `dual.py` from
-two, `arithmetic.py` for `quantity.py`) has happened; `viz/` and the figure tools still import the engines the
-way they did, and only `viz/` is held to the simulation by the architecture test.
+two, `arithmetic.py` for `quantity.py`) has happened; `viz/` reads the simulation alone, and the architecture test holds it there.
+
+`tools/` is the exception to section 2's rule that interfaces read `simulation/` alone: 53 of its files import the
+engines directly, 279 import lines in all (141 of `physics`, 138 of `mathematics`), most of them the book's and the
+guide's figure scripts (`tools/guide_figures.py` 41, `tools/book_figures/ch*.py` the rest), which draw a law's curve
+from the law itself. Routing them through `simulation/` would add a facade per law with no reader but the figures,
+a change of code in a stage that changes none, so they stay as they are for stage 1 and no test holds `tools/` to
+the layering; the rerouting is filed in HANDOVER section 8 for stage 2, where the figures move to `figures/`, the
+package the architecture test already holds to `simulation/` and the standard library.
 
 One row per old directory; the destinations count modules. `python tools/split_layout.py --table` prints every file.
 
@@ -543,7 +550,7 @@ Calls that were not obvious, one line each:
 - Tier 10's `integrators.py` and `krawczyk.py` stay in `physics/analytical/`: each takes a Lagrangian system, so each imports `coordinates.py`; their separation from the system waits for stage 2.
 - Tier 14a's `grid.py` stays in `physics/quantum/waves/` (it imports Planck's constant); Tier 16c's `groups.py` stays in `physics/quantum/thomas/` (it imports that tier's tolerance from its registry).
 - The units of Tiers 2, 3, 4, 6 and 9 are only unit definitions and go to `mathematics/units_dynamics.py`, `units_energy.py`, `units_momentum.py`, `units_rotation.py`, `units_oscillation.py`; every other tier's `units.py` and `constants.py` holds measured constants and stays in its physics package.
-- Same-named mathematics modules keep the name for the lowest tier and take `_t<tier>` for the others (`elliptic.py` Tier 8, `elliptic_t9.py`, `elliptic_t11a.py`; `functions.py` Tier 9, `functions_t11a.py`, `functions_t11d.py`, `functions_t13b.py`; `bessel.py` Tier 17a, `bessel_t17c.py`); the two kinematics tiers' same-named modules are `line_*` (Tier 0) and `vector_*` (Tier 1).
+- Same-named mathematics modules keep the name for the lowest tier, and the others are named for what they hold (the review of 2026-11-15 renamed the builder's `_t<tier>` suffixes): `elliptic.py` (Tier 8, the mean and K), `elliptic_period.py` (Tier 9, the mean and the pendulum's period ratio), `elliptic_integrals.py` (Tier 11a, K(m) and E(m) with their slopes); `functions.py` (Tier 9, exp and log), `elementary.py` (Tier 11a, exp, log, atan, powers, sin and cos of any angle), `trigonometric.py` (Tier 11d, the circular functions and their inverses, Bessel's J), `hyperbolic.py` (Tier 13b, exp, log and the hyperbolic functions); `bessel.py` (Tier 17a, K_1), `bessel_i.py` (Tier 17c, I_n). The four exp's are one function four times; their merge is stage 2's; the two kinematics tiers' same-named modules are `line_*` (Tier 0) and `vector_*` (Tier 1).
 - Tier 5's `integrators.py` is cut in two: `class World` to `simulation/world.py`, everything else (the law, its makers, the constants) to `physics/gravitation/laws.py`; `fields.py` imported the law lazily, which would have made physics import the simulation.
 - Tier 17c's lattice Monte Carlo (`criticality.py`, `phi4.py`, `phi4_analysis.py`) is `physics/fields/monte_carlo/`, its gauge and Higgs modules `physics/fields/lattice/`; Tier 17a's modules sit directly in `physics/fields/`.
 - The registries are `physics/assumptions/tier<label>.py` (Tier 12's second one `tier12_statistical.py`), each keeping its own `TIER` (a number or a label) and `LAYER`; `simulation/registry.py` reads the package, and the architecture test takes a registry's tier from its file name.
