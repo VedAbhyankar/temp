@@ -1,4 +1,4 @@
-"""The tiers by name, in order: Tier 0 to 7 built, Tiers 8 to 13b planned (docs/plans/).
+"""The tiers by name, in order: the order is simulation/tiers.py's (LABELS), and each label is given its name here.
 
 A tier is named by its number, or by its number and a letter for a sub-tier: 11a, 13b. A
 preset's or a lesson's tier may be written either way, 7 or "7", "11a"; tier_key reads both.
@@ -6,48 +6,51 @@ preset's or a lesson's tier may be written either way, 7 or "7", "11a"; tier_key
 
 import re
 
-TIERS = (
-    ("0", "scalar kinematics"),
-    ("1", "vector kinematics"),
-    ("2", "Newtonian dynamics"),
-    ("3", "work and energy"),
-    ("4", "momentum and collisions"),
-    ("5", "gravitation and integrators"),
-    ("6", "rotation and rigid bodies"),
-    ("7", "collisions and contacts"),
-    ("8", "constraints, joints and friction"),
-    ("9", "oscillation and waves"),
-    ("10", "analytical mechanics"),
-    ("11a", "charges and the Lorentz force"),
-    ("11b", "induction"),
-    ("11c", "fields that move"),
-    ("11d", "optics"),
-    ("12", "thermodynamics and statistical mechanics"),
-    ("13a", "continuum mechanics and fluids"),
-    ("13b", "special relativity"),
-    ("14a", "waves of matter"),
-    ("14b", "the atom"),
-    ("14c", "spin and entanglement"),
-    ("14d", "quantum statistics"),
-    ("14e", "nuclei"),
-    ("15a", "clocks in gravity"),
-    ("15b", "geodesics"),
-    ("15c", "light in gravity"),
-    ("15d", "gravitational waves"),
-    ("16a", "relativistic waves"),
-    ("16b", "hydrogen's fine structure"),
-    ("16c", "Thomas precession and the spin-orbit coupling"),
-    ("17a", "a field on a lattice"),
-    ("17b", "quantum electrodynamics as calculators"),
-    ("17c", "lattice Monte Carlo"),
-    ("17d", "the standard model as calculators"),
-    ("18a", "cosmology"),
-    ("18b", "the first minutes"),
-    ("18c", "recombination"),
-    ("18d", "the growth of structure"),
-    ("19", "stars"),
-)
-NAMES = dict(TIERS)
+from simulation.tiers import LABELS
+
+# The names of the tiers: presentation only; the order and the labels are simulation's.
+NAMES = {
+    "0": "scalar kinematics",
+    "1": "vector kinematics",
+    "2": "Newtonian dynamics",
+    "3": "work and energy",
+    "4": "momentum and collisions",
+    "5": "gravitation and integrators",
+    "6": "rotation and rigid bodies",
+    "7": "collisions and contacts",
+    "8": "constraints, joints and friction",
+    "9": "oscillation and waves",
+    "10": "analytical mechanics",
+    "11a": "charges and the Lorentz force",
+    "11b": "induction",
+    "11c": "fields that move",
+    "11d": "optics",
+    "12": "thermodynamics and statistical mechanics",
+    "13a": "continuum mechanics and fluids",
+    "13b": "special relativity",
+    "14a": "waves of matter",
+    "14b": "the atom",
+    "14c": "spin and entanglement",
+    "14d": "quantum statistics",
+    "14e": "nuclei",
+    "15a": "clocks in gravity",
+    "15b": "geodesics",
+    "15c": "light in gravity",
+    "15d": "gravitational waves",
+    "16a": "relativistic waves",
+    "16b": "hydrogen's fine structure",
+    "16c": "Thomas precession and the spin-orbit coupling",
+    "17a": "a field on a lattice",
+    "17b": "quantum electrodynamics as calculators",
+    "17c": "lattice Monte Carlo",
+    "17d": "the standard model as calculators",
+    "18a": "cosmology",
+    "18b": "the first minutes",
+    "18c": "recombination",
+    "18d": "the growth of structure",
+    "19": "stars",
+}
+TIERS = tuple((label, NAMES[label]) for label in LABELS)
 _TIER = re.compile(r"(\d+)([a-z]?)")
 
 

@@ -43,7 +43,7 @@ Body = node("Body", "kind", "name", "props")  # kind: "body" or "static"
 Prop = node("Prop", "name", "value")  # mass, x, v, a, radius, charge, ...; value an expression or Shape
 Shape = node("Shape", "kind", "dims")  # disc R; box W by H; dumbbell L; ring R
 Force = node("Force", "name", "body", "value", "start", "end")  # start, end: expressions or None
-Watch = node("Watch", "label", "reading", "op", "value")  # op: "reaches", "max", "min", "meets"
+Watch = node("Watch", "label", "reading", "op", "value", "axis")  # op: "reaches", "max", "min", "meets"
 Stop = node("Stop", "at", "watch")  # at: an expression, or None; watch: a name, or None
 Ask = node("Ask", "label", "question", "moment", "as_text")
 Between = node("Between", "first", "second")  # the question "angle between A and B"
@@ -51,6 +51,8 @@ Compare = node("Compare", "value", "against", "as_text")
 Laws = node("Laws", "names")
 Param = node("Param", "name", "value", "low", "high")
 Let = node("Let", "name", "value")
+Bend = node("Bend", "assumption", "value")  # a bent assumption, its id, and its value (a number, a name, on or off)
+ModelError = node("ModelError", "label", "size", "basis", "source")  # carry_model_error: a truncated theory's error
 Unbuilt = node("Unbuilt", "keyword")  # a statement of the grammar whose lowering is not built yet
 
 # Expressions.

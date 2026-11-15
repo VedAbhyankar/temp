@@ -9,6 +9,8 @@ from simulation.language.lexer import tokenize
 from simulation.language.syntax import (
     Ask,
     Between,
+    Bend,
+    ModelError,
     Binary,
     Body,
     Call,
@@ -41,7 +43,7 @@ from simulation.language.units import UNITS
 PROPERTIES = ("mass", "x", "v", "a", "radius", "charge", "angle", "omega", "lifetime", "colour")
 SHAPES = ("disc", "box", "dumbbell", "ring")
 UNBUILT = ("relativity", "seed", "gas", "field", "pair", "joint", "spring", "grid", "wave",
-           "conductor", "screen", "bend", "find")
+           "conductor", "screen", "find")
 SETTING_WORDS = ("integrator", "metric", "collisions")
 
 
@@ -199,10 +201,33 @@ class _Parser:
             value = self.expr()
             self.end_line()
             return Let(tok.line, tok.col, name.text, value)
+        if word == "bend":
+            return self.bend()
+        if word == "model":
+            return self.model_error()
         if word in UNBUILT:
             return self.skip_line(word)
         raise self.error(tok, f"{word} is not a statement of the language.",
                          "The statements are listed in docs/plans/language.md, section 4.")
+
+    def bend(self):
+        tok = self.take()
+        assumption = self.expect("ASSUMPTION", rule="a bend line")
+        value = self.expr()  # a number, a name (right, on, off) or an expression with its unit
+        self.end_line()
+        return Bend(tok.line, tok.col, assumption.text, value)
+
+    def model_error(self):
+        tok = self.take()
+        self.expect("NAME", "error", rule="a model error line")
+        label = self.expect("STRING", rule="a model error line")
+        size = self.expr()
+        self.expect("NAME", "by", rule="a model error line")
+        basis = self.expect("STRING", rule="a model error line")
+        self.expect("NAME", "from", rule="a model error line")
+        source = self.expect("STRING", rule="a model error line")
+        self.end_line()
+        return ModelError(tok.line, tok.col, label.text[1:-1], size, basis.text[1:-1], source.text[1:-1])
 
     def tier_line(self):
         tok = self.take()
@@ -283,9 +308,13 @@ class _Parser:
         if self.is_word("meets"):
             self.take()
             other = self.take()
+            axis = None
+            if self.is_word("on"):
+                self.take()
+                axis = self.expect("NAME", rule="a meeting's axis").text
             self.end_line()
             return Watch(tok.line, tok.col, label, Name(head.line, head.col, head.text), "meets",
-                         Name(other.line, other.col, other.text))
+                         Name(other.line, other.col, other.text), axis)
         reading = self.reading_tail(head)
         op = self.take()
         if op.text not in ("reaches", "max", "min") or op.kind != "NAME":
@@ -293,7 +322,7 @@ class _Parser:
                              "Write Ball.y reaches 0 m, or Ball.y max.")
         value = self.expr() if op.text == "reaches" else None
         self.end_line()
-        return Watch(tok.line, tok.col, label, reading, op.text, value)
+        return Watch(tok.line, tok.col, label, reading, op.text, value, None)
 
     def stop(self):
         tok = self.take()
