@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from simulation.language.compile import compile_program  # noqa: E402
 from simulation.language.lexer import LanguageError  # noqa: E402
 from simulation.language.program import program_of, unlowered  # noqa: E402
-from run_preset import report  # noqa: E402
+from run_preset import readings, report  # noqa: E402
 
 
 def compile_file(path):
@@ -60,6 +60,8 @@ def main(argv=None):
     stopped = scene.run()
     print(f"stopped: {stopped}; t = {scene.time.value:.6g} s")
     report(scene, args.file)
+    for row in readings.model_errors(scene):  # A0.40: the truncated theories the program carries, as run_preset prints
+        print(f"  model error: {row['label']}: {row['size']['value']:.3g} ({row['basis']}): {row['source']}")
     return 0
 
 

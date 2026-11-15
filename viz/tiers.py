@@ -4,8 +4,7 @@ A tier is named by its number, or by its number and a letter for a sub-tier: 11a
 preset's or a lesson's tier may be written either way, 7 or "7", "11a"; tier_key reads both.
 """
 
-import re
-
+from simulation import tiers as ladder
 from simulation.tiers import LABELS
 
 # The names of the tiers: presentation only; the order and the labels are simulation's.
@@ -51,20 +50,17 @@ NAMES = {
     "19": "stars",
 }
 TIERS = tuple((label, NAMES[label]) for label in LABELS)
-_TIER = re.compile(r"(\d+)([a-z]?)")
 
 
 def tier_key(tier):
-    """A tier as the text that names it: 7 and "7" give "7", "11a" gives "11a"."""
-    return str(tier).strip().lower()
+    """A tier as the text that names it: 7 and "7" give "7", "11a" gives "11a" (simulation/tiers.py's key)."""
+    return ladder.key(tier)
 
 
 def tier_order(tier):
-    """A tier's place in the order: (11, "a") for 11a, (7, "") for 7."""
-    found = _TIER.fullmatch(tier_key(tier))
-    if found is None:
-        return (10**6, tier_key(tier))
-    return (int(found.group(1)), found.group(2))
+    """A tier's place in the order, simulation/tiers.py's position; a label off the ladder sorts after it, by its text."""
+    label = tier_key(tier)
+    return (ladder.position(label), "") if label in LABELS else (len(LABELS), label)
 
 
 def tier_title(tier):

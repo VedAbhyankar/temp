@@ -264,8 +264,13 @@ def _vector(vector):
 
 
 def _radians(value, unit):
-    number = value.value if isinstance(value, Quantity) else value
-    return f"{_number(number)} {unit}"
+    """An angle or an angular speed in radians, with its range where the preset's is wider than the literal's."""
+    if not isinstance(value, Quantity):
+        return f"{_number(value)} {unit}"
+    text = f"{_number(value.value)} {unit}"
+    if _ranged(value):
+        text += f" +- {_number(value.radius)} {unit}"
+    return text
 
 
 def _shape(shape):

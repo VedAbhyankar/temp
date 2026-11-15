@@ -193,7 +193,7 @@ class _Lowering:
             raise S.LanguageError(self.path, 1, 1,
                                   f"the program mixes vectors of {sorted(lengths)} components.",
                                   "Give every vector the same number of components: two, or three.")
-        self.axes = lengths.pop() if lengths else 1  # a stated axes line, below, says the same or refuses
+        self.axes = min(lengths) if lengths else 1  # a stated axes line, below, says the same or refuses
         stated_axes = [stmt for stmt in self.tree.statements if isinstance(stmt, S.Setting) and stmt.name == "axes"]
         if stated_axes:
             if lengths and stated_axes[0].value not in lengths:
@@ -218,12 +218,13 @@ class _Lowering:
         self.scene = scene_module.Scene()
         for stmt in self.tree.statements:  # a bent assumption is set before the scene's other calls (A0.43)
             if isinstance(stmt, S.Bend):
-                self.bend(stmt)
+                self.statement(stmt)
         if self.axes != 1:
             self.scene.set_axes(self.axes)
         self.defaults_for_settings()
         for stmt in self.tree.statements:
-            self.statement(stmt)
+            if not isinstance(stmt, S.Bend):  # the bends were lowered first, above
+                self.statement(stmt)
         return Compiled(self.scene, tier, self.axes, self.defaults, self.notes, self.questions)
 
     def defaults_for_settings(self):
@@ -265,7 +266,7 @@ class _Lowering:
         elif isinstance(stmt, S.Stop):
             self.stop(stmt)
         elif isinstance(stmt, S.Bend):
-            pass  # done before the scene's other calls, in run()
+            self.bend(stmt)  # called from run(), before the scene's other calls
         elif isinstance(stmt, S.ModelError):
             self.scene.carry_model_error(stmt.label, self.value(stmt.size), stmt.basis, stmt.source)
         elif isinstance(stmt, S.Laws):
@@ -435,6 +436,9 @@ class _Lowering:
             if first is None or second is None:
                 raise _line_error(self.path, stmt, "a meeting watch names two bodies given above.",
                                   "Give both bodies, then watch them meet.")
+            if stmt.axis is not None and AXES.get(stmt.axis, self.axes) >= self.axes:
+                raise _line_error(self.path, stmt, f"{stmt.axis} is no axis of this scene of {self.axes} axes.",
+                                  "Watch the meeting on x, y or z, an axis the scene has.")
             if stmt.axis is None:
                 made = self.scene.watch_meeting(first.id, second.id)
             else:
