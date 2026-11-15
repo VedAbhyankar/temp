@@ -201,6 +201,8 @@ def main():
     ap.add_argument("--slowest", type=int, default=25, help="how many presets to profile")
     ap.add_argument("--profile-frames", type=int, default=10)
     ap.add_argument("--out", help="output folder (default logs/frame_profile_<stamp>)")
+    ap.add_argument("--keys", help="preset keys, comma separated or @file, run again into --out")
+    ap.add_argument("--summarize-only", action="store_true", help="read --out's raw/ again, run nothing")
     ap.add_argument("--worker", help=argparse.SUPPRESS)
     ap.add_argument("--raw", help=argparse.SUPPRESS)
     ap.add_argument("--profile-out", help=argparse.SUPPRESS)
@@ -214,6 +216,11 @@ def main():
     from simulation import presets
 
     chosen = [p for p in presets.ALL if not args.only or fnmatch.fnmatch(p.key, args.only)]
+    if args.keys:
+        wanted = Path(args.keys[1:]).read_text().split() if args.keys.startswith("@") else args.keys.split(",")
+        redo = [p for p in chosen if p.key in wanted]
+    else:
+        redo = chosen
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     out = Path(args.out) if args.out else ROOT / "logs" / f"frame_profile_{stamp}"
     (out / "raw").mkdir(parents=True, exist_ok=True)
@@ -227,13 +234,16 @@ def main():
         print(f"{len(status)}/{len(chosen)} {preset.key} {status[preset.key]}", flush=True)
 
     with ThreadPoolExecutor(args.jobs) as pool:
-        list(pool.map(one, chosen))
+        if not args.summarize_only:
+            list(pool.map(one, redo))
 
     table = {}
     with open(out / "frames.tsv", "w") as handle:
         handle.write("\t".join(HEAD) + "\n")
         for preset in chosen:
             rows, meta = _read_raw(out / "raw" / f"{preset.key}.tsv")
+            if preset.key not in status:  # not run now: the earlier run's, ok if it finished
+                status[preset.key] = "ok" if "first_steps" in meta else "timeout or error (earlier run)"
             for row in rows:
                 handle.write("\t".join(row) + "\n")
             if not rows:
@@ -258,9 +268,13 @@ def main():
             table[preset.key] = t
 
     ranked = sorted((k for k, t in table.items() if t["n"]), key=lambda k: -table[k]["tot_med"])
-    for key in ranked[: args.slowest]:
+    def profiled(key):
         _run(key, args, args.profile_frames, None, out / "profiles" / f"{key}.txt")
         print(f"profiled {key}", flush=True)
+
+    if not args.summarize_only:
+        with ThreadPoolExecutor(args.jobs) as pool:
+            list(pool.map(profiled, ranked[: args.slowest]))
     _summary(out, args, chosen, table, ranked)
     (out / "DONE").write_text(datetime.now().isoformat() + "\n")
     print("DONE", flush=True)
