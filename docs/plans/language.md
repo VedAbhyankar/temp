@@ -405,7 +405,7 @@ identifier or a quoted string ("Cue ball").
 
 ```ebnf
 program     = { statement } ;
-statement   = header | setting | body | static | field | force | pair | joint | spring | gas | grid
+statement   = header | setting | body | static | field | force | pair | joint | spring | gas | grid | model
             | wave | conductor | screen | laws | bend | param | let | watch | stop | ask | compare
             | find | NEWLINE ;
 
@@ -441,12 +441,15 @@ conductor   = "conductor" name "at" "x" "=" expr NEWLINE [ INDENT "slits" INTEGE
 screen      = "screen" name "at" "x" "=" expr NEWLINE ;
 
 laws        = "laws" { NAME } NEWLINE ;
-bend        = "bend" ASSUMPTION NAME expr NEWLINE | "bend" ASSUMPTION NAME ( "on" | "off" ) NEWLINE ;
+bend        = "bend" ASSUMPTION expr NEWLINE ;   (* bend A7.6 (0, 2); bend A1.14 4; bend A2.2 on; the value a number,
+                                            a range (two ends), or a name such as on, off or right *)
+model       = "model" "error" STRING expr "by" STRING "from" STRING NEWLINE ;   (* carry_model_error: the label, the size,
+                                            the basis and the source, as the preset gives them *)
 param       = "param" NAME "=" expr [ "in" "[" expr "," expr "]" ] NEWLINE ;
 let         = "let" NAME "=" expr NEWLINE ;
 
 watch       = "watch" [ NAME ":" ] condition NEWLINE ;
-condition   = reading "reaches" expr | name "meets" name | reading "max" | reading "min" ;
+condition   = reading "reaches" expr | name "meets" name [ "on" NAME ] | reading "max" | reading "min" ;
 stop        = "stop" ( "at" expr | "when" NAME ) NEWLINE ;
 
 ask         = "ask" [ NAME "=" ] question [ "as" STRING ] [ variant ] NEWLINE ;
@@ -808,3 +811,20 @@ planet's pull is the ground every tier stands on (A5.27), so `planet` needs no t
 mass and the axes of the bodies it pulls; `BALL_DROP` reads `tier 0`. The feature table is `FEATURE_TIERS` in
 `compile.py` until a `physics.tiers` module exists; the ladder's order is `viz/tiers.py`'s, which the simulation
 may not import, so the module that owns it moves below the simulation when the compiler first needs a sub-tier.
+
+Sprint 2 of the language (2026-11-15, branch `lang/coverage-2`; the coverage run `tools/language_coverage.py`):
+- 2026-11-15: tier labels compared by position, in `simulation/tiers.py` (`LABELS`, `position`, `later_of`), read by
+  `viz/tiers.py`; the writer's `'>' between int and str` crash is gone (131 presets of Tiers 11a to 19).
+- 2026-11-15: a one-axis scene's position and velocity are scalars, written `x 2 m` (the property line has no `=`, as
+  every line of sections 3.1 to 3.12 has none); the header writes `axes N`, and a stated `axes` is honoured.
+- 2026-11-15: `bend ASSUMPTION value` (section 4); applied before the scene's other calls, as A0.43 needs
+  (27 presets; the four-axis, the restitution above 1 and the negative-mass universes read it).
+- 2026-11-15: `model error "label" size by "basis" from "source"` (`carry_model_error`, 11 presets).
+- 2026-11-15: `A meets B on y` (the axis a meeting is watched on, 2D and 3D); a quoted body name in a watch or a force
+  is written and read as a name.
+- 2026-11-15: `angle` and `omega` on a rigid body (`add_rigid_body`'s orientation and omega, radians); `collisions
+  stick` and `integrator symplectic euler` lowered as the Scene's own names.
+- Not built: `add_spring`, `add_gas`, `set_friction`, `set_surface`, `add_path`, `add_lagrangian_system`,
+  `set_system_integrator`, `add_static_body` with an orientation, `set_charge`, `add_body` (with a property the grammar
+  lacks), `add_optical_table`, `add_ray`, `add_spin_lattice`, `set_relativity`; each is a row in the next sprint.
+- 2026-11-15: an assumption id may carry a sub-tier letter and more than one level (A13a.1.1); the lexer reads it whole.
