@@ -38,13 +38,13 @@ class GridField:
 
     kind = "dye grid"
 
-    def __init__(self, name, values, dx, dt, diffusivity, speed, scheme, centre):
-        self.name, self.scheme = name, scheme
+    def __init__(self, name, values, dx, dt, diffusivity, speed, scheme, centre, signs=diffusion.POSITIVE):
+        self.name, self.scheme, self.signs = name, scheme, signs  # signs: the universe's A13a.0.2
         self.dx, self.dt, self.diffusivity = dx, dt, diffusivity
         self.centre = centre.value  # the place of the window's middle, in metres
         self.initial_profile = list(values)
         self.initial_speed = speed.value
-        self.r = diffusion.diffusion_number(diffusivity.value, dt.value, dx.value)  # A13a.0.2
+        self.r = diffusion.diffusion_number(diffusivity.value, dt.value, dx.value, signs)  # A13a.0.2, as the universe has it
         self.reset()
 
     def begin(self, time):
@@ -66,7 +66,10 @@ class GridField:
         dx, dt = self.dx.value, self.dt.value
         if self.speed != 0.0:  # A13a.1.1, A13a.1.3: the current's upwind step, then the diffusion
             self.c = advection.upwind_step(self.c, self.speed, dx, dt)
-        self.c = diffusion.STEPS[self.scheme](self.c, self.r)  # A13a.0.2 to A13a.0.4
+        if self.scheme == "explicit":  # A13a.0.2, A13a.0.3: the explicit step reads the universe's sign
+            self.c = diffusion.explicit_step(self.c, self.r, self.signs)
+        else:  # A13a.0.4: Crank-Nicolson keeps r above zero in every universe
+            self.c = diffusion.crank_nicolson_step(self.c, self.r)
         self.ticks += 1
 
     def time(self):
@@ -110,20 +113,25 @@ class GridFieldMixin:
             raise ValueError(f"a spacing above zero, not {dx!r}")
         dt = self._checked_tick(dt, "a grid's time step")  # A12.66: a tick surely above zero
         diffusivity = require(diffusivity, SQUARE_METRE_PER_SECOND, "a diffusivity")
-        if diffusivity.lower <= 0.0:  # A13a.0.2: D above zero
-            raise ValueError(f"a diffusivity above zero, not {diffusivity!r}")
+        signs = self.rule("A13a.0.2")  # A13a.0.2, as the universe has it: D above zero, or of either sign
+        if diffusivity.lower <= 0.0 and (signs == diffusion.POSITIVE or diffusivity.upper >= 0.0):  # A13a.0.2
+            raise ValueError(f"a diffusivity {'above zero' if signs == diffusion.POSITIVE else 'surely not zero'}, "
+                             f"not {diffusivity!r} (A13a.0.2)")
+        if diffusivity.upper < 0.0 and scheme != "explicit":  # A13a.0.4: Crank-Nicolson's r stays above zero
+            raise ValueError("a diffusivity below zero runs the explicit scheme alone: Crank-Nicolson's r stays "
+                             "above zero (A13a.0.4)")
         if speed is None:
             speed = Quantity(0.0, METRE_PER_SECOND)
         speed = require(speed, METRE_PER_SECOND, "a current's speed")
         if scheme not in SCHEMES:  # A13a.0.3, A13a.0.4: the schemes named here, no others
             raise ValueError(f"a scheme of {sorted(SCHEMES)}, not {scheme!r}")
-        r = diffusion.diffusion_number(diffusivity.upper, dt.upper, dx.lower)
+        r = diffusion.diffusion_number(max(abs(diffusivity.lower), abs(diffusivity.upper)), dt.upper, dx.lower)
         if scheme == "explicit" and r > 0.5:  # A13a.0.3: dt <= dx^2 / (2 D), that is r <= 1/2
             raise ValueError(
                 f"the explicit scheme is stable only for r = D dt / dx^2 at most 1/2 (A13a.0.3), not {r:.6g}"
             )
         _check_courant(speed, dt, dx)  # A13a.1.1: refused at the call, before the grid exists
-        grid = GridField(name, values, dx, dt, diffusivity, speed, scheme, centre)
+        grid = GridField(name, values, dx, dt, diffusivity, speed, scheme, centre, signs)
         return self.add_system(grid)
 
     def set_field_speed(self, name, speed):

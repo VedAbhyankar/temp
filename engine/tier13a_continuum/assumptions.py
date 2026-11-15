@@ -40,15 +40,22 @@ ASSUMPTIONS = (
         "The flux is J = -D dc/dx with D constant and above zero, so dc/dt = D d2c/dx2; a point "
         "release of mass M at t = 0 has the Gaussian M exp(-x^2 / 4 D t) / sqrt(4 pi D t) for "
         "t above zero. The diffusion number r = D dt / dx^2 is the one dimensionless number of "
-        "both schemes.",
+        "both schemes. A scene may bend the sign (A0.43; re-opening of Tier 13a, 2026-11-14): D of either sign and "
+        "not zero, the explicit scheme alone, the backward heat equation dc/dt = -|D| d2c/dx2 whose mode k grows as "
+        "exp(|D| k^2 t); the closed form stays refused for D below zero.",
         [
             f"{_PKG}.gaussian",
             f"{_PKG}.diffusion_number",
+            f"{_PKG}.checked_diffusivity",
+            f"{_PKG}.checked_signs",
             f"{_PKG}.run",
+            "simulation.flow_bends",
+            "simulation.grid_field.GridFieldMixin.add_field",
         ],
         [
             f"{_TESTS}test_the_closed_form_solves_the_diffusion_equation",
             f"{_TESTS}test_the_grid_profile_is_within_one_percent_of_the_closed_form",
+            "tests/test_tier13a_universes.py::test_a_diffusivity_below_zero_is_refused_in_our_universe_and_blows_up_in_a_bent_one",
         ],
     ),
     Assumption(
@@ -56,7 +63,8 @@ ASSUMPTIONS = (
         "The explicit scheme is stable only for r at most one half",
         "The explicit (FTCS) step is taken only for 0 < r <= 1/2, that is dt <= dx^2 / (2 D); "
         "above it the amplification factor 1 - 4 r sin^2(k dx / 2) leaves [-1, 1] and the "
-        "highest mode grows without bound, so the step is refused.",
+        "highest mode grows without bound, so the step is refused. Where A13a.0.2 is bent to either sign the bound reads "
+        "|r| (the factor 1 + 4 |r| sin^2 is above one for every mode, and at most 3).",
         [f"{_PKG}.explicit_step", f"{_PKG}.largest_stable_time_step"],
         [f"{_TESTS}test_the_explicit_scheme_refuses_a_step_past_the_stability_bound"],
     ),
@@ -136,7 +144,9 @@ ASSUMPTIONS = (
         "the same central differences, so laplacian is div grad exactly and the divergence left is the residual, "
         "at most 1e-12 per second. The solver refuses to return unless the residual reaches the tolerance within "
         "MAX_SWEEPS sweeps. The self-advection is the upwind step of A13a.1.1, checked there; its divergence is "
-        "not zero before the projection, which is the trigger.",
+        "not zero before the projection, which is the trigger. A scene may bend the projection off (A0.43; re-opening of "
+        "Tier 13a, 2026-11-14): the periodic vortex is then carried by its own velocity alone and its divergence is "
+        "what the upwind step leaves; the walled flows refuse the bend.",
         [
             f"{_PROJ}.divergence",
             f"{_PROJ}.gradient",
@@ -145,11 +155,14 @@ ASSUMPTIONS = (
             f"{_PROJ}.project",
             f"{_PROJ}.advect_self",
             f"{_PROJ}.VelocityField.at",
+            "simulation.flow_bends",
+            "simulation.flow_grid.FlowField._tick",
         ],
         [
             f"{_PROJ_TESTS}test_the_self_advected_vortex_gains_a_divergence_without_pressure",
             f"{_PROJ_TESTS}test_the_projected_vortex_keeps_its_divergence_below_1e10_after_a_step",
             f"{_PROJ_TESTS}test_a_place_reads_as_a_vector_of_quantities_in_the_field_dimension",
+            "tests/test_tier13a_universes.py::test_a_vortex_without_the_projection_keeps_the_divergence_the_step_leaves",
         ],
     ),
     Assumption(
@@ -168,9 +181,12 @@ ASSUMPTIONS = (
         "three grids (N = 16, 24, 32), its observed order checked near one, its error estimated by the spread "
         "between the limits at the observed order and at order one. "
         "The Ghia minimum is UNVERIFIED (from memory of Table I, the paper not opened). The periodic path of 13a.2.1 "
-        "is unchanged.",
+        "is unchanged. Each step is refused past the explicit bound 1 / (2 |u|max / h + 4 |nu| / h^2), |u|max the "
+        "fastest face or the lid, whichever is faster: the step set at the call from the lid's speed holds only while "
+        "no face outruns the lid.",
         [
             f"{_CAV}.run_to_steady",
+            f"{_CAV}.step",
             f"{_CAV}._ghost_u",
             f"{_CAV}._ghost_v",
             f"{_CAV}._poisson",
@@ -179,11 +195,15 @@ ASSUMPTIONS = (
             f"{_CAV}.max_divergence",
             f"{_CAV}.centreline_value",
             f"{_CAV}.richardson",
+            f"{_CAV}.checked_reynolds",
+            f"{_CAV}.checked_signs",
+            "simulation.flow_bends",
         ],
         [
             f"{_CAV_TESTS}test_the_cavity_minimum_extrapolated_from_three_grids_agrees_with_ghia",
             f"{_CAV_TESTS}test_richardson_recovers_the_order_and_limit_of_an_exact_power_law",
             f"{_CAV_TESTS}test_the_walls_pass_no_fluid_and_the_projection_leaves_the_divergence_below_1e6",
+            "tests/test_tier13a_universes.py::test_a_reynolds_number_below_zero_is_refused_in_our_universe_and_grows_in_a_bent_one",
         ],
     ),
     Assumption(

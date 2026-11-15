@@ -39,9 +39,15 @@ def _run(key):
 
 
 def test_the_presets_are_registered_and_in_the_tier_13a_channel_list():
-    assert [preset.key for preset in TIER13A_CHANNEL_PRESETS] == list(CASES)
+    assert [preset.key for preset in TIER13A_CHANNEL_PRESETS] == list(CASES) + ["CHANNEL_POISEUILLE_STEP_PAST_BOUND"]
     for key in CASES:
         assert presets.find_preset(key) in TIER13A_CHANNEL_PRESETS
+
+
+def test_the_step_past_the_diffusion_bound_is_refused_naming_its_assumption():
+    with pytest.raises(ValueError, match="A13a.3.4"):  # h^2 / (4 nu) = 0.0078125 s on 8 places, the step 0.01 s
+        scene = presets.load(presets.find_preset("CHANNEL_POISEUILLE_STEP_PAST_BOUND"))
+        scene.step()
 
 
 @pytest.mark.parametrize("key", list(CASES))

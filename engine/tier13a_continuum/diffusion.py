@@ -28,6 +28,11 @@ whole of engine/. Derivation: docs/tier_notes/tier13a.md, "The dye that is not f
 
 import math
 
+from engine.tier0_kinematics_scalar.enforcement import PRECONDITION, enforce
+
+POSITIVE = "positive"  # our universe's diffusivity: D above zero, heat runs forward (A13a.0.2)
+SIGNS = (POSITIVE, "either")  # the rules a universe may bend A13a.0.2 to: "either" admits D below zero too
+
 
 def positions(count, dx):
     """The grid's places, centred on zero: x_i = (i - (count - 1) / 2) dx."""
@@ -35,6 +40,23 @@ def positions(count, dx):
         raise ValueError(f"a grid of two or more places and a spacing above zero, not {count}, {dx}")
     mid = (count - 1) / 2.0
     return [(i - mid) * dx for i in range(count)]
+
+
+def checked_signs(signs):
+    """The signs a diffusivity may take: "positive" in our universe, else "either" (A13a.0.2)."""
+    enforce("A13a.0.2", signs in SIGNS,  # a setting outside the list names no rule
+            f"the signs a diffusivity may take are one of {SIGNS}, not {signs!r}", ValueError)  # fmt: skip
+    return signs
+
+
+def checked_diffusivity(diffusivity, signs=POSITIVE):
+    """D as the universe has A13a.0.2: above zero in ours; nonzero, of either sign, where it is bent. D below zero is
+    the backward heat equation dc/dt = -|D| d2c/dx2, whose mode of wavenumber k grows as exp(|D| k^2 t)."""
+    checked_signs(signs)
+    holds = diffusivity > 0.0 if signs == POSITIVE else diffusivity != 0.0  # A13a.0.2, as the universe has it
+    enforce("A13a.0.2", holds, f"a diffusivity {'above zero' if signs == POSITIVE else 'not zero'}, not {diffusivity}",
+            ValueError, lift=PRECONDITION)  # fmt: skip
+    return diffusivity
 
 
 def gaussian(x, diffusivity, t, mass=1.0):
@@ -46,18 +68,21 @@ def gaussian(x, diffusivity, t, mass=1.0):
     return mass * math.exp(-x * x / variance) / math.sqrt(math.pi * variance)
 
 
-def diffusion_number(diffusivity, dt, dx):
-    """r = D dt / dx^2: the one dimensionless number the two schemes depend on (A13a.0.2)."""
-    if diffusivity <= 0.0 or dt <= 0.0 or dx <= 0.0:  # A13a.0.2
-        raise ValueError(f"a diffusivity, time step and spacing above zero, not {diffusivity}, {dt}, {dx}")
+def diffusion_number(diffusivity, dt, dx, signs=POSITIVE):
+    """r = D dt / dx^2: the one dimensionless number the two schemes depend on (A13a.0.2). Below zero where the
+    universe bends A13a.0.2 to a diffusivity of either sign."""
+    checked_diffusivity(diffusivity, signs)  # A13a.0.2, as the universe has it
+    if dt <= 0.0 or dx <= 0.0:  # A13a.0.1: a step and a spacing above zero
+        raise ValueError(f"a time step and spacing above zero, not {dt}, {dx}")
     return diffusivity * dt / (dx * dx)
 
 
-def largest_stable_time_step(diffusivity, dx):
-    """dt <= dx^2 / (2 D): the explicit scheme's bound, the largest r = 1/2 (A13a.0.3)."""
-    if diffusivity <= 0.0 or dx <= 0.0:  # A13a.0.3
-        raise ValueError(f"a diffusivity and a spacing above zero, not {diffusivity}, {dx}")
-    return dx * dx / (2.0 * diffusivity)
+def largest_stable_time_step(diffusivity, dx, signs=POSITIVE):
+    """dt <= dx^2 / (2 |D|): the explicit scheme's bound, the largest |r| = 1/2 (A13a.0.3)."""
+    checked_diffusivity(diffusivity, signs)  # A13a.0.2, as the universe has it
+    if dx <= 0.0:  # A13a.0.3
+        raise ValueError(f"a spacing above zero, not {dx}")
+    return dx * dx / (2.0 * abs(diffusivity))
 
 
 def _neighbours(c, i):
@@ -67,11 +92,15 @@ def _neighbours(c, i):
     return left, right
 
 
-def explicit_step(c, r):
+def explicit_step(c, r, signs=POSITIVE):
     """One step of the explicit scheme, FTCS, for the grid c at the diffusion number r.
-    Refused past the stability bound, r > 1/2 (A13a.0.3)."""
-    if not 0.0 < r <= 0.5:  # A13a.0.3: dt <= dx^2 / (2 D), that is r <= 1/2
-        raise ValueError(f"the explicit scheme is stable only for 0 < r <= 1/2, not {r}")
+    Refused past the stability bound, r > 1/2 (A13a.0.3). Where the universe bends A13a.0.2 to either sign, r below
+    zero is taken to |r| <= 1/2: the amplification factor 1 - 4 r sin^2(k dx / 2) is then above one for every
+    mode, the step grows the data by at most the factor 3 and the run is the backward heat equation."""
+    checked_signs(signs)
+    holds = 0.0 < r <= 0.5 if signs == POSITIVE else 0.0 < abs(r) <= 0.5  # A13a.0.3, as A13a.0.2 has it
+    enforce("A13a.0.3", holds, f"the explicit scheme is stable only for 0 < {'r' if signs == POSITIVE else '|r|'} <= 1/2, "
+            f"not {r}", ValueError, lift=PRECONDITION)  # fmt: skip
     out = []
     for i in range(len(c)):
         left, right = _neighbours(c, i)
@@ -121,15 +150,16 @@ def _solve_tridiagonal(d, r):
 STEPS = {"explicit": explicit_step, "crank_nicolson": crank_nicolson_step}
 
 
-def run(c, diffusivity, dx, dt, steps, scheme="crank_nicolson"):
+def run(c, diffusivity, dx, dt, steps, scheme="crank_nicolson", signs=POSITIVE):
     """Advance the grid c by steps of dt under the named scheme, the diffusion number fixed
-    from D, dx and dt (A13a.0.2)."""
+    from D, dx and dt (A13a.0.2). `signs` is the universe's A13a.0.2; Crank-Nicolson keeps r above zero
+    (A13a.0.4) in every universe."""
     if scheme not in STEPS:  # A13a.0.5: the schemes named here, no others
         raise ValueError(f"a scheme of {sorted(STEPS)}, not {scheme!r}")
-    r = diffusion_number(diffusivity, dt, dx)
+    r = diffusion_number(diffusivity, dt, dx, signs)
     advance = STEPS[scheme]
     for _ in range(steps):
-        c = advance(c, r)
+        c = advance(c, r, signs) if scheme == "explicit" else advance(c, r)
     return c
 
 

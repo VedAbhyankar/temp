@@ -63,8 +63,11 @@ class FlowField:
 
     kind = "flow"
 
-    def __init__(self, name, flow, n, dt, reynolds, lid, initial, nx=None):
+    def __init__(self, name, flow, n, dt, reynolds, lid, initial, nx=None, projected=True,
+                 tolerance=projection.PROJECTION_TOLERANCE):
         self.name, self.flow, self.n, self.dt = name, flow, n, dt
+        self.tolerance = tolerance  # 1/s: the residual the projection's sweeps stop at (A13a.2.1)
+        self.projected = projected  # the universe's A13a.2.1: the vortex's pressure projection on or off
         self.nx = n if nx is None else nx  # the channel's places along the flow (A13a.3.1); n across it
         self.reynolds, self.lid = reynolds, lid  # the cavity's Re and lid speed in m/s; None for the vortex
         self.h = (TAYLOR_GREEN_BOX if flow == "taylor_green" else 1.0) / n  # m: the spacing of the places
@@ -115,7 +118,7 @@ class FlowField:
         if self.flow == "taylor_green":  # A13a.2.1: the self-advection, then the projection
             star = projection.advect_self(self.state, self.h, dt)
             self.predicted = projection.max_divergence(star, self.h)
-            self.state = projection.project(star, self.h)
+            self.state = projection.project(star, self.h, self.tolerance, projected=self.projected)  # A13a.2.1, as the universe has it
         elif self.flow == "channel":  # A13a.3.1: the inflow, the body force, the outflow's pressure, the projection
             new = channel.step(self.state, dt)
             self.rate = channel.rate(self.state, new, dt)
@@ -173,7 +176,8 @@ def _check_positive(value, role):
 class FlowMixin:
     """The Scene's calls for two-dimensional flows."""
 
-    def add_flow(self, name, kind="taylor_green", n=32, Re=None, lid=None, dt=None, nu=None, diameter=None):
+    def add_flow(self, name, kind="taylor_green", n=32, Re=None, lid=None, dt=None, nu=None, diameter=None,
+                 tolerance=None):
         """A flow `name` of `n` places per side (A13a.2). kind "taylor_green" starts the periodic vortex, stepped
         by its self-advection and the pressure projection; kind "cavity" starts the walled cavity at rest, with
         Reynolds number `Re` and its top wall at `lid` (metres a second, one metre a second unless given). `dt`
@@ -181,10 +185,17 @@ class FlowMixin:
         the explicit bound for the cavity (A13a.1.1, A13a.2.2)."""
         if kind not in KINDS:  # A13a.2: the two flows named here, no others
             raise ValueError(f"a flow of kind {sorted(KINDS)}, not {kind!r} (A13a.2)")
+        if kind != "taylor_green" and not self.rule("A13a.2.1"):  # A13a.2.1: the bend reaches the periodic vortex alone
+            raise ValueError("a universe without the pressure projection holds the periodic vortex alone: the walled "
+                             "flows' pressure is their wall's (A13a.2.1, A13a.2.2)")
+        if kind != "cavity" and self.rule("A13a.2.2") != cavity.POSITIVE:  # A13a.2.2: the sign bend reaches the cavity alone
+            raise ValueError("a universe with a viscosity of either sign holds the cavity alone (A13a.2.2)")
         if not isinstance(n, int) or isinstance(n, bool):
             raise TypeError(f"a number of places per side must be an integer, not {n!r}")
         if kind == "taylor_green":
-            return self._add_vortex(name, n, Re, lid, dt)
+            return self._add_vortex(name, n, Re, lid, dt, tolerance)
+        if tolerance is not None and kind != "taylor_green":  # A13a.2.1: the vortex's Gauss-Seidel residual alone
+            raise ValueError("a residual tolerance sets the periodic vortex's projection alone (A13a.2.1)")
         if kind == "channel":
             return self._add_channel(name, n, Re, lid, dt, nu)
         if kind == "cylinder":
@@ -235,7 +246,7 @@ class FlowMixin:
         flow.diameter = diameter
         return self.add_system(flow)
 
-    def _add_vortex(self, name, n, Re, lid, dt):
+    def _add_vortex(self, name, n, Re, lid, dt, tolerance=None):
         if n < 3:  # A13a.2.1: a periodic grid of three or more places per side
             raise ValueError(f"a periodic grid of three or more places per side, not {n} (A13a.2.1)")
         if Re is not None:  # A13a.2.1: the periodic projection has no viscous term
@@ -249,19 +260,25 @@ class FlowMixin:
         courant = courant_number(TAYLOR_GREEN_PEAK, dt.upper, h)  # A13a.1.1: |u| dt / h at most one
         if courant > 1.0 + CFL_TOLERANCE:
             raise ValueError(f"the upwind step is stable only for |u| dt / h <= 1 (A13a.1.1), not {courant:.6g}")
+        tolerance = projection.PROJECTION_TOLERANCE if tolerance is None else tolerance
+        if not isinstance(tolerance, (int, float)) or isinstance(tolerance, bool) or not tolerance > 0.0:
+            raise ValueError(f"a residual tolerance above zero in 1/s (A13a.2.1), not {tolerance!r}")
         initial = projection.taylor_green(n, h)
-        return self.add_system(FlowField(name, "taylor_green", n, dt, None, None, initial))
+        return self.add_system(FlowField(name, "taylor_green", n, dt, None, None, initial,
+                                         projected=self.rule("A13a.2.1"), tolerance=tolerance))  # A13a.2.1, as the universe has it
 
     def _add_cavity(self, name, n, Re, lid, dt):
         if n < 4:  # A13a.2.2: a cavity of four or more places per side
             raise ValueError(f"a cavity of four or more places per side, not {n} (A13a.2.2)")
-        if not isinstance(Re, (int, float)) or isinstance(Re, bool) or not Re > 0.0:
-            raise ValueError(f"a cavity needs a Reynolds number above zero (A13a.2.2), not {Re!r}")
+        signs = self.rule("A13a.2.2")  # A13a.2.2, as the universe has it: Re above zero, or of either sign
+        if not isinstance(Re, (int, float)) or isinstance(Re, bool):
+            raise ValueError(f"a cavity needs a Reynolds number (A13a.2.2), not {Re!r}")
+        cavity.checked_reynolds(Re, signs)  # A13a.2.2: above zero in ours; nonzero where the sign is bent
         lid = Quantity(1.0, METRE_PER_SECOND) if lid is None else require(lid, METRE_PER_SECOND, "a lid's speed")
         if lid.lower <= 0.0:  # A13a.2.2: the lid moves
             raise ValueError(f"a lid's speed above zero (A13a.2.2), not {lid!r}")
         h, nu = 1.0 / n, lid.value * 1.0 / Re  # m, m^2/s: Re = U L / nu with L = 1 m
-        bound = 1.0 / (2.0 * lid.value / h + 4.0 * nu / (h * h))  # A13a.2.2: the explicit bound
+        bound = 1.0 / (2.0 * lid.value / h + 4.0 * abs(nu) / (h * h))  # A13a.2.2: the explicit bound
         if dt is None:
             dt = Quantity(cavity.stable_time_step(n, lid.value, nu), SECOND)
         dt = _check_positive(require(dt, SECOND, "a flow's time step"), "a flow's time step")
@@ -270,7 +287,7 @@ class FlowMixin:
                 f"the cavity's step is stable only up to 1 / (2 U / h + 4 nu / h^2) = {bound:.6g} s (A13a.2.2), "
                 f"not {dt.value:.6g} s"
             )
-        initial = cavity.start(n, Re, lid.value, 1.0)
+        initial = cavity.start(n, Re, lid.value, 1.0, signs)
         return self.add_system(FlowField(name, "cavity", n, dt, float(Re), lid.value, initial))
 
     def flow_names(self):

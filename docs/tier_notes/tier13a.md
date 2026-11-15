@@ -530,7 +530,7 @@ is the 0.0241.
 
 Code: `engine/tier13a_continuum/channel.py`, assumptions A13a.3.1 to A13a.3.4 in
 `engine/tier13a_continuum/assumptions.py`, tests `tests/test_tier13a_channel.py` and
-`tests/test_tier13a_channel_presets.py`, the Scene kind in `simulation/flow_grid.py`, presets `CHANNEL_POISEUILLE`,
+`tests/test_tier13a_channel_presets.py`, the Scene kind in `simulation/flow_grid.py`, presets [CHANNEL_POISEUILLE](preset:CHANNEL_POISEUILLE),
 `_COARSE` and `_FINE` (`simulation/presets/tier13a_channel.py`), the record `POISEUILLE_HAGEN`
 (`simulation/datasets/poiseuille.py`, no figure held).
 
@@ -595,8 +595,8 @@ and 16 places), and it decays over the transient.
 ## 13a.5: a solid cylinder in the channel, its drag, and Lamb's formula (phase A slice 25)
 
 Code: `engine/tier13a_continuum/cylinder.py`; assumptions `A13a.5.1` to `A13a.5.7`; tests `tests/test_tier13a_cylinder.py`
-and `tests/test_tier13a_cylinder_presets.py` (the preset runs are marked slow); presets `CYLINDER_DRAG`,
-`CYLINDER_DRAG_RE_HALF`, `CYLINDER_DRAG_RE_TWO`, `CYLINDER_DRAG_RE_FIVE`, `CYLINDER_BLOCKAGE_EIGHTH`
+and `tests/test_tier13a_cylinder_presets.py` (the preset runs are marked slow); presets [CYLINDER_DRAG](preset:CYLINDER_DRAG),
+[CYLINDER_DRAG_RE_HALF](preset:CYLINDER_DRAG_RE_HALF), [CYLINDER_DRAG_RE_TWO](preset:CYLINDER_DRAG_RE_TWO), [CYLINDER_DRAG_RE_FIVE](preset:CYLINDER_DRAG_RE_FIVE), [CYLINDER_BLOCKAGE_EIGHTH](preset:CYLINDER_BLOCKAGE_EIGHTH)
 (`simulation/presets/tier13a_cylinder.py`); the Scene's flow kind `cylinder` (`simulation/flow_grid.py`); the sweep's
 record `docs/assets/cylinder_sweep.json` and its figure `docs/assets/cylinder_drag.svg`, built by
 `tools/cylinder_figure.py`. The sub-tier is numbered 13a.5 in the ids because `A13a.4.1` is the strong blast.
@@ -714,3 +714,34 @@ Lamb's unbounded curve drawn dashed and labelled as a reference only.
 Blockage 1/32 and sixteen places per diameter (the case that tests Lamb's formula, about an hour a run). Tritton (1959)'s
 measured C_D (to read, J. Fluid Mech. 6, 547). Faxen's wall correction (to read). The next term of Lamb's expansion (to
 read). The eight-place runs at blockage 1/8 for Re 1 to 5 were not finished in this sprint.
+
+## The 13a families (lab pass, 2026-11-14)
+
+Each topic's family: the base case, the historical apparatus where one is built, a sweep, the breakdown, and the alternate universe where a Scene switch bends its assumption. Built in this pass: the diffusion's coarse grid and its sweep across D ([DYE_SPREADS_COARSE_GRID](preset:DYE_SPREADS_COARSE_GRID), [DYE_SPREADS_TEN_TIMES_D](preset:DYE_SPREADS_TEN_TIMES_D)); the stream's sweep at Courant one half and its breakdown past one ([DYE_IN_A_STREAM_HALF_COURANT](preset:DYE_IN_A_STREAM_HALF_COURANT), [DYE_IN_A_STREAM_COURANT_TWO](preset:DYE_IN_A_STREAM_COURANT_TWO)); the channel's breakdown past the explicit bound ([CHANNEL_POISEUILLE_STEP_PAST_BOUND](preset:CHANNEL_POISEUILLE_STEP_PAST_BOUND)). Not yet built, each with the reason in its explainer: the historical apparatus of Fick and Graham, of Hagen and Poiseuille, of Reynolds (1883), of Ghia, Ghia and Shin's cavity profiles and of Tritton's or Wieselsberger's drag (their records are marked to read); the alternate universes (diffusion run backwards, viscosity that grows with speed, a world without the projection), which need a bendable assumption in 13a; the coupled effect of buoyancy with Tier 12's temperature, which 13a does not couple.
+
+## The 13a families, sprint 2 (lab pass, 2026-11-14)
+
+The cavity family. The base case is [LID_DRIVEN_CAVITY](preset:LID_DRIVEN_CAVITY) with Ghia, Ghia and Shin's Re = 100 record. The sweep in Re: [LID_DRIVEN_CAVITY](preset:LID_DRIVEN_CAVITY) at 100, [LID_DRIVEN_CAVITY_RE_400](preset:LID_DRIVEN_CAVITY_RE_400) at 400 and [LID_DRIVEN_CAVITY_RE_1000](preset:LID_DRIVEN_CAVITY_RE_1000) at 1000. The breakdown is the Re = 1000 run on 24 places: its numerical viscosity exceeds the physical one, and its least u is weaker than at Re 100 on the same grid (−0.14834 against −0.19149). The historical record for Re = 400 is GHIA_1982_RE_400, to read. Not built: the alternate universe of a world without the pressure projection, which needs A13a.2.1 registered as bendable (`engine/tier13a_continuum/assumptions.py`, the check of `projection.project`); it is left for the next sprint and is not in the Scene's bend list.
+
+The cylinder family. The sweep in Re at blockage 1/4 is [CYLINDER_DRAG_RE_HALF](preset:CYLINDER_DRAG_RE_HALF), [CYLINDER_DRAG](preset:CYLINDER_DRAG), [CYLINDER_DRAG_RE_TWO](preset:CYLINDER_DRAG_RE_TWO) and [CYLINDER_DRAG_RE_FIVE](preset:CYLINDER_DRAG_RE_FIVE); the blockage sweep is [CYLINDER_BLOCKAGE_EIGHTH](preset:CYLINDER_BLOCKAGE_EIGHTH). The coupled effect, the street's onset near Re 47, is [CYLINDER_DRAG_RE_FORTY_SEVEN](preset:CYLINDER_DRAG_RE_FORTY_SEVEN): at 16 places across the grid holds no street, the run is not steady at 2 s, and its largest speed is 7.04 m/s against a mean of 0.577 m/s. That is shown as the model's breakdown. Historical record: CYLINDER_DRAG_LOW_RE (Tritton 1959; Wieselsberger 1921), to read. Lamb's formula's model error is not yet sourced: its first omitted term is to read in the printed expansion, and the comparison of the run with Lamb's formula stays as the notes of 13a.5 state it.
+
+The records of the four historical apparatus of this sprint are in `simulation/datasets/tier13a_flows.py` and listed in `docs/sources/TO_READ.md`. Each holds no figure until it is read: GHIA_1982_RE_400, CYLINDER_DRAG_LOW_RE, DIFFUSION_GRAHAM_FICK, PIPE_TRANSITION_REYNOLDS. The preset per record waits for its figures, since a comparison in σ needs a measured value.
+
+The tool. `tools/run_preset.py` reads each flow (its largest speed, divergence, steady flag and rate) and each dye grid (its mass, its peak and the peak's place) by name, and with `--line x=VALUE` or `y=VALUE` a profile along the place nearest that line.
+
+
+## The 13a families, sprint 3 (lab pass, 2026-11-14): the alternate universes, a re-opening of 13a
+
+Re-opening of Tier 13a (its own commit, rule 5 of CLAUDE.md): three assumptions of 13a are made bendable, each a Scene switch registered in `simulation/flow_bends.py` and read on the line of its check, the engine's functions taking the parameter as an argument whose default is our universe's value (`engine/tier13a_continuum/diffusion.py`, `projection.py`, `cavity.py`, through `enforce`). Nothing enforces the old rule silently: each refusal still stands in our universe and names its id.
+
+| Assumption | Our rule | The bend | The check that reads it | The preset |
+|---|---|---|---|---|
+| A13a.0.2 | D above zero | `scene.bend("A13a.0.2", "either")`: D of either sign and nonzero; the explicit scheme alone (A13a.0.3 reads \|r\| at most 1/2; A13a.0.4 keeps r above zero) | `diffusion.checked_diffusivity`, `explicit_step`; `GridFieldMixin.add_field` | [DIFFUSION_RUN_BACKWARDS](preset:DIFFUSION_RUN_BACKWARDS): the largest value is 1.12 × 10¹¹ kg/m³ at 22.5 s, 5.8 × 10⁷ times the start's peak |
+| A13a.2.1 | the projection removes the divergence | `scene.bend("A13a.2.1", False)`: no projection; the periodic vortex alone | `projection.project(projected=)`; `FlowField._tick`; `add_flow` refuses the walled flows | [VORTEX_WITHOUT_THE_PROJECTION](preset:VORTEX_WITHOUT_THE_PROJECTION): ∇·u passes 1 per second at 0.49 s and reads 4.175 per second at 1.47 s, the hand's 2 t per second at first |
+| A13a.2.2 | nu above zero, Re above zero | `scene.bend("A13a.2.2", "either")`: Re of either sign and nonzero; the cavity alone | `cavity.checked_reynolds`, `start`, `stable_time_step` (\|nu\|), `step` (the bound at the fastest face); `_add_cavity` | [CAVITY_OF_NEGATIVE_VISCOSITY](preset:CAVITY_OF_NEGATIVE_VISCOSITY): the fastest face passes the lid's speed at 0.063 s and reads 1.39 m/s at 0.076 s; the seventh step, at 0.0887 s, is refused, since the explicit bound read at the fastest face (`cavity.step`, A13a.2.2) is passed |
+
+A13a.2.1's earlier statement that it "is not bendable" is withdrawn: the bend is the projection switch above, and the closed form for D below zero stays refused (no meaning). One test per switch: `tests/test_tier13a_universes.py`.
+
+The remaining members of the 13a.2 family: [TAYLOR_GREEN_LOOSE_PROJECTION](preset:TAYLOR_GREEN_LOOSE_PROJECTION), the Gauss-Seidel stopping-rule sweep (the vortex's projection stopped at 10⁻⁴ s⁻¹: 40 sweeps for the first step against 288 at 10⁻¹², measured; the factor 0.92533 of the source's own mode, wavenumber 2, gives 28.8 sweeps a decade measured against 29.8 by hand), and [TAYLOR_GREEN_COURANT_TWO](preset:TAYLOR_GREEN_COURANT_TWO), the self-advection's Courant breakdown (a step of 0.4 s, C = 2.037, refused naming A13a.1.1). `add_flow` gains `tolerance=` for the vortex.
+
+Sources read in this pass. Reynolds 1883, Phil. Trans. 174, 935 to 982: read from the JSTOR scan the Cambridge DAMTP page hosts (an OCR text, digits to confirm against a page image); Table I, p. 954, the three glass pipes' diameters 0.0268, 0.01527 and 0.007886 m and the mean log B = 1.64139 (B = 43.79) enter `PIPE_TRANSITION_REYNOLDS` with their printed least counts; the runs' B scatter by about 10 %, and no preset sets a run beside it, since the engine has no transition. Not reached: the royalsocietypublishing.org page returned 403; Fick 1855, Graham 1850 and Poiseuille 1846 were not searched in this pass; Ghia 1982 and Tritton 1959 stay "to read". Lamb's formula's first omitted term was not reached either (Kaplun 1957; Proudman and Pearson 1957 are the places to read); the CYLINDER_DRAG explainer leaves the model error undecided.

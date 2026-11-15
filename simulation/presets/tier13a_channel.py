@@ -29,6 +29,12 @@ def channel_coarse(scene):
     scene.stop_at_time(CHANNEL_STOP)
 
 
+def channel_step_past_bound(scene):
+    scene.add_flow("Channel, 8 places across, step past the bound", kind="channel", n=8, nu=CHANNEL_VISCOSITY,
+                   dt=decimal("0.01", SECOND))  # h^2 / (4 nu) = 0.0078125 s on 8 places: the step is refused (A13a.3.4)
+    scene.stop_at_time(CHANNEL_STOP)
+
+
 def channel_fine(scene):
     scene.add_flow("Channel, 16 places across", kind="channel", n=16, nu=CHANNEL_VISCOSITY)
     scene.stop_at_time(CHANNEL_STOP)
@@ -63,6 +69,16 @@ TIER13A_CHANNEL_PRESETS = [
         "speed, and halving h cuts it by four.",
         channel_fine,
         focus="Channel, 16 places across",
+        view="systems",
+        tier="13a",
+    ),
+    Preset(
+        "CHANNEL_POISEUILLE_STEP_PAST_BOUND",
+        "The channel with a step past the diffusion bound",
+        "The channel on 8 places across with a step of 0.01 s, above the explicit bound h^2 / (4 nu) = 0.0078 s: the Scene "
+        "refuses the step, and the refusal is the run's breakdown.",
+        channel_step_past_bound,
+        focus="Channel, 8 places across, step past the bound",
         view="systems",
         tier="13a",
     ),
