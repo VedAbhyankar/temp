@@ -602,4 +602,6 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      controls that explain themselves, a first minute that teaches), judged side by side with the reference the owner
      names; the rendering stays in `viz/` on PySide6's OpenGL widgets, drawing only what the simulation reports. The
      owner's remark on the rolling window: its consolidation was acceptable so long as what it covered is done; lane E
-     is that coverage.
+     is that coverage. The references, confirmed by the owner the same day: Universe Sandbox, Kerbal Space Program, SpaceEngine;
+     and the finish never at the cost of the rigour and the error bounds: every number on screen is a reading with
+     its range, and what is drawn between steps for smoothness is drawing, with no figure taken from it.

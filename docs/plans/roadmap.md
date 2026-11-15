@@ -112,8 +112,10 @@ follows smoothly. Trails, glow and motion that interpolate between steps, so a s
 A heads-up display that shows the readings that matter and keeps the rest a click away. Controls that respond at
 once and explain themselves. A first minute in which a new reader loads a world and understands it. Lane D carries
 both halves: each sprint after the worst hot spot takes one family of presets and brings its look and feel to the
-bar, judged side by side with the reference. The rendering stays inside `viz/`, with PySide6's own OpenGL widgets,
-and draws only what the simulation reports.
+bar, judged side by side with the reference. The references are Universe Sandbox, Kerbal Space Program and SpaceEngine
+(the owner, 2026-11-15). The finish is built on the rigour and keeps all of it: the rendering stays inside
+`viz/`, with PySide6's own OpenGL widgets, draws only what the simulation reports, and shows every reading with its
+range; a smooth picture between steps is labelled as drawing, and no number on screen comes from it.
 
 The renderings take a builder whenever another lane waits on a review. The five films made so far are reviewed
 against the owner's notes, then flagships 2 and 4 to 12 are made from `renderings.md`, and new ideas are added there
