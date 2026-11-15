@@ -92,230 +92,57 @@ The guides (`docs/guide/index.html`) walk through each tier's hardest parts, bui
 
 ## Layout
 
+Three packages hold the engine in one order (`docs/plans/architecture.md`, "The layout as built"): `mathematics/`
+imports `math` and itself; `physics/` imports `math`, `mathematics/` and itself; `simulation/` imports the standard
+library, both and itself. `viz/` and `tools/` read the simulation. Every module of `mathematics/` and `physics/`
+declares `TIER = (number, "letter")`, the tier that introduced it; `physics/tiers.py` holds the tiers' order.
+
 ```
-physics/kinematics/   mathematics and physics, the math module alone
-    quantity.py      units algebra (length, time) and proven error ranges
-    closed_form.py   the calculator: constant-acceleration motion in closed form
-    particle.py      Particle1D, stepped by forward Euler, its error declared
-    assumptions.py   the engine's assumptions, each with where it is enforced
-physics/kinematics/             vectors, angles, Particle, its calculator, telemetry
-    vector.py        Vector of any number of axes, componentwise ranges, Euclidean length
-    angles.py        pi, degrees, sin and cos with proven ranges, polar and spherical
-    particle.py      Particle: forward Euler axis by axis, its telemetry
-    closed_form.py   the calculator on vectors; relative velocity and position
-    telemetry.py     the registry every tier adds its readings to
-    assumptions.py   A1.1-A1.3 and A1.4-A1.13
-physics/dynamics/            mass, force, F = ma
-    units.py         the kilogram and the newton
-    closed_form.py   a = F (1/m) and the weight m g, with ranges
-    particle.py      Particle: Tier 1's, given a mass, a force accumulator and a = F/m
-    assumptions.py   A2.1 and A2.2-A2.9
-physics/energy/              work, energy and power, read after the steps
-    energy.py        work F · d, kinetic energy ½ m v · v, potential energy, power F · v
-physics/momentum/            momentum, impulse, two point masses colliding
-    momentum.py      p = m v and the impulse F dt
-    collisions.py    elastic and sticking collisions in closed form
-physics/gravitation/         gravitation, the environment, three integrators
-    gravity.py       F = G m₁ m₂ / r², the uniform field derived from it
-    fields.py        the environment: the metric, fields with members, force or potential
-    calculus.py      gradient, divergence and curl by dual numbers
-    integrators.py   the World: bodies stepped together by Euler, symplectic Euler or Verlet
-    sensitivity.py   the World's error carried from its inputs (with slopes.py, enclosure.py)
-physics/rotation/            a rigid body in a plane: shape, angle, spin, torque
-    body.py          RigidBody, turned by torques
-    shapes.py        disc, box and dumbbell, with their moments of inertia
-    turning.py       the pull of fixed masses on each lump of a body
-physics/collision/           where shapes touch, and the impulses that part them
-    broad.py, narrow.py   bounding boxes, then the separating axis test and the manifold
-    impulse.py, solver.py the impulse at a point, and sequential impulses
-    static.py        floors and walls that nothing moves
-    declared.py      the ranges a contact's result carries
-physics/constraints/         constraints, friction, joints and the solve with a memory
-    rows.py          a constraint's row: one direction along which an impulse keeps two velocities
-    constraint.py    the constraint, named; the solve over its rows, warm started
-    contact.py       Tier 7's contact as a constraint: a normal row, a friction row and a memory
-    friction.py      Coulomb's law: a static and a kinetic coefficient, and whether a point slides
-    joints.py        a distance joint, a rope and a revolute joint
-    correction.py    position correction: bodies moved back onto their constraints, the distance declared
-    declared.py      the ranges a solve's result carries, estimated (A8.8)
-    lohner.py        Lohner's QR method: a joint island's error as a box in a turned frame
-    pendulum.py      a pendulum's exact period at any amplitude, with elliptic.py
-physics/oscillation/         springs, damping, driving, chains, the string, the rigid limit
-    spring.py        a spring, a dashpot and drag; system.py and stepping.py join and step the bodies
-    driving.py       a driving force F₀ cos(Ωt + φ), its work booked
-    closed_form.py   the oscillator in closed form, the calculator; linear.py, a run's proven error
-    chain.py         a chain of masses on springs: normal modes, dispersion, impedance
-    string.py        a string on a grid, the first field with a state of its own, stepped by leapfrog
-    rigid_limit.py   the rigid body as the limit of an elastic one, the error proven for a bar
-    elliptic.py      the arithmetic-geometric mean and the exact periods it gives
-    air_drag.py      air drag that grows with the square of the speed
-physics/analytical/         generalized coordinates, the Lagrangian and the Hamiltonian
-    coordinates.py   generalized coordinates, each with a name and a dimension
-    lagrangian.py    a system and its equations of motion from L = T − U, by nested dual numbers
-    linear.py        the mass matrix factored and solved, in either arithmetic
-    catalog.py       named systems: pendulums, a bead on a hoop, a body about a centre
-    hamiltonian.py   the Hamiltonian by the Legendre transform
-    integrators.py   forward Euler, RK4, Störmer–Verlet and the implicit midpoint rule
-    krawczyk.py      Krawczyk's test: exactly one solution in a box
-    bands.py         H's proven band under Störmer–Verlet for a linear oscillator
-    cloud.py         a cloud of states and the area it holds: Liouville's theorem
-    noether.py       a symmetry of L found, and the quantity it keeps promised
-    modes.py         equilibria and normal modes
-    central.py       a pull as r⁻ⁿ, and the eccentricity vector the inverse square keeps
-    chaos.py         twins, the largest Lyapunov exponent and the horizon
-    section.py       Poincaré's sections, each crossing in its window
-    action.py        the action of a path, and its change when the path is wiggled
-    typed.py         a Lagrangian typed as text, read by a parser with no eval
-physics/electromagnetism/charge/            charge, static fields, currents and the Lorentz force
-    units.py         the ampere, the coulomb, the volt, the tesla and the constants
-    coulomb.py       Coulomb's law among charged bodies, gravitation's twin
-    electrostatics.py fixed sources: point charges, shells, dipoles, a uniform field; φ and E = −∇φ
-    magnetic.py      B by the Biot–Savart law, with its vector potential A
-    dipole.py        a magnet, a point dipole, in a magnetic field: U = −m · B, the force and the torque
-    lorentz.py       the Lorentz force q(E + v × B) and the Boris step
-    charged_world.py charged bodies stepped together by Boris through the fields
-    lagrangian.py    the Lorentz force from the charged Lagrangian
-physics/electromagnetism/induction/         induction in the quasi-static limit
-    flux.py          the flux through a ring, and the inductances
-    ring.py          a ring whose current is a state, driven by Faraday's law
-    magnet_and_ring.py a magnet on a ring's axis and the ring that pushes it back
-    motional.py      motional EMF, q v × B on a moving conductor's charges
-    induced_field.py the induced electric field, E = −∂A/∂t
-    field_energy.py  the energy kept in a magnetic field
-    circuit.py       RC, RL, LC and RLC in closed form; network.py, coupled loops by Kirchhoff
-    transformer.py   two coupled coils in their steady state
-    eddy.py          eddy currents in a copper tube as a stack of rings
-    quasi_static.py  the quasi-static ratio: how far fields of the present state can be trusted
-physics/electromagnetism/fields_that_move/  Maxwell's equations on a grid, fields from the past
-    yee.py           Maxwell's equations on a Yee grid of one, two or three axes: E on edges, B on faces
-    dispersion.py    the grid's dispersion, proven; refinement.py, its truncation estimated
-    grid_rounding.py the grid's rounding, bounded through its discrete energy
-    field_momentum.py the field's energy and momentum, Poynting's theorem kept on the grid
-    layer_reflection.py the absorbing layer's reflection, measured
-    retarded.py      the retarded time, Liénard and Wiechert's field, Heaviside's
-    radiation.py     Larmor's power, the dipole's pattern, the size of the radiation reaction left out
-    galilean.py      Maxwell's equations seen by Galileo's rules: the test they fail
-    propagation.py   every force so far, looked back on at its finite speed
-physics/electromagnetism/optics/            light in matter, rays, waves that add
-    complex_numbers.py complex numbers whose parts carry ranges
-    indices.py       the index against wavelength: Sellmeier's and Cauchy's formulas
-    fresnel.py       Snell's law and Fresnel's equations at a flat boundary
-    rays.py          rays traced through flat and round surfaces; paraxial.py, lenses and mirrors
-    graded.py        rays in a graded index: the mirage
-    deviation.py     the turning by a drop or a prism, and its least
-    polarization.py  Jones's vectors and Malus's law
-    layers.py        thin layers: films, coatings, gaps
-    interference.py  Young's slits, gratings, Newton's rings, Michelson's interferometer
-    diffraction.py   slits, edges, round holes and discs by scalar wave theory
-    guides.py        a fibre and a waveguide's cutoff
-    scattering.py    scattering by molecules: why the sky is blue
-physics/thermodynamics/     many bodies read statistically
-    gas.py           hard discs stepped from collision to collision; meeting.py, heap.py, cells.py, walls.py
-    arithmetic.py    proven ranges, and binary64 past the horizon of proof
-    diagnostics.py   temperature and pressure, read from bodies and walls
-    distributions.py the distributions of speeds a gas is tested against
-    equations_of_state.py the ideal gas and hard discs, Z = P V / (N k T)
-    cycles.py        quasi-static processes and the engines' cycles; piston.py, moving_wall.py
-    counting.py      entropy counted, the second law as a tendency, the arrow of time
-    van_der_waals.py van der Waals's equation, its critical point, liquid and vapour
-    brownian.py      Brownian motion and the count of atoms; einstein.py, Einstein's relation
-    transport.py     viscosity, heat conduction and diffusion in a dilute gas
-    ising.py         the Ising model; ising_exact.py, its exact results; montecarlo.py, their statistics
-physics/continuum/         a field on a grid
-    diffusion.py     13a.0: diffusion on one axis, explicit (FTCS) and Crank–Nicolson
-    advection.py     13a.1: advection by a uniform current, upwind in flux form, on a periodic grid
-    projection.py    13a.2: the pressure projection on a periodic square grid
-    cavity.py        13a.2.2: the lid-driven cavity on a staggered grid
-physics/relativity/special/        special relativity
-    lorentz.py       the Lorentz transformation: γ, proper velocity, rapidity, velocities composed, Doppler
-    spacetime.py     events and 4-vectors, measured by the Minkowski product
-    light_clock.py   a light clock, its mirrors across, along or at any angle to its motion
-    dynamics.py      a body at any speed below light's, and a flash of light
-    collisions.py    collisions and emissions that keep the 4-momentum, and the rest mass they leave
-    closed_form.py   the exact motion under a constant force
-    limits.py        Newton's mechanics as the slow limit, its model error in closed form
-    gravity.py       Newton's pull aimed at the source's retarded place
-physics/quantum/waves/   waves of matter
-    grid.py          a grid with walls, its Laplacian and the Thomas solve
-    schrodinger.py   the Crank–Nicolson step, its norm checked against its rounding budget
-    observables.py   the norm, the mean place, the spread and the overlap on the grid
-    diffraction.py   de Broglie's wavelength, its relativistic bound, and the orders of a row
-    double_slit.py   the two-slit pattern at de Broglie's wavelength
-physics/quantum/atom/              the atom
-    radial.py        the radial equation for l = 0 by Numerov's method and shooting, the levels and <r>
-    balmer.py        the Balmer lines with the reduced mass, in vacuum and in air
-physics/quantum/spin/              spin and entanglement
-    spinor.py        a spin one half as a two-component state
-    pauli.py         the Pauli matrices and a spin's component along a direction
-    measurement.py   a measurement along an axis, its Born probabilities and a seeded draw
-    two_spin.py      two spins, the singlet, the joint draw and the CHSH sum
-    local.py         Bell's local hidden-variable model
-    beam.py          a beam of spins through a magnet
-physics/quantum/statistics/        quantum statistics
-    photons.py       the cavity's modes, Rayleigh–Jeans, Planck's law, its peak and a T^4
-    fermions.py      a Fermi gas: its energy, its degenerate pressure, relativistic and not
-    lane_emden.py    Lane's equation for a polytrope, and Chandrasekhar's limit
-physics/quantum/nuclei/            nuclei
-    binding.py       binding energies from atomic mass excesses
-    semf.py          the semi-empirical mass formula and its fit
-    alpha.py         Gamow's tunnelling and the Geiger-Nuttall law
-physics/relativity/general/ clocks in gravity
-    metric.py        the weak-field metric and the Newtonian potential, its next order
-    clocks.py        a clock's rate at rest, the first-order shift with its proven remainder, proper time along a path
-    schwarzschild.py the exact static clock outside a mass
-physics/relativity/general/         geodesics of the Schwarzschild metric
-    orbit.py         the orbit equation in u = 1/r and its RK4 step
-    perihelion.py    a run's perihelia, the advance per orbit and per century, the closed form
-    radii.py         the effective potential, the circular orbits and the innermost stable one
-    plunge.py        a fall inside the innermost stable orbit, in proper and coordinate time
-physics/relativity/general/             light in the Sun's field
-    deflection.py    the null orbit's deflection, Soldner's half, the series, γ from a deflection
-    shapiro.py       the Shapiro delay along the null geodesic, its closed form and the metric's γ
-physics/relativity/general/             gravitational waves
-    inspiral.py      Peters and Mathews' period derivative, the masses from the timing, the periastron shift
-    chirp.py         a chirp's frequency, its rate, the chirp mass and the time to coalescence
-physics/quantum/relativistic/      relativistic waves
-    klein_gordon.py  the Klein-Gordon equation by leapfrog, its dispersion and the lattice group velocity
-    dirac.py         Dirac's equation in one dimension, a packet's zitterbewegung
-    klein.py         a Dirac packet at a potential step, Klein's reflection
-physics/quantum/fine_structure/    hydrogen's fine structure
-    dirac.py         Dirac's levels of hydrogen and their expansion to order alpha^4
-    fine_structure.py the n = 2 doublet with the reduced mass, the anomaly's part, the Lamb residual
-physics/fields/            a scalar field on a lattice
-    casimir.py       the lattice's modes, the vacuum energy, its Euler-Maclaurin split, the Casimir energy and force
-physics/fields/qed/               QED as calculators
-    anomaly.py       the electron's anomaly as a series in alpha/pi, each order with its model error
-    klein_nishina.py Compton scattering's cross section and its Thomson limit
-physics/fields/lattice/           lattice Monte Carlo
-    criticality.py   Binder's cumulant, its crossing, and beta/nu from the lattice sizes
-physics/fields/standard_model/    the standard model as calculators
-    fermions.py      the fermions' couplings to the Z
-    widths.py        the Z's partial widths at tree level with the QCD factor, the neutrino count
-    wmass.py         the W's mass at tree level and the loop correction the measured mass implies
-physics/cosmology/expansion/         the expansion's history
-    friedmann.py     H(z), the distances and the distance modulus of flat and curved models
-    expansion.py     the scale factor's history and the age
-    fit.py           Omega_m fitted to the supernovae by chi-squared
-physics/stars/              stars
-    structure.py     Lane and Emden's polytropes, the central pressure and temperature
-    eddington.py     Eddington's limiting luminosity
-    saha.py          Saha's ionisation and Boltzmann's excitation, the Balmer lines' peak
-simulation/       the scene, its readings and its presets; the standard library and the engine
-    scene.py         bodies on one clock, in 1, 2 or 3 axes; watches, events, proven windows
-    contacts.py      Tier 7's pipeline in a scene: restitution, pairs, the contact log
-    readings.py      plain-data readings, relative motion, CSV export, step-size comparison
-    inputs.py        typed text as quantities
-    data.py          measured data with its source and uncertainty (datasets/ holds the figures)
-    presets/         a module per tier, every scene with an explainer (tools/run_preset.py --list)
-    assumptions.py   the simulation's assumptions
-viz/              the sandbox and the lessons (PySide6); reads the simulation and imports nothing from the engine
-tools/            run a preset, draw the sandbox, build the guides, check the style (tools/README.md)
-tests/            a module per concern, scenario-named
-docs/tier_notes/  a lesson per tier
-docs/walkthrough/ each tier walked through in the sandbox
-docs/guide/       the correctness guide, built from template.html by tools/build_guide.py
-docs/book/        the book: chapters written in docs/book/src/, built by tools/build_book.py
+physics/assumptions/                         every tier, one registry module each: 40 modules
+physics/kinematics/                          Tier 0, 1: 11 modules
+mathematics/                                 Tiers 0 to 18a, by module (quantities, vectors, series, duals): 45 modules
+physics/dynamics/                            Tier 2: 4 modules
+physics/energy/                              Tier 3: 2 modules
+physics/momentum/                            Tier 4: 4 modules
+physics/gravitation/                         Tier 5: 7 modules
+physics/rotation/                            Tier 6: 9 modules
+physics/collision/                           Tier 7: 8 modules
+physics/constraints/                         Tier 8: 10 modules
+physics/oscillation/                         Tier 9: 11 modules
+physics/analytical/                          Tier 10: 18 modules
+physics/electromagnetism/charge/             Tier 11a: 9 modules
+physics/electromagnetism/induction/          Tier 11b: 11 modules
+physics/electromagnetism/fields_that_move/   Tier 11c: 11 modules
+physics/electromagnetism/optics/             Tier 11d: 12 modules
+physics/thermodynamics/                      Tier 12: 20 modules
+physics/continuum/                           Tier 13a: 7 modules
+physics/relativity/special/                  Tier 13b: 7 modules
+physics/quantum/waves/                       Tier 14a: 7 modules
+physics/quantum/atom/                        Tier 14b: 11 modules
+physics/quantum/spin/                        Tier 14c: 7 modules
+physics/quantum/statistics/                  Tier 14d: 6 modules
+physics/quantum/nuclei/                      Tier 14e: 5 modules
+physics/relativity/general/                  Tier 15a, 15b, 15c, 15d: 13 modules
+physics/quantum/relativistic/                Tier 16a: 3 modules
+physics/quantum/fine_structure/              Tier 16b: 3 modules
+physics/quantum/thomas/                      Tier 16c: 4 modules
+physics/fields/                              Tier 17a: 4 modules
+physics/fields/qed/                          Tier 17b: 6 modules
+physics/fields/monte_carlo/                  Tier 17c: 3 modules
+physics/fields/lattice/                      Tier 17c: 2 modules
+physics/fields/standard_model/               Tier 17d: 8 modules
+physics/cosmology/expansion/                 Tier 18a: 4 modules
+physics/cosmology/nucleosynthesis/           Tier 18b: 1 modules
+physics/cosmology/recombination/             Tier 18c: 2 modules
+physics/cosmology/growth/                    Tier 18d: 2 modules
+physics/stars/                               Tier 19: 5 modules
+simulation/world.py                          the World, bodies stepped together under one law
+physics/gravitation/laws.py                  the law the World steps under
+physics/assumptions/tierN.py                 each tier's assumptions registry
+physics/tiers.py                             the tiers' ordered labels
 ```
+
+`tools/split_layout.py --table` prints every old path with its new one.
 
 ## Running it
 

@@ -103,7 +103,7 @@ def renamed(value):
     from split_layout import rewrite_text
 
     if isinstance(value, str):
-        return rewrite_text(value)
+        return rewrite_text(value) if "engine" in value else value
     if isinstance(value, dict):
         return {k: renamed(v) for k, v in value.items()}
     if isinstance(value, list):

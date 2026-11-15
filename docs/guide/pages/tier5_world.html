@@ -35,7 +35,8 @@
 >>> from mathematics.vector import Vector2
 >>> from physics.dynamics.particle import Particle
 >>> from mathematics.units_dynamics import KILOGRAM
->>> from physics.gravitation import gravity, integrators, sensitivity
+>>> from physics.gravitation import gravity, laws as integrators
+>>> from mathematics import sensitivity
 >>> from physics.gravitation.units import G
 >>> mass, r, origin = decimal("1e12", KILOGRAM), decimal("10", METRE), Vector2(0.0 * METRE, 0.0 * METRE)
 >>> speed, period = gravity.circular_speed(mass, r), gravity.period(mass, r)

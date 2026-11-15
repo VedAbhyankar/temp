@@ -455,7 +455,12 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
 <span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; from physics.electromagnetism.charge import lorentz</span>
-<span class="in">&gt;&gt;&gt; from physics.electromagnetism.charge.units import ELEMENTARY_CHARGE, PROTON_MASS, TESLA, VOLT_PER_METRE</span>
+<span class="in">&gt;&gt;&gt; from physics.electromagnetism.charge.units import (
+    ELEMENTARY_CHARGE,
+    PROTON_MASS,
+    TESLA,
+    VOLT_PER_METRE,
+)</span>
 <span class="in">&gt;&gt;&gt; q, m, B = ELEMENTARY_CHARGE, PROTON_MASS, decimal("1", TESLA)</span>
 <span class="in">&gt;&gt;&gt; omega = q * B / m</span>
 <span class="in">&gt;&gt;&gt; omega</span>

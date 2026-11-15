@@ -1382,7 +1382,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; fall - twin</span>
 <span class="out">Quantity(0.0, m/s^2, radius=3.552713678800501e-15)</span></code></pre></div></div>
   <p>Why it matters: a ball dropped from 20 m and a ball thrown up at 20 m/s from the ground fall at the same rate, so the gap between them closes at a steady 20 m/s and they meet after exactly 1 s. The calculator finds a meeting from the difference of the two motions, ½(<var>a</var><sub>1</sub> − <var>a</var><sub>2</sub>)<var>t</var>² + (<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>)<var>t</var> + (<var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>) = 0. Were the two accelerations separate quantities with the range of −9.8, their difference would be |x| ≤ 3.6e-15 m/s^2: not surely zero, so the calculator could not tell a line from a parabola, and it refuses to guess. With one quantity the difference is exactly zero, the equation is a line, and the meeting is at 1 s.</p>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from physics.kinematics import closed_form</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from physics.kinematics import line_closed_form as closed_form</span>
 <span class="in">&gt;&gt;&gt; closed_form.meeting_times(20.0 * METRE, 0.0 * METRE_PER_SECOND, fall, 0.0 * METRE, 20.0 * METRE_PER_SECOND, twin)</span>
 <span class="out err">IndeterminateError: the acceleration Quantity(0.0, m/s^2, radius=3.552713678800501e-15) may be zero: line or parabola, the calculator cannot tell (A0.11): the ranges cannot decide whether it holds (A0.11)</span>
 <span class="in">&gt;&gt;&gt; closed_form.meeting_times(20.0 * METRE, 0.0 * METRE_PER_SECOND, fall, 0.0 * METRE, 20.0 * METRE_PER_SECOND, fall)</span>
@@ -1503,7 +1503,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>Euler's position leaves out ½<var>a</var>·<var>dt</var>², exactly, and its velocity is exact. So the particle adds ½|<var>a</var>|·<var>dt</var>² to the position's range each step, with <code>widened_by</code>, and nothing to the velocity's. After <var>n</var> steps, at <var>t</var> = <var>n</var>·<var>dt</var>, the missed terms add up to</p>
   <p class="formula"><var>x</var><sub><var>n</var></sub> = <var>x</var><sub>0</sub> + <var>v</var><sub>0</sub><var>t</var> + ½<var>a</var><var>t</var>² − ½<var>a</var>·<var>t</var>·<var>dt</var></p>
   <p>The true error is ½|<var>a</var>|·<var>t</var>·<var>dt</var>, and the declared radius is <var>n</var> × ½|<var>a</var>|·<var>dt</var>² = ½|<var>a</var>|·<var>t</var>·<var>dt</var>, the same. Under constant acceleration the bound is the error itself, plus rounding. Euler lags a body that is speeding up and leads one that is slowing down. The error is proportional to <var>dt</var>: halving the step halves it, as a first-order method must (MIT 18.03, Mattuck, Lecture 2).</p>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from physics.kinematics import Particle1D</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from physics.kinematics.line_particle import Particle1D</span>
 <span class="in">&gt;&gt;&gt; two = decimal("2", METRE_PER_SECOND_SQUARED)</span>
 <span class="in">&gt;&gt;&gt; car = Particle1D(x=0.0 * METRE, v=0.0 * METRE_PER_SECOND, a=two)</span>
 <span class="in">&gt;&gt;&gt; for _ in range(10_000): car.step(0.001 * SECOND)</span>

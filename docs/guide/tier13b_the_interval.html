@@ -445,7 +445,8 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
 <span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; from mathematics.units_dynamics import KILOGRAM</span>
-<span class="in">&gt;&gt;&gt; from physics.relativity.special import closed_form, collisions, dynamics, limits, lorentz, spacetime</span>
+<span class="in">&gt;&gt;&gt; from physics.relativity.special import closed_form, collisions, dynamics, limits, lorentz
+<span class="in">&gt;&gt;&gt; from mathematics import spacetime</span>
 <span class="in">&gt;&gt;&gt; C = spacetime.C</span>
 <span class="in">&gt;&gt;&gt; MS = METRE_PER_SECOND</span>
 <span class="in">&gt;&gt;&gt; def along(f): return Vector2(decimal(f, DIMENSIONLESS) * C, 0.0 * MS)</span>

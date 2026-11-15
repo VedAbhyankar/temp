@@ -436,7 +436,8 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; from physics.dynamics.particle import Particle</span>
 <span class="in">&gt;&gt;&gt; from mathematics.units_dynamics import KILOGRAM</span>
-<span class="in">&gt;&gt;&gt; from physics.gravitation import gravity, integrators, sensitivity</span>
+<span class="in">&gt;&gt;&gt; from physics.gravitation import gravity, laws as integrators
+<span class="in">&gt;&gt;&gt; from mathematics import sensitivity</span>
 <span class="in">&gt;&gt;&gt; from physics.gravitation.units import G</span>
 <span class="in">&gt;&gt;&gt; mass, r, origin = decimal("1e12", KILOGRAM), decimal("10", METRE), Vector2(0.0 * METRE, 0.0 * METRE)</span>
 <span class="in">&gt;&gt;&gt; speed, period = gravity.circular_speed(mass, r), gravity.period(mass, r)</span>

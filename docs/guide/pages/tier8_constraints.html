@@ -80,7 +80,7 @@
   <p>Energy gives a pendulum's swing, θ′² = (2 <var>g</var> / <var>L</var>)(cos θ − cos θ₀), and the period <var>T</var> = 4 √(<var>L</var> / <var>g</var>) <var>K</var>(<var>k</var>), <var>k</var> = sin(θ₀ / 2). Gauss found <var>K</var>(<var>k</var>) = π / (2 <var>M</var>(1, √(1 − <var>k</var>²))), <var>M</var> the arithmetic-geometric mean, whose two sequences bracket it from both sides and close quadratically: so <var>T</var> = 2π √(<var>L</var> / <var>g</var>) / <var>M</var>(1, cos(θ₀ / 2)) <a class="aid" href="correctness.html#assumption-A8.11">A8.11</a>.</p>
   {{code:mathematics/elliptic.py:arithmetic_geometric_mean}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from physics.kinematics import angles
+>>> from mathematics import angles
 >>> from physics.constraints.pendulum import simple_period, small_angle_error, small_angle_period
 >>> L, g = decimal("1", METRE), decimal("9.82022", METRE_PER_SECOND_SQUARED)
 >>> simple_period(L, g, angles.degrees(decimal("90", DIMENSIONLESS)))

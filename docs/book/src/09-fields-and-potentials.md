@@ -53,7 +53,8 @@ and the ε part of the product is the product rule. A function f extended to dua
 >>> from mathematics.quantity import decimal, METRE
 >>> from mathematics.vector import Vector2, Vector3
 >>> from mathematics.units_dynamics import KILOGRAM
->>> from physics.gravitation import calculus, gravity
+>>> from mathematics import calculus
+>>> from physics.gravitation import gravity
 >>> from physics.gravitation.units import G
 >>> M = decimal("1e12", KILOGRAM)
 >>> phi = lambda x: -(G * M) / calculus.sqrt(x.dot(x))

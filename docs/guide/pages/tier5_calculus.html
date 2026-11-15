@@ -82,7 +82,7 @@
   <p>Newton's potential of a 10¹² kg mass, φ = −G<var>M</var>/<var>r</var>, at (3, 4) m, 5 m away:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> from mathematics.units_dynamics import KILOGRAM
->>> from physics.gravitation import calculus
+>>> from mathematics import calculus
 >>> from physics.gravitation.units import G
 >>> M = decimal("1e12", KILOGRAM)
 >>> def phi(place): return -(G * M) / calculus.sqrt(place.dot(place))

@@ -504,17 +504,17 @@ EXPORTS = {("engine.tier0_kinematics_scalar", "Particle1D"): "engine.tier0_kinem
 PACKAGES = {old_dotted(old) for old in LAYOUT if old.endswith("/__init__.py")}
 
 
-def statement(module, names, indent=""):
+def statement(module, names, indent="", wrap=True):
     """`from module import names` as one statement; names are (name, alias or None)."""
     items = [n if a is None or a == n else f"{n} as {a}" for n, a in names]
     line = f"{indent}from {module} import {', '.join(items)}"
-    if len(line) <= 100:
+    if len(line) <= 100 or not wrap:
         return line
     body = "".join(f"{indent}    {item},\n" for item in items)
     return f"{indent}from {module} import (\n{body}{indent})"
 
 
-def rewrite_from(module, names, indent=""):
+def rewrite_from(module, names, indent="", wrap=True):
     """The statements that replace `from module import names`, and the aliases of the split module
     whose `World` attribute must move: ([statement], {alias})."""
     if module == "engine":
@@ -536,15 +536,15 @@ def rewrite_from(module, names, indent=""):
             groups.setdefault(parent, []).append((last, shown))
             if sub == SPLIT_MODULE:
                 aliases.add(alias or name)
-        return [statement(parent, items, indent) for parent, items in groups.items()], aliases
+        return [statement(parent, items, indent, wrap) for parent, items in groups.items()], aliases
     if module == SPLIT_MODULE:
         world = [(n, a) for n, a in names if n in WORLD_NAMES]
         rest = [(n, a) for n, a in names if n not in WORLD_NAMES]
         out = []
         if rest:
-            out.append(statement(OLD2NEW[module], rest, indent))
+            out.append(statement(OLD2NEW[module], rest, indent, wrap))
         if world:
-            out.append(statement(new_dotted(WORLD_NEW), world, indent))
+            out.append(statement(new_dotted(WORLD_NEW), world, indent, wrap))
         return out, aliases
     if module not in OLD2NEW:
         raise SystemExit(f"from {module} import ...: {module} is not in the layout")
@@ -627,7 +627,10 @@ PATH_RE = re.compile(r"(?<![\w/.])engine/tier\d+[a-z]?_\w+/(?:\w+\.py|__init__\.
 SPLIT_PATH_RE = re.compile(re.escape(SPLIT_OLD) + r"(::World|\.World)?")
 DIR_RE = re.compile(r"(?<![\w/.])engine/(tier\d+[a-z]?_\w+)(/?)")
 DOT_RE = re.compile(r"(?<![\w.])engine\.(tier\d+[a-z]?_\w+)(?:\.(\w+))?")
-IMPORT_LINE_RE = re.compile(r"^(?P<indent>[ \t]*)from (?P<module>engine(?:\.\w+)+) import (?P<names>\w+(?: as \w+)?(?:, *\w+(?: as \w+)?)*)(?P<tail>[ \t]*(?:#.*)?)$", re.M)
+IMPORT_LINE_RE = re.compile(
+    r"(?<![\w.])from (?P<module>engine(?:\.\w+)+) import "
+    r"(?P<names>\w+(?: as \w+)?(?:, *\w+(?: as \w+)?)*)"
+)  # a quoted import statement, on its own line or after a prompt (">>> ", "&gt;&gt;&gt; ")
 DIR_NEW = {}
 for _old, _new in LAYOUT.items():
     if _old.endswith("/__init__.py"):
@@ -637,11 +640,12 @@ for _old, _new in LAYOUT.items():
 def rewrite_text(text):
     def import_line(found):
         names = [tuple(part.strip().split(" as ")) if " as " in part else (part.strip(), None) for part in found["names"].split(",")]
+        prefix = text[text.rfind("\n", 0, found.start()) + 1 : found.start()]  # the indent, or a prompt
         try:
-            fresh, _ = rewrite_from(found["module"], names, found["indent"])
+            fresh, _ = rewrite_from(found["module"], names, "", wrap=False)
         except SystemExit:
             return found.group(0)
-        return "\n".join(fresh) + found["tail"]
+        return ("\n" + prefix).join(fresh)
 
     text = IMPORT_LINE_RE.sub(import_line, text)
 

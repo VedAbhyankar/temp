@@ -667,7 +667,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="32">    low = <span class="t-b">min</span>(a.lower, b.lower)</span>
 <span class="ln" data-n="33">    high = <span class="t-b">max</span>(a.upper, b.upper)</span>
 <span class="ln" data-n="34">    <span class="t-k">return</span> between(Quantity(low, a.dimension), Quantity(high, a.dimension))</span></code></pre></div></figure>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from physics.kinematics import angles</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics import angles</span>
 <span class="in">&gt;&gt;&gt; from physics.constraints.pendulum import simple_period, small_angle_error, small_angle_period</span>
 <span class="in">&gt;&gt;&gt; L, g = decimal("1", METRE), decimal("9.82022", METRE_PER_SECOND_SQUARED)</span>
 <span class="in">&gt;&gt;&gt; simple_period(L, g, angles.degrees(decimal("90", DIMENSIONLESS)))</span>

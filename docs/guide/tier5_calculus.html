@@ -539,7 +539,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="236">    <span class="t-k">return</span> Vector(*(partial(f, x, axis) <span class="t-k">for</span> axis <span class="t-k">in</span> <span class="t-b">range</span>(x.axes)))</span></code></pre></div></figure>
   <p>Newton's potential of a 10¹² kg mass, φ = −G<var>M</var>/<var>r</var>, at (3, 4) m, 5 m away:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.units_dynamics import KILOGRAM</span>
-<span class="in">&gt;&gt;&gt; from physics.gravitation import calculus</span>
+<span class="in">&gt;&gt;&gt; from mathematics import calculus</span>
 <span class="in">&gt;&gt;&gt; from physics.gravitation.units import G</span>
 <span class="in">&gt;&gt;&gt; M = decimal("1e12", KILOGRAM)</span>
 <span class="in">&gt;&gt;&gt; def phi(place): return -(G * M) / calculus.sqrt(place.dot(place))</span>

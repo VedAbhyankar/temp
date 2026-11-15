@@ -16,14 +16,19 @@ project's own rules and wins where a general guide differs; folders keep only no
 
 ## Non-negotiable rules
 
-1. No `numpy`, `scipy`, or any third-party vector/matrix/physics library in `engine/`.
-   `math` stdlib only. Visualization (`viz/`) is a separate package that only reads
-   engine state — never computes physics, never gets imported by `engine/`.
+1. Three packages hold the engine, in one order: `mathematics/` imports `math` and itself;
+   `physics/` imports `math`, `mathematics/` and itself; `simulation/` imports the standard
+   library, `mathematics/`, `physics/` and itself. `viz/` and `tools/` read `simulation/` and
+   the standard library (and PySide6, in `viz/`). The reference engine stays in the standard
+   library: no `numpy`, `scipy` or other third-party numerics in it; the numeric backend of
+   Phase R stage 2 may use numpy, behind the same functions. `viz/` only reads state, never
+   computes physics, never gets imported by the engines. `tests/test_architecture.py` checks it.
 2. No abstraction before its triggering failure, with ONE stated exception: `Vector`
    is dimension-parametric from Tier 1 onward (2D/3D is a config choice, not a later
    refactor) — this is Rule 8 in the spec, an explicit foundational assumption, not
    premature engineering. Every other class/concept waits for a failing test.
-3. One physics concept per tier. A tier's module never imports a module from a later
+3. One physics concept per tier. Every module of `mathematics/` and `physics/` declares
+   `TIER = (n, "letter")`, the tier that introduced it, and never imports a module of a later
    tier. Check this before writing code for tier N.
 4. Every tier starts with a failing test, written in the *current* tier's vocabulary,
    that encodes the tier's "trigger to leave" scenario from the spec. Only then write
@@ -50,13 +55,14 @@ project's own rules and wins where a general guide differs; folders keep only no
 ## Repo layout
 
 ```
-engine/
-  tier0_kinematics_scalar/
-  tier1_vectors/
-  tier2_dynamics/
-  ... (one package per tier, see spec for full list through tier13_stretch/)
-tests/
-  <mirrors engine/, one test module per tier, scenario-named>
+mathematics/          what is true of numbers, vectors and functions, whatever they measure
+physics/              the laws by subject: kinematics, dynamics, energy, momentum, gravitation, rotation,
+                      collision, constraints, oscillation, analytical, electromagnetism/{charge,induction,
+                      fields_that_move,optics}, thermodynamics, continuum, relativity/{special,general},
+                      quantum/..., fields/..., cosmology/..., stars; assumptions/ (one registry a tier);
+                      tiers.py (the tiers' order)
+simulation/           the Scene, the World (world.py), readings, presets, data, the language
+tests/                mirrors the tiers, one test module per tier, scenario-named
 viz/
 docs/
   tier_notes/<tierN>.md

@@ -34,7 +34,8 @@
 >>> from mathematics.quantity import *
 >>> from mathematics.vector import Vector2
 >>> from mathematics.units_dynamics import KILOGRAM
->>> from physics.relativity.special import closed_form, collisions, dynamics, limits, lorentz, spacetime
+>>> from physics.relativity.special import closed_form, collisions, dynamics, limits, lorentz
+>>> from mathematics import spacetime
 >>> C = spacetime.C
 >>> MS = METRE_PER_SECOND
 >>> def along(f): return Vector2(decimal(f, DIMENSIONLESS) * C, 0.0 * MS)
