@@ -10,7 +10,7 @@ played as `viz.clock.Clock._tick` plays them: with speed None, STEPS_PER_FRAME s
 `refresh`; with --speed S, the steps one nominal 16 ms frame asks for, S * 0.016 / dt (so the
 count does not depend on the machine's speed). Per frame: the time in `scene.step` (summed over
 the frame's steps), the time in `refresh`, and the frame's total, by `time.perf_counter`. A scene
-that reaches its stop is reset and played on (the row says so). Then the 25 slowest presets are
+that reaches its stop is reset and played on (the row's last column is 1). Then the 25 slowest presets are
 run again under cProfile for 10 frames, and the 15 functions of most cumulative time (and most
 own time) are written to profiles/KEY.txt.
 
