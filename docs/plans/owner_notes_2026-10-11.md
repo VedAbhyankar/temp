@@ -571,3 +571,19 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      reader reads, so the gains come from caching what has not changed, computing fields only when their sources
      move, drawing once into an image, refreshing slow panels less often, and plain floats for what is drawn only.
      Target: 60 frames a second. The fixes start on the split's layout, after it merges.
+
+138. The owner, 2026-11-15: documentation is tight, technical, transparent, maintainable and readable; the book, the
+     lessons and everything that teaches are rich and rigorous, the book in a university book writer's voice in the
+     manner of Griffiths, taken seriously by every guideline, note and criticism given so far, and the presets and
+     lessons the same. Diagrams fall short: wherever an object, an elaborate example or an equation appears, a
+     figure shows it (free-body diagrams, graphs); the thermodynamics figures are misaligned; quantum mechanics has
+     none. The owner asked whether the slow rolling-window reviewer (item 100) still runs. The coordinator's answer
+     and rulings (item 94): it does not; the sunset of 2026-11-14 folded the rear's window into the tier pass, which
+     visits Tiers 0 to 12 last, so they would go unreviewed for months; the window returns as lane E, one Opus
+     sprint at a time walking Tier 0 upward against the three ledgers (the book's, the lab's, the rigour gate), its
+     findings filed as work orders for lane A and its small fixes made in place. Figures become lane F: a figure
+     library built once (item 32, ledger L18: arrows, labels, axes, scale bars, angle arcs, free-body diagrams,
+     graphs, apparatus, energy levels, cycles, wave functions), an audit of every passage with an object, example or
+     equation and no figure (the measure: passages needing a figure, and how many have one), then the figures drawn
+     from runs, quantum mechanics and thermodynamics first. The book's voice rule is rewritten after Griffiths
+     (`docs/book/STYLE.md`); its ledger and the lab's carry the new notes; the guides name the two registers.
