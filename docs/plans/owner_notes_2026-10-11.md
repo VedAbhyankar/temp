@@ -587,3 +587,10 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      equation and no figure (the measure: passages needing a figure, and how many have one), then the figures drawn
      from runs, quantum mechanics and thermodynamics first. The book's voice rule is rewritten after Griffiths
      (`docs/book/STYLE.md`); its ledger and the lab's carry the new notes; the guides name the two registers.
+
+139. The owner, 2026-11-15: the book is to be wholly self-contained and as rigorous as possible, accessible to anyone
+     who wants to build the universe from scratch, with everything explained: the world book, at full depth and with full clarity and readability; heavy but not dense, vast but not opaque. And the roadmap was a catalogue
+     of bullets, with more effort in listing than in describing. The coordinator's rulings (item 94): the book's
+     purpose opens `docs/book/STYLE.md` ("What the book is") and its ledger carries it as N5; the roadmap is
+     rewritten as prose that describes what is being built, where it stands and how the work proceeds, the lists
+     it rests on left in the ledgers, the backlog and HANDOVER.

@@ -11,6 +11,16 @@ Sciences* (SIAM, 1998); for figures, Edward Tufte's *The Visual Display of Quant
 project's word style (`docs/guides/project-style.md`, after `docs/reference/universebuilder_word_style.md`) holds throughout. The
 book's architecture is `docs/book/OUTLINE.md`, its throughline.
 
+## What the book is
+
+The book is the world, built from nothing and told in full (owner, 2026-11-15, note 139). A reader who wants to build
+the universe from scratch, with no physics or mathematics beyond school arithmetic assumed, finds everything here: every
+term defined where it is first needed, every piece of mathematics introduced where the argument needs it and proved
+there, every experiment told with its apparatus and numbers before its law, every number with how it was measured. It
+is self-contained: nothing is sent elsewhere to be learnt. It is as rigorous as the subject allows, at full
+depth; it stays clear and readable by explaining more where the matter is hard. Heavy but not dense, vast
+but not opaque: long where the matter is long, each paragraph carrying one step, each step shown.
+
 ## Voice
 
 The model is David Griffiths (*Introduction to Electrodynamics*, *Introduction to Quantum Mechanics*), as the owner
