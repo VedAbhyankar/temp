@@ -95,7 +95,7 @@ ASSUMPTIONS = (
         "A reading averaged over a run is a mean with a standard error from block averages, "
         "the blocks doubled until the estimate stops growing (Flyvbjerg and Petersen), so that "
         "a block outlasts the correlation time.",
-        [f"{_STATS}.block_average", f"{_DIAG}.pressure", f"{_DIAG}.mean_temperature"],
+        ["mathematics.statistics.block_average", f"{_DIAG}.pressure", f"{_DIAG}.mean_temperature"],
         [_STATISTICS],
     ),
     Assumption(
@@ -103,7 +103,7 @@ ASSUMPTIONS = (
         "A statistical verdict at 3 and 5 sigma",
         "A comparison agrees when its tail probability is at least 2.70e-3, disagrees below "
         "5.73e-7 and is in tension between: A0.40's 3 and 5 standard deviations.",
-        [f"{_STATS}.verdict", f"{_STATS}.verdict_of_separation"],
+        ["mathematics.statistics.verdict", "mathematics.statistics.verdict_of_separation"],
         [_STATISTICS],
     ),
     Assumption(
@@ -112,7 +112,7 @@ ASSUMPTIONS = (
         "The speeds of snapshots spaced past the correlation time are counted as independent; "
         "each bin expects at least five; the degrees of freedom are the bins less one, an even "
         "number, and the tail is its closed form.",
-        [f"{_STATS}.chi_squared", f"{_STATS}.chi_squared_tail", f"{_DIST}.speed_test"],
+        ["mathematics.statistics.chi_squared", "mathematics.statistics.chi_squared_tail", f"{_DIST}.speed_test"],
         [_SHELL],
     ),
     Assumption(

@@ -75,3 +75,35 @@ def tier_title(tier):
 def ordered(tiers):
     """The tiers given, each once, in the order of the tiers."""
     return sorted({tier_key(tier) for tier in tiers}, key=tier_order)
+
+
+# The tier labels as one ordered tuple, by their position (the scene language compares tiers by it: 11a after 10,
+# before 11b; moved here unchanged from the language branch's simulation/tiers.py).
+LABELS = (
+    "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10",
+    "11a", "11b", "11c", "11d", "12", "13a", "13b",
+    "14a", "14b", "14c", "14d", "14e",
+    "15a", "15b", "15c", "15d",
+    "16a", "16b", "16c",
+    "17a", "17b", "17c", "17d",
+    "18a", "18b", "18c", "18d",
+    "19",
+)
+
+
+def key(tier):
+    """A tier as the label that names it: 7 and "7" give "7", " 11A " gives "11a"."""
+    return str(tier).strip().lower()
+
+
+def position(tier):
+    """A tier's place in LABELS, the order it is compared by. Raises ValueError for a label not in the list."""
+    label = key(tier)
+    if label not in LABELS:
+        raise ValueError(f"{tier!r} is not a tier label; the labels are {', '.join(LABELS)}")
+    return LABELS.index(label)
+
+
+def later_of(first, second):
+    """The later of two tiers, by position, as the label that names it."""
+    return key(first) if position(first) >= position(second) else key(second)

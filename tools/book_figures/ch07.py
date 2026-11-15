@@ -300,7 +300,7 @@ def uniform_rows_at(h):
 
 def nominal_run(sources, start, speed, dt, steps, method="velocity verlet"):
     """A body's nominal places and velocities, stepped by the engine's integrator
-    (integrators.World's step, on the nominal run) about fixed masses: [(t, x, v)]."""
+    (world_module.World's step, on the nominal run) about fixed masses: [(t, x, v)]."""
     law = integrators.fixed_masses(sources)
     body = SimpleNamespace(x=start, v=speed, mass=decimal("1", KILOGRAM))
     world = world_module.World([body], law, method)

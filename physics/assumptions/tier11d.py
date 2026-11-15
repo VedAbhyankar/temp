@@ -14,7 +14,7 @@ _GUIDED = "tests/test_tier11d_polarized_and_guided.py::"
 
 def _a(number, title, statement, enforced, checked):
     return Assumption(
-        f"A11.{number}", title, statement, [f"{_PKG}.{name}" for name in enforced], checked
+        f"A11.{number}", title, statement, [name if name.startswith("mathematics.") else f"{_PKG}.{name}" for name in enforced], checked
     )
 
 
@@ -31,7 +31,7 @@ ASSUMPTIONS = (
     _a(58, "Complex numbers carry a range on each part",
        "A complex number is two quantities of one dimension, each with its own range; a square "
        "root whose range reaches across the negative real axis is undecided and refused.",
-       ["complex_numbers.Complex", "complex_numbers.sqrt"],
+       ["mathematics.complex_numbers.Complex", "mathematics.complex_numbers.sqrt"],
        [f"{_BOUNDARY}test_e_to_the_i_pi_agrees_with_minus_one",
         f"{_BOUNDARY}test_the_square_root_of_minus_one_is_i_and_its_wave_dies_away"]),
     _a(59, "Rays run straight, refract by Snell's law and split by Fresnel's weights",
@@ -62,7 +62,7 @@ ASSUMPTIONS = (
     _a(67, "Inverse functions are enclosed through the forward ones",
        "exp, asin, acos, atan, atan2 and Bessel's J0 and J1 carry proven ranges: an inverse is "
        "bracketed by two angles whose proven sines lie either side of the value.",
-       ["functions.exp", "functions.asin", "functions.atan2", "functions.bessel_zero"],
+       ["mathematics.functions_t11d.exp", "mathematics.functions_t11d.asin", "mathematics.functions_t11d.atan2", "mathematics.functions_t11d.bessel_zero"],
        [f"{_BOUNDARY}test_the_inverse_sines_hold_the_angle_they_came_from",
         f"{_BOUNDARY}test_exp_holds_the_float_exponential_and_refuses_a_number_too_large"]),
     _a(68, "A stack of layers is exact for one plane wave",

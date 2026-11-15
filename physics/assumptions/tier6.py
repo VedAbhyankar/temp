@@ -19,7 +19,7 @@ ASSUMPTIONS = (
         "An angle is a plain number in radians; an angular velocity is radians per second; a "
         "torque is a newton metre, the dimension of a joule; a moment of inertia is a kilogram "
         "square metre; an angular momentum a kilogram square metre per second.",
-        [f"{_PKG}.units"],
+        ["mathematics.units_rotation"],
         [f"{_TESTS}test_a_torque_for_a_time_changes_the_spin_by_tau_dt_over_i"],
     ),
     Assumption(

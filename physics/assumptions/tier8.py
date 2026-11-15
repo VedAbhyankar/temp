@@ -126,7 +126,7 @@ ASSUMPTIONS = (
         "A pendulum's period is 4 sqrt(L / g) K(sin(theta0 / 2)), K by Gauss's arithmetic-geometric "
         "mean, its range the mean's bracket; the small-angle period is its limit within k^2 / 4 "
         "to k^2 / (4 (1 - k^2)).",
-        [f"{_PKG}.elliptic.arithmetic_geometric_mean", f"{_PKG}.pendulum.small_angle_error"],
+        ["mathematics.elliptic.arithmetic_geometric_mean", f"{_PKG}.pendulum.small_angle_error"],
         [f"{_T}a_pendulum_swung_to_90_degrees_takes_2_36661_s",
          f"{_T}the_small_angle_error_at_5_degrees_lies_within_its_proven_bounds",
          f"{_T}the_bob_from_level_reaches_the_bottom_at_the_agm_quarter_period"],  # fmt: skip
@@ -159,8 +159,8 @@ ASSUMPTIONS = (
         "are first-order estimates: the Jacobian D is taken at the nominal state, where Lohner "
         "(1987) and Nedialkov and Jackson enclose it over the set, and the turn takes the pull "
         "at its mean over the step.",
-        [f"{_PKG}.lohner.advance", f"{_PKG}.lohner._turning", f"{_PKG}.lohner._beyond_first",
-         f"{_PKG}.lohner._kick"],  # fmt: skip
+        ["mathematics.lohner.advance", "mathematics.lohner._turning", "mathematics.lohner._beyond_first",
+         "mathematics.lohner._kick"],  # fmt: skip
         ["tests/test_tier8_lohner.py::test_the_bob_from_level_keeps_the_true_swing_in_its_range",
          "tests/test_tier8_lohner.py::test_a_5_degree_swing_keeps_the_true_swing_past_one_period"],
     ),

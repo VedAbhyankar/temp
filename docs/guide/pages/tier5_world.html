@@ -36,6 +36,7 @@
 >>> from physics.dynamics.particle import Particle
 >>> from mathematics.units_dynamics import KILOGRAM
 >>> from physics.gravitation import gravity, laws as integrators
+>>> from simulation import world as world_module
 >>> from mathematics import sensitivity
 >>> from physics.gravitation.units import G
 >>> mass, r, origin = decimal("1e12", KILOGRAM), decimal("10", METRE), Vector2(0.0 * METRE, 0.0 * METRE)
@@ -46,7 +47,7 @@
   <p>The World steps one run, the <em>nominal run</em>, from the middle of every range. The true G, the true speed and the true step lie somewhere in their ranges, and the same integrator, stepping from them in exact arithmetic, makes another run. A body's range must hold that run. The World seeds every input whose range is wider than 2⁻⁴⁰ of it: here the start's speed, G and the step.</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> moon = Particle(x=Vector2(r, 0.0 * METRE), v=Vector2(0.0 * METRE_PER_SECOND, speed), mass=decimal("1", KILOGRAM))
->>> world = integrators.World([moon], integrators.fixed_masses([(mass, origin)]), "velocity verlet")
+>>> world = world_module.World([moon], integrators.fixed_masses([(mass, origin)]), "velocity verlet")
 >>> [made.kind for _, made in world.sensitivity.inputs]
 >>> [str(number) for number in world.seeded(dt)]
 >>> for _ in range(200): world.step(dt)
@@ -128,7 +129,7 @@
 >>> def pull(masses, places, given=None): return [gravity.acceleration(mass, origin, x, exact_G) for x in places]
 >>> law = integrators.Law(pull, lambda masses, places: None, uniform=False)
 >>> twin = Particle(x=Vector2(r, 0.0 * METRE), v=Vector2(0.0 * METRE_PER_SECOND, Quantity(math.sqrt(gm / 10), METRE_PER_SECOND)), mass=decimal("1", KILOGRAM))
->>> exact_world = integrators.World([twin], law, "velocity verlet")
+>>> exact_world = world_module.World([twin], law, "velocity verlet")
 >>> h = Quantity(2 * math.pi * math.sqrt(1000 / gm) / 100, SECOND)
 >>> for _ in range(100): exact_world.step(h)
 >>> circle_y = 10 * math.sin(math.sqrt(gm / 1000) * 100 * h.value)
@@ -137,7 +138,7 @@
   <p>The hardest case is forward Euler's first step. The pull at the start points along −x, so across the track, on y, one step of <var>h</var> and two of <var>h</var>/2 both reach <var>y</var> = <var>v h</var>. A two-run estimate declares nothing on y, while the circle lies <var>r</var>(θ − sin θ) = 4.13 × 10⁻⁴ m short of the run. The run at <var>h</var>/4 sees it:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> first = Particle(x=Vector2(r, 0.0 * METRE), v=Vector2(0.0 * METRE_PER_SECOND, Quantity(math.sqrt(gm / 10), METRE_PER_SECOND)), mass=decimal("1", KILOGRAM))
->>> euler_world = integrators.World([first], law, "explicit euler")
+>>> euler_world = world_module.World([first], law, "explicit euler")
 >>> euler_world.step(h)
 >>> theta = math.sqrt(gm / 1000) * h.value
 >>> print(f"the run is {abs(first.x[1].value - 10 * math.sin(theta)):.3e} m from the circle on y; declared {first.x[1].radius:.3e} m")
@@ -147,7 +148,7 @@
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> rp = 0.5
 >>> close = Particle(x=Vector2(Quantity(rp, METRE), 0.0 * METRE), v=Vector2(0.0 * METRE_PER_SECOND, Quantity(math.sqrt(gm * 1.95 / rp), METRE_PER_SECOND)), mass=decimal("1", KILOGRAM))
->>> passing = integrators.World([close], law, "velocity verlet")
+>>> passing = world_module.World([close], law, "velocity verlet")
 >>> passing.step(Quantity(2 * math.pi * math.sqrt(1000 / gm) / 200, SECOND))
 >>> print(f"turn {passing.turn:.2f} against {integrators.TURN_LIMIT}; flagged at step {passing.estimate_left} by the {passing.left_by}")
 {{/session}}</code></pre></div></div>

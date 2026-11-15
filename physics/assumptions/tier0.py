@@ -30,9 +30,9 @@ class Assumption:
 
 
 _ENGINE = "physics.kinematics"
-_QUANTITY = f"{_ENGINE}.quantity"
-_PARTICLE = f"{_ENGINE}.particle.Particle1D"
-_CALCULATOR = f"{_ENGINE}.closed_form"
+_QUANTITY = "mathematics.quantity"
+_PARTICLE = "physics.kinematics.line_particle.Particle1D"
+_CALCULATOR = "physics.kinematics.line_closed_form"
 _MOTION = "tests/test_tier0_ball_drop.py::"
 _ARITHMETIC = "tests/test_tier0_units_and_margins.py::"
 _REGISTRY = "tests/test_tier0_assumptions.py::"
@@ -368,7 +368,7 @@ ASSUMPTIONS = (
         "exactly: 1/10 s in the Patriot's 23 places is 838860/2^23 s, short by 0.1 x 2^-20 s. "
         "A range that spans a tick of the register has two possible cuts and is refused. Added "
         "when Tier 0 was re-opened for the history of numbers (GAO/IMTEC-92-26).",
-        [f"{_ENGINE}.register.chopped"],
+        ["mathematics.register.chopped"],
         [
             f"{_HISTORY}test_a_tenth_chopped_to_23_binary_places_is_a_tenth_less_one_part_in_2_to_the_20",
             f"{_HISTORY}test_a_chop_the_range_cannot_decide_is_refused",
@@ -417,7 +417,7 @@ ASSUMPTIONS = (
         "(simulation/film_readings.light_frame), whose workers compute Lienard and Wiechert's "
         "terms with c and k passed in, and only for a scene that bends no law outside a "
         "lifting block; any other scene's lattice is read on the one thread.",
-        [f"{_ENGINE}.enforcement.enforce", f"{_ENGINE}.enforcement.lifting"],
+        ["mathematics.enforcement.enforce", "mathematics.enforcement.lifting"],
         [
             "tests/test_tier0_enforcement.py::test_a_failed_check_raises_with_its_id_in_the"
             "_message_and_on_the_exception",

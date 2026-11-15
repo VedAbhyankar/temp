@@ -35,12 +35,12 @@ ASSUMPTIONS = (
         "a range is the span of the two ends' ranges. The arithmetic-geometric mean lies "
         "between every step's pair.",
         [
-            f"{_EXP}.exp",
-            f"{_EXP}.log",
-            f"{_EXP}._exp_at",
-            f"{_EXP}._log_at",
-            f"{_EXP}.log_of_whole",
-            f"{_EXP}.mean_of_means",
+            "mathematics.exponential.exp",
+            "mathematics.exponential.log",
+            "mathematics.exponential._exp_at",
+            "mathematics.exponential._log_at",
+            "mathematics.exponential.log_of_whole",
+            "mathematics.exponential.mean_of_means",
         ],
         [
             f"{_TESTS}test_exponentials_and_logarithms_hold_the_exact_values",
@@ -56,7 +56,7 @@ ASSUMPTIONS = (
         "susceptibility or Binder's cumulant, takes its error from the jackknife over blocks. "
         "Each is an estimate of a spread, and a verdict reads it in standard deviations "
         "(A0.40). Every sum is correctly rounded.",
-        [f"{_MC}.integrated_time", f"{_MC}.estimate", f"{_MC}.jackknife"],
+        ["mathematics.montecarlo.integrated_time", "mathematics.montecarlo.estimate", "mathematics.montecarlo.jackknife"],
         [f"{_TESTS}test_a_correlated_series_gives_back_its_own_standard_error"],
     ),
     Assumption(

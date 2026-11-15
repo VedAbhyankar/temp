@@ -15,13 +15,13 @@ ASSUMPTIONS = (Assumption(
     "Light's speed is the same in every frame",
     "Light in vacuum moves at c = 299 792 458 m/s, exactly, in every inertial frame and "
     "whatever its source's motion.",
-    [f"{_PKG}.spacetime", f"{_PKG}.spacetime.separation_kind"],
+    ["mathematics.spacetime", "mathematics.spacetime.separation_kind"],
     [
         f"{_SPACETIME}test_a_flashs_interval_is_zero_in_two_frames_where_its_euclidean_length_differs"
     ],
 ), Assumption("A13.2", "A 4-vector is measured by the Minkowski product", "An event (ct, x) or a 4-momentum (E/c, p) is a FourVector of one dimension, measured " "by -a0 b0 + a · b; its Euclidean length and dot product are refused.", [
-    f"{_PKG}.spacetime.FourVector.magnitude",
-    f"{_PKG}.spacetime.minkowski",
+    "mathematics.spacetime.FourVector.magnitude",
+    "mathematics.spacetime.minkowski",
     f"{_PKG}.collisions.rest_mass",
 ], [
     f"{_SPACETIME}test_a_flashs_interval_is_zero_in_two_frames_where_its_euclidean_length_differs"
@@ -32,7 +32,7 @@ ASSUMPTIONS = (Assumption(
     "A separation's kind is decided on its range",
     "Timelike, lightlike or spacelike is read from the interval's range; a range holding "
     "zero is undecided, unless the scene states the pair joined by light.",
-    [f"{_PKG}.spacetime.separation_kind"],
+    ["mathematics.spacetime.separation_kind"],
     [f"{_SPACETIME}test_the_order_of_a_timelike_pair_is_kept_and_a_spacelike_pairs_reverses"],
 ), Assumption("A13.4", "Frames are related by Lorentz's transformation, below c", "A boost, or a body's speed, whose range reaches c is refused.", [
     f"{_PKG}.lorentz.gamma_of_speed",
@@ -48,7 +48,7 @@ ASSUMPTIONS = (Assumption(
     "γ and the hyperbolic functions carry proven ranges",
     "γ and γ - 1 come from the proper velocity with no subtraction of nearly equal "
     "numbers; exp, log, sinh, cosh, tanh, asinh and atanh carry proven ranges.",
-    [f"{_PKG}.lorentz.gamma", f"{_PKG}.functions.atanh", f"{_PKG}.closed_form"],
+    [f"{_PKG}.lorentz.gamma", "mathematics.functions_t13b.atanh", f"{_PKG}.closed_form"],
     [f"{_FUNCTIONS}test_each_functions_range_holds_the_value_at_every_argument_of_a_grid"],
 ), Assumption("A13.6", "A body's state is its place and proper velocity", "u = γ v; p = m u; E = γ m c^2; and E^2 = (p c)^2 + (m c^2)^2.", [
     f"{_PKG}.dynamics.RelativisticParticle.momentum",

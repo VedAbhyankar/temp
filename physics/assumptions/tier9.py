@@ -82,7 +82,7 @@ ASSUMPTIONS = (
         "exp and log with proven ranges",
         "e^x and ln x are computed from their series after a reduction, each with a range "
         "that holds the true value, rounding and the series' tail included.",
-        [f"{_PKG}.functions.exp", f"{_PKG}.functions.log"],
+        ["mathematics.functions.exp", "mathematics.functions.log"],
         [f"{_MATHS}test_e_to_the_x_and_ln_x_hold_their_exact_values_at_two_thousand_points"],
     ),
     Assumption(
@@ -243,7 +243,7 @@ ASSUMPTIONS = (
             f"{_PKG}.closed_form.pendulum_period_ratio",
             f"{_PKG}.closed_form.twist_period_ratio",
             f"{_PKG}.closed_form.cubic_period",
-            f"{_PKG}.elliptic.arithmetic_geometric_mean",
+            "mathematics.elliptic_t9.arithmetic_geometric_mean",
         ],
         [
             f"{_MATHS}test_a_pendulums_period_grows_with_its_swing_as_the_arithmetic_geometric"

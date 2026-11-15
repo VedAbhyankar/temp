@@ -39,7 +39,7 @@ ASSUMPTIONS = (
         "The mass matrix is surely positive definite",
         "The mass matrix is factored as L D L^T with each pivot a range; a pivot whose range "
         "reaches zero refuses the state, as at a cycloid's cusp.",
-        [f"{_PKG}.linear.cholesky"],
+        ["mathematics.linear.cholesky"],
         [f"{_OWN}test_a_bead_at_the_cycloids_cusp_has_no_mass_to_move_and_is_refused"],
     ),
     Assumption(

@@ -7,7 +7,7 @@ running, each with its value, its cost and its place in the order. It assumes th
 `docs/plans/architecture.md` and the language of `docs/plans/language.md`, and says where it does.
 
 The one fact that makes most of this cheap: `engine/` and `simulation/` run on the standard library alone
-(`pyproject.toml`: `dependencies = []`; `tests/test_architecture.py::test_the_engine_runs_on_the_math_module_alone`
+(`pyproject.toml`: `dependencies = []`; `tests/test_architecture.py::test_the_mathematics_runs_on_the_math_module_alone`
 and `test_the_simulation_runs_on_the_standard_library_and_the_engine`). Only `viz/` needs PySide6. So the physics
 runs wherever Python runs: in the browser under Pyodide, on a server, in a container, under PyPy, unchanged.
 

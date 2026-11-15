@@ -23,7 +23,7 @@ from physics.kinematics.line_particle import Particle1D
 from physics.assumptions.tier0 import ASSUMPTIONS
 from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
 
-ENGINE_TIER0 = ROOT / "engine" / "tier0_kinematics_scalar"
+ENGINE_TIER0 = ROOT / "physics" / "kinematics"
 
 
 def test_ids_are_unique_and_every_entry_says_something():
@@ -126,11 +126,11 @@ def test_a_particle_is_a_point_with_position_velocity_and_acceleration_alone():
 
 def test_the_calculator_never_moves_a_particle():
     # A0.18: closed_form names no particle and calls no step; the particle never consults it.
-    calculator = ast.parse((ENGINE_TIER0 / "closed_form.py").read_text(encoding="utf-8"))
+    calculator = ast.parse((ENGINE_TIER0 / "line_closed_form.py").read_text(encoding="utf-8"))
     names = {node.id for node in ast.walk(calculator) if isinstance(node, ast.Name)}
     attributes = {node.attr for node in ast.walk(calculator) if isinstance(node, ast.Attribute)}
     assert "Particle1D" not in names and "step" not in attributes
-    assert "closed_form" not in (ENGINE_TIER0 / "particle.py").read_text(encoding="utf-8")
+    assert "closed_form" not in (ENGINE_TIER0 / "line_particle.py").read_text(encoding="utf-8")
 
 
 def test_an_acceleration_changed_between_steps_holds_the_exact_motion():

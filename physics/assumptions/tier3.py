@@ -74,14 +74,14 @@ ASSUMPTIONS = (
         "the exact motion under a uniform field alone the mechanical energy is constant; the "
         "simulated energy's range holds that constant, and its nominal value drifts by Euler's "
         "error. Checked by test_architecture's import rule "
-        "(tests/test_architecture.py::test_no_tier_imports_a_later_tier): Tier 2's step "
+        "(tests/test_architecture.py::test_no_module_imports_a_later_tier): Tier 2's step "
         "cannot import energy, which is Tier 3's.",
         [f"{_ENERGY}.total_mechanical_energy", _ENERGY],
         [
             f"{_TESTS}test_energy_is_a_diagnostic_it_reads_a_particle_and_never_moves_it",
             f"{_TESTS}test_a_2kg_ball_dropped_from_20m_holds_its_392J_at_every_step_kinetic_plus"
             "_potential",
-            "tests/test_architecture.py::test_no_tier_imports_a_later_tier",
+            "tests/test_architecture.py::test_no_module_imports_a_later_tier",
         ],
     ),
     Assumption(
