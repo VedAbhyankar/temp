@@ -4,7 +4,11 @@
 
 For each preset in simulation.presets.ALL: the writer makes its program (program_of), the "# not yet"
 lines are counted by the Scene call they name, and the program is compiled. A preset is "whole" when the
-writer raises nothing, leaves no "# not yet" line, and the program compiles. Nothing is run to its stop:
+writer raises nothing, leaves no "# not yet" line, and the program compiles, unless the program is a placeholder:
+"outside the Scene" when every body it writes is at rest at the origin, with no acceleration, and no line beyond
+the settings and the stop acts on it (no force, field, planet, gravitation, watch, bend or model error). Such a
+preset does its physics outside the Scene's calls (its evidence rows, its compare or saved runs) and the program
+says none of it (BALMER_1885). Nothing is run to its stop:
 the round trip of readings is tests/test_language.py's, on the presets it names. Each preset gets
 `--limit` seconds (default 120) in a process of its own, 8 at a time.
 
@@ -26,10 +30,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ONE = """
-import json, sys
+import json, re, sys
 sys.path.insert(0, {root!r})
+from simulation.presets import find_preset
 from simulation.language.program import program_of, unlowered
 from simulation.language.compile import compile_program
+SETTINGS = ("scene ", "axes ", "tier ", "step ", "stop at ", "integrator ", "collisions ", "metric ", "body ",
+            "  mass ", "  radius ", "#")
+AT_REST = re.compile(r"^  (x|v|a) \(?-?0\.0( *, *-?0\.0)*\)? *[A-Za-z/^0-9]*$")
+
+
+def placeholder(text):
+    lines = [line for line in text.splitlines() if line.strip()]
+    if not any(line.startswith("body ") for line in lines):
+        return False
+    return all(line.startswith(SETTINGS) or AT_REST.match(line) for line in lines)
+
+
 key = sys.argv[1]
 out = {{"state": "whole", "missing": [], "error": ""}}
 try:
@@ -45,6 +62,11 @@ else:
     else:
         if out["missing"]:
             out["state"] = "partly"
+        elif placeholder(text):
+            preset = find_preset(key)
+            held = [name for name in ("evidence", "compare", "saved") if getattr(preset, name, None)]
+            out.update(state="outside the Scene",
+                       error="placeholder: a body at rest; the preset's physics is in " + (", ".join(held) or "its build"))
 print("RESULT " + json.dumps(out))
 """
 
@@ -91,11 +113,13 @@ def main():
     with open(out / "missing.tsv", "w") as fh:
         for call, n in missing.most_common():
             fh.write(f"{call}\t{n}\n")
-    order = ["whole", "partly", "does not compile", "writer fails", "timeout"]
+    order = ["whole", "partly", "outside the Scene", "does not compile", "writer fails", "timeout"]
     md = [f"# The scene language's coverage of the presets, {time.strftime('%Y-%m-%d')}", "",
           f"{len(results)} presets: " + ", ".join(f"{states.get(s, 0)} {s}" for s in order) + ".", "",
           "## By tier", "", "| tier | " + " | ".join(order) + " |", "| --- |" + " --- |" * len(order)]
-    for tier in sorted(by_tier, key=lambda t: (int("".join(c for c in t if c.isdigit()) or 0), t)):
+    from simulation.tiers import position  # noqa: E402  (the tiers' one order)
+
+    for tier in sorted(by_tier, key=position):
         md.append(f"| {tier} | " + " | ".join(str(by_tier[tier].get(s, 0)) for s in order) + " |")
     md += ["", "## The calls the language cannot say yet, by the presets that make them", ""]
     md += [f"- `{call}`: {n}" for call, n in missing.most_common(20)]

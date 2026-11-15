@@ -14,7 +14,7 @@ _TOKEN = re.compile(
     r"""
     (?P<space>[ \t]+)
     |(?P<comment>\#[^\n]*)
-    |(?P<assumption>A\d+\.\d+)
+    |(?P<assumption>A\d+[a-z]?(?:\.\d+)+)
     |(?P<number>(?:\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?)
     |(?P<name>[A-Za-z_][A-Za-z0-9_]*)
     |(?P<string>"[^"\n]*")
