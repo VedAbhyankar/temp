@@ -105,6 +105,16 @@ sixty frames a second. A fix may cache what has not changed, recompute a field o
 into an image, or refresh a slow panel less often. It may never drop or narrow a range the reader reads. The fixes
 land on the split's layout.
 
+The finish of the simulation is judged against the polished space simulations and games the owner names
+(note 140), and so is everything else a reader sees. Speed is the first half of that bar. The second half is the
+look and the feel. Bodies drawn with depth, light and shading in a real 3D view. A camera that orbits, zooms and
+follows smoothly. Trails, glow and motion that interpolate between steps, so a slow step never shows as a stutter.
+A heads-up display that shows the readings that matter and keeps the rest a click away. Controls that respond at
+once and explain themselves. A first minute in which a new reader loads a world and understands it. Lane D carries
+both halves: each sprint after the worst hot spot takes one family of presets and brings its look and feel to the
+bar, judged side by side with the reference. The rendering stays inside `viz/`, with PySide6's own OpenGL widgets,
+and draws only what the simulation reports.
+
 The renderings take a builder whenever another lane waits on a review. The five films made so far are reviewed
 against the owner's notes, then flagships 2 and 4 to 12 are made from `renderings.md`, and new ideas are added there
 as they come.

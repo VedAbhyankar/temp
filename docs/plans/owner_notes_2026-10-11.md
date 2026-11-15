@@ -594,3 +594,12 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      purpose opens `docs/book/STYLE.md` ("What the book is") and its ledger carries it as N5; the roadmap is
      rewritten as prose that describes what is being built, where it stands and how the work proceeds, the lists
      it rests on left in the ledgers, the backlog and HANDOVER.
+
+140. The owner, 2026-11-15: the quality expected of the presets and the simulation, and of everything else, is that of
+     a polished orbit lab or space game. The coordinator's ruling (item 94): lane D becomes speed and finish
+     (`roadmap.md`, "How the work proceeds"): after the worst hot spots, each sprint takes one family of presets to that
+     bar in look and feel (depth and light in a real 3D view, a smooth camera, interpolated motion, a clear display,
+     controls that explain themselves, a first minute that teaches), judged side by side with the reference the owner
+     names; the rendering stays in `viz/` on PySide6's OpenGL widgets, drawing only what the simulation reports. The
+     owner's remark on the rolling window: its consolidation was acceptable so long as what it covered is done; lane E
+     is that coverage.
