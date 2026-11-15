@@ -1,6 +1,6 @@
 """The tier labels in their order: 0 to 10, then 11a to 11d, 12, 13a, 13b, 14a to 14e, 15a to 15d, 16a to 16c,
 17a to 17d, 18a to 18d, 19 (docs/plans/tier15_onward.md). A tier is named by its number, or by its number and a
-letter for a sub-tier: 11a, 13b. The order is the list's: a label is compared by its position, never as a number,
+letter for a sub-tier: 11a, 13b. The order is the list's: a label is compared by its position as a label,
 so that 11a comes after 10 and before 11b.
 
 The names of the tiers are the presentation's (viz/tiers.py reads these labels and attaches the names); the

@@ -289,7 +289,7 @@ class _Lowering:
         elif isinstance(value, S.Name):
             setting = value.name
         elif isinstance(value, S.Number) and "." not in value.text and "e" not in value.text.lower():
-            setting = int(value.text)  # a count, such as the axes A1.14 bends to: an integer, not a quantity
+            setting = int(value.text)  # a count, such as the axes A1.14 bends to: an integer, a count
         elif isinstance(value, S.Vector):  # a bent range, such as A7.6's restitution from 0 to 2: (0, 2)
             setting = tuple(self.value(item) for item in value.items)
         else:
