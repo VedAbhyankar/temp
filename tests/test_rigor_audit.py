@@ -303,11 +303,11 @@ def test_r5_groups_one_operation_under_different_names_and_reads_the_elementary_
         "physics/gravitation/c.py": "def central_difference(f):\n    return f\n",
         "physics/oscillation/d.py": "def difference_quotient(f):\n    return f\n",
     }
-    assert flagged("R5", files) == [
-        ("physics/kinematics/a.py", 1),
-        ("physics/thermodynamics/b.py", 1),
+    assert flagged("R5", files) == [  # sorted by path
         ("physics/gravitation/c.py", 1),
+        ("physics/kinematics/a.py", 1),
         ("physics/oscillation/d.py", 1),
+        ("physics/thermodynamics/b.py", 1),
     ]
 
 
