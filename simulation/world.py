@@ -10,12 +10,6 @@ from mathematics.vector import Vector
 from physics.energy import energy
 from mathematics import sensitivity
 from physics.gravitation.laws import (
-    EXPANSION,
-    METHODS,
-    REMAINDER_SHARE,
-    ROUNDING_SHARE,
-    THIRD,
-    TURN_LIMIT,
     _signs,
     _slopes_and_pulls,
     _sum,
@@ -23,6 +17,7 @@ from physics.gravitation.laws import (
     stand_in,
     unproven_orbit,
 )
+from physics.gravitation import laws as laws_module
 
 
 class World:
@@ -34,8 +29,8 @@ class World:
 
     def __init__(self, bodies, law, method):
         """A World of `bodies` under `law`, begun at the bodies as they are."""
-        if method not in METHODS:
-            raise ValueError(f"an integrator is one of {sorted(METHODS)}, not {method!r}")
+        if method not in laws_module.METHODS:
+            raise ValueError(f"an integrator is one of {sorted(laws_module.METHODS)}, not {method!r}")
         self.bodies, self.law, self.method = list(bodies), law, method
         self.restart()
 
@@ -111,12 +106,12 @@ class World:
         self.steps += 1
         if self.turn is not None:
             # A5.32: allowed only strictly under the limit, on an orbit the bound is proven on
-            self.turn_passed = self.turn >= TURN_LIMIT or self.unproven is not None
+            self.turn_passed = self.turn >= laws_module.TURN_LIMIT or self.unproven is not None
             self.steps_past_turn += self.turn_passed
         if self.estimate_left is None and self.remainder_share is not None:
             if self.turn_passed:  # A5.32: the step reaches past the expansion's radius
                 self.estimate_left, self.left_by = self.steps, "turn"
-            elif self.remainder_share > REMAINDER_SHARE:  # A5.6: the terms stopped shrinking
+            elif self.remainder_share > laws_module.REMAINDER_SHARE:  # A5.6: the terms stopped shrinking
                 self.estimate_left, self.left_by = self.steps, "remainder"
         for body, x, v, ex, ev in zip(self.bodies, x1, v1, x_error, v_error):
             body.x = x.widened_by(ex)
@@ -206,7 +201,7 @@ class World:
         direction is unknown. Derivation: docs/tier_notes/tier5.md, "What each step
         leaves out".
         """
-        p, q = EXPANSION[self.method]
+        p, q = laws_module.EXPANSION[self.method]
         low, high = 1.0 / (2**p - 1), 1.0 / (2**q - 1)
         bound = self.sensitivity.declared()
         d, nd = run[0][0].axes, len(run[0]) * run[0][0].axes
@@ -242,8 +237,8 @@ class World:
         their ranges escape first on the ellipses. A third column within ROUNDING_SHARE of
         the vector's length is rounding and is not read.
         """
-        p, q = EXPANSION[self.method]
-        low, mid, high = 1.0 / (2**p - 1), 1.0 / (2**q - 1), 1.0 / (2 ** THIRD[self.method] - 1)
+        p, q = laws_module.EXPANSION[self.method]
+        low, mid, high = 1.0 / (2**p - 1), 1.0 / (2**q - 1), 1.0 / (2 ** laws_module.THIRD[self.method] - 1)
         worst = 0.0
         runs = [(self._main[j], self._shadow[j], self._quarter[j], self._eighth[j]) for j in (0, 1)]
         for a, b, c, d in [body for run in runs for body in zip(*run)]:
@@ -251,7 +246,7 @@ class World:
             second = [first[k + 1] + (first[k + 1] - first[k]) * mid for k in (0, 1)]
             third = second[1] + (second[1] - second[0]) * high
             remainder = (second[0] - third).magnitude().value
-            if remainder <= ROUNDING_SHARE * a.magnitude().value:  # A5.6: the runs' rounding alone
+            if remainder <= laws_module.ROUNDING_SHARE * a.magnitude().value:  # A5.6: the runs' rounding alone
                 continue
             margin = (first[0] - second[0]).magnitude().value
             worst = max(worst, remainder / margin if margin > 0.0 else float("inf"))

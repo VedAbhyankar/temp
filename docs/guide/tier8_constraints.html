@@ -429,39 +429,39 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="friction">
   <h2><span class="sec">§1</span>Friction holds up to a ceiling</h2>
   <p>A block at rest on a slope tilted θ needs <var>m g</var> sin θ of friction along the slope, and the contact can give at most μ<sub>s</sub> <var>N</var> = μ<sub>s</sub> <var>m g</var> cos θ. So it holds while tan θ ≤ μ<sub>s</sub>, and the steepest slope it stays on is atan μ<sub>s</sub>, the angle of slip <a class="aid" href="correctness.html#assumption-A8.1">A8.1</a>. The coefficients are checked as they enter: both at least zero, the kinetic at most the static <a class="aid" href="correctness.html#assumption-A8.3">A8.3</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">checked_friction</span><span class="code-where">physics/constraints/friction.py · lines 146–178</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/constraints/friction.py" data-first="146" data-last="178"><span class="ln" data-n="146"><span class="t-k">def</span> <span class="t-f">checked_friction</span>(static, kinetic, rule=OURS):</span>
-<span class="ln" data-n="147">    <span class="t-d">"""Two coefficients, plain numbers, each surely at least zero, kinetic at most static</span></span>
-<span class="ln" data-n="148"><span class="t-d">    (A8.3), under our universe's rule.</span></span>
-<span class="ln" data-n="149"></span>
-<span class="ln" data-n="150"><span class="t-d">    A negative coefficient would push along the sliding and do positive work; kinetic</span></span>
-<span class="ln" data-n="151"><span class="t-d">    above static would let a sliding point stop and hold where it could not start. A scene</span></span>
-<span class="ln" data-n="152"><span class="t-d">    may bend A8.3 (rule): PUSHING admits a kinetic coefficient below zero, the static one</span></span>
-<span class="ln" data-n="153"><span class="t-d">    still at least zero; INVERTED admits kinetic above static, both at least zero.</span></span>
-<span class="ln" data-n="154"><span class="t-d">    """</span></span>
-<span class="ln" data-n="155">    require(static, DIMENSIONLESS, <span class="t-s">"a coefficient of static friction"</span>)</span>
-<span class="ln" data-n="156">    require(kinetic, DIMENSIONLESS, <span class="t-s">"a coefficient of kinetic friction"</span>)</span>
-<span class="ln" data-n="157">    <span class="t-k">if</span> rule <span class="t-k">not</span> <span class="t-k">in</span> RULES:</span>
-<span class="ln" data-n="158">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a rule of friction is one of {RULES}, not {rule!r}"</span>)</span>
-<span class="ln" data-n="159">    <span class="t-k">if</span> static.lower &lt; <span class="t-n">0.0</span>:  <span class="t-c"># A8.3: a sticking point's ceiling is at least zero, in every rule</span></span>
-<span class="ln" data-n="160">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(</span>
-<span class="ln" data-n="161">            <span class="t-s">f"a coefficient of static friction is at least zero, not {static!r}: a ceiling "</span></span>
-<span class="ln" data-n="162">            <span class="t-s">"below zero holds nothing (A8.3)"</span></span>
-<span class="ln" data-n="163">        )</span>
-<span class="ln" data-n="164">    <span class="t-k">if</span> rule == PUSHING <span class="t-k">and</span> kinetic.upper &lt; <span class="t-n">0.0</span>:  <span class="t-c"># A8.3 bent: friction that pushes</span></span>
-<span class="ln" data-n="165">        <span class="t-k">return</span> static, kinetic</span>
-<span class="ln" data-n="166">    <span class="t-k">if</span> kinetic.lower &lt; <span class="t-n">0.0</span>:  <span class="t-c"># A8.3: friction opposes the sliding</span></span>
-<span class="ln" data-n="167">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(</span>
-<span class="ln" data-n="168">            <span class="t-s">f"a coefficient of friction is at least zero, not {static!r} and {kinetic!r}: "</span></span>
-<span class="ln" data-n="169">            <span class="t-s">"friction that pushed along the sliding would make energy from nothing (A8.3)"</span></span>
-<span class="ln" data-n="170">        )</span>
-<span class="ln" data-n="171">    <span class="t-k">if</span> rule == INVERTED:  <span class="t-c"># A8.3 bent: kinetic may lie above static</span></span>
-<span class="ln" data-n="172">        <span class="t-k">return</span> static, kinetic</span>
-<span class="ln" data-n="173">    <span class="t-k">if</span> kinetic.lower &gt; static.upper:  <span class="t-c"># A8.3: at most the static coefficient</span></span>
-<span class="ln" data-n="174">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(</span>
-<span class="ln" data-n="175">            <span class="t-s">f"kinetic friction {kinetic!r} lies above static friction {static!r}: a "</span></span>
-<span class="ln" data-n="176">            <span class="t-s">"coefficient of kinetic friction is at most the static one (A8.3)"</span></span>
-<span class="ln" data-n="177">        )</span>
-<span class="ln" data-n="178">    <span class="t-k">return</span> static, kinetic</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">checked_friction</span><span class="code-where">physics/constraints/friction.py · lines 148–180</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/constraints/friction.py" data-first="148" data-last="180"><span class="ln" data-n="148"><span class="t-k">def</span> <span class="t-f">checked_friction</span>(static, kinetic, rule=OURS):</span>
+<span class="ln" data-n="149">    <span class="t-d">"""Two coefficients, plain numbers, each surely at least zero, kinetic at most static</span></span>
+<span class="ln" data-n="150"><span class="t-d">    (A8.3), under our universe's rule.</span></span>
+<span class="ln" data-n="151"></span>
+<span class="ln" data-n="152"><span class="t-d">    A negative coefficient would push along the sliding and do positive work; kinetic</span></span>
+<span class="ln" data-n="153"><span class="t-d">    above static would let a sliding point stop and hold where it could not start. A scene</span></span>
+<span class="ln" data-n="154"><span class="t-d">    may bend A8.3 (rule): PUSHING admits a kinetic coefficient below zero, the static one</span></span>
+<span class="ln" data-n="155"><span class="t-d">    still at least zero; INVERTED admits kinetic above static, both at least zero.</span></span>
+<span class="ln" data-n="156"><span class="t-d">    """</span></span>
+<span class="ln" data-n="157">    require(static, DIMENSIONLESS, <span class="t-s">"a coefficient of static friction"</span>)</span>
+<span class="ln" data-n="158">    require(kinetic, DIMENSIONLESS, <span class="t-s">"a coefficient of kinetic friction"</span>)</span>
+<span class="ln" data-n="159">    <span class="t-k">if</span> rule <span class="t-k">not</span> <span class="t-k">in</span> RULES:</span>
+<span class="ln" data-n="160">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a rule of friction is one of {RULES}, not {rule!r}"</span>)</span>
+<span class="ln" data-n="161">    <span class="t-k">if</span> static.lower &lt; <span class="t-n">0.0</span>:  <span class="t-c"># A8.3: a sticking point's ceiling is at least zero, in every rule</span></span>
+<span class="ln" data-n="162">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(</span>
+<span class="ln" data-n="163">            <span class="t-s">f"a coefficient of static friction is at least zero, not {static!r}: a ceiling "</span></span>
+<span class="ln" data-n="164">            <span class="t-s">"below zero holds nothing (A8.3)"</span></span>
+<span class="ln" data-n="165">        )</span>
+<span class="ln" data-n="166">    <span class="t-k">if</span> rule == PUSHING <span class="t-k">and</span> kinetic.upper &lt; <span class="t-n">0.0</span>:  <span class="t-c"># A8.3 bent: friction that pushes</span></span>
+<span class="ln" data-n="167">        <span class="t-k">return</span> static, kinetic</span>
+<span class="ln" data-n="168">    <span class="t-k">if</span> kinetic.lower &lt; <span class="t-n">0.0</span>:  <span class="t-c"># A8.3: friction opposes the sliding</span></span>
+<span class="ln" data-n="169">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(</span>
+<span class="ln" data-n="170">            <span class="t-s">f"a coefficient of friction is at least zero, not {static!r} and {kinetic!r}: "</span></span>
+<span class="ln" data-n="171">            <span class="t-s">"friction that pushed along the sliding would make energy from nothing (A8.3)"</span></span>
+<span class="ln" data-n="172">        )</span>
+<span class="ln" data-n="173">    <span class="t-k">if</span> rule == INVERTED:  <span class="t-c"># A8.3 bent: kinetic may lie above static</span></span>
+<span class="ln" data-n="174">        <span class="t-k">return</span> static, kinetic</span>
+<span class="ln" data-n="175">    <span class="t-k">if</span> kinetic.lower &gt; static.upper:  <span class="t-c"># A8.3: at most the static coefficient</span></span>
+<span class="ln" data-n="176">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(</span>
+<span class="ln" data-n="177">            <span class="t-s">f"kinetic friction {kinetic!r} lies above static friction {static!r}: a "</span></span>
+<span class="ln" data-n="178">            <span class="t-s">"coefficient of kinetic friction is at most the static one (A8.3)"</span></span>
+<span class="ln" data-n="179">        )</span>
+<span class="ln" data-n="180">    <span class="t-k">return</span> static, kinetic</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; import math</span>
 <span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
 <span class="in">&gt;&gt;&gt; from physics.constraints.friction import angle_of_slip, checked_friction, PUSHING</span>
@@ -478,38 +478,38 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="turn">
   <h2><span class="sec">§2</span>The turn of a joint's line</h2>
   <p>A distance joint pulls along the line between its anchors, <var>d</var> = <var>g</var> / |<var>g</var>|. Each anchor's place has a range, so <var>d</var> has one too, and the solve needs it. The interval quotient divides each component of <var>g</var> by the range of |<var>g</var>|, and a reach along the line, which leaves its direction alone, widens <var>d</var> as much as a reach across it. The line's turn depends on the reach across it alone. With <var>g</var>₀ the nominal gap, <var>d</var>₀ its direction and <var>t</var>₀ at a right angle to it, <var>g</var> · <var>d</var>₀ ≥ |<var>g</var>₀| − <var>R</var> and |<var>g</var> · <var>t</var>₀| ≤ <var>T</var>, <var>R</var> and <var>T</var> the reaches along and across. The line turns by an angle α with sin α ≤ tan α ≤ <var>s</var> = <var>T</var> / (|<var>g</var>₀| − <var>R</var>), and each component moves by at most <var>s</var>² |<var>d</var>₀ᵢ| + <var>s</var> |<var>t</var>₀ᵢ| <a class="aid" href="correctness.html#assumption-A8.8">A8.8</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">direction_range</span><span class="code-where">physics/constraints/joints.py · lines 461–492</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/constraints/joints.py" data-first="461" data-last="492"><span class="ln" data-n="461"><span class="t-k">def</span> <span class="t-f">direction_range</span>(gap):</span>
-<span class="ln" data-n="462">    <span class="t-d">"""d = g / |g| over every gap g its components' ranges allow, bounded by the turn of the</span></span>
-<span class="ln" data-n="463"><span class="t-d">    line alone (A8.8). Derivation: docs/tier_notes/tier8.md, "Why the joints' ranges grew".</span></span>
-<span class="ln" data-n="464"></span>
-<span class="ln" data-n="465"><span class="t-d">    With g0 the nominal gap, d0 = g0 / |g0| and t0 at a right angle to it, a gap g = g0 + D</span></span>
-<span class="ln" data-n="466"><span class="t-d">    has g . d0 &gt;= |g0| - R and |g . t0| = |D . t0| &lt;= T, where R = sum |d0_i| r_i and</span></span>
-<span class="ln" data-n="467"><span class="t-d">    T = sum |t0_i| r_i over the components' reaches r_i. So the line turns by an angle a with</span></span>
-<span class="ln" data-n="468"><span class="t-d">    sin a &lt;= tan a &lt;= s = T / (|g0| - R), and |d_i - d0_i| &lt;= (1 - cos a) |d0_i| + sin a |t0_i|</span></span>
-<span class="ln" data-n="469"><span class="t-d">    &lt;= s^2 |d0_i| + s |t0_i|. A reach along the line, R, enters only through |g0| - R: the</span></span>
-<span class="ln" data-n="470"><span class="t-d">    interval quotient g / |g| counted it again in each component, and a place's range along</span></span>
-<span class="ln" data-n="471"><span class="t-d">    the joint, which the joint keeps, widened the direction as much as one across it.</span></span>
-<span class="ln" data-n="472"><span class="t-d">    """</span></span>
-<span class="ln" data-n="473">    centre = [c.value <span class="t-k">for</span> c <span class="t-k">in</span> gap]</span>
-<span class="ln" data-n="474">    size = math.hypot(*centre)</span>
-<span class="ln" data-n="475">    reach = [up(<span class="t-b">max</span>(c.upper - v, v - c.lower, <span class="t-n">0.0</span>)) <span class="t-k">for</span> c, v <span class="t-k">in</span> <span class="t-b">zip</span>(gap, centre)]</span>
-<span class="ln" data-n="476">    <span class="t-k">if</span> size == <span class="t-n">0.0</span> <span class="t-k">or</span> <span class="t-b">len</span>(centre) != <span class="t-n">2</span>:</span>
-<span class="ln" data-n="477">        <span class="t-k">return</span> (<span class="t-n">1.0</span> / length(gap)) * gap</span>
-<span class="ln" data-n="478">    d0 = [v / size <span class="t-k">for</span> v <span class="t-k">in</span> centre]</span>
-<span class="ln" data-n="479">    t0 = [-d0[<span class="t-n">1</span>], d0[<span class="t-n">0</span>]]</span>
-<span class="ln" data-n="480">    along = sum_up([mul_up(<span class="t-b">abs</span>(a), r) <span class="t-k">for</span> a, r <span class="t-k">in</span> <span class="t-b">zip</span>(d0, reach)])</span>
-<span class="ln" data-n="481">    across = sum_up([mul_up(<span class="t-b">abs</span>(a), r) <span class="t-k">for</span> a, r <span class="t-k">in</span> <span class="t-b">zip</span>(t0, reach)])</span>
-<span class="ln" data-n="482">    room = (size - along) * (<span class="t-n">1.0</span> - <span class="t-n">2.0</span>**-<span class="t-n">50</span>)  <span class="t-c"># |g0| - R, rounded down</span></span>
-<span class="ln" data-n="483">    <span class="t-k">if</span> room &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A0.11: anchors that may coincide have no line between them</span></span>
-<span class="ln" data-n="484">        <span class="t-k">raise</span> IndeterminateError(</span>
-<span class="ln" data-n="485">            <span class="t-s">"a distance joint's anchors may coincide: no line between them to pull along"</span></span>
-<span class="ln" data-n="486">        )</span>
-<span class="ln" data-n="487">    s = up(up(across / room) * (<span class="t-n">1.0</span> + <span class="t-n">2.0</span>**-<span class="t-n">50</span>))</span>
-<span class="ln" data-n="488">    <span class="t-k">if</span> s &gt;= <span class="t-n">1.0</span>:  <span class="t-c"># the line may turn past a right angle: the quotient's own range</span></span>
-<span class="ln" data-n="489">        <span class="t-k">return</span> (<span class="t-n">1.0</span> / length(gap)) * gap</span>
-<span class="ln" data-n="490">    radius = [sum_up([mul_up(s, s, <span class="t-b">abs</span>(a)), mul_up(s, <span class="t-b">abs</span>(b))]) <span class="t-k">for</span> a, b <span class="t-k">in</span> <span class="t-b">zip</span>(d0, t0)]</span>
-<span class="ln" data-n="491">    radius = [sum_up([r, <span class="t-n">4.0</span> * ROUNDING]) <span class="t-k">for</span> r <span class="t-k">in</span> radius]  <span class="t-c"># d0's own rounding, |d0_i| &lt;= 1</span></span>
-<span class="ln" data-n="492">    <span class="t-k">return</span> Vector(*(Quantity(a, DIMENSIONLESS, r) <span class="t-k">for</span> a, r <span class="t-k">in</span> <span class="t-b">zip</span>(d0, radius)))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">direction_range</span><span class="code-where">physics/constraints/joints.py · lines 463–494</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/constraints/joints.py" data-first="463" data-last="494"><span class="ln" data-n="463"><span class="t-k">def</span> <span class="t-f">direction_range</span>(gap):</span>
+<span class="ln" data-n="464">    <span class="t-d">"""d = g / |g| over every gap g its components' ranges allow, bounded by the turn of the</span></span>
+<span class="ln" data-n="465"><span class="t-d">    line alone (A8.8). Derivation: docs/tier_notes/tier8.md, "Why the joints' ranges grew".</span></span>
+<span class="ln" data-n="466"></span>
+<span class="ln" data-n="467"><span class="t-d">    With g0 the nominal gap, d0 = g0 / |g0| and t0 at a right angle to it, a gap g = g0 + D</span></span>
+<span class="ln" data-n="468"><span class="t-d">    has g . d0 &gt;= |g0| - R and |g . t0| = |D . t0| &lt;= T, where R = sum |d0_i| r_i and</span></span>
+<span class="ln" data-n="469"><span class="t-d">    T = sum |t0_i| r_i over the components' reaches r_i. So the line turns by an angle a with</span></span>
+<span class="ln" data-n="470"><span class="t-d">    sin a &lt;= tan a &lt;= s = T / (|g0| - R), and |d_i - d0_i| &lt;= (1 - cos a) |d0_i| + sin a |t0_i|</span></span>
+<span class="ln" data-n="471"><span class="t-d">    &lt;= s^2 |d0_i| + s |t0_i|. A reach along the line, R, enters only through |g0| - R: the</span></span>
+<span class="ln" data-n="472"><span class="t-d">    interval quotient g / |g| counted it again in each component, and a place's range along</span></span>
+<span class="ln" data-n="473"><span class="t-d">    the joint, which the joint keeps, widened the direction as much as one across it.</span></span>
+<span class="ln" data-n="474"><span class="t-d">    """</span></span>
+<span class="ln" data-n="475">    centre = [c.value <span class="t-k">for</span> c <span class="t-k">in</span> gap]</span>
+<span class="ln" data-n="476">    size = math.hypot(*centre)</span>
+<span class="ln" data-n="477">    reach = [up(<span class="t-b">max</span>(c.upper - v, v - c.lower, <span class="t-n">0.0</span>)) <span class="t-k">for</span> c, v <span class="t-k">in</span> <span class="t-b">zip</span>(gap, centre)]</span>
+<span class="ln" data-n="478">    <span class="t-k">if</span> size == <span class="t-n">0.0</span> <span class="t-k">or</span> <span class="t-b">len</span>(centre) != <span class="t-n">2</span>:</span>
+<span class="ln" data-n="479">        <span class="t-k">return</span> (<span class="t-n">1.0</span> / length(gap)) * gap</span>
+<span class="ln" data-n="480">    d0 = [v / size <span class="t-k">for</span> v <span class="t-k">in</span> centre]</span>
+<span class="ln" data-n="481">    t0 = [-d0[<span class="t-n">1</span>], d0[<span class="t-n">0</span>]]</span>
+<span class="ln" data-n="482">    along = sum_up([mul_up(<span class="t-b">abs</span>(a), r) <span class="t-k">for</span> a, r <span class="t-k">in</span> <span class="t-b">zip</span>(d0, reach)])</span>
+<span class="ln" data-n="483">    across = sum_up([mul_up(<span class="t-b">abs</span>(a), r) <span class="t-k">for</span> a, r <span class="t-k">in</span> <span class="t-b">zip</span>(t0, reach)])</span>
+<span class="ln" data-n="484">    room = (size - along) * (<span class="t-n">1.0</span> - <span class="t-n">2.0</span>**-<span class="t-n">50</span>)  <span class="t-c"># |g0| - R, rounded down</span></span>
+<span class="ln" data-n="485">    <span class="t-k">if</span> room &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A0.11: anchors that may coincide have no line between them</span></span>
+<span class="ln" data-n="486">        <span class="t-k">raise</span> IndeterminateError(</span>
+<span class="ln" data-n="487">            <span class="t-s">"a distance joint's anchors may coincide: no line between them to pull along"</span></span>
+<span class="ln" data-n="488">        )</span>
+<span class="ln" data-n="489">    s = up(up(across / room) * (<span class="t-n">1.0</span> + <span class="t-n">2.0</span>**-<span class="t-n">50</span>))</span>
+<span class="ln" data-n="490">    <span class="t-k">if</span> s &gt;= <span class="t-n">1.0</span>:  <span class="t-c"># the line may turn past a right angle: the quotient's own range</span></span>
+<span class="ln" data-n="491">        <span class="t-k">return</span> (<span class="t-n">1.0</span> / length(gap)) * gap</span>
+<span class="ln" data-n="492">    radius = [sum_up([mul_up(s, s, <span class="t-b">abs</span>(a)), mul_up(s, <span class="t-b">abs</span>(b))]) <span class="t-k">for</span> a, b <span class="t-k">in</span> <span class="t-b">zip</span>(d0, t0)]</span>
+<span class="ln" data-n="493">    radius = [sum_up([r, <span class="t-n">4.0</span> * ROUNDING]) <span class="t-k">for</span> r <span class="t-k">in</span> radius]  <span class="t-c"># d0's own rounding, |d0_i| &lt;= 1</span></span>
+<span class="ln" data-n="494">    <span class="t-k">return</span> Vector(*(Quantity(a, DIMENSIONLESS, r) <span class="t-k">for</span> a, r <span class="t-k">in</span> <span class="t-b">zip</span>(d0, radius)))</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; from physics.constraints.joints import direction_range</span>
 <span class="in">&gt;&gt;&gt; along = Vector2(Quantity(1.0, METRE, 0.01), Quantity(0.0, METRE))</span>
@@ -525,69 +525,69 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§3</span>A part of the error that turns with the swing</h2>
   <p>The solve's velocity after, <var>w</var>′ = <var>w</var> + <var>M</var>⁻¹ <var>J</var>ᵀ <var>A</var>⁻¹ (<var>t</var> − <var>J</var> <var>w</var>), moves with the geometry by −<var>M</var>⁻¹ <var>J</var>ᵀ <var>A</var>⁻¹ d<var>J</var> <var>w</var>′. For a bob at speed <var>v</var> on a joint of length <var>L</var> whose place is known to <var>a</var>, that term is <var>v a</var> / <var>L</var>, along the joint: the velocity's direction turns with the bob's place. The next solve projects the velocity onto the joint's tangent, <var>S</var> = <var>I</var> − <var>P</var>, which sends a vector along the joint to zero. The ranges were carried per axis, Σⱼ |<var>S</var>ᵢⱼ| <var>r</var>ⱼ, and a radial part <var>r</var> (|<var>d</var>ₓ|, |<var>d</var>ᵧ|) came out of |<var>S</var>| as 2 |<var>d</var>ₓ <var>d</var>ᵧ| <var>r</var> across the joint. Each step added (<var>v</var> / <var>L</var>) <var>a</var> sin 2φ to the velocity's range with no factor <var>d</var>t, and the two ranges grew as exp(<var>t</var> √(<var>v</var> / (<var>L</var> d<var>t</var>))), 58 a second in the run that refused.</p>
   <p>The solve now keeps each joint row's part as the signed vector <var>u</var>ₚ = <var>M</var>⁻¹ <var>J</var>ᵀ <var>A</var>⁻¹ <var>e</var>ₚ times the row's reach, and the next solve carries it as |<var>S u</var>ₚ| <a class="aid" href="correctness.html#assumption-A8.8">A8.8</a>. The error that term makes is σ <var>u</var>ₚ for one σ in [−1, 1]; between two solves an error is carried unchanged, the step adding widths alone; so the next solve's error is a rest within <var>r</var> − Σ |<var>u</var>ₚ| plus Σ σₚ <var>u</var>ₚ, and <var>S</var> maps it to <var>S</var>(rest) + Σ σₚ <var>S u</var>ₚ. A range narrower than the width declared has been set since, by an edit or another law, and the parts are dropped:</p>
-  <figure class="code"><figcaption><span class="code-name">_within</span><span class="code-where">physics/constraints/declared.py · lines 110–120</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/constraints/declared.py" data-first="110" data-last="120"><span class="ln" data-n="110"><span class="t-k">def</span> <span class="t-f">_within</span>(turned, radii):</span>
-<span class="ln" data-n="111">    <span class="t-d">"""The turned parts the ranges still hold (A8.8). Between two solves a velocity's error is</span></span>
-<span class="ln" data-n="112"><span class="t-d">    carried unchanged and its range only widens, so each range is at least the width the last</span></span>
-<span class="ln" data-n="113"><span class="t-d">    solve declared. A range narrower than that has been set by an edit or another law since,</span></span>
-<span class="ln" data-n="114"><span class="t-d">    and the parts are not used."""</span></span>
-<span class="ln" data-n="115">    <span class="t-k">if</span> <span class="t-k">not</span> turned:</span>
-<span class="ln" data-n="116">        <span class="t-k">return</span> []</span>
-<span class="ln" data-n="117">    parts, floor = turned</span>
-<span class="ln" data-n="118">    <span class="t-k">if</span> <span class="t-b">len</span>(floor) != <span class="t-b">len</span>(radii) <span class="t-k">or</span> <span class="t-b">any</span>(r &lt; f <span class="t-k">for</span> r, f <span class="t-k">in</span> <span class="t-b">zip</span>(radii, floor)):</span>
-<span class="ln" data-n="119">        <span class="t-k">return</span> []</span>
-<span class="ln" data-n="120">    <span class="t-k">return</span> parts</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_within</span><span class="code-where">physics/constraints/declared.py · lines 112–122</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/constraints/declared.py" data-first="112" data-last="122"><span class="ln" data-n="112"><span class="t-k">def</span> <span class="t-f">_within</span>(turned, radii):</span>
+<span class="ln" data-n="113">    <span class="t-d">"""The turned parts the ranges still hold (A8.8). Between two solves a velocity's error is</span></span>
+<span class="ln" data-n="114"><span class="t-d">    carried unchanged and its range only widens, so each range is at least the width the last</span></span>
+<span class="ln" data-n="115"><span class="t-d">    solve declared. A range narrower than that has been set by an edit or another law since,</span></span>
+<span class="ln" data-n="116"><span class="t-d">    and the parts are not used."""</span></span>
+<span class="ln" data-n="117">    <span class="t-k">if</span> <span class="t-k">not</span> turned:</span>
+<span class="ln" data-n="118">        <span class="t-k">return</span> []</span>
+<span class="ln" data-n="119">    parts, floor = turned</span>
+<span class="ln" data-n="120">    <span class="t-k">if</span> <span class="t-b">len</span>(floor) != <span class="t-b">len</span>(radii) <span class="t-k">or</span> <span class="t-b">any</span>(r &lt; f <span class="t-k">for</span> r, f <span class="t-k">in</span> <span class="t-b">zip</span>(radii, floor)):</span>
+<span class="ln" data-n="121">        <span class="t-k">return</span> []</span>
+<span class="ln" data-n="122">    <span class="t-k">return</span> parts</span></code></pre></div></figure>
   <p class="note">With both fixes the bob swung past the bottom, its place known per axis to ±0.0018 m at 0.3 s and ±0.021 m at 0.5 s, and a 5° swing refused at 2.114 s, one period. The cause was the box per axis itself: it forgot that the place's error and the velocity's are one error. The push across the rod and the last step's part along it, carried onto the turned tangent, cancel in their <var>v</var>² parts and leave the swing's own restoring term, −(<var>g</var> cos θ / <var>L</var>) <var>a</var>; declared each by its size they add, and the ranges grew as e<sup>λ<var>t</var></sup>, λ = √(2 <var>g</var> / <var>L</var>) = 4.43 a second at 5°, against the run's 4.48.</p>
   <p>The coordinator chose Lohner's QR method <a class="aid" href="correctness.html#assumption-A8.21">A8.21</a>. The error is carried as one set, a box in a frame <var>Q</var> that the step's Jacobian turns and a Householder factorisation keeps square, its part across the joints set by the joints themselves; each step adds its own error, the pull's turn within the step among it, |<var>z</var>| (|<var>v</var>| + |Δ<var>v</var>|) d<var>t</var> / (2 <var>L</var> − δ) by Dunkl and Williams's inequality. A test integrates the true swing beside the run and finds it within the ranges at every step: from level, ±0.0094 m at 0.6 s against a true error of 3.7 mm; at 5°, every step of ten periods. These ranges are first-order estimates. The Jacobian <var>D</var> is taken at the nominal state, where Lohner (1987) and Nedialkov and Jackson enclose it over the whole set by interval evaluation, and the pull's turn takes the pull at its mean over the step, |<var>z</var>| / d<var>t</var>.</p>
-  <figure class="code"><figcaption><span class="code-name">_householder</span><span class="code-where">mathematics/lohner.py · lines 382–408</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/lohner.py" data-first="382" data-last="408"><span class="ln" data-n="382"><span class="t-k">def</span> <span class="t-f">_householder</span>(b, r):</span>
-<span class="ln" data-n="383">    <span class="t-d">"""An orthogonal Q whose first columns span B's longest columns (|B_j| r_j), by Householder</span></span>
-<span class="ln" data-n="384"><span class="t-d">    reflections, as rows; B has n rows and at least n columns."""</span></span>
-<span class="ln" data-n="385">    n, m = <span class="t-b">len</span>(b), <span class="t-b">len</span>(b[<span class="t-n">0</span>])</span>
-<span class="ln" data-n="386">    order = <span class="t-b">sorted</span>(<span class="t-b">range</span>(m), key=<span class="t-k">lambda</span> j: -math.sqrt(<span class="t-b">sum</span>(b[i][j] ** <span class="t-n">2</span> <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(n))) * r[j])</span>
-<span class="ln" data-n="387">    a = [[b[i][j] <span class="t-k">for</span> j <span class="t-k">in</span> order] <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(n)]</span>
-<span class="ln" data-n="388">    q = [[<span class="t-n">1.0</span> <span class="t-k">if</span> i == j <span class="t-k">else</span> <span class="t-n">0.0</span> <span class="t-k">for</span> j <span class="t-k">in</span> <span class="t-b">range</span>(n)] <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(n)]</span>
-<span class="ln" data-n="389">    <span class="t-k">for</span> col <span class="t-k">in</span> <span class="t-b">range</span>(n - <span class="t-n">1</span>):</span>
-<span class="ln" data-n="390">        x = [a[i][col] <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(col, n)]</span>
-<span class="ln" data-n="391">        norm = math.sqrt(<span class="t-b">sum</span>(v * v <span class="t-k">for</span> v <span class="t-k">in</span> x))</span>
-<span class="ln" data-n="392">        <span class="t-k">if</span> norm == <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="393">            <span class="t-k">continue</span></span>
-<span class="ln" data-n="394">        alpha = -norm <span class="t-k">if</span> x[<span class="t-n">0</span>] &gt;= <span class="t-n">0.0</span> <span class="t-k">else</span> norm</span>
-<span class="ln" data-n="395">        v = <span class="t-b">list</span>(x)</span>
-<span class="ln" data-n="396">        v[<span class="t-n">0</span>] -= alpha</span>
-<span class="ln" data-n="397">        vv = <span class="t-b">sum</span>(t * t <span class="t-k">for</span> t <span class="t-k">in</span> v)</span>
-<span class="ln" data-n="398">        <span class="t-k">if</span> vv == <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="399">            <span class="t-k">continue</span></span>
-<span class="ln" data-n="400">        <span class="t-k">for</span> j <span class="t-k">in</span> <span class="t-b">range</span>(m):  <span class="t-c"># A &lt;- H A</span></span>
-<span class="ln" data-n="401">            f = <span class="t-n">2.0</span> * <span class="t-b">sum</span>(v[i - col] * a[i][j] <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(col, n)) / vv</span>
-<span class="ln" data-n="402">            <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(col, n):</span>
-<span class="ln" data-n="403">                a[i][j] -= f * v[i - col]</span>
-<span class="ln" data-n="404">        <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(n):  <span class="t-c"># Q &lt;- Q H, H = I - 2 v v^T / v^T v on rows col..n</span></span>
-<span class="ln" data-n="405">            f = <span class="t-n">2.0</span> * <span class="t-b">sum</span>(q[i][k] * v[k - col] <span class="t-k">for</span> k <span class="t-k">in</span> <span class="t-b">range</span>(col, n)) / vv</span>
-<span class="ln" data-n="406">            <span class="t-k">for</span> k <span class="t-k">in</span> <span class="t-b">range</span>(col, n):</span>
-<span class="ln" data-n="407">                q[i][k] -= f * v[k - col]</span>
-<span class="ln" data-n="408">    <span class="t-k">return</span> q</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_householder</span><span class="code-where">mathematics/lohner.py · lines 384–410</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/lohner.py" data-first="384" data-last="410"><span class="ln" data-n="384"><span class="t-k">def</span> <span class="t-f">_householder</span>(b, r):</span>
+<span class="ln" data-n="385">    <span class="t-d">"""An orthogonal Q whose first columns span B's longest columns (|B_j| r_j), by Householder</span></span>
+<span class="ln" data-n="386"><span class="t-d">    reflections, as rows; B has n rows and at least n columns."""</span></span>
+<span class="ln" data-n="387">    n, m = <span class="t-b">len</span>(b), <span class="t-b">len</span>(b[<span class="t-n">0</span>])</span>
+<span class="ln" data-n="388">    order = <span class="t-b">sorted</span>(<span class="t-b">range</span>(m), key=<span class="t-k">lambda</span> j: -math.sqrt(<span class="t-b">sum</span>(b[i][j] ** <span class="t-n">2</span> <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(n))) * r[j])</span>
+<span class="ln" data-n="389">    a = [[b[i][j] <span class="t-k">for</span> j <span class="t-k">in</span> order] <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(n)]</span>
+<span class="ln" data-n="390">    q = [[<span class="t-n">1.0</span> <span class="t-k">if</span> i == j <span class="t-k">else</span> <span class="t-n">0.0</span> <span class="t-k">for</span> j <span class="t-k">in</span> <span class="t-b">range</span>(n)] <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(n)]</span>
+<span class="ln" data-n="391">    <span class="t-k">for</span> col <span class="t-k">in</span> <span class="t-b">range</span>(n - <span class="t-n">1</span>):</span>
+<span class="ln" data-n="392">        x = [a[i][col] <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(col, n)]</span>
+<span class="ln" data-n="393">        norm = math.sqrt(<span class="t-b">sum</span>(v * v <span class="t-k">for</span> v <span class="t-k">in</span> x))</span>
+<span class="ln" data-n="394">        <span class="t-k">if</span> norm == <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="395">            <span class="t-k">continue</span></span>
+<span class="ln" data-n="396">        alpha = -norm <span class="t-k">if</span> x[<span class="t-n">0</span>] &gt;= <span class="t-n">0.0</span> <span class="t-k">else</span> norm</span>
+<span class="ln" data-n="397">        v = <span class="t-b">list</span>(x)</span>
+<span class="ln" data-n="398">        v[<span class="t-n">0</span>] -= alpha</span>
+<span class="ln" data-n="399">        vv = <span class="t-b">sum</span>(t * t <span class="t-k">for</span> t <span class="t-k">in</span> v)</span>
+<span class="ln" data-n="400">        <span class="t-k">if</span> vv == <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="401">            <span class="t-k">continue</span></span>
+<span class="ln" data-n="402">        <span class="t-k">for</span> j <span class="t-k">in</span> <span class="t-b">range</span>(m):  <span class="t-c"># A &lt;- H A</span></span>
+<span class="ln" data-n="403">            f = <span class="t-n">2.0</span> * <span class="t-b">sum</span>(v[i - col] * a[i][j] <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(col, n)) / vv</span>
+<span class="ln" data-n="404">            <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(col, n):</span>
+<span class="ln" data-n="405">                a[i][j] -= f * v[i - col]</span>
+<span class="ln" data-n="406">        <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(n):  <span class="t-c"># Q &lt;- Q H, H = I - 2 v v^T / v^T v on rows col..n</span></span>
+<span class="ln" data-n="407">            f = <span class="t-n">2.0</span> * <span class="t-b">sum</span>(q[i][k] * v[k - col] <span class="t-k">for</span> k <span class="t-k">in</span> <span class="t-b">range</span>(col, n)) / vv</span>
+<span class="ln" data-n="408">            <span class="t-k">for</span> k <span class="t-k">in</span> <span class="t-b">range</span>(col, n):</span>
+<span class="ln" data-n="409">                q[i][k] -= f * v[k - col]</span>
+<span class="ln" data-n="410">    <span class="t-k">return</span> q</span></code></pre></div></figure>
   <p>The ranges per axis now carry the same turn for every kind of row <a class="aid" href="correctness.html#assumption-A8.8">A8.8</a>. Each body moves within the step by at most (|<var>v</var>₀| + |Δ<var>v</var>|) d<var>t</var> / 2 on the mean; a rod's or a rope's line turns by 2 |Δ<var>g</var>| / (2 <var>L</var> − δ), a lever arm by |<var>r</var>| |Δθ|, a contact's normal with its face or its line. The impulse acts over the mean turn, and the rate is kept at the step's true end, the place's own error Δ<var>v</var> d<var>t</var> / 2 away. A bar pinned at its end and released level moves inward at 5.4e-8 m/s after one step, where its range per axis was 0; with the turn, a test holds every range of a pin, a rope, a rim anchor, a rod and a sliding block against the true motion at every step. The term is a first-order estimate as well, at the mean pull.</p>
-  <figure class="code"><figcaption><span class="code-name">turned_coefficients</span><span class="code-where">physics/constraints/within.py · lines 66–87</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/constraints/within.py" data-first="66" data-last="87"><span class="ln" data-n="66"><span class="t-k">def</span> <span class="t-f">turned_coefficients</span>(row, bodies, moving, dt):</span>
-<span class="ln" data-n="67">    <span class="t-d">"""(mean, end): each {(body index, axis): |dc|}, the row's coefficients' change on each</span></span>
-<span class="ln" data-n="68"><span class="t-d">    velocity, its mean over the step and at the step's end (A8.8).</span></span>
-<span class="ln" data-n="69"></span>
-<span class="ln" data-n="70"><span class="t-d">    A linear coefficient changes by the direction's turn |dd|, an angular one, r x d, by</span></span>
-<span class="ln" data-n="71"><span class="t-d">    |dr| + |r| |dd|. A row of a fresh contact is left to Tier 7's drift (A7.10).</span></span>
-<span class="ln" data-n="72"><span class="t-d">    """</span></span>
-<span class="ln" data-n="73">    ends = _ends(row, bodies)</span>
-<span class="ln" data-n="74">    <span class="t-k">if</span> <span class="t-k">not</span> ends:</span>
-<span class="ln" data-n="75">        <span class="t-k">return</span> {}, {}</span>
-<span class="ln" data-n="76">    still = Motion()</span>
-<span class="ln" data-n="77">    found = []</span>
-<span class="ln" data-n="78">    <span class="t-k">for</span> which <span class="t-k">in</span> (<span class="t-s">"mean"</span>, <span class="t-s">"end"</span>):</span>
-<span class="ln" data-n="79">        direction, shifts = _turns(row, bodies, ends, moving, still, dt, which)</span>
-<span class="ln" data-n="80">        part = {}</span>
-<span class="ln" data-n="81">        <span class="t-k">for</span> (k, offset), shift <span class="t-k">in</span> <span class="t-b">zip</span>(ends, shifts):</span>
-<span class="ln" data-n="82">            <span class="t-k">if</span> k <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> k <span class="t-k">not</span> <span class="t-k">in</span> moving:</span>
-<span class="ln" data-n="83">                <span class="t-k">continue</span></span>
-<span class="ln" data-n="84">            part[(k, <span class="t-n">0</span>)] = part[(k, <span class="t-n">1</span>)] = up(direction * GROWTH)</span>
-<span class="ln" data-n="85">            part[(k, <span class="t-n">2</span>)] = up((shift + offset * direction) * GROWTH)</span>
-<span class="ln" data-n="86">        found.append(part)</span>
-<span class="ln" data-n="87">    <span class="t-k">return</span> found[<span class="t-n">0</span>], found[<span class="t-n">1</span>]</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">turned_coefficients</span><span class="code-where">physics/constraints/within.py · lines 68–89</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/constraints/within.py" data-first="68" data-last="89"><span class="ln" data-n="68"><span class="t-k">def</span> <span class="t-f">turned_coefficients</span>(row, bodies, moving, dt):</span>
+<span class="ln" data-n="69">    <span class="t-d">"""(mean, end): each {(body index, axis): |dc|}, the row's coefficients' change on each</span></span>
+<span class="ln" data-n="70"><span class="t-d">    velocity, its mean over the step and at the step's end (A8.8).</span></span>
+<span class="ln" data-n="71"></span>
+<span class="ln" data-n="72"><span class="t-d">    A linear coefficient changes by the direction's turn |dd|, an angular one, r x d, by</span></span>
+<span class="ln" data-n="73"><span class="t-d">    |dr| + |r| |dd|. A row of a fresh contact is left to Tier 7's drift (A7.10).</span></span>
+<span class="ln" data-n="74"><span class="t-d">    """</span></span>
+<span class="ln" data-n="75">    ends = _ends(row, bodies)</span>
+<span class="ln" data-n="76">    <span class="t-k">if</span> <span class="t-k">not</span> ends:</span>
+<span class="ln" data-n="77">        <span class="t-k">return</span> {}, {}</span>
+<span class="ln" data-n="78">    still = Motion()</span>
+<span class="ln" data-n="79">    found = []</span>
+<span class="ln" data-n="80">    <span class="t-k">for</span> which <span class="t-k">in</span> (<span class="t-s">"mean"</span>, <span class="t-s">"end"</span>):</span>
+<span class="ln" data-n="81">        direction, shifts = _turns(row, bodies, ends, moving, still, dt, which)</span>
+<span class="ln" data-n="82">        part = {}</span>
+<span class="ln" data-n="83">        <span class="t-k">for</span> (k, offset), shift <span class="t-k">in</span> <span class="t-b">zip</span>(ends, shifts):</span>
+<span class="ln" data-n="84">            <span class="t-k">if</span> k <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> k <span class="t-k">not</span> <span class="t-k">in</span> moving:</span>
+<span class="ln" data-n="85">                <span class="t-k">continue</span></span>
+<span class="ln" data-n="86">            part[(k, <span class="t-n">0</span>)] = part[(k, <span class="t-n">1</span>)] = up(direction * GROWTH)</span>
+<span class="ln" data-n="87">            part[(k, <span class="t-n">2</span>)] = up((shift + offset * direction) * GROWTH)</span>
+<span class="ln" data-n="88">        found.append(part)</span>
+<span class="ln" data-n="89">    <span class="t-k">return</span> found[<span class="t-n">0</span>], found[<span class="t-n">1</span>]</span></code></pre></div></figure>
   <p class="note">What remains is each step's own error, Euler's and the pull's turn, added by its size: along a swing the true ones partly cancel, and the 5° swing's range grows by under a millimetre a second while its true error stays near 1e-4 m. A smaller step shrinks the bound in proportion; a shadow run at half the step, as Tier 9's springs use, would estimate it from the run.</p>
 </section>
 
@@ -647,26 +647,26 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="period">
   <h2><span class="sec">§5</span>The period of a wide swing</h2>
   <p>Energy gives a pendulum's swing, θ′² = (2 <var>g</var> / <var>L</var>)(cos θ − cos θ₀), and the period <var>T</var> = 4 √(<var>L</var> / <var>g</var>) <var>K</var>(<var>k</var>), <var>k</var> = sin(θ₀ / 2). Gauss found <var>K</var>(<var>k</var>) = π / (2 <var>M</var>(1, √(1 − <var>k</var>²))), <var>M</var> the arithmetic-geometric mean, whose two sequences bracket it from both sides and close quadratically: so <var>T</var> = 2π √(<var>L</var> / <var>g</var>) / <var>M</var>(1, cos(θ₀ / 2)) <a class="aid" href="correctness.html#assumption-A8.11">A8.11</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">arithmetic_geometric_mean</span><span class="code-where">mathematics/elliptic.py · lines 15–34</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/elliptic.py" data-first="15" data-last="34"><span class="ln" data-n="15"><span class="t-k">def</span> <span class="t-f">arithmetic_geometric_mean</span>(a, b):</span>
-<span class="ln" data-n="16">    <span class="t-d">"""M(a, b) for two positive numbers, its range the last bracket [b_n, a_n] (A8.11).</span></span>
-<span class="ln" data-n="17"></span>
-<span class="ln" data-n="18"><span class="t-d">    a' = (a + b) / 2,  b' = sqrt(a b),  b_n &lt;= M &lt;= a_n</span></span>
-<span class="ln" data-n="19"><span class="t-d">    """</span></span>
-<span class="ln" data-n="20">    require(a, b.dimension, <span class="t-s">"an arithmetic-geometric mean's first number"</span>)</span>
-<span class="ln" data-n="21">    <span class="t-k">if</span> a.lower &lt;= <span class="t-n">0.0</span> <span class="t-k">or</span> b.lower &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A8.11: the means of two positive numbers</span></span>
-<span class="ln" data-n="22">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"the arithmetic-geometric mean takes two positive numbers, not {a}, {b}"</span>)</span>
-<span class="ln" data-n="23">    <span class="t-k">if</span> a.value &lt; b.value:</span>
-<span class="ln" data-n="24">        a, b = b, a</span>
-<span class="ln" data-n="25">    width = a.upper - b.lower</span>
-<span class="ln" data-n="26">    <span class="t-k">for</span> _ <span class="t-k">in</span> <span class="t-b">range</span>(STEPS):</span>
-<span class="ln" data-n="27">        a, b = (a + b) * <span class="t-n">0.5</span>, sqrt(a * b)</span>
-<span class="ln" data-n="28">        narrower = <span class="t-b">max</span>(a.upper, b.upper) - <span class="t-b">min</span>(a.lower, b.lower)</span>
-<span class="ln" data-n="29">        <span class="t-k">if</span> narrower &gt;= width:</span>
-<span class="ln" data-n="30">            <span class="t-k">break</span></span>
-<span class="ln" data-n="31">        width = narrower</span>
-<span class="ln" data-n="32">    low = <span class="t-b">min</span>(a.lower, b.lower)</span>
-<span class="ln" data-n="33">    high = <span class="t-b">max</span>(a.upper, b.upper)</span>
-<span class="ln" data-n="34">    <span class="t-k">return</span> between(Quantity(low, a.dimension), Quantity(high, a.dimension))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">arithmetic_geometric_mean</span><span class="code-where">mathematics/elliptic.py · lines 17–36</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/elliptic.py" data-first="17" data-last="36"><span class="ln" data-n="17"><span class="t-k">def</span> <span class="t-f">arithmetic_geometric_mean</span>(a, b):</span>
+<span class="ln" data-n="18">    <span class="t-d">"""M(a, b) for two positive numbers, its range the last bracket [b_n, a_n] (A8.11).</span></span>
+<span class="ln" data-n="19"></span>
+<span class="ln" data-n="20"><span class="t-d">    a' = (a + b) / 2,  b' = sqrt(a b),  b_n &lt;= M &lt;= a_n</span></span>
+<span class="ln" data-n="21"><span class="t-d">    """</span></span>
+<span class="ln" data-n="22">    require(a, b.dimension, <span class="t-s">"an arithmetic-geometric mean's first number"</span>)</span>
+<span class="ln" data-n="23">    <span class="t-k">if</span> a.lower &lt;= <span class="t-n">0.0</span> <span class="t-k">or</span> b.lower &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A8.11: the means of two positive numbers</span></span>
+<span class="ln" data-n="24">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"the arithmetic-geometric mean takes two positive numbers, not {a}, {b}"</span>)</span>
+<span class="ln" data-n="25">    <span class="t-k">if</span> a.value &lt; b.value:</span>
+<span class="ln" data-n="26">        a, b = b, a</span>
+<span class="ln" data-n="27">    width = a.upper - b.lower</span>
+<span class="ln" data-n="28">    <span class="t-k">for</span> _ <span class="t-k">in</span> <span class="t-b">range</span>(STEPS):</span>
+<span class="ln" data-n="29">        a, b = (a + b) * <span class="t-n">0.5</span>, sqrt(a * b)</span>
+<span class="ln" data-n="30">        narrower = <span class="t-b">max</span>(a.upper, b.upper) - <span class="t-b">min</span>(a.lower, b.lower)</span>
+<span class="ln" data-n="31">        <span class="t-k">if</span> narrower &gt;= width:</span>
+<span class="ln" data-n="32">            <span class="t-k">break</span></span>
+<span class="ln" data-n="33">        width = narrower</span>
+<span class="ln" data-n="34">    low = <span class="t-b">min</span>(a.lower, b.lower)</span>
+<span class="ln" data-n="35">    high = <span class="t-b">max</span>(a.upper, b.upper)</span>
+<span class="ln" data-n="36">    <span class="t-k">return</span> between(Quantity(low, a.dimension), Quantity(high, a.dimension))</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics import angles</span>
 <span class="in">&gt;&gt;&gt; from physics.constraints.pendulum import simple_period, small_angle_error, small_angle_period</span>
 <span class="in">&gt;&gt;&gt; L, g = decimal("1", METRE), decimal("9.82022", METRE_PER_SECOND_SQUARED)</span>

@@ -624,7 +624,7 @@ def rewrite_python(path, source):
 
 PATH_FILES = {old: new for old, new in LAYOUT.items() if old != SPLIT_OLD}
 PATH_RE = re.compile(r"(?<![\w/.])engine/tier\d+[a-z]?_\w+/(?:\w+\.py|__init__\.py)(?!\w)")
-SPLIT_PATH_RE = re.compile(re.escape(SPLIT_OLD) + r"(::World|\.World)?")
+SPLIT_PATH_RE = re.compile(re.escape(SPLIT_OLD) + r"(::World|:World|\.World)?")
 DIR_RE = re.compile(r"(?<![\w/.])engine/(tier\d+[a-z]?_\w+)(/?)")
 DOT_RE = re.compile(r"(?<![\w.])engine\.(tier\d+[a-z]?_\w+)(?:\.(\w+))?")
 IMPORT_LINE_RE = re.compile(
@@ -729,6 +729,17 @@ def used_names(text):
     return {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)} | {n.value.id for n in ast.walk(tree) if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name)}
 
 
+def rewrite_names(text, names, module):
+    """`NAME` as `module.NAME` at every Name node that loads or stores it (by `ast` positions)."""
+    tree = ast.parse(text)
+    rows = text.splitlines(keepends=True)
+    nodes = [n for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id in names]
+    for node in sorted(nodes, key=lambda n: (n.lineno, n.col_offset), reverse=True):
+        row = rows[node.lineno - 1]
+        rows[node.lineno - 1] = row[: node.col_offset] + f"{module}.{node.id}" + row[node.end_col_offset :]
+    return "".join(rows)
+
+
 def write_world(source, laws_module):
     """simulation/world.py: the World class under the imports it uses, the laws' names imported from laws."""
     laws_text, world_text, tree = split_integrators(source)
@@ -752,9 +763,16 @@ def write_world(source, laws_module):
                 header.append(statement(node.module, [(a.name, a.asname) for a in kept]))
             else:
                 header.extend(f"import {a.name}" + (f" as {a.asname}" if a.asname else "") for a in kept)
-    own = sorted(n for n in needed if n in top_level and n != "__all__")
+    constants = {n for n in top_level if n.isupper() and n != "__all__"}
+    own = sorted(n for n in needed if n in top_level and n != "__all__" and n not in constants)
     if own:
         header.append(statement(laws_module, [(n, None) for n in own]))
+    used = sorted(needed & constants)
+    if used:
+        # a constant is read through its module at each use, as it was in the one module: a test or a
+        # preset that sets laws.TURN_LIMIT changes what the World reads (tests/test_tier5_world_error.py)
+        header.append(statement(laws_module.rpartition(".")[0], [(laws_module.rpartition(".")[2], "laws_module")]))
+        world_text = rewrite_names(world_text, used, "laws_module")
     docstring = (
         '"""The World: bodies whose forces depend on where they all are, stepped together (A5.5, A5.6).\n\n'
         "Moved from the Tier 5 integrators module by Phase R stage 1 (docs/plans/architecture.md,\n"

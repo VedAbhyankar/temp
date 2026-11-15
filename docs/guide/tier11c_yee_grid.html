@@ -431,64 +431,64 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>In empty space Faraday's law reads curl <var>E</var> = −∂<var>B</var>/∂<var>t</var> and Ampère–Maxwell's reads curl <var>B</var> = μ₀ ε₀ ∂<var>E</var>/∂<var>t</var>. Each field's change in time is the other's curl in space. Kane Yee (1966) kept that pairing on the grid itself: on a line, E<sub>y</sub> sits on the nodes and <var>c B</var><sub>z</sub> half-way between them, and <var>c B</var> is taken half a step in time apart from E <a class="aid" href="correctness.html#assumption-A11.35">A11.35</a>. A curl across one cell then reads two neighbours that straddle the place it is made for, with no averaging. With the Courant number <var>S</var> = <var>c</var> d<var>t</var> / d<var>s</var>, holding <var>c B</var> in the unit of E:</p>
   <p class="formula"><var>c B</var> ← <var>c B</var> − <var>S</var> curl <var>E</var> &nbsp;&nbsp;&nbsp; <var>E</var> ← <var>E</var> + <var>S</var> curl (<var>c B</var>) − (d<var>t</var> / ε₀) <var>J</var></p>
   <p>A full step is the two half-steps in turn. <code>half_step</code> refuses to take one law twice in a row, since after a Faraday half-step <var>c B</var> is already half a step ahead of E and the same law would carry it a whole step ahead:</p>
-  <figure class="code"><figcaption><span class="code-name">YeeGrid.half_step</span><span class="code-where">physics/electromagnetism/fields_that_move/yee.py · lines 315–368</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/electromagnetism/fields_that_move/yee.py" data-first="315" data-last="368"><span class="ln" data-n="315">    <span class="t-k">def</span> <span class="t-f">half_step</span>(self, law, kicks=<span class="t-k">None</span>):</span>
-<span class="ln" data-n="316">        <span class="t-d">"""One half-step of `law`, "faraday" or "ampere"; the two alternate (A11.35).</span></span>
-<span class="ln" data-n="317"></span>
-<span class="ln" data-n="318"><span class="t-d">        kicks: for "ampere", {(axis, flat index): (dt / eps0) J} in V/m, the current's share</span></span>
-<span class="ln" data-n="319"><span class="t-d">        (A11.33), as current_kicks gives them."""</span></span>
-<span class="ln" data-n="320">        <span class="t-k">if</span> law <span class="t-k">not</span> <span class="t-k">in</span> LAWS:</span>
-<span class="ln" data-n="321">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a half-step follows one of {LAWS}, not {law!r}"</span>)</span>
-<span class="ln" data-n="322">        <span class="t-k">if</span> self.last == law:  <span class="t-c"># A11.35: E and c B are staggered in time, so the laws alternate</span></span>
-<span class="ln" data-n="323">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(</span>
-<span class="ln" data-n="324">                <span class="t-s">f"a half-step of {law} follows a half-step of the other law: E and c B are "</span></span>
-<span class="ln" data-n="325">                <span class="t-s">"staggered by half a step, each moved by the other's curl (A11.35)"</span></span>
-<span class="ln" data-n="326">            )</span>
-<span class="ln" data-n="327">        S = self.courant</span>
-<span class="ln" data-n="328">        source, target = (self.E, self.cB) <span class="t-k">if</span> law == <span class="t-s">"faraday"</span> <span class="t-k">else</span> (self.cB, self.E)</span>
-<span class="ln" data-n="329">        sign = -<span class="t-n">1.0</span> <span class="t-k">if</span> law == <span class="t-s">"faraday"</span> <span class="t-k">else</span> <span class="t-n">1.0</span></span>
-<span class="ln" data-n="330">        switched_on = self.faraday_on <span class="t-k">if</span> law == <span class="t-s">"faraday"</span> <span class="t-k">else</span> self.ampere_on  <span class="t-c"># A11.51</span></span>
-<span class="ln" data-n="331">        e_axes, b_axes = self.held()</span>
-<span class="ln" data-n="332">        largest = self.rounding.largest([self.E[a] <span class="t-k">for</span> a <span class="t-k">in</span> e_axes], [self.cB[a] <span class="t-k">for</span> a <span class="t-k">in</span> b_axes])</span>
-<span class="ln" data-n="333">        kicks = kicks <span class="t-k">or</span> {}</span>
-<span class="ln" data-n="334">        written, olds = <span class="t-n">0</span>, {}</span>
-<span class="ln" data-n="335">        <span class="t-k">if</span> switched_on:</span>
-<span class="ln" data-n="336">            <span class="t-k">for</span> a, terms <span class="t-k">in</span> self._updates[law]:</span>
-<span class="ln" data-n="337">                old = olds[a] = target[a]</span>
-<span class="ln" data-n="338">                <span class="t-k">if</span> <span class="t-b">len</span>(terms) == <span class="t-n">2</span>:</span>
-<span class="ln" data-n="339">                    (f1, s1, _, _, p1, m1), (f2, s2, _, _, p2, m2) = terms</span>
-<span class="ln" data-n="340">                    k1, k2 = sign * S * s1, sign * S * s2</span>
-<span class="ln" data-n="341">                    g1, g2 = source[f1], source[f2]</span>
-<span class="ln" data-n="342">                    new = [x + (k1 * (a - b) + k2 * (c - d))</span>
-<span class="ln" data-n="343">                           <span class="t-k">for</span> x, a, b, c, d <span class="t-k">in</span> <span class="t-b">zip</span>(old, p1(g1), m1(g1), p2(g2), m2(g2))]  <span class="t-c"># fmt: skip</span></span>
-<span class="ln" data-n="344">                <span class="t-k">else</span>:</span>
-<span class="ln" data-n="345">                    f1, s1, _, _, p1, m1 = terms[<span class="t-n">0</span>]</span>
-<span class="ln" data-n="346">                    k1, g1 = sign * S * s1, source[f1]</span>
-<span class="ln" data-n="347">                    new = [x + k1 * (a - b) <span class="t-k">for</span> x, a, b <span class="t-k">in</span> <span class="t-b">zip</span>(old, p1(g1), m1(g1))]</span>
-<span class="ln" data-n="348">                new.append(<span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="349">                target[a] = new</span>
-<span class="ln" data-n="350">                written += self.size</span>
-<span class="ln" data-n="351">        <span class="t-k">if</span> law == <span class="t-s">"ampere"</span>:</span>
-<span class="ln" data-n="352">            self.sourced = self.sourced <span class="t-k">or</span> <span class="t-b">bool</span>(kicks)</span>
-<span class="ln" data-n="353">            <span class="t-k">for</span> (a, index), kick <span class="t-k">in</span> kicks.items():</span>
-<span class="ln" data-n="354">                self.E[a][index] -= kick  <span class="t-c"># A11.33: the current drains E, (dt / eps0) J</span></span>
-<span class="ln" data-n="355">            self.amperes += <span class="t-n">1</span></span>
-<span class="ln" data-n="356">        <span class="t-k">else</span>:</span>
-<span class="ln" data-n="357">            self.faradays += <span class="t-n">1</span></span>
-<span class="ln" data-n="358">        drunk, sizes = [], []</span>
-<span class="ln" data-n="359">        <span class="t-k">for</span> a, index, keep, scale, alpha <span class="t-k">in</span> self._layer[<span class="t-s">"E"</span> <span class="t-k">if</span> law == <span class="t-s">"ampere"</span> <span class="t-k">else</span> <span class="t-s">"B"</span>]:  <span class="t-c"># A11.41</span></span>
-<span class="ln" data-n="360">            previous = olds[a][index] <span class="t-k">if</span> a <span class="t-k">in</span> olds <span class="t-k">else</span> target[a][index]</span>
-<span class="ln" data-n="361">            target[a][index] = now = keep * previous + scale * (target[a][index] - previous)</span>
-<span class="ln" data-n="362">            both = now + previous</span>
-<span class="ln" data-n="363">            drunk.append(alpha * both * both)  <span class="t-c"># A11.39: the loss's fall of the energy</span></span>
-<span class="ln" data-n="364">            sizes.append(alpha * <span class="t-b">abs</span>(both))</span>
-<span class="ln" data-n="365">        <span class="t-k">if</span> drunk:</span>
-<span class="ln" data-n="366">            self.absorbed.append(math.fsum(drunk), math.fsum(sizes), self.alphas[law], drunk)</span>
-<span class="ln" data-n="367">        self.rounding.injected(written, largest, <span class="t-b">tuple</span>(kicks.values()), self.layered)</span>
-<span class="ln" data-n="368">        self.last = law</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">YeeGrid.step</span><span class="code-where">physics/electromagnetism/fields_that_move/yee.py · lines 381–384</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/electromagnetism/fields_that_move/yee.py" data-first="381" data-last="384"><span class="ln" data-n="381">    <span class="t-k">def</span> <span class="t-f">step</span>(self, kicks=<span class="t-k">None</span>):</span>
-<span class="ln" data-n="382">        <span class="t-d">"""A full step: Faraday's half-step, then Ampere-Maxwell's with the current (A11.35)."""</span></span>
-<span class="ln" data-n="383">        self.half_step(<span class="t-s">"faraday"</span>)</span>
-<span class="ln" data-n="384">        self.half_step(<span class="t-s">"ampere"</span>, kicks)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">YeeGrid.half_step</span><span class="code-where">physics/electromagnetism/fields_that_move/yee.py · lines 317–370</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/electromagnetism/fields_that_move/yee.py" data-first="317" data-last="370"><span class="ln" data-n="317">    <span class="t-k">def</span> <span class="t-f">half_step</span>(self, law, kicks=<span class="t-k">None</span>):</span>
+<span class="ln" data-n="318">        <span class="t-d">"""One half-step of `law`, "faraday" or "ampere"; the two alternate (A11.35).</span></span>
+<span class="ln" data-n="319"></span>
+<span class="ln" data-n="320"><span class="t-d">        kicks: for "ampere", {(axis, flat index): (dt / eps0) J} in V/m, the current's share</span></span>
+<span class="ln" data-n="321"><span class="t-d">        (A11.33), as current_kicks gives them."""</span></span>
+<span class="ln" data-n="322">        <span class="t-k">if</span> law <span class="t-k">not</span> <span class="t-k">in</span> LAWS:</span>
+<span class="ln" data-n="323">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a half-step follows one of {LAWS}, not {law!r}"</span>)</span>
+<span class="ln" data-n="324">        <span class="t-k">if</span> self.last == law:  <span class="t-c"># A11.35: E and c B are staggered in time, so the laws alternate</span></span>
+<span class="ln" data-n="325">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(</span>
+<span class="ln" data-n="326">                <span class="t-s">f"a half-step of {law} follows a half-step of the other law: E and c B are "</span></span>
+<span class="ln" data-n="327">                <span class="t-s">"staggered by half a step, each moved by the other's curl (A11.35)"</span></span>
+<span class="ln" data-n="328">            )</span>
+<span class="ln" data-n="329">        S = self.courant</span>
+<span class="ln" data-n="330">        source, target = (self.E, self.cB) <span class="t-k">if</span> law == <span class="t-s">"faraday"</span> <span class="t-k">else</span> (self.cB, self.E)</span>
+<span class="ln" data-n="331">        sign = -<span class="t-n">1.0</span> <span class="t-k">if</span> law == <span class="t-s">"faraday"</span> <span class="t-k">else</span> <span class="t-n">1.0</span></span>
+<span class="ln" data-n="332">        switched_on = self.faraday_on <span class="t-k">if</span> law == <span class="t-s">"faraday"</span> <span class="t-k">else</span> self.ampere_on  <span class="t-c"># A11.51</span></span>
+<span class="ln" data-n="333">        e_axes, b_axes = self.held()</span>
+<span class="ln" data-n="334">        largest = self.rounding.largest([self.E[a] <span class="t-k">for</span> a <span class="t-k">in</span> e_axes], [self.cB[a] <span class="t-k">for</span> a <span class="t-k">in</span> b_axes])</span>
+<span class="ln" data-n="335">        kicks = kicks <span class="t-k">or</span> {}</span>
+<span class="ln" data-n="336">        written, olds = <span class="t-n">0</span>, {}</span>
+<span class="ln" data-n="337">        <span class="t-k">if</span> switched_on:</span>
+<span class="ln" data-n="338">            <span class="t-k">for</span> a, terms <span class="t-k">in</span> self._updates[law]:</span>
+<span class="ln" data-n="339">                old = olds[a] = target[a]</span>
+<span class="ln" data-n="340">                <span class="t-k">if</span> <span class="t-b">len</span>(terms) == <span class="t-n">2</span>:</span>
+<span class="ln" data-n="341">                    (f1, s1, _, _, p1, m1), (f2, s2, _, _, p2, m2) = terms</span>
+<span class="ln" data-n="342">                    k1, k2 = sign * S * s1, sign * S * s2</span>
+<span class="ln" data-n="343">                    g1, g2 = source[f1], source[f2]</span>
+<span class="ln" data-n="344">                    new = [x + (k1 * (a - b) + k2 * (c - d))</span>
+<span class="ln" data-n="345">                           <span class="t-k">for</span> x, a, b, c, d <span class="t-k">in</span> <span class="t-b">zip</span>(old, p1(g1), m1(g1), p2(g2), m2(g2))]  <span class="t-c"># fmt: skip</span></span>
+<span class="ln" data-n="346">                <span class="t-k">else</span>:</span>
+<span class="ln" data-n="347">                    f1, s1, _, _, p1, m1 = terms[<span class="t-n">0</span>]</span>
+<span class="ln" data-n="348">                    k1, g1 = sign * S * s1, source[f1]</span>
+<span class="ln" data-n="349">                    new = [x + k1 * (a - b) <span class="t-k">for</span> x, a, b <span class="t-k">in</span> <span class="t-b">zip</span>(old, p1(g1), m1(g1))]</span>
+<span class="ln" data-n="350">                new.append(<span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="351">                target[a] = new</span>
+<span class="ln" data-n="352">                written += self.size</span>
+<span class="ln" data-n="353">        <span class="t-k">if</span> law == <span class="t-s">"ampere"</span>:</span>
+<span class="ln" data-n="354">            self.sourced = self.sourced <span class="t-k">or</span> <span class="t-b">bool</span>(kicks)</span>
+<span class="ln" data-n="355">            <span class="t-k">for</span> (a, index), kick <span class="t-k">in</span> kicks.items():</span>
+<span class="ln" data-n="356">                self.E[a][index] -= kick  <span class="t-c"># A11.33: the current drains E, (dt / eps0) J</span></span>
+<span class="ln" data-n="357">            self.amperes += <span class="t-n">1</span></span>
+<span class="ln" data-n="358">        <span class="t-k">else</span>:</span>
+<span class="ln" data-n="359">            self.faradays += <span class="t-n">1</span></span>
+<span class="ln" data-n="360">        drunk, sizes = [], []</span>
+<span class="ln" data-n="361">        <span class="t-k">for</span> a, index, keep, scale, alpha <span class="t-k">in</span> self._layer[<span class="t-s">"E"</span> <span class="t-k">if</span> law == <span class="t-s">"ampere"</span> <span class="t-k">else</span> <span class="t-s">"B"</span>]:  <span class="t-c"># A11.41</span></span>
+<span class="ln" data-n="362">            previous = olds[a][index] <span class="t-k">if</span> a <span class="t-k">in</span> olds <span class="t-k">else</span> target[a][index]</span>
+<span class="ln" data-n="363">            target[a][index] = now = keep * previous + scale * (target[a][index] - previous)</span>
+<span class="ln" data-n="364">            both = now + previous</span>
+<span class="ln" data-n="365">            drunk.append(alpha * both * both)  <span class="t-c"># A11.39: the loss's fall of the energy</span></span>
+<span class="ln" data-n="366">            sizes.append(alpha * <span class="t-b">abs</span>(both))</span>
+<span class="ln" data-n="367">        <span class="t-k">if</span> drunk:</span>
+<span class="ln" data-n="368">            self.absorbed.append(math.fsum(drunk), math.fsum(sizes), self.alphas[law], drunk)</span>
+<span class="ln" data-n="369">        self.rounding.injected(written, largest, <span class="t-b">tuple</span>(kicks.values()), self.layered)</span>
+<span class="ln" data-n="370">        self.last = law</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">YeeGrid.step</span><span class="code-where">physics/electromagnetism/fields_that_move/yee.py · lines 383–386</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/electromagnetism/fields_that_move/yee.py" data-first="383" data-last="386"><span class="ln" data-n="383">    <span class="t-k">def</span> <span class="t-f">step</span>(self, kicks=<span class="t-k">None</span>):</span>
+<span class="ln" data-n="384">        <span class="t-d">"""A full step: Faraday's half-step, then Ampere-Maxwell's with the current (A11.35)."""</span></span>
+<span class="ln" data-n="385">        self.half_step(<span class="t-s">"faraday"</span>)</span>
+<span class="ln" data-n="386">        self.half_step(<span class="t-s">"ampere"</span>, kicks)</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; import math</span>
 <span class="in">&gt;&gt;&gt; from physics.electromagnetism.fields_that_move import dispersion</span>
 <span class="in">&gt;&gt;&gt; from physics.electromagnetism.fields_that_move.yee import CourantError, YeeGrid, courant_limit</span>
@@ -504,21 +504,21 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="exact">
   <h2><span class="sec">§2</span>One cell a step, exactly</h2>
   <p>Take a line at <var>S</var> = 1 and a pulse of E, <var>f</var>(<var>x</var>), released from rest: <code>start_at_rest</code> sets <var>c B</var> half a step back to <var>S</var>/2 times the curl of E, so that each wave is symmetric about <var>t</var> = 0 <a class="aid" href="correctness.html#assumption-A11.38">A11.38</a>. At <var>S</var> = 1 the two half-steps are the discrete form of d'Alembert's solution, E(<var>x</var>, <var>n</var>) = ½ [<var>f</var>(<var>x</var> − <var>n</var> d<var>s</var>) + <var>f</var>(<var>x</var> + <var>n</var> d<var>s</var>)]: half the pulse runs left and half right, one cell a step. The check below paints a Gaussian two cells wide on 40 cells of 1 m (the unit is the grid's own: only <var>S</var> matters), takes 5 steps, and sets each node against d'Alembert's value.</p>
-  <figure class="code"><figcaption><span class="code-name">YeeGrid.start_at_rest</span><span class="code-where">physics/electromagnetism/fields_that_move/yee.py · lines 432–446</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/electromagnetism/fields_that_move/yee.py" data-first="432" data-last="446"><span class="ln" data-n="432">    <span class="t-k">def</span> <span class="t-f">start_at_rest</span>(self):</span>
-<span class="ln" data-n="433">        <span class="t-d">"""Set c B half a step back from the painted E as a field released from rest: c B at</span></span>
-<span class="ln" data-n="434"><span class="t-d">        -dt/2 is S/2 times the curl of E, so the first Faraday half-step carries it to -S/2</span></span>
-<span class="ln" data-n="435"><span class="t-d">        times the curl at +dt/2, symmetric about t = 0. Each plane wave of E then reads</span></span>
-<span class="ln" data-n="436"><span class="t-d">        cos(omega n dt) of its painted value at step n, exactly (A11.38)."""</span></span>
-<span class="ln" data-n="437">        largest = self.largest()</span>
-<span class="ln" data-n="438">        <span class="t-k">for</span> a, terms <span class="t-k">in</span> self._updates[<span class="t-s">"faraday"</span>]:</span>
-<span class="ln" data-n="439">            total = self.cB[a]</span>
-<span class="ln" data-n="440">            <span class="t-k">for</span> f, s, _, _, plus, minus <span class="t-k">in</span> terms:</span>
-<span class="ln" data-n="441">                g, k = self.E[f], <span class="t-n">0.5</span> * self.courant * s</span>
-<span class="ln" data-n="442">                total = [t + k * (p - m) <span class="t-k">for</span> t, p, m <span class="t-k">in</span> <span class="t-b">zip</span>(total, plus(g), minus(g))]</span>
-<span class="ln" data-n="443">            self.cB[a] = total[: self.size] + [<span class="t-n">0.0</span>]</span>
-<span class="ln" data-n="444">        self.rounding.added(</span>
-<span class="ln" data-n="445">            <span class="t-n">3</span> * self.size, _up(gamma(<span class="t-n">6</span>) * _up((<span class="t-n">1.0</span> + <span class="t-n">2.0</span> * self.courant) * largest))</span>
-<span class="ln" data-n="446">        )</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">YeeGrid.start_at_rest</span><span class="code-where">physics/electromagnetism/fields_that_move/yee.py · lines 434–448</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/electromagnetism/fields_that_move/yee.py" data-first="434" data-last="448"><span class="ln" data-n="434">    <span class="t-k">def</span> <span class="t-f">start_at_rest</span>(self):</span>
+<span class="ln" data-n="435">        <span class="t-d">"""Set c B half a step back from the painted E as a field released from rest: c B at</span></span>
+<span class="ln" data-n="436"><span class="t-d">        -dt/2 is S/2 times the curl of E, so the first Faraday half-step carries it to -S/2</span></span>
+<span class="ln" data-n="437"><span class="t-d">        times the curl at +dt/2, symmetric about t = 0. Each plane wave of E then reads</span></span>
+<span class="ln" data-n="438"><span class="t-d">        cos(omega n dt) of its painted value at step n, exactly (A11.38)."""</span></span>
+<span class="ln" data-n="439">        largest = self.largest()</span>
+<span class="ln" data-n="440">        <span class="t-k">for</span> a, terms <span class="t-k">in</span> self._updates[<span class="t-s">"faraday"</span>]:</span>
+<span class="ln" data-n="441">            total = self.cB[a]</span>
+<span class="ln" data-n="442">            <span class="t-k">for</span> f, s, _, _, plus, minus <span class="t-k">in</span> terms:</span>
+<span class="ln" data-n="443">                g, k = self.E[f], <span class="t-n">0.5</span> * self.courant * s</span>
+<span class="ln" data-n="444">                total = [t + k * (p - m) <span class="t-k">for</span> t, p, m <span class="t-k">in</span> <span class="t-b">zip</span>(total, plus(g), minus(g))]</span>
+<span class="ln" data-n="445">            self.cB[a] = total[: self.size] + [<span class="t-n">0.0</span>]</span>
+<span class="ln" data-n="446">        self.rounding.added(</span>
+<span class="ln" data-n="447">            <span class="t-n">3</span> * self.size, _up(gamma(<span class="t-n">6</span>) * _up((<span class="t-n">1.0</span> + <span class="t-n">2.0</span> * self.courant) * largest))</span>
+<span class="ln" data-n="448">        )</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; def f(x): return math.exp(-(((x - 20.0) / 2.0) ** 2))</span>
 <span class="in">&gt;&gt;&gt; pulse = YeeGrid((40,), 1.0, 1.0)</span>
 <span class="in">&gt;&gt;&gt; pulse.paint("E", 1, lambda place: f(place[0]))</span>
@@ -540,18 +540,18 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>the scheme's exact relation, wave by wave (Taflove and Hagness, chapter 4). For ω to be real the sine must stay at most 1. If <var>S</var> σ exceeds 1, ω d<var>t</var> / 2 = π/2 + i arcosh(<var>S</var> σ): the wave's amplitude grows by e<sup>2 arcosh(<var>S</var> σ)</sup> a step, without bound. The shortest wave on a line, <var>k</var> d<var>s</var> = π, has σ = 1, so <var>S</var> ≤ 1. On <var>d</var> axes the wave along the diagonal of a cell has σ² = <var>d</var>, so</p>
   <p class="formula"><var>S</var> ≤ 1 / √<var>d</var> &nbsp;&nbsp;&nbsp; <a class="aid" href="correctness.html#assumption-A11.36">A11.36</a></p>
   <p>The engine judges this on the exact value of the float it is given, in integers, and refuses a grid past it. At the limit itself <var>S</var> σ reaches 1 for the diagonal's shortest wave alone: its two roots meet, and that one wave can grow in proportion to the step count, linearly, far slower than any wave past the limit. A smooth field holds almost none of it.</p>
-  <figure class="code"><figcaption><span class="code-name">courant_limit</span><span class="code-where">physics/electromagnetism/fields_that_move/yee.py · lines 47–58</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/electromagnetism/fields_that_move/yee.py" data-first="47" data-last="58"><span class="ln" data-n="47"><span class="t-k">def</span> <span class="t-f">courant_limit</span>(axes):</span>
-<span class="ln" data-n="48">    <span class="t-d">"""The largest stable Courant number on a grid of `axes` axes that a float can hold: the</span></span>
-<span class="ln" data-n="49"><span class="t-d">    largest float S with S^2 d at most 1, judged exactly as the grid's check judges it</span></span>
-<span class="ln" data-n="50"><span class="t-d">    (A11.36). 1.0 on a line, 0.7071067811865475 on a plane (the float nearest 1/sqrt(2),</span></span>
-<span class="ln" data-n="51"><span class="t-d">    which lies below it), 0.5773502691896257 in space (one below the float nearest</span></span>
-<span class="ln" data-n="52"><span class="t-d">    1/sqrt(3), 0.5773502691896258, which lies above it and is refused)."""</span></span>
-<span class="ln" data-n="53">    s = <span class="t-n">1.0</span> / math.sqrt(axes)</span>
-<span class="ln" data-n="54">    <span class="t-k">while</span> courant_against_limit(s, axes) &gt; <span class="t-n">0</span>:  <span class="t-c"># A11.36: above the limit, step down</span></span>
-<span class="ln" data-n="55">        s = math.nextafter(s, <span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="56">    <span class="t-k">while</span> courant_against_limit(math.nextafter(s, math.inf), axes) &lt;= <span class="t-n">0</span>:</span>
-<span class="ln" data-n="57">        s = math.nextafter(s, math.inf)</span>
-<span class="ln" data-n="58">    <span class="t-k">return</span> s</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">courant_limit</span><span class="code-where">physics/electromagnetism/fields_that_move/yee.py · lines 49–60</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/electromagnetism/fields_that_move/yee.py" data-first="49" data-last="60"><span class="ln" data-n="49"><span class="t-k">def</span> <span class="t-f">courant_limit</span>(axes):</span>
+<span class="ln" data-n="50">    <span class="t-d">"""The largest stable Courant number on a grid of `axes` axes that a float can hold: the</span></span>
+<span class="ln" data-n="51"><span class="t-d">    largest float S with S^2 d at most 1, judged exactly as the grid's check judges it</span></span>
+<span class="ln" data-n="52"><span class="t-d">    (A11.36). 1.0 on a line, 0.7071067811865475 on a plane (the float nearest 1/sqrt(2),</span></span>
+<span class="ln" data-n="53"><span class="t-d">    which lies below it), 0.5773502691896257 in space (one below the float nearest</span></span>
+<span class="ln" data-n="54"><span class="t-d">    1/sqrt(3), 0.5773502691896258, which lies above it and is refused)."""</span></span>
+<span class="ln" data-n="55">    s = <span class="t-n">1.0</span> / math.sqrt(axes)</span>
+<span class="ln" data-n="56">    <span class="t-k">while</span> courant_against_limit(s, axes) &gt; <span class="t-n">0</span>:  <span class="t-c"># A11.36: above the limit, step down</span></span>
+<span class="ln" data-n="57">        s = math.nextafter(s, <span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="58">    <span class="t-k">while</span> courant_against_limit(math.nextafter(s, math.inf), axes) &lt;= <span class="t-n">0</span>:</span>
+<span class="ln" data-n="59">        s = math.nextafter(s, math.inf)</span>
+<span class="ln" data-n="60">    <span class="t-k">return</span> s</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; [round(courant_limit(d), 6) for d in (1, 2, 3)]</span>
 <span class="out">[1.0, 0.707107, 0.57735]</span>
 <span class="in">&gt;&gt;&gt; YeeGrid((10, 10), 0.01, 0.8)</span>
@@ -568,23 +568,23 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="dispersion">
   <h2><span class="sec">§4</span>What the grid does to a wave</h2>
   <p>The same relation says how fast a wave of wavelength λ runs on the grid. Nature's wave has ω = <var>c</var> |<var>k</var>|; the grid's has sin(ω d<var>t</var> / 2) = <var>S</var> σ, so its phase speed is ω / (<var>c</var> |<var>k</var>|) of <var>c</var>, with the arcsine of <var>S</var> σ in place of <var>S</var> |<var>k</var>| d<var>s</var> / 2. At <var>S</var> = 1 on a line the two agree for every <var>k</var>; for <var>S</var> below 1 the grid's waves run slow, shorter ones the slower. <code>phase_error</code> computes the error as a proven range, from the exact relation:</p>
-  <figure class="code"><figcaption><span class="code-name">phase_error</span><span class="code-where">physics/electromagnetism/fields_that_move/dispersion.py · lines 69–85</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/electromagnetism/fields_that_move/dispersion.py" data-first="69" data-last="85"><span class="ln" data-n="69"><span class="t-k">def</span> <span class="t-f">phase_error</span>(cells_per_wavelength, courant, direction=(<span class="t-n">1.0</span>,)):</span>
-<span class="ln" data-n="70">    <span class="t-d">"""The relative error of the grid's phase speed, omega / (c |k|) - 1, for a plane wave</span></span>
-<span class="ln" data-n="71"><span class="t-d">    of `cells_per_wavelength` cells a wavelength along the unit `direction` (one entry per</span></span>
-<span class="ln" data-n="72"><span class="t-d">    axis), at Courant number S: exact, as a proven range (A11.38).</span></span>
-<span class="ln" data-n="73"></span>
-<span class="ln" data-n="74"><span class="t-d">        omega dt / 2 = asin(S sigma),  c |k| dt / 2 = S pi / N,  sigma^2 = sum sin^2(pi n_i / N)</span></span>
-<span class="ln" data-n="75"><span class="t-d">    """</span></span>
-<span class="ln" data-n="76">    S, N = Quantity(<span class="t-b">float</span>(courant)), <span class="t-b">float</span>(cells_per_wavelength)</span>
-<span class="ln" data-n="77">    sigma2 = Quantity(<span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="78">    <span class="t-k">for</span> n_i <span class="t-k">in</span> direction:</span>
-<span class="ln" data-n="79">        theta = PI * Quantity(<span class="t-b">float</span>(<span class="t-b">abs</span>(n_i))) / N</span>
-<span class="ln" data-n="80">        sigma2 = sigma2 + calculus.sin(theta) * calculus.sin(theta)</span>
-<span class="ln" data-n="81">    norm = math.fsum(n * n <span class="t-k">for</span> n <span class="t-k">in</span> direction)</span>
-<span class="ln" data-n="82">    <span class="t-k">if</span> <span class="t-b">abs</span>(norm - <span class="t-n">1.0</span>) &gt; <span class="t-n">1e-12</span>:</span>
-<span class="ln" data-n="83">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a direction is a unit vector, not {direction!r}"</span>)</span>
-<span class="ln" data-n="84">    sigma = calculus.sqrt(sigma2) <span class="t-k">if</span> sigma2.value &gt; <span class="t-n">0.0</span> <span class="t-k">else</span> Quantity(<span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="85">    <span class="t-k">return</span> asin(S * sigma) / (S * PI / N) - <span class="t-n">1.0</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">phase_error</span><span class="code-where">physics/electromagnetism/fields_that_move/dispersion.py · lines 71–87</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/electromagnetism/fields_that_move/dispersion.py" data-first="71" data-last="87"><span class="ln" data-n="71"><span class="t-k">def</span> <span class="t-f">phase_error</span>(cells_per_wavelength, courant, direction=(<span class="t-n">1.0</span>,)):</span>
+<span class="ln" data-n="72">    <span class="t-d">"""The relative error of the grid's phase speed, omega / (c |k|) - 1, for a plane wave</span></span>
+<span class="ln" data-n="73"><span class="t-d">    of `cells_per_wavelength` cells a wavelength along the unit `direction` (one entry per</span></span>
+<span class="ln" data-n="74"><span class="t-d">    axis), at Courant number S: exact, as a proven range (A11.38).</span></span>
+<span class="ln" data-n="75"></span>
+<span class="ln" data-n="76"><span class="t-d">        omega dt / 2 = asin(S sigma),  c |k| dt / 2 = S pi / N,  sigma^2 = sum sin^2(pi n_i / N)</span></span>
+<span class="ln" data-n="77"><span class="t-d">    """</span></span>
+<span class="ln" data-n="78">    S, N = Quantity(<span class="t-b">float</span>(courant)), <span class="t-b">float</span>(cells_per_wavelength)</span>
+<span class="ln" data-n="79">    sigma2 = Quantity(<span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="80">    <span class="t-k">for</span> n_i <span class="t-k">in</span> direction:</span>
+<span class="ln" data-n="81">        theta = PI * Quantity(<span class="t-b">float</span>(<span class="t-b">abs</span>(n_i))) / N</span>
+<span class="ln" data-n="82">        sigma2 = sigma2 + calculus.sin(theta) * calculus.sin(theta)</span>
+<span class="ln" data-n="83">    norm = math.fsum(n * n <span class="t-k">for</span> n <span class="t-k">in</span> direction)</span>
+<span class="ln" data-n="84">    <span class="t-k">if</span> <span class="t-b">abs</span>(norm - <span class="t-n">1.0</span>) &gt; <span class="t-n">1e-12</span>:</span>
+<span class="ln" data-n="85">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a direction is a unit vector, not {direction!r}"</span>)</span>
+<span class="ln" data-n="86">    sigma = calculus.sqrt(sigma2) <span class="t-k">if</span> sigma2.value &gt; <span class="t-n">0.0</span> <span class="t-k">else</span> Quantity(<span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="87">    <span class="t-k">return</span> asin(S * sigma) / (S * PI / N) - <span class="t-n">1.0</span></span></code></pre></div></figure>
   <p>Along an axis with 10 cells to a wavelength and <var>S</var> = 0.5, the error is −1.241%: after 10 wavelengths, 100 cells, the pulse is 1.24 cells behind where light would put it. Across a diagonal the same wave runs slow by a third as much, and at <var>S</var> = 1/√2 on a plane the diagonal wave is exact. Doubling the cells to a wavelength cuts the error by four, the mark of a second-order scheme:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from physics.electromagnetism.fields_that_move.dispersion import diagonal, phase_error</span>
 <span class="in">&gt;&gt;&gt; [round(100 * phase_error(n, 0.5).value, 4) for n in (10, 20, 40)]</span>
@@ -602,23 +602,23 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="gauss">
   <h2><span class="sec">§5</span>Gauss's law, kept by the stencil</h2>
   <p>Nothing in the two half-steps looks at div E. The grid keeps it anyway. On the staggered grid each face's <var>c B</var> enters the divergence of E at a node twice, once from each side and with opposite signs, so the discrete divergence of the discrete curl is zero term by term, however the field is stepped. Starting from a divergence-free E, the divergence stays zero to rounding: no correction step and no cleaning. A field painted as a bump of E along an axis of the grid, where the swirl is a curl, would hold a divergence, a charge no one placed, and the scene refuses to paint it <a class="aid" href="correctness.html#assumption-A11.50">A11.50</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">YeeGrid.divergence</span><span class="code-where">physics/electromagnetism/fields_that_move/yee.py · lines 574–590</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/electromagnetism/fields_that_move/yee.py" data-first="574" data-last="590"><span class="ln" data-n="574">    <span class="t-k">def</span> <span class="t-f">divergence</span>(self):</span>
-<span class="ln" data-n="575">        <span class="t-d">"""The discrete divergence of E at each node, in V/m per cell: sum over the axes of</span></span>
-<span class="ln" data-n="576"><span class="t-d">        E_a(i + 1/2) - E_a(i - 1/2). Times eps0 / ds it is the charge density Gauss asks.</span></span>
-<span class="ln" data-n="577"><span class="t-d">        A node on a wall reads zero: there E ends on the charge the wall's surface holds,</span></span>
-<span class="ln" data-n="578"><span class="t-d">        induced by the field, and Gauss's law is the wall's (A11.41)."""</span></span>
-<span class="ln" data-n="579">        found = [<span class="t-n">0.0</span>] * self.size</span>
-<span class="ln" data-n="580">        <span class="t-k">for</span> index <span class="t-k">in</span> <span class="t-b">range</span>(self.size):</span>
-<span class="ln" data-n="581">            index3 = self.unflat(index)</span>
-<span class="ln" data-n="582">            <span class="t-k">if</span> <span class="t-b">any</span>(</span>
-<span class="ln" data-n="583">                self.boundary[a] != <span class="t-s">"periodic"</span> <span class="t-k">and</span> index3[a] <span class="t-k">in</span> (<span class="t-n">0</span>, self.cells[a])</span>
-<span class="ln" data-n="584">                <span class="t-k">for</span> a <span class="t-k">in</span> <span class="t-b">range</span>(self.axes)</span>
-<span class="ln" data-n="585">            ):</span>
-<span class="ln" data-n="586">                <span class="t-k">continue</span></span>
-<span class="ln" data-n="587">            <span class="t-k">for</span> a <span class="t-k">in</span> <span class="t-b">range</span>(self.axes):</span>
-<span class="ln" data-n="588">                back = self._shift(index3, a, -<span class="t-n">1</span>)</span>
-<span class="ln" data-n="589">                found[index] += self.E[a][index] - self.E[a][back]</span>
-<span class="ln" data-n="590">        <span class="t-k">return</span> found</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">YeeGrid.divergence</span><span class="code-where">physics/electromagnetism/fields_that_move/yee.py · lines 576–592</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/electromagnetism/fields_that_move/yee.py" data-first="576" data-last="592"><span class="ln" data-n="576">    <span class="t-k">def</span> <span class="t-f">divergence</span>(self):</span>
+<span class="ln" data-n="577">        <span class="t-d">"""The discrete divergence of E at each node, in V/m per cell: sum over the axes of</span></span>
+<span class="ln" data-n="578"><span class="t-d">        E_a(i + 1/2) - E_a(i - 1/2). Times eps0 / ds it is the charge density Gauss asks.</span></span>
+<span class="ln" data-n="579"><span class="t-d">        A node on a wall reads zero: there E ends on the charge the wall's surface holds,</span></span>
+<span class="ln" data-n="580"><span class="t-d">        induced by the field, and Gauss's law is the wall's (A11.41)."""</span></span>
+<span class="ln" data-n="581">        found = [<span class="t-n">0.0</span>] * self.size</span>
+<span class="ln" data-n="582">        <span class="t-k">for</span> index <span class="t-k">in</span> <span class="t-b">range</span>(self.size):</span>
+<span class="ln" data-n="583">            index3 = self.unflat(index)</span>
+<span class="ln" data-n="584">            <span class="t-k">if</span> <span class="t-b">any</span>(</span>
+<span class="ln" data-n="585">                self.boundary[a] != <span class="t-s">"periodic"</span> <span class="t-k">and</span> index3[a] <span class="t-k">in</span> (<span class="t-n">0</span>, self.cells[a])</span>
+<span class="ln" data-n="586">                <span class="t-k">for</span> a <span class="t-k">in</span> <span class="t-b">range</span>(self.axes)</span>
+<span class="ln" data-n="587">            ):</span>
+<span class="ln" data-n="588">                <span class="t-k">continue</span></span>
+<span class="ln" data-n="589">            <span class="t-k">for</span> a <span class="t-k">in</span> <span class="t-b">range</span>(self.axes):</span>
+<span class="ln" data-n="590">                back = self._shift(index3, a, -<span class="t-n">1</span>)</span>
+<span class="ln" data-n="591">                found[index] += self.E[a][index] - self.E[a][back]</span>
+<span class="ln" data-n="592">        <span class="t-k">return</span> found</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; plane = YeeGrid((24, 24), 1.0, 0.5)</span>
 <span class="in">&gt;&gt;&gt; plane.paint_swirl("E", 2, lambda place: math.exp(-(((place[0] - 12.0) ** 2 + (place[1] - 12.0) ** 2) / 8.0)))</span>
 <span class="out">[0, 1]</span>

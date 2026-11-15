@@ -430,22 +430,22 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="interval">
   <h2><span class="sec">§1</span>The interval, a Minkowski product</h2>
   <p>An event is a time and a place, written as the 4-vector (<var>c t</var>, <var>x</var>), every component in metres. Two frames disagree on the time between two events and on the distance between them. They agree on one combination, the interval <var>s</var>² = −(<var>c</var> Δ<var>t</var>)² + |Δ<var>x</var>|², the Minkowski product of the separation with itself <a class="aid" href="correctness.html#assumption-A13.2">A13.2</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">minkowski</span><span class="code-where">mathematics/spacetime.py · lines 80–90</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/spacetime.py" data-first="80" data-last="90"><span class="ln" data-n="80"><span class="t-k">def</span> <span class="t-f">minkowski</span>(a, b):</span>
-<span class="ln" data-n="81">    <span class="t-d">"""The Minkowski product of two 4-vectors, the same in every inertial frame (A13.2).</span></span>
-<span class="ln" data-n="82"></span>
-<span class="ln" data-n="83"><span class="t-d">    a · b = -a0 b0 + Σ ai bi"""</span></span>
-<span class="ln" data-n="84">    <span class="t-k">if</span> <span class="t-k">not</span> (<span class="t-b">isinstance</span>(a, FourVector) <span class="t-k">and</span> <span class="t-b">isinstance</span>(b, FourVector)):  <span class="t-c"># A13.2</span></span>
-<span class="ln" data-n="85">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">"the Minkowski product is taken of two 4-vectors (A13.2)"</span>)</span>
-<span class="ln" data-n="86">    a._match(b, <span class="t-s">"take the Minkowski product of"</span>)</span>
-<span class="ln" data-n="87">    total = -(a.components[<span class="t-n">0</span>] * b.components[<span class="t-n">0</span>])</span>
-<span class="ln" data-n="88">    <span class="t-k">for</span> p, q <span class="t-k">in</span> <span class="t-b">zip</span>(a.components[<span class="t-n">1</span>:], b.components[<span class="t-n">1</span>:]):</span>
-<span class="ln" data-n="89">        total = total + p * q</span>
-<span class="ln" data-n="90">    <span class="t-k">return</span> total</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">minkowski</span><span class="code-where">mathematics/spacetime.py · lines 76–86</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/spacetime.py" data-first="76" data-last="86"><span class="ln" data-n="76"><span class="t-k">def</span> <span class="t-f">minkowski</span>(a, b):</span>
+<span class="ln" data-n="77">    <span class="t-d">"""The Minkowski product of two 4-vectors, the same in every inertial frame (A13.2).</span></span>
+<span class="ln" data-n="78"></span>
+<span class="ln" data-n="79"><span class="t-d">    a · b = -a0 b0 + Σ ai bi"""</span></span>
+<span class="ln" data-n="80">    <span class="t-k">if</span> <span class="t-k">not</span> (<span class="t-b">isinstance</span>(a, FourVector) <span class="t-k">and</span> <span class="t-b">isinstance</span>(b, FourVector)):  <span class="t-c"># A13.2</span></span>
+<span class="ln" data-n="81">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">"the Minkowski product is taken of two 4-vectors (A13.2)"</span>)</span>
+<span class="ln" data-n="82">    a._match(b, <span class="t-s">"take the Minkowski product of"</span>)</span>
+<span class="ln" data-n="83">    total = -(a.components[<span class="t-n">0</span>] * b.components[<span class="t-n">0</span>])</span>
+<span class="ln" data-n="84">    <span class="t-k">for</span> p, q <span class="t-k">in</span> <span class="t-b">zip</span>(a.components[<span class="t-n">1</span>:], b.components[<span class="t-n">1</span>:]):</span>
+<span class="ln" data-n="85">        total = total + p * q</span>
+<span class="ln" data-n="86">    <span class="t-k">return</span> total</span></code></pre></div></figure>
   <p>A flash leaves the origin and arrives 1 μs later, 299.792458 m along x. In the lab the interval is zero. A frame moving at 0.6 c sees the arrival at a different time and place; the interval is again zero, while the Euclidean length of the separation, which the engine refuses, changes from frame to frame.</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
 <span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; from mathematics.units_dynamics import KILOGRAM</span>
-<span class="in">&gt;&gt;&gt; from physics.relativity.special import closed_form, collisions, dynamics, limits, lorentz
+<span class="in">&gt;&gt;&gt; from physics.relativity.special import closed_form, collisions, dynamics, limits, lorentz</span>
 <span class="in">&gt;&gt;&gt; from mathematics import spacetime</span>
 <span class="in">&gt;&gt;&gt; C = spacetime.C</span>
 <span class="in">&gt;&gt;&gt; MS = METRE_PER_SECOND</span>
@@ -465,17 +465,17 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§2</span>The boost, with no unit vector</h2>
   <p>The usual form of Lorentz's transformation splits a vector into its parts along and across the frame's velocity, and the split divides by |<var>v</var>|, which is zero for a frame at rest. With <var>w</var> = γ<var>v</var>/<var>c</var> the boost needs no division by a speed:</p>
   <p class="formula"><var>a</var>₀′ = γ <var>a</var>₀ − <var>w</var> · <var>a</var>,&emsp;&emsp;<var>a</var>′ = <var>a</var> + ((<var>w</var> · <var>a</var>)/(γ + 1)) <var>w</var> − <var>a</var>₀ <var>w</var></p>
-  <figure class="code"><figcaption><span class="code-name">Boost.four_vector</span><span class="code-where">physics/relativity/special/lorentz.py · lines 97–107</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/relativity/special/lorentz.py" data-first="97" data-last="107"><span class="ln" data-n="97">    <span class="t-k">def</span> <span class="t-f">four_vector</span>(self, a):</span>
-<span class="ln" data-n="98">        <span class="t-d">"""The 4-vector a, (a0, a), in the moving frame, with w = u/c = γ β:</span></span>
-<span class="ln" data-n="99"></span>
-<span class="ln" data-n="100"><span class="t-d">        a0' = γ a0 - w · a,  a' = a + ((w · a)/(γ + 1)) w - a0 w"""</span></span>
-<span class="ln" data-n="101">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(a, FourVector):</span>
-<span class="ln" data-n="102">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a boost acts on a 4-vector, not {a!r}"</span>)</span>
-<span class="ln" data-n="103">        g, w = self.gamma, (<span class="t-n">1.0</span> / self.c) * self.proper_velocity</span>
-<span class="ln" data-n="104">        time_part, space = a.time_part, a.space_part</span>
-<span class="ln" data-n="105">        along = w.dot(space)</span>
-<span class="ln" data-n="106">        moved = space + (along / (g + <span class="t-n">1.0</span>)) * w - time_part * w</span>
-<span class="ln" data-n="107">        <span class="t-k">return</span> FourVector.of(g * time_part - along, moved)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Boost.four_vector</span><span class="code-where">physics/relativity/special/lorentz.py · lines 93–103</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/relativity/special/lorentz.py" data-first="93" data-last="103"><span class="ln" data-n="93">    <span class="t-k">def</span> <span class="t-f">four_vector</span>(self, a):</span>
+<span class="ln" data-n="94">        <span class="t-d">"""The 4-vector a, (a0, a), in the moving frame, with w = u/c = γ β:</span></span>
+<span class="ln" data-n="95"></span>
+<span class="ln" data-n="96"><span class="t-d">        a0' = γ a0 - w · a,  a' = a + ((w · a)/(γ + 1)) w - a0 w"""</span></span>
+<span class="ln" data-n="97">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(a, FourVector):</span>
+<span class="ln" data-n="98">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a boost acts on a 4-vector, not {a!r}"</span>)</span>
+<span class="ln" data-n="99">        g, w = self.gamma, (<span class="t-n">1.0</span> / self.c) * self.proper_velocity</span>
+<span class="ln" data-n="100">        time_part, space = a.time_part, a.space_part</span>
+<span class="ln" data-n="101">        along = w.dot(space)</span>
+<span class="ln" data-n="102">        moved = space + (along / (g + <span class="t-n">1.0</span>)) * w - time_part * w</span>
+<span class="ln" data-n="103">        <span class="t-k">return</span> FourVector.of(g * time_part - along, moved)</span></code></pre></div></figure>
   <p>A flash at the middle of a train 300 m long moving at 0.6 c reaches its rear and its front at once in the train's frame, 0.500346 μs after it is sent. Boosted back to the ground, the two events are 0.750519 μs apart, the rear first:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; lit = decimal("150", METRE) / C</span>
 <span class="in">&gt;&gt;&gt; rear = spacetime.event(lit, Vector2(decimal("-150", METRE), 0.0 * METRE))</span>
@@ -491,10 +491,10 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="gamma">
   <h2><span class="sec">§3</span>γ − 1 with no cancellation</h2>
   <p>The kinetic energy is (γ − 1) <var>m c</var>². At 30 m/s, γ = 1 + 5.0 × 10⁻¹⁵, and subtracting 1 from γ computed in double precision keeps two significant digits. From the proper velocity <var>u</var> = γ<var>v</var> the engine writes γ − 1 as a quotient of positive numbers <a class="aid" href="correctness.html#assumption-A13.5">A13.5</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">gamma_minus_one</span><span class="code-where">physics/relativity/special/lorentz.py · lines 67–70</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/relativity/special/lorentz.py" data-first="67" data-last="70"><span class="ln" data-n="67"><span class="t-k">def</span> <span class="t-f">gamma_minus_one</span>(u, c=C):</span>
-<span class="ln" data-n="68">    <span class="t-d">"""γ - 1 = (u · u/c^2)/(γ + 1), with no cancellation at any speed (A13.5)."""</span></span>
-<span class="ln" data-n="69">    share = _velocity(u, <span class="t-s">"a proper velocity"</span>).dot(u) / (c * c)</span>
-<span class="ln" data-n="70">    <span class="t-k">return</span> share / (sqrt(<span class="t-n">1.0</span> + share) + <span class="t-n">1.0</span>)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">gamma_minus_one</span><span class="code-where">physics/relativity/special/lorentz.py · lines 63–66</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/relativity/special/lorentz.py" data-first="63" data-last="66"><span class="ln" data-n="63"><span class="t-k">def</span> <span class="t-f">gamma_minus_one</span>(u, c=C):</span>
+<span class="ln" data-n="64">    <span class="t-d">"""γ - 1 = (u · u/c^2)/(γ + 1), with no cancellation at any speed (A13.5)."""</span></span>
+<span class="ln" data-n="65">    share = _velocity(u, <span class="t-s">"a proper velocity"</span>).dot(u) / (c * c)</span>
+<span class="ln" data-n="66">    <span class="t-k">return</span> share / (sqrt(<span class="t-n">1.0</span> + share) + <span class="t-n">1.0</span>)</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; car = lorentz.proper_velocity(Vector2(decimal("30", MS), 0.0 * MS))</span>
 <span class="in">&gt;&gt;&gt; lorentz.gamma_minus_one(car)</span>
 <span class="out">Quantity(5.0069252522413214e-15, 1, radius=8.67746995743113e-30)</span>
@@ -506,15 +506,15 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="force">
   <h2><span class="sec">§4</span>A constant force, in closed form</h2>
   <p>A constant force <var>F</var> gives a body a constant proper acceleration α = <var>F</var>/<var>m</var>, and its proper velocity grows in a straight line. Its place and its clock follow in closed form. The clock is (<var>c</var>/α) asinh(<var>D</var>); the form of <var>D</var> below has no subtraction of nearly equal numbers, so a step of 10 ps adds rounding alone <a class="aid" href="correctness.html#assumption-A13.10">A13.10</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">ConstantForce.proper_time</span><span class="code-where">physics/relativity/special/closed_form.py · lines 77–85</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/relativity/special/closed_form.py" data-first="77" data-last="85"><span class="ln" data-n="77">    <span class="t-k">def</span> <span class="t-f">proper_time</span>(self, t):</span>
-<span class="ln" data-n="78">        <span class="t-d">"""τ(t), the time the body's own clock counts from t = 0 (A13.10)."""</span></span>
-<span class="ln" data-n="79">        require(t, SECOND, <span class="t-s">"a time"</span>)</span>
-<span class="ln" data-n="80">        <span class="t-k">if</span> self._size <span class="t-k">is</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="81">            <span class="t-k">return</span> (self.c / self._w0) * t</span>
-<span class="ln" data-n="82">        along = self._along0 + self._size * t</span>
-<span class="ln" data-n="83">        w = sqrt(self._rest2 + along * along)</span>
-<span class="ln" data-n="84">        d = self._size * t * (self._w0 - self._along0 * (along + self._along0) / (w + self._w0))</span>
-<span class="ln" data-n="85">        <span class="t-k">return</span> (self.c / self._size) * functions.asinh(d / self._rest2)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">ConstantForce.proper_time</span><span class="code-where">physics/relativity/special/closed_form.py · lines 79–87</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/relativity/special/closed_form.py" data-first="79" data-last="87"><span class="ln" data-n="79">    <span class="t-k">def</span> <span class="t-f">proper_time</span>(self, t):</span>
+<span class="ln" data-n="80">        <span class="t-d">"""τ(t), the time the body's own clock counts from t = 0 (A13.10)."""</span></span>
+<span class="ln" data-n="81">        require(t, SECOND, <span class="t-s">"a time"</span>)</span>
+<span class="ln" data-n="82">        <span class="t-k">if</span> self._size <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="83">            <span class="t-k">return</span> (self.c / self._w0) * t</span>
+<span class="ln" data-n="84">        along = self._along0 + self._size * t</span>
+<span class="ln" data-n="85">        w = sqrt(self._rest2 + along * along)</span>
+<span class="ln" data-n="86">        d = self._size * t * (self._w0 - self._along0 * (along + self._along0) / (w + self._w0))</span>
+<span class="ln" data-n="87">        <span class="t-k">return</span> (self.c / self._size) * functions.asinh(d / self._rest2)</span></code></pre></div></figure>
   <p>A ship at 9.82022 m/s² by its accelerometer for a Julian year:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; year = decimal("31557600", SECOND)</span>
 <span class="in">&gt;&gt;&gt; g = Vector2(decimal("9.82022", METRE_PER_SECOND_SQUARED), 0.0 * METRE_PER_SECOND_SQUARED)</span>
@@ -530,15 +530,15 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="mass">
   <h2><span class="sec">§5</span>The rest mass of a system</h2>
   <p>A system's rest mass is the length of its total 4-momentum, <var>M c</var> = √((<var>E</var>/<var>c</var>)² − |<var>p</var>|²). The engine writes the difference of squares as a product, so a fast system keeps its digits <a class="aid" href="correctness.html#assumption-A13.8">A13.8</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">rest_mass</span><span class="code-where">physics/relativity/special/collisions.py · lines 25–33</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/relativity/special/collisions.py" data-first="25" data-last="33"><span class="ln" data-n="25"><span class="t-k">def</span> <span class="t-f">rest_mass</span>(four_momentum, c=C):</span>
-<span class="ln" data-n="26">    <span class="t-d">"""M = √((E/c - |p|)(E/c + |p|))/c, the rest mass of a total 4-momentum (A13.8)."""</span></span>
-<span class="ln" data-n="27">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(four_momentum, FourVector):</span>
-<span class="ln" data-n="28">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">"a rest mass is read from a 4-momentum (A13.2)"</span>)</span>
-<span class="ln" data-n="29">    e, p = four_momentum.time_part, four_momentum.space_part.magnitude()</span>
-<span class="ln" data-n="30">    gap = e - p</span>
-<span class="ln" data-n="31">    <span class="t-k">if</span> gap.lower &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A13.8: a lightlike or spacelike total has no rest frame</span></span>
-<span class="ln" data-n="32">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a 4-momentum {four_momentum} whose energy may not exceed its momentum"</span>)</span>
-<span class="ln" data-n="33">    <span class="t-k">return</span> sqrt(gap * (e + p)) / c</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">rest_mass</span><span class="code-where">physics/relativity/special/collisions.py · lines 27–35</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/relativity/special/collisions.py" data-first="27" data-last="35"><span class="ln" data-n="27"><span class="t-k">def</span> <span class="t-f">rest_mass</span>(four_momentum, c=C):</span>
+<span class="ln" data-n="28">    <span class="t-d">"""M = √((E/c - |p|)(E/c + |p|))/c, the rest mass of a total 4-momentum (A13.8)."""</span></span>
+<span class="ln" data-n="29">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(four_momentum, FourVector):</span>
+<span class="ln" data-n="30">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">"a rest mass is read from a 4-momentum (A13.2)"</span>)</span>
+<span class="ln" data-n="31">    e, p = four_momentum.time_part, four_momentum.space_part.magnitude()</span>
+<span class="ln" data-n="32">    gap = e - p</span>
+<span class="ln" data-n="33">    <span class="t-k">if</span> gap.lower &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A13.8: a lightlike or spacelike total has no rest frame</span></span>
+<span class="ln" data-n="34">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a 4-momentum {four_momentum} whose energy may not exceed its momentum"</span>)</span>
+<span class="ln" data-n="35">    <span class="t-k">return</span> sqrt(gap * (e + p)) / c</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; one = decimal("1", KILOGRAM)</span>
 <span class="in">&gt;&gt;&gt; left = dynamics.RelativisticParticle(Vector2(0.0 * METRE, 0.0 * METRE), along("0.6"), one)</span>
 <span class="in">&gt;&gt;&gt; right = dynamics.RelativisticParticle(Vector2(0.0 * METRE, 0.0 * METRE), along("-0.6"), one)</span>
@@ -550,13 +550,13 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="newton">
   <h2><span class="sec">§6</span>Newton's error, exact</h2>
   <p>Newton's velocity after an impulse is relativity's proper velocity. The share by which Newton's speed exceeds relativity's is γ − 1, computed as in §3 <a class="aid" href="correctness.html#assumption-A13.13">A13.13</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">speed_error</span><span class="code-where">physics/relativity/special/limits.py · lines 14–20</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/relativity/special/limits.py" data-first="14" data-last="20"><span class="ln" data-n="14"><span class="t-k">def</span> <span class="t-f">speed_error</span>(u, c=C):</span>
-<span class="ln" data-n="15">    <span class="t-d">"""The share by which Newton's speed |u| exceeds relativity's |v| for the same momentum:</span></span>
-<span class="ln" data-n="16"></span>
-<span class="ln" data-n="17"><span class="t-d">        |u|/|v| - 1 = γ - 1,  γ = √(1 + u · u/c^2)</span></span>
+  <figure class="code"><figcaption><span class="code-name">speed_error</span><span class="code-where">physics/relativity/special/limits.py · lines 16–22</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/relativity/special/limits.py" data-first="16" data-last="22"><span class="ln" data-n="16"><span class="t-k">def</span> <span class="t-f">speed_error</span>(u, c=C):</span>
+<span class="ln" data-n="17">    <span class="t-d">"""The share by which Newton's speed |u| exceeds relativity's |v| for the same momentum:</span></span>
 <span class="ln" data-n="18"></span>
-<span class="ln" data-n="19"><span class="t-d">    u is Newton's velocity, read as the proper velocity; it may exceed c (A13.13)."""</span></span>
-<span class="ln" data-n="20">    <span class="t-k">return</span> lorentz.gamma_minus_one(u, c)</span></code></pre></div></figure>
+<span class="ln" data-n="19"><span class="t-d">        |u|/|v| - 1 = γ - 1,  γ = √(1 + u · u/c^2)</span></span>
+<span class="ln" data-n="20"></span>
+<span class="ln" data-n="21"><span class="t-d">    u is Newton's velocity, read as the proper velocity; it may exceed c (A13.13)."""</span></span>
+<span class="ln" data-n="22">    <span class="t-k">return</span> lorentz.gamma_minus_one(u, c)</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; limits.speed_error(along("0.044733"))</span>
 <span class="out">Quantity(0.0010000206238759118, 1, radius=1.3010426069826053e-18)</span>
 <span class="in">&gt;&gt;&gt; limits.speed_error(Vector2(decimal("30", MS), 0.0 * MS))</span>

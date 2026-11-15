@@ -431,17 +431,17 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§1</span>The drag and the wandering are one</h2>
   <p>A sphere of radius <var>a</var> moving slowly through a liquid of viscosity <var>η</var> feels Stokes's drag, <var>ζ v</var> with <var>ζ</var> = 6π <var>η a</var> <a class="aid" href="correctness.html#assumption-A12.85">A12.85</a>. The same molecules that drag it kick it. Put the grains in a field: the drift down, <var>n f</var>/<var>ζ</var> a unit area a second, balances the spreading up, <var>D</var> d<var>n</var>/d<var>x</var>, and Boltzmann's factor makes d<var>n</var>/d<var>x</var> = <var>n f</var>/<var>kT</var>. So</p>
   <p class="formula"><var>D</var> = <var>k T</var> / <var>ζ</var> = <var>k T</var> / (6π <var>η a</var>)&emsp;&emsp;(Einstein, 1905)</p>
-  <figure class="code"><figcaption><span class="code-name">drag_coefficient</span><span class="code-where">physics/thermodynamics/brownian.py · lines 35–40</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/thermodynamics/brownian.py" data-first="35" data-last="40"><span class="ln" data-n="35"><span class="t-k">def</span> <span class="t-f">drag_coefficient</span>(viscosity, radius):</span>
-<span class="ln" data-n="36">    <span class="t-d">"""ζ = 6π η a: the drag of a liquid of viscosity η on a sphere of radius a moving slowly</span></span>
-<span class="ln" data-n="37"><span class="t-d">    through it, far from every wall (A12.85)."""</span></span>
-<span class="ln" data-n="38">    <span class="t-k">if</span> viscosity &lt;= <span class="t-n">0.0</span> <span class="t-k">or</span> radius &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A12.85</span></span>
-<span class="ln" data-n="39">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a viscosity and a radius above zero, not {viscosity}, {radius}"</span>)</span>
-<span class="ln" data-n="40">    <span class="t-k">return</span> <span class="t-n">6.0</span> * math.pi * viscosity * radius</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">diffusion_constant</span><span class="code-where">physics/thermodynamics/brownian.py · lines 48–52</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/thermodynamics/brownian.py" data-first="48" data-last="52"><span class="ln" data-n="48"><span class="t-k">def</span> <span class="t-f">diffusion_constant</span>(temperature, drag, boltzmann):</span>
-<span class="ln" data-n="49">    <span class="t-d">"""D = k T / ζ: Einstein's relation (A12.86)."""</span></span>
-<span class="ln" data-n="50">    <span class="t-k">if</span> temperature &lt;= <span class="t-n">0.0</span> <span class="t-k">or</span> drag &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A12.86</span></span>
-<span class="ln" data-n="51">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a temperature and a drag above zero, not {temperature}, {drag}"</span>)</span>
-<span class="ln" data-n="52">    <span class="t-k">return</span> boltzmann * temperature / drag</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">drag_coefficient</span><span class="code-where">physics/thermodynamics/brownian.py · lines 37–42</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/thermodynamics/brownian.py" data-first="37" data-last="42"><span class="ln" data-n="37"><span class="t-k">def</span> <span class="t-f">drag_coefficient</span>(viscosity, radius):</span>
+<span class="ln" data-n="38">    <span class="t-d">"""ζ = 6π η a: the drag of a liquid of viscosity η on a sphere of radius a moving slowly</span></span>
+<span class="ln" data-n="39"><span class="t-d">    through it, far from every wall (A12.85)."""</span></span>
+<span class="ln" data-n="40">    <span class="t-k">if</span> viscosity &lt;= <span class="t-n">0.0</span> <span class="t-k">or</span> radius &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A12.85</span></span>
+<span class="ln" data-n="41">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a viscosity and a radius above zero, not {viscosity}, {radius}"</span>)</span>
+<span class="ln" data-n="42">    <span class="t-k">return</span> <span class="t-n">6.0</span> * math.pi * viscosity * radius</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">diffusion_constant</span><span class="code-where">physics/thermodynamics/brownian.py · lines 50–54</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/thermodynamics/brownian.py" data-first="50" data-last="54"><span class="ln" data-n="50"><span class="t-k">def</span> <span class="t-f">diffusion_constant</span>(temperature, drag, boltzmann):</span>
+<span class="ln" data-n="51">    <span class="t-d">"""D = k T / ζ: Einstein's relation (A12.86)."""</span></span>
+<span class="ln" data-n="52">    <span class="t-k">if</span> temperature &lt;= <span class="t-n">0.0</span> <span class="t-k">or</span> drag &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A12.86</span></span>
+<span class="ln" data-n="53">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a temperature and a drag above zero, not {temperature}, {drag}"</span>)</span>
+<span class="ln" data-n="54">    <span class="t-k">return</span> boltzmann * temperature / drag</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from physics.thermodynamics import brownian, transport</span>
 <span class="in">&gt;&gt;&gt; k = 1.380649e-23</span>
 <span class="in">&gt;&gt;&gt; zeta = brownian.drag_coefficient(1.0e-3, 0.367e-6)</span>
@@ -456,16 +456,16 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="limit">
   <h2><span class="sec">§2</span>The walk is the law's limit</h2>
   <p>Newton's law for the grain, <var>m</var> d<var>v</var>/d<var>t</var> = −<var>ζ v</var> + <var>F</var>(<var>t</var>), solved by Ornstein, gives ⟨<var>x</var>²⟩ = 2<var>D</var> [<var>t</var> − <var>τ</var> (1 − e<sup>−<var>t</var>/<var>τ</var></sup>)] with <var>τ</var> = <var>m</var>/<var>ζ</var>. For <var>t</var> many times <var>τ</var> it is the walk's 2<var>D t</var>, short by at most <var>τ</var>/<var>t</var>; the liquid's backflow adds at most 2√(<var>τ</var><sub>f</sub>/(π<var>t</var>)). An interval too short for the walk is refused <a class="aid" href="correctness.html#assumption-A12.87">A12.87</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">check_walk</span><span class="code-where">physics/thermodynamics/brownian.py · lines 82–91</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/thermodynamics/brownian.py" data-first="82" data-last="91"><span class="ln" data-n="82"><span class="t-k">def</span> <span class="t-f">check_walk</span>(time, memory, backflow=<span class="t-n">0.0</span>, most=<span class="t-n">1e-3</span>):</span>
-<span class="ln" data-n="83">    <span class="t-d">"""Refuse an interval too short for the walk: its departure from 2 d D t above `most`</span></span>
-<span class="ln" data-n="84"><span class="t-d">    (A12.87)."""</span></span>
-<span class="ln" data-n="85">    departure = walk_departure(time, memory, backflow)</span>
-<span class="ln" data-n="86">    <span class="t-k">if</span> departure &gt; most:  <span class="t-c"># A12.87: the walk is the law's limit only for t many times τ</span></span>
-<span class="ln" data-n="87">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(</span>
-<span class="ln" data-n="88">            <span class="t-s">f"an interval of {time:g} s departs from the walk by {departure:.2g}, above "</span></span>
-<span class="ln" data-n="89">            <span class="t-s">f"{most:g}: the grain's or the liquid's memory is too long for it (A12.87)"</span></span>
-<span class="ln" data-n="90">        )</span>
-<span class="ln" data-n="91">    <span class="t-k">return</span> departure</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">check_walk</span><span class="code-where">physics/thermodynamics/brownian.py · lines 84–93</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/thermodynamics/brownian.py" data-first="84" data-last="93"><span class="ln" data-n="84"><span class="t-k">def</span> <span class="t-f">check_walk</span>(time, memory, backflow=<span class="t-n">0.0</span>, most=<span class="t-n">1e-3</span>):</span>
+<span class="ln" data-n="85">    <span class="t-d">"""Refuse an interval too short for the walk: its departure from 2 d D t above `most`</span></span>
+<span class="ln" data-n="86"><span class="t-d">    (A12.87)."""</span></span>
+<span class="ln" data-n="87">    departure = walk_departure(time, memory, backflow)</span>
+<span class="ln" data-n="88">    <span class="t-k">if</span> departure &gt; most:  <span class="t-c"># A12.87: the walk is the law's limit only for t many times τ</span></span>
+<span class="ln" data-n="89">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(</span>
+<span class="ln" data-n="90">            <span class="t-s">f"an interval of {time:g} s departs from the walk by {departure:.2g}, above "</span></span>
+<span class="ln" data-n="91">            <span class="t-s">f"{most:g}: the grain's or the liquid's memory is too long for it (A12.87)"</span></span>
+<span class="ln" data-n="92">        )</span>
+<span class="ln" data-n="93">    <span class="t-k">return</span> departure</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; mass = 4 / 3 * 3.141592653589793 * 0.367e-6**3 * 1200</span>
 <span class="in">&gt;&gt;&gt; tau = brownian.velocity_memory(mass, zeta)</span>
 <span class="in">&gt;&gt;&gt; backflow = brownian.liquid_memory(1000, 0.367e-6, 1.0e-3)</span>
@@ -479,14 +479,14 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="gauss">
   <h2><span class="sec">§3</span>Gaussian steps from uniform numbers</h2>
   <p>The engine draws nothing at random <a class="aid" href="correctness.html#assumption-A12.18">A12.18</a>. The simulation's seeded stream gives uniform numbers <var>u</var><sub>1</sub>, <var>u</var><sub>2</sub>; Box and Muller's transformation turns them into two independent standard Gaussian numbers, √(−2 ln <var>u</var><sub>1</sub>) (cos 2π<var>u</var><sub>2</sub>, sin 2π<var>u</var><sub>2</sub>). The pair's density, e<sup>−<var>r</var>²/2</sup> <var>r</var> d<var>r</var> d<var>θ</var>/2π, is the product of two Gaussians, and <var>r</var>² = −2 ln <var>u</var><sub>1</sub> has exactly that density in <var>r</var>.</p>
-  <figure class="code"><figcaption><span class="code-name">normal_pair</span><span class="code-where">physics/thermodynamics/brownian.py · lines 94–101</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/thermodynamics/brownian.py" data-first="94" data-last="101"><span class="ln" data-n="94"><span class="t-k">def</span> <span class="t-f">normal_pair</span>(first, second):</span>
-<span class="ln" data-n="95">    <span class="t-d">"""Two independent standard Gaussian numbers from two uniform ones in (0, 1], by Box and</span></span>
-<span class="ln" data-n="96"><span class="t-d">    Muller's transformation (A12.18): √(-2 ln u₁) (cos 2π u₂, sin 2π u₂)."""</span></span>
-<span class="ln" data-n="97">    <span class="t-k">if</span> <span class="t-k">not</span> (<span class="t-n">0.0</span> &lt; first &lt;= <span class="t-n">1.0</span> <span class="t-k">and</span> <span class="t-n">0.0</span> &lt;= second &lt;= <span class="t-n">1.0</span>):  <span class="t-c"># A12.18</span></span>
-<span class="ln" data-n="98">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"uniform numbers in (0, 1], not {first}, {second}"</span>)</span>
-<span class="ln" data-n="99">    size = math.sqrt(-<span class="t-n">2.0</span> * math.log(first))</span>
-<span class="ln" data-n="100">    turn = <span class="t-n">2.0</span> * math.pi * second</span>
-<span class="ln" data-n="101">    <span class="t-k">return</span> size * math.cos(turn), size * math.sin(turn)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">normal_pair</span><span class="code-where">physics/thermodynamics/brownian.py · lines 96–103</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/thermodynamics/brownian.py" data-first="96" data-last="103"><span class="ln" data-n="96"><span class="t-k">def</span> <span class="t-f">normal_pair</span>(first, second):</span>
+<span class="ln" data-n="97">    <span class="t-d">"""Two independent standard Gaussian numbers from two uniform ones in (0, 1], by Box and</span></span>
+<span class="ln" data-n="98"><span class="t-d">    Muller's transformation (A12.18): √(-2 ln u₁) (cos 2π u₂, sin 2π u₂)."""</span></span>
+<span class="ln" data-n="99">    <span class="t-k">if</span> <span class="t-k">not</span> (<span class="t-n">0.0</span> &lt; first &lt;= <span class="t-n">1.0</span> <span class="t-k">and</span> <span class="t-n">0.0</span> &lt;= second &lt;= <span class="t-n">1.0</span>):  <span class="t-c"># A12.18</span></span>
+<span class="ln" data-n="100">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"uniform numbers in (0, 1], not {first}, {second}"</span>)</span>
+<span class="ln" data-n="101">    size = math.sqrt(-<span class="t-n">2.0</span> * math.log(first))</span>
+<span class="ln" data-n="102">    turn = <span class="t-n">2.0</span> * math.pi * second</span>
+<span class="ln" data-n="103">    <span class="t-k">return</span> size * math.cos(turn), size * math.sin(turn)</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; print(*(f"{z:.6f}" for z in brownian.normal_pair(0.5, 0.25)))</span>
 <span class="out">0.000000 1.177410</span>
 <span class="in">&gt;&gt;&gt; print(*(f"{z:.6f}" for z in brownian.normal_pair(1.0, 0.0)))</span>
@@ -497,17 +497,17 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="rings">
   <h2><span class="sec">§4</span>Perrin's rings, tested</h2>
   <p>In a plane the share of displacements shorter than <var>R</var> is 1 − e<sup>−<var>R</var>²/<var>e</var>²</sup>, <var>e</var>² the mean square; in <var>d</var> axes it is the incomplete gamma function <var>P</var>(<var>d</var>/2, <var>R</var>²/2σ²). Perrin counted 500 displacements in rings <var>e</var>/4 wide, <var>e</var> = 7.84 µm. Pearson's chi-squared sets his counts beside the law, sparse rings joined until each expects five, one degree spent on <var>e</var> <a class="aid" href="correctness.html#assumption-A12.8">A12.8</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">shape_test</span><span class="code-where">physics/thermodynamics/brownian.py · lines 153–163</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/thermodynamics/brownian.py" data-first="153" data-last="163"><span class="ln" data-n="153"><span class="t-k">def</span> <span class="t-f">shape_test</span>(observed, expected, fitted=<span class="t-n">0</span>):</span>
-<span class="ln" data-n="154">    <span class="t-d">"""Pearson's chi-squared of counts against a law, after joining sparse bins (A12.8).</span></span>
-<span class="ln" data-n="155"></span>
-<span class="ln" data-n="156"><span class="t-d">    Returns (chi-squared, degrees, tail): degrees = bins - 1 - fitted, the tail</span></span>
-<span class="ln" data-n="157"><span class="t-d">    1 - P(degrees/2, χ²/2), for any whole number of degrees."""</span></span>
-<span class="ln" data-n="158">    observed, expected = merged(observed, expected)</span>
-<span class="ln" data-n="159">    degrees = <span class="t-b">len</span>(observed) - <span class="t-n">1</span> - fitted</span>
-<span class="ln" data-n="160">    <span class="t-k">if</span> degrees &lt; <span class="t-n">1</span>:  <span class="t-c"># A12.8: a test needs a degree of freedom left</span></span>
-<span class="ln" data-n="161">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"{len(observed)} bins leave no degree of freedom after {fitted}"</span>)</span>
-<span class="ln" data-n="162">    found = math.fsum((o - e) ** <span class="t-n">2</span> / e <span class="t-k">for</span> o, e <span class="t-k">in</span> <span class="t-b">zip</span>(observed, expected))</span>
-<span class="ln" data-n="163">    <span class="t-k">return</span> found, degrees, <span class="t-n">1.0</span> - distributions.lower_gamma(<span class="t-n">0.5</span> * degrees, <span class="t-n">0.5</span> * found)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">shape_test</span><span class="code-where">physics/thermodynamics/brownian.py · lines 155–165</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/thermodynamics/brownian.py" data-first="155" data-last="165"><span class="ln" data-n="155"><span class="t-k">def</span> <span class="t-f">shape_test</span>(observed, expected, fitted=<span class="t-n">0</span>):</span>
+<span class="ln" data-n="156">    <span class="t-d">"""Pearson's chi-squared of counts against a law, after joining sparse bins (A12.8).</span></span>
+<span class="ln" data-n="157"></span>
+<span class="ln" data-n="158"><span class="t-d">    Returns (chi-squared, degrees, tail): degrees = bins - 1 - fitted, the tail</span></span>
+<span class="ln" data-n="159"><span class="t-d">    1 - P(degrees/2, χ²/2), for any whole number of degrees."""</span></span>
+<span class="ln" data-n="160">    observed, expected = merged(observed, expected)</span>
+<span class="ln" data-n="161">    degrees = <span class="t-b">len</span>(observed) - <span class="t-n">1</span> - fitted</span>
+<span class="ln" data-n="162">    <span class="t-k">if</span> degrees &lt; <span class="t-n">1</span>:  <span class="t-c"># A12.8: a test needs a degree of freedom left</span></span>
+<span class="ln" data-n="163">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"{len(observed)} bins leave no degree of freedom after {fitted}"</span>)</span>
+<span class="ln" data-n="164">    found = math.fsum((o - e) ** <span class="t-n">2</span> / e <span class="t-k">for</span> o, e <span class="t-k">in</span> <span class="t-b">zip</span>(observed, expected))</span>
+<span class="ln" data-n="165">    <span class="t-k">return</span> found, degrees, <span class="t-n">1.0</span> - distributions.lower_gamma(<span class="t-n">0.5</span> * degrees, <span class="t-n">0.5</span> * found)</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; e = 7.84</span>
 <span class="in">&gt;&gt;&gt; edges = [j * e / 4 for j in range(10)] + [float("inf")]</span>
 <span class="in">&gt;&gt;&gt; expected = [500 * p for p in brownian.ring_shares(2, edges, e / 2 ** 0.5)]</span>
@@ -523,14 +523,14 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="count">
   <h2><span class="sec">§5</span>Counting the atoms</h2>
   <p>Read backwards, ⟨<var>x</var>²⟩ = <var>k T t</var>/(3π <var>η a</var>), with <var>R</var> = <var>N</var><sub>A</sub> <var>k</var>, gives <var>N</var><sub>A</sub> = <var>R T t</var>/(3π <var>η a</var> ⟨<var>x</var>²⟩) <a class="aid" href="correctness.html#assumption-A12.86">A12.86</a>. Chaudesaigues's grains, 0.212 µm in water of 0.011 poise at 17 °C, gave ⟨<var>x</var>²⟩ = 50.2 µm² in 30 s.</p>
-  <figure class="code"><figcaption><span class="code-name">avogadro</span><span class="code-where">physics/thermodynamics/brownian.py · lines 189–196</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/thermodynamics/brownian.py" data-first="189" data-last="196"><span class="ln" data-n="189"><span class="t-k">def</span> <span class="t-f">avogadro</span>(gas_constant, temperature, viscosity, radius, time, axis_mean_square):</span>
-<span class="ln" data-n="190">    <span class="t-d">"""N_A = R T t / (3π η a ⟨x²⟩): Einstein's relation solved for the count of atoms, ⟨x²⟩</span></span>
-<span class="ln" data-n="191"><span class="t-d">    the mean square of the displacement along one axis in the time t (A12.86)."""</span></span>
-<span class="ln" data-n="192">    <span class="t-k">if</span> axis_mean_square &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A12.86: a grain that moved</span></span>
-<span class="ln" data-n="193">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a mean square above zero, not {axis_mean_square}"</span>)</span>
-<span class="ln" data-n="194">    <span class="t-k">return</span> (</span>
-<span class="ln" data-n="195">        gas_constant * temperature * time / (<span class="t-n">3.0</span> * math.pi * viscosity * radius * axis_mean_square)</span>
-<span class="ln" data-n="196">    )</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">avogadro</span><span class="code-where">physics/thermodynamics/brownian.py · lines 191–198</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/thermodynamics/brownian.py" data-first="191" data-last="198"><span class="ln" data-n="191"><span class="t-k">def</span> <span class="t-f">avogadro</span>(gas_constant, temperature, viscosity, radius, time, axis_mean_square):</span>
+<span class="ln" data-n="192">    <span class="t-d">"""N_A = R T t / (3π η a ⟨x²⟩): Einstein's relation solved for the count of atoms, ⟨x²⟩</span></span>
+<span class="ln" data-n="193"><span class="t-d">    the mean square of the displacement along one axis in the time t (A12.86)."""</span></span>
+<span class="ln" data-n="194">    <span class="t-k">if</span> axis_mean_square &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A12.86: a grain that moved</span></span>
+<span class="ln" data-n="195">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a mean square above zero, not {axis_mean_square}"</span>)</span>
+<span class="ln" data-n="196">    <span class="t-k">return</span> (</span>
+<span class="ln" data-n="197">        gas_constant * temperature * time / (<span class="t-n">3.0</span> * math.pi * viscosity * radius * axis_mean_square)</span>
+<span class="ln" data-n="198">    )</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; R = 8.314462618</span>
 <span class="in">&gt;&gt;&gt; print(f"{brownian.avogadro(R, 290.15, 1.1e-3, 0.212e-6, 30.0, 50.2e-12):.4e}")</span>
 <span class="out">6.5596e+23</span>
@@ -542,25 +542,25 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="heat">
   <h2><span class="sec">§6</span>Heat across a gas</h2>
   <p>The molecules that carry a grain's kicks also carry heat. A molecule crossing a plane brings the energy of its last collision, a free path away, so the flux is a share of <var>n</var>⟨<var>v</var>⟩<var>λ</var> times the gradient; <var>n λ</var> is fixed, and the conductivity is free of the density. Chapman and Enskog give the number <a class="aid" href="correctness.html#assumption-A12.91">A12.91</a>; for discs, <var>κ</var> = (2<var>k</var>/<var>σ</var>)√(<var>kT</var>/π<var>m</var>).</p>
-  <figure class="code"><figcaption><span class="code-name">conductivity</span><span class="code-where">physics/thermodynamics/transport.py · lines 56–61</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/thermodynamics/transport.py" data-first="56" data-last="61"><span class="ln" data-n="56"><span class="t-k">def</span> <span class="t-f">conductivity</span>(axes, mass, temperature, diameter, boltzmann):</span>
-<span class="ln" data-n="57">    <span class="t-d">"""κ, Chapman and Enskog's first approximation for hard bodies (A12.91): W/K in a plane,</span></span>
-<span class="ln" data-n="58"><span class="t-d">    W/(m K) in space. The density enters nowhere."""</span></span>
-<span class="ln" data-n="59">    _checked(temperature, mass, diameter)</span>
-<span class="ln" data-n="60">    shape = axes * (axes + <span class="t-n">2</span>) ** <span class="t-n">2</span> / (<span class="t-n">16.0</span> * (axes - <span class="t-n">1</span>)) * _geometry(axes)</span>
-<span class="ln" data-n="61">    <span class="t-k">return</span> shape * boltzmann * math.sqrt(boltzmann * temperature / mass) / diameter ** (axes - <span class="t-n">1</span>)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">conductivity</span><span class="code-where">physics/thermodynamics/transport.py · lines 58–63</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/thermodynamics/transport.py" data-first="58" data-last="63"><span class="ln" data-n="58"><span class="t-k">def</span> <span class="t-f">conductivity</span>(axes, mass, temperature, diameter, boltzmann):</span>
+<span class="ln" data-n="59">    <span class="t-d">"""κ, Chapman and Enskog's first approximation for hard bodies (A12.91): W/K in a plane,</span></span>
+<span class="ln" data-n="60"><span class="t-d">    W/(m K) in space. The density enters nowhere."""</span></span>
+<span class="ln" data-n="61">    _checked(temperature, mass, diameter)</span>
+<span class="ln" data-n="62">    shape = axes * (axes + <span class="t-n">2</span>) ** <span class="t-n">2</span> / (<span class="t-n">16.0</span> * (axes - <span class="t-n">1</span>)) * _geometry(axes)</span>
+<span class="ln" data-n="63">    <span class="t-k">return</span> shape * boltzmann * math.sqrt(boltzmann * temperature / mass) / diameter ** (axes - <span class="t-n">1</span>)</span></code></pre></div></figure>
   <p>Since <var>κ</var> = <var>c</var>√<var>T</var>, the flux <var>q</var> = −<var>c</var>√<var>T</var> d<var>T</var>/d<var>x</var> = −<var>c</var> dΘ/d<var>x</var> with Θ = ⅔ <var>T</var><sup>3/2</sup>, straight across the gas: the run fits Θ by weighted least squares <a class="aid" href="correctness.html#assumption-A12.92">A12.92</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">line_fit</span><span class="code-where">physics/thermodynamics/transport.py · lines 94–105</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/thermodynamics/transport.py" data-first="94" data-last="105"><span class="ln" data-n="94"><span class="t-k">def</span> <span class="t-f">line_fit</span>(xs, ys, errors):</span>
-<span class="ln" data-n="95">    <span class="t-d">"""The weighted least-squares line y = a + b x through points with standard errors:</span></span>
-<span class="ln" data-n="96"><span class="t-d">    (a, b, the standard error of b). The slope's error is 1/√(Σ w (x - x̄)²), w = 1/σ²."""</span></span>
-<span class="ln" data-n="97">    <span class="t-k">if</span> <span class="t-b">len</span>(xs) &lt; <span class="t-n">3</span>:  <span class="t-c"># A12.92: a gradient needs three slabs at least, one degree of freedom</span></span>
-<span class="ln" data-n="98">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a gradient from three slabs or more, not {len(xs)}"</span>)</span>
-<span class="ln" data-n="99">    weights = [<span class="t-n">1.0</span> / (e * e) <span class="t-k">for</span> e <span class="t-k">in</span> errors]</span>
-<span class="ln" data-n="100">    total = math.fsum(weights)</span>
-<span class="ln" data-n="101">    centre = math.fsum(w * x <span class="t-k">for</span> w, x <span class="t-k">in</span> <span class="t-b">zip</span>(weights, xs)) / total</span>
-<span class="ln" data-n="102">    mean = math.fsum(w * y <span class="t-k">for</span> w, y <span class="t-k">in</span> <span class="t-b">zip</span>(weights, ys)) / total</span>
-<span class="ln" data-n="103">    spread = math.fsum(w * (x - centre) ** <span class="t-n">2</span> <span class="t-k">for</span> w, x <span class="t-k">in</span> <span class="t-b">zip</span>(weights, xs))</span>
-<span class="ln" data-n="104">    slope = math.fsum(w * (x - centre) * (y - mean) <span class="t-k">for</span> w, x, y <span class="t-k">in</span> <span class="t-b">zip</span>(weights, xs, ys)) / spread</span>
-<span class="ln" data-n="105">    <span class="t-k">return</span> mean - slope * centre, slope, <span class="t-n">1.0</span> / math.sqrt(spread)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">line_fit</span><span class="code-where">physics/thermodynamics/transport.py · lines 96–107</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/thermodynamics/transport.py" data-first="96" data-last="107"><span class="ln" data-n="96"><span class="t-k">def</span> <span class="t-f">line_fit</span>(xs, ys, errors):</span>
+<span class="ln" data-n="97">    <span class="t-d">"""The weighted least-squares line y = a + b x through points with standard errors:</span></span>
+<span class="ln" data-n="98"><span class="t-d">    (a, b, the standard error of b). The slope's error is 1/√(Σ w (x - x̄)²), w = 1/σ²."""</span></span>
+<span class="ln" data-n="99">    <span class="t-k">if</span> <span class="t-b">len</span>(xs) &lt; <span class="t-n">3</span>:  <span class="t-c"># A12.92: a gradient needs three slabs at least, one degree of freedom</span></span>
+<span class="ln" data-n="100">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a gradient from three slabs or more, not {len(xs)}"</span>)</span>
+<span class="ln" data-n="101">    weights = [<span class="t-n">1.0</span> / (e * e) <span class="t-k">for</span> e <span class="t-k">in</span> errors]</span>
+<span class="ln" data-n="102">    total = math.fsum(weights)</span>
+<span class="ln" data-n="103">    centre = math.fsum(w * x <span class="t-k">for</span> w, x <span class="t-k">in</span> <span class="t-b">zip</span>(weights, xs)) / total</span>
+<span class="ln" data-n="104">    mean = math.fsum(w * y <span class="t-k">for</span> w, y <span class="t-k">in</span> <span class="t-b">zip</span>(weights, ys)) / total</span>
+<span class="ln" data-n="105">    spread = math.fsum(w * (x - centre) ** <span class="t-n">2</span> <span class="t-k">for</span> w, x <span class="t-k">in</span> <span class="t-b">zip</span>(weights, xs))</span>
+<span class="ln" data-n="106">    slope = math.fsum(w * (x - centre) * (y - mean) <span class="t-k">for</span> w, x, y <span class="t-k">in</span> <span class="t-b">zip</span>(weights, xs, ys)) / spread</span>
+<span class="ln" data-n="107">    <span class="t-k">return</span> mean - slope * centre, slope, <span class="t-n">1.0</span> / math.sqrt(spread)</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; kappa = transport.conductivity(2, 6.6335e-26, 300.0, 0.34e-9, k)</span>
 <span class="in">&gt;&gt;&gt; print(f"{kappa:.4e}")</span>
 <span class="out">1.1450e-11</span>
