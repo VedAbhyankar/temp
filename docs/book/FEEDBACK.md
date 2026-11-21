@@ -222,3 +222,27 @@ Left for later documents: Interlude A's section on intervals, which still states
 | N4 | Rich and rigorous: every guideline, note and criticism of the owner applied to the book, the lessons and the presets alike. | this ledger and `docs/lab/FEEDBACK.md` |
 | N5 | The book is the world book: self-contained, as rigorous as possible, accessible to anyone who wants to build the universe from scratch, with everything explained, at full depth and with full clarity and readability; heavy but not dense, vast but not opaque (STYLE.md, "What the book is"; note 139). | partly: rigour and self-containment are the book's stated aims since 2026-10-08; clarity and density judged chapter by chapter |
 
+
+## 13. Chapter 1 rewritten as the world book's ground (`book/ch01-world`, 2026-11-22)
+
+The owner's note of 2026-11-22 sets Chapter 1's order: a physical quantity, measurement and the least count,
+dimensions and dimensional analysis, ranges through arithmetic, the computer as an instrument, the decision rule
+(`docs/book/maps/ch01.md`). The first sprint rewrote Sections 1.1 to 1.6 and changes the states for this chapter:
+
+Met in Sections 1.1 to 1.6: N1 (intuition before each proof, every step with its reason, five numbered examples,
+"you" where the reader acts or would misjudge, a footnote for the aside on the equivalence of masses), N2 (a figure
+for the apparatus, the scale and its least count, the readings as ranges, the fall law against the data, ranges
+added, the product's area, a falling function carrying a range), S1 and S2 (one experiment, St Paul's in 1710, carries
+every section; each section opens on what the last left open), S4, H2 (Exper. 13 told with its apparatus drawn, its
+table as printed, the reduction and what limited it), M1 and V8 (the set, the real line, absolute value, the closed
+interval, a function, a rising function, the triangle inequality, each introduced where needed and proved there),
+M10 (t = C √(h/g) derived from the invariance of a law under a change of units, with no power law assumed), S16 (the
+air left out, named, and its limit shown by the globes of air), D1 and D2 (Newton's figures with their source and
+least count; his 193⅓ inches and 18 thirds said to carry no stated range), M15 (ranges by their ends throughout).
+
+Partly met: H5 (g enters through Newton's own figure for the first second; its measurement is told in Chapter 2),
+S15 (no bent world yet in Chapter 1), F3 (the new figures checked at the column's width; the phone width not yet).
+
+Left for the second sprint: Sections 1.7 to 1.11 (measured numbers, the computer as an instrument, the Patriot's
+clock, the reals, the decision rule) are the earlier text, trimmed of what 1.2 to 1.6 now hold, and wait to be
+rewritten to the map; the graded problems.

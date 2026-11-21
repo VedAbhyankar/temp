@@ -975,9 +975,9 @@ def stpauls_setup():
     body.append(f'<circle cx="212" cy="{top - 12}" r="10" style="fill:none;stroke:var(--ink);stroke-width:1.2"/>')
     body.append(text(200, top - 30, "a globe of quicksilver and a globe of air", "middle", "ink-2", 10))
     body.append(segment(pin, top + 10, 360, ground - 80, "ink-3", 0.9, "2 2"))
-    body.append(text(370, ground - 150, "an iron wire from the pin", "start", "ink-2", 10))
-    body.append(text(370, ground - 136, "to the ground; one pull frees", "start", "ink-2", 10))
-    body.append(text(370, ground - 122, "the table and the pendulum", "start", "ink-2", 10))
+    body.append(text(330, ground - 230, "an iron wire from the pin", "start", "ink-2", 10))
+    body.append(text(330, ground - 216, "to the ground; one pull frees", "start", "ink-2", 10))
+    body.append(text(330, ground - 202, "the table and the pendulum", "start", "ink-2", 10))
     body.append(segment(360, ground - 80, 400, ground - 80, "ink", 2))
     body.append(segment(380, ground - 80, 396, ground - 30, "ink", 1.2))
     body.append(f'<circle cx="397" cy="{ground - 27}" r="5" style="fill:var(--ink)"/>')
@@ -985,12 +985,12 @@ def stpauls_setup():
     body.append(text(410, ground - 36, "beating seconds", "start", "ink-2", 10))
     body.append(segment(190, top + 4, 190, ground - 4, "truth", 1, "4 3"))
     body.append(arrow(190, ground - 44, 0, 30, "truth", 1.2, 6))
-    x = 290.0
+    x = 530.0
     body.append(segment(x, top, x, ground, "range", 1.2))
     body.append(segment(x - 6, top, x + 6, top, "range", 1.2))
     body.append(segment(x - 6, ground, x + 6, ground, "range", 1.2))
-    body.append(text(x + 8, 200, "220 English feet", "start", "range", 11))
-    body.append(text(x + 8, 215, f"= {height_metres().value:.3f} m", "start", "range", 11))
+    body.append(text(x - 8, 170, "220 English feet", "end", "range", 11))
+    body.append(text(x - 8, 185, f"= {height_metres().value:.3f} m", "end", "range", 11))
     body.append(text(40, 356, "The parts and their order; the outline of the cathedral is schematic.", "start", "ink-3", 9))
     return svg(560, 364, "The drop from St Paul's in 1710: table, wire, pendulum and height", "".join(body))
 
@@ -1069,7 +1069,7 @@ def fall_scaling():
     body.append(bar(frame, 272, 4.125, 4.375, "range", 2.0, 5))
     body.append(text(frame.x(272) - 2, frame.y(4.25) - 14, "lead, 272 ft", "middle", "range", 10))
     body.append(bar(frame, 220, 7.875, 8.625, "refuse", 2.0, 5))
-    body.append(text(frame.x(220) - 10, frame.y(8.25) + 4, "globes of air, 220 ft", "end", "refuse", 10))
+    body.append(text(frame.x(220) + 10, frame.y(8.25) + 4, "air, 220 ft", "start", "refuse", 10))
     body.append(key(84, 40, [("truth", "t = 1 s × √(h / 193⅓ in)"),
                              ("range", "a reading to the nearest quarter second", "dot"),
                              ("ink-2", "Newton's corrected time, 3.7 s", "dot")]))  # fmt: skip
