@@ -605,3 +605,15 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      is that coverage. The references, confirmed by the owner the same day: Universe Sandbox, Kerbal Space Program, SpaceEngine;
      and the finish never at the cost of the rigour and the error bounds: every number on screen is a reading with
      its range, and what is drawn between steps for smoothness is drawing, with no figure taken from it.
+
+141. The owner, 2026-11-22: the book to the highest quality now, pristine, so the owner can learn physics from the
+     ground up, every concept explained and derived from first principles; minimal use of agents, the tasks taken in
+     turn. The coordinator's rulings (item 94): one agent at a time, in a round robin led by the book: a chapter
+     sprint by the Opus writer, its Opus review, then one sprint of another lane (the split's merge, speed, the
+     language, figures, the rolling window), then the next chapter; the coordinator does merges and small jobs
+     itself. The book is rewritten from Chapter 1 in reading order, each chapter mapped first
+     (`docs/book/maps/chNN.md`: what each section assumes and establishes, its examples and figures) and written to
+     STYLE.md and the whole ledger; Chapter 1 begins where physics begins (the quantity, measurement and the unit,
+     dimensions and dimensional analysis, uncertainty as a range and its arithmetic derived, the computer as one
+     more instrument with its least count), with the mathematics it needs proved where it is needed. Chapters 32 to
+     46 follow the rewrite of 1 to 31.
