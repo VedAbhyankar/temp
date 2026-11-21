@@ -895,3 +895,230 @@ def archimedes_table():
 def arch(row, column):
     """One figure of archimedes_rows(), to seven places, for the text's table."""
     return f"{archimedes_rows()[row][column]:.7f}"
+
+
+# --- St Paul's, June 1710 (Principia, Book II, Prop. 40, Scholium, Exper. 13 and 14) --------
+#
+# The figures are the record ST_PAULS, simulation/datasets/st_pauls.py, read from Motte's
+# translation as Chittenden's edition of 1846 prints it, pp. 351-354.
+
+_FOOT = "0.3048"  # metres in a foot, exact by definition
+_FIRST_SECOND_INCHES = Fraction(580, 3)  # 193 1/3 inches fallen in vacuo in the first second
+_READINGS = {"4": (3.875, 4.125), "4 −": (3.875, 4.0), "4 +": (4.0, 4.125)}
+
+
+def height_metres(feet="220"):
+    """A height printed in English feet, as metres: the feet times 0.3048 m, a quantity."""
+    from engine.tier0_kinematics_scalar.quantity import METRE
+
+    return decimal(feet, DIMENSIONLESS) * decimal(_FOOT, METRE)
+
+
+def reading(printed):
+    """A time read to the nearest quarter second, as the range it stands for (s)."""
+    low, high = _READINGS[printed]
+    return Quantity.from_ends(min(max(4.0, low), high), low, high, SECOND)
+
+
+def predicted_time(feet):
+    """The time to fall `feet` by t = 1 s x sqrt(h / 193 1/3 in), the scaling law with
+    Newton's figure for the first second, as a quantity (s)."""
+    from engine.tier0_kinematics_scalar.quantity import sqrt
+
+    inches = decimal(str(feet), DIMENSIONLESS) * decimal("12", DIMENSIONLESS)
+    first = decimal("580", DIMENSIONLESS) / decimal("3", DIMENSIONLESS)
+    return sqrt(inches / first) * decimal("1", SECOND)
+
+
+def predicted_exact(feet):
+    """The same time as a float worked from exact fractions, for the figures' curve."""
+    return math.sqrt(float(Fraction(12 * feet) / _FIRST_SECOND_INCHES))
+
+
+def time_ratio(corrected=False):
+    """The reading "4" over the predicted time for 220 ft; with `corrected`, the reading less
+    Newton's 18 thirds (0.3 s) over it. A dimensionless quantity."""
+    t = reading("4")
+    if corrected:
+        t = t - decimal("0.3", SECOND)
+    return t / predicted_time(220)
+
+
+def corrected_time():
+    """The reading "4" less Newton's 18 thirds, 0.3 s, as a quantity (s)."""
+    return reading("4") - decimal("0.3", SECOND)
+
+
+def pull_over_c2():
+    """h/t^2 for h = 220 ft and t in the reading "4", m/s^2: g / C^2 by the scaling law."""
+    t = reading("4")
+    return height_metres() / (t * t)
+
+
+def stpauls_setup():
+    """The apparatus of Exper. 13: the hinged table at the top of St Paul's, the iron wire
+    that pulled its pin, the seconds pendulum let go by the same pull, and the height."""
+    body = []
+    ground, top = 330.0, 60.0
+    body.append('<path d="M 60 330 L 60 210 L 90 210 L 90 160 A 70 70 0 0 1 230 160 L 230 210 '
+                'L 260 210 L 260 330" style="fill:none;stroke:var(--ink-3);stroke-width:1"/>')
+    body.append(segment(160, 90, 160, top, "ink-3", 1))
+    body.append(segment(40, ground, 520, ground, "ink", 1.4))
+    body.append(text(160, ground + 16, "the churchyard", "middle", "ink-2", 10))
+    hinge, pin = 160.0, 232.0
+    body.append(segment(hinge, top, pin, top, "ink", 3))
+    body.append(f'<circle cx="{hinge}" cy="{top}" r="3.5" style="fill:var(--paper, #fff);stroke:var(--ink);stroke-width:1.4"/>')
+    body.append(segment(pin, top, pin, top + 10, "ink", 2.2))
+    body.append(text(hinge - 8, top + 4, "iron hinges", "end", "ink-2", 10))
+    body.append(text(pin + 8, top + 4, "wooden pin", "start", "ink-2", 10))
+    body.append(f'<circle cx="190" cy="{top - 5}" r="3" style="fill:var(--ink)"/>')
+    body.append(f'<circle cx="212" cy="{top - 12}" r="10" style="fill:none;stroke:var(--ink);stroke-width:1.2"/>')
+    body.append(text(200, top - 30, "a globe of quicksilver and a globe of air", "middle", "ink-2", 10))
+    body.append(segment(pin, top + 10, 360, ground - 80, "ink-3", 0.9, "2 2"))
+    body.append(text(370, ground - 150, "an iron wire from the pin", "start", "ink-2", 10))
+    body.append(text(370, ground - 136, "to the ground; one pull frees", "start", "ink-2", 10))
+    body.append(text(370, ground - 122, "the table and the pendulum", "start", "ink-2", 10))
+    body.append(segment(360, ground - 80, 400, ground - 80, "ink", 2))
+    body.append(segment(380, ground - 80, 396, ground - 30, "ink", 1.2))
+    body.append(f'<circle cx="397" cy="{ground - 27}" r="5" style="fill:var(--ink)"/>')
+    body.append(text(410, ground - 50, "a pendulum", "start", "ink-2", 10))
+    body.append(text(410, ground - 36, "beating seconds", "start", "ink-2", 10))
+    body.append(segment(190, top + 4, 190, ground - 4, "truth", 1, "4 3"))
+    body.append(arrow(190, ground - 44, 0, 30, "truth", 1.2, 6))
+    x = 290.0
+    body.append(segment(x, top, x, ground, "range", 1.2))
+    body.append(segment(x - 6, top, x + 6, top, "range", 1.2))
+    body.append(segment(x - 6, ground, x + 6, ground, "range", 1.2))
+    body.append(text(x + 8, 200, "220 English feet", "start", "range", 11))
+    body.append(text(x + 8, 215, f"= {height_metres().value:.3f} m", "start", "range", 11))
+    body.append(text(40, 356, "The parts and their order; the outline of the cathedral is schematic.", "start", "ink-3", 9))
+    return svg(560, 364, "The drop from St Paul's in 1710: table, wire, pendulum and height", "".join(body))
+
+
+def unit_comparison():
+    """A rod laid against a scale of feet ruled in quarters: three whole units and a
+    remainder that ends between the ticks 3 1/4 and 3 1/2."""
+    frame = Frame(50, 70, 460, 80, (0, 5), (0, 1))
+    body = []
+    y = frame.y(0.35)
+    body.append(segment(frame.x(0), y, frame.x(5), y, "ink", 1.4))
+    for k in range(21):
+        major = k % 4 == 0
+        x = frame.x(k / 4)
+        body.append(segment(x, y, x, y + (14 if major else 7), "ink" if major else "ink-3", 1.2 if major else 1))
+        if major:
+            body.append(text(x, y + 28, f"{k // 4} ft", "middle", "ink-2", 10))
+    rod = 3.37
+    body.append(f'<rect x="{frame.x(0):.1f}" y="{y - 20:.1f}" width="{frame.x(rod) - frame.x(0):.1f}" height="14" '
+                'style="fill:var(--wash, #eef3fb);stroke:var(--ink);stroke-width:1.2"/>')
+    body.append(text(frame.x(rod / 2), y - 26, "the length measured", "middle", "ink", 11))
+    for k in range(3):
+        body.append(segment(frame.x(k), y - 46, frame.x(k + 1), y - 46, "ink-2", 1.2))
+        body.append(segment(frame.x(k + 1), y - 50, frame.x(k + 1), y - 42, "ink-2", 1.2))
+    body.append(segment(frame.x(0), y - 50, frame.x(0), y - 42, "ink-2", 1.2))
+    body.append(text(frame.x(1.5), y - 56, "the unit, one foot, laid off three times", "middle", "ink-2", 10))
+    body.append(shade(frame, 3.25, 3.5, 0.0, 0.7, "range", 0.22))
+    body.append(segment(frame.x(rod), y - 22, frame.x(rod), y + 4, "truth", 1.6))
+    body.append(text(frame.x(3.375), y + 48, "the end lies between the ticks 3¼ ft and 3½ ft;", "middle", "range", 10))
+    body.append(text(frame.x(3.375), y + 62, "the least count, ¼ ft, is the width of the stretch", "middle", "range", 10))
+    return svg(560, 200, "A length compared with a unit and its scale", "".join(body))
+
+
+def reading_scale():
+    """The time axis ruled in quarter seconds, the least count marked, the readings "4",
+    "4 −" and "4 +" as ranges, and Galileo's 3" 42''' for 220 ft."""
+    frame = Frame(40, 30, 480, 170, (3.5, 4.5), (0, 4))
+    body = []
+    yaxis = frame.y(0.6)
+    body.append(segment(frame.x(3.5), yaxis, frame.x(4.5), yaxis, "ink", 1.4))
+    names = ("3½", "3¾", "4", "4¼", "4½")
+    for k, name in enumerate(names):
+        x = frame.x(3.5 + k / 4)
+        body.append(segment(x, yaxis, x, yaxis + 10, "ink", 1.2))
+        body.append(text(x, yaxis + 24, f"{name} s", "middle", "ink-2", 10))
+    yl = yaxis + 40
+    body.append(segment(frame.x(4.0), yl, frame.x(4.25), yl, "ink-2", 1.2))
+    body.append(segment(frame.x(4.0), yl - 4, frame.x(4.0), yl + 4, "ink-2", 1.2))
+    body.append(segment(frame.x(4.25), yl - 4, frame.x(4.25), yl + 4, "ink-2", 1.2))
+    body.append(text(frame.x(4.27), yl + 4, "least count, ¼ s", "start", "ink-2", 10))
+    for printed, level in (("4", 3.2), ("4 −", 2.4), ("4 +", 1.6)):
+        low, high = _READINGS[printed]
+        yy = frame.y(level)
+        body.append(shade(frame, low, high, level - 0.2, level + 0.2, "range", 0.25))
+        body.append(segment(frame.x(low), yy, frame.x(high), yy, "range", 2.2))
+        body.append(text(frame.x(4.15), yy + 4, f"“{printed}”: [{low}, {high}] s", "start", "range", 10))
+    galileo = predicted_exact(220)
+    body.append(segment(frame.x(galileo), frame.y(3.6), frame.x(galileo), yaxis, "truth", 1.4, "4 3"))
+    body.append(text(frame.x(galileo) - 4, frame.y(3.75), f"Galileo's theory: 3″ 42‴, {galileo:.3f} s", "middle", "truth", 10))
+    return svg(560, 250, "Quarter-second readings drawn as ranges on the time axis", "".join(body))
+
+
+def fall_scaling():
+    """t against h: the curve t = 1 s x sqrt(h / 193 1/3 in), Newton's first second, the
+    readings at 220 ft and 272 ft as ranges, and the globes of air."""
+    frame = Frame(64, 24, 460, 250, (0, 300), (0, 9))
+    body = [frame.axes(ticks(0, 300, 50), ticks(0, 9, 1), "height of the fall, English feet", "time, s")]
+    curve = [(h, predicted_exact(h)) for h in range(0, 301, 4)]
+    body.append(line(frame, curve, "truth", 1.6))
+    first = float(_FIRST_SECOND_INCHES / 12)
+    body.append(dots(frame, [(first, 1.0)], "ink", 3.4))
+    body.append(text(frame.x(first) + 8, frame.y(1.0) + 14, f"193⅓ in = {first:.2f} ft in the first second", "start", "ink-2", 10))
+    body.append(bar(frame, 220, 3.875, 4.125, "range", 2.0, 5))
+    body.append(text(frame.x(220) - 10, frame.y(4.0) - 10, "quicksilver, 220 ft", "end", "range", 10))
+    body.append(dots(frame, [(220, 3.7)], "ink-2", 3.0, hollow=True))
+    body.append(bar(frame, 272, 4.125, 4.375, "range", 2.0, 5))
+    body.append(text(frame.x(272) - 2, frame.y(4.25) - 14, "lead, 272 ft", "middle", "range", 10))
+    body.append(bar(frame, 220, 7.875, 8.625, "refuse", 2.0, 5))
+    body.append(text(frame.x(220) - 10, frame.y(8.25) + 4, "globes of air, 220 ft", "end", "refuse", 10))
+    body.append(key(84, 40, [("truth", "t = 1 s × √(h / 193⅓ in)"),
+                             ("range", "a reading to the nearest quarter second", "dot"),
+                             ("ink-2", "Newton's corrected time, 3.7 s", "dot")]))  # fmt: skip
+    return svg(560, 320, "The fall time against height, the scaling law and the readings", "".join(body))
+
+
+def range_sum():
+    """Two ranges laid end to end make their sum; the difference takes the second reversed."""
+    frame = Frame(30, 20, 500, 200, (0, 10), (0, 5))
+    body = []
+    axis = frame.y(0.4)
+    body.append(segment(frame.x(0), axis, frame.x(10), axis, "ink", 1.2))
+    for k in range(11):
+        body.append(segment(frame.x(k), axis, frame.x(k), axis + 6, "ink", 1))
+        body.append(text(frame.x(k), axis + 20, str(k), "middle", "ink-2", 10))
+    rows = (
+        ("a = [1.5, 2.5]", 1.5, 2.5, 4.4, "range"),
+        ("b = [3.75, 4.25]", 3.75, 4.25, 3.6, "range"),
+        ("a + b = [5.25, 6.75]", 5.25, 6.75, 2.6, "truth"),
+        ("b − a = [1.25, 2.75]", 1.25, 2.75, 1.4, "truth"),
+    )
+    for words, low, high, level, ink in rows:
+        y = frame.y(level)
+        body.append(shade(frame, low, high, level - 0.18, level + 0.18, ink, 0.25))
+        body.append(segment(frame.x(low), y, frame.x(high), y, ink, 2.2))
+        body.append(text(frame.x(high) + 8, y + 4, words, "start", ink, 10))
+    y = frame.y(2.6) + 16
+    body.append(segment(frame.x(5.25), y, frame.x(6.25), y, "range", 1.4))
+    body.append(segment(frame.x(6.25), y, frame.x(6.75), y, "range", 3))
+    body.append(text(frame.x(6.0), y + 14, "width 1 of a, then width 0.5 of b", "middle", "range", 9))
+    return svg(560, 250, "A sum of ranges laid end to end, and a difference", "".join(body))
+
+
+def monotone_map():
+    """The falling function t ↦ h/t² for h = 67.056 m, carrying the reading [3.875, 4.125] s
+    to the range of h/t² between the images of its two ends."""
+    h = height_metres().value
+    frame = Frame(70, 20, 430, 230, (3.5, 4.5), (3.0, 5.5))
+    body = [frame.axes(ticks(3.5, 4.5, 0.25, digits=2), ticks(3.0, 5.5, 0.5, digits=1), "t, s", "h/t², m/s²")]
+    curve = [(3.5 + k / 100, h / (3.5 + k / 100) ** 2) for k in range(101)]
+    body.append(line(frame, curve, "truth", 1.8))
+    q = pull_over_c2()
+    for t, v in ((3.875, q.upper), (4.125, q.lower)):
+        body.append(segment(frame.x(t), frame.y(3.0), frame.x(t), frame.y(v), "ink-3", 0.9, "3 3"))
+        body.append(segment(frame.x(3.5), frame.y(v), frame.x(t), frame.y(v), "ink-3", 0.9, "3 3"))
+    body.append(shade(frame, 3.875, 4.125, 3.0, 3.12, "range", 0.5))
+    body.append(shade(frame, 3.5, 3.53, q.lower, q.upper, "range", 0.5))
+    body.append(text(frame.x(4.0), frame.y(3.12) - 6, "the reading", "middle", "range", 10))
+    body.append(text(frame.x(3.55), frame.y((q.lower + q.upper) / 2) + 4,
+                     f"[{q.lower:.3f}, {q.upper:.3f}] m/s²", "start", "range", 10))
+    body.append(text(frame.x(4.18), frame.y(h / 4.18 ** 2) - 12, "h/t² falls as t rises", "start", "truth", 10))
+    return svg(560, 300, "A falling function carries a range to the range between its ends' images", "".join(body))
