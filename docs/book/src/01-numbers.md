@@ -1,8 +1,8 @@
 # Numbers that know their own error
 
-On 25 February 1991 a Patriot missile battery at Dhahran,{{experiment:gao1992-clock}}{{chronology:gao1992-patriot}} in Saudi Arabia, failed to track an incoming Iraqi Scud{{index:Patriot missile}} and did not fire at it. The missile struck a barracks and killed twenty-eight American soldiers. A year later the United States General Accounting Office traced the failure to a number that every computation in the battery had trusted: the time since the system was switched on. The battery had been running for about a hundred hours, and its clock was a third of a second wrong.[@gao1992patriot, 1, 9, 15]
+In June 1710 two glass globes were let fall together from the top of St Paul's Church in London, one full of quicksilver and the other of air. Newton recorded the trial among the experiments on the resistance of the air in the second edition of his *Principia*: the globes "described a height of 220 English feet", a pendulum "oscillating to seconds" was let go at the instant they were, and the globes of quicksilver reached the ground in 4 seconds.[@newton1846principles, Book II, Prop. 40, Scholium, Exper. 13, 351–352]{{index:St Paul's, drops from}} Newton then wrote that the times "must be corrected", because by Galileo's theory such globes fall 220 feet "in only 3″ 42‴", and he blamed the table that released them.
 
-Nothing in the computer recorded the error. The time it held after a hundred hours carried as many digits as the time after one, and every digit looked as certain as every other. A number that is to be trusted must carry something more than its digits. This chapter asks what, and follows the question where it leads: into how a machine holds and rounds a number, into a problem of mathematics more than two thousand years old, what it means to know a number only by bounds on either side of it, and into an arithmetic that carries such bounds through every step of a computation. The history is told where it answered the question.
+Every idea this chapter builds is in that record. The number 220 is a number of feet, and the number 4 a number of seconds: what does it mean to be a number of something? The time was read from a pendulum that beats once a second: how far can a reading of "4" be from the time the globe took? Galileo's theory gave 3 seconds and 42 thirds, a third being a sixtieth of a second: how can a theory give a time for a height, and how much of the answer can be found before any theory of motion is written? And when a measured 4 and a predicted 3.7 differ, are they in disagreement, or is the difference within what the reading can tell? The chapter answers these in that order, and on the way it meets a computer, which is one more instrument with a finest division of its own. The order is logical; the history of each idea is told where the argument reaches it.
 
 ::: sim
 Every computed number in this chapter is worked out as the book is built, by the functions of `tools/book_figures/ch01.py` on the arithmetic of `engine/tier0_kinematics_scalar/quantity.py`; the text reads each value from them.
@@ -15,7 +15,264 @@ Every computed number in this chapter is worked out as the book is built, by the
 {{/session}}
 :::
 
+## Two hundred and twenty feet in four seconds {#sec:stpauls}
+
+The apparatus was simple, and Newton describes every part of it ({{ref:fig:stpauls}}). A wooden table hung on iron hinges along one side, and its other side rested on a wooden pin. The two globes lay on the table. An iron wire ran from the pin down to the ground, and a pull on it drew the pin out, so that the table swung down on its hinges and the globes dropped off it. "At the same instant, with the same pull of the iron wire that took out the pin, a pendulum oscillating to seconds was let go, and began to oscillate."[@newton1846principles, 351–352] The time of each fall was counted on that pendulum.
+
+::: figure stpauls
+{{svg:ch01.stpauls_setup}}
+The apparatus of the drop of June 1710, as Newton describes it. The table at the top of the church is hinged on the left and rests on a wooden pin on the right; one pull on the iron wire, from the ground, draws the pin and lets go the pendulum beating seconds. The globes fall along the dashed line, through the height marked at the right: 220 English feet, which is {{eval:number(ch01.height_metres().value, 5)}} m. The parts and their order are as the source gives them; the outline of the cathedral marks the place and is drawn to no scale.
+:::
+
+Six pairs were dropped. The table below gives the six globes of quicksilver as Newton prints them: weight in grains, diameter in inches, and time of falling in seconds. A grain is a unit of weight, 7000 of them to the pound avoirdupois. Three times are printed "4", one "4 −" and two "4 +", which we read as "a little under four" and "a little over four". The six globes of air, glass shells about 5 inches across weighing from 483 to 642 grains, took 8, 8¼ or 8½ seconds.
+
+| Globe | Weight, grains | Diameter, inches | Time of falling, as printed |
+|---|---|---|---|
+| 1 | 908 | 0.8 | 4 |
+| 2 | 983 | 0.8 | 4 − |
+| 3 | 866 | 0.8 | 4 |
+| 4 | 747 | 0.75 | 4 + |
+| 5 | 808 | 0.75 | 4 |
+| 6 | 784 | 0.75 | 4 + |
+
+These are the numbers we have to work with. The weights differ by almost a third, from 747 to 983 grains, and the times do not differ at all at the fineness the table prints. The globes of air, of about the same weight as those of quicksilver and six times wider, took twice as long. And the times of the heavy globes are longer than the 3″ 42‴ that Galileo's theory gives. Before any of this can be weighed, each number has to be understood as what it is: a measurement, made with an instrument, in a unit.
+
+## A number and a unit {#sec:quantity}
+
+A *physical quantity* is a property of a body or a process that has a size: the height of a fall, the time it takes, the weight of a globe. The *International Vocabulary of Metrology*, the dictionary the world's measurement laboratories agree on, defines a quantity as a "property of a phenomenon, body, or substance, where the property has a magnitude that can be expressed as a number and a reference".[@jcgm2012vim, 1.1] The reference is usually a *unit*: a quantity of the same kind, "defined and adopted by convention, with which any other quantity of the same kind can be compared to express the ratio of the two quantities as a number".[@jcgm2012vim, 1.9]{{index:unit}}
+
+A measurement is that comparison, made by experiment.[@jcgm2012vim, 2.1]{{index:measurement}} To measure a length you lay the unit along it, again and again, and count ({{ref:fig:compare}}). Three whole feet fit along the rod in the figure, and a remainder is left over; the scale's finer marks, quarters of a foot, place the end of the remainder between the marks for 3¼ and 3½ feet. The result of a measurement is therefore a number, the ratio of the quantity to the unit, together with the unit that ratio was taken against. We write the height of the fall as
+
+h = 220 ft,  {#eq:height}
+
+which means the number 220 times the unit foot. A quantity is the product of the two. The number alone, 220, says nothing about the height until the unit is named: 220 metres would be a different height, and 220 seconds a different kind of quantity altogether.
+
+::: figure compare
+{{svg:ch01.unit_comparison}}
+Measuring is comparing with a unit. The rod above the scale is the length measured. The unit, one foot, is laid off along it three times, the bars above it; the scale's quarter-foot ticks then catch the end of the rod between 3¼ ft and 3½ ft, the shaded stretch. Its width, a quarter of a foot, is the finest division the scale has, the least count of {{ref:sec:least-count}}.
+:::
+
+Units can be changed, and the change is a multiplication by one. The international foot is defined as exactly 0.3048 metre,[@nist2008sp811, B.6, B.8] so the quotient 0.3048 m / 1 ft is a quotient of two equal quantities, which is the number 1. Multiplying the height by it changes nothing but the way the height is written:
+
+h = 220 ft × (0.3048 m)/(1 ft) = 67.056 m.  {#eq:feet-to-metres}
+
+The units are treated as factors, and ft divided by ft is 1. The step uses the modern foot. The foot of 1710 was the length of a standard bar kept in London, and how many metres it held is a separate measurement, which this conversion leaves out.
+
+The metre and the second are now fixed by constants of nature. Since 2019 the second has been defined by taking the frequency of a particular transition of the caesium-133 atom to be exactly 9 192 631 770 per second, and the metre by taking the speed of light in vacuum to be exactly 299 792 458 metres per second.[@bipm2019si, 2.3.1] A unit defined in this way can be realised in any laboratory that can count the oscillations of caesium and time a beam of light, and every such laboratory then holds the same unit. The pendulum at St Paul's was the observers' own standard of time, and the record of 1710 rests on how well it kept to the second.
+
+Numbers will be pictured as points on a line, and a little language for collections of them will be needed. A *set* is a collection of objects, called its members; x ∈ S says that x is a member of the set S. The *real numbers* are the points of a line on which a point has been chosen for 0 and another for 1: each point stands at a distance from 0 measured in units of the length from 0 to 1, to the right for a positive number and to the left for a negative one. Their set is written ℝ. Between any two points of the line lie infinitely many others. Which points the line contains, and why it has no gaps, is a question this chapter takes up in {{ref:sec:reals}}; until then the line is the picture of the numbers a measurement can give.
+
+::: sim
+`decimal("220", DIMENSIONLESS) * decimal("0.3048", METRE)` in `engine/tier0_kinematics_scalar/quantity.py` gives the height in metres as {{eval:ch01.written(ch01.height_metres())}}, the range {{eval:ch01.ends(ch01.height_metres())}}; the exact 67.056 lies inside it. A quantity holds its number in the SI unit of its dimension (A0.5, A0.6), so a height entered in feet is converted once, by a factor written out. `ch01.height_metres` in `tools/book_figures/ch01.py`.
+:::
+
+## The least count {#sec:least-count}
+
+Every instrument has a finest division. A rule marked in quarters of a foot cannot tell 3.3 ft from 3.4 ft; both ends fall between the same two marks. The finest division an instrument's scale shows is its *least count*,{{index:least count}} the name the makers of instruments give to what the *International Vocabulary* calls the resolution of a displaying device, the "smallest difference between displayed indications that can be meaningfully distinguished".[@jcgm2012vim, 4.15]
+
+The pendulum at St Paul's beat whole seconds. The observers judged fractions of a beat, and the table shows how finely: the globes of air are timed at 8, 8¼ and 8½ seconds, so times were read to the quarter of a second. The least count of the timing was a quarter second. To say exactly what that implies about the time of a fall we need two pieces of mathematics: the distance between two numbers, and the stretch of the line between two of them.
+
+The *absolute value* of a real number x, written |x|, is its distance from 0:
+
+|x| = x  if x ≥ 0,   |x| = −x  if x < 0.  {#eq:abs}
+
+So |3| = 3 and |−3| = 3, and |x| is never negative. The distance between two numbers x and v is |x − v|: the distance from 4 to 3.875 is |3.875 − 4| = 0.125.
+
+A *closed interval* [a, b], for numbers a ≤ b, is the set of all real numbers from a to b, the two ends included:
+
+[a, b] = {x ∈ ℝ : a ≤ x ≤ b}.  {#eq:interval}
+
+The braces are read "the set of all x in ℝ such that". An interval can also be named by its *midpoint* v = (a + b)/2 and its half-width r = (b − a)/2, its {{define:radius}}: [a, b] = [v − r, v + r]. The two ways of writing it are joined by a small theorem, which we use on almost every page from here on.
+
+The theorem is this: for any real x and v and any r ≥ 0,
+
+|x − v| ≤ r  exactly when  v − r ≤ x ≤ v + r.  {#eq:abs-interval}
+
+Write y = x − v; we show that |y| ≤ r exactly when −r ≤ y ≤ r, and adding v to each part of the second statement gives equation {{num:eq:abs-interval}}. Suppose first that y ≥ 0. Then |y| = y, so |y| ≤ r says y ≤ r; and −r ≤ 0 ≤ y holds anyway, because r ≥ 0. Suppose next that y < 0. Then |y| = −y, so |y| ≤ r says −y ≤ r, which is y ≥ −r; and y < 0 ≤ r holds anyway. In both cases |y| ≤ r is the same statement as −r ≤ y ≤ r. The theorem lets you pass freely between "x is within r of v" and "x lies in the interval from v − r to v + r".
+
+Now the reading. Let the marks of a scale stand at the multiples of its least count c: 0, c, 2c, 3c, and so on. A true value x that lies on the scale lies between two neighbouring marks, kc ≤ x ≤ (k + 1)c. Its distances to those two marks, x − kc and (k + 1)c − x, add up to c, so the smaller of them is at most c/2. A reading that takes the nearer mark therefore satisfies
+
+|x − R| ≤ c/2,  {#eq:reading}
+
+where R is the reading, and by equation {{num:eq:abs-interval}} the true value lies in [R − c/2, R + c/2]. A reading to the nearest mark stands for an interval one least count wide, centred on the reading. We call an interval that is known to hold the number it stands for a {{define:range}} of that number.
+
+::: example readings The readings at St Paul's as ranges
+The task is to turn the printed times of the six globes of quicksilver into ranges, and to see what they say about Galileo's 3″ 42‴.
+
+The strategy is to apply equation {{num:eq:reading}} with c = ¼ s, and to read the signs − and + as information about which side of the mark the fall ended. A time printed "4" was nearer to 4 s than to 3¾ or 4¼, so the fall took between 4 − ⅛ and 4 + ⅛ seconds: the range [3.875, 4.125] s. A time printed "4 −" was a little under four seconds and still nearer to 4 than to 3¾, which leaves [3.875, 4] s; "4 +" leaves [4, 4.125] s ({{ref:fig:reading}}). Galileo's theory gives 3 seconds and 42 thirds, 3 + 42/60 = 3.7 s, and 3.7 lies in none of the three ranges: it is 0.175 s below the lowest end, 3.875 s.
+
+What this signifies is that the printed record and the theory differ by more than the reading can account for. A difference of 0.3 s, measured with a least count of 0.25 s, is larger than the ⅛ s the reading allows on either side. Newton drew the same conclusion and looked for a cause outside the reading, the slowness of the hinged table. The ranges say nothing about such a cause: a range from a least count holds the true time only if the reading was the only source of error, and a table that held the globes back for a moment adds an error of another kind.
+:::
+
+::: figure reading
+{{svg:ch01.reading_scale}}
+A reading to the nearest quarter second stands for a range one least count wide. The axis is ruled in quarter seconds; the bracket below it marks the least count, ¼ s. The shaded bars are the three printed readings as ranges: "4" as [3.875, 4.125] s, "4 −" as [3.875, 4] s and "4 +" as [4, 4.125] s. The dashed line is Galileo's time for 220 feet, 3″ 42‴, worked by equation {{num:eq:fall-ratio}} as {{eval:number(ch01.predicted_exact(220), 4)}} s; it lies below all three ranges.
+:::
+
+The least count is a bound on one error, the error of reading the scale. It is no bound on the others: the moment the pendulum was let go against the moment the globes left the table, the observer's judgement of when a globe struck the ground, the pendulum's own rate against the second. A reading's range holds the true time when the reading is the largest error, and a careful experimenter's work is to make it so, or to bound the rest. Newton's 18 thirds for the table is an estimate of one of the other errors, and he gives no bound on it.
+
+::: sim
+The record `ST_PAULS` in `simulation/datasets/st_pauls.py` holds the twelve globes as Newton prints them. It reads a quarter-second reading as within ⅛ s of the true time, a stated maximum, and "4 −" and "4 +" as within ¼ s of 4 s, a wider reading than this section's, kept there because Newton does not say how far under or over four a "−" or a "+" may be (A0.40). `ch01.reading` in `tools/book_figures/ch01.py` holds this section's ranges, built with `Quantity.from_ends`, which checks that the value lies between the ends (A0.8). [Newton's drops from St Paul's](preset:NEWTONS_DROPS_FROM_ST_PAULS) runs the twelve globes through the air.
+:::
+
+## Dimensions {#sec:dimensions}
+
+A height and a time are quantities of different kinds, and the difference is more than a difference of units. A height can be expressed in feet or in metres, and a change of unit multiplies its number by a fixed factor; no factor turns a height into a time. The kind of a quantity is its *dimension*.{{index:dimension}} Mechanics needs three base dimensions: length, written L, time T and mass M. Every other quantity of mechanics has a dimension that is a product of powers of these three; the *International Vocabulary* defines the dimension as the "expression of the dependence of a quantity on the base quantities of a system of quantities as a product of powers of factors corresponding to the base quantities, omitting any numerical factor".[@jcgm2012vim, 1.7] A speed, a length divided by a time, has dimension L T⁻¹. The steady rate at which a falling body gains speed, its acceleration g, is a speed gained per unit time, so its dimension is L T⁻². Electromagnetism adds a fourth base dimension, electric current I, and the study of heat a fifth, temperature Θ:
+
+[q] = L^a T^b M^c I^d Θ^e,  {#eq:dimension}
+
+where [q] is read "the dimension of q" and the exponents a to e are numbers.
+
+The dimension says how a quantity's number changes when the units change. Make the unit of length λ times larger, for some number λ > 0: a yard in place of a foot is λ = 3. Every length then has a number λ times smaller, 220 ft being 73⅓ yd. A speed, a length over a time, has a number λ times smaller too, and an area, a length times a length, λ² times smaller. In general, if the unit of length is made λ times larger and the unit of time τ times larger, a quantity of dimension Lᵃ Tᵇ has its number divided by λᵃ τᵇ. The acceleration g, of dimension L T⁻², has its number divided by λ τ⁻², that is, multiplied by τ²/λ.
+
+A law of physics states a relation between quantities, and it must hold whatever units are chosen: the units are a human convention, and the fall of a globe does not depend on whether the observers counted in feet or in yards. This one requirement forces every law to add, subtract and equate only quantities of one dimension. To see why, ask what "a length plus a time" could be.
+
+Take a length x and a time y, and suppose their sum x + y were a quantity of some dimension Lᵃ Tᵇ, so that making the unit of length λ times larger divided its number by λᵃ. The number of x + y in the new units is x/λ + y, because the length changes and the time does not; it must also be (x + y)/λᵃ, for every length x and every time y. Take a fall of no duration, y = 0: then x/λ = x/λᵃ, so λᵃ = λ. Take no length, x = 0: then y = y/λᵃ, so λᵃ = 1. Both cannot hold for λ = 3, since 3 ≠ 1. A length plus a time has no dimension, and so it is no quantity. The same argument, with the exponents in place of 1 and 0, shows that two quantities can be added only when their dimensions are equal.
+
+The last step used a fact worth proving, because the argument of {{ref:sec:analysis}} rests on it: if λ > 1 and λᵃ = λᵇ, then a = b. It follows from the way the power λᵏ grows with k. A *function* is a rule that gives, for each number of some set, one number: here the rule k ↦ λᵏ, which gives for each exponent k the power λᵏ. A function f *rises* on a set if s < t implies f(s) < f(t) for any two of its members, and *falls* if s < t implies f(s) > f(t). The function k ↦ λᵏ rises for any λ > 1. For a whole number k > 0, λᵏ is a product of k factors each larger than 1, and so larger than 1; for a fraction k = p/q with p and q positive whole numbers, λᵏ > 1 too, since λᵏ ≤ 1 would give λᵖ = (λᵏ)^q ≤ 1; and for s < t, λᵗ = λˢ λ^{t−s} > λˢ, because λ^{t−s} > 1 and λˢ > 0. A rising function never takes one value twice, so λᵃ = λᵇ forces a = b.
+
+A law therefore has one dimension in all its terms, and an equation between quantities is *dimensionally consistent*. The rule also limits what a function such as the sine can be given. Its value at x is approached by the sums x, x − x³/6, x − x³/6 + x⁵/120, and so on; if x were a length, the second sum would subtract a length cubed from a length, which the rule refuses. The argument of a sine, a logarithm or an exponential is a pure number, of dimension 1.
+
+::: example twenty-plus-two A length plus a time, in two systems of units
+The task is to see, on numbers, why 20 m + 2 s names no quantity.
+
+The strategy is to compute the "sum" in two systems of units and ask whether one quantity could have both numbers. In metres and seconds the numbers add to 22. In centimetres and seconds the length is 2000 and the time still 2, and the numbers add to 2002. If the sum were a quantity of dimension Lᵃ Tᵇ, passing from metres to centimetres would multiply its number by 100ᵃ, so 22 × 100ᵃ = 2002, which needs 100ᵃ = 91. Now pass from metres to decimetres, λ = 1/10 in the notation above: the numbers become 200 and 2, the sum 202, and 22 × 10ᵃ = 202 needs 10ᵃ = 9.18…. But 100ᵃ = (10ᵃ)², and 9.18² = 84.3, which is not 91.
+
+What this signifies is that the numbers 22, 2002 and 202 change with the units in a way no single quantity can. The sum is an artefact of the units chosen. A computation that adds a length to a time produces a number, and the number means nothing.
+:::
+
+A check of dimensions catches a law that adds unlike quantities. It does not catch two numbers of one kind written in different units, and the record shows what that can cost. On 23 September 1999 NASA's Mars Climate Orbiter fired its engine to enter orbit around Mars and was not heard from again. The Mishap Investigation Board found that a ground program, "Small Forces", had written the impulses of the craft's thruster firings into a file in pound-force seconds where the interface specification required newton seconds, so that the navigation software underestimated each impulse by a factor of 4.45.[@mco1999phase1, 6, 14, 16] The orbit determined from the undersized impulses placed the craft higher than it was. The estimates made afterwards put its closest approach to Mars at 57 km, against 80 km as the lowest it could survive ({{ref:fig:mco}}).[@mco1999phase1, 13–14] A pound-force second and a newton second are both impulses, of one dimension, and the file passed every check of dimension. One unit for each dimension, and conversions written out as factors of one, as in equation {{num:eq:feet-to-metres}}, keep such a number from being read in the wrong unit: 1 lbf = 0.45359237 kg × 9.80665 m/s², both factors exact by definition,[@nist2008sp811, 53 nn22–23] which as quantities gives {{eval:ch01.written(ch01.pound_force())}}, the range {{eval:ch01.ends(ch01.pound_force())}}, holding the exact 4.4482216152605 N. The board's 4.45 is that factor rounded to three figures.
+
+::: figure mco
+{{svg:ch01.mco_periapsis}}
+The Mars Climate Orbiter's first closest approach to Mars fell, estimate by estimate, below the altitude the craft could survive. Each bar is one altitude of the Mishap Investigation Board's Phase I report, labelled at the left with what it is and at its end with its value. The last trajectory correction aimed for 226 km; orbit determination in the week before gave 150 to 170 km, the lighter part of its bar; an hour before orbit insertion, 110 km. The dashed upright line and its bar mark 80 km, the lowest altitude the craft could survive; the bottom bar is the estimate made afterwards with the small forces read in newton seconds, 57 km.
+:::
+
+::: sim
+`Dimension` in `engine/tier0_kinematics_scalar/quantity.py` holds the five exponents of equation {{num:eq:dimension}}; adding quantities of different dimensions raises `DimensionError` (A0.5, A0.6). Current entered with the fields (A0.41) and temperature with many bodies (A0.42). [The Mars Climate Orbiter's impulses](preset:MARS_CLIMATE_ORBITER) gives two craft the same file of thruster firings, one read in lbf s as flown and one read in N s as navigated; the second receives each impulse short by the share {{eval:number(ch01.unmodelled_share().value, 4)}}, 1 − 1/4.4482216152605, and falls behind the first. The board's figures are the record `MARS_CLIMATE_ORBITER` in `simulation/datasets/mars_climate_orbiter.py`.
+:::
+
+## What the dimensions say about a fall {#sec:analysis}
+
+Consistency of dimensions is a constraint on every law, and a constraint can be used to find a law. Suppose you know nothing about how bodies fall except a list of what the time of a fall could depend on. Galileo's claim, which {{ref:ch:2}} examines, is that every body near the ground gains speed at one steady rate, the acceleration g, whatever it is made of. Then the time t of a fall from rest through a height h, with the air left out, can depend on h, on g and perhaps on the mass m of the body, and on nothing else. Write the dependence as a function:
+
+t = f(h, g, m).  {#eq:fall-function}
+
+The function f is unknown. The requirement that the relation hold in every system of units is enough to find almost all of it.
+
+Change the units. Make the unit of length λ times larger, the unit of time τ times larger and the unit of mass μ times larger. The number of the height becomes h/λ, of the mass m/μ, and of the acceleration g τ²/λ, by its dimension L T⁻²; the time's number becomes t/τ. The relation holds in the new units as well, so for every choice of λ, τ and μ,
+
+f(h/λ, g τ²/λ, m/μ) = f(h, g, m)/τ.  {#eq:fall-units}
+
+Now choose the units to suit the fall. Take the unit of length to be the height itself, λ = h. Take the unit of mass to be the body's mass, μ = m. Take the unit of time so that the acceleration's number becomes 1: g τ²/λ = 1, which with λ = h gives τ = √(h/g). In these units every argument of f is 1, and equation {{num:eq:fall-units}} reads f(1, 1, 1) = f(h, g, m)/√(h/g). Call the number f(1, 1, 1) by the name C. Then
+
+t = C √(h/g).  {#eq:fall-scaling}
+
+The constant C is the time, in the units just chosen, that a body takes to fall through one unit of height under one unit of acceleration. The argument cannot give its value; nothing in the list of dimensions fixes it. Everything else in the law it does fix.
+
+The mass has dropped out. No other quantity in the list carries the dimension M, so nothing could cancel the kilograms of m, and the time cannot depend on it.[^mass] The time grows as the square root of the height: a fall four times as high takes twice as long. And a fall under a weaker pull takes longer, as one over the square root of g.
+
+[^mass]: The conclusion rests on the list. It assumes that g is one number for every body, which is Galileo's claim, tested since by Newton's pendulums and, in 2022, by the MICROSCOPE satellite to about a part in 10¹⁵ ({{ref:ch:4}}). Dimensions alone cannot tell whether nature obeys the claim; they can only say what follows if it does.
+
+A list that leaves out a quantity on which the fall depends gives a wrong law, and the globes of air show it. They are light for their size, and the air they push aside slows them. Add to the list the density of the air ρₐ, the mean density of the globe ρ, and the globe's diameter D. The same change of units, with the unit of mass now chosen so that the globe's density has the number 1, leaves the two ratios ρₐ/ρ and D/h unchanged, since each is a quotient of two quantities of one dimension. The law becomes
+
+t = √(h/g) F(ρₐ/ρ, D/h),  {#eq:fall-air}
+
+with F an unknown function of two pure numbers. Newton's own figures give the ratio of densities for a globe of air: its weight in vacuo, 502 3/10 grains, against the weight of an equal bulk of air, 19 3/10 grains,[@newton1846principles, 352] so ρₐ/ρ ≈ 1/{{eval:number(float(Fraction(5023, 193)), 3)}}. For a globe of quicksilver 0.8 inches across, the same bulk of air weighs (0.8/5)³ × 19.3 grains, about {{eval:number(0.8**3 / 125 * 19.3, 2)}} grains, against 908: the ratio is about 1/{{eval:number(908 / (0.8**3 / 125 * 19.3), 3)}}. Where the ratio is so small, F is close to its value at zero, the constant C; where it is a twenty-sixth, the air takes a hand, and dimensions alone cannot say how large.
+
+::: example fall-scale Predicting a fall from one second of falling
+The task is to predict, from equation {{num:eq:fall-scaling}} alone, how long a heavy globe takes to fall 220 feet, and to check the prediction against the record of 1710.
+
+The strategy is to remove both unknowns, C and g, by comparing two falls at one place. Equation {{num:eq:fall-scaling}} for two heights h₁ and h₂ at one place gives t₂/t₁ = √(h₂/h₁), since C and g are the same for both:
+
+t₂ = t₁ √(h₂/h₁).  {#eq:fall-ratio}
+
+Newton gives one fall to start from: a heavy body falling in vacuo "will in one second of time describe 193⅓ inches".[@newton1846principles, 352] Take t₁ = 1 s and h₁ = 193⅓ in. For h₂ = 220 ft = 2640 in, the ratio of heights is 2640 × 3/580 = {{eval:number(float(Fraction(2640 * 3, 580)), 6)}}, and t₂ is 1 s times its square root, {{eval:number(ch01.predicted_exact(220), 5)}} s, which is 3 seconds and {{eval:number((ch01.predicted_exact(220) - 3) * 60, 3)}} thirds: Galileo's 3″ 42‴ as Newton states it, to the nearest third. The same law gives the distance fallen in 4 s as 4² × 193⅓ in = {{eval:number(float(16 * ch01._FIRST_SECOND_INCHES / 12), 5)}} ft, which Newton prints as 257 feet.
+
+What this signifies is that the law of the square root, found from dimensions alone, carries one measured fall to any other height. It predicts {{eval:number(ch01.predicted_exact(220), 4)}} s for 220 feet. The record has 4 s, read to the nearest quarter second, and {{ref:ex:readings}} showed that the prediction lies outside every reading's range. Either the law is wrong, or something in the experiment slowed the globes. The globes of quicksilver are more than ten thousand times denser than the air they push aside, so the ratio in equation {{num:eq:fall-air}} is small for them; and Newton's 18 thirds for the slow table, 0.3 s, would bring the reading to 3.7 s. Deciding between these needs ranges carried through a subtraction and a division, which is the arithmetic of the next section.
+:::
+
+::: figure scaling
+{{svg:ch01.fall_scaling}}
+The time of a fall grows as the square root of the height, and one measured fall fixes the curve. The curve is equation {{num:eq:fall-ratio}} through Newton's fall of 193⅓ inches in the first second, the dot at the lower left. The bar at 220 ft is the reading "4" of the globes of quicksilver as the range [3.875, 4.125] s, and the ring below it is the time Newton found after taking off 18 thirds for the table, 3.7 s; the curve passes {{eval:number(ch01.predicted_exact(220), 4)}} s, below the bar and through the ring. The bar at 272 ft is the leaden globe of 1719, "about four seconds and ¼", read as [4.125, 4.375] s, beside the curve's {{eval:number(ch01.predicted_exact(272), 4)}} s. The upper bar at 220 ft is the globes of air, 8 to 8½ s, far from the curve: their fall depends on the ratio of densities in equation {{num:eq:fall-air}}, which the curve leaves out.
+:::
+
+::: sim
+`ch01.predicted_time` in `tools/book_figures/ch01.py` works equation {{num:eq:fall-ratio}} on quantities, the square root rounded outward, and gives {{eval:ch01.written(ch01.predicted_time(220))}} for 220 ft and {{eval:ch01.written(ch01.predicted_time(272))}} for 272 ft. The figures 193⅓ inches and 18 thirds are Newton's, held as statements without σ in `ST_PAULS` (A0.40).
+:::
+
+## Ranges through arithmetic {#sec:ranges}
+
+A range holds the number it stands for. A computation takes numbers in and gives a number out, and if its inputs are known only by their ranges, so is its output. The task of this section is to find, for each operation of arithmetic, a range for the result from the ranges of the operands, and to prove that it holds the true result. The rule each operation must keep is the *inclusion property*:{{index:inclusion property}} if each operand's range holds the exact value it stands for, the result's range holds the exact result. Write a range by its lower end l and its upper end u, [l, u].
+
+The sum is the simplest case. If x lies in [l_a, u_a] and y in [l_b, u_b], then l_a ≤ x ≤ u_a and l_b ≤ y ≤ u_b, and adding the two left inequalities and the two right ones gives
+
+l_a + l_b ≤ x + y ≤ u_a + u_b.  {#eq:sum-ends}
+
+A sum's range is its operands' ranges laid end to end ({{ref:fig:sum}}): its width is the sum of their widths. No smaller range will do, because x = l_a, y = l_b and x = u_a, y = u_b are allowed and reach both ends.
+
+The negative of a number in [l, u] lies in [−u, −l], since multiplying an inequality by −1 reverses it: l ≤ x gives −x ≤ −l, and x ≤ u gives −u ≤ −x. A difference is a sum with a negative, so
+
+l_a − u_b ≤ x − y ≤ u_a − l_b.  {#eq:difference-ends}
+
+The lower end of a difference takes the upper end of what is subtracted. You might expect a difference of two ranges to be narrower than either, since the numbers are taken away from each other; its width is the sum of the two widths, the same as for the sum.
+
+::: figure sum
+{{svg:ch01.range_sum}}
+Ranges add end to end, and subtract end against the opposite end. The two upper bars are the ranges a = [1.5, 2.5] and b = [3.75, 4.25] on the line below. The third bar is a + b = [5.25, 6.75], whose width is the width 1 of a followed by the width 0.5 of b, drawn beneath it. The lowest is b − a = [3.75 − 2.5, 4.25 − 1.5] = [1.25, 2.75], as wide as the sum.
+:::
+
+Written by midpoint and radius, the rule for the sum says that the radii add. This form rests on an inequality used everywhere in mathematics, the *triangle inequality*:{{index:triangle inequality}}
+
+|x + y| ≤ |x| + |y|.  {#eq:triangle}
+
+The proof uses equation {{num:eq:abs-interval}} twice. With v = 0 and r = |x| it gives −|x| ≤ x ≤ |x|, and likewise −|y| ≤ y ≤ |y|. Adding, −(|x| + |y|) ≤ x + y ≤ |x| + |y|, and equation {{num:eq:abs-interval}} read the other way says |x + y| ≤ |x| + |y|. The name comes from the plane, where it says that one side of a triangle is no longer than the other two together. Now let x = v_a + e_a and y = v_b + e_b, with errors |e_a| ≤ r_a and |e_b| ≤ r_b. Then x + y = (v_a + v_b) + (e_a + e_b), and the error of the sum obeys |e_a + e_b| ≤ |e_a| + |e_b| ≤ r_a + r_b: the sum is v_a + v_b with radius r_a + r_b.
+
+A product spreads further, and its ends need an argument. The argument uses the functions of {{ref:sec:dimensions}}, and one fact about them: a function that rises on an interval [l, u] takes its least value at l and its greatest at u. For any x in the interval, l ≤ x ≤ u, and if l < x the rising function gives f(l) < f(x), while if l = x the two are equal; so f(l) ≤ f(x), and in the same way f(x) ≤ f(u). A falling function takes its greatest value at l and its least at u. Either way, the values of a rising or falling function on [l, u] lie between its values at the two ends.
+
+Hold y fixed. Then x ↦ x y is a straight-line function of x: it rises if y > 0, falls if y < 0, and is constant if y = 0. So for every x in [l_a, u_a], the product x y lies between l_a y and u_a y. Each of these is in turn a straight-line function of y, so l_a y lies between l_a l_b and l_a u_b, and u_a y between u_a l_b and u_a u_b. The product x y therefore lies between the least and the greatest of the four *corner* products,
+
+l_{ab} = min(l_a l_b, l_a u_b, u_a l_b, u_a u_b),  u_{ab} = max(l_a l_b, l_a u_b, u_a l_b, u_a u_b),  {#eq:product-ends}
+
+and since each corner is a product the operands allow, no smaller range holds every product. {{ref:fig:rectangle}} draws the product of a = 3 ± 0.4 and b = 2 ± 0.3 as an area. The greatest corner is 3.4 × 2.3 = 7.82, the least 2.6 × 1.7 = 4.42, and the range [4.42, 7.82] lies unevenly about the product of the midpoints, 6, reaching 1.82 above it and 1.58 below. A range carried by its two ends keeps that unevenness; one carried by a midpoint and a radius must give the larger reach to both sides.
+
+::: figure rectangle
+{{svg:ch01.product_rectangle}}
+The product of two ranges is fixed by its corners. The operands are a = 3 ± 0.4 and b = 2 ± 0.3, drawn as the sides of a rectangle of area ab = 6. The shaded strips along the top and the right are the areas |a| $r_b$ = 0.9 and |b| $r_a$ = 0.8 by which the greatest corner, 3.4 × 2.3 = 7.82, exceeds ab, with the small corner square $r_a$ $r_b$ = 0.12. At the least corner, 2.6 × 1.7 = 4.42, the two strips are taken away and the square comes back, so the range reaches 1.58 below 6 and 1.82 above it. The lines beneath give the product as the quantities compute it, {{eval:ch01.ends(ch01.product_box(), 4)}}, written {{eval:ch01.written(ch01.product_box(), "g")}}.
+:::
+
+A quotient x/y is x times 1/y, so it needs only the range of 1/y. On numbers above zero, y ↦ 1/y falls: if 0 < s < t, dividing both sides by the positive number s t gives 1/t < 1/s. So for y in [l_b, u_b] with l_b > 0, the reciprocal lies in [1/u_b, 1/l_b], and the same holds, by the same proof, for a range wholly below zero. A divisor whose range holds zero is another matter. Near zero, 1/y takes values of any size, positive and negative, and no range holds them all: such a division is refused. A measured time [3.875, 4.125] s can divide a height; a measured difference [−0.1, 0.2] s cannot.
+
+The same reasoning gives the range of any function that rises or falls. If f rises on [l, u], then f(x) lies in [f(l), f(u)] for every x in [l, u]; if it falls, in [f(u), f(l)]. The square root rises on the numbers from 0 up: for 0 ≤ s < t, if √s were at least √t, multiplying the inequality by itself would give s ≥ t. So √x for x in [l, u], with l ≥ 0, lies in [√l, √u]. The function t ↦ h/t² for a fixed h > 0 falls for t > 0: for 0 < s < t we have s² < s t < t², so 1/t² < 1/s², and multiplying by h keeps the order. {{ref:fig:monotone}} draws it for the height of St Paul's and carries the reading [3.875, 4.125] s to the range of h/t², whose ends are the images of the reading's two ends taken in reverse order.
+
+::: figure monotone
+{{svg:ch01.monotone_map}}
+A falling function carries a range to the range between the images of its ends, taken in reverse. The curve is h/t² for h = {{eval:number(ch01.height_metres().value, 5)}} m, the height of St Paul's, against the time t. The shaded stretch on the time axis is the reading [3.875, 4.125] s; the dashed lines carry its two ends up to the curve and across, where the shaded stretch on the other axis is the range {{eval:ch01.ends(ch01.pull_over_c2(), 4)}} m/s². The longer time gives the smaller value.
+:::
+
+By equation {{num:eq:fall-scaling}}, h/t² = g/C², so the reading of 1710 fixes the quotient g/C² to the range {{eval:ch01.ends(ch01.pull_over_c2(), 4)}} m/s², if the reading is the only error. The two unknowns of the law appear only as this quotient, and one measurement cannot separate them.
+
+::: example stpauls-check The record of 1710 against the law of the square root
+The task is to compare the time measured for the globes of quicksilver with the time {{ref:ex:fall-scale}} predicted, first as printed and then with Newton's correction, and to say in each case whether the two can be equal.
+
+The strategy is to form the quotient of the measured time by the predicted one, as a range, and to ask whether it holds 1. The measured time is the reading "4", [3.875, 4.125] s. The predicted time is {{eval:ch01.written(ch01.predicted_time(220))}}, a range so narrow that only its rounding shows. Both ranges lie above zero, so the quotient takes its corners, by equation {{num:eq:product-ends}} with the reciprocal's range: its least value is the least time over the greatest prediction, its greatest the greatest time over the least prediction. It is {{eval:ch01.ends(ch01.time_ratio(), 5)}}. Every number in it exceeds 1 by at least {{eval:number(ch01.time_ratio().lower - 1, 2)}}: the measured time, as read, is longer than the prediction by between {{eval:number(100 * (ch01.time_ratio().lower - 1), 2)}} and {{eval:number(100 * (ch01.time_ratio().upper - 1), 3)}} per cent.
+
+Now take off Newton's 18 thirds, 0.3 s, as he did. By equation {{num:eq:difference-ends}} with an exact 0.3, the corrected time is {{eval:ch01.ends(ch01.corrected_time(), 4)}} s. Its quotient by the prediction is {{eval:ch01.ends(ch01.time_ratio(True), 5)}}, which holds 1.
+
+What this signifies is that the arithmetic of ranges turns a comparison into a statement that is true or false at the precision of the inputs. As printed, the record and the law cannot be equal: no time the reading allows and no time the prediction allows give a quotient of 1. With the correction they can. The correction is Newton's estimate, and he gives no range for it; the verdict after it holds only as far as the 18 thirds can be trusted. The prediction rests in turn on Newton's 193⅓ inches, also printed without a range. How a number with no stated range enters such a judgement is a question for {{ref:sec:measured}}.
+:::
+
+::: sim
+`Quantity.__add__`, `__sub__`, `__mul__`, `__truediv__` and `sqrt` in `engine/tier0_kinematics_scalar/quantity.py` compute equations {{num:eq:sum-ends}}, {{num:eq:difference-ends}} and {{num:eq:product-ends}}, the quotient's corners and the root's ends, each end rounded outward so that the machine's own rounding cannot break the inclusion property (A0.8; {{ref:sec:machine-ranges}}). A divisor whose range holds zero, or a root's argument that may be negative, raises `IndeterminateError` (A0.11). `ch01.time_ratio` and `ch01.corrected_time` in `tools/book_figures/ch01.py` give the ranges of {{ref:ex:stpauls-check}}; `ch01.pull_over_c2` the range of h/t².
+:::
+
+The ranges of this section were worked as if every end could be written down exactly. A machine that carries them must store each end as a number it can hold, and the numbers a computer can hold are a finite set. The Patriot missile's clock, in 1991, shows what happens when a machine stores a number it cannot hold and keeps no range for it.
+
 ## A clock that ran slow {#sec:patriot}
+
+On 25 February 1991 a Patriot missile battery at Dhahran,{{experiment:gao1992-clock}}{{chronology:gao1992-patriot}} in Saudi Arabia, failed to track an incoming Iraqi Scud{{index:Patriot missile}} and did not fire at it. The missile struck a barracks and killed twenty-eight American soldiers. A year later the United States General Accounting Office traced the failure to a number that every computation in the battery had trusted: the time since the system was switched on. The battery had been running for about a hundred hours, and its clock was a third of a second wrong.[@gao1992patriot, 1, 9, 15]
+
+Nothing in the computer recorded the error. The time it held after a hundred hours carried as many digits as the time after one, and every digit looked as certain as every other.
 
 The Patriot's computer kept time by counting tenths of a second in an integer register. To use the time in its tracking equations it converted the count n into seconds by multiplying by 1/10, and it held 1/10 in a register 24 bits wide. One tenth has no exact binary form. In base two it is the repeating fraction
 
@@ -53,7 +310,7 @@ Which numbers stand on the ticks of a ruler is a question about whole numbers. A
 Fractions are the ticks of rulers, and a ruler's spacing sets how closely it can bracket a number. Each row is a ruler from 0 to 1 divided into q equal parts, q = 2, 3, 4, 5, 8 and 10 from top to bottom, its spacing written at the left. The circle on each row is 1/10: filled on the one row where it stands on a tick, the ruler of tenths, and hollow on the rows where it falls between two ticks, which then form the stretch that holds it.
 :::
 
-That stretch is the object this book computes with. A closed interval [a, b] is the set of all the real numbers x with a ≤ x ≤ b. When an interval is known to hold a particular number, the number it stands for, the book calls it a {{define:range}} of that number. It is written either by its two ends or by its midpoint v = (a + b)/2 and its half-width r = (b − a)/2, the {{define:radius}}:
+That stretch is the object this book computes with. A closed interval [a, b] is the set of all the real numbers x with a ≤ x ≤ b. When an interval is known to hold a particular number, the number it stands for, the book calls it a range of that number. It is written either by its two ends or by its midpoint v = (a + b)/2 and its half-width r = (b − a)/2, the radius:
 
 [a, b] = [v − r, v + r].  {#eq:range}
 
@@ -279,32 +536,11 @@ Peter Gustav Lejeune Dirichlet{{index:Dirichlet, P. G. Lejeune}} built none of t
 
 Archimedes did by hand what the machine must do at every step. He carried a pair of bounds through a long computation of square roots, sums and ratios, and at each operation chose the result's bounds on the side that kept the bracket true. A computer that holds every number by its two ends needs the same choice made for each of its operations, by a rule it can follow without judgement.
 
-## Arithmetic on ranges {#sec:ranges}
+## Ranges in a machine {#sec:machine-ranges}
 
 The rule was found twice, independently, in the same year. Teruo Sunaga{{index:Sunaga, Teruo}}{{chronology:sunaga-1958}}, in a paper received in February 1958, began from the computation of √2: "the figure 1 here denotes the interval [1, 2] which contains all the real numbers from 1 to 2. Similarly, the numeral 1.4 denotes the interval [1.4, 1.5], 1.41 denotes [1.41, 1.42], etc."[@sunaga1958theory, 29–30] Those are the nested intervals of {{ref:fig:nested}}, and the readings of a numeral drawn in {{ref:fig:line}}. From them he drew the conclusion that "the concept of an interval is more fundamental than that of a real number", and that a rounded numeral such as 1.414 "should be regarded as denoting the interval [1.4135, 1.4145]". He carried the idea into physics: it is better to describe a physical quantity by an interval and say "A body exists in interval X when time is in interval T", in place of a point at an instant.[@sunaga1958theory, 30] Ramon Moore{{index:Moore, Ramon E.}}, by his own later account as E. R. Hansen reports it, conceived interval arithmetic in the spring of 1958; he described its implementation on a computer in a Lockheed report of January 1959, wrote his doctoral dissertation on it at Stanford in 1962, and published *Interval Analysis* in 1966{{chronology:moore-1966}}, the book with which, in Hansen's words, interval analysis "is often said to have begun".[@hansen2001moore; @moore1966interval] Sunaga's intervals and Moore's carry their two ends, as the quantities of this book do.
 
-Every operation must keep one rule, the *inclusion property*:{{index:inclusion property}} if each operand's range holds the exact value it stands for, the result's range holds the exact result. Write a range [l, u] by its lower end l and its upper end u. The task for each operation is then to find, from the operands' ends, two floats that are sure to lie below and above every exact result the operands allow, and the machine's own rounding must not spoil the guarantee.
-
 Rounding is handled once for all the operations. An end is computed in binary64, which rounds it to the nearer float s. If the exact end lies below s, it lies nearer to s than to the float below s, since s is the nearer of the two; so the float below s lies below the exact end. One step down from a computed lower end, and one step up from a computed upper end, therefore give floats that hold the exact ends. This is *outward rounding*,{{index:outward rounding}} Archimedes's choice of 265/153 and 1351/780 made by rule: every rounding of a bound moves it away from the number it bounds, so a range can only widen. Where the machine can tell that its rounding already went outward, the step can be saved, and {{ref:ch:IA}} shows how it tells.
-
-The sum is the simplest case. If x lies in [$l_a$, $u_a$] and y in [$l_b$, $u_b$], then x + y lies in [$l_a$ + $l_b$, $u_a$ + $u_b$], since adding the inequalities $l_a$ ≤ x ≤ $u_a$ and $l_b$ ≤ y ≤ $u_b$ gives
-
-l_a + l_b ≤ x + y ≤ u_a + u_b:  {#eq:sum-ends}
-
-a sum's range is its operands' ranges laid end to end. The ends are then rounded outward. The negative of [l, u] is [−u, −l], exactly, and a difference is a sum with a negative.
-
-A product spreads further, and its ends need a short argument. Hold y fixed: x y is then a straight-line function of x, and on [$l_a$, $u_a$] a straight line takes its least and greatest values at the ends. So for each y the extremes are at x = $l_a$ or x = $u_a$, and the same argument with x held at either end puts them at y = $l_b$ or y = $u_b$. The least and the greatest of x y over both ranges are among the four *corner* products,
-
-l_{ab} = min(l_a l_b, l_a u_b, u_a l_b, u_a u_b),  u_{ab} = max(l_a l_b, l_a u_b, u_a l_b, u_a u_b),  {#eq:product-ends}
-
-each rounded outward. {{ref:fig:rectangle}} draws the product of a = 3 ± 0.4 and b = 2 ± 0.3 as an area. The greatest corner is 3.4 × 2.3 = 7.82, the least 2.6 × 1.7 = 4.42, and the range [4.42, 7.82] lies unevenly about the product of the values, 6, reaching 1.82 above it and 1.58 below. A range carried as a midpoint and one radius must give the larger reach to both sides and so claims [4.18, 7.82]; a range carried by its two ends keeps the narrower side.
-
-::: figure rectangle
-{{svg:ch01.product_rectangle}}
-The product of two ranges is fixed by its corners. The operands are a = 3 ± 0.4 and b = 2 ± 0.3, drawn as the sides of a rectangle of area ab = 6. The shaded strips along the top and the right are the areas |a| $r_b$ = 0.9 and |b| $r_a$ = 0.8 by which the greatest corner, 3.4 × 2.3 = 7.82, exceeds ab, with the small corner square $r_a$ $r_b$ = 0.12. At the least corner, 2.6 × 1.7 = 4.42, the two strips are taken away and the square comes back, so the range reaches 1.58 below 6 and 1.82 above it. The lines beneath give the product as the quantities compute it, {{eval:ch01.ends(ch01.product_box(), 4)}}, written {{eval:ch01.written(ch01.product_box(), "g")}}.
-:::
-
-A quotient x/y follows the same pattern, provided no value of the divisor's range is zero. For fixed y the quotient is a straight-line function of x; for fixed x, on either side of zero, it rises or falls steadily with y. Its extremes are again at the corners, the four quotients of the ends. A divisor whose range holds zero allows quotients of any size, and no range holds them all: such a division is refused. A square root rises steadily on the numbers from zero up, so the root of [l, u] lies in [√l, √u], each end rounded outward, and a range that reaches below zero is refused, since some of the numbers it holds have no real root.
 
 ::: sim
 `Quantity.__add__`, `__mul__`, `__truediv__` and `sqrt` in `engine/tier0_kinematics_scalar/quantity.py` compute equations {{num:eq:sum-ends}} and {{num:eq:product-ends}} and the quotient's and the root's corners, each end rounded outward; the proofs stand in their comments (A0.8). The step is saved where Knuth's TwoSum or Dekker's TwoProduct shows that the rounding already went outward ({{ref:ch:IA}}). A divisor whose range holds zero, or a root's argument that may be negative, raises `IndeterminateError` (A0.11). The radius printed with a quantity is derived from its ends, the larger of value − lower and upper − value, each rounded up.
@@ -341,41 +577,6 @@ Binary64's == and the agreement of ranges give different verdicts on the same su
 A quantity of this kind is a *scalar*: one number with its range and its unit, such as a time, a mass or the length of a path. {{ref:ch:3}} builds a vector from scalars, one for each axis of a frame, and a scalar times a vector multiplies each component by the scalar, by the corner rule of equation {{num:eq:product-ends}}. A time t = 0.1 s, held as the decimal's quantity, times a velocity v = (3, 4) m/s, whose components are exact, gives a displacement whose components are {{eval:ch01.written(ch01.scaled_velocity()[2][0])}} and {{eval:ch01.written(ch01.scaled_velocity()[2][1])}}. The second is the range of t scaled by 4, a power of two, so its ends are exact multiples of t's and its radius four times t's. The first is the range of t scaled by 3; each corner product rounds, its ends move outward, and its radius comes out a little wider than three times t's. The length of v, the square root of the sum of its squared components, is {{eval:ch01.written(ch01.scaled_velocity()[3])}} exactly, and the length of t v is {{eval:ch01.written(ch01.scaled_velocity()[4])}}, again a scalar with a range. The four forms of {{ref:sec:four}} hold for every component: a component is a real number, written as a decimal, stored as a float, and known as a quantity.
 
 The Patriot's second question now has its answer. Suppose the register had kept its tenth as a range, the two ticks of {{ref:sec:line}}, [838860/2²³, 838861/2²³] s, and the clock had multiplied the count by that range. After a hundred hours, 3.6 million tenths, the clock would have read {{eval:ch01.ends(ch01.chopped_clock(100), 12)}} s, written {{eval:ch01.written(ch01.chopped_clock(100), ".9g")}}. The exact time, 360 000 s, lies inside, and the range itself states that the clock could be wrong by nearly half a second. A tracking program reading that range would have known its time to no better than the Scud's flight over several hundred metres. With the tenth entered as the decimal's quantity of {{ref:fig:tenth}}, the same product carries the range ± {{eval:number(ch01.clock_rows()[3], 2)}} s. In each case the number carries its error with it, and a reader of the number can see how far to trust it.
-
-A range answers for every rounding a computation makes. It cannot answer for a number that is right in every digit and wrong in kind.
-
-## A number of something {#sec:dimensions}
-
-On 23 September 1999 NASA's Mars Climate Orbiter fired its engine to enter orbit around Mars and was not heard from again. The Mishap Investigation Board found that a ground program, "Small Forces", had written the impulses of the craft's thruster firings into a file in pound-force seconds where the interface specification required newton seconds, so that the navigation software underestimated each impulse by a factor of 4.45.[@mco1999phase1, 6, 14, 16] The orbit determined from the undersized impulses placed the craft higher than it was. The estimates made afterwards put its closest approach to Mars at 57 km, against 80 km as the lowest it could survive ({{ref:fig:mco}}).[@mco1999phase1, 13–14] Every number in the file may have been right to its last digit. What it lacked was the statement of what it was a number of.
-
-::: figure mco
-{{svg:ch01.mco_periapsis}}
-The Mars Climate Orbiter's first closest approach to Mars fell, estimate by estimate, below the altitude the craft could survive. Each bar is one altitude of the Mishap Investigation Board's Phase I report, labelled at the left with what it is and at its end with its value. The last trajectory correction aimed for 226 km; orbit determination in the week before gave 150 to 170 km, the lighter part of its bar; an hour before orbit insertion, 110 km. The dashed upright line and its bar mark 80 km, the lowest altitude the craft could survive; the bottom bar is the estimate made afterwards with the small forces read in newton seconds, 57 km.
-:::
-
-A number in physics is a number of something. Every quantity has a *dimension*, a product of powers of the base dimensions,
-
-[q] = L^a T^b M^c I^d Θ^e,  {#eq:dimension}
-
-with whole exponents: length L, time T and mass M for mechanics, electric current I, and temperature Θ. A quantity is held in the SI unit of its dimension, metres, seconds, kilograms, amperes, kelvins and their products, so that its number says how many of that unit it holds. Three rules follow from what a dimension means. Quantities add, subtract and compare only when their dimensions are equal, so 20 m + 2 s is refused, and so is a comparison of a length with a time. Products and quotients add and subtract the exponents, so a length divided by a time squared is an acceleration, L T⁻². And a function such as the sine takes only a dimensionless argument: its value at an angle x is approached by the sums x, x − x³/6, x − x³/6 + x⁵/120, …, which add powers of x, and a length could not be added to a length cubed.
-
-A check of dimensions would have passed the orbiter's file. A pound-force second and a newton second are both impulses, of dimension M L T⁻¹. What the check cannot see is a unit. One unit for each dimension, and no other, closes that door: a value in pound-force seconds can then enter a computation only through a conversion written out, 1 lbf = 0.45359237 kg × 9.80665 m/s², both factors exact by definition.[@nist2008sp811, 53 nn22–23] As quantities their product is {{eval:ch01.written(ch01.pound_force())}}, the range {{eval:ch01.ends(ch01.pound_force())}}, which holds the exact 4.4482216152605 N; the board's 4.45 is that factor rounded to three figures. The second factor is the g of {{ref:sec:four}}.
-
-::: sim
-`Dimension` in `engine/tier0_kinematics_scalar/quantity.py` holds the five exponents; adding quantities of different dimensions raises `DimensionError` (A0.5, A0.6). Current entered with the fields (A0.41) and temperature with many bodies (A0.42). [The Mars Climate Orbiter's impulses](preset:MARS_CLIMATE_ORBITER) gives two craft the same file of thruster firings, one read in lbf s as flown and one read in N s as navigated; the second receives each impulse short by the share {{eval:number(ch01.unmodelled_share().value, 4)}}, 1 − 1/4.4482216152605, and falls behind the first. The board's figures are the record `MARS_CLIMATE_ORBITER` in `simulation/datasets/mars_climate_orbiter.py`.
-:::
-
-The rules are also a tool for finding a law. Suppose that the time t a body takes to fall from rest through a height h depends on h and on the acceleration g of falling bodies, and on nothing else. Then t = C h^α g^β for some dimensionless number C and exponents α and β, and the dimensions of the two sides must match:
-
-T = L^α (L T⁻²)^β = L^{α+β} T^{−2β}.  {#eq:dimension-match}
-
-Matching the powers of T gives β = −½, and matching the powers of L gives α = −β = ½. The fall time is therefore
-
-t = C √(h/g).  {#eq:fall-scaling}
-
-Without solving any equation of motion, equation {{num:eq:fall-scaling}} says that a fall four times as high takes twice as long, that the mass of the body cannot enter (no other quantity could cancel its kilograms), and that a fall on the Moon, where g is six times smaller, takes √6 times as long from the same height. It is the form of the formula used in {{ref:ex:fall-time}}, found from the dimensions alone. Walter Lewin{{index:Lewin, Walter}} opens MIT's introductory mechanics course with this argument and tests it by dropping an apple from 3.000 m and from 1.500 m.[@lewin1999lecture1] What dimensions cannot supply is the number C; {{ref:ch:2}} finds it from the law of fall, C = √2.
-
-A range answers for rounding, and a dimension with one unit answers for kind. Both concern what the computation does with its inputs. The inputs themselves, when they come from measurement, bring an error of another sort.
 
 ## Numbers from measurement {#sec:measured}
 

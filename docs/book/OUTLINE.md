@@ -50,9 +50,11 @@ by its own weight (Part XIII).
 
 ## Part I. Describing motion (Tiers 0 and 1)
 
-1. Numbers that know their own error. Why a simulation must say how wrong it may be; binary64, rounding,
-   ranges, dimensions; the engine's arithmetic (Tier 0's `Quantity`). Opens on a calculation that goes quietly
-   wrong.
+1. Numbers that know their own error. A physical quantity as a number and a unit; measurement and the least
+   count; dimensions and dimensional analysis; ranges carried through arithmetic; the computer as an instrument
+   (binary64, rounding, the Patriot's clock); the decision rule, true, false or undecided. Opens on the globes
+   dropped from St Paul's in 1710 (`docs/book/maps/ch01.md`). The order is the owner's of 2026-11-22: physics
+   begins with measurement, so the chapter does too, and the machine comes in as one more instrument.
 2. Falling. Galileo's inclined planes and the odd numbers (his own data, folio 107v; folio 116v is the projection experiment of Chapter 3); uniform acceleration; the
    first integrator and its error, halving dt; the calculator that checks the simulation. Zeno's race as the limit
    the step approaches.
