@@ -10,6 +10,7 @@ from decimal import Decimal
 
 from mathematics.quantity import DIMENSIONLESS, METRE, SECOND
 from mathematics.units_dynamics import KILOGRAM
+from physics.electromagnetism.charge.units import AMPERE, COULOMB
 
 NEWTON = KILOGRAM * METRE / SECOND**2
 
@@ -27,6 +28,8 @@ UNITS = {
     "kg": (KILOGRAM, Decimal(1)),
     "g": (KILOGRAM, Decimal("0.001")),
     "N": (NEWTON, Decimal(1)),
+    "C": (COULOMB, Decimal(1)),
+    "A": (AMPERE, Decimal(1)),
     "rad": (DIMENSIONLESS, Decimal(1)),
     "deg": (DIMENSIONLESS, None),
 }
@@ -50,4 +53,8 @@ def dimension_and_scale(parts):
 
 def text_of(dimension):
     """A dimension as a unit the language reads back: "m/s^2", "N" for a newton, or "1" when none."""
-    return "N" if dimension == NEWTON else str(dimension)
+    if dimension == NEWTON:
+        return "N"
+    if dimension == COULOMB:
+        return "C"
+    return str(dimension)

@@ -40,9 +40,9 @@ from simulation.language.syntax import (
 )
 from simulation.language.units import UNITS
 
-PROPERTIES = ("mass", "x", "v", "a", "radius", "charge", "angle", "omega", "lifetime", "colour")
+PROPERTIES = ("mass", "x", "v", "a", "radius", "charge", "gm", "angle", "omega", "lifetime", "colour")
 SHAPES = ("disc", "box", "dumbbell", "ring")
-UNBUILT = ("relativity", "seed", "gas", "field", "pair", "joint", "spring", "grid", "wave",
+UNBUILT = ("seed", "gas", "field", "pair", "joint", "spring", "grid", "wave",
            "conductor", "screen", "find")
 SETTING_WORDS = ("integrator", "metric", "collisions")
 
@@ -155,11 +155,11 @@ class _Parser:
                                  "Write planet earth, or planet none.")
             self.end_line()
             return Setting(tok.line, tok.col, word, name.text.strip('"'))
-        if word == "gravitation":
+        if word in ("gravitation", "relativity"):
             self.take()
             state = self.take()
             if state.text not in ("on", "off"):
-                raise self.error(state, "gravitation is on or off.", "Write gravitation on.")
+                raise self.error(state, f"{word} is on or off.", f"Write {word} on.")
             self.end_line()
             return Setting(tok.line, tok.col, word, state.text == "on")
         if word == "laws":
@@ -257,7 +257,7 @@ class _Parser:
         tok = self.peek()
         if tok.kind != "NAME" or (tok.text not in PROPERTIES and tok.text != "shape"):
             raise self.error(tok, f"a {owner} has no property {self.describe(tok)}.",
-                             "Its properties are mass, x, v, a, radius, charge, angle, omega, "
+                             "Its properties are mass, x, v, a, radius, charge, gm, angle, omega, "
                              "lifetime, colour and shape.")
         self.take()
         if tok.text == "shape":

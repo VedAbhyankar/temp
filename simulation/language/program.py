@@ -33,8 +33,9 @@ class _Recorder:
             return attribute
 
         def call(*args, **kwargs):
+            clock = self.scene.time
             result = attribute(*args, **kwargs)
-            self.calls.append((name, args, kwargs, result))
+            self.calls.append((name, args, kwargs, result, clock))
             return result
         return call
 
@@ -62,9 +63,12 @@ class _Writer:
         self.body = []  # the statements, in the order the preset made their calls
         self.count = 0  # the watches written
         self.axes = 1  # the axes of the positions and velocities: 1 unless the preset sets more
+        self.block_ends = {}  # id of a body -> the index of its block's closing blank line
+        self.clock = None  # the Scene's time at the call being written
 
     def text(self):
-        for name, args, kwargs, result in self.calls:
+        for name, args, kwargs, result, clock in self.calls:
+            self.clock = clock
             getattr(self, f"_{name}", self._unlowered)(name, args, kwargs, result)
         required = required_tier("\n".join(self.body))
         tier = ladder.later_of(self.preset.tier, required)
@@ -102,10 +106,13 @@ class _Writer:
 
     def _add_body(self, name, args, kwargs, result):
         bound = _bind(args, kwargs, ("name", "x", "v", "mass", "color", "radius", "gm"))
-        if bound.get("gm") is not None:
-            return self._not_yet(name, args, kwargs)
-        self._body(result, bound, [f"  mass {_quantity(bound['mass'], None)}"]
-                   + ([f"  radius {_quantity(bound['radius'], None)}"] if bound.get("radius") is not None else []))
+        if bound.get("gm") is not None:  # A5.43: the body is given by its G M alone
+            lines = [f"  gm {_quantity(bound['gm'], None)}"]
+        else:
+            lines = [f"  mass {_quantity(bound['mass'], None)}"]
+        if bound.get("radius") is not None:
+            lines.append(f"  radius {_quantity(bound['radius'], None)}")
+        self._body(result, bound, lines)
 
     def _add_object(self, name, args, kwargs, result):
         bound = _bind(args, kwargs, ("name", "x", "v", "a", "color"))
@@ -138,6 +145,7 @@ class _Writer:
             block.append(f"  v {_vector(velocity)}")
         if bound.get("a") is not None:
             block.append(f"  a {_vector(bound['a'])}")
+        self.block_ends[result.id] = len(self.body) + len(block)
         self.body += block + [""]
 
     # --- forces: a set_force at the start, a schedule to its end (the merged "from ... to") ----
@@ -163,6 +171,23 @@ class _Writer:
         self.force_lines[(object_id, force_name)] = len(self.body)
         self.body.append(f"force {_name(force_name)} on {_name(self.names[object_id])} = {_vector(force)} "
                          f"from {_quantity(time, SECOND)}")
+
+    def _set_charge(self, name, args, kwargs, result):
+        object_id, charge = args[0], args[1]
+        if charge is None or object_id not in self.block_ends or not _at_start(self.clock):
+            return self._not_yet(name, args, kwargs)  # a charge taken away, or set after the run began
+        self._insert(self.block_ends[object_id], f"  charge {_quantity(charge, None)}")
+
+    def _set_relativity(self, name, args, kwargs, result):
+        self.body.append(f"relativity {'on' if args[0] else 'off'}")
+
+    def _insert(self, index, line):
+        """A line into the body at index; the indices kept for later lines and blocks move with it."""
+        self.body.insert(index, line)
+        for table in (self.force_lines, self.block_ends):
+            for key, value in table.items():
+                if value >= index:
+                    table[key] = value + 1
 
     # --- watches and the stop ----------------------------------------------------------
 
@@ -223,6 +248,11 @@ class _Writer:
         shown = [repr(arg) for arg in args if isinstance(arg, str)]
         shown += [f"{key}=..." for key in kwargs]
         self.body.append(f"# not yet: {name}({', '.join(shown)})")
+
+
+def _at_start(clock):
+    """Whether the Scene's clock stands at zero: a charge set then is a property of the body."""
+    return float(getattr(clock, "value", clock)) == 0.0
 
 
 def _bind(args, kwargs, names):

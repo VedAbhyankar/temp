@@ -27,6 +27,8 @@ readings as `tools/run_preset.py` does; `world.py check FILE.scene` prints the d
   `velocity verlet`, `collisions elastic` or `contact`, `restitution e`, `planet earth|moon|none`,
   `gravitation on|off`, `laws ...` (the run watches them; not lowered yet).
 - `body NAME` or `static NAME` blocks, with `mass`, `radius`, `x`, `v`, `a` and `shape disc|box|dumbbell|ring`.
+  A body with `charge` (coulombs, A11.1; `set_charge` at the start) or `gm` (G M in m^3/s^2, A5.43, in place of
+  its mass) takes that property. `relativity on|off` (Tier 13b, A13.19) chooses Einstein's or Newton's mechanics.
   A body with a mass is a `Scene.add_body` (or `add_rigid_body` with a shape), and an `a` on it is refused; a body
   without one is moved by its acceleration, `add_object`.
 - Quantities: a number with a unit (`0.5 kg`, `9.8 m/s^2`, `1 ms`, `2358000 s`, `N`, `deg`), a range with
@@ -44,7 +46,7 @@ readings as `tools/run_preset.py` does; `world.py check FILE.scene` prints the d
   them is the next sprint.
 - `param`, `find` (the parameter and inverse searches), `let` values used by a question, and the `watch` extremes
   (`max`, `min`).
-- Datasets (`from dataset ...`), `charge`, `angle`, `omega`, `lifetime`, `colour` properties, `metric`, gas,
+- Datasets (`from dataset ...`), `lifetime`, `colour` properties, `metric`, gas,
   fields, joints, springs, grids, waves, conductors and screens: parsed or refused; none is lowered yet.
 - Preset calls with no line yet: the truncated-theory declarations `carry_model_error` (the model errors of
   a preset) and the force pairs. The writer writes them as `# not yet:` lines; `unlowered()` lists them.

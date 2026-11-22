@@ -1,6 +1,6 @@
-# The scene language's coverage of the presets, 2026-11-15
+# The scene language's coverage of the presets, 2026-11-22
 
-558 presets: 162 whole, 314 partly, 59 outside the Scene, 2 does not compile, 21 writer fails, 0 timeout.
+558 presets: 186 whole, 288 partly, 59 outside the Scene, 4 does not compile, 21 writer fails, 0 timeout.
 
 ## By tier
 
@@ -11,28 +11,28 @@
 | 2 | 16 | 9 | 0 | 1 | 0 | 0 |
 | 3 | 16 | 6 | 0 | 0 | 0 | 0 |
 | 4 | 23 | 9 | 0 | 1 | 0 | 0 |
-| 5 | 35 | 28 | 0 | 0 | 1 | 0 |
+| 5 | 43 | 20 | 0 | 0 | 1 | 0 |
 | 6 | 2 | 14 | 0 | 0 | 2 | 0 |
 | 7 | 14 | 5 | 0 | 0 | 3 | 0 |
 | 8 | 0 | 17 | 0 | 0 | 6 | 0 |
 | 9 | 0 | 23 | 0 | 0 | 4 | 0 |
 | 10 | 0 | 11 | 0 | 0 | 0 | 0 |
-| 11a | 0 | 23 | 0 | 0 | 0 | 0 |
+| 11a | 3 | 18 | 0 | 2 | 0 | 0 |
 | 11b | 0 | 6 | 0 | 0 | 0 | 0 |
 | 11c | 1 | 11 | 0 | 0 | 1 | 0 |
 | 11d | 0 | 23 | 0 | 0 | 0 | 0 |
 | 12 | 0 | 52 | 0 | 0 | 0 | 0 |
 | 13a | 0 | 22 | 0 | 0 | 3 | 0 |
-| 13b | 2 | 14 | 0 | 0 | 1 | 0 |
+| 13b | 7 | 9 | 0 | 0 | 1 | 0 |
 | 14a | 0 | 2 | 5 | 0 | 0 | 0 |
 | 14b | 0 | 0 | 17 | 0 | 0 | 0 |
 | 14c | 0 | 4 | 0 | 0 | 0 | 0 |
 | 14d | 0 | 0 | 4 | 0 | 0 | 0 |
 | 14e | 0 | 0 | 9 | 0 | 0 | 0 |
-| 15a | 1 | 1 | 0 | 0 | 0 | 0 |
-| 15b | 0 | 2 | 0 | 0 | 0 | 0 |
-| 15c | 0 | 2 | 0 | 0 | 0 | 0 |
-| 15d | 0 | 3 | 0 | 0 | 0 | 0 |
+| 15a | 2 | 0 | 0 | 0 | 0 | 0 |
+| 15b | 2 | 0 | 0 | 0 | 0 | 0 |
+| 15c | 2 | 0 | 0 | 0 | 0 | 0 |
+| 15d | 3 | 0 | 0 | 0 | 0 | 0 |
 | 16a | 0 | 0 | 5 | 0 | 0 | 0 |
 | 16b | 0 | 0 | 3 | 0 | 0 | 0 |
 | 16c | 0 | 0 | 2 | 0 | 0 | 0 |
@@ -47,12 +47,9 @@
 
 ## The calls the language cannot say yet, by the presets that make them
 
-- `set_charge`: 21
-- `add_body`: 17
 - `add_spring`: 17
 - `add_gas`: 16
 - `add_flow`: 16
-- `set_relativity`: 14
 - `add_optical_table`: 14
 - `add_path`: 14
 - `add_ray`: 12
@@ -60,13 +57,16 @@
 - `set_surface`: 11
 - `set_friction`: 11
 - `set_force_pair`: 11
-- `add_lagrangian_system`: 11
 - `set_system_integrator`: 11
+- `add_lagrangian_system`: 11
 - `add_wave_bench`: 9
 - `schedule_force_pair`: 9
 - `set_gas_snapshots`: 8
 - `add_uniform_magnetic_field`: 8
 - `add_static_body`: 7
+- `add_brownian_grains`: 7
+- `add_probe`: 7
+- `add_field_grid`: 7
 
 ## The most common errors
 
@@ -82,11 +82,10 @@
   Remove
 - 1 x LanguageError: <program>:4:16: a statement ends at its line; '1' follows.
   Remove th
-- 1 x KeyError: 4417446272
+- 1 x LanguageError: MASS_SPECTROMETER:12:1: the engine refuses this line: 1.43996e-09 ± 4.
+- 1 x KeyError: 4365869760
 - 1 x LanguageError: <program>:3:18: a statement ends at its line; 'sign' follows.
   Remove
+- 1 x LanguageError: OPPOSITE_CURVES:12:1: the engine refuses this line: 1.43996e-09 ± 4.6e
 - 1 x LanguageError: PASSING_THROUGH:6:1: collisions None is not built.
   Write collisions 
-- 1 x ValueError: the writer has no shape LumpedRod yet
-- 1 x LanguageError: <program>:3:16: a statement ends at its line; 'speed' follows.
-  Remov
