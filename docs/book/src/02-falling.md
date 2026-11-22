@@ -1,14 +1,15 @@
 # Falling
 
-Among Galileo's{{index:Galilei, Galileo!inclined plane experiment}} working papers on motion, bound today as manuscript 72 of the Biblioteca Nazionale Centrale in Florence, is a sheet whose reverse side, folio 107v, carries a small table of three columns. The middle column counts from 1 to 8. The left column holds the squares of those counts, 1, 4, 9 and so on to 64. The right column holds eight distances, in the small unit Galileo called the *punto*: 33 as Drake{{index:Drake, Stillman}} reads the first, 32 as the electronic edition transcribes it, then 130, 298, 526, 824, 1192, 1620 and 2104.[@galileo-ms72, fol. 107v, C01; @drake1975music, 100–101, as quoted by R. Pisano and V. Cioci (2018)] The page states no apparatus, no date and no uncertainty. Drake reads the distances as those covered in equal times by a ball rolling from rest down a gently inclined plane, and the left column as Galileo's own comparison of them with the squares of the times;[@drake1978galileo, 86–91; @naylor1980projectile, 555–557] Renn, Damerow, Rieger and Camerota have read the same table as the heights of a hanging chain, a reading they call incompatible with Drake's.[@vergaracaffarelli2005, 8–9]
+Chapter 1 ended on a constant it could not find. The dimensions of a fall give its time as t = C √(h/g), with the mass gone and the time growing as the square root of the height, and they leave C, the time to fall one unit of height under one unit of acceleration, undetermined. The globes dropped from St Paul's in 1710 cannot fix it either: one time for one height fixes only the quotient g/C² ({{ref:sec:1/ranges}}). To find C you need to know how a falling body gains its speed, and a record that sees a fall at more than one moment.
 
-{{ref:ch:1}} made numbers that know their own error, and every one of them stood still. A falling ball's place changes at every instant, and the table on the folio is the oldest record of how. It asks what law a falling body obeys, and how well eight numbers written four hundred years ago, without a stated error, can establish it. The law, once found, speaks of rates, of speed at an instant, and a computer can only take steps; so the folio leads to a second question, how a computation that steps can follow a law of rates and say how far its steps have strayed. The chapter follows the law in the order of its history, from the folio to Galileo's published proof, and the steps in the order of their logic.
+Such a record survives. Among Galileo's{{index:Galilei, Galileo!inclined plane experiment}} working papers on motion, bound today as manuscript 72 of the Biblioteca Nazionale Centrale in Florence, is a sheet whose reverse side, folio 107v, carries eight distances covered by a ball in eight equal times. This chapter reads the folio, and to read it builds what the folio's numbers demand: speed over a stretch of time, then speed at an instant, then the rate at which speed itself changes, then the passage back from a rate to the motion it produces. With those in hand, the law of the folio follows from one assumption about how speed is gained, the constant C comes out as √2, and the law is judged against Galileo's own numbers. The second half of the chapter asks how a computer, which can only take steps, follows such a law, and how far its steps stray. The order is logical; the history of each idea, Zeno's, Oresme's and Galileo's, is told where the argument reaches it.
 
 ::: sim
-The chapter's computed numbers are read as the book is built from `tools/book_figures/ch02.py`, on the arithmetic of Tier 0 (`physics/kinematics/`) and the scenes of its presets.
+The chapter's computed numbers are read as the book is built from `tools/book_figures/ch02.py`, on the arithmetic of `mathematics/quantity.py` and the motions of `physics/kinematics/`; numbers that rest on no measured figure, such as the folio's ranges from its least count, are worked there in exact fractions.
 
 {{session}}
 >>> import math
+>>> from fractions import Fraction
 >>> from book_figures import ch01, ch02
 >>> from book_figures.ch0_marks import number
 {{/session}}
@@ -16,26 +17,96 @@ The chapter's computed numbers are read as the book is built from `tools/book_fi
 
 ## Eight distances on folio 107v {#sec:folio}
 
-The table below sets out the folio's table as the electronic edition of the manuscript transcribes it, with the distances divided by the first. Galileo{{index:Galilei, Galileo!inclined plane experiment}} marked four of the distances with a sign, 130 and 1192 with a minus and 298 and 526 with a plus. The signs stand where a distance falls short of, or exceeds, a multiple of the first distance by the square of the time: 130 is a little less than 4 × 33 = 132, and 298 a little more than 9 × 33 = 297.
+The folio carries a small table of three columns. The middle column counts from 1 to 8. The left column holds the squares of those counts, 1, 4, 9 and so on to 64. The right column holds eight distances, in the small unit Galileo{{index:Galilei, Galileo!inclined plane experiment}} called the *punto*: 33 as Drake{{index:Drake, Stillman}} reads the first, 32 as the electronic edition of the manuscript transcribes it, then 130, 298, 526, 824, 1192, 1620 and 2104.[@galileo-ms72, fol. 107v, C01; @drake1975music, 100–101, as quoted by R. Pisano and V. Cioci (2018)] Galileo marked four of the distances with a sign, 130 and 1192 with a minus and 298 and 526 with a plus. The page states no apparatus, no date and no uncertainty.
 
-| Time | Square of the time | Distance, punti | Distance ÷ first (first = 33) | Sign on the folio |
-|---|---|---|---|---|
-| 1 | 1 | 33 or 32 | 1.00 | |
-| 2 | 4 | 130 | 3.94 | − |
-| 3 | 9 | 298 | 9.03 | + |
-| 4 | 16 | 526 | 15.94 | + |
-| 5 | 25 | 824 | 24.97 | |
-| 6 | 36 | 1192 | 36.12 | − |
-| 7 | 49 | 1620 | 49.09 | |
-| 8 | 64 | 2104 | 63.76 | |
+| Time | Square of the time | Distance, punti | Sign on the folio |
+|---|---|---|---|
+| 1 | 1 | 33 or 32 | |
+| 2 | 4 | 130 | − |
+| 3 | 9 | 298 | + |
+| 4 | 16 | 526 | + |
+| 5 | 25 | 824 | |
+| 6 | 36 | 1192 | − |
+| 7 | 49 | 1620 | |
+| 8 | 64 | 2104 | |
 
-The margins of the sheet show how the distances were measured. Several of them are written out as a whole number of sixties and a remainder: 298 as 4 × 60 + 58, 526 as 8 × 60 + 46, 824 as 13 × 60 + 44, and 1189, three punti short of the 1192 in the table, as 19 × 60 + 49.[@galileo-ms72, fol. 107v, C02–C05] This is the arithmetic, Drake{{index:Drake, Stillman}} argues, of someone who laid a rule of 60 punti end to end along the groove and read the remainder off its divisions.[@drake1975music, 101, as quoted in @vergaracaffarelli2005, 2–3] A reading of such a rule is good to about a punto at each end, and the eight distances, read this way, carry an error of a few punti that the page does not state. Another block on the same sheet lists the odd numbers 1, 3, 5, …, 15.[@galileo-ms72, fol. 107v, C08] {{ref:sec:area}} shows why they belong beside the table.
+The signs stand where a distance falls short of, or exceeds, the first distance times the square of the time: 130 is a little less than 4 × 33 = 132, and 298 a little more than 9 × 33 = 297. Galileo, it seems, was comparing his distances with the squares, and marking which way each one missed.
+
+Stillman Drake read the sheet as the record of an experiment. In his reconstruction, a grooved inclined plane "slightly over 2100 punti long had been tilted 60 punti, to an angle of 1.7 degrees with the horizontal", a bronze ball descended the groove from rest, "repeatedly, while Galileo divided the time into 8 equal intervals, probably by singing a tune at beats of 0.55 second each", and the third column records where the ball was at the end of each interval.[@drake1990pioneer, 10] The tilt, the beat and the song are Drake's inferences; the page gives none of them. Renn, Damerow, Rieger and Camerota have read the same table as the heights of a hanging chain, a reading they call incompatible with Drake's.[@vergaracaffarelli2005, 8–9] This chapter follows Drake's reading, which the folio's margins support, and says where an argument rests on it.
+
+The margins show how the distances were measured. Several of them are written out as a whole number of sixties and a remainder: 298 as 4 × 60 + 58, 526 as 8 × 60 + 46, 824 as 13 × 60 + 44, and 1189, three punti short of the 1192 in the table, as 19 × 60 + 49.[@galileo-ms72, fol. 107v, C02–C05] This is the arithmetic, Drake{{index:Drake, Stillman}} argues, of someone who laid a rule of 60 punti end to end along the groove and read the remainder off its divisions.[@drake1975music, 101, as quoted in @vergaracaffarelli2005, 2–3] Another block on the same sheet lists the odd numbers 1, 3, 5, …, 15.[@galileo-ms72, fol. 107v, C08] {{ref:sec:odd}} shows why they belong beside the table.
 
 ::: margin
 The *punto* is the unit of Galileo's{{index:Galilei, Galileo!inclined plane experiment}} measurements on this and other folios. Drake{{index:Drake, Stillman}} measured a line that folio 166r gives as 180 punti and found it 174 mm long, a punto of 29/30 mm; 180 divisions of Galileo's proportional compass, measured by Thomas Settle{{index:Settle, Thomas B.}}, span 169 mm, about 0.94 mm each, the value Drake used later;[@drake1975music, 101, as quoted in @vergaracaffarelli2005, 2–3; @drake1990pioneer, 10] Vergara Caffarelli{{index:Vergara Caffarelli, Roberto}} argues for 2.29 mm, a 240th of a Florentine braccio.[@vergaracaffarelli2005, 7] The analysis in this chapter uses ratios, which need no value for it.
 :::
 
-Two features of the table make it a test of a law and more than a record. The times are counted in equal units, so whatever the unit was, the time of the n-th entry is n units. And the comparison Galileo{{index:Galilei, Galileo!inclined plane experiment}} wrote down, distance against the square of the time, is a comparison of ratios: neither the length of a punto nor the length of his unit of time enters it. The fourth column of the table shows the ratios running 1, 3.94, 9.03, 15.94, 24.97, 36.12, 49.09 and 63.76 against the squares 1, 4, 9, 16, 25, 36, 49 and 64.
+Galileo published an account of such trials in 1638, in the Third Day of his *Two New Sciences*, and it describes an apparatus larger and steeper than Drake's reconstruction. A board "about 12 cubits long, half a cubit wide, and three finger-breadths thick" had a channel cut along its edge, "a little more than one finger in breadth", made "very straight, smooth, and polished" and lined with parchment, down which they rolled "a hard, smooth, and very round bronze ball". One end was raised "some one or two cubits above the other". Time was measured by the weight of water that ran through a thin pipe from a large vessel while the ball descended, the water "weighed, after each descent, on a very accurate balance".[@galileo1914twonew, 178–179] {{ref:fig:apparatus}} draws it to the dimensions he gives. The folio is the older record and the one with numbers; the account of 1638 tells what kind of apparatus produced numbers of this kind.
+
+::: figure apparatus
+{{svg:ch02.plane_apparatus}}
+Galileo's inclined plane and water clock, drawn to the dimensions of the Third Day. The board is 12 cubits long; its upper end is raised one cubit (solid) or two (dashed), so that the plane rises at about 4.8° or 9.6°. The dimension lines give the board's length and the two heights; the inset gives the board's section, half a cubit wide and three finger-breadths thick, with the channel a little more than a finger wide cut along its edge. At the upper end a vessel of water drains through a thin pipe into a cup on a balance while the ball rolls, and the weight of water collected is the time.
+:::
+
+Two features make the table a test of a law and more than a list. The times are counted in equal units, so whatever the unit was, the time of the n-th entry is n units. And a comparison of distances with squares is a comparison of ratios: the distance at time n divided by the distance at time 1, set beside n² = n²/1². Neither the length of a punto nor the length of the beat enters a ratio of two distances or of two times. The question the folio puts is whether these ratios are the squares of the times, and how well eight numbers written four centuries ago, with no stated error, can say.
+
+Before a ratio can be judged, each distance needs a range ({{ref:sec:1/least-count}}). If Drake is right about the rule, its finest division was one punto, so its least count was 1 punto, and a remainder read to the nearest division is within half a punto of the true remainder. That bounds one error out of several. Laying the rule end to end, 35 times for the last distance, adds an error at every joint; marking where the ball was at the end of a beat adds another, of a size the page does not record. The ranges from the least count are therefore the narrowest the record allows, and they hold the true distances only if the reading of the rule was the largest error.
+
+::: example folio-ranges The folio's distances as ranges, and their ratios to the first
+The task is to turn each distance into the range its least count allows, and to find the range of its ratio to the first distance.
+
+The strategy is the reading lemma of {{ref:sec:1/least-count}} with c = 1 punto, then the quotient of two ranges ({{ref:sec:1/ranges}}). The distance 2104 punti becomes [2103.5, 2104.5] punti, and the first distance, read as 33, becomes [32.5, 33.5]. Both ranges lie above zero, so the quotient's least value is the least numerator over the greatest denominator, 2103.5/33.5 = {{eval:number(float(ch02.folio_ranges()[7][4]), 5)}}, and its greatest the greatest numerator over the least denominator, 2104.5/32.5 = {{eval:number(float(ch02.folio_ranges()[7][5]), 5)}}. The square of the time, 64, lies inside. The same arithmetic for every row gives:
+
+| Time n | n² | Ratio to the first, as a range (first read 33) |
+|---|---|---|
+| 2 | 4 | [{{eval:number(float(ch02.folio_ranges()[1][4]), 4)}}, {{eval:number(float(ch02.folio_ranges()[1][5]), 4)}}] |
+| 3 | 9 | [{{eval:number(float(ch02.folio_ranges()[2][4]), 4)}}, {{eval:number(float(ch02.folio_ranges()[2][5]), 4)}}] |
+| 4 | 16 | [{{eval:number(float(ch02.folio_ranges()[3][4]), 4)}}, {{eval:number(float(ch02.folio_ranges()[3][5]), 4)}}] |
+| 5 | 25 | [{{eval:number(float(ch02.folio_ranges()[4][4]), 4)}}, {{eval:number(float(ch02.folio_ranges()[4][5]), 4)}}] |
+| 6 | 36 | [{{eval:number(float(ch02.folio_ranges()[5][4]), 4)}}, {{eval:number(float(ch02.folio_ranges()[5][5]), 4)}}] |
+| 7 | 49 | [{{eval:number(float(ch02.folio_ranges()[6][4]), 4)}}, {{eval:number(float(ch02.folio_ranges()[6][5]), 4)}}] |
+| 8 | 64 | [{{eval:number(float(ch02.folio_ranges()[7][4]), 4)}}, {{eval:number(float(ch02.folio_ranges()[7][5]), 4)}}] |
+
+Every range holds the square. Read as 32, the first distance is [31.5, 32.5], and the ranges of the ratios at the times {{eval:", ".join(str(r[0]) for r in ch02.folio_ranges("32") if not r[4] <= r[0] ** 2 <= r[5])}} exclude the square: at time 3 the ratio lies in [297.5/32.5, 298.5/31.5] = [{{eval:number(float(ch02.folio_ranges("32")[2][4]), 4)}}, {{eval:number(float(ch02.folio_ranges("32")[2][5]), 4)}}], above 9.
+
+What this signifies is that a comparison carried through one reading is only as good as that reading. Every ratio here is divided by the first distance, the shortest on the page, where one punto is 3 % of the whole; a change of one punto in it decides whether the ranges hold the squares. The verdict "the ranges agree" under the reading 33 is the decision rule of {{ref:sec:1/verdict}} applied to ranges that hold the truth only if the least count bounds every error, which {{ref:ex:folio-speeds}} will show it does not. A sounder test uses all eight distances at once, with an uncertainty found from the record ({{ref:sec:squares-test}}).
+:::
+
+::: sim
+`ch02.folio_ranges` in `tools/book_figures/ch02.py` gives the ranges and quotients of {{ref:ex:folio-ranges}} in exact fractions; the folio's figures are its record `ch02.FOLIO`, with the transcription's 32 and Drake's 33 kept side by side, and the inclined plane is drawn by `ch02.plane_apparatus` from the dimensions of the Third Day.
+:::
+
+## How fast: the average speed {#sec:average}
+
+The folio records where the ball was. The question it raises, how fast the ball went, needs a definition.
+
+The simplest motion is the one Galileo calls uniform: a body that covers equal distances in equal times, whatever the times. Its *speed*{{index:speed}} is the distance it covers divided by the time it takes, the same number for any stretch of the motion: a ball that rolls 60 punti in each beat has a speed of 60 punti per beat, and a car that covers 100 m in each 4 s has a speed of 25 m/s. A speed is a length divided by a time, of dimension L T⁻¹ ({{ref:sec:1/dimensions}}).
+
+The ball on the folio covers more in each beat than in the one before, so the quotient depends on the stretch over which it is taken. To keep track of which stretch, write the ball's position along the groove at time t as x(t), a function of the time in the sense of {{ref:sec:1/dimensions}}: for each time, one position. Over the stretch from t₁ to t₂ the ball moves Δx = x(t₂) − x(t₁), the Greek Δ (delta) read "the change in", in the time Δt = t₂ − t₁. Its *average velocity*{{index:velocity!average}} over the stretch is
+
+v̄ = Δx/Δt = (x(t₂) − x(t₁))/(t₂ − t₁).  {#eq:average}
+
+On a line, a change of position can be positive or negative, toward one end or the other, and the average velocity carries that sign; its size, without the sign, is the average speed. The ball on the folio moves one way only, so here the two are equal.
+
+A picture makes the definition geometric. Draw a graph with the time on the horizontal axis and the position on the vertical one, and mark each moment's position as a point: the motion becomes a curve, the *position-time graph*. This is a change of representation. The ball itself moves along a line, the groove; a picture of its path would be a straight stroke with the eight positions marked on it, and would hide when it reached each one. The position-time graph lays the time out as a second axis, so that the path, which is one-dimensional, becomes a curve in a plane, and the time of every position can be read off. On this graph, the average velocity of equation {{num:eq:average}} is the rise of the straight line joining two points, Δx, over its run, Δt: the *slope* of the *chord* between them ({{ref:fig:chords}}).
+
+::: figure chords
+{{svg:ch02.folio_chords}}
+On a position-time graph the average speed over a stretch is the slope of the chord across it. The dots are folio 107v's eight distances, the first read as 33, against the time in Galileo's units, with the start at the hollow circle; the solid broken line joins them, one chord for each unit of time, and the number beside each chord is its slope, the distance covered in that unit, in punti per unit. The chords steepen from 33 to 484. The dashed chord spans all eight units; its slope, 263 punti per unit, is the average over the whole run.
+:::
+
+::: example folio-speeds The folio's average speeds, and how they grow
+The task is to find the ball's average speed over each of the eight units of time, how much it grows from one unit to the next, and how far the least count lets those numbers move.
+
+The strategy is equation {{num:eq:average}} with Δt = 1 unit, so that each average speed is the distance covered in that unit, $d_n − d_{n−1}$, with d₀ = 0 at the start. The speeds, in punti per unit, are {{eval:", ".join(str(int(s)) for _, s, _ in ch02.average_speeds())}}. Each later speed is a difference of two readings, and by the rule for a difference ({{ref:sec:1/ranges}}) its range is as wide as the two readings' ranges laid end to end: within 1 punto per unit of the printed value, and the first, a single reading less an exact zero, within ½. The gain of the speed from one unit to the next is a difference of two speeds, $d_{n+1} − 2d_n + d_{n−1}$, which takes three readings and lies within ½ + 1 + ½ = 2 of its printed value. The seven gains are {{eval:", ".join(str(int(s)) for _, s, _ in ch02.speed_increments())}} punti per unit per unit. Their sum telescopes: (s₂ − s₁) + (s₃ − s₂) + … + (s₈ − s₇) = s₈ − s₁ = 484 − 33 = 451, the intermediate speeds cancelling in pairs, so their mean is 451/7 = {{eval:number(float(sum(s for _, s, _ in ch02.speed_increments()) / 7), 4)}}.
+
+What this signifies is twofold. The speed grows by roughly the same amount in each unit of time, about 64 punti per unit, which is the pattern Galileo later took as his definition of a fall ({{ref:sec:derivative}}). And the gains spread from 56 to 71, a spread of 15 where the least count allows each to move by 2 at most. The least count cannot account for that spread: the joints of the rule, the marking of the ball's place at the end of a beat and the beat itself carry errors several times larger than half a punto. The ranges of {{ref:ex:folio-ranges}}, which held the squares, were too narrow to hold the truth, and their agreement says less than it seemed to. How large these other errors are is a question the scatter of the table answers in {{ref:sec:squares-test}}.
+:::
+
+An average over a whole unit blurs what happens within it: the ball moves slower than 97 punti per unit at the start of the second unit and faster at its end. The folio's question, and Galileo's definition, are about the speed at each moment, and a moment has no length over which to divide.
+
+::: sim
+`ch02.average_speeds` and `ch02.speed_increments` in `tools/book_figures/ch02.py` give {{ref:ex:folio-speeds}}'s differences and their half-widths in exact fractions; `ch02.folio_chords` draws {{ref:fig:chords}} from them.
+:::
 
 ## The law of squares tested against the folio {#sec:squares-test}
 
@@ -140,12 +211,7 @@ with κ a positive constant and x the distance fallen, zero at the start. Its on
 
 ## Why a rolling ball keeps the law {#sec:plane}
 
-The folio records a ball rolling down a plane, and the law concerns a body falling freely. Galileo's{{index:Galilei, Galileo!inclined plane experiment}} account of the apparatus explains how the one stands for the other. A board "about 12 cubits long, half a cubit wide, and three finger-breadths thick" had a channel cut along its edge, "a little more than one finger in breadth", made "very straight, smooth, and polished" and lined with parchment, down which they rolled "a hard, smooth, and very round bronze ball". One end was raised "some one or two cubits above the other". Time was measured by the weight of water that ran through a thin pipe from a large vessel while the ball descended, the water "weighed, after each descent, on a very accurate balance". With such trials "repeated a full hundred times", Galileo reports, "we always found that the spaces traversed were to each other as the squares of the times, and this was true for all inclinations of the plane".[@galileo1914twonew, 178–179] {{ref:fig:apparatus}} draws the apparatus to the dimensions he gives.
-
-::: figure apparatus
-{{svg:ch02.plane_apparatus}}
-Galileo's inclined plane and water clock, drawn to the dimensions of the Third Day. The board is 12 cubits long; its upper end is raised one cubit (solid) or two (dashed), so that the plane rises at about 4.8° or 9.6°. The dimension lines give the board's length and the two heights; the inset gives the board's section, half a cubit wide and three finger-breadths thick, with the channel a little more than a finger wide cut along its edge. At the upper end a vessel of water drains through a thin pipe into a cup on a balance while the ball rolls, and the weight of water collected is the time.
-:::
+The folio records a ball rolling down a plane, and the law concerns a body falling freely. Galileo's account of 1638 ({{ref:sec:folio}}, {{ref:fig:apparatus}}) ends on the claim that joins them: with such trials "repeated a full hundred times", "we always found that the spaces traversed were to each other as the squares of the times, and this was true for all inclinations of the plane".[@galileo1914twonew, 178–179]
 
 The same passage gives the one statement of precision in the record: the descent was timed repeatedly "with an accuracy such that the deviation between two observations never exceeded one-tenth of a pulse-beat".[@galileo1914twonew, 179] It is a statement about the spread of repeated readings, and it is stated in a unit, the pulse-beat, whose length in seconds Galileo{{index:Galilei, Galileo!inclined plane experiment}} does not give. For a descent of a few pulse-beats it means a timing good to a few per cent, which agrees in size with the scatter of folio 107v. Thomas Settle{{index:Settle, Thomas B.}} rebuilt the apparatus in 1961 and reported that it reproduces the law of squares at this precision.[@settle1961experiment]
 

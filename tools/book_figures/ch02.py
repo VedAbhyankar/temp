@@ -409,3 +409,299 @@ def plane_apparatus():
     parts.append(text(sx + w + 6, sy + groove / 2 + 4, "channel, a finger and more", "start", "range", 10))
     parts.append(text(sx + w / 2, sy + h + 28, "(not to the scale of the board)", "middle", "ink-3", 9))
     return svg(560, 280, "Galileo's inclined plane and water clock, to scale", "".join(parts))
+
+
+# --- Sections 2.1 to 2.7: the folio's ranges, the average and the instant, the derivative,
+# --- the mean value inequality, the area under the speed line, the mean speed ------------------
+#
+# Exact arithmetic is done in Fraction where the text quotes a number that rests on no measured
+# figure (the folio's ranges from its least count, Zeno's sums, the bisection); the fall's numbers
+# carry the range of g_R through the Quantity arithmetic of mathematics/quantity.py.
+
+from fractions import Fraction  # noqa: E402
+
+HALF_PUNTO = Fraction(1, 2)  # half the least count of a rule divided into punti (Drake 1990, 10)
+
+
+def folio_ranges(first="33"):
+    """Each distance of folio 107v as the range [d - 1/2, d + 1/2] punti that a reading to the
+    nearest punto allows (Chapter 1, the reading lemma), and its ratio to the first distance as the
+    quotient of two positive ranges: (n, d, low, high, ratio's low, ratio's high)."""
+    values = [Fraction(d) for d in readings_107v(first)]
+    d1 = values[0]
+    return [(n, d, d - HALF_PUNTO, d + HALF_PUNTO,
+             (d - HALF_PUNTO) / (d1 + HALF_PUNTO), (d + HALF_PUNTO) / (d1 - HALF_PUNTO))
+            for n, d in zip(TIMES, values)]  # fmt: skip
+
+
+def average_speeds(first="33"):
+    """The distance covered in each unit of time, d_n - d_(n-1) with d_0 = 0 exact: the average
+    speed over that unit in punti per unit, (n, speed, half-width of its range). The half-width is
+    1/2 for the first (one reading) and 1 for the rest (two readings)."""
+    values = [Fraction(0)] + [Fraction(d) for d in readings_107v(first)]
+    return [(n, values[n] - values[n - 1], HALF_PUNTO if n == 1 else 2 * HALF_PUNTO) for n in TIMES]
+
+
+def speed_increments(first="33"):
+    """The gain of the average speed from one unit to the next, d_(n+1) - 2 d_n + d_(n-1), for
+    n = 1 to 7: (n, gain, half-width 2 punti per unit, from three readings of half-width 1/2,
+    1/2 times 2, 1/2)."""
+    speeds = [s for _, s, _ in average_speeds(first)]
+    return [(n, speeds[n] - speeds[n - 1], 2) for n in range(1, 8)]
+
+
+def folio_chords():
+    """The eight distances against the time, with the chord over each unit of time and its slope,
+    the average speed over that unit, written beside it."""
+    values = [0] + [int(d) for d in readings_107v("33")]
+    frame = Frame(64, 30, 440, 250, (0, 8.4), (0, 2250))
+    body = [frame.axes(ticks(0, 8, 1), ticks(0, 2000, 500), "time, Galileo's units", "distance, punti")]
+    body.append(line(frame, [(0, 0), (8, values[8])], "ink-3", 1.2, "5 4"))
+    body.append(line(frame, [(n, values[n]) for n in range(9)], "range", 1.6))
+    body.append(dots(frame, [(n, values[n]) for n in range(1, 9)], "range", 3.4))
+    body.append(dots(frame, [(0, 0)], "ink-2", 3.0, hollow=True))
+    for n in range(1, 9):
+        slope = values[n] - values[n - 1]
+        mx, my = n - 0.5, (values[n] + values[n - 1]) / 2
+        body.append(text(frame.x(mx) - 7, frame.y(my) - 4, str(slope), "end", "range", 10))
+    body.append(text(frame.x(5.6), frame.y(values[8] * 5.6 / 8) + 18, f"all eight units: {values[8] / 8:g} per unit",
+                     "start", "ink-3", 10))
+    body.append(key(80, 50, [("range", "chord over one unit, its slope written", "dot"),
+                             ("ink-3", "chord over all eight units", "dash")]))  # fmt: skip
+    return svg(530, 320, "Folio 107v's distances on a position-time graph, with the chords of each unit", "".join(body))
+
+
+def zeno_stages(count=6):
+    """Achilles at 10 m/s after a tortoise at 1 m/s with 100 m of start: the time s_n at which he
+    ends his n-th stage, exact, and the shortfall 100/9 s - s_n, which is (100/9 s)/10^n."""
+    limit = Fraction(100, 9)
+    rows, total = [], Fraction(0)
+    for n in range(1, count + 1):
+        total += Fraction(10, 10 ** (n - 1))
+        rows.append((n, total, limit - total))
+    return rows
+
+
+def zeno_race():
+    """The race on a position-time graph: Achilles's line and the tortoise's, the meeting at
+    100/9 s; an inset magnifies the ends of the first three stages."""
+    frame = Frame(64, 30, 300, 240, (0, 12.5), (0, 130))
+    body = [frame.axes(ticks(0, 12, 2), ticks(0, 120, 20), "time, s", "position, m")]
+    body.append(line(frame, [(0, 0), (12.5, 125)], "range", 1.8))
+    body.append(line(frame, [(0, 100), (12.5, 112.5)], "truth", 1.8))
+    meet = 100 / 9
+    body.append(dots(frame, [(meet, 10 * meet)], "ink", 3.4))
+    body.append(text(frame.x(0.4), frame.y(118) - 4, "tortoise: 100 m + 1 m/s × t", "start", "truth", 10))
+    body.append(text(frame.x(4.6), frame.y(38), "Achilles: 10 m/s × t", "start", "range", 10))
+    body.append(shade(frame, 9.8, 11.3, 98, 113, "ink-3", 0.10))
+    inset = Frame(440, 30, 180, 240, (9.8, 11.3), (98, 113))
+    body.append(title(440, 18, "the shaded box, magnified"))
+    body.append(inset.axes(ticks(10, 11, 0.5, digits=1), ticks(100, 112, 4), "time, s", ""))
+    marks = [line(inset, [(9.8, 98), (11.3, 113)], "range", 1.8),
+             line(inset, [(9.8, 109.8), (11.3, 111.3)], "truth", 1.8)]  # fmt: skip
+    for n, s, _ in zeno_stages(3):
+        t = float(s)
+        marks.append(dots(inset, [(t, 10 * t)], "range", 3.0, hollow=True))
+    marks.append(dots(inset, [(meet, 10 * meet)], "ink", 3.4))
+    body.append(clipped(inset, "ch02-zeno-inset", "".join(marks)))
+    for n, s, _ in zeno_stages(2):
+        t = float(s)
+        body.append(text(inset.x(t) + 7, inset.y(10 * t) + 4, f"stage {n} ends, {number(t, 4)} s", "start", "ink-2", 9))
+    body.append(text(inset.x(11.1) - 8, inset.y(111) - 12, "stage 3, 11.1 s; meeting, 100/9 s", "end", "ink", 9))
+    return svg(650, 310, "Achilles and the tortoise on a position-time graph, the stages magnified", "".join(body))
+
+
+def fall_quotients(t=1, steps=(1, Fraction(1, 10), Fraction(1, 100), Fraction(1, 1000))):
+    """For x = 1/2 g t^2 at t (s), the average velocity over the stretch from t to t + h and from
+    t - h to t, worked exactly on the float of g_R's value: (h, after, before), m/s. The exact
+    forms are g t + g h/2 and g t - g h/2."""
+    g = Fraction(G_R.value)
+    t = Fraction(t)
+
+    def x(s):
+        return g * s * s / 2
+
+    return [(h, (x(t + h) - x(t)) / h, (x(t) - x(t - h)) / h) for h in steps]
+
+
+def secants():
+    """x = 1/2 g t^2 against t, with the chords from t = 1 s over h = 1, 0.5 and 0.25 s and the
+    tangent at 1 s, whose slope g t the chords close on."""
+    g = G_R.value
+    frame = Frame(64, 26, 420, 250, (0, 2.2), (0, 24))
+    body = [frame.axes(ticks(0, 2, 0.5, digits=1), ticks(0, 20, 5), "time t, s", "distance fallen, m")]
+    marks = [line(frame, [(s / 100, g * (s / 100) ** 2 / 2) for s in range(0, 221)], "ink", 2.0)]
+    x1 = g / 2
+    for h, dash in ((1.0, "6 3"), (0.5, "4 3"), (0.25, "2 3")):
+        slope = g + g * h / 2
+        marks.append(line(frame, [(0.4, x1 + slope * (0.4 - 1)), (2.2, x1 + slope * 1.2)], "range", 1.2, dash))
+        marks.append(dots(frame, [(1 + h, g * (1 + h) ** 2 / 2)], "range", 3.0))
+    marks.append(line(frame, [(0.4, x1 + g * (0.4 - 1)), (2.2, x1 + g * 1.2)], "truth", 1.6))
+    body.append(clipped(frame, "ch02-secants", "".join(marks)))
+    body.append(dots(frame, [(1, x1)], "ink", 3.6))
+    body.append(text(frame.x(1) + 8, frame.y(x1) + 16, "t = 1 s", "start", "ink", 10))
+    entries = [("range", f"chord over {h:g} s: slope {number(g + g * h / 2, 4)} m/s", "dash") for h in (1.0, 0.5, 0.25)]
+    entries.append(("truth", f"tangent at 1 s: slope g t = {number(g, 4)} m/s"))
+    body.append(key(80, 44, entries, size=10))
+    return svg(510, 316, "Chords of a fall's distance closing on the tangent at one second", "".join(body))
+
+
+SQUARE_PLACES = (-1.5, -0.5, 0.5, 1.5)
+
+
+def slopes_of_squares():
+    """Left: y = t^2 with its tangents at t = -1.5, -0.5, 0.5 and 1.5. Right: the slopes of those
+    tangents against t, on the line 2t."""
+    left = Frame(50, 30, 250, 220, (-2.1, 2.1), (-1.5, 4.4))
+    body = [title(50, 18, "y = t² and four tangents"),
+            left.axes(ticks(-2, 2, 1), ticks(-1, 4, 1), "t", "y")]  # fmt: skip
+    marks = [line(left, [(s / 50, (s / 50) ** 2) for s in range(-105, 106)], "ink", 2.0)]
+    for c in SQUARE_PLACES:
+        marks.append(line(left, [(c - 0.9, c * c - 0.9 * 2 * c), (c + 0.9, c * c + 0.9 * 2 * c)], "range", 1.3))
+        marks.append(dots(left, [(c, c * c)], "range", 3.0))
+    body.append(clipped(left, "ch02-squares-left", "".join(marks)))
+    right = Frame(380, 30, 230, 220, (-2.1, 2.1), (-4.4, 4.4))
+    body.append(title(380, 18, "their slopes, on the line 2t"))
+    body.append(right.axes(ticks(-2, 2, 1), ticks(-4, 4, 2), "t", "slope"))
+    body.append(line(right, [(-2.1, -4.2), (2.1, 4.2)], "truth", 1.6))
+    body.append(dots(right, [(c, 2 * c) for c in SQUARE_PLACES], "range", 3.4))
+    for c in SQUARE_PLACES:
+        body.append(text(right.x(c) + 7, right.y(2 * c) + 12, f"{2 * c:g}", "start", "range", 10))
+    return svg(640, 290, "The square and the slopes of its tangents", "".join(body))
+
+
+def _curve(x):
+    """The smooth function of the bisection figure, chosen so that its slope varies."""
+    return 0.6 * x + 0.35 * x * x - 0.06 * x**3 + 0.5 * math.sin(1.7 * x)
+
+
+def _curve_slope(x):
+    """The derivative of _curve, term by term."""
+    return 0.6 + 0.7 * x - 0.18 * x * x + 0.85 * math.cos(1.7 * x)
+
+
+def bisection_rows(a=0.0, b=4.0, levels=6):
+    """The bisection of the mean value inequality on _curve over [a, b]: at each level the half
+    whose chord is no steeper than the chord of [a, b], as (level, left end, right end, its chord's
+    slope); then the point c the halves close on, the tangent's slope there, and the first chord's."""
+    m = (_curve(b) - _curve(a)) / (b - a)
+    rows = [(0, a, b, m)]
+    for k in range(1, 40):
+        mid = (a + b) / 2
+        if (_curve(mid) - _curve(a)) / (mid - a) <= m:
+            b = mid
+        else:
+            a = mid
+        if k <= levels:
+            rows.append((k, a, b, (_curve(b) - _curve(a)) / (b - a)))
+    c = (a + b) / 2
+    return rows, c, _curve_slope(c), m
+
+
+def chord_bisection():
+    """A curve over [0, 4], its chord, and the nested halves chosen by the bisection, each with a
+    chord no steeper than the first; the tangent at the point they close on."""
+    rows, c, slope, m = bisection_rows()
+    frame = Frame(60, 26, 460, 200, (-0.1, 4.2), (-0.3, 4.6))
+    body = [frame.axes(ticks(0, 4, 1), ticks(0, 4, 1), "x", "f(x)")]
+    body.append(line(frame, [(s / 50, _curve(s / 50)) for s in range(0, 201)], "ink", 2.0))
+    body.append(line(frame, [(0, _curve(0)), (4, _curve(4))], "truth", 1.4, "5 4"))
+    marks = [line(frame, [(c - 1.2, _curve(c) - 1.2 * slope), (c + 1.2, _curve(c) + 1.2 * slope)], "range", 1.6)]
+    body.append(clipped(frame, "ch02-bisection", "".join(marks)))
+    body.append(dots(frame, [(c, _curve(c))], "range", 3.6))
+    body.append(text(frame.x(c) + 2, frame.y(_curve(c)) + 18, "c", "start", "range", 11))
+    body.append(key(80, 40, [("truth", f"chord over [0, 4], slope {m:.3f}", "dash"),
+                             ("range", f"tangent at c = {c:.3f}, slope {slope:.3f}")], size=10))  # fmt: skip
+    strip = Frame(60, 262, 460, 120, (-0.1, 4.2), (-0.5, len(rows) - 0.5))
+    body.append(strip.axes(ticks(0, 4, 1), [], "x", ""))
+    for k, a, b, s in rows:
+        y = len(rows) - 1 - k
+        body.append(segment(strip.x(a), strip.y(y), strip.x(b), strip.y(y), "range", 3.0))
+        body.append(text(strip.x(4.2) + 6, strip.y(y) + 4, f"{s:.3f}", "start", "ink-2", 9))
+    body.append(segment(strip.x(c), strip.top, strip.x(c), strip.top + strip.height, "range", 0.8, "2 3"))
+    body.append(text(strip.x(4.2) + 6, strip.top - 6, "chord's slope", "start", "ink-2", 9))
+    return svg(610, 420, "Bisection closes on a point whose tangent is no steeper than the chord", "".join(body))
+
+
+def dual_speed(t="1"):
+    """The derivative of x = 1/2 g_R t^2 at t seconds, by mathematics.exponential.derivative,
+    which evaluates the function once on a dual number (A5.18): g_R t with g_R's range."""
+    from mathematics.exponential import derivative
+
+    return derivative(lambda s: 0.5 * G_R * s * s, decimal(t, SECOND))
+
+
+def fall_sums(n, t="2"):
+    """The left and right sums of v = g_R s over [0, t] in n equal steps, and the exact distance
+    1/2 g_R t^2, as quantities: (dt, left, right, exact). The sums use 0 + 1 + ... + (n - 1) =
+    n(n - 1)/2 and 1 + ... + n = n(n + 1)/2."""
+    t_q = decimal(t, SECOND)
+    dt = t_q / float(n)
+    left = G_R * dt * dt * float(n * (n - 1) // 2)
+    right = G_R * dt * dt * float(n * (n + 1) // 2)
+    return dt, left, right, 0.5 * G_R * t_q * t_q
+
+
+def rectangles():
+    """v = g t over 2 s cut into 4, 8 and 16 steps: the left rectangles shaded, the right
+    rectangles' excess outlined above them, the line through both."""
+    g = G_R.value
+    parts = []
+    for i, n in enumerate((4, 8, 16)):
+        x0 = 56 + i * 205
+        frame = Frame(x0, 34, 160, 170, (0, 2.05), (0, 21))
+        parts.append(title(x0, 20, f"{n} steps of {2 / n:g} s"))
+        parts.append(frame.axes(ticks(0, 2, 1), ticks(0, 20, 10), "time, s", "speed, m/s" if i == 0 else ""))
+        dt = 2 / n
+        for k in range(n):
+            t0, t1 = k * dt, (k + 1) * dt
+            parts.append(shade(frame, t0, t1, 0, g * t0, "range", 0.30))
+            parts.append(
+                f'<rect x="{frame.x(t0):.1f}" y="{frame.y(g * t1):.1f}" width="{frame.x(t1) - frame.x(t0):.1f}" '
+                f'height="{frame.y(g * t0) - frame.y(g * t1):.1f}" style="fill:var(--refuse, #c0392b);'
+                f'fill-opacity:0.10;stroke:var(--refuse, #c0392b);stroke-width:0.6"/>'
+            )
+        parts.append(line(frame, [(0, 0), (2.05, g * 2.05)], "truth", 1.6))
+        _, left, right, _ = fall_sums(n)
+        parts.append(text(x0, 240, f"left sum {number(left.value, 4)} m", "start", "range", 10))
+        parts.append(text(x0, 255, f"right sum {number(right.value, 4)} m", "start", "refuse", 10))
+    exact = fall_sums(4)[3].value
+    parts.append(text(56, 278, f"the area under v = g t, ½ g t² = {number(exact, 4)} m, lies between every pair",
+                      "start", "truth", 10))  # fmt: skip
+    return svg(660, 290, "Rectangles under the speed of a fall, at three widths", "".join(parts))
+
+
+def thrown_down():
+    """A ball thrown straight down at 5 m/s, for 2 s under g_R: (v0, v at 2 s, the mean speed,
+    the distance as mean speed times time, the distance as v0 t + 1/2 g t^2), as quantities."""
+    v0, t = decimal("5", METRE_PER_SECOND), decimal("2", SECOND)
+    v1 = v0 + G_R * t
+    mean = 0.5 * (v0 + v1)
+    return v0, v1, mean, mean * t, v0 * t + 0.5 * G_R * t * t
+
+
+def mean_speed():
+    """Speed against time for the ball thrown down: the trapezium under the line, the rectangle at
+    the mean speed, and the two triangles Oresme's proof exchanges."""
+    v0, v1, mean, dist, _ = thrown_down()
+    a, b, m = v0.value, v1.value, mean.value
+    frame = Frame(64, 26, 380, 250, (0, 2.3), (0, 28))
+    body = [frame.axes(ticks(0, 2, 0.5, digits=1), ticks(0, 25, 5), "time, s", "speed, m/s")]
+    trap = (f"{frame.x(0):.1f},{frame.y(0):.1f} {frame.x(2):.1f},{frame.y(0):.1f} "
+            f"{frame.x(2):.1f},{frame.y(b):.1f} {frame.x(0):.1f},{frame.y(a):.1f}")  # fmt: skip
+    body.append(f'<polygon points="{trap}" style="fill:var(--range, #1d5fc8);fill-opacity:0.14;stroke:none"/>')
+    upper = f"{frame.x(1):.1f},{frame.y(m):.1f} {frame.x(2):.1f},{frame.y(m):.1f} {frame.x(2):.1f},{frame.y(b):.1f}"
+    lower = f"{frame.x(0):.1f},{frame.y(a):.1f} {frame.x(0):.1f},{frame.y(m):.1f} {frame.x(1):.1f},{frame.y(m):.1f}"
+    body.append(f'<polygon points="{upper}" style="fill:var(--refuse, #c0392b);fill-opacity:0.25;stroke:var(--refuse, #c0392b)"/>')
+    body.append(f'<polygon points="{lower}" style="fill:none;stroke:var(--refuse, #c0392b);stroke-dasharray:3 2"/>')
+    body.append(line(frame, [(0, m), (2, m)], "ink-2", 1.2, "5 4"))
+    body.append(line(frame, [(0, a), (2.3, a + (b - a) * 2.3 / 2)], "truth", 2.0))
+    body.append(segment(frame.x(2), frame.y(0), frame.x(2), frame.y(b), "ink-3", 0.8, "2 3"))
+    body.append(segment(frame.x(1), frame.y(0), frame.x(1), frame.y(m), "ink-3", 0.8, "2 3"))
+    body.append(text(frame.x(0) + 6, frame.y(a) + 16, f"v₀ = {number(a, 3)} m/s", "start", "ink-2", 10))
+    body.append(text(frame.x(2) - 6, frame.y(b) - 8, f"v = {number(b, 4)} m/s at 2 s", "end", "ink-2", 10))
+    body.append(text(frame.x(2) + 6, frame.y(m) + 4, f"mean {number(m, 4)} m/s", "start", "ink-2", 10))
+    body.append(text(frame.x(1), frame.y(m / 2), f"area {number(dist.value, 4)} m", "middle", "range", 11))
+    body.append(text(frame.x(1.62), frame.y(m) - 14, "cut off", "middle", "refuse", 10))
+    body.append(text(frame.x(0.38), frame.y(m) + 30, "filled in", "middle", "refuse", 10))
+    return svg(560, 312, "Oresme's mean speed: the trapezium and the rectangle of equal area", "".join(body))
