@@ -44,12 +44,15 @@ FEATURE_TIERS = {
     "gravitation": (5, "gravitation (A5.1)"),
     "contact": (7, "contacts (A7.1)"),
     "restitution": (7, "restitution (A7.9)"),
+    "charge": ("11a", "a charge (A11.1)"),
+    "gm": (5, "a gravitational parameter, G M (A5.43)"),
+    "relativity": ("13b", "Einstein's mechanics (A13.19)"),
 }
 INTEGRATORS = {"explicit euler": 0, "symplectic euler": 5, "velocity verlet": 5}
 COLLISIONS = {"elastic": "elastic", "stick": "stick", "contact": "contact"}
 PROPERTY_DIMENSION = {"mass": "kg", "x": "m", "v": "m/s", "a": "m/s^2", "radius": "m", "angle": "rad",
-                      "omega": "rad/s"}
-NOT_BUILT_PROPERTIES = ("charge", "lifetime", "colour")
+                      "omega": "rad/s", "charge": "C", "gm": "m^3/s^2"}
+NOT_BUILT_PROPERTIES = ("lifetime", "colour")
 AXES = {"x": 0, "y": 1, "z": 2}
 
 
@@ -130,6 +133,8 @@ class _Checker:
                 return [("verlet", stmt)]
             if name == "collisions":
                 return [("elastic" if value == "elastic" else "contact", stmt)]
+            if name == "relativity" and value:
+                return [("relativity", stmt)]
             if name == "planet" and value != "none":
                 return [("planet", stmt)]
             if name == "gravitation" and value:
@@ -144,6 +149,8 @@ class _Checker:
                     found.append(("radius", prop))
                 if prop.name == "shape":
                     found.append(("shape", prop))
+                if prop.name in ("charge", "gm"):
+                    found.append((prop.name, prop))
                 if isinstance(prop.value, S.Vector) and not self.on_planet:
                     found.append(("vector", prop))
             if stmt.kind == "static":
@@ -241,13 +248,15 @@ class _Lowering:
             self.defaults.append("planet: not stated; none")
         if "collisions" not in stated:
             self.defaults.append("collisions: not stated; none")
+        if "relativity" not in stated:
+            self.defaults.append("relativity: not stated; Newton's mechanics (A13.19)")
         if "restitution" not in stated:
             self.defaults.append("restitution: not stated; the Scene's default")
 
     def statement(self, stmt):
         try:
             self.lower(stmt)
-        except (DimensionError, TypeError, ValueError) as error:
+        except (DimensionError, TypeError, ValueError, ZeroDivisionError) as error:
             raise S.LanguageError(self.path, stmt.line, stmt.col,
                                   f"the engine refuses this line: {error}",
                                   "Check the units of its values, and the names of its bodies.") from error
@@ -321,6 +330,8 @@ class _Lowering:
             self.scene.set_planet(None if value == "none" else value)
         elif name == "gravitation":
             self.scene.set_gravitation(bool(value))
+        elif name == "relativity":
+            self.scene.set_relativity(value)
         elif name == "metric":
             raise _line_error(self.path, stmt, "a metric line is not lowered in sprint 1.",
                               "Leave the metric out: the Euclidean one is the default (A1.3).")
@@ -350,11 +361,26 @@ class _Lowering:
         x = self.vector_or_default(stmt.name, props, "x", METRE, "zero position")
         v = self.vector_or_default(stmt.name, props, "v", METRE_PER_SECOND, "zero velocity")
         mass = self.value(props["mass"].value) if "mass" in props else None
+        gm = self.value(props["gm"].value) if "gm" in props else None
+        if gm is not None and mass is not None:  # A5.43: a mass or a G M, one of the two
+            raise _line_error(self.path, props["gm"],
+                              f"{stmt.name} has a mass and a G M; a body is given by one of the two (A5.43).",
+                              "Keep either the mass or the G M.")
+        if gm is not None and "a" in props:
+            raise _line_error(self.path, props["a"],
+                              f"{stmt.name} has a G M, and a body with a G M is moved by its pull alone.",
+                              "Leave the acceleration out.")
         if mass is not None and "a" in props:
             raise _line_error(self.path, props["a"],
                               f"{stmt.name} has a mass, and a body with a mass is moved by its forces and fields.",
                               "Leave the acceleration out, or write a force; a body without a mass takes an a.")
-        if mass is None and "shape" not in props and "radius" not in props:
+        if gm is not None:  # A5.43: the pull is G M itself, the inertia G M / G
+            if "shape" in props:
+                raise _line_error(self.path, stmt, f"{stmt.name} has a G M and a shape; a rigid body needs its mass.",
+                                  "Write mass with its kilograms, or leave the shape out.")
+            radius = self.value(props["radius"].value) if "radius" in props else None
+            obj = self.scene.add_body(stmt.name, x=x, v=v, gm=gm, radius=radius)
+        elif mass is None and "shape" not in props and "radius" not in props:
             obj = self.add_moved(stmt, props, x, v)
         elif "shape" in props:
             if mass is None:
@@ -371,6 +397,8 @@ class _Lowering:
                                   "Write its mass, or leave the radius out.")
             radius = self.value(props["radius"].value) if "radius" in props else None
             obj = self.scene.add_body(stmt.name, x=x, v=v, mass=mass, radius=radius)
+        if "charge" in props:  # A11.1: the body's charge, from the start of the run
+            self.scene.set_charge(obj.id, self.value(props["charge"].value))
         self.bodies[stmt.name] = obj
 
     def add_moved(self, stmt, props, x, v):
@@ -560,13 +588,13 @@ def _exact(text, scale):
 
 
 def _dimension_of(unit_text):
+    """The dimension a unit text names: "m^3/s^2", "kg", "m/s^2"; the powers after ^ are integers."""
+    numerator, _, denominator = unit_text.partition("/")
     dimension = DIMENSIONLESS
-    for part in unit_text.split("/")[0].split():
-        dimension = dimension * UNITS[part][0]
-    if "/" in unit_text:
-        for part in unit_text.split("/")[1].split():
-            name, _, power = part.partition("^")
-            dimension = dimension / UNITS[name][0] ** int(power or 1)
+    for part in numerator.split():
+        name, _, power = part.partition("^")
+        dimension = dimension * UNITS[name][0] ** int(power or 1)
+    for part in denominator.split():
+        name, _, power = part.partition("^")
+        dimension = dimension / UNITS[name][0] ** int(power or 1)
     return dimension
-
-

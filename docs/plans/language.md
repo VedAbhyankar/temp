@@ -417,7 +417,7 @@ tier        = INTEGER [ LETTER ] ;
 
 body        = "body" name NEWLINE INDENT { property } DEDENT ;
 static      = "static" name NEWLINE INDENT { property } DEDENT ;
-property    = ( "mass" | "x" | "v" | "a" | "radius" | "charge" | "angle" | "omega" | "lifetime"
+property    = ( "mass" | "x" | "v" | "a" | "radius" | "charge" | "gm" | "angle" | "omega" | "lifetime"
             | "colour" ) expr NEWLINE
             | "shape" shape NEWLINE ;
 shape       = "disc" expr | "box" expr "by" expr | "dumbbell" expr | "ring" expr ;
@@ -475,9 +475,15 @@ unitpart    = UNITNAME [ "^" [ "-" ] INTEGER ] ;
 namelist    = name { "," name } ;
 ```
 
-Statements for tiers the engine does not yet hold (`joint`, `spring`, `gas`, `grid`, `wave`, `conductor`, `screen`,
-`relativity`) are in the grammar so the examples parse today; semantic analysis refuses them with "Tier 8 is not
+Statements for tiers the engine does not yet hold (`joint`, `spring`, `gas`, `grid`, `wave`, `conductor`, `screen`) are in the grammar so the examples parse today; semantic analysis refuses them with "Tier 8 is not
 built" until the tier lands, and the tier's agent fills in their lowering (section 6.4) as part of the tier.
+
+The forms of sprint 3 are `charge`, `gm` and `relativity`, for the calls `set_charge`, `add_body` given by its G M, and
+`set_relativity`. A charge is a body's property, as 3.10 writes it: `charge -1.602176634e-19 C`, written in the
+body's block, and it is set when the body is made, at the clock's zero; the writer writes a charge set later as a
+`# not yet` line. A body given by its G M (A5.43) takes `gm` in place of `mass`: `gm 1.266865319e+17 m^3/s^2`,
+with its range where the preset's is wider. `relativity on` or `relativity off` is a setting, as 3.12 writes it,
+lowered to `set_relativity` in the program's order; it needs Tier 13b (A13.19).
 
 ## 5. The compiler
 
@@ -828,3 +834,10 @@ Sprint 2 of the language (2026-11-15, branch `lang/coverage-2`; the coverage run
   `set_system_integrator`, `add_static_body` with an orientation, `set_charge`, `add_body` (with a property the grammar
   lacks), `add_optical_table`, `add_ray`, `add_spin_lattice`, `set_relativity`; each is a row in the next sprint.
 - 2026-11-15: an assumption id may carry a sub-tier letter and more than one level (A13a.1.1); the lexer reads it whole.
+
+Sprint 3 of the language (2026-11-22, branch `lang/coverage-3`): `charge` (a body's property, `set_charge`, A11.1),
+`gm` (a body given by its G M, `add_body(gm=...)`, A5.43) and `relativity on|off` (`set_relativity`, A13.19). The units
+C and A are in the table. A zero distance between two charges is refused at its line (the engine's ZeroDivisionError
+named, where it was bare). Not built: `set_electrostatics`, which `OPPOSITE_CURVES` and `MASS_SPECTROMETER` need before
+their charges are placed, so both still do not compile; `add_spring`, `add_gas`, `add_flow`, `add_optical_table`,
+`add_path`, `add_ray`, `add_spin_lattice`.

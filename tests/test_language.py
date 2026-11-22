@@ -8,7 +8,8 @@ from simulation.language.compile import compile_program
 from simulation.language.program import program_of
 from simulation.language.syntax import LanguageError
 
-EXAMPLES = ("BALL_DROP", "LAUNCH_45", "CART_AND_CAR", "CUT_SHOT", "EARTH_AND_MOON", "BALL_BOUNCES_BACK")
+EXAMPLES = ("BALL_DROP", "LAUNCH_45", "CART_AND_CAR", "CUT_SHOT", "EARTH_AND_MOON", "BALL_BOUNCES_BACK",
+            "LIKE_AND_UNLIKE", "HEAVIER_WHEN_STUCK")
 
 
 def _overlap(a, b):
@@ -43,3 +44,11 @@ def test_refusal_names_the_line_of_the_wrong_unit():
         compile_program(text, path="bad.scene")
     assert refused.value.line == 4
     assert "mass" in refused.value.message
+
+
+def test_a_mass_and_a_gm_together_are_refused_at_the_gm_line():
+    text = 'scene "g"\ntier 5\naxes 2\nbody Sun\n  mass 1 kg\n  gm 1.3e20 m^3/s^2\n  x (0, 0) m\n'
+    with pytest.raises(LanguageError) as refused:
+        compile_program(text, path="g.scene")
+    assert refused.value.line == 6
+    assert "A5.43" in refused.value.message
