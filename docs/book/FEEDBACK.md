@@ -222,3 +222,64 @@ Left for later documents: Interlude A's section on intervals, which still states
 | N4 | Rich and rigorous: every guideline, note and criticism of the owner applied to the book, the lessons and the presets alike. | this ledger and `docs/lab/FEEDBACK.md` |
 | N5 | The book is the world book: self-contained, as rigorous as possible, accessible to anyone who wants to build the universe from scratch, with everything explained, at full depth and with full clarity and readability; heavy but not dense, vast but not opaque (STYLE.md, "What the book is"; note 139). | partly: rigour and self-containment are the book's stated aims since 2026-10-08; clarity and density judged chapter by chapter |
 
+
+## 13. Chapter 1 rewritten as the world book's ground (`book/ch01-world`, 2026-11-22)
+
+The owner's note of 2026-11-22 sets Chapter 1's order: a physical quantity, measurement and the least count,
+dimensions and dimensional analysis, ranges through arithmetic, the computer as an instrument, the decision rule
+(`docs/book/maps/ch01.md`). The first sprint rewrote Sections 1.1 to 1.6 and changes the states for this chapter:
+
+Met in Sections 1.1 to 1.6: N1 (intuition before each proof, every step with its reason, five numbered examples,
+"you" where the reader acts or would misjudge, a footnote for the aside on the equivalence of masses), N2 (a figure
+for the apparatus, the scale and its least count, the readings as ranges, the fall law against the data, ranges
+added, the product's area, a falling function carrying a range), S1 and S2 (one experiment, St Paul's in 1710, carries
+every section; each section opens on what the last left open), S4, H2 (Exper. 13 told with its apparatus drawn, its
+table as printed, the reduction and what limited it), M1 and V8 (the set, the real line, absolute value, the closed
+interval, a function, a rising function, the triangle inequality, each introduced where needed and proved there),
+M10 (t = C √(h/g) derived from the invariance of a law under a change of units, with no power law assumed), S16 (the
+air left out, named, and its limit shown by the globes of air), D1 and D2 (Newton's figures with their source and
+least count; his 193⅓ inches and 18 thirds said to carry no stated range), M15 (ranges by their ends throughout).
+
+Partly met: H5 (g enters through Newton's own figure for the first second; its measurement is told in Chapter 2),
+S15 (no bent world yet in Chapter 1), F3 (the new figures checked at the column's width; the phone width not yet).
+
+The second sprint (2026-11-22) rewrote Sections 1.7 to 1.11 to the map and added the problems. For the whole
+chapter the states are now:
+
+Met: N1 (twelve numbered examples, among them the six globes as repeated readings, Kater's runs, a tenth in binary,
+the height on eight bits by hand, the clock as a range, Archimedes's table, outward rounding by hand and Exper. 13
+judged), N2 (a figure for every new object: readings over a least count, Kater's runs, the eight-bit ruler, the
+outward range, the decision rule, the verdict on 1710), S1 and S2 (St Paul's carries the second half too: the six
+globes are the repeated readings of 1.7, the height is the number stored in 1.8, Galileo's time is the outward
+example of 1.10, and 1.11 judges the record), S4, S5 (the chapter ends on the question it hands Chapter 2, the
+constant C), S7 (one pointer ahead, to Chapter 2, on which nothing rests; Problem 1.12 names Chapters 2 and 13 for
+the constants it compares), M1 and V8 (the mean, the experimental variance, the sums of the first N whole numbers
+and of their squares, the rectangular variance as the limit of evenly spread values, place value in base two, the
+ending of binary expansions, the decision rule for x < y and for equality, each proved in place; the n − 1 in a
+footnote by the identity it rests on), M11 (binary64 and outward rounding justified where used, with worked
+numbers), M15, M16, M18, D1 and D2 (Kater's runs with their source and scatter; Newton's 193⅓ in and 18‴ and the
+GAO's figures held as statements without σ), H1 (the reals told as the answer to how a number is known by its
+bounds), H2 (Archimedes's table of doublings as an example), S9 (thirteen graded problems across the chapter, one to
+three stars, every numerical answer read by `{{eval}}` from `ch01.answers` as the book is built), S24 and M9 (the
+floats of growing precision as nested brackets).
+
+Partly met: S15 (no bent world of arithmetic in the chapter; the eight-bit ruler is a toy format, and a world that
+chops is the Patriot's register), H5 (g enters through Newton's own figure; its measurement is told in Chapter 2),
+F5 (the clock applet steps a computation; an applet that steps a range through the fall's chain is still to come),
+H8 (St Paul's, the Patriot and the orbiter have presets; Kater's runs are a record without a preset in this
+chapter), D4 (G by CODATA 2022 through `mohr2025codata`; the dossier still names `tiesinga2021codata` for the 2018
+figure it once quoted).
+
+Left: Interlude A's section on intervals, which still states the midpoint-and-radius rules of Chapter 1's earlier
+form; C1 (one-click citations, a build task).
+
+Review of 2026-11-22 (Opus, at f8abcadd). Fixed in the text: Newton's 18‴ is the difference 4″ − 3″ 42‴ itself, so the
+agreement after the correction is by construction and now said to test nothing (1.5, 1.6, 1.11); the mean's σ is a
+model, stated with its alternative (one shared error of reading, 0.072 s, 4.4σ, in tension); "0.2 s or 0.4 s, in
+tension either way" removed (0.4 s gives 2.9σ, which agrees); proofs completed where a step was missing (fractional
+powers, the sum of squares simplified, the variance of the mean in the n − 1 footnote, (1 + u)ⁿ without e, √2
+irrational by halving, Dedekind's y, Archimedes's diameter 2017¼); the cotangent defined and the table set in
+degrees; the normal distribution named for what it is; the mass's place in the list with air; Boyle's 7 to 8σ pointed
+to Chapter 21; Problem 1.4's repeating block. Left: the scalar-times-vector paragraph of 1.10 uses components before
+Chapter 3 defines them; the sine's series in 1.4 is stated, not derived; the phone-width figures not rechecked by the
+reviewer (headless Chrome will not lay out at 390 px); Kater's page.

@@ -890,3 +890,524 @@ def archimedes_table():
 def arch(row, column):
     """One figure of archimedes_rows(), to seven places, for the text's table."""
     return f"{archimedes_rows()[row][column]:.7f}"
+
+
+# --- St Paul's, June 1710 (Principia, Book II, Prop. 40, Scholium, Exper. 13 and 14) --------
+#
+# The figures are the record ST_PAULS, simulation/datasets/st_pauls.py, read from Motte's
+# translation as Chittenden's edition of 1846 prints it, pp. 351-354.
+
+_FOOT = "0.3048"  # metres in a foot, exact by definition
+_FIRST_SECOND_INCHES = Fraction(580, 3)  # 193 1/3 inches fallen in vacuo in the first second
+_READINGS = {"4": (3.875, 4.125), "4 −": (3.875, 4.0), "4 +": (4.0, 4.125)}
+
+
+def height_metres(feet="220"):
+    """A height printed in English feet, as metres: the feet times 0.3048 m, a quantity."""
+    from mathematics.quantity import METRE
+
+    return decimal(feet, DIMENSIONLESS) * decimal(_FOOT, METRE)
+
+
+def reading(printed):
+    """A time read to the nearest quarter second, as the range it stands for (s)."""
+    low, high = _READINGS[printed]
+    return Quantity.from_ends(min(max(4.0, low), high), low, high, SECOND)
+
+
+def predicted_time(feet):
+    """The time to fall `feet` by t = 1 s x sqrt(h / 193 1/3 in), the scaling law with
+    Newton's figure for the first second, as a quantity (s)."""
+    from mathematics.quantity import sqrt
+
+    inches = decimal(str(feet), DIMENSIONLESS) * decimal("12", DIMENSIONLESS)
+    first = decimal("580", DIMENSIONLESS) / decimal("3", DIMENSIONLESS)
+    return sqrt(inches / first) * decimal("1", SECOND)
+
+
+def predicted_exact(feet):
+    """The same time as a float worked from exact fractions, for the figures' curve."""
+    return math.sqrt(float(Fraction(12 * feet) / _FIRST_SECOND_INCHES))
+
+
+def time_ratio(corrected=False):
+    """The reading "4" over the predicted time for 220 ft; with `corrected`, the reading less
+    Newton's 18 thirds (0.3 s) over it. A dimensionless quantity."""
+    t = reading("4")
+    if corrected:
+        t = t - decimal("0.3", SECOND)
+    return t / predicted_time(220)
+
+
+def corrected_time():
+    """The reading "4" less Newton's 18 thirds, 0.3 s, as a quantity (s)."""
+    return reading("4") - decimal("0.3", SECOND)
+
+
+def pull_over_c2():
+    """h/t^2 for h = 220 ft and t in the reading "4", m/s^2: g / C^2 by the scaling law."""
+    t = reading("4")
+    return height_metres() / (t * t)
+
+
+def stpauls_setup():
+    """The apparatus of Exper. 13: the hinged table at the top of St Paul's, the iron wire
+    that pulled its pin, the seconds pendulum let go by the same pull, and the height."""
+    body = []
+    ground, top = 330.0, 60.0
+    body.append('<path d="M 60 330 L 60 210 L 90 210 L 90 160 A 70 70 0 0 1 230 160 L 230 210 '
+                'L 260 210 L 260 330" style="fill:none;stroke:var(--ink-3);stroke-width:1"/>')
+    body.append(segment(160, 90, 160, top, "ink-3", 1))
+    body.append(segment(40, ground, 520, ground, "ink", 1.4))
+    body.append(text(160, ground + 16, "the churchyard", "middle", "ink-2", 10))
+    hinge, pin = 160.0, 232.0
+    body.append(segment(hinge, top, pin, top, "ink", 3))
+    body.append(f'<circle cx="{hinge}" cy="{top}" r="3.5" style="fill:var(--paper, #fff);stroke:var(--ink);stroke-width:1.4"/>')
+    body.append(segment(pin, top, pin, top + 10, "ink", 2.2))
+    body.append(text(hinge - 8, top + 4, "iron hinges", "end", "ink-2", 10))
+    body.append(text(pin + 8, top + 4, "wooden pin", "start", "ink-2", 10))
+    body.append(f'<circle cx="190" cy="{top - 5}" r="3" style="fill:var(--ink)"/>')
+    body.append(f'<circle cx="212" cy="{top - 12}" r="10" style="fill:none;stroke:var(--ink);stroke-width:1.2"/>')
+    body.append(text(200, top - 30, "a globe of quicksilver and a globe of air", "middle", "ink-2", 10))
+    body.append(segment(pin, top + 10, 360, ground - 80, "ink-3", 0.9, "2 2"))
+    body.append(text(330, ground - 230, "an iron wire from the pin", "start", "ink-2", 10))
+    body.append(text(330, ground - 216, "to the ground; one pull frees", "start", "ink-2", 10))
+    body.append(text(330, ground - 202, "the table and the pendulum", "start", "ink-2", 10))
+    body.append(segment(360, ground - 80, 400, ground - 80, "ink", 2))
+    body.append(segment(380, ground - 80, 396, ground - 30, "ink", 1.2))
+    body.append(f'<circle cx="397" cy="{ground - 27}" r="5" style="fill:var(--ink)"/>')
+    body.append(text(410, ground - 50, "a pendulum", "start", "ink-2", 10))
+    body.append(text(410, ground - 36, "beating seconds", "start", "ink-2", 10))
+    body.append(segment(190, top + 4, 190, ground - 4, "truth", 1, "4 3"))
+    body.append(arrow(190, ground - 44, 0, 30, "truth", 1.2, 6))
+    x = 530.0
+    body.append(segment(x, top, x, ground, "range", 1.2))
+    body.append(segment(x - 6, top, x + 6, top, "range", 1.2))
+    body.append(segment(x - 6, ground, x + 6, ground, "range", 1.2))
+    body.append(text(x - 8, 170, "220 English feet", "end", "range", 11))
+    body.append(text(x - 8, 185, f"= {height_metres().value:.3f} m", "end", "range", 11))
+    return svg(560, 350, "The drop from St Paul's in 1710: table, wire, pendulum and height", "".join(body))
+
+
+def unit_comparison():
+    """A rod laid against a scale of feet ruled in quarters: three whole units and a
+    remainder that ends between the ticks 3 1/4 and 3 1/2."""
+    frame = Frame(50, 70, 460, 80, (0, 5), (0, 1))
+    body = []
+    y = frame.y(0.35)
+    body.append(segment(frame.x(0), y, frame.x(5), y, "ink", 1.4))
+    for k in range(21):
+        major = k % 4 == 0
+        x = frame.x(k / 4)
+        body.append(segment(x, y, x, y + (14 if major else 7), "ink" if major else "ink-3", 1.2 if major else 1))
+        if major:
+            body.append(text(x, y + 28, f"{k // 4} ft", "middle", "ink-2", 10))
+    rod = 3.37
+    body.append(f'<rect x="{frame.x(0):.1f}" y="{y - 20:.1f}" width="{frame.x(rod) - frame.x(0):.1f}" height="14" '
+                'style="fill:var(--wash, #eef3fb);stroke:var(--ink);stroke-width:1.2"/>')
+    body.append(text(frame.x(rod / 2), y - 26, "the length measured", "middle", "ink", 11))
+    for k in range(3):
+        body.append(segment(frame.x(k), y - 46, frame.x(k + 1), y - 46, "ink-2", 1.2))
+        body.append(segment(frame.x(k + 1), y - 50, frame.x(k + 1), y - 42, "ink-2", 1.2))
+    body.append(segment(frame.x(0), y - 50, frame.x(0), y - 42, "ink-2", 1.2))
+    body.append(text(frame.x(1.5), y - 56, "the unit, one foot, laid off three times", "middle", "ink-2", 10))
+    body.append(shade(frame, 3.25, 3.5, 0.0, 0.7, "range", 0.22))
+    body.append(segment(frame.x(rod), y - 22, frame.x(rod), y + 4, "truth", 1.6))
+    body.append(text(frame.x(3.375), y + 48, "the end lies between the ticks 3¼ ft and 3½ ft;", "middle", "range", 10))
+    body.append(text(frame.x(3.375), y + 62, "the least count, ¼ ft, is the width of the stretch", "middle", "range", 10))
+    return svg(560, 200, "A length compared with a unit and its scale", "".join(body))
+
+
+def reading_scale():
+    """The time axis ruled in quarter seconds, the least count marked, the readings "4",
+    "4 −" and "4 +" as ranges, and Galileo's 3" 42''' for 220 ft."""
+    frame = Frame(40, 30, 480, 170, (3.5, 4.5), (0, 4))
+    body = []
+    yaxis = frame.y(0.6)
+    body.append(segment(frame.x(3.5), yaxis, frame.x(4.5), yaxis, "ink", 1.4))
+    names = ("3½", "3¾", "4", "4¼", "4½")
+    for k, name in enumerate(names):
+        x = frame.x(3.5 + k / 4)
+        body.append(segment(x, yaxis, x, yaxis + 10, "ink", 1.2))
+        body.append(text(x, yaxis + 24, f"{name} s", "middle", "ink-2", 10))
+    yl = yaxis + 40
+    body.append(segment(frame.x(4.0), yl, frame.x(4.25), yl, "ink-2", 1.2))
+    body.append(segment(frame.x(4.0), yl - 4, frame.x(4.0), yl + 4, "ink-2", 1.2))
+    body.append(segment(frame.x(4.25), yl - 4, frame.x(4.25), yl + 4, "ink-2", 1.2))
+    body.append(text(frame.x(4.27), yl + 4, "least count, ¼ s", "start", "ink-2", 10))
+    for printed, level in (("4", 3.2), ("4 −", 2.4), ("4 +", 1.6)):
+        low, high = _READINGS[printed]
+        yy = frame.y(level)
+        body.append(shade(frame, low, high, level - 0.2, level + 0.2, "range", 0.25))
+        body.append(segment(frame.x(low), yy, frame.x(high), yy, "range", 2.2))
+        body.append(text(frame.x(4.15), yy + 4, f"“{printed}”: [{low}, {high}] s", "start", "range", 10))
+    galileo = predicted_exact(220)
+    body.append(segment(frame.x(galileo), frame.y(3.6), frame.x(galileo), yaxis, "truth", 1.4, "4 3"))
+    body.append(text(frame.x(galileo) - 4, frame.y(3.75), f"Galileo's theory: 3″ 42‴, {galileo:.3f} s", "middle", "truth", 10))
+    return svg(560, 250, "Quarter-second readings drawn as ranges on the time axis", "".join(body))
+
+
+def fall_scaling():
+    """t against h: the curve t = 1 s x sqrt(h / 193 1/3 in), Newton's first second, the
+    readings at 220 ft and 272 ft as ranges, and the globes of air."""
+    frame = Frame(64, 24, 460, 250, (0, 300), (0, 9))
+    body = [frame.axes(ticks(0, 300, 50), ticks(0, 9, 1), "height of the fall, English feet", "time, s")]
+    curve = [(h, predicted_exact(h)) for h in range(0, 301, 4)]
+    body.append(line(frame, curve, "truth", 1.6))
+    first = float(_FIRST_SECOND_INCHES / 12)
+    body.append(dots(frame, [(first, 1.0)], "ink", 3.4))
+    body.append(text(frame.x(first) + 8, frame.y(1.0) + 14, f"193⅓ in = {first:.2f} ft in the first second", "start", "ink-2", 10))
+    body.append(bar(frame, 220, 3.875, 4.125, "range", 2.0, 5))
+    body.append(text(frame.x(220) - 10, frame.y(4.0) - 10, "quicksilver, 220 ft", "end", "range", 10))
+    body.append(dots(frame, [(220, 3.7)], "ink-2", 3.0, hollow=True))
+    body.append(bar(frame, 272, 4.125, 4.375, "range", 2.0, 5))
+    body.append(text(frame.x(272) - 2, frame.y(4.25) - 14, "lead, 272 ft", "middle", "range", 10))
+    body.append(bar(frame, 220, 7.875, 8.625, "refuse", 2.0, 5))
+    body.append(text(frame.x(220) + 10, frame.y(8.25) + 4, "air, 220 ft", "start", "refuse", 10))
+    body.append(key(84, 40, [("truth", "t = 1 s × √(h / 193⅓ in)"),
+                             ("range", "a reading to the nearest quarter second", "dot"),
+                             ("ink-2", "Newton's corrected time, 3.7 s", "dot")]))  # fmt: skip
+    return svg(560, 320, "The fall time against height, the scaling law and the readings", "".join(body))
+
+
+def range_sum():
+    """Two ranges laid end to end make their sum; the difference takes the second reversed."""
+    frame = Frame(30, 20, 500, 200, (0, 10), (0, 5))
+    body = []
+    axis = frame.y(0.4)
+    body.append(segment(frame.x(0), axis, frame.x(10), axis, "ink", 1.2))
+    for k in range(11):
+        body.append(segment(frame.x(k), axis, frame.x(k), axis + 6, "ink", 1))
+        body.append(text(frame.x(k), axis + 20, str(k), "middle", "ink-2", 10))
+    rows = (
+        ("a = [1.5, 2.5]", 1.5, 2.5, 4.4, "range"),
+        ("b = [3.75, 4.25]", 3.75, 4.25, 3.6, "range"),
+        ("a + b = [5.25, 6.75]", 5.25, 6.75, 2.6, "truth"),
+        ("b − a = [1.25, 2.75]", 1.25, 2.75, 1.4, "truth"),
+    )
+    for words, low, high, level, ink in rows:
+        y = frame.y(level)
+        body.append(shade(frame, low, high, level - 0.18, level + 0.18, ink, 0.25))
+        body.append(segment(frame.x(low), y, frame.x(high), y, ink, 2.2))
+        body.append(text(frame.x(high) + 8, y + 4, words, "start", ink, 10))
+    y = frame.y(2.6) + 16
+    body.append(segment(frame.x(5.25), y, frame.x(6.25), y, "range", 1.4))
+    body.append(segment(frame.x(6.25), y, frame.x(6.75), y, "range", 3))
+    body.append(text(frame.x(6.0), y + 14, "width 1 of a, then width 0.5 of b", "middle", "range", 9))
+    return svg(560, 250, "A sum of ranges laid end to end, and a difference", "".join(body))
+
+
+def monotone_map():
+    """The falling function t ↦ h/t² for h = 67.056 m, carrying the reading [3.875, 4.125] s
+    to the range of h/t² between the images of its two ends."""
+    h = height_metres().value
+    frame = Frame(70, 20, 430, 230, (3.5, 4.5), (3.0, 5.5))
+    body = [frame.axes(ticks(3.5, 4.5, 0.25, digits=2), ticks(3.0, 5.5, 0.5, digits=1), "t, s", "h/t², m/s²")]
+    curve = [(3.5 + k / 100, h / (3.5 + k / 100) ** 2) for k in range(101)]
+    body.append(line(frame, curve, "truth", 1.8))
+    q = pull_over_c2()
+    for t, v in ((3.875, q.upper), (4.125, q.lower)):
+        body.append(segment(frame.x(t), frame.y(3.0), frame.x(t), frame.y(v), "ink-3", 0.9, "3 3"))
+        body.append(segment(frame.x(3.5), frame.y(v), frame.x(t), frame.y(v), "ink-3", 0.9, "3 3"))
+    body.append(shade(frame, 3.875, 4.125, 3.0, 3.12, "range", 0.5))
+    body.append(shade(frame, 3.5, 3.53, q.lower, q.upper, "range", 0.5))
+    body.append(text(frame.x(4.0), frame.y(3.12) - 6, "the reading", "middle", "range", 10))
+    body.append(text(frame.x(3.55), frame.y((q.lower + q.upper) / 2) + 4,
+                     f"[{q.lower:.3f}, {q.upper:.3f}] m/s²", "start", "range", 10))
+    body.append(text(frame.x(4.18), frame.y(h / 4.18 ** 2) - 12, "h/t² falls as t rises", "start", "truth", 10))
+    return svg(560, 300, "A falling function carries a range to the range between its ends' images", "".join(body))
+
+
+# --- Section 1.7: measured numbers -------------------------------------------------------------
+
+# Exper. 13's six globes of quicksilver in the order Newton prints them (Principia, Book II,
+# Prop. 40, Scholium), each reading taken as the midpoint of the range Section 1.3 gives it.
+_GLOBE_PRINTED = ("4", "4 −", "4", "4 +", "4", "4 +")
+_LEAST_COUNT = Fraction(1, 4)  # the quarter second, read from the air globes' 8, 8¼, 8½ s
+
+
+def globe_times():
+    """The six readings as numbers, in seconds: the midpoints of their ranges, exact."""
+    return [Fraction(_READINGS[p][0] + _READINGS[p][1]) / 2 for p in _GLOBE_PRINTED]
+
+
+def mean_scatter(values):
+    """(mean, s, s/sqrt(n)) of a list of exact numbers, by JCGM 100:2008, 4.2.1 to 4.2.3: the
+    mean and the experimental variance s^2 = sum (q_k - mean)^2/(n - 1) exact, the square roots
+    in binary64 (each an estimate, printed to two figures)."""
+    n = len(values)
+    mean = sum(values, Fraction(0)) / n
+    variance = sum(((q - mean) ** 2 for q in values), Fraction(0)) / (n - 1)
+    return mean, math.sqrt(variance), math.sqrt(variance / n)
+
+
+def least_count_sigma(count=_LEAST_COUNT):
+    """The standard uncertainty of one reading to the nearest mark, c/sqrt(12) (GUM 4.3.7)."""
+    return float(count) / math.sqrt(12)
+
+
+def uniform_variance(cells, half=Fraction(1)):
+    """The mean square of `cells` readings, one at the middle of each of `cells` equal cells of
+    [-half, half]: (worked by the sum, the closed form half^2 (N^2 - 1)/(3 N^2)), both exact."""
+    n = cells
+    points = [-half + (2 * k - 1) * half / n for k in range(1, n + 1)]
+    direct = sum((p * p for p in points), Fraction(0)) / n
+    return direct, half * half * (n * n - 1) / (3 * n * n)
+
+
+def globe_mean():
+    """The six readings' mean and its standard uncertainty from the least count:
+    (mean, u) with u = (c/sqrt 12)/sqrt 6, the six reading errors taken as independent."""
+    mean, _, _ = mean_scatter(globe_times())
+    return mean, least_count_sigma() / math.sqrt(len(_GLOBE_PRINTED))
+
+
+def globe_verdict(corrected=False):
+    """The six readings' mean as a measurement with the least count's sigma, less Newton's 18
+    thirds with `corrected`, judged against the predicted time for 220 ft by `compare`."""
+    mean, sigma = globe_mean()
+    if corrected:
+        mean -= Fraction(3, 10)
+    source = Source(
+        "Newton, Principia, Book II, Prop. 40, Scholium, Exper. 13; the mean of the six readings "
+        "and the least count's sigma, worked in tools/book_figures/ch01.py"
+    )
+    value, spread = format(float(mean), ".6f"), format(sigma, ".4f")
+    reading_mean = measured("the six globes' mean time", value, spread, SECOND, source)
+    return compare("the law of the square root", predicted_time(220), reading_mean)
+
+
+def kater_stats():
+    """Kater's twelve lengths in vacuo, inches: (values, mean, s, s/sqrt 12, largest |q - mean|)."""
+    from simulation.datasets.seconds_pendulum import READINGS
+
+    values = [Fraction(text) for _, text in READINGS]
+    mean, s, u = mean_scatter(values)
+    return values, mean, s, u, max(abs(q - mean) for q in values)
+
+
+def kater_runs():
+    """Kater's twelve runs, their mean, the scatter of one run and the uncertainty of the mean."""
+    from simulation.datasets.seconds_pendulum import READINGS
+
+    values, mean, s, u, _ = kater_stats()
+    base = Fraction("39.138")
+    scale = 10**5  # the axis counts hundred-thousandths of an inch above 39.138 in
+    m = float((mean - base) * scale)
+    frame = Frame(70, 26, 440, 190, (0.3, 12.7), (-5, 65))
+    body = [frame.axes([(k + 1, READINGS[k][0]) for k in range(12)], ticks(0, 60, 20),
+                       "the twelve sets of experiments, as Kater lettered them",
+                       "length − 39.138 in, in 10⁻⁵ in")]  # fmt: skip
+    body.append(shade(frame, 0.3, 12.7, m - s * scale, m + s * scale, "range", 0.08))
+    body.append(shade(frame, 0.3, 12.7, m - u * scale, m + u * scale, "range", 0.28))
+    body.append(segment(frame.x(0.3), frame.y(m), frame.x(12.7), frame.y(m), "range", 1.6))
+    points = [(k + 1, float((q - base) * scale)) for k, q in enumerate(values)]
+    body.append(dots(frame, points, "truth", 3.4))
+    body.append(text(frame.x(12.6), frame.y(60), f"one run's scatter, ± s = ± {s * scale:.1f}",
+                     "end", "ink-2", 10))  # fmt: skip
+    body.append(text(frame.x(0.5), frame.y(m + s * scale) - 5, f"mean {float(mean):.5f} in", "start", "range", 10))
+    body.append(text(frame.x(0.5), frame.y(m - s * scale) + 14, f"mean ± s/√12 = ± {u * scale:.1f}, the dark band",
+                     "start", "range", 10))  # fmt: skip
+    return svg(560, 270, "Kater's twelve lengths of the seconds pendulum, their mean and its uncertainty",
+               "".join(body))  # fmt: skip
+
+
+def uniform_cells():
+    """Readings spread evenly over a least count: their standard deviation for N = 2, 4, 8, 16
+    readings, approaching a/sqrt 3 for the half-width a."""
+    frame = Frame(30, 30, 460, 170, (-1.45, 1.3), (0, 5))
+    body = [frame.axes(ticks(-1, 1, 0.5), [], "distance from the reading, in units of a")]
+    root3 = 1 / math.sqrt(3)
+    body.append(segment(frame.x(root3), frame.y(0), frame.x(root3), frame.y(4.85), "truth", 1.3, "4 3"))
+    body.append(text(frame.x(root3) + 4, frame.y(4.85) - 2, "a/√3 = 0.577 a", "start", "truth", 10))
+    for row, n in enumerate((2, 4, 8, 16)):
+        y = 4.0 - row
+        direct, _ = uniform_variance(n)
+        sd = math.sqrt(direct)
+        body.append(segment(frame.x(-1), frame.y(y), frame.x(1), frame.y(y), "ink-3", 1))
+        for k in range(n + 1):
+            xk = -1 + 2 * k / n
+            body.append(segment(frame.x(xk), frame.y(y) - 4, frame.x(xk), frame.y(y) + 4, "ink-3", 1))
+        pts = [(float(-1 + Fraction(2 * k - 1, n)), y) for k in range(1, n + 1)]
+        body.append(dots(frame, pts, "range", 2.8))
+        body.append(segment(frame.x(0), frame.y(y) - 12, frame.x(sd), frame.y(y) - 12, "pass", 2.2))
+        body.append(text(frame.x(-1.16), frame.y(y) + 4, f"N = {n}", "end", "ink-2", 10))
+        body.append(text(frame.x(1.06), frame.y(y) + 4, f"{sd:.3f} a", "start", "pass", 10))
+    return svg(560, 240, "Readings spread evenly over a least count and their standard deviation",
+               "".join(body))  # fmt: skip
+
+
+# --- Section 1.8: the computer as an instrument -------------------------------------------------
+
+def binary_digits(x, places):
+    """The first `places` binary digits after the point of the fraction part of x, by doubling."""
+    x = Fraction(x) - math.floor(Fraction(x))
+    digits = []
+    for _ in range(places):
+        x *= 2
+        digits.append(int(x >= 1))
+        x -= int(x >= 1)
+    return "".join(map(str, digits))
+
+
+def toy_round(x, bits, mode="nearest"):
+    """x > 0 on a ruler of `bits` significant bits: (tick below, tick above, spacing, the tick
+    taken), exact. `mode` is "nearest" (ties to even), "down" or "up"."""
+    x = Fraction(x)
+    e = 0
+    while Fraction(2) ** e > x:
+        e -= 1
+    while Fraction(2) ** (e + 1) <= x:
+        e += 1
+    spacing = Fraction(2) ** (e - bits + 1)
+    below = math.floor(x / spacing) * spacing
+    above = below if below == x else below + spacing
+    if mode in ("down", "up"):
+        return below, above, spacing, below if mode == "down" else above
+    if x - below != above - x:
+        return below, above, spacing, below if x - below < above - x else above
+    return below, above, spacing, below if (below / spacing) % 2 == 0 else above
+
+
+def height_float():
+    """fl(67.056) in binary64: (the float, float − 67.056 exact, ulp)."""
+    stored = 67.056
+    return stored, float(Fraction(stored) - Fraction("67.056")), math.ulp(stored)
+
+
+def height_bits():
+    """The height 67.056 m on a ruler of eight significant bits: ticks half a metre apart in the
+    binade from 64 to 128, the nearer tick, and the half-spacing it answers for."""
+    frame = Frame(40, 40, 480, 110, (63.6, 72.4), (0, 3))
+    body = []
+    y = frame.y(1.0)
+    body.append(segment(frame.x(64), y, frame.x(72), y, "ink", 1.4))
+    for k in range(17):
+        v = 64 + k / 2
+        tall = 10 if k % 2 == 0 else 6
+        body.append(segment(frame.x(v), y, frame.x(v), y + tall, "ink", 1.2))
+        if k % 2 == 0:
+            body.append(text(frame.x(v), y + 24, f"{int(v)}", "middle", "ink-2", 10))
+    body.append(shade(frame, 66.75, 67.25, 1.0, 1.8, "range", 0.25))
+    body.append(segment(frame.x(66.75), frame.y(2.0), frame.x(67.25), frame.y(2.0), "range", 1.4))
+    body.append(text(frame.x(66.6), frame.y(2.0) + 4, "67 ± ¼", "end", "range", 10))
+    body.append(segment(frame.x(67.056), frame.y(2.6), frame.x(67.056), y, "truth", 1.6))
+    body.append(text(frame.x(67.25), frame.y(2.6) + 4, "67.056, the height in metres", "start", "truth", 10))
+    body.append(segment(frame.x(70), y + 36, frame.x(70.5), y + 36, "ink-2", 1.6))
+    body.append(text(frame.x(70.6), y + 40, "spacing ½", "start", "ink-2", 10))
+    return svg(560, 200, "The height of St Paul's on a ruler of eight significant bits", "".join(body))
+
+
+# --- Section 1.10: outward rounding ---------------------------------------------------------------
+
+def outward_chain(bits=8):
+    """Galileo's time for 220 ft, 1 s × sqrt(2640 in / 193⅓ in), on a ruler of `bits` bits with
+    every end rounded outward: (the ratio's ends, the root's ends, the exact root). The ratio's
+    ends are its ticks below and above; the root of each end is bounded on a 2^-20 grid (the
+    integer square root, below for the lower end and above for the upper), then rounded
+    outward to the ruler, so each end stays on its safe side."""
+    ratio = Fraction(2640 * 3, 580)
+    low = toy_round(ratio, bits, "down")[3]
+    high = toy_round(ratio, bits, "up")[3]
+    below_root = Fraction(math.isqrt(math.floor(low * 2**40)), 2**20)
+    above_root = Fraction(math.isqrt(math.ceil(high * 2**40)) + 1, 2**20)
+    root_low = toy_round(below_root, bits, "down")[3]
+    root_high = toy_round(above_root, bits, "up")[3]
+    return (low, high), (root_low, root_high), math.sqrt(float(ratio))
+
+
+def outward_root():
+    """The 8-bit ruler near 3.7 s: the root's range rounded outward, the exact root and 3″ 42‴."""
+    _, (lo, hi), exact = outward_chain()
+    frame = Frame(40, 40, 480, 120, (3.645, 3.745), (0, 3))
+    body = []
+    y = frame.y(1.0)
+    body.append(segment(frame.x(3.645), y, frame.x(3.745), y, "ink", 1.4))
+    for k in range(math.ceil(3.645 * 64), math.floor(3.745 * 64) + 1):
+        v = k / 64
+        body.append(segment(frame.x(v), y, frame.x(v), y + 8, "ink", 1.2))
+        body.append(text(frame.x(v), y + 22, f"{k}/64", "middle", "ink-2", 9))
+    body.append(shade(frame, float(lo), float(hi), 1.0, 1.7, "range", 0.25))
+    body.append(text(frame.x(float(lo)) - 4, frame.y(1.35) + 4, f"[{float(lo)}, {float(hi)}] s", "end", "range", 10))
+    body.append(segment(frame.x(exact), frame.y(2.6), frame.x(exact), y, "truth", 1.6))
+    body.append(text(frame.x(exact) - 8, frame.y(2.6) + 4, f"exact {exact:.5f} s", "end", "truth", 10))
+    body.append(segment(frame.x(3.7), frame.y(2.2), frame.x(3.7), y, "ink-2", 1.3, "4 3"))
+    body.append(text(frame.x(3.7) + 4, frame.y(2.2) + 4, "3″ 42‴ = 3.7 s", "start", "ink-2", 10))
+    return svg(560, 210, "Galileo's time for 220 feet on a ruler of eight bits, rounded outward", "".join(body))
+
+
+# --- Section 1.11: true, false or undecided ---------------------------------------------------------
+
+_DECISION_CASES = (((1.0, 2.0), (2.5, 3.5)), ((3.0, 4.0), (1.5, 3.0)), ((1.5, 3.0), (2.5, 4.0)))
+
+
+def decide_less(x, y):
+    """The verdict on "x < y" for ranges x = (l, u) and y = (l, u): true, false or undecided."""
+    if x[1] < y[0]:
+        return "true"
+    if x[0] >= y[1]:
+        return "false"
+    return "undecided"
+
+
+def decision_cases():
+    """Three pairs of ranges and the verdict on x < y for each."""
+    frame = Frame(180, 16, 250, 236, (0.5, 4.5), (0, 9))
+    body = [frame.axes(ticks(1, 4, 1), [], "")]
+    for row, (x, yr) in enumerate(_DECISION_CASES):
+        base = 8.2 - row * 3
+        for span, level, ink, name in ((x, base, "range", "x"), (yr, base - 1.1, "truth", "y")):
+            body.append(segment(frame.x(span[0]), frame.y(level), frame.x(span[1]), frame.y(level), ink, 3))
+            body.append(text(frame.x(4.5) + 6, frame.y(level) + 4, f"{name} in [{span[0]:g}, {span[1]:g}]",
+                             "start", ink, 10))  # fmt: skip
+        body.append(text(frame.x(0.5) - 10, frame.y(base - 0.55) + 4, f"x < y: {decide_less(x, yr)}",
+                         "end", "ink", 11))  # fmt: skip
+    return svg(560, 290, "The verdict on x < y for three pairs of ranges", "".join(body))
+
+
+def verdict_1710():
+    """The six globes' mean time with 1, 3 and 5 standard uncertainties, against the predicted
+    time, as printed and with Newton's 18 thirds taken off."""
+    mean, sigma = globe_mean()
+    predicted = predicted_exact(220)
+    frame = Frame(40, 30, 480, 170, (3.45, 4.25), (0, 4))
+    body = [frame.axes(ticks(3.5, 4.2, 0.1, " s", 1), [], "time of the fall")]
+    rows = ((3.0, float(mean), "as printed"), (1.3, float(mean) - 0.3, "18‴ taken off"))
+    for level, m, words in rows:
+        for k, alpha in ((5, 0.08), (3, 0.16), (1, 0.30)):
+            body.append(shade(frame, m - k * sigma, m + k * sigma, level - 0.35, level + 0.35, "range", alpha))
+        body.append(dots(frame, [(m, level)], "range", 3.4))
+        body.append(text(frame.x(m + 5 * sigma) + 6, frame.y(level) + 4, words, "start", "ink-2", 10))
+    body.append(segment(frame.x(predicted), frame.y(3.9), frame.x(predicted), frame.y(0), "truth", 1.5, "4 3"))
+    body.append(text(frame.x(predicted) + 5, frame.y(3.9) + 4, f"predicted {predicted:.4f} s", "start", "truth", 10))
+    return svg(560, 240, "The mean of Exper. 13 against the law of the square root", "".join(body))
+
+
+# --- the problems' answers -------------------------------------------------------------------------
+
+def answers():
+    """Every numerical answer of Chapter 1's problems, worked as the book is built."""
+    _, k_mean, k_s, k_u, _ = kater_stats()
+    length = Fraction("39.13860") * Fraction("0.0254")
+    third = toy_round(Fraction(1, 3), 8, "down")[3], toy_round(Fraction(1, 3), 8, "up")[3]
+    return {
+        "272ft": float(Fraction(272) * Fraction("0.3048")),
+        "kater_m": float(length),
+        "kater_g": math.pi**2 * float(length),
+        "kater_g_sigma": math.pi**2 * k_u * 0.0254,
+        "air_sigma": least_count_sigma(),
+        "ratio_272": math.sqrt(272 / 220),
+        "ratio_low": 4.125 / 4.125,
+        "ratio_high": 4.375 / 3.875,
+        "lag48": patriot_lag(48),
+        "third_low": third[0],
+        "third_high": third[1],
+        "ulp_height": math.ulp(67.056),
+        "ulp_G": math.ulp(6.67430e-11),
+        "five_var": float(uniform_variance(5, Fraction(1, 8))[1]),
+        "sum_bound_hour": sum_bound(36000),
+        "sum_loop_hour": float(Fraction(sum([0.1] * 36000)) - 3600),
+        "kater_mean": float(k_mean),
+        "kater_s": k_s,
+        "kater_u": k_u,
+    }
