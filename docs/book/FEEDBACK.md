@@ -272,3 +272,14 @@ figure it once quoted).
 
 Left: Interlude A's section on intervals, which still states the midpoint-and-radius rules of Chapter 1's earlier
 form; C1 (one-click citations, a build task).
+
+Review of 2026-11-22 (Opus, at f8abcadd). Fixed in the text: Newton's 18‴ is the difference 4″ − 3″ 42‴ itself, so the
+agreement after the correction is by construction and now said to test nothing (1.5, 1.6, 1.11); the mean's σ is a
+model, stated with its alternative (one shared error of reading, 0.072 s, 4.4σ, in tension); "0.2 s or 0.4 s, in
+tension either way" removed (0.4 s gives 2.9σ, which agrees); proofs completed where a step was missing (fractional
+powers, the sum of squares simplified, the variance of the mean in the n − 1 footnote, (1 + u)ⁿ without e, √2
+irrational by halving, Dedekind's y, Archimedes's diameter 2017¼); the cotangent defined and the table set in
+degrees; the normal distribution named for what it is; the mass's place in the list with air; Boyle's 7 to 8σ pointed
+to Chapter 21; Problem 1.4's repeating block. Left: the scalar-times-vector paragraph of 1.10 uses components before
+Chapter 3 defines them; the sine's series in 1.4 is stated, not derived; the phone-width figures not rechecked by the
+reviewer (headless Chrome will not lay out at 390 px); Kater's page.
