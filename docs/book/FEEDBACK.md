@@ -281,5 +281,5 @@ powers, the sum of squares simplified, the variance of the mean in the n − 1 f
 irrational by halving, Dedekind's y, Archimedes's diameter 2017¼); the cotangent defined and the table set in
 degrees; the normal distribution named for what it is; the mass's place in the list with air; Boyle's 7 to 8σ pointed
 to Chapter 21; Problem 1.4's repeating block. Left: the scalar-times-vector paragraph of 1.10 uses components before
-Chapter 3 defines them; the sine's series in 1.4 is stated, not derived; the phone-width figures not rechecked by the
+Chapter 3 defines them; the sine's series in 1.4 is stated without its derivation; the phone-width figures not rechecked by the
 reviewer (headless Chrome will not lay out at 390 px); Kater's page.
