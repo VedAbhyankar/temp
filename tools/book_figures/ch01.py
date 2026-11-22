@@ -904,7 +904,7 @@ _READINGS = {"4": (3.875, 4.125), "4 −": (3.875, 4.0), "4 +": (4.0, 4.125)}
 
 def height_metres(feet="220"):
     """A height printed in English feet, as metres: the feet times 0.3048 m, a quantity."""
-    from engine.tier0_kinematics_scalar.quantity import METRE
+    from mathematics.quantity import METRE
 
     return decimal(feet, DIMENSIONLESS) * decimal(_FOOT, METRE)
 
@@ -918,7 +918,7 @@ def reading(printed):
 def predicted_time(feet):
     """The time to fall `feet` by t = 1 s x sqrt(h / 193 1/3 in), the scaling law with
     Newton's figure for the first second, as a quantity (s)."""
-    from engine.tier0_kinematics_scalar.quantity import sqrt
+    from mathematics.quantity import sqrt
 
     inches = decimal(str(feet), DIMENSIONLESS) * decimal("12", DIMENSIONLESS)
     first = decimal("580", DIMENSIONLESS) / decimal("3", DIMENSIONLESS)

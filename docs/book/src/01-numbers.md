@@ -63,7 +63,7 @@ The metre and the second are now fixed by constants of nature. Since 2019 the se
 Numbers will be pictured as points on a line, and a little language for collections of them will be needed. A *set* is a collection of objects, called its members; x ∈ S says that x is a member of the set S. The *real numbers* are the points of a line on which a point has been chosen for 0 and another for 1: each point stands at a distance from 0 measured in units of the length from 0 to 1, to the right for a positive number and to the left for a negative one. Their set is written ℝ. Between any two points of the line lie infinitely many others. Which points the line contains, and why it has no gaps, is a question this chapter takes up in {{ref:sec:reals}}; until then the line is the picture of the numbers a measurement can give.
 
 ::: sim
-`decimal("220", DIMENSIONLESS) * decimal("0.3048", METRE)` in `engine/tier0_kinematics_scalar/quantity.py` gives the height in metres as {{eval:ch01.written(ch01.height_metres())}}, the range {{eval:ch01.ends(ch01.height_metres())}}; the exact 67.056 lies inside it. A quantity holds its number in the SI unit of its dimension (A0.5, A0.6), so a height entered in feet is converted once, by a factor written out. `ch01.height_metres` in `tools/book_figures/ch01.py`.
+`decimal("220", DIMENSIONLESS) * decimal("0.3048", METRE)` in `mathematics/quantity.py` gives the height in metres as {{eval:ch01.written(ch01.height_metres())}}, the range {{eval:ch01.ends(ch01.height_metres())}}; the exact 67.056 lies inside it. A quantity holds its number in the SI unit of its dimension (A0.5, A0.6), so a height entered in feet is converted once, by a factor written out. `ch01.height_metres` in `tools/book_figures/ch01.py`.
 :::
 
 ## The least count {#sec:least-count}
@@ -149,7 +149,7 @@ The Mars Climate Orbiter's first closest approach to Mars fell, estimate by esti
 :::
 
 ::: sim
-`Dimension` in `engine/tier0_kinematics_scalar/quantity.py` holds the five exponents of equation {{num:eq:dimension}}; adding quantities of different dimensions raises `DimensionError` (A0.5, A0.6). Current entered with the fields (A0.41) and temperature with many bodies (A0.42). [The Mars Climate Orbiter's impulses](preset:MARS_CLIMATE_ORBITER) gives two craft the same file of thruster firings, one read in lbf s as flown and one read in N s as navigated; the second receives each impulse short by the share {{eval:number(ch01.unmodelled_share().value, 4)}}, 1 − 1/4.4482216152605, and falls behind the first. The board's figures are the record `MARS_CLIMATE_ORBITER` in `simulation/datasets/mars_climate_orbiter.py`.
+`Dimension` in `mathematics/quantity.py` holds the five exponents of equation {{num:eq:dimension}}; adding quantities of different dimensions raises `DimensionError` (A0.5, A0.6). Current entered with the fields (A0.41) and temperature with many bodies (A0.42). [The Mars Climate Orbiter's impulses](preset:MARS_CLIMATE_ORBITER) gives two craft the same file of thruster firings, one read in lbf s as flown and one read in N s as navigated; the second receives each impulse short by the share {{eval:number(ch01.unmodelled_share().value, 4)}}, 1 − 1/4.4482216152605, and falls behind the first. The board's figures are the record `MARS_CLIMATE_ORBITER` in `simulation/datasets/mars_climate_orbiter.py`.
 :::
 
 ## What the dimensions say about a fall {#sec:analysis}
@@ -263,7 +263,7 @@ What this signifies is that the arithmetic of ranges turns a comparison into a s
 :::
 
 ::: sim
-`Quantity.__add__`, `__sub__`, `__mul__`, `__truediv__` and `sqrt` in `engine/tier0_kinematics_scalar/quantity.py` compute equations {{num:eq:sum-ends}}, {{num:eq:difference-ends}} and {{num:eq:product-ends}}, the quotient's corners and the root's ends, each end rounded outward so that the machine's own rounding cannot break the inclusion property (A0.8; {{ref:sec:machine-ranges}}). A divisor whose range holds zero, or a root's argument that may be negative, raises `IndeterminateError` (A0.11). `ch01.time_ratio` and `ch01.corrected_time` in `tools/book_figures/ch01.py` give the ranges of {{ref:ex:stpauls-check}}; `ch01.pull_over_c2` the range of h/t².
+`Quantity.__add__`, `__sub__`, `__mul__`, `__truediv__` and `sqrt` in `mathematics/quantity.py` compute equations {{num:eq:sum-ends}}, {{num:eq:difference-ends}} and {{num:eq:product-ends}}, the quotient's corners and the root's ends, each end rounded outward so that the machine's own rounding cannot break the inclusion property (A0.8; {{ref:sec:machine-ranges}}). A divisor whose range holds zero, or a root's argument that may be negative, raises `IndeterminateError` (A0.11). `ch01.time_ratio` and `ch01.corrected_time` in `tools/book_figures/ch01.py` give the ranges of {{ref:ex:stpauls-check}}; `ch01.pull_over_c2` the range of h/t².
 :::
 
 The ranges of this section were worked as if every end could be written down exactly. A machine that carries them must store each end as a number it can hold, and the numbers a computer can hold are a finite set. The Patriot missile's clock, in 1991, shows what happens when a machine stores a number it cannot hold and keeps no range for it.
