@@ -236,8 +236,9 @@ holds the live state.
 
 Resumed 2026-11-22 (owner note 141): the book first, rewritten from Chapter 1 in reading order to the world-book
 standard, one agent at a time in a round robin led by the book. Chapter 1's first sprint is running
-(`book/ch01-world`). The split's whole suite is running detached in `../pe-split` on `phase-r/split` at 1f9db840;
-the coordinator merges the split when it shows only the known failures.
+(`book/ch01-world`). The three-engine split is on `main` (f97c519c, 2026-11-22): its whole suite showed the known failures and two
+Tier 13a checks that fail on `main` as well, and compare_runs found 0 differences over 558 presets. The scene
+language's sprint 3 takes the next non-book slot.
 
 The scoreboard, each figure read from the repository or a run and brought up to date at every stop:
 
