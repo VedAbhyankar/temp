@@ -6,14 +6,21 @@ import math
 import re
 from pathlib import Path
 
-from engine.tier17d_standard_model.constants import ALPHA_MZ, ALPHA_S_Z, ALPHA_ZERO, FERMI_CONSTANT, GEV, Z_REST_ENERGY
-from engine.tier17d_standard_model.widths import (
+from physics.fields.standard_model.constants import (
+    ALPHA_MZ,
+    ALPHA_S_Z,
+    ALPHA_ZERO,
+    FERMI_CONSTANT,
+    GEV,
+    Z_REST_ENERGY,
+)
+from physics.fields.standard_model.widths import (
     neutrino_lepton_ratio,
     neutrino_width,
     total_width,
     total_width_for_kinds,
 )
-from engine.tier17d_standard_model.wmass import loop_residual, tree_w_mass
+from physics.fields.standard_model.wmass import loop_residual, tree_w_mass
 from simulation import presets, readings
 from simulation.data import compare
 from simulation.datasets.electroweak import ELECTROWEAK
@@ -171,7 +178,7 @@ def test_the_explainers_have_their_sections_in_order_and_no_look():
 
 
 def test_the_explainers_code_builds_the_preset_it_explains():
-    from engine.tier0_kinematics_scalar import quantity
+    from mathematics import quantity
     from simulation.scene import Scene
 
     for key in KEYS:
@@ -191,7 +198,7 @@ def test_the_three_presets_are_linked_from_the_tier_note():
 
 
 def test_three_kinds_is_the_total_width_and_each_extra_kind_adds_one_neutrino_width():
-    from engine.tier17d_standard_model.widths import total_width as total_width_all_species
+    from physics.fields.standard_model.widths import total_width as total_width_all_species
 
     three = total_width_for_kinds(Z_REST_ENERGY, FERMI_CONSTANT, 0.23153, ALPHA_S_Z, 3)
     assert abs(mev(three) - mev(total_width_all_species(Z_REST_ENERGY, FERMI_CONSTANT, 0.23153, ALPHA_S_Z))) < 1e-9
@@ -212,7 +219,7 @@ def test_the_tree_z_width_with_its_model_error_agrees():
 
 
 def test_the_engine_s_inputs_are_the_records_figures():
-    from engine.tier17d_standard_model import constants
+    from physics.fields.standard_model import constants
 
     gev = constants.GEV.value
     assert constants.Z_REST_ENERGY.value == ELECTROWEAK["Z mass"].value.value

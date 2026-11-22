@@ -35,7 +35,7 @@ Change α from α(m_Z) to α(0) in the code's calculator: the tree mass rises by
 
 ### Build it yourself
 
-`tree_w_mass(z, G_F, α)` in `engine/tier17d_standard_model/wmass.py` gives the tree root; `loop_residual(m_W, z, G_F, α(0))` gives Δr for a measured W mass. The records and their sources are in `simulation/datasets/electroweak.py`.
+`tree_w_mass(z, G_F, α)` in `physics/fields/standard_model/wmass.py` gives the tree root; `loop_residual(m_W, z, G_F, α(0))` gives Δr for a measured W mass. The records and their sources are in `simulation/datasets/electroweak.py`.
 
 ### Sources
 

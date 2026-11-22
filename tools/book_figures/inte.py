@@ -2,7 +2,7 @@
 dependence, the stability boundary, the dispersion of the grid's waves, and a pulse stepped at
 and past the Courant limit.
 
-The numbers come from the engine's grid (engine/tier11c_fields_that_move/yee.py) and its
+The numbers come from the engine's grid (physics/electromagnetism/fields_that_move/yee.py) and its
 dispersion relation (dispersion.py). The engine refuses a step past the Courant limit (A11.36).
 To show what such a step does, `line_run` writes out the grid's two half-steps on a periodic line
 in the same floating-point operations as `YeeGrid.half_step`, and `checked` holds it to YeeGrid
@@ -30,8 +30,8 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier11c_fields_that_move import dispersion, refinement
-from engine.tier11c_fields_that_move.yee import CourantError, YeeGrid, courant_limit
+from physics.electromagnetism.fields_that_move import dispersion, refinement
+from physics.electromagnetism.fields_that_move.yee import CourantError, YeeGrid, courant_limit
 
 CELLS = 200  # the periodic line's cells
 CENTRE = 100.0  # the pulse's centre, in cells

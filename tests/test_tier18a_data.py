@@ -6,8 +6,8 @@ is checked against the IAU's definitions (IAU 2012 B2, IAU 2015 B2; Prsa et al.,
 
 import math
 
-from engine.tier18a_cosmology.friedmann import age
-from engine.tier18a_cosmology.units import ASTRONOMICAL_UNIT_M, MEGAPARSEC_M, PARSEC_M
+from physics.cosmology.expansion.friedmann import age
+from physics.cosmology.expansion.units import ASTRONOMICAL_UNIT_M, MEGAPARSEC_M, PARSEC_M
 from simulation.datasets.cosmology import GIGAYEAR, KM_PER_S_PER_MPC, PLANCK_AGE, PLANCK_H0, PLANCK_OMEGA_M, SHOES_H0
 
 

@@ -47,4 +47,4 @@ scene.stop_at_time(decimal("0.3", SECOND))
 
 ### Sources
 
-Faraday, M., 1832, Philosophical Transactions of the Royal Society 122, 125, the law of induction. Lenz, H. F. E., 1834, Annalen der Physik 107, 483, the direction of the induced current. The ring's inductance is the thin-wire formula of Kirchhoff and Maxwell, as `engine/tier11b_induction/ring.py` gives it.
+Faraday, M., 1832, Philosophical Transactions of the Royal Society 122, 125, the law of induction. Lenz, H. F. E., 1834, Annalen der Physik 107, 483, the direction of the induced current. The ring's inductance is the thin-wire formula of Kirchhoff and Maxwell, as `physics/electromagnetism/induction/ring.py` gives it.

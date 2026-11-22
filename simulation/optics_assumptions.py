@@ -1,5 +1,5 @@
 """The simulation's assumptions for Tier 11d's optical tables, in the engine's form; their ids
-follow the engine's, from A11.77 (engine/tier11d_optics/assumptions.py)."""
+follow the engine's, from A11.77 (physics/assumptions/tier11d.py)."""
 
 # Re-exported so that old imports still work; the registries live one per tier in
 # simulation/tier_assumptions/ and simulation/registry.py discovers them.

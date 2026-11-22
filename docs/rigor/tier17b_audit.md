@@ -28,24 +28,24 @@ wrote them.
 
 | Rule | File | Line | Code | Reason |
 |---|---|---:|---|---|
-| R3 | `engine/tier17b_qed/anomaly.py` | 20 | `_A3 = 1.181241456` | 1.181241456 has 10 significant digits: a figure, to be a dataset record with its source |
-| R1 | `engine/tier17b_qed/anomaly.py` | 31 | `return 2.5 * total, 2.5 * first_omitted` | returns arithmetic on a bare float |
-| R1 | `engine/tier17b_qed/anomaly.py` | 37 | `return 197 / 144 + math.pi**2 / 12 - (math.pi**2 / 2) * math.log(2) + 0.75 * z3` | math.log returns a bare float |
-| R1 | `engine/tier17b_qed/anomaly.py` | 37 | `return 197 / 144 + math.pi**2 / 12 - (math.pi**2 / 2) * math.log(2) + 0.75 * z3` | returns arithmetic on a bare float |
-| R3 | `engine/tier17b_qed/anomaly.py` | 37 | `return 197 / 144 + math.pi**2 / 12 - (math.pi**2 / 2) * math.log(2) + 0.75 * z3` | 144 has 3 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier17b_qed/anomaly.py` | 37 | `return 197 / 144 + math.pi**2 / 12 - (math.pi**2 / 2) * math.log(2) + 0.75 * z3` | 197 has 3 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier17b_qed/constants.py` | 8 | `ALPHA_INVERSE = 137.035999177` | 137.035999177 has 12 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier17b_qed/constants.py` | 9 | `ALPHA_INVERSE_UNCERTAINTY = 0.000000021` | 0.000000021 has 2 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier17b_qed/constants.py` | 13 | `HBAR_C_MEV_FM = 197.3269804` | 197.3269804 has 10 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier17b_qed/constants.py` | 14 | `ELECTRON_REST_ENERGY_MEV = 0.51099895069` | 0.51099895069 has 11 significant digits: a figure, to be a dataset record with its source |
-| R2 | `engine/tier17b_qed/klein_nishina.py` | 30 | `if abs(term) < 1e-18:` | the tolerance 1e-18 names no derivation on its line |
-| R1 | `engine/tier17b_qed/klein_nishina.py` | 32 | `return total` | returns total, a name bound to a bare float |
-| R1 | `engine/tier17b_qed/klein_nishina.py` | 33 | `return 2.0 * (1.0 + k) / (1.0 + 2.0 * k) - math.log1p(2.0 * k) / k` | math.log1p returns a bare float |
-| R1 | `engine/tier17b_qed/klein_nishina.py` | 33 | `return 2.0 * (1.0 + k) / (1.0 + 2.0 * k) - math.log1p(2.0 * k) / k` | returns arithmetic on a bare float |
-| R1 | `engine/tier17b_qed/klein_nishina.py` | 43 | `second = math.log1p(2.0 * k) / (2.0 * k) - (1.0 + 3.0 * k) / ((1.0 + 2.0 * k) ** 2)` | math.log1p returns a bare float |
-| R1 | `engine/tier17b_qed/klein_nishina.py` | 44 | `return 2 * math.pi * (first + second)` | returns arithmetic on a bare float |
-| R5 | `engine/tier17b_qed/klein_nishina.py` | 47 | `def klein_nishina_cross_section(photon_energy_mev):` | klein_nishina_cross_section (cross): the operation is defined in 8 modules: engine/tier11c_fields_that_move/field_momentum.py, engine/tier11c_fields_that_move/retarded.py, engine/tier11d_optics/scattering.py, engine/tier17b_qed/klein_nishina.py, simulation/bodies_in_space.py, simulation/charge_drawing.py, simulation/predictions.py, simulation/presets/tier1_handedness.py |
-| R5 | `engine/tier17b_qed/klein_nishina.py` | 52 | `def thomson_cross_section():` | thomson_cross_section (cross): the operation is defined in 8 modules: engine/tier11c_fields_that_move/field_momentum.py, engine/tier11c_fields_that_move/retarded.py, engine/tier11d_optics/scattering.py, engine/tier17b_qed/klein_nishina.py, simulation/bodies_in_space.py, simulation/charge_drawing.py, simulation/predictions.py, simulation/presets/tier1_handedness.py |
+| R3 | `physics/fields/qed/anomaly.py` | 20 | `_A3 = 1.181241456` | 1.181241456 has 10 significant digits: a figure, to be a dataset record with its source |
+| R1 | `physics/fields/qed/anomaly.py` | 31 | `return 2.5 * total, 2.5 * first_omitted` | returns arithmetic on a bare float |
+| R1 | `physics/fields/qed/anomaly.py` | 37 | `return 197 / 144 + math.pi**2 / 12 - (math.pi**2 / 2) * math.log(2) + 0.75 * z3` | math.log returns a bare float |
+| R1 | `physics/fields/qed/anomaly.py` | 37 | `return 197 / 144 + math.pi**2 / 12 - (math.pi**2 / 2) * math.log(2) + 0.75 * z3` | returns arithmetic on a bare float |
+| R3 | `physics/fields/qed/anomaly.py` | 37 | `return 197 / 144 + math.pi**2 / 12 - (math.pi**2 / 2) * math.log(2) + 0.75 * z3` | 144 has 3 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/fields/qed/anomaly.py` | 37 | `return 197 / 144 + math.pi**2 / 12 - (math.pi**2 / 2) * math.log(2) + 0.75 * z3` | 197 has 3 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/fields/qed/constants.py` | 8 | `ALPHA_INVERSE = 137.035999177` | 137.035999177 has 12 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/fields/qed/constants.py` | 9 | `ALPHA_INVERSE_UNCERTAINTY = 0.000000021` | 0.000000021 has 2 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/fields/qed/constants.py` | 13 | `HBAR_C_MEV_FM = 197.3269804` | 197.3269804 has 10 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/fields/qed/constants.py` | 14 | `ELECTRON_REST_ENERGY_MEV = 0.51099895069` | 0.51099895069 has 11 significant digits: a figure, to be a dataset record with its source |
+| R2 | `physics/fields/qed/klein_nishina.py` | 30 | `if abs(term) < 1e-18:` | the tolerance 1e-18 names no derivation on its line |
+| R1 | `physics/fields/qed/klein_nishina.py` | 32 | `return total` | returns total, a name bound to a bare float |
+| R1 | `physics/fields/qed/klein_nishina.py` | 33 | `return 2.0 * (1.0 + k) / (1.0 + 2.0 * k) - math.log1p(2.0 * k) / k` | math.log1p returns a bare float |
+| R1 | `physics/fields/qed/klein_nishina.py` | 33 | `return 2.0 * (1.0 + k) / (1.0 + 2.0 * k) - math.log1p(2.0 * k) / k` | returns arithmetic on a bare float |
+| R1 | `physics/fields/qed/klein_nishina.py` | 43 | `second = math.log1p(2.0 * k) / (2.0 * k) - (1.0 + 3.0 * k) / ((1.0 + 2.0 * k) ** 2)` | math.log1p returns a bare float |
+| R1 | `physics/fields/qed/klein_nishina.py` | 44 | `return 2 * math.pi * (first + second)` | returns arithmetic on a bare float |
+| R5 | `physics/fields/qed/klein_nishina.py` | 47 | `def klein_nishina_cross_section(photon_energy_mev):` | klein_nishina_cross_section (cross): the operation is defined in 8 modules: physics/electromagnetism/fields_that_move/field_momentum.py, physics/electromagnetism/fields_that_move/retarded.py, physics/electromagnetism/optics/scattering.py, physics/fields/qed/klein_nishina.py, simulation/bodies_in_space.py, simulation/charge_drawing.py, simulation/predictions.py, simulation/presets/tier1_handedness.py |
+| R5 | `physics/fields/qed/klein_nishina.py` | 52 | `def thomson_cross_section():` | thomson_cross_section (cross): the operation is defined in 8 modules: physics/electromagnetism/fields_that_move/field_momentum.py, physics/electromagnetism/fields_that_move/retarded.py, physics/electromagnetism/optics/scattering.py, physics/fields/qed/klein_nishina.py, simulation/bodies_in_space.py, simulation/charge_drawing.py, simulation/predictions.py, simulation/presets/tier1_handedness.py |
 
 ## For the gate
 
@@ -54,7 +54,7 @@ Point 3 of item 110 asks three things of a tier whose code the gate reads. Each 
 ### (a) Figures computed in floats and not labelled an estimate
 
 Presets and explainers: Tier 17b's figures are in its lesson `docs/tier_notes/tier17b.md` and in the module
-`engine/tier17b_qed/`; the only Tier 17b preset in `simulation/presets/` is none (a search finds the anomaly only in
+`physics/fields/qed/`; the only Tier 17b preset in `simulation/presets/` is none (a search finds the anomaly only in
 `simulation/presets/tier2.py` and `simulation/neptune.py`, which use it as a value). Figures in the lesson, each a float
 with no uncertainty stated on its line unless noted:
 
@@ -72,7 +72,7 @@ with no uncertainty stated on its line unless noted:
   computed with an error bound.
 - `docs/tier_notes/tier17b.md:75` to `:79`: the Klein–Nishina cross section in floats; the tests "check to 0.2 per cent at
   k = 1e4"; the B(k) sum below k = 0.25 is "its own" series, with no error bound on the line.
-- Engine: `engine/tier17b_qed/constants.py:8` to `:14`: `ALPHA_INVERSE = 137.035999177` and its uncertainty as floats, with
+- Engine: `physics/fields/qed/constants.py:8` to `:14`: `ALPHA_INVERSE = 137.035999177` and its uncertainty as floats, with
   the propagated uncertainty of alpha written in the comment at `:11`; `ELECTRON_REST_ENERGY_MEV = 0.51099895069` a float
   in MeV (the record's digits).
 
@@ -92,7 +92,7 @@ Historical figures in the lesson and the code, with the record they should be in
   same paper).
 - `docs/tier_notes/tier17b.md:70`: Klein and Nishina (Z. Phys. 52, 853, 1929), the cross section.
 - The electron's anomaly a_e (Fan et al. 2023, PRL 130, 071801) is a record in `simulation/datasets/electron_anomaly.py`,
-  and Tier 16b's `engine/tier16b_fine_structure/constants.py:33` holds CODATA 2018's 1.15965218128e-3 for the same
+  and Tier 16b's `physics/quantum/fine_structure/constants.py:33` holds CODATA 2018's 1.15965218128e-3 for the same
   quantity: two editions across tiers, both written in code.
 - The coefficients A2 to A5 and the hadronic and weak terms are not dataset records: they appear only in
   `docs/tier_notes/tier17b.md` and the engine's constants, with their sources in the notes' bibliography (lines 87 to 96).
@@ -103,7 +103,7 @@ Checked, none failing: the anomaly term as a dimensionless series in α/π (`doc
 Klein–Nishina cross section σ/r_e² = 2π[...] (`:72`), a ratio of areas over r_e², dimensionless; the Thomson limit
 σ_T = 8πr_e²/3 (`:77`), an area; the one-loop α/2π (`:46`), dimensionless; the gap in σ (`:43`), dimensionless.
 
-Engine: `engine/tier17b_qed/constants.py:13` is `HBAR_C_MEV_FM = 197.3269804`, in MeV fm, consistent with its name; the
+Engine: `physics/fields/qed/constants.py:13` is `HBAR_C_MEV_FM = 197.3269804`, in MeV fm, consistent with its name; the
 electron rest energy `:14` in MeV. The unit of α's uncertainty (`:9`, a count on the last digit) is dimensionless. No
 mismatch found by a check of each line's units.
 

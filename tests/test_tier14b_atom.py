@@ -15,8 +15,8 @@ docs/tier_notes/tier14b.md.
 
 import pytest
 
-from engine.tier14b_atom.constants import HARTREE_EV
-from engine.tier14b_atom.radial import H, R_MAX, eigenvalue, expectation_radius, nodes, outward
+from physics.quantum.atom.constants import HARTREE_EV
+from physics.quantum.atom.radial import H, R_MAX, eigenvalue, expectation_radius, nodes, outward
 
 
 def exact_energy(n):

@@ -1,12 +1,12 @@
 """Tier 15c: the preset SHAPIRO_DELAY_CASSINI (simulation/presets/tier15c.py), in the pattern of SUN_BENDS_LIGHT.
 
 The Scene holds the Sun and the ray; its evidence sets the metric's γ − 1 = 0 beside Cassini's measured value,
-and the run's numbers (engine/tier15c_light/shapiro.py) are the explainer's.
+and the run's numbers (physics/relativity/general/shapiro.py) are the explainer's.
 """
 
 import math
 
-from engine.tier15c_light import shapiro
+from physics.relativity.general import shapiro
 from simulation import presets
 from simulation.datasets.shapiro_delay import CASSINI_GAMMA, SHAPIRO_DELAY_DATA
 

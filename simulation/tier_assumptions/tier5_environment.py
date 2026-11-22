@@ -3,7 +3,7 @@
 Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
 """
 
-from engine.tier0_kinematics_scalar.assumptions import Assumption
+from physics.assumptions.tier0 import Assumption
 
 _SCENE = "simulation.scene.Scene"
 _ENV = "tests/test_simulation_environment.py::"
@@ -130,9 +130,9 @@ ASSUMPTIONS = (
         "of its speed. That bound is named beside every run on a still planet and kept out of "
         "the ranges, which are the model's.",
         [
-            "engine.tier5_gravitation.fields.PlanetField",
-            "engine.tier5_gravitation.fields.PlanetField.potential_at",
-            "engine.tier5_gravitation.fields.PlanetField.field_at",
+            "physics.gravitation.fields.PlanetField",
+            "physics.gravitation.fields.PlanetField.potential_at",
+            "physics.gravitation.fields.PlanetField.field_at",
             f"{_SCENE}.set_planet",
             f"{_SCENE}.field_potential",
             f"{_SCENE}._g_on",
@@ -160,7 +160,7 @@ ASSUMPTIONS = (
         "ranges widened by the variation within the step. A moment where the error cannot be "
         "turned into a time, at a turning point, is undetermined.",
         [
-            "engine.tier5_gravitation.fields.PlanetField.variation",
+            "physics.gravitation.fields.PlanetField.variation",
             f"{_SCENE}._bound_planet_model",
             f"{_SCENE}._root_widened",
             f"{_SCENE}._calculated",

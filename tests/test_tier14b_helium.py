@@ -15,8 +15,8 @@ import math
 
 import pytest
 
-from engine.tier14b_atom import helium
-from engine.tier14b_atom.constants import HARTREE_EV
+from physics.quantum.atom import helium
+from physics.quantum.atom.constants import HARTREE_EV
 from simulation.datasets.helium import IE1_EV, IE1_SIGMA_EV, IE2_EV, IE2_SIGMA_EV
 
 

@@ -9,7 +9,7 @@ n = 3 polytrope's centre gives, which falls short of the Sun's.
 
 import pytest
 
-from engine.tier14e_nuclei import solar
+from physics.quantum.nuclei import solar
 
 
 def test_the_gamow_peak_of_the_pp_reaction_at_the_standard_centre_is_near_six_kev():

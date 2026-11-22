@@ -13,7 +13,7 @@ planet's pull holds the pull at every place the step passes.
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -22,11 +22,11 @@ from engine.tier0_kinematics_scalar.quantity import (
     agrees,
     decimal,
 )
-from engine.tier1_vectors.vector import Vector2
-from engine.tier1_vectors.vector import agrees as vectors_agree
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier6_rotation import shapes
-from engine.tier6_rotation.units import RADIAN_PER_SECOND
+from mathematics.vector import Vector2
+from mathematics.vector import agrees as vectors_agree
+from mathematics.units_dynamics import KILOGRAM
+from physics.rotation import shapes
+from mathematics.units_rotation import RADIAN_PER_SECOND
 from registry_checks import missing_tests, numbered, uncited_enforcers
 from simulation import contacts, readings
 from simulation.assumptions import TIER7_ASSUMPTIONS

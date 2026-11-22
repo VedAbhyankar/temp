@@ -4,7 +4,7 @@ ring that returns, Szilard's engine booked turn by turn, Perrin's counts of atom
 SI's, the dispute over reversibility as an argument map, and the chronology.
 
 Each function returns one SVG element as text, for {{svg:ch22.NAME}}. Every count, run and
-verdict is the engine's (engine/tier12_thermodynamics: gas.HardDiscGas and its reverse,
+verdict is the engine's (physics/thermodynamics: gas.HardDiscGas and its reverse,
 counting; simulation: the presets TWO_EINSTEIN_SOLIDS, FLUCTUATIONS_SHRINK,
 KAC_RING_BACKWARDS, SZILARD_ENGINE, SZILARD_IN_A_HURRY, DEMON_WHO_NEVER_FORGETS and
 PERRINS_RINGS, read through simulation.system_readings), worked as the book is built.
@@ -27,11 +27,11 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier0_kinematics_scalar.quantity import METRE, decimal
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier12_thermodynamics import counting
-from engine.tier12_thermodynamics.units import AVOGADRO, KELVIN
+from mathematics.quantity import METRE, decimal
+from mathematics.vector import Vector
+from mathematics.units_dynamics import KILOGRAM
+from physics.thermodynamics import counting
+from physics.thermodynamics.units import AVOGADRO, KELVIN
 from simulation import presets, system_readings
 from simulation.datasets.brownian import SERIES_1916
 

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from engine.tier17c_lattice import phi4_analysis
+from physics.fields.monte_carlo import phi4_analysis
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT / "simulation" / "presets" / "runs" / "PHI4_CRITICAL_COUPLING.json"

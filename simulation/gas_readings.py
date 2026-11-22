@@ -10,13 +10,14 @@ momentum delivered".
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import Quantity
-from engine.tier12_thermodynamics import diagnostics, distributions, fluctuations, montecarlo
-from engine.tier12_thermodynamics import statistics
-from engine.tier12_thermodynamics import equations_of_state as states
-from engine.tier11a_charge.units import SPEED_OF_LIGHT
-from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
-from engine.tier13a_continuum import blast as strong_blast
+from mathematics.quantity import Quantity
+from physics.thermodynamics import diagnostics, distributions, fluctuations
+from mathematics import montecarlo
+from mathematics import statistics
+from physics.thermodynamics import equations_of_state as states
+from physics.electromagnetism.charge.units import SPEED_OF_LIGHT
+from physics.thermodynamics.units import BOLTZMANN, KELVIN
+from physics.continuum import blast as strong_blast
 from simulation import piston_readings
 
 

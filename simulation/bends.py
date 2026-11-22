@@ -6,11 +6,11 @@ Tier 7's bends are registered in simulation/contacts.py, beside the contacts the
 contract: docs/UNIVERSES.md.
 """
 
-from engine.tier1_vectors.metric import METRICS
-from engine.tier2_dynamics import closed_form
-from engine.tier4_momentum import collisions, descartes
-from engine.tier5_gravitation import fields
-from engine.tier7_collision import outline
+from mathematics.metric import METRICS
+from physics.dynamics import closed_form
+from physics.momentum import collisions, descartes
+from physics.gravitation import fields
+from physics.collision import outline
 from simulation import interactions, universe
 
 # --- Tier 1: the metric of space (A1.3, A5.14) ---------------------------------------------

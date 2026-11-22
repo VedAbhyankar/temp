@@ -80,7 +80,7 @@ $$
 The assumptions this brings, A15d.1: weak field (G M / (a c²) ≈ 2 × 10⁻⁶ for this pair, below the engine's
 0.1 limit), slow motion $(v/c \approx 10^{-3})$, point masses, bound orbit (0 ≤ e < 1), and the average over one orbit.
 The waveform, the spin's contribution and the tidal terms are outside it. The engine refuses e outside
-[0, 1) and compactness above 0.1 (`engine/tier15d_waves/inspiral.py`).
+[0, 1) and compactness above 0.1 (`physics/relativity/general/inspiral.py`).
 
 ## The agreement
 
@@ -135,7 +135,7 @@ The preset HULSE_TAYLOR_DECAY runs the orbit and sets the prediction beside the 
 
 ## The chirp: the leading-order sweep of a circular inspiral
 
-The sweep is the quadrupole formula applied to a circular orbit, integrated in time. Engine: `engine/tier15d_waves/chirp.py`.
+The sweep is the quadrupole formula applied to a circular orbit, integrated in time. Engine: `physics/relativity/general/chirp.py`.
 
 ### Derivation
 
@@ -229,7 +229,7 @@ x = gamma[1 + (-1 + nu/3) gamma]; together E = -(mu c^2 x/2)[1 - (3/4 + nu/12) x
 df/dt = leading x [1 - (743/336 + 11 nu/4) x + 4 pi x^(3/2)]. The exact-fraction check is in
 tests/test_tier15d_waveform.py. The sign of the 1PN term is minus, the tail plus.
 
-The code is engine/tier15d_waves/waveform.py. The limits follow A15d.3's criterion on the time to coalescence: each
+The code is physics/relativity/general/waveform.py. The limits follow A15d.3's criterion on the time to coalescence: each
 omitted term at most 10 % of the kept terms. The leading order holds to x = 0.0259 (3.8 Hz for GW150914's total mass).
 The 1PN order holds to its tail's 10 % limit, 5.09 Hz for GW150914. The 1.5PN order's 10 % limit needs its omitted 2PN
 term, which the code does not hold; it is refused from 6.43 Hz, where the tail's size in τ reaches the 1PN term's and the

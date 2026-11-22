@@ -2,22 +2,17 @@
 
 The build function places the Sun and Mercury at perihelion with Newton's velocity, using the Scene's
 public calls only: the Newtonian twin of the run. The evidence function computes the advance per
-century from the Schwarzschild orbit (engine/tier15b_geodesics) and sets it beside Clemence's residual
+century from the Schwarzschild orbit (physics/relativity/general) and sets it beside Clemence's residual
 (simulation/datasets/mercury_perihelion.py).
 """
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    Quantity,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier5_gravitation.units import GM as GM_DIMENSION
-from engine.tier5_gravitation.units import SUN_GM
-from engine.tier15b_geodesics import orbit, perihelion
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, Quantity
+from mathematics.vector import Vector2
+from physics.gravitation.units import GM as GM_DIMENSION
+from physics.gravitation.units import SUN_GM
+from physics.relativity.general import orbit, perihelion
 from simulation.datasets.mercury_perihelion import MERCURY_PERIHELION
 from simulation.datasets.third_law import gm_planet
 from simulation.presets.preset import Preset
@@ -109,7 +104,7 @@ def black_hole_orbits(scene):
     """A test particle at periapsis, 4 r_s from a 10 solar-mass black hole, with Newton's speed.
 
     The Scene integrates Newton's law: the black hole's pull alone, with its GM. The Schwarzschild
-    precession of the same orbit comes from the engine's run (engine/tier15b_geodesics), in the explainer."""
+    precession of the same orbit comes from the engine's run (physics/relativity/general), in the explainer."""
     speed = math.sqrt(BLACK_HOLE_GM * (1.0 + BH_ECCENTRICITY) / (BH_SEMI_MAJOR_AXIS * (1.0 - BH_ECCENTRICITY)))
     scene.set_axes(2)
     scene.add_body("Black hole", Vector2(ZERO, ZERO), Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),

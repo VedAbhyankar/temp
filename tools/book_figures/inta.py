@@ -3,7 +3,7 @@ aligned bit by bit, TwoSum's error beside the sum it belongs to, a range through
 operations, the spacing of the binary64 numbers, and three ways to sum.
 
 Every bit and number drawn is computed here from Python's binary64 floats, checked in exact
-fractions, or from the engine's Quantity (engine/tier0_kinematics_scalar/quantity.py).
+fractions, or from the engine's Quantity (mathematics/quantity.py).
 Each function returns one SVG element as text, for {{svg:inta.NAME}}.
 """
 
@@ -24,7 +24,7 @@ from book_figures.ch0_marks import (
     text,
     title,
 )
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
+from mathematics.quantity import DIMENSIONLESS, decimal
 
 CELL = 9.0  # the width of one bit's column, in pixels
 
@@ -347,6 +347,6 @@ def summation():
 
 def three_sevenths():
     """3 ÷ 7 as quantities of exact operands: the quotient's range, its ends moved one step out."""
-    from engine.tier0_kinematics_scalar.quantity import Quantity
+    from mathematics.quantity import Quantity
 
     return Quantity(3.0) / Quantity(7.0)

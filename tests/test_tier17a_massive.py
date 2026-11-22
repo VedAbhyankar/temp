@@ -1,5 +1,5 @@
 """Tier 17a, slice 24: the massive field on a chain with Dirichlet or periodic ends, its regulated Casimir energy, its
-continuum limit, and the proximity-force sphere (engine/tier17a_fields/massive.py and sphere_plate.py; A17a.2 to A17a.5).
+continuum limit, and the proximity-force sphere (physics/fields/massive.py and sphere_plate.py; A17a.2 to A17a.5).
 
 The trigger scenarios are in tests/test_tier17a_massive_and_plates.py. These check the regulated lattice sum against
 the continuum, the tail, the refusals, the dispersion bound and the sphere's force.
@@ -9,11 +9,11 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, Quantity
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier9_oscillation.units import LIGHT
-from engine.tier17a_fields import casimir, massive, sphere_plate
-from engine.tier17a_fields.units import HBAR
+from mathematics.quantity import METRE, Quantity
+from mathematics.units_dynamics import KILOGRAM
+from mathematics.units_oscillation import LIGHT
+from physics.fields import casimir, massive, sphere_plate
+from physics.fields.units import HBAR
 
 
 def _mass(mu):

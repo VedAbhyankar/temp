@@ -11,7 +11,7 @@ distances themselves enter as statements. Figures are copied as printed.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
 from simulation.data import Dataset, Measurement, Source, scatter_estimated, stated
 
 FOLIO_107V = Source(

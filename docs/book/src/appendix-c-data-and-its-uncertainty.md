@@ -63,7 +63,7 @@ u² = (1/(2a)) ∫_{−a}^{a} x² dx = a²/3,  so  u = a/√3.  {#eq:rectangular
 The engine's `kind="maximum"` divides by √3. The GUM's example is a handbook's coefficient of thermal expansion of copper, 16.52 × 10⁻⁶ °C⁻¹, whose error "should not exceed 0.40 × 10⁻⁶ °C⁻¹"; equation {{num:eq:rectangular}} gives u = 0.23 × 10⁻⁶ °C⁻¹.[@jcgm2008gum, 4.3.7] Both conversions, worked by the engine on the GUM's examples (the machinist's length of 10.11 mm with a probable error of 0.04 mm, from 4.3.5; the dimension of the coefficient is left out, as `measured` takes the figures as they are printed):
 
 {{session}}
->>> from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE
+>>> from mathematics.quantity import DIMENSIONLESS, METRE
 >>> from simulation.data import Source, measured
 >>> gum = Source("JCGM 100:2008", where="4.3.5 and 4.3.7, the examples")
 >>> measured("a machined length", "0.01011", "0.00004", METRE, gum, kind="probable").sigma

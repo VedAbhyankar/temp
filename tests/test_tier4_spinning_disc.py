@@ -10,16 +10,11 @@ failure, the lasting record of what Tier 4 cannot do. Rotation is Tier 6's.
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    agrees,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.particle import Particle
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier4_momentum import collisions
+from mathematics.quantity import METRE, METRE_PER_SECOND, agrees, decimal
+from mathematics.vector import Vector2
+from physics.dynamics.particle import Particle
+from mathematics.units_dynamics import KILOGRAM
+from physics.momentum import collisions
 
 
 @pytest.mark.xfail(

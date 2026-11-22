@@ -7,10 +7,10 @@ cross products, or a measured length or angle, reads the same in either handedne
 Derivation: docs/tier_notes/tier1.md, "Handedness" (re-opening 12).
 """
 
-from engine.tier0_kinematics_scalar.quantity import Quantity
-from engine.tier1_vectors import handedness as chirality
-from engine.tier1_vectors import helix
-from engine.tier1_vectors.vector import Vector3
+from mathematics.quantity import Quantity
+from mathematics import handedness as chirality
+from physics.kinematics import helix
+from mathematics.vector import Vector3
 
 NAMES = {chirality.RIGHT: "right", chirality.LEFT: "left"}
 # x̂, ŷ and ẑ, the scene's axes (A1.10): the frame whose handedness is read

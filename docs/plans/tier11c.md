@@ -1,8 +1,8 @@
 # Plan: Tier 11c, fields that move, and the end of instantaneous action
 
-Part of `docs/plans/archive/tier11.md`, the index of Tier 11's four sub-tiers. Package `engine/tier11c_fields_that_move/`.
+Part of `docs/plans/archive/tier11.md`, the index of Tier 11's four sub-tiers. Package `physics/electromagnetism/fields_that_move/`.
 Written on 2026-10-06 from the 11c section of the draft, in the form of the finished Tier 8 plan, against 11a's and
-11b's plans, Tier 5's environment (`engine/tier5_gravitation/fields.py`), Tier 9's chain and string
+11b's plans, Tier 5's environment (`physics/gravitation/fields.py`), Tier 9's chain and string
 (`docs/plans/tier9.md`), the overview's sections 4 and 7, and the gravitational thread of
 `docs/plans/beyond_tier_13.md` (on branch `claude/gallant-bardeen-orf5fm`). Assumption ids A11.33 to A11.53; data ids
 D11c.n.
@@ -395,7 +395,7 @@ bounded by the other charge's field's largest size there times k q times 4π ε 
 
 ## Engine additions
 
-`engine/tier11c_fields_that_move/`, the `math` module alone; its names may use 11c's words (`retarded`, `yee`,
+`physics/electromagnetism/fields_that_move/`, the `math` module alone; its names may use 11c's words (`retarded`, `yee`,
 `poynting`, `radiat…`) and avoid 11d's. Two engine agents share it: the grid (E1) and the retarded fields with the
 look-back (E2).
 
@@ -454,7 +454,7 @@ relativity and gravitational waves (beyond Tier 13).
 
 ## Assumptions to register
 
-Engine (`engine/tier11c_fields_that_move/assumptions.py`):
+Engine (`physics/assumptions/tier11c.py`):
 
 | Id | Statement, one line | Enforced at | Relaxes or re-opens |
 |---|---|---|---|

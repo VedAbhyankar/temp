@@ -15,10 +15,11 @@ from decimal import Decimal, getcontext
 import pytest
 from registry_checks import missing_tests, numbered, uncited_enforcers
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
-from engine.tier12_thermodynamics import exponential as ex
-from engine.tier12_thermodynamics import ising, ising_exact, montecarlo
-from engine.tier12_thermodynamics.statistical_assumptions import ASSUMPTIONS
+from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
+from mathematics import exponential as ex
+from physics.thermodynamics import ising, ising_exact
+from mathematics import montecarlo
+from physics.assumptions.tier12_statistical import ASSUMPTIONS
 from simulation import system_readings
 from simulation.scene import Scene
 from simulation.statistical_assumptions import TIER12_STATISTICAL_ASSUMPTIONS

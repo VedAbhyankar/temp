@@ -3,7 +3,7 @@ clock whose mirrors lie along its motion, contracted, ticks with one across (A13
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -11,9 +11,9 @@ from engine.tier0_kinematics_scalar.quantity import (
     IndeterminateError,
     decimal,
 )
-from engine.tier1_vectors.vector import Vector2
-from engine.tier13b_relativity.light_clock import LightClock
-from engine.tier13b_relativity.spacetime import C
+from mathematics.vector import Vector2
+from physics.relativity.special.light_clock import LightClock
+from mathematics.spacetime import C
 from simulation import presets, readings
 
 ORIGIN = Vector2(0.0 * METRE, 0.0 * METRE)

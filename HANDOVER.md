@@ -22,16 +22,17 @@ scope.
 A physics engine built from scratch in Python, one tier at a time. Each tier is forced by a scenario the tier before
 could not handle, starts with a failing test, and ends when its scenarios pass. There are three layers:
 
-- `engine/`: the physics, standard library only (`math`), one package per tier. On `main`: `tier0_kinematics_scalar`
-  to `tier13b_relativity` (Tiers 0 to 12, 13a and 13b), and beyond the specification `tier14a_waves_of_matter` to
-  `tier14e_nuclei`, `tier15a_clocks_in_gravity` to `tier15d_waves`, `tier16a_relativistic`, `tier16b_fine_structure`,
-  `tier17a_fields` to `tier17d_standard_model`, `tier18a_cosmology` and `tier19_stars`, merged on 2026-10-16 and 17
-  (section 4). A tier never imports a later tier.
+- `mathematics/` and `physics/`: the engines, standard library only (`math`), since Phase R stage 1 (2026-11-15;
+  `docs/plans/architecture.md` section 11). `mathematics/` holds what is true of numbers, vectors and functions
+  (`quantity.py`, `vector.py`, the series and the enclosures); `physics/` the laws by subject (`kinematics/`,
+  `gravitation/`, `electromagnetism/charge/`, `quantum/atom/`, ...), with the assumptions registries in
+  `physics/assumptions/` and the tiers' order in `physics/tiers.py`. Every module declares `TIER`, the tier that
+  introduced it (Tiers 0 to 19), and imports modules of its own tier or earlier ones alone.
 - `simulation/`: the `Scene` (bodies on one clock, the calculator that checks every step, watches and events, the
   environment's fields, the laws checked), `readings` (everything the sandbox shows, as plain data), the presets
   with their explainers, and the assumption registries.
 - `viz/`: the PySide6 sandbox (`python -m viz`) and the lessons app (`python -m viz.lessons`). It draws what
-  `simulation.readings` gives it and computes no physics; it imports nothing from `engine/` (a rule the architecture test checks).
+  `simulation.readings` gives it and computes no physics; it imports nothing from `mathematics/` or `physics/` (a rule the architecture test checks).
 
 Every number is a `Quantity`: a binary64 midpoint with a radius that provably holds the exact value, every rounding
 counted, and a dimension checked on every operation. Every numerical method declares its truncation. A body's
@@ -54,6 +55,7 @@ every tier of that scope, and the rigour sweep (`docs/plans/rigor_sweep.md`) is 
 | `HANDOVER.md` | This file. |
 | `README.md` | What the project is, how to run it, each tier's status. |
 | `Physics Engine From Scratch — Tiered Build Specification.md` | The spec: every tier's scope, math, forbidden items, acceptance scenarios, literature. |
+| `mathematics/`, `physics/`, `simulation/` | The engines (Phase R stage 1, 2026-11-15; `docs/plans/architecture.md`, "The layout as built"): `mathematics/` holds what is true of numbers, vectors and functions; `physics/` the laws by subject, one package per tier or group of tiers, each module declaring `TIER`; `physics/assumptions/` one registry module per tier; `physics/tiers.py` the tiers' order; `simulation/world.py` the World. `engine/` is gone. `python tools/split_layout.py` rewrites a branch cut before the move (it moves nothing twice); `tools/split_layout.py --table` lists every old path with its new one. |
 | `docs/tier_notes/tierN.md` | Each tier's lesson (on main for every tier from 0 to 13b but 11b; on each branch for 14a to 19): scope, mathematics with derivations, physics, simulation, every scenario and its preset, assumptions, measured results, what was left out, departures from the spec, the trigger to leave, literature, re-openings. |
 | `docs/walkthrough/tierN.md` | Each tier walked through in the sandbox, moment by moment, quoting what the sandbox prints. |
 | `docs/book/` | The book: each tier's notes built into a chapter (`tools/build_book.py`), with numbered equations in MathML, figures drawn from the engine (`tools/book_figures/tierN.py`), applets on the port of the arithmetic (`docs/book/applets/tierN.js`) and a card for every preset. Start at `docs/book/index.html`; `docs/book/README.md` says how to write a chapter. |
@@ -138,7 +140,7 @@ Every tier, as of 2026-10-24: all on `main`, 545 presets. The counts are taken f
 | 17c | lattice Monte Carlo | main | On main (2026-10-17, item 110); the notes and two presets added after the merge (`e852dc31`); the φ⁴ and U(1) slices merged (`build/phase-a-s27`). 7 presets. | Gate audit (`docs/rigor/tier17c_audit.md`); the rest open |
 | 17d | the standard model as calculators | main | On main (2026-10-17, item 110), gate-reviewed by lane B; 17d.2 merged 2026-10-19. 6 presets. | Gate audit (`docs/rigor/tier17d_audit.md`); the octet's model error (17d.3, section 8) and the rest open |
 | 18a | cosmology | main | On main (2026-10-17, item 110), gate-reviewed by lane B. 7 presets. | Gate audit (`docs/rigor/tier18a_audit.md`); the age from the right column; the rest open |
-| 18b | the first minutes | main | On main (merged 2026-10-19, item 130; `engine/tier18b_nucleosynthesis`, slice 8). Its lesson is `docs/tier_notes/tier18b.md`. 0 presets. | No row in section 7 yet |
+| 18b | the first minutes | main | On main (merged 2026-10-19, item 130; `physics/cosmology/nucleosynthesis`, slice 8). Its lesson is `docs/tier_notes/tier18b.md`. 0 presets. | No row in section 7 yet |
 | 18c | recombination | main | On main (merged 2026-10-19, item 130; slice 9). 2 presets. | No row in section 7 yet |
 | 18d | the growth of structure | main | On main (slice 15, `build/phase-a-s15`). 2 presets (the growth base, the Jeans decoupling). | No row in section 7 yet |
 | 19 | stars | main | On main (2026-10-17, item 110), gate-reviewed by lane B. 3 presets. | Gate audit (`docs/rigor/tier19_audit.md`); the records and labels at the merge; the rest open |
@@ -283,7 +285,7 @@ are in `logs/night_20261025_135246/durations.json`, to replace `tools/test_durat
 
 Standing facts about the code:
 
-- Registries split per tier (2026-10-16, `infra/registry-split`, owner item 111): each tier's assumptions are its own module (`engine/tier<N>.../assumptions.py`, `simulation/tier_assumptions/tier<N>.py`), found by `simulation/registry.py`; datasets are found by module. A new tier adds its own files only.
+- Registries split per tier (2026-10-16, `infra/registry-split`, owner item 111): each tier's assumptions are its own module (`physics/assumptions/tier<N>.py` since Phase R stage 1, `simulation/tier_assumptions/tier<N>.py`), found by `simulation/registry.py`; datasets are found by module. A new tier adds its own files only.
 
 Runs are cached by code hash (`simulation/run_cache.py`, `.cache/runs/`, `RUN_CACHE=0` to turn off, `RUN_CACHE=verify` to compare bit for bit); `tests/test_simulation_presets.py` and `tools/run_preset.py` read through it.
 
@@ -292,7 +294,7 @@ Read first, in order: the banner at the top of this file; `docs/plans/rigor_swee
 The work that stands, in the order it is to be taken up. Done items are cut from this list; each was checked against the history of `main` and the files named.
 
 1. The sunset (owner note 126, `docs/plans/owner_notes_2026-10-11.md`). Its steps: (a) tag `main`'s tip as `archive/main-full-history`, a tag never deleted (the tag does not exist yet); (b) squash `main` into one root commit holding its tree. That rewrites `main`, so it goes to `main` only with the owner's explicit go, after the review queues drain; (c) build `history/tiered` from the archive, one or a few commits per tier in tier order, each tier's capability, assumptions, presets and notes together, with no Co-Authored-By line in any message; its final tree must equal the squashed `main`'s, checked with `git diff`. Going on past step (b) waits on the owner's approval.
-2. Phase R, stage 1 (`docs/plans/tier15_onward.md`, Phase R; owner note 126): the three engines, on a branch `phase-r`, cut from the squashed `main` after the sunset. Stage 1 comes before stage 4 (the numerical backend; numpy is allowed there).
+2. Phase R, stage 1 (`docs/plans/tier15_onward.md`, Phase R; owner note 126): the three engines, done before the sunset by owner item 135: `phase-r/split` merged on 2026-11-15 (`docs/plans/architecture.md` section 11), checked by `tools/compare_runs.py`, every preset's readings equal bit for bit. Stage 2 (the merges of section 6) is next of this item. Stage 1 came before stage 4 (the numerical backend; numpy is allowed there).
 3. The rigour sweep from behind (`docs/plans/rigor_sweep.md`), on short branches cut from the squashed `main`, each fix sprint on its own branch and merged in tier order. The backlog of section 8 of that file, as it stands:
    - The switch between a plane and space (owner note 128): every preset family switched both ways (A1.14), its readings and views checked, and the 3D view judged against the 2D one.
    - `tests/test_viz_sandbox.py::test_the_ball_drop_built_by_hand_lands_exactly_as_the_presets_does` fails on main as recorded on 2026-10-19 (BALL_DROP now falls along y); not rechecked since.
@@ -309,6 +311,10 @@ The work that stands, in the order it is to be taken up. Done items are cut from
    - Tier 17a: the record `CASIMIR` holds no force points from Lamoreaux 1997; read the paper's figure or table and enter the points with their σ and his ± convention.
 
    Cut as done (checked against `main`): Tier 1's sine of an interval (`1dc6df66`); the Jupiter figures of the Tier 0 thought presets, now read from the planet record (`eb52c1d1`); `tests/test_tier1_families.py` and the Tier 1 families table (`b18cb1ed`); Tier 13a.3's outflow corrector (`186d6968`); VLBI's γ, cited to Shapiro et al. 2004 (`eb52c1d1`, Chapter 27's `3f10ea88`).
+3a. Phase R stage 1's follow-up (review of 2026-11-15): `tools/` imports the engines directly in 53 files (279 import
+   lines, nearly all the guide's and the book's figure scripts); section 2 of `docs/plans/architecture.md` has
+   interfaces read `simulation/` alone. Reroute them when stage 2 moves the figures to `figures/`, which the
+   architecture test holds to `simulation/`; until then `docs/plans/architecture.md` section 11 records the exception.
 4. The book lane (`docs/book/QUEUE.md`, the Opus lane of item 113): next is Chapter 32, waves of matter (G11), after G10 (Chapter 31, `ab35a853`, merged as `f5890473`); G9 (Interlude F) is on `main`. Every task carries the thread from discrete to continuous (`docs/plans/discrete_to_continuous.md`, section 4).
 5. The lab lane (owner note 132; `docs/plans/consolidation.md` section 3a). Its ledger, `docs/lab/FEEDBACK.md`, is on `main` (2026-11-14): 54 notes, 10 met, 32 partly, 12 unmet, with the per-tier table and the largest gaps. Then the presets and their texts reworked tier by tier from Tier 0's first preset, the lab page built by `tools/build_lab.py`.
 6. The advanced simulations (owner note 133; `docs/plans/tier15_onward.md`, Phase B, "Advanced simulations"): wind and weather, air on bodies, water, fire, the solid Earth, soft matter, plasmas, the sky at scale, climate, and life's physics, each judged against the measurement its plan names. Each waits for the restructured engine to reach it.

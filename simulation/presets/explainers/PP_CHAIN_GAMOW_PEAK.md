@@ -21,7 +21,7 @@ Each fusion releases 13.366 MeV before its neutrino, half the chain's net 26.731
 
 ### In the scene
 
-A calculator: a plane of two axes, one step of a second, stopped at one second. One body, a proton, stands at rest at the origin with the mass of a proton; nothing moves. The numbers come from `engine/tier14e_nuclei/solar.py` and appear in the explainer's code.
+A calculator: a plane of two axes, one step of a second, stopped at one second. One body, a proton, stands at rest at the origin with the mass of a proton; nothing moves. The numbers come from `physics/quantum/nuclei/solar.py` and appear in the explainer's code.
 
 ### What it shows
 
@@ -36,7 +36,7 @@ Load [The Sun's luminosity from an n = 3 core](preset:SOLAR_CORE_LUMINOSITY): th
 ### Build it yourself
 
 ```python
-from engine.tier14e_nuclei import solar
+from physics.quantum.nuclei import solar
 
 kt = solar.kt_kev(15.696e6)
 e_g = solar.gamow_energy_kev(1, 1)

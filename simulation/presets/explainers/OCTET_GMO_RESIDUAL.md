@@ -6,7 +6,7 @@ Do the masses of the spin one-half baryon octet obey the Gell-Mann–Okubo relat
 
 ### The calculator's answer
 
-Each multiplet enters as the average of its members, with the σ of the average (`engine/tier17d_standard_model/octet.py`). The PDG 2024 masses give:
+Each multiplet enters as the average of its members, with the σ of the average (`physics/fields/standard_model/octet.py`). The PDG 2024 masses give:
 
 | Multiplet | Mean (MeV) | σ (MeV) |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ Move the strange quark's mass by its σ of 0.8 MeV: the model error moves by abo
 
 ### Build it yourself
 
-`isospin_average(names)` in `engine/tier17d_standard_model/octet.py` gives each multiplet's mean and σ; `gmo_residual()` gives the residual, its σ and its model error. The masses and the quark masses are the records in `MASSES_MEV`, `M_UD_MEV` and `M_S_MEV`.
+`isospin_average(names)` in `physics/fields/standard_model/octet.py` gives each multiplet's mean and σ; `gmo_residual()` gives the residual, its σ and its model error. The masses and the quark masses are the records in `MASSES_MEV`, `M_UD_MEV` and `M_S_MEV`.
 
 ### Sources
 

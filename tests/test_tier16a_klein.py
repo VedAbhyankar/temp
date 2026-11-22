@@ -9,7 +9,7 @@ import math
 
 import pytest
 
-from engine.tier16a_relativistic import klein
+from physics.quantum.relativistic import klein
 
 COARSE = 384  # dx = 0.25
 FINE = 768  # dx = 0.125

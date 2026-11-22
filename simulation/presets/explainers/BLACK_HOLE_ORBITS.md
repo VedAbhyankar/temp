@@ -8,7 +8,7 @@ mark its orbits.
   massive body keeps a circle. Inside it, no circle is stable, and the orbit plunges.
 - The orbit in this preset has its periapsis at 4 r_s = 118 km, outside the ISCO.
 
-The proofs of the two radii are exact (engine/tier15b_geodesics/radii.py). The ISCO is the minimum of
+The proofs of the two radii are exact (physics/relativity/general/radii.py). The ISCO is the minimum of
 λ(x) = x²/(2x − 3), the angular momentum that makes x a circular orbit: its derivative changes sign
 from negative to positive at x = 3, and λ(3) = 3. The photon sphere is the maximum of (1 − 1/x)/x²,
 where its derivative changes sign from positive to negative at x = 3/2.
@@ -31,7 +31,7 @@ The scene integrates Newton's law, so its orbit is the ellipse; the precession i
 A particle released at 2.9 r_s with no radial speed and λ = L²/(c² r_s²) = 2.99, just below the ISCO's 3
 (L = 1.729 c r_s per unit mass, so it moves at first sideways only), has no barrier between it
 and the horizon: V(x) rises everywhere, so the fall is open. Its energy is Ê² = V(2.9) = 0.888, Ê = 0.942.
-In units of r_s/c, the run (engine/tier15b_geodesics/plunge.py, RK4 in σ = cτ/r_s, step 10⁻⁴) gives:
+In units of r_s/c, the run (physics/relativity/general/plunge.py, RK4 in σ = cτ/r_s, step 10⁻⁴) gives:
 
 - To x = 1.1 r_s: proper time 55.025, coordinate time 86.77, 2.33 turns.
 - To x = 1.01 r_s: proper time 55.133, coordinate time 89.39, 2.35 turns.

@@ -8,9 +8,9 @@ import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier1_vectors import vector
-from engine.tier5_gravitation.units import G
+from mathematics import quantity
+from mathematics import vector
+from physics.gravitation.units import G
 from simulation import neptune, predictions, presets, readings
 from simulation.datasets import horizons
 from simulation.presets.tier5_neptune import NEPTUNE_PRESETS

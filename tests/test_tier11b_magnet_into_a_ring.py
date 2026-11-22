@@ -4,19 +4,13 @@ and the current pushes the magnet back (docs/plans/tier11b.md, "The trigger").""
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    agrees,
-)
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier11a_charge.units import AMPERE, AMPERE_METRE_SQUARED, MU0_OVER_4PI, WEBER
-from engine.tier11b_induction import flux
-from engine.tier11b_induction.magnet_and_ring import AxialRun
-from engine.tier11b_induction.ring import Ring, faraday_emf
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, agrees
+from mathematics.vector import Vector
+from mathematics.units_dynamics import KILOGRAM
+from physics.electromagnetism.charge.units import AMPERE, AMPERE_METRE_SQUARED, MU0_OVER_4PI, WEBER
+from physics.electromagnetism.induction import flux
+from physics.electromagnetism.induction.magnet_and_ring import AxialRun
+from physics.electromagnetism.induction.ring import Ring, faraday_emf
 
 
 def m(value):

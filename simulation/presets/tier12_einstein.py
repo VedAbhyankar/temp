@@ -8,16 +8,10 @@ of it. The build function calls the Scene's public methods and nothing else, so 
 explainer can show the very same code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier12_thermodynamics.units import KELVIN
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from mathematics.vector import Vector
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.thermodynamics.units import KELVIN
 from simulation.presets.preset import Preset
 
 ARGON = "6.6335e-26"  # kg: argon's 39.948 u

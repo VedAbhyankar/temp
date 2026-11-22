@@ -172,7 +172,7 @@
 
   // --- Interlude A: what a sum and a product lost ---------------------------------------------
 
-  /** Knuth's TwoSum, as engine/tier0_kinematics_scalar/quantity.py's _two_sum: s + e == a + b. */
+  /** Knuth's TwoSum, as mathematics/quantity.py's _two_sum: s + e == a + b. */
   function twoSum(a, b) {
     const s = a + b;
     const t = s - a;

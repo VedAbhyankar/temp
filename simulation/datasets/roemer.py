@@ -14,7 +14,7 @@ Month of August". It prints no uncertainty, and names no day in August: every co
 these figures is undecided (A0.40). Conventions: docs/guides/data.md.
 """
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, decimal
+from mathematics.quantity import SECOND, decimal
 from simulation.data import Dataset, Measurement, Source
 
 MINUTE = decimal("60", SECOND)

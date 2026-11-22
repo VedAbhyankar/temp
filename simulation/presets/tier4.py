@@ -8,14 +8,9 @@ function calls the Scene's public methods and nothing else, written out in
 full so its explainer can show the very same code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.vector import Vector2, Vector3
+from mathematics.units_dynamics import KILOGRAM, NEWTON
 from simulation.datasets.collisions import COLLISIONS
 from simulation.datasets.robins import ROBINS_DEDUCED_SPEED
 from simulation.presets.evidence import restitution, third_law_evidence

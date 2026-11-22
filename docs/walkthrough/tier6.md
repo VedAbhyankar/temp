@@ -265,7 +265,7 @@ In the explainer's code, remove the Moon from the build: the rate falls to a thi
 
 Drop a spinning box onto another and the outcome depends on where they touch: a blow through the centre moves a box, and a blow at a corner moves and spins it. Tier 6's bodies have shapes, but nothing finds where two shapes touch, and a rigid body with a radius still collides by Tier 4's rule, along the line of centres, without turning. `tests/test_tier6_spinning_boxes.py` records the limit: it asks for the point where the boxes touch and fails, as expected. Contact points and the impulses at them are Tier 7's.
 
-The engine also answers Tier 5's limit, the tumbling asteroid, where the sandbox cannot yet: a dumbbell pulled by a planet is turned toward the line between them, its spin and its orbit keeping their angular momentum together (`tests/test_tier6_rotation.py`, `engine/tier6_rotation/turning.py`).
+The engine also answers Tier 5's limit, the tumbling asteroid, where the sandbox cannot yet: a dumbbell pulled by a planet is turned toward the line between them, its spin and its orbit keeping their angular momentum together (`tests/test_tier6_rotation.py`, `physics/rotation/turning.py`).
 
 The three-axis presets have limits of their own. Their bodies are rigid (A6.14), so Toutatis loses no energy by flexing, and its spin does not settle about its greatest axis. Their centres stay put, and their orbiters run on circles in fixed planes: the Moon's eccentricity, 0.0549, and the turning of its nodes are left out of the libration and the precession. The sandbox does not yet draw any of them (section 11).
 

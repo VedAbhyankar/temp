@@ -3,9 +3,9 @@ the orders of a crystal row by Tier 11d's grating (A14a.5)."""
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, agrees
-from engine.tier14a_waves_of_matter import diffraction
-from engine.tier14a_waves_of_matter.constants import ELECTRON_MASS, PLANCK
+from mathematics.quantity import METRE, Quantity, agrees
+from physics.quantum.waves import diffraction
+from physics.quantum.waves.constants import ELECTRON_MASS, PLANCK
 
 ANGSTROM = 1e-10
 C = 299792458.0

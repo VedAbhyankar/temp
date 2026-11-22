@@ -14,9 +14,9 @@ walkers start from a point, which no grid can hold, so the grid starts from that
 Build calls only the Scene's public methods, the calls the sandbox's controls make.
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
-from engine.tier12_thermodynamics.units import KELVIN, KILOGRAM_PER_CUBIC_METRE, PASCAL_SECOND
-from engine.tier13a_continuum import diffusion
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from physics.thermodynamics.units import KELVIN, KILOGRAM_PER_CUBIC_METRE, PASCAL_SECOND
+from physics.continuum import diffusion
 from simulation.grid_field import SQUARE_METRE_PER_SECOND
 from simulation.presets.preset import Preset
 

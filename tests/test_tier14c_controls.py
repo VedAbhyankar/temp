@@ -6,8 +6,8 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, Quantity, decimal
-from engine.tier1_vectors.vector import Vector3
+from mathematics.quantity import SECOND, Quantity, decimal
+from mathematics.vector import Vector3
 from simulation import system_readings
 from simulation.scene import Scene
 from simulation.spin_beam import analyser_direction, in_plane_direction

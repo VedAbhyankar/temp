@@ -30,7 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STORE = ROOT / ".cache" / "runs"
-PACKAGES = ("engine", "simulation", "viz")  # the repo's source packages (the manifest's scope)
+PACKAGES = ("mathematics", "physics", "simulation", "viz")  # the repo's source packages (the manifest's scope)
 # Data a module may read when it is imported, before any run records its reads (the AME and NUBASE
 # tables, the Trojans list): every file under these directories is in every manifest.
 DATA_DIRS = ("simulation/datasets/files",)

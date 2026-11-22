@@ -27,13 +27,13 @@ import json
 import random
 from pathlib import Path
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, decimal
+from mathematics.quantity import SECOND, decimal
 from simulation import readings
 
 PRESETS = Path(__file__).resolve().parent
 SAVED = PRESETS / "saved"
 ROOT = Path(__file__).resolve().parents[2]
-CODE = ("engine", "simulation")  # the code whose content the hash covers: all that computes
+CODE = ("mathematics", "physics", "simulation")  # the code whose content the hash covers: all that computes
 FRAME_STEPS = 20  # a frame every 20 steps: every 0.1 s at the orbits' 5 ms
 STEP_LIMIT = 2_000_000  # tools/run_preset.py's
 
@@ -54,7 +54,7 @@ class SavedRun:
 
 
 def code_files(preset):
-    """The files whose content the hash covers: every Python file under engine/ and under
+    """The files whose content the hash covers: every Python file under mathematics/, physics/ and under
     simulation/ outside its presets, which compute; and of the presets, the preset's own module,
     preset.py and this one. Another tier's presets build other scenes and are left out, so a
     preset added elsewhere leaves a saved run made by the same code."""

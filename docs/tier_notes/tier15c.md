@@ -17,7 +17,7 @@ d^2v/d\phi^2 + v = \epsilon v^2,
 $$
 
 $\epsilon = 3$GM/($c^2 b$), $v(0) = 0$, $v'(0) = 1$. The ray comes in along $v = \sin \phi$ and leaves at $\phi = \pi + \delta$.
-The engine integrates it with Tier 15b's Runge–Kutta step (`engine/tier15b_geodesics/orbit.rk4_step`,
+The engine integrates it with Tier 15b's Runge–Kutta step (`physics/relativity/general/orbit.rk4_step`,
 with $k = 0$) and places the crossing by the cubic Hermite interpolant of v with the step's end slopes.
 
 Results at $b = R$_sun (IAU 2015 nominal R_sun; GM_sun is Tier 5's `SUN_GM`, $1.32712440041 \times 10^{20}$ $m^3/s^2$, from the
@@ -75,7 +75,7 @@ Schwarzschild's areal radius r,
 c dt/dr = $1/[(1 - r_s/r) \sqrt{1 - b^2(1 - r_s/r)/r^2}]$,   $d\phi$/dr = $(b/r^2)/\sqrt{1 - b^2(1 - r_s/r)/r^2}$,
 
 from the turning point r0 (the root of r$0^3 - b^2 r0 + b^2 r_s = 0$, $r0 \approx b - r_s/2$) out to each endpoint
-(`engine/tier15c_light/shapiro.py`). The root at r0 is removed by $r = r0 + X^2t^2$, which leaves both integrands
+(`physics/relativity/general/shapiro.py`). The root at r0 is removed by $r = r0 + X^2t^2$, which leaves both integrands
 smooth on [0, 1]; Simpson's rule with 4000 intervals, within $2 \times 10^{-11}$ s of 2000 or 8000 intervals on the round
 trip.
 
@@ -148,7 +148,7 @@ four of Cassini'$s \sigma$; against the areal baseline, the constant reads as $\
 
 The preset [SHAPIRO_DELAY_CASSINI](preset:SHAPIRO_DELAY_CASSINI) sets the ray and the Sun in the Scene, and the
 $\gamma$ comparison beside it, with the run's numbers in its explainer; the record is `SHAPIRO_DELAY_CASSINI` in
-`engine/tier15c_light/shapiro.py` (the geometry, the reference value and its $\sigma$). It has no sandbox controls: the
+`physics/relativity/general/shapiro.py` (the geometry, the reference value and its $\sigma$). It has no sandbox controls: the
 deflection preset has none to copy, so the geometry is Cassini's.
 
 ## The thin lens (15c.2)
@@ -185,7 +185,7 @@ The ranges are proven. θ_E rises with GM and D_ls and falls with D_l and D_s, s
 it (`lens.einstein_radius_range`); the images and the magnifications are Quantity arithmetic on θ_E and u. The
 float chain's rounding is widened by 10⁻¹⁴ relative, a labelled margin (the deflection's few operations).
 
-Assumptions (registered as A15c.5 to A15c.7, in `engine/tier15c_light/assumptions.py`).
+Assumptions (registered as A15c.5 to A15c.7, in `physics/assumptions/tier15c.py`).
 - A15c.5, the thin lens and the point mass: the first omitted term is the second-order bending (15π/4)(GM/(c² b))², relative
   (15π/16) GM/(c² b) = 1.44 × 10⁻⁸ at b = D_l θ_E = 3.02 × 10¹¹ m (tested). The extent of a real lens is not bounded here.
 - A15c.6, the Euclidean distances, D_ls = D_s − D_l: the first omitted term is of order H_0 D/c, about 5 × 10⁻⁷ at 2 kpc

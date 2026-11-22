@@ -12,9 +12,9 @@ from fractions import Fraction
 
 import pytest
 
-from engine.tier0_kinematics_scalar import Particle1D
-from engine.tier0_kinematics_scalar import closed_form as calculator_1d
-from engine.tier0_kinematics_scalar.quantity import (
+from physics.kinematics.line_particle import Particle1D
+from physics.kinematics import line_closed_form as calculator_1d
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -27,11 +27,11 @@ from engine.tier0_kinematics_scalar.quantity import (
     nominally_below,
     quoted,
 )
-from engine.tier1_vectors import closed_form
-from engine.tier1_vectors.angles import degrees, polar, sin, spherical
-from engine.tier1_vectors.particle import Particle
-from engine.tier1_vectors.telemetry import TELEMETRY
-from engine.tier1_vectors.vector import AxisCountError, Vector, Vector2, Vector3, agrees
+from physics.kinematics import vector_closed_form as closed_form
+from mathematics.angles import degrees, polar, sin, spherical
+from physics.kinematics.vector_particle import Particle
+from physics.kinematics.telemetry import TELEMETRY
+from mathematics.vector import AxisCountError, Vector, Vector2, Vector3, agrees
 
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
 G = decimal("-9.8", MS2)

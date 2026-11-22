@@ -50,11 +50,12 @@ A dual number is a pair a + b ε, with the rule ε² = 0. Sums and products foll
 and the ε part of the product is the product rule. A function f extended to dual numbers by f(a + b ε) = f(a) + f′(a) b ε obeys the chain rule automatically: evaluating φ at x + ε u_k, with u_k the unit vector along axis k, gives φ(x) + ∂φ/∂x_k ε in one evaluation, with no step to choose and nothing subtracted. The engine's dual numbers carry the engine's ranges in both parts, so the slope comes out with its rounding bounded, and `calculus.gradient` returns the gradient with its range (A5.18):
 
 {{session}}
->>> from engine.tier0_kinematics_scalar.quantity import decimal, METRE
->>> from engine.tier1_vectors.vector import Vector2, Vector3
->>> from engine.tier2_dynamics.units import KILOGRAM
->>> from engine.tier5_gravitation import calculus, gravity
->>> from engine.tier5_gravitation.units import G
+>>> from mathematics.quantity import decimal, METRE
+>>> from mathematics.vector import Vector2, Vector3
+>>> from mathematics.units_dynamics import KILOGRAM
+>>> from mathematics import calculus
+>>> from physics.gravitation import gravity
+>>> from physics.gravitation.units import G
 >>> M = decimal("1e12", KILOGRAM)
 >>> phi = lambda x: -(G * M) / calculus.sqrt(x.dot(x))
 >>> here = Vector2(decimal("6", METRE), decimal("8", METRE))

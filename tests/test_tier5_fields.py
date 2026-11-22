@@ -17,7 +17,7 @@ G M / r^3.
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -27,14 +27,16 @@ from engine.tier0_kinematics_scalar.quantity import (
     agrees,
     decimal,
 )
-from engine.tier1_vectors.metric import CHEBYSHEV, EUCLIDEAN, MANHATTAN
-from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier1_vectors.vector import agrees as vectors_agree
-from engine.tier2_dynamics.particle import Particle
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier5_gravitation import calculus, fields, gravity, integrators
-from engine.tier5_gravitation.units import G
+from mathematics.metric import CHEBYSHEV, EUCLIDEAN, MANHATTAN
+from mathematics.vector import Vector2, Vector3
+from mathematics.vector import agrees as vectors_agree
+from physics.dynamics.particle import Particle
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics import calculus
+from physics.gravitation import fields, gravity, laws as integrators
+from physics.gravitation.units import G
 from registry_checks import missing_tests, uncited_enforcers
+from simulation import world as world_module
 
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
 PER_S2 = DIMENSIONLESS / (SECOND * SECOND)
@@ -192,7 +194,7 @@ def orbit_run(metric, formulation, step="0.05", steps=400):
     ]
     env = fields.Environment(metric)
     env.add("gravitation", fields.Gravitation(formulation), members={0, 1})
-    world = integrators.World(bodies, env.law(), "velocity verlet")
+    world = world_module.World(bodies, env.law(), "velocity verlet")
 
     def spin():
         return sum(((b.x.cross(b.v * b.mass)).value for b in bodies), 0.0)
@@ -216,7 +218,7 @@ def test_a_taxicab_orbit_keeps_what_its_formulation_promises_and_breaks_the_rest
 
 
 def test_every_field_assumption_names_code_that_cites_it():
-    from engine.tier5_gravitation.assumptions import ASSUMPTIONS
+    from physics.assumptions.tier5 import ASSUMPTIONS
 
     named = ("A5.11", "A5.12", "A5.13", "A5.19", "A5.20")
     fields_ones = [a for a in ASSUMPTIONS if a.id in named]

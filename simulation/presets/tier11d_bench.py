@@ -6,15 +6,9 @@ show the very same code. The patterns are steady (A11.82): the clock below only 
 scene a stop.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier11d_optics.guides import HERTZ
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from mathematics.vector import Vector2
+from physics.electromagnetism.optics.guides import HERTZ
 from simulation import wave_bench_readings
 from simulation.datasets import find
 from simulation.datasets.optics import INCH

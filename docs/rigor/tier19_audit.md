@@ -28,41 +28,41 @@ wrote them.
 
 | Rule | File | Line | Code | Reason |
 |---|---|---:|---|---|
-| R1 | `engine/tier19_stars/eddington.py` | 34 | `return ELECTRON_SCATTERING_PER_UNIT_X * (1.0 + hydrogen_fraction)` | returns arithmetic on a bare float |
-| R3 | `engine/tier19_stars/eddington.py` | 40 | `luminosity = 4.0 * 3.141592653589793 * G.value * mass * SPEED_OF_LIGHT.value / kappa` | 3.141592653589793 has 16 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier19_stars/saha.py` | 30 | `ELECTRON_VOLT = 1.602176634e-19  # J, exact (SI 2019)` | 1.602176634e-19 has 10 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier19_stars/saha.py` | 31 | `RYDBERG_ENERGY_EV = 13.605693122994  # eV: R_inf h c, CODATA 2018` | 13.605693122994 has 14 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier19_stars/saha.py` | 32 | `PROTON_MASS = 1.67262192369e-27  # kg, CODATA 2018` | 1.67262192369e-27 has 12 significant digits: a figure, to be a dataset record with its source |
-| R4 | `engine/tier19_stars/saha.py` | 37 | `HYDROGEN_LEVEL_CUT = 10  # A19.3: the levels n <= 10 enter U_0` | cites A19.3, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R3 | `engine/tier19_stars/saha.py` | 38 | `LEVEL_CUT_BOUND = 2e-3  # A19.3: the largest relative change of U_0 that a doubling of the cut may make` | 2e-3 has 1 significant digits: a figure, to be a dataset record with its source |
-| R4 | `engine/tier19_stars/saha.py` | 38 | `LEVEL_CUT_BOUND = 2e-3  # A19.3: the largest relative change of U_0 that a doubling of the cut may make` | cites A19.3, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R3 | `engine/tier19_stars/saha.py` | 41 | `PAYNE_1925_LOG_A_R = {"H": 11.0, "He": 8.3, "Si": 4.8}` | 11.0 has 3 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier19_stars/saha.py` | 41 | `PAYNE_1925_LOG_A_R = {"H": 11.0, "He": 8.3, "Si": 4.8}` | 4.8 has 2 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier19_stars/saha.py` | 41 | `PAYNE_1925_LOG_A_R = {"H": 11.0, "He": 8.3, "Si": 4.8}` | 8.3 has 2 significant digits: a figure, to be a dataset record with its source |
-| R1 | `engine/tier19_stars/saha.py` | 54 | `2.0 * n * n * math.exp(-HYDROGEN_IONISATION_ENERGY * (1.0 - 1.0 / (n * n)) / kt) for n in range(1, cut + 1)` | math.exp returns a bare float |
-| R1 | `engine/tier19_stars/saha.py` | 83 | `return (2.0 / hydrogen_partition_function(temperature)) * THERMAL_WAVELENGTH_FACTOR * temperature**1.5 * math.exp(` | math.exp returns a bare float |
-| R1 | `engine/tier19_stars/saha.py` | 83 | `return (2.0 / hydrogen_partition_function(temperature)) * THERMAL_WAVELENGTH_FACTOR * temperature**1.5 * math.exp(` | returns arithmetic on a bare float |
-| R1 | `engine/tier19_stars/saha.py` | 92 | `return electron_pressure / (BOLTZMANN.value * temperature)` | returns arithmetic on .value, a float with no enclosure of its own |
-| R1 | `engine/tier19_stars/saha.py` | 97 | `return 1.0 / (1.0 + saha_factor(temperature) / electron_density(temperature, electron_pressure))` | returns arithmetic on a bare float |
-| R1 | `engine/tier19_stars/saha.py` | 103 | `return SECOND_LEVEL_WEIGHT * math.exp(-SECOND_LEVEL_ENERGY / (BOLTZMANN.value * temperature)) / (` | math.exp returns a bare float |
-| R1 | `engine/tier19_stars/saha.py` | 103 | `return SECOND_LEVEL_WEIGHT * math.exp(-SECOND_LEVEL_ENERGY / (BOLTZMANN.value * temperature)) / (` | returns arithmetic on .value, a float with no enclosure of its own |
-| R2 | `engine/tier19_stars/saha.py` | 118 | `while t <= high + 1e-9:` | the tolerance 1e-9 names no derivation on its line |
-| R2 | `engine/tier19_stars/saha.py` | 123 | `if best_t <= low or best_t + step > high + 1e-9:` | the tolerance 1e-9 names no derivation on its line |
-| R4 | `engine/tier19_stars/structure.py` | 40 | `POLYTROPE_LIMIT = 3.0  # A19.1: the indices this tier builds, from the uniform ball (n = 0) to Eddington's (n = 3)` | cites A19.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier19_stars/structure.py` | 41 | `RADIATION_LIMIT = 1e-2  # A19.1: the radiation pressure at the centre, as a share of the gas pressure there` | cites A19.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R1 | `engine/tier19_stars/structure.py` | 43 | `UNIFORM_XI_1 = math.sqrt(6.0)  # n = 0: theta = 1 - xi^2 / 6 vanishes at sqrt 6` | math.sqrt returns a bare float |
-| R1 | `engine/tier19_stars/structure.py` | 44 | `UNIFORM_OMEGA = 2.0 * math.sqrt(6.0)  # n = 0: -xi_1^2 theta'(xi_1) = 6 sqrt(6) / 3` | math.sqrt returns a bare float |
-| R2 | `engine/tier19_stars/structure.py` | 49 | `if min(hydrogen, helium, metals) < 0.0 or abs(hydrogen + helium + metals - 1.0) > 1e-9:` | the tolerance 1e-9 names no derivation on its line |
-| R1 | `engine/tier19_stars/structure.py` | 51 | `return 1.0 / (2.0 * hydrogen + 0.75 * helium + 0.5 * metals)` | returns arithmetic on a bare float |
-| R1 | `engine/tier19_stars/structure.py` | 77 | `return UNIFORM_XI_1, UNIFORM_OMEGA, 0.0` | returns a float literal, a number with no enclosure |
-| R4 | `engine/tier19_stars/structure.py` | 94 | `# A19.1: the radiation pressure a T^4 / 3 at the centre, as a share of the gas pressure there, is below the limit.` | cites A19.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R3 | `engine/tier19_stars/units.py` | 13 | `SOLAR_GM = 1.3271244e20  # m^3 s^-2: (GM)_sun^N, IAU 2015, exact by definition` | 1.3271244e20 has 8 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier19_stars/units.py` | 15 | `SOLAR_RADIUS = 6.957e8  # m: R_sun^N, IAU 2015, exact by definition` | 6.957e8 has 4 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier19_stars/units.py` | 16 | `SOLAR_LUMINOSITY = 3.828e26  # W: L_sun^N, IAU 2015, exact by definition` | 3.828e26 has 4 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier19_stars/units.py` | 17 | `SOLAR_INITIAL_HELIUM = 0.2735  # Y_init, the zero-age model's helium mass fraction (BP2001, Table 5)` | 0.2735 has 4 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier19_stars/units.py` | 18 | `SOLAR_INITIAL_METALS = 0.0188  # Z_init, the zero-age model's heavy-element mass fraction (BP2001, Table 5)` | 0.0188 has 3 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier19_stars/units.py` | 20 | `SOLAR_CENTRAL_HELIUM = 0.6405  # Y_c, the present centre's helium mass fraction (BP2001, Table 5)` | 0.6405 has 4 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier19_stars/units.py` | 21 | `SOLAR_CENTRAL_METALS = 0.0198  # Z_c, the present centre's heavy-element mass fraction (BP2001, Table 5)` | 0.0198 has 3 significant digits: a figure, to be a dataset record with its source |
+| R1 | `physics/stars/eddington.py` | 34 | `return ELECTRON_SCATTERING_PER_UNIT_X * (1.0 + hydrogen_fraction)` | returns arithmetic on a bare float |
+| R3 | `physics/stars/eddington.py` | 40 | `luminosity = 4.0 * 3.141592653589793 * G.value * mass * SPEED_OF_LIGHT.value / kappa` | 3.141592653589793 has 16 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/stars/saha.py` | 30 | `ELECTRON_VOLT = 1.602176634e-19  # J, exact (SI 2019)` | 1.602176634e-19 has 10 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/stars/saha.py` | 31 | `RYDBERG_ENERGY_EV = 13.605693122994  # eV: R_inf h c, CODATA 2018` | 13.605693122994 has 14 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/stars/saha.py` | 32 | `PROTON_MASS = 1.67262192369e-27  # kg, CODATA 2018` | 1.67262192369e-27 has 12 significant digits: a figure, to be a dataset record with its source |
+| R4 | `physics/stars/saha.py` | 37 | `HYDROGEN_LEVEL_CUT = 10  # A19.3: the levels n <= 10 enter U_0` | cites A19.3, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R3 | `physics/stars/saha.py` | 38 | `LEVEL_CUT_BOUND = 2e-3  # A19.3: the largest relative change of U_0 that a doubling of the cut may make` | 2e-3 has 1 significant digits: a figure, to be a dataset record with its source |
+| R4 | `physics/stars/saha.py` | 38 | `LEVEL_CUT_BOUND = 2e-3  # A19.3: the largest relative change of U_0 that a doubling of the cut may make` | cites A19.3, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R3 | `physics/stars/saha.py` | 41 | `PAYNE_1925_LOG_A_R = {"H": 11.0, "He": 8.3, "Si": 4.8}` | 11.0 has 3 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/stars/saha.py` | 41 | `PAYNE_1925_LOG_A_R = {"H": 11.0, "He": 8.3, "Si": 4.8}` | 4.8 has 2 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/stars/saha.py` | 41 | `PAYNE_1925_LOG_A_R = {"H": 11.0, "He": 8.3, "Si": 4.8}` | 8.3 has 2 significant digits: a figure, to be a dataset record with its source |
+| R1 | `physics/stars/saha.py` | 54 | `2.0 * n * n * math.exp(-HYDROGEN_IONISATION_ENERGY * (1.0 - 1.0 / (n * n)) / kt) for n in range(1, cut + 1)` | math.exp returns a bare float |
+| R1 | `physics/stars/saha.py` | 83 | `return (2.0 / hydrogen_partition_function(temperature)) * THERMAL_WAVELENGTH_FACTOR * temperature**1.5 * math.exp(` | math.exp returns a bare float |
+| R1 | `physics/stars/saha.py` | 83 | `return (2.0 / hydrogen_partition_function(temperature)) * THERMAL_WAVELENGTH_FACTOR * temperature**1.5 * math.exp(` | returns arithmetic on a bare float |
+| R1 | `physics/stars/saha.py` | 92 | `return electron_pressure / (BOLTZMANN.value * temperature)` | returns arithmetic on .value, a float with no enclosure of its own |
+| R1 | `physics/stars/saha.py` | 97 | `return 1.0 / (1.0 + saha_factor(temperature) / electron_density(temperature, electron_pressure))` | returns arithmetic on a bare float |
+| R1 | `physics/stars/saha.py` | 103 | `return SECOND_LEVEL_WEIGHT * math.exp(-SECOND_LEVEL_ENERGY / (BOLTZMANN.value * temperature)) / (` | math.exp returns a bare float |
+| R1 | `physics/stars/saha.py` | 103 | `return SECOND_LEVEL_WEIGHT * math.exp(-SECOND_LEVEL_ENERGY / (BOLTZMANN.value * temperature)) / (` | returns arithmetic on .value, a float with no enclosure of its own |
+| R2 | `physics/stars/saha.py` | 118 | `while t <= high + 1e-9:` | the tolerance 1e-9 names no derivation on its line |
+| R2 | `physics/stars/saha.py` | 123 | `if best_t <= low or best_t + step > high + 1e-9:` | the tolerance 1e-9 names no derivation on its line |
+| R4 | `physics/stars/structure.py` | 40 | `POLYTROPE_LIMIT = 3.0  # A19.1: the indices this tier builds, from the uniform ball (n = 0) to Eddington's (n = 3)` | cites A19.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `physics/stars/structure.py` | 41 | `RADIATION_LIMIT = 1e-2  # A19.1: the radiation pressure at the centre, as a share of the gas pressure there` | cites A19.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R1 | `physics/stars/structure.py` | 43 | `UNIFORM_XI_1 = math.sqrt(6.0)  # n = 0: theta = 1 - xi^2 / 6 vanishes at sqrt 6` | math.sqrt returns a bare float |
+| R1 | `physics/stars/structure.py` | 44 | `UNIFORM_OMEGA = 2.0 * math.sqrt(6.0)  # n = 0: -xi_1^2 theta'(xi_1) = 6 sqrt(6) / 3` | math.sqrt returns a bare float |
+| R2 | `physics/stars/structure.py` | 49 | `if min(hydrogen, helium, metals) < 0.0 or abs(hydrogen + helium + metals - 1.0) > 1e-9:` | the tolerance 1e-9 names no derivation on its line |
+| R1 | `physics/stars/structure.py` | 51 | `return 1.0 / (2.0 * hydrogen + 0.75 * helium + 0.5 * metals)` | returns arithmetic on a bare float |
+| R1 | `physics/stars/structure.py` | 77 | `return UNIFORM_XI_1, UNIFORM_OMEGA, 0.0` | returns a float literal, a number with no enclosure |
+| R4 | `physics/stars/structure.py` | 94 | `# A19.1: the radiation pressure a T^4 / 3 at the centre, as a share of the gas pressure there, is below the limit.` | cites A19.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R3 | `physics/stars/units.py` | 13 | `SOLAR_GM = 1.3271244e20  # m^3 s^-2: (GM)_sun^N, IAU 2015, exact by definition` | 1.3271244e20 has 8 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/stars/units.py` | 15 | `SOLAR_RADIUS = 6.957e8  # m: R_sun^N, IAU 2015, exact by definition` | 6.957e8 has 4 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/stars/units.py` | 16 | `SOLAR_LUMINOSITY = 3.828e26  # W: L_sun^N, IAU 2015, exact by definition` | 3.828e26 has 4 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/stars/units.py` | 17 | `SOLAR_INITIAL_HELIUM = 0.2735  # Y_init, the zero-age model's helium mass fraction (BP2001, Table 5)` | 0.2735 has 4 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/stars/units.py` | 18 | `SOLAR_INITIAL_METALS = 0.0188  # Z_init, the zero-age model's heavy-element mass fraction (BP2001, Table 5)` | 0.0188 has 3 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/stars/units.py` | 20 | `SOLAR_CENTRAL_HELIUM = 0.6405  # Y_c, the present centre's helium mass fraction (BP2001, Table 5)` | 0.6405 has 4 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/stars/units.py` | 21 | `SOLAR_CENTRAL_METALS = 0.0198  # Z_c, the present centre's heavy-element mass fraction (BP2001, Table 5)` | 0.0198 has 3 significant digits: a figure, to be a dataset record with its source |
 | R4 | `simulation/presets/tier19_stars.py` | 33 | `SUN_HYDROGEN_FRACTION = SOLAR_INITIAL_HYDROGEN  # X_init = 0.7077 (A19.2)` | cites A19.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R3 | `simulation/presets/tier19_stars.py` | 41 | `MASSIVE_STAR = 100.0  # solar masses` | 100.0 has 4 significant digits: a figure, to be a dataset record with its source |
 | R3 | `simulation/presets/tier19_stars.py` | 96 | `BALMER_TRIGGER_PRESSURE = 20.0  # N/m²: the electron pressure of the calculator, illustrative (labelled in the explai...` | 20.0 has 3 significant digits: a figure, to be a dataset record with its source |
@@ -101,7 +101,7 @@ where one is stated:
 - `docs/tier_notes/tier19.md:227`: the Balmer maximum at 9870 K with N₂/N_total = 8.74 × 10⁻⁶ at P_e = 20 N/m²: the line
   says the 20 N/m² "is illustrative"; the 9870 K is a float of the closed form.
 - `docs/tier_notes/tier19.md:248`: the Inglis–Teller estimate with 23.26 and 7.5, floats in the fit's form.
-- Engine: `engine/tier19_stars/structure.py`, `eddington.py`, `saha.py` compute these as floats; the tool's rows name them.
+- Engine: `physics/stars/structure.py`, `eddington.py`, `saha.py` compute these as floats; the tool's rows name them.
 
 ### (b) Historical figures not in a dataset record
 
@@ -119,7 +119,7 @@ stars); the rest are cited in the notes:
 - `docs/tier_notes/tier19.md:271`: X_init = 0.7077 (Bahcall et al. 2001, Table 5), the Sun's composition.
 - `docs/tier_notes/tier19.md:326`: Pecaut and Mamajek (2013, arXiv:1307.2657), A0V at 9700 K, "read in its updated form" at
   a personal page: a source read from a non-archival URL.
-- `docs/tier_notes/tier19.md:330`: the Sun's luminosity 3.828 × 10²⁶ W is stated "as in `engine/tier19_stars/units.py`" (the
+- `docs/tier_notes/tier19.md:330`: the Sun's luminosity 3.828 × 10²⁶ W is stated "as in `physics/stars/units.py`" (the
   prose gives 3.83 × 10²⁶ at `:5`), and the 100 solar-mass luminosity is "illustrative and unsourced".
 - `docs/tier_notes/tier19.md:299` to `:302`: Chandrasekhar (1939) "not read", Eddington (1926) confirmed by Crossref.
 - The Sun's record `simulation/datasets/sun.py` holds the mass and radius; the central temperature and the composition
@@ -132,7 +132,7 @@ in N·m⁻²); the central temperature T = μ m_u P/(k ρ), with P in Pa, ρ in 
 opacity κ = σ_T/(μ_e m_u) (`:153`, m²/kg); the Eddington luminosity 4πGMc/κ (`:167`, W, with κ in m²/kg); the Saha
 factor (`:224`, a dimensionless fraction).
 
-Engine: `engine/tier19_stars/units.py` names the constants with their units. No mismatch found by a check of each line's
+Engine: `physics/stars/units.py` names the constants with their units. No mismatch found by a check of each line's
 units.
 
 ## Gate review (2026-10-17, item 110)

@@ -11,16 +11,16 @@ each meeting is logged with the heat it made (A9.13).
 Derivation: docs/tier_notes/tier9.md, "The simulation".
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity
-from engine.tier1_vectors.vector import Vector, agrees
-from engine.tier3_energy.units import JOULE
-from engine.tier9_oscillation import air_drag
-from engine.tier9_oscillation import chain as chains
-from engine.tier9_oscillation import spring as elements
-from engine.tier9_oscillation.stepping import SpringWorld
-from engine.tier9_oscillation.string import String
-from engine.tier9_oscillation.system import SpringSystem
-from engine.tier9_oscillation.units import LIGHT
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity
+from mathematics.vector import Vector, agrees
+from mathematics.units_energy import JOULE
+from physics.oscillation import air_drag
+from physics.oscillation import chain as chains
+from physics.oscillation import spring as elements
+from physics.oscillation.stepping import SpringWorld
+from physics.oscillation.string import String
+from physics.oscillation.system import SpringSystem
+from mathematics.units_oscillation import LIGHT
 from simulation import oscillator, universe
 
 

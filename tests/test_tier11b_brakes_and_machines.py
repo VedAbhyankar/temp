@@ -3,18 +3,12 @@ field's energy and the perfect ring (docs/plans/tier11b.md, commits 9 and 10).""
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    agrees,
-)
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier6_rotation.units import RADIAN_PER_SECOND
-from engine.tier11a_charge.units import AMPERE, AMPERE_METRE_SQUARED, OHM, TESLA
-from engine.tier11b_induction import eddy, field_energy, quasi_static, transformer
-from engine.tier11b_induction.ring import OHM_METRE, Ring
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, agrees
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.units_rotation import RADIAN_PER_SECOND
+from physics.electromagnetism.charge.units import AMPERE, AMPERE_METRE_SQUARED, OHM, TESLA
+from physics.electromagnetism.induction import eddy, field_energy, quasi_static, transformer
+from physics.electromagnetism.induction.ring import OHM_METRE, Ring
 
 
 def m(value):

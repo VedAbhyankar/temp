@@ -4,7 +4,7 @@ Tier 10's trigger: two protons leave one place at the same moment with opposite 
 
 ### The calculator's answer
 
-The magnetic force q v × B depends on the velocity: reverse v and the force reverses. Each proton runs a circle of r = m v/(q B) = 1.04397 cm, and after half a turn they are 2r = 2.08794 cm from the start, on opposite sides. The force has a potential after all, one that depends on the velocity, U = q φ − q v · A: Tier 10's Euler–Lagrange equations of L = ½ m v² − q φ + q v · A return q(E + v × B) (`engine/tier11a_charge/lagrangian.py`).
+The magnetic force q v × B depends on the velocity: reverse v and the force reverses. Each proton runs a circle of r = m v/(q B) = 1.04397 cm, and after half a turn they are 2r = 2.08794 cm from the start, on opposite sides. The force has a potential after all, one that depends on the velocity, U = q φ − q v · A: Tier 10's Euler–Lagrange equations of L = ½ m v² − q φ + q v · A return q(E + v × B) (`physics/electromagnetism/charge/lagrangian.py`).
 
 ### In the scene
 

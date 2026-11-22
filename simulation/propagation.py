@@ -19,9 +19,9 @@ Derivation: docs/tier_notes/tier11c.md, "Every force, looked back on".
 
 import math
 
-from engine.tier1_vectors.vector import Vector
-from engine.tier5_gravitation.units import G
-from engine.tier11c_fields_that_move.propagation import (
+from mathematics.vector import Vector
+from physics.gravitation.units import G
+from physics.electromagnetism.fields_that_move.propagation import (
     crossing_ratio,
     instantaneous_field_bound,
     rigid_push_bound,

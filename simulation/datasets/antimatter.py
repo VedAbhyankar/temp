@@ -8,7 +8,7 @@ down at 1 g; a positive inertia with a negative gravitational mass, antigravity,
 up at -1 g. Figures are copied as printed and converted in code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal, sqrt
+from mathematics.quantity import DIMENSIONLESS, decimal, sqrt
 from simulation.data import Dataset, Measurement, Source
 
 ANDERSON_2023 = Source(

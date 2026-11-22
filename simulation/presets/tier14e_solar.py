@@ -5,16 +5,16 @@ its reactivity and its energy rate, from the engine's solar module. SOLAR_CORE_L
 n = 3 polytrope of the Sun's mass and radius at two mean molecular weights, the zero-age μ = 0.6135 and the centre's
 μ_c = 0.8549, beside the Sun's luminosity. PP_NEUTRINO_FLUX is the pp neutrino flux that the luminosity requires, with
 the measured fluxes of the SNO and Homestake records beside it (they measure other fluxes: no verdict). The readings
-are computed by engine/tier14e_nuclei/solar.py; each range is first order, as the module states.
+are computed by physics/quantum/nuclei/solar.py; each range is first order, as the module states.
 """
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier14e_nuclei import solar
-from engine.tier0_kinematics_scalar.quantity import Quantity
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.quantum.nuclei import solar
+from mathematics.quantity import Quantity
 from simulation.data import Measurement, ModelError
 from simulation.datasets.solar_neutrinos import FLUX, SOLAR_NEUTRINOS
 from simulation.presets.preset import Preset

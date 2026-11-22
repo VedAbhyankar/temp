@@ -5,8 +5,8 @@ from the arXiv text of 2209.13084 as printed; a_e = g/2 - 1, so its figure is th
 1 removed. alpha^-1 is CODATA 2022's value, as NIST prints it.
 """
 
-from engine.tier0_kinematics_scalar import records
-from engine.tier0_kinematics_scalar.quantity import Dimension
+from physics.kinematics import records
+from mathematics.quantity import Dimension
 from simulation.data import Dataset, Source, measured
 
 DIMENSIONLESS = Dimension()

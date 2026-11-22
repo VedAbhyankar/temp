@@ -19,18 +19,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier1_vectors.vector import agrees as vectors_agree
-from engine.tier2_dynamics.particle import Particle
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation import gravity, integrators
-from engine.tier5_gravitation.units import G
+from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity, decimal
+from mathematics.vector import Vector2
+from mathematics.vector import agrees as vectors_agree
+from physics.dynamics.particle import Particle
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation import gravity, laws as integrators
+from physics.gravitation.units import G
+from simulation import world as world_module
 
 ECCENTRICITIES = (0.0, 0.25, 0.5, 0.7, 0.8, 0.9, 0.95)
 STEP_COUNTS = (25, 50, 100, 200, 400, 1000, 2000)
@@ -72,7 +68,7 @@ def run(method, e, steps, stop_at_flag=False):
     speed = gravity.circular_speed(CENTRE_MASS, periapsis) * math.sqrt(1.0 + e)
     moon = Particle(x=Vector2(periapsis, 0.0 * METRE), v=Vector2(0.0 * METRE_PER_SECOND, speed),
                     mass=decimal("1", KILOGRAM))  # fmt: skip
-    world = integrators.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]), method)
+    world = world_module.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]), method)
     dt = gravity.period(CENTRE_MASS, semi_major) * (1.0 / steps)
     miss = None
     for k in range(1, steps + 1):

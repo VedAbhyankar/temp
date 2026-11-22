@@ -9,27 +9,27 @@ rest or sliding on a fixed face; and each island is logged and checked. Derivati
 docs/tier_notes/tier8.md, "The constraint step".
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, require
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.units import NEWTON
-from engine.tier3_energy.units import JOULE
-from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
-from engine.tier7_collision.solver import ITERATIONS
-from engine.tier6_rotation.body import turned
-from engine.tier7_collision.rounding import nominal, up
-from engine.tier8_constraints.constraint import CORRECTIONS, FRACTION, SLOP, Settings, solve
-from engine.tier8_constraints.contact import ContactConstraint, sticking
-from engine.tier8_constraints.correction import project
-from engine.tier8_constraints.friction import OURS, INVERTED, PUSHING, RULES, SLIDES
-from engine.tier8_constraints.friction import checked_friction
-from engine.tier8_constraints.joints import Anchor, DistanceJoint, PulleyJoint, RevoluteJoint
-from engine.tier8_constraints.joints import RopeJoint
-from engine.tier8_constraints import lohner
-from engine.tier7_collision.impulse import inverse_mass
-from engine.tier7_collision.rounding import bound
-from engine.tier7_collision.static import StaticBody
-from engine.tier8_constraints.rows import FRICTION, NORMAL, along
-from engine.tier7_collision import broad, outline
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, require
+from mathematics.vector import Vector
+from mathematics.units_dynamics import NEWTON
+from mathematics.units_energy import JOULE
+from mathematics.units_rotation import NEWTON_METRE, RADIAN_PER_SECOND
+from physics.collision.solver import ITERATIONS
+from physics.rotation.body import turned
+from mathematics.rounding import nominal, up
+from physics.constraints.constraint import CORRECTIONS, FRACTION, SLOP, Settings, solve
+from physics.constraints.contact import ContactConstraint, sticking
+from physics.constraints.correction import project
+from physics.constraints.friction import OURS, INVERTED, PUSHING, RULES, SLIDES
+from physics.constraints.friction import checked_friction
+from physics.constraints.joints import Anchor, DistanceJoint, PulleyJoint, RevoluteJoint
+from physics.constraints.joints import RopeJoint
+from mathematics import lohner
+from physics.collision.impulse import inverse_mass
+from mathematics.rounding import bound
+from physics.collision.static import StaticBody
+from physics.constraints.rows import FRICTION, NORMAL, along
+from physics.collision import broad, outline
 from simulation import contacts, universe
 from simulation.surfaces import Surfaces
 

@@ -6,7 +6,7 @@ double pendulum's twins and its Poincaré sections, and Shinbrot's measured expo
 Each figure function returns one SVG element as text, for {{svg:ch16.NAME}}; the others give
 the numbers the text reads by {{eval:...}}. The runs are the presets of
 simulation/presets/tier10.py, read through simulation.run_cache and simulation.readings; the
-engine's own pieces are engine/tier10_analytical (bands, central).
+engine's own pieces are physics/analytical (bands, central).
 """
 
 import functools
@@ -178,8 +178,8 @@ def euler_over_the_top():
 
 def verlet_band():
     """The proven band of a linear oscillator under Verlet at the pendulum's small-swing ω and
-    the run's step, (ω h, (ω h)²/(4 − (ω h)²)), from engine/tier10_analytical/bands.py."""
-    from engine.tier10_analytical.bands import band
+    the run's step, (ω h, (ω h)²/(4 − (ω h)²)), from physics/analytical/bands.py."""
+    from physics.analytical.bands import band
 
     omega = math.sqrt(ground_g())
     return omega * 0.05, band(omega, 0.05)
@@ -307,7 +307,7 @@ def shinbrot():
     """Shinbrot's measured exponent and its σ, his model's, and the model's separation in the
     measured σ and the model's printed ± combined in quadrature (item 72, A0.40); last, the
     model's ± and the combined σ."""
-    from engine.tier0_kinematics_scalar.quantity import decimal
+    from mathematics.quantity import decimal
     from simulation.data import ModelError, compare
     from simulation.datasets.chaos import CHAOS, PER_SECOND, SHINBROT_MODEL_SPREAD
 

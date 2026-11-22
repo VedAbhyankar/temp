@@ -11,16 +11,16 @@ would push, held still.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    METRE_PER_SECOND_SQUARED,
-    SECOND,
-    decimal,
+from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
+from mathematics.vector import Vector
+from physics.electromagnetism.fields_that_move.retarded import (
+    LIGHT,
+    Oscillating,
+    Rest,
+    Starting,
+    Uniform,
 )
-from engine.tier1_vectors.vector import Vector
-from engine.tier11c_fields_that_move.retarded import LIGHT, Oscillating, Rest, Starting, Uniform
-from engine.tier11c_fields_that_move.units import AMPERE, COULOMB, VOLT_PER_METRE
+from physics.electromagnetism.fields_that_move.units import AMPERE, COULOMB, VOLT_PER_METRE
 from simulation.datasets.light_speed import LIGHT_SPEED, across_the_orbit
 from simulation.presets.preset import Preset
 

@@ -3,12 +3,12 @@ switched on at once (docs/plans/tier11b.md, "The trigger to leave")."""
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, Quantity
-from engine.tier1_vectors.vector import Vector
-from engine.tier11a_charge.functions import exp
-from engine.tier11a_charge.units import COULOMB, VOLT
-from engine.tier11b_induction import induced_field as induced
-from engine.tier11b_induction.ring import Ring
+from mathematics.quantity import METRE, SECOND, Quantity
+from mathematics.vector import Vector
+from mathematics.elementary import exp
+from physics.electromagnetism.charge.units import COULOMB, VOLT
+from physics.electromagnetism.induction import induced_field as induced
+from physics.electromagnetism.induction.ring import Ring
 
 
 @pytest.mark.xfail(strict=True, reason="Tier 11c: the field travels at c", raises=AssertionError)

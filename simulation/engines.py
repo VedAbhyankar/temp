@@ -1,7 +1,7 @@
 """A heat engine in the Scene: a cylinder of molecules taken round Carnot's, Stirling's or
 Otto's cycle on the scene's clock, beside the quasi-static cycle the calculator gives.
 
-The engine's molecules and piston are engine/tier12_thermodynamics/piston.py's. Here the
+The engine's molecules and piston are physics/thermodynamics/piston.py's. Here the
 cycle is cut into legs, each a steady piston speed and an end wall that is a bath or
 insulating; the legs repeat, turn after turn. Each step of the scene records the piston's
 place, the force on it, the gas's temperature and the books of work and heat; each finished
@@ -11,9 +11,9 @@ turn records its work, the heat from each bath and its efficiency (A12.75, A12.7
 import math
 import random
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, require
-from engine.tier12_thermodynamics import cycles, piston
-from engine.tier12_thermodynamics.units import BOLTZMANN, DALTON, KELVIN
+from mathematics.quantity import METRE, METRE_PER_SECOND, require
+from physics.thermodynamics import cycles, piston
+from physics.thermodynamics.units import BOLTZMANN, DALTON, KELVIN
 
 CYCLES = ("carnot", "stirling", "otto")
 DWELL = 40.0  # a leg at fixed volume lasts this many crossings of the cylinder at T_c's speed

@@ -3,9 +3,9 @@ Savart's 1/d, Ampère's parallel currents and the third law, each explainer's nu
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, agrees
-from engine.tier1_vectors.vector import Vector3
-from engine.tier11a_charge.units import AMPERE, MU0, PROTON_MASS
+from mathematics.quantity import METRE, Quantity, agrees
+from mathematics.vector import Vector3
+from physics.electromagnetism.charge.units import AMPERE, MU0, PROTON_MASS
 from simulation import presets, readings
 
 from range_checks import assert_zero_within
@@ -146,7 +146,7 @@ def test_the_proton_crosses_the_equator_after_a_half_bounce_2_7_percent_above_th
 def test_the_systems_energy_holds_the_charges_pair_energy_where_only_charges_act():
     # A9.18's early return once gave kinetic energy alone where no field or spring acted, so a
     # scene of charges alone dropped k q1 q2 / r and read its energy as broken (A11.3).
-    from engine.tier11a_charge.units import COULOMB_CONSTANT
+    from physics.electromagnetism.charge.units import COULOMB_CONSTANT
 
     scene = _load("LIKE_AND_UNLIKE")
     pair = COULOMB_CONSTANT.value * 1e-6 * 1e-6 / 1.0  # two 1 uC charges 1 m apart: 8.98755 mJ

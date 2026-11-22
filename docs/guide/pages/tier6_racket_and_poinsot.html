@@ -27,17 +27,17 @@
   <h2><span class="sec">§1</span>Euler's equations for a free body</h2>
   <p>A body's angular momentum about its centre is <var>L</var> = <var>I</var> <var>ω</var>. The inertia tensor <var>I</var> takes the spin to the angular momentum. In the body's own axes it is diagonal, with the principal moments <var>I</var><sub>1</sub>, <var>I</var><sub>2</sub> and <var>I</var><sub>3</sub> on its diagonal <a class="aid" href="correctness.html#assumption-A6.15">A6.15</a>. A solid ellipsoid of mass <var>m</var> and semi-axes <var>a</var>, <var>b</var> and <var>c</var> along those axes has</p>
   <p class="formula"><var>I</var><sub>1</sub> = <var>m</var> (<var>b</var>² + <var>c</var>²)/5, <var>I</var><sub>2</sub> = <var>m</var> (<var>c</var>² + <var>a</var>²)/5, <var>I</var><sub>3</sub> = <var>m</var> (<var>a</var>² + <var>b</var>²)/5</p>
-  {{code:engine/tier6_rotation/space.py:Ellipsoid.moments}}
+  {{code:physics/rotation/space.py:Ellipsoid.moments}}
   <p>With no torque, the spin's rate in the body's axes follows Euler's equations, <var>I</var> <var>ω̇</var> = −<var>ω</var> × (<var>I</var> <var>ω</var>). Two quantities are kept: the angular momentum in space, and the energy <var>E</var> = ½ <var>ω</var> · <var>I</var> <var>ω</var> <a class="aid" href="correctness.html#assumption-A6.16">A6.16</a>.</p>
-  {{code:engine/tier6_rotation/space.py:euler_rates}}
+  {{code:physics/rotation/space.py:euler_rates}}
   <p>The racket of the preset is a solid ellipsoid of 0.3 kg with semi-axes 0.34 m along the handle, 0.14 m across the strings and 0.012 m through the face. Its moments follow from the function above:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from engine.tier0_kinematics_scalar.quantity import *
->>> from engine.tier1_vectors.vector import Vector3
->>> from engine.tier2_dynamics.units import KILOGRAM
->>> from engine.tier6_rotation import closed_form_space
->>> from engine.tier6_rotation.space import Ellipsoid, InertiaTensor
->>> from engine.tier6_rotation.units import KILOGRAM_METRE_SQUARED, RADIAN_PER_SECOND
+>>> from mathematics.quantity import *
+>>> from mathematics.vector import Vector3
+>>> from mathematics.units_dynamics import KILOGRAM
+>>> from physics.rotation import closed_form_space
+>>> from physics.rotation.space import Ellipsoid, InertiaTensor
+>>> from mathematics.units_rotation import KILOGRAM_METRE_SQUARED, RADIAN_PER_SECOND
 >>> racket = Ellipsoid(decimal("0.34", METRE), decimal("0.14", METRE), decimal("0.012", METRE))
 >>> racket.moments(decimal("0.3", KILOGRAM))
 >>> tensor = InertiaTensor(racket.moments(decimal("0.3", KILOGRAM)))
@@ -50,9 +50,9 @@
   <h2><span class="sec">§2</span>Poinsot's construction</h2>
   <p>Seen from the body, the tip of <var>L</var> is held on two surfaces at once. One is the sphere of constant size, <var>L</var><sub>1</sub>² + <var>L</var><sub>2</sub>² + <var>L</var><sub>3</sub>² = <var>L</var>². The other is the ellipsoid of constant energy, <var>L</var><sub>1</sub>²/<var>I</var><sub>1</sub> + <var>L</var><sub>2</sub>²/<var>I</var><sub>2</sub> + <var>L</var><sub>3</sub>²/<var>I</var><sub>3</sub> = 2<var>E</var>. The tip runs along the curve where the two meet, the polhode. Poinsot read this construction to the Académie des sciences in 1834. It shows the shape of the motion without solving the equations.</p>
   <p>Where the sphere cuts the ellipsoid decides the curve. With <var>L</var>²/(2<var>E</var>) between <var>I</var><sub>1</sub> and <var>I</var><sub>2</sub>, the polhode loops round the least axis. Between <var>I</var><sub>2</sub> and <var>I</var><sub>3</sub>, it loops round the greatest axis. At <var>I</var><sub>2</sub> exactly it is the separatrix, the polhode through the middle axis. The period of a loop is <var>T</var> = 4 <var>K</var>(<var>k</var>)/<var>p</var> <a class="aid" href="correctness.html#assumption-A6.20">A6.20</a>, and the calculator computes it from the moments and the spin:</p>
-  {{code:engine/tier6_rotation/closed_form_space.py:polhode_period}}
+  {{code:physics/rotation/closed_form_space.py:polhode_period}}
   <p>The bracket <var>M</var>(1, <var>k</var>′) is the arithmetic-geometric mean. Its two iterates enclose it at every step, so the period carries a proven range:</p>
-  {{code:engine/tier6_rotation/closed_form_space.py:agm}}
+  {{code:physics/rotation/closed_form_space.py:agm}}
 </section>
 
 <section id="separatrix">
@@ -77,7 +77,7 @@
   <p class="formula"><var>ε̈</var><sub>1</sub> = <var>Ω</var>² (<var>I</var><sub>2</sub> − <var>I</var><sub>1</sub>)(<var>I</var><sub>3</sub> − <var>I</var><sub>2</sub>) / (<var>I</var><sub>1</sub> <var>I</var><sub>3</sub>) <var>ε</var><sub>1</sub>.</p>
   <p>About the middle axis both brackets are positive, the factor of <var>ε</var><sub>1</sub> is positive, and the slip grows as <var>e</var><sup><var>λt</var></sup>. About the least or the greatest axis the same steps give a factor of the other sign, and the slip swings about zero: the small loops of §2. A slip about the middle axis grows at first as <var>e</var><sup><var>λt</var></sup>, with the growth rate <a class="aid" href="correctness.html#assumption-A6.20">A6.20</a></p>
   <p class="formula"><var>λ</var> = <var>Ω</var> √((<var>I</var><sub>2</sub> − <var>I</var><sub>1</sub>)(<var>I</var><sub>3</sub> − <var>I</var><sub>2</sub>) / (<var>I</var><sub>1</sub> <var>I</var><sub>3</sub>))</p>
-  {{code:engine/tier6_rotation/closed_form_space.py:growth_rate}}
+  {{code:physics/rotation/closed_form_space.py:growth_rate}}
   <p>The racket spins 2 turns a second, 12.5664 rad/s about its middle axis, with a slip of 0.125664 rad/s about the handle. The session computes its period and its growth rate:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> import math

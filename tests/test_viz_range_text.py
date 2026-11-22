@@ -42,7 +42,7 @@ def test_a_vector_writes_each_component_with_its_own_range():
 
 def test_a_written_bound_is_rounded_up_never_down():
     # 1.2345e-05 to two digits is 1.3e-05: the written bound holds the true one.
-    from engine.tier0_kinematics_scalar.quantity import rounded_up, written_range
+    from mathematics.quantity import rounded_up, written_range
 
     assert rounded_up(1.2345e-05) >= 1.2345e-05
     assert written_range(1e-17, 1.2345e-05) == "|x| ≤ 1.3e-05"

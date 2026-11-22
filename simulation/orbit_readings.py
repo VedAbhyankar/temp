@@ -20,9 +20,9 @@ representation, written once each below. Every number is a Quantity with its ran
 verdict "bound" is proven only where the whole range of eps lies below zero (A5.51).
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity, sqrt
-from engine.tier1_vectors.vector import Vector
-from engine.tier5_gravitation.units import G
+from mathematics.quantity import DIMENSIONLESS, Quantity, sqrt
+from mathematics.vector import Vector
+from physics.gravitation.units import G
 
 
 def in_space(vector):

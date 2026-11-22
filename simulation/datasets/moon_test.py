@@ -16,8 +16,8 @@ figure is a statement, and a comparison with it is undecided (A0.40). The Paris 
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
-from engine.tier1_vectors.angles import PI
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from mathematics.angles import PI
 from simulation.data import Dataset, Measurement, Source, stated
 
 PRINCIPIA_1729 = Source(

@@ -1,7 +1,7 @@
 # Tier 0's Quantity, audited line by line
 
 Written 2026-10-13 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 1). The audit reads
-`engine/tier0_kinematics_scalar/quantity.py` (675 lines) in full, the exponential in `rate_law.py`, the quadratic in
+`mathematics/quantity.py` (675 lines) in full, the exponential in `rate_law.py`, the quadratic in
 `closed_form.py` and the registry in `assumptions.py`, all on `main` at 7fe270d2. It changes no engine code. Every
 counterexample below was run in a scratch Python 3.14.7 session against that commit, with exact rationals
 (`fractions.Fraction`) as the reference; the commands are given so a reviewer can repeat them.
@@ -109,7 +109,7 @@ hull of two ranges and an overlap test. Missing, in the order to build them, eac
    on its intervals: exp, log, sqrt (moved), sin, cos, atan, sinh, cosh, and after them tan, atan2, tanh and the
    real power. Each is a named function on a Quantity, refusing outside its domain with a registered id (A0.52 in
    F7). The nine tiers' copies are the other auditor's (branch `wip/rigor-functions`). The unified set belongs in
-   Tier 0, in `engine/tier0_kinematics_scalar/real_functions.py`, a logged re-opening: Tier 1 calls cos and sin,
+   Tier 0, in `physics/kinematics/real_functions.py`, a logged re-opening: Tier 1 calls cos and sin,
    and a tier imports no later tier, so the lowest consumer's package holds them until Phase R moves them, with
    `Quantity` and `Vector`, into the mathematics engine (`mathematics_advanced.md`, section 3). Tier 0's `exp` moves
    there from `rate_law.py`, and `sqrt` from `quantity.py` with a re-export.
@@ -508,8 +508,8 @@ From the repository root, in Python 3.13 or later:
 
     from fractions import Fraction as F
     import math
-    from engine.tier0_kinematics_scalar.quantity import *
-    from engine.tier0_kinematics_scalar import rate_law, closed_form as cf
+    from mathematics.quantity import *
+    from physics.kinematics import rate_law, line_closed_form as cf
     q = Quantity(1.25) / Quantity(2.0**-449, radius=5e-324)                     # Q1
     d = q - Quantity(q.value)
     F(d.upper) >= F(1.25) / (F(2.0**-449) - F(5e-324)) - F(q.value)           # False
@@ -526,7 +526,7 @@ From the repository root, in Python 3.13 or later:
 
 The window's pass over Tier 0 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
 2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
-It read `engine/tier0_kinematics_scalar/` (seven modules), `simulation/presets/tier0.py`, `tier0_history.py` and
+It read `physics/kinematics/` (seven modules), `simulation/presets/tier0.py`, `tier0_history.py` and
 `tier0_thought.py` (22 presets), `docs/tier_notes/tier0.md`, `docs/walkthrough/tier0.md`, `docs/guide/correctness.html`
 and this audit, on `main` at 4ec57e21. Checks run: `tools/run_preset.py BALL_DROP` (the notes' first Measured row
 holds: noticed at 2.021 s, window 2.020 to 2.022 s); a count of the literal −9.8 m/s² (15 lines in `tier0.py`, no
@@ -568,7 +568,7 @@ one function and checks the exact reference reads the boxes exactly.
 ### Sprint P2: Tier 0's other refusals through `enforce` (A0.11, A0.17, A0.22 to A0.47), after C1 and C2
 
 The worker lists in this section every refusal citing a Tier 0 id outside `quantity.py` (`grep -nE "A0\.[0-9]+"` over
-`engine/tier0_kinematics_scalar/` and `simulation/*.py`, the lines that raise), each with its kind by
+`physics/kinematics/` and `simulation/*.py`, the lines that raise), each with its kind by
 `creative_mode.md` section 2, and converts them in groups of at most eight lines per commit, in the form of
 `rigor_sweep.md` section 4. `closed_form.py:94`, `return []  # A0.19`, is an outcome (a body at rest never arrives)
 and stays one. The test: for each converted id, a failing input raises with `failure.assumption_ids` holding the id;

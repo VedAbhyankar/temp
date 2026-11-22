@@ -42,7 +42,7 @@ Set the number of kicks to 3: the criterion is 2.09 rad, the gap is R/2 and the 
 ### Build it yourself
 
 ```python
-from engine.tier1_vectors.polygon import polygon_path
+from physics.kinematics.polygon import polygon_path
 from simulation.datasets.moon_test import MOON_MEAN_DISTANCE, MOON_SIDEREAL_PERIOD
 scene.set_axes(2)
 scene.set_step_size(decimal("3600", SECOND))

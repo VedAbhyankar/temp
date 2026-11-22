@@ -27,8 +27,8 @@ import pytest
 
 from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS
 
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics import quantity
+from mathematics.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,

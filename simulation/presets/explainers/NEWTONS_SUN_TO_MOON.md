@@ -48,9 +48,9 @@ Put Plymouth's figures in for Sturmy's: Newton gives L + S to L − S as 41 to 2
 ### Build it yourself
 
 ```python
-from engine.tier1_vectors.vector import Vector2
-from engine.tier5_gravitation import tides
-from engine.tier5_gravitation.units import EARTH_GM, MOON_GM, SUN_GM
+from mathematics.vector import Vector2
+from physics.gravitation import tides
+from physics.gravitation.units import EARTH_GM, MOON_GM, SUN_GM
 
 moon_distance = decimal("384400000", METRE)
 sun_distance = decimal("149597870700", METRE)

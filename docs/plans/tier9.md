@@ -1,9 +1,9 @@
 # Plan: Tier 9, oscillation and waves
 
-Part of `docs/plans/tiers_8_to_13.md`. Package `engine/tier9_oscillation/`. Written on 2026-10-06 from the draft of
+Part of `docs/plans/tiers_8_to_13.md`. Package `physics/oscillation/`. Written on 2026-10-06 from the draft of
 the same day, against the plan for Tier 8 (`docs/plans/tier8.md` on branch `wip/plan-tier8`; Tier 8 is planned and not
-built), the engine as it stands (Tier 5's `World` and `Law` in `engine/tier5_gravitation/integrators.py`, Tier 6's
-`reduced` in `engine/tier6_rotation/body.py`, Tier 1's series in `engine/tier1_vectors/angles.py`) and the
+built), the engine as it stands (Tier 5's `World` and `Law` in `physics/gravitation/laws.py`, Tier 6's
+`reduced` in `physics/rotation/body.py`, Tier 1's series in `mathematics/angles.py`) and the
 measured-data convention of `docs/guides/data.md` (A0.40, `simulation/data.py`). The sections follow the overview's order. A
 register of measured data, a section on finite propagation (the owner's thread: a push takes time to cross a body)
 and the chapter of the book are added.
@@ -577,7 +577,7 @@ for a bar alone; a driven system's ranges are estimated until the drive's local 
 
 ## Engine additions
 
-`engine/tier9_oscillation/`, the `math` module alone, nothing from a later tier. Names avoid the words the
+`physics/oscillation/`, the `math` module alone, nothing from a later tier. Names avoid the words the
 architecture test reserves for later tiers (Tier 10's `lagrang…` and `hamilton…`; Tier 12's `temperature`, `pressure`,
 `entropy` and `thermo…`): the air's stiffness enters as a bulk modulus, and Lagrange's chain is cited in the notes
 alone. The spec's `CoupledOscillatorChain` is built from primitives already in hand (Tier 2's particles, Tier 5's

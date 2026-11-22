@@ -1,7 +1,7 @@
 # Tier 15c's light in gravity: the rigour audit
 
 Written 2026-10-15 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 7's row for Tiers 15a to 15d). It audits
-what `wip/tier15c` adds beyond `wip/tier15b`, at e618a24c: `engine/tier15c_light/` (`deflection.py`, `shapiro.py`),
+what `wip/tier15c` adds beyond `wip/tier15b`, at e618a24c: `physics/relativity/general/` (`deflection.py`, `shapiro.py`),
 the datasets `simulation/datasets/light_deflection.py` and `shapiro_delay.py`, the presets in
 `simulation/presets/tier15c.py` with their two explainers, the three test modules and `docs/tier_notes/tier15c.md`.
 Tier 15b's `orbit.rk4_step`, which 15c calls, belongs to the audit of Tier 15b; `Quantity` to the Tier 0 audit.
@@ -76,8 +76,8 @@ it need be).
 | D10 | notes "Trigger"; explainers | the history told candidly, the 1919 error budget (brief) | defect | the notes give two figures and no history: the three instrument sets, the astrographic plates set aside for a change of focus, the systematic terms (scale, temperature, the comparison plates taken months apart), the 1979 re-measurement of the Sobral plates, and the dispute over selection (Earman and Glymour 1980; Kennefick 2009) are absent |
 | D11 | datasets/light_deflection.py:9-12, 37-38 | VLBI's γ = 0.99983 ± 0.00045 | defect | "the value was not read in the text"; one measurement where the brief asks VLBI's measurements; the later geodetic-VLBI determinations (Lambert and Le Poncin-Lafitte 2011; Fomalont et al. 2009) are absent; the ±'s convention unread |
 | D12 | datasets/shapiro_delay.py:4-6, 18, 26-27 | Cassini's γ − 1 = (2.1 ± 2.3) × 10⁻⁵, a standard uncertainty | defect | the abstract prints the figure without its convention; the paper's body is unread, so kind "standard" is assumed. The 250 μs of Viking and the echoes of Shapiro (1971) are cited and unread; no measured delay meets the run anywhere |
-| D13 | engine/tier15c_light/ | a simple lens: the lens equation, its images as roots decided by ranges (brief) | defect | absent: no lens equation, no Einstein radius, no images, magnifications or ring, no preset, no data, no notes section |
-| D14 | engine/tier15c_light/, simulation/assumptions.py | every assumption registered, enforced on its line, tested (rule 6) | defect | 15c registers no id. Unregistered: the ray is a null geodesic in the geometric-optics limit, its own energy neglected; the ray escapes (b > b_c, δ < π for the sweep); the endpoints are held still through the round trip; the solar corona's dispersive delay and bending are neglected (Cassini's multi-frequency links remove them, the run never sees them); γ is read through first-order forms with general relativity's second-order term subtracted |
+| D13 | physics/relativity/general/ | a simple lens: the lens equation, its images as roots decided by ranges (brief) | defect | absent: no lens equation, no Einstein radius, no images, magnifications or ring, no preset, no data, no notes section |
+| D14 | physics/relativity/general/, simulation/assumptions.py | every assumption registered, enforced on its line, tested (rule 6) | defect | 15c registers no id. Unregistered: the ray is a null geodesic in the geometric-optics limit, its own energy neglected; the ray escapes (b > b_c, δ < π for the sweep); the endpoints are held still through the round trip; the solar corona's dispersive delay and bending are neglected (Cassini's multi-frequency links remove them, the run never sees them); γ is read through first-order forms with general relativity's second-order term subtracted |
 | D15 | datasets/light_deflection.py:31-38; presets/tier15c.py:62-75 | dimensions at every operation (rule 2) | defect | deflections in arcseconds enter as DIMENSIONLESS quantities and the engine's in radians as floats: the scale lives in variable names, so a radian prediction set beside an arcsecond record passes every check and is wrong by 206 265 |
 | D16 | test_tier15c_shapiro.py:29, 32, 36, 37; test_tier15c_trigger.py:55-58; test_tier15c_shapiro_preset.py:32-36 | every tolerance derived (rule 8) | defect | 1 × 10⁻⁹ s, 10⁻¹⁵ s, 10⁻⁶ and 10⁻⁷ arcseconds and 10⁻⁶ μs carry no derivation. The trigger's "estimate below 10⁻⁷ arcseconds" passes while the error is 1.99 × 10⁻⁷ (D1). The test and module docstring call the second-order term "the enhanced term", which the module says it is not |
 | D17 | deflection.py:9-17, 35-37; notes "The null orbit" | the null orbit and the 15π/4 term from Weinberg 1972, §8.7 | defect | §8.7 of Weinberg's Gravitation and Cosmology is the radar echo delay; the deflection is §8.5 (to confirm in the book); the second-order coefficient in b is given by Epstein and Shapiro (1980, Phys. Rev. D 22, 2947) and Keeton and Petters (2005, Phys. Rev. D 72, 104006), to be read and cited |
@@ -93,7 +93,7 @@ it need be).
 ### The tool's 51 findings
 
 `tools/rigor_audit.py scan` (main's copy, run over the branch and removed) lists 47 findings for
-`engine/tier15c_light` and 4 for `simulation/presets/tier15c.py`; the datasets have none. Ruled: 38 defects, 1 gap, 12
+`physics/relativity/general` and 4 for `simulation/presets/tier15c.py`; the datasets have none. Ruled: 38 defects, 1 gap, 12
 false positives.
 
 R1, bare floats (31): 27 defects, 4 false positives.
@@ -216,7 +216,7 @@ b = 2.59 r_s raises naming A15c.2.
 
 ### Sprint 3: the 15c registry (D4, D14)
 
-`engine/tier15c_light/assumptions.py` registers A15c.1 to A15c.5 (A15c.6 with the lens), each with its enforcing
+`physics/assumptions/tier15c.py` registers A15c.1 to A15c.5 (A15c.6 with the lens), each with its enforcing
 functions or the reason none exists, and the tests named. Each refusal of deflection.py and shapiro.py names its id;
 `null_deflection` refuses b ≤ b_c with A15c.2 before integrating. Test: each registered id has an enforcing line or a
 stated reason; b = 2 r_s raises naming A15c.2 at once.
@@ -238,7 +238,7 @@ and 8000 intervals change by ratios within 20 % of 16.
 
 GM from `SUN_GM` (one value for 15c), R_sun and the AU from a record of defined constants (IAU 2015 B3, IAU 2012 B2),
 Cassini's γ read from `SHAPIRO_DELAY_DATA` by the preset alone, `cassini_evidence`'s σ removed from the engine, the
-geometry (1.6 R_sun, 6 AU) a dataset record marked unverified. Test: `engine/tier15c_light` holds no measured figure
+geometry (1.6 R_sun, 6 AU) a dataset record marked unverified. Test: `physics/relativity/general` holds no measured figure
 (a scan of its constants), and the presets' verdicts are unchanged.
 
 ### Sprint 7: reading 1919 (D9, D10; web access)
@@ -263,7 +263,7 @@ day from JPL Horizons as a record. Each VLBI row a record; the preset compares e
 
 ### Sprint 10: the lens, engine (D13, section 4.3)
 
-`engine/tier15c_light/lens.py`: `einstein_radius`, `image_positions` (both roots with ranges, β = 0 the ring as a
+`physics/relativity/general/lens.py`: `einstein_radius`, `image_positions` (both roots with ranges, β = 0 the ring as a
 typed outcome where β's range holds zero, item 89), `magnifications`; A15c.6 registered. Test: θ± satisfy the lens
 equation within their ranges; θ₊θ₋ = −θ_E² within the ranges; μ₊ + μ₋ = 1 and \|μ₊\| + \|μ₋\| = (u² + 2)/(u√(u² + 4)) within the
 ranges for u from 0.01 to 10.

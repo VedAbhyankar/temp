@@ -6,7 +6,7 @@ the publisher's page, on 2026-10-19; the paper's body was not read, and the unce
 note records this (A0.40).
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS
+from mathematics.quantity import DIMENSIONLESS
 from simulation.data import Dataset, Source, measured
 
 KUSCH_FOLEY_SOURCE = Source(

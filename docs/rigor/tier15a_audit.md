@@ -1,7 +1,7 @@
 # Tier 15a's clocks in gravity: the rigour audit
 
 Written 2026-10-15 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 2, and section 7's row for
-Tiers 15a to 15d). It audits the branch `wip/tier15a` at 5ee98845: `engine/tier15a_clocks_in_gravity/` (`metric.py`,
+Tiers 15a to 15d). It audits the branch `wip/tier15a` at 5ee98845: `physics/relativity/general/` (`metric.py`,
 `clocks.py`, `schwarzschild.py`, `assumptions.py`), the presets `simulation/presets/tier15a.py` with their two
 explainers, the dataset `simulation/datasets/gravity_clocks.py` and the rows of `simulation/datasets/relativity.py`
 the presets read (Ashby 2003), the tests `tests/test_tier15a_*.py` and the lesson `docs/tier_notes/tier15a.md`.

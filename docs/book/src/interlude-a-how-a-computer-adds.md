@@ -5,7 +5,7 @@ Add 1 to 10¹⁶ in binary64 and subtract 10¹⁶ again. The answer printed is 0
 {{ref:ch:1}} drew the binary64 numbers on a line, named the spacing between neighbours ulp(x) and the rounding to the nearer of them fl(x), gave the reasons for that format, and built an arithmetic of ranges on two facts it used without the full proof: that a computer can tell which way a sum or a product was rounded, and that the ends of a range, rounded outward with that knowledge, hold every exact result. This interlude proves both from the bits up. It takes how an addition and a multiplication are carried out, what one rounding can cost, and how a few more operations find exactly what a sum or a product lost, each proof resting on the ones before it and each algorithm worked on a number.
 
 ::: sim
-The interlude's computed numbers are read as the book is built from `tools/book_figures/inta.py` and `tools/book_figures/ch01.py`, on the arithmetic of `engine/tier0_kinematics_scalar/quantity.py`.
+The interlude's computed numbers are read as the book is built from `tools/book_figures/inta.py` and `tools/book_figures/ch01.py`, on the arithmetic of `mathematics/quantity.py`.
 
 {{session}}
 >>> from book_figures import inta, ch01
@@ -83,7 +83,7 @@ for ∘ any of +, −, × and ÷, where u ≈ 1.11 × 10⁻¹⁶ is the *unit ro
 Below 2⁻¹⁰²² the relative bound fails: the spacing stays at 2⁻¹⁰⁷⁴ however small x is, so a result near 2⁻¹⁰⁷⁴ can be wrong by half of itself. The absolute bound of {{ref:eq:one-rounding}} still holds, as |fl(x) − x| ≤ 2⁻¹⁰⁷⁵. A sum or difference never rounds in that range: the operands are whole multiples of 2⁻¹⁰⁷⁴, so is their exact sum, and every multiple of 2⁻¹⁰⁷⁴ below 2⁻¹⁰²² is a binary64 number.
 
 ::: sim
-The engine's arithmetic depends on these properties, and `engine/tier0_kinematics_scalar/quantity.py` checks them as it loads (A0.7): 1 + 2⁻⁵³ must round to 1 (a tie, to even), (1 + 2⁻⁵²) + 2⁻⁵³ to 1 + 2⁻⁵¹ (a tie, to even, upward), 2⁵³ + 1 to 2⁵³, and 2⁵² + 1 must be exact. A machine that fails any of the four raises `ArithmeticError` before a range is computed. A rounding below the normal range is bounded by `_half_ulp`, max(ulp(x)/2, 2⁻¹⁰⁷⁴) (A0.8): half of 2⁻¹⁰⁷⁴ is no binary64 number, and the smallest positive number bounds it from above.
+The engine's arithmetic depends on these properties, and `mathematics/quantity.py` checks them as it loads (A0.7): 1 + 2⁻⁵³ must round to 1 (a tie, to even), (1 + 2⁻⁵²) + 2⁻⁵³ to 1 + 2⁻⁵¹ (a tie, to even, upward), 2⁵³ + 1 to 2⁵³, and 2⁵² + 1 must be exact. A machine that fails any of the four raises `ArithmeticError` before a range is computed. A rounding below the normal range is bounded by `_half_ulp`, max(ulp(x)/2, 2⁻¹⁰⁷⁴) (A0.8): half of 2⁻¹⁰⁷⁴ is no binary64 number, and the smallest positive number bounds it from above.
 :::
 
 ## Three lemmas {#sec:lemmas}
@@ -149,7 +149,7 @@ TwoSum finds exactly what a sum lost, and Dekker's product exactly what a produc
 :::
 
 ::: sim
-`_two_sum` in `engine/tier0_kinematics_scalar/quantity.py` is {{ref:eq:two-sum}} and {{ref:eq:two-sum-error}} in three lines, `s = a + b`, `t = s - a`, `(a - (s - t)) + (b - t)`, chosen for its lack of a branch. A sum's ends use the sign of the exact e it returns (A0.8), so a sum that rounds nothing, 20 m + 2 m, keeps its ends where they fall, [22, 22] m.
+`_two_sum` in `mathematics/quantity.py` is {{ref:eq:two-sum}} and {{ref:eq:two-sum-error}} in three lines, `s = a + b`, `t = s - a`, `(a - (s - t)) + (b - t)`, chosen for its lack of a branch. A sum's ends use the sign of the exact e it returns (A0.8), so a sum that rounds nothing, 20 m + 2 m, keeps its ends where they fall, [22, 22] m.
 :::
 
 ## TwoProduct: what a product lost {#sec:two-product}
@@ -259,7 +259,7 @@ One range carried through four operations, drawn about the exact result. Each ba
 :::
 
 ::: sim
-A `Quantity` in `engine/tier0_kinematics_scalar/quantity.py` holds `value`, `lower` and `upper`; its arithmetic computes the ends as above, `_sum_up`, `_corner_low` and `_corner_high` applying {{ref:eq:directed}} and its product form, and the value is the plain float result, so a run with ranges follows the same floating-point arithmetic as a run without (A0.4). `radius` reads the half-width from the ends. `_up` is the three moves, with `_GROWTH = 1 + 2⁻⁵⁰` and `_TINY = 2⁻¹⁰⁷²`, used where a radius comes from a formula, as in `quoted`; `_down` is the lower bound of a positive result, multiplied by 1 − 2⁻⁵⁰ and stepped down (A0.8). A quantity less itself is exactly zero (A0.20). The four ranges of {{ref:fig:chain}} are `decimal("0.1")`, `+ decimal("0.2")`, `* decimal("3")` and `- decimal("0.9")`, all dimensionless.
+A `Quantity` in `mathematics/quantity.py` holds `value`, `lower` and `upper`; its arithmetic computes the ends as above, `_sum_up`, `_corner_low` and `_corner_high` applying {{ref:eq:directed}} and its product form, and the value is the plain float result, so a run with ranges follows the same floating-point arithmetic as a run without (A0.4). `radius` reads the half-width from the ends. `_up` is the three moves, with `_GROWTH = 1 + 2⁻⁵⁰` and `_TINY = 2⁻¹⁰⁷²`, used where a radius comes from a formula, as in `quoted`; `_down` is the lower bound of a positive result, multiplied by 1 − 2⁻⁵⁰ and stepped down (A0.8). A quantity less itself is exactly zero (A0.20). The four ranges of {{ref:fig:chain}} are `decimal("0.1")`, `+ decimal("0.2")`, `* decimal("3")` and `- decimal("0.9")`, all dimensionless.
 :::
 
 What these facts bound is rounding. The larger error in the book's ranges, from {{ref:ch:2}} onward, is the truncation of a numerical method, ½ |a| dt² a step for forward Euler, whose proof concerns the method and the motion, the subject of {{ref:ch:IB}}.
@@ -321,7 +321,7 @@ u n²/20 = 10⁻⁶ s gives n of order 4 × 10⁵, about eleven hours of tenths;
 :::
 
 ::: problem twosum-run computational
-In Python, with `from engine.tier0_kinematics_scalar.quantity import _two_sum, _two_product`, find the errors of 1e16 + 1, 0.1 + 0.2 and 0.1 × 0.1, compare the last with `math.fma(0.1, 0.1, -0.1 * 0.1)`, and check each identity with `fractions.Fraction`.
+In Python, with `from mathematics.quantity import _two_sum, _two_product`, find the errors of 1e16 + 1, 0.1 + 0.2 and 0.1 × 0.1, compare the last with `math.fma(0.1, 0.1, -0.1 * 0.1)`, and check each identity with `fractions.Fraction`.
 ::: shows
 e = 1, −2.78 × 10⁻¹⁷ and −8.33 × 10⁻¹⁹, the fused multiply-add's error equal to the split's bit for bit, and Fraction(s) + Fraction(e) equal to Fraction(a) + Fraction(b), or Fraction(a) × Fraction(b), exactly.
 :::

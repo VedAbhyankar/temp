@@ -29,7 +29,7 @@ A step past the bound is refused, and the run does not start. The bound belongs 
 ### Build it yourself
 
 ```python
-from engine.tier0_kinematics_scalar.quantity import SECOND, decimal
+from mathematics.quantity import SECOND, decimal
 
 scene.add_flow("Channel, 8 places across, step past the bound", kind="channel", n=8, nu=0.5,
                dt=decimal("0.01", SECOND))  # refused: 0.01 s > 0.0078125 s (A13a.3.4)

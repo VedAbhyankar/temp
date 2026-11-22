@@ -7,7 +7,7 @@ Planck determination of the baryon density: a prediction, a different quantity f
 The least count of both is the printed digit, 0.0001. The paper's text, and its journal reference, are not read here.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS
+from mathematics.quantity import DIMENSIONLESS
 from simulation.data import Dataset, Source, measured
 
 AVER_2015 = Source(

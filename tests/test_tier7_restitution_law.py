@@ -7,15 +7,9 @@ tests run on the engine's own law with those constants and on its ranges.
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE_PER_SECOND,
-    Quantity,
-    between,
-    decimal,
-)
-from engine.tier7_collision.impulse import checked_restitution
-from engine.tier7_collision.restitution import SpeedLaw, envelope, restitution_at
+from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, Quantity, between, decimal
+from physics.collision.impulse import checked_restitution
+from physics.collision.restitution import SpeedLaw, envelope, restitution_at
 from simulation.datasets import ice_restitution as ice
 
 CM = 0.01  # metres a centimetre

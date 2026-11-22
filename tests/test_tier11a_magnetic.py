@@ -4,21 +4,15 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    IndeterminateError,
-    Quantity,
-    agrees,
-)
-from engine.tier1_vectors import angles
-from engine.tier1_vectors.angles import PI
-from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier2_dynamics.units import NEWTON
-from engine.tier5_gravitation import calculus
-from engine.tier5_gravitation.calculus import sqrt
-from engine.tier11a_charge import closed_form, dipole, lorentz, magnetic
-from engine.tier11a_charge.units import AMPERE, AMPERE_METRE_SQUARED, COULOMB, MU0, TESLA
+from mathematics.quantity import METRE, METRE_PER_SECOND, IndeterminateError, Quantity, agrees
+from mathematics import angles
+from mathematics.angles import PI
+from mathematics.vector import Vector2, Vector3
+from mathematics.units_dynamics import NEWTON
+from mathematics import calculus
+from mathematics.calculus import sqrt
+from physics.electromagnetism.charge import closed_form, dipole, lorentz, magnetic
+from physics.electromagnetism.charge.units import AMPERE, AMPERE_METRE_SQUARED, COULOMB, MU0, TESLA
 
 ONE_AMPERE = Quantity(1.0, AMPERE)
 THIN = Quantity(1e-3, METRE)
@@ -83,7 +77,7 @@ def test_parallel_currents_attract_with_amperes_force():
     assert agrees(pull, Quantity(82.843e-9, NEWTON, radius=1e-12))  # (mu0 / 2 pi)(sqrt 2 - 1)
     per_metre = MU0 / (2.0 * PI)
     # mu0/2pi from the record's CODATA 2022 mu0, 1.25663706127(20) x 10^-6 N/A^2, three sigmas
-    from engine.tier0_kinematics_scalar.records import CODATA_2022
+    from physics.kinematics.records import CODATA_2022
 
     mu0 = CODATA_2022["magnetic constant"]
     expected = Quantity(mu0.value.value / (2.0 * math.pi), per_metre.dimension,
@@ -142,7 +136,7 @@ def test_a_flat_scene_refuses_a_magnet_in_its_plane_and_a_field_along_it():
 def test_k_and_e_and_the_series_functions_hold_their_exact_values():
     import math
 
-    from engine.tier11a_charge import elliptic, functions
+    from mathematics import elliptic_integrals as elliptic, elementary as functions
 
     assert agrees(elliptic.k_integral(Quantity(0.25)), Quantity(1.6857503548, radius=1e-10))
     assert agrees(elliptic.e_integral(Quantity(0.25)), Quantity(1.4674622093, radius=1e-10))

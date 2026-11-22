@@ -2,11 +2,11 @@
 
 Written 2026-10-15 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 2, and section 7's row "14a to
 14e"). It audits the open branches `wip/tier14a` and its continuation `wip/tier14a-tunnel` together, at dbc1a522:
-`engine/tier14a_waves_of_matter/` (`grid.py`, `schrodinger.py`, `observables.py`, `errors.py`, `constants.py`,
+`physics/quantum/waves/` (`grid.py`, `schrodinger.py`, `observables.py`, `errors.py`, `constants.py`,
 `diffraction.py`, `double_slit.py`, `assumptions.py`), the runs in `simulation/wave_runs.py`, the registry rows in
 `simulation/readings.py`, the tests `tests/test_tier14a_*.py` and the lesson `docs/tier_notes/tier14a.md`. `Quantity`
-belongs to the Tier 0 audit; the electron's mass and the speed of light are Tier 11a's (`engine/tier11a_charge/units.py`)
-and belong to its audit; Tier 11d's `orders` and its rectangular `Complex` (`engine/tier11d_optics/complex_numbers.py`
+belongs to the Tier 0 audit; the electron's mass and the speed of light are Tier 11a's (`physics/electromagnetism/charge/units.py`)
+and belong to its audit; Tier 11d's `orders` and its rectangular `Complex` (`mathematics/complex_numbers.py`
 on `main`) belong to the Tier 11d audit. The owner's item 74 was set off by this code: Python's `complex`, a private
 tridiagonal solve, a norm checked against a counted estimate, and bare tolerances.
 
@@ -88,7 +88,7 @@ broken), gap (the result holds and is wider than it need be, or a piece the theo
 
 ### The tool's findings
 
-`tools/rigor_audit.py scan --ref HEAD` gives 27 rows for `engine/tier14a_waves_of_matter` and 29 for
+`tools/rigor_audit.py scan --ref HEAD` gives 27 rows for `physics/quantum/waves` and 29 for
 `simulation/wave_runs.py`. Ruled: 52 defects, 4 false positives.
 
 Engine, R1 (20): diffraction.py:31 and 45, false positives (Quantity arithmetic: a quotient of quantities and a scaling
@@ -201,7 +201,7 @@ sprint converts it line for line. The mathematics comes first (2.1, then 2.2, th
 
 ### Sprint 1: the complex disc, its sums and products (D1; `mathematics_advanced.md` 2.1)
 
-`engine/tier14a_waves_of_matter/complex_disc.py`: a `ComplexDisc(centre_re, centre_im, radius, dimension)`, the radius
+`mathematics/complex_disc.py`: a `ComplexDisc(centre_re, centre_im, radius, dimension)`, the radius
 rounded up; +, −, × by Gargantini and Henrici (1972), radius |a|s + |b|r + rs for (a, r)·(b, s), plus the centre's
 roundings counted (γ₂ on each part of the product, rounded up); the conjugate; |z|² as a `Quantity` range. Test, written
 first: the norm dx Σ|ψ_j|² of a 301-point Gaussian, taken in discs, is a range holding the 60-digit `decimal` value; and

@@ -1,7 +1,7 @@
 # Tier 11c's fields that move: the rigour audit
 
 Written 2026-10-15 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 2, and section 7's row for
-Tier 11c). It audits `engine/tier11c_fields_that_move/` on `main` at c9734071: `yee.py`, `grid_rounding.py`,
+Tier 11c). It audits `physics/electromagnetism/fields_that_move/` on `main` at c9734071: `yee.py`, `grid_rounding.py`,
 `dispersion.py`, `refinement.py`, `layer_reflection.py`, `field_momentum.py`, `retarded.py`, `radiation.py`,
 `propagation.py`, `galilean.py`, `units.py` and `assumptions.py`, with the simulation code that enforces Tier 11c's
 assumptions: `simulation/fields_that_move.py`, `simulation/propagation.py` and the `TIER11C_ASSUMPTIONS` of
@@ -9,7 +9,7 @@ assumptions: `simulation/fields_that_move.py`, `simulation/propagation.py` and t
 Tier 13a audit (its `CFL_TOLERANCE` and the `+ 1e-9` of `advance_to` are recorded there). `Quantity` belongs to the
 Tier 0 audit, vectors to the Tier 1 audit; 11c's asin belongs to `elementary_functions_audit.md` (its D3, sprint S3,
 merged: the caps at 0 and at the upper end of π/2 stand at `dispersion.py:50-66`), cited here and audited there. μ0
-and Coulomb's constant are Tier 11a's (`engine/tier11a_charge/units.py`) and belong to its audit; 11c reads them.
+and Coulomb's constant are Tier 11a's (`physics/electromagnetism/charge/units.py`) and belong to its audit; 11c reads them.
 
 Line numbers are those of c9734071. The runs are two scratch scripts: every closed form against the same quantity
 worked to 60 digits in `decimal` (sine from its series, arcsine by bisection on it), the grid against the same grid
@@ -83,7 +83,7 @@ is broken), gap (the result holds and is wider than it need be, or a piece the t
 | D6 | yee.py:419-430, 495-504; simulation/fields_that_move.py:49-54 | each kick (dt/ε₀)J, and a field made by sources alone carrying μ₀'s share | defect | the kick takes about twelve roundings (dt, ε₀, the quotient, ds^d, the weight, the two products); `injected` counts seven of them through γ₇ times the largest kick. A field made by sources alone takes `MU0_SHARE` times its value, μ₀'s relative radius times 1 + 2⁻⁴⁸, and the extra 2⁻⁴⁸ covers 3.6e-15 of 4.5e-10, below the five uncounted roundings. The source's strength comes from `math.sin` and `math.exp`, which carry no error bound |
 | D7 | simulation/fields_that_move.py:225 | the grid steps while a whole step fits before the scene's time (A11.49) | defect | `time * (1.0 + 1e-12)` names no derivation (rule 8), and decides on floats: `grid.time` is `amperes * dt`, a float product whose own rounding grows with the steps (G6) |
 | D8 | dispersion.py:81-85, 88-90 | the phase error of a plane wave along a direction, exact (A11.38) | defect | the direction is checked to `1e-12` (an underived tolerance) and then taken as exact: `diagonal(2)` and `diagonal(3)` are off the unit sphere by −1.8e-16 and 2.7e-16, so the angles π n_i/N belong to a slightly different wave, and c\|k\|dt/2 = Sπ/N assumes \|n\| = 1 |
-| D9 | yee.py:116-117, 123-124, 143-144, 320-321; units.py:40-41; dispersion.py:82-83, 96-97; propagation.py:56-57; retarded.py:307-308; and every 11c raise | each refusal names its assumption and goes through one named check (items 81, 88) | defect | these raise with no id in the message; `heaviside_field` with \|v\| ≥ c reaches `numbers.sqrt` of a negative and raises from Tier 10 without A11.43. No 11c refusal goes through `enforce`, which `creative_mode.md` section 1 places in `engine/tier0_kinematics_scalar/enforcement.py` (not yet on main) |
+| D9 | yee.py:116-117, 123-124, 143-144, 320-321; units.py:40-41; dispersion.py:82-83, 96-97; propagation.py:56-57; retarded.py:307-308; and every 11c raise | each refusal names its assumption and goes through one named check (items 81, 88) | defect | these raise with no id in the message; `heaviside_field` with \|v\| ≥ c reaches `numbers.sqrt` of a negative and raises from Tier 10 without A11.43. No 11c refusal goes through `enforce`, which `creative_mode.md` section 1 places in `mathematics/enforcement.py` (not yet on main) |
 | D10 | assumptions.py; yee.py:390, 512; simulation/fields_that_move.py:422 | the registry says where each assumption is checked, or why it cannot be | defect | A11.40 and A11.47 are cited and registered nowhere (`docs/tier_notes/tier11c.md`:557 calls them open work). A11.37 is a theorem (`GridRounding.radius`), A11.46 an omission with no check possible, A11.48 a bound read by the simulation's flags (A11.52): their entries say neither. A11.42 is enforced by the choice at yee.py:143-146, whose raise lacks the id. `Path.fastest = 0.0` on the base class (retarded.py:85) passes A11.43's check for any path that does not set it |
 | D11 | dispersion.py; refinement.py; layer_reflection.py; radiation.py:26-29; simulation/fields_that_move.py:335-375 | each truncated model carries its model error (rule 7; items 72, 86) | defect | (a) the grid as a field: no assumption names the passage, and no run computes its criterion (points per wavelength N, the Courant number S, the order 2) or carries its model error on a reading; `grid_reading` shows N and one wave's phase error for an oscillating source, and probes carry the rounding radius alone. Lax's equivalence theorem (consistency of order 2 and the stability of H2 give convergence) is named nowhere. (b) the absorbing layer's measured reflection is a flag and enters no reading as an error. (c) Larmor's power is the β → 0 limit of Liénard's q²γ⁶(a² − \|β × a\|²)/(6πε₀c³), with no model error. (d) A11.46's share τ₀ω is computed and carried by no reading. (e) `refinement.estimate` returns a bare float with no label, and Richardson's 4/3 assumes the asymptotic regime |
 | D12 | field_momentum.py:69-199; simulation/fields_that_move.py:300-333 | the rate of the field's interaction momentum and the account of A11.45 | defect | floats throughout: Gauss–Legendre nodes by Newton's method stopped at `1e-16` with no error bound (a fourth quadrature in `operators_inventory.md`), `h = 1e-4 * gap / fastest` underived, the centred difference's truncation uncounted, the quadrature's error estimated by refinement and returned as a float; `holds` when the gap is within `3.0 * estimate` plus the forces' radius, a factor by taste, decided on nominal values |
@@ -92,7 +92,7 @@ is broken), gap (the result holds and is wider than it need be, or a piece the t
 | D15 | layer_reflection.py:36-41, 216-220; simulation/fields_that_move.py:413-416 | a layer returning more than 1 % is shown failing (A11.41) | defect | `TARGET = 0.01` is a fixed percentage threshold, which `docs/guides/data.md` excludes as a rule, decided on the upper end alone; `energy ± energy_bound` rounded to nearest (a half-unit hole at each end of "returned"); "left" a bare float |
 | D16 | simulation/propagation.py:54-75, 200-245 | each interaction acting at once flagged past the model tolerance (A11.52) | defect | the crossing ratio is worked from the nominal places and speeds in floats and compared with `>`: a midpoint decision with no A0.27 label (item 76) |
 | D17 | simulation/presets/tier11c.py:58-73; simulation/datasets/light_speed.py:183-187; simulation/datasets/induction.py:35-44 | Maxwell's 1/√(μ₀ε₀) set beside the measurements of light's speed | defect | no named function computes 1/√(μ₀ε₀); the preset reads the scene's c, and since ε₀ is defined as 1/(μ₀c²) the comparison is circular. The bench's prediction is Weber and Kohlrausch's ratio of units, whose row was taken from search summaries of Longair's commentary, its uncertainty "unread" (their 1857 paper not read): the source's own statement or scatter is the first choice of `docs/guides/data.md`, and "the source prints none" is not yet established. Foucault's bound (σ = 500 000/√3 m/s, a maximum) and Evenson's 299 792 456.2(1.1) m/s are recorded with source and convention and hold |
-| D18 | engine/tier11a_charge/units.py (read by yee.py:32-33) | μ₀ as a dataset record | defect, Tier 11a's | CODATA 2018's 1.25663706212(19) × 10⁻⁶ N/A² is written in code; CODATA 2022 gives 1.25663706127(20) × 10⁻⁶. The record and the update belong to the Tier 11a audit; 11c's `MU0_SHARE` follows |
+| D18 | physics/electromagnetism/charge/units.py (read by yee.py:32-33) | μ₀ as a dataset record | defect, Tier 11a's | CODATA 2018's 1.25663706212(19) × 10⁻⁶ N/A² is written in code; CODATA 2022 gives 1.25663706127(20) × 10⁻⁶. The record and the update belong to the Tier 11a audit; 11c's `MU0_SHARE` follows |
 | D19 | yee.py:569-572; field_momentum.py:290-316 | the field's energy and the account in joules | defect | `energy()` returns a bare float in joules; the account's `scale = ½ε₀ds^d` is a float product whose rounding is said to be covered by "eps0's measured share, generously twice it", with no line of proof; "residual" and "bound" are returned as bare floats |
 | G1 | grid_rounding.py:143-160 | the radius at S√d = 1 | gap | sound and quadratic in the steps: Σ each·(H − h) summed over half-steps. Along d'Alembert's two characteristics a value gathers at most two contributions of weight at most 1 from each earlier half-step, a bound linear in the steps; the run shows the error at 5.9e-4 of the radius after 60 steps |
 | G2 | dispersion.py:48, 84-85 | the phase error at N = 2 and S√d = 1 | gap | the Nyquist wave at the magic step has Sσ = 1 exactly and ωdt/2 = π/2; the range of sin(π/2) reaches past 1 and the call is refused. asin's hull at 1 is π/2, so an argument whose range reaches 1 and no further can be taken |
@@ -105,7 +105,7 @@ is broken), gap (the result holds and is wider than it need be, or a piece the t
 
 ### The tool's 125 findings
 
-`docs/RIGOR_AUDIT.md` lists 125 findings for `engine/tier11c_fields_that_move`, made at an earlier commit (some line
+`docs/RIGOR_AUDIT.md` lists 125 findings for `physics/electromagnetism/fields_that_move`, made at an earlier commit (some line
 numbers moved with S3: `dispersion.py:44` is now 51). Ruled: 45 defects, 1 gap, 79 false positives.
 
 R1, bare floats (70): 27 defects, 43 false positives.
@@ -319,7 +319,7 @@ Register A11.40 (a current deposited by linear weights) and A11.47 (a reading by
 enforcing lines (`yee.py:388-430, 511-515`) and a test each, or remove the citations; A11.37's entry says it is a
 theorem proven in `GridRounding.radius`, A11.46's that no check is possible and its share is carried by Sprint 13,
 A11.48's that the simulation's A11.52 rows read it. Test: `tests/test_tier11c_assumptions.py` finds every A11 id cited
-in `engine/tier11c_fields_that_move` and the 11c simulation registered.
+in `physics/electromagnetism/fields_that_move` and the 11c simulation registered.
 
 ### Sprint 10: the direction as a lattice vector (D8, G2, A11.38)
 

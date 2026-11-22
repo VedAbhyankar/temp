@@ -14,11 +14,11 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, Quantity, decimal
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier10_analytical import brackets, integrators
-from engine.tier10_analytical.central import CentralPower, eccentricity_vector, orbit
-from engine.tier10_analytical.coordinates import State
+from mathematics.quantity import METRE, SECOND, Quantity, decimal
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.analytical import brackets, integrators
+from physics.analytical.central import CentralPower, eccentricity_vector, orbit
+from physics.analytical.coordinates import State
 
 DT = 0.002
 

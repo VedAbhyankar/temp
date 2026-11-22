@@ -1,7 +1,7 @@
 # Geometry of numerical integration
 
 ::: sim
-Every number in this interlude is worked out as the book is built by the functions of `tools/book_figures/intd.py`, on the pendulum of the catalogue in `engine/tier10_analytical/catalog.py` stepped by `engine/tier10_analytical/integrators.py`, the modified Hamiltonian of `bands.verlet_shadow`, and Newton's polygon stepped by Tier 5's `World`.
+Every number in this interlude is worked out as the book is built by the functions of `tools/book_figures/intd.py`, on the pendulum of the catalogue in `physics/analytical/catalog.py` stepped by `physics/analytical/integrators.py`, the modified Hamiltonian of `bands.verlet_shadow`, and Newton's polygon stepped by Tier 5's `World`.
 
 {{session}}
 >>> import math
@@ -90,7 +90,7 @@ Two checks. For the linear oscillator V = ½ k q², and H̃ = (p²/(2m))(1 + x²
 One more property fixes the series' shape. Verlet's step is its own reverse: the step of −h applied to ($q_1$, $p_1$) undoes the half kick, the drift and the half kick in turn and returns (q, p), so $Φ_{−h}$ = $Φ_h$⁻¹. A method with this property is a {{define:symmetric method}}, and its modified equation holds only even powers of h. Write $f̃_h$ for the right side of {{ref:eq:modified}}. Its flow over the time h is $Φ_h$, so the flow of $f̃_h$ over the time −h is $Φ_h$⁻¹ = $Φ_{−h}$. The flow of $f̃_{−h}$, the modified equation of the step −h, over the time −h is also $Φ_{−h}$, by definition. The two series in h, $f̃_h$ and $f̃_{−h}$, therefore have the same flow over the time −h, and the matching determines the coefficients of such a series uniquely, order by order; so $f̃_{−h}$ = $f̃_h$, that is, Σ (−h)ʲ $f_j$ = Σ hʲ $f_j$, and every coefficient of odd order is zero. Verlet's local error after the correction h² $H_2$ is of order h⁵.
 
 ::: sim
-`bands.verlet_shadow(system, phase, dt, mass)` in `engine/tier10_analytical/bands.py` returns H̃ = H + h² $H_2$ and h² $H_2$, with V″(v, v) read from the Jacobian of the phase field by dual numbers and F from `integrators.forces`. It checks the mass matrix constant and H separable, as the step does (A10.9), and states the remainder, of order h⁴, as estimated (A10.10). `tests/test_tier10_shadow.py` halves the step on the 60° pendulum.
+`bands.verlet_shadow(system, phase, dt, mass)` in `physics/analytical/bands.py` returns H̃ = H + h² $H_2$ and h² $H_2$, with V″(v, v) read from the Jacobian of the phase field by dual numbers and F from `integrators.forces`. It checks the mass matrix constant and H separable, as the step does (A10.9), and states the remainder, of order h⁴, as estimated (A10.10). `tests/test_tier10_shadow.py` halves the step on the 60° pendulum.
 :::
 
 ## Why the correction is a Hamiltonian {#sec:hamiltonian}

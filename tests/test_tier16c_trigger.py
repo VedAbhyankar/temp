@@ -6,10 +6,10 @@ precession takes away (A16c.2).
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE_PER_SECOND, Quantity
-from engine.tier16b_fine_structure.fine_structure import dirac_splitting_cm
-from engine.tier16c_thomas.spin_orbit import doublet_cm, residual, sigma_units, wavenumber_cm
-from engine.tier16c_thomas.thomas import thomas_factor
+from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, Quantity
+from physics.quantum.fine_structure.fine_structure import dirac_splitting_cm
+from physics.quantum.thomas.spin_orbit import doublet_cm, residual, sigma_units, wavenumber_cm
+from physics.quantum.thomas.thomas import thomas_factor
 from simulation.datasets.hydrogen_lines import NIST_SPLITTING_CM, NIST_SPLITTING_SIGMA_CM
 
 

@@ -4,7 +4,7 @@
  * (globalThis.PhysicsTier1).
  *
  *   ch07.areas  a planet launched from perihelion at a chosen speed, stepped by velocity
- *               Verlet as engine/tier5_gravitation/integrators.py steps it; the sectors it
+ *               Verlet as physics/gravitation/laws.py steps it; the sectors it
  *               sweeps in equal times, their areas, and its period beside Kepler's third law.
  *               The run is the nominal run; its truncation is Chapter 8's subject, and the
  *               readings of the run are shown without a range.

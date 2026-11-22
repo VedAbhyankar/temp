@@ -32,7 +32,7 @@ LID = 1.0  # m/s, the top wall's speed U, with the cavity side L = 1 m
 
 
 def test_the_cavity_minimum_extrapolated_from_three_grids_agrees_with_ghia():
-    from engine.tier13a_continuum import cavity
+    from physics.continuum import cavity
 
     minima = []
     for n in SIDES:
@@ -50,7 +50,7 @@ def test_the_cavity_minimum_extrapolated_from_three_grids_agrees_with_ghia():
 
 
 def test_the_walls_pass_no_fluid_and_the_projection_leaves_the_divergence_below_1e6():
-    from engine.tier13a_continuum import cavity
+    from physics.continuum import cavity
 
     state = cavity.run_to_steady(n=N, reynolds=RE, lid=LID, max_time=0.5)
     assert all(state.u[0][j] == 0.0 and state.u[N][j] == 0.0 for j in range(N))
@@ -59,7 +59,7 @@ def test_the_walls_pass_no_fluid_and_the_projection_leaves_the_divergence_below_
 
 
 def test_richardson_recovers_the_order_and_limit_of_an_exact_power_law():
-    from engine.tier13a_continuum import cavity
+    from physics.continuum import cavity
 
     # f = -0.2 + 0.4 h^0.9 on N = 16, 24 and 32: the order and the limit come back to rounding.
     values = [-0.2 + 0.4 * (1.0 / n) ** 0.9 for n in SIDES]

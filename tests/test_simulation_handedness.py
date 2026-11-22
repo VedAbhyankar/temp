@@ -7,19 +7,13 @@ engine itself takes the right-handed product.
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors import helix
-from engine.tier1_vectors.handedness import reflect
-from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier11a_charge.units import AMPERE_METRE_SQUARED, COULOMB
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier6_rotation import shapes
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from physics.kinematics import helix
+from mathematics.handedness import reflect
+from mathematics.vector import Vector2, Vector3
+from physics.electromagnetism.charge.units import AMPERE_METRE_SQUARED, COULOMB
+from mathematics.units_dynamics import KILOGRAM
+from physics.rotation import shapes
 from simulation import handedness, readings
 from simulation.scene import Scene
 
@@ -208,7 +202,7 @@ def test_the_systems_angular_momentum_flips_in_a_left_handed_plane():
 
 
 def test_a_wheel_in_a_plane_draws_its_omega_along_z():
-    from engine.tier1_vectors import curvilinear
+    from physics.kinematics import curvilinear
 
     scene = Scene(axes=2)
     centre = Vector2(0.0 * METRE, 0.0 * METRE)
@@ -222,7 +216,7 @@ def test_a_wheel_in_a_plane_draws_its_omega_along_z():
 def test_a_four_axis_scene_with_bodies_has_no_frame_or_cross_product_to_read():
     # A1.27: a cross product exists in three axes; in four the bivector stands in for it and no
     # bivector is read here yet, so the snapshot leaves r × v out (the regression of 25adbd92).
-    from engine.tier1_vectors.vector import Vector
+    from mathematics.vector import Vector
 
     scene = Scene(axes=2)
     scene.bend("A1.14", 4)

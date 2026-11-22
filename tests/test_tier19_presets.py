@@ -4,12 +4,12 @@ and each explainer's numbers are the engine's, checked here by recomputing them.
 
 import math
 
-from engine.tier5_gravitation.units import G
-from engine.tier19_stars.units import SOLAR_LUMINOSITY, SOLAR_MASS, SOLAR_RADIUS
+from physics.gravitation.units import G
+from physics.stars.units import SOLAR_LUMINOSITY, SOLAR_MASS, SOLAR_RADIUS
 from simulation import presets
 from simulation.presets import tier19_stars as tier19
-from engine.tier14d_statistics.saha import electron_density, neutral_fraction, saha_factor
-from engine.tier19_stars.saha import balmer_n2_fraction, boltzmann_n2_share
+from physics.quantum.statistics.saha import electron_density, neutral_fraction, saha_factor
+from physics.stars.saha import balmer_n2_fraction, boltzmann_n2_share
 from simulation.presets.tier19_stars import (
     balmer_peak_result,
     massive_eddington_luminosity,
@@ -111,7 +111,7 @@ def test_the_explainer_quotes_payne_as_printed():
 def test_the_sun_s_figures_and_the_a0v_temperature_are_records_the_code_reads():
     from pathlib import Path
 
-    from engine.tier19_stars import units
+    from physics.stars import units
     from simulation.datasets import find
 
     sun = find("SUN")

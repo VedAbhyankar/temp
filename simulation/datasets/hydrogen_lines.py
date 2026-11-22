@@ -13,7 +13,7 @@ Edlen (1966), and the two move these lines by under 4e-5 cm^-1, below a thousand
 uncertainty here (H-gamma's 0.0006 nm, 0.032 cm^-1).
 """
 
-from engine.tier0_kinematics_scalar.quantity import Dimension
+from mathematics.quantity import Dimension
 from simulation.data import Dataset, Source, measured, stated
 
 WAVELENGTH = Dimension(length=1)

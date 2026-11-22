@@ -31,7 +31,7 @@ Set the ship's speed to 10 m/s: the stone lands 20.18 m ahead on the shore, and 
 ### Build it yourself
 
 ```python
-from engine.tier2_dynamics.units import KILOGRAM
+from mathematics.units_dynamics import KILOGRAM
 SHIP_SPEED = decimal("5", METRE_PER_SECOND)
 MAST = decimal("20", METRE)
 BALL_MASS = decimal("1", KILOGRAM)
@@ -57,4 +57,4 @@ scene.stop_at_time(decimal("2.5", SECOND))
 
 ### Sources
 
-Galileo Galilei, *Dialogo sopra i due massimi sistemi del mondo* (1632), Second Day, the ship and the stone from the mast: the argument is Galileo's; the figures are not, and the ones here are chosen (`historical_presets.md`, row for the ship and the stone). The Earth's pull is that of `engine.tier5_gravitation.units`. Simplicio's 10.1 m behind is recorded in the notes (`tier1.md`); it is unverified against Galileo's text in this session.
+Galileo Galilei, *Dialogo sopra i due massimi sistemi del mondo* (1632), Second Day, the ship and the stone from the mast: the argument is Galileo's; the figures are not, and the ones here are chosen (`historical_presets.md`, row for the ship and the stone). The Earth's pull is that of `physics.gravitation.units`. Simplicio's 10.1 m behind is recorded in the notes (`tier1.md`); it is unverified against Galileo's text in this session.

@@ -15,7 +15,7 @@ the grain (exact, 64.79891 mg), the British thermal unit at 59 deg F and the foo
 the weight of his pound: Joule's foot-pound is a pound's weight in Manchester raised one foot.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND_SQUARED,
@@ -23,9 +23,9 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     sqrt,
 )
-from engine.tier1_vectors import angles
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier3_energy.units import JOULE
+from mathematics import angles
+from mathematics.units_dynamics import KILOGRAM
+from mathematics.units_energy import JOULE
 from simulation.data import Dataset, Measurement, Source, stated
 
 JOULE_1850 = Source(

@@ -10,10 +10,10 @@ is carried by forward Euler, symplectic Euler, the leapfrog and RK4, each at a s
 The glider's own run is stepped by velocity Verlet every millisecond.
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier9_oscillation.units import CUBIC_STIFFNESS, STIFFNESS
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from mathematics.units_oscillation import CUBIC_STIFFNESS, STIFFNESS
 from simulation.presets.preset import Preset
 
 

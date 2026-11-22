@@ -3,7 +3,7 @@
 The trigger, in 14b's vocabulary: the radial run has one proton, so its levels cannot hold one electron between two
 protons; the LCAO energy at R = 2 a0 must lie below the atom's -1/2 hartree for the ion to bind.
 
-The three integrals of engine/tier14b_atom/h2plus.py are checked against a quadrature in elliptic coordinates. That
+The three integrals of physics/quantum/atom/h2plus.py are checked against a quadrature in elliptic coordinates. That
 passage (a Simpson sum in mu, Gauss-Legendre in nu) stands for the integral over space; its error is the Richardson
 estimate of the Simpson sum in mu (A14b.12), so the tolerance is derived from the method.
 """
@@ -12,9 +12,9 @@ import math
 
 import pytest
 
-from engine.tier14b_atom import h2plus
-from engine.tier14b_atom.angular import gauss_legendre
-from engine.tier14b_atom.constants import HARTREE_EV
+from physics.quantum.atom import h2plus
+from physics.quantum.atom.angular import gauss_legendre
+from physics.quantum.atom.constants import HARTREE_EV
 from simulation.datasets import h2plus as record
 
 

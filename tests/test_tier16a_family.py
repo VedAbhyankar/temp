@@ -5,9 +5,9 @@ by recomputing them. The Klein step's run is checked by tests/test_tier16a_klein
 
 import math
 
-from engine.tier14a_waves_of_matter.constants import HBAR
-from engine.tier11a_charge.units import SPEED_OF_LIGHT
-from engine.tier14a_waves_of_matter.constants import ELECTRON_MASS
+from physics.quantum.waves.constants import HBAR
+from physics.electromagnetism.charge.units import SPEED_OF_LIGHT
+from physics.quantum.waves.constants import ELECTRON_MASS
 from simulation import presets
 from simulation.presets import tier16a
 

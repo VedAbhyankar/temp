@@ -54,7 +54,7 @@ PLACES = 601  # half-width 6 mm, 6.5 sigma at T: the unbounded line within round
 
 
 def _profile_at(scheme, places=PLACES, dx=DX, dt=DT, end=T):
-    from engine.tier13a_continuum import diffusion
+    from physics.continuum import diffusion
 
     x = diffusion.positions(places, dx)
     c0 = [diffusion.gaussian(xi, D, T0) for xi in x]
@@ -65,7 +65,7 @@ def _profile_at(scheme, places=PLACES, dx=DX, dt=DT, end=T):
 
 @pytest.mark.parametrize("scheme", ["explicit", "crank_nicolson"])
 def test_the_grid_profile_is_within_one_percent_of_the_closed_form(scheme):
-    from engine.tier13a_continuum import diffusion
+    from physics.continuum import diffusion
 
     x, c, exact = _profile_at(scheme)
     assert diffusion.peak_relative_error(c, exact) < 0.01
@@ -74,7 +74,7 @@ def test_the_grid_profile_is_within_one_percent_of_the_closed_form(scheme):
 
 
 def test_the_explicit_scheme_refuses_a_step_past_the_stability_bound():
-    from engine.tier13a_continuum import diffusion
+    from physics.continuum import diffusion
 
     bound = diffusion.largest_stable_time_step(D, DX)  # A13a.0.3: dt = dx^2 / (2 D)
     assert bound == pytest.approx(DX * DX / (2 * D), rel=1e-15)
@@ -84,7 +84,7 @@ def test_the_explicit_scheme_refuses_a_step_past_the_stability_bound():
 
 
 def test_both_ends_conserve_the_dye():
-    from engine.tier13a_continuum import diffusion
+    from physics.continuum import diffusion
 
     x, c, exact = _profile_at("crank_nicolson", end=200.0)
     before = diffusion.mass([diffusion.gaussian(xi, D, T0) for xi in x], DX)
@@ -93,7 +93,7 @@ def test_both_ends_conserve_the_dye():
 
 
 def test_crank_nicolson_stays_bounded_far_past_the_explicit_bound():
-    from engine.tier13a_continuum import diffusion
+    from physics.continuum import diffusion
 
     # r = 5 is ten times the explicit bound. Every mode's factor has modulus at most one, so the
     # run stays bounded and the dye is conserved (A13a.0.4). Stability is not positivity: above
@@ -107,7 +107,7 @@ def test_crank_nicolson_stays_bounded_far_past_the_explicit_bound():
 
 
 def test_halving_dx_cuts_the_truncation_error_by_four():
-    from engine.tier13a_continuum import diffusion
+    from physics.continuum import diffusion
 
     # At a fixed r the time step is tied to dx, so the order in dx is the scheme's spatial order:
     # second for both schemes (A13a.0.5). Measured at T = 100 s, where the run is cheap.
@@ -124,7 +124,7 @@ def test_halving_dx_cuts_the_truncation_error_by_four():
 
 
 def test_the_closed_form_solves_the_diffusion_equation():
-    from engine.tier13a_continuum import diffusion
+    from physics.continuum import diffusion
 
     # A central difference in t against D times a central second difference in x, at a few places
     # and times: the residual is the truncation error of the two differences, far below 1 %

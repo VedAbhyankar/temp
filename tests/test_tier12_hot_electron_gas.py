@@ -11,8 +11,8 @@ import math
 
 import pytest
 
-from engine.tier11a_charge.units import ELECTRON_MASS, SPEED_OF_LIGHT
-from engine.tier12_thermodynamics.units import BOLTZMANN
+from physics.electromagnetism.charge.units import ELECTRON_MASS, SPEED_OF_LIGHT
+from physics.thermodynamics.units import BOLTZMANN
 from simulation import gas_readings, presets
 
 

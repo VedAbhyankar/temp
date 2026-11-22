@@ -4,7 +4,7 @@
 
 The sweep's runs are recorded in the JSON (each with its grid, blockage, Re, the two plane pairs' C_D, the last step's
 CG iterations and residual, and the divergence). The figure plots C_D against Re for each grid and blockage, with
-Lamb's unbounded formula (engine/tier13a_continuum/cylinder.py) drawn as a reference curve and labelled as one.
+Lamb's unbounded formula (physics/continuum/cylinder.py) drawn as a reference curve and labelled as one.
 """
 
 import json
@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from engine.tier13a_continuum import cylinder  # noqa: E402
+from physics.continuum import cylinder  # noqa: E402
 
 DATA = ROOT / "docs" / "assets" / "cylinder_sweep.json"
 OUT = ROOT / "docs" / "assets" / "cylinder_drag.svg"

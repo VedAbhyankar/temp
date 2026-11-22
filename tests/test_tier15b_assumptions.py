@@ -2,8 +2,9 @@
 
 import pytest
 
-from engine.tier15b_geodesics import assumptions, orbit, perihelion
-from engine.tier5_gravitation.units import SUN_GM
+from physics.assumptions import tier15b as assumptions
+from physics.relativity.general import orbit, perihelion
+from physics.gravitation.units import SUN_GM
 from simulation.datasets.third_law import gm_planet
 
 MERCURY_GM = gm_planet("Mercury").value  # m^3/s^2, JPL DE440, the record of simulation/datasets/third_law.py

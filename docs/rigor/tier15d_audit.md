@@ -2,7 +2,7 @@
 
 Written 2026-10-17 by the merge lane for the gate of owner item 110 (`docs/plans/owner_notes_2026-10-11.md`; point 4:
 for a tier not yet audited, the tool's rows stand as the audit). Tier 15d has no Opus audit. It covers
-`engine/tier15d_waves/` (`inspiral.py`, `chirp.py`, `assumptions.py`), the records `simulation/datasets/hulse_taylor.py`
+`physics/relativity/general/` (`inspiral.py`, `chirp.py`, `assumptions.py`), the records `simulation/datasets/hulse_taylor.py`
 and `simulation/datasets/gw150914.py`, the presets `simulation/presets/tier15d.py` with their two explainers, the tests
 `tests/test_tier15d_*.py` and the lesson `docs/tier_notes/tier15d.md`, at the head of `prep/tier15d` (51dacc9f)
 merged onto `main`.
@@ -17,7 +17,7 @@ plain numbers for dimensioned quantities: `period_derivative`, `cumulative_peria
 
 ## 2. For the gate
 
-- Figures without records (kind 1). `engine/tier15d_waves/hulse_taylor.py` held Weisberg and Huang's masses, P_b, e,
+- Figures without records (kind 1). `physics/relativity/general/hulse_taylor.py` held Weisberg and Huang's masses, P_b, e,
   ω̇, γ and the intrinsic Ṗ_b as engine constants beside the record `HULSE_TAYLOR` that holds the same rows, and the
   presets and tests read the engine's copy. Fixed at the merge: the module is gone, and the record's module gives each
   figure as the range its row implies (`MASS_PULSAR`, `PERIOD`, `ADVANCE` and the rest, read from the rows), which the

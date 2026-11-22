@@ -5,7 +5,7 @@ Among Galileo's{{index:Galilei, Galileo!inclined plane experiment}} working pape
 {{ref:ch:1}} made numbers that know their own error, and every one of them stood still. A falling ball's place changes at every instant, and the table on the folio is the oldest record of how. It asks what law a falling body obeys, and how well eight numbers written four hundred years ago, without a stated error, can establish it. The law, once found, speaks of rates, of speed at an instant, and a computer can only take steps; so the folio leads to a second question, how a computation that steps can follow a law of rates and say how far its steps have strayed. The chapter follows the law in the order of its history, from the folio to Galileo's published proof, and the steps in the order of their logic.
 
 ::: sim
-The chapter's computed numbers are read as the book is built from `tools/book_figures/ch02.py`, on the arithmetic of Tier 0 (`engine/tier0_kinematics_scalar/`) and the scenes of its presets.
+The chapter's computed numbers are read as the book is built from `tools/book_figures/ch02.py`, on the arithmetic of Tier 0 (`physics/kinematics/`) and the scenes of its presets.
 
 {{session}}
 >>> import math
@@ -193,7 +193,7 @@ A ball thrown up at 20 m/s under the Earth's pull shows the difference. It is 1 
 The closed form evaluated with ranges is called here the *calculator*: it says where a body under a constant acceleration is, and when it arrives, from the formulas, and it is the reference every step of a simulation is checked against.
 
 ::: sim
-`closed_form.position_at`, `velocity_at` and `times_at_position` in `engine/tier0_kinematics_scalar/closed_form.py` are equations {{num:eq:position}} and {{num:eq:stable-roots}} with ranges (A0.18); a body resting at a place has no moment of arrival (A0.19), and an acceleration whose range holds zero is refused (A0.11). The calculator moves no body. Under the planet's pull the scene's calculator follows each body at its constant pull, its error bounded by the pull's variation (A5.28).
+`closed_form.position_at`, `velocity_at` and `times_at_position` in `physics/kinematics/line_closed_form.py` are equations {{num:eq:position}} and {{num:eq:stable-roots}} with ranges (A0.18); a body resting at a place has no moment of arrival (A0.19), and an acceleration whose range holds zero is refused (A0.11). The calculator moves no body. Under the planet's pull the scene's calculator follows each body at its constant pull, its error bounded by the pull's variation (A5.28).
 :::
 
 ## Forward Euler and the error it declares {#sec:euler}
@@ -220,7 +220,7 @@ Forward Euler's heights for a ball dropped from 20 m under the Earth's pull, ste
 :::
 
 ::: sim
-`Particle1D.step` in `engine/tier0_kinematics_scalar/particle.py` is equation {{num:eq:euler}}, and `widened_by(½ |a| dt²)` declares its error (A0.16); after every step the scene checks each body's range against the calculator's and stops with a `ValidationError` if they fail to overlap (A0.29). The tests remove the declared error from a step and run the dropped ball: the first step fails its check. The ground stops nothing at Tier 0 (A0.31).
+`Particle1D.step` in `physics/kinematics/line_particle.py` is equation {{num:eq:euler}}, and `widened_by(½ |a| dt²)` declares its error (A0.16); after every step the scene checks each body's range against the calculator's and stops with a `ValidationError` if they fail to overlap (A0.29). The tests remove the declared error from a step and run the dropped ball: the first step fails its check. The ground stops nothing at Tier 0 (A0.31).
 :::
 
 Without the declaration a run would still print numbers, each wrong by up to ½ a t dt and each claiming the precision of its rounding alone, the Patriot's clock again ({{ref:sec:1/patriot}}). The declaration makes a simulated number a statement about the motion.

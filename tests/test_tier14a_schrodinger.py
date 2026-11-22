@@ -6,15 +6,11 @@ import random
 
 import pytest
 
-from engine.tier14a_waves_of_matter.constants import HBAR
-from engine.tier14a_waves_of_matter.errors import norm_budget
-from engine.tier14a_waves_of_matter.grid import Grid, hamiltonian
-from engine.tier14a_waves_of_matter.observables import norm_squared, require_unit_norm
-from engine.tier14a_waves_of_matter.schrodinger import (
-    crank_nicolson_step,
-    evolve,
-    thomas_solve,
-)
+from physics.quantum.waves.constants import HBAR
+from mathematics.grid_errors import norm_budget
+from physics.quantum.waves.grid import Grid, hamiltonian
+from physics.quantum.waves.observables import norm_squared, require_unit_norm
+from physics.quantum.waves.schrodinger import crank_nicolson_step, evolve, thomas_solve
 
 NM = 1e-9
 MASS = 9.1093837015e-31

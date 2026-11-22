@@ -16,21 +16,15 @@ the planet".
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors import angles
-from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier5_gravitation import calculus, oblate
-from engine.tier6_rotation import nodes
-from engine.tier5_gravitation.fields import PlanetField
-from engine.tier5_gravitation.units import (
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics import angles
+from mathematics.vector import Vector2, Vector3
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics import calculus
+from physics.gravitation import oblate
+from physics.rotation import nodes
+from physics.gravitation.fields import PlanetField
+from physics.gravitation.units import (
     EARTH_EQUATORIAL_RADIUS,
     EARTH_GM,
     EARTH_J2,

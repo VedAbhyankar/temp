@@ -14,18 +14,11 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
-from engine.tier6_rotation import shapes
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
+from physics.rotation import shapes
 from simulation.scene import Scene
 
 GM, R_EARTH = EARTH_GM.value, EARTH_RADIUS.value  # the scene's planet: its centre at (0, -R)

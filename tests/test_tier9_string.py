@@ -11,9 +11,9 @@ the 5th, 10th and 15th harmonics are silent.
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier9_oscillation.string import String
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.units_dynamics import KILOGRAM
+from physics.oscillation.string import String
 
 LENGTH, SPEED = decimal("1", METRE), decimal("1", METRE_PER_SECOND)
 

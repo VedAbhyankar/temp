@@ -2,16 +2,16 @@
 
 Both are worlds of the wave function (simulation/wave_function.py): a grid of 512 points, an electron's mass, and a
 Gaussian packet, stepped by Crank-Nicolson on the scene's clock (A14a.2, A14a.13). Each explainer's numbers are read
-from its run by the scene's readings, against the closed forms of engine/tier14a_waves_of_matter and simulation/wave_runs.
+from its run by the scene's readings, against the closed forms of physics/quantum/waves and simulation/wave_runs.
 The packet's probability at the walls is far below the counted budget, which the Scene checks at the call (A14a.3).
 """
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, decimal
-from engine.tier3_energy.units import JOULE
-from engine.tier4_momentum.units import NEWTON_SECOND
-from engine.tier14a_waves_of_matter.constants import ELECTRON_MASS, HBAR
+from mathematics.quantity import METRE, SECOND, decimal
+from mathematics.units_energy import JOULE
+from mathematics.units_momentum import NEWTON_SECOND
+from physics.quantum.waves.constants import ELECTRON_MASS, HBAR
 from simulation.presets.preset import Preset
 from simulation.presets.saved_runs import SavedRun
 

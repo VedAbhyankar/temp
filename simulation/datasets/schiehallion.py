@@ -31,7 +31,7 @@ Figures are copied as printed (a comma is a decimal point) and converted in code
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
+from mathematics.quantity import DIMENSIONLESS, decimal
 from simulation.data import Dataset, Measurement, Source, stated, upper_limit
 
 MASKELYNE_1775 = Source(

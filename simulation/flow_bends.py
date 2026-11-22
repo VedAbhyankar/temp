@@ -9,10 +9,10 @@
 
 Each check that enforces an assumption reads the scene's rule on its own line: the grid in simulation/grid_field.py,
 the flows in simulation/flow_grid.py, the engine's own functions through their `signs` and `projected` arguments
-(engine/tier13a_continuum). None withdraws a conservation law the scene promises. The contract: docs/UNIVERSES.md.
+(physics/continuum). None withdraws a conservation law the scene promises. The contract: docs/UNIVERSES.md.
 """
 
-from engine.tier13a_continuum import cavity, diffusion
+from physics.continuum import cavity, diffusion
 from simulation import universe
 
 

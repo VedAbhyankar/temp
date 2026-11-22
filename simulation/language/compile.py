@@ -12,8 +12,8 @@ and the sprint that adds the asks and the parameter search splits them.
 from dataclasses import dataclass, field
 from decimal import Decimal, localcontext
 
-from engine.tier0_kinematics_scalar.enforcement import DimensionError
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.enforcement import DimensionError
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -22,9 +22,9 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     sqrt,
 )
-from engine.tier1_vectors import angles
-from engine.tier1_vectors.vector import Vector
-from engine.tier6_rotation import shapes
+from mathematics import angles
+from mathematics.vector import Vector
+from physics.rotation import shapes
 from simulation import scene as scene_module
 from simulation import tiers as ladder
 from simulation.language import syntax as S

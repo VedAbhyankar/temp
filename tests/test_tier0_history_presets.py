@@ -6,7 +6,7 @@ from fractions import Fraction
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
+from mathematics import quantity
 from simulation import presets, readings
 from simulation.presets import tier0_history
 from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS

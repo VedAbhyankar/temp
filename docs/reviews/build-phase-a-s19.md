@@ -12,7 +12,7 @@ Verdict: fail on the correlation length; the crossing passes. The branch stays o
 
 ## The defect: ξ = 1/ln(C(1)/C(2)) is not a correlation length here
 
-`phi4.correlation_length` (engine/tier17c_lattice/phi4.py, line 129) uses the full correlator
+`phi4.correlation_length` (physics/fields/monte_carlo/phi4.py, line 129) uses the full correlator
 C(r) = ⟨φ_x φ_{x+r}⟩, which on a finite lattice holds the disconnected part ⟨m²⟩. In and near the ordered phase that part
 dominates, C(1)/C(2) → 1 and the "ξ" grows without bound. The record shows it:
 

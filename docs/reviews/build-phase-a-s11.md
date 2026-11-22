@@ -24,7 +24,7 @@ Verdict: fail on one defect, the units of the doublet. Re-run at the same rung (
 
 ## The defect, with the exact fix
 
-`engine/tier16c_thomas/spin_orbit.py` holds wavenumbers in cm^-1 inside Quantities whose dimension is m^-1
+`physics/quantum/thomas/spin_orbit.py` holds wavenumbers in cm^-1 inside Quantities whose dimension is m^-1
 (`INVERSE_LENGTH = Dimension(length=-1)`; `reduced_mass_rest` multiplies by 0.01 and keeps the dimension). A Quantity that
 prints "0.365 1/m" while it means 0.365 cm^-1 = 36.5 m^-1 is a dimensional error by a factor 100, which the dimension
 checks cannot catch. docs/guides/data.md (line 122) holds printed cm^-1 as m^-1, times 100.

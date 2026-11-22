@@ -1,8 +1,8 @@
 /*
  * Chapter 10's applets, "Rotation". Every number is worked by the port of the engine's
  * arithmetic (docs/guide/quantity.js, kit.Q), in the order of the engine's own code:
- * the moments of inertia of engine/tier6_rotation/shapes.py (Disc, Box, Dumbbell), and
- * α = τ / I, ω = ω₀ + α t and θ = θ₀ + ω₀ t + ½ α t² of engine/tier6_rotation/closed_form.py.
+ * the moments of inertia of physics/rotation/shapes.py (Disc, Box, Dumbbell), and
+ * α = τ / I, ω = ω₀ + α t and θ = θ₀ + ω₀ t + ½ α t² of physics/rotation/closed_form.py.
  *
  *   ch10.spin_up  one torque on a shape chosen with its mass and size: the moment of
  *                 inertia, the angular acceleration, the spin and the angle after a time,

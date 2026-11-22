@@ -8,7 +8,7 @@ import math
 
 import pytest
 
-from engine.tier17b_qed.constants import (
+from physics.fields.qed.constants import (
     ALPHA,
     ALPHA_INVERSE,
     ALPHA_INVERSE_UNCERTAINTY,
@@ -52,8 +52,8 @@ def test_the_classical_electron_radius_is_the_codata_2022_value():
 def test_the_qed_terms_are_records_and_the_notes_print_them():
     from pathlib import Path
 
-    from engine.tier0_kinematics_scalar import records
-    from engine.tier17b_qed.constants import QED_TERMS
+    from physics.kinematics import records
+    from physics.fields.qed.constants import QED_TERMS
 
     assert ELECTRON_ANOMALY["a_e"] is records.G_FACTOR_ANOMALY  # one record with Tier 16b
     notes = (Path(__file__).resolve().parents[1] / "docs/tier_notes/tier17b.md").read_text(encoding="utf-8")

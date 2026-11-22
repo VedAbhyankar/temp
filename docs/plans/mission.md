@@ -44,7 +44,7 @@ Apollo 11 left Pad 39A at 13:32:00 GMT on 16 July 1969 with a mass of 2 938 315 
 most of the physics the flight obeyed: Newton's gravitation among many bodies (Tier 5's World and LongRun), the
 Earth's and the Moon's real G M (A5.2, A5.43), DE441's planets from Horizons (`simulation/datasets/horizons.py`),
 an oblate planet's moments from its J₂ (Tier 6's `InertiaTensor.oblate`, A6.19), the gradient as a named operator
-(`engine/tier5_gravitation/calculus.py`), turning axes (Tier 6's `frames.py`, Tier 10's `turning`), RK4 and
+(`mathematics/calculus.py`), turning axes (Tier 6's `frames.py`, Tier 10's `turning`), RK4 and
 Störmer–Verlet on a system (Tier 10). Five capabilities are missing: a body that burns its own mass (Tier 4), the
 atmosphere's pull on a moving body, drag and lift in air whose density changes with height (Tiers 3 and 5), a
 scene centred on a turning planet (Tiers 5 and 6), the Moon and the Sun as pulling bodies placed by an ephemeris
@@ -68,24 +68,24 @@ atmosphere, the Earth's turning, J2, N-body, patched conics and guidance).
 | Capability | Where | What it does today | What the mission lacks |
 |---|---|---|---|
 | A thrust as a named force | `simulation/presets/tier2.py`, `model_rocket` (MODEL_ROCKET); `scene.set_force`, `scene.schedule_force` (`simulation/scene.py`) | a 50 N force on a body of fixed mass, switched off at 2 s | the force's link to a burning mass, its dependence on the ambient pressure, its direction set by a law |
-| A body's mass | `scene.set_mass` (`simulation/scene.py`, line 1413), A2.1 in `engine/tier2_dynamics/assumptions.py`, A2.16 | chosen before a run; a change during it is refused ("never changes during it (A2.1)") | a mass that falls as propellant leaves, and a stage dropped |
+| A body's mass | `scene.set_mass` (`simulation/scene.py`, line 1413), A2.1 in `physics/assumptions/tier2.py`, A2.16 | chosen before a run; a change during it is refused ("never changes during it (A2.1)") | a mass that falls as propellant leaves, and a stage dropped |
 | Rocket's work and energy | `simulation/presets/tier3.py`, `rocket_work`; the test `test_a_model_rockets_thrust_and_weight_together_do_the_work_its_kinetic` | the work of a constant thrust on a fixed mass | the exhaust's share of the energy |
 | Tsiolkovsky's equation | named in `docs/tier_notes/tier4.md`, "Where it holds" | a sentence: the impulse law for rocket and exhaust together gives it | the derivation and a run |
-| Linear drag −b v | `scene.set_drag` (A9.3), `engine/tier9_oscillation/stepping.py` | a damper on a body | a drag that grows as v², in air whose density falls with height |
+| Linear drag −b v | `scene.set_drag` (A9.3), `physics/oscillation/stepping.py` | a damper on a body | a drag that grows as v², in air whose density falls with height |
 | Stokes's drag | `scene.set_stokes_drag` (A11.88) | a drop in a gas | the same |
 | Quadratic drag as a bound | `simulation/presets/bounce_drag.py`, Morrison's correlation | bounds a ball's rebound in still air at one density | a drag force in the Scene |
 | An atmosphere | none in `engine/`; densities of materials in `simulation/datasets/density.py`; Tier 12's gases | the gas laws in a box | a column of air in hydrostatic balance |
-| A planet's pull | `scene.set_planet("earth" or "moon")`, `engine/tier5_gravitation/fields.py`, `PlanetField` (A5.27, A5.28) | G M / r² toward a centre placed straight below the origin, y the height | a scene whose origin is the planet's centre, for an orbit of the whole planet |
-| The Earth's turning | `scene.set_planet(..., turning=True, latitude=...)` (A5.30); `engine/tier10_analytical/frames.py`, `on_turning_planet`; `engine/tier6_rotation/frames.py`, `forces` | turns Tier 10's systems on the ground (Foucault, the eastward fall); a body of the World under a turning planet is refused at the step | the ground, the launch pad and the air carried round in an inertial frame, the World's bodies allowed |
-| Sidereal rates | `engine/tier5_gravitation/units.py`, `SIDEREAL_RATES` (IERS 2010) | the Earth's 7.292115 × 10⁻⁵ rad/s | the Earth's orientation on a date (its rotation angle) |
-| J₂ | `engine/tier6_rotation/space.py`, `InertiaTensor.oblate` (A6.19); `simulation/datasets/earth_shape.py` (IERS 2010: J₂ = 1.0826359 × 10⁻³, σ 1 × 10⁻¹⁰) | an oblate planet's moments of inertia, its precession under rings | the pull of an oblate planet on a satellite |
-| N bodies | `scene.set_gravitation` (A5.8); `engine/tier5_gravitation/integrators.py` (`World`); `engine/tier5_gravitation/long_run.py` (`LongRun`, binary64 floats, A5.29) | Halley's comet among the planets, Neptune, the Trojans | geocentric bodies; a spacecraft among them |
+| A planet's pull | `scene.set_planet("earth" or "moon")`, `physics/gravitation/fields.py`, `PlanetField` (A5.27, A5.28) | G M / r² toward a centre placed straight below the origin, y the height | a scene whose origin is the planet's centre, for an orbit of the whole planet |
+| The Earth's turning | `scene.set_planet(..., turning=True, latitude=...)` (A5.30); `physics/analytical/frames.py`, `on_turning_planet`; `physics/rotation/frames.py`, `forces` | turns Tier 10's systems on the ground (Foucault, the eastward fall); a body of the World under a turning planet is refused at the step | the ground, the launch pad and the air carried round in an inertial frame, the World's bodies allowed |
+| Sidereal rates | `physics/gravitation/units.py`, `SIDEREAL_RATES` (IERS 2010) | the Earth's 7.292115 × 10⁻⁵ rad/s | the Earth's orientation on a date (its rotation angle) |
+| J₂ | `physics/rotation/space.py`, `InertiaTensor.oblate` (A6.19); `simulation/datasets/earth_shape.py` (IERS 2010: J₂ = 1.0826359 × 10⁻³, σ 1 × 10⁻¹⁰) | an oblate planet's moments of inertia, its precession under rings | the pull of an oblate planet on a satellite |
+| N bodies | `scene.set_gravitation` (A5.8); `physics/gravitation/laws.py` (`World`); `physics/gravitation/long_run.py` (`LongRun`, binary64 floats, A5.29) | Halley's comet among the planets, Neptune, the Trojans | geocentric bodies; a spacecraft among them |
 | An ephemeris | `simulation/datasets/horizons.py`; `simulation/datasets/files/horizons/` | DE441 barycentric states of the Sun and the planets, the Earth and the Moon as one barycentre (Horizons 3), for 1682 to 1850 | the Moon (301) and the Earth (399) apart, in 1969; the S-IVB (-399110) |
-| The gradient | `engine/tier5_gravitation/calculus.py`, `gradient`, `partial` (dual numbers) | ∇ of a scalar field | used on the oblate potential |
-| A step's turn | `engine/tier5_gravitation/integrators.py`, `pull_rate`, `unproven_orbit`, `TURN_LIMIT = 0.379` (A5.32) | bounds the step of a body about one point mass, flags an unbound or near-radial orbit | a reading for a thrusting body and for a pull that is no point mass |
-| Higher-order steps | `engine/tier10_analytical/integrators.py`, `rk4`, `stormer_verlet`, `implicit_midpoint` | step a Lagrangian system | the mission's bodies, if Tier 10's RK4 is chosen (see the numerical methods) |
+| The gradient | `mathematics/calculus.py`, `gradient`, `partial` (dual numbers) | ∇ of a scalar field | used on the oblate potential |
+| A step's turn | `physics/gravitation/laws.py`, `pull_rate`, `unproven_orbit`, `TURN_LIMIT = 0.379` (A5.32) | bounds the step of a body about one point mass, flags an unbound or near-radial orbit | a reading for a thrusting body and for a pull that is no point mass |
+| Higher-order steps | `physics/analytical/integrators.py`, `rk4`, `stormer_verlet`, `implicit_midpoint` | step a Lagrangian system | the mission's bodies, if Tier 10's RK4 is chosen (see the numerical methods) |
 | A shoot for one element | A5.31 (Halley's semi-major axis chosen to meet 1607, secant steps) | one unknown met by runs | aiming a burn at a target |
-| exp and log with proven ranges | `engine/tier9_oscillation/functions.py`; `engine/tier0_kinematics_scalar/rate_law.py`, `exp` | e^u and ln x as ranges | the barometric law and Tsiolkovsky's logarithm |
+| exp and log with proven ranges | `mathematics/functions.py`; `physics/kinematics/rate_law.py`, `exp` | e^u and ln x as ranges | the barometric law and Tsiolkovsky's logarithm |
 | Patched conics, a sphere of influence, a Hohmann transfer, guidance | none | | each, below |
 
 ### What nature did: the register of measured data
@@ -221,7 +221,7 @@ section "The mission".
 ### Thrust with a burning mass (Tier 4)
 
 The law. A rocket of mass m and velocity v sheds, in dt, a mass −dm (dm < 0) at the velocity v + u, u the exhaust's
-velocity relative to the rocket. Tier 4's impulse law (`engine/tier4_momentum/momentum.py`, `impulse`) for the closed
+velocity relative to the rocket. Tier 4's impulse law (`physics/momentum/momentum.py`, `impulse`) for the closed
 system, rocket and exhaust together, over dt:
 
     (m + dm)(v + dv) + (−dm)(v + u) − m v = F dt,
@@ -441,7 +441,7 @@ Each its own commit, prefixed with the reopened tier, logged in that tier's note
 | R3 | 4 | `tier4: a stage dropped is a sticking collision run backward` | `test_a_dropped_stage_leaves_momentum_and_centre_of_mass_unchanged` | none; a new function beside `collisions.stuck` |
 | R4 | 3 (simulation) | `tier3: the ledger books the exhaust and the propellant` | the ledger of MODEL_ROCKET with a burning mass fails to close | the energy law's check |
 | R5 | 5 | `tier5: a scene may centre its planet, and its turning then reaches every body` | `test_a_body_in_orbit_of_a_turning_earth_runs` (refused today by A5.30) | A5.30's refusal on its line; A5.27's statement |
-| R6 | 5 | `tier5: the Earth's rotation angle on a date` | `test_the_pad_at_range_zero_stands_at_its_recorded_place_in_the_inertial_frame` | none; a new function in `engine/tier5_gravitation/` |
+| R6 | 5 | `tier5: the Earth's rotation angle on a date` | `test_the_pad_at_range_zero_stands_at_its_recorded_place_in_the_inertial_frame` | none; a new function in `physics/gravitation/` |
 | R7 | 5 and 6 | `tier5: an oblate planet pulls by the gradient of its degree-2 potential` | `test_a_parking_orbit_node_drifts_7_6_degrees_a_day` | A5.27's "a sphere" becomes a choice |
 | R8 | 5 | `tier5: bodies placed from DE441 in a geocentric World` | `test_the_moon_integrated_for_eight_days_stays_within_its_declared_drift_of_de441` | none |
 | R9 | 5 | `tier5: the atmosphere is a field of the environment` | `test_a_body_falling_through_the_standard_atmosphere_reaches_its_terminal_speed` | A5.15's list of fields |

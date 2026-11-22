@@ -7,7 +7,7 @@ Derivations: docs/tier_notes/tier1.md.
 
 import functools
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -16,9 +16,10 @@ from engine.tier0_kinematics_scalar.quantity import (
     Quantity,
     decimal,
 )
-from engine.tier1_vectors import angles, closed_form
-from engine.tier1_vectors.particle import Particle
-from engine.tier1_vectors.vector import Vector2
+from mathematics import angles
+from physics.kinematics import vector_closed_form as closed_form
+from physics.kinematics.vector_particle import Particle
+from mathematics.vector import Vector2
 
 from book_figures._draw import (
     SERIES,

@@ -2,19 +2,19 @@
 
 A reading is a function of the point (x, y, z) in bohr radii, the level (n, l, m) of the complex state or the name of a
 real orbital, and it returns |psi|^2 in bohr^-3 as a float. It computes nothing the engine does not hold: the radial
-function and the harmonics are the engine's (engine/tier14b_atom/orbital.py, angular.py), and this module only maps
+function and the harmonics are the engine's (physics/quantum/atom/orbital.py, angular.py), and this module only maps
 Cartesian coordinates to (r, theta, phi) in plain arithmetic. The radial functions are cached per level.
 """
 
 import math
 from functools import lru_cache
 
-from engine.tier14b_atom import angular, orbital
+from physics.quantum.atom import angular, orbital
 
 
 @lru_cache(maxsize=None)
 def _orbital(n, l):
-    """The normalised radial function of level (n, l), built once (engine/tier14b_atom/orbital.py)."""
+    """The normalised radial function of level (n, l), built once (physics/quantum/atom/orbital.py)."""
     return orbital.eigenfunction(n, l)
 
 

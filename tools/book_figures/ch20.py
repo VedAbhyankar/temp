@@ -4,7 +4,7 @@ his own lens, the shadow of Arago's disc, a straight edge's shadow as the wavele
 Cherenkov's cone, and the chronology of the chapter.
 
 Each function returns one SVG element as text, for {{svg:ch20.NAME}}. Every index, angle,
-intensity and time is the engine's (engine/tier11d_optics: fresnel, interference, diffraction,
+intensity and time is the engine's (physics/electromagnetism/optics: fresnel, interference, diffraction,
 layers, rays; simulation.datasets.optics for SCHOTT's and IAPWS's indices), worked as the book
 is built. Newton's figures are copied from the Opticks, Book II, Part I, Observation 6.
 """
@@ -26,10 +26,11 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, decimal
-from engine.tier0_kinematics_scalar.quantity import sqrt as root
-from engine.tier1_vectors.vector import Vector2
-from engine.tier11d_optics import diffraction, fresnel, functions, interference, layers
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from mathematics.quantity import sqrt as root
+from mathematics.vector import Vector2
+from physics.electromagnetism.optics import diffraction, fresnel, interference, layers
+from mathematics import trigonometric as functions
 from simulation.datasets.optics import INCH, N_BK7_INDICES, n_bk7, water
 from simulation.optics import least_time_crossing
 

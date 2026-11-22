@@ -1,6 +1,6 @@
 # Plan: Tier 11b, induction, in the quasi-static limit
 
-Part of `docs/plans/archive/tier11.md`, the index of Tier 11's four sub-tiers. Package `engine/tier11b_induction/`. Written on
+Part of `docs/plans/archive/tier11.md`, the index of Tier 11's four sub-tiers. Package `physics/electromagnetism/induction/`. Written on
 2026-10-06 from the 11b section of the draft, in the form of the finished Tier 8 plan, against 11a's plan
 (`docs/plans/tier11a.md`), Tier 9's plan (its damped oscillator, `docs/plans/tier9.md`) and the measured-data
 convention of `docs/guides/data.md` (A0.40). Assumption ids A11.19 to A11.32; data ids D11b.n.
@@ -257,7 +257,7 @@ EMF = B A ω sin ωt, its current lagging by atan(ω L/R).
 
 ## Engine additions
 
-`engine/tier11b_induction/`, the `math` module alone; names may use 11b's words (`induct…`, `flux`, `emf`, `lenz`)
+`physics/electromagnetism/induction/`, the `math` module alone; names may use 11b's words (`induct…`, `flux`, `emf`, `lenz`)
 and avoid 11c's and 11d's.
 
 | Module | Holds | Forced by (the failing test that opens it) |
@@ -305,7 +305,7 @@ of −7/4 or −2 in L.
 
 ## Assumptions to register
 
-Engine (`engine/tier11b_induction/assumptions.py`):
+Engine (`physics/assumptions/tier11b.py`):
 
 | Id | Statement, one line | Enforced at | Relaxes or re-opens |
 |---|---|---|---|

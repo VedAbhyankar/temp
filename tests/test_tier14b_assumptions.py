@@ -6,15 +6,15 @@ import re
 import pytest
 from registry_checks import missing_tests, uncited_enforcers
 
-from engine.tier14b_atom.assumptions import ASSUMPTIONS
-from engine.tier14b_atom.balmer import (
+from physics.assumptions.tier14b import ASSUMPTIONS
+from physics.quantum.atom.balmer import (
     reduced_mass_ratio,
     rydberg_reduced,
     vacuum_wavenumber,
     within_fine_structure,
 )
-from engine.tier14b_atom.constants import PROTON_ELECTRON_MASS_RATIO, RYDBERG_INFINITE
-from engine.tier14b_atom.radial import check_boundary, require_non_relativistic
+from physics.quantum.atom.constants import PROTON_ELECTRON_MASS_RATIO, RYDBERG_INFINITE
+from physics.quantum.atom.radial import check_boundary, require_non_relativistic
 
 
 def test_every_tier_14b_assumption_names_code_that_cites_it_and_tests_that_exist():

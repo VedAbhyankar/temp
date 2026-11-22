@@ -4,7 +4,7 @@ reading changes nothing in the scene."""
 
 import math
 
-from engine.tier12_thermodynamics.units import BOLTZMANN
+from physics.thermodynamics.units import BOLTZMANN
 from simulation import film_readings, gas_readings, presets
 
 

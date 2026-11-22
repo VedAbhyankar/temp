@@ -1,6 +1,6 @@
 """A lattice of Ising spins in the Scene, sampled on the scene's clock.
 
-The engine's lattice (engine/tier12_thermodynamics/ising.py) is swept by Metropolis's single
+The engine's lattice (physics/thermodynamics/ising.py) is swept by Metropolis's single
 flips or Wolff's clusters. Here it is given a seed, a sweep time, settings that may change
 or ramp during a run, and a record of each sweep's energy and magnetization from which the
 readings take averages with their standard errors (A12.66 to A12.69).
@@ -14,8 +14,8 @@ work, given the same time (A12.69).
 import math
 import random
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, Quantity, require
-from engine.tier12_thermodynamics import ising
+from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity, require
+from physics.thermodynamics import ising
 
 STARTS = ("random", "up", "down", "stripes")  # random: infinite temperature; up, down: zero
 

@@ -40,4 +40,4 @@ scene.stop_at_time(decimal("1.5e-8", SECOND))
 
 ### Sources
 
-L. Onsager, Phys. Rev. 65, 117 (1944), the exact square-lattice critical temperature. K. Binder, Z. Phys. B 43, 119 (1981), the cumulant and its crossings; the finite-size use of the crossings is the module's (`engine/tier17c_lattice/criticality.py`). Neither paper was opened for this tier.
+L. Onsager, Phys. Rev. 65, 117 (1944), the exact square-lattice critical temperature. K. Binder, Z. Phys. B 43, 119 (1981), the cumulant and its crossings; the finite-size use of the crossings is the module's (`physics/fields/monte_carlo/criticality.py`). Neither paper was opened for this tier.

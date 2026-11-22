@@ -21,18 +21,12 @@ from decimal import Decimal, getcontext
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors import angles
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier9_oscillation import closed_form, elliptic, functions
-from engine.tier9_oscillation.units import CUBIC_STIFFNESS, PER_SECOND, STIFFNESS
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics import angles
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.oscillation import closed_form
+from mathematics import elliptic_period as elliptic, functions
+from mathematics.units_oscillation import CUBIC_STIFFNESS, PER_SECOND, STIFFNESS
 
 KG = decimal("1", KILOGRAM)
 STILL = Quantity(0.0, METRE_PER_SECOND)

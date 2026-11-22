@@ -8,8 +8,8 @@ import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier12_thermodynamics.units import KELVIN, PASCAL_SECOND
+from mathematics import quantity
+from physics.thermodynamics.units import KELVIN, PASCAL_SECOND
 from simulation import presets, readings
 from simulation.presets.tier13a_diffusion import TIER13A_PRESETS
 from simulation.scene import Scene

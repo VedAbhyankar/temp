@@ -4,10 +4,10 @@
  * checked mass, kinetic energy, a box's moment of inertia, and a flat vector turned
  * by an angle.
  *
- * Sources: engine/tier7_collision/impulse.py (checked_restitution, push, square,
+ * Sources: physics/collision/impulse.py (checked_restitution, push, square,
  * impulse, lever_arm, inverse_effective_mass), solver.py (closing_speed,
- * apply_impulse), rounding.py (up); engine/tier2_dynamics/closed_form.py
- * (checked_mass); engine/tier3_energy/energy.py (kinetic); engine/tier6_rotation/
+ * apply_impulse), rounding.py (up); physics/dynamics/closed_form.py
+ * (checked_mass); physics/energy/energy.py (kinetic); physics/rotation/
  * shapes.py (Box.inertia) and body.py (reduced, perpendicular, turned).
  *
  * The reaction λ of A4.3, which inverse_effective_mass and apply_impulse take at a point, is as

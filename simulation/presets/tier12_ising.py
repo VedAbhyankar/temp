@@ -7,8 +7,8 @@ ring's transfer matrix. Each build function calls the Scene's public methods and
 else, so its explainer can show the very same code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
-from engine.tier12_thermodynamics import ising_exact
+from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
+from physics.thermodynamics import ising_exact
 from simulation.datasets.ising import ISING
 from simulation.presets.preset import Preset
 

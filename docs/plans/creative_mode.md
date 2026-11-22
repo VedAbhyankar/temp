@@ -14,7 +14,7 @@ minutes with one failing test; sections 1 to 5 give the decisions they rest on, 
 
 ### Name, module and signature
 
-The check is `enforce`, in a new module `engine/tier0_kinematics_scalar/enforcement.py`: a logged re-opening of
+The check is `enforce`, in a new module `mathematics/enforcement.py`: a logged re-opening of
 Tier 0 (its notes' "Re-openings", commit `tier0: one named check for every refusal`). Tier 0 is the one place every
 tier can import without importing a later tier (`tests/test_architecture.py`, `test_no_tier_imports_a_later_tier`).
 
@@ -93,7 +93,7 @@ scene called from inside a creative one (the lookahead copy, `scene._lookahead`)
    them all, a proven enclosure of the true outcome, in every mode. `enforce` receives `UNDECIDED` only where no
    covering range has meaning.
 2. The call's `lift` is `HELD`, the default, so a call written without a kind keeps our rule.
-3. The id's registry record has `liftable` False. The `Assumption` record (`engine/tier0_kinematics_scalar/
+3. The id's registry record has `liftable` False. The `Assumption` record (`physics/kinematics/
    assumptions.py:10-23`) gains a slot `liftable`, default False: an assumption is lifted only once a sprint has
    classified it, with its reason in the statement. The ledger reads the merged registry, so Tier 0 never imports a
    later tier's record.
@@ -110,7 +110,7 @@ The criterion a worker applies to each check line, in order; the first that appl
 
 ### The ids never lifted
 
-Tier 0's engine registry (`engine/tier0_kinematics_scalar/assumptions.py`):
+Tier 0's engine registry (`physics/assumptions/tier0.py`):
 
 | Id | What it protects |
 |---|---|
@@ -163,7 +163,7 @@ and the kind per line decides the rest.
 
 ### Example 1, an input (Tier 2): a mass of either sign without the bend
 
-`engine/tier2_dynamics/closed_form.py:116-122`, `checked_mass(mass, signs, meaning)`:
+`physics/dynamics/closed_form.py:116-122`, `checked_mass(mass, signs, meaning)`:
 
 ```python
 if checked_signs(signs) == POSITIVE and mass.lower <= 0.0:  # A2.2, as the universe has it
@@ -228,7 +228,7 @@ collision whose momentum check fails is applied as computed, its record holding 
 creative scene where nothing was lifted before the collision, the same failure raises: every assumption held, so the
 broken law is a defect in the engine, and A5.16 flags it.
 
-The undecided event: `engine/tier4_momentum/collisions.py:39-49`, `touching`, after item 78's sprint 13 decides the
+The undecided event: `physics/momentum/collisions.py:39-49`, `touching`, after item 78's sprint 13 decides the
 contact by the ranges and subdivides the step. Where the inputs' ranges leave it undecided at every subdivision, item
 89 rules: the step is resolved both ways, contact and no contact, and the bodies carry the range that covers both
 outcomes, in either mode, with nothing lifted or recorded. `enforce("A4.4", UNDECIDED, ...)` raises, naming A4.4 and
@@ -237,7 +237,7 @@ midpoint decision, a named and labelled estimate under A0.27, is a separate Scen
 
 ### A fourth, the first conversion (Tier 0)
 
-`engine/tier0_kinematics_scalar/particle.py:67-68`, A0.17: `if dt.lower <= 0.0: raise ValueError(...)` becomes
+`physics/kinematics/line_particle.py:67-68`, A0.17: `if dt.lower <= 0.0: raise ValueError(...)` becomes
 `enforce("A0.17", decide(dt, ">", ZERO_S), ..., lift=INPUT)`. Lifted, a step surely negative runs Euler's step
 backward. Euler's bound holds for either sign of dt: for a constant a, x(t + h) = x + v h + ½ a h² for every real h,
 so the truncation ½ |a| h² of A0.16 encloses the step for h < 0 as for h > 0. A0.17 is liftable on that proof. A dt

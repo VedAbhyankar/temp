@@ -9,9 +9,9 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar import records
-from engine.tier11a_charge import units
-from engine.tier12_thermodynamics import units as tier12_units
+from physics.kinematics import records
+from physics.electromagnetism.charge import units
+from physics.thermodynamics import units as tier12_units
 
 
 def test_mu0_sigma_equals_codata_2022s_as_fetched():
@@ -50,7 +50,7 @@ def test_the_alpha_particle_mass_is_codata_2022s_from_the_record():
 
 
 def test_newtons_gravitational_constant_is_codata_2022s_from_the_record():
-    from engine.tier5_gravitation import units as tier5_units
+    from physics.gravitation import units as tier5_units
 
     big_g = records.CODATA_2022["gravitational constant"]
     assert big_g.value.value == 6.67430e-11  # NIST 2022 table: 6.674 30 e-11 m^3 kg^-1 s^-2
@@ -62,13 +62,13 @@ def test_newtons_gravitational_constant_is_codata_2022s_from_the_record():
 
 
 def test_the_iers_table_1_1_figures_are_records_with_their_time_scales():
-    from engine.tier5_gravitation import units as tier5_units
+    from physics.gravitation import units as tier5_units
 
     table = records.IERS_2010_TABLE_1_1
     gm_earth = table["GM of the Earth, TCG-compatible"]
     assert gm_earth.value.value == 3.986004418e14 and gm_earth.sigma.value == 8e5
     assert gm_earth.basis == "standard" and "TCG" in gm_earth.label
-    from engine.tier0_kinematics_scalar.records import tt_compatible
+    from physics.kinematics.records import tt_compatible
 
     tt = tt_compatible(gm_earth)  # a geocentric scene reads the TT-compatible figure (item 107)
     assert tier5_units.EARTH_GM.value == tt.value.value
@@ -90,7 +90,7 @@ def test_the_iers_table_1_1_figures_are_records_with_their_time_scales():
 def test_the_tt_compatible_geocentric_gm_is_the_exact_product_and_the_printed_value():
     from fractions import Fraction
 
-    from engine.tier0_kinematics_scalar.records import tt_compatible
+    from physics.kinematics.records import tt_compatible
 
     tcg = records.IERS_2010_TABLE_1_1["GM of the Earth, TCG-compatible"]
     tt = tt_compatible(tcg)

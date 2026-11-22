@@ -1,5 +1,5 @@
 """Every assumption the simulation layer makes, with where it is enforced and
-checked, in the engine's form (engine/tier0_kinematics_scalar/assumptions.py).
+checked, in the engine's form (physics/assumptions/tier0.py).
 Each enforcing piece of code cites its id; tests/test_simulation_scene.py (for
 Tier 0's, ASSUMPTIONS), tests/test_simulation_plane.py (for Tier 1's,
 TIER1_ASSUMPTIONS) and tests/test_simulation_dynamics.py (for Tier 2's,

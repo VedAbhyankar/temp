@@ -7,7 +7,7 @@ spike that Crank-Nicolson turns negative, and the order of each scheme measured 
 Each drawing function returns one SVG element as text, for {{svg:ch29.NAME}}; each number
 function returns what the text reads with {{eval:ch29.NAME()}}. The walkers and the grid are the
 preset DYE_SPREADS run by the Scene (simulation/presets/tier13a_diffusion.py); the schemes are
-engine/tier13a_continuum/diffusion.py's own steps; the closed form is its gaussian(). Nothing
+physics/continuum/diffusion.py's own steps; the closed form is its gaussian(). Nothing
 here computes physics: it reads runs and places their numbers.
 """
 
@@ -31,10 +31,10 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, decimal
-from engine.tier12_thermodynamics import brownian
-from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN, PASCAL_SECOND
-from engine.tier13a_continuum import diffusion
+from mathematics.quantity import METRE, SECOND, decimal
+from physics.thermodynamics import brownian
+from physics.thermodynamics.units import BOLTZMANN, KELVIN, PASCAL_SECOND
+from physics.continuum import diffusion
 from simulation import presets
 from simulation.presets import tier13a_diffusion as dye
 
@@ -467,7 +467,7 @@ def order_by_halving():
 
 def drop_molecules(volume_m3=1e-9, molar=1.0):
     """The molecules in a drop of `volume_m3` at `molar` mol/m³ (1 µL of a millimolar solution)."""
-    from engine.tier12_thermodynamics.units import AVOGADRO
+    from physics.thermodynamics.units import AVOGADRO
 
     return volume_m3 * molar * AVOGADRO.value
 

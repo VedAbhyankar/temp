@@ -9,13 +9,13 @@ stated here (these choices belong to the sandbox):
     S-bend         a road swinging with amplitude R, along at speed R ω, with wavenumber 1/R, so its phase is ω t;
     helix          a helix of radius R at the rate ω, climbing at R ω / 4 (chosen).
 
-The paths are the engine's (engine/tier1_vectors); the helix is in three axes and the plane's scene refuses it.
+The paths are the engine's (physics/kinematics); the helix is in three axes and the plane's scene refuses it.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
-from engine.tier1_vectors import curvilinear
-from engine.tier1_vectors.helix import helix
-from engine.tier1_vectors.vector import Vector2
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from physics.kinematics import curvilinear
+from physics.kinematics.helix import helix
+from mathematics.vector import Vector2
 
 FAMILIES = ("circle", "spun-up wheel", "cycloid", "S-bend", "helix")
 PER_SECOND = SECOND**-1

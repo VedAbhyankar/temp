@@ -9,7 +9,7 @@ potential's minimum lies away from zero is what gives the field a mass in the co
 the first step is the scalar's hop along a link, and the gauge-invariant correlator Re(phi_x^* W phi_{x+r})
 along the line must then fall with r. Where the scalar is absent, it does not.
 
-The first test below failed before engine/tier17c_lattice/higgs.py existed (the commit that added it).
+The first test below failed before physics/fields/lattice/higgs.py existed (the commit that added it).
 The line's decay is a rate of the line's own link angles and not the photon's length (A17c.11): the tests
 below name it so.
 """
@@ -20,10 +20,10 @@ import random
 import pytest
 from registry_checks import missing_tests, uncited_enforcers, unexplained
 
-from engine.tier12_thermodynamics.montecarlo import separation
-from engine.tier17c_lattice import higgs
-from engine.tier17c_lattice import u1_lattice as u1
-from engine.tier17c_lattice.assumptions import ASSUMPTIONS
+from mathematics.montecarlo import separation
+from physics.fields.lattice import higgs
+from physics.fields.lattice import u1_lattice as u1
+from physics.assumptions.tier17c import ASSUMPTIONS
 
 NEW = [a for a in ASSUMPTIONS if a.id in {"A17c.8", "A17c.9", "A17c.10", "A17c.11", "A17c.12"}]
 

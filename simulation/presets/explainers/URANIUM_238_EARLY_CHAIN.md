@@ -33,7 +33,7 @@ The rounding of each figure is a labelled estimate, the sum of the magnitudes of
 
 ### In the scene
 
-A calculator: a plane of two axes, one step of a second, stopped at one second. One body, ²³⁸U, stands at rest at the origin with the mass of 238 u; nothing moves. The ratios come from `engine/tier14e_nuclei/chains.py`, as the explainer's code shows.
+A calculator: a plane of two axes, one step of a second, stopped at one second. One body, ²³⁸U, stands at rest at the origin with the mass of 238 u; nothing moves. The ratios come from `physics/quantum/nuclei/chains.py`, as the explainer's code shows.
 
 ### What it shows
 
@@ -50,7 +50,7 @@ Load [Radium's daughters: radon-222 grows in](preset:RADON_INGROWTH): the same a
 ```python
 import math
 
-from engine.tier14e_nuclei import chains
+from physics.quantum.nuclei import chains
 from simulation.datasets.decay_chains import half_life_s
 
 DAY = 86400.0

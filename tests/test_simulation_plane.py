@@ -27,7 +27,7 @@ import json
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -38,10 +38,10 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     quoted,
 )
-from engine.tier1_vectors import particle as particle_module
-from engine.tier1_vectors.angles import degrees, polar, spherical
-from engine.tier1_vectors.vector import AxisCountError, Vector, Vector2, Vector3
-from engine.tier1_vectors.vector import agrees as vectors_agree
+from physics.kinematics import vector_particle as particle_module
+from mathematics.angles import degrees, polar, spherical
+from mathematics.vector import AxisCountError, Vector, Vector2, Vector3
+from mathematics.vector import agrees as vectors_agree
 from registry_checks import missing_tests, numbered, uncited_enforcers
 from simulation import readings
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
@@ -294,7 +294,7 @@ def test_an_empty_scene_takes_its_number_of_axes_and_a_line_keeps_its_own():
 
 
 def test_a_plane_becomes_space_with_every_body_in_z_0_and_back_only_when_all_stay_there():
-    from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+    from mathematics.units_dynamics import KILOGRAM, NEWTON
 
     scene, ball = launched("45")
     cart = scene.add_body("Cart", x=flat(3, 0), v=flat(1, 0, unit=MS), mass=2.0 * KILOGRAM)

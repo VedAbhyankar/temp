@@ -11,12 +11,12 @@ Derivation: docs/tier_notes/tier0.md, "A clock that chops" and "A speed in propo
 distance".
 """
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, require
-from engine.tier0_kinematics_scalar.rate_law import PER_SECOND, RateParticle1D
-from engine.tier0_kinematics_scalar.rate_law import position_at as rate_position_at
-from engine.tier0_kinematics_scalar.register import chopped
-from engine.tier3_energy import heat
-from engine.tier3_energy.units import JOULE_PER_KELVIN
+from mathematics.quantity import SECOND, require
+from physics.kinematics.rate_law import PER_SECOND, RateParticle1D
+from physics.kinematics.rate_law import position_at as rate_position_at
+from mathematics.register import chopped
+from physics.energy import heat
+from mathematics.units_energy import JOULE_PER_KELVIN
 
 
 class RatePhase:

@@ -14,13 +14,13 @@ proven too, and both its roots are below zero: it falls whichever way it is nudg
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, decimal
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
-from engine.tier10_analytical import modes
-from engine.tier10_analytical.coordinates import Coordinates
-from engine.tier10_analytical.lagrangian import LagrangianSystem
-from engine.tier10_analytical.potentials import planet_pull
+from mathematics.quantity import DIMENSIONLESS, METRE, decimal
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
+from physics.analytical import modes
+from physics.analytical.coordinates import Coordinates
+from physics.analytical.lagrangian import LagrangianSystem
+from physics.analytical.potentials import planet_pull
 
 from test_tier10_lagrangian import G_GROUND, double_pendulum, triple_pendulum_places
 

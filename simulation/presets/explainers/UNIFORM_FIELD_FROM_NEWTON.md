@@ -37,7 +37,7 @@ Measured. The Evidence panel sets the pull of this Earth beside Kater's pendulum
 ### Build it yourself
 
 ```python
-from engine.tier5_gravitation import gravity
+from physics.gravitation import gravity
 
 earth_mass, earth_radius = decimal("5.972e24", KILOGRAM), decimal("6371000", METRE)
 g = gravity.surface_field(earth_mass, earth_radius, decimal("490", METRE))

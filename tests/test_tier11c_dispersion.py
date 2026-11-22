@@ -6,10 +6,10 @@ from decimal import Decimal, localcontext
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import Quantity
-from engine.tier11c_fields_that_move import dispersion, refinement
-from engine.tier11c_fields_that_move.yee import YeeGrid
-from engine.tier1_vectors.angles import PI
+from mathematics.quantity import Quantity
+from physics.electromagnetism.fields_that_move import dispersion, refinement
+from physics.electromagnetism.fields_that_move.yee import YeeGrid
+from mathematics.angles import PI
 from tests.rigor_helpers import holds
 
 

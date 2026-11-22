@@ -18,20 +18,13 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND_SQUARED,
-    SECOND,
-    agrees,
-    decimal,
-    sqrt,
-)
-from engine.tier1_vectors.metric import EUCLIDEAN
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier3_energy.units import JOULE
-from engine.tier5_gravitation import fields, gravity
-from engine.tier5_gravitation.units import EARTH_GM, G
+from mathematics.quantity import METRE, METRE_PER_SECOND_SQUARED, SECOND, agrees, decimal, sqrt
+from mathematics.metric import EUCLIDEAN
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from mathematics.units_energy import JOULE
+from physics.gravitation import fields, gravity
+from physics.gravitation.units import EARTH_GM, G
 from registry_checks import missing_tests, uncited_enforcers
 
 MS2 = METRE_PER_SECOND_SQUARED
@@ -108,7 +101,7 @@ def test_a_uniform_field_built_from_the_earth_holds_newtons_pull_and_fall_up_to_
 
 
 def test_every_surface_assumption_names_code_that_cites_it():
-    from engine.tier5_gravitation.assumptions import ASSUMPTIONS
+    from physics.assumptions.tier5 import ASSUMPTIONS
 
     [entry] = [a for a in ASSUMPTIONS if a.id == "A5.21"]
     assert uncited_enforcers([entry]) == [] and missing_tests([entry]) == []

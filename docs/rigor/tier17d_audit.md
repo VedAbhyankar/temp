@@ -28,22 +28,22 @@ wrote them.
 
 | Rule | File | Line | Code | Reason |
 |---|---|---:|---|---|
-| R1 | `engine/tier17d_standard_model/widths.py` | 23 | `return g_v, fermion.t3` | returns g_v, a name bound to a bare float |
-| R1 | `engine/tier17d_standard_model/widths.py` | 28 | `return fermi_constant * z_energy**3 / (12.0 * math.sqrt(2.0) * math.pi)` | math.sqrt returns a bare float |
-| R1 | `engine/tier17d_standard_model/widths.py` | 28 | `return fermi_constant * z_energy**3 / (12.0 * math.sqrt(2.0) * math.pi)` | returns arithmetic on a bare float |
-| R3 | `engine/tier17d_standard_model/widths.py` | 28 | `return fermi_constant * z_energy**3 / (12.0 * math.sqrt(2.0) * math.pi)` | 12.0 has 3 significant digits: a figure, to be a dataset record with its source |
-| R4 | `engine/tier17d_standard_model/widths.py` | 34 | `x = (fermion.mass / z_energy) ** 2  # m² / m_Z², the final fermion's mass ratio (A17d.1)` | cites A17d.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier17d_standard_model/widths.py` | 37 | `)  # the phase space and helicity factor of a massive pair (A17d.1)` | cites A17d.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R1 | `engine/tier17d_standard_model/widths.py` | 43 | `/ (6.0 * math.sqrt(2.0) * math.pi)` | math.sqrt returns a bare float |
-| R4 | `engine/tier17d_standard_model/widths.py` | 45 | `if fermion.quark and alpha_s is not None:  # A17d.1: the QCD factor, first order in α_s` | cites A17d.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R1 | `engine/tier17d_standard_model/widths.py` | 47 | `return width` | returns width, a name bound to a bare float |
-| R4 | `engine/tier17d_standard_model/widths.py` | 55 | `lepton = FERMIONS[0]  # the electron; its mass ratio (m_e/m_Z)² ≈ 3e-11 is left out (A17d.1)` | cites A17d.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier17d_standard_model/widths.py` | 65 | `if fermion.mass < z_energy / 2.0:  # A17d.1: the cut at m_Z/2 on the rest energy` | cites A17d.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R1 | `engine/tier17d_standard_model/widths.py` | 90 | `return total + neutrino_width(z_energy, fermi_constant) * float(kinds)` | returns arithmetic on a bare float |
-| R1 | `engine/tier17d_standard_model/wmass.py` | 22 | `a_big = alpha * (math.pi / math.sqrt(2.0)) / fermi_constant  # A, in J²` | math.sqrt returns a bare float |
-| R1 | `engine/tier17d_standard_model/wmass.py` | 32 | `a_big = alpha_zero * (math.pi / math.sqrt(2.0)) / fermi_constant  # A, in J², at α(0)` | math.sqrt returns a bare float |
-| R1 | `engine/tier17d_standard_model/wmass.py` | 35 | `return (tree_side - a_big) / tree_side  # A17d.1: 1 − A/tree_side, the loops' Δr` | returns arithmetic on a bare float |
-| R4 | `engine/tier17d_standard_model/wmass.py` | 35 | `return (tree_side - a_big) / tree_side  # A17d.1: 1 − A/tree_side, the loops' Δr` | cites A17d.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R1 | `physics/fields/standard_model/widths.py` | 23 | `return g_v, fermion.t3` | returns g_v, a name bound to a bare float |
+| R1 | `physics/fields/standard_model/widths.py` | 28 | `return fermi_constant * z_energy**3 / (12.0 * math.sqrt(2.0) * math.pi)` | math.sqrt returns a bare float |
+| R1 | `physics/fields/standard_model/widths.py` | 28 | `return fermi_constant * z_energy**3 / (12.0 * math.sqrt(2.0) * math.pi)` | returns arithmetic on a bare float |
+| R3 | `physics/fields/standard_model/widths.py` | 28 | `return fermi_constant * z_energy**3 / (12.0 * math.sqrt(2.0) * math.pi)` | 12.0 has 3 significant digits: a figure, to be a dataset record with its source |
+| R4 | `physics/fields/standard_model/widths.py` | 34 | `x = (fermion.mass / z_energy) ** 2  # m² / m_Z², the final fermion's mass ratio (A17d.1)` | cites A17d.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `physics/fields/standard_model/widths.py` | 37 | `)  # the phase space and helicity factor of a massive pair (A17d.1)` | cites A17d.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R1 | `physics/fields/standard_model/widths.py` | 43 | `/ (6.0 * math.sqrt(2.0) * math.pi)` | math.sqrt returns a bare float |
+| R4 | `physics/fields/standard_model/widths.py` | 45 | `if fermion.quark and alpha_s is not None:  # A17d.1: the QCD factor, first order in α_s` | cites A17d.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R1 | `physics/fields/standard_model/widths.py` | 47 | `return width` | returns width, a name bound to a bare float |
+| R4 | `physics/fields/standard_model/widths.py` | 55 | `lepton = FERMIONS[0]  # the electron; its mass ratio (m_e/m_Z)² ≈ 3e-11 is left out (A17d.1)` | cites A17d.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `physics/fields/standard_model/widths.py` | 65 | `if fermion.mass < z_energy / 2.0:  # A17d.1: the cut at m_Z/2 on the rest energy` | cites A17d.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R1 | `physics/fields/standard_model/widths.py` | 90 | `return total + neutrino_width(z_energy, fermi_constant) * float(kinds)` | returns arithmetic on a bare float |
+| R1 | `physics/fields/standard_model/wmass.py` | 22 | `a_big = alpha * (math.pi / math.sqrt(2.0)) / fermi_constant  # A, in J²` | math.sqrt returns a bare float |
+| R1 | `physics/fields/standard_model/wmass.py` | 32 | `a_big = alpha_zero * (math.pi / math.sqrt(2.0)) / fermi_constant  # A, in J², at α(0)` | math.sqrt returns a bare float |
+| R1 | `physics/fields/standard_model/wmass.py` | 35 | `return (tree_side - a_big) / tree_side  # A17d.1: 1 − A/tree_side, the loops' Δr` | returns arithmetic on a bare float |
+| R4 | `physics/fields/standard_model/wmass.py` | 35 | `return (tree_side - a_big) / tree_side  # A17d.1: 1 − A/tree_side, the loops' Δr` | cites A17d.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/presets/tier17d_standard_model.py` | 40 | `SIN2_EFF = ELECTROWEAK["sin2 theta eff"].value.value  # 0.23153, the effective angle (A17d.1)` | cites A17d.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R1 | `simulation/presets/tier17d_standard_model.py` | 95 | `return ELECTROWEAK["R_inv"].value.value / neutrino_lepton_ratio(sin2)` | returns arithmetic on .value, a float with no enclosure of its own |
 | R1 | `simulation/presets/tier17d_standard_model.py` | 108 | `Quantity(math.hypot(sigma_r, sigma_angle), DIMENSIONLESS),` | math.hypot returns a bare float |
@@ -74,7 +74,7 @@ its line:
   and 7σ" as floats.
 - `docs/tier_notes/tier17d.md:118` to `:123`: m_W = 79.829 GeV and 80.939 GeV, the residual −0.534 GeV "a labelled residual of
   69σ", and Δr = 0.0364, floats from the closed forms; the residual is labelled as a residual.
-- Engine: `engine/tier17d_standard_model/widths.py` and `wmass.py` compute these as floats; the tool's rows name them.
+- Engine: `physics/fields/standard_model/widths.py` and `wmass.py` compute these as floats; the tool's rows name them.
 
 ### (b) Historical figures not in a dataset record
 
@@ -109,7 +109,7 @@ in GeV³); the quotient Γ_inv/Γ_νν (`:14`, dimensionless); the residual −0
 A₀ = (πα/√2 G_F)^½ in GeV (`:124`, √(GeV²) = GeV, consistent with the stated 37.28038 GeV); the width's relative gap
 (`Z_WIDTH_BUDGET.md:46`, dimensionless).
 
-Engine: `engine/tier17d_standard_model/constants.py` and `widths.py`: the tool's R6 row names a float where a dimensioned
+Engine: `physics/fields/standard_model/constants.py` and `widths.py`: the tool's R6 row names a float where a dimensioned
 quantity is required (see the table above); the closed forms are dimensionally consistent by the check of each line.
 No mismatch found by a check of each line's units.
 

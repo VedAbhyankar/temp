@@ -6,8 +6,8 @@ Type Ia supernovae at high redshift are fainter than a universe of matter alone 
 
 The calculator works in four steps, in this order.
 
-1. Each model's distance modulus at each supernova's redshift: μ = 5 log₁₀(d_L/Mpc) + 25, with d_L = (1 + z) (c/H₀) ∫₀^z dz′/E(z′), the integral by Gauss–Legendre quadrature, and E(z)² = Ω_m (1 + z)³ + Ω_k (1 + z)² + Ω_Λ (engine/tier18a_cosmology/friedmann.py).
-2. The residuals r_i = μ_i − μ_model,i. The absolute magnitude and H₀ enter the observed moduli as one common offset Δ. Assumption A18.2 takes the errors as diagonal. Marginalising Δ gives χ² = Σ w r² − (Σ w r)²/Σ w, with w = 1/σ², so H₀ does not enter the fit (engine/tier18a_cosmology/fit.py).
+1. Each model's distance modulus at each supernova's redshift: μ = 5 log₁₀(d_L/Mpc) + 25, with d_L = (1 + z) (c/H₀) ∫₀^z dz′/E(z′), the integral by Gauss–Legendre quadrature, and E(z)² = Ω_m (1 + z)³ + Ω_k (1 + z)² + Ω_Λ (physics/cosmology/expansion/friedmann.py).
+2. The residuals r_i = μ_i − μ_model,i. The absolute magnitude and H₀ enter the observed moduli as one common offset Δ. Assumption A18.2 takes the errors as diagonal. Marginalising Δ gives χ² = Σ w r² − (Σ w r)²/Σ w, with w = 1/σ², so H₀ does not enter the fit (physics/cosmology/expansion/fit.py).
 3. The scan of flat ΛCDM over Ω_m, in steps of 0.05, then of 0.005 about the minimum, and a parabola through the fine minimum and its two neighbours. Its curvature gives the one-sigma half-width, where Δχ² = 1.
 4. The same χ² for Einstein–de Sitter and for Milne's universe, each set against the fitted minimum.
 

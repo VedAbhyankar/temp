@@ -6,7 +6,7 @@ In Dirac's theory, 2S1/2 and 2P1/2 are the same level: both have n = 2 and j = 1
 
 ### The calculator's answer
 
-Every figure below is computed in binary64 from the closed forms of `engine/tier16b_fine_structure`: an estimate. A splitting is a difference of two energies about 10⁵ times larger, which costs about five of binary64's sixteen digits, so its rounding stays below 10⁻¹⁰ of it, far below the last digit shown. The distances in σ are statistical (A0.40), NIST's uncertainty with the theory's recoil and radiative scales.
+Every figure below is computed in binary64 from the closed forms of `physics/quantum/fine_structure`: an estimate. A splitting is a difference of two energies about 10⁵ times larger, which costs about five of binary64's sixteen digits, so its rounding stays below 10⁻¹⁰ of it, far below the last digit shown. The distances in σ are statistical (A0.40), NIST's uncertainty with the theory's recoil and radiative scales.
 
 Dirac's shift 2S1/2 − 2P1/2 is exactly zero.
 
@@ -37,7 +37,7 @@ Open HYDROGEN_FINE_STRUCTURE and compare the two scales: the doublet's 10 969 MH
 
 ### Build it yourself
 
-The Dirac levels, which give the zero, are `energy_above_rest` in `engine/tier16b_fine_structure/dirac.py`, and `lamb_residual_mhz(measured_mhz)` in `fine_structure.py` returns the residual. The ASD's levels are in `constants.py` with their printed uncertainties.
+The Dirac levels, which give the zero, are `energy_above_rest` in `physics/quantum/fine_structure/dirac.py`, and `lamb_residual_mhz(measured_mhz)` in `fine_structure.py` returns the residual. The ASD's levels are in `constants.py` with their printed uncertainties.
 
 ### Sources
 

@@ -3,7 +3,7 @@ calculator presets: the scene holds one body at rest, and each explainer's numbe
 recomputing them.
 """
 
-from engine.tier14b_atom import balmer
+from physics.quantum.atom import balmer
 from simulation import presets
 from simulation.presets import tier14b
 

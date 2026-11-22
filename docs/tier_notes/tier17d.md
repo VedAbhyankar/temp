@@ -32,7 +32,7 @@ $$
 g_V = T_3 - 2Q\sin^2\theta_W, \qquad g_A = T_3.
 $$
 
-Table 17d (`engine/tier17d_standard_model/fermions.py`) lists each species with these quantum numbers. A neutrino has $T_3 = +\tfrac12$ and $Q = 0$, so $g_V = g_A = \tfrac12$. A charged lepton has $T_3 = -\tfrac12$ and $Q = -1$, so $g_A = -\tfrac12$ and $g_V = -\tfrac12 + 2\sin^2\theta_W$, which is $-0.0369$ at $\sin^2\theta_W = 0.23153$. A quark has $N_c = 3$ colours. The up-type quarks (u, c, t) have $T_3 = +\tfrac12$, $Q = +\tfrac23$, and the down-type (d, s, b) have $T_3 = -\tfrac12$, $Q = -\tfrac13$.
+Table 17d (`physics/fields/standard_model/fermions.py`) lists each species with these quantum numbers. A neutrino has $T_3 = +\tfrac12$ and $Q = 0$, so $g_V = g_A = \tfrac12$. A charged lepton has $T_3 = -\tfrac12$ and $Q = -1$, so $g_A = -\tfrac12$ and $g_V = -\tfrac12 + 2\sin^2\theta_W$, which is $-0.0369$ at $\sin^2\theta_W = 0.23153$. A quark has $N_c = 3$ colours. The up-type quarks (u, c, t) have $T_3 = +\tfrac12$, $Q = +\tfrac23$, and the down-type (d, s, b) have $T_3 = -\tfrac12$, $Q = -\tfrac13$.
 
 The angle has one value at tree level and several once the loops enter, one per scheme. PDG 2026 (Table 10.2) lists the on-shell $1 - m_W^2/m_Z^2 = 0.22342$, the $\overline{\mathrm{MS}}$ 0.23122 at $m_Z$ and the effective leptonic 0.23154. The effective angle is defined by the couplings at the Z pole, $g_V/g_A = 1 - 4\lvert Q\rvert\sin^2\theta_{\mathrm{eff}}$, the form the widths take, and the loops left over sit in a common factor $\rho$ that cancels in ratios of widths. The input is therefore the effective angle as LEP and SLD measured it from the asymmetries, $\sin^2\theta_{\mathrm{eff}} = 0.23153 \pm 0.00016$ (arXiv:hep-ex/0509008, eq. 7.11).
 
@@ -93,7 +93,7 @@ $$
 m_W^2 = \frac{m_Z^2}{2}\left(1 + \sqrt{1 - \frac{4A}{m_Z^2}}\right), \qquad A = \frac{\pi\alpha}{\sqrt{2}\,G_F},
 $$
 
-is the physical one (`engine/tier17d_standard_model/wmass.py`). With $\alpha(m_Z) = 1/127.930$ (PDG 2024, $\overline{\mathrm{MS}}$) it gives $m_W = 79.829$ GeV. With $\alpha(0) = 1/137.035999177$ (CODATA 2022) it gives 80.939 GeV, the familiar tree value of the textbooks, which is a check of the formula.
+is the physical one (`physics/fields/standard_model/wmass.py`). With $\alpha(m_Z) = 1/127.930$ (PDG 2024, $\overline{\mathrm{MS}}$) it gives $m_W = 79.829$ GeV. With $\alpha(0) = 1/137.035999177$ (CODATA 2022) it gives 80.939 GeV, the familiar tree value of the textbooks, which is a check of the formula.
 
 The measured world average without the CDF value is $80.3625 \pm 0.0077$ GeV (PDG 2026, eq. 10.33). The tree residual with $\alpha(m_Z)$ is $-0.534$ GeV, a labelled residual of 69$\sigma$.
 
@@ -137,7 +137,7 @@ The project's Literature Map (the specification) has no entry for Tier 17, so no
 
 Trigger, in 17d's vocabulary: the standard model's three neutrinos are massless (`fermions.py`, NEUTRINO_MASS = 0), so a flavour superposition has the same flavour content at every distance and the vacuum probability of a change is zero. The Daya Bay far hall sees the electron antineutrino flux fall: $R = 0.940 \pm 0.011$ (stat) $\pm 0.004$ (syst) (Daya Bay collaboration, Phys. Rev. Lett. 108, 171803 (2012), arXiv:1203.1669, abstract read), a disappearance of $0.060 \pm 0.012$, $5.1\sigma$ from the massless prediction of zero (`tests/test_tier17d_oscillation.py`).
 
-Derivation (`engine/tier17d_standard_model/oscillation.py`, docstring). Mass states $\nu_1$, $\nu_2$, flavour states $|\nu_a\rangle = \cos \theta \, |\nu_1\rangle + \sin \theta \, |\nu_2\rangle$, $|\nu_b\rangle = -\sin \theta \, |\nu_1\rangle + \cos \theta \, |\nu_2\rangle$. Plane waves of one momentum $p$ have energies $E_i \approx pc + m_i^2 c^4/(2pc)$ (A17d.8). The amplitude after $L = ct$ is $A(a \to b) = \sum_i U_{ai}^* U_{bi} \exp(-iE_i L/\hbar c)$, so the mass-dependent phase difference is $\Delta\varphi = \Delta m^2 c^4 L/(2\hbar c E)$, and $|A|^2 = \sin^2 2\theta \sin^2(\Delta\varphi/2)$:
+Derivation (`physics/fields/standard_model/oscillation.py`, docstring). Mass states $\nu_1$, $\nu_2$, flavour states $|\nu_a\rangle = \cos \theta \, |\nu_1\rangle + \sin \theta \, |\nu_2\rangle$, $|\nu_b\rangle = -\sin \theta \, |\nu_1\rangle + \cos \theta \, |\nu_2\rangle$. Plane waves of one momentum $p$ have energies $E_i \approx pc + m_i^2 c^4/(2pc)$ (A17d.8). The amplitude after $L = ct$ is $A(a \to b) = \sum_i U_{ai}^* U_{bi} \exp(-iE_i L/\hbar c)$, so the mass-dependent phase difference is $\Delta\varphi = \Delta m^2 c^4 L/(2\hbar c E)$, and $|A|^2 = \sin^2 2\theta \sin^2(\Delta\varphi/2)$:
 
 $$P(a \to b) = \sin^2 2\theta \, \sin^2 \Delta, \quad \Delta = \frac{\Delta m^2 c^4 L}{4 \hbar c E} = K \, \Delta m^2 [\mathrm{eV}^2] \, L [\mathrm{km}] / E [\mathrm{GeV}]$$
 
@@ -154,7 +154,7 @@ Named, to read: Super-Kamiokande (Fukuda et al., Phys. Rev. Lett. 81, 1562 (1998
 ## Slice 21: the CKM matrix, the octet relation and the running of α_s (17d.3)
 
 - The CKM matrix in the standard parametrisation (three angles and one phase) is an M2 operator of complex discs
-  (`engine/tier17d_standard_model/ckm.py`); V†V is checked against the identity entry by entry to the discs' radii.
+  (`physics/fields/standard_model/ckm.py`); V†V is checked against the identity entry by entry to the discs' radii.
   Source: S. Navas et al. (Particle Data Group), Phys. Rev. D 110, 030001 (2024), Quark-Mixing (CKM) Matrix review,
   revised April 2024 by A. Ceccucci, Z. Ligeti and Y. Sakai, eqs. 12.2, 12.7, 12.8, 12.12 and section 12.4. The
   standard parametrisation is that review's and Chau and Keung (1984).
@@ -162,9 +162,9 @@ Named, to read: Super-Kamiokande (Fukuda et al., Phys. Rev. Lett. 81, 1562 (1998
   about 2.2 σ; the review sums the same independently measured elements to 0.9984 ± 0.0007 and calls it a 2.3 σ tension
   (section 12.4).
 - Gell-Mann (1962) and Okubo (1962) for the octet relation 2(m_N + m_Ξ) = 3 m_Λ + m_Σ, with the masses of the PDG 2024
-  baryon summary table (`engine/tier17d_standard_model/octet.py`). The half-form residual is −12.90 ± 0.11 MeV; its
+  baryon summary table (`physics/fields/standard_model/octet.py`). The half-form residual is −12.90 ± 0.11 MeV; its
   labelled model error, (m_s/Λ_χ)² times the half-sum, is 13.7 MeV with Λ_χ = 1.2 GeV (an order-of-magnitude estimate).
-- The running of α_s (`engine/tier17d_standard_model/running.py`): the renormalisation-group equation with b0 and b1 as
+- The running of α_s (`physics/fields/standard_model/running.py`): the renormalisation-group equation with b0 and b1 as
   eq. 9.3 of the PDG 2024 QCD review (revised August 2023, Huston, Rabbertz and Zanderighi), α_s(m_Z²) = 0.1180 ± 0.0009
   from section 9.4.8 of the same review. The thresholds are the MS-bar masses m_c(m_c) = 1.2730 GeV and m_b(m_b) = 4.183 GeV
   and the top quark's direct mass 172.57 GeV (PDG 2024 quark summary). Leading-order matching at each threshold.

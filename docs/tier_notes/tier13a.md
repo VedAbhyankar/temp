@@ -1,7 +1,7 @@
 # Tier 13a: continuum mechanics, sub-tier 0 (diffusion)
 
-Code: `engine/tier13a_continuum/diffusion.py`, assumptions `A13a.0.1` to `A13a.0.5` in
-`engine/tier13a_continuum/assumptions.py`, tests `tests/test_tier13a_diffusion.py`.
+Code: `physics/continuum/diffusion.py`, assumptions `A13a.0.1` to `A13a.0.5` in
+`physics/assumptions/tier13a.py`, tests `tests/test_tier13a_diffusion.py`.
 
 Failure that opened the tier: tier 12's walkers have no field. A drop's profile read from N
 independent walkers is a histogram, and a bin's count is binomial, so its relative noise is
@@ -136,8 +136,8 @@ recorded in `docs/guides/data.md`. The pressure projection is 13a.2, in its own 
 
 ## 13a.1: advection by a current
 
-Code: `engine/tier13a_continuum/advection.py`, assumptions `A13a.1.1` to `A13a.1.3` in
-`engine/tier13a_continuum/assumptions.py`, tests `tests/test_tier13a_advection.py` and
+Code: `physics/continuum/advection.py`, assumptions `A13a.1.1` to `A13a.1.3` in
+`physics/assumptions/tier13a.py`, tests `tests/test_tier13a_advection.py` and
 `tests/test_tier13a_stream.py`. The preset is [DYE_IN_A_STREAM](preset:DYE_IN_A_STREAM).
 
 ### The trigger
@@ -248,8 +248,8 @@ beside the walkers. The speed is illustrative and has no source in `docs/guides/
 
 ## 13a.2: the pressure projection
 
-Code: `engine/tier13a_continuum/projection.py`, assumption `A13a.2.1` in
-`engine/tier13a_continuum/assumptions.py`, tests `tests/test_tier13a_projection.py`. The velocity
+Code: `physics/continuum/projection.py`, assumption `A13a.2.1` in
+`physics/assumptions/tier13a.py`, tests `tests/test_tier13a_projection.py`. The velocity
 is a `VelocityField` of two float grids, as the Yee grid of 11c holds its fields; `at(i, j)` reads
 a place as a `Vector` of `Quantity`s with one binary64 rounding as the radius. The inner loops stay
 on floats, because a dimensioned number per place would cost every sweep.
@@ -423,7 +423,7 @@ still to be decided: the Taylor–Green vortex is dimensionless, a physical flow
 
 ## 13a.2.2: the walled cavity
 
-Code: `engine/tier13a_continuum/cavity.py`, assumption `A13a.2.2` in `engine/tier13a_continuum/assumptions.py`,
+Code: `physics/continuum/cavity.py`, assumption `A13a.2.2` in `physics/assumptions/tier13a.py`,
 tests `tests/test_tier13a_cavity.py`. The periodic path of 13a.2.1 is unchanged.
 
 ### The trigger
@@ -528,8 +528,8 @@ is the 0.0241.
 
 ## 13a.3: Poiseuille flow in a channel (re-opening of 13a)
 
-Code: `engine/tier13a_continuum/channel.py`, assumptions A13a.3.1 to A13a.3.4 in
-`engine/tier13a_continuum/assumptions.py`, tests `tests/test_tier13a_channel.py` and
+Code: `physics/continuum/channel.py`, assumptions A13a.3.1 to A13a.3.4 in
+`physics/assumptions/tier13a.py`, tests `tests/test_tier13a_channel.py` and
 `tests/test_tier13a_channel_presets.py`, the Scene kind in `simulation/flow_grid.py`, presets [CHANNEL_POISEUILLE](preset:CHANNEL_POISEUILLE),
 `_COARSE` and `_FINE` (`simulation/presets/tier13a_channel.py`), the record `POISEUILLE_HAGEN`
 (`simulation/datasets/poiseuille.py`, no figure held).
@@ -594,7 +594,7 @@ and 16 places), and it decays over the transient.
 
 ## 13a.5: a solid cylinder in the channel, its drag, and Lamb's formula (phase A slice 25)
 
-Code: `engine/tier13a_continuum/cylinder.py`; assumptions `A13a.5.1` to `A13a.5.7`; tests `tests/test_tier13a_cylinder.py`
+Code: `physics/continuum/cylinder.py`; assumptions `A13a.5.1` to `A13a.5.7`; tests `tests/test_tier13a_cylinder.py`
 and `tests/test_tier13a_cylinder_presets.py` (the preset runs are marked slow); presets [CYLINDER_DRAG](preset:CYLINDER_DRAG),
 [CYLINDER_DRAG_RE_HALF](preset:CYLINDER_DRAG_RE_HALF), [CYLINDER_DRAG_RE_TWO](preset:CYLINDER_DRAG_RE_TWO), [CYLINDER_DRAG_RE_FIVE](preset:CYLINDER_DRAG_RE_FIVE), [CYLINDER_BLOCKAGE_EIGHTH](preset:CYLINDER_BLOCKAGE_EIGHTH)
 (`simulation/presets/tier13a_cylinder.py`); the Scene's flow kind `cylinder` (`simulation/flow_grid.py`); the sweep's
@@ -721,7 +721,7 @@ Each topic's family: the base case, the historical apparatus where one is built,
 
 ## The 13a families, sprint 2 (lab pass, 2026-11-14)
 
-The cavity family. The base case is [LID_DRIVEN_CAVITY](preset:LID_DRIVEN_CAVITY) with Ghia, Ghia and Shin's Re = 100 record. The sweep in Re: [LID_DRIVEN_CAVITY](preset:LID_DRIVEN_CAVITY) at 100, [LID_DRIVEN_CAVITY_RE_400](preset:LID_DRIVEN_CAVITY_RE_400) at 400 and [LID_DRIVEN_CAVITY_RE_1000](preset:LID_DRIVEN_CAVITY_RE_1000) at 1000. The breakdown is the Re = 1000 run on 24 places: its numerical viscosity exceeds the physical one, and its least u is weaker than at Re 100 on the same grid (−0.14834 against −0.19149). The historical record for Re = 400 is GHIA_1982_RE_400, to read. Not built: the alternate universe of a world without the pressure projection, which needs A13a.2.1 registered as bendable (`engine/tier13a_continuum/assumptions.py`, the check of `projection.project`); it is left for the next sprint and is not in the Scene's bend list.
+The cavity family. The base case is [LID_DRIVEN_CAVITY](preset:LID_DRIVEN_CAVITY) with Ghia, Ghia and Shin's Re = 100 record. The sweep in Re: [LID_DRIVEN_CAVITY](preset:LID_DRIVEN_CAVITY) at 100, [LID_DRIVEN_CAVITY_RE_400](preset:LID_DRIVEN_CAVITY_RE_400) at 400 and [LID_DRIVEN_CAVITY_RE_1000](preset:LID_DRIVEN_CAVITY_RE_1000) at 1000. The breakdown is the Re = 1000 run on 24 places: its numerical viscosity exceeds the physical one, and its least u is weaker than at Re 100 on the same grid (−0.14834 against −0.19149). The historical record for Re = 400 is GHIA_1982_RE_400, to read. Not built: the alternate universe of a world without the pressure projection, which needs A13a.2.1 registered as bendable (`physics/assumptions/tier13a.py`, the check of `projection.project`); it is left for the next sprint and is not in the Scene's bend list.
 
 The cylinder family. The sweep in Re at blockage 1/4 is [CYLINDER_DRAG_RE_HALF](preset:CYLINDER_DRAG_RE_HALF), [CYLINDER_DRAG](preset:CYLINDER_DRAG), [CYLINDER_DRAG_RE_TWO](preset:CYLINDER_DRAG_RE_TWO) and [CYLINDER_DRAG_RE_FIVE](preset:CYLINDER_DRAG_RE_FIVE); the blockage sweep is [CYLINDER_BLOCKAGE_EIGHTH](preset:CYLINDER_BLOCKAGE_EIGHTH). The coupled effect, the street's onset near Re 47, is [CYLINDER_DRAG_RE_FORTY_SEVEN](preset:CYLINDER_DRAG_RE_FORTY_SEVEN): at 16 places across the grid holds no street, the run is not steady at 2 s, and its largest speed is 7.04 m/s against a mean of 0.577 m/s. That is shown as the model's breakdown. Historical record: CYLINDER_DRAG_LOW_RE (Tritton 1959; Wieselsberger 1921), to read. Lamb's formula's model error is not yet sourced: its first omitted term is to read in the printed expansion, and the comparison of the run with Lamb's formula stays as the notes of 13a.5 state it.
 
@@ -732,7 +732,7 @@ The tool. `tools/run_preset.py` reads each flow (its largest speed, divergence, 
 
 ## The 13a families, sprint 3 (lab pass, 2026-11-14): the alternate universes, a re-opening of 13a
 
-Re-opening of Tier 13a (its own commit, rule 5 of CLAUDE.md): three assumptions of 13a are made bendable, each a Scene switch registered in `simulation/flow_bends.py` and read on the line of its check, the engine's functions taking the parameter as an argument whose default is our universe's value (`engine/tier13a_continuum/diffusion.py`, `projection.py`, `cavity.py`, through `enforce`). Nothing enforces the old rule silently: each refusal still stands in our universe and names its id.
+Re-opening of Tier 13a (its own commit, rule 5 of CLAUDE.md): three assumptions of 13a are made bendable, each a Scene switch registered in `simulation/flow_bends.py` and read on the line of its check, the engine's functions taking the parameter as an argument whose default is our universe's value (`physics/continuum/diffusion.py`, `projection.py`, `cavity.py`, through `enforce`). Nothing enforces the old rule silently: each refusal still stands in our universe and names its id.
 
 | Assumption | Our rule | The bend | The check that reads it | The preset |
 |---|---|---|---|---|

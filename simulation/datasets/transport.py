@@ -26,8 +26,8 @@ scaled by the air's share of the decrement, 0.877 (Table III: 297.788 m + 12 K_2
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND
-from engine.tier2_dynamics.units import KILOGRAM
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND
+from mathematics.units_dynamics import KILOGRAM
 from simulation.data import Dataset, Source, measured, stated
 
 MAXWELL_1866 = Source(

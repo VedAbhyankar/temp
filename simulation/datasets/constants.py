@@ -1,8 +1,8 @@
-"""Measured constants of gravitation that the engine's Tier 5 uses (engine/tier5_gravitation/units.py),
+"""Measured constants of gravitation that the engine's Tier 5 uses (physics/gravitation/units.py),
 and the Earth's flattening, which Tier 10's sphere leaves out."""
 
-from engine.tier0_kinematics_scalar import records
-from engine.tier0_kinematics_scalar.quantity import Dimension
+from physics.kinematics import records
+from mathematics.quantity import Dimension
 from simulation.data import Dataset, Measurement, Source, measured
 
 

@@ -7,7 +7,7 @@ public methods and nothing else, written out in full so its explainer can show
 the very same code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -15,9 +15,9 @@ from engine.tier0_kinematics_scalar.quantity import (
     SECOND,
     decimal,
 )
-from engine.tier1_vectors.angles import degrees, polar, spherical
-from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from mathematics.angles import degrees, polar, spherical
+from mathematics.vector import Vector2, Vector3
+from mathematics.units_dynamics import KILOGRAM, NEWTON
 from simulation.datasets.galileo import GALILEO
 from simulation.presets.preset import Preset
 

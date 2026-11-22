@@ -18,16 +18,10 @@ The calls a preset and the sandbox make are GridFieldMixin's; the Scene inherits
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    require,
-)
-from engine.tier12_thermodynamics.units import KILOGRAM_PER_CUBIC_METRE
-from engine.tier13a_continuum import advection, diffusion
-from engine.tier13a_continuum.advection import CFL_TOLERANCE
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, require
+from physics.thermodynamics.units import KILOGRAM_PER_CUBIC_METRE
+from physics.continuum import advection, diffusion
+from physics.continuum.advection import CFL_TOLERANCE
 
 SQUARE_METRE_PER_SECOND = METRE**2 / SECOND  # a diffusivity
 SCHEMES = tuple(diffusion.STEPS)  # "explicit" and "crank_nicolson" (A13a.0.3, A13a.0.4)

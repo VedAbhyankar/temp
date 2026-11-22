@@ -3,7 +3,7 @@
 Every quotation, date, figure of data and attribution in
 `docs/book/src/interlude-d-geometry-of-numerical-integration.md`, with the source it rests on, the place within it,
 and how it was read. Written 2026-10-19 with the interlude. Every computed number is read by `{{eval}}` from
-`tools/book_figures/intd.py` as the book is built, on the catalogue's pendulum (`engine/tier10_analytical/catalog.py`,
+`tools/book_figures/intd.py` as the book is built, on the catalogue's pendulum (`physics/analytical/catalog.py`,
 g at the ground), `integrators.stormer_verlet`, `integrators.phase_step` and `bands.verlet_shadow` (added in the
 re-opening of Tier 10 on this branch, 590d9d23).
 

@@ -28,8 +28,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from engine.tier12_thermodynamics.montecarlo import block_means  # noqa: E402
-from engine.tier17c_lattice import phi4, phi4_analysis  # noqa: E402
+from mathematics.montecarlo import block_means  # noqa: E402
+from physics.fields.monte_carlo import phi4, phi4_analysis  # noqa: E402
 
 RECORD = ROOT / "simulation" / "presets" / "runs" / "PHI4_CRITICAL_COUPLING.json"
 LAMBDA, STEP = 1.0, 1.0
@@ -37,11 +37,11 @@ GRID = (0.62, 0.64, 0.66, 0.68, 0.70, 0.72, 0.74, 0.76)
 SETTLE, SWEEPS, BLOCKS, TAU_SAMPLES = 5000, 200000, 20, 100000
 CHECK = {"side": 8, "kappa": 0.70, "seed": 8700, "sweeps": 3000, "settle": 500}
 CODE_FILES = (
-    "engine/tier17c_lattice/phi4.py",
-    "engine/tier17c_lattice/phi4_analysis.py",
-    "engine/tier17c_lattice/criticality.py",
-    "engine/tier12_thermodynamics/montecarlo.py",
-    "engine/tier12_thermodynamics/ising_exact.py",
+    "physics/fields/monte_carlo/phi4.py",
+    "physics/fields/monte_carlo/phi4_analysis.py",
+    "physics/fields/monte_carlo/criticality.py",
+    "mathematics/montecarlo.py",
+    "physics/thermodynamics/ising_exact.py",
     "tools/phi4_crossing.py",
 )
 

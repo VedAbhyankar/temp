@@ -12,7 +12,7 @@ signed magnifications 1.591 and -0.591.
 
 import pytest
 
-from engine.tier15c_light import deflection, lens
+from physics.relativity.general import deflection, lens
 
 ARCSECONDS_PER_RADIAN = deflection.ARCSECONDS_PER_RADIAN
 MILLI = 1000.0

@@ -29,7 +29,7 @@ Once the chain has grown, the radon's activity over radium's own activity at tha
 
 ### In the scene
 
-A calculator: a plane of two axes, one step of a second, stopped at one second. One body, ²²⁶Ra, stands at rest at the origin with the mass of 226 u; nothing moves. The chain's numbers come from `engine/tier14e_nuclei/chains.py` and appear in the explainer's code; the scene shows the body alone.
+A calculator: a plane of two axes, one step of a second, stopped at one second. One body, ²²⁶Ra, stands at rest at the origin with the mass of 226 u; nothing moves. The chain's numbers come from `physics/quantum/nuclei/chains.py` and appear in the explainer's code; the scene shows the body alone.
 
 ### What it shows
 
@@ -46,7 +46,7 @@ Load [Thorium X regrows after separation](preset:THORIUM_X_RECOVERY): the same i
 ```python
 import math
 
-from engine.tier14e_nuclei import chains
+from physics.quantum.nuclei import chains
 from simulation.datasets.decay_chains import half_life_s
 
 DAY = 86400.0

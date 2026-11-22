@@ -6,11 +6,11 @@ hold zero within its ranges. Derivation: docs/tier_notes/tier2.md, "Newton's law
 explicit".
 """
 
-from engine.tier0_kinematics_scalar.quantity import IndeterminateError
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics import pairs
-from engine.tier4_momentum import collisions
-from engine.tier2_dynamics.units import NEWTON
+from mathematics.quantity import IndeterminateError
+from mathematics.vector import Vector
+from physics.dynamics import pairs
+from physics.momentum import collisions
+from mathematics.units_dynamics import NEWTON
 
 
 class PairError(ValueError):

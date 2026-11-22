@@ -1,12 +1,12 @@
 """Tier 17a, slice 24: K_1 by its integral representation, against its own step, the large-x asymptotic
-series and its small-x pole (engine/tier17a_fields/bessel.py, A17a.2).
+series and its small-x pole (mathematics/bessel.py, A17a.2).
 """
 
 import math
 
 import pytest
 
-from engine.tier17a_fields.bessel import k1, k1_asymptotic
+from mathematics.bessel import k1, k1_asymptotic
 
 
 @pytest.mark.parametrize("x", [1e-3, 0.3, 2.0, 10.0])

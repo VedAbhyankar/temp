@@ -8,9 +8,9 @@ Conventions: docs/guides/data.md.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, Quantity
-from engine.tier5_gravitation.units import SIGMAS
-from engine.tier15d_waves.inspiral import chirp_mass
+from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity
+from physics.gravitation.units import SIGMAS
+from physics.relativity.general.inspiral import chirp_mass
 from simulation.data import Dataset, Source, measured, stated
 
 ABBOTT = Source(

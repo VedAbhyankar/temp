@@ -11,9 +11,9 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.records import CODATA_2022, CODATA_2022_DEFINED, G_FACTOR_ANOMALY
-from engine.tier14b_atom import orbital, selection, zeeman
-from engine.tier14b_atom.angular import sphere_quadrature
+from physics.kinematics.records import CODATA_2022, CODATA_2022_DEFINED, G_FACTOR_ANOMALY
+from physics.quantum.atom import orbital, selection, zeeman
+from physics.quantum.atom.angular import sphere_quadrature
 
 
 def test_the_trigger_at_one_tesla_the_three_m_states_of_2p_part_where_14b_keeps_one_level():

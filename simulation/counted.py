@@ -9,7 +9,7 @@ arrangements that make it up; the readings set the record beside the exact count
 import math
 import random
 
-from engine.tier12_thermodynamics import counting
+from physics.thermodynamics import counting
 
 
 class CountedSystem:

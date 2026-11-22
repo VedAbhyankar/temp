@@ -44,7 +44,7 @@ $$
 S(\epsilon) - S(0) = \frac{1}{2} \int  (M \dot{\eta}^2 - K \eta^2) \mathrm{d}t + O(\epsilon^3),
 $$
 
-with M the mass and K the curvature of U along the path; the first-order term is zero because q is a true path. For a ball in a pull $g, K = 0$ and the change is $m \pi^2 \epsilon^2/(4\tau) > 0$: the true path is a minimum. 1 kg thrown up for 1 s and wiggled by 10 cm gains 0.0246740 J s; in the planet's real pull, whose strength falls with height, $U'' = -2 G M m/r^3$ adds $-U'' \epsilon^2 \tau /4 = 7.7 \times  10^{-9} J s$, and Simpson's rule with its Richardson estimate finds both within 10⁻⁹ (`engine/tier10_analytical/action.py`, `tests/test_tier10_section.py`). For a small swing, $M = m \ell^2$ and $K = m g \ell$, the change is $(m \ell^2 \epsilon^2 \tau /4)(\pi^2/\tau^2 - \omega^2)$: positive while $\tau$ is shorter than $\pi /\omega$, half a period, and negative past it. A 1 m pendulum at rest wiggled by 0.01 rad over 0.5 s gains $3.70728 \times  10^{-4} J s$; over 1.5 s it loses $2.03763 \times  10^{-4} J s$. The true path is then a saddle of S: the principle is one of stationary action, and "least" holds only for short spans (Jacobi's condition). In the planet's pull, $U = -G M m/r$ with $r^2 = \ell^2 + R^2 - 2R\ell  \cos  \theta$, so $m \ell^2 \omega^2 = G M m R \ell /(R - \ell)^3$: the pull's slant across the swing adds $\ell /R$ to $\omega^2, 1.9 \times  10^{-11} J s$ here, and the run resolves it.
+with M the mass and K the curvature of U along the path; the first-order term is zero because q is a true path. For a ball in a pull $g, K = 0$ and the change is $m \pi^2 \epsilon^2/(4\tau) > 0$: the true path is a minimum. 1 kg thrown up for 1 s and wiggled by 10 cm gains 0.0246740 J s; in the planet's real pull, whose strength falls with height, $U'' = -2 G M m/r^3$ adds $-U'' \epsilon^2 \tau /4 = 7.7 \times  10^{-9} J s$, and Simpson's rule with its Richardson estimate finds both within 10⁻⁹ (`physics/analytical/action.py`, `tests/test_tier10_section.py`). For a small swing, $M = m \ell^2$ and $K = m g \ell$, the change is $(m \ell^2 \epsilon^2 \tau /4)(\pi^2/\tau^2 - \omega^2)$: positive while $\tau$ is shorter than $\pi /\omega$, half a period, and negative past it. A 1 m pendulum at rest wiggled by 0.01 rad over 0.5 s gains $3.70728 \times  10^{-4} J s$; over 1.5 s it loses $2.03763 \times  10^{-4} J s$. The true path is then a saddle of S: the principle is one of stationary action, and "least" holds only for short spans (Jacobi's condition). In the planet's pull, $U = -G M m/r$ with $r^2 = \ell^2 + R^2 - 2R\ell  \cos  \theta$, so $m \ell^2 \omega^2 = G M m R \ell /(R - \ell)^3$: the pull's slant across the swing adds $\ell /R$ to $\omega^2, 1.9 \times  10^{-11} J s$ here, and the run resolves it.
 
 ### The equations by dual numbers
 
@@ -66,7 +66,7 @@ $$
 = (-\sin  \phi  \cos  \Omega{}t, -\sin  \phi  \sin  \Omega{}t, \cos  \phi),
 $$
 
-and a ground place is (R + y) up + x east + z north from the centre (`engine/tier10_analytical/frames.py`). The scene turns its planet only when asked, `set_planet("earth", turning=True, latitude=φ)` (A5.30, a logged re-opening of Tier 5).
+and a ground place is (R + y) up + x east + z north from the centre (`physics/analytical/frames.py`). The scene turns its planet only when asked, `set_planet("earth", turning=True, latitude=φ)` (A5.30, a logged re-opening of Tier 5).
 
 Foucault's pendulum as it hung in the Panthéon in 1851, 28 kg on 67 m at 48.8462° N (the figures usually given, the scene's inputs, untraced to a primary source: `docs/sources/TO_READ.md`, D10.1), turns its plane clockwise. The pendulum hangs along the plumb line, so the latitude that sets the turning is the plumb line's, $\phi_a$; the sine law $\Omega  \sin  \phi_a$ gives 11.3251° an hour. The run, fitted over seven swings, gives 11.3166° an hour, and one correction accounts for the difference within one part in $10^5$. Let go from rest on the turning floor, the bob carries the floor's motion about the vertical, so it swings on a thin ellipse of minor axis $b = \Omega  \sin  \phi_a a/\omega$, whose axis turns back at (3/8) ω a b/L² (Airy): −0.0752% at a = 3 m (`tests/test_tier10_frames.py`, [Foucault's pendulum in the Panthéon](preset:FOUCAULT_PANTHEON)). The momentum conjugate to the bob's east coordinate reads 8577.3 kg m/s while the bob is at rest: $\partial{}L/\partial$ẋ holds the ground's own motion, $\Omega  R \cos  \phi  = 306.33 \mathrm{m}/\mathrm{s}$, and a canonical momentum is not m ẋ. A ball dropped 20 m at Paris lands 1.2923 mm east of the plumb line, $(2\sqrt{2}/3) \Omega  \cos  \phi_a h^{3/2}/\sqrt{g}$, and 34.3 mm south of the point straight below on the sphere's radius, falling along the plumb line.
 
@@ -82,7 +82,7 @@ $$
 \tan  \phi_a = g \sin  \phi /((g - \Omega^2 R) \cos  \phi) = \tan  \phi /(1 - q), q = \Omega^2 R/g = \Omega^2 R^3/(G M) = 0.00344980.
 $$
 
-The tilt $\delta  = \phi_a - \phi$ from the radius follows by the tangent of a difference: $\tan  \delta  = (\tan  \phi_a - \tan  \phi)/(1 + \tan  \phi_a \tan  \phi) = \Omega^2 R \sin  \phi  \cos  \phi /(g - \Omega^2 R \cos^2 \phi)$, the form the tests use; at small $q, \delta  \approx  q \sin  \phi  \cos  \phi$. The scene therefore stands at φ = arctan((1 − q) tan φ_a) = 48.748068°, where δ = 0.098132° and the plumb line points to 48.8462° (A10.12, `engine/tier10_analytical/frames.py`, `on_turning_planet`, which carries $\cos  \phi$ and $\sin  \phi$ as $\cos  \phi_a$ and $(1 - q) \sin  \phi_a$ over their length, with no arctangent).
+The tilt $\delta  = \phi_a - \phi$ from the radius follows by the tangent of a difference: $\tan  \delta  = (\tan  \phi_a - \tan  \phi)/(1 + \tan  \phi_a \tan  \phi) = \Omega^2 R \sin  \phi  \cos  \phi /(g - \Omega^2 R \cos^2 \phi)$, the form the tests use; at small $q, \delta  \approx  q \sin  \phi  \cos  \phi$. The scene therefore stands at φ = arctan((1 − q) tan φ_a) = 48.748068°, where δ = 0.098132° and the plumb line points to 48.8462° (A10.12, `physics/analytical/frames.py`, `on_turning_planet`, which carries $\cos  \phi$ and $\sin  \phi$ as $\cos  \phi_a$ and $(1 - q) \sin  \phi_a$ over their length, with no arctangent).
 
 Why the plumb line's latitude and not the geocentric one. Both of the tier's effects read the vertical. The plane of a pendulum hanging along the plumb line turns at $\Omega$'s share along it, $\Omega  \sin  \phi_a. A$ dropped body falls along the plumb line, and Coriolis's force turns its downward velocity east by $\Omega$'s share across it, $\Omega  \cos  \phi_a$. Had the sphere stood at the geocentric 48.8462°, its plumb line would point to 48.9443°: the plane would turn 0.150% fast, at 11.3335° an hour with Airy's share, and the fall land 0.196% short, at 1.28978 mm. Those numbers are a sphere's, read at the wrong place.
 
@@ -92,7 +92,7 @@ A cycloid shows a coordinate's power the other way. On $x = R(\theta  + \sin  \t
 
 ### A Lagrangian typed in the sandbox
 
-A system need not come from the catalogue. `scene.add_typed_system(name, coordinates, parameters, kinetic, potential, start)` takes T and U as text: arithmetic, a whole power written ^, and sin, cos, sqrt, exp and log, over the coordinates, their rates written $\mathrm{name}_{\mathrm{dot}}$, the parameters and t (`engine/tier10_analytical/typed.py`). The text is read by recursive descent into a tree, once; no character of it is run as Python, and anything outside the grammar is refused with its place. Evaluating the tree is the engine's own arithmetic, so a typed T carries dual numbers and ranges as a catalogue entry does (A10.2). U is parsed over the coordinates, the parameters and t alone, so a velocity typed into U is refused: interactions act at once and no U bends a path by its velocity (A10.15). The spring pendulum typed by hand, T = ½ m (ṙ² $+ r^2 \dot{\theta}^2)$ and U its spring plus the planet's pull at the bob, gives the catalogue's accelerations equal in floats to rounding and with overlapping ranges in the proven arithmetic, and the two step together in a scene to 10⁻¹² m (`tests/test_tier10_typed.py`).
+A system need not come from the catalogue. `scene.add_typed_system(name, coordinates, parameters, kinetic, potential, start)` takes T and U as text: arithmetic, a whole power written ^, and sin, cos, sqrt, exp and log, over the coordinates, their rates written $\mathrm{name}_{\mathrm{dot}}$, the parameters and t (`physics/analytical/typed.py`). The text is read by recursive descent into a tree, once; no character of it is run as Python, and anything outside the grammar is refused with its place. Evaluating the tree is the engine's own arithmetic, so a typed T carries dual numbers and ranges as a catalogue entry does (A10.2). U is parsed over the coordinates, the parameters and t alone, so a velocity typed into U is refused: interactions act at once and no U bends a path by its velocity (A10.15). The spring pendulum typed by hand, T = ½ m (ṙ² $+ r^2 \dot{\theta}^2)$ and U its spring plus the planet's pull at the bob, gives the catalogue's accelerations equal in floats to rounding and with overlapping ranges in the proven arithmetic, and the two step together in a scene to 10⁻¹² m (`tests/test_tier10_typed.py`).
 
 ### Equilibria and normal modes
 
@@ -222,25 +222,25 @@ The spec takes derivatives of L by finite differences; the engine takes them by 
 
 | Concept | Code |
 |---|---|
-| Generalized coordinates, states | `engine/tier10_analytical/coordinates.py` |
-| $L = T - U$, Euler–Lagrange by duals | `engine/tier10_analytical/lagrangian.py` |
-| Mass matrix with interval pivots | `engine/tier10_analytical/linear.py` |
-| Legendre transform, H | `engine/tier10_analytical/hamiltonian.py` |
-| Symplectic steps, the Jacobian's defect | `engine/tier10_analytical/integrators.py` |
-| Krawczyk's test | `engine/tier10_analytical/krawczyk.py` |
-| Equilibria, normal modes | `engine/tier10_analytical/modes.py` |
-| Noether's kept quantities | `engine/tier10_analytical/noether.py` |
-| $r^{-n}$ pulls, the eccentricity vector | `engine/tier10_analytical/central.py` |
-| Poisson brackets | `engine/tier10_analytical/brackets.py` |
-| Twins, Lyapunov, horizon | `engine/tier10_analytical/chaos.py` |
-| Phase clouds | `engine/tier10_analytical/cloud.py` |
-| Turning coordinates | `engine/tier10_analytical/frames.py` |
-| Poincaré's sections | `engine/tier10_analytical/section.py` |
-| The action of a path | `engine/tier10_analytical/action.py` |
+| Generalized coordinates, states | `physics/analytical/coordinates.py` |
+| $L = T - U$, Euler–Lagrange by duals | `physics/analytical/lagrangian.py` |
+| Mass matrix with interval pivots | `mathematics/linear.py` |
+| Legendre transform, H | `physics/analytical/hamiltonian.py` |
+| Symplectic steps, the Jacobian's defect | `physics/analytical/integrators.py` |
+| Krawczyk's test | `physics/analytical/krawczyk.py` |
+| Equilibria, normal modes | `physics/analytical/modes.py` |
+| Noether's kept quantities | `physics/analytical/noether.py` |
+| $r^{-n}$ pulls, the eccentricity vector | `physics/analytical/central.py` |
+| Poisson brackets | `physics/analytical/brackets.py` |
+| Twins, Lyapunov, horizon | `physics/analytical/chaos.py` |
+| Phase clouds | `physics/analytical/cloud.py` |
+| Turning coordinates | `physics/analytical/frames.py` |
+| Poincaré's sections | `physics/analytical/section.py` |
+| The action of a path | `physics/analytical/action.py` |
 | The phase view | `viz/phase_view.py` |
-| A Lagrangian typed as text | `engine/tier10_analytical/typed.py` |
+| A Lagrangian typed as text | `physics/analytical/typed.py` |
 | The Trojans | `simulation/datasets/trojans.py` |
-| The catalogue | `engine/tier10_analytical/catalog.py` |
+| The catalogue | `physics/analytical/catalog.py` |
 | Systems in a scene | `simulation/systems.py` |
 
 ## Literature

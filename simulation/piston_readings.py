@@ -8,10 +8,10 @@ them. Derivation: docs/tier_notes/tier12.md, "A piston in the gas of discs" and 
 
 import math
 
-from engine.tier12_thermodynamics import equations_of_state as states
-from engine.tier12_thermodynamics import statistics
-from engine.tier12_thermodynamics.moving_wall import EPSILON
-from engine.tier12_thermodynamics.units import BOLTZMANN
+from physics.thermodynamics import equations_of_state as states
+from mathematics import statistics
+from physics.thermodynamics.moving_wall import EPSILON
+from physics.thermodynamics.units import BOLTZMANN
 
 EARLY, LATE = 0.25, 0.8  # the shares of a sound run before which and after which it averages
 

@@ -1,12 +1,12 @@
 """The rules that keep the tiers and the layers apart, checked by reading the
 source; no check runs it.
 
-From the spec's Engineering Conventions: a tier's module never imports a module
-from a later tier; engine/ runs on the math module alone; viz/ is a spectator
-the engine never imports. The simulation layer sits between them, and viz/
-never reaches past it into engine/, so every number the sandbox shows is the
-simulation's, computed by the engine. A concept the spec gives to a later tier
-stays out of engine/ and simulation/ until that tier's package exists.
+The layers (docs/plans/architecture.md, sections 2 and 5): mathematics/ imports math and itself;
+physics/ imports math, mathematics/ and itself; simulation/ imports the standard library, both
+engines and itself; viz/ never reaches past the simulation into either engine, so every number
+the sandbox shows is the simulation's. The tiers: every module of mathematics/ and physics/
+declares TIER = (number, "letter"), the tier that introduced it, and imports no module of a
+later tier; a concept the spec gives to a later tier stays out of a module of an earlier one.
 """
 
 import ast
@@ -15,10 +15,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-# A tier's package is tier<N>_, or tier<N><letter>_ for a tier split in sub-tiers (Tier 11 is
-# four: 11a to 11d). A tier is the pair (N, letter), so that (11, "a") < (11, "b") < (11, "c")
-# < (11, "d") < (12, "") < (13, "b"): an 11a module never imports an 11b one.
-TIER_PACKAGE = re.compile(r"tier(\d+)([a-z]?)_")
 
 # Each later tier's concepts as they would appear in a name, from the spec's
 # tier list and its growth table. A name is split into lower-case words, and a
@@ -52,29 +48,29 @@ LATER_TIER_WORDS = {
 # re-opening of that tier (its notes' "Re-openings"), made when the later tier opened.
 REOPENED = {
     # The units algebra gained its third base dimension, mass, when Tier 2 opened.
-    ("engine/tier0_kinematics_scalar/quantity.py", "mass"),
+    ("mathematics/quantity.py", "mass"),
     # And its fifth, temperature, in kelvins, when Tier 12 opened (A0.42).
-    ("engine/tier0_kinematics_scalar/quantity.py", "temperature"),
+    ("mathematics/quantity.py", "temperature"),
     # Tier 3's re-opening 1 names the kelvin for a bath's rise, Q/C (A3.12): the dimension
     # only; temperature as the motion of molecules stays Tier 12's.
-    ("engine/tier3_energy/units.py", "temperature"),
+    ("mathematics/units_energy.py", "temperature"),
     # Vectors gained the dot product when Tier 3's work needed it.
-    ("engine/tier1_vectors/vector.py", "dot"),
+    ("mathematics/vector.py", "dot"),
     # Flat vectors gained the cross product when Tier 6's torque needed it.
-    ("engine/tier1_vectors/vector.py", "cross"),
+    ("mathematics/vector.py", "cross"),
     # The metric of space became a choice; a Euclidean length is the root of a dot product.
-    ("engine/tier1_vectors/metric.py", "dot"),
+    ("mathematics/metric.py", "dot"),
     # Curvilinear motion splits a along T and N: the tangential part a dot product, the
     # normal part and the curvature a cross product (Tier 1's re-opening 9).
-    ("engine/tier1_vectors/curvilinear.py", "dot"),
-    ("engine/tier1_vectors/curvilinear.py", "cross"),
+    ("physics/kinematics/curvilinear.py", "dot"),
+    ("physics/kinematics/curvilinear.py", "cross"),
     # A frame's handedness is the sign of a triple product, e1 · (e2 × e3), and its mirror
     # image a reflection: Tier 1's re-opening 12, which names the dot and cross products.
-    ("engine/tier1_vectors/handedness.py", "dot"),
-    ("engine/tier1_vectors/handedness.py", "cross"),
+    ("mathematics/handedness.py", "dot"),
+    ("mathematics/handedness.py", "cross"),
     # The records of measured figures hold kilograms and their CODATA masses: the mass exponent
     # of Tier 0's units algebra (re-opening 2) is named as a keyword of Dimension (re-opening 20).
-    ("engine/tier0_kinematics_scalar/records.py", "mass"),
+    ("physics/kinematics/records.py", "mass"),
 }
 # Names that belong to a tier outright: a second or third axis enters at Tier 1; the angle
 # between two vectors waits, like normalize, for a tier to need it.
@@ -94,14 +90,35 @@ def top(name):
     return name.split(".")[0]
 
 
-def tier_of(name):
-    """The tier of a module under engine/, (number, sub-tier letter or ""), None for any
-    other module."""
-    parts = name.split(".")
-    if len(parts) > 1 and parts[0] == "engine":
-        found = TIER_PACKAGE.match(parts[1])
+ENGINES = ("mathematics", "physics")  # the two engines whose modules carry TIER
+NAME_TIER = re.compile(r"tier(\d+)([a-z]?)(?:_\w+)?$")  # physics/assumptions/tier11a.py: the registries
+
+
+def declared_tier(path):
+    """The tier a module declares: the `TIER = (number, "letter")` of its top level, read by `ast`, or
+    for a registry (physics/assumptions/tierNN.py, whose own TIER is the registry's number) the tier its
+    file name gives. None where a module declares none, a package's __init__ for one."""
+    if path.name == "__init__.py":
+        return None
+    if path.parent.name == "assumptions" and path.parent.parent.name == "physics":
+        found = NAME_TIER.match(path.stem)
         return (int(found.group(1)), found.group(2)) if found else None
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "TIER" for t in node.targets):
+            value = ast.literal_eval(node.value)
+            if isinstance(value, tuple) and len(value) == 2 and isinstance(value[0], int) and isinstance(value[1], str):
+                return value
     return None
+
+
+def tier_of(name):
+    """The tier of a dotted module under mathematics/ or physics/, None for any other module (or a
+    package, or a name that is not a module)."""
+    if top(name) not in ENGINES:
+        return None
+    path = ROOT.joinpath(*name.split(".")).with_suffix(".py")
+    return declared_tier(path) if path.exists() else None
 
 
 def imports_of(path):
@@ -164,50 +181,80 @@ def leaks(path, allowed_up_to):
     return sorted(found)
 
 
+def engine_files():
+    return [path for package in ENGINES for path in python_files(package)]
+
+
 def highest_engine_tier():
-    tiers = [tier_of(f"engine.{p.name}") for p in (ROOT / "engine").iterdir() if p.is_dir()]
-    return max(t for t in tiers if t is not None)
+    return max(t for t in (declared_tier(p) for p in engine_files()) if t is not None)
 
 
-def test_sub_tiers_are_ordered_within_their_tier_and_before_the_next():
-    order = ["tier10_x", "tier11a_charge", "tier11b_induction", "tier11c_fields_that_move",
-             "tier11d_optics", "tier12_x", "tier13b_relativity"]  # fmt: skip
-    tiers = [tier_of(f"engine.{package}.module") for package in order]
-    assert tiers == sorted(tiers) and len(set(tiers)) == len(tiers)
-    assert tier_of("engine.tier11a_charge.coulomb") < tier_of("engine.tier11b_induction.rings")
+def test_the_tiers_are_one_ordered_list():
+    """physics/tiers.py is the one place the order lives: 11a before 11b before 12 before 13a before 13b."""
+    sys.path.insert(0, str(ROOT))
+    from physics import tiers
+
+    labels = [label for label, _ in tiers.TIERS]
+    assert labels == sorted(labels, key=tiers.tier_order) and len(set(labels)) == len(labels)
+    assert labels.index("11a") < labels.index("11b") < labels.index("11d") < labels.index("12")
+    assert labels.index("13a") < labels.index("13b") < labels.index("14a")
+    assert tiers.tier_order("11a") < tiers.tier_order("11b") < tiers.tier_order("12")
     assert tier_of("simulation.scene") is None
 
 
-def test_no_tier_imports_a_later_tier():
-    for path in python_files("engine"):
-        own = tier_of(module_name(path))
+def test_every_engine_module_declares_its_tier():
+    """T1: TIER = (number, "letter") in every module of mathematics/ and physics/, in physics.tiers."""
+    sys.path.insert(0, str(ROOT))
+    from physics import tiers
+
+    known = {tiers.tier_order(label) for label, _ in tiers.TIERS}
+    for path in engine_files():
+        if path.name == "__init__.py":
+            continue
+        tier = declared_tier(path)
+        assert tier is not None, f"{path.relative_to(ROOT)} declares no TIER = (number, letter)"
+        assert tier in known, f"{path.relative_to(ROOT)} declares {tier}, a tier physics/tiers.py does not list"
+
+
+def test_no_module_imports_a_later_tier():
+    """T1: a module never imports a module with a greater TIER, in either engine."""
+    for path in engine_files():
+        own = declared_tier(path)
         if own is None:
             continue
         later = sorted(name for name in imports_of(path) if (tier_of(name) or (-1, "")) > own)
-        assert (
-            not later
-        ), f"{path.relative_to(ROOT)} is tier {own} and imports a later tier: {later}"
+        assert not later, f"{path.relative_to(ROOT)} is tier {own} and imports a later tier: {later}"
 
 
-def test_the_engine_runs_on_the_math_module_alone():
-    for path in python_files("engine"):
-        outside = sorted(name for name in imports_of(path) if top(name) not in {"engine", "math"})
+def test_the_mathematics_runs_on_the_math_module_alone():
+    """P1: mathematics/ imports math and itself, so that nothing below it is a physics word's."""
+    for path in python_files("mathematics"):
+        outside = sorted(name for name in imports_of(path) if top(name) not in {"mathematics", "math"})
         assert not outside, f"{path.relative_to(ROOT)} imports {outside}"
 
 
-def test_the_engine_never_imports_the_simulation_or_the_sandbox():
-    for path in python_files("engine"):
-        upward = sorted(name for name in imports_of(path) if top(name) in {"simulation", "viz"})
+def test_the_physics_runs_on_the_mathematics_and_the_math_module():
+    """P2: physics/ imports math, mathematics and itself."""
+    for path in python_files("physics"):
+        outside = sorted(name for name in imports_of(path) if top(name) not in {"mathematics", "physics", "math"})
+        assert not outside, f"{path.relative_to(ROOT)} imports {outside}"
+
+
+def test_the_engines_never_import_the_simulation_or_an_interface():
+    """P6: nothing in mathematics/ or physics/ imports simulation, viz or tools."""
+    for path in engine_files():
+        upward = sorted(name for name in imports_of(path) if top(name) in {"simulation", "viz", "tools"})
         assert not upward, f"{path.relative_to(ROOT)} imports {upward}"
 
 
-def test_the_simulation_runs_on_the_standard_library_and_the_engine():
+def test_the_simulation_runs_on_the_standard_library_and_the_engines():
+    """P3."""
     for path in python_files("simulation"):
         outside = sorted(
             name
             for name in imports_of(path)
             if top(name) not in sys.stdlib_module_names
-            and top(name) not in {"engine", "simulation"}
+            and top(name) not in {"mathematics", "physics", "simulation"}
         )
         assert not outside, f"{path.relative_to(ROOT)} imports {outside}"
 
@@ -219,9 +266,10 @@ def test_the_simulation_never_imports_the_sandbox():
 
 
 def test_the_sandbox_takes_every_number_from_the_simulation():
+    """P4: viz/ reaches into neither engine."""
     for path in python_files("viz"):
-        engine = sorted(name for name in imports_of(path) if top(name) == "engine")
-        assert not engine, f"{path.relative_to(ROOT)} reaches into the engine: {engine}"
+        engine = sorted(name for name in imports_of(path) if top(name) in ENGINES)
+        assert not engine, f"{path.relative_to(ROOT)} reaches into the engines: {engine}"
         assert "particle" not in set(names_in(path)), (
             f"{path.relative_to(ROOT)} reads a scene object's engine particle; "
             "the sandbox reads the simulation's readings"
@@ -229,7 +277,8 @@ def test_the_sandbox_takes_every_number_from_the_simulation():
 
 
 def test_nothing_imports_numpy_or_scipy():
-    for package in ("engine", "simulation", "viz", "figures", "tests"):
+    """P5."""
+    for package in (*ENGINES, "simulation", "viz", "figures", "tests"):
         for path in python_files(package):
             banned = sorted(name for name in imports_of(path) if top(name) in {"numpy", "scipy"})
             assert not banned, f"{path.relative_to(ROOT)} imports {banned}"
@@ -245,22 +294,22 @@ def test_the_figures_draw_from_the_simulation_and_the_standard_library_alone():
         assert not outside, f"{path.relative_to(ROOT)} imports {outside}"
 
 
-def test_the_figures_never_reach_into_the_engine_or_the_sandbox():
+def test_the_figures_never_reach_into_the_engines_or_the_sandbox():
     for path in python_files("figures"):
-        upward = sorted(name for name in imports_of(path) if top(name) in {"engine", "viz"})
+        upward = sorted(name for name in imports_of(path) if top(name) in {*ENGINES, "viz"})
         assert not upward, f"{path.relative_to(ROOT)} imports {upward}"
 
 
-def test_no_tier_names_a_concept_from_a_later_tier():
-    for path in python_files("engine"):
-        own = tier_of(module_name(path))
+def test_no_module_names_a_concept_from_a_later_tier():
+    """T2."""
+    for path in engine_files():
+        own = declared_tier(path)
         if own is not None:
-            assert not leaks(
-                path, own
-            ), f"{path.relative_to(ROOT)} (tier {own}) names {leaks(path, own)}"
+            assert not leaks(path, own), f"{path.relative_to(ROOT)} (tier {own}) names {leaks(path, own)}"
 
 
 def test_the_simulation_names_no_concept_beyond_the_engine_it_runs():
+    """T3."""
     allowed = highest_engine_tier()
     for path in python_files("simulation"):
         assert not leaks(
@@ -270,13 +319,13 @@ def test_the_simulation_names_no_concept_beyond_the_engine_it_runs():
 
 def test_no_module_imports_a_thread_or_process_library():
     """A0.49: the engine runs on one thread, so the enforcement regime (a module list) is read
-    by the thread that pushed it. Nothing in engine/ or simulation/ starts another."""
+    by the thread that pushed it. Nothing in mathematics/, physics/ or simulation/ starts another."""
     banned = {"threading", "concurrent", "asyncio", "multiprocessing"}
     # offline precomputation: no Scene runs there, so no regime is set, and each worker process
     # computes in our universe; a film's lattice, read in workers only for a scene that bends
     # nothing outside a lifting block (A0.49)
     offline = {"simulation/neptune.py", "simulation/film_readings.py"}
-    for package in ("engine", "simulation"):
+    for package in (*ENGINES, "simulation"):
         for path in python_files(package):
             if str(path.relative_to(ROOT)) in offline:
                 continue

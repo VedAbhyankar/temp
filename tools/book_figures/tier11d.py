@@ -3,8 +3,9 @@ its least, and rays over a hot road. Every number is the engine's or the OPTICS 
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import METRE, Quantity
-from engine.tier11d_optics import deviation, functions
+from mathematics.quantity import METRE, Quantity
+from physics.electromagnetism.optics import deviation
+from mathematics import trigonometric as functions
 from simulation import presets
 from simulation.datasets.optics import (
     PTOLEMY_INCIDENCE,

@@ -10,7 +10,7 @@ table, and the residuals' pattern can be read for a trend.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
+from mathematics.quantity import DIMENSIONLESS, decimal
 from simulation.data import Dataset, Source, scatter_estimated
 
 BOYLE = Source(

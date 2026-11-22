@@ -17,15 +17,9 @@ from fractions import Fraction
 
 import pytest
 
-from engine.tier0_kinematics_scalar import closed_form, rate_law
-from engine.tier0_kinematics_scalar.particle import Particle1D
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    METRE_PER_SECOND_SQUARED,
-    SECOND,
-    Quantity,
-)
+from physics.kinematics import line_closed_form as closed_form, rate_law
+from physics.kinematics.line_particle import Particle1D
+from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, Quantity
 
 PER_SECOND = SECOND**-1
 SEED = 20261019

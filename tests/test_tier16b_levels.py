@@ -1,5 +1,5 @@
 """Tier 16b: Dirac's levels of hydrogen, their expansion to order alpha^4, the n = 2 doublet and the
-Lamb shift as the residual. Derivation: engine/tier16b_fine_structure/dirac.py and fine_structure.py.
+Lamb shift as the residual. Derivation: physics/quantum/fine_structure/dirac.py and fine_structure.py.
 """
 
 import inspect
@@ -7,7 +7,7 @@ import math
 
 import pytest
 
-from engine.tier16b_fine_structure.constants import ALPHA, ELECTRON_ANOMALY
+from physics.quantum.fine_structure.constants import ALPHA, ELECTRON_ANOMALY
 from simulation.datasets.hydrogen_lines import (
     LAMB_SHIFT_MHZ,
     LAMB_SHIFT_SIGMA_MHZ,
@@ -16,12 +16,12 @@ from simulation.datasets.hydrogen_lines import (
     NIST_SPLITTING_CM,
     NIST_SPLITTING_SIGMA_CM,
 )
-from engine.tier16b_fine_structure.dirac import (
+from physics.quantum.fine_structure.dirac import (
     energy_above_rest,
     expansion_above_rest,
     splitting_3_2_minus_1_2,
 )
-from engine.tier16b_fine_structure.fine_structure import (
+from physics.quantum.fine_structure.fine_structure import (
     anomaly_splitting_cm,
     cm_to_mhz,
     dirac_splitting_cm,

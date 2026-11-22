@@ -6,7 +6,7 @@ so each scene holds one body at rest and stops after one second, and the numbers
 closed forms (photons.py, fermions.py, lane_emden.py) and the records in simulation/datasets.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     Dimension,
     METRE,
@@ -15,8 +15,8 @@ from engine.tier0_kinematics_scalar.quantity import (
     Quantity,
     decimal,
 )
-from engine.tier12_thermodynamics.units import KELVIN
-from engine.tier14d_statistics.fermions import (
+from physics.thermodynamics.units import KELVIN
+from physics.quantum.statistics.fermions import (
     chandrasekhar_mass,
     classical_pressure,
     degeneracy_pressure_nonrelativistic,
@@ -24,15 +24,20 @@ from engine.tier14d_statistics.fermions import (
     nonrelativistic_polytrope_radius,
     virial_mean_pressure,
 )
-from engine.tier14d_statistics.photons import (
+from physics.quantum.statistics.photons import (
     peak_frequency,
     photon_energy_density,
     planck_density,
     rayleigh_jeans_density,
 )
-from engine.tier14d_statistics.units import SOLAR_MASS, SOLAR_RADIUS
-from engine.tier11a_charge.units import ATOMIC_MASS_UNIT, ELECTRON_MASS, ELEMENTARY_CHARGE, SPEED_OF_LIGHT
-from engine.tier14d_statistics.condensation import (
+from physics.quantum.statistics.units import SOLAR_MASS, SOLAR_RADIUS
+from physics.electromagnetism.charge.units import (
+    ATOMIC_MASS_UNIT,
+    ELECTRON_MASS,
+    ELEMENTARY_CHARGE,
+    SPEED_OF_LIGHT,
+)
+from physics.quantum.statistics.condensation import (
     critical_temperature_box,
     critical_temperature_trap,
     critical_temperature_trap_discrete,

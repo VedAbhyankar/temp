@@ -2,7 +2,7 @@
  * The engine's arithmetic, ported line for line from Python to JavaScript so the
  * guide's instruments can run it in a browser, where Python cannot load.
  *
- * Sources: engine/tier0_kinematics_scalar/quantity.py (Dimension, with the mass
+ * Sources: mathematics/quantity.py (Dimension, with the mass
  * exponent Tier 2 added, Quantity, TwoSum,
  * Dekker's TwoProduct, upward-rounded radii, sqrt, agrees, between, decimal,
  * quoted), particle.py (Particle1D.step), closed_form.py (position_at, velocity_at,

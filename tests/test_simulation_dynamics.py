@@ -18,7 +18,7 @@ its acceleration.
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -28,11 +28,11 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     quoted,
 )
-from engine.tier1_vectors.vector import AxisCountError, Vector2, Vector3
-from engine.tier1_vectors.vector import agrees as vectors_agree
-from engine.tier2_dynamics import pairs
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier6_rotation import shapes
+from mathematics.vector import AxisCountError, Vector2, Vector3
+from mathematics.vector import agrees as vectors_agree
+from physics.dynamics import pairs
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.rotation import shapes
 from registry_checks import missing_tests, numbered, uncited_enforcers
 from simulation import frames as chosen_frames
 from simulation import readings
@@ -420,7 +420,7 @@ def test_a_frame_force_left_out_of_the_count_fails_the_step(monkeypatch):
     scene, elevator, apple = falling_elevator()
     scene.set_frame(elevator.id)
     scene.step()
-    from engine.tier2_dynamics import frames as moving_frames
+    from physics.dynamics import frames as moving_frames
 
     monkeypatch.setattr(moving_frames, "frame_force", lambda m, a, signs=None: a * 0.0 * m)
     with pytest.raises(ValidationError, match="unexplained") as failure:

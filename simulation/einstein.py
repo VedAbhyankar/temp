@@ -18,14 +18,14 @@ import math
 import random
 from pathlib import Path
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, Quantity, require
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier4_momentum.units import NEWTON_SECOND
-from engine.tier12_thermodynamics import einstein, kinetic
-from engine.tier12_thermodynamics.gas import NO_GAS, Disc, HardDiscGas
-from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
+from mathematics.quantity import METRE, SECOND, Quantity, require
+from mathematics.vector import Vector
+from physics.dynamics.closed_form import checked_mass, checked_vector
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.units_momentum import NEWTON_SECOND
+from physics.thermodynamics import einstein, kinetic
+from physics.thermodynamics.gas import NO_GAS, Disc, HardDiscGas
+from physics.thermodynamics.units import BOLTZMANN, KELVIN
 
 METRE_PER_SECOND = METRE / SECOND
 PLACING_TRIES = 2000  # random sequential addition: tries for each disc before refusing

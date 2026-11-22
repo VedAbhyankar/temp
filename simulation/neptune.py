@@ -14,7 +14,7 @@ Derivations: docs/tier_notes/tier5.md, "Uranus wanders, and Neptune is found".
 import math
 from concurrent.futures import ProcessPoolExecutor
 
-from engine.tier5_gravitation.long_run import LongRun
+from physics.gravitation.long_run import LongRun
 from simulation import predictions
 from simulation.datasets import horizons, neptune
 

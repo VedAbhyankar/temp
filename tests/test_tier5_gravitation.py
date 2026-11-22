@@ -22,7 +22,7 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -31,16 +31,17 @@ from engine.tier0_kinematics_scalar.quantity import (
     agrees,
     decimal,
 )
-from engine.tier1_vectors.vector import Vector, Vector2
-from engine.tier1_vectors.vector import agrees as vectors_agree
-from engine.tier2_dynamics import closed_form
-from engine.tier2_dynamics.particle import Particle
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier3_energy import energy
-from engine.tier3_energy.units import JOULE
-from engine.tier4_momentum import momentum
-from engine.tier5_gravitation import gravity, integrators, potential
-from engine.tier5_gravitation.units import G
+from mathematics.vector import Vector, Vector2
+from mathematics.vector import agrees as vectors_agree
+from physics.dynamics import closed_form
+from physics.dynamics.particle import Particle
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.energy import energy
+from mathematics.units_energy import JOULE
+from physics.momentum import momentum
+from physics.gravitation import gravity, laws as integrators, potential
+from physics.gravitation.units import G
+from simulation import world as world_module
 
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
 EARTH = Vector2(0.0 * MS2, decimal("-9.8", MS2))
@@ -58,7 +59,7 @@ def test_a_ball_falling_100s_at_dt_0_1s_under_velocity_verlet_keeps_its_energy_t
     ball = body("0", "20", "0", "0", decimal("1", KILOGRAM))
     ground = Vector2(0.0 * METRE, 0.0 * METRE)
     start = energy.total_mechanical_energy(ball, EARTH, ground)
-    world = integrators.World([ball], integrators.uniform_field(EARTH), "velocity verlet")
+    world = world_module.World([ball], integrators.uniform_field(EARTH), "velocity verlet")
     for _ in range(1000):
         world.step(decimal("0.1", SECOND))
     now = energy.total_mechanical_energy(ball, EARTH, ground)
@@ -109,7 +110,7 @@ def circle(method, orbits=3, steps_per_orbit=400):
         v=Vector2(0.0 * MS, speed),
         mass=decimal("1", KILOGRAM),
     )
-    world = integrators.World(
+    world = world_module.World(
         [moon], integrators.fixed_masses([(centre_mass, Vector2(0.0 * METRE, 0.0 * METRE))]), method
     )
     dt = period * (1.0 / steps_per_orbit)
@@ -159,7 +160,7 @@ def test_three_bodies_on_the_figure_eight_keep_their_momentum_and_energy_within_
         Particle(x=Vector2(-p1[0], -p1[1]), v=Vector(*(-c * 0.5 for c in v3)), mass=mass),
         Particle(x=Vector2(0.0 * METRE, 0.0 * METRE), v=Vector2(*v3), mass=mass),
     ]
-    world = integrators.World(bodies, integrators.mutual_gravitation(), "velocity verlet")
+    world = world_module.World(bodies, integrators.mutual_gravitation(), "velocity verlet")
     start_p = momentum.total_momentum([(b.mass, b.v) for b in bodies])
     start_e = world.mechanical_energy()
     for _ in range(400):
@@ -172,7 +173,7 @@ def test_three_bodies_on_the_figure_eight_keep_their_momentum_and_energy_within_
 def test_an_integrator_must_be_one_the_engine_knows():
     ball = body("0", "20", "0", "0", decimal("1", KILOGRAM))
     with pytest.raises(ValueError):
-        integrators.World([ball], integrators.uniform_field(EARTH), "runge kutta 9")
+        world_module.World([ball], integrators.uniform_field(EARTH), "runge kutta 9")
 
 
 def test_joules_from_a_potential_are_joules():
@@ -188,7 +189,7 @@ def test_explicit_eulers_declared_error_grows_until_it_cannot_say_where_the_body
     # to give an energy it cannot decide (A0.11). Verlet's place stays within about a
     # centimetre across the track, G's three standard uncertainties carried through the
     # run (A5.23 to A5.25).
-    from engine.tier0_kinematics_scalar.quantity import IndeterminateError
+    from mathematics.quantity import IndeterminateError
 
     moon, _, _, _, world = circle("explicit euler")
     assert moon.x[0].radius > 1.0

@@ -21,7 +21,7 @@ undecided (A0.40). Conventions: docs/guides/data.md.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
 from simulation.data import Dataset, Measurement, Source
 
 DAY = decimal("86400", SECOND)

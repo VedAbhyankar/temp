@@ -15,18 +15,12 @@ The explainer's code builds the very same scene.
 
 import re
 
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND_SQUARED,
-    SECOND,
-    agrees,
-    decimal,
-)
-from engine.tier1_vectors import vector
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation import gravity
+from mathematics import quantity
+from mathematics.quantity import METRE, METRE_PER_SECOND_SQUARED, SECOND, agrees, decimal
+from mathematics import vector
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation import gravity
 from simulation import presets, readings
 from simulation.scene import Scene
 

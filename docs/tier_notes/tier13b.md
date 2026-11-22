@@ -496,7 +496,7 @@ The gap $g(t_r) = c$ (t − $t_r$) − |x − $x_s(t_r)$| falls as $t_r$ rises, 
 moves; a source slower than light (A13.4) gives one root. At $t_r = t$ the gap is −|x − $x_s(t)$|,
 surely negative; far enough back it is surely positive. Bisection keeps one moment of each
 sign, so the root lies between them, a proven range
-(`engine/tier13b_relativity/gravity.py`). Before the start each body is taken to have moved
+(`physics/relativity/special/gravity.py`). Before the start each body is taken to have moved
 uniformly at its start velocity.
 
 [The Sun moved: the Earth hears it 499 s later](preset:SUNS_MOVE_REACHES_THE_EARTH) pushes the
@@ -746,14 +746,14 @@ expected failure. Mercury's perihelion, 43″ a century beyond Newton's planets,
 
 | Concept | Code |
 |---|---|
-| Event, 4-vector, interval | `engine/tier13b_relativity/spacetime.py` |
-| Lorentz boost, $\gamma$, rapidity, composition, Doppler | `engine/tier13b_relativity/lorentz.py` |
-| Constant force, steady motion, proper time | `engine/tier13b_relativity/closed_form.py` |
-| A body at any speed, a flash | `engine/tier13b_relativity/dynamics.py` |
-| Sticking, bouncing, emitting | `engine/tier13b_relativity/collisions.py` |
-| Newton's model error | `engine/tier13b_relativity/limits.py` |
-| Gravity's change at c, the retarded moment | `engine/tier13b_relativity/gravity.py`, `Scene.set_gravity_at_light_speed` |
-| The light clock | `engine/tier13b_relativity/light_clock.py`, `Scene.add_light_clock` |
+| Event, 4-vector, interval | `mathematics/spacetime.py` |
+| Lorentz boost, $\gamma$, rapidity, composition, Doppler | `physics/relativity/special/lorentz.py` |
+| Constant force, steady motion, proper time | `physics/relativity/special/closed_form.py` |
+| A body at any speed, a flash | `physics/relativity/special/dynamics.py` |
+| Sticking, bouncing, emitting | `physics/relativity/special/collisions.py` |
+| Newton's model error | `physics/relativity/special/limits.py` |
+| Gravity's change at c, the retarded moment | `physics/relativity/special/gravity.py`, `Scene.set_gravity_at_light_speed` |
+| The light clock | `physics/relativity/special/light_clock.py`, `Scene.add_light_clock` |
 | Lines of simultaneity, signals between world lines | `simulation/relativity.py`: `simultaneous_reading`, `signals` |
 | The scene's support | `simulation/relativity.py` |
 | The data | `simulation/datasets/relativity.py`, `simulation/datasets/particles.py` |

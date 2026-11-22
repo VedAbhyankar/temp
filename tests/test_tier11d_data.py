@@ -4,8 +4,8 @@ his own index; Brewster's table sums as he says; water and air by their formulat
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, Quantity
-from engine.tier11d_optics import deviation, indices
+from mathematics.quantity import METRE, Quantity
+from physics.electromagnetism.optics import deviation, indices
 from simulation.datasets import find
 from simulation.datasets.optics import (
     BREWSTER_ANGLES,
@@ -108,7 +108,7 @@ def test_foucaults_bound_is_a_maximum_and_fizeaus_figure_decides_nothing():
 
 
 def test_the_speeds_are_apart_from_the_apparatus_so_every_row_of_light_speed_is_a_speed():
-    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, SECOND
+    from mathematics.quantity import METRE_PER_SECOND, SECOND
 
     for measurement in find("LIGHT_SPEED").measurements.values():
         assert measurement.value.dimension in (METRE_PER_SECOND, SECOND), measurement.label

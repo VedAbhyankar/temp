@@ -29,11 +29,11 @@
   <h2><span class="sec">§1</span>A path with exact derivatives</h2>
   <p>A path is three functions of time: the place r(<var>t</var>), its velocity v = dr/d<var>t</var> and its acceleration a = dv/d<var>t</var>. The engine writes all three in closed form, each derivative worked by hand, and evaluates them in its interval arithmetic, so each value carries a range that holds the exact one <a class="aid" href="correctness.html#assumption-A1.20">A1.20</a>. On a circle the angle θ = θ₀ + ω₀<var>t</var> + ½α<var>t</var>² carries the unit vectors ê<sub>r</sub> = (cos θ, sin θ) and ê<sub>θ</sub>, a quarter turn ahead; since dê<sub>r</sub>/d<var>t</var> = θ̇ ê<sub>θ</sub> and dê<sub>θ</sub>/d<var>t</var> = −θ̇ ê<sub>r</sub>,</p>
   <p class="formula">r = c + <var>R</var> ê<sub>r</sub>,&emsp; v = <var>R</var>θ̇ ê<sub>θ</sub>,&emsp; a = <var>R</var>θ̈ ê<sub>θ</sub> − <var>R</var>θ̇² ê<sub>r</sub></p>
-  {{code:engine/tier1_vectors/curvilinear.py:circle}}
+  {{code:physics/kinematics/curvilinear.py:circle}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from engine.tier0_kinematics_scalar.quantity import *
->>> from engine.tier1_vectors.vector import Vector2
->>> from engine.tier1_vectors import curvilinear
+>>> from mathematics.quantity import *
+>>> from mathematics.vector import Vector2
+>>> from physics.kinematics import curvilinear
 >>> centre = Vector2(0.0 * METRE, 0.0 * METRE)
 >>> stone = curvilinear.circle(centre, decimal("2", METRE), Quantity(0.0), decimal("3", SECOND**-1))
 >>> now = stone.state(decimal("0.5", SECOND))
@@ -49,7 +49,7 @@
   <p>The unit tangent is the velocity scaled by the reciprocal of the speed, T = (1/<var>v</var>) v. Writing v = <var>v</var> T and differentiating, a = (d<var>v</var>/d<var>t</var>) T + <var>v</var> (dT/d<var>t</var>). T has length one throughout, so T · dT/d<var>t</var> = 0: dT/d<var>t</var> lies across the path. Its size is <var>v</var> times the curvature κ, the turn of T per metre of path, and its direction is the unit normal N. With ρ = 1/κ,</p>
   <p class="formula">a = (d<var>v</var>/d<var>t</var>) T + (<var>v</var>²/ρ) N</p>
   <p>The engine takes the tangential part as a projection, d<var>v</var>/d<var>t</var> = a · T, and the normal vector as what remains of a, a − (d<var>v</var>/d<var>t</var>) T, scaled to length one:</p>
-  {{code:engine/tier1_vectors/curvilinear.py:intrinsic}}
+  {{code:physics/kinematics/curvilinear.py:intrinsic}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> split = curvilinear.intrinsic(now)
 >>> split.tangential
@@ -81,7 +81,7 @@
   <h2><span class="sec">§4</span>Where the frame does not exist</h2>
   <p>T needs a direction of motion. A point on the rim of a rolling wheel stops each time it touches the ground, and there its speed's range holds zero: T, N and ρ are refused <a class="aid" href="correctness.html#assumption-A1.21">A1.21</a>. N needs a turn: on the S-bend's crossing the normal part's range holds zero: N has no direction and ρ is unbounded, infinite at the exact crossing where the osculating circle becomes the tangent line, so the curvature is reported with no N and no ρ <a class="aid" href="correctness.html#assumption-A1.22">A1.22</a>.</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from engine.tier1_vectors.angles import PI
+>>> from mathematics.angles import PI
 >>> rim = curvilinear.cycloid(centre, decimal("0.336", METRE), decimal("20", SECOND**-1))
 >>> curvilinear.intrinsic(rim.state(decimal("0.314", SECOND))).radius
 >>> curvilinear.intrinsic(rim.state(2.0 * PI / decimal("20", SECOND**-1)))
@@ -109,7 +109,7 @@
 <section id="sampled">
   <h2><span class="sec">§6</span>From sampled places</h2>
   <p>Places sampled <var>h</var> apart give the velocity and acceleration by central differences. Taylor's theorem with Lagrange's remainder on each axis bounds what they leave out by <var>M</var>₃<var>h</var>²/6 and <var>M</var>₄<var>h</var>²/12, where <var>M</var>₃ and <var>M</var>₄ bound the third and fourth derivatives over the samples; the engine widens each axis's range by it, and the quantities count every rounding <a class="aid" href="correctness.html#assumption-A1.24">A1.24</a>.</p>
-  {{code:engine/tier1_vectors/curvilinear.py:sampled_velocity}}
+  {{code:physics/kinematics/curvilinear.py:sampled_velocity}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> t = decimal("0.5", SECOND)
 >>> def sampled(h): return curvilinear.sampled_velocity(stone.position(t - h), stone.position(t + h), h, stone.bound(3, t - h, t + h))[0]

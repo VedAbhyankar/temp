@@ -12,18 +12,11 @@ past slip that a slow tilt reaches first. Derivations: docs/tier_notes/tier8.md,
 slowly tilted plane" and "Leonardo's quarter".
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    decimal,
-    sqrt,
-)
-from engine.tier1_vectors import angles
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier6_rotation import shapes
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal, sqrt
+from mathematics import angles
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.rotation import shapes
 from simulation.datasets.friction import FRICTION, PITENIS_ROWS
 from simulation.datasets.galileo import (
     FOLIO_116V_LANDINGS,

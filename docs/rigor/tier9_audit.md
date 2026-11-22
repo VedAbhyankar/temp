@@ -1,7 +1,7 @@
 # Tier 9's oscillation: the rigour audit
 
 Written 2026-10-14 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 2, and section 7's row for
-Tier 9). It audits `engine/tier9_oscillation/` on `main` at 757af9c2: `units.py`, `functions.py`, `elliptic.py`,
+Tier 9). It audits `physics/oscillation/` on `main` at 757af9c2: `units.py`, `functions.py`, `elliptic.py`,
 `closed_form.py`, `spring.py`, `driving.py`, `system.py`, `stepping.py`, `linear.py`, `chain.py`, `string.py`,
 `rigid_limit.py`, `air_drag.py` and `assumptions.py`, with the simulation code that enforces Tier 9's assumptions
 (`simulation/oscillator.py`, `simulation/oscillation.py`, and the A9 lines of `simulation/scene.py`). `Quantity`
@@ -104,7 +104,7 @@ theory uses is missing).
 
 ### The tool's 110 findings
 
-`docs/RIGOR_AUDIT.md` lists 110 findings for `engine/tier9_oscillation`. Ruled: 36 defects, 3 gaps, 71 false
+`docs/RIGOR_AUDIT.md` lists 110 findings for `physics/oscillation`. Ruled: 36 defects, 3 gaps, 71 false
 positives.
 
 R1, bare floats (32): 7 defects, 1 gap, 24 false positives.
@@ -367,8 +367,8 @@ False.
 
 ### Sprint 4: one arithmetic-geometric mean (D3, A9.23)
 
-Delete `STEPS` and `arithmetic_geometric_mean` from `engine/tier9_oscillation/elliptic.py` and import
-`arithmetic_geometric_mean` from `engine/tier8_constraints/elliptic.py`, which stops at its narrowest bracket (Tier 9
+Delete `STEPS` and `arithmetic_geometric_mean` from `mathematics/elliptic_period.py` and import
+`arithmetic_geometric_mean` from `mathematics/elliptic.py`, which stops at its narrowest bracket (Tier 9
 may import Tier 8). Tier 9's `complete_elliptic_k(k)` and `period_ratio` stay, calling it; `closed_form.py` imports
 the mean from Tier 8 as well. The test: `arithmetic_geometric_mean(Quantity(1.0), Quantity(0.5))` is at most 2.5e-15
 wide (Tier 8's gives 2.0e-15, 18 ulps; Tier 9's gave 3.2e-14), and the existing period tests pass. The one home below
@@ -522,7 +522,7 @@ Five questions.
 
 The window's pass over Tier 9 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
 2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
-It read `engine/tier9_oscillation/`, `simulation/presets/tier9.py`, `tier9_collisions.py`, `tier9_drag.py` and
+It read `physics/oscillation/`, `simulation/presets/tier9.py`, `tier9_collisions.py`, `tier9_drag.py` and
 `bounce_drag.py` (25 presets), `docs/tier_notes/tier9.md` (255 lines), `docs/walkthrough/tier9.md` (92 lines), the guide
 page `tier9_a_push_takes_time.html`, `simulation/datasets/oscillators.py` and this audit, on `main` at f9263eb3. Checks
 run: a script over the 25 keys (every preset has an explainer and a link from the notes; 9 are absent from the

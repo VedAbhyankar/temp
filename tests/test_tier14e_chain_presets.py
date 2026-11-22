@@ -11,7 +11,7 @@ import re
 
 import pytest
 
-from engine.tier14e_nuclei import chains
+from physics.quantum.nuclei import chains
 from simulation import presets
 from simulation.datasets.decay_chains import half_life_s, half_life_sigma_s
 from simulation.presets import tier14e_chains as c

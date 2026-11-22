@@ -3,7 +3,7 @@
 Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
 """
 
-from engine.tier0_kinematics_scalar.assumptions import Assumption
+from physics.assumptions.tier0 import Assumption
 
 _MOVING = "simulation.fields_that_move"
 _MOVE = "tests/test_simulation_fields_that_move.py::"
@@ -32,7 +32,7 @@ ASSUMPTIONS = (
         "Any component of c B may be painted, and E across the grid; E along the grid's own "
         "axes only as a swirl, the discrete curl of a potential, whose divergence is zero. A "
         "bump of E along an axis would hold a charge no one placed, and is refused.",
-        [f"{_MOVING}.FieldSpace.paint", "engine.tier11c_fields_that_move.yee.YeeGrid.paint_swirl"],
+        [f"{_MOVING}.FieldSpace.paint", "physics.electromagnetism.fields_that_move.yee.YeeGrid.paint_swirl"],
         [f"{_MOVE}test_a_bump_of_e_along_the_grids_axes_is_refused_and_a_swirl_is_kept"],
     ),
     Assumption(
@@ -46,7 +46,7 @@ ASSUMPTIONS = (
             f"{_MOVING}.FieldSpace.what_ifs",
             f"{_MOVING}.FieldSpace.set_speed",
             f"{_MOVING}.FieldSpace.set_formulation",
-            "engine.tier11c_fields_that_move.yee.YeeGrid.__init__",
+            "physics.electromagnetism.fields_that_move.yee.YeeGrid.__init__",
         ],
         [
             f"{_MOVE}test_each_what_if_is_flagged_in_the_readings",

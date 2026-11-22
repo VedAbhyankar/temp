@@ -16,10 +16,10 @@ so its explainer can show the very same code. Derivations: docs/tier_notes/tier5
 simulation.orbit_readings.kepler_state's (A5.51).
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, MOON_GM, MOON_RADIUS
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, MOON_GM, MOON_RADIUS
 from simulation.presets.preset import Preset
 from simulation.presets.saved_runs import SavedRun
 

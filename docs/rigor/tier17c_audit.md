@@ -28,17 +28,17 @@ wrote them.
 
 | Rule | File | Line | Code | Reason |
 |---|---|---:|---|---|
-| R4 | `engine/tier17c_lattice/assumptions.py` | 12 | `Assumption(` | id A17c.1 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R1 | `engine/tier17c_lattice/criticality.py` | 31 | `return 1.0 - m4 / (3.0 * m2 * m2)` | returns arithmetic on a bare float |
-| R4 | `engine/tier17c_lattice/criticality.py` | 41 | `if temperature <= 0.0:  # A17c.1: the chain samples a temperature above zero` | cites A17c.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier17c_lattice/criticality.py` | 43 | `if settle < 0 or sweeps < 2:  # A17c.1: the samples follow the settling sweeps` | cites A17c.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R2 | `engine/tier17c_lattice/criticality.py` | 48 | `spins = [1 if uniforms() < 0.5 else -1 for _ in range(side * side)]` | the tolerance 0.5 names no derivation on its line |
-| R4 | `engine/tier17c_lattice/criticality.py` | 51 | `for _ in range(settle):  # A17c.1: equilibrium is taken after the settling sweeps` | cites A17c.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R5 | `engine/tier17c_lattice/criticality.py` | 78 | `def log_slope(sizes, means):` | log_slope (log): the operation is defined in 9 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier12_thermodynamics/ising_exact.py, engine/tier13b_relativity/functions.py, engine/tier17c_lattice/criticality.py, engine/tier4_momentum/rocket.py, engine/tier9_oscillation/functions.py, simulation/constraints.py |
-| R4 | `engine/tier17c_lattice/criticality.py` | 81 | `if len(sizes) < 2 or len(set(sizes)) != len(sizes):  # A17c.1: two or more distinct sizes` | cites A17c.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R1 | `engine/tier17c_lattice/criticality.py` | 83 | `xs = [math.log(side) for side in sizes]` | math.log returns a bare float |
-| R1 | `engine/tier17c_lattice/criticality.py` | 84 | `ys = [math.log(m) for m in means]` | math.log returns a bare float |
-| R4 | `engine/tier17c_lattice/criticality.py` | 95 | `if len(pair) != 2 or pair[0] == pair[1]:  # A17c.1: a crossing reads two distinct sizes` | cites A17c.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `physics/assumptions/tier17c.py` | 12 | `Assumption(` | id A17c.1 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R1 | `physics/fields/monte_carlo/criticality.py` | 31 | `return 1.0 - m4 / (3.0 * m2 * m2)` | returns arithmetic on a bare float |
+| R4 | `physics/fields/monte_carlo/criticality.py` | 41 | `if temperature <= 0.0:  # A17c.1: the chain samples a temperature above zero` | cites A17c.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `physics/fields/monte_carlo/criticality.py` | 43 | `if settle < 0 or sweeps < 2:  # A17c.1: the samples follow the settling sweeps` | cites A17c.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R2 | `physics/fields/monte_carlo/criticality.py` | 48 | `spins = [1 if uniforms() < 0.5 else -1 for _ in range(side * side)]` | the tolerance 0.5 names no derivation on its line |
+| R4 | `physics/fields/monte_carlo/criticality.py` | 51 | `for _ in range(settle):  # A17c.1: equilibrium is taken after the settling sweeps` | cites A17c.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R5 | `physics/fields/monte_carlo/criticality.py` | 78 | `def log_slope(sizes, means):` | log_slope (log): the operation is defined in 9 modules: mathematics/numbers.py, mathematics/elementary.py, mathematics/exponential.py, physics/thermodynamics/ising_exact.py, mathematics/hyperbolic.py, physics/fields/monte_carlo/criticality.py, physics/momentum/rocket.py, mathematics/functions.py, simulation/constraints.py |
+| R4 | `physics/fields/monte_carlo/criticality.py` | 81 | `if len(sizes) < 2 or len(set(sizes)) != len(sizes):  # A17c.1: two or more distinct sizes` | cites A17c.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R1 | `physics/fields/monte_carlo/criticality.py` | 83 | `xs = [math.log(side) for side in sizes]` | math.log returns a bare float |
+| R1 | `physics/fields/monte_carlo/criticality.py` | 84 | `ys = [math.log(m) for m in means]` | math.log returns a bare float |
+| R4 | `physics/fields/monte_carlo/criticality.py` | 95 | `if len(pair) != 2 or pair[0] == pair[1]:  # A17c.1: a crossing reads two distinct sizes` | cites A17c.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 
 ## For the gate
 
@@ -47,7 +47,7 @@ Point 3 of item 110 asks three things of a tier whose code the gate reads. Each 
 ### (a) Figures computed in floats and not labelled an estimate
 
 Presets and explainers: Tier 17c has no preset in `simulation/presets/` and no explainer; its figures are in the module
-`engine/tier17c_lattice/criticality.py` and in the tests `tests/test_tier17c_criticality.py`, which print them. Figures
+`physics/fields/monte_carlo/criticality.py` and in the tests `tests/test_tier17c_criticality.py`, which print them. Figures
 from the Monte Carlo runs are floats from a seeded chain; the module's docstring says each statistic takes its standard
 error from the jackknife (A12.62), so the run's own figures are labelled. The figures a reader would see:
 
@@ -56,9 +56,9 @@ error from the jackknife (A12.62), so the run's own figures are labelled. The fi
 - `tests/test_tier17c_criticality.py:26`: `MEAN_FIELD = 2.0 * 2`, the Weiss value 4, a float literal in a test.
 - `tests/test_tier17c_criticality.py:27` to `:28`: the temperature grids `2.20` to `2.34` and `2.20` to `2.32`, floats,
   with 0.02 steps; no uncertainty on the grid itself, which is the design.
-- `engine/tier17c_lattice/criticality.py:94`: the crossing and exponent estimators return floats with the jackknife error
+- `physics/fields/monte_carlo/criticality.py:94`: the crossing and exponent estimators return floats with the jackknife error
   as a second value; the labelling is in the docstring, and no type carries it.
-- `engine/tier17c_lattice/criticality.py:13`: "Onsager's kT_c/J ... and Yang's magnetization ... are the exact values set
+- `physics/fields/monte_carlo/criticality.py:13`: "Onsager's kT_c/J ... and Yang's magnetization ... are the exact values set
   beside these numbers in the tests": the comparison is stated, the figure is in the test file.
 - The notes: `docs/tier_notes/tier12.md:557` quotes "kT_c/J = 2/ln(1 + √2) = 2.269185" for the same Onsager value. The
   Tier 17c notes file does not exist (section (c) of the gate and the notes' coverage: see the finding in `For the gate`
@@ -68,9 +68,9 @@ error from the jackknife (A12.62), so the run's own figures are labelled. The fi
 
 Historical figures in the module's docstring and tests, with no dataset record in `simulation/datasets/`:
 
-- `engine/tier17c_lattice/criticality.py:7`: Binder (K. Binder, Z. Phys. B 43, 119, 1981), the cumulant U_4.
-- `engine/tier17c_lattice/criticality.py:12`: Onsager (L. Onsager, Phys. Rev. 65, 117, 1944), kT_c/J = 2/ln(1 + √2).
-- `engine/tier17c_lattice/criticality.py:13`: Yang (C. N. Yang, Phys. Rev. 85, 808, 1952), the magnetization. Its exact
+- `physics/fields/monte_carlo/criticality.py:7`: Binder (K. Binder, Z. Phys. B 43, 119, 1981), the cumulant U_4.
+- `physics/fields/monte_carlo/criticality.py:12`: Onsager (L. Onsager, Phys. Rev. 65, 117, 1944), kT_c/J = 2/ln(1 + √2).
+- `physics/fields/monte_carlo/criticality.py:13`: Yang (C. N. Yang, Phys. Rev. 85, 808, 1952), the magnetization. Its exact
   value is set in the tests; no record holds it.
 - `tests/test_tier17c_criticality.py:26`: "Weiss: kT_c/J = 2d = 4", a mean-field value named by its author and not sourced
   beyond the name.
@@ -80,12 +80,12 @@ None of these is in `simulation/datasets/`. Onsager's value is a closed form, so
 sources have no record.
 
 For the gate, a finding not in the tool's rows: there is no `docs/tier_notes/tier17c.md`, although `CLAUDE.md` rule 7 and
-the Tier 17c tests' assumptions (`engine/tier17c_lattice/assumptions.py`) cite the notes' sections. The gate reads the
+the Tier 17c tests' assumptions (`physics/assumptions/tier17c.py`) cite the notes' sections. The gate reads the
 lesson, so it has nothing to read for this tier.
 
 ### (c) Dimension mismatches
 
-Checked, none failing: the Binder cumulant U_4 = 1 − ⟨m⁴⟩/(3⟨m²⟩²) (`engine/tier17c_lattice/criticality.py:27`), a
+Checked, none failing: the Binder cumulant U_4 = 1 − ⟨m⁴⟩/(3⟨m²⟩²) (`physics/fields/monte_carlo/criticality.py:27`), a
 dimensionless ratio of moments of a dimensionless magnetization per site; the exponent slope d ln⟨|m|⟩/d ln L, whose
 negative is β/ν (`criticality.py:9`), dimensionless; the temperatures in kT_c/J (`tests/test_tier17c_criticality.py:26`
 and `:27`), dimensionless in units of J.
@@ -96,7 +96,7 @@ line's units.
 
 ## The merge into `main` (2026-10-17, owner item 110)
 
-`prep/tier17c` (06e04146) merged engine-only by the merge lane, as Tier 11b went to `main`: `engine/tier17c_lattice/`
+`prep/tier17c` (06e04146) merged engine-only by the merge lane, as Tier 11b went to `main`: `physics/fields/lattice/`
 and `tests/test_tier17c_criticality.py`, which pass. The registry finds A17c.1 by discovery (`TIER = "17c"`,
 `LAYER = "engine"`), and the discovery fixture holds it. Onsager's kT_c/J and Yang's exponent are closed forms, no
 measured figures, so section (b) asks no record of them; the Monte Carlo's figures carry their jackknife errors,

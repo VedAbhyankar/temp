@@ -16,13 +16,7 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    SECOND,
-    Quantity,
-    decimal,
-)
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
 from simulation import readings
 from simulation.scene import Scene
 
@@ -130,8 +124,8 @@ def test_a_turning_planet_turns_foucaults_plane_and_refuses_a_body_of_the_world(
     one swing of 16.41 s it comes back south of its line, by 3 m times the plane's turn,
     Omega sin phi_a t (1 - 3/8 (a/L)^2) = 9.00e-4 rad, within 2% (the turning point's own
     shift in that step). A body of the World under the turning pull is refused at the step."""
-    from engine.tier1_vectors.vector import Vector2
-    from engine.tier2_dynamics.units import KILOGRAM
+    from mathematics.vector import Vector2
+    from mathematics.units_dynamics import KILOGRAM
 
     scene = scene_with("0.02")
     zero = Quantity(0.0, METRE / SECOND)

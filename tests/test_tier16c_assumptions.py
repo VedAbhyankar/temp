@@ -6,10 +6,16 @@ import re
 import pytest
 from registry_checks import missing_tests, uncited_enforcers
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
-from engine.tier16c_thomas.assumptions import ASSUMPTIONS
-from engine.tier16c_thomas.groups import Lorentz, SO3, boost
-from engine.tier16c_thomas.spin_orbit import check_expansion, doublet, next_order_si, sigma_units, spin_orbit_factor
+from mathematics.quantity import DIMENSIONLESS, Quantity
+from physics.assumptions.tier16c import ASSUMPTIONS
+from physics.quantum.thomas.groups import Lorentz, SO3, boost
+from physics.quantum.thomas.spin_orbit import (
+    check_expansion,
+    doublet,
+    next_order_si,
+    sigma_units,
+    spin_orbit_factor,
+)
 from simulation.datasets.hydrogen_lines import NIST_SPLITTING_CM, NIST_SPLITTING_SIGMA_CM
 
 

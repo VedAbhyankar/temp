@@ -9,9 +9,9 @@ Render with:
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, Quantity
-from engine.tier11a_charge.units import ELEMENTARY_CHARGE
-from engine.tier11c_fields_that_move.retarded import LIGHT, Arc
+from mathematics.quantity import SECOND, Quantity
+from physics.electromagnetism.charge.units import ELEMENTARY_CHARGE
+from physics.electromagnetism.fields_that_move.retarded import LIGHT, Arc
 
 RADIUS = 1.7e-6  # m
 SPEED = 0.85 * LIGHT  # m/s

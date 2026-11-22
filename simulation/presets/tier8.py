@@ -8,17 +8,11 @@ function calls the Scene's public methods and nothing else, so its explainer can
 the very same code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    decimal,
-)
-from engine.tier1_vectors import angles
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier6_rotation import shapes
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics import angles
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.rotation import shapes
 from simulation.datasets.friction import FRICTION
 from simulation.presets.preset import Preset
 
@@ -337,7 +331,7 @@ PULL_STOP = "0.02"  # seconds: every start falls within this window
 
 def coulomb_law():
     """The saturating repose law of A8.24, Coulomb's oak fit (the notes, Coulomb's repose)."""
-    from engine.tier8_constraints.friction import SaturatingRepose
+    from physics.constraints.friction import SaturatingRepose
 
     return SaturatingRepose(KINETIC_MU, 0.4647, 0.943)
 

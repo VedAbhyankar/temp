@@ -19,11 +19,11 @@ Euler's surely do not.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, Quantity, decimal
-from engine.tier3_energy.units import JOULE
-from engine.tier10_analytical import integrators
-from engine.tier10_analytical.coordinates import PhaseState, State
-from engine.tier10_analytical.hamiltonian import HamiltonianSystem
+from mathematics.quantity import SECOND, Quantity, decimal
+from mathematics.units_energy import JOULE
+from physics.analytical import integrators
+from physics.analytical.coordinates import PhaseState, State
+from physics.analytical.hamiltonian import HamiltonianSystem
 
 from test_tier10_pendulum import pendulum
 

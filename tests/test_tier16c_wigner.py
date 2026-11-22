@@ -6,12 +6,12 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, Quantity
-from engine.tier1_vectors.vector import Vector
-from engine.tier13b_relativity.lorentz import Boost
-from engine.tier13b_relativity.spacetime import C, FourVector
-from engine.tier16c_thomas.groups import SO3, Lorentz, boost, boost_generator, generator
-from engine.tier16c_thomas.wigner import (
+from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity
+from mathematics.vector import Vector
+from physics.relativity.special.lorentz import Boost
+from mathematics.spacetime import C, FourVector
+from physics.quantum.thomas.groups import SO3, Lorentz, boost, boost_generator, generator
+from physics.quantum.thomas.wigner import (
     polar_decomposition,
     wigner_angle_perpendicular,
     wigner_axis,

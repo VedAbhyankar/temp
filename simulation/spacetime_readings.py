@@ -6,11 +6,12 @@ Each event is a Tier 13b FourVector and each boost a Tier 13b Boost (lorentz.Boo
 transformation); the past cone is Tier 11c's retarded_time, the same solve as its Liénard–Wiechert field (A11.43).
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, sqrt
-from engine.tier1_vectors.metric import EUCLIDEAN
-from engine.tier1_vectors.vector import Vector
-from engine.tier11c_fields_that_move import retarded
-from engine.tier13b_relativity import lorentz, spacetime
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, sqrt
+from mathematics.metric import EUCLIDEAN
+from mathematics.vector import Vector
+from physics.electromagnetism.fields_that_move import retarded
+from physics.relativity.special import lorentz
+from mathematics import spacetime
 
 
 def unit(direction):

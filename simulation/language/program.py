@@ -9,7 +9,7 @@ writer keeps the mutating calls it knows, and the rest appear as "not yet" lines
 
 import re
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
 from simulation import tiers as ladder
 from simulation.language.compile import required_tier
 from simulation.presets import find_preset

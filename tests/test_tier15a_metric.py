@@ -3,16 +3,12 @@ flat limit, which is Tier 13b's Minkowski metric."""
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, Quantity, decimal
-from engine.tier5_gravitation import gravity
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, G
-from engine.tier13b_relativity import spacetime
-from engine.tier13b_relativity.spacetime import C
-from engine.tier15a_clocks_in_gravity.metric import (
-    POTENTIAL,
-    metric_components,
-    newtonian_potential,
-)
+from mathematics.quantity import METRE, SECOND, Quantity, decimal
+from physics.gravitation import gravity
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, G
+from mathematics import spacetime
+from mathematics.spacetime import C
+from physics.relativity.general.metric import POTENTIAL, metric_components, newtonian_potential
 
 
 def test_the_weak_field_refuses_a_potential_at_half_c_squared():

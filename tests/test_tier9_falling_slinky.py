@@ -1,7 +1,7 @@
 """Tier 9: a slinky with a weight at its end, let go at its top (A9.29 to A9.31).
 
 The collapse time sqrt(m (m + 3M) / (3k (m + M))) comes from the momentum balance in
-engine/tier9_oscillation/falling_slinky.py; the weight's landing and the instant twin's are
+physics/oscillation/falling_slinky.py; the weight's landing and the instant twin's are
 sqrt(t_c^2 + 2h/g) and sqrt(2h/g) with g the planet record's pull.
 """
 
@@ -9,17 +9,11 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier9_oscillation import closed_form, falling_slinky
-from engine.tier9_oscillation.units import STIFFNESS
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.oscillation import closed_form, falling_slinky
+from mathematics.units_oscillation import STIFFNESS
 from simulation.scene import Scene
 
 

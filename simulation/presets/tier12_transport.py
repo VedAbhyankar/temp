@@ -6,16 +6,10 @@ Each build function calls the Scene's public methods and nothing else, so its ex
 show the very same code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier12_thermodynamics.units import KELVIN
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from mathematics.vector import Vector
+from mathematics.units_dynamics import KILOGRAM
+from physics.thermodynamics.units import KELVIN
 from simulation.datasets.transport import TRANSPORT, pressure_ratio
 from simulation.presets.preset import Preset
 

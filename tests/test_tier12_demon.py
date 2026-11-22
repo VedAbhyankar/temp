@@ -9,9 +9,9 @@ import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from engine.tier12_thermodynamics.units import KELVIN
+from mathematics import quantity
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from physics.thermodynamics.units import KELVIN
 from simulation import presets, readings, system_readings
 from simulation.presets.tier12_demon import TIER12_DEMON_PRESETS
 from simulation.scene import Scene

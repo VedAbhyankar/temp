@@ -13,7 +13,7 @@ import math
 from functools import lru_cache
 
 from book_figures.ch0_marks import Frame, decades, dots, key, line, segment, svg, ticks
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 from simulation.datasets import earth_shape
 
 ARCSEC = 180.0 * 3600.0 / math.pi  # arcseconds in a radian

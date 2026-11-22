@@ -15,21 +15,14 @@ own correction, about 1.04 x 10^-4 of it at 2 degrees.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    SECOND,
-    Quantity,
-    agrees,
-    decimal,
-)
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
-from engine.tier10_analytical import integrators
-from engine.tier10_analytical.coordinates import Coordinates, State
-from engine.tier10_analytical.lagrangian import LagrangianSystem
-from engine.tier10_analytical.numbers import cos, sin, vector
-from engine.tier10_analytical.potentials import planet_pull
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, agrees, decimal
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
+from physics.analytical import integrators
+from physics.analytical.coordinates import Coordinates, State
+from physics.analytical.lagrangian import LagrangianSystem
+from mathematics.numbers import cos, sin, vector
+from physics.analytical.potentials import planet_pull
 
 G_GROUND = 3.986004418e14 / 6371008.8**2  # 9.82022 m/s^2
 SLOW_MODE = math.sqrt((2.0 - math.sqrt(2.0)) * G_GROUND)  # rad/s for 1 m links

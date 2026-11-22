@@ -4,10 +4,10 @@ Render with:
     python tools/film.py films/blast.py --out ~/Desktop/renderings/2026-10-19_blast
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, Quantity
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier12_thermodynamics.units import KELVIN
+from mathematics.quantity import METRE, SECOND, Quantity
+from mathematics.vector import Vector
+from mathematics.units_dynamics import KILOGRAM
+from physics.thermodynamics.units import KELVIN
 
 
 def build(scene):

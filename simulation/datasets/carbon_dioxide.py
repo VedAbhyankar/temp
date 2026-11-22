@@ -8,9 +8,9 @@ carbon dioxide (R744) print them, with no uncertainty: statements. Andrews's 30.
 Celsius is printed with none either.
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, decimal
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier12_thermodynamics.units import KELVIN, PASCAL
+from mathematics.quantity import METRE, decimal
+from mathematics.units_dynamics import KILOGRAM
+from physics.thermodynamics.units import KELVIN, PASCAL
 from simulation.data import Dataset, Source, measured, stated
 
 SPAN_WAGNER = Source(

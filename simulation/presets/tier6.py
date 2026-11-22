@@ -7,18 +7,12 @@ Each build function calls the Scene's public methods and nothing else, written
 out in full so its explainer can show the very same code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    decimal,
-)
-from engine.tier1_vectors import angles
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier6_rotation import shapes
-from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics import angles
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.rotation import shapes
+from mathematics.units_rotation import NEWTON_METRE, RADIAN_PER_SECOND
 from simulation.datasets import find
 from simulation.presets.preset import Preset
 

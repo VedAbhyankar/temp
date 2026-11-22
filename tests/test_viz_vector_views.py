@@ -17,15 +17,9 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from engine.tier0_kinematics_scalar.quantity import (  # noqa: E402
-    METRE,
-    METRE_PER_SECOND,
-    METRE_PER_SECOND_SQUARED,
-    SECOND,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2  # noqa: E402
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON  # noqa: E402
+from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
+from mathematics.vector import Vector2  # noqa: E402
+from mathematics.units_dynamics import KILOGRAM, NEWTON  # noqa: E402
 from simulation import presets, readings  # noqa: E402
 from simulation.scene import Scene  # noqa: E402
 

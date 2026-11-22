@@ -2,13 +2,13 @@
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, Quantity, agrees
-from engine.tier1_vectors.vector import Vector3
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.calculus import sqrt
-from engine.tier11a_charge import magnetic
-from engine.tier11a_charge.charged_world import Charge, ChargedWorld
-from engine.tier11a_charge.units import AMPERE, AMPERE_METRE_SQUARED, COULOMB, MU0, WEBER
+from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity, agrees
+from mathematics.vector import Vector3
+from mathematics.units_dynamics import KILOGRAM
+from mathematics.calculus import sqrt
+from physics.electromagnetism.charge import magnetic
+from physics.electromagnetism.charge.charged_world import Charge, ChargedWorld
+from physics.electromagnetism.charge.units import AMPERE, AMPERE_METRE_SQUARED, COULOMB, MU0, WEBER
 
 
 def _m(*values):

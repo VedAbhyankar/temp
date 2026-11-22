@@ -14,7 +14,7 @@ ApJL 934, L7 (2022), DOI 10.3847/2041-8213/ac5c5b): H0 = 73.04 +- 1.04 km/s/Mpc.
 
 import math
 
-from engine.tier18a_cosmology.friedmann import (
+from physics.cosmology.expansion.friedmann import (
     age,
     deceleration_parameter,
     distance_modulus,

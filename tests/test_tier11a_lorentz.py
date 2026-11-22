@@ -1,17 +1,12 @@
 """Tier 11a: the Lorentz force and the Boris step, its orbit in closed form."""
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    Quantity,
-    agrees,
-)
-from engine.tier1_vectors import angles
-from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier5_gravitation.calculus import sqrt
-from engine.tier11a_charge import closed_form, lorentz, magnetic
-from engine.tier11a_charge.charged_world import Charge, ChargedWorld
-from engine.tier11a_charge.units import (
+from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity, agrees
+from mathematics import angles
+from mathematics.vector import Vector2, Vector3
+from mathematics.calculus import sqrt
+from physics.electromagnetism.charge import closed_form, lorentz, magnetic
+from physics.electromagnetism.charge.charged_world import Charge, ChargedWorld
+from physics.electromagnetism.charge.units import (
     ALPHA_MASS,
     ELECTRON_MASS,
     ELEMENTARY_CHARGE,

@@ -45,17 +45,17 @@ corrections"). Clause numbers are the documents' own.
 |---|---|
 | Cavendish's 29 values, mean 5.448, s = 0.221, u = 0.041, 28 degrees of freedom; 5.482 with 4.88 read as 5.88 | `tools/book_figures/ch07.py`, `CAVENDISH_VALUES`, `cavendish_numbers`; values from Stigler via HistData, as Chapter 7's dossier records |
 | 5.48 as published; the paper's pages | `cavendish1798`, as Chapter 7 cites it (469) |
-| Density from Newton's law 5.5134 ± 0.0004 (proven); 1.6σ, least 1.59σ, agrees | `cavendish_numbers()`, engine `EARTH_GM`, `EARTH_RADIUS`, `G` (engine/tier5_gravitation/units.py) |
+| Density from Newton's law 5.5134 ± 0.0004 (proven); 1.6σ, least 1.59σ, agrees | `cavendish_numbers()`, engine `EARTH_GM`, `EARTH_RADIUS`, `G` (physics/gravitation/units.py) |
 | G from Cavendish 6.754 × 10⁻¹¹, u = 0.051 × 10⁻¹¹, 1.6σ from CODATA 2018 6.674 30(15) × 10⁻¹¹ | Computed in this session from the same numbers by equation C.9; CODATA value as `simulation/datasets/constants.py` and Chapter 1 cite it (`tiesinga2021codata`) |
 | IERS G M 3.986004418 × 10¹⁴ m³/s², σ 8 × 10⁵ | `simulation/datasets/constants.py`, IERS Conventions (2010), Table 1.1 |
-| Earth's mean radius 6 371 008.8 m, held exact | `engine/tier5_gravitation/units.py` |
+| Earth's mean radius 6 371 008.8 m, held exact | `physics/gravitation/units.py` |
 | Folio 107v distances; S_uu = 3.4633; b = 2.01414 ± 0.0036 (32), 2.0024 ± 0.0034 (33); residuals −0.0087 to +0.0124; scatter 0.0068 | `simulation/datasets/galileo.py` (`power_law`, `DISTANCES_107V`), recomputed in this session; the reading 33 is Drake's as Chapter 2 records (`drake1978galileo`, 86–91) |
 | Folio 116v: b = 0.515 ± 0.015; 1.0σ from ½, 32.7σ from 1 | `GALILEO["Folio 116v, the power of the height"]`; distances from `dickey1995galileo`, Table 1b |
 | 107v: 3.9σ from 2 (read 32), 0.7σ (read 33), 278σ from 1 | `tools/book_figures/appc.py`, `verdict_rows` |
 | Newton: "without an error of 3 inches", descents of 8, 12, 16 feet; 1/32; "about 5 to 9", "about 15 to 16" | `simulation/datasets/collisions.py`, `newton1729`, Axioms, Scholium (Chapter 6's dossier) |
 | QUARTILE 0.6744897501960817; 1/0.6745 = 1.4826; erf values; tails 0.27 % (3σ, two-sided) and 2.87 × 10⁻⁷ (5σ, one-sided) | `simulation/data.py`; `math.erf`, `math.erfc` in this session |
 | A0.40, SIGMAS = 3, DISCOVERY = 5, `kind="probable"`, `kind="maximum"`, `stated`, `upper_limit`, `compare` | `simulation/assumptions.py`, `simulation/data.py` |
-| Tier 5's constants at 3σ, A5.2 | `engine/tier5_gravitation/units.py` |
+| Tier 5's constants at 3σ, A5.2 | `physics/gravitation/units.py` |
 
 ## The history (Section C.9)
 

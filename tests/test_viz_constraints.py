@@ -338,7 +338,7 @@ def test_the_controls_wait_for_a_reset_after_a_run_begins(section, window):
 def test_the_rest_law_is_set_with_both_typed_coefficients_and_shown(section, window):
     """A8.24, the sandbox's control: the static coefficient grows with the time at rest; the
     typed kinetic is mu_0, the typed static mu_inf, and the note says the law."""
-    from engine.tier8_constraints.friction import SaturatingRepose
+    from physics.constraints.friction import SaturatingRepose
 
     section.first_surface.setCurrentText("oak")
     section.second_surface.setCurrentText("oak")

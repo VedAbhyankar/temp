@@ -10,10 +10,10 @@ whose spectrum peaks at nu_peak = 2.821439 k T / h, about 160.2 GHz.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import Quantity
-from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
+from mathematics.quantity import Quantity
+from physics.thermodynamics.units import BOLTZMANN, KELVIN
 from simulation.datasets import find
-from engine.tier14d_statistics.photons import (
+from physics.quantum.statistics.photons import (
     bose_einstein_occupation,
     peak_frequency,
     peak_root,
@@ -23,8 +23,8 @@ from engine.tier14d_statistics.photons import (
     rayleigh_jeans_density,
     rayleigh_jeans_energy_below,
 )
-from engine.tier14d_statistics.units import PLANCK
-from engine.tier11a_charge.units import SPEED_OF_LIGHT
+from physics.quantum.statistics.units import PLANCK
+from physics.electromagnetism.charge.units import SPEED_OF_LIGHT
 
 # FIRAS's temperature, read from its dataset record, its range three standard uncertainties either side (A0.40).
 _FIRAS = find("FIRAS")["CMB temperature"]

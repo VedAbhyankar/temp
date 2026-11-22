@@ -15,7 +15,7 @@ QtGui = pytest.importorskip("PySide6.QtGui")
 from PySide6.QtCore import QRectF  # noqa: E402
 from PySide6.QtGui import QColor, QImage, QPainter  # noqa: E402
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, Quantity, decimal  # noqa: E402
+from mathematics.quantity import SECOND, Quantity, decimal  # noqa: E402
 from simulation import system_readings  # noqa: E402
 from simulation.presets import find_preset  # noqa: E402
 from simulation.scene import Scene  # noqa: E402

@@ -11,7 +11,7 @@ import itertools
 
 import pytest
 
-from engine.tier14c_spin.ghz import (
+from physics.quantum.spin.ghz import (
     expectation_of,
     ghz_state,
     local_assignments_fitting,

@@ -14,7 +14,7 @@ import functools
 import math
 
 from book_figures.ch0_marks import Frame, colour, key, line, segment, svg, text, ticks
-from engine.tier11a_charge.units import MU0
+from physics.electromagnetism.charge.units import MU0
 from simulation import presets
 
 
@@ -211,7 +211,7 @@ def lenz_reversed():
 def faraday_mutual():
     """The coupling read back from the run, R₂ |Q| / I₁ with Q the charge of the make pulse, H,
     beside the engine's mutual inductance of the two coaxial rings at the preset's gap, and R₂."""
-    from engine.tier11b_induction.flux import mutual_inductance_of_rings
+    from physics.electromagnetism.induction.flux import mutual_inductance_of_rings
     from simulation.presets.tier11b import FARADAY_GAP, FARADAY_RADIUS
 
     _, scene = _record(*FARADAY)
@@ -238,7 +238,7 @@ def _body(scene, name):
 def pipe_k(stack=1):
     """The wall's drag coefficient F/v for a stack of n magnets, kg/s, by the engine's closed form, the moment from the
     stack's measured face field (Levin's eq. (12))."""
-    from engine.tier11b_induction.eddy import drag_coefficient_of_wall
+    from physics.electromagnetism.induction.eddy import drag_coefficient_of_wall
     from simulation.presets import tier11b as t
 
     moment = t.stack_moment(stack)

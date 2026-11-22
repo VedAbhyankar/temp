@@ -21,7 +21,7 @@ anomaly, is Tycho's solar theory carried into the places; `solar_error` estimate
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity, decimal
+from mathematics.quantity import DIMENSIONLESS, Quantity, decimal
 from simulation.data import Dataset, Measurement, Source
 
 ASTRONOMIA_NOVA = Source(

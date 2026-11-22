@@ -1,7 +1,7 @@
 """Spin-one-half atoms in the Scene: a beam measured along a magnet's axis, and pairs measured in
 a Bell test, drawn on the scene's clock.
 
-The engine draws nothing (engine/tier14c_spin imports no random module). Here each system holds
+The engine draws nothing (physics/quantum/spin imports no random module). Here each system holds
 random.Random(seed), the seed recorded in the run, and every step draws a batch of atoms or
 pairs from it, in a fixed order:
 
@@ -11,7 +11,7 @@ pairs from it, in a fixed order:
 - pairs, singlet: for each pair of the batch, one draw chooses the setting (a or a', b or b' at
   the two sides, quarter each), then one draw gives the outcome pair (measure_pair).
 - pairs, local model: for each pair, one draw chooses the setting, then two draws give the hidden
-  unit vector (on_sphere), and the outcomes are alice's and bob's of engine/tier14c_spin/local.
+  unit vector (on_sphere), and the outcomes are alice's and bob's of physics/quantum/spin/local.
 
 A step is the scene's step size; the system stands at the last whole step at or before the
 scene's time (A12.66), as the dye grid does (simulation/grid_field.py). reset returns the
@@ -25,13 +25,13 @@ sigma sqrt((1 - E^2) / N_k), the four sigmas adding in quadrature for S.
 import math
 import random
 
-from engine.tier0_kinematics_scalar.quantity import Quantity
-from engine.tier1_vectors.vector import Vector3
-from engine.tier14c_spin import local
-from engine.tier14c_spin.beam import measure_beam
-from engine.tier14c_spin.pauli import UNIT_TOLERANCE, on_sphere
-from engine.tier14c_spin.spinor import Spinor, from_uniform
-from engine.tier14c_spin.two_spin import in_plane, measure_pair, singlet
+from mathematics.quantity import Quantity
+from mathematics.vector import Vector3
+from physics.quantum.spin import local
+from physics.quantum.spin.beam import measure_beam
+from physics.quantum.spin.pauli import UNIT_TOLERANCE, on_sphere
+from physics.quantum.spin.spinor import Spinor, from_uniform
+from physics.quantum.spin.two_spin import in_plane, measure_pair, singlet
 
 UNPOLARISED = "unpolarised"
 MODELS = ("singlet", "local")  # A14c.2: the quantum singlet, or a local hidden-variable model

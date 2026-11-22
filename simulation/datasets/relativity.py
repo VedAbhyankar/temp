@@ -6,13 +6,7 @@ A figure no search or fetch could trace stays out, listed in docs/sources/TO_REA
 Conventions: docs/guides/data.md.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Dimension,
-)
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Dimension
 from simulation.data import Dataset, Source, measured, stated, upper_limit
 
 HERTZ = Dimension(time=-1)

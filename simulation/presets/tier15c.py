@@ -1,16 +1,16 @@
 """Tier 15c's presets: starlight grazing the Sun, Newton's massive particle at speed c beside the null orbit.
 
 The build function places the Sun and a ray treated as a particle at speed c under Newton's law: Soldner's
-half, the Newtonian twin of the run. The evidence function integrates the null orbit (engine/tier15c_light)
+half, the Newtonian twin of the run. The evidence function integrates the null orbit (physics/relativity/general)
 and sets its deflection beside 1919 and VLBI (simulation/datasets/light_deflection.py), in standard
 uncertainties (A0.40).
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, Quantity
-from engine.tier1_vectors.vector import Vector2
-from engine.tier5_gravitation.units import GM as GM_DIMENSION
-from engine.tier5_gravitation.units import SUN_GM
-from engine.tier15c_light import deflection, shapiro
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, Quantity
+from mathematics.vector import Vector2
+from physics.gravitation.units import GM as GM_DIMENSION
+from physics.gravitation.units import SUN_GM
+from physics.relativity.general import deflection, shapiro
 from simulation.datasets.shapiro_delay import CASSINI_GAMMA, SHAPIRO_DELAY_DATA
 from simulation.datasets.light_deflection import (
     PRINCIPE_1919,
@@ -84,7 +84,7 @@ def shapiro_delay_cassini(scene):
     """The Sun, and a ray at Cassini's grazing height, 1.6 R_sun, starting at Earth's distance and moving at c
     toward the probe's side, under Newton's law (a particle at c, as in SUN_BENDS_LIGHT). The scene draws the
     ray's path; the delay of light is not Newtonian, and the run's numbers come from the null geodesic
-    (engine/tier15c_light/shapiro.py)."""
+    (physics/relativity/general/shapiro.py)."""
     scene.set_axes(2)
     scene.add_body("Sun", Vector2(ZERO, ZERO), Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
                    gm=SUN_GM)  # fmt: skip

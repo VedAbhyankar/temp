@@ -9,8 +9,8 @@ which is 0.0018 nm and larger than the separation; with it carried as the model 
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, Quantity
-from engine.tier14b_atom import series
+from mathematics.quantity import METRE, Quantity
+from physics.quantum.atom import series
 from simulation.data import ModelError, compare
 from simulation.datasets.hydrogen_series import HALPHA_COMPONENTS, HYDROGEN_SERIES, LYMAN_ALPHA_OBS
 
@@ -28,7 +28,7 @@ def _lyman_model_error():
     lam = series.schrodinger_wavelength_vacuum_nm(2, 1) * 1e-9
     size = lam * lam * series.centre_model_error_cm() * 100.0  # cm^-1 to m^-1
     return ModelError(Quantity(size, METRE, 0.0), "first omitted term",
-                      "Dirac's alpha^2 shift of the 1s - 2p centre (engine/tier14b_atom/series.py, A14b.7)")
+                      "Dirac's alpha^2 shift of the 1s - 2p centre (physics/quantum/atom/series.py, A14b.7)")
 
 
 def test_the_schrodinger_lyman_alpha_disagrees_with_nist_without_the_first_omitted_term():

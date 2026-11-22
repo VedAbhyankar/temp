@@ -37,4 +37,4 @@ scene.stop_at_time(decimal("1.5e-8", SECOND))
 
 ### Sources
 
-L. Onsager, Phys. Rev. 65, 117 (1944), the exact square-lattice critical temperature. K. Binder, Z. Phys. B 43, 119 (1981), the cumulant U₄ and its crossing. Neither paper was opened for this tier: the formulas are as the module cites them (`engine/tier17c_lattice/criticality.py`), and the Onsager value is checked against the closed form in the tests.
+L. Onsager, Phys. Rev. 65, 117 (1944), the exact square-lattice critical temperature. K. Binder, Z. Phys. B 43, 119 (1981), the cumulant U₄ and its crossing. Neither paper was opened for this tier: the formulas are as the module cites them (`physics/fields/monte_carlo/criticality.py`), and the Onsager value is checked against the closed form in the tests.

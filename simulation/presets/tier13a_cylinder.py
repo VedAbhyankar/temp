@@ -11,7 +11,7 @@ tests the formula, a blockage of 1/32 or less on sixteen places per diameter, ta
 (docs/plans/tier15_onward.md, "Where Phase A ends"); it is not a preset. Build calls only the Scene's public methods.
 """
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, decimal
+from mathematics.quantity import SECOND, decimal
 from simulation.presets.preset import Preset
 
 STOP = decimal("2.0", SECOND)  # every run reaches its steady state before this time (see the explainers)

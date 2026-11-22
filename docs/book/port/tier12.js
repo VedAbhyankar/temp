@@ -4,7 +4,7 @@
  * any size with a proven range, Einstein's solid counted exactly, two solids that trade
  * quanta, Ehrenfest's urns, Kac's ring, and Einstein's relation read backwards.
  *
- * Sources: engine/tier12_thermodynamics/exponential.py (LN2, _log_at, log_of_whole),
+ * Sources: mathematics/exponential.py (LN2, _log_at, log_of_whole),
  * counting.py (einstein_multiplicity, entropy, pair_table, EinsteinPair, Urns,
  * KacRing), brownian.py (drag_coefficient, diffusion_constant, mean_square without the
  * grain's memory, avogadro).

@@ -5,7 +5,7 @@ released at once (A5 relaxed; A9.31).
 The coils, their rings and helices, the news of the release and the heights' plot are the
 slinky layout's own drawing. Added here: the ceiling and the floor as lines, the weight as a
 block at the bottom coil, the twin as a block at its place, and the readouts of the formulas
-(engine/tier9_oscillation/falling_slinky.py) beside the run's own watches. Drawing only: every
+(physics/oscillation/falling_slinky.py) beside the run's own watches. Drawing only: every
 number is read from simulation/film_readings.py, which reads the scene.
 """
 

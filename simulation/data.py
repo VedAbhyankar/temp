@@ -7,8 +7,8 @@ statistical: no measurement proves a range. Conventions: docs/guides/data.md.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import Quantity, decimal, require, sqrt
-from engine.tier0_kinematics_scalar.records import (  # noqa: F401  (re-exported, as before)
+from mathematics.quantity import Quantity, decimal, require, sqrt
+from physics.kinematics.records import (
     KINDS,
     QUARTILE,
     ROOT_THREE,

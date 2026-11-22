@@ -8,9 +8,10 @@ a lens's focal length by the lensmaker's formula (A11.72), and the road's strata
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import METRE, IndeterminateError, Quantity
-from engine.tier1_vectors.vector import Vector2
-from engine.tier11d_optics import deviation, fresnel, functions, paraxial, rays
+from mathematics.quantity import METRE, IndeterminateError, Quantity
+from mathematics.vector import Vector2
+from physics.electromagnetism.optics import deviation, fresnel, paraxial, rays
+from mathematics import trigonometric as functions
 from simulation.optics import LIGHT_SPEED, SODIUM_D, least_time_crossing
 
 DEGREE = 180.0 / math.pi

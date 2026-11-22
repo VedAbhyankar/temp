@@ -27,14 +27,14 @@
   <p>A frame whose origin is at <var>X</var>, with its axes parallel to the scene's, reads a body at <var>x</var> as <var>x</var>′ = <var>x</var> − <var>X</var>. Differentiating twice gives <var>a</var>′ = <var>a</var> − <var>A</var>, and with <var>m a</var> = <var>F</var>:</p>
   <p class="formula"><var>m a</var>′ = <var>F</var> − <var>m A</var></p>
   <p>The frame force −<var>m A</var> is proportional to the mass, as a weight is. In a freely falling elevator <var>A</var> is the pull per kilogram where the elevator is, and the frame force cancels every weight.</p>
-  {{code:engine/tier2_dynamics/frames.py:seen}}
-  {{code:engine/tier2_dynamics/frames.py:frame_force}}
-  {{code:engine/tier2_dynamics/frames.py:unexplained}}
+  {{code:physics/dynamics/frames.py:seen}}
+  {{code:physics/dynamics/frames.py:frame_force}}
+  {{code:physics/dynamics/frames.py:unexplained}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, decimal
->>> from engine.tier1_vectors.vector import Vector2
->>> from engine.tier2_dynamics import frames
->>> from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+>>> from mathematics.quantity import METRE, SECOND, decimal
+>>> from mathematics.vector import Vector2
+>>> from physics.dynamics import frames
+>>> from mathematics.units_dynamics import KILOGRAM, NEWTON
 >>> MS2 = METRE / (SECOND * SECOND)
 >>> A = Vector2(0.0 * MS2, decimal("-9.81993", MS2))
 >>> apple = decimal("0.2", KILOGRAM)
@@ -50,11 +50,11 @@
 <section id="turning">
   <h2><span class="sec">§2</span>A frame that turns, by the product rule</h2>
   <p>Let the frame turn with a rigid body at the angle θ, the spin ω and the angular acceleration α. With <var>d</var> = <var>x</var> − <var>X</var>, <var>c</var> = cos θ and <var>s</var> = sin θ, it reads <var>x</var>′ = <var>c d</var> − <var>s</var> (<var>k</var> × <var>d</var>). The chain rule gives ċ = −<var>s</var> ω, ṡ = <var>c</var> ω, c̈ = −<var>c</var> ω² − <var>s</var> α and s̈ = −<var>s</var> ω² + <var>c</var> α; the product rule, applied twice, gives the acceleration the frame reads. <code>motion</code> computes it so:</p>
-  {{code:engine/tier6_rotation/frames.py:motion}}
+  {{code:physics/rotation/frames.py:motion}}
   <p>Collected, with <var>k</var> × <var>x</var>′ = <var>c k</var> × <var>d</var> + <var>s d</var> and <var>v</var>′ = Rᵀ ḋ − ω <var>k</var> × <var>x</var>′, the same acceleration is</p>
   <p class="formula"><var>a</var>′ = Rᵀ (<var>a</var> − <var>A</var>) + ω² <var>x</var>′ − 2 ω <var>k</var> × <var>v</var>′ − α <var>k</var> × <var>x</var>′</p>
   <p>and the frame's four forces are its terms times <var>m</var>. <code>forces</code> computes them so:</p>
-  {{code:engine/tier6_rotation/frames.py:forces}}
+  {{code:physics/rotation/frames.py:forces}}
 </section>
 
 <section id="check">

@@ -3,7 +3,7 @@ and checked, and no id is used twice."""
 
 from registry_checks import missing_tests, numbered, uncited_enforcers
 
-from engine.tier15a_clocks_in_gravity.assumptions import ASSUMPTIONS
+from physics.assumptions.tier15a import ASSUMPTIONS
 
 
 def test_every_tier_15a_assumption_names_code_that_cites_it_and_tests_that_exist():

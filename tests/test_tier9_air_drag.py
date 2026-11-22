@@ -11,19 +11,12 @@ import math
 
 from registry_checks import missing_tests, numbered, uncited_enforcers
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    agrees,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier9_oscillation import air_drag
-from engine.tier9_oscillation.assumptions import ASSUMPTIONS
-from engine.tier9_oscillation.units import DENSITY, VISCOSITY
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, agrees, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.oscillation import air_drag
+from physics.assumptions.tier9 import ASSUMPTIONS
+from mathematics.units_oscillation import DENSITY, VISCOSITY
 from simulation.scene import Scene
 
 AIR = decimal("1.2", DENSITY)

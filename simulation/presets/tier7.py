@@ -7,20 +7,14 @@ tilt, measured as Tier 8's trigger. Each build function calls the Scene's public
 methods and nothing else, so its explainer can show the very same code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    decimal,
-)
-from engine.tier1_vectors import angles
-from engine.tier1_vectors.vector import Vector2
-from engine.tier0_kinematics_scalar.quantity import sqrt
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
-from engine.tier6_rotation import shapes
-from engine.tier6_rotation.units import RADIAN_PER_SECOND
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics import angles
+from mathematics.vector import Vector2
+from mathematics.quantity import sqrt
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
+from physics.rotation import shapes
+from mathematics.units_rotation import RADIAN_PER_SECOND
 from simulation.datasets.collisions import COLLISIONS
 from simulation.presets.evidence import imbalance, parting_ratio
 from simulation.datasets.bounces import BOUNCES, basketball, is_basketball, tennis

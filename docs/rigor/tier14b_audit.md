@@ -2,13 +2,13 @@
 
 Written 2026-10-15 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 2, and section 7's row for
 Tiers 14a to 14e). It audits what branch `wip/tier14b` at 38c6183b adds beyond `wip/tier14a` (`git diff
-origin/wip/tier14a...origin/wip/tier14b`): `engine/tier14b_atom/` (`radial.py`, `balmer.py`, `constants.py`,
+origin/wip/tier14a...origin/wip/tier14b`): `physics/quantum/atom/` (`radial.py`, `balmer.py`, `constants.py`,
 `assumptions.py`), `simulation/datasets/hydrogen_lines.py` with its saved NIST file, the 14b rows of
 `docs/ASSUMPTIONS.md` and `simulation/readings.py`, the three `tests/test_tier14b_*.py` modules and
 `docs/tier_notes/tier14b.md`. `Quantity` belongs to the Tier 0 audit, `Complex` and the operator types to the Tier
 14a audit (`docs/plans/mathematics_advanced.md` 2.1 and 2.2).
 
-The diff also carries Tier 14a work that is not on `wip/tier14a`: `engine/tier14a_waves_of_matter/double_slit.py`,
+The diff also carries Tier 14a work that is not on `wip/tier14a`: `physics/quantum/waves/double_slit.py`,
 `tests/test_tier14a_double_slit.py`, `tests/test_tier14a_tunnelling.py`, the tunnelling and double-slit runs of
 `simulation/wave_runs.py` and their sections of `docs/tier_notes/tier14a.md` (commits c4bbd43a to dbc1a522). They
 belong to the Tier 14a audit and are not audited here (G9).
@@ -63,7 +63,7 @@ missing).
 | H6 | constants.py:13-16; balmer.py:74-83 | Edlén's index of standard air, σ in μm⁻¹; σ_air = nσ_vac | holds | Edlén, Metrologia 2, 71 (1966), the dispersion formula's coefficients as printed; λ_air = λ_vac/n |
 | H7 | balmer.py:29-40 | the components of each line n → 2 lie from 0.071 cm⁻¹ below to 0.456 cm⁻¹ above the Schrödinger line | holds as physics | Dirac's E_nj = E_n − α²R_M/n³ (1/(j + ½) − 3/(4n)) with α²R_M = 5.84 cm⁻¹: 0.456 and 0.091 at n = 2, 0.162, 0.054, 0.018 at n = 3; per line, over the allowed components, H-alpha [−0.071, 0.402], H-beta [0.017, 0.428], H-gamma [0.052, 0.440] cm⁻¹; the Lamb shift of 2S₁/₂, 1057.8 MHz = 0.035 cm⁻¹, inside. The decision on it is D5 |
 | H8 | simulation/datasets/hydrogen_lines.py; files/nist_asd_h_lines_2026-10-12.tsv | the three observed air wavelengths with their standard uncertainties | holds | ASD 5.12 cited with authors, version, query and retrieval date; the file saved; the help page's "one standard deviation" quoted; 656.279(3), 486.135(5), 434.0472(6) nm match the saved rows |
-| H9 | engine/tier14b_atom/*.py | no tier imports a later tier | holds | `tier14b_atom` imports Tier 0 and itself; `tests/test_architecture.py` passes |
+| H9 | physics/quantum/atom/*.py | no tier imports a later tier | holds | `tier14b_atom` imports Tier 0 and itself; `tests/test_architecture.py` passes |
 | H10 | assumptions.py:17-31 | v/c = α/n; the n = 2, j = ½ level's correction 5α²/16 of it, 0.456 cm⁻¹ | holds as physics | α²/n²(n/(j + ½) − ¾) at n = 2, j = ½ is 5α²/16; times R_M/4 = 27 420 cm⁻¹ gives 0.456. The gate is D4 |
 | H11 | radial.py, balmer.py | complex amplitudes | holds, none needed | the l = 0 bound states solve a real equation with real boundary values, so each is real up to a constant phase; `Complex` enters with the Zeeman states and time evolution (G1) |
 | D1 | radial.py:59, 62 | the Numerov recursion from the origin, global error O(h⁴) | defect | at j = 1 the recursion needs u₀ − ag₀ with g₀ = lim f u = u''(0) = −2, so the term is 2a = h²/6; the code sets `f_prev = 0.0` and `earlier = 0`, a first-step error of h²/6 against u₂ ≈ 2h. The method converges at order 2 (runs: ratios 3.96 to 3.99), not 4; restored, order 4 and 1300 times smaller at h = 0.005. The notes' "declared errors exceed the true errors by a factor of about 3" is order 2's signature, 2² − 1 = 3. The docstring (line 9) and the notes (line 28) state O(h⁴) |
@@ -80,7 +80,7 @@ missing).
 | D12 | balmer.py:61-65; assumptions.py:32-45, 60-73; docs/ASSUMPTIONS.md:463-466 | the registry says where each assumption is checked, or why it cannot be | defect | A14b.2's enforcer, `vacuum_wavenumber`, applies the reduced mass and checks nothing; its entry should say no check is possible and carry the omitted term as model error (the proton's size shifts nS levels by (2/(3n³))(r_p/a₀)² hartree, about 3.4e-10 of the 1s level for r_p = 0.84 fm). A14b.1 and A14b.3 overlap (the relativistic correction is part of the fine structure) |
 | D13 | radial.py:1-3; balmer.py:97-98; test_tier14b_atom.py:5 | the Balmer lines from l = 0 levels | defect | the code solves l = 0 alone and takes the line n → 2 from two s levels, while every allowed component changes l by one. It rests on the Coulomb problem's l-degeneracy (Pauli 1926, the Runge–Lenz vector), stated nowhere, registered nowhere, run nowhere; the test docstring writes the l(l + 1)/r² term the code lacks |
 | D14 | docs/tier_notes/tier14b.md:28-30, 39-51, 65, 74 | the notes agree with the code and the data | defect | line 65 says the ASD query was refused and the figures are the coordinator's, which the dataset (retrieved, file saved) contradicts; "verify the section number" stands for *Numerical Recipes*; the air conversion's difference is "2e-4 cm⁻¹, to verify" here and "under 4e-5 cm⁻¹" in the dataset (σ_vac × 1e-8 is 1.5e-4 cm⁻¹ at H-alpha); the O(h⁴) claim (D1). No walkthrough, explainer or guide page |
-| D15 | engine/tier14b_atom/*.py | dimensions | defect | every value a bare float in atomic units, m⁻¹, cm⁻¹ or nm; the conversions are literal factors (1e-2, 1e7, 1e9, `HARTREE_EV`) with no `Quantity` and no unit check |
+| D15 | physics/quantum/atom/*.py | dimensions | defect | every value a bare float in atomic units, m⁻¹, cm⁻¹ or nm; the conversions are literal factors (1e-2, 1e7, 1e9, `HARTREE_EV`) with no `Quantity` and no unit check |
 | G1 | brief, `tier15_onward.md` line 38 | the Zeeman effect | gap | absent. The normal effect ΔE = μ_B B m_l on the l = 1 levels needs the m-states as `ComplexVector`s and the Hamiltonian as an `Operator` with its spectrum bounded (Weyl, Bauer–Fike): waits on the Tier 14a audit's sprints for `mathematics_advanced.md` 2.1 and 2.2. The anomalous effect needs spin (14c) |
 | G2 | brief | helium by a variational estimate | gap | absent. Section 4.3 gives the Rayleigh–Ritz upper bound and what Temple's lower bound needs |
 | G3 | brief | the Lyman series and helium's ionisation energy from NIST | gap | absent: no dataset record of Lyman-α (the ASD's 2 → 1 level difference, 82 259.158 cm⁻¹ for the centroid, is already in the saved file's E_i column) or of He I's ionisation energy |
@@ -244,7 +244,7 @@ the wall's upper side. Test: the interval holds −1/2 and its width is below 1e
 
 ### Sprint 12: helium's Rayleigh–Ritz bound (G2; section 4.3)
 
-`engine/tier14b_atom/helium.py`: `variational_energy(z)` as an exact rational, its least at 27/16, the ionisation
+`physics/quantum/atom/helium.py`: `variational_energy(z)` as an exact rational, its least at 27/16, the ionisation
 energy's lower bound; a dataset record of He I's ionisation energy from the ASD with σ. Test: the bound lies above
 the measured level, and the ionisation bound below NIST's figure.
 

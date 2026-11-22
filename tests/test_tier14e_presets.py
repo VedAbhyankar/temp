@@ -6,8 +6,8 @@ import re
 
 import pytest
 
-from engine.tier14e_nuclei.alpha import half_life_model
-from engine.tier14e_nuclei.semf import A_MIN, semf_binding_mev
+from physics.quantum.nuclei.alpha import half_life_model
+from physics.quantum.nuclei.semf import A_MIN, semf_binding_mev
 from simulation import presets, readings
 from simulation.presets.tier14e import TIER14E_PRESETS, binding_per_nucleon, fitted_r0, gamow_rows
 

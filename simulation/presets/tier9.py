@@ -10,19 +10,13 @@ very same code.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.angles import PI, degrees, polar
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier9_oscillation.units import DAMPING, PER_SECOND, STIFFNESS
-from engine.tier9_oscillation import falling_slinky as slinky_law
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, sqrt
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.angles import PI, degrees, polar
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.units_oscillation import DAMPING, PER_SECOND, STIFFNESS
+from physics.oscillation import falling_slinky as slinky_law
+from mathematics.quantity import DIMENSIONLESS, sqrt
 from simulation.datasets import find
 from simulation.presets.preset import Preset
 from simulation.presets.saved_runs import SavedRun

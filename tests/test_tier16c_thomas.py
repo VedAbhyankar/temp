@@ -4,10 +4,10 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, Quantity
-from engine.tier1_vectors.vector import Vector
-from engine.tier16c_thomas.thomas import C_SI, rate_at_small_speed, thomas_factor, thomas_rate
-from engine.tier16c_thomas.wigner import wigner_angle_perpendicular, wigner_axis
+from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, Quantity
+from mathematics.vector import Vector
+from physics.quantum.thomas.thomas import C_SI, rate_at_small_speed, thomas_factor, thomas_rate
+from physics.quantum.thomas.wigner import wigner_angle_perpendicular, wigner_axis
 
 
 def mps(x):

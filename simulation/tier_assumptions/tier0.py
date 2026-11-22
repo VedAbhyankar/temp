@@ -3,7 +3,7 @@
 Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
 """
 
-from engine.tier0_kinematics_scalar.assumptions import Assumption
+from physics.assumptions.tier0 import Assumption
 
 _SCENE = "simulation.scene.Scene"
 _TESTS = "tests/test_simulation_scene.py::"
@@ -77,7 +77,7 @@ ASSUMPTIONS = (
         "The simulation notices an event at the end of the step whose nominal values cross it; "
         "starting exactly at the watched value is no event. The nominal comparison is a "
         "labelled estimate, named nominally_below, which proves nothing (owner's item 76).",
-        [f"{_SCENE}._watch_step", "engine.tier0_kinematics_scalar.quantity.nominally_below"],
+        [f"{_SCENE}._watch_step", "mathematics.quantity.nominally_below"],
         [
             f"{_TESTS}test_a_ball_dropped_in_a_scene_lands_where_the_calculator_says",
             f"{_TESTS}test_a_ball_thrown_up_at_14_7m_per_s_turns_at_1_5s_and_is_back_at_3s",

@@ -14,14 +14,8 @@ Derivation: docs/tier_notes/tier11d.md, "Where rays come from".
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    SECOND,
-    decimal,
-    require,
-)
-from engine.tier11d_optics.guides import HERTZ
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal, require
+from physics.electromagnetism.optics.guides import HERTZ
 from simulation.optics import LIGHT_SPEED, medium
 
 WHAT_IFS = ("no half-wave flip",)

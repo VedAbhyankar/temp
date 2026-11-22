@@ -14,15 +14,8 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    SECOND,
-    Dimension,
-    Quantity,
-    decimal,
-)
-from engine.tier5_gravitation.units import EARTH_GM, G
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Dimension, Quantity, decimal
+from physics.gravitation.units import EARTH_GM, G
 from simulation import data, readings
 from simulation.datasets import DATASETS, find
 

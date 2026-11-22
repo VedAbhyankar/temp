@@ -1,15 +1,15 @@
 """The Casimir calculator's figures, as plain rows: the 1+1 lattice's energy against
 -pi hbar c / (24 L) at each N, and the 3D plates' energy and pressure (A17a.1).
 
-Each figure is a closed form of engine/tier17a_fields and of the electromagnetic field's
+Each figure is a closed form of physics/fields and of the electromagnetic field's
 plate result derived in docs/tier_notes/tier17a.md. Nothing here is fitted or measured.
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, Quantity
-from engine.tier1_vectors.angles import PI
-from engine.tier9_oscillation.units import LIGHT
-from engine.tier17a_fields import casimir
-from engine.tier17a_fields.units import HBAR
+from mathematics.quantity import METRE, Quantity
+from mathematics.angles import PI
+from mathematics.units_oscillation import LIGHT
+from physics.fields import casimir
+from physics.fields.units import HBAR
 
 LATTICE_COUNTS = (200, 400, 800)
 LATTICE_SPACING = Quantity(1e-9, METRE)  # a lattice spacing of one nanometre

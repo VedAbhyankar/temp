@@ -15,8 +15,8 @@ Derivations: docs/tier_notes/tier10.md, "Turning coordinates".
 
 import math
 
-from engine.tier10_analytical import catalog, integrators, modes
-from engine.tier10_analytical.coordinates import State
+from physics.analytical import catalog, integrators, modes
+from physics.analytical.coordinates import State
 from simulation.datasets import find
 
 OMEGA = 7.292115e-5  # the Earth's sidereal rate, rad/s (IERS 2010), A5.30

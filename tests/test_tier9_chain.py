@@ -8,17 +8,11 @@ of the release travels down it (A9.13).
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2, agrees
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier9_oscillation import chain, closed_form
-from engine.tier9_oscillation.units import STIFFNESS
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.vector import Vector2, agrees
+from mathematics.units_dynamics import KILOGRAM
+from physics.oscillation import chain, closed_form
+from mathematics.units_oscillation import STIFFNESS
 from simulation.scene import Scene
 
 from range_checks import assert_zero_within

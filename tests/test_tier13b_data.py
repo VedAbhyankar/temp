@@ -2,7 +2,7 @@
 from, and its kind of uncertainty; a figure no source could give stays out
 (docs/sources/TO_READ.md)."""
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
+from mathematics.quantity import DIMENSIONLESS, decimal
 from simulation import data
 from simulation.datasets import find
 from simulation.datasets.relativity import (

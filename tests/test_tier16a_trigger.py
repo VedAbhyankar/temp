@@ -11,9 +11,9 @@ import math
 
 import pytest
 
-from engine.tier11a_charge.units import SPEED_OF_LIGHT
-from engine.tier14a_waves_of_matter import diffraction
-from engine.tier14a_waves_of_matter.constants import ELECTRON_MASS, HBAR
+from physics.electromagnetism.charge.units import SPEED_OF_LIGHT
+from physics.quantum.waves import diffraction
+from physics.quantum.waves.constants import ELECTRON_MASS, HBAR
 
 C = SPEED_OF_LIGHT.value  # m/s, exact (A11.2)
 M = ELECTRON_MASS.value  # kg, CODATA 2018

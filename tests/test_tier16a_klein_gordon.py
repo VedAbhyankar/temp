@@ -6,11 +6,11 @@ import math
 
 from registry_checks import missing_tests, uncited_enforcers
 
-from engine.tier11a_charge.units import SPEED_OF_LIGHT
-from engine.tier14a_waves_of_matter.constants import ELECTRON_MASS
-from engine.tier14a_waves_of_matter.diffraction import ELECTRON_VOLT
-from engine.tier16a_relativistic import klein_gordon as kg
-from engine.tier16a_relativistic.assumptions import ASSUMPTIONS
+from physics.electromagnetism.charge.units import SPEED_OF_LIGHT
+from physics.quantum.waves.constants import ELECTRON_MASS
+from physics.quantum.waves.diffraction import ELECTRON_VOLT
+from physics.quantum.relativistic import klein_gordon as kg
+from physics.assumptions.tier16a import ASSUMPTIONS
 
 C = SPEED_OF_LIGHT.value
 M = ELECTRON_MASS.value

@@ -17,8 +17,8 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
-from engine.tier17d_standard_model import oscillation
+from mathematics.quantity import DIMENSIONLESS, decimal
+from physics.fields.standard_model import oscillation
 
 DAYA_BAY_R = oscillation.DAYA_BAY_FAR_HALL_RATIO.value  # the abstract's record
 DAYA_BAY_R_SIGMA = oscillation.DAYA_BAY_FAR_HALL_RATIO_SIGMA.value  # stat and syst in quadrature (A0.40)

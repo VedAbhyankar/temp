@@ -3,15 +3,9 @@ clock, their acceleration split in the readings."""
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND_SQUARED,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors import curvilinear
-from engine.tier1_vectors.vector import AxisCountError, Vector3, Vector2
+from mathematics.quantity import METRE, METRE_PER_SECOND_SQUARED, SECOND, Quantity, decimal
+from physics.kinematics import curvilinear
+from mathematics.vector import AxisCountError, Vector3, Vector2
 from simulation import readings
 from simulation.scene import Scene
 

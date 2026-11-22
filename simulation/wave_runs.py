@@ -12,30 +12,30 @@ import cmath
 import math
 import random
 
-from engine.tier0_kinematics_scalar.quantity import METRE, UNIT_ROUNDOFF, Quantity
-from engine.tier1_vectors.angles import PI
-from engine.tier11d_optics.functions import degrees as angle_degrees
-from engine.tier14a_waves_of_matter.constants import ELECTRON_MASS, HBAR
-from engine.tier14a_waves_of_matter.diffraction import ELECTRON_VOLT, beam_orders, wavelength
-from engine.tier14a_waves_of_matter.double_slit import (
+from mathematics.quantity import METRE, UNIT_ROUNDOFF, Quantity
+from mathematics.angles import PI
+from mathematics.trigonometric import degrees as angle_degrees
+from physics.quantum.waves.constants import ELECTRON_MASS, HBAR
+from physics.quantum.waves.diffraction import ELECTRON_VOLT, beam_orders, wavelength
+from physics.quantum.waves.double_slit import (
     fringe_spacing,
     two_slit_intensity,
     wavelength_nonrelativistic,
     wavelength_relativistic,
 )
-from engine.tier14a_waves_of_matter.errors import richardson
+from mathematics.grid_errors import richardson
 from simulation.data import compare, measured
 from simulation.datasets import electron_waves
 from simulation.datasets.electron_waves import DAVISSON_GERMER_1927, DAVISSON_GERMER_SOURCE, TONOMURA_1989
-from engine.tier14a_waves_of_matter.grid import Grid
-from engine.tier14a_waves_of_matter.observables import (
+from physics.quantum.waves.grid import Grid
+from physics.quantum.waves.observables import (
     norm_squared,
     overlap,
     phase_range,
     spread,
     weight_over,
 )
-from engine.tier14a_waves_of_matter.schrodinger import evolve_bounded
+from physics.quantum.waves.schrodinger import evolve_bounded
 
 NANOMETRE = 1e-9  # m
 # Every figure these runs return is computed in binary64 floats and Python's complex, and is a labelled estimate with no proven

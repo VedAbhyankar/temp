@@ -14,7 +14,7 @@ The historical comparison (Hagen 1839, Poiseuille 1846) is a pipe's law. The cha
 beside it in the dataset record, and is not checked here.
 """
 
-from engine.tier13a_continuum import channel
+from physics.continuum import channel
 
 NY = 8  # places across the channel, h = H / NY = 1/8
 NX = 16  # places along it: a channel of length 2 H, so the outflow is two heights from the middle

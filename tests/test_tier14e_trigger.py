@@ -6,7 +6,7 @@ masses of its protons and neutrons, and the missing mass is the binding energy. 
 (Wang et al., Chinese Physics C 45, 030003 (2021)) is positive, and B/A peaks at A = 56 to 62.
 """
 
-from engine.tier14e_nuclei.binding import binding_energy_mev
+from physics.quantum.nuclei.binding import binding_energy_mev
 from simulation.datasets.nuclei import C12_EXCESS, NUCLEI
 
 # (Z, A, the name the dataset gives it): the eight nuclei of the trigger.

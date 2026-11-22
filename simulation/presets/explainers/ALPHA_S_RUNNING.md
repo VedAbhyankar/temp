@@ -6,7 +6,7 @@ How does the strong coupling α_s change between the Z mass and the τ mass, and
 
 ### The calculator's answer
 
-The renormalisation-group equation has the one-loop coefficient β0 = 11 − (2/3) n_f, where n_f is the number of quark flavours active at the scale. The quark thresholds are the MS-bar masses m_c(m_c) = 1.2730 GeV and m_b(m_b) = 4.183 GeV, and the top quark's direct mass 172.57 GeV. So n_f is 3 below m_c, 4 between m_c and m_b, 5 between m_b and m_t, and 6 above m_t. The coupling is continuous at each threshold (`engine/tier17d_standard_model/running.py`).
+The renormalisation-group equation has the one-loop coefficient β0 = 11 − (2/3) n_f, where n_f is the number of quark flavours active at the scale. The quark thresholds are the MS-bar masses m_c(m_c) = 1.2730 GeV and m_b(m_b) = 4.183 GeV, and the top quark's direct mass 172.57 GeV. So n_f is 3 below m_c, 4 between m_c and m_b, 5 between m_b and m_t, and 6 above m_t. The coupling is continuous at each threshold (`physics/fields/standard_model/running.py`).
 
 The input is α_s(m_Z²) = 0.1180 ± 0.0009, from the PDG 2024 QCD review, section 9.4.8. The model error of the one-loop value is the two-loop value minus the one-loop value at the same scale. The two-loop solution is integrated with the coefficient β1 = 102 − (38/3) n_f. The first omitted term of the expansion is the two-loop term, so its size is the model error.
 
@@ -44,9 +44,9 @@ Move α_s(m_Z) by its σ of 0.0009: the one-loop value at m_τ moves by 0.005, t
 
 ### Build it yourself
 
-`alpha_s(q_gev, order=1)` in `engine/tier17d_standard_model/running.py` gives the one-loop value with its σ and the two-loop model error; `alpha_one_loop` and `alpha_two_loop` give each order alone; `n_f(q_gev)` gives the flavour count at a scale.
+`alpha_s(q_gev, order=1)` in `physics/fields/standard_model/running.py` gives the one-loop value with its σ and the two-loop model error; `alpha_one_loop` and `alpha_two_loop` give each order alone; `n_f(q_gev)` gives the flavour count at a scale.
 
 ### Sources
 
 - S. Navas et al. (Particle Data Group), Phys. Rev. D 110, 030001 (2024), QCD review, revised August 2023 by J. Huston, K. Rabbertz and G. Zanderighi: eq. 9.3 (the β-function coefficients) and section 9.4.8 (α_s(m_Z²) = 0.1180 ± 0.0009). The review is at https://pdg.lbl.gov/2024/reviews/rpp2024-rev-qcd.pdf.
-- The quark masses are from the PDG 2024 quark summary table, in `simulation/datasets/octet.py` and `engine/tier17d_standard_model/running.py`; the tier's account is in `docs/tier_notes/tier17d.md`.
+- The quark masses are from the PDG 2024 quark summary table, in `simulation/datasets/octet.py` and `physics/fields/standard_model/running.py`; the tier's account is in `docs/tier_notes/tier17d.md`.

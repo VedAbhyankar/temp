@@ -6,7 +6,7 @@ Derivations: docs/tier_notes/tier4.md.
 
 import functools
 
-from engine.tier0_kinematics_scalar.quantity import METRE, Quantity
+from mathematics.quantity import METRE, Quantity
 
 from book_figures._draw import (
     SERIES,

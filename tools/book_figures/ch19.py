@@ -7,7 +7,7 @@ field that pays for their sum, a binary pulled at a finite speed, and a struck r
 beside a rigid rod's.
 
 Each function returns one SVG element as text, for {{svg:ch19.NAME}}. Every field, force,
-rate and verdict is the engine's (engine/tier11c_fields_that_move: retarded, radiation,
+rate and verdict is the engine's (physics/electromagnetism/fields_that_move: retarded, radiation,
 propagation, units; simulation.fields_that_move; simulation.data.compare on the dataset
 LIGHT_SPEED), worked as the book is built. Weber and Kohlrausch's five readings are copied
 from their memoir of 1857, p. 260; their mean and the standard uncertainty of the mean are
@@ -34,10 +34,10 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, SECOND, decimal
-from engine.tier0_kinematics_scalar.quantity import sqrt as root
-from engine.tier1_vectors.angles import PI
-from engine.tier11c_fields_that_move import propagation, radiation, retarded, units
+from mathematics.quantity import METRE_PER_SECOND, SECOND, decimal
+from mathematics.quantity import sqrt as root
+from mathematics.angles import PI
+from physics.electromagnetism.fields_that_move import propagation, radiation, retarded, units
 from simulation import presets
 from simulation.data import Measurement, Source, compare
 from simulation.datasets import find
