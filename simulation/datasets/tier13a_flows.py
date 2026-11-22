@@ -8,7 +8,7 @@ uncertainty enter the record only once the page is read from the printed source 
 states the comparison in its explainer, and its comparison stays undecided until the figures are entered.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE
+from mathematics.quantity import DIMENSIONLESS, METRE
 from simulation.data import Dataset, Source, stated
 
 GHIA_TABLE_I_RE_400 = Source(

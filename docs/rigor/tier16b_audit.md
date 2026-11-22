@@ -28,25 +28,25 @@ wrote them.
 
 | Rule | File | Line | Code | Reason |
 |---|---|---:|---|---|
-| R3 | `engine/tier16b_fine_structure/constants.py` | 9 | `LIGHT_CM_PER_S = 2.99792458e10  # cm/s, exact (SI 2019)` | 2.99792458e10 has 9 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier16b_fine_structure/constants.py` | 15 | `LEVEL_2P12_CM = 82258.9191133  # standard uncertainty 0.0000003 cm^-1` | 82258.9191133 has 12 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier16b_fine_structure/constants.py` | 16 | `LEVEL_2P32_CM = 82259.2850014  # standard uncertainty 0.0000004 cm^-1` | 82259.2850014 has 12 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier16b_fine_structure/constants.py` | 17 | `LEVEL_2S12_CM = 82258.9543992821  # standard uncertainty 0.0000000010 cm^-1` | 82258.9543992821 has 15 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier16b_fine_structure/constants.py` | 22 | `LEVEL_3P12_CM = 97492.211200` | 97492.211200 has 11 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier16b_fine_structure/constants.py` | 23 | `LEVEL_3P32_CM = 97492.319611` | 97492.319611 has 11 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier16b_fine_structure/constants.py` | 29 | `NIST_SPLITTING_SIGMA_CM = 5e-7` | 5e-7 has 1 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier16b_fine_structure/constants.py` | 33 | `ELECTRON_ANOMALY = 1.15965218128e-3` | 1.15965218128e-3 has 12 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier16b_fine_structure/constants.py` | 40 | `LAMB_SHIFT_MHZ = 1057.845` | 1057.845 has 7 significant digits: a figure, to be a dataset record with its source |
-| R4 | `engine/tier16b_fine_structure/constants.py` | 43 | `# m_e / m_p, CODATA 2018 (A16b.1); the recoil scale of the splitting is (m_e / m_p)^2 alpha^4 m_e c^2 / h c.` | cites A16b.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R1 | `engine/tier16b_fine_structure/dirac.py` | 31 | `return delta` | returns delta, a name bound to a bare float |
-| R1 | `engine/tier16b_fine_structure/dirac.py` | 36 | `return 2.0 * rydberg_m / (ALPHA * ALPHA) * 0.01` | returns arithmetic on a bare float |
-| R1 | `engine/tier16b_fine_structure/dirac.py` | 42 | `root = math.sqrt(delta * delta - alpha * alpha)` | math.sqrt returns a bare float |
-| R1 | `engine/tier16b_fine_structure/dirac.py` | 44 | `s = math.sqrt(1.0 + x)` | math.sqrt returns a bare float |
-| R1 | `engine/tier16b_fine_structure/dirac.py` | 45 | `return -mc2_cm * x / (s * (1.0 + s))` | returns arithmetic on a bare float |
-| R1 | `engine/tier16b_fine_structure/dirac.py` | 51 | `return -mc2_cm * (alpha * alpha / (2.0 * n * n) + alpha ** 4 / (2.0 * n ** 3) * (1.0 / delta - 3.0 / (4.0 * n)))` | returns arithmetic on a bare float |
-| R3 | `engine/tier16b_fine_structure/fine_structure.py` | 85 | `at_two = anomaly * ALPHA ** 4 * mu_over_m ** 3 * electron_rest_cm(RYDBERG_CONSTANT_M) / 16.0` | 16.0 has 3 significant digits: a figure, to be a dataset record with its source |
-| R1 | `engine/tier16b_fine_structure/fine_structure.py` | 86 | `return at_two * 8.0 / n ** 3` | returns arithmetic on a bare float |
-| R1 | `engine/tier16b_fine_structure/fine_structure.py` | 102 | `return cm * LIGHT_CM_PER_S * 1e-6` | returns arithmetic on a bare float |
+| R3 | `physics/quantum/fine_structure/constants.py` | 9 | `LIGHT_CM_PER_S = 2.99792458e10  # cm/s, exact (SI 2019)` | 2.99792458e10 has 9 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/quantum/fine_structure/constants.py` | 15 | `LEVEL_2P12_CM = 82258.9191133  # standard uncertainty 0.0000003 cm^-1` | 82258.9191133 has 12 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/quantum/fine_structure/constants.py` | 16 | `LEVEL_2P32_CM = 82259.2850014  # standard uncertainty 0.0000004 cm^-1` | 82259.2850014 has 12 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/quantum/fine_structure/constants.py` | 17 | `LEVEL_2S12_CM = 82258.9543992821  # standard uncertainty 0.0000000010 cm^-1` | 82258.9543992821 has 15 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/quantum/fine_structure/constants.py` | 22 | `LEVEL_3P12_CM = 97492.211200` | 97492.211200 has 11 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/quantum/fine_structure/constants.py` | 23 | `LEVEL_3P32_CM = 97492.319611` | 97492.319611 has 11 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/quantum/fine_structure/constants.py` | 29 | `NIST_SPLITTING_SIGMA_CM = 5e-7` | 5e-7 has 1 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/quantum/fine_structure/constants.py` | 33 | `ELECTRON_ANOMALY = 1.15965218128e-3` | 1.15965218128e-3 has 12 significant digits: a figure, to be a dataset record with its source |
+| R3 | `physics/quantum/fine_structure/constants.py` | 40 | `LAMB_SHIFT_MHZ = 1057.845` | 1057.845 has 7 significant digits: a figure, to be a dataset record with its source |
+| R4 | `physics/quantum/fine_structure/constants.py` | 43 | `# m_e / m_p, CODATA 2018 (A16b.1); the recoil scale of the splitting is (m_e / m_p)^2 alpha^4 m_e c^2 / h c.` | cites A16b.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R1 | `physics/quantum/fine_structure/dirac.py` | 31 | `return delta` | returns delta, a name bound to a bare float |
+| R1 | `physics/quantum/fine_structure/dirac.py` | 36 | `return 2.0 * rydberg_m / (ALPHA * ALPHA) * 0.01` | returns arithmetic on a bare float |
+| R1 | `physics/quantum/fine_structure/dirac.py` | 42 | `root = math.sqrt(delta * delta - alpha * alpha)` | math.sqrt returns a bare float |
+| R1 | `physics/quantum/fine_structure/dirac.py` | 44 | `s = math.sqrt(1.0 + x)` | math.sqrt returns a bare float |
+| R1 | `physics/quantum/fine_structure/dirac.py` | 45 | `return -mc2_cm * x / (s * (1.0 + s))` | returns arithmetic on a bare float |
+| R1 | `physics/quantum/fine_structure/dirac.py` | 51 | `return -mc2_cm * (alpha * alpha / (2.0 * n * n) + alpha ** 4 / (2.0 * n ** 3) * (1.0 / delta - 3.0 / (4.0 * n)))` | returns arithmetic on a bare float |
+| R3 | `physics/quantum/fine_structure/fine_structure.py` | 85 | `at_two = anomaly * ALPHA ** 4 * mu_over_m ** 3 * electron_rest_cm(RYDBERG_CONSTANT_M) / 16.0` | 16.0 has 3 significant digits: a figure, to be a dataset record with its source |
+| R1 | `physics/quantum/fine_structure/fine_structure.py` | 86 | `return at_two * 8.0 / n ** 3` | returns arithmetic on a bare float |
+| R1 | `physics/quantum/fine_structure/fine_structure.py` | 102 | `return cm * LIGHT_CM_PER_S * 1e-6` | returns arithmetic on a bare float |
 | R3 | `simulation/presets/tier16b_fine_structure.py` | 129 | `return measured("2S1/2 - 2P1/2, ASD levels", repr(hertz(cm)), repr(hertz(3.0e-7)), FREQUENCY, ASD,` | 3.0e-7 has 2 significant digits: a figure, to be a dataset record with its source |
 
 ## For the gate
@@ -57,7 +57,7 @@ Point 3 of item 110 asks three things of a tier whose code the gate reads. Each 
 
 Presets and explainers: `simulation/presets/tier16b_fine_structure.py` has three presets (HYDROGEN_FINE_STRUCTURE,
 HYDROGEN_RESIDUAL_BUDGET, LAMB_SHIFT_RESIDUAL). Their figures are the explainers' text, which states values from the
-engine's closed forms (`engine/tier16b_fine_structure/dirac.py`) with no estimate label and no uncertainty on the line:
+engine's closed forms (`physics/quantum/fine_structure/dirac.py`) with no estimate label and no uncertainty on the line:
 
 - `simulation/presets/explainers/HYDROGEN_FINE_STRUCTURE.md:11`: 0.3650421 cm⁻¹ and 10 943.688 MHz, the Dirac splitting
   with μ; a float closed form, its range not stated.
@@ -75,20 +75,20 @@ engine's closed forms (`engine/tier16b_fine_structure/dirac.py`) with no estimat
 In the lesson `docs/tier_notes/tier16b.md`: line 49, `10 943.32 MHz` (the leading term, a float); line 51, the exact
 Dirac value `10 943.69 MHz` and the relative difference 3.3 × 10⁻⁵ "of order α²", a float comparison; line 85, `7.512 MHz`.
 
-Engine: the float constants `engine/tier16b_fine_structure/constants.py:8` (`ALPHA = FINE_STRUCTURE`, a float; its
+Engine: the float constants `physics/quantum/fine_structure/constants.py:8` (`ALPHA = FINE_STRUCTURE`, a float; its
 CODATA 2018 value is in the comment) and `:9` (`LIGHT_CM_PER_S`, exact in SI) are read as floats by the closed forms.
 
 ### (b) Historical figures not in a dataset record
 
 These are measured or tabulated figures written in code or prose, with no dataset record in `simulation/datasets/`:
 
-- `engine/tier16b_fine_structure/constants.py:15` to `:23`: NIST ASD 5.12 level energies (`LEVEL_2P12_CM` 82258.9191133,
+- `physics/quantum/fine_structure/constants.py:15` to `:23`: NIST ASD 5.12 level energies (`LEVEL_2P12_CM` 82258.9191133,
   `LEVEL_2P32_CM`, `LEVEL_2S12_CM`, `LEVEL_3P12_CM`, `LEVEL_3P32_CM`) with their uncertainties in comments. The source is
   cited in the comment (Kramida et al., ASD 5.12, reference L15291). No record in `simulation/datasets/` holds them;
   `hydrogen_lines.py` holds Balmer's air wavelengths only.
-- `engine/tier16b_fine_structure/constants.py:40` to `:41`: `LAMB_SHIFT_MHZ = 1057.845` and `LAMB_SHIFT_SIGMA_MHZ = 0.009`,
+- `physics/quantum/fine_structure/constants.py:40` to `:41`: `LAMB_SHIFT_MHZ = 1057.845` and `LAMB_SHIFT_SIGMA_MHZ = 0.009`,
   Lundeen and Pipkin (1981) as CODATA quotes it, cited in the comment at lines 35 to 39. Not a dataset record.
-- `engine/tier16b_fine_structure/constants.py:33`: `ELECTRON_ANOMALY = 1.15965218128e-3`, CODATA 2018, "taken as measured
+- `physics/quantum/fine_structure/constants.py:33`: `ELECTRON_ANOMALY = 1.15965218128e-3`, CODATA 2018, "taken as measured
   here". Not a dataset record. Tier 17b reads the same quantity from `simulation/datasets/electron_anomaly.py` as
   0.00115965218059 (Fan et al. 2023): two editions of one measurement across tiers.
 - `simulation/presets/explainers/LAMB_SHIFT_RESIDUAL.md:43`: Lundeen and Pipkin's paper "was not read"; the value is taken
@@ -105,7 +105,7 @@ Checked, none failing: the MHz–cm⁻¹ conversion (`HYDROGEN_FINE_STRUCTURE.md
 scale (m/M)² α⁴ mc² (`HYDROGEN_RESIDUAL_BUDGET.md:15`, an energy); the splitting ratio (2/3)³ = 8/27
 (`HYDROGEN_FINE_STRUCTURE.md:50`, dimensionless).
 
-Engine: `engine/tier16b_fine_structure/constants.py:9`, `LIGHT_CM_PER_S = 2.99792458e10`, a float in cm/s, with its unit in
+Engine: `physics/quantum/fine_structure/constants.py:9`, `LIGHT_CM_PER_S = 2.99792458e10`, a float in cm/s, with its unit in
 the name and the comment. The closed forms mix cm⁻¹ and MHz; `docs/tier_notes/tier16b.md:3` states the convention (cm⁻¹
 for levels, SI for constants), and each conversion appears in prose at `HYDROGEN_FINE_STRUCTURE.md:11`, `:13` and `:17`.
 No mismatch found by a check of each line's units.

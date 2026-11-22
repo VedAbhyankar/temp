@@ -8,7 +8,7 @@ Scud's speed as Mach 5, about 3750 miles an hour; it does not say which speed th
 column assumed.
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND
+from mathematics.quantity import METRE, SECOND
 from simulation.data import Dataset, Source, stated
 
 GAO = Source(

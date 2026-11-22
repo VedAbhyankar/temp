@@ -40,7 +40,7 @@ def test_the_notes_have_their_sections_in_order():
 
 def test_every_section_the_code_points_to_is_a_heading_of_the_notes():
     pointed = set()
-    for module in [*(ROOT / "engine" / "tier7_collision").glob("*.py"),
+    for module in [*(ROOT / "physics" / "collision").glob("*.py"),
                    ROOT / "simulation" / "contacts.py"]:  # fmt: skip
         doc = " ".join(
             (ast.get_docstring(ast.parse(module.read_text(encoding="utf-8"))) or "").split()

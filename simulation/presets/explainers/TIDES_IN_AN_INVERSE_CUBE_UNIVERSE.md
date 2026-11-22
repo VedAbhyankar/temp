@@ -33,9 +33,9 @@ Bend the power to 4 in place of 3. The range is (5/2)(M / M_E) R⁶ / d⁵: `tid
 ### Build it yourself
 
 ```python
-from engine.tier1_vectors.vector import Vector2
-from engine.tier5_gravitation import tides
-from engine.tier5_gravitation.units import EARTH_GM, MOON_GM, SUN_GM
+from mathematics.vector import Vector2
+from physics.gravitation import tides
+from physics.gravitation.units import EARTH_GM, MOON_GM, SUN_GM
 
 scene.bend("A5.3", 3)
 moon_distance = decimal("384400000", METRE)

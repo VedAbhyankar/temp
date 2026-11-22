@@ -5,7 +5,7 @@ rate beside its first order, a GPS orbit beside its world line, and the GPS cloc
 
 Each drawing function returns one SVG element as text, for {{svg:ch25.NAME}}; the other functions
 return the numbers the text reads through {{eval}}. The clock rates are the engine's
-(engine/tier15a_clocks_in_gravity), the measured figures those of simulation/datasets
+(physics/relativity/general), the measured figures those of simulation/datasets
 (gravity_clocks.py, relativity.py), and Table I is Pound and Rebka's, as printed on page 340.
 """
 
@@ -27,7 +27,7 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -37,12 +37,12 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     sqrt,
 )
-from engine.tier1_vectors.vector import Vector2
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, SIDEREAL_RATES, SUN_GM
-from engine.tier15a_clocks_in_gravity import clocks, metric, schwarzschild
-from engine.tier15a_clocks_in_gravity.metric import C
-from engine.tier12_thermodynamics.units import DALTON, GAS_CONSTANT
-from engine.tier19_stars.units import SOLAR_RADIUS
+from mathematics.vector import Vector2
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, SIDEREAL_RATES, SUN_GM
+from physics.relativity.general import clocks, metric, schwarzschild
+from physics.relativity.general.metric import C
+from physics.thermodynamics.units import DALTON, GAS_CONSTANT
+from physics.stars.units import SOLAR_RADIUS
 from simulation.data import compare
 from simulation.datasets.gravity_clocks import GRAVITY_CLOCKS, TABLE_I_BOTTOM, TABLE_I_TOP
 from simulation.datasets.relativity import RELATIVITY

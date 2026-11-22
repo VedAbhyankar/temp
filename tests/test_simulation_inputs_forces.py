@@ -13,15 +13,10 @@ anything changes.
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE_PER_SECOND_SQUARED,
-    DimensionError,
-    decimal,
-)
-from engine.tier1_vectors.angles import degrees, polar, spherical
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND_SQUARED, DimensionError, decimal
+from mathematics.angles import degrees, polar, spherical
+from mathematics.vector import Vector
+from mathematics.units_dynamics import KILOGRAM, NEWTON
 from simulation import inputs, readings
 from simulation.scene import Scene
 

@@ -142,7 +142,7 @@ Every $b_n$ is at most the mean $M$ and every $a_n$ at least it, and the gap squ
 
 $$\frac{T}{T_0} = \frac{1}{M\bigl(1, \cos(\theta_0/2)\bigr)}$$
 
-exactly, with the bracket as its range (A9.23, engine/tier9_oscillation/elliptic.py).
+exactly, with the bracket as its range (A9.23, mathematics/elliptic_period.py).
 
 | $\theta_0$ | $T/T_0$ |
 | ---------- | ------- |
@@ -469,15 +469,15 @@ Tier 8's joints hold each length by correcting the velocities and moving the bod
 
 | Concept                                                               | Code                                                |
 | --------------------------------------------------------------------- | --------------------------------------------------- |
-| A spring, a dashpot, drag, a contact spring                           | engine/tier9_oscillation/spring.py                  |
-| The oscillator's closed forms, the slinky's collapse, the cubic clock | engine/tier9_oscillation/closed_form.py             |
-| The arithmetic-geometric mean and the exact period                    | engine/tier9_oscillation/elliptic.py                |
-| exp and log with ranges                                               | engine/tier9_oscillation/functions.py               |
-| Bodies stepped together on springs                                    | engine/tier9_oscillation/system.py, stepping.py     |
-| The proven bound for a linear oscillator                              | engine/tier9_oscillation/linear.py                  |
-| A chain's modes, dispersion and impedance                             | engine/tier9_oscillation/chain.py                   |
-| The string                                                            | engine/tier9_oscillation/string.py                  |
-| The rigid limit's bounds                                              | engine/tier9_oscillation/rigid_limit.py             |
+| A spring, a dashpot, drag, a contact spring                           | physics/oscillation/spring.py                  |
+| The oscillator's closed forms, the slinky's collapse, the cubic clock | physics/oscillation/closed_form.py             |
+| The arithmetic-geometric mean and the exact period                    | mathematics/elliptic_period.py                |
+| exp and log with ranges                                               | mathematics/functions.py               |
+| Bodies stepped together on springs                                    | physics/oscillation/system.py, stepping.py     |
+| The proven bound for a linear oscillator                              | physics/oscillation/linear.py                  |
+| A chain's modes, dispersion and impedance                             | physics/oscillation/chain.py                   |
+| The string                                                            | physics/oscillation/string.py                  |
+| The rigid limit's bounds                                              | physics/oscillation/rigid_limit.py             |
 | Springs in the Scene, chains, slinkies, strings, the bends            | simulation/oscillation.py, simulation/oscillator.py |
 | A body's material                                                     | simulation/rigidity.py                              |
 | The Springs page and the coils drawn                                  | viz/springs_panel.py, viz/spring_overlay.py         |
@@ -523,4 +523,4 @@ The Tacoma Narrows bridge's twist has a mode of 0.2 Hz. [Tacoma Narrows twists](
 - Tier 9 (2026-10-13, the rigour sweep S5 of `docs/rigor/elementary_functions_audit.md`, D5): A9.5, exp proves its spread without libm. `functions.exp` bounded the spread of $e^r$ over the range $\rho$ of $r$ with `math.expm1`, whose accuracy IEEE 754 leaves to the platform. Now $e^{m \pm \rho}$ lies within $e^m(e^\rho - 1)$ of $e^m$, $e^m$ is at most the upper end of the partial sum plus its tail, and the mean value theorem gives $e^\rho - 1 = \rho\,e^\xi \le \rho U$ for some $\xi$ in $[0, \rho]$, with $U \ge e^\rho$ from the module's own exp at the exact point $\rho$ (radius zero, so the recursion ends there). The roundings fall within the margin of $2^{-50}$ in `widened_by`. `tests/test_tier9_functions.py::test_exp_spread_uses_no_libm` refuses `math.expm1` and holds $e^{0.1}$ and $e^{0.5}$ to 60 decimal places of precision.
 - Tier 9 (2026-10-19, slice 26, the passage from discrete to continuous, `docs/plans/discrete_to_continuous.md`, section 3, item 2): A9.32, a chain of N masses as a string at long wavelengths. The chain's frequency 2 sqrt(K/m) sin(k a/2) falls short of the string's c k by (k a)^2/24 - (k a)^4/1920 + (k a)^6/322560 - ..., the first omitted term (k a)^4/1920 carried beside it, and the expansion refused at k a at or past pi, the zone edge (Brillouin, 1946, chapter 1; MIT 8.03 Fall 2004, Lectures 1 to 7). Velocity Verlet raises the chain's frequency by w (w dt)^2/24, which lowers the gap by that much: carried beside it. `chain.string_error` enforces the expansion. The failing test (`tests/test_tier9_continuum_chain.py`): a chain's gap to the string was not computed beside its run, so the passage had no criterion and no error. Added: A9.32, `chain.string_error`, the preset `CHAIN_BECOMES_STRING`, a saved run (0.27 s, 576 steps, `simulation/presets/saved/CHAIN_BECOMES_STRING.json`) so the sandbox does not wait. Its frequencies are read from the saved frames by the recurrence u(m+1) + u(m-1) = 2 cos(W D) u(m), exact for a pure mode at a uniform frame spacing D = 20 steps, with the bound sum_m |dW/du_m| r_m from each frame's own radius; no period is counted by hand. Read this way the run resolves the leading term to 0.03 to 7 per cent of itself at every N (the bound grows with N against the leading term, since the amplitude, a hundredth of a cell, falls as 1/N, and the leading term as 1/N²), and the first omitted term at N = 4 and for n = 2 and 3 at N = 8. An earlier reading from the watch's crossings, on a half-step window (0.24 ms), resolved only N = 4 and 8 and was replaced. Excluded: a finer step, which the frame reading does not need.
 
-The velocity-dependent forces and the springs' energy account, which the plan set as re-openings of Tiers 5 and 3, live in Tier 9's own world (engine/tier9_oscillation/stepping.py) and the Scene's ledger (A9.18): Tier 5's World and Tier 3's account are unchanged, and a body a spring holds leaves Tier 5's World (A9.17).
+The velocity-dependent forces and the springs' energy account, which the plan set as re-openings of Tiers 5 and 3, live in Tier 9's own world (physics/oscillation/stepping.py) and the Scene's ledger (A9.18): Tier 5's World and Tier 3's account are unchanged, and a body a spring holds leaves Tier 5's World (A9.17).

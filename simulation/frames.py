@@ -13,10 +13,10 @@ Derivation: docs/tier_notes/tier2.md, "A frame that accelerates"; docs/tier_note
 
 import bisect
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, Quantity
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics import frames as moving
-from engine.tier6_rotation import frames as turning
+from mathematics.quantity import METRE, SECOND, Quantity
+from mathematics.vector import Vector
+from physics.dynamics import frames as moving
+from physics.rotation import frames as turning
 
 
 class FrameError(ValueError):

@@ -3,7 +3,7 @@ torque on three shapes, Poinsot's curves on the sphere of angular momentum, and 
 in orbit that keeps its long axis toward the planet.
 
 Each function returns one SVG element as text, for {{svg:ch10.NAME}}. Every torque, moment
-of inertia and spin is the engine's (engine/tier6_rotation: closed_form, shapes, turning);
+of inertia and spin is the engine's (physics/rotation: closed_form, shapes, turning);
 the dumbbell in orbit is the engine's Tumbling run, its ranges the engine's. Poinsot's
 curves are a geometric construction: the intersection of the sphere of fixed angular
 momentum with the ellipsoid of fixed energy, drawn for the moments named in the caption.
@@ -26,14 +26,14 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
-from engine.tier1_vectors.angles import degrees
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier5_gravitation import gravity
-from engine.tier6_rotation import closed_form, shapes, turning
-from engine.tier6_rotation.body import RigidBody
-from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from mathematics.angles import degrees
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.gravitation import gravity
+from physics.rotation import closed_form, shapes, turning
+from physics.rotation.body import RigidBody
+from mathematics.units_rotation import NEWTON_METRE, RADIAN_PER_SECOND
 
 
 def _vector(x, y, unit):

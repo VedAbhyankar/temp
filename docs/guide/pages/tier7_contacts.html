@@ -28,17 +28,17 @@
 <section id="outline">
   <h2><span class="sec">§1</span>An outline, turned to the body's angle</h2>
   <p>Tier 6 gave a body a shape for its moment of inertia. Tier 7 needs where the shape lies. A box's outline is its four corners, counterclockwise, and the outward normal of each face, each turned by the body's angle θ: with <var>u</var> = (cos θ, sin θ) along the box's own x axis and <var>u</var>⊥ = (−sin θ, cos θ) along its y axis, a corner of a box <var>w</var> by <var>h</var> lies at <var>x</var> ± ½<var>w</var> <var>u</var> ± ½<var>h</var> <var>u</var>⊥ <a class="aid" href="correctness.html#assumption-A7.1">A7.1</a>:</p>
-  {{code:engine/tier7_collision/outline.py:outline}}
+  {{code:physics/collision/outline.py:outline}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from engine.tier0_kinematics_scalar.quantity import *
->>> from engine.tier1_vectors import angles
->>> from engine.tier1_vectors.vector import Vector2
->>> from engine.tier2_dynamics.units import KILOGRAM
->>> from engine.tier6_rotation import shapes
->>> from engine.tier6_rotation.body import RigidBody
->>> from engine.tier7_collision import narrow, outline, solver
->>> from engine.tier7_collision.impulse import impulse, inverse_effective_mass
->>> from engine.tier7_collision.static import StaticBody
+>>> from mathematics.quantity import *
+>>> from mathematics import angles
+>>> from mathematics.vector import Vector2
+>>> from mathematics.units_dynamics import KILOGRAM
+>>> from physics.rotation import shapes
+>>> from physics.rotation.body import RigidBody
+>>> from physics.collision import narrow, outline, solver
+>>> from physics.collision.impulse import impulse, inverse_effective_mass
+>>> from physics.collision.static import StaticBody
 >>> MS = METRE_PER_SECOND
 >>> def at(x, y): return Vector2(decimal(x, METRE), decimal(y, METRE))
 >>> box_shape = shapes.Box(decimal("0.4", METRE), decimal("0.2", METRE))
@@ -55,7 +55,7 @@
   <p class="formula"><var>s</var>(<var>n</var>) = min<sub><var>w</var></sub> <var>n</var> · (<var>w</var> − <var>v</var>),&emsp;&emsp;apart if some <var>s</var>(<var>n</var>) &gt; 0</p>
   <div class="chart" style="max-width: 44rem">{{svg:separating_axes}}</div>
   <p class="note">The same box 5 cm above the floor. On the floor's normal (0, 1) its shadow, from its lowest corner to its highest, and the floor's, up to y = 0, leave a gap of 50 mm: a line runs between the two shapes, and they are apart. One axis with a gap is enough; the test tries every face's normal until it finds one, and when none has a gap, the shapes touch.</p>
-  {{code:engine/tier7_collision/narrow.py:separations}}
+  {{code:physics/collision/narrow.py:separations}}
   <p>The box of the lede, its corner 0.149 mm into a floor 4 m wide whose top lies at y = 0, the moment the run finds it:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> floor = StaticBody(at("0", "-0.5"), shapes.Box(decimal("4", METRE), decimal("1", METRE)))
@@ -82,8 +82,8 @@
   <h2><span class="sec">§4</span>The impulse at a point</h2>
   <p>Each body's material at the point moves at <var>v</var> + ω <var>r</var>⊥, <var>r</var> the point's offset from its centre. The closing speed is the part of their difference along <var>n</var>, <var>u</var> = <var>n</var> · <var>v</var><sub>b</sub> + (<var>r</var><sub>b</sub> × <var>n</var>) ω<sub>b</sub> − <var>n</var> · <var>v</var><sub>a</sub> − (<var>r</var><sub>a</sub> × <var>n</var>) ω<sub>a</sub>. An impulse <var>j</var> <var>n</var> on b and −<var>j</var> <var>n</var> on a moves each centre by ±<var>j</var> <var>n</var> / <var>m</var> and turns each body by ±<var>j</var> (<var>r</var> × <var>n</var>) / <var>I</var>, and so changes <var>u</var> by <var>j</var> <var>K</var>. Restitution asks <var>u</var>′ = −<var>e</var> <var>u</var> <a class="aid" href="correctness.html#assumption-A7.5">A7.5</a> <a class="aid" href="correctness.html#assumption-A7.6">A7.6</a>:</p>
   <p class="formula"><var>K</var> = 1/<var>m</var><sub>a</sub> + 1/<var>m</var><sub>b</sub> + (<var>r</var><sub>a</sub> × <var>n</var>)² / <var>I</var><sub>a</sub> + (<var>r</var><sub>b</sub> × <var>n</var>)² / <var>I</var><sub>b</sub>,&emsp;&emsp;<var>j</var> = −(1 + <var>e</var>) <var>u</var> / <var>K</var></p>
-  {{code:engine/tier7_collision/impulse.py:inverse_effective_mass}}
-  {{code:engine/tier7_collision/impulse.py:impulse}}
+  {{code:physics/collision/impulse.py:inverse_effective_mass}}
+  {{code:physics/collision/impulse.py:impulse}}
   <div class="chart" style="max-width: 40rem">{{svg:corner_impulse}}</div>
   <p class="note">The push acts up through the corner. Its line passes 0.1232 m to the left of the centre: that distance, <var>r</var> × <var>n</var>, is the lever arm, and the push turns the box clockwise by <var>j</var> (<var>r</var> × <var>n</var>) / <var>I</var>. A push whose line passed through the centre would turn nothing.</p>
   <p>The floor is static, 1/<var>m</var> = 1/<var>I</var> = 0, and drops out of <var>K</var> <a class="aid" href="correctness.html#assumption-A7.8">A7.8</a>. The box's corner lies at <var>r</var> = (−0.123205, −0.186603) m and <var>n</var> = (0, 1), so <var>r</var> × <var>n</var> = −0.123205 m:</p>
@@ -118,7 +118,7 @@
   <p>A ball dropped from <var>h</var> meets a floor at <var>u</var> and leaves at <var>e</var> <var>u</var>. In a uniform field, ½ <var>u</var>² = <var>g</var> <var>h</var> and ½ (<var>e</var> <var>u</var>)² = <var>g</var> <var>h</var>′, so <var>h</var>′ = <var>e</var>² <var>h</var>. The Earth's pull is <var>G</var> <var>M</var> / <var>r</var>², from the potential −<var>G</var> <var>M</var> / <var>r</var>. Falling from <var>R</var> + <var>h</var> to <var>R</var> gives <var>u</var>² = 2 <var>G</var> <var>M</var> <var>h</var> / (<var>R</var> (<var>R</var> + <var>h</var>)), and rising at <var>e</var> <var>u</var> to <var>h</var>′ needs the same with <var>h</var>′, so</p>
   <p class="formula"><var>h</var>′ / (<var>R</var> + <var>h</var>′) = <var>e</var>² <var>h</var> / (<var>R</var> + <var>h</var>),&emsp;&emsp;<var>h</var>′ = <var>e</var>² <var>h</var> / (1 + (1 − <var>e</var>²) <var>h</var> / <var>R</var>)</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from engine.tier5_gravitation.units import EARTH_RADIUS
+>>> from physics.gravitation.units import EARTH_RADIUS
 >>> big_r = EARTH_RADIUS.value + 0.1
 >>> rise = 0.25 / (1 + 0.75 * 1.0 / big_r)
 >>> rise, 0.25 - rise

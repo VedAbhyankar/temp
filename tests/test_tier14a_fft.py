@@ -1,5 +1,5 @@
 """Tier 14a, M3: the radix-2 transform of discs against the direct sum, known answers with their
-ranges, and the floating-point FFT against its first-order bound (engine/tier14a_waves_of_matter/fft.py).
+ranges, and the floating-point FFT against its first-order bound (mathematics/fft.py).
 """
 
 import math
@@ -7,8 +7,8 @@ import random
 
 import pytest
 
-from engine.tier14a_waves_of_matter.complex_disc import ComplexDisc
-from engine.tier14a_waves_of_matter.fft import dft_direct, dft_norm, fft, fft_error_bound, fft_float
+from mathematics.complex_disc import ComplexDisc
+from mathematics.fft import dft_direct, dft_norm, fft, fft_error_bound, fft_float
 
 
 def _disc(v):

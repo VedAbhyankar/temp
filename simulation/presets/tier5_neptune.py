@@ -7,16 +7,9 @@ simulation/predictions.py, precomputed with their seeds (decision 6). Every long
 counted from the mean equinox of the date, as Le Verrier and Adams counted them.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector3
-from engine.tier5_gravitation.units import G
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.vector import Vector3
+from physics.gravitation.units import G
 from simulation import neptune, predictions
 from simulation.datasets import horizons
 from simulation.datasets.predictions import PREDICTIONS

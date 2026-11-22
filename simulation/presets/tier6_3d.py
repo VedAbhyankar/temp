@@ -10,19 +10,12 @@ constants.py; a chosen figure is labelled chosen where it is set.
 import functools
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    SECOND,
-    Quantity,
-    decimal,
-    sqrt,
-)
-from engine.tier1_vectors.vector import Vector3
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.units import G
-from engine.tier6_rotation.space import Ellipsoid, InertiaTensor, Quaternion
-from engine.tier6_rotation.units import KILOGRAM_METRE_SQUARED, RADIAN_PER_SECOND
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal, sqrt
+from mathematics.vector import Vector3
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation.units import G
+from physics.rotation.space import Ellipsoid, InertiaTensor, Quaternion
+from mathematics.units_rotation import KILOGRAM_METRE_SQUARED, RADIAN_PER_SECOND
 from simulation import bodies_in_space
 from simulation.bodies_in_space import Orbiter
 from simulation.datasets import find

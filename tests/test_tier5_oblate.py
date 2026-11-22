@@ -6,21 +6,15 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors import angles
-from engine.tier1_vectors.vector import Vector3, agrees
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation import calculus, oblate
-from engine.tier6_rotation import nodes
-from engine.tier5_gravitation.fields import PlanetField
-from engine.tier5_gravitation.units import EARTH_EQUATORIAL_RADIUS, EARTH_GM, EARTH_J2
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics import angles
+from mathematics.vector import Vector3, agrees
+from mathematics.units_dynamics import KILOGRAM
+from mathematics import calculus
+from physics.gravitation import oblate
+from physics.rotation import nodes
+from physics.gravitation.fields import PlanetField
+from physics.gravitation.units import EARTH_EQUATORIAL_RADIUS, EARTH_GM, EARTH_J2
 from simulation.scene import Scene
 
 DAY = 86400.0

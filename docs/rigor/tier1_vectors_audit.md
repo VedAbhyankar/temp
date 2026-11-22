@@ -1,7 +1,7 @@
 # Tier 1's mathematics: the rigour audit
 
 Written 2026-10-13 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 1), the step above the real
-line. It audits `engine/tier1_vectors/` on `main` at 30788ca4: `vector.py`, `metric.py`, `curvilinear.py`,
+line. It audits `physics/kinematics/` on `main` at 30788ca4: `vector.py`, `metric.py`, `curvilinear.py`,
 `handedness.py`, `helix.py`, `closed_form.py`, `particle.py` and `assumptions.py`. The elementary functions
 (`angles.py`, sin, cos, atan2, acos) belong to `wip/rigor-functions`, and `Quantity` itself to `wip/rigor-tier0`; this
 audit cites them where a vector operation leans on them and proposes no change to them.
@@ -119,11 +119,11 @@ Since F12b a range may be lopsided about its nominal value, and r is its larger 
 Tier 1 has vectors and two products; the theory's other linear objects are written as lists of lists or as floats in
 the tiers that met them:
 
-- `engine/tier10_analytical/linear.py`: `cholesky`, `solve`, `determinant`, `general_solve`, `inverse` over lists of
+- `mathematics/linear.py`: `cholesky`, `solve`, `determinant`, `general_solve`, `inverse` over lists of
   lists of quantities;
-- `engine/tier6_rotation/space.py`: `InertiaTensor` (a symmetric rank-2 tensor), `Quaternion`, and float twins
+- `physics/rotation/space.py`: `InertiaTensor` (a symmetric rank-2 tensor), `Quaternion`, and float twins
   `_floats`, `turn_floats`, `_quaternion_product` and `_rk4`, which carry bare floats;
-- `engine/tier8_constraints/lohner.py` and `engine/tier5_gravitation/sensitivity.py`: Jacobians and Lohner's
+- `mathematics/lohner.py` and `mathematics/sensitivity.py`: Jacobians and Lohner's
   matrices;
 - Tier 13b's boosts, acting on `FourVector`s.
 
@@ -152,7 +152,7 @@ and an Opus review of the proof. Sprints 1 to 4 touch `vector.py` and `metric.py
 
 ### Sprint 1: the square of a range, used by the length (D1, A1.3)
 
-The worker adds `_square(c)` to `engine/tier1_vectors/vector.py` and uses it in `magnitude` in place of
+The worker adds `_square(c)` to `mathematics/vector.py` and uses it in `magnitude` in place of
 `component * component`. With a = abs(c.value) and r = c.radius, both floats: H = Quantity(a, d) + Quantity(r, d)
 and its upper end hi = (H * H).upper; L = Quantity(a, d) − Quantity(r, d), and lo = (L * L).lower when L.lower > 0,
 else 0.0; the result is `between(Quantity(lo, d * d), Quantity(hi, d * d))` from Tier 0. The two Quantity objects
@@ -213,7 +213,7 @@ pass their tests.
 
 ### Sprint 8: Tier 1's registry complete (D4)
 
-The worker adds A1.14, A1.25, A1.26 and A1.27 to `engine/tier1_vectors/assumptions.py` with the statements of
+The worker adds A1.14, A1.25, A1.26 and A1.27 to `physics/assumptions/tier1.py` with the statements of
 `simulation/bends.py`, their enforcing lines and their tests; rewrites A1.2's statement as "the scene's number of
 axes, two or three in this universe, a space of four axes being A1.14 bent"; and rewrites A1.6's first sentence to
 name `Metric.direction` (Tier 5) as the normalisation. The test, in `tests/test_tier1_assumptions.py`: every `A1.n`
@@ -288,51 +288,51 @@ Counts: S 17, A 31, K 4 (`narrow.py:33`, `stepping.py:128`, `system.py:172`, `sc
 
 | file:line | class | what the call feeds |
 |---|---|---|
-| engine/tier7_collision/solver.py:211 | S | the velocity and spin packed as the solver's starting state |
-| engine/tier7_collision/solver.py:236 | A | the contact normal, a row direction |
-| engine/tier7_collision/solver.py:243 | A | a contact point taken as a place |
-| engine/tier7_collision/solver.py:245 | A | the lever arms r_a, r_b from the nominal places |
-| engine/tier7_collision/solver.py:377 | A | the angular impulse, body place × impulse |
-| engine/tier7_collision/narrow.py:33 | K | the gap's length, deciding the contact's distance |
-| engine/tier8_constraints/constraint.py:165 | S | the packed state of the constraint solve |
-| engine/tier8_constraints/constraint.py:215 | S | a velocity state updated by the impulse |
-| engine/tier8_constraints/joints.py:52 | A | the joint's place, ranged or not by a flag |
-| engine/tier8_constraints/joints.py:55 | A | the body's place and orientation for a joint row |
-| engine/tier8_constraints/joints.py:92 | A | a row's unit normal, (1/d) × gap |
-| engine/tier8_constraints/joints.py:224 | A | a unit leg direction u_1 |
-| engine/tier8_constraints/joints.py:225 | A | a unit leg direction u_2 |
-| engine/tier8_constraints/joints.py:255 | A | a unit normal n_1 from the leg's length |
-| engine/tier8_constraints/joints.py:256 | A | a unit normal n_2 from the leg's length |
-| engine/tier8_constraints/correction.py:80 | A | a row's unit normal |
-| engine/tier8_constraints/correction.py:94 | A | a row's direction dir_a |
-| engine/tier8_constraints/correction.py:95 | A | a row's direction dir_b |
-| engine/tier8_constraints/correction.py:129 | S | a body's place, the corrected state |
-| engine/tier8_constraints/correction.py:144 | S | the moved positions after a correction |
-| engine/tier8_constraints/contact.py:55 | A | the contact normal |
-| engine/tier8_constraints/contact.py:72 | A | the contact point |
-| engine/tier8_constraints/contact.py:158 | A | the lever arm p − x |
-| engine/tier12_thermodynamics/arithmetic.py:114 | O | the midpoint returned to the caller |
-| engine/tier5_gravitation/integrators.py:361 | S | the main run's places and velocities (the error estimate's nominal run) |
-| engine/tier5_gravitation/integrators.py:386 | A | the accelerations of the nominal places |
-| engine/tier5_gravitation/integrators.py:399 | S | the nominal run's starting state |
-| engine/tier5_gravitation/integrators.py:478 | S | the returned nominal state of a step |
-| engine/tier5_gravitation/integrators.py:488 | S | the main run's state after a step |
-| engine/tier9_oscillation/stepping.py:62 | S | the main run's positions and velocities |
-| engine/tier9_oscillation/stepping.py:111 | S | the main run after a step |
-| engine/tier9_oscillation/stepping.py:112 | S | the shadow run after a step |
-| engine/tier9_oscillation/stepping.py:128 | K | the meetings of the nominal positions, which decide a crossing |
-| engine/tier9_oscillation/system.py:172 | K | the sign of (there − here) · reference, a branch at A9.13 |
+| physics/collision/solver.py:211 | S | the velocity and spin packed as the solver's starting state |
+| physics/collision/solver.py:236 | A | the contact normal, a row direction |
+| physics/collision/solver.py:243 | A | a contact point taken as a place |
+| physics/collision/solver.py:245 | A | the lever arms r_a, r_b from the nominal places |
+| physics/collision/solver.py:377 | A | the angular impulse, body place × impulse |
+| physics/collision/narrow.py:33 | K | the gap's length, deciding the contact's distance |
+| physics/constraints/constraint.py:165 | S | the packed state of the constraint solve |
+| physics/constraints/constraint.py:215 | S | a velocity state updated by the impulse |
+| physics/constraints/joints.py:52 | A | the joint's place, ranged or not by a flag |
+| physics/constraints/joints.py:55 | A | the body's place and orientation for a joint row |
+| physics/constraints/joints.py:92 | A | a row's unit normal, (1/d) × gap |
+| physics/constraints/joints.py:224 | A | a unit leg direction u_1 |
+| physics/constraints/joints.py:225 | A | a unit leg direction u_2 |
+| physics/constraints/joints.py:255 | A | a unit normal n_1 from the leg's length |
+| physics/constraints/joints.py:256 | A | a unit normal n_2 from the leg's length |
+| physics/constraints/correction.py:80 | A | a row's unit normal |
+| physics/constraints/correction.py:94 | A | a row's direction dir_a |
+| physics/constraints/correction.py:95 | A | a row's direction dir_b |
+| physics/constraints/correction.py:129 | S | a body's place, the corrected state |
+| physics/constraints/correction.py:144 | S | the moved positions after a correction |
+| physics/constraints/contact.py:55 | A | the contact normal |
+| physics/constraints/contact.py:72 | A | the contact point |
+| physics/constraints/contact.py:158 | A | the lever arm p − x |
+| mathematics/arithmetic.py:114 | O | the midpoint returned to the caller |
+| physics/gravitation/laws.py:361 | S | the main run's places and velocities (the error estimate's nominal run) |
+| physics/gravitation/laws.py:386 | A | the accelerations of the nominal places |
+| physics/gravitation/laws.py:399 | S | the nominal run's starting state |
+| physics/gravitation/laws.py:478 | S | the returned nominal state of a step |
+| physics/gravitation/laws.py:488 | S | the main run's state after a step |
+| physics/oscillation/stepping.py:62 | S | the main run's positions and velocities |
+| physics/oscillation/stepping.py:111 | S | the main run after a step |
+| physics/oscillation/stepping.py:112 | S | the shadow run after a step |
+| physics/oscillation/stepping.py:128 | K | the meetings of the nominal positions, which decide a crossing |
+| physics/oscillation/system.py:172 | K | the sign of (there − here) · reference, a branch at A9.13 |
 | simulation/charges.py:319 | S | the places passed to the charges' step |
 | simulation/charges.py:320 | S | the velocities passed to the charges' step |
 | simulation/charges.py:458 | O | the table's values for the readings |
-| engine/tier6_rotation/turning.py:101 | S | the state tuple returned to the stepper |
+| physics/rotation/turning.py:101 | S | the state tuple returned to the stepper |
 | simulation/interactions.py:142 | A | the first body's place, for a distance and a force |
 | simulation/interactions.py:145 | A | the second body's place, for a distance and a force |
 | simulation/oscillation.py:204 | A | the relative start of a rope's end |
-| engine/tier6_rotation/space.py:220 | A | a quaternion's vector part |
+| physics/rotation/space.py:220 | A | a quaternion's vector part |
 | simulation/contacts.py:413 | A | the place of a body in a contact's inertia set-up |
 | simulation/constraints.py:165 | A | the lever from a body to a place |
-| engine/tier4_momentum/collisions.py:89 | A | the collision's centre |
+| physics/momentum/collisions.py:89 | A | the collision's centre |
 | simulation/oscillator.py:195 | O | the place and speed read out |
 | simulation/scene.py:380 | K | the gap between two particles (a contact test) |
 | simulation/scene.py:2089 | O | the snapshot's positions |
@@ -360,7 +360,7 @@ refusal hygiene (D4, D5). D7 crosses every integrator and wants the coordinator'
 
 The window's pass over Tier 1 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
 2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
-It read `engine/tier1_vectors/` (eleven modules), `simulation/presets/tier1.py`, `tier1_curvilinear.py`,
+It read `physics/kinematics/` (eleven modules), `simulation/presets/tier1.py`, `tier1_curvilinear.py`,
 `tier1_handedness.py` and `tier1_thought.py` (34 presets), `docs/tier_notes/tier1.md`, the guide pages
 `tier1_curvature.html` and `tier1_sines_and_metrics.html`, `docs/plans/historical_presets.md` (rows 60 to 69) and this
 audit, on `main` at 4ec57e21. Checks run: `tools/run_preset.py MOON_CENTRIPETAL` (the explainer's 2.72333 mm/s² and
@@ -433,7 +433,7 @@ relative to the mast holds 0 m. The review checks `historical_presets.md:64` is 
 
 ### Sprint P6: Galilean addition's model error (A1.13; item 72)
 
-The worker adds `galilean_model_error(u, v, c)` to `engine/tier1_vectors/` (c passed in, exact by definition, from
+The worker adds `galilean_model_error(u, v, c)` to `physics/kinematics/` (c passed in, exact by definition, from
 the SI record): the first omitted term of Einstein's addition, |u||v|/c² of the sum, refused only at |u| or |v| ≥ c,
 the check citing A1.13. `Scene` reads it wherever a frame's velocity adds (`RAIN_AND_CAR`, `CATCH_ON_A_TRAIN`,
 `FIRED_BACKWARDS_FROM_A_TRAIN`, `ONE_BALL_TWO_TRAINS`), and the run prints it labelled. The test: the train's throw
@@ -451,7 +451,7 @@ the derivation and that the kicks are written as vector operations.
 
 ### Sprint P8: the basis vectors (vector notation; a logged re-opening of Tier 1)
 
-The worker adds `X_HAT`, `Y_HAT` and `Z_HAT` to `engine/tier1_vectors/vector.py` for two and three axes (one
+The worker adds `X_HAT`, `Y_HAT` and `Z_HAT` to `mathematics/vector.py` for two and three axes (one
 function `basis(axis, axes)` with the constants as its values), moves `curvilinear.UP` onto `Y_HAT`, and logs the
 re-opening in `tier1.md`. The test: `decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT` equals the component-built
 vector; `tests/test_architecture.py` passes. The review checks the names follow `docs/guides/project-style.md`, Code.

@@ -11,7 +11,7 @@ import math
 
 import pytest
 
-from engine.tier14e_nuclei.alpha import (
+from physics.quantum.nuclei.alpha import (
     closed_form_gamow_integral,
     fit_r0,
     geiger_nuttall_fit,

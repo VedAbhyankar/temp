@@ -11,7 +11,7 @@ model of space-like separated sites with p = 0.039.
 
 The figure is copied as printed. The paper's +- is read as one standard uncertainty, the
 convention every measured figure here takes (docs/guides/data.md). The quantum value 2 root 2 and the
-local bound 2 are predictions. They enter the comparison through engine/tier14c_spin, and
+local bound 2 are predictions. They enter the comparison through physics/quantum/spin, and
 are held outside this record.
 
 Aspect, Grangier and Roger, Phys. Rev. Lett. 49, 91 (1982) (DOI 10.1103/PhysRevLett.49.91) is not
@@ -20,7 +20,7 @@ figure is unverified and is not used. The Stern-Gerlach experiment is not here e
 for it was opened for this record.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS
+from mathematics.quantity import DIMENSIONLESS
 from simulation.data import Dataset, Source, measured
 
 HENSEN = Source(
@@ -45,7 +45,7 @@ BELL_TESTS = Dataset(
             DIMENSIONLESS,
             HENSEN,
             note="A measurement from 245 trials; the local bound 2 and the quantum value 2 root 2 "
-            "are predictions, and are compared in engine/tier14c_spin.",
+            "are predictions, and are compared in physics/quantum/spin.",
         ),
     ],
     note="One figure, from one experiment, with the paper's own uncertainty.",

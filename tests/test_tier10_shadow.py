@@ -12,8 +12,8 @@ import math
 
 import pytest
 
-from engine.tier10_analytical import bands, catalog, integrators
-from engine.tier10_analytical.coordinates import PhaseState
+from physics.analytical import bands, catalog, integrators
+from physics.analytical.coordinates import PhaseState
 
 
 def _worst(dt, span=20.0):

@@ -3,7 +3,7 @@ the contact manifold of a box lying flat, the blow of a puck on a rod at every o
 sequential impulses converging on a stack of three boxes.
 
 Each function returns one SVG element as text, for {{svg:ch11.NAME}}. Every separation,
-contact point, impulse and residual is the engine's (engine/tier7_collision: outline,
+contact point, impulse and residual is the engine's (physics/collision: outline,
 narrow, impulse, solver), worked as the book is built.
 """
 
@@ -23,7 +23,7 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -32,14 +32,14 @@ from engine.tier0_kinematics_scalar.quantity import (
     Quantity,
     decimal,
 )
-from engine.tier1_vectors.angles import degrees
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier6_rotation import shapes
-from engine.tier6_rotation.body import RigidBody
-from engine.tier6_rotation.units import RADIAN_PER_SECOND, RADIAN_PER_SECOND_SQUARED
-from engine.tier7_collision import impulse, narrow, outline, solver
-from engine.tier7_collision.static import StaticBody
+from mathematics.angles import degrees
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.rotation import shapes
+from physics.rotation.body import RigidBody
+from mathematics.units_rotation import RADIAN_PER_SECOND, RADIAN_PER_SECOND_SQUARED
+from physics.collision import impulse, narrow, outline, solver
+from physics.collision.static import StaticBody
 
 
 def _v2(x, y, unit):

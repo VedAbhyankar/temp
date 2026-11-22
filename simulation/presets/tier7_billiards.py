@@ -9,18 +9,11 @@ Derivation: docs/tier_notes/tier8.md, "A cue ball slides, then rolls"; docs/tier
 "The break".
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    decimal,
-    sqrt,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier6_rotation import shapes
-from engine.tier6_rotation.units import RADIAN_PER_SECOND
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal, sqrt
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.rotation import shapes
+from mathematics.units_rotation import RADIAN_PER_SECOND
 from simulation.presets.preset import Preset
 
 RADIUS = decimal("0.028575", METRE)  # 2 1/4 inches, a pool ball's diameter, halved

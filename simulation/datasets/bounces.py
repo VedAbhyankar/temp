@@ -15,7 +15,7 @@ reading it so here (A0.40). The paper names no mass or size for either ball: the
 bound them are in BALL_LIMITS. Figures are copied as printed.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, decimal
+from mathematics.quantity import DIMENSIONLESS, METRE, decimal
 from simulation.data import Dataset, Source, measured
 
 ALLEN_2024 = Source(

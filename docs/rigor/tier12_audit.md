@@ -1,7 +1,7 @@
 # Tier 12's thermodynamics: the rigour audit
 
 Written 2026-10-15 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 2, and section 7's row for
-Tier 12). It audits `engine/tier12_thermodynamics/` on `main` at 6fef1932, and the simulation code that enforces its
+Tier 12). It audits `physics/thermodynamics/` on `main` at 6fef1932, and the simulation code that enforces its
 assumptions. The tier is the largest of the sweep (4777 lines, 351 tool findings), so the audit follows the brief's
 order: the core is audited in full (`gas.py` with `meeting.py`, `arithmetic.py` and the cells' margin;
 `distributions.py`; `equations_of_state.py`; `kinetic.py`; `fluctuations.py`; `brownian.py`; `einstein.py`;
@@ -98,7 +98,7 @@ is broken), gap (the result holds and is wider than it need be, or a piece the t
 | D13 | ising.py:90-103 | the acceptance table rounded, "the chain samples a temperature within 1e-15 of its own share of t" (A12.64) | defect | rounded acceptances need not satisfy Kolmogorov's cycle condition, so the chain's stationary law is not Boltzmann's at any one t; its distance from Boltzmann's is the perturbation of the transition matrix (a few units in the last place, plus the 2⁻⁵³ quantization of the uniform) times the chain's mixing time (Mitrophanov, J. Appl. Prob. 42, 1003, 2005), not 1e-15 |
 | D14 | montecarlo.py:18-40, 95-112; statistics.py:22-53, 150-160; einstein.py:22-62; transport.py:94 | the statistics as one named family (rule 4; `operators_inventory.md` rows 214-236) | defect | two `Estimate` classes, three means, three least-squares lines, two jackknives; `einstein.relation` returns tuples where estimates belong; no estimate states the error of its error (Sokal's var τ ≈ 2(2W + 1)τ²/n; the blocking plateau read as the largest level, whose own error at 8 blocks is near 27 %); the verdict thresholds are `math.erfc` floats |
 | D15 | einstein.py:31-36 | a sample's time in a window | defect | `start - 1e-15 <= t <= end + 1e-15` in seconds: an absolute tolerance with no derivation and no scale |
-| D16 | 93 raises listed in section 5 | each refusal names its assumption and goes through one named check (items 81, 88) | defect | 93 of the 131 raises in `engine/tier12_thermodynamics` and the thirteen simulation modules name no id in their message; none goes through `enforce`; Tier 0's IndeterminateError escapes without an A12 id (D12) |
+| D16 | 93 raises listed in section 5 | each refusal names its assumption and goes through one named check (items 81, 88) | defect | 93 of the 131 raises in `physics/thermodynamics` and the thirteen simulation modules name no id in their message; none goes through `enforce`; Tier 0's IndeterminateError escapes without an A12 id (D12) |
 | D17 | assumptions.py:22-205; statistical_assumptions.py; simulation/gas_assumptions.py:51 | the registry says where each assumption is checked, or why it cannot be | defect | A12.1, A12.4, A12.5, A12.6, A12.7, A12.9, A12.11, A12.18, A12.19, A12.31, A12.32 and A12.34 name no raising line and say no check is possible: A12.1, A12.6 and A12.7 are definitions of readings, A12.4 and A12.5 are enforced by the loss of proof (D5), A12.18's raise lacks its id (gas.py:536), A12.19's model errors are D8. A12.40 and A12.98 are registered and cited nowhere |
 | D18 | simulation/datasets/thermal.py:16-26; simulation/datasets/brownian.py:155-166; units.py:25; moving_wall.py:27 | measured figures with source and uncertainty (rule 3) | defect | Boyle's rows were "matched through a web search of that page"; "the page itself could not be fetched": the source was not read. Perrin's series VII's σ omits the grain radius's error (as its note states), so a verdict against today's N_A in σ overstates the tension. The dalton is CODATA 2018's in code; CODATA 2022 gives 1.66053906892(52) × 10⁻²⁷ kg. The freezing packings 0.69 and 0.49 are figures in code with no source or uncertainty |
 | D19 | counting.py:55-58, 118-126, 159-162 | kT/ε of a solid, Kac's mean recurrence, the urns' relaxation, Kac's prediction | defect | float logs and powers where exact rationals or ranges exist; `2**count / math.comb(...)` overflows above N = 1023 |
@@ -113,7 +113,7 @@ is broken), gap (the result holds and is wider than it need be, or a piece the t
 
 ### The tool's 351 findings
 
-`docs/RIGOR_AUDIT.md` lists 351 findings for `engine/tier12_thermodynamics`. Ruled: 177 defects, 18 gaps, 94 false
+`docs/RIGOR_AUDIT.md` lists 351 findings for `physics/thermodynamics`. Ruled: 177 defects, 18 gaps, 94 false
 positives, and 62 left for the module audits of section 6 (in modules this audit did not read line by line).
 
 R1, bare floats (176): 82 defects, 16 gaps, 31 false positives, 47 unruled.
@@ -422,7 +422,7 @@ shape `INPUT`; Wolff in zero field, the opening narrower than the free path, a p
 Each of A12.1, A12.4, A12.5, A12.6, A12.7, A12.9, A12.11, A12.18, A12.19, A12.31, A12.32 and A12.34 names its raising
 line or states that no check is possible and why (a definition of a reading; a policy enforced by the loss of proof);
 A12.40 and A12.98 are cited at their enforcing lines or removed. Test: `tests/test_tier12_assumptions.py` finds every
-registered A12 id cited in `engine/tier12_thermodynamics` or the Tier 12 simulation, and every cited one registered.
+registered A12 id cited in `physics/thermodynamics` or the Tier 12 simulation, and every cited one registered.
 
 ### Sprint 21: the data (D18, rule 3)
 

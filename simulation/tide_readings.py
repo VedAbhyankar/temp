@@ -1,12 +1,12 @@
 """What a scene's Earth reads of the tides now: each source's equilibrium range, and the two
 sources' together, from the bodies' places (A5.41, A5.42).
 
-The readings call engine.tier5_gravitation.tides and compute nothing of their own.
+The readings call physics.gravitation.tides and compute nothing of their own.
 Derivation: docs/tier_notes/tier5.md, "The tides".
 """
 
-from engine.tier5_gravitation import tides
-from engine.tier5_gravitation.units import G, EARTH_RADIUS
+from physics.gravitation import tides
+from physics.gravitation.units import G, EARTH_RADIUS
 
 PLANET = "Earth"
 SOURCES = ("Moon", "Sun")

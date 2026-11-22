@@ -5,16 +5,10 @@ foot; in the shore's it lands ahead, and its horizontal range relative to the ma
 no figures for the mast, the ship's speed or the stone's height: the 5 m/s and the 20 m are chosen, and the explainer states them as chosen (historical_presets.md:64). The fall is under the Earth's real pull (scene.set_planet).
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    METRE_PER_SECOND_SQUARED,
-    SECOND,
-    decimal,
-)
-from engine.tier1_vectors import curvilinear
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
+from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
+from physics.kinematics import curvilinear
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
 from simulation.presets.preset import Preset
 
 SHIP_SPEED = decimal("5", METRE_PER_SECOND)  # chosen: the ship's steady speed

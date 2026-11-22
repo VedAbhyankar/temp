@@ -4,10 +4,10 @@ and run again bit for bit after a reset."""
 
 from registry_checks import missing_tests, uncited_enforcers
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, decimal
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier12_thermodynamics.units import KELVIN
+from mathematics.quantity import METRE, SECOND, decimal
+from mathematics.vector import Vector
+from mathematics.units_dynamics import KILOGRAM
+from physics.thermodynamics.units import KELVIN
 from simulation import gas_readings
 from simulation.gas_assumptions import TIER12_GAS_ASSUMPTIONS
 from simulation.scene import Scene

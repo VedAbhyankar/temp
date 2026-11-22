@@ -8,14 +8,7 @@ Henry printed patterns with no figure; the lesson tells them as history. Convent
 docs/guides/data.md.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Dimension,
-    decimal,
-)
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Dimension, decimal
 from simulation.data import Dataset, Measurement, Source, stated
 
 KILOGRAM = Dimension(mass=1)

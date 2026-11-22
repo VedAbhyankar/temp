@@ -7,17 +7,17 @@ of theirs is held. BARIUM_LANTHANUM_TRANSIENT is the pair barium-140 and lanthan
 daughter's activity settles at 1.152 times the parent's. URANIUM_238_EARLY_CHAIN is the head of the uranium series: its
 thorium-234 is in secular equilibrium with uranium-238 after some months.
 
-The readings are computed by engine/tier14e_nuclei/chains.py from the NUBASE 2020 half-lives of
+The readings are computed by physics/quantum/nuclei/chains.py from the NUBASE 2020 half-lives of
 simulation/datasets/decay_chains.py. Each range is first order: the extremes over the members' half-lives moved one at
 a time by their printed standard uncertainty (A14e.4 and A14e.5).
 """
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier14e_nuclei import chains
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.quantum.nuclei import chains
 from simulation.datasets.decay_chains import half_life_s, half_life_sigma_s
 from simulation.presets.preset import Preset
 

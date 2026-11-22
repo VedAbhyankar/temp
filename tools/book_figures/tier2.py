@@ -5,12 +5,7 @@ measurements of the FALLING dataset beside the engine's prediction.
 Derivations: docs/tier_notes/tier2.md.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-)
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity
 
 from book_figures._draw import (
     SERIES,

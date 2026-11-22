@@ -26,15 +26,8 @@ it measures what the planets' pulls on one another do to the mean elements, and 
 Newton's two-body law, only the laws beside it. Conventions: docs/guides/data.md.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    SECOND,
-    Dimension,
-    decimal,
-    sqrt,
-)
-from engine.tier1_vectors.angles import PI
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Dimension, decimal, sqrt
+from mathematics.angles import PI
 from simulation.data import Dataset, Source, scatter_estimated
 
 DAY = decimal("86400", SECOND)

@@ -31,8 +31,8 @@ A grid at one spread per place loses both its mass and its peak. The loss is not
 ### Build it yourself
 
 ```python
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, decimal
-from engine.tier13a_continuum import diffusion
+from mathematics.quantity import METRE, SECOND, decimal
+from physics.continuum import diffusion
 from simulation.presets.tier13a_diffusion import drop, GRID_STEP, INTERVAL
 from simulation.grid_field import SQUARE_METRE_PER_SECOND
 

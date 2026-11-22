@@ -14,11 +14,11 @@ has the proximity-force force, with the model error of order d / R.
 The modules are imported inside each test, so each test fails on its own until its code exists.
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, Quantity
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier9_oscillation.units import LIGHT
-from engine.tier17a_fields.units import HBAR
-from engine.tier17a_fields import casimir
+from mathematics.quantity import METRE, Quantity
+from mathematics.units_dynamics import KILOGRAM
+from mathematics.units_oscillation import LIGHT
+from physics.fields.units import HBAR
+from physics.fields import casimir
 
 import math
 
@@ -31,7 +31,7 @@ def _mass_for(length):
 
 
 def test_a_massive_field_with_dirichlet_ends_approaches_the_17a_casimir_energy_as_m_L_goes_to_zero():
-    from engine.tier17a_fields import massive
+    from physics.fields import massive
 
     length = Quantity(1.0, METRE)
     mass = _mass_for(length)
@@ -42,7 +42,7 @@ def test_a_massive_field_with_dirichlet_ends_approaches_the_17a_casimir_energy_a
 
 
 def test_a_massive_field_with_periodic_ends_approaches_minus_pi_hbar_c_over_6_L_as_m_L_goes_to_zero():
-    from engine.tier17a_fields import massive
+    from physics.fields import massive
 
     length = Quantity(1.0, METRE)
     mass = _mass_for(length)
@@ -53,7 +53,7 @@ def test_a_massive_field_with_periodic_ends_approaches_minus_pi_hbar_c_over_6_L_
 
 
 def test_the_proximity_force_approximation_gives_lamoreaux_s_sphere_force_with_its_order_of_error():
-    from engine.tier17a_fields import sphere_plate
+    from physics.fields import sphere_plate
 
     radius = Quantity(0.113, METRE)
     distance = Quantity(0.6e-6, METRE)

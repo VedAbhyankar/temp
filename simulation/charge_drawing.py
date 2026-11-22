@@ -13,9 +13,9 @@ import math
 import time
 from itertools import zip_longest
 
-from engine.tier0_kinematics_scalar.quantity import Quantity
-from engine.tier1_vectors.vector import Vector
-from engine.tier11a_charge import electrostatics, magnetic
+from mathematics.quantity import Quantity
+from mathematics.vector import Vector
+from physics.electromagnetism.charge import electrostatics, magnetic
 from simulation import charge_readings
 from simulation.charges import Monopole
 

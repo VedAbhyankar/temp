@@ -1,7 +1,7 @@
 # Tier 14e's nuclei: the rigour audit
 
 Written 2026-10-15 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 2, and section 7's row for
-Tiers 14a to 14e). It audits the open branch `wip/tier14e` at 22fb9021: `engine/tier14e_nuclei/` (`binding.py`,
+Tiers 14a to 14e). It audits the open branch `wip/tier14e` at 22fb9021: `physics/quantum/nuclei/` (`binding.py`,
 `semf.py`, `alpha.py`, `assumptions.py`), its two dataset records (`simulation/datasets/nuclei.py`,
 `simulation/datasets/alpha_decay.py`, with the AME 2020 and NUBASE 2020 tables saved whole under `files/`), its presets
 and explainers (`simulation/presets/tier14e.py`, `BINDING_ENERGY_CURVE.md`, `ALPHA_DECAY_GAMOW.md`), its tests and

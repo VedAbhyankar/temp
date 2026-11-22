@@ -24,10 +24,10 @@ def test_the_doors_shut_together_in_the_barn_and_fifty_eight_ns_apart_on_the_pol
 
 
 def test_a_rigid_pole_is_refused_and_its_rear_cannot_learn_of_the_stop_before_light_could_tell_it():
-    from engine.tier0_kinematics_scalar.quantity import METRE, decimal
-    from engine.tier1_vectors.vector import Vector2
-    from engine.tier2_dynamics.units import KILOGRAM
-    from engine.tier6_rotation.shapes import Box
+    from mathematics.quantity import METRE, decimal
+    from mathematics.vector import Vector2
+    from mathematics.units_dynamics import KILOGRAM
+    from physics.rotation.shapes import Box
     from simulation.relativity import RelativityError
 
     scene = presets.load(presets.find_preset("BARN_AND_POLE"))

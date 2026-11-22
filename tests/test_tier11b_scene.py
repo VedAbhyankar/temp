@@ -1,7 +1,7 @@
 """Tier 11b in the Scene: rings, coils, magnets on bodies, brakes, the ledger and the what ifs
 (docs/plans/tier11b.md, commit 13)."""
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -9,9 +9,9 @@ from engine.tier0_kinematics_scalar.quantity import (
     agrees,
     decimal,
 )
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier11a_charge.units import (
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.electromagnetism.charge.units import (
     AMPERE_METRE_SQUARED,
     COULOMB,
     FARAD,
@@ -20,7 +20,7 @@ from engine.tier11a_charge.units import (
     TESLA,
     VOLT,
 )
-from engine.tier11b_induction.motional import BarOnRails
+from physics.electromagnetism.induction.motional import BarOnRails
 from simulation.scene import Scene
 
 

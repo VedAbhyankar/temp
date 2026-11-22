@@ -85,7 +85,7 @@ with $\delta = +a_P$/$\sqrt{A}$ for even Z and even N, −$a_P$/$\sqrt{A}$ for o
 ### The fit
 
 The formula is linear in its five coefficients, so least squares reduces to the normal equations,
-solved in pure Python by Gauss elimination with partial pivoting (`engine/tier14e_nuclei/semf.py`).
+solved in pure Python by Gauss elimination with partial pivoting (`physics/quantum/nuclei/semf.py`).
 The fit is unweighted: the residuals are of order a megaelectronvolt, far above every measured
 uncertainty, so weights would favour only the most precise nuclides. The rows are the 2484
 measured nuclides of AME 2020 with $A \ge 16$; extrapolated rows, marked '#', are left out, since a
@@ -284,7 +284,7 @@ N_k(t) = N_0(0) (∏_{i<k} λ_i) Σ_{i≤k} e^(−λ_i t) / ∏_{j≤k, j≠i} (
 
 with the daughters at zero at t = 0. The trigger is radon-222: absent at the start, it grows in as radium-226 decays,
 and in secular equilibrium holds radium's activity. One half-life cannot say that. The solver is
-`engine/tier14e_nuclei/chains.py`; its checks are A14e.4 (a linear chain with distinct constants, refused by name
+`physics/quantum/nuclei/chains.py`; its checks are A14e.4 (a linear chain with distinct constants, refused by name
 when two constants are equal, and transient equilibrium only with the daughter's constant the larger) and A14e.5 (the
 rounding of the sum, estimated as the magnitudes of its terms times 2⁻⁵³). The solution agrees with a fourth-order
 Runge–Kutta integration of the radon chain over 40 days (5 s steps) to 1.8 × 10⁻¹³ relative, in every member.

@@ -2,7 +2,7 @@
 
 Base case (model "ghz"): each triple is measured in one of the four settings XXX, XYY, YXY and YYX, a quarter each,
 each spin along the Pauli letter of its place. The three outcomes are drawn by the Born rule of the GHZ state
-(engine/tier14c_spin/ghz.py, measure_triple), and their product is the run's value of that setting's observable.
+(physics/quantum/spin/ghz.py, measure_triple), and their product is the run's value of that setting's observable.
 
 Breakdown (model "local"): each triple carries one of the 64 local assignments of +1 and -1 to the six predetermined
 values, drawn uniformly (A14c.4); the product for the setting it takes is read from that assignment, and the run tallies
@@ -18,7 +18,7 @@ fractions. Each reading is a labelled statistical estimate computed in floats (E
 import math
 import random
 
-from engine.tier14c_spin.ghz import (
+from physics.quantum.spin.ghz import (
     SETTINGS,
     assignments,
     local_values,

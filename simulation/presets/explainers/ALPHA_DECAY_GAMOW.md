@@ -33,7 +33,7 @@ Load [Binding energy per nucleon](preset:BINDING_ENERGY_CURVE): the same atomic 
 ### Build it yourself
 
 ```python
-from engine.tier14e_nuclei.alpha import fit_r0, half_life_model, q_value_mev
+from physics.quantum.nuclei.alpha import fit_r0, half_life_model, q_value_mev
 from simulation.datasets.alpha_decay import EMITTERS
 from simulation.datasets.nuclei import mass_excess_table
 

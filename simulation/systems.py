@@ -11,7 +11,7 @@ The calls a preset and the sandbox make are the Scene's methods below; the Scene
 them (simulation.scene.Scene).
 """
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, require
+from mathematics.quantity import SECOND, require
 
 
 class SystemsMixin:

@@ -14,8 +14,8 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar import Particle1D
-from engine.tier0_kinematics_scalar.quantity import (
+from physics.kinematics.line_particle import Particle1D
+from mathematics.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,

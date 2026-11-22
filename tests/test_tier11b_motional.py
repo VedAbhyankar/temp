@@ -1,21 +1,15 @@
 """Tier 11b's motional EMF: a bar on rails, Faraday's disc, the spinning ring, the disc as a
 motor, the Hall effect (docs/plans/tier11b.md, commit 8)."""
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    agrees,
-)
-from engine.tier1_vectors.angles import PI
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier3_energy.units import JOULE
-from engine.tier6_rotation.units import RADIAN_PER_SECOND
-from engine.tier11a_charge.units import AMPERE, ELEMENTARY_CHARGE, OHM, TESLA, VOLT
-from engine.tier11b_induction import motional
-from engine.tier11b_induction.ring import Ring
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, agrees
+from mathematics.angles import PI
+from mathematics.vector import Vector
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.units_energy import JOULE
+from mathematics.units_rotation import RADIAN_PER_SECOND
+from physics.electromagnetism.charge.units import AMPERE, ELEMENTARY_CHARGE, OHM, TESLA, VOLT
+from physics.electromagnetism.induction import motional
+from physics.electromagnetism.induction.ring import Ring
 
 
 def m(value):

@@ -28,13 +28,14 @@
 <section id="interval">
   <h2><span class="sec">§1</span>The interval, a Minkowski product</h2>
   <p>An event is a time and a place, written as the 4-vector (<var>c t</var>, <var>x</var>), every component in metres. Two frames disagree on the time between two events and on the distance between them. They agree on one combination, the interval <var>s</var>² = −(<var>c</var> Δ<var>t</var>)² + |Δ<var>x</var>|², the Minkowski product of the separation with itself <a class="aid" href="correctness.html#assumption-A13.2">A13.2</a>:</p>
-  {{code:engine/tier13b_relativity/spacetime.py:minkowski}}
+  {{code:mathematics/spacetime.py:minkowski}}
   <p>A flash leaves the origin and arrives 1 μs later, 299.792458 m along x. In the lab the interval is zero. A frame moving at 0.6 c sees the arrival at a different time and place; the interval is again zero, while the Euclidean length of the separation, which the engine refuses, changes from frame to frame.</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from engine.tier0_kinematics_scalar.quantity import *
->>> from engine.tier1_vectors.vector import Vector2
->>> from engine.tier2_dynamics.units import KILOGRAM
->>> from engine.tier13b_relativity import closed_form, collisions, dynamics, limits, lorentz, spacetime
+>>> from mathematics.quantity import *
+>>> from mathematics.vector import Vector2
+>>> from mathematics.units_dynamics import KILOGRAM
+>>> from physics.relativity.special import closed_form, collisions, dynamics, limits, lorentz
+>>> from mathematics import spacetime
 >>> C = spacetime.C
 >>> MS = METRE_PER_SECOND
 >>> def along(f): return Vector2(decimal(f, DIMENSIONLESS) * C, 0.0 * MS)
@@ -51,7 +52,7 @@
   <h2><span class="sec">§2</span>The boost, with no unit vector</h2>
   <p>The usual form of Lorentz's transformation splits a vector into its parts along and across the frame's velocity, and the split divides by |<var>v</var>|, which is zero for a frame at rest. With <var>w</var> = γ<var>v</var>/<var>c</var> the boost needs no division by a speed:</p>
   <p class="formula"><var>a</var>₀′ = γ <var>a</var>₀ − <var>w</var> · <var>a</var>,&emsp;&emsp;<var>a</var>′ = <var>a</var> + ((<var>w</var> · <var>a</var>)/(γ + 1)) <var>w</var> − <var>a</var>₀ <var>w</var></p>
-  {{code:engine/tier13b_relativity/lorentz.py:Boost.four_vector}}
+  {{code:physics/relativity/special/lorentz.py:Boost.four_vector}}
   <p>A flash at the middle of a train 300 m long moving at 0.6 c reaches its rear and its front at once in the train's frame, 0.500346 μs after it is sent. Boosted back to the ground, the two events are 0.750519 μs apart, the rear first:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> lit = decimal("150", METRE) / C
@@ -67,7 +68,7 @@
 <section id="gamma">
   <h2><span class="sec">§3</span>γ − 1 with no cancellation</h2>
   <p>The kinetic energy is (γ − 1) <var>m c</var>². At 30 m/s, γ = 1 + 5.0 × 10⁻¹⁵, and subtracting 1 from γ computed in double precision keeps two significant digits. From the proper velocity <var>u</var> = γ<var>v</var> the engine writes γ − 1 as a quotient of positive numbers <a class="aid" href="correctness.html#assumption-A13.5">A13.5</a>:</p>
-  {{code:engine/tier13b_relativity/lorentz.py:gamma_minus_one}}
+  {{code:physics/relativity/special/lorentz.py:gamma_minus_one}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> car = lorentz.proper_velocity(Vector2(decimal("30", MS), 0.0 * MS))
 >>> lorentz.gamma_minus_one(car)
@@ -79,7 +80,7 @@
 <section id="force">
   <h2><span class="sec">§4</span>A constant force, in closed form</h2>
   <p>A constant force <var>F</var> gives a body a constant proper acceleration α = <var>F</var>/<var>m</var>, and its proper velocity grows in a straight line. Its place and its clock follow in closed form. The clock is (<var>c</var>/α) asinh(<var>D</var>); the form of <var>D</var> below has no subtraction of nearly equal numbers, so a step of 10 ps adds rounding alone <a class="aid" href="correctness.html#assumption-A13.10">A13.10</a>:</p>
-  {{code:engine/tier13b_relativity/closed_form.py:ConstantForce.proper_time}}
+  {{code:physics/relativity/special/closed_form.py:ConstantForce.proper_time}}
   <p>A ship at 9.82022 m/s² by its accelerometer for a Julian year:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> year = decimal("31557600", SECOND)
@@ -94,7 +95,7 @@
 <section id="mass">
   <h2><span class="sec">§5</span>The rest mass of a system</h2>
   <p>A system's rest mass is the length of its total 4-momentum, <var>M c</var> = √((<var>E</var>/<var>c</var>)² − |<var>p</var>|²). The engine writes the difference of squares as a product, so a fast system keeps its digits <a class="aid" href="correctness.html#assumption-A13.8">A13.8</a>:</p>
-  {{code:engine/tier13b_relativity/collisions.py:rest_mass}}
+  {{code:physics/relativity/special/collisions.py:rest_mass}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> one = decimal("1", KILOGRAM)
 >>> left = dynamics.RelativisticParticle(Vector2(0.0 * METRE, 0.0 * METRE), along("0.6"), one)
@@ -107,7 +108,7 @@
 <section id="newton">
   <h2><span class="sec">§6</span>Newton's error, exact</h2>
   <p>Newton's velocity after an impulse is relativity's proper velocity. The share by which Newton's speed exceeds relativity's is γ − 1, computed as in §3 <a class="aid" href="correctness.html#assumption-A13.13">A13.13</a>:</p>
-  {{code:engine/tier13b_relativity/limits.py:speed_error}}
+  {{code:physics/relativity/special/limits.py:speed_error}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> limits.speed_error(along("0.044733"))
 >>> limits.speed_error(Vector2(decimal("30", MS), 0.0 * MS))

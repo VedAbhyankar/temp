@@ -1,7 +1,7 @@
 # Tier 11b's induction: the rigour audit
 
 Written 2026-10-15 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 2, and section 7's row for
-Tier 11b). It audits `engine/tier11b_induction/` on `main` at c9734071: `flux.py`, `ring.py`, `magnet_and_ring.py`,
+Tier 11b). It audits `physics/electromagnetism/induction/` on `main` at c9734071: `flux.py`, `ring.py`, `magnet_and_ring.py`,
 `motional.py`, `induced_field.py`, `eddy.py`, `circuit.py`, `network.py`, `transformer.py`, `field_energy.py`,
 `quasi_static.py` and `assumptions.py`, with the simulation code that enforces Tier 11b's assumptions and builds its
 systems (`simulation/induction.py`, `simulation/induction_assumptions.py`; no other file in `simulation/` or `tools/`
@@ -113,7 +113,7 @@ uses is missing).
 
 ### The tool's 77 findings
 
-`docs/RIGOR_AUDIT.md` lists 77 findings for `engine/tier11b_induction`. Ruled: 40 defects, 37 false positives.
+`docs/RIGOR_AUDIT.md` lists 77 findings for `physics/electromagnetism/induction`. Ruled: 40 defects, 37 false positives.
 
 R1, bare floats (30): 5 defects, 25 false positives.
 
@@ -380,12 +380,12 @@ Each sprint is one worker's 5 to 10 minutes, with a test that would have caught 
 c9734071. The sprints touch Tier 11b's files and its registry rows alone, except 17, which belongs to Tier 11a.
 Refusals are written in the `enforce` form of `creative_mode.md` section 1:
 `enforce("A11.22", decide(ratio, ">", 0.0), "a thin ring has b/a above zero", lift=INPUT)`. Until
-`engine/tier0_kinematics_scalar/enforcement.py` lands (creative mode's first sprint), sprint 1 writes the id into each
+`mathematics/enforcement.py` lands (creative mode's first sprint), sprint 1 writes the id into each
 message and sets `failure.assumption_ids`, and a later clerk sprint rewrites the lines in the `enforce` form.
 
 ### Sprint 1: the ids on every refusal, and the registry's reasons (D9)
 
-Every raise in `engine/tier11b_induction/` and in `simulation/induction.py` ends its message with its id: eddy.py:42,
+Every raise in `physics/electromagnetism/induction/` and in `simulation/induction.py` ends its message with its id: eddy.py:42,
 73, 101 (A11.29); field_energy.py:54 (A11.22); flux.py:111 (A11.23), 130 (A11.22); induced_field.py:78, 140 (A11.25);
 motional.py:79 (A11.22); network.py:44 (A11.23); quasi_static.py:30 (A11.26); ring.py:35, 50 (A11.21), 52, 70, 85,
 110 (A11.22); induction.py:195, 535, 537, 541, 598 (A11.30), 341 (A11.23), 634 (A11.21). The kinds: inputs for

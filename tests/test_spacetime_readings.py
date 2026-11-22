@@ -6,9 +6,9 @@ from decimal import Decimal, getcontext
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
-from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier13b_relativity import spacetime
+from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
+from mathematics.vector import Vector2, Vector3
+from mathematics import spacetime
 from simulation import readings
 from simulation import spacetime_readings as sr
 from simulation.scene import Scene

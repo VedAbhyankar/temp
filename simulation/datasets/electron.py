@@ -5,7 +5,7 @@ Millikan's figure is printed in electrostatic units; it is converted in code at 
 (docs/sources/TO_READ.md); CODATA's e/m_e stands beside the run in their place.
 """
 
-from engine.tier0_kinematics_scalar.quantity import Dimension, decimal
+from mathematics.quantity import Dimension, decimal
 from simulation.data import Dataset, Source, measured
 
 COULOMB = Dimension(time=1, current=1)

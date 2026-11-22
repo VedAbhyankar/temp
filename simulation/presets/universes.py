@@ -6,7 +6,7 @@ one it is. Each build function calls the Scene's public methods and nothing else
 out in full so its explainer can show the very same code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -14,12 +14,12 @@ from engine.tier0_kinematics_scalar.quantity import (
     SECOND,
     decimal,
 )
-from engine.tier1_vectors.vector import Vector, Vector2
-from engine.tier2_dynamics.closed_form import RESISTANCE
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier5_gravitation.fields import PER_SECOND
-from engine.tier6_rotation import shapes
-from engine.tier9_oscillation.units import LIGHT, STIFFNESS
+from mathematics.vector import Vector, Vector2
+from physics.dynamics.closed_form import RESISTANCE
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.gravitation.fields import PER_SECOND
+from physics.rotation import shapes
+from mathematics.units_oscillation import LIGHT, STIFFNESS
 from simulation.presets.evidence import (
     aristotle_power,
     changing_g,

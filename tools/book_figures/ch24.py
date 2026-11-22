@@ -6,7 +6,7 @@ every force (Laplace's bound, the retarded pull, steel's sound, GW170817), Newto
 with its bound, and the clocks of GPS, NTS-2 and Hafele and Keating.
 
 Each function returns one SVG element as text, for {{svg:ch24.NAME}}, or a number the text reads
-by {{eval:...}}. The arithmetic is Tier 13b's (engine/tier13b_relativity/), the constants are
+by {{eval:...}}. The arithmetic is Tier 13b's (physics/relativity/special/), the constants are
 CODATA 2022's record, the measurements the records of simulation/datasets/, and the runs those
 of the presets the text names.
 """
@@ -27,13 +27,18 @@ from book_figures.ch0_marks import (
     text,
     ticks,
 )
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, decimal, sqrt
-from engine.tier0_kinematics_scalar.records import CODATA_2022
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier13b_relativity import limits
-from engine.tier13b_relativity.lorentz import Boost, add_velocities, gamma_of_speed, gamma_minus_one
-from engine.tier13b_relativity.spacetime import C, FourVector
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal, sqrt
+from physics.kinematics.records import CODATA_2022
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.relativity.special import limits
+from physics.relativity.special.lorentz import (
+    Boost,
+    add_velocities,
+    gamma_of_speed,
+    gamma_minus_one,
+)
+from mathematics.spacetime import C, FourVector
 
 MEV = decimal("1.602176634e-13", DIMENSIONLESS)  # joules in one MeV, exact since 2019
 E_CHARGE = 1.602176634e-19  # C, exact since 2019
@@ -245,7 +250,7 @@ def two_frames():
 
     p1, p2 = four(one, left), four(one, right)
     whole = p1 + p2
-    from engine.tier13b_relativity.collisions import rest_mass
+    from physics.relativity.special.collisions import rest_mass
 
     m_after = rest_mass(whole)
     boost = Boost(left)  # to S′, the frame in which the left ball is at rest
@@ -386,7 +391,7 @@ def flashes(fraction="0.6"):
 
 
 def _beta_proper(fraction):
-    from engine.tier13b_relativity.lorentz import proper_velocity
+    from physics.relativity.special.lorentz import proper_velocity
 
     return proper_velocity(_beta(fraction))
 
@@ -447,7 +452,7 @@ def retarded_spiral():
     """The Earth pulled toward the Sun's retarded place, in the Earth's frame: (the Sun's pull
     g = G M/a², m/s²; the orbital speed v, m/s; the lean v/c; da/dt = 2 v²/c, m/s; the growth
     of a in a century over a; the e-folding time of a, c/(2 g), in years)."""
-    from engine.tier5_gravitation.units import SUN_GM
+    from physics.gravitation.units import SUN_GM
 
     g = (SUN_GM / (AU * AU)).value
     v = sqrt(SUN_GM / AU).value
@@ -512,7 +517,7 @@ def newton_threshold(share="1e-3"):
 
 def car_error():
     """γ − 1 for a car at 30 m/s."""
-    from engine.tier13b_relativity.lorentz import proper_velocity
+    from physics.relativity.special.lorentz import proper_velocity
 
     v = Vector2(decimal("30", SPEED), 0.0 * C)
     return gamma_minus_one(proper_velocity(v))
@@ -520,9 +525,9 @@ def car_error():
 
 def shares(fraction):
     """Newton's four shares of error at β (speed, momentum, kinetic energy, clock), from
-    engine/tier13b_relativity/limits.py."""
+    physics/relativity/special/limits.py."""
     v = _beta(fraction)
-    from engine.tier13b_relativity.lorentz import proper_velocity
+    from physics.relativity.special.lorentz import proper_velocity
 
     return (
         limits.speed_error(proper_velocity(v)).value,
@@ -581,7 +586,7 @@ def newton_error():
 def gps_loss():
     """A GPS clock's loss per day to its speed on a circular orbit of Ashby's a0: (the orbital
     speed, v²/(2c²) × 86 400 s), with the Earth's TT-compatible G M."""
-    from engine.tier5_gravitation.units import EARTH_GM
+    from physics.gravitation.units import EARTH_GM
 
     a = record("GPS orbit's semi-major axis").value
     v2 = EARTH_GM / a

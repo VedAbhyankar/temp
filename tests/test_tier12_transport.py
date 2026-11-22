@@ -7,11 +7,11 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, decimal
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier12_thermodynamics import fluctuations, transport
-from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from mathematics.vector import Vector
+from mathematics.units_dynamics import KILOGRAM
+from physics.thermodynamics import fluctuations, transport
+from physics.thermodynamics.units import BOLTZMANN, KELVIN
 from simulation import data, gas_readings, transport_readings
 from simulation.datasets.transport import TRANSPORT, pressure_ratio
 from simulation.presets.tier12_transport import _maxwell_evidence

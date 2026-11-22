@@ -11,9 +11,9 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, Quantity
-from engine.tier9_oscillation import chain
-from engine.tier9_oscillation.assumptions import ASSUMPTIONS
+from mathematics.quantity import DIMENSIONLESS, METRE, Quantity
+from physics.oscillation import chain
+from physics.assumptions.tier9 import ASSUMPTIONS
 
 
 def per_metre(value):

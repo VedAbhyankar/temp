@@ -8,7 +8,7 @@
 >>> from book_figures.ch0_marks import number
 {{/session}}
 
-The computed numbers of this stretch are read as the book is built from `tools/book_figures/ch16.py`, on the runs of the presets of `simulation/presets/tier10.py` (`engine/tier10_analytical`), read through `simulation.run_cache` and `simulation.readings`, and the record CHAOS of `simulation/datasets/chaos.py`. Every pendulum hangs in the planet's pull at its surface, G M/R² = {{eval:number(ch16.ground_g(), 6)}} m/s² (A5.27).
+The computed numbers of this stretch are read as the book is built from `tools/book_figures/ch16.py`, on the runs of the presets of `simulation/presets/tier10.py` (`physics/analytical`), read through `simulation.run_cache` and `simulation.readings`, and the record CHAOS of `simulation/datasets/chaos.py`. Every pendulum hangs in the planet's pull at its surface, G M/R² = {{eval:number(ch16.ground_g(), 6)}} m/s² (A5.27).
 :::
 
 ::: figure chronology
@@ -64,7 +64,7 @@ H = 2T₂ − (T₂ + T₀ − U) = T₂ − T₀ + U,  {#eq:jacobi-integral}
 which differs from the energy T + U = T₂ + T₀ + U by 2T₀. L holds no t, since the turning hoop looks the same at every moment, so H is kept by equation {{num:eq:dhdt}}. Over the 5 s run of the fast hoop at 6 rad/s, the bead's energy T + U moves by {{eval:number(ch16.hoop_energy_change(), 3)}} J as the motor works on it, while H moves from {{eval:number(ch16.hoop_jacobi()[0], 7)}} J to {{eval:number(ch16.hoop_jacobi()[1], 7)}} J, by {{eval:number(ch16.hoop_jacobi()[1] - ch16.hoop_jacobi()[0], 2)}} J, against the run's own estimate of its truncation error of {{eval:number(ch16.hoop_jacobi()[2], 2)}} J: kept, within the declared error. The quantity is *Jacobi's integral*{{index:Jacobi's integral}}, after Carl Jacobi, who found its form for the restricted problem of three bodies in turning axes, where it is the conserved quantity of the Trojans of {{ref:sec:15/trojans}}.
 
 ::: sim
-`hamiltonian.py` in `engine/tier10_analytical` forms p = ∂L/∂q̇ by one dual seed per rate and H = p · q̇ − L at q̇ = M⁻¹ (p − b), with M the mass matrix and b the part of p that holds no rate; H is T + U only where b = 0 (A10.5). The Systems panel lists each system's coordinates, momenta and H beside its start. [A bead climbs a spinning hoop](preset:BEAD_ON_A_SPINNING_HOOP) runs the hoop at 4 and 6 rad/s by the implicit midpoint rule.
+`hamiltonian.py` in `physics/analytical` forms p = ∂L/∂q̇ by one dual seed per rate and H = p · q̇ − L at q̇ = M⁻¹ (p − b), with M the mass matrix and b the part of p that holds no rate; H is T + U only where b = 0 (A10.5). The Systems panel lists each system's coordinates, momenta and H beside its start. [A bead climbs a spinning hoop](preset:BEAD_ON_A_SPINNING_HOOP) runs the hoop at 4 and 6 rad/s by the implicit midpoint rule.
 :::
 
 ## Every symmetry keeps a quantity {#sec:noether}

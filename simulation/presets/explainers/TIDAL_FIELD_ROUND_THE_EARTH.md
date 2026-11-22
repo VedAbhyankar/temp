@@ -33,11 +33,11 @@ Put the drops at 45° as well. At 45° the first term is (G M R / d³)(3 cos 45�
 ### Build it yourself
 
 ```python
-from engine.tier1_vectors.angles import PI, polar
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation import tides
-from engine.tier5_gravitation.units import EARTH_RADIUS, MOON_GM
+from mathematics.angles import PI, polar
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation import tides
+from physics.gravitation.units import EARTH_RADIUS, MOON_GM
 
 still = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
 moon_at = Vector2(decimal("384400000", METRE), 0.0 * METRE)

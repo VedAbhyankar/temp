@@ -1,6 +1,6 @@
 # Plan: Tier 11d, optics, the field in matter
 
-Part of `docs/plans/archive/tier11.md`, the index of Tier 11's four sub-tiers. Package `engine/tier11d_optics/`. Written on
+Part of `docs/plans/archive/tier11.md`, the index of Tier 11's four sub-tiers. Package `physics/electromagnetism/optics/`. Written on
 2026-10-06 from the 11d section of the draft, in the form of the finished Tier 8 plan, against 11c's plan (its grid,
 `docs/plans/tier11c.md`) and the measured-data convention of `docs/guides/data.md` (A0.40). Assumption ids A11.54 to A11.66;
 data ids D11d.n.
@@ -274,7 +274,7 @@ half-wave flip: a soap film's top bright, and Newton's centre bright.
 
 ## Engine additions
 
-`engine/tier11d_optics/`, the `math` module alone; names may use 11d's words (`refract…`, `permittivity`, `fresnel`,
+`physics/electromagnetism/optics/`, the `math` module alone; names may use 11d's words (`refract…`, `permittivity`, `fresnel`,
 `snell`, `optic…`).
 
 | Module | Holds | Forced by (the failing test that opens it) |
@@ -319,7 +319,7 @@ scalar integral, the grid holding a strip); lens design beyond single surfaces a
 
 ## Assumptions to register
 
-Engine (`engine/tier11d_optics/assumptions.py`):
+Engine (`physics/assumptions/tier11d.py`):
 
 | Id | Statement, one line | Enforced at | Relaxes or re-opens |
 |---|---|---|---|

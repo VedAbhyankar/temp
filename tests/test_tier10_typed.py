@@ -9,9 +9,9 @@ overlapping ranges in the proven arithmetic.
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, Quantity
-from engine.tier10_analytical import catalog
-from engine.tier10_analytical.typed import TypedError, parse, typed_system
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity
+from physics.analytical import catalog
+from physics.analytical.typed import TypedError, parse, typed_system
 from simulation import readings
 from simulation.scene import Scene
 

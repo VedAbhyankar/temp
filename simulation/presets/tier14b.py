@@ -9,11 +9,11 @@ bound of A14b.3, is carried beside every Balmer line.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
-from engine.tier14b_atom import balmer, radial
-from engine.tier14b_atom.constants import PROTON_ELECTRON_MASS_RATIO, RYDBERG_INFINITE
-from engine.tier16b_fine_structure.constants import ALPHA
-from engine.tier16b_fine_structure.dirac import electron_rest_cm, energy_above_rest
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from physics.quantum.atom import balmer, radial
+from physics.quantum.atom.constants import PROTON_ELECTRON_MASS_RATIO, RYDBERG_INFINITE
+from physics.quantum.fine_structure.constants import ALPHA
+from physics.quantum.fine_structure.dirac import electron_rest_cm, energy_above_rest
 from simulation.data import ModelError
 from simulation.datasets import hydrogen_lines
 from simulation.datasets.balmer_1885 import ANGSTROM_SCALE, BALMER_1885, BALMER_CONSTANT, BALMER_PRECISION

@@ -10,16 +10,10 @@ depend on it (A7.23). Derivations: docs/tier_notes/tier7.md, "A restitution that
 speed"; the data: simulation/datasets/ice_restitution.py.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier6_rotation import shapes
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.rotation import shapes
 from simulation.datasets.ice_restitution import ice_law
 from simulation.presets.preset import Preset
 

@@ -10,8 +10,8 @@ import math
 
 import pytest
 
-from engine.tier14b_atom import orbital
-from engine.tier14b_atom.angular import (
+from physics.quantum.atom import orbital
+from physics.quantum.atom.angular import (
     gauss_legendre,
     harmonic_value,
     ladder_checks,

@@ -5,8 +5,8 @@ and the divergence after the step.
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, SECOND, decimal
-from engine.tier13a_continuum import cavity, projection
+from mathematics.quantity import METRE_PER_SECOND, SECOND, decimal
+from physics.continuum import cavity, projection
 from simulation.scene import Scene
 
 

@@ -1,7 +1,7 @@
 # Tier 5's calculus, audited (rigour sweep, stage "calculus and analysis")
 
 Written 2026-10-13 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 1). The audit reads `main` at
-30788ca4: `engine/tier5_gravitation/` (the dual numbers, the World's integrators, the long run, every stated
+30788ca4: `physics/gravitation/` (the dual numbers, the World's integrators, the long run, every stated
 truncation or remainder) and `tools/turn_radius.py`. No engine code changes here. The elementary functions
 (`calculus.sqrt`, `sin`, `cos`, and `_series`) belong to wip/rigor-functions, Quantity to wip/rigor-tier0, Tier 1 to
 wip/rigor-tier1, the copies of each operation across tiers to wip/rigor-operators; findings that touch them are
@@ -12,7 +12,7 @@ their lines); defect (a claim that fails, with a run or a derivation that shows 
 gap (a claim that may hold, whose proof or check is missing). Scratch runs: Python 3, from the worktree, the scripts
 quoted in the evidence column; each figure is the run's own output.
 
-RK4 lives in Tiers 6 and 10 (`engine/tier6_rotation/space.py`, `engine/tier10_analytical/integrators.py`), outside
+RK4 lives in Tiers 6 and 10 (`physics/rotation/space.py`, `physics/analytical/integrators.py`), outside
 this audit; the ODE-step operator below covers it when those tiers are swept.
 
 ## 1. Findings

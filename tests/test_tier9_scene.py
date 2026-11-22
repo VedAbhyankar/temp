@@ -12,11 +12,11 @@ import math
 import pytest
 from registry_checks import missing_tests, numbered, uncited_enforcers
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier9_oscillation.units import CUBIC_STIFFNESS, DAMPING, PER_SECOND, STIFFNESS
-from engine.tier6_rotation import shapes
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.units_oscillation import CUBIC_STIFFNESS, DAMPING, PER_SECOND, STIFFNESS
+from physics.rotation import shapes
 from simulation import readings
 from simulation.assumptions import TIER9_ASSUMPTIONS
 from simulation.scene import Scene

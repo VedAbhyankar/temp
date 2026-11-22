@@ -1,9 +1,9 @@
 # Tiers 2, 3 and 4: the rigour audit
 
 Written 2026-10-13 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 2), the physics from Tier 2
-upward. It audits `engine/tier2_dynamics/` (`closed_form.py`, `frames.py`, `pairs.py`, `particle.py`, `units.py`,
-`assumptions.py`), `engine/tier3_energy/` (`energy.py`, `heat.py`, `units.py`, `assumptions.py`) and
-`engine/tier4_momentum/` (`collisions.py`, `momentum.py`, `rocket.py`, `descartes.py`, `units.py`,
+upward. It audits `physics/dynamics/` (`closed_form.py`, `frames.py`, `pairs.py`, `particle.py`, `units.py`,
+`assumptions.py`), `physics/energy/` (`energy.py`, `heat.py`, `units.py`, `assumptions.py`) and
+`physics/momentum/` (`collisions.py`, `momentum.py`, `rocket.py`, `descartes.py`, `units.py`,
 `assumptions.py`), 1430 lines, and the simulation lines that enforce their assumptions: the registry entries A2.11 to
 A2.21, A3.8 to A3.13 and A4.8 to A4.16 in `simulation/assumptions.py`, `Scene._collide` and `_descartes_after` in
 `simulation/scene.py`, the Aristotle step, and `simulation/rockets.py`'s `tsiolkovsky`. `Quantity` belongs to
@@ -70,7 +70,7 @@ piece the theory uses is missing).
 | D7 | collisions.py:39-62; scene.py:2861-2867 | whether two bodies touch and close (A4.4, A4.5) | defect | both are decided on `.value`, the ranges dropped: places (0 ± 0.2, 0) m and (1.05, 0) m with radii 0.5 m allow a contact (the distance spans 0.85 to 1.25 m against a reach of 1 m), and `touching` returned False. The registry labels the decision ("decided on the values the steps reached") and states no size for its error (rule 1) |
 | D8 | descartes.py:17-131; scene.py:373-400 | Descartes's rules on ranges | defect | the module takes and returns bare floats (tool findings R1 at 86, 87, 100, 104); `SAME = 1e-3` (descartes.py:26) is a tolerance with no derivation, its comment naming A4.9's step error without a bound; `_descartes_after` drops every range (`.nominal()`, `.value` at 380-388), casts the float `ua2 − ua` to an exact `Quantity` (390-391), and checks the quantity of motion with `math.isclose(rel_tol=1e-9, abs_tol=1e-12)` (392-396), two bare tolerances |
 | D9 | listed in the evidence | every refusal names its assumption on the line and in its message | defect | no id in the message: closed_form.py:35 (A2.3), 57 (A2.2), 70 (A2.21), 118 (A2.2), 144 and 146 (`checked_vector`, used for A2.4, A3.2, A4.1 and others); particle.py:28 (A1.2), 52 (A2.8), 71 (A2.4); frames.py:49 and pairs.py:36 (A1.1); momentum.py:42 and 58 (A4.2); descartes.py:58, 68, 88 (`NotInTheRules`, A4.16); scene.py:383 (A4.16), 3155 (A4.10, with A4.3 or A4.6 as the case may be) |
-| D10 | engine/tier2_dynamics/assumptions.py, tier3, tier4 | each assumption enforced where a check is possible, and the registry says why where none is | defect | the tool's 20 registry findings, ruled one by one in section 3: A2.4, A2.8, A3.3, A4.2 and A4.4 have a possible check with no id on its line; A2.5, A2.6, A2.7, A2.9, A2.10, A3.1, A3.2, A3.4 to A3.7, A4.1 and A4.5 to A4.7 hold by construction or are enforced elsewhere, and their entries name neither the line elsewhere nor the reason no line can check them. Tier 0's `Assumption` has no field for the reason a check is impossible |
+| D10 | physics/assumptions/tier2.py, tier3, tier4 | each assumption enforced where a check is possible, and the registry says why where none is | defect | the tool's 20 registry findings, ruled one by one in section 3: A2.4, A2.8, A3.3, A4.2 and A4.4 have a possible check with no id on its line; A2.5, A2.6, A2.7, A2.9, A2.10, A3.1, A3.2, A3.4 to A3.7, A4.1 and A4.5 to A4.7 hold by construction or are enforced elsewhere, and their entries name neither the line elsewhere nor the reason no line can check them. Tier 0's `Assumption` has no field for the reason a check is impossible |
 | D11 | heat.py:9-13, 30-37 | ΔT = Q/C with C constant over the rise (A3.12) | defect | a truncated model whose model error is stated in the docstring (about 5e-5 of ΔT over Joule's 0.3 K, from water's specific heat changing by about 0.3 % between 10 and 30 °C) and not carried in the result (rule 7); the 0.3 % is "a figure not re-read" and sits in no dataset record (rule 3). Section 4.6 turns the model into a proven enclosure |
 | D12 | scene.py:3093-3160 (A4.9) | a contact resolved at the end of the step | defect | the true contact lies within the step (A4.9), and the line of centres and the velocities are taken at the step's end, where the bodies overlap. The difference is a model error the result does not carry (rule 7): the velocities at the step's end are off by the impulse's change over the step, c_i \|k(τ) − k(0)\|, which is zero under a common pull head on and 2\|w·n\| dt for a bounce on a fixed floor, and the places by τ (v_i⁺ − v_i) (section 4.4) |
 | G1 | closed_form.py:89-91 | a = M⁻¹ F, its width | gap | δ enters twice in δ/(1 + δ), and F_y twice in F_y − F_y δ/(1 + δ). Over 300 boxes a_y came out a median 1.14 and at most 2.87 times as wide as the exact hull. The form a = (1/m)(F_⊥ + F_y (1/(1 + δ)) ŷ) uses each input once (section 4.1) |
@@ -78,7 +78,7 @@ piece the theory uses is missing).
 | G3 | collisions.py:147-149 | the sticking collision, its width | gap | each mass enters twice; v' = v₂ + (v₁ − v₂) (1/(1 + λm₂/m₁)) uses each mass once (section 4.3) |
 | G4 | rocket.py:92-93 | the bracket's terms | gap | `drop / before` takes `before` twice; (b − a)/b = 1 − a/b takes it once (section 4.5) |
 | G5 | closed_form.py:25, 62, 69; collisions.py:25 | the scope of the bent laws: R ≤ 10⁶ kg/s, δ in (−0.5, 1], λ in [0, 2] | gap | none is derived. The mass tensor m (1 + δ ŷŷ) is positive for every δ > −1 (its eigenvalues are m and m (1 + δ)), so −0.5 is a choice whose reason is unstated; the bounds 10⁶ kg/s, 1 and 2 carry no reason. These bound the alternate universes; they are no tolerances, and the owner decides them (section 7, item 3) |
-| G6 | engine/tier4_momentum/rocket.py; simulation/rockets.py:308-311 | the rocket equation Δv = u ln(m₀/m₁) as a named law of Tier 4 | gap | it lives in `simulation/rockets.py` as `tsiolkovsky`, on Tier 9's logarithm, since Tier 4 cannot import Tier 9. `log_bracket` is a quadrature (left and right Riemann sums with a proven bracket) and is absent from `docs/rigor/operators_inventory.md` |
+| G6 | physics/momentum/rocket.py; simulation/rockets.py:308-311 | the rocket equation Δv = u ln(m₀/m₁) as a named law of Tier 4 | gap | it lives in `simulation/rockets.py` as `tsiolkovsky`, on Tier 9's logarithm, since Tier 4 cannot import Tier 9. `log_bracket` is a quadrature (left and right Riemann sums with a proven bracket) and is absent from `docs/rigor/operators_inventory.md` |
 | G7 | scene.py:4325-4340 | the Aristotle step's widening by \|m\| dg dt / R (A2.3, A5.28) | gap | the region the weight's variation is taken over is built from x₁ before x₁ is widened; the step needs an a-priori enclosure of the path over the step (section 4.8) before dg over that region bounds the error |
 | G8 | closed_form.py:89 | ŷ in vector notation | gap | ŷ is built component by component (`Quantity(float(i == 1))`) and cast to a `Vector`; a basis vector ê_k of Tier 1 would name it. The per-axis bound vectors of collisions.py:100-108 are error bounds axis by axis and hold as written |
 
@@ -444,7 +444,7 @@ with a raise, or a statement holding "No line can check it" or "Checked by". The
 ### Sprint 8: the kinetic energy never below zero (D1, A3.3), after the Tier 1 audit's Sprint 1
 
 The worker writes K = ½ m Σ _square(v_i) in `kinetic`, and `_square(size)` on the norm's branch, with `_square` from
-`engine/tier1_vectors/vector.py`. The test: a 1 kg body at (0 ± 1, 0) m/s has K's lower end at 0 or above; at
+`mathematics/vector.py`. The test: a 1 kg body at (0 ± 1, 0) m/s has K's lower end at 0 or above; at
 (2 ± 1, 0) m/s, at least 0.4999 J (on `main`, −0.50 J for both). The proof is section 4.7. The review checks a
 negative mass under A2.2 bent gives K's range at or below zero.
 
@@ -525,7 +525,7 @@ by about 5e-5 of itself.
 ### Sprint 16: the rocket equation in Tier 4 (G6, A4.13), after the logarithm lands below Tier 4
 
 When `wip/rigor-functions` puts the proven logarithm in a module Tier 4 may import, the worker moves `tsiolkovsky`
-from `simulation/rockets.py` to `engine/tier4_momentum/rocket.py`, on that logarithm, and the coordinator adds
+from `simulation/rockets.py` to `physics/momentum/rocket.py`, on that logarithm, and the coordinator adds
 `log_bracket` to the operators inventory as a quadrature. The test: Δv for m₀/m₁ = e holds the exhaust speed.
 
 ### Sprint 17: the Aristotle step's path enclosure (G7, A2.3)
@@ -604,7 +604,7 @@ What this audit did not cover and the standard asks for:
 
 ### Sprint P1: Newton's second law's model error (A2.3; item 72)
 
-The worker adds `newtonian_model_error(velocity, c)` to `engine/tier2_dynamics/` (c passed in from the SI record,
+The worker adds `newtonian_model_error(velocity, c)` to `physics/dynamics/` (c passed in from the SI record,
 exact by definition): along the velocity the relativistic law gives the acceleration F/(γ³ m), so the second law's
 first omitted term is (3/2)β² of the acceleration, β = |v|/c; it is refused only at β ≥ 1, the check citing A2.3. The
 scene prints it labelled for each body with a mass at the run's end. The test: `DOCKING` at 0.1 m/s gives (3/2)(0.1 m/s / c)² ≈
@@ -615,7 +615,7 @@ scene prints it labelled for each body with a mass at the run's end. The test: `
 The worker states A4.5's limit in its registry entry: a real contact lasts a time τ set by the bodies' elasticity
 (Hertz, 1882), and the instant collision holds while τ is small against the step and the motion's time scale. After
 Tier 7's material records land (item 90 (1)), the worker adds `hertz_contact_time(m1, m2, r1, r2, material1,
-material2, closing_speed)` to `engine/tier4_momentum/`, the law as a named function, and `STOP_SHOT` and
+material2, closing_speed)` to `physics/momentum/`, the law as a named function, and `STOP_SHOT` and
 `NEWTONS_PENDULUM_COLLISIONS` carry τ and the motion within τ, |v| τ, as the model error of the instant collision.
 The test: two phenolic billiard balls at 2 m/s give τ of the order of 0.2 ms, the figure pinned from the function.
 The review derives Hertz's τ = 2.87 (μ² / (R* E*² v))^(1/5) and checks the record's provenance.
@@ -649,7 +649,7 @@ Done in part (2026-10-19, rigour sprint P5): `simulation/datasets/robins.py` rec
 
 ### Sprint P6: the work along a path, a named function (A3.2; owner notes 2026-10-07, item 6)
 
-The worker adds `work_along(forces, displacements)` to `engine/tier3_energy/energy.py`: the line integral over a run
+The worker adds `work_along(forces, displacements)` to `physics/energy/energy.py`: the line integral over a run
 as Σ F_k · Δr_k, exact for a force held through each step (A2.5), its range from the dot products' ranges. The scene
 reads each body's work from it. The test: a constant 10 N push over a polygon of three sides gives F · (r_end −
 r_start) exactly. The review checks every reader of the work in `simulation/` calls the function.

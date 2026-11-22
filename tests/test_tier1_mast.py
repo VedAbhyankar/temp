@@ -4,7 +4,7 @@ explainer states them as chosen (historical_presets.md:64; Galileo's Dialogue, S
 """
 
 from simulation import presets
-from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, agrees
+from mathematics.quantity import METRE, Quantity, agrees
 from simulation.presets.tier1_mast import SHIP_SPEED
 
 

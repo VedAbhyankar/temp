@@ -21,7 +21,7 @@ held unconverted with the apparatus. Rømer's 22 minutes, Maxwell's quotation an
 Kohlrausch's ratio are as Tier 11c recorded them. Conventions: docs/guides/data.md.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,

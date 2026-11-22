@@ -5,7 +5,7 @@ flow mdot and an exhaust speed c. The stage burning throws out one parcel a step
 h, the last one the propellant left, at the velocity u = -c d relative to the body, d the
 thrust's direction, a unit vector. For the step the parcel leaves in, the body carries the
 force T = (dm / h) c d; forward Euler gives it the velocity T h / m = (dm / m) c d, the
-velocity a parcel's exact momentum balance gives (engine/tier4_momentum/rocket.py, shed).
+velocity a parcel's exact momentum balance gives (physics/momentum/rocket.py, shed).
 After the step the body is lighter by dm (rocket.lightened), and the calculator starts a new
 stretch of constant acceleration from its own state. A stage whose propellant is spent drops
 its dry mass at the body's place and velocity (rocket.dropped), and the next stage lights on
@@ -18,20 +18,14 @@ logarithm itself as a range from Tier 9's log, so the step's error is read from 
 Derivation: docs/tier_notes/tier4.md, "A body that sheds mass".
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    require,
-)
-from engine.tier1_vectors import angles
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.particle import Particle
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier4_momentum import momentum as momenta
-from engine.tier4_momentum import rocket as shedding
-from engine.tier9_oscillation.functions import log
+from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, SECOND, Quantity, require
+from mathematics import angles
+from mathematics.vector import Vector
+from physics.dynamics.particle import Particle
+from mathematics.units_dynamics import KILOGRAM
+from physics.momentum import momentum as momenta
+from physics.momentum import rocket as shedding
+from mathematics.functions import log
 
 _LAST = 1e-9  # a parcel within this fraction of a full one is the stage's last
 

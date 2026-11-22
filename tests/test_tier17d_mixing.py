@@ -10,8 +10,8 @@ its model error. They fail until ckm.py, octet.py and running.py exist.
 
 import math
 
-from engine.tier14a_waves_of_matter.operators import adjoint, product
-from engine.tier17d_standard_model import ckm, octet, running
+from mathematics.operators import adjoint, product
+from physics.fields.standard_model import ckm, octet, running
 
 
 def test_the_ckm_matrix_is_unitary_as_an_operator_identity_to_its_proven_bound():

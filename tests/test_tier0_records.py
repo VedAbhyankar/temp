@@ -1,12 +1,13 @@
 """The records of measured figures live in Tier 0's engine; simulation/data.py re-exports them.
 
 Re-opening 20 of Tier 0 (docs/tier_notes/tier0.md): the record constructors moved from
-simulation/data.py into engine/tier0_kinematics_scalar/records.py, and every name the
+simulation/data.py into physics/kinematics/records.py, and every name the
 simulation layer imported before still imports.
 """
 
-from engine.tier0_kinematics_scalar import quantity, records
-from engine.tier0_kinematics_scalar.quantity import METRE, Quantity
+from mathematics import quantity
+from physics.kinematics import records
+from mathematics.quantity import METRE, Quantity
 from simulation import data
 
 

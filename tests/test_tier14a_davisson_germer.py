@@ -14,16 +14,11 @@ for 65 V (Table I, p. 722). The figures are traced in docs/tier_notes/tier14a.md
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    Quantity,
-)
-from engine.tier1_vectors.angles import PI, polar
-from engine.tier1_vectors.handedness import reflect
-from engine.tier1_vectors.vector import Vector2
-from engine.tier14a_waves_of_matter import diffraction
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, Quantity
+from mathematics.angles import PI, polar
+from mathematics.handedness import reflect
+from mathematics.vector import Vector2
+from physics.quantum.waves import diffraction
 
 ANGSTROM = 1e-10
 ELECTRON_MASS = 9.1093837015e-31  # kg, CODATA 2018

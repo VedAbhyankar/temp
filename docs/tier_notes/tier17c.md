@@ -16,13 +16,13 @@ $$
 
 is a number per temperature for each lattice size. It is $2/3$ for a magnetization of fixed size and $0$ for a Gaussian one, and it is the same whatever the units of $m$ (K. Binder, Z. Phys. B 43, 119, 1981). The curves of $U_4$ for two sizes cross near the critical point.
 
-The module, `engine/tier17c_lattice/criticality.py`, computes the cumulant from the means of $m^2$ and $m^4$ per site, finds the crossing of two curves on a grid by linear interpolation between the grid's neighbours, and takes its standard error by the jackknife over blocks (B. Efron, 1982; A12.62).
+The module, `physics/fields/monte_carlo/criticality.py`, computes the cumulant from the means of $m^2$ and $m^4$ per site, finds the crossing of two curves on a grid by linear interpolation between the grid's neighbours, and takes its standard error by the jackknife over blocks (B. Efron, 1982; A12.62).
 
 The exponent comes from the same runs: at a temperature, $\langle\lvert m\rvert\rangle$ falls as a power of the size, and the slope of its logarithm against the logarithm of the size is $-\beta/\nu$. At the critical point it is $1/8$ for the square lattice (Onsager and Yang, C. N. Yang, Phys. Rev. 85, 808, 1952).
 
 ## The chains
 
-A chain is Tier 12's Metropolis sweep on Tier 12's periodic lattice (`engine/tier12_thermodynamics/ising.py`), read from a seeded stream of numbers in $[0, 1)$. Its first samples are discarded (2 000 sweeps of settling) and then 20 000 sweeps are sampled, one per sweep. Detailed balance of the acceptance is tested (A17c.1).
+A chain is Tier 12's Metropolis sweep on Tier 12's periodic lattice (`physics/thermodynamics/ising.py`), read from a seeded stream of numbers in $[0, 1)$. Its first samples are discarded (2 000 sweeps of settling) and then 20 000 sweeps are sampled, one per sweep. Detailed balance of the acceptance is tested (A17c.1).
 
 A chain repeats bit for bit from its seed, so its run can be stored and reused: the run cache (`simulation/run_cache.py`) keys each chain by its size, its grid of temperatures and its sample counts, and reuses it while the code and the data it reads are unchanged.
 
@@ -62,7 +62,7 @@ The presets of this tier that the sections above do not link, each a world to ru
 
 ## The gauge slice (17c.3)
 
-Ising spins take two values on the sites. A gauge field lives on the links between sites: each link carries an angle $\theta_\mu(x)$ and the group element $U_\mu(x) = e^{i\theta_\mu(x)}$, the group being U(1). The module `engine/tier17c_lattice/u1_lattice.py` holds the links of a side $\times$ side periodic lattice as angles, and the group elements are formed from them as needed.
+Ising spins take two values on the sites. A gauge field lives on the links between sites: each link carries an angle $\theta_\mu(x)$ and the group element $U_\mu(x) = e^{i\theta_\mu(x)}$, the group being U(1). The module `physics/fields/lattice/u1_lattice.py` holds the links of a side $\times$ side periodic lattice as angles, and the group elements are formed from them as needed.
 
 The plaquette at $x$ is the loop around one square, $U_P(x) = U_0(x)\,U_1(x+e_0)\,U_0(x+e_1)^*\,U_1(x)^*$, with angle
 
@@ -238,7 +238,7 @@ three-dimensional family are not built.
 
 ## The Higgs slice (17c.8 to 17c.12)
 
-A unit-length complex scalar $\phi_x = e^{i\varphi_x}$ sits on each site of the torus, and the links of the gauge field are the angles of the previous section. This is the London limit: the modulus is frozen at $\rho = 1$, and the potential's minimum on the circle $|\phi| = v = 1$ lies away from zero. The module is `engine/tier17c_lattice/higgs.py`; the assumptions are A17c.8 to A17c.12; the saved runs are `tools/higgs_runs.py`, read by the presets `HIGGS_LINE_AT_BETA_ZERO`, `HIGGS_KAPPA_SWEEP` and `HIGGS_ELITZUR_ZERO`.
+A unit-length complex scalar $\phi_x = e^{i\varphi_x}$ sits on each site of the torus, and the links of the gauge field are the angles of the previous section. This is the London limit: the modulus is frozen at $\rho = 1$, and the potential's minimum on the circle $|\phi| = v = 1$ lies away from zero. The module is `physics/fields/lattice/higgs.py`; the assumptions are A17c.8 to A17c.12; the saved runs are `tools/higgs_runs.py`, read by the presets `HIGGS_LINE_AT_BETA_ZERO`, `HIGGS_KAPPA_SWEEP` and `HIGGS_ELITZUR_ZERO`.
 
 ### The action, derived
 

@@ -3,9 +3,10 @@ negative index, whose flat slab focuses every ray of a point to one point."""
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, agrees
-from engine.tier1_vectors.vector import Vector2
-from engine.tier11d_optics import functions, guides, interference, polarization, rays
+from mathematics.quantity import METRE, Quantity, agrees
+from mathematics.vector import Vector2
+from mathematics import trigonometric as functions
+from physics.electromagnetism.optics import guides, interference, polarization, rays
 
 DEG = functions.PI / 180.0
 C = Quantity(299792458.0, guides.METRE_PER_SECOND)

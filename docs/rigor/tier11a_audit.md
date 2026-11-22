@@ -1,7 +1,7 @@
 # Tier 11a's charge: the rigour audit
 
 Written 2026-10-15 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 2, and section 7's row for
-Tier 11a). It audits `engine/tier11a_charge/` on `main` at c9734071: `units.py`, `coulomb.py`, `electrostatics.py`,
+Tier 11a). It audits `physics/electromagnetism/charge/` on `main` at c9734071: `units.py`, `coulomb.py`, `electrostatics.py`,
 `magnetic.py`, `dipole.py`, `lorentz.py`, `lagrangian.py`, `charged_world.py`, `closed_form.py`, `elliptic.py`,
 `functions.py` and `assumptions.py`, with the simulation code that enforces Tier 11a's assumptions
 (`simulation/charges.py`, `simulation/charge_readings.py`, `simulation/charge_drawing.py`) and the dataset records the
@@ -119,7 +119,7 @@ theory uses is missing).
 
 ### The tool's 100 findings
 
-`docs/RIGOR_AUDIT.md` lists 100 findings for `engine/tier11a_charge`. Ruled: 46 defects, 1 gap, 53 false positives.
+`docs/RIGOR_AUDIT.md` lists 100 findings for `physics/electromagnetism/charge`. Ruled: 46 defects, 1 gap, 53 false positives.
 
 R1, bare floats (32): 6 defects, 26 false positives.
 
@@ -324,7 +324,7 @@ with no stated confidence, held as such.
 
 Each sprint is one worker's 5 to 10 minutes, with a test that would have caught the defect. Line numbers are those of
 c9734071. Refusals are written in the `enforce` form of `docs/plans/creative_mode.md` section 1; until
-`engine/tier0_kinematics_scalar/enforcement.py` lands, a sprint raises the same error with the id in its message, and
+`mathematics/enforcement.py` lands, a sprint raises the same error with the id in its message, and
 the creative mode's sprint converts it. New ids start at A11.90, the next free on `main`. None touches `quantity.py`,
 so these run beside other tiers' sprints; sprints 1 and 7 touch `functions.py` and `elliptic.py`, which the
 elementary functions audit's S12, S15 to S17 and S25 also touch, so they go first and those follow.
@@ -535,7 +535,7 @@ Six questions.
 
 The window's pass over Tier 11a (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
 2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
-It read `engine/tier11a_charge/`, `simulation/presets/tier11a.py` and `tier11a_history.py` (23 presets),
+It read `physics/electromagnetism/charge/`, `simulation/presets/tier11a.py` and `tier11a_history.py` (23 presets),
 `docs/tier_notes/tier11a.md` (307 lines), `docs/walkthrough/tier11a.md`, the guide page `tier11a_boris.html` and this
 audit, on `main` at 8b481708. Checks run: a script over the 23 keys (each has an explainer and a link from the notes;
 `MILLIKANS_DROP_FALLING_AND_RISING` and `COULOMBS_BALANCE` are absent from the walkthrough); `tier11a.md` searched for
@@ -564,7 +564,7 @@ What this audit did not cover, or left open where an owner item has since decide
 ### Sprint P1: the record module in Tier 0 (item 95, Tier 11a (1); a logged re-opening of Tier 0)
 
 The worker moves `Source`, `measured`, `stated`, `quoted`, `upper_limit` and their `Measurement` from
-`simulation/data.py` into `engine/tier0_kinematics_scalar/records.py`, `simulation/data.py` importing them back so every
+`simulation/data.py` into `physics/kinematics/records.py`, `simulation/data.py` importing them back so every
 present import keeps working, and logs the re-opening in `tier0.md`. The test: `simulation.data.measured is
 records.measured`; `tests/test_architecture.py` passes (Tier 0 imports nothing later). The review checks no engine
 module imports `simulation/`.
@@ -573,7 +573,7 @@ module imports `simulation/`.
 
 The worker writes the CODATA 2022 constants the engine reads (e exact, h exact, c exact, μ₀ with its σ, m_e, m_p, the
 dalton, α) as one record in the module of P1, with the CODATA 2022 adjustment's publication (Mohr, Newell, Taylor and Tiesinga) as source, read for its tables, and
-`engine/tier11a_charge/units.py` reads them; CODATA 2018's μ₀ stays as a historical record where a preset cites it. The
+`physics/electromagnetism/charge/units.py` reads them; CODATA 2018's μ₀ stays as a historical record where a preset cites it. The
 test: μ₀'s σ equals CODATA 2022's; every Tier 11a test touching the constants passes. The review checks each figure
 against the publication.
 

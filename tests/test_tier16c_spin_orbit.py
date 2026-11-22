@@ -5,9 +5,9 @@ import math
 
 import pytest
 
-from engine.tier16b_fine_structure.constants import ALPHA
-from engine.tier16b_fine_structure.fine_structure import anomaly_splitting_cm, reduced_mass_rest_cm
-from engine.tier16c_thomas.spin_orbit import (
+from physics.quantum.fine_structure.constants import ALPHA
+from physics.quantum.fine_structure.fine_structure import anomaly_splitting_cm, reduced_mass_rest_cm
+from physics.quantum.thomas.spin_orbit import (
     doublet,
     doublet_with_anomaly,
     model_error,

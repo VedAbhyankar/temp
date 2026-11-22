@@ -8,7 +8,7 @@ Energy at the table's edge. A ball of mass m and radius r falls a height h. With
 
 Landings. Leaving the edge horizontally, each ball falls H in t = √(2H/g), so d = v t and d² = 4 h H/(1 + k). With g and the punto cancelled, the sliding landing is √(4 h H) and the rolling landing √(20 h H / 7), both in punti.
 
-The pull at the surface is G M / R² = 9.8202 m/s² (`engine.tier5_gravitation.units`), and H = 828 punti = 0.77832 m, so the fall takes 0.39814 s.
+The pull at the surface is G M / R² = 9.8202 m/s² (`physics.gravitation.units`), and H = 828 punti = 0.77832 m, so the fall takes 0.39814 s.
 
 ### The comparison
 
@@ -39,9 +39,9 @@ Change the ball's shape: a hollow sphere has I = (2/3) m r², so k = 2/3 and its
 ### Build it yourself
 
 ```python
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
-from engine.tier6_rotation.shapes import Ball
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
+from physics.rotation.shapes import Ball
 from simulation.datasets.galileo import HEIGHTS_116V, PUNTO, TABLE_116V
 BALL_MASS = decimal("1", KILOGRAM)
 BALL_RADIUS = decimal("0.01", METRE)
@@ -71,4 +71,4 @@ scene.stop_at_time(decimal("0.45", SECOND))
 
 ### Sources
 
-Galileo Galilei, working notes, Ms. Gal. 72, folio 116v (Biblioteca Nazionale Centrale, Florence; unpublished in his lifetime), as Drake reads it: the release heights and the five distances are Galileo's, recorded in `simulation/datasets/galileo.py` with their sigmas from the scatter about d = c √h. The table's 828 punti is Drake's reading as quoted in secondary accounts, unverified here. The punto is 0.94 mm (Drake, *Galileo: Pioneer Scientist*, 1990, p. 10). The moment of inertia I = (2/5) m r² is Tier 6's `Ball.inertia`. The Earth's GM and R are those of `engine.tier5_gravitation.units`.
+Galileo Galilei, working notes, Ms. Gal. 72, folio 116v (Biblioteca Nazionale Centrale, Florence; unpublished in his lifetime), as Drake reads it: the release heights and the five distances are Galileo's, recorded in `simulation/datasets/galileo.py` with their sigmas from the scatter about d = c √h. The table's 828 punti is Drake's reading as quoted in secondary accounts, unverified here. The punto is 0.94 mm (Drake, *Galileo: Pioneer Scientist*, 1990, p. 10). The moment of inertia I = (2/5) m r² is Tier 6's `Ball.inertia`. The Earth's GM and R are those of `physics.gravitation.units`.

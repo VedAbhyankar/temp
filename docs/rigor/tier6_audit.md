@@ -1,7 +1,7 @@
 # Tier 6's rotation: the rigour audit
 
 Written 2026-10-13 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 2, and section 7's row for
-Tier 6). It audits `engine/tier6_rotation/` on `main` at eaf5f804: `shapes.py`, `body.py`, `closed_form.py`,
+Tier 6). It audits `physics/rotation/` on `main` at eaf5f804: `shapes.py`, `body.py`, `closed_form.py`,
 `frames.py`, `turning.py`, `space.py`, `closed_form_space.py`, `planet_frame.py`, `nodes.py`, `units.py` and
 `assumptions.py`, with the simulation code that enforces Tier 6's assumptions (`simulation/scene.py`,
 `simulation/frames.py`, `simulation/bodies_in_space.py`, `simulation/assumptions.py`, A6.9 to A6.13 and A6.21) and
@@ -77,7 +77,7 @@ theory uses is missing).
 
 ### The tool's 75 findings
 
-`docs/RIGOR_AUDIT.md` lists 75 findings for `engine/tier6_rotation`. Ruled: 25 defects, 1 gap, 49 false positives.
+`docs/RIGOR_AUDIT.md` lists 75 findings for `physics/rotation`. Ruled: 25 defects, 1 gap, 49 false positives.
 
 R1, bare floats (20): 5 defects, 15 false positives.
 
@@ -256,7 +256,7 @@ and `tests/test_tier6_space.py` (three axes).
 ### Sprint 1: a ball's 2/5 exactly (D1, A6.2)
 
 The worker writes `checked_mass(mass, signs) * self.radius * self.radius * 2.0 / 5.0` at shapes.py:69, and checks
-by grep that no other factor in `engine/tier6_rotation/` is an inexact decimal (0.5, 0.25, 1.5, 5.0, 12.0 are
+by grep that no other factor in `physics/rotation/` is an inexact decimal (0.5, 0.25, 1.5, 5.0, 12.0 are
 exact). The test: `Ball(Quantity(1.0, METRE)).inertia(Quantity(1.0, KILOGRAM))` has
 `Fraction(I.lower) <= Fraction(2, 5) <= Fraction(I.upper)` (on `main`, false). The proof is section 4.1's last
 sentence. The review checks the grep.
@@ -299,7 +299,7 @@ the criterion.
 
 ### Sprint 3: the registry says why, or the code checks (D10; A6.1, A6.6, A6.7, A6.12, A6.14, A6.16)
 
-The worker adds to the statements of A6.6, A6.7 and A6.14 in `engine/tier6_rotation/assumptions.py`, and of A6.10
+The worker adds to the statements of A6.6, A6.7 and A6.14 in `physics/assumptions/tier6.py`, and of A6.10
 and A6.12 in `simulation/assumptions.py`, a sentence beginning "No check is possible:" with the reason (A6.6: where
 a shape's mass sits is the model itself; A6.7: the laws are definitions, checked through A6.11's comparison; A6.14:
 a rigid body has no speed of sound to compare, Tier 9 bounds what it leaves out; A6.10, A6.12: bookkeeping and
@@ -423,7 +423,7 @@ Three questions:
 
 The window's pass over Tier 6 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
 2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
-It read `engine/tier6_rotation/` (twelve modules), `simulation/presets/tier6.py`, `tier6_3d.py` and `tier6_thought.py`
+It read `physics/rotation/` (twelve modules), `simulation/presets/tier6.py`, `tier6_3d.py` and `tier6_thought.py`
 (17 presets), `docs/tier_notes/tier6.md` (357 lines), `docs/walkthrough/tier6.md`, the guide pages
 `tier6_turning_in_a_plane.html`, `tier6_racket_and_poinsot.html` and `tier2_tier6_frames.html`,
 `historical_presets.md` (rows 129 to 140) and this audit, on `main` at 7787b54a. Checks run: a script over the 17 keys
@@ -468,7 +468,7 @@ within its range. The review checks each figure's page.
 
 ### Sprint P2: Airy's term as the Foucault pendulum's model error (item 72), after Tier 0's P15 and P16
 
-The worker adds `airy_precession(a, b, omega, length)`, (3/8) a b ω / L², to `engine/tier6_rotation/frames.py` with its
+The worker adds `airy_precession(a, b, omega, length)`, (3/8) a b ω / L², to `physics/rotation/frames.py` with its
 source (Airy, *Mon. Not. R. Astron. Soc.* 11, 1851), and each Foucault preset carries it as the model error of the
 linear pull, a and b read from the run's swing; the explainer and `tier6.md:162` replace "leaves the plane's turning
 alone" with the term and its size. The test: the Observatoire's run prints Airy's term beside Ω sin λ, and the

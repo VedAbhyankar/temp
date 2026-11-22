@@ -8,7 +8,7 @@ import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
+from mathematics import quantity
 from simulation import presets, readings
 from simulation.presets.tier18c import TIER18C_PRESETS, saha_half, saha_tau_one
 from simulation.scene import Scene

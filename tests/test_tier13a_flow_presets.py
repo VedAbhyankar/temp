@@ -9,8 +9,8 @@ import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier13a_continuum import projection
+from mathematics import quantity
+from physics.continuum import projection
 from simulation import presets
 from simulation.datasets import cavity_ghia
 from simulation.presets.tier13a_flow import TIER13A_FLOW_PRESETS
@@ -72,7 +72,7 @@ def test_the_cavity_reaches_the_steady_criterion_and_its_minimum_is_0_0241_above
     scene = _run_to(presets.load(preset), 7.7)
     flow = scene.system("Lid-driven cavity, Re = 100")
     assert flow.steady and flow.ticks == 607
-    from engine.tier13a_continuum import cavity
+    from physics.continuum import cavity
 
     u_min, y_min = cavity.centreline_minimum(flow.state)
     assert u_min == pytest.approx(-0.18678, abs=2e-5)  # the run's minimum at N = 24 (recorded)

@@ -5,7 +5,7 @@ projection that removes it; the Helmholtz split drawn; the lid-driven cavity at 
 grids, its centreline beside Ghia, Ghia and Shin's least value, and Richardson's limit.
 
 Each drawing function returns one SVG element as text, for {{svg:ch30.NAME}}; each number function
-returns what the text reads with {{eval:ch30.NAME()}}. The schemes are engine/tier13a_continuum's
+returns what the text reads with {{eval:ch30.NAME()}}. The schemes are physics/continuum's
 advection.py, projection.py and cavity.py; the cavity's three runs, the slow part, are kept by
 simulation/run_cache.py under the hash of the code they ran on and recomputed when it changes.
 """
@@ -28,7 +28,7 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier13a_continuum import advection, cavity, diffusion, projection
+from physics.continuum import advection, cavity, diffusion, projection
 from simulation import run_cache
 from simulation.datasets import cavity_ghia
 from simulation.presets import tier13a_diffusion as dye

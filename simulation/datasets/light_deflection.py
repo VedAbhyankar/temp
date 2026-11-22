@@ -16,7 +16,7 @@ Units: arcseconds, at an impact parameter of the Sun's radius. Conventions: docs
   the comparison.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS
+from mathematics.quantity import DIMENSIONLESS
 from simulation.data import Dataset, Source, measured
 
 DYSON_1920 = Source(

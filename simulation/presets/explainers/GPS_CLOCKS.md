@@ -42,10 +42,10 @@ Load [Pound and Rebka's tower](preset:POUND_REBKA_1960), the same weak field at 
 ### Build it yourself
 
 ```python
-from engine.tier0_kinematics_scalar.quantity import sqrt
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
+from mathematics.quantity import sqrt
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 
 ORBIT = decimal("26561750", METRE)
 speed = sqrt(EARTH_GM / ORBIT)
@@ -66,4 +66,4 @@ scene.stop_at_time(decimal("86400", SECOND))
 
 N. Ashby, "Relativity in the Global Positioning System", Living Rev. Relativ. 6, 1 (2003), https://link.springer.com/article/10.12942/lrr-2003-1; equation (35) for the rate offset, equation (18) for the geoid's potential and its quadrupole term, section 9 for the semi-major axis and the equatorial radius, as simulation/datasets/relativity.py records them.
 
-The data: simulation/datasets/relativity.py (GPS figures). The engine: engine/tier15a_clocks_in_gravity/clocks.py, proper_time_along.
+The data: simulation/datasets/relativity.py (GPS figures). The engine: physics/relativity/general/clocks.py, proper_time_along.

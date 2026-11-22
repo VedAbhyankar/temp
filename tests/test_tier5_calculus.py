@@ -14,7 +14,7 @@ either order, and a derivative taken inside another never mixes with it.
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND_SQUARED,
@@ -23,13 +23,14 @@ from engine.tier0_kinematics_scalar.quantity import (
     agrees,
     decimal,
 )
-from engine.tier1_vectors.metric import EUCLIDEAN
-from engine.tier1_vectors.vector import Vector, Vector2, Vector3
-from engine.tier1_vectors.vector import agrees as vectors_agree
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier3_energy.units import JOULE
-from engine.tier5_gravitation import calculus, fields, potential
-from engine.tier5_gravitation.units import G
+from mathematics.metric import EUCLIDEAN
+from mathematics.vector import Vector, Vector2, Vector3
+from mathematics.vector import agrees as vectors_agree
+from mathematics.units_dynamics import KILOGRAM
+from mathematics.units_energy import JOULE
+from mathematics import calculus
+from physics.gravitation import fields, potential
+from physics.gravitation.units import G
 from registry_checks import missing_tests, uncited_enforcers
 
 MS2 = METRE_PER_SECOND_SQUARED
@@ -100,7 +101,7 @@ def test_second_derivatives_by_nested_duals_agree_in_either_order_and_seeds_neve
 
 
 def test_every_calculus_assumption_names_code_that_cites_it():
-    from engine.tier5_gravitation.assumptions import ASSUMPTIONS
+    from physics.assumptions.tier5 import ASSUMPTIONS
 
     [entry] = [a for a in ASSUMPTIONS if a.id == "A5.18"]
     assert uncited_enforcers([entry]) == [] and missing_tests([entry]) == []
@@ -111,7 +112,7 @@ def test_cached_sine_still_checks_dimension():
 
     sin(Quantity(0.5)) caches the result, but sin(Quantity(0.5, METRE)) must refuse
     before returning the cached result, since angles must be dimensionless."""
-    from engine.tier0_kinematics_scalar.quantity import DimensionError
+    from mathematics.quantity import DimensionError
 
     # Cache the dimensionless call
     result_dimensionless = calculus.sin(Quantity(0.5, DIMENSIONLESS))

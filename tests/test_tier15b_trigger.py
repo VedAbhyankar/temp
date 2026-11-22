@@ -11,7 +11,7 @@ with the residual within 0.5 standard uncertainties.
 Tier 15b's geodesics pass the trigger: the perihelion advance of the Schwarzschild orbit is the
 residual. The Newtonian twin stays in the test as the limit c → ∞, the advance 0."""
 
-from engine.tier5_gravitation.units import SUN_GM
+from physics.gravitation.units import SUN_GM
 from simulation.datasets.mercury_perihelion import MERCURY_PERIHELION
 from simulation.datasets.predictions import MERCURY
 
@@ -73,7 +73,7 @@ def test_einsteins_1915_value_agrees_with_the_residual():
 def test_the_geodesic_orbit_advances_by_the_residual():
     """Tier 15b's Schwarzschild orbit of Mercury, run for a century, agrees with the residual
     within 3σ: the trigger is passed when the geodesic's advance per century is the residual's."""
-    from engine.tier15b_geodesics.perihelion import advance_per_century_arcseconds
+    from physics.relativity.general.perihelion import advance_per_century_arcseconds
     from simulation.datasets.mercury_perihelion import MERCURY_ECCENTRICITY, MERCURY_SEMI_MAJOR_AXIS
 
     au = 149597870700.0  # metres, exact (IAU 2012 B2)

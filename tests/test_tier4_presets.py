@@ -18,12 +18,12 @@ import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
-from engine.tier1_vectors import vector
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier6_rotation import shapes
+from mathematics import quantity
+from mathematics.quantity import DIMENSIONLESS, decimal
+from mathematics import vector
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.rotation import shapes
 from simulation import presets, readings
 from simulation.presets.tier4_thought import TIER4_THOUGHT_PRESETS
 from simulation.scene import Scene

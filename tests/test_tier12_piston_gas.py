@@ -14,20 +14,14 @@ import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier12_thermodynamics import equations_of_state as states
-from engine.tier12_thermodynamics.gas import Disc, HardDiscGas
-from engine.tier12_thermodynamics.moving_wall import MovingWall
-from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
+from mathematics import quantity
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.vector import Vector
+from mathematics.units_dynamics import KILOGRAM
+from physics.thermodynamics import equations_of_state as states
+from physics.thermodynamics.gas import Disc, HardDiscGas
+from physics.thermodynamics.moving_wall import MovingWall
+from physics.thermodynamics.units import BOLTZMANN, KELVIN
 from simulation import piston_readings, presets, readings
 from simulation.data import compare
 from simulation.presets import tier12_piston

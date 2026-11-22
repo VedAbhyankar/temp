@@ -1,17 +1,15 @@
 """Tier 11a: the Lorentz force from Tier 10's Euler-Lagrange equations of the charged L."""
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    agrees,
-    decimal,
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, agrees, decimal
+from mathematics.vector import Vector2
+from physics.electromagnetism.charge import lorentz
+from physics.electromagnetism.charge.lagrangian import canonical_momentum, charged_lagrangian
+from physics.electromagnetism.charge.units import (
+    ELEMENTARY_CHARGE,
+    PROTON_MASS,
+    TESLA,
+    VOLT_PER_METRE,
 )
-from engine.tier1_vectors.vector import Vector2
-from engine.tier11a_charge import lorentz
-from engine.tier11a_charge.lagrangian import canonical_momentum, charged_lagrangian
-from engine.tier11a_charge.units import ELEMENTARY_CHARGE, PROTON_MASS, TESLA, VOLT_PER_METRE
 
 E, B = decimal("1000", VOLT_PER_METRE), decimal("1", TESLA)
 

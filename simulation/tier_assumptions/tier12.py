@@ -3,7 +3,7 @@
 Moved from simulation/statistical_assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
 """
 
-from engine.tier0_kinematics_scalar.assumptions import Assumption
+from physics.assumptions.tier0 import Assumption
 
 _SCENE = "simulation.scene.Scene"
 _SYSTEMS = "simulation.systems.SystemsMixin"

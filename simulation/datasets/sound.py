@@ -7,7 +7,7 @@ nonzero digit, read as a bound (kind "maximum", decision 2 of docs/plans/decisio
 the rounding alone, which says nothing of how far one steel differs from another.
 """
 
-from engine.tier0_kinematics_scalar.quantity import Dimension
+from mathematics.quantity import Dimension
 from simulation.data import Dataset, Source, measured
 
 SPEED = Dimension(length=1, time=-1)

@@ -4,19 +4,13 @@ voltage law and checked against its closed form."""
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    SECOND,
-    Quantity,
-    agrees,
-)
-from engine.tier1_vectors.angles import PI
-from engine.tier9_oscillation import closed_form
-from engine.tier11a_charge.units import AMPERE, FARAD, HENRY, OHM, VOLT
-from engine.tier11b_induction import circuit
-from engine.tier11b_induction.network import CoupledCircuits, check_positive_definite
-from engine.tier11b_induction.ring import Ring
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, agrees
+from mathematics.angles import PI
+from physics.oscillation import closed_form
+from physics.electromagnetism.charge.units import AMPERE, FARAD, HENRY, OHM, VOLT
+from physics.electromagnetism.induction import circuit
+from physics.electromagnetism.induction.network import CoupledCircuits, check_positive_definite
+from physics.electromagnetism.induction.ring import Ring
 
 
 def m(value):

@@ -5,7 +5,7 @@ fine structure, which the Schrodinger levels of Tier 14b do not contain (it belo
 Derivation: docs/tier_notes/tier14b.md, "The Balmer lines".
 """
 
-from engine.tier14b_atom.balmer import BALMER_LINES, comparisons, within_fine_structure
+from physics.quantum.atom.balmer import BALMER_LINES, comparisons, within_fine_structure
 from simulation.datasets.hydrogen_lines import BALMER_AIR
 
 

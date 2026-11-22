@@ -3,7 +3,7 @@ cites it, and checked, and no id is used twice."""
 
 from registry_checks import missing_tests, uncited_enforcers
 
-from engine.tier11c_fields_that_move.assumptions import ASSUMPTIONS
+from physics.assumptions.tier11c import ASSUMPTIONS
 from simulation import readings
 from simulation.assumptions import TIER11C_ASSUMPTIONS
 

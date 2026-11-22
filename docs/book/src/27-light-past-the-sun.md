@@ -1,7 +1,7 @@
 # Light past the Sun
 
 ::: sim
-The numbers of this chapter are read as the book is built by `tools/book_figures/ch27.py`: the deflections from `engine/tier15c_light/deflection.py` at an impact parameter of the Sun's radius, 6.957 × 10⁸ m (the IAU nominal value), with Tier 5's GM of the Sun; the 1919 figures as Dyson, Eddington and Davidson printed them, transcribed into the module with their section and page.
+The numbers of this chapter are read as the book is built by `tools/book_figures/ch27.py`: the deflections from `physics/relativity/general/deflection.py` at an impact parameter of the Sun's radius, 6.957 × 10⁸ m (the IAU nominal value), with Tier 5's GM of the Sun; the 1919 figures as Dyson, Eddington and Davidson printed them, transcribed into the module with their section and page.
 
 {{session}}
 >>> from book_figures import ch27
@@ -48,7 +48,7 @@ For the Sun he gives the result alone: with "die Beschleunigung der Schwere auf 
 What carries over unchanged is the law: a deflection proportional to the attraction and inverse to the square of the speed, with the hyperbola as the path. What was reinterpreted is the corpuscle, which a later century replaced by a wave. What the modern form changes is bookkeeping that hid the agreement: g as the fall in the first second, ω as one arm, and the Sun's distance behind the Earth's figure.
 
 ::: sim
-`deflection.soldner_deflection(gm, b, c)` in `engine/tier15c_light/deflection.py` returns 2GM/(c² b) and refuses a GM, b or c at or below zero. [The Sun bends a ray](preset:SUN_BENDS_LIGHT) sends a test body at c past the Sun at b = R_sun under Newton's law; the preset's evidence panel sets Soldner's {{eval:number(ch27.soldner(), 4)}}″ and the null orbit's value beside the 1919 measurements.
+`deflection.soldner_deflection(gm, b, c)` in `physics/relativity/general/deflection.py` returns 2GM/(c² b) and refuses a GM, b or c at or below zero. [The Sun bends a ray](preset:SUN_BENDS_LIGHT) sends a test body at c past the Sun at b = R_sun under Newton's law; the preset's evidence panel sets Soldner's {{eval:number(ch27.soldner(), 4)}}″ and the null orbit's value beside the 1919 measurements.
 :::
 
 ## A wave front that turns {#sec:wavefront}

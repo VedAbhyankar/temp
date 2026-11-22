@@ -27,22 +27,16 @@ from book_figures.ch0_marks import (
     text,
     ticks,
 )
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-)
-from engine.tier1_vectors import angles
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier9_oscillation import linear
-from engine.tier10_analytical import integrators
-from engine.tier10_analytical.coordinates import Coordinates, PhaseState
-from engine.tier10_analytical.lagrangian import LagrangianSystem
-from engine.tier11a_charge import lorentz
-from engine.tier11a_charge.units import COULOMB, TESLA
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity
+from mathematics import angles
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.oscillation import linear
+from physics.analytical import integrators
+from physics.analytical.coordinates import Coordinates, PhaseState
+from physics.analytical.lagrangian import LagrangianSystem
+from physics.electromagnetism.charge import lorentz
+from physics.electromagnetism.charge.units import COULOMB, TESLA
 
 # The unit oscillator, x'' = -x: a mass of 1 kg on a spring of 1 N/m, omega = 1 rad/s.
 SPRING = LagrangianSystem(

@@ -3,7 +3,7 @@
 Two accounts of the world stand side by side at the end of {{ref:part:IX}}, and they do not fit together. Newton's law of gravitation, {{ref:eq:7/newton-law}}, gives the pull on the Moon from the place of the Earth at the same instant. Special relativity allows no influence to travel faster than light, and it gives the phrase "at the same instant", said of two separated places, no meaning that observers in relative motion share. A law that needs the simultaneous places of two bodies has no form that every inertial observer would write alike. Newton himself had called action at a distance through a vacuum an absurdity ({{ref:sec:7/at-once}}), and in his law it stayed, because nothing measured in two centuries asked for anything else.
 
 ::: sim
-Every computed number in this stretch is worked out as the book is built, by the functions of `tools/book_figures/ch25.py` on the arithmetic of `engine/tier15a_clocks_in_gravity`, the records of `simulation/datasets/gravity_clocks.py`, `relativity.py` and `mercury_perihelion.py`, and the run of the preset `POUND_REBKA_1960`; the text reads each value from them.
+Every computed number in this stretch is worked out as the book is built, by the functions of `tools/book_figures/ch25.py` on the arithmetic of `physics/relativity/general`, the records of `simulation/datasets/gravity_clocks.py`, `relativity.py` and `mercury_perihelion.py`, and the run of the preset `POUND_REBKA_1960`; the text reads each value from them.
 
 {{session}}
 >>> from book_figures import ch25
@@ -135,7 +135,7 @@ For a clock's rate f(u) = √(1 + 2u), with f(0) = 1, f′(0) = 1 and f″(ξ) =
 At the Earth's surface u = {{eval:number(ch25.surface_ratio()[0].value, 4)}}, and the bound is {{eval:number(ch25.surface_ratio()[1], 2)}}, eleven orders of magnitude below the rate's departure from 1. The ratio of two rates, {{ref:eq:redshift-exact}}, has first-order part 1 − (u₂ − u₁), and two applications of {{ref:eq:rate-bound}}, with the cross term u₁(u₂ − u₁) they leave, bound what it omits; at the tower the bound is {{eval:number(ch25.one_way_bound(), 2)}}, a part in {{eval:f"{round(ch25.shift_over_bound(), -2):.0f}"}} of the shift. The first-order formula is the exact one, at the tower, to far better than any measurement of it. The condition |u| < ½ is part of the result: the expansion, and the weak metric with it, holds in a field where the potential's share of c² is small.
 
 ::: sim
-`clocks.rate_at_rest`, `clocks.rate_truncation` and `clocks.clock_rate_ratio_bound` in `engine/tier15a_clocks_in_gravity/clocks.py` compute the rate, the bound {{ref:eq:rate-bound}} and the ratio's bound, each moved outward past its own roundings; `metric.weak_field_ratio` refuses a potential whose share |Φ/c²| reaches ½ (A15a.1), and `metric.metric_components` returns the two coefficients of {{ref:eq:weak-metric}}, which are −1 and 1 at Φ = 0, the flat interval of Part IX.
+`clocks.rate_at_rest`, `clocks.rate_truncation` and `clocks.clock_rate_ratio_bound` in `physics/relativity/general/clocks.py` compute the rate, the bound {{ref:eq:rate-bound}} and the ratio's bound, each moved outward past its own roundings; `metric.weak_field_ratio` refuses a potential whose share |Φ/c²| reaches ½ (A15a.1), and `metric.metric_components` returns the two coefficients of {{ref:eq:weak-metric}}, which are −1 and 1 at Φ = 0, the flat interval of Part IX.
 :::
 
 ## The exact field of a point mass {#sec:schwarzschild}

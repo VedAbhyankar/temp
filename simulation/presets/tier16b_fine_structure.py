@@ -9,19 +9,12 @@ recoil and QED scales (A16b.1, A16b.3), and the verdict is statistical (A0.40). 
 carry no uncertainty, so their row is undecided.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Dimension,
-    Quantity,
-    decimal,
-)
-from engine.tier16b_fine_structure import constants as nist
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Dimension, Quantity, decimal
+from physics.quantum.fine_structure import constants as nist
 from simulation.datasets import hydrogen_lines as asd
 from simulation.datasets.hydrogen_lines import HYDROGEN_LEVELS
-from engine.tier16b_fine_structure import dirac
-from engine.tier16b_fine_structure import fine_structure as fs
+from physics.quantum.fine_structure import dirac
+from physics.quantum.fine_structure import fine_structure as fs
 from simulation.data import Measurement, Source, measured
 from simulation.presets.preset import Preset
 

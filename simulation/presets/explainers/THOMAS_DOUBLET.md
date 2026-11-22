@@ -6,7 +6,7 @@ Hydrogen's 2P doublet, 2P3/2 minus 2P1/2, is measured to 0.3658881 cm⁻¹ with 
 
 ### The calculator's answer
 
-Every figure below is computed by `engine/tier16c_thomas/spin_orbit.py` as a quantity with its range: the constants enter with three standard uncertainties either side (CODATA 2022), and the rounding of each operation widens the range. Each truncated doublet carries its first omitted term, computed, as its model error (A16c.3).
+Every figure below is computed by `physics/quantum/thomas/spin_orbit.py` as a quantity with its range: the constants enter with three standard uncertainties either side (CODATA 2022), and the rounding of each operation widens the range. Each truncated doublet carries its first omitted term, computed, as its model error (A16c.3).
 
 1. Without the Thomas half, f = 1 (A16c.2): 0.730060 cm⁻¹, which is 21,886.648 MHz. Against NIST's, the residual is 7.2834e+05 σ: the plain sum is twice the measured doublet.
 2. With the Thomas half, f = 1/2: 0.365030 cm⁻¹, which is 10,943.324 MHz. Its residual is -1716.2 σ against the measurement's σ alone. Its first omitted term is the anomaly's 2 a_e of the leading term, 8.4569e-04 cm⁻¹; carried beside σ, the residual is -1.01 combined standard uncertainties: it agrees, as a truncation that knows its own size.

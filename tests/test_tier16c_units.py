@@ -5,8 +5,8 @@ This test fails if the factor is lost again."""
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import Dimension
-from engine.tier16c_thomas import spin_orbit as so
+from mathematics.quantity import Dimension
+from physics.quantum.thomas import spin_orbit as so
 
 
 def test_a_doublet_held_in_si_is_a_hundred_times_its_value_in_cm_inverse():

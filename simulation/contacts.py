@@ -13,7 +13,7 @@ the scene calls after each step. The last part registers the bend of A7.6 for th
 
 import itertools
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND_SQUARED,
@@ -21,21 +21,21 @@ from engine.tier0_kinematics_scalar.quantity import (
     between,
     decimal,
 )
-from engine.tier0_kinematics_scalar.quantity import agrees as quantities_agree
-from engine.tier1_vectors.vector import Vector, agrees
-from engine.tier3_energy import energy
-from engine.tier4_momentum import momentum
-from engine.tier4_momentum.collisions import PAIR
-from engine.tier6_rotation.units import RADIAN_PER_SECOND_SQUARED
-from engine.tier7_collision import broad, narrow, outline, solver
-from engine.tier7_collision.impulse import (
+from mathematics.quantity import agrees as quantities_agree
+from mathematics.vector import Vector, agrees
+from physics.energy import energy
+from physics.momentum import momentum
+from physics.momentum.collisions import PAIR
+from mathematics.units_rotation import RADIAN_PER_SECOND_SQUARED
+from physics.collision import broad, narrow, outline, solver
+from physics.collision.impulse import (
     ONE_LINE,
     OURS,
     checked_line,
     checked_range,
     checked_restitution,
 )
-from engine.tier7_collision.restitution import SpeedLaw, envelope
+from physics.collision.restitution import SpeedLaw, envelope
 from simulation import rigidity, universe
 
 ELASTIC = decimal("1", DIMENSIONLESS)  # the scene's restitution until one is chosen (A7.14)

@@ -31,9 +31,9 @@ Choose *RK4* in the view's chooser: fourth order, more accurate in a step, and y
 ### Build it yourself
 
 ```python
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier9_oscillation.units import CUBIC_STIFFNESS, STIFFNESS
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from mathematics.units_oscillation import CUBIC_STIFFNESS, STIFFNESS
 
 scene.set_axes(2)
 scene.set_step_size(decimal("0.001", SECOND))

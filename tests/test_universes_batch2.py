@@ -5,17 +5,10 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    DIMENSIONLESS,
-    Dimension,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector, Vector2
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier5_gravitation.fields import PER_SECOND
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, DIMENSIONLESS, Dimension, decimal
+from mathematics.vector import Vector, Vector2
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.gravitation.fields import PER_SECOND
 from simulation import presets, readings
 from simulation.scene import Scene
 

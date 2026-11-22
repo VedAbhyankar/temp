@@ -13,7 +13,7 @@ from fractions import Fraction
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     SECOND,
@@ -21,7 +21,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     IndeterminateError,
     Quantity,
 )
-from engine.tier14a_waves_of_matter.complex_disc import (
+from mathematics.complex_disc import (
     ComplexDisc,
     add,
     conjugate,
@@ -35,9 +35,9 @@ from engine.tier14a_waves_of_matter.complex_disc import (
     reciprocal,
     subtract,
 )
-from engine.tier14a_waves_of_matter.errors import norm_budget
-from engine.tier14a_waves_of_matter.grid import Grid
-from engine.tier14a_waves_of_matter.schrodinger import evolve
+from mathematics.grid_errors import norm_budget
+from physics.quantum.waves.grid import Grid
+from physics.quantum.waves.schrodinger import evolve
 
 NM = 1e-9
 MASS = 9.1093837015e-31

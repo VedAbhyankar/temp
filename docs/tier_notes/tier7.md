@@ -4,7 +4,7 @@ Tier 6 closed on two boxes 0.2 m square. The upper one is tilted 30°, falls at 
 
 Tier 7 finds the point. Its answer for the two boxes, with $e = 0.5$: the corner closes on the face at 2.366 m/s, the floor of the lower box pushes back with an impulse of 1.47758 N s, the corner leaves at 1.18301 m/s, and the spins change from +5 and −5 rad/s to −3.11249 and +3.11249 rad/s (`tests/test_tier7_contacts.py`, Tier 6's trigger in Tier 7's vocabulary). Each box is moved by the blow and turned by it, as the blow's place demands.
 
-To get there Tier 7 asks four questions of every pair of shapes, in order. Which pairs might touch? Do they touch? Where, and along which line? What impulse at that place sends them apart as the bodies demand? This is the pipeline of every rigid-body engine since Erin Catto's box2d-lite: broad phase, narrow phase, contact manifold, sequential impulses (`engine/tier7_collision/`). The simulation runs it after every step in contact mode, with static bodies for floors and walls and a coefficient of restitution for each pair (`simulation/contacts.py`, `simulation/scene.py`).
+To get there Tier 7 asks four questions of every pair of shapes, in order. Which pairs might touch? Do they touch? Where, and along which line? What impulse at that place sends them apart as the bodies demand? This is the pipeline of every rigid-body engine since Erin Catto's box2d-lite: broad phase, narrow phase, contact manifold, sequential impulses (`physics/collision/`). The simulation runs it after every step in contact mode, with static bodies for floors and walls and a coefficient of restitution for each pair (`simulation/contacts.py`, `simulation/scene.py`).
 
 ## Scope
 
@@ -381,7 +381,7 @@ Every choice is a Scene call and a sandbox control:
 
 ## Assumptions
 
-Every assumption is stated in code, with the code that enforces it, which cites it back by id, and the tests that check it. The registries in `engine/tier7_collision/assumptions.py` and `simulation/assumptions.py` (`TIER7_ASSUMPTIONS`) are authoritative. The assumptions of Tiers 0 to 6 all still hold.
+Every assumption is stated in code, with the code that enforces it, which cites it back by id, and the tests that check it. The registries in `physics/assumptions/tier7.py` and `simulation/assumptions.py` (`TIER7_ASSUMPTIONS`) are authoritative. The assumptions of Tiers 0 to 6 all still hold.
 
 | Id | Title | Statement | Enforced by |
 |---|---|---|---|
@@ -502,7 +502,7 @@ Tier 8 re-opened Tier 7, each change its own commit, logged here.
    and 4.2e-5 m on 4.12e-5 m (commit 570c01a), when the force a contact carries to the next step came to be declared to
    the passes' residual of two steps (A8.10). A limit raised to fit a result checks nothing, and the reviewer of Tier 8
    rejected the last raise. The reason for this re-opening is that rejection. The test keeps the nominal demand, 1e-5 m,
-   and now derives the top box's range from its terms step by step (`engine/tier8_constraints/budget.py`): the
+   and now derives the top box's range from its terms step by step (`physics/constraints/budget.py`): the
    velocity's width carried by Euler's step, Euler's error on an acceleration known to the pull's range and the
    carried force's residual, the pull's variation over the step, and the solve's widening beyond what Euler declared.
    It checks the run within the derived range and within 1e-5 of it. The derivation came out below the run at first,
@@ -512,7 +512,7 @@ Tier 8 re-opened Tier 7, each change its own commit, logged here.
 3. The reaction at a contact point, a bend of A4.3 (2026-10-07, the alternate universes; logged in `tier4.md`, Re-openings, item 2). `solver.resolve` takes the universe's reaction $\lambda$: between two moving bodies body a takes $\lambda$ times the impulse body b takes, and K, the declared ranges and `Contact`'s check follow it. A static body's point keeps $\lambda  = 1$. Preset: [A glancing hit whose impulses are no pair](preset:GLANCING_HIT_WITHOUT_THE_THIRD_LAW).
 4. The line of a contact's pushes, bendable (A7.5, 2026-10-08). The collisions catalogue asks for a universe whose collisions keep momentum and lose angular momentum. `impulse.lever_arm` takes the offset s of a push's line, `impulse.checked_line` holds it within 0.1 m, and the Tier 7 solver and its declared ranges pass +s for the first body and −s for the second (`solver.resolve(line=...)`, `declared.geometry`). `simulation/contacts.py` registers the bend; the contact log's check of angular momentum (A7.17) reads it, and the Laws table withdraws the law. Tier 8's solver keeps one line: the bend is refused on a scene that uses it, and its step refuses a bent scene (A7.5). Preset: [Pushes on two lines](preset:PUSHES_ON_TWO_LINES).
 5. A velocity-dependent restitution (A7.23, 2026-10-11, batch B5 of `docs/plans/historical_presets.md`). A7.6 said e is a
-   plain number; the ice experiments show it falls with the normal impact speed. `engine/tier7_collision/restitution.py`
+   plain number; the ice experiments show it falls with the normal impact speed. `physics/collision/restitution.py`
    adds `SpeedLaw`, `restitution_at` and `envelope`; `impulse.checked_restitution` admits a law whose values lie in 0 to 1;
    `solver._points` reads e per point; `simulation/contacts.py` logs a pair's envelope and names a law in its warnings;
    `Scene.set_restitution` and `set_pair_restitution` take a law (A7.14). Constant e is unchanged. Section "A restitution

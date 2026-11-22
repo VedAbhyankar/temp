@@ -1,4 +1,4 @@
-"""Tier 19's assumption A19.1, checked on its line in engine/tier19_stars/structure.py.
+"""Tier 19's assumption A19.1, checked on its line in physics/stars/structure.py.
 
 A19.1: a self-gravitating ideal gas in hydrostatic equilibrium, polytropic with an index in [0, 3], whose radiation
 pressure at the centre is below 1e-2 of the gas pressure there.
@@ -6,8 +6,8 @@ pressure at the centre is below 1e-2 of the gas pressure there.
 
 import pytest
 
-from engine.tier19_stars.structure import RADIATION_LIMIT, ball, uniform_ball
-from engine.tier19_stars.units import SOLAR_MASS, SOLAR_RADIUS
+from physics.stars.structure import RADIATION_LIMIT, ball, uniform_ball
+from physics.stars.units import SOLAR_MASS, SOLAR_RADIUS
 
 MU = 0.6135  # the zero-age Sun's mean molecular weight (tests/test_tier19_stars.py)
 

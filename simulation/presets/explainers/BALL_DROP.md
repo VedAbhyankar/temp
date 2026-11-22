@@ -35,8 +35,8 @@ In the Time panel, set the step to 0.01 s and run again. The landing is noticed 
 ### Build it yourself
 
 ```python
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
 from simulation.uniform_field import uniform_field_model_error
 
 scene.set_axes(2)
@@ -59,4 +59,4 @@ scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
 
 ### Sources
 
-MIT 8.01 Fall 1999 (Lewin), Lec. 1 (units, measurement, dimensional analysis) and Lec. 2 (one-dimensional kinematics); MIT 18.01 Fall 2006 (Jerison), Lec. 1 (velocity as the derivative of position). The Earth's G M and radius: engine/tier5_gravitation/units.py, from the sources in docs/tier_notes/tier5.md.
+MIT 8.01 Fall 1999 (Lewin), Lec. 1 (units, measurement, dimensional analysis) and Lec. 2 (one-dimensional kinematics); MIT 18.01 Fall 2006 (Jerison), Lec. 1 (velocity as the derivative of position). The Earth's G M and radius: physics/gravitation/units.py, from the sources in docs/tier_notes/tier5.md.

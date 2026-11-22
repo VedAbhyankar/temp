@@ -37,7 +37,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, decimal  # noqa: E402
+from mathematics.quantity import SECOND, decimal  # noqa: E402
 from simulation import gas_readings, presets, readings, system_readings, tide_readings  # noqa: E402
 from simulation import run_cache  # noqa: E402
 from simulation.presets import saved_runs  # noqa: E402

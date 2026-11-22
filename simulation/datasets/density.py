@@ -9,7 +9,7 @@ same pages he reports Maskelyne's figure from the hill Schehallien. Figures are 
 printed (Cavendish's comma is a decimal point).
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Dimension, Quantity
+from mathematics.quantity import DIMENSIONLESS, Dimension, Quantity
 from simulation.data import Dataset, Source, measured, stated
 
 CAVENDISH_1798 = Source(

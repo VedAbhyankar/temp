@@ -1,7 +1,7 @@
 # Tier 8's constraints: the rigour audit
 
 Written 2026-10-14 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 2, and section 7's row for
-Tier 8). It audits `engine/tier8_constraints/` on `main` at 757af9c2: `rows.py`, `friction.py`, `contact.py`,
+Tier 8). It audits `physics/constraints/` on `main` at 757af9c2: `rows.py`, `friction.py`, `contact.py`,
 `joints.py`, `constraint.py`, `declared.py`, `within.py`, `budget.py`, `correction.py`, `lohner.py`, `elliptic.py`,
 `pendulum.py` and `assumptions.py`, with the simulation code that enforces Tier 8's assumptions
 (`simulation/constraints.py`, `simulation/constraint_assumptions.py`, and the `A8.` lines of `simulation/contacts.py`).
@@ -90,7 +90,7 @@ theory uses is missing).
 
 ### The tool's 152 findings
 
-`docs/RIGOR_AUDIT.md` lists 152 findings for `engine/tier8_constraints`. Ruled: 64 defects, 7 gaps, 81 false
+`docs/RIGOR_AUDIT.md` lists 152 findings for `physics/constraints`. Ruled: 64 defects, 7 gaps, 81 false
 positives.
 
 R1, bare floats (33): 20 defects, 1 gap, 12 false positives.
@@ -297,7 +297,7 @@ review checks each id against its registry statement and each kind against the c
 
 ### Sprint 2: the registry says what keeps each assumption (D12)
 
-In `engine/tier8_constraints/assumptions.py` the worker adds to A8.1, A8.4, A8.5, A8.6, A8.7, A8.10, A8.13, A8.23,
+In `physics/assumptions/tier8.py` the worker adds to A8.1, A8.4, A8.5, A8.6, A8.7, A8.10, A8.13, A8.23,
 A8.25, A8.28 and A8.29 either "Kept by construction at <module.function>:" with the line's role, or "No check is
 possible:" with the reason (A8.28: the string's mass is the model; A8.29: the axle's torque is the model). The
 docstrings' id lists are made true (A8.25 is the engine registry's; the simulation's covers A8.12, A8.15 to A8.20 and
@@ -456,7 +456,7 @@ Three questions:
 
 The window's pass over Tier 8 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
 2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
-It read `engine/tier8_constraints/`, `simulation/presets/tier8.py` and `tier8_history.py` (23 presets),
+It read `physics/constraints/`, `simulation/presets/tier8.py` and `tier8_history.py` (23 presets),
 `docs/tier_notes/tier8.md` (1176 lines), `docs/walkthrough/tier8.md` (70 lines), the guide page
 `tier8_constraints.html`, `simulation/datasets/galileo.py` and this audit, on `main` at cce0511e. Checks run: a script
 over the 23 keys (every preset has an explainer and a link from the notes; 16 are absent from the walkthrough); counts

@@ -3,10 +3,10 @@ reading of a pair's field (films/pair_light.py; A11.43, A11.53)."""
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, Quantity
-from engine.tier11a_charge.units import ELEMENTARY_CHARGE
-from engine.tier11c_fields_that_move import retarded
-from engine.tier11c_fields_that_move.retarded import LIGHT, Arc
+from mathematics.quantity import SECOND, Quantity
+from physics.electromagnetism.charge.units import ELEMENTARY_CHARGE
+from physics.electromagnetism.fields_that_move import retarded
+from physics.electromagnetism.fields_that_move.retarded import LIGHT, Arc
 from simulation import film_readings
 from simulation.scene import Scene
 

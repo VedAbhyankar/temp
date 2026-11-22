@@ -6,8 +6,8 @@ Derivations: docs/tier_notes/tier3.md.
 
 import functools
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, Quantity
-from engine.tier1_vectors.vector import Vector
+from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity
+from mathematics.vector import Vector
 
 from book_figures._draw import (
     SERIES,

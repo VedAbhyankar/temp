@@ -5,10 +5,10 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, Quantity, agrees, decimal
-from engine.tier1_vectors.angles import PI
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier11c_fields_that_move import radiation, retarded, units
+from mathematics.quantity import SECOND, Quantity, agrees, decimal
+from mathematics.angles import PI
+from mathematics.units_dynamics import KILOGRAM
+from physics.electromagnetism.fields_that_move import radiation, retarded, units
 from simulation.fields_that_move import FieldSpace
 
 C = retarded.LIGHT

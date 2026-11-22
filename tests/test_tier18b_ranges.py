@@ -8,8 +8,8 @@ records' convention) is carried through the chain as a Quantity, and the outputs
 
 import pytest
 
-from engine.tier0_kinematics_scalar.records import CODATA_2022
-from engine.tier18b_nucleosynthesis.nucleosynthesis import (
+from physics.kinematics.records import CODATA_2022
+from physics.cosmology.nucleosynthesis.nucleosynthesis import (
     FINE_STRUCTURE,
     FINE_STRUCTURE_RANGE,
     G_A,
@@ -48,7 +48,11 @@ def test_the_ranges_bracket_each_nominal_value_and_carry_a_width():  # A18b.6
 
 def test_the_deuterium_time_takes_its_width_from_eta_alone_and_falls_as_eta_rises():  # A18b.6
     # t_D depends on eta alone (A18b.4): a larger eta raises T_D, so the bottleneck opens earlier
-    from engine.tier18b_nucleosynthesis.nucleosynthesis import ETA_RANGE, age_s, deuterium_temperature_mev
+    from physics.cosmology.nucleosynthesis.nucleosynthesis import (
+        ETA_RANGE,
+        age_s,
+        deuterium_temperature_mev,
+    )
 
     t_d = estimate_ranges()["deuterium_time"]
     assert t_d.lower < t_d.value < t_d.upper
@@ -81,7 +85,7 @@ def test_every_output_is_monotone_along_each_input_so_the_corners_bound_it():  #
 
 
 def test_the_simpson_error_at_two_thousand_panels_lies_inside_the_thermal_margin():  # A18b.6
-    from engine.tier18b_nucleosynthesis import nucleosynthesis as m
+    from physics.cosmology.nucleosynthesis import nucleosynthesis as m
 
     t_f = freeze_out_temperature_mev()
     coarse = m.thermal_destruction_mev5(t_f)
@@ -96,8 +100,14 @@ def test_the_simpson_error_at_two_thousand_panels_lies_inside_the_thermal_margin
 
 
 def test_the_monotone_chain_has_positive_slope_in_the_freeze_out_temperature_over_the_bracket():  # A18b.6
-    from engine.tier18b_nucleosynthesis.nucleosynthesis import NEUTRON_LIFETIME_S, NEUTRON_PROTON_MASS_DIFFERENCE_MEV as Q
-    from engine.tier18b_nucleosynthesis.nucleosynthesis import entropy_slope, hubble_through_annihilation
+    from physics.cosmology.nucleosynthesis.nucleosynthesis import (
+        NEUTRON_LIFETIME_S,
+        NEUTRON_PROTON_MASS_DIFFERENCE_MEV as Q,
+    )
+    from physics.cosmology.nucleosynthesis.nucleosynthesis import (
+        entropy_slope,
+        hubble_through_annihilation,
+    )
 
     for t in (0.1, 0.3, 0.68, 1.0, 2.0, 5.0):  # the freeze-out bracket of A18b.2
         dt_dt = -(1.0 + entropy_slope(t) / 3.0) / (hubble_through_annihilation(t) * t)  # dt/dT through the annihilation
@@ -106,7 +116,7 @@ def test_the_monotone_chain_has_positive_slope_in_the_freeze_out_temperature_ove
 
 
 def test_a18b_6_refuses_a_nominal_value_outside_its_corners():  # A18b.6
-    from engine.tier18b_nucleosynthesis import nucleosynthesis as m
+    from physics.cosmology.nucleosynthesis import nucleosynthesis as m
 
     with pytest.raises(ValueError, match="A18b.6"):
         m._range(1.0, [2.0, 3.0], m.THERMAL_RELATIVE)

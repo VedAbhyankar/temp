@@ -20,15 +20,15 @@ polar() and spherical(), so a vector typed by its angles is the very vector a
 preset builds from the same numbers.
 """
 
-from engine.tier11a_charge.units import (
+from physics.electromagnetism.charge.units import (
     AMPERE,
     AMPERE_METRE_SQUARED,
     COULOMB,
     TESLA,
     VOLT_PER_METRE,
 )
-from engine.tier12_thermodynamics.units import KELVIN
-from engine.tier0_kinematics_scalar.quantity import (
+from physics.thermodynamics.units import KELVIN
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -36,13 +36,13 @@ from engine.tier0_kinematics_scalar.quantity import (
     SECOND,
     decimal,
 )
-from engine.tier1_vectors.angles import PI, degrees, polar, spherical
-from engine.tier1_vectors.vector import Vector, Vector2, Vector3
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier5_gravitation.units import GM
-from engine.tier6_rotation import shapes as shape_kinds
-from engine.tier6_rotation.units import NEWTON_METRE, RADIAN, RADIAN_PER_SECOND
-from engine.tier9_oscillation.units import DENSITY, STIFFNESS, VISCOSITY
+from mathematics.angles import PI, degrees, polar, spherical
+from mathematics.vector import Vector, Vector2, Vector3
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.gravitation.units import GM
+from physics.rotation import shapes as shape_kinds
+from mathematics.units_rotation import NEWTON_METRE, RADIAN, RADIAN_PER_SECOND
+from mathematics.units_oscillation import DENSITY, STIFFNESS, VISCOSITY
 
 UNITS = {
     "position": METRE,
@@ -106,7 +106,7 @@ COULOMB_OAK_TAU = 0.943  # seconds: Coulomb's oak on oak fit (A8.24; the notes, 
 def coulomb_oak_rest_law(mu_k, mu_s):
     """The saturating rest law of A8.24 with Coulomb's oak time scale: mu_0 is the typed kinetic
     coefficient mu_k, mu_inf the typed static mu_s, tau 0.943 s."""
-    from engine.tier8_constraints.friction import SaturatingRepose
+    from physics.constraints.friction import SaturatingRepose
 
     return SaturatingRepose(mu_k.value, mu_s.value, COULOMB_OAK_TAU)
 

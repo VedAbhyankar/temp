@@ -429,20 +429,20 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <main>
 <section id="why">
   <h2><span class="sec">§1</span>Why the leapfrog is not enough</h2>
-  <p>Tier 5's velocity Verlet needs the force at the new place before the new velocity is known. The magnetic force <var>q</var> <var>v</var> × <var>B</var> depends on the velocity itself, so the half kick that uses it would need the very velocity it computes. Boris's step (1970) breaks the knot by splitting the electric kick from the magnetic turn: half a kick by <var>E</var>, a turn of <var>v</var> about <var>B</var> that is a rotation and nothing else, half a kick again. The turn changes no speed, since a rotation cannot, and that is what the force's lack of work asks (<a class="aid" href="correctness.html#assumption-A11.6">A11.6</a>). <figure class="code"><figcaption><span class="code-name">boris_velocity</span><span class="code-where">engine/tier11a_charge/lorentz.py · lines 51–64</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier11a_charge/lorentz.py" data-first="51" data-last="64"><span class="ln" data-n="51"><span class="t-k">def</span> <span class="t-f">boris_velocity</span>(v, charge, mass, electric, magnetic, dt):</span>
-<span class="ln" data-n="52">    <span class="t-d">"""The velocity a step of dt later: a half kick by E, Boris's turn, a half kick (A11.12).</span></span>
-<span class="ln" data-n="53"></span>
-<span class="ln" data-n="54"><span class="t-d">    v- = v + (q E / m)(dt/2);  t = (q B / m)(dt/2);  s = 2 t / (1 + t^2)</span></span>
-<span class="ln" data-n="55"><span class="t-d">    v' = v- + v- x t;  v+ = v- + v' x s;  v_new = v+ + (q E / m)(dt/2)</span></span>
-<span class="ln" data-n="56"><span class="t-d">    """</span></span>
-<span class="ln" data-n="57">    half = <span class="t-n">0.5</span> * dt</span>
-<span class="ln" data-n="58">    kick = (charge / mass * half) * electric</span>
-<span class="ln" data-n="59">    before = v + kick</span>
-<span class="ln" data-n="60">    t = _turn_vector(charge, mass, magnetic, half)</span>
-<span class="ln" data-n="61">    s = (<span class="t-n">2.0</span> / (<span class="t-n">1.0</span> + _squared(t))) * t</span>
-<span class="ln" data-n="62">    middle = before + magnetic_part(before, t)</span>
-<span class="ln" data-n="63">    after = before + magnetic_part(middle, s)</span>
-<span class="ln" data-n="64">    <span class="t-k">return</span> after + kick</span></code></pre></div></figure></p>
+  <p>Tier 5's velocity Verlet needs the force at the new place before the new velocity is known. The magnetic force <var>q</var> <var>v</var> × <var>B</var> depends on the velocity itself, so the half kick that uses it would need the very velocity it computes. Boris's step (1970) breaks the knot by splitting the electric kick from the magnetic turn: half a kick by <var>E</var>, a turn of <var>v</var> about <var>B</var> that is a rotation and nothing else, half a kick again. The turn changes no speed, since a rotation cannot, and that is what the force's lack of work asks (<a class="aid" href="correctness.html#assumption-A11.6">A11.6</a>). <figure class="code"><figcaption><span class="code-name">boris_velocity</span><span class="code-where">physics/electromagnetism/charge/lorentz.py · lines 53–66</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/electromagnetism/charge/lorentz.py" data-first="53" data-last="66"><span class="ln" data-n="53"><span class="t-k">def</span> <span class="t-f">boris_velocity</span>(v, charge, mass, electric, magnetic, dt):</span>
+<span class="ln" data-n="54">    <span class="t-d">"""The velocity a step of dt later: a half kick by E, Boris's turn, a half kick (A11.12).</span></span>
+<span class="ln" data-n="55"></span>
+<span class="ln" data-n="56"><span class="t-d">    v- = v + (q E / m)(dt/2);  t = (q B / m)(dt/2);  s = 2 t / (1 + t^2)</span></span>
+<span class="ln" data-n="57"><span class="t-d">    v' = v- + v- x t;  v+ = v- + v' x s;  v_new = v+ + (q E / m)(dt/2)</span></span>
+<span class="ln" data-n="58"><span class="t-d">    """</span></span>
+<span class="ln" data-n="59">    half = <span class="t-n">0.5</span> * dt</span>
+<span class="ln" data-n="60">    kick = (charge / mass * half) * electric</span>
+<span class="ln" data-n="61">    before = v + kick</span>
+<span class="ln" data-n="62">    t = _turn_vector(charge, mass, magnetic, half)</span>
+<span class="ln" data-n="63">    s = (<span class="t-n">2.0</span> / (<span class="t-n">1.0</span> + _squared(t))) * t</span>
+<span class="ln" data-n="64">    middle = before + magnetic_part(before, t)</span>
+<span class="ln" data-n="65">    after = before + magnetic_part(middle, s)</span>
+<span class="ln" data-n="66">    <span class="t-k">return</span> after + kick</span></code></pre></div></figure></p>
   <p>Write <var>t</var> = (<var>q</var> <var>B</var>/<var>m</var>)(d<var>t</var>/2) and <var>s</var> = 2 <var>t</var>/(1 + <var>t</var>²). The function adds the half kick, forms <var>v</var>′ = <var>v</var><sup>−</sup> + <var>v</var><sup>−</sup> × <var>t</var>, then <var>v</var><sup>+</sup> = <var>v</var><sup>−</sup> + <var>v</var>′ × <var>s</var>, then adds the half kick again.</p>
 </section>
 
@@ -452,10 +452,10 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p class="formula"><var>v</var><sup>+</sup> = <var>v</var><sub>∥</sub> + ((1 − <var>t</var>²)/(1 + <var>t</var>²)) <var>v</var><sub>⊥</sub> + (2/(1 + <var>t</var>²)) <var>v</var><sub>⊥</sub> × <var>t</var></p>
   <p>With <var>t</var> = tan(<var>θ</var>/2) the two fractions are cos <var>θ</var> and sin <var>θ</var>, and the line is Rodrigues's rotation of <var>v</var><sup>−</sup> by <var>θ</var> about <var>t</var>. The speed is kept because cos² + sin² = 1, in exact arithmetic and to rounding in the engine's. A proton at 10⁶ m/s, turned at Ω d<var>t</var> = 0.5:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from functools import reduce</span>
-<span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
-<span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2</span>
-<span class="in">&gt;&gt;&gt; from engine.tier11a_charge import lorentz</span>
-<span class="in">&gt;&gt;&gt; from engine.tier11a_charge.units import ELEMENTARY_CHARGE, PROTON_MASS, TESLA, VOLT_PER_METRE</span>
+<span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2</span>
+<span class="in">&gt;&gt;&gt; from physics.electromagnetism.charge import lorentz</span>
+<span class="in">&gt;&gt;&gt; from physics.electromagnetism.charge.units import ELEMENTARY_CHARGE, PROTON_MASS, TESLA, VOLT_PER_METRE</span>
 <span class="in">&gt;&gt;&gt; q, m, B = ELEMENTARY_CHARGE, PROTON_MASS, decimal("1", TESLA)</span>
 <span class="in">&gt;&gt;&gt; omega = q * B / m</span>
 <span class="in">&gt;&gt;&gt; omega</span>
@@ -475,17 +475,17 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
 <section id="angle">
   <h2><span class="sec">§3</span>The angle it turns</h2>
-  <p>The field turns the velocity by Ω d<var>t</var> in a step, Ω = <var>q</var> <var>B</var>/<var>m</var>. Boris turns it by 2 atan(Ω d<var>t</var>/2), because |<var>t</var>| = Ω d<var>t</var>/2 = tan(<var>θ</var>/2). The two differ at third order: 2 atan(<var>x</var>/2) = <var>x</var> − <var>x</var>³/12 + <var>x</var>⁵/80 − …, so the step turns the velocity short by <var>x</var>³/12 each time, <var>x</var> = Ω d<var>t</var>. <figure class="code"><figcaption><span class="code-name">boris_angle</span><span class="code-where">engine/tier11a_charge/lorentz.py · lines 78–86</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier11a_charge/lorentz.py" data-first="78" data-last="86"><span class="ln" data-n="78"><span class="t-k">def</span> <span class="t-f">boris_angle</span>(charge, mass, magnetic, dt):</span>
-<span class="ln" data-n="79">    <span class="t-d">"""The signed angle Boris turns a velocity in a step, about B's direction (A11.12).</span></span>
-<span class="ln" data-n="80"></span>
-<span class="ln" data-n="81"><span class="t-d">    phi = -2 atan(q |B| dt / (2 m))      (a positive charge turns clockwise about B)</span></span>
-<span class="ln" data-n="82"><span class="t-d">    """</span></span>
-<span class="ln" data-n="83">    size = sqrt(magnetic.dot(magnetic)) <span class="t-k">if</span> <span class="t-b">isinstance</span>(magnetic, Vector) <span class="t-k">else</span> magnetic</span>
-<span class="ln" data-n="84">    turn = charge * size * dt / mass</span>
-<span class="ln" data-n="85">    require(turn, DIMENSIONLESS, <span class="t-s">"a turn a step"</span>)</span>
-<span class="ln" data-n="86">    <span class="t-k">return</span> -<span class="t-n">2.0</span> * functions.atan(<span class="t-n">0.5</span> * turn)</span></code></pre></div></figure> <figure class="code"><figcaption><span class="code-name">boris_phase_error</span><span class="code-where">engine/tier11a_charge/lorentz.py · lines 89–91</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier11a_charge/lorentz.py" data-first="89" data-last="91"><span class="ln" data-n="89"><span class="t-k">def</span> <span class="t-f">boris_phase_error</span>(omega_dt):</span>
-<span class="ln" data-n="90">    <span class="t-d">"""Boris's turn a step less the exact one, 2 atan(Omega dt / 2) - Omega dt, in radians."""</span></span>
-<span class="ln" data-n="91">    <span class="t-k">return</span> <span class="t-n">2.0</span> * functions.atan(<span class="t-n">0.5</span> * omega_dt) - omega_dt</span></code></pre></div></figure></p>
+  <p>The field turns the velocity by Ω d<var>t</var> in a step, Ω = <var>q</var> <var>B</var>/<var>m</var>. Boris turns it by 2 atan(Ω d<var>t</var>/2), because |<var>t</var>| = Ω d<var>t</var>/2 = tan(<var>θ</var>/2). The two differ at third order: 2 atan(<var>x</var>/2) = <var>x</var> − <var>x</var>³/12 + <var>x</var>⁵/80 − …, so the step turns the velocity short by <var>x</var>³/12 each time, <var>x</var> = Ω d<var>t</var>. <figure class="code"><figcaption><span class="code-name">boris_angle</span><span class="code-where">physics/electromagnetism/charge/lorentz.py · lines 80–88</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/electromagnetism/charge/lorentz.py" data-first="80" data-last="88"><span class="ln" data-n="80"><span class="t-k">def</span> <span class="t-f">boris_angle</span>(charge, mass, magnetic, dt):</span>
+<span class="ln" data-n="81">    <span class="t-d">"""The signed angle Boris turns a velocity in a step, about B's direction (A11.12).</span></span>
+<span class="ln" data-n="82"></span>
+<span class="ln" data-n="83"><span class="t-d">    phi = -2 atan(q |B| dt / (2 m))      (a positive charge turns clockwise about B)</span></span>
+<span class="ln" data-n="84"><span class="t-d">    """</span></span>
+<span class="ln" data-n="85">    size = sqrt(magnetic.dot(magnetic)) <span class="t-k">if</span> <span class="t-b">isinstance</span>(magnetic, Vector) <span class="t-k">else</span> magnetic</span>
+<span class="ln" data-n="86">    turn = charge * size * dt / mass</span>
+<span class="ln" data-n="87">    require(turn, DIMENSIONLESS, <span class="t-s">"a turn a step"</span>)</span>
+<span class="ln" data-n="88">    <span class="t-k">return</span> -<span class="t-n">2.0</span> * functions.atan(<span class="t-n">0.5</span> * turn)</span></code></pre></div></figure> <figure class="code"><figcaption><span class="code-name">boris_phase_error</span><span class="code-where">physics/electromagnetism/charge/lorentz.py · lines 91–93</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/electromagnetism/charge/lorentz.py" data-first="91" data-last="93"><span class="ln" data-n="91"><span class="t-k">def</span> <span class="t-f">boris_phase_error</span>(omega_dt):</span>
+<span class="ln" data-n="92">    <span class="t-d">"""Boris's turn a step less the exact one, 2 atan(Omega dt / 2) - Omega dt, in radians."""</span></span>
+<span class="ln" data-n="93">    <span class="t-k">return</span> <span class="t-n">2.0</span> * functions.atan(<span class="t-n">0.5</span> * omega_dt) - omega_dt</span></code></pre></div></figure></p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; lorentz.boris_angle(q, m, B, dt)</span>
 <span class="out">Quantity(-0.4899573262537282, 1, radius=9.32668831055139e-10)</span>
 <span class="in">&gt;&gt;&gt; lorentz.boris_phase_error(omega * dt)</span>
@@ -497,28 +497,28 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
 <section id="orbit">
   <h2><span class="sec">§4</span>The orbit, in closed form</h2>
-  <p>In a uniform <var>B</var> with no <var>E</var> the velocity rotates by <var>φ</var> a step, so the velocity of step <var>j</var> is <var>v</var><sub>∥</sub> + <var>v</var><sub>⊥</sub> cos <var>jφ</var> + (<var>b</var> × <var>v</var><sub>⊥</sub>) sin <var>jφ</var>, and the place is the sum of the steps, each a d<var>t</var> times a velocity. The sums of cosines and sines of equally spaced angles are closed: <var>C</var><sub>n</sub> = sin(<var>nφ</var>/2) cos((<var>n</var> − 1)<var>φ</var>/2)/sin(<var>φ</var>/2), and <var>S</var><sub>n</sub> the same with the sine. The engine holds the sum as a function, so that any step of the orbit is known without taking the steps before it. <figure class="code"><figcaption><span class="code-name">boris_orbit</span><span class="code-where">engine/tier11a_charge/lorentz.py · lines 100–121</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier11a_charge/lorentz.py" data-first="100" data-last="121"><span class="ln" data-n="100"><span class="t-k">def</span> <span class="t-f">boris_orbit</span>(x0, v_half, charge, mass, magnetic, dt, steps):</span>
-<span class="ln" data-n="101">    <span class="t-d">"""Boris's place and half-step velocity after `steps` steps in a uniform B and no E.</span></span>
-<span class="ln" data-n="102"></span>
-<span class="ln" data-n="103"><span class="t-d">        v_(j+1/2) = v_par + v_perp cos(j phi) + (b x v_perp) sin(j phi)</span></span>
-<span class="ln" data-n="104"><span class="t-d">        x_n = x_0 + dt (n v_par + C_n v_perp + S_n (b x v_perp))</span></span>
-<span class="ln" data-n="105"><span class="t-d">        C_n = sin(n phi/2) cos((n-1) phi/2) / sin(phi/2),  S_n the same with sin((n-1) phi/2)</span></span>
-<span class="ln" data-n="106"></span>
-<span class="ln" data-n="107"><span class="t-d">    v_half: the velocity of the first step, v_(1/2) (A11.12).</span></span>
-<span class="ln" data-n="108"><span class="t-d">    """</span></span>
-<span class="ln" data-n="109">    phi = boris_angle(charge, mass, magnetic, dt)</span>
-<span class="ln" data-n="110">    along, across, side = _split(v_half, magnetic)</span>
-<span class="ln" data-n="111">    n = <span class="t-b">float</span>(steps)</span>
-<span class="ln" data-n="112">    <span class="t-k">if</span> steps == <span class="t-n">0</span>:</span>
-<span class="ln" data-n="113">        <span class="t-k">return</span> x0, v_half</span>
-<span class="ln" data-n="114">    spread = functions.sin(<span class="t-n">0.5</span> * n * phi) / functions.sin(<span class="t-n">0.5</span> * phi)</span>
-<span class="ln" data-n="115">    lag = <span class="t-n">0.5</span> * (n - <span class="t-n">1.0</span>) * phi</span>
-<span class="ln" data-n="116">    c_sum, s_sum = spread * functions.cos(lag), spread * functions.sin(lag)</span>
-<span class="ln" data-n="117">    place = x0 + dt * (c_sum * across + s_sum * side)</span>
-<span class="ln" data-n="118">    <span class="t-k">if</span> along <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="119">        place = place + (n * dt) * along</span>
-<span class="ln" data-n="120">    turned = functions.cos(n * phi) * across + functions.sin(n * phi) * side</span>
-<span class="ln" data-n="121">    <span class="t-k">return</span> place, (turned <span class="t-k">if</span> along <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> turned + along)</span></code></pre></div></figure></p>
+  <p>In a uniform <var>B</var> with no <var>E</var> the velocity rotates by <var>φ</var> a step, so the velocity of step <var>j</var> is <var>v</var><sub>∥</sub> + <var>v</var><sub>⊥</sub> cos <var>jφ</var> + (<var>b</var> × <var>v</var><sub>⊥</sub>) sin <var>jφ</var>, and the place is the sum of the steps, each a d<var>t</var> times a velocity. The sums of cosines and sines of equally spaced angles are closed: <var>C</var><sub>n</sub> = sin(<var>nφ</var>/2) cos((<var>n</var> − 1)<var>φ</var>/2)/sin(<var>φ</var>/2), and <var>S</var><sub>n</sub> the same with the sine. The engine holds the sum as a function, so that any step of the orbit is known without taking the steps before it. <figure class="code"><figcaption><span class="code-name">boris_orbit</span><span class="code-where">physics/electromagnetism/charge/lorentz.py · lines 102–123</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/electromagnetism/charge/lorentz.py" data-first="102" data-last="123"><span class="ln" data-n="102"><span class="t-k">def</span> <span class="t-f">boris_orbit</span>(x0, v_half, charge, mass, magnetic, dt, steps):</span>
+<span class="ln" data-n="103">    <span class="t-d">"""Boris's place and half-step velocity after `steps` steps in a uniform B and no E.</span></span>
+<span class="ln" data-n="104"></span>
+<span class="ln" data-n="105"><span class="t-d">        v_(j+1/2) = v_par + v_perp cos(j phi) + (b x v_perp) sin(j phi)</span></span>
+<span class="ln" data-n="106"><span class="t-d">        x_n = x_0 + dt (n v_par + C_n v_perp + S_n (b x v_perp))</span></span>
+<span class="ln" data-n="107"><span class="t-d">        C_n = sin(n phi/2) cos((n-1) phi/2) / sin(phi/2),  S_n the same with sin((n-1) phi/2)</span></span>
+<span class="ln" data-n="108"></span>
+<span class="ln" data-n="109"><span class="t-d">    v_half: the velocity of the first step, v_(1/2) (A11.12).</span></span>
+<span class="ln" data-n="110"><span class="t-d">    """</span></span>
+<span class="ln" data-n="111">    phi = boris_angle(charge, mass, magnetic, dt)</span>
+<span class="ln" data-n="112">    along, across, side = _split(v_half, magnetic)</span>
+<span class="ln" data-n="113">    n = <span class="t-b">float</span>(steps)</span>
+<span class="ln" data-n="114">    <span class="t-k">if</span> steps == <span class="t-n">0</span>:</span>
+<span class="ln" data-n="115">        <span class="t-k">return</span> x0, v_half</span>
+<span class="ln" data-n="116">    spread = functions.sin(<span class="t-n">0.5</span> * n * phi) / functions.sin(<span class="t-n">0.5</span> * phi)</span>
+<span class="ln" data-n="117">    lag = <span class="t-n">0.5</span> * (n - <span class="t-n">1.0</span>) * phi</span>
+<span class="ln" data-n="118">    c_sum, s_sum = spread * functions.cos(lag), spread * functions.sin(lag)</span>
+<span class="ln" data-n="119">    place = x0 + dt * (c_sum * across + s_sum * side)</span>
+<span class="ln" data-n="120">    <span class="t-k">if</span> along <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="121">        place = place + (n * dt) * along</span>
+<span class="ln" data-n="122">    turned = functions.cos(n * phi) * across + functions.sin(n * phi) * side</span>
+<span class="ln" data-n="123">    <span class="t-k">return</span> place, (turned <span class="t-k">if</span> along <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> turned + along)</span></code></pre></div></figure></p>
   <p>Thirteen steps taken one at a time, by <code>boris_step</code>, and the thirteenth place from the closed form:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; origin = Vector2(0.0 * METRE, 0.0 * METRE)</span>
 <span class="in">&gt;&gt;&gt; electric = lambda place: none</span>
@@ -536,10 +536,10 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§5</span>The two errors</h2>
   <p>Each step is a side of length d<var>t</var> |<var>v</var>| and the velocity turns by <var>θ</var> between sides, so the vertices lie on a regular polygon, and a regular polygon of side <var>a</var> and exterior angle <var>θ</var> has the circumradius <var>a</var>/(2 sin(<var>θ</var>/2)). With tan(<var>θ</var>/2) = <var>x</var>/2, sin(<var>θ</var>/2) = (<var>x</var>/2)/√(1 + (<var>x</var>/2)²), and the circle of the vertices has the radius</p>
   <p class="formula"><var>R</var> = (<var>v</var>/Ω) √(1 + (Ω d<var>t</var>/2)²).</p>
-  <p>The true circle has <var>v</var>/Ω. So the polygon's circle is larger by the factor √(1 + (<var>x</var>/2)²) = 1 + <var>x</var>²/8 − …: the first error. The second is the phase: the vertex of step <var>n</var> lies at the angle <var>nθ</var> about the polygon's centre, the true place at <var>nx</var>, and each turn of the polygon, 2π/<var>θ</var> steps, falls behind by 2π (<var>x</var> − <var>θ</var>)/<var>θ</var> ≈ π <var>x</var>²/6. <figure class="code"><figcaption><span class="code-name">boris_radius_factor</span><span class="code-where">engine/tier11a_charge/lorentz.py · lines 94–97</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier11a_charge/lorentz.py" data-first="94" data-last="97"><span class="ln" data-n="94"><span class="t-k">def</span> <span class="t-f">boris_radius_factor</span>(omega_dt):</span>
-<span class="ln" data-n="95">    <span class="t-d">"""Boris's circle over the exact one, sqrt(1 + (Omega dt / 2)^2) (A11.12)."""</span></span>
-<span class="ln" data-n="96">    half = <span class="t-n">0.5</span> * omega_dt</span>
-<span class="ln" data-n="97">    <span class="t-k">return</span> sqrt(<span class="t-n">1.0</span> + half * half)</span></code></pre></div></figure></p>
+  <p>The true circle has <var>v</var>/Ω. So the polygon's circle is larger by the factor √(1 + (<var>x</var>/2)²) = 1 + <var>x</var>²/8 − …: the first error. The second is the phase: the vertex of step <var>n</var> lies at the angle <var>nθ</var> about the polygon's centre, the true place at <var>nx</var>, and each turn of the polygon, 2π/<var>θ</var> steps, falls behind by 2π (<var>x</var> − <var>θ</var>)/<var>θ</var> ≈ π <var>x</var>²/6. <figure class="code"><figcaption><span class="code-name">boris_radius_factor</span><span class="code-where">physics/electromagnetism/charge/lorentz.py · lines 96–99</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="physics/electromagnetism/charge/lorentz.py" data-first="96" data-last="99"><span class="ln" data-n="96"><span class="t-k">def</span> <span class="t-f">boris_radius_factor</span>(omega_dt):</span>
+<span class="ln" data-n="97">    <span class="t-d">"""Boris's circle over the exact one, sqrt(1 + (Omega dt / 2)^2) (A11.12)."""</span></span>
+<span class="ln" data-n="98">    half = <span class="t-n">0.5</span> * omega_dt</span>
+<span class="ln" data-n="99">    <span class="t-k">return</span> sqrt(<span class="t-n">1.0</span> + half * half)</span></code></pre></div></figure></p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; lorentz.boris_radius_factor(decimal("0.1", DIMENSIONLESS)) - 1.0</span>
 <span class="out">Quantity(0.00124921972503933, 1, radius=2.220446049250313e-16)</span>
 <span class="in">&gt;&gt;&gt; lorentz.boris_radius_factor(decimal("0.01", DIMENSIONLESS)) - 1.0</span>
@@ -562,7 +562,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="size">
   <h2><span class="sec">§6</span>How small a step</h2>
   <p>The rule of the engine is a step small enough that the integrator's error does not touch the result. The result asked of a charge in a magnetic field is its radius and its phase, so the step is chosen from the two errors, and their ratio to what the physics leaves out. A proton at 10⁶ m/s is slow: β = 0.00334, and Newton's mechanics leaves out a phase of 2π (1 − 1/γ) = 3.50 × 10⁻⁵ rad a turn, which relativity gives and Tier 13b will carry. The step of Ω d<var>t</var> = 0.01 falls 5.24 × 10⁻⁵ rad a turn behind, 1.5 times that, and Ω d<var>t</var> = 0.005 would fall 1.3 × 10⁻⁵ behind, below it. Where the lag is the answer the page asks, halve the step and read it again: it falls fourfold.</p>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier5_gravitation.calculus import sqrt</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.calculus import sqrt</span>
 <span class="in">&gt;&gt;&gt; beta = decimal("1e6", METRE_PER_SECOND) / decimal("299792458", METRE_PER_SECOND)</span>
 <span class="in">&gt;&gt;&gt; beta</span>
 <span class="out">Quantity(0.0033356409519815205, 1, radius=4.336808689942018e-19)</span>

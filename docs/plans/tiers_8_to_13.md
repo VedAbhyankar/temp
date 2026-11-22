@@ -172,7 +172,7 @@ spec's Tier 11:
    `calculus.curl` proves such a field curl-free wherever its potential is twice differentiable (A5.19). No sum of
    Coulomb fields can hold Faraday's E: the class that holds it is a new one.
 2. A field that travels needs a state. Under A5 a field is a function of the sources' present positions:
-   `Field.field_at(at, masses, positions, metric)` in `engine/tier5_gravitation/fields.py`. A wave between two
+   `Field.field_at(at, masses, positions, metric)` in `physics/gravitation/fields.py`. A wave between two
    charges is a field that exists where no source is and remembers what the sources did a while ago. It needs a state
    that the scene's clock steps, beside the bodies: a grid of values, or a history of each source's trajectory. No
    class in the engine holds either.
@@ -197,8 +197,8 @@ forced by causality, and no earlier."
 
 ### 4.3 Package names and the architecture test
 
-The four sub-tiers are four packages: `engine/tier11a_charge/`, `engine/tier11b_induction/`,
-`engine/tier11c_fields_that_move/`, `engine/tier11d_optics/`, and `engine/tier13b_relativity/` for relativity.
+The four sub-tiers are four packages: `physics/electromagnetism/charge/`, `physics/electromagnetism/induction/`,
+`physics/electromagnetism/fields_that_move/`, `physics/electromagnetism/optics/`, and `physics/relativity/special/` for relativity.
 `tests/test_architecture.py` reads a tier from `tier(\d+)_`; it becomes `tier(\d+)([a-z]?)_`, ordered as the pair
 (11, "a") < (11, "b") < (11, "c") < (11, "d") < (12, "") < (13, "b"), so an 11a module never imports an 11b module.
 Its LATER_TIER_WORDS gain rows for the sub-tiers: 11b `induct\w*|flux|emf|lenz`, 11c `retarded|yee|poynting|

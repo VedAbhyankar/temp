@@ -9,9 +9,9 @@ that formula, and the table is judged against it by the pattern of its residuals
 bound is a different model, and is tested.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
-from engine.tier12_thermodynamics import cycles
-from engine.tier12_thermodynamics.units import KELVIN
+from mathematics.quantity import DIMENSIONLESS, decimal
+from physics.thermodynamics import cycles
+from physics.thermodynamics.units import KELVIN
 from simulation.data import Dataset, Source, scatter_estimated, stated
 
 CURZON_AHLBORN = Source(

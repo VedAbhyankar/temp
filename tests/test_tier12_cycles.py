@@ -14,16 +14,10 @@ import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    decimal,
-)
-from engine.tier12_thermodynamics import cycles, piston
-from engine.tier12_thermodynamics.units import BOLTZMANN, DALTON, KELVIN
+from mathematics import quantity
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
+from physics.thermodynamics import cycles, piston
+from physics.thermodynamics.units import BOLTZMANN, DALTON, KELVIN
 from simulation import presets, readings, system_readings
 from simulation.presets.tier12_engines import TIER12_ENGINE_PRESETS
 from simulation.scene import Scene

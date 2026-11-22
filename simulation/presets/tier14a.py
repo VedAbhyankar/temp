@@ -3,18 +3,18 @@ of three widths, the de Broglie wavelength of a baseball, and an electron with t
 
 All five are calculator presets, as Tier 14d's are: the packet's spreading and the boxes' levels are the runs of
 simulation/wave_runs.py (the engine's grid, Crank-Nicolson, with Richardson's declared error), the beams and the
-wavelengths are the closed forms of engine/tier14a_waves_of_matter, and the Davisson record is read from
+wavelengths are the closed forms of physics/quantum/waves, and the Davisson record is read from
 simulation/datasets/electron_waves.py. The Scene holds one body at rest, whose motion plays no part in the numbers. No
 wave is drawn: the wave view waits on slice 14a.3 of docs/plans/phase_a_rest.md.
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier3_energy.units import JOULE
-from engine.tier11a_charge.units import PROTON_MASS
-from engine.tier11d_optics.functions import degrees as angle_degrees
-from engine.tier14a_waves_of_matter.constants import ELECTRON_MASS
-from engine.tier14a_waves_of_matter.diffraction import ELECTRON_VOLT, beam_orders, wavelength
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.units_dynamics import KILOGRAM
+from mathematics.units_energy import JOULE
+from physics.electromagnetism.charge.units import PROTON_MASS
+from mathematics.trigonometric import degrees as angle_degrees
+from physics.quantum.waves.constants import ELECTRON_MASS
+from physics.quantum.waves.diffraction import ELECTRON_VOLT, beam_orders, wavelength
 from simulation import wave_runs
 from simulation.datasets import electron_waves
 from simulation.presets.preset import Preset

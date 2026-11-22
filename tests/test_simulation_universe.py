@@ -10,13 +10,14 @@ law a bend withdraws is no longer promised, and the Laws table names the bend.
 
 import pytest
 
-from engine.tier0_kinematics_scalar.enforcement import IndeterminateError
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, decimal
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier6_rotation import shapes
+from mathematics.enforcement import IndeterminateError
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.rotation import shapes
 from simulation import readings, universe
 from simulation.scene import Scene
+from simulation import world as world_module
 
 
 def plain(text):
@@ -236,7 +237,7 @@ def _discs_with_reaction(reaction):
 
 def test_an_uncertain_reaction_widens_both_discs_velocities_to_the_ends_of_its_range():
     # j' = 4 m/s m / (1 + λ'): the object leaves at 4 / (1 + λ'), the cue at 2 - 4 λ' / (1 + λ')
-    from engine.tier0_kinematics_scalar.quantity import Quantity
+    from mathematics.quantity import Quantity
 
     v = _discs_with_reaction(Quantity(0.5, DIMENSIONLESS, 0.1))
     for name, at in (("Object", lambda r: 4 / (1 + r)), ("Cue", lambda r: 2 - 4 * r / (1 + r))):
@@ -278,8 +279,8 @@ def _pair(signs="either", radius=None):
 
 
 def test_a_negative_mass_is_refused_in_our_universe_and_zero_in_every_universe():
-    from engine.tier0_kinematics_scalar.quantity import Quantity
-    from engine.tier2_dynamics.closed_form import checked_mass
+    from mathematics.quantity import Quantity
+    from physics.dynamics.closed_form import checked_mass
 
     scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
     still = Vector2(0.0 * METRE / SECOND, 0.0 * METRE / SECOND)
@@ -400,8 +401,8 @@ def test_a_negative_mass_on_a_spring_runs_away_from_its_rest():
 
 
 def test_the_engine_reads_the_bend_where_it_takes_a_mass_and_names_what_has_no_meaning():
-    from engine.tier4_momentum import collisions
-    from engine.tier5_gravitation import gravity
+    from physics.momentum import collisions
+    from physics.gravitation import gravity
 
     still = Vector2(0.0 * METRE / SECOND, 0.0 * METRE / SECOND)
     moving = Vector2(decimal("1", METRE / SECOND), 0.0 * METRE / SECOND)
@@ -417,7 +418,7 @@ def test_the_engine_reads_the_bend_where_it_takes_a_mass_and_names_what_has_no_m
     with pytest.raises(ValueError, match="circular orbit needs a pull") as refused:
         gravity.circular_speed(decimal("-1e10", KILOGRAM), decimal("1", METRE), signs="either")
     assert readings.assumptions_behind(refused.value) == ["A2.2"]
-    from engine.tier6_rotation.space import Ellipsoid, SpinningBody
+    from physics.rotation.space import Ellipsoid, SpinningBody
 
     egg = Ellipsoid(decimal("1", METRE), decimal("2", METRE), decimal("3", METRE))
     with pytest.raises(ValueError, match="surely positive"):  # our universe, as before
@@ -428,9 +429,9 @@ def test_the_engine_reads_the_bend_where_it_takes_a_mass_and_names_what_has_no_m
 
 
 def test_the_worlds_energy_and_a_lump_of_springs_read_the_bend():
-    from engine.tier2_dynamics.particle import Particle
-    from engine.tier5_gravitation import integrators
-    from engine.tier9_oscillation import system as systems
+    from physics.dynamics.particle import Particle
+    from physics.gravitation import laws as integrators
+    from physics.oscillation import system as systems
 
     # the runaway pair's energy is all potential: -G m₋ m₊ / r = +G 10²⁰ kg² / 1 m = 6.6743e9 J
     scene = _pair()
@@ -440,9 +441,9 @@ def test_the_worlds_energy_and_a_lump_of_springs_read_the_bend():
                        "either"),
               Particle(Vector2(decimal("1", METRE), 0.0 * METRE), still,
                        decimal("1e10", KILOGRAM), "either")]  # fmt: skip
-    bent = integrators.World(bodies, integrators.mutual_gravitation("either"), "velocity verlet")
+    bent = world_module.World(bodies, integrators.mutual_gravitation("either"), "velocity verlet")
     assert bent.mechanical_energy().value == pytest.approx(6.6743e9, rel=1e-4)
-    ours = integrators.World(bodies, integrators.mutual_gravitation(), "velocity verlet")
+    ours = world_module.World(bodies, integrators.mutual_gravitation(), "velocity verlet")
     with pytest.raises(ValueError, match="surely positive"):  # our universe's law, as before
         ours.accelerations()
     # two blocks that meet stick: v = (m₁ u₁ + m₂ u₂) / (m₁ + m₂) = (-1 × 1) / 1 = -1 m/s

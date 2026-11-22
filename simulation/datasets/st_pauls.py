@@ -31,7 +31,7 @@ in its type (docs/sources/TO_READ.md: the page image to check). The third bladde
 the table is 18", where the text gives 18 7/8" for the same drop; both are kept.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND
+from mathematics.quantity import DIMENSIONLESS, SECOND
 from simulation.data import Dataset, Source, measured, stated
 
 MOTTE = Source(

@@ -33,9 +33,9 @@ Stop the Earth turning (`set_planet("earth", centred=True)`): the pad has no spe
 ```python
 import math
 
-from engine.tier1_vectors import angles
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.units import EARTH_RADIUS
+from mathematics import angles
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation.units import EARTH_RADIUS
 
 a, b = 6378137.0, 6378137.0 * (1.0 - 1.0 / 298.257223563)  # WGS 84
 psi = math.radians(28.4470)

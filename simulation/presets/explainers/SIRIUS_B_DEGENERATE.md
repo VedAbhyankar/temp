@@ -39,7 +39,7 @@ Replace the core temperature in the calculator, from 1 × 10⁷ K to 1 × 10⁹ 
 
 ### Build it yourself
 
-The closed forms are in `engine/tier14d_statistics/fermions.py`: `degeneracy_pressure_nonrelativistic(n)` checks the zero-temperature assumption A14d.2 on its line, `classical_pressure(n, t)` gives the classical gas, `virial_mean_pressure(mass, radius)` gives the demand, `chandrasekhar_mass(mu_e)` gives the limit, and `nonrelativistic_polytrope_radius(mass, mu_e)` gives the radius. The constant omega is integrated in `engine/tier14d_statistics/lane_emden.py`.
+The closed forms are in `physics/quantum/statistics/fermions.py`: `degeneracy_pressure_nonrelativistic(n)` checks the zero-temperature assumption A14d.2 on its line, `classical_pressure(n, t)` gives the classical gas, `virial_mean_pressure(mass, radius)` gives the demand, `chandrasekhar_mass(mu_e)` gives the limit, and `nonrelativistic_polytrope_radius(mass, mu_e)` gives the radius. The constant omega is integrated in `physics/quantum/statistics/lane_emden.py`.
 
 ### Sources
 

@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier1_vectors import vector
+from mathematics import quantity
+from mathematics import vector
 from simulation import presets, readings, tide_readings
 from simulation.presets.tier5_tides import TIER5_TIDE_PRESETS
 from simulation.scene import Scene

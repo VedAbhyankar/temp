@@ -17,7 +17,7 @@ def test_the_huygens_preset_writes_no_literal_g():
 
 
 def test_huygens_printed_fall_in_one_second_gives_g_within_its_range_of_the_modern_value():
-    from engine.tier0_kinematics_scalar.quantity import METRE
+    from mathematics.quantity import METRE
     from simulation.datasets.huygens_centrifuga import HUYGENS_FALL, HUYGENS_G
 
     assert HUYGENS_FALL.value.dimension == METRE

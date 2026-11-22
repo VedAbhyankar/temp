@@ -10,7 +10,7 @@ collapse time are statements: every comparison with them is undecided.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import decimal
+from mathematics.quantity import decimal
 from simulation import data
 from simulation.datasets import find
 from simulation.datasets.sound import SPEED

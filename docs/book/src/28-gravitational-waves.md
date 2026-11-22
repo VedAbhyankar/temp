@@ -1,13 +1,13 @@
 # Gravitational waves
 
 ::: sim
-The numbers of this chapter are worked out as the book is built, by the functions of `tools/book_figures/ch28.py` on `engine/tier15d_waves` and the record `HULSE_TAYLOR` (`simulation/datasets/hulse_taylor.py`, Weisberg and Huang 2016); the verdicts are the preset's own.
+The numbers of this chapter are worked out as the book is built, by the functions of `tools/book_figures/ch28.py` on `physics/relativity/general` and the record `HULSE_TAYLOR` (`simulation/datasets/hulse_taylor.py`, Weisberg and Huang 2016); the verdicts are the preset's own.
 
 {{session}}
 >>> import math
 >>> from book_figures import ch28
 >>> from book_figures.ch0_marks import number
->>> from engine.tier15d_waves import inspiral
+>>> from physics.relativity.general import inspiral
 {{/session}}
 :::
 
@@ -284,7 +284,7 @@ At 35 Hz the two bodies are {{eval:f"{ch28.gw_orbit_size():.0f}"}} km apart and 
 Post-Newtonian theory, to the orders derived in this book, cannot describe GW150914's observed band. Every order is refused above {{eval:f"{ch28.gw_limits()[2]:.1f}"}} Hz, and the signal was seen from 35 to 150 Hz. The leading order's {{eval:f"{ch28.gw_tau_partial_sums()[0]:.3f}"}} s stands near the printed 0.2 s and sets the scale of the event, and the comparison decides nothing: the printed figure has no interval and spans 35 to 150 Hz where τ spans 35 Hz to coalescence, and the leading order's model error at 35 Hz is as large as the figure. Two more leading-order figures are scales of the same kind: integrating dN = f dt = f df/(df/dt) with {{ref:eq:chirp}} counts {{eval:f"{ch28.gw_cycles():.1f}"}} cycles from 35 to 150 Hz, beside the paper's "about 8", and Kepler's law puts the bodies {{eval:f"{ch28.gw_orbit_size(150):.0f}"}} km apart at 150 Hz, beside its "≃350 km" for equal masses. The masses of the paper come from full waveform models fitted to the data, which lie beyond this chapter.[@abbott2016observation] The black holes of GW150914 are a binary whose last orbits lie where the slow-motion expansion of {{ref:sec:linearised}} has run out.
 
 ::: sim
-`engine/tier15d_waves/waveform.py` holds the sweep through 1.5PN, {{ref:eq:chirp-1pn}}, and refuses each order above its limit (A15d.4, by A15d.3's criterion of a tenth); `order_limit_frequency` gives {{eval:", ".join(f"{f:.2f}" for f in ch28.gw_limits())}} Hz for GW150914's detector-frame masses. [GW150914's frequency track: leading, 1PN and 1.5PN, and where each holds](preset:GW150914_TRACK) shows the three tracks and their bands. [GW150914's chirp: the signal from 35 Hz to coalescence](preset:GW150914_CHIRP) runs the binary's circular orbit at 35 Hz and sets the leading order's τ, {{eval:f"{ch28.gw_tau_range()[0]:.3f}"}} s with a range of ± {{eval:f"{ch28.gw_tau_range()[1]:.3f}"}} s from the masses and redshift alone, beside the printed rise; its verdict is undecided. The leading-order amplitude times the distance at 35 Hz is hD = {{eval:f"{ch28.gw_hd() / 1e3:.2f}"}} km.
+`physics/relativity/general/waveform.py` holds the sweep through 1.5PN, {{ref:eq:chirp-1pn}}, and refuses each order above its limit (A15d.4, by A15d.3's criterion of a tenth); `order_limit_frequency` gives {{eval:", ".join(f"{f:.2f}" for f in ch28.gw_limits())}} Hz for GW150914's detector-frame masses. [GW150914's frequency track: leading, 1PN and 1.5PN, and where each holds](preset:GW150914_TRACK) shows the three tracks and their bands. [GW150914's chirp: the signal from 35 Hz to coalescence](preset:GW150914_CHIRP) runs the binary's circular orbit at 35 Hz and sets the leading order's τ, {{eval:f"{ch28.gw_tau_range()[0]:.3f}"}} s with a range of ± {{eval:f"{ch28.gw_tau_range()[1]:.3f}"}} s from the masses and redshift alone, beside the printed rise; its verdict is undecided. The leading-order amplitude times the distance at 35 Hz is hD = {{eval:f"{ch28.gw_hd() / 1e3:.2f}"}} km.
 :::
 
 ## A field with its own equation {#sec:next-curvature}

@@ -7,9 +7,9 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
-from engine.tier13a_continuum import advection, diffusion
-from engine.tier12_thermodynamics.units import KILOGRAM_PER_CUBIC_METRE
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from physics.continuum import advection, diffusion
+from physics.thermodynamics.units import KILOGRAM_PER_CUBIC_METRE
 from simulation.scene import Scene
 
 D = 4.25e-10  # m^2/s, fluorescein in water (Culbertson et al. 2002)

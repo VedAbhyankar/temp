@@ -11,7 +11,7 @@ and -1 sigma limits, and his section 3.1 inflates the FIRAS uncertainty until ch
 of freedom is one (arXiv:0911.1955v2, read 2026-10-12).
 """
 
-from engine.tier12_thermodynamics.units import KELVIN
+from physics.thermodynamics.units import KELVIN
 from simulation.data import Dataset, Source, measured
 
 FIXSEN = Source(

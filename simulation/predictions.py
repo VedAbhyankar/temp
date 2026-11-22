@@ -2,7 +2,7 @@
 comet, Uranus and Neptune, and Mercury's perihelion.
 
 Each run starts from JPL's Horizons (simulation/datasets/horizons.py) and is stepped by Tier 5's
-LongRun (engine/tier5_gravitation/long_run.py, A5.29), at a step h and again at h/2: the
+LongRun (physics/gravitation/long_run.py, A5.29), at a step h and again at h/2: the
 finer result is quoted, its truncation estimated as |r_h - r_(h/2)| / 3 (Richardson, p = 2).
 The runs take minutes, so each ships precomputed in simulation/datasets/files/runs/, with
 its seed (the start, the bodies, the steps), and tests/test_tier5_predictions.py re-runs them
@@ -16,9 +16,9 @@ import math
 from decimal import Decimal
 from pathlib import Path
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, Quantity
-from engine.tier1_vectors.vector import Vector
-from engine.tier5_gravitation.long_run import LongRun, closest_approaches, richardson
+from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity
+from mathematics.vector import Vector
+from physics.gravitation.long_run import LongRun, closest_approaches, richardson
 from simulation.datasets import horizons
 
 RUNS = Path(__file__).resolve().parent / "datasets" / "files" / "runs"

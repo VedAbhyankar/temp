@@ -9,15 +9,9 @@ from fractions import Fraction
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, DimensionError
-from engine.tier14a_waves_of_matter.complex_disc import ComplexDisc
-from engine.tier14a_waves_of_matter.complex_vector import (
-    ComplexVector,
-    add_vectors,
-    inner,
-    norm_range,
-    scale_vector,
-)
+from mathematics.quantity import METRE, SECOND, DimensionError
+from mathematics.complex_disc import ComplexDisc
+from mathematics.complex_vector import ComplexVector, add_vectors, inner, norm_range, scale_vector
 
 
 def _exact_point(rng, disc):

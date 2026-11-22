@@ -10,10 +10,10 @@ soften that pressure, which the non-relativistic polytrope overstates.
 
 import math
 
-from engine.tier5_gravitation.units import G
-from engine.tier11a_charge.units import ATOMIC_MASS_UNIT, ELECTRON_MASS, SPEED_OF_LIGHT
-from engine.tier12_thermodynamics.units import BOLTZMANN
-from engine.tier14d_statistics.fermions import (
+from physics.gravitation.units import G
+from physics.electromagnetism.charge.units import ATOMIC_MASS_UNIT, ELECTRON_MASS, SPEED_OF_LIGHT
+from physics.thermodynamics.units import BOLTZMANN
+from physics.quantum.statistics.fermions import (
     chandrasekhar_mass,
     classical_pressure,
     degeneracy_pressure_nonrelativistic,
@@ -24,8 +24,8 @@ from engine.tier14d_statistics.fermions import (
     nonrelativistic_polytrope_radius,
     virial_mean_pressure,
 )
-from engine.tier14d_statistics.lane_emden import solve_lane_emden
-from engine.tier14d_statistics.units import HBAR, PLANCK, SOLAR_MASS, SOLAR_RADIUS
+from physics.quantum.statistics.lane_emden import solve_lane_emden
+from physics.quantum.statistics.units import HBAR, PLANCK, SOLAR_MASS, SOLAR_RADIUS
 from simulation.datasets import find
 
 MU_E = 2.0  # carbon and oxygen: two nucleons per electron (A14d.2's ions supply the mass)

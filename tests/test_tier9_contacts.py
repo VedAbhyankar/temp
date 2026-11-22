@@ -13,21 +13,14 @@ kept, whatever the stiffness or the mass.
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    agrees,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier3_energy.units import JOULE
-from engine.tier9_oscillation.spring import ContactSpring
-from engine.tier9_oscillation.stepping import SpringWorld
-from engine.tier9_oscillation.system import SpringSystem
-from engine.tier9_oscillation.units import STIFFNESS
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, agrees, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.units_energy import JOULE
+from physics.oscillation.spring import ContactSpring
+from physics.oscillation.stepping import SpringWorld
+from physics.oscillation.system import SpringSystem
+from mathematics.units_oscillation import STIFFNESS
 
 PASCAL = NEWTON / (METRE * METRE)
 REACH = decimal("0.02", METRE)

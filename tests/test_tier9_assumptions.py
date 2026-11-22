@@ -4,14 +4,14 @@ exist; and no id is used twice, Tier 6's re-opening A6.14 among them."""
 
 from registry_checks import missing_tests, numbered, uncited_enforcers
 
-from engine.tier0_kinematics_scalar.assumptions import ASSUMPTIONS as TIER0
-from engine.tier1_vectors.assumptions import ASSUMPTIONS as TIER1
-from engine.tier2_dynamics.assumptions import ASSUMPTIONS as TIER2
-from engine.tier3_energy.assumptions import ASSUMPTIONS as TIER3
-from engine.tier4_momentum.assumptions import ASSUMPTIONS as TIER4
-from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5
-from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6
-from engine.tier9_oscillation.assumptions import ASSUMPTIONS
+from physics.assumptions.tier0 import ASSUMPTIONS as TIER0
+from physics.assumptions.tier1 import ASSUMPTIONS as TIER1
+from physics.assumptions.tier2 import ASSUMPTIONS as TIER2
+from physics.assumptions.tier3 import ASSUMPTIONS as TIER3
+from physics.assumptions.tier4 import ASSUMPTIONS as TIER4
+from physics.assumptions.tier5 import ASSUMPTIONS as TIER5
+from physics.assumptions.tier6 import ASSUMPTIONS as TIER6
+from physics.assumptions.tier9 import ASSUMPTIONS
 
 
 def test_every_tier_9_assumption_names_code_that_cites_it_and_tests_that_exist():

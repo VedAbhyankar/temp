@@ -14,8 +14,8 @@ import multiprocessing
 import os
 from concurrent.futures import ProcessPoolExecutor
 
-from engine.tier0_kinematics_scalar import enforcement
-from engine.tier12_thermodynamics.units import BOLTZMANN
+from mathematics import enforcement
+from physics.thermodynamics.units import BOLTZMANN
 from simulation import system_readings
 
 HISTORY = 600  # records a film draws at most, the last always among them
@@ -131,7 +131,7 @@ def gas_frame(scene, name):
 
 def _light_rows(charges, t, c, k, low, step, columns, rows):
     """The rows `rows` of a light frame's lattice: (bound, light) lists, row by row."""
-    from engine.tier11c_fields_that_move import retarded
+    from physics.electromagnetism.fields_that_move import retarded
 
     near_limit = 1e-3 * min(step)
     bound, light = [], []
@@ -177,7 +177,7 @@ def light_frame(scene, low, size, cells, trail=4e-15, trail_points=48):
     lifting block, and on this thread otherwise, the same arithmetic either way (A0.49).
     With each charge's place, speed over c and Lorentz factor, and its places over the last
     `trail` seconds at `trail_points` moments, newest first."""
-    from engine.tier11c_fields_that_move import retarded
+    from physics.electromagnetism.fields_that_move import retarded
 
     space = scene.moving_fields
     if space.formulation != "retarded":
@@ -375,14 +375,14 @@ def _arrival(scene, body_id, index):
 
 def hanging_weight_frame(scene):
     """What the film of the slinky with a weight at its end reads: the formulas of
-    engine/tier9_oscillation/falling_slinky.py with the model slinky's record (A9.29 to A9.31),
+    physics/oscillation/falling_slinky.py with the model slinky's record (A9.29 to A9.31),
     beside the scene's own watches: the weight's first 1 mm (its start to fall), the weight's
     landing on the floor 1 m below, the rigid twin's landing, and the ceiling's and floor's
     heights. Plain floats in SI units; nothing here steps the scene."""
-    from engine.tier0_kinematics_scalar.quantity import METRE, decimal
-    from engine.tier2_dynamics.units import KILOGRAM
-    from engine.tier9_oscillation import falling_slinky as law
-    from engine.tier9_oscillation.units import STIFFNESS
+    from mathematics.quantity import METRE, decimal
+    from mathematics.units_dynamics import KILOGRAM
+    from physics.oscillation import falling_slinky as law
+    from mathematics.units_oscillation import STIFFNESS
 
     frame = slinky_frame(scene)
     coils = sorted((obj for obj in scene.objects() if obj.name.startswith("Slinky ")),

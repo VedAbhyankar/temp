@@ -7,10 +7,10 @@ import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier1_vectors import vector
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.units import G
+from mathematics import quantity
+from mathematics import vector
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation.units import G
 from simulation import predictions, presets, readings
 from simulation.datasets import cavendish, horizons
 from simulation.presets.tier5_predictions import PREDICTION_PRESETS

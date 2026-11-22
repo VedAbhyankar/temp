@@ -3,11 +3,11 @@ equal triangles, the energy a Verlet step keeps beside the energy it does not, t
 departure as the step is halved, a fourth-order step built from three Verlet steps, and the
 drift that returns when the step is changed with the state.
 
-The pendulum is the catalogue's (engine/tier10_analytical/catalog.py), a 1 kg bob on a 1 m rod
+The pendulum is the catalogue's (physics/analytical/catalog.py), a 1 kg bob on a 1 m rod
 in the Earth's pull at the ground, let go at rest from 60 degrees: Chapter 16's
-HAMILTONIAN_KEPT. Each run is stepped by engine/tier10_analytical/integrators.py in floats, and
+HAMILTONIAN_KEPT. Each run is stepped by physics/analytical/integrators.py in floats, and
 the modified Hamiltonian is bands.verlet_shadow (A10.10). Newton's polygon is stepped by Tier
-5's World, symplectic Euler, about a fixed mass (engine/tier5_gravitation/integrators.py).
+5's World, symplectic Euler, about a fixed mass (physics/gravitation/laws.py).
 Each drawing returns one SVG element as text, for {{svg:intd.NAME}}; the other functions return
 the numbers the text reads through {{eval}}.
 """
@@ -30,13 +30,14 @@ from book_figures.ch0_marks import (
     text,
     ticks,
 )
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation import gravity
-from engine.tier5_gravitation import integrators as world_steps
-from engine.tier10_analytical import bands, catalog, integrators
-from engine.tier10_analytical.coordinates import PhaseState
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation import gravity
+from physics.gravitation import laws as world_steps
+from physics.analytical import bands, catalog, integrators
+from physics.analytical.coordinates import PhaseState
+from simulation import world as world_module
 
 RELEASE = 60.0  # degrees: Chapter 16's pendulum
 SPAN = 100.0  # s: Chapter 16's run
@@ -190,7 +191,7 @@ def polygon():
     law = world_steps.fixed_masses([(SOURCE, Vector2(0.0 * METRE, 0.0 * METRE))])
     body = SimpleNamespace(x=Vector2(RADIUS, 0.0 * METRE), v=Vector2(0.0 * METRE_PER_SECOND, speed),
                            mass=decimal("1", KILOGRAM))  # fmt: skip
-    world = world_steps.World([body], law, "symplectic euler")
+    world = world_module.World([body], law, "symplectic euler")
     dt = gravity.period(SOURCE, RADIUS) / SIDES
     places = [(body.x[0].value, body.x[1].value)]
     for _ in range(SIDES + 2):

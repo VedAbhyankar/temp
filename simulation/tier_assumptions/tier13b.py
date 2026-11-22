@@ -3,7 +3,7 @@
 Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
 """
 
-from engine.tier0_kinematics_scalar.assumptions import Assumption
+from physics.assumptions.tier0 import Assumption
 
 _SCENE = "simulation.scene.Scene"
 _REL = "simulation.relativity"
@@ -95,7 +95,7 @@ ASSUMPTIONS = (
         "A body without a mass keeps a given proper acceleration",
         "In a relativistic scene a body without a mass reads its given acceleration as its "
         "proper acceleration, what an accelerometer it carries shows.",
-        [f"{_SCENE}.add_object", "engine.tier13b_relativity.dynamics.RelativisticParticle.apply_force"],
+        [f"{_SCENE}.add_object", "physics.relativity.special.dynamics.RelativisticParticle.apply_force"],
         [f"{_RSCENE}test_a_slower_light_makes_a_cyclist_shorter_and_her_watch_slow"],
     ),  # fmt: skip
     Assumption(
@@ -118,8 +118,8 @@ ASSUMPTIONS = (
         "the news has passed; for one in uniform motion it keeps an aberration of order v/c "
         "that general relativity cancels.",
         [f"{_SCENE}.set_gravity_at_light_speed", f"{_REL}._world_place",
-         "engine.tier13b_relativity.gravity.retarded_moment",
-         "engine.tier13b_relativity.gravity.retarded_pull"],
+         "physics.relativity.special.gravity.retarded_moment",
+         "physics.relativity.special.gravity.retarded_pull"],
         [f"{_FINITE}test_the_earth_feels_the_suns_move_499_seconds_later_and_not_before",
          f"{_FINITE}test_the_retarded_moment_is_a_light_delay_and_its_range_holds_it",
          f"{_FINITE}test_newtons_gravitation_at_once_is_refused_and_gravity_at_light_speed_"

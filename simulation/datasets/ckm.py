@@ -1,12 +1,12 @@
 """The CKM matrix's measured elements and the PDG's first-row sum of them, for Tier 17d's first-row preset.
 
-The values are the engine's records (engine/tier17d_standard_model/ckm.py holds the one copy); this module gives each
+The values are the engine's records (physics/fields/standard_model/ckm.py holds the one copy); this module gives each
 its source and standard uncertainty as the review prints it. Sources: S. Navas et al. (Particle Data Group), Phys. Rev. D
 110, 030001 (2024), Quark-Mixing (CKM) Matrix review, revised April 2024: eqs. 12.7, 12.8, 12.12 and section 12.4.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
-from engine.tier17d_standard_model import ckm
+from mathematics.quantity import DIMENSIONLESS, decimal
+from physics.fields.standard_model import ckm
 from simulation.data import Dataset, Measurement, Source
 
 PDG_CKM = Source(

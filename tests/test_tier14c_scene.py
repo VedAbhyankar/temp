@@ -6,13 +6,13 @@ import random
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, Quantity
-from engine.tier1_vectors.vector import Vector3
-from engine.tier14c_spin import local
-from engine.tier14c_spin.beam import measure_beam
-from engine.tier14c_spin.pauli import on_sphere
-from engine.tier14c_spin.spinor import Spinor, from_uniform
-from engine.tier14c_spin.two_spin import measure_pair, singlet, standard_directions
+from mathematics.quantity import SECOND, Quantity
+from mathematics.vector import Vector3
+from physics.quantum.spin import local
+from physics.quantum.spin.beam import measure_beam
+from physics.quantum.spin.pauli import on_sphere
+from physics.quantum.spin.spinor import Spinor, from_uniform
+from physics.quantum.spin.two_spin import measure_pair, singlet, standard_directions
 from simulation.scene import Scene
 from simulation.spin_readings import spin_beam_readings, spin_pair_readings
 

@@ -4,9 +4,9 @@ scene where the weak field holds (A15a.1), and refused where the next order it l
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
-from engine.tier13b_relativity.spacetime import C
-from engine.tier5_gravitation import units
+from mathematics.quantity import DIMENSIONLESS, Quantity
+from mathematics.spacetime import C
+from physics.gravitation import units
 from simulation import relativity
 from simulation.scene import Scene
 

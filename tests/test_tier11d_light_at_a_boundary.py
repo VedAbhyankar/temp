@@ -9,7 +9,7 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     IndeterminateError,
@@ -18,8 +18,9 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     sqrt,
 )
-from engine.tier11d_optics import fresnel, functions, layers
-from engine.tier11d_optics.complex_numbers import Complex, expi, sqrt as complex_sqrt
+from physics.electromagnetism.optics import fresnel, layers
+from mathematics import trigonometric as functions
+from mathematics.complex_numbers import Complex, expi, sqrt as complex_sqrt
 
 DEG = functions.PI / 180.0
 N_BK7 = decimal("1.51680", DIMENSIONLESS)

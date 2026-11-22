@@ -6,8 +6,8 @@ bent universe's run, in the vocabulary of the tier: a diffusivity, a divergence,
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, SECOND, Quantity, decimal
-from engine.tier13a_continuum import projection
+from mathematics.quantity import METRE_PER_SECOND, SECOND, Quantity, decimal
+from physics.continuum import projection
 from simulation.grid_field import SQUARE_METRE_PER_SECOND
 from simulation.presets.tier13a_diffusion import DX, drop
 from simulation.scene import Scene

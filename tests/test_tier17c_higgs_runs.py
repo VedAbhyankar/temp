@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT / "simulation" / "presets" / "runs" / "HIGGS_LINE_AND_PLAQUETTE.json"
 sys.path.insert(0, str(ROOT / "tools"))
 
-from engine.tier17c_lattice import higgs  # noqa: E402
+from physics.fields.lattice import higgs  # noqa: E402
 
 
 @pytest.mark.slow

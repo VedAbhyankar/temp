@@ -49,7 +49,7 @@ reads the time component alone; the space component first matters for a moving c
 and 1, and the test `test_the_flat_metric_is_tier_13b_at_zero_potential` checks the interval.
 
 The potential is Tier 5's, $\Phi = -G M / r$, with G M from the Earth's data in
-`engine/tier5_gravitation/units.py`. A15a.2 fixes the source: a mass at rest at the origin, so the
+`physics/gravitation/units.py`. A15a.2 fixes the source: a mass at rest at the origin, so the
 metric does not depend on time.
 
 ## The redshift from the metric

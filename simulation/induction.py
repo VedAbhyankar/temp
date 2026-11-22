@@ -14,20 +14,15 @@ The calls a preset and the sandbox make are InductionMixin's; the Scene inherits
 Derivation: docs/tier_notes/tier11b.md, "The simulation".
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    SECOND,
-    Quantity,
-    require,
-)
-from engine.tier1_vectors.angles import PI
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.units import NEWTON
-from engine.tier3_energy.units import JOULE
-from engine.tier5_gravitation import calculus
-from engine.tier11a_charge.functions import sin
-from engine.tier11a_charge.magnetic import PointDipole
-from engine.tier11a_charge.units import (
+from mathematics.quantity import METRE, SECOND, Quantity, require
+from mathematics.angles import PI
+from mathematics.vector import Vector
+from mathematics.units_dynamics import NEWTON
+from mathematics.units_energy import JOULE
+from mathematics import calculus
+from mathematics.elementary import sin
+from physics.electromagnetism.charge.magnetic import PointDipole
+from physics.electromagnetism.charge.units import (
     AMPERE,
     AMPERE_METRE_SQUARED,
     COULOMB,
@@ -37,10 +32,10 @@ from engine.tier11a_charge.units import (
     VOLT,
     WEBER,
 )
-from engine.tier11b_induction import eddy, flux, quasi_static
-from engine.tier11b_induction.induced_field import TESLA_PER_SECOND, SolenoidRamp
-from engine.tier11b_induction.network import ELASTANCE, CoupledCircuits
-from engine.tier11b_induction.ring import COPPER_RESISTIVITY, OHM_METRE, Ring
+from physics.electromagnetism.induction import eddy, flux, quasi_static
+from physics.electromagnetism.induction.induced_field import TESLA_PER_SECOND, SolenoidRamp
+from physics.electromagnetism.induction.network import ELASTANCE, CoupledCircuits
+from physics.electromagnetism.induction.ring import COPPER_RESISTIVITY, OHM_METRE, Ring
 
 FORCE = "induction"  # the name of the push each carrier feels (A11.30)
 BALANCE_SHARE = 0.01  # the ledger is read as kept while its gap is below this share (A11.31)

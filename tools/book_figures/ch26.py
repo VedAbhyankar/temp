@@ -6,7 +6,7 @@ seen in proper time and in the time of the coordinates.
 
 Each drawing function returns one SVG element as text, for {{svg:ch26.NAME}}; the other functions
 return the numbers the text reads through {{eval}}. The orbits are the engine's
-(engine/tier15b_geodesics), stepped by its Runge-Kutta step; the residual and the planets' shares
+(physics/relativity/general), stepped by its Runge-Kutta step; the residual and the planets' shares
 are Clemence's (simulation/datasets/mercury_perihelion.py and Berche and Medina's Table 2).
 """
 
@@ -27,8 +27,8 @@ from book_figures.ch0_marks import (
     text,
     ticks,
 )
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
-from engine.tier15b_geodesics import orbit, perihelion, plunge, radii
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
+from physics.relativity.general import orbit, perihelion, plunge, radii
 from simulation.data import compare
 from simulation.datasets.mercury_perihelion import MERCURY_PERIHELION
 from simulation.presets import tier15b as preset
@@ -105,13 +105,13 @@ def century_run():
 
 def verdict_run():
     run, width, _ = century_run()
-    from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
+    from mathematics.quantity import DIMENSIONLESS, Quantity
 
     return compare("Schwarzschild", Quantity(run, DIMENSIONLESS, radius=width), residual())
 
 
 def verdict_newton():
-    from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
+    from mathematics.quantity import DIMENSIONLESS, Quantity
 
     return compare("Newton", Quantity(0.0, DIMENSIONLESS), residual())
 
@@ -270,7 +270,7 @@ def newton_apoapsis():
 
 def limb_in_schwarzschild_radii():
     """The Sun's radius in Schwarzschild radii of the Sun."""
-    from engine.tier19_stars.units import SOLAR_RADIUS
+    from physics.stars.units import SOLAR_RADIUS
 
     return SOLAR_RADIUS / (2.0 * GM / (C * C))
 

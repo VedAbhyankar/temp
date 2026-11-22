@@ -1,7 +1,7 @@
 # Tier 13b's special relativity: the rigour audit
 
 Written 2026-10-15 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 2, and section 7's row for
-Tier 13b). It audits `engine/tier13b_relativity/` on `main` at 6fef1932: `spacetime.py`, `lorentz.py`,
+Tier 13b). It audits `physics/relativity/special/` on `main` at 6fef1932: `spacetime.py`, `lorentz.py`,
 `functions.py`, `closed_form.py`, `dynamics.py`, `collisions.py`, `limits.py`, `light_clock.py`, `gravity.py` and
 `assumptions.py`, with the simulation code that enforces Tier 13b's assumptions: `simulation/relativity.py`, the
 `TIER13B_ASSUMPTIONS` of `simulation/assumptions.py` and the lines of `simulation/scene.py` that cite A13 ids.
@@ -106,7 +106,7 @@ some three orders above the input's rounding (Sprint 12 traces it). In light-con
 
 ### The tool's 77 findings
 
-`docs/RIGOR_AUDIT.md` lists 77 findings for `engine/tier13b_relativity`, made before S6 (some line numbers moved:
+`docs/RIGOR_AUDIT.md` lists 77 findings for `physics/relativity/special`, made before S6 (some line numbers moved:
 `functions.py:89` is now 91, `:94` now 105, `:115` now 126, `:164` now 175, `:216` now 227). Ruled: 36 defects, 2
 gaps, 39 false positives.
 

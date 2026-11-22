@@ -6,14 +6,14 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, decimal
-from engine.tier11c_fields_that_move.layer_reflection import (
+from mathematics.quantity import METRE, decimal
+from physics.electromagnetism.fields_that_move.layer_reflection import (
     TARGET,
     measure_reflection,
     within_target,
 )
-from engine.tier11c_fields_that_move.units import VOLT_PER_METRE
-from engine.tier11c_fields_that_move.yee import YeeGrid
+from physics.electromagnetism.fields_that_move.units import VOLT_PER_METRE
+from physics.electromagnetism.fields_that_move.yee import YeeGrid
 from simulation import readings
 from simulation.scene import Scene
 
@@ -83,7 +83,7 @@ def test_the_scene_reads_its_layers_reflection_with_a_pulse_of_its_own_width():
 
 def test_poyntings_account_closes_with_the_energy_the_layer_counts_it_drank():
     # A11.44, A11.41: W - W0 + work + drunk = 0, both sides held within the proven bound
-    from engine.tier11c_fields_that_move.field_momentum import EnergyAccount
+    from physics.electromagnetism.fields_that_move.field_momentum import EnergyAccount
 
     for matched in (True, False):
         grid = YeeGrid((40, 40), 0.01, 0.5, boundary="absorbing", layer=8,

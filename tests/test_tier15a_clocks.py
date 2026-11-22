@@ -5,12 +5,12 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
-from engine.tier1_vectors.vector import Vector2
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
-from engine.tier13b_relativity.spacetime import C
-from engine.tier15a_clocks_in_gravity import clocks, metric
-from engine.tier15a_clocks_in_gravity.schwarzschild import schwarzschild_rate
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.vector import Vector2
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
+from mathematics.spacetime import C
+from physics.relativity.general import clocks, metric
+from physics.relativity.general.schwarzschild import schwarzschild_rate
 
 POUND_REBKA_BOTH_WAYS, POUND_REBKA_SIGMA = 5.13e-15, 0.51e-15  # PRL 4, 337 (1960), both ways
 HARVARD_TOWER = decimal("22.5", METRE)

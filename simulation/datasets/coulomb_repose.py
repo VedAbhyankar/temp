@@ -12,7 +12,7 @@ show. Derivation: docs/tier_notes/tier8.md, "Coulomb's repose".
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS
+from mathematics.quantity import DIMENSIONLESS
 from simulation.data import Dataset, Source, measured
 
 COULOMB_1785 = Source(

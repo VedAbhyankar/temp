@@ -14,9 +14,9 @@ Derivation: docs/tier_notes/tier9.md, "A push takes time".
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import Quantity, sqrt
-from engine.tier6_rotation.shapes import Box, Disc, Dumbbell, LumpedRod
-from engine.tier9_oscillation import rigid_limit
+from mathematics.quantity import Quantity, sqrt
+from physics.rotation.shapes import Box, Disc, Dumbbell, LumpedRod
+from physics.oscillation import rigid_limit
 from simulation.datasets.sound import SOUND
 
 RIGID = "rigid by assumption: no speed of sound given (A7.21)"

@@ -7,7 +7,7 @@ Units: dimensionless. Conventions: docs/guides/data.md.
   is not open to us, so the geometry of the conjunction is unverified (docs/tier_notes/tier15c.md).
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS
+from mathematics.quantity import DIMENSIONLESS
 from simulation.data import Dataset, Source, measured
 
 BERTOTTI_2003 = Source(

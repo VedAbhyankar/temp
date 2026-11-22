@@ -6,7 +6,7 @@ read, so its correlated systematic errors are absent and the interval is wider o
 
 import math
 
-from engine.tier18a_cosmology.fit import chi2_at, marginal_chi2, scan_flat_lcdm
+from physics.cosmology.expansion.fit import chi2_at, marginal_chi2, scan_flat_lcdm
 from simulation.datasets.pantheon_plus import table
 
 ZS, MUS, SIGMAS = table()

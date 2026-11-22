@@ -17,8 +17,8 @@ import math
 
 import pytest
 
-from engine.tier10_analytical import chaos, integrators
-from engine.tier10_analytical.coordinates import State
+from physics.analytical import chaos, integrators
+from physics.analytical.coordinates import State
 
 from test_tier10_lagrangian import double_pendulum
 

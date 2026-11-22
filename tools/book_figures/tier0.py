@@ -5,15 +5,9 @@ the scene's runs of the chapter's presets, with their ranges.
 Derivations: docs/tier_notes/tier0.md.
 """
 
-from engine.tier0_kinematics_scalar import closed_form
-from engine.tier0_kinematics_scalar.particle import Particle1D
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    METRE_PER_SECOND_SQUARED,
-    SECOND,
-    decimal,
-)
+from physics.kinematics import line_closed_form as closed_form
+from physics.kinematics.line_particle import Particle1D
+from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
 
 from book_figures._draw import (
     SERIES,

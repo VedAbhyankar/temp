@@ -6,7 +6,7 @@ The radial run has one proton. Two protons at separation R can share one electro
 
 ### The calculator's answer
 
-Take the trial state psi = (phi_a + phi_b) / sqrt(2(1 + S)), with phi_a and phi_b the 1s orbitals of the two protons. In bohr units the integrals are S = e^(-R)(1 + R + R^2/3), the Coulomb integral J = 1/R - e^(-2R)(1 + 1/R), and the exchange integral K = (1 + R) e^(-R). The electronic energy is E_el = (-1/2 - J - S/2 - K)/(1 + S), and the total energy adds the repulsion 1/R. The derivation of the three integrals, in elliptic coordinates, is in the module engine/tier14b_atom/h2plus.py.
+Take the trial state psi = (phi_a + phi_b) / sqrt(2(1 + S)), with phi_a and phi_b the 1s orbitals of the two protons. In bohr units the integrals are S = e^(-R)(1 + R + R^2/3), the Coulomb integral J = 1/R - e^(-2R)(1 + 1/R), and the exchange integral K = (1 + R) e^(-R). The electronic energy is E_el = (-1/2 - J - S/2 - K)/(1 + S), and the total energy adds the repulsion 1/R. The derivation of the three integrals, in elliptic coordinates, is in the module physics/quantum/atom/h2plus.py.
 
 ### In the scene
 

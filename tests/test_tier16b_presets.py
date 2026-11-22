@@ -4,10 +4,10 @@ All three are calculator presets: each scene holds one body at rest, and each ex
 checked here by recomputing them. The evidence rows are graded by simulation.data.compare (A0.40).
 """
 
-from engine.tier16b_fine_structure import constants as nist
+from physics.quantum.fine_structure import constants as nist
 from simulation.datasets import hydrogen_lines as asd
-from engine.tier16b_fine_structure import dirac
-from engine.tier16b_fine_structure import fine_structure as fs
+from physics.quantum.fine_structure import dirac
+from physics.quantum.fine_structure import fine_structure as fs
 from simulation import presets, readings
 from simulation.presets import tier16b_fine_structure as tier16b
 

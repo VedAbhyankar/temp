@@ -5,7 +5,7 @@ at the centre of a square of charges, the field of a straight wire against Biot 
 1/d, Boris's polygon and its proven errors, and Millikan's e beside the SI's.
 
 Each function returns one SVG element as text, for {{svg:ch17.NAME}}. Every field, potential,
-step and verdict is the engine's (engine/tier11a_charge: electrostatics, magnetic, lorentz;
+step and verdict is the engine's (physics/electromagnetism/charge: electrostatics, magnetic, lorentz;
 simulation.data.compare; the datasets INVERSE_SQUARE and ELECTRON), worked as the book is
 built. Field lines and equipotentials are drawing (A11.16), traced by
 simulation.charge_readings from the engine's fields.
@@ -31,17 +31,11 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier11a_charge import electrostatics, lorentz, magnetic
-from engine.tier11a_charge.coulomb import Law
-from engine.tier11a_charge.units import (
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, Quantity, decimal
+from mathematics.vector import Vector2, Vector3
+from physics.electromagnetism.charge import electrostatics, lorentz, magnetic
+from physics.electromagnetism.charge.coulomb import Law
+from physics.electromagnetism.charge.units import (
     AMPERE,
     COULOMB,
     COULOMB_CONSTANT,

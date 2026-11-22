@@ -12,9 +12,9 @@ import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier0_kinematics_scalar.quantity import SECOND, decimal
-from engine.tier12_thermodynamics import van_der_waals as vdw
+from mathematics import quantity
+from mathematics.quantity import SECOND, decimal
+from physics.thermodynamics import van_der_waals as vdw
 from simulation import presets, readings, system_readings
 from simulation.presets.tier12_fluids import TIER12_FLUID_PRESETS
 from simulation.scene import Scene

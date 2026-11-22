@@ -24,8 +24,8 @@ sphere's: the seams and grooves of a basketball and the felt of a tennis ball ar
 and the data on their drag are not read (docs/sources/TO_READ.md).
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, decimal
-from engine.tier2_dynamics.units import KILOGRAM
+from mathematics.quantity import DIMENSIONLESS, METRE, decimal
+from mathematics.units_dynamics import KILOGRAM
 from simulation.data import Dataset, Measurement, Source, stated
 
 FIBA_2026 = Source(

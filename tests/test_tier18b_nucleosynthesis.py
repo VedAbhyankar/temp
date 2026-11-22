@@ -12,7 +12,7 @@ import math
 
 import pytest
 
-from engine.tier18b_nucleosynthesis.nucleosynthesis import (
+from physics.cosmology.nucleosynthesis.nucleosynthesis import (
     DEUTERON_BINDING_MEV,
     G_A,
     NEUTRON_LIFETIME_S,
@@ -31,7 +31,7 @@ from engine.tier18b_nucleosynthesis.nucleosynthesis import (
     thermal_destruction_mev5,
     weak_rate_per_s,
 )
-from engine.tier18b_nucleosynthesis.nucleosynthesis import (
+from physics.cosmology.nucleosynthesis.nucleosynthesis import (
     AGE_RELATIVE,
     GF_PER_GEV_SQUARED,
     RATE_PANELS,

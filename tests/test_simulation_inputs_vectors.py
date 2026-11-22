@@ -15,7 +15,7 @@ refused whatever was typed before it.
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -23,8 +23,8 @@ from engine.tier0_kinematics_scalar.quantity import (
     DimensionError,
     decimal,
 )
-from engine.tier1_vectors.angles import degrees, polar, spherical
-from engine.tier1_vectors.vector import Vector
+from mathematics.angles import degrees, polar, spherical
+from mathematics.vector import Vector
 from simulation import inputs, readings
 from simulation.presets import tier1
 from simulation.scene import Scene

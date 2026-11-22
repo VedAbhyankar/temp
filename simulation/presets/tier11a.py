@@ -5,18 +5,11 @@ Each build function calls the Scene's public methods and nothing else, written o
 so its explainer can show the very same code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
-from engine.tier11a_charge.units import (
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.vector import Vector2, Vector3
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
+from physics.electromagnetism.charge.units import (
     AMPERE,
     AMPERE_METRE,
     AMPERE_METRE_SQUARED,

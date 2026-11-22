@@ -13,10 +13,14 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import Dimension, Quantity
-from engine.tier11a_charge.units import ATOMIC_MASS_UNIT, ELEMENTARY_CHARGE, SPEED_OF_LIGHT
-from engine.tier12_thermodynamics.units import BOLTZMANN
-from engine.tier14d_statistics.condensation import (
+from mathematics.quantity import Dimension, Quantity
+from physics.electromagnetism.charge.units import (
+    ATOMIC_MASS_UNIT,
+    ELEMENTARY_CHARGE,
+    SPEED_OF_LIGHT,
+)
+from physics.thermodynamics.units import BOLTZMANN
+from physics.quantum.statistics.condensation import (
     chemical_potential_for_density,
     condensate_fraction_box,
     condensate_fraction_trap,
@@ -25,8 +29,8 @@ from engine.tier14d_statistics.condensation import (
     critical_temperature_trap_discrete,
     trap_model_error,
 )
-from engine.tier14d_statistics.photons import bose_einstein_occupation
-from engine.tier14d_statistics.units import HBAR, PLANCK
+from physics.quantum.statistics.photons import bose_einstein_occupation
+from physics.quantum.statistics.units import HBAR, PLANCK
 from simulation.datasets.nuclei import ame_rows
 
 # zeta(3/2) to 16 figures, the standard value (Sprague's table; Zucker's tables of the Riemann zeta function).

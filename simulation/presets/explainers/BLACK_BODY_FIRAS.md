@@ -31,7 +31,7 @@ The peak frequency is proportional to the temperature: 58.79 GHz for each kelvin
 
 ### Build it yourself
 
-The closed forms are in `engine/tier14d_statistics/photons.py`: `peak_frequency(temperature)` gives the peak with its range, `planck_density(nu, t)` and `rayleigh_jeans_density(nu, t)` give the two spectra, and `photon_energy_density(temperature)` gives a T⁴.
+The closed forms are in `physics/quantum/statistics/photons.py`: `peak_frequency(temperature)` gives the peak with its range, `planck_density(nu, t)` and `rayleigh_jeans_density(nu, t)` give the two spectra, and `photon_energy_density(temperature)` gives a T⁴.
 
 ### Sources
 

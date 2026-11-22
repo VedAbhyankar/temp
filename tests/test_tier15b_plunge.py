@@ -4,7 +4,7 @@ Released at rest at 2.9 r_s with λ = 2.99, just below the ISCO's 3, the particl
 to 1.1 r_s is finite and below the proper time to the horizon, while its coordinate time keeps growing
 as the run approaches the horizon."""
 
-from engine.tier15b_geodesics import plunge, radii
+from physics.relativity.general import plunge, radii
 
 X0, LAM = 2.9, 2.99
 

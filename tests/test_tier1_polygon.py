@@ -5,9 +5,9 @@ first-order model error R(ωΔt)²/8, and the triangles from the centre to the s
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, decimal
-from engine.tier1_vectors.polygon import polygon_gap, polygon_model_error, polygon_vertices
-from engine.tier1_vectors.vector import Vector2
+from mathematics.quantity import METRE, decimal
+from physics.kinematics.polygon import polygon_gap, polygon_model_error, polygon_vertices
+from mathematics.vector import Vector2
 
 RADIUS = decimal("384400000", METRE)  # the Moon's circle of P1, as the record prints it
 ORIGIN = Vector2(0.0 * METRE, 0.0 * METRE)

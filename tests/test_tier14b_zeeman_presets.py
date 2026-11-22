@@ -2,7 +2,7 @@
 
 import pytest
 
-from engine.tier14b_atom import zeeman
+from physics.quantum.atom import zeeman
 from simulation import presets
 from simulation.data import compare
 from simulation.presets.tier14b_zeeman import TIER14B_ZEEMAN_PRESETS, base_evidence

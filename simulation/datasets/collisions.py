@@ -7,7 +7,7 @@ relative speed "about 5 to 9" of the one they met with, glass "about 15 to 16". 
 copied as printed and converted in code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal, sqrt
+from mathematics.quantity import DIMENSIONLESS, decimal, sqrt
 from simulation.data import Dataset, Measurement, Source, upper_limit
 
 SCHOLIUM_1729 = Source(

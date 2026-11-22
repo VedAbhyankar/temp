@@ -30,12 +30,12 @@
   <p>Take a true path <var>q</var>(<var>t</var>) and add a wiggle that vanishes at both ends, η(<var>t</var>) = ε sin(π<var>t</var>/τ). To second order the action changes by</p>
   <p class="formula"><var>S</var>(ε) − <var>S</var>(0) = ½ ∫ (<var>M</var> η̇² − <var>K</var> η²) d<var>t</var></p>
   <p>with <var>M</var> the mass and <var>K</var> the curvature of <var>U</var>; the first-order term is zero because the path is true. For a ball in a pull, <var>K</var> = 0 and the change is <var>m</var>π²ε²/(4τ): a minimum. For a pendulum, <var>K</var> = <var>m g ℓ</var> and the change is (<var>m ℓ</var>²ε²τ/4)(π²/τ² − ω²), negative once τ passes half a period. The engine integrates <var>L</var> along a path by Simpson's rule and estimates the rule's error by Richardson's:</p>
-  {{code:engine/tier10_analytical/action.py:action}}
+  {{code:physics/analytical/action.py:action}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> import math
->>> from engine.tier10_analytical import catalog, integrators
->>> from engine.tier10_analytical.action import action, wiggled
->>> from engine.tier10_analytical.coordinates import State
+>>> from physics.analytical import catalog, integrators
+>>> from physics.analytical.action import action, wiggled
+>>> from physics.analytical.coordinates import State
 >>> pendulum = catalog.pendulum()
 >>> times = [k * 1.5 / 200 for k in range(201)]
 >>> rest = lambda t: ([0.0], [0.0])
@@ -50,7 +50,7 @@
 <section id="duals">
   <h2><span class="sec">§2</span>The equations from L, by dual numbers</h2>
   <p>The Euler–Lagrange equations, d/d<var>t</var> ∂<var>L</var>/∂<var>q̇</var> = ∂<var>L</var>/∂<var>q</var>, need derivatives of <var>L</var>. A dual number <var>a</var> + <var>b</var>ε with ε² = 0 carries its slope <var>b</var> exactly through every operation, so one evaluation of the places at a seeded state gives every velocity: <var>x</var>(<var>q</var> + <var>s q̇</var>, <var>t</var> + <var>s</var>) has slope ẋ in <var>s</var> <a class="aid" href="correctness.html#assumption-A10.2">A10.2</a>.</p>
-  {{code:engine/tier10_analytical/lagrangian.py:LagrangianSystem._motion}}
+  {{code:physics/analytical/lagrangian.py:LagrangianSystem._motion}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> double = catalog.double_pendulum()
 >>> double.accelerations([math.radians(120.0), math.radians(120.0)], [0.0, 0.0], 0.0)
@@ -62,7 +62,7 @@
 <section id="turning">
   <h2><span class="sec">§3</span>Coordinates that turn with the Earth</h2>
   <p>The scene's frame is inertial <a class="aid" href="correctness.html#assumption-A2.10">A2.10</a>. A system may name its places in the ground's axes, east, up and north, and the engine reads them into the stars' frame before it writes <var>T</var> <a class="aid" href="correctness.html#assumption-A10.12">A10.12</a>. The Coriolis and centrifugal terms then come out of <var>L</var>.</p>
-  {{code:engine/tier10_analytical/frames.py:on_turning_planet}}
+  {{code:physics/analytical/frames.py:on_turning_planet}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> foucault = catalog.foucault_pendulum()
 >>> foucault.momenta([3.0, 0.0], [0.0, 0.0], 0.0)
@@ -75,9 +75,9 @@
 <section id="section">
   <h2><span class="sec">§4</span>Poincaré's section and its window</h2>
   <p>A run is cut where <var>q</var><sub>1</sub> = 0, crossed upward. The crossing lies inside a step; the engine finds it on the step's interpolant of order five, which matches <var>q</var>, <var>q̇</var> and <var>q̈</var> at both ends, and gives as its window the distance to the cubic's root <a class="aid" href="correctness.html#assumption-A10.14">A10.14</a>.</p>
-  {{code:engine/tier10_analytical/section.py:PoincareSection.crossing}}
+  {{code:physics/analytical/section.py:PoincareSection.crossing}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from engine.tier10_analytical.section import PoincareSection
+>>> from physics.analytical.section import PoincareSection
 >>> cut = PoincareSection(0, 0.0, upward=False)
 >>> before = State([math.pi / 6], [0.0], 0.0)
 >>> hit = None
@@ -90,9 +90,9 @@
 <section id="noether">
   <h2><span class="sec">§5</span>Noether's verdicts, and a bent law</h2>
   <p>A symmetry of <var>L</var> keeps a quantity. The engine decides each symmetry by the slope of <var>L</var> along it, one dual seed, in the proven arithmetic: exactly zero is a promise, a range holding zero is evidence, a range excluding zero breaks it <a class="aid" href="correctness.html#assumption-A10.6">A10.6</a>.</p>
-  {{code:engine/tier10_analytical/noether.py:verdict}}
+  {{code:physics/analytical/noether.py:verdict}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from engine.tier10_analytical import noether
+>>> from physics.analytical import noether
 >>> start = [([1.0, 0.0], [0.0, 1.01], 0.0)]
 >>> [(type(s).__name__, v) for s, v in noether.promised_quantities(catalog.central_power(exponent=3.0), start)]
 {{/session}}</code></pre></div></div>
@@ -103,7 +103,7 @@
   <h2><span class="sec">§6</span>Lagrange's points, proven</h2>
   <p>In axes turning with the Sun and Jupiter, a body held still feels <var>U</var><sub>eff</sub> = <var>U</var> − ½<var>m</var>Ω²|<var>y</var>|². Its stationary points are found by Newton's method and proven by Krawczyk's test: the image of a box under the Krawczyk operator lying inside the box proves one zero there <a class="aid" href="correctness.html#assumption-A10.8">A10.8</a>.</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
->>> from engine.tier10_analytical import modes
+>>> from physics.analytical import modes
 >>> sun = catalog.sun_and_jupiter()
 >>> a, mu = sun.parameters["distance"].value, sun.parameters["share"].value
 >>> point = modes.equilibrium(sun, [(0.5 - mu) * a, math.sqrt(3) / 2 * a])

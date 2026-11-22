@@ -5,8 +5,8 @@ import re
 import pytest
 
 import simulation.presets.tier11a as module
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, agrees
+from mathematics import quantity
+from mathematics.quantity import METRE, Quantity, agrees
 from simulation import presets, readings
 from simulation.presets.tier11a import TIER11A_PRESETS
 from simulation.scene import Scene

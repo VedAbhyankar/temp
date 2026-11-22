@@ -7,7 +7,7 @@ Derivations: docs/tier_notes/tier12.md.
 
 import math
 
-from engine.tier12_thermodynamics import brownian, fluctuations
+from physics.thermodynamics import brownian, fluctuations
 from simulation.datasets.brownian import RINGS_1916
 from simulation.datasets.transport import AIR_SHARE, TABLE_IV, residuals
 

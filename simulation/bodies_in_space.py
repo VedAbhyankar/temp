@@ -14,7 +14,7 @@ axis about the line to an orbiter, and the turning of the spin axis round the or
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     SECOND,
@@ -24,17 +24,12 @@ from engine.tier0_kinematics_scalar.quantity import (
     require,
     sqrt,
 )
-from engine.tier1_vectors import angles
-from engine.tier1_vectors.vector import Vector3
-from engine.tier1_vectors.vector import agrees as vectors_agree
-from engine.tier6_rotation import closed_form_space as calc
-from engine.tier6_rotation.space import (
-    InertiaTensor,
-    Quaternion,
-    SpinningBody,
-    gravity_gradient_floats,
-)
-from engine.tier6_rotation.units import RADIAN_PER_SECOND
+from mathematics import angles
+from mathematics.vector import Vector3
+from mathematics.vector import agrees as vectors_agree
+from physics.rotation import closed_form_space as calc
+from physics.rotation.space import InertiaTensor, Quaternion, SpinningBody, gravity_gradient_floats
+from mathematics.units_rotation import RADIAN_PER_SECOND
 
 X = Vector3(Quantity(1.0), Quantity(0.0), Quantity(0.0))
 Y = Vector3(Quantity(0.0), Quantity(1.0), Quantity(0.0))

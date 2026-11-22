@@ -12,7 +12,7 @@ visits, as A5.28 grows a constant-acceleration stretch's.
 Derivation: docs/tier_notes/tier9.md, "The oscillator's calculator".
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -20,10 +20,10 @@ from engine.tier0_kinematics_scalar.quantity import (
     Quantity,
     sqrt,
 )
-from engine.tier1_vectors.vector import Vector
-from engine.tier9_oscillation import closed_form, linear
-from engine.tier9_oscillation.spring import Spring
-from engine.tier9_oscillation.units import PER_SECOND
+from mathematics.vector import Vector
+from physics.oscillation import closed_form, linear
+from physics.oscillation.spring import Spring
+from mathematics.units_oscillation import PER_SECOND
 
 ROUNDS = 60  # the fixed-point search for the balance in a planet's pull
 

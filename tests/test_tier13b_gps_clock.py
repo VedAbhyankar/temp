@@ -6,7 +6,7 @@ docs/plans/beyond_tier_13.md, clocks in gravity). Kept as a strict expected fail
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, decimal
+from mathematics.quantity import SECOND, decimal
 from simulation import presets
 from simulation.datasets.relativity import RELATIVITY
 

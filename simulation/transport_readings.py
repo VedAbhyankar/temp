@@ -16,9 +16,10 @@ show them.
 
 import math
 
-from engine.tier12_thermodynamics import kinetic, montecarlo, statistics, transport
-from engine.tier12_thermodynamics.units import BOLTZMANN
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
+from physics.thermodynamics import kinetic, transport
+from mathematics import montecarlo, statistics
+from physics.thermodynamics.units import BOLTZMANN
+from mathematics.quantity import DIMENSIONLESS, Quantity
 from simulation import system_readings
 
 SLABS = 10  # the gas cut in this many slabs across its length

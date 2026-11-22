@@ -4,7 +4,7 @@
  * vectors, relative velocity, and sines and cosines summed from their series with
  * proven ranges.
  *
- * Sources: engine/tier1_vectors/vector.py (Vector, agrees; dot and cross, the
+ * Sources: mathematics/vector.py (Vector, agrees; dot and cross, the
  * re-openings of Tiers 3 and 6), particle.py (Particle.step), closed_form.py
  * (position_at, velocity_at, times_at, relative_velocity, relative_position) and
  * angles.py (PI, degrees, sin, cos, polar, spherical).

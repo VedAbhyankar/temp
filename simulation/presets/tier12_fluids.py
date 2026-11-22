@@ -8,9 +8,9 @@ show the very same code.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity, SECOND, decimal
-from engine.tier12_thermodynamics import van_der_waals as vdw
-from engine.tier12_thermodynamics.units import AVOGADRO, BOLTZMANN
+from mathematics.quantity import DIMENSIONLESS, Quantity, SECOND, decimal
+from physics.thermodynamics import van_der_waals as vdw
+from physics.thermodynamics.units import AVOGADRO, BOLTZMANN
 from simulation.datasets.carbon_dioxide import CARBON_DIOXIDE, MOLAR_MASS, ZERO_CELSIUS
 from simulation.presets.preset import Preset
 

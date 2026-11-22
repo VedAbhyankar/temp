@@ -32,4 +32,4 @@ The runs come from tools/phi4_crossing.py, saved as simulation/presets/runs/PHI4
 
 ### Sources
 
-K. Binder, Z. Phys. B 43, 119 (1981), the cumulant U₄ and its crossing. L. Onsager, Phys. Rev. 65, 117 (1944), the exact square-lattice Ising coupling K_c = ½ ln(1 + √2), the λ → ∞ reference. D. Schaich and W. Loinaz, Phys. Rev. D 79, 056008 (2009), arXiv:0902.0045, read in its abstract only: λ_crit = 10.8 (+0.10, −0.05) in its normalisation, the lattice table still to read. The runs are this project's, from engine/tier17c_lattice/phi4.py.
+K. Binder, Z. Phys. B 43, 119 (1981), the cumulant U₄ and its crossing. L. Onsager, Phys. Rev. 65, 117 (1944), the exact square-lattice Ising coupling K_c = ½ ln(1 + √2), the λ → ∞ reference. D. Schaich and W. Loinaz, Phys. Rev. D 79, 056008 (2009), arXiv:0902.0045, read in its abstract only: λ_crit = 10.8 (+0.10, −0.05) in its normalisation, the lattice table still to read. The runs are this project's, from physics/fields/monte_carlo/phi4.py.

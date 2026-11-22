@@ -11,14 +11,14 @@ import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, decimal
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier11a_charge.units import ELECTRON_MASS
-from engine.tier12_thermodynamics import brownian
-from engine.tier12_thermodynamics.units import AVOGADRO, BOLTZMANN, GAS_CONSTANT, KELVIN
-from engine.tier12_thermodynamics.units import PASCAL_SECOND
+from mathematics import quantity
+from mathematics.quantity import METRE, SECOND, decimal
+from mathematics.vector import Vector
+from mathematics.units_dynamics import KILOGRAM
+from physics.electromagnetism.charge.units import ELECTRON_MASS
+from physics.thermodynamics import brownian
+from physics.thermodynamics.units import AVOGADRO, BOLTZMANN, GAS_CONSTANT, KELVIN
+from physics.thermodynamics.units import PASCAL_SECOND
 from simulation import presets, readings, system_readings
 from simulation.datasets.brownian import RINGS_1916
 from simulation.presets.tier12_bent import TIER12_BENT_PRESETS

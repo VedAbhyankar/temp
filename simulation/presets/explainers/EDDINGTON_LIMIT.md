@@ -35,10 +35,10 @@ Set the hydrogen fraction to X = 0 and then to X = 1. The opacity rises from 0.0
 
 ### Build it yourself
 
-The limit is `eddington_luminosity(mass, hydrogen_fraction)` in `engine/tier19_stars/eddington.py`, and the opacity is `electron_scattering_opacity(hydrogen_fraction)`, which checks the range of X on its line (A19.2). The coefficient σ_T/(2 m_u) = 0.020031 m²/kg is rounded to 0.02, and the count of one electron per m_u of hydrogen ignores hydrogen's 1.00794 u; together they move κ by at most 0.7 per cent, and the code carries a bound of 1 per cent in L_Edd's range beside G's.
+The limit is `eddington_luminosity(mass, hydrogen_fraction)` in `physics/stars/eddington.py`, and the opacity is `electron_scattering_opacity(hydrogen_fraction)`, which checks the range of X on its line (A19.2). The coefficient σ_T/(2 m_u) = 0.020031 m²/kg is rounded to 0.02, and the count of one electron per m_u of hydrogen ignores hydrogen's 1.00794 u; together they move κ by at most 0.7 per cent, and the code carries a bound of 1 per cent in L_Edd's range beside G's.
 
 ### Sources
 
 - Eddington, A. S. (1926), The Internal Constitution of the Stars, Cambridge University Press (Cambridge Library Collection reissue, 1988, doi:10.1017/cbo9780511600005).
 - Bahcall, J. N., Pinsonneault, M. H. and Basu, S. (2001), The Astrophysical Journal 555, 990 (doi:10.1086/321493), Table 5, for the zero-age hydrogen fraction X = 1 − 0.2735 − 0.0188.
-- The solar luminosity is the IAU 2015 nominal value (Prsa et al. 2016), in `engine/tier19_stars/units.py`. The 100 solar-mass luminosity is illustrative and unsourced; it is marked so in the calculator and in `docs/tier_notes/tier19.md`.
+- The solar luminosity is the IAU 2015 nominal value (Prsa et al. 2016), in `physics/stars/units.py`. The 100 solar-mass luminosity is illustrative and unsourced; it is marked so in the calculator and in `docs/tier_notes/tier19.md`.

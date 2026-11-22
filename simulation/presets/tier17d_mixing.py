@@ -6,10 +6,10 @@ are the engine's (ckm.py, octet.py, running.py), and the records they are set be
 simulation/datasets/octet.py.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
-from engine.tier3_energy.units import JOULE
-from engine.tier17d_standard_model import ckm, octet, running
-from engine.tier17d_standard_model.constants import GEV
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.units_energy import JOULE
+from physics.fields.standard_model import ckm, octet, running
+from physics.fields.standard_model.constants import GEV
 from simulation.data import Measurement
 from simulation.datasets.ckm import CKM, PDG_CKM
 from simulation.datasets.octet import MEV, OCTET, PDG_BARYON

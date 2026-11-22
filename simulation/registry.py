@@ -4,7 +4,7 @@ A registry is a module that declares three names: ASSUMPTIONS (its entries, each
 that first makes them: 11, or "11c" for a sub-tier, as the id says) and LAYER ("engine" or "simulation"). Registries
 are found where they live:
 
-- engine/tier<N>.../ packages: the modules named `assumptions` or `*_assumptions`;
+- physics/assumptions/: one module per tier (the old engine/tier<N>.../assumptions.py);
 - simulation/tier_assumptions/: one module per simulation tier;
 - any top-level package named tier<N>... on sys.path, scanned the same way, so that a new tier adds only its own files.
 
@@ -25,6 +25,7 @@ Registry = namedtuple("Registry", "layer tier module assumptions")
 LAYER_ORDER = {"engine": 0, "simulation": 1}
 TIER_PACKAGE = re.compile(r"^tier\d+[a-z_]*$")  # tier0_kinematics_scalar, tier11c_fields_that_move, tier13b_relativity
 SIMULATION_REGISTRIES = "simulation.tier_assumptions"
+ENGINE_REGISTRIES = "physics.assumptions"
 REQUIRED = ("ASSUMPTIONS", "TIER", "LAYER")
 
 
@@ -35,13 +36,10 @@ def _is_registry_name(name):
 def _candidate_names():
     """The dotted names of every module that may be a registry, found by iterating the packages."""
     names = []
-    engine = importlib.import_module("engine")
-    for info in pkgutil.iter_modules(engine.__path__):
-        if info.ispkg and TIER_PACKAGE.match(info.name):
-            package = importlib.import_module(f"engine.{info.name}")
-            for module in pkgutil.iter_modules(package.__path__):
-                if _is_registry_name(module.name):
-                    names.append(f"engine.{info.name}.{module.name}")
+    engine = importlib.import_module(ENGINE_REGISTRIES)  # physics/assumptions/: one module per tier
+    for module in pkgutil.iter_modules(engine.__path__):
+        if not module.ispkg:
+            names.append(f"{ENGINE_REGISTRIES}.{module.name}")
     simulation = importlib.import_module(SIMULATION_REGISTRIES)
     for module in pkgutil.iter_modules(simulation.__path__):
         if not module.ispkg:
@@ -50,7 +48,7 @@ def _candidate_names():
         if not entry:
             continue
         for info in pkgutil.iter_modules([entry]):
-            if info.ispkg and TIER_PACKAGE.match(info.name) and info.name not in ("engine",):
+            if info.ispkg and TIER_PACKAGE.match(info.name) and info.name not in ("physics", "mathematics"):
                 package = importlib.import_module(info.name)
                 for module in pkgutil.iter_modules(package.__path__):
                     if _is_registry_name(module.name):

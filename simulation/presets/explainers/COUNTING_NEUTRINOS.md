@@ -37,7 +37,7 @@ Change the count in the code above by adding a fourth kind. The Z's total width 
 
 ### Build it yourself
 
-The widths are in `engine/tier17d_standard_model/widths.py`: `neutrino_width(z, G_F)` gives one kind, `total_width_for_kinds(z, G_F, sin²θ_eff, α_s, kinds)` gives the total with any count, and `neutrino_lepton_ratio(sin²θ_eff)` gives the tree ratio that the count divides into R_inv.
+The widths are in `physics/fields/standard_model/widths.py`: `neutrino_width(z, G_F)` gives one kind, `total_width_for_kinds(z, G_F, sin²θ_eff, α_s, kinds)` gives the total with any count, and `neutrino_lepton_ratio(sin²θ_eff)` gives the tree ratio that the count divides into R_inv.
 
 ### Sources
 

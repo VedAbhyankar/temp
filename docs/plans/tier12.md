@@ -1,6 +1,6 @@
 # Plan: Tier 12, thermodynamics and statistical mechanics
 
-Part of `docs/plans/tiers_8_to_13.md`. Package `engine/tier12_thermodynamics/`. It can open when 11a closes, beside
+Part of `docs/plans/tiers_8_to_13.md`. Package `physics/thermodynamics/`. It can open when 11a closes, beside
 11b to 11d (decision D2). Written on 2026-10-06 from the draft of the same day, in the form of the finished Tier 8 plan
 (`docs/plans/tier8.md` on `wip/plan-tier8`), against the engine as it stands on `main` (Tiers 0 to 7), the plans of
 Tiers 8 to 11 and 13b on `wip/plans-tiers-8-13`, the measured-data convention of `docs/guides/data.md` (A0.40, on
@@ -618,7 +618,7 @@ in speed; the readings name the mode.
 
 ## Engine additions
 
-`engine/tier12_thermodynamics/`, the `math` module alone, nothing from a later tier. Tier 12 adds no force: discs meet
+`physics/thermodynamics/`, the `math` module alone, nothing from a later tier. Tier 12 adds no force: discs meet
 by Tier 4's collision, walls reflect, a tether is a wall at full length, and 11a's charges keep Coulomb's law; the new
 code reads, counts and orders events, as the spec's "diagnostics over the existing World" asks. Names avoid the words the
 architecture test reserves for Tier 13 (`relativi…`, `minkowski`, `navier`, `stokes`, `fluid`): the drag of a liquid

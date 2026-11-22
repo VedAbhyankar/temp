@@ -11,8 +11,8 @@ import math
 
 import pytest
 
-from engine.tier17b_qed.constants import ALPHA
-from engine.tier17b_qed.running import (
+from physics.fields.qed.constants import ALPHA
+from physics.fields.qed.running import (
     asymptotic_error,
     h_asymptotic,
     h_exact,
@@ -20,7 +20,7 @@ from engine.tier17b_qed.running import (
     inverse_alpha_exact,
     inverse_alpha_leading,
 )
-from engine.tier17b_qed.scattering import (
+from physics.fields.qed.scattering import (
     bhabha_compact,
     bhabha_massless,
     bhabha_model_error,

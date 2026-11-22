@@ -6,12 +6,12 @@ The lumps sit at the midpoints of N equal cells of the rod, so the sum of m_i x_
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, agrees, decimal
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier6_rotation import shapes
-from engine.tier6_rotation.body import RigidBody
-from engine.tier6_rotation.units import KILOGRAM_METRE_SQUARED
-from engine.tier1_vectors.vector import Vector2
+from mathematics.quantity import METRE, METRE_PER_SECOND, agrees, decimal
+from mathematics.units_dynamics import KILOGRAM
+from physics.rotation import shapes
+from physics.rotation.body import RigidBody
+from mathematics.units_rotation import KILOGRAM_METRE_SQUARED
+from mathematics.vector import Vector2
 
 LENGTH = decimal("1", METRE)
 MASS = decimal("1", KILOGRAM)

@@ -9,7 +9,7 @@ import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
+from mathematics import quantity
 from simulation import presets, readings
 from simulation.scene import Scene
 

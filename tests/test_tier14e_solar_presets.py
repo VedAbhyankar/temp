@@ -1,7 +1,7 @@
 """Tier 14e.3's presets: the three calculators of the Sun's pp chain, each built by public calls and run to its stop, with
 an explainer whose sections are in order and whose code runs, and the numbers the explainers quote pinned here.
 
-The readings come from engine/tier14e_nuclei/solar.py (A14e.6, A14e.7); the measured fluxes from the record
+The readings come from physics/quantum/nuclei/solar.py (A14e.6, A14e.7); the measured fluxes from the record
 simulation/datasets/solar_neutrinos.py, with their printed uncertainties and the quadrature totals the record states.
 """
 
@@ -10,7 +10,7 @@ import re
 
 import pytest
 
-from engine.tier14e_nuclei import solar
+from physics.quantum.nuclei import solar
 from simulation import presets, readings
 from simulation.datasets.solar_neutrinos import SOLAR_NEUTRINOS
 from simulation.presets import tier14e_solar as p

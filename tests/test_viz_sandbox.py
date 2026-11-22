@@ -25,7 +25,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 from PySide6.QtCore import Qt  # noqa: E402
 
-from engine.tier0_kinematics_scalar import particle as particle_module  # noqa: E402
+from physics.kinematics import line_particle as particle_module  # noqa: E402
 from registry_checks import ROOT  # noqa: E402
 from simulation import presets, readings  # noqa: E402
 from viz.formatting import figure_text  # noqa: E402

@@ -10,7 +10,7 @@ about it. The turning, like the moving, declares its error.
 import pytest
 from fractions import Fraction
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -20,12 +20,12 @@ from engine.tier0_kinematics_scalar.quantity import (
     agrees,
     decimal,
 )
-from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier1_vectors.vector import agrees as vectors_agree
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier6_rotation import closed_form, shapes
-from engine.tier6_rotation.body import RigidBody
-from engine.tier6_rotation.units import (
+from mathematics.vector import Vector2, Vector3
+from mathematics.vector import agrees as vectors_agree
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.rotation import closed_form, shapes
+from physics.rotation.body import RigidBody
+from mathematics.units_rotation import (
     KILOGRAM_METRE_SQUARED,
     NEWTON_METRE,
     RADIAN_PER_SECOND,
@@ -124,9 +124,9 @@ def test_tier_5s_asteroid_has_its_spin_changed_by_the_pull_and_keeps_its_angular
     # Tier 5's trigger: two 1e9 kg lumps 100 m apart, on a circular orbit 10 000 km from a
     # planet, at 45 degrees to the line to it. The planet turns the asteroid toward that line
     # and leaves a disc of the same mass unturned. Spin and orbit together keep L.
-    from engine.tier1_vectors.angles import degrees
-    from engine.tier5_gravitation import gravity
-    from engine.tier6_rotation import turning
+    from mathematics.angles import degrees
+    from physics.gravitation import gravity
+    from physics.rotation import turning
 
     planet, centre = decimal("6e24", KILOGRAM), at()
     r = decimal("1e7", METRE)

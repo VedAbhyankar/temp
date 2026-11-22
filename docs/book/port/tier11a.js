@@ -3,10 +3,10 @@
  * JavaScript for the book's applets: the arctangent with a proven range, Boris's lag and
  * radius in closed form, and the step itself in a plane.
  *
- * Sources: engine/tier11a_charge/functions.py (_bound, _atan_series, _atan_unit, atan),
+ * Sources: mathematics/elementary.py (_bound, _atan_series, _atan_unit, atan),
  * lorentz.py (magnetic_part in a plane, boris_velocity, boris_step for fields the same
- * everywhere, boris_phase_error, boris_radius_factor); engine/tier5_gravitation/calculus.py
- * (sqrt, Tier 0's on a quantity); engine/tier6_rotation/body.py (perpendicular, from the
+ * everywhere, boris_phase_error, boris_radius_factor); mathematics/calculus.py
+ * (sqrt, Tier 0's on a quantity); physics/rotation/body.py (perpendicular, from the
  * port of Tier 7).
  *
  * The ampere. Tier 0's port (docs/guide/quantity.js) counts the metre, the second and the

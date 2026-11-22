@@ -3,10 +3,10 @@
 17d's tree level has no quark mixing and no flavour symmetry. Neither the first row of the CKM matrix nor the
 baryon octet's mass relation can be stated there, so these two scenarios name the calculators that state them:
 the first row's sum against unity in σ, and the octet's residual against its model error. On main, where
-engine/tier17d_standard_model/ckm.py and octet.py do not exist, this module fails to import.
+physics/fields/standard_model/ckm.py and octet.py do not exist, this module fails to import.
 """
 
-from engine.tier17d_standard_model import ckm, octet
+from physics.fields.standard_model import ckm, octet
 
 
 def test_the_first_row_of_the_ckm_matrix_is_stated_against_unity_in_sigma():

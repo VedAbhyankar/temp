@@ -5,8 +5,8 @@ import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier1_vectors import vector
+from mathematics import quantity
+from mathematics import vector
 from simulation import presets, readings
 from simulation.presets import tier5_oblate
 from simulation.presets.tier5_oblate import TIER5_OBLATE_PRESETS

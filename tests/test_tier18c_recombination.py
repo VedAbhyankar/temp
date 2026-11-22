@@ -10,8 +10,8 @@ import math
 
 import pytest
 
-from engine.tier14d_statistics.saha import PROTON_MASS, saha_factor
-from engine.tier18c_recombination.recombination import (
+from physics.quantum.statistics.saha import PROTON_MASS, saha_factor
+from physics.cosmology.recombination.recombination import (
     OMEGA_B_H2,
     T0_FIRAS,
     Y_P,
@@ -79,7 +79,7 @@ def test_the_monotone_corners_bound_a_grid_of_the_box():
 
 
 def test_a18_5_refuses_a_corner_union_that_misses_the_centre():
-    from engine.tier18c_recombination.recombination import corner_union
+    from physics.cosmology.recombination.recombination import corner_union
 
     with pytest.raises(ValueError, match="A18.5"):
         corner_union([1370.0, 1371.0], [1372.0, 1373.0], (1369.0, 1369.0))

@@ -6,9 +6,9 @@ import re
 import pytest
 from registry_checks import missing_tests, uncited_enforcers
 
-from engine.tier16b_fine_structure.assumptions import ASSUMPTIONS
-from engine.tier16b_fine_structure.dirac import energy_above_rest
-from engine.tier16b_fine_structure.fine_structure import check_recoil_scale
+from physics.assumptions.tier16b import ASSUMPTIONS
+from physics.quantum.fine_structure.dirac import energy_above_rest
+from physics.quantum.fine_structure.fine_structure import check_recoil_scale
 
 
 def test_every_tier_16b_assumption_names_code_that_cites_it_and_tests_that_exist():

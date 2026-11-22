@@ -140,7 +140,7 @@ may be set beside one measurement: Newton's and Einstein's predictions of Mercur
   analysis (p = 0.019 against a Gaussian local-realist model); the complete analysis rejects every local-realist model
   with p = 0.039. The ± is read as one standard uncertainty, as every measured figure here is (A0.40).
 - The predictions beside it are not in the record: the quantum value 2√2 (the singlet's correlation −a·b at the
-  standard angles, `engine/tier14c_spin`) and the local bound 2 (every local hidden-variable model, Bell's inequality,
+  standard angles, `physics/quantum/spin`) and the local bound 2 (every local hidden-variable model, Bell's inequality,
   Clauser, Horne, Shimony and Holt's form). Separations at the nominal values: (2√2 − 2.42)/0.20 = 2.0σ, agrees;
   (2.42 − 2)/0.20 = 2.1σ above the local bound, inside 3σ, so the separation alone does not exclude the bound; the
   paper's exclusion is its p-value, 0.039.
@@ -185,15 +185,15 @@ may be set beside one measurement: Newton's and Einstein's predictions of Mercur
 ## Tier 17b: the electron's anomaly and alpha
 
 - The electron's anomaly a_e = (g - 2)/2 is one record, `records.G_FACTOR_ANOMALY` in
-  `engine/tier0_kinematics_scalar/records.py`, read by Tiers 16b and 17b (`ELECTRON_ANOMALY["a_e"]` in
+  `physics/kinematics/records.py`, read by Tiers 16b and 17b (`ELECTRON_ANOMALY["a_e"]` in
   `simulation/datasets/electron_anomaly.py` is the same object):
   0.00115965218059 with standard uncertainty 1.3e-13, from Fan, Myers, Sukra and Gabrielse, Phys. Rev. Lett. 130,
   071801 (2023), eq. (6), printed as g/2 = 1.001 159 652 180 59 (13) [0.13 ppt].
 - alpha^-1 = 137.035 999 177 (21) is CODATA 2022 (Mohr, Newell, Taylor and Tiesinga, Rev. Mod. Phys. 97, 025002, 2025), as NIST
-  prints it. The engine reads it from `engine/tier17b_qed/constants.py`, and `tests/test_tier17b_data.py` checks
+  prints it. The engine reads it from `physics/fields/qed/constants.py`, and `tests/test_tier17b_data.py` checks
   the engine against the record. CODATA 2018 (137.035 999 084 (21)) is superseded and not used.
 - The QED coefficients A3, A4, A5 and the mass-dependent, hadronic and weak terms are records in
-  `engine/tier17b_qed/constants.py` (`QED_TERMS`), each with its source and its printed least count or standard
+  `physics/fields/qed/constants.py` (`QED_TERMS`), each with its source and its printed least count or standard
   uncertainty; A5 is printed 6.675 (192) in eq. 16 and 6.678 in the abstract of Aoyama, Kinoshita and Nio (2018), and
   the record takes eq. 16's, with the abstract's figure in its note.
 - The theory's sigma is not a measurement: it is the propagated alpha uncertainty; the notes
@@ -224,7 +224,7 @@ reproduces it: −2.40263 × 10⁻¹² with 0.00006 × 10⁻¹².
 
 ## Gravitational waves: GW150914 (Tier 15d)
 
-The binary black hole merger GW150914 is set against the leading-order chirp (`engine/tier15d_waves/chirp.py`).
+The binary black hole merger GW150914 is set against the leading-order chirp (`physics/relativity/general/chirp.py`).
 
 - Source-frame masses 36 (+5, −4) and 29 (+4, −4) solar masses; redshift z = 0.09 (+0.03, −0.04). Medians with 90%
   credible intervals, including systematic errors (Abbott et al., PRL 116, 061102, 2016, Table I; Crossref
@@ -300,7 +300,7 @@ They enter the presets SUPERNOVAE_ACCELERATE, AGE_OF_THE_UNIVERSE and HUBBLE_TEN
 - One composition for mu and kappa: the zero-age X, Y, Z above. A polytrope is chemically uniform, so its single mu
   is the zero-age Sun's, mu = 0.6135 (1/mu = 2X + 3Y/4 + Z/2); the present centre's mu_c = 0.8549 is given beside it.
 - Predictions beside the standard model (no measured stellar centre exists; each is a model's value, computed in
-  `engine/tier19_stars/structure.py` for M_sun, R_sun and mu = 0.6135, with the ranges of G):
+  `physics/stars/structure.py` for M_sun, R_sun and mu = 0.6135, with the ranges of G):
   - uniform ball (n = 0): rho_c = rho_bar = 1.410 × 10^3 kg m^-3; P_c = 3 G M^2 / (8 pi R^4) = 1.345 × 10^14 Pa;
     T_c = 7.038 × 10^6 K, 0.448 of the standard model's, more than a factor 2 below it (the trigger).
   - polytrope n = 3, Eddington's standard model: xi_1 = 6.896849, omega_3 = 2.018236 (Tier 14d's Lane-Emden, Richardson
@@ -310,7 +310,7 @@ They enter the presets SUPERNOVAE_ACCELERATE, AGE_OF_THE_UNIVERSE and HUBBLE_TEN
   - polytrope n = 1.5, for comparison: T_c = 7.580 × 10^6 K.
   - radiation share of the gas pressure at the centre, a T_c^4 / 3 over P_c: 4.6 × 10^-3 (n = 0), 9.6 × 10^-4 (n = 1.5),
     4.2 × 10^-4 (n = 3), all below the A19.1 bound of 1e-2.
-- Eddington's luminosity (`engine/tier19_stars/eddington.py`, A19.2): L_Edd = 4 pi G M c / kappa with the electron-
+- Eddington's luminosity (`physics/stars/eddington.py`, A19.2): L_Edd = 4 pi G M c / kappa with the electron-
   scattering opacity kappa = sigma_T / (mu_e m_u) = sigma_T (1 + X) / (2 m_u) = 0.020031 (1 + X) m^2/kg (sigma_T =
   6.6524587321 × 10^-29 m^2, m_u = 1.66053906660 × 10^-27 kg, CODATA 2018), rounded to 0.02 (1 + X) m^2/kg = 0.2 (1 + X)
   cm^2/g. The form is within 0.7 per cent of the full electron count for any X with Z <= 0.05; the code carries a 1 per
@@ -344,7 +344,7 @@ They enter the presets SUPERNOVAE_ACCELERATE, AGE_OF_THE_UNIVERSE and HUBBLE_TEN
   gives P_e = n_e kT = 8 N/m² at Rosseland depth 0.1, about 38 N/m² at 2/3 and 51 N/m² at 1 (the depth integrated here
   from the file's opacity column). The peak moves with P_e: 8790 K at 2 N/m², 9190 K at 5, 9410 K at 8, 9520 K at 10,
   9870 K at 20, 10 220 K at 38, 10 370 K at 50, 10 390 K at 51, and near 11 230 K at 200 (beyond A19.3's range).
-- Constants (`engine/tier14d_statistics/saha.py`, CODATA 2018, Tiesinga et al. 2021, Rev. Mod. Phys. 93, 025010): R_inf h c =
+- Constants (`physics/quantum/statistics/saha.py`, CODATA 2018, Tiesinga et al. 2021, Rev. Mod. Phys. 93, 025010): R_inf h c =
   13.605693122994 eV, m_p = 1.67262192369 × 10^-27 kg, m_e as Tier 11a's; the ionisation energy chi = 13.598287 eV with
   the reduced mass, E_2 = 10.198715 eV. Their relative uncertainties are below 10^-9 and are not carried.
 - Model predictions beside them (no measurement of the N_2 share is compared here): the peak N_2/N_total = 8.74 × 10^-6 at
@@ -368,5 +368,5 @@ They enter the presets SUPERNOVAE_ACCELERATE, AGE_OF_THE_UNIVERSE and HUBBLE_TEN
   37) and four printed only as the ASD's Ritz values from its fitted levels (rows 31, 32, 40, 41, labelled Ritz), from the
   table saved as `nist_asd_h_lines_2026-10-12.tsv`, rows 27 to 41 (the same retrieval as `BALMER_AIR`). The M1 line is
   among them and is forbidden by the dipole rule (A14b.6).
-- Predictions: the Schrodinger lines of `engine/tier14b_atom/series.py` (reduced mass, R_M), and the first omitted term
+- Predictions: the Schrodinger lines of `physics/quantum/atom/series.py` (reduced mass, R_M), and the first omitted term
   of the Lyman-alpha centre, 1.247 cm^-1, a labelled estimate by Dirac's formula (A14b.7), and no measurement.

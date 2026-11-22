@@ -33,10 +33,10 @@ Turn the bulge off (`set_oblateness(0)`): the node stays where it was. Tilt the 
 ### Build it yourself
 
 ```python
-from engine.tier1_vectors import angles
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation import calculus
-from engine.tier5_gravitation.fields import PlanetField
+from mathematics import angles
+from mathematics.units_dynamics import KILOGRAM
+from mathematics import calculus
+from physics.gravitation.fields import PlanetField
 
 a = decimal("6562.8e3", METRE)
 tilt = angles.degrees(decimal("32.52", DIMENSIONLESS))

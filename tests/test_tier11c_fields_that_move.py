@@ -7,9 +7,9 @@ from fractions import Fraction
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import Quantity, agrees
-from engine.tier11c_fields_that_move import units
-from engine.tier11c_fields_that_move.yee import CourantError, YeeGrid, courant_limit
+from mathematics.quantity import Quantity, agrees
+from physics.electromagnetism.fields_that_move import units
+from physics.electromagnetism.fields_that_move.yee import CourantError, YeeGrid, courant_limit
 
 CELL = 1.0 / 128.0  # m: a power of two, so that 1 m is 128 cells exactly
 

@@ -41,8 +41,8 @@ import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics import quantity
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -52,10 +52,11 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     quoted,
 )
-from engine.tier1_vectors import angles, curvilinear, helix, vector
-from engine.tier1_vectors.angles import cos, degrees, polar
-from engine.tier1_vectors.vector import Vector, Vector2, Vector3
-from engine.tier1_vectors.vector import agrees as vectors_agree
+from mathematics import angles, vector
+from physics.kinematics import curvilinear, helix
+from mathematics.angles import cos, degrees, polar
+from mathematics.vector import Vector, Vector2, Vector3
+from mathematics.vector import agrees as vectors_agree
 from simulation import presets, readings
 from simulation.scene import Scene
 

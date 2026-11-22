@@ -16,28 +16,15 @@ import random
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    agrees,
-    decimal,
-    sqrt,
-)
-from engine.tier1_vectors.vector import Vector
-from engine.tier1_vectors.vector import agrees as vectors_agree
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier3_energy import energy
-from engine.tier4_momentum import collisions, momentum
-from engine.tier12_thermodynamics import (
-    diagnostics,
-    distributions,
-    equations_of_state,
-    statistics,
-    walls,
-)
-from engine.tier12_thermodynamics.gas import Disc, HardDiscGas
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, agrees, decimal, sqrt
+from mathematics.vector import Vector
+from mathematics.vector import agrees as vectors_agree
+from mathematics.units_dynamics import KILOGRAM
+from physics.energy import energy
+from physics.momentum import collisions, momentum
+from physics.thermodynamics import diagnostics, distributions, equations_of_state, walls
+from mathematics import statistics
+from physics.thermodynamics.gas import Disc, HardDiscGas
 
 ARGON = decimal("6.6335e-26", KILOGRAM)
 RADIUS = decimal("0.17e-9", METRE)
@@ -224,8 +211,8 @@ def test_a_moment_two_discs_meet_is_found_without_cancelling_digits():
     # Two discs a hair's breadth from touching: the textbook root subtracts two numbers
     # alike to 13 digits; the stable one adds two positive numbers. Both carry the decimal
     # inputs' own range, 1e-28 s here, and the stable root's range is the narrower.
-    from engine.tier12_thermodynamics.arithmetic import RANGES
-    from engine.tier12_thermodynamics.meeting import MEETS, MISSES, UNDECIDED, discs_meet
+    from mathematics.arithmetic import RANGES
+    from physics.thermodynamics.meeting import MEETS, MISSES, UNDECIDED, discs_meet
 
     sigma = decimal("0.34e-9", METRE)
     gap = vector("0.3400000000001e-9", "0")
@@ -408,7 +395,7 @@ def test_the_walls_excess_is_the_first_moment_of_a_half_disc_or_half_ball():
 
 
 def test_the_density_of_an_oven_beam_is_the_derivative_of_its_cumulative():
-    from engine.tier12_thermodynamics import distributions
+    from physics.thermodynamics import distributions
 
     m, t, k = 3.3938e-25, 870.0, 1.380649e-23  # thallium at 870 K
     for axes in (2, 3):
@@ -434,7 +421,7 @@ def test_the_density_of_an_oven_beam_is_the_derivative_of_its_cumulative():
 def test_an_opening_as_wide_as_the_free_path_is_no_effusion():
     import pytest
 
-    from engine.tier12_thermodynamics import distributions
+    from physics.thermodynamics import distributions
 
     assert math.isclose(distributions.knudsen(40e-9, 8e-9), 5.0)
     for opening in (40e-9, 80e-9):

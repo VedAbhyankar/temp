@@ -1,7 +1,7 @@
 # Tier 11b: induction
 
 This file holds the presets' lesson, "The presets", and the section "Re-openings"; the tier's derivations, which the modules of
-`engine/tier11b_induction/` cite by section name, are in `docs/plans/tier11b.md` and `docs/rigor/tier11b_audit.md`
+`physics/electromagnetism/induction/` cite by section name, are in `docs/plans/tier11b.md` and `docs/rigor/tier11b_audit.md`
 until they are written here.
 
 ## The presets

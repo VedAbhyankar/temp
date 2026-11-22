@@ -19,21 +19,21 @@ evaluation held its exact value. The defects lie at the edges.
 
 | # | Severity | Defect | Where | Counterexample |
 |---|---|---|---|---|
-| D1 | unsound | atan2 returns a range on one side of the negative x axis when y's range reaches both sides | `engine/tier11a_charge/functions.py:141-143` | `atan2(-1e-12 ± 1e-10, -1)` gives [-3.1415926536888, -3.1415926534888]; at y = +5e-11 the angle is +3.14159265353979, outside the range |
-| D2 | dimension check bypassed | Tier 5's cache of sines keys on (name, value, radius) and drops the dimension | `engine/tier5_gravitation/calculus.py:170-179` | `calculus.sin(0.5 m)` refuses when fresh; after `calculus.sin(0.5)` it returns [0.479425538604203, 0.479425538604203] of dimension 1 |
-| D3 | no termination | the bracket loop of Tier 11c's asin walks past π/2, where the sine falls again | `engine/tier11c_fields_that_move/dispersion.py:44-47` | `dispersion.asin(1 - 2^-53)`, inside its stated domain [0, 1), runs past a 5 s alarm |
-| D4 | crash | `power` calls `int()` on a whole-valued `Quantity` exponent | `engine/tier10_analytical/numbers.py:276-280` | `numbers.power(2, 2 ± 0.1)` raises `TypeError: int() argument must be ... not 'Quantity'`; had it run, the exponent's radius would be dropped |
-| D5 | proof rests on libm | spreads bounded with `math.expm1` and `math.exp`, whose accuracy IEEE 754 leaves to the platform | `engine/tier9_oscillation/functions.py:44`; `engine/tier13b_relativity/functions.py:89,94` | none found; the bound is unproven, so a platform with a poor libm may break it |
+| D1 | unsound | atan2 returns a range on one side of the negative x axis when y's range reaches both sides | `mathematics/elementary.py:141-143` | `atan2(-1e-12 ± 1e-10, -1)` gives [-3.1415926536888, -3.1415926534888]; at y = +5e-11 the angle is +3.14159265353979, outside the range |
+| D2 | dimension check bypassed | Tier 5's cache of sines keys on (name, value, radius) and drops the dimension | `mathematics/calculus.py:170-179` | `calculus.sin(0.5 m)` refuses when fresh; after `calculus.sin(0.5)` it returns [0.479425538604203, 0.479425538604203] of dimension 1 |
+| D3 | no termination | the bracket loop of Tier 11c's asin walks past π/2, where the sine falls again | `physics/electromagnetism/fields_that_move/dispersion.py:44-47` | `dispersion.asin(1 - 2^-53)`, inside its stated domain [0, 1), runs past a 5 s alarm |
+| D4 | crash | `power` calls `int()` on a whole-valued `Quantity` exponent | `mathematics/numbers.py:276-280` | `numbers.power(2, 2 ± 0.1)` raises `TypeError: int() argument must be ... not 'Quantity'`; had it run, the exponent's radius would be dropped |
+| D5 | proof rests on libm | spreads bounded with `math.expm1` and `math.exp`, whose accuracy IEEE 754 leaves to the platform | `mathematics/functions.py:44`; `mathematics/hyperbolic.py:89,94` | none found; the bound is unproven, so a platform with a poor libm may break it |
 | D6 | refusals that the result does not need | e^709 = 8.2e307 and e^-709 = 1.2e-308 are binary64 numbers; asinh and acosh of 1e200 overflow in x² | `rate_law.py:31`, `tier9 functions.py:31`, `tier11d functions.py:53`, `tier12 exponential.py:153`, `tier13b functions.py:86,203`, `tier12 exponential.py:112` | `exp(709)` refused by six copies, computed by Tier 11a; `exp(-709)` refused by four; `asinh(1e200)` and `acosh(1e200)` raise `OverflowError` (true value 461.21) |
 | D7 | refusal with no id on its line | rule 6 of the sweep | listed in section 3 | `sqrt(-1)` raises `ValueError` with no id |
 | D8 | domain edges treated two ways | Tier 11d's asin cuts a range that reaches past ±1; Tier 11a's refuses | `tier11d functions.py:159-175`; `tier11a functions.py:151-155` | `asin(1 ± 0.1)`: Tier 11d gives [1.1198, 1.5708]; Tier 11a raises `IndeterminateError` |
 | D9 | width: angle reduction | 2π is held to 53 bits, so the reduced angle's radius grows as k ulp(π) | `angles.py:16,35`; `calculus.py:173-179`; `tier11d functions.py:98-99` | `sin(1e15)` gives [0.756, 0.945] around 0.858; `sin(1e10)` has a relative width 6.5e-6 |
-| D10 | width: unreduced series | Tier 1 sums its series up to 8 rad, where the rounding grows as e^abs(x) | `engine/tier1_vectors/angles.py:55` | `angles.cos(7.9)` has width 1.0e-12; reduced first (Tier 11a) it is 1.0e-15; `sin(π)` has width 1.8e-15 around 1.2e-16 |
-| D11 | width: absolute margins | Tier 11d's inverse functions open their bracket by 2e-15 whatever the size of y | `engine/tier11d_optics/functions.py:130` | `atan(1e-300)` and `asin(1e-300)` give [-2.0e-15, 2.0e-15] |
+| D10 | width: unreduced series | Tier 1 sums its series up to 8 rad, where the rounding grows as e^abs(x) | `mathematics/angles.py:55` | `angles.cos(7.9)` has width 1.0e-12; reduced first (Tier 11a) it is 1.0e-15; `sin(π)` has width 1.8e-15 around 1.2e-16 |
+| D11 | width: absolute margins | Tier 11d's inverse functions open their bracket by 2e-15 whatever the size of y | `mathematics/trigonometric.py:130` | `atan(1e-300)` and `asin(1e-300)` give [-2.0e-15, 2.0e-15] |
 | D12 | width: cancellation and dependence | sinh as (e^x - e^-x)/2 near 0; tanh across 0; a sine widened by its argument's radius past 1 | `tier11d functions.py:80`; `tier12 exponential.py:92,107`; `angles.py:67` | `sinh(1e-10)` relative width 1.7e-7 (11d) and 7.2e-7 (12); `tier12 tanh(0 ± 0.1)` gives [-0.122, 0.102]; `angles.sin(1 ± 0.5)` gives an upper end 1.34 |
 | D13 | proof unwritten | margins that hold by the slack of `_up` or by one extra ulp, with no line of proof | section 3 | none found |
-| D14 | bare float results | Tier 10's float run and the branches' libm calls return plain floats (rule 1) | `engine/tier10_analytical/numbers.py:193-245`; branches, section 4 | `numbers.exp(1.0)` returns 2.718281828459045 with no range |
-| D15 | duplicate, stops without a derivation | five arithmetic-geometric means, four stopping rules: Tier 6's `agm` stops at its narrowest span (Tier 6 audit sprint 5, proof in its section 4.4); Tier 8's orders its inputs by value, compares a first width a.upper - b.lower that understates the span of overlapping boxes, and returns the step past the narrowest; Tier 9's stops at a bare 4e-16 of the top, with 12 steps and the comment's six-step claim unchecked; Tier 11a's `_agm` stops when c < 1e-12, the AGM inside its own K and E with the sum of c_n²; Tier 12's `mean_of_means` stops when the radius stops halving, at most 64 steps | `engine/tier6_rotation/closed_form_space.py:19`; `engine/tier8_constraints/elliptic.py:15`; `engine/tier9_oscillation/elliptic.py:15,18-26`; `engine/tier11a_charge/elliptic.py:30,51`; `engine/tier12_thermodynamics/exponential.py:120` | none found unsound; the same M(1, 0.5) comes out of five codes at different widths (review of Tier 6 sprints 1, 4, 5, 2026-10-14) |
+| D14 | bare float results | Tier 10's float run and the branches' libm calls return plain floats (rule 1) | `mathematics/numbers.py:193-245`; branches, section 4 | `numbers.exp(1.0)` returns 2.718281828459045 with no range |
+| D15 | duplicate, stops without a derivation | five arithmetic-geometric means, four stopping rules: Tier 6's `agm` stops at its narrowest span (Tier 6 audit sprint 5, proof in its section 4.4); Tier 8's orders its inputs by value, compares a first width a.upper - b.lower that understates the span of overlapping boxes, and returns the step past the narrowest; Tier 9's stops at a bare 4e-16 of the top, with 12 steps and the comment's six-step claim unchecked; Tier 11a's `_agm` stops when c < 1e-12, the AGM inside its own K and E with the sum of c_n²; Tier 12's `mean_of_means` stops when the radius stops halving, at most 64 steps | `physics/rotation/closed_form_space.py:19`; `mathematics/elliptic.py:15`; `mathematics/elliptic_period.py:15,18-26`; `mathematics/elliptic_integrals.py:30,51`; `mathematics/exponential.py:120` | none found unsound; the same M(1, 0.5) comes out of five codes at different widths (review of Tier 6 sprints 1, 4, 5, 2026-10-14) |
 
 One finding belongs to the `Quantity` audit and is passed to it: a midpoint-radius range cannot hold a wide positive
 interval without reaching below zero. `tier12.exp(0 ± 50)` gives [-2.6e6, 5.2e21] and `tier9.exp(0 ± 0.9)` gives
@@ -61,85 +61,85 @@ counterexample breaks the claim of the docstring.
 
 | Function | file:line | Method | Verdict | Evidence |
 |---|---|---|---|---|
-| exp | `engine/tier0_kinematics_scalar/rate_law.py:24` | halve s times to abs(r) <= 2^-6, ten Taylor terms in interval arithmetic, tail 2 abs(r)^10/10!, square s times; a radius rho < 1/2 adds e^v (e^rho - 1) <= e^v rho/(1 - rho) | holds, gap | the tail at line 51 is a float rounded to nearest; `math.log2` sets s and may leave abs(r) one ulp above 2^-6 (the tail bound still holds for abs(r) <= 1); refusals at lines 31-32 and 37-38 carry no id; refuses e^709 and e^-709; the radius limit 1/2 refuses `exp(0 ± 0.6)` |
-| sqrt | `engine/tier0_kinematics_scalar/quantity.py:544` | `math.sqrt` (correctly rounded by IEEE 754), exactness by Dekker's product, radius r/sqrt(v) from abs(sqrt v' - sqrt v) = abs(v' - v)/(sqrt v' + sqrt v) | holds | the refusals at lines 551-554 name A0.11 in the docstring and on neither raising line |
+| exp | `physics/kinematics/rate_law.py:24` | halve s times to abs(r) <= 2^-6, ten Taylor terms in interval arithmetic, tail 2 abs(r)^10/10!, square s times; a radius rho < 1/2 adds e^v (e^rho - 1) <= e^v rho/(1 - rho) | holds, gap | the tail at line 51 is a float rounded to nearest; `math.log2` sets s and may leave abs(r) one ulp above 2^-6 (the tail bound still holds for abs(r) <= 1); refusals at lines 31-32 and 37-38 carry no id; refuses e^709 and e^-709; the radius limit 1/2 refuses `exp(0 ± 0.6)` |
+| sqrt | `mathematics/quantity.py:544` | `math.sqrt` (correctly rounded by IEEE 754), exactness by Dekker's product, radius r/sqrt(v) from abs(sqrt v' - sqrt v) = abs(v' - v)/(sqrt v' + sqrt v) | holds | the refusals at lines 551-554 name A0.11 in the docstring and on neither raising line |
 
 ### Tier 1: `angles.py`
 
 | Function | file:line | Method | Verdict | Evidence |
 |---|---|---|---|---|
-| sin, cos | `engine/tier1_vectors/angles.py:39,44` | Taylor series at the exact midpoint, stopped at the first term below 1e-20; that term bounds the remainder by Lagrange (abs of every derivative <= 1); widened by the radius (Lipschitz 1) | holds | sound at every point tried; width D10 (series to 8 rad) and D12 (upper end above 1); refusal at line 55 cites A1.9 |
-| reduced | `engine/tier1_vectors/angles.py:27` | θ - 2πk with π's range counted k times | holds | width D9: 2π to 53 bits |
+| sin, cos | `mathematics/angles.py:39,44` | Taylor series at the exact midpoint, stopped at the first term below 1e-20; that term bounds the remainder by Lagrange (abs of every derivative <= 1); widened by the radius (Lipschitz 1) | holds | sound at every point tried; width D10 (series to 8 rad) and D12 (upper end above 1); refusal at line 55 cites A1.9 |
+| reduced | `mathematics/angles.py:27` | θ - 2πk with π's range counted k times | holds | width D9: 2π to 53 bits |
 
 ### Tier 5: `calculus.py`, `oblate.py`
 
 | Function | file:line | Method | Verdict | Evidence |
 |---|---|---|---|---|
-| sqrt, sin, cos of a dual | `engine/tier5_gravitation/calculus.py:130,141,151` | the chain rule on Tier 0's sqrt and Tier 1's series after reduction by turns | defect | D2: the cache at lines 170-179 returns a sine for an argument in metres; `sin(1e22)` refuses with "has no exact binary64 value" and no id |
-| asin | `engine/tier5_gravitation/oblate.py:66` | series s (1 + s²/6 + 3s⁴/40 + ...), ratio below s², tail <= t/(1 - s²) | gap | the coefficient `(2k+1)**2/((2k+2)(2k+3))` is a float rounded to nearest, covered by the extra `math.ulp(total)` at the last line with no line of proof; the refusal carries no id; the stop at 1e-18 is a bare literal |
+| sqrt, sin, cos of a dual | `mathematics/calculus.py:130,141,151` | the chain rule on Tier 0's sqrt and Tier 1's series after reduction by turns | defect | D2: the cache at lines 170-179 returns a sine for an argument in metres; `sin(1e22)` refuses with "has no exact binary64 value" and no id |
+| asin | `physics/gravitation/oblate.py:66` | series s (1 + s²/6 + 3s⁴/40 + ...), ratio below s², tail <= t/(1 - s²) | gap | the coefficient `(2k+1)**2/((2k+2)(2k+3))` is a float rounded to nearest, covered by the extra `math.ulp(total)` at the last line with no line of proof; the refusal carries no id; the stop at 1e-18 is a bare literal |
 
 ### Tier 9: `functions.py`
 
 | Function | file:line | Method | Verdict | Evidence |
 |---|---|---|---|---|
-| exp | `engine/tier9_oscillation/functions.py:24` | x = n ln 2 + r, series at r's midpoint, tail t/(1 - abs(r)), r's radius spread by e^r (e^rho - 1) with `math.expm1`, scaled by 2^n with subnormals counted | gap | D5 at line 44; D6 at line 31 (700 is a bare limit, refuses e^-709 as an overflow); LN2's radius ulp(ln 2) holds ln 2 |
-| log | `engine/tier9_oscillation/functions.py:49` | x = m 2^e, 2 atanh((m - 1)/(m + 1)), tail t/(1 - s²), s's radius by slope 2/(1 - s²), x's radius by r/x.lower | holds, gap | the slope at line 73 uses the midpoint's square; over s's range it is (abs(s) + radius)²; the difference is near 1e-33 and the margin of `_up` covers it unwritten |
+| exp | `mathematics/functions.py:24` | x = n ln 2 + r, series at r's midpoint, tail t/(1 - abs(r)), r's radius spread by e^r (e^rho - 1) with `math.expm1`, scaled by 2^n with subnormals counted | gap | D5 at line 44; D6 at line 31 (700 is a bare limit, refuses e^-709 as an overflow); LN2's radius ulp(ln 2) holds ln 2 |
+| log | `mathematics/functions.py:49` | x = m 2^e, 2 atanh((m - 1)/(m + 1)), tail t/(1 - s²), s's radius by slope 2/(1 - s²), x's radius by r/x.lower | holds, gap | the slope at line 73 uses the midpoint's square; over s's range it is (abs(s) + radius)²; the difference is near 1e-33 and the margin of `_up` covers it unwritten |
 
 ### Tier 10: `numbers.py`
 
 | Function | file:line | Method | Verdict | Evidence |
 |---|---|---|---|---|
-| sin, cos, sqrt, exp, log | `engine/tier10_analytical/numbers.py:193-245` | dispatch: a `Quantity` to Tier 5 or Tier 9, a float or a `Jet` to `math` | holds for quantities; D14 for floats | the float path refuses `log(-1.0)` with libm's message and no id; the docstrings of exp and log still read "Floats alone until Tier 9's proven exp lands" |
-| power | `engine/tier10_analytical/numbers.py:276` | `x ** int(a)` for a whole a, else exp(a ln x) | defect | D4 |
+| sin, cos, sqrt, exp, log | `mathematics/numbers.py:193-245` | dispatch: a `Quantity` to Tier 5 or Tier 9, a float or a `Jet` to `math` | holds for quantities; D14 for floats | the float path refuses `log(-1.0)` with libm's message and no id; the docstrings of exp and log still read "Floats alone until Tier 9's proven exp lands" |
+| power | `mathematics/numbers.py:276` | `x ** int(a)` for a whole a, else exp(a ln x) | defect | D4 |
 
 ### Tier 11a: `functions.py`
 
 | Function | file:line | Method | Verdict | Evidence |
 |---|---|---|---|---|
-| exp | `engine/tier11a_charge/functions.py:41` | halve to abs(r) <= 1/2, series with relative stop 1e-18, tail <= 2t, square back; radius by e^x d/(1 - d) | holds | the one copy that returns e^709 and a tight e^-745; refuses a radius >= 1/2 |
-| log | `engine/tier11a_charge/functions.py:85` | m 2^e, 2 atanh(u) in interval arithmetic, tail t/(1 - u²), radius by d/(x - d) | holds | LN2 = 2 atanh(1/3) carries its own range |
-| power | `engine/tier11a_charge/functions.py:102` | exp(p ln x) | holds | `power(2, 2 ± 0.1)` gives [3.702, 4.298] around [3.732, 4.287] |
-| atan | `engine/tier11a_charge/functions.py:126` | alternating series on abs(y) <= tan(π/8), reduced by π/4 + atan((y - 1)/(y + 1)) and π/2 - atan(1/y); radius by Lipschitz 1 | holds | `_TAN_PI_8 = 0.41421356237309503` is labelled "rounded up" and lies 1.43e-17 below tan(π/8); the series converges on either side of the threshold, so the label is wrong and the range is sound |
-| atan2 | `engine/tier11a_charge/functions.py:137` | atan(y/x) by quadrant, ±π chosen by the sign of y's midpoint | defect | D1; the refusal at line 148 carries no id |
-| asin | `engine/tier11a_charge/functions.py:151` | atan(s/sqrt(1 - s²)) | holds | refuses a range touching ±1 through sqrt (D8) |
-| sin, cos | `engine/tier11a_charge/functions.py:158,165` | Tier 1's series after Tier 1's reduction | holds | D9 |
+| exp | `mathematics/elementary.py:41` | halve to abs(r) <= 1/2, series with relative stop 1e-18, tail <= 2t, square back; radius by e^x d/(1 - d) | holds | the one copy that returns e^709 and a tight e^-745; refuses a radius >= 1/2 |
+| log | `mathematics/elementary.py:85` | m 2^e, 2 atanh(u) in interval arithmetic, tail t/(1 - u²), radius by d/(x - d) | holds | LN2 = 2 atanh(1/3) carries its own range |
+| power | `mathematics/elementary.py:102` | exp(p ln x) | holds | `power(2, 2 ± 0.1)` gives [3.702, 4.298] around [3.732, 4.287] |
+| atan | `mathematics/elementary.py:126` | alternating series on abs(y) <= tan(π/8), reduced by π/4 + atan((y - 1)/(y + 1)) and π/2 - atan(1/y); radius by Lipschitz 1 | holds | `_TAN_PI_8 = 0.41421356237309503` is labelled "rounded up" and lies 1.43e-17 below tan(π/8); the series converges on either side of the threshold, so the label is wrong and the range is sound |
+| atan2 | `mathematics/elementary.py:137` | atan(y/x) by quadrant, ±π chosen by the sign of y's midpoint | defect | D1; the refusal at line 148 carries no id |
+| asin | `mathematics/elementary.py:151` | atan(s/sqrt(1 - s²)) | holds | refuses a range touching ±1 through sqrt (D8) |
+| sin, cos | `mathematics/elementary.py:158,165` | Tier 1's series after Tier 1's reduction | holds | D9 |
 
 ### Tier 11d: `functions.py`, `complex_numbers.py`
 
 | Function | file:line | Method | Verdict | Evidence |
 |---|---|---|---|---|
-| exp | `engine/tier11d_optics/functions.py:46` | halve to abs(r) <= 1/2, series, tail <= 2t, square back, radius by r/(1 - r) | holds | the refusal at lines 71-72 carries no id; D6 at line 53 |
-| sinh, cosh | `engine/tier11d_optics/functions.py:78,83` | (e^x ∓ e^-x)/2 | holds | D12 near 0 |
-| reduced, sin, cos, tan | `engine/tier11d_optics/functions.py:91-114` | as Tier 1, the turn count from `math.pi`, 2π's range counted k times | holds | D9; tan refuses through A0.11 in the divisor |
-| asin, acos, atan | `engine/tier11d_optics/functions.py:147,178,183` | a float guess bracketed until the proven forward function crosses y; asin beyond 1/2 by π/2 - 2 asin(sqrt((1 - y)/2)) | holds | D11 near 0; D8 at the ends |
-| atan2 | `engine/tier11d_optics/functions.py:206` | quadrants by y's sign where x may be negative; refuses a range across the negative x axis | holds | the one atan2 whose refusal covers the cut; its dimension check raises `TypeError` with no id |
-| exp, sin, cos, sqrt of a complex number | `engine/tier11d_optics/complex_numbers.py:143-185` | built on the real functions above | holds as far as they hold | sqrt refuses across the negative real axis (A11.58) |
+| exp | `mathematics/trigonometric.py:46` | halve to abs(r) <= 1/2, series, tail <= 2t, square back, radius by r/(1 - r) | holds | the refusal at lines 71-72 carries no id; D6 at line 53 |
+| sinh, cosh | `mathematics/trigonometric.py:78,83` | (e^x ∓ e^-x)/2 | holds | D12 near 0 |
+| reduced, sin, cos, tan | `mathematics/trigonometric.py:91-114` | as Tier 1, the turn count from `math.pi`, 2π's range counted k times | holds | D9; tan refuses through A0.11 in the divisor |
+| asin, acos, atan | `mathematics/trigonometric.py:147,178,183` | a float guess bracketed until the proven forward function crosses y; asin beyond 1/2 by π/2 - 2 asin(sqrt((1 - y)/2)) | holds | D11 near 0; D8 at the ends |
+| atan2 | `mathematics/trigonometric.py:206` | quadrants by y's sign where x may be negative; refuses a range across the negative x axis | holds | the one atan2 whose refusal covers the cut; its dimension check raises `TypeError` with no id |
+| exp, sin, cos, sqrt of a complex number | `mathematics/complex_numbers.py:143-185` | built on the real functions above | holds as far as they hold | sqrt refuses across the negative real axis (A11.58) |
 
 ### Tier 11c: `dispersion.py`
 
 | Function | file:line | Method | Verdict | Evidence |
 |---|---|---|---|---|
-| asin | `engine/tier11c_fields_that_move/dispersion.py:39` | `math.asin` guess moved outward by 4 ulp steps until Tier 5's sine brackets x | defect | D3; the refusal carries no id |
-| exp_negative_upper | `engine/tier11c_fields_that_move/dispersion.py:76` | a float upper bound of e^-y from a downward-rounded partial sum of e^y | holds | a float result labelled as an upper bound; `return 1e-300` for y > 700 is a bare literal with its reason in the docstring |
+| asin | `physics/electromagnetism/fields_that_move/dispersion.py:39` | `math.asin` guess moved outward by 4 ulp steps until Tier 5's sine brackets x | defect | D3; the refusal carries no id |
+| exp_negative_upper | `physics/electromagnetism/fields_that_move/dispersion.py:76` | a float upper bound of e^-y from a downward-rounded partial sum of e^y | holds | a float result labelled as an upper bound; `return 1e-300` for y > 700 is a bare literal with its reason in the docstring |
 
 ### Tier 12: `exponential.py`
 
 | Function | file:line | Method | Verdict | Evidence |
 |---|---|---|---|---|
-| exp | `engine/tier12_thermodynamics/exponential.py:33` | a = k ln 2 + t in interval arithmetic, series, tail <= 2t, scaled by two exact powers of two; a range by its two ends, e^x rising | holds | the tightest ranged copy (width ratio 1.000 on 1 ± 0.4); below -700 returns [0, e^-700], so e^-709 comes back 8100 times wider than its value |
-| log | `engine/tier12_thermodynamics/exponential.py:48` | m 2^e, 2 atanh(s), tail <= 2t; a range by its two ends | holds | the ValueError at lines 56-57 carries no id |
-| power | `engine/tier12_thermodynamics/exponential.py:65` | exp(y ln b) | holds | `power(2, 2 ± 0.1)` gives [3.73213, 4.28709], tight |
-| log_of_whole | `engine/tier12_thermodynamics/exponential.py:74` | the top 53 bits of n, ln n between ln(top) and ln(top + 1) plus shift ln 2 | holds | the refusal carries no id |
-| sinh, cosh, tanh | `engine/tier12_thermodynamics/exponential.py:89-107` | from exp | holds | D12 |
-| acosh, atanh | `engine/tier12_thermodynamics/exponential.py:110,115` | ln(x + sqrt(x² - 1)), ln((1 + x)/(1 - x))/2 | holds | D6 for acosh(1e200); atanh near 0 loses all relative width |
+| exp | `mathematics/exponential.py:33` | a = k ln 2 + t in interval arithmetic, series, tail <= 2t, scaled by two exact powers of two; a range by its two ends, e^x rising | holds | the tightest ranged copy (width ratio 1.000 on 1 ± 0.4); below -700 returns [0, e^-700], so e^-709 comes back 8100 times wider than its value |
+| log | `mathematics/exponential.py:48` | m 2^e, 2 atanh(s), tail <= 2t; a range by its two ends | holds | the ValueError at lines 56-57 carries no id |
+| power | `mathematics/exponential.py:65` | exp(y ln b) | holds | `power(2, 2 ± 0.1)` gives [3.73213, 4.28709], tight |
+| log_of_whole | `mathematics/exponential.py:74` | the top 53 bits of n, ln n between ln(top) and ln(top + 1) plus shift ln 2 | holds | the refusal carries no id |
+| sinh, cosh, tanh | `mathematics/exponential.py:89-107` | from exp | holds | D12 |
+| acosh, atanh | `mathematics/exponential.py:110,115` | ln(x + sqrt(x² - 1)), ln((1 + x)/(1 - x))/2 | holds | D6 for acosh(1e200); atanh near 0 loses all relative width |
 
 ### Tier 13b: `functions.py`
 
 | Function | file:line | Method | Verdict | Evidence |
 |---|---|---|---|---|
-| exp | `engine/tier13b_relativity/functions.py:79` | x = k ln 2 + r, series at r's midpoint, tail <= 2t, r's radius by slope `math.exp(abs(r) + rho + 1e-12)` 2^k, x's radius by e^(x.upper) from its own exp | gap | D5: the slope and the floor `0.5 math.exp(-700)(1 + 2^-40)` rest on libm, the margin 1e-12 is bare |
-| log | `engine/tier13b_relativity/functions.py:103` | m 2^e, atanh series, slope 2/(1 - 0.18²), x's radius by 1/x.lower | holds | the ValueError carries no id |
-| sinh, cosh, tanh, asinh, atanh | `engine/tier13b_relativity/functions.py:125-235` | series for abs(x) <= 1/2, exp or log beyond; spread by a proven slope bound over the range | holds | the best near 0 (sinh(1e-10) tight); asinh(1e200) overflows in x² (D6); a reach above 700 makes the radius infinite and the result refuses through A0.2 |
+| exp | `mathematics/hyperbolic.py:79` | x = k ln 2 + r, series at r's midpoint, tail <= 2t, r's radius by slope `math.exp(abs(r) + rho + 1e-12)` 2^k, x's radius by e^(x.upper) from its own exp | gap | D5: the slope and the floor `0.5 math.exp(-700)(1 + 2^-40)` rest on libm, the margin 1e-12 is bare |
+| log | `mathematics/hyperbolic.py:103` | m 2^e, atanh series, slope 2/(1 - 0.18²), x's radius by 1/x.lower | holds | the ValueError carries no id |
+| sinh, cosh, tanh, asinh, atanh | `mathematics/hyperbolic.py:125-235` | series for abs(x) <= 1/2, exp or log beyond; spread by a proven slope bound over the range | holds | the best near 0 (sinh(1e-10) tight); asinh(1e200) overflows in x² (D6); a reach above 700 makes the radius infinite and the result refuses through A0.2 |
 
 ## 3. The refusals and margins without an id or a proof
 
@@ -172,12 +172,12 @@ tightest; the other copies become imports of it, then are deleted once their cal
 
 | Family | Module | First need | Proof kept | Copies retired | Callers to switch |
 |---|---|---|---|---|---|
-| exp, log, power with a range exponent, log_of_whole, expm1, log1p | `engine/tier0_kinematics_scalar/exponential.py` | Tier 0, the rate law x0 e^(kt) | Tier 12's `_exp_at` and `_log_at` (interval reduction by ln 2, tails <= 2t, a range by its two ends), Tier 11a's handling of the underflow edge | `rate_law.exp`, Tier 9, Tier 10's `_proven`, Tier 11a exp/log/power, Tier 11d exp, Tier 12 exp/log/power/log_of_whole, Tier 13b exp/log | `rate_law.py`; `air_drag.py`, `closed_form.py` (Tier 9); `numbers.py`; Tier 11a and 11b (`lorentz`, `closed_form`, `electrostatics`, `coulomb`, `eddy`, `motional`, `flux`, `circuit`, `ring`); Tier 11d's ten modules; `counting.py`, `ising_exact.py`, `cycles.py`; Tier 13b `lorentz.py`, `closed_form.py`; `simulation/rockets.py`, `simulation/induction.py`, `simulation/optics.py` |
-| sin, cos, tan, the reduction by turns and quarter turns | `engine/tier1_vectors/angles.py` | Tier 1 | Tier 1's series and Lagrange bound; a new reduction by π held to 1200 bits as a Python integer | Tier 5's `_series`, Tier 11a sin/cos, Tier 11d reduced/sin/cos/tan | the 45 modules that call `angles.sin`/`cos`, the 21 that call Tier 5's, Tier 11d's |
-| atan, atan2, asin, acos | `engine/tier5_gravitation/inverse_circular.py` | Tier 5, `oblate.asin` | Tier 11a's atan series and reductions; Tier 11d's atan2 refusal across the cut; asin through atan for abs(s) <= 1/2 and Tier 11d's half angle beyond | `oblate.asin`, `dispersion.asin`, Tier 11a atan/atan2/asin, Tier 11d asin/acos/atan/atan2 | `oblate.py`, `dispersion.py`, Tier 11a, 11b, 11d |
-| sinh, cosh, tanh, asinh, acosh, atanh | `engine/tier11d_optics/hyperbolic.py` | Tier 11d, the evanescent wave | Tier 13b's (series near 0, slope-bounded spreads), acosh added | Tier 11d sinh/cosh, Tier 12 sinh/cosh/tanh/acosh/atanh, Tier 13b's | `complex_numbers.py`, Tier 12, Tier 13b `lorentz.py` |
-| a function of a dual number | `engine/tier5_gravitation/calculus.py`, one `lifted(f, derivative)` | Tier 5 | the chain rule as Tier 5 states it (A5.18) | the Dual branches of every module above | every family module |
-| sqrt | `engine/tier0_kinematics_scalar/quantity.py` | Tier 0 | as it stands | none | none |
+| exp, log, power with a range exponent, log_of_whole, expm1, log1p | `physics/kinematics/exponential.py` | Tier 0, the rate law x0 e^(kt) | Tier 12's `_exp_at` and `_log_at` (interval reduction by ln 2, tails <= 2t, a range by its two ends), Tier 11a's handling of the underflow edge | `rate_law.exp`, Tier 9, Tier 10's `_proven`, Tier 11a exp/log/power, Tier 11d exp, Tier 12 exp/log/power/log_of_whole, Tier 13b exp/log | `rate_law.py`; `air_drag.py`, `closed_form.py` (Tier 9); `numbers.py`; Tier 11a and 11b (`lorentz`, `closed_form`, `electrostatics`, `coulomb`, `eddy`, `motional`, `flux`, `circuit`, `ring`); Tier 11d's ten modules; `counting.py`, `ising_exact.py`, `cycles.py`; Tier 13b `lorentz.py`, `closed_form.py`; `simulation/rockets.py`, `simulation/induction.py`, `simulation/optics.py` |
+| sin, cos, tan, the reduction by turns and quarter turns | `mathematics/angles.py` | Tier 1 | Tier 1's series and Lagrange bound; a new reduction by π held to 1200 bits as a Python integer | Tier 5's `_series`, Tier 11a sin/cos, Tier 11d reduced/sin/cos/tan | the 45 modules that call `angles.sin`/`cos`, the 21 that call Tier 5's, Tier 11d's |
+| atan, atan2, asin, acos | `physics/gravitation/inverse_circular.py` | Tier 5, `oblate.asin` | Tier 11a's atan series and reductions; Tier 11d's atan2 refusal across the cut; asin through atan for abs(s) <= 1/2 and Tier 11d's half angle beyond | `oblate.asin`, `dispersion.asin`, Tier 11a atan/atan2/asin, Tier 11d asin/acos/atan/atan2 | `oblate.py`, `dispersion.py`, Tier 11a, 11b, 11d |
+| sinh, cosh, tanh, asinh, acosh, atanh | `physics/electromagnetism/optics/hyperbolic.py` | Tier 11d, the evanescent wave | Tier 13b's (series near 0, slope-bounded spreads), acosh added | Tier 11d sinh/cosh, Tier 12 sinh/cosh/tanh/acosh/atanh, Tier 13b's | `complex_numbers.py`, Tier 12, Tier 13b `lorentz.py` |
+| a function of a dual number | `mathematics/calculus.py`, one `lifted(f, derivative)` | Tier 5 | the chain rule as Tier 5 states it (A5.18) | the Dual branches of every module above | every family module |
+| sqrt | `mathematics/quantity.py` | Tier 0 | as it stands | none | none |
 | erf, erfc, the gamma function, cbrt | the lowest tier the inventory (`tools/rigor_audit.py`) shows using `math.erf`, `math.gamma`, `math.lgamma` or a cube root; Tier 12 (the Maxwell distribution, the Stirling count) on present evidence | to confirm | new proofs, sprints S22 to S24 | none | the libm calls the inventory lists |
 
 The owner's decisions this plan needs:
@@ -220,7 +220,7 @@ The test of a range uses one helper, written in S1 and imported by every later t
 
 | Item | Content |
 |---|---|
-| Change | In `engine/tier11a_charge/functions.py`, the branch `x.upper < 0.0`: return `atan(y/x) + PI` when `y.lower >= 0.0`, `atan(y/x) - PI` when `y.upper < 0.0`, and raise `IndeterminateError` citing A11.10 on the line of the check otherwise; add A11.10 to the refusal at line 148. |
+| Change | In `mathematics/elementary.py`, the branch `x.upper < 0.0`: return `atan(y/x) + PI` when `y.lower >= 0.0`, `atan(y/x) - PI` when `y.upper < 0.0`, and raise `IndeterminateError` citing A11.10 on the line of the check otherwise; add A11.10 to the refusal at line 148. |
 | Failing test | `tests/test_tier11a_functions.py::test_atan2_refuses_across_the_cut`: `atan2(Quantity(-1e-12, radius=1e-10), Quantity(-1.0))` raises `IndeterminateError`; on `main` it returns a range missing +3.14159265353979. A second test: `atan2(Quantity(0.0), Quantity(-1.0))` holds π. |
 | Assumption ids | A11.10 (functions with proven ranges); A0.11 (no guessing). |
 | Review | that y exactly zero with x < 0 returns π (the half-open range (-π, π]); that `y.lower >= 0` admits y = 0 at the lower end only. |
@@ -235,7 +235,7 @@ near -π: no range in (-π, π] of width below 2π holds it, so it is refused.
 
 | Item | Content |
 |---|---|
-| Change | In `engine/tier5_gravitation/calculus.py`, `_series`: call `require(angle, DIMENSIONLESS, "an angle")` with a comment citing A1.9 before the cache lookup. |
+| Change | In `mathematics/calculus.py`, `_series`: call `require(angle, DIMENSIONLESS, "an angle")` with a comment citing A1.9 before the cache lookup. |
 | Failing test | `tests/test_tier5_calculus.py::test_cached_sine_still_checks_dimension`: `calculus.sin(Quantity(0.5))`, then `calculus.sin(Quantity(0.5, METRE))` raises `DimensionError`. |
 | Assumption ids | A1.9 (angles are plain numbers, in radians); A5.18. |
 | Review | that the check precedes the lookup; that no other cache in `engine/` keys a `Quantity` without its dimension (`grep -rn "key = (" engine`). |
@@ -248,7 +248,7 @@ call is checked; a cached result is reached only by a dimensionless argument, wh
 
 | Item | Content |
 |---|---|
-| Change | In `engine/tier11c_fields_that_move/dispersion.py`, `asin`: cap `high` at `HALF_PI.upper` (Tier 11d's `PI * 0.5`, or `angles.PI * 0.5` to stay in lower tiers) and stop the upward loop there; cap `low` at 0.0; refuse x outside [0, 1) citing A11.38 on the line. |
+| Change | In `physics/electromagnetism/fields_that_move/dispersion.py`, `asin`: cap `high` at `HALF_PI.upper` (Tier 11d's `PI * 0.5`, or `angles.PI * 0.5` to stay in lower tiers) and stop the upward loop there; cap `low` at 0.0; refuse x outside [0, 1) citing A11.38 on the line. |
 | Failing test | `tests/test_tier11c_dispersion.py::test_asin_near_one_stops`: under a 2 s `signal.alarm`, `asin(Quantity(1.0 - 2.0**-53))` returns a range that holds asin(1 - 2^-53) = 1.5707963118937354 within 1e-15 of π/2. |
 | Assumption ids | A11.38. |
 | Review | that the cap is an upper bound of π/2 (`HALF_PI.upper`), so a bracket ending there holds asin(x) <= π/2 for every x <= 1. |
@@ -262,7 +262,7 @@ the loop at H = `HALF_PI.upper` gives a valid upper end; the loop takes at most 
 
 | Item | Content |
 |---|---|
-| Change | In `engine/tier10_analytical/numbers.py`, `power`: when `exponent` is a `Quantity`, return `exp(exponent * log(x))`; the whole-number path `x ** int(exponent)` stays for a plain int or float. Update the stale docstrings of `exp` and `log`. |
+| Change | In `mathematics/numbers.py`, `power`: when `exponent` is a `Quantity`, return `exp(exponent * log(x))`; the whole-number path `x ** int(exponent)` stays for a plain int or float. Update the stale docstrings of `exp` and `log`. |
 | Failing test | `tests/test_tier10_numbers.py::test_power_with_a_range_exponent`: `power(Quantity(2.0), Quantity(2.0, radius=0.1))` holds 2^1.9 = 3.7321319661472296 and 2^2.1 = 4.2870938501451725. |
 | Assumption ids | A10.2; A9.5 for exp and log. |
 | Review | that a `Quantity` exponent of radius zero and whole value also goes through exp(a ln x) or through `x ** int(exponent.value)` (both are proven); that a dimensioned exponent refuses through exp's check. |
@@ -275,7 +275,7 @@ e^v for every v in it. The composition holds x'^a' for every pair.
 
 | Item | Content |
 |---|---|
-| Change | In `engine/tier9_oscillation/functions.py:44`, replace `math.expm1(r.radius)` by `r.radius * exp(Quantity(r.radius)).upper` computed by the module's own exp at the exact point `r.radius` (a radius zero argument, so the recursion ends); comment the line with A9.5 and the inequality. |
+| Change | In `mathematics/functions.py:44`, replace `math.expm1(r.radius)` by `r.radius * exp(Quantity(r.radius)).upper` computed by the module's own exp at the exact point `r.radius` (a radius zero argument, so the recursion ends); comment the line with A9.5 and the inequality. |
 | Failing test | `tests/test_tier9_functions.py::test_exp_spread_uses_no_libm`: patch `math.expm1` to raise, then `exp(Quantity(0.3, radius=0.2))` holds e^0.1 and e^0.5. |
 | Assumption ids | A9.5. |
 | Review | the inequality and its rounding: the product `r.radius * upper` is rounded to nearest and enters `widened_by`, whose `_up` covers one rounding (2^-50 > 2^-53). |
@@ -288,7 +288,7 @@ With U an upper bound of e^rho, e^rho - 1 <= rho U. The spread of e^r over r's r
 
 | Item | Content |
 |---|---|
-| Change | In `engine/tier13b_relativity/functions.py`: the slope at line 94 becomes `exp_upper(abs(r.value) + r.radius) * 2.0**k` with the sum rounded up by `math.nextafter`; the floor at line 89 becomes `exp_upper(-LARGEST_EXPONENT)`; the 1e-12 goes. |
+| Change | In `mathematics/hyperbolic.py`: the slope at line 94 becomes `exp_upper(abs(r.value) + r.radius) * 2.0**k` with the sum rounded up by `math.nextafter`; the floor at line 89 becomes `exp_upper(-LARGEST_EXPONENT)`; the 1e-12 goes. |
 | Failing test | `tests/test_tier13b_functions.py::test_exp_uses_no_libm`: patch `math.exp` to raise; `exp(Quantity(3.0, radius=0.1))` and `exp(Quantity(-800.0))` return ranges holding e^2.9, e^3.1 and e^-800. |
 | Assumption ids | A13.5, A0.2. |
 | Review | that `exp_upper` at an exact point does not reach the slope branch again (its argument has radius zero); that e^ξ over r's range is at most e^(abs(r) + rho). |
@@ -337,7 +337,7 @@ The proof. None beyond `decide`'s; a citation routed through `enforce`.
 
 | Item | Content |
 |---|---|
-| Change | Create `engine/tier0_kinematics_scalar/exponential.py` with `LN2`, `exp`, `log`, `power`, `log_of_whole`, moved from `engine/tier12_thermodynamics/exponential.py` with their proofs in the docstrings; the Dual branches wait for S20. Tier 12's module imports them. A new entry A0.49 "exp and log with proven ranges", the check lines citing it. Commit as `tier0:` with a Failure line naming the rate law's own exp. |
+| Change | Create `physics/kinematics/exponential.py` with `LN2`, `exp`, `log`, `power`, `log_of_whole`, moved from `mathematics/exponential.py` with their proofs in the docstrings; the Dual branches wait for S20. Tier 12's module imports them. A new entry A0.49 "exp and log with proven ranges", the check lines citing it. Commit as `tier0:` with a Failure line naming the rate law's own exp. |
 | Failing test | `tests/test_tier0_exponential.py`: `exp` holds e^x at 0, ±5e-324, ±0.5, 1, ±700 and on 1 ± 0.4 with a width at most 1.01 times the exact one; `log` at 5e-324, 1 ± 2^-52, DBL_MAX; `LN2` holds ln 2. |
 | Assumption ids | A0.52 (new), A0.2, A0.11. |
 | Review | every step of the proof below against the code. |
@@ -386,7 +386,7 @@ The proof. None new: the callers receive ranges from the S9 proof.
 
 | Item | Content |
 |---|---|
-| Change | In `engine/tier11a_charge/functions.py`, exp, log, power and LN2 become imports; in `engine/tier11d_optics/functions.py`, exp. |
+| Change | In `mathematics/elementary.py`, exp, log, power and LN2 become imports; in `mathematics/trigonometric.py`, exp. |
 | Failing test | Tier 11a's and 11d's function tests pass; `functions.exp is exponential.exp` for each. |
 | Assumption ids | A11.10's exp and log rows point to A0.52. |
 | Review | that Tier 11a's refusal of a radius >= 1/2 is gone without a caller depending on it. |
@@ -408,7 +408,7 @@ The proof. None new.
 
 | Item | Content |
 |---|---|
-| Change | In `engine/tier1_vectors/angles.py`, `reduced(angle)`: hold π as `PI_SCALED = floor(π 2^1200)`, an integer written out in the module and checked by the test, so π lies in [P/2^1200, (P + 1)/2^1200]. For a float x = M 2^E (exact by `math.frexp` and integers), k = round(x / 2π); the remainder x - 2πk is bounded below and above by integer arithmetic, then rounded outward to floats. The angle's radius is added. |
+| Change | In `mathematics/angles.py`, `reduced(angle)`: hold π as `PI_SCALED = floor(π 2^1200)`, an integer written out in the module and checked by the test, so π lies in [P/2^1200, (P + 1)/2^1200]. For a float x = M 2^E (exact by `math.frexp` and integers), k = round(x / 2π); the remainder x - 2πk is bounded below and above by integer arithmetic, then rounded outward to floats. The angle's radius is added. |
 | Failing test | `sin(1e15)` holds 0.858272793170235859 with width below 1e-15; `sin(1e22)` holds -0.8522008497671888 with width below 1e-15; `sin(355.0)` holds -3.0144353359488450e-05 with relative width below 1e-9. |
 | Assumption ids | A1.9; a new A1.x "π held to 1200 bits" (next free Tier 1 id). |
 | Review | the integer bounds below; the outward rounding of each end; that the test checks `PI_SCALED` against Machin's formula in `decimal` at 400 digits. |
@@ -434,7 +434,7 @@ The proof. None new.
 
 | Item | Content |
 |---|---|
-| Change | Create `engine/tier5_gravitation/inverse_circular.py` with Tier 11a's corrected `_atan_term`, `_atan_series` and `atan` (D2 of the Tier 11a audit, section 2's correction) (its label "rounded up" on `_TAN_PI_8` corrected), S1's `atan2`, and asin and acos: asin(s) = atan(s / sqrt(1 - s²)) for abs(s) <= 1/2, asin(s) = π/2 - 2 asin(sqrt((1 - s)/2)) for s > 1/2, odd for s < -1/2; refusal of a range reaching past ±1 (decision 1). A new A5.x entry. |
+| Change | Create `physics/gravitation/inverse_circular.py` with Tier 11a's corrected `_atan_term`, `_atan_series` and `atan` (D2 of the Tier 11a audit, section 2's correction) (its label "rounded up" on `_TAN_PI_8` corrected), S1's `atan2`, and asin and acos: asin(s) = atan(s / sqrt(1 - s²)) for abs(s) <= 1/2, asin(s) = π/2 - 2 asin(sqrt((1 - s)/2)) for s > 1/2, odd for s < -1/2; refusal of a range reaching past ±1 (decision 1). A new A5.x entry. |
 | Failing test | `atan(1e-300)` holds 1e-300 with relative width below 1e-15; `atan(1e300)`, `asin(0.9999999999999999)` hold their values with relative width below 1e-14; `asin(1 ± 0.1)` refuses; `atan2` as S1. |
 | Assumption ids | A5.x (new), A0.11. |
 | Review | the half-angle identity and the alternating bound below. |
@@ -462,7 +462,7 @@ The proof. None new.
 
 | Item | Content |
 |---|---|
-| Change | Create `engine/tier11d_optics/hyperbolic.py` with Tier 13b's sinh, cosh, tanh, asinh, atanh (calling Tier 0's exp and log) and acosh; asinh and acosh for abs(x) > 2^26 by ln 2 + ln abs(x) + a bound, so no x² is formed. |
+| Change | Create `physics/electromagnetism/optics/hyperbolic.py` with Tier 13b's sinh, cosh, tanh, asinh, atanh (calling Tier 0's exp and log) and acosh; asinh and acosh for abs(x) > 2^26 by ln 2 + ln abs(x) + a bound, so no x² is formed. |
 | Failing test | `asinh(1e200)` and `acosh(1e200)` hold 461.2101657793691; `sinh(1e-10)` holds its value with relative width below 1e-15; `tanh(0 ± 0.1)` lies within [-0.1000000000000002, 0.1000000000000002]. |
 | Assumption ids | A13.5 moved to an A11.x entry of Tier 11d, or a new one. |
 | Review | the large-argument bound below. |
@@ -487,7 +487,7 @@ The proof. None new.
 
 | Item | Content |
 |---|---|
-| Change | In `engine/tier5_gravitation/calculus.py`, `lifted(f, derivative)` returns a function that, on a `Dual`, gives `Dual.of(f(base), derivative(base) * slope, tag)` at every level and calls `f` otherwise. Each family module wraps its functions with it; the per-module Dual branches go. |
+| Change | In `mathematics/calculus.py`, `lifted(f, derivative)` returns a function that, on a `Dual`, gives `Dual.of(f(base), derivative(base) * slope, tag)` at every level and calls `f` otherwise. Each family module wraps its functions with it; the per-module Dual branches go. |
 | Failing test | `calculus.derivative` of exp, log, sin, atan, sinh at 0.7 hold the exact derivatives; a nested dual gives the second derivative of sin at 0.7, -sin 0.7. |
 | Assumption ids | A5.18. |
 | Review | that a dual's tag order is kept (a later seed is the outer one); that the derivative functions are themselves the proven ones. |

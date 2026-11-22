@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from engine.tier11c_fields_that_move import propagation, retarded
+from physics.electromagnetism.fields_that_move import propagation, retarded
 
 
 def test_laplaces_delayed_pull_spreads_a_binary_and_the_carried_pull_keeps_it():

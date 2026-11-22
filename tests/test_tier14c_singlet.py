@@ -10,9 +10,9 @@ import random
 
 import pytest
 
-from engine.tier14c_spin.pauli import in_plane, on_sphere
-from engine.tier14c_spin.spinor import Spinor
-from engine.tier14c_spin.two_spin import (
+from physics.quantum.spin.pauli import in_plane, on_sphere
+from physics.quantum.spin.spinor import Spinor
+from physics.quantum.spin.two_spin import (
     chsh,
     correlation,
     measure_pair,

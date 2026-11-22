@@ -8,11 +8,11 @@ are drawing: traced from nominal samples by fixed steps, with no physics claimed
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import METRE, IndeterminateError, Quantity
-from engine.tier1_vectors.vector import Vector
-from engine.tier5_gravitation.calculus import sqrt
-from engine.tier11a_charge import closed_form, lorentz, magnetic
-from engine.tier11a_charge.units import SPEED_OF_LIGHT
+from mathematics.quantity import METRE, IndeterminateError, Quantity
+from mathematics.vector import Vector
+from mathematics.calculus import sqrt
+from physics.electromagnetism.charge import closed_form, lorentz, magnetic
+from physics.electromagnetism.charge.units import SPEED_OF_LIGHT
 from simulation.charges import speed_of
 
 COARSE = 16  # at most this many cells a side, each sample keeps its range (A11.16)

@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -26,12 +26,14 @@ from engine.tier0_kinematics_scalar.quantity import (
     Quantity,
     decimal,
 )
-from engine.tier1_vectors.vector import Vector2
-from engine.tier1_vectors.vector import agrees as vectors_agree
-from engine.tier2_dynamics.particle import Particle
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation import gravity, integrators, sensitivity
-from engine.tier5_gravitation.units import G
+from mathematics.vector import Vector2
+from mathematics.vector import agrees as vectors_agree
+from physics.dynamics.particle import Particle
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation import gravity, laws as integrators
+from mathematics import sensitivity
+from physics.gravitation.units import G
+from simulation import world as world_module
 
 MS = METRE_PER_SECOND
 ORIGIN = Vector2(0.0 * METRE, 0.0 * METRE)
@@ -87,7 +89,7 @@ def test_with_every_input_exact_the_declared_rest_holds_the_exact_arithmetic_run
         v=Vector2(0.0 * MS, decimal("2.5", MS)),
         mass=decimal("1", KILOGRAM),
     )
-    world = integrators.World([moon], law, "velocity verlet")
+    world = world_module.World([moon], law, "velocity verlet")
     h = decimal("0.125", SECOND)
     gm = exact(constant.value) * exact(CENTRE_MASS.value)
     truth = verlet_in_decimals([exact(10.0), exact(0.0)], [exact(0.0), exact(2.5)], gm,
@@ -113,7 +115,7 @@ def circling(steps_per_orbit=200):
         mass=decimal("1", KILOGRAM),
     )
     law = integrators.fixed_masses([(CENTRE_MASS, ORIGIN)])
-    world = integrators.World([moon], law, "velocity verlet")
+    world = world_module.World([moon], law, "velocity verlet")
     dt = gravity.period(CENTRE_MASS, decimal("10", METRE)) * (1.0 / steps_per_orbit)
     return world, speed, dt
 
@@ -183,7 +185,7 @@ def test_a_range_narrower_than_two_to_the_minus_40_of_its_number_is_carried_in_t
     # A5.23: G's range is 6.7e-5 of it, the Earth's G M's 6e-9: each is seeded. A
     # decimal's gap, 2^-53 of it at most, is carried in each step's rounding, so a
     # start of 2.58 m/s opens no column and its gap begins the rest.
-    from engine.tier5_gravitation.units import EARTH_GM
+    from physics.gravitation.units import EARTH_GM
 
     assert sensitivity.significant(G) and sensitivity.significant(EARTH_GM)
     assert not sensitivity.significant(decimal("2.58", MS))
@@ -193,7 +195,7 @@ def test_a_range_narrower_than_two_to_the_minus_40_of_its_number_is_carried_in_t
         v=Vector2(0.0 * MS, decimal("2.58", MS)),
         mass=decimal("1", KILOGRAM),
     )
-    world = integrators.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]),
+    world = world_module.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]),
                               "velocity verlet")  # fmt: skip
     assert world.sensitivity.inputs == []
     assert world.sensitivity.rest.hull()[3] >= decimal("2.58", MS).radius > 0.0
@@ -209,7 +211,7 @@ def test_where_the_pull_has_no_slope_in_the_box_the_remainder_is_counted_an_esti
         v=Vector2(0.0 * MS, decimal("2.5", MS)),
         mass=decimal("1", KILOGRAM),
     )
-    world = integrators.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]),
+    world = world_module.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]),
                               "velocity verlet")  # fmt: skip
     assert world.sensitivity.estimated == 0
     for _ in range(3):
@@ -243,7 +245,7 @@ def test_with_every_input_exact_the_estimate_alone_holds_the_circle_at_every_ste
             v=Vector2(0.0 * MS, Quantity(speed, MS, math.ulp(speed))),
             mass=decimal("1", KILOGRAM),
         )
-        world = integrators.World([moon], law, method)
+        world = world_module.World([moon], law, method)
         h = Quantity(period / steps, SECOND)
         for k in range(1, steps + 1):
             world.step(h)
@@ -325,7 +327,7 @@ def ellipse_world(method, eccentricity, steps):
     speed = gravity.circular_speed(CENTRE_MASS, periapsis) * math.sqrt(1.0 + eccentricity)
     moon = Particle(x=Vector2(periapsis, 0.0 * METRE), v=Vector2(0.0 * MS, speed),
                     mass=decimal("1", KILOGRAM))  # fmt: skip
-    world = integrators.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]), method)
+    world = world_module.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]), method)
     return world, moon, gravity.period(CENTRE_MASS, SEMI_MAJOR) * (1.0 / steps)
 
 
@@ -404,7 +406,7 @@ def test_a_restart_trusts_the_estimate_again_and_a_uniform_field_needs_no_trust(
     moon = Particle(x=Vector2(radius, 0.0 * METRE),
                     v=Vector2(0.0 * MS, gravity.circular_speed(CENTRE_MASS, radius)),
                     mass=decimal("1", KILOGRAM))  # fmt: skip
-    world = integrators.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]),
+    world = world_module.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]),
                               "explicit euler")  # fmt: skip
     dt = gravity.period(CENTRE_MASS, radius) * (1.0 / 25)
     for _ in range(30):
@@ -418,7 +420,7 @@ def test_a_restart_trusts_the_estimate_again_and_a_uniform_field_needs_no_trust(
     falling = Particle(x=Vector2(0.0 * METRE, 0.0 * METRE), v=Vector2(0.0 * MS, 0.0 * MS),
                        mass=decimal("1", KILOGRAM))  # fmt: skip
     field = Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    ground = integrators.World([falling], integrators.uniform_field(field), "explicit euler")
+    ground = world_module.World([falling], integrators.uniform_field(field), "explicit euler")
     for _ in range(10):
         ground.step(decimal("0.1", SECOND))
     assert ground.remainder_share is None and ground.estimate_left is None
@@ -680,7 +682,7 @@ def test_an_orbit_outside_the_proof_is_flagged_from_its_first_step_and_runs_on(
         velocity = Vector2(Quantity(-math.sqrt(gm * (2.0 / start - 0.2)), MS), 0.0 * MS)
     moon = Particle(x=Vector2(Quantity(start, METRE), 0.0 * METRE), v=velocity,
                     mass=decimal("1", KILOGRAM))  # fmt: skip
-    world = integrators.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]),
+    world = world_module.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]),
                               "velocity verlet")  # fmt: skip
     dt = Quantity(0.01 if speed >= 0.0 else 1e-11, SECOND)
     world.step(dt)
@@ -720,7 +722,7 @@ def test_a_coarse_step_on_a_hyperbola_is_flagged_by_the_turn_and_a_fine_one_is_n
         moon = Particle(x=Vector2(10.0 * METRE, 0.0 * METRE), v=Vector2(0.0 * MS, speed),
                         mass=decimal("1", KILOGRAM))  # fmt: skip
         law = integrators.fixed_masses([(CENTRE_MASS, ORIGIN)])
-        return integrators.World([moon], law, "velocity verlet")
+        return world_module.World([moon], law, "velocity verlet")
 
     coarse = moon_world()
     coarse.step(Quantity(2.0, SECOND))

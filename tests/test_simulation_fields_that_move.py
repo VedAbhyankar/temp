@@ -3,9 +3,9 @@ charges in either formulation, and the what ifs flagged."""
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from engine.tier11c_fields_that_move import retarded
-from engine.tier11c_fields_that_move.units import AMPERE, COULOMB, VOLT_PER_METRE
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from physics.electromagnetism.fields_that_move import retarded
+from physics.electromagnetism.fields_that_move.units import AMPERE, COULOMB, VOLT_PER_METRE
 from simulation import presets, readings
 from simulation.scene import Scene
 

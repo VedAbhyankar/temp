@@ -19,7 +19,7 @@ The measured figures held beside it, in `simulation/datasets/solar_neutrinos.py`
 
 ### In the scene
 
-A calculator: a plane of two axes, one step of a second, stopped at one second. One body, a proton labelled "pp", stands at rest at the origin; nothing moves. The flux range comes from `pp_neutrino_flux_range` in `engine/tier14e_nuclei/solar.py`.
+A calculator: a plane of two axes, one step of a second, stopped at one second. One body, a proton labelled "pp", stands at rest at the origin; nothing moves. The flux range comes from `pp_neutrino_flux_range` in `physics/quantum/nuclei/solar.py`.
 
 ### What it shows
 
@@ -36,7 +36,7 @@ Load [The pp reaction at the Sun's centre](preset:PP_CHAIN_GAMOW_PEAK): the reac
 ### Build it yourself
 
 ```python
-from engine.tier14e_nuclei import solar
+from physics.quantum.nuclei import solar
 
 low, high = solar.pp_neutrino_flux_range(3.828e26)
 print("pp flux cm^-2 s^-1", "%.4e" % low, "to", "%.4e" % high)

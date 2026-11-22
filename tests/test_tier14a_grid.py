@@ -5,8 +5,8 @@ import math
 
 import pytest
 
-from engine.tier14a_waves_of_matter.constants import HBAR, PLANCK
-from engine.tier14a_waves_of_matter.grid import Grid, hamiltonian, hamiltonian_bands, laplacian
+from physics.quantum.waves.constants import HBAR, PLANCK
+from physics.quantum.waves.grid import Grid, hamiltonian, hamiltonian_bands, laplacian
 
 NM = 1e-9
 

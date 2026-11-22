@@ -5,16 +5,9 @@ beside one climbing against the Earth's pull, and Goddard's first liquid-fuelled
 16 March 1926. Each build function calls the Scene's public methods and nothing else.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM, NEWTON
 from simulation.datasets.goddard import GODDARD_1926 as GODDARD
 from simulation.presets.preset import Preset
 

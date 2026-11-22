@@ -8,7 +8,7 @@ deviation, so each figure is held as a statement, its sigma None, and a comparis
 the convention is read; the printed digits are its least count.
 """
 
-from engine.tier0_kinematics_scalar.quantity import Dimension
+from mathematics.quantity import Dimension
 from simulation.data import Dataset, Source, stated
 
 DIMENSIONLESS = Dimension()

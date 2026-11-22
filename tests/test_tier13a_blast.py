@@ -4,11 +4,11 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, Quantity
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier12_thermodynamics.units import KELVIN
-from engine.tier13a_continuum import blast
+from mathematics.quantity import METRE, SECOND, Quantity
+from mathematics.vector import Vector
+from mathematics.units_dynamics import KILOGRAM
+from physics.thermodynamics.units import KELVIN
+from physics.continuum import blast
 from simulation import film_readings, gas_readings
 from simulation.scene import Scene
 

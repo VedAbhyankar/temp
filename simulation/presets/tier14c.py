@@ -7,9 +7,9 @@ the four standard settings. Each build function calls the Scene's public methods
 """
 
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, Quantity, decimal, sqrt
-from engine.tier1_vectors.vector import Vector3
-from engine.tier14c_spin.two_spin import standard_directions
+from mathematics.quantity import DIMENSIONLESS, SECOND, Quantity, decimal, sqrt
+from mathematics.vector import Vector3
+from physics.quantum.spin.two_spin import standard_directions
 from simulation.datasets import find
 from simulation.presets.preset import Preset
 from simulation.spin_beam import UNPOLARISED

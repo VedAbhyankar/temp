@@ -7,7 +7,7 @@ impulses were low. It gives no uncertainty for any of them, and neither the numb
 size of the angular momentum desaturation (AMD) events: those stay out of every comparison.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE
+from mathematics.quantity import DIMENSIONLESS, METRE
 from simulation.data import Dataset, Source, stated
 
 MIB = Source(

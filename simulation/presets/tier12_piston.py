@@ -8,16 +8,10 @@ so its explainer can show the very same code.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.vector import Vector
+from mathematics.units_dynamics import KILOGRAM
+from physics.thermodynamics.units import BOLTZMANN, KELVIN
 from simulation.datasets.sound import ARGON_SOUND, SOUND, SPEED
 from simulation.datasets.sound_history import SOUND_HISTORY
 from simulation.presets.preset import Preset

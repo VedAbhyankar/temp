@@ -1,7 +1,7 @@
 # Plan: Tier 8, constraints, joints, friction and stacking stability
 
-Part of `docs/plans/tiers_8_to_13.md`. Package `engine/tier8_constraints/`. Written on 2026-10-06 from the draft of
-the same day, against Tier 7 as it stands on branch `wip/tier7-contacts` (the engine `engine/tier7_collision/`, the
+Part of `docs/plans/tiers_8_to_13.md`. Package `physics/constraints/`. Written on 2026-10-06 from the draft of
+the same day, against Tier 7 as it stands on branch `wip/tier7-contacts` (the engine `physics/collision/`, the
 Scene's contact calls, the presets in `simulation/presets/tier7.py`, the notes `docs/tier_notes/tier7.md`) and the
 measured-data convention of `docs/guides/data.md` (A0.40, `simulation/data.py`). The sections follow the overview's order;
 a register of measured data and a section on the solver's order of operations are added.
@@ -444,7 +444,7 @@ would have had without the violation is the estimate.
 
 ## Engine additions
 
-`engine/tier8_constraints/`, the `math` module alone, nothing from a later tier. Names avoid the words the
+`physics/constraints/`, the `math` module alone, nothing from a later tier. Names avoid the words the
 architecture test reserves for later tiers (Tier 9's `spring`, `oscillat…`, `damp…`, `wave`; Tier 10's `lagrang…`,
 `hamilton…`): the multiplier is called `impulse` in code.
 

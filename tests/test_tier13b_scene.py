@@ -3,17 +3,10 @@ collisions that keep the 4-momentum, events in any frame, and Newton's model err
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    agrees,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier13b_relativity.spacetime import C
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, agrees, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from mathematics.spacetime import C
 from simulation import readings, relativity
 from simulation.scene import Scene
 

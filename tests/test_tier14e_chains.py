@@ -10,7 +10,7 @@ import math
 
 import pytest
 
-from engine.tier14e_nuclei import chains
+from physics.quantum.nuclei import chains
 
 RA226_HALF_LIFE_S = 1600.0 * 365.25 * 86400.0  # NUBASE 2020 printed 1.600 ky (A14e.4: the chain's own record)
 RN222_HALF_LIFE_S = 3.8215 * 86400.0  # NUBASE 2020 printed 3.8215 d

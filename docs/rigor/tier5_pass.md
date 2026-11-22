@@ -9,7 +9,7 @@ the sandbox), and its sprints are numbered P1 onward so that the three lists sta
 ## Pass 1 (2026-10-15)
 
 The pass was made against the owner's notes of 2026-10-07 to 2026-10-15, CLAUDE.md's directives, `docs/guides/data.md`,
-`discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`. It read `engine/tier5_gravitation/` (fourteen
+`discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`. It read `physics/gravitation/` (fourteen
 modules, 3979 lines), the eleven preset modules `simulation/presets/tier5*.py` (64 presets), `docs/tier_notes/tier5.md`
 (1322 lines), `docs/walkthrough/tier5.md`, the guide pages `tier5_calculus.html`, `tier5_earth.html`,
 `tier5_phase_space.html` and `tier5_world.html`, `historical_presets.md` (rows 107 to 125) and both audits, on `main`
@@ -57,14 +57,14 @@ What the two audits did not cover and the standard asks for:
 
 ### Sprint P1: Tier 5's refusals listed with their kinds, after C1 and C2
 
-The worker lists in this file every line of `engine/tier5_gravitation/` and `simulation/*.py` that refuses citing an
+The worker lists in this file every line of `physics/gravitation/` and `simulation/*.py` that refuses citing an
 A5 id, each with its kind by `creative_mode.md` section 2 and its reason in a few words, in the table form of
 `tier1_vectors_audit.md` sprint 9. The checkable result: the table, and a count of the raising lines that matches
 `grep`. The review checks each kind against the criterion.
 
 ### Sprints P2 and P3: the refusals through `enforce`
 
-The worker converts P1's lines, P2 those in `engine/tier5_gravitation/`, P3 those in `simulation/`, at most eight per
+The worker converts P1's lines, P2 those in `physics/gravitation/`, P3 those in `simulation/`, at most eight per
 commit, in the form of `rigor_sweep.md` section 4. The test: for each id, a failing input raises with
 `failure.assumption_ids` holding it; `tools/rigor_audit.py`'s R4 rows for these lines close. The review reads each
 call's kind.
@@ -102,7 +102,7 @@ preset's run gives its explainer's figures within the new ranges. The review spo
 
 ### Sprint P11: the Newtonian model error (A5.1, A5.3; item 72), after Tier 0's P15 and P16
 
-The worker adds `newtonian_gravity_model_error(gm, r, v, c)` to `engine/tier5_gravitation/gravity.py`: the first
+The worker adds `newtonian_gravity_model_error(gm, r, v, c)` to `physics/gravitation/gravity.py`: the first
 post-Newtonian terms' relative size, the greater of G M/(r c²) and |v|²/c², over the run's box, carried as a
 labelled model error on each pair's pull and refused only where it reaches 1, the check citing A5.3. The run prints
 it: for Mercury at perihelion about 3.2e-8 and 3.9e-8. The test: `SATELLITE_VERLET` prints a model error near 6e-10;
@@ -165,7 +165,7 @@ mechanical energy lost agree within the carried bound at the end of the run. The
 ### Sprints P19 and P20: tidal circularization (owner notes 2026-10-08, item 3)
 
 P19: the worker adds the constant-time-lag tidal force of Hut (1981, *Astron. Astrophys.* 99, 126), a force of the
-place and the velocity, as a named law in `engine/tier5_gravitation/tides.py` with a new A5 id, after reading Hut's
+place and the velocity, as a named law in `physics/gravitation/tides.py` with a new A5 id, after reading Hut's
 equations from the paper. P20: a preset `TIDAL_CIRCULARIZATION`: a bound orbit with e = 0.3 whose |e| falls under the
 lag, its time scale printed beside Hut's formula, and Triton's measured |e| = 0.000016 from a dataset record with
 source. The test of P20: the run's e-folding time lies within its range of Hut's time scale. The review checks the

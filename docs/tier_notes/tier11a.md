@@ -204,7 +204,7 @@ $$
 
     m a = q (−∇φ + v × curl A) = q (E + v × B).
 
-Tier 10 holds $U(q, t)$ of the places alone (A10.15). `engine/tier11a_charge/lagrangian.py` puts q v · A into the kinetic function Tier 10 takes by hand and $q \phi$ into U; Tier 10's Euler–Lagrange equations, every derivative by nested dual numbers, then return the Lorentz force. For a proton at (0.01, 0.02) m moving at $(10^6, 3 \times  10^5) m/\mathrm{s}$ in $E = 1000 \mathrm{V}/\mathrm{m}$ along x and $B = 1 \mathrm{T}$ with $A = \frac{1}{2} B \times  r$, the accelerations agree with $q(E + v \times  B)/m$ within their ranges: (2.88323 × 10¹³, −9.57883 × 10¹³) m/s² (`tests/test_tier11a_lagrangian.py`). The momentum conjugate to x is $p = m v + q A$: the quantity a symmetry keeps. Tier 10's trigger failed for want of A.
+Tier 10 holds $U(q, t)$ of the places alone (A10.15). `physics/electromagnetism/charge/lagrangian.py` puts q v · A into the kinetic function Tier 10 takes by hand and $q \phi$ into U; Tier 10's Euler–Lagrange equations, every derivative by nested dual numbers, then return the Lorentz force. For a proton at (0.01, 0.02) m moving at $(10^6, 3 \times  10^5) m/\mathrm{s}$ in $E = 1000 \mathrm{V}/\mathrm{m}$ along x and $B = 1 \mathrm{T}$ with $A = \frac{1}{2} B \times  r$, the accelerations agree with $q(E + v \times  B)/m$ within their ranges: (2.88323 × 10¹³, −9.57883 × 10¹³) m/s² (`tests/test_tier11a_lagrangian.py`). The momentum conjugate to x is $p = m v + q A$: the quantity a symmetry keeps. Tier 10's trigger failed for want of A.
 
 ## Four motions in fields
 
@@ -315,7 +315,7 @@ Geiger and Marsden's Table II is now traced (`GEIGER_MARSDEN`). For gold, $N \si
 | A11.88 | A drop in a gas feels Stokes's drag with Cunningham's slip |
 | A11.89 | Two equal balls that touch share their charge equally |
 
-Each is stated in full in `engine/tier11a_charge/assumptions.py` and `simulation/assumptions.py` (TIER11A_ASSUMPTIONS), with the code that enforces it, citing its id on the line of the check, and the tests that check it.
+Each is stated in full in `physics/assumptions/tier11a.py` and `simulation/assumptions.py` (TIER11A_ASSUMPTIONS), with the code that enforces it, citing its id on the line of the check, and the tests that check it.
 
 ### Measured results and their verdicts
 
@@ -329,7 +329,7 @@ Each is stated in full in `engine/tier11a_charge/assumptions.py` and `simulation
 
 ### Left out
 
-Thomson's tables of 1897 and the geomagnetic field at Copenhagen in 1820 are unread and stay out of the datasets (`docs/sources/TO_READ.md`). The presets the plan names and this tier has not built: `PITH_BALLS` $(a$ charge on a joint is refused, A11.15), CYCLOTRON_ACCELERATES (the Scene has no field that changes in time before Tier 11b), RUTHERFORD_GOLD_FOIL (an $\alpha$ particle of 5 MeV crosses 0.1 nm in $6.4 \times  10^{-18} \mathrm{s}$ and turns within 45 fm: at a fixed step that is about $4 \times  10^5$ steps a particle). `COULOMBS_BALANCE` holds the balls where the balance held them and reads the twist from the push: the torsion fibre is Tier 9's, and a charge held by a spring is refused $(A11.15).$ `OERSTEDS_NEEDLE` is built with three marked places for a needle and not a pivoted magnet: the Scene holds no magnet that turns, so the needle's angle is read from B at its place (the torque on a dipole is in `engine/tier11a_charge/dipole.py`). A source (a wire, a loop, a magnet, a shell) cannot yet be dragged in the sandbox: a charged body can, and the lines follow it.
+Thomson's tables of 1897 and the geomagnetic field at Copenhagen in 1820 are unread and stay out of the datasets (`docs/sources/TO_READ.md`). The presets the plan names and this tier has not built: `PITH_BALLS` $(a$ charge on a joint is refused, A11.15), CYCLOTRON_ACCELERATES (the Scene has no field that changes in time before Tier 11b), RUTHERFORD_GOLD_FOIL (an $\alpha$ particle of 5 MeV crosses 0.1 nm in $6.4 \times  10^{-18} \mathrm{s}$ and turns within 45 fm: at a fixed step that is about $4 \times  10^5$ steps a particle). `COULOMBS_BALANCE` holds the balls where the balance held them and reads the twist from the push: the torsion fibre is Tier 9's, and a charge held by a spring is refused $(A11.15).$ `OERSTEDS_NEEDLE` is built with three marked places for a needle and not a pivoted magnet: the Scene holds no magnet that turns, so the needle's angle is read from B at its place (the torque on a dipole is in `physics/electromagnetism/charge/dipole.py`). A source (a wire, a loop, a magnet, a shell) cannot yet be dragged in the sandbox: a charged body can, and the lines follow it.
 
 ### Departures from the plan
 
@@ -352,12 +352,12 @@ Thomson's tables of 1897 and the geomagnetic field at Copenhagen in 1820 are unr
 
 | Concept | Code |
 |---|---|
-| Coulomb's law, the electric interaction | `engine/tier11a_charge/coulomb.py` |
-| The shell, point charges, uniform E | `engine/tier11a_charge/electrostatics.py` |
-| Wires, loops, dipoles, slow charges; A | `engine/tier11a_charge/magnetic.py`, `elliptic.py` |
-| The Lorentz force and Boris | `engine/tier11a_charge/lorentz.py`, `charged_world.py` |
-| The force from a Lagrangian | `engine/tier11a_charge/lagrangian.py` |
-| Closed forms: cyclotron, drift, mirror, Rutherford | `engine/tier11a_charge/closed_form.py` |
+| Coulomb's law, the electric interaction | `physics/electromagnetism/charge/coulomb.py` |
+| The shell, point charges, uniform E | `physics/electromagnetism/charge/electrostatics.py` |
+| Wires, loops, dipoles, slow charges; A | `physics/electromagnetism/charge/magnetic.py`, `elliptic.py` |
+| The Lorentz force and Boris | `physics/electromagnetism/charge/lorentz.py`, `charged_world.py` |
+| The force from a Lagrangian | `physics/electromagnetism/charge/lagrangian.py` |
+| Closed forms: cyclotron, drift, mirror, Rutherford | `physics/electromagnetism/charge/closed_form.py` |
 | Charges in the Scene | `simulation/charges.py`, `Scene.set_charge` and its kin |
 | Field layers, lines, equipotentials | `simulation/charge_readings.py` |
 | The datasets | `simulation/datasets/electrostatics.py`, `electron.py` |

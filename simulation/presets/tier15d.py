@@ -3,23 +3,16 @@ orbital decay as the quadrupole formula predicts it, set beside the measurement.
 
 The scene is Tier 5's two-body orbit with the pulsar's masses and the orbit's period and
 eccentricity (simulation/datasets/hulse_taylor.py): two orbits, which keep their period. The
-decay is the engine's prediction (engine/tier15d_waves), the cumulative periastron shift from
-1975 is its parabola (engine/tier15d_waves/inspiral.py). Each build function calls the Scene's
+decay is the engine's prediction (physics/relativity/general), the cumulative periastron shift from
+1975 is its parabola (physics/relativity/general/inspiral.py). Each build function calls the Scene's
 public methods and nothing else.
 """
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier5_gravitation.units import SUN_GM
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.vector import Vector2
+from physics.gravitation.units import SUN_GM
 from simulation.datasets.hulse_taylor import (
     ADVANCE,
     ECCENTRICITY,
@@ -28,8 +21,8 @@ from simulation.datasets.hulse_taylor import (
     MASS_PULSAR,
     PERIOD,
 )
-from engine.tier15d_waves.chirp import BREAKDOWN_V_OVER_C, HERTZ, time_to_coalescence
-from engine.tier15d_waves.inspiral import timing_period_derivative
+from physics.relativity.general.chirp import BREAKDOWN_V_OVER_C, HERTZ, time_to_coalescence
+from physics.relativity.general.inspiral import timing_period_derivative
 from simulation.datasets.gw150914 import PRINTED_RISE, detector_chirp_mass, detector_masses
 from simulation.datasets.hulse_taylor import HULSE_TAYLOR
 from simulation.presets.preset import Preset

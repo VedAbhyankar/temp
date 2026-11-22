@@ -12,9 +12,9 @@ PistonGas, so work and heat are booked rebound by rebound (A12.73, A12.83, A12.8
 import math
 import random
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, require
-from engine.tier12_thermodynamics import piston
-from engine.tier12_thermodynamics.units import BOLTZMANN, DALTON, KELVIN
+from mathematics.quantity import METRE, METRE_PER_SECOND, require
+from physics.thermodynamics import piston
+from physics.thermodynamics.units import BOLTZMANN, DALTON, KELVIN
 
 
 class SzilardSystem:

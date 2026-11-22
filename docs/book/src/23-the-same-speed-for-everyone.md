@@ -3,7 +3,7 @@
 Two measurements close the classical account, and neither fits it. The gas of {{ref:ch:22}} holds electrons at 10⁹ K, and Maxwell's distribution, built on Newton's mechanics, sends more than a tenth of them faster than light; nothing in that mechanics forbids it. And the interferometer that {{ref:ch:20}} left unexplained, turned on its slab of stone in Cleveland in July 1887, showed no sign of the Earth's motion through the medium light was thought to travel in. Both concern the speed of light. The first asks what keeps a body below it, the second what light's speed is measured against. This stretch takes up the second, which turns out to be a question about clocks and rulers; the next, {{ref:ch:24}}, takes up the first, which turns out to be a question about energy and momentum. The order here is the order in which the answer was forced: the experiment, the two postulates that account for it, and then what the postulates do to time, to length and to the simultaneity of events, each consequence tested against a measurement of its own. The passage prepares the rest of the book: the spacetime of this chapter is the stage on which gravity becomes geometry and on which the quantum fields of the last parts move.
 
 ::: sim
-The computed numbers of this stretch are read as the book is built from `tools/book_figures/ch23.py`, on the relativity of Tier 13b (`engine/tier13b_relativity/`) and the records of `simulation/datasets/relativity.py` and `particles.py`.
+The computed numbers of this stretch are read as the book is built from `tools/book_figures/ch23.py`, on the relativity of Tier 13b (`physics/relativity/special/`) and the records of `simulation/datasets/relativity.py` and `particles.py`.
 
 {{session}}
 >>> from book_figures import ch01, ch23
@@ -73,7 +73,7 @@ The muon is such a clock. At rest it lives on average 2.1969803 μs, by the MuLa
 [^mulan]: 2 196 980.3 ± 2.2 ps, the MuLan collaboration's result for the positive muon, the record `PARTICLES` in `simulation/datasets/particles.py`.
 
 ::: sim
-`LightClock` in `engine/tier13b_relativity/light_clock.py` takes its mirrors at any angle to their motion (A13.28); `scene.add_light_clock` makes the two mirrors bodies of a scene, and a clock whose mirrors part is refused. [Two light clocks, one moving](preset:LIGHT_CLOCK) runs the 1 m clock at rest beside one at 0.6 c; [Muons at γ = 29.33 live 29 times longer](preset:MUONS_AT_GAMMA_29) runs Bailey's muons. A body's clock advances by dt/γ (A13.10).
+`LightClock` in `physics/relativity/special/light_clock.py` takes its mirrors at any angle to their motion (A13.28); `scene.add_light_clock` makes the two mirrors bodies of a scene, and a clock whose mirrors part is refused. [Two light clocks, one moving](preset:LIGHT_CLOCK) runs the 1 m clock at rest beside one at 0.6 c; [Muons at γ = 29.33 live 29 times longer](preset:MUONS_AT_GAMMA_29) runs Bailey's muons. A body's clock advances by dt/γ (A13.10).
 :::
 
 ## A moving length shortens {#sec:lengths}
@@ -149,7 +149,7 @@ w = (u + v)/(1 + u v/c²),  {#eq:compose}
 which keeps every sum of speeds below c: 0.5 c on a train at 0.5 c gives {{eval:ch01.written(ch23.composed("0.5", "0.5"), ".6g")}} c, and light on any train gives c. Ten boosts of 0.5 c, each from the last frame, reach {{eval:number(ch23.ten_boosts()[1].value, 6)}} c: a quantity called the *rapidity*, φ = atanh(v/c), adds along a line as Galileo's speeds did, and the speed is c tanh φ, below c however many boosts are added.
 
 ::: sim
-`lorentz.Boost`, `add_velocities` and `rapidity` in `engine/tier13b_relativity/lorentz.py` carry events and velocities between frames with their ranges; the interval is `spacetime.minkowski`, of signature (−, +, +, +) (A13.2), and a Euclidean length of an event is refused. [Galileo's universe](preset:GALILEOS_UNIVERSE) keeps Galileo's rule at every speed, and its ether shift of {{eval:f'{ch23.galileo_shift()[0]:.2f}'}} fringe stands {{eval:ch23.galileo_shift()[1]}} beside Michelson and Morley's bound.
+`lorentz.Boost`, `add_velocities` and `rapidity` in `physics/relativity/special/lorentz.py` carry events and velocities between frames with their ranges; the interval is `spacetime.minkowski`, of signature (−, +, +, +) (A13.2), and a Euclidean length of an event is refused. [Galileo's universe](preset:GALILEOS_UNIVERSE) keeps Galileo's rule at every speed, and its ether shift of {{eval:f'{ch23.galileo_shift()[0]:.2f}'}} fringe stands {{eval:ch23.galileo_shift()[1]}} beside Michelson and Morley's bound.
 :::
 
 The postulates have now remade the clock, the ruler and the moment, and every measurement of them agrees. They have not yet touched the laws of motion. Newton's second law, given a steady force, still sends the electron of the opening past c, since nothing in m a = F knows of the speed of light. William Bertozzi{{index:Bertozzi, William}} timed electrons over 8.4 m in 1962 and found that thirty times the energy, 15 MeV against 0.5 MeV, raised v²/c² only from 0.752 to 1.0.[@bertozzi1964speed, 552–553] What momentum and energy must become, so that every frame agrees on their conservation and no body is pushed past c, is the question of {{ref:ch:24}}.

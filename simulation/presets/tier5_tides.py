@@ -16,19 +16,12 @@ Each build function calls the Scene's public methods and nothing else, written o
 so its explainer can show the very same code. Derivation: docs/tier_notes/tier5.md, "The tides".
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.angles import PI, degrees, polar
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation import tides
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, MOON_GM, SUN_GM
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.angles import PI, degrees, polar
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation import tides
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, MOON_GM, SUN_GM
 from simulation.datasets.tides import LATITUDES, TIDES
 from simulation.presets.preset import Preset
 from simulation.tide_readings import tides_now

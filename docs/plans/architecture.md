@@ -482,3 +482,76 @@ engine early for the browser build (`docs/plans/platforms.md`), and the plain "a
 | 8 | The scene's tier gate: a hard refusal (`TierError`) or a flag in the Laws table | A refusal. A lesson's scene that silently used a later tier's physics would teach the wrong thing; the sandbox shows the refusal's sentence with the assumption, as every refusal is shown (A0.39). |
 | 9 | The merge freeze for stages 1 to 3 | Accept: two weeks, announced in `HANDOVER.md` (by the owner's session) before stage 1 starts. |
 | 10 | Rewrite the tier plans' file names (`docs/plans/tier*.md`) at stage 3, or leave them as history with one line at the top of each pointing to the code map | One line at the top of each; the plans are history once their tiers are built. |
+
+## 11. The layout as built (2026-11-15)
+
+Phase R stage 1, done by `tools/split_layout.py` (owner item 135): a move of code, no change to what any
+function computes. `tools/compare_runs.py` took every preset's readings after 20 steps before the move and after
+it, and the two snapshots are equal bit for bit once the path strings of the old layout are rewritten as the
+move rewrote them. Where this section and sections 2 to 6 differ, this section is what was built: modules keep
+their own boundaries and names, so none of the merges of section 6 (`series.py` from two modules, `dual.py` from
+two, `arithmetic.py` for `quantity.py`) has happened; `viz/` reads the simulation alone, and the architecture test holds it there.
+
+`tools/` is the exception to section 2's rule that interfaces read `simulation/` alone: 53 of its files import the
+engines directly, 279 import lines in all (141 of `physics`, 138 of `mathematics`), most of them the book's and the
+guide's figure scripts (`tools/guide_figures.py` 41, `tools/book_figures/ch*.py` the rest), which draw a law's curve
+from the law itself. Routing them through `simulation/` would add a facade per law read by the figures alone,
+a change of code in a stage that changes none, so they stay as they are for stage 1 and no test holds `tools/` to
+the layering; the rerouting is filed in HANDOVER section 8 for stage 2, where the figures move to `figures/`, the
+package the architecture test already holds to `simulation/` and the standard library.
+
+One row per old directory; the destinations count modules. `python tools/split_layout.py --table` prints every file.
+
+| Old directory | Files | New homes (modules) |
+|---|---|---|
+| `engine/tier0_kinematics_scalar/` | 9 | `physics/assumptions/` 1; `physics/kinematics/` 4; `mathematics/` 3 |
+| `engine/tier1_vectors/` | 14 | `mathematics/` 5; `physics/assumptions/` 1; `physics/kinematics/` 7 |
+| `engine/tier2_dynamics/` | 7 | `physics/assumptions/` 1; `physics/dynamics/` 4; `mathematics/` 1 |
+| `engine/tier3_energy/` | 5 | `physics/assumptions/` 1; `physics/energy/` 2; `mathematics/` 1 |
+| `engine/tier4_momentum/` | 7 | `physics/assumptions/` 1; `physics/momentum/` 4; `mathematics/` 1 |
+| `engine/tier5_gravitation/` | 14 | `physics/assumptions/` 1; `mathematics/` 4; `physics/gravitation/` 8; `simulation/` 1 |
+| `engine/tier6_rotation/` | 12 | `physics/assumptions/` 1; `physics/rotation/` 9; `mathematics/` 1 |
+| `engine/tier7_collision/` | 11 | `physics/assumptions/` 1; `physics/collision/` 8; `mathematics/` 1 |
+| `engine/tier8_constraints/` | 14 | `physics/assumptions/` 1; `physics/constraints/` 10; `mathematics/` 2 |
+| `engine/tier9_oscillation/` | 16 | `physics/oscillation/` 11; `physics/assumptions/` 1; `mathematics/` 3 |
+| `engine/tier10_analytical/` | 22 | `physics/analytical/` 18; `physics/assumptions/` 1; `mathematics/` 2 |
+| `engine/tier11a_charge/` | 13 | `physics/assumptions/` 1; `physics/electromagnetism/charge/` 9; `mathematics/` 2 |
+| `engine/tier11b_induction/` | 13 | `physics/assumptions/` 1; `physics/electromagnetism/induction/` 11 |
+| `engine/tier11c_fields_that_move/` | 13 | `physics/assumptions/` 1; `physics/electromagnetism/fields_that_move/` 11 |
+| `engine/tier11d_optics/` | 16 | `physics/assumptions/` 1; `mathematics/` 2; `physics/electromagnetism/optics/` 12 |
+| `engine/tier12_thermodynamics/` | 28 | `mathematics/` 5; `physics/assumptions/` 2; `physics/thermodynamics/` 20 |
+| `engine/tier13a_continuum/` | 9 | `physics/continuum/` 7; `physics/assumptions/` 1 |
+| `engine/tier13b_relativity/` | 11 | `physics/assumptions/` 1; `physics/relativity/special/` 7; `mathematics/` 2 |
+| `engine/tier14a_waves_of_matter/` | 15 | `physics/assumptions/` 1; `mathematics/` 6; `physics/quantum/waves/` 7 |
+| `engine/tier14b_atom/` | 13 | `physics/quantum/atom/` 11; `physics/assumptions/` 1 |
+| `engine/tier14c_spin/` | 9 | `physics/assumptions/` 1; `physics/quantum/spin/` 7 |
+| `engine/tier14d_statistics/` | 9 | `physics/assumptions/` 1; `physics/quantum/statistics/` 6; `mathematics/` 1 |
+| `engine/tier14e_nuclei/` | 7 | `physics/quantum/nuclei/` 5; `physics/assumptions/` 1 |
+| `engine/tier15a_clocks_in_gravity/` | 5 | `physics/assumptions/` 1; `physics/relativity/general/` 3 |
+| `engine/tier15b_geodesics/` | 6 | `physics/assumptions/` 1; `physics/relativity/general/` 4 |
+| `engine/tier15c_light/` | 5 | `physics/assumptions/` 1; `physics/relativity/general/` 3 |
+| `engine/tier15d_waves/` | 5 | `physics/assumptions/` 1; `physics/relativity/general/` 3 |
+| `engine/tier16a_relativistic/` | 5 | `physics/assumptions/` 1; `physics/quantum/relativistic/` 3 |
+| `engine/tier16b_fine_structure/` | 5 | `physics/assumptions/` 1; `physics/quantum/fine_structure/` 3 |
+| `engine/tier16c_thomas/` | 6 | `physics/assumptions/` 1; `physics/quantum/thomas/` 4 |
+| `engine/tier17a_fields/` | 7 | `physics/assumptions/` 1; `mathematics/` 1; `physics/fields/` 4 |
+| `engine/tier17b_qed/` | 8 | `physics/fields/qed/` 6; `physics/assumptions/` 1 |
+| `engine/tier17c_lattice/` | 8 | `physics/assumptions/` 1; `mathematics/` 1; `physics/fields/monte_carlo/` 3; `physics/fields/lattice/` 2 |
+| `engine/tier17d_standard_model/` | 10 | `physics/assumptions/` 1; `physics/fields/standard_model/` 8 |
+| `engine/tier18a_cosmology/` | 7 | `physics/assumptions/` 1; `physics/cosmology/expansion/` 4; `mathematics/` 1 |
+| `engine/tier18b_nucleosynthesis/` | 3 | `physics/assumptions/` 1; `physics/cosmology/nucleosynthesis/` 1 |
+| `engine/tier18c_recombination/` | 4 | `physics/assumptions/` 1; `physics/cosmology/recombination/` 2 |
+| `engine/tier18d_growth/` | 4 | `physics/assumptions/` 1; `physics/cosmology/growth/` 2 |
+| `engine/tier19_stars/` | 7 | `physics/assumptions/` 1; `physics/stars/` 5 |
+
+Calls that were not obvious, one line each:
+
+- `mathematics/enforcement.py` (Tier 0's refusal check) sits in `mathematics/` because `quantity.py` imports it.
+- Tier 10's `integrators.py` and `krawczyk.py` stay in `physics/analytical/`: each takes a Lagrangian system, so each imports `coordinates.py`; their separation from the system waits for stage 2.
+- Tier 14a's `grid.py` stays in `physics/quantum/waves/` (it imports Planck's constant); Tier 16c's `groups.py` stays in `physics/quantum/thomas/` (it imports that tier's tolerance from its registry).
+- The units of Tiers 2, 3, 4, 6 and 9 are only unit definitions and go to `mathematics/units_dynamics.py`, `units_energy.py`, `units_momentum.py`, `units_rotation.py`, `units_oscillation.py`; every other tier's `units.py` and `constants.py` holds measured constants and stays in its physics package.
+- Same-named mathematics modules keep the name for the lowest tier, and the others are named for what they hold (the review of 2026-11-15 renamed the builder's `_t<tier>` suffixes): `elliptic.py` (Tier 8, the mean and K), `elliptic_period.py` (Tier 9, the mean and the pendulum's period ratio), `elliptic_integrals.py` (Tier 11a, K(m) and E(m) with their slopes); `functions.py` (Tier 9, exp and log), `elementary.py` (Tier 11a, exp, log, atan, powers, sin and cos of any angle), `trigonometric.py` (Tier 11d, the circular functions and their inverses, Bessel's J), `hyperbolic.py` (Tier 13b, exp, log and the hyperbolic functions); `bessel.py` (Tier 17a, K_1), `bessel_i.py` (Tier 17c, I_n). The four exp's are one function four times; their merge is stage 2's; the two kinematics tiers' same-named modules are `line_*` (Tier 0) and `vector_*` (Tier 1).
+- Tier 5's `integrators.py` is cut in two: `class World` to `simulation/world.py`, everything else (the law, its makers, the constants) to `physics/gravitation/laws.py`; `fields.py` imported the law lazily, which would have made physics import the simulation.
+- Tier 17c's lattice Monte Carlo (`criticality.py`, `phi4.py`, `phi4_analysis.py`) is `physics/fields/monte_carlo/`, its gauge and Higgs modules `physics/fields/lattice/`; Tier 17a's modules sit directly in `physics/fields/`.
+- The registries are `physics/assumptions/tier<label>.py` (Tier 12's second one `tier12_statistical.py`), each keeping its own `TIER` (a number or a label) and `LAYER`; `simulation/registry.py` reads the package, and the architecture test takes a registry's tier from its file name.
+- The tiers' order is `physics/tiers.py` (`TIERS`, `tier_order`); `simulation/tiers.py` re-exports it and `viz/tiers.py` reads that, so `viz/` never imports `physics/`.

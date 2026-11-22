@@ -15,7 +15,7 @@ import math
 
 from registry_checks import ROOT
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Dimension, Quantity
+from mathematics.quantity import DIMENSIONLESS, Dimension, Quantity
 from simulation import data
 from simulation.datasets import find
 

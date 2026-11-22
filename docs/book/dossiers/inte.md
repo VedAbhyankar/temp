@@ -1,6 +1,6 @@
 # Research dossier: Interlude E, Fields on a grid
 
-The interlude is mathematics, the engine's own grid (`engine/tier11c_fields_that_move/`, read on main on
+The interlude is mathematics, the engine's own grid (`physics/electromagnetism/fields_that_move/`, read on main on
 2026-10-07: `yee.py`, `dispersion.py`, `grid_rounding.py`, `refinement.py`, `assumptions.py`) and five primary
 sources read on 2026-10-07. Every number of the engine is computed as the book is built, by
 `tools/book_figures/inte.py` and the `{{session}}` blocks of the source; the numbers below are those of the first
@@ -24,7 +24,7 @@ build.
 |---|---|---|
 | The engine's names: `YeeGrid`, `half_step`, `start_at_rest`, `paint_swirl`, `divergence`, `courant_limit`, `CourantError`, `courant_against_limit`, `GridRounding`, `dispersion.phase_error`, `dispersion.pulse_error_bound`, `refinement.estimate`, `observed_order`, `trusted`; assumptions A11.33 to A11.51 | The code on main | Read on 2026-10-07 |
 | The layer is a graded electric loss, α = loss (depth/layer)³, E′ = ((1 − α)/(1 + α)) E + ΔE/(1 + α); the defaults layer 12, loss 0.5 | `yee.YeeGrid._absorbing_layer`, `half_step` | Read |
-| No code on main measures the layer's reflection, though A11.41's text says it is "measured and declared" | grep for "reflect" in `engine/tier11c_fields_that_move/` and `simulation/fields_that_move.py` | Searched on 2026-10-07: only the assumption's text matches |
+| No code on main measures the layer's reflection, though A11.41's text says it is "measured and declared" | grep for "reflect" in `physics/electromagnetism/fields_that_move/` and `simulation/fields_that_move.py` | Searched on 2026-10-07: only the assumption's text matches |
 | The energy a 4-cell Gaussian returns from the default layer, about 35 % | The engine's `YeeGrid` | Measured by `inte.layer_return` at build (400 cells, the pulse released at the middle, S = 0.5, the energy inside the layers at step 600 over that at the start; the share steady from step 550 to 750, checked by hand on 2026-10-07) |
 | Phase errors −1.241 %, −0.309 %, −0.077 % (axis, S = 0.5, N = 10, 20, 40); −0.415 %, −0.103 %, −0.026 % (plane diagonal); −0.138 %, −0.0344 %, −0.0086 % (space diagonal) | `dispersion.phase_error` | Computed at build |
 | The Gaussian pulse: error 0.0258 against the proven bound 0.0587 (200 cells, width 4, 150 steps, S = 0.5); at S = 1 the error 6 × 10⁻¹⁶ | `pulse_error_bound`, `YeeGrid` | Computed at build, as `tests/test_tier11c_dispersion.py` does |

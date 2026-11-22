@@ -1,4 +1,4 @@
-"""Tier 15c: the Shapiro delay (engine/tier15c_light/shapiro.py).
+"""Tier 15c: the Shapiro delay (physics/relativity/general/shapiro.py).
 
 At superior conjunction, Earth at 1 AU, a probe at 6 AU, the ray grazing at 1.6 R_sun: the integrated round trip,
 against the chord between the endpoints in isotropic coordinates, is the first-order closed form
@@ -8,7 +8,7 @@ areal straight lines it is larger by 2 r_s/c to first order. The metric's γ is 
 
 import math
 
-from engine.tier15c_light import shapiro
+from physics.relativity.general import shapiro
 
 GM = shapiro.GM_SUN
 C = shapiro.C_SPEED

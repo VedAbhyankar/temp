@@ -681,9 +681,9 @@ def spec_ends(q, dimension):
 def charge_inputs(case):
     """The engine's charge, mass, E and B of a Boris case, and its k = (q/m)(dt/2) and t = k B,
     as the port receives them: k as a time, E as an acceleration (docs/book/port/tier11a.js)."""
-    from engine.tier0_kinematics_scalar.quantity import Quantity
-    from engine.tier1_vectors.vector import Vector
-    from engine.tier11a_charge.units import COULOMB, TESLA, VOLT_PER_METRE
+    from mathematics.quantity import Quantity
+    from mathematics.vector import Vector
+    from physics.electromagnetism.charge.units import COULOMB, TESLA, VOLT_PER_METRE
 
     charge, mass = Quantity(case["q"], COULOMB), port_quantity(spec(case["m"], (0, 0, 1)))
     electric = Vector(*(Quantity(e, VOLT_PER_METRE) for e in case["E"]))
@@ -722,14 +722,14 @@ def mean_cases(rng):
 
 
 def port_quantity(s):
-    from engine.tier0_kinematics_scalar.quantity import Dimension, Quantity
+    from mathematics.quantity import Dimension, Quantity
 
     length, time, mass = s["d"]
     return Quantity(s["v"], Dimension(length, time, mass=mass), s["r"])
 
 
 def port_vector(specs):
-    from engine.tier1_vectors.vector import Vector
+    from mathematics.vector import Vector
 
     return Vector(*(port_quantity(s) for s in specs))
 
@@ -743,7 +743,7 @@ def port_arrow(v):
 
 
 def engine_vector_answer(case):
-    from engine.tier1_vectors.vector import agrees
+    from mathematics.vector import agrees
 
     a = port_vector(case["a"])
     b = port_vector(case["b"]) if case.get("b") else None
@@ -768,8 +768,8 @@ def engine_vector_answer(case):
 
 
 def engine_motion_answer(case):
-    from engine.tier1_vectors import closed_form
-    from engine.tier1_vectors.particle import Particle
+    from physics.kinematics import vector_closed_form as closed_form
+    from physics.kinematics.vector_particle import Particle
 
     x0, v0, a = port_vector(case["x0"]), port_vector(case["v0"]), port_vector(case["a"])
     if case["kind"] == "steps":
@@ -790,8 +790,8 @@ def engine_motion_answer(case):
 
 
 def engine_angle_answer(case):
-    from engine.tier1_vectors import angles
-    from engine.tier6_rotation import body as rigid
+    from mathematics import angles
+    from physics.rotation import body as rigid
 
     q = {name: port_quantity(case[name]) for name in ("a", "l", "e", "az") if name in case}
     if case["kind"] == "angle":
@@ -806,11 +806,11 @@ def engine_angle_answer(case):
 
 
 def engine_contact_answer(case):
-    from engine.tier1_vectors.vector import Vector
-    from engine.tier3_energy import energy
-    from engine.tier6_rotation import shapes
-    from engine.tier7_collision import impulse, solver
-    from engine.tier7_collision.static import StaticBody
+    from mathematics.vector import Vector
+    from physics.energy import energy
+    from physics.rotation import shapes
+    from physics.collision import impulse, solver
+    from physics.collision.static import StaticBody
 
     def made(s, shape):
         return SimpleNamespace(
@@ -857,7 +857,8 @@ def engine_contact_answer(case):
 
 
 def engine_charge_answer(case):
-    from engine.tier11a_charge import functions, lorentz
+    from mathematics import elementary as functions
+    from physics.electromagnetism.charge import lorentz
 
     if case["kind"] == "atan":
         return port_figure(functions.atan(port_quantity(case["a"])))
@@ -872,7 +873,7 @@ def engine_charge_answer(case):
 
 
 def engine_field_answer(case):
-    from engine.tier11c_fields_that_move import retarded
+    from physics.electromagnetism.fields_that_move import retarded
 
     if case["kind"] == "fsum":
         return math.fsum(case["values"]).hex()
@@ -930,7 +931,7 @@ def count_cases(rng):
 
 
 def engine_count_answer(case):
-    from engine.tier12_thermodynamics import brownian, counting
+    from physics.thermodynamics import brownian, counting
 
     kind = case["kind"]
     if kind == "log_whole":
@@ -972,8 +973,8 @@ def engine_count_answer(case):
 
 
 def engine_port_answer(case):
-    from engine.tier6_rotation import shapes
-    from engine.tier7_collision import impulse
+    from physics.rotation import shapes
+    from physics.collision import impulse
 
     kind = case["kind"]
     if kind == "vector":
@@ -1006,7 +1007,8 @@ def engine_port_answer(case):
 
 
 def engine_mean_answer(case):
-    from engine.tier9_oscillation import closed_form, elliptic
+    from physics.oscillation import closed_form
+    from mathematics import elliptic_period as elliptic
 
     if case["kind"] == "agm":
         a, b = port_quantity(case["a"]), port_quantity(case["b"])

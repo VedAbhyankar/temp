@@ -433,8 +433,8 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§1</span>Why the engine sums its own sines</h2>
   <p>Python's <code>math.sin</code> calls the platform's C library, and the C standard leaves the accuracy of its mathematical functions to the implementation, which "may state that the accuracy is unknown". A sine that is off by an unknown amount cannot sit in a range that promises to hold the exact value <a class="aid" href="correctness.html#assumption-A0.8">A0.8</a>. So Tier 1 works out sin and cos itself, in the engine's own interval arithmetic, every rounding counted <a class="aid" href="correctness.html#assumption-A1.8">A1.8</a>.</p>
   <p>An angle is a plain number, in radians; degrees are converted by π/180 <a class="aid" href="correctness.html#assumption-A1.9">A1.9</a>. π itself is <code>math.pi</code>, the binary64 number nearest π, given half an ulp of range, which holds π:</p>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
-<span class="in">&gt;&gt;&gt; from engine.tier1_vectors.angles import sin, cos, degrees, PI</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from mathematics.angles import sin, cos, degrees, PI</span>
 <span class="in">&gt;&gt;&gt; PI</span>
 <span class="out">Quantity(3.141592653589793, 1, radius=4.440892098500626e-16)</span>
 <span class="in">&gt;&gt;&gt; thirty = degrees(decimal("30", DIMENSIONLESS))</span>
@@ -455,25 +455,25 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>No power and no factorial needs computing. The term in <var>x</var><sup><var>n</var>+2</sup> is the term in <var>x</var><sup><var>n</var></sup> times one small factor, with the sign turned over:</p>
   <p class="formula"><var>x</var><sup><var>n</var>+2</sup>/(<var>n</var> + 2)! = <var>x</var><sup><var>n</var></sup>/<var>n</var>! × <var>x</var>² / ((<var>n</var> + 1)(<var>n</var> + 2))</p>
   <p>So each new term costs two products and a division, each one a <code>Quantity</code> operation whose rounding is counted:</p>
-  <figure class="code"><figcaption><span class="code-name">_series</span><span class="code-where">engine/tier1_vectors/angles.py · lines 93–111</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/angles.py" data-first="93" data-last="111"><span class="ln" data-n="93"><span class="t-k">def</span> <span class="t-f">_series</span>(angle, first_power):</span>
-<span class="ln" data-n="94">    <span class="t-d">"""sin (first_power 1) or cos (first_power 0) by its Taylor series about 0 (A1.8).</span></span>
-<span class="ln" data-n="95"></span>
-<span class="ln" data-n="96"><span class="t-d">    The range is widened by the first term left out and by the angle's own radius.</span></span>
-<span class="ln" data-n="97"><span class="t-d">    """</span></span>
-<span class="ln" data-n="98">    require(angle, DIMENSIONLESS, <span class="t-s">"an angle"</span>)</span>
-<span class="ln" data-n="99">    <span class="t-k">if</span> <span class="t-b">abs</span>(angle.value) + angle.radius &gt; LARGEST_ANGLE:  <span class="t-c"># A1.9</span></span>
-<span class="ln" data-n="100">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"angle {angle} is beyond ±{LARGEST_ANGLE} rad: reduce it first"</span>)</span>
-<span class="ln" data-n="101">    x = Quantity(angle.value)</span>
-<span class="ln" data-n="102">    term = x <span class="t-k">if</span> first_power == <span class="t-n">1</span> <span class="t-k">else</span> Quantity(<span class="t-n">1.0</span>)</span>
-<span class="ln" data-n="103">    total, power = term, first_power</span>
-<span class="ln" data-n="104">    <span class="t-k">while</span> <span class="t-k">True</span>:</span>
-<span class="ln" data-n="105">        term = -term * x * x / <span class="t-b">float</span>((power + <span class="t-n">1</span>) * (power + <span class="t-n">2</span>))</span>
-<span class="ln" data-n="106">        power += <span class="t-n">2</span></span>
-<span class="ln" data-n="107">        <span class="t-k">if</span> <span class="t-b">abs</span>(term).upper &lt; NEGLIGIBLE_TERM:</span>
-<span class="ln" data-n="108">            <span class="t-k">break</span></span>
-<span class="ln" data-n="109">        total = total + term</span>
-<span class="ln" data-n="110">    <span class="t-c"># term is now the first one left out: its size bounds everything left out.</span></span>
-<span class="ln" data-n="111">    <span class="t-k">return</span> total.widened_by(<span class="t-b">abs</span>(term) + Quantity(angle.radius))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_series</span><span class="code-where">mathematics/angles.py · lines 95–113</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/angles.py" data-first="95" data-last="113"><span class="ln" data-n="95"><span class="t-k">def</span> <span class="t-f">_series</span>(angle, first_power):</span>
+<span class="ln" data-n="96">    <span class="t-d">"""sin (first_power 1) or cos (first_power 0) by its Taylor series about 0 (A1.8).</span></span>
+<span class="ln" data-n="97"></span>
+<span class="ln" data-n="98"><span class="t-d">    The range is widened by the first term left out and by the angle's own radius.</span></span>
+<span class="ln" data-n="99"><span class="t-d">    """</span></span>
+<span class="ln" data-n="100">    require(angle, DIMENSIONLESS, <span class="t-s">"an angle"</span>)</span>
+<span class="ln" data-n="101">    <span class="t-k">if</span> <span class="t-b">abs</span>(angle.value) + angle.radius &gt; LARGEST_ANGLE:  <span class="t-c"># A1.9</span></span>
+<span class="ln" data-n="102">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"angle {angle} is beyond ±{LARGEST_ANGLE} rad: reduce it first"</span>)</span>
+<span class="ln" data-n="103">    x = Quantity(angle.value)</span>
+<span class="ln" data-n="104">    term = x <span class="t-k">if</span> first_power == <span class="t-n">1</span> <span class="t-k">else</span> Quantity(<span class="t-n">1.0</span>)</span>
+<span class="ln" data-n="105">    total, power = term, first_power</span>
+<span class="ln" data-n="106">    <span class="t-k">while</span> <span class="t-k">True</span>:</span>
+<span class="ln" data-n="107">        term = -term * x * x / <span class="t-b">float</span>((power + <span class="t-n">1</span>) * (power + <span class="t-n">2</span>))</span>
+<span class="ln" data-n="108">        power += <span class="t-n">2</span></span>
+<span class="ln" data-n="109">        <span class="t-k">if</span> <span class="t-b">abs</span>(term).upper &lt; NEGLIGIBLE_TERM:</span>
+<span class="ln" data-n="110">            <span class="t-k">break</span></span>
+<span class="ln" data-n="111">        total = total + term</span>
+<span class="ln" data-n="112">    <span class="t-c"># term is now the first one left out: its size bounds everything left out.</span></span>
+<span class="ln" data-n="113">    <span class="t-k">return</span> total.widened_by(<span class="t-b">abs</span>(term) + Quantity(angle.radius))</span></code></pre></div></figure>
   <p>The loop starts from <code>Quantity(angle.value)</code>, the angle's nominal value with no range: the series is summed at one exact number, and the angle's own range is added at the end (§4). The loop ends when the next term is below 10⁻²⁰; that term is left out, and its size widens the sum (§3).</p>
 </section>
 
@@ -515,38 +515,38 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="out">Quantity(0.9893582466234142, 1, radius=8.349987368205802e-13)</span>
 <span class="in">&gt;&gt;&gt; sin(Quantity(8.5))</span>
 <span class="out err">ValueError: angle 8.5 is beyond ±8.0 rad: reduce it first</span></code></pre></div></div>
-  <p>A launch angle never comes near the limit. Tier 6's bodies turn through many turns, and before it takes a sine it brings each angle back into (−π, π] by whole turns, <var>θ</var> − 2π<var>k</var>, with π's range counted <var>k</var> times (<code>engine/tier6_rotation/body.py</code>, <code>reduced</code>).</p>
+  <p>A launch angle never comes near the limit. Tier 6's bodies turn through many turns, and before it takes a sine it brings each angle back into (−π, π] by whole turns, <var>θ</var> − 2π<var>k</var>, with π's range counted <var>k</var> times (<code>physics/rotation/body.py</code>, <code>reduced</code>).</p>
 </section>
 
 <section id="length">
   <h2><span class="sec">§6</span>A length that never goes below zero</h2>
   <p>A vector's Euclidean length is Pythagoras's, |<var>v</var>| = √(<var>v</var><sub>1</sub>² + … + <var>v</var><sub><var>N</var></sub>²). A walk 3 m east and 4 m north ends 5 m away, exactly: 9 + 16 = 25, and √25 = 5 with no rounding at all.</p>
   <p>The sum of squares cannot be negative, yet its range can reach below zero. A component of 0 ± <var>r</var>, a body at rest within rounding, has a square of 0 ± <var>r</var>² by the engine's product rule, and the range [−<var>r</var>², <var>r</var>²] holds negative values. The square root of such a range is refused <a class="aid" href="correctness.html#assumption-A0.11">A0.11</a>. The length knows better, and cuts the range at zero <a class="aid" href="correctness.html#assumption-A1.3">A1.3</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">Vector.magnitude</span><span class="code-where">engine/tier1_vectors/vector.py · lines 217–239</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="217" data-last="239"><span class="ln" data-n="217">    <span class="t-k">def</span> <span class="t-f">magnitude</span>(self):</span>
-<span class="ln" data-n="218">        <span class="t-d">"""The vector's Euclidean length, by Pythagoras (A1.3).</span></span>
-<span class="ln" data-n="219"></span>
-<span class="ln" data-n="220"><span class="t-d">            |v| = √(Σ v_i²)</span></span>
+  <figure class="code"><figcaption><span class="code-name">Vector.magnitude</span><span class="code-where">mathematics/vector.py · lines 219–241</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/vector.py" data-first="219" data-last="241"><span class="ln" data-n="219">    <span class="t-k">def</span> <span class="t-f">magnitude</span>(self):</span>
+<span class="ln" data-n="220">        <span class="t-d">"""The vector's Euclidean length, by Pythagoras (A1.3).</span></span>
 <span class="ln" data-n="221"></span>
-<span class="ln" data-n="222"><span class="t-d">        Each component is squared by _square, whose range is that of the square of a value</span></span>
-<span class="ln" data-n="223"><span class="t-d">        within its range (A1.3, audit D1). A sum of squares is never negative: where rounding</span></span>
-<span class="ln" data-n="224"><span class="t-d">        takes its range below zero, the range is cut at zero.</span></span>
-<span class="ln" data-n="225"><span class="t-d">        """</span></span>
-<span class="ln" data-n="226">        total = _square(self.components[<span class="t-n">0</span>])</span>
-<span class="ln" data-n="227">        <span class="t-k">for</span> component <span class="t-k">in</span> self.components[<span class="t-n">1</span>:]:</span>
-<span class="ln" data-n="228">            total = total + _square(component)</span>
-<span class="ln" data-n="229">        <span class="t-c"># t -&gt; sqrt(t) rises on t &gt;= 0, so the root of the range [lo, hi] lies in</span></span>
-<span class="ln" data-n="230">        <span class="t-c"># [sqrt(lo), sqrt(hi)]: the ends, each rounded outward by the root of an exact quantity, hold it. Tier 0's sqrt</span></span>
-<span class="ln" data-n="231">        <span class="t-c"># of the whole range is a first-order radius, loose on a wide one; the two are both</span></span>
-<span class="ln" data-n="232">        <span class="t-c"># proven, so their intersection is too.</span></span>
-<span class="ln" data-n="233">        total = _nonnegative(total)</span>
-<span class="ln" data-n="234">        d = total.dimension</span>
-<span class="ln" data-n="235">        whole = sqrt(total)</span>
-<span class="ln" data-n="236">        low_end = <span class="t-b">max</span>(sqrt(Quantity(total.lower, d)).lower, whole.lower)</span>
-<span class="ln" data-n="237">        high_end = <span class="t-b">min</span>(sqrt(Quantity(total.upper, d)).upper, whole.upper)</span>
-<span class="ln" data-n="238">        value = <span class="t-b">min</span>(<span class="t-b">max</span>(whole.value, low_end), high_end)</span>
-<span class="ln" data-n="239">        <span class="t-k">return</span> Quantity.from_ends(value, low_end, high_end, d.root())</span></code></pre></div></figure>
+<span class="ln" data-n="222"><span class="t-d">            |v| = √(Σ v_i²)</span></span>
+<span class="ln" data-n="223"></span>
+<span class="ln" data-n="224"><span class="t-d">        Each component is squared by _square, whose range is that of the square of a value</span></span>
+<span class="ln" data-n="225"><span class="t-d">        within its range (A1.3, audit D1). A sum of squares is never negative: where rounding</span></span>
+<span class="ln" data-n="226"><span class="t-d">        takes its range below zero, the range is cut at zero.</span></span>
+<span class="ln" data-n="227"><span class="t-d">        """</span></span>
+<span class="ln" data-n="228">        total = _square(self.components[<span class="t-n">0</span>])</span>
+<span class="ln" data-n="229">        <span class="t-k">for</span> component <span class="t-k">in</span> self.components[<span class="t-n">1</span>:]:</span>
+<span class="ln" data-n="230">            total = total + _square(component)</span>
+<span class="ln" data-n="231">        <span class="t-c"># t -&gt; sqrt(t) rises on t &gt;= 0, so the root of the range [lo, hi] lies in</span></span>
+<span class="ln" data-n="232">        <span class="t-c"># [sqrt(lo), sqrt(hi)]: the ends, each rounded outward by the root of an exact quantity, hold it. Tier 0's sqrt</span></span>
+<span class="ln" data-n="233">        <span class="t-c"># of the whole range is a first-order radius, loose on a wide one; the two are both</span></span>
+<span class="ln" data-n="234">        <span class="t-c"># proven, so their intersection is too.</span></span>
+<span class="ln" data-n="235">        total = _nonnegative(total)</span>
+<span class="ln" data-n="236">        d = total.dimension</span>
+<span class="ln" data-n="237">        whole = sqrt(total)</span>
+<span class="ln" data-n="238">        low_end = <span class="t-b">max</span>(sqrt(Quantity(total.lower, d)).lower, whole.lower)</span>
+<span class="ln" data-n="239">        high_end = <span class="t-b">min</span>(sqrt(Quantity(total.upper, d)).upper, whole.upper)</span>
+<span class="ln" data-n="240">        value = <span class="t-b">min</span>(<span class="t-b">max</span>(whole.value, low_end), high_end)</span>
+<span class="ln" data-n="241">        <span class="t-k">return</span> Quantity.from_ends(value, low_end, high_end, d.root())</span></code></pre></div></figure>
   <p>The range [0, <var>U</var>] is written as the midpoint <var>U</var>/2 with radius <var>U</var>/2. Both halvings are exact in binary, so the lower end is exactly zero and the upper end exactly <var>U</var>.</p>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; Vector2(decimal("3", METRE), decimal("4", METRE)).magnitude()</span>
 <span class="out">Quantity(5.0, m, radius=0.0)</span>
 <span class="in">&gt;&gt;&gt; resting = Vector2(Quantity(0.0, METRE_PER_SECOND, 1e-9), Quantity(0.0, METRE_PER_SECOND, 1e-9))</span>
@@ -566,26 +566,26 @@ footer.colophon li { margin-bottom: 0.4rem; }
     <dt>manhattan</dt><dd>|<var>d</var>|<sub>1</sub> = Σ |<var>d</var><sub><var>i</var></sub>|: the distance a taxi drives along a grid.</dd>
     <dt>chebyshev</dt><dd>|<var>d</var>|<sub>∞</sub> = max |<var>d</var><sub><var>i</var></sub>|: a king's moves on a chessboard.</dd>
   </dl>
-  <figure class="code"><figcaption><span class="code-name">Metric.length</span><span class="code-where">engine/tier1_vectors/metric.py · lines 115–132</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/metric.py" data-first="115" data-last="132"><span class="ln" data-n="115">    <span class="t-k">def</span> <span class="t-f">length</span>(self, v, root=<span class="t-k">None</span>):</span>
-<span class="ln" data-n="116">        <span class="t-d">"""The vector's length by this metric (A1.3).</span></span>
-<span class="ln" data-n="117"></span>
-<span class="ln" data-n="118"><span class="t-d">        root: the square root to use for a Euclidean length whose slope Tier 5 carries</span></span>
-<span class="ln" data-n="119"><span class="t-d">        through it, as a force from a potential does; sqrt when it is None.</span></span>
-<span class="ln" data-n="120"><span class="t-d">        """</span></span>
-<span class="ln" data-n="121">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(v, Vector):</span>
-<span class="ln" data-n="122">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a length is measured of a vector, not {v!r}"</span>)</span>
-<span class="ln" data-n="123">        <span class="t-k">if</span> self.name == <span class="t-s">"euclidean"</span>:</span>
-<span class="ln" data-n="124">            <span class="t-k">return</span> v.magnitude() <span class="t-k">if</span> root <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> root(v.dot(v))</span>
-<span class="ln" data-n="125">        <span class="t-k">if</span> self.name == <span class="t-s">"manhattan"</span>:</span>
-<span class="ln" data-n="126">            total = <span class="t-b">abs</span>(v[<span class="t-n">0</span>])</span>
-<span class="ln" data-n="127">            <span class="t-k">for</span> component <span class="t-k">in</span> v.components[<span class="t-n">1</span>:]:</span>
-<span class="ln" data-n="128">                total = total + <span class="t-b">abs</span>(component)</span>
-<span class="ln" data-n="129">            <span class="t-k">return</span> _cut(total)</span>
-<span class="ln" data-n="130">        <span class="t-k">if</span> self.name == <span class="t-s">"chebyshev"</span>:</span>
-<span class="ln" data-n="131">            <span class="t-k">return</span> _cut(largest(<span class="t-b">abs</span>(component) <span class="t-k">for</span> component <span class="t-k">in</span> v))</span>
-<span class="ln" data-n="132">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"no metric {self.name!r}"</span>)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Metric.length</span><span class="code-where">mathematics/metric.py · lines 117–134</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/metric.py" data-first="117" data-last="134"><span class="ln" data-n="117">    <span class="t-k">def</span> <span class="t-f">length</span>(self, v, root=<span class="t-k">None</span>):</span>
+<span class="ln" data-n="118">        <span class="t-d">"""The vector's length by this metric (A1.3).</span></span>
+<span class="ln" data-n="119"></span>
+<span class="ln" data-n="120"><span class="t-d">        root: the square root to use for a Euclidean length whose slope Tier 5 carries</span></span>
+<span class="ln" data-n="121"><span class="t-d">        through it, as a force from a potential does; sqrt when it is None.</span></span>
+<span class="ln" data-n="122"><span class="t-d">        """</span></span>
+<span class="ln" data-n="123">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(v, Vector):</span>
+<span class="ln" data-n="124">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a length is measured of a vector, not {v!r}"</span>)</span>
+<span class="ln" data-n="125">        <span class="t-k">if</span> self.name == <span class="t-s">"euclidean"</span>:</span>
+<span class="ln" data-n="126">            <span class="t-k">return</span> v.magnitude() <span class="t-k">if</span> root <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> root(v.dot(v))</span>
+<span class="ln" data-n="127">        <span class="t-k">if</span> self.name == <span class="t-s">"manhattan"</span>:</span>
+<span class="ln" data-n="128">            total = <span class="t-b">abs</span>(v[<span class="t-n">0</span>])</span>
+<span class="ln" data-n="129">            <span class="t-k">for</span> component <span class="t-k">in</span> v.components[<span class="t-n">1</span>:]:</span>
+<span class="ln" data-n="130">                total = total + <span class="t-b">abs</span>(component)</span>
+<span class="ln" data-n="131">            <span class="t-k">return</span> _cut(total)</span>
+<span class="ln" data-n="132">        <span class="t-k">if</span> self.name == <span class="t-s">"chebyshev"</span>:</span>
+<span class="ln" data-n="133">            <span class="t-k">return</span> _cut(largest(<span class="t-b">abs</span>(component) <span class="t-k">for</span> component <span class="t-k">in</span> v))</span>
+<span class="ln" data-n="134">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"no metric {self.name!r}"</span>)</span></code></pre></div></figure>
   <p>A metric also gives a direction: the vector scaled to length one by that metric, the unit a force given as a cause points along at Tier 5. The same walk has three lengths and three unit directions:</p>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.metric import EUCLIDEAN, MANHATTAN, CHEBYSHEV, largest</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.metric import EUCLIDEAN, MANHATTAN, CHEBYSHEV, largest</span>
 <span class="in">&gt;&gt;&gt; walk = Vector2(decimal("3", METRE), decimal("4", METRE))</span>
 <span class="in">&gt;&gt;&gt; [str(metric.length(walk)) for metric in (EUCLIDEAN, MANHATTAN, CHEBYSHEV)]</span>
 <span class="out">['5 m', '7 m', '4 m']</span>
@@ -600,31 +600,31 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§8</span>The largest component, undecided</h2>
   <p>The chebyshev length needs the largest of several ranges. When one range lies wholly above every other, that component is the largest, and it is returned as it is. When the ranges overlap, the largest is undecided. It is still bounded. For <var>a</var> in [<var>a</var><sub>−</sub>, <var>a</var><sub>+</sub>] and <var>b</var> in [<var>b</var><sub>−</sub>, <var>b</var><sub>+</sub>],</p>
   <p class="formula">max(<var>a</var>, <var>b</var>) lies in [max(<var>a</var><sub>−</sub>, <var>b</var><sub>−</sub>), max(<var>a</var><sub>+</sub>, <var>b</var><sub>+</sub>)]</p>
-  <figure class="code"><figcaption><span class="code-name">largest</span><span class="code-where">engine/tier1_vectors/metric.py · lines 21–38</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/metric.py" data-first="21" data-last="38"><span class="ln" data-n="21"><span class="t-k">def</span> <span class="t-f">largest</span>(values):</span>
-<span class="ln" data-n="22">    <span class="t-d">"""The largest of several quantities.</span></span>
-<span class="ln" data-n="23"></span>
-<span class="ln" data-n="24"><span class="t-d">    One surely the largest, its range wholly above every other's, is returned as it is,</span></span>
-<span class="ln" data-n="25"><span class="t-d">    slope and all. Where the largest is undecided, plain quantities give the range that</span></span>
-<span class="ln" data-n="26"><span class="t-d">    holds every candidate's top, and quantities carrying a slope are refused (A1.3).</span></span>
-<span class="ln" data-n="27"><span class="t-d">    """</span></span>
-<span class="ln" data-n="28">    values = <span class="t-b">list</span>(values)</span>
-<span class="ln" data-n="29">    <span class="t-k">for</span> candidate <span class="t-k">in</span> values:</span>
-<span class="ln" data-n="30">        <span class="t-k">if</span> <span class="t-b">all</span>(candidate <span class="t-k">is</span> other <span class="t-k">or</span> candidate.lower &gt; other.upper <span class="t-k">for</span> other <span class="t-k">in</span> values):</span>
-<span class="ln" data-n="31">            <span class="t-k">return</span> candidate</span>
-<span class="ln" data-n="32">    <span class="t-k">if</span> <span class="t-b">any</span>(<span class="t-b">hasattr</span>(value, <span class="t-s">"slope"</span>) <span class="t-k">for</span> value <span class="t-k">in</span> values):</span>
-<span class="ln" data-n="33">        <span class="t-k">raise</span> IndeterminateError(</span>
-<span class="ln" data-n="34">            <span class="t-s">"the largest component is undecided, and the metric has no slope there"</span></span>
-<span class="ln" data-n="35">        )</span>
-<span class="ln" data-n="36">    low, high = <span class="t-b">max</span>(v.lower <span class="t-k">for</span> v <span class="t-k">in</span> values), <span class="t-b">max</span>(v.upper <span class="t-k">for</span> v <span class="t-k">in</span> values)</span>
-<span class="ln" data-n="37">    middle = <span class="t-n">0.5</span> * low + <span class="t-n">0.5</span> * high</span>
-<span class="ln" data-n="38">    <span class="t-k">return</span> _make(middle, values[<span class="t-n">0</span>].dimension, _up(<span class="t-b">max</span>(high - middle, middle - low)))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">largest</span><span class="code-where">mathematics/metric.py · lines 23–40</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/metric.py" data-first="23" data-last="40"><span class="ln" data-n="23"><span class="t-k">def</span> <span class="t-f">largest</span>(values):</span>
+<span class="ln" data-n="24">    <span class="t-d">"""The largest of several quantities.</span></span>
+<span class="ln" data-n="25"></span>
+<span class="ln" data-n="26"><span class="t-d">    One surely the largest, its range wholly above every other's, is returned as it is,</span></span>
+<span class="ln" data-n="27"><span class="t-d">    slope and all. Where the largest is undecided, plain quantities give the range that</span></span>
+<span class="ln" data-n="28"><span class="t-d">    holds every candidate's top, and quantities carrying a slope are refused (A1.3).</span></span>
+<span class="ln" data-n="29"><span class="t-d">    """</span></span>
+<span class="ln" data-n="30">    values = <span class="t-b">list</span>(values)</span>
+<span class="ln" data-n="31">    <span class="t-k">for</span> candidate <span class="t-k">in</span> values:</span>
+<span class="ln" data-n="32">        <span class="t-k">if</span> <span class="t-b">all</span>(candidate <span class="t-k">is</span> other <span class="t-k">or</span> candidate.lower &gt; other.upper <span class="t-k">for</span> other <span class="t-k">in</span> values):</span>
+<span class="ln" data-n="33">            <span class="t-k">return</span> candidate</span>
+<span class="ln" data-n="34">    <span class="t-k">if</span> <span class="t-b">any</span>(<span class="t-b">hasattr</span>(value, <span class="t-s">"slope"</span>) <span class="t-k">for</span> value <span class="t-k">in</span> values):</span>
+<span class="ln" data-n="35">        <span class="t-k">raise</span> IndeterminateError(</span>
+<span class="ln" data-n="36">            <span class="t-s">"the largest component is undecided, and the metric has no slope there"</span></span>
+<span class="ln" data-n="37">        )</span>
+<span class="ln" data-n="38">    low, high = <span class="t-b">max</span>(v.lower <span class="t-k">for</span> v <span class="t-k">in</span> values), <span class="t-b">max</span>(v.upper <span class="t-k">for</span> v <span class="t-k">in</span> values)</span>
+<span class="ln" data-n="39">    middle = <span class="t-n">0.5</span> * low + <span class="t-n">0.5</span> * high</span>
+<span class="ln" data-n="40">    <span class="t-k">return</span> _make(middle, values[<span class="t-n">0</span>].dimension, _up(<span class="t-b">max</span>(high - middle, middle - low)))</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; CHEBYSHEV.length(Vector2(Quantity(3.0, METRE, 0.1), Quantity(2.0, METRE, 0.1)))</span>
 <span class="out">Quantity(3.0, m, radius=0.10000000000000009)</span>
 <span class="in">&gt;&gt;&gt; CHEBYSHEV.length(Vector2(Quantity(3.0, METRE, 0.1), Quantity(3.05, METRE, 0.01)))</span>
 <span class="out">Quantity(3.07, m, radius=0.030000000000000693)</span></code></pre></div></div>
   <p class="note" style="margin-bottom: 1.2rem">In the first, 3 ± 0.1 m lies wholly above 2 ± 0.1 m and is returned. In the second, 3 ± 0.1 m and 3.05 ± 0.01 m overlap. The largest is at least 3.04 m, since the second is, and at most 3.1 m, since neither exceeds it: 3.07 ± 0.03 m, a range neither component has.</p>
   <p>A slope is another matter. Tier 5 differentiates a field by carrying dual numbers through the metric. The function max(|<var>x</var>|, |<var>y</var>|) has a crease where |<var>x</var>| = |<var>y</var>|: on one side its slope along <var>x</var> is 1, on the other 0. Where the ranges cannot say which side a place is on, there is no slope to give, and the engine refuses it <a class="aid" href="correctness.html#assumption-A1.3">A1.3</a>:</p>
-  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier5_gravitation.calculus import partial</span>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.calculus import partial</span>
 <span class="in">&gt;&gt;&gt; partial(CHEBYSHEV.length, Vector2(decimal("3", METRE), decimal("2", METRE)), 0)</span>
 <span class="out">Quantity(1.0, 1, radius=0.0)</span>
 <span class="in">&gt;&gt;&gt; partial(CHEBYSHEV.length, Vector2(decimal("3", METRE), decimal("2", METRE)), 1)</span>

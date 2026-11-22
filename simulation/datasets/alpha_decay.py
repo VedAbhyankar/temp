@@ -9,7 +9,7 @@ its note there).
 
 from pathlib import Path
 
-from engine.tier0_kinematics_scalar.quantity import Dimension
+from mathematics.quantity import Dimension
 from simulation.data import Dataset, Source, measured
 
 NUBASE_TABLE = Path(__file__).resolve().parent / "files" / "nubase2020_nubase_4.mas20_2026-10-12.txt"

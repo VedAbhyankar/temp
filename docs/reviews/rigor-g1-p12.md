@@ -41,4 +41,4 @@ are figures in three explainers' text.
    `surface_pull("earth")` with its model error, as the other falls are, or say in the preset why it keeps the
    literal.
 4. `simulation/presets/tier1_curvilinear.py`: the new `from simulation.uniform_field import ...` line sits between
-   two `engine.tier1_vectors` imports. Move it after the engine imports.
+   two `physics.kinematics` imports. Move it after the engine imports.

@@ -11,8 +11,8 @@ import random
 
 import pytest
 
-from engine.tier12_thermodynamics import ising_exact
-from engine.tier17c_lattice import phi4
+from physics.thermodynamics import ising_exact
+from physics.fields.monte_carlo import phi4
 
 
 def test_a_uniform_real_field_in_the_double_well_has_the_action_of_its_sites():

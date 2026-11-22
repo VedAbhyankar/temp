@@ -12,7 +12,7 @@ with K the complete elliptic integral of the first kind. Gauss found that K(k) =
 
 T / T₀ = 1 / M(1, cos(θ₀/2)),
 
-a bracket the engine works with ranges in five or six steps (engine/tier9_oscillation/elliptic.py). In the scene's Earth, g = 9.82022 m/s² at the bobs, so T₀ = 2.00502 s, and
+a bracket the engine works with ranges in five or six steps (mathematics/elliptic_period.py). In the scene's Earth, g = 9.82022 m/s² at the bobs, so T₀ = 2.00502 s, and
 
 | θ₀ | T / T₀ | T |
 |---|---|---|

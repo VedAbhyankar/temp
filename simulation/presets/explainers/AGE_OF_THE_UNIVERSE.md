@@ -4,7 +4,7 @@ How old is the universe? The age is the time since the expansion began, t₀ = �
 
 ### The calculator's answer
 
-The age is one integral. Substituting a = 1/(1 + z) = u² gives t₀ = (1/H₀) ∫₀¹ 2u³ / √(Ω_r + Ω_m u² + Ω_k u⁴ + Ω_Λ u⁸) du, evaluated by Gauss–Legendre quadrature. The integrand is finite at u = 0 (engine/tier18a_cosmology/friedmann.py). The constant 1/H₀ is 977.79 / (H₀ in km s⁻¹ Mpc⁻¹) Gyr, with the megaparsec exact by the IAU definitions.
+The age is one integral. Substituting a = 1/(1 + z) = u² gives t₀ = (1/H₀) ∫₀¹ 2u³ / √(Ω_r + Ω_m u² + Ω_k u⁴ + Ω_Λ u⁸) du, evaluated by Gauss–Legendre quadrature. The integrand is finite at u = 0 (physics/cosmology/expansion/friedmann.py). The constant 1/H₀ is 977.79 / (H₀ in km s⁻¹ Mpc⁻¹) Gyr, with the megaparsec exact by the IAU definitions.
 
 Four ages, in the order the calculator makes them:
 

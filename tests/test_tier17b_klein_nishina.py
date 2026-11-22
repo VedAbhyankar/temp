@@ -10,11 +10,8 @@ import math
 
 import pytest
 
-from engine.tier17b_qed.constants import (
-    CLASSICAL_ELECTRON_RADIUS_FM,
-    ELECTRON_REST_ENERGY_MEV,
-)
-from engine.tier17b_qed.klein_nishina import klein_nishina_cross_section, thomson_cross_section
+from physics.fields.qed.constants import CLASSICAL_ELECTRON_RADIUS_FM, ELECTRON_REST_ENERGY_MEV
+from physics.fields.qed.klein_nishina import klein_nishina_cross_section, thomson_cross_section
 
 
 def ratio_to_thomson(photon_energy_mev):

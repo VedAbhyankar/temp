@@ -6,8 +6,8 @@ import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier13a_continuum import channel
+from mathematics import quantity
+from physics.continuum import channel
 from simulation import presets
 from simulation.presets.tier13a_channel import TIER13A_CHANNEL_PRESETS
 from simulation.scene import Scene

@@ -7,7 +7,7 @@ the energy per kilogram of hydrogen burnt; the Eddington limit (Tier 19.1, A19.2
 
 import pytest
 
-from engine.tier19_stars.main_sequence import (
+from physics.stars.main_sequence import (
     beta_from_luminosity,
     homology_exponent,
     kramers_luminosity_scaling,
@@ -15,7 +15,7 @@ from engine.tier19_stars.main_sequence import (
     main_sequence_lifetime_s,
     solar_mass_exponent_bracket,
 )
-from engine.tier19_stars.units import SOLAR_INITIAL_HYDROGEN, SOLAR_LUMINOSITY, SOLAR_MASS
+from physics.stars.units import SOLAR_INITIAL_HYDROGEN, SOLAR_LUMINOSITY, SOLAR_MASS
 
 GYR = 3.15576e16  # s: the Julian year (exact by definition) times 1e9
 

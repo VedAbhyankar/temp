@@ -8,17 +8,11 @@ in Tier 9's chain, gravitation at light's speed, the electromagnetic force by re
 fields. Each build function calls the Scene's public methods and nothing else.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier11c_fields_that_move.retarded import LIGHT, Rest, Starting
-from engine.tier11c_fields_that_move.units import COULOMB
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.electromagnetism.fields_that_move.retarded import LIGHT, Rest, Starting
+from physics.electromagnetism.fields_that_move.units import COULOMB
 from simulation.datasets import find
 from simulation.presets.preset import Preset
 from simulation.presets.tier11c import _still

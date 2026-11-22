@@ -28,15 +28,9 @@ from PySide6.QtCore import QPoint, QPointF, Qt  # noqa: E402
 from PySide6.QtGui import QColor, QPalette  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 
-from engine.tier0_kinematics_scalar.quantity import (  # noqa: E402
-    METRE,
-    METRE_PER_SECOND,
-    METRE_PER_SECOND_SQUARED,
-    SECOND,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2, Vector3  # noqa: E402
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON  # noqa: E402
+from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
+from mathematics.vector import Vector2, Vector3  # noqa: E402
+from mathematics.units_dynamics import KILOGRAM, NEWTON  # noqa: E402
 from simulation.scene import Scene  # noqa: E402
 from viz.space_view import ARROW  # noqa: E402
 

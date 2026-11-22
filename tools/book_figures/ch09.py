@@ -1,6 +1,6 @@
 """Chapter 9's figures, "Fields and potentials": the pull of a mountain summed from its parts,
 equipotentials and the forces drawn from them in two metrics, and the field inside a
-uniform planet, each from the engine's arithmetic (engine/tier5_gravitation/).
+uniform planet, each from the engine's arithmetic (physics/gravitation/).
 
 Each function returns one SVG element as text, for {{svg:ch09.NAME}}.
 """
@@ -21,11 +21,12 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, decimal
-from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation import calculus, gravity
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, G
+from mathematics.quantity import METRE, Quantity, decimal
+from mathematics.vector import Vector2, Vector3
+from mathematics.units_dynamics import KILOGRAM
+from mathematics import calculus
+from physics.gravitation import gravity
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, G
 
 ARCSEC = 180.0 * 3600.0 / math.pi
 

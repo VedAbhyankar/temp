@@ -22,13 +22,9 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE_PER_SECOND_SQUARED,
-    SECOND,
-    decimal,
-)
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
+from mathematics.quantity import METRE_PER_SECOND_SQUARED, SECOND, decimal
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 from simulation import presets
 
 # --- one push, two masses (CART_AND_CAR) ---------------------------------------------------------
@@ -166,7 +162,7 @@ def fall_together():
 def charge_to_mass():
     """(e/m_e, e/m_p, their ratio) from the CODATA 2022 record: the electron's and the proton's
     charge per unit of inertial mass, in C/kg."""
-    from engine.tier0_kinematics_scalar.records import CODATA_2022, CODATA_2022_DEFINED
+    from physics.kinematics.records import CODATA_2022, CODATA_2022_DEFINED
 
     e = CODATA_2022_DEFINED["elementary charge"]
     electron = e / CODATA_2022["electron mass"].value

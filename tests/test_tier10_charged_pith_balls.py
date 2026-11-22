@@ -30,14 +30,14 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, decimal
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
-from engine.tier10_analytical import modes
-from engine.tier10_analytical.coordinates import Coordinates
-from engine.tier10_analytical.lagrangian import LagrangianSystem
-from engine.tier10_analytical.numbers import cos, sin, vector
-from engine.tier10_analytical.potentials import planet_pull
+from mathematics.quantity import DIMENSIONLESS, METRE, decimal
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
+from physics.analytical import modes
+from physics.analytical.coordinates import Coordinates
+from physics.analytical.lagrangian import LagrangianSystem
+from mathematics.numbers import cos, sin, vector
+from physics.analytical.potentials import planet_pull
 
 COULOMB_APART = 0.13139  # m, each thread at 7.5499 degrees, pushed by 1.3016 mN
 

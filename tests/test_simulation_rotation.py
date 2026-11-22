@@ -10,12 +10,12 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier6_rotation import shapes
-from engine.tier2_dynamics.units import NEWTON
-from engine.tier6_rotation.units import NEWTON_METRE
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.rotation import shapes
+from mathematics.units_dynamics import NEWTON
+from mathematics.units_rotation import NEWTON_METRE
 from registry_checks import missing_tests, uncited_enforcers
 from simulation import frames as chosen_frames
 from simulation import readings
@@ -113,7 +113,7 @@ def test_a_turning_force_left_out_of_the_count_fails_the_step(monkeypatch):
     scene, ride, ball = merry_go_round()
     scene.set_frame(ride.id, turning=True)
     scene.step()
-    from engine.tier6_rotation import frames as turning_frames
+    from physics.rotation import frames as turning_frames
 
     made = turning_frames.forces
 
@@ -337,8 +337,8 @@ def test_the_other_frames_axes_through_time_turn_by_the_rides_angle_either_way_r
 def test_foucaults_plane_on_a_turntable_turns_at_minus_the_spin_and_its_explainer_builds_the_scene():
     import re
 
-    from engine.tier0_kinematics_scalar import quantity
-    from engine.tier6_rotation import units
+    from mathematics import quantity
+    from mathematics import units_rotation as units
     from simulation import presets
     from simulation.presets.tier6 import plane_turning
 

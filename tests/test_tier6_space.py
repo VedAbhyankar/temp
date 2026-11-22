@@ -13,27 +13,19 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    SECOND,
-    Quantity,
-    agrees,
-    between,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector3
-from engine.tier1_vectors.vector import agrees as vectors_agree
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier6_rotation import closed_form_space as calc
-from engine.tier6_rotation.space import (
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, agrees, between, decimal
+from mathematics.vector import Vector3
+from mathematics.vector import agrees as vectors_agree
+from mathematics.units_dynamics import KILOGRAM
+from physics.rotation import closed_form_space as calc
+from physics.rotation.space import (
     Ellipsoid,
     InertiaTensor,
     Quaternion,
     SpinningBody,
     gravity_gradient_torque,
 )
-from engine.tier6_rotation.units import KILOGRAM_METRE_SQUARED, RADIAN_PER_SECOND
+from mathematics.units_rotation import KILOGRAM_METRE_SQUARED, RADIAN_PER_SECOND
 
 RPS = RADIAN_PER_SECOND
 
@@ -144,7 +136,7 @@ def test_an_oblate_planet_tilted_to_a_ring_of_mass_precesses_at_the_averaged_rat
 def test_every_tier_6_engine_assumption_names_code_that_cites_it_and_a_test_that_exists():
     from registry_checks import missing_tests, uncited_enforcers
 
-    from engine.tier6_rotation.assumptions import ASSUMPTIONS
+    from physics.assumptions.tier6 import ASSUMPTIONS
 
     assert uncited_enforcers(ASSUMPTIONS) == []
     assert missing_tests(ASSUMPTIONS) == []
@@ -153,7 +145,7 @@ def test_every_tier_6_engine_assumption_names_code_that_cites_it_and_a_test_that
 
 
 def test_the_binary64_kernel_gives_eulers_rates_as_the_quantities_do():
-    from engine.tier6_rotation.space import _rates, euler_rates
+    from physics.rotation.space import _rates, euler_rates
 
     tensor = InertiaTensor(tuple(decimal(k, KILOGRAM_METRE_SQUARED) for k in ("1", "2", "3")))
     omega = Vector3(decimal("0.3", RPS), decimal("-1.2", RPS), decimal("0.7", RPS))
@@ -214,7 +206,7 @@ def test_quaternion_about_refuses_a_non_unit_axis():
 
 def test_agm_stops_at_its_narrowest():
     # Sprint 5: the mean stops at the first step whose hull is not narrower (D3, A6.20)
-    from engine.tier6_rotation.closed_form_space import agm
+    from physics.rotation.closed_form_space import agm
 
     exact = 0.72839551552345343459  # M(1, 0.5), Abramowitz and Stegun's method to 20 digits
     for a, b in ((1.0, 0.5), (0.5, 1.0)):  # the mean is symmetric

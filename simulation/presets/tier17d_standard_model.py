@@ -8,16 +8,9 @@ simulation/datasets/electroweak.py.
 
 import math
 
-from engine.tier3_energy.units import JOULE
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier17d_standard_model.constants import (
+from mathematics.units_energy import JOULE
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from physics.fields.standard_model.constants import (
     ALPHA_MZ,
     ALPHA_S_Z,
     ALPHA_ZERO,
@@ -25,13 +18,13 @@ from engine.tier17d_standard_model.constants import (
     GEV,
     Z_REST_ENERGY,
 )
-from engine.tier17d_standard_model.widths import (
+from physics.fields.standard_model.widths import (
     neutrino_lepton_ratio,
     neutrino_width,
     partial_widths,
     total_width_for_kinds,
 )
-from engine.tier17d_standard_model.wmass import loop_residual, tree_w_mass
+from physics.fields.standard_model.wmass import loop_residual, tree_w_mass
 from simulation.data import Measurement
 from simulation.datasets.electroweak import ELECTROWEAK, LEP, MEV
 from simulation.presets.preset import Preset

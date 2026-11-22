@@ -1,7 +1,7 @@
 # Tier 13a's continuum: the rigour audit
 
 Written 2026-10-15 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 2, and section 7's row for
-Tier 13a). It audits `engine/tier13a_continuum/` on `main` at 6fef1932: `diffusion.py` (FTCS and Crank–Nicolson),
+Tier 13a). It audits `physics/continuum/` on `main` at 6fef1932: `diffusion.py` (FTCS and Crank–Nicolson),
 `advection.py` (first-order upwind and the split step), `projection.py` (the periodic pressure projection by
 Gauss–Seidel), `cavity.py` (the lid-driven cavity on a MAC grid by SOR) and `assumptions.py` (A13a.0.1 to
 A13a.2.2), with the simulation code that enforces 13a's assumptions: `simulation/grid_field.py` (the dye grid) and the
@@ -106,7 +106,7 @@ broken), gap (the result holds and a piece the theory uses is missing or wider t
 
 ### The tool's 41 findings
 
-`docs/RIGOR_AUDIT.md` lists 41 findings for `engine/tier13a_continuum`. Ruled: 29 defects, 5 gaps, 7 false positives.
+`docs/RIGOR_AUDIT.md` lists 41 findings for `physics/continuum`. Ruled: 29 defects, 5 gaps, 7 false positives.
 
 R1, bare floats (14): 13 defects, 1 false positive.
 
@@ -282,7 +282,7 @@ planning; not audited line by line.
 
 | file | lines | what it adds | what its sweep will meet |
 |---|---|---|---|
-| engine/tier13a_continuum/cavity.py | +59 −22 | `run_to_steady` split into `start`, `step` and `rate` | `rate` is in m/s² (D9's unit; the constant's comment still says 1/s); the `n < 4` raise moves to `start` without the id (D3); every finding of section 2 on the cavity carries over |
+| physics/continuum/cavity.py | +59 −22 | `run_to_steady` split into `start`, `step` and `rate` | `rate` is in m/s² (D9's unit; the constant's comment still says 1/s); the `n < 4` raise moves to `start` without the id (D3); every finding of section 2 on the cavity carries over |
 | simulation/flow_grid.py | +213 | `FlowField`, `FlowMixin.add_flow` for the vortex and the cavity | cites "A13a.2", an id the registry does not hold; `_check_positive` and the `n` type check raise without an id; the cavity's bound is worked from the nominal lid while dt is checked by its upper end; Re a plain float; the `+ 1e-9`; one rounding of radius per velocity (D1); a centre's velocity as the mean of two faces, an O(h²) interpolation unlabelled; the box 2π a float with the sine's argument "taken as a number"; `CFL_TOLERANCE` reused (D2) |
 | simulation/presets/tier13a_flow.py | +54 | the vortex and the cavity presets | run figures written in code ("met at 7.63 s", "602 steps of 0.01267 s", "off by about 0.02"), to be read from the runs; Ghia's figure beside the run (D12) |
 | simulation/presets/explainers/LID_DRIVEN_CAVITY.md, TAYLOR_GREEN_PROJECTED.md | +87 | the two explainers | Ghia's UNVERIFIED figure; to wait on S20's record |

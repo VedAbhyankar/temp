@@ -29,7 +29,7 @@ Shapiro's letter in Crossref.
 - Bertotti and colleagues' quotation and γ = 1 + (2.1 ± 2.3) × 10⁻⁵ are right, and so is Shapiro's title.
 - The derivations of the hyperbola, the 1911 integral, the γ form, the delay's logarithm, the frequency shift, the thin
   lens (half the bending within b/√3), the images and the magnifications are right. The lens figures come from
-  `engine/tier15c_light/lens.py` (θ_E = 2.018 mas at 1 and 2 kpc).
+  `physics/relativity/general/lens.py` (θ_E = 2.018 mas at 1 and 2 kpc).
 
 ## Fixed in review (on the branch)
 

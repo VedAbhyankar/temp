@@ -12,17 +12,17 @@ Derivation: docs/tier_notes/tier14a.md, "The wave in the Scene".
 
 import math
 
-from engine.tier0_kinematics_scalar.enforcement import PRECONDITION, enforce
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, require
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier3_energy.units import JOULE
-from engine.tier4_momentum.units import NEWTON_SECOND
-from engine.tier14a_waves_of_matter.constants import HBAR
-from engine.tier14a_waves_of_matter.errors import norm_budget
-from engine.tier14a_waves_of_matter.fft import fft_float
-from engine.tier14a_waves_of_matter.grid import Grid
-from engine.tier14a_waves_of_matter.observables import mean_position, norm_range, norm_squared, spread
-from engine.tier14a_waves_of_matter.schrodinger import StepBudgetError, crank_nicolson_step_with_bound
+from mathematics.enforcement import PRECONDITION, enforce
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, require
+from mathematics.units_dynamics import KILOGRAM
+from mathematics.units_energy import JOULE
+from mathematics.units_momentum import NEWTON_SECOND
+from physics.quantum.waves.constants import HBAR
+from mathematics.grid_errors import norm_budget
+from mathematics.fft import fft_float
+from physics.quantum.waves.grid import Grid
+from physics.quantum.waves.observables import mean_position, norm_range, norm_squared, spread
+from physics.quantum.waves.schrodinger import StepBudgetError, crank_nicolson_step_with_bound
 
 SHAPES = ("free", "box", "step", "barrier", "harmonic")  # A14a.15: the named potentials the Scene offers
 SHAPE_PARAMETERS = {

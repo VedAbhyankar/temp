@@ -4,8 +4,8 @@ import math
 
 import pytest
 
-from engine.tier11c_fields_that_move import galilean
-from engine.tier11c_fields_that_move.yee import LIGHT, YeeGrid
+from physics.electromagnetism.fields_that_move import galilean
+from physics.electromagnetism.fields_that_move.yee import LIGHT, YeeGrid
 
 
 @pytest.mark.xfail(

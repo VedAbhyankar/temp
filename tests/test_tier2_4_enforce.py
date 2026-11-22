@@ -11,19 +11,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from engine.tier0_kinematics_scalar.enforcement import HELD, INPUT, IndeterminateError, lifting
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    DimensionError,
-    Quantity,
-)
-from engine.tier1_vectors.vector import AxisCountError, Vector2, Vector3
-from engine.tier2_dynamics import closed_form, frames, pairs
-from engine.tier2_dynamics.particle import Particle
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier4_momentum import descartes, momentum
+from mathematics.enforcement import HELD, INPUT, IndeterminateError, lifting
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, DimensionError, Quantity
+from mathematics.vector import AxisCountError, Vector2, Vector3
+from physics.dynamics import closed_form, frames, pairs
+from physics.dynamics.particle import Particle
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.momentum import descartes, momentum
 from simulation import scene as scene_module
 from simulation.readings import assumptions_behind
 

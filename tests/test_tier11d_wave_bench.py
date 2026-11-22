@@ -5,16 +5,10 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.vector import Vector2
-from engine.tier11d_optics import diffraction, interference, layers
-from engine.tier11d_optics.guides import HERTZ
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from mathematics.vector import Vector2
+from physics.electromagnetism.optics import diffraction, interference, layers
+from physics.electromagnetism.optics.guides import HERTZ
 from simulation import optics_readings, system_readings, wave_bench_readings
 from simulation.optics import LIGHT_SPEED, medium
 from simulation.scene import Scene

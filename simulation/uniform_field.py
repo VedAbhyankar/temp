@@ -6,7 +6,7 @@ expansion in h / R gives g(R + h) = g_R (1 - 2 h / R + ...), so the first omitte
 2 g_R Δh / R: the uniform field's model error, of the same sign at every height of the span.
 """
 
-from engine.tier5_gravitation.units import PLANETS
+from physics.gravitation.units import PLANETS
 
 
 def surface_pull(planet):

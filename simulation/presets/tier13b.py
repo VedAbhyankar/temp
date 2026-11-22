@@ -6,7 +6,7 @@ more, a year at one g, a GPS clock's speed, and Mr Tompkins's town with light at
 Each build function calls the Scene's public methods and nothing else.
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
+from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
@@ -16,12 +16,18 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     sqrt,
 )
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier5_gravitation.units import EARTH_GM
-from engine.tier11a_charge.units import ELECTRON_MASS, ELEMENTARY_CHARGE, VOLT, VOLT_PER_METRE
-from engine.tier13b_relativity import dynamics, functions, lorentz
-from engine.tier13b_relativity.spacetime import C
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
+from physics.gravitation.units import EARTH_GM
+from physics.electromagnetism.charge.units import (
+    ELECTRON_MASS,
+    ELEMENTARY_CHARGE,
+    VOLT,
+    VOLT_PER_METRE,
+)
+from physics.relativity.special import dynamics, lorentz
+from mathematics import hyperbolic as functions
+from mathematics.spacetime import C
 from simulation import relativity as relativistic
 from simulation.datasets.particles import PARTICLES
 from simulation.datasets.relativity import (

@@ -4,15 +4,20 @@ a universe with a fine-structure constant ten times larger.
 
 All five are calculator presets, as Tiers 14a, 14b, 14d and 16a are: the scene holds one body at rest, and the numbers are the
 engine's, read from the QED series (anomaly.py), the Klein-Nishina formula (klein_nishina.py) and the records of
-simulation/datasets (electron_anomaly.py, kusch_foley.py) and engine/tier0_kinematics_scalar/records.py (Fan 2023).
+simulation/datasets (electron_anomaly.py, kusch_foley.py) and physics/kinematics/records.py (Fan 2023).
 """
 
 import math
 
-from engine.tier0_kinematics_scalar import records
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE_PER_SECOND, METRE, SECOND, Quantity, decimal
-from engine.tier17b_qed import anomaly, klein_nishina
-from engine.tier17b_qed.constants import ALPHA, ALPHA_UNCERTAINTY, ELECTRON_REST_ENERGY_MEV, QED_TERMS
+from physics.kinematics import records
+from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, METRE, SECOND, Quantity, decimal
+from physics.fields.qed import anomaly, klein_nishina
+from physics.fields.qed.constants import (
+    ALPHA,
+    ALPHA_UNCERTAINTY,
+    ELECTRON_REST_ENERGY_MEV,
+    QED_TERMS,
+)
 from simulation.data import ModelError
 from simulation.datasets.kusch_foley import KUSCH_FOLEY_1948, KUSCH_FOLEY_ANOMALY
 from simulation.presets.preset import Preset

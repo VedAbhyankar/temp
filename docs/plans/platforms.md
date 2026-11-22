@@ -7,7 +7,7 @@ running, each with its value, its cost and its place in the order. It assumes th
 `docs/plans/architecture.md` and the language of `docs/plans/language.md`, and says where it does.
 
 The one fact that makes most of this cheap: `engine/` and `simulation/` run on the standard library alone
-(`pyproject.toml`: `dependencies = []`; `tests/test_architecture.py::test_the_engine_runs_on_the_math_module_alone`
+(`pyproject.toml`: `dependencies = []`; `tests/test_architecture.py::test_the_mathematics_runs_on_the_math_module_alone`
 and `test_the_simulation_runs_on_the_standard_library_and_the_engine`). Only `viz/` needs PySide6. So the physics
 runs wherever Python runs: in the browser under Pyodide, on a server, in a container, under PyPy, unchanged.
 
@@ -170,7 +170,7 @@ commit 0.1), which times every preset, and none changes a single bit of any read
    through their descriptors, a leaner `_make`, and `math.fma` (Python 3.13) for TwoProduct gain under 3 % each
    and perhaps 30 % together; the readings' bits are unchanged by construction and the comparison tool proves it.
 3. Floats in the run, quantities at every reading, where a tier's plan already chose it: Tier 10's two arithmetics
-   (`engine/tier10_analytical/numbers.py` on `wip/tier10`: floats for the run, proven quantities for every
+   (`mathematics/numbers.py` on `wip/tier10`: floats for the run, proven quantities for every
    reading), Tier 11c's grid in floats with one proven rounding bound from its discrete energy (D11), Tier 12's gas
    (`set_gas_arithmetic`). The pattern is a Scene choice per component and shows in the record; the Laws table
    labels the ranges it affects as the plans say.

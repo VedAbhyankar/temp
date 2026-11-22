@@ -6,8 +6,8 @@ The residual is Clemence's remaining difference of 1947, as Berche and Medina pr
 Table 2); the APS page of Clemence's paper is behind a challenge and was not read.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS
-from engine.tier5_gravitation.units import GM as GM_DIMENSION
+from mathematics.quantity import DIMENSIONLESS
+from physics.gravitation.units import GM as GM_DIMENSION
 from simulation.data import Dataset, Source, measured, stated
 
 JPL = Source(

@@ -21,7 +21,7 @@ the presets read whole are kept as tuples beside the measurements.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE
+from mathematics.quantity import DIMENSIONLESS, METRE
 from simulation.data import Dataset, Source, measured, stated
 
 PERRIN_1909 = Source(

@@ -6,8 +6,8 @@ with no row in the table is frictionless (A8.16). Derivation:
 docs/tier_notes/tier8.md, "Friction in the scene".
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity, quoted, require
-from engine.tier8_constraints.friction import OURS, Friction
+from mathematics.quantity import DIMENSIONLESS, Quantity, quoted, require
+from physics.constraints.friction import OURS, Friction
 from simulation.data import Measurement
 
 CHOSEN, MEASURED = "chosen", "measured"

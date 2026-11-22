@@ -1,7 +1,7 @@
 # Tier 5's Lohner machinery, audited (rigour sweep, stage "calculus and analysis")
 
 Written 2026-10-13 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 1), as the Opus sprint section 4
-of `docs/rigor/tier5_calculus_audit.md` names. The audit reads `main` at 57fba9e0: `engine/tier5_gravitation/
+of `docs/rigor/tier5_calculus_audit.md` names. The audit reads `main` at 57fba9e0: `physics/gravitation/
 sensitivity.py`, `enclosure.py` and `slopes.py`, under A5.23 to A5.25, with R10 and R11 of the calculus audit. No
 engine code changes here. The dual numbers themselves (`calculus.py`, A5.18) are that audit's C1 to C7; findings that
 reach them are named and handed to its sprints.

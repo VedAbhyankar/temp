@@ -39,11 +39,11 @@ Set the index in the calculator to 2.5, between the n = 1.5 polytrope and Edding
 
 ### Build it yourself
 
-The structure is in `engine/tier19_stars/structure.py`: `ball(n, mass, radius, mu)` gives the central density, pressure and temperature, `uniform_ball(mass, radius, mu)` the index-0 case, and `mean_molecular_weight(X, Y, Z)` the μ of a fully ionised gas. The constants ξ₁ and ω_n are from Tier 14d's Lane–Emden solver (`engine/tier14d_statistics/lane_emden.py`), and the index 0 values are exact.
+The structure is in `physics/stars/structure.py`: `ball(n, mass, radius, mu)` gives the central density, pressure and temperature, `uniform_ball(mass, radius, mu)` the index-0 case, and `mean_molecular_weight(X, Y, Z)` the μ of a fully ionised gas. The constants ξ₁ and ω_n are from Tier 14d's Lane–Emden solver (`physics/quantum/statistics/lane_emden.py`), and the index 0 values are exact.
 
 ### Sources
 
 - Lane, J. H. (1870), American Journal of Science, second series 50, 57 (on the temperature of a gas ball that keeps its volume by its own heat); Emden, R. (1907), Gaskugeln, Teubner. Neither is in Crossref; their open text was not read.
 - Eddington, A. S. (1926), The Internal Constitution of the Stars, Cambridge University Press (Cambridge Library Collection reissue, 1988, doi:10.1017/cbo9780511600005).
 - Bahcall, J. N., Pinsonneault, M. H. and Basu, S. (2001), The Astrophysical Journal 555, 990 (doi:10.1086/321493; [arXiv:astro-ph/0010346](https://arxiv.org/abs/astro-ph/0010346)), Table 5, row "Standard": T_c, ρ_c, P_c and the zero-age and central Y and Z. The caption prints T_c in 10⁷ K and ρ_c in 10² g cm⁻³; the ideal gas at the centre's own composition reproduces the printed P_c to 0.5 per cent only with 10⁶ K and g cm⁻³, so the caption's powers of ten are misprints (`simulation/datasets/sun.py`).
-- The constants are in `engine/tier19_stars/units.py` (IAU 2015, Prsa et al. 2016); the lesson is `docs/tier_notes/tier19.md`.
+- The constants are in `physics/stars/units.py` (IAU 2015, Prsa et al. 2016); the lesson is `docs/tier_notes/tier19.md`.

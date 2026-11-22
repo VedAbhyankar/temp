@@ -32,8 +32,8 @@ Tier 5 holds them.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, Quantity, decimal
-from engine.tier2_dynamics.units import KILOGRAM
+from mathematics.quantity import DIMENSIONLESS, METRE, Quantity, decimal
+from mathematics.units_dynamics import KILOGRAM
 from simulation.data import Dataset, Measurement, Source, stated
 
 CAVENDISH_1798 = Source(

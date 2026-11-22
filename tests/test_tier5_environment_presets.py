@@ -7,9 +7,9 @@ import re
 
 import pytest
 
-from engine.tier0_kinematics_scalar import quantity
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
+from mathematics import quantity
+from mathematics.vector import Vector2
+from mathematics.units_dynamics import KILOGRAM
 from simulation import presets, readings
 from simulation.presets.tier5 import TIER5_PRESETS
 from simulation.scene import Scene

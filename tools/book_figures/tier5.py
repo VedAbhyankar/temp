@@ -29,7 +29,7 @@ def energy_exchange():
     visitor's energy of interaction with the Moon, large only at the meeting, and of the term
     from the Earth's motion about the pair's centre, -m (v - V).u - m u.u/2 (the lesson's
     derivation)."""
-    from engine.tier5_gravitation.units import EARTH_GM, G, MOON_GM
+    from physics.gravitation.units import EARTH_GM, G, MOON_GM
     from simulation.presets import saved_runs
 
     found = saved_runs.load("THREE_BODY_CAPTURE")

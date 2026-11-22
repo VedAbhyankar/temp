@@ -7,12 +7,12 @@ the table's header on 2026-10-17 (the gate review); the often-quoted 13.787 +- 0
 TT,TE,EE+lowE+lensing+BAO, whose H0 and Omega_m (67.66, 0.3111) are not the record's.
 
 The Hubble constant is printed in km s^-1 Mpc^-1 and converted here with the exact megaparsec of
-engine/tier18a_cosmology/units.py; the age is printed in gigayears and converted with the Julian year.
+physics/cosmology/expansion/units.py; the age is printed in gigayears and converted with the Julian year.
 Each uncertainty is a standard uncertainty, one standard deviation (A0.40).
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, decimal
-from engine.tier18a_cosmology.units import MEGAPARSEC_M
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from physics.cosmology.expansion.units import MEGAPARSEC_M
 from simulation.data import Dataset, Measurement, Source, measured
 
 PLANCK_2018 = Source(

@@ -3,7 +3,7 @@
 Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
 """
 
-from engine.tier0_kinematics_scalar.assumptions import Assumption
+from physics.assumptions.tier0 import Assumption
 
 _SCENE = "simulation.scene.Scene"
 _TURN = "tests/test_simulation_rotation.py::"
@@ -68,9 +68,9 @@ ASSUMPTIONS = (
             "simulation.frames.observe",
             "simulation.frames.check",
             "simulation.frames._spin",
-            "engine.tier6_rotation.frames.seen",
-            "engine.tier6_rotation.frames.motion",
-            "engine.tier6_rotation.frames.forces",
+            "physics.rotation.frames.seen",
+            "physics.rotation.frames.motion",
+            "physics.rotation.frames.forces",
         ],
         [
             f"{_TURN}test_read_from_a_merry_go_round_a_free_ball_curves_until_its_four_forces"

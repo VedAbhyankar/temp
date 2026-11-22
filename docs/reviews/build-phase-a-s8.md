@@ -11,7 +11,7 @@ Verdict: fail. Re-run at the same rung (Haiku `worker`) with these notes, which 
 - Y_p = 0.23498 [0.23404, 0.23593] within the module's model: rerun, as stated.
 - The tuned prefactor (C = 8.7 for n/p = 1/6) is gone from the tree; only the history of the branch holds it.
 - Done by the reviewer (commit on the branch): the module and A18b.1 to A18b.6 moved to a package of their own,
-  `engine/tier18b_nucleosynthesis/` (TIER = "18b"), like every other sub-tier (14a to 14e, 15a to 15d, 17a to 17d, and
+  `physics/cosmology/nucleosynthesis/` (TIER = "18b"), like every other sub-tier (14a to 14e, 15a to 15d, 17a to 17d, and
   18c in build/phase-a-s9). The tests' imports and the tables follow; docs/ASSUMPTIONS.md's Tier 18 count is 8 (it read 7).
 
 ## Defects, with the exact fix

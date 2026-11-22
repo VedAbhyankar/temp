@@ -9,7 +9,7 @@ A bright point in a shadow is a fact no ray of light can explain. A ray runs str
 {{ref:ch:19}} found that Maxwell's equations in empty space make waves that run at c, and left them there. The waves enter matter here: they slow in glass and water, turn at a surface, split into colours, add and cancel, and bend round an edge. The order is logical, each step taking up what the last left open: why light is slower in matter, and how much; the laws of reflection and refraction, derived from the ray, the wavefront and the field; interference and diffraction, read in Young's and Newton's own measurements and in Poisson's spot; rays recovered as the limit of waves, with a bound; and a charge that outruns its own light. Each historical statement is shown in its own form and mapped to the modern law where it enters. The stretch prepares two passages beyond it: the speed of light, measured here against the medium it crosses, becomes in {{ref:part:IX}} a speed measured against nothing; and the colours of light, here a matter of the electrons' oscillation, are where the quanta first show themselves.
 
 ::: sim
-The computed numbers of this stretch are read as the book is built from `tools/book_figures/ch20.py`, on the optics of Tier 11d (`engine/tier11d_optics/`).
+The computed numbers of this stretch are read as the book is built from `tools/book_figures/ch20.py`, on the optics of Tier 11d (`physics/electromagnetism/optics/`).
 
 {{session}}
 >>> from book_figures import ch20
@@ -146,7 +146,7 @@ The quickest path from the lifeguard to the swimmer bends at the waterline, wher
 :::
 
 ::: sim
-`rays.fermat_crossing` in `engine/tier11d_optics/rays.py` bisects on the proven sign of n₁ sin θ₁ − n₂ sin θ₂ and returns the crossing and the stationary length with their ranges (A11.59). [The lifeguard's quickest path](preset:LIFEGUARD_FERMAT) reads crossing 27.6212 m, 10.0112 s ± 5 × 10⁻¹⁵, the straight line 11.11168 s, and sin θ₁/sin θ₂ = 3.5 ± 9 × 10⁻¹⁵. `fresnel.snell` gives 19.247° ± 1.4 × 10⁻¹³ for 30° into N-BK7 and `fresnel.critical_angle` 41.2452°, and refuses the refracted ray past it (A11.57).
+`rays.fermat_crossing` in `physics/electromagnetism/optics/rays.py` bisects on the proven sign of n₁ sin θ₁ − n₂ sin θ₂ and returns the crossing and the stationary length with their ranges (A11.59). [The lifeguard's quickest path](preset:LIFEGUARD_FERMAT) reads crossing 27.6212 m, 10.0112 s ± 5 × 10⁻¹⁵, the straight line 11.11168 s, and sin θ₁/sin θ₂ = 3.5 ± 9 × 10⁻¹⁵. `fresnel.snell` gives 19.247° ± 1.4 × 10⁻¹³ for 30° into N-BK7 and `fresnel.critical_angle` 41.2452°, and refuses the refracted ray past it (A11.57).
 :::
 
 ## Huygens's construction {#sec:huygens}

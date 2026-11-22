@@ -16,20 +16,14 @@ promised, and it is not kept.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
-from engine.tier10_analytical import integrators, noether
-from engine.tier10_analytical.coordinates import Coordinates, State
-from engine.tier10_analytical.lagrangian import LagrangianSystem
-from engine.tier10_analytical.numbers import cos, sin, vector
-from engine.tier10_analytical.potentials import central_power, planet_pull
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from mathematics.units_dynamics import KILOGRAM, NEWTON
+from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
+from physics.analytical import integrators, noether
+from physics.analytical.coordinates import Coordinates, State
+from physics.analytical.lagrangian import LagrangianSystem
+from mathematics.numbers import cos, sin, vector
+from physics.analytical.potentials import central_power, planet_pull
 
 PER_SECOND = DIMENSIONLESS / SECOND
 

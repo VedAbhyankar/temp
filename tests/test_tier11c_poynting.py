@@ -3,15 +3,15 @@ exactly up to a proven bound from its rounding (A11.44)."""
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import Quantity
-from engine.tier11c_fields_that_move import units
-from engine.tier11c_fields_that_move.field_momentum import (
+from mathematics.quantity import Quantity
+from physics.electromagnetism.fields_that_move import units
+from physics.electromagnetism.fields_that_move.field_momentum import (
     EnergyAccount,
     energy_density,
     momentum_density,
     poynting_vector,
 )
-from engine.tier11c_fields_that_move.yee import YeeGrid
+from physics.electromagnetism.fields_that_move.yee import YeeGrid
 from simulation import readings
 from simulation.presets import find_preset
 from simulation.scene import Scene

@@ -23,14 +23,14 @@ Derivation: docs/tier_notes/tier10.md, "The simulation".
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, Quantity
-from engine.tier10_analytical import catalog, central, chaos, integrators, krawczyk, noether
-from engine.tier10_analytical.cloud import PhaseCloud
-from engine.tier10_analytical import typed
-from engine.tier10_analytical.coordinates import Coordinates, PhaseState, State
-from engine.tier10_analytical.lagrangian import LagrangianSystem
-from engine.tier10_analytical.linear import SingularMassError
-from engine.tier10_analytical.section import PoincareSection
+from mathematics.quantity import SECOND, Quantity
+from physics.analytical import catalog, central, chaos, integrators, krawczyk, noether
+from physics.analytical.cloud import PhaseCloud
+from physics.analytical import typed
+from physics.analytical.coordinates import Coordinates, PhaseState, State
+from physics.analytical.lagrangian import LagrangianSystem
+from mathematics.linear import SingularMassError
+from physics.analytical.section import PoincareSection
 
 READS_METRIC = ("central power",)  # A1.3: the kinds whose pull measures by the universe's metric
 UNIVERSE_KEYS = {"metric": "A1.3", "exponent": "A5.3"}  # a central pull's laws, as bent (A0.43)
@@ -155,7 +155,7 @@ class Systems:
 
     def add_typed(self, name, coordinates, parameters, kinetic, potential, q, q_dot):
         """A10.17, A10.1: a system whose T and U are typed as text, read by a parser of
-        arithmetic with no eval (engine.tier10_analytical.typed), started at (q, q_dot)."""
+        arithmetic with no eval (physics.analytical.typed), started at (q, q_dot)."""
         if name in self.records:
             raise ValueError(f"a system named {name!r} is already in the scene")
         system = typed.typed_system(Coordinates(*coordinates), dict(parameters), kinetic,

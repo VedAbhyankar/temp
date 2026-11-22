@@ -9,17 +9,10 @@ from fractions import Fraction
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    Dimension,
-    DimensionError,
-    Quantity,
-    agrees,
-)
-from engine.tier1_vectors.handedness import reflect
-from engine.tier1_vectors.matrix import Matrix
-from engine.tier1_vectors.vector import AxisCountError, Vector2, Vector3
+from mathematics.quantity import DIMENSIONLESS, METRE, Dimension, DimensionError, Quantity, agrees
+from mathematics.handedness import reflect
+from mathematics.matrix import Matrix
+from mathematics.vector import AxisCountError, Vector2, Vector3
 
 FORCE = Dimension(length=1, time=-2, mass=1)  # kg m/s², a newton
 METRE_FREE = DIMENSIONLESS  # the shift σ of the test is a plain number here

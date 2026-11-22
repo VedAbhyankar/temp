@@ -6,24 +6,11 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import (
-    METRE,
-    METRE_PER_SECOND,
-    SECOND,
-    Quantity,
-    decimal,
-)
-from engine.tier1_vectors.handedness import (
-    LEFT,
-    RIGHT,
-    handedness,
-    product,
-    reflect,
-    triple_product,
-)
-from engine.tier1_vectors.helix import helix, helix_triad
-from engine.tier1_vectors.vector import AxisCountError, Vector2, Vector3
-from engine.tier1_vectors.vector import agrees as vectors_agree
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.handedness import LEFT, RIGHT, handedness, product, reflect, triple_product
+from physics.kinematics.helix import helix, helix_triad
+from mathematics.vector import AxisCountError, Vector2, Vector3
+from mathematics.vector import agrees as vectors_agree
 
 
 def unit(axis):
@@ -157,7 +144,7 @@ def test_a_helix_with_no_climb_is_a_wheel_whose_axle_is_its_turning():
 def test_the_helix_in_vector_notation_matches_the_component_form_at_fifty_moments():
     # r = R ê(θ) + c t ẑ, v = R ω ê(θ + π/2) + c ẑ, a = -R ω² ê(θ), j = -R ω³ ê(θ + π/2):
     # each range equals the component form's, over one turn, and v · (a × j) = c R² ω⁵.
-    from engine.tier1_vectors.angles import cos, reduced, sin
+    from mathematics.angles import cos, reduced, sin
 
     radius, rate = Quantity(-0.5, METRE), Quantity(2.0, SECOND**-1)
     climb = decimal("0.6", METRE_PER_SECOND)
