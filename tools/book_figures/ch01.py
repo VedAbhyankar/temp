@@ -1203,7 +1203,7 @@ def kater_runs():
     body.append(segment(frame.x(0.3), frame.y(m), frame.x(12.7), frame.y(m), "range", 1.6))
     points = [(k + 1, float((q - base) * scale)) for k, q in enumerate(values)]
     body.append(dots(frame, points, "truth", 3.4))
-    body.append(text(frame.x(12.6), frame.y(m + s * scale) - 5, f"one run's scatter, ± s = ± {s * scale:.1f}",
+    body.append(text(frame.x(12.6), frame.y(60), f"one run's scatter, ± s = ± {s * scale:.1f}",
                      "end", "ink-2", 10))  # fmt: skip
     body.append(text(frame.x(0.5), frame.y(m + s * scale) - 5, f"mean {float(mean):.5f} in", "start", "range", 10))
     body.append(text(frame.x(0.5), frame.y(m - s * scale) + 14, f"mean ± s/√12 = ± {u * scale:.1f}, the dark band",
@@ -1215,8 +1215,8 @@ def kater_runs():
 def uniform_cells():
     """Readings spread evenly over a least count: their standard deviation for N = 2, 4, 8, 16
     readings, approaching a/sqrt 3 for the half-width a."""
-    frame = Frame(70, 30, 420, 170, (-1.15, 1.15), (0, 5))
-    body = [frame.axes(ticks(-1, 1, 0.5), [], "distance from the reading, in units of a, half the least count")]
+    frame = Frame(30, 30, 460, 170, (-1.45, 1.3), (0, 5))
+    body = [frame.axes(ticks(-1, 1, 0.5), [], "distance from the reading, in units of a")]
     root3 = 1 / math.sqrt(3)
     body.append(segment(frame.x(root3), frame.y(0), frame.x(root3), frame.y(4.85), "truth", 1.3, "4 3"))
     body.append(text(frame.x(root3) + 4, frame.y(4.85) - 2, "a/√3 = 0.577 a", "start", "truth", 10))
@@ -1231,7 +1231,7 @@ def uniform_cells():
         pts = [(float(-1 + Fraction(2 * k - 1, n)), y) for k in range(1, n + 1)]
         body.append(dots(frame, pts, "range", 2.8))
         body.append(segment(frame.x(0), frame.y(y) - 12, frame.x(sd), frame.y(y) - 12, "pass", 2.2))
-        body.append(text(frame.x(-1.12), frame.y(y) + 4, f"N = {n}", "end", "ink-2", 10))
+        body.append(text(frame.x(-1.16), frame.y(y) + 4, f"N = {n}", "end", "ink-2", 10))
         body.append(text(frame.x(1.06), frame.y(y) + 4, f"{sd:.3f} a", "start", "pass", 10))
     return svg(560, 240, "Readings spread evenly over a least count and their standard deviation",
                "".join(body))  # fmt: skip
@@ -1330,7 +1330,7 @@ def outward_root():
     body.append(shade(frame, float(lo), float(hi), 1.0, 1.7, "range", 0.25))
     body.append(text(frame.x(float(lo)) - 4, frame.y(1.35) + 4, f"[{float(lo)}, {float(hi)}] s", "end", "range", 10))
     body.append(segment(frame.x(exact), frame.y(2.6), frame.x(exact), y, "truth", 1.6))
-    body.append(text(frame.x(exact) - 4, frame.y(2.6) + 4, f"exact {exact:.5f} s", "end", "truth", 10))
+    body.append(text(frame.x(exact) - 8, frame.y(2.6) + 4, f"exact {exact:.5f} s", "end", "truth", 10))
     body.append(segment(frame.x(3.7), frame.y(2.2), frame.x(3.7), y, "ink-2", 1.3, "4 3"))
     body.append(text(frame.x(3.7) + 4, frame.y(2.2) + 4, "3″ 42‴ = 3.7 s", "start", "ink-2", 10))
     return svg(560, 210, "Galileo's time for 220 feet on a ruler of eight bits, rounded outward", "".join(body))
@@ -1352,7 +1352,7 @@ def decide_less(x, y):
 
 def decision_cases():
     """Three pairs of ranges and the verdict on x < y for each."""
-    frame = Frame(120, 16, 300, 236, (0.5, 4.5), (0, 9))
+    frame = Frame(180, 16, 250, 236, (0.5, 4.5), (0, 9))
     body = [frame.axes(ticks(1, 4, 1), [], "")]
     for row, (x, yr) in enumerate(_DECISION_CASES):
         base = 8.2 - row * 3
@@ -1377,7 +1377,7 @@ def verdict_1710():
         for k, alpha in ((5, 0.08), (3, 0.16), (1, 0.30)):
             body.append(shade(frame, m - k * sigma, m + k * sigma, level - 0.35, level + 0.35, "range", alpha))
         body.append(dots(frame, [(m, level)], "range", 3.4))
-        body.append(text(frame.x(m), frame.y(level + 0.35) - 5, words, "middle", "ink-2", 10))
+        body.append(text(frame.x(m + 5 * sigma) + 6, frame.y(level) + 4, words, "start", "ink-2", 10))
     body.append(segment(frame.x(predicted), frame.y(3.9), frame.x(predicted), frame.y(0), "truth", 1.5, "4 3"))
     body.append(text(frame.x(predicted) + 5, frame.y(3.9) + 4, f"predicted {predicted:.4f} s", "start", "truth", 10))
     return svg(560, 240, "The mean of Exper. 13 against the law of the square root", "".join(body))

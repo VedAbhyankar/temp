@@ -327,7 +327,7 @@ That figure leaves out the errors the six falls share. An error the six falls sh
 
 The case with no least-count problem is a long run of fine readings. In 1817 Henry Kater swung a reversible pendulum, a bar with a knife edge near each end, in a room in Portland Place, London, and measured the length of the simple pendulum that beats seconds there. He made twelve sets of experiments, lettered A to M, each reduced to a vacuum and to 62 °F.[@kater1818pendulum, table of the twelve experiments]{{index:Kater, Henry}}
 
-::: example kater Kater's twelve runs
+::: example kater-mean Kater's twelve runs
 The task is to find the mean of Kater's twelve lengths and the standard uncertainty that their scatter gives it.
 
 The strategy is equations {{num:eq:mean}} and {{num:eq:variance}} on the twelve printed lengths in inches: 39.13857, 39.13822, 39.13804, 39.13803, 39.13837, 39.13842, 39.13831, 39.13840, 39.13834, 39.13825, 39.13819 and 39.13829 ({{ref:fig:kater}}). Their mean is {{eval:number(float(ch01.kater_stats()[1]), 8)}} in, which Kater prints as 39.13829. The experimental standard deviation of one run is s = {{eval:number(ch01.kater_stats()[2], 2)}} in, and the mean's is s/√12 = {{eval:number(ch01.kater_stats()[3], 2)}} in, a little over one part in a million of the length. The largest departure of a run from the mean is {{eval:number(float(ch01.kater_stats()[4]), 2)}} in, inside the "about 0,0003 of an inch" that Kater's own survey of his sources of error allows.[@kater1818pendulum, table of the twelve experiments]
@@ -364,7 +364,7 @@ Each place is worth ten of the place to its right, and each digit runs from 0 to
 
 The whole part is found by taking out the largest power of two that fits, then the next: 67 = 64 + 2 + 1 = 2⁶ + 2¹ + 2⁰, so 67 = 1000011₂, the subscript marking base two. The fraction part is found by doubling. If a number x below 1 is written 0.b₁b₂b₃…₂, then 2x = b₁.b₂b₃…₂: doubling moves the point one place right, so the whole part of 2x is the first binary digit, and the fraction part of 2x has the remaining digits. Doubling 0.056 gives 0.112, so b₁ = 0; then 0.224, 0.448 and 0.896, three more zeros; then 1.792, so b₅ = 1, and the doubling goes on from 0.792. Twenty-four doublings give
 
-67.056 = 1000011.{{eval:ch01.binary_digits("67.056", 24)}}…₂.  {#eq:height-binary}
+67.056 = 1000011.000011100101011000000100…₂.  {#eq:height-binary}
 
 The digits do not end. A decimal that ends can have a binary expansion that does not, and the reason is a fact about fractions.
 
@@ -379,7 +379,7 @@ The converse needs a property of whole numbers. Let p and q be whole numbers wit
 
 A binary numeral with m places after the point is a mark of the ruler of spacing 2⁻ᵐ, so a fraction has a binary expansion that ends exactly when its denominator in lowest terms divides some power of two. An odd prime r dividing that denominator would divide 2ᵐ = 2 × 2ᵐ⁻¹, and by the property just proved, since r shares no factor with 2, it would divide 2ᵐ⁻¹, and so on down to 2, which it cannot divide. A fraction in lowest terms has an ending binary expansion exactly when its denominator is a power of two. The height is 67.056 = 8382/125 in lowest terms, and 125 = 5³: its expansion in equation {{num:eq:height-binary}} never ends. The same holds for a tenth.
 
-::: example tenth A tenth in binary
+::: example tenth-binary A tenth in binary
 The task is to write 1/10 in base two and to find where its digits repeat.
 
 The strategy is the doubling rule. Double 1/10 to get 2/10: less than 1, so the first binary place is 0. Double again, 4/10, place 0; again, 8/10, place 0; again, 16/10, place 1, and 6/10 carries on. From 6/10 the doublings give 12/10 (1, leaving 2/10), 4/10 (0), 8/10 (0) and 16/10 (1, leaving 6/10). The remainder 6/10 has come back, and every doubling from here repeats the last four:
@@ -418,7 +418,7 @@ Near zero the format has a choice. If the leading bit must be 1, the numbers sto
 
 A real number between two marks of a format must be stored as one of them. The default rule of the standard described at the end of this section is the rule of the pendulum's observer: take the nearer mark. The stored number of a real x is written fl(x), and the distance from fl(x) to x is at most half the spacing, by the argument of equation {{num:eq:reading}} with the spacing as the least count.
 
-::: example height-bits The height of St Paul's on a ruler of eight bits, by hand
+::: example height-eight The height of St Paul's on a ruler of eight bits, by hand
 The task is to store the height 67.056 m in a format with p = 8 significant bits, and to bound the error.
 
 The strategy is to write the height as a significand and a power of two, and to round the significand at its eighth bit. From equation {{num:eq:height-binary}}, 67.056 = 1000011.000011100…₂ = 1.000011000011100…₂ × 2⁶, since moving the point six places left divides by 2⁶ = 64. The binade is the stretch from 64 to 128, and its spacing for p = 8 is $2^{6−8+1}$ = 2⁻¹ = ½ m. The first eight bits, 1.0000110₂ × 2⁶, are 67; the next mark up is 67.5. The height lies 0.056 m above 67 and 0.444 m below 67.5, so the nearer mark is 67, and fl(67.056) = 67 m on this ruler ({{ref:fig:height-bits}}). The error is 0.056 m, within half the spacing, ¼ m. Divided by the height, it is 8.4 × 10⁻⁴, within 2⁻⁸ = 3.9 × 10⁻³, the relative bound the format's binades guarantee.
@@ -472,7 +472,7 @@ The exact real, its binary64 neighbours, and the quantity that holds the real, o
 A range written on a page in the form v ± r must hold the range the machine holds. The radius is written to two significant digits, as the *Guide* recommends for an uncertainty,[@jcgm2008gum, 7.2.6] rounded up so that the written stretch [v − r, v + r], read back exactly, holds the two stored ends. With the value to seventeen figures the quantity reads {{eval:ch01.written(ch01.g_quantity())}}; to six, {{eval:ch01.written(ch01.g_quantity(), "g")}}. The proof that the written stretch holds the stored one takes three lines. Let the stored ends be l and u and the printed value m′. Every x in [l, u] has x − m′ ≤ u − m′ and m′ − x ≤ m′ − l, so |x − m′| is at most the larger of u − m′ and m′ − l; rounding that larger distance up to two significant digits gives an r′ at least as large, and then every x in [l, u] lies within r′ of m′. The comparison is made in exact fractions, since m′, l and u are all exact rationals. When the larger distance exceeds |m′|, the range holds numbers of both signs, and it is written |x| ≤ B with B the larger of |l| and |u|, rounded up.
 
 ::: sim
-`decimal("9.80665", METRE_PER_SECOND_SQUARED)` in `mathematics/quantity.py` parses the string exactly, rounds it once to the nearest binary64 number, and stores that value with the ends value ∓ ulp/2, each rounded outward (A0.10, A0.8); a decimal with an exact binary form, such as 0.5, gets both ends equal to its value. `written_range` writes the radius to two digits rounded up so that the text holds the ends, proved in exact rationals in its docstring (A0.8). `ch01.height_bits`, `ch01.binary_digits`, `ch01.four_ways` and `ch01.g_bits` in `tools/book_figures/ch01.py` read this section's numbers as the book is built.
+`decimal("9.80665", METRE_PER_SECOND_SQUARED)` in `mathematics/quantity.py` parses the string exactly, rounds it once to the nearest binary64 number, and stores that value with the ends value ∓ ulp/2, each rounded outward (A0.10, A0.8); a decimal with an exact binary form, such as 0.5, gets both ends equal to its value. `written_range` writes the radius to two digits rounded up so that the text holds the ends, proved in exact rationals in its docstring (A0.8). `ch01.binary_digits("67.056", 24)` gives the 24 places of equation {{num:eq:height-binary}}, {{eval:ch01.binary_digits("67.056", 24)}}; `ch01.height_bits`, `ch01.four_ways` and `ch01.g_bits` in `tools/book_figures/ch01.py` read this section's numbers as the book is built.
 :::
 
 ### Why IEEE 754 binary64
@@ -571,7 +571,7 @@ Archimedes{{index:Archimedes}} carried such bounds through a long computation, i
 
 > The ratio of the circumference of any circle to its diameter is less than 3 1/7 but greater than 3 10/71.[@archimedes-circle, Prop. 3, 93]
 
-::: example archimedes Archimedes's table of doublings
+::: example archimedes-table Archimedes's table of doublings
 The task is to follow Archimedes's bounds on the ratio of circumference to diameter through his four doublings of the hexagon, and to see that every rounding he made kept its bound on the safe side.
 
 The strategy is his.{{chronology:archimedes-circle}} He drew regular polygons outside and inside a circle, starting from the hexagon and doubling the number of sides four times to 96 ({{ref:fig:archimedes}}). The circle's circumference lies between the two perimeters. For the outer polygons he bounds the ratio of the circle's radius to the polygon's half-side from below; for the inner ones he bounds the ratio of a chord to the side it subtends from above. Both ratios are, in modern terms, the cotangent of the half-angle a side subtends at the centre, cot(π/n) for n sides, and each doubling takes the bound at n sides to one at 2n by the theorem that the bisector of an angle of a triangle divides the opposite side in the ratio of the sides about the angle.[@archimedes-circle, 94–98] He starts from 265/153 < √3 < 1351/780, with no word on how he found them,[@archimedes-circle, 93–95] and at every stage replaces a square root by a fraction on the safe side. The table gives his figures as Heath prints them, each beside the cotangent it bounds, worked to seven places.
@@ -623,8 +623,8 @@ A written decimal read as a range, at two magnifications. Top: the line from 0 t
 
 The rule is *outward rounding*:{{index:outward rounding}} a computed lower end is rounded down, to the mark at or below it, and a computed upper end is rounded up, to the mark at or above it. Every rounding of a bound then moves it away from the number it bounds, and the inclusion property of {{ref:sec:ranges}} survives the machine. The proof is one line for each end. If the exact lower end is L and the stored lower end is the mark at or below L, the stored end is at most L, which is at most every value the range must hold; the upper end is the mirror image. A machine that rounds to nearest can reach the same marks: the nearest float s to an exact end lies within half a spacing of it, so the float one step below s lies below the exact end, and one step above s lies above it. One step down from a computed lower end and one step up from a computed upper end give floats that hold the exact ends.
 
-::: example outward Galileo's time on a ruler of eight bits, rounded outward
-The task is to compute the time to fall 220 ft, t = 1 s × √(2640 in / 193⅓ in), on the eight-bit ruler of {{ref:ex:height-bits}}, with every end rounded outward, and to check that the range holds the exact value.
+::: example outward-time Galileo's time on a ruler of eight bits, rounded outward
+The task is to compute the time to fall 220 ft, t = 1 s × √(2640 in / 193⅓ in), on the eight-bit ruler of {{ref:ex:height-eight}}, with every end rounded outward, and to check that the range holds the exact value.
 
 The strategy is to carry the two ends separately through the quotient and the root. The exact quotient is 2640 × 3/580 = 13.6551…, in the binade from 8 to 16, where eight bits give the spacing 2⁻⁴ = 1/16. Its marks below and above are {{eval:float(ch01.outward_chain()[0][0])}} and {{eval:float(ch01.outward_chain()[0][1])}}, so the quotient's range is [{{eval:float(ch01.outward_chain()[0][0])}}, {{eval:float(ch01.outward_chain()[0][1])}}]. The square root rises, so by {{ref:sec:ranges}} the root lies between the roots of the two ends: √13.625 = 3.6912… and √13.6875 = 3.6997…. These lie in the binade from 2 to 4, spacing 2⁻⁶ = 1/64. Rounding the lower root down gives 236/64 = {{eval:float(ch01.outward_chain()[1][0])}}, and rounding the upper root up gives 237/64 = {{eval:float(ch01.outward_chain()[1][1])}}. The time is the range [{{eval:float(ch01.outward_chain()[1][0])}}, {{eval:float(ch01.outward_chain()[1][1])}}] s ({{ref:fig:outward}}).
 
@@ -677,7 +677,7 @@ A measured number has a standard uncertainty in place of a range, and the rule t
 A prediction is judged by how many standard uncertainties its range lies from a measurement. The axis counts σ, with the measured value at zero on the dashed line; the shaded bands are the stretches of agreement (within 3σ), tension (3σ to 5σ) and disagreement (beyond 5σ), each named above. Each bar is a prediction's range, labelled at its left with its verdict and the least separation the range allows. The figure illustrates the rule and holds no measured figure.
 :::
 
-::: example verdict-1710 Exper. 13 judged
+::: example judged-1710 Exper. 13 judged
 The task is to judge the record of 1710 against the law of the square root, by ranges and by standard uncertainties, before and after Newton's correction of 18 thirds.
 
 The strategy is to apply equation {{num:eq:decide-less}} to the ranges of {{ref:ex:stpauls-check}}, and the rule in σ to the mean of {{ref:ex:globes}}. By ranges, the reading "4" is [3.875, 4.125] s and the prediction {{eval:ch01.written(ch01.predicted_time(220))}}; the upper end of the prediction lies below the lower end of the reading, so "the prediction is less than the reading" is true, and "the reading equals the prediction" is false. After the correction the reading is {{eval:ch01.ends(ch01.corrected_time(), 4)}} s, which holds the prediction: equality is undecided, and the ranges agree. By standard uncertainties, the mean of the six readings is {{eval:number(float(ch01.globe_mean()[0]), 4)}} s with σ = {{eval:number(ch01.globe_mean()[1], 2)}} s, and the prediction lies {{eval:number(ch01.globe_verdict().least, 3)}}σ below it: the verdict is "{{eval:ch01.globe_verdict().verdict}}". With 0.3 s taken off, the separation is {{eval:number(ch01.globe_verdict(True).least, 2)}}σ, and the verdict is "{{eval:ch01.globe_verdict(True).verdict}}" ({{ref:fig:verdict-1710}}).
@@ -771,7 +771,7 @@ The values are −4a/5, −2a/5, 0, 2a/5, 4a/5; their squares sum to 40a²/25, a
 :::
 
 ::: problem p-decide conceptual
-(★★) With the reading "4" taken as [3.875, 4.125] s and the corrected reading as [3.575, 3.825] s, give the verdict, true, false or undecided, on each of: "the reading exceeds the prediction"; "the corrected reading exceeds the prediction"; "the corrected reading exceeds 3.5 s", with the prediction as in {{ref:ex:verdict-1710}}.
+(★★) With the reading "4" taken as [3.875, 4.125] s and the corrected reading as [3.575, 3.825] s, give the verdict, true, false or undecided, on each of: "the reading exceeds the prediction"; "the corrected reading exceeds the prediction"; "the corrected reading exceeds 3.5 s", with the prediction as in {{ref:ex:judged-1710}}.
 ::: shows
 True, since 3.875 exceeds the prediction's upper end; undecided, since the prediction lies inside [3.575, 3.825]; true, since 3.575 > 3.5. Each by equation {{num:eq:decide-less}}.
 :::
