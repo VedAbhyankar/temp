@@ -182,7 +182,7 @@ Equation {{num:eq:position}} answers two kinds of question about a body under a 
 
 p t² + q t + r = 0,  p = ½ a,  q = v₀,  r = x₀ − x,  {#eq:quadratic}
 
-and the school formula, t = (−q ± √(q² − 4pr))/(2p), loses digits whenever 4pr is small beside q². In that case √(q² − 4pr) is close to |q|, and one of the two roots is the difference of two nearly equal numbers, in which the leading digits cancel and the rounding of each survives, as {{ref:sec:1/dependency}} found for 1.000000000000001 − 1. The cure avoids the subtraction. Form
+and the school formula, t = (−q ± √(q² − 4pr))/(2p), loses digits whenever 4pr is small beside q². In that case √(q² − 4pr) is close to |q|, and one of the two roots is the difference of two nearly equal numbers, in which the leading digits cancel and the rounding of each survives, as {{ref:sec:1/verdict}} found for 1.000000000000001 − 1. The cure avoids the subtraction. Form
 
 k = −½ (q + sign(q) √(q² − 4pr)),  {#eq:stable-roots}
 
