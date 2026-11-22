@@ -986,8 +986,7 @@ def stpauls_setup():
     body.append(segment(x - 6, ground, x + 6, ground, "range", 1.2))
     body.append(text(x - 8, 170, "220 English feet", "end", "range", 11))
     body.append(text(x - 8, 185, f"= {height_metres().value:.3f} m", "end", "range", 11))
-    body.append(text(40, 356, "The parts and their order; the outline of the cathedral is schematic.", "start", "ink-3", 9))
-    return svg(560, 364, "The drop from St Paul's in 1710: table, wire, pendulum and height", "".join(body))
+    return svg(560, 350, "The drop from St Paul's in 1710: table, wire, pendulum and height", "".join(body))
 
 
 def unit_comparison():
