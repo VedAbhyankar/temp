@@ -21,7 +21,7 @@ project's own rules and wins where a general guide differs; folders keep only no
    library, `mathematics/`, `physics/` and itself. `viz/` and `tools/` read `simulation/` and
    the standard library (and PySide6, in `viz/`). The reference engine stays in the standard
    library: no `numpy`, `scipy` or other third-party numerics in it; the numeric backend of
-   Phase R stage 2 may use numpy, behind the same functions. `viz/` only reads state, never
+   Phase R stage 2 may use numpy, behind the same functions, and waits for the owner's word (item 142). `viz/` only reads state, never
    computes physics, never gets imported by the engines. `tests/test_architecture.py` checks it.
 2. No abstraction before its triggering failure, with ONE stated exception: `Vector`
    is dimension-parametric from Tier 1 onward (2D/3D is a config choice, not a later

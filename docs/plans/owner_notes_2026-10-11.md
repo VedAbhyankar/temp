@@ -617,3 +617,24 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      dimensions and dimensional analysis, uncertainty as a range and its arithmetic derived, the computer as one
      more instrument with its least count), with the mathematics it needs proved where it is needed. Chapters 32 to
      46 follow the rewrite of 1 to 31.
+
+142. The owner, 2026-11-28: (1) the code uses the mathematics built here, everywhere except the advanced methods that
+     came or will come; (2) the scripting is of high importance, and its documentation is to be findable; (3) the
+     `docs/` directory is a mess, too convoluted and too big; (4) each directory gets its documentation, a sitemap and
+     a short explanation of each of the three engines; (5) the presets lag; rigour stays paramount; the simulations
+     and the films are to be of high quality; (6) the numpy backend waits for the owner's word; (7) the sandbox, the
+     god mode, is to be pristine and run smoothly; (8) the presets, lessons and guides are to be comprehensive,
+     detailed and thorough. Measured that day: 1,498 calls to the standard library's `math` functions outside
+     `mathematics/` (physics 507 in 122 of 341 files, simulation 409, viz 63, tools 519; most often sqrt 194, exp 56,
+     cos 50, log 46, sin 37 in physics); `docs/` 438 tracked files and 22 MB in 17 places; no README in
+     `mathematics/`, `physics/`, `simulation/`, `viz/`, `tests/`, `docs/` or `worlds/`. The coordinator's rulings
+     (item 94), in the order of the round robin after Chapter 2's review: an audit that sorts every `math` call into
+     a bound already proven by the project's outward rounding (kept, its proof named) or a bare float in physics
+     (replaced by the project's own function, `mathematics/`'s sqrt, exp, sin and the rest, adding one with its proof
+     where it is missing), converted tier by tier with compare_runs to show each reading's range holds or tightens;
+     the docs reorganised into five places (`docs/book/`, `docs/lab/`, `docs/notes/`, `docs/project/`, with the
+     guides in `docs/guides/`) by a re-runnable script with its references rewritten, and a sitemap in
+     `docs/README.md`; a README in every top-level directory and every package of the three engines; the language
+     gets a reader's manual (`simulation/language/MANUAL.md`, every construct with an example program); the numpy
+     backend is held, and CLAUDE.md rule 1 says so; speed and the sandbox's finish, the films, and the lab pages
+     keep their lanes.
