@@ -283,3 +283,55 @@ degrees; the normal distribution named for what it is; the mass's place in the l
 to Chapter 21; Problem 1.4's repeating block. Left: the scalar-times-vector paragraph of 1.10 uses components before
 Chapter 3 defines them; the sine's series in 1.4 is stated without its derivation; the phone-width figures not rechecked by the
 reviewer (headless Chrome will not lay out at 390 px); Kater's page.
+
+## 14. Chapter 2 rewritten as the world book's (`book/ch02-world`, 2026-11-22)
+
+The map is `docs/book/maps/ch02.md`. The first sprint wrote Sections 2.1 to 2.7 (the folio, the average speed, the
+speed at an instant, the derivative, the mean value inequality, distance as an area, the mean speed theorem) and kept
+the old text of the later sections in place, its proofs moved onto the mean value inequality.
+
+Met in Sections 2.1 to 2.7: N1 (eight numbered examples, each with its figure or table: the folio's ranges, its
+average speeds, Zeno's stages, the speed at one second, the folio's rates, the speedometer, the sums of a 2 s fall,
+the ball thrown down; "you" where the reader would assume a rate bounds a change without proof), N2 (a figure for the
+apparatus, the position-time graph with its chords, the race, the chords closing on a tangent, the square and its
+slopes, the bisection, the rectangles shrinking, the trapezium and its mean-speed rectangle), M1, M3 and V8 (the
+average velocity, the limit of a sequence and of a quotient, the derivative, the limit of a sum and of a multiple,
+the derivatives of 1, t and t², the weighted mean of chords, the mean value inequality, a zero derivative gives a
+constant, the left and right sums and their gap, the definite integral as the one number in nested ranges of sums,
+the fundamental theorem for a monotone rate, the mean speed theorem twice, the geometric sum, each proved where it
+is first needed; the results used before proof in the old text, Rolle's theorem and the extreme value theorem, are
+no longer used), M9 and S24 (the sums to the integral with the error of stopping short, Zeno's stages as nested
+ranges), M10 (C = √2 found, Chapter 1's constant), F14 (the position-time graph and the speed-time graph each said as
+a change of representation), H3 (Galileo's definition and Theorem I mapped term by term), D1 and D2 (the folio's
+least count from Drake's rule, and the record shown to scatter beyond it, so that ranges from the least count are
+not taken to hold the truth), S1 and S2 (the folio carries every section; each opens on what the last left open).
+
+Partly met: H2 (the folio's apparatus is Drake's inference, told as his, beside the apparatus of 1638 drawn; the
+folio's own apparatus is unknown), H5 (Oresme's figure and date rest on MacTutor; Clagett's edition is unread).
+
+The second sprint (2026-11-28) wrote 2.8 to 2.14 and the problems. Met there: N1 (six more numbered examples, each
+with its figure or table: the folio's units against the odd numbers, the folio judged under three models, Kater's g,
+the ball thrown up, three Euler steps by hand, the car at seven steps with Richardson's extrapolation; "you" where the
+reader would take the odd numbers for a second law, or trust an exact formula done in floats), N2 (new figures: the
+odd numbers as L-shaped strips, the residuals under three models, the pull on the plane split along and into it, the
+pull against height with its bounds, the two roots of the ball thrown up), M1 and V8 (n² − (n − 1)² = 2n − 1 and the
+sum of the odd numbers proved, with the figure; the converse shown to hold at the marks only and the law at every
+time from every unit by nested ranges; v² = v₀² + 2a(x − x₀) derived; weighted least squares for one constant and for
+a line derived by completing the square; the variance of a weighted sum of independent errors in a footnote; the
+quadratic formula by completing the square and the product of its roots; Euler's lag from the sum of 0 to n − 1;
+Richardson's extrapolation derived, with its limit), the Chapter 1 review's lesson on 2.9 (each σ said how it is
+formed, what it assumes and what it can test; the σ from the scatter said to test nothing of the law it was read
+about; verdicts reported with the reading of the first distance; agreement under the narrowest σ and disagreement
+under the widest each said to survive the change of model), D1 and D2 (the tenth of a pulse-beat carried to distance
+with its assumption stated; Kater's scale error carried beside the scatter it exceeds), S7 (the rolling fractions
+deferred by name to Chapters 12 and 10, nothing resting on their values; the pendulum's period and Huygens's theorem
+to Chapter 13), S9 (thirteen graded problems, one to three stars, every numerical answer read by `{{eval}}` from
+`ch02.answers`), S5 (the chapter ends on the line and hands Chapter 3 the ball thrown at an angle).
+
+Changed from the earlier text: the power of the time fitted in logarithms is gone, since the book defines no
+logarithm before it; the sharp test is the drift of d/n², linear in the readings. Settle's rebuilding is stated without
+its result, the paper being unread. The "tenth of a pulse-beat" moved from 2.10 to 2.9, where it forms a model.
+
+Partly met: H2 (the reversible pendulum told by its principle; Kater's apparatus not drawn), F3 (the new figures
+checked at the column's width only), the two ways of measuring g (the modern falling-corner-cube gravimeter is left
+out for want of a source read).

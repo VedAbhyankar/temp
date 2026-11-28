@@ -75,6 +75,11 @@ min" is corrected to three degrees).
 Works the book cites that have not yet been read in full at the place cited, with what each is cited for. Each
 entry leaves this list when the passage is read and recorded in the chapter's research dossier (`docs/book/dossiers/`).
 
+- Marshall Clagett, *Nicole Oresme and the Medieval Geometry of Qualities and Motions* (University of Wisconsin
+  Press, 1968), the edition and translation of Oresme's *De configurationibus qualitatum et motuum*: Oresme's
+  figure and proof of the mean speed theorem, and the treatise's date (Chapter 2, §2.7). No free copy found
+  (archive.org search, 2026-11-22); the chapter states only what O'Connor and Robertson's MacTutor page gives.
+
 - IEEE Std 754-2019, *IEEE Standard for Floating-Point Arithmetic*: binary64's format, rounding to nearest ties to
   even, the default (Chapter 1, §1.2; Interlude A). Behind a paywall at standards.ieee.org. Tried 2026-10-07: IEEE
   Xplore's page (doi 10.1109/IEEESTD.2019.8766229) gave the fetch tool no text; the default is stated by Kahan's notes
