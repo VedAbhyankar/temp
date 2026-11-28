@@ -705,3 +705,301 @@ def mean_speed():
     body.append(text(frame.x(1.62), frame.y(m) - 14, "cut off", "middle", "refuse", 10))
     body.append(text(frame.x(0.38), frame.y(m) + 30, "filled in", "middle", "refuse", 10))
     return svg(560, 312, "Oresme's mean speed: the trapezium and the rectangle of equal area", "".join(body))
+
+
+# --- the second half: the odd numbers, the folio judged, the plane, the pull, the steps -----------
+#
+# Sections 2.8 to 2.14 and the problems (2026-11-28). Every number of those sections is computed
+# here; the folio's readings are FOLIO, Galileo's tenth of a pulse-beat is his account of 1638
+# (Crew and de Salvio 1914, p. 179), Kater's runs are the record KATER.
+
+from book_figures.ch0_marks import arrow  # noqa: E402
+
+BEAT_SPREAD = Fraction(1, 10)  # "never exceeded one-tenth of a pulse-beat" (Galileo 1914, 179)
+RULE = 60  # punti in Drake's rule, read from the margins' sixties (fol. 107v, C02-C05)
+MEAN_RADIUS = 6371008.8  # m, the Earth's mean radius of the planet record (A5.27)
+
+
+def odd_rows(first="33"):
+    """For each time n: (n, the distance covered in the n-th unit as a range from the least count,
+    its ratio to the first distance as a range, 2n - 1), in exact fractions. The n-th difference
+    d_n - d_(n-1) of two readings each within half a punto lies within one punto of the written
+    difference; for n = 2 the ratio is d_2/d_1 - 1, so that d_1 is not counted twice."""
+    vals = [Fraction(v) for v in readings_107v(first)]
+    lo1, hi1 = vals[0] - HALF_PUNTO, vals[0] + HALF_PUNTO
+    rows = [(1, (lo1, hi1), (Fraction(1), Fraction(1)), 1)]
+    for n in range(2, 9):
+        diff = vals[n - 1] - vals[n - 2]
+        lo, hi = diff - 2 * HALF_PUNTO, diff + 2 * HALF_PUNTO
+        if n == 2:
+            ratio = ((vals[1] - HALF_PUNTO) / hi1 - 1, (vals[1] + HALF_PUNTO) / lo1 - 1)
+        else:
+            ratio = (lo / hi1, hi / lo1)
+        rows.append((n, (lo, hi), ratio, 2 * n - 1))
+    return rows
+
+
+def odd_squares():
+    """The squares of side 1 to 5 built from L-shaped strips of 1, 3, 5, 7, 9 unit cells."""
+    cell, x0, y0 = 40, 40, 236
+    body = []
+    shades = (0.10, 0.18, 0.26, 0.34, 0.42)
+    for n in range(1, 6):
+        cells = [(i, n - 1) for i in range(n)] + [(n - 1, j) for j in range(n - 1)]
+        for i, j in cells:
+            body.append(f'<rect x="{x0 + i * cell:.1f}" y="{y0 - (j + 1) * cell:.1f}" width="{cell}" '
+                        f'height="{cell}" style="fill:var(--range, #1d5fc8);fill-opacity:{shades[n - 1]};'
+                        f'stroke:var(--ink, #111);stroke-width:0.8"/>')  # fmt: skip
+        body.append(text(x0 + (n - 0.5) * cell, y0 - n * cell + cell / 2 + 4, str(2 * n - 1), "middle", "ink", 12))
+        words = "1 = 1²" if n == 1 else f"1 + … + {2 * n - 1} = {n * n} = {n}²"
+        body.append(text(x0 + 5 * cell + 16, y0 - (n - 0.5) * cell + 4, words, "start", "ink-2", 11))
+    body.append(text(x0, y0 + 22, "each strip of 2n − 1 cells wraps the square of side n − 1", "start", "ink-2", 11))
+    return svg(440, 272, "The odd numbers as L-shaped strips building the squares", "".join(body))
+
+
+def model_sigmas(model, first="33"):
+    """The standard uncertainty of each of the eight distances, in punti, under a stated model:
+    'least count': each of the m placements of the 60-punti rule (the d // 60 whole rules and the
+    remainder) errs evenly within half a punto, independently, so sigma = sqrt(m/12);
+    'beat': that, and the moment of each mark in error evenly over a tenth of the time unit, the
+    unit taken as one pulse-beat, carried to distance by the speed 2 k n with k = d_8/64."""
+    vals = [float(v) for v in readings_107v(first)]
+    lc = [math.sqrt((int(d // RULE) + 1) / 12) for d in vals]
+    if model == "least count":
+        return lc
+    k = vals[7] / 64
+    st = float(BEAT_SPREAD) / math.sqrt(12)
+    return [math.sqrt((2 * k * n * st) ** 2 + s * s) for n, s in zip(TIMES, lc)]
+
+
+def model_test(model, first="33"):
+    """The law of squares and its rival judged under a model of the readings' errors: k of
+    d = k n^2 by weighted least squares, the separation z of each reading from k n^2, the uniform
+    speed c n fitted the same way with its separations, and the power b of d = c n^b by a
+    weighted straight line in logarithms, with its sigma from the model. Under 'scatter' the
+    sigmas are the table's own scatter about the fitted law, and the power is the unweighted fit
+    with its sigma from the scatter about that line (exponent_107v)."""
+    vals = [float(v) for v in readings_107v(first)]
+    if model == "scatter":
+        sig = [m.sigma.value for m in measured_107v(first)]
+    else:
+        sig = model_sigmas(model, first)
+    w = [1 / s**2 for s in sig]
+    k = sum(wi * d * n * n for wi, d, n in zip(w, vals, TIMES)) / sum(wi * n**4 for wi, n in zip(w, TIMES))
+    z = [(d - k * n * n) / s for d, n, s in zip(vals, TIMES, sig)]
+    c = sum(wi * d * n for wi, d, n in zip(w, vals, TIMES)) / sum(wi * n * n for wi, n in zip(w, TIMES))
+    zu = [(d - c * n) / s for d, n, s in zip(vals, TIMES, sig)]
+    if model == "scatter":
+        b, sb = exponent_107v(first)
+    else:
+        xs, ys = [math.log(n) for n in TIMES], [math.log(d) for d in vals]
+        wl = [(d / s) ** 2 for d, s in zip(vals, sig)]  # the sigma of ln d is sigma/d
+        total = sum(wl)
+        mx = sum(a * x for a, x in zip(wl, xs)) / total
+        my = sum(a * y for a, y in zip(wl, ys)) / total
+        sxx = sum(a * (x - mx) ** 2 for a, x in zip(wl, xs))
+        b = sum(a * (x - mx) * (y - my) for a, x, y in zip(wl, xs, ys)) / sxx
+        sb = 1 / math.sqrt(sxx)
+    return {"sigma": sig, "k": k, "z": z, "c": c, "z_uniform": zu, "b": b, "sb": sb,
+            "zb": (b - 2) / sb, "zmax": max(abs(v) for v in z), "zu_min": min(abs(v) for v in zu)}  # fmt: skip
+
+
+def drift_test(model, first="33"):
+    """The sharp test of the law of squares: q_n = d_n / n², the same number at every time under
+    the law, fitted by a weighted straight line q = k + s (n - n̄) in the time. Returns (k, s, the
+    sigma of s, s / sigma, the drift over the record 7 s / k). Under 'least count' and 'beat' the
+    sigma of q_n is the model's sigma_n / n² and the sigma of s is 1/sqrt(sum w (n - n̄)²); under
+    'scatter' the line is unweighted (equal relative errors) and the sigma of s comes from the
+    scatter of q about the line itself, with 8 - 2 = 6 degrees of freedom."""
+    vals = [float(v) for v in readings_107v(first)]
+    q = [d / (n * n) for d, n in zip(vals, TIMES)]
+    if model == "scatter":
+        w = [1.0] * 8
+    else:
+        w = [(n * n / s) ** 2 for n, s in zip(TIMES, model_sigmas(model, first))]
+    total = sum(w)
+    nbar = sum(a * n for a, n in zip(w, TIMES)) / total
+    qbar = sum(a * v for a, v in zip(w, q)) / total
+    snn = sum(a * (n - nbar) ** 2 for a, n in zip(w, TIMES))
+    s = sum(a * (n - nbar) * (v - qbar) for a, n, v in zip(w, TIMES, q)) / snn
+    if model == "scatter":
+        res = sum((v - qbar - s * (n - nbar)) ** 2 for n, v in zip(TIMES, q)) / 6
+        ss = math.sqrt(res / snn)
+    else:
+        ss = 1 / math.sqrt(snn)
+    return qbar, s, ss, s / ss, 7 * s / qbar
+
+
+def folio_models():
+    """Each distance of folio 107v less the law of squares fitted under each model, in punti,
+    with the bar of one sigma that model gives: least count, the tenth of a beat, the scatter."""
+    names = (("least count", "the least count"), ("beat", "a tenth of a beat"), ("scatter", "the table's scatter"))
+    body = []
+    for i, (model, label) in enumerate(names):
+        t = model_test(model)
+        f = Frame(54 + i * 205, 36, 160, 200, (0.5, 8.5), (-40, 40))
+        body.append(title(54 + i * 205, 20, label))
+        body.append(f.axes(ticks(1, 8, 1), ticks(-40, 40, 20), "time n", "punti" if i == 0 else ""))
+        body.append(segment(f.x(0.5), f.y(0), f.x(8.5), f.y(0), "truth", 1.2))
+        for n, d, s in zip(TIMES, readings_107v("33"), t["sigma"]):
+            r = float(d) - t["k"] * n * n
+            body.append(bar(f, n, r - s, r + s, "range", 1.3, 3))
+            body.append(dots(f, [(n, r)], "range", 3.0))
+        body.append(text(f.x(4.5), f.y(40) + 14, f"largest |z| = {number(t['zmax'], 2)}", "middle", "ink-2", 10))
+    return svg(670, 290, "Folio 107v's residuals from the law of squares under three models of its errors", "".join(body))
+
+
+def plane_numbers(first="33"):
+    """Drake's plane, a rise of 60 punti in 2100, a solid ball rolling on its equator: sin θ,
+    the acceleration (5/7) g sin θ in m/s², the folio's k in punti per unit squared, and the time
+    unit the reconstruction implies for each value of the punto (29/30 mm, 0.94 mm), in s."""
+    sin = 60 / 2100
+    a = 5 / 7 * G_R.value * sin
+    k = fit_107v(first)
+    units = [math.sqrt(2 * k * p / 1000 / a) for p in (29 / 30, 0.94)]
+    return sin, a, k, units
+
+
+def groove_factor(width_over_radius):
+    """The fraction of g sin θ a solid ball of radius r keeps rolling in a groove of width w that it
+    touches at both edges: 1/(1 + (2/5) r²/ρ²), ρ² = r² - (w/2)², the radius it rolls on."""
+    rho2 = 1 - (width_over_radius / 2) ** 2
+    return 1 / (1 + 0.4 / rho2)
+
+
+def plane_forces():
+    """A ball on a plane at 25° (drawn steep to be legible), the pull g straight down, split into
+    g sin θ along the plane and g cos θ into it."""
+    th = math.radians(25)
+    x0, y0, length = 40, 262, 480
+    x1, y1 = x0 + length * math.cos(th), y0 - length * math.sin(th)
+    body = [f'<polygon points="{x0},{y0} {x1:.1f},{y0} {x1:.1f},{y1:.1f}" style="fill:var(--ink-3, #888);'
+            f'fill-opacity:0.10;stroke:var(--ink, #111);stroke-width:1.2"/>']  # fmt: skip
+    body.append(f'<path d="M {x0 + 60},{y0} A 60 60 0 0 0 {x0 + 60 * math.cos(th):.1f},{y0 - 60 * math.sin(th):.1f}" '
+                'style="fill:none;stroke:var(--ink-2, #444);stroke-width:1"/>')  # fmt: skip
+    body.append(text(x0 + 68, y0 - 10, "θ", "start", "ink", 13))
+    s, r, g = 0.62, 16, 120
+    bx, by = x0 + s * length * math.cos(th), y0 - s * length * math.sin(th)
+    cx, cy = bx - r * math.sin(th), by - r * math.cos(th)
+    body.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" style="fill:var(--range, #1d5fc8);'
+                'fill-opacity:0.35;stroke:var(--range, #1d5fc8)"/>')  # fmt: skip
+    body.append(arrow(cx, cy, 0, g, "refuse", 2.2))
+    body.append(text(cx + 8, cy + g - 4, "g", "start", "refuse", 13))
+    along = g * math.sin(th)
+    ax, ay = cx - along * math.cos(th), cy + along * math.sin(th)
+    body.append(arrow(cx, cy, ax - cx, ay - cy, "truth", 2.2))
+    body.append(text(ax - 6, ay - 8, "g sin θ, along the plane", "end", "truth", 11))
+    into = g * math.cos(th)
+    ex, ey = cx + into * math.sin(th), cy + into * math.cos(th)
+    body.append(arrow(cx, cy, ex - cx, ey - cy, "ink-2", 1.6))
+    body.append(segment(ex, ey, cx, cy + g, "ink-3", 0.8, "3 3"))
+    body.append(segment(ax, ay, cx, cy + g, "ink-3", 0.8, "3 3"))
+    body.append(text(ex + 8, ey + 4, "g cos θ, into the plane", "start", "ink-2", 11))
+    return svg(560, 290, "The pull on a ball on an inclined plane, split along and into the plane", "".join(body))
+
+
+def pull_with_height():
+    """g(h) = g_R (R/(R + h))² against the height h up to 2000 km, beside the lower bound
+    g_R (1 - 2h/R) of equation pull-bound."""
+    g, big_r = G_R.value, MEAN_RADIUS
+    f = Frame(64, 30, 420, 220, (0, 2000), (5, 10.5))
+    body = [f.axes(ticks(0, 2000, 500), ticks(5, 10, 1), "height above the mean radius, km", "pull, m/s²")]
+    body.append(line(f, [(h, g * (big_r / (big_r + h * 1000)) ** 2) for h in range(0, 2001, 20)], "truth", 2.0))
+    body.append(line(f, [(0, g), (2000, g * (1 - 2 * 2e6 / big_r))], "ink-3", 1.4, "5 4"))
+    body.append(line(f, [(0, g), (2000, g)], "ink-3", 1.0, "2 3"))
+    body.append(key(86, 196, [("truth", "g_R (R/(R + h))²"), ("ink-3", "g_R (1 − 2h/R)", "dash"),
+                              ("ink-3", "g_R, a uniform field", "dotted")], size=10))  # fmt: skip
+    return svg(510, 290, "The pull against height, with the bound of a uniform field", "".join(body))
+
+
+def kater_example():
+    """Kater's seconds pendulum reduced: (L in inches, L in metres, g = π² L in m/s², sigma of g)."""
+    g, s = kater_pull()
+    inches = 39.13860
+    return inches, inches * 0.0254, g.value, s.value
+
+
+def quadratic_roots(p=None, q=20.0, r=-1e-6):
+    """The stable roots k/p and r/k of p t² + q t + r = 0 as floats, by equation stable-roots;
+    by default the ball thrown up at 20 m/s under g_R and the level 1 μm above the hand."""
+    p = -0.5 * G_R.value if p is None else p
+    kk = -0.5 * (q + math.copysign(math.sqrt(q * q - 4 * p * r), q))
+    return kk / p, r / kk
+
+
+def roots():
+    """The height of the ball thrown up at 20 m/s against time, the level 1 μm above the hand,
+    and the two moments it is there."""
+    g = G_R.value
+    t1, t2 = sorted(quadratic_roots())
+    f = Frame(64, 30, 420, 220, (0, 4.4), (-3, 22))
+    body = [f.axes(ticks(0, 4, 1), ticks(0, 20, 5), "time, s", "height above the hand, m")]
+    body.append(line(f, [(t / 100, 20 * t / 100 - 0.5 * g * (t / 100) ** 2) for t in range(0, 431)], "truth", 2.0))
+    body.append(line(f, [(0, 0), (4.4, 0)], "ink-3", 1.0, "4 3"))
+    body.append(dots(f, [(t1, 0), (t2, 0)], "refuse", 4))
+    body.append(text(f.x(0) + 10, f.y(0) + 16, f"t₁ = {t1:.4g} s", "start", "refuse", 11))
+    body.append(text(f.x(t2) - 8, f.y(0) + 16, f"t₂ = {number(t2, 5)} s", "end", "refuse", 11))
+    body.append(text(f.x(2.04), f.y(20.4) - 8, "x = 20 t − ½ g t²", "middle", "truth", 11))
+    return svg(510, 290, "The ball thrown up and the two moments it is 1 micrometre above the hand", "".join(body))
+
+
+def euler_hand(dt=0.25, steps=3, height=20.0):
+    """Forward Euler by hand for the drop: (k, t, x, v, the calculator's x, x less Euler's x)."""
+    g = G_R.value
+    x, v, rows = height, 0.0, [(0, 0.0, height, 0.0, height, 0.0)]
+    for k in range(1, steps + 1):
+        x, v = x + v * dt, v - g * dt
+        t = k * dt
+        exact = height - 0.5 * g * t * t
+        rows.append((k, t, x, v, exact, x - exact))
+    return rows
+
+
+def richardson_car():
+    """The car's place at 10 s by Euler at 0.1 s and 0.05 s, and Richardson's 2 x(dt/2) - x(dt)."""
+    errors = {dt: e for dt, e, _ in car_errors()}
+    a, b = 100 + errors[0.1], 100 + errors[0.05]
+    return a, b, 2 * b - a
+
+
+def _euler_float(a, t, dt, v0=0.0):
+    """Forward Euler's place at t from rest at 0 under a constant a, in plain binary64."""
+    x, v = 0.0, v0
+    for _ in range(round(t / dt)):
+        x, v = x + v * dt, v + a * dt
+    return x
+
+
+def answers():
+    """Every numerical answer of Chapter 2's problems, worked as the book is built."""
+    g, big_r = G_R.value, MEAN_RADIUS
+    _, a_plane, _, _ = plane_numbers()
+    beat = model_test("beat")
+    tower = 300.0
+    land = max(quadratic_roots(-0.5 * g, 15.0, 1.5))
+    x01, x005 = _euler_float(g, 2.0, 0.1), _euler_float(g, 2.0, 0.05)
+    return {
+        "fifth_second": 9 * 0.5 * g,
+        "first_ten": 0.5 * g * 100,
+        "plane_a": a_plane,
+        "plane_time": math.sqrt(2 * 2100 * 0.94e-3 / a_plane),
+        "groove_w_r": groove_factor(1.0),
+        "beat_sigma1": beat["sigma"][0],
+        "beat_sigma8": beat["sigma"][7],
+        "beat_zu_min": beat["zu_min"],
+        "tower_g": g * (big_r / (big_r + tower)) ** 2,
+        "tower_drop": g - g * (big_r / (big_r + tower)) ** 2,
+        "tower_bound": 2 * g * tower / big_r,
+        "pendulum_L": 9.80665 / math.pi**2,
+        "pendulum_dg": math.pi**2 * 0.001,
+        "land": land,
+        "euler_x3": _euler_float(2.0, 3.0, 1.0),
+        "euler_lag3": 0.5 * 2.0 * 3.0 * 1.0,
+        "rich_01": x01,
+        "rich_005": x005,
+        "rich_est": 2 * x005 - x01,
+        "exact_2s": 0.5 * g * 4,
+        "backward_car": 100 + 10 * 0.1,
+        "tstar_01": t_star(0.1),
+        "notice_01": math.ceil(t_star(0.1) / 0.1 - 1e-9) * 0.1,
+    }

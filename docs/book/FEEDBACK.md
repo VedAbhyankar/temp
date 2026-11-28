@@ -309,6 +309,29 @@ not taken to hold the truth), S1 and S2 (the folio carries every section; each o
 Partly met: H2 (the folio's apparatus is Drake's inference, told as his, beside the apparatus of 1638 drawn; the
 folio's own apparatus is unknown), H5 (Oresme's figure and date rest on MacTutor; Clagett's edition is unread).
 
-Left for the second half: 2.8 to 2.14 (the odd numbers and their converse, the folio judged under stated models, the
-rolling ball's factor and what it assumes, the pull at the ground, the closed form, forward Euler, halving the step)
-and the problems.
+The second sprint (2026-11-28) wrote 2.8 to 2.14 and the problems. Met there: N1 (six more numbered examples, each
+with its figure or table: the folio's units against the odd numbers, the folio judged under three models, Kater's g,
+the ball thrown up, three Euler steps by hand, the car at seven steps with Richardson's extrapolation; "you" where the
+reader would take the odd numbers for a second law, or trust an exact formula done in floats), N2 (new figures: the
+odd numbers as L-shaped strips, the residuals under three models, the pull on the plane split along and into it, the
+pull against height with its bounds, the two roots of the ball thrown up), M1 and V8 (n² − (n − 1)² = 2n − 1 and the
+sum of the odd numbers proved, with the figure; the converse shown to hold at the marks only and the law at every
+time from every unit by nested ranges; v² = v₀² + 2a(x − x₀) derived; weighted least squares for one constant and for
+a line derived by completing the square; the variance of a weighted sum of independent errors in a footnote; the
+quadratic formula by completing the square and the product of its roots; Euler's lag from the sum of 0 to n − 1;
+Richardson's extrapolation derived, with its limit), the Chapter 1 review's lesson on 2.9 (each σ said how it is
+formed, what it assumes and what it can test; the σ from the scatter said to test nothing of the law it was read
+about; verdicts reported with the reading of the first distance; agreement under the narrowest σ and disagreement
+under the widest each said to survive the change of model), D1 and D2 (the tenth of a pulse-beat carried to distance
+with its assumption stated; Kater's scale error carried beside the scatter it exceeds), S7 (the rolling fractions
+deferred by name to Chapters 12 and 10, nothing resting on their values; the pendulum's period and Huygens's theorem
+to Chapter 13), S9 (thirteen graded problems, one to three stars, every numerical answer read by `{{eval}}` from
+`ch02.answers`), S5 (the chapter ends on the line and hands Chapter 3 the ball thrown at an angle).
+
+Changed from the earlier text: the power of the time fitted in logarithms is gone, since the book defines no
+logarithm before it; the sharp test is the drift of d/n², linear in the readings. Settle's rebuilding is stated without
+its result, the paper being unread. The "tenth of a pulse-beat" moved from 2.10 to 2.9, where it forms a model.
+
+Partly met: H2 (the reversible pendulum told by its principle; Kater's apparatus not drawn), F3 (the new figures
+checked at the column's width only), the two ways of measuring g (the modern falling-corner-cube gravimeter is left
+out for want of a source read).
