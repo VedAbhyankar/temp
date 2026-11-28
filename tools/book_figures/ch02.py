@@ -593,7 +593,7 @@ def slopes_of_squares():
             left.axes(ticks(-2, 2, 1), ticks(-1, 4, 1), "t", "y")]  # fmt: skip
     marks = [line(left, [(s / 50, (s / 50) ** 2) for s in range(-105, 106)], "ink", 2.0)]
     for c in SQUARE_PLACES:
-        marks.append(line(left, [(c - 0.9, c * c - 0.9 * 2 * c), (c + 0.9, c * c + 0.9 * 2 * c)], "range", 1.3))
+        marks.append(line(left, [(c - 0.45, c * c - 0.45 * 2 * c), (c + 0.45, c * c + 0.45 * 2 * c)], "range", 1.3))  # short, so no two cross
         marks.append(dots(left, [(c, c * c)], "range", 3.0))
     body.append(clipped(left, "ch02-squares-left", "".join(marks)))
     right = Frame(380, 46, 230, 220, (-2.1, 2.1), (-4.4, 4.4))
