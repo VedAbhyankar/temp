@@ -212,9 +212,9 @@ def euler_steps():
     t8, x8, r8, c8 = rows[8]
     body.append(text(frame.x(t8) + 8, frame.y(x8) - 6, f"{number(x8, 4)} ± {number(r8, 4)} m", "start", "range", 10))
     body.append(text(frame.x(t8) - 8, frame.y(c8) + 14, f"{number(c8, 3)} m", "end", "truth", 10))
-    body.append(key(300, 48, [("truth", f"the calculator, 20 − {number(G_R.value / 2, 4)} t² m"),
+    body.append(key(262, 48, [("truth", f"the calculator, 20 − {number(G_R.value / 2, 4)} t² m"),
                               ("range", "Euler, dt = 0.25 s, ± its declared error", "dot")]))  # fmt: skip
-    return svg(510, 306, "A dropped ball stepped by forward Euler beside the calculator", "".join(body))
+    return svg(580, 306, "A dropped ball stepped by forward Euler beside the calculator", "".join(body))
 
 
 # --- first order ---------------------------------------------------------------------------------
@@ -282,7 +282,7 @@ def landing_windows():
     """For each step size, the moment the landing is noticed and the window proven for it,
     beside the calculator's 2.0203 s and the late bound t* = (dt + √(dt² + 8h/g))/2."""
     rows = landing_rows()
-    frame = Frame(90, 26, 400, 220, (1.95, 2.55), (-0.5, len(rows) - 0.5))
+    frame = Frame(100, 26, 400, 220, (1.95, 2.55), (-0.5, len(rows) - 0.5))
     body = [frame.axes(ticks(2.0, 2.5, 0.1, digits=1), [], "time, s", "")]
     exact = rows[0][4]
     body.append(segment(frame.x(exact), frame.top, frame.x(exact), frame.top + frame.height, "truth", 1.6))
@@ -294,9 +294,9 @@ def landing_windows():
         body.append(segment(frame.x(star), frame.y(y - 0.32), frame.x(star), frame.y(y + 0.32), "refuse", 1.6))
         body.append(text(frame.left - 8, frame.y(y) + 4, f"dt = {dt:g} s", "end", "ink-2", 10))
     body.append(text(frame.x(exact) + 5, frame.top + 12, f"{number(exact, 5)} s", "start", "truth", 10))
-    body.append(key(330, 150, [("range", "noticed", "dot"), ("range", "proven window", "band"),
+    body.append(key(340, 150, [("range", "noticed", "dot"), ("range", "proven window", "band"),
                                ("refuse", "t*, the end of Euler's fall")]))  # fmt: skip
-    return svg(510, 290, "The dropped ball's landing window at six step sizes", "".join(body))
+    return svg(600, 290, "The dropped ball's landing window at six step sizes", "".join(body))
 
 
 # --- the numbers the chapter's text quotes ------------------------------------------------------
@@ -741,7 +741,7 @@ def mean_speed():
     body.append(text(frame.x(1), frame.y(m / 2), f"area {number(dist.value, 4)} m", "middle", "range", 11))
     body.append(text(frame.x(1.62), frame.y(m) - 14, "cut off", "middle", "refuse", 10))
     body.append(text(frame.x(0.38), frame.y(m) + 30, "filled in", "middle", "refuse", 10))
-    return svg(560, 312, "Oresme's mean speed: the trapezium and the rectangle of equal area", "".join(body))
+    return svg(560, 324, "Oresme's mean speed: the trapezium and the rectangle of equal area", "".join(body))
 
 
 # --- the second half: the odd numbers, the folio judged, the plane, the pull, the steps -----------
@@ -791,7 +791,7 @@ def odd_squares():
         words = "1 = 1²" if n == 1 else f"1 + … + {2 * n - 1} = {n * n} = {n}²"
         body.append(text(x0 + 5 * cell + 16, y0 - (n - 0.5) * cell + 4, words, "start", "ink-2", 11))
     body.append(text(x0, y0 + 22, "each strip of 2n − 1 cells wraps the square of side n − 1", "start", "ink-2", 11))
-    return svg(440, 272, "The odd numbers as L-shaped strips building the squares", "".join(body))
+    return svg(464, 272, "The odd numbers as L-shaped strips building the squares", "".join(body))
 
 
 def model_sigmas(model, first="33"):
@@ -1007,6 +1007,211 @@ def _euler_float(a, t, dt, v0=0.0):
     for _ in range(round(t / dt)):
         x, v = x + v * dt, v + a * dt
     return x
+
+
+# --- the figures of Example 2.6, equation (2.x) speed-place, the rival rule and Kater's pendulum -----------
+
+INK_VAR = {"range": "var(--range, #1d5fc8)", "truth": "var(--truth, #c2185b)", "ink-3": "var(--ink-3, #888)",
+           "refuse": "var(--refuse, #b06d00)"}
+
+
+def _polygon(frame, points, ink, opacity, stroke=None):
+    """A filled polygon through data points, the edge in `stroke` (an ink) if given."""
+    drawn = " ".join(f"{frame.x(a):.1f},{frame.y(b):.1f}" for a, b in points)
+    edge = f"stroke:{INK_VAR[stroke]};stroke-width:0.8" if stroke else "stroke:none"
+    return f'<polygon points="{drawn}" style="fill:{INK_VAR[ink]};fill-opacity:{opacity};{edge}"/>'
+
+
+def speedometer_numbers():
+    """The example's numbers: the bounds on the distance in 5 s from a speed within [9, 11] m/s,
+    (t, lowest speed, highest speed, lowest distance, highest distance), and one car whose speed
+    10 + sin(1.5 t) m/s stays inside: its distance 10 t + (1 - cos 1.5 t)/1.5 at 5 s, the integral
+    of its speed."""
+    t, lo, hi = 5.0, 9.0, 11.0
+    return t, lo, hi, lo * t, hi * t, 10 * t + (1 - math.cos(1.5 * t)) / 1.5
+
+
+def speedometer():
+    """Position against time: the lines 9 t and 11 t from the origin, the car's curve between them
+    (a speed 10 + sin 1.5 t, always within [9, 11] m/s), and the range [45, 55] m at 5 s."""
+    t5, lo, hi, x_lo, x_hi, x_car = speedometer_numbers()
+    frame = Frame(64, 46, 320, 240, (0, 5.4), (0, 62))
+    body = [title(64, 20, "distance against time"),
+            frame.axes(ticks(0, 5, 1), ticks(0, 60, 10), "time, s", "")]  # fmt: skip
+    body.append(text(frame.x(0) - 6, frame.top - 10, "distance, m", "start", None, 11))
+    body.append(_polygon(frame, [(0, 0), (t5, x_lo), (t5, x_hi)], "range", 0.14))
+    body.append(line(frame, [(0, 0), (t5, x_hi)], "range", 1.6))
+    body.append(line(frame, [(0, 0), (t5, x_lo)], "range", 1.6, "6 3"))
+    curve = [(s / 20, 10 * s / 20 + (1 - math.cos(1.5 * s / 20)) / 1.5) for s in range(0, 101)]
+    body.append(line(frame, curve, "truth", 2.0))
+    body.append(bar(frame, t5 + 0.22, x_lo, x_hi, "range", 1.8, 4))
+    body.append(dots(frame, [(t5, x_car)], "truth", 3.6))
+    right = frame.x(t5 + 0.22) + 10  # the range's ends beside its bar
+    body.append(text(right, frame.y(x_hi) + 4, f"{x_hi:g} m", "start", "range", 11))
+    body.append(text(right, frame.y(x_lo) + 4, f"{x_lo:g} m", "start", "range", 11))
+    body.append(key(78, 66, [("range", f"fastest: {hi:g} m/s throughout"),
+                             ("range", f"slowest: {lo:g} m/s throughout", "dash"),
+                             ("truth", f"one car, {lo:g} to {hi:g} m/s")], size=10))  # fmt: skip
+    return svg(480, 330, "A distance known within a range from a speed known within a range", "".join(body))
+
+
+def speed_place_numbers(v0="5", t="2", steps=4):
+    """Equation speed-place on a body thrown down at v0 under g_R: the points (t, v, x - x0,
+    v^2) at equal steps up to t from the engine's closed form, and the line's slope 2 a (from
+    the points' ends) and intercept v0^2."""
+    zero_x, speed0, a = 0.0 * METRE, decimal(v0, METRE_PER_SECOND), G_R
+    rows = []
+    for k in range(steps + 1):
+        tk = decimal(str(float(t) * k / steps), SECOND)
+        v = closed_form.velocity_at(speed0, a, tk).value
+        x = closed_form.position_at(zero_x, speed0, a, tk).value
+        rows.append((float(t) * k / steps, v, x, v * v))
+    slope = (rows[-1][3] - rows[0][3]) / (rows[-1][2] - rows[0][2])
+    return rows, slope, float(v0) ** 2, a.value
+
+
+def speed_place():
+    """Left: the speed against the time with the distance as the area under it. Right: the square of
+    the speed against the distance gone, a straight line of slope 2 a and height v0^2 at the start."""
+    rows, slope, intercept, a = speed_place_numbers()
+    t_end, v_end, x_end, w_end = rows[-1]
+    v0 = rows[0][1]
+    left = Frame(56, 46, 210, 210, (0, 2.1), (0, 28))
+    body = [title(56, 20, "speed against time"),
+            left.axes(ticks(0, 2, 0.5, digits=1), ticks(0, 25, 5), "time, s", "")]  # fmt: skip
+    body.append(text(left.x(0) - 6, left.top - 10, "speed, m/s", "start", None, 11))
+    body.append(_polygon(left, [(0, 0), (0, v0), (t_end, v_end), (t_end, 0)], "range", 0.16, "range"))
+    body.append(line(left, [(0, v0), (2.1, v0 + a * 2.1)], "truth", 1.8))
+    body.append(dots(left, [(t, v) for t, v, _, _ in rows], "truth", 3.2))
+    body.append(text(left.x(1.05), left.y(0) - 16, f"area = x − x₀ = {number(x_end, 4)} m", "middle", "ink", 10))
+    body.append(segment(left.x(0) + 3, left.y(15) + 4, left.x(0), left.y(v0), "ink-3", 0.8))
+    body.append(text(left.x(0) + 8, left.y(15) + 4, f"v₀ = {v0:g} m/s", "start", "truth", 10))
+    body.append(text(left.x(t_end) - 6, left.y(v_end) - 10, f"v = {number(v_end, 4)} m/s", "end", "truth", 10))
+    right = Frame(360, 46, 230, 210, (0, 32), (0, 680))
+    body.append(title(360, 20, "speed squared against distance"))
+    body.append(right.axes(ticks(0, 30, 10), ticks(0, 600, 200), "distance gone x − x₀, m", ""))
+    body.append(text(right.x(0) - 6, right.top - 10, "v², m²/s²", "start", None, 11))
+    body.append(line(right, [(0, intercept), (32, intercept + slope * 32)], "truth", 1.8))
+    body.append(dots(right, [(x, w) for _, _, x, w in rows], "truth", 3.2))
+    body.append(segment(right.x(0) + 3, right.y(330) + 4, right.x(0), right.y(intercept), "ink-3", 0.8))
+    body.append(text(right.x(0) + 8, right.y(330) + 4, f"v₀² = {intercept:g} m²/s²", "start", "truth", 10))
+    body.append(text(right.x(x_end * 0.5) + 12, right.y(intercept + slope * x_end * 0.5) + 22,
+                     f"slope 2a = {number(slope, 4)} m/s²", "start", "truth", 10))  # fmt: skip
+    return svg(640, 316, "Speed against time with the area, beside speed squared against distance", "".join(body))
+
+
+def rival_numbers(first="33"):
+    """The folio's average speeds against its distances, and the two rules fitted to them: for
+    each unit n, (n, mean of the two distances, the distance gone in the unit = its average speed in
+    punti per unit); the law of squares' k; and the rival rule's slope s, the least squares line
+    through the origin v = s x, s = sum(v x) / sum(x^2)."""
+    d = [0.0] + [float(v) for v in readings_107v(first)]
+    rows = [(n, (d[n - 1] + d[n]) / 2, d[n] - d[n - 1]) for n in range(1, 9)]
+    s = sum(x * v for _, x, v in rows) / sum(x * x for _, x, _ in rows)
+    return rows, fit_107v(first), s, d
+
+
+def rival_rule():
+    """Left: distance against time on the folio's data; the law of squares, the rival rule's one
+    solution from x = 0 (x = 0 at every time) and its solution from the first reading, the growth rate
+    fitted so that it ends on the last. Right: the same data as average speed against the mean of the
+    two distances, the law's curve and the rival's line through the origin."""
+    rows, k, s, d = rival_numbers()
+    left = Frame(56, 46, 250, 210, (0, 8.5), (0, 2300))
+    body = [title(56, 20, "distance against time, punti"),
+            left.axes(ticks(0, 8, 1), ticks(0, 2000, 500), "time, Galileo's units", "")]  # fmt: skip
+    body.append(text(left.x(0) - 6, left.top - 10, "distance", "start", None, 11))
+    body.append(line(left, [(t / 10, k * (t / 10) ** 2) for t in range(0, 86)], "truth", 1.8))
+    kappa = math.log(d[8] / d[1]) / 7
+    grow = line(left, [(t / 10, d[1] * math.exp(kappa * (t / 10 - 1))) for t in range(0, 86)], "ink-3", 1.4, "5 4")
+    body.append(clipped(left, "ch02-rival-left", grow))
+    body.append(segment(left.x(0), left.y(0), left.x(8.5), left.y(0), "refuse", 3.0))
+    body.append(dots(left, [(n, d[n]) for n in range(1, 9)], "range", 3.6))
+    body.append(key(70, 62, [("truth", "law of squares, k n²"),
+                             ("refuse", "rival from x = 0: x = 0"),
+                             ("ink-3", "rival from first reading", "dash"),
+                             ("range", "folio 107v", "dot")], size=10))  # fmt: skip
+    right = Frame(390, 46, 230, 210, (0, 2200), (0, 560))
+    body.append(title(390, 20, "average speed against distance"))
+    body.append(right.axes(ticks(0, 2000, 500), ticks(0, 500, 100), "mean of the two distances, punti", ""))
+    body.append(text(right.x(0) - 6, right.top - 10, "speed, punti per unit", "start", None, 11))
+    curve = [(k * (n * n - n + 0.5), k * (2 * n - 1)) for n in [0.5 + i / 20 for i in range(0, 151)]]
+    marks = [line(right, curve, "truth", 1.8), line(right, [(0, 0), (2200, s * 2200)], "ink-3", 1.4, "5 4")]
+    body.append(clipped(right, "ch02-rival-right", "".join(marks)))
+    body.append(dots(right, [(x, v) for _, x, v in rows], "range", 3.6))
+    body.append(key(right.x(700), right.y(130), [("truth", "law: speed ∝ √distance"),
+                                                 ("ink-3", f"rival: {s:.3f} × distance", "dash")], size=10))  # fmt: skip
+    return svg(660, 316, "The rival rule against the law of squares on the folio's data", "".join(body))
+
+
+def kater_runs():
+    """Kater's twelve experiments' lengths of the seconds pendulum in vacuo, inches, their mean and its
+    standard uncertainty, and his three reductions to the level of the sea on the three scales (Shuckburgh's,
+    Bird's, Roy's), in inches: (runs, mean, sigma of the mean, scales)."""
+    from simulation.datasets.seconds_pendulum import KATER, READINGS
+
+    runs = [(label, float(text_)) for label, text_ in READINGS]
+    mean = sum(v for _, v in runs) / len(runs)
+    shuck = KATER["Kater's seconds pendulum, London, Shuckburgh's scale"]
+    scales = []
+    for name, short in (("Shuckburgh's scale", "Shuckburgh"), ("Bird's Parliamentary standard", "Bird"),
+                        ("General Roy's scale", "Roy")):  # fmt: skip
+        record = KATER[f"Kater's seconds pendulum, London, {name}"]
+        scales.append((short, record.value.value / 0.0254))
+    return runs, mean, shuck.sigma.value / 0.0254, scales
+
+
+def kater_pendulum():
+    """Left: Kater's reversible pendulum, a bar with two knife edges facing each other a distance L
+    apart, a heavy end, and a weight that slides. Right: his twelve measured lengths, their mean, and
+    the three scales' values for the reduced length."""
+    from book_figures.ch0_marks import arrow
+
+    runs, mean, sigma, scales = kater_runs()
+    cx, top, bottom = 150, 50, 280  # the bar's axis and ends, pixels
+    body = [title(30, 20, "the bar (no scale)")]
+    body.append(f'<rect x="{cx - 8}" y="{top}" width="16" height="{bottom - top}" style="fill:var(--ink-3, #888);'
+                'fill-opacity:0.12;stroke:var(--ink, #111);stroke-width:1.2"/>')  # fmt: skip
+    k1, k2 = top + 40, bottom - 36  # the knife edges' places on the bar
+    for y, away in ((k1, -1), (k2, 1)):  # the blades, end-on, the edges pointing at each other
+        body.append(f'<polygon points="{cx - 26},{y + away * 12} {cx - 8},{y + away * 12} {cx - 17},{y}" '
+                    f'style="fill:var(--ink, #111)"/>')
+    body.append(f'<rect x="{cx - 14}" y="{bottom - 22}" width="28" height="22" style="fill:var(--ink-2, #444);'
+                'fill-opacity:0.5;stroke:var(--ink, #111)"/>')  # fmt: skip
+    wy = top + 98  # the sliding weight
+    body.append(f'<rect x="{cx - 14}" y="{wy}" width="28" height="14" style="fill:var(--range, #1d5fc8);'
+                'fill-opacity:0.35;stroke:var(--range, #1d5fc8)"/>')  # fmt: skip
+    body.append(arrow(cx + 24, wy + 7 - 10, 0, -22, "range", 1.2, 5))
+    body.append(arrow(cx + 24, wy + 7 + 10, 0, 22, "range", 1.2, 5))
+    body.append(text(cx + 32, wy + 11, "weight, moved", "start", "range", 10))
+    body.append(text(cx + 32, wy + 24, "until T₁ = T₂", "start", "range", 10))
+    mid = (k1 + k2) / 2
+    body.append(arrow(cx - 60, mid, 0, (k2 - k1) / 2 - 2, "ink-2", 1.2, 6))
+    body.append(arrow(cx - 60, mid, 0, -(k2 - k1) / 2 + 2, "ink-2", 1.2, 6))
+    body.append(segment(cx - 17, k1, cx - 64, k1, "ink-3", 0.8, "2 3"))
+    body.append(segment(cx - 17, k2, cx - 64, k2, "ink-3", 0.8, "2 3"))
+    body.append(text(cx - 66, mid + 4, "L", "end", "ink", 13))
+    body.append(text(cx - 30, k1 - 16, "edge 1: period T₁", "end", "ink-2", 10))
+    body.append(text(cx - 30, k2 + 22, "edge 2: period T₂", "end", "ink-2", 10))
+    body.append(text(cx + 22, bottom - 8, "heavy end", "start", "ink-2", 10))
+    # the measured lengths: twelve runs, the mean and its sigma, the three scales
+    unit = 1e-5  # inches
+    base = 39.138
+    right = Frame(330, 50, 260, 230, (0.4, 12.6), (-100, 70))
+    body.append(title(330, 20, "the length of the seconds pendulum"))
+    body.append(right.axes([(i, lab) for i, (lab, _) in enumerate(runs, 1)], ticks(-100, 60, 20), "experiment", ""))
+    body.append(text(right.x(0.4) - 6, right.top - 10, "(length − 39.138 in) / 10⁻⁵ in", "start", None, 10))
+    u_mean, u_sig = (mean - base) / unit, sigma / unit
+    body.append(_polygon(right, [(0.4, u_mean - u_sig), (12.6, u_mean - u_sig), (12.6, u_mean + u_sig),
+                                 (0.4, u_mean + u_sig)], "range", 0.22))  # fmt: skip
+    body.append(line(right, [(0.4, u_mean), (12.6, u_mean)], "range", 1.2))
+    body.append(dots(right, [(i, (v - base) / unit) for i, (_, v) in enumerate(runs, 1)], "range", 3.4))
+    body.append(text(right.x(12.6) - 4, right.y(u_mean) + 30, f"mean {mean:.5f} in", "end", "range", 10))
+    wanted = [right.y((v - base) / unit) + 4 for _, v in scales]
+    for (name, v), yy in zip(scales, _spread(wanted, 13, low=right.top)):
+        body.append(segment(right.x(12.6), right.y((v - base) / unit), right.x(12.6) + 14, yy - 3, "truth", 0.9))
+        body.append(text(right.x(12.6) + 18, yy, f"{name} {v:.5f}", "start", "truth", 10))
+    return svg(760, 336, "Kater's reversible pendulum and the lengths he measured with it", "".join(body))
 
 
 def answers():

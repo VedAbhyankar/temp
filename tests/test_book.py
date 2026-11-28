@@ -1148,3 +1148,19 @@ def test_a_mark_naming_nothing_in_the_apparatus_stops_the_build(build):
     assert schemas.date_text({"year": 1985, "month": 3, "day": 21, "circa": True}) == (
         "c. March 21, 1985"
     )
+
+
+CH02_DRAWINGS = (
+    "plane_apparatus folio_chords zeno_race secants slopes_of_squares chord_bisection rectangles mean_speed "
+    "odd_numbers odd_squares folio_107v folio_models plane_forces pull_with_height roots euler_steps "
+    "first_order landing_windows speedometer speed_place rival_rule kater_pendulum"
+).split()
+
+
+@pytest.mark.parametrize("name", CH02_DRAWINGS)
+def test_the_words_in_a_chapter_2_drawing_stand_clear_of_each_other_and_inside_its_frame(name):
+    load("build_book")  # puts tools/ on the path
+    from book_figures import ch02
+    from book_figures._labelcheck import problems
+
+    assert problems(getattr(ch02, name)()) == []

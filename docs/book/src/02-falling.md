@@ -44,7 +44,7 @@ Galileo published an account of such trials in 1638, in the Third Day of his *Tw
 
 ::: figure apparatus
 {{svg:ch02.plane_apparatus}}
-Galileo's inclined plane and water clock, drawn to the dimensions of the Third Day. The board is 12 cubits long; its upper end is raised one cubit (solid) or two (dashed), so that the plane rises at about 4.8° or 9.6°. The dimension lines give the board's length and the two heights; the inset gives the board's section, half a cubit wide and three finger-breadths thick, with the channel a little more than a finger wide cut along its edge. At the upper end a vessel of water drains through a thin pipe into a cup on a balance while the ball rolls, and the weight of water collected is the time.
+Galileo's inclined plane and water clock, drawn to the dimensions of the Third Day. The board is 12 cubits long; its upper end is raised one cubit (solid) or two (dashed), so that the plane rises at about 4.8° or 9.6°. The dimension line below the floor gives the board's length and the two uprights the heights, with the bronze ball resting on the solid board; the inset gives the board's section, half a cubit wide and three finger-breadths thick, with the channel a little more than a finger wide cut along its edge. At the upper end a vessel of water drains through a thin pipe into a cup on a balance while the ball rolls, and the weight of water collected is the time.
 :::
 
 Two features make the table a test of a law and more than a list. The times are counted in equal units, so whatever the unit was, the time of the n-th entry is n units. And a comparison of distances with squares is a comparison of ratios: the distance at time n divided by the distance at time 1, set beside n² = n²/1². Neither the length of a punto nor the length of the beat enters a ratio of two distances or of two times. The question the folio puts is whether these ratios are the squares of the times, and how well eight numbers written four centuries ago, with no stated error, can say.
@@ -91,7 +91,7 @@ A picture makes the definition geometric. Draw a graph with the time on the hori
 
 ::: figure chords
 {{svg:ch02.folio_chords}}
-On a position-time graph the average speed over a stretch is the slope of the chord across it. The dots are folio 107v's eight distances, the first read as 33, against the time in Galileo's units, with the start at the hollow circle; the solid broken line joins them, one chord for each unit of time, and the number beside each chord is its slope, the distance covered in that unit, in punti per unit. The chords steepen from 33 to 484. The dashed chord spans all eight units; its slope, 263 punti per unit, is the average over the whole run.
+On a position-time graph the average speed over a stretch is the slope of the chord across it. The dots are folio 107v's eight distances, the first read as 33, against the time in Galileo's units, with the start at the hollow circle; the solid broken line joins them, one chord for each unit of time, and the number beside each chord is its slope, the distance covered in that unit, in punti per unit. The chords steepen from 33 to 484. The dashed chord spans all eight units; its slope, 263 punti per unit, written along it, is the average over the whole run.
 :::
 
 ::: example folio-speeds The folio's average speeds, and how they grow
@@ -138,7 +138,7 @@ What this signifies is that "infinitely many stages" and "a finite time" are com
 
 ::: figure zeno
 {{svg:ch02.zeno_race}}
-Zeno's stages pack into a finite time. Left: the race on a position-time graph, Achilles's line rising at 10 m/s from the origin and the tortoise's at 1 m/s from 100 m; the dot where they cross is the meeting at 100/9 s. Right: the shaded box of the left panel magnified fifteen times; the hollow circles are the ends of the first three stages, at 10, 11 and 11.1 s, crowding toward the meeting, and every later stage ends between the third circle and the dot.
+Zeno's stages pack into a finite time. Left: the race on a position-time graph, Achilles's line rising at 10 m/s from the origin and the tortoise's at 1 m/s from 100 m; the dot where they cross is the meeting at 100/9 s. Right: the shaded box of the left panel, 1.5 s wide and 15 m tall, enlarged to fill its own frame; the hollow circles are the ends of the first three stages, at 10, 11 and 11.1 s, crowding toward the meeting, and every later stage ends between the third circle and the dot. The ends of stages 2 and 3 and the meeting lie too close to label beside their marks, so each is named on a leader line to its mark.
 :::
 
 The example uses a pattern that recurs in every passage from steps to a continuum, so it gets a name. A sequence of numbers $s_1, s_2, s_3, …$ has the *limit*{{index:limit}} L when for every positive number ε (epsilon), however small, there is a place N in the sequence beyond which every term lies within ε of L: |$s_n$ − L| < ε for every n ≥ N. One then writes $s_n$ → L, read "$s_n$ tends to L". Zeno's sums have the limit 100/9 s: given ε, take N with (100/9 s)/10ᴺ < ε. A sequence has at most one limit, since two limits L and L′ would both lie within ε of the far terms, and so within 2ε of each other for every ε, which forces L = L′. The nested ranges of the example are one way of finding a limit, and the definition says what is found.
@@ -273,9 +273,14 @@ From rest at the origin, x = ½ a t²: the distance grows as the square of the t
 ::: example speedometer A speed known within a range bounds the distance
 The task is to bound the distance a car covers in 5 s if its speed is known at every instant to lie between 9 and 11 m/s.
 
-The strategy is equation {{num:eq:mean-value}} with f the car's position, a = 0 and b = 5 s, m = 9 m/s and M = 11 m/s: the chord's slope, the distance over 5 s, lies between 9 and 11 m/s, so the distance lies in [45, 55] m. Both ends can be reached, by a car that holds 9 m/s throughout and by one that holds 11 m/s.
+The strategy is equation {{num:eq:mean-value}} with f the car's position, a = 0 and b = 5 s, m = 9 m/s and M = 11 m/s: the chord's slope, the distance over 5 s, lies between 9 and 11 m/s, so the distance lies in [45, 55] m ({{ref:fig:speedometer-range}}). Both ends can be reached, by a car that holds 9 m/s throughout and by one that holds 11 m/s.
 
 What this signifies is that the mean value inequality is the arithmetic of ranges ({{ref:sec:1/ranges}}) carried over to rates: a range for a rate, held over a stretch of time, gives a range for the change. A computation that follows a motion by steps, knowing the velocity in each step only by a range, bounds its positions in exactly this way ({{ref:sec:euler}}).
+:::
+
+::: figure speedometer-range
+{{svg:ch02.speedometer}}
+A speed known within [9, 11] m/s bounds the distance within [45, 55] m at 5 s. The distance is on the vertical axis, the time on the horizontal. The solid blue line is the distance of a car that holds 11 m/s throughout, 11 t, and the dashed blue line that of a car that holds 9 m/s, 9 t; the shaded wedge between them holds every motion whose speed stays within the range. The pink curve is one such car, whose speed is 10 + sin(1.5 t) m/s, and its dot is its distance at 5 s, {{eval:number(ch02.speedometer_numbers()[5], 4)}} m. The blue bar at 5 s is the range [45, 55] m, the two lines' distances there.
 :::
 
 ::: sim
@@ -384,7 +389,7 @@ since (n − 1)² = (n − 1)(n − 1) = n² − n − n + 1 = n² − 2n + 1, a
 
 ::: figure odd
 {{svg:ch02.odd_numbers}}
-The distances fallen in successive seconds are the areas of successive strips under the straight line of speed against time, and they stand as the odd numbers. The line is v = g t for the Earth's pull at its surface, g = {{eval:number(ch02.G_R.value, 6)}} m/s²; each shaded strip is labelled with the distance fallen in that second, with the odd multiple of ½ g it equals beneath.
+The distances fallen in successive seconds are the areas of successive strips under the straight line of speed against time, and they stand as the odd numbers. The line is v = g t for the Earth's pull at its surface, g = {{eval:number(ch02.G_R.value, 6)}} m/s²; each shaded strip is labelled with the distance fallen in that second, with the odd multiple of ½ g it equals beneath; the first strip is too low to hold the two lines, and its label stands above its top corner.
 :::
 
 You might take the odd numbers for a second law beside the squares. They are the same law, said by differences, and the passage runs back the other way as well. Suppose the distances in n successive units are δ, 3δ, 5δ, …, (2n − 1)δ for some length δ. The distance at the end of the n-th unit is their sum, δ (1 + 3 + … + (2n − 1)). Each term 2k − 1 is twice k less one, so the sum is twice the sum of 1 to n less n ones, and the sum of 1 to n is n(n + 1)/2 ({{ref:sec:1/measured}}):
@@ -428,13 +433,23 @@ so that
 
 v² = v₀² + 2a(x − x₀).  {#eq:speed-place}
 
-From rest the speed grows as the square root of the distance covered, the form in which Galileo states that the speeds acquired are as the square roots of the distances.
+From rest the speed grows as the square root of the distance covered, the form in which Galileo states that the speeds acquired are as the square roots of the distances ({{ref:fig:speed-place}}).
+
+::: figure speed-place
+{{svg:ch02.speed_place}}
+The same motion drawn against the time and against the place. Left: the speed of a body thrown down at 5 m/s under $g_R$, v = 5 m/s + $g_R$ t, the pink line with a dot every half second to 2 s; the shaded area under it, the distance gone, is {{eval:number(ch02.speed_place_numbers()[0][-1][2], 4)}} m. Right: the square of the speed against the distance gone, the same five instants as dots; they lie on one straight line, pink, which meets the vertical axis at v₀² = 25 m²/s² and has the slope 2a = {{eval:number(ch02.speed_place_numbers()[1], 4)}} m/s², as equation {{num:eq:speed-place}} says.
+:::
 
 Galileo{{index:Galilei, Galileo!inclined plane experiment}} also weighed the rival definition, a speed growing in proportion to the distance fallen, the natural guess before him and for a time his own.[@galileo1914twonew, 167] Simplicio states it: "a falling body acquires force [*vires*] in its descent, its velocity increasing in proportion to the space". Salviati answers that under this rule a body would cover eight feet and four feet in the same time, "possible only in the case of instantaneous [discontinuous] motion".[@galileo1914twonew, 167–168] The modern form of the argument is short. Speed in proportion to distance is the equation
 
 dx/dt = κ x,  {#eq:rival}
 
-and its only solution from x = 0 is x = 0 at every time, which the mean value inequality proves. A rule for the derivative of a square is needed first: y = x² has the derivative 2x dx/dt. Its quotient is [x(t + h)² − x(t)²]/h = [x(t + h) + x(t)] × [x(t + h) − x(t)]/h. The second factor tends to dx/dt; the first tends to 2x(t), since x(t + h) − x(t) is h times a quotient that stays near dx/dt, and so tends to zero; and a product of two factors that tend to limits A₀ and B₀ tends to A₀B₀, by the triangle inequality applied to AB − A₀B₀ = A(B − B₀) + B₀(A − A₀). Under the rival rule, then, y′ = 2κ x² = 2κ y ≥ 0, so by equation {{num:eq:mean-value}} with m = 0, y never falls. Take T with 2κT < 1. On [0, T], y ≤ y(T), so y′ = 2κ y ≤ 2κ y(T), and equation {{num:eq:mean-value}} gives y(T) − y(0) ≤ 2κ y(T) T, which with y(0) = 0 is y(T)(1 − 2κT) ≤ 0. Since y(T) ≥ 0 and 1 − 2κT > 0, y(T) = 0, and a quantity that never falls, from 0 at the start to 0 at T, is 0 throughout [0, T]. The same argument on [T, 2T], [2T, 3T] and onward gives x = 0 at every time. A body at rest under this rule never begins to fall. Galileo's equal increments in equal times have no such trap: equation {{num:eq:position}} starts at rest and moves at once.
+and its only solution from x = 0 is x = 0 at every time, which the mean value inequality proves. A rule for the derivative of a square is needed first: y = x² has the derivative 2x dx/dt. Its quotient is [x(t + h)² − x(t)²]/h = [x(t + h) + x(t)] × [x(t + h) − x(t)]/h. The second factor tends to dx/dt; the first tends to 2x(t), since x(t + h) − x(t) is h times a quotient that stays near dx/dt, and so tends to zero; and a product of two factors that tend to limits A₀ and B₀ tends to A₀B₀, by the triangle inequality applied to AB − A₀B₀ = A(B − B₀) + B₀(A − A₀). Under the rival rule, then, y′ = 2κ x² = 2κ y ≥ 0, so by equation {{num:eq:mean-value}} with m = 0, y never falls. Take T with 2κT < 1. On [0, T], y ≤ y(T), so y′ = 2κ y ≤ 2κ y(T), and equation {{num:eq:mean-value}} gives y(T) − y(0) ≤ 2κ y(T) T, which with y(0) = 0 is y(T)(1 − 2κT) ≤ 0. Since y(T) ≥ 0 and 1 − 2κT > 0, y(T) = 0, and a quantity that never falls, from 0 at the start to 0 at T, is 0 throughout [0, T]. The same argument on [T, 2T], [2T, 3T] and onward gives x = 0 at every time. A body at rest under this rule never begins to fall. Galileo's equal increments in equal times have no such trap: equation {{num:eq:position}} starts at rest and moves at once ({{ref:fig:rival}}).
+
+::: figure rival
+{{svg:ch02.rival_rule}}
+The rival rule against the law of squares on the folio's data. Left: distance against time; the blue dots are the eight distances of folio 107v, the pink curve the law of squares, k n² punti with k = {{eval:number(ch02.rival_numbers()[1], 4)}}, the thick amber line along the axis the only solution of the rival rule that starts at x = 0 (x = 0 at every time), and the dashed grey curve the rule's solution from the first reading, its growth rate fitted so that it ends on the last. Right: the same data as the average speed in each unit, the distance gone in it, against the mean of its two distances; the pink curve is the law's speed in the same coordinates, rising as the square root of the distance, and the dashed grey line is the rival's, speed proportional to distance, with the slope {{eval:number(ch02.rival_numbers()[2], 3)}} per unit of time fitted through the origin by least squares.
+:::
 
 ::: sim
 `ch02.odd_rows` in `tools/book_figures/ch02.py` gives the ranges of {{ref:ex:folio-odd}} in exact fractions from the record `ch02.FOLIO`; `ch02.odd_numbers` draws the strips under v = g t from `closed_form.position_at`, and `ch02.odd_squares` the strips of {{ref:fig:odd-squares}}.
@@ -550,7 +565,12 @@ The pull at a real place is measured, and there are two ways to do it. The first
 
 T = 2π √(L/g),  {#eq:pendulum-period}
 
-which {{ref:ch:13}} derives. The period can be found to great precision by counting many swings and dividing, and the error of the count is spread over all of them. A *seconds pendulum* beats once a second, so that its full period is 2 s, and for it g = 4π² L/T² = π² L. The difficulty moves to the length. A real pendulum is a bar or a bob of some size, and its L is the length of an ideal pendulum with all its mass at one point, which no ruler sees. Henry Kater's{{index:Kater, Henry}} reversible pendulum of 1817 removes it: a bar is hung in turn from two knife edges facing each other, and a weight is moved until the periods about the two are equal; then the distance between the edges is L, a theorem of Huygens that {{ref:ch:13}} proves. Kater swung his in a room in Portland Place, London, and found the length of the seconds pendulum, reduced to a vacuum and to the level of the sea, to be 39.13860 inches by Shuckburgh's scale, the mean of twelve sets of experiments.[@kater1818pendulum]
+which {{ref:ch:13}} derives. The period can be found to great precision by counting many swings and dividing, and the error of the count is spread over all of them. A *seconds pendulum* beats once a second, so that its full period is 2 s, and for it g = 4π² L/T² = π² L. The difficulty moves to the length. A real pendulum is a bar or a bob of some size, and its L is the length of an ideal pendulum with all its mass at one point, which no ruler sees. Henry Kater's{{index:Kater, Henry}} reversible pendulum of 1817 removes it: a bar is hung in turn from two knife edges facing each other ({{ref:fig:kater}}), and a weight is moved until the periods about the two are equal; then the distance between the edges is L, a theorem of Huygens that {{ref:ch:13}} proves. Kater swung his in a room in Portland Place, London, and found the length of the seconds pendulum, reduced to a vacuum and to the level of the sea, to be 39.13860 inches by Shuckburgh's scale, the mean of twelve sets of experiments.[@kater1818pendulum]
+
+::: figure kater
+{{svg:ch02.kater_pendulum}}
+Kater's reversible pendulum and the lengths he measured with it. Left, drawn without a scale: a bar with a knife edge near each end, the two edges facing each other a distance L apart, a heavy weight at the lower end and a weight, in blue, that slides along the bar; it is moved until the periods T₁ about edge 1 and T₂ about edge 2 are equal, and then L is the length of the seconds pendulum. Right: the twelve experiments A to M, each a blue dot, as the length in vacuo less 39.138 inches in units of 10⁻⁵ inch; the blue line is their mean, 39.13829 inches, and the pale band its standard uncertainty, {{eval:number(ch02.kater_runs()[2], 2)}} inches. The three pink marks are the mean reduced to the level of the sea, 39.13860 inches by Shuckburgh's scale, 39.13842 by Bird's and 39.13717 by Roy's; the three scales differ by far more than the runs scatter.
+:::
 
 ::: example kater-g The pull at London from Kater's pendulum
 The task is to find g at London from Kater's seconds pendulum, with its standard uncertainty, and to compare it with $g_R$.
