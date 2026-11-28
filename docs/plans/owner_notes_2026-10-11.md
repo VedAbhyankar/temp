@@ -636,5 +636,5 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      guides in `docs/guides/`) by a re-runnable script with its references rewritten, and a sitemap in
      `docs/README.md`; a README in every top-level directory and every package of the three engines; the language
      gets a reader's manual (`simulation/language/MANUAL.md`, every construct with an example program); the numpy
-     backend is held, and CLAUDE.md rule 1 says so; speed and the sandbox's finish, the films, and the lab pages
+     backend is held, and CLAUDE.md rule 1 records the hold; speed and the sandbox's finish, the films, and the lab pages
      keep their lanes.
