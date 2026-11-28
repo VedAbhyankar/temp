@@ -134,9 +134,9 @@ def folio_107v():
     k32 = fit_107v("32")
     rings = [(n, float(d) - k32 * n * n) for n, d in zip(TIMES, readings_107v("32"))]
     body.append(dots(right, rings, "refuse", 3.2, hollow=True))
-    body.append(key(412, 54, [("range", "first read 33, ± σ of the scatter", "dot"),
+    body.append(key(412, 54, [("range", "first read 33, ± σ", "dot"),
                               ("refuse", "first read 32", "dot")], size=10))  # fmt: skip
-    return svg(650, 290, "Galileo's distances on folio 107v against the law of squares", "".join(body))
+    return svg(650, 300, "Galileo's distances on folio 107v against the law of squares", "".join(body))
 
 
 # --- the odd numbers under the speed line -------------------------------------------------------
@@ -157,11 +157,20 @@ def odd_numbers():
                  f"{frame.x(n):.1f},{frame.y(v1):.1f} {frame.x(n - 1):.1f},{frame.y(v0):.1f}"  # fmt: skip
         body.append(f'<polygon points="{points}" style="fill:var(--range, #1d5fc8);'
                     f'fill-opacity:{0.08 + 0.05 * n:.2f};stroke:var(--range, #1d5fc8);stroke-width:0.8"/>')
-        body.append(text(frame.x(n - 0.5), frame.y(v1 / 4) + 4, f"{number(fallen.value, 4)} m", "middle", "ink", 11))
-        body.append(text(frame.x(n - 0.5), frame.y(v1 / 4) + 18, f"{2 * n - 1} × {number(G_R.value / 2, 4)}", "middle", "ink-2", 10))
+        # the two lines of the label stand on the axis when the speed line clears their top at the text's
+        # left end (a strip's height there is g (n - 1/2 - half the text) seconds); else above the strip's top corner
+        half = 0.64 * 11 * len(f"{number(fallen.value, 4)} m") / 2 / (frame.x(1) - frame.x(0))
+        inside = frame.y(0) - frame.y(v0 + (v1 - v0) * (0.5 - half)) > 36
+        lines = (f"{number(fallen.value, 4)} m", f"{2 * n - 1} × {number(G_R.value / 2, 4)}")
+        if inside:
+            body.append(text(frame.x(n - 0.5), frame.y(0) - 22, lines[0], "middle", "ink", 11))
+            body.append(text(frame.x(n - 0.5), frame.y(0) - 8, lines[1], "middle", "ink-2", 10))
+        else:
+            body.append(text(frame.x(n) - 4, frame.y(v1) - 22, lines[0], "end", "ink", 11))
+            body.append(text(frame.x(n) - 4, frame.y(v1) - 8, lines[1], "end", "ink-2", 10))
     body.append(line(frame, [(0, 0), (4.3, G_R.value * 4.3)], "truth", 2.0))
-    body.append(text(frame.x(3.0), frame.y(36), "v = g t", "end", "truth", 11))
-    return svg(500, 300, "Distances fallen in successive seconds, as areas under the speed line", "".join(body))
+    body.append(text(frame.x(4.3) + 6, frame.y(G_R.value * 4.3) + 4, "v = g t", "start", "truth", 11))
+    return svg(540, 300, "Distances fallen in successive seconds, as areas under the speed line", "".join(body))
 
 
 # --- forward Euler beside the calculator ----------------------------------------------------------
@@ -371,19 +380,21 @@ def plane_apparatus():
         x1, y1 = x0 + run * unit, y0 - rise * unit
         parts.append(segment(x0, y0, x1, y1, "ink", 3.0 if dash is None else 1.6, dash))
         parts.append(segment(x1, y1, x1, y0, "ink-3", 1.0, "2 3"))
-        parts.append(text(x1 + 6, (y0 + y1) / 2 + 4, f"{rise:g} cubit{'s' if rise > 1 else ''}", "start", "ink-2", 10))
+        # the label stands 10 px right of the upright, above the board's end for the higher rise, below it for the lower
+        parts.append(text(x1 + 10, y1 + (4 if rise > 1 else 16), f"{rise:g} cubit{'s' if rise > 1 else ''}", "start", "ink-2", 10))
     run = math.sqrt(length * length - 1.0)
     parts.append(segment(x0, y0, x0 + run * unit + 30, y0, "ink-3", 1.2))  # the floor
     # the ball near the top of the solid board
     s = 0.9
     bx, by = x0 + s * run * unit, y0 - s * unit - 6
     parts.append(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="5" style="fill:var(--ink-2);stroke:var(--ink)"/>')
-    parts.append(text(bx + 4, by + 22, "bronze ball", "middle", "ink-2", 10))
+    parts.append(text(bx, by - 12, "bronze ball", "middle", "ink-2", 10))
     # the length's dimension line, parallel to the solid board, offset below it
-    off = 18.0
+    off = 56.0  # clear of the floor under the whole board, so that no line crosses the dimension line
     angle = math.asin(1.0 / length)
     nx, ny = math.sin(angle) * off, math.cos(angle) * off
     ax, ay, cx, cy = x0 + nx, y0 + ny, x0 + run * unit + nx, y0 - unit + ny
+    parts.append(segment(x0, y0, ax, ay, "ink-3", 0.8, "2 3"))  # the extension line of the board's lower end
     parts.append(arrow((ax + cx) / 2, (ay + cy) / 2, (ax - cx) / 2, (ay - cy) / 2, "ink-2", 1.0, 5))
     parts.append(arrow((ax + cx) / 2, (ay + cy) / 2, (cx - ax) / 2, (cy - ay) / 2, "ink-2", 1.0, 5))
     parts.append(text((ax + cx) / 2, (ay + cy) / 2 + 16, "12 cubits", "middle", "ink-2", 10))
@@ -408,7 +419,7 @@ def plane_apparatus():
     parts.append(text(sx - 6, sy + h / 2 + 4, "3 fingers", "end", "ink-2", 10))
     parts.append(text(sx + w + 6, sy + groove / 2 + 4, "channel, a finger and more", "start", "range", 10))
     parts.append(text(sx + w / 2, sy + h + 28, "(not to the scale of the board)", "middle", "ink-3", 9))
-    return svg(560, 280, "Galileo's inclined plane and water clock, to scale", "".join(parts))
+    return svg(560, 312, "Galileo's inclined plane and water clock, to scale", "".join(parts))
 
 
 # --- Sections 2.1 to 2.7: the folio's ranges, the average and the instant, the derivative,
@@ -463,9 +474,16 @@ def folio_chords():
     for n in range(1, 9):
         slope = values[n] - values[n - 1]
         mx, my = n - 0.5, (values[n] + values[n - 1]) / 2
-        body.append(text(frame.x(mx) - 7, frame.y(my) - 4, str(slope), "end", "range", 10))
-    body.append(text(frame.x(5.6), frame.y(values[8] * 5.6 / 8) + 18, f"all eight units: {values[8] / 8:g} per unit",
-                     "start", "ink-3", 10))
+        x, y = frame.x(mx) + 9, frame.y(my) + 14  # below-right of the midpoint: the convex curve leaves it empty
+        if y > frame.top + frame.height - 8:  # ... but not under the axis: above-right of the chord's end instead
+            x, y = frame.x(n) + 8, frame.y(values[n]) - 16
+        body.append(text(x, y, str(slope), "start", "range", 10))
+    # the whole chord lies above the convex curve: its label runs along it, 8 px above
+    x0, y0, x1, y1 = frame.x(0), frame.y(0), frame.x(8), frame.y(values[8])
+    angle = math.degrees(math.atan2(y1 - y0, x1 - x0))
+    mx, my = (x0 + x1) / 2 + 8 * math.sin(math.radians(angle)), (y0 + y1) / 2 - 8 * math.cos(math.radians(angle))
+    body.append(f'<g transform="rotate({angle:.1f} {mx:.1f} {my:.1f})">'
+                + text(mx, my, f"all eight units: {values[8] / 8:g} per unit", "middle", "ink-3", 10) + "</g>")
     body.append(key(80, 50, [("range", "chord over one unit, its slope written", "dot"),
                              ("ink-3", "chord over all eight units", "dash")]))  # fmt: skip
     return svg(530, 320, "Folio 107v's distances on a position-time graph, with the chords of each unit", "".join(body))
@@ -482,9 +500,21 @@ def zeno_stages(count=6):
     return rows
 
 
+def _spread(wanted, gap, low=-1e9):
+    """Baselines for labels that want to sit at `wanted` (top to bottom, pixels, in the order
+    given), pushed down until each is at least `gap` below the one before and none is above `low`."""
+    out = []
+    for y in wanted:
+        y = max(y, low, out[-1] + gap if out else low)
+        out.append(y)
+    return out
+
+
 def zeno_race():
     """The race on a position-time graph: Achilles's line and the tortoise's, the meeting at
-    100/9 s; an inset magnifies the ends of the first three stages."""
+    100/9 s; an inset magnifies the ends of the first three stages. The ends of stages 2 and 3
+    and the meeting lie within 14 px of each other in the inset, so their labels stand in a
+    column right of it, each on a leader line to its mark, spaced by the label's height."""
     frame = Frame(64, 30, 300, 240, (0, 12.5), (0, 130))
     body = [frame.axes(ticks(0, 12, 2), ticks(0, 120, 20), "time, s", "position, m")]
     body.append(line(frame, [(0, 0), (12.5, 125)], "range", 1.8))
@@ -494,21 +524,27 @@ def zeno_race():
     body.append(text(frame.x(0.4), frame.y(118) - 4, "tortoise: 100 m + 1 m/s × t", "start", "truth", 10))
     body.append(text(frame.x(4.6), frame.y(38), "Achilles: 10 m/s × t", "start", "range", 10))
     body.append(shade(frame, 9.8, 11.3, 98, 113, "ink-3", 0.10))
-    inset = Frame(440, 30, 180, 240, (9.8, 11.3), (98, 113))
-    body.append(title(440, 18, "the shaded box, magnified"))
+    inset = Frame(400, 30, 140, 240, (9.8, 11.3), (98, 113))
+    body.append(title(400, 18, "the shaded box, magnified"))
     body.append(inset.axes(ticks(10, 11, 0.5, digits=1), ticks(100, 112, 4), "time, s", ""))
     marks = [line(inset, [(9.8, 98), (11.3, 113)], "range", 1.8),
              line(inset, [(9.8, 109.8), (11.3, 111.3)], "truth", 1.8)]  # fmt: skip
-    for n, s, _ in zeno_stages(3):
+    stages = zeno_stages(3)
+    for n, s, _ in stages:
         t = float(s)
         marks.append(dots(inset, [(t, 10 * t)], "range", 3.0, hollow=True))
     marks.append(dots(inset, [(meet, 10 * meet)], "ink", 3.4))
     body.append(clipped(inset, "ch02-zeno-inset", "".join(marks)))
-    for n, s, _ in zeno_stages(2):
-        t = float(s)
-        body.append(text(inset.x(t) + 7, inset.y(10 * t) + 4, f"stage {n} ends, {number(t, 4)} s", "start", "ink-2", 9))
-    body.append(text(inset.x(11.1) - 8, inset.y(111) - 12, "stage 3, 11.1 s; meeting, 100/9 s", "end", "ink", 9))
-    return svg(650, 310, "Achilles and the tortoise on a position-time graph, the stages magnified", "".join(body))
+    t1 = float(stages[0][1])
+    body.append(text(inset.x(t1) + 7, inset.y(10 * t1) + 4, f"stage 1 ends, {number(t1, 4)} s", "start", "ink-2", 9))
+    targets = [("meeting, 100/9 s", meet), ("stage 3 ends, 11.1 s", float(stages[2][1])),
+               ("stage 2 ends, 11 s", float(stages[1][1]))]  # fmt: skip
+    rows = _spread([inset.y(10 * t) + 4 for _, t in targets], 14)
+    for (words, t), y in zip(targets, rows):
+        px, py = inset.x(t), inset.y(10 * t)
+        body.append(segment(px + 4, py, inset.left + inset.width + 10, y - 3, "ink-3", 0.8))
+        body.append(text(inset.left + inset.width + 14, y, words, "start", "ink-2", 10))
+    return svg(690, 310, "Achilles and the tortoise on a position-time graph, the stages magnified", "".join(body))
 
 
 def fall_quotients(t=1, steps=(1, Fraction(1, 10), Fraction(1, 100), Fraction(1, 1000))):
@@ -552,22 +588,22 @@ SQUARE_PLACES = (-1.5, -0.5, 0.5, 1.5)
 def slopes_of_squares():
     """Left: y = t^2 with its tangents at t = -1.5, -0.5, 0.5 and 1.5. Right: the slopes of those
     tangents against t, on the line 2t."""
-    left = Frame(50, 30, 250, 220, (-2.1, 2.1), (-1.5, 4.4))
-    body = [title(50, 18, "y = t² and four tangents"),
+    left = Frame(50, 46, 250, 220, (-2.1, 2.1), (-1.5, 4.4))
+    body = [title(50, 46 - 26, "y = t² and four tangents"),
             left.axes(ticks(-2, 2, 1), ticks(-1, 4, 1), "t", "y")]  # fmt: skip
     marks = [line(left, [(s / 50, (s / 50) ** 2) for s in range(-105, 106)], "ink", 2.0)]
     for c in SQUARE_PLACES:
         marks.append(line(left, [(c - 0.9, c * c - 0.9 * 2 * c), (c + 0.9, c * c + 0.9 * 2 * c)], "range", 1.3))
         marks.append(dots(left, [(c, c * c)], "range", 3.0))
     body.append(clipped(left, "ch02-squares-left", "".join(marks)))
-    right = Frame(380, 30, 230, 220, (-2.1, 2.1), (-4.4, 4.4))
-    body.append(title(380, 18, "their slopes, on the line 2t"))
+    right = Frame(380, 46, 230, 220, (-2.1, 2.1), (-4.4, 4.4))
+    body.append(title(380, 46 - 26, "their slopes, on the line 2t"))
     body.append(right.axes(ticks(-2, 2, 1), ticks(-4, 4, 2), "t", "slope"))
     body.append(line(right, [(-2.1, -4.2), (2.1, 4.2)], "truth", 1.6))
     body.append(dots(right, [(c, 2 * c) for c in SQUARE_PLACES], "range", 3.4))
     for c in SQUARE_PLACES:
         body.append(text(right.x(c) + 7, right.y(2 * c) + 12, f"{2 * c:g}", "start", "range", 10))
-    return svg(640, 290, "The square and the slopes of its tangents", "".join(body))
+    return svg(640, 306, "The square and the slopes of its tangents", "".join(body))
 
 
 def _curve(x):
@@ -649,8 +685,8 @@ def rectangles():
     parts = []
     for i, n in enumerate((4, 8, 16)):
         x0 = 56 + i * 205
-        frame = Frame(x0, 34, 160, 170, (0, 2.05), (0, 21))
-        parts.append(title(x0, 20, f"{n} steps of {2 / n:g} s"))
+        frame = Frame(x0, 50, 160, 170, (0, 2.05), (0, 21))
+        parts.append(title(x0, 50 - 26, f"{n} steps of {2 / n:g} s"))
         parts.append(frame.axes(ticks(0, 2, 1), ticks(0, 20, 10), "time, s", "speed, m/s" if i == 0 else ""))
         dt = 2 / n
         for k in range(n):
@@ -663,12 +699,13 @@ def rectangles():
             )
         parts.append(line(frame, [(0, 0), (2.05, g * 2.05)], "truth", 1.6))
         _, left, right, _ = fall_sums(n)
-        parts.append(text(x0, 240, f"left sum {number(left.value, 4)} m", "start", "range", 10))
-        parts.append(text(x0, 255, f"right sum {number(right.value, 4)} m", "start", "refuse", 10))
+        below = frame.top + frame.height + 34  # the axis label's baseline; the sums stand under it
+        parts.append(text(x0, below + 20, f"left sum {number(left.value, 4)} m", "start", "range", 10))
+        parts.append(text(x0, below + 35, f"right sum {number(right.value, 4)} m", "start", "refuse", 10))
     exact = fall_sums(4)[3].value
-    parts.append(text(56, 278, f"the area under v = g t, ½ g t² = {number(exact, 4)} m, lies between every pair",
+    parts.append(text(56, 50 + 170 + 34 + 58, f"the area under v = g t, ½ g t² = {number(exact, 4)} m, lies between every pair",
                       "start", "truth", 10))  # fmt: skip
-    return svg(660, 290, "Rectangles under the speed of a fall, at three widths", "".join(parts))
+    return svg(660, 330, "Rectangles under the speed of a fall, at three widths", "".join(parts))
 
 
 def thrown_down():
@@ -884,7 +921,7 @@ def plane_forces():
     body.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" style="fill:var(--range, #1d5fc8);'
                 'fill-opacity:0.35;stroke:var(--range, #1d5fc8)"/>')  # fmt: skip
     body.append(arrow(cx, cy, 0, g, "refuse", 2.2))
-    body.append(text(cx - 8, cy + 0.7 * g, "g", "end", "refuse", 13))
+    body.append(text(cx - 8, cy + 0.3 * g, "g", "end", "refuse", 13))
     along = g * math.sin(th)
     ax, ay = cx - along * math.cos(th), cy + along * math.sin(th)
     body.append(arrow(cx, cy, ax - cx, ay - cy, "truth", 2.2))
@@ -894,7 +931,8 @@ def plane_forces():
     body.append(arrow(cx, cy, ex - cx, ey - cy, "ink-2", 1.6))
     body.append(segment(ex, ey, cx, cy + g, "ink-3", 0.8, "3 3"))
     body.append(segment(ax, ay, cx, cy + g, "ink-3", 0.8, "3 3"))
-    body.append(text(ex + 8, ey + 4, "g cos θ, into the plane", "start", "ink-2", 11))
+    body.append(text(ex + 8, ey + 4, "g cos θ,", "start", "ink-2", 11))
+    body.append(text(ex + 8, ey + 18, "into the plane", "start", "ink-2", 11))
     return svg(560, 290, "The pull on a ball on an inclined plane, split along and into the plane", "".join(body))
 
 
