@@ -108,52 +108,115 @@ An average over a whole unit blurs what happens within it: the ball moves slower
 `ch02.average_speeds` and `ch02.speed_increments` in `tools/book_figures/ch02.py` give {{ref:ex:folio-speeds}}'s differences and their half-widths in exact fractions; `ch02.folio_chords` draws {{ref:fig:chords}} from them.
 :::
 
-## The law of squares tested against the folio {#sec:squares-test}
-
-The claim the folio supports is that the distance d covered from rest grows as the square of the time,
-
-d = k n²,  {#eq:squares}
-
-with one constant k for the plane, in punti per unit of time squared. {{ref:ch:1}} set the rule for a table printed without an uncertainty: its σ is unknown, and a comparison with it decides nothing until a σ is found ({{ref:sec:1/measured}}). Galileo{{index:Galilei, Galileo!inclined plane experiment}} gives no σ for these distances, and the reading of a 60-punti rule gives only a rough idea of one. The last resort is the scatter of the table about a model, which estimates σ and, by that estimate, gives up the right to test the model it was read about. Fitted in logarithms, the law of squares gives k = {{eval:number(ch02.fit_107v("33"), 4)}} punti per unit squared, and the readings scatter about it by {{eval:number(100 * ch02.measured_107v("33")[0].sigma.value / ch02.measured_107v("33")[0].value.value, 2)}} % of each distance.
-
-That σ cannot test equation {{num:eq:squares}}. It can test a rival. The plainest rival is uniform speed, d = c n, under which the distances would grow in proportion to the time. Fitted the same way it gives c = {{eval:number(ch02.fit_107v("33", 1), 3)}} punti per unit time, and set against the readings with the σ of the scatter it disagrees at every one, by {{eval:number(ch02.verdicts_107v("33")[3][7], 2)}}σ at the fourth time and by {{eval:number(ch02.verdicts_107v("33")[7][7], 2)}}σ at the eighth. {{ref:fig:folio}} draws both models through the eight readings.
-
-::: figure folio
-{{svg:ch02.folio_107v}}
-The distances on folio 107v grow as the square of the time, and a uniform speed misses them by tens of standard uncertainties. Left: the eight distances (dots), the law of squares {{eval:number(ch02.fit_107v("33"), 4)}} n² punti fitted to them (the solid curve), and the uniform speed {{eval:number(ch02.fit_107v("33", 1), 3)}} n punti fitted the same way (the dashed line). Right: each distance less the law of squares, in punti, with a bar of ± σ, the scatter of the table about the law, 0.61 % of each distance; the rings are the same residuals with the first distance read as 32, for which the fit gives {{eval:number(ch02.fit_107v("32"), 4)}} n².
-:::
-
-A sharper question is whether the power of the time is 2, or only close to 2. A fit of d = c n^b in logarithms gives b with its own standard uncertainty from the scatter about the fitted line, and the answer depends on how the first number of the folio is read. Read as 33, as Stillman Drake{{index:Drake, Stillman}} read it, the folio gives b = {{eval:number(ch02.exponent_107v("33")[0], 5)}} ± {{eval:number(ch02.exponent_107v("33")[1], 2)}}, {{eval:number((ch02.exponent_107v("33")[0] - 2) / ch02.exponent_107v("33")[1], 1)}}σ from 2: the folio agrees with the law of squares. Read as 32, as the electronic edition transcribes it, the folio gives b = {{eval:number(ch02.exponent_107v("32")[0], 5)}} ± {{eval:number(ch02.exponent_107v("32")[1], 2)}}, {{eval:number((ch02.exponent_107v("32")[0] - 2) / ch02.exponent_107v("32")[1], 2)}}σ from 2, a tension by the thresholds of {{ref:ch:1}}. One digit of one reading, a difference of a single punto in the shortest distance, moves the verdict across a threshold, because the first distance is the smallest and a punto is 3 % of it. A table without a stated uncertainty answers a sharp question only as well as its least certain reading, and the verdict on the power of the time must be reported with the reading it assumes.
-
-The folio fixes the power of the time and says nothing of why it should be 2. Galileo's answer, published thirty years later, was a definition about speed: the speed grows by equal amounts in equal times. To state it, and to test it, one must say what the speed of a body is at an instant, and that notion has a famous difficulty.
-
 ## Speed at an instant {#sec:instant}
 
-Galileo{{index:Galilei, Galileo!inclined plane experiment}} published the law in 1638, in the Third Day of his *Two New Sciences*{{index:Galilei, Galileo!Two New Sciences}}{{chronology:galileo1638-discorsi}}, as a definition followed by theorems. The definition reads, in Crew and de Salvio's translation: "A motion is said to be equally or uniformly accelerated when, starting from rest, its momentum (*celeritatis momenta*) receives equal increments in equal times."[@galileo1914twonew, 169] His *momentum* is the degree of speed a body has at a moment, and his increments are increments of that degree. A speed is a distance over a time, and at a single instant the body covers no distance in no time. What, then, is its speed?
+Galileo{{index:Galilei, Galileo!inclined plane experiment}} defined his law by the speed a body has at a moment, its *degree of speed*, and said that it grows by equal amounts in equal times ({{ref:sec:derivative}}). A speed is a distance over a time. At a single instant the body covers no distance in no time, and 0/0 is no number. The difficulty is old, and its oldest form is a race.
 
-The difficulty is older than Galileo. Aristotle{{index:Aristotle}} reports an argument of Zeno's{{index:Zeno of Elea}}{{index:Zeno's paradox}} that the quickest runner can never overtake the slowest, since the pursuer must first reach the point the pursued started from, so that the slower always holds a lead.[@aristotle-physics, 6.9, 239b14–29] The tortoise and the factor of ten belong to the usual retelling, and are not in Aristotle's words. Take Achilles, ten times as fast as a tortoise given a head start: he must first reach the place the tortoise started from; by then it has moved on, and he must reach its new place, and so without end. Infinitely many tasks, the argument runs, cannot be completed, so he never draws level. The same argument would forbid speaking of the speed at an instant, which is approached through infinitely many ever shorter stretches of time.
+Aristotle{{index:Aristotle}} reports an argument of Zeno's{{index:Zeno of Elea}}{{index:Zeno's paradox}} that "in a race the quickest runner can never overtake the slowest, since the pursuer must first reach the point whence the pursued started, so that the slower must always hold a lead".[@aristotle-physics, 6.9, 239b14–29] The tortoise and the factor of ten belong to the usual retelling, and are not in Aristotle's words. Let Achilles run at 10 m/s after a tortoise that runs at 1 m/s with 100 m of start. Achilles reaches the tortoise's starting place after 10 s; by then the tortoise is 10 m further on, and he takes 1 s to reach that place; by then it is 1 m further, and he takes 0.1 s; and so on. Each stage is a tenth as long as the one before, and there is no last stage. Infinitely many tasks, the argument runs, cannot be completed, so Achilles never draws level. The same argument would forbid a speed at an instant, which can be approached only through infinitely many ever shorter stretches of time.
 
-The argument fails on one fact: infinitely many steps can take a finite time. Let Achilles run at 10 m/s and the tortoise at 1 m/s with 100 m of start. Achilles reaches the tortoise's successive places at 10, 11, 11.1 and 11.11 s, each stage a tenth as long as the last. The sum of the first n stages is
+The argument fails on one fact: infinitely many stages can take a finite time. Achilles ends his n-th stage at the time
 
-s_n = 10 s × (1 + 1/10 + … + 1/10ⁿ⁻¹) = (100/9 s)(1 − 1/10ⁿ),  {#eq:zeno}
+s_n = 10 s × (1 + 1/10 + 1/10² + … + 1/10ⁿ⁻¹).  {#eq:zeno-sum}
 
-which multiplying out by 1 − 1/10 confirms, and it falls short of 100/9 s = 11.111… s by (100/9 s)/10ⁿ. The shortfall is below any positive bound one names, from some n on: below 1 ms once 10ⁿ exceeds 11 112, at n = 5. That is the meaning of a *limit*:{{index:limit}} a sequence $s_n$ has the limit L when, for every positive ε, there is an N such that $|s_n − L|$ < ε for every n ≥ N. The stages have the limit 100/9 s, and Achilles draws level then. The relative motion gives the same number in one line: the gap of 100 m closes at 10 − 1 = 9 m/s.
+A sum of powers of one number r has a closed form. Multiply 1 + r + r² + … + rⁿ⁻¹ by 1 − r: every power from r to rⁿ⁻¹ appears once with a plus sign and once with a minus sign, and only 1 − rⁿ survives. So for r ≠ 1,
 
-::: sim
-[Achilles and the tortoise](preset:ACHILLES_AND_THE_TORTOISE) runs the race at a step of 1 ms. The scene's watches catch Achilles at the tortoise's four successive places, each validated in a window 2 ms wide, and its meeting watch notices the meeting at 11.112 s in a window from 11.111 to 11.112 s, holding the calculator's 100/9 s (A0.21, A0.30).
+1 + r + r² + … + rⁿ⁻¹ = (1 − rⁿ)/(1 − r),  {#eq:geometric}
+
+and with r = 1/10 the stages end at
+
+s_n = (100/9 s)(1 − 1/10ⁿ).  {#eq:zeno}
+
+Every $s_n$ falls short of 100/9 s = 11.111… s, by (100/9 s)/10ⁿ, and the shortfall shrinks by ten at each stage.
+
+::: example zeno-stages Achilles's stages as nested ranges
+The task is to show that the stages close on one moment, and to find how many stages bring Achilles within a millisecond of it.
+
+The strategy is to hold the moment by ranges, as {{ref:sec:1/reals}} held √2. The first stages end at {{eval:", ".join(str(float(s)) for _, s, _ in ch02.zeno_stages(4))}} s. Whatever the moment T at which Achilles draws level, it comes after every stage ends, since at the end of each stage the tortoise still holds a lead; and it comes no later than 100/9 s, since at that time Achilles has run 1000/9 m and the tortoise 100 m + 100/9 m = 1000/9 m. So T lies in each of the ranges [$s_n$, 100/9 s]. Each range lies inside the one before, since $s_n$ grows with n, and their widths, (100/9 s)/10ⁿ, become smaller than any positive number. By the nested-interval theorem of {{ref:sec:1/reals}} exactly one number lies in all of them, and 100/9 s does, so T = 100/9 s. The range is narrower than 1 ms once 10ⁿ exceeds 100/9 × 1000 = 11 111.1…, which first happens at n = 5: the fifth stage ends {{eval:number(float(ch02.zeno_stages(5)[4][2]) * 1000, 3)}} ms before the meeting.
+
+What this signifies is that "infinitely many stages" and "a finite time" are compatible: the stages pack themselves into the stretch before 100/9 s, ever more tightly ({{ref:fig:zeno}}). The relative motion gives the same moment in one line: the gap of 100 m closes at 10 − 1 = 9 m/s, and 100 m divided by 9 m/s is 100/9 s.
 :::
 
-The speed at an instant is a limit of the same kind. A body on a line has a position x(t). Over a stretch of time h after t it moves x(t + h) − x(t), and the quotient of that change by h, [x(t + h) − x(t)]/h, is its average velocity over the stretch. The *velocity* at t is the limit of that quotient as h shrinks toward zero, a number v such that for every positive ε there is a δ with the quotient within ε of v for every h with 0 < |h| < δ. The *acceleration* is the same limit taken of the velocity. These are the derivatives
+::: figure zeno
+{{svg:ch02.zeno_race}}
+Zeno's stages pack into a finite time. Left: the race on a position-time graph, Achilles's line rising at 10 m/s from the origin and the tortoise's at 1 m/s from 100 m; the dot where they cross is the meeting at 100/9 s. Right: the shaded box of the left panel magnified fifteen times; the hollow circles are the ends of the first three stages, at 10, 11 and 11.1 s, crowding toward the meeting, and every later stage ends between the third circle and the dot.
+:::
+
+The example uses a pattern that recurs in every passage from steps to a continuum, so it gets a name. A sequence of numbers $s_1, s_2, s_3, …$ has the *limit*{{index:limit}} L when for every positive number ε (epsilon), however small, there is a place N in the sequence beyond which every term lies within ε of L: |$s_n$ − L| < ε for every n ≥ N. One then writes $s_n$ → L, read "$s_n$ tends to L". Zeno's sums have the limit 100/9 s: given ε, take N with (100/9 s)/10ᴺ < ε. A sequence has at most one limit, since two limits L and L′ would both lie within ε of the far terms, and so within 2ε of each other for every ε, which forces L = L′. The nested ranges of the example are one way of finding a limit, and the definition says what is found.
+
+::: sim
+[Achilles and the tortoise](preset:ACHILLES_AND_THE_TORTOISE) runs the race at a step of 1 ms. The scene's watches catch Achilles at the tortoise's four successive places, each validated in a window 2 ms wide, and its meeting watch notices the meeting at 11.112 s in a window from 11.111 to 11.112 s, holding the calculator's 100/9 s (A0.21, A0.30). `ch02.zeno_stages` gives the stages' ends and shortfalls in exact fractions.
+:::
+
+The speed at an instant is a limit of the same kind, taken of average velocities over shrinking stretches. The folio suggests a body whose distance from rest grows as the square of the time, x(t) = c t², with c a constant of dimension L T⁻². Take c = {{eval:number(ch02.G_R.value / 2, 4)}} m/s², the value {{ref:sec:pull}} finds for a body falling freely near the ground, and ask for the speed at t = 1 s.
+
+Over the stretch from t to t + h the average velocity is the *difference quotient*
+
+[x(t + h) − x(t)]/h = [c(t + h)² − c t²]/h = [2c t h + c h²]/h = 2c t + c h,  {#eq:quotient-ct2}
+
+since (t + h)² = t² + 2th + h² by multiplying out. The division by h is allowed for every h other than zero, and h may be negative: a stretch that ends at t, from t + h to t, gives the same quotient with h < 0.
+
+::: example fall-speed The speed of a falling body at one second
+The task is to find the speed at t = 1 s of the body x = c t² from average velocities over shrinking stretches, and to hold it in a range at every step.
+
+The strategy is to take stretches of length h after the instant and before it. By equation {{num:eq:quotient-ct2}} the quotient after is 2c t + c h and the quotient before is 2c t − c h. With c = {{eval:number(ch02.G_R.value / 2, 4)}} m/s² and t = 1 s the quotients, worked in exact fractions on the value of c, are:
+
+| Stretch h, s | Average velocity before, m/s | Average velocity after, m/s |
+|---|---|---|
+| 1 | {{eval:number(float(ch02.fall_quotients()[0][2]), 7)}} | {{eval:number(float(ch02.fall_quotients()[0][1]), 7)}} |
+| 0.1 | {{eval:number(float(ch02.fall_quotients()[1][2]), 7)}} | {{eval:number(float(ch02.fall_quotients()[1][1]), 7)}} |
+| 0.01 | {{eval:number(float(ch02.fall_quotients()[2][2]), 7)}} | {{eval:number(float(ch02.fall_quotients()[2][1]), 7)}} |
+| 0.001 | {{eval:number(float(ch02.fall_quotients()[3][2]), 7)}} | {{eval:number(float(ch02.fall_quotients()[3][1]), 7)}} |
+
+Every row is a range [2c t − c h, 2c t + c h] that holds 2c t = {{eval:number(ch02.G_R.value, 7)}} m/s; each lies inside the one above it, and its width 2c h shrinks with h. By the argument of {{ref:ex:zeno-stages}}, one number lies in all of them, 2c t.
+
+What this signifies is that the speed at an instant is fixed by averages without ever dividing by zero: an average over a stretch after the instant overstates it, an average over a stretch before understates it, and the two close on it ({{ref:fig:secants}}). The error of an average over a stretch h is c h, in proportion to h. A computation that steps in time works with averages of this kind, and the term c h will reappear as its error ({{ref:sec:euler}}).
+:::
+
+::: figure secants
+{{svg:ch02.secants}}
+Chords of x = c t² from t = 1 s close on the tangent there. The solid curve is the distance fallen, c t² with c = {{eval:number(ch02.G_R.value / 2, 4)}} m/s²; the large dot is t = 1 s. The dashed lines are the chords to the points 1, 0.5 and 0.25 s later, the dots on the curve, their slopes written in the key; the solid line through the large dot is the tangent, of slope 2c t, which the chords approach as the stretch shrinks.
+:::
+
+The limit as h shrinks needs a definition of its own, since h runs over a continuum of values and not a sequence. A quotient Q(h), defined for h near zero but not at zero, has the limit L as h tends to zero when for every positive ε there is a positive δ (delta) such that |Q(h) − L| < ε for every h with 0 < |h| < δ. For the quotient of equation {{num:eq:quotient-ct2}}, |Q(h) − 2c t| = c|h|, which is below ε once |h| < ε/c: δ = ε/c serves. The *velocity*{{index:velocity}} of a body at the instant t is the limit, as h tends to zero, of its average velocity over the stretch from t to t + h. The body x = c t² has the velocity 2c t, and at 1 s that is {{eval:number(ch02.G_R.value, 6)}} m/s.
+
+## The derivative {#sec:derivative}
+
+The limit just taken is the central operation of the calculus, and it applies to any quantity that changes with another. For a function f of t, the *derivative*{{index:derivative}} of f at t is
+
+f′(t) = lim_{h→0} [f(t + h) − f(t)]/h,  {#eq:derivative}
+
+where it exists. Two notations are in use: f′(t), and df/dt, which recalls the quotient of a small change in f by a small change in t; for a function of time a dot is also written, ẋ = dx/dt. The derivative has the dimension of f over that of t, since it is a limit of such quotients: a position's derivative is a velocity, L T⁻¹. On the graph of f it is the slope of the tangent at t, the line the chords close on.
+
+Two rules let derivatives be built from simpler ones, and both rest on Chapter 1's triangle inequality ({{ref:eq:1/triangle}}). The first: if Q₁(h) → L₁ and Q₂(h) → L₂, then Q₁(h) + Q₂(h) → L₁ + L₂. Given ε, choose δ₁ with |Q₁ − L₁| < ε/2 for 0 < |h| < δ₁, and δ₂ likewise for Q₂, and let δ be the smaller of the two. For 0 < |h| < δ both hold, and
+
+|(Q₁ + Q₂) − (L₁ + L₂)| ≤ |Q₁ − L₁| + |Q₂ − L₂| < ε/2 + ε/2 = ε.  {#eq:limit-sum}
+
+The second: if Q(h) → L and k is a constant, then k Q(h) → k L, since |kQ − kL| = |k| |Q − L|, which is below ε once |Q − L| < ε/|k| (for k ≠ 0; for k = 0 both sides are zero). The difference quotient of f + g is the sum of the quotients of f and g, and that of k f is k times that of f. So
+
+(f + g)′ = f′ + g′,  (k f)′ = k f′.  {#eq:linear}
+
+Three derivatives are all this chapter needs, and each is a short computation of a quotient.
+
+- A constant, f(t) = a: the quotient is (a − a)/h = 0 for every h, so f′(t) = 0.
+- The time itself, f(t) = t: the quotient is (t + h − t)/h = 1 for every h, so f′(t) = 1.
+- The square, f(t) = t²: the quotient is (2t h + h²)/h = 2t + h, which differs from 2t by |h|, below ε once |h| < ε; so f′(t) = 2t.
+
+By equation {{num:eq:linear}}, the function a + b t + c t², with a, b and c constants, has the derivative 0 + b × 1 + c × 2t:
+
+(a + b t + c t²)′ = b + 2c t.  {#eq:quadratic-derivative}
+
+{{ref:fig:slopes}} draws the square with four of its tangents, and the slopes of those tangents against the time: they lie on the line 2t.
+
+::: figure slopes
+{{svg:ch02.slopes_of_squares}}
+The derivative of t² is 2t. Left: the curve y = t² and its tangents at t = −1.5, −0.5, 0.5 and 1.5, each a short line through the dot where it touches. Right: the slope of each tangent against t, the four dots, on the line 2t; the numbers are the slopes, −3, −1, 1 and 3.
+:::
+
+The derivative can be taken again. The derivative of the velocity is the *acceleration*{{index:acceleration}}, the rate at which the velocity changes, of dimension L T⁻²:
 
 v = dx/dt,  a = dv/dt.  {#eq:rates}
 
-For a body whose position is x(t) = c t², with c a constant, the quotient is computed in full:
-
-[c (t + h)² − c t²]/h = [2c t h + c h²]/h = 2c t + c h.  {#eq:quotient-ct2}
-
-It differs from 2c t by c h, which is below any ε once |h| < ε/|c|: the velocity is 2c t, and the acceleration, by the same quotient taken of 2c t, is 2c. The term c h is what an average over a stretch of length h gets wrong, and it falls in proportion to h. A computation that takes steps of length h works with quotients of this kind, and that term is the first sign of the error it must declare.
-
-Galileo's{{index:Galilei, Galileo!inclined plane experiment}} definition, mapped to these rates, says that a is constant.
+Galileo{{index:Galilei, Galileo!inclined plane experiment}} published his law in 1638, in the Third Day of his *Two New Sciences*{{index:Galilei, Galileo!Two New Sciences}}{{chronology:galileo1638-discorsi}}, as a definition followed by theorems. The definition reads, in Crew and de Salvio's translation: "A motion is said to be equally or uniformly accelerated when, starting from rest, its momentum (*celeritatis momenta*) receives equal increments in equal times."[@galileo1914twonew, 169] His *momentum* is the degree of speed a body has at a moment, and his increments are increments of that degree. Mapped to the rates of equation {{num:eq:rates}}, the definition says that the acceleration is constant.
 
 | In Galileo's definition | In modern form | What changes |
 |---|---|---|
@@ -162,31 +225,154 @@ Galileo's{{index:Galilei, Galileo!inclined plane experiment}} definition, mapped
 | starting from rest | v = 0 at t = 0 | carried over; the modern form allows any v₀ |
 | a definition, to be tested by its consequences | a law of motion, under the pull of gravity | reinterpreted: {{ref:ch:4}} gives a its cause |
 
-## From speed to distance {#sec:area}
+::: example folio-rates The rates of a motion that grows as the square of the time
+The task is to find the velocity and the acceleration of a body whose distance from rest is x = c t², and to set the acceleration beside the folio's gains of speed.
 
-The folio measures distances, and the definition speaks of speeds. To compare them one must pass from a velocity to the distance it carries a body, and the passage is a second limit. Cut the time from 0 to t into n equal steps of length dt = t/n, and suppose for a moment that the body keeps through each step the velocity it had at the step's start. Under a constant acceleration that velocity, in step k, is v₀ + a k dt, and the distance covered is the sum
+The strategy is equation {{num:eq:quadratic-derivative}} with its first two constants zero: the velocity is v = 2c t. The velocity's derivative, by equation {{num:eq:linear}} and the derivative of t, is 2c × 1, so the acceleration is a = 2c, the same at every time. A distance that grows as the square of the time has a constant acceleration, twice the constant c. On the folio, measured in punti and Galileo's units of time, the first distance gives c ≈ 33 punti per unit squared and so a ≈ 66 punti per unit squared. The folio's own gains of speed per unit, {{ref:ex:folio-speeds}}, average {{eval:number(float(sum(s for _, s, _ in ch02.speed_increments()) / 7), 4)}}. They are differences over whole units and not derivatives, but for x = c t² they are exact: the gain over one unit, c(n + 1)² − 2c n² + c(n − 1)², is 2c for every n, as multiplying out shows.
 
-S_n = Σ_{k=0}^{n−1} (v₀ + a k dt) dt = v₀ t + a dt² n(n − 1)/2 = v₀ t + ½ a t² − ½ a t dt,  {#eq:left-sum}
+What this signifies is that the law of squares and Galileo's definition are linked in one direction already: distances as the squares of the times imply equal increments of speed in equal times. Galileo argued in the other direction, from the definition to the squares, and that direction needs a way back from a rate to the motion.
+:::
 
-using 0 + 1 + … + (n − 1) = n(n − 1)/2 and n dt = t. The same sum with the velocity at each step's end gives v₀ t + ½ a t² + ½ a t dt. The true distance lies between the two for a body whose speed grows, since the body moves faster than the first and slower than the second throughout each step. Both sums differ from v₀ t + ½ a t² by ½ a t dt, which falls below any bound as dt shrinks, so the distance is their common limit:
+::: sim
+`derivative` in `mathematics/exponential.py` evaluates a function once on a dual number, a value carried with its slope, and applies at each operation the rules of equation {{num:eq:linear}} and their companions for products and quotients (A5.18). Applied to x = ½ g t² at 1 s with the Earth's pull at its mean radius, it gives {{eval:ch01.written(ch02.dual_speed())}}, the range of g itself: no step h is taken, so the derivative carries no error of the kind c h. `ch02.fall_quotients` gives the table of {{ref:ex:fall-speed}}.
+:::
+
+## From a rate back to the motion {#sec:mvi}
+
+Galileo's definition gives the acceleration, and the folio records positions. To pass from one to the other you need to know what a rate tells about the quantity it is the rate of. Intuition says a great deal: a car whose speedometer reads between 9 and 11 m/s for 5 s has gone between 45 and 55 m, and a quantity whose rate of change is zero does not change. Both statements are true, and both need a proof, because a derivative is a statement about each instant separately, while a distance gained is a statement about a whole stretch. The proof uses the property of the real line that Chapter 1 built: nested intervals close on a point ({{ref:sec:1/reals}}).
+
+The first step is a fact about chords. Let a < c < b, and write the slope of the chord of f over [a, b] as [f(b) − f(a)]/(b − a). Then
+
+[f(b) − f(a)]/(b − a) = λ [f(b) − f(c)]/(b − c) + (1 − λ) [f(c) − f(a)]/(c − a),  λ = (b − c)/(b − a).  {#eq:chord-mean}
+
+To check it, multiply out: λ times the first slope is [f(b) − f(c)]/(b − a), since the factors b − c cancel, and 1 − λ = (c − a)/(b − a), so the second term is [f(c) − f(a)]/(b − a); the two add to [f(b) − f(a)]/(b − a). The number λ lies between 0 and 1, so the chord over [a, b] is a *weighted mean* of the chords on either side of c, and lies between them: if both are at least K, so is the whole, since λ K + (1 − λ) K = K. For c the midpoint, λ = ½, and the chord over the whole is the plain mean of the chords over the two halves, so at least one half has a chord as steep as the whole, and at least one a chord no steeper.
+
+The theorem is the *mean value inequality*{{index:mean value inequality}}. Let f have a derivative at every point of [a, b] (at the two ends, the limit taken from inside). If m ≤ f′(x) ≤ M at every x of [a, b], then
+
+m ≤ [f(b) − f(a)]/(b − a) ≤ M.  {#eq:mean-value}
+
+We prove the right-hand inequality; the left one is the same argument with every inequality reversed. Write K for the chord's slope over [a, b], and suppose that K > M. Halve [a, b]. By the fact just proved, one of the halves has a chord of slope at least K; call it [a₁, b₁]. Halve it, and keep a half whose chord has slope at least K; call it [a₂, b₂]; and so on. The intervals are nested and closed, and the n-th has width (b − a)/2ⁿ, which becomes smaller than any positive number. By the nested-interval theorem one point c lies in all of them ({{ref:fig:bisection}}).
+
+Now use the derivative at c. Take any ε > 0. By the definition of f′(c) there is a δ such that every difference quotient [f(c + h) − f(c)]/h with 0 < |h| < δ lies within ε of f′(c). Once the n-th interval is narrower than δ, both its ends lie within δ of c. The chord from c to $b_n$ is such a quotient, with h = $b_n$ − c, and so is the chord from $a_n$ to c, with h = $a_n$ − c < 0, since [f($a_n$) − f(c)]/($a_n$ − c) = [f(c) − f($a_n$)]/(c − $a_n$). By equation {{num:eq:chord-mean}}, the chord over [$a_n$, $b_n$] is a weighted mean of these two (or equals one of them, if c is an end), and so it also lies within ε of f′(c). That chord has slope at least K. So f′(c) > K − ε, for every ε > 0, and therefore f′(c) ≥ K > M, against the assumption that f′ ≤ M everywhere. The supposition K > M is false, and K ≤ M.
+
+::: figure bisection
+{{svg:ch02.chord_bisection}}
+Bisection finds a point whose tangent is no steeper than the chord. Top: a smooth curve over [0, 4], its chord (dashed), and the tangent (solid) at the point c on which the halving closes. Bottom: the intervals of the bisection, the whole [0, 4] at the top and each row a half of the row above, chosen so that its chord is no steeper than the chord over [0, 4]; the numbers at the right are the slopes of their chords, and the dotted upright line is c. This run keeps the halves no steeper than the chord, the mirror image of the proof's choice; it finds a tangent of slope {{eval:number(ch02.bisection_rows()[2], 4)}} against the chord's {{eval:number(ch02.bisection_rows()[3], 4)}}.
+:::
+
+Two consequences carry the rest of the chapter. First, a function whose derivative is zero at every point of an interval is constant there: with m = M = 0, the chord between any two of its points has slope zero, so the function has the same value at both. Second, two functions with the same derivative on an interval differ by a constant there, since their difference has the derivative zero. A rate and one value of the quantity fix the quantity.[^mvt]
+
+[^mvt]: The stronger statement, that some point c has f′(c) equal to the chord's slope, is the *mean value theorem*. It needs more of the structure of the line (that a continuous function on a closed interval reaches its greatest value), and nothing in this chapter rests on it: every use here is an inequality.
+
+Apply them to uniform acceleration. Suppose dv/dt = a, a constant, and v = v₀ at t = 0. The function v₀ + a t has the derivative a, by equation {{num:eq:quadratic-derivative}}, the same as v; so v and v₀ + a t differ by a constant, and at t = 0 they differ by v₀ − v₀ = 0. Suppose next that dx/dt = v and x = x₀ at t = 0. The function x₀ + v₀ t + ½ a t² has the derivative v₀ + a t, by the same equation, which is v; so x and x₀ + v₀ t + ½ a t² differ by a constant, and at t = 0 by nothing. Uniform acceleration from a given start has one motion, and only one:
 
 x(t) = x₀ + v₀ t + ½ a t²,  v(t) = v₀ + a t.  {#eq:position}
 
-The limit of such sums is the *definite integral* of the velocity from 0 to t, written ∫₀ᵗ v(s) ds, and on a graph of v against time it is the area under the line, a trapezium of base t and heights v₀ and v₀ + a t. From rest the area is a triangle of base t and height a t, and the distance fallen is ½ a t², which is equation {{num:eq:squares}} with k = ½ a τ², τ being the unit of time. Galileo{{index:Galilei, Galileo!inclined plane experiment}} reached the same result through his first theorem: the distance covered from rest under uniform acceleration equals the distance covered in the same time at a uniform speed equal to the mean of the first and last speeds.[@galileo1914twonew, 173–174] The mean speed times the time is the trapezium's area.
+From rest at the origin, x = ½ a t²: the distance grows as the square of the time. Galileo's definition gives the law of the folio.
 
-The argument assumed that a body whose speed lies between two values over a step moves a distance between those values times the step, and that the position so found is the only one the velocity allows. The derivative of equation {{num:eq:position}}, by the quotient of {{ref:eq:quotient-ct2}}, is v₀ + a t, so the position is a function whose derivative is the velocity, an *antiderivative*. That an antiderivative and the limit of the step sums agree is the *fundamental theorem of the calculus*,{{index:fundamental theorem of the calculus}} and both assumptions rest on one theorem about derivatives, which in turn rests on the completeness of the real line found in {{ref:sec:1/reals}}. The proof is short enough to give here, in four steps.
+::: example speedometer A speed known within a range bounds the distance
+The task is to bound the distance a car covers in 5 s if its speed is known at every instant to lie between 9 and 11 m/s.
 
-A function f is *continuous* at c when for every positive ε there is a δ with |f(x) − f(c)| < ε whenever |x − c| < δ. A function with a derivative at c is continuous there, since f(c + h) − f(c) = h × [f(c + h) − f(c)]/h, the product of a number going to zero and a quotient going to f′(c). The first step is that a function continuous on a closed interval [a, b] is bounded there. Suppose it were not. Halve the interval; f is unbounded on at least one half, and halving that half again, and so on, gives nested closed intervals, each half as wide as the last, on each of which f is unbounded. By the nested-interval theorem they hold one point c. Continuity at c gives a δ with |f(x) − f(c)| < 1 for |x − c| < δ, and once the intervals are narrower than δ they lie inside that stretch, where f is bounded by |f(c)| + 1, against their choice.
+The strategy is equation {{num:eq:mean-value}} with f the car's position, a = 0 and b = 5 s, m = 9 m/s and M = 11 m/s: the chord's slope, the distance over 5 s, lies between 9 and 11 m/s, so the distance lies in [45, 55] m. Both ends can be reached, by a car that holds 9 m/s throughout and by one that holds 11 m/s.
 
-The second step is that f attains its greatest value on [a, b]. Its values are bounded above, and the cut of the real numbers whose upper class is the set of upper bounds of those values is produced by one number M, their least upper bound. If f(x) < M everywhere on [a, b], then 1/(M − f(x)) is continuous there and unbounded, since f comes as close to M as one likes, against the first step. So f(c) = M at some c, and the least value is attained in the same way.
+What this signifies is that the mean value inequality is the arithmetic of ranges ({{ref:sec:1/ranges}}) carried over to rates: a range for a rate, held over a stretch of time, gives a range for the change. A computation that follows a motion by steps, knowing the velocity in each step only by a range, bounds its positions in exactly this way ({{ref:sec:euler}}).
+:::
 
-The third step is Rolle's theorem. If f is continuous on [a, b], has a derivative at every point between a and b, and f(a) = f(b), then f′(c) = 0 at some c between them. If f is constant, every c serves. Otherwise its greatest or its least value is attained at a point c strictly inside. At a greatest value the quotient [f(c + h) − f(c)]/h is at most 0 for h > 0 and at least 0 for h < 0, so its limit, f′(c), is both at most and at least 0. The last step is the *mean value theorem*:{{index:mean value theorem}} under the same conditions without f(a) = f(b), some c between a and b has
+::: sim
+`ch02.bisection_rows` in `tools/book_figures/ch02.py` runs the halving of {{ref:fig:bisection}} on a curve chosen for the drawing, in binary64; the proof needs no computation. `closed_form.position_at` and `velocity_at` in `physics/kinematics/line_closed_form.py` are equation {{num:eq:position}}, evaluated with ranges (A0.18).
+:::
 
-f′(c) = [f(b) − f(a)]/(b − a),  {#eq:mean-value}
+## Distance as an area {#sec:area}
 
-the slope of the tangent at c equal to the slope of the chord from (a, f(a)) to (b, f(b)). Rolle's theorem applied to g(x) = f(x) − f(a) − (x − a)[f(b) − f(a)]/(b − a), which has g(a) = g(b) = 0, gives it.
+The same law can be reached by another road, older than the derivative and closer to how a computer works: adding up the distance covered in many short steps.
 
-Both assumptions follow. A function whose derivative is zero at every point of an interval is constant there, since by equation {{num:eq:mean-value}} f(b) − f(a) = f′(c)(b − a) = 0 for any two of its points; so two positions with the same velocity at every instant differ by a constant, and from a given start they agree. And the position is the limit of the step sums. Let x have the derivative v = v₀ + a s on [0, t], with a ≥ 0, and cut [0, t] into n steps of length dt with ends $t_k$ = k dt. On each step equation {{num:eq:mean-value}} gives $x(t_{k+1}) − x(t_k) = v(ξ_k) dt$ for some $ξ_k$ inside it, and since v rises, $v(t_k) ≤ v(ξ_k) ≤ v(t_{k+1})$. Summing the steps, x(t) − x(0) lies between the left sum of equation {{num:eq:left-sum}} and the right sum, for every n. Both tend to v₀ t + ½ a t², so x(t) − x(0) is that limit, the definite integral; for a < 0 the inequalities reverse and the conclusion stands. The passage from the step sums to the integral is a passage from the discrete to the continuous, and equation {{num:eq:left-sum}} bounds the error of stopping short: ½ a t dt.
+Start with uniform speed. A body moving at v for a time t covers v t. Draw its speed against the time: a horizontal line at height v from 0 to t. The distance v t is the area of the rectangle under the line, height v times width t. The units agree: an area on this graph is a speed times a time, metres per second times seconds, which is metres. This is another change of representation. On a position-time graph a distance is a height; on a speed-time graph a distance is an area, and a speed is a height.
+
+A changing speed can be treated a step at a time. Cut the time from 0 to t into n equal steps of length dt = t/n, with ends $t_k$ = k dt for k = 0, 1, …, n. Suppose the speed v rises through the motion, as a falling body's does. Throughout step k the speed lies between its value at the step's start, $v(t_k)$, and at its end, $v(t_{k+1})$. By the mean value inequality, the distance covered in the step lies between $v(t_k)$ dt and $v(t_{k+1})$ dt. Adding the n steps, the distances in the steps add up to the whole, x(t) − x(0), since each intermediate position is added once and taken away once; and the bounds add up to
+
+L_n = Σ_{k=0}^{n−1} v(t_k) dt  and  R_n = Σ_{k=1}^{n} v(t_k) dt,  {#eq:riemann}
+
+the *left sum* and the *right sum*, the areas of n thin rectangles under the speed graph and of n rectangles that reach above it ({{ref:fig:rectangles}}). So $L_n$ ≤ x(t) − x(0) ≤ $R_n$ for every n. The two sums share every term except the first of the left and the last of the right, so
+
+R_n − L_n = [v(t) − v(0)] dt,  {#eq:sum-gap}
+
+which shrinks in proportion to the width of a step. The distance is held in a range whose width goes to zero.
+
+::: figure rectangles
+{{svg:ch02.rectangles}}
+The area under a speed line is held between rectangles that lie under it and rectangles that reach over it. Each panel is the speed v = g t of a body falling from rest for 2 s, the solid line, with the time cut into 4, 8 and 16 steps. The darker rectangles are the left sum, each as tall as the speed at its step's start; the pale outlined rectangles on top of them complete the right sum, each as tall as the speed at its step's end. The sums are written under each panel; the area under the line, ½ g t², is written at the foot and lies between every pair.
+:::
+
+For a speed that grows at a constant rate, v = v₀ + a t, the sums can be worked in closed form. In step k the speed at the start is v₀ + a k dt, so
+
+L_n = Σ_{k=0}^{n−1} (v₀ + a k dt) dt = v₀ n dt + a dt² (0 + 1 + … + (n − 1)) = v₀ t + a dt² n(n − 1)/2,
+
+using n dt = t and the sum 1 + 2 + … + N = N(N + 1)/2 with N = n − 1, which Chapter 1 proved by writing the sum forward and backward ({{ref:sec:1/measured}}). Since a dt² n²/2 = ½ a t² and a dt² n/2 = ½ a t dt,
+
+L_n = v₀ t + ½ a t² − ½ a t dt,  R_n = v₀ t + ½ a t² + ½ a t dt.  {#eq:left-sum}
+
+The right sum follows from equation {{num:eq:sum-gap}}, with v(t) − v(0) = a t.
+
+::: example fall-sums The distance fallen in 2 s, by rectangles
+The task is to hold the distance a body falls from rest in 2 s between left and right sums of 4, 8 and 16 steps, with the Earth's pull at its mean radius, g = {{eval:ch01.written(ch02.G_R, ".7g")}} ({{ref:sec:pull}}).
+
+The strategy is equation {{num:eq:left-sum}} with v₀ = 0, a = g and t = 2 s, worked with ranges. With 4 steps of 0.5 s the left sum is {{eval:number(ch02.fall_sums(4)[1].value, 5)}} m and the right {{eval:number(ch02.fall_sums(4)[2].value, 5)}} m; with 8 steps of 0.25 s, {{eval:number(ch02.fall_sums(8)[1].value, 5)}} m and {{eval:number(ch02.fall_sums(8)[2].value, 5)}} m; with 16 steps of 0.125 s, {{eval:number(ch02.fall_sums(16)[1].value, 5)}} m and {{eval:number(ch02.fall_sums(16)[2].value, 5)}} m. The widths of the three ranges are g t dt = {{eval:number(ch02.fall_sums(4)[2].value - ch02.fall_sums(4)[1].value, 4)}}, {{eval:number(ch02.fall_sums(8)[2].value - ch02.fall_sums(8)[1].value, 4)}} and {{eval:number(ch02.fall_sums(16)[2].value - ch02.fall_sums(16)[1].value, 4)}} m, halving with the step. Every range holds ½ g t² = {{eval:ch01.written(ch02.fall_sums(4)[3])}}.
+
+What this signifies is that the distance is pinned between two computable numbers whose gap is known in advance and can be made as small as one likes. The left sum is the distance a body would cover if it kept, through each step, the speed it had at the step's start; it falls short by ½ g t dt, a lag in proportion to the step. That rule, run as a computation, is the first integrator of {{ref:sec:euler}}, and its lag is its error.
+:::
+
+The sums for 1, 2, 4, 8, … steps form nested ranges. Halving a step replaces one rectangle of the left sum by two whose heights are at least as great, the speed rising, so the left sums grow as the steps halve; in the same way the right sums shrink. The ranges [$L_n$, $R_n$] for n = 1, 2, 4, 8, … are therefore nested, and their widths go to zero by equation {{num:eq:sum-gap}}, so one number lies in all of them. That number is the *definite integral*{{index:definite integral}} of v from 0 to t, written
+
+∫₀ᵗ v(s) ds,  {#eq:integral}
+
+the sign ∫ an elongated S for the sum it is the limit of, s the time running through the steps, and ds the step shrunk to nothing. For a speed that falls through the motion every inequality reverses and the same argument holds. The definition uses only the values of v; the argument before it proved that the distance x(t) − x(0) lies in every range [$L_n$, $R_n$], so it is that one number:
+
+x(t) − x(0) = ∫₀ᵗ v(s) ds.  {#eq:ftc}
+
+The change of a quantity is the integral of its rate. This is the *fundamental theorem of the calculus*,{{index:fundamental theorem of the calculus}} proved here for any rate that only rises or only falls over the stretch, which covers every motion in this chapter; it joins the two halves of the subject, the derivative of {{ref:sec:derivative}} and the area of this section. For v = v₀ + a t both sums tend to v₀ t + ½ a t², so the integral is v₀ t + ½ a t², the distance equation {{num:eq:position}} found by the other road.
+
+The passage from the sums to the integral is a passage from the discrete to the continuous, and equation {{num:eq:sum-gap}} bounds the error of stopping short: [v(t) − v(0)] dt. Zeno's stages approach their limit in the same way, by ranges that close on it.
+
+## The mean speed theorem {#sec:mean-speed}
+
+A body that speeds up uniformly from v₀ to v₁ covers, in a time t, the distance it would cover in the same time at the steady mean speed ½(v₀ + v₁). The rule was known three centuries before Galileo. The historians O'Connor and Robertson call it Merton's theorem and credit Nicole Oresme{{index:Oresme, Nicole}} (born in 1323, died in 1382, Master of Theology in 1355 and later Bishop of Lisieux) with its first proof.[@oconnor-oresme] Oresme, they write, "proposed the use of a graph for plotting a variable magnitude whose value depends on another variable", and in his *De configurationibus qualitatum et motuum*, which Marshall Clagett edited and translated, he found the equivalence between tabulating values and graphing them.[@oconnor-oresme; @clagett1968oresme] The speed-time graph of {{ref:sec:area}} is such a graph, and the proof is a matter of its areas.
+
+Galileo{{index:Galilei, Galileo!Two New Sciences}} gives the rule as the first theorem of his uniformly accelerated motion: the time in which a body starting from rest and uniformly accelerated covers a distance equals the time in which it would cover the same distance at a uniform speed equal to the mean of its greatest speed and the speed at the start.[@galileo1914twonew, 173] Mapped to the modern form, his equality of times for one distance is an equality of distances for one time, since at a uniform speed the distance and the time are in proportion: the accelerated body covers d in the time t exactly when d equals the mean speed times t; his starting speed is zero, the modern one any v₀; and the area under the graph, which he draws as a triangle of parallel lines, is the definite integral of {{ref:sec:area}}.
+
+The theorem is this: under uniform acceleration from v₀ to v₁ = v₀ + a t over the time t, the distance covered is
+
+d = ½ (v₀ + v₁) t.  {#eq:mean-speed}
+
+The first proof is Oresme's kind, by a figure ({{ref:fig:mean-speed}}). The speed-time graph is a straight line from height v₀ to height v₁, and the distance is the area of the trapezium under it, by {{ref:sec:area}}. At the middle time, t/2, the line stands at v₀ + a t/2 = ½(v₀ + v₀ + a t) = ½(v₀ + v₁), the mean speed. Draw the horizontal line at the mean speed. It cuts off a triangle of the trapezium above it, over the second half of the time, and leaves a triangle of the rectangle below it unfilled, over the first half. Both are right triangles with a horizontal side t/2 and an upright side a t/2, the gain of speed in half the time: the first because v₁ − ½(v₀ + v₁) = ½(v₁ − v₀) = a t/2, the second because ½(v₀ + v₁) − v₀ = a t/2 likewise. Equal triangles have equal areas, so moving the cut-off triangle into the gap turns the trapezium into the rectangle of height ½(v₀ + v₁) and width t, and the two have the same area.
+
+The second proof is by the integral. By equation {{num:eq:ftc}} and the sums of {{ref:sec:area}}, the distance is v₀ t + ½ a t² = t (v₀ + ½ a t) = t × ½(v₀ + v₀ + a t) = ½ (v₀ + v₁) t.
+
+::: figure mean-speed
+{{svg:ch02.mean_speed}}
+A trapezium under a uniformly rising speed has the area of the rectangle at the mean speed. The solid line is the speed of a ball thrown straight down at 5 m/s, rising at g for 2 s; the shaded trapezium under it is the distance fallen. The dashed horizontal line is the mean speed. The solid triangle above it on the right is cut off from the trapezium; the dashed triangle below it on the left is the gap in the rectangle; the two are equal, each with sides of 1 s and g × 1 s.
+:::
+
+::: example thrown-down A ball thrown down, by the mean speed
+The task is to find how far a ball thrown straight down at 5 m/s falls in 2 s under the Earth's pull, by the mean speed theorem, and to check it against equation {{num:eq:position}}.
+
+The strategy is to find the final speed, the mean speed and the distance, each as a quantity with its range. The final speed is v₁ = v₀ + g t = 5 m/s + g × 2 s = {{eval:ch01.written(ch02.thrown_down()[1])}}. The mean speed is ½(v₀ + v₁) = {{eval:ch01.written(ch02.thrown_down()[2])}}, and the distance is that times 2 s, {{eval:ch01.written(ch02.thrown_down()[3])}}. Equation {{num:eq:position}}, v₀ t + ½ g t², gives {{eval:ch01.written(ch02.thrown_down()[4])}}, the same range.
+
+What this signifies is that a uniformly accelerated motion over any stretch can be replaced, for the distance, by a uniform one at the speed it has at the middle of the stretch. The two proofs give the rule for different reasons: one because two triangles are equal, the other because the integral of a straight line is a quadratic. A step-by-step computation can use the rule: a step taken at the speed of the step's middle has no lag at all under a constant acceleration, by equation {{num:eq:mean-speed}} applied to the step.
+:::
+
+From rest, v₀ = 0 and v₁ = a t, and the mean speed theorem gives the *law of squares*{{index:law of squares}}:
+
+d = ½ a t².  {#eq:law-squares}
+
+It answers the question Chapter 1 left. A body falling from rest through the height h under an acceleration g takes the time t with h = ½ g t², so t = √(2h/g) = √2 × √(h/g): the constant of {{ref:eq:1/fall-scaling}} is C = √2 = {{eval:number(math.sqrt(2), 6)}}, the time in which a body falls through one unit of height under one unit of acceleration. With C known, Newton's own figure for the first second, 193⅓ inches in vacuo ({{ref:ex:1/fall-scale}}), gives the acceleration: g = 2 × 193⅓ in/s² = {{eval:number(float(2 * Fraction(580, 3) * Fraction(254, 10000)), 5)}} m/s², the inch being exactly 0.0254 m. And the reading "4" of 1710, [3.875, 4.125] s for 220 ft, gives g = 2h/t² in the range {{eval:ch01.ends(2.0 * ch01.pull_over_c2(), 4)}} m/s², below Newton's figure: the table's delay of {{ref:sec:1/verdict}} again, now seen in g.
+
+The law of squares is the claim the folio was compared with. Two things remain before the folio can judge it: the pattern of the distances in successive equal times, which the odd numbers on the same sheet record ({{ref:sec:odd}}), and an uncertainty for the distances that the record supports ({{ref:sec:squares-test}}).
+
+::: sim
+`ch02.thrown_down` in `tools/book_figures/ch02.py` works {{ref:ex:thrown-down}} on quantities, with the Earth's pull at its mean radius from `simulation.uniform_field.surface_pull` (A5.27); `ch02.fall_sums` gives the sums of {{ref:ex:fall-sums}}. `Particle1D.step` in `physics/kinematics/line_particle.py` moves a body by the left sum's rule, its speed at each step's start held through the step ({{ref:sec:euler}}).
+:::
+
+## The odd numbers {#sec:odd}
 
 Eliminating t between the two parts of equation {{num:eq:position}} gives a third relation, in which the time does not appear. From t = (v − v₀)/a,
 
@@ -207,7 +393,24 @@ Galileo{{index:Galilei, Galileo!inclined plane experiment}} also weighed the riv
 
 dx/dt = κ x,  {#eq:rival}
 
-with κ a positive constant and x the distance fallen, zero at the start. Its only solution from x = 0 is x = 0 at every time, and the mean value theorem proves it. Take T with κ T < 1. By the second step above |x| has a greatest value M on [0, T], at some s, and by equation {{num:eq:mean-value}} x(s) = x(s) − x(0) = s κ x(ξ) for some ξ between 0 and s, so M = |x(s)| ≤ T κ M, and M(1 − κ T) ≤ 0, which forces M = 0. Then x(T) = 0, and the same argument on [T, 2T], [2T, 3T] and onward gives x = 0 at every time. A body at rest under this rule never begins to fall. Galileo's equal increments in equal times have no such trap: equation {{num:eq:position}} starts at rest and moves at once.
+Its only solution from x = 0 is x = 0 at every time, and the mean value inequality proves it. A rule for the derivative of a square is needed first: y = x² has the derivative 2x dx/dt. Its quotient is [x(t + h)² − x(t)²]/h = [x(t + h) + x(t)] × [x(t + h) − x(t)]/h. The second factor tends to dx/dt; the first tends to 2x(t), since x(t + h) − x(t) is h times a quotient that stays near dx/dt, and so tends to zero; and a product of two factors that tend to limits A₀ and B₀ tends to A₀B₀, by the triangle inequality applied to AB − A₀B₀ = A(B − B₀) + B₀(A − A₀). Under the rival rule, then, y′ = 2κ x² = 2κ y ≥ 0, so by equation {{num:eq:mean-value}} with m = 0, y never falls. Take T with 2κT < 1. On [0, T], y ≤ y(T), so y′ = 2κ y ≤ 2κ y(T), and equation {{num:eq:mean-value}} gives y(T) − y(0) ≤ 2κ y(T) T, which with y(0) = 0 is y(T)(1 − 2κT) ≤ 0. Since y(T) ≥ 0 and 1 − 2κT > 0, y(T) = 0, and a quantity that never falls, from 0 at the start to 0 at T, is 0 throughout [0, T]. The same argument on [T, 2T], [2T, 3T] and onward gives x = 0 at every time. A body at rest under this rule never begins to fall. Galileo's equal increments in equal times have no such trap: equation {{num:eq:position}} starts at rest and moves at once.
+
+## The law of squares tested against the folio {#sec:squares-test}
+
+The claim the folio supports is that the distance d covered from rest grows as the square of the time,
+
+d = k n²,  {#eq:squares}
+
+with one constant k for the plane, in punti per unit of time squared. {{ref:ch:1}} set the rule for a table printed without an uncertainty: its σ is unknown, and a comparison with it decides nothing until a σ is found ({{ref:sec:1/measured}}). Galileo{{index:Galilei, Galileo!inclined plane experiment}} gives no σ for these distances, and the reading of a 60-punti rule gives only a rough idea of one. The last resort is the scatter of the table about a model, which estimates σ and, by that estimate, gives up the right to test the model it was read about. Fitted in logarithms, the law of squares gives k = {{eval:number(ch02.fit_107v("33"), 4)}} punti per unit squared, and the readings scatter about it by {{eval:number(100 * ch02.measured_107v("33")[0].sigma.value / ch02.measured_107v("33")[0].value.value, 2)}} % of each distance.
+
+That σ cannot test equation {{num:eq:squares}}. It can test a rival. The plainest rival is uniform speed, d = c n, under which the distances would grow in proportion to the time. Fitted the same way it gives c = {{eval:number(ch02.fit_107v("33", 1), 3)}} punti per unit time, and set against the readings with the σ of the scatter it disagrees at every one, by {{eval:number(ch02.verdicts_107v("33")[3][7], 2)}}σ at the fourth time and by {{eval:number(ch02.verdicts_107v("33")[7][7], 2)}}σ at the eighth. {{ref:fig:folio}} draws both models through the eight readings.
+
+::: figure folio
+{{svg:ch02.folio_107v}}
+The distances on folio 107v grow as the square of the time, and a uniform speed misses them by tens of standard uncertainties. Left: the eight distances (dots), the law of squares {{eval:number(ch02.fit_107v("33"), 4)}} n² punti fitted to them (the solid curve), and the uniform speed {{eval:number(ch02.fit_107v("33", 1), 3)}} n punti fitted the same way (the dashed line). Right: each distance less the law of squares, in punti, with a bar of ± σ, the scatter of the table about the law, 0.61 % of each distance; the rings are the same residuals with the first distance read as 32, for which the fit gives {{eval:number(ch02.fit_107v("32"), 4)}} n².
+:::
+
+A sharper question is whether the power of the time is 2, or only close to 2. A fit of d = c n^b in logarithms gives b with its own standard uncertainty from the scatter about the fitted line, and the answer depends on how the first number of the folio is read. Read as 33, as Stillman Drake{{index:Drake, Stillman}} read it, the folio gives b = {{eval:number(ch02.exponent_107v("33")[0], 5)}} ± {{eval:number(ch02.exponent_107v("33")[1], 2)}}, {{eval:number((ch02.exponent_107v("33")[0] - 2) / ch02.exponent_107v("33")[1], 1)}}σ from 2: the folio agrees with the law of squares. Read as 32, as the electronic edition transcribes it, the folio gives b = {{eval:number(ch02.exponent_107v("32")[0], 5)}} ± {{eval:number(ch02.exponent_107v("32")[1], 2)}}, {{eval:number((ch02.exponent_107v("32")[0] - 2) / ch02.exponent_107v("32")[1], 2)}}σ from 2, a tension by the thresholds of {{ref:ch:1}}. One digit of one reading, a difference of a single punto in the shortest distance, moves the verdict across a threshold, because the first distance is the smallest and a punto is 3 % of it. A table without a stated uncertainty answers a sharp question only as well as its least certain reading, and the verdict on the power of the time must be reported with the reading it assumes.
 
 ## Why a rolling ball keeps the law {#sec:plane}
 

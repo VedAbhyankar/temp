@@ -283,3 +283,32 @@ degrees; the normal distribution named for what it is; the mass's place in the l
 to Chapter 21; Problem 1.4's repeating block. Left: the scalar-times-vector paragraph of 1.10 uses components before
 Chapter 3 defines them; the sine's series in 1.4 is stated without its derivation; the phone-width figures not rechecked by the
 reviewer (headless Chrome will not lay out at 390 px); Kater's page.
+
+## 14. Chapter 2 rewritten as the world book's (`book/ch02-world`, 2026-11-22)
+
+The map is `docs/book/maps/ch02.md`. The first sprint wrote Sections 2.1 to 2.7 (the folio, the average speed, the
+speed at an instant, the derivative, the mean value inequality, distance as an area, the mean speed theorem) and kept
+the old text of the later sections in place, its proofs moved onto the mean value inequality.
+
+Met in Sections 2.1 to 2.7: N1 (eight numbered examples, each with its figure or table: the folio's ranges, its
+average speeds, Zeno's stages, the speed at one second, the folio's rates, the speedometer, the sums of a 2 s fall,
+the ball thrown down; "you" where the reader would assume a rate bounds a change without proof), N2 (a figure for the
+apparatus, the position-time graph with its chords, the race, the chords closing on a tangent, the square and its
+slopes, the bisection, the rectangles shrinking, the trapezium and its mean-speed rectangle), M1, M3 and V8 (the
+average velocity, the limit of a sequence and of a quotient, the derivative, the limit of a sum and of a multiple,
+the derivatives of 1, t and t², the weighted mean of chords, the mean value inequality, a zero derivative gives a
+constant, the left and right sums and their gap, the definite integral as the one number in nested ranges of sums,
+the fundamental theorem for a monotone rate, the mean speed theorem twice, the geometric sum, each proved where it
+is first needed; the results used before proof in the old text, Rolle's theorem and the extreme value theorem, are
+no longer used), M9 and S24 (the sums to the integral with the error of stopping short, Zeno's stages as nested
+ranges), M10 (C = √2 found, Chapter 1's constant), F14 (the position-time graph and the speed-time graph each said as
+a change of representation), H3 (Galileo's definition and Theorem I mapped term by term), D1 and D2 (the folio's
+least count from Drake's rule, and the record shown to scatter beyond it, so that ranges from the least count are
+not taken to hold the truth), S1 and S2 (the folio carries every section; each opens on what the last left open).
+
+Partly met: H2 (the folio's apparatus is Drake's inference, told as his, beside the apparatus of 1638 drawn; the
+folio's own apparatus is unknown), H5 (Oresme's figure and date rest on MacTutor; Clagett's edition is unread).
+
+Left for the second half: 2.8 to 2.14 (the odd numbers and their converse, the folio judged under stated models, the
+rolling ball's factor and what it assumes, the pull at the ground, the closed form, forward Euler, halving the step)
+and the problems.
