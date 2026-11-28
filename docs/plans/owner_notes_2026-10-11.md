@@ -638,3 +638,19 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      gets a reader's manual (`simulation/language/MANUAL.md`, every construct with an example program); the numpy
      backend is held, and CLAUDE.md rule 1 records the hold; speed and the sandbox's finish, the films, and the lab pages
      keep their lanes.
+
+143. The owner, 2026-11-29: the presets and simulations of the actual experiments are to be heavy, comprehensive and
+     thorough: every experimentalist and every important experiment, in depth and breadth (Stern, Millikan, Michelson,
+     Compton, the measurements that confirmed Planck, and the rest), told with the book's historical thread in the
+     manner of the best science storytelling. Measured that day against the 558 presets: present in some form are
+     Galileo, Cavendish, Michelson and Morley, Millikan, Stern and Gerlach, Davisson and Germer, Young, Foucault,
+     Joule, Faraday, Oersted, Coulomb, Thomson, Pound and Rebka, Eddington, Hubble, Perrin, Kater, Boyle, Bell, Lamb,
+     Zeeman, FIRAS, Cherenkov, GW150914, Hulse and Taylor, Kepler, Halley, Le Verrier, Balmer, Kusch, Shapiro, GPS,
+     Casimir and Hall; absent by name are Compton, Rutherford with Geiger and Marsden, Ampère, Hertz, Chadwick, Eötvös,
+     Hafele and Keating, Fizeau, Rømer, Bradley, Charles, Aspect, Franck and Hertz, Stark, Lummer and Pringsheim's
+     black body, COBE, Wu, Kamerlingh Onnes, Meissner, Raman, Anderson, Hess, Reines and Cowan, Mössbauer, Torricelli,
+     Pascal, Archimedes, Bernoulli, Reynolds's pipe, Stokes, Rayleigh, Tyndall, Bohr, Rowland, Kirchhoff. The
+     coordinator's ruling (item 94): the master list `docs/lab/experiments.md` is a foundation of the march; each
+     stop builds the experiments that belong to its tiers as historical presets with their apparatus, recorded
+     numbers, sources and σ, told in the explainer, the lab page and the book. The march itself is written into
+     `roadmap.md` ("How the work proceeds"), replacing the six lanes.

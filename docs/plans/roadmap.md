@@ -58,80 +58,51 @@ The sandbox lags, worst in the charges, light and thermodynamics presets. The te
 its 441 files holding 9.5 of them, and 48 tests fail for causes HANDOVER lists. No tier has yet passed the rigour
 gate.
 
-## How the work proceeds
+## How the work proceeds (the march, owner notes 141 to 143)
 
-The coordinator runs the work as six lanes and one gate. Each lane is a loop with a number that measures it, and the
-numbers stand on HANDOVER's scoreboard, updated at every stop. Builders are the cheapest model that does the work to
-the standard. Every branch that changes logic, a figure, a claim or a text a reader sees passes an Opus review
-before it reaches `main`. The pace is set by the usage budget: two builders and one review at a time.
+Nearly every open task is work on a tier: its preset families and its experiments, its rigour gate and backlog,
+its calls to the standard library's `math` that should be the project's own functions, its long docstrings, its
+explainers and lab page, its presets written in the scene language, its figures, and the book's chapters on it. Done
+as separate lanes, each re-read the same tier and needed its own review. The work now runs as one march through the
+tiers in reading order, visiting each once, with the book's chapters on a tier written right after it, when its
+presets and figures stand ready. The rolling window, the tier pass, the lab lane, the clarity rules, the `math`
+audit, the rigour sweep's backlog and the language's coverage all happen inside the march's stops.
 
-The tier pass (lane A) visits each tier once and leaves it finished. It gives each topic its family of worlds and
-the sandbox controls they need. It passes the tier through the rigour gate, closing the backlog items and the
-failing tests that belong to it; a failing test is fixed where it shows the physics wrong and updated where it pins
-an old number, and no test is added for its own sake. It makes the tier's text clear: docstrings of about six lines
-with their proofs moved whole into the notes, the lesson's prose to the book, the lab page built from runs. Tier 13a
-goes through its gate and clarity next, then Tiers 13b to 19, then 0 to 12.
+Before the march leaves Tier 1, six foundations are laid once, because every stop needs them. Chapter 2 is finished
+and reviewed. The documents are reorganised into five places (`docs/book/`, `docs/lab/`, `docs/notes/`,
+`docs/project/`, `docs/guides/`) by a re-runnable script, with a sitemap in `docs/README.md` and a README in every
+top-level directory and every package of the three engines. `tools/worklist.py` prints any tier's worklist at no
+token cost, and `tools/scoreboard.py` writes HANDOVER's scoreboard from it. The default test suite is cut to about
+fifteen minutes, with the long files in a nightly job and the sandbox tests' memory leak fixed. The first speed
+sprint gives every frame a time budget, caches the drawn curves and refreshes the gauges five times a second. The
+figure library and `tools/build_lab.py` are built. And the master list of experiments, `docs/lab/experiments.md`,
+is written: every experiment that shaped physics (Galileo's planes, Cavendish's balance, Rømer and Bradley and
+Fizeau on light, Young's slits, Faraday's ring, Hertz's sparks, Michelson and Morley, Thomson's tube, Millikan's
+drops, Rutherford, Geiger and Marsden's foil, Planck against Lummer and Pringsheim, Compton's scattering, Franck and
+Hertz, Stern and Gerlach, Davisson and Germer, Chadwick, Anderson's positron, Hess's balloons, Kamerlingh Onnes,
+Wu's cobalt, Reines and Cowan, Pound and Rebka, Hafele and Keating, Aspect, COBE and LIGO among them), each with the
+experimenter, the year, what it measured, its primary source, its tier, and the state of its preset.
 
-The rolling window (lane E) runs behind it, slowly. One Opus reviewer walks up from Tier 0 through everything a
-tier owns, its code, presets, explainers, lesson and the book's passages on it, against both ledgers and the rigour
-gate. It fixes small things where it finds them and files the rest for the tier pass. Tiers 0 to 12, which the tier
-pass reaches last, are reviewed from the start.
+The march has sixteen stops: Tiers 0 and 1 with Chapters 1 to 3; 2 to 4 with 4 to 6; 5 with 7 to 9; 6 to 8 with 10
+to 12; 9 with 13 and 14; 10 with 15 and 16; 11a to 11d with 17 to 20; 12 with 21 and 22; 13b with 23 and 24; 15a to
+15d with 25 to 28; 13a with 29 and 30; 14a to 14e with 31 to 35; 19 and 14d with 36 to 38; 16 with 39 and 40; 17 with
+41 to 44; 18 with 45, 46 and the epilogue; each with its interlude. A stop follows one procedure, written once in
+`docs/project/stop.md`. The worklist script lists the stop's work. Build sprints convert its bare `math` calls to
+the project's own functions (each reading's range shown to hold or tighten by `compare_runs`), complete its families
+and alternate universes, build every experiment of the master list that belongs to it as a historical preset (the
+apparatus as built, the numbers as recorded, the run beside them in σ, the story told in the explainer, the lab page
+and the book as it unfolded, in the manner of the best science storytelling), fix its explainers, links, docstrings
+and failing tests, build its lab page, and extend the scene language so its presets are written whole, each new
+construct added to the language's manual. The chapters follow, by the Opus writer. One Opus review covers the stop,
+then the merge, the scoreboard, and the stop's film if it has a flagship.
 
-The figures (lane F) start with a library built once: vectors, labels, axes, scale bars, angle arcs, free-body
-diagrams, graphs, apparatus, energy levels, cycles and wave functions. Every figure is drawn from a run by a script,
-so its alignment is computed. An audit then finds every passage in the book, the lessons, the explainers and the lab
-pages where an object, a worked example or an equation about space or time appears without a figure; that count is
-the lane's measure. The figures follow, quantum mechanics and thermodynamics first.
+After the march come the rest of Phase R (its numpy backend on the owner's word), Phase B, the worlds and the
+advanced simulations, the compiled port, and the history road-tree with the project's tier-by-tier history.
 
-The language (lane B) improves against its own census. `tools/language_coverage.py` writes every preset as a program
-and compiles it back. Each sprint takes what blocks the most presets, adds it to the grammar, the compiler and the
-writer, and runs a round trip on one preset per new construct to check that the program builds the same scene. What
-the presets show about the format changes the grammar in the same sprint. The 59 presets outside the Scene need a
-construct for runs, wave functions, spectra and lattices; its design comes after the calls the census lists next.
-
-Structure (lane C) takes one-off steps at quiet points. The three-engine split comes first: `mathematics/`,
-`physics/` in packages named for the subject, and `simulation/`, with each module carrying its tier as a constant.
-It is a scripted move, checked by snapshots of every preset's readings taken before and after, which must agree bit
-for bit. The test suite's time follows. A default suite of the fast files should run in about fifteen minutes; the
-previews, saved runs and long sweeps go to a nightly job, and the memory leak in the sandbox's tests is found and
-fixed. Then the rest of the restructuring: a numerical backend beside the reference one, with its error bounded by rounding analysis or verified enclosures so every float carries its error; algorithms of better order (the FFT, multigrid,
-Barnes–Hut, Krylov propagators, cluster updates); benchmarks per tier; Pyodide; and a live runtime with a frame
-budget. A port to a compiled language, with dimensions in its type system and the Python engine as its oracle, comes
-after.
-
-Speed (lane D) measures before it changes anything. `tools/frame_profile.py` times every preset's frame with stepping
-and drawing apart and profiles the slowest. Each sprint then removes the largest hot spot and measures again, toward
-sixty frames a second. A fix may cache what has not changed, recompute a field only when its sources move, draw once
-into an image, or refresh a slow panel less often. It may never drop or narrow a range the reader reads. The fixes
-land on the split's layout.
-
-The finish of the simulation is judged against the polished space simulations and games the owner names
-(note 140), and so is everything else a reader sees. Speed is the first half of that bar. The second half is the
-look and the feel. Bodies drawn with depth, light and shading in a real 3D view. A camera that orbits, zooms and
-follows smoothly. Trails, glow and motion that interpolate between steps, so a slow step never shows as a stutter.
-A heads-up display that shows the readings that matter and keeps the rest a click away. Controls that respond at
-once and explain themselves. A first minute in which a new reader loads a world and understands it. Lane D carries
-both halves: each sprint after the worst hot spot takes one family of presets and brings its look and feel to the
-bar, judged side by side with the reference. The references are Universe Sandbox, Kerbal Space Program and SpaceEngine
-(the owner, 2026-11-15). The finish is built on the rigour and keeps all of it: the rendering stays inside
-`viz/`, with PySide6's own OpenGL widgets, draws only what the simulation reports, and shows every reading with its
-range; a smooth picture between steps is labelled as drawing, and no number on screen comes from it.
-
-The renderings take a builder whenever another lane waits on a review. The five films made so far are reviewed
-against the owner's notes, then flagships 2 and 4 to 12 are made from `renderings.md`, and new ideas are added there
-as they come.
-
-The book itself waits for the figures and the voice. It then resumes at Chapter 32, written chapter by chapter by an
-Opus writer against `docs/book/FEEDBACK.md`, and Chapters 1 to 31 get a pass against the same ledger. The owner's own
-sources (item 129) are read into a map by chapter and cited by locator. The history's road-tree and the project's
-tier-by-tier history follow the book.
-
-After the restructuring comes what only the new engine can reach (Phase B). That means fluids in two and three
-dimensions and turbulence, many-body quantum mechanics, small lattice gauge theory, numerical relativity, the
-microwave background's spectrum, and plasmas. After them come the advanced worlds of item 133: wind and weather, air
-on bodies, water, fire, the solid Earth, soft matter, climate and life's physics, each judged against a measurement.
-The worlds of `worlds.md`, written in the finished language and measured by the benchmark worlds W1 to W8, close the
-project.
+The pace is set by usage. One agent at a time. Scripts do every check, count and run, detached. Opus is spent on the
+book, the stop reviews and the hardest physics; Haiku builds the rest, Sonnet where Haiku has failed a kind twice.
+Briefs point to `stop.md` and the worklist; an agent retires near 200,000 tokens of context. The coordinator reports
+once a stop, and at once when something breaks.
 
 ## The standards every lane carries
 
