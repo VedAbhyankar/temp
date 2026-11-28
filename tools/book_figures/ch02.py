@@ -839,7 +839,7 @@ def folio_models():
         t = model_test(model)
         f = Frame(54 + i * 205, 36, 160, 200, (0.5, 8.5), (-40, 40))
         body.append(title(54 + i * 205, 20, label))
-        body.append(f.axes(ticks(1, 8, 1), ticks(-40, 40, 20), "time n", "punti" if i == 0 else ""))
+        body.append(f.axes(ticks(1, 8, 1), ticks(-40, 40, 20), "time n, residual in punti", ""))
         body.append(segment(f.x(0.5), f.y(0), f.x(8.5), f.y(0), "truth", 1.2))
         for n, d, s in zip(TIMES, readings_107v("33"), t["sigma"]):
             r = float(d) - t["k"] * n * n
@@ -884,7 +884,7 @@ def plane_forces():
     body.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" style="fill:var(--range, #1d5fc8);'
                 'fill-opacity:0.35;stroke:var(--range, #1d5fc8)"/>')  # fmt: skip
     body.append(arrow(cx, cy, 0, g, "refuse", 2.2))
-    body.append(text(cx + 8, cy + g - 4, "g", "start", "refuse", 13))
+    body.append(text(cx - 8, cy + 0.7 * g, "g", "end", "refuse", 13))
     along = g * math.sin(th)
     ax, ay = cx - along * math.cos(th), cy + along * math.sin(th)
     body.append(arrow(cx, cy, ax - cx, ay - cy, "truth", 2.2))
@@ -905,10 +905,11 @@ def pull_with_height():
     f = Frame(64, 30, 420, 220, (0, 2000), (5, 10.5))
     body = [f.axes(ticks(0, 2000, 500), ticks(5, 10, 1), "height above the mean radius, km", "pull, m/s²")]
     body.append(line(f, [(h, g * (big_r / (big_r + h * 1000)) ** 2) for h in range(0, 2001, 20)], "truth", 2.0))
-    body.append(line(f, [(0, g), (2000, g * (1 - 2 * 2e6 / big_r))], "ink-3", 1.4, "5 4"))
+    h_end = big_r * (1 - 5 / g) / 2 / 1000  # where the bound meets the frame's floor, 5 m/s²
+    body.append(line(f, [(0, g), (h_end, 5.0)], "ink-3", 1.4, "5 4"))
     body.append(line(f, [(0, g), (2000, g)], "ink-3", 1.0, "2 3"))
-    body.append(key(86, 196, [("truth", "g_R (R/(R + h))²"), ("ink-3", "g_R (1 − 2h/R)", "dash"),
-                              ("ink-3", "g_R, a uniform field", "dotted")], size=10))  # fmt: skip
+    body.append(key(86, 196, [("truth", "g(R) × (R/(R + h))²"), ("ink-3", "g(R) × (1 − 2h/R)", "dash"),
+                              ("ink-3", "g(R), a uniform field", "dotted")], size=10))  # fmt: skip
     return svg(510, 290, "The pull against height, with the bound of a uniform field", "".join(body))
 
 
@@ -937,7 +938,7 @@ def roots():
     body.append(line(f, [(t / 100, 20 * t / 100 - 0.5 * g * (t / 100) ** 2) for t in range(0, 431)], "truth", 2.0))
     body.append(line(f, [(0, 0), (4.4, 0)], "ink-3", 1.0, "4 3"))
     body.append(dots(f, [(t1, 0), (t2, 0)], "refuse", 4))
-    body.append(text(f.x(0) + 10, f.y(0) + 16, f"t₁ = {t1:.4g} s", "start", "refuse", 11))
+    body.append(text(f.x(0) + 10, f.y(0) + 16, f"t₁ = {t1 * 1e8:.4g} × 10⁻⁸ s", "start", "refuse", 11))
     body.append(text(f.x(t2) - 8, f.y(0) + 16, f"t₂ = {number(t2, 5)} s", "end", "refuse", 11))
     body.append(text(f.x(2.04), f.y(20.4) - 8, "x = 20 t − ½ g t²", "middle", "truth", 11))
     return svg(510, 290, "The ball thrown up and the two moments it is 1 micrometre above the hand", "".join(body))
