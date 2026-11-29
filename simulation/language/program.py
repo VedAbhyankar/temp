@@ -342,7 +342,7 @@ def _vector(vector):
     polar = _polar_text(vector)  # the cause the author set, where the components are its polar form
     if polar is not None:
         return polar
-    if any(_pull_text(part) for part in vector):  # the pull of a planet: its name, not the number it derives
+    if any(_pull_text(part) for part in vector):  # the pull of a planet: written as its name
         return f"({', '.join(_pull_text(part) or _quantity(part, None) for part in vector)})"
     if any(_ranged(part) for part in vector):
         return f"({', '.join(_quantity(part, None) for part in vector)})"

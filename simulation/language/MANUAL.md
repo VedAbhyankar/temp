@@ -8,8 +8,8 @@ no physics. The design is `docs/project/plans/language.md`; the package is descr
 ## 1. What a program is
 
 A program is the causes the author set, in the order of the Scene's calls. A body's velocity is
-`polar(20 m/s, 45 degrees)`, not its two components to sixteen digits; the planet's pull is
-`surface_pull(earth)` or `planet earth`, not -9.82 m/s^2. A value the program does not write is the
+`polar(20 m/s, 45 degrees)`; the two components to sixteen digits are the Scene's to derive. The planet's pull is
+`surface_pull(earth)` or `planet earth`; the number -9.82 m/s^2 is derived from it. A value the program does not write is the
 Scene's default, and the compiler reports each default it used.
 
 Three properties hold:
@@ -129,7 +129,7 @@ body "Cue ball"
 
 A `body` is made by the Scene call its properties pick: a `mass` makes `add_body`; a `mass` and a `shape` make
 `add_rigid_body` (`disc r`, `box w by h`, `dumbbell d`, `ring r`); no mass makes `add_object`, which is moved by
-its `a`. A `static` body has a `shape` and an `x` and never moves (Tier 7).
+its `a`. A `static` body has a `shape` and an `x`, and it stays where it is (Tier 7).
 
 | Property | Unit | Default | Notes |
 |---|---|---|---|
@@ -238,7 +238,7 @@ value with its range otherwise. `scene_program(scene)` writes a scene from its s
 ## 5. What the language cannot yet say
 
 From `tools/language_coverage.py` (`docs/lab/language_coverage.md`): the presets written as programs and
-compiled back. The calls with no statement, by the number of presets that make them:
+compiled back. Of 558 presets, 186 are whole, 290 partly, 59 outside the Scene, 2 do not compile and 21 the writer fails on. The calls with no statement, by the number of presets that make them:
 
 - Springs, gases, flows, optical tables, paths, rays, spin lattices (`add_spring`, `add_gas`, `add_flow`,
   `add_optical_table`, `add_path`, `add_ray`, `add_spin_lattice`).
@@ -247,9 +247,9 @@ compiled back. The calls with no statement, by the number of presets that make t
   `set_system_integrator`), wave benches, grids, probes, Brownian grains and uniform magnetic fields
   (`add_uniform_magnetic_field`).
 - A static body with an orientation; a charge set after the run began; `collisions none` by name.
-- `param` and `find` (the parameter and inverse searches), `ask` and `compare` (kept, not answered), the
+- `param` and `find` (the parameter and inverse searches), `ask` and `compare` (kept on the program, with no run to answer them), the
   watch extremes, datasets, `lifetime` and `colour`.
-- A value the preset computed with no short form is written as a number with its range, not as its cause.
+- A value the preset computed with no short form is written as a number with its range; its cause is lost.
 - Presets whose physics is outside the Scene's calls (their evidence rows, compare or saved runs) write only
   their settings: the coverage run counts them as outside the Scene.
 
