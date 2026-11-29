@@ -25,13 +25,17 @@ def nice_ticks(low, high, count=5, unit=""):
     first = math.ceil(low / step - 1e-9) * step
     out, v = [], first
     while v <= high + 1e-9 * step:
-        out.append((v, f"{v:.{max(0, -math.floor(math.log10(step)))}f}{unit}".replace("-", "−")))
+        if abs(v) >= 1e5 or (v != 0 and abs(v) < 1e-3):
+            shown = number(v, 3) + unit
+        else:
+            shown = f"{v:.{max(0, -math.floor(math.log10(step)))}f}{unit}".replace("-", "−")
+        out.append((v, shown))
         v += step
     return out
 
 
 def _margins(width):
-    return (50, 26, 14, 46) if width >= 420 else (44, 24, 10, 44)  # left, top, right, bottom
+    return (50, 26, 26, 46) if width >= 420 else (44, 24, 24, 44)  # left, top, right, bottom
 
 
 def wavelength_rgb(nm):
@@ -95,6 +99,10 @@ def _legend_row(placer, x, y, entries, limit, size=10):
     return "".join(out), row + 1
 
 
+def _short(words, limit=30):
+    return words if len(words) <= limit else words[: limit - 1] + "…"
+
+
 def graph(curves, *, xlim, ylim, xticks, yticks, xlabel, ylabel, points=(), width=560, caption="A graph",
           legend=True, height_ratio=(0.62, 0.9)):
     """Axes with ticks and units, curves (dict(pts, ink, label, dash, band=(lows, highs) optional)), data
@@ -102,6 +110,7 @@ def graph(curves, *, xlim, ylim, xticks, yticks, xlabel, ylabel, points=(), widt
     marks lie. `xticks` / `yticks` are lists of (value, label); labels carry the units."""
     w, h = width, _h(width, *height_ratio)
     left, top, right, bottom = _margins(width)
+    left = max(left, 0.64 * 11 * max(len(t[1]) for t in yticks) + 12)  # room for the widest tick label
     frame = Frame(left, top, w - left - right, h - top - bottom, xlim, ylim)
     placer = Placer(w, h)
     out = [frame.axes(xticks, yticks, xlabel, ylabel)]
@@ -114,14 +123,14 @@ def graph(curves, *, xlim, ylim, xticks, yticks, xlabel, ylabel, points=(), widt
             out.append(band(frame, xs, c["band"][0], c["band"][1], c.get("ink", "range")))
         out.append(line(frame, c["pts"], c.get("ink", "range"), 2.0, c.get("dash")))
         drawn += [(frame.x(a), frame.y(b)) for a, b in c["pts"]]
-        entries.append((c.get("ink", "range"), c["label"]) + ((c["dash"] and "dash",) if c.get("dash") else ()))
+        entries.append((c.get("ink", "range"), _short(c["label"])) + ((c["dash"] and "dash",) if c.get("dash") else ()))
     for d in points:
         for x, y, lo, hi in d["pts"]:
             out.append(bar(frame, x, lo, hi, d.get("ink", "truth")))
             drawn += [(frame.x(x), frame.y(v)) for v in (lo, hi)]
         out.append(dots(frame, [(p[0], p[1]) for p in d["pts"]], d.get("ink", "truth"), 3.2))
         drawn += [(frame.x(p[0]), frame.y(p[1])) for p in d["pts"]]
-        entries.append((d.get("ink", "truth"), d["label"], "dot"))
+        entries.append((d.get("ink", "truth"), _short(d["label"]), "dot"))
     placer.avoid_points(drawn)
     if legend and entries:
         out.append(_legend(placer, frame, entries, drawn))

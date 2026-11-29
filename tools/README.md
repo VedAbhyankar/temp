@@ -58,3 +58,6 @@ Measured on 2026-10-07, one cloud container, CPython 3.13.16 against PyPy 7.3.23
 - Python's `sum()` of floats is compensated from 3.12 and plain on PyPy 3.11 (`sum([0.1] * 10)` is 1.0 and 0.9999999999999999), so a few last bits differ: in `SPINNING_BATON` the baton's sideways velocity, a rounding residue near 5e-14 m/s, differs by one unit in its last place from step 750 on. `math.sin`, `cos`, `exp`, `log`, `pow`, `hypot`, `fsum` and `float` repr agreed bit for bit on 2 x 10^5 values.
 - `math.fma` is Python 3.13's: the tier 9 string (`PLUCKED_AT_A_FIFTH`) cannot step under PyPy 3.11, and its three rounding tests (six cases) skip there.
 - Three tests fail on CPython as on PyPy: `test_tier0_notes`, `test_tier2_notes` (assumption ids), `test_tier7_presets[BALL_BOUNCES_HIGHER]`.
+
+- `figlib/`: the figure library (composites for free-body diagrams, apparatus, fields, cycles, levels, wave functions, graphs; every label placed by the geometry, drawn at two widths). `python tools/figlib/demo.py` writes `docs/lab/figures.html`; `python tools/figlib/check.py PAGE [OUT]` runs the overlap test and renders at 1000 and 390 px (the phone width through an iframe: headless Chrome lays out no narrower than 500 px).
+- `build_lab.py TIER`: the lab page `docs/lab/tier<N>.html` from the tier's runs (only Tier 0 so far).

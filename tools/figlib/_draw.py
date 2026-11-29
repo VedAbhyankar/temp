@@ -276,7 +276,7 @@ class Placer:
 
 
 def finish(width, height, caption, body):
-    """The drawing, after the overlap test; a failing test is an error, never a figure."""
+    """The drawing, after the overlap test; a failing test raises an error and gives no figure."""
     from book_figures._labelcheck import problems
 
     out = svg(width, height, caption, body)

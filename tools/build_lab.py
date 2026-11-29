@@ -137,16 +137,17 @@ def figures_of(scene, key):
     """The responsive figures of a run: position against time and velocity against time, one curve a body."""
     bodies = run_columns(scene)
     out = []
-    for kind, stem, unit, name in (("position", "x", "m", "position"), ("velocity", "v", "m/s", "velocity")):
+    for stems, unit, name, shown in ((("x", "y", "z"), "m", "position", "m"), (("v", "v_x", "v_y", "v_z"), "m_per_s", "velocity", "m/s")):
         curves, lows, tmax = [], [], 0.0
         for k, (body, cols) in enumerate(bodies.items()):
-            heads = [h for h in cols if re.fullmatch(rf"{stem}\w*_{re.escape(unit)}", h) and "radius" not in h and "calculator" not in h]
+            heads = [f"{stem}_{unit}" for stem in stems if f"{stem}_{unit}" in cols]
             if not heads:
                 continue
             head = max(heads, key=lambda h: (max(v for v in cols[h] if v is not None) - min(v for v in cols[h] if v is not None)))
             times = cols["time_s"]
             pts = thin([(t, v) for t, v in zip(times, cols[head])])
-            radius = cols.get(head.replace(f"{stem}", f"{stem}_radius", 1))
+            stem = head[: -len(unit) - 1]
+            radius = cols.get(f"{stem}_radius_{unit}")
             ink = ("range", "truth", "pass", "refuse", "#6b33a6", "#0d6577")[k % 6]
             c = dict(pts=pts, ink=ink, label=body)
             if radius and any(r and r > 0 for r in radius):
@@ -171,8 +172,20 @@ def figures_of(scene, key):
         caption = (f"{name.capitalize()} against time, read from the run of {key} (solid: the simulation's value; band: its range, "
                    "where it has one; dashed: the calculator's closed form).")
         out.append(page.figure(plots.graph, caption, curves, xlim=(0, tmax), ylim=(lo - pad, hi + pad), xticks=xt, yticks=yt,
-                               xlabel="time, s", ylabel=f"{name}, {unit}"))
+                               xlabel="time, s", ylabel=f"{name}, {shown}"))
     return out
+
+
+def _cell(value):
+    """An event cell: a value with a range as "value ± radius", anything else as text."""
+    if isinstance(value, dict) and "value" in value:
+        try:
+            return f"{value['value']:.7g} ± {value.get('radius', 0):.2g}"
+        except (TypeError, ValueError):
+            return str(value)
+    if isinstance(value, float):
+        return f"{value:.7g}"
+    return str(value)
 
 
 def events_table(scene):
@@ -182,7 +195,9 @@ def events_table(scene):
         return ""
     if not rows:
         return ""
-    return "<h4>Events</h4><pre>" + html.escape("\n".join("  ".join(str(c) for c in (r if isinstance(r, (list, tuple)) else r.values())) for r in rows)) + "</pre>"
+    rows = [list(r if isinstance(r, (list, tuple)) else r.values()) for r in rows]
+    return "<h4>Events</h4><table><tbody>" + "".join(
+        "<tr>" + "".join(f"<td>{html.escape(_cell(c))}</td>" for c in r) + "</tr>" for r in rows) + "</tbody></table>"
 
 
 def build(tier):
@@ -205,16 +220,16 @@ def build(tier):
                     lacking.append(f"{p.key}: the run gave no position or velocity curve to draw (no body of one axis with a changing value)")
                 body.append("".join(figs) + events_table(scene))
                 body.append(f"<p><small>The run: {steps} steps, stopped {html.escape(str(readings.stop_label(scene)))}.</small></p>")
-            except Exception as error:  # a run that fails is shown, not hidden
+            except Exception as error:  # a run that fails is listed on the page
                 lacking.append(f"{p.key}: the run failed ({type(error).__name__}: {error})")
                 body.append(f"<p><strong>The run failed:</strong> {html.escape(str(error))[:300]}</p>")
             ex = EXPLAINERS / f"{p.key}.md"
             if ex.exists():
-                body.append("<details open><summary>Explainer</summary>" + markdown(ex.read_text(), 3) + "</details>")
+                body.append("<details open><summary>Explainer</summary>" + markdown(ex.read_text(), 1) + "</details>")
             else:
                 lacking.append(f"{p.key}: no explainer file")
             if p.key in walk:
-                body.append("<details><summary>The walkthrough's stage</summary>" + markdown(walk[p.key], 3) + "</details>")
+                body.append("<details><summary>The walkthrough's stage</summary>" + markdown(walk[p.key], 1) + "</details>")
             else:
                 lacking.append(f"{p.key}: no stage of docs/lab/walkthrough/tier{tier}.md loads it")
             if getattr(p, "evidence", None) is None:
@@ -227,7 +242,7 @@ def build(tier):
     lacking.append("the sandbox's own views (the screenshots of docs/lab/walkthrough/ are not placed)")
     head = (f'<h1>Tier {tier}: the lab page</h1><p>{count} presets, in their families, each with its figures read from its run, '
             "its explainer and the walkthrough's stage that loads it. Built by <code>tools/build_lab.py</code> from the runs; "
-            "a built page is output, not edited.</p><ul>" + "".join(toc) + "</ul>")
+            "a built page is output: edit the source and rebuild.</p><ul>" + "".join(toc) + "</ul>")
     guide_html = ("<h2>Guide pages</h2><ul>" + "".join(f'<li><a href="guide/pages/{g.name}">{g.stem}</a></li>' for g in guides) + "</ul>") if guides else ""
     tail = "<h2>What this page lacks</h2><ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in lacking) + "</ul>"
     css = "section{border-top:1px solid var(--rule);margin-top:2rem}details{margin:1rem 0}summary{cursor:pointer;font-family:var(--font-mono)}pre{overflow-x:auto;background:var(--code-bg);padding:.6rem}"
