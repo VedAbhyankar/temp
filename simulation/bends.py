@@ -11,6 +11,7 @@ from physics.dynamics import closed_form
 from physics.momentum import collisions, descartes
 from physics.gravitation import fields
 from physics.collision import outline
+from mathematics.quantity import METRE_PER_SECOND, Quantity, require
 from simulation import interactions, universe
 
 # --- Tier 1: the metric of space (A1.3, A5.14) ---------------------------------------------
@@ -42,6 +43,49 @@ universe.register_bend(
     "does, and angular momentum or energy is lost (A5.13).",
     checked=_metric,
     rule=_metric_rule,
+)
+
+
+# --- Tier 1: velocities add (A1.13), re-opened at Stop 1 -------------------------------------
+
+NO_LIMIT = Quantity(0.0, METRE_PER_SECOND)  # ours: no speed limit, relative velocity is u - v (A1.13)
+
+
+def _limiting_speed(limit):
+    """The limiting speed: 0 m/s in our universe, else a speed surely above 0 (A1.13)."""
+    require(limit, METRE_PER_SECOND, "a limiting speed")
+    if limit.value == 0.0 and limit.radius == 0.0:  # A1.13: ours, Galileo's subtraction
+        return limit
+    if not limit.lower > 0.0:  # A1.13: a limit that may be zero or negative limits nothing
+        raise ValueError(f"a limiting speed is surely above 0 m/s, not {limit!r}")
+    return limit
+
+
+def _limit_rule(limit):
+    if limit.value == 0.0:
+        return "the velocity of one body seen from another is the difference of their velocities, with no limit"
+    return (
+        f"the velocity of one body seen from another is Lorentz's composition for the limiting speed "
+        f"{limit.value:g} m/s: a speed reaches it for no body, and two velocities add to less than their sum"
+    )
+
+
+universe.register_bend(
+    "A1.13",
+    "Velocities add",
+    tier=1,
+    ours="the velocity of one body seen from another is the difference of their velocities, with no limit",
+    parameter="the limiting speed c'",
+    kind="number",
+    unit="m/s",
+    ours_value=NO_LIMIT,
+    allowed="0 m/s (Galileo's subtraction, no limit), or a speed surely above 0 m/s",
+    meaning="A preview of Tier 13a's relativity, said as such: a velocity seen from a moving body is "
+    "composed by Lorentz's law for the limiting speed c', where our universe subtracts. No body moves at c' or "
+    "faster, the sum of two velocities is less than their sum, and at speeds far below c' the "
+    "difference is Galileo's to a part in (v / c')². The bodies' own motion is unchanged.",
+    checked=_limiting_speed,
+    rule=_limit_rule,
 )
 
 
