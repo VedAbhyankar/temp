@@ -17,3 +17,7 @@ Ideas the package rests on:
 - A quantity carries its dimension and its range. An operation on quantities returns a range that holds the exact value.
 - A vector holds one quantity per axis, all of one dimension. Scalar times vector is a product of a scalar and a vector.
 - The arithmetic is chosen per run: proven ranges where the run needs a proof, binary64 past the horizon of the proof.
+
+## The map of the mathematics
+
+What each object and operation the book uses is, which module builds it and where its proof lives: [docs/project/mathematics_map.md](../docs/project/mathematics_map.md).
