@@ -88,6 +88,14 @@ class Disc:
             return self.x + self.v * (Quantity(t, SECOND) - self.t)
         return self.x + self.v * (t - self.t)
 
+    def nominal_floats(self, t):
+        """`nominal_place(t)` as a list of floats, by the same binary64 operations (x_i + v_i (t - t0)),
+        without building the intermediate Floats."""
+        x = [c.value for c in self.x.components] if isinstance(self.x, Vector) else self.x
+        v = [c.value for c in self.v.components] if isinstance(self.v, Vector) else self.v
+        dt = t - BINARY64.number(self.t)
+        return [a + b * dt for a, b in zip(x, v)]
+
     def nominal_place(self, t):
         """Its nominal place at moment t, as Floats."""
         x, v = BINARY64.vector(self.x), BINARY64.vector(self.v)

@@ -70,7 +70,7 @@ class Vector:
     cross() (A1.6).
     """
 
-    __slots__ = ("components",)
+    __slots__ = ("components", "_length")  # _length: the magnitude, once worked
 
     def __init__(self, *components):
         if not components:
@@ -225,6 +225,15 @@ class Vector:
         within its range (A1.3, audit D1). A sum of squares is never negative: where rounding
         takes its range below zero, the range is cut at zero.
         """
+        try:  # a Vector never changes (A1.11), so its length is worked once
+            return self._length
+        except AttributeError:
+            pass
+        length = self._work_magnitude()
+        object.__setattr__(self, "_length", length)
+        return length
+
+    def _work_magnitude(self):
         total = _square(self.components[0])
         for component in self.components[1:]:
             total = total + _square(component)
