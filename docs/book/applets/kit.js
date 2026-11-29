@@ -5,7 +5,7 @@
  * chapter places it with {{applet:tier0.euler_dt}} inside a ::: figure. When the page
  * has loaded, mount(root, kit) is called with the figure's empty panel; it builds its
  * controls and drawings there. Every number an applet shows is worked out by the port
- * of the engine's arithmetic (docs/guide/quantity.js, globalThis.PhysicsQuantity) and
+ * of the engine's arithmetic (docs/lab/guide/quantity.js, globalThis.PhysicsQuantity) and
  * the ports of later tiers in docs/book/port/, so it carries its range as the
  * engine's numbers do. Colours are the book's: blue a range the engine computed, pink
  * the exact value or the calculator.

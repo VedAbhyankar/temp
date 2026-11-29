@@ -1,4 +1,4 @@
-"""Tier 7's notes, docs/tier_notes/tier7.md, a lesson in Tier 6's form: the story and
+"""Tier 7's notes, docs/notes/tier_notes/tier7.md, a lesson in Tier 6's form: the story and
 its derivations, then the reference material. Every assumption is stated by its id,
 every preset is named and shown in the coverage table, the literature is cited by
 source and lecture, and the trigger test is named and exists. An assumption or preset
@@ -10,7 +10,7 @@ import re
 from registry_checks import ROOT
 from simulation import presets, readings
 
-NOTES = ROOT / "docs" / "tier_notes" / "tier7.md"
+NOTES = ROOT / "docs" / "notes" / "tier_notes" / "tier7.md"
 SECTIONS = (
     "## Scope",
     "## The lesson",

@@ -1,4 +1,4 @@
-"""Readings for the spacetime views (docs/plans/spacetime_views.md, item 103): the boost along any direction, the
+"""Readings for the spacetime views (docs/project/plans/spacetime_views.md, item 103): the boost along any direction, the
 separation kind of pairs of events, the past light cone of an event, the projections and the distances from an event,
 as plain data with ranges. The views only draw what these return (CLAUDE.md, rule 1).
 
@@ -64,7 +64,7 @@ def separation_kinds(events, lightlike=False):
 class WorldLine:
     """A body's sampled world line as a Tier 11c path: position(t), velocity(t) and acceleration(t) in metres and m/s,
     each a 3-tuple of floats, read by linear interpolation between the trace's samples. The interpolation's error is
-    the sample spacing's, and is not in the ranges (docs/plans/spacetime_views.md, section 3)."""
+    the sample spacing's, and is not in the ranges (docs/project/plans/spacetime_views.md, section 3)."""
 
     def __init__(self, scene, object_id):
         trace = scene.trace(object_id)
@@ -172,7 +172,7 @@ def projections(scene, velocity=None, c=spacetime.C):
 def boost_plane(scene, direction, speed, c=spacetime.C):
     """The boost plane: each body's events, boosted along `direction` at `speed`, as (ct', place along the direction)
     pairs with their ranges. The places across the direction are unchanged by a pure boost along it, so this plane
-    holds the whole transformation (docs/plans/spacetime_views.md, section 2)."""
+    holds the whole transformation (docs/project/plans/spacetime_views.md, section 2)."""
     boost = boost_along(direction, speed, c)
     n = unit(direction)
     lines = {}

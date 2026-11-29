@@ -38,7 +38,7 @@ At t = 0.13 s. Both cars have bounced back at −15.5556 m/s, since the fronts g
 
 The wall's impulse is the same for every front; the front chooses the time it takes. Stretching the crush from 0.1 m to 0.6 m cuts the peak deceleration from 246 g to 41 g, and a front that holds its force steady would halve that again, to 20.5 g over the same 0.6 m. That is why crumple zones are designed to fold progressively at a near-constant force, and why the passenger compartment is made stiff: the people inside ride the car's deceleration, and the belt and airbag add their own few tenths of a metre of crush.
 
-A real car's front is plastic: it does not bounce back, and the 363 kJ ends as heat and deformed metal. Measured barrier tests give peak decelerations of tens of g over crushes near half a metre; their figures are not traced here (`docs/sources/TO_READ.md`), so the scene sets none beside its run.
+A real car's front is plastic: it does not bounce back, and the 363 kJ ends as heat and deformed metal. Measured barrier tests give peak decelerations of tens of g over crushes near half a metre; their figures are not traced here (`docs/project/sources/TO_READ.md`), so the scene sets none beside its run.
 
 ### Try
 

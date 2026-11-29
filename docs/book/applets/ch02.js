@@ -1,6 +1,6 @@
 /*
  * Chapter 2's applets, "Falling". Every number is worked by the port of the engine's
- * arithmetic (docs/guide/quantity.js, kit.Q): Particle1D.step is forward Euler with its
+ * arithmetic (docs/lab/guide/quantity.js, kit.Q): Particle1D.step is forward Euler with its
  * declared error, positionAt and realRoots are the calculator, and watchedFall is the
  * scene's watch on a body reaching a place, its window proven and judged.
  *

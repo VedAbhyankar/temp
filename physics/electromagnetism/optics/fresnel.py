@@ -5,7 +5,7 @@ Medium 1 holds the incident light, medium 2 the transmitted; n is a refractive i
 mu a relative permeability, 1 for glass, water and air. The angle is measured from the
 normal. s-light has its E across the plane of incidence, p-light in it.
 
-Derivation: docs/tier_notes/tier11d.md, "Crests that keep in step" and "Fresnel's
+Derivation: docs/notes/tier_notes/tier11d.md, "Crests that keep in step" and "Fresnel's
 coefficients".
 """
 

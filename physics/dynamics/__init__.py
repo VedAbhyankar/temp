@@ -1,4 +1,4 @@
 """Tier 2: Newtonian dynamics, force as the cause of acceleration, F = ma.
 
-Derivation: docs/tier_notes/tier2.md.
+Derivation: docs/notes/tier_notes/tier2.md.
 """

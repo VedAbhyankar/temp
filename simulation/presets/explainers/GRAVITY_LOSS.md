@@ -4,7 +4,7 @@ Two identical rockets of 1 000 kg burn 700 kg of propellant in 70 s, the exhaust
 
 ### The calculator's answer
 
-With an outside force the law of a body that sheds mass, derived from momentum (docs/tier_notes/tier4.md, "A body that sheds mass"), is m dv/dt = u dm/dt + m g. Divided by m and integrated over the burn, with u = −c d fixed:
+With an outside force the law of a body that sheds mass, derived from momentum (docs/notes/tier_notes/tier4.md, "A body that sheds mass"), is m dv/dt = u dm/dt + m g. Divided by m and integrated over the burn, with u = −c d fixed:
 
   v(t_b) = v(0) + c ln(m₀/m₁) d + ∫₀^t_b g dt.
 

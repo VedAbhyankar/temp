@@ -9,7 +9,7 @@ same way. Clairaut's announcement of November 1758 and his margin of a month are
 words, quoted by Messier (Phil. Trans. 55, 1765, in Maty's translation) and by Pingre
 (Cometographie, 1783, tome I, p. 161, in the French); the day, 13 April 1759, is the one C. Sagan
 and A. Druyan give (Comet, 1985, p. 74), a secondary source whose page was not read
-(docs/sources/TO_READ.md). The observed perihelion is the time of perihelion of the orbit fitted
+(docs/project/sources/TO_READ.md). The observed perihelion is the time of perihelion of the orbit fitted
 to the 718 observations of 1759 to 1911 (Horizons record 90000027, "SAO/1759"); Horizons prints
 no uncertainty for it, and its sigma is the one Messier's account allows: the perihelion fell
 "on the 13th of March in the morning", a half day, read as a maximum (A0.40).
@@ -67,7 +67,7 @@ PINGRE_1783 = Source(
 )
 SAGAN_DRUYAN_1985 = Source(
     "C. Sagan and A. Druyan, Comet (New York, 1985), p. 74; as cited by Wikipedia, 'Halley's "
-    "Comet', the page itself unread (docs/sources/TO_READ.md)",
+    "Comet', the page itself unread (docs/project/sources/TO_READ.md)",
     "Clairaut's perihelion, 13 April 1759, with a month's error",
     "https://en.wikipedia.org/wiki/Halley%27s_Comet",
 )
@@ -194,7 +194,7 @@ CLEMENCE_1947 = Source(
 
 # Clemence's figures in arcseconds a century, read in Berche and Medina's reprint of his table.
 # Whether each +- is a standard or a probable error is to be read in Clemence's page
-# (docs/sources/TO_READ.md); until then each is read as a standard uncertainty.
+# (docs/project/sources/TO_READ.md); until then each is read as a standard uncertainty.
 MERCURY = Dataset(
     "mercury",
     "Mercury's perihelion: Clemence's account of its advance (1947)",

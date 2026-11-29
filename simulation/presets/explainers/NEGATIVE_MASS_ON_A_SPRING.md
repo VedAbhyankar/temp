@@ -70,4 +70,4 @@ scene.stop_at_time(decimal("0.5", SECOND))
 
 ### Sources
 
-H. Bondi, "Negative Mass in General Relativity", Reviews of Modern Physics 29, 423 (1957), one mass of either sign; MIT 8.03 Fall 2004 (Lewin), Lecture 1 (simple harmonic motion); docs/tier_notes/tier9.md for Hooke's law and the calculator; docs/UNIVERSES.md for the bend.
+H. Bondi, "Negative Mass in General Relativity", Reviews of Modern Physics 29, 423 (1957), one mass of either sign; MIT 8.03 Fall 2004 (Lewin), Lecture 1 (simple harmonic motion); docs/notes/tier_notes/tier9.md for Hooke's law and the calculator; docs/notes/UNIVERSES.md for the bend.

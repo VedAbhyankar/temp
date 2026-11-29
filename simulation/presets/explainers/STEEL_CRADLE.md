@@ -38,7 +38,7 @@ The touching row spreads the blow. Its balls leave at −0.0355371, −0.0151343
 
 The textbook cradle is the rigid limit, and steel reaches it only when the balls hang apart. Touching balls send out a little of the blow backwards and keep some in ball 4: with every swing the row's motion spreads a little more, and the friction of the threads and the air turns it into the whole row swinging together, the end of every real cradle's display. Hertz's stiffening law keeps the spread small; under a linear spring the same row sends out ball 5 at 0.942 u.
 
-Herrmann and Seitz (1982) explained the cradle by this dispersion of the wave in the row, and Hutzler, Delaney, Weaire and MacLeod (2004) measured the balls' motion and set a model of Hertz contacts with dissipation beside it. Their measured velocities are not traced here (`docs/sources/TO_READ.md`), so the scene sets none beside its run.
+Herrmann and Seitz (1982) explained the cradle by this dispersion of the wave in the row, and Hutzler, Delaney, Weaire and MacLeod (2004) measured the balls' motion and set a model of Hertz contacts with dissipation beside it. Their measured velocities are not traced here (`docs/project/sources/TO_READ.md`), so the scene sets none beside its run.
 
 ### Try
 

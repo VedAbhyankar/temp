@@ -2,7 +2,7 @@
 
 A push set as a pair, gravitation's pulls between two members, a collision's impulses and
 each contact point's are listed here, and checked after every step: each pair's sum must
-hold zero within its ranges. Derivation: docs/tier_notes/tier2.md, "Newton's laws, made
+hold zero within its ranges. Derivation: docs/notes/tier_notes/tier2.md, "Newton's laws, made
 explicit".
 """
 

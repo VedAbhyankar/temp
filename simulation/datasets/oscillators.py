@@ -5,7 +5,7 @@ None of these figures is printed with an uncertainty, and none has a scatter to 
 one from: each enters as a statement (simulation.data.stated), and every comparison with
 it is undecided (A0.40). Tier 9's presets set the models' frequencies and kinds of growth
 beside them. The Millennium Bridge's figures are Dallard et al.'s own, by page. A critical
-crowd of about 165 walkers is untraced and is left out (docs/sources/TO_READ.md).
+crowd of about 165 walkers is untraced and is left out (docs/project/sources/TO_READ.md).
 """
 
 from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Dimension
@@ -166,11 +166,11 @@ OSCILLATORS = Dataset(
             SECOND,
             CROSS,
             "'typically about 0.3 s', for the slinkies the paper filmed; their masses and "
-            "stiffnesses are to read (docs/sources/TO_READ.md).",
+            "stiffnesses are to read (docs/project/sources/TO_READ.md).",
         ),
     ],
     note="Traced by web search on 2026-10-06; the Millennium Bridge rows are Dallard et al.'s, "
     "read in review on 2026-10-08. The critical crowd of about 165 walkers is untraced and left "
     "out (TO_READ.md, D9.14). Every source's own page is listed in "
-    "docs/sources/TO_READ.md, where the figures are to be read against the print.",
+    "docs/project/sources/TO_READ.md, where the figures are to be read against the print.",
 )

@@ -5,7 +5,7 @@ with the source it rests on, the place within it, and how the source was read. R
 keys are those of `docs/book/references.json`. "Read" means the text was downloaded and read at the locus given;
 "Crossref" means the bibliographic data (authors, title, journal, volume, pages, year) were read in Crossref's
 record of the DOI (https://api.crossref.org/works/DOI), the work itself unread; "secondary" means the claim is read
-in a later work that reports it. Items unread are listed in `docs/sources/TO_READ.md`, section "The book, Appendix B".
+in a later work that reports it. Items unread are listed in `docs/project/sources/TO_READ.md`, section "The book, Appendix B".
 
 ## The methods, as the code states them
 

@@ -14,7 +14,7 @@ so the second law there needs four forces more: the frame force -m Rᵀ A, the
 centrifugal m ω² x', the Coriolis -2 m ω k × v' and the Euler -m α k × x' (forces).
 Computed both ways, the two must agree within their ranges (A6.13).
 
-Derivation: docs/tier_notes/tier6.md, "A frame that turns".
+Derivation: docs/notes/tier_notes/tier6.md, "A frame that turns".
 """
 
 TIER = (6, "")  # the tier that introduced this module

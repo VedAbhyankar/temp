@@ -40,7 +40,7 @@ What the normal effect leaves out (its model error, each named):
 
 Constants are read from the project's CODATA 2022 record (physics/kinematics/records.py): e, h and c are
 exact (SI 2019), m_e and m_p are measured, and a_e is Fan, Myers, Sukra and Gabrielse (2023). The bohr magneton is
-derived, mu_B = e h / (4 pi m_e), with its uncertainty from m_e alone. The derivation is in docs/tier_notes/tier14b.md,
+derived, mu_B = e h / (4 pi m_e), with its uncertainty from m_e alone. The derivation is in docs/notes/tier_notes/tier14b.md,
 "The Zeeman effect".
 """
 

@@ -1,5 +1,5 @@
 """Tier 11b's trigger to leave, to 11c: a charge one metre from a ring feels the ring's current
-switched on at once (docs/plans/tier11b.md, "The trigger to leave")."""
+switched on at once (docs/project/plans/archive/tier11b.md, "The trigger to leave")."""
 
 import pytest
 

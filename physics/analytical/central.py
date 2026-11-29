@@ -26,7 +26,7 @@ depends on phi, the shift of phi is no symmetry of L, and Noether promises no an
 momentum: the momentum p_phi changes as the body moves, while the shift in time still
 promises the energy.
 
-Derivation: docs/tier_notes/tier10.md, "Orbits that close".
+Derivation: docs/notes/tier_notes/tier10.md, "Orbits that close".
 """
 
 TIER = (10, "")  # the tier that introduced this module

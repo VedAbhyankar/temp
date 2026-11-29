@@ -5,7 +5,7 @@ constraints into islands of bodies they join, removes what the step already appl
 last step's constraint forces, starts each persistent row from its impulse of the step
 before (warm starting), and makes passes of sequential impulses, each row's total clamped
 as its kind demands. The solve runs on nominal values; declared.py gives the ranges.
-Derivation: docs/tier_notes/tier8.md, "The solve, with a memory".
+Derivation: docs/notes/tier_notes/tier8.md, "The solve, with a memory".
 """
 
 TIER = (8, "")  # the tier that introduced this module

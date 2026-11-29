@@ -6,7 +6,7 @@ p_2) is kept, as Liouville's theorem on the energy surface promises the section 
 action of a ball thrown up for 1 s rises by m pi^2 eps^2 / (4 tau) when its path is
 wiggled; a pendulum's falls when the wiggle lasts past half a period.
 
-Derivations: docs/tier_notes/tier10.md, "Poincare's sections" and "The action of a path".
+Derivations: docs/notes/tier_notes/tier10.md, "Poincare's sections" and "The action of a path".
 """
 
 import math

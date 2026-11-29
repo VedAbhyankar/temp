@@ -2,7 +2,7 @@
 
     U = -m . B;   F = grad(m . B), by dual numbers;   tau = m x B
 
-Derivation: docs/tier_notes/tier11a.md, "A current turns a needle".
+Derivation: docs/notes/tier_notes/tier11a.md, "A current turns a needle".
 """
 
 TIER = (11, "a")  # the tier that introduced this module

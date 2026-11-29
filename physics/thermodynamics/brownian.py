@@ -20,7 +20,7 @@ The engine draws nothing at random: each step takes uniform numbers in (0, 1] fr
 simulation's seeded generator and turns them into Gaussian ones by Box and Muller's
 transformation (A12.18). Plain numbers in SI units, except the walk's places, Vectors.
 
-Derivation: docs/tier_notes/tier12.md, "The random walk that counted molecules".
+Derivation: docs/notes/tier_notes/tier12.md, "The random walk that counted molecules".
 """
 
 TIER = (12, "")  # the tier that introduced this module

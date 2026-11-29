@@ -36,4 +36,4 @@ The closed forms are in `physics/quantum/statistics/photons.py`: `peak_frequency
 ### Sources
 
 - Fixsen, D. J. (2009), The Astrophysical Journal 707, 916 (doi:10.1088/0004-637X/707/2/916); the figure and its record are in `docs/guides/data.md`, section "Tier 14d: the photon gas".
-- Planck's law and Bose's count are the subject of `docs/tier_notes/tier14d.md`, cited there by their titles.
+- Planck's law and Bose's count are the subject of `docs/notes/tier_notes/tier14d.md`, cited there by their titles.

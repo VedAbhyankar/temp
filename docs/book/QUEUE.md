@@ -8,7 +8,7 @@ first task, in the order listed, whose predecessors are done. The front's review
 A task done is struck from here in the commit that pushes it, with its branch and hash.
 
 Every task, in every stage, carries the thread from discrete to continuous (owner item 86,
-`docs/plans/discrete_to_continuous.md`, section 4). Wherever the argument passes from a discrete description to a
+`docs/project/plans/discrete_to_continuous.md`, section 4). Wherever the argument passes from a discrete description to a
 continuous one, in the mathematics (sums to integrals, steps to flows, differences to derivatives, the float to the
 real) or in the physics (bodies to densities, carriers to currents, molecules to a fluid, masses to a string, a
 lattice to a field), the text motivates the passage: why the continuous picture is wanted, the theorem or model that

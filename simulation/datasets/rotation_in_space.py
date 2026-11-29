@@ -20,7 +20,7 @@ HUDSON_OSTRO = Source(
     "Toutatis', Science 270, 84-86 (1995)",
     where="the abstract, read through OpenAlex: the dimensions 4.60 x 2.40 x 1.92 km, the "
     "period 5.41 days about the long axis and the 7.35 days 'average for long-axis "
-    "precession'. The text, with the uncertainties, was not reached (docs/sources/TO_READ.md)",
+    "precession'. The text, with the uncertainties, was not reached (docs/project/sources/TO_READ.md)",
     url="https://doi.org/10.1126/science.270.5233.84",
 )
 RAMBAUX_WILLIAMS = Source(

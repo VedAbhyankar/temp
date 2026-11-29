@@ -5,7 +5,7 @@ constraint still violated by C moves its bodies along M^-1 J^T by dP = -C / K, a
 passes, and velocities are left alone. Baumgarte's alternative, a target of -beta C / dt
 added to the velocity solve, is set in each constraint's rows. Every correction moves bodies
 by no law of motion, so the distance moved is declared (A8.7). Derivation:
-docs/tier_notes/tier8.md, "Position correction".
+docs/notes/tier_notes/tier8.md, "Position correction".
 """
 
 TIER = (8, "")  # the tier that introduced this module

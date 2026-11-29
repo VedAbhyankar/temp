@@ -56,4 +56,4 @@ scene.stop_at_time(decimal("1", SECOND))
 
 ### Sources
 
-R. W. Orloff, *Apollo by the Numbers*, NASA SP-2000-4029 (2000), Apollo 11 Ascent table; IERS Conventions (2010), Table 1.2; NIMA TR8350.2 (2000), WGS 84. Derivation: `docs/tier_notes/tier5.md`, "The turning Earth: a frame centred on the planet".
+R. W. Orloff, *Apollo by the Numbers*, NASA SP-2000-4029 (2000), Apollo 11 Ascent table; IERS Conventions (2010), Table 1.2; NIMA TR8350.2 (2000), WGS 84. Derivation: `docs/notes/tier_notes/tier5.md`, "The turning Earth: a frame centred on the planet".

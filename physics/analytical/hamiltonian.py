@@ -8,7 +8,7 @@ form; in turning coordinates H is Jacobi's integral, T_2 - T_0 + U (A10.5). H is
 along every path where L has no t. Hamilton's equations, q_dot = dH/dp and
 p_dot = -dH/dq, are a flow in phase space that keeps area (Liouville).
 
-Derivation: docs/tier_notes/tier10.md, "The Hamiltonian and phase space".
+Derivation: docs/notes/tier_notes/tier10.md, "The Hamiltonian and phase space".
 """
 
 TIER = (10, "")  # the tier that introduced this module

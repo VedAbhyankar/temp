@@ -20,7 +20,7 @@ add. Two ways of carrying are proven, by the Courant number S on d axes:
 The first way bounds the 2-norm over the grid, the second each value; either bounds every
 value's error. A source's kick adds its own rounding, and the measured constant's share: the
 kick is (dt / eps0) J with eps0 known to a relative radius (A11.33). Derivation:
-docs/tier_notes/tier11c.md, "The grid's rounding".
+docs/notes/tier_notes/tier11c.md, "The grid's rounding".
 """
 
 TIER = (11, "c")  # the tier that introduced this module

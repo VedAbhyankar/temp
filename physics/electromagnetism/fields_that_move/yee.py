@@ -10,7 +10,7 @@ Courant number S = c dt / ds both updates read
 with the curl taken across one cell. Each half-step reports the rounding it may have added
 to its GridRounding (A11.39). One class serves a line, a plane and space: the stencil is the
 same curl on each, and the axes are a choice, as a Vector's are (Rule 8). Derivation:
-docs/tier_notes/tier11c.md, "Two curls that make a wave".
+docs/notes/tier_notes/tier11c.md, "Two curls that make a wave".
 """
 
 TIER = (11, "c")  # the tier that introduced this module

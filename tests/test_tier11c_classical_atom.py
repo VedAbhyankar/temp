@@ -6,7 +6,7 @@ energy E = -k e^2 / (2 r) then falls at that rate, and dr/dt = -(4/3) (k e^2 / m
 so r^3 = r0^3 - 4 r_e^2 c t, with r_e = k e^2 / (m c^2) the classical electron radius. The
 collapse takes t = r0^3 / (4 r_e^2 c) = 1.56 x 10^-11 s from the Bohr radius (Jackson,
 Classical Electrodynamics, 3rd ed., problem 14.2). Hydrogen is observed to last indefinitely,
-so the classical model is the failing one. Derivation: docs/tier_notes/tier14a.md, "The trigger".
+so the classical model is the failing one. Derivation: docs/notes/tier_notes/tier14a.md, "The trigger".
 """
 
 import pytest

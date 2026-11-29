@@ -13,7 +13,7 @@ climbs (a right-handed screw), negative for its mirror image. With c = 0 the hel
 circle in the plane z = 0, a wheel whose axle lies along z. Every value carries its proven
 range (A1.20), the sines and cosines of A1.8.
 
-Derivation: docs/tier_notes/tier1.md, "Handedness" (re-opening 12).
+Derivation: docs/notes/tier_notes/tier1.md, "Handedness" (re-opening 12).
 """
 
 TIER = (1, "")  # the tier that introduced this module

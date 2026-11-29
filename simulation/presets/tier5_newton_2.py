@@ -15,7 +15,7 @@
   distance his own figures ask of the law beside the five astronomers' distances he lists.
 
 Each build function calls the Scene's public methods and nothing else, written out in full
-so its explainer can show the very same code. Derivations: docs/tier_notes/tier5.md,
+so its explainer can show the very same code. Derivations: docs/notes/tier_notes/tier5.md,
 "Newton's world, the rest (B3)".
 """
 

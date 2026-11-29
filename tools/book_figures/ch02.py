@@ -56,7 +56,7 @@ FOLIO = Source(
     url="https://www.mpiwg-berlin.mpg.de/Galileo_Prototype/HTML/F107_V/F107_V.HTM",
 )
 # The third column of the table, in punti, as the electronic edition transcribes it; Drake
-# reads the first entry as 33 (docs/sources/TO_READ.md).
+# reads the first entry as 33 (docs/project/sources/TO_READ.md).
 DISTANCES = ("32", "130", "298", "526", "824", "1192", "1620", "2104")
 TIMES = range(1, 9)
 

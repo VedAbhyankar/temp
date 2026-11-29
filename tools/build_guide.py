@@ -1,7 +1,7 @@
-"""Build the guides: docs/guide/correctness.html, the guide to dimensions and
-error ranges, from docs/guide/template.html; and each tier's walkthrough of its
-hardest parts, docs/guide/<name>.html from docs/guide/pages/<name>.html; and
-docs/guide/index.html, the list of them all.
+"""Build the guides: docs/lab/guide/correctness.html, the guide to dimensions and
+error ranges, from docs/lab/guide/template.html; and each tier's walkthrough of its
+hardest parts, docs/lab/guide/<name>.html from docs/lab/guide/pages/<name>.html; and
+docs/lab/guide/index.html, the list of them all.
 
 Nothing in a page is copied by hand:
 
@@ -22,9 +22,9 @@ Nothing in a page is copied by hand:
 - {{assumption:ID}} is that assumption's statement, and {{assumptions}} the
   table of every one, from every registry simulation.readings.assumptions_held()
   gathers, grouped by layer and tier.
-- {{script}} is docs/guide/quantity.js, the port of the arithmetic, and
-  docs/guide/applets.js, the instruments, inlined.
-- {{style}} is docs/guide/style.css, the one look every page shares.
+- {{script}} is docs/lab/guide/quantity.js, the port of the arithmetic, and
+  docs/lab/guide/applets.js, the instruments, inlined.
+- {{style}} is docs/lab/guide/style.css, the one look every page shares.
 - {{svg:NAME}} is the drawing tools/guide_figures.py's NAME() makes from the
   engine's own numbers as the page is built.
 - {{pages}} is the list of every page, each with its title and its lede.
@@ -52,7 +52,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-GUIDE = ROOT / "docs" / "guide"
+GUIDE = ROOT / "docs" / "lab" / "guide"
 TEMPLATE = GUIDE / "template.html"
 PAGE = GUIDE / "correctness.html"
 PAGES = GUIDE / "pages"  # each tier's walkthrough of its hardest parts, a template each

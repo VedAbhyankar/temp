@@ -23,5 +23,5 @@ Built on the core:
 - montecarlo.py: Markov chains of states, their correlation times and standard errors.
 - ising.py, ising_exact.py: the Ising model sampled, and its exact results.
 
-Derivation: docs/tier_notes/tier12.md.
+Derivation: docs/notes/tier_notes/tier12.md.
 """

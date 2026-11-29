@@ -4,7 +4,7 @@ Newton's velocity after an impulse J on a mass m is J/m, which is relativity's p
 u = γ v: the two agree on the momentum and disagree on the speed. Each share below is exact,
 computed from γ - 1 with no cancellation, so the slow limit's error is a proven range (A13.13).
 
-Derivation: docs/tier_notes/tier13b.md, "Newton as the slow limit".
+Derivation: docs/notes/tier_notes/tier13b.md, "Newton as the slow limit".
 """
 
 TIER = (13, "b")  # the tier that introduced this module

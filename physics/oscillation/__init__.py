@@ -13,5 +13,5 @@
 - string.py: a string on a grid, a field with a state of its own.
 - rigid_limit.py: the rigid body as the limit of an elastic one.
 
-Derivation: docs/tier_notes/tier9.md.
+Derivation: docs/notes/tier_notes/tier9.md.
 """

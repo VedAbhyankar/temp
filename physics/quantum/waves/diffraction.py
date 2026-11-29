@@ -5,7 +5,7 @@ below the rest energy (A14a.5). The relativistic momentum sqrt(E (E + 2 m c^2)) 
 the factor sqrt(1 + E / 2 m c^2), so the wavelength is smaller by at most E / (4 m c^2) of itself.
 The peaks of a row of scatterers are Tier 11d's orders, sin(theta_m) = m lambda / d, called by name.
 
-Derivation: docs/tier_notes/tier14a.md, "Diffraction of matter".
+Derivation: docs/notes/tier_notes/tier14a.md, "Diffraction of matter".
 """
 
 TIER = (14, "a")  # the tier that introduced this module

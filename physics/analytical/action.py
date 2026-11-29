@@ -20,7 +20,7 @@ linear in the height): m pi^2 eps^2 / (4 tau), a minimum. For a small swing (M =
 K = m g l): (m l^2 eps^2 tau / 4)(pi^2 / tau^2 - omega^2), which changes sign at tau = pi /
 omega, half a period: past it the true path is a saddle of S, no minimum (Jacobi).
 
-Derivation: docs/tier_notes/tier10.md, "The action of a path".
+Derivation: docs/notes/tier_notes/tier10.md, "The action of a path".
 """
 
 TIER = (10, "")  # the tier that introduced this module

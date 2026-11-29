@@ -11,7 +11,7 @@ plane's kind:
 - "speed-keeping": the disc keeps its speed and leaves in a direction drawn uniformly over
   the half of the directions that point away from the wall (a universe bent: A12.31).
 
-Derivation: docs/tier_notes/tier12.md, "Pressure is momentum delivered".
+Derivation: docs/notes/tier_notes/tier12.md, "Pressure is momentum delivered".
 """
 
 TIER = (12, "")  # the tier that introduced this module

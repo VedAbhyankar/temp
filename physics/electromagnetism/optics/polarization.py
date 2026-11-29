@@ -6,7 +6,7 @@ part by a phase. Malus's law, I = I0 cos^2(theta), is the polarizer's matrix act
 already polarized at theta to its axis. Unpolarized light is an even, incoherent mix of two
 crossed states: each passes on its own and the intensities add.
 
-Derivation: docs/tier_notes/tier11d.md, "Polarization and Malus's law".
+Derivation: docs/notes/tier_notes/tier11d.md, "Polarization and Malus's law".
 """
 
 TIER = (11, "d")  # the tier that introduced this module

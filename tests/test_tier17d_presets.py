@@ -192,7 +192,7 @@ def test_the_explainers_code_builds_the_preset_it_explains():
 
 
 def test_the_three_presets_are_linked_from_the_tier_note():
-    note = (ROOT / "docs/tier_notes/tier17d.md").read_text(encoding="utf-8")
+    note = (ROOT / "docs/notes/tier_notes/tier17d.md").read_text(encoding="utf-8")
     for key in KEYS:
         assert f"(preset:{key})" in note, key
 

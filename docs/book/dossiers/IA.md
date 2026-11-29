@@ -2,7 +2,7 @@
 
 Every attribution, date and figure in `docs/book/src/interlude-a-how-a-computer-adds.md`, with the source it rests on
 and how the source was read (retrieved 2026-10-06; the rework of 2026-10-07 added the rows marked "rework").
-Sources not read are in `docs/sources/TO_READ.md`. Its figures are `tools/book_figures/inta.py` (`float_fields`,
+Sources not read are in `docs/project/sources/TO_READ.md`. Its figures are `tools/book_figures/inta.py` (`float_fields`,
 `toy_addition`, `toy_product`, `b64_addition`, `two_sum_bits`, `interval_chain`, `spacing`, `summation`) and its applet
 `docs/book/applets/inta.js` (`inta.twosum`); Chapter 1's `ia_spacing`, `ia_summation` and `ch01.twosum` are no longer
 used by the interlude and are left to Chapter 1's rework.

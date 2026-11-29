@@ -14,7 +14,7 @@ spread over a sphere's area. They differ in three ways:
 The law's exponent may be bent to 2 + delta (A11.3) and its sign turned (A11.81), alternate
 universes a scene chooses with scene.bend, set beside the measured bounds on delta (A0.43).
 
-Derivation: docs/tier_notes/tier11a.md, "Gravitation's twin".
+Derivation: docs/notes/tier_notes/tier11a.md, "Gravitation's twin".
 """
 
 TIER = (11, "a")  # the tier that introduced this module

@@ -7,7 +7,7 @@ The thin-lens and lensmaker's equations, the telescope's and the microscope's ma
 and a lens's chromatic spread all follow. Exact traces through the surfaces (rays.trace) show
 where the limit ends: the spherical aberration of a marginal ray.
 
-Derivation: docs/tier_notes/tier11d.md, "Lenses, mirrors and instruments".
+Derivation: docs/notes/tier_notes/tier11d.md, "Lenses, mirrors and instruments".
 """
 
 TIER = (11, "d")  # the tier that introduced this module

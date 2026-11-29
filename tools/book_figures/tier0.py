@@ -2,7 +2,7 @@
 built: Tier 0's calculator (closed_form), its particle stepped by forward Euler, and
 the scene's runs of the chapter's presets, with their ranges.
 
-Derivations: docs/tier_notes/tier0.md.
+Derivations: docs/notes/tier_notes/tier0.md.
 """
 
 from physics.kinematics import line_closed_form as closed_form

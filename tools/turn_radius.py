@@ -21,7 +21,7 @@ are t = 2 pi k +- i s, s = eta - tanh eta, for every integer k, so
     rho >= sqrt( dist(M, 2 pi Z)^2 + s^2 ).
 
 By the symmetry E -> 2 pi - E it is enough to take E in [0, pi], where dist(M, 2 pi Z) = M.
-Derivation: docs/tier_notes/tier5.md, "The step's turn".
+Derivation: docs/notes/tier_notes/tier5.md, "The step's turn".
 
 The proof. The domain, e in [0, 1] and E in [0, pi], less the corner e > E_MAX, E < E_CUT
 (a near-radial orbit within a step of its collision, which the World flags as unproven, A5.32), is cut
@@ -46,7 +46,7 @@ Hyperbolas, e >= 1 (radial escapes, e = 1, included). Their critical values n t 
 c = tan psi - psi, cos psi = 1 / e, come as near the real axis as any distance for some e, but
 only k = 0 lies on the branch the real motion continues to: the curve e sinh x cos y = x from
 i psi out to +-inf + i pi / 2 maps onto the slit [i c, i inf), so the branch is analytic off the
-two slits and rho = sqrt(M^2 + c^2) (docs/tier_notes/tier5.md, "The step's turn", On a
+two slits and rho = sqrt(M^2 + c^2) (docs/notes/tier_notes/tier5.md, "The step's turn", On a
 hyperbola). prove_hyperbolas covers e in [1, H_LARGE], F in [0, H_TAIL] by boxes, less the
 corner e < 1 + H_DELTA, F < H_CUT, and three lemmas cover the rest: the corner (scaled by
 x = F^2 / (2 (e - 1))), F >= H_TAIL and e >= H_LARGE.
@@ -151,7 +151,7 @@ def prove(bound=BOUND, e_max=E_MAX, e_cut=E_CUT):
 # Hyperbolas (A5.32). Units |a| = 1, G M = 1, n = 1; F the hyperbolic anomaly, F >= 0 by the
 # symmetry F -> -F. r = e cosh F - 1, v^2 = 2 / r + 1, r' = e sinh F / r, M = e sinh F - F; the
 # branch F(M) through the real motion is analytic off the slits {i y : |y| >= c}, c = tan psi -
-# psi = sqrt(e^2 - 1) - arccos(1 / e), so rho = sqrt(M^2 + c^2) (docs/tier_notes/tier5.md, "The
+# psi = sqrt(e^2 - 1) - arccos(1 / e), so rho = sqrt(M^2 + c^2) (docs/notes/tier_notes/tier5.md, "The
 # step's turn", On a hyperbola). Boxes cover e in [1, H_LARGE], F in [0, H_TAIL], less the
 # near-radial corner e < 1 + H_DELTA, F < H_CUT, which corner_low covers; tail_low covers
 # F >= H_TAIL and large_low e >= H_LARGE: every e >= 1 and every F.

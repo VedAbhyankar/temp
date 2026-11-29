@@ -1,6 +1,6 @@
 /*
  * Chapter 1's applets, "Numbers that know their own error". Every number shown is worked
- * by the port of the engine's arithmetic (docs/guide/quantity.js, kit.Q), and every
+ * by the port of the engine's arithmetic (docs/lab/guide/quantity.js, kit.Q), and every
  * check against an exact value is made in exact rationals with BigInt.
  *
  *   ch01.clock  a clock counting steps of dt: a float added to itself n times, beside the

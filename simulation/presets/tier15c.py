@@ -49,7 +49,7 @@ def _deflections():
     series = deflection.first_order_deflection(GM, R_SUN, LIGHT_SPEED) + deflection.second_order_term(
         GM, R_SUN, LIGHT_SPEED)
     # A15b.4: the declared error is the larger of the step-doubling estimate and the gap to the series, near the
-    # third-order term (docs/tier_notes/tier15c.md); both are estimates, and the row's width is labelled so.
+    # third-order term (docs/notes/tier_notes/tier15c.md); both are estimates, and the row's width is labelled so.
     error = max(abs(estimate), abs(run - series))
     return soldner, run * ARCSECONDS_PER_RADIAN, error * ARCSECONDS_PER_RADIAN
 

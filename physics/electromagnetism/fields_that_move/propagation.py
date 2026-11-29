@@ -14,7 +14,7 @@ over the time in which the sources change (A11.48). Three limits are worked here
   field, keeps the orbit circular to first order.
 
 The binary is a what if: Tier 5's pull keeps instantaneous action, and every reading flags a
-delayed pull (A11.51). Derivation: docs/tier_notes/tier11c.md, "Every force, looked back on".
+delayed pull (A11.51). Derivation: docs/notes/tier_notes/tier11c.md, "Every force, looked back on".
 """
 
 TIER = (11, "c")  # the tier that introduced this module

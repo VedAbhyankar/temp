@@ -23,7 +23,7 @@ arithmetic), and its local bound is 2: for the local values, a - b - c - d with 
 each +1 or -1, so their sum is even, and 4 would need a = 1 with b = c = d = -1, whose product -1 is not a = 1.
 The sum therefore lies in {-4, -2, 0, 2}, and local_mermin_bound enumerates the 64 assignments to attain 2.
 
-Derivation: docs/tier_notes/tier14c.md, "Three spins and the GHZ state".
+Derivation: docs/notes/tier_notes/tier14c.md, "Three spins and the GHZ state".
 """
 
 TIER = (14, "c")  # the tier that introduced this module

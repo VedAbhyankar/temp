@@ -9,7 +9,7 @@
   as v, ∝ v^(N+1) e^(-x): P((N+1)/2, x) and P((N+2)/2, x), and their densities (A12.39).
 
 The expected counts these give are the inputs of a statistical test, nominal numbers.
-Derivation: docs/tier_notes/tier12.md, "Why Maxwell and Boltzmann".
+Derivation: docs/notes/tier_notes/tier12.md, "Why Maxwell and Boltzmann".
 """
 
 TIER = (12, "")  # the tier that introduced this module

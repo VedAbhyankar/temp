@@ -6,7 +6,7 @@ few micrometres, so that its first impact is at 0.5 cm/s, and each later impact 
 the law. Beside it, a sphere of the same mass and size falls from the same height with e = 0.4
 for every impact, as a pair's own restitution: the bounce heights of the one form a geometric
 sequence, those of the other do not. The sphere's mass is chosen (0.1 kg), since e does not
-depend on it (A7.23). Derivations: docs/tier_notes/tier7.md, "A restitution that depends on the
+depend on it (A7.23). Derivations: docs/notes/tier_notes/tier7.md, "A restitution that depends on the
 speed"; the data: simulation/datasets/ice_restitution.py.
 """
 

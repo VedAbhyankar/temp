@@ -67,5 +67,5 @@ GRAVITY_SPEED = Dataset(
             "it limits the speed of waves; a steady pull's direction is another matter",
         ),
     ],
-    note="Both figures read in their sources (docs/sources/TO_READ.md, D11c.8 and D11c.9, closed).",
+    note="Both figures read in their sources (docs/project/sources/TO_READ.md, D11c.8 and D11c.9, closed).",
 )

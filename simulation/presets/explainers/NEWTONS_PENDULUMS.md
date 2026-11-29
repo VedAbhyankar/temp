@@ -50,7 +50,7 @@ The parting ratios read 0.555556 within 0.499 and 0.612 for wool, 0.9375 within 
 
 ### What it shows
 
-The pendulum turns a height into a speed by v = c √(g / L), so a chord measures momentum for equal bobs, and Newton could test the third law with a ruler. The ratio e is a property of the pair of materials: the same descent sends B out at 3.40 m/s from wool and 4.24 m/s from glass, and the third law holds for both. Steel and cork, which Newton also tried, have no ratio printed beside them in the source as traced here (`docs/sources/TO_READ.md`), and are left out of the scene.
+The pendulum turns a height into a speed by v = c √(g / L), so a chord measures momentum for equal bobs, and Newton could test the third law with a ruler. The ratio e is a property of the pair of materials: the same descent sends B out at 3.40 m/s from wool and 4.24 m/s from glass, and the third law holds for both. Steel and cork, which Newton also tried, have no ratio printed beside them in the source as traced here (`docs/project/sources/TO_READ.md`), and are left out of the scene.
 
 Newton also corrected each chord for the air's drag on the swing, from the arc a free swing lost. The scene leaves the air out.
 

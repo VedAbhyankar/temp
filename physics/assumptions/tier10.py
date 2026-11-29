@@ -1,6 +1,6 @@
 """Tier 10's engine assumptions, the ones analytical mechanics brings, in Tier 0's form.
 
-The ids follow the plan's register (docs/plans/tier10.md, "Assumptions to register"). A10.17
+The ids follow the plan's register (docs/project/plans/archive/tier10.md, "Assumptions to register"). A10.17
 onward are the simulation's.
 """
 

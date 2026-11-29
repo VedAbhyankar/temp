@@ -29,7 +29,7 @@ the second: t = (v_t / a_0) arccosh(exp(a_0 h / v_t^2)), and a_0 h / v_t^2 = kap
 O(e^(-2 s)), so x = v_t t - (v_t^2 / a_0) ln 2: Newton's "subduct 1,3863 F" (Principia II,
 Prop. 40, Exp. 13), F = v_t^2 / (2 a_0) and 2 ln 2 = 1.3863.
 
-Derivation: docs/tier_notes/tier9.md, "Drag that grows as the square of the speed".
+Derivation: docs/notes/tier_notes/tier9.md, "Drag that grows as the square of the speed".
 """
 
 TIER = (9, "")  # the tier that introduced this module

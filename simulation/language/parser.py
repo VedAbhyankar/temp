@@ -1,4 +1,4 @@
-"""The parser: a hand-written recursive-descent reader of the grammar of docs/plans/language.md, section 4.
+"""The parser: a hand-written recursive-descent reader of the grammar of docs/project/plans/language.md, section 4.
 
 One method per rule. The tree it returns (syntax.py) has no dimensions and no bodies yet: those are
 checked by compile.py. A syntax error names the token found and the rule being read, and a unit or a
@@ -208,7 +208,7 @@ class _Parser:
         if word in UNBUILT:
             return self.skip_line(word)
         raise self.error(tok, f"{word} is not a statement of the language.",
-                         "The statements are listed in docs/plans/language.md, section 4.")
+                         "The statements are listed in docs/project/plans/language.md, section 4.")
 
     def bend(self):
         tok = self.take()

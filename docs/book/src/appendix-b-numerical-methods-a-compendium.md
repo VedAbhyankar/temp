@@ -457,6 +457,6 @@ Each update applies equal and opposite impulses at one point, so every pass keep
 - [@moore2009introduction, chaps. 6 and 8]: interval methods for differential equations, and Krawczyk's operator.
 - [@cox1984arithmetic, §1]: the arithmetic-geometric mean, Gauss's diary and his proofs.
 - [@higham2002accuracy, chap. 4]: the error of sums, with `fsum`'s kind of correct rounding.
-- The engine's own derivations are in the tier notes, `docs/tier_notes/tierN.md`, at the sections each module's docstring names.
+- The engine's own derivations are in the tier notes, `docs/notes/tier_notes/tierN.md`, at the sections each module's docstring names.
 
 [^bruce]: Ian Bruce's English translation of the *Institutiones*, vol. 1, sect. II, chap. 7, problem 85, §§650 and 652 (www.17centurymaths.com). Corollary 3, §653, gives the cause: in each interval x and y are treated as constants, so V is taken as constant, and the more V changes over an interval the greater the error.

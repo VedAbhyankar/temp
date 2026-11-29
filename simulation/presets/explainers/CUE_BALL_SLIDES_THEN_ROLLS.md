@@ -68,4 +68,4 @@ scene.stop_at_time(decimal("0.4", SECOND))
 
 ### Sources
 
-G.-G. Coriolis, *Théorie mathématique des effets du jeu de billard* (Paris, 1835), the first mathematical account of the cue ball's sliding, rolling and spin (unread here, `docs/sources/TO_READ.md`). MIT 8.01 Fall 1999 (Lewin), Lecture 24, "Rolling Motion - Gyroscopes". The ball's size and weight, and μ = 0.2, are the scene's choices near a pool ball's, untraced (`docs/sources/TO_READ.md`). IERS Conventions (2010), table 1.1, for GM.
+G.-G. Coriolis, *Théorie mathématique des effets du jeu de billard* (Paris, 1835), the first mathematical account of the cue ball's sliding, rolling and spin (unread here, `docs/project/sources/TO_READ.md`). MIT 8.01 Fall 1999 (Lewin), Lecture 24, "Rolling Motion - Gyroscopes". The ball's size and weight, and μ = 0.2, are the scene's choices near a pool ball's, untraced (`docs/project/sources/TO_READ.md`). IERS Conventions (2010), table 1.1, for GM.

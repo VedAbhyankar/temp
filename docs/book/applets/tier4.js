@@ -1,5 +1,5 @@
 /*
- * Tier 4's applets, on the port of Tier 0's arithmetic (docs/guide/quantity.js): every
+ * Tier 4's applets, on the port of Tier 0's arithmetic (docs/lab/guide/quantity.js): every
  * velocity, momentum and kinetic energy is worked out with its range by Quantity.
  *
  *   tier4.collision_rules  Newton's three worked cases of two equal balls meeting, by his rule

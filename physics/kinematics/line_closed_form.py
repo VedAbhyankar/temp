@@ -6,7 +6,7 @@
 Each answer's range holds the exact value for the inputs given. The calculator is
 the reference a stepped particle is checked against, and it moves nothing (A0.18).
 
-Derivation: docs/tier_notes/tier0.md, "Kinematics in closed form: the calculator".
+Derivation: docs/notes/tier_notes/tier0.md, "Kinematics in closed form: the calculator".
 """
 
 TIER = (0, "")  # the tier that introduced this module

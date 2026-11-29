@@ -2,7 +2,7 @@
 
 A disc rolling without slipping down a slope tilted theta accelerates at
 a = g sin theta / (1 + k), k = I / (m r^2): (2/3) g sin theta for a disc, g sin theta / 2 for a
-ring, (5/7) g sin theta for a ball (docs/tier_notes/tier8.md, "Rolling"). Before the
+ring, (5/7) g sin theta for a ball (docs/notes/tier_notes/tier8.md, "Rolling"). Before the
 re-opening the disc's ranges grew until the step refused at 0.098 s: the friction row's lever
 arm was the contact point less the centre, both carrying the centre's range, so the arm's
 range was twice the place's, and that range times the spin fed the velocity's range, which

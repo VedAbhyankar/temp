@@ -21,7 +21,7 @@ uniform motion they differ at first order in v/c: general relativity aims the pu
 source's place extrapolated from its retarded state, the aberration cancelling (Carlip 2000);
 this pull keeps the aberration, a what if declared wherever it is read (A13.30, D13.16).
 
-Derivation: docs/tier_notes/tier13b.md, "Gravity at the speed of light".
+Derivation: docs/notes/tier_notes/tier13b.md, "Gravity at the speed of light".
 """
 
 TIER = (13, "b")  # the tier that introduced this module

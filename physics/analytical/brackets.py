@@ -6,7 +6,7 @@ df/dt = {f, H} along every motion: f is kept exactly where {f, H} = 0. A bracket
 range holds zero at the states checked is evidence at those states, labelled so; a
 bracket whose range excludes zero proves f is not kept (A10.13).
 
-Derivation: docs/tier_notes/tier10.md, "Poisson brackets".
+Derivation: docs/notes/tier_notes/tier10.md, "Poisson brackets".
 """
 
 TIER = (10, "")  # the tier that introduced this module

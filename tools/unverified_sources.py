@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """The sources that could not be verified, listed so that the owner can find each document.
 
-    python3 tools/unverified_sources.py build      writes docs/sources/UNVERIFIED.md
+    python3 tools/unverified_sources.py build      writes docs/project/sources/UNVERIFIED.md
 
 The files are read through git, from a list of refs (default: HEAD, origin/wip/history-skeleton and every
 origin/wip/history-skel-lane* branch). Each path is taken from the first ref in the list that holds it. The scan
-reads the Markdown under docs/ and the rows of docs/sources/TO_READ.md whose state is "out", "unread", "to read"
-or "untraced". It also reads the register rows of the tier plans, docs/plans/tier*.md: a table whose first column is
+reads the Markdown under docs/ and the rows of docs/project/sources/TO_READ.md whose state is "out", "unread", "to read"
+or "untraced". It also reads the register rows of the tier plans, docs/project/plans/tier*.md: a table whose first column is
 Id and that has a Source column, and a row with a cell that says "unverified", "to read", "unread", "out", "untraced"
 or "search summar". Such a row gives its Source cell as a work, and its figure or claim cell as the claim it would
 settle. The scan finds two things: the works that could not be opened, once each across the files (a bullet of a
 Sources or References section marked unverified, a TO_READ row's source, a plan register row's source, or a work a
 sentence names as unopened), and the sentences that say a claim is unverified. A plan's work that matches a work
 already listed, by its text or its DOI, is merged into that work. Only Markdown is read, so the HTML pages of
-docs/history are not. Standard library only.
+docs/book/history are not. Standard library only.
 """
 
 import argparse
@@ -25,16 +25,16 @@ from pathlib import Path
 from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = "docs/sources/UNVERIFIED.md"
-TO_READ = "docs/sources/TO_READ.md"
+OUT = "docs/project/sources/UNVERIFIED.md"
+TO_READ = "docs/project/sources/TO_READ.md"
 HEAD = "HEAD"
 SKELETON = "origin/wip/history-skeleton"
 LANE_BRANCHES = "origin/wip/history-skel-lane"
-NODES = "docs/history/nodes/"
+NODES = "docs/book/history/nodes/"
 GENERATED = re.compile(r"\A<!--\s*generated", re.IGNORECASE)
 UNVERIFIED = re.compile(r"unverified", re.IGNORECASE)
 STATE = re.compile(r"(out|unread|to read|untraced)\b", re.IGNORECASE)
-TIER_PLAN = re.compile(r"docs/plans/tier\d")
+TIER_PLAN = re.compile(r"docs/project/plans/tier\d")
 # A register row is open when one of its cells holds an open state. A Source cell that names no work ("—",
 # "unidentified", "a search summary whose source was not identified") gives no document to find.
 REGISTER_OPEN = re.compile(r"\b(unverified|to read|unread|out|untraced|search summar)", re.IGNORECASE)
@@ -90,7 +90,7 @@ REBUILD = (
     "`python3 tools/unverified_sources.py build` from the repository root, after changing the sources."
 )
 PLACE = (
-    "When a scan or a PDF of a work is found, place it in `docs/sources/`, named after the work's Entry id in Part 1 "
+    "When a scan or a PDF of a work is found, place it in `docs/project/sources/`, named after the work's Entry id in Part 1 "
     "with its extension (for example, `the-aryabhatiya-of-aryabhata-clark-1930.pdf`). The agents read the files "
     "there."
 )
@@ -383,11 +383,11 @@ def area_of(path):
     """The area a path belongs to."""
     if path == TO_READ:
         return "to_read"
-    if path.startswith("docs/history/"):
+    if path.startswith("docs/book/history/"):
         return "history"
-    if path.startswith("docs/plans/"):
+    if path.startswith("docs/project/plans/"):
         return "plans"
-    if path.startswith("docs/tier_notes/"):
+    if path.startswith("docs/notes/tier_notes/"):
         return "notes"
     if path.startswith("docs/book/"):
         return "book"
@@ -498,7 +498,7 @@ def render(works, claims):
 
 
 def build(refs):
-    """Writes docs/sources/UNVERIFIED.md and prints the works and the claims per area."""
+    """Writes docs/project/sources/UNVERIFIED.md and prints the works and the claims per area."""
     refs = checked_refs(refs)
     works, claims = collect(read_sources(refs))
     assign_ids(works)
@@ -513,7 +513,7 @@ def build(refs):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="List the sources that could not be verified.")
     commands = parser.add_subparsers(dest="command", required=True)
-    cmd = commands.add_parser("build", help="write docs/sources/UNVERIFIED.md")
+    cmd = commands.add_parser("build", help="write docs/project/sources/UNVERIFIED.md")
     cmd.add_argument(
         "--refs",
         nargs="+",

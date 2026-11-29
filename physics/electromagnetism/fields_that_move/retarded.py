@@ -17,7 +17,7 @@ beta = v / c and kappa = 1 - n . beta,
 beta' = a / c. The first term falls as 1/R^2, Coulomb's field squashed by the motion; the
 second as 1/R, the radiation. Paths are written once and run with floats or with the
 engine's quantities (Tier 10's two arithmetics). Every number is in SI units, as plain
-dimensionless quantities; the caller names the unit. Derivation: docs/tier_notes/tier11c.md,
+dimensionless quantities; the caller names the unit. Derivation: docs/notes/tier_notes/tier11c.md,
 "The field is the source's past".
 """
 

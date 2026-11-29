@@ -1,4 +1,4 @@
-"""Write docs/assets/cylinder_drag.svg from the recorded sweep docs/assets/cylinder_sweep.json (tier 13a.5).
+"""Write docs/lab/assets/cylinder_drag.svg from the recorded sweep docs/lab/assets/cylinder_sweep.json (tier 13a.5).
 
     python tools/cylinder_figure.py
 
@@ -17,8 +17,8 @@ sys.path.insert(0, str(ROOT))
 
 from physics.continuum import cylinder  # noqa: E402
 
-DATA = ROOT / "docs" / "assets" / "cylinder_sweep.json"
-OUT = ROOT / "docs" / "assets" / "cylinder_drag.svg"
+DATA = ROOT / "docs" / "lab" / "assets" / "cylinder_sweep.json"
+OUT = ROOT / "docs" / "lab" / "assets" / "cylinder_drag.svg"
 W, H, PAD = 640, 420, 60
 RE_MIN, RE_MAX = 0.4, 5.5
 CD_MIN, CD_MAX = 5.0, 150.0

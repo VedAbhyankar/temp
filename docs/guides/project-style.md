@@ -8,7 +8,7 @@ Pinker's *The Sense of Style* (classic style, the curse of knowledge) and Helen 
 
 ## Word style
 
-The rule is UniverseBuilder's, the owner's own (`docs/reference/universebuilder_word_style.md`). Followed everywhere,
+The rule is UniverseBuilder's, the owner's own (`docs/project/reference/universebuilder_word_style.md`). Followed everywhere,
 with no exception: lessons, the book, README, guides, docs, code comments, docstrings, UI text and commit messages. State what a thing is. Never define it by what it is not:
 
 - no "X, not Y", "not X but Y", "X — not Y", "not because X but because Y";
@@ -99,7 +99,7 @@ Every rule stated in words is also given as an equation in modern notation, ever
 scene's own numbers. A derivation is given where the reader needs it to follow the argument; a table of computed values
 where a computation has many steps. Units are written with every number.
 
-## The tier notes (`docs/tier_notes/tierN.md`)
+## The tier notes (`docs/notes/tier_notes/tierN.md`)
 
 A tier's notes are its lesson, and a lesson is a story with a question in it. It opens on the scene the previous
 tier could not handle, posed so the reader wants the answer. Then, for every law the tier adds:
@@ -120,7 +120,7 @@ left out, departures from the spec, the trigger to leave, the concept-to-code ta
 instructor, lecture number, per the spec's Literature Map). Every preset the notes discuss is linked
 (`[Name](preset:KEY)`).
 
-## The walkthroughs (`docs/walkthrough/tierN.md`)
+## The walkthroughs (`docs/lab/walkthrough/tierN.md`)
 
 A walkthrough takes the reader through the tier in the sandbox, preset by preset, at the granularity of the
 `EULER_ERROR_GROWS` explainer: which preset to load, what to press, and at each moment that matters what the views,
@@ -147,7 +147,7 @@ tier notes and the guide pages; the code says what it does and points there.
 - Names carry the meaning. `closing_speed`, `effective_mass`. A formula's own symbol (`u`, `K`) is fine inside
   a short function whose docstring writes the formula out.
 - A module docstring is one summary line, then at most a short paragraph on what the module holds and where its
-  derivation is written: `Derivation: docs/tier_notes/tier7.md, "The impulse at a point".`
+  derivation is written: `Derivation: docs/notes/tier_notes/tier7.md, "The impulse at a point".`
 - A function's docstring is one line saying what it returns or does. Add only what the reader cannot see in
   the signature: the formula, set on its own indented line; a parameter whose meaning is not obvious, as
   `name: meaning`; the assumptions it enforces, in parentheses at the end. Eight lines at most.

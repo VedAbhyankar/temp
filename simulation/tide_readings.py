@@ -2,7 +2,7 @@
 sources' together, from the bodies' places (A5.41, A5.42).
 
 The readings call physics.gravitation.tides and compute nothing of their own.
-Derivation: docs/tier_notes/tier5.md, "The tides".
+Derivation: docs/notes/tier_notes/tier5.md, "The tides".
 """
 
 from physics.gravitation import tides

@@ -8,7 +8,7 @@ the momentum balance on a box around the cylinder (A13a.5.2), and it does not us
 The walls dominate these runs: at blockage 1/4 the drag is about seven times Lamb's unbounded value (A13a.5.3), so these
 presets do not test Lamb's formula. They show the walls' effect, and the sweep of Re at one blockage. The case that
 tests the formula, a blockage of 1/32 or less on sixteen places per diameter, takes about an hour a run in pure Python
-(docs/plans/tier15_onward.md, "Where Phase A ends"); it is not a preset. Build calls only the Scene's public methods.
+(docs/project/plans/tier15_onward.md, "Where Phase A ends"); it is not a preset. Build calls only the Scene's public methods.
 """
 
 from mathematics.quantity import SECOND, decimal

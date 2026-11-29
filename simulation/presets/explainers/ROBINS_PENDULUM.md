@@ -18,7 +18,7 @@ The energy the blow takes is the relative motion's, ½ μ v², with μ = m M / (
 
 ### In the scene
 
-A flat scene with no pull, stepped every 10 µs, bodies sticking when they meet. A 30 g ball of radius 6 mm at 500.177 m/s, Robins's 1641 feet a second with the least count of a foot per second (simulation/datasets/robins.py: range 0.1524 m/s either side), 5 cm short of a 20 kg block of radius 0.15 m at rest. The ball's speed is read from that record; the mass and the radii are chosen near a musket's, the pendulum's own measures being untraced (docs/sources/TO_READ.md). The scene runs the 1 ms of the blow. The swing on its 2 m suspension follows from V, computed beside it with g = GM / R² = 9.82022 m/s².
+A flat scene with no pull, stepped every 10 µs, bodies sticking when they meet. A 30 g ball of radius 6 mm at 500.177 m/s, Robins's 1641 feet a second with the least count of a foot per second (simulation/datasets/robins.py: range 0.1524 m/s either side), 5 cm short of a 20 kg block of radius 0.15 m at rest. The ball's speed is read from that record; the mass and the radii are chosen near a musket's, the pendulum's own measures being untraced (docs/project/sources/TO_READ.md). The scene runs the 1 ms of the blow. The swing on its 2 m suspension follows from V, computed beside it with g = GM / R² = 9.82022 m/s².
 
 ### Look
 

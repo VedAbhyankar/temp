@@ -3,7 +3,7 @@
 At rest, the friction at a point is whatever keeps the surfaces from sliding, up to
 mu_s N; sliding, it is mu_k N against the sliding. In a flat scene the forces the law
 allows fill a wedge of half-angle atan mu_s about the normal, two clamps on one number.
-Derivation: docs/tier_notes/tier8.md, "Friction, an empirical law".
+Derivation: docs/notes/tier_notes/tier8.md, "Friction, an empirical law".
 """
 
 TIER = (8, "")  # the tier that introduced this module

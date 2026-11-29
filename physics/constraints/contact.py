@@ -3,7 +3,7 @@
 Each point of a manifold gives a normal row, which only pushes, and, where the pair's
 surfaces have friction, a friction row along the tangent, clamped by Coulomb's law. A
 point that persists, matched by its features to a point of the step before, starts from
-that point's impulses and declares no lag. Derivation: docs/tier_notes/tier8.md,
+that point's impulses and declares no lag. Derivation: docs/notes/tier_notes/tier8.md,
 "The contact as a constraint" and "A memory".
 """
 

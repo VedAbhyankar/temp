@@ -7,7 +7,7 @@ vectors' own. Each point and direction carries a proven range. A ray's optical l
 sum of n times each straight piece; Fermat's principle says the ray is the path where that
 length is stationary, which fermat_crossing finds directly.
 
-Derivation: docs/tier_notes/tier11d.md, "Where rays come from" and "Crests that keep in step".
+Derivation: docs/notes/tier_notes/tier11d.md, "Where rays come from" and "Crests that keep in step".
 """
 
 TIER = (11, "d")  # the tier that introduced this module

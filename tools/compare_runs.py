@@ -6,7 +6,7 @@
     python tools/compare_runs.py --against SNAPSHOT.json --out NEW.json
     python tools/compare_runs.py --against SNAPSHOT.json --rewrite   after the move: old path strings rewritten as the move did
 
-The check of a move (Phase R stage 1, docs/plans/architecture.md section 6): the snapshot taken
+The check of a move (Phase R stage 1, docs/project/plans/architecture.md section 6): the snapshot taken
 before it and the one taken after must be equal, bit for bit. Each preset runs in its own process
 for isolation; the steps a preset takes are STEPS, or its entry in SLOW_STEPS when a step is slow,
 fewer if the scene stops first, and the count is written beside the readings. A float is written

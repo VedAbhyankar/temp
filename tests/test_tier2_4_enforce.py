@@ -3,8 +3,8 @@
 One table: each refusal with the assumption it enforces, its kind and its error class. Each is
 called in our universe, where its message ends with the id in parentheses and its assumption_ids
 is that id; and inside `lifting` with a ledger that lifts every id, where a HELD call still
-raises and an INPUT call goes on. Plan: docs/plans/creative_mode.md section 5; audit:
-docs/rigor/tier2_4_audit.md, sprint 1.
+raises and an INPUT call goes on. Plan: docs/project/plans/creative_mode.md section 5; audit:
+docs/notes/rigor/tier2_4_audit.md, sprint 1.
 """
 
 from types import SimpleNamespace

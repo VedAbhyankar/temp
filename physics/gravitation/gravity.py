@@ -1,7 +1,7 @@
 """Newton's law of universal gravitation, the first force that depends on where another
 body is (A5.3), and its potential near a planet's surface (A5.21).
 
-Derivation: docs/tier_notes/tier5.md, "The force law", "The potential, the field and the
+Derivation: docs/notes/tier_notes/tier5.md, "The force law", "The potential, the field and the
 force" and "Where the uniform field comes from".
 """
 

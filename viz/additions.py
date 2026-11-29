@@ -191,7 +191,7 @@ def install(window):
 
 
 SAVED_TIP = (
-    "A preset's full run, saved (decision 6 of docs/plans/decisions.md): each body's path to the "
+    "A preset's full run, saved (decision 6 of docs/project/plans/decisions.md): each body's path to the "
     "frame the Saved run page shows, dotted, and a ring where it is then"
 )
 

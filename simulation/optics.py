@@ -8,7 +8,7 @@ Snell's law and Fresnel's weights (A11.59), and its front stands where its optic
 reaches c t (A11.77). Media come from the datasets with their ranges, or are typed and
 labelled "chosen" (A11.78). Elements may not overlap (A11.79).
 
-Derivation: docs/tier_notes/tier11d.md, "Where rays come from".
+Derivation: docs/notes/tier_notes/tier11d.md, "Where rays come from".
 """
 
 import math

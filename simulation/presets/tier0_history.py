@@ -6,8 +6,8 @@ and Leibniz's two bodies of 1686, one pound fallen four feet and four pounds fal
 Each build function calls the Scene's public methods and nothing else, written out in full so
 its explainer can show the very same code.
 
-Derivation: docs/tier_notes/tier0.md, "A clock that chops" and "A speed in proportion to the
-distance"; docs/tier_notes/tier3.md for Leibniz.
+Derivation: docs/notes/tier_notes/tier0.md, "A clock that chops" and "A speed in proportion to the
+distance"; docs/notes/tier_notes/tier3.md for Leibniz.
 """
 
 from mathematics.quantity import (

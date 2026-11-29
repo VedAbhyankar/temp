@@ -6,5 +6,5 @@
 - higgs.py: a unit-length scalar on the sites coupled to the links by the gauge-covariant hop,
   Elitzur's zero, the Wilson line's correlator and its screening length (A17c.8 to A17c.12).
 
-The registry is physics/assumptions/tier17c.py. Derivation: docs/tier_notes/tier17c.md.
+The registry is physics/assumptions/tier17c.py. Derivation: docs/notes/tier_notes/tier17c.md.
 """

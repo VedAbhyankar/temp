@@ -3,7 +3,7 @@
 The points of every island of bodies in contact are solved one after another, ten
 passes a step, each point's total impulse kept at zero or above. The solve runs on
 nominal values; declared.py then gives the ranges the result carries. Derivation:
-docs/tier_notes/tier7.md, "Several points at once".
+docs/notes/tier_notes/tier7.md, "Several points at once".
 
 An island is a set of moving bodies joined by contacts. One impulse at a point changes the
 closing speed at every other point of the island, so the points are solved in turn and

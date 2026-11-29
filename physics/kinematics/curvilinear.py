@@ -13,7 +13,7 @@ and polar_split() splits it along the radial and transverse directions about a p
 sampled_velocity() and sampled_acceleration() take v and a from three sampled places by
 central differences, widened by their declared truncation (A1.24).
 
-Derivation: docs/tier_notes/tier1.md, "Curvilinear motion" (re-opening 9).
+Derivation: docs/notes/tier_notes/tier1.md, "Curvilinear motion" (re-opening 9).
 """
 
 TIER = (1, "")  # the tier that introduced this module

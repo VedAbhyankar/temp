@@ -29,4 +29,4 @@ states would spread the products, and the spread would fall as 1/√n for n trip
 
 These are the ideal state's values, with ideal projective measurement; no apparatus error is carried here. The
 published experiment is the subject of a record still to read (Pan et al., 2000; the ideal values are a prediction, and no measurement is read here). The sources of the argument, Greenberger, Horne, Shimony and Zeilinger (1990) and
-Mermin (1990), are listed for reading in docs/sources/TO_READ.md.
+Mermin (1990), are listed for reading in docs/project/sources/TO_READ.md.

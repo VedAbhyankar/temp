@@ -1,4 +1,4 @@
-"""Tier 3's notes, docs/tier_notes/tier3.md, as a lesson in Tier 2's form: the
+"""Tier 3's notes, docs/notes/tier_notes/tier3.md, as a lesson in Tier 2's form: the
 work-energy theorem earned from the second law, potential energy from work that depends
 on the ends of a path alone, and the conservation of energy from the symmetry of the
 laws in time, each with why it must be so, what breaks without it and where it holds;
@@ -15,7 +15,7 @@ from registry_checks import ROOT
 from simulation import presets, readings
 from viz.latex_text import convert
 
-NOTES = ROOT / "docs" / "tier_notes" / "tier3.md"
+NOTES = ROOT / "docs" / "notes" / "tier_notes" / "tier3.md"
 FIGURES = ROOT / "tools" / "book_figures" / "tier3.py"
 APPLETS = ROOT / "docs" / "book" / "applets" / "tier3.js"
 SECTIONS = (

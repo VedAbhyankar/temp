@@ -11,7 +11,7 @@ The implicit midpoint step is such an equation, F(z1) = z1 - z0 - h X((z0 + z1) 
 its Jacobian at the solution is the Cayley transform (I - h/2 A)^-1 (I + h/2 A), A the
 phase velocity's Jacobian there: symplectic for any H (A10.7, A10.8).
 
-Derivation: docs/tier_notes/tier10.md, "The implicit step, proven".
+Derivation: docs/notes/tier_notes/tier10.md, "The implicit step, proven".
 """
 
 TIER = (10, "")  # the tier that introduced this module

@@ -1,6 +1,6 @@
 """Particle: a point in a space of two or three axes, described by kinematics alone.
 
-Derivation: docs/tier_notes/tier1.md, "Motion in vectors, axis by axis".
+Derivation: docs/notes/tier_notes/tier1.md, "Motion in vectors, axis by axis".
 """
 
 TIER = (1, "")  # the tier that introduced this module

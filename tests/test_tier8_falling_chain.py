@@ -8,7 +8,7 @@ tension, so every disc falls at g from the first step: the bottom disc has dropp
 at 14.27 ms, 12.28 mm at 0.05 s and 0.409 m at 0.2887 s. A real slinky's bottom hangs
 still for about 0.3 s, until the news of the release arrives (R. C. Cross and
 M. S. Wheatland, Am. J. Phys. 80, 1051 (2012)); an elastic chain's does too, for the
-collapse time sqrt(M / (3 k)) = 0.2887 s (docs/tier_notes/tier9.md, "The falling
+collapse time sqrt(M / (3 k)) = 0.2887 s (docs/notes/tier_notes/tier9.md, "The falling
 slinky").
 
 The test asks the bottom disc to stay within 1 mm of its place for 0.25 s. Under Tier 8's

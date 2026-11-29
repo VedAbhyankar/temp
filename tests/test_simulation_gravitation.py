@@ -295,7 +295,7 @@ def test_escape_speed_raises_no_step_flag_on_its_hyperbolic_run():
     # middle values, a radial hyperbola of |a| = 1.65e14 m, read under the nearest-mass
     # assumption; its turn is the pair's crossing rate 2 v / r = 3.5e-3 /s, 0.0351 at the first
     # 10 s step, and no step of the first 30 raises a flag (the full run, 954 steps, is read by
-    # tools/run_preset.py; docs/tier_notes/tier5.md, "The angular bound, and the radial escape").
+    # tools/run_preset.py; docs/notes/tier_notes/tier5.md, "The angular bound, and the radial escape").
     from simulation import presets
 
     scene = presets.load(presets.find_preset("ESCAPE_SPEED"))

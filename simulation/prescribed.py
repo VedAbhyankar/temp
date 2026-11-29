@@ -5,7 +5,7 @@ r, v and a at its own time, and the readings split a along the tangent and the n
 about the path's pole (A1.25). rows() gives each path as plain data for the sandbox, with its
 trace sampled once over the run.
 
-Derivation: docs/tier_notes/tier1.md, "Curvilinear motion".
+Derivation: docs/notes/tier_notes/tier1.md, "Curvilinear motion".
 """
 
 from mathematics.quantity import IndeterminateError, Quantity, SECOND

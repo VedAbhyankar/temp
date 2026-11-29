@@ -5,7 +5,7 @@ until its speed is ω R and then rolls, and its spin at a blow decides where it 
 (Tier 6's turning, Tier 7's contacts, Tier 8's friction). Seen from above, the break shares
 the cue ball's energy among fifteen balls through Tier 7's frictionless contacts. Each build
 calls the Scene's public methods alone, so its explainer can show the same code.
-Derivation: docs/tier_notes/tier8.md, "A cue ball slides, then rolls"; docs/tier_notes/tier7.md,
+Derivation: docs/notes/tier_notes/tier8.md, "A cue ball slides, then rolls"; docs/notes/tier_notes/tier7.md,
 "The break".
 """
 

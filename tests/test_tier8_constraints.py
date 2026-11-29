@@ -1,7 +1,7 @@
 """Tier 8: friction that grips and lets go, joints that hold, a pendulum's exact period.
 
 Each test runs a scene by its public calls, for as few steps as show the result, and
-compares the run with the formula derived in docs/tier_notes/tier8.md.
+compares the run with the formula derived in docs/notes/tier_notes/tier8.md.
 """
 
 import math

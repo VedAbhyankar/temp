@@ -21,7 +21,7 @@ The engine takes each slope by one dual seed: eps for the change, and one seed a
   whose t cancels between cos^2 and sin^2 only within rounding.
 - broken: the slope is surely nonzero at some state: nothing is promised.
 
-Derivation: docs/tier_notes/tier10.md, "Noether's theorem, whole".
+Derivation: docs/notes/tier_notes/tier10.md, "Noether's theorem, whole".
 """
 
 TIER = (10, "")  # the tier that introduced this module

@@ -6,7 +6,7 @@ impulse of the step before, and the force each constraint gave a body acts on it
 next step. Bodies are moved back onto their constraints where the scene asks, the distance
 declared; each touched body's calculator keeps its closed form where the scene knows one, at
 rest or sliding on a fixed face; and each island is logged and checked. Derivation:
-docs/tier_notes/tier8.md, "The constraint step".
+docs/notes/tier_notes/tier8.md, "The constraint step".
 """
 
 from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, require

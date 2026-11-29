@@ -6,7 +6,7 @@
 Each component is Tier 0's calculator on that axis, bit for bit (A1.5). Relative
 motion is subtraction, the Galilean addition of velocities (A1.13).
 
-Derivation: docs/tier_notes/tier1.md, "Motion in vectors, axis by axis".
+Derivation: docs/notes/tier_notes/tier1.md, "Motion in vectors, axis by axis".
 """
 
 TIER = (1, "")  # the tier that introduced this module

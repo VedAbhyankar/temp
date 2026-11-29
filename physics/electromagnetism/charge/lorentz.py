@@ -7,7 +7,7 @@ known in closed form (`boris_orbit`), so its errors in phase and radius are prov
 
 In a flat scene B is the number B_z across the plane, and v x (B z) = -B (z x v).
 
-Derivation: docs/tier_notes/tier11a.md, "A force that does no work" and "The step that turns
+Derivation: docs/notes/tier_notes/tier11a.md, "A force that does no work" and "The step that turns
 a velocity".
 """
 

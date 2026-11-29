@@ -48,4 +48,4 @@ Move the strange quark's mass by its σ of 0.8 MeV: the model error moves by abo
 
 - S. Navas et al. (Particle Data Group), Phys. Rev. D 110, 030001 (2024), baryon and quark summary tables: the printed masses of the N, Λ, Σ and Ξ multiplets, and m_s (MS-bar at 2 GeV). The tables are at https://pdg.lbl.gov/2024/tables/rpp2024-sum-baryons.pdf.
 - M. Gell-Mann (1962), and S. Okubo, Prog. Theor. Phys. 27, 949 (1962), for the relation.
-- The records are in `simulation/datasets/octet.py`; the tier's account is in `docs/tier_notes/tier17d.md`.
+- The records are in `simulation/datasets/octet.py`; the tier's account is in `docs/notes/tier_notes/tier17d.md`.

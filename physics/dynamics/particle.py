@@ -1,6 +1,6 @@
 """Particle: Tier 1's particle given a mass, moved by the forces applied to it.
 
-Derivation: docs/tier_notes/tier2.md, "Accumulate, then integrate".
+Derivation: docs/notes/tier_notes/tier2.md, "Accumulate, then integrate".
 """
 
 TIER = (2, "")  # the tier that introduced this module

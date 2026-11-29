@@ -25,7 +25,7 @@ floats, so the account is kept with a proven tolerance from the grid's rounding 
 (A11.39); an absorbing layer's electric and magnetic losses only take energy away (the same
 sum with the losses' terms, YeeGrid._absorbing_layer), so there the account's remainder is the
 energy the layer drank, the field's energy radiated out of the region. Derivation:
-docs/tier_notes/tier11c.md, "Energy and momentum in empty space".
+docs/notes/tier_notes/tier11c.md, "Energy and momentum in empty space".
 """
 
 TIER = (11, "c")  # the tier that introduced this module

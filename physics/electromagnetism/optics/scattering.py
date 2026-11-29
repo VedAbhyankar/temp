@@ -10,7 +10,7 @@ N: molecules per cubic metre at which n was measured; F: King's factor for the m
 departure from spheres. Sunlight crossing an air mass m keeps e^(-tau m) of each colour; at
 sunset m is near 40 and the blue is gone.
 
-Derivation: docs/tier_notes/tier11d.md, "The blue sky and the red Sun".
+Derivation: docs/notes/tier_notes/tier11d.md, "The blue sky and the red Sun".
 """
 
 TIER = (11, "d")  # the tier that introduced this module

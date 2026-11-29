@@ -4,7 +4,7 @@ radius. Tier 13a.3 sets the channel's steady profile beside this law.
 No figure of either source is in this record. On 2026-10-19 the sources were searched and the two primary texts
 were requested: Hagen's paper in Poggendorff's Annalen (Wikisource, a 404) and Sutera and Skalak's review (JSTOR, an
 error page). Neither table was read, so no measured flow rate, pressure or radius is held, and no figure is estimated.
-The gap is in docs/sources/TO_READ.md, to be read from the printed page; the citations below are the bibliographic
+The gap is in docs/project/sources/TO_READ.md, to be read from the printed page; the citations below are the bibliographic
 forms as they are cited in the secondary literature, and their page numbers are to be checked against the originals.
 """
 
@@ -37,7 +37,7 @@ POISEUILLE_HAGEN = Dataset(
     "Hagen (1839) and Poiseuille (1846): the flow of water through fine tubes, its rate against pressure and radius",
     HAGEN_1839,
     [],
-    note="No figure held. The tables of both primary sources were not read on 2026-10-19 (docs/sources/TO_READ.md). "
+    note="No figure held. The tables of both primary sources were not read on 2026-10-19 (docs/project/sources/TO_READ.md). "
     "The pipe law Q = pi a^4 dp / (8 mu L) is the closed form both experiments are read against; it is a model, and its "
     "comparison with the tables is undecided until they are read. The channel's law, Q = G H^3 / (12 nu) per unit depth, is the "
     "two-dimensional analogue and is not one of these tables. Sutera and Skalak (1993) is the secondary history, "

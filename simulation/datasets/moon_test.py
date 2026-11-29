@@ -39,7 +39,7 @@ PRINCIPIA_1729 = Source(
 
 # The royal foot, exactly: the law of 19 frimaire an VIII (10 December 1799) makes the metre
 # 443.296 lignes, and a foot is 144 lignes, 144/443.296 = 4500/13853 m. Newton's foot, from
-# the Chatelet's standard, is not read against it (docs/sources/TO_READ.md).
+# the Chatelet's standard, is not read against it (docs/project/sources/TO_READ.md).
 PARIS_FOOT = decimal("4500", METRE) / decimal("13853", DIMENSIONLESS)
 PARIS_LINE = PARIS_FOOT / decimal("144", DIMENSIONLESS)  # a ligne, 1/12 of a pouce, 1/144 foot
 

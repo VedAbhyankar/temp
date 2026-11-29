@@ -17,7 +17,7 @@ root: an estimate of the cubic's error, which bounds the quintic's by the factor
 orders differ by, labelled an estimate (A10.14). The state at the crossing is the quintic for
 q and its derivative for q_dot.
 
-Derivation: docs/tier_notes/tier10.md, "Poincare's sections".
+Derivation: docs/notes/tier_notes/tier10.md, "Poincare's sections".
 """
 
 TIER = (10, "")  # the tier that introduced this module

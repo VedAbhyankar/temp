@@ -18,7 +18,7 @@ At t = 5e-9 s, the electron is at (5 cm, 0 ± 5 × 10⁻¹⁸ m), moving at 10�
 
 ### What it shows
 
-Two forces of different kinds balance at one speed alone. Thomson found m/e the same for every gas and every cathode metal, about a thousandth of the hydrogen ion's: the electron, a particle of every atom. His tables are to be read in the source (`docs/sources/TO_READ.md`).
+Two forces of different kinds balance at one speed alone. Thomson found m/e the same for every gas and every cathode metal, about a thousandth of the hydrogen ion's: the electron, a particle of every atom. His tables are to be read in the source (`docs/project/sources/TO_READ.md`).
 
 ### Try
 

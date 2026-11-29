@@ -1,5 +1,5 @@
 """Tier 11b in the Scene: rings, coils, magnets on bodies, brakes, the ledger and the what ifs
-(docs/plans/tier11b.md, commit 13)."""
+(docs/project/plans/archive/tier11b.md, commit 13)."""
 
 from mathematics.quantity import (
     METRE,

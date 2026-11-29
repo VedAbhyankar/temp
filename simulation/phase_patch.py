@@ -25,7 +25,7 @@ products of shears: for a linear force Euler multiplies every area by 1 + h^2 w^
 step and RK4 by 1 - (h w)^6 / 72 + (h w)^8 / 576.
 
 The reading works in floats in SI units, the middles of the scene's quantities: it draws a
-map, and declares no range. Derivation: docs/tier_notes/tier5.md, "Phase space: a step as a
+map, and declares no range. Derivation: docs/notes/tier_notes/tier5.md, "Phase space: a step as a
 map of the plane".
 """
 
@@ -242,7 +242,7 @@ def square(cx, cp, dx, dp, side=SIDE):
 
 
 def per_step(method, theta):
-    """det of one step of `method` for a linear force, theta = h w (docs/tier_notes/tier5.md):
+    """det of one step of `method` for a linear force, theta = h w (docs/notes/tier_notes/tier5.md):
     forward Euler 1 + theta^2, a product of shears 1, RK4 1 - theta^6 / 72 + theta^8 / 576."""
     if method == "explicit euler":
         return 1.0 + theta**2

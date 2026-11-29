@@ -7,7 +7,7 @@ the scene's. Euler's equations give ω̇ from the torque in the body's frame, an
 SpinningBody steps both by the classical Runge-Kutta method of order four and estimates its
 error from a run at half the step, as Tier 5 and A6.8 do.
 
-Derivation: docs/tier_notes/tier6.md, "Re-opening 2: a body turning in three axes".
+Derivation: docs/notes/tier_notes/tier6.md, "Re-opening 2: a body turning in three axes".
 """
 
 TIER = (6, "")  # the tier that introduced this module

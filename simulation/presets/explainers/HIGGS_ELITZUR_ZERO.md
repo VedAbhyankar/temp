@@ -29,4 +29,4 @@ Compare with [the decay of the open line](preset:HIGGS_KAPPA_SWEEP), which is ga
 
 ### Sources
 
-Elitzur, S. (1975), Phys. Rev. D 12, 3978: to read (docs/sources/TO_READ.md). The identity used for the orbit average is elementary trigonometry.
+Elitzur, S. (1975), Phys. Rev. D 12, 3978: to read (docs/project/sources/TO_READ.md). The identity used for the orbit average is elementary trigonometry.

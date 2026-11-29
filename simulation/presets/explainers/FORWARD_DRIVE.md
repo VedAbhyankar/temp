@@ -75,4 +75,4 @@ scene.stop_at_time(decimal("10", SECOND))
 
 ### Sources
 
-H. Bondi, "Negative Mass in General Relativity", Reviews of Modern Physics 29, 423 (1957), the runaway pair; R. L. Forward, "Negative matter propulsion", Journal of Propulsion and Power 6, 28 (1990), the pair as a drive; CODATA 2018 for G; MIT 8.01 Fall 1999 (Lewin), Lecture 6 (Newton's laws); docs/UNIVERSES.md for the bend.
+H. Bondi, "Negative Mass in General Relativity", Reviews of Modern Physics 29, 423 (1957), the runaway pair; R. L. Forward, "Negative matter propulsion", Journal of Propulsion and Power 6, 28 (1990), the pair as a drive; CODATA 2018 for G; MIT 8.01 Fall 1999 (Lewin), Lecture 6 (Newton's laws); docs/notes/UNIVERSES.md for the bend.

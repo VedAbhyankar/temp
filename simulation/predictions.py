@@ -6,9 +6,9 @@ LongRun (physics/gravitation/long_run.py, A5.29), at a step h and again at h/2: 
 finer result is quoted, its truncation estimated as |r_h - r_(h/2)| / 3 (Richardson, p = 2).
 The runs take minutes, so each ships precomputed in simulation/datasets/files/runs/, with
 its seed (the start, the bodies, the steps), and tests/test_tier5_predictions.py re-runs them
-under the slow mark (docs/plans/decisions.md, decision 6). tools/long_runs.py writes them.
+under the slow mark (docs/project/plans/decisions.md, decision 6). tools/long_runs.py writes them.
 
-Derivations: docs/tier_notes/tier5.md, "Predictions made and tested".
+Derivations: docs/notes/tier_notes/tier5.md, "Predictions made and tested".
 """
 
 import json

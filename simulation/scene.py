@@ -3695,7 +3695,7 @@ class Scene(
 
     def planet_angle(self, t=None):
         """A5.45: the turning planet's rotation angle at moment t (now if None), Omega t from
-        t = 0: its angle on a date waits for the Earth's rotation angle (docs/plans/mission.md,
+        t = 0: its angle on a date waits for the Earth's rotation angle (docs/project/plans/mission.md,
         R6). None while it does not turn."""
         rate = self.planet_spin
         if rate is None:

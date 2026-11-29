@@ -41,4 +41,4 @@ scene.stop_at_time(decimal("2", SECOND))
 
 ### Sources
 
-Varga, Matrix Iterative Analysis (1962), for the rate of Gauss-Seidel on a consistently ordered matrix, as the tier notes cite it; docs/tier_notes/tier13a.md, 13a.2, "Gauss-Seidel, its rate, and the stopping rule".
+Varga, Matrix Iterative Analysis (1962), for the rate of Gauss-Seidel on a consistently ordered matrix, as the tier notes cite it; docs/notes/tier_notes/tier13a.md, 13a.2, "Gauss-Seidel, its rate, and the stopping rule".

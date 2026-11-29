@@ -2,7 +2,7 @@
 built: Tier 1's vectors and calculator (closed_form), its particle stepped by forward
 Euler axis by axis, and the scene's runs of the chapter's presets, with their ranges.
 
-Derivations: docs/tier_notes/tier1.md.
+Derivations: docs/notes/tier_notes/tier1.md.
 """
 
 import functools

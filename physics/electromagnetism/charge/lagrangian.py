@@ -9,7 +9,7 @@ The Euler-Lagrange equations, every derivative by nested dual numbers, then retu
 m a = q (E + v x B), with E = -grad phi and B = curl A for static fields (A11.6, A11.9). The
 momentum conjugate to x is p = m v + q A.
 
-Derivation: docs/tier_notes/tier11a.md, "The force from a Lagrangian".
+Derivation: docs/notes/tier_notes/tier11a.md, "The force from a Lagrangian".
 """
 
 TIER = (11, "a")  # the tier that introduced this module

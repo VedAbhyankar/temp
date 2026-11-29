@@ -12,7 +12,7 @@ and for a dipole p0 cos(omega t), averaged over a period,
     <S> = mu0 p0^2 omega^4 sin^2(theta) / (32 pi^2 c R^2)  in the far zone, R >> c / omega.
 
 Every function takes and returns the engine's quantities with their units. Derivation:
-docs/tier_notes/tier11c.md, "A kink that runs away".
+docs/notes/tier_notes/tier11c.md, "A kink that runs away".
 """
 
 TIER = (11, "c")  # the tier that introduced this module

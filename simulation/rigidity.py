@@ -9,7 +9,7 @@ under a steady push within (2/3) a tau^2 (A9.14); for a disc or a box the bar's 
 the longest dimension is marked as an estimate. A body with no material is rigid by
 assumption, and flagged (A7.21).
 
-Derivation: docs/tier_notes/tier9.md, "A push takes time".
+Derivation: docs/notes/tier_notes/tier9.md, "A push takes time".
 """
 
 import math

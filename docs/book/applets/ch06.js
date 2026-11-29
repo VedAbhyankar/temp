@@ -1,6 +1,6 @@
 /*
  * Chapter 6's applets, "Momentum and collisions". Every number shown is worked by the port
- * of the engine's arithmetic (docs/guide/quantity.js, kit.Q), each with its range.
+ * of the engine's arithmetic (docs/lab/guide/quantity.js, kit.Q), each with its range.
  *
  *   ch06.collide  two bodies meeting head on, with a ratio e of the speed of parting to the
  *                 speed of meeting: from sticking (0) through Newton's wool (5/9) and glass

@@ -6,7 +6,7 @@ apart is the two-slit intensity (A11.69) normalised to its mean, with sin(theta)
 The sampling of arrivals, one electron at a time from a recorded seed, is the simulation's
 (simulation/wave_runs.py), since the engine draws nothing (A8).
 
-Derivation: docs/tier_notes/tier14a.md, "The electron double slit".
+Derivation: docs/notes/tier_notes/tier14a.md, "The electron double slit".
 """
 
 TIER = (14, "a")  # the tier that introduced this module

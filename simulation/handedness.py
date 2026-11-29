@@ -4,7 +4,7 @@ triad with its triple product. Each takes the scene's cross product (Scene.cross
 universe changes exactly what the cross product gives and nothing else: a product of two
 cross products, or a measured length or angle, reads the same in either handedness.
 
-Derivation: docs/tier_notes/tier1.md, "Handedness" (re-opening 12).
+Derivation: docs/notes/tier_notes/tier1.md, "Handedness" (re-opening 12).
 """
 
 from mathematics.quantity import Quantity

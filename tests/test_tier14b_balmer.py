@@ -2,7 +2,7 @@
 air wavelengths, compared in wavenumbers (cm^-1). The residuals must lie within the scale of the
 fine structure, which the Schrodinger levels of Tier 14b do not contain (it belongs to Tier 16).
 
-Derivation: docs/tier_notes/tier14b.md, "The Balmer lines".
+Derivation: docs/notes/tier_notes/tier14b.md, "The Balmer lines".
 """
 
 from physics.quantum.atom.balmer import BALMER_LINES, comparisons, within_fine_structure

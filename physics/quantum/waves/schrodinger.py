@@ -9,7 +9,7 @@ The left side is tridiagonal. In exact arithmetic the step is unitary, because H
 so the norm is kept. In binary64 the norm drifts by rounding alone, and evolve refuses a step
 whose drift exceeds the counted budget (errors.norm_budget).
 
-Derivation: docs/tier_notes/tier14a.md, "Crank-Nicolson, and why it keeps the norm".
+Derivation: docs/notes/tier_notes/tier14a.md, "Crank-Nicolson, and why it keeps the norm".
 """
 
 TIER = (14, "a")  # the tier that introduced this module
@@ -157,7 +157,7 @@ def solve_shifted(lower, diag, upper, rhs):
 def crank_nicolson_step_with_bound(grid, psi, potential, mass, dt):
     """The wave function dt later, as floats, with the bound on its error against the exact
     discrete step of the stored bands H~ (A14a.2; the rounding of the bands from the true H is the labelled
-    estimate of docs/tier_notes/tier14a.md): the right side (1 - i tau H~) psi is formed in discs, and the solve of
+    estimate of docs/notes/tier_notes/tier14a.md): the right side (1 - i tau H~) psi is formed in discs, and the solve of
     solve_shifted gives the bound.
 
     Returns (psi', bound): the floats and the l2 bound on the step's error, for one step.

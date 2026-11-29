@@ -12,7 +12,7 @@ exactly (Knuth's two-sum, and Dekker's product); an error e_m made at step m rea
 at most (n - m) e_m in each mode, so the radius is sqrt(2 (N + 1)) sum (n - m) e_m. A pluck on
 a grid of 2^-40 m makes no rounding at r = 1, and the radius stays zero.
 
-Derivation: docs/tier_notes/tier9.md, "The exact step".
+Derivation: docs/notes/tier_notes/tier9.md, "The exact step".
 """
 
 TIER = (9, "")  # the tier that introduced this module

@@ -1,5 +1,5 @@
 """Tier 11b's copper tube as a stack of rings, the quasi-static ratio, the transformer, the
-field's energy and the perfect ring (docs/plans/tier11b.md, commits 9 and 10)."""
+field's energy and the perfect ring (docs/project/plans/archive/tier11b.md, commits 9 and 10)."""
 
 import pytest
 

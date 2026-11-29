@@ -4,7 +4,7 @@ Each measured constant carries three standard uncertainties as its range (A5.2, 
 A planet is given by its G M and its radius (A5.27), and the Earth also by its J2 (A5.46). Its
 sidereal rate bounds what its turning would add beside a run on a still planet (A5.27), and
 turns a centred planet that the scene asks to turn (A5.45).
-Sources: docs/tier_notes/tier5.md, "G, measured", "A planet, given by G M" and re-opening 9.
+Sources: docs/notes/tier_notes/tier5.md, "G, measured", "A planet, given by G M" and re-opening 9.
 """
 
 TIER = (5, "")  # the tier that introduced this module
@@ -73,7 +73,7 @@ SIDEREAL_RATES = {
 # referred to a_E, and the planet's sphere is drawn with the mean radius: the series
 # Phi = -(G M/r)[1 - J2 (a_E/r)^2 P2(sin phi)] is defined with a_E (Heiskanen and Moritz,
 # Physical Geodesy, 1967, section 2-9). The Moon's J2 waits for GRAIL's coefficients
-# (docs/sources/TO_READ.md).
+# (docs/project/sources/TO_READ.md).
 _J2_RECORD = IERS_2010_TABLE_1_1["J2 of the Earth, zero tide"]
 EARTH_J2 = Quantity(_J2_RECORD.value.value, DIMENSIONLESS, radius=SIGMAS * _J2_RECORD.sigma.value)  # A5.46
 _RADIUS_RECORD = IERS_2010_TABLE_1_1["equatorial radius of the Earth, zero tide"]

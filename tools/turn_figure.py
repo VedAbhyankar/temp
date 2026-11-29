@@ -8,16 +8,16 @@ on other branches; the hyperbola's slits from +-i c outward hold no point of the
 The disc about the current time is the disc in which the motion's series in time converges,
 of radius rho = sqrt(M^2 + s^2) (or c^2): a step must stay within half of it.
 
-    python3 tools/turn_figure.py      writes docs/tier_notes/figures/tier5_turn_radius.svg
+    python3 tools/turn_figure.py      writes docs/notes/tier_notes/figures/tier5_turn_radius.svg
 
-Derivation: docs/tier_notes/tier5.md, "The step's turn".
+Derivation: docs/notes/tier_notes/tier5.md, "The step's turn".
 """
 
 import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "docs" / "tier_notes" / "figures" / "tier5_turn_radius.svg"
+OUT = ROOT / "docs" / "notes" / "tier_notes" / "figures" / "tier5_turn_radius.svg"
 
 INK, GREY, DISC, EDGE, MARK = "#1a1a1a", "#8a8a8a", "#dbe7f5", "#2f62b3", "#b0306a"
 SIZE, PAD = 400, 30  # each panel's side and margin, in px

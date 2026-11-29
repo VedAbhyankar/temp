@@ -64,4 +64,4 @@ scene.stop_when(scene.watch_position(body.id, 0.0 * METRE, axis=2))
 
 ### Sources
 
-IERS Conventions (2010), Table 1.1; S. E. Urban and P. K. Seidelmann (eds.), *Explanatory Supplement to the Astronomical Almanac*, 3rd ed. (2013); Y. Kozai, *Astron. J.* 64, 367 (1959). Derivation: `docs/tier_notes/tier5.md`, "The oblate Earth: J2".
+IERS Conventions (2010), Table 1.1; S. E. Urban and P. K. Seidelmann (eds.), *Explanatory Supplement to the Astronomical Almanac*, 3rd ed. (2013); Y. Kozai, *Astron. J.* 64, 367 (1959). Derivation: `docs/notes/tier_notes/tier5.md`, "The oblate Earth: J2".

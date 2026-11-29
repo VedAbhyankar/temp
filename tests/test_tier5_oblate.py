@@ -1,6 +1,6 @@
 """Tier 5 re-opened: a centred planet, its oblateness to degree 2 (A5.46), and its turning
 (A5.45). Scenario: Apollo 11's parking orbit, whose node an oblate Earth turns 7.60 degrees a
-day (docs/plans/mission.md, item 9), and the pad that the Earth's turning carries east."""
+day (docs/project/plans/mission.md, item 9), and the pad that the Earth's turning carries east."""
 
 import math
 

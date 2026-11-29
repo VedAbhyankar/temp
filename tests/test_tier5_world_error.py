@@ -517,7 +517,7 @@ def test_the_flag_rises_at_or_before_every_miss_on_the_ellipses(method, eccentri
     # A5.6, A5.32: for each integrator, at 25 to 2000 steps a period over one period, no
     # declared place or velocity misses the closed form before the flag rises. The World
     # lowers its flag only on a restart, so a flag at or before the first miss is up at
-    # every later one: every miss is flagged. The 147 runs: docs/tier_notes/tier5.md, "The
+    # every later one: every miss is flagged. The 147 runs: docs/notes/tier_notes/tier5.md, "The
     # step's turn" (tools/trust_sweep.py prints them).
     for steps in (25, 50, 100, 200, 400, 1000, 2000):
         missed, left = miss_and_flag(method, eccentricity, steps, to_flag=True)
@@ -738,7 +738,7 @@ def test_the_angular_bound_on_a_hyperbola_lies_under_half_its_radius():
     # A5.32: on a hyperbola of eccentricity e > 1 (|a| = G M = 1, n = 1) the angular momentum is
     # l = sqrt(e^2 - 1), the least radius r_p = e - 1, and the bound T = dt l / r_p^2 =
     # dt sqrt(e^2 - 1) / (e - 1)^2. The radius of convergence is at least c = sqrt(e^2 - 1) -
-    # arccos(1 / e) (docs/tier_notes/tier5.md, "The angular bound"), and 0.379 (e - 1)^2 /
+    # arccos(1 / e) (docs/notes/tier_notes/tier5.md, "The angular bound"), and 0.379 (e - 1)^2 /
     # sqrt(e^2 - 1) lies under c / 2 for every e > 1: so T < 0.379 gives dt < c / 2 <= rho / 2.
     # Checked here on a log grid from e = 1.001 to 1e4; the inequality is proved in the notes.
     limit = integrators.TURN_LIMIT

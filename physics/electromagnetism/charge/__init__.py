@@ -13,5 +13,5 @@
 - charged_world.py: bodies with charges stepped together by Boris or by Euler.
 - closed_form.py: cyclotrons, drifts, mirrors, Rutherford's hyperbola, the pith balls.
 
-Derivation: docs/tier_notes/tier11a.md.
+Derivation: docs/notes/tier_notes/tier11a.md.
 """

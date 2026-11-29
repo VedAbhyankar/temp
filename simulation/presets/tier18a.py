@@ -30,7 +30,7 @@ from simulation.datasets.cosmology import (
 from simulation.datasets.pantheon_plus import PANTHEON_PLUS, table
 from simulation.presets.preset import Preset
 
-PLANCK_OMEGA_R = 9.1e-5  # photons and three massless neutrinos at h = 0.674 (docs/tier_notes/tier18a.md)
+PLANCK_OMEGA_R = 9.1e-5  # photons and three massless neutrinos at h = 0.674 (docs/notes/tier_notes/tier18a.md)
 STEPS = 400  # the run is cut into 400 steps; the free flow is exact at any step size
 GRID = tuple(round(0.05 * i, 2) for i in range(1, 21))  # the coarse scan of Ω_m: 0.05 to 1.00
 FINE = 0.005  # the fine step about the coarse minimum, and the half-width of the parabola's three points

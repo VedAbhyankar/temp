@@ -6,7 +6,7 @@ own steps as fit, each far shorter than the scene's, so that E and c B are read 
 scene's time to within one grid step (A11.49). A grid is rebuilt from the calls that made
 it when the scene goes back to its start (A0.24). Every what if (light slowed, Faraday's
 law or the displacement current switched off) is flagged in every reading (A11.51).
-Derivation: docs/tier_notes/tier11c.md, "The scene's fields".
+Derivation: docs/notes/tier_notes/tier11c.md, "The scene's fields".
 """
 
 import functools

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The rigour audit: the findings of docs/plans/rigor_sweep.md, section 2, read from the source.
+"""The rigour audit: the findings of docs/project/plans/rigor_sweep.md, section 2, read from the source.
 
-    python3 tools/rigor_audit.py scan                  writes docs/RIGOR_AUDIT.md from the working tree
+    python3 tools/rigor_audit.py scan                  writes docs/notes/RIGOR_AUDIT.md from the working tree
     python3 tools/rigor_audit.py scan --ref REF        reads mathematics/, physics/ and simulation/ at a git ref (git cat-file)
     python3 tools/rigor_audit.py scan --all-refs       reads origin/main and every open branch (OPEN_BRANCHES),
                                                        one count row per ref and each branch's own findings
@@ -24,11 +24,11 @@ from pathlib import Path
 from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = "docs/RIGOR_AUDIT.md"
+OUT = "docs/notes/RIGOR_AUDIT.md"
 SCOPE = ("mathematics", "physics", "simulation")
 PRESETS = "simulation/presets/"
 DATASETS = "simulation/datasets/"
-# The refs a full scan reads (docs/plans/rigor_sweep.md, section 2): main, and every open branch whose name
+# The refs a full scan reads (docs/project/plans/rigor_sweep.md, section 2): main, and every open branch whose name
 # starts with one of these.
 MAIN_REF = "origin/main"
 OPEN_BRANCHES = ("origin/wip/tier", "origin/wip/worlds-pilot-bridge")
@@ -365,7 +365,7 @@ def r2_tolerances(src):
     of math.isclose; when the literal's line carries no comment that names a derivation: derived from,
     derivation, ulp, unit roundoff, rounding, truncation, remainder, model error, theorem, lemma, eq., equation,
     section, a docs/ or .md path, or an assumption id such as A4.13. A comment that says only bound or estimate
-    names no derivation (docs/plans/rigor_sweep.md, section 1, rule 8).
+    names no derivation (docs/project/plans/rigor_sweep.md, section 1, rule 8).
     Leaves alone: equality tests (==, !=, is); literals of size 1 or more not written as a power of ten; literals
     elsewhere; any literal whose line names a derivation. The reviewer decides on each flag.
     """
@@ -511,7 +511,7 @@ def r4_citations(src):
     named require, check, refuse or enforce (or starting with one of them and an underscore) on its own line or the next
     line names that id in the message of its failure: in the raised exception's strings, the assert's message,
     the call's string arguments, or the raises of the module's function of that name. An exception that does not
-    name the assumption it enforces does not count (docs/plans/rigor_sweep.md, section 1, rule 6).
+    name the assumption it enforces does not count (docs/project/plans/rigor_sweep.md, section 1, rule 6).
     Leaves alone: a citation whose line or next line holds such a node naming the id; a citation in a docstring
     or a string (only comments are read). The reviewer decides on each flag.
     """
@@ -1072,7 +1072,7 @@ def render(findings, texts, skipped, ref=None):
         lines.append("Not parsed: " + ", ".join(f"{path} (line {line})" for path, line in skipped) + ".")
     lines += [
         "",
-        "The rules are those of docs/plans/rigor_sweep.md, section 2. Each rule's text is under The rules. A finding "
+        "The rules are those of docs/project/plans/rigor_sweep.md, section 2. Each rule's text is under The rules. A finding "
         "is a place for the reviewer to decide on; it is not a defect by itself.",
         "",
         "## Counts",

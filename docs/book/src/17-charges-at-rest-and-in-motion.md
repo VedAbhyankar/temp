@@ -397,4 +397,4 @@ B/B₀ = √(1 + 3 sin² λ)/cos⁶ λ set equal to 1/sin² α₀: λ = 41.41° 
 - D. J. Griffiths, *Introduction to Electrodynamics*, 4th ed. (2017), chapters 2 and 5; J. D. Jackson, *Classical Electrodynamics*, 3rd ed. (1999), chapter 1 and §12.1, the Lagrangian of a charge, and §12.4–12.5, the drifts of a guiding centre and the adiabatic invariance of the flux through its orbit.
 - H. Qin, S. Zhang, J. Xiao, J. Liu, Y. Sun and W. M. Tang, "Why Is Boris Algorithm So Good?", *Physics of Plasmas* 20 (2013): Boris's step keeps volume in phase space.
 - MIT 8.02 *Electricity and Magnetism*, Spring 2002, Walter Lewin, Lecture 1 (charge, Coulomb's law), Lecture 3 (Gauss's law), Lecture 11 (the Lorentz force) and Lecture 13 (cyclotrons and mass spectrometers).
-- The engine's own account: Tier 11a's notes, `docs/tier_notes/tier11a.md`.
+- The engine's own account: Tier 11a's notes, `docs/notes/tier_notes/tier11a.md`.

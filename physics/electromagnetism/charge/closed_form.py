@@ -6,7 +6,7 @@
 - rutherford_angle, closest_approach: a charge passing a fixed charge.
 - parallel_wires_force: Ampere's two parallel segments.
 
-Derivation: docs/tier_notes/tier11a.md, "Two pith balls" and "Four motions in fields".
+Derivation: docs/notes/tier_notes/tier11a.md, "Two pith balls" and "Four motions in fields".
 """
 
 TIER = (11, "a")  # the tier that introduced this module

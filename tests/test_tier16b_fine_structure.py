@@ -6,7 +6,7 @@ Schrodinger levels give is zero. NIST's Atomic Spectra Database records the two 
 82259.2850014(4) and 82258.9191133(3) cm^-1, whose difference, 0.3658881 cm^-1, is the measured doublet
 (the figures tier14b's balmer.py holds, retrieved 2026-10-12). The Schrodinger splitting must agree
 with it within three standard uncertainties; it does not, and Tier 16b's Dirac levels turn it green.
-Derivation: docs/tier_notes/tier16b.md (to be written with the engine).
+Derivation: docs/notes/tier_notes/tier16b.md (to be written with the engine).
 """
 
 import pytest

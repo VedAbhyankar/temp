@@ -37,6 +37,6 @@ Recompute the doublet with `spin_orbit.doublet(thomas=True)` and compare it with
 
 ### Sources
 
-- Dirac's levels and Sommerfeld's, as Tier 16b cites them (`docs/tier_notes/tier16b.md`).
+- Dirac's levels and Sommerfeld's, as Tier 16b cites them (`docs/notes/tier_notes/tier16b.md`).
 - NIST ASD, H I, the record HYDROGEN_LEVELS (Kramida et al., 2024), as Tier 16b reads it.
-- Thomas, L. H. (1926), Nature 117, 514: to read; listed in `docs/sources/TO_READ.md`.
+- Thomas, L. H. (1926), Nature 117, 514: to read; listed in `docs/project/sources/TO_READ.md`.

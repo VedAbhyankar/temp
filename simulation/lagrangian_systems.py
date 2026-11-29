@@ -18,7 +18,7 @@ checked against its start every step.
 
 The statistical systems of Tier 12 are the Scene's other kind of system (simulation.systems).
 
-Derivation: docs/tier_notes/tier10.md, "The simulation".
+Derivation: docs/notes/tier_notes/tier10.md, "The simulation".
 """
 
 import math

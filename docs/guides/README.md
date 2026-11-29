@@ -2,7 +2,7 @@
 
 This folder holds every instruction that binds the whole project. A session, a sub-agent or a person starts here.
 Folders keep only notes of their own (`docs/book/STYLE.md` for the book, the explainers' template in
-`simulation/presets/`); the plans in `docs/plans/` say what to build next, and these guides say how.
+`simulation/presets/`); the plans in `docs/project/plans/` say what to build next, and these guides say how.
 
 ## The set
 
@@ -36,7 +36,7 @@ owner's, shared with other projects, and kept here as the owner gave them on 202
 4. Long runs. A run longer than a minute (the full test suite, a film, the Tier 14a suite of 76 minutes) is a script
    in `tools/`, started detached with its log in `logs/`, and waited on by one watcher. `tools/README.md` is the
    index of scripts.
-5. Status. The status list of `agent-operations.md` is `HANDOVER.md`, sections 4 and 8; `docs/plans/status.md` is
+5. Status. The status list of `agent-operations.md` is `HANDOVER.md`, sections 4 and 8; `docs/project/plans/status.md` is
    the owner's view of the same.
 
 ## Two registers (owner note 138)

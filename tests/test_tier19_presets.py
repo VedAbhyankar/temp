@@ -121,6 +121,6 @@ def test_the_sun_s_figures_and_the_a0v_temperature_are_records_the_code_reads():
     assert units.SOLAR_CENTRAL_METALS == sun["central metal fraction"].value.value
     assert sun["central temperature"].value.value == 1.5696e7
     assert find("STELLAR_TYPES")["A0V effective temperature"].value.value == 9700.0
-    notes = (Path(__file__).resolve().parents[1] / "docs/tier_notes/tier19.md").read_text(encoding="utf-8")
+    notes = (Path(__file__).resolve().parents[1] / "docs/notes/tier_notes/tier19.md").read_text(encoding="utf-8")
     assert "EEM_dwarf_UBVIJHK_colors_Teff_2026-10-17.txt" in notes
 

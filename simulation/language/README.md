@@ -3,7 +3,7 @@
 The scene language is a text form of a scene: a program names the tier it stands on, the bodies with their
 mass, position and velocity as quantities with units, the forces, the watches and the stop. The compiler checks
 the program, fills what it leaves unsaid with the Scene's own defaults (each one reported), and makes the same
-public calls a preset's build function makes. It computes no physics. Its design is in `docs/plans/language.md`;
+public calls a preset's build function makes. It computes no physics. Its design is in `docs/project/plans/language.md`;
 this file is the state of sprint 1 (`lang/compiler-1`, 2026-11-15).
 
 ## Files

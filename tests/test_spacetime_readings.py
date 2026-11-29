@@ -1,4 +1,4 @@
-"""Readings for the spacetime views (docs/plans/spacetime_views.md): the boost, the separation kinds, the past cone,
+"""Readings for the spacetime views (docs/project/plans/spacetime_views.md): the boost, the separation kinds, the past cone,
 the projections and the distances, each checked by a run against a closed form (simulation/spacetime_readings.py)."""
 
 import math

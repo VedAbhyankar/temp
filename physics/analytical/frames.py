@@ -12,7 +12,7 @@ L with no force typed (A10.12). The proof: x_dot = sum y_dot_k e_k + sum y_k e_k
 e_k_dot = Omega x e_k, so x_dot = R (y_dot + Omega x y), whose square holds the three terms
 1/2 m |y_dot|^2, m y_dot . (Omega x y) and 1/2 m |Omega x y|^2; Euler and Lagrange turn the
 second into the Coriolis force -2 m Omega x y_dot and the third into the centrifugal force
--m Omega x (Omega x y). The derivation, whole: docs/tier_notes/tier10.md, "Turning
+-m Omega x (Omega x y). The derivation, whole: docs/notes/tier_notes/tier10.md, "Turning
 coordinates".
 
 A planet's ground: x east, y up, z north at latitude phi, the planet's centre R below the
@@ -46,7 +46,7 @@ geocentric latitude there 0.190778 degrees below the plumb's, 1.94 times the sph
 rest is the equatorial bulge's own pull, which the sphere has not. Every effect of the turning
 on a swing or a fall near the ground goes, to first order, by Omega's share along the vertical
 and across it, so the sphere is placed where its vertical matches the stated one (A10.12).
-Derivation: docs/tier_notes/tier10.md, "The plumb line's latitude".
+Derivation: docs/notes/tier_notes/tier10.md, "The plumb line's latitude".
 """
 
 TIER = (10, "")  # the tier that introduced this module

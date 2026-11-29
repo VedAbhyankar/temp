@@ -1,7 +1,7 @@
 """The rules that keep the tiers and the layers apart, checked by reading the
 source; no check runs it.
 
-The layers (docs/plans/architecture.md, sections 2 and 5): mathematics/ imports math and itself;
+The layers (docs/project/plans/architecture.md, sections 2 and 5): mathematics/ imports math and itself;
 physics/ imports math, mathematics/ and itself; simulation/ imports the standard library, both
 engines and itself; viz/ never reaches past the simulation into either engine, so every number
 the sandbox shows is the simulation's. The tiers: every module of mathematics/ and physics/

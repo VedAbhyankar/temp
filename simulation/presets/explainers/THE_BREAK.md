@@ -85,4 +85,4 @@ scene.stop_at_time(decimal("0.03", SECOND))
 
 ### Sources
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 16 (elastic and inelastic collisions). The restitution between phenolic balls, e = 0.95, and the ball's size and weight are the scene's choices near a pool ball's, untraced from this session (`docs/sources/TO_READ.md`); the cue ball's 5 m/s is a soft break, chosen.
+MIT 8.01 Fall 1999 (Lewin), Lecture 16 (elastic and inelastic collisions). The restitution between phenolic balls, e = 0.95, and the ball's size and weight are the scene's choices near a pool ball's, untraced from this session (`docs/project/sources/TO_READ.md`); the cue ball's 5 m/s is a soft break, chosen.

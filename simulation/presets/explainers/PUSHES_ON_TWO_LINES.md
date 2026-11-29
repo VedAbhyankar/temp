@@ -60,4 +60,4 @@ scene.stop_at_time(decimal("0.3", SECOND))
 
 ### Sources
 
-I. Newton, *Principia*, the third law and its Scholium, as Tier 7's notes cite them; H. Goldstein, C. Poole and J. Safko, *Classical Mechanics*, 3rd ed. (2002), §1.2, the weak and strong forms of the law of action and reaction and the angular momentum they keep; MIT 8.01 Fall 1999 (Lewin), Lecture 20 (angular momentum); docs/UNIVERSES.md for the bend.
+I. Newton, *Principia*, the third law and its Scholium, as Tier 7's notes cite them; H. Goldstein, C. Poole and J. Safko, *Classical Mechanics*, 3rd ed. (2002), §1.2, the weak and strong forms of the law of action and reaction and the angular momentum they keep; MIT 8.01 Fall 1999 (Lewin), Lecture 20 (angular momentum); docs/notes/UNIVERSES.md for the bend.

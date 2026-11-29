@@ -23,7 +23,7 @@ Higher approximations raise η by 1.6 percent and κ by 2.5 percent in space; th
 approximation's model error is held at FIRST_APPROXIMATION, and a gas packed to a share φ
 adds Enskog's correction, held below DENSE_SHARE φ (A12.91). Plain numbers in SI units.
 
-Derivation: docs/tier_notes/tier12.md, "Transport: what molecules carry".
+Derivation: docs/notes/tier_notes/tier12.md, "Transport: what molecules carry".
 """
 
 TIER = (12, "")  # the tier that introduced this module

@@ -8,7 +8,7 @@
 - Two coaxial circles: Maxwell's mutual inductance through K and E (Tier 11a's AGM), proven.
 - A thin ring of round wire: the leading term of its self-inductance, its next term declared.
 
-Derivation: docs/tier_notes/tier11b.md, "Flux" and "Two rings and a symmetric number".
+Derivation: docs/notes/tier_notes/tier11b.md, "Flux" and "Two rings and a symmetric number".
 """
 
 TIER = (11, "b")  # the tier that introduced this module

@@ -17,7 +17,7 @@ As c grows without bound both vanish: the rigid body is the limit, and Tiers 6 t
 pass a push across a body within the step it acts (A6.14), are this limit taken. Set beside a
 step dt: the steady push's error is below half a dt^2 when tau < (sqrt 3 / 2) dt.
 
-Derivation: docs/tier_notes/tier9.md, "A push takes time".
+Derivation: docs/notes/tier_notes/tier9.md, "A push takes time".
 """
 
 TIER = (9, "")  # the tier that introduced this module

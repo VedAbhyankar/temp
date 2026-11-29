@@ -1,7 +1,7 @@
 """Tier 3's figures, each drawn from numbers the engine works out as the lesson is built:
 runs of the tier's presets, read through simulation.readings with their ranges.
 
-Derivations: docs/tier_notes/tier3.md.
+Derivations: docs/notes/tier_notes/tier3.md.
 """
 
 import functools

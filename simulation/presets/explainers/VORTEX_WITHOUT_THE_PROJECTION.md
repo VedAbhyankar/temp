@@ -48,4 +48,4 @@ scene.stop_at_time(decimal("1.5", SECOND))
 
 ### Sources
 
-Chorin, Numerical solution of the Navier-Stokes equations, Mathematics of Computation 22, 745 (1968). Burgers, A mathematical model illustrating the theory of turbulence, Advances in Applied Mechanics 1, 171 (1948). The vortex, the projection and the discrete operators: docs/tier_notes/tier13a.md, 13a.2.
+Chorin, Numerical solution of the Navier-Stokes equations, Mathematics of Computation 22, 745 (1968). Burgers, A mathematical model illustrating the theory of turbulence, Advances in Applied Mechanics 1, 171 (1948). The vortex, the projection and the discrete operators: docs/notes/tier_notes/tier13a.md, 13a.2.

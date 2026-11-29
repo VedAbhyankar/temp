@@ -68,4 +68,4 @@ scene.stop_at_time(decimal("0.5", SECOND))
 
 ### Sources
 
-G.-G. Coriolis, *Théorie mathématique des effets du jeu de billard* (Paris, 1835), unread here (`docs/sources/TO_READ.md`). MIT 8.01 Fall 1999 (Lewin), Lecture 16 (elastic and inelastic collisions) and Lecture 24, "Rolling Motion - Gyroscopes". The restitution between two phenolic balls, e = 0.95, is the scene's choice: measured values near it have not been traced from this session (`docs/sources/TO_READ.md`).
+G.-G. Coriolis, *Théorie mathématique des effets du jeu de billard* (Paris, 1835), unread here (`docs/project/sources/TO_READ.md`). MIT 8.01 Fall 1999 (Lewin), Lecture 16 (elastic and inelastic collisions) and Lecture 24, "Rolling Motion - Gyroscopes". The restitution between two phenolic balls, e = 0.95, is the scene's choice: measured values near it have not been traced from this session (`docs/project/sources/TO_READ.md`).

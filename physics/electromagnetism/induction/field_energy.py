@@ -11,7 +11,7 @@ a push away from the ring, largest at z = a/sqrt(7) for a dipole on its axis. Th
 claims of a superconductor: the Meissner effect, the critical field and the critical current are
 the physics of the material, outside 11b.
 
-Derivation: docs/tier_notes/tier11b.md, "Where the energy goes".
+Derivation: docs/notes/tier_notes/tier11b.md, "Where the energy goes".
 """
 
 TIER = (11, "b")  # the tier that introduced this module

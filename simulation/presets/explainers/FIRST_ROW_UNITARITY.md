@@ -38,4 +38,4 @@ Move |V_ud| by its uncertainty of 0.00032: the sum moves by 0.00062, about 0.85 
 ### Sources
 
 - S. Navas et al. (Particle Data Group), Phys. Rev. D 110, 030001 (2024), Quark-Mixing (CKM) Matrix review, revised April 2024 by A. Ceccucci, Z. Ligeti and Y. Sakai: eqs. 12.7, 12.8 and 12.12; section 12.4 (the first row from the independently measured elements, 0.9984 ± 0.0007). The review is at https://pdg.lbl.gov/2024/reviews/rpp2024-rev-ckm-matrix.pdf.
-- The records are in `simulation/datasets/ckm.py`; the tier's account is in `docs/tier_notes/tier17d.md`.
+- The records are in `simulation/datasets/ckm.py`; the tier's account is in `docs/notes/tier_notes/tier17d.md`.

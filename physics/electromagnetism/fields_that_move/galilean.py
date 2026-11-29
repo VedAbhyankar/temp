@@ -6,7 +6,7 @@ x by Galileo's rules (x' = x - v t, t' = t, E' = E + v x B, B' = B), reads
     E'_y = E0 (1 - v/c) f(x' - (c - v) t'),    c B'_z = E0 f(x' - (c - v) t').
 
 Faraday's law holds there; Ampere-Maxwell's, c^2 curl B' = dE'/dt', fails by
-(c^2 - (c - v)^2) dB'_z/dx'. Tier 13b's trigger. Derivation: docs/tier_notes/tier11c.md,
+(c^2 - (c - v)^2) dB'_z/dx'. Tier 13b's trigger. Derivation: docs/notes/tier_notes/tier11c.md,
 "The triggers to leave".
 """
 

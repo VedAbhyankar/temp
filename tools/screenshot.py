@@ -2,7 +2,7 @@
 
     python tools/screenshot.py sandbox KEY [STEPS|stop] [OUT.png]   the window with a preset, after STEPS
                                                                      (stop: run to the preset's stop)
-    python tools/screenshot.py guide NAME [OUT.png]            a guide page (docs/guide/NAME.html)
+    python tools/screenshot.py guide NAME [OUT.png]            a guide page (docs/lab/guide/NAME.html)
     python tools/screenshot.py book NAME [OUT.png]             a page of the book (docs/book/NAME.html)
 
 Qt draws the sandbox offscreen (QT_QPA_PLATFORM=offscreen is set here). Headless Chrome
@@ -58,11 +58,11 @@ def sandbox(key, steps=0, out=None):
 
 
 def guide(name, out=None, folder="guide"):
-    """Save a picture of the page `name` in docs/<folder>/, cut into pieces 1100 px tall."""
+    """Save a picture of the page `name` in docs/lab/<folder>/, cut into pieces 1100 px tall."""
     from PySide6.QtGui import QImage
 
     out = Path(out) if out else SCRATCH / f"{folder}_{name}.png"
-    page = ROOT / "docs" / folder / f"{name}.html"
+    page = ROOT / "docs" / "lab" / folder / f"{name}.html"
     subprocess.run(
         [CHROME, "--headless=new", "--disable-gpu", "--no-sandbox", "--force-prefers-color-scheme=light",
          f"--window-size=1300,{24000 if folder == 'book' else 12000}", "--virtual-time-budget=5000",

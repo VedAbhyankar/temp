@@ -7,7 +7,7 @@ the geometries the ranges allow; by a sticking point that broke loose within the
 (A8.2) and a coefficient's own range; and, where a contact began within the step, by
 Tier 7's lag (A7.10). A body's place is widened by the step's error, half its whole change
 of velocity times the step, beyond what the step declared (A8.8). Derivation:
-docs/tier_notes/tier8.md, "The ranges a solve carries".
+docs/notes/tier_notes/tier8.md, "The ranges a solve carries".
 """
 
 TIER = (8, "")  # the tier that introduced this module
@@ -44,7 +44,7 @@ def estimated(bodies, rows, units, pattern, entries, state, rates, dt, lagged, t
     turned: (parts, floor) from the last solve (A8.8): each part a list over the entries, a
     piece of each velocity's error that is that vector times one number in [-1, 1], carried
     through the solve as the vector and not component by component; floor, the widths that
-    solve declared, which each range must still hold. Derivation: docs/tier_notes/tier8.md,
+    solve declared, which each range must still hold. Derivation: docs/notes/tier_notes/tier8.md,
     "Why the joints' ranges grew".
     """
     size = len(entries)

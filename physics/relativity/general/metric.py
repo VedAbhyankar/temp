@@ -5,7 +5,7 @@
 The potential Φ is Tier 5's Newtonian potential of a fixed mass at the origin, -G M / r, in m^2/s^2.
 The metric holds to the first order in Φ/c^2; its two components below are exact for the given Φ.
 
-Derivation: docs/tier_notes/tier15a.md, "The weak-field metric".
+Derivation: docs/notes/tier_notes/tier15a.md, "The weak-field metric".
 """
 
 TIER = (15, "a")  # the tier that introduced this module

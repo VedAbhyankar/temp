@@ -8,7 +8,7 @@ slinkies dropped from rest collapsed in 0.27 s, one frame, 0.01 s, the uncertain
 the authors take (Cross and Wheatland 2012). A billiard ball's times down eight tracks
 come with no uncertainty, and decide nothing alone. Every figure names its source and
 the table or section it was read from; what could not be read is listed in
-docs/sources/TO_READ.md.
+docs/project/sources/TO_READ.md.
 """
 
 import math
@@ -27,7 +27,7 @@ def test_every_tier_10_figure_names_its_source_and_where_in_it():
         for measurement in find(key).measurements.values():
             source = measurement.source
             assert source.citation and source.where and source.url, measurement.label
-    listed = (ROOT / "docs" / "sources" / "TO_READ.md").read_text(encoding="utf-8")
+    listed = (ROOT / "docs" / "project" / "sources" / "TO_READ.md").read_text(encoding="utf-8")
     for unread in ("D10.1 ", "D10.10", "D10.15", "D10.23", "D10.26"):
         assert unread in listed
 

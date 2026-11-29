@@ -13,7 +13,7 @@ work the wall does on the gas, booked rebound by rebound beside the impulse m |v
 the wall receives, so the first law dU = W can be read off the books (A12.94).
 
 The times are taken in binary64, so the wall moves only discs that run in binary64 (A12.27).
-Derivation: docs/tier_notes/tier12.md, "A piston in the gas of discs".
+Derivation: docs/notes/tier_notes/tier12.md, "A piston in the gas of discs".
 """
 
 TIER = (12, "")  # the tier that introduced this module

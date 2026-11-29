@@ -56,7 +56,7 @@ def test_the_qed_terms_are_records_and_the_notes_print_them():
     from physics.fields.qed.constants import QED_TERMS
 
     assert ELECTRON_ANOMALY["a_e"] is records.G_FACTOR_ANOMALY  # one record with Tier 16b
-    notes = (Path(__file__).resolve().parents[1] / "docs/tier_notes/tier17b.md").read_text(encoding="utf-8")
+    notes = (Path(__file__).resolve().parents[1] / "docs/notes/tier_notes/tier17b.md").read_text(encoding="utf-8")
     for printed in ("1.181 241 456", "-1.912 245 764", "6.675 (192)", "+2.747 6e-12", "+1.692 7 (120)e-12",
                     "+0.030 53 (23)e-12"):
         assert printed in notes, printed

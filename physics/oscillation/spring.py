@@ -7,7 +7,7 @@ dashpot resists the rate at which its two ends part, along the same line; drag r
 body's velocity (A9.3). A contact spring pushes two ends apart while they touch, by Hooke's
 law or Hertz's, and cannot pull (A9.12).
 
-Derivation: docs/tier_notes/tier9.md, "Why Hooke's law is everywhere", "Damping" and
+Derivation: docs/notes/tier_notes/tier9.md, "Why Hooke's law is everywhere", "Damping" and
 "A collision that takes time".
 """
 

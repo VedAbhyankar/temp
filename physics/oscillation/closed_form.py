@@ -5,7 +5,7 @@ gamma = b / (2 m). Its displacement from the rest point, x, and its velocity v, 
 x'' + 2 gamma x' + omega_0^2 x = f(t). Each function takes the start (x0, v0), quantities
 or vectors alike, and returns (x, v) at the time t since the start.
 
-Derivation: docs/tier_notes/tier9.md, "Damping in three regimes" and "Resonance".
+Derivation: docs/notes/tier_notes/tier9.md, "Damping in three regimes" and "Resonance".
 """
 
 TIER = (9, "")  # the tier that introduced this module

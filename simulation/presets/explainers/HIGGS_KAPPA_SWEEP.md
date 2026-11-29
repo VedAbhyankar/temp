@@ -33,4 +33,4 @@ Compare with [the closed form at β = 0](preset:HIGGS_LINE_AT_BETA_ZERO), where 
 
 ### Sources
 
-Elitzur, S. (1975), Phys. Rev. D 12, 3978, and Fradkin, E. and Shenker, S. H. (1979), Phys. Rev. D 19, 3682: both to read (docs/sources/TO_READ.md). The decay and the cosh forms are fits and have no source.
+Elitzur, S. (1975), Phys. Rev. D 12, 3978, and Fradkin, E. and Shenker, S. H. (1979), Phys. Rev. D 19, 3682: both to read (docs/project/sources/TO_READ.md). The decay and the cosh forms are fits and have no source.

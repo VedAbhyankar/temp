@@ -5,7 +5,7 @@ line between them. A rope keeps them at most that far apart: it pulls and cannot
 revolute joint pins two anchors together, C = p_b - p_a, two rows solved as one block by
 Cramer's rule. Either may hold a body to a fixed point. An ideal joint does no work: its
 impulse lies along J^T, and its power is its impulse times its residual (A8.5).
-Derivation: docs/tier_notes/tier8.md, "Joints".
+Derivation: docs/notes/tier_notes/tier8.md, "Joints".
 """
 
 TIER = (8, "")  # the tier that introduced this module
@@ -182,7 +182,7 @@ class PulleyJoint(Constraint):
     unit vectors n_i = (p_i - t_i)/|p_i - t_i| along each free leg, one row with a direction
     for each body: body a's is -n_1 with the sign -1 of a, body b's is n_2 (rows.py, the
     directions per body). An ideal wheel (I = 0) adds no inertia; a massive one takes two rows
-    (docs/tier_notes/tier8.md, "The pulley").
+    (docs/notes/tier_notes/tier8.md, "The pulley").
     first, second: Anchors on the two bodies; axle: the wheel's centre, a fixed place.
     """
 
@@ -250,7 +250,7 @@ class PulleyJoint(Constraint):
         With ω counterclockwise and each free leg's n_i, no slip gives n_1 . v_1 - R ω = 0 (the
         left leg runs down with the rim at its tangent) and n_2 . v_2 + R ω = 0 (the right leg
         runs up). Row 1 pushes the wheel with the lever -R, row 2 with -R from the other side;
-        their shared wheel makes K_12 = -R^2 / I. Derivation: docs/tier_notes/tier8.md,
+        their shared wheel makes K_12 = -R^2 / I. Derivation: docs/notes/tier_notes/tier8.md,
         "The pulley with a mass".
         """
         leg_1, leg_2 = self._legs(bodies)
@@ -462,7 +462,7 @@ class RevoluteJoint(Constraint):
 
 def direction_range(gap):
     """d = g / |g| over every gap g its components' ranges allow, bounded by the turn of the
-    line alone (A8.8). Derivation: docs/tier_notes/tier8.md, "Why the joints' ranges grew".
+    line alone (A8.8). Derivation: docs/notes/tier_notes/tier8.md, "Why the joints' ranges grew".
 
     With g0 the nominal gap, d0 = g0 / |g0| and t0 at a right angle to it, a gap g = g0 + D
     has g . d0 >= |g0| - R and |g . t0| = |D . t0| <= T, where R = sum |d0_i| r_i and

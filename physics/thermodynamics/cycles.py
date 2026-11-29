@@ -6,7 +6,7 @@ a path of equilibrium states (A12.71). A cycle is a list of legs that ends where
 efficiency is its net work over the heat it takes in (A12.72). Carnot's, Otto's, Stirling's
 and Diesel's closed forms stand beside the sums, and Curzon and Ahlborn's efficiency at
 greatest power beside Carnot's bound. V is a length, an area or a volume, as the gas has 1, 2
-or 3 axes. Derivation: docs/tier_notes/tier12.md, "Engines".
+or 3 axes. Derivation: docs/notes/tier_notes/tier12.md, "Engines".
 """
 
 TIER = (12, "")  # the tier that introduced this module

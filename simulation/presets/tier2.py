@@ -457,7 +457,7 @@ def _falling_evidence(scene):
 # Taurus-Littrow valley, 2.6 km below that sphere, where the pull is greater. The report's own
 # free-air gradient, 0.19 mgal/m, carries the pull down to the site's radius; the radius is the
 # lunar module's, read in Haase and others (2019, Table 3) from a terrain model tied to laser
-# altimetry (docs/sources: the paper, section 2.1.1).
+# altimetry (docs/project/sources: the paper, section 2.1.1).
 SITE_RADIUS = LUNAR_GRAVITY["Apollo 17 lunar module site, the distance from the Moon's centre of mass"]
 
 

@@ -2,7 +2,7 @@
 
 The parser reads each field of a node file; each validation error is raised for the case that causes it; the page
 holds every node's id; boxes in one lane never overlap, checked on the rectangles the layout computes; and the
-outputs checked into docs/history/ are current with the nodes.
+outputs checked into docs/book/history/ are current with the nodes.
 """
 
 import functools

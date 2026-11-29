@@ -3,7 +3,7 @@
 A bend names our universe's rule and the parameter that bends it; the check that enforces
 the assumption, in the scene or the engine, reads the scene's rule on its own line (A0.43).
 Tier 7's bends are registered in simulation/contacts.py, beside the contacts they bend. The
-contract: docs/UNIVERSES.md.
+contract: docs/notes/UNIVERSES.md.
 """
 
 from mathematics.metric import METRICS

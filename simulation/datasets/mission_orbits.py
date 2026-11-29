@@ -1,9 +1,9 @@
 """Apollo 11's figures that Tier 5's centred and oblate planets meet: the pad's place and speed
-at liftoff, and Eagle's descent orbit insertion (docs/plans/mission.md, DM.2, DM.3, DM.28), and
+at liftoff, and Eagle's descent orbit insertion (docs/project/plans/mission.md, DM.2, DM.3, DM.28), and
 the year a sun-synchronous orbit's node keeps pace with.
 
 None of the records prints a standard uncertainty for these figures. Each is read as the plan
-reads it (docs/plans/decisions.md, decisions 1 and 2): where the record prints a figure alone,
+reads it (docs/project/plans/decisions.md, decisions 1 and 2): where the record prints a figure alone,
 its last digit is taken as a stated maximum, a = half a unit, sigma = a / sqrt(3), labelled
 "printed digits, a lower bound on the true sigma"; the pericynthion's three readings give the
 spread of three estimates. 1 ft = 0.3048 m and 1 nmi = 1852 m, exact.
@@ -26,7 +26,7 @@ MISSION_REPORT = Source(
     "(1969)",
     where="section 5.1 and Table 5-II: DOI residuals within the predicted 3 sigma of +-0.6 "
     "ft/sec; pericynthion 'approximately 50 000 feet' by the rendezvous radar, 52 000 ft by the "
-    "landing point designator, 47 400 ft in the trajectory reconstruction (docs/plans/mission.md, "
+    "landing point designator, 47 400 ft in the trajectory reconstruction (docs/project/plans/mission.md, "
     "DM.28)",
     url="https://history.nasa.gov/alsj/a11/A11_MissionReport.pdf",
 )

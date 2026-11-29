@@ -14,7 +14,7 @@ the incoming ray at infinity. The outgoing ray returns to v = 0 at φ = π + δ,
 The first-order closed form is δ = 4GM/(c² b); the second-order term is (15π/4)(GM/(c² b))².
 Soldner's value for a massive particle at speed c, under Newton's law, is 2GM/(c² b).
 
-Derivation: docs/tier_notes/tier15c.md.
+Derivation: docs/notes/tier_notes/tier15c.md.
 """
 
 TIER = (15, "c")  # the tier that introduced this module

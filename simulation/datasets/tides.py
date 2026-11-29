@@ -85,5 +85,5 @@ TIDES = Dataset(
                "only' at the quadratures, three miles below Bristol (Samuel Sturmy)."),
     ],
     note="Burntcoat Head's ranges in the Minas Basin (14.5 m to 16.3 m in secondary sources) "
-    "are untraced and left out: docs/sources/TO_READ.md.",
+    "are untraced and left out: docs/project/sources/TO_READ.md.",
 )

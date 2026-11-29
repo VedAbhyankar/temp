@@ -11,5 +11,5 @@
 - light_clock.py: a flash between two mirrors, ticking every γ 2L/c.
 - assumptions.py: A13.1 to A13.18 and A13.28, those the engine enforces.
 
-Derivation: docs/tier_notes/tier13b.md.
+Derivation: docs/notes/tier_notes/tier13b.md.
 """

@@ -29,7 +29,7 @@ The scene holds one body at rest, named for the budget, so the sandbox has somet
 
 The first line is not a test of anything: Schrödinger's levels have no splitting, and they miss by the whole of it. The second line is the Dirac equation's splitting and shows that the spin–orbit term with g_s = 2 is the right order of magnitude, 0.3650421 cm⁻¹ against 0.3658881, a difference of 2.3 × 10⁻³ relative. The third line is the anomaly's share, 25.353 MHz of the 25.361 MHz, which closes the gap.
 
-The anomaly enters as the factor g_s − 1 = 1 + 2a_e on the spin–orbit term (derived in docs/tier_notes/tier16b.md). Its size is a_e α⁴ μ³c²/(16m²), which is 25.353 MHz. What is left, −7.9 kHz, is about half the radiative scale's 17 kHz. A residual of this size lies inside the outside terms, so the budget is closed at this order, and the Lamb shift, which is not in the splitting, is not part of the budget.
+The anomaly enters as the factor g_s − 1 = 1 + 2a_e on the spin–orbit term (derived in docs/notes/tier_notes/tier16b.md). Its size is a_e α⁴ μ³c²/(16m²), which is 25.353 MHz. What is left, −7.9 kHz, is about half the radiative scale's 17 kHz. A residual of this size lies inside the outside terms, so the budget is closed at this order, and the Lamb shift, which is not in the splitting, is not part of the budget.
 
 ### Try
 

@@ -2,7 +2,7 @@
 its leading term, and Newton's equilibrium tide (A5.41, A5.42).
 
 Every pull is gravity.acceleration's, scaled for a universe that bends the power of distance
-(A5.3). Derivation: docs/tier_notes/tier5.md, "The tides".
+(A5.3). Derivation: docs/notes/tier_notes/tier5.md, "The tides".
 """
 
 TIER = (5, "")  # the tier that introduced this module

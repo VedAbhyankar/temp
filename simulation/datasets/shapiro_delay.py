@@ -4,7 +4,7 @@ Units: dimensionless. Conventions: docs/guides/data.md.
 
 - Cassini, 2002 solar conjunction: Bertotti, Iess and Tortora, Nature 425, 374-376 (2003), DOI 10.1038/nature01997.
   The abstract prints γ = 1 + (2.1 ± 2.3) × 10⁻⁵, read from the publisher's page (confirmed); the body of the paper
-  is not open to us, so the geometry of the conjunction is unverified (docs/tier_notes/tier15c.md).
+  is not open to us, so the geometry of the conjunction is unverified (docs/notes/tier_notes/tier15c.md).
 """
 
 from mathematics.quantity import DIMENSIONLESS

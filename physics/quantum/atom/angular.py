@@ -28,7 +28,7 @@ L^2 = L_z^2 + (L+ L- + L- L+)/2 = l(l+1) times the identity.
 The real orbitals are the combinations of +m and -m that are real functions (p_x, p_y, p_z, d_xy, ...), with the sign
 (-1)^m of Condon-Shortley removed so that p_x is +x/r.
 
-Derivation: docs/tier_notes/tier14b.md, "Orbitals in three dimensions".
+Derivation: docs/notes/tier_notes/tier14b.md, "Orbitals in three dimensions".
 """
 
 TIER = (14, "b")  # the tier that introduced this module

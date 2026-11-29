@@ -1,4 +1,4 @@
-"""Tier 1, Pass 1 sprint P15: every preset key named in the families table of docs/tier_notes/tier1.md is a preset that
+"""Tier 1, Pass 1 sprint P15: every preset key named in the families table of docs/notes/tier_notes/tier1.md is a preset that
 loads and runs (the checkable result of the sprint; each slot is a key or "missing", and the keys are checked here).
 """
 
@@ -7,7 +7,7 @@ from pathlib import Path
 
 from simulation import presets
 
-NOTES = Path(__file__).resolve().parents[1] / "docs/tier_notes/tier1.md"
+NOTES = Path(__file__).resolve().parents[1] / "docs/notes/tier_notes/tier1.md"
 
 
 def _family_keys():

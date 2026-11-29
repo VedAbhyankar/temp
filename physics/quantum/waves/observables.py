@@ -14,7 +14,7 @@ its value over that set, computed by the disc arithmetic of complex_disc and com
   most r), so the sums are disc sums (complex_disc.squared_modulus, multiply, add).
 - overlap: the dx-weighted inner product of two states, as a disc of the two boxes.
 
-Derivation: docs/tier_notes/tier14a.md, "Readings of a wave".
+Derivation: docs/notes/tier_notes/tier14a.md, "Readings of a wave".
 """
 
 TIER = (14, "a")  # the tier that introduced this module

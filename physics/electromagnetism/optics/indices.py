@@ -6,7 +6,7 @@ falls to Cauchy's n = A + B / lambda^2. A formula holds over the wavelengths its
 and outside them it is refused (A11.62). The coefficients are data and live with their sources
 in simulation/datasets/.
 
-Derivation: docs/tier_notes/tier11d.md, "Why light slows in glass" and "Newton's prism".
+Derivation: docs/notes/tier_notes/tier11d.md, "Why light slows in glass" and "Newton's prism".
 """
 
 TIER = (11, "d")  # the tier that introduced this module

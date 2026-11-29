@@ -19,7 +19,7 @@ calculator is the sum of the modes, each a harmonic closed form. A wave of waven
 w = 2 sqrt(k/m) |sin(q a / 2)| and travels at the group speed a sqrt(k/m) cos(q a / 2): the
 continuum's speed a sqrt(k/m) within (q a)^2 / 8 of itself.
 
-Derivation: docs/tier_notes/tier9.md, "Waves, from Newton's second law".
+Derivation: docs/notes/tier_notes/tier9.md, "Waves, from Newton's second law".
 """
 
 TIER = (9, "")  # the tier that introduced this module

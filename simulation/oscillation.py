@@ -8,7 +8,7 @@ passes them by (A5.9); a body held alone on one line by springs and dashpots to 
 has the oscillator's closed form, checked every step (A9.25). Masses that meet stick, and
 each meeting is logged with the heat it made (A9.13).
 
-Derivation: docs/tier_notes/tier9.md, "The simulation".
+Derivation: docs/notes/tier_notes/tier9.md, "The simulation".
 """
 
 from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity

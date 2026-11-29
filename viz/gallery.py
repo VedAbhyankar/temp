@@ -5,7 +5,7 @@ or key holds the words typed.
 
 On the left a rail lists every tier, from Tier 0 to Tier 13b, with its name and the number of its
 presets shown; a click scrolls to the tier, and the rail marks the tier in view. A tier still
-being built (docs/plans/) is listed, faded, with no presets yet, so the rail keeps one place for
+being built (docs/project/plans/) is listed, faded, with no presets yet, so the rail keeps one place for
 each tier as it lands.
 """
 
@@ -150,7 +150,7 @@ class PresetGallery(QWidget):
             title = tier_title(tier)
             if tier not in self._sections:
                 self._set_line(item, f"{title}\nbeing built")
-                item.setToolTip(f"{title}: no presets yet; its plan is docs/plans/.")
+                item.setToolTip(f"{title}: no presets yet; its plan is docs/project/plans/.")
                 item.setFlags(Qt.ItemFlag.NoItemFlags)
                 continue
             shown = sum(card.matches for card in self._sections[tier][3])

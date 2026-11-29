@@ -14,7 +14,7 @@ assumption it rests on. Beside each, its own measure of what the instantaneous m
 out: for charges the proven bound beta^2 / (1 - beta^2) on Coulomb's field against
 Heaviside's (A11.48); for gravitation the post-Newtonian sizes (v/c)^2 and G M / (r c^2),
 labelled estimates, since general relativity is beyond the engine. All values are nominal.
-Derivation: docs/tier_notes/tier11c.md, "Every force, looked back on".
+Derivation: docs/notes/tier_notes/tier11c.md, "Every force, looked back on".
 """
 
 import math

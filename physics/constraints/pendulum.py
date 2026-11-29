@@ -3,7 +3,7 @@
 Energy gives the swing, theta'^2 = (2 g / L)(cos theta - cos theta_0), and the period
 T = 4 sqrt(L / g) K(k), k = sin(theta_0 / 2), K by the arithmetic-geometric mean (A8.11).
 Its small-angle limit T_0 = 2 pi sqrt(L / g) is short by a fraction between k^2 / 4 and
-k^2 / (4 (1 - k^2)), proven. Derivation: docs/tier_notes/tier8.md, "The pendulum's period".
+k^2 / (4 (1 - k^2)), proven. Derivation: docs/notes/tier_notes/tier8.md, "The pendulum's period".
 """
 
 TIER = (8, "")  # the tier that introduced this module

@@ -4,7 +4,7 @@ Each test runs a scene with its error kept per axis and checks, at every step, t
 range of place, velocity, orientation and spin holds the true motion, integrated beside the
 run by fourth-order Runge-Kutta at a tenth of the step in the Earth's own pull. The true
 body is held by its joint's force, the Lagrange multiplier that keeps the anchor's
-acceleration on the joint. Derivation: docs/tier_notes/tier8.md, "The impulse's turn within
+acceleration on the joint. Derivation: docs/notes/tier_notes/tier8.md, "The impulse's turn within
 the step".
 """
 

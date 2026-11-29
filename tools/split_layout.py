@@ -2,9 +2,9 @@
 
     python tools/split_layout.py              move every file, rewrite every import and path, add TIER
     python tools/split_layout.py --dry-run    say what would change, change nothing
-    python tools/split_layout.py --table      print the table as Markdown rows (docs/plans/architecture.md)
+    python tools/split_layout.py --table      print the table as Markdown rows (docs/project/plans/architecture.md)
 
-Phase R stage 1 (docs/plans/architecture.md, "The layout as built"; owner item 135). A move changes no
+Phase R stage 1 (docs/project/plans/architecture.md, "The layout as built"; owner item 135). A move changes no
 name a caller uses beyond its path, merges no modules and computes nothing. The script is
 re-runnable and idempotent: when engine/ is gone it finds nothing to move, and a branch that merges
 after the move, with `from engine.X import Y` lines of its own, is rewritten by running it again
@@ -463,12 +463,12 @@ SPLIT_OLD = "engine/tier5_gravitation/integrators.py"
 LAWS_NEW, WORLD_NEW = "physics/gravitation/laws.py", "simulation/world.py"
 WORLD_NAMES = {"World"}
 # the files whose paths record the past: the plan that lists the old places, the owner's notes
-KEEP_PATHS = {"docs/plans/architecture.md", "Physics Engine From Scratch — Tiered Build Specification.md"}
-KEEP_PREFIXES = ("docs/plans/owner_notes_", "logs/")
+KEEP_PATHS = {"docs/project/plans/architecture.md", "Physics Engine From Scratch — Tiered Build Specification.md"}
+KEEP_PREFIXES = ("docs/project/plans/owner_notes_", "logs/")
 TEXT_SUFFIXES = {".py", ".md", ".html", ".json", ".txt", ".yml", ".yaml", ".toml", ".sh", ".scene", ".js", ".css", ".svg", ".tsv", ".cfg"}
 PACKAGE_DOCS = {
-    "mathematics": "The mathematics engine: what is true of numbers, vectors and functions whatever they measure.\n\nImports the standard library's `math` and itself (docs/plans/architecture.md, section 2.1).",
-    "physics": "The physics engine: the laws, the bodies they act on, the fields, the closed forms and the registries.\n\nImports `math`, `mathematics` and itself; every module carries `TIER`, the tier that introduced it\n(docs/plans/architecture.md, section 2.2).",
+    "mathematics": "The mathematics engine: what is true of numbers, vectors and functions whatever they measure.\n\nImports the standard library's `math` and itself (docs/project/plans/architecture.md, section 2.1).",
+    "physics": "The physics engine: the laws, the bodies they act on, the fields, the closed forms and the registries.\n\nImports `math`, `mathematics` and itself; every module carries `TIER`, the tier that introduced it\n(docs/project/plans/architecture.md, section 2.2).",
     "physics/electromagnetism": "Electromagnetism: charge, induction, fields that move, optics (Tiers 11a to 11d).",
     "physics/relativity": "Relativity: special (Tier 13b) and general (Tiers 15a to 15d).",
     "physics/quantum": "Quantum physics: waves, atom, spin, statistics, nuclei (Tiers 14a to 14e), relativistic, fine structure, Thomas precession (Tiers 16a to 16c).",
@@ -775,10 +775,10 @@ def write_world(source, laws_module):
         world_text = rewrite_names(world_text, used, "laws_module")
     docstring = (
         '"""The World: bodies whose forces depend on where they all are, stepped together (A5.5, A5.6).\n\n'
-        "Moved from the Tier 5 integrators module by Phase R stage 1 (docs/plans/architecture.md,\n"
+        "Moved from the Tier 5 integrators module by Phase R stage 1 (docs/project/plans/architecture.md,\n"
         "decision 7); the law it steps under, Law and its makers, stay in "
         f"{laws_module.replace('.', '/')}.py.\n"
-        'Derivation: docs/tier_notes/tier5.md, "Three integrators" and "The World\'s error, derived".\n"""\n\n'
+        'Derivation: docs/notes/tier_notes/tier5.md, "Three integrators" and "The World\'s error, derived".\n"""\n\n'
     )
     return docstring + "\n".join(header) + "\n\n\n" + world_text.rstrip("\n") + '\n\n\n__all__ = ["World"]\n'
 

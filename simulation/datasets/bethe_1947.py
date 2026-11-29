@@ -7,7 +7,7 @@ each is `stated`: a historical statement, set beside a prediction with no verdic
 as printed; a figure the text layer could not show with certainty is noted as such.
 
 Lamb and Retherford's shift is the one Bethe quotes (his introduction: "about 1000 megacycles", 0.033 cm^-1). Their own
-paper, Phys. Rev. 72, 241 (1947), is not read here; its DOI is the one docs/tier_notes/tier16b.md checked against Crossref.
+paper, Phys. Rev. 72, 241 (1947), is not read here; its DOI is the one docs/notes/tier_notes/tier16b.md checked against Crossref.
 """
 
 from mathematics.quantity import Dimension

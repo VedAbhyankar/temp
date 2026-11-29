@@ -2,7 +2,7 @@
 built: Ornstein's walk, Perrin's rings beside Gauss's law, Maxwell's twelve decrements
 against the pressure, and the structure factor that sets a count's wandering.
 
-Derivations: docs/tier_notes/tier12.md.
+Derivations: docs/notes/tier_notes/tier12.md.
 """
 
 import math

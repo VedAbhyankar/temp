@@ -27,7 +27,7 @@ The product leaves out the electrons' correlation: the trial state has no depend
 other's beyond the common exponent. That omitted term is the model error, carried beside the number against the measured
 binding energy by the notes and by the tests (A14b.18).
 
-Derivation: docs/tier_notes/tier14b.md, "Helium by a variational estimate".
+Derivation: docs/notes/tier_notes/tier14b.md, "Helium by a variational estimate".
 """
 
 TIER = (14, "b")  # the tier that introduced this module

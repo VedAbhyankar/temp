@@ -5,7 +5,7 @@ swing refused at 2.114 s, one period, its x range 0.295 m at 2 s; with each row'
 the step it refuses at 1.944 s. Each test runs the swing and checks every step's place and
 velocity against the true swing, integrated beside it by fourth-order Runge-Kutta at a tenth
 of the step, in the Earth's own pull. The frame's ranges are first-order estimates (A8.21).
-Derivation: docs/tier_notes/tier8.md, "Why the joints' ranges grew".
+Derivation: docs/notes/tier_notes/tier8.md, "Why the joints' ranges grew".
 """
 
 import math

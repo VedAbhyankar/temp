@@ -19,7 +19,7 @@ of the step before.
 
 The range asked, 1e-5 m, was set before the range was measured; the nominal height
 keeps it (Tier 8's plan, decision Q2). The range itself is checked against the bound
-derived from its terms (physics/constraints/budget.py; docs/tier_notes/tier8.md,
+derived from its terms (physics/constraints/budget.py; docs/notes/tier_notes/tier8.md,
 "Why the stack's range stays near 3e-5 m"): each step's velocity width carried by
 Euler's step, Euler's error with the acceleration known to the pull's range and the
 carried force's residual of two steps (A8.10), the pull's variation over the step
@@ -28,7 +28,7 @@ below the derived bound by a ratio of 1.0000007: the run's range is these terms 
 nothing else. The derivation found the engine's fault that had made it 4.12e-5 m: the
 widening subtracted the lower end of |a|'s range, below zero where a's range holds zero.
 The earlier caps, 3e-5, 4e-5 and 4.2e-5 m, each set on a measured value, are retired
-(docs/tier_notes/tier7.md, "Re-openings").
+(docs/notes/tier_notes/tier7.md, "Re-openings").
 """
 
 from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal

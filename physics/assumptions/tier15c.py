@@ -1,6 +1,6 @@
 """Tier 15c's engine assumptions: the static spherical mass, the field the code integrates, the path
 the delay runs along, and the observers at rest. Tiers 0 to 15b's still hold; these four are the
-light's own (docs/tier_notes/tier15c.md).
+light's own (docs/notes/tier_notes/tier15c.md).
 """
 
 from physics.assumptions.tier0 import Assumption

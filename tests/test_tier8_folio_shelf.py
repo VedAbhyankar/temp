@@ -3,7 +3,7 @@
 A ball of radius 1 cm rolls without slipping along a level shelf at 1.84 m/s, the speed a ball
 dropped 0.3 m down a ramp reaches (1/2 v^2 = 5/7 g h), runs over the table's edge (A8.25) and
 lands on the floor 0.7 m below, still rolling, its rows acting at its rim (A8.23). The preset
-GALILEOS_FOLIO_116V runs the folio's heights in punti (docs/tier_notes/tier8.md, "Galileo's
+GALILEOS_FOLIO_116V runs the folio's heights in punti (docs/notes/tier_notes/tier8.md, "Galileo's
 folio 116v").
 """
 
@@ -63,7 +63,7 @@ def test_a_ball_rolling_off_a_table_edge_flies_on_the_parabola_of_a_free_fall():
     """A8.25: the ball leaves the edge at 1.84 m/s with its spin, and at 0.9 s its place lies on
     y = H + R - g x^2 / (2 v^2), the free fall's parabola from the edge, within the step's lag
     of 1/2 g dt t. Its closed-form landing, x = E + v sqrt(2 H / g), lies at about 1.295 m; the
-    landing contact itself is not yet run (docs/tier_notes/tier8.md)."""
+    landing contact itself is not yet run (docs/notes/tier_notes/tier8.md)."""
     scene, ball = _shelf(1.84)
     scene.stop_at_time(decimal("0.9", SECOND))
     scene.run()
@@ -73,7 +73,7 @@ def test_a_ball_rolling_off_a_table_edge_flies_on_the_parabola_of_a_free_fall():
     g = scene.field_at(p.x)[1].value * -1.0  # the planet's pull at the place, m/s^2
     assert x.value > EDGE + 0.1  # the ball has left the edge
     fall = TABLE_HEIGHT + RADIUS - g * (x.value - EDGE) ** 2 / (2 * v.value ** 2)
-    # the step's first-order lag, 1/2 g dt t, which the place's range holds (docs/tier_notes/tier8.md)
+    # the step's first-order lag, 1/2 g dt t, which the place's range holds (docs/notes/tier_notes/tier8.md)
     lag = 0.5 * g * 0.001 * (x.value - EDGE) / v.value
     assert abs(y.value - fall) <= y.radius + lag + 1e-6
     assert abs(v.value - 1.84) <= v.radius + 1e-4  # the speed leaves the edge unchanged
@@ -86,7 +86,7 @@ def test_a_ball_landing_rolling_rolls_on_at_its_speed_within_narrow_ranges():
     v = omega R. Its rows act at the rim, so the friction row reads the rolling point at rest
     and gives no impulse: it rolls on at 1.84 m/s and -184 rad/s. With the overlap's midpoint
     as the arm, R - d/2 = 8.3 mm, it read a slide of 0.32 m/s and left 1.72 m/s, -208 rad/s,
-    the speed's range 0.97 m/s and the spin's 160 rad/s (docs/tier_notes/tier8.md)."""
+    the speed's range 0.97 m/s and the spin's 160 rad/s (docs/notes/tier_notes/tier8.md)."""
     scene, ball = _shelf(1.84)
     scene.stop_at_time(decimal("1.1", SECOND))
     scene.run()

@@ -1,6 +1,6 @@
 """Forces from potentials, by exact derivatives (A5.4, A5.18).
 
-Derivation: docs/tier_notes/tier5.md, "The potential, the field and the force".
+Derivation: docs/notes/tier_notes/tier5.md, "The potential, the field and the force".
 """
 
 TIER = (5, "")  # the tier that introduced this module

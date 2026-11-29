@@ -9,7 +9,7 @@
  * (sqrt, Tier 0's on a quantity); physics/rotation/body.py (perpendicular, from the
  * port of Tier 7).
  *
- * The ampere. Tier 0's port (docs/guide/quantity.js) counts the metre, the second and the
+ * The ampere. Tier 0's port (docs/lab/guide/quantity.js) counts the metre, the second and the
  * kilogram; a charge's ampere second it cannot write. In the step the charge enters only
  * as q/m, and only in the products (q/m)(dt/2) E, an acceleration times a time, and
  * (q/m)(dt/2) B, a number: the ampere cancels in each. So `borisVelocity` takes the factor

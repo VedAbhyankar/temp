@@ -167,7 +167,7 @@ def test_r2_a_comment_that_says_only_bound_or_estimate_names_no_derivation():
             "def g(x):\n"
             "    return x < 1e-9  # estimate\n"
             "def h(x):\n"
-            "    return x < 1e-9  # derived from 4 unit roundoff, docs/tier_notes/tier2.md\n"
+            "    return x < 1e-9  # derived from 4 unit roundoff, docs/notes/tier_notes/tier2.md\n"
         )
     }
     assert flagged("R2", files) == [(TIER2, 2), (TIER2, 4)]

@@ -14,7 +14,7 @@ with w the velocity's width after each solve, a_n the step's nominal acceleratio
 pull's own range, eps_n = e_(n-1) + e_(n-2) the carried force's residual of two steps over the
 body's mass (A8.10), dg_n the pull's variation over the region the step covers, and dv_n the
 step's nominal change of velocity. Every float is rounded up. Derivation:
-docs/tier_notes/tier8.md, "Why the stack's range stays near 3e-5 m".
+docs/notes/tier_notes/tier8.md, "Why the stack's range stays near 3e-5 m".
 """
 
 TIER = (8, "")  # the tier that introduced this module

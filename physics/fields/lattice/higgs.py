@@ -48,7 +48,7 @@ Metropolis. A link is proposed at theta + d, a phase at phi + d, with d uniform 
 min(1, exp(-dS)). The proposals are symmetric, so the chain obeys detailed balance with exp(-S) (A17c.8).
 
 Sources. Wilson, Phys. Rev. D 10, 2445 (1974) (the plaquette action; not opened for this slice), Elitzur, Phys. Rev.
-D 12, 3978 (1975), and Fradkin and Shenker, Phys. Rev. D 19, 3682 (1979): listed to read in docs/sources/TO_READ.md,
+D 12, 3978 (1975), and Fradkin and Shenker, Phys. Rev. D 19, 3682 (1979): listed to read in docs/project/sources/TO_READ.md,
 their citations stand provisional.
 """
 

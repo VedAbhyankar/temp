@@ -3,7 +3,7 @@
 Each function takes its numbers in one arithmetic (arithmetic.py) and answers in it: a
 moment with its range where the ranges decide, "undecided" where they do not (A12.4).
 
-Derivation: docs/tier_notes/tier12.md, "The moment two discs meet".
+Derivation: docs/notes/tier_notes/tier12.md, "The moment two discs meet".
 """
 
 TIER = (12, "")  # the tier that introduced this module

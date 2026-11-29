@@ -13,7 +13,7 @@ The test asks three things over 20 s:
 - each joint's length kept within 10^-9 m;
 - the first bob's angular frequency, from its crossings of the vertical, agreeing with
   the slow mode's within 2 x 10^-4 of it. An exact solution at 2 degrees swings at
-  2.39820 rad/s, 1.04 x 10^-4 below the linear figure (docs/plans/tier10.md, Q3), and
+  2.39820 rad/s, 1.04 x 10^-4 below the linear figure (docs/project/plans/archive/tier10.md, Q3), and
   the tolerance holds that amplitude correction (Tier 9's A9.23).
 
 Tier 8's joints keep each length on the velocities and move the bodies back by
@@ -24,7 +24,7 @@ tensions as unknowns, and a third link triples the work: the spec's reason for
 Tier 10, where one function, L = T - U, gives the equations of any such system.
 
 The test is written in Tier 9's vocabulary, the names of Tier 8's and Tier 9's plans
-(docs/plans/tier8.md, `add_distance_joint`), and is a strict expected failure: while
+(docs/project/plans/archive/tier8.md, `add_distance_joint`), and is a strict expected failure: while
 Tier 8's joints are not on main the scene has no `add_distance_joint` and the test
 raises AttributeError; once they are, the joints leak and the assertions fail. The
 drift measured then is logged in Tier 9's notes. Tier 10's own test of the same scene,

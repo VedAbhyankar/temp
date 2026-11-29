@@ -2,7 +2,7 @@
 Tier 13b's triggers and presets set beside Galileo's, Newton's and Einstein's predictions.
 
 Each figure is copied as its source prints it, with the source's page, table or equation.
-A figure no search or fetch could trace stays out, listed in docs/sources/TO_READ.md.
+A figure no search or fetch could trace stays out, listed in docs/project/sources/TO_READ.md.
 Conventions: docs/guides/data.md.
 """
 

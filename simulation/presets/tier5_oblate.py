@@ -10,7 +10,7 @@
   56.4 nmi above a point-mass Moon, and the half orbit down to the pericynthion.
 
 Each build function calls the Scene's public methods and nothing else. Derivation:
-docs/tier_notes/tier5.md, "The oblate Earth: J2" and "The turning Earth: a frame centred on
+docs/notes/tier_notes/tier5.md, "The oblate Earth: J2" and "The turning Earth: a frame centred on
 the planet".
 """
 
@@ -38,7 +38,7 @@ from simulation.presets.evidence import named
 from simulation.presets.preset import Preset
 
 DAY = decimal("86400", SECOND)
-PARKING_A = decimal("6562.8e3", METRE)  # docs/plans/mission.md, item 9
+PARKING_A = decimal("6562.8e3", METRE)  # docs/project/plans/mission.md, item 9
 PARKING_TILT = angles.degrees(decimal("32.52", DIMENSIONLESS))
 SSO_HEIGHT = decimal("700e3", METRE)  # above the equatorial radius, a choice
 TROPICAL_YEAR = MISSION_ORBITS["the mean tropical year, days"].value * DAY

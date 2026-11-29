@@ -47,5 +47,5 @@ PARTICLES = Dataset(
         ),
     ],  # fmt: skip
     note="Every uncertainty is a standard uncertainty, the (n) in the last digits as printed. "
-    "One CODATA edition, 2018, throughout (docs/plans/decisions.md, decision 10).",
+    "One CODATA edition, 2018, throughout (docs/project/plans/decisions.md, decision 10).",
 )

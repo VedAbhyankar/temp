@@ -1,5 +1,5 @@
 /*
- * Chapter 2's applets, on the port of Tier 0's arithmetic (docs/guide/quantity.js):
+ * Chapter 2's applets, on the port of Tier 0's arithmetic (docs/lab/guide/quantity.js):
  * every velocity, place and ratio is worked out with its range by Quantity.
  *
  *   tier2.mass_ratio   Mach's experiment: a standard kilogram and an unknown body pushed

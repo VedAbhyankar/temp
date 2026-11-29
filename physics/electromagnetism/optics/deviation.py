@@ -6,7 +6,7 @@ leave together, at cos^2 i = (n^2 - 1)/(k(k + 2)): the rainbow's radius |D_min -
 point opposite the Sun (A11.73). A prism of apex A turns a ray least when it crosses
 symmetrically, D_min = 2 asin(n sin(A/2)) - A; Fraunhofer measured indices by inverting it.
 
-Derivation: docs/tier_notes/tier11d.md, "The bow in the drop" and "Newton's prism".
+Derivation: docs/notes/tier_notes/tier11d.md, "The bow in the drop" and "Newton's prism".
 """
 
 TIER = (11, "d")  # the tier that introduced this module

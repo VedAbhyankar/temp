@@ -12,7 +12,7 @@ class Assumption:
 
     liftable: whether creative mode may lift the assumption's checks (A0.49). False until a
     classification sprint has set it with its reason in the statement: a dimension, a range, or
-    a computation with no meaning past the check is never lifted (docs/plans/creative_mode.md,
+    a computation with no meaning past the check is never lifted (docs/project/plans/creative_mode.md,
     section 2)."""
 
     __slots__ = ("id", "title", "statement", "enforced_by", "checked_by", "liftable")
@@ -58,7 +58,7 @@ ASSUMPTIONS = (
         "the step's error is |a| dt^2 / 2 (A0.16), with criterion |a| dt^2 / (2 L) against the "
         "length L the answer is read in; for the rate law, u = |k dt| below 1/2 and the error "
         "|x| u^2 / (2 (1 - u)) (A0.45). The float's rounding and the register's cut are the "
-        "other passages (A0.8, A0.44), each with its bound (docs/tier_notes/tier0.md, "
+        "other passages (A0.8, A0.44), each with its bound (docs/notes/tier_notes/tier0.md, "
         "Passages from the discrete to the continuous).",
         [f"{_QUANTITY}.Quantity.__init__", f"{_QUANTITY}._make",
          f"{_PARTICLE}.step", f"{_ENGINE}.rate_law.RateParticle1D.step"],  # fmt: skip

@@ -19,7 +19,7 @@ The energy at a temperature. A system that exchanges energy with a bath has
 
 The relative size of either falls as 1/√N: in a mole, a part in 10¹². Plain numbers.
 
-Derivation: docs/tier_notes/tier12.md, "Fluctuations".
+Derivation: docs/notes/tier_notes/tier12.md, "Fluctuations".
 """
 
 TIER = (12, "")  # the tier that introduced this module

@@ -8,5 +8,5 @@ curvilinear coordinates (curvilinear), the helix and the polygon paths, and the 
 (telemetry). The numbers and vectors themselves are in mathematics/
 (quantity, vector).
 
-Derivation: docs/tier_notes/tier0.md and docs/tier_notes/tier1.md.
+Derivation: docs/notes/tier_notes/tier0.md and docs/notes/tier_notes/tier1.md.
 """

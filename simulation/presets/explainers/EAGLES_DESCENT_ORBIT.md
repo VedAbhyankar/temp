@@ -55,4 +55,4 @@ scene.stop_when(scene.watch_position(eagle.id, 0.0 * METRE, axis=1))
 
 ### Sources
 
-R. W. Orloff, *Apollo by the Numbers*, NASA SP-2000-4029 (2000), Apollo 11 Lunar Orbit table; Apollo 11 Mission Report, MSC-00171 (1969), §5.1 and Table 5-II; W. Hohmann, *Die Erreichbarkeit der Himmelskörper* (1925). Derivation: `docs/tier_notes/tier5.md`, "Eagle's descent orbit: half a Hohmann ellipse".
+R. W. Orloff, *Apollo by the Numbers*, NASA SP-2000-4029 (2000), Apollo 11 Lunar Orbit table; Apollo 11 Mission Report, MSC-00171 (1969), §5.1 and Table 5-II; W. Hohmann, *Die Erreichbarkeit der Himmelskörper* (1925). Derivation: `docs/notes/tier_notes/tier5.md`, "Eagle's descent orbit: half a Hohmann ellipse".

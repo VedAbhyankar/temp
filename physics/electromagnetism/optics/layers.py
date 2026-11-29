@@ -11,7 +11,7 @@ wedge, an anti-reflection coating, a stack of quarter waves and two glass blocks
 air gap across which light tunnels are all stacks. Airy's sum of the bounces in one
 layer is given beside, the same answer by another road.
 
-Derivation: docs/tier_notes/tier11d.md, "Thin films" and "Light where no ray can go".
+Derivation: docs/notes/tier_notes/tier11d.md, "Thin films" and "Light where no ray can go".
 """
 
 TIER = (11, "d")  # the tier that introduced this module

@@ -7,7 +7,7 @@ hold once the frame force -m A is counted. A frame riding a rigid body may also 
 with it (A6.13): then the centrifugal, Coriolis and Euler forces are counted too. The
 verdict is checked after every step.
 
-Derivation: docs/tier_notes/tier2.md, "A frame that accelerates"; docs/tier_notes/tier6.md,
+Derivation: docs/notes/tier_notes/tier2.md, "A frame that accelerates"; docs/notes/tier_notes/tier6.md,
 "A frame that turns".
 """
 

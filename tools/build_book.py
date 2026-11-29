@@ -36,8 +36,8 @@ The apparatus, docs/book/*.json checked against docs/book/schemas/ by
 tools/book_apparatus.py, becomes the pages after the documents: the chronology, the
 glossary, the bibliography and the two indexes.
 
-The per-tier lessons, docs/tier_notes/tierN.md, are no part of the book. The build
-numbers their figures and equations for the lessons window, docs/tier_notes/numbers.json.
+The per-tier lessons, docs/notes/tier_notes/tierN.md, are no part of the book. The build
+numbers their figures and equations for the lessons window, docs/notes/tier_notes/numbers.json.
 
     python tools/build_book.py           # write every page, the numbers, the lessons' numbers
     python tools/build_book.py --check   # exit 1 if a page on disk is stale
@@ -78,7 +78,7 @@ EXPERIMENTS = BOOK / "experiments.html"
 GENERAL_INDEX = BOOK / "general-index.html"
 MARKS = ("index", "define", "experiment", "chronology")
 NUMBERS = BOOK / "numbers.json"
-NOTES = ROOT / "docs" / "tier_notes"
+NOTES = ROOT / "docs" / "notes" / "tier_notes"
 LESSON_NUMBERS = NOTES / "numbers.json"
 COMMAND = "python -m viz --preset {key}"
 AID = re.compile(r"\bA(\d+)\.(\d+)\b")

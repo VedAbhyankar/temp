@@ -57,7 +57,7 @@ Topological charge. Q = (1/2 pi) sum_x Arg U_P(x), with Arg the principal value 
 raw angles sum to zero, the principal values sum to a multiple of 2 pi, so Q is an integer on a periodic
 lattice, checked to 1e-9 (A17c.2).
 
-Derivation: docs/tier_notes/tier17c.md, "The gauge slice".
+Derivation: docs/notes/tier_notes/tier17c.md, "The gauge slice".
 """
 
 TIER = (17, "c")  # the tier that introduced this module

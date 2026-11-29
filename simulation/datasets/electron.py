@@ -2,7 +2,7 @@
 
 Millikan's figure is printed in electrostatic units; it is converted in code at the exact
 1 C = 2 997 924 580 esu (c in cm/s over ten). Thomson's tables of 1897 are unread and stay out
-(docs/sources/TO_READ.md); CODATA's e/m_e stands beside the run in their place.
+(docs/project/sources/TO_READ.md); CODATA's e/m_e stands beside the run in their place.
 """
 
 from mathematics.quantity import Dimension, decimal

@@ -14,7 +14,7 @@ converges to the level with no reference to its value. A level's labelled error 
 at h and h / 2 (A14b.5); the bisection width is far below it.
 
 The degeneracy in l is the Schrodinger atom's: every level -1/(2 n^2) with n > l. Derivation:
-docs/tier_notes/tier14b.md, "The radial equation for l > 0".
+docs/notes/tier_notes/tier14b.md, "The radial equation for l > 0".
 """
 
 TIER = (14, "b")  # the tier that introduced this module

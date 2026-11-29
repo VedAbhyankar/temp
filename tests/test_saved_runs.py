@@ -1,4 +1,4 @@
-"""Saved runs (decision 6 of docs/plans/decisions.md): a preset's full run, too long for the two
+"""Saved runs (decision 6 of docs/project/plans/decisions.md): a preset's full run, too long for the two
 minutes a preset may take, computed once and saved with its seed and the content hash of the
 code that made it; the sandbox plays it, tools/run_preset.py prints it, and the test marked slow
 runs it again and checks every saved reading bit for bit.

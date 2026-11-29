@@ -22,7 +22,7 @@ grows as e^(lambda t), read from a run where a twin's angle and the system's spa
 (A10.11).
 
 G. Benettin, L. Galgani, A. Giorgilli and J.-M. Strelcyn, Meccanica 15, 9-20 and 21-30
-(1980). Derivation: docs/tier_notes/tier10.md, "Twins, and the horizon".
+(1980). Derivation: docs/notes/tier_notes/tier10.md, "Twins, and the horizon".
 """
 
 TIER = (10, "")  # the tier that introduced this module

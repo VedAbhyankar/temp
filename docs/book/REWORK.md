@@ -1,6 +1,6 @@
 # The book's rework after the owner's notes of 2026-10-07
 
-The owner read the book and asked for a physics book (`docs/plans/owner_notes_2026-10-07.md`, sections "The book" and
+The owner read the book and asked for a physics book (`docs/project/plans/owner_notes_2026-10-07.md`, sections "The book" and
 "The guide"; the rules are in `docs/book/STYLE.md`, Voice, and `docs/guides/project-style.md`, no staged framing). This file is the
 plan the book's session (session_014Z4Ea87WCGPedjh4JR8MVP) works from. Each step is one task under the ladder
 (`.claude/skills/delegation/SKILL.md`), reviewed by a `reviewer` before `main`; a step that builds on another merges
@@ -55,7 +55,7 @@ after it.
    argument, since Part I is the kinematics and Chapter 3 is its chapter of space. Written from the Tier 1 lesson once
    `wip/tier1-curvilinear` lands (the coordinating session tells the book's session), inside the Chapter 3 rework task
    or as its own rung-3 task if Chapter 3's rework has merged by then.
-5. The guide (`docs/guide/pages/`) as the companion the "In the simulation" blocks point to (rung 2 per page, after
+5. The guide (`docs/lab/guide/pages/`) as the companion the "In the simulation" blocks point to (rung 2 per page, after
    the chapter it serves): granular, code-level, keeping the physics, mathematics and history context each page needs.
 6. New chapters are written in the new form from the start (Chapter 22 and Chapter 19's look-back passages, in
    progress on `wip/book-ch22` and `wip/book-ch19-b`, are brought to it before review; Chapter 17's AURORA rewrite on
@@ -113,7 +113,7 @@ after it.
     moments in their rework tasks (a ball at the top of its arc with its vectors; the Euler orbit after one turn
     beside the true one).
 13. Every historical example shown by a preset of that example exactly: the coordinating session's audit
-    (`docs/plans/historical_presets.md`) names the presets; each chapter's rework cites them in its sim blocks, and
+    (`docs/project/plans/historical_presets.md`) names the presets; each chapter's rework cites them in its sim blocks, and
     the book's session reports to the coordinating session each example the audit misses.
 
 14. Self-contained, every experiment in full (the owner's notes of 2026-10-08, items 1 and 2), in every chapter's

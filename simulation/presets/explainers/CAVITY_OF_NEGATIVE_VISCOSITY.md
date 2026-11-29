@@ -44,4 +44,4 @@ scene.stop_at_time(decimal("0.08", SECOND))
 
 ### Sources
 
-Stokes, On the theories of the internal friction of fluids in motion, Transactions of the Cambridge Philosophical Society 8, 287 (1845). The cavity, its predictor and its pressure solve: docs/tier_notes/tier13a.md, 13a.2.2.
+Stokes, On the theories of the internal friction of fluids in motion, Transactions of the Cambridge Philosophical Society 8, 287 (1845). The cavity, its predictor and its pressure solve: docs/notes/tier_notes/tier13a.md, 13a.2.2.

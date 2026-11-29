@@ -471,4 +471,4 @@ The bound Δv L/c_s = 0.1 mm and the wait 0.1 s; the crossing ratio 0.049. At 0.
 - A. Taflove and S. C. Hagness, *Computational Electrodynamics*, 3rd ed. (2005), chapters 2 to 4: the Yee grid, its stability and its dispersion.
 - S. Carlip, "Aberration and the Speed of Gravity", *Physics Letters A* 267 (2000): why a field of finite speed can point from the present place.
 - MIT 8.02 *Electricity and Magnetism*, Spring 2002, Walter Lewin, Lecture 18 (the displacement current), Lecture 22 (Maxwell's equations) and Lecture 28 (the Poynting vector); MIT 8.03, Fall 2004, Lectures 13 and 14 (electromagnetic waves, radiation).
-- The engine's own account: Tier 11c's notes, `docs/tier_notes/tier11c.md`.
+- The engine's own account: Tier 11c's notes, `docs/notes/tier_notes/tier11c.md`.

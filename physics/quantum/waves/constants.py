@@ -1,7 +1,7 @@
 """The constants of the waves: Planck's constant, exact by the SI of 2019, and hbar from it.
 
 The electron's mass is Tier 11a's, CODATA 2022 with its three standard uncertainties (Tier 0's record).
-Derivation: docs/tier_notes/tier14a.md, "The equation".
+Derivation: docs/notes/tier_notes/tier14a.md, "The equation".
 """
 
 TIER = (14, "a")  # the tier that introduced this module

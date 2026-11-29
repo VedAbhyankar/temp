@@ -1,6 +1,6 @@
 /*
  * Chapter 10's applets, "Rotation". Every number is worked by the port of the engine's
- * arithmetic (docs/guide/quantity.js, kit.Q), in the order of the engine's own code:
+ * arithmetic (docs/lab/guide/quantity.js, kit.Q), in the order of the engine's own code:
  * the moments of inertia of physics/rotation/shapes.py (Disc, Box, Dumbbell), and
  * α = τ / I, ω = ω₀ + α t and θ = θ₀ + ω₀ t + ½ α t² of physics/rotation/closed_form.py.
  *

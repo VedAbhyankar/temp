@@ -3,7 +3,7 @@
 It depends on time, so the system it drives keeps no energy while it acts: the drive's
 work is booked as work done from outside.
 
-Derivation: docs/tier_notes/tier9.md, "Resonance".
+Derivation: docs/notes/tier_notes/tier9.md, "Resonance".
 """
 
 TIER = (9, "")  # the tier that introduced this module

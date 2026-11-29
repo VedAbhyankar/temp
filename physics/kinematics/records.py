@@ -7,7 +7,7 @@ kind; the comparisons with a theory and the data sets stay in simulation/data.py
 re-exports every name below so that existing imports keep working. Conventions:
 docs/guides/data.md.
 
-This module is Tier 0's (re-opening 20 in docs/tier_notes/tier0.md): a record needs only the
+This module is Tier 0's (re-opening 20 in docs/notes/tier_notes/tier0.md): a record needs only the
 arithmetic of `quantity`, and the engine's constants (CODATA) read from it.
 """
 

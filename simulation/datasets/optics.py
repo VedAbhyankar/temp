@@ -1,13 +1,13 @@
 """What was measured of light in matter: the data Tier 11d's presets set beside Snell's,
 Fresnel's, Brewster's and Young's predictions (the register D11d.1 to D11d.11 of
-docs/plans/tier11d.md).
+docs/project/plans/archive/tier11d.md).
 
 Each figure is copied as its source prints it, and each source's "where" names the page or
 table it was read from on 2026-10-06. Ptolemy's tables carry the half degree his translator
 states as their accuracy; Brewster's table carries the scatter of its observed angles about
 his own calculated ones; the rest are statements without an uncertainty. Water's index is the
 IAPWS formulation and air's the modified Edlen equation, each with its stated accuracy.
-Conventions: docs/guides/data.md. Untraced figures: docs/sources/TO_READ.md.
+Conventions: docs/guides/data.md. Untraced figures: docs/project/sources/TO_READ.md.
 """
 
 import math

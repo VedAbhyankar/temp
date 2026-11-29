@@ -32,7 +32,7 @@ The minimum is found by golden-section search on [R_LOW, R_HIGH], with the brack
 stopping width TOL_R is a passage from the continuous minimum to the search (A14b.12): the energy's error there is at most
 the square of the width times the curvature, so with TOL_R = 1e-9 bohr the energy error is below 1e-17 hartree.
 
-Derivation: docs/tier_notes/tier14b.md, "H2+ by a linear combination of two 1s orbitals".
+Derivation: docs/notes/tier_notes/tier14b.md, "H2+ by a linear combination of two 1s orbitals".
 """
 
 TIER = (14, "b")  # the tier that introduced this module

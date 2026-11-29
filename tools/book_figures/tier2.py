@@ -2,7 +2,7 @@
 built: runs of the chapter's thought-experiment presets, with their ranges, and the
 measurements of the FALLING dataset beside the engine's prediction.
 
-Derivations: docs/tier_notes/tier2.md.
+Derivations: docs/notes/tier_notes/tier2.md.
 """
 
 from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity

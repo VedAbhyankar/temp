@@ -1,5 +1,5 @@
 /*
- * Appendix A's applets, on the port of Tier 0's arithmetic (docs/guide/quantity.js),
+ * Appendix A's applets, on the port of Tier 0's arithmetic (docs/lab/guide/quantity.js),
  * which tests/test_guide.py holds to the engine bit for bit.
  *
  *   appa.calculator   two numbers with their units and ranges, combined as the engine combines them

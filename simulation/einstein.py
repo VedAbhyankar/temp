@@ -10,7 +10,7 @@ Each run starts from a gas drawn at T (canonical: every velocity a Gaussian draw
 and settles before its clock of displacements starts. The runs are laid end to end on the
 scene's clock, one pair each `settle + duration`.
 
-Derivation: docs/tier_notes/tier12.md, "Einstein's relation in the gas".
+Derivation: docs/notes/tier_notes/tier12.md, "Einstein's relation in the gas".
 """
 
 import json
