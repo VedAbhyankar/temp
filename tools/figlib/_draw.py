@@ -230,6 +230,18 @@ class Placer:
     def avoid_box(self, box):
         self.boxes.append(box)
 
+    def avoid_axes(self, frame, xticks, yticks, xlabel="", ylabel=""):
+        """The words Frame.axes writes (tick labels, axis names), so no label is placed over them."""
+        bottom = frame.top + frame.height
+        for value, words in yticks:
+            self.boxes.append(text_box(frame.left - 6, frame.y(value) + 4, words, "end"))
+        for value, words in xticks:
+            self.boxes.append(text_box(frame.x(value), bottom + 16, words, "middle"))
+        if xlabel:
+            self.boxes.append(text_box(frame.left + frame.width / 2, bottom + 34, xlabel, "middle"))
+        if ylabel:
+            self.boxes.append(text_box(frame.left - 6, frame.top - 10, ylabel, "start"))
+
     def _free(self, box):
         if box[0] < 1 or box[2] > self.width - 1 or box[1] < 1 or box[3] > self.height - 1:
             return False
@@ -278,3 +290,28 @@ def dimension(x1, y1, x2, y2, ink="ink-3"):
     """A double-headed arrow between two pixel places: a length."""
     dx, dy = x2 - x1, y2 - y1
     return arrow(x1, y1, dx, dy, ink, 1.0, 5.0) + arrow(x2, y2, -dx, -dy, ink, 1.0, 5.0)
+
+
+def key(x, y, entries, step=17, size=11):
+    """A key of short marks from the pixel place (x, y) down: each entry is (ink, words) for a line, or
+    (ink, words, "dot"), (ink, words, "band"), (ink, words, "dash"), (ink, words, "dotted")."""
+    parts = []
+    for entry in entries:
+        ink, words = entry[0], entry[1]
+        kind = entry[2] if len(entry) > 2 else "line"
+        if kind == "dot":
+            parts.append(
+                f'<circle cx="{x + 11:.1f}" cy="{y - 4:.1f}" r="3.2" '
+                f'style="fill:{colour(ink)};stroke:var(--paper, #fff);stroke-width:1.2"/>'
+            )
+        elif kind == "band":
+            parts.append(
+                f'<rect x="{x:.1f}" y="{y - 9:.1f}" width="22" height="10" '
+                f'style="fill:{colour(ink)};fill-opacity:0.18;stroke:{colour(ink)};stroke-width:0.8"/>'
+            )
+        else:
+            pattern = {"dash": "5 3", "dotted": "2 3"}.get(kind)
+            parts.append(segment(x, y - 4, x + 22, y - 4, ink, 2.2, pattern))
+        parts.append(label(x + 30, y, words, ink="ink-2", size=size))
+        y += step
+    return "".join(parts)

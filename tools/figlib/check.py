@@ -60,7 +60,22 @@ def render(page, out, width, height=2400):
     return out
 
 
-def check(page, out_dir=None, widths=(1000, 390)):
+def slices(picture, height=1500):
+    """Cut a tall picture into pieces `height` px tall (picture-0.png, ...), by macOS's sips; the paths."""
+    picture = Path(picture)
+    info = subprocess.run(["sips", "-g", "pixelHeight", "-g", "pixelWidth", str(picture)], capture_output=True, text=True).stdout
+    tall = int(re.search(r"pixelHeight: (\d+)", info).group(1))
+    wide = int(re.search(r"pixelWidth: (\d+)", info).group(1))
+    out = []
+    for k in range(0, tall, height):
+        piece = picture.with_name(f"{picture.stem}-{k // height}.png")
+        subprocess.run(["sips", "-c", str(min(height, tall - k)), str(wide), "--cropOffset", str(k), "0", str(picture), "--out", str(piece)],
+                       check=True, capture_output=True)
+        out.append(piece)
+    return out
+
+
+def check(page, out_dir=None, widths=(1000, 390), height=9000):
     """The overlap test on the page's figures, then a picture at each width; returns (problems, pictures)."""
     page = Path(page)
     found = overlaps(page.read_text())
@@ -68,7 +83,7 @@ def check(page, out_dir=None, widths=(1000, 390)):
     if out_dir is not None:
         Path(out_dir).mkdir(parents=True, exist_ok=True)
         for width in widths:
-            pictures.append(render(page, Path(out_dir) / f"{page.stem}-{width}.png", width))
+            pictures += slices(render(page, Path(out_dir) / f"{page.stem}-{width}.png", width, height))
     return found, pictures
 
 

@@ -1,0 +1,251 @@
+"""Build a tier's lab page from its runs: docs/lab/tier<N>.html.
+
+    python tools/build_lab.py 0            writes docs/lab/tier0.html
+    python tools/build_lab.py 0 --check    reports whether the written page is current
+
+One page a tier: every preset of the tier by its family, each with its description, the figures read from
+the preset's run (the position and the velocity against time, each with its calculator's curve and its
+range band, drawn by tools/figlib), its explainer (simulation/presets/explainers/KEY.md) and the stage of
+the walkthrough (docs/lab/walkthrough/tier<N>.md) that runs it, and the guide pages of the tier. No figure is
+typed by hand: each is a figlib function of numbers the run gave. The page ends with what it lacks, read
+from what was found missing, so the next stop knows what to add.
+"""
+
+import csv
+import html
+import io
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
+
+from figlib import page, plots  # noqa: E402
+from simulation import presets, readings, run_cache  # noqa: E402
+from simulation.presets.preset import EXPLAINERS  # noqa: E402
+
+FAMILIES = {
+    0: [
+        ("Base cases", "tier0", "TIER0_PRESETS"),
+        ("Thought experiments", "tier0_thought", "TIER0_THOUGHT_PRESETS"),
+        ("Historical apparatus", "tier0_history", "TIER0_HISTORY_PRESETS"),
+    ],
+}
+MAX_POINTS = 160
+
+
+def family_presets(tier):
+    """[(family name, [Preset])] of a tier, in the family order."""
+    import importlib
+
+    out = []
+    for name, module, attribute in FAMILIES[tier]:
+        out.append((name, list(getattr(importlib.import_module(f"simulation.presets.{module}"), attribute))))
+    return out
+
+
+# --- a small Markdown to HTML (the subset the explainers and walkthroughs use) -------------------------
+
+def inline(text):
+    text = html.escape(text)
+    text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
+    text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"(?<![\w*])\*([^*\n]+)\*(?![\w*])", r"<em>\1</em>", text)
+    return re.sub(r"\[([^\]]+)\]\(preset:([A-Z0-9_]+)\)", r'<a href="#\2">\1</a>', text)
+
+
+def markdown(source, shift=0):
+    """HTML for a Markdown text: headings (shifted down `shift` levels), paragraphs, lists, fences, tables."""
+    out, lines, i = [], source.split("\n"), 0
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith("```"):
+            j = i + 1
+            while j < len(lines) and not lines[j].startswith("```"):
+                j += 1
+            out.append("<pre><code>" + html.escape("\n".join(lines[i + 1 : j])) + "</code></pre>")
+            i = j + 1
+        elif re.match(r"#{1,6} ", line):
+            level = min(6, len(line.split(" ")[0]) + shift)
+            out.append(f"<h{level}>{inline(line.lstrip('# '))}</h{level}>")
+            i += 1
+        elif line.startswith("|"):
+            rows = []
+            while i < len(lines) and lines[i].startswith("|"):
+                if not re.match(r"^\|[\s:|-]+\|$", lines[i]):
+                    rows.append([c.strip() for c in lines[i].strip("|").split("|")])
+                i += 1
+            head, body = rows[0], rows[1:]
+            out.append("<table><thead><tr>" + "".join(f"<th>{inline(c)}</th>" for c in head) + "</tr></thead><tbody>"
+                       + "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in body) + "</tbody></table>")
+        elif re.match(r"\s*([-*]|\d+\.) ", line):
+            tag = "ol" if re.match(r"\s*\d+\.", line) else "ul"
+            items = []
+            while i < len(lines) and re.match(r"\s*([-*]|\d+\.) ", lines[i]):
+                items.append(inline(re.sub(r"^\s*([-*]|\d+\.) ", "", lines[i])))
+                i += 1
+            out.append(f"<{tag}>" + "".join(f"<li>{x}</li>" for x in items) + f"</{tag}>")
+        elif line.strip():
+            para = [line]
+            i += 1
+            while i < len(lines) and lines[i].strip() and not re.match(r"(#{1,6} |```|\||\s*([-*]|\d+\.) )", lines[i]):
+                para.append(lines[i])
+                i += 1
+            out.append("<p>" + inline(" ".join(para)) + "</p>")
+        else:
+            i += 1
+    return "".join(out)
+
+
+def walkthrough_sections(tier):
+    """{preset key: the Markdown of the walkthrough stage that loads it}, from the '## N. ... (preset:KEY)' headings."""
+    path = ROOT / "docs" / "lab" / "walkthrough" / f"tier{tier}.md"
+    if not path.exists():
+        return {}
+    sections, current, keys = {}, [], []
+    for line in path.read_text().split("\n") + ["## end"]:
+        if line.startswith("## "):
+            for key in keys:
+                sections[key] = "\n".join(current)
+            current, keys = [line], re.findall(r"preset:([A-Z0-9_]+)", line) if re.match(r"## \d+\.", line) else []
+        else:
+            current.append(line)
+    return sections
+
+
+# --- the figures read from a run ------------------------------------------------------------------------
+
+def run_columns(scene):
+    """{body name: {column heading: [values]}} read from the run's history, the CSV the sandbox writes."""
+    rows = list(csv.DictReader(io.StringIO(readings.history_csv(scene))))
+    bodies = {}
+    for row in rows:
+        body = bodies.setdefault(row["name"], {})
+        for heading, value in row.items():
+            body.setdefault(heading, []).append(float(value) if value not in ("", None) and heading not in ("object", "name") else None)
+    return bodies
+
+
+def thin(points):
+    step = max(1, len(points) // MAX_POINTS)
+    out = points[::step]
+    return out if out[-1] == points[-1] else out + [points[-1]]
+
+
+def figures_of(scene, key):
+    """The responsive figures of a run: position against time and velocity against time, one curve a body."""
+    bodies = run_columns(scene)
+    out = []
+    for kind, stem, unit, name in (("position", "x", "m", "position"), ("velocity", "v", "m/s", "velocity")):
+        curves, lows, tmax = [], [], 0.0
+        for k, (body, cols) in enumerate(bodies.items()):
+            heads = [h for h in cols if re.fullmatch(rf"{stem}\w*_{re.escape(unit)}", h) and "radius" not in h and "calculator" not in h]
+            if not heads:
+                continue
+            head = max(heads, key=lambda h: (max(v for v in cols[h] if v is not None) - min(v for v in cols[h] if v is not None)))
+            times = cols["time_s"]
+            pts = thin([(t, v) for t, v in zip(times, cols[head])])
+            radius = cols.get(head.replace(f"{stem}", f"{stem}_radius", 1))
+            ink = ("range", "truth", "pass", "refuse", "#6b33a6", "#0d6577")[k % 6]
+            c = dict(pts=pts, ink=ink, label=body)
+            if radius and any(r and r > 0 for r in radius):
+                full = list(zip(times, cols[head], radius))
+                sub = thin([(t, v, r) for t, v, r in full])
+                c["band"] = ([v - r for _, v, r in sub], [v + r for _, v, r in sub])
+                c["pts"] = [(t, v) for t, v, _ in sub]
+            curves.append(c)
+            calc = cols.get(f"calculator_{head}")
+            if calc and any(v is not None for v in calc):
+                cp = thin([(t, v) for t, v in zip(times, calc) if v is not None])
+                curves.append(dict(pts=cp, ink="ink", label=f"{body}, calculator", dash="4 3"))
+            tmax = max(tmax, times[-1])
+        if not curves:
+            continue
+        ys = [p[1] for c in curves for p in c["pts"]]
+        lo, hi = min(ys), max(ys)
+        if hi - lo < 1e-12:
+            continue
+        pad = (hi - lo) * 0.06
+        xt, yt = plots.nice_ticks(0, tmax, 4, " s"), plots.nice_ticks(lo - pad, hi + pad, 4)
+        caption = (f"{name.capitalize()} against time, read from the run of {key} (solid: the simulation's value; band: its range, "
+                   "where it has one; dashed: the calculator's closed form).")
+        out.append(page.figure(plots.graph, caption, curves, xlim=(0, tmax), ylim=(lo - pad, hi + pad), xticks=xt, yticks=yt,
+                               xlabel="time, s", ylabel=f"{name}, {unit}"))
+    return out
+
+
+def events_table(scene):
+    try:
+        rows = readings.event_rows(scene)
+    except Exception:  # a scene with no watch has no events
+        return ""
+    if not rows:
+        return ""
+    return "<h4>Events</h4><pre>" + html.escape("\n".join("  ".join(str(c) for c in (r if isinstance(r, (list, tuple)) else r.values())) for r in rows)) + "</pre>"
+
+
+def build(tier):
+    walk = walkthrough_sections(tier)
+    guides = sorted((ROOT / "docs" / "lab" / "guide" / "pages").glob(f"tier{tier}_*.html"))
+    lacking = []
+    toc, body = [], []
+    count = 0
+    for family, items in family_presets(tier):
+        toc.append(f"<li>{html.escape(family)}: " + ", ".join(f'<a href="#{p.key}">{html.escape(p.name)}</a>' for p in items) + "</li>")
+        body.append(f"<h2>{html.escape(family)}</h2>")
+        for p in items:
+            count += 1
+            body.append(f'<section id="{p.key}"><h3>{html.escape(p.name)}</h3><p>{inline(p.description)} '
+                        f'<code>python3 -m viz --preset {p.key}</code></p>')
+            try:
+                scene, steps = run_cache.preset_run(p)
+                figs = figures_of(scene, p.key)
+                if not figs:
+                    lacking.append(f"{p.key}: the run gave no position or velocity curve to draw (no body of one axis with a changing value)")
+                body.append("".join(figs) + events_table(scene))
+                body.append(f"<p><small>The run: {steps} steps, stopped {html.escape(str(readings.stop_label(scene)))}.</small></p>")
+            except Exception as error:  # a run that fails is shown, not hidden
+                lacking.append(f"{p.key}: the run failed ({type(error).__name__}: {error})")
+                body.append(f"<p><strong>The run failed:</strong> {html.escape(str(error))[:300]}</p>")
+            ex = EXPLAINERS / f"{p.key}.md"
+            if ex.exists():
+                body.append("<details open><summary>Explainer</summary>" + markdown(ex.read_text(), 3) + "</details>")
+            else:
+                lacking.append(f"{p.key}: no explainer file")
+            if p.key in walk:
+                body.append("<details><summary>The walkthrough's stage</summary>" + markdown(walk[p.key], 3) + "</details>")
+            else:
+                lacking.append(f"{p.key}: no stage of docs/lab/walkthrough/tier{tier}.md loads it")
+            if getattr(p, "evidence", None) is None:
+                lacking.append(f"{p.key}: no evidence (a measurement beside the theory's prediction)")
+            body.append("</section>")
+    if not guides:
+        lacking.append(f"no guide page for Tier {tier} (docs/lab/guide/pages/tier{tier}_*.html); the walkthrough's hardest parts have none")
+    lacking.append("figures the run does not give: free-body diagrams, vectors on the path and the apparatus of each historical preset "
+                   "(the library has the composites; the preset must hand the geometry to them)")
+    lacking.append("the sandbox's own views (the screenshots of docs/lab/walkthrough/ are not placed)")
+    head = (f'<h1>Tier {tier}: the lab page</h1><p>{count} presets, in their families, each with its figures read from its run, '
+            "its explainer and the walkthrough's stage that loads it. Built by <code>tools/build_lab.py</code> from the runs; "
+            "a built page is output, not edited.</p><ul>" + "".join(toc) + "</ul>")
+    guide_html = ("<h2>Guide pages</h2><ul>" + "".join(f'<li><a href="guide/pages/{g.name}">{g.stem}</a></li>' for g in guides) + "</ul>") if guides else ""
+    tail = "<h2>What this page lacks</h2><ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in lacking) + "</ul>"
+    css = "section{border-top:1px solid var(--rule);margin-top:2rem}details{margin:1rem 0}summary{cursor:pointer;font-family:var(--font-mono)}pre{overflow-x:auto;background:var(--code-bg);padding:.6rem}"
+    return page.shell(f"Tier {tier} lab page", head + "".join(body) + guide_html + tail, css), lacking
+
+
+def main(argv):
+    tier = int(argv[0])
+    text, lacking = build(tier)
+    out = ROOT / "docs" / "lab" / f"tier{tier}.html"
+    if "--check" in argv:
+        current = out.exists() and out.read_text() == text
+        print("current" if current else "stale")
+        return 0 if current else 1
+    out.write_text(text)
+    print(out, len(text), "bytes;", len(lacking), "things lacking")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
