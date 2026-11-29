@@ -19,13 +19,7 @@ from mathematics.quantity import (
 class Particle1D:
     """A point moving along one straight line (A0.13).
 
-    x: position, in m
-    v: velocity, in m/s, positive toward +x
-    a: acceleration, in m/s^2, held through each step
-
-    Each is a Quantity whose dimension is checked when it is set. The particle holds
-    nothing else: no size or second axis (A0.13), no mass (A0.14), no clock (A0.1).
-    """
+    Enforces A0.14. Proof: tier0.md, "Methods and proofs", `line_particle.py`, Particle1D."""
 
     __slots__ = ("_x", "_v", "_a")
 
@@ -64,9 +58,7 @@ class Particle1D:
             x += v*dt, its range widened by 0.5*|a|*dt**2
             v += a*dt
 
-        a is held through the step (A0.15). The step reads x, v, a and dt alone (A0.3, A0.4).
-        dt comes from the one clock and must be surely positive (A0.1, A0.17).
-        """
+        Enforces A0.15, A0.3, A0.4, A0.17. Proof: tier0.md, "Methods and proofs", `line_particle.py`, step."""
         require(dt, SECOND, "a time step dt")  # A0.2: the step is the one discreteness; its error is declared
         enforce("A0.17", decide(dt, ">", Quantity(0.0, SECOND)),  # A0.17: dt surely positive
                 f"time only steps forward: dt must be surely positive, not {dt!r}", ValueError, lift=INPUT)  # fmt: skip

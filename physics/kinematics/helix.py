@@ -2,19 +2,8 @@
 
 In vector notation with unit vectors x̂, ŷ, ẑ and ê(θ) = cos θ x̂ + sin θ ŷ:
 
-    r(t) = R ê(θ) + c t ẑ
-    v(t) = R ω ê(θ + π/2) + c ẑ
-    a(t) = −R ω² ê(θ)
-    j(t) = −R ω³ ê(θ + π/2)
-
-Its triad (v, a, j) has the triple product v · (a × j) = c R² ω⁵, the same at every moment:
-the sign of c ω, positive for a helix that turns counterclockwise seen from +z while it
-climbs (a right-handed screw), negative for its mirror image. With c = 0 the helix is a
-circle in the plane z = 0, a wheel whose axle lies along z. Every value carries its proven
-range (A1.20), the sines and cosines of A1.8.
-
 Derivation: docs/notes/tier_notes/tier1.md, "Handedness" (re-opening 12).
-"""
+Enforces A1.20, A1.8. Proof: tier1.md, "Methods and proofs", `helix.py`, the module."""
 
 TIER = (1, "")  # the tier that introduced this module
 

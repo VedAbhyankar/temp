@@ -2,9 +2,8 @@
 
 The enforcing code cites the id back on the line of its check, and
 tests/test_tier0_assumptions.py fails if a named code or test is missing or uncited.
-A0.1 to A0.4 are the spec's Foundational Assumptions Registry, and A0.5 onward are
-Tier 0's own. The simulation layer's registry adds those it enforces itself.
-"""
+
+Enforces A0.1, A0.4, A0.5. Proof: tier0.md, "Methods and proofs", `tier0.py`, the module."""
 
 
 class Assumption:

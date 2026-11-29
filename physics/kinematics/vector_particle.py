@@ -29,13 +29,7 @@ def _vector(value, dimension, role):
 class Particle:
     """A point moving in a space of two or three axes.
 
-    x: position, a vector of lengths
-    v: velocity, in m/s
-    a: acceleration, in m/s^2, held through each step
-
-    All three share the scene's number of axes, checked whenever one is set (A1.2).
-    Like Particle1D it has no size, no mass and no clock.
-    """
+    Enforces A1.2. Proof: tier1.md, "Methods and proofs", `vector_particle.py`, Particle."""
 
     __slots__ = ("_x", "_v", "_a")
 

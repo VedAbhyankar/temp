@@ -216,7 +216,7 @@ class _Writer:
         self.body.append(f"clock register {_quantity(tick, SECOND)} places {places}")  # A0.44, A0.46
 
     def _clock_register(self, name, args, kwargs, result):
-        """A reading of the register, not a change to the scene: nothing to write."""
+        """Reads the register and changes nothing: there is no line to write."""
 
     # --- forces: a set_force at the start, a schedule to its end (the merged "from ... to") ----
 
