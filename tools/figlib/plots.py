@@ -8,7 +8,7 @@ where nothing is) and is checked by the overlap test in `finish`.
 import math
 
 from figlib._draw import (
-    Frame, Placer, arrow, band, bar, circle, colour, dots, finish, key, line, number, polygon, segment,
+    Frame, Placer, arrow, band, bar, circle, colour, dots, finish, key, label, line, number, polygon, segment,
     text, text_box, ticks,
 )
 
@@ -231,16 +231,38 @@ def pv_cycle(arcs, *, background=(), xlabel="volume V, m³", ylabel="pressure p,
     return finish(w, h, caption, "".join(out))
 
 
+def _spread(ys, gap):
+    """Label positions (pixels, y down) at least `gap` apart, each as near its own y as the others allow: neighbours are
+    pushed apart and back, equally, until none touch. Returned in the order of `ys`."""
+    order = sorted(range(len(ys)), key=lambda i: ys[i])
+    pos = [float(ys[i]) for i in order]
+    for _ in range(2000):
+        moved = False
+        for k in range(1, len(pos)):
+            short = gap - (pos[k] - pos[k - 1])
+            if short > 1e-9:
+                pos[k - 1] -= short / 2
+                pos[k] += short / 2
+                moved = True
+        if not moved:
+            break
+    out = [0.0] * len(ys)
+    for k, i in enumerate(order):
+        out[i] = pos[k]
+    return out
+
+
 def energy_levels(levels, transitions=(), *, unit="eV", width=560, caption="Energy levels and the transitions between them"):
-    """Horizontal levels at their energies (`levels`: list of (name, energy)), each named at the left and
-    its energy written at the right; `transitions` (upper index, lower index, words, nm or None) drawn as
-    downward arrows spread across the levels, coloured by wavelength when `nm` is visible, each labelled
-    with its wavelength where nothing is."""
+    """Horizontal levels at their energies (`levels`: list of (name, energy)), each named at the left and its energy
+    written at the right; `transitions` (upper index, lower index, words, nm or None) drawn as downward arrows spread
+    across the levels, coloured by wavelength when `nm` is visible, each labelled with its wavelength where nothing is.
+    Where the levels crowd, the names and energies fan out in a column, each on a leader to its own level."""
     w, h = width, _h(width, 0.8, 1.15)
     placer = Placer(w, h)
-    left, right = 0.2 * w, 0.8 * w
     top, bottom = 34, h - 22
     es = [e for _, e in levels]
+    longest = max(len(f"{number(e, 4)} {unit}") for _, e in levels)
+    left, right = 0.2 * w, min(0.8 * w, w - 0.64 * 10 * longest - 12)  # the energies fit to the right
     emin, emax = min(es), max(es)
     ypx = lambda e: bottom - (e - emin) / ((emax - emin) or 1.0) * (bottom - top)  # noqa: E731
     placer.avoid_box(text_box(4, 14, f"energy, {unit}", "start", 10))
@@ -255,9 +277,19 @@ def energy_levels(levels, transitions=(), *, unit="eV", width=560, caption="Ener
         y1, y2 = ypx(levels[up][1]), ypx(levels[lo][1])
         out.append(arrow(x, y1, 0, y2 - y1, ink, 2.4))
         placer.avoid_path([(x, y1), (x, y2)], 5)
-    for name_, e in levels:
-        out.append(placer.put(left - 14, ypx(e) + 4, name_, "end", "ink", 11, offsets=[(0, 0, "end"), (0, -9, "end"), (0, 9, "end")]))
-        out.append(placer.put(right + 8, ypx(e) + 4, f"{number(e, 4)} {unit}", "start", "ink-2", 10, offsets=[(0, 0, "start"), (0, -9, "start"), (0, 9, "start")]))
+    # the names and energies: each at its level's height, fanned out where the levels crowd, on a leader from the level
+    base = [ypx(e) + 4 for _, e in levels]
+    fanned = _spread(base, 13.0)
+    for (name_, e), at0, at in zip(levels, base, fanned):
+        words_e = f"{number(e, 4)} {unit}"
+        for words, x, anchor, ink, size, edge, near in (
+            (name_, left - 14, "end", "ink", 11, left - 2, left - 12),
+            (words_e, right + 8, "start", "ink-2", 10, right + 2, right + 6),
+        ):
+            placer.avoid_box(text_box(x, at, words, anchor, size))
+            out.append(label(x, at, words, anchor, ink=ink, size=size))
+            if abs(at - at0) > 1.0:
+                out.append(segment(edge, ypx(e), near, at - 3, "ink-3", 0.8))
     for k, (up, lo, words, nm) in enumerate(transitions):
         x = left + (right - left) * (k + 0.5) / count
         y1, y2 = ypx(levels[up][1]), ypx(levels[lo][1])
