@@ -415,16 +415,21 @@ class Additions:
                 view.overlays.remove(overlay)
             view.update()
 
-    def _show_additions(self, snapshot):
+    def _show_additions(self, snapshot, due=True):
         """Each added page and section offered while the scene calls for it, and read while
-        offered."""
+        offered. While playing, a page or section is read only when it is on screen, and only when
+        the slow panels are due (five times a second); paused, each offered one is read."""
         for key, page, shown, read in self.added_pages:
             offered = bool(shown(snapshot))
             self.readings_page.set_shown(key, offered)
-            if offered:
+            if offered and self._read_now(page, due):
                 read(self.scene, snapshot, page)
         for section, shown, read in self.added_sections:
             offered = bool(shown(snapshot))
             section.setVisible(offered)
-            if offered:
+            if offered and self._read_now(section, due):
                 read(self.scene, snapshot, section)
+
+    def _read_now(self, panel, due):
+        """Whether a refresh reads this panel: always paused; while playing, when due and shown."""
+        return not self.playing or (due and panel.isVisible())

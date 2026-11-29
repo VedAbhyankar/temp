@@ -76,7 +76,11 @@ class Refresh:
 
     def refresh(self):
         """Read the scene back and redraw everything."""
-        snapshot = readings.snapshot(self.scene)
+        due = self._slow_panels_due()  # performance.md, hot spot 5: read once a refresh
+        kept = None if due else self._slow_snapshot[1]
+        snapshot = readings.snapshot(self.scene, kept)
+        if due:
+            self._slow_snapshot = (self.scene, snapshot)  # its totals are the ones the frames between show
         watch_rows = readings.watch_rows(self.scene)
         ids = [body["id"] for body in snapshot["objects"]]
         if self.selected not in ids:
@@ -112,7 +116,7 @@ class Refresh:
         schedule = readings.schedule_rows(self.scene, self.selected) if body else []
         self.inspector.refresh(body, at_start, schedule, axes, snapshot["objects"])
         self.watches_panel.refresh(watch_rows, snapshot["objects"], axes)
-        if self._slow_panels_due():  # performance.md, hot spot 5: each panel keeps its own reading
+        if due:  # performance.md, hot spot 5: each panel keeps its own reading
             self.environment_panel.refresh(snapshot, at_start)
             universe = readings.universe(self.scene)  # A0.43: the bends, in their panel and as purple
             self.universe_panel.refresh(universe, at_start)
@@ -131,7 +135,7 @@ class Refresh:
         self.readings_page.set_shown("collisions", collide)
         if collide:
             self.collisions_panel.refresh(snapshot)
-        self._show_additions(snapshot)
+        self._show_additions(snapshot, due)
         self._show_evidence()
         self.time_bar.refresh(snapshot, watch_rows, self.playing)
         self.explainer.set_time(now, self.preset)
@@ -452,7 +456,10 @@ class Refresh:
         """While playing, the slow panels (readings that recompute pair forces, gas energy and the
         laws) are read at most SLOW_PANEL_PERIOD s apart (performance.md, hot spot 5); a panel
         keeps the reading it showed, which carries its own time. Paused, every refresh reads them."""
-        if not self.playing:
+        kept = getattr(self, "_slow_snapshot", None)  # (the scene, its snapshot with every reading)
+        if not self.playing or kept is None or kept[0] is not self.scene:
+            return True
+        if readings.figure(self.scene.time)["value"] < kept[1]["time"]["value"]:  # a reset
             return True
         now = time.monotonic()
         if now < getattr(self, "_slow_due", 0.0):

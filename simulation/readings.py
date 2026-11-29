@@ -271,8 +271,24 @@ def frame_axes(scene, indices, from_frame):
     ]  # fmt: skip
 
 
+def snapshot(scene, kept=None):
+    """The scene now (_snapshot). With `kept`, an earlier snapshot of the same scene, the readings
+    the system's totals, the environment, the laws, their warnings, the world's estimate and the bent
+    assumptions (which recompute every pair force and the energy of every disc) are the kept snapshot's own, and the snapshot
+    says when they were read: "slow_read_at", the figure of the time of the kept snapshot, which the
+    sandbox plays in (viz.refresh). Without `kept`, every reading is of this state, taken once for
+    each state."""
+    if kept is None:
+        return _whole_snapshot(scene)
+    return _snapshot(scene, kept)
+
+
 @state_cached
-def snapshot(scene):
+def _whole_snapshot(scene):
+    return _snapshot(scene, None)
+
+
+def _snapshot(scene, kept):
     """The scene now, the spec's SimulationState, as plain data. Each body
     carries its telemetry, every quantity the implemented tiers compute about
     it (A1.12): none for a body on a line, which Tier 0 moves. A body with a
@@ -361,16 +377,17 @@ def snapshot(scene):
         "total_momentum": _figure_or_none(scene.total_momentum(), norm),
         "integrator": scene.integrator,
         "gravitation": scene.gravitation,
-        "system": system(scene),
-        "environment": environment(scene),
-        "laws": laws(scene),
+        "system": system(scene) if kept is None else kept["system"],
+        "environment": environment(scene) if kept is None else kept["environment"],
+        "laws": laws(scene) if kept is None else kept["laws"],
         "law_checks": scene.law_checks(),
         "third_law": scene.third_law,  # A2.19
         "frame": frame(scene),  # A2.20
         "fictitious_forces": scene.fictitious_forces,  # A2.20
-        "law_warnings": law_warnings(scene),
-        "world_estimate": world_estimate(scene),  # A5.6
-        "universe": {row["id"]: row["value"] for row in universe(scene) if row["bent"]},
+        "law_warnings": law_warnings(scene) if kept is None else kept["law_warnings"],
+        "world_estimate": world_estimate(scene) if kept is None else kept["world_estimate"],  # A5.6
+        "universe": kept["universe"] if kept is not None
+        else {row["id"]: row["value"] for row in universe(scene) if row["bent"]},
         "time": figure(scene.time),
         "step_size": figure(scene.step_size),
         "stop": stop_label(scene),
@@ -379,7 +396,7 @@ def snapshot(scene):
         "paths": prescribed.rows(scene, figure),  # A1.25: each prescribed path, split
         "handedness": frame_sense.snapshot(scene, figure),  # A1.27: the axes and cross products
         "events": event_rows(scene),
-    }
+    } | ({} if kept is None else {"slow_read_at": kept.get("slow_read_at", kept["time"])})
 
 
 def charge_page(scene):
