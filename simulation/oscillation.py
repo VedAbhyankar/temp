@@ -63,15 +63,26 @@ class Oscillation:
 
     # --- what is held --------------------------------------------------------------------
 
+    _held_ids, _held_stamp = None, None  # the bodies held, kept until a table changes
+
     def holds(self, object_id):
-        """Whether a spring, a dashpot, drag or a drive acts on the body (A9.17)."""
-        links = [*self.springs.values(), *self.dashpots.values(), *self.contacts.values()]
-        return (
-            any(object_id in (r.first, r.second) for r in links)
-            or object_id in self.drags
-            or object_id in self.airs
-            or any(i == object_id for i, _ in self.drives)
-        )
+        """Whether a spring, a dashpot, drag or a drive acts on the body (A9.17).
+
+        The set of held bodies is built once and kept until `changed` (which every addition,
+        removal and setting calls) or a table's identity or size moves; a body is in the set
+        exactly where the earlier scan over the links found it: the same membership test on the
+        same ends, drags, air drags and drive owners, so the same answer for every id."""
+        stamp = (id(self.springs), len(self.springs), id(self.dashpots), len(self.dashpots),
+                 id(self.contacts), len(self.contacts), id(self.drags), len(self.drags),
+                 id(self.airs), len(self.airs), id(self.drives), len(self.drives))  # fmt: skip
+        if self._held_ids is None or self._held_stamp != stamp:
+            held = {*self.drags, *self.airs, *(i for i, _ in self.drives)}
+            for table in (self.springs, self.dashpots, self.contacts):
+                for link in table.values():
+                    held.add(link.first)
+                    held.add(link.second)
+            self._held_ids, self._held_stamp = held, stamp
+        return object_id in self._held_ids
 
     def held(self, scene):
         """The bodies held, in the scene's order."""
@@ -82,6 +93,7 @@ class Oscillation:
         every closed form begin again (A9.17)."""
         self.retire()
         self.world, self.calculators, self.previous, self.known = None, {}, None, None
+        self._held_ids = None
 
     def retire(self, calculators=None, end=None):
         """Keep the stretches that end now, each with its last moment (A9.25), so that a
