@@ -96,7 +96,7 @@ figure of the text, the check is shown.
   radius as the square of the inscribed to the square of the circumscribed circumference; the sense of the rest is lost). XII. Two
   pendulums of equal weight and unequal threads turning in cones of equal height: the tensions are as the threads. XIII. A
   simple pendulum released through the whole quadrant (the greatest lateral oscillation) pulls its thread at the lowest
-  point with three times the force it has when simply hung.
+  point with three times the force it has when hung at rest.
 - The checks against the modern form: IX is T = 2 pi sqrt(h/g), since the fall from 2h takes 2 sqrt(h/g) (the ratio is the
   circumference to the diameter); V is v^2/r = g (the speed gained in a fall through r/2 is v = sqrt(g r)); II and III together
   give a force proportional to v^2/r; XIII is tension 3 mg at the bottom for a release from the horizontal.
