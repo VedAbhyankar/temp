@@ -96,8 +96,8 @@ reading of the source (`docs/lab/experiments/<KEY>.md`), one more is a second pa
 | [Cavendish](experiments/CAVENDISH_1798.md) | 1798 | Measured the pull between lead spheres with a torsion balance and found the Earth's density, 5.48 | Cavendish, "XXI. Experiments to determine the density of the earth", *Philosophical Transactions of the Royal Society of London* 88, 469-526 (1798); DOI 10.1098/rstl.1798.0022 | read, [dossier](experiments/CAVENDISH_1798.md) | text read at https://archive.org/details/jstor-106988 | present, by key or title: CAVENDISH_WEIGHS_THE_EARTH, CAVENDISHS_SHELL | 3 |
 | [Boys](experiments/BOYS_1895.md) | 1895 | Redid Cavendish's with a quartz fibre and small gold balls, giving G | Boys, "I. On the Newtonian constant of gravitation", *Philosophical Transactions of the Royal Society of London. (A.)* 186, 1-72 (1895); DOI 10.1098/rsta.1895.0001 | read in part, [dossier](experiments/BOYS_1895.md) | text read at https://archive.org/details/philtrans01861213 (OCR; Table I garbled) | none | 3 |
 | Gundlach and Merkowitz | 2000 | Measured G with a torsion balance at constant angular acceleration | J. H. Gundlach and S. M. Merkowitz, Phys. Rev. Lett. 85 (2000), 2869; volume and pages from memory, to confirm | unknown |  | none | 3 |
-| Halley and Clairaut | 1758 | Returned Halley's comet on a date predicted from planetary perturbations | A. C. Clairaut, Théorie du mouvement des comètes (Paris, 1760); to confirm | unknown |  | present, by key or title: HALLEYS_COMET_RETURNS | 3 |
-| Le Verrier and Galle | 1846 | Found Neptune where perturbations of Uranus pointed | U. Le Verrier, Comptes rendus 23 (1846); to confirm | unknown |  | present, by key or title: UNSEEN_PLANET_FOUND, LE_VERRIERS_PLANET, NEPTUNE_INVERSE_PROBLEM | 3 |
+| Halley and Clairaut | 1758 | Returned Halley's comet on a date predicted from planetary perturbations | E. Halley, A Synopsis of the Astronomy of Comets (1705); A. C. Clairaut, Théorie du mouvement des comètes (Paris, 1760; not read) | Halley read, [dossier](experiments/HALLEY_1705.md); Clairaut unread | Halley text read at archive.org (three printings, OCR) | present, by key or title: HALLEYS_COMET_RETURNS | 3 |
+| Le Verrier and Galle | 1846 | Found Neptune where perturbations of Uranus pointed | U. Le Verrier, Comptes rendus 23 (1846), no. 9, pp. 428-438 (31 August) and no. 14, pp. 657-660 (5 October) | read, [dossier](experiments/LE_VERRIER_1846.md) | text read on archive.org, per-issue scans (OCR) | present, by key or title: UNSEEN_PLANET_FOUND, LE_VERRIERS_PLANET, NEPTUNE_INVERSE_PROBLEM | 3 |
 | [Newton, the Moon test](experiments/NEWTON_PRINCIPIA.md) | 1687 | Compared the Moon's fall with g scaled by the inverse square of the distance | Principia (1687), Book III, Proposition 4; Motte trans. (1729) | read in part, [dossier](experiments/NEWTON_PRINCIPIA.md) | Motte trans. (1729), vol. 2, Book III Prop. 4, pp. 216-217, text read (OCR) | present, by key or title: MOON_CENTRIPETAL_AS_NEWTON, NEWTONS_MOON_TEST, NEWTONS_SUN_TO_MOON | 3 |
 | Eötvös | 1890-1922 | Compared inertial and gravitational mass of different substances with a torsion balance | v. Eötvös, Pekár, Fekete, "Beiträge zum Gesetze der Proportionalität von Trägheit und Gravität", *Annalen der Physik* 373, 11-66 (1922); DOI 10.1002/andp.19223730903 | unknown (publisher Wiley; not checked) |  | none | 3 |
 | Roll, Krotkov and Dicke | 1964 | Compared aluminium and gold in the Sun's field | Roll, Krotkov, Dicke, "The equivalence of inertial and passive gravitational mass", *Annals of Physics* 26, 442-517 (1964); DOI 10.1016/0003-4916(64)90259-3 | unknown (publisher Elsevier BV; not checked) |  | none | 3 |
@@ -117,6 +117,15 @@ Ricci-Torricelli correspondence of 1644 and 1645 in the Polish Academy's edition
 and neighbours). Not found by a title search on archive.org: Pascal, *Recit de la grande experience de l'equilibre des
 liqueurs* (1648), Le Verrier's 1846 notes in the *Comptes rendus*, and a translation of the Horologium by Blackwell; Gallica,
 Google Books, HathiTrust and the Biodiversity Heritage Library were not tried in this sprint.
+
+Third pass (2026-11-29): Newton's Book II Proposition 40 and its Scholium read (`NEWTON_PRINCIPIA.md`); Huygens's horary foot
+and the thirteen theorems of Part V read in the Latin (`HUYGENS_HOROLOGIUM.md`; Blackwell's translation, `christiaanhuygen0000huyg`, is a lending-library scan whose
+text answers 401); Halley's Synopsis in three printings (`HALLEY_1705.md`); Pascal's Récit with Périer's Relation of the
+Puy-de-Dôme, read on French Wikisource (`PASCAL_PERIER_1648.md`); Le Verrier's memoir of 31 August 1846 and Galle's letter, on
+archive.org per-issue scans of the *Comptes rendus* (`LE_VERRIER_1846.md`; Gallica answers 403 to a program). Torricelli's
+letter to Ricci of 11 June 1644: the French edition of the Torricelli-Ricci correspondence of the Polish Academy is on archive.org
+under `rcin.org.pl.WA35_*` (the letters of 1645 listed by search; the one of 1644 not yet opened); French Wikisource's Pascal page cites a
+translation by Thurot. Boyle's Defence has a second scan (`..._boyle-robert_1682`, not yet opened for the table).
 
 ## For the owner to supply
 
