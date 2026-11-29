@@ -125,7 +125,7 @@ Puy-de-Dôme, read on French Wikisource (`PASCAL_PERIER_1648.md`); Le Verrier's 
 archive.org per-issue scans of the *Comptes rendus* (`LE_VERRIER_1846.md`; Gallica answers 403 to a program). Torricelli's
 letter to Ricci of 11 June 1644: the French edition of the Torricelli-Ricci correspondence of the Polish Academy is on archive.org
 under `rcin.org.pl.WA35_*` (the letters of 1645 listed by search; the one of 1644 not yet opened); French Wikisource's Pascal page cites a
-translation by Thurot. Boyle's Defence has a second scan (`..._boyle-robert_1682`, not yet opened for the table).
+translation by Thurot. Boyle's Defence has a second scan (`..._boyle-robert_1682`; its table is unopened).
 
 ## For the owner to supply
 
