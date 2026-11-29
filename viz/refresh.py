@@ -22,6 +22,7 @@ from viz import phase_view
 REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
 FIRST_COMPONENT = 1  # a flat or solid scene's graphs first show y: heights, as the upright track
 CALCULATOR_SAMPLES = 160
+SLOW_PANEL_PERIOD = 0.2  # s: while playing, the slow panels are read at most five times a second
 STACK_AXES = 120  # the most moments at which the stacked view reads the other frame's axes
 
 
@@ -75,7 +76,11 @@ class Refresh:
 
     def refresh(self):
         """Read the scene back and redraw everything."""
-        snapshot = readings.snapshot(self.scene)
+        due = self._slow_panels_due()  # performance.md, hot spot 5: read once a refresh
+        kept = None if due else self._slow_snapshot[1]
+        snapshot = readings.snapshot(self.scene, kept)
+        if due:
+            self._slow_snapshot = (self.scene, snapshot)  # its totals are the ones the frames between show
         watch_rows = readings.watch_rows(self.scene)
         ids = [body["id"] for body in snapshot["objects"]]
         if self.selected not in ids:
@@ -110,18 +115,19 @@ class Refresh:
         at_start = snapshot["time"]["value"] == 0.0 and not snapshot["events"]
         schedule = readings.schedule_rows(self.scene, self.selected) if body else []
         self.inspector.refresh(body, at_start, schedule, axes, snapshot["objects"])
-        self.environment_panel.refresh(snapshot, at_start)
-        universe = readings.universe(self.scene)  # A0.43: the bends, in their panel and as purple
-        self.universe_panel.refresh(universe, at_start)
-        self.assumptions_panel.mark_bent(universe)
-        self._warn_laws(snapshot)
-        self._flag_broken_laws(snapshot)
-        self._flag_untrusted_estimate(snapshot)
         self.watches_panel.refresh(watch_rows, snapshot["objects"], axes)
-        self.readings_panel.refresh(snapshot)
-        self._show_relative(snapshot)
-        self._show_energy(snapshot, body, now)
-        self._show_masses(now)
+        if due:  # performance.md, hot spot 5: each panel keeps its own reading
+            self.environment_panel.refresh(snapshot, at_start)
+            universe = readings.universe(self.scene)  # A0.43: the bends, in their panel and as purple
+            self.universe_panel.refresh(universe, at_start)
+            self.assumptions_panel.mark_bent(universe)
+            self._warn_laws(snapshot)
+            self._flag_broken_laws(snapshot)
+            self._flag_untrusted_estimate(snapshot)
+            self.readings_panel.refresh(snapshot)
+            self._show_relative(snapshot)
+            self._show_energy(snapshot, body, now)
+            self._show_masses(now)
         self._show_error(body, now)
         colours = {body["id"]: body["color"] for body in snapshot["objects"]}
         self.events_panel.refresh(snapshot["events"], colours)
@@ -129,7 +135,7 @@ class Refresh:
         self.readings_page.set_shown("collisions", collide)
         if collide:
             self.collisions_panel.refresh(snapshot)
-        self._show_additions(snapshot)
+        self._show_additions(snapshot, due)
         self._show_evidence()
         self.time_bar.refresh(snapshot, watch_rows, self.playing)
         self.explainer.set_time(now, self.preset)
@@ -431,13 +437,35 @@ class Refresh:
         return [latest if i == last else cache[i] for i in kept]
 
     def _calculator_samples(self):
-        """The calculator's (t, x, v) for each body, when its curves are shown."""
+        """The calculator's (t, x, v) for each body, when its curves are shown. Drawing only
+        (performance.md, hot spot 4): the curves sit on a fixed grid, each moment computed once and
+        kept while the scene is the same (`_attempt` forgets them when the window changes the scene);
+        no reading is taken from them."""
         if not self.graphs.show_calculator:
             return {}
+        if getattr(self, "_curves_scene", None) is not self.scene:
+            self._curves_scene, self._curves = self.scene, {}
         return {
-            body.id: readings.calculator_samples(self.scene, body.id, CALCULATOR_SAMPLES)
+            body.id: readings.calculator_curve(
+                self.scene, body.id, CALCULATOR_SAMPLES, self._curves.setdefault(body.id, {})
+            )
             for body in self.scene.objects()
         }
+
+    def _slow_panels_due(self):
+        """While playing, the slow panels (readings that recompute pair forces, gas energy and the
+        laws) are read at most SLOW_PANEL_PERIOD s apart (performance.md, hot spot 5); a panel
+        keeps the reading it showed, which carries its own time. Paused, every refresh reads them."""
+        kept = getattr(self, "_slow_snapshot", None)  # (the scene, its snapshot with every reading)
+        if not self.playing or kept is None or kept[0] is not self.scene:
+            return True
+        if readings.figure(self.scene.time)["value"] < kept[1]["time"]["value"]:  # a reset
+            return True
+        now = time.monotonic()
+        if now < getattr(self, "_slow_due", 0.0):
+            return False
+        self._slow_due = now + SLOW_PANEL_PERIOD
+        return True
 
     # --- the environment's potential and field (A5.12) --------------------------------
 

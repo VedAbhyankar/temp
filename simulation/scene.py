@@ -58,6 +58,7 @@ whole system's momentum and mechanical energy are read instead (A5.10).
 import bisect
 import copy
 import functools
+import inspect
 import logging
 import math
 from array import array
@@ -767,6 +768,13 @@ class Scene(
         self._frame = None  # A2.20: the frame the scene is read in; None, its own
         self._fictitious = True  # A2.20: whether the frame's forces are counted there
         self._em = None  # Tier 11c: the moving fields, made by the first call that needs them
+
+    _edits = 0  # the calls so far that may have changed the state (state_key)
+
+    def state_key(self):
+        """Names the scene's state: the same key, the same state. It changes with every call that
+        may change it (a step, an edit); a reading made at one key holds at it (readings.state_cached)."""
+        return (id(self), self._edits)
 
     # --- the clock -------------------------------------------------------------------------
 
@@ -5029,8 +5037,9 @@ class Scene(
 
     # --- reading the scene ------------------------------------------------------------------
 
-    def reading(self, object_id):
-        """The body now: the simulation's state and the calculator's."""
+    def reading(self, object_id, shared=None):
+        """The body now: the simulation's state and the calculator's. `shared`: one dict for the
+        readings of every body at one state, which keeps the system's accelerations once read."""
         obj = self._objects[object_id]
         particle = obj.particle
         calculated = obj.phases[-1].state(self._time) if self._calculated(obj) else (None, None)
@@ -5039,7 +5048,7 @@ class Scene(
         return Reading(
             particle.x,
             particle.v,
-            self._acceleration(obj),
+            self._acceleration(obj, shared),
             *calculated,  # A5.9: none under gravitation
             mass=obj.mass,
             gm=obj.gm,
@@ -5092,3 +5101,77 @@ class Scene(
         if twin._world is not None:
             twin._world.law = twin._law()
         return twin
+
+
+# --- the edit counter (performance.md, the readings cache) ----------------------------------
+#
+# A reading of the scene is an exact function of its state. The state changes only through the
+# scene's public calls, so each call that may change it counts itself, before it runs and again
+# after it (a reading made inside it, between the two, is never taken for the final state), and
+# `Scene.state_key()` names the state: the scene and the number of such calls so far. A reading
+# computed at one key is the same at that key (simulation.readings.state_cached).
+#
+# The calls that only read are listed, by name; every other public call counts itself, so a call
+# added later is counted until it is listed as a reader (tests/test_state_key.py checks the list
+# against the class).
+READERS = frozenset(
+    (
+    "state_key", "shed_momentum",
+    "acceleration_from_change", "acceleration_now", "acting_fields", "agrees_with_calculator",
+    "air_drag_flags", "air_drag_reading", "air_drags", "applied", "bath_warming", "bends",
+    "betas", "calculator_moments", "calculator_state", "chain_modes", "chains", "charge_forces",
+    "charge_of", "charges", "clock", "clock_register", "collisions", "constraint_forces",
+    "constraint_log", "constraint_state", "contact_springs", "contact_state", "contacts",
+    "copy", "cross", "dashpots", "drags", "drive_work", "drives", "electric_field_at",
+    "electric_potential_at", "error_frame", "estimate_trust", "events", "field", "field_at",
+    "field_potential", "field_profile", "field_schedule", "fields", "flow_names",
+    "flow_readings", "force_pairs", "forces", "frame_handedness", "frame_view",
+    "free_acceleration", "friction_of", "friction_table", "galaxy_readings", "gas", "gases",
+    "get_object", "gravity_on", "gravity_proper_time", "grid_fields", "ground_place",
+    "heat_bath", "held", "induction", "inertial_frame", "interactions", "joint", "joints",
+    "lagrangian_component", "lagrangian_systems", "law_bends", "law_breaks", "law_checks",
+    "laws", "laws_since", "light_clock", "light_clocks", "magnetic_field_at", "material",
+    "materials", "members", "model_errors", "net_force", "objects", "occurrences",
+    "optical_table", "order", "oscillator_state", "pair_partner", "pair_restitution",
+    "pair_restitutions", "path_horizon", "path_state", "phase_patch", "planet_angle",
+    "planet_fixed", "planet_refusal", "planet_variation", "potential_at", "potential_energy",
+    "prescribed_paths", "probe_place", "proper_time", "pulled", "pulls", "radius", "reading",
+    "recorded", "register_lag", "register_ticks", "register_time", "relativistic_proper_time",
+    "rocket", "rockets", "rockets_withheld", "rule", "scheduled_changes", "sources",
+    "spring_heat", "spring_meetings", "springs", "start_mass", "strings", "surface", "survival",
+    "system", "systems", "torques", "total_momentum", "trace", "turning_left_out", "turning_of",
+    "undefined_pulls", "universe_reading", "vector_potential_at", "watches", "wave_bench",
+    "wave_function", "wave_reading", "weight", "what_ifs", "world",
+    )
+)
+
+
+def _counted(call):
+    """`call`, counting itself in the scene's edit counter before and after it runs."""
+
+    @functools.wraps(call)
+    def counting(self, *args, **kwargs):
+        self._edits += 1
+        try:
+            return call(self, *args, **kwargs)
+        finally:
+            self._edits += 1
+
+    return counting
+
+
+def counted_calls(cls):
+    """The names of the public calls of `cls` that count themselves: leaving out the readers and the properties."""
+    names = []
+    for name in dir(cls):
+        if name.startswith("_") or name in READERS:
+            continue
+        attr = inspect.getattr_static(cls, name)
+        if isinstance(attr, (property, staticmethod, classmethod)) or not callable(attr):
+            continue
+        names.append(name)
+    return names
+
+
+for _name in counted_calls(Scene):
+    setattr(Scene, _name, _counted(inspect.getattr_static(Scene, _name)))

@@ -1,7 +1,9 @@
 """The sandbox's clock: play and pause on a timer, one step, reset, and run to the stop.
 
-Play takes as many steps each frame as the speed asks for, at most STEPS_PER_FRAME; faster
-asked, the clock falls behind. Run to stop takes steps in chunks, keeping the window alive. A
+Play takes the steps each frame the speed asks for, and no more than FRAME_BUDGET seconds of
+stepping in a frame (performance.md, hot spot 1): a frame whose steps are cut short leaves the
+rest owed, the run lags the speed asked, and the status bar says by how much. No step is skipped
+or merged. Run to stop takes steps in chunks, keeping the window alive. A
 step that breaks an error bound raises ValidationError in the scene: play stops and the failure
 is reported. A watched law broken at a step pauses the run there (A5.22).
 """
@@ -15,7 +17,7 @@ from simulation.scene import ValidationError
 from viz.formatting import figure_text, number
 
 FRAME_MS = 16  # the play timer's interval
-STEPS_PER_FRAME = 4000  # the most steps one frame of play takes
+FRAME_BUDGET = 0.010  # s: the most stepping one frame of play does before it refreshes (performance.md)
 RUN_CHUNK = 2000  # Run to stop takes steps in chunks of this
 RUN_STEP_LIMIT = 2_000_000
 RUN_TIME_LIMIT = 1000.0  # s past the present moment: Run to stop gives up there
@@ -31,6 +33,7 @@ class Clock:
 
     def play(self):
         self._debt, self._last_tick = 0.0, time.monotonic()
+        self._played_from = (self._last_tick, readings.figure(self.scene.time)["value"])  # the lag note
         self._timer.start()
         self.refresh()
 
@@ -78,10 +81,16 @@ class Clock:
         self.refresh()
         return self.scene.stopped
 
-    def _advance(self, steps):
-        """Take up to `steps` steps; True if the stop was reached."""
+    def _advance(self, steps, budget=None):
+        """Take up to `steps` steps (any number if None), and stop early once `budget` seconds of
+        wall time have passed (each step is whole; the first always runs); True if the stop was
+        reached. self.steps_taken counts the steps taken."""
         self.last_error_at_step = False
-        for _ in range(steps):
+        self.steps_taken = 0
+        started = time.perf_counter()
+        while steps is None or self.steps_taken < steps:
+            if budget is not None and self.steps_taken and time.perf_counter() - started >= budget:
+                break
             try:
                 self.scene.step()
             except ValidationError as failure:
@@ -89,6 +98,7 @@ class Clock:
                 self.pause()
                 self._fail(f"Validation failed: {failure}", failure)
                 return False
+            self.steps_taken += 1
             if self.law_checks and self._watched_law_broken():  # A5.22: stop at that step
                 self.pause()
                 return False
@@ -104,16 +114,31 @@ class Clock:
     def _tick(self):
         now = time.monotonic()
         elapsed, self._last_tick = now - self._last_tick, now
-        if self.speed is None:
-            steps = STEPS_PER_FRAME
+        dt = readings.figure(self.scene.step_size)["value"]
+        if self.speed is None:  # as fast as it can: steps until the budget is spent
+            self._advance(None, FRAME_BUDGET)
+            if self.playing:
+                self._lag_note(False)
         else:
-            dt = readings.figure(self.scene.step_size)["value"]
             self._debt += self.speed * elapsed
-            steps = int(self._debt / dt)
-            if steps > STEPS_PER_FRAME:
-                steps, self._debt = STEPS_PER_FRAME, 0.0
-            else:
-                self._debt -= steps * dt
-        if steps:
-            self._advance(steps)
+            steps = int(self._debt / dt)  # the steps the speed asks for, the debt carried
+            if steps:
+                self._advance(steps, FRAME_BUDGET)
+                self._debt -= self.steps_taken * dt  # each step taken pays its own dt
+            if self.playing:
+                self._lag_note(self._debt >= dt)  # a whole step still owed: the budget cut the frame
         self.refresh()
+
+    def _lag_note(self, lagging):
+        """The status bar says how fast the run goes against the speed set, while it lags."""
+        bar = self.statusBar()
+        if not lagging:
+            if getattr(self, "_lagging", False):
+                bar.clearMessage()
+            self._lagging = False
+            return
+        began, sim_began = self._played_from
+        real = max(time.monotonic() - began, 1e-9)
+        ratio = (readings.figure(self.scene.time)["value"] - sim_began) / real / self.speed
+        self._lagging = True
+        bar.showMessage(f"running at {ratio:.3g}\u00d7 of the speed set")

@@ -17,12 +17,14 @@ from mathematics.quantity import METRE, SECOND, Quantity
 from mathematics.vector import Vector
 from physics.dynamics import frames as moving
 from physics.rotation import frames as turning
+from simulation.state_cache import state_cached
 
 
 class FrameError(ValueError):
     """A body whose motion in the frame its counted forces leave unexplained."""
 
 
+@state_cached
 def observe(scene):
     """Every body with a mass as the frame reads it, one row each, in the scene's order.
 

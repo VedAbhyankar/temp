@@ -56,6 +56,7 @@ from simulation.charge_readings import (  # noqa: F401  Tier 11a's readings, nam
 from simulation.charge_drawing import drawing as charge_drawing  # noqa: F401  what the views draw
 from simulation import data, gas_readings
 from simulation import registry as registries
+from simulation.state_cache import state_cached
 from simulation import frames as chosen_frames
 from simulation import propagation as propagation_rows
 from simulation import rigidity as limits
@@ -66,6 +67,28 @@ from simulation.scene import ScheduledForce, Watch
 COMPARISON_LIMIT = 1000.0 * SECOND  # a compared run that never reaches its stop ends here
 AXIS_NAMES = ("x", "y", "z", "w")  # along, up, across (A1.10), and the fourth of four (A1.14)
 RESTARTS = ("v", "collision", "contact")  # A4.11, A7.15: velocities set in an instant
+
+
+
+@state_cached
+def _readings_now(scene):
+    """Every body's reading at this state, the system's accelerations read once for all of them
+    (a body that raises keeps its error, raised again where that body is read)."""
+    shared, found = {}, {}
+    for obj in scene.objects():
+        try:
+            found[obj.id] = scene.reading(obj.id, shared)
+        except Exception as failure:
+            found[obj.id] = failure
+    return found
+
+
+def reading_of(scene, object_id):
+    """The body's reading now (Scene.reading), taken once for each state of the scene."""
+    found = _readings_now(scene)[object_id]
+    if isinstance(found, Exception):
+        raise found
+    return found
 
 
 def figure(value, norm=None):
@@ -126,6 +149,7 @@ def stop_label(scene):
     return f"at t = {stop.value:g} {stop.dimension}"
 
 
+@state_cached
 def frame(scene):
     """The frame the scene is read in, as plain data; None for the scene's own (A2.20).
 
@@ -218,7 +242,7 @@ def projection(scene, snapshot):
         return snapshot
     objects, left_out = [], {}
     for body in snapshot["objects"]:
-        reading = scene.reading(body["id"])
+        reading = reading_of(scene, body["id"])
         found = dict(body, x=_shadow(reading.x), v=_shadow(reading.v), a=_shadow(reading.a))
         if reading.calculator_x is not None:
             found["calculator_x"] = _shadow(reading.calculator_x)
@@ -269,7 +293,24 @@ def frame_axes(scene, indices, from_frame):
     ]  # fmt: skip
 
 
-def snapshot(scene):
+def snapshot(scene, kept=None):
+    """The scene now (_snapshot). With `kept`, an earlier snapshot of the same scene, the readings
+    the system's totals, the environment, the laws, their warnings, the world's estimate and the bent
+    assumptions (which recompute every pair force and the energy of every disc) are the kept snapshot's own, and the snapshot
+    says when they were read: "slow_read_at", the figure of the time of the kept snapshot, which the
+    sandbox plays in (viz.refresh). Without `kept`, every reading is of this state, taken once for
+    each state."""
+    if kept is None:
+        return _whole_snapshot(scene)
+    return _snapshot(scene, kept)
+
+
+@state_cached
+def _whole_snapshot(scene):
+    return _snapshot(scene, None)
+
+
+def _snapshot(scene, kept):
     """The scene now, the spec's SimulationState, as plain data. Each body
     carries its telemetry, every quantity the implemented tiers compute about
     it (A1.12): none for a body on a line, which Tier 0 moves. A body with a
@@ -280,7 +321,7 @@ def snapshot(scene):
     another, and the whole system's momentum and energy (system())."""
     objects, norm = [], scene.norm  # A1.26: every vector's length by the universe's norm
     for obj in scene.objects():
-        reading = scene.reading(obj.id)
+        reading = reading_of(scene, obj.id)
         telemetry = TELEMETRY.read(obj.particle)
         if scene.universe.is_bent("A1.26") and isinstance(obj.particle.v, Vector):
             # A1.26 bent: the speed and ½ m |v|² by the universe's norm; the engine's are Euclid's
@@ -358,16 +399,17 @@ def snapshot(scene):
         "total_momentum": _figure_or_none(scene.total_momentum(), norm),
         "integrator": scene.integrator,
         "gravitation": scene.gravitation,
-        "system": system(scene),
-        "environment": environment(scene),
-        "laws": laws(scene),
+        "system": system(scene) if kept is None else kept["system"],
+        "environment": environment(scene) if kept is None else kept["environment"],
+        "laws": laws(scene) if kept is None else kept["laws"],
         "law_checks": scene.law_checks(),
         "third_law": scene.third_law,  # A2.19
         "frame": frame(scene),  # A2.20
         "fictitious_forces": scene.fictitious_forces,  # A2.20
-        "law_warnings": law_warnings(scene),
-        "world_estimate": world_estimate(scene),  # A5.6
-        "universe": {row["id"]: row["value"] for row in universe(scene) if row["bent"]},
+        "law_warnings": law_warnings(scene) if kept is None else kept["law_warnings"],
+        "world_estimate": world_estimate(scene) if kept is None else kept["world_estimate"],  # A5.6
+        "universe": kept["universe"] if kept is not None
+        else {row["id"]: row["value"] for row in universe(scene) if row["bent"]},
         "time": figure(scene.time),
         "step_size": figure(scene.step_size),
         "stop": stop_label(scene),
@@ -376,7 +418,7 @@ def snapshot(scene):
         "paths": prescribed.rows(scene, figure),  # A1.25: each prescribed path, split
         "handedness": frame_sense.snapshot(scene, figure),  # A1.27: the axes and cross products
         "events": event_rows(scene),
-    }
+    } | ({} if kept is None else {"slow_read_at": kept.get("slow_read_at", kept["time"])})
 
 
 def charge_page(scene):
@@ -403,6 +445,7 @@ def charge_page(scene):
     return {"charges": rows, "sources": sources, "what ifs": scene.what_ifs()}
 
 
+@state_cached
 def event_rows(scene):
     """Every event the scene has noticed, as plain data, in watch order."""
     rows = []
@@ -544,7 +587,7 @@ def displacement(scene, object_id, since=0.0, shadow=False):
     return {
         "since": figure(Quantity(trace.time[i], SECOND, trace.time_radius[i])),
         "start": show(start),
-        "vector": show(scene.reading(object_id).x - start),
+        "vector": show(reading_of(scene, object_id).x - start),
     }
 
 
@@ -575,7 +618,7 @@ def orbit(scene, object_id):
     h = state["h"] if scene.axes == 3 else state["h"][2]
     return {
         "primary": primary.id,
-        "centre": figure(scene.reading(primary.id).x),
+        "centre": figure(reading_of(scene, primary.id).x),
         "e_vector": figure(state["e_vector"]),
         "drawn": figure(state["e_vector"] * p),
         "e": figure(state["e"]),
@@ -615,7 +658,7 @@ def relative(scene, of, seen_from):
     none."""
     if scene.axes == 1:
         raise ValueError("relative motion is Tier 1's: it needs a scene of two or three axes")
-    first, second = scene.reading(of), scene.reading(seen_from)
+    first, second = reading_of(scene, of), reading_of(scene, seen_from)
     velocity = vector_calculator.relative_velocity(first.v, second.v)
     position = vector_calculator.relative_position(first.x, second.x)
     return {
@@ -721,6 +764,7 @@ def _cited_at_raise(failure, enforcers):
 _CITED = re.compile(r"\bA\d+\.\d+\b")
 
 
+@state_cached
 def watch_rows(scene):
     """The scene's watches as plain rows: what each asks, and whether the
     scene stops at it. "watch" is the handle to give back to the scene."""
@@ -777,7 +821,7 @@ def _calculator_or_none(scene, object_id, moment, phase=None):
 def _has_closed_form(scene, object_id):
     """Whether the body has a closed form now or had one over a stretch of the run: a body held
     by the oscillator keeps each stretch that ended, though its form may end (A9.25)."""
-    if scene.reading(object_id).calculator_x is not None:
+    if reading_of(scene, object_id).calculator_x is not None:
         return True
     return bool(scene._oscillation.past.get(object_id))  # A9.25: a stretch that ended
 
@@ -796,7 +840,7 @@ def closed_form_gap(scene, object_id):
       (a force changed, a meeting, a hand edit; A9.25); `ended` is the last stretch's end, if any;
     - "unstepped": a held body that can have a form, before its first step (A9.25).
     `ended` is None where no stretch ended."""
-    if scene.reading(object_id).calculator_x is not None:
+    if reading_of(scene, object_id).calculator_x is not None:
         return None
     component = scene._oscillation
     if not component.holds(object_id):
@@ -831,6 +875,36 @@ def calculator_samples(scene, object_id, count=200):
         if state is not None:  # a moment no stretch of a held body's closed form covers is left out
             samples.append((moment.value, _values(state[0]), _values(state[1])))
     return samples
+
+
+def calculator_curve(scene, object_id, count, cache):
+    """The calculator's (t, x, v) for a body on a fixed grid of moments, for drawing only: no
+    reading or figure is taken from these curves (performance.md, hot spot 4). The nth moment is
+    the first recorded moment plus n spacings, the spacing the scene's step doubled as often as
+    `count` moments need to cover the run so far. `cache` is a dict the caller keeps for the scene
+    until the scene changes: it holds each moment's sample, which a past moment never changes, so
+    a frame computes only the moments that are new. [] for a body with no closed form (A5.9)."""
+    if not _has_closed_form(scene, object_id):
+        return []
+    first, _ = scene.recorded(object_id, 0)
+    step = figure(scene.step_size)["value"]
+    covered = scene.time.value - first.value
+    level = 0
+    if covered > 0 and count > 1:
+        level = max(0, math.ceil(math.log2(covered / ((count - 1) * step))))
+    if cache.get("level") != level:
+        cache["level"], cache["points"] = level, {}
+    points = cache["points"]
+    spacing = scene.step_size * float(2**level)
+    for n in range(int(covered / (step * 2**level)) + 1):
+        if n in points:
+            continue
+        moment = first + spacing * float(n)
+        if moment.value > scene.time.value:  # rounding at the run's end: retried next frame
+            continue
+        state = _calculator_or_none(scene, object_id, moment)
+        points[n] = None if state is None else (moment.value, _values(state[0]), _values(state[1]))
+    return [points[n] for n in sorted(points) if points[n] is not None]
 
 
 def error_history(scene, object_id):
@@ -903,7 +977,7 @@ def energy(scene, object_id):
     obj = scene.get_object(object_id)
     if obj.mass is None:
         return None
-    reading = scene.reading(object_id)
+    reading = reading_of(scene, object_id)
     kinetic = energies.kinetic(obj.mass, reading.v, scene.rule("A2.2"), scene.norm)  # A2.2, A1.26
     potential = scene.field_potential(object_id, reading.x)  # A3.8, A5.27
     mechanical = kinetic if potential is None else kinetic + potential
@@ -935,7 +1009,7 @@ def power(scene, object_id):
     obj = scene.get_object(object_id)
     if obj.mass is None:
         return None
-    v = scene.reading(object_id).v
+    v = reading_of(scene, object_id).v
     rates = {
         name: figure(energies.power(force, v)) for name, force in scene.forces(object_id).items()
     }
@@ -1139,6 +1213,7 @@ def _relativistic_system(scene):
     return found
 
 
+@state_cached
 def system(scene):
     """The bodies with a mass as one system now, beside the system at the start of
     the present stretch (A5.10, A5.16): its first record, or the moment the
@@ -1162,8 +1237,8 @@ def system(scene):
         return None
     masses = [o.mass for o in bodies]
     traces = [scene.trace(o.id) for o in bodies]
-    now_x = [scene.reading(o.id).x for o in bodies]
-    now_v = [scene.reading(o.id).v for o in bodies]
+    now_x = [reading_of(scene, o.id).x for o in bodies]
+    now_v = [reading_of(scene, o.id).v for o in bodies]
     start_x = [_recorded(t, "x", METRE, 0) for t in traces]
     start_v = [_recorded(t, "v", METRE_PER_SECOND, 0) for t in traces]
     start_omega = {o.id: o.start_spin[1] for o in bodies if o.start_spin}
@@ -1454,6 +1529,7 @@ def _angular_momentum(scene, bodies, positions, velocities, spin_of):
 LAW_NAMES = ("energy", "momentum", "angular momentum")
 
 
+@state_cached
 def laws(scene):
     """The conservation laws, promised and observed (A5.13, A5.16): for energy,
     momentum and angular momentum, whether the scene's environment promises it
@@ -1517,6 +1593,7 @@ def _untrusted_ranges(scene):
     return {"at": found["left_at"], "ids": ids, "step": found["left_step"]}
 
 
+@state_cached
 def universe(scene):
     """A0.43: every assumption a scene may bend, as plain rows: "id", "title", "tier", our
     rule ("ours"), the "parameter" that bends it with its "kind", "choices" and "allowed"
@@ -1525,6 +1602,7 @@ def universe(scene):
     return universes.rows(scene.universe)
 
 
+@state_cached
 def law_warnings(scene):
     """A5.22: for each conservation law the scene watches, what goes against it:
     a setting under which the environment does not promise it ("kind" "setting",
@@ -1555,6 +1633,7 @@ def law_warnings(scene):
     return rows
 
 
+@state_cached
 def world_estimate(scene):
     """A5.6, A5.32: whether the World's estimated truncation still holds its premise, or None
     where the World estimates none. {"share", "worst", "limit", "turn", "worst_turn",
@@ -1600,6 +1679,7 @@ def world_estimate(scene):
     return found | {"left_at": _figure_or_none(left), "trusted": trusted, "text": text}
 
 
+@state_cached
 def environment(scene):
     """The scene's environment as plain data (A5.15): its metric, and each field
     with its kind, formulation, whether it is on, its members by name, and its
