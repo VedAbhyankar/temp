@@ -159,8 +159,8 @@ from the structure and from the legible rows.
 The satellites of Jupiter describe areas proportional to the times and their periodic times are in the sesquiplicate
 ratio of their distances from the centre. Pound's micrometer values: the greatest elongation of the 4th satellite 8' 16''
 in a 15-foot telescope and of the 3rd 4' 42'' in a 123-foot telescope, at Jupiter's mean distance from the Earth; the other
-two, from the periods, 2' 56'' 47''' and 1' 51'' 6'''; Jupiter's diameter in the 123-foot telescope "always less than 40'',
-never less than 38'', generally 39''", in shorter telescopes 40'' or 41'' (light dilated by unequal refrangibility); from
+two, from the periods, 2' 56'' 47''' and 1' 51'' 6'''; Jupiter's diameter in the 123-foot telescope between 38'' and 40'' (the text:
+less than 40'' and not less than 38''), generally 39, in shorter telescopes 40'' or 41'' (light dilated by unequal refrangibility); from
 the transits of the first and third satellites 37 1/4'' and 37 1/8''; he takes 37 1/4'', and the greatest elongations of the four
 come to 5.965, 9.494, 15.141 and 26.63 semidiameters of Jupiter (page 208). The table of periodic times (the fourth is 16 d
 16 h 32 min 9 s) and of distances from Townley, Cassini and the periodic times is garbled in the OCR.
