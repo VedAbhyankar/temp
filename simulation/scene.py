@@ -64,6 +64,8 @@ import math
 from array import array
 
 from physics.kinematics.line_particle import Particle1D
+from physics.kinematics.rate_law import RateParticle1D
+from physics.kinematics.vector_rate_law import RateParticle
 from physics.kinematics import line_closed_form as closed_form
 from mathematics.enforcement import decide, enforce
 from mathematics.quantity import (
@@ -682,6 +684,12 @@ def _whole(parts, axes):
     return parts[0] if axes == 1 else Vector(*parts)
 
 
+def _embedded(quantity, axes):
+    """A1.14, re-opened: the quantity along x as a vector of `axes` axes, zero on the others."""
+    zero = Quantity(0.0, quantity.dimension)
+    return Vector(quantity, *[zero] * (axes - 1))
+
+
 def _with_axes(vector, axes):
     """A1.14: a vector of a plane given a z of exactly zero, or a vector of space
     with its z (checked zero) set aside."""
@@ -873,8 +881,10 @@ class Scene(
         vector must have a z of exactly zero (every body in the plane z = 0, moving,
         pushed and accelerated in it, the field lying in it) and no watch may ask
         along z, or the change is refused, naming what lies out of the plane. A
-        line's bodies are Tier 0's and keep their one axis; a rigid body turns in a
-        plane (A6.9) and keeps its two."""
+        line's bodies move along x of a plane or of space, zero on the other axes (re-opened,
+        Stop 1), and a plane's or space's bodies lying on x, with no mass, are a line's again; a
+        body on a rate law (A0.47) stays a line's; a rigid body turns in a plane (A6.9) and
+        keeps its two."""
         axes = self._checked_axes(axes)
         if max(axes, self._axes) > 3 and axes != self._axes and (self._objects or self._fields):
             raise ValueError("a space of four axes is chosen while the scene holds no body and "
@@ -902,13 +912,10 @@ class Scene(
     def _change_dimension(self, axes):
         """A1.14: the plane made space, or space a plane, with every body kept where
         it is; the scene then starts again from its start, in its new number of axes."""
-        if self._axes == 1:
-            raise ValueError("a scene with bodies on a line keeps its one axis: remove them first")
-        if axes == 1:
-            raise ValueError(
-                "a line holds Tier 0's bodies alone: a scene with bodies in a plane or in space "
-                "keeps two or three axes"
-            )
+        if axes == 1:  # A1.14, re-opened (Stop 1): a plane's or space's bodies lying on x are a line
+            for obj in self._objects.values():
+                if obj.mass is not None or obj.shape is not None or obj.static:
+                    raise ValueError(f"{obj.name} has a mass or a shape: a line holds Tier 0's bodies alone")
         if not self._at_start():
             raise ValueError("the number of axes is chosen before a run: reset first")
         for obj in self._objects.values():
@@ -917,7 +924,18 @@ class Scene(
             if obj.static:  # A7.12
                 raise ValueError(f"{obj.name} is a static body, which lies in a plane (A7.12)")
         held = self._held_vectors()
-        if axes == 2:
+        if axes == 1:  # every y and z must be exactly zero: the motion lies along x, and is a line's
+            for what, vector in held:
+                if any(c.value != 0.0 or c.radius != 0.0 for c in vector.components[1:]):
+                    raise ValueError(f"{what} has a part off the x axis: a line holds motion along x alone")
+            if any(w.axis not in (None, 0) for w in self._watches):
+                raise ValueError("a watch asks along y or z, which a line has not")
+            for watch in self._watches:
+                watch.axis = None
+        elif self._axes == 1:  # A1.14, re-opened: a quantity along x becomes a vector with zeros elsewhere
+            for watch in self._watches:
+                watch.axis = 0
+        if axes == 2 and self._axes != 1:
             for what, vector in held:
                 z = vector.components[2]
                 if z.value != 0.0 or z.radius != 0.0:
@@ -927,15 +945,23 @@ class Scene(
             for watch in self._watches:
                 if watch.axis == 2:
                     raise ValueError(f"{watch} asks along z, which a plane has not")
-        made = {id(vector): _with_axes(vector, axes) for _, vector in held}
+        if self._axes == 1:  # a quantity along x: a vector of x and exact zeros (A1.14, re-opened)
+            made = {id(q): _embedded(q, axes) for _, q in held}
+        elif axes == 1:
+            made = {id(vector): vector.components[0] for _, vector in held}
+        else:
+            made = {id(vector): _with_axes(vector, axes) for _, vector in held}
         for obj in self._objects.values():
             obj.start = tuple(None if v is None else made[id(v)] for v in obj.start)
             if obj.given_a is not None:
                 obj.given_a = made[id(obj.given_a)]
             obj.start_forces = {k: made[id(f)] for k, f in obj.start_forces.items()}
             obj.forces = {k: made[id(f)] for k, f in obj.forces.items()}
-            if obj.mass is None:  # every particle made anew before any is read again
-                obj.particle = Particle(*obj.start)
+            if self.on_rate_law(obj):  # A0.47: v = k x on each axis, the line's step along x
+                made_rate = RateParticle1D if axes == 1 else RateParticle
+                obj.particle = made_rate(obj.start[0], obj.particle.rate)
+            elif obj.mass is None:  # every particle made anew before any is read again
+                obj.particle = Particle1D(*obj.start) if axes == 1 else Particle(*obj.start)
             else:
                 obj.particle = MassiveParticle(
                     x=obj.start[0], v=obj.start[1], mass=obj.mass, signs=self.rule("A2.2")
