@@ -162,6 +162,8 @@ class Dimension:
         return _dimension(*(a // 2 for a in self._exponents()))
 
     def __eq__(self, other):
+        if self is other:
+            return True
         if not isinstance(other, Dimension):
             return False
         return self._exponents() == other._exponents()
