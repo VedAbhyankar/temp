@@ -70,5 +70,5 @@ def polygon_path(centre, radius, period, n):
     def bound(order, t0, t1):  # the kinks: no derivative bound of order 3 or 4 holds across a vertex
         raise ValueError("a polygon's sides are not smooth at a kick: no derivative bound (A1.32)")
 
-    return Path("polygon", {"radius": radius, "kicks": n, "period": period},
+    return Path("polygon", {"centre": centre, "radius": radius, "kicks": n, "period": period},
                 place, velocity, acceleration, bound)

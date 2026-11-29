@@ -131,6 +131,10 @@ class _Writer:
         bound = _bind(args, kwargs, ("name", "x", "v", "a", "color"))
         self._body(result, bound, [])
 
+    def _add_rate_object(self, name, args, kwargs, result):
+        bound = _bind(args, kwargs, ("name", "x", "rate", "color"))
+        self._body(result, bound, [f"  rate {_quantity(bound['rate'], None)}"])  # A0.45: v = k x
+
     def _add_rigid_body(self, name, args, kwargs, result):
         bound = _bind(args, kwargs, ("name", "x", "v", "mass", "shape", "orientation", "omega", "color"))
         lines = [f"  mass {_quantity(bound['mass'], None)}", f"  shape {_shape(bound['shape'])}"]
@@ -160,6 +164,59 @@ class _Writer:
             block.append(f"  a {_vector(bound['a'])}")
         self.block_ends[result.id] = len(self.body) + len(block)
         self.body += block + [""]
+
+    # --- paths: a body moved along a curve of the engine's (A1.20, A1.25) ---------------------
+
+    PATH_LINES = {  # kind -> the Path's parts, by the line that writes each, in the compiler's order
+        "circle": (("centre", "centre"), ("radius", "radius"), ("phase", "phase"), ("rate", "rate"),
+                   ("rate_change", "rate_change")),
+        "constant acceleration": (("x0", "x"), ("v0", "v"), ("a", "a")),
+        "cycloid": (("start", "start"), ("radius", "radius"), ("rate", "rate")),
+        "sine": (("start", "start"), ("speed_along", "speed"), ("amplitude", "amplitude"),
+                 ("wavenumber", "wavenumber")),
+        "helix": (("radius", "radius"), ("rate", "rate"), ("climb", "climb")),
+        "polygon": (("centre", "centre"), ("radius", "radius"), ("period", "period"), ("kicks", "kicks")),
+    }
+
+    def _add_path(self, name, args, kwargs, result):
+        bound = _bind(args, kwargs, ("name", "path", "pole", "color"))
+        path = bound["path"]
+        if path.kind not in self.PATH_LINES or bound.get("color") is not None:
+            return self._not_yet(name, args, kwargs)
+        lines = [f"path {_name(bound['name'])}", f"  kind {path.kind.replace(' ', '_')}"]
+        for part, line in self.PATH_LINES[path.kind]:
+            value = path.parts.get(part)
+            if value is None:
+                continue
+            if part == "kicks":
+                text = str(value)
+            elif isinstance(value, Quantity):
+                text = _quantity(value, None)
+            else:
+                text = _vector(value)
+            lines.append(f"  {line} {text}")
+        if bound.get("pole") is not None:
+            lines.append(f"  pole {_vector(bound['pole'])}")
+        self.body += lines + [""]
+
+    # --- scheduled accelerations and the clock's register -----------------------------------
+
+    def _schedule_acceleration(self, name, args, kwargs, result):
+        bound = _bind(args, kwargs, ("object_id", "time", "a", "until"))
+        text = (f"accelerate {_name(self.names[bound['object_id']])} by {_vector(bound['a'])} "
+                f"from {_quantity(bound['time'], SECOND)}")
+        if bound.get("until") is not None:
+            text += f" to {_quantity(bound['until'], SECOND)}"
+        self.body.append(text)
+
+    def _set_clock_register(self, name, args, kwargs, result):
+        tick, places = args[0], args[1]
+        if tick is None:
+            return self._not_yet(name, args, kwargs)
+        self.body.append(f"clock register {_quantity(tick, SECOND)} places {places}")  # A0.44, A0.46
+
+    def _clock_register(self, name, args, kwargs, result):
+        """A reading of the register, not a change to the scene: nothing to write."""
 
     # --- forces: a set_force at the start, a schedule to its end (the merged "from ... to") ----
 

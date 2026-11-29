@@ -58,4 +58,7 @@ def text_of(dimension):
         return "N"
     if dimension == COULOMB:
         return "C"
-    return str(dimension)
+    text = str(dimension)
+    if text.startswith("1/"):  # a rate or a wavenumber: radians per second, radians per metre, as a person writes it
+        text = "rad" + text[1:]
+    return text

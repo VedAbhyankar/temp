@@ -25,6 +25,7 @@ from mathematics.quantity import (
 from mathematics import angles
 from mathematics.vector import Vector
 from physics.rotation import shapes
+from physics.kinematics import curvilinear, helix as helix_module, polygon as polygon_module
 from simulation import scene as scene_module
 from simulation import tiers as ladder
 from simulation import uniform_field
@@ -53,7 +54,7 @@ FEATURE_TIERS = {
 INTEGRATORS = {"explicit euler": 0, "symplectic euler": 5, "velocity verlet": 5}
 COLLISIONS = {"elastic": "elastic", "stick": "stick", "contact": "contact"}
 PROPERTY_DIMENSION = {"mass": "kg", "x": "m", "v": "m/s", "a": "m/s^2", "radius": "m", "angle": "rad",
-                      "omega": "rad/s", "charge": "C", "gm": "m^3/s^2"}
+                      "omega": "rad/s", "rate": "rad/s", "charge": "C", "gm": "m^3/s^2"}
 NOT_BUILT_PROPERTIES = ("lifetime", "colour")
 AXES = {"x": 0, "y": 1, "z": 2}
 
@@ -125,6 +126,10 @@ class _Checker:
                 values = [prop.value for prop in stmt.props if isinstance(prop.value, S.Vector)]
             elif isinstance(stmt, S.Force):
                 values = [stmt.value]
+            elif isinstance(stmt, S.Accelerate):
+                values = [stmt.value]
+            elif isinstance(stmt, S.Path):
+                values = [prop.value for prop in stmt.props]
             elif isinstance(stmt, S.Let):
                 values = [stmt.value]
             for value in values:
@@ -169,6 +174,8 @@ class _Checker:
             return found
         if isinstance(stmt, S.Force):
             return [("force", stmt)]
+        if isinstance(stmt, S.Path):
+            return [("vector", stmt)]  # a path is a curve of two or three axes (A1.25)
         return []
 
     def check_tiers(self):
@@ -285,6 +292,12 @@ class _Lowering:
             self.body(stmt)
         elif isinstance(stmt, S.Force):
             self.force(stmt)
+        elif isinstance(stmt, S.Path):
+            self.lower_path(stmt)
+        elif isinstance(stmt, S.Accelerate):
+            self.accelerate(stmt)
+        elif isinstance(stmt, S.ClockRegister):
+            self.scene.set_clock_register(self.value(stmt.tick), stmt.places)  # A0.44, A0.46
         elif isinstance(stmt, S.Watch):
             self.watch(stmt)
         elif isinstance(stmt, S.Stop):
@@ -377,6 +390,10 @@ class _Lowering:
                 self.check_dimension(stmt.name, prop, name)
         x = self.vector_or_default(stmt.name, props, "x", METRE, "zero position")
         v = self.vector_or_default(stmt.name, props, "v", METRE_PER_SECOND, "zero velocity")
+        if "rate" in props:  # A0.45, A0.47: a body whose velocity is its rate times its place, on a line
+            self.check_dimension(stmt.name, props["rate"], "rate")
+            self.bodies[stmt.name] = self.scene.add_rate_object(stmt.name, x=x, rate=self.value(props["rate"].value))
+            return
         mass = self.value(props["mass"].value) if "mass" in props else None
         gm = self.value(props["gm"].value) if "gm" in props else None
         if gm is not None and mass is not None:  # A5.43: a mass or a G M, one of the two
@@ -473,6 +490,39 @@ class _Lowering:
             self.scene.schedule_force(obj.id, start, stmt.name, value)
         if end is not None:
             self.scene.schedule_force(obj.id, end, stmt.name, None)
+
+    def accelerate(self, stmt):
+        obj = self.bodies.get(stmt.body)
+        if obj is None:
+            raise _line_error(self.path, stmt, f"{stmt.body} is not a body.", "Name a body given above.")
+        end = self.value(stmt.end) if stmt.end is not None else None
+        self.scene.schedule_acceleration(obj.id, self.value(stmt.start), self.value(stmt.value), until=end)
+
+    # path kind -> (the Path's builder, its lines in the builder's order, the optional ones)
+    PATHS = {
+        "circle": (curvilinear.circle, ("centre", "radius", "phase", "rate", "rate_change"), ("rate_change",)),
+        "constant_acceleration": (curvilinear.constant_acceleration, ("x", "v", "a"), ()),
+        "cycloid": (curvilinear.cycloid, ("start", "radius", "rate"), ()),
+        "sine": (curvilinear.sine, ("start", "speed", "amplitude", "wavenumber"), ()),
+        "helix": (helix_module.helix, ("radius", "rate", "climb"), ()),
+        "polygon": (polygon_module.polygon_path, ("centre", "radius", "period", "kicks"), ()),
+    }
+
+    def lower_path(self, stmt):
+        props = {prop.name: prop for prop in stmt.props}
+        if "kind" not in props:
+            raise _line_error(self.path, stmt, f"path {stmt.name} has no kind.",
+                              "Write kind circle, or another kind: " + ", ".join(self.PATHS))
+        build, names, optional = self.PATHS[props["kind"].value.name]
+        missing = [name for name in names if name not in props and name not in optional]
+        if missing:
+            raise _line_error(self.path, stmt, f"path {stmt.name} needs {', '.join(missing)}.",
+                              f"A {props['kind'].value.name} path has the lines {', '.join(names)}.")
+        values = [self.value(props[name].value) if name in props else None for name in names]
+        if "kicks" in names:  # a count of kicks: a whole number
+            values[-1] = int(round(values[-1].value))
+        pole = self.value(props["pole"].value) if "pole" in props else None
+        self.scene.add_path(stmt.name, build(*values), pole=pole)
 
     def watch(self, stmt):
         if stmt.op == "meets":
