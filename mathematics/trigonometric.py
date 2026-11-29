@@ -6,7 +6,7 @@ functions asin, acos, atan and atan2 are enclosed through the sines: a function 
 an interval has its inverse at y between two angles whose proven values bracket y (A11.67).
 Bessel's J0 and J1 are summed from their series, each remainder bounded.
 
-Derivation: docs/tier_notes/tier11d.md, "Angles from sines".
+Derivation: docs/notes/tier_notes/tier11d.md, "Angles from sines".
 """
 
 TIER = (11, "d")  # the tier that introduced this module

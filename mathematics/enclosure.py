@@ -5,7 +5,7 @@ The deviations gather in a parallelepiped C [-w, w] whose columns turn with the 
 (Lohner's QR method). After a block of steps its columns are frozen, and every later
 step carries them exactly.
 
-Derivation: docs/tier_notes/tier5.md, "The World's error, derived".
+Derivation: docs/notes/tier_notes/tier5.md, "The World's error, derived".
 
 Every bound is a float sum made safe by a margin (gamma, UP), so that the box still holds
 what the rounding of its own arithmetic could have moved.

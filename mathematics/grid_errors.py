@@ -9,9 +9,9 @@ worst, but a proven bound on the solve's forward error also carries the conditio
 count leaves out (dt E_max / 2 hbar is 0.4 and 0.8 on the packet's grids, 25 and 51 on the box's).
 The measured drifts lie below the estimate on every grid run (A14a.2). The truncation error of Crank-Nicolson is O(dt^2 + dx^2)
 (second order in each); Richardson's estimate uses the runs at the step and the spacing, and
-on the finer grid its error is an estimate from the two runs (decision 8 of docs/plans/decisions.md).
+on the finer grid its error is an estimate from the two runs (decision 8 of docs/project/plans/decisions.md).
 
-Derivation: docs/tier_notes/tier14a.md, "The method and its error".
+Derivation: docs/notes/tier_notes/tier14a.md, "The method and its error".
 """
 
 TIER = (14, "a")  # the tier that introduced this module

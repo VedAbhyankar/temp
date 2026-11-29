@@ -1645,7 +1645,7 @@ True</span>
 
 <section id="found">
   <h2><span class="sec">§13</span>What the guide found</h2>
-  <p>The differential test that holds this guide's port to the engine (§14) runs thousands of cases through both. Two of the things it turned up were defects in the engine, and both are fixed, in a logged re-opening of the closed Tier 0: <code>docs/tier_notes/tier0.md</code>, "Re-openings", item 1. The probes below run as the page is built, and each prints whether the range holds the exact answer.</p>
+  <p>The differential test that holds this guide's port to the engine (§14) runs thousands of cases through both. Two of the things it turned up were defects in the engine, and both are fixed, in a logged re-opening of the closed Tier 0: <code>docs/notes/tier_notes/tier0.md</code>, "Re-openings", item 1. The probes below run as the page is built, and each prints whether the range holds the exact answer.</p>
 
   <h3>Results below the normal range</h3>
   <p>Half an ulp of a subnormal result is 2<sup>−1075</sup>, which lies exactly halfway between 0 and 2<sup>−1074</sup>. Ties go to even, so <code>0.5 * math.ulp(x)</code> rounded to zero, and a quotient, a product outside Dekker's range, or a decimal that binary64 holds only as a subnormal number could end with radius 0 although it had been rounded; <code>_up</code> then kept zero at zero, and the range missed the exact value. Every half-ulp bound now goes through <code>_half_ulp</code> (§4), never less than 2<sup>−1074</sup>, and <a class="aid" href="#assumption-T0.4">T0.4</a> says so. Sums needed no change: a sum or a difference that lands below 2<sup>−1022</sup> is exact.</p>
@@ -1701,10 +1701,10 @@ True</span>
     <li>IEEE 754-2019, <cite>Standard for Floating-Point Arithmetic</cite>: binary64, rounding to nearest, ties to even.</li>
     <li>MIT 18.03 <cite>Differential Equations</cite>, Spring 2010, Arthur Mattuck, Lecture 2, "Euler's Numerical Method for y′ = f(x, y)": the first-order error of forward Euler.</li>
     <li>MIT 8.01 <cite>Physics I: Classical Mechanics</cite>, Fall 1999, Walter Lewin, Lecture 1, "Units, Dimensions, and Scaling Arguments", and Lecture 3, "Vectors".</li>
-    <li>The tier notes, <code>docs/tier_notes/tier0.md</code>, where the derivations are in prose with the rest of the tier.</li>
+    <li>The tier notes, <code>docs/notes/tier_notes/tier0.md</code>, where the derivations are in prose with the rest of the tier.</li>
   </ul>
   <footer class="colophon">
-    <p class="note">This page is <code>docs/guide/correctness.html</code>, built by <code>python tools/build_guide.py</code> from <code>docs/guide/template.html</code>, the engine's sources and the engine itself. <code>tests/test_guide.py</code> fails when the page on disk differs from a fresh build, when a piece of code on it is not its file's own text at the lines it names, or when the port in <code>docs/guide/quantity.js</code> gives any answer other than the engine's, bit for bit, on thousands of seeded cases run under Deno.</p>
+    <p class="note">This page is <code>docs/lab/guide/correctness.html</code>, built by <code>python tools/build_guide.py</code> from <code>docs/lab/guide/template.html</code>, the engine's sources and the engine itself. <code>tests/test_guide.py</code> fails when the page on disk differs from a fresh build, when a piece of code on it is not its file's own text at the lines it names, or when the port in <code>docs/lab/guide/quantity.js</code> gives any answer other than the engine's, bit for bit, on thousands of seeded cases run under Deno.</p>
   </footer>
 </section>
 </main>

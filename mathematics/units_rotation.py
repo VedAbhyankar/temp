@@ -8,7 +8,7 @@
 
 The units algebra cannot tell a torque from a joule.
 
-Derivation: docs/tier_notes/tier6.md, "Units".
+Derivation: docs/notes/tier_notes/tier6.md, "Units".
 """
 
 TIER = (6, "")  # the tier that introduced this module

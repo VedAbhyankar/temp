@@ -6,7 +6,7 @@ slope over the argument's range. Large arguments are first reduced so that the s
 converges fast: exp by whole multiples of ln 2, log by powers of two.
 
 Tier 9's exp and log were not on main when Tier 13b was built; this module sums its own.
-Derivation: docs/tier_notes/tier13b.md, "Functions with proven ranges".
+Derivation: docs/notes/tier_notes/tier13b.md, "Functions with proven ranges".
 """
 
 TIER = (13, "b")  # the tier that introduced this module

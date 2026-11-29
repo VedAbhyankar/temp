@@ -8,7 +8,7 @@
 - the speed of light c, exact by the SI's definition of the metre (SI Brochure, 9th edition,
   2019, section 2.3.1): the bound no speed of sound passes in our universe (A9.26)
 
-Derivation: docs/tier_notes/tier9.md, "Units".
+Derivation: docs/notes/tier_notes/tier9.md, "Units".
 """
 
 TIER = (9, "")  # the tier that introduced this module

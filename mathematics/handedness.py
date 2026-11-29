@@ -10,7 +10,7 @@ unit normal n. A reflection has determinant -1, so it turns a right-handed frame
 left-handed one, and it reverses every cross product it carries along: the mirror image of
 a helix is left-handed where the helix is right-handed.
 
-Derivation: docs/tier_notes/tier1.md, "Handedness" (re-opening 12).
+Derivation: docs/notes/tier_notes/tier1.md, "Handedness" (re-opening 12).
 """
 
 TIER = (1, "")  # the tier that introduced this module

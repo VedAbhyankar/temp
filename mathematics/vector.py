@@ -5,7 +5,7 @@ never combine (A1.2). Vectors add, subtract and scale axis by axis (A1.1). Two o
 multiply by dot() and cross() (A1.6). A Vector never changes, and agrees()
 compares two of them axis by axis (A1.11).
 
-Derivation: docs/tier_notes/tier1.md, "Vectors", and its re-openings 1, 2, 4 and 5.
+Derivation: docs/notes/tier_notes/tier1.md, "Vectors", and its re-openings 1, 2, 4 and 5.
 """
 
 TIER = (1, "")  # the tier that introduced this module
@@ -28,7 +28,7 @@ def _square(c):
 
     For x in [l, u], t -> t^2 falls on t <= 0 and rises on t >= 0, so x^2 lies in [l^2, u^2]
     when l >= 0, in [u^2, l^2] when u <= 0, and in [0, max(l^2, u^2)] when l < 0 < u
-    (docs/rigor/tier1_vectors_audit.md, section 4.5). Each end is an exact float, and its
+    (docs/notes/rigor/tier1_vectors_audit.md, section 4.5). Each end is an exact float, and its
     square is a quantity's outward-rounded product of two exact quantities, so the product's
     lower end is at most the exact square and its upper end at least it. The ends are read
     as stored (Tier 0, F12b): a range lopsided about its nominal value keeps its own ends.

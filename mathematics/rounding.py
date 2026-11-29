@@ -1,7 +1,7 @@
 """Floats rounded upward, for the declared error's bounds.
 
 A bound worked in plain floats must stay at or above the exact value it stands for.
-Each helper rounds up after every operation. Derivation: docs/tier_notes/tier7.md,
+Each helper rounds up after every operation. Derivation: docs/notes/tier_notes/tier7.md,
 "The ranges a contact carries".
 """
 

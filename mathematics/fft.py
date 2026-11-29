@@ -7,7 +7,7 @@ Every operation is a named function of complex_disc: multiply for the twiddle pr
 subtract for the butterflies, and expi for the twiddle factors, so each enclosure below is that of
 complex_disc, proved there.
 
-Derivation: docs/tier_notes/tier14a.md, "The Fourier transform (M3)".
+Derivation: docs/notes/tier_notes/tier14a.md, "The Fourier transform (M3)".
 """
 
 TIER = (14, "a")  # the tier that introduced this module

@@ -9,7 +9,7 @@ Tier 5's scene flags which. A metric measures space within one frame, at one mom
 that frame (A1.3); the interval between two events, the same in every frame, is Tier 13b's
 Minkowski product, whose square may be negative or zero and so is no norm.
 
-Derivation: docs/tier_notes/tier1.md, re-opening 3, and docs/tier_notes/tier5.md.
+Derivation: docs/notes/tier_notes/tier1.md, re-opening 3, and docs/notes/tier_notes/tier5.md.
 """
 
 TIER = (1, "")  # the tier that introduced this module

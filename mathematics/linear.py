@@ -5,7 +5,7 @@ M = L D L^T, L unit lower triangular and D diagonal. Each pivot D_k is a range i
 proven arithmetic, and a pivot whose range reaches zero refuses the state (A10.3):
 there the coordinates fail, as a spherical pendulum's azimuth does at its pole.
 
-Derivation: docs/tier_notes/tier10.md, "The mass matrix and its pivots".
+Derivation: docs/notes/tier_notes/tier10.md, "The mass matrix and its pivots".
 """
 
 TIER = (10, "")  # the tier that introduced this module

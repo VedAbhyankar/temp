@@ -15,7 +15,7 @@ Notation: c1, c2 the centres, r1, r2 the radii, |c| the modulus of a centre, z =
 w = (c2, r2). Every operation returns a disc whose set contains the exact result for every exact
 x in z and y in w.
 
-Derivation: docs/tier_notes/tier14a.md, "Complex discs".
+Derivation: docs/notes/tier_notes/tier14a.md, "Complex discs".
 """
 
 TIER = (14, "a")  # the tier that introduced this module
