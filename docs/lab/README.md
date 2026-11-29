@@ -14,3 +14,4 @@ Ideas the lab rests on:
 - A walkthrough follows its presets: each stage is a run the sandbox can show.
 - Every figure carries its source and its uncertainty.
 - Built pages are output. Edit the source and rebuild; a built page is not edited by hand.
+- `tierN.html`, `figures.html`: built by `tools/build_lab.py` and `tools/figlib/demo.py`.
