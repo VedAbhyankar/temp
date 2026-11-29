@@ -44,5 +44,5 @@ sources, built it, and ran every gate after every preset. The work is split inst
    stages; the program; the bend's assumption id and the check that changes, for an alternate universe.
 2. Build sprints (the cheapest rung that meets the spec, several in parallel on disjoint presets) each build four to
    six specs, with one batch of gates at the end of the sprint: `compare_runs` once, the tier's tests once.
-3. Each builder keeps its scratch files in its own worktree (`logs/` there), never in a shared directory.
+3. Each builder keeps its scratch files in its own worktree (`logs/` there), where no other builder writes.
 
