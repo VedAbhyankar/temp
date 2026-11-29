@@ -80,6 +80,7 @@ def _worker(key, frames, speed, raw, profile_out, budget):
     dt = readings.figure(scene.step_size)["value"]
     window.speed, window._debt = speed, 0.0
     window._played_from = (time.monotonic(), 0.0)
+    window._timer.start()  # the frames are played: the slow panels are read as in play (5 a second)
     refreshed = [0.0]
     refresh_real = window.refresh
 
