@@ -691,3 +691,7 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      mathematics, every object and operation the theory uses with its module, proof and the stop that needs it, is a
      foundation of M0, and each stop's mathematics step builds what its theory uses (groups at the stops of rotation,
      analytical mechanics, special relativity, spin and the gauge fields, as `mathematics_advanced.md` plans).
+
+148. The owner, 2026-11-29: the papers of the list of experiments are read in full by the project itself; the owner
+     is told only of those that cannot be reached. Written into `docs/project/depth.md`: each reading is kept in
+     `docs/lab/experiments/<KEY>.md`, done in stop order, first the experiments of Stops 1 to 3.

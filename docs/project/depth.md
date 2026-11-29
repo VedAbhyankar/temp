@@ -28,7 +28,9 @@ that can build it.
 
 - The apparatus as built, drawn and simulated: the parts the experimenter used, at the sizes recorded.
 - The numbers as recorded, from the primary paper read in full in the original or an accurate reproduction (owner
-  note 144); a paper that cannot be reached is listed for the owner in `docs/project/sources/TO_READ.md`.
+  notes 144 and 148), its reading kept in `docs/lab/experiments/<KEY>.md` (what it measured, the apparatus, the key
+  numbers with their pages and tables, the uncertainty as the author states it); only a paper that cannot be reached
+  is listed for the owner, with the reason, in `docs/project/sources/TO_READ.md`.
 - The reduction the experimenter made, shown in its own form and then in the modern one.
 - The run set beside the record in standard uncertainties, under a stated model of how each σ is formed; a correction fitted to the same data
   counts as no test (the Chapter 1 review).
