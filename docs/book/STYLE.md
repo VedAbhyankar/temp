@@ -122,8 +122,11 @@ A chapter opens with an experiment, a measurement, a problem or a failure the re
 wants the answer; then the necessary background, no more; then the body in numbered sections with titles that say
 what each section does; then a short conclusion; then the problems and the further reading. Chapters differ in the
 weight and the order of their parts as their material asks: one is built around a single experiment, another around
-a derivation, another around a numerical method and its failure. A chapter treats a subject in historical order where
-the history carries the argument, and in logical order where the logic does, and says which it is doing.
+a derivation, another around a numerical method and its failure. Physics is taught as it was developed (owner note
+144): each idea arrives as the answer its discoverers gave to the question in front of them, with the experiment, the
+paper and the reasoning of the time, and the book's conceptual divisions (the parts, the chapters, the interludes of
+mathematics) are kept as the frame the history moves through. Where the historical order and the logical order part,
+the logical order sets the sections and the history is told inside them; the chapter says which it is doing.
 
 Interludes between parts take up mathematics or numerical methods at length, with their proofs.
 
@@ -163,6 +166,14 @@ The notes-and-bibliography system of *The Chicago Manual of Style*, with shorten
 made by the build from the citation key (`[@key, locus]`); the bibliography at the end gives every work in full.
 Primary sources are cited by their own divisions (the Principia by book, proposition and scholium; a paper by volume
 and page; a table by its number), and studies by page.
+
+The book and the presets rest on the primary papers (owner note 144): the paper itself, in its original or in a
+translation or reproduction known to be accurate (a scholarly edition, a collected-papers volume, a standard
+translation), read in full. Einstein's papers of 1905 in Annalen der Physik and their standard translations, Planck's
+of 1900 and 1901, de Broglie's thesis of 1924, and the rest are cited from what was read in them; a
+textbook's retelling is a secondary source and cited as one. A source that cannot be reached is marked "to read" in the chapter's dossier and in
+`docs/project/sources/TO_READ.md` with where a copy might be had, and the owner is told, so the owner can supply
+it (`docs/project/sources/library/`, kept out of git, item 129).
 
 Discursive footnotes are kept for what a careful reader needs and the main text does not: a variant reading of an
 experiment, a point where historians differ, a technical aside. A note that grows past a short paragraph belongs in

@@ -335,3 +335,11 @@ its result, the paper being unread. The "tenth of a pulse-beat" moved from 2.10 
 Partly met: H2 (the reversible pendulum told by its principle; Kater's apparatus not drawn), F3 (the new figures
 checked at the column's width only), the two ways of measuring g (the modern falling-corner-cube gravimeter is left
 out for want of a source read).
+
+## 15. The owner's note of 2026-11-29 (owner note 144)
+
+| Id | What it asks | State |
+| --- | --- | --- |
+| N6 | The book and the presets rely on the primary papers, read in the original or an accurate reproduction (Einstein's, Planck's, de Broglie's and the rest); the owner is told of any that cannot be reached. | partly: Chapters 1 and 2 cite Newton's Principia, Galileo's folio and Kater's paper as read; Galileo 1914 and Drake 1990 could not be reached by the Chapter 2 review |
+| N7 | Physics taught in its historical development, kept inside the logical, conceptual divisions of the book's presentation. | STYLE.md, "the structure of a chapter"; to be judged chapter by chapter |
+

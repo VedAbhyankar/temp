@@ -654,3 +654,11 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      stop builds the experiments that belong to its tiers as historical presets with their apparatus, recorded
      numbers, sources and σ, told in the explainer, the lab page and the book. The march itself is written into
      `roadmap.md` ("How the work proceeds"), replacing the six lanes.
+
+144. The owner, 2026-11-29: the book, and the presets above all, rely on the actual papers, the primary references or
+     reproductions known to be accurate (Einstein's, Planck's, de Broglie's and the rest), and the owner is to be
+     told of any that cannot be reached; physics is taught in its historical development while keeping the logical,
+     conceptual divisions of the book's presentation. The coordinator's rulings (item 94): both written into
+     `docs/book/STYLE.md` and the ledger (N6, N7); the master list of experiments, a foundation of the march, records
+     for each experiment its primary paper and whether it was read, is reachable online, or is behind a paywall, and
+     the paywalled ones are listed for the owner, who may place copies in `docs/project/sources/library/`.
