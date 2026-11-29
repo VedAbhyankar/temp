@@ -74,7 +74,7 @@ RESTARTS = ("v", "collision", "contact")  # A4.11, A7.15: velocities set in an i
 def _readings_now(scene):
     """Every body's reading at this state, the system's accelerations read once for all of them
     (a body that raises keeps its error, raised again where that body is read)."""
-    shared, found = {}, {}
+    shared, found = {"fixed": True}, {}  # "fixed": no step runs between the readings
     for obj in scene.objects():
         try:
             found[obj.id] = scene.reading(obj.id, shared)

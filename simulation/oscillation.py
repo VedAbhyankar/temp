@@ -386,9 +386,11 @@ class Oscillation:
     def acceleration(self, scene, obj, shared=None):
         """A held body's acceleration now, from every force on it.
 
-        `shared`: a recording loop's dict, which holds the state fixed: the held bodies and
-        their accelerations are read once for the loop and each body reads its own entry."""
-        if shared is not None:
+        `shared`: the dict of the readings of one state (readings._readings_now, marked "fixed"):
+        the held bodies and their accelerations are read once and each body reads its own entry.
+        A recording loop's dict, which the step changes the state under, is not marked."""
+        fixed = shared is not None and shared.get("fixed", False)
+        if fixed:
             kept = shared.get("oscillation")
             if kept is not None:
                 found, index = kept
@@ -400,7 +402,7 @@ class Oscillation:
                 [o.particle.x for o in bodies], [o.particle.v for o in bodies], scene.time
             )
             self.known = (key, found)
-        if shared is not None:
+        if fixed:
             shared["oscillation"] = (self.known[1], {id(o): i for i, o in enumerate(bodies)})
         return self.known[1][bodies.index(obj)]
 

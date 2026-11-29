@@ -63,10 +63,6 @@ def _nonnegative(q):
     return Quantity.from_ends(max(q.value, 0.0), 0.0, q.upper, q.dimension)
 
 
-_LENGTHS = {}  # (dimension, ((value, lower, upper) per component)) -> the length worked from them
-_LENGTHS_KEPT = 8192
-
-
 class Vector:
     """One quantity per axis, every one of one dimension (A1.4).
 
@@ -233,16 +229,7 @@ class Vector:
             return self._length
         except AttributeError:
             pass
-        # the length is a function of the components' values and ends and the dimension alone, so a
-        # vector of the same numbers as an earlier one (a body at rest, a constant force, the next
-        # frame's unchanged reading) has the length already worked: the same Quantity, with its range as worked
-        key = (self.components[0].dimension, tuple((c.value, c.lower, c.upper) for c in self.components))
-        length = _LENGTHS.get(key)
-        if length is None:
-            length = self._work_magnitude()
-            if len(_LENGTHS) >= _LENGTHS_KEPT:
-                _LENGTHS.clear()
-            _LENGTHS[key] = length
+        length = self._work_magnitude()
         object.__setattr__(self, "_length", length)
         return length
 
