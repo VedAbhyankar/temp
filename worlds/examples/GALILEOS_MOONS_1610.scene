@@ -4,6 +4,7 @@ tier 5
 step 3600.0 s
 integrator velocity verlet
 gravitation on
+
 body Jupiter
   gm 1.266865319e+17 m^3/s^2
   radius 71492000.0 m

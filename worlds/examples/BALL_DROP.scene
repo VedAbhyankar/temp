@@ -3,6 +3,7 @@ axes 2
 tier 0
 step 0.001 s
 planet earth
+
 body Ball
   mass 1.0 kg
   x (0.0, 20.0) m

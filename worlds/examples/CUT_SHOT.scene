@@ -3,6 +3,7 @@ axes 2
 tier 4
 step 1e-05 s
 collisions elastic
+
 body "Cue ball"
   mass 0.17 kg
   radius 0.0285 m

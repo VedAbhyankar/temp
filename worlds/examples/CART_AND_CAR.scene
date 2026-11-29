@@ -2,6 +2,7 @@ scene "One push, a cart and a car"
 axes 2
 tier 2
 step 0.0005 s
+
 body Cart
   mass 20.0 kg
   x (0.0, 0.0) m

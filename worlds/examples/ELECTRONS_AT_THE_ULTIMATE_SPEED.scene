@@ -3,6 +3,7 @@ axes 2
 tier 13b
 step 1e-10 s
 relativity on
+
 body "0.5 MeV"
   mass 9.1093837139e-31 kg +- 8.400003069733417e-40 kg
   x (0.0, 0.0) m

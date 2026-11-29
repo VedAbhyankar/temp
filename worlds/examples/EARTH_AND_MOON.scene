@@ -4,6 +4,7 @@ tier 5
 step 3600.0 s
 integrator velocity verlet
 gravitation on
+
 body Earth
   mass 5.972e+24 kg
   radius 6371000.0 m
