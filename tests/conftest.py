@@ -246,7 +246,7 @@ def _sandbox_windows_made_by_a_test_are_released_after_it():
     made = [
         w
         for w in qt.QApplication.topLevelWidgets()
-        if isinstance(w, app_module.SandboxWindow) and id(w) not in before
+        if type(w) is app_module.SandboxWindow and id(w) not in before
     ]
     if not made:
         return
