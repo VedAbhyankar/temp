@@ -235,7 +235,7 @@ class Vector:
             pass
         # the length is a function of the components' values and ends and the dimension alone, so a
         # vector of the same numbers as an earlier one (a body at rest, a constant force, the next
-        # frame's unchanged reading) has the length already worked: the same Quantity, never rounded
+        # frame's unchanged reading) has the length already worked: the same Quantity, with its range as worked
         key = (self.components[0].dimension, tuple((c.value, c.lower, c.upper) for c in self.components))
         length = _LENGTHS.get(key)
         if length is None:
