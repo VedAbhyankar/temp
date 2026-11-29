@@ -13,7 +13,7 @@ pull at its centre, and Newton's equilibrium tide raised by it (A5.41, A5.42).
 - TIDES_WITH_THE_MOON_AT_HALF_THE_DISTANCE: our law, the Moon at 192200 km.
 
 Each build function calls the Scene's public methods and nothing else, written out in full
-so its explainer can show the very same code. Derivation: docs/tier_notes/tier5.md, "The tides".
+so its explainer can show the very same code. Derivation: docs/notes/tier_notes/tier5.md, "The tides".
 """
 
 from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
@@ -36,8 +36,8 @@ MOON_ECCENTRICITY = decimal("0.0549", DIMENSIONLESS)
 MOON_INCLINATION = decimal("5.145", DIMENSIONLESS)  # degrees, to the ecliptic
 EARTH_ECCENTRICITY = decimal("0.0167", DIMENSIONLESS)
 # The Sun's perturbation of the Moon's orbit, left out of M2's main line: its share of the
-# S2 over M2 ratio taken as 1 %, an estimate (docs/tier_notes/tier5.md; Cartwright and Edden
-# 1973 to read, docs/sources/TO_READ.md).
+# S2 over M2 ratio taken as 1 %, an estimate (docs/notes/tier_notes/tier5.md; Cartwright and Edden
+# 1973 to read, docs/project/sources/TO_READ.md).
 UNMODELLED_PERTURBATION = 0.01
 
 

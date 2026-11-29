@@ -14,7 +14,7 @@ average excitation energy of the state, which Bethe computed numerically for 2S 
 The prefactor. The OCR text layer of eq. (11) is only partly legible (the coefficient reads as 8, Z^4, n^3, Ry, and a
 denominator with 3 and pi); the form used here, 8 alpha^3 Z^4 Ry / (3 pi n^3), is checked against Bethe's printed
 136 megacycles for n = 2, which it reproduces (135.6 MHz, the tests hold it to 0.5%). The equation's typeset form is
-marked "to read" in docs/tier_notes/tier17b.md. Since alpha^5 m c^2 = 2 alpha^3 Ry, the same coefficient is
+marked "to read" in docs/notes/tier_notes/tier17b.md. Since alpha^5 m c^2 = 2 alpha^3 Ry, the same coefficient is
 (4 alpha / 3 pi) (Z alpha)^4 m c^2 / n^3, the leading term's usual form.
 
 Cutoff. Bethe takes K = m c^2 and says a relativistic calculation "to establish the limit K is in progress"; the paper

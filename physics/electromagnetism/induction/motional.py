@@ -13,7 +13,7 @@ machines here have closed forms:
 - the disc as a motor: its back EMF k omega, k = (1/2) B a^2, holds its spin at V / k;
 - the Hall effect: carriers pushed across a strip until q E balances q v x B.
 
-Derivation: docs/tier_notes/tier11b.md, "Machines".
+Derivation: docs/notes/tier_notes/tier11b.md, "Machines".
 """
 
 TIER = (11, "b")  # the tier that introduced this module

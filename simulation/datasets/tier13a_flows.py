@@ -4,7 +4,7 @@
 
 Of these sources only Reynolds 1883 is read (its Table I, p. 954, from the open scan; the figures are those of an OCR
 of that scan, to confirm against a page image). The others are marked "to read": their printed figures, least count and
-uncertainty enter the record only once the page is read from the printed source (docs/sources/TO_READ.md, section "Tier 13a"). A preset that compares its run with one of these records
+uncertainty enter the record only once the page is read from the printed source (docs/project/sources/TO_READ.md, section "Tier 13a"). A preset that compares its run with one of these records
 states the comparison in its explainer, and its comparison stays undecided until the figures are entered.
 """
 

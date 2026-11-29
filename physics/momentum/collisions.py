@@ -6,9 +6,9 @@ their centres (A4.5). An elastic collision keeps momentum and kinetic energy (A4
 Bodies that stick keep momentum and lose kinetic energy (A4.7).
 
 The reaction, the impulse the first body takes as a multiple of the one it gives, is 1 in
-our universe (A4.3); a universe may bend it (docs/UNIVERSES.md).
+our universe (A4.3); a universe may bend it (docs/notes/UNIVERSES.md).
 
-Derivation: docs/tier_notes/tier4.md, "When two bodies collide" and the two sections after.
+Derivation: docs/notes/tier_notes/tier4.md, "When two bodies collide" and the two sections after.
 """
 
 TIER = (4, "")  # the tier that introduced this module
@@ -100,7 +100,7 @@ def line_of_centres(x1, x2):
     the line enters only through |d0| - R; the bound's arithmetic is the quantities', each
     step rounded outward (A0.8). Where |d0| - R may be zero or less the centres may
     coincide, and n may be any unit vector: each component 0 ± 1, and the run goes on.
-    Derivation: docs/tier_notes/tier4.md, re-opening 4.
+    Derivation: docs/notes/tier_notes/tier4.md, re-opening 4.
     """
     _positions(x1, x2)
     return unit_along(x1 - x2)
@@ -108,7 +108,7 @@ def line_of_centres(x1, x2):
 
 def unit_along(d):
     """The unit vector along a separation d, its range holding every direction the separation's
-    ranges allow (A4.5, the derivation of line_of_centres; docs/tier_notes/tier4.md, re-opening 4)."""
+    ranges allow (A4.5, the derivation of line_of_centres; docs/notes/tier_notes/tier4.md, re-opening 4)."""
     centre = d.nominal()
     size = centre.magnitude()
     if size.lower <= 0.0:  # A4.5: the centres may coincide, and the line may point anywhere

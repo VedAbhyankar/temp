@@ -13,7 +13,7 @@ field's error is at most the sum over its spectrum of the waves' sizes times
 min(2, n dt (c |k| - omega)), with the spectrum's tail beyond the grid counted twice. With
 sources, walls, absorbing layers or matter the waves couple and no such bound is practical:
 the truncation is then estimated by refinement (refinement.py). Derivation:
-docs/tier_notes/tier11c.md, "What the dispersion relation proves".
+docs/notes/tier_notes/tier11c.md, "What the dispersion relation proves".
 """
 
 TIER = (11, "c")  # the tier that introduced this module

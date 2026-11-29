@@ -154,7 +154,7 @@ def test_an_acceleration_changed_between_steps_holds_the_exact_motion():
 
 # --- creative mode, sprint C3: which assumptions can be lifted (A0.49) -------------------------
 
-# docs/plans/creative_mode.md, section 2: the Tier 0 ids no mode lifts, each with what it protects
+# docs/project/plans/creative_mode.md, section 2: the Tier 0 ids no mode lifts, each with what it protects
 NEVER_LIFTED = (
     "A0.2", "A0.4", "A0.5", "A0.6", "A0.7", "A0.8", "A0.9", "A0.10", "A0.11", "A0.12", "A0.15",
     "A0.16", "A0.20", "A0.21", "A0.41", "A0.42", "A0.44", "A0.48", "A0.49",
@@ -198,7 +198,7 @@ def test_a0_2_names_both_steps_and_the_passages_table():
     [a2] = [a for a in ASSUMPTIONS if a.id == "A0.2"]
     assert any(name.endswith("Particle1D.step") for name in a2.enforced_by)
     assert any(name.endswith("RateParticle1D.step") for name in a2.enforced_by)
-    notes = (Path(__file__).resolve().parents[1] / "docs" / "tier_notes" / "tier0.md").read_text(
+    notes = (Path(__file__).resolve().parents[1] / "docs" / "notes" / "tier_notes" / "tier0.md").read_text(
         encoding="utf-8"
     )
     assert "#### Passages from the discrete to the continuous" in notes

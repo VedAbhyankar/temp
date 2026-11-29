@@ -1,5 +1,5 @@
 """The Scene's wave function: one particle on a uniform grid of Tier 14a's, stepped by Crank-Nicolson on the scene's
-clock and read in the sandbox's views (slice 14a.3 of docs/plans/phase_a_rest.md; A14a.13 to A14a.15).
+clock and read in the sandbox's views (slice 14a.3 of docs/project/plans/phase_a_rest.md; A14a.13 to A14a.15).
 
 A wave function is added by its grid, its mass and a named potential, and started as a Gaussian packet. Each scene step
 takes the Crank-Nicolson steps that are due on the scene's clock (A14a.13), each checked against the counted rounding
@@ -7,7 +7,7 @@ budget (A14a.2) and carrying its l2 radius (schrodinger.crank_nicolson_step_with
 from the stored amplitudes: the norm and the mean place with their proven ranges (observables, A14a.1), and the momentum
 view through the radix-2 FFT of Tier 14a (fft_float, A14a.14). Nothing here computes a wave's evolution itself.
 
-Derivation: docs/tier_notes/tier14a.md, "The wave in the Scene".
+Derivation: docs/notes/tier_notes/tier14a.md, "The wave in the Scene".
 """
 
 import math

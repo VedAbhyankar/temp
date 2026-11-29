@@ -8,5 +8,5 @@
 - declared.py: the ranges the result carries.
 - static.py: a body that never moves.
 
-Derivation: docs/tier_notes/tier7.md.
+Derivation: docs/notes/tier_notes/tier7.md.
 """

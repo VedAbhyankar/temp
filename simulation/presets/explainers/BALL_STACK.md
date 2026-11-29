@@ -91,4 +91,4 @@ scene.stop_at_time(decimal("0.04", SECOND))
 
 ### Sources
 
-R. Cross, "Vertical bounce of two vertically aligned balls", Am. J. Phys. 75, 1009–1016 (2007), the measured stacks, unread here (docs/sources/TO_READ.md); W. G. Harter, "Velocity amplification in collision experiments involving superballs", Am. J. Phys. 39, 656 (1971); MIT 8.01 Fall 1999 (Lewin), Lecture 16; IERS Conventions (2010), table 1.1, for GM.
+R. Cross, "Vertical bounce of two vertically aligned balls", Am. J. Phys. 75, 1009–1016 (2007), the measured stacks, unread here (docs/project/sources/TO_READ.md); W. G. Harter, "Velocity amplification in collision experiments involving superballs", Am. J. Phys. 39, 656 (1971); MIT 8.01 Fall 1999 (Lewin), Lecture 16; IERS Conventions (2010), table 1.1, for GM.

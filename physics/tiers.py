@@ -1,4 +1,4 @@
-"""The tiers by name, in one order, 0 to 19 with the sub-tiers (docs/plans/architecture.md, section 4; Phase R stage 1).
+"""The tiers by name, in one order, 0 to 19 with the sub-tiers (docs/project/plans/architecture.md, section 4; Phase R stage 1).
 
 A tier is named by its number, or by its number and a letter for a sub-tier: 11a, 13b. A
 preset's or a lesson's tier may be written either way, 7 or "7", "11a"; tier_key reads both.

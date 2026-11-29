@@ -592,9 +592,9 @@ def test_the_lessons_open_a_tier_1_preset_in_its_view_and_offer_no_new_scene(
 ):
     import viz.lessons
 
-    notes = tmp_path / "docs" / "tier_notes"
+    notes = tmp_path / "docs" / "notes" / "tier_notes"
     notes.mkdir(parents=True)
-    shutil.copy(ROOT / "docs" / "tier_notes" / "tier0.md", notes / "tier0.md")
+    shutil.copy(ROOT / "docs" / "notes" / "tier_notes" / "tier0.md", notes / "tier0.md")
     links = "\n".join(f"- [{p.name}](preset:{p.key})" for p in tier1_presets)
     (notes / "tier1.md").write_text(f"# Tier 1: vector kinematics\n\n{links}\n", encoding="utf-8")
     monkeypatch.setattr(viz.lessons, "ROOT", tmp_path)

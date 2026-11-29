@@ -6,7 +6,7 @@ The magnet sits z from the ring's plane, its moment p along the axis. The EMF is
 and the ring feels -F (A11.31). The magnet is carried at a set speed, or moves free under F
 and a steady pull, by velocity Verlet; the ring takes its exact step between (A11.24).
 
-Derivation: docs/tier_notes/tier11b.md, "Lenz, or why the magnet is pushed back".
+Derivation: docs/notes/tier_notes/tier11b.md, "Lenz, or why the magnet is pushed back".
 """
 
 TIER = (11, "b")  # the tier that introduced this module

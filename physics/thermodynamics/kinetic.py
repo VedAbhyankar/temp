@@ -3,7 +3,7 @@
 Each is a closed form with its own model error, an estimate (A12.19). Plain numbers in
 SI units.
 
-Derivation: docs/tier_notes/tier12.md, "Where proof ends".
+Derivation: docs/notes/tier_notes/tier12.md, "Where proof ends".
 """
 
 TIER = (12, "")  # the tier that introduced this module
@@ -65,7 +65,7 @@ def epstein_drag(axes, density, reach, mass, temperature, boltzmann):
 
         ζ = 2 √(2π) n a √(m k T) in a plane,  ζ = (4π/3) n m ⟨v⟩ a² in space (Epstein 1924),
 
-    the plane's derived in docs/tier_notes/tier12.md, "Einstein's relation in the gas"."""
+    the plane's derived in docs/notes/tier_notes/tier12.md, "Einstein's relation in the gas"."""
     if axes not in (2, 3):  # A12.104: a gas in a plane or in space
         raise ValueError(f"a gas in two or three axes, not {axes}")
     if min(density, reach, mass, temperature) <= 0.0:  # A12.104: a hot gas of bodies

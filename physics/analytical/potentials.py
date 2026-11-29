@@ -7,7 +7,7 @@ on the Earth, 14 nJ for a kilogram: more than a pendulum's energy is checked to.
     r - R = (|x|^2 + 2 R y) / (r + R),
 the same number loses nothing to cancellation.
 
-Derivation: docs/tier_notes/tier10.md, "The planet's pull in a Lagrangian".
+Derivation: docs/notes/tier_notes/tier10.md, "The planet's pull in a Lagrangian".
 """
 
 TIER = (10, "")  # the tier that introduced this module

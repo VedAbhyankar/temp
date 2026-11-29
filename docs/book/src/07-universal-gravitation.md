@@ -142,7 +142,7 @@ so a measured G M for the lead ball, divided by its weighed mass, gives G, and G
 
 Cavendish{{index:Cavendish, Henry}} tabulated 29 determinations[@cavendish1798, 520] and gave 5.48 times the density of water as the mean of the six made with his first wire, and again as the mean of the 23 made with a stiffer one.[@cavendish1798, 521] The third determination, 4.88, entered his first mean as if it were 5.88, as Stigler{{index:Stigler, Stephen M.}} records in reproducing the table: the six values average 5.312 as printed and 5.478 with 5.88. The mean of all 29 values as printed is 5.448.[@stigler1977robust][^baily] Cavendish changed the wire after the sixth determination for a stiffer one. The 29 values scatter with a standard deviation of 0.221, so their mean has a standard uncertainty of 0.221 / √29 = 0.041, a figure Cavendish did not state; it is the standard deviation of repeated readings, the second basis `docs/guides/data.md` admits for a σ the source omits.
 
-[^baily]: Stigler's{{index:Stigler, Stephen M.}} paper uses the 29 values to test robust estimators on historical data. The values here are those of the HistData package, which cites it, checked against Cavendish's{{index:Cavendish, Henry}} printed table on page 520; Stigler's paper itself is listed in `docs/sources/TO_READ.md`.
+[^baily]: Stigler's{{index:Stigler, Stephen M.}} paper uses the 29 values to test robust estimators on historical data. The values here are those of the HistData package, which cites it, checked against Cavendish's{{index:Cavendish, Henry}} printed table on page 520; Stigler's paper itself is listed in `docs/project/sources/TO_READ.md`.
 
 The same density follows from today's constants. The Earth's G M, divided by G and by the volume of a sphere of its mean radius, 6371.0088 km, gives the engine's
 
@@ -255,4 +255,4 @@ With `gravity.potential_rise`, `gravity.surface_gravity` and `gravity.surface_tr
 - Henry Cavendish, "Experiments to Determine the Density of the Earth", *Philosophical Transactions* 88 (1798), and Stephen Stigler, "Do Robust Estimators Work with Real Data?" (1977): the 29 determinations and what statistics makes of them.
 - MIT 8.01, *Physics I: Classical Mechanics*, Fall 1999, Walter Lewin, Lecture 11, which ends with "Newton's Law of Universal Gravitation", and Lecture 22, "Kepler's Laws - Elliptical Orbits - Satellites - Change of Orbits".
 - Herbert Goldstein, Charles Poole and John Safko, *Classical Mechanics*, 3rd ed. (2002), Chapter 3: the central-force problem, the Kepler orbit and the Laplace–Runge–Lenz vector.
-- The engine's reference: Tier 5's notes, `docs/tier_notes/tier5.md`, "Kepler's laws, from Newton's" and "Where the uniform field comes from".
+- The engine's reference: Tier 5's notes, `docs/notes/tier_notes/tier5.md`, "Kepler's laws, from Newton's" and "Where the uniform field comes from".

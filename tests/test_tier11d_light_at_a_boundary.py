@@ -1,6 +1,6 @@
 """Tier 11d: light at a flat boundary, in complex arithmetic with ranges.
 
-The numbers are the plan's (docs/plans/tier11d.md): N-BK7 at n_d = 1.51680 reflects 4.2165%
+The numbers are the plan's (docs/project/plans/archive/tier11d.md): N-BK7 at n_d = 1.51680 reflects 4.2165%
 at normal incidence, its Brewster angle is 56.60°, its critical angle 41.25°, and s-light at
 45° crosses an air gap of 100, 200 and 500 nm in shares 63.1%, 26.1% and 1.70% at 500 nm.
 """

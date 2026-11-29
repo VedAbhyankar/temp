@@ -1,6 +1,6 @@
 """Tier 13b's measured data: every figure keeps its source, the page or table it was read
 from, and its kind of uncertainty; a figure no source could give stays out
-(docs/sources/TO_READ.md)."""
+(docs/project/sources/TO_READ.md)."""
 
 from mathematics.quantity import DIMENSIONLESS, decimal
 from simulation import data

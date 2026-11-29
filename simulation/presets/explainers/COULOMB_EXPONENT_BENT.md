@@ -8,7 +8,7 @@ The scene's bent law is k q (r₀/r)^δ/r², δ = 0.02, r₀ = 1 m, the length a
 
 ### In the scene
 
-The shell of [No field inside a charged shell](preset:CAVENDISHS_SHELL), in a universe whose Coulomb exponent is 2.02 (`scene.bend("A11.3", 0.02)`, docs/UNIVERSES.md). Every reading of the charges flags the bent law.
+The shell of [No field inside a charged shell](preset:CAVENDISHS_SHELL), in a universe whose Coulomb exponent is 2.02 (`scene.bend("A11.3", 0.02)`, docs/notes/UNIVERSES.md). Every reading of the charges flags the bent law.
 
 ### Look
 

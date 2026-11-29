@@ -44,4 +44,4 @@ Call `wigner.wigner_angle_perpendicular` with two perpendicular velocity vectors
 ### Sources
 
 - Tier 13b's Lorentz transformation (`physics/relativity/special/lorentz.py`), against which `groups.boost` is checked in the tests.
-- The closed form is derived in `docs/tier_notes/tier16c.md`; no external source is cited for it.
+- The closed form is derived in `docs/notes/tier_notes/tier16c.md`; no external source is cited for it.

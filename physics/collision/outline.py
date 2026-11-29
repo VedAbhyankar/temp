@@ -2,7 +2,7 @@
 
 A disc's outline is its centre and radius; a box's is a convex polygon, its corners and
 face normals turned by the body's angle. A rod and a dumbbell have none. Derivation:
-docs/tier_notes/tier7.md, "Which pairs to test".
+docs/notes/tier_notes/tier7.md, "Which pairs to test".
 """
 
 TIER = (7, "")  # the tier that introduced this module

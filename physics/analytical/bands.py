@@ -7,7 +7,7 @@ quadratic form this is. H - H~ = 1/2 k (omega h / 2)^2 q^2 lies between 0 and
 H~ (omega h)^2 / (4 - (omega h)^2), so H stays in that band about H~ for every step,
 with no growth: a proven band, beside the estimated one of a nonlinear system (A10.10).
 
-Derivation: docs/tier_notes/tier10.md, "Why a symplectic step keeps H near its value".
+Derivation: docs/notes/tier_notes/tier10.md, "Why a symplectic step keeps H near its value".
 
 For a nonlinear separable H = 1/2 p^T M^-1 p + V(q) the step is the flow, to O(h^5) in one
 step, of the modified Hamiltonian

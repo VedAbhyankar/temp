@@ -1,4 +1,4 @@
-"""Groups of Tier 16c, sized to this slice (docs/plans/mathematics_advanced.md, section 2.4): SO(3), the rotations of
+"""Groups of Tier 16c, sized to this slice (docs/project/plans/mathematics_advanced.md, section 2.4): SO(3), the rotations of
 space, and the Lorentz group's boosts, as values with named operations. A group element has compose (the product),
 inverse, and its generators: the matrices whose exponentials are the one-parameter subgroups.
 
@@ -39,7 +39,7 @@ def within(x, tolerance=LORENTZ_TOLERANCE):
     """Whether the deviation x is the identity's: its range contains zero, the exact value of a true Lorentz or
     orthogonal matrix's deviation, so a true matrix always passes. A range that excludes zero is refused; so is a range
     wider than `tolerance` (a sharper statement than the enclosure gives at high speed, where products of gamma^2 widen
-    the proven range; see docs/tier_notes/tier16c.md)."""
+    the proven range; see docs/notes/tier_notes/tier16c.md)."""
     if x.lower <= 0.0 <= x.upper:
         return True
     return max(abs(x.lower), abs(x.upper)) <= tolerance

@@ -15,7 +15,7 @@ each step's error in the ranges:
 
 Energy is read after the steps, and no step uses it.
 
-Derivation: docs/tier_notes/tier5.md, "Three integrators", "What each step leaves out",
+Derivation: docs/notes/tier_notes/tier5.md, "Three integrators", "What each step leaves out",
 "When the estimate fails", "The step's turn" and "The World's error, derived".
 """
 
@@ -46,7 +46,7 @@ THIRD = {"explicit euler": 3, "symplectic euler": 3, "velocity verlet": 6}
 
 # A5.6: the share of the margin |T1(h) - T2| that the remainder the third column estimates,
 # |T2 - T3|, may reach before the World's estimate is no longer trusted. Near the escapes the
-# third column reads the remainder short by a factor of 1.81 to 2.07 (docs/tier_notes/tier5.md,
+# third column reads the remainder short by a factor of 1.81 to 2.07 (docs/notes/tier_notes/tier5.md,
 # "When the estimate fails"); a half covers a factor of 2, and the widest sits a little past it.
 REMAINDER_SHARE = 0.5
 
@@ -55,7 +55,7 @@ REMAINDER_SHARE = 0.5
 # outward rounded, over every ellipse and place it serves (rho the time to the nearest
 # collision in complex time); half of it is 0.37955, and 0.379 sits 0.00055 under it, so a step
 # with h kappa < 0.379 has h < rho / 2 strictly, a margin of 1.4e-3 of the step, far above the
-# rounding of h kappa (docs/tier_notes/tier5.md, "The step's turn").
+# rounding of h kappa (docs/notes/tier_notes/tier5.md, "The step's turn").
 TURN_LIMIT = 0.379
 
 # A5.32: the corner of near-radial orbits near their collision that the proof leaves out
@@ -221,7 +221,7 @@ def pair_pull(block, d):
     lambda_par = -p lambda_perp and every direction across d with lambda_perp = k / r^(p + 1),
     so a_ij = -lambda_perp d, with lambda_perp = (trace J_ij - lambda_par) / (axes - 1). In one
     axis the inverse square's Euler relation, J_ij d = 2 a_ij, gives it (A5.3).
-    Derivation: docs/tier_notes/tier5.md, "The step's turn".
+    Derivation: docs/notes/tier_notes/tier5.md, "The step's turn".
     """
     axes, dd = len(d), sum(c * c for c in d)
     if dd == 0.0:
@@ -248,7 +248,7 @@ def pull_rate(law, masses, places, velocities, given=None, known=None):
     inverse square the third is sqrt(u^2 + 3 u_r^2) / r of the pair's relative motion, the
     crossing rate of the two-body orbit the proof covers. Pulls that cancel on a body (the
     Earth between two probes) leave its own term finite (A5.32).
-    Derivation: docs/tier_notes/tier5.md, "The step's turn" (A5.32).
+    Derivation: docs/notes/tier_notes/tier5.md, "The step's turn" (A5.32).
     known: _slopes_and_pulls at these places, when the caller has it already.
     """
     d, n = places[0].axes, len(places)
@@ -296,7 +296,7 @@ def unproven_orbit(law, masses, places, velocities, given=None, known=None):
     (1 / a < 0), radial ones included, is proven at every place (tools/turn_radius.py,
     prove_hyperbolas). A body pulled by other bodies of the World is read by the
     assumption alone: the nearest mass sets the radius.
-    Derivation: docs/tier_notes/tier5.md, "The step's turn".
+    Derivation: docs/notes/tier_notes/tier5.md, "The step's turn".
     known: _slopes_and_pulls at these places, when the caller has it already.
     """
     d, nd = places[0].axes, len(places) * places[0].axes

@@ -3,7 +3,7 @@
 Tier 9's materials take their bar speed from here (A9.20), and its sound in air sets
 Newton's and Laplace's predictions beside the measured speed. A handbook figure printed
 without an uncertainty enters with the precision its digits show, half a unit of its last
-nonzero digit, read as a bound (kind "maximum", decision 2 of docs/plans/decisions.md):
+nonzero digit, read as a bound (kind "maximum", decision 2 of docs/project/plans/decisions.md):
 the rounding alone, which says nothing of how far one steel differs from another.
 """
 
@@ -95,7 +95,7 @@ SOUND = Dataset(
             "standard",
             "Their interferometer's own measurement. The abstract does not say whether +- 0.05 "
             "is a standard uncertainty, a probable error or a bound; read as one standard "
-            "deviation until the paper is read (docs/sources/TO_READ.md).",
+            "deviation until the paper is read (docs/project/sources/TO_READ.md).",
         ),
         measured(
             "dry air at 0 C and 760 mm Hg, density",
@@ -105,12 +105,12 @@ SOUND = Dataset(
             CRC_AIR,
             "maximum",
             "precision as printed, one source: a comparison that uses it is optimistic "
-            "(decision 2 of docs/plans/decisions.md).",
+            "(decision 2 of docs/project/plans/decisions.md).",
         ),
     ],
     note="Every figure as its source prints it; the metals' digits carry their precision as "
     "printed alone. Traced by web search on 2026-10-06; the sources' own pages are listed "
-    "in docs/sources/TO_READ.md where they were not read.",
+    "in docs/project/sources/TO_READ.md where they were not read.",
 )
 
 

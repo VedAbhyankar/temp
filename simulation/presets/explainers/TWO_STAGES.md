@@ -82,4 +82,4 @@ scene.stop_at_time(decimal("100", SECOND))
 
 ### Sources
 
-The masses and speeds are chosen; the structure of a tenth of the propellant is the order of real stages (the Saturn V's S-II carried about 450 t of propellant in about 36 t of structure, docs/plans/mission.md, TO_READ for its σ). Staging as a principle: K. E. Tsiolkovsky, "Kosmicheskie raketnye poezda" (Cosmic rocket trains), Kaluga, 1929.
+The masses and speeds are chosen; the structure of a tenth of the propellant is the order of real stages (the Saturn V's S-II carried about 450 t of propellant in about 36 t of structure, docs/project/plans/mission.md, TO_READ for its σ). Staging as a principle: K. E. Tsiolkovsky, "Kosmicheskie raketnye poezda" (Cosmic rocket trains), Kaluga, 1929.

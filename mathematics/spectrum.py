@@ -13,7 +13,7 @@ Two operations, each named and proved here:
   with a Taylor series whose remainder is bounded; its error in the operator 2-norm is at most
   the Frobenius norm of the entries' radii, returned as a Quantity range.
 
-Derivation: docs/tier_notes/tier14a.md, "Spectrum and evolution (M2)".
+Derivation: docs/notes/tier_notes/tier14a.md, "Spectrum and evolution (M2)".
 """
 
 TIER = (14, "a")  # the tier that introduced this module

@@ -1,5 +1,5 @@
 """Readings of a body's orbit about another: the two-body energy, the angular momentum and the
-eccentricity vector, the Laplace-Runge-Lenz vector divided by G M (docs/tier_notes/tier5.md,
+eccentricity vector, the Laplace-Runge-Lenz vector divided by G M (docs/notes/tier_notes/tier5.md,
 "Capture into orbit").
 
 For the body's place r and velocity v relative to the primary, and mu = G (M + m):

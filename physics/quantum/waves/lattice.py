@@ -8,7 +8,7 @@ number times the spacing. A barrier of n sites of height V0 is the sites j = 0 .
 found by running the equation backwards from the free wave on the right, which is exact in exact arithmetic up to the
 float rounding of the recursion.
 
-Derivation: docs/tier_notes/tier14a.md, "The grid's own equation (A14a.16)".
+Derivation: docs/notes/tier_notes/tier14a.md, "The grid's own equation (A14a.16)".
 """
 
 TIER = (14, "a")  # the tier that introduced this module

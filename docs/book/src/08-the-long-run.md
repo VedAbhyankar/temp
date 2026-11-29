@@ -227,4 +227,4 @@ The momentum zero to rounding at every step, because the pulls cancel pair by pa
 - Alain Chenciner and Richard Montgomery, "A Remarkable Periodic Solution of the Three-Body Problem in the Case of Equal Masses", *Annals of Mathematics* 152 (2000): the figure eight.
 - June Barrow-Green, *Poincaré and the Three Body Problem* (1997): the prize, the error in the first memoir and its correction.
 - MIT 18.03, *Differential Equations*, Spring 2010, Arthur Mattuck, Lecture 2, "Euler's Numerical Method for y′ = f(x, y)": forward Euler's first-order error.
-- The engine's reference: Tier 5's notes, `docs/tier_notes/tier5.md`, "Three integrators", "What each step leaves out" and "The World's error, derived".
+- The engine's reference: Tier 5's notes, `docs/notes/tier_notes/tier5.md`, "Three integrators", "What each step leaves out" and "The World's error, derived".

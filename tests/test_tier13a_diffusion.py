@@ -2,7 +2,7 @@
 percent; the grid can. Diffusion constant of fluorescein in water at 25 C: Culbertson,
 Jacobson and Ramsey, Talanta 56, 365 (2002), doi 10.1016/s0039-9140(01)00602-6.
 
-Derivation and the stability bound: docs/tier_notes/tier13a.md, "The dye that is not followed".
+Derivation and the stability bound: docs/notes/tier_notes/tier13a.md, "The dye that is not followed".
 """
 
 import math

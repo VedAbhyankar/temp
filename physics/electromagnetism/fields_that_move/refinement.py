@@ -5,7 +5,7 @@ of order p the coarse run's error is about 2^p / (2^p - 1) times the gap between
 4/3 for the Yee scheme's second order (Richardson). A third run at a quarter checks the
 order the runs show, log2 of the ratio of the two gaps; an estimate whose observed order
 lies far from 2 is flagged. The result is an estimate, labelled so: no proven range.
-Derivation: docs/tier_notes/tier11c.md, "What the dispersion relation proves".
+Derivation: docs/notes/tier_notes/tier11c.md, "What the dispersion relation proves".
 """
 
 TIER = (11, "c")  # the tier that introduced this module

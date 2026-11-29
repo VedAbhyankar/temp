@@ -5,7 +5,7 @@ and its proper velocity grows in a straight line, u(t) = u0 + α t. Its place an
 time then follow in closed form, a hyperbola along α and a catenary across it. The forms
 below are arranged so that no two nearly equal numbers are subtracted (A13.5).
 
-Derivation: docs/tier_notes/tier13b.md, "A constant force".
+Derivation: docs/notes/tier_notes/tier13b.md, "A constant force".
 """
 
 TIER = (13, "b")  # the tier that introduced this module

@@ -6,7 +6,7 @@ A system's rest mass is the length of its total 4-momentum P = (E/c, p):
 
 and it includes the system's internal energy: heat and the motion of its parts (A13.8).
 
-Derivation: docs/tier_notes/tier13b.md, "Heavier when stuck".
+Derivation: docs/notes/tier_notes/tier13b.md, "Heavier when stuck".
 """
 
 TIER = (13, "b")  # the tier that introduced this module

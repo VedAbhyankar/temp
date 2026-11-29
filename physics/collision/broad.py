@@ -2,7 +2,7 @@
 
 Every pair is tried. A pair goes on to the narrow phase unless its bounding boxes are
 surely apart on some axis. Two static bodies are never paired. Derivation:
-docs/tier_notes/tier7.md, "Which pairs to test".
+docs/notes/tier_notes/tier7.md, "Which pairs to test".
 """
 
 TIER = (7, "")  # the tier that introduced this module

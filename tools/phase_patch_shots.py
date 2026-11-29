@@ -1,4 +1,4 @@
-"""Draw the phase-patch pictures of docs/guide/phase_patch/ from the sandbox itself.
+"""Draw the phase-patch pictures of docs/lab/guide/phase_patch/ from the sandbox itself.
 
     python tools/phase_patch_shots.py
 
@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-OUT = ROOT / "docs" / "guide" / "phase_patch"
+OUT = ROOT / "docs" / "lab" / "guide" / "phase_patch"
 
 # (preset, the scene's steps of 1 ms before the picture, file, the whole window or the view)
 SHOTS = (

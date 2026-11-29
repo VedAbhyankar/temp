@@ -20,7 +20,7 @@ which moves each root by a share of order L / R, 1.6 x 10^-7 for 1 m links on th
 and the proven brackets see it. A root of even multiplicity changes no sign
 and is not proven here; the step refuses it by name.
 
-Derivation: docs/tier_notes/tier10.md, "Equilibria and normal modes".
+Derivation: docs/notes/tier_notes/tier10.md, "Equilibria and normal modes".
 """
 
 TIER = (10, "")  # the tier that introduced this module

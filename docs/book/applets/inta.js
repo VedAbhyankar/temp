@@ -1,7 +1,7 @@
 /*
  * Interlude A's applet, "How a computer adds". Every number is a binary64 double, as
  * JavaScript holds it; every check against an exact value is made in exact rationals with
- * BigInt, through the port of Tier 0's arithmetic (docs/guide/quantity.js, kit.Q).
+ * BigInt, through the port of Tier 0's arithmetic (docs/lab/guide/quantity.js, kit.Q).
  *
  *   inta.twosum  two numbers typed: the rounded sum and product, TwoSum's error and the
  *                error of Dekker's product, each checked exactly

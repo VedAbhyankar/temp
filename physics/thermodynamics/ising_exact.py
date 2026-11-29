@@ -11,7 +11,7 @@
 
 Reduced units throughout: t = kT/J, h = mu B/J (A12.63).
 
-Derivation: docs/tier_notes/tier12.md, "The Ising model" and "Onsager's solution".
+Derivation: docs/notes/tier_notes/tier12.md, "The Ising model" and "Onsager's solution".
 """
 
 TIER = (12, "")  # the tier that introduced this module

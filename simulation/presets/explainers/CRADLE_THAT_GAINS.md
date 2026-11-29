@@ -61,4 +61,4 @@ scene.stop_at_time(decimal("1", SECOND))
 
 ### Sources
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 16 (elastic and inelastic collisions); F. Herrmann and M. Seitz, Am. J. Phys. 50, 977 (1982), the cradle; docs/UNIVERSES.md for the bend.
+MIT 8.01 Fall 1999 (Lewin), Lecture 16 (elastic and inelastic collisions); F. Herrmann and M. Seitz, Am. J. Phys. 50, 977 (1982), the cradle; docs/notes/UNIVERSES.md for the bend.

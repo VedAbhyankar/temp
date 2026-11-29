@@ -47,4 +47,4 @@ scene.stop_at_time(decimal("0.5", SECOND))
 
 ### Sources
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 19 (rotating rigid bodies, moment of inertia of a uniform rod about its centre). The midpoint sum, its exact value (m L^2/12)(1 - 1/N^2) and the gap m L^2/(12 N^2) are derived in docs/tier_notes/tier6.md (re-opening 7); they are not taken from a source.
+MIT 8.01 Fall 1999 (Lewin), Lecture 19 (rotating rigid bodies, moment of inertia of a uniform rod about its centre). The midpoint sum, its exact value (m L^2/12)(1 - 1/N^2) and the gap m L^2/(12 N^2) are derived in docs/notes/tier_notes/tier6.md (re-opening 7); they are not taken from a source.

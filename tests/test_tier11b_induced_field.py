@@ -1,5 +1,5 @@
 """Tier 11b's induced electric field: a changing B makes an E with a curl and no source
-(docs/plans/tier11b.md, commit 7)."""
+(docs/project/plans/archive/tier11b.md, commit 7)."""
 
 from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, agrees
 from mathematics.angles import PI
@@ -71,7 +71,7 @@ def test_the_betatron_keeps_its_radius_at_half_the_mean_field():
 
 
 def test_a_carried_magnets_field_is_minus_v_cross_b_not_only_v_grad_a():
-    """D1 (docs/rigor/tier11b_audit.md, section 4.4): E = -v x B = (v . grad) A - grad (v . A)."""
+    """D1 (docs/notes/rigor/tier11b_audit.md, section 4.4): E = -v x B = (v . grad) A - grad (v . A)."""
     moment = Quantity(1.0, AMPERE_METRE_SQUARED)
     dipole = PointDipole(m(0.0, 0.0, 0.0), Vector(0.0 * moment, 0.0 * moment, moment))
     speed = Vector(*(Quantity(v, METRE_PER_SECOND) for v in (1.0, 0.0, 0.0)))

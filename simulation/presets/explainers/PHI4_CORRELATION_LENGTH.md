@@ -38,4 +38,4 @@ scene.stop_at_time(decimal("1e-9", SECOND))
 
 ### Sources
 
-The figures are the saved runs of tools/phi4_crossing.py (simulation/presets/runs/PHI4_CRITICAL_COUPLING.json), read by physics/fields/monte_carlo/phi4_analysis.py. The estimator and the Gaussian closed forms are in physics/fields/monte_carlo/phi4.py, and the criterion is A17c.7 (docs/assumptions/tier17.md). The passage from discrete to continuous is in docs/plans/discrete_to_continuous.md, section 2.
+The figures are the saved runs of tools/phi4_crossing.py (simulation/presets/runs/PHI4_CRITICAL_COUPLING.json), read by physics/fields/monte_carlo/phi4_analysis.py. The estimator and the Gaussian closed forms are in physics/fields/monte_carlo/phi4.py, and the criterion is A17c.7 (docs/notes/assumptions/tier17.md). The passage from discrete to continuous is in docs/project/plans/discrete_to_continuous.md, section 2.

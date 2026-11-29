@@ -1,5 +1,5 @@
 """The Earth's shape: how flat the turning Earth is, as Huygens and Newton predicted it, as
-Maupertuis's expedition measured a degree of it, and as it is known today (docs/plans/
+Maupertuis's expedition measured a degree of it, and as it is known today (docs/project/plans/
 scenarios.md).
 
 Huygens (1690) took every part of the Earth to weigh toward its centre alone, and found the
@@ -12,7 +12,7 @@ every other, and found the diameters "as 230 to 229", from the same 1 to 289. Bo
 Maupertuis's book (1738) gives the degree of the meridian at the polar circle, 57437.9 toises,
 beside Picard's degree in France, 57060 toises, read from the Internet Archive's scan. The
 latitude of Picard's arc is not printed beside it, so the flattening the two degrees imply is
-not worked here (docs/sources/TO_READ.md).
+not worked here (docs/project/sources/TO_READ.md).
 
 Today's figures are the IERS Conventions (2010), Table 1.1: the equatorial radius, J2 and the
 flattening, each with its standard uncertainty; the Earth's rate of turning is GRS80's nominal

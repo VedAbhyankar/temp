@@ -3,7 +3,7 @@
 Two slits 1.5 wavelengths apart are bright at 0° and 41.81°, dark at 19.47°; Newton's rings are
 bright where the air is an odd number of quarter waves thick, and λ = 4 × (1/178 000 inch) is
 570.8 nm; Arago's spot is as bright as the open wave; Michelson and Morley's 11 m arms at
-30 km/s predict 0.4 fringe (docs/plans/tier11d.md).
+30 km/s predict 0.4 fringe (docs/project/plans/archive/tier11d.md).
 """
 
 import pytest

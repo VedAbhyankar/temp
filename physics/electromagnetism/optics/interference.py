@@ -6,7 +6,7 @@ the field at a point is the sum of their phasors (A11.69). The intensity is |sum
 the intensity of one part. The ranges are proven for each closed form; a pattern sampled
 along a screen is a set of such values.
 
-Derivation: docs/tier_notes/tier11d.md, "Two slits" and "Newton's rings".
+Derivation: docs/notes/tier_notes/tier11d.md, "Two slits" and "Newton's rings".
 """
 
 TIER = (11, "d")  # the tier that introduced this module

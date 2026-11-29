@@ -4,7 +4,7 @@ Classical physics from the ground up, with an engine that checks every step.
 
 This book follows a physics engine as it is built, one idea at a time, in the order in which the ideas became necessary. Every law is earned before it is used, every number carries its range, and every figure is drawn from the engine's own arithmetic as the book is built. Where moving a parameter teaches more than a page, a figure runs in your browser on that same arithmetic, ported line for line; where a scene teaches more than a figure, a preset loads it into the sandbox, `python -m viz --preset KEY`.
 
-Five threads run through every part: what we can know, and how well; invariance and conservation; action at a distance, and its end; how a computer integrates the laws; and the history, each step forced by a measurement the old theory could not meet. The engine's reference, tier by tier, is in `docs/tier_notes/`.
+Five threads run through every part: what we can know, and how well; invariance and conservation; action at a distance, and its end; how a computer integrates the laws; and the history, each step forced by a measurement the old theory could not meet. The engine's reference, tier by tier, is in `docs/notes/tier_notes/`.
 
 ## Part I. Describing motion
 

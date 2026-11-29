@@ -16,7 +16,7 @@ The steady criterion is met at t = 1.014 s after 848 steps. The last reading, at
 
 ### What it shows
 
-The walls' effect falls with the blockage, and it does not vanish at 1/8. The polynomial extrapolation of the sweep to zero blockage is an illustration of the trend (A13a.5.7), and it carries no verdict against Lamb's formula. A blockage of 1/32 or less on sixteen places per diameter is needed for that test, and it takes about an hour a run in pure Python (docs/plans/tier15_onward.md).
+The walls' effect falls with the blockage, and it does not vanish at 1/8. The polynomial extrapolation of the sweep to zero blockage is an illustration of the trend (A13a.5.7), and it carries no verdict against Lamb's formula. A blockage of 1/32 or less on sixteen places per diameter is needed for that test, and it takes about an hour a run in pure Python (docs/project/plans/tier15_onward.md).
 
 ### Try
 

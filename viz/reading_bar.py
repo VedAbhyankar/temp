@@ -20,7 +20,7 @@ class ReadingBar(QFrame):
         self.what = caption()  # wrapped: the reading column may be narrow
         self.what.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Minimum)
         self.switch = Segmented()
-        self.switch.add(False, "Lesson", "The tier's lesson, docs/tier_notes")
+        self.switch.add(False, "Lesson", "The tier's lesson, docs/notes/tier_notes")
         self.switch.add(True, "Book", "The book, docs/book: its presets load beside it")
         self.browser_button = QToolButton()
         self.browser_button.setText("Open the book in the browser")

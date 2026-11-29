@@ -61,4 +61,4 @@ scene.stop_at_time(decimal("2.2", SECOND))
 
 ### Sources
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 16 (elastic and inelastic collisions); Isaac Newton, Philosophiae Naturalis Principia Mathematica (1687), the Scholium to the Laws of Motion (the ratios 5 to 9 and 15 to 16); IERS Conventions (2010), table 1.1, for GM; docs/UNIVERSES.md for the bend.
+MIT 8.01 Fall 1999 (Lewin), Lecture 16 (elastic and inelastic collisions); Isaac Newton, Philosophiae Naturalis Principia Mathematica (1687), the Scholium to the Laws of Motion (the ratios 5 to 9 and 15 to 16); IERS Conventions (2010), table 1.1, for GM; docs/notes/UNIVERSES.md for the bend.

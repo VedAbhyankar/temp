@@ -17,7 +17,7 @@ the same arithmetic the catalogue's entries do, in either the proven or the floa
 Nothing is executed as Python: a character outside the grammar, an unknown name or a
 function the list lacks is refused with the place it was found.
 
-Derivation: docs/tier_notes/tier10.md, "A Lagrangian typed in the sandbox".
+Derivation: docs/notes/tier_notes/tier10.md, "A Lagrangian typed in the sandbox".
 """
 
 TIER = (10, "")  # the tier that introduced this module

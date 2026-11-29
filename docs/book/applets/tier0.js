@@ -1,5 +1,5 @@
 /*
- * Chapter 0's applets, on the port of Tier 0's arithmetic (docs/guide/quantity.js):
+ * Chapter 0's applets, on the port of Tier 0's arithmetic (docs/lab/guide/quantity.js):
  * Particle1D.step is forward Euler with its declared error, positionAt and realRoots
  * are the calculator, and every number shown carries its range.
  *

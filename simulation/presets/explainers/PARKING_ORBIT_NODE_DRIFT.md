@@ -60,4 +60,4 @@ scene.stop_when(scene.watch_position(body.id, 0.0 * METRE, axis=2))
 
 ### Sources
 
-IERS Conventions (2010), Table 1.1; Y. Kozai, *Astron. J.* 64, 367 (1959); D. Brouwer, *Astron. J.* 64, 378 (1959); `docs/plans/mission.md`, item 9. Derivation: `docs/tier_notes/tier5.md`, "The oblate Earth: J2".
+IERS Conventions (2010), Table 1.1; Y. Kozai, *Astron. J.* 64, 367 (1959); D. Brouwer, *Astron. J.* 64, 378 (1959); `docs/project/plans/mission.md`, item 9. Derivation: `docs/notes/tier_notes/tier5.md`, "The oblate Earth: J2".

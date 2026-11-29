@@ -15,7 +15,7 @@ as a historical record. The electric constant is
 derived, epsilon0 = 1/(mu0 c^2), and Coulomb's constant k = (mu0/4 pi) c^2, so that
 epsilon0 mu0 c^2 = 1 and k = 1/(4 pi epsilon0) hold exactly within the ranges.
 
-Derivation: docs/tier_notes/tier11a.md, "Units and constants".
+Derivation: docs/notes/tier_notes/tier11a.md, "Units and constants".
 """
 
 TIER = (11, "a")  # the tier that introduced this module

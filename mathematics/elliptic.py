@@ -3,7 +3,7 @@
 From a and b, a' = (a + b) / 2 and b' = sqrt(a b) close on one number, M(a, b), with every
 b_n <= M <= a_n, and the gap squares each step. Gauss showed K(k) = pi / (2 M(1, sqrt(1 - k^2))).
 Worked with ranges, [b_n.lower, a_n.upper] holds M: a range proven by the bracket itself
-(A8.11). Derivation: docs/tier_notes/tier8.md, "The pendulum's period".
+(A8.11). Derivation: docs/notes/tier_notes/tier8.md, "The pendulum's period".
 """
 
 TIER = (8, "")  # the tier that introduced this module

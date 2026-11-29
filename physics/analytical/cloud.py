@@ -19,7 +19,7 @@ every other point, whose error is four times as large for a smooth loop: (I_N - 
 A loop stretched into a filament outruns its points, and the estimate grows
 (A10.19).
 
-Derivation: docs/tier_notes/tier10.md, "Phase space, and Liouville's theorem".
+Derivation: docs/notes/tier_notes/tier10.md, "Phase space, and Liouville's theorem".
 """
 
 TIER = (10, "")  # the tier that introduced this module

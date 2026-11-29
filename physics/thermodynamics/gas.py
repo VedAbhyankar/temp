@@ -8,7 +8,7 @@ bookkeeping). Two discs that meet leave by Tier 4's elastic formula, the very fu
 taken only where they decide it; at its first undecided event, or when its range outgrows
 the cells' margin, it is lost, and runs on in binary64 (A12.4, A12.5, A12.27).
 
-Derivation: docs/tier_notes/tier12.md, "A gas stepped from collision to collision".
+Derivation: docs/notes/tier_notes/tier12.md, "A gas stepped from collision to collision".
 """
 
 TIER = (12, "")  # the tier that introduced this module

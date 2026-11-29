@@ -20,7 +20,7 @@ The delay is the coordinate time less the light time of a baseline, and the base
   tilting the chord, so |EP| − Σ sqrt(r² − b²) = r_s one way.
 
 γ is set beside Cassini through the metric (metric_gamma); no γ is fitted from a delay. Floats in SI units throughout.
-Derivation and assumptions: docs/tier_notes/tier15c.md.
+Derivation and assumptions: docs/notes/tier_notes/tier15c.md.
 """
 
 TIER = (15, "c")  # the tier that introduced this module
@@ -58,7 +58,7 @@ def second_order_round_trip(gm, r_e, r_p, b, c=C_SPEED):
     """2 × 8 (GM/c²)² r_E r_P / (b² (r_E + r_P)) / c, seconds, γ = 1: the round trip's second-order term against the
     first-order closed form at b, the run's difference from that form. It is not Klioner and Zschocke's enhanced term:
     their eq. (72), arXiv:1001.2133, has the opposite sign in the chord's distance d, −0.012058 μs, and their first-order
-    log at d exceeds the one at b by 0.024093 μs (docs/tier_notes/tier15c.md, Klioner and Zschocke)."""
+    log at d exceeds the one at b by 0.024093 μs (docs/notes/tier_notes/tier15c.md, Klioner and Zschocke)."""
     m = gm / (c * c)
     return 2.0 * 8.0 * m * m * r_e * r_p / (b * b * (r_e + r_p)) / c
 

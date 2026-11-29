@@ -14,7 +14,7 @@ dK/dm = (E - (1 - m) K) / (2 m (1 - m)) and dE/dm = (E - K) / (2 m); near m = 0,
 quotients lose their digits, from the series K = (pi/2) sum c_n m^n and
 E = (pi/2) sum c_n m^n / (1 - 2n), c_n = ((2n)! / (2^(2n) n!^2))^2, whose tails are bounded.
 
-Derivation: docs/tier_notes/tier11a.md, "A loop's field: K and E".
+Derivation: docs/notes/tier_notes/tier11a.md, "A loop's field: K and E".
 """
 
 TIER = (11, "a")  # the tier that introduced this module

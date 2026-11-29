@@ -5,7 +5,7 @@ Henderson's (1 + η²/8) / (1 - η)² beyond; hard spheres Z = 1 + 4η + O(η²)
 Starling's (1 + η + η² - η³) / (1 - η)³. Each closed form past the second virial term is an
 estimate with its own model error (A12.19). Plain numbers.
 
-Derivation: docs/tier_notes/tier12.md, "The gas laws as limits".
+Derivation: docs/notes/tier_notes/tier12.md, "The gas laws as limits".
 """
 
 TIER = (12, "")  # the tier that introduced this module

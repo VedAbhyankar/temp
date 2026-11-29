@@ -1,5 +1,5 @@
 """Saved runs: a preset's long run, computed once and played back (decision 6 of
-docs/plans/decisions.md).
+docs/project/plans/decisions.md).
 
 A preset whose full run takes longer than the two minutes a preset may take (decision 6) keeps a
 short live run, and ships its full run saved: the readings the sandbox shows, as plain data, in

@@ -3,7 +3,7 @@
 It holds the acceleration a net force gives a mass (A2.3) and the weight a uniform field
 gives it (A2.7). Tier 1's calculator works out the motion that follows.
 
-Derivation: docs/tier_notes/tier2.md, "a = F·(1/m), with its range".
+Derivation: docs/notes/tier_notes/tier2.md, "a = F·(1/m), with its range".
 """
 
 TIER = (2, "")  # the tier that introduced this module

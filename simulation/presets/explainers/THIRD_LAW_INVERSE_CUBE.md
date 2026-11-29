@@ -73,4 +73,4 @@ scene.stop_at_time(decimal("12.02", SECOND))
 
 ### Sources
 
-J. Kepler, Harmonices mundi (1619), Book V, chapters 3 and 4; JPL, Approximate Positions of the Planets, Table 1; MIT 8.01 Fall 1999 (Lewin), Lecture 14 (Kepler's laws); P. Ehrenfest, Proc. KNAW Amsterdam 20 (1918), 200; docs/UNIVERSES.md for the bend.
+J. Kepler, Harmonices mundi (1619), Book V, chapters 3 and 4; JPL, Approximate Positions of the Planets, Table 1; MIT 8.01 Fall 1999 (Lewin), Lecture 14 (Kepler's laws); P. Ehrenfest, Proc. KNAW Amsterdam 20 (1918), 200; docs/notes/UNIVERSES.md for the bend.

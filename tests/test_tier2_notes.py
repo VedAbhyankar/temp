@@ -1,4 +1,4 @@
-"""Tier 2's notes, docs/tier_notes/tier2.md, as a chapter in Tier 1's form: a lesson
+"""Tier 2's notes, docs/notes/tier_notes/tier2.md, as a chapter in Tier 1's form: a lesson
 in which each law is earned, with why it must be so, what breaks without it and
 where it holds, then the reference: the derivations behind the tier, its
 literature by course, instructor and lecture, every assumption it makes by id,
@@ -14,7 +14,7 @@ from registry_checks import ROOT
 from simulation import presets, readings
 from viz.latex_text import convert
 
-NOTES = ROOT / "docs" / "tier_notes" / "tier2.md"
+NOTES = ROOT / "docs" / "notes" / "tier_notes" / "tier2.md"
 FIGURES = ROOT / "tools" / "book_figures" / "tier2.py"
 APPLETS = ROOT / "docs" / "book" / "applets" / "tier2.js"
 SECTIONS = (

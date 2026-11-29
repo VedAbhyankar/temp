@@ -15,7 +15,7 @@ and the law at the highest speed. The range returned carries these bounds.
 
 The constants C and p are Quantities: their radii are the uncertainty each carries, and the law's
 range is taken over every corner of their box (e is monotone in each of them at each speed).
-Derivation: docs/tier_notes/tier7.md, "A restitution that depends on the speed".
+Derivation: docs/notes/tier_notes/tier7.md, "A restitution that depends on the speed".
 """
 
 TIER = (7, "")  # the tier that introduced this module

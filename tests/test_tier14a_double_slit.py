@@ -3,7 +3,7 @@ time, drawn from Tier 11d's two-slit intensity at de Broglie's wavelength (A8, A
 
 The test is the build-up's agreement with the pattern: the arrivals, drawn from a recorded seed,
 fall in the bins of the two-slit probability within four standard deviations of the chi-squared
-count. The geometry is illustrative and unverified (docs/tier_notes/tier14a.md).
+count. The geometry is illustrative and unverified (docs/notes/tier_notes/tier14a.md).
 """
 
 from simulation.wave_runs import double_slit_buildup

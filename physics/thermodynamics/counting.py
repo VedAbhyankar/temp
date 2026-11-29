@@ -15,7 +15,7 @@ second law as a tendency, and the arrow of time in a model that runs backwards e
   2N if odd (A12.78).
 
 Every count is a whole number held exactly; its logarithm carries a proven range (A12.61).
-Derivation: docs/tier_notes/tier12.md, "Entropy counted".
+Derivation: docs/notes/tier_notes/tier12.md, "Entropy counted".
 """
 
 TIER = (12, "")  # the tier that introduced this module

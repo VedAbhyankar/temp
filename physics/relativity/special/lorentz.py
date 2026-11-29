@@ -9,7 +9,7 @@ written in vector operations with no division by |v| (A13.4). A body's velocity 
 as its proper velocity u = γ v, from which γ = √(1 + u · u/c^2) and γ - 1 follow with no
 subtraction of nearly equal numbers (A13.5).
 
-Derivation: docs/tier_notes/tier13b.md, "The Lorentz transformation".
+Derivation: docs/notes/tier_notes/tier13b.md, "The Lorentz transformation".
 """
 
 TIER = (13, "b")  # the tier that introduced this module

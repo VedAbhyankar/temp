@@ -17,7 +17,7 @@ is that interval: each term and sum is a Quantity, so every end is rounded outwa
 Bound on the tail of the orders. For n >= 0, (k+n)! >= k! n! gives I_n(x) <= h^n e^(h^2) / n!, the sum
 of the k-series being e^(h^2). This bound is used by u1_lattice's truncated sums.
 
-Derivation: docs/tier_notes/tier17c.md, "The gauge slice".
+Derivation: docs/notes/tier_notes/tier17c.md, "The gauge slice".
 """
 
 TIER = (17, "c")  # the tier that introduced this module

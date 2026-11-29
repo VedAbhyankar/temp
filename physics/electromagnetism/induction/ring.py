@@ -10,7 +10,7 @@ Over a step h with the EMF held at its value at the step's start, tau = L/R:
 The EMF's change within the step moves the current by at most max|dEMF/dt| min(h^2/(2L), h/R),
 declared in the current's range. A ring with no resistance keeps its flux, L I + Phi_ext.
 
-Derivation: docs/tier_notes/tier11b.md, "A ring's current, exactly over a step".
+Derivation: docs/notes/tier_notes/tier11b.md, "A ring's current, exactly over a step".
 """
 
 TIER = (11, "b")  # the tier that introduced this module

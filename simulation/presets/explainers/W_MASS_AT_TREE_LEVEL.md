@@ -42,4 +42,4 @@ Change α from α(m_Z) to α(0) in the code's calculator: the tree mass rises by
 - Particle Data Group, Review of Particle Physics (rev. May 2026), Electroweak model: eq. (10.33) (m_W, world average without CDF), eq. (10.18) and its text (the split of Δr), eq. (10.42b) (A₀ and Δr).
 - Particle Data Group, Review of Particle Physics (2024), section 10.2: α̂(5)(M_Z)⁻¹ = 127.930 ± 0.008.
 - CDF Collaboration, *High-precision measurement of the W boson mass with the CDF II detector*, Science 376, 170 (2022), doi:10.1126/science.abk1781: m_W = 80.4335 ± 0.0094 GeV.
-- The tier's account, with the derivation and the open points, is in `docs/tier_notes/tier17d.md`.
+- The tier's account, with the derivation and the open points, is in `docs/notes/tier_notes/tier17d.md`.

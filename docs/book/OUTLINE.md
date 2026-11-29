@@ -6,7 +6,7 @@ The book follows the engine's tiers, which follow the order in which the ideas b
 are cut by the argument and not by the tiers: a tier may give two chapters, two tiers one. Each part is an arc.
 `docs/book/STYLE.md` says how it is written.
 
-The owner's ruling of 2026-10-17 (item 118, `docs/plans/owner_notes_2026-10-11.md`) governs the form. The book is one
+The owner's ruling of 2026-10-17 (item 118, `docs/project/plans/owner_notes_2026-10-11.md`) governs the form. The book is one
 continuous text over the whole arc of physics in the paradigms the project has chosen. The parts, chapters and
 headings below are provisional marks in that text, and their numbers serve the build. The cut into chapters, the
 problems, the mathematical notes and the appendices are made once the whole text is built. Each stretch is written by
@@ -30,7 +30,7 @@ question arises and where it is answered.
    fields (Part VII) → event-driven gases (Part VIII).
 5. The history. Galileo → Kepler and Newton → Euler, Lagrange, Hamilton → Coulomb, Faraday, Maxwell →
    Boltzmann → Michelson, Lorentz, Einstein, each step forced by a measurement the old theory could not meet.
-6. From discrete to continuous (the owner's item 86, relayed by the coordinator; `docs/plans/discrete_to_continuous.md`).
+6. From discrete to continuous (the owner's item 86, relayed by the coordinator; `docs/project/plans/discrete_to_continuous.md`).
    The real line and the float → the derivative and the step → the rigid body as a limit of lumps → the string from
    the chain → charge and current, the delta and distributions → the thermodynamic limit and the fluid → the quantum
    levels and the lattice, each passage with its theorem, its criterion and its model error.
@@ -152,7 +152,7 @@ The Yee scheme, the Courant condition, dispersion and what can be proven.
 ## The order past Part IX
 
 The tiers past 13b were built in the order 13a, 14a to 14e, 15a to 15d, 16a and 16b, 17a to 17d, 18a, 19. The text
-follows the road-tree's order (`docs/plans/history_roadtree.md`: its eras and lanes; its nodes are not yet written)
+follows the road-tree's order (`docs/project/plans/history_roadtree.md`: its eras and lanes; its nodes are not yet written)
 where that order and the argument agree, and the tiers' order where the argument needs it. Five departures, each with
 its reason:
 
@@ -351,7 +351,7 @@ outward rounding.
 
 The computations that outrun an arithmetic carried in pure Python (a flow at Re = 1000 on a fine grid, Schrödinger's
 equation in three dimensions, a four-dimensional lattice gauge theory, the microwave background's power spectrum,
-`docs/plans/tier15_onward.md`, "Where Phase A ends"), and the physics past the paradigms built: gravitation and the
+`docs/project/plans/tier15_onward.md`, "Where Phase A ends"), and the physics past the paradigms built: gravitation and the
 quanta in one theory, the dark matter the rotation curves ask for. The measurements the epilogue first held, the atom
 that should collapse, the black body and Mercury's 43 arcseconds, now open Parts XII and X.
 

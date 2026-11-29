@@ -59,4 +59,4 @@ scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
 
 ### Sources
 
-MIT 8.01 Fall 1999 (Lewin), Lec. 1 (units, measurement, dimensional analysis) and Lec. 2 (one-dimensional kinematics); MIT 18.01 Fall 2006 (Jerison), Lec. 1 (velocity as the derivative of position). The Earth's G M and radius: physics/gravitation/units.py, from the sources in docs/tier_notes/tier5.md.
+MIT 8.01 Fall 1999 (Lewin), Lec. 1 (units, measurement, dimensional analysis) and Lec. 2 (one-dimensional kinematics); MIT 18.01 Fall 2006 (Jerison), Lec. 1 (velocity as the derivative of position). The Earth's G M and radius: physics/gravitation/units.py, from the sources in docs/notes/tier_notes/tier5.md.

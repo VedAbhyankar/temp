@@ -4,7 +4,7 @@ The box is cut into cells at least as wide as the widest pair's sum of radii. A 
 meet only discs in its own cell and the cells around it, 3^N of them with N axes, and
 its crossing of a cell's edge is an event of its own.
 
-Derivation: docs/tier_notes/tier12.md, "Neighbours and the queue".
+Derivation: docs/notes/tier_notes/tier12.md, "Neighbours and the queue".
 """
 
 TIER = (12, "")  # the tier that introduced this module

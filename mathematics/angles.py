@@ -5,7 +5,7 @@ series with proven ranges (A1.8), for angles within 8 rad; sin over an interval 
 there by whole turns first. polar() and spherical() build a velocity from a speed and
 its angles, y up (A1.10).
 
-Derivation: docs/tier_notes/tier1.md, "Angles, sines and cosines with proven ranges".
+Derivation: docs/notes/tier_notes/tier1.md, "Angles, sines and cosines with proven ranges".
 """
 
 TIER = (1, "")  # the tier that introduced this module

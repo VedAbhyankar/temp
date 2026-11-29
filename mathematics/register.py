@@ -3,7 +3,7 @@
 The Patriot's computer held 1/10 s in 24 bits, 23 of them after the binary point, and
 dropped the rest. The cut is exact arithmetic: floor(x 2^k) / 2^k.
 
-Derivation: docs/tier_notes/tier0.md, "A clock that chops".
+Derivation: docs/notes/tier_notes/tier0.md, "A clock that chops".
 """
 
 TIER = (0, "")  # the tier that introduced this module

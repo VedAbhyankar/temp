@@ -1,7 +1,7 @@
 """Tier 5's lesson figures, each drawn from a run of the tier's presets: here THREE_BODY_CAPTURE's
 saved run (simulation/presets/saved/THREE_BODY_CAPTURE.json), read frame by frame.
 
-Derivations: docs/tier_notes/tier5.md, "Capture into orbit".
+Derivations: docs/notes/tier_notes/tier5.md, "Capture into orbit".
 """
 
 import math

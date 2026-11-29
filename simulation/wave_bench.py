@@ -9,7 +9,7 @@ what-if, flagged in every reading (A11.84). A probe reads a pattern at one place
 its formula (A11.85).
 
 The calls a preset and the sandbox make are WaveBenchMixin's; the Scene inherits them.
-Derivation: docs/tier_notes/tier11d.md, "Where rays come from".
+Derivation: docs/notes/tier_notes/tier11d.md, "Where rays come from".
 """
 
 import math

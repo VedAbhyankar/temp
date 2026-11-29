@@ -35,7 +35,7 @@ CAVENDISH_1798 = Source(
 # printed in the chempy package's implementation of it (pythonhosted.org/chempy, module
 # water_density_tanaka_2001): rho = a5 [1 - (t + a1)^2 (t + a2) / (a3 (t + a4))], t in degrees
 # Celsius, for air-free VSMOW water at one atmosphere. The paper's own table and its stated
-# uncertainty (parts per million) are unread (docs/sources/TO_READ.md); the formula's width
+# uncertainty (parts per million) are unread (docs/project/sources/TO_READ.md); the formula's width
 # over 0 to 40 degrees is 0.78 percent, and Cavendish's own is 4 percent.
 TANAKA_2001 = Source(
     "M. Tanaka, G. Girard, R. Davis, A. Peuto and N. Bignell, 'Recommended table for the "

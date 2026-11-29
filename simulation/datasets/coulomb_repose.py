@@ -7,7 +7,7 @@ three one-minute limits (0.405, 0.465, 0.451) differ by more than their sigma: t
 either a load effect the single-timescale law leaves out (Coulomb: the limit is
 proportional to the pressure, art. 19, but large surfaces under small pressures vary,
 p. 11), or an error of reading the sled that the printed figures do not
-show. Derivation: docs/tier_notes/tier8.md, "Coulomb's repose".
+show. Derivation: docs/notes/tier_notes/tier8.md, "Coulomb's repose".
 """
 
 import math

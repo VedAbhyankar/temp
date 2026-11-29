@@ -6,7 +6,7 @@ its dimension; a State holds the places q, the velocities q_dot and the time t, 
 Lagrange's form, and a PhaseState the places q and the momenta p, in Hamilton's.
 Either holds floats (the run) or quantities (a reading).
 
-Derivation: docs/tier_notes/tier10.md, "Coordinates of your choosing".
+Derivation: docs/notes/tier_notes/tier10.md, "Coordinates of your choosing".
 """
 
 TIER = (10, "")  # the tier that introduced this module

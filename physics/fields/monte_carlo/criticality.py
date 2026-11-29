@@ -14,7 +14,7 @@ Every statistic of several means takes its standard error from the jackknife ove
 Yang's magnetization (C. N. Yang, Phys. Rev. 85, 808 (1952)) are the exact values set beside
 these numbers in the tests.
 
-Derivation: docs/tier_notes/tier17c.md (not yet written for this sprint).
+Derivation: docs/notes/tier_notes/tier17c.md (not yet written for this sprint).
 """
 
 TIER = (17, "c")  # the tier that introduced this module

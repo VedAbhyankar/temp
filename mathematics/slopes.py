@@ -6,7 +6,7 @@ Two nested seeds give a second derivative. Where the law has no slope in the box
 a zero distance), the slopes beside the places stand in and the result is marked estimated
 (A5.24).
 
-Derivation: docs/tier_notes/tier5.md, "The World's error, derived".
+Derivation: docs/notes/tier_notes/tier5.md, "The World's error, derived".
 """
 
 TIER = (5, "")  # the tier that introduced this module

@@ -7,7 +7,7 @@ plane, four in space. The product that every inertial frame agrees on is Minkows
 signature (-, +, +, +); a 4-vector's Euclidean length and dot product differ from frame to
 frame, and are refused (A13.2).
 
-Derivation: docs/tier_notes/tier13b.md, "The interval every frame agrees on".
+Derivation: docs/notes/tier_notes/tier13b.md, "The interval every frame agrees on".
 """
 
 TIER = (13, "b")  # the tier that introduced this module

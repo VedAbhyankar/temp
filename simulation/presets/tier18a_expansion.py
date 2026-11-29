@@ -14,7 +14,7 @@ from mathematics.vector import Vector2
 from simulation.presets.preset import Preset
 
 H0 = 67.36  # km/s/Mpc, Planck 2018 (Aghanim et al. 2020, Table 2); the same H0 in every universe here
-OMEGA_R = 9.1e-5  # photons and three massless neutrinos (docs/tier_notes/tier18a.md)
+OMEGA_R = 9.1e-5  # photons and three massless neutrinos (docs/notes/tier_notes/tier18a.md)
 PLANCK = (0.3153, 1.0 - 0.3153 - OMEGA_R, OMEGA_R)  # (Omega_m, Omega_Lambda, Omega_r): flat (A18.1)
 EINSTEIN_DE_SITTER = (1.0, 0.0, 0.0)  # matter only: decelerating for ever
 LAMBDA_HALF = (0.5, 0.5, 0.0)  # Omega_Lambda = 0.5, flat

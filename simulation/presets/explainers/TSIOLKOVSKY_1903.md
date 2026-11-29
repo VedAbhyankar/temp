@@ -4,7 +4,7 @@ In 1903 Konstantin Tsiolkovsky asked how fast a rocket can go in space, far from
 
 ### The calculator's answer
 
-Tsiolkovsky's answer, in his own letters: V = V₁ ln(1 + M₁/M). In the modern form, with m₀ = M + M₁ at the start and m₁ = M at the end, Δv = c ln(m₀/m₁), c the exhaust speed. It follows from the conservation of momentum: a parcel dm leaving at the velocity u relative to the body gives m dv = u dm, and dv = −c dm/m summed from m₀ to m₁ is c ln(m₀/m₁) (docs/tier_notes/tier4.md, "A body that sheds mass"). Tsiolkovsky took V₁ = 5 700 m/s for hydrogen burned with oxygen, the heat of the reaction turned wholly into the jet's motion. His formula then gives, for M₁/M = 1, 2, 5 and 10: 3 951, 6 262, 10 213 and 13 668 m/s. The speed grows only as the logarithm of the mass ratio: doubling the propellant from 5 to 10 times the rocket adds a third to the speed.
+Tsiolkovsky's answer, in his own letters: V = V₁ ln(1 + M₁/M). In the modern form, with m₀ = M + M₁ at the start and m₁ = M at the end, Δv = c ln(m₀/m₁), c the exhaust speed. It follows from the conservation of momentum: a parcel dm leaving at the velocity u relative to the body gives m dv = u dm, and dv = −c dm/m summed from m₀ to m₁ is c ln(m₀/m₁) (docs/notes/tier_notes/tier4.md, "A body that sheds mass"). Tsiolkovsky took V₁ = 5 700 m/s for hydrogen burned with oxygen, the heat of the reaction turned wholly into the jet's motion. His formula then gives, for M₁/M = 1, 2, 5 and 10: 3 951, 6 262, 10 213 and 13 668 m/s. The speed grows only as the logarithm of the mass ratio: doubling the propellant from 5 to 10 times the rocket adds a third to the speed.
 
 ### In the scene
 
@@ -20,7 +20,7 @@ At t = 2 s, every rocket is empty and coasts. M₁/M = 1 ends at 3 950.58 m/s, t
 
 The run is a rocket of 4 000 parcels: each keeps the momentum of rocket and parcel exactly, and the rocket ends below the continuous one by the left sum's shortfall. The bracket's width is c dm (1/m₁ − 1/m₀) for equal parcels, 0.71 m/s for M₁/M = 1 and 12.95 m/s for M₁/M = 10; it halves with the step, and the continuous rocket is its limit. The formula's figures lie inside every bracket. The engine's own logarithm (Tier 9's log, a range) gives the formula's values to 13 digits; the bracket proves them from sums of parcels alone.
 
-Tsiolkovsky's 5 700 m/s is the ideal of his time. The Saturn V's J-2 engine, the best hydrogen-oxygen engine of the Apollo flights, gave 4 204 N s/kg, an effective exhaust speed of 4 204 m/s (docs/plans/mission.md, DM.18): 74% of his ideal, so each of his speeds falls by the same 26%.
+Tsiolkovsky's 5 700 m/s is the ideal of his time. The Saturn V's J-2 engine, the best hydrogen-oxygen engine of the Apollo flights, gave 4 204 N s/kg, an effective exhaust speed of 4 204 m/s (docs/project/plans/mission.md, DM.18): 74% of his ideal, so each of his speeds falls by the same 26%.
 
 ### Try
 
@@ -55,4 +55,4 @@ scene.stop_at_time(decimal("2", SECOND))
 
 ### Sources
 
-K. E. Tsiolkovsky, "Issledovanie mirovykh prostranstv reaktivnymi priborami" (Exploration of world spaces by reactive devices), Nauchnoe Obozrenie, 1903, no. 5, pp. 45 to 75. The formula and V₁ = 5 700 m/s are his; the four speeds above are computed from them, and the digits of his printed table are still to be read against the 1903 scan (TO_READ). A theoretical figure carries no measured σ. The J-2's 4 204 N s/kg: Saturn V flight evaluation report AS-506, via docs/plans/mission.md, DM.18.
+K. E. Tsiolkovsky, "Issledovanie mirovykh prostranstv reaktivnymi priborami" (Exploration of world spaces by reactive devices), Nauchnoe Obozrenie, 1903, no. 5, pp. 45 to 75. The formula and V₁ = 5 700 m/s are his; the four speeds above are computed from them, and the digits of his printed table are still to be read against the 1903 scan (TO_READ). A theoretical figure carries no measured σ. The J-2's 4 204 N s/kg: Saturn V flight evaluation report AS-506, via docs/project/plans/mission.md, DM.18.

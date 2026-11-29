@@ -6,7 +6,7 @@ dτ = √(-ds^2)/c along the path, integrated by Simpson's rule; its truncation 
 the integrand's second derivative when the caller gives one, and otherwise estimated from the step
 halved (A15a.4).
 
-Derivation: docs/tier_notes/tier15a.md, "Clocks in the weak field".
+Derivation: docs/notes/tier_notes/tier15a.md, "Clocks in the weak field".
 """
 
 TIER = (15, "a")  # the tier that introduced this module

@@ -6,7 +6,7 @@
 - the period of a three-moment moon's small swing about the line to its planet;
 - the rate at which a ring of mass turns an oblate planet's spin axis round the ring's pole.
 
-Derivation: docs/tier_notes/tier6.md, "Re-opening 2: a body turning in three axes".
+Derivation: docs/notes/tier_notes/tier6.md, "Re-opening 2: a body turning in three axes".
 """
 
 TIER = (6, "")  # the tier that introduced this module
@@ -15,7 +15,7 @@ from mathematics.quantity import DIMENSIONLESS, Quantity, between, require, sqrt
 from mathematics import angles
 from mathematics.units_rotation import RADIAN_PER_SECOND
 
-AGM_STEPS = 40  # a cap; any step is sound (docs/rigor/tier6_audit.md, section 4.4)
+AGM_STEPS = 40  # a cap; any step is sound (docs/notes/rigor/tier6_audit.md, section 4.4)
 
 
 def agm(a, b):
@@ -23,7 +23,7 @@ def agm(a, b):
 
     a ← (a + b) / 2,  b ← √(a b)
 
-    Proof (docs/rigor/tier6_audit.md, section 4.4). For any a₀, b₀ > 0, min(a₀, b₀) ≤ M ≤
+    Proof (docs/notes/rigor/tier6_audit.md, section 4.4). For any a₀, b₀ > 0, min(a₀, b₀) ≤ M ≤
     max(a₀, b₀), and a₁ = (a₀ + b₀) / 2 ≥ √(a₀ b₀) = b₁ in either order (the arithmetic mean is
     not below the geometric). From n = 1 on, b_n ≤ b_(n+1) ≤ a_(n+1) ≤ a_n, so both sequences are
     monotone and bounded, with one limit M, and b_n ≤ M ≤ a_n. The interval iterates enclose the

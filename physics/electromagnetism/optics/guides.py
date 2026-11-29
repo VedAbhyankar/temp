@@ -8,7 +8,7 @@ below the first zero of J0, 2.405, a round core holds one. Between two flat perf
 a apart, a wave whose E lies along the plates must vanish at both: it fits only above the
 frequency m c / (2a), and below it dies along the guide.
 
-Derivation: docs/tier_notes/tier11d.md, "Metal, cages and guides".
+Derivation: docs/notes/tier_notes/tier11d.md, "Metal, cages and guides".
 """
 
 TIER = (11, "d")  # the tier that introduced this module

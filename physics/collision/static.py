@@ -2,7 +2,7 @@
 
 The limit of a body of infinite mass and moment of inertia: 1/m = 1/I = 0, so no impulse
 moves it. Its velocity and acceleration are zero for good. Derivation:
-docs/tier_notes/tier7.md, "A body that never moves".
+docs/notes/tier_notes/tier7.md, "A body that never moves".
 """
 
 TIER = (7, "")  # the tier that introduced this module

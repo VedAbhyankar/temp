@@ -60,7 +60,7 @@ and since e₀ = 0, summing the geometric series,
 
 With τ of order h^{p+1}, the {{define:global error}} after a fixed time is of order hᵖ: one power of h is lost to the number of steps, t/h. That is why a method of local order h³ is called second order, and why halving Verlet's step quarters its error after one period ({{ref:fig:8/halving}}).
 
-The factor e^{L t} is the price of the bound's generality. It allows every error to grow at the fastest rate the equations permit, and in an orbit L is of the order of ω, so the bound grows by e^{2π} ≈ 535 a turn. Tier 5's World meets the same growth in its proven part, where it appears as the wrapping effect, and tames it by following the error in a frame that turns with the motion (`docs/tier_notes/tier5.md`, "The rest, carried").[@hairer1993solving, sec. I.14] The errors of a symplectic method in an orbit grow far more slowly than equation {{num:eq:global-bound}} allows, the energy's not at all; the bound is true and loose.
+The factor e^{L t} is the price of the bound's generality. It allows every error to grow at the fastest rate the equations permit, and in an orbit L is of the order of ω, so the bound grows by e^{2π} ≈ 535 a turn. Tier 5's World meets the same growth in its proven part, where it appears as the wrapping effect, and tames it by following the error in a frame that turns with the motion (`docs/notes/tier_notes/tier5.md`, "The rest, carried").[@hairer1993solving, sec. I.14] The errors of a symplectic method in an orbit grow far more slowly than equation {{num:eq:global-bound}} allows, the energy's not at all; the bound is true and loose.
 
 ## Richardson's estimate, and when it holds {#sec:extrapolation}
 

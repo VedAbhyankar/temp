@@ -1,10 +1,10 @@
-"""The guide to dimensions and error ranges, docs/guide/correctness.html.
+"""The guide to dimensions and error ranges, docs/lab/guide/correctness.html.
 
 The guide is built; nobody writes it by hand: tools/build_guide.py fills a template
 with code cut from the engine's own files, an assumptions table read from the
 registries, and example results the engine works out as the page is built. Its
 instruments run in the reader's browser, on a JavaScript port of the engine's
-arithmetic, docs/guide/quantity.js.
+arithmetic, docs/lab/guide/quantity.js.
 
 These tests keep all of that honest. The page on disk is the page a fresh
 build makes, so it is never stale. Every piece of code it shows is its source
@@ -48,7 +48,7 @@ from simulation import readings
 from simulation.scene import Scene
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGE = ROOT / "docs" / "guide" / "correctness.html"
+PAGE = ROOT / "docs" / "lab" / "guide" / "correctness.html"
 HARNESS = ROOT / "tests" / "guide_port_harness.js"
 DENO = shutil.which("deno") or next(
     (path for path in ("/opt/homebrew/bin/deno", "/usr/local/bin/deno") if Path(path).exists()),
@@ -116,7 +116,7 @@ def test_every_instrument_is_on_the_page_and_every_control_has_an_id():
         assert re.search(r'\bid="[\w-]+"', control), control
     # the instruments run on the port, inlined with them
     for script in ("quantity.js", "applets.js"):
-        assert (ROOT / "docs" / "guide" / script).read_text(encoding="utf-8") in text
+        assert (ROOT / "docs" / "lab" / "guide" / script).read_text(encoding="utf-8") in text
 
 
 def test_every_assumption_in_the_registries_has_a_row_in_the_guide():

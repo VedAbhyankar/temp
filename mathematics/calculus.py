@@ -7,7 +7,7 @@ a function written for quantities gives its slope at a place with no formula of 
 Its base and its slope may be duals of an earlier seed, so a derivative can be
 differentiated again: a gradient of a gradient gives the second derivatives.
 
-Derivation: docs/tier_notes/tier5.md, "The potential, the field and the force".
+Derivation: docs/notes/tier_notes/tier5.md, "The potential, the field and the force".
 """
 
 TIER = (5, "")  # the tier that introduced this module

@@ -10,7 +10,7 @@ of these states, which no run here checks.
 
 The eigenvalues are checked against -1/(2 n^2) hartree, one test per level (n = 1, 2, 3),
 each within its declared error (the bracket's width plus the grid's estimate). Derivation:
-docs/tier_notes/tier14b.md.
+docs/notes/tier_notes/tier14b.md.
 """
 
 import pytest

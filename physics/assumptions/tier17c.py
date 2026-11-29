@@ -169,7 +169,7 @@ ASSUMPTIONS = (
         "moves), within its standard error. A run with orbit_moves adds a constant gauge angle to every scalar after "
         "each sweep, a gauge transformation that holds gauge-variant averages to zero by construction, so it is not a "
         "test of the ensemble. The unitary gauge (phi = 1 everywhere) is a gauge fixing that the action does not feel; "
-        "a gauge-variant value in it is not a physical result (Elitzur 1975, to read in docs/sources/TO_READ.md).",
+        "a gauge-variant value in it is not a physical result (Elitzur 1975, to read in docs/project/sources/TO_READ.md).",
         [f"{_HIGGS}.elitzur_orbit_mean", f"{_HIGGS}.unitary_gauge", f"{_HIGGS}.run"],
         [
             f"{_HIGGS_TESTS}test_elitzur_the_gauge_orbit_of_the_scalar_averages_to_zero_on_one_action",

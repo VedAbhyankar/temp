@@ -207,4 +207,4 @@ The force formulation keeping angular momentum at 25.83464 kg m²/s with the ene
 - MIT 18.02, *Multivariable Calculus*, Fall 2007, Denis Auroux: Lecture 12 (the gradient), Lectures 20 and 21 (conservative fields and potentials), Lecture 22 (Green's theorem), Lecture 28 (the divergence theorem), Lecture 31 (Stokes's theorem).
 - Andreas Griewank and Andrea Walther, *Evaluating Derivatives*, 2nd ed. (2008), Chapter 3: forward-mode differentiation, the method of dual numbers.
 - Jeffrey Mark Siskind and Barak A. Pearlmutter, "Perturbation Confusion and Referential Transparency" (2005): why nested derivatives need a tag for each seed.
-- The engine's reference: Tier 5's notes, `docs/tier_notes/tier5.md`, "The potential, the field and the force" and "Force or potential: what the choice changes".
+- The engine's reference: Tier 5's notes, `docs/notes/tier_notes/tier5.md`, "The potential, the field and the force" and "Force or potential: what the choice changes".

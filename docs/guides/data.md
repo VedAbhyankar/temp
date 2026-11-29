@@ -73,7 +73,7 @@ check citing the assumption that states the expansion. A fixed percentage thresh
   traced source: it is absent from the text and tables of Dallard et al. (2001), from Strogatz et al. (2005) with its
   Supplementary Information, and from Belykh et al. (2021), as read on 2026-10-08 (Dallard's figures were not read).
   It is out of `simulation/datasets/oscillators.py`, and no comparison used it; the gap is in
-  `docs/sources/TO_READ.md`.
+  `docs/project/sources/TO_READ.md`.
 - Where sources disagree (Le Verrier's 1859 figure for Mercury beside Newcomb's of 1882 and Clemence's of 1947),
   each is its own measurement, and the lesson tells the story of the disagreement.
 
@@ -86,13 +86,13 @@ check citing the assumption that states the expansion. A fixed percentage thresh
   y = 0.4531 is recorded from memory of that table. The paper was not opened, so the value is UNVERIFIED and has
   no uncertainty stated by the source. The record `GHIA_1982` (`simulation/datasets/cavity_ghia.py`) holds the two
   figures as statements, least count 1e-5 in u and 1e-4 in y, labelled UNVERIFIED; no comparison may cite them as
-  traced until the table is read (Sprint 20 of `docs/rigor/tier13a_audit.md`). The tests
+  traced until the table is read (Sprint 20 of `docs/notes/rigor/tier13a_audit.md`). The tests
   `tests/test_tier13a_cavity.py` and `tests/test_tier13a_flow_presets.py` read them from the record.
 - The comparison's own uncertainty is the grid's: the walled code at N = 16, 24 and 32 gives minima of -0.1754,
   -0.1868 and -0.1927 (A13a.2.2, measured), the relative differences from Ghia 16.9 %, 11.4 % and 8.6 %.
   Richardson's extrapolation of the three gives the observed order 0.872 and the limit -0.2137, with the labelled
   error estimate 0.0030 (the spread from the limit at order one, -0.2107); the gap to Ghia's -0.21090 is 0.0028.
-  The value is u at the table's place y = 0.4531; the profile's minimum can lie a little below it (`docs/tier_notes/tier13a.md`).
+  The value is u at the table's place y = 0.4531; the profile's minimum can lie a little below it (`docs/notes/tier_notes/tier13a.md`).
 
 ## Electrons as waves (14a)
 
@@ -159,7 +159,7 @@ may be set beside one measurement: Newton's and Einstein's predictions of Mercur
   4.1852 × 10⁻¹⁴ J/m³. No measured total energy density or peak frequency is in the record, so no verdict is given:
   the check of a T⁴ is numerical (the quadrature of Planck's u, its error stated in the engine).
 - Planck (1901) and Bose (1924) are cited for their derivations, with Crossref's bibliographic records; they are not
-  data, and their records are in `docs/tier_notes/tier14d.md`.
+  data, and their records are in `docs/notes/tier_notes/tier14d.md`.
 
 ## Tier 14d: white dwarfs
 
@@ -197,7 +197,7 @@ may be set beside one measurement: Newton's and Einstein's predictions of Mercur
   uncertainty; A5 is printed 6.675 (192) in eq. 16 and 6.678 in the abstract of Aoyama, Kinoshita and Nio (2018), and
   the record takes eq. 16's, with the abstract's figure in its note.
 - The theory's sigma is not a measurement: it is the propagated alpha uncertainty; the notes
-  (`docs/tier_notes/tier17b.md`).
+  (`docs/notes/tier_notes/tier17b.md`).
 
 ## Pulsar timing: PSR B1913+16 (Tier 15d)
 
@@ -355,7 +355,7 @@ They enter the presets SUPERNOVAE_ACCELERATE, AGE_OF_THE_UNIVERSE and HUBBLE_TEN
 - `POISEUILLE_HAGEN` (`simulation/datasets/poiseuille.py`): Hagen (1839) and Poiseuille (1846), the flow of water
   through fine tubes against pressure and radius. No figure is held. Both primary tables were not read on 2026-10-19
   (Wikisource returned a 404; no primary text reached the sandbox), so the record is empty and no figure is estimated.
-  The gap is in `docs/sources/TO_READ.md`. Until they are read, the channel's steady profile is compared only with its own closed form.
+  The gap is in `docs/project/sources/TO_READ.md`. Until they are read, the channel's steady profile is compared only with its own closed form.
 
 ## Hydrogen's series (Tier 14b.2)
 

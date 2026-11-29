@@ -12,7 +12,7 @@ and with the run's levels, (1/4 - 1/n^2) = 2 (eps_n - eps_2) since eps_n = -1/(2
 limit, the Rydberg R_inf = E_h / (h c) / 2 being half the hartree wavenumber. The air
 wavelength is lambda_vac / (1 + (n - 1)) with Edlen's index (constants.py).
 
-Derivation: docs/tier_notes/tier14b.md, "The Balmer lines".
+Derivation: docs/notes/tier_notes/tier14b.md, "The Balmer lines".
 """
 
 TIER = (14, "b")  # the tier that introduced this module
@@ -51,7 +51,7 @@ BALMER_LINES = (
 )
 ESTIMATE = (
     "estimate computed in floats from the run's levels (Eigen.estimate); the levels' errors are not carried into "
-    "the wavenumbers (docs/rigor/tier14b_audit.md, D7)"
+    "the wavenumbers (docs/notes/rigor/tier14b_audit.md, D7)"
 )
 
 

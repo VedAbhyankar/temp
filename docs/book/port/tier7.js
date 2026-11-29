@@ -15,7 +15,7 @@
  * λ is 1, a pair's impulses; a point without a reaction, as the applets make it, takes 1.
  *
  * Each operation is the engine's, done in the same order on the same operands with
- * the ports of Tier 0 (docs/guide/quantity.js) and Tier 1 (port/tier1.js), so it
+ * the ports of Tier 0 (docs/lab/guide/quantity.js) and Tier 1 (port/tier1.js), so it
  * gives the same bits. tests/test_book.py holds it to that under Deno.
  *
  * Loads as a classic script after those two, or as a module; it sets

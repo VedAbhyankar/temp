@@ -2,7 +2,7 @@
 -pi hbar c / (24 L) at each N, and the 3D plates' energy and pressure (A17a.1).
 
 Each figure is a closed form of physics/fields and of the electromagnetic field's
-plate result derived in docs/tier_notes/tier17a.md. Nothing here is fitted or measured.
+plate result derived in docs/notes/tier_notes/tier17a.md. Nothing here is fitted or measured.
 """
 
 from mathematics.quantity import METRE, Quantity

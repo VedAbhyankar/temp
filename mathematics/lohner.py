@@ -21,7 +21,7 @@ Interval Analysis, 1966); the frame Q' turns with the set, and a box in it does 
 Lohner, Einschliessung der Loesung gewoehnlicher Anfangs- und Randwertaufgaben, Karlsruhe,
 1988). The ranges are first-order estimates: D is taken at the nominal state, where an
 enclosure takes it over the set, and the pull's turn takes the pull at its mean over the step (A8.21).
-Derivation: docs/tier_notes/tier8.md, "Why the joints' ranges grew".
+Derivation: docs/notes/tier_notes/tier8.md, "Why the joints' ranges grew".
 """
 
 TIER = (8, "")  # the tier that introduced this module

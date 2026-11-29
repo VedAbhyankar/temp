@@ -7,7 +7,7 @@
 - schwarzschild.py: the exact static form √(1 - r_s/r) beside the weak-field rate.
 - assumptions.py: A15a.1 to A15a.4, those the engine enforces.
 
-Derivation: docs/tier_notes/tier15a.md.
+Derivation: docs/notes/tier_notes/tier15a.md.
 
 Tier 15b: geodesics in the Schwarzschild metric, the equatorial timelike orbit and its perihelion.
 
@@ -17,7 +17,7 @@ Tier 15b: geodesics in the Schwarzschild metric, the equatorial timelike orbit a
   6πGM/(c^2 a(1-e^2)), and the step-doubling estimate of the integrator's error (A15b.4).
 - assumptions.py: A15b.1 to A15b.4, those the engine enforces.
 
-Derivation: docs/tier_notes/tier15b.md.
+Derivation: docs/notes/tier_notes/tier15b.md.
 
 Tier 15c: light. Null geodesics of the Schwarzschild metric and the deflection of a ray grazing the Sun.
 
@@ -27,7 +27,7 @@ Tier 15c: light. Null geodesics of the Schwarzschild metric and the deflection o
 - shapiro.py: the Shapiro delay of a radar round trip past the Sun, integrated along the null geodesic and set
   against the chord between the endpoints in isotropic coordinates; the metric's PPN γ.
 
-Derivation: docs/tier_notes/tier15c.md.
+Derivation: docs/notes/tier_notes/tier15c.md.
 
 Tier 15d: gravitational waves, the orbit-averaged inspiral of a binary by quadrupole radiation.
 
@@ -37,5 +37,5 @@ Tier 15d: gravitational waves, the orbit-averaged inspiral of a binary by quadru
   simulation/datasets/hulse_taylor.py (rule 3), which the presets and tests read.
 - assumptions.py: A15d.1 and A15d.2, the assumptions this tier's formulas bring.
 
-Derivation: docs/tier_notes/tier15d.md.
+Derivation: docs/notes/tier_notes/tier15d.md.
 """

@@ -10,7 +10,7 @@ G's range (tests/test_tier5_world_error.py, steps_outside). A run stops at its f
 Each row: method, e, steps a period, the first miss (or "holds"), the step the flag rose and
 why (turn or remainder), the largest turn h kappa, the steps whose turn passed the limit and
 the largest share sigma read.
-Derivation: docs/tier_notes/tier5.md, "The step's turn" (A5.6, A5.32).
+Derivation: docs/notes/tier_notes/tier5.md, "The step's turn" (A5.6, A5.32).
 """
 
 import math

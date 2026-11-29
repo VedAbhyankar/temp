@@ -1,5 +1,5 @@
 """A patch of starting states carried by each integrator's map (A5.44): its area at every
-stage, beside the step's determinant derived in docs/tier_notes/tier5.md, "Phase space: a
+stage, beside the step's determinant derived in docs/notes/tier_notes/tier5.md, "Phase space: a
 step as a map of the plane"."""
 
 import re

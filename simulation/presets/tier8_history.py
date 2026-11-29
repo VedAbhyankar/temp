@@ -8,7 +8,7 @@ blocks keep their earlier form, a hanger's pull entered as a named force equal t
 m_w |g| at the block's place: the tension of a string whose hanger is at rest, exact while the
 block holds, and the sliding block's tension overstated by m_w a. A plane tilted
 slowly is not yet a turning body, so the block starts at rest on a plane already at the angle
-past slip that a slow tilt reaches first. Derivations: docs/tier_notes/tier8.md, "Euler's
+past slip that a slow tilt reaches first. Derivations: docs/notes/tier_notes/tier8.md, "Euler's
 slowly tilted plane" and "Leonardo's quarter".
 """
 

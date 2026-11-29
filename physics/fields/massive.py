@@ -35,7 +35,7 @@ It does not enter the force. The Casimir force is -dE/dL, and its massless limit
 Large mu L: the Dirichlet Casimir energy falls as exp(-2 mu L) (the image path of length 2L between the two ends),
 the periodic one as exp(-mu L) (the winding path of length L around the circle); see dirichlet_tail_asymptote.
 
-Derivation: docs/tier_notes/tier17a.md, "A massive field, periodic ends, and the sphere-plate sum".
+Derivation: docs/notes/tier_notes/tier17a.md, "A massive field, periodic ends, and the sphere-plate sum".
 """
 
 TIER = (17, "a")  # the tier that introduced this module

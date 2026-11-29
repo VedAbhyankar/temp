@@ -11,7 +11,7 @@ Along the axis two equal point molecules that meet exchange velocities, so the g
 same with collisions as without, labels aside: in one axis this is the ideal gas (A12.74). A
 molecule may also carry motion across the axis, in a cylinder of 2 or 3 axes; only the bath
 changes it, so such a gas is a gas whose molecules never meet. Plain numbers in SI units.
-Derivation: docs/tier_notes/tier12.md, "An engine made of molecules".
+Derivation: docs/notes/tier_notes/tier12.md, "An engine made of molecules".
 """
 
 TIER = (12, "")  # the tier that introduced this module

@@ -9,7 +9,7 @@ that scan: a digitisation, with a reading error that is a stated maximum (DATA.m
 
 What the paper prints and this repository has not read stays out: the oven temperature of
 each run and its uncertainty, the slit's and the rotor's dimensions, the paper's own table
-or error bars. They are listed in docs/sources/TO_READ.md.
+or error bars. They are listed in docs/project/sources/TO_READ.md.
 
 The scan has no error bars, so each sigma comes from the scatter of the 51 points about a
 smooth curve, a polynomial of degree 6 in V - 1 fitted to both runs (DATA.md, rule 3),
@@ -133,7 +133,7 @@ MILLER_KUSCH = Dataset(
     _measurements(),
     note="51 points digitised from a scan of the figure in a secondary source; the oven "
     "temperatures, the slit and rotor parameters and the paper's own error bars are unread "
-    "(docs/sources/TO_READ.md). Sigma is the scatter about a smooth curve, with the reading "
+    "(docs/project/sources/TO_READ.md). Sigma is the scatter about a smooth curve, with the reading "
     "errors added: it tests Maxwell and Boltzmann's distribution, and cannot test the curve.",
 )
 

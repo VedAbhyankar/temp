@@ -55,7 +55,7 @@ COLLISIONS = Dataset(
             SCHOLIUM_1729,
             "The same statement read as a stated maximum, a rectangular uncertainty, "
             "sigma = a / sqrt(3) with a = 1/32 of the motion: 0.018 (JCGM 100:2008, "
-            "section 4.3.7; docs/plans/decisions.md, decision 3).",
+            "section 4.3.7; docs/project/plans/decisions.md, decision 3).",
             "stated maximum",
         ),
         _ratio(

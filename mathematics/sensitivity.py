@@ -14,7 +14,7 @@ carried through a step by the same steps the run takes. The kick needs the slope
 curvatures of the pull at the step's places (_Pull). The sums that bound each part are
 floats made safe by a margin (UP, gamma).
 
-Derivation: docs/tier_notes/tier5.md, "The World's error, derived".
+Derivation: docs/notes/tier_notes/tier5.md, "The World's error, derived".
 """
 
 TIER = (5, "")  # the tier that introduced this module

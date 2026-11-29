@@ -76,4 +76,4 @@ scene.stop_at_time(decimal("0.5", SECOND))
 
 ### Sources
 
-C. Wren, "Lex naturae de collisione corporum", and C. Huygens, "Regles du mouvement dans la rencontre des corps", Philosophical Transactions 3 and 4 (1669); C. Huygens, De motu corporum ex percussione (1703), Propositions VIII and XI; R. Descartes, Principia philosophiae (1644), Part II, the rules of collision; I. Newton, Principia (Motte, 1729), the Scholium after Corollary VI; MIT 8.01 Fall 1999 (Lewin), Lecture 16. The papers' pages are listed in docs/sources/TO_READ.md, unread.
+C. Wren, "Lex naturae de collisione corporum", and C. Huygens, "Regles du mouvement dans la rencontre des corps", Philosophical Transactions 3 and 4 (1669); C. Huygens, De motu corporum ex percussione (1703), Propositions VIII and XI; R. Descartes, Principia philosophiae (1644), Part II, the rules of collision; I. Newton, Principia (Motte, 1729), the Scholium after Corollary VI; MIT 8.01 Fall 1999 (Lewin), Lecture 16. The papers' pages are listed in docs/project/sources/TO_READ.md, unread.

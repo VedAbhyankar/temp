@@ -6,7 +6,7 @@ fixed point. Each spring's pull is equal and opposite on its two ends (A9.1), so
 between bodies keep the system's momentum. Masses whose spring has fallen below its solid
 length have met and move as one lump, by Tier 4's perfectly inelastic collision (A9.13).
 
-Derivation: docs/tier_notes/tier9.md, "Waves, from Newton's second law".
+Derivation: docs/notes/tier_notes/tier9.md, "Waves, from Newton's second law".
 """
 
 TIER = (9, "")  # the tier that introduced this module

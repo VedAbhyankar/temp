@@ -4,8 +4,8 @@ An impulse j n on body b and -j n on body a, at the point p, changes each body's
 velocity and spin. The closing speed u is the speed of b's point relative to a's along the
 normal n, below zero while the points approach. It changes by j K, so j = -(1 + e) u / K
 turns u into -e u. The range e may take is a parameter: 0 to 1 in our universe, the range a
-scene's universe bends it to otherwise (docs/UNIVERSES.md). Derivation:
-docs/tier_notes/tier7.md, "The impulse at a point".
+scene's universe bends it to otherwise (docs/notes/UNIVERSES.md). Derivation:
+docs/notes/tier_notes/tier7.md, "The impulse at a point".
 
 Here e is the coefficient of restitution, the ratio of the speed of separation to the speed
 of approach, and K is the inverse effective mass at the point (inverse_effective_mass).

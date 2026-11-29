@@ -6,7 +6,7 @@ oscillator with L for the mass, R for the damping and 1/C for the stiffness (A11
 omega_0 = 1/sqrt(L C) and gamma = R/(2 L), and Tier 9's closed forms give its charge and
 current in every regime.
 
-Derivation: docs/tier_notes/tier11b.md, "The circuit is Tier 9's oscillator".
+Derivation: docs/notes/tier_notes/tier11b.md, "The circuit is Tier 9's oscillator".
 """
 
 TIER = (11, "b")  # the tier that introduced this module

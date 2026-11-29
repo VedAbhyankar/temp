@@ -5,7 +5,7 @@ the scene's x axis, and its angular velocity move by forward Euler under α = τ
 ½ |α| dt² declared on the orientation (A6.4). It turns in a plane, where an orientation
 is a single angle (A6.5).
 
-Derivation: docs/tier_notes/tier6.md, "Torque and angular acceleration" to "A pull that turns".
+Derivation: docs/notes/tier_notes/tier6.md, "Torque and angular acceleration" to "A pull that turns".
 """
 
 TIER = (6, "")  # the tier that introduced this module

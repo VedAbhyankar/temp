@@ -22,7 +22,7 @@ One wave bench, "Frustrated reflection", with one experiment, "Two blocks of N-B
 
 At t = 0 s, the curve starts at 1 where the blocks touch and falls steeply, then flattens toward zero over about 600 nm.
 
-At t = 0.002 s, the scene stops. The shares crossing are 0.6099965 ± 3 × 10⁻⁶ at 100 nm, 0.2355887 ± 2 × 10⁻⁶ at 200 nm and 0.01162792 ± 2 × 10⁻⁷ at 500 nm by the closed form; the layer matrix gives the same figures with wider ranges, ± 2 × 10⁻⁵, ± 1 × 10⁻⁵ and ± 1 × 10⁻⁶. The ray model gives 0 at each. No evidence row stands here: the experiment compares two calculations, with no measurement beside them (the frustrated reflection of the older literature is untraced, docs/sources/TO_READ.md).
+At t = 0.002 s, the scene stops. The shares crossing are 0.6099965 ± 3 × 10⁻⁶ at 100 nm, 0.2355887 ± 2 × 10⁻⁶ at 200 nm and 0.01162792 ± 2 × 10⁻⁷ at 500 nm by the closed form; the layer matrix gives the same figures with wider ranges, ± 2 × 10⁻⁵, ± 1 × 10⁻⁵ and ± 1 × 10⁻⁶. The ray model gives 0 at each. No evidence row stands here: the experiment compares two calculations, with no measurement beside them (the frustrated reflection of the older literature is untraced, docs/project/sources/TO_READ.md).
 
 ### What it shows
 

@@ -8,7 +8,7 @@ for the observations Le Verrier and Adams reduced. A predicted planet enters on 
 author printed, in the ecliptic, carried back to 1690 by Kepler's equation. The runs ship
 precomputed (tools/long_runs.py neptune), with their seeds (decision 6).
 
-Derivations: docs/tier_notes/tier5.md, "Uranus wanders, and Neptune is found".
+Derivations: docs/notes/tier_notes/tier5.md, "Uranus wanders, and Neptune is found".
 """
 
 import math

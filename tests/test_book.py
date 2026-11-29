@@ -28,7 +28,7 @@ from simulation import presets
 ROOT = Path(__file__).resolve().parents[1]
 BOOK = ROOT / "docs" / "book"
 SOURCES = sorted(p for p in (BOOK / "src").glob("*.md") if p.name != "book.md")
-NOTES = sorted((ROOT / "docs" / "tier_notes").glob("tier*.md"))
+NOTES = sorted((ROOT / "docs" / "notes" / "tier_notes").glob("tier*.md"))
 FIGURE = re.compile(r"\{\{svg:([\w.]+)\}\}")
 APPLET = re.compile(r"\{\{applet:([\w.]+)\}\}")
 PRESET = re.compile(r"\]\(preset:([^)\s]*)\)")
@@ -464,7 +464,7 @@ def test_the_lessons_window_shows_each_figure_with_its_number(built, build):
     from viz.lessons import readable
 
     numbers = json.loads(built[build.LESSON_NUMBERS])
-    text = (ROOT / "docs" / "tier_notes" / "tier0.md").read_text(encoding="utf-8")
+    text = (ROOT / "docs" / "notes" / "tier_notes" / "tier0.md").read_text(encoding="utf-8")
     shown = readable(text, 0)
     assert "{{" not in shown and ":::" not in shown and "{#eq:" not in shown
     figures = [

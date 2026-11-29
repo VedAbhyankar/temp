@@ -5,7 +5,7 @@ They are diagnostics. They read a particle and leave it as it was, and no step c
 particle. Beneath them, kinetic and potential take plain quantities, so a recorded state
 is read the same way.
 
-Derivation: docs/tier_notes/tier3.md, "The formulas".
+Derivation: docs/notes/tier_notes/tier3.md, "The formulas".
 """
 
 TIER = (3, "")  # the tier that introduced this module
@@ -43,7 +43,7 @@ def kinetic(mass, velocity, signs=POSITIVE, norm=None):
 
     Each component is squared by Tier 1's _square (A1.3), whose range is that of the square
     of a value within its range, so no range of a square falls below zero, and a sum of
-    squares is at least zero (docs/rigor/tier2_4_audit.md, section 4.7). The mass enters
+    squares is at least zero (docs/notes/rigor/tier2_4_audit.md, section 4.7). The mass enters
     once, as ½ m, and each component once, so for a positive mass K's range is the exact
     one and for a negative mass (A2.2 bent) the product with m keeps the bound.
 

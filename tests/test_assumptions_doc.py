@@ -1,4 +1,4 @@
-"""docs/assumptions/tier<N>.md, and the index in docs/ASSUMPTIONS.md, list every assumption the registries hold, as
+"""docs/notes/assumptions/tier<N>.md, and the index in docs/notes/ASSUMPTIONS.md, list every assumption the registries hold, as
 tools/assumptions_table.py writes them (one file per tier, item 111)."""
 
 import subprocess
@@ -18,7 +18,7 @@ def test_every_registered_assumption_has_a_row_in_its_tier_file():
     from simulation.readings import assumptions_held
 
     rows = set()
-    for path in sorted((ROOT / "docs" / "assumptions").glob("tier*.md")):
+    for path in sorted((ROOT / "docs" / "notes" / "assumptions").glob("tier*.md")):
         rows |= {line for line in path.read_text(encoding="utf-8").split("\n") if line.startswith("| A")}
     for entry in assumptions_held():
         assert any(row.startswith(f"| {entry['id']} |") for row in rows), entry["id"]

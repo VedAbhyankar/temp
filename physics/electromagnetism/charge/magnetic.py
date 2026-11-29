@@ -6,7 +6,7 @@ Every source is a current, so the lines of B close: div B = 0, and B = curl A (A
 flat scene a source lies in the plane and B at a place of the plane is the number B_z across
 it: a wire in the plane, a loop in the plane, a dipole across it, a charge moving in it (A11.7).
 
-Derivation: docs/tier_notes/tier11a.md, "A current turns a needle" and "Lines that close".
+Derivation: docs/notes/tier_notes/tier11a.md, "A current turns a needle" and "Lines that close".
 """
 
 TIER = (11, "a")  # the tier that introduced this module

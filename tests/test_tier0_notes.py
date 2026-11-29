@@ -1,4 +1,4 @@
-"""Tier 0's notes, docs/tier_notes/tier0.md, a lesson and then its reference, kept in step with the code.
+"""Tier 0's notes, docs/notes/tier_notes/tier0.md, a lesson and then its reference, kept in step with the code.
 
 The notes fail here when a section is missing, a source of the literature is uncited,
 or an assumption or a preset has no place in them.
@@ -7,7 +7,7 @@ or an assumption or a preset has no place in them.
 from registry_checks import ROOT
 from simulation import presets, readings
 
-NOTES = ROOT / "docs" / "tier_notes" / "tier0.md"
+NOTES = ROOT / "docs" / "notes" / "tier_notes" / "tier0.md"
 SECTIONS = (
     "## 1. ",
     "## Reference",

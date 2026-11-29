@@ -12,7 +12,7 @@ own pendulum collisions, his three worked cases, set beside the precision he sta
 them. Each build function calls the Scene's public methods and nothing else, written out
 in full so its explainer can show the very same code.
 
-Derivations: docs/tier_notes/tier4.md.
+Derivations: docs/notes/tier_notes/tier4.md.
 """
 
 from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal

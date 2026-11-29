@@ -13,7 +13,7 @@ level of a nested dual.
 - atan x by its alternating series on |x| <= tan(pi/8), reduced by atan x = pi/2 - atan(1/x)
   and atan x = pi/4 + atan((x - 1)/(x + 1)); the tail is at most the next term.
 
-Derivation: docs/tier_notes/tier11a.md, "Functions with proven ranges".
+Derivation: docs/notes/tier_notes/tier11a.md, "Functions with proven ranges".
 """
 
 TIER = (11, "a")  # the tier that introduced this module

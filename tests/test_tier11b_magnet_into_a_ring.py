@@ -1,6 +1,6 @@
 """Tier 11b's trigger made to pass: a magnet of 1 A m^2 carried at 1 m/s along the axis of a
 copper ring 5 cm in radius, bent from wire 1 mm in radius, drives a current round the ring,
-and the current pushes the magnet back (docs/plans/tier11b.md, "The trigger")."""
+and the current pushes the magnet back (docs/project/plans/archive/tier11b.md, "The trigger")."""
 
 import pytest
 

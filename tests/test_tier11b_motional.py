@@ -1,5 +1,5 @@
 """Tier 11b's motional EMF: a bar on rails, Faraday's disc, the spinning ring, the disc as a
-motor, the Hall effect (docs/plans/tier11b.md, commit 8)."""
+motor, the Hall effect (docs/project/plans/archive/tier11b.md, commit 8)."""
 
 from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, agrees
 from mathematics.angles import PI

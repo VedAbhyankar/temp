@@ -45,7 +45,7 @@ project's own rules and wins where a general guide differs; folders keep only no
    Excludes: <what was deliberately NOT added even though tempting>
    Ref: <literature source + lecture/section>
    ```
-7. Cite the literature (course, instructor, lecture number) in `docs/tier_notes/tierN.md`
+7. Cite the literature (course, instructor, lecture number) in `docs/notes/tier_notes/tierN.md`
    for every tier, per the Literature Map in the spec.
 8. If a tier boundary turns out wrong while implementing, say so explicitly with the
    concrete code-level reason — don't quietly reorder tiers.
@@ -73,19 +73,19 @@ docs/
 Read `HANDOVER.md`: where the project stands (every tier, 0 to 19, on `main` since 2026-10-17,
 section 4), how to run it, the ideas a newcomer must hold, the open work, and how the
 owner works. The documents at the top of the repository (this file, `HANDOVER.md`, `README.md`,
-`docs/plans/status.md`) describe the whole scope, every tier at the same depth; a tier that lands
+`docs/project/plans/status.md`) describe the whole scope, every tier at the same depth; a tier that lands
 or changes is written into each of them at the same stop. The tools are described
 in `tools/README.md`.
 
 ## FIRST: the rigour sweep (2026-10-13, owner item 74)
 
-All work stops except the rigour sweep (`docs/plans/rigor_sweep.md`) until its gate passes, and the front's work of
+All work stops except the rigour sweep (`docs/project/plans/rigor_sweep.md`) until its gate passes, and the front's work of
 item 111 (the branch tiers, merged into `main` by the gate of owner item 110 by 2026-10-17, and the rest of Phase A,
-`docs/plans/phase_a_rest.md`). Rigour, accuracy,
+`docs/project/plans/phase_a_rest.md`). Rigour, accuracy,
 precision, error tracking, least counts and dimensional accuracy are paramount; no deviation without the owner's
 explicit approval after a detailed inquiry, or a source that itself gives no uncertainty. Every number a proven
 enclosure or a labelled estimate, in every tier from 0 to 19 and every layer (`rigor_sweep.md` section 7); every mathematical object a type and every operation a named function, built here
-with its proof (calculus, analysis, sets, complex numbers, linear algebra, Fourier, groups, fields: `docs/plans/
+with its proof (calculus, analysis, sets, complex numbers, linear algebra, Fourier, groups, fields: `docs/project/plans/
 mathematics_advanced.md`); every physical law a named function; every historical figure in a dataset record with its
 source and least count, read by the code; every assumption enforced as an exception on the line of its check where a
 check is possible; every tolerance derived; the book records all the mathematics with full proofs.
@@ -109,7 +109,7 @@ Gathered since the sessions that built Tiers 0-7 and at every session since; the
 - Substance over tests: physics, simulation, presets and explanations first; tests
   later, and not the measure of progress.
 - Each tier gets notes, a granular walkthrough, explainers, and a guide page for its
-  hardest parts (docs/guide/pages/), in the word style of docs/guides/project-style.md
+  hardest parts (docs/lab/guide/pages/), in the word style of docs/guides/project-style.md
   (`python tools/style.py scan` reports 0 hits).
 - Assets (HTML pages and the like) are local files in the repo, built by a script,
   never published as links.
@@ -117,11 +117,11 @@ Gathered since the sessions that built Tiers 0-7 and at every session since; the
 - Delegate and parallelise large work to agents in worktrees; granular commits.
 - Real data in every trigger and lesson, historical above all, each figure with its source and uncertainty
   (`docs/guides/data.md`); each theory's prediction set beside it in standard uncertainties (3σ agree, 5σ disagree).
-- The lessons are per-tier documents (`docs/tier_notes/tierN.md`). The book is a book (`docs/book/`): authored in
+- The lessons are per-tier documents (`docs/notes/tier_notes/tierN.md`). The book is a book (`docs/book/`): authored in
   the voice of a veteran professor, in parts whose chapters run into one another along shared arcs, chapters of
   differing shape, rigorous, richly illustrated and interactive, with history and numerical methods in depth
   (`docs/book/STYLE.md`, `docs/book/OUTLINE.md`).
-- The goal: every tier through 13b built in code, then Phase A of `docs/plans/tier15_onward.md` (Tiers 13a, 14a to 14e,
+- The goal: every tier through 13b built in code, then Phase A of `docs/project/plans/tier15_onward.md` (Tiers 13a, 14a to 14e,
   15a to 15d, 16 to 19) to the initial design's limits, the restructuring (Phase R, numpy allowed in its numerical
   backend), then Phase B; and the book complete. Substance first: the physics, the
   simulation, the presets, the lessons and the book are the measure of progress, the test count is no measure.
@@ -145,7 +145,7 @@ Gathered since the sessions that built Tiers 0-7 and at every session since; the
 - More control in the simulation: vectors toggled on and off, vector and Cartesian views side by side, the norm of a
   vector a Scene choice apart from the distance between bodies, each with its wacky world, live in the sandbox.
 - Merge work as it passes review, in dependency order. The owner's notes come from whatever `main` they last pulled
-  (`docs/plans/owner_notes_*.md`).
+  (`docs/project/plans/owner_notes_*.md`).
 - The code follows the architecture and the theory's abstractions: vectors in the theory are `Vector`s in the code,
   with vector operations; operators the theory uses (differentiation, integration, the gradient) are named functions
   used everywhere they apply, once added (`docs/guides/project-style.md`, Code).
@@ -157,13 +157,13 @@ Gathered since the sessions that built Tiers 0-7 and at every session since; the
 - The book is self-contained: every historical experiment told in full (setup drawn, numbers as recorded, reduction,
   uncertainty) before its modern form; no quantity without how it was measured; every leap of perspective (the kinds
   of mass, forces and potentials, forces and fields, conservation and force laws) worked out at length; a citation
-  reaches its source in one click (`docs/plans/owner_notes_2026-10-08.md`).
+  reaches its source in one click (`docs/project/plans/owner_notes_2026-10-08.md`).
 - Merges into `main` go in tier order (0, 1, 2, ... 11a, 11b, 11c, 11d, 12, 13b), within a tier in dependency order.
 - At most seven agents at once in a session, all kinds together (2026-10-12); every task a granular sprint of 5 to
   10 minutes with one checkable result, committed and pushed at its end (`.claude/skills/delegation/SKILL.md`).
 - Scheduled changes superpose (2026-10-11): a change scheduled in a preset or the sandbox adds to the preset's
   settings (6 m/s² at t = 3 s acts on top of a preset's −9.8 m/s²), with its own start and end
-  (`docs/plans/owner_notes_2026-10-11.md`, item 58).
+  (`docs/project/plans/owner_notes_2026-10-11.md`, item 58).
 - The book's themes without a template (2026-10-11): the threads are the book's unity, taken up where the argument
   reaches them, never a set per-chapter form ("five threads" paragraphs, "what we gain"); conserved quantities,
   invariants and the philosophy of their treatment handled with care, and the historical choices that gave a
@@ -171,19 +171,19 @@ Gathered since the sessions that built Tiers 0-7 and at every session since; the
   evidence later showed (item 59).
 - The history of physics (2026-10-11, items 60 to 65): a worldwide road-tree of physics from its reliable beginning
   to the present, every node a paradigm with a full literature survey, the less-cited contributions (India, China and
-  others) given their due (`docs/plans/history_roadtree.md`); the book becomes that history told as a university physics
+  others) given their due (`docs/project/plans/history_roadtree.md`); the book becomes that history told as a university physics
   book; the direction is ever more advanced physics (general relativity, quantum and beyond); reports stay at the level
   of capabilities and plans.
 - Worlds (2026-10-12, item 69): a preset is a world first, with the proof's minimal model inside it as a check; each
   topic a family of presets (base case, historical apparatus, sweep, coupled effect, breakdown, alternate universe);
   each lesson built around its runs, told stage by stage with figures read from the run; render time does not matter.
-  At the end: worlds written in a total world language, measured by benchmark worlds (`docs/plans/worlds.md`).
+  At the end: worlds written in a total world language, measured by benchmark worlds (`docs/project/plans/worlds.md`).
 - The sliding window (2026-10-15, item 100): every agent works in a window of three consecutive groups of tiers, deep,
-  then the window slides by one; at the end of the scope it wraps to Tier 0 (`docs/plans/window.md`).
+  then the window slides by one; at the end of the scope it wraps to Tier 0 (`docs/project/plans/window.md`).
 - Two speeds (2026-10-16, item 111): four agents at the front merge the branch tiers and build the scope forward,
   writing to the sweep's standard as they go; three at the rear run the sliding window from Tier 0, sprints by
   severity. The documents in five families (book, lab, tier notes, history, the project's own); the book written by an
-  Opus lane chapter by chapter against a ledger of every note on it (item 113; `docs/plans/consolidation.md`).
+  Opus lane chapter by chapter against a ledger of every note on it (item 113; `docs/project/plans/consolidation.md`).
 - Decisions (2026-10-15, item 94): the coordinating session takes the best decision itself wherever it would ask the
   owner, by the project's rules and the owner's earlier answers as precedent, records it with its reason in the
   owner's notes, and proceeds; the owner may overrule.

@@ -4,7 +4,7 @@ The push the first body gives the second and the push the second gives the first
 equal and opposite at one instant, F_12 = -F_21, so a pair adds nothing to the two
 bodies' total. The same holds for a pair's time integral, a push over an instant.
 
-Derivation: docs/tier_notes/tier2.md, "The third law, registered".
+Derivation: docs/notes/tier_notes/tier2.md, "The third law, registered".
 """
 
 TIER = (2, "")  # the tier that introduced this module

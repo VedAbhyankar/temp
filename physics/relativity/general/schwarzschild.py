@@ -4,7 +4,7 @@ The Schwarzschild radius is r_s = 2 G M / c^2. For a static clock at r, the exac
 With Φ = -G M / r, 1 + 2Φ/c^2 = 1 - r_s/r, so the weak-field rate and this one are the same function
 of r; the forms differ in the spatial part of the metric, at the order Φ/c^2 (A15a.3).
 
-Derivation: docs/tier_notes/tier15a.md, "The exact form beside the weak field".
+Derivation: docs/notes/tier_notes/tier15a.md, "The exact form beside the weak field".
 """
 
 TIER = (15, "a")  # the tier that introduced this module

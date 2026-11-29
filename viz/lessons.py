@@ -2,7 +2,7 @@
 
 On the left, the contents: every tier's lesson, titled by its notes' first heading, with the
 lesson's sections beneath it, and below them the lesson's presets. In the middle, the lesson:
-the tier's notes, docs/tier_notes/tier<N>.md, rendered at a comfortable width. The bar above
+the tier's notes, docs/notes/tier_notes/tier<N>.md, rendered at a comfortable width. The bar above
 it links to the book, docs/book/, a book in its own right: where it is built and QtWebEngine
 runs, Book shows it in place of the lesson (viz.book_view), and Open the book in the browser
 opens it there. In either, a link to preset:KEY loads that preset, as does a preset's card in
@@ -53,9 +53,9 @@ from viz.top_bar import TopBar, menu_button
 from viz.widgets import sized
 
 ROOT = Path(__file__).resolve().parents[1]
-NOTES = ROOT / "docs" / "tier_notes"
+NOTES = ROOT / "docs" / "notes" / "tier_notes"
 BOOK = ROOT / "docs" / "book"
-NUMBERS = ROOT / "docs" / "tier_notes" / "numbers.json"  # the lessons' figure and equation numbers
+NUMBERS = ROOT / "docs" / "notes" / "tier_notes" / "numbers.json"  # the lessons' figure and equation numbers
 TITLE = "Physics engine lessons"
 PRESET_SCHEME = book_view.PRESET_SCHEME
 _NOTE = re.compile(r"tier(\d+[a-z]?)\.md")
@@ -112,7 +112,7 @@ def readable(text, tier):
     """A lesson's notes as Qt's Markdown can show them. A figure keeps its number and
     caption and names the module that draws it (tools/book_figures/tierN.py), an
     equation keeps its number, and a reference gives the number it names, from
-    docs/tier_notes/numbers.json, which tools/build_book.py writes. LaTeX in $...$ and $$...$$
+    docs/notes/tier_notes/numbers.json, which tools/build_book.py writes. LaTeX in $...$ and $$...$$
     is set as Unicode (viz/latex_text.py)."""
     numbers = {}
     found = NUMBERS if NUMBERS.exists() else None
@@ -342,7 +342,7 @@ class LessonsWindow(SandboxWindow):
             (each for each in self.lessons if tier_key(each.tier) == tier_key(tier)), None
         )
         if lesson is None:
-            self._fail(f"No lesson for Tier {tier}: docs/tier_notes/tier{tier}.md does not exist.")
+            self._fail(f"No lesson for Tier {tier}: docs/notes/tier_notes/tier{tier}.md does not exist.")
             return False
         self._show_text(lesson)
         self._mark(lesson, None)

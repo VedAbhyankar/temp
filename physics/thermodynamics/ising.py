@@ -9,7 +9,7 @@ Metropolis's single flips or by Wolff's clusters, each reading uniform numbers f
 stream it is given (A12.64). Its energy and magnetization are kept as whole numbers
 and changed exactly at each flip.
 
-Derivation: docs/tier_notes/tier12.md, "The Ising model".
+Derivation: docs/notes/tier_notes/tier12.md, "The Ising model".
 """
 
 TIER = (12, "")  # the tier that introduced this module

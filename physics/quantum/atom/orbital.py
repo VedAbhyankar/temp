@@ -16,7 +16,7 @@ leading power of the series (A14b.10). The wave function psi = R Y_lm is the pro
 angular.spherical_harmonic (A14b.8), so |psi|^2 integrates to 1 over space, by the radial normalisation and the
 harmonic normalisation of angular.py.
 
-Derivation: docs/tier_notes/tier14b.md, "Orbitals in three dimensions".
+Derivation: docs/notes/tier_notes/tier14b.md, "Orbitals in three dimensions".
 """
 
 TIER = (14, "b")  # the tier that introduced this module

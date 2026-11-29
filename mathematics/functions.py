@@ -6,7 +6,7 @@ log writes x = m 2^e with m within a factor sqrt 2 of 1 and sums 2 atanh((m - 1)
 A damped swing's envelope e^(-gamma t), a self-excited one's e^(sigma t) and the decay of a
 chain driven above its highest note need them.
 
-Derivation: docs/tier_notes/tier9.md, "exp and log with proven ranges".
+Derivation: docs/notes/tier_notes/tier9.md, "exp and log with proven ranges".
 """
 
 TIER = (9, "")  # the tier that introduced this module

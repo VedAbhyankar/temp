@@ -49,4 +49,4 @@ Move α_s(m_Z) by its σ of 0.0009: the one-loop value at m_τ moves by 0.005, t
 ### Sources
 
 - S. Navas et al. (Particle Data Group), Phys. Rev. D 110, 030001 (2024), QCD review, revised August 2023 by J. Huston, K. Rabbertz and G. Zanderighi: eq. 9.3 (the β-function coefficients) and section 9.4.8 (α_s(m_Z²) = 0.1180 ± 0.0009). The review is at https://pdg.lbl.gov/2024/reviews/rpp2024-rev-qcd.pdf.
-- The quark masses are from the PDG 2024 quark summary table, in `simulation/datasets/octet.py` and `physics/fields/standard_model/running.py`; the tier's account is in `docs/tier_notes/tier17d.md`.
+- The quark masses are from the PDG 2024 quark summary table, in `simulation/datasets/octet.py` and `physics/fields/standard_model/running.py`; the tier's account is in `docs/notes/tier_notes/tier17d.md`.

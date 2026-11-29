@@ -1,6 +1,6 @@
 ### The question
 
-On 31 March 1851 Léon Foucault hung a bob from the dome of the Panthéon in Paris and let it swing. The scene takes the figures usually given for it, 28 kg on a 67 m wire, and the Panthéon's stated latitude, 48.8462° N, as its inputs: none is printed in Foucault's note, and none is yet traced to a primary source (`docs/sources/TO_READ.md`, D10.1), so no measured rate stands beside the run. The floor turned beneath the swing. How fast does its plane turn, and where does the turning come from in a theory with no Coriolis force written in it?
+On 31 March 1851 Léon Foucault hung a bob from the dome of the Panthéon in Paris and let it swing. The scene takes the figures usually given for it, 28 kg on a 67 m wire, and the Panthéon's stated latitude, 48.8462° N, as its inputs: none is printed in Foucault's note, and none is yet traced to a primary source (`docs/project/sources/TO_READ.md`, D10.1), so no measured rate stands beside the run. The floor turned beneath the swing. How fast does its plane turn, and where does the turning come from in a theory with no Coriolis force written in it?
 
 ### The calculator's answer
 

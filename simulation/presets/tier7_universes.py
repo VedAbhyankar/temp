@@ -3,7 +3,7 @@
 A universe where a contact's two pushes act on parallel lines apart (A7.5 bent): equal and
 opposite, so momentum is kept, and a couple, so angular momentum is not. Each build calls the
 Scene's public methods alone, so its explainer can show the same code. The contract:
-docs/UNIVERSES.md; the derivation: docs/tier_notes/tier7.md, "Pushes on two lines".
+docs/notes/UNIVERSES.md; the derivation: docs/notes/tier_notes/tier7.md, "Pushes on two lines".
 """
 
 from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal

@@ -120,5 +120,5 @@ KATER = Dataset(
     note="Kater's inch is the inch of the scale he names; today's inch, 0.0254 m, is the "
     "conversion used, and the three scales' spread (3.7 parts in 10^5) bounds the "
     "difference. The 39.13929 inches the Tier 9 register names (D9.7) is not in the pages "
-    "read; it stays in docs/sources/TO_READ.md.",
+    "read; it stays in docs/project/sources/TO_READ.md.",
 )

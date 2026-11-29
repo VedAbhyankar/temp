@@ -11,7 +11,7 @@ A coil of N turns bunched in one ring has L = N^2 L_ring and two such coils M = 
 With k = M / sqrt(L1 L2) -> 1, no winding resistance and a load far above Omega L2's share,
 the ratio tends to N2 / N1: the ideal transformer, a limit the run reaches with its gap shown.
 
-Derivation: docs/tier_notes/tier11b.md, "Machines".
+Derivation: docs/notes/tier_notes/tier11b.md, "Machines".
 """
 
 TIER = (11, "b")  # the tier that introduced this module

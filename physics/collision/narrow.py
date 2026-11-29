@@ -3,7 +3,7 @@
 The separating axis test decides whether two convex outlines touch; the face of least
 penetration gives the normal; clipping the incident face gives up to two points.
 Decisions are made on the values the step reached, and what the ranges leave open is
-named. Derivation: docs/tier_notes/tier7.md, "The separating axis test" and "The
+named. Derivation: docs/notes/tier_notes/tier7.md, "The separating axis test" and "The
 contact manifold".
 
 The entry point is `contact`. It returns a Manifold: the unit normal from the first body

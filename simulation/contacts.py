@@ -3,7 +3,7 @@
 The scene's shaped bodies are tried pair by pair. The touching pairs are solved
 together, island by island, by the engine's sequential impulses; the result is
 applied, each touched body's calculators begin again, and each island is logged with
-its checks. Derivation: docs/tier_notes/tier7.md, "The contact step".
+its checks. Derivation: docs/notes/tier_notes/tier7.md, "The contact step".
 
 The engine's Tier 7 decides and solves on plain bodies. This module holds what a scene adds:
 which bodies take part, the scene's restitution and each pair's own, the lag a planet's pull
@@ -478,7 +478,7 @@ def withheld(scene):
     return found
 
 
-# --- the bends of Tier 7's assumptions (A0.43, docs/UNIVERSES.md) --------------------------
+# --- the bends of Tier 7's assumptions (A0.43, docs/notes/UNIVERSES.md) --------------------------
 
 
 def restitution_rule(scene):

@@ -23,7 +23,7 @@ its neighbour, so the dye neither leaves nor enters):
   O(dx^2), so at a fixed r (dt tied to dx) it is second order in dx (A13a.0.5).
 
 Plain floats and the math module only: the layer's rule against numpy, which holds in the
-whole of engine/. Derivation: docs/tier_notes/tier13a.md, "The dye that is not followed".
+whole of engine/. Derivation: docs/notes/tier_notes/tier13a.md, "The dye that is not followed".
 """
 
 TIER = (13, "a")  # the tier that introduced this module

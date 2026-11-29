@@ -2,7 +2,7 @@
 
 Descartes's bodies are size and speed: the quantity of motion of a body is its size times its
 speed, a scalar, and its direction is kept apart from it. The scene's mass stands for his size
-(A4.16, docs/tier_notes/tier4.md). The rules are stated for two bodies on a line; here a is the
+(A4.16, docs/notes/tier_notes/tier4.md). The rules are stated for two bodies on a line; here a is the
 body on the left and b the one on the right, their velocities u_a and u_b signed along the line,
 positive to the right, and the pair closing: u_a > u_b. Every rule returns the two velocities
 after the collision, as quantities, and the rule's name: "1" to "6", "7i" or "7ii" (art. 52's
@@ -17,7 +17,7 @@ same way: a speed is surely positive, surely negative, or undecided.
 Where the seven rules say nothing, this module refuses: two bodies of unequal sizes meeting
 head on at unequal speeds (rules 1 to 3 give equal speeds or equal sizes only).
 
-Derivation and the Latin: docs/tier_notes/tier4.md, "Descartes's rules of impact".
+Derivation and the Latin: docs/notes/tier_notes/tier4.md, "Descartes's rules of impact".
 """
 
 TIER = (4, "")  # the tier that introduced this module

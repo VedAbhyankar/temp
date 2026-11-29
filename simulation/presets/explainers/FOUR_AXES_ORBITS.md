@@ -78,4 +78,4 @@ scene.stop_at_time(decimal("6", SECOND))
 
 ### Sources
 
-P. Ehrenfest, 'In what way does it become manifest in the fundamental laws of physics that space has three dimensions?', Proc. KNAW Amsterdam 20, 200-209 (1918), read 1917; Roger Cotes, Harmonia Mensurarum (1722); J. G. Lee, E. G. Adelberger, T. S. Cook, S. M. Fleischer and B. R. Heckel, Phys. Rev. Lett. 124, 101101 (2020); MIT 8.02 Spring 2002 (Lewin), Lecture 3 (Gauss's law); docs/UNIVERSES.md for the bend.
+P. Ehrenfest, 'In what way does it become manifest in the fundamental laws of physics that space has three dimensions?', Proc. KNAW Amsterdam 20, 200-209 (1918), read 1917; Roger Cotes, Harmonia Mensurarum (1722); J. G. Lee, E. G. Adelberger, T. S. Cook, S. M. Fleischer and B. R. Heckel, Phys. Rev. Lett. 124, 101101 (2020); MIT 8.02 Spring 2002 (Lewin), Lecture 3 (Gauss's law); docs/notes/UNIVERSES.md for the bend.

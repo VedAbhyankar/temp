@@ -12,7 +12,7 @@ A step's Jacobian, Phi = dz1/dz0, is taken by one dual seed per component of z0;
 symplectic when Phi^T Omega Phi = Omega, with Omega = [[0, I], [-I, 0]] (A10.7). Every step
 works in either arithmetic: floats for the run, quantities for a check.
 
-Derivation: docs/tier_notes/tier10.md, "Steps that keep phase-space area".
+Derivation: docs/notes/tier_notes/tier10.md, "Steps that keep phase-space area".
 """
 
 TIER = (10, "")  # the tier that introduced this module

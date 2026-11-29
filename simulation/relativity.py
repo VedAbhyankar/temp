@@ -7,7 +7,7 @@ carries its own clock (A13.20). Light moves as a flash at c (A13.18). Collisions
 4-momentum (A13.9). In Newton's, the readings declare each body's model error against
 relativity, from its recorded velocities (A13.13).
 
-Derivation: docs/tier_notes/tier13b.md, "The simulation".
+Derivation: docs/notes/tier_notes/tier13b.md, "The simulation".
 """
 
 from array import array

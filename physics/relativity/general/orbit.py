@@ -9,7 +9,7 @@ Its first integral, from the normalisation of the four-velocity, is
 
     u'^2 = A + B u - u^2 + r_s u^3,   A = (Ê^2 c^2 - c^2)/L^2,  B = 2GM/L^2,  Ê = E/c^2,
 
-whose residual is the energy check of a run. Derivation: docs/tier_notes/tier15b.md, "The orbit
+whose residual is the energy check of a run. Derivation: docs/notes/tier_notes/tier15b.md, "The orbit
 equation". The Sun is spherical and static (A15b.2): the metric is Schwarzschild's, with no J2.
 
 Floats in SI units throughout; the preset carries the Quantities and their ranges.

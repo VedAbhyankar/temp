@@ -295,4 +295,4 @@ Periods that lengthen with the tilt as a pendulum's do at the amplitude 2φ₀: 
 - R. N. Bracewell and O. K. Garriott, "Rotation of Artificial Earth Satellites", *Nature* 182 (1958), 760–762: the major-axis rule and Explorer 1.
 - R. S. Hudson and S. J. Ostro, "Shape and Non-Principal Axis Spin State of Asteroid 4179 Toutatis", *Science* 270 (1995), 84–86.
 - MIT 8.01 *Physics I: Classical Mechanics*, Fall 1999, Walter Lewin, Lectures 19, 20 and 21: the moment of inertia, the parallel-axis theorem, angular momentum and torques, with flywheels and neutron stars.
-- The engine's own account: Tier 6's notes, `docs/tier_notes/tier6.md`.
+- The engine's own account: Tier 6's notes, `docs/notes/tier_notes/tier6.md`.

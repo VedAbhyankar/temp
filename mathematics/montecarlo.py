@@ -7,7 +7,7 @@ Every sum is math.fsum's, correctly rounded, so the rounding of a mean is half a
 and far below any statistical error. Nothing here is a proof: an estimate carries its
 standard error, and a verdict reads it in standard deviations (A0.40).
 
-Derivation: docs/tier_notes/tier12.md, "The error of a Monte Carlo average".
+Derivation: docs/notes/tier_notes/tier12.md, "The error of a Monte Carlo average".
 """
 
 TIER = (12, "")  # the tier that introduced this module

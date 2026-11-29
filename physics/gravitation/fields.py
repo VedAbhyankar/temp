@@ -8,7 +8,7 @@ over its mass. Each field is written in one of two formulations, the scene's cho
 - "potential": a potential energy is given, and the force is its negative gradient (A5.4).
 
 A field is read at any place as a test body of one kilogram feels it: the potential phi,
-the field g and its curl. Derivation: docs/tier_notes/tier5.md, "The potential, the field
+the field g and its curl. Derivation: docs/notes/tier_notes/tier5.md, "The potential, the field
 and the force" and "Force or potential: what the choice changes".
 
 The module holds the Field base class and its three fields (UniformField, PlanetField,
@@ -216,7 +216,7 @@ class PlanetField(Field):
 
     and the pull is -grad phi, the named gradient of the calculus (A5.18).
 
-    Derivation: docs/tier_notes/tier5.md, "The planet's pull" and "The oblate Earth: J2".
+    Derivation: docs/notes/tier_notes/tier5.md, "The planet's pull" and "The oblate Earth: J2".
     """
 
     kind = "planet's pull"

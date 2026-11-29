@@ -17,7 +17,7 @@ and the second law there gains the centrifugal and Coriolis accelerations
     -Omega k x (Omega k x x'),     -2 Omega k x v'
 
 (the frame turns steadily, so no Euler term). Every step is a Vector operation: a scalar
-times a vector, a cross or a dot product. Derivation: docs/tier_notes/tier5.md, "The turning
+times a vector, a cross or a dot product. Derivation: docs/notes/tier_notes/tier5.md, "The turning
 Earth: a frame centred on the planet".
 """
 

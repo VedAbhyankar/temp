@@ -10,7 +10,7 @@ The error of the run is declared by step doubling: with Δ(h) the advance per or
 Δ(h/2) at h/2, the RK4 global error of Δ(h/2) is estimated by (Δ(h/2) - Δ(h))/(2^4 - 1). That is an
 estimate, labelled as such (A15b.4); the numbers the preset states carry it beside the closed form.
 
-Derivation: docs/tier_notes/tier15b.md, "The perihelion, and the run's error".
+Derivation: docs/notes/tier_notes/tier15b.md, "The perihelion, and the run's error".
 """
 
 TIER = (15, "b")  # the tier that introduced this module

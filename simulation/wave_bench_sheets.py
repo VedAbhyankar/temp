@@ -6,7 +6,7 @@ A curve is sampled in floats from a closed form, to be drawn; a figure quoted fr
 from the engine with its range (A11.85). A fringe or a ring is found by golden-section search
 on the curve to a stated tolerance, and the search's width is added to the figure's range.
 
-Derivation: docs/tier_notes/tier11d.md, "Where rays come from".
+Derivation: docs/notes/tier_notes/tier11d.md, "Where rays come from".
 """
 
 import math

@@ -54,7 +54,7 @@ def tier_of(note):
 
 
 NOTES = sorted(
-    (ROOT / "docs" / "tier_notes").glob("tier*.md"), key=lambda note: tier_order(tier_of(note))
+    (ROOT / "docs" / "notes" / "tier_notes").glob("tier*.md"), key=lambda note: tier_order(tier_of(note))
 )
 
 

@@ -3,7 +3,7 @@ compression produces, and the speed of a push carried through the gas to a far w
 
 Each reads what the engine holds, the piston's books of work and the far wall's impulses, and
 sets it beside its prediction (A12.94 to A12.96). The sandbox and tools/run_preset.py show
-them. Derivation: docs/tier_notes/tier12.md, "A piston in the gas of discs" and "Sound".
+them. Derivation: docs/notes/tier_notes/tier12.md, "A piston in the gas of discs" and "Sound".
 """
 
 import math

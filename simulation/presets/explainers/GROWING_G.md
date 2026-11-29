@@ -77,4 +77,4 @@ scene.stop_at_time(decimal("20", SECOND))
 
 ### Sources
 
-P. A. M. Dirac, 'The Cosmological Constants', Nature 139, 323 (1937); J. G. Williams, S. G. Turyshev and D. H. Boggs, Phys. Rev. Lett. 93, 261101 (2004); Planck Collaboration, Astron. Astrophys. 641, A6 (2020), Table 2; MIT 8.01 Fall 1999 (Lewin), Lecture 14 (orbits); docs/UNIVERSES.md for the bend.
+P. A. M. Dirac, 'The Cosmological Constants', Nature 139, 323 (1937); J. G. Williams, S. G. Turyshev and D. H. Boggs, Phys. Rev. Lett. 93, 261101 (2004); Planck Collaboration, Astron. Astrophys. 641, A6 (2020), Table 2; MIT 8.01 Fall 1999 (Lewin), Lecture 14 (orbits); docs/notes/UNIVERSES.md for the bend.

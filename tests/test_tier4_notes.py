@@ -1,4 +1,4 @@
-"""Tier 4's notes, docs/tier_notes/tier4.md, as a lesson in Tier 2's form: momentum
+"""Tier 4's notes, docs/notes/tier_notes/tier4.md, as a lesson in Tier 2's form: momentum
 earned from the third law and from the sameness of space, impulse and the centre of
 mass, and collisions, what momentum fixes and what it leaves to energy, each with why it
 must be so, what breaks without it and where it holds, Newton's pendulums set against
@@ -15,7 +15,7 @@ from registry_checks import ROOT
 from simulation import presets, readings
 from viz.latex_text import convert
 
-NOTES = ROOT / "docs" / "tier_notes" / "tier4.md"
+NOTES = ROOT / "docs" / "notes" / "tier_notes" / "tier4.md"
 FIGURES = ROOT / "tools" / "book_figures" / "tier4.py"
 APPLETS = ROOT / "docs" / "book" / "applets" / "tier4.js"
 SECTIONS = (

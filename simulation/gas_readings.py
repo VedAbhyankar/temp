@@ -4,7 +4,7 @@ share of places still proven, each labelled "proven" or "statistical" (A12.28).
 They read what the engine's gas holds, its energy, the walls' impulses, the meetings'
 virial sum and the snapshots of its velocities, and set each beside its prediction with a
 verdict at 3 and 5 standard errors (A12.7). The sandbox and tools/run_preset.py show them.
-Derivation: docs/tier_notes/tier12.md, "Temperature is shared energy" and "Pressure is
+Derivation: docs/notes/tier_notes/tier12.md, "Temperature is shared energy" and "Pressure is
 momentum delivered".
 """
 

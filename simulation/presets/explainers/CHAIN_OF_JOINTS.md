@@ -22,7 +22,7 @@ A rigid joint carries whatever force keeps its length, here the weight below it.
 
 ### Try
 
-Give Link 5 a sideways shove of 0.5 m/s: the chain swings, each joint's force rising above its weight share by the centripetal pull, and the ranges grow as the links turn (docs/tier_notes/tier8.md, "Why the joints' ranges grew").
+Give Link 5 a sideways shove of 0.5 m/s: the chain swings, each joint's force rising above its weight share by the centripetal pull, and the ranges grow as the links turn (docs/notes/tier_notes/tier8.md, "Why the joints' ranges grew").
 
 ### Build it yourself
 

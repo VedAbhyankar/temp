@@ -7,7 +7,7 @@ Light is treated as one scalar wave, its polarization set aside (A11.70). The cl
 proven ranges; the integral over an aperture at any point is summed by Gauss-Legendre
 panels, its error estimated from a run with twice the panels.
 
-Derivation: docs/tier_notes/tier11d.md, "The spot that should not be there".
+Derivation: docs/notes/tier_notes/tier11d.md, "The spot that should not be there".
 """
 
 TIER = (11, "d")  # the tier that introduced this module

@@ -10,7 +10,7 @@ linear.py in its place. Velocity
 Verlet takes a force that depends on velocity at the end of the step from a predicted
 velocity, corrected once. Masses that meet are joined there and then (A9.13).
 
-Derivation: docs/tier_notes/tier9.md, "What the integrator leaves out".
+Derivation: docs/notes/tier_notes/tier9.md, "What the integrator leaves out".
 """
 
 TIER = (9, "")  # the tier that introduced this module

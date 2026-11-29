@@ -1,4 +1,4 @@
-"""A preset's saved run, played (decision 6 of docs/plans/decisions.md).
+"""A preset's saved run, played (decision 6 of docs/project/plans/decisions.md).
 
 A preset whose full run takes longer than a preset may keeps a short live run and ships its full
 run saved (simulation.presets.saved_runs). The Saved run page plays it: Play runs its frames on

@@ -27,7 +27,7 @@ errors that only lengthen the times and that no figure here bounds.
 Reading. Three scans of Motte's translation were read (OCR of the 1729 volume II; Chittenden's
 1846 and 1848 American editions); the fractions of the bladders' weights, 137 1/2, 97 1/2
 and 99 1/8 grains, are ambiguous in the OCR and are read as Chittenden's edition prints them
-in its type (docs/sources/TO_READ.md: the page image to check). The third bladder's time in
+in its type (docs/project/sources/TO_READ.md: the page image to check). The third bladder's time in
 the table is 18", where the text gives 18 7/8" for the same drop; both are kept.
 """
 

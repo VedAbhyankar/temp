@@ -11,7 +11,7 @@ Each check that enforces an assumption reads the scene's rule on its own line: t
 simulation/gases.py, the demon in simulation/demon.py, the grains in simulation/brownian.py.
 None withdraws a conservation law: energy and momentum are kept at every wall and stroke.
 What each bends is a statistical law, equipartition or the second law, read in the
-readings. The contract: docs/UNIVERSES.md.
+readings. The contract: docs/notes/UNIVERSES.md.
 """
 
 from simulation import brownian, universe

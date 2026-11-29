@@ -7,7 +7,7 @@ and turns and kicks each velocity (A11.12). A shadow run at half the step estima
 step's error (A5.6). The scene's other forces on a held body (its weight, the planet's pull at
 its new place, its named forces) join the electric kick.
 
-Derivation: docs/tier_notes/tier11a.md, "The step that turns a velocity".
+Derivation: docs/notes/tier_notes/tier11a.md, "The step that turns a velocity".
 """
 
 from mathematics.quantity import (
@@ -463,7 +463,7 @@ def _nominal_state(state):
     return (_nominal(state[0]), _nominal(state[1]))
 
 
-# --- the bends of Tier 11a's assumptions (A0.43, docs/UNIVERSES.md) ------------------------
+# --- the bends of Tier 11a's assumptions (A0.43, docs/notes/UNIVERSES.md) ------------------------
 
 
 def _law_changed(scene):

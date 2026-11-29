@@ -1,5 +1,5 @@
 /*
- * Tier 3's applets, on the port of Tier 0's arithmetic (docs/guide/quantity.js): every
+ * Tier 3's applets, on the port of Tier 0's arithmetic (docs/lab/guide/quantity.js): every
  * displacement, speed, work and kinetic energy is worked out with its range by Quantity.
  *
  *   tier3.work_frames       one push on a ball riding a train, its work and the kinetic

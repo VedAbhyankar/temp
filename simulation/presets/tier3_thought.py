@@ -11,7 +11,7 @@ heights that give them 100 and 200 km/h at the ground show that twice the speed 
 four times the height. Each build function calls the Scene's public methods and
 nothing else, written out in full so its explainer can show the very same code.
 
-Derivations: docs/tier_notes/tier3.md, sections 1 to 3.
+Derivations: docs/notes/tier_notes/tier3.md, sections 1 to 3.
 """
 
 from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal

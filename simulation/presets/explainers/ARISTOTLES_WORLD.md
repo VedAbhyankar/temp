@@ -64,4 +64,4 @@ scene.stop_at_time(decimal("4", SECOND))
 
 ### Sources
 
-Aristotle, Physics IV.8 (215a-216a) and De Caelo I.6; Galileo Galilei, Ms. Gal. 72, folio 107v (Biblioteca Nazionale Centrale, Florence); Galileo, Two New Sciences (1638), Third Day; MIT 8.01 Fall 1999 (Lewin), Lecture 6 (Newton's laws); docs/UNIVERSES.md for the bend.
+Aristotle, Physics IV.8 (215a-216a) and De Caelo I.6; Galileo Galilei, Ms. Gal. 72, folio 107v (Biblioteca Nazionale Centrale, Florence); Galileo, Two New Sciences (1638), Third Day; MIT 8.01 Fall 1999 (Lewin), Lecture 6 (Newton's laws); docs/notes/UNIVERSES.md for the bend.

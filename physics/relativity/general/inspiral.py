@@ -18,7 +18,7 @@ errors are anticorrelated. timing_period_derivative therefore starts from ω̇, 
 and propagates their standard uncertainties; G M_⊙ cancels from it.
 
 Assumptions A15d.1 (weak field, slow motion, point masses, orbit-averaged) and A15d.2 (the masses
-from general relativity's ω̇ and γ) are enforced where the checks below cite them. Derivation: docs/tier_notes/tier15d.md.
+from general relativity's ω̇ and γ) are enforced where the checks below cite them. Derivation: docs/notes/tier_notes/tier15d.md.
 """
 
 TIER = (15, "d")  # the tier that introduced this module

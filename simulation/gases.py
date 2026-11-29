@@ -8,7 +8,7 @@ run repeats bit for bit. Every snapshot of the speeds the readings use is taken 
 spacing on the gas's clock, set by the scene (A12.8).
 
 The calls a preset and the sandbox make are the Scene's methods in GasesMixin.
-Derivation: docs/tier_notes/tier12.md, "A gas stepped from collision to collision".
+Derivation: docs/notes/tier_notes/tier12.md, "A gas stepped from collision to collision".
 """
 
 import math

@@ -1,14 +1,14 @@
 # The book: style sheet
 
 This sheet fixes how the book, *Motion, Measured*, is written. It follows the owner's style sheet for UniverseBuilder
-(`docs/reference/universebuilder_book_STYLE.md`), adapted from a history of science to a physics textbook, and the
+(`docs/project/reference/universebuilder_book_STYLE.md`), adapted from a history of science to a physics textbook, and the
 standard guides that sheet draws on: *The Chicago Manual of Style* (the notes-and-bibliography system), Steven
 Pinker's *The Sense of Style* (classic style and the curse of knowledge), Helen Sword's *Stylish Academic Writing*
 (concreteness and engagement), and William Germano's *From Dissertation to Book* (the throughline, chapter
 architecture, the discipline of notes). For the mathematics it adds N. David Mermin's "What's wrong with these
 equations?" (Physics Today 42, no. 10, 1989) and Nicholas Higham's *Handbook of Writing for the Mathematical
 Sciences* (SIAM, 1998); for figures, Edward Tufte's *The Visual Display of Quantitative Information* (1983). The
-project's word style (`docs/guides/project-style.md`, after `docs/reference/universebuilder_word_style.md`) holds throughout. The
+project's word style (`docs/guides/project-style.md`, after `docs/project/reference/universebuilder_word_style.md`) holds throughout. The
 book's architecture is `docs/book/OUTLINE.md`, its throughline.
 
 ## What the book is
@@ -104,7 +104,7 @@ No quantity is used without how it was found (the distance to the Moon with Aris
 laser ranging; g, G, c, e, the astronomical unit, each with its measurements). A leap of perspective is worked out at
 length where it arises: the kinds of mass (inertial, gravitational, and why charge is the electric analogue while a
 spring has no "mass" of its own), forces against potentials, forces against fields, conservation laws derived from
-force laws against force laws derived from conservation (`docs/plans/owner_notes_2026-10-08.md`). A citation reaches
+force laws against force laws derived from conservation (`docs/project/plans/owner_notes_2026-10-08.md`). A citation reaches
 its source in one click.
 
 Paradigms change with care. When the book moves between representations (a number line and an interval, a graph

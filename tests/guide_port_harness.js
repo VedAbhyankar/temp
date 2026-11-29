@@ -1,5 +1,5 @@
 /*
- * Runs the guide's JavaScript port of the engine's arithmetic (docs/guide/quantity.js)
+ * Runs the guide's JavaScript port of the engine's arithmetic (docs/lab/guide/quantity.js)
  * on cases read as JSON from standard input, and writes each result as JSON, every
  * float as Python's float.hex() would write it. tests/test_guide.py makes the cases,
  * works out the engine's own answers in Python, runs this under Deno and compares
@@ -7,7 +7,7 @@
  *
  *     deno run --no-lock tests/guide_port_harness.js < cases.json
  */
-import "../docs/guide/quantity.js";
+import "../docs/lab/guide/quantity.js";
 
 const Q = globalThis.PhysicsQuantity;
 const hex = Q.floatHex;

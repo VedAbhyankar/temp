@@ -10,7 +10,7 @@ spinodal points it lies. Maxwell's construction replaces the loop with a level l
 vapour pressure, drawn where the areas above and below it are equal: the liquid at v_l and
 the vapour at v_g then have the same free energy (A12.81). The roots are found by bisection
 on brackets proven by the signs at their ends; each is returned as its final bracket.
-Derivation: docs/tier_notes/tier12.md, "Liquid and vapour".
+Derivation: docs/notes/tier_notes/tier12.md, "Liquid and vapour".
 """
 
 TIER = (12, "")  # the tier that introduced this module

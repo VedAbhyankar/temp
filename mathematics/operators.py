@@ -6,7 +6,7 @@ A matrix A = (a_ij) of discs is the set of matrices whose entry (i, j) lies in a
 returns a matrix or a disc that holds the exact result for every matrix of the set, by the proofs
 of complex_disc.py applied entry by entry, and by the sums of their terms (add).
 
-Derivation: docs/tier_notes/tier14a.md, "Operators (M2)".
+Derivation: docs/notes/tier_notes/tier14a.md, "Operators (M2)".
 """
 
 TIER = (14, "a")  # the tier that introduced this module

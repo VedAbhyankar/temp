@@ -2,7 +2,7 @@
 
 Like Tier 3's energy, momentum is read after a step, and nothing in a step uses it.
 
-Derivation: docs/tier_notes/tier4.md, "Momentum and the newton second" and "Impulse".
+Derivation: docs/notes/tier_notes/tier4.md, "Momentum and the newton second" and "Impulse".
 """
 
 TIER = (4, "")  # the tier that introduced this module

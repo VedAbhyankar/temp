@@ -228,4 +228,4 @@ Momentum (0.2, 0.25) kg m/s kept, range about 3 × 10⁻¹¹; kinetic energy kep
 - Isaac Newton, *The Mathematical Principles of Natural Philosophy*, translated by Andrew Motte (1729): Law III, its commentary, and the Scholium to the laws, with the pendulum experiments.
 - Christopher Wren, "Lex Naturae de Collisione Corporum", John Wallis, "A Summary Account of the General Laws of Motion" (both 1668), and Christiaan Huygens, "A Summary Account of the Laws of Motion" (1669), in the *Philosophical Transactions* 3 and 4.
 - MIT 8.01, *Physics I: Classical Mechanics*, Fall 1999, Walter Lewin, Lectures 15, 16 and 17: momentum and the centre of mass, elastic and inelastic collisions in the centre-of-mass frame, impulse.
-- The engine's account of this chapter's laws: Tier 4's notes, `docs/tier_notes/tier4.md`, and the guide to two points meeting, `docs/guide/tier4_two_points_meet.html`.
+- The engine's account of this chapter's laws: Tier 4's notes, `docs/notes/tier_notes/tier4.md`, and the guide to two points meeting, `docs/lab/guide/tier4_two_points_meet.html`.

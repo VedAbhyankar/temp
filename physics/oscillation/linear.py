@@ -17,7 +17,7 @@ run's own state. The error in u is then at most ||e|| / omega_0, in w at most ||
 
 Verlet and symplectic Euler are stable for omega dt < 2; a larger step is refused (A9.7).
 
-Derivation: docs/tier_notes/tier9.md, "What the integrator leaves out, proven".
+Derivation: docs/notes/tier_notes/tier9.md, "What the integrator leaves out, proven".
 """
 
 TIER = (9, "")  # the tier that introduced this module

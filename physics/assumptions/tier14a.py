@@ -1,6 +1,6 @@
 """Tier 14a's engine assumptions, the ones the waves of matter bring, in Tier 0's form.
 
-A14a.1 to A14a.4 are the spec's A6 relaxed for matter (decision 15 of docs/plans/decisions.md):
+A14a.1 to A14a.4 are the spec's A6 relaxed for matter (decision 15 of docs/project/plans/decisions.md):
 space stays continuous, and the grid's numerical error is declared. The Tiers 0 to 13b
 assumptions still hold, each within the bound its own module declares.
 """

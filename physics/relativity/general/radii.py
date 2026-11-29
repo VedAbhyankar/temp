@@ -15,7 +15,7 @@ The photon sphere is the maximum of (1 − 1/x)/x², the λ → ∞ limit of V, 
 x⁻⁴(3 − 2x) changes sign from + to −: x = 3/2, r = 1.5 r_s.
 
 The proofs evaluate each sign in integer arithmetic at a rational point x = num/den, so a bracket is
-decided exactly. Derivation: docs/tier_notes/tier15b.md, "The innermost stable orbit".
+decided exactly. Derivation: docs/notes/tier_notes/tier15b.md, "The innermost stable orbit".
 """
 
 TIER = (15, "b")  # the tier that introduced this module

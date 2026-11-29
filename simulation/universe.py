@@ -5,7 +5,7 @@ engine tier registers its telemetry (A1.12): the assumption's id, our universe's
 parameter that bends it with its allowed range, and what the bend means. A Scene holds a
 Universe as a component: scene.bend(id, value) chooses a value, and the code that enforces
 the assumption reads the scene's rule on the line of its check (A0.43). The contract, how a
-tier registers a bend, how a check reads it and how a preset shows it: docs/UNIVERSES.md.
+tier registers a bend, how a check reads it and how a preset shows it: docs/notes/UNIVERSES.md.
 """
 
 from mathematics.quantity import DIMENSIONLESS, Quantity, decimal

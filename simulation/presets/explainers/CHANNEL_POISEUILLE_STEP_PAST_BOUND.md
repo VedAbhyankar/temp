@@ -37,4 +37,4 @@ scene.add_flow("Channel, 8 places across, step past the bound", kind="channel", 
 
 ### Sources
 
-The explicit bound h² / (4 ν) is the one of the lesson's 13a.3 (A13a.3.4). Hagen (1839) and Poiseuille (1846) are not read: `docs/sources/TO_READ.md`, entries for 13a.3.
+The explicit bound h² / (4 ν) is the one of the lesson's 13a.3 (A13a.3.4). Hagen (1839) and Poiseuille (1846) are not read: `docs/project/sources/TO_READ.md`, entries for 13a.3.

@@ -4,7 +4,7 @@ Each source gives its potential phi at a place, in volts, and its field E = -gra
 V/m, by dual numbers (A5.18, A11.5). Fields of several sources add (A11.4). A source is held
 where it is put: a scene moves charged bodies, and these stay.
 
-Derivation: docs/tier_notes/tier11a.md, "The field and its potential" and "Why the inverse square".
+Derivation: docs/notes/tier_notes/tier11a.md, "The field and its potential" and "Why the inverse square".
 """
 
 TIER = (11, "a")  # the tier that introduced this module

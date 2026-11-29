@@ -6,7 +6,7 @@ exact hyperbola of closed_form.ConstantForce, so the step adds rounding alone. A
 without a mass is moved by a given proper acceleration, what an accelerometer it carries
 reads (A13.27).
 
-Derivation: docs/tier_notes/tier13b.md, "Momentum and energy" and "A constant force".
+Derivation: docs/notes/tier_notes/tier13b.md, "Momentum and energy" and "A constant force".
 """
 
 TIER = (13, "b")  # the tier that introduced this module

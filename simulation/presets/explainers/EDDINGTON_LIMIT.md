@@ -41,4 +41,4 @@ The limit is `eddington_luminosity(mass, hydrogen_fraction)` in `physics/stars/e
 
 - Eddington, A. S. (1926), The Internal Constitution of the Stars, Cambridge University Press (Cambridge Library Collection reissue, 1988, doi:10.1017/cbo9780511600005).
 - Bahcall, J. N., Pinsonneault, M. H. and Basu, S. (2001), The Astrophysical Journal 555, 990 (doi:10.1086/321493), Table 5, for the zero-age hydrogen fraction X = 1 − 0.2735 − 0.0188.
-- The solar luminosity is the IAU 2015 nominal value (Prsa et al. 2016), in `physics/stars/units.py`. The 100 solar-mass luminosity is illustrative and unsourced; it is marked so in the calculator and in `docs/tier_notes/tier19.md`.
+- The solar luminosity is the IAU 2015 nominal value (Prsa et al. 2016), in `physics/stars/units.py`. The 100 solar-mass luminosity is illustrative and unsourced; it is marked so in the calculator and in `docs/notes/tier_notes/tier19.md`.

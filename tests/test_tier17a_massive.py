@@ -137,7 +137,7 @@ def test_the_pfa_force_is_the_negative_slope_of_the_sphere_energy():
 
 
 def test_the_plate_energy_per_area_at_one_micrometre_is_the_figure_of_the_tier_notes():
-    # docs/tier_notes/tier17a.md: E/A = -4.33375e-10 J/m^2 at d = 1 um (the electromagnetic field)
+    # docs/notes/tier_notes/tier17a.md: E/A = -4.33375e-10 J/m^2 at d = 1 um (the electromagnetic field)
     energy = sphere_plate.plate_energy_per_area(Quantity(1e-6, METRE)).value
     assert abs(energy / -4.33375e-10 - 1.0) < 1e-5
 

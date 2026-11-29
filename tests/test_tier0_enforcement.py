@@ -4,7 +4,7 @@ Every refusal goes through enforce(id, holds, message, error, lift=kind). In our
 check raises with the assumption id in the message and on the exception; inside a
 `with lifting(ledger):` block a check of a liftable kind, which the ledger lifts, is recorded and
 the run goes on. A check the ranges leave undecided raises in every mode (A0.11), and so does one
-of kind HELD. Plan: docs/plans/creative_mode.md, sections 1 to 3.
+of kind HELD. Plan: docs/project/plans/creative_mode.md, sections 1 to 3.
 """
 
 import pytest

@@ -4,7 +4,7 @@ Sagredo's rule in Galileo's Two New Sciences makes the speed of a falling body
 proportional to the distance it has fallen. Its exact motion is x(t) = x0 e^(k t),
 so a body that starts at x = 0 stays there.
 
-Derivation: docs/tier_notes/tier0.md, "A speed in proportion to the distance".
+Derivation: docs/notes/tier_notes/tier0.md, "A speed in proportion to the distance".
 """
 
 TIER = (0, "")  # the tier that introduced this module

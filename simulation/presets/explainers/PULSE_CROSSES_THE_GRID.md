@@ -41,4 +41,4 @@ scene.stop_at_time(decimal("0.0000000052", SECOND))
 
 ### Sources
 
-J. le R. d'Alembert, "Recherches sur la courbe que forme une corde tenduë mise en vibration", *Histoire de l'Académie royale des sciences et belles lettres de Berlin* 3, 214 (1747); K. S. Yee, *IEEE Trans. Antennas Propag.* 14, 302 (1966); A. Taflove and S. C. Hagness, *Computational Electrodynamics*, 3rd ed. (2005), chapter 4; the guide to the Yee grid, `docs/guide/tier11c_yee_grid.html`.
+J. le R. d'Alembert, "Recherches sur la courbe que forme une corde tenduë mise en vibration", *Histoire de l'Académie royale des sciences et belles lettres de Berlin* 3, 214 (1747); K. S. Yee, *IEEE Trans. Antennas Propag.* 14, 302 (1966); A. Taflove and S. C. Hagness, *Computational Electrodynamics*, 3rd ed. (2005), chapter 4; the guide to the Yee grid, `docs/lab/guide/tier11c_yee_grid.html`.

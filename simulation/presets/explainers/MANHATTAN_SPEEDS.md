@@ -65,4 +65,4 @@ scene.stop_at_time(decimal("2", SECOND))
 
 ### Sources
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 11 (work, kinetic energy) and Lecture 14 (orbits); E. Tiesinga et al., CODATA 2018, Rev. Mod. Phys. 93 (2021), 025010, for G; V. W. Hughes, H. G. Robinson and V. Beltran-Lopez, Phys. Rev. Lett. 4 (1960), 342; R. W. P. Drever, Phil. Mag. 6 (1961), 683; C. M. Will, Theory and Experiment in Gravitational Physics (1993), section 2.4; docs/UNIVERSES.md for the bend; docs/tier_notes/tier1.md, re-opening 10, for the derivation.
+MIT 8.01 Fall 1999 (Lewin), Lecture 11 (work, kinetic energy) and Lecture 14 (orbits); E. Tiesinga et al., CODATA 2018, Rev. Mod. Phys. 93 (2021), 025010, for G; V. W. Hughes, H. G. Robinson and V. Beltran-Lopez, Phys. Rev. Lett. 4 (1960), 342; R. W. P. Drever, Phil. Mag. 6 (1961), 683; C. M. Will, Theory and Experiment in Gravitational Physics (1993), section 2.4; docs/notes/UNIVERSES.md for the bend; docs/notes/tier_notes/tier1.md, re-opening 10, for the derivation.

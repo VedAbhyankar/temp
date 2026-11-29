@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""The road-tree of physics: the builder of docs/history/ (the schema is docs/history/README.md).
+"""The road-tree of physics: the builder of docs/book/history/ (the schema is docs/book/history/README.md).
 
     python3 tools/build_history.py                 validate every node, then write the outputs
     python3 tools/build_history.py --check         validate, and exit 1 if an output is missing or stale; writes nothing
     python3 tools/build_history.py --nodes DIR --out DIR   read the nodes from DIR and write to DIR (the tests use fixtures)
 
 Each node is a file DIR/<lane-number>-<lane-slug>/<id>.md: a front matter block between --- lines in one fixed simple
-form, then the survey in Markdown. The outputs are docs/history/index.html (the graph), all.html (every survey in time
+form, then the survey in Markdown. The outputs are docs/book/history/index.html (the graph), all.html (every survey in time
 order) and roadtree.json (front matter and survey text). Nothing in them carries a date or a random value, so a
 rebuild with no change writes the same bytes. The standard library alone.
 """
@@ -22,10 +22,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-NODES = ROOT / "docs" / "history" / "nodes"
-OUT = ROOT / "docs" / "history"
+NODES = ROOT / "docs" / "book" / "history" / "nodes"
+OUT = ROOT / "docs" / "book" / "history"
 
-# The lanes: number -> (name from docs/plans/history_roadtree.md, slug used in the folder name).
+# The lanes: number -> (name from docs/project/plans/history_roadtree.md, slug used in the folder name).
 LANES = {
     1: ("the heavens", "heavens"),
     2: ("motion", "motion"),
@@ -163,7 +163,7 @@ class Node:
 
 
 def parse_node(path, text):
-    """The node in one file: its front matter (the fixed form of docs/history/README.md) and its survey."""
+    """The node in one file: its front matter (the fixed form of docs/book/history/README.md) and its survey."""
     lines = text.replace("\r\n", "\n").split("\n")
     if not lines or lines[0].strip() != "---":
         raise ParseError(path, 1, "the file must open with a --- line")
@@ -357,7 +357,7 @@ def validate(nodes):
         for url in URL.findall(node.survey):
             host = (urlsplit(url).hostname or "").lower()
             if "wiki" in host:
-                problem(f"links to {host}: no Wikipedia or wiki mirror is cited (docs/history/README.md)")
+                problem(f"links to {host}: no Wikipedia or wiki mirror is cited (docs/book/history/README.md)")
     for where, kind, target in pending:
         if target not in seen:
             errors.append(f"{where}: edge {kind} -> {target}: no node has the id '{target}'")
@@ -1085,7 +1085,7 @@ def all_page(nodes):
 def roadtree_json(nodes):
     ordered = sorted(nodes, key=lambda n: (n.start, n.id))
     data = {
-        "about": "The road-tree of physics: every node's front matter and survey (docs/history/README.md).",
+        "about": "The road-tree of physics: every node's front matter and survey (docs/book/history/README.md).",
         "eras": [
             {"id": eid, "first": first, "last": last, "label": era_label(i)}
             for i, (eid, first, last, _) in enumerate(ERAS)

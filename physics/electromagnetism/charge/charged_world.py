@@ -6,7 +6,7 @@ present places (A11.8). Their slow-speed magnetic field is left out of this worl
 forces between moving charges break the third law (A11.13), and `magnetic.SlowCharge` reads
 that field where a scene asks for it.
 
-Derivation: docs/tier_notes/tier11a.md, "The step that turns a velocity".
+Derivation: docs/notes/tier_notes/tier11a.md, "The step that turns a velocity".
 """
 
 TIER = (11, "a")  # the tier that introduced this module

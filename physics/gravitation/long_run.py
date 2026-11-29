@@ -3,7 +3,7 @@
 A World carries every range through every step (A5.23 to A5.25), and pays for it: four bodies
 in three axes take 3.5 ms a step with quantities alone, before the sensitivity's columns. Halley's
 comet from 1682 to 1759 at a quarter of a day is 112 000 steps, an hour and more, against the
-two minutes a preset may take (docs/plans/decisions.md, decision 6); Le Verrier's inverse
+two minutes a preset may take (docs/project/plans/decisions.md, decision 6); Le Verrier's inverse
 problem asks for hundreds of such runs. That is this module's triggering failure.
 
 A LongRun steps the same law by the same integrator, velocity Verlet (A5.5), with the
@@ -30,7 +30,7 @@ The law is gravity.acceleration's, a = -G M d / |d|^3, d the place minus the sou
 quantities costs the two hundred times above. The vector law stays in gravity.py; this is its
 float twin, checked against it in tests/test_tier5_long_run.py.
 
-Derivation: docs/tier_notes/tier5.md, "A long run, in floats".
+Derivation: docs/notes/tier_notes/tier5.md, "A long run, in floats".
 """
 
 TIER = (5, "")  # the tier that introduced this module

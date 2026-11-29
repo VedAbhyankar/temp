@@ -5,7 +5,7 @@ there. The true force acts along the row as it turns through the step, and the t
 after keeps the row at the step's true end. Each bound here is a change of the row's
 coefficients, |dc|, on each velocity: its mean over the step, which the impulse multiplies,
 and its value at the step's end, which the velocity after multiplies. Derivation:
-docs/tier_notes/tier8.md, "The impulse's turn within the step".
+docs/notes/tier_notes/tier8.md, "The impulse's turn within the step".
 """
 
 TIER = (8, "")  # the tier that introduced this module

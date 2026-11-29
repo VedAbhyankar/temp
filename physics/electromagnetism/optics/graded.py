@@ -7,7 +7,7 @@ Air in horizontal layers, each with n^2 linear in height, is traced exactly piec
 other profile is stepped by Stormer-Verlet in tau, its error estimated from a run at half the
 step.
 
-Derivation: docs/tier_notes/tier11d.md, "A road that looks wet".
+Derivation: docs/notes/tier_notes/tier11d.md, "A road that looks wet".
 """
 
 TIER = (11, "d")  # the tier that introduced this module

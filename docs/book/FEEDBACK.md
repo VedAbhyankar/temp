@@ -1,8 +1,8 @@
 # The book's ledger of feedback
 
 Every fix, complaint, comment and rule the owner has given on the book, gathered from every note and from the
-documents of the sessions that wrote it (owner item 113, `docs/plans/owner_notes_2026-10-11.md`;
-`docs/plans/consolidation.md`, section 3). Each entry gives its source, what it asks, and its state in the text on
+documents of the sessions that wrote it (owner item 113, `docs/project/plans/owner_notes_2026-10-11.md`;
+`docs/project/plans/consolidation.md`, section 3). Each entry gives its source, what it asks, and its state in the text on
 `main` at `aea1e7dd` (2026-10-17): met, partly, or unmet, with a place that shows the state. The chapters are
 rewritten against this ledger, Chapter 1 first; a rewrite updates the state of each entry it meets, in the commit
 that meets it.
@@ -17,16 +17,16 @@ of 2026-10-16 and the faults counted on the present text.
 
 | Key | Source |
 | --- | --- |
-| 07.k | `docs/plans/owner_notes_2026-10-07.md`, "The book", item k (1 to 5) |
+| 07.k | `docs/project/plans/owner_notes_2026-10-07.md`, "The book", item k (1 to 5) |
 | 07w.k | the same file, "Later the same day", item k (6 to 11) |
 | 07i.k | the same file, "The nature of interactions", item k (1 to 5) |
 | 07h.k | the same file, "Every historical example a preset", item k (1, 2) |
 | 07g | the same file, "The guide" |
 | 07m | the same file, "Measurement" (the profile for Appendix A) |
-| 08s.k | `docs/plans/owner_notes_2026-10-08.md`, "The book: self-contained", item k (1 to 6) |
+| 08s.k | `docs/project/plans/owner_notes_2026-10-08.md`, "The book: self-contained", item k (1 to 6) |
 | 08.k | the same file, the numbered series, item k (1 to 24) |
-| 09.k | `docs/plans/owner_notes_2026-10-09.md`, item k (25 to 57) |
-| 11.k | `docs/plans/owner_notes_2026-10-11.md`, item k (58 to 113) |
+| 09.k | `docs/project/plans/owner_notes_2026-10-09.md`, item k (25 to 57) |
+| 11.k | `docs/project/plans/owner_notes_2026-10-11.md`, item k (58 to 113) |
 | CL | `CLAUDE.md`, "The owner's standing directives", the book's lines |
 | ST | `docs/guides/project-style.md` |
 | BS | `docs/book/STYLE.md`, by section |
@@ -35,10 +35,10 @@ of 2026-10-16 and the faults counted on the present text.
 | RM | `docs/book/README.md` |
 | LA | `docs/book/LAYOUT_AUDIT.md`, by section or row |
 | SP | `docs/book/SPEC.md` on `wip/book-spec`, by rule |
-| REL | `docs/plans/book_relay.md`, by date and row |
-| DC | `docs/plans/discrete_to_continuous.md`, section 4 |
-| HR | `docs/plans/history_roadtree.md` |
-| CO | `docs/plans/consolidation.md`, section 3 (the owner's judgement of 2026-10-16) |
+| REL | `docs/project/plans/book_relay.md`, by date and row |
+| DC | `docs/project/plans/discrete_to_continuous.md`, section 4 |
+| HR | `docs/project/plans/history_roadtree.md` |
+| CO | `docs/project/plans/consolidation.md`, section 3 (the owner's judgement of 2026-10-16) |
 | RV | the review record in `.claude/skills/delegation/SKILL.md`, by date and task |
 | HO | `HANDOVER.md`, the book's rows |
 
@@ -98,7 +98,7 @@ of 2026-10-16 and the faults counted on the present text.
 | H5 | 08s.3; SP B2.6 | No quantity without how it was found: the Moon's distance (Aristarchus to laser ranging), g, G, the AU, c, e, the planets' masses, Avogadro's number | partly | "Aristarchus" and "Hipparchus" appear nowhere; Chapter 17 tells Millikan; Chapter 1 quotes G and g₀ with no account of their measurement |
 | H6 | 11.59 | The philosophy of conserved quantities, and the decisions that gave a mathematical quantity physical standing (Planck's elements, relativistic momentum, spin, Dirac's delta, the displacement current, vis viva) told with what the evidence later showed | partly | Chapter 19 tells the displacement current; the rest wait for their chapters |
 | H7 | 07i.5; 07w.6 | The history of potentials and of momentum and vis viva: Newton, Lagrange, Laplace, Green, Gauss, Hamilton, Noether; Descartes, Huygens, Wallis and Wren, Leibniz, 's Gravesande, du Châtelet, Coriolis, Helmholtz | partly | Chapter 5 names vis viva; Green's "potential function" and Coriolis's "travail" are absent |
-| H8 | 07h.1; SP B1.12 | Every historical example has a preset of that example as it was | partly | `docs/plans/historical_presets.md`; Chapter 1's Patriot and Archimedes have none |
+| H8 | 07h.1; SP B1.12 | Every historical example has a preset of that example as it was | partly | `docs/project/plans/historical_presets.md`; Chapter 1's Patriot and Archimedes have none |
 | H9 | BS Evidence; SP B5.1 | A story the sources do not support (Pisa, the apple) told as the story it is, with its origin | partly | Chapter 2 |
 | H10 | 08s.6 | The story told with the people and the stakes | partly | Chapter 1's Patriot and Mars Climate Orbiter (met); Dedekind's Zürich lecture of 1858 (met) |
 
@@ -107,7 +107,7 @@ of 2026-10-16 and the faults counted on the present text.
 | Id | Source | What it asks | State | Where |
 | --- | --- | --- | --- | --- |
 | M1 | 09.34; 09.51; 11.74; SP B2.3; SP B3.1 | Every named result introduced and proved in the book before use; each chapter a mathematics section of its own, one click from each use | unmet | No chapter has a mathematics section; Chapter 1 uses Cantor's nested-interval principle and the normal distribution's 0.27 % unproved |
-| M2 | 11.74; CL | The book a complete record of all the mathematics with its proofs, rigorous, exhaustive, self-contained (calculus, analysis, sets, complex numbers, linear algebra, Fourier, groups) | unmet | `docs/plans/mathematics_advanced.md`; the book has no account of complex numbers or matrices |
+| M2 | 11.74; CL | The book a complete record of all the mathematics with its proofs, rigorous, exhaustive, self-contained (calculus, analysis, sets, complex numbers, linear algebra, Fourier, groups) | unmet | `docs/project/plans/mathematics_advanced.md`; the book has no account of complex numbers or matrices |
 | M3 | 07w.8; RW.8; SP B3.4 | The calculus with rigour: the derivative as a limit, the definite integral as a limit of sums, the antiderivative, the fundamental theorem, v dv by the chain rule, vectors in integrals, the line integral on numbers | unmet | Chapter 2 states no derivative as a limit; "line integral" appears nowhere |
 | M4 | 08.12; SP B3.3 | Mathematics shown geometrically wherever it can be (the Jacobian as area change, kick-drift-kick as shears), drawn from the sandbox; else every step written | partly | Chapter 1's product drawn as an area (met); Chapter 8's Jacobian has no picture |
 | M5 | 08.20; SP B3.7 | A quoted theorem gets its proof, in place or in an appendix | unmet | Chapter 8: Bruns 1887 quoted; Chapter 8's modified Hamiltonian "proved in Hairer" |
@@ -139,7 +139,7 @@ of 2026-10-16 and the faults counted on the present text.
 | F8 | 08.7; 08.5; SP B4.8 | Every vector in a system shown evolving together where motion teaches (the ellipse with its eccentricity vector); fields drawn | unmet | Chapter 7 |
 | F9 | 09.30; 09.31; SP B4.6; SP B4.7 | Colour is magnitude, with a labelled bar; a height view for every potential | unmet | Chapter 9's fields |
 | F10 | 09.32; SP B4.3 | One shapes library for every figure | partly | `tools/book_figures/_draw.py` serves the book; arrows with marked tails, dimension lines and exaggeration marks are absent |
-| F11 | 09.43; 08.9 | The Python engine in the browser (Pyodide); presets that open and run beside the page | unmet | End of the project (`docs/plans/platforms.md`) |
+| F11 | 09.43; 08.9 | The Python engine in the browser (Pyodide); presets that open and run beside the page | unmet | End of the project (`docs/project/plans/platforms.md`) |
 | F12 | LA N1 | Plain subscripts in prose print as an underscore; write formulas in `$…$` | partly | 663 occurrences in 18 documents (LA, 2026-10-08); Chapter 1 has few |
 | F13 | LA N3; LA N4 | Long equations and wide drawings on a phone: split equations, place legends under plots | unmet | Chapter 1's 16 drawings scroll at 390 px |
 | F14 | 07.4 | Every change of representation said and drawn (an x-t graph against an x-y path; components against vectors; frames, in 3D where it helps) | partly | Chapter 1 says each change between real, decimal, float and quantity (met); Chapter 3 has no x-t against x-y figure |
@@ -154,7 +154,7 @@ of 2026-10-16 and the faults counted on the present text.
 | B4 | 09.40; SP B1.4 | The book is the proxy for the engine's quality: an AI could rebuild each function from the text and its blocks | partly | Chapter 1 and Interlude A specify `Quantity`'s old arithmetic; its ends (M15) are missing |
 | B5 | CL; 08s.6; SP B3.14 | Every figure from the runs read from a run as the book is built | partly | Chapter 1's figures are built from the engine (met); Chapter 1's prose numbers (8.1 × 10⁻¹⁶ s², 6.2 × 10⁻¹⁶ s) are typed, and stale after F12 |
 | B6 | 08.13; SP B3.13 | Every simulation runs; a case outside a proof is flagged with its reason | partly | Chapter 8 |
-| B7 | 07g; 09.56 | The guide is the code-level companion the blocks point to, under the same rules | partly | `docs/guide/` pages; to become the lab (CO section 2) |
+| B7 | 07g; 09.56 | The guide is the code-level companion the blocks point to, under the same rules | partly | `docs/lab/guide/` pages; to become the lab (CO section 2) |
 | B8 | 07m | Appendix A carries the profile of checking against computing, with its table | unmet | Appendix A |
 
 ## 7. Data and uncertainty

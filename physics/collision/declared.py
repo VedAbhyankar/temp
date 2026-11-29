@@ -4,7 +4,7 @@ The solve runs on nominal values. Its result is widened by the ranges the veloci
 had before, carried through the solve; by the lag, since the contact began up to a step
 before it was found; by an uncertain restitution; and, with several points, by what the
 passes leave undone. Proven for one fresh point, estimated otherwise. Derivation:
-docs/tier_notes/tier7.md, "The ranges a contact carries".
+docs/notes/tier_notes/tier7.md, "The ranges a contact carries".
 
 The symbols of the formulas below, for an island of moving bodies:
 
@@ -249,7 +249,7 @@ def reaction_spread(points, entries, reaction):
         j' = j K / (K_b + λ' K_a),   b's share j',   a's share λ' j'
 
     K_a = 1/m_a + (r_a x n)^2 / I_a, K_b the same for b. b's share falls as λ' grows and a's
-    rises, so each reaches farthest at λ's ends (docs/tier_notes/tier4.md, Re-openings, 2).
+    rises, so each reaches farthest at λ's ends (docs/notes/tier_notes/tier4.md, Re-openings, 2).
     A point with a static body keeps λ = 1 (k_a None) and adds none.
     """
     found = [0.0] * len(entries)

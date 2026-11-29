@@ -7,7 +7,7 @@ limit of the polygon). The criterion of the passage (A1.32) is the angle turned 
 kicks, ωΔt = 2π/n: the polygon stands for the circle to the model error of its gap, R(ωΔt)²/8 (the first-order
 term; the exact gap is R(1 − cos(ωΔt/2)) ≤ R(ωΔt)²/8, from 1 − cos x ≤ x²/2).
 
-Derivation: docs/tier_notes/tier1.md, re-opening 30; the passage's statement in A1.32.
+Derivation: docs/notes/tier_notes/tier1.md, re-opening 30; the passage's statement in A1.32.
 """
 
 TIER = (1, "")  # the tier that introduced this module

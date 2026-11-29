@@ -1,8 +1,8 @@
 """The World: bodies whose forces depend on where they all are, stepped together (A5.5, A5.6).
 
-Moved from the Tier 5 integrators module by Phase R stage 1 (docs/plans/architecture.md,
+Moved from the Tier 5 integrators module by Phase R stage 1 (docs/project/plans/architecture.md,
 decision 7); the law it steps under, Law and its makers, stay in physics/gravitation/laws.py.
-Derivation: docs/tier_notes/tier5.md, "Three integrators" and "The World's error, derived".
+Derivation: docs/notes/tier_notes/tier5.md, "Three integrators" and "The World's error, derived".
 """
 
 from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, require
@@ -198,7 +198,7 @@ class World:
 
         a - T2 is the run's error to the next power of h; T1(h) - T2 is the D h^q term,
         and its length, on every axis, is the margin for what the table leaves out, whose
-        direction is unknown. Derivation: docs/tier_notes/tier5.md, "What each step
+        direction is unknown. Derivation: docs/notes/tier_notes/tier5.md, "What each step
         leaves out".
         """
         p, q = laws_module.EXPANSION[self.method]

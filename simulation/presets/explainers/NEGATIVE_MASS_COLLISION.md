@@ -75,4 +75,4 @@ scene.stop_at_time(decimal("1", SECOND))
 
 ### Sources
 
-H. Bondi, "Negative Mass in General Relativity", Reviews of Modern Physics 29, 423 (1957), one mass of either sign; MIT 8.01 Fall 1999 (Lewin), Lecture 16 (elastic and inelastic collisions); docs/tier_notes/tier4.md, "When two bodies collide", for the derivation in our universe; docs/UNIVERSES.md for the bend.
+H. Bondi, "Negative Mass in General Relativity", Reviews of Modern Physics 29, 423 (1957), one mass of either sign; MIT 8.01 Fall 1999 (Lewin), Lecture 16 (elastic and inelastic collisions); docs/notes/tier_notes/tier4.md, "When two bodies collide", for the derivation in our universe; docs/notes/UNIVERSES.md for the bend.

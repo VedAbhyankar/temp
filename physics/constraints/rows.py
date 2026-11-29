@@ -3,7 +3,7 @@
 Tier 7's contact point was the first row. A constraint C on the bodies' places has the
 rate C' = J w over the island's velocities w; an impulse P along J^T changes w by
 M^-1 J^T P, and the rate by K P, with K = J M^-1 J^T. A row is one line of J: a direction
-d at a point, with each body's lever arm r x d. Derivation: docs/tier_notes/tier8.md,
+d at a point, with each body's lever arm r x d. Derivation: docs/notes/tier_notes/tier8.md,
 "A constraint and its row".
 """
 

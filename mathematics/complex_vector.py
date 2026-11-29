@@ -8,9 +8,9 @@ the component, and the sums over the components are Quantity ranges (A0.8).
 
 The dimension is the common dimension of the components. A 1D wave function has the dimension
 m^(-1/2), a half power that Dimension cannot hold, so the grid's states are dimensionless here and
-the caller carries the factor (docs/tier_notes/tier14a.md, "Complex vectors").
+the caller carries the factor (docs/notes/tier_notes/tier14a.md, "Complex vectors").
 
-Derivation: docs/tier_notes/tier14a.md, "Complex vectors".
+Derivation: docs/notes/tier_notes/tier14a.md, "Complex vectors".
 """
 
 TIER = (14, "a")  # the tier that introduced this module

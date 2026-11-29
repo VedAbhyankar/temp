@@ -19,7 +19,7 @@ GEIGER_MARSDEN_1913 = Source(
     "I to VI, silver and gold, two series; p. 609 the foils, 0.45 and 0.3 cm of air in the first "
     "series, 0.45 and 0.1 cm in the second; p. 622 the Ra C alpha particle's speed, "
     "2.06 x 10^9 cm/s. Read from the transcription at chemteam.info (2026-10-07), the page "
-    "numbers as it prints them; the scan is unread (docs/sources/TO_READ.md)",
+    "numbers as it prints them; the scan is unread (docs/project/sources/TO_READ.md)",
     url="https://www.chemteam.info/Chem-History/GeigerMarsden-1913/GeigerMarsden-1913.html",
 )
 MILLIKAN_1913 = Source(

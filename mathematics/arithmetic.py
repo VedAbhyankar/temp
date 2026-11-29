@@ -7,7 +7,7 @@ in SI units and vectors of them (Floats): each decision is taken on the nominal 
 at some fifty times the speed, and nothing is proven of a disc's place (A12.27).
 The gas's code is written once, in vector notation, for both.
 
-Derivation: docs/tier_notes/tier12.md, "Two arithmetics, and where proof ends".
+Derivation: docs/notes/tier_notes/tier12.md, "Two arithmetics, and where proof ends".
 """
 
 TIER = (12, "")  # the tier that introduced this module

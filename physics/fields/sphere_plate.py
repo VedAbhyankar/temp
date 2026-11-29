@@ -7,7 +7,7 @@ With dh = r dr / R the energy is
     U(d) = 2 pi R integral from d to infinity of E(h) dh,     F = -dU/dd = 2 pi R E(d).
 
 For the electromagnetic field between perfect conductors, E(h) = -pi^2 hbar c / (720 h^3) per area (Casimir 1948,
-the derivation in docs/tier_notes/tier17a.md: two polarisations, each a Dirichlet scalar's -pi^2 hbar c / (1440 h^3),
+the derivation in docs/notes/tier_notes/tier17a.md: two polarisations, each a Dirichlet scalar's -pi^2 hbar c / (1440 h^3),
 from the same mode sum as the 1+1 result of 17a). Then
 
     U(d) = -pi^3 hbar c R / (720 d^2),     F(d) = -pi^3 hbar c R / (360 d^3),

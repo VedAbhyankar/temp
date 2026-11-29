@@ -15,7 +15,7 @@ Each has a curl and no source: by Stokes its work round a closed loop is -dPhi/d
 gradient of no potential. Every field here is the field of the sources' present state, the
 quasi-static limit (A11.26).
 
-Derivation: docs/tier_notes/tier11b.md, "A field with no source".
+Derivation: docs/notes/tier_notes/tier11b.md, "A field with no source".
 """
 
 TIER = (11, "b")  # the tier that introduced this module
@@ -173,7 +173,7 @@ class CarriedMagnet:
     instantaneous potential of its charge density. The second term is a gradient, so its curl
     is zero: the first term alone and the sum both have the curl -dB/dt, and every circulation
     and EMF is the first term's; the force q E on a charge near the magnet carries both
-    (docs/rigor/tier11b_audit.md, section 4.4, D1). Each partial is a dual's slope, exact
+    (docs/notes/rigor/tier11b_audit.md, section 4.4, D1). Each partial is a dual's slope, exact
     within the ranges of the arithmetic (A5.18)."""
 
     def __init__(self, dipole, velocity):

@@ -3,7 +3,7 @@
 A body has a surface, named ("mild steel", "ice"); a pair of surfaces has a static and a
 kinetic coefficient, each measured (a dataset's figure, with its source) or chosen. A pair
 with no row in the table is frictionless (A8.16). Derivation:
-docs/tier_notes/tier8.md, "Friction in the scene".
+docs/notes/tier_notes/tier8.md, "Friction in the scene".
 """
 
 from mathematics.quantity import DIMENSIONLESS, Quantity, quoted, require
@@ -40,7 +40,7 @@ class Coefficient:
 
 def as_printed(measurement):
     """A figure printed without an uncertainty, as an input: its value with half a unit of its
-    last printed digit, flagged "precision as printed" (docs/plans/decisions.md, 2). The
+    last printed digit, flagged "precision as printed" (docs/project/plans/decisions.md, 2). The
     printed digits are the shortest decimal that gives the figure's value."""
     return quoted(repr(measurement.value.value), DIMENSIONLESS)
 

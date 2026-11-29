@@ -3,7 +3,7 @@
 It holds the torque of a force, the angular acceleration it gives, the parallel-axis
 theorem, and the turning under a constant torque.
 
-Derivation: docs/tier_notes/tier6.md, "The moment of inertia" and the section after.
+Derivation: docs/notes/tier_notes/tier6.md, "The moment of inertia" and the section after.
 """
 
 TIER = (6, "")  # the tier that introduced this module

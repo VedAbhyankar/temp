@@ -87,7 +87,7 @@ def spec_hits(name, text):
 
 def test_strong_in_a_guide_template_becomes_em_or_plain():
     html = "<p>The <strong>divergence</strong> is <strong>g = −∇φ</strong>.</p><ul><li><strong>E</strong>, the third.</li></ul>"
-    assert strip()(html, "docs/guide/pages/x.html") == (
+    assert strip()(html, "docs/lab/guide/pages/x.html") == (
         "<p>The <em>divergence</em> is g = −∇φ.</p><ul><li>E, the third.</li></ul>"
     )
 

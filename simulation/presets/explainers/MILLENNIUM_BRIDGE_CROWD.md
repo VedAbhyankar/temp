@@ -29,7 +29,7 @@ At t = 60 s. The 120-walker deck sways within 4.76 mm, e^(−0.01238 × 60) × 1
 
 ### Evidence
 
-The mode's frequency, 0.770001 Hz, beside Dallard et al.'s measured 0.80 Hz for the south span: undecided, since the figure is printed without an uncertainty (A0.40). No row sets the model's threshold beside a measured crowd: the figure of about 165 walkers is in none of the sources read (it is listed as untraced in docs/sources/TO_READ.md), and the threshold rests on the modal mass and damping, both chosen here.
+The mode's frequency, 0.770001 Hz, beside Dallard et al.'s measured 0.80 Hz for the south span: undecided, since the figure is printed without an uncertainty (A0.40). No row sets the model's threshold beside a measured crowd: the figure of about 165 walkers is in none of the sources read (it is listed as untraced in docs/project/sources/TO_READ.md), and the threshold rests on the modal mass and damping, both chosen here.
 
 ### What it shows
 

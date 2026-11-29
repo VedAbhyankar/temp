@@ -9,7 +9,7 @@ exactly, in every regime. The planet's pull beyond its first two terms is declar
 stretch's model error, grown each step by its largest size over the places the body
 visits, as A5.28 grows a constant-acceleration stretch's.
 
-Derivation: docs/tier_notes/tier9.md, "The oscillator's calculator".
+Derivation: docs/notes/tier_notes/tier9.md, "The oscillator's calculator".
 """
 
 from mathematics.quantity import (

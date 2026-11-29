@@ -144,7 +144,7 @@ def test_the_explainers_code_builds_the_preset_it_explains():
 
 
 def test_the_two_presets_are_linked_from_the_tier_note_and_their_dataset_is_the_record():
-    note = (ROOT / "docs/tier_notes/tier14d.md").read_text(encoding="utf-8")
+    note = (ROOT / "docs/notes/tier_notes/tier14d.md").read_text(encoding="utf-8")
     assert "(preset:BLACK_BODY_FIRAS)" in note
     assert "(preset:SIRIUS_B_DEGENERATE)" in note
     assert find("SIRIUS B").measurements["radius"].value.value == 0.008098

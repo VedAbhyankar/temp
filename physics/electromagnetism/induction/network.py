@@ -12,7 +12,7 @@ when nothing resists or drives. A run is carried at the nominal values of its el
 its state: ranges carried through a linear solve each step grow by the wrapping effect, past
 any use within a few hundred steps. Its error is estimated from a run at half the step (A5.6).
 
-Derivation: docs/tier_notes/tier11b.md, "Two rings and a symmetric number" and "The circuit
+Derivation: docs/notes/tier_notes/tier11b.md, "Two rings and a symmetric number" and "The circuit
 is Tier 9's oscillator".
 """
 

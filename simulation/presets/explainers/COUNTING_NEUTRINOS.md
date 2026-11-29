@@ -43,4 +43,4 @@ The widths are in `physics/fields/standard_model/widths.py`: `neutrino_width(z, 
 
 - ALEPH, DELPHI, L3, OPAL, SLD, LEP Electroweak Working Group, SLD Electroweak and Heavy Flavour Groups, *Precision electroweak measurements on the Z resonance*, Physics Reports 427, 257 (2006), arXiv:hep-ex/0509008: Table 7.1 (Γ_inv, Γ_ℓℓ, the Standard Model's 501.7 MeV), eqs. (7.7), (7.8) and (7.11).
 - Particle Data Group, Review of Particle Physics (rev. May 2026), the Electroweak model, for the couplings and G_F.
-- The records and their uncertainties are in `simulation/datasets/electroweak.py`; the tier's account is in `docs/tier_notes/tier17d.md`.
+- The records and their uncertainties are in `simulation/datasets/electroweak.py`; the tier's account is in `docs/notes/tier_notes/tier17d.md`.

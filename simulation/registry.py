@@ -11,7 +11,7 @@ are found where they live:
 Nothing shared names them. The order is the layer (engine, then simulation), then the tier (11 before 11c), then the
 module's name; within one tier and layer that is the order the entries are written in, as before.
 
-How to add a tier's assumptions: docs/tier_notes/tier1.md, "Reference", and docs/ASSUMPTIONS.md.
+How to add a tier's assumptions: docs/notes/tier_notes/tier1.md, "Reference", and docs/notes/ASSUMPTIONS.md.
 """
 
 import importlib

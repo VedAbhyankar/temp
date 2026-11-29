@@ -18,7 +18,7 @@ v (v - S (C u)), the staggered energy restricted to the interior, changes in a w
              of C_ji v'_j (u'_i + u''_i) (+1 where E_i is inside, -1 where c B_j is),
 
 from the two half-steps' equations, which hold exactly at the interior's places, these being
-free of loss (derivation: docs/tier_notes/tier11c.md, "The layer's reflection, measured").
+free of loss (derivation: docs/notes/tier_notes/tier11c.md, "The layer's reflection, measured").
 The energy flowing in through each face, summed over the steps where it flows in, divided by
 the pulse's energy at the start, is the share returned. A face where returned energy flows in
 and out in the same step counts its net inflow; the reading is an estimate of the method, and

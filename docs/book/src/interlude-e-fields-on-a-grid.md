@@ -114,7 +114,7 @@ The domain argument shows that the condition is necessary. For sufficiency the t
 
 Yee wrote down a condition, "For constant ε and μ, computational stability requires that √((Δx)² + (Δy)² + (Δz)²) > c Δt", with no derivation.[@yee1966numerical, 303] On a grid of cubes it reads c Δt < √3 Δx, where {{ref:eq:cfl}} requires c Δt ≤ Δx/√3: Yee's inequality allows a step three times too long, and in two dimensions, √2 Δx against Δx/√2, twice too long. His own computation was safe, since he took c Δt = ½ Δx on a plane, inside the true limit 0.7071.[@yee1966numerical, 306] By 1981 Gerrit Mur printed the condition correctly for Yee's grid, δt ≤ δ/(c₀√3) in space and δt ≤ δ/(c₀√2) on a plane.[@mur1981absorbing, 378][^first-correct]
 
-[^first-correct]: Who first printed the correct limit is untraced here. Wikipedia's article on the method credits D.-H. Lam (1969) with the correct condition by von Neumann's analysis, and A. Taflove and M. E. Brodwin (1975); neither was read (`docs/sources/TO_READ.md`).
+[^first-correct]: Who first printed the correct limit is untraced here. Wikipedia's article on the method credits D.-H. Lam (1969) with the correct condition by von Neumann's analysis, and A. Taflove and M. E. Brodwin (1975); neither was read (`docs/project/sources/TO_READ.md`).
 
 ::: figure courant-applet
 {{applet:inte.courant}}

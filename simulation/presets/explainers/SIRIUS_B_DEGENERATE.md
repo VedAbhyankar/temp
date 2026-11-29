@@ -45,4 +45,4 @@ The closed forms are in `physics/quantum/statistics/fermions.py`: `degeneracy_pr
 
 - Bond, H. E. et al. (2017), The Astrophysical Journal 840, 70 (doi:10.3847/1538-4357/aa6af8); the figures are in `simulation/datasets/sirius_b.py` and `docs/guides/data.md`.
 - Chandrasekhar, S. (1931), The Astrophysical Journal 74, 81 (doi:10.1086/143324).
-- Fermi (1926) and Dirac (1926), and Lane (1870) and Emden (1907), are the subject of `docs/tier_notes/tier14d.md`, cited there by their titles.
+- Fermi (1926) and Dirac (1926), and Lane (1870) and Emden (1907), are the subject of `docs/notes/tier_notes/tier14d.md`, cited there by their titles.

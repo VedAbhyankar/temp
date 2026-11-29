@@ -39,7 +39,7 @@ Turn on the forces in the plane view: at each lane's two contact points the blue
 
 With one coefficient for rest and sliding, a block just past its angle of slip leaves at a crawl: at 37° it needs 0.9 s to move 4.3 cm, and at the angle of slip itself it would not move at all. Steel's 0.57 makes it run 58 cm in the same time. Euler's brisk start is the sign that μ_k < μ_s, and his descent turns a stopwatch and a ruler into μ_k.
 
-The handbook prints no uncertainty for its 0.74 and 0.57, so the evidence row, one coefficient (0.74) beside the measured sliding 0.57, is undecided in σ. The figures Euler himself may have quoted were not read: his memoir is known here through the Euler Archive's record of it (E143), and its pages are listed in `docs/sources/TO_READ.md`.
+The handbook prints no uncertainty for its 0.74 and 0.57, so the evidence row, one coefficient (0.74) beside the measured sliding 0.57, is undecided in σ. The figures Euler himself may have quoted were not read: his memoir is known here through the Euler Archive's record of it (E143), and its pages are listed in `docs/project/sources/TO_READ.md`.
 
 ### Try
 

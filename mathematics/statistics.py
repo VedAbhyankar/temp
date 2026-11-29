@@ -6,7 +6,7 @@ errors come from block averages, the blocks doubled until the estimate stops gro
 form for an even number of degrees of freedom; a verdict reads the tail as A0.40's 3 and
 5 sigma do (A12.7).
 
-Derivation: docs/tier_notes/tier12.md, "Statistics, and what a verdict means".
+Derivation: docs/notes/tier_notes/tier12.md, "Statistics, and what a verdict means".
 """
 
 TIER = (12, "")  # the tier that introduced this module

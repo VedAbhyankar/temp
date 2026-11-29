@@ -15,7 +15,7 @@ The continuous rocket, m dv/dt = u dm/dt + F, is the limit of small parcels; eac
 carries the bracket of ln(m_0 / m) between the left and right sums of dm / m, and the
 logarithm itself as a range from Tier 9's log, so the step's error is read from each run.
 
-Derivation: docs/tier_notes/tier4.md, "A body that sheds mass".
+Derivation: docs/notes/tier_notes/tier4.md, "A body that sheds mass".
 """
 
 from mathematics.quantity import DIMENSIONLESS, METRE_PER_SECOND, SECOND, Quantity, require

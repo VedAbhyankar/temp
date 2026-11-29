@@ -11,7 +11,7 @@ Each gives its moment of inertia about its centre of mass, the mass spread evenl
 Each also gives its lumps, where its mass sits for a pull from far away (A6.6). Where two
 shapes touch is Tier 7's.
 
-Derivation: docs/tier_notes/tier6.md, "The moment of inertia".
+Derivation: docs/notes/tier_notes/tier6.md, "The moment of inertia".
 """
 
 TIER = (6, "")  # the tier that introduced this module
@@ -58,7 +58,7 @@ class Ball(Disc):
     """A solid ball of radius r moving in a plane through its centre, its mass spread evenly.
 
     Its outline in the plane is a disc of radius r, so it touches as a Disc does (Tier 6
-    re-opened for the cue ball: docs/tier_notes/tier6.md, "Re-openings").
+    re-opened for the cue ball: docs/notes/tier_notes/tier6.md, "Re-openings").
     """
 
     __slots__ = ()
@@ -78,7 +78,7 @@ class Ring(Disc):
     """A thin ring (a hoop) of radius r, all its mass at its rim.
 
     Its outline in the plane is a disc of radius r, so it touches as a Disc does (Tier 6
-    re-opened for the race down a ramp: docs/tier_notes/tier6.md, "Re-openings"). Its mass sits
+    re-opened for the race down a ramp: docs/notes/tier_notes/tier6.md, "Re-openings"). Its mass sits
     at its centre for a pull from far away, as a disc's does, by symmetry (A6.6).
     """
 

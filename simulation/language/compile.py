@@ -290,7 +290,7 @@ class _Lowering:
                               "Give the value as a number, until the search is built.")
         elif isinstance(stmt, S.Unbuilt):
             raise _line_error(self.path, stmt, f"{stmt.keyword} is in the grammar; its lowering is not built yet.",
-                              "docs/plans/language.md names the sprint that builds it.")
+                              "docs/project/plans/language.md names the sprint that builds it.")
 
     def bend(self, stmt):
         value = stmt.value

@@ -8,7 +8,7 @@ Behind a hole of radius a in a screen, lit by a plane wave, the field on the axi
 
   I/I₀ = z² / (z² + a²),
 
-which is 0.999999 for a = 1 mm and z = 1 m, and does not depend on the wavelength. Off the axis Fresnel's integral gives the intensity at a distance ρ from it. The ray model gives zero everywhere inside the disc's geometric shadow, ρ < a. The Fresnel number a²/(λ z) is 1.697 for light of 589.3 nm (chosen: Arago's light and distance are unread, docs/sources/TO_READ.md); the disc's radius spans 1.697 of Fresnel's zones.
+which is 0.999999 for a = 1 mm and z = 1 m, and does not depend on the wavelength. Off the axis Fresnel's integral gives the intensity at a distance ρ from it. The ray model gives zero everywhere inside the disc's geometric shadow, ρ < a. The Fresnel number a²/(λ z) is 1.697 for light of 589.3 nm (chosen: Arago's light and distance are unread, docs/project/sources/TO_READ.md); the disc's radius spans 1.697 of Fresnel's zones.
 
 ### In the scene
 

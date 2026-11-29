@@ -1,6 +1,6 @@
 /*
  * Chapter 4's applets, "Force and mass". Every number shown is worked by the port of the
- * engine's arithmetic (docs/guide/quantity.js, kit.Q), each with its range; the Earth's
+ * engine's arithmetic (docs/lab/guide/quantity.js, kit.Q), each with its range; the Earth's
  * pull is G M / R² from the engine's constants (physics/gravitation/units.py: G M
  * with three standard uncertainties as its range, R the mean radius).
  *

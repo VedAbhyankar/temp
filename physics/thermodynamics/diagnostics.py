@@ -4,7 +4,7 @@ Both read what the engine already computes: the bodies' velocities (Tier 3's kin
 energy) and the impulses walls receive (Tier 7's, or the gas's own walls). Nothing here
 moves a body.
 
-Derivation: docs/tier_notes/tier12.md, "Temperature is shared energy" and "Pressure is
+Derivation: docs/notes/tier_notes/tier12.md, "Temperature is shared energy" and "Pressure is
 momentum delivered".
 """
 

@@ -40,7 +40,7 @@ class Preset:
     evidence, a function of the scene, run or not, giving the measurements the
     preset sets beside its theories, (theory, prediction, Measurement) each
     (simulation.data, A0.40), or None; saved, its full run where that takes
-    longer than a preset may (decision 6 of docs/plans/decisions.md), a
+    longer than a preset may (decision 6 of docs/project/plans/decisions.md), a
     simulation.presets.saved_runs.SavedRun, played from its file, or None.
     """
 

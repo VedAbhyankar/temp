@@ -5,7 +5,7 @@ moment is the real part of a e^(-i omega t). Fresnel's coefficients past the cri
 a film's reflection and a sum of waves at a point are complex. Each part carries its own
 range, and every operation counts its rounding through Tier 0's arithmetic.
 
-Derivation: docs/tier_notes/tier11d.md, "Phasors".
+Derivation: docs/notes/tier_notes/tier11d.md, "Phasors".
 """
 
 TIER = (11, "d")  # the tier that introduced this module

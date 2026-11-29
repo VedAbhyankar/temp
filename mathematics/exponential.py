@@ -7,7 +7,7 @@ sines are (A12.61). From them: powers with any real exponent, the hyperbolic fun
 the logarithm of a whole number of any size, and the complete elliptic integral by the
 arithmetic-geometric mean.
 
-Derivation: docs/tier_notes/tier12.md, "Exponentials and logarithms with proven ranges".
+Derivation: docs/notes/tier_notes/tier12.md, "Exponentials and logarithms with proven ranges".
 """
 
 TIER = (12, "")  # the tier that introduced this module

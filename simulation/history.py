@@ -7,7 +7,7 @@ battery at Dhahran held 1/10 s (A0.46). The scene's own clock stays exact; the r
 is a reading beside it. A body on a rate law, v = k x, is Tier 0's re-opened particle
 (A0.45): the scene steps it with the rest, and checks it each step against x0 e^(k t) (A0.47).
 
-Derivation: docs/tier_notes/tier0.md, "A clock that chops" and "A speed in proportion to the
+Derivation: docs/notes/tier_notes/tier0.md, "A clock that chops" and "A speed in proportion to the
 distance".
 """
 

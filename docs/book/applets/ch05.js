@@ -1,6 +1,6 @@
 /*
  * Chapter 5's applets, "Work and energy". Every number shown is worked by the port of the
- * engine's arithmetic (docs/guide/quantity.js, kit.Q): Tier 0's particle stepped by forward
+ * engine's arithmetic (docs/lab/guide/quantity.js, kit.Q): Tier 0's particle stepped by forward
  * Euler, each step declaring its truncation in the position's range.
  *
  *   ch05.drift  a 1 kg ball dropped from 490 m in a uniform field of 9.8 m/s², stepped by

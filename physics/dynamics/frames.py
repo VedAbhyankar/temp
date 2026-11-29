@@ -5,7 +5,7 @@ the scene's. A body at x reads x' = x - X there. Differentiating twice gives
 a' = a - A, so the second law in the frame needs one force more, the frame force
 -m A (A2.20). The scene itself steps in an inertial frame (A2.10).
 
-Derivation: docs/tier_notes/tier2.md, "A frame that accelerates".
+Derivation: docs/notes/tier_notes/tier2.md, "A frame that accelerates".
 """
 
 TIER = (2, "")  # the tier that introduced this module

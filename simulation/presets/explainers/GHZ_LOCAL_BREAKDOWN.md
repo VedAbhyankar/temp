@@ -28,4 +28,4 @@ most 2 for each one, so no mixture of local assignments can reach the quantum 4.
 
 The quantum values of the four products come from the GHZ state, whose exact values the trigger tests read as proven
 ranges. The argument is due to Mermin (1990), after Greenberger, Horne, Shimony and Zeilinger (1990); both are listed
-for reading in docs/sources/TO_READ.md.
+for reading in docs/project/sources/TO_READ.md.

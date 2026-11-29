@@ -12,7 +12,7 @@ constant over the rise. Water's specific heat changes by about 0.3 % between 10 
 5e-5 of itself over the 0.3 K of Joule's rise, so a constant C is the limit stated here, and no heat leaves the bath: its exchange with the room is a correction the
 experimenter measures, as Joule did with the weights at rest.
 
-Derivation: docs/tier_notes/tier3.md, "Joule's paddle-wheel".
+Derivation: docs/notes/tier_notes/tier3.md, "Joule's paddle-wheel".
 """
 
 TIER = (3, "")  # the tier that introduced this module

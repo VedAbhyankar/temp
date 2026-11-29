@@ -15,7 +15,7 @@ and the two sums close on ln(m_0 / m_N), Tsiolkovsky's logarithm, as the parcels
 their gap is sum dm_k (1/m_(k+1) - 1/m_k), which for equal parcels is dm (1/m_N - 1/m_0).
 A dropped stage is the same split with no relative velocity (A4.14).
 
-Derivation: docs/tier_notes/tier4.md, "A body that sheds mass".
+Derivation: docs/notes/tier_notes/tier4.md, "A body that sheds mass".
 """
 
 TIER = (4, "")  # the tier that introduced this module

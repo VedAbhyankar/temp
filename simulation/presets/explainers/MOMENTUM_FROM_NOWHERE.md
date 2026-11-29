@@ -78,4 +78,4 @@ scene.stop_at_time(decimal("0.5", SECOND))
 
 ### Sources
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 15 (momentum and its conservation) and Lecture 16 (elastic and inelastic collisions); Christiaan Huygens, De Motu Corporum ex Percussione (written 1656, published 1703), the boat on the canal; Emmy Noether, "Invariante Variationsprobleme" (1918); docs/UNIVERSES.md for the bend.
+MIT 8.01 Fall 1999 (Lewin), Lecture 15 (momentum and its conservation) and Lecture 16 (elastic and inelastic collisions); Christiaan Huygens, De Motu Corporum ex Percussione (written 1656, published 1703), the boat on the canal; Emmy Noether, "Invariante Variationsprobleme" (1918); docs/notes/UNIVERSES.md for the bend.

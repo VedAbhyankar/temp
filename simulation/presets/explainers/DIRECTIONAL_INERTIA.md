@@ -67,4 +67,4 @@ scene.stop_at_time(decimal("2", SECOND))
 
 ### Sources
 
-G. Cocconi and E. E. Salpeter, Nuovo Cimento 10, 646 (1958); V. W. Hughes, H. G. Robinson and V. Beltran-Lopez, Phys. Rev. Lett. 4, 342 (1960); R. W. P. Drever, Phil. Mag. 6, 683 (1961); A. F. Rañada, arXiv:gr-qc/0402120 (2004); MIT 8.01 Fall 1999 (Lewin), Lecture 6 (Newton's laws); docs/UNIVERSES.md for the bend.
+G. Cocconi and E. E. Salpeter, Nuovo Cimento 10, 646 (1958); V. W. Hughes, H. G. Robinson and V. Beltran-Lopez, Phys. Rev. Lett. 4, 342 (1960); R. W. P. Drever, Phil. Mag. 6, 683 (1961); A. F. Rañada, arXiv:gr-qc/0402120 (2004); MIT 8.01 Fall 1999 (Lewin), Lecture 6 (Newton's laws); docs/notes/UNIVERSES.md for the bend.

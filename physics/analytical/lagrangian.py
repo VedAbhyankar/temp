@@ -13,7 +13,7 @@ given by places, Lagrange's two identities reduce them to
     sum_k m_k (dx_k/dq_i) . x_ddot_k = -dU/dq_i,
 which needs fewer evaluations and gives the same q_ddot (both are tested).
 
-Derivation: docs/tier_notes/tier10.md, "The Euler-Lagrange equations by dual numbers".
+Derivation: docs/notes/tier_notes/tier10.md, "The Euler-Lagrange equations by dual numbers".
 """
 
 TIER = (10, "")  # the tier that introduced this module

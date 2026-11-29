@@ -10,7 +10,7 @@ so ⟨Δx(t)⟩_F = F ⟨Δx²(t)⟩ / (2 k T) at every t, and the slopes over a
 D / μ = k T exactly, in the limit of a small force (A12.102). Over a window past the velocity's
 memory the slopes are 2 D and μ F (Einstein 1905, Ann. Phys. 17, 549).
 
-Plain numbers in SI units. Derivation: docs/tier_notes/tier12.md, "Einstein's relation in
+Plain numbers in SI units. Derivation: docs/notes/tier_notes/tier12.md, "Einstein's relation in
 the gas".
 """
 

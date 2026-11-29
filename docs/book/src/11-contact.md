@@ -227,4 +227,4 @@ A residual of 2.46 mm/s after ten passes against 1.70 mm/s, the top box still fa
 - W. J. Stronge, *Impact Mechanics* (Cambridge University Press, 2000): the coefficient of restitution, its kinds, and their limits.
 - F. Herrmann and M. Seitz, "How Does the Ball-Chain Work?", *American Journal of Physics* 50 (1982): the dispersion of the blow in a real Newton's cradle.
 - MIT 8.01 *Physics I: Classical Mechanics*, Fall 1999, Walter Lewin, Lecture 16, "Collisions - Elastic and Inelastic - Center of Mass Frame of Reference", and Lecture 20, "Angular Momentum - Torques - Conservation of Angular Momentum".
-- The engine's own account: Tier 7's notes, `docs/tier_notes/tier7.md`.
+- The engine's own account: Tier 7's notes, `docs/notes/tier_notes/tier7.md`.

@@ -9,7 +9,7 @@ applied exactly, with no step to choose (A10.2). A Jet's tag orders its seed as 
 Dual's does: a later seed is the outer one, and treats an earlier seed's jet as a
 constant. Arrow is the float run's vector, the same operations as Tier 1's Vector.
 
-Derivation: docs/tier_notes/tier10.md, "Two arithmetics, one system".
+Derivation: docs/notes/tier_notes/tier10.md, "Two arithmetics, one system".
 """
 
 TIER = (10, "")  # the tier that introduced this module

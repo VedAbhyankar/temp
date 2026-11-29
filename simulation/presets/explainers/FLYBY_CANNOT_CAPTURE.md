@@ -10,7 +10,7 @@ No. With the two bodies alone, three readings stay at their start for the whole 
 - the angular momentum per unit reduced mass, h = r × v (in a plane, the third-axis component of a vector at right angles to the plane);
 - the eccentricity vector, e = (v × h)/μ − r/|r|.
 
-At the start r = (−3 × 10⁸, 10⁸) m and v = (2000, 0) m/s, so ε = 2000²/2 − μ/(3.162 × 10⁸ m) = 739 515 J/kg and h = −2 × 10¹¹ m²/s. The three are tied by |e|² = 1 + 2 ε h²/μ², which gives |e| = 1.171477. A conic of eccentricity above 1 is a hyperbola: ε > 0 means the visitor still moves at least √(2ε) = 1216.2 m/s at any distance, however far, so it never turns back. Its nearest point is p/(1 + e) = 46 213 km from the Earth's centre, with p = h²/μ = 100 351 km, and its path turns through 2 arcsin(1/e) = 117.2°. The full derivation is in docs/tier_notes/tier5.md, "Capture into orbit".
+At the start r = (−3 × 10⁸, 10⁸) m and v = (2000, 0) m/s, so ε = 2000²/2 − μ/(3.162 × 10⁸ m) = 739 515 J/kg and h = −2 × 10¹¹ m²/s. The three are tied by |e|² = 1 + 2 ε h²/μ², which gives |e| = 1.171477. A conic of eccentricity above 1 is a hyperbola: ε > 0 means the visitor still moves at least √(2ε) = 1216.2 m/s at any distance, however far, so it never turns back. Its nearest point is p/(1 + e) = 46 213 km from the Earth's centre, with p = h²/μ = 100 351 km, and its path turns through 2 arcsin(1/e) = 117.2°. The full derivation is in docs/notes/tier_notes/tier5.md, "Capture into orbit".
 
 ### In the scene
 

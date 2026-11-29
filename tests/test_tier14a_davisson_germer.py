@@ -9,7 +9,7 @@ energy. Whatever facets a surface holds, the classical directions do not move wi
 Davisson and Germer's beams do: a plane grating beam in the {100}-azimuth rose from colatitude
 85 degrees at 32.0 V to 60 degrees at 42.5 V (Phys. Rev. 30, 705 (1927), Table II, p. 725), and
 the strongest space lattice beam lies at 50 degrees for 54 V and its {100} companion at 44 degrees
-for 65 V (Table I, p. 722). The figures are traced in docs/tier_notes/tier14a.md, "The trigger".
+for 65 V (Table I, p. 722). The figures are traced in docs/notes/tier_notes/tier14a.md, "The trigger".
 """
 
 import math

@@ -353,7 +353,7 @@ ASSUMPTIONS = (
         "A14b.20",
         "The repulsion integral's sums stand for the integral: the criterion is the step over the scale, and the Richardson estimate is the model error",
         "<1/r_12> = 2 int g(r) Q(r) dr is the passage from the sums to the integral, a discrete-to-continuous passage "
-        "(docs/plans/discrete_to_continuous.md, section 1). The criterion: the outer Simpson sum over [0, 60 / (2 zeta)] in 400 "
+        "(docs/project/plans/discrete_to_continuous.md, section 1). The criterion: the outer Simpson sum over [0, 60 / (2 zeta)] in 400 "
         "intervals has step 0.15 in x = 2 zeta r, and the enclosed charge is summed in 200 intervals. The model error is the "
         "Richardson estimate of Simpson's remainder, which is proportional to h^4 (A14b.11): |V_h - V_2h| / 15 for the outer "
         "sum and (16/15) |V_m - V_m/2| for the inner, a labelled estimate of order h^4 and no proven bound. The tail beyond "

@@ -29,7 +29,7 @@ exact range), propagated by monotone corners (theta_E² rises with GM and D_ls a
 the magnifications are then Quantity arithmetic on theta_E and u, whose ranges are proven. Floats are used only inside the
 deflection (the float function of 15c), with a labelled rounding margin of 1e-14 relative widened round the corners.
 
-Derivation and the literature: docs/tier_notes/tier15c.md (Schneider, Ehlers and Falco 1992; Einstein 1936, to read).
+Derivation and the literature: docs/notes/tier_notes/tier15c.md (Schneider, Ehlers and Falco 1992; Einstein 1936, to read).
 """
 
 TIER = (15, "c")  # the tier that introduced this module

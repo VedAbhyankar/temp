@@ -7,7 +7,7 @@ which a source changes, the field has caught up with its source everywhere in th
 The ratio is read in every run and flagged above the scene's tolerance (A11.26); 11c bounds
 the error it measures.
 
-Derivation: docs/tier_notes/tier11b.md, "What the model leaves out".
+Derivation: docs/notes/tier_notes/tier11b.md, "What the model leaves out".
 """
 
 TIER = (11, "b")  # the tier that introduced this module

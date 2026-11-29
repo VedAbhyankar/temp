@@ -1,6 +1,6 @@
 """Particle1D: a point on one straight line, described by kinematics alone.
 
-Derivation: docs/tier_notes/tier0.md, "Forward Euler and its declared error".
+Derivation: docs/notes/tier_notes/tier0.md, "Forward Euler and its declared error".
 """
 
 TIER = (0, "")  # the tier that introduced this module

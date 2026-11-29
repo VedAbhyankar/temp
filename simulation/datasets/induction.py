@@ -3,7 +3,7 @@ changing magnetic field drove a current: the data Tier 11b's trigger and presets
 Faraday's law.
 
 Each figure is copied as its source prints it, units and all, and converted in code. A
-figure no search could trace stays out, listed in docs/sources/TO_READ.md. Faraday, Lenz and
+figure no search could trace stays out, listed in docs/project/sources/TO_READ.md. Faraday, Lenz and
 Henry printed patterns with no figure; the lesson tells them as history. Conventions:
 docs/guides/data.md.
 """
@@ -127,5 +127,5 @@ INDUCTION = Dataset(
         ),
     ],
     note="Faraday's ring, MacLatchy, Backman and Bogan's pipe (Am. J. Phys. 61, 1096 (1993)) "
-    "and the disc, Lenz's, Henry's and Thomson's reports: docs/sources/TO_READ.md, Tier 11b.",
+    "and the disc, Lenz's, Henry's and Thomson's reports: docs/project/sources/TO_READ.md, Tier 11b.",
 )  # fmt: skip

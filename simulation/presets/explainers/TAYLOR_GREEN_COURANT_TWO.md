@@ -38,4 +38,4 @@ scene.add_flow("Taylor-Green vortex, Courant two", kind="taylor_green", n=32, dt
 
 ### Sources
 
-Courant, Friedrichs and Lewy, Über die partiellen Differenzengleichungen der mathematischen Physik, Mathematische Annalen 100, 32 (1928). The upwind step and its factor: docs/tier_notes/tier13a.md, 13a.1 and 13a.2.
+Courant, Friedrichs and Lewy, Über die partiellen Differenzengleichungen der mathematischen Physik, Mathematische Annalen 100, 32 (1928). The upwind step and its factor: docs/notes/tier_notes/tier13a.md, 13a.1 and 13a.2.

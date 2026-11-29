@@ -8,7 +8,7 @@ python tools/build_book.py --check   # exit 1 if a page on disk is stale
 python tools/screenshot.py book index        # look at a page (set CHROME to the browser)
 ```
 
-`tests/test_book.py` fails while the book on disk differs from a fresh build. The per-tier lessons, `docs/tier_notes/tierN.md`, are no part of the book: they are the engine's reference and the lessons window's text. The build numbers their figures and equations for the lessons window (`docs/tier_notes/numbers.json`) and builds nothing else from them.
+`tests/test_book.py` fails while the book on disk differs from a fresh build. The per-tier lessons, `docs/notes/tier_notes/tierN.md`, are no part of the book: they are the engine's reference and the lessons window's text. The build numbers their figures and equations for the lessons window (`docs/notes/tier_notes/numbers.json`) and builds nothing else from them.
 
 ## The plan and the files
 
@@ -181,7 +181,7 @@ kit.define("ch03.launcher", (root) => {
 });
 ```
 
-- The arithmetic is the engine's, ported. `kit.Q` is `docs/guide/quantity.js`, the port of Tier 0's arithmetic (`Quantity`, `decimal`, `quoted`, `Particle1D`, `positionAt`, `realRoots`, `agrees`, …), which `tests/test_guide.py` holds to the engine bit for bit. Later tiers' arithmetic is ported in `docs/book/port/tierN.js` (`globalThis.PhysicsTier1`: vectors, the vector calculator, sines with ranges; `PhysicsTier7`: the impulse at a contact point) and checked the same way: `tests/book_port_harness.js` runs the ports under Deno and `tests/test_book.py` compares every value and radius with the engine's. An applet shows a number with its range (`kit.range(q)`).
+- The arithmetic is the engine's, ported. `kit.Q` is `docs/lab/guide/quantity.js`, the port of Tier 0's arithmetic (`Quantity`, `decimal`, `quoted`, `Particle1D`, `positionAt`, `realRoots`, `agrees`, …), which `tests/test_guide.py` holds to the engine bit for bit. Later tiers' arithmetic is ported in `docs/book/port/tierN.js` (`globalThis.PhysicsTier1`: vectors, the vector calculator, sines with ranges; `PhysicsTier7`: the impulse at a contact point) and checked the same way: `tests/book_port_harness.js` runs the ports under Deno and `tests/test_book.py` compares every value and radius with the engine's. An applet shows a number with its range (`kit.range(q)`).
 - The kit (`docs/book/applets/kit.js`): controls (`slider`, `check`, `choice`, `button`, `controls`), each with an id made from the panel's; `readout`, `verdict`, `refusal`; charts (`chart`, `path`, `band`, `dot`, `label`, `legend`), redrawn on resize with `onResize`; `animate` for a play button.
 - A page loads the port, the kit, and the applet files of the modules it places applets from. A lesson's applets, `tier0.js` and `tier1.js`, can be placed in a chapter by their names, `{{applet:tier0.euler_dt}}`.
 

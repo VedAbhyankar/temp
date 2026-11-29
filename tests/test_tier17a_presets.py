@@ -91,7 +91,7 @@ def test_lamoreaux_s_figures_are_records_and_the_notes_print_them():
     from simulation.datasets import find
 
     record = find("CASIMIR")
-    notes = (Path(__file__).resolve().parents[1] / "docs/tier_notes/tier17a.md").read_text(encoding="utf-8")
+    notes = (Path(__file__).resolve().parents[1] / "docs/notes/tier_notes/tier17a.md").read_text(encoding="utf-8")
     assert record["delta, the fitted excess over the theory"].value.value == 0.01
     assert record["lens radius of curvature"].value.value == 0.113
     assert r"$\delta = 0.01 \pm 0.05$" in notes and "11.3 ± 0.1 cm" in notes

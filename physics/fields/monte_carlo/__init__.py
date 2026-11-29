@@ -6,5 +6,5 @@
   analysis of its saved runs (A17c.7).
 
 The registry (A17c.1 to A17c.12) is physics/assumptions/tier17c.py.
-Derivation: docs/tier_notes/tier17c.md.
+Derivation: docs/notes/tier_notes/tier17c.md.
 """

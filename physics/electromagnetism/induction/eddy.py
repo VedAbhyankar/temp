@@ -11,7 +11,7 @@ limit), and the heat it makes is the drag's work:
       -> (45 mu0^2 p^2 sigma v / 1024) (1/3)(a1^-3 - a2^-3)       (the whole wall)
       -> 45 mu0^2 p^2 sigma w v / (1024 a^4)                       (a thin wall w at a)
 
-Derivation: docs/tier_notes/tier11b.md, "Brakes made of copper".
+Derivation: docs/notes/tier_notes/tier11b.md, "Brakes made of copper".
 """
 
 TIER = (11, "b")  # the tier that introduced this module

@@ -4,7 +4,7 @@ On 6 May 1850 Foucault's turning mirror showed that light runs slower in water t
 
 ### The calculator's answer
 
-A speed in space is the exact c of the metre's definition, 299 792 458 m/s (CODATA 2018, decision 10 of docs/plans/decisions.md). A line of length L crossed out and back takes t = 2L/c: over L = 20 m, t = 40 m / 299 792 458 m/s = 133.43 ns. At Foucault's figure the same trip takes 40 m / 298 × 10⁶ m/s = 134.23 ns, 0.80 ns longer. Foucault's bound is a maximum of a = 500 000 m/s, read as a rectangular distribution, σ = a/√3 = 288 675 m/s (A0.40). The separation is (299 792 458 − 298 000 000) m/s / 288 675 m/s = 6.21σ.
+A speed in space is the exact c of the metre's definition, 299 792 458 m/s (CODATA 2018, decision 10 of docs/project/plans/decisions.md). A line of length L crossed out and back takes t = 2L/c: over L = 20 m, t = 40 m / 299 792 458 m/s = 133.43 ns. At Foucault's figure the same trip takes 40 m / 298 × 10⁶ m/s = 134.23 ns, 0.80 ns longer. Foucault's bound is a maximum of a = 500 000 m/s, read as a rectangular distribution, σ = a/√3 = 288 675 m/s (A0.40). The separation is (299 792 458 − 298 000 000) m/s / 288 675 m/s = 6.21σ.
 
 ### In the scene
 
@@ -48,4 +48,4 @@ scene.add_ray("Foucault's line", "Out and back", at("0", "0"), heading("0"),
 
 ### Sources
 
-L. Foucault, *C. R. Acad. Sci.* 55, 501 (1862), pp. 501–502; and 792–796, p. 796 (`LIGHT_SPEED`). CODATA 2018 (decision 10, docs/plans/decisions.md). Stone and Zimmerman, NIST (D11d.9).
+L. Foucault, *C. R. Acad. Sci.* 55, 501 (1862), pp. 501–502; and 792–796, p. 796 (`LIGHT_SPEED`). CODATA 2018 (decision 10, docs/project/plans/decisions.md). Stone and Zimmerman, NIST (D11d.9).

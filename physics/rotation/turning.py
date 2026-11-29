@@ -4,8 +4,8 @@ A dumbbell passing a planet has its near lump pulled harder than its far one, so
 planet turns it. Tumbling steps the body's place and angle together by Tier 5's velocity
 Verlet. It declares an error estimated from a shadow run at half the step (A5.6, A6.8).
 
-Derivation: docs/tier_notes/tier6.md, "A pull that turns", and for the estimate
-docs/tier_notes/tier5.md, "What each step leaves out".
+Derivation: docs/notes/tier_notes/tier6.md, "A pull that turns", and for the estimate
+docs/notes/tier_notes/tier5.md, "What each step leaves out".
 """
 
 TIER = (6, "")  # the tier that introduced this module

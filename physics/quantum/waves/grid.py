@@ -8,7 +8,7 @@ laplacian is the second derivative d^2/dx^2 on the grid, and hamiltonian applies
 
 to a wave function. hamiltonian_bands gives the same H as its tridiagonal bands.
 
-Derivation: docs/tier_notes/tier14a.md, "The grid and the Laplacian".
+Derivation: docs/notes/tier_notes/tier14a.md, "The grid and the Laplacian".
 """
 
 TIER = (14, "a")  # the tier that introduced this module

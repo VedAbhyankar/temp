@@ -63,4 +63,4 @@ scene.stop_at_time(decimal("1.2", SECOND))
 
 ### Sources
 
-D. R. Lide (ed.), *CRC Handbook of Chemistry and Physics*, the table "Speed of sound in various media" (the figure for mild steel); `docs/tier_notes/tier9.md` for the chain's wave speed.
+D. R. Lide (ed.), *CRC Handbook of Chemistry and Physics*, the table "Speed of sound in various media" (the figure for mild steel); `docs/notes/tier_notes/tier9.md` for the chain's wave speed.

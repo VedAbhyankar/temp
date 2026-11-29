@@ -45,9 +45,9 @@ TEXT = (".py", ".md", ".txt", ".toml")
 SKIP = (
     "CLAUDE.md",  # the user's own instructions
     "Physics Engine From Scratch — Tiered Build Specification.md",  # the spec, quoted as written
-    "docs/guide/",  # built from the code and the registries, which are scanned at their source
+    "docs/lab/guide/",  # built from the code and the registries, which are scanned at their source
     "tools/style.py",  # the rule itself, which names every phrase it bans
-    "docs/reference/",  # the owner's reference style guides, quoted verbatim
+    "docs/project/reference/",  # the owner's reference style guides, quoted verbatim
     "docs/guides/agent-operations.md",  # the owner's general guide, kept as given (owner note 134)
     "docs/guides/agent-delegation.md",  # the owner's general guide, kept as given (owner note 134)
     "docs/guides/research-guide.md",  # the owner's general guide, kept as given (owner note 134)
@@ -150,7 +150,7 @@ def _guide_text(name):
     pages are skipped)."""
     applet = name.startswith("docs/book/applets/") and name.endswith(".js")
     return applet or name.endswith(".html") and (
-        name.startswith("docs/guide/pages/") or name == "docs/guide/index.template.html"
+        name.startswith("docs/lab/guide/pages/") or name == "docs/lab/guide/index.template.html"
     )
 
 

@@ -6,7 +6,7 @@ a statement and decides nothing alone in sigma (A0.40); Pitenis, Dowson and Sawy
 Leonardo apparatus prints a standard deviation for each, and decides. A scene that uses one
 takes its value, and the Surfaces panel names its source. Figures the register of Tier 8's plan holds as unverified (Leonardo's quarter,
 Coulomb's woods after long repose, Morin's oak) stay out until traced to a page of the
-printed source (DATA.md). Derivation and history: docs/tier_notes/tier8.md, "The data".
+printed source (DATA.md). Derivation and history: docs/notes/tier_notes/tier8.md, "The data".
 """
 
 from mathematics.quantity import DIMENSIONLESS, decimal

@@ -10,7 +10,7 @@
  * angles.py (PI, degrees, sin, cos, polar, spherical).
  *
  * Each operation is the engine's, done in the same order on the same operands with
- * the port of Tier 0's arithmetic (docs/guide/quantity.js), so it gives the same bits.
+ * the port of Tier 0's arithmetic (docs/lab/guide/quantity.js), so it gives the same bits.
  * tests/test_book.py holds it to that under Deno (tests/book_port_harness.js).
  *
  * Loads as a classic script after quantity.js, or as a module; either way it sets

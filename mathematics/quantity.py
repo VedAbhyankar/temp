@@ -5,7 +5,7 @@ value it stands for lies within value ± radius. The module holds the dimensions
 arithmetic that counts every rounding, and the ways a number is made: decimal() and
 quoted() from text, between() from two others.
 
-Derivation: docs/tier_notes/tier0.md, "Quantities: units and error ranges".
+Derivation: docs/notes/tier_notes/tier0.md, "Quantities: units and error ranges".
 """
 
 TIER = (0, "")  # the tier that introduced this module

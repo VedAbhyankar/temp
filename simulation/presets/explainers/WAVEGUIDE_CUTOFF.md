@@ -44,4 +44,4 @@ scene.add_plates("Plates", "Two plates 10 cm apart", m("0.1"),
 
 ### Sources
 
-J. D. Jackson, *Classical Electrodynamics*, ch. 8. CODATA 2018, the exact c (decision 10 of docs/plans/decisions.md).
+J. D. Jackson, *Classical Electrodynamics*, ch. 8. CODATA 2018, the exact c (decision 10 of docs/project/plans/decisions.md).

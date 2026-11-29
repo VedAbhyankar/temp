@@ -64,4 +64,4 @@ scene.stop_at_time(decimal("24", SECOND))
 
 ### Sources
 
-I. Newton, *Principia*, tr. A. Motte (1729), Book II, Prop. XL, Scholium, Exper. 14, read in Chittenden's reprint (New York, 1846), pp. 353 to 354, and in the Wikisource transcription; the fractions of the bladders' weights are read from three OCR scans whose glyphs are unclear (docs/sources/TO_READ.md). Dataset `ST_PAULS`. Lead's density: CRC Handbook, about 11340 kg/m³ near 20 °C, a chosen figure; the leaden globe's size is not recorded.
+I. Newton, *Principia*, tr. A. Motte (1729), Book II, Prop. XL, Scholium, Exper. 14, read in Chittenden's reprint (New York, 1846), pp. 353 to 354, and in the Wikisource transcription; the fractions of the bladders' weights are read from three OCR scans whose glyphs are unclear (docs/project/sources/TO_READ.md). Dataset `ST_PAULS`. Lead's density: CRC Handbook, about 11340 kg/m³ near 20 °C, a chosen figure; the leaden globe's size is not recorded.

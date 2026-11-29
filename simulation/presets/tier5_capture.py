@@ -11,7 +11,7 @@
   is left bound after its pass, then sinks on.
 
 Each build function calls the Scene's public methods and nothing else, written out in full
-so its explainer can show the very same code. Derivations: docs/tier_notes/tier5.md,
+so its explainer can show the very same code. Derivations: docs/notes/tier_notes/tier5.md,
 "Capture into orbit". The readings (energy, angular momentum, eccentricity vector) are
 simulation.orbit_readings.kepler_state's (A5.51).
 """
@@ -24,7 +24,7 @@ from simulation.presets.preset import Preset
 from simulation.presets.saved_runs import SavedRun
 
 # 6480 steps of three bodies with the World's estimate: longer than a preset may take, so the
-# run is saved and played from its file (decision 6 of docs/plans/decisions.md).
+# run is saved and played from its file (decision 6 of docs/project/plans/decisions.md).
 CAPTURE_RUN = SavedRun("3888000", moments=("1728000", "1900800", "2592000"))
 
 

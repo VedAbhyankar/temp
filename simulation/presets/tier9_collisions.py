@@ -4,7 +4,7 @@ A rigid collision is an impulse at one instant (A7.21); a deformable one is a fo
 over a contact time, Hertz's between two balls or a spring's inside a chain of masses
 (A9.12, A9.13). Each build function calls the Scene's public methods and nothing else, so
 its explainer can show the very same code. Derivations: the explainers, and
-docs/tier_notes/tier9.md, "Collisions that take time".
+docs/notes/tier_notes/tier9.md, "Collisions that take time".
 """
 
 from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, decimal

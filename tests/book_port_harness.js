@@ -1,13 +1,13 @@
 /*
  * Runs the book's ports of later tiers' arithmetic (docs/book/port/tier1.js,
- * tier7.js, tier9.js, tier11a.js, tier11c.js and tier12.js, on docs/guide/quantity.js) on cases read as JSON from standard input,
+ * tier7.js, tier9.js, tier11a.js, tier11c.js and tier12.js, on docs/lab/guide/quantity.js) on cases read as JSON from standard input,
  * and writes each result as JSON, every float as Python's float.hex() would write it.
  * tests/test_book.py makes the cases, works out the engine's own answers in Python,
  * runs this under Deno and compares the two bit for bit:
  *
  *     deno run --no-lock tests/book_port_harness.js < cases.json
  */
-import "../docs/guide/quantity.js";
+import "../docs/lab/guide/quantity.js";
 import "../docs/book/port/tier1.js";
 import "../docs/book/port/tier7.js";
 import "../docs/book/port/tier9.js";

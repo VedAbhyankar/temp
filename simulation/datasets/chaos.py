@@ -50,5 +50,5 @@ CHAOS = Dataset(
         ),
     ],
     note="The measured exponent's uncertainty is a standard error; the moments of inertia "
-    "of the apparatus are not printed (docs/sources/TO_READ.md).",
+    "of the apparatus are not printed (docs/project/sources/TO_READ.md).",
 )

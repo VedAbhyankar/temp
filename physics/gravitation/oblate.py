@@ -8,7 +8,7 @@ torque about the line of nodes, and h precesses about the pole. Averaged over on
 
     dOmega/dt = -(3/2) n J2 (a_E / p)^2 cos i,     n = sqrt(G M / a^3),  p = a (1 - e^2)
 
-Derivation, every step: docs/tier_notes/tier5.md, "The oblate Earth: J2", with the passage
+Derivation, every step: docs/notes/tier_notes/tier5.md, "The oblate Earth: J2", with the passage
 from the step map to this averaged flow justified there. The formula is first order in J2.
 What it leaves out, relative to its own value, is bounded by TRUNCATION J2 (a_E/p)^2:
 

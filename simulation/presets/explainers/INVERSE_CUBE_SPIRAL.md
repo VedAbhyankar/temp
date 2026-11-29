@@ -76,4 +76,4 @@ scene.stop_at_time(decimal("6", SECOND))
 
 ### Sources
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 14 (orbits and escape velocity); Roger Cotes, Harmonia Mensurarum (1722), the spirals of an inverse-cube pull; J. Bertrand, Comptes Rendus 77 (1873), 849; P. Ehrenfest, Proc. KNAW Amsterdam 20 (1918), 200; U. Le Verrier, Annales de l'Observatoire de Paris 5 (1859); J. G. Williams, S. G. Turyshev and D. H. Boggs, Phys. Rev. Lett. 93 (2004), 261101; docs/UNIVERSES.md for the bend.
+MIT 8.01 Fall 1999 (Lewin), Lecture 14 (orbits and escape velocity); Roger Cotes, Harmonia Mensurarum (1722), the spirals of an inverse-cube pull; J. Bertrand, Comptes Rendus 77 (1873), 849; P. Ehrenfest, Proc. KNAW Amsterdam 20 (1918), 200; U. Le Verrier, Annales de l'Observatoire de Paris 5 (1859); J. G. Williams, S. G. Turyshev and D. H. Boggs, Phys. Rev. Lett. 93 (2004), 261101; docs/notes/UNIVERSES.md for the bend.

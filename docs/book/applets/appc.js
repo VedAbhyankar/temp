@@ -1,5 +1,5 @@
 /*
- * Appendix C's applet, on the port of Tier 0's arithmetic (docs/guide/quantity.js),
+ * Appendix C's applet, on the port of Tier 0's arithmetic (docs/lab/guide/quantity.js),
  * which tests/test_guide.py holds to the engine bit for bit.
  *
  *   appc.verdict   a prediction's range set beside a measurement, judged in standard

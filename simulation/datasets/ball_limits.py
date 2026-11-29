@@ -21,7 +21,7 @@ The sphere's drag coefficient as a function of the Reynolds number is the correl
 F. A. Morrison (2013), a fit to the data Schlichting (1955) plots; the formula is in
 `simulation.presets.evidence.sphere_drag_coefficient`, with this source. It is a smooth
 sphere's: the seams and grooves of a basketball and the felt of a tennis ball are not in it,
-and the data on their drag are not read (docs/sources/TO_READ.md).
+and the data on their drag are not read (docs/project/sources/TO_READ.md).
 """
 
 from mathematics.quantity import DIMENSIONLESS, METRE, decimal

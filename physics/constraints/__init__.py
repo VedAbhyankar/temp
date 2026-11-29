@@ -10,5 +10,5 @@
 - correction.py: moving bodies back onto their constraints, declared.
 - elliptic.py, pendulum.py: a pendulum's period by Gauss's arithmetic-geometric mean.
 
-Derivation: docs/tier_notes/tier8.md.
+Derivation: docs/notes/tier_notes/tier8.md.
 """

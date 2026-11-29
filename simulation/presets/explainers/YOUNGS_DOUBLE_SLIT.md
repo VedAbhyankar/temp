@@ -14,7 +14,7 @@ One wave bench, "Young's slits", with one experiment, "Two slits": slits 0.2 mm 
 
 At t = 0 s, the curve shows eleven bright fringes, one at the axis and five on each side, under a gentle fall of the single-slit lobe. The ray model's two bands are 0.01 mm wide, too narrow to see on this scale.
 
-At t = 0.002 s, the scene stops. The spacing λL/d is 2.8829 mm ± 7 × 10⁻¹⁶. The search on the curve finds bright fringe 1 at 2.880507 mm and fringe 4 at 11.5225 mm, each ± 6 × 10⁻⁷ mm. Fringe 4 gives back a wavelength of 576.0868 nm ± 3 × 10⁻⁵, 0.086 percent under the 576.58 nm entered: the slits' width pulls the fringes in. The evidence row sets 2.26806 × 10⁻⁵ inch beside Young's 2.27 × 10⁻⁵ inch, the figure the scene put in: a round trip, which tests the reading and its bias and leaves the wave theory untested: Young drew his figure from Newton's rings, and his own slits' measurements are unread (docs/sources/TO_READ.md). His figure carries no uncertainty, so the verdict is undecided (DATA.md).
+At t = 0.002 s, the scene stops. The spacing λL/d is 2.8829 mm ± 7 × 10⁻¹⁶. The search on the curve finds bright fringe 1 at 2.880507 mm and fringe 4 at 11.5225 mm, each ± 6 × 10⁻⁷ mm. Fringe 4 gives back a wavelength of 576.0868 nm ± 3 × 10⁻⁵, 0.086 percent under the 576.58 nm entered: the slits' width pulls the fringes in. The evidence row sets 2.26806 × 10⁻⁵ inch beside Young's 2.27 × 10⁻⁵ inch, the figure the scene put in: a round trip, which tests the reading and its bias and leaves the wave theory untested: Young drew his figure from Newton's rings, and his own slits' measurements are unread (docs/project/sources/TO_READ.md). His figure carries no uncertainty, so the verdict is undecided (DATA.md).
 
 ### What it shows
 

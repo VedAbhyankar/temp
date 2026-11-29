@@ -1,4 +1,4 @@
-"""Tier 1's notes, docs/tier_notes/tier1.md, in Tier 0's form: a lesson, each
+"""Tier 1's notes, docs/notes/tier_notes/tier1.md, in Tier 0's form: a lesson, each
 law with why it must be so, what breaks without it and where it holds, then the
 reference: the derivations behind the tier, its literature by course,
 instructor and lecture, every assumption it makes by id, every preset by name
@@ -11,7 +11,7 @@ import re
 from registry_checks import ROOT
 from simulation import presets, readings
 
-NOTES = ROOT / "docs" / "tier_notes" / "tier1.md"
+NOTES = ROOT / "docs" / "notes" / "tier_notes" / "tier1.md"
 SECTIONS = (
     "## 1. ",
     "## Reference",

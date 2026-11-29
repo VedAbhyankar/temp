@@ -19,7 +19,7 @@ are the ones its preset uses; any parameter may be given in their place.
   sun_and_jupiter   a small body in the plane of the Sun and Jupiter, in axes turning with
                     them, the barycentre at the origin and Jupiter on the first axis: x, y
 
-Derivation: docs/tier_notes/tier10.md, "The catalogue".
+Derivation: docs/notes/tier_notes/tier10.md, "The catalogue".
 """
 
 TIER = (10, "")  # the tier that introduced this module

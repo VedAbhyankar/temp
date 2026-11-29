@@ -1,4 +1,4 @@
-"""Write docs/assumptions/tier<N>.md, one file per tier, and the index in docs/ASSUMPTIONS.md, from the registries.
+"""Write docs/notes/assumptions/tier<N>.md, one file per tier, and the index in docs/notes/ASSUMPTIONS.md, from the registries.
 
     python tools/assumptions_table.py          write the files
     python tools/assumptions_table.py --check  say whether every file and the index are current; the exit code
@@ -19,8 +19,8 @@ sys.path.insert(0, str(ROOT))
 
 from simulation.readings import assumptions_held  # noqa: E402
 
-DOC = ROOT / "docs" / "ASSUMPTIONS.md"
-DIR = ROOT / "docs" / "assumptions"
+DOC = ROOT / "docs" / "notes" / "ASSUMPTIONS.md"
+DIR = ROOT / "docs" / "notes" / "assumptions"
 HEADER = "| Id | Tier | Layer | Title | Former id |\n|---|---|---|---|---|\n"
 INDEX_START = "<!-- tier-index:start -->"
 INDEX_END = "<!-- tier-index:end -->"
@@ -76,7 +76,7 @@ def groups():
 
 
 def index(grouped):
-    """The index of tiers, between its markers, in docs/ASSUMPTIONS.md."""
+    """The index of tiers, between its markers, in docs/notes/ASSUMPTIONS.md."""
     rows = []
     for number, entries in grouped.items():
         engine = sum(1 for e in entries if e["layer"] == "engine")

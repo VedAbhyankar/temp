@@ -10,7 +10,7 @@ Paris lands (2 sqrt 2 / 3) Omega cos phi_a h^(3/2) / sqrt(g) east of the plumb l
 1.2923 mm. The Lagrange points of the Sun and Jupiter, in axes turning
 with them, are equilibria of U_eff, L4 proven at 60 degrees from Jupiter.
 
-Derivations: docs/tier_notes/tier10.md, "Turning coordinates".
+Derivations: docs/notes/tier_notes/tier10.md, "Turning coordinates".
 """
 
 import math

@@ -11,7 +11,7 @@ energy account below says by how much. The heat, the field's energy and the work
 are booked in a ledger (A11.31). A "what if" is flagged in every reading (A11.32).
 
 The calls a preset and the sandbox make are InductionMixin's; the Scene inherits them.
-Derivation: docs/tier_notes/tier11b.md, "The simulation".
+Derivation: docs/notes/tier_notes/tier11b.md, "The simulation".
 """
 
 from mathematics.quantity import METRE, SECOND, Quantity, require

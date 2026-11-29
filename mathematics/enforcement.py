@@ -5,7 +5,7 @@ with the check, in the message and on the exception as `assumption_ids`. In our 
 that fails raises. In creative mode (a `with lifting(ledger):` block the Scene opens) a check of a
 liftable kind that the ledger lifts is recorded and the run goes on. Three cases raise in every
 mode: a check the ranges cannot decide (A0.11), a check of kind HELD, and an assumption the ledger
-does not lift. Plan: docs/plans/creative_mode.md.
+does not lift. Plan: docs/project/plans/creative_mode.md.
 
 This module imports nothing, so every tier can import it without importing a later tier.
 """

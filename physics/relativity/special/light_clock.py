@@ -24,7 +24,7 @@ since the start and the return are two events on the first mirror's world line, 
 apart in a frame where it moves (A13.10). This is Michelson and Morley's interferometer: two arms
 of equal rest length, one across and one along, return their flashes together.
 
-Derivation: docs/tier_notes/tier13b.md, "Time runs slow on a moving clock" and "Michelson and
+Derivation: docs/notes/tier_notes/tier13b.md, "Time runs slow on a moving clock" and "Michelson and
 Morley".
 """
 

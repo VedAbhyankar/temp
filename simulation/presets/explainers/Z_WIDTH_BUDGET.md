@@ -57,4 +57,4 @@ Move the effective angle by its uncertainty, sin²θ_eff = 0.23153 ± 0.00016: t
 
 - ALEPH, DELPHI, L3, OPAL, SLD and the LEP and SLD Electroweak Working Groups, Physics Reports 427, 257 (2006), arXiv:hep-ex/0509008: the abstract (Γ_Z), Table 7.1 (Γ_ℓℓ) and eq. (7.11) (sin²θ_eff).
 - Particle Data Group, Review of Particle Physics (rev. May 2026): Table 10.4 (the Standard Model's Γ_Z), the rest energies of the summary tables, and the PDG 2024 QCD review, section 9.4.8 (α_s(m_Z²) = 0.1180 ± 0.0009).
-- The records are in `simulation/datasets/electroweak.py`; the tier's account of the widths and of the gap is in `docs/tier_notes/tier17d.md`.
+- The records are in `simulation/datasets/electroweak.py`; the tier's account of the widths and of the gap is in `docs/notes/tier_notes/tier17d.md`.

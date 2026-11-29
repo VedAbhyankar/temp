@@ -6,7 +6,7 @@ complete elliptic integral of the first kind is K(k) = pi / (2 M(1, sqrt(1 - k^2
 pendulum swinging to theta_0 has the period T_0 2 K(sin(theta_0 / 2)) / pi = T_0 / M(1,
 cos(theta_0 / 2)), T_0 its small-swing period.
 
-Derivation: docs/tier_notes/tier9.md, "Why the period does not care, and when it does".
+Derivation: docs/notes/tier_notes/tier9.md, "Why the period does not care, and when it does".
 """
 
 TIER = (9, "")  # the tier that introduced this module

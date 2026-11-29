@@ -61,4 +61,4 @@ scene.stop_at_time(decimal("22.5", SECOND))
 
 ### Sources
 
-Hadamard, Sur les problèmes aux dérivées partielles et leur signification physique, Princeton University Bulletin 13, 49 (1902). Fick, Über Diffusion, Annalen der Physik 170, 59 (1855). Fourier, Théorie analytique de la chaleur (1822). Clausius, Annalen der Physik 125, 353 (1865). The explicit scheme and its factor: docs/tier_notes/tier13a.md, 13a.0 (A13a.0.3).
+Hadamard, Sur les problèmes aux dérivées partielles et leur signification physique, Princeton University Bulletin 13, 49 (1902). Fick, Über Diffusion, Annalen der Physik 170, 59 (1855). Fourier, Théorie analytique de la chaleur (1822). Clausius, Annalen der Physik 125, 353 (1865). The explicit scheme and its factor: docs/notes/tier_notes/tier13a.md, 13a.0 (A13a.0.3).
