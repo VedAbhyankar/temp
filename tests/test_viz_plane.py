@@ -247,7 +247,7 @@ def test_a_flat_scene_is_drawn_in_the_plane_a_solid_one_in_the_solid_view_a_line
     assert window.scene_view() is window.solid and window.solid.isVisible()
     assert [window.graph_component.itemText(i) for i in range(3)] == ["x", "y", "z"]
 
-    window.load_preset("BALL_DROP")  # back to a line: Tier 0's views and panels
+    window.load_preset("THROWN_UP")  # back to a line (BALL_DROP is a plane's since the planet's pull): Tier 0's views and panels
     assert window.scene_view() is window.track and window.track.isVisible()
     assert not window.graph_header.isVisible()
     assert window.readings_page.switch.buttons["relative"].isHidden()
@@ -524,7 +524,7 @@ def test_the_graphs_plot_the_component_chosen_beside_the_calculators_curve(windo
     window.graph_component.setCurrentIndex(0)
     assert window.graphs._traces[ball.id]["v"] is trace.column("v", 0)
     assert window.graphs._titles[1] == "v_x (m/s)"
-    from viz.refresh import CALCULATOR_SAMPLES  # the curves sit on a fixed grid since eb0d4945, not on 160 even samples
+    from viz.refresh import CALCULATOR_SAMPLES  # the curves sit on a fixed grid since eb0d4945 (it was 160 even samples)
 
     samples = readings.calculator_curve(window.scene, ball.id, CALCULATOR_SAMPLES, {})
     assert window.graphs._calculator[ball.id] == [(t, x[0], v[0]) for t, x, v in samples]
