@@ -22,6 +22,7 @@ from viz import phase_view
 REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
 FIRST_COMPONENT = 1  # a flat or solid scene's graphs first show y: heights, as the upright track
 CALCULATOR_SAMPLES = 160
+SLOW_PANEL_PERIOD = 0.2  # s: while playing, the slow panels are read at most five times a second
 STACK_AXES = 120  # the most moments at which the stacked view reads the other frame's axes
 
 
@@ -110,18 +111,19 @@ class Refresh:
         at_start = snapshot["time"]["value"] == 0.0 and not snapshot["events"]
         schedule = readings.schedule_rows(self.scene, self.selected) if body else []
         self.inspector.refresh(body, at_start, schedule, axes, snapshot["objects"])
-        self.environment_panel.refresh(snapshot, at_start)
-        universe = readings.universe(self.scene)  # A0.43: the bends, in their panel and as purple
-        self.universe_panel.refresh(universe, at_start)
-        self.assumptions_panel.mark_bent(universe)
-        self._warn_laws(snapshot)
-        self._flag_broken_laws(snapshot)
-        self._flag_untrusted_estimate(snapshot)
         self.watches_panel.refresh(watch_rows, snapshot["objects"], axes)
-        self.readings_panel.refresh(snapshot)
-        self._show_relative(snapshot)
-        self._show_energy(snapshot, body, now)
-        self._show_masses(now)
+        if self._slow_panels_due():  # performance.md, hot spot 5: each panel keeps its own reading
+            self.environment_panel.refresh(snapshot, at_start)
+            universe = readings.universe(self.scene)  # A0.43: the bends, in their panel and as purple
+            self.universe_panel.refresh(universe, at_start)
+            self.assumptions_panel.mark_bent(universe)
+            self._warn_laws(snapshot)
+            self._flag_broken_laws(snapshot)
+            self._flag_untrusted_estimate(snapshot)
+            self.readings_panel.refresh(snapshot)
+            self._show_relative(snapshot)
+            self._show_energy(snapshot, body, now)
+            self._show_masses(now)
         self._show_error(body, now)
         colours = {body["id"]: body["color"] for body in snapshot["objects"]}
         self.events_panel.refresh(snapshot["events"], colours)
@@ -445,6 +447,18 @@ class Refresh:
             )
             for body in self.scene.objects()
         }
+
+    def _slow_panels_due(self):
+        """While playing, the slow panels (readings that recompute pair forces, gas energy and the
+        laws) are read at most SLOW_PANEL_PERIOD s apart (performance.md, hot spot 5); a panel
+        keeps the reading it showed, which carries its own time. Paused, every refresh reads them."""
+        if not self.playing:
+            return True
+        now = time.monotonic()
+        if now < getattr(self, "_slow_due", 0.0):
+            return False
+        self._slow_due = now + SLOW_PANEL_PERIOD
+        return True
 
     # --- the environment's potential and field (A5.12) --------------------------------
 
