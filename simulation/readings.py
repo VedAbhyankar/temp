@@ -69,6 +69,28 @@ AXIS_NAMES = ("x", "y", "z", "w")  # along, up, across (A1.10), and the fourth o
 RESTARTS = ("v", "collision", "contact")  # A4.11, A7.15: velocities set in an instant
 
 
+
+@state_cached
+def _readings_now(scene):
+    """Every body's reading at this state, the system's accelerations read once for all of them
+    (a body that raises keeps its error, raised again where that body is read)."""
+    shared, found = {}, {}
+    for obj in scene.objects():
+        try:
+            found[obj.id] = scene.reading(obj.id, shared)
+        except Exception as failure:
+            found[obj.id] = failure
+    return found
+
+
+def reading_of(scene, object_id):
+    """The body's reading now (Scene.reading), taken once for each state of the scene."""
+    found = _readings_now(scene)[object_id]
+    if isinstance(found, Exception):
+        raise found
+    return found
+
+
 def figure(value, norm=None):
     """A quantity as plain data, {"value", "radius", "unit"}; a vector as
     {"unit", "axes", "components": [{"value", "radius"}, ...], "magnitude"}:
@@ -220,7 +242,7 @@ def projection(scene, snapshot):
         return snapshot
     objects, left_out = [], {}
     for body in snapshot["objects"]:
-        reading = scene.reading(body["id"])
+        reading = reading_of(scene, body["id"])
         found = dict(body, x=_shadow(reading.x), v=_shadow(reading.v), a=_shadow(reading.a))
         if reading.calculator_x is not None:
             found["calculator_x"] = _shadow(reading.calculator_x)
@@ -299,7 +321,7 @@ def _snapshot(scene, kept):
     another, and the whole system's momentum and energy (system())."""
     objects, norm = [], scene.norm  # A1.26: every vector's length by the universe's norm
     for obj in scene.objects():
-        reading = scene.reading(obj.id)
+        reading = reading_of(scene, obj.id)
         telemetry = TELEMETRY.read(obj.particle)
         if scene.universe.is_bent("A1.26") and isinstance(obj.particle.v, Vector):
             # A1.26 bent: the speed and ½ m |v|² by the universe's norm; the engine's are Euclid's
@@ -565,7 +587,7 @@ def displacement(scene, object_id, since=0.0, shadow=False):
     return {
         "since": figure(Quantity(trace.time[i], SECOND, trace.time_radius[i])),
         "start": show(start),
-        "vector": show(scene.reading(object_id).x - start),
+        "vector": show(reading_of(scene, object_id).x - start),
     }
 
 
@@ -596,7 +618,7 @@ def orbit(scene, object_id):
     h = state["h"] if scene.axes == 3 else state["h"][2]
     return {
         "primary": primary.id,
-        "centre": figure(scene.reading(primary.id).x),
+        "centre": figure(reading_of(scene, primary.id).x),
         "e_vector": figure(state["e_vector"]),
         "drawn": figure(state["e_vector"] * p),
         "e": figure(state["e"]),
@@ -636,7 +658,7 @@ def relative(scene, of, seen_from):
     none."""
     if scene.axes == 1:
         raise ValueError("relative motion is Tier 1's: it needs a scene of two or three axes")
-    first, second = scene.reading(of), scene.reading(seen_from)
+    first, second = reading_of(scene, of), reading_of(scene, seen_from)
     velocity = vector_calculator.relative_velocity(first.v, second.v)
     position = vector_calculator.relative_position(first.x, second.x)
     return {
@@ -799,7 +821,7 @@ def _calculator_or_none(scene, object_id, moment, phase=None):
 def _has_closed_form(scene, object_id):
     """Whether the body has a closed form now or had one over a stretch of the run: a body held
     by the oscillator keeps each stretch that ended, though its form may end (A9.25)."""
-    if scene.reading(object_id).calculator_x is not None:
+    if reading_of(scene, object_id).calculator_x is not None:
         return True
     return bool(scene._oscillation.past.get(object_id))  # A9.25: a stretch that ended
 
@@ -818,7 +840,7 @@ def closed_form_gap(scene, object_id):
       (a force changed, a meeting, a hand edit; A9.25); `ended` is the last stretch's end, if any;
     - "unstepped": a held body that can have a form, before its first step (A9.25).
     `ended` is None where no stretch ended."""
-    if scene.reading(object_id).calculator_x is not None:
+    if reading_of(scene, object_id).calculator_x is not None:
         return None
     component = scene._oscillation
     if not component.holds(object_id):
@@ -955,7 +977,7 @@ def energy(scene, object_id):
     obj = scene.get_object(object_id)
     if obj.mass is None:
         return None
-    reading = scene.reading(object_id)
+    reading = reading_of(scene, object_id)
     kinetic = energies.kinetic(obj.mass, reading.v, scene.rule("A2.2"), scene.norm)  # A2.2, A1.26
     potential = scene.field_potential(object_id, reading.x)  # A3.8, A5.27
     mechanical = kinetic if potential is None else kinetic + potential
@@ -987,7 +1009,7 @@ def power(scene, object_id):
     obj = scene.get_object(object_id)
     if obj.mass is None:
         return None
-    v = scene.reading(object_id).v
+    v = reading_of(scene, object_id).v
     rates = {
         name: figure(energies.power(force, v)) for name, force in scene.forces(object_id).items()
     }
@@ -1215,8 +1237,8 @@ def system(scene):
         return None
     masses = [o.mass for o in bodies]
     traces = [scene.trace(o.id) for o in bodies]
-    now_x = [scene.reading(o.id).x for o in bodies]
-    now_v = [scene.reading(o.id).v for o in bodies]
+    now_x = [reading_of(scene, o.id).x for o in bodies]
+    now_v = [reading_of(scene, o.id).v for o in bodies]
     start_x = [_recorded(t, "x", METRE, 0) for t in traces]
     start_v = [_recorded(t, "v", METRE_PER_SECOND, 0) for t in traces]
     start_omega = {o.id: o.start_spin[1] for o in bodies if o.start_spin}

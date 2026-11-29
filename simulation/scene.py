@@ -5037,8 +5037,9 @@ class Scene(
 
     # --- reading the scene ------------------------------------------------------------------
 
-    def reading(self, object_id):
-        """The body now: the simulation's state and the calculator's."""
+    def reading(self, object_id, shared=None):
+        """The body now: the simulation's state and the calculator's. `shared`: one dict for the
+        readings of every body at one state, which keeps the system's accelerations once read."""
         obj = self._objects[object_id]
         particle = obj.particle
         calculated = obj.phases[-1].state(self._time) if self._calculated(obj) else (None, None)
@@ -5047,7 +5048,7 @@ class Scene(
         return Reading(
             particle.x,
             particle.v,
-            self._acceleration(obj),
+            self._acceleration(obj, shared),
             *calculated,  # A5.9: none under gravitation
             mass=obj.mass,
             gm=obj.gm,
