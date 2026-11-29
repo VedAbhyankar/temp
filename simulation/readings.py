@@ -56,6 +56,7 @@ from simulation.charge_readings import (  # noqa: F401  Tier 11a's readings, nam
 from simulation.charge_drawing import drawing as charge_drawing  # noqa: F401  what the views draw
 from simulation import data, gas_readings
 from simulation import registry as registries
+from simulation.state_cache import state_cached
 from simulation import frames as chosen_frames
 from simulation import propagation as propagation_rows
 from simulation import rigidity as limits
@@ -126,6 +127,7 @@ def stop_label(scene):
     return f"at t = {stop.value:g} {stop.dimension}"
 
 
+@state_cached
 def frame(scene):
     """The frame the scene is read in, as plain data; None for the scene's own (A2.20).
 
@@ -269,6 +271,7 @@ def frame_axes(scene, indices, from_frame):
     ]  # fmt: skip
 
 
+@state_cached
 def snapshot(scene):
     """The scene now, the spec's SimulationState, as plain data. Each body
     carries its telemetry, every quantity the implemented tiers compute about
@@ -403,6 +406,7 @@ def charge_page(scene):
     return {"charges": rows, "sources": sources, "what ifs": scene.what_ifs()}
 
 
+@state_cached
 def event_rows(scene):
     """Every event the scene has noticed, as plain data, in watch order."""
     rows = []
@@ -721,6 +725,7 @@ def _cited_at_raise(failure, enforcers):
 _CITED = re.compile(r"\bA\d+\.\d+\b")
 
 
+@state_cached
 def watch_rows(scene):
     """The scene's watches as plain rows: what each asks, and whether the
     scene stops at it. "watch" is the handle to give back to the scene."""
@@ -1169,6 +1174,7 @@ def _relativistic_system(scene):
     return found
 
 
+@state_cached
 def system(scene):
     """The bodies with a mass as one system now, beside the system at the start of
     the present stretch (A5.10, A5.16): its first record, or the moment the
@@ -1484,6 +1490,7 @@ def _angular_momentum(scene, bodies, positions, velocities, spin_of):
 LAW_NAMES = ("energy", "momentum", "angular momentum")
 
 
+@state_cached
 def laws(scene):
     """The conservation laws, promised and observed (A5.13, A5.16): for energy,
     momentum and angular momentum, whether the scene's environment promises it
@@ -1547,6 +1554,7 @@ def _untrusted_ranges(scene):
     return {"at": found["left_at"], "ids": ids, "step": found["left_step"]}
 
 
+@state_cached
 def universe(scene):
     """A0.43: every assumption a scene may bend, as plain rows: "id", "title", "tier", our
     rule ("ours"), the "parameter" that bends it with its "kind", "choices" and "allowed"
@@ -1555,6 +1563,7 @@ def universe(scene):
     return universes.rows(scene.universe)
 
 
+@state_cached
 def law_warnings(scene):
     """A5.22: for each conservation law the scene watches, what goes against it:
     a setting under which the environment does not promise it ("kind" "setting",
@@ -1585,6 +1594,7 @@ def law_warnings(scene):
     return rows
 
 
+@state_cached
 def world_estimate(scene):
     """A5.6, A5.32: whether the World's estimated truncation still holds its premise, or None
     where the World estimates none. {"share", "worst", "limit", "turn", "worst_turn",
@@ -1630,6 +1640,7 @@ def world_estimate(scene):
     return found | {"left_at": _figure_or_none(left), "trusted": trusted, "text": text}
 
 
+@state_cached
 def environment(scene):
     """The scene's environment as plain data (A5.15): its metric, and each field
     with its kind, formulation, whether it is on, its members by name, and its
