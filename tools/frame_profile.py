@@ -6,9 +6,10 @@
 
 Each preset runs in its own process with a time limit (--limit, 90 s): the offscreen SandboxWindow
 is sized as the sandbox opens (1600 x 980), the preset is loaded, and N frames (--frames, 30) are
-played as `viz.clock.Clock._tick` plays them: with speed None, STEPS_PER_FRAME steps and then
-`refresh`; with --speed S, the steps one nominal 16 ms frame asks for, S * 0.016 / dt (so the
-count does not depend on the machine's speed). Per frame: the time in `scene.step` (summed over
+played by the window's own `_tick` (viz.clock): the steps the speed asks for in a nominal 16 ms
+frame, S * 0.016 / dt with the debt carried, within clock.FRAME_BUDGET of stepping (at speed None,
+as many steps as that budget allows), then `refresh`. The harness calls `_tick` itself and times
+its refresh by wrapping the window's `refresh`. Per frame: the time in `scene.step` (summed over
 the frame's steps), the time in `refresh`, and the frame's total, by `time.perf_counter`. A scene
 that reaches its stop is reset and played on (the row's last column is 1). Then the 25 slowest presets are
 run again under cProfile for 10 frames, and the 15 functions of most cumulative time (and most
@@ -77,35 +78,38 @@ def _worker(key, frames, speed, raw, profile_out, budget):
 
     type(scene).step = timed_step
     dt = readings.figure(scene.step_size)["value"]
-    debt = 0.0
+    window.speed, window._debt = speed, 0.0
+    window._played_from = (time.monotonic(), 0.0)
+    refreshed = [0.0]
+    refresh_real = window.refresh
 
-    def steps_now():
-        """The steps `_tick` takes: STEPS_PER_FRAME at speed None, else the simulated time one
-        nominal frame asks for, with the debt carried (no feedback from the frame's own length)."""
-        nonlocal debt
-        if speed is None:
-            return clock.STEPS_PER_FRAME
-        debt += speed * NOMINAL_FRAME
-        steps = min(clock.STEPS_PER_FRAME, int(debt / dt))
-        debt = 0.0 if steps == clock.STEPS_PER_FRAME else debt - steps * dt
-        return steps
+    def timed_refresh():  # the window's _tick calls self.refresh(): this instance attribute answers
+        t = time.perf_counter()
+        refresh_real()
+        refreshed[0] += time.perf_counter() - t
+
+    window.refresh = timed_refresh
+
+    def tick_once():
+        """One `_tick` as the window plays it, the frame's elapsed time the nominal 16 ms."""
+        window._last_tick = time.monotonic() - NOMINAL_FRAME
+        window.steps_taken = 0
+        window._tick()
+        return window.steps_taken
 
     prof = cProfile.Profile() if profile_out else None
     out = open(raw, "w") if raw else None
     began = time.perf_counter()
     first_steps = 0
     for frame in range(frames):
-        steps = steps_now()
-        first_steps = first_steps or steps
-        spent[0] = 0.0
+        spent[0], refreshed[0] = 0.0, 0.0
         t0 = time.perf_counter()
         if prof:
             prof.enable()
-        if steps:
-            window._advance(steps)
-        t1 = time.perf_counter()
-        window.refresh()
+        steps = tick_once()
+        first_steps = first_steps or steps
         t2 = time.perf_counter()
+        t1 = t2 - refreshed[0]
         if prof:
             prof.disable()
         did_reset = 0
@@ -195,7 +199,7 @@ def main():
     ap.add_argument("--only", help="a glob on preset keys")
     ap.add_argument("--frames", type=int, default=30)
     ap.add_argument("--limit", type=float, default=90.0, help="seconds per preset process")
-    ap.add_argument("--speed", default="1", help="simulated s per s (the sandbox's own is 1); 'none' for STEPS_PER_FRAME steps a frame")
+    ap.add_argument("--speed", default="1", help="simulated s per s (the sandbox's own is 1); 'none' for as many steps as the frame budget allows")
     ap.add_argument("--budget", type=float, default=30.0, help="seconds of frames in a process, then it stops")
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--slowest", type=int, default=25, help="how many presets to profile")
@@ -288,7 +292,7 @@ def _tier_order(tier):
 
 def _summary(out, args, chosen, table, ranked):
     L = [f"# Frame profile, {datetime.now():%Y-%m-%d %H:%M}", "",
-         f"{len(chosen)} presets, {args.frames} frames each, speed {args.speed}; a frame is STEPS_PER_FRAME "
+         f"{len(chosen)} presets, {args.frames} frames each, speed {args.speed}; a frame is clock.FRAME_BUDGET of stepping "
          f"steps (speed none) or the steps of {NOMINAL_FRAME * 1e3:g} ms, then refresh.", ""]  # fmt: skip
     bad = {k: t["status"] for k, t in table.items() if t["status"] != "ok"}
     L += [f"Presets that timed out or failed: {len(bad)}.", ""]
