@@ -289,8 +289,9 @@ def test_picking_a_section_scrolls_the_lesson_to_it(window):
 # --- the previews' cost ----------------------------------------------------------------------
 # Each preset's preview runs its scene to its stop for the graphs' time axis. Most take under a
 # few seconds; these take 20 s of CPU or more, measured on 2026-10-07 (the seconds, longest
-# first), and run in CI's slow jobs (pytest -m slow, in PREVIEW_SHARD shards), where the rest of
-# the previews run in the files' shards with `-m "not slow"`. Together they run every linked
+# first), and run by night (pytest -m slow, in PREVIEW_SHARD shards), where the rest of
+# the previews run in the files' shards with `-m "not slow"`: one preview in twelve, chosen by the
+# preview's node id (tests/conftest.py, NIGHTLY_SAMPLE), and the rest by night too. Together they run every linked
 # preset once. NOT_MEASURED are the presets whose preview had not finished when the
 # measuring stopped after 25 minutes (or waited behind one): they are slow too, until
 # measured. A preset that takes 20 s or more is added here. A preset with a saved run (decision 6:
@@ -359,13 +360,10 @@ SLOW_PREVIEWS = [*PREVIEW_SECONDS, *NOT_MEASURED, *OVER_TEN_SECONDS]
 
 
 def _shard(keys):
-    """The slow previews (every n-th from the i-th when PREVIEW_SHARD is "i/n", all of them
-    otherwise), after every other linked preset's: CI runs each slow one in one shard."""
+    """The linked presets whose preview is not slow, and those whose is: the slow ones are
+    marked slow and, when PREVIEW_SHARD is "i/n", dealt out among n processes by
+    tests/conftest.py, which deals every slow test of the file the same way."""
     slow = [key for key in SLOW_PREVIEWS if key in keys]
-    shard = os.environ.get("PREVIEW_SHARD")
-    if shard:
-        i, n = map(int, shard.split("/"))
-        slow = slow[i::n]
     return [key for key in keys if key not in SLOW_PREVIEWS], slow
 
 

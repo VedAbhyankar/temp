@@ -5,7 +5,9 @@ CI runs `tools/test_parallel.py --shard I/K` for I = 1..K; the shards are the fi
 `tests/` dealt out by the measured seconds in `tools/test_durations.json`. A new file needs
 no listing: an unmeasured one is dealt out at a default cost. These tests keep that true:
 the shards cover every file once, the workflow runs every shard of the count it names, and
-the table names no file that is gone.
+the table names no file that is gone. A test marked slow (by its decorator, or outside the sample
+tests/conftest.py keeps of a function parametrized over every preset) is left out of the default
+suite, `tools/test.sh --parallel 8 -m "not slow"`, and run by night, `tools/night_suite.py -m slow`.
 """
 
 import importlib.util
@@ -70,16 +72,43 @@ def test_the_shards_come_out_close_in_their_seconds():
     assert max(seconds) - min(seconds) <= biggest
 
 
-def test_every_file_with_slow_tests_is_run_by_the_workflows_slow_job():
-    # the shards run -m "not slow"; a file with a slow mark needs a job that runs -m slow on it
-    text = WORKFLOW.read_text(encoding="utf-8")
-    slow_runs = re.findall(r"pytest[^\n]*?((?:tests/\S+\s+)+)-m slow", text)
-    covered = {name for run in slow_runs for name in re.findall(r"tests/(\S+)", run)}
+def conftest_tables():
+    """tests/conftest.py, loaded by its path: its two tables of what goes to the night."""
+    spec = importlib.util.spec_from_file_location("conftest_of_the_suite", ROOT / "tests" / "conftest.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.NIGHTLY_SAMPLE, module.NIGHTLY_TESTS
+
+
+def slow_files():
+    """The test files that hold slow tests: a `pytest.mark.slow` in the file, a function the
+    conftest samples (NIGHTLY_SAMPLE) or sends whole to the night (NIGHTLY_TESTS)."""
+    sample, whole = conftest_tables()
     marked = {
         path.name
         for path in (ROOT / "tests").glob("test_*.py")
         if "pytest.mark.slow" in path.read_text(encoding="utf-8")
         and path.name != "test_suite_shards.py"
     }
-    assert marked <= covered, f"no job runs the slow tests of {sorted(marked - covered)}"
-    assert '-m "not slow"' in text
+    return marked | set(sample) | set(whole)
+
+
+def test_the_nightly_run_takes_every_file_with_slow_tests_under_the_marker_slow():
+    # the default suite is `-m "not slow"`; the night runs `tools/night_suite.py -m slow`, which
+    # takes every file of tests/ (its default glob) and passes the marker to pytest
+    text = (ROOT / "tools" / "night_suite.py").read_text(encoding="utf-8")
+    assert '"test_*.py"' in text and 'dest="marker"' in text and '"-m", args.marker' in text
+    readme = (ROOT / "tools" / "README.md").read_text(encoding="utf-8")
+    assert "night_suite.py -m slow" in readme
+    assert slow_files(), "no test is marked slow, and the night has nothing to run"
+    assert {path.name for path in (ROOT / "tests").glob("test_*.py")} >= slow_files()
+
+
+def test_every_test_the_conftest_sends_to_the_night_is_in_a_file_that_has_it():
+    sample, whole = conftest_tables()
+    for table in (sample, whole):
+        for name, functions in table.items():
+            text = (ROOT / "tests" / name).read_text(encoding="utf-8")
+            missing = [fn for fn in functions if fn != "*" and f"def {fn}(" not in text]
+            assert not missing, f"{name} has no {missing}"
+    assert '-m "not slow"' in WORKFLOW.read_text(encoding="utf-8")

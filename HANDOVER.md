@@ -274,22 +274,36 @@ Known failing tests at the squash (the whole suite run 2026-10-25 on `dfa2d0ff` 
   CAR_THROUGH_A_BEND, S_BEND, CYCLOID_CUSP, MIRROR_HELIX, LEFT_HANDED_WORLD, RIGHT_HAND_WHEEL, WHEEL_SPUN_UP,
   HALPHA_ALLOWED_COMPONENTS): the check counts objects, systems, gases, strings and Lagrangian systems only, so a scene
   held in a newer kind of system reads as empty; verify before changing the check or the presets.
-- `tests/test_viz_sandbox.py`: killed at 8.3 GB after 120 of 567 tests and 3.4 hours; a memory leak in the sandbox
-  tests, to fix (a cap is not the fix).
+- `tests/test_viz_sandbox.py`: was killed at 8.3 GB after 120 of 567 tests and 3.4 hours. Fixed 2026-11-29: the
+  `SandboxWindow`s of a test are closed, deleted and collected when it ends (`tests/conftest.py`); the memory stays
+  between 223 and 290 MB over the first 40 tests, where it rose from 210 to 744 MB over 19.
 - `tests/test_viz_plane.py` (3), `tests/test_viz_vector_views.py` (2), `tests/test_viz_energy.py` (1),
   `tests/test_viz_momentum_and_gravitation.py` (1, time radius 2.2e-19 against 1.1e-19), `tests/test_simulation_surface.py`
   (1, radius 0.00216 against 0.0029), `tests/test_tier2_presets.py` (1, launched masses 4.6e-15 against 1e-15): stale
   tolerances and display checks.
-- `tests/test_suite_shards.py`: 19 slow-marked files have no CI job; the workflow file needs the job, which the push
-  token cannot write (no `workflow` scope).
+- First reached by the default run of 2026-11-29 (the night run died before them or predates them): `tests/test_viz_sandbox.py`
+  (`test_a_broken_error_bound_stops_play_and_is_reported`, `test_a_later_tiers_page_and_overlay_join_the_sandbox`; both fail on
+  `main`'s conftest too), `tests/test_tier13a_cylinder_presets.py` (1), `tests/test_tier13a_flow_presets.py` (1),
+  `tests/test_tier17c_phi4_runs.py` (1, the saved record against the code's hash): to look at.
+- `tests/test_suite_shards.py`: passes since 2026-11-29 (it reads the night's runner and the two tables of what goes to
+  the night); the CI workflow change is written in `docs/project/plans/ci_workflow_change.md`, for the owner, since the
+  push token cannot write the workflow file (no `workflow` scope).
 
-The suite's time (owner, 2026-10-24: a suite of this length is unsustainable): 377 of 441 files run under a minute; ten
-files hold 9.5 of the 13.2 hours. `test_lessons.py` previews every linked preset in Qt (one preview, THE_EARTH_RECOILS,
-ran 22 hours; the slow previews 3.7 hours in one shard); `test_saved_runs.py` 98 minutes; Tier 14a's three files 146
-minutes; `test_viz_sandbox.py` 3.4 hours and the leak; `test_viz_plane.py` and `test_viz_dynamics.py` 28 minutes at
-2 GB and 1.5 GB. The fix, after the squash: a default suite of the fast files and the fast parts of these (about 15
-minutes on 8 cores), the previews, saved runs and the 14a sweeps in a nightly job, and the leak fixed. Per-file times
-are in `logs/night_20261025_135246/durations.json`, to replace `tools/test_durations.json` once reviewed.
+The suite's time (owner, 2026-10-24: a suite of this length is unsustainable). The whole suite was 441 files and 13.2
+CPU hours; 377 files ran under a minute and ten files held 9.5 hours. Since 2026-11-29 it is two sets
+(`tools/README.md`, "The suite by day and by night"):
+
+- the default suite, `tools/test.sh --parallel 8 -m "not slow"`: 4,798 of the 6,583 tests in 444 files, 5,237 CPU
+  seconds (87 minutes) against 13.2 hours. Measured 2026-11-29 on 8 processes: 26.8 minutes of wall with the machine shared
+  with other agents (load 40 to 60); the CPU total over 8 cores is 11 minutes, and the longest shard took 832 s of CPU, so
+  about 14 minutes on 8 free cores;
+- the nightly set, `tools/night_suite.py -m slow`, detached: the rest, every test once (the lessons' previews and link
+  clicks outside a sample of one in twelve, the saved runs' re-runs, the Tier 14a sweeps, the sandbox's presets outside
+  a sample of one in twenty, and the longest checks), which `tests/conftest.py` marks by two tables (`NIGHTLY_SAMPLE`,
+  by CRC-32 of the node id, so the sample does not change; `NIGHTLY_TESTS`, whole functions).
+
+`tools/test_durations.json` is the default suite's per-file CPU seconds (`--record -m "not slow"`) and
+`tools/night_durations.json` the whole run of 2026-10-25 (`logs/night_20261025_135246/durations.json`).
 
 Standing facts about the code:
 
