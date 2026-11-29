@@ -27,6 +27,7 @@ from mathematics.vector import Vector
 from physics.rotation import shapes
 from simulation import scene as scene_module
 from simulation import tiers as ladder
+from simulation import uniform_field
 from simulation.language import syntax as S
 from simulation.language.parser import parse
 from simulation.language.units import UNITS, dimension_and_scale
@@ -47,6 +48,7 @@ FEATURE_TIERS = {
     "charge": ("11a", "a charge (A11.1)"),
     "gm": (5, "a gravitational parameter, G M (A5.43)"),
     "relativity": ("13b", "Einstein's mechanics (A13.19)"),
+    "electrostatics": ("11a", "the Coulomb push between charges (A11.3)"),
 }
 INTEGRATORS = {"explicit euler": 0, "symplectic euler": 5, "velocity verlet": 5}
 COLLISIONS = {"elastic": "elastic", "stick": "stick", "contact": "contact"}
@@ -68,11 +70,18 @@ class Compiled:
     defaults: list = field(default_factory=list)
     notes: list = field(default_factory=list)
     questions: list = field(default_factory=list)
+    title: str = ""
 
 
 def compile(text, path="<program>"):
     """The Scene a program describes; its defaults and notes are in compile_program's result."""
     return compile_program(text, path).scene
+
+
+def value_of(text, path="<expression>"):
+    """The value (a Quantity or a Vector) of one expression of the language, by the compiler's own arithmetic."""
+    tree = parse(f"let value = {text}\n", path)
+    return _Lowering(tree, path).value(tree.statements[0].value)
 
 
 def required_tier(text, path="<program>"):
@@ -135,6 +144,8 @@ class _Checker:
                 return [("elastic" if value == "elastic" else "contact", stmt)]
             if name == "relativity" and value:
                 return [("relativity", stmt)]
+            if name == "electrostatics":
+                return [("electrostatics", stmt)]
             if name == "planet" and value != "none":
                 return [("planet", stmt)]
             if name == "gravitation" and value:
@@ -232,7 +243,8 @@ class _Lowering:
         for stmt in self.tree.statements:
             if not isinstance(stmt, S.Bend):  # the bends were lowered first, above
                 self.statement(stmt)
-        return Compiled(self.scene, tier, self.axes, self.defaults, self.notes, self.questions)
+        return Compiled(self.scene, tier, self.axes, self.defaults, self.notes, self.questions,
+                        getattr(self, "title", ""))
 
     def defaults_for_settings(self):
         stated = {stmt.name for stmt in self.tree.statements if isinstance(stmt, S.Setting)}
@@ -250,6 +262,9 @@ class _Lowering:
             self.defaults.append("collisions: not stated; none")
         if "relativity" not in stated:
             self.defaults.append("relativity: not stated; Newton's mechanics (A13.19)")
+        if "electrostatics" not in stated:
+            shown = "on" if self.scene.electrostatics else "off"
+            self.defaults.append(f"electrostatics: not stated; the Scene's default, {shown} (A11.3)")
         if "restitution" not in stated:
             self.defaults.append("restitution: not stated; the Scene's default")
 
@@ -332,6 +347,8 @@ class _Lowering:
             self.scene.set_gravitation(bool(value))
         elif name == "relativity":
             self.scene.set_relativity(value)
+        elif name == "electrostatics":
+            self.scene.set_electrostatics(value)  # A11.3: the Coulomb push between the charges, on or off
         elif name == "metric":
             raise _line_error(self.path, stmt, "a metric line is not lowered in sprint 1.",
                               "Leave the metric out: the Euclidean one is the default (A1.3).")
@@ -567,6 +584,12 @@ class _Lowering:
         return vector if factor is None else factor * vector
 
     def call(self, node):
+        if node.name == "surface_pull":  # the planet's pull at its surface, g_R = G M / R^2 (A5.27); its name is no value
+            planets = uniform_field.PLANETS
+            if len(node.args) != 1 or not isinstance(node.args[0], S.Name) or node.args[0].name not in planets:
+                raise _line_error(self.path, node, "surface_pull takes one planet of the record.",
+                                  f"Write surface_pull(earth); the planets are {', '.join(sorted(planets))}.")
+            return uniform_field.surface_pull(node.args[0].name)
         args = [self.evaluate(arg) for arg in node.args]
         if node.name == "polar":
             return angles.polar(args[0], args[1])
@@ -577,7 +600,7 @@ class _Lowering:
         if node.name == "degrees":
             return angles.degrees(args[0])
         raise _line_error(self.path, node, f"{node.name} is not a function of the language.",
-                          "The functions are polar, cos, sin, sqrt and degrees.")
+                          "The functions are polar, cos, sin, sqrt, degrees and surface_pull.")
 
 
 def _exact(text, scale):

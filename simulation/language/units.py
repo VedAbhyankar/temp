@@ -32,6 +32,7 @@ UNITS = {
     "A": (AMPERE, Decimal(1)),
     "rad": (DIMENSIONLESS, Decimal(1)),
     "deg": (DIMENSIONLESS, None),
+    "degrees": (DIMENSIONLESS, None),  # the word a person writes: 45 degrees
 }
 
 

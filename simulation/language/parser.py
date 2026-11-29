@@ -155,7 +155,7 @@ class _Parser:
                                  "Write planet earth, or planet none.")
             self.end_line()
             return Setting(tok.line, tok.col, word, name.text.strip('"'))
-        if word in ("gravitation", "relativity"):
+        if word in ("gravitation", "relativity", "electrostatics"):
             self.take()
             state = self.take()
             if state.text not in ("on", "off"):

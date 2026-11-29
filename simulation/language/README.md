@@ -4,7 +4,7 @@ The scene language is a text form of a scene: a program names the tier it stands
 mass, position and velocity as quantities with units, the forces, the watches and the stop. The compiler checks
 the program, fills what it leaves unsaid with the Scene's own defaults (each one reported), and makes the same
 public calls a preset's build function makes. It computes no physics. Its design is in `docs/project/plans/language.md`;
-this file is the state of sprint 1 (`lang/compiler-1`, 2026-11-15).
+the reader's manual, with every statement, is `MANUAL.md`. This file is the state of the package.
 
 ## Files
 
@@ -17,12 +17,14 @@ this file is the state of sprint 1 (`lang/compiler-1`, 2026-11-15).
 | `compile.py` | `compile(text)` gives the Scene; `compile_program(text)` also gives the tier, the axes, the defaults, the notes and the questions. `required_tier(text)` gives the tier a program needs. |
 | `program.py` | `program_of(KEY)` writes a preset as a program, by a recording proxy around a Scene; `unlowered(text)` lists its `# not yet` lines. |
 
-`tools/world.py` is the command line: `world.py run FILE.scene` compiles, runs to the stop and prints the
+`tools/world.py` is the command line: `world.py open FILE.scene` compiles and opens the sandbox with the program's
+Scene installed (File > Open program... and Save as program... do the same from the window); `world.py run FILE.scene` compiles, runs to the stop and prints the
 readings as `tools/run_preset.py` does; `world.py check FILE.scene` prints the defaults and notes only;
 `world.py write KEY` prints a preset's program. The six programs of the round trip are in `worlds/examples/`.
 
 ## What the language says now
 
+- `electrostatics on|off` (A11.3); `surface_pull(planet)` as a value and `degrees` as a unit word.
 - `scene "title"`, `tier N` (and the half tiers, `13a`), `axes N`, `step T`, `integrator explicit euler` or
   `velocity verlet`, `collisions elastic` or `contact`, `restitution e`, `planet earth|moon|none`,
   `gravitation on|off`, `laws ...` (the run watches them; not lowered yet).
@@ -76,3 +78,12 @@ python tools/world.py write CART_AND_CAR                          # the preset a
 
 The round trip (`tests/test_language.py`) runs each example's preset and its program to the same stop and
 checks that every body's position and velocity, and the time, have overlapping ranges.
+
+## The writer records causes
+
+`program_of(KEY)` and `scene_program(scene)` write what the author set: `v polar(20 m/s, 45 degrees)` and
+`a (0 m/s^2, -surface_pull(earth))` for `LAUNCH_45`, where the Scene derived two components and -9.82 m/s^2. A computed value
+is written as its short form only if the compiler's own evaluation of that form gives the same value to the same
+ends; any other computed value is written as a number with its range. `worlds/examples/` holds a program for each
+construct: bodies, a force, a collision, an orbit, a bounce, a bend, a charge, a G M, relativity, a model error
+and electrostatics.

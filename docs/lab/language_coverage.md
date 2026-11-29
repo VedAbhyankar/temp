@@ -1,6 +1,6 @@
 # The scene language's coverage of the presets, 2026-11-29
 
-558 presets: 186 whole, 288 partly, 59 outside the Scene, 4 does not compile, 21 writer fails, 0 timeout.
+558 presets: 186 whole, 290 partly, 59 outside the Scene, 2 does not compile, 21 writer fails, 0 timeout.
 
 ## By tier
 
@@ -17,7 +17,7 @@
 | 8 | 0 | 17 | 0 | 0 | 6 | 0 |
 | 9 | 0 | 23 | 0 | 0 | 4 | 0 |
 | 10 | 0 | 11 | 0 | 0 | 0 | 0 |
-| 11a | 3 | 18 | 0 | 2 | 0 | 0 |
+| 11a | 3 | 20 | 0 | 0 | 0 | 0 |
 | 11b | 0 | 6 | 0 | 0 | 0 | 0 |
 | 11c | 1 | 11 | 0 | 0 | 1 | 0 |
 | 11d | 0 | 23 | 0 | 0 | 0 | 0 |
@@ -82,10 +82,11 @@
   Remove
 - 1 x LanguageError: <program>:4:16: a statement ends at its line; '1' follows.
   Remove th
-- 1 x LanguageError: MASS_SPECTROMETER:12:1: the engine refuses this line: 1.43996e-09 ± 4.
-- 1 x KeyError: 4374444864
+- 1 x KeyError: 4427134528
 - 1 x LanguageError: <program>:3:18: a statement ends at its line; 'sign' follows.
   Remove
-- 1 x LanguageError: OPPOSITE_CURVES:12:1: the engine refuses this line: 1.43996e-09 ± 4.6e
 - 1 x LanguageError: PASSING_THROUGH:6:1: collisions None is not built.
   Write collisions 
+- 1 x ValueError: the writer has no shape LumpedRod yet
+- 1 x LanguageError: <program>:3:16: a statement ends at its line; 'speed' follows.
+  Remov

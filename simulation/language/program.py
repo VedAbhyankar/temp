@@ -7,11 +7,16 @@ unlowered() lists those lines. A getter, a call that changes no state, is not wr
 writer keeps the mutating calls it knows, and the rest appear as "not yet" lines so none is lost quietly.
 """
 
+import math
 import re
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from mathematics.quantity import (
+    DIMENSIONLESS, METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, Quantity, decimal,
+)
 from simulation import tiers as ladder
-from simulation.language.compile import required_tier
+from simulation import uniform_field
+from simulation.language.compile import required_tier, value_of
+from simulation.language.syntax import LanguageError
 from simulation.presets import find_preset
 from simulation.scene import Scene
 from simulation.language.units import text_of
@@ -70,6 +75,11 @@ class _Writer:
         for name, args, kwargs, result, clock in self.calls:
             self.clock = clock
             getattr(self, f"_{name}", self._unlowered)(name, args, kwargs, result)
+        for index, line in enumerate(self.body):  # the settings, a blank line, then the bodies
+            if line.startswith(("body ", "static ")):
+                if index and self.body[index - 1] != "":
+                    self.body.insert(index, "")
+                break
         required = required_tier("\n".join(self.body))
         tier = ladder.later_of(self.preset.tier, required)
         head = [f'scene "{self.preset.name}"', f"axes {self.axes}"]
@@ -98,6 +108,9 @@ class _Writer:
     def _set_planet(self, name, args, kwargs, result):
         planet = args[0] if args else kwargs.get("planet")
         self.body.append(f"planet {planet or 'none'}")
+
+    def _set_electrostatics(self, name, args, kwargs, result):
+        self.body.append(f"electrostatics {'on' if args[0] else 'off'}")
 
     def _set_gravitation(self, name, args, kwargs, result):
         self.body.append(f"gravitation {'on' if args[0] else 'off'}")
@@ -284,9 +297,53 @@ def _ranged(quantity):
     return quantity.radius > decimal(_number(quantity.value), quantity.dimension).radius
 
 
+def _same(first, second):
+    """Whether two quantities are one: the same value and the same ends (what one computation gives twice)."""
+    return (first.dimension == second.dimension and first.value == second.value
+            and first.lower == second.lower and first.upper == second.upper)
+
+
+def _pull_text(quantity):
+    """`surface_pull(earth)` (or its negative) where the quantity is a planet's pull at its surface, else None.
+    The preset computed it from the planet's record; the program names the planet."""
+    if not isinstance(quantity, Quantity) or quantity.dimension != METRE_PER_SECOND_SQUARED:
+        return None
+    for planet in sorted(uniform_field.PLANETS):
+        pull = uniform_field.surface_pull(planet)
+        if _same(quantity, pull):
+            return f"surface_pull({planet})"
+        if _same(quantity, -pull):
+            return f"-surface_pull({planet})"
+    return None
+
+
+def _polar_text(vector):
+    """`polar(20 m/s, 45 degrees)` where a vector of two axes is the engine's polar of a short length and a short
+    angle, found from its components and kept only if the compiler's own polar gives the same vector, to its ends."""
+    if isinstance(vector, Quantity) or len(vector) != 2 or vector.dimension != METRE_PER_SECOND:
+        return None
+    x, y = (part.value for part in vector)
+    if x == 0.0 or y == 0.0:
+        return None
+    length, angle = format(math.hypot(x, y), ".12g"), format(math.degrees(math.atan2(y, x)), ".12g")
+    text = f"polar({length} m/s, {angle} degrees)"
+    try:
+        made = value_of(text)
+    except (LanguageError, ValueError, TypeError, ArithmeticError):
+        return None
+    if all(_same(a, b) for a, b in zip(made, vector)):
+        return text
+    return None
+
+
 def _vector(vector):
     if isinstance(vector, Quantity):  # a one-axis scene's position or velocity is a scalar, written as one
-        return _quantity(vector, None)
+        return _pull_text(vector) or _quantity(vector, None)
+    polar = _polar_text(vector)  # the cause the author set, where the components are its polar form
+    if polar is not None:
+        return polar
+    if any(_pull_text(part) for part in vector):  # the pull of a planet: written as its name
+        return f"({', '.join(_pull_text(part) or _quantity(part, None) for part in vector)})"
     if any(_ranged(part) for part in vector):
         return f"({', '.join(_quantity(part, None) for part in vector)})"
     unit = text_of(vector.dimension)
@@ -310,3 +367,69 @@ def _shape(shape):
     if kind == "Box":
         return f"box {_quantity(shape.width, None)} by {_quantity(shape.height, None)}"
     raise ValueError(f"the writer has no shape {kind} yet")
+
+
+def scene_program(scene, title="A scene of my own"):
+    """A Scene's state at its start, written as a program: for a scene built by clicking, which has no record of
+    calls. The settings it holds, each body with its start (mass or G M, radius, shape, charge, x, v, a), the
+    forces it starts with, the watches and the stop. The start is read as it was set, so a scene that has run
+    writes the same program as before the run (the Scene keeps its start)."""
+    body, names = [], {}
+    if scene.planet is not None:
+        body.append(f"planet {scene.planet}")
+    if scene.integrator != "explicit euler":
+        body.append(f"integrator {scene.integrator}")
+    if scene.collision_kind is not None:
+        body.append(f"collisions {scene.collision_kind}")
+    if scene.gravitation:
+        body.append("gravitation on")
+    if scene.charges() and not scene.electrostatics:
+        body.append("electrostatics off")
+    body.append(f"step {_quantity(scene.step_size, SECOND)}")
+    body.append("")
+    for obj in scene.objects():
+        names[obj.id] = obj.name
+        x, v, a = obj.start
+        lines = [f"{'static' if obj.static else 'body'} {_name(obj.name)}"]
+        if obj.gm is not None:
+            lines.append(f"  gm {_quantity(obj.gm, None)}")
+        elif obj.mass is not None:
+            lines.append(f"  mass {_quantity(obj.mass, None)}")
+        if obj.shape is not None:
+            lines.append(f"  shape {_shape(obj.shape)}")
+        radius = scene.radius(obj.id)
+        if radius is not None and obj.shape is None and not obj.static:
+            lines.append(f"  radius {_quantity(radius, None)}")
+        if scene.charge_of(obj.id) is not None:
+            lines.append(f"  charge {_quantity(scene.charge_of(obj.id), None)}")
+        lines.append(f"  x {_vector(x)}")
+        if not obj.static:
+            lines.append(f"  v {_vector(v)}")
+            if obj.mass is None and obj.gm is None:
+                lines.append(f"  a {_vector(a)}")
+        body += lines + [""]
+    for obj in scene.objects():
+        for force_name, force in obj.start_forces.items():
+            body.append(f"force {_name(force_name)} on {_name(names[obj.id])} = {_vector(force)}")
+    watch_labels = {}
+    for number, watch in enumerate(scene.watches(), 1):
+        label, first = f"w{number}", names.get(watch.object_ids[0], "?")
+        axis = AXIS_LETTERS[watch.axis or 0]
+        if watch.kind == "position":
+            clause = f"{_name(first)}.{axis} reaches {_quantity(watch.target, METRE)}"
+        elif watch.kind == "velocity":
+            clause = f"{_name(first)}.v.{axis} reaches {_quantity(watch.target, METRE_PER_SECOND)}"
+        else:
+            on = "" if watch.axis is None else f" on {axis}"
+            clause = f"{_name(first)} meets {_name(names[watch.object_ids[1]])}{on}"
+        watch_labels[id(watch)] = label
+        body.append(f"watch {label}: {clause}")
+    stop = scene.stop
+    if isinstance(stop, Quantity):
+        body.append(f"stop at {_quantity(stop, SECOND)}")
+    elif stop is not None and id(stop) in watch_labels:
+        body.append(f"stop when {watch_labels[id(stop)]}")
+    text = "\n".join(body) + "\n"
+    required = required_tier(text)
+    head = [f'scene "{title}"', f"axes {scene.axes}", f"tier {required}"]
+    return "\n".join(head + [text])

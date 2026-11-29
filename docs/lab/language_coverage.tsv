@@ -145,7 +145,7 @@ DYE_SPREADS	13a	partly	2
 DYE_SPREADS_COARSE_GRID	13a	partly	1	
 DYE_SPREADS_TEN_TIMES_D	13a	partly	1	
 EAGLES_DESCENT_ORBIT	5	whole	0	
-EARNSHAWS_SADDLE	11a	partly	5	
+EARNSHAWS_SADDLE	11a	partly	4	
 EARTH_AND_MOON	5	whole	0	
 EARTH_FLATTENED	5	whole	0	
 EDDINGTON_LIMIT	19	outside the Scene	0	placeholder: a body at rest; the preset's physics is in its build
@@ -299,7 +299,7 @@ LIKE_AND_UNLIKE	11a	whole	0
 LIKE_CHARGES_ATTRACT	11a	whole	0	
 LIOUVILLE_BLOB	10	partly	6	
 LYMAN_ALPHA_SCHRODINGER	14b	outside the Scene	0	placeholder: a body at rest; the preset's physics is in evidence
-MAGNETIC_BOTTLE	11a	partly	3	
+MAGNETIC_BOTTLE	11a	partly	2	
 MAGNETIC_FORCE_DOES_NO_WORK	11a	partly	2	
 MAGNETIC_FORCE_DOES_WORK	11a	partly	1	
 MAGNET_THROUGH_A_RING	11b	partly	2	
@@ -308,8 +308,7 @@ MARS_CLIMATE_ORBITER	2	whole	0
 MARS_ELLIPSE_AND_EQUANT	5	whole	0	
 MASSES_FALL_TOGETHER	2	whole	0	
 MASSES_ON_ONE_PATH	2	whole	0	
-MASS_SPECTROMETER	11a	does not compile	2	LanguageError: MASS_SPECTROMETER:12:1: the engine refuses this line: 1.43996e-09 ± 4.6e-15 kg m^3/s^3 A divided by exactly zero
-  Check the units of its values, and the names 
+MASS_SPECTROMETER	11a	partly	1	
 MAXWELL_BOLTZMANN_FROM_ONE_SPEED	12	partly	2	
 MERCURYS_PERIHELION	5	whole	0	
 MERCURY_1S	14b	outside the Scene	0	placeholder: a body at rest; the preset's physics is in its build
@@ -322,14 +321,14 @@ MILLENNIUM_BRIDGE_CROWD	9	partly	6
 MILLER_KUSCH_1955	12	partly	3	
 MILLER_KUSCH_BEAM	12	partly	3	
 MILLIKANS_DROP	11a	partly	1	
-MILLIKANS_DROP_FALLING_AND_RISING	11a	partly	10	
+MILLIKANS_DROP_FALLING_AND_RISING	11a	partly	9	
 MIRAGE_ON_A_HOT_ROAD	11d	partly	6	
 MIRROR_HELIX	1	partly	2	
 MODEL_ROCKET	2	whole	0	
 MOLECULES_NEVER_MEET	12	partly	2	
 MOMENTUM_FROM_NOWHERE	4	whole	0	
 MONKEY_AND_HUNTER	1	whole	0	
-MONOPOLE_CONE	11a	partly	2	
+MONOPOLE_CONE	11a	partly	1	
 MOON_AROUND_THE_SUN	5	whole	0	
 MOON_CENTRIPETAL	1	partly	1	
 MOON_CENTRIPETAL_AS_NEWTON	1	partly	1	
@@ -339,7 +338,7 @@ MOUNT_WASHINGTON_MUONS	13b	partly	1
 MR_TOMPKINS_TOWN	13b	partly	1	
 MUNCHHAUSEN	4	partly	2	
 MUONIC_HYDROGEN	14b	outside the Scene	0	placeholder: a body at rest; the preset's physics is in its build
-MUONS_AT_GAMMA_29	13b	writer fails	0	KeyError: 4374444864
+MUONS_AT_GAMMA_29	13b	writer fails	0	KeyError: 4427134528
 MUON_ZITTERBEWEGUNG	16a	outside the Scene	0	placeholder: a body at rest; the preset's physics is in its build
 NEGATIVE_INDEX_UNIVERSE	11d	partly	11	
 NEGATIVE_MASS_COLLISION	4	whole	0	
@@ -369,8 +368,7 @@ ONE_BALL_TWO_TRAINS	1	whole	0
 ONE_G_FOR_A_YEAR	13b	partly	1	
 ONE_MEETING_ON_THREE_WORLDS	0	whole	0	
 ONE_TORQUE_THREE_SHAPES	6	partly	3	
-OPPOSITE_CURVES	11a	does not compile	2	LanguageError: OPPOSITE_CURVES:12:1: the engine refuses this line: 1.43996e-09 ± 4.6e-15 kg m^3/s^3 A divided by exactly zero
-  Check the units of its values, and the names of
+OPPOSITE_CURVES	11a	partly	1	
 OPTICAL_FIBRE	11d	partly	8	
 ORBITAL_1S	14b	outside the Scene	0	placeholder: a body at rest; the preset's physics is in its build
 ORBITAL_2PX	14b	outside the Scene	0	placeholder: a body at rest; the preset's physics is in its build
@@ -382,7 +380,7 @@ ORBIT_RAISING_BURN	5	whole	0
 OTTO_ENGINE	12	partly	1	
 PAINT_B_WATCH_E	11c	partly	3	
 PAIR_PUSHES_ITSELF	2	partly	3	
-PARALLEL_CURRENTS_ATTRACT	11a	partly	2	
+PARALLEL_CURRENTS_ATTRACT	11a	partly	1	
 PARKING_ORBIT_NODE_DRIFT	5	partly	2	
 PASSING_SHIPS	1	whole	0	
 PASSING_THROUGH	4	does not compile	0	LanguageError: PASSING_THROUGH:6:1: collisions None is not built.

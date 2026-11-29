@@ -3,6 +3,7 @@
     python tools/world.py run FILE.scene    compile the program, run it to its stop, print the readings
     python tools/world.py write KEY         print the preset KEY as a program
     python tools/world.py check FILE.scene  compile the program only: its defaults, its notes, its tier
+    python tools/world.py open FILE.scene   compile the program and open the sandbox with its Scene installed
 
 The compiler (simulation/language/) makes the Scene's own calls and computes no physics; the readings
 are printed by tools/run_preset.py's report, as the sandbox would show them. Standard library and the
@@ -35,9 +36,19 @@ def main(argv=None):
     run.add_argument("file")
     check = commands.add_parser("check", help="compile only; print the defaults and notes")
     check.add_argument("file")
+    open_ = commands.add_parser("open", help="compile, and open the sandbox with the program's Scene installed")
+    open_.add_argument("file")
+    open_.add_argument("--run", action="store_true", help="run to the stop on opening")
+    open_.add_argument("--screenshot", help="save the window to this PNG and exit (QT_QPA_PLATFORM=offscreen)")
     write = commands.add_parser("write", help="print a preset as a program")
     write.add_argument("key")
     args = parser.parse_args(argv)
+    if args.command == "open":  # the sandbox shows a refusal in its message area, at its line and column
+        from viz.__main__ import main as sandbox
+
+        options = ["--program", args.file] + (["--run"] if args.run else [])
+        options += ["--screenshot", args.screenshot] if args.screenshot else []
+        return sandbox(options)
     try:
         if args.command == "write":
             text = program_of(args.key)
