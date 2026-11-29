@@ -245,15 +245,22 @@ The scoreboard, each figure read from the repository or a run and brought up to 
 | Measure | Value | Date | Read from |
 | --- | --- | --- | --- |
 | Tiers through the tier pass (families, gate, clarity) | 0 of 38; Tier 13a's families merged (65394c44), its gate and clarity next | 2026-11-15 | `roadmap.md` section 2, lane A |
-| Presets | 558 on `main` (Tier 13a's 13 merged) | 2026-11-15 | `simulation.presets.ALL` |
+| Presets | 558 | 2026-11-29 | `simulation.presets.ALL` |
 | Sandbox frame time (target 16.7 ms) | median 58.8 ms; 159 of 540 presets within 16.7 ms; worst ISING_CRITICAL_SLOWING_DOWN 163 s a frame (a shared machine: upper bounds, good to about 2x) | 2026-11-15 | `docs/lab/performance.md` |
-| Presets the scene language says whole | 186 of 558 (288 partly, 59 outside the Scene, 4 fail to compile, 21 the writer cannot write) | 2026-11-15 | `docs/lab/language_coverage.md`, by `tools/language_coverage.py` |
-| Failing tests known | 48, in 9 files | 2026-10-25 | the list below |
-| The suite | 441 files, 13.2 CPU hours, ten files hold 9.5 | 2026-10-25 | `logs/night_20261025_135246/` |
-| Docstrings past 12 lines | 309 (engine 191, simulation 76, viz 17, tools 25); 23 per cent of `engine/`'s lines are docstrings | 2026-11-15 | an `ast` count, to become `tools/docstrings.py` |
-| The book | Chapters 1 to 31 and Interludes A to F of 46 chapters and 7 interludes | 2026-10-24 | `docs/book/QUEUE.md` |
+| Presets the scene language says whole | 186 of 558 (288 partly, 4 does not compile, 21 writer fails) | 2026-11-29 | `docs/lab/language_coverage.md`, by `tools/language_coverage.py` |
+| Failing tests known | 9 files not passing, of 441 run | 2026-10-25 | the list below |
+| The suite | 441 files, 13.2 CPU hours | 2026-10-25 | `logs/night_20261025_135246/` |
+| Docstrings past six lines | 507 | 2026-11-29 | `tools/worklist.py --json` |
+| The book | 2 chapter maps on main, rewritten in the owner's order, of 46 chapters and 7 interludes | 2026-11-29 | `git ls-files docs/book/maps` (the chapter maps) |
 | Films | 5 made, of 12 flagships and one or more a tier | 2026-10-19 | `docs/project/plans/renderings.md` |
 | Lab ledger | 10 met, 32 partly, 12 unmet of 54 notes | 2026-11-14 | `docs/lab/FEEDBACK.md` |
+| Bare `math` calls | 658 plain floats, 51 inside a proven bound | 2026-11-29 | `tools/worklist.py --json` |
+| Explainers missing a template section | 74 | 2026-11-29 | `tools/worklist.py --json` |
+| Presets with no moment line | 108 | 2026-11-29 | `tools/worklist.py --json` |
+| Presets with a literal 9.8 or 9.81 | 8 | 2026-11-29 | `tools/worklist.py --json` |
+| Presets not linked from their lesson | 11 | 2026-11-29 | `tools/worklist.py --json` |
+| Lesson passages with no figure (heuristic) | 823 | 2026-11-29 | `tools/worklist.py --json` |
+| Rigour backlog items naming a tier | 16 | 2026-11-29 | `tools/worklist.py --json` |
 
 Known failing tests at the squash (the whole suite run 2026-10-25 on `dfa2d0ff` by `tools/night_suite.py`, 441 files,
 13.2 CPU hours; every file finished or was killed; `logs/night_20261025_135246/summary.md` has the record):

@@ -1,4 +1,4 @@
-# The scene language's coverage of the presets, 2026-11-22
+# The scene language's coverage of the presets, 2026-11-29
 
 558 presets: 186 whole, 288 partly, 59 outside the Scene, 4 does not compile, 21 writer fails, 0 timeout.
 
@@ -54,8 +54,8 @@
 - `add_path`: 14
 - `add_ray`: 12
 - `add_spin_lattice`: 12
-- `set_surface`: 11
 - `set_friction`: 11
+- `set_surface`: 11
 - `set_force_pair`: 11
 - `set_system_integrator`: 11
 - `add_lagrangian_system`: 11
@@ -83,7 +83,7 @@
 - 1 x LanguageError: <program>:4:16: a statement ends at its line; '1' follows.
   Remove th
 - 1 x LanguageError: MASS_SPECTROMETER:12:1: the engine refuses this line: 1.43996e-09 ± 4.
-- 1 x KeyError: 4365869760
+- 1 x KeyError: 4374444864
 - 1 x LanguageError: <program>:3:18: a statement ends at its line; 'sign' follows.
   Remove
 - 1 x LanguageError: OPPOSITE_CURVES:12:1: the engine refuses this line: 1.43996e-09 ± 4.6e
