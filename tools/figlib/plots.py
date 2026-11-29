@@ -173,16 +173,25 @@ def energy_bars(states, parts, *, unit="J", ylim=None, width=560, caption="Energ
     return finish(w, h, caption, "".join(out))
 
 
+LEG_INK = {"isotherm": "truth", "adiabat": "range"}  # isotherms one colour (pink), adiabats another (blue)
+
+
+def _leg_ink(arc):
+    """A leg's colour by its kind; an arc without a kind keeps its own `ink`."""
+    return LEG_INK.get(arc.get("kind"), arc.get("ink", "range"))
+
+
 def pv_cycle(arcs, *, background=(), xlabel="volume V, m³", ylabel="pressure p, Pa", area_label="", width=560,
              caption="A cycle on p–V axes"):
-    """A cycle on p–V axes: `arcs` are the legs (dict(pts=[(V, p)], label, ink)) drawn in order with a
-    direction arrow at each midpoint and the corner states numbered 1, 2, ...; `background` the isotherms
-    and adiabats (dict(pts, label)) as light dashed curves, each labelled where it ends; the enclosed
-    area shaded and named by `area_label`."""
+    """A cycle on p–V axes: `arcs` are the legs (dict(pts=[(V, p)], label, kind)) drawn in order, each coloured by its
+    kind ("isotherm" or "adiabat"), with a direction arrow at each midpoint and the corner states numbered 1, 2, ...;
+    `background` the isotherms and adiabats (dict(pts, label)) as light dashed curves, each labelled on its own curve;
+    the enclosed area shaded and named by `area_label`. The legend has one entry per kind of leg."""
     w, h = width, _h(width, 0.68, 0.95)
     left, top, right, bottom = _margins(width)
-    allv = [p[0] for a in list(arcs) + list(background) for p in a["pts"]]
-    allp = [p[1] for a in arcs for p in a["pts"]]
+    curves = list(arcs) + list(background)
+    allv = [p[0] for c in curves for p in c["pts"]]
+    allp = [p[1] for c in curves for p in c["pts"]]
     xlim = (min(allv) * 0.92, max(allv) * 1.04)
     ylim = (min(allp) * 0.9, max(allp) * 1.08)
     frame = Frame(left, top, w - left - right, h - top - bottom, xlim, ylim)
@@ -193,38 +202,28 @@ def pv_cycle(arcs, *, background=(), xlabel="volume V, m³", ylabel="pressure p,
     out.append(polygon([(frame.x(a), frame.y(b)) for arc in arcs for a, b in arc["pts"]], "range", 0.10))
     for b in background:
         out.append(line(frame, b["pts"], "ink-3", 1.0, "4 3", 0.8))
-    for b in background:
-        px, py = frame.x(b["pts"][-1][0]), frame.y(b["pts"][-1][1])
-        placer.avoid_path([(frame.x(a), frame.y(c)) for a, c in b["pts"]], 6)
     for arc in arcs:
-        pts = arc["pts"]
-        out.append(line(frame, pts, arc.get("ink", "range"), 2.6))
-        placer.avoid_path([(frame.x(a), frame.y(c)) for a, c in pts], 5)
-    for n_, arc in enumerate(arcs):
+        out.append(line(frame, arc["pts"], _leg_ink(arc), 2.6))
+        placer.avoid_path([(frame.x(a), frame.y(c)) for a, c in arc["pts"]], 5)
+    for arc in arcs:
         pts = arc["pts"]
         m = len(pts) // 2
         (xa, ya), (xb, yb) = [(frame.x(p[0]), frame.y(p[1])) for p in (pts[m - 1], pts[m + 1] if m + 1 < len(pts) else pts[-1])]
-        out.append(arrow(xa, ya, xb - xa, yb - ya, arc.get("ink", "range"), 2.6, 8.0))
+        out.append(arrow(xa, ya, xb - xa, yb - ya, _leg_ink(arc), 2.6, 8.0))
     for n_, arc in enumerate(arcs):
         sx, sy = frame.x(arc["pts"][0][0]), frame.y(arc["pts"][0][1])
         out.append(circle(sx, sy, 3.6, "ink", 1.0, 1.0))
         out.append(placer.put(sx, sy, str(n_ + 1), "middle", "ink", 12, offsets=[(-10, -8, "middle"), (10, -8, "middle"), (-10, 14, "middle"), (10, 14, "middle")], weight="600"))
-    for arc in arcs:
+    for n_, arc in enumerate(arcs):
         pts = arc["pts"]
         mx, my = frame.x(pts[len(pts) // 2][0]), frame.y(pts[len(pts) // 2][1])
-        n_ = arcs.index(arc)
-        out.append(placer.put(mx, my, f"{n_ + 1}→{(n_ + 1) % len(arcs) + 1}", "middle", arc.get("ink", "range"), 11, offsets=[(0, -12, "middle"), (0, 20, "middle"), (24, 0, "start"), (-24, 0, "end")], weight="600"))
+        out.append(placer.put(mx, my, f"{n_ + 1}→{(n_ + 1) % len(arcs) + 1}", "middle", _leg_ink(arc), 11, offsets=[(0, -12, "middle"), (0, 20, "middle"), (24, 0, "start"), (-24, 0, "end")], weight="600"))
     for b in background:
-        px, py = frame.x(b["pts"][-1][0]), frame.y(b["pts"][-1][1])
-        out.append(placer.put(px, py, b["label"], "start", "ink-3", 10, offsets=[(4, 4, "start"), (4, -6, "start"), (-4, -8, "end")]))
-    seen, entries = set(), []
-    for arc in arcs:
-        if (arc.get("ink", "range"), arc["label"]) not in seen:
-            seen.add((arc.get("ink", "range"), arc["label"]))
-            entries.append((arc.get("ink", "range"), arc["label"]))
-    entries.append(("ink-3", "isotherm", "dash"))
+        pixels = [(frame.x(a), frame.y(c)) for a, c in b["pts"]]
+        out.append(placer.on_curve(pixels[::-1], b["label"], "ink-3", 10))
+    kinds = [k for k in LEG_INK if any(arc.get("kind") == k for arc in arcs)]
     drawn = [(frame.x(a), frame.y(c)) for arc in arcs for a, c in arc["pts"]]
-    out.append(_legend(placer, frame, entries, drawn))
+    out.append(_legend(placer, frame, [(LEG_INK[k], k) for k in kinds], drawn))
     if area_label:
         cx = sum(frame.x(p[0]) for a in arcs for p in a["pts"]) / sum(len(a["pts"]) for a in arcs)
         cy = sum(frame.y(p[1]) for a in arcs for p in a["pts"]) / sum(len(a["pts"]) for a in arcs)
