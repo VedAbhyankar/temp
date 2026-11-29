@@ -695,3 +695,14 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
 148. The owner, 2026-11-29: the papers of the list of experiments are read in full by the project itself; the owner
      is told only of those that cannot be reached. Written into `docs/project/depth.md`: each reading is kept in
      `docs/lab/experiments/<KEY>.md`, done in stop order, first the experiments of Stops 1 to 3.
+
+149. The owner, 2026-11-30: enough material on the different perspectives (Newtonian, Lagrangian, Hamiltonian, the
+     state-based view, phase-space graphs, their equivalences) and, further on, on whatever they evolve into or are
+     equivalent to. Written into `docs/project/depth.md` ("A topic's perspectives") and its checklist: every system
+     shown in each formulation the book has reached by its stop, their agreement shown within the ranges, the limits
+     between them derived and run.
+
+150. The owner, 2026-11-30: the historical perspective has a place in academia, in literature-survey papers and papers
+     on specific historical developments. Written into `roadmap.md` and `docs/project/plans/papers.md`: the readings
+     of the primary papers, the re-analyses of historical data with modern uncertainty and the road-tree are listed as
+     candidate papers as the stops produce them, with the software's own ideas; the owner decides which to pursue.
