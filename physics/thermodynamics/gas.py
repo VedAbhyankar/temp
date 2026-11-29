@@ -31,7 +31,14 @@ from physics.thermodynamics import diagnostics, walls
 from mathematics.arithmetic import BINARY64, RANGES, Floats
 from physics.thermodynamics.cells import CellGrid
 from mathematics.heap import EventHeap
-from physics.thermodynamics.meeting import MEETS, MISSES, discs_meet, edge_time, plane_time
+from physics.thermodynamics.meeting import (
+    MEETS,
+    MISSES,
+    discs_meet,
+    edge_time,
+    plane_time,
+    surely_missing,
+)
 from physics.thermodynamics.units import BOLTZMANN
 
 PAIR, PLANE, CELL, BODY = 0, 1, 2, 3
@@ -291,6 +298,8 @@ class HardDiscGas:
         """(moment, exact moment, decided, lower, upper) when a and b meet, or None."""
         if a.proven and b.proven:
             start = max(a.t.upper, b.t.upper)  # past both last events, whatever their order
+            if surely_missing(a, b, start, self.axes):  # fast path: the same MISSES, on plain floats
+                return None  # (identity proven in meeting.surely_missing)
             t = Quantity(start, SECOND)
             xa, xb = a.x + a.v * (t - a.t), b.x + b.v * (t - b.t)
             outcome, dt = discs_meet(xb - xa, b.v - a.v, a.radius + b.radius, RANGES)
@@ -304,6 +313,8 @@ class HardDiscGas:
             t = max(BINARY64.number(a.t), BINARY64.number(b.t))
             dx = b.nominal_place(t) - a.nominal_place(t)
             dv = BINARY64.vector(b.v) - BINARY64.vector(a.v)
+        elif self._parting_or_passing(a, b):  # fast path: the same MISSES, on plain floats
+            return None
         elif a.t >= b.t:
             t = a.t
             dx, dv = (b.x + b.v * (t - b.t)) - a.x, b.v - a.v
@@ -315,6 +326,39 @@ class HardDiscGas:
             return None
         moment = max(t + dt, self.now)
         return moment, moment, True, moment, moment
+
+    def _parting_or_passing(self, a, b):
+        """Whether `discs_meet` of two binary64 discs answers MISSES, by the same float steps.
+
+        Proof of identity: Floats' `-`, `+`, `*` and `dot` are, term by term and in the same
+        order, the binary64 operations written out here (dot starts from 0.0 and adds a*b in axis
+        order; the difference of places is formed as `_pair_time` forms it); `discs_meet` under
+        BINARY64 decides closing as b < 0.0 and real as d > 0.0 and answers MISSES when either is
+        False. The same operations on the same operands give the same bits, so the same b and d
+        and the same answer; a pair that does not miss goes on to the unchanged code."""
+        ax, av, bx, bv = a.x, a.v, b.x, b.v
+        first = a.t >= b.t
+        t = a.t if first else b.t
+        gap = t - b.t if first else t - a.t
+        dx, dv = [], []
+        for k in range(self.axes):
+            if first:
+                dx.append((bx[k] + bv[k] * gap) - ax[k])
+            else:
+                dx.append(bx[k] - (ax[k] + av[k] * gap))
+            dv.append(bv[k] - av[k])
+        closing = 0.0
+        speed2 = 0.0
+        near = 0.0
+        for k in range(self.axes):
+            closing += dx[k] * dv[k]
+            speed2 += dv[k] * dv[k]
+            near += dx[k] * dx[k]
+        if not closing < 0.0:
+            return True
+        sigma = a.r + b.r
+        c = near - sigma * sigma
+        return not closing * closing - speed2 * c > 0.0
 
     def _plane_time(self, disc, p, plane):
         """(moment, exact moment, decided, lower, upper) when the disc reaches a plane, or None."""
