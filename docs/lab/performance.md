@@ -181,3 +181,77 @@ Fix, three parts. (a) The step already computes the accelerations; keep the last
 3. Hot spots 2 and 3 (the step's arithmetic): the simulated seconds per wall second rise 3 to 5 times for charges, springs, contacts and 2 to 3 times for gases; they do not bring a 1e-11 s step to real time, which no change of constant factor does (RADIO_ANTENNA at 168 ms a step is 3.4e11 steps per simulated second). For those presets the honest target is the deadline of hot spot 1 and a "x real time" read-out beside the clock.
 
 After step 1 alone, the frame time of every preset is about 10 ms plus its refresh: within 16.7 ms for presets whose refresh is under 7 ms (tiers 0, 14d, 16, 17b, 17d, 19 and about half of the rest by the table above) and within 2 to 10 times for the others, which steps 2 and 3 address.
+
+
+## 9. Speed sprint 4 (2026-11-30): forces cached per state, the phase portrait at the slow rate, and the remaining costs
+
+Branch `perf/sprint4`. No reading's value or range changes: `tools/compare_runs.py` against a snapshot of `main` before the sprint, 558 presets, 0 differences.
+
+### What changed
+
+- `simulation/state_cache.py` `state_value`: a value taken once for each state of the scene under a name. `readings.forces_of`, `pulls_of`, `net_force_of` and `agrees_of` use it, so the snapshot, the power readings and the agreement test take each body's forces, pulls and net force once a state, and `agrees_of` reads the state's one reading of the body (`handedness.about_origin` reads `reading_of`; its own `Scene.reading` had repeated the charges' forces and the pair forces).
+- `oscillation.acceleration` takes the held bodies and their accelerations once for a state's readings (`readings._readings_now` marks its dict `"fixed"`); before, each body rebuilt the held list and its key, quadratic in the bodies (CHAIN_BECOMES_STRING: 202,680 calls of `holds`). A recording loop's dict is not marked, so the step's own calls are as before.
+- `viz.phase_view.model(scene, focus, kept)`: while playing, the phase plane (the grid of H, 625 evaluations of `hamiltonian`), the sections and the trajectory are read at the slow panels' rate (5 a second) and the frames between show the last read; the row, twins and laws are read every frame. Paused, every refresh reads all. This is a drawing rate, as the slow panels already are. The portrait is rebuilt whole at that rate; appending points is of no use, since the grid of H is taken on the slice through the state now, and every new point changes it.
+- `Vector.magnitude` is worked once for each vector (the vector never changes, A1.11); `Dimension.__str__` is worked once for each dimension, and `Dimension.__eq__` answers at once for the same object. BELL_CHSH's step fell from 171 ms to 30 ms (the same measurement axes are measured again and again).
+- `Disc.nominal_floats`: the gas drawing's places by the same binary64 operations without the intermediate `Floats` (10,000 discs checked equal to `nominal_place`, 0 different).
+
+A value-keyed cache of vector lengths (the same numbers, the same length) was tried and withdrawn: `compare_runs` showed 57 differences in RIGID_AGAINST_DEFORMABLE, so a `Quantity` carries more than its value and ends, and the same numbers do not always give the same Quantity. A cache of a range result is keyed by the object and by nothing weaker.
+
+### The steps
+
+STEEL_CRADLE, ISING_CRITICAL_SLOWING_DOWN and BELL_CHSH, one step each, from `frame_profile` profiles:
+
+- STEEL_CRADLE (about 20 ms a step unloaded): the range arithmetic, `Quantity.__mul__` with `__init__`, `_set`, `_make_from_ends`, `_two_product` and `_exponents`, about 45 % of the step; `Dimension.__eq__` 15 % (now short-circuited for the same object). No computation repeats within the step with the same inputs; what is left is the proven arithmetic, the next sprint's (a faster path needs the proof of bit equality).
+- ISING_CRITICAL_SLOWING_DOWN (about 214 ms a step): 96 % in `ising.wolff_step` (own time; 904,000 `list.append`, 808,000 `random.random`, 453,000 `list.pop` for 1,010 cluster steps). Plain floats and integers; no `Quantity`; the cost is the algorithm in Python, which only numpy (Phase R) shortens.
+- BELL_CHSH (171 ms before, 30 ms after): `spin.local._sign_along` through `Vector.magnitude` (now once for each axis vector), then `two_spin.joint_probabilities` and `pauli.along` (Quantity arithmetic).
+
+### The frame times, all 558 presets
+
+`frame_profile`, 20 frames each, speed 1, 8 at a time, time limit 400 s. These numbers were taken while the machine carried a load average of 120 to 160 on 10 cores (other agents' jobs), so every time is several times its unloaded value; before-and-after pairs below were taken at load averages of 20 to 50 (before) and 120 or more (after), which favours the before. Read them as upper bounds.
+
+presets with frames 549 median 16.3 p90 105.2 within 16.7 278. Presets without frames (timed out at the limit or failed to start under that load): 20 (BALLS_PULL_AS_THEY_FALL, CAVITY_OF_NEGATIVE_VISCOSITY, CHANNEL_POISEUILLE, CHANNEL_POISEUILLE_COARSE, CHANNEL_POISEUILLE_FINE, CHANNEL_POISEUILLE_STEP_PAST_BOUND, DAMPED_THREE_WAYS, DYE_IN_A_STREAM_COURANT_TWO, ISING_FINITE_SIZE_DRIFT, ISING_IN_SPACE, MILLENNIUM_BRIDGE_AS_MEASURED, MILLENNIUM_BRIDGE_CROWD, NEWTONS_CANNON, RESONANCE, ROLLING_RACE, TACOMA_TWIST, TAYLOR_GREEN_COURANT_TWO, THE_EARTH_RECOILS, THREE_RESTITUTIONS, UNIFORM_FIELD_FROM_NEWTON).
+
+The twenty slowest, by median frame:
+
+| preset | step (ms) | refresh (ms) | frame (ms) |
+|---|---|---|---|
+| CHANNEL_POISEUILLE_FINE | 1972 | 8 | 2000 |
+| ISING_FOUR_AXES | 1731 | 3 | 1741 |
+| SCHIEHALLION | 1493 | 32 | 1565 |
+| CROWDED_WALLS | 1435 | 3 | 1439 |
+| PISTON_SLOW_AND_SLAMMED | 1310 | 9 | 1313 |
+| CHAIN_BECOMES_STRING | 500 | 783 | 1294 |
+| CYLINDER_BLOCKAGE_EIGHTH | 1200 | 13 | 1233 |
+| STACK_OF_TEN | 630 | 292 | 918 |
+| NEWTON_AGAINST_LAPLACE | 811 | 10 | 837 |
+| COUNTS_IN_SPACE | 801 | 4 | 810 |
+| TUNNELLING_THROUGH_A_BARRIER | 727 | 3 | 745 |
+| WAVE_PACKET_SPREADS | 695 | 3 | 698 |
+| SOUND_IN_A_NARROW_TUBE | 569 | 5 | 585 |
+| PUSH_A_LONG_ROD | 209 | 307 | 533 |
+| COUNTS_IN_HALF_A_BOX | 512 | 4 | 517 |
+| ISING_CRITICAL_SLOWING_DOWN | 371 | 3 | 374 |
+| FOUR_AXES_ORBITS | 302 | 36 | 356 |
+| ISING_EVERY_STATE_COUNTED | 10 | 333 | 350 |
+| COLOURLESS_RAINBOW | 6 | 321 | 348 |
+| GALILEOS_FOLIO_116V | 197 | 144 | 338 |
+
+### Before and after (median frame, ms, under the loads above)
+
+| preset | before: step / refresh / frame | after |
+|---|---|---|
+| THE_BREAK | 156 / 718 / 875 | 22 / 63 / 103 |
+| MAGNETIC_BOTTLE | 320 / 389 / 709 | 49 / 15 / 88 |
+| HOT_ELECTRON_GAS | 455 / 340 / 796 | 106 / 49 / 219 |
+| DOUBLE_PENDULUM_TWINS | 23 / 492 / 515 | 3 / 1 / 4 |
+| ADAMS_PLANET | 0 / 730 / 730 | 0 / 20 / 20 |
+| CHAIN_BECOMES_STRING | 3869 / 7040 / 10910 | 500 / 783 / 1294 |
+
+Measured alone on one process (refresh after one step, load average about 20 for both): THE_BREAK 84 to 64 ms, MAGNETIC_BOTTLE 35 to 12 ms, HOT_ELECTRON_GAS 50 to 34 ms, CHAIN_BECOMES_STRING 686 to about 420 ms.
+
+### What is left
+
+- CHAIN_BECOMES_STRING: the snapshot reads 1,000 bodies' vectors, each figure with its proven length (`Vector.magnitude`, `_square`: 60 % of the refresh); `readings.system` calls `_system_energies` four times a snapshot, each summing `energies.kinetic` over every body. Next: one kinetic energy for each body for a state; the steps (500 ms) are the springs' range arithmetic.
+- THE_BREAK, MAGNETIC_BOTTLE: the figure of each vector with its length, and `magnetic.field_at` (elliptic integrals by the arithmetic-geometric mean, `_agm`) at the charges' places: proven range arithmetic.
+- HOT_ELECTRON_GAS: the gas's own event prediction (`_take`, `_cross`) in the step, and the drawing's 10,000 places.
+- STEEL_CRADLE, ISING_CRITICAL_SLOWING_DOWN, BELL_CHSH, CROWDED_WALLS, SCHIEHALLION, CHANNEL_POISEUILLE_FINE: the steps, as above.
