@@ -108,7 +108,10 @@ def test_the_gallery_rail_keeps_a_place_for_every_tier_and_counts_the_presets_sh
 # Tier 10's longest runs, 40 s to 3 min each in the sandbox (2026-10-07): CI runs them, and a
 # local run may deselect them with -m "not slow"
 SLOW_PRESETS = {"DOUBLE_PENDULUM_SECTIONS", "LAGRANGE_POINTS", "KEPLER_IN_HAMILTONS_FORM",
-                "FOUCAULT_PANTHEON"}  # fmt: skip
+                "FOUCAULT_PANTHEON",
+                # a minute or more each on 2026-11-29 (tests/conftest.py samples the rest):
+                "ATWOODS_MACHINE", "SLINKY_ON_THE_MOON", "FLYBY_CANNOT_CAPTURE", "FOLLOW_STUN_DRAW",
+                "GALILEOS_FOLIO_116V_FLIGHTS", "INVERSE_CUBE_SPIRAL"}  # fmt: skip
 
 
 @pytest.mark.parametrize(
