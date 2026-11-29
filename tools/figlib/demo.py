@@ -119,22 +119,36 @@ def energy_section():
                    "A 1 kg ball falling 20 m: the kinetic energy (blue), the potential energy m g h (green) and their total (amber) at five heights, "
                    "in joules; the total stays at 196.4 J while one turns into the other (the uniform-field account, g = 9.8202 m/s²).",
                    states, [("kinetic", "range"), ("potential", "pass"), ("total", "refuse")], unit="J"))
-    nk = 1.0 * AVOGADRO * BOLTZMANN
+    nk = 1.0 * AVOGADRO * BOLTZMANN  # one mole: N k = R
     cyc = cycles.carnot(nk, 3, decimal("500", KELVIN), decimal("300", KELVIN), decimal("1e-3", METRE**3), decimal("2e-3", METRE**3))
+    hot = (cyc.legs[0].start, cyc.legs[0].end)  # states 1 and 2, at 500 K
+    cold = (cyc.legs[2].start, cyc.legs[2].end)  # states 3 and 4, at 300 K
+    for temp, pair in ((500.0, hot), (300.0, cold)):
+        for s in pair:
+            assert abs(s.pressure.value * s.size.value - nk.value * temp) <= 1e-9 * nk.value * temp, "a state off its isotherm"
+    vs = [s.size.value for leg in cyc.legs for s in (leg.start, leg.end)]
+    lo_v, hi_v = min(vs) * 0.85, max(vs) * 1.1
+
+    def isotherm(temp):
+        """p = n R T / V through the states' volumes and a grid across the cycle, in L and MPa."""
+        grid = sorted([lo_v + (hi_v - lo_v) * k / 80 for k in range(81)] + vs)
+        return dict(pts=[(v * 1e3, nk.value * temp / v * 1e-6) for v in grid], label=f"{temp:g} K")
+
+    background = [isotherm(t) for t in (500.0, 400.0, 300.0)]
     arcs = []
-    names = ["isothermal expansion at 500 K", "adiabatic expansion", "isothermal compression at 300 K", "adiabatic compression"]
-    for leg, nm, ink in zip(cyc.legs, names, ("truth", "range", "range", "truth")):
-        arcs.append(dict(pts=[(v * 1e3, p * 1e-6) for v, p in leg.path(nk, 3, 40)], label=nm, ink=ink))
-    bg = []
-    for temp in (500.0, 400.0, 300.0):
-        n = nk.value
-        bg.append(dict(pts=[(v * 1e3, n * temp / v * 1e-6) for v in [1e-3 * (1 + 0.1 * k) for k in range(0, 15)]], label=f"{temp:g} K"))
+    names = ["expansion at 500 K", "expansion, no heat", "compression at 300 K", "compression, no heat"]
+    kinds = ["isotherm", "adiabat", "isotherm", "adiabat"]
+    for leg, nm, kind in zip(cyc.legs, names, kinds):
+        arcs.append(dict(pts=[(v * 1e3, p * 1e-6) for v, p in leg.path(nk, 3, 40)], label=nm, kind=kind))
     out.append(fig(P.pv_cycle,
-                   f"Carnot's cycle for one mole of a gas with three quadratic terms, between 500 K and 300 K, from the engine's own legs. Pink: the isothermal legs; blue: "
-                   f"the adiabats; the numbers 1 to 4 the corner states in order, arrows the direction; dashed grey the isotherms at 500, 400 and 300 K. The shaded area is the net work "
-                   f"W = {cyc.net_work().value:.0f} J; the efficiency is {cyc.efficiency().value:.2f} = 1 − 300/500.",
-                   arcs, background=bg, xlabel="volume V, L", ylabel="pressure p, MPa", area_label=f"W = {cyc.net_work().value:.0f} J"))
+                   f"Carnot's cycle for one mole of a gas with three quadratic terms, between 500 K and 300 K, from the engine's own legs. Pink: the isotherms "
+                   f"(1 to 2 at 500 K, 3 to 4 at 300 K); blue: the adiabats; the numbers 1 to 4 the corner states, arrows the direction of each leg, expansion or compression. "
+                   f"Dashed grey: the isotherms at 500, 400 and 300 K, each through the states at its temperature: pV = nRT = {nk.value * 500:.0f} J at states 1 and 2, "
+                   f"{nk.value * 300:.0f} J at states 3 and 4. The shaded area is the net work W = {cyc.net_work().value:.0f} J; the efficiency is "
+                   f"{cyc.efficiency().value:.2f} = 1 − 300/500.",
+                   arcs, background=background, xlabel="volume V, L", ylabel="pressure p, MPa", area_label=f"W = {cyc.net_work().value:.0f} J"))
     return "".join(out)
+
 
 
 def quantum_section():

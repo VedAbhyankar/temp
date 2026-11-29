@@ -8,7 +8,7 @@ where nothing is) and is checked by the overlap test in `finish`.
 import math
 
 from figlib._draw import (
-    Frame, Placer, arrow, band, bar, circle, colour, dots, finish, key, line, number, polygon, segment,
+    Frame, Placer, arrow, band, bar, circle, colour, dots, finish, key, label, line, number, polygon, segment,
     text, text_box, ticks,
 )
 
@@ -137,6 +137,15 @@ def graph(curves, *, xlim, ylim, xticks, yticks, xlabel, ylabel, points=(), widt
     return finish(w, h, caption, "".join(out))
 
 
+def _bar_value(placer, left, width, top, value, words, size=10, row=0):
+    """A bar's value written above it (below it when negative), centred on the bar's own width. `row` 1 stands one
+    line higher, so that the values of neighbouring bars at one height never share a row."""
+    x = left + width / 2
+    y = top - 6 - 12 * row if value >= 0 else top + 14 + 12 * row
+    placer.avoid_box(text_box(x, y, words, "middle", size))
+    return label(x, y, words, "middle", ink="ink-2", size=size)
+
+
 def energy_bars(states, parts, *, unit="J", ylim=None, width=560, caption="Energy by kind, state by state"):
     """Bars of each kind of energy (`parts`: list of (name, ink)) at each state (`states`: list of
     (label, {name: value})), the total marked by a dashed bar edge; values written above (or below) each bar."""
@@ -156,7 +165,7 @@ def energy_bars(states, parts, *, unit="J", ylim=None, width=560, caption="Energ
     placer.avoid_axes(frame, [], yt, "", unit)
     out.append(segment(frame.left, frame.y(0), frame.left + frame.width, frame.y(0), "ink", 1.2))
     slot = frame.width / len(states)
-    bw = slot * 0.72 / max(len(parts), 1)
+    bw = slot * 0.9 / max(len(parts), 1)
     for i, (name_, d) in enumerate(states):
         x0 = frame.left + slot * i + slot * 0.14
         out.append(text(frame.left + slot * (i + 0.5), frame.top + frame.height + 18, name_, "middle", "ink", 11))
@@ -166,23 +175,32 @@ def energy_bars(states, parts, *, unit="J", ylim=None, width=560, caption="Energ
                 continue
             y0, y1 = frame.y(0), frame.y(v)
             out.append(polygon([(x0 + bw * j, y0), (x0 + bw * (j + 1) - 2, y0), (x0 + bw * (j + 1) - 2, y1), (x0 + bw * j, y1)], ink, 0.35, ink, 1.4))
-            out.append(placer.put(x0 + bw * (j + 0.45), y1 - 5 if v >= 0 else y1 + 14, number(v, 3), "middle", "ink-2", 10, leader=False))
+            out.append(_bar_value(placer, x0 + bw * j, bw - 2, y1, v, number(v, 3), row=j % 2))
     entries = [(ink, kind, "band") for kind, ink in parts]
     row_svg, _ = _legend_row(placer, left, 16, entries, w - right)
     out.append(row_svg)
     return finish(w, h, caption, "".join(out))
 
 
+LEG_INK = {"isotherm": "truth", "adiabat": "range"}  # isotherms one colour (pink), adiabats another (blue)
+
+
+def _leg_ink(arc):
+    """A leg's colour by its kind; an arc without a kind keeps its own `ink`."""
+    return LEG_INK.get(arc.get("kind"), arc.get("ink", "range"))
+
+
 def pv_cycle(arcs, *, background=(), xlabel="volume V, m³", ylabel="pressure p, Pa", area_label="", width=560,
              caption="A cycle on p–V axes"):
-    """A cycle on p–V axes: `arcs` are the legs (dict(pts=[(V, p)], label, ink)) drawn in order with a
-    direction arrow at each midpoint and the corner states numbered 1, 2, ...; `background` the isotherms
-    and adiabats (dict(pts, label)) as light dashed curves, each labelled where it ends; the enclosed
-    area shaded and named by `area_label`."""
+    """A cycle on p–V axes: `arcs` are the legs (dict(pts=[(V, p)], label, kind)) drawn in order, each coloured by its
+    kind ("isotherm" or "adiabat"), with a direction arrow at each midpoint and the corner states numbered 1, 2, ...;
+    `background` the isotherms and adiabats (dict(pts, label)) as light dashed curves, each labelled on its own curve;
+    the enclosed area shaded and named by `area_label`. The legend has one entry per kind of leg."""
     w, h = width, _h(width, 0.68, 0.95)
     left, top, right, bottom = _margins(width)
-    allv = [p[0] for a in list(arcs) + list(background) for p in a["pts"]]
-    allp = [p[1] for a in arcs for p in a["pts"]]
+    curves = list(arcs) + list(background)
+    allv = [p[0] for c in curves for p in c["pts"]]
+    allp = [p[1] for c in curves for p in c["pts"]]
     xlim = (min(allv) * 0.92, max(allv) * 1.04)
     ylim = (min(allp) * 0.9, max(allp) * 1.08)
     frame = Frame(left, top, w - left - right, h - top - bottom, xlim, ylim)
@@ -193,38 +211,28 @@ def pv_cycle(arcs, *, background=(), xlabel="volume V, m³", ylabel="pressure p,
     out.append(polygon([(frame.x(a), frame.y(b)) for arc in arcs for a, b in arc["pts"]], "range", 0.10))
     for b in background:
         out.append(line(frame, b["pts"], "ink-3", 1.0, "4 3", 0.8))
-    for b in background:
-        px, py = frame.x(b["pts"][-1][0]), frame.y(b["pts"][-1][1])
-        placer.avoid_path([(frame.x(a), frame.y(c)) for a, c in b["pts"]], 6)
     for arc in arcs:
-        pts = arc["pts"]
-        out.append(line(frame, pts, arc.get("ink", "range"), 2.6))
-        placer.avoid_path([(frame.x(a), frame.y(c)) for a, c in pts], 5)
-    for n_, arc in enumerate(arcs):
+        out.append(line(frame, arc["pts"], _leg_ink(arc), 2.6))
+        placer.avoid_path([(frame.x(a), frame.y(c)) for a, c in arc["pts"]], 5)
+    for arc in arcs:
         pts = arc["pts"]
         m = len(pts) // 2
         (xa, ya), (xb, yb) = [(frame.x(p[0]), frame.y(p[1])) for p in (pts[m - 1], pts[m + 1] if m + 1 < len(pts) else pts[-1])]
-        out.append(arrow(xa, ya, xb - xa, yb - ya, arc.get("ink", "range"), 2.6, 8.0))
+        out.append(arrow(xa, ya, xb - xa, yb - ya, _leg_ink(arc), 2.6, 8.0))
     for n_, arc in enumerate(arcs):
         sx, sy = frame.x(arc["pts"][0][0]), frame.y(arc["pts"][0][1])
         out.append(circle(sx, sy, 3.6, "ink", 1.0, 1.0))
         out.append(placer.put(sx, sy, str(n_ + 1), "middle", "ink", 12, offsets=[(-10, -8, "middle"), (10, -8, "middle"), (-10, 14, "middle"), (10, 14, "middle")], weight="600"))
-    for arc in arcs:
+    for n_, arc in enumerate(arcs):
         pts = arc["pts"]
         mx, my = frame.x(pts[len(pts) // 2][0]), frame.y(pts[len(pts) // 2][1])
-        n_ = arcs.index(arc)
-        out.append(placer.put(mx, my, f"{n_ + 1}→{(n_ + 1) % len(arcs) + 1}", "middle", arc.get("ink", "range"), 11, offsets=[(0, -12, "middle"), (0, 20, "middle"), (24, 0, "start"), (-24, 0, "end")], weight="600"))
+        out.append(placer.put(mx, my, f"{n_ + 1}→{(n_ + 1) % len(arcs) + 1}", "middle", _leg_ink(arc), 11, offsets=[(0, -12, "middle"), (0, 20, "middle"), (24, 0, "start"), (-24, 0, "end")], weight="600"))
     for b in background:
-        px, py = frame.x(b["pts"][-1][0]), frame.y(b["pts"][-1][1])
-        out.append(placer.put(px, py, b["label"], "start", "ink-3", 10, offsets=[(4, 4, "start"), (4, -6, "start"), (-4, -8, "end")]))
-    seen, entries = set(), []
-    for arc in arcs:
-        if (arc.get("ink", "range"), arc["label"]) not in seen:
-            seen.add((arc.get("ink", "range"), arc["label"]))
-            entries.append((arc.get("ink", "range"), arc["label"]))
-    entries.append(("ink-3", "isotherm", "dash"))
+        pixels = [(frame.x(a), frame.y(c)) for a, c in b["pts"]]
+        out.append(placer.on_curve(pixels[::-1], b["label"], "ink-3", 10))
+    kinds = [k for k in LEG_INK if any(arc.get("kind") == k for arc in arcs)]
     drawn = [(frame.x(a), frame.y(c)) for arc in arcs for a, c in arc["pts"]]
-    out.append(_legend(placer, frame, entries, drawn))
+    out.append(_legend(placer, frame, [(LEG_INK[k], k) for k in kinds], drawn))
     if area_label:
         cx = sum(frame.x(p[0]) for a in arcs for p in a["pts"]) / sum(len(a["pts"]) for a in arcs)
         cy = sum(frame.y(p[1]) for a in arcs for p in a["pts"]) / sum(len(a["pts"]) for a in arcs)
@@ -232,16 +240,38 @@ def pv_cycle(arcs, *, background=(), xlabel="volume V, m³", ylabel="pressure p,
     return finish(w, h, caption, "".join(out))
 
 
+def _spread(ys, gap):
+    """Label positions (pixels, y down) at least `gap` apart, each as near its own y as the others allow: neighbours are
+    pushed apart and back, equally, until none touch. Returned in the order of `ys`."""
+    order = sorted(range(len(ys)), key=lambda i: ys[i])
+    pos = [float(ys[i]) for i in order]
+    for _ in range(2000):
+        moved = False
+        for k in range(1, len(pos)):
+            short = gap - (pos[k] - pos[k - 1])
+            if short > 1e-9:
+                pos[k - 1] -= short / 2
+                pos[k] += short / 2
+                moved = True
+        if not moved:
+            break
+    out = [0.0] * len(ys)
+    for k, i in enumerate(order):
+        out[i] = pos[k]
+    return out
+
+
 def energy_levels(levels, transitions=(), *, unit="eV", width=560, caption="Energy levels and the transitions between them"):
-    """Horizontal levels at their energies (`levels`: list of (name, energy)), each named at the left and
-    its energy written at the right; `transitions` (upper index, lower index, words, nm or None) drawn as
-    downward arrows spread across the levels, coloured by wavelength when `nm` is visible, each labelled
-    with its wavelength where nothing is."""
+    """Horizontal levels at their energies (`levels`: list of (name, energy)), each named at the left and its energy
+    written at the right; `transitions` (upper index, lower index, words, nm or None) drawn as downward arrows spread
+    across the levels, coloured by wavelength when `nm` is visible, each labelled with its wavelength where nothing is.
+    Where the levels crowd, the names and energies fan out in a column, each on a leader to its own level."""
     w, h = width, _h(width, 0.8, 1.15)
     placer = Placer(w, h)
-    left, right = 0.2 * w, 0.8 * w
     top, bottom = 34, h - 22
     es = [e for _, e in levels]
+    longest = max(len(f"{number(e, 4)} {unit}") for _, e in levels)
+    left, right = 0.2 * w, min(0.8 * w, w - 0.64 * 10 * longest - 12)  # the energies fit to the right
     emin, emax = min(es), max(es)
     ypx = lambda e: bottom - (e - emin) / ((emax - emin) or 1.0) * (bottom - top)  # noqa: E731
     placer.avoid_box(text_box(4, 14, f"energy, {unit}", "start", 10))
@@ -256,9 +286,19 @@ def energy_levels(levels, transitions=(), *, unit="eV", width=560, caption="Ener
         y1, y2 = ypx(levels[up][1]), ypx(levels[lo][1])
         out.append(arrow(x, y1, 0, y2 - y1, ink, 2.4))
         placer.avoid_path([(x, y1), (x, y2)], 5)
-    for name_, e in levels:
-        out.append(placer.put(left - 14, ypx(e) + 4, name_, "end", "ink", 11, offsets=[(0, 0, "end"), (0, -9, "end"), (0, 9, "end")]))
-        out.append(placer.put(right + 8, ypx(e) + 4, f"{number(e, 4)} {unit}", "start", "ink-2", 10, offsets=[(0, 0, "start"), (0, -9, "start"), (0, 9, "start")]))
+    # the names and energies: each at its level's height, fanned out where the levels crowd, on a leader from the level
+    base = [ypx(e) + 4 for _, e in levels]
+    fanned = _spread(base, 13.0)
+    for (name_, e), at0, at in zip(levels, base, fanned):
+        words_e = f"{number(e, 4)} {unit}"
+        for words, x, anchor, ink, size, edge, near in (
+            (name_, left - 14, "end", "ink", 11, left - 2, left - 12),
+            (words_e, right + 8, "start", "ink-2", 10, right + 2, right + 6),
+        ):
+            placer.avoid_box(text_box(x, at, words, anchor, size))
+            out.append(label(x, at, words, anchor, ink=ink, size=size))
+            if abs(at - at0) > 1.0:
+                out.append(segment(edge, ypx(e), near, at - 3, "ink-3", 0.8))
     for k, (up, lo, words, nm) in enumerate(transitions):
         x = left + (right - left) * (k + 0.5) / count
         y1, y2 = ypx(levels[up][1]), ypx(levels[lo][1])
@@ -303,9 +343,10 @@ def wave_function(states, *, xlim, xticks, walls=(), ylim=None, xlabel="position
 
 
 def spectrum_lines(lines, *, lo=380.0, hi=750.0, width=560, caption="Spectral lines"):
-    """A strip of the visible spectrum from `lo` to `hi` nm, a bright line at each wavelength in its own
-    colour (`lines`: dict(nm, label)), the wavelength axis below, and each line's name and wavelength above,
-    placed with leader lines where they crowd."""
+    """A strip of the visible spectrum from `lo` to `hi` nm, a bright line at each wavelength in its own colour
+    (`lines`: dict(nm, label)), the wavelength axis below, and each line's name and wavelength above the strip on a
+    leader that runs up from the line. A label stands on a row above every label whose text would lie over one of
+    the leaders to its right, so no leader crosses a label and no two labels overlap."""
     w, h = width, _h(width, 0.3, 0.5)
     placer = Placer(w, h)
     left, right = 16, w - 16
@@ -326,6 +367,18 @@ def spectrum_lines(lines, *, lo=380.0, hi=750.0, width=560, caption="Spectral li
         placer.avoid_box(text_box(x(v[0]), sy1 + 18, v[1], "middle", 10))
     out.append(text(right, sy1 + 34, "wavelength, nm", "end", "ink-2", 10))
     placer.avoid_box(text_box(right, sy1 + 34, "wavelength, nm", "end", 10))
-    for ln in sorted(lines, key=lambda l: l["nm"]):
-        out.append(placer.put(x(ln["nm"]), sy0 - 10, ln["label"], "middle", "ink", 10, offsets=[(0, 0, "middle"), (0, -14, "middle"), (0, -28, "middle"), (0, -42, "middle")]))
+    # the rows: from the longest wavelength (rightmost) to the shortest; a label's text runs right from its own line,
+    # so it must stand above the label of every line whose leader its text would cover
+    size = 10
+    placed = []  # (x of the line, row level, words)
+    for ln in sorted(lines, key=lambda l: -l["nm"]):
+        px = x(ln["nm"])
+        reach = px + 3 + 0.64 * size * len(ln["label"])
+        level = 1 + max([lv for qx, lv, _ in placed if px < qx < reach], default=-1)
+        placed.append((px, level, ln["label"]))
+    for px, level, words in placed:
+        row = sy0 - 10 - 14 * level
+        out.append(segment(px, sy0, px, row - 3, "ink-3", 0.8))
+        placer.avoid_box(text_box(px + 3, row, words, "start", size))
+        out.append(label(px + 3, row, words, "start", ink="ink", size=size))
     return finish(w, h, caption, "".join(out))

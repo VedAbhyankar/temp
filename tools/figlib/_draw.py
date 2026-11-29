@@ -275,6 +275,18 @@ class Placer:
         raise ValueError(f"no free place for {words!r} near ({x:.0f}, {y:.0f})")
 
 
+    def on_curve(self, points, words, ink="ink-3", size=10):
+        """A label centred on the first pixel point of `points` (ordered along its curve) where it lies clear of every
+        word and of every mark; its own curve is not a mark, so the label sits on the curve, its halo breaking the line."""
+        for x, y in points:
+            box = text_box(x, y, words, "middle", size)
+            if self._free(box):
+                self.boxes.append(box)
+                out = label(x, y, words, "middle", ink=ink, size=size)
+                return out.replace('style="', f'style="{HALO}', 1)
+        raise ValueError(f"no place on its curve for {words!r}")
+
+
 def finish(width, height, caption, body):
     """The drawing, after the overlap test; a failing test raises an error and gives no figure."""
     from book_figures._labelcheck import problems
