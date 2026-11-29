@@ -96,6 +96,19 @@ and failing tests, build its lab page, and extend the scene language so its pres
 construct added to the language's manual. The chapters follow, by the Opus writer. One Opus review covers the stop,
 then the merge, the scoreboard, and the stop's film if it has a flagship.
 
+The product (owner note 145) grows from the language. `docs/project/plans/platforms.md` already plans the
+command-line runner, an HTTP service and containers; the engine needs only the standard library, so a container is
+small and an API that takes a program and returns its readings with their ranges is a thin layer. On top of it sits a
+natural-language front end: a person describes a world in words, a small language model running on a CPU proposes a
+program in the scene language, and the project's own compiler judges it. The model never decides anything the
+compiler can check: its output is constrained to the grammar while it is generated, the compiler refuses a wrong
+dimension, tier or assumption at its line, the refusal goes back to the model for a repair, and every number in the
+program must trace to the person's words or to a default the compiler names. What compiles is then shown back: the
+program, its defaults, a sentence-by-sentence reading of it in plain words, and a preview run, for the person to
+confirm before it counts. The presets supply the training pairs, each preset's explainer and its program written by
+`tools/world.py write`. A prototype of this loop can be built once the language says most presets whole; the
+product around it comes with Phase R's platforms.
+
 After the march come the rest of Phase R (its numpy backend on the owner's word), Phase B, the worlds and the
 advanced simulations, the compiled port, and the history road-tree with the project's tier-by-tier history.
 

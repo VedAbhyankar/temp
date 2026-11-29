@@ -662,3 +662,13 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      `docs/book/STYLE.md` and the ledger (N6, N7); the master list of experiments, a foundation of the march, records
      for each experiment its primary paper and whether it was read, is reachable online, or is behind a paywall, and
      the paywalled ones are listed for the owner, who may place copies in `docs/project/sources/library/`.
+
+145. The owner, 2026-11-29: a natural-language compiler for the scene language, built on a small language model that
+     runs on a CPU, as part of containerising the project and making it an app, an API and a product: a person writes
+     in plain words, and a model-based and statically rigorous compiler turns it into a proper program in the
+     language. Asked: where it lies in the plan, how feasible it is, and what has been done already. The
+     coordinator's answer and ruling (item 94): written into `roadmap.md` ("How the work proceeds"), after the
+     language says most presets whole and beside Phase R's platforms (`platforms.md` section 2); the model proposes
+     and the compiler disposes (grammar-constrained generation, the compiler's refusals fed back for repair, every
+     number traced to the words or a named default, the program read back in plain words and previewed for the
+     person to confirm); the presets' explainers and programs are the training pairs.
