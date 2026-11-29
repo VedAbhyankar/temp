@@ -10,7 +10,7 @@ For each tier label given (0, 1, 11a, 11b, ...; the order is that of physics/tie
 3. the tier's presets: an explainer missing a template section, no moment line (`*t = `), a literal 9.8 or 9.81
    in the preset's build, and no link `](preset:KEY)` from the lesson;
 4. the lesson's passages with a displayed equation or the words Example or experiment and no figure within five
-   lines (a heuristic: it reads the text, not the rendered page);
+   lines (a heuristic: it reads the lesson text and does not render the page);
 5. the rigour backlog items of docs/project/plans/rigor_sweep.md, section 8, that name the tier;
 6. the failing tests known for the tier, from the newest logs/night_*/summary.md;
 7. the scene language's coverage of the tier's presets, from the newest logs/language_coverage_*/coverage.tsv.
@@ -18,7 +18,7 @@ For each tier label given (0, 1, 11a, 11b, ...; the order is that of physics/tie
     tools/worklist.py 0 1               Markdown to stdout
     tools/worklist.py 11a 11b --json    the same as data, JSON to stdout
 
-The engine's modules are read with ast and never imported. The presets are imported (simulation.presets.ALL) but
+The engine's modules are read with ast; they are not imported. The presets are imported (simulation.presets.ALL) but
 not built. Standard library, plus simulation/ for the presets.
 """
 
@@ -331,12 +331,8 @@ def stamp_date(name):
     return "-".join(digits.groups()) if digits else ""
 
 
-def night_summary():
-    """The newest night suite with a summary: its folder, the files run, the failing files, the CPU hours."""
-    candidates = [p for r in roots() for p in r.glob("logs/night_*/summary.md")]
-    if not candidates:
-        return None
-    path = max(candidates, key=lambda p: p.parent.name)
+def read_night(path):
+    """One night suite's summary: its folder, the files run, the failing files and the CPU hours."""
     text = path.read_text(encoding="utf-8")
     head = re.search(r"(\d+) files in .*?(\d+) not passing", text)
     section = re.search(r"^## Not passing\s*$\n(.*?)(?=^## |\Z)", text, re.M | re.S)
@@ -356,6 +352,18 @@ def night_summary():
         "failing": failing,
         "cpu_hours": hours,
     }
+
+
+def night_summary():
+    """The newest night suite that ran at least half the test files, so a one-file trial is passed over.
+
+    The newest summary of all may be a trial of one file; the suite's record is the newest full run.
+    """
+    candidates = [p for r in roots() for p in r.glob("logs/night_*/summary.md")]
+    runs = [read_night(p) for p in candidates]
+    tests = len(list((ROOT / "tests").glob("test_*.py")))
+    full = [n for n in runs if n["files"] and n["files"] >= tests / 2]
+    return max(full, key=lambda n: n["dir"]) if full else None
 
 
 def coverage_rows():
@@ -495,7 +503,7 @@ def render(data):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("tiers", nargs="+", help="tier labels, such as 0 1 or 11a 11b")
-    parser.add_argument("--json", action="store_true", help="write the data as JSON instead of Markdown")
+    parser.add_argument("--json", action="store_true", help="write the data as JSON")
     args = parser.parse_args(argv)
     tiers = load_tiers()
     titles = dict(tiers)
