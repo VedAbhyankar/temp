@@ -16,7 +16,12 @@ recorded, so no single file can hold the night. Everything goes to logs/night_<s
     durations.json  each file's measured seconds, to replace tools/test_durations.json after review
     DONE          written last, holding the exit code
 
-Arguments: --workers N, --limit MINUTES, --cap-mb MB, --only GLOB (a subset, for a trial run).
+Arguments: --workers N, --limit MINUTES, --cap-mb MB, --only GLOB (a subset, for a trial run), and -m EXPR
+(pytest's marker expression). The default suite is `tools/test.sh --parallel 8 -m "not slow"`; the night
+runs the rest, `-m slow` (tools/README.md, "The suite by day and by night"), and files with no slow test
+finish at once as "no tests". Under -m the files are ordered by tools/night_durations.json, the seconds of
+each file with every test run (the whole run of 2026-10-25), because test_durations.json holds the default
+suite's seconds, in which a file of mostly slow tests looks short.
 """
 
 import argparse
@@ -31,6 +36,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# Under -m, a file with hours of tests is dealt out to this many processes, each running the slice
+# of its marked tests that PREVIEW_SHARD=i/n names (tests/conftest.py); the job is "file@i/n".
+SHARDED = {"test_lessons.py": 8}
 PYTHON = os.environ.get("PYTHON", "/opt/anaconda3/envs/physics-engine/bin/python")
 SUMMARY = re.compile(r"^=*\s*(\d+ (?:passed|failed|error|skipped|xfailed|xpassed|deselected).*?)\s*=*$")
 FAILED = re.compile(r"^(FAILED|ERROR) (\S+)")
@@ -80,16 +88,21 @@ def main():
     ap.add_argument("--limit", type=float, default=240.0, help="minutes a file may run")
     ap.add_argument("--cap-mb", type=float, default=3072.0, help="resident MB a file's process tree may hold")
     ap.add_argument("--only", default="test_*.py", help="a glob of test files, for a trial run")
+    ap.add_argument("-m", dest="marker", default=None, help="pytest's marker expression, e.g. slow")
     args = ap.parse_args()
 
     stamp = time.strftime("%Y%m%d_%H%M%S")
     out = ROOT / "logs" / f"night_{stamp}"
     (out / "files").mkdir(parents=True)
-    known = json.loads((ROOT / "tools" / "test_durations.json").read_text())
+    table = "night_durations.json" if args.marker else "test_durations.json"
+    known = json.loads((ROOT / "tools" / table).read_text())
     files = sorted(p.name for p in (ROOT / "tests").glob("test_*.py") if fnmatch.fnmatch(p.name, args.only))
-    files.sort(key=lambda f: -known.get(f, 1e9))  # never measured first, then longest first
+    if args.marker:
+        files = [f"{f}@{i}/{SHARDED[f]}" if f in SHARDED else f for f in files for i in range(SHARDED.get(f, 1))]
+    files.sort(key=lambda f: -known.get(f.partition("@")[0], 1e9))  # never measured first, then longest first
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen", PYTHONDONTWRITEBYTECODE="1",
                PATH="/opt/homebrew/bin:" + os.environ.get("PATH", ""))
+    (out / "marker.txt").write_text((args.marker or "") + "\n")
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True,
                             text=True).stdout.strip()
 
@@ -103,11 +116,13 @@ def main():
                 if not queue:
                     return
                 name = queue.pop(0)
-            log = out / "files" / (name[:-3] + ".log")
+            file, _, shard = name.partition("@")
+            log = out / "files" / (file[:-3] + (f"_{shard.replace('/', 'of')}" if shard else "") + ".log")
             t0 = time.time()
             with open(log, "w") as fh:
-                proc = subprocess.Popen([PYTHON, "-m", "pytest", "-p", "no:cacheprovider", "-q", "-rfE",
-                                         f"tests/{name}"], cwd=ROOT, env=env, stdout=fh,
+                command = [PYTHON, "-m", "pytest", "-p", "no:cacheprovider", "-q", "-rfE", f"tests/{file}"]
+                command += ["-m", args.marker] if args.marker else []
+                proc = subprocess.Popen(command, cwd=ROOT, env=dict(env, **({"PREVIEW_SHARD": shard} if shard else {})), stdout=fh,
                                         stderr=subprocess.STDOUT)
             with lock:
                 running[name] = (proc.pid, t0)
