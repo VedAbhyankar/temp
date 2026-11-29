@@ -42,9 +42,9 @@ def galileos_inclined_plane(scene):
             a=pull * slope,  # the pull along the plank, a sliding ball's (rolling's 5/7 is Tier 6's)
         )
         for part in FRACTIONS:
-            scene.watch_position(ball.id, _fraction(part) * PLANK)
+            reached = scene.watch_position(ball.id, _fraction(part) * PLANK)
         if lift == "1":
-            whole = scene.watches()[-1]
+            whole = reached
     scene.carry_model_error(
         "the uniform field over the plank",
         uniform_field_model_error(decimal("1", METRE), "earth"),
