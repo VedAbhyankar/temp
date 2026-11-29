@@ -16,3 +16,7 @@ Ideas the layout rests on:
 - A folder holds one kind of document, and each kind has one reader: the book, the lab, the notes and the project.
 - A built page is output. It comes from a script in `tools/`, and that script's `--check` mode reports a stale page.
 - A path moves through `tools/docs_layout.py`, which holds the table of every move and rewrites each reference to it.
+
+## The map of the mathematics
+
+Every mathematical object and operation the book uses, the module that builds it, its proof and the stop that completes it: [docs/project/mathematics_map.md](project/mathematics_map.md).
