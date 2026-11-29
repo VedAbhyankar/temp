@@ -59,7 +59,7 @@ NIGHTLY_SAMPLE = {
         "*": 4,
     },
     "test_viz_sandbox.py": {
-        "test_every_preset_loads_runs_to_its_stop_and_shows_its_events_validated": 10,
+        "test_every_preset_loads_runs_to_its_stop_and_shows_its_events_validated": 20,
     },
     "test_viz_switch.py": {
         "*": 3,
@@ -226,8 +226,11 @@ def _sandbox_windows_made_by_a_test_are_released_after_it():
     reference cycles, and Qt keeps the widget tree until the event loop deletes it, so each
     window of tests/test_viz_sandbox.py (567 of them) added 30 to 70 MB and the file grew to
     8.3 GB over 120 tests. Closing, `deleteLater`, the deferred-delete event and one
-    `gc.collect()` leave the process flat: measured over 14 windows, 106 MB at the start and
-    201 to 212 MB after each (the same loop without them: 188 MB rising to 380 MB over seven).
+    `gc.collect()` leave the process flat: the resident memory after each of the first 40 tests of
+    the file stayed between 223 and 290 MB, where without them it rose from 210 MB to 744 MB over
+    19 tests. Only closing and collecting together free it: `deleteLater` alone left 2,600 Python
+    objects a window, and `gc.collect()` alone left 6,500 (a loop of 14 windows: 57,431 objects at
+    the end of every pass with both, 64,000 rising by 6,500 a window with neither).
     A window that existed before the test (a module's shared one) is left alone.
     """
     qt = sys.modules.get("PySide6.QtWidgets")

@@ -16,7 +16,7 @@ recorded, so no single file can hold the night. Everything goes to logs/night_<s
     durations.json  each file's measured seconds, to replace tools/test_durations.json after review
     DONE          written last, holding the exit code
 
-Arguments: --workers N, --limit MINUTES, --cap-mb MB, --only GLOB (a subset, for a trial run), and -m EXPR
+Arguments: --workers N, --limit MINUTES, --cap-mb MB, --only GLOB (a subset, for a trial run), --exclude GLOB, and -m EXPR
 (pytest's marker expression). The default suite is `tools/test.sh --parallel 8 -m "not slow"`; the night
 runs the rest, `-m slow` (tools/README.md, "The suite by day and by night"), and files with no slow test
 finish at once as "no tests". Under -m the files are ordered by tools/night_durations.json, the seconds of
@@ -88,6 +88,7 @@ def main():
     ap.add_argument("--limit", type=float, default=240.0, help="minutes a file may run")
     ap.add_argument("--cap-mb", type=float, default=3072.0, help="resident MB a file's process tree may hold")
     ap.add_argument("--only", default="test_*.py", help="a glob of test files, for a trial run")
+    ap.add_argument("--exclude", default=None, help="a glob of test files to leave out (the CI night runs test_lessons.py apart)")
     ap.add_argument("-m", dest="marker", default=None, help="pytest's marker expression, e.g. slow")
     args = ap.parse_args()
 
@@ -96,7 +97,8 @@ def main():
     (out / "files").mkdir(parents=True)
     table = "night_durations.json" if args.marker else "test_durations.json"
     known = json.loads((ROOT / "tools" / table).read_text())
-    files = sorted(p.name for p in (ROOT / "tests").glob("test_*.py") if fnmatch.fnmatch(p.name, args.only))
+    files = sorted(p.name for p in (ROOT / "tests").glob("test_*.py") if fnmatch.fnmatch(p.name, args.only)
+                   and not (args.exclude and fnmatch.fnmatch(p.name, args.exclude)))
     if args.marker:
         files = [f"{f}@{i}/{SHARDED[f]}" if f in SHARDED else f for f in files for i in range(SHARDED.get(f, 1))]
     files.sort(key=lambda f: -known.get(f.partition("@")[0], 1e9))  # never measured first, then longest first
