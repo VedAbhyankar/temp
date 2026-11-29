@@ -137,6 +137,15 @@ def graph(curves, *, xlim, ylim, xticks, yticks, xlabel, ylabel, points=(), widt
     return finish(w, h, caption, "".join(out))
 
 
+def _bar_value(placer, left, width, top, value, words, size=10, row=0):
+    """A bar's value written above it (below it when negative), centred on the bar's own width. `row` 1 stands one
+    line higher, so that the values of neighbouring bars at one height never share a row."""
+    x = left + width / 2
+    y = top - 6 - 12 * row if value >= 0 else top + 14 + 12 * row
+    placer.avoid_box(text_box(x, y, words, "middle", size))
+    return label(x, y, words, "middle", ink="ink-2", size=size)
+
+
 def energy_bars(states, parts, *, unit="J", ylim=None, width=560, caption="Energy by kind, state by state"):
     """Bars of each kind of energy (`parts`: list of (name, ink)) at each state (`states`: list of
     (label, {name: value})), the total marked by a dashed bar edge; values written above (or below) each bar."""
@@ -156,7 +165,7 @@ def energy_bars(states, parts, *, unit="J", ylim=None, width=560, caption="Energ
     placer.avoid_axes(frame, [], yt, "", unit)
     out.append(segment(frame.left, frame.y(0), frame.left + frame.width, frame.y(0), "ink", 1.2))
     slot = frame.width / len(states)
-    bw = slot * 0.72 / max(len(parts), 1)
+    bw = slot * 0.9 / max(len(parts), 1)
     for i, (name_, d) in enumerate(states):
         x0 = frame.left + slot * i + slot * 0.14
         out.append(text(frame.left + slot * (i + 0.5), frame.top + frame.height + 18, name_, "middle", "ink", 11))
@@ -166,7 +175,7 @@ def energy_bars(states, parts, *, unit="J", ylim=None, width=560, caption="Energ
                 continue
             y0, y1 = frame.y(0), frame.y(v)
             out.append(polygon([(x0 + bw * j, y0), (x0 + bw * (j + 1) - 2, y0), (x0 + bw * (j + 1) - 2, y1), (x0 + bw * j, y1)], ink, 0.35, ink, 1.4))
-            out.append(placer.put(x0 + bw * (j + 0.45), y1 - 5 if v >= 0 else y1 + 14, number(v, 3), "middle", "ink-2", 10, leader=False))
+            out.append(_bar_value(placer, x0 + bw * j, bw - 2, y1, v, number(v, 3), row=j % 2))
     entries = [(ink, kind, "band") for kind, ink in parts]
     row_svg, _ = _legend_row(placer, left, 16, entries, w - right)
     out.append(row_svg)
@@ -334,9 +343,10 @@ def wave_function(states, *, xlim, xticks, walls=(), ylim=None, xlabel="position
 
 
 def spectrum_lines(lines, *, lo=380.0, hi=750.0, width=560, caption="Spectral lines"):
-    """A strip of the visible spectrum from `lo` to `hi` nm, a bright line at each wavelength in its own
-    colour (`lines`: dict(nm, label)), the wavelength axis below, and each line's name and wavelength above,
-    placed with leader lines where they crowd."""
+    """A strip of the visible spectrum from `lo` to `hi` nm, a bright line at each wavelength in its own colour
+    (`lines`: dict(nm, label)), the wavelength axis below, and each line's name and wavelength above the strip on a
+    leader that runs up from the line. A label stands on a row above every label whose text would lie over one of
+    the leaders to its right, so no leader crosses a label and no two labels overlap."""
     w, h = width, _h(width, 0.3, 0.5)
     placer = Placer(w, h)
     left, right = 16, w - 16
@@ -357,6 +367,18 @@ def spectrum_lines(lines, *, lo=380.0, hi=750.0, width=560, caption="Spectral li
         placer.avoid_box(text_box(x(v[0]), sy1 + 18, v[1], "middle", 10))
     out.append(text(right, sy1 + 34, "wavelength, nm", "end", "ink-2", 10))
     placer.avoid_box(text_box(right, sy1 + 34, "wavelength, nm", "end", 10))
-    for ln in sorted(lines, key=lambda l: l["nm"]):
-        out.append(placer.put(x(ln["nm"]), sy0 - 10, ln["label"], "middle", "ink", 10, offsets=[(0, 0, "middle"), (0, -14, "middle"), (0, -28, "middle"), (0, -42, "middle")]))
+    # the rows: from the longest wavelength (rightmost) to the shortest; a label's text runs right from its own line,
+    # so it must stand above the label of every line whose leader its text would cover
+    size = 10
+    placed = []  # (x of the line, row level, words)
+    for ln in sorted(lines, key=lambda l: -l["nm"]):
+        px = x(ln["nm"])
+        reach = px + 3 + 0.64 * size * len(ln["label"])
+        level = 1 + max([lv for qx, lv, _ in placed if px < qx < reach], default=-1)
+        placed.append((px, level, ln["label"]))
+    for px, level, words in placed:
+        row = sy0 - 10 - 14 * level
+        out.append(segment(px, sy0, px, row - 3, "ink-3", 0.8))
+        placer.avoid_box(text_box(px + 3, row, words, "start", size))
+        out.append(label(px + 3, row, words, "start", ink="ink", size=size))
     return finish(w, h, caption, "".join(out))
