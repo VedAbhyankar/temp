@@ -87,3 +87,21 @@ Under 16.7 ms a frame while playing (the frame budget, then the fast paths); a s
 its range; every control explained where it sits; vectors toggled, vector and component views side by side where the
 tier has vectors; the first minute in which a new reader loads a world and understands it. The finish never costs a
 range: anything drawn between steps is drawing, and no figure comes from it (owner note 140).
+
+## The reviewer's checklist
+
+A stop's review (`docs/project/stop.md`, step 13) answers each line with yes, or no and what is missing; a no on any
+line fails the stop and its notes name the artifact and the criterion.
+
+1. Every topic of the stop's tiers has its six family members, or a named reason for each one absent.
+2. Every experiment of `docs/lab/experiments.md` for these tiers is built from its primary paper, read in full, with
+   its σ model stated; the unreachable ones are on the owner's list.
+3. Every explainer narrates its run stage by stage with numbers read from the run.
+4. The lab page builds from the runs with nothing typed by hand, and lists no lack the stop could have filled.
+5. Every chapter meets "A book chapter" above; every figure meets "A figure", checked by eye at both widths.
+6. Every preset of the stop is written whole in the language, as a person would write it, and opens in the sandbox.
+7. No bare `math` call outside a proven bound remains in the stop's modules; every new mathematical object is in
+   `docs/project/mathematics_map.md` with its module and proof.
+8. The stop's families play under the frame budget with every reading and its range; the first minute teaches.
+9. The stop's backlog items and failing tests are closed at their causes.
+10. `tools/compare_runs.py` shows every reading's range held or tightened; the style scan reports 0 hits.
