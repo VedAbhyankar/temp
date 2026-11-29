@@ -41,10 +41,14 @@ about the two edges agree.
 
 ## A point for the owner's list
 
-`TO_READ.md` D9.7 and D9.8 give 39.13929 and 39.13858 inches. Neither value is in this paper's text (searched for
-39,139 and 39.139). The paper's own final value by Shuckburgh's standard is 39.13860; 39.13858 is probably that value
-differently rounded or from the 1819 paper (jstor-107509, the variation of the length with latitude), and 39.13929 is
-unexplained. Check those two entries against the scan and the later paper.
+`TO_READ.md` D9.7 and D9.8 gave 39.13929 and 39.13858 inches. Neither value is in this paper's text (searched for
+39,139 and 39.139). Where they came from, by a second sprint's check: 39.13858 is quoted "from knife edge to knife edge" at
+62 degrees Fahrenheit, in a vacuum, at sea level, "Kater, 1818" in the arXiv paper 2211.11441 (2022), page 3, text read;
+it differs from the paper's own 39.13860 by 0.00002 inch and carries no page of the original, so it is a secondary
+rounding or misreading of the 1818 value. For 39.13929 no source was found: the Tier 9 register (`docs/project/plans/archive/tier9.md`,
+D9.7) records it as taken "from two search summaries", a web search for the figure in this sprint returned nothing, and it
+exceeds the paper's value by 0.00069 inch. The row of `TO_READ.md` now gives the paper's figures and marks both
+earlier ones unsourced; the dataset `simulation/datasets/seconds_pendulum.py` already uses the paper's value.
 
 ## What the preset needs
 

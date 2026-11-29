@@ -54,7 +54,7 @@ reading of the source (`docs/lab/experiments/<KEY>.md`), one more is a second pa
 | Experimenter | Year | What it measured or showed | Primary source | Access | Accurate reproduction or translation | Preset now | Stop |
 |---|---|---|---|---|---|---|---|
 | Atwood | 1784 | Slowed free fall with two masses over a pulley to measure acceleration against force and mass | G. Atwood, A Treatise on the Rectilinear Motion and Rotation of Bodies (Cambridge, 1784) | unknown |  | present, by key or title: ATWOODS_MACHINE | 2 |
-| [Newton, resistance of fluids](experiments/NEWTON_PRINCIPIA.md) | 1687-1710 | Timed pendulums and falling balls in air and water to find the drag law | I. Newton, Principia (1687), Book II; Desaguliers's falls from St Paul's (1719); to confirm | read in part, [dossier](experiments/NEWTON_PRINCIPIA.md) | Motte trans. (1729), vol. 2, text read at https://archive.org/details/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_2 (OCR); the experiments of Book II Section VII, not Proposition 40's demonstration | present, by key or title: NEWTONS_DROPS_FROM_ST_PAULS | 2 |
+| [Newton, resistance of fluids](experiments/NEWTON_PRINCIPIA.md) | 1687-1710 | Timed pendulums and falling balls in air and water to find the drag law | I. Newton, Principia (1687), Book II; Desaguliers's falls from St Paul's (1719); to confirm | read in part, [dossier](experiments/NEWTON_PRINCIPIA.md) | Motte trans. (1729), vol. 2, text read at https://archive.org/details/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_2 (OCR); the experiments of Book II Section VII (Proposition 40's demonstration unread) | present, by key or title: NEWTONS_DROPS_FROM_ST_PAULS | 2 |
 | [Newton, weight and mass](experiments/NEWTON_PRINCIPIA.md) | 1687 | Compared the periods of pendulum bobs of different substances and found weight proportional to mass | Principia (1687), Book III, Proposition 6; Motte trans. (1729) | read in part, [dossier](experiments/NEWTON_PRINCIPIA.md) | Motte trans. (1729), vol. 2, Book III Prop. 6, pp. 220-221, text read (OCR) | present, by key or title: NEWTONS_PENDULUM_COLLISIONS, NEWTONS_PENDULUMS | 2 |
 | Bessel | 1832 | Repeated Newton's pendulum test with more substances | Bessel, "Versuche über die Kraft, mit welcher die Erde Körper von verschiedener Beschaffenheit anzieht", *Astronomische Nachrichten* 10, 97-108 (1833); DOI 10.1002/asna.18330100701 | unknown (publisher Wiley; not checked) |  | none | 2 |
 | Hooke | 1678 | Stretched springs and wires and found extension proportional to load | R. Hooke, Lectures de Potentia Restitutiva (London, 1678); to confirm | unknown |  | none | 2 |
@@ -103,6 +103,20 @@ reading of the source (`docs/lab/experiments/<KEY>.md`), one more is a second pa
 | Roll, Krotkov and Dicke | 1964 | Compared aluminium and gold in the Sun's field | Roll, Krotkov, Dicke, "The equivalence of inertial and passive gravitational mass", *Annals of Physics* 26, 442-517 (1964); DOI 10.1016/0003-4916(64)90259-3 | unknown (publisher Elsevier BV; not checked) |  | none | 3 |
 | MICROSCOPE | 2017 | Compared titanium and platinum masses in orbit | P. Touboul et al., MICROSCOPE Mission: First Results of a Space Test of the Equivalence Principle, Phys. Rev. Lett. 119 (2017), 231101; volume and pages from memory, to confirm | unknown |  | present, by key or title: COMPOUND_MICROSCOPE | 3 |
 | Lunar laser ranging | 1969 on | Timed light pulses to Apollo's reflectors, testing the Moon's orbit and the equivalence of falling | C. O. Alley et al., Apollo 11 laser ranging retro-reflector: initial measurements from the McDonald Observatory, Science 167 (1970), 458; from memory, to confirm | unknown |  | none | 3 |
+
+## Read ahead of their stop (second sprint)
+
+Papers read for later stops or not on the 43 rows, with the dossier: Rømer (1677 Phil. Trans. note, `ROMER_1676.md`);
+Bradley (1728, `BRADLEY_1728.md`); Huygens, Horologium Oscillatorium, in part (`HUYGENS_HOROLOGIUM.md`); Boyle's
+pressure-volume table (unread, because the OCR fails on the table) (`BOYLE_PV.md`). Found on archive.org with a text layer and
+left unread, `open`: Halley, *A synopsis of the astronomy of comets* (1705; `synopsisofastron00hall`, and in Gregory's
+*Elements*, 1715 and 1726, `bim_eighteenth-century_astronomi-physic-g_gregory-david_1715_2`); Kepler, *Astronomia nova* (1609;
+`astronomianovaai00kepl`) and the *Tabulae Rudolphinae* (1627; `tabulaerudolphin00kepl`); Torricelli, *Lettere fin qui
+inedite* (1864, `letterefinquiin00torrgoog`, which is a different set of letters from the 1644 letter to Ricci, and the
+Ricci-Torricelli correspondence of 1644 and 1645 in the Polish Academy's edition, `rcin.org.pl.WA35_216246_12629_Art20_186894`
+and neighbours). Not found by a title search on archive.org: Pascal, *Recit de la grande experience de l'equilibre des
+liqueurs* (1648), Le Verrier's 1846 notes in the *Comptes rendus*, and a translation of the Horologium by Blackwell; Gallica,
+Google Books, HathiTrust and the Biodiversity Heritage Library were not tried in this sprint.
 
 ## For the owner to supply
 

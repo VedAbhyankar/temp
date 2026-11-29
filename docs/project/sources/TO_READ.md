@@ -15,7 +15,7 @@ to be checked; "out" marks one left out.
 | D9.3 | A replication at 80° and 10°, 30 swings in 1¾ minutes | unidentified | out |
 | D9.4 | Palmieri's repetitions of Galileo's pendulums, their counts and amplitudes | P. Palmieri, *Brit. J. Hist. Sci.* 42(4), 479–513 (2009) | out |
 | D9.5, D9.6 | Huygens's clocks, the half hour to regain the opposite step; the replica's rates | C. Huygens, *Œuvres complètes* V; M. Bennett et al., *Proc. R. Soc. Lond. A* 458, 563–579 (2002) | out: claims, in the lesson |
-| D9.7, D9.8 | Kater's seconds pendulum, 39.13929 in and 39.13858 in, and the inch of Shuckburgh's scale | H. Kater, *Phil. Trans. R. Soc.* 108, 33–102 (1818) | out |
+| D9.7, D9.8 | Kater's seconds pendulum, 39.13860 in by Shuckburgh's standard (39.13717 by Roy's scale, 39.1384 by Bird's), read in the 1818 paper (`docs/lab/experiments/KATER_PENDULUM.md`); the former figures 39.13929 and 39.13858 are not in that paper: 39.13858 is quoted from Kater (1818) by a 2022 arXiv paper (2211.11441, p. 3) and is unconfirmed, and no source for 39.13929 was found (the register's source was "two search summaries") | H. Kater, *Phil. Trans. R. Soc.* 108, 33–102 (1818) | read; the two former figures unsourced |
 | D9.9 | Tacoma Narrows: 12 cycles a minute, a period of 5 s, by stopwatch | F. B. Farquharson (1949), via D. W. Olson, S. F. Wolf and J. M. Hook, *Physics Today* 68(11), 64 (2015) | in the datasets, a statement; Farquharson's report unread |
 | D9.11 | The vertical waves before the twist, 36 to 38 cycles a minute | Olson et al. (2015) | out: one summary contradicts itself |
 | D9.12 | Vortices at about 1 Hz in a 42 mph wind | K. Y. Billah and R. H. Scanlan, *Am. J. Phys.* 59(2), 118–124 (1991) | out: an estimate, in the lesson as the paper's argument |

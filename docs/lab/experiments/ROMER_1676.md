@@ -26,7 +26,7 @@ as the Earth recedes, seen not in one revolution but in many taken together.
   half a quarter of an hour" would show between two revolutions seen in the two quadratures; "there is not observed any
   sensible difference" (page 893). The note states that for about 3,000 leagues, near the Earth's diameter, light needs
   "not one second of time".
-- Yet it "does not follow hence that Light demands no time": the effect, not sensible in two revolutions, "became very
+- Yet it "does not follow hence that Light demands no time": the effect, which was not sensible in two revolutions, "became very
   considerable in many being taken together", so that forty revolutions observed on one side may be sensibly shorter
   than forty on another, "in proportion of twenty two for the whole interval of H E, which is the double of the
   interval that is from hence to the Sun" (page 894). The unit after "twenty two" is not in the OCR line; it is
@@ -50,7 +50,7 @@ figure is Bradley's report and is not in this note.
 ## What the preset needs
 
 The satellite's period (about 42.5 hours as printed), the Earth and Jupiter orbits, the accumulation over forty
-revolutions, and the 10-minute prediction of the November emersion. No σ can be formed from the note; say so. The speed
+revolutions, and the 10-minute prediction of the November emersion. No σ can be formed from the note, and the preset says that. The speed
 of light is not in the record itself, only the delay.
 
 ## Left unread

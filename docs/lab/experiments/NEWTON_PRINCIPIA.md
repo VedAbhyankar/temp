@@ -37,7 +37,7 @@ numerals are partly garbled, so each figure below is marked where it needed a gu
   fall was slow, "the times of falling are rightly exhibited by the theory"; where fast, "the resistance was somewhat
   greater than in the duplicate ratio of the velocity", which he explains by the globes' failing to keep a full
   pressure behind them (page 153). The globe weights are read from the OCR "14 1 grains".
-- **Experiment 13, St Paul's, June 1710** (pages 155 to 157): two glass globes, one full of quicksilver, the other of air,
+- Experiment 13, St Paul's, June 1710 (pages 155 to 157): two glass globes, one full of quicksilver, the other of air,
   let fall together from the top of St Paul's, "they described a height of 220 English feet". The release: a wooden
   table on iron hinges held by a wooden pin pulled out by an iron wire from the ground; at the same instant a
   seconds pendulum was set going; the times by pendulums oscillating to seconds. The table turned slowly, delaying the fall
@@ -51,7 +51,7 @@ numerals are partly garbled, so each figure below is marked where it needed a gu
   (OCR; the final clause is partly lost, to confirm on the scan). By like calculations the table compares each air
   globe's height from the theory with 220 feet. The conversion of the delay and the mass of the mercury globes,
   and the OCR of the digits, mean the table should be read from the scan before the run is set beside it.
-- **Experiment 14, 1719**: Dr Desaguliers dropped hogs' bladders, blown into a wooden spherical mould, from the lantern of
+- Experiment 14, 1719: Dr Desaguliers dropped hogs' bladders, blown into a wooden spherical mould, from the lantern of
   the cupola, 272 feet, together with a leaden globe of about two pounds Troy; the lead fell "in about four seconds and
   a fraction"; the bladders' times, after the lead touched the ground, were 14, 12, 14, 19 and 16 seconds and a fraction each in the first
   drop (OCR digits uncertain); the times observed at the top of the church agreed within a second; the bladders "fluttered a
@@ -61,7 +61,7 @@ numerals are partly garbled, so each figure below is marked where it needed a gu
 
 ## Tier 5: Book III, the Moon test and the weight
 
-- **Proposition 4, the Moon** (pages 216 and 217): the Moon at 60 semidiameters of the Earth (60 1/2 when the Earth's
+- Proposition 4, the Moon (pages 216 and 217): the Moon at 60 semidiameters of the Earth (60 1/2 when the Earth's
   motion about the common centre is allowed for; the OCR reads "60 +"); the Moon's sidereal revolution 27 d 7 h 43 m; the
   Earth's circumference 123,249,600 Paris feet "as the French have found by mensuration"; the Moon released would fall in a
   minute about 15 1/12 Paris feet, "more accurately 15 feet, 1 inch, and 1 line 4/9"; a pendulum beating seconds in the
@@ -71,12 +71,12 @@ numerals are partly garbled, so each figure below is marked where it needed a gu
   force, which we commonly call gravity". If gravity were another force the bodies "would fall with a double velocity ...
   30 1/6 Paris feet; altogether against experience". He says an error in the tables of refraction, which
   raised the Moon's horizontal parallax by a twelfth or fifteenth, is to be corrected (the name before "his tables" is lost in the OCR).
-- **Proposition 6** (pages 220 and 221): "all sorts of heavy bodies" tested "in gold, silver, lead, glass, sand, common
+- Proposition 6 (pages 220 and 221): "all sorts of heavy bodies" tested "in gold, silver, lead, glass, sand, common
   salt, wood, water and wheat" in two round wooden boxes hung by equal threads of 11 feet, one filled with wood and an equal
   weight of gold hung at the centre of oscillation of the other; "I observed them to play together forwards and backwards for a
   long time with equal vibrations"; "I could manifestly have discovered a difference of matter less than the thousandth
   part of the whole" (page 221). The one stated limit.
-- **Proposition 19** (pages 239 to 241), the shape of the Earth: Norwood's degree between London and York in 1635 of 367,196
+- Proposition 19 (pages 239 to 241), the shape of the Earth: Norwood's degree between London and York in 1635 of 367,196
   feet of London measure, "57,300 Paris toises" (OCR "57300"); Picard's 57,060 toises; Cassini's 57,061; a
   circumference of 123,249,600 Paris feet and a semidiameter of 19,615,800; in the latitude of Paris a heavy body falls in one
   second 15 Paris feet, 1 inch, 1 line 4/9, that is 2,173 lines and a fraction (OCR "2173 lines 3"); the centrifugal force

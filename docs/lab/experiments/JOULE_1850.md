@@ -76,7 +76,7 @@ box (pages 62, 63, 64).
 
 The wheel and the 29-lb weights at the recorded sizes; the capacities as grains of water; the radiation trial at rest as
 a separate run; the vibration and sound loss as a switch. Hold the comparison to the five series with a σ formed from
-their scatter (a model of the author's, not his own number) and say that the paper gives none.
+their scatter (a model of ours, which is not a number of the author's) and say that the paper gives none.
 
 ## Left unread
 
