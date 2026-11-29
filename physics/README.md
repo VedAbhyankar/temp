@@ -31,4 +31,4 @@ Ideas the engine rests on:
 
 - A result carries its range. An assumption has an id, such as A5.6, enforced on the line of its check and tested.
 - A closed form is a calculator. A stepped run is checked against it.
-- The engine uses the standard library only. The numerical backend of Phase R stage 2 may use numpy, behind the same functions.
+- The engine uses the standard library only. A numerical backend (Phase R stage 2) waits for the owner's word.
