@@ -833,6 +833,36 @@ def calculator_samples(scene, object_id, count=200):
     return samples
 
 
+def calculator_curve(scene, object_id, count, cache):
+    """The calculator's (t, x, v) for a body on a fixed grid of moments, for drawing only: no
+    reading or figure is taken from these curves (performance.md, hot spot 4). The nth moment is
+    the first recorded moment plus n spacings, the spacing the scene's step doubled as often as
+    `count` moments need to cover the run so far. `cache` is a dict the caller keeps for the scene
+    until the scene changes: it holds each moment's sample, which a past moment never changes, so
+    a frame computes only the moments that are new. [] for a body with no closed form (A5.9)."""
+    if not _has_closed_form(scene, object_id):
+        return []
+    first, _ = scene.recorded(object_id, 0)
+    step = figure(scene.step_size)["value"]
+    covered = scene.time.value - first.value
+    level = 0
+    if covered > 0 and count > 1:
+        level = max(0, math.ceil(math.log2(covered / ((count - 1) * step))))
+    if cache.get("level") != level:
+        cache["level"], cache["points"] = level, {}
+    points = cache["points"]
+    spacing = scene.step_size * float(2**level)
+    for n in range(int(covered / (step * 2**level)) + 1):
+        if n in points:
+            continue
+        moment = first + spacing * float(n)
+        if moment.value > scene.time.value:  # rounding at the run's end: retried next frame
+            continue
+        state = _calculator_or_none(scene, object_id, moment)
+        points[n] = None if state is None else (moment.value, _values(state[0]), _values(state[1]))
+    return [points[n] for n in sorted(points) if points[n] is not None]
+
+
 def error_history(scene, object_id):
     """How far the simulation is from the calculator at every recorded step,
     axis by axis: {"time", "x_error", "v_error"}, each error a list of figures

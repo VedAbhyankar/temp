@@ -348,6 +348,7 @@ class SandboxWindow(
         except REFUSED as refusal:
             self._fail(f"{what} refused: {refusal}", refusal)
             return False
+        self._curves_scene = None  # the scene changed: its calculator curves are computed again
         self.refresh()
         return result if result is not None else True
 

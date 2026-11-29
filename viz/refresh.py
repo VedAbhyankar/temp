@@ -431,11 +431,18 @@ class Refresh:
         return [latest if i == last else cache[i] for i in kept]
 
     def _calculator_samples(self):
-        """The calculator's (t, x, v) for each body, when its curves are shown."""
+        """The calculator's (t, x, v) for each body, when its curves are shown. Drawing only
+        (performance.md, hot spot 4): the curves sit on a fixed grid, each moment computed once and
+        kept while the scene is the same (`_attempt` forgets them when the window changes the scene);
+        no reading is taken from them."""
         if not self.graphs.show_calculator:
             return {}
+        if getattr(self, "_curves_scene", None) is not self.scene:
+            self._curves_scene, self._curves = self.scene, {}
         return {
-            body.id: readings.calculator_samples(self.scene, body.id, CALCULATOR_SAMPLES)
+            body.id: readings.calculator_curve(
+                self.scene, body.id, CALCULATOR_SAMPLES, self._curves.setdefault(body.id, {})
+            )
             for body in self.scene.objects()
         }
 
