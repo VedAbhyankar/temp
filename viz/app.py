@@ -56,6 +56,7 @@ from viz.icons import icon
 from viz.inspector import InspectorPanel
 from viz.law_warnings import LawWarnings
 from viz.menus import Menus
+from viz.programs import Programs
 from viz.paper import BAD, use_paper
 from viz.plane_view import PlaneView
 from viz.readings_panels import CollisionsPanel, ReadingsPanel, RelativePanel
@@ -85,7 +86,7 @@ SIDE_TIPS = {
 
 
 class SandboxWindow(
-    SceneCalls, Comparisons, Clock, LawWarnings, Refresh, Menus, Additions, QMainWindow
+    SceneCalls, Comparisons, Clock, LawWarnings, Refresh, Menus, Programs, Additions, QMainWindow
 ):
     """The sandbox: one Scene, its views, its panels, and every control."""
 

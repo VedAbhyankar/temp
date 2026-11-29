@@ -52,3 +52,17 @@ def test_a_mass_and_a_gm_together_are_refused_at_the_gm_line():
         compile_program(text, path="g.scene")
     assert refused.value.line == 6
     assert "A5.43" in refused.value.message
+
+
+def test_electrostatics_off_is_written_and_compiles_back():
+    text = program_of("OPPOSITE_CURVES")  # two protons at one place: no Coulomb push between them (A11.3)
+    assert "electrostatics off" in text
+    compiled = compile_program(text, path="OPPOSITE_CURVES").scene
+    assert compiled.electrostatics is False
+    assert compiled.charges()
+
+
+def test_the_writer_writes_the_causes_the_author_set():
+    text = program_of("LAUNCH_45")
+    assert "v polar(20 m/s, 45 degrees)" in text
+    assert "surface_pull(earth)" in text

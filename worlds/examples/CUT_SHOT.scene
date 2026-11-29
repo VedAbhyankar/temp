@@ -1,6 +1,6 @@
 scene "A cut shot"
-tier 4
 axes 2
+tier 4
 step 1e-05 s
 collisions elastic
 body "Cue ball"

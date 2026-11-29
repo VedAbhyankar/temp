@@ -91,5 +91,22 @@ class Preset:
             raise ValueError(f"a preset shows any of {', '.join(SHOWS)}, not {unknown}")
         self.shows = tuple(shows)
 
+    @classmethod
+    def from_program(cls, path, compiled, text):
+        """The preset a program opened in the sandbox stands as: its title, the body the readings follow (the
+        first that moves), the view its axes need and the tier it stands on; its walkthrough is the program."""
+        made = cls.__new__(cls)
+        bodies = [body for body in compiled.scene.objects() if not body.static]
+        made.key = f"PROGRAM {Path(path).name}"
+        made.name = compiled.title or Path(path).stem
+        made.description = f"A program, opened from {Path(path).name}."
+        made.explainer = f"The program, as the compiler read it:\n\n```\n{text}```\n"
+        made.build = lambda scene: None
+        made.focus = bodies[0].name if bodies else None
+        made.view = {1: "vertical", 2: "plane", 3: "solid"}[compiled.axes]
+        made.strobe, made.compare, made.tier = None, (), compiled.tier
+        made.evidence, made.saved, made.stacked, made.shows = None, None, False, ()
+        return made
+
     def __repr__(self):
         return f"Preset({self.key!r})"

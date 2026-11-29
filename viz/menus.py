@@ -51,6 +51,10 @@ class Menus:
         self.remove_action = a("Remove the selected body", self.remove_selected, "Delete")
         self.remove_action.setEnabled(self.builds_scenes)  # the lessons add and remove none
         self.export_action = a("Export run as CSV...", self._export_dialog, "Ctrl+E")
+        self.open_program_action = a("Open program...", self._open_program_dialog, "Ctrl+O",
+                                     tip="Compile a scene-language program and run it here")
+        self.save_program_action = a("Save as program...", self._save_program_dialog, "Ctrl+Shift+S",
+                                     tip="Write the scene shown as a scene-language program")
         self.quit_action = a("Quit", self.close, "Ctrl+Q")
         self.help_action = a("Keyboard and mouse", self._shortcuts_dialog, "F1")
         self.vertical_action = a("Track upright", self._set_vertical, None, True, True)
@@ -154,7 +158,8 @@ class Menus:
                 item = self.new_scene_menu.addAction(text)
                 item.triggered.connect(lambda _=False, n=axes: self.new_scene(n))
             self._fill(file_menu, [self.gallery_action])
-        self._fill(file_menu, [None, self.export_action, None, self.quit_action])
+        self._fill(file_menu, [None, self.open_program_action, self.save_program_action, None,
+                               self.export_action, None, self.quit_action])
         run_menu = bar.addMenu("Run")
         self._fill(run_menu, [self.play_action, self.step_action, self.run_action,
                               self.reset_action, None, self.slower_action, self.faster_action,

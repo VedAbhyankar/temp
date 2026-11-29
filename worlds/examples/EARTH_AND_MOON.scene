@@ -1,6 +1,6 @@
 scene "The Earth and the Moon"
-tier 5
 axes 2
+tier 5
 step 3600.0 s
 integrator velocity verlet
 gravitation on

@@ -1,6 +1,6 @@
 """Pictures of the sandbox and of the guide pages, to look at what they draw.
 
-    python tools/screenshot.py sandbox KEY [STEPS|stop] [OUT.png]   the window with a preset, after STEPS
+    python tools/screenshot.py sandbox KEY|FILE.scene [STEPS|stop] [OUT.png]   the window with a preset or a program, after STEPS
                                                                      (stop: run to the preset's stop)
     python tools/screenshot.py guide NAME [OUT.png]            a guide page (docs/lab/guide/NAME.html)
     python tools/screenshot.py book NAME [OUT.png]             a page of the book (docs/book/NAME.html)
@@ -35,7 +35,10 @@ def sandbox(key, steps=0, out=None):
     window = SandboxWindow()
     window.resize(1600, 980)
     window.show()
-    window.load_preset(key)
+    if str(key).endswith(".scene"):  # a program: compiled, and installed as a preset's Scene is
+        window.open_program(key)
+    else:
+        window.load_preset(key)
     if str(steps) == "stop":
         window.run_to_stop()
     else:
@@ -51,7 +54,7 @@ def sandbox(key, steps=0, out=None):
         window.side_tabs.setCurrentWidget(window.universe_panel)
         window.refresh()
     app.processEvents()
-    out = Path(out) if out else SCRATCH / f"sandbox_{key}.png"
+    out = Path(out) if out else SCRATCH / f"sandbox_{Path(key).stem}.png"
     window.grab().save(str(out))
     print(out)
     window.close()
