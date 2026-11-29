@@ -65,7 +65,9 @@ def about_origin(scene, object_id):
     r and v, the scene's cross product r × v, and the vector the view draws. Out of a plane that
     vector is (0, 0, r × v): the scalar of two axes drawn along the z axis that leaves the plane.
     """
-    reading = scene.reading(object_id)
+    from simulation.readings import reading_of  # the state's one reading of the body
+
+    reading = reading_of(scene, object_id)
     cross = scene.cross(reading.x, reading.v)  # A1.27: the scene's cross product
     return {"r": reading.x, "v": reading.v, "cross": cross, "vector": _along_z(cross),
             "handedness": NAMES[scene.handedness]}  # fmt: skip

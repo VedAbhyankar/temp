@@ -3902,7 +3902,7 @@ class Scene(
         if not self._calculated(obj):  # the pull the World's next step applies (A5.9)
             try:
                 if self._oscillation.holds(obj.id):  # A9.17: stepped with the springs
-                    return self._oscillation.acceleration(self, obj)
+                    return self._oscillation.acceleration(self, obj, shared)
                 if self._charges.holds(obj.id):  # A11.6: the Lorentz force and the rest
                     return self._charges.acceleration(self, obj, shared)
                 return self._world_accelerations(shared)[self._world_bodies().index(obj)]

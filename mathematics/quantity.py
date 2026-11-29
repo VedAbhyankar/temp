@@ -89,6 +89,9 @@ _SAFE_LOW, _SAFE_HIGH = 2.0**-450, 2.0**450  # operands for which Dekker's produ
 # --- dimensions -----------------------------------------------------------------
 
 
+_TEXTS = {}  # exponents -> the written dimension (Dimension.__str__)
+
+
 class Dimension:
     """A product of powers of the base dimensions length, time, mass, temperature and current.
 
@@ -167,6 +170,13 @@ class Dimension:
         return hash(self._exponents())
 
     def __str__(self):
+        exponents = self._exponents()
+        text = _TEXTS.get(exponents)  # a Dimension never changes: its text is made once
+        if text is None:
+            text = _TEXTS[exponents] = self._text()
+        return text
+
+    def _text(self):
         units = (
             ("kg", self.mass),
             ("m", self.length),

@@ -56,7 +56,7 @@ from simulation.charge_readings import (  # noqa: F401  Tier 11a's readings, nam
 from simulation.charge_drawing import drawing as charge_drawing  # noqa: F401  what the views draw
 from simulation import data, gas_readings
 from simulation import registry as registries
-from simulation.state_cache import state_cached
+from simulation.state_cache import state_cached, state_value
 from simulation import frames as chosen_frames
 from simulation import propagation as propagation_rows
 from simulation import rigidity as limits
@@ -89,6 +89,35 @@ def reading_of(scene, object_id):
     if isinstance(found, Exception):
         raise found
     return found
+
+
+def forces_of(scene, object_id):
+    """The body's named forces now (Scene.forces), taken once for each state of the scene; the
+    dict is shared, a caller does not change it."""
+    return state_value(scene, ("forces", object_id), lambda: scene.forces(object_id))
+
+
+def pulls_of(scene, object_id):
+    """The others' pulls on the body now (Scene.pulls), taken once for each state."""
+    return state_value(scene, ("pulls", object_id), lambda: scene.pulls(object_id))
+
+
+def net_force_of(scene, object_id):
+    """The net force on the body now (Scene.net_force), taken once for each state."""
+    return state_value(scene, ("net_force", object_id), lambda: scene.net_force(object_id))
+
+
+def agrees_of(scene, object_id):
+    """Scene.agrees_with_calculator, from the state's one reading of the body."""
+    def read():
+        reading = reading_of(scene, object_id)
+        if reading.calculator_x is None:
+            return None
+        return vectors_agree(reading.x, reading.calculator_x) and vectors_agree(
+            reading.v, reading.calculator_v
+        )
+
+    return state_value(scene, ("agrees", object_id), read)
 
 
 def figure(value, norm=None):
@@ -335,13 +364,13 @@ def _snapshot(scene, kept):
             weight = scene.weight(obj.id)
             body = {
                 "mass": figure(obj.mass),
-                "forces": {**{name: figure(f, norm) for name, f in scene.forces(obj.id).items()},
+                "forces": {**{name: figure(f, norm) for name, f in forces_of(scene, obj.id).items()},
                            **_air_drag_arrow(scene, obj, norm)},  # fmt: skip
                 "weight": None if weight is None else figure(weight, norm),
-                "net_force": figure(scene.net_force(obj.id), norm),
+                "net_force": figure(net_force_of(scene, obj.id), norm),
                 "pulls": {
                     scene.get_object(other).name: figure(pull, norm)
-                    for other, pull in scene.pulls(obj.id).items()
+                    for other, pull in pulls_of(scene, obj.id).items()
                 },
                 "undefined_pulls": {
                     scene.get_object(other).name: reason
@@ -378,7 +407,7 @@ def _snapshot(scene, kept):
                 "a": figure(reading.a, norm),
                 "calculator_x": _figure_or_none(reading.calculator_x, norm),
                 "calculator_v": _figure_or_none(reading.calculator_v, norm),
-                "agrees": scene.agrees_with_calculator(obj.id),
+                "agrees": agrees_of(scene, obj.id),
                 "telemetry": {name: figure(value, norm) for name, value in telemetry.items()},
             }
         )
@@ -1011,12 +1040,12 @@ def power(scene, object_id):
         return None
     v = reading_of(scene, object_id).v
     rates = {
-        name: figure(energies.power(force, v)) for name, force in scene.forces(object_id).items()
+        name: figure(energies.power(force, v)) for name, force in forces_of(scene, object_id).items()
     }
     weight = scene.weight(object_id)
     if weight is not None:
         rates["weight"] = figure(energies.power(weight, v))
-    rates["net"] = figure(energies.power(scene.net_force(object_id), v))
+    rates["net"] = figure(energies.power(net_force_of(scene, object_id), v))
     return rates
 
 

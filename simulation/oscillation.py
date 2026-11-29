@@ -383,8 +383,16 @@ class Oscillation:
         system = self.stepper(scene).system
         return system.energy([positions.get(o.id, o.particle.x) for o in bodies])
 
-    def acceleration(self, scene, obj):
-        """A held body's acceleration now, from every force on it."""
+    def acceleration(self, scene, obj, shared=None):
+        """A held body's acceleration now, from every force on it.
+
+        `shared`: a recording loop's dict, which holds the state fixed: the held bodies and
+        their accelerations are read once for the loop and each body reads its own entry."""
+        if shared is not None:
+            kept = shared.get("oscillation")
+            if kept is not None:
+                found, index = kept
+                return found[index[id(obj)]]
         bodies = self.held(scene)
         key = (scene.time.value, tuple((id(o.particle.x), id(o.particle.v)) for o in bodies))
         if self.known is None or self.known[0] != key:  # every held body's, once a moment
@@ -392,6 +400,8 @@ class Oscillation:
                 [o.particle.x for o in bodies], [o.particle.v for o in bodies], scene.time
             )
             self.known = (key, found)
+        if shared is not None:
+            shared["oscillation"] = (self.known[1], {id(o): i for i, o in enumerate(bodies)})
         return self.known[1][bodies.index(obj)]
 
     def withheld(self, scene):
