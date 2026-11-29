@@ -841,3 +841,10 @@ C and A are in the table. A zero distance between two charges is refused at its 
 named, where it was bare). Not built: `set_electrostatics`, which `OPPOSITE_CURVES` and `MASS_SPECTROMETER` need before
 their charges are placed, so both still do not compile; `add_spring`, `add_gas`, `add_flow`, `add_optical_table`,
 `add_path`, `add_ray`, `add_spin_lattice`.
+
+Sprint 4 of the language (2026-11-29, branch `lang/sandbox`): the program leads to the simulation. `world.py open FILE`
+and the sandbox's File > Open program... and Save as program... (`viz/programs.py`, `Preset.from_program`); a compile
+error shows at its line and column in the message area. The writer records causes: `polar(20 m/s, 45 degrees)` and
+`surface_pull(earth)`, each kept only if the compiler's evaluation of it gives the same value to the same ends;
+`scene_program(scene)` writes a scene built by clicking. `electrostatics on|off` (A11.3) in the grammar, the compiler
+and the writer, so `OPPOSITE_CURVES` and `MASS_SPECTROMETER` pass their charges. The manual is `simulation/language/MANUAL.md`.
