@@ -107,7 +107,7 @@ reading of the source (`docs/lab/experiments/<KEY>.md`), one more is a second pa
 ## Read ahead of their stop (second sprint)
 
 Papers read for later stops or not on the 43 rows, with the dossier: Rømer (1677 Phil. Trans. note, `ROMER_1676.md`);
-Bradley (1728, `BRADLEY_1728.md`); Huygens, Horologium Oscillatorium, in part (`HUYGENS_HOROLOGIUM.md`); Boyle's
+Bradley (1728, `BRADLEY_1728.md`, read in full); Huygens, Horologium Oscillatorium, in part (`HUYGENS_HOROLOGIUM.md`); Boyle's
 pressure-volume table (unread, because the OCR fails on the table) (`BOYLE_PV.md`). Found on archive.org with a text layer and
 left unread, `open`: Halley, *A synopsis of the astronomy of comets* (1705; `synopsisofastron00hall`, and in Gregory's
 *Elements*, 1715 and 1726, `bim_eighteenth-century_astronomi-physic-g_gregory-david_1715_2`); Kepler, *Astronomia nova* (1609;
