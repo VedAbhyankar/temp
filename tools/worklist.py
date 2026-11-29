@@ -368,15 +368,22 @@ def night_summary():
 
 def coverage_rows():
     """The newest language coverage run: (key, tier, state) per preset, and its folder."""
-    candidates = [p for r in roots() for p in r.glob("logs/language_coverage_*/coverage.tsv")]
-    if not candidates:
-        return None
-    path = max(candidates, key=lambda p: p.parent.name)
+    committed = ROOT / "docs" / "lab" / "language_coverage.tsv"  # the run of record, kept in git
+    if committed.exists():
+        path = committed
+    else:
+        candidates = [p for r in roots() for p in r.glob("logs/language_coverage_*/coverage.tsv")]
+        if not candidates:
+            return None
+        path = max(candidates, key=lambda p: p.parent.name)
     rows = []
     for line in path.read_text(encoding="utf-8").splitlines():
         fields = line.split("\t")
         if len(fields) >= 3:
             rows.append((fields[0], norm(fields[1]), fields[2]))
+    if path == committed:
+        first = (ROOT / "docs" / "lab" / "language_coverage.md").read_text(encoding="utf-8").splitlines()[0]
+        return {"dir": "docs/lab/language_coverage.tsv", "date": first.rsplit(", ", 1)[-1], "rows": rows}
     return {"dir": path.parent.name, "date": stamp_date(path.parent.name), "rows": rows}
 
 

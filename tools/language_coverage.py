@@ -127,6 +127,8 @@ def main():
                      for r in results.values() if r["error"])
     md += ["", "## The most common errors", ""] + [f"- {n} x {e}" for e, n in errors.most_common(15)]
     (out / "summary.md").write_text("\n".join(md) + "\n")
+    (ROOT / "docs" / "lab" / "language_coverage.md").write_text("\n".join(md) + "\n")  # the run of record
+    (ROOT / "docs" / "lab" / "language_coverage.tsv").write_text((out / "coverage.tsv").read_text())
     (out / "DONE").write_text("done\n")
 
 
