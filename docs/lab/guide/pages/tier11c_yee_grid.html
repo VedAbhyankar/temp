@@ -90,7 +90,7 @@
 >>> abs(phase_error(20, 1.0 / math.sqrt(2.0), diagonal(2)).value) < 1e-12
 >>> abs(phase_error(20, 1.0).value) < 1e-12
 {{/session}}</code></pre></div></div>
-  <p class="note">The three rows are those of <a href="../tier_notes/tier11c.md">Tier 11c's table</a>: −1.241, −0.309 and −0.077 percent along an axis, and −0.415, −0.103 and −0.026 along a diagonal. The last two lines are the exact cases: a plane's diagonal at its own limit, and a line at <var>S</var> = 1.</p>
+  <p class="note">The three rows are those of <a href="../../../notes/tier_notes/tier11c.md">Tier 11c's table</a>: −1.241, −0.309 and −0.077 percent along an axis, and −0.415, −0.103 and −0.026 along a diagonal. The last two lines are the exact cases: a plane's diagonal at its own limit, and a line at <var>S</var> = 1.</p>
   <p>What can be proved stops at the grid's boundaries. A pulse released from rest on a periodic grid has each of its waves read cos(ω <var>n</var> d<var>t</var>) at step <var>n</var>, and <code>pulse_error_bound</code> sums the waves' errors into a bound on every node. A source switched on, a conducting wall or an absorbing layer couples the waves, and the error there is an estimate: a run at half the cell and half the step at the same <var>S</var>, the gap times 4/3.</p>
 </section>
 

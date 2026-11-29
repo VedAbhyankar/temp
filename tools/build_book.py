@@ -852,7 +852,7 @@ def _scripts(document, body=""):
 def _scripts_for(document):
     if not document.modules:
         return FOLD_SIDEBAR
-    sources = ["../guide/quantity.js"]
+    sources = ["../lab/guide/quantity.js"]
     sources += [f"port/{path.name}" for path in sorted(PORTS.glob("*.js"))]
     sources += ["applets/kit.js"] + [f"applets/{m}.js" for m in sorted(document.modules)]
     return FOLD_SIDEBAR + "".join(f'<script src="{source}"></script>\n' for source in sources)
