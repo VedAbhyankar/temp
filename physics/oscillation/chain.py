@@ -41,10 +41,37 @@ def highest_frequency(mass, stiffness):
     return sqrt(stiffness / mass) * 2.0
 
 
+_MODES = {}  # (count, ends, mass, stiffness as their ends and dimension) -> the modes computed
+
+
 def normal_modes(count, mass, stiffness, ends):
     """[(w_n, [s_(n 1), ..., s_(n N)])]: each normal mode's angular frequency and shape, from
     the lowest, for a chain of `count` masses with `ends` "fixed", "free" or "fixed-free"
-    (fixed at the first mass's side, free at the last's) (A9.16)."""
+    (fixed at the first mass's side, free at the last's) (A9.16).
+
+    A memo, a fast path with the identical answer: the modes are a pure function of the four
+    arguments (no state, no clock enters `_normal_modes`), a Quantity is immutable and is keyed by
+    every number that defines it (value, both ends, dimension), so the same key gives the same
+    function of the same inputs, and the stored Quantities are the ones that were computed. The
+    caller gets a fresh list and fresh shape lists. Errors are not stored: they recur."""
+    key = None
+    try:
+        key = (count, ends, mass.value, mass.lower, mass.upper, mass.dimension,
+               stiffness.value, stiffness.lower, stiffness.upper, stiffness.dimension)  # fmt: skip
+        hash(key)
+    except (AttributeError, TypeError):
+        key = None
+    if key is None:
+        return _normal_modes(count, mass, stiffness, ends)
+    stored = _MODES.get(key)
+    if stored is None:
+        stored = _MODES[key] = _normal_modes(count, mass, stiffness, ends)
+        if len(_MODES) > 64:
+            _MODES.pop(next(iter(_MODES)))
+    return [(omega, list(shape)) for omega, shape in stored]
+
+
+def _normal_modes(count, mass, stiffness, ends):
     if ends not in ENDS:
         raise ValueError(f"a chain's ends are one of {', '.join(ENDS)}, not {ends!r} (A9.16)")
     if count < 1:
