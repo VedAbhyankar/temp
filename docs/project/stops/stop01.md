@@ -6,8 +6,8 @@ Section 4 is a heuristic: it reads the lesson's text for a displayed equation or
 ## Tier 0, scalar kinematics
 
 ### 1. Bare math calls: 0 inside a proven bound, 3 plain floats
-**Inside a proven bound (0)**
-**A plain float (3)**
+#### Inside a proven bound (0)
+#### A plain float (3)
 - `physics/kinematics/rate_law.py:42` `math.ceil` in `_exp_point`
 - `physics/kinematics/rate_law.py:42` `math.log2` in `_exp_point`
 - `physics/kinematics/rate_law.py:48` `math.factorial` in `_exp_point`
@@ -25,11 +25,11 @@ Section 4 is a heuristic: it reads the lesson's text for a displayed equation or
 - `simulation/presets/tier0_thought.py:1` <module>, 9 lines
 
 ### 3. Presets: 22 in the tier
-**Explainers missing a template section (0)**
-**No moment line (0)**
-**A literal 9.8 or 9.81 (1)**
+#### Explainers missing a template section (0)
+#### No moment line (0)
+#### A literal 9.8 or 9.81 (1)
 - `LEDGE_THROW`
-**Not linked from the lesson (0)**
+#### Not linked from the lesson (0)
 
 ### 4. Lesson passages with no figure (heuristic): 18
 - `tier0.md:15`: $$ v = \mathrm{d}x/\mathrm{d}t, a = \mathrm{d}v/\mathrm{d}t. $$ {#eq:rates}
@@ -63,8 +63,8 @@ Section 4 is a heuristic: it reads the lesson's text for a displayed equation or
 ## Tier 1, vector kinematics
 
 ### 1. Bare math calls: 0 inside a proven bound, 0 plain floats
-**Inside a proven bound (0)**
-**A plain float (0)**
+#### Inside a proven bound (0)
+#### A plain float (0)
 
 ### 2. Docstrings past six lines: 16
 - `physics/kinematics/curvilinear.py:1` <module>, 17 lines
@@ -85,11 +85,11 @@ Section 4 is a heuristic: it reads the lesson's text for a displayed equation or
 - `simulation/presets/tier1_thought.py:1` <module>, 12 lines
 
 ### 3. Presets: 38 in the tier
-**Explainers missing a template section (0)**
-**No moment line (0)**
-**A literal 9.8 or 9.81 (1)**
+#### Explainers missing a template section (0)
+#### No moment line (0)
+#### A literal 9.8 or 9.81 (1)
 - `BALL_FROM_A_MOVING_CART`
-**Not linked from the lesson (0)**
+#### Not linked from the lesson (0)
 
 ### 4. Lesson passages with no figure (heuristic): 36
 - `tier1.md:15`: $$ a + b = (a_x + b_x, a_y + b_y), s a = (s a_x, s a_y). $$ {#eq:vector-sum}
