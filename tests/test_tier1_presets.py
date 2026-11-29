@@ -150,6 +150,8 @@ EXPECTED_EVENTS = {
     # Re-opening 9: prescribed paths, read at the scene's clock, ask no watch of their own.
     "UNIFORM_CIRCLE": [],
     "WHEEL_SPUN_UP": [],
+    # Stop 1: a bent A1.13 shows in a relative reading, and the scene asks no watch.
+    "SPEEDS_THAT_DO_NOT_ADD": [],
     "CAR_THROUGH_A_BEND": [],
     "PROJECTILE_DECOMPOSED": [],
     "CYCLOID_CUSP": [],

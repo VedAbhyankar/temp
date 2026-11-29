@@ -48,6 +48,27 @@ TIER0 = [
 EXPECTED_EVENTS = {
     "BALL_DROP": [("Ball reaches y = 0 m", quoted("2.01823", SECOND))],  # the engine's closed form for the planet's pull
     "HALVING_THE_STEP": [("Ball reaches x = 0 m", quoted("2.01822", SECOND))],
+    # Stop 1: the Third Day plank (cubit a range, so each window is wide) and Drake's plane of folio 107v (punto a range)
+    "GALILEOS_INCLINED_PLANE": [
+        ("Ball, plank lifted 1 cubit reaches x = 1.7013 m", decimal("2.0395", SECOND)),
+        ("Ball, plank lifted 1 cubit reaches x = 3.4026 m", decimal("2.884", SECOND)),
+        ("Ball, plank lifted 1 cubit reaches x = 4.5368 m", decimal("3.33", SECOND)),
+        ("Ball, plank lifted 1 cubit reaches x = 5.1039 m", decimal("3.532", SECOND)),
+        ("Ball, plank lifted 1 cubit reaches x = 6.8052 m", decimal("4.0785", SECOND)),
+        ("Ball, plank lifted 2 cubits reaches x = 1.7013 m", decimal("1.442", SECOND)),
+        ("Ball, plank lifted 2 cubits reaches x = 3.4026 m", decimal("2.0395", SECOND)),
+        ("Ball, plank lifted 2 cubits reaches x = 4.5368 m", decimal("2.355", SECOND)),
+        ("Ball, plank lifted 2 cubits reaches x = 5.1039 m", decimal("2.4975", SECOND)),
+        ("Ball, plank lifted 2 cubits reaches x = 6.8052 m", decimal("2.884", SECOND)),
+        ("Ball, folio 107v's plane (60 in 2100 punti) reaches x = 0.0305067 m", decimal("0.467", SECOND)),
+        ("Ball, folio 107v's plane (60 in 2100 punti) reaches x = 0.123933 m", decimal("0.9405", SECOND)),
+        ("Ball, folio 107v's plane (60 in 2100 punti) reaches x = 0.284093 m", decimal("1.4235", SECOND)),
+        ("Ball, folio 107v's plane (60 in 2100 punti) reaches x = 0.501453 m", decimal("1.891", SECOND)),
+        ("Ball, folio 107v's plane (60 in 2100 punti) reaches x = 0.785547 m", decimal("2.3665", SECOND)),
+        ("Ball, folio 107v's plane (60 in 2100 punti) reaches x = 1.13637 m", decimal("2.8465", SECOND)),
+        ("Ball, folio 107v's plane (60 in 2100 punti) reaches x = 1.5444 m", decimal("3.3185", SECOND)),
+        ("Ball, folio 107v's plane (60 in 2100 punti) reaches x = 2.00581 m", decimal("3.7815", SECOND)),
+    ],
     "EULER_ERROR_GROWS": [("Car reaches x = 25 m", decimal("5", SECOND))],
     "TIMES_SQUARED": [
         ("Ball from 4.9 m reaches x = 0 m", quoted("0.99897", SECOND)),

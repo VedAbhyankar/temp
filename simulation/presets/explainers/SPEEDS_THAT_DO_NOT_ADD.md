@@ -32,7 +32,9 @@ Change the limiting speed to 1000 m/s: the fast pair reads 119.57 m/s, a 0.36 % 
 scene.set_axes(2)
 scene.set_step_size(decimal("0.01", SECOND))
 scene.bend("A1.13", decimal("100", METRE_PER_SECOND))  # a limiting speed of 100 m/s
-for name, x, y, speed in (("Ship A", "0", "0", "60"), ("Ship B", "500", "30", "-60")):
+ships = (("Ship A, 60 m/s east", "0", "0", "60"), ("Ship B, 60 m/s west", "500", "30", "-60"),
+         ("Ship C, 6 m/s east", "0", "100", "6"), ("Ship D, 6 m/s west", "500", "130", "-6"))
+for name, x, y, speed in ships:
     scene.add_object(name, x=Vector2(decimal(x, METRE), decimal(y, METRE)),
                      v=Vector2(decimal(speed, METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
                      a=Vector.zero(2, METRE_PER_SECOND_SQUARED))

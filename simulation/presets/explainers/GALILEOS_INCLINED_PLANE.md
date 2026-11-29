@@ -31,12 +31,28 @@ Change the cubit to 0.5836 m or to 0.5506 m: every time on the Third Day's plank
 ### Build it yourself
 
 ```python
+from simulation.datasets.galileo import DISTANCES_107V, PUNTO, PUNTO_166R
+from simulation.uniform_field import surface_pull, uniform_field_model_error
+
 scene.set_step_size(decimal("0.001", SECOND))
 pull = surface_pull("earth")  # the Earth's pull at its surface
-folio = scene.add_object("Ball, folio 107v's plane", x=0.0 * METRE, v=0.0 * METRE_PER_SECOND,
+cubit = between(decimal("0.5506", METRE), decimal("0.5836", METRE))  # the braccio fiorentino, a range
+plank = decimal("12", DIMENSIONLESS) * cubit
+for lift in ("1", "2"):
+    ball = scene.add_object(f"Ball, plank lifted {lift} cubit" + ("s" if lift == "2" else ""),
+                            x=0.0 * METRE, v=0.0 * METRE_PER_SECOND,
+                            a=pull * (decimal(lift, DIMENSIONLESS) / decimal("12", DIMENSIONLESS)))  # sin(theta) = h / L
+    for top, bottom in ((1, 4), (1, 2), (2, 3), (3, 4), (1, 1)):
+        reached = scene.watch_position(ball.id, decimal(str(top), DIMENSIONLESS) / decimal(str(bottom), DIMENSIONLESS) * plank)
+    if lift == "1":
+        whole = reached
+folio = scene.add_object("Ball, folio 107v's plane (60 in 2100 punti)", x=0.0 * METRE, v=0.0 * METRE_PER_SECOND,
                          a=pull * (decimal("60", DIMENSIONLESS) / decimal("2100", DIMENSIONLESS)))  # sin(theta) = 60 / 2100
-for distance in ("33", "130", "298", "526", "824", "1192", "1620", "2104"):
-    scene.watch_position(folio.id, decimal(distance, DIMENSIONLESS) * PUNTO_RANGE)  # Drake's punto, a range
+for distance in DISTANCES_107V:  # where the folio's ball stood at each equal time, in Drake's punti
+    scene.watch_position(folio.id, decimal(distance, DIMENSIONLESS) * between(PUNTO, PUNTO_166R))
+scene.carry_model_error("the uniform field over the plank", uniform_field_model_error(decimal("1", METRE), "earth"),
+                        "first omitted term", "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)")
+scene.stop_when(whole)
 ```
 
 ### Sources
