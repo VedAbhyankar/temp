@@ -58,43 +58,46 @@ The sandbox lags, worst in the charges, light and thermodynamics presets. The te
 its 441 files holding 9.5 of them, and 48 tests fail for causes HANDOVER lists. No tier has yet passed the rigour
 gate.
 
-## How the work proceeds (the march, owner notes 141 to 143)
+## How the work proceeds (the plan approved 2026-11-29, owner note 146)
 
-Nearly every open task is work on a tier: its preset families and its experiments, its rigour gate and backlog,
-its calls to the standard library's `math` that should be the project's own functions, its long docstrings, its
-explainers and lab page, its presets written in the scene language, its figures, and the book's chapters on it. Done
-as separate lanes, each re-read the same tier and needed its own review. The work now runs as one march through the
-tiers in reading order, visiting each once, with the book's chapters on a tier written right after it, when its
-presets and figures stand ready. The rolling window, the tier pass, the lab lane, the clarity rules, the `math`
-audit, the rigour sweep's backlog and the language's coverage all happen inside the march's stops.
+The owner's recurring judgement was that the work came out thin. The causes were structural: the engine was built
+breadth first to proof-minimal depth, so no topic had ever reached the bar and no example of the bar existed; "done"
+meant correct, and reviews never checked richness; "rich" was never defined, so each builder met the checks it was
+given and stopped; the work was spread over six lanes, each moving a little; and the coordinator's reports measured
+process. The plan answers each cause. Depth is defined for every kind of artifact as checkable criteria
+(`docs/project/depth.md`). One stop is built to those criteria first, as the exemplar, and the owner signs off on it as
+the bar before the rest scales. A stop is finished when every artifact in it meets its criteria, and the reviewer
+checks depth as well as correctness. One procedure governs every stop (`docs/project/stop.md`).
 
-Before the march leaves Tier 1, six foundations are laid once, because every stop needs them. Chapter 2 is finished
-and reviewed. The documents are reorganised into five places (`docs/book/`, `docs/lab/`, `docs/notes/`,
-`docs/project/`, `docs/guides/`) by a re-runnable script, with a sitemap in `docs/README.md` and a README in every
-top-level directory and every package of the three engines. `tools/worklist.py` prints any tier's worklist at no
-token cost, and `tools/scoreboard.py` writes HANDOVER's scoreboard from it. The default test suite is cut to about
-fifteen minutes, with the long files in a nightly job and the sandbox tests' memory leak fixed. The first speed
-sprint gives every frame a time budget, caches the drawn curves and refreshes the gauges five times a second. The
-figure library and `tools/build_lab.py` are built. And the master list of experiments, `docs/lab/experiments.md`,
-is written: every experiment that shaped physics (Galileo's planes, Cavendish's balance, Rømer and Bradley and
-Fizeau on light, Young's slits, Faraday's ring, Hertz's sparks, Michelson and Morley, Thomson's tube, Millikan's
-drops, Rutherford, Geiger and Marsden's foil, Planck against Lummer and Pringsheim, Compton's scattering, Franck and
-Hertz, Stern and Gerlach, Davisson and Germer, Chadwick, Anderson's positron, Hess's balloons, Kamerlingh Onnes,
-Wu's cobalt, Reines and Cowan, Pound and Rebka, Hafele and Keating, Aspect, COBE and LIGO among them), each with the
-experimenter, the year, what it measured, its primary source, its tier, and the state of its preset.
+The march visits the tiers once each, in the book's reading order, and writes the chapters on a tier right after it:
+sixteen stops, from Tiers 0 and 1 with Chapters 1 to 3 to Tier 18 with the cosmos and the epilogue. Inside a stop the
+rolling window, the tier pass, the lab pages, the clarity rules, the conversion to the project's own mathematics, the
+rigour backlog, the experiments and the language's coverage all happen in one visit.
 
-The march has sixteen stops: Tiers 0 and 1 with Chapters 1 to 3; 2 to 4 with 4 to 6; 5 with 7 to 9; 6 to 8 with 10
-to 12; 9 with 13 and 14; 10 with 15 and 16; 11a to 11d with 17 to 20; 12 with 21 and 22; 13b with 23 and 24; 15a to
-15d with 25 to 28; 13a with 29 and 30; 14a to 14e with 31 to 35; 19 and 14d with 36 to 38; 16 with 39 and 40; 17 with
-41 to 44; 18 with 45, 46 and the epilogue; each with its interlude. A stop follows one procedure, written once in
-`docs/project/stop.md`. The worklist script lists the stop's work. Build sprints convert its bare `math` calls to
-the project's own functions (each reading's range shown to hold or tighten by `compare_runs`), complete its families
-and alternate universes, build every experiment of the master list that belongs to it as a historical preset (the
-apparatus as built, the numbers as recorded, the run beside them in σ, the story told in the explainer, the lab page
-and the book as it unfolded, in the manner of the best science storytelling), fix its explainers, links, docstrings
-and failing tests, build its lab page, and extend the scene language so its presets are written whole, each new
-construct added to the language's manual. The chapters follow, by the Opus writer. One Opus review covers the stop,
-then the merge, the scoreboard, and the stop's film if it has a flagship.
+The milestones, in order:
+
+| Milestone | What it delivers | Ends when |
+| --- | --- | --- |
+| M0, the foundations | the second speed sprint (the drawing's cost, the single steps past the frame budget); the figure library and `tools/build_lab.py`; the master list of experiments, `docs/lab/experiments.md`, with each primary paper marked read, open online, or behind a paywall (the last listed for the owner); the language joined to the sandbox (programs open and save there, the writer records the author's intent, the examples regenerated, the electrostatics setting, `MANUAL.md`); the depth criteria turned into the reviewer's checklist; the map of the mathematics, `docs/project/mathematics_map.md`: every mathematical object and operation the book's theory uses (the real line and its ranges through vectors, complex numbers, linear operators, commutators, Poisson brackets, Lagrangians and Hamiltonians, tensors, groups and their Lie algebras, SO(3), SU(2), the Lorentz group, U(1), SU(3), and the rest), each with the module that builds it, its proof, and the stop that needs it | each tool works on a test tier |
+| M1, the golden slice | Stop 1: Tiers 0 and 1, Chapters 1 to 3 and Interlude A, every artifact at the depth criteria | the owner signs off on it as the bar |
+| M2, Release 1, "Mechanics, from first principles" | Stops 2 and 3 (Tiers 2 to 5, Chapters 4 to 9, Interlude B) to the bar, with the product's core: the sandbox opening programs and playing smoothly, a headless API in a container, the natural-language prototype on these tiers, two films; and the problems of a first course in mechanics solved: a benchmark of standard textbook problems (kinematics, free-body diagrams on slopes, ropes and pulleys with friction, energy, momentum, circular motion and orbits), from an openly licensed text such as OpenStax's University Physics, each written as a program that states the problem, asks for the unknown and gets it back with its range and its free-body diagram drawn, and then each posed in plain words to the natural-language front end | a release someone can install, read and play, and that solves the benchmark's problems |
+| M3, the classical march | Stops 4 to 9: rotation, contact, waves, analytical mechanics, electromagnetism, heat, special relativity | each stop at the bar |
+| M4, the modern march | Stops 10 to 16: general relativity, fluids, the quanta, the stars, relativistic quanta, fields, cosmology | each stop at the bar |
+| M5, beyond | Phase R stages 2 to 7 (numpy on the owner's word), the web and the app, Phase B, worlds and the benchmark worlds, the advanced simulations, the compiled port, the history road-tree and the tier-by-tier history | as planned |
+
+The estimate, in sprints of one agent task each: M0 about 12, M1 about 30, M2 about 60, M3 about 180, M4 about 250. At
+one agent and three to five sprints a day, Release 1 comes in about six weeks and the end of the march in seven to nine
+months; three agents would take about a third of that. The pace is set by usage; rigour holds at every pace.
+
+The landscape the project sits in (surveyed 2026-11-29): Universe Sandbox (polished N-body gravity, no curriculum or
+proofs), Kerbal Space Program (orbital mechanics as a game), SpaceEngine and Celestia (visualisers), Algodoo (a 2D
+classroom sandbox), PhET (single-concept simulations refined by student interviews), myPhysicsLab, VPython and
+GlowScript, Open Source Physics and EJS (open-source simulations and authoring), Matter & Interactions (a text built on
+students writing VPython models), explorable explanations and the Augmented Physics prototype. None joins one engine
+across all of physics, proven ranges on every number, bendable idealisations, a first-principles historical text and a
+world language. The plan borrows from them: PhET's test with a real learner (the owner's read is the gate), Matter &
+Interactions' reader who writes the model (the language), Universe Sandbox's and Kerbal's finish, Algodoo's direct
+manipulation, and the explorable explanation's simulation inside the text.
 
 The product (owner note 145) grows from the language. `docs/project/plans/platforms.md` already plans the
 command-line runner, an HTTP service and containers; the engine needs only the standard library, so a container is

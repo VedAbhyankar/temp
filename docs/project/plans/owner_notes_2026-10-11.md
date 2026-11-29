@@ -672,3 +672,22 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      and the compiler disposes (grammar-constrained generation, the compiler's refusals fed back for repair, every
      number traced to the words or a named default, the program read back in plain words and previewed for the
      person to confirm); the presets' explainers and programs are the training pairs.
+
+146. The owner, 2026-11-29: the plan of execution approved: the causes of the recurring thinness named and answered;
+     depth defined per artifact (`docs/project/depth.md`); one procedure per stop (`docs/project/stop.md`); milestones
+     M0 (foundations), M1 (the golden slice, Stop 1, signed off by the owner as the bar), M2 (Release 1, "Mechanics,
+     from first principles", Stops 2 and 3 with the product's core), M3 and M4 (the classical and modern march), M5
+     (beyond); the landscape surveyed and what is borrowed from it. Written into `roadmap.md`, "How the work
+     proceeds". The one-agent limit is temporary; the owner sets the number of agents.
+
+147. The owner, 2026-11-29: the language is to reach the point where school and college problems (a free-body diagram
+     problem, for one) are solved by writing a program, and then by describing them in plain words; and the
+     mathematics engine is to be comprehensive: abstract algebra, operators, commutators, Hamiltonians and
+     Lagrangians, symmetry groups, Lie groups, wherever relevant. The coordinator's rulings (item 94), written into
+     `roadmap.md`: a benchmark of standard problems of a first course in mechanics, from an openly licensed text, is
+     part of Release 1, each problem written as a program that asks for its unknown and gets it back with its range
+     and its free-body diagram, then posed in words to the natural-language front end (the language needs its asks,
+     its solving for an unknown, and statics, which `language.md` plans as asks, compares and find); the map of the
+     mathematics, every object and operation the theory uses with its module, proof and the stop that needs it, is a
+     foundation of M0, and each stop's mathematics step builds what its theory uses (groups at the stops of rotation,
+     analytical mechanics, special relativity, spin and the gauge fields, as `mathematics_advanced.md` plans).
