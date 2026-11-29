@@ -157,6 +157,54 @@ A named force on a body, in newtons, Tier 2. `from T` starts it at T (a schedule
 others); `to T` ends it. Without `from` it acts from the start. The body must be given above, and the force
 must have the scene's number of components.
 
+### path
+
+```
+path Stone
+  kind circle
+  centre (0.0, 0.0) m
+  radius 2.0 m
+  phase 0.0
+  rate 3.0 rad/s
+  pole (0.0, 0.0) m
+```
+
+A body moved along a curve the engine gives in closed form (`add_path`, A1.20, A1.25), in two or three axes (Tier 1).
+`kind` is one of `circle` (`centre`, `radius`, `phase`, `rate`, and `rate_change` in rad/s^2 where the wheel speeds up),
+`constant_acceleration` (`x`, `v`, `a`), `cycloid` (`start`, `radius`, `rate`), `sine` (`start`, `speed`, `amplitude`,
+`wavenumber` in rad/m), `helix` (`radius`, `rate`, `climb` in m/s) and `polygon` (`centre`, `radius`, `period`, `kicks`,
+Newton's polygon). `pole` is the place the polar split is taken about; it may be left out. A line with a missing quantity,
+or a kind not listed, is refused at its line. A unit of one over a unit is written with `rad`: `3 rad/s`, `0.03 rad/m`.
+
+### accelerate
+
+```
+accelerate Rocket by 20 m/s^2 from 0 s to 10 s
+accelerate Rocket by -surface_pull(earth) from 10 s
+```
+
+A body without a mass gains an acceleration from T, to T2 if given (`schedule_acceleration`, A0.26); it adds to the
+body's own `a` and to every other change. A body with a mass is refused: write a force.
+
+### clock
+
+```
+clock register 0.1 s places 23
+```
+
+The scene keeps its time also as a count of ticks held in a register of that many binary places, beside the exact
+clock (`set_clock_register`, A0.44, A0.46); the Patriot's lag is read from it.
+
+### A body on a rate law
+
+```
+body Ball
+  rate 1 rad/s
+  x 0.001 m
+```
+
+A `rate` line on a body of one axis makes `add_rate_object` (A0.45, A0.47): its velocity is the rate times its place.
+
 ### bend
 
 ```
@@ -241,7 +289,7 @@ From `tools/language_coverage.py` (`docs/lab/language_coverage.md`): the presets
 compiled back. Of 558 presets, 186 are whole, 290 partly, 59 outside the Scene, 2 do not compile and 21 the writer fails on. The calls with no statement, by the number of presets that make them:
 
 - Springs, gases, flows, optical tables, paths, rays, spin lattices (`add_spring`, `add_gas`, `add_flow`,
-  `add_optical_table`, `add_path`, `add_ray`, `add_spin_lattice`).
+  `add_optical_table`, `add_ray`, `add_spin_lattice`).
 - Friction and surfaces (`set_friction`, `set_surface`), force pairs (`set_force_pair`,
   `schedule_force_pair`), Lagrangian systems and their integrators (`add_lagrangian_system`,
   `set_system_integrator`), wave benches, grids, probes, Brownian grains and uniform magnetic fields
