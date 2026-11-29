@@ -56,8 +56,9 @@ def normal_modes(count, mass, stiffness, ends):
     caller gets a fresh list and fresh shape lists. Errors are not stored: they recur."""
     key = None
     try:
-        key = (count, ends, mass.value, mass.lower, mass.upper, mass.dimension,
-               stiffness.value, stiffness.lower, stiffness.upper, stiffness.dimension)  # fmt: skip
+        key = (count, ends, mass.dimension, stiffness.dimension,  # the floats by their bits: -0.0 apart
+               *(x.hex() for x in (mass.value, mass.lower, mass.upper,
+                                   stiffness.value, stiffness.lower, stiffness.upper)))  # fmt: skip
         hash(key)
     except (AttributeError, TypeError):
         key = None
