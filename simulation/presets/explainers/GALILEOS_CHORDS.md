@@ -16,17 +16,23 @@ A flat scene, x along and y up. Three balls start at (0, 19.6) m, at rest, and a
 
 ### Look
 
+At t = 0 s, the three balls are at (0, 19.6) m, at rest. The calculator gives the same place for each.
+
 At t = 1 s, the Down the diameter is at (0, 14.6948 ± 0.005) m, against the calculator's (0, 14.6899) m. The Chord 30 degrees is at (2.12401 ± 0.0022, 15.9211 ± 0.0037) m, against the calculator's (2.12614, 15.9174) m; the Chord 60 degrees is at (2.12401 ± 0.0022, 18.3737 ± 0.0013) m, against (2.12614, 18.3725) m. Each ball has fallen along its chord, and the three have the same speed along their chords.
 
-At t = 1.999 s, the three balls are at their chords' ends, 14.7 m and 4.9 m down, and the scene stops. Their landing events are noticed in the same step, each window 1.998 ± 0.0011 s, from 1.9969 s to 1.9991 s, holding the calculator's 1.99794 s: validated. The Chord 30 degrees is at (8.49181 ± 0.0043, 4.89175 ± 0.0074) m, against (8.49606, 4.88439) m; the Chord 60 degrees at (8.49181 ± 0.0043, 14.6973 ± 0.0025) m, against (8.49606, 14.6948) m. The two chord balls meet the circle at the same place, and the diameter ball is at the bottom of its fall.
+At t = 1.998 s, the three landing events are noticed, each in the same window, 1.998 ± 0.0011 s, from 1.9969 s to 1.9991 s. The window holds the calculator's 1.99794 s for each, so all three are validated. The scene stops at 1.999 s, with the balls at their chords' ends: the Chord 30 degrees is at (8.49181 ± 0.0043, 4.89175 ± 0.0074) m, against (8.49606, 4.88439) m; the Chord 60 degrees at (8.49181 ± 0.0043, 14.6973 ± 0.0025) m, against (8.49606, 14.6948) m. The two chord balls meet the circle at the same place, and the diameter ball is at the bottom of its fall, at (0, −0.011 ± 0.0099) m.
 
 ### What it shows
 
 Galileo's theorem of chords: the times of descent along all chords from the top of a vertical circle are equal. A steeper chord is longer, and its acceleration is larger in the same proportion. It also shows that from rest, under a constant acceleration, a body moves in a straight line along it, whatever its direction: two components, one straight path. In the calculator, at every moment the three balls lie on one circle through the top, ½gt² across. The strobe marks show it every half second.
 
+The 2D/3D switch: the scene is a plane, and a line refuses it, because the balls move along x and y. Set to space, all three keep z = 0, the sandbox adds that zero to its readings, and the numbers stay the same.
+
 ### Try
 
-Add a fourth ball on a chord 45° from the vertical, with a = `polar(9.820223 cos 45°, −45°)`, and watch for y = 9.8 m. It reaches the circle at its widest point, (9.8, 9.8) m, also at 1.99794 s. Then make the circle four times as tall: the top at (0, 78.4) m, the chords' ends at y = 19.6 and 58.8 m. Every ball now takes twice as long, 3.99588 s.
+Add a fourth ball on a chord 45° from the vertical, with a = `polar(9.820223 cos 45°, −45°)`, and watch for y = 9.8 m. The prediction is that it reaches the circle at its widest point, (9.8, 9.8) m, at 1.99794 s. The run's window is 1.998 ± 0.0011 s, validated, and at the stop, 1.999 s, the fourth ball is at (9.8055 ± 0.005, 9.7945 ± 0.005) m.
+
+Then make the circle four times as tall: the top at (0, 78.4) m, the chords' ends at y = 19.6 and 58.8 m. The prediction is that every ball takes twice as long, 3.99588 s. The run's window is 3.996 ± 0.0011 s, validated, and the scene stops at 3.997 s.
 
 ### Build it yourself
 

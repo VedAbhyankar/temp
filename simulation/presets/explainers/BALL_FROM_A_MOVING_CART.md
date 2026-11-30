@@ -12,17 +12,23 @@ A flat scene. The Cart starts at (0, 0) m, moving at (2, 0) m/s, with no acceler
 
 ### Look
 
-At t = 1 s, the Cart is at (2, 0) m, moving at 2 m/s. The Ball is at (2 ± 2.3 × 10⁻¹³, 4.89234 ± 0.0025) m, against the calculator's (2, 4.88989) m, and v = (2, −0.0202) m/s: it has just passed the top, which is an event with window 0.99775 ± 0.00026 s, 0.99749 s to 0.99801 s, holding the calculator's 0.997941 s: validated.
+At t = 0 s, the cart is at (0, 0) m, moving at 2 m/s, and the ball is at (0, 0) m, moving at (2, 9.8) m/s.
 
-At t = 1.9965 s, the ball is back at the ground and the scene stops. Its landing window runs from 1.99549 s to 1.99701 s, 1.99625 ± 0.00076 s, and holds the calculator's 1.99588 s: validated. At that step the cart is at 3.993 m and the ball at (3.993, ≤ 0.0061) m: the ball lands in the cart's place, 3.99 m along.
+At t = 1 s, the cart is at (2 ± 2.3 × 10⁻¹³, 0) m, moving at 2 m/s. The ball is at (2 ± 2.3 × 10⁻¹³, 4.89234 ± 0.0025) m, against the calculator's (2, 4.88989) m, and v = (2, −0.0202234) m/s: it has just passed the top. The top is an event with window 0.99775 ± 0.00026 s, from 0.99749 s to 0.99801 s, holding the calculator's 0.997941 s: validated.
+
+At t = 1.9965 s, the ball is back at the ground and the scene stops. Its landing window runs from 1.99549 s to 1.99701 s, 1.99625 ± 0.00076 s, and holds the calculator's 1.99588 s: validated. At the stop the cart is at (3.993 ± 1.2 × 10⁻¹² , 0) m, and the ball at (3.993 ± 1.2 × 10⁻¹² , |y| ≤ 0.0061) m, moving at (2, −9.80608) m/s. The ball lands in the cart's place, 3.99 m along.
 
 ### What it shows
 
-Galileo's ship: whatever is dropped or thrown up aboard a moving ship comes down at the foot of the mast, because it shares the ship's motion. From the ground the ball's path is a parabola 3.99176 m long; from the cart, a straight line up and down. Both describe one motion. The ball and the cart have the same velocity along and no acceleration along, so their x are the same numbers at every step. A watch for the ball meeting the cart along x would never answer. They are level along x all the time, moving as one, and moving as one is not meeting (A0.19).
+Galileo's ship: whatever is dropped or thrown up aboard a moving ship comes down at the foot of the mast, because it shares the ship's motion. From the ground the ball's path is a parabola that spans 3.99176 m along the ground; from the cart, a straight line up and down. Both describe one motion. The ball and the cart have the same velocity along and no acceleration along, so their x are the same numbers at every step. A watch for the ball meeting the cart along x would never answer. They are level along x all the time, moving as one, and moving as one is not meeting (A0.19).
+
+The 2D/3D switch: the scene is a plane, and a line refuses it, because the ball's velocity has a part off the x axis. Set to space, the cart and the ball keep z = 0, the sandbox adds that zero to its readings, and the numbers stay the same.
 
 ### Try
 
-Brake the cart: give it a = (−1, 0) m/s². It comes to rest at 2 s, at x = 2 m. The ball, still moving along at 2 m/s, lands at x = 3.99176 m, 1.99176 m ahead of it. Seen from the braking cart, the ball drifts forward and lands moving at (1.99588, −9.8) m/s, the cart still creeping at 0.00412 m/s.
+Brake the cart: give it a = (−1, 0) m/s². It comes to rest at 2 s, at x = 2 m. The prediction is that the ball, still moving along at 2 m/s, lands at x = 3.99176 m, 1.99176 m ahead of the cart. The run stops at 1.9965 s, with the cart at 2.0005 ± 0.0005 m, still creeping at 0.0035 m/s, and the ball at 3.993 m. The landing window, 1.99625 ± 0.00076 s, holds the prediction's 1.99588 s.
+
+Seen from the braking cart, the ball drifts forward at 2 m/s and lands at (2, −9.8) m/s, while the cart has slowed to 0.00412 m/s at that moment.
 
 ### Build it yourself
 
