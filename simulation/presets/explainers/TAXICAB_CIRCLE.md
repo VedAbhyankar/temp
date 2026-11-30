@@ -4,7 +4,7 @@ A circle is the set of places at one distance from its centre. In a universe who
 
 ### The calculator's answer
 
-The taxicab circle of radius R = 10 m about the origin is the diamond with corners (10, 0), (0, 10), (-10, 0) and (0, -10) m. Each side has taxicab length 20 m, so the circumference is 80 m and the ratio of circumference to diameter is 80 / 20 = 4, not pi. A body that goes round it in T = 8 s at constant speed moves along each side in 2 s, with velocity (-5, 5), (-5, -5), (5, -5) and (5, 5) m/s on the four sides. Its taxicab speed is |-5| + |-5| = 10 m/s on every side. Between the corners its acceleration is zero; at each corner the velocity turns through 90 degrees in a step, so the acceleration is a kick, and v^2 / r has no value on the sides (its normal part is zero) and none at the corners. Each kick is (0, -10) m/s, or its like, every 2 s.
+The taxicab circle of radius R = 10 m about the origin is the diamond with corners (10, 0), (0, 10), (-10, 0) and (0, -10) m. Each side has taxicab length 20 m, so the circumference is 80 m and the ratio of circumference to diameter is 80 / 20 = 4, where a Euclidean circle gives pi = 3.14159. A body that goes round it in T = 8 s at constant speed moves along each side in 2 s, with velocity (-5, 5), (-5, -5), (5, -5) and (5, 5) m/s on the four sides. Its taxicab speed is |-5| + |-5| = 10 m/s on every side. Between the corners its acceleration is zero; at each corner the velocity turns through 90 degrees in a step, so the acceleration is a kick, and v^2 / r has no value on the sides (its normal part is zero) and none at the corners. Each kick is (0, -10) m/s, or its like, every 2 s.
 
 In a Euclidean world the same period and radius for a true circle give v = 2 pi R / T = 7.854 m/s and a = v^2 / R = 6.169 m/s^2 `[hand]`.
 
@@ -18,7 +18,7 @@ At t = 1 s the body is mid-side at (5, 5) m, with velocity (-5, 5) m/s and accel
 
 At t = 2 s the body is at the first corner, (0, 10) m. Just before, at 1.999 s, its velocity is (-5, 5) m/s; just after, at 2 s, it is (-5, -5) m/s. The velocity jumps by (0, -10) m/s in one step: the acceleration arrow is absent between the corners and a spike at them.
 
-At t = 3 s the body is at (-5, 5) m, going (-5, -5) m/s along the next side. At t = 4 s and t = 6 s it is at the corners (-10, 0) m and (0, -10) m, each kicked as at t = 2 s, and at t = 8 s it is back at (10, 0) m. The path readout reads the speed by Euclid's length, 7.07107 m/s, as it does in every scene: the taxicab speed of 10 m/s is the sum |v_x| + |v_y| `[hand]`, not a readout of the path.
+At t = 3 s the body is at (-5, 5) m, going (-5, -5) m/s along the next side. At t = 4 s and t = 6 s it is at the corners (-10, 0) m and (0, -10) m, each kicked as at t = 2 s, and at t = 8 s it is back at (10, 0) m. The path readout reads the speed by Euclid's length, 7.07107 m/s, as it does in every scene: the taxicab speed of 10 m/s is the sum |v_x| + |v_y| `[hand]`, and the path's own readout does not show it.
 
 ### What it shows
 

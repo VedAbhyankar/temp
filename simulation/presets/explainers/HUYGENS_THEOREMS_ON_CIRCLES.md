@@ -24,7 +24,7 @@ At t = 0.3335 s (within 0.3335 +- 0.00051 s) the Faller reaches 6 m/s, the same 
 
 ### What it shows
 
-The acceleration of a circle depends on the three quantities in the one law: the period, the speed and the radius are not independent (v = omega r). Huygens's three theorems say the square of the speed grows with the radius at one period (Theorem I), and that at one speed the acceleration falls with the radius (Theorem II): both are v^2 / r read in a different sweep. The fall answers the question the theorems were for: a body falling through half the radius gains the speed of the circle, and the pull that holds the body on the circle is the weight it would have falling the same distance.
+The acceleration of a circle depends on the three quantities in the one law: the period, the speed and the radius are not independent (v = omega r). Huygens's three theorems say the square of the speed grows with the radius at one period (Theorem I), and that at one speed the acceleration falls with the radius (Theorem II): both are v^2 / r read in a different sweep. The fall gives the same quantity as a motion: a body falling through half the radius gains the speed of the circle, and the pull that holds the body on the circle is the weight it would have falling the same distance.
 
 ### Try
 

@@ -24,7 +24,7 @@ The radius of curvature grows from zero at the cusp to 4 R at the top, because t
 
 ### Try
 
-Set the radius R to 2 m: every rho doubles, the top has rho = 8 m and the centre of curvature is 4 m below it. Set the rate to 2 rad/s: theta = 2 t, the time to the top halves to pi / 2 s, and the radius of curvature at the top is still 4 R = 8 m: rho depends on theta and R, not on the rate. Stop at 0 s: the cusp is refused with the split, as it is in our universe.
+Set the radius R to 2 m: every rho doubles, the top has rho = 8 m and the centre of curvature is 4 m below it. Set the rate to 2 rad/s: theta = 2 t, the time to the top halves to pi / 2 s, and the radius of curvature at the top is still 4 R = 8 m: rho depends on theta and R alone, and the rate enters it through theta only. Stop at 0 s: the cusp is refused with the split, as it is in our universe.
 
 ### Build it yourself
 
