@@ -798,4 +798,8 @@ The specs of `docs/project/stops/stop01_specs.md`, section 3, built in `simulati
 - [The deck jump at five ship speeds](preset:DECK_SPEED_SWEEP)
 - [A ship that flutters](preset:SHIP_THAT_FLUTTERS)
 
-Three specs stopped at their checks and are not registered: ZENO_SPEED_RATIOS (T0-05; the spec's tortoise positions at 10 s), TORTOISE_SPEEDS_UP (T0-06; the spec's place at 10 s) and TIMED_FINISH (T0-09; the windows at a step of 0.01 s). Their differences are written into the specs under each preset. GALILEOS_TRUNCATED_ROOTS builds its five roots from the dataset's punto; the record CALCULATIONS_116V of the spec is not yet in `simulation/datasets/galileo.py`.
+- [Zeno's race at four speed ratios](preset:ZENO_SPEED_RATIOS)
+- [The tortoise speeds up](preset:TORTOISE_SPEEDS_UP)
+- [A timed finish](preset:TIMED_FINISH)
+
+Three specs stopped at their checks and were then built after their expected values were corrected by hand: ZENO_SPEED_RATIOS (T0-05; the spec wrote the tortoises at 10 s as 105, 102, 101 and 100.1 m, which are 100 + v t at 1 s; the correct places are 150, 120, 110 and 101 m), TORTOISE_SPEEDS_UP (T0-06; the spec wrote 110.5 m for 115 m at 10 s) and TIMED_FINISH (T0-09; at a step of 0.01 s the windows are apart by 0.008 s, so B wins, where the spec wrote a touch). The corrections are written under each preset in the specs. GALILEOS_TRUNCATED_ROOTS builds its five roots from the dataset's punto, and the record CALCULATIONS_116V is now in `simulation/datasets/galileo.py`.
