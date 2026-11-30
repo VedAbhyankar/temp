@@ -101,3 +101,9 @@ def test_the_axes_program_writes_its_coupling_rate_as_one_over_a_second():
     text = program_of("A_WORLD_WHERE_THE_AXES_TALK")
     assert "bend A1.5 0.1 1/s" in text
     assert "rad/s" not in text  # a rate of the Scene, not an angle: the rad is not written for it
+
+
+def test_the_mile_per_hour_is_exact_and_reads_the_gao_scud_speed():
+    speed = value_of("3750 mph")  # the mile of 1609.344 m over the hour: 0.44704 m/s exactly (CLOCK_THAT_ROUNDS)
+    assert speed.dimension == METRE / SECOND
+    assert speed.value == pytest.approx(1676.4, abs=1e-9)

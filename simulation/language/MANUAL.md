@@ -65,7 +65,8 @@ tier stands on the greatest tier its statements need.
 Each entry gives the form, the units, the defaults and the refusals. A quantity is a number with a unit
 (`0.5 kg`, `9.8 m/s^2`, `1 ms`), an optional range (`0.17 kg +- 0.5 g`) or `(quoted)`, which is half a unit in
 the last written place. A vector is `(a, b) unit`, or `(a unit, b unit)` where the parts differ in range.
-Units: m, km, cm, mm, s, ms, us, min, h, kg, g, N, C, A, rad, deg (also `degrees`), with `/` and `^`.
+Units: m, km, cm, mm, s, ms, us, min, h, mph, kg, g, N, C, A, rad, deg (also `degrees`), with `/` and `^`.
+`mph` is the mile over the hour, exact: `3750 mph` is 1676.4 m/s, the GAO's Scud speed (CLOCK_THAT_ROUNDS).
 A reciprocal, `1/` before one product of units, is a unit of its own: `0.1 1/s` is a rate of a tenth per second,
 `1/m s` is the inverse of a metre-second, and `1/m/s` is refused (it reads two ways; write `1/m s`). The
 dimension is checked as for any unit, so `0.1 1/s` cannot stand where a length is wanted.

@@ -8,7 +8,7 @@ sprint that adds a unit adds its row here.
 
 from decimal import Decimal
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND
 from mathematics.units_dynamics import KILOGRAM
 from physics.electromagnetism.charge.units import AMPERE, COULOMB
 
@@ -25,6 +25,7 @@ UNITS = {
     "us": (SECOND, Decimal("0.000001")),
     "min": (SECOND, Decimal(60)),
     "h": (SECOND, Decimal(3600)),
+    "mph": (METRE_PER_SECOND, Decimal("0.44704")),  # the mile of 1609.344 m (exact) over the hour: 3750 mph
     "kg": (KILOGRAM, Decimal(1)),
     "g": (KILOGRAM, Decimal("0.001")),
     "N": (NEWTON, Decimal(1)),
