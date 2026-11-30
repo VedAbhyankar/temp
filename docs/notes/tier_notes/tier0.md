@@ -782,3 +782,20 @@ These are the laws of exponents a^p a^q = a^(p+q), a^p / a^q = a^(p-q), (a^p)^n 
 separately because the base units are independent. A sum x + y of unlike dimensions has no meaning, since no unit
 is common to both terms, so it is refused; this is the check the type makes on every addition, and the test compares the
 exponents as exact integers, so no rounding enters.
+
+## Stop 1: the Tier 0 presets built from the specs
+
+The specs of `docs/project/stops/stop01_specs.md`, section 3, built in `simulation/presets/tier0_stop01.py` with their explainers and programs (`worlds/tier0/`). Each is a family member of `stop01_families.md`:
+
+- [Cruising at five speeds](preset:CRUISING_SWEEP)
+- [Two cars that may have met](preset:TWO_CARS_THAT_MAY_HAVE_MET)
+- [The meeting of two ranges](preset:MEETING_OF_RANGES)
+- [A chase at equal speeds](preset:CHASE_AT_EQUAL_SPEEDS)
+- [A range in motion](preset:RANGE_IN_MOTION)
+- [Galileo's own roots on folio 116v](preset:GALILEOS_TRUNCATED_ROOTS)
+- [Range by its input](preset:RANGE_BY_ITS_INPUT)
+- [Galileo's cabin: the jump fore and aft](preset:GALILEOS_SHIP_CABIN)
+- [The deck jump at five ship speeds](preset:DECK_SPEED_SWEEP)
+- [A ship that flutters](preset:SHIP_THAT_FLUTTERS)
+
+Three specs stopped at their checks and are not registered: ZENO_SPEED_RATIOS (T0-05; the spec's tortoise positions at 10 s), TORTOISE_SPEEDS_UP (T0-06; the spec's place at 10 s) and TIMED_FINISH (T0-09; the windows at a step of 0.01 s). Their differences are written into the specs under each preset. GALILEOS_TRUNCATED_ROOTS builds its five roots from the dataset's punto; the record CALCULATIONS_116V of the spec is not yet in `simulation/datasets/galileo.py`.

@@ -253,6 +253,8 @@ stop at 21 s
 
 8. The x-t graph (Achilles's line crosses four lines); the stage table as a staircase of times; no Lagrangian statement.
 
+Built: stopped at the check (not registered). The run gives the meeting windows 20 ± 0.0011 s, 12.5 ± 0.0011 s, 11.1115 ± 0.00051 s and 10.1015 ± 0.00051 s, as the spec expects; but at t = 10 s the tortoises stand at 150, 120, 110 and 101 m (x = 100 + v t), where the spec expected 105, 102, 101 and 100.1 m. The spec's values are not 100 + v t for v = 5, 2, 1 and 0.1 m/s.
+
 ### T0-06 TORTOISE_SPEEDS_UP
 
 1. The chase and Zeno; coupled effect (an acceleration joins the constant speed).
@@ -284,6 +286,8 @@ stop at 200 s
 ```
 
 8. The x-t graph (a line and a parabola, two crossings); the phase portrait (Achilles's point fixed in v, the tortoise's moving up).
+
+Built: stopped at the check (not registered). The first meeting's window 11.8975 ± 0.00051 s and the tortoise's 2.19 m/s there agree. At t = 10 s the tortoise stands at 115 m (x = 100 + 1 × 10 + 0.05 × 10^2 = 115 m), where the spec expected 110.5 m: the hand value has an arithmetic slip.
 
 ### T0-07 CHASE_AT_EQUAL_SPEEDS
 
@@ -383,6 +387,8 @@ stop when a_finishes
 
 8. The x-t graph with the finish line and the two windows; the closed form t = L / v with its interval.
 
+Built: stopped at the check (not registered). At the step of 0.01 s the windows are B's 9.970 ± 0.011 s and A's 10.000 ± 0.011 s: they are 0.008 s apart and do not touch, so the run gives B, where the spec expected touch (undecided). The spec's own rule (2.2 steps + 0.01 s against 0.03 s) does not hold at 0.01 s. The steps 0.001 s and 0.05 s were not run.
+
 ### T0-10 CLOCK_THAT_ROUNDS
 
 1. Measurement and its least count; alternate universe.
@@ -465,6 +471,8 @@ stop at 0.001 s
 ```
 
 8. The number line with five ranges and five exact values; the x-t graph is a record (no motion).
+
+Built: the five roots are placed as the range [n, n + 1) punti from the dataset's punto (PUNTO to PUNTO_166R), which is the spec's ±0.5 punto about n + 0.5 with the punto's own range. The record CALCULATIONS_116V was not added to simulation/datasets/galileo.py this sprint.
 
 ### T0-14 RANGE_BY_ITS_INPUT
 
