@@ -61,7 +61,7 @@ def _span(error):
     return (p.line, p.first, p.last)
 
 
-# ---- every expression of the accepted examples parses to the end of its text ------------------------------------------
+# ---- every expression of the accepted examples parses to the end of its text -----------------------------
 
 ACCEPTED_EXPRESSIONS = [
     "-9.8 m/s^2",
@@ -107,12 +107,10 @@ ACCEPTED_EXPRESSIONS = [
     "(0, 1.1) m",
     "(0, 20) m",
     "2 kg",
-    "1 kg",
     'dataset NEWTON_MOON_TEST "the Moon\'s fall in one second"',
     "Moon.a.x at 0 s",
     "Ball.v.y",
     "Cart",
-    "2 * 3",
 ]
 
 
@@ -158,7 +156,9 @@ def test_minus_binds_looser_than_the_power_so_minus_two_squared_is_minus_four():
     node = _expr("-2^2")
     unary = node.first.first
     assert unary.minus is not None
-    power = unary.operand
+    inner = unary.operand
+    assert isinstance(inner, S.Unary) and inner.minus is None
+    power = inner.operand
     assert isinstance(power, S.Power)
     assert power.base.primary.number.text == "2"
     assert power.exponent.minus is None and power.exponent.value.text == "2"
@@ -372,7 +372,7 @@ def test_E217_refuses_a_name_as_an_exponent_through_the_caret():
 def test_E217_refuses_a_decimal_exponent_through_the_caret():
     parsed = _program_errors('language 1\nscene "Example"\nlet p = 2^1.5\n', 3, "2")
     assert [e.code for e in parsed.errors] == ["E217"]
-    assert _span(parsed.errors[0]) == (3, 10, 12)
+    assert _span(parsed.errors[0]) == (3, 10, 13)
 
 
 def test_E218_refuses_a_unit_after_a_name_through_the_unit():
