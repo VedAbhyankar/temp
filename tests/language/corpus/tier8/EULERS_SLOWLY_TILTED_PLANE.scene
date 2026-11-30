@@ -1,0 +1,33 @@
+language 1
+scene "Euler's slowly tilted plane"
+axes 2
+tier 8
+step 0.001 s
+planet earth
+collisions contact
+restitution 0.0
+# not yet: add_static_body('Steel plane', x=..., shape=..., orientation=...)
+
+body "Steel block"
+  mass 1.0 kg
+  shape box 0.2 m by 0.1 m
+  angle 0.6457718232379019 rad +- 2.220446049250313e-16 rad
+  x (-0.33099826273362665 m +- 0.00000000000000045 m, 0.439249530526011135 m +- 0.000000000000000535 m)
+  v (0.0, 0.0) m/s
+
+# not yet: set_surface('obj1', 'steel, steel')
+# not yet: set_surface('obj2', 'steel, steel')
+# not yet: set_friction('steel, steel', 'steel, steel')
+# not yet: add_static_body("Euler's no plane", x=..., shape=..., orientation=...)
+body "Euler's no block"
+  mass 1.0 kg
+  shape box 0.2 m by 0.1 m
+  angle 0.6457718232379019 rad +- 2.220446049250313e-16 rad
+  x (2.66900173726637345 m +- 0.00000000000000045 m, 0.439249530526011135 m +- 0.000000000000000535 m)
+  v (0.0, 0.0) m/s
+
+# not yet: set_surface('obj3', "steel, euler's no")
+# not yet: set_surface('obj4', "steel, euler's no")
+# not yet: set_friction("steel, euler's no", "steel, euler's no")
+stop at 0.9 s
+

@@ -1,0 +1,21 @@
+language 1
+scene "No net force, no change"
+axes 2
+tier 2
+step 0.001 s
+
+body Puck
+  mass 0.17 kg
+  x (0.0, 0.0) m
+  v (3.0, 0.0) m/s
+
+body Sled
+  mass 20.0 kg
+  x (0.0, 2.0) m
+  v (2.0, 0.0) m/s
+
+force "rope ahead" on Sled = (40.0, 0.0) N
+force "rope behind" on Sled = (-40.0, 0.0) N from 0 s to 5.0 s
+watch w1: Sled.v.x reaches 4.0 m/s
+stop at 8.0 s
+

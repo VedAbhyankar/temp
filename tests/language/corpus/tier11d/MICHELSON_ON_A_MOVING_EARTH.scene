@@ -1,0 +1,12 @@
+language 1
+scene "Michelson's arms on a moving Earth"
+axes 1
+tier 11day
+step 1e-09 s
+stop at 8e-08 s
+
+# not yet: add_optical_table("Michelson's arms", size=...)
+# not yet: add_mirror("Michelson's arms", 'Mirror along the motion')
+# not yet: add_mirror("Michelson's arms", 'Mirror across the motion')
+# not yet: add_ray("Michelson's arms", "Along the Earth's motion")
+# not yet: add_ray("Michelson's arms", 'Across it')

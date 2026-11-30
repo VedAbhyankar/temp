@@ -1,0 +1,23 @@
+language 1
+scene "A universe where like charges attract"
+axes 2
+tier 11a
+step 0.01 s
+
+body "Left, +1 μC"
+  mass 1.0 kg
+  x (-0.5, 0.0) m
+  v (0.0, 0.0) m/s
+  charge 1e-06 C
+
+body "Right, +1 μC"
+  mass 1.0 kg
+  x (0.5, 0.0) m
+  v (0.0, 0.0) m/s
+  charge 1e-06 C
+
+stop at 10.0 s
+
+bend A11.81 off
+stop at 6.0 s
+

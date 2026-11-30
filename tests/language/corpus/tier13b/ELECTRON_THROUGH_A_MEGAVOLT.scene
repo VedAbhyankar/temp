@@ -1,0 +1,16 @@
+language 1
+scene "An electron through a megavolt stays below c"
+axes 2
+tier 13b
+step 1e-11 s
+relativity on
+
+body Electron
+  mass 0.00000000000000000000000000000091093837138999995 kg +- 0.00000000000000000000000000000000000000084000025 kg
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+force "e E" on Electron = (0.000000000000160217663399999995 N +- 0.000000000000000000000000000035 N, 0.0 N)
+watch w1: Electron.x reaches 1.0 m
+stop when w1
+

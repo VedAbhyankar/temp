@@ -1,0 +1,14 @@
+language 1
+scene "A 10 solar-mass black hole: an orbit at 4 r_s precesses strongly"
+axes 2
+tier 15b
+body "Black hole"
+  gm 1327124400409999835136 m^3/s^2
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+body "Test particle"
+  gm 1.0 m^3/s^2
+  x (118130.00308050489, 0.0) m
+  v (0.0, 138197494.72460553) m/s
+

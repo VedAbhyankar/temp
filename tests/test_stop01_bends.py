@@ -1,0 +1,208 @@
+"""The bends Stop 1 opened (A1.13: velocities add): the refusals that keep our universe's rule."""
+
+import pytest
+
+from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
+from mathematics.vector import Vector, Vector2
+from physics.relativity.special.lorentz import FasterThanLightError
+from simulation import readings
+from simulation.scene import Scene
+
+
+def _two_ships(speed):
+    scene = Scene()
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    zero = 0.0 * METRE_PER_SECOND
+    a = scene.add_object("A", x=Vector.zero(2, METRE), v=Vector2(decimal(speed, METRE_PER_SECOND), zero),
+                         a=Vector.zero(2, METRE_PER_SECOND_SQUARED))  # fmt: skip
+    b = scene.add_object("B", x=Vector2(decimal("500", METRE), decimal("30", METRE)),
+                         v=Vector2(-decimal(speed, METRE_PER_SECOND), zero),
+                         a=Vector.zero(2, METRE_PER_SECOND_SQUARED))  # fmt: skip
+    return scene, a, b
+
+
+def test_in_our_universe_velocities_subtract_with_no_limit_on_the_result():
+    scene, a, b = _two_ships("60")
+    assert readings.relative(scene, a.id, b.id)["speed"]["value"] == pytest.approx(120.0)
+    assert scene.bends() == {}
+
+
+def test_a_limiting_speed_that_may_be_zero_or_negative_is_refused_by_the_bend():
+    scene, _, _ = _two_ships("60")
+    for text in ("-1", "-100"):
+        with pytest.raises(ValueError, match="A1.13"):
+            scene.bend("A1.13", decimal(text, METRE_PER_SECOND))
+
+
+def test_under_a_limit_two_velocities_add_to_less_and_a_speed_at_the_limit_is_refused():
+    scene, a, b = _two_ships("60")
+    scene.bend("A1.13", decimal("100", METRE_PER_SECOND))
+    assert readings.relative(scene, a.id, b.id)["speed"]["value"] == pytest.approx(120 / 1.36)
+    scene.unbend("A1.13")  # the limiting speed 0 m/s is ours: Galileo's subtraction again
+    assert readings.relative(scene, a.id, b.id)["speed"]["value"] == pytest.approx(120.0)
+    scene.bend("A1.13", decimal("50", METRE_PER_SECOND))  # the ships move at 60: faster than this universe allows
+    with pytest.raises(FasterThanLightError, match="reaches the speed of light"):
+        readings.relative(scene, a.id, b.id)
+
+
+# --- Tier 0: A0.2 (a lattice), A0.17 (time backward), A0.44 (a register that rounds or keeps) ---
+
+from simulation.scene import Scene as _Scene  # noqa: E402
+
+
+def _line(step="0.001"):
+    scene = _Scene()
+    scene.set_step_size(decimal(step, SECOND))
+    return scene
+
+
+def _body(scene, name, x, v):
+    return scene.add_object(name, x=decimal(x, METRE), v=decimal(v, METRE_PER_SECOND),
+                            a=0.0 * METRE_PER_SECOND_SQUARED)  # fmt: skip
+
+
+def test_our_space_is_continuous_and_a_cell_that_may_be_zero_is_refused():
+    scene = _line()
+    _body(scene, "Slow", "0.0005", "0.5")  # A0.2: ours admits any real place and speed
+    for text in ("0", "-0.001"):
+        if text == "0":
+            scene.bend("A0.2", decimal(text, METRE))  # 0 m is our universe, no bend
+            assert scene.bends() == {}
+        else:
+            with pytest.raises(ValueError, match="A0.2"):
+                scene.bend("A0.2", decimal(text, METRE))
+
+
+def test_on_a_lattice_a_half_cell_a_tick_is_refused_at_the_call_and_whole_cells_run():
+    scene = _line()
+    scene.bend("A0.2", decimal("0.001", METRE))
+    with pytest.raises(ValueError, match="A0.2 bent"):
+        _body(scene, "Half", "0", "0.5")
+    with pytest.raises(ValueError, match="A0.2 bent"):
+        _body(scene, "Off", "0.0005", "1")
+    _body(scene, "Slow", "0", "1")
+    for _ in range(3):
+        scene.step()
+    assert scene.objects()[0].particle.x.lower <= 0.003 <= scene.objects()[0].particle.x.upper
+
+
+def test_a_lattice_step_that_leaves_the_lattice_is_refused_on_the_steps_line():
+    scene = _line()
+    scene.bend("A0.2", decimal("0.001", METRE))
+    _body(scene, "Slow", "0", "1")
+    scene.set_step_size(decimal("0.0015", SECOND))  # 1.5 cells a tick: off the lattice
+    with pytest.raises(ValueError, match="A0.2"):
+        scene.step()
+
+
+def test_our_time_steps_forward_and_a_bent_universe_refuses_a_forward_step():
+    scene = _line()
+    with pytest.raises(ValueError, match="surely positive"):
+        scene.set_step_size(decimal("-0.001", SECOND))  # A0.17: ours
+    scene.bend("A0.17", "backward")
+    assert scene.step_size.value < 0.0  # the step takes the universe's sign, its size kept
+    with pytest.raises(ValueError, match="negative"):
+        scene.set_step_size(decimal("0.001", SECOND))
+    scene.unbend("A0.17")
+    assert scene.step_size.value > 0.0
+
+
+def test_a_backward_euler_run_misses_its_start_by_twice_the_forward_truncation():
+    scene = _line()
+    scene.bend("A0.17", "backward")
+    scene.add_object("Ball", x=decimal("20.36938", METRE), v=decimal("0.35956", METRE_PER_SECOND),
+                     a=-9.82022 * METRE_PER_SECOND_SQUARED)  # fmt: skip
+    scene.stop_at_time(decimal("-2", SECOND))
+    assert scene.run()
+    ball = scene.objects()[0].particle
+    assert ball.v.lower <= 20.0 <= ball.v.upper
+    assert ball.x.value == pytest.approx(9.82022 * 2.0 * 0.001, abs=1e-4)  # a T h = 0.01964 m
+
+
+def test_a_register_chops_ours_rounds_to_the_nearest_or_keeps_the_tenth():
+    from mathematics import register
+
+    tenth = decimal("0.1", SECOND)
+    cut = tenth - register.held(tenth, 23, "chop")
+    assert cut.value == pytest.approx(0.8 * 2.0**-23)
+    ahead = tenth - register.held(tenth, 23, "nearest")
+    assert ahead.value == pytest.approx(-0.2 * 2.0**-23)
+    assert (cut.value / ahead.value) == pytest.approx(-4.0)
+    assert register.held(tenth, 23, "exact") is tenth
+    with pytest.raises(ValueError, match="cuts, rounds"):
+        register.held(tenth, 23, "ceiling")
+
+
+def test_the_scenes_register_follows_the_universes_rule_and_ours_is_the_cut():
+    scene = _line("360")
+    scene.set_clock_register(decimal("0.1", SECOND), 23)
+    assert scene.clock_register()[1].value == 838860 / 2.0**23  # A0.44: ours cuts
+    scene.bend("A0.44", "nearest")
+    assert scene.clock_register()[1].value == 838861 / 2.0**23
+    scene.bend("A0.44", "exact")
+    assert scene.clock_register()[1].value == pytest.approx(0.1)
+    with pytest.raises(ValueError, match="A0.44"):
+        scene.bend("A0.44", "ceiling")
+
+
+def test_our_ranges_hold_the_exact_answer_and_a_world_without_outward_rounding_misses_it():
+    from fractions import Fraction
+
+    def thirteen_steps(rounded_out):
+        scene = _line("0.1")
+        if not rounded_out:
+            scene.bend("A0.8", False)
+        _body(scene, "Body", "0", "1")
+        scene.stop_at_time(decimal("1.3", SECOND))
+        assert scene.run()
+        return scene.objects()[0].particle.x
+
+    exact = Fraction("1.3")
+    ours, bent = thirteen_steps(True), thirteen_steps(False)
+    assert Fraction(ours.lower) <= exact <= Fraction(ours.upper)  # A0.8: ours holds the truth
+    assert Fraction(bent.lower) > exact  # A0.8 bent: the range excludes it
+    assert bent.radius < ours.radius
+
+
+def test_a_bent_world_that_misses_the_truth_refuses_a_correct_motion_and_ours_does_not():
+    scene = _line("0.1")
+    scene.bend("A0.8", False)
+    _body(scene, "Body", "0", "1")
+    with pytest.raises(Exception, match="do not overlap"):
+        for _ in range(40):
+            scene.step()
+    ours = _line("0.1")
+    _body(ours, "Body", "0", "1")
+    for _ in range(40):
+        ours.step()
+    with pytest.raises(ValueError, match="A0.8"):
+        ours.bend("A0.8", "maybe")
+
+
+def test_coupled_axes_shorten_the_range_by_the_closed_forms_amount_and_ours_is_unchanged():
+    from physics.kinematics.rate_law import PER_SECOND
+    from mathematics.vector import Vector2 as V2
+
+    def landing_range(k):
+        scene = _Scene()
+        scene.set_axes(2)
+        scene.set_step_size(decimal("0.001", SECOND))
+        if k != "0":
+            scene.bend("A1.5", decimal(k, PER_SECOND))
+        speed = decimal("14.142135623730951", METRE_PER_SECOND)
+        ball = scene.add_object("Ball", x=V2(0.0 * METRE, 0.0 * METRE), v=V2(speed, speed),
+                                a=V2(0.0 * METRE_PER_SECOND_SQUARED, -9.82022 * METRE_PER_SECOND_SQUARED))  # fmt: skip
+        watch = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
+        scene.stop_when(watch)
+        assert scene.run()
+        return scene.time.value, ball.particle.x.components[0].value
+
+    ours_t, ours_x = landing_range("0")
+    bent_t, bent_x = landing_range("0.1")
+    assert bent_t == ours_t  # the flight is the vertical motion's alone
+    assert ours_x - bent_x == pytest.approx(0.1 * 19.5553 * (ours_t / 2.8802065) ** 2, rel=0.02)
+    scene = _Scene()
+    scene.set_axes(2)
+    with pytest.raises(ValueError, match="A1.5"):
+        scene.bend("A1.5", decimal("0.1", METRE))  # a coupling is a rate, per second

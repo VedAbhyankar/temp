@@ -1,0 +1,13 @@
+language 1
+scene "The Z's width, channel by channel"
+axes 1
+tier 17day
+step 1.0 s
+
+body "Z boson at rest, 91.1876 GeV"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

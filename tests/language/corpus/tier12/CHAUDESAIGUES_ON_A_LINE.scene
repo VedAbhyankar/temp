@@ -1,0 +1,8 @@
+language 1
+scene "Chaudesaigues's grains on one axis"
+axes 1
+tier 12
+step 30.0 s
+# not yet: add_brownian_grains('Gamboge, 0.212 um', axes=..., seed=...)
+stop at 120.0 s
+

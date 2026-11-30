@@ -1,6 +1,6 @@
 ACHILLES_AND_THE_TORTOISE	0	whole	0	
 ADAMS_PLANET	5	whole	0	
-ADDED_ACCELERATION	0	partly	1	
+ADDED_ACCELERATION	0	whole	0	
 AGE_OF_THE_UNIVERSE	18a	whole	0	
 AIR_TABLE	4	whole	0	
 ALPHA_DECAY_GAMOW	14e	outside the Scene	0	placeholder: a body at rest; the preset's physics is in evidence
@@ -17,6 +17,7 @@ ATWOODS_MACHINE	8	partly	2
 AURORA	11a	partly	1	
 A_MILLION_BEADS	9	partly	4	
 A_WORLD_THAT_GRIPS_TWICE	8	partly	4	
+A_WORLD_WHERE_THE_AXES_TALK	1	whole	0	
 BALLS_PULL_AS_THEY_FALL	5	whole	0	
 BALL_ACROSS_A_MERRY_GO_ROUND	6	partly	1	
 BALL_BOUNCES_BACK	7	whole	0	
@@ -63,7 +64,7 @@ CARNOT_SLOW_AND_FAST	12	partly	3
 CART_AND_CAR	2	whole	0	
 CAR_FROM_REST	0	whole	0	
 CAR_POWER	3	whole	0	
-CAR_THROUGH_A_BEND	1	partly	1	
+CAR_THROUGH_A_BEND	1	whole	0	
 CASIMIR_LATTICE	17a	partly	1	
 CATCH_ON_A_TRAIN	1	whole	0	
 CAVENDISHS_SHELL	11a	partly	1	
@@ -83,6 +84,8 @@ CHAUDESAIGUES_ON_A_LINE	12	partly	1
 CHERENKOV_CONE	11d	partly	3	
 CLIFF_LAUNCH	1	whole	0	
 CLIMB_IN_A_CROSSWIND	1	whole	0	
+CLOCK_THAT_ROUNDS	0	whole	0	
+CLOCK_WITHOUT_A_LEAST_COUNT	0	whole	0	
 COLLISION_IN_SPACE	4	whole	0	
 COLOURLESS_RAINBOW	11d	partly	6	
 COMPLEMENTARY_ANGLES	1	whole	0	
@@ -108,10 +111,11 @@ CROSSROADS	4	whole	0
 CROSSWIND_KICK	2	whole	0	
 CROWDED_WALLS	12	partly	4	
 CRUISING	0	whole	0	
+CRUISING_ON_A_LATTICE	0	whole	0	
 CRUMPLE_ZONE	9	partly	2	
 CUE_BALL_SLIDES_THEN_ROLLS	8	writer fails	0	ValueError: the writer has no shape Ball yet
 CUT_SHOT	4	whole	0	
-CYCLOID_CUSP	1	partly	1	
+CYCLOID_CUSP	1	whole	0	
 CYCLOTRON_ORBIT	11a	partly	1	
 CYLINDER_BLOCKAGE_EIGHTH	13a	partly	1	
 CYLINDER_DRAG	13a	partly	1	
@@ -199,6 +203,7 @@ GALILEOS_CHORDS	1	whole	0
 GALILEOS_FOLIO_107V	0	whole	0	
 GALILEOS_FOLIO_116V	8	writer fails	0	ValueError: the writer has no shape Ball yet
 GALILEOS_FOLIO_116V_FLIGHTS	1	whole	0	
+GALILEOS_INCLINED_PLANE	0	whole	0	
 GALILEOS_MOONS_1610	5	whole	0	
 GALILEOS_UNIVERSE	13b	whole	0	
 GALILEO_AT_EIGHTY_DEGREES	9	partly	2	
@@ -216,8 +221,7 @@ GRAINS_NO_MOLECULE_KICKS	12	partly	1
 GRAVITATIONAL_SLINGSHOT	5	whole	0	
 GRAVITY_AT_LIGHT_SPEED	11c	whole	0	
 GRAVITY_LOSS	4	partly	5	
-GROWING_G	5	writer fails	0	LanguageError: <program>:4:16: a statement ends at its line; '1' follows.
-  Remove the rest of the line, or put it on its own line.
+GROWING_G	5	whole	0	
 GROWTH_BASE	18d	whole	0	
 GW150914_CHIRP	15d	whole	0	
 GW150914_TRACK	15d	whole	0	
@@ -239,7 +243,7 @@ HOVER	2	partly	1
 HUBBLE_TENSION	18a	whole	0	
 HULSE_TAYLOR_DECAY	15d	whole	0	
 HUYGENS_AND_WREN	4	whole	0	
-HUYGENS_CENTRIFUGA	1	partly	1	
+HUYGENS_CENTRIFUGA	1	whole	0	
 HYDROGEN_FINE_STRUCTURE	16b	outside the Scene	0	placeholder: a body at rest; the preset's physics is in evidence
 HYDROGEN_LEVELS_BY_L	14b	outside the Scene	0	placeholder: a body at rest; the preset's physics is in its build
 HYDROGEN_LEVELS_IN_N	14b	outside the Scene	0	placeholder: a body at rest; the preset's physics is in its build
@@ -283,7 +287,7 @@ LAUNCH_45	1	whole	0
 LAUNCH_ENERGY	3	whole	0	
 LAUNCH_SITE_SPEED	5	partly	2	
 LEDGE_THROW	0	whole	0	
-LEFT_HANDED_WORLD	1	partly	1	
+LEFT_HANDED_WORLD	1	whole	0	
 LEIBNIZ_LIVING_FORCE	3	whole	0	
 LENZ_REVERSED	11b	partly	3	
 LEONARDOS_QUARTER	8	partly	8	
@@ -323,22 +327,22 @@ MILLER_KUSCH_BEAM	12	partly	3
 MILLIKANS_DROP	11a	partly	1	
 MILLIKANS_DROP_FALLING_AND_RISING	11a	partly	9	
 MIRAGE_ON_A_HOT_ROAD	11d	partly	6	
-MIRROR_HELIX	1	partly	2	
+MIRROR_HELIX	1	whole	0	
 MODEL_ROCKET	2	whole	0	
 MOLECULES_NEVER_MEET	12	partly	2	
 MOMENTUM_FROM_NOWHERE	4	whole	0	
 MONKEY_AND_HUNTER	1	whole	0	
 MONOPOLE_CONE	11a	partly	1	
 MOON_AROUND_THE_SUN	5	whole	0	
-MOON_CENTRIPETAL	1	partly	1	
-MOON_CENTRIPETAL_AS_NEWTON	1	partly	1	
+MOON_CENTRIPETAL	1	whole	0	
+MOON_CENTRIPETAL_AS_NEWTON	1	whole	0	
 MOON_LIBRATION	6	partly	1	
 MOTOR_SPINS_A_WHEEL	6	partly	1	
 MOUNT_WASHINGTON_MUONS	13b	partly	1	
 MR_TOMPKINS_TOWN	13b	partly	1	
 MUNCHHAUSEN	4	partly	2	
 MUONIC_HYDROGEN	14b	outside the Scene	0	placeholder: a body at rest; the preset's physics is in its build
-MUONS_AT_GAMMA_29	13b	writer fails	0	KeyError: 4427134528
+MUONS_AT_GAMMA_29	13b	writer fails	0	KeyError: 4377205312
 MUON_ZITTERBEWEGUNG	16a	outside the Scene	0	placeholder: a body at rest; the preset's physics is in its build
 NEGATIVE_INDEX_UNIVERSE	11d	partly	11	
 NEGATIVE_MASS_COLLISION	4	whole	0	
@@ -355,7 +359,7 @@ NEWTONS_MOON_TEST	5	whole	0
 NEWTONS_MOUNTAIN	5	partly	1	
 NEWTONS_PENDULUMS	7	partly	3	
 NEWTONS_PENDULUM_COLLISIONS	4	partly	3	
-NEWTONS_POLYGON	1	partly	4	
+NEWTONS_POLYGON	1	whole	0	
 NEWTONS_PRISM	11d	partly	3	
 NEWTONS_RINGS	11d	partly	2	
 NEWTONS_SUN_TO_MOON	5	whole	0	
@@ -385,7 +389,7 @@ PARKING_ORBIT_NODE_DRIFT	5	partly	2
 PASSING_SHIPS	1	whole	0	
 PASSING_THROUGH	4	does not compile	0	LanguageError: PASSING_THROUGH:6:1: collisions None is not built.
   Write collisions elastic, or collisions contact.
-PATRIOT_CLOCK	0	partly	2	
+PATRIOT_CLOCK	0	whole	0	
 PENDULUM_FROM_LEVEL	8	partly	2	
 PERRINS_RINGS	12	partly	1	
 PHASE_PATCH_EULER	5	partly	2	
@@ -404,7 +408,7 @@ POWER_STATIONS	12	partly	1
 PP_CHAIN_GAMOW_PEAK	14e	outside the Scene	0	placeholder: a body at rest; the preset's physics is in its build
 PP_NEUTRINO_FLUX	14e	outside the Scene	0	placeholder: a body at rest; the preset's physics is in evidence
 PRECESSION_OF_THE_EQUINOXES	6	partly	1	
-PROJECTILE_DECOMPOSED	1	partly	1	
+PROJECTILE_DECOMPOSED	1	whole	0	
 PROJECTILE_IN_COMPONENTS	1	whole	0	
 PROTON_MASS_ELECTRON	14a	outside the Scene	0	placeholder: a body at rest; the preset's physics is in its build
 PTOLEMY_AGAINST_SNELL	11d	partly	10	
@@ -420,6 +424,7 @@ RADIO_ANTENNA_RADIATES	11c	partly	3
 RADON_INGROWTH	14e	outside the Scene	0	placeholder: a body at rest; the preset's physics is in its build
 RAINBOW_FROM_A_DROP	11d	partly	5	
 RAIN_AND_CAR	1	whole	0	
+RANGES_THAT_MISS	0	whole	0	
 REACTION_WHEEL	6	partly	2	
 REAR_END	4	whole	0	
 RECOMBINATION_BREAKDOWN	18c	whole	0	
@@ -427,11 +432,11 @@ RECOMBINATION_SAHA	18c	whole	0
 RESONANCE	9	partly	4	
 RETARDED_NEWS	11c	partly	3	
 REVERSED_GAS	12	partly	12	
-RIGHT_HAND_WHEEL	1	partly	1	
+RIGHT_HAND_WHEEL	1	whole	0	
 RIGID_AGAINST_DEFORMABLE	9	partly	15	
 RIVER_CROSSING	1	whole	0	
 ROBINS_PENDULUM	4	whole	0	
-ROCKET	0	partly	2	
+ROCKET	0	whole	0	
 ROCKET_WORK	3	whole	0	
 ROD_FROM_LUMPS	6	writer fails	0	ValueError: the writer has no shape LumpedRod yet
 ROD_STRUCK_OFF_CENTRE	7	whole	0	
@@ -449,7 +454,7 @@ SCHIEHALLION	5	partly	1
 SEMI_PARABOLA	1	whole	0	
 SHAPIRO_DELAY_CASSINI	15c	whole	0	
 SHEETS_IN_ONE_DIMENSION	11c	partly	3	
-SIDEWAYS_BURN	1	partly	1	
+SIDEWAYS_BURN	1	whole	0	
 SIDEWAYS_WORK	3	whole	0	
 SIRIUS_B_DEGENERATE	14d	outside the Scene	0	placeholder: a body at rest; the preset's physics is in its build
 SKATERS_PUSH_APART	2	partly	2	
@@ -469,7 +474,8 @@ SOUND_FASTER_THAN_LIGHT	9	writer fails	0	LanguageError: <program>:3:16: a statem
   Remove the rest of the line, or put it on its own line.
 SOUND_IN_A_NARROW_TUBE	12	partly	32	
 SOUND_WITHOUT_MEETINGS	12	partly	16	
-SPEED_PROPORTIONAL_TO_DISTANCE	0	partly	2	
+SPEEDS_THAT_DO_NOT_ADD	1	whole	0	
+SPEED_PROPORTIONAL_TO_DISTANCE	0	whole	0	
 SPINNING_BATON	6	whole	0	
 SPINNING_WHEEL	6	whole	0	
 SPRINGY_NEWTONS_CRADLE	9	partly	5	
@@ -485,7 +491,7 @@ STEEL_CRADLE	9	partly	8
 STEEL_ROD_PUSHED	9	writer fails	0	KeyError: 'obj1'
 STERN_GERLACH_SILVER	14c	partly	1	
 STIRLING_ENGINE	12	partly	1	
-STONE_FROM_THE_MAST	1	partly	1	
+STONE_FROM_THE_MAST	1	whole	0	
 STOP_SHOT	4	whole	0	
 SUNS_MOVE_FELT_AT_ONCE	13b	whole	0	
 SUNS_MOVE_REACHES_THE_EARTH	13b	partly	1	
@@ -497,7 +503,7 @@ SUPERNOVAE_ACCELERATE	18a	whole	0
 SYMPLECTIC_FALL	5	partly	1	
 SZILARD_ENGINE	12	partly	1	
 SZILARD_IN_A_HURRY	12	partly	2	
-S_BEND	1	partly	1	
+S_BEND	1	whole	0	
 TACKLE	4	whole	0	
 TACOMA_TWIST	9	partly	9	
 TAXICAB_ORBIT_BY_FORCE	5	partly	2	
@@ -528,16 +534,17 @@ TIDAL_FIELD_ROUND_THE_EARTH	5	partly	2
 TIDES_IN_AN_INVERSE_CUBE_UNIVERSE	5	whole	0	
 TIDES_WITH_THE_MOON_AT_HALF_THE_DISTANCE	5	whole	0	
 TIMES_SQUARED	0	whole	0	
+TIME_RUN_BACKWARDS	0	whole	0	
 TOUTATIS_TUMBLES	6	partly	1	
-TRIP	0	partly	2	
+TRIP	0	whole	0	
 TROJAN_ASTEROID	5	whole	0	
 TSIOLKOVSKY_1903	4	partly	8	
 TUG_OF_WAR	2	whole	0	
 TUNNELLING_THROUGH_A_BARRIER	14a	partly	2	
-TWIN_PARADOX	13b	partly	2	
+TWIN_PARADOX	13b	partly	1	
 TWO_EINSTEIN_SOLIDS	12	partly	1	
 TWO_STAGES	4	partly	5	
-UNIFORM_CIRCLE	1	partly	1	
+UNIFORM_CIRCLE	1	whole	0	
 UNIFORM_FIELD_FROM_NEWTON	5	partly	4	
 UNSEEN_PLANET_FOUND	5	whole	0	
 URANIUM_238_EARLY_CHAIN	14e	outside the Scene	0	placeholder: a body at rest; the preset's physics is in its build
@@ -547,7 +554,7 @@ VORTEX_WITHOUT_THE_PROJECTION	13a	partly	1
 WAVEGUIDE_CUTOFF	11d	partly	2	
 WAVE_PACKET_SPREADS	14a	partly	2	
 WEIGHED_WITHOUT_WEIGHT	2	partly	8	
-WHEEL_SPUN_UP	1	partly	1	
+WHEEL_SPUN_UP	1	whole	0	
 WHERE_THE_MASS_IS	6	writer fails	0	ValueError: the writer has no shape Dumbbell yet
 WIGNER_SWEEP	16c	outside the Scene	0	placeholder: a body at rest; the preset's physics is in its build
 WIND_ON_LIGHT_AND_HEAVY	2	whole	0	
@@ -561,6 +568,7 @@ YOUNGS_DOUBLE_SLIT	11d	partly	2
 ZEEMAN_BASE_CASE	14b	outside the Scene	0	placeholder: a body at rest; the preset's physics is in evidence
 ZEEMAN_FIELD_SWEEP	14b	outside the Scene	0	placeholder: a body at rest; the preset's physics is in its build
 ZEEMAN_HALPHA_TRIPLET	14b	outside the Scene	0	placeholder: a body at rest; the preset's physics is in its build
+ZENO_ON_A_LATTICE	0	whole	0	
 ZERO_OF_POTENTIAL	3	partly	1	
 ZITTERBEWEGUNG	16a	outside the Scene	0	placeholder: a body at rest; the preset's physics is in its build
 Z_WIDTH_BUDGET	17d	outside the Scene	0	placeholder: a body at rest; the preset's physics is in evidence

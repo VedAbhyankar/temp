@@ -1,0 +1,22 @@
+language 1
+scene "Foucault's pendulum on the turning Earth"
+axes 2
+tier 6
+step 0.001 s
+
+body Floor
+  mass 1000.0 kg
+  shape disc 1.0 m
+  omega -3.30156651979907e-05 rad/s +- 4.0657581468206416e-20 rad/s
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+body Bob
+  mass 7.0 kg
+  x (0.1, 0.0) m
+  v (0.0, 0.0) m/s
+
+# not yet: add_spring("String's pull", 'obj2', anchor=..., rest_length=...)
+# not yet: set_frame('obj1', turning=...)
+stop at 0.5 s
+

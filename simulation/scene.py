@@ -64,6 +64,9 @@ import math
 from array import array
 
 from physics.kinematics.line_particle import Particle1D
+from mathematics.quantity import outward_rounding
+from physics.kinematics.rate_law import RateParticle1D
+from physics.kinematics.vector_rate_law import RateParticle
 from physics.kinematics import line_closed_form as closed_form
 from mathematics.enforcement import decide, enforce
 from mathematics.quantity import (
@@ -195,7 +198,7 @@ class Phase:
 
     __slots__ = (
         "t0", "x0", "v0", "a", "cause", "forces", "weight", "pulled_at", "planet", "model",
-        "scale",
+        "scale", "coupling",
     )  # fmt: skip
 
     def __init__(
@@ -204,13 +207,15 @@ class Phase:
         self.t0, self.x0, self.v0, self.a = t0, x0, v0, a
         self.cause, self.forces, self.weight = cause, forces, weight
         self.pulled_at, self.planet, self.model = pulled_at, planet, None
+        self.coupling = None  # A1.5 bent: the rate k by which the first axis follows the second's velocity
         self.scale = 1.0  # A8.19: a sliding body's closed form varies by (1 + mu_k) the pull's
 
     def _calculator(self):
         return vector_calculator if isinstance(self.x0, Vector) else closed_form
 
     def position(self, t):
-        x = self._calculator().position_at(self.x0, self.v0, self.a, t - self.t0)
+        x = self.state(t)[0] if self.coupling is not None else self._calculator().position_at(
+            self.x0, self.v0, self.a, t - self.t0)
         return x if self.model is None else x.widened_by(self.model[0])
 
     def velocity(self, t):
@@ -221,8 +226,12 @@ class Phase:
         """(x, v) at moment t, the time since t0 worked out once, each widened by
         the stretch's model error so far, if it has one (A5.28)."""
         elapsed, calculator = t - self.t0, self._calculator()
-        x = calculator.position_at(self.x0, self.v0, self.a, elapsed)
-        v = calculator.velocity_at(self.v0, self.a, elapsed)
+        if self.coupling is not None:  # A1.5 bent: the calculator of the plane where the axes talk
+            x = calculator.coupled_position_at(self.x0, self.v0, self.a, self.coupling, elapsed)
+            v = calculator.coupled_velocity_at(self.v0, self.a, self.coupling, elapsed)
+        else:
+            x = calculator.position_at(self.x0, self.v0, self.a, elapsed)
+            v = calculator.velocity_at(self.v0, self.a, elapsed)
         if self.model is not None:
             x, v = x.widened_by(self.model[0]), v.widened_by(self.model[1])
         return (
@@ -705,6 +714,10 @@ def _turns_toward(watch, came_from):
     of a crossing watch; an extremum is the crossing in its own direction (B6)."""
     return watch.kind not in EXTREMUM_KINDS or came_from == EXTREMUM_KINDS[watch.kind][1]
 
+def _embedded(quantity, axes):
+    """A1.14, re-opened: the quantity along x as a vector of `axes` axes, zero on the others."""
+    zero = Quantity(0.0, quantity.dimension)
+    return Vector(quantity, *[zero] * (axes - 1))
 
 def _with_axes(vector, axes):
     """A1.14: a vector of a plane given a z of exactly zero, or a vector of space
@@ -819,10 +832,18 @@ class Scene(
         self._replan_rockets()  # A4.15: a first parcel is a flow times the step
         logger.info("set_step_size: %s", self._step_size)
 
-    @staticmethod
-    def _checked_step_size(dt):
+    def _runs_backward(self):
+        """Whether this scene's universe bends A0.17 to time that steps backward."""
+        universe = getattr(self, "_universe", None)  # not yet made while __init__ checks its step
+        return universe is not None and universe.value("A0.17") == "backward"
+
+    def _checked_step_size(self, dt):
         require(dt, SECOND, "a step size")
-        if dt.lower <= 0.0:  # A0.35, as the engine's A0.17
+        if self._runs_backward():  # A0.35, as the engine's A0.17 bent: surely negative
+            if dt.upper >= 0.0:
+                raise ValueError(f"a step size must be a surely negative time where time runs "
+                                 f"backward (A0.17 bent), not {dt!r}")
+        elif dt.lower <= 0.0:  # A0.35, as the engine's A0.17
             raise ValueError(f"a step size must be a surely positive time, not {dt!r}")
         return dt
 
@@ -897,8 +918,10 @@ class Scene(
         vector must have a z of exactly zero (every body in the plane z = 0, moving,
         pushed and accelerated in it, the field lying in it) and no watch may ask
         along z, or the change is refused, naming what lies out of the plane. A
-        line's bodies are Tier 0's and keep their one axis; a rigid body turns in a
-        plane (A6.9) and keeps its two."""
+        line's bodies move along x of a plane or of space, zero on the other axes (re-opened,
+        Stop 1), and a plane's or space's bodies lying on x, with no mass, are a line's again; a
+        body on a rate law (A0.47) stays a line's; a rigid body turns in a plane (A6.9) and
+        keeps its two."""
         axes = self._checked_axes(axes)
         if max(axes, self._axes) > 3 and axes != self._axes and (self._objects or self._fields):
             raise ValueError("a space of four axes is chosen while the scene holds no body and "
@@ -926,13 +949,10 @@ class Scene(
     def _change_dimension(self, axes):
         """A1.14: the plane made space, or space a plane, with every body kept where
         it is; the scene then starts again from its start, in its new number of axes."""
-        if self._axes == 1:
-            raise ValueError("a scene with bodies on a line keeps its one axis: remove them first")
-        if axes == 1:
-            raise ValueError(
-                "a line holds Tier 0's bodies alone: a scene with bodies in a plane or in space "
-                "keeps two or three axes"
-            )
+        if axes == 1:  # A1.14, re-opened (Stop 1): a plane's or space's bodies lying on x are a line
+            for obj in self._objects.values():
+                if obj.mass is not None or obj.shape is not None or obj.static:
+                    raise ValueError(f"{obj.name} has a mass or a shape: a line holds Tier 0's bodies alone")
         if not self._at_start():
             raise ValueError("the number of axes is chosen before a run: reset first")
         for obj in self._objects.values():
@@ -941,7 +961,18 @@ class Scene(
             if obj.static:  # A7.12
                 raise ValueError(f"{obj.name} is a static body, which lies in a plane (A7.12)")
         held = self._held_vectors()
-        if axes == 2:
+        if axes == 1:  # every y and z must be exactly zero: the motion lies along x, and is a line's
+            for what, vector in held:
+                if any(c.value != 0.0 or c.radius != 0.0 for c in vector.components[1:]):
+                    raise ValueError(f"{what} has a part off the x axis: a line holds motion along x alone")
+            if any(w.axis not in (None, 0) for w in self._watches):
+                raise ValueError("a watch asks along y or z, which a line has not")
+            for watch in self._watches:
+                watch.axis = None
+        elif self._axes == 1:  # A1.14, re-opened: a quantity along x becomes a vector with zeros elsewhere
+            for watch in self._watches:
+                watch.axis = 0
+        if axes == 2 and self._axes != 1:
             for what, vector in held:
                 z = vector.components[2]
                 if z.value != 0.0 or z.radius != 0.0:
@@ -951,15 +982,23 @@ class Scene(
             for watch in self._watches:
                 if watch.axis == 2:
                     raise ValueError(f"{watch} asks along z, which a plane has not")
-        made = {id(vector): _with_axes(vector, axes) for _, vector in held}
+        if self._axes == 1:  # a quantity along x: a vector of x and exact zeros (A1.14, re-opened)
+            made = {id(q): _embedded(q, axes) for _, q in held}
+        elif axes == 1:
+            made = {id(vector): vector.components[0] for _, vector in held}
+        else:
+            made = {id(vector): _with_axes(vector, axes) for _, vector in held}
         for obj in self._objects.values():
             obj.start = tuple(None if v is None else made[id(v)] for v in obj.start)
             if obj.given_a is not None:
                 obj.given_a = made[id(obj.given_a)]
             obj.start_forces = {k: made[id(f)] for k, f in obj.start_forces.items()}
             obj.forces = {k: made[id(f)] for k, f in obj.forces.items()}
-            if obj.mass is None:  # every particle made anew before any is read again
-                obj.particle = Particle(*obj.start)
+            if self.on_rate_law(obj):  # A0.47: v = k x on each axis, the line's step along x
+                made_rate = RateParticle1D if axes == 1 else RateParticle
+                obj.particle = made_rate(obj.start[0], obj.particle.rate)
+            elif obj.mass is None:  # every particle made anew before any is read again
+                obj.particle = Particle1D(*obj.start) if axes == 1 else Particle(*obj.start)
             else:
                 obj.particle = MassiveParticle(
                     x=obj.start[0], v=obj.start[1], mass=obj.mass, signs=self.rule("A2.2")
@@ -1022,6 +1061,7 @@ class Scene(
         """A new body at position x, moving at v, with acceleration a. Its start
         is these values: at t = 0, whenever it was added."""
         if self._axes == 1:  # A1.14: a line's bodies are Tier 0's, a plane's or a solid's Tier 1's
+            bends.lattice_admits(self, name, x, v)  # A0.2: on a lattice a place and a velocity are whole cells
             particle = Particle1D(x=x, v=v, a=a)
         else:
             particle = Particle(x=x, v=v, a=a)
@@ -1032,6 +1072,8 @@ class Scene(
             color = DEFAULT_COLOR_PALETTE[self._next_color % len(DEFAULT_COLOR_PALETTE)]
             self._next_color += 1
         phases = [Phase(self._time, particle.x, particle.v, particle.a)]  # given, no forces
+        if self.rule("A1.5").value != 0.0 and self._axes == 2:  # A1.5 bent: the axes talk
+            phases[0].coupling = self.rule("A1.5")
         obj = SceneObject(object_id, name, color, particle, (x, v, a), phases)
         if self._relativity.on:  # A13.27: its given acceleration is its proper acceleration
             self._relativity.adopt(obj, self)
@@ -4194,7 +4236,10 @@ class Scene(
         if self.on_rate_law(obj):  # A0.47: the calculator follows x0 e^(k t)
             return RatePhase(self._time, x0, obj.particle.rate, cause)
         if obj.mass is None:
-            return Phase(self._time, x0, v0, obj.particle.a, cause)
+            phase = Phase(self._time, x0, v0, obj.particle.a, cause)
+            if self.rule("A1.5").value != 0.0 and self._axes == 2:  # A1.5 bent: the axes talk
+                phase.coupling = self.rule("A1.5")
+            return phase
         g = self._g_on(obj)
         weight = None if g is None else dynamics.weight(obj.mass, g, self.rule("A2.2"))  # A2.2
         a = dynamics.acceleration(
@@ -4462,6 +4507,12 @@ class Scene(
         for object_id in watch.object_ids:
             self._objects[object_id]  # bodies that are there
         self._refuse_rate_body(watch.object_ids, "watch: its calculator has no roots")  # A0.47
+        if self.rule("A1.5").value != 0.0 and watch.axis != 1:  # A1.5 bent: only the second axis stays ours
+            raise ValueError("where the axes talk, the calculator's moments are worked out on the second "
+                             "axis alone: watch y (A1.5 bent)")
+        if self._runs_backward():  # A0.17 bent: the bracket of an event is read forward in time
+            raise ValueError("a watch brackets an event from the time before it to the time after: "
+                             "where time runs backward the windows are not built (A0.17 bent)")
         self._watches.append(watch)
         self._occurrences[watch], self._calculator_moments[watch] = [], []
         self._trackers[watch] = _Tracker(self._difference(watch), self._time)
@@ -4645,7 +4696,10 @@ class Scene(
         if limit is not None:
             require(limit, SECOND, "a time limit")
         stop = self._stop
-        if stop is not None and not isinstance(stop, Watch) and stop.lower <= self._time.upper:
+        backward = self._runs_backward()  # A0.17 bent: the clock counts down, and a stop lies below now
+        if stop is not None and not isinstance(stop, Watch) and (
+            stop.upper >= self._time.lower if backward else stop.lower <= self._time.upper
+        ):
             logger.warning("run: the stop %s is not after now, %s: no step reaches it (A0.33)",
                            stop, self._time)  # fmt: skip
             return False  # A0.33: a stop at or before now is never reached, so no step is taken
@@ -4653,7 +4707,9 @@ class Scene(
             self.step()
             if self._stopped:
                 return True
-            if limit is not None and self._time.upper >= limit.lower:
+            if limit is not None and (
+                self._time.lower <= limit.upper if backward else self._time.upper >= limit.lower
+            ):
                 logger.info("run: reached the limit %s before the stop %s", limit, self._stop)
                 return False
         logger.warning("run: %d steps without reaching the stop %s", RUN_STEP_LIMIT, self._stop)
@@ -4713,6 +4769,12 @@ class Scene(
         logger.info("reset")
 
     def step(self):
+        """One step, in the arithmetic of the scene's universe: every range's ends rounded outward, as in
+        ours, or left as the arithmetic puts them where A0.8 is bent (`_step_once`)."""
+        with outward_rounding(self.rule("A0.8")):  # A0.8: ours rounds every end outward
+            return self._step_once()
+
+    def _step_once(self):
         """Every body takes one step of the same size at once, on the one clock
         (A0.22), each on its own particle, reading no other body (A0.23); nothing
         stops a body at a place or at another body (A0.31). Returns the events
@@ -4787,7 +4849,23 @@ class Scene(
                         obj.particle.apply_force(force)
                     if obj.radius is not None:  # A4.4: kept to re-step a contact (item 108)
                         self._step_starts[obj.id] = (obj.particle.x, obj.particle.v)
-                obj.particle.step(self._step_size)
+                if self._runs_backward():  # A0.17 bent: the Euler step of a line's body runs backward
+                    if not isinstance(obj.particle, Particle1D):
+                        raise ValueError(f"{obj.name} moves by a step that runs forward only: time runs "
+                                         "backward for the bodies of one axis and no mass (A0.17 bent)")
+                    obj.particle.step(self._step_size, backward=True)
+                elif self.rule("A0.2").value != 0.0:  # A0.2 bent: a lattice of cells
+                    if not isinstance(obj.particle, Particle1D):
+                        raise ValueError(f"{obj.name} moves by a step that knows no cells: a lattice holds "
+                                         "the bodies of one axis and no mass (A0.2 bent)")
+                    obj.particle.step(self._step_size, cell=self.rule("A0.2"))
+                elif self.rule("A1.5").value != 0.0:  # A1.5 bent: the axes talk
+                    if isinstance(obj.particle, Particle1D) or obj.mass is not None:
+                        raise ValueError(f"{obj.name} moves by a step that knows no coupling: the axes talk "
+                                         "for the bodies of two axes and no mass (A1.5 bent)")
+                    obj.particle.step(self._step_size, coupling=self.rule("A1.5"))
+                else:
+                    obj.particle.step(self._step_size)
                 self._gravity_clock_end(obj, clock_start)  # A15a.5
             self._steps += 1
             self._steps_in_epoch += 1
@@ -4912,6 +4990,8 @@ class Scene(
             return False
         if isinstance(self._stop, Watch):
             return any(o.watch is self._stop for o in noticed)
+        if self._runs_backward():  # A0.17 bent: time falls to the stop
+            return self._time.lower <= self._stop.upper < before.lower
         return self._time.upper >= self._stop.lower > before.upper
 
     def _validate(self):
@@ -4951,7 +5031,8 @@ class Scene(
             if tracker.roots is None or self._relativity.on:  # A13.7: found step by step
                 tracker.roots = self._calculator_roots(watch, before)
             for root in tracker.roots:
-                if before.value < root.value <= self._time.value:
+                if (self._time.value <= root.value < before.value) if self._runs_backward() \
+                        else (before.value < root.value <= self._time.value):
                     states = self._calculator_states(watch, root)
                     vertex = root
                     try:

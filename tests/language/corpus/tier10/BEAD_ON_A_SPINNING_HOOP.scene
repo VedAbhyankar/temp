@@ -1,0 +1,11 @@
+language 1
+scene "A bead climbs a spinning hoop"
+axes 1
+tier 10
+step 0.01 s
+# not yet: add_lagrangian_system('Slow hoop', 'bead on a hoop')
+# not yet: set_system_integrator('Slow hoop', 'implicit-midpoint')
+# not yet: add_lagrangian_system('Fast hoop', 'bead on a hoop')
+# not yet: set_system_integrator('Fast hoop', 'implicit-midpoint')
+stop at 5.0 s
+

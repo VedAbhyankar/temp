@@ -1,0 +1,14 @@
+language 1
+scene "Mercury's perihelion: 43 arcseconds a century after the planets"
+axes 2
+tier 15b
+body Sun
+  gm 132712440040999993344 m^3/s^2 +- 30000005120 m^3/s^2
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+body Mercury
+  gm 22031868551000.0 m^3/s^2
+  x (46001008886.07734, 0.0) m
+  v (0.0, 58976.66762596095) m/s
+

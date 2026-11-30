@@ -1,0 +1,17 @@
+language 1
+scene "Ptolemy's table of refraction"
+axes 1
+tier 11day
+step 1e-11 s
+stop at 5e-10 s
+
+# not yet: add_optical_table("Ptolemy's basin", size=...)
+# not yet: add_slab("Ptolemy's basin", 'Water', 'water')
+# not yet: add_ray("Ptolemy's basin", 'Incidence 10 degrees')
+# not yet: add_ray("Ptolemy's basin", 'Incidence 20 degrees')
+# not yet: add_ray("Ptolemy's basin", 'Incidence 30 degrees')
+# not yet: add_ray("Ptolemy's basin", 'Incidence 40 degrees')
+# not yet: add_ray("Ptolemy's basin", 'Incidence 50 degrees')
+# not yet: add_ray("Ptolemy's basin", 'Incidence 60 degrees')
+# not yet: add_ray("Ptolemy's basin", 'Incidence 70 degrees')
+# not yet: add_ray("Ptolemy's basin", 'Incidence 80 degrees')

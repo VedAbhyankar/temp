@@ -1,0 +1,8 @@
+language 1
+scene "Ehrenfest's urns empty one into the other"
+axes 1
+tier 12
+step 1.0 s
+# not yet: add_urns('100 balls', seed=...)
+stop at 4000.0 s
+

@@ -33,6 +33,7 @@ from mathematics.quantity import (
 from mathematics.quantity import agrees as quantities_agree
 from mathematics.quantity import rounded_up  # noqa: F401  (the sandbox writes ranges rounded up)
 from physics.kinematics import vector_closed_form as vector_calculator
+from physics.relativity.special import lorentz
 from physics.kinematics.telemetry import TELEMETRY
 from mathematics.vector import Vector
 from mathematics.vector import agrees as vectors_agree
@@ -690,7 +691,11 @@ def relative(scene, of, seen_from):
     if scene.axes == 1:
         raise ValueError("relative motion is Tier 1's: it needs a scene of two or three axes")
     first, second = reading_of(scene, of), reading_of(scene, seen_from)
-    velocity = vector_calculator.relative_velocity(first.v, second.v)
+    limit = scene.rule("A1.13")  # A1.13: ours is Galileo's subtraction; a bent limit composes by Lorentz
+    if limit.value == 0.0:
+        velocity = vector_calculator.relative_velocity(first.v, second.v)
+    else:
+        velocity = lorentz.relative_velocity(first.v, second.v, limit)  # A13.4 refuses a speed at or above it
     position = vector_calculator.relative_position(first.x, second.x)
     return {
         "of": of,

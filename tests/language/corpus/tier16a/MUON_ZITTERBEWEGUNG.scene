@@ -1,0 +1,13 @@
+language 1
+scene "A Dirac particle of the muon's mass trembles 207 times faster and 207 times less"
+axes 1
+tier 16a
+step 1.0 s
+
+body "Dirac particle of the muon's mass"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

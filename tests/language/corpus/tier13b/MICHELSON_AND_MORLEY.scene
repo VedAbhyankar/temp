@@ -1,0 +1,11 @@
+language 1
+scene "Michelson and Morley's interferometer"
+axes 2
+tier 13b
+step 1e-09 s
+relativity on
+# not yet: add_light_clock('Arm across')
+# not yet: add_light_clock('Arm along, contracted')
+# not yet: add_light_clock('Arm along, rigid')
+stop at 2.5e-07 s
+

@@ -1,0 +1,44 @@
+language 1
+scene "Biot and Savart's 1/d"
+axes 3
+tier 11a
+step 0.01 s
+# not yet: add_wire('Long wire, 10 A')
+
+body "Probe at 0.01 m"
+  mass 0.001 kg
+  x (0.01, 0.0, 0.0) m
+  v (0.0, 0.0, 0.0) m/s
+
+body "Probe at 0.02 m"
+  mass 0.001 kg
+  x (0.02, 0.0, 0.0) m
+  v (0.0, 0.0, 0.0) m/s
+
+body "Probe at 0.04 m"
+  mass 0.001 kg
+  x (0.04, 0.0, 0.0) m
+  v (0.0, 0.0, 0.0) m/s
+
+body "Probe at 0.08 m"
+  mass 0.001 kg
+  x (0.08, 0.0, 0.0) m
+  v (0.0, 0.0, 0.0) m/s
+
+body "Probe at 0.16 m"
+  mass 0.001 kg
+  x (0.16, 0.0, 0.0) m
+  v (0.0, 0.0, 0.0) m/s
+
+body "Probe at 0.32 m"
+  mass 0.001 kg
+  x (0.32, 0.0, 0.0) m
+  v (0.0, 0.0, 0.0) m/s
+
+body "Probe at 0.64 m"
+  mass 0.001 kg
+  x (0.64, 0.0, 0.0) m
+  v (0.0, 0.0, 0.0) m/s
+
+stop at 0.1 s
+

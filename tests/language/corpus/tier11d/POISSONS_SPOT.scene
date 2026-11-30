@@ -1,0 +1,9 @@
+language 1
+scene "Poisson's refutation: the bright spot in a shadow"
+axes 1
+tier 11day
+step 0.001 s
+stop at 0.002 s
+
+# not yet: add_wave_bench("Arago's disc")
+# not yet: add_disc("Arago's disc", 'Disc of 2 mm')

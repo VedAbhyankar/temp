@@ -1,0 +1,21 @@
+language 1
+scene "Glancing pucks of unequal mass"
+axes 2
+tier 4
+step 1e-05 s
+collisions elastic
+
+body "Heavy puck"
+  mass 0.3 kg
+  radius 0.05 m
+  x (0.0, 0.0) m
+  v (5.0, 0.0) m/s
+
+body "Light puck"
+  mass 0.1 kg
+  radius 0.05 m
+  x (0.33, 0.06) m
+  v (0.0, 0.0) m/s
+
+stop at 0.15 s
+

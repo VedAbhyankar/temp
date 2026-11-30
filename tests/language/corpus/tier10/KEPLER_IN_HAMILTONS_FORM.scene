@@ -1,0 +1,11 @@
+language 1
+scene "The Earth's orbit in Hamilton's form"
+axes 1
+tier 10
+step 345600.0 s
+# not yet: add_lagrangian_system('Earth, implicit midpoint', 'central power')
+# not yet: set_system_integrator('Earth, implicit midpoint', 'implicit-midpoint')
+# not yet: add_lagrangian_system('Earth, RK4', 'central power')
+# not yet: set_system_integrator('Earth, RK4', 'rk4')
+stop at 1576800000.0 s
+

@@ -1,0 +1,13 @@
+language 1
+scene "The pp reaction at the Sun's centre: the Gamow peak at 6.09 keV and the energy rate"
+axes 2
+tier 14e
+step 1.0 s
+
+body p
+  mass 1.6726219237e-27 kg
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+stop at 1.0 s
+

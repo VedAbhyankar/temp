@@ -1,0 +1,13 @@
+language 1
+scene "H2+: two protons share one electron, and the two 1s orbitals bind it"
+axes 1
+tier 14b
+step 1.0 s
+
+body "H2+, two protons, one electron"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

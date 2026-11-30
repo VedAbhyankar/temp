@@ -1,0 +1,18 @@
+language 1
+scene "The meeting of two ranges"
+axes 1
+tier 0
+step 0.001 s
+
+body Achilles
+  x 0.0 m
+  v 10.0 m/s +- 0.1 m/s
+  a 0.0 m/s^2
+
+body Tortoise
+  x 100.0 m +- 0.5 m
+  v 1.0 m/s +- 0.05 m/s
+  a 0.0 m/s^2
+
+watch meet: Achilles meets Tortoise on x
+stop when meet

@@ -1,0 +1,28 @@
+language 1
+scene "Galileo's chords"
+axes 2
+tier 1
+step 0.001 s
+model error "the uniform field over the flight" 0.000060422574739671024 m/s^2 +- 0.000000000000363808414 m/s^2 by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the field's turning over the flight" 0.0000131018338083470315 m/s^2 +- 0.0000000000000788870265 m/s^2 by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+
+body "Down the diameter"
+  x (0.0, 19.6) m
+  v (0.0, 0.0) m/s
+  a (0.0 m/s^2, -surface_pull(earth))
+
+watch w1: "Down the diameter".y reaches 0.0 m
+body "Chord 30 degrees from the vertical"
+  x (0.0, 19.6) m
+  v (0.0, 0.0) m/s
+  a (4.2522814466876925 m/s^2 +- 0.0000000256032855 m/s^2, -7.3651675137455695 m/s^2 +- 0.0000000443461855 m/s^2)
+
+watch w2: "Chord 30 degrees from the vertical".y reaches 4.9 m
+body "Chord 60 degrees from the vertical"
+  x (0.0, 19.6) m
+  v (0.0, 0.0) m/s
+  a (4.2522814466876925 m/s^2 +- 0.0000000256032855 m/s^2, -2.4550558379151905 m/s^2 +- 0.0000000147820645 m/s^2)
+
+watch w3: "Chord 60 degrees from the vertical".y reaches 14.7 m
+stop when w3
+

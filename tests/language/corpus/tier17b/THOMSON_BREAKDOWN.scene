@@ -1,0 +1,13 @@
+language 1
+scene "Thomson's cross-section breaks down by half at the electron's rest energy"
+axes 1
+tier 17b
+step 1.0 s
+
+body "Photon of 0.5 MeV on an electron"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

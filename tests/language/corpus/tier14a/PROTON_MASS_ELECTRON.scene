@@ -1,0 +1,13 @@
+language 1
+scene "An electron of the proton's mass: its beam diffracts at 1 degree"
+axes 1
+tier 14a
+step 1.0 s
+
+body "Electron of the proton's mass"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

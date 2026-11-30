@@ -1,0 +1,13 @@
+language 1
+scene "The Sun, Jupiter and the Trojans"
+axes 1
+tier 10
+step 1871720.0 s
+# not yet: add_lagrangian_system('At L4', 'sun and jupiter')
+# not yet: set_system_integrator('At L4', 'rk4')
+# not yet: add_lagrangian_system('Tadpole, from 80 degrees', 'sun and jupiter')
+# not yet: set_system_integrator('Tadpole, from 80 degrees', 'rk4')
+# not yet: add_lagrangian_system('Near L4, 2% farther out', 'sun and jupiter')
+# not yet: set_system_integrator('Near L4, 2% farther out', 'rk4')
+stop at 14973800000.0 s
+

@@ -2,13 +2,9 @@
 
 The Patriot's clock at Dhahran, cut after 23 binary places; Galileo's folio 107v in punti and
 beats; Sagredo's rule of a speed in proportion to the distance fallen, which never starts;
-and Leibniz's two bodies of 1686, one pound fallen four feet and four pounds fallen one foot.
-Each build function calls the Scene's public methods and nothing else, written out in full so
-its explainer can show the very same code.
-
 Derivation: docs/notes/tier_notes/tier0.md, "A clock that chops" and "A speed in proportion to the
 distance"; docs/notes/tier_notes/tier3.md for Leibniz.
-"""
+Proof: tier0.md, "Methods and proofs", `tier0_history.py`, the module."""
 
 from mathematics.quantity import (
     DIMENSIONLESS,

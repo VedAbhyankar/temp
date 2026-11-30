@@ -1,0 +1,8 @@
+language 1
+scene "A drop of dye on a grid of 0.5 mm places"
+axes 1
+tier 13a
+step 250.0 s
+# not yet: add_field('Fluorescein grid, 0.5 mm places')
+stop at 1000.0 s
+

@@ -1,0 +1,7 @@
+language 1
+scene "The lid-driven cavity at Re = 1000 (breakdown)"
+axes 1
+tier 13a
+# not yet: add_flow('Lid-driven cavity, Re = 1000', kind=..., n=..., Re=..., lid=...)
+stop at 60.0 s
+

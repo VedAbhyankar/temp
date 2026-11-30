@@ -1,0 +1,10 @@
+language 1
+scene "Slow is efficient, fast is powerful"
+axes 1
+tier 12
+step 1e-08 s
+# not yet: add_heat_engine('Fast, 35 m/s', 'carnot', count=..., seed=...)
+# not yet: add_heat_engine('Middling, 7 m/s', 'carnot', count=..., seed=...)
+# not yet: add_heat_engine('Slow, 1.4 m/s', 'carnot', count=..., seed=...)
+stop at 7.9e-06 s
+

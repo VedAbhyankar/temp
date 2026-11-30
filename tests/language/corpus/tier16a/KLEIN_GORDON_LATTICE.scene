@@ -1,0 +1,13 @@
+language 1
+scene "A Klein-Gordon field on a grid: the group velocity fails at k dx near 1"
+axes 1
+tier 16a
+step 1.0 s
+
+body "Klein-Gordon field on a grid"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

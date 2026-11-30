@@ -1,0 +1,118 @@
+language 1
+scene "Descartes's rules of impact: the quantity of motion kept, the momentum lost"
+axes 2
+tier 4
+step 0.0001 s
+collisions elastic
+bend A4.16 descartes
+
+body "Rule 1, a (left)"
+  mass 1.0 kg
+  radius 0.4 m
+  x (-0.5, 0.0) m
+  v (2.0, 0.0) m/s
+
+body "Rule 1, b (right)"
+  mass 1.0 kg
+  radius 0.4 m
+  x (0.5, 0.0) m
+  v (-2.0, 0.0) m/s
+
+body "Rule 2, a (left)"
+  mass 2.0 kg
+  radius 0.4 m
+  x (-0.5, 2.0) m
+  v (2.0, 0.0) m/s
+
+body "Rule 2, b (right)"
+  mass 1.0 kg
+  radius 0.4 m
+  x (0.5, 2.0) m
+  v (-2.0, 0.0) m/s
+
+body "Rule 3, a (left)"
+  mass 1.0 kg
+  radius 0.4 m
+  x (-0.5, 4.0) m
+  v (4.0, 0.0) m/s
+
+body "Rule 3, b (right)"
+  mass 1.0 kg
+  radius 0.4 m
+  x (0.5, 4.0) m
+  v (-6.0, 0.0) m/s
+
+body "Rule 4, a (left)"
+  mass 1.0 kg
+  radius 0.4 m
+  x (-0.5, 6.0) m
+  v (3.0, 0.0) m/s
+
+body "Rule 4, b (right)"
+  mass 2.0 kg
+  radius 0.4 m
+  x (0.5, 6.0) m
+  v (0.0, 0.0) m/s
+
+body "Rule 5, a (left)"
+  mass 2.0 kg
+  radius 0.4 m
+  x (-0.5, 8.0) m
+  v (3.0, 0.0) m/s
+
+body "Rule 5, b (right)"
+  mass 1.0 kg
+  radius 0.4 m
+  x (0.5, 8.0) m
+  v (0.0, 0.0) m/s
+
+body "Rule 6, a (left)"
+  mass 1.0 kg
+  radius 0.4 m
+  x (-0.5, 10.0) m
+  v (4.0, 0.0) m/s
+
+body "Rule 6, b (right)"
+  mass 1.0 kg
+  radius 0.4 m
+  x (0.5, 10.0) m
+  v (0.0, 0.0) m/s
+
+body "Rule 7, i, a (left)"
+  mass 1.0 kg
+  radius 0.4 m
+  x (-0.5, 12.0) m
+  v (5.0, 0.0) m/s
+
+body "Rule 7, i, b (right)"
+  mass 2.0 kg
+  radius 0.4 m
+  x (0.5, 12.0) m
+  v (2.0, 0.0) m/s
+
+body "Rule 7, ii, a (left)"
+  mass 1.0 kg
+  radius 0.4 m
+  x (-0.5, 14.0) m
+  v (3.0, 0.0) m/s
+
+body "Rule 7, ii, b (right)"
+  mass 2.0 kg
+  radius 0.4 m
+  x (0.5, 14.0) m
+  v (2.0, 0.0) m/s
+
+body "Rule 7, the tie, a (left)"
+  mass 1.0 kg
+  radius 0.4 m
+  x (-0.5, 16.0) m
+  v (4.0, 0.0) m/s
+
+body "Rule 7, the tie, b (right)"
+  mass 2.0 kg
+  radius 0.4 m
+  x (0.5, 16.0) m
+  v (2.0, 0.0) m/s
+
+stop at 0.3 s
+

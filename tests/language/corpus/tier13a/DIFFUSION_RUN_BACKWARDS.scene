@@ -1,0 +1,8 @@
+language 1
+scene "Diffusion run backwards (a diffusivity below zero)"
+axes 1
+tier 13a
+bend A13a.0.2 either
+# not yet: add_field('Fluorescein grid, D below zero', scheme=...)
+stop at 22.5 s
+

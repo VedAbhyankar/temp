@@ -1,0 +1,11 @@
+language 1
+scene "Kepler's telescope"
+axes 1
+tier 11day
+step 1e-10 s
+stop at 2.6e-09 s
+
+# not yet: add_optical_table("Kepler's telescope", size=...)
+# not yet: add_lens("Kepler's telescope", 'Objective')
+# not yet: add_lens("Kepler's telescope", 'Eyepiece')
+# not yet: add_beam("Kepler's telescope", 'Starlight')

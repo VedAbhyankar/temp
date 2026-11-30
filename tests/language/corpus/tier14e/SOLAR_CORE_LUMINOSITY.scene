@@ -1,0 +1,13 @@
+language 1
+scene "The Sun's luminosity from an n = 3 core: 0.45 of it at the zero-age composition"
+axes 2
+tier 14e
+step 1.0 s
+
+body Sun
+  mass 1.9884098707e+30 kg
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+stop at 1.0 s
+
