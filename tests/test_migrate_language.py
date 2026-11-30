@@ -30,3 +30,7 @@ def test_m3_2_brackets_a_second_slash_below_the_line():
 
 def test_m3_3_brackets_a_reciprocal_of_a_product():
     assert rewrite("M3.3", "let r = 2 1/m s\n") == "let r = 2 1/(m s)\n"
+
+
+def test_m3_4_gives_a_reciprocal_with_no_number_the_value_one():
+    assert rewrite("M3.4", "rate 1/s\n") == "rate 1 1/s\n"
