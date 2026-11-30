@@ -10,6 +10,7 @@ TIER = (1, "")  # the tier that introduced this module
 from physics.kinematics import line_closed_form as calculator_1d
 from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, require
 from physics.kinematics.vector_particle import _vector
+from mathematics.vector import Vector2
 
 
 def position_at(x0, v0, a, t):
@@ -57,3 +58,19 @@ def _check_start(x0, v0, a):
     _vector(a, METRE_PER_SECOND_SQUARED, "an acceleration a")
     if not x0.axes == v0.axes == a.axes:
         raise ValueError("x0, v0 and a must have one number of axes")
+
+
+def coupled_position_at(x0, v0, a, k, t):
+    """x(t) in a plane where the axes talk (A1.5 bent): a_x = a_x0 - k v_y, so that
+
+        x(t) = x0 + v0 t + a t^2 / 2 - k (v_y0 t^2 / 2 + a_y t^3 / 6)  along the first axis,
+
+    the second axis as in our universe (k = 0 gives position_at)."""
+    pull = k * (v0[1] * t * t * 0.5 + a[1] * t * t * t / 6.0)  # A1.5 bent: the first axis loses k * the integral of v_y
+    return position_at(x0, v0, a, t) - Vector2(pull, 0.0 * METRE)
+
+
+def coupled_velocity_at(v0, a, k, t):
+    """v(t) in a plane where the axes talk (A1.5 bent): v_x loses k (v_y0 t + a_y t^2 / 2), v_y is ours."""
+    pull = k * (v0[1] * t + a[1] * t * t * 0.5)  # A1.5 bent
+    return velocity_at(v0, a, t) - Vector2(pull, 0.0 * METRE_PER_SECOND)

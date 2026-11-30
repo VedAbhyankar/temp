@@ -12,6 +12,7 @@ from physics.momentum import collisions, descartes
 from physics.gravitation import fields
 from physics.collision import outline
 from mathematics import lattice
+from physics.kinematics.rate_law import PER_SECOND
 from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity, require
 from simulation import interactions, universe
 
@@ -946,4 +947,43 @@ universe.register_bend(
     "a wrong one. The stepped run of a scene steps in the universe's arithmetic.",
     checked=_truth,
     rule=_truth_rule,
+)
+
+
+# --- Tier 1: the axes are independent (A1.5), re-opened at Stop 1 ----------------------------
+
+NO_COUPLING = Quantity(0.0, PER_SECOND)  # ours: no axis follows another (A1.5)
+
+
+def _coupling(rate):
+    """The coupling k: 0 per second in our universe, else a plain rate, either sign (A1.5)."""
+    require(rate, PER_SECOND, "a coupling rate")
+    return rate
+
+
+def _coupling_rule(rate):
+    if rate.value == 0.0 and rate.radius == 0.0:
+        return "the axes are independent: each moves under its own velocity and acceleration alone"
+    return (
+        f"the horizontal acceleration is pulled by {-rate.value:g} per second times the vertical velocity: "
+        "the axes talk, a_x = a_x - k v_y"
+    )
+
+
+universe.register_bend(
+    "A1.5",
+    "The axes are independent",
+    tier=1,
+    ours="the axes are independent: each moves under its own velocity and acceleration alone",
+    parameter="the coupling k",
+    kind="number",
+    unit="1/s",
+    ours_value=NO_COUPLING,
+    allowed="0 per second (independent axes, ours), or a rate of either sign",
+    meaning="The parabola exists because the two axes do not impede one another (Huygens, Horologium, Part II). "
+    "A rate k that couples them, a_x = -k v_y, bends the path: its range changes by about 2/3 k H T for a "
+    "flight of height H and time T, its top stays at the same height, and a calculator for the plane carries "
+    "the coupling's cubic term. A body of two axes and no mass takes it, and a watch on the second axis.",
+    checked=_coupling,
+    rule=_coupling_rule,
 )

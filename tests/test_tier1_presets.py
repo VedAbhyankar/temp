@@ -152,6 +152,8 @@ EXPECTED_EVENTS = {
     "WHEEL_SPUN_UP": [],
     # Stop 1: a bent A1.13 shows in a relative reading, and the scene asks no watch.
     "SPEEDS_THAT_DO_NOT_ADD": [],
+    # Stop 1: A1.5 bent, the 45-degree ball lands in the vertical motion's flight time, 2.88021 s.
+    "A_WORLD_WHERE_THE_AXES_TALK": [("Ball reaches y = 0 m", quoted("2.88021", SECOND))],
     "CAR_THROUGH_A_BEND": [],
     "PROJECTILE_DECOMPOSED": [],
     "CYCLOID_CUSP": [],
@@ -192,6 +194,7 @@ EXPECTED_POSITIONS = {
     ("STONE_FROM_THE_MAST", "Stone from the masthead reaches y = 0 m"): at("~10.09115", "0"),
     ("LAUNCH_45", "Ball reaches v_y = 0 m/s"): at("~20.366", "~10.183"),
     ("LAUNCH_45", "Ball reaches y = 0 m"): at("~40.732", "0"),
+    ("A_WORLD_WHERE_THE_AXES_TALK", "Ball reaches y = 0 m"): at("~38.777", "0"),  # A1.5 bent, k = 0.1 per second
     ("PROJECTILE_IN_COMPONENTS", "Ball reaches v_y = 0 m/s"): at("~30.549", "~20.366"),
     ("PROJECTILE_IN_COMPONENTS", "Ball reaches y = 0 m"): at("~61.098", "0"),
     ("SAME_UPWARD_SPEED", "Slow ball reaches y = 0 m"): at("~14.969", "0"),

@@ -198,7 +198,7 @@ class Phase:
 
     __slots__ = (
         "t0", "x0", "v0", "a", "cause", "forces", "weight", "pulled_at", "planet", "model",
-        "scale",
+        "scale", "coupling",
     )  # fmt: skip
 
     def __init__(
@@ -207,13 +207,15 @@ class Phase:
         self.t0, self.x0, self.v0, self.a = t0, x0, v0, a
         self.cause, self.forces, self.weight = cause, forces, weight
         self.pulled_at, self.planet, self.model = pulled_at, planet, None
+        self.coupling = None  # A1.5 bent: the rate k by which the first axis follows the second's velocity
         self.scale = 1.0  # A8.19: a sliding body's closed form varies by (1 + mu_k) the pull's
 
     def _calculator(self):
         return vector_calculator if isinstance(self.x0, Vector) else closed_form
 
     def position(self, t):
-        x = self._calculator().position_at(self.x0, self.v0, self.a, t - self.t0)
+        x = self.state(t)[0] if self.coupling is not None else self._calculator().position_at(
+            self.x0, self.v0, self.a, t - self.t0)
         return x if self.model is None else x.widened_by(self.model[0])
 
     def velocity(self, t):
@@ -224,8 +226,12 @@ class Phase:
         """(x, v) at moment t, the time since t0 worked out once, each widened by
         the stretch's model error so far, if it has one (A5.28)."""
         elapsed, calculator = t - self.t0, self._calculator()
-        x = calculator.position_at(self.x0, self.v0, self.a, elapsed)
-        v = calculator.velocity_at(self.v0, self.a, elapsed)
+        if self.coupling is not None:  # A1.5 bent: the calculator of the plane where the axes talk
+            x = calculator.coupled_position_at(self.x0, self.v0, self.a, self.coupling, elapsed)
+            v = calculator.coupled_velocity_at(self.v0, self.a, self.coupling, elapsed)
+        else:
+            x = calculator.position_at(self.x0, self.v0, self.a, elapsed)
+            v = calculator.velocity_at(self.v0, self.a, elapsed)
         if self.model is not None:
             x, v = x.widened_by(self.model[0]), v.widened_by(self.model[1])
         return (
@@ -1044,6 +1050,8 @@ class Scene(
             color = DEFAULT_COLOR_PALETTE[self._next_color % len(DEFAULT_COLOR_PALETTE)]
             self._next_color += 1
         phases = [Phase(self._time, particle.x, particle.v, particle.a)]  # given, no forces
+        if self.rule("A1.5").value != 0.0 and self._axes == 2:  # A1.5 bent: the axes talk
+            phases[0].coupling = self.rule("A1.5")
         obj = SceneObject(object_id, name, color, particle, (x, v, a), phases)
         if self._relativity.on:  # A13.27: its given acceleration is its proper acceleration
             self._relativity.adopt(obj, self)
@@ -4206,7 +4214,10 @@ class Scene(
         if self.on_rate_law(obj):  # A0.47: the calculator follows x0 e^(k t)
             return RatePhase(self._time, x0, obj.particle.rate, cause)
         if obj.mass is None:
-            return Phase(self._time, x0, v0, obj.particle.a, cause)
+            phase = Phase(self._time, x0, v0, obj.particle.a, cause)
+            if self.rule("A1.5").value != 0.0 and self._axes == 2:  # A1.5 bent: the axes talk
+                phase.coupling = self.rule("A1.5")
+            return phase
         g = self._g_on(obj)
         weight = None if g is None else dynamics.weight(obj.mass, g, self.rule("A2.2"))  # A2.2
         a = dynamics.acceleration(
@@ -4455,6 +4466,9 @@ class Scene(
         for object_id in watch.object_ids:
             self._objects[object_id]  # bodies that are there
         self._refuse_rate_body(watch.object_ids, "watch: its calculator has no roots")  # A0.47
+        if self.rule("A1.5").value != 0.0 and watch.axis != 1:  # A1.5 bent: only the second axis stays ours
+            raise ValueError("where the axes talk, the calculator's moments are worked out on the second "
+                             "axis alone: watch y (A1.5 bent)")
         if self._runs_backward():  # A0.17 bent: the bracket of an event is read forward in time
             raise ValueError("a watch brackets an event from the time before it to the time after: "
                              "where time runs backward the windows are not built (A0.17 bent)")
@@ -4779,6 +4793,11 @@ class Scene(
                         raise ValueError(f"{obj.name} moves by a step that knows no cells: a lattice holds "
                                          "the bodies of one axis and no mass (A0.2 bent)")
                     obj.particle.step(self._step_size, cell=self.rule("A0.2"))
+                elif self.rule("A1.5").value != 0.0:  # A1.5 bent: the axes talk
+                    if isinstance(obj.particle, Particle1D) or obj.mass is not None:
+                        raise ValueError(f"{obj.name} moves by a step that knows no coupling: the axes talk "
+                                         "for the bodies of two axes and no mass (A1.5 bent)")
+                    obj.particle.step(self._step_size, coupling=self.rule("A1.5"))
                 else:
                     obj.particle.step(self._step_size)
                 self._gravity_clock_end(obj, clock_start)  # A15a.5

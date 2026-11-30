@@ -178,3 +178,31 @@ def test_a_bent_world_that_misses_the_truth_refuses_a_correct_motion_and_ours_do
         ours.step()
     with pytest.raises(ValueError, match="A0.8"):
         ours.bend("A0.8", "maybe")
+
+
+def test_coupled_axes_shorten_the_range_by_the_closed_forms_amount_and_ours_is_unchanged():
+    from physics.kinematics.rate_law import PER_SECOND
+    from mathematics.vector import Vector2 as V2
+
+    def landing_range(k):
+        scene = _Scene()
+        scene.set_axes(2)
+        scene.set_step_size(decimal("0.001", SECOND))
+        if k != "0":
+            scene.bend("A1.5", decimal(k, PER_SECOND))
+        speed = decimal("14.142135623730951", METRE_PER_SECOND)
+        ball = scene.add_object("Ball", x=V2(0.0 * METRE, 0.0 * METRE), v=V2(speed, speed),
+                                a=V2(0.0 * METRE_PER_SECOND_SQUARED, -9.82022 * METRE_PER_SECOND_SQUARED))  # fmt: skip
+        watch = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
+        scene.stop_when(watch)
+        assert scene.run()
+        return scene.time.value, ball.particle.x.components[0].value
+
+    ours_t, ours_x = landing_range("0")
+    bent_t, bent_x = landing_range("0.1")
+    assert bent_t == ours_t  # the flight is the vertical motion's alone
+    assert ours_x - bent_x == pytest.approx(0.1 * 19.5553 * (ours_t / 2.8802065) ** 2, rel=0.02)
+    scene = _Scene()
+    scene.set_axes(2)
+    with pytest.raises(ValueError, match="A1.5"):
+        scene.bend("A1.5", decimal("0.1", METRE))  # a coupling is a rate, per second
