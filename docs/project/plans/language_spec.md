@@ -3253,3 +3253,14 @@ B40.
 The measure of the plan is the count of presets whose source is a program, by tier, in
 `docs/lab/language_coverage.md` (M16; language.md 13), beside the count of programs in each state of M5. Before B40 it
 is 0 for every tier; each cutover sprint raises its tier's count to the tier's presets less those its record lists.
+
+### 12.5 Rulings made while building
+
+Each ruling the coordinator made on a build sprint's question, where the text above left a choice; the text above is
+amended where the ruling changes it.
+
+- B9: a printable character of no token class (`%`, `;`, `<`, `>`, `?`, `@`, `\`, a backquote, `{`, `|`, `}`, `~`, `!`,
+  `$`, `&`) and a carriage return alone are E102 at their column. A tab is not counted in a line's indentation and is
+  E103 at its column. E108's span runs from the opening quote to the line's end; E109's covers the number token, and its
+  help is "write the number with at most 17 significant digits, or as the ends form". A comment before a DEDENT or the
+  end attaches to the line before it. E104 leaves the indentation stack as it was.
