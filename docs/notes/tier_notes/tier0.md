@@ -875,3 +875,43 @@ A body at rest at a place for all time has no moment of arriving there, and two 
 
 A quantity less itself is exactly zero, however wide its range; and a decimal is the same number each time it is written, so decimal() returns one quantity for it. Two bodies given -9.8 m/s^2 fall at one rate, their accelerations' difference exactly zero, a range of radius zero.
 
+### A0.21 Continuity brackets every event
+
+Motion is continuous, so a body surely on one side of a place at one moment and surely on the other at a later one passed it in between: that bracket is the window an event is validated against.
+
+### A0.22 One clock per scene
+
+A scene has one clock; each step advances it once and moves every body by the same time step at once, so every reading in the scene is taken at the same moment (the spec's A0.1, held by the scene).
+
+### A0.23 Bodies never act on one another
+
+Each body steps on its own particle and no body's step reads another body: a body moves the same alone or in company (the spec's A0.3, held by the scene).
+
+### A0.24 Every run starts at t = 0
+
+A scene starts at t = 0, and Reset returns it there, every body at its start, every record cleared.
+
+### A0.25 Edits at the start set the start
+
+An edit of a body's position, velocity or acceleration at the start sets its start; an edit later changes its motion from that moment on, and Reset discards it.
+
+### A0.26 Scheduled changes add to the acceleration and land on a step
+
+A body's acceleration is its given acceleration plus the sum of its scheduled changes in force: a change adds its acceleration from its moment, until its end if one is given, on top of what the body already has. Each change takes effect at the first step boundary whose time range reaches its moment or its end, since acceleration holds through each step (A0.15); a moment already passed cannot be scheduled. Re-opened in Tier 0 (re-opening 12): a change once replaced the acceleration.
+
+### A0.27 Events are noticed at a step's end
+
+The simulation notices an event at the end of the step whose nominal values cross it; starting exactly at the watched value is no event. The nominal comparison is a labelled estimate, named nominally_below, which proves nothing (owner's item 76).
+
+### A0.28 Every event has a proven window
+
+An event lies after the last boundary at which the watched difference was surely on the side it came from and before the first at which it was surely on the other; a copy of the scene runs ahead to find the second, and the scene itself does not move.
+
+### A0.29 Every step is checked
+
+After every step every body's simulated ranges must overlap the calculator's; if they do not, an error bound was broken, and the step raises ValidationError.
+
+### A0.30 An event is validated by its window
+
+An event is validated when its window holds the calculator's moment and every watched body's ranges over the window hold the calculator's states; it is refuted when they do not, and undetermined when the window or the moment is missing.
+

@@ -437,14 +437,18 @@ ASSUMPTIONS = (
     Assumption(
         "A0.21",
         "Continuity brackets every event",
-        "Motion is continuous, so a body surely on one side of a place at one moment and surely "
-        "on the other at a later one passed it in between: that bracket is the window an event "
-        "is validated against.",
+        "Motion is continuous, so a body on one side of a place at one moment and on the other later passed it between: that bracket is the event's window. Long text: docs/notes/tier_notes/tier0.md, A0.21.",
         [f"{_QUANTITY}.between"],
         [
             f"{_ARITHMETIC}test_a_moment_known_only_to_lie_between_two_others",
             f"{_MOTION}test_ball_dropped_from_20m_hits_ground_at_2_02s_falling_at_19_8m_per_s",
         ],
+        kind="idealisation",
+        limit="Margin |v| dt over L, the distance a body moves in a step over the length the event is read in. Past 1 % a body can pass a place unseen within one step, and the moment is bracketed only to dt (Apostol, Mathematical Analysis, the intermediate value theorem).",
+        bend=NoBend("continuity is what makes the window a bracket; a jump is a different motion, the scene's jump of A0.36"),
+        lift="held",
+        shown_by=("none yet",),
+        book="docs/book/src/02-falling.md",
     ),
     Assumption(
         "A0.41",
