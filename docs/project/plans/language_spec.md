@@ -1855,6 +1855,7 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 | E220 | syntax | section 2.8 | the phrase matches no form of WORD | WORD's forms, from the construct table |
 | E221 | syntax | section 2.8 | WORD is no construct of the language | the nearest construct word |
 | E222 | syntax | section 2.8 | a WORD has no property P | WORD's properties |
+| E224 | syntax | W3, W11 | C is in the language, and its lowering is not built | the re-opening that builds it |
 | E301 | names | S4 | NAME is declared twice | another name for the second |
 | E302 | names | S2 | NAME is a keyword and cannot name a K | another name, or quote it |
 | E303 | names | S2 | NAME is the symbol of a unit and cannot name a K | another name, or quote it |
@@ -1915,6 +1916,7 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 | E735 | params | S43 | NAME is swept twice | one sweep a param |
 | E736 | params | S27 | NAME is swept, and find searches a param that is not | find over an unswept param |
 | E801 | lowering | E6 | the Scene refuses this value: its message | the assumption behind the refusal |
+| E802 | run | W6 | the run cannot answer this question: the reason | the stop, the event or the index to change |
 | E901 | compiler | E7 | the compiler failed on this line: the exception | report it; the program may be correct |
 
 ## 5. What part 2 must cover
@@ -2108,3 +2110,154 @@ tier = "1"
 assumption = "A1.14"
 since = 1
 ```
+
+## 7. The lowering, and the answers from the run
+
+### 7.1 Expansion before the checker
+
+W1. The parts and the sweeps are expanded before the checker's passes (S1, pass 1), so the checker and the lowering
+see whole programs.
+
+- An `include PART with NAME = V, ...` is replaced by the part's statements, after its hash is checked against
+  `worlds/scene.lock` (S45). Each bound param of the part takes the binding's value, whose cause is the binding's
+  expression; an unbound param keeps the part's value. The part's statements keep their spans in the part's file, so an
+  error in a part points into the part, with the include as a secondary span.
+- A program with sweeps stands for a family. The family's members are the product of the sweeps' members, the first
+  sweep written varying slowest; each member is the program with each swept param's value replaced by the member's
+  value, whose cause is the member's text (`30 deg`). Each member is checked (S41 lets the checker reuse the first
+  member's check where a member's values change no type, count or tier) and lowered to a form of its own, with the
+  member's values in the form's `member` field (I1). A member is named by the program's key and its values:
+  `LAUNCH_ANGLES[angle=30 deg]`.
+
+### 7.2 The lowering of a construct
+
+W2. A construct statement lowers by its row of the construct table (I6). The checker has matched its phrase to one
+form and bound each hole to a slot; the lowering then:
+
+1. takes each slot's value, computed by the checker (S19), with its cause and its span (I2); a slot left unstated
+   takes its default, with the index of its default record;
+2. makes, for each call template of the row whose condition holds, one call: `when = "slot"` holds where the slot has
+   a value, `unless = "slot"` where it has none, `if = { slot = "word" }` where the slot holds that word; the
+   template's arguments are slot names, constants of the row, or `"none"` for Python's `None`;
+3. puts each call in the row's phase (I3).
+
+A block's properties are slots of their owner where the owner's templates name them (a body's `mass` and `shape`
+choose its call, S32), and rows of their own otherwise (a body's `charge` lowers to `set_charge` in phase 4, with the
+body's reference as `object_id`).
+
+W3. The language's own statements lower as follows.
+
+| Statement | Calls | Phase |
+|---|---|---|
+| `bend A V` | `bend(A, V)`, V converted by the bend's signature: a range `0 to 2` to a pair of quantities, a count to an integer, a switch to a boolean, a word to its text, a quantity to itself | 1 |
+| `tier` | none; the form's `tier` field | |
+| `let`, `param` | none; the value stands at each use with the name as its cause (`polar(20 m/s, angle)`) | |
+| `model error` | `carry_model_error(label, size, basis, source)` | 2 |
+| `laws L ...` | `set_law_check(L, True)` for each law | 2 |
+| `watch W: B.x reaches X` (and `.y`, `.z`) | `watch_position(B, X, axis)`; on a line, `axis` is `None` | 5 |
+| `watch W: B.v.y reaches V` (each axis) | `watch_velocity(B, V, axis)` | 5 |
+| `watch W: A meets B [on AXIS]` | `watch_meeting(A, B, axis)` | 5 |
+| `watch W: B.proper_time reaches T` | `watch_proper_time(B, T)` (Tier 13b, A13.20) | 5 |
+| `watch W: B.displacement.y reaches D` | `watch_arrival(B, D, axis)` (Tier 9, A9.22) | 5 |
+| `watch W: B.y max` (and `min`) | none in version 1: the Scene has no call for an extreme; the construct is refused at its line until a logged re-opening of Tier 0 adds the call (E224) | |
+| `stop at T`, `stop when W` | `stop_at_time(T)`, `stop_when(W's watch)` | 6 |
+| `ask`, `compare`, `evidence`, `find` | none; the form's `questions` (W6 to W10) | |
+| the header | none; the `Preset`'s fields (section 2.7) | |
+
+`set_axes(N)` is made in phase 2 where N is not 1, the Scene's own count; N = 1 is a default record (S36).
+
+W4. An example. The program
+
+```
+language 1
+scene "Ball dropped from 20 m"
+tier 0
+step 1 ms
+planet earth
+body Ball
+  mass 0.5 kg
+  x 20 m
+watch landing: Ball.x reaches 0 m
+stop when landing
+ask landing.time
+```
+
+lowers to five calls and six default records:
+
+| Phase | Call | Arguments, with their causes |
+|---|---|---|
+| 2 | `set_step_size` | dt = 0.001 s (cause `1 ms`, an exact decimal shift, L13) |
+| 2 | `set_planet` | planet = `earth` |
+| 3 | `add_body` | name = `Ball`; x = 20 m (`20 m`); v = 0 m/s (default 1); mass = 0.5 kg (`0.5 kg`) |
+| 5 | `watch_position` | object_id = Ball; x = 0 m (`0 m`); axis = None |
+| 6 | `stop_when` | watch = landing |
+
+The defaults: axes 1 (A1.14), Ball.v zero, integrator explicit euler (A5.7), collisions none (A4.8), gravitation off
+(A5.1), relativity off (A13.19); the questions hold `ask landing.time`.
+
+### 7.3 The run
+
+W5. The run builds a fresh Scene, makes the form's calls in order, each reference turned into the id its declaring
+call returned, and runs the Scene to its stop (`Scene.run`, bounded by `RUN_STEP_LIMIT`, A0.33). The record is the form
+and what the run gives: each watch's events with their windows and their validation against the calculator, the
+traces, the Laws table's verdicts, and the answers of W6 to W10. A program's text, the hashes of its parts and the seed
+of each construct that draws fix the form (I4); the Scene draws only from the seeds it is given (spec A8); so the
+record is a function of the program and its parts, and a second run reproduces it bit for bit.
+
+### 7.4 The answers
+
+W6. An `ask` is evaluated after the run in the engine's arithmetic, its readings taken from the record:
+
+- A reading at a time t is the state the integrator's own rule gives at t inside the step that holds t (A0.15: the
+  acceleration is constant through a step, so the place inside a step is the step's quadratic in time), computed as a
+  range, and widened by the step's declared error; at a step's end it is the step's state.
+- A reading at an event is its hull over the event's window, the stretch of time the event surely lies in, by the
+  same rule over the window: the velocity at landing of language.md 3.1 carries the step's range.
+- `at each E` gives the list of readings at each occurrence of E; `E[k].time` is the k-th occurrence's window as a
+  range.
+- `R max` and `R min` give the extreme of R over the run: over each step, the extreme of the step's quadratic over the
+  step (at an end, or at its vertex where the vertex lies inside), taken as a range, widened by the declared error, and
+  the extreme of those over the steps.
+- An expression over readings is evaluated on their ranges, so its answer holds every value the readings allow. Where
+  a reading's range is the World's estimate (A5.6) the answer is labelled estimated; elsewhere it is proven.
+
+A question the run cannot answer (an event that never occurs, a k-th occurrence beyond the count, a moment past the
+stop) is reported as E802 with the question's span; the other answers stand.
+
+W7. A variant, `with S on|off`, lowers the form a second time with S's call set to the variant's value (the call
+changed where the program states S, made in phase 2 where S was a default), runs it, and answers the ask on that run.
+The record holds both runs, and the answer is labelled with its variant: "Newton's survival" beside the muon's
+survival (language.md 3.12).
+
+W8. `compare A with B` evaluates both sides. Its verdict is proven: A and B agree when their ranges overlap (for
+vectors, every component's), and disagree otherwise, with the gap between the nearest ends.
+
+W9. `evidence "THEORY": P against dataset KEY "L" [with model "M"]` evaluates P as an ask, reads the measurement from
+`simulation.datasets.find(KEY)` by its label, and the model error M from the program's `model error` line, and
+returns `simulation.data.compare(THEORY, P, measurement, model_error)`: the separation in the measurement's standard
+uncertainties, combined with the model error's (JCGM 100:2008, section 5.1.2), and the verdict of `VERDICTS`, agrees
+within 3, disagrees beyond 5, in tension between, undecided where the measurement has no σ (A0.40). The program's
+evidence lines are the preset's `evidence`, the (theory, prediction, measurement) rows the evidence functions give on
+`main` (`preset.py`).
+
+W10. `find P where E = T within TOL` runs the inverse search of language.md section 8 on P's range. A cell is a
+program in which P's value is the cell, a quantity whose ends are the cell's; its run gives E over the whole cell, so
+f = E − T over the cell holds f(p) for every p in it. A cell whose f excludes zero is discarded, with its f in the
+record; a cell whose f holds zero is halved, until f lies within ±TOL (the cell meets the goal) or the cell is
+narrower than the radius of P's own value (the search can go no finer). The answer is each cell that meets the goal,
+with its f as the proof: "for every angle in [29.4°, 29.6°] the range lies in [34.99 m, 35.01 m]". A proof whose runs
+carry the World's estimated ranges (A5.6) is labelled estimated. The search runs at most 1000 programs, the bound of
+D21; at the bound it reports the cells still open. Newton's step on intervals, where the derivative's range is known
+(language.md 8.3), is part 2b's.
+
+### 7.5 Refusals
+
+W11. A call the Scene refuses is E801 (E6): the Scene's message, the assumption behind it, and the span of the
+argument the refusal names, else of the statement. E802 is a question the run cannot answer (W6). E224 is a construct
+of the language whose lowering is not built (the watch extremes, W3): its row carries `built = false`, and the
+checker refuses it at its line with the re-opening that will build it.
+
+| Code | Phase | Rule | Message | Help |
+|---|---|---|---|---|
+| E224 | syntax | W3, W11 | C is in the language, and its lowering is not built | the re-opening that builds it |
+| E802 | run | W6 | the run cannot answer this question: the reason | the stop, the event or the index to change |
