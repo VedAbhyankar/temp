@@ -1,9 +1,10 @@
 # Specification: the scene language, version 1
 
-Written 2026-11-30 on branch `language/design` (owner notes 153 and 154), in three parts. Part 1 (sections 0 to 5)
-holds the lexical grammar, the syntactic grammar, the static semantics and the error model. Part 2a (sections 6 to 8)
-holds the intermediate form, the lowering with the answers read from the run, and the canonical printer. Part 2b holds
-the tooling, the testing, the migration and the build plan (section 5 lists what part 2 covers).
+Written 2026-11-30 and 2026-12-01 on branch `language/design` (owner notes 153, 154 and 157), in three parts. Part 1
+(sections 0 to 5) holds the lexical grammar, the syntactic grammar, the static semantics and the error model. Part 2a
+(sections 6 to 8) holds the intermediate form, the lowering with the answers read from the run, and the canonical
+printer. Part 2b (sections 9 to 12) holds the tools, the tests, the migration with the cutover, and the build plan
+(section 5 lists what part 2 covers).
 
 The sources are the review `docs/project/reviews/language_2026-11-30.md` (its findings F1 to F22 and its probes V, C,
 P and H, run by `logs/language_review/probe.py` on `a5018e1d`), the plan `docs/project/plans/language.md` (sections 2,
@@ -26,11 +27,17 @@ a later version may change a rule without changing the meaning of a program writ
 6. The intermediate form (part 2a)
 7. The lowering, and the answers from the run (part 2a)
 8. The canonical printer (part 2a)
+9. The tools (part 2b)
+10. The tests (part 2b)
+11. The migration and the cutover (part 2b)
+12. The build plan (part 2b)
 
 ## How to read the rules
 
-Every rule has an id (L for the lexical grammar, G for the syntax, S for the static semantics, E for an error code),
-a statement, one program the rule accepts and one it refuses, and the error the refusal reports. A program in an
+Every rule of part 1 has an id (L for the lexical grammar, G for the syntax, S for the static semantics, E for an error
+code), a statement, one program the rule accepts and one it refuses, and the error the refusal reports. Part 2's rules
+carry I (the intermediate form), W (the lowering and the run's answers), K (the printer), T (the tools), Q (the tests)
+and M (the migration and the cutover); a build sprint carries B. A program in an
 example is a whole file unless it begins with `...`, which stands for the lines `language 1` and `scene "Example"`
 that every program needs (rules L1 and G2). An error is shown as the checker prints it (rule E1):
 
@@ -95,6 +102,13 @@ coordinator's notes (`docs/project/plans/owner_notes_2026-10-11.md`) receive the
 | D23 | `find` reads `find angle where range = 35 m within 1 cm`. | One reserved word, `where`, in place of the two words `so that`. | no |
 | D24 | The extremes of a reading over the run are `max` and `min` after it (`Proton.y max`); `at` after a reading samples it at a moment and binds tighter than `*` and `/`. | language.md 3.10 and 3.12 write `Electron.x.x at 1 us / 1 us` and `exp(-Muon.proper_time at arrival / Muon.lifetime)`, both read with the sample first. | no |
 | D25 | `ask angle between A.v and B.v` becomes the function `angle(A.v, B.v)`. | A function needs no reserved words of its own; `between` and `and` stay connectives of the generic form. | no |
+| D26 | `watch W: R max` and `watch W: R min` are built. A logged re-opening of Tier 0 adds the Scene call `watch_extremum`, an event located inside the step by the step's own rule, as the watches locate their crossings; build sprints B6 and B33 (section 12) make the call and the row. Recorded by the coordinator on 2026-11-30 (item 94); part 2a's W3 and W11 refused the construct with E224 until this decision. | The top of a throw and the turning point of a swing are the first questions of Tiers 0 and 1 (language.md 3.10). A watch on the velocity's zero finds the moment of a top, and the height there is a second reading at that moment; an extremum of a velocity component lies where the acceleration changes sign, which no watch of the Scene locates. The extremum's event carries the extreme value with its range in one reading. | no |
+| D27 | The calls inside a phase follow the printer's groups (I3, K5), and the cutover's bit-for-bit gate decides tier by tier whether they keep each preset's readings. A preset whose readings change is listed in its tier's cutover record, and its order is kept as the preset's (M15). Recorded by the coordinator on 2026-11-30 (item 94). | One order makes the form a function of the program (I3). The gate is the measurement that shows where an order matters to the bits, and the preset's run is the record the program must reproduce (language.md 13). | no |
+| D28 | The construct table is a folder, `simulation/language/tables/constructs/`, one file a tier (`tier00.toml`, `tier11a.toml`), where part 2a's I6 named one file. A row lives in the file of the earliest tier it needs. | The build sprints of different tiers then edit different files and run in parallel (section 12). | no |
+| D29 | `world.py explain` takes a code or a program: an argument of the letter E and three digits is a code, read as E2 gives; any other argument is a file, read back in sentences, one a line (T4). | One command answers "what does this mean", for a refusal and for a program. A file named `E401` with no extension is read as a code; a path with a folder or an extension is a file. | no |
+| D30 | The new compiler is built beside the present one, in `simulation/language_next/`, and replaces it in one commit, the switch (M8), once it passes the corpus. The presets' programs are written as files by the present writer and migrated before the switch. | `simulation/language/` keeps the sandbox's File > Open program... and the coverage run working while the new compiler grows; the switch is one commit so no state holds two compilers that read one file two ways. | no |
+| D31 | A program migrated from a preset that has no stop receives no stop the migration invents. The migration lists it, its file is refused with E604 until its tier's cutover writes the stop its lesson reads, and the corpus counts it as "no stop" (M5, M13). | A stop is a fact of the world the program records (D19). A preset with no stop runs in the sandbox until the person pauses it, and in `tools/run_preset.py` to the run's limit of 2 000 000 steps (A0.33); neither is a stop a lesson states. | no |
+| D32 | A name that version 1 reserves (D3) is quoted where it names a body, and renamed with the digit 0 appended where it names a let, a param or a label, by the migration (M3). `body A` becomes `body "A"` (`TWO_NORMS_AT_ONCE`, the ampere) and `let g` becomes `let g0` (`LONG_SHOT`, the gram). | A quoted name and a bare name are one name (S2), so quoting keeps every reference. A let, a param and a label take a bare name alone (section 2.2), so the migration renames them, and each rename is listed in its record. | no |
 
 ### 0.3 What carries over from `stop01/language`
 
@@ -2001,7 +2015,8 @@ after the calls that make the names it refers to, and no further (a stable topol
 its body is made after the body (D9), and a program in canonical order whose lines respect the references lowers in
 its own order. The phases and the stable order make the
 list one function of the program: two programs that differ in the order of their lines across phases lower to one
-list.
+list. The cutover's gate measures, tier by tier, whether this order keeps each preset's readings bit for bit; where it
+changes one, the preset keeps its own order (D27, M15).
 
 I4. A value in the form is exact: it records the binary64 numbers the engine holds, bit for bit.
 
@@ -2040,7 +2055,8 @@ The three tables live in `simulation/language/tables/` as TOML files, read with 
 sections on constructs, units and functions are generated from the rows (F20). A row's `since` is the language
 version that added it; a version adds rows and removes none (L12).
 
-I6. `constructs.toml`, the construct table of section 2.8. A row's fields:
+I6. `constructs/`, the construct table of section 2.8, one file a tier (`constructs/tier00.toml` to
+`constructs/tier18a.toml`), each row in the file of the earliest tier it needs (D28). A row's fields:
 
 | Field | Meaning |
 |---|---|
@@ -2161,7 +2177,7 @@ W3. The language's own statements lower as follows.
 | `watch W: A meets B [on AXIS]` | `watch_meeting(A, B, axis)` | 5 |
 | `watch W: B.proper_time reaches T` | `watch_proper_time(B, T)` (Tier 13b, A13.20) | 5 |
 | `watch W: B.displacement.y reaches D` | `watch_arrival(B, D, axis)` (Tier 9, A9.22) | 5 |
-| `watch W: B.y max` (and `min`) | none in version 1: the Scene has no call for an extreme; the construct is refused at its line until a logged re-opening of Tier 0 adds the call (E224) | |
+| `watch W: B.y max` (and `min`, and `B.v.y`) | `watch_extremum(B, reading, axis, kind)`, `reading` `"position"` or `"velocity"`, `kind` `"max"` or `"min"`: the call that the Tier 0 re-opening of D26 adds (build sprint B6). Until that sprint lands the row carries `built = false` and the checker refuses the construct with E224 | 5 |
 | `stop at T`, `stop when W` | `stop_at_time(T)`, `stop_when(W's watch)` | 6 |
 | `ask`, `compare`, `evidence`, `find` | none; the form's `questions` (W6 to W10) | |
 | the header | none; the `Preset`'s fields (section 2.7) | |
@@ -2256,8 +2272,9 @@ D21; at the bound it reports the cells still open. Newton's step on intervals, w
 
 W11. A call the Scene refuses is E801 (E6): the Scene's message, the assumption behind it, and the span of the
 argument the refusal names, else of the statement. E802 is a question the run cannot answer (W6). E224 is a construct
-of the language whose lowering is not built (the watch extremes, W3): its row carries `built = false`, and the
-checker refuses it at its line with the re-opening that will build it.
+of the language whose lowering is not built: its row carries `built = false`, and the checker refuses it at its line
+with the re-opening that will build it. The watch extremes carry it until build sprint B6 adds their Scene call (D26);
+a row of a later tier whose Scene call is still to be made carries it the same way.
 
 | Code | Phase | Rule | Message | Help |
 |---|---|---|---|---|
