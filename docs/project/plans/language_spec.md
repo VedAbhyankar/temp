@@ -592,6 +592,7 @@ its own. The phrase's meaning comes from the signature of the word (section 2.8)
 
 ```
 ...
+axes 2
 force push on Cart = (200, 0) N from 0 s to 2 s
 spring Leash between Dog and Post
   stiffness 40 N/m
@@ -962,6 +963,7 @@ takes a word is that word, checked against the slot's list (E413). A name the pr
 
 ```
 ...
+axes 2
 force push on Cart = (200, 0) N from 0 s to 2 s
 body Cart
   mass 20 kg
@@ -990,6 +992,7 @@ nothing can shadow a name.
 
 ```
 ...
+axes 2
 watch top: Ball.v.y reaches 0 m/s
 watch landing: Ball.y reaches 0 m
 ```
@@ -998,13 +1001,14 @@ accepted. Refused (probe C5):
 
 ```
 ...
+axes 2
 watch landing: Ball.y reaches 0 m
 watch landing: Ball.y reaches 1 m
 ```
 
 ```
-twice.scene:4:7-13: error E301: landing is declared twice, as a watch at line 3 and as a watch at line 4.
-  3 | watch landing: Ball.y reaches 0 m
+twice.scene:5:7-13: error E301: landing is declared twice, as a watch at line 4 and as a watch at line 5.
+  4 | watch landing: Ball.y reaches 0 m
     |       ------- first declared here
   help: give the second watch its own label, such as landing_1m.
 ```
@@ -1014,6 +1018,7 @@ waits, a param where `find` and `sweep` search, a system where a twin stands (E3
 
 ```
 ...
+axes 2
 watch landing: Ball.y reaches 0 m
 stop when landing
 ```
@@ -1039,6 +1044,7 @@ with no check of the axis (review 4.2).
 
 ```
 ...
+axes 2
 body Ball
   x (0, 20) m
 watch landing: Ball.y reaches 0 m
@@ -1048,13 +1054,14 @@ accepted. Refused (the scene has two axes):
 
 ```
 ...
+axes 2
 body Ball
   x (0, 20) m
 watch landing: Ball.z reaches 0 m
 ```
 
 ```
-ball.scene:5:21-21: error E308: z is no axis of this scene, which has two axes, x and y (A1.14).
+ball.scene:6:21-21: error E308: z is no axis of this scene, which has two axes, x and y (A1.14).
   help: watch Ball.y, or give the scene three axes.
 ```
 
@@ -1141,6 +1148,7 @@ one.
 
 ```
 ...
+axes 2
 let omega = 3 rad/s
 let r = 0.3 m
 body Rim
@@ -1151,12 +1159,13 @@ accepted: v is 0.9 m/s. Refused:
 
 ```
 ...
+axes 2
 body Rim
   v (omega * r, 0 m/s)
 ```
 
 ```
-rim.scene:4:5-22: error E403: the components of this vector differ in type: omega * r is m rad/s, an angular speed
+rim.scene:5:5-22: error E403: the components of this vector differ in type: omega * r is m rad/s, an angular speed
   times a length, and 0 m/s is m/s.
   help: divide by the radian to read the angle as a number: omega * r / 1 rad.
 ```
@@ -1180,6 +1189,7 @@ A product or quotient of two vectors, a quantity over a vector and a vector's po
 
 ```
 ...
+axes 2
 let p = (3, 4) m
 let d = norm(p)
 ```
@@ -1188,12 +1198,13 @@ accepted: d is 5 m. Refused:
 
 ```
 ...
+axes 2
 let p = (3, 4) m
 let d = p * p
 ```
 
 ```
-p.scene:4:11-11: error E404: this product of vectors has no single meaning: p is a vector of 2 components in m.
+p.scene:5:11-11: error E404: this product of vectors has no single meaning: p is a vector of 2 components in m.
   help: write dot(p, p) for the scalar product, or cross(p, p) in three axes.
 ```
 
@@ -1203,6 +1214,7 @@ count may stand where a dimensionless quantity is wanted, as Q(1, 0); the revers
 
 ```
 ...
+axes 2
 path Wheel
   kind polygon
   centre (0, 0) m
@@ -1219,7 +1231,7 @@ accepted. Refused (the review's `kicks 3.7`, rounded to 4 on `main`):
 ```
 
 ```
-wheel.scene:8:9-11: error E412: kicks is a count, and 3.7 is a decimal.
+wheel.scene:9:9-11: error E412: kicks is a count, and 3.7 is a decimal.
   help: write a whole number of kicks, such as 4.
 ```
 
@@ -1357,6 +1369,7 @@ quantity.
 
 ```
 ...
+axes 2
 watch landing: Ball.y reaches 0 m
 ```
 
@@ -1364,11 +1377,12 @@ accepted. Refused:
 
 ```
 ...
+axes 2
 watch landing: Ball.y reaches 1 s
 ```
 
 ```
-w.scene:3:31-33: error E401: Ball.y is a length, and the target 1 s is a time.
+w.scene:4:31-33: error E401: Ball.y is a length, and the target 1 s is a time.
   help: watch for a place: Ball.y reaches 0 m.
 ```
 
@@ -1378,6 +1392,7 @@ swing[1].time`, is typed as any other: each `time` is Q(s, 0).
 
 ```
 ...
+axes 2
 ask Ball.y at each top
 ask period = 2 * (swing[2].time - swing[1].time)
 ```
@@ -1498,6 +1513,7 @@ The combinations the Scene cannot take are refused at the second property (E423)
 
 ```
 ...
+axes 2
 body Ball
   mass 0.5 kg
   x (0, 1.1) m
@@ -1507,13 +1523,14 @@ accepted: `add_body`. Refused:
 
 ```
 ...
+axes 2
 body Ball
   mass 0.5 kg
   a (0, -9.8) m/s^2
 ```
 
 ```
-ball.scene:5:3-3: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields.
+ball.scene:6:3-3: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields.
   help: leave the acceleration out and write a force, or leave the mass out; a body without a mass takes an a.
 ```
 
@@ -1553,6 +1570,7 @@ bend of A1.14 admits N = 4. The `view` annotation's default is `vertical` for N 
 
 ```
 ...
+axes 2
 body Ball
   x (0, 0) m
   v polar(20 m/s, 45 deg)
@@ -1562,16 +1580,17 @@ accepted: N = 2. Refused:
 
 ```
 ...
+axes 3
 body Ball
   x (0, 0, 0) m
   v polar(20 m/s, 45 deg)
 ```
 
 ```
-ball.scene:4:5-15: error E419: the program's vectors have different counts of components.
-  4 |   x (0, 0, 0) m
+ball.scene:5:5-15: error E419: the program's vectors have different counts of components.
+  5 |   x (0, 0, 0) m
     |     ----------- 3 components
-  5 |   v polar(20 m/s, 45 deg)
+  6 |   v polar(20 m/s, 45 deg)
     |     --------------------- 2 components
   help: write every vector with the scene's axes: (0, 0) m in a plane, or a vector of 3 for space.
 ```
@@ -1672,6 +1691,7 @@ hash of its bytes (FIPS 180-4), written by `tools/world.py pin`. The hash of the
 
 ```
 ...
+axes 2
 include earth with place = (1.5e11, 0) m
 ```
 
@@ -1679,7 +1699,7 @@ accepted where `worlds/scene.lock` holds `worlds/parts/earth.scene` with the has
 part was edited and not pinned again:
 
 ```
-solar.scene:3:9-13: error E702: the part worlds/parts/earth.scene hashes to 4f1c...e2a0, and worlds/scene.lock pins
+solar.scene:4:9-13: error E702: the part worlds/parts/earth.scene hashes to 4f1c...e2a0, and worlds/scene.lock pins
   9b07...31d5.
   help: read the change to the part, then run python tools/world.py pin to pin it again.
 ```
@@ -1746,6 +1766,7 @@ F6).
 
 ```
 ...
+axes 2
 force push on Cart = (200, 0) N from 0 s to 2 s
 force push on Cart = (100, 0) N from 2 s to 3 s
 ```
@@ -1754,12 +1775,13 @@ accepted. Refused:
 
 ```
 ...
+axes 2
 force push on Cart = (200, 0) N from 0 s to 2 s
 force push on Cart = (100, 0) N from 1 s to 3 s
 ```
 
 ```
-push.scene:4:33-47: error E608: Cart's force push is set twice from 1 s to 2 s: at line 3 from 0 s to 2 s, and here
+push.scene:5:33-47: error E608: Cart's force push is set twice from 1 s to 2 s: at line 4 from 0 s to 2 s, and here
   from 1 s.
   help: give the second force another name to add the two, or start it at 2 s to change the first.
 ```
@@ -2596,13 +2618,14 @@ E412, types, rule S14: a slot marked <count> takes a count alone (D7).
 Refused:
   language 1
   scene "Example"
+  axes 2
   path Wheel
     kind polygon
     centre (0, 0) m
     radius 1 m
     period 2 s
     kicks 3.7
-  wheel.scene:8:9-11: error E412: kicks is a count, and 3.7 is a decimal.
+  wheel.scene:9:9-11: error E412: kicks is a count, and 3.7 is a decimal.
     help: write a whole number of kicks, such as 4.
 Accepted: the same program with kicks 8.
 ```
