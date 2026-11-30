@@ -653,6 +653,38 @@ ASSUMPTIONS = (
             "_iers_prints",
         ],
     ),
+    Assumption(
+        "A5.47",
+        "A body's pull from a body with a radius is the point mass's only outside its surface",
+        "A body with a radius is a sphere whose pull on a body outside it is G M / r^2 toward "
+        "its centre, as if its mass were at the centre (Newton's shell theorem, Principia Book I, "
+        "Section XII, Props. 70-73). Inside it the pull is the mass within the body's place, "
+        "falling linearly to zero at the centre: not G M / r^2. So the point-mass pull holds only "
+        "for r >= R, R the attracting body's radius. The engine refuses a body whose place may lie "
+        "inside that radius: the separation's range must lie at or beyond R, else the run stops, "
+        "naming both bodies, the separation's range and R. A body with no radius is a point and "
+        "is not checked. Bent (A0.43): a scene may let a body lie inside a radius, taking the "
+        "point-mass pull there, which is wrong inside a uniform sphere. Left out: the planet's "
+        "pull of a set_planet scene (A5.27) is not checked here; its sphere is a model, and its "
+        "height is the ground's (A5.21).",
+        [
+            "physics.gravitation.fields.Gravitation.forces",
+            "physics.gravitation.fields.Gravitation._outside",
+            "physics.gravitation.fields.Gravitation.by_radius",
+            "simulation.scene.Scene._by_gm",
+            "simulation.bends._inside_changed",
+        ],
+        [
+            "tests/test_tier5_inside_a_planet.py::test_a_shot_fired_at_3_km_s_from_100_km_up_is"
+            "_refused_when_it_reaches_the_surface",
+            "tests/test_tier5_inside_a_planet.py::test_a_circular_orbit_at_7_9_km_s_runs_a_full"
+            "_period_with_no_refusal",
+            "tests/test_tier5_inside_a_planet.py::test_a_body_with_no_radius_is_a_point_and_is"
+            "_never_refused",
+            "tests/test_tier5_inside_a_planet.py::test_a_scene_that_bends_a5_47_may_let_a_body"
+            "_lie_inside_a_radius",
+        ],
+    ),
 )
 
 TIER = 5  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
