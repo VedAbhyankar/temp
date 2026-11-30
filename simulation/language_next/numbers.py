@@ -141,7 +141,7 @@ def _upper_end(x):
 
 def _end(x, side):
     if x == 0.0:
-        return repr(x)  # a signed zero keeps its sign (section 8.2 does not say so; see the module note)
+        return repr(x)  # a signed zero keeps its sign (section 8.2 is silent on the sign; see the module note)
     return _lower_end(x) if side == "lower" else _upper_end(x)
 
 
