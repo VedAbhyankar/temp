@@ -29,6 +29,13 @@ from simulation.language_next.syntax import Span, Token
 from simulation.language_next.syntax import TokenKind as K
 
 _INTEGER = re.compile(r"[0-9]+")
+_QUOTE_ESCAPE = re.compile(r'\\(["\\])')
+
+
+def quoted_name(token: Token) -> Token:
+    """A quoted name as a NAME token holding its text without quotes, with `\\"` and `\\\\` read as one character each
+    (L10): `"Ball"` is Ball (S2), so a quoted name and a bare name with the same text are one name."""
+    return Token(kind=K.NAME, text=_QUOTE_ESCAPE.sub(r"\1", token.text[1:-1]), span=token.span)
 
 
 @dataclass(frozen=True)
@@ -52,12 +59,14 @@ class _Fail(Exception):
 
 
 class _Parser:
-    def __init__(self, tokens, file: str, trivia):
+    def __init__(self, tokens, file: str, trivia, word: Optional[str] = None):
         self.tokens = tuple(tokens)
         self.file = file
         self.trivia = trivia
         self.pos = 0
         self.errors: list[errors.Error] = []
+        self.word = word  # the word the statement expects after this expression (E215's help), or None
+        self.nesting = 0  # the parentheses and brackets open around the token read (E215 names the word only at 0)
 
     # ---- tokens -------------------------------------------------------------------------------------------------
 
@@ -281,10 +290,10 @@ class _Parser:
             self.advance()
             arguments = self.arguments() if self.at(K.LPAREN) else None
             return self.make_primary(first, name=token, arguments=arguments)
-        if token.kind is K.STRING:
+        if token.kind is K.STRING:  # a quoted name (S2): its name node holds its text without quotes
             first = self.pos
             self.advance()
-            return self.make_primary(first, string=token)
+            return self.make_primary(first, name=quoted_name(token))
         if self.at(K.KEYWORD, "dataset"):
             return self.record()
         if token.kind is K.LPAREN:
@@ -319,7 +328,11 @@ class _Parser:
             self.advance()
             self.unit_below()
         message = f"a number after a quantity begins its reciprocal unit, as in 1/s; found {token.text}."
-        self.report("E215", first, first, message)
+        if self.word is not None and self.nesting == 0:
+            help_text = f"separate the values with the word {self.word}, or write 1 1/s"
+            self.report("E215", first, first, message, help_text=help_text)
+        else:
+            self.report("E215", first, first, message)
 
     def uncertainty_ahead(self) -> bool:
         return self.at(K.PLUS_MINUS) or (
@@ -363,26 +376,48 @@ class _Parser:
         return self.make_primary(first, record=record)
 
     def group(self) -> S.Primary:
-        """A parenthesis: one expression is a grouping, two or more separated by commas a vector (G12)."""
+        """A parenthesis: one expression is a grouping, two or more separated by commas a vector (G12). A unit after a
+        grouping of one expression is E218 (G16: a unit follows a number or a vector only); it is read and left out."""
         first = self.pos
         self.expect(K.LPAREN)
-        items = [self.need(self.expr())]
-        while self.at(K.COMMA):
-            self.advance()
-            items.append(self.need(self.expr()))
+        self.nesting += 1
+        try:
+            items = [self.need(self.expr())]
+            while self.at(K.COMMA):
+                self.advance()
+                items.append(self.need(self.expr()))
+        finally:
+            self.nesting -= 1
         self.expect(K.RPAREN)
-        unit = self.unit() if self.starts_unit() else None
+        unit = None
+        if self.starts_unit():
+            if len(items) == 1:
+                self.unit_after_grouping()
+            else:
+                unit = self.unit()
         return self.make_primary(first, unit=unit, items=tuple(items))
+
+    def unit_after_grouping(self) -> None:
+        """E218 at the unit after a grouping of one expression, through the unit (the parse goes on after it, E3)."""
+        first = self.pos
+        self.unit(report=False)
+        written = self.written(first, self.pos - 1)
+        message = f"a unit stands after a number or a vector; {written} follows a grouping."
+        self.report("E218", first, self.pos - 1, message)
 
     def arguments(self) -> S.Arguments:
         first = self.pos
         self.expect(K.LPAREN)
         items: list[S.Argument] = []
-        if not self.at(K.RPAREN):
-            items.append(self.argument())
-            while self.at(K.COMMA):
-                self.advance()
+        self.nesting += 1
+        try:
+            if not self.at(K.RPAREN):
                 items.append(self.argument())
+                while self.at(K.COMMA):
+                    self.advance()
+                    items.append(self.argument())
+        finally:
+            self.nesting -= 1
         self.expect(K.RPAREN)
         return S.Arguments(items=tuple(items), comments=(), span=self.span(first, self.pos - 1))
 
@@ -523,12 +558,18 @@ def describe(power: S.Power) -> str:
         return "a call"
     if primary.name is not None:
         return "a name"
+    if len(primary.items) == 1:
+        return "a grouping"
     return "an expression"
 
 
-def parse_expression(tokens, start: int = 0, *, file: str = "program.scene", trivia=()) -> Parsed:
-    """The expression of section 2.5 at token index `start`, with its errors (E214, E215, E217, E218)."""
-    parser = _Parser(tokens, file, trivia)
+def parse_expression(
+    tokens, start: int = 0, *, file: str = "program.scene", trivia=(), word: Optional[str] = None
+) -> Parsed:
+    """The expression of section 2.5 at token index `start`, with its errors (E214, E215, E217, E218). `word` is the
+    word the statement expects after the expression (for example "in" after a param's value), which E215's help names;
+    the statements' parser passes it where it knows the word, and it is None inside a construct's phrase."""
+    parser = _Parser(tokens, file, trivia, word)
     parser.pos = start
     try:
         node = parser.expr()
