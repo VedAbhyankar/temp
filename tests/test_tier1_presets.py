@@ -59,7 +59,7 @@ from mathematics.vector import Vector, Vector2, Vector3
 from mathematics.vector import agrees as vectors_agree
 from simulation import presets, readings
 from simulation.scene import Scene
-from simulation.uniform_field import surface_pull
+from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
 
 TIER1 = [preset for preset in presets.ALL if preset.tier == 1]
 MS = METRE_PER_SECOND
@@ -75,6 +75,25 @@ def at(*values):
 
 # The calculator's moment for each event, exact or quoted.
 EXPECTED_EVENTS = {
+    # Stop 1, build t1a: the calculator's moments, and the watches' windows around them.
+    "VERTICAL_THROW_APEX": [],
+    "AIR_PREVIEW": [
+        ("Ball reaches v_y = 0 m/s", quoted("1.33416", SECOND)),
+        ("Ball reaches y = 0 m", quoted("2.71738", SECOND)),
+    ],
+    "GALILEOS_CANNON_ON_THE_TOWER": [
+        ("Shot 1000 braccia reaches y = 0 m", quoted("3.19109", SECOND)),
+        ("Shot 4000 braccia reaches y = 0 m", quoted("3.19109", SECOND)),
+        ("Shot 6000 braccia reaches y = 0 m", quoted("3.19109", SECOND)),
+        ("Shot 10000 braccia reaches y = 0 m", quoted("3.19109", SECOND)),
+    ],
+    "LONG_SHOT": [
+        ("Shot to 1 km reaches y = 0 m", quoted("14.2710", SECOND)),
+        ("Shot to 10 km reaches y = 0 m", quoted("45.1289", SECOND)),
+        ("Shot to 100 km reaches y = 0 m", quoted("142.710", SECOND)),
+    ],
+    "YBC_7289_DIAGONAL": [],
+    "NORMS_AROUND_THE_CIRCLE": [],
     "LAUNCH_45": [
         ("Ball reaches v_y = 0 m/s", quoted("1.4401", SECOND)),
         ("Ball reaches y = 0 m", quoted("2.88021", SECOND)),
@@ -182,6 +201,16 @@ EXPECTED_EVENTS = {
 
 # The watched body's position at an event, axis by axis.
 EXPECTED_POSITIONS = {
+    # Stop 1, build t1a: the calculator's places at the watches' moments.
+    ("AIR_PREVIEW", "Ball reaches v_y = 0 m/s"): at("~17.732", "~9.227"),
+    ("AIR_PREVIEW", "Ball reaches y = 0 m"): at("~34.088", "0"),
+    ("GALILEOS_CANNON_ON_THE_TOWER", "Shot 1000 braccia reaches y = 0 m"): at("~567.1", "0"),
+    ("GALILEOS_CANNON_ON_THE_TOWER", "Shot 4000 braccia reaches y = 0 m"): at("~2268.4", "0"),
+    ("GALILEOS_CANNON_ON_THE_TOWER", "Shot 6000 braccia reaches y = 0 m"): at("~3402.6", "0"),
+    ("GALILEOS_CANNON_ON_THE_TOWER", "Shot 10000 braccia reaches y = 0 m"): at("~5671.0", "0"),
+    ("LONG_SHOT", "Shot to 1 km reaches y = 0 m"): at("~1000", "0"),
+    ("LONG_SHOT", "Shot to 10 km reaches y = 0 m"): at("~10000", "0"),
+    ("LONG_SHOT", "Shot to 100 km reaches y = 0 m"): at("~100000", "0"),
     ("GALILEOS_FOLIO_116V_FLIGHTS", "Slides from 1000 reaches y = 0 m"): at("~1.710697", "0"),
     ("GALILEOS_FOLIO_116V_FLIGHTS", "Slides from 828 reaches y = 0 m"): at("~1.656640", "0"),
     ("GALILEOS_FOLIO_116V_FLIGHTS", "Slides from 800 reaches y = 0 m"): at("~1.730094", "0"),
@@ -664,6 +693,8 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
         **{name: getattr(angles, name) for name in ("degrees", "polar", "spherical", "cos", "sin")},
         "PI": angles.PI,
         "surface_pull": surface_pull,  # the planet's pull, as the language writes it
+        "uniform_field_model_error": uniform_field_model_error,  # Stop 1: the field's own errors
+        "turning_model_error": turning_model_error,
         "PER_SECOND": rate_law.PER_SECOND,  # A1.5 bent: a coupling is a rate
         "curvilinear": curvilinear,
         "helix": helix,

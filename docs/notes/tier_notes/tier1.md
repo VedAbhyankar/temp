@@ -556,6 +556,12 @@ The spec's Tier 1 scope is three things: position, velocity and acceleration as 
 | Relative velocity | By addition: a velocity given through a moving medium | [Crossing straight over](preset:CROSSING_STRAIGHT_OVER), [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART), [Climbing in a crosswind](preset:CLIMB_IN_A_CROSSWIND) |
 | Relative velocity | An alternate universe: A1.13 bent to a limiting speed, a preview of Tier 13a | [Speeds that do not add: a limiting speed](preset:SPEEDS_THAT_DO_NOT_ADD) |
 | Projectile | An alternate universe: A1.5 bent to a coupling k, a_x = -k v_y | [A world where the axes talk](preset:A_WORLD_WHERE_THE_AXES_TALK) |
+| Projectile | Breakdown: the uniform field's turning over a long range, the error carried | [A long shot: the field's turning](preset:LONG_SHOT) |
+| Projectile | The top of a vertical throw: the velocity's direction refused where its length is zero | [A ball thrown straight up, at its apex](preset:VERTICAL_THROW_APEX) |
+| Projectile | Breakdown: a drag growing with the speed, a first-order preview whose error is carried | [An air preview: a drag that grows with the speed](preset:AIR_PREVIEW) |
+| Projectile | Historical apparatus: Galileo's shots from a tower, the same fall for every shot (Dialogo, Second Day, p. 148) | [Galileo's gun on the tower](preset:GALILEOS_CANNON_ON_THE_TOWER) |
+| The metric and taxicab space | Historical apparatus: the diagonal of a square of side 30 on YBC 7289, read in three metrics | [The diagonal of a square of side 30](preset:YBC_7289_DIAGONAL) |
+| The metric and taxicab space | Sweep and breakdown: one speed read under three norms at seven headings | [Ten metres a second at seven headings](preset:NORMS_AROUND_THE_CIRCLE) |
 | Relative velocity | A shared acceleration, seen from a falling body | [The monkey and the hunter](preset:MONKEY_AND_HUNTER) |
 | Relative velocity | A stone let go from a moving ship: its velocity kept, its range from the mast 0 m | [A stone from the masthead of a moving ship](preset:STONE_FROM_THE_MAST) |
 | Relative velocity | Motion shared with a moving body: straight up and down from it | [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART) |
