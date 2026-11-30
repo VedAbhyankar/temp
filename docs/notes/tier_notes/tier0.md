@@ -835,3 +835,43 @@ Physical quantities are never compared with ==; two agree when their error range
 
 A plain number is the binary64 value it is, exactly; an integer binary64 cannot hold is a range holding it, its nominal value the nearest float. A decimal meant exactly enters through decimal(), with the gap to its binary value as its range; a measured figure enters through quoted(), with half a unit of its last digit. Text that is no decimal figure is refused, whatever was written before it. The functions of quantities (sqrt, agrees, between, widened_by) take a Quantity and refuse a plain number by name.
 
+### A0.11 No guessing
+
+Where an error range is too wide to decide what an operation needs, a divisor that may be zero, a square root of what may be negative, an acceleration that may be zero, a discriminant that may be negative, a comparison whose two ranges overlap, the engine raises IndeterminateError. A comparison is true when every member of the first range stands in the relation to every member of the second, false when none does.
+
+### A0.12 Quantities do not change
+
+A quantity, once made, never changes; motion changes a particle by giving it new quantities.
+
+### A0.13 A point on a line
+
+A particle is a point on one straight line: a position, a velocity and an acceleration along it, whose signs give direction along the line, and nothing else: no size, no shape, no second axis.
+
+### A0.14 Falling does not depend on the body
+
+How a particle accelerates is given outright, and nothing about what it is derives it: a particle carries no mass or any property that could make two bodies dropped together fall apart (Galileo's result, built in).
+
+### A0.15 Acceleration is constant through a step
+
+A particle's acceleration holds from the start of a step to its end; it changes only between steps, and Euler's error bound is proven for exactly that.
+
+### A0.16 Forward Euler, its error declared
+
+Forward Euler is Tier 0's one integrator: the position moves at the velocity the step began with, then the velocity gains a*dt. Its truncation error, at most 0.5*|a|*dt**2 a step, is added to the position's range, and the position itself receives no correction.
+
+### A0.17 Time steps forward
+
+A time step must be surely positive: zero, negative, or possibly either, is refused in our universe. Lifted (creative mode), a step surely negative runs the same Euler step backward, and its bound holds: for a constant a, x(t + h) = x + v h + a h^2 / 2 for every real h, so the truncation of A0.16 encloses it; the rate law's bound |w|^2 / (2 (1 - |w|)), w = k dt, holds for either sign of dt (creative_mode.md, section 3). Bendable (A0.43, Stop 1): a universe whose step is surely negative, read on the step's line and the scene's.
+
+### A0.18 The calculator is a reference
+
+The closed forms never move a particle; they are the exact reference the stepped motion is validated against.
+
+### A0.19 Resting is not arriving
+
+A body at rest at a place for all time has no moment of arriving there, and two bodies moving as one have no moment of meeting: the calculator gives none.
+
+### A0.20 One number is one number
+
+A quantity less itself is exactly zero, however wide its range; and a decimal is the same number each time it is written, so decimal() returns one quantity for it. Two bodies given -9.8 m/s^2 fall at one rate, their accelerations' difference exactly zero, a range of radius zero.
+

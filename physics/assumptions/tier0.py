@@ -278,11 +278,7 @@ ASSUMPTIONS = (
     Assumption(
         "A0.11",
         "No guessing",
-        "Where an error range is too wide to decide what an operation needs, a divisor that may "
-        "be zero, a square root of what may be negative, an acceleration that may be zero, a "
-        "discriminant that may be negative, a comparison whose two ranges overlap, the engine "
-        "raises IndeterminateError. A comparison is true when every member of the first range "
-        "stands in the relation to every member of the second, false when none does.",
+        "Where a range is too wide to decide an operation, the engine raises IndeterminateError; a comparison is true only when every member of the ranges agrees. Long text: docs/notes/tier_notes/tier0.md, A0.11.",
         [
             f"{_QUANTITY}.Quantity.__truediv__",
             f"{_QUANTITY}.Quantity._decide",
@@ -300,53 +296,73 @@ ASSUMPTIONS = (
             "random_boxes",
             f"{_MOTION}test_calculator_will_not_guess_when_an_acceleration_may_be_zero",
         ],
+        kind="invariant",
+        bend=NoBend("a guessed answer is the refusal the ranges exist to prevent; no bend allows one"),
+        lift="held",
+        shown_by=("HOVER",),
+        book="none yet",
     ),
     Assumption(
         "A0.12",
         "Quantities do not change",
-        "A quantity, once made, never changes; motion changes a particle by giving it new "
-        "quantities.",
+        "A quantity, once made, never changes; motion gives a particle new quantities instead. Long text: docs/notes/tier_notes/tier0.md, A0.12.",
         [f"{_QUANTITY}.Quantity.__setattr__"],
         [f"{_ARITHMETIC}test_a_quantity_cannot_be_changed_once_made"],
+        kind="invariant",
+        bend=NoBend("a changed quantity would void the proof of every range it entered"),
+        lift="held",
+        shown_by=("none yet",),
+        book="none yet",
     ),
     Assumption(
         "A0.13",
         "A point on a line",
-        "A particle is a point on one straight line: a position, a velocity and an acceleration "
-        "along it, whose signs give direction along the line, and nothing else: no size, no "
-        "shape, no second axis.",
+        "A particle is a point on one straight line, with a position, velocity and acceleration along it, and nothing else: no size, shape or second axis. Long text: docs/notes/tier_notes/tier0.md, A0.13.",
         [_PARTICLE],
         [
             f"{_REGISTRY}test_a_particle_is_a_point_with_position_velocity_and_acceleration_alone",
             f"{_LAYERS}test_no_module_names_a_concept_from_a_later_tier",
         ],
+        kind="idealisation",
+        limit="Margin L over d: the body's size over the distance the motion covers. Past 1 % (a chosen margin) the body's extent moves, not a point, and the position misses by about L/2 (Goldstein, Classical Mechanics, on rigid bodies).",
+        bend=NoBend("a size is a later model, added with rigid bodies, not a value of this particle"),
+        lift="held",
+        shown_by=("none yet",),
+        book="none yet",
     ),
     Assumption(
         "A0.14",
         "Falling does not depend on the body",
-        "How a particle accelerates is given outright, and nothing about what it is derives it: a particle carries "
-        "no mass or any property that could make two bodies dropped together fall apart "
-        "(Galileo's result, built in).",
+        "A particle's acceleration is given outright: nothing about the body derives it, so bodies dropped together fall alike (Galileo's result, built in). Long text: docs/notes/tier_notes/tier0.md, A0.14.",
         [_PARTICLE],
         [f"{_REGISTRY}test_a_particle_is_a_point_with_position_velocity_and_acceleration_alone"],
+        kind="law",
+        limit="Margin F_drag over m g, the drag force over the weight. Past 1 % (a chosen margin) falls differ by about that fraction in time (Galileo 1638, Third Day; the drag law is Tier 9's).",
+        bend=NoBend("a mass-dependent pull is an alternate universe the registry does not yet register"),
+        lift="held",
+        shown_by=("HALVING_THE_STEP", "TIMES_SQUARED", "ODD_NUMBERS", "THROWN_UP", "LEDGE_THROW", "DROPPED_AND_THROWN", "ROCKET", "ADDED_ACCELERATION", "GALILEOS_INCLINED_PLANE", "LAUNCH_45", "PROJECTILE_IN_COMPONENTS", "SAME_UPWARD_SPEED", "COMPLEMENTARY_ANGLES", "ROLLED_OFF_A_TABLE", "SEMI_PARABOLA", "MONKEY_AND_HUNTER", "CLIFF_LAUNCH", "KICK_TO_THE_SIDE", "GALILEOS_CHORDS", "SLANTED_ACCELERATION", "THROWN_AT_A_WALL", "BALL_FROM_A_MOVING_CART", "PROJECTILE_DECOMPOSED", "FLAT_CROSS_PRODUCT", "MASSES_FALL_TOGETHER",),
+        book="none yet",
     ),
     Assumption(
         "A0.15",
         "Acceleration is constant through a step",
-        "A particle's acceleration holds from the start of a step to its end; it changes only "
-        "between steps, and Euler's error bound is proven for exactly that.",
+        "A particle's acceleration holds from a step's start to its end, changing only between steps; Euler's error bound is proven for exactly that. Long text: docs/notes/tier_notes/tier0.md, A0.15.",
         [f"{_PARTICLE}.step"],
         [
             f"{_REGISTRY}test_an_acceleration_changed_between_steps_holds_the_exact_motion",
             f"{_MOTION}test_eulers_declared_error_holds_the_exact_motion_at_every_step",
         ],
+        kind="idealisation",
+        limit="Margin j dt over |a|, with j the jerk da/dt. Past it the step adds the next Taylor term, j dt^3 / 6, to the error of A0.16 (Hairer, Norsett and Wanner 1993, II.1).",
+        bend=NoBend("a changing acceleration within a step is a different integrator, added as a method in a later tier"),
+        lift="held",
+        shown_by=("none yet",),
+        book="none yet",
     ),
     Assumption(
         "A0.16",
         "Forward Euler, its error declared",
-        "Forward Euler is Tier 0's one integrator: the position moves at the velocity the step "
-        "began with, then the velocity gains a*dt. Its truncation error, at most 0.5*|a|*dt**2 "
-        "a step, is added to the position's range, and the position itself receives no correction.",
+        "Forward Euler moves the position at the velocity the step began with, then adds a dt to the velocity; its error, 0.5 |a| dt^2 a step, is added to the range. Long text: docs/notes/tier_notes/tier0.md, A0.16.",
         [f"{_PARTICLE}.step", f"{_QUANTITY}.Quantity.widened_by"],
         [
             f"{_MOTION}test_car_accelerating_from_rest_at_2m_per_s2_for_10s_reaches_20m_per_s"
@@ -355,51 +371,68 @@ ASSUMPTIONS = (
             f"{_MOTION}test_a_body_whose_acceleration_may_be_zero_within_its_range_steps_on_and_holds"
             "_its_motion",
         ],
+        kind="numerical",
+        limit="Margin the global error 0.5 |a| t dt against the length L the answer is read in. Past it the error grows linearly in t and the declared range is too narrow (Hairer, Norsett and Wanner 1993, II.1).",
+        bend=NoBend("a higher-order integrator is a different method, added in a later tier, not a value of Euler"),
+        lift="held",
+        shown_by=("EULER_ERROR_GROWS",),
+        book="none yet",
     ),
     Assumption(
         "A0.17",
         "Time steps forward",
-        "A time step must be surely positive: zero, negative, or possibly either, is refused in "
-        "our universe. Lifted (creative mode), a step surely negative runs the same Euler step "
-        "backward, and its bound holds: for a constant a, x(t + h) = x + v h + a h^2 / 2 for every "
-        "real h, so the truncation of A0.16 encloses it; the rate law's bound |w|^2 / (2 (1 - |w|)), "
-        "w = k dt, holds for either sign of dt (creative_mode.md, section 3). Bendable (A0.43, Stop 1): "
-        "a universe whose step is surely negative, read on the step's line and the scene's.",
+        "A time step must be surely positive: zero, negative or possibly either is refused in our universe, where time runs forward through the step. Long text: docs/notes/tier_notes/tier0.md, A0.17.",
         [f"{_PARTICLE}.step", f"{_ENGINE}.rate_law.RateParticle1D.step"],
         [f"{_MOTION}test_time_only_steps_forward",
          "tests/test_tier0_enforcement.py::test_the_refusals_of_the_calculator_and_the_steps_name_their_ids",
          "tests/test_tier0_enforcement.py::test_a_lifted_a0_17_runs_both_steps_backward_with_the_bound_holding",
-         "tests/test_stop01_bends.py::test_our_time_steps_forward_and_a_bent_universe_refuses_a_forward_step"],  # fmt: skip
+         "tests/test_stop01_bends.py::test_our_time_steps_forward_and_a_bent_universe_refuses_a_forward_step"],
+        kind="numerical",
+        limit="Margin dt over zero, in seconds. Past it, a step that is zero or surely negative is refused in our universe; lifted, it runs backward with the error 0.5 |a| dt^2 (creative_mode.md, section 3).",
+        bend="A0.17",
+        lift="liftable",
         liftable=True,
+        shown_by=("TIME_RUN_BACKWARDS",),
+        book="none yet",
     ),
     Assumption(
         "A0.18",
         "The calculator is a reference",
-        "The closed forms never move a particle; they are the exact reference the stepped "
-        "motion is validated against.",
+        "The closed forms never move a particle; they are the exact reference against which the stepped motion is validated. Long text: docs/notes/tier_notes/tier0.md, A0.18.",
         [_CALCULATOR],
         [f"{_REGISTRY}test_the_calculator_never_moves_a_particle"],
+        kind="convention",
+        bend=NoBend("a reference states the answer; it does not choose the motion, so it has no value to bend"),
+        lift="held",
+        shown_by=("none yet",),
+        book="docs/book/src/02-falling.md",
     ),
     Assumption(
         "A0.19",
         "Resting is not arriving",
-        "A body at rest at a place for all time has no moment of arriving there, and two bodies "
-        "moving as one have no moment of meeting: the calculator gives none.",
+        "A body at rest at a place has no moment of arriving there, and bodies moving as one have no moment of meeting: the calculator reports none. Long text: docs/notes/tier_notes/tier0.md, A0.19.",
         [f"{_CALCULATOR}._real_roots"],
         [f"{_MOTION}test_calculator_gives_a_cart_at_rest_no_moment_of_reaching_anywhere"],
+        kind="convention",
+        bend=NoBend("an empty set of arrival moments is the definition the calculator uses, not a quantity to bend"),
+        lift="held",
+        shown_by=("BALL_FROM_A_MOVING_CART",),
+        book="none yet",
     ),
     Assumption(
         "A0.20",
         "One number is one number",
-        "A quantity less itself is exactly zero, however wide its range; and a decimal is "
-        "the same number each time it is written, so decimal() returns one quantity for it. "
-        "Two bodies given -9.8 m/s^2 fall at one rate, their accelerations' difference "
-        "exactly zero, a range of radius zero.",
+        "A quantity less itself is exactly zero however wide its range, and a decimal written twice is one quantity: two bodies at -9.8 m/s^2 share one acceleration. Long text: docs/notes/tier_notes/tier0.md, A0.20.",
         [f"{_QUANTITY}.Quantity.__sub__", f"{_QUANTITY}.decimal"],
         [
             f"{_ARITHMETIC}test_a_quantity_less_itself_is_exactly_zero",
             f"{_ARITHMETIC}test_the_same_decimal_written_twice_is_one_number",
         ],
+        kind="invariant",
+        bend=NoBend("exact cancellation is what the range arithmetic proves; a bend would let x - x differ from zero"),
+        lift="held",
+        shown_by=("HALVING_THE_STEP", "TIMES_SQUARED", "ODD_NUMBERS", "THROWN_UP", "LEDGE_THROW", "DROPPED_AND_THROWN", "ROCKET", "ADDED_ACCELERATION", "GALILEOS_INCLINED_PLANE", "LAUNCH_45", "PROJECTILE_IN_COMPONENTS", "SAME_UPWARD_SPEED", "COMPLEMENTARY_ANGLES", "ROLLED_OFF_A_TABLE", "SEMI_PARABOLA", "MONKEY_AND_HUNTER", "CLIFF_LAUNCH", "KICK_TO_THE_SIDE", "GALILEOS_CHORDS", "SLANTED_ACCELERATION", "THROWN_AT_A_WALL", "BALL_FROM_A_MOVING_CART", "PROJECTILE_DECOMPOSED", "FLAT_CROSS_PRODUCT",),
+        book="none yet",
     ),
     Assumption(
         "A0.21",
