@@ -9,6 +9,7 @@ E218 at their spans.
 
 from __future__ import annotations
 
+import functools
 from pathlib import Path
 
 import pytest
@@ -801,3 +802,147 @@ def test_every_accepted_program_parses_with_no_error(path):
 def test_every_corpus_program_parses_with_no_error(path):
     result = _run(path.read_text(encoding="utf-8"), path.name)
     assert result.errors == (), [(e.code, e.message) for e in result.errors]
+
+
+# ---- the recovery (E4, E5; build sprint B12) -------------------------------------------------------------------------
+#
+# C2 is the two-faults program of E401d. Its two faults are type faults (E401, the checker's), so the parser reads
+# both lines with no syntax error and the checker reports both. The parser's own two-fault case is C2 with a syntax
+# fault on each of its two lines; both are reported once, in order, at their spans.
+
+C2 = 'language 1\nscene "Example"\nbody B\n  mass 2 s\n  x 3 kg\n'
+C2_SYNTAX = 'language 1\nscene "Example"\nbody B\n  mass 2 kg )\n  x 3 m )\n'
+
+
+def _body_constructs(result):
+    body = result.tree.body if result.tree is not None else None
+    return [] if body is None else [s.alternative for s in body.statements]
+
+
+def test_C2_parses_with_no_syntax_error_so_the_checker_sees_both_properties():
+    result = _run(C2, "c2.scene")
+    assert result.errors == ()
+    block = _body_constructs(result)[0].block
+    assert [c.word.text for c in block.constructs] == ["mass", "x"]
+
+
+def test_C2_with_a_syntax_fault_on_each_line_gives_both_errors_in_order_at_their_spans():
+    result = _run(C2_SYNTAX, "c2.scene")
+    assert [(e.code, e.primary.line, e.primary.first, e.primary.last) for e in result.errors] == [
+        ("E200", 4, 13, 13),
+        ("E200", 5, 9, 9),
+    ]
+
+
+def test_a_broken_property_inside_a_block_skips_its_line_and_keeps_the_block():
+    text = 'language 1\nscene "x"\nbody Ball\n  mass 2 kg )\n  x 3 m\n  v 1 m/s\n'
+    result = _run(text, "t.scene")
+    assert [e.code for e in result.errors] == ["E200"]
+    block = _body_constructs(result)[0].block
+    assert [c.word.text for c in block.constructs] == ["x", "v"]
+
+
+def test_a_broken_property_does_not_end_the_block_at_its_dedent_early():
+    text = 'language 1\nscene "x"\nbody Ball\n  x 3 m )\n  v 1 m/s\nlet y = 2 m\n'
+    result = _run(text, "t.scene")
+    assert [e.code for e in result.errors] == ["E200"]
+    assert [type(s.alternative).__name__ for s in result.tree.body.statements] == ["Construct", "Let"]
+    assert [c.word.text for c in _body_constructs(result)[0].block.constructs] == ["v"]
+
+
+def test_a_statement_left_out_by_an_error_still_declares_its_name():
+    result = _run('language 1\nscene "x"\nlet x 3 m\n', "t.scene")
+    assert [e.code for e in result.errors] == ["E200"]
+    assert [t.text for t in result.declared] == ["x"]
+
+
+def test_a_construct_left_out_by_an_error_declares_the_name_it_read():
+    result = _run('language 1\nscene "x"\nbody Ball )\n', "t.scene")
+    assert [e.code for e in result.errors] == ["E200"]
+    assert [t.text for t in result.declared] == ["Ball"]
+
+
+def test_a_statement_that_fails_before_its_name_declares_nothing():
+    result = _run('language 1\nscene "x"\nlet = 3 m\n', "t.scene")
+    assert [e.code for e in result.errors] == ["E200"]
+    assert result.declared == ()
+
+
+def test_an_error_inside_an_expression_does_not_stop_the_next_statement():
+    result = _run('language 1\nscene "x"\nlet a = 2 m +\nlet b = 2 m\n', "t.scene")
+    assert [e.code for e in result.errors] == ["E200"]
+    assert [type(s.alternative).__name__ for s in result.tree.body.statements] == ["Let"]
+    assert result.tree.body.statements[0].alternative.name.text == "b"
+
+
+def test_an_unexpected_indent_is_reported_once_and_its_block_is_skipped():
+    text = 'language 1\nscene "x"\nlet a = 1 m\n  let b = 2 m\n  let c = 3 m\nlet d = 4 m\n'
+    result = _run(text, "t.scene")
+    assert [e.code for e in result.errors] == ["E200"]
+    assert result.errors[0].primary.line == 4
+    assert [s.alternative.name.text for s in result.tree.body.statements] == ["a", "d"]
+
+
+def test_an_over_indented_line_after_a_broken_property_is_skipped_with_it_and_the_block_keeps_its_end():
+    text = 'language 1\nscene "x"\nbody Ball\n  x 3 m )\n      v 1 m/s\n  w 2 m\nlet y = 2 m\n'
+    result = _run(text, "t.scene")
+    assert [e.code for e in result.errors] == ["E200"]
+    assert [type(s.alternative).__name__ for s in result.tree.body.statements] == ["Construct", "Let"]
+    assert [c.word.text for c in _body_constructs(result)[0].block.constructs] == ["w"]
+
+
+def test_every_error_is_reported_once_at_one_span():
+    text = 'language 1\nscene "x"\nbody B\n  mass 2 kg )\n  x 3 m ) (\nlet q = (1 m\n'
+    result = _run(text, "t.scene")
+    spans = [(e.primary.line, e.primary.first, e.primary.last) for e in result.errors]
+    assert len(spans) == len(set(spans))
+
+
+# The fuzz: over the accepted programs, one line cut, one token deleted and one indentation changed, from a fixed seed.
+# No input makes the parser raise or loop, and no error is reported twice at one span.
+
+FUZZ_SEED = 20261201
+FUZZ_CASES = 300
+
+
+@functools.lru_cache(maxsize=None)
+def _fuzz_mutants():
+    import random
+
+    rng = random.Random(FUZZ_SEED)
+    sources = [p.read_text(encoding="utf-8") for p in sorted(ACCEPTED.iterdir())]
+    mutants = []
+    for index in range(FUZZ_CASES):
+        text = sources[rng.randrange(len(sources))]
+        lines = text.split("\n")
+        kind = index % 3
+        k = rng.randrange(len(lines))
+        if kind == 0:  # one line cut at a random column
+            cut = rng.randrange(len(lines[k]) + 1)
+            lines[k] = lines[k][:cut]
+        elif kind == 1:  # one token deleted from a line
+            words = lines[k].split(" ")
+            if len(words) > 1:
+                del words[rng.randrange(len(words))]
+            lines[k] = " ".join(words)
+        else:  # one indentation changed by two spaces, or removed
+            if lines[k].startswith("  ") and rng.random() < 0.5:
+                lines[k] = lines[k][2:]
+            else:
+                lines[k] = "  " + lines[k]
+        mutants.append("\n".join(lines))
+    return mutants
+
+
+@pytest.mark.parametrize("index", range(FUZZ_CASES))
+def test_fuzzed_programs_never_raise_and_report_each_error_once(index):
+    text = _fuzz_mutants()[index]
+    result = _run(text, "fuzz.scene")
+    spans = [(e.primary.line, e.primary.first, e.primary.last) for e in result.errors]
+    assert len(spans) == len(set(spans)), [(e.code, e.message) for e in result.errors]
+
+
+def test_a_broken_header_is_reported_once_and_the_statements_after_it_are_read():
+    result = _run('language 1\nscene "x" )\nlet a = 1 m\nlet b = (2 m\nlet q = 3 m\n', "t.scene")
+    assert [e.code for e in result.errors] == ["E200", "E210"]
+    assert [s.alternative.name.text for s in result.tree.body.statements] == ["a", "q"]
