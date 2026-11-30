@@ -4,7 +4,7 @@ A ball is thrown from the ground at (5, 14.7) m/s toward a wall 10 m away. How h
 
 ### The calculator's answer
 
-The axis along answers when: 5t = 10 at t = 2 s. The axis up answers where: y = 14.7 × 2 − 4.9 × 2² = 9.8 m, with v_y = 14.7 − 9.8 × 2 = −4.9 m/s. It is already falling, at v = (5, −4.9) m/s. Its top came earlier, at 1.5 s, at (7.5, 11.025) m, 2.5 m short of the wall.
+The axis along answers when: 5t = 10 at t = 2 s. The axis up answers where: y = 14.7 × 2 − 4.910112 × 2² = 9.7596 m, with v_y = 14.7 − 9.820223 × 2 = −4.9404 m/s. It is already falling, at v = (5, −4.9404) m/s. Its top came earlier, at t = 14.7 / 9.820223 = 1.4969 s, at (7.4846, 11.0023) m, 2.5154 m short of the wall.
 
 ### In the scene
 
@@ -12,17 +12,23 @@ A flat scene. The Ball starts at (0, 0) m, moving at (5, 14.7) m/s, with a = (0,
 
 ### Look
 
-At t = 1 s, (5, 9.7948 ± 0.005) m, where ± 0.005 m is its range. The calculator's is (5, 9.78989) m; v = (5, 4.87978) m/s. Along, with no acceleration, it is exactly at 5 m.
+At t = 1 s, the ball is at (5, 9.7948 ± 0.005) m, where ± 0.005 m is its range. The calculator's is (5, 9.78989) m; v = (5, 4.87978) m/s. Along, with no acceleration, it is exactly at 5 m.
 
-At t = 2 s, the wall is reached in the step ending at 2 s. The window, 1.9989 s to 2.0011 s, holds the calculator's 2 s: validated. Over it the ball is at (10 ± 9.4 × 10⁻¹³ m, 9.76937 ± 0.0099) m, against the calculator's (10, 9.75955) m; v = (5, −4.94045) m/s, falling. The ball is 9.76 m up at the wall, and the top, 11.0023 m, came earlier, at 1.4965 s, validated: its window runs from 1.49599 s to 1.49701 s.
+At t = 1.5 s, the ball is at (7.5 ± 8.5 × 10⁻¹³, 11.0096 ± 0.0074) m, with v = (5, −0.030335) m/s. It is just past its top.
+
+At t = 1.4965 s, the top is noticed: the v_y watch's event has the window 1.4965 ± 0.00051 s, from 1.49599 s to 1.49701 s, which holds the calculator's 1.49691 s, so it is validated. The ball's height there is 11.0023 m.
+
+At t = 2 s, the wall is reached in the step ending at 2 s. The window, 2 ± 0.0011 s, from 1.9989 s to 2.0011 s, holds the calculator's 2 s: validated. Over it the ball is at (10 ± 9.4 × 10⁻¹³ m, 9.76937 ± 0.0099) m, against the calculator's (10, 9.75955) m; v = (5, −4.94045) m/s, falling. The ball is 9.77 m up at the wall, and the scene stops there.
 
 ### What it shows
 
 Hitting a target at a given distance is two questions, one per axis. Along: when does it get there? Up: where is it then? The independence of the axes is used here as a method.
 
+The 2D/3D switch: the scene is a plane, and a line refuses it, because the ball's velocity has a part off the x axis. Set to space, the ball keeps z = 0, the sandbox adds that zero to its readings, and the numbers stay the same.
+
 ### Try
 
-Throw it twice as fast along, at (10, 14.7) m/s. It reaches the wall at 1 s, at the same 9.8 m up, but still rising, at 4.9 m/s. Its top would come at 1.5 s, after the scene has stopped, so the v_y watch never answers.
+Throw it twice as fast along, at (10, 14.7) m/s. The prediction is that it reaches the wall at 1 s, 9.79 m up, still rising at 4.88 m/s. The run's window is 1 ± 0.0011 s, validated, and the scene stops at 1.001 s with the ball at (10.01 ± 8.1 × 10⁻¹³, 9.79968 ± 0.005) m, moving at (10, 4.86996) m/s. Its top would come at 1.4969 s, after the scene has stopped, so the v_y watch never answers.
 
 ### Build it yourself
 
