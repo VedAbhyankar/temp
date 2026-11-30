@@ -1280,7 +1280,7 @@ result's type. Version 1's functions:
 | `norm(u)` | u : V(n, D, k) | Q(D, k) | 1 |
 | `dot(u, w)` | u : V(n, D₁, k₁), w : V(n, D₂, k₂) | Q(D₁D₂, k₁ + k₂) | 1 |
 | `cross(u, w)` | u, w as for `dot`, n = 3 | V(3, D₁D₂, k₁ + k₂) | 6 |
-| `angle(u, w)` | u : V(n, D₁, k₁), w : V(n, D₂, k₂) | Q(1, 1) | 1 |
+| `angle(u, w)` | u : V(n, D₁, k₁), w : V(n, D₂, k₂) | Q(1, 1) | 11d |
 | `surface_pull(p)` | p : Word(the planets of `uniform_field.PLANETS`) | Q(m s⁻², 0) | 0 (A5.27) |
 
 A wrong argument is refused with the argument's span and the type wanted (E405): the review's `sqrt(2 m)` and
