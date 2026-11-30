@@ -555,6 +555,7 @@ The spec's Tier 1 scope is three things: position, velocity and acceleration as 
 | Relative velocity | By subtraction, in three axes | [Climbing in a crosswind](preset:CLIMB_IN_A_CROSSWIND) |
 | Relative velocity | By addition: a velocity given through a moving medium | [Crossing straight over](preset:CROSSING_STRAIGHT_OVER), [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART), [Climbing in a crosswind](preset:CLIMB_IN_A_CROSSWIND) |
 | Relative velocity | An alternate universe: A1.13 bent to a limiting speed, a preview of Tier 13a | [Speeds that do not add: a limiting speed](preset:SPEEDS_THAT_DO_NOT_ADD) |
+| Projectile | An alternate universe: A1.5 bent to a coupling k, a_x = -k v_y | [A world where the axes talk](preset:A_WORLD_WHERE_THE_AXES_TALK) |
 | Relative velocity | A shared acceleration, seen from a falling body | [The monkey and the hunter](preset:MONKEY_AND_HUNTER) |
 | Relative velocity | A stone let go from a moving ship: its velocity kept, its range from the mast 0 m | [A stone from the masthead of a moving ship](preset:STONE_FROM_THE_MAST) |
 | Relative velocity | Motion shared with a moving body: straight up and down from it | [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART) |

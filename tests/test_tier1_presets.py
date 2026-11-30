@@ -53,12 +53,13 @@ from mathematics.quantity import (
     quoted,
 )
 from mathematics import angles, vector
-from physics.kinematics import curvilinear, helix
+from physics.kinematics import curvilinear, helix, rate_law
 from mathematics.angles import cos, degrees, polar
 from mathematics.vector import Vector, Vector2, Vector3
 from mathematics.vector import agrees as vectors_agree
 from simulation import presets, readings
 from simulation.scene import Scene
+from simulation.uniform_field import surface_pull
 
 TIER1 = [preset for preset in presets.ALL if preset.tier == 1]
 MS = METRE_PER_SECOND
@@ -662,6 +663,8 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
         **{name: getattr(vector, name) for name in ("Vector", "Vector2", "Vector3")},
         **{name: getattr(angles, name) for name in ("degrees", "polar", "spherical", "cos", "sin")},
         "PI": angles.PI,
+        "surface_pull": surface_pull,  # the planet's pull, as the language writes it
+        "PER_SECOND": rate_law.PER_SECOND,  # A1.5 bent: a coupling is a rate
         "curvilinear": curvilinear,
         "helix": helix,
     }
