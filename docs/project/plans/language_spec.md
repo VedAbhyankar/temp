@@ -260,7 +260,7 @@ L9. The keywords of version 1 are reserved: a bare name may not be one (D3, rule
 ```
 language scene part tier let param sweep include bend model watch stop ask evidence compare find laws
 on off from to at when with as by in over where within reaches meets max min each between and against
-dataset quoted
+dataset quoted exactly
 ```
 
 The words that begin the Scene's constructs (`body`, `mass`, `planet`, `spring` and the rest of the construct table,
@@ -647,7 +647,7 @@ primary       = NUMBER [ unit ] [ uncertainty ]                  (* a number, or
 arguments     = "(" [ argument { "," argument } ] ")" ;
 argument      = NAME ( "=" expr | expr_after_name ) | expr_not_name ;
 record        = "dataset" NAME STRING ;
-uncertainty   = "+-" NUMBER [ unit ] | "(" ( "quoted" | NUMBER "to" NUMBER ) ")" ;   (* the ends form, K3 *)
+uncertainty   = "+-" NUMBER [ unit ] | "(" ( "quoted" | "exactly" | NUMBER "to" NUMBER ) ")" ;   (* K3 *)
 
 (* The left-factored forms the parser uses where a NAME has been read (section 2.10); they build the nodes of the
    productions above and have no node of their own. *)
@@ -892,7 +892,7 @@ The FIRST sets of the alternatives that share a prefix, and how each is decided:
 | 4. `ask`, after `"ask"` NAME | a label; an expression | `"="` gives the label; FIRST(`expr_after_name`) ∪ FOLLOW(`ask_body`) = {`"("`, `"."`, `"["`, `"at"`, `"max"`, `"min"`, `"^"`, `"*"`, `"/"`, `"+"`, `"-"`, `"as"`, `"with"`, NEWLINE} holds no `"="`. Left-factored. |
 | 5. `argument`, after NAME | named; positional | `"="` against FIRST(`expr_after_name`) ∪ {`","`, `")"`}. Left-factored. |
 | 6. `primary`, NAME | a call; a name | `"("` gives the call (D14). |
-| 7. `primary`, NUMBER | a unit; an uncertainty; the end | FIRST(`unit`) = {UNIT, ONE}; FIRST(`uncertainty`) = {`"+-"`, `"("`}. No UNIT, ONE, `"+-"` or `"("` follows a quantity elsewhere in the grammar, so one token decides. The review's LL(3) for `(quoted)` is LL(1): after `"("`, `"quoted"` or NUMBER (the ends form, K3) decides. |
+| 7. `primary`, NUMBER | a unit; an uncertainty; the end | FIRST(`unit`) = {UNIT, ONE}; FIRST(`uncertainty`) = {`"+-"`, `"("`}. No UNIT, ONE, `"+-"` or `"("` follows a quantity elsewhere in the grammar, so one token decides. The review's LL(3) for `(quoted)` is LL(1): after `"("`, `"quoted"`, `"exactly"` or NUMBER (the ends form, K3) decides. |
 | 8. `unit`, after `unit_product` and `"/"` | the unit's slash; a division | the token after the slash: UNIT gives the unit; `"("` followed by UNIT gives the unit; any other token gives a division, since no expression begins with a UNIT. LL(3) at this place. |
 | 9. a phrase, after an expression | the expression goes on; a new item | the expression goes on wherever its grammar allows (`"-"`, `"("` after a name or a number, ONE after a number); two expressions in a row are refused (G10). |
 | 10. a phrase, after NAME | a word; an expression | FIRST(`expr_after_name`) without the empty string = {`"("`, `"."`, `"["`, `"at"`, `"max"`, `"min"`, `"^"`, `"*"`, `"/"`, `"+"`, `"-"`}; any other token ends the word. |
@@ -2346,13 +2346,16 @@ K3. A value prints by one of two rules.
   the text they were read from.
 - A value with no cause (a drag in the sandbox, a default the person made explicit) prints as the shortest decimals
   that read back to the same range ends. Its value prints as `repr` writes it, the shortest decimal that rounds to it.
-  Where its range is the value alone and that decimal is exact, nothing follows. Otherwise its ends follow in the form
+  Where its range is the value alone and that decimal is exact, nothing follows. Where its range is the value alone
+  and the decimal is not exact (the binary64 number nearest 0.1 is not 0.1), `(exactly)` follows: `0.1 (exactly)`
+  reads back as that one binary64 number, with no width; the ends form would print its lower end above its upper end
+  as text (`0.10000000000000001 to 0.1`). Otherwise its ends follow in the form
   `(L to U)`: L is the shortest decimal in [lower, next(lower)), the decimals that round down to lower; U is the
   shortest decimal in (previous(upper), upper], the decimals that round up to upper; next and previous are the
   neighbouring binary64 numbers.
 
 The ends form is added to the uncertainty of section 2.5: `uncertainty = "+-" NUMBER [ unit ] | "(" ( "quoted" |
-NUMBER "to" NUMBER ) ")"`, still LL(1), since `"quoted"` and NUMBER decide after `"("`. Reading `V (L to U)` gives the
+"exactly" | NUMBER "to" NUMBER ) ")"`, still LL(1), since `"quoted"`, `"exactly"` and NUMBER decide after `"("`. Reading `V (L to U)` gives the
 value nearest V, the lower end L rounded down and the upper end U rounded up, each by one rounding from the exact
 decimal; L ≤ V ≤ U, else the literal is refused (E424).
 
@@ -2377,9 +2380,9 @@ coordinator's note of 2026-11-30); the shortest decimals above are the printer's
 
 K4. A value with no cause prints in the coherent SI unit of its slot's dimension, whose scale is 1, so no conversion
 rounds it: the named unit where the dimension is one (`N`, `J`, `W`, `C`, `V`, `T`), otherwise the base units in the
-order kg, m, s, A, K, with one slash where one unit power stands below it (`m/s^2`), `1/` and a parenthesis where only
-units stand below (`1/(m s)`), and negative powers where several stand on each side (`kg m^-1 s^-2`) (D4). An angle
-prints in `rad`.
+order kg, m, s, A, K, the units with positive powers above one slash and the rest below it: a single unit below
+with no parenthesis (`m/s^2`), several in a parenthesis (`kg/(m s^2)`), and `1/` where none stands above (`1/(m s)`)
+(D4). A program may write negative powers (`kg m^-1 s^-2`); the printer writes the slash. An angle prints in `rad`.
 
 ### 8.3 Order and layout
 
@@ -3103,7 +3106,7 @@ corpus and the parity run are the verifier's before a merge (Q7).
 
 | Id | Result, the check that closes it | Files | Tests | Programs | After |
 |---|---|---|---|---|---|
-| B1 | `tables.load(1)` gives version 1's 40 keywords (L9), the token forms of L7, the 32 units of L12 with their scales as exact fractions (`mph` 1397/3125, `day` 86400) and their kinds, and the 12 functions of S17; a row with a field missing is refused with its file and line | `next/tables.py`, `next/tables/lexicon.toml`, `units.toml`, `functions.toml` | `tests/test_language_tables.py` | none | none |
+| B1 | `tables.load(1)` gives version 1's 41 keywords (L9), the token forms of L7, the 32 units of L12 with their scales as exact fractions (`mph` 1397/3125, `day` 86400) and their kinds, and the 12 functions of S17; a row with a field missing is refused with its file and line | `next/tables.py`, `next/tables/lexicon.toml`, `units.toml`, `functions.toml` | `tests/test_language_tables.py` | none | none |
 | B2 | an error record of E1 with its six fields prints the examples of S4 (E301) and S34 (E419) exactly, in text and in JSON; errors sort by span and stop at 50 with the count of the rest; `codes.toml` holds the 87 codes of section 4.4, W11 and K3 | `next/errors.py`, `next/tables/codes.toml` | `tests/test_language_errors.py` | none | none |
 | B3 | `next/tables/grammar.ebnf` equals the EBNF of section 2 with K3's uncertainty, read from this file (Q9, item 1) | `next/tables/grammar.ebnf` | `tests/test_language_conformance.py` | none | none |
 | B4 | `tools/language_examples.py` writes the specification's accepted examples and its 43 refused examples (41 codes) with their outputs, the illustration of section 4.2 with them; extracting them again changes no file (Q4) | `tools/language_examples.py`, `tests/language/accepted/`, `tests/language/golden/` | `tests/test_language_examples.py` | this specification's examples | none |
