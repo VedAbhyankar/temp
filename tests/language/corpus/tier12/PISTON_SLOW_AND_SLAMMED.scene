@@ -1,0 +1,19 @@
+language 1
+scene "A piston slow and slammed"
+axes 2
+tier 12
+step 2e-11 s
+# not yet: add_gas('Dilute, 20 m/s', seed=..., low=...)
+# not yet: set_gas_piston('Dilute, 20 m/s', 'left wall')
+# not yet: add_gas('Dense, 6 m/s', seed=..., low=...)
+# not yet: set_gas_piston('Dense, 6 m/s', 'left wall')
+# not yet: add_gas('Dense, 6 m/s, again', seed=..., low=...)
+# not yet: set_gas_piston('Dense, 6 m/s, again', 'left wall')
+# not yet: add_gas('Dense, 20 m/s', seed=..., low=...)
+# not yet: set_gas_piston('Dense, 20 m/s', 'left wall')
+# not yet: add_gas('Dense, 20 m/s, again', seed=..., low=...)
+# not yet: set_gas_piston('Dense, 20 m/s, again', 'left wall')
+# not yet: add_gas('Dense, 400 m/s', seed=..., low=...)
+# not yet: set_gas_piston('Dense, 400 m/s', 'left wall')
+stop at 8.4e-10 s
+

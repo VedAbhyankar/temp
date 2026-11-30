@@ -1,0 +1,8 @@
+language 1
+scene "The same drop at ten times the diffusion constant"
+axes 1
+tier 13a
+step 25.0 s
+# not yet: add_field('Fluorescein grid at ten times D')
+stop at 100.0 s
+

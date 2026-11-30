@@ -1,0 +1,8 @@
+language 1
+scene "Toutatis tumbles"
+axes 3
+tier 6
+step 3600.0 s
+# not yet: add_body_in_space('Toutatis', shape=..., watch=...)
+stop at 3456000.0 s
+

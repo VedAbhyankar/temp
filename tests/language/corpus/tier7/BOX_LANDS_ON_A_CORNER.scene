@@ -1,0 +1,22 @@
+language 1
+scene "A box lands on its corner"
+axes 2
+tier 7
+step 0.0002 s
+planet earth
+collisions contact
+restitution 0.5
+
+static Floor
+  shape box 4.0 m by 1.0 m
+  x (0.0, -0.5) m
+
+body Box
+  mass 2.0 kg
+  shape box 0.4 m by 0.2 m
+  angle 0.5235987755982988 rad +- 2.220446049250313e-16 rad
+  x (0.0, 0.5) m
+  v (0.0, 0.0) m/s
+
+stop at 0.3 s
+

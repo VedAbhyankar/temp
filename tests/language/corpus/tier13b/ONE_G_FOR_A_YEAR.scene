@@ -1,0 +1,20 @@
+language 1
+scene "A year at one g"
+axes 2
+tier 13b
+step 21600.0 s
+relativity on
+
+body Ship
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+  a (9.82022, 0.0) m/s^2
+
+body Earth
+  x (0.0, 100000000000000.0) m
+  v (0.0, 0.0) m/s
+  a (0.0, 0.0) m/s^2
+
+# not yet: watch_proper_time('obj1')
+stop at 31557600.0 s
+

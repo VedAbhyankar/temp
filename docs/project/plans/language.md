@@ -405,7 +405,7 @@ identifier or a quoted string ("Cue ball").
 
 ```ebnf
 program     = { statement } ;
-statement   = header | setting | body | static | field | force | pair | joint | spring | gas | grid | model
+statement   = header | setting | body | static | field | force | path | accelerate | clock | pair | joint | spring | gas | grid | model
             | wave | conductor | screen | laws | bend | param | let | watch | stop | ask | compare
             | find | NEWLINE ;
 
@@ -425,6 +425,12 @@ shape       = "disc" expr | "box" expr "by" expr | "dumbbell" expr | "ring" expr
 field       = "field" fieldkind name "=" expr [ "on" namelist ] [ schedule ] NEWLINE ;
 fieldkind   = "uniform" | "electric" | "magnetic" | "potential" ;
 force       = "force" name "on" name "=" expr [ schedule ] NEWLINE ;
+path        = "path" name NEWLINE INDENT "kind" pathkind NEWLINE { pathprop expr NEWLINE } DEDENT ;
+pathkind    = "circle" | "constant_acceleration" | "cycloid" | "sine" | "helix" | "polygon" ;
+pathprop    = "centre" | "radius" | "phase" | "rate" | "rate_change" | "x" | "v" | "a" | "start" | "speed"
+            | "amplitude" | "wavenumber" | "climb" | "kicks" | "period" | "pole" ;
+accelerate  = "accelerate" name "by" expr "from" expr [ "to" expr ] NEWLINE ;
+clock       = "clock" "register" expr "places" integer NEWLINE ;
 pair        = "pair" name "between" name "and" name "=" expr [ schedule ] NEWLINE ;
 schedule    = "from" expr [ "to" expr ] | "at" expr ;
 joint       = "joint" ( "hinge" | "distance" expr ) name "to" anchor NEWLINE ;
@@ -470,7 +476,7 @@ quantity    = NUMBER unit [ uncertainty ] [ "from" "dataset" NAME "." NAME ] ;
 uncertainty = "+-" NUMBER [ unit ] | "(" "quoted" ")" ;
 vector      = "(" expr "," expr [ "," expr ] ")" [ unit ] ;
 call        = NAME "(" [ expr { "," expr } ] ")" ;      (* polar, sqrt, cos, sin, exp, degrees *)
-unit        = unitpart { [ "/" ] unitpart } ;
+unit        = unitpart { [ "/" ] unitpart } | "1" "/" unitpart { unitpart } ;   (* 1/s, 1/m s; no quotient after 1/ *)
 unitpart    = UNITNAME [ "^" [ "-" ] INTEGER ] ;
 namelist    = name { "," name } ;
 ```

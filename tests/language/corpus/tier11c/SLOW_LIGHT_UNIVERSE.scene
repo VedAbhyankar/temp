@@ -1,0 +1,17 @@
+language 1
+scene "What if light crawled at 10 m/s"
+axes 1
+tier 11c
+step 0.01 s
+# not yet: set_speed_of_light()
+# not yet: add_field_grid('line', cells=..., cell=..., origin=...)
+# not yet: add_field_source('sheet', 'line', 'switched')
+# not yet: add_probe('5 m away', 'line')
+
+body "Charge 5 m away"
+  x 5.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

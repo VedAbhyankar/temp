@@ -1,0 +1,30 @@
+language 1
+scene "One, two and three magnets in the pipe: where the point dipole fails"
+axes 2
+tier 11b
+step 0.002 s
+planet earth
+
+body "1 magnet"
+  mass 0.006 kg
+  x (-0.05, 1.7) m
+  v (0.0, 0.0) m/s
+
+# not yet: carry_magnet("1 magnet's moment", 'obj1')
+# not yet: add_copper_tube("1 magnet's pipe", "1 magnet's moment", conductivity=..., axis=..., extent=...)
+body "2 magnets"
+  mass 0.012 kg
+  x (0.0, 1.7) m
+  v (0.0, 0.0) m/s
+
+# not yet: carry_magnet("2 magnets's moment", 'obj2')
+# not yet: add_copper_tube("2 magnets's pipe", "2 magnets's moment", conductivity=..., axis=..., extent=...)
+body "3 magnets"
+  mass 0.0180000000000000005 kg +- 0.0000000000000000045 kg
+  x (0.05, 1.7) m
+  v (0.0, 0.0) m/s
+
+# not yet: carry_magnet("3 magnets's moment", 'obj3')
+# not yet: add_copper_tube("3 magnets's pipe", "3 magnets's moment", conductivity=..., axis=..., extent=...)
+stop at 3.0 s
+

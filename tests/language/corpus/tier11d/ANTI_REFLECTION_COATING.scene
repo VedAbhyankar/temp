@@ -1,0 +1,10 @@
+language 1
+scene "A quarter-wave coating on glass"
+axes 1
+tier 11day
+step 0.001 s
+stop at 0.002 s
+
+# not yet: add_wave_bench('Coated glass')
+# not yet: add_coating('Coated glass', 'Ideal coating, n = 1.2316', 'N-BK7')
+# not yet: add_coating('Coated glass', 'Magnesium fluoride', 'MgF2', 'N-BK7')

@@ -1,0 +1,22 @@
+language 1
+scene "A bowling ball and a pin"
+axes 2
+tier 4
+step 0.0001 s
+collisions elastic
+
+body "Bowling ball"
+  mass 6.0 kg
+  radius 0.11 m
+  x (0.0, 0.0) m
+  v (5.0, 0.0) m/s
+
+body Pin
+  mass 1.5 kg
+  radius 0.06 m
+  x (1.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+watch w1: Pin.x reaches 2.0 m
+stop at 0.5 s
+

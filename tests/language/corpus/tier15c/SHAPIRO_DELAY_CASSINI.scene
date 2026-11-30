@@ -1,0 +1,14 @@
+language 1
+scene "Radar past the Sun: about 256 microseconds near Cassini's conjunction"
+axes 2
+tier 15c
+body Sun
+  gm 132712440040999993344 m^3/s^2 +- 30000005120 m^3/s^2
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+body Ray
+  gm 1.0 m^3/s^2
+  x (149597870700.0, 1113120000.0) m
+  v (-299792458.0, 0.0) m/s
+

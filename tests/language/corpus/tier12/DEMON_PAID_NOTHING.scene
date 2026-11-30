@@ -1,0 +1,9 @@
+language 1
+scene "A demon paid nothing"
+axes 1
+tier 12
+bend A12.83 off
+step 1e-06 s
+# not yet: add_szilard_engine('A demon paid nothing', erase=..., seed=...)
+stop at 0.001 s
+

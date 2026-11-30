@@ -1,0 +1,22 @@
+language 1
+scene "Robins's ballistic pendulum"
+axes 2
+# the preset is labelled Tier 4; its calls need Tier 7
+tier 7
+step 1e-05 s
+collisions stick
+
+body Ball
+  mass 0.03 kg
+  radius 0.006 m
+  x (-0.206, 0.0) m
+  v (500.176800000000005 m/s +- 0.152400000000095 m/s, 0.0 m/s)
+
+body "Pendulum block"
+  mass 20.0 kg
+  radius 0.15 m
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+stop at 0.001 s
+

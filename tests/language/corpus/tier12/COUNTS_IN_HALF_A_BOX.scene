@@ -1,0 +1,11 @@
+language 1
+scene "Molecules in half a box"
+axes 2
+tier 12
+step 2e-11 s
+# not yet: add_gas('Dilute, packing 0.02', seed=..., low=..., settle=...)
+# not yet: set_gas_snapshots('Dilute, packing 0.02')
+# not yet: add_gas('Crowded, packing 0.15', seed=..., low=..., settle=...)
+# not yet: set_gas_snapshots('Crowded, packing 0.15')
+stop at 3e-09 s
+

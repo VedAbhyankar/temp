@@ -1,0 +1,9 @@
+language 1
+scene "Young's two slits: a wavelength from a screen"
+axes 1
+tier 11day
+step 0.001 s
+stop at 0.002 s
+
+# not yet: add_wave_bench("Young's slits")
+# not yet: add_double_slit("Young's slits", 'Two slits')

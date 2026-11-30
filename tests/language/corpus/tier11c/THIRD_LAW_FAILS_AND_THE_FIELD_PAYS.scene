@@ -1,0 +1,21 @@
+language 1
+scene "The third law fails and the field pays"
+axes 2
+tier 11c
+step 1e-10 s
+# not yet: set_field_formulation('retarded')
+# not yet: add_driven_charge('one')
+# not yet: add_driven_charge('two')
+
+body "Charge one"
+  x (-1.0, 0.0) m
+  v (149896229.0, 0.0) m/s
+  a (0.0, 0.0) m/s^2
+
+body "Charge two"
+  x (0.0, 0.0) m
+  v (0.0, 149896229.0) m/s
+  a (0.0, 0.0) m/s^2
+
+stop at 1e-09 s
+

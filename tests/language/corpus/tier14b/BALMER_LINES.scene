@@ -1,0 +1,13 @@
+language 1
+scene "The Balmer lines: the run's levels against NIST's air wavelengths"
+axes 1
+tier 14b
+step 1.0 s
+
+body "Hydrogen atom, at rest"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

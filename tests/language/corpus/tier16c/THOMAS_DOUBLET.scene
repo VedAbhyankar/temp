@@ -1,0 +1,13 @@
+language 1
+scene "The 2P doublet with and without the Thomas half"
+axes 1
+tier 16c
+step 1.0 s
+
+body "Hydrogen, the 2P doublet with the Thomas half"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

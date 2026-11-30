@@ -1,0 +1,10 @@
+language 1
+scene "Twin double pendulums part"
+axes 1
+tier 10
+step 0.01 s
+# not yet: add_lagrangian_system('Pendulum', 'double pendulum')
+# not yet: set_system_integrator('Pendulum', 'rk4')
+# not yet: add_twin('Twin', 'Pendulum', 'theta_1')
+stop at 18.0 s
+

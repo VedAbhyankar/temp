@@ -12,9 +12,11 @@ distance".
 """
 
 from mathematics.quantity import SECOND, require
+from mathematics.vector import Vector
 from physics.kinematics.rate_law import PER_SECOND, RateParticle1D
+from physics.kinematics.vector_rate_law import RateParticle
 from physics.kinematics.rate_law import position_at as rate_position_at
-from mathematics.register import chopped
+from mathematics.register import held
 from physics.energy import heat
 from mathematics.units_energy import JOULE_PER_KELVIN
 
@@ -37,6 +39,8 @@ class RatePhase:
         return self.rate * self.rate * self.x0
 
     def position(self, t):
+        if isinstance(self.x0, Vector):  # a plane's or space's body: each axis as the line's (A1.14)
+            return Vector(*[rate_position_at(c, self.rate, t - self.t0) for c in self.x0.components])
         return rate_position_at(self.x0, self.rate, t - self.t0)
 
     def velocity(self, t):
@@ -78,7 +82,7 @@ class HistoryMixin:
             self._register = None
             return
         require(tick, SECOND, "a clock's tick")
-        self._register = (tick, chopped(tick, fraction_bits), fraction_bits)  # A0.44
+        self._register = (tick, held(tick, fraction_bits, self.rule("A0.44")), fraction_bits)  # A0.44, as the universe has it
 
     def clock_register(self):
         """(tick, the tick as the register holds it, its binary places), or None."""
@@ -115,11 +119,9 @@ class HistoryMixin:
 
     def add_rate_object(self, name, x, rate, color=None):
         """A new body at position x whose velocity is rate times its place, v = k x (A0.45),
-        on a line alone (A0.47)."""
-        if self.axes != 1:  # A0.47: the rate law is Tier 0's, on one line
-            raise ValueError("a body on a rate law lives on a line: set one axis (A0.47)")
+        on a line, or in a plane or in space as each axis's own (A0.47, re-opened at Stop 1)."""
         require(rate, PER_SECOND, "a rate k")
-        particle = RateParticle1D(x=x, rate=rate)
+        particle = RateParticle1D(x=x, rate=rate) if self.axes == 1 else RateParticle(x=x, rate=rate)
         obj = self.add_object(name, x=particle.x, v=particle.v, a=particle.a, color=color)
         obj.particle = particle
         obj.phases = [RatePhase(self.time, particle.x, rate)]
@@ -130,7 +132,7 @@ class HistoryMixin:
     @staticmethod
     def on_rate_law(obj):
         """Whether the body's velocity is given by its place (A0.47)."""
-        return isinstance(obj.particle, RateParticle1D)
+        return isinstance(obj.particle, (RateParticle1D, RateParticle))
 
     def _refuse_rate_body(self, object_ids, what):
         """A0.47: a body on a rate law takes no given velocity or acceleration, and no watch."""

@@ -2,9 +2,8 @@
 
 The enforcing code cites the id back on the line of its check, and
 tests/test_tier0_assumptions.py fails if a named code or test is missing or uncited.
-A0.1 to A0.4 are the spec's Foundational Assumptions Registry, and A0.5 onward are
-Tier 0's own. The simulation layer's registry adds those it enforces itself.
-"""
+
+Enforces A0.1, A0.4, A0.5. Proof: tier0.md, "Methods and proofs", `tier0.py`, the module."""
 
 
 class Assumption:
@@ -60,11 +59,16 @@ ASSUMPTIONS = (
         "length L the answer is read in; for the rate law, u = |k dt| below 1/2 and the error "
         "|x| u^2 / (2 (1 - u)) (A0.45). The float's rounding and the register's cut are the "
         "other passages (A0.8, A0.44), each with its bound (docs/notes/tier_notes/tier0.md, "
-        "Passages from the discrete to the continuous).",
+        "Passages from the discrete to the continuous). Bendable (A0.43, Stop 1): a lattice of cells, whole "
+        "cells for a place and whole cells a tick for a velocity, read on the Euler step's line "
+        "(mathematics.lattice.whole_cells); a place or a velocity off the lattice is refused at the call, "
+        "naming A0.2.",
         [f"{_QUANTITY}.Quantity.__init__", f"{_QUANTITY}._make",
-         f"{_PARTICLE}.step", f"{_ENGINE}.rate_law.RateParticle1D.step"],  # fmt: skip
+         f"{_PARTICLE}.step", f"{_ENGINE}.rate_law.RateParticle1D.step",
+         "mathematics.lattice.whole_cells"],  # fmt: skip
         [f"{_ARITHMETIC}test_space_and_time_hold_no_infinite_or_undefined_values",
-         "tests/test_tier0_assumptions.py::test_a0_2_names_both_steps_and_the_passages_table"],  # fmt: skip
+         "tests/test_tier0_assumptions.py::test_a0_2_names_both_steps_and_the_passages_table",
+         "tests/test_stop01_bends.py::test_on_a_lattice_a_half_cell_a_tick_is_refused_at_the_call_and_whole_cells_run"],  # fmt: skip
     ),
     Assumption(
         "A0.3",
@@ -145,7 +149,9 @@ ASSUMPTIONS = (
         "ends value -/+ radius rounded outward: its rounding error is counted exactly where an "
         "error-free transformation applies and bounded by half an ulp where none does, or by "
         "2**-1074 where the result is so small that half an ulp would itself round to zero; the "
-        "operands' ranges are spread through, and every radius is rounded upward.",
+        "operands' ranges are spread through, and every radius is rounded upward. Bendable (A0.43, Stop 1): "
+        "a universe whose ranges are not rounded outward (quantity.outward_rounding), read on the line of "
+        "Scene.step.",
         [
             f"{_QUANTITY}._half_ulp",
             f"{_QUANTITY}.Quantity.from_ends",
@@ -165,6 +171,8 @@ ASSUMPTIONS = (
             f"{_ARITHMETIC}test_the_radius_is_a_valid_bound_from_the_ends_and_at_most_one_step_above_it",
             f"{_ARITHMETIC}test_a_quantity_from_its_ends_is_refused_when_its_value_lies_outside_them",
             f"{_ARITHMETIC}test_a_one_signed_range_keeps_its_lower_end_through_a_sum",
+            "tests/test_stop01_bends.py::test_our_ranges_hold_the_exact_answer_and_a_world_without_outward"
+            "_rounding_misses_it",
         ],
     ),
     Assumption(
@@ -296,11 +304,13 @@ ASSUMPTIONS = (
         "our universe. Lifted (creative mode), a step surely negative runs the same Euler step "
         "backward, and its bound holds: for a constant a, x(t + h) = x + v h + a h^2 / 2 for every "
         "real h, so the truncation of A0.16 encloses it; the rate law's bound |w|^2 / (2 (1 - |w|)), "
-        "w = k dt, holds for either sign of dt (creative_mode.md, section 3).",
+        "w = k dt, holds for either sign of dt (creative_mode.md, section 3). Bendable (A0.43, Stop 1): "
+        "a universe whose step is surely negative, read on the step's line and the scene's.",
         [f"{_PARTICLE}.step", f"{_ENGINE}.rate_law.RateParticle1D.step"],
         [f"{_MOTION}test_time_only_steps_forward",
          "tests/test_tier0_enforcement.py::test_the_refusals_of_the_calculator_and_the_steps_name_their_ids",
-         "tests/test_tier0_enforcement.py::test_a_lifted_a0_17_runs_both_steps_backward_with_the_bound_holding"],  # fmt: skip
+         "tests/test_tier0_enforcement.py::test_a_lifted_a0_17_runs_both_steps_backward_with_the_bound_holding",
+         "tests/test_stop01_bends.py::test_our_time_steps_forward_and_a_bent_universe_refuses_a_forward_step"],  # fmt: skip
         liftable=True,
     ),
     Assumption(
@@ -370,11 +380,14 @@ ASSUMPTIONS = (
         "A number held in a fixed-point register is cut after its binary places toward zero, "
         "exactly: 1/10 s in the Patriot's 23 places is 838860/2^23 s, short by 0.1 x 2^-20 s. "
         "A range that spans a tick of the register has two possible cuts and is refused. Added "
-        "when Tier 0 was re-opened for the history of numbers (GAO/IMTEC-92-26).",
-        ["mathematics.register.chopped"],
+        "when Tier 0 was re-opened for the history of numbers (GAO/IMTEC-92-26). Bendable (A0.43, "
+        "Stop 1): a register that rounds to the nearest place or keeps its number exactly "
+        "(mathematics.register.held).",
+        ["mathematics.register.chopped", "mathematics.register.held"],
         [
             f"{_HISTORY}test_a_tenth_chopped_to_23_binary_places_is_a_tenth_less_one_part_in_2_to_the_20",
             f"{_HISTORY}test_a_chop_the_range_cannot_decide_is_refused",
+            "tests/test_stop01_bends.py::test_a_register_chops_ours_rounds_to_the_nearest_or_keeps_the_tenth",
         ],
     ),
     Assumption(

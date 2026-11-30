@@ -1,0 +1,34 @@
+language 1
+scene "A rod struck at its centre and off it"
+axes 2
+tier 7
+step 0.0001 s
+collisions contact
+restitution 1.0
+
+body "Rod struck at its centre"
+  mass 1.0 kg
+  shape box 0.05 m by 1.0 m
+  x (0.0, 1.0) m
+  v (0.0, 0.0) m/s
+
+body "Rod struck off centre"
+  mass 1.0 kg
+  shape box 0.05 m by 1.0 m
+  x (0.0, -1.0) m
+  v (0.0, 0.0) m/s
+
+body "Puck at the centre"
+  mass 1.0 kg
+  shape disc 0.05 m
+  x (-0.375, 1.0) m
+  v (1.0, 0.0) m/s
+
+body "Puck off centre"
+  mass 1.0 kg
+  shape disc 0.05 m
+  x (-0.375, -0.55) m
+  v (1.0, 0.0) m/s
+
+stop at 1.0 s
+

@@ -1,0 +1,7 @@
+language 1
+scene "The Taylor-Green vortex, projected"
+axes 1
+tier 13a
+# not yet: add_flow('Taylor-Green vortex', kind=..., n=...)
+stop at 2.0 s
+

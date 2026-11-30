@@ -1,0 +1,9 @@
+language 1
+scene "A wave packet in the scene spreads as the square root of 1 + (t/t_s)^2"
+axes 1
+tier 14a
+# not yet: add_wave_function('electron', mass=..., origin=..., spacing=..., points=..., step=...)
+# not yet: start_packet('electron', centre=..., width=..., momentum=...)
+step 1.727599e-16 s
+stop at 3.455197e-14 s
+

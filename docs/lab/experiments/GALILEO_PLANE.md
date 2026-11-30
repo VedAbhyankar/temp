@@ -24,7 +24,7 @@ proves for uniformly accelerated motion (Theorem 2, Corollary I); the same for e
   collected in a small glass during each descent; the water weighed on "a very accurate balance"; the ratios of the
   weights give the ratios of the times.
 
-Sizes are in cubits and finger-breadths; the translation gives no conversion, and the cubit used is not stated.
+Sizes are in cubits and finger-breadths; the translation gives no conversion, and the cubit used is not stated. The preset carries the Florentine braccio as a labelled range, 0.5506 m (the braccio da terra; Vergara Caffarelli 2005, p. 7: 550.63 mm; 17/18 of the braccio a panno) to 0.5836 m (the braccio fiorentino of the Tuscan tables of 1877), the sources read as search summaries, the pages not opened. Only the plank's seconds depend on it, as its square root; no ratio does. The pulse of p. 179 is not given in seconds anywhere in the preset: the model of Chapter 2, section 2.9, takes a tenth of the folio's own unit.
 
 ## The numbers the text gives
 

@@ -1,0 +1,13 @@
+language 1
+scene "Kusch and Foley, 1948: the anomaly found by the atomic beam"
+axes 1
+tier 17b
+step 1.0 s
+
+body "Electron beam, Kusch and Foley"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

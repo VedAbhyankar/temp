@@ -1,0 +1,14 @@
+language 1
+scene "Distances as the odd numbers"
+axes 1
+tier 0
+step 0.001 s
+
+body Ball
+  x 80.0 m
+  v 0.0 m/s
+  a -surface_pull(earth)
+
+model error "the uniform field over the fall" 0.00024662275403947355 m/s^2 +- 0.00000000000148493225 m/s^2 by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+stop at 4.0 s
+

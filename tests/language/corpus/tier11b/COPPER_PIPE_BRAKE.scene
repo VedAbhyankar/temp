@@ -1,0 +1,17 @@
+language 1
+scene "A magnet in a copper pipe falls slowly"
+axes 2
+tier 11b
+step 0.002 s
+planet earth
+
+body Magnet
+  mass 0.006 kg
+  x (0.0, 1.7) m
+  v (0.0, 0.0) m/s
+
+# not yet: carry_magnet("Magnet's moment", 'obj1')
+# not yet: add_copper_tube("Magnet's pipe", "Magnet's moment", conductivity=..., axis=..., extent=...)
+watch w1: Magnet.y reaches 0.0 m
+stop when w1
+

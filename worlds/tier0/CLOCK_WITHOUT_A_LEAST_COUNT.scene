@@ -1,0 +1,19 @@
+scene "A clock without a least count"
+axes 1
+tier 0
+bend A0.44 exact
+step 360.0 s
+clock register 0.1 s places 23
+
+body Scud
+  x 0.0 m
+  v 3750 mph
+  a 0.0 m/s^2
+
+body "Range gate"
+  x 0.0 m
+  v 3750 mph
+  a 0.0 m/s^2
+
+stop at 360000.0 s
+

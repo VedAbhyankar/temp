@@ -2,10 +2,7 @@
 tangent and the normal (Tier 1's re-opening 9). Each build function calls the Scene's public
 methods and nothing else, written out in full so its explainer can show the very same code.
 
-Figures: the Moon's sidereal month and distance are the fact sheet's, read from
-simulation/datasets/moon_test.py and traced in MOON_CENTRIPETAL's explainer;
-every other figure is illustrative, chosen for the scene, and labelled so there.
-"""
+Proof: tier1.md, "Methods and proofs", `tier1_curvilinear.py`, the module."""
 
 from mathematics.quantity import (
     DIMENSIONLESS,

@@ -1,0 +1,23 @@
+language 1
+scene "A magnetic bottle: one proton held, one let out"
+axes 3
+tier 11a
+step 1e-08 s
+electrostatics off
+# not yet: add_loop('Coil 1')
+# not yet: add_loop('Coil 2')
+
+body "Trapped, 45°"
+  mass 0.00000000000000000000000000167262192594999995 kg +- 0.00000000000000000000000000000000000156000055 kg
+  x (-0.015329, 0.0, 0.0) m
+  v (0.0, 70710.678, 70710.678) m/s
+  charge 1.602176634e-19 C
+
+body "Leaking, 25°"
+  mass 0.00000000000000000000000000167262192594999995 kg +- 0.00000000000000000000000000000000000156000055 kg
+  x (-0.0091617, 0.0, 0.0) m
+  v (0.0, 42261.826, 90630.779) m/s
+  charge 1.602176634e-19 C
+
+stop at 1.9e-05 s
+

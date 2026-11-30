@@ -1,0 +1,9 @@
+language 1
+scene "Metropolis against every state counted"
+axes 1
+tier 12
+step 1e-11 s
+# not yet: add_spin_lattice('Square, 4 x 4', seed=..., sweep_time=...)
+# not yet: add_spin_lattice('Cube, 2 x 2 x 2', axes=..., seed=..., sweep_time=...)
+stop at 2e-08 s
+

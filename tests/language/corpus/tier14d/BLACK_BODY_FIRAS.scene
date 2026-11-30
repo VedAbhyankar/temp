@@ -1,0 +1,13 @@
+language 1
+scene "The black body at FIRAS's temperature"
+axes 1
+tier 14day
+step 1.0 s
+
+body "Cavity wall, 2.72548 K"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

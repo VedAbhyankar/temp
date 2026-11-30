@@ -1,0 +1,18 @@
+language 1
+scene "A universe of negative index"
+axes 1
+tier 11day
+step 1e-10 s
+stop at 1.6e-08 s
+
+# not yet: add_optical_table('Glass, n = 1.517', ambient=..., size=...)
+# not yet: add_slab('Glass, n = 1.517', 'Slab', 'N-BK7')
+# not yet: add_ray('Glass, n = 1.517', 'From the point, 10 degrees')
+# not yet: add_ray('Glass, n = 1.517', 'From the point, 25 degrees')
+# not yet: add_ray('Glass, n = 1.517', 'From the point, 40 degrees')
+# not yet: add_optical_table('A what-if glass, n = -1', ambient=..., size=...)
+# not yet: add_slab('A what-if glass, n = -1', 'Slab')
+# not yet: add_ray('A what-if glass, n = -1', 'From the point, 10 degrees')
+# not yet: add_ray('A what-if glass, n = -1', 'From the point, 25 degrees')
+# not yet: add_ray('A what-if glass, n = -1', 'From the point, 40 degrees')
+# not yet: set_optics_what_if('A what-if glass, n = -1', 'negative index')

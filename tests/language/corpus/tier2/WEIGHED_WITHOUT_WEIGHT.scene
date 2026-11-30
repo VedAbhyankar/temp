@@ -1,0 +1,56 @@
+language 1
+scene "Weighing without weight"
+axes 2
+tier 2
+step 0.01 s
+
+body "Standard kilogram, spring A"
+  mass 1.0 kg
+  x (0.5, 3.0) m
+  v (0.0, 0.0) m/s
+
+body "Unknown body, spring A"
+  mass 3.7 kg
+  x (-0.5, 3.0) m
+  v (0.0, 0.0) m/s
+
+# not yet: set_force_pair('obj1', 'obj2', 'spring')
+# not yet: schedule_force_pair('obj1', 'obj2', 'spring')
+body "Standard kilogram, spring B"
+  mass 1.0 kg
+  x (0.5, 1.0) m
+  v (0.0, 0.0) m/s
+
+body "Unknown body, spring B"
+  mass 3.7 kg
+  x (-0.5, 1.0) m
+  v (0.0, 0.0) m/s
+
+# not yet: set_force_pair('obj3', 'obj4', 'spring')
+# not yet: schedule_force_pair('obj3', 'obj4', 'spring')
+body "Unknown body, spring C"
+  mass 3.7 kg
+  x (0.5, -1.0) m
+  v (0.0, 0.0) m/s
+
+body "Second unknown, spring C"
+  mass 7.4 kg
+  x (-0.5, -1.0) m
+  v (0.0, 0.0) m/s
+
+# not yet: set_force_pair('obj5', 'obj6', 'spring')
+# not yet: schedule_force_pair('obj5', 'obj6', 'spring')
+body "Standard kilogram, spring D"
+  mass 1.0 kg
+  x (0.5, -3.0) m
+  v (0.0, 0.0) m/s
+
+body "Second unknown, spring D"
+  mass 7.4 kg
+  x (-0.5, -3.0) m
+  v (0.0, 0.0) m/s
+
+# not yet: set_force_pair('obj7', 'obj8', 'spring')
+# not yet: schedule_force_pair('obj7', 'obj8', 'spring')
+stop at 2.0 s
+

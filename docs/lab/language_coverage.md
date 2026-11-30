@@ -1,17 +1,17 @@
-# The scene language's coverage of the presets, 2026-11-29
+# The scene language's coverage of the presets, 2026-11-30
 
-558 presets: 186 whole, 290 partly, 59 outside the Scene, 2 does not compile, 21 writer fails, 0 timeout.
+567 presets: 216 whole, 270 partly, 59 outside the Scene, 2 does not compile, 20 writer fails, 0 timeout.
 
 ## By tier
 
 | tier | whole | partly | outside the Scene | does not compile | writer fails | timeout |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0 | 17 | 5 | 0 | 0 | 0 | 0 |
-| 1 | 23 | 15 | 0 | 0 | 0 | 0 |
+| 0 | 29 | 0 | 0 | 0 | 0 | 0 |
+| 1 | 40 | 0 | 0 | 0 | 0 | 0 |
 | 2 | 16 | 9 | 0 | 1 | 0 | 0 |
 | 3 | 16 | 6 | 0 | 0 | 0 | 0 |
 | 4 | 23 | 9 | 0 | 1 | 0 | 0 |
-| 5 | 43 | 20 | 0 | 0 | 1 | 0 |
+| 5 | 44 | 20 | 0 | 0 | 0 | 0 |
 | 6 | 2 | 14 | 0 | 0 | 2 | 0 |
 | 7 | 14 | 5 | 0 | 0 | 3 | 0 |
 | 8 | 0 | 17 | 0 | 0 | 6 | 0 |
@@ -51,7 +51,6 @@
 - `add_gas`: 16
 - `add_flow`: 16
 - `add_optical_table`: 14
-- `add_path`: 14
 - `add_ray`: 12
 - `add_spin_lattice`: 12
 - `set_friction`: 11
@@ -65,8 +64,9 @@
 - `add_uniform_magnetic_field`: 8
 - `add_static_body`: 7
 - `add_brownian_grains`: 7
-- `add_probe`: 7
 - `add_field_grid`: 7
+- `add_probe`: 7
+- `watch_arrival`: 7
 
 ## The most common errors
 
@@ -80,13 +80,13 @@
 - 1 x ValueError: the current's Courant number |u| dt / dx must be at most 1 (A13a.1.1),
 - 1 x LanguageError: <program>:5:20: a statement ends at its line; 'that' follows.
   Remove
-- 1 x LanguageError: <program>:4:16: a statement ends at its line; '1' follows.
-  Remove th
-- 1 x KeyError: 4427134528
+- 1 x KeyError: 4377205312
 - 1 x LanguageError: <program>:3:18: a statement ends at its line; 'sign' follows.
   Remove
 - 1 x LanguageError: PASSING_THROUGH:6:1: collisions None is not built.
   Write collisions 
 - 1 x ValueError: the writer has no shape LumpedRod yet
 - 1 x LanguageError: <program>:3:16: a statement ends at its line; 'speed' follows.
+  Remov
+- 1 x LanguageError: <program>:1:18: a statement ends at its line; 'below' follows.
   Remov

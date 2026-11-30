@@ -1,0 +1,9 @@
+language 1
+scene "Onsager's critical coupling from Monte Carlo"
+axes 1
+tier 17c
+step 1e-11 s
+# not yet: add_spin_lattice('8 x 8 at t_c', algorithm=..., seed=..., sweep_time=...)
+# not yet: add_spin_lattice('16 x 16 at t_c', algorithm=..., seed=..., sweep_time=...)
+stop at 1.5e-08 s
+

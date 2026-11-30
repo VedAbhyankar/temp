@@ -1,0 +1,16 @@
+language 1
+scene "A universe where the force falls as 1/r^2.02"
+axes 2
+tier 11a
+step 0.01 s
+bend A11.3 0.02
+# not yet: add_shell('Shell, +1 μC')
+
+body "Test charge, +1 nC"
+  mass 0.001 kg
+  x (0.05, 0.0) m
+  v (0.0, 0.0) m/s
+  charge 1e-09 C
+
+stop at 1.0 s
+

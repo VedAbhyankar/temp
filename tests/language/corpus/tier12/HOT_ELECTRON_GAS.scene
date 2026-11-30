@@ -1,0 +1,8 @@
+language 1
+scene "Electrons faster than light"
+axes 2
+tier 12
+step 1e-20 s
+# not yet: add_gas('Electrons at 1e9 K', seed=...)
+stop at 1e-19 s
+

@@ -1,0 +1,8 @@
+language 1
+scene "Every arrangement counted"
+axes 1
+tier 12
+step 1.0 s
+# not yet: add_einstein_solids('Three and three', seed=..., hops=...)
+stop at 20000.0 s
+

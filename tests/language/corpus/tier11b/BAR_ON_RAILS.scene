@@ -1,0 +1,14 @@
+language 1
+scene "A bar on rails slows as its current heats the circuit"
+axes 2
+tier 11b
+step 0.0001 s
+
+body Bar
+  mass 0.1 kg
+  x (0.0, 0.0) m
+  v (2.0, 0.0) m/s
+
+# not yet: add_bar_on_rails('Rails', 'obj1')
+stop at 0.2 s
+

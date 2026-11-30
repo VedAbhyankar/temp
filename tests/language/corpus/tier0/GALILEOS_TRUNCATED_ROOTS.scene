@@ -1,0 +1,33 @@
+language 1
+scene "Galileo's own roots on folio 116v"
+axes 1
+tier 0
+step 0.001 s
+
+# The five written roots as places (the punto between 0.94 mm and 0.9667 mm; each range is [n, n + 1) punti).
+body "Root 1306 punti"
+  x 1.24554 m +- 0.018 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+body "Root 1329 punti"
+  x 1.26746 m +- 0.019 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+body "Root 1460 punti"
+  x 1.39235 m +- 0.02 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+body "Root 1131 punti"
+  x 1.0787 m +- 0.016 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+body "Root 1159 punti"
+  x 1.1054 m +- 0.016 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 0.001 s

@@ -1,12 +1,6 @@
 """Tier 0's thought experiments: scenes that make the lesson's laws vivid on a line.
 
-Achilles runs down the tortoise through Zeno's infinitely many steps in a finite
-time; a cat chases a mouse on a ship's deck and on the quay, and the chase is the
-same chase; a ball dropped and a ball thrown up meet at one moment on the Earth,
-the Moon and Jupiter, whatever each world's pull. Each build function calls the
-Scene's public methods and nothing else, written out in full so its explainer can
-show the very same code.
-"""
+Proof: tier0.md, "Methods and proofs", `tier0_thought.py`, the module."""
 
 from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
 from simulation.presets.preset import Preset

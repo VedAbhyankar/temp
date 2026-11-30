@@ -1,0 +1,11 @@
+language 1
+scene "Discs crowd the walls of a dense gas"
+axes 2
+tier 12
+step 1e-11 s
+# not yet: add_gas('100 discs', seed=..., low=..., settle=...)
+# not yet: set_gas_snapshots('100 discs')
+# not yet: add_gas('400 discs', seed=..., low=..., settle=...)
+# not yet: set_gas_snapshots('400 discs')
+stop at 3e-10 s
+
