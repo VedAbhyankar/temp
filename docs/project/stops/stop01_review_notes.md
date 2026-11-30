@@ -10,7 +10,7 @@ the preset or module, what was found, and what the review decides.
 | HUYGENS_THEOREMS_ON_CIRCLES | the stop reads 6.012 m/s for the spec's 6 m/s at 0.3335 s (the step overshoots the event) | locate the event inside the step, as the watches do |
 | TAXICAB_CIRCLE | the path readout ignores the norm (A1.26): the taxicab speed 10 m/s is worked by hand | the readout reads the scene's norm |
 | MIRROR_HELIX | accepts the switch to two axes although its helices climb along z (A1.14 should refuse); its first turn (t = pi s) is past its 3 s stop | the check of `Scene.set_axes`; the stop moved past pi s if the readings change by decision |
-| RIGHT_HAND_WHEEL | at 3 s the wheel has made 0.955 of a turn (2 rad/s for 3 s), not the 1.5 the spec's list said | the spec is wrong; the explainer is right |
+| RIGHT_HAND_WHEEL | at 3 s the wheel has made 0.955 of a turn (2 rad/s for 3 s); the spec's list said 1.5 | the spec is wrong; the explainer is right |
 | NEWTONS_POLYGON | `polygon_path` extends the last side past the period | fix at the cause |
 | GALILEOS_FOLIO_107V fit | the fitted scale's range widened from 7e-15 to 7e-14 when a bare `math.sqrt` became the project's outward-rounded one | the wider range is the proven one; compare_runs does not cover these rows |
 | TIMED_FINISH | the verdict is registered at step 0.01 s only; the 0.001 s and 0.05 s verdicts were read from runs | register them or say why not |
