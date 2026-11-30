@@ -26,7 +26,7 @@ The 2D/3D switch: the scene is a plane, and a line refuses it, because the dart'
 
 ### Try
 
-Fire at half the speed, (10, 5) m/s, along the same line. The prediction is that the dart still meets the monkey along x, at 2 s, but 9.64 m below the launch. The run's window is 2 ± 0.00011 s, validated, and the dart reads −9.63946 ± 0.00099 m there. The monkey reaches the ground first: a watch for its y = 0 finds it at 1.4271 ± 0.00011 s, validated. The ground stops nothing, and the dart still meets the monkey at 2 s.
+Fire at half the speed, (10, 5) m/s, along the same line. The prediction is that the dart still meets the monkey along x, at 2 s, but 9.64 m below the launch. The run's window is 2 ± 0.00011 s, validated, and the dart reads −9.63946 ± 0.00099 m there. A watch for the monkey's y = 0 finds that it reaches the ground at 1.4271 ± 0.00011 s, before the meeting, and the event is validated. The ground stops nothing, and the dart still meets the monkey at 2 s.
 
 Aim high instead, at (20, 12) m/s. The prediction is that at 1 s the dart is 7.09 m up and the monkey 5.09 m. The run gives the dart at 7.0906 ± 0.0005 m and the monkey at 5.0894 ± 0.0005 m, with the meeting along x at the window 1 ± 0.00011 s. The dart misses by 2 m, exactly the 2 m per second its aim was off.
 
