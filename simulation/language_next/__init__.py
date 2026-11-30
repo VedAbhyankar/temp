@@ -7,5 +7,6 @@ The present compiler stays in simulation/language/ until the switch (M8). Each m
 - errors.py (B2): the error record of E1 and the 87 codes of tables/codes.toml;
 - syntax.py (B5): the tokens and the tree, one node a production, comments on their nodes;
 - numbers.py (B7): a range printed as its shortest decimals (K3) and its coherent unit (K4);
+- lexer.py (B9): the tokens, spans and comment trivia of L1 to L11, and the lexical errors E101 to E106, E108, E109;
 - form.py (B13): the intermediate form of I1 to I5 and its JSON.
 """
