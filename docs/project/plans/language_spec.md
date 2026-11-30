@@ -175,7 +175,7 @@ grain.scene:4:12-12: error E102: the character 'µ' (U+00B5) is not part of the 
 
 L3. A comment runs from `#` to the end of its line. A line that holds only a comment, or only spaces, is a blank line:
 it opens and closes no block. The lexer keeps each comment as trivia attached to the token after it (or to the line
-before it, at the end of a block), so the printer can write it back (F17); the parser does not see trivia.
+before it, at the end of a block), so the printer can write it back (F17). The parser does not decide on trivia, and it carries each comment into the tree on the node its token begins (a `comments` field, compared by K2); spaces and blank lines are not kept in the tree.
 
 L4. Indentation is by spaces. A tab anywhere outside a string or a comment is refused at its column (E103), the
 indentation included (the fix of F9: the check reads the line as written).
@@ -245,7 +245,7 @@ where two classes match texts of one length, the class first in this list wins.
 | COMMENT | `#[^\n]*` (trivia) | |
 
 An identifier is then classed: a KEYWORD if it is in the version's keyword set (L9), a UNIT if it is in the version's
-unit table (L10), and a NAME otherwise. NEWLINE, INDENT, DEDENT and EOF come from the line rules (L5, L6).
+unit table (L12), and a NAME otherwise. NEWLINE, INDENT, DEDENT and EOF come from the line rules (L5, L6).
 
 Ties and their outcomes: `1e3` matches NUMBER and LABEL with three characters each, and is a NUMBER; `14e` matches
 LABEL with three characters and NUMBER with two, and is a LABEL; `A5.27` is an ASSUMPTION, longer than the identifier
@@ -649,7 +649,8 @@ argument      = NAME ( "=" expr | expr_after_name ) | expr_not_name ;
 record        = "dataset" NAME STRING ;
 uncertainty   = "+-" NUMBER [ unit ] | "(" ( "quoted" | NUMBER "to" NUMBER ) ")" ;   (* the ends form, K3 *)
 
-(* The left-factored forms the parser uses where a NAME has been read (section 2.10). *)
+(* The left-factored forms the parser uses where a NAME has been read (section 2.10); they build the nodes of the
+   productions above and have no node of their own. *)
 expr_after_name = [ arguments ] reading_tail [ sample ] [ "^" exponent ]
                   { ( "*" | "/" ) unary } { ( "+" | "-" ) term } ;
 expr_not_name = expr ;                                          (* an expr whose first token is not a NAME *)
@@ -2744,7 +2745,8 @@ and compares the output's text with the `.out` file, character for character; a 
 run as well, for the codes the lowering and the run give (E801, E802).
 
 1. Every code of section 4.4 with W11 and K3 has a case: 87 codes. The specification gives a refused program with its
-   exact message for 42 of them, extracted by Q4; build sprint B28 writes a case for each of the other 45 from its
+   exact message for 41 of them (43 refused examples and the illustration of E5, extracted by Q4; E401 has four);
+   build sprint B31 writes a case for each of the other 46 from its
    rule's statement and the message template of the code table.
 2. A case that needs a fixture holds it beside the program: a part and a lock file of its own for E701 to E705 (the
    checker takes the lock file's path as an argument, `worlds/scene.lock` by default), and a dataset named by its real
@@ -3104,7 +3106,7 @@ corpus and the parity run are the verifier's before a merge (Q7).
 | B1 | `tables.load(1)` gives version 1's 40 keywords (L9), the token forms of L7, the 32 units of L12 with their scales as exact fractions (`mph` 1397/3125, `day` 86400) and their kinds, and the 12 functions of S17; a row with a field missing is refused with its file and line | `next/tables.py`, `next/tables/lexicon.toml`, `units.toml`, `functions.toml` | `tests/test_language_tables.py` | none | none |
 | B2 | an error record of E1 with its six fields prints the examples of S4 (E301) and S34 (E419) exactly, in text and in JSON; errors sort by span and stop at 50 with the count of the rest; `codes.toml` holds the 87 codes of section 4.4, W11 and K3 | `next/errors.py`, `next/tables/codes.toml` | `tests/test_language_errors.py` | none | none |
 | B3 | `next/tables/grammar.ebnf` equals the EBNF of section 2 with K3's uncertainty, read from this file (Q9, item 1) | `next/tables/grammar.ebnf` | `tests/test_language_conformance.py` | none | none |
-| B4 | `tools/language_examples.py` writes the specification's accepted examples and its 42 refused examples with their outputs; extracting them again changes no file (Q4) | `tools/language_examples.py`, `tests/language/accepted/`, `tests/language/golden/` | `tests/test_language_examples.py` | this specification's examples | none |
+| B4 | `tools/language_examples.py` writes the specification's accepted examples and its 43 refused examples (41 codes) with their outputs, the illustration of section 4.2 with them; extracting them again changes no file (Q4) | `tools/language_examples.py`, `tests/language/accepted/`, `tests/language/golden/` | `tests/test_language_examples.py` | this specification's examples | none |
 | B5 | the tokens and the tree: a node a production of sections 2.2 to 2.6, spans and trivia left out of equality (K2); a test reads the productions from section 2 of this specification and finds a node for each | `next/syntax.py` | `tests/test_language_syntax.py` | none | none |
 | B6 | the Tier 0 re-opening of D26: `Scene.watch_extremum(object_id, reading, axis, kind)` locates a reading's extremum inside the step by the step's own rule (A0.15: the place is the step's quadratic in time, so its vertex lies at t = t₀ − v₀/a), its window the stretch of time the vertex surely lies in from the ranges of v₀ and a, its value the hull of the reading over the window; a velocity component's extremum lies at a step's end where the acceleration changes sign. A ball thrown up at 20 m/s on the Earth's pull gives a top whose window holds the calculator's moment v₀/g_R and whose value holds v₀²/(2 g_R) | `simulation/scene.py`, the module that locates the watches' events, `physics/assumptions/tier0.py`, `docs/notes/tier_notes/tier0.md` | the Tier 0 test module of the watches | none | none |
 | B7 | K3's shortest decimals: the sum 0.1 + 0.2 with no cause prints `0.30000000000000004 (0.29999999999999994 to 0.30000000000000009)`; for 10 000 random binary64 ranges, the printed ends read back to the same three numbers; K4's coherent units (`kg m^-1 s^-2`, `1/(m s)`) | `next/numbers.py` | `tests/test_language_numbers.py` | none | none |
