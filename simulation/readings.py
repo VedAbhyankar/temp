@@ -152,6 +152,8 @@ def watch_label(scene, watch):
         return f"{first} meets {scene.get_object(watch.object_ids[1]).name}{along}"
     if watch.kind == "proper time":  # A13.20: the body's own clock
         return f"{first}'s clock reads {watch.target.value:g} {watch.target.dimension}"
+    if watch.kind.endswith(("maximum", "minimum")):  # B6: an extremum has no target
+        return f"{first}'s {watch.kind}" + ("" if axis is None else f" along {axis}")
     if watch.kind == "position":
         symbol = axis or "x"
     else:
