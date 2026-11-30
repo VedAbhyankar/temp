@@ -34,3 +34,7 @@ def test_m3_3_brackets_a_reciprocal_of_a_product():
 
 def test_m3_4_gives_a_reciprocal_with_no_number_the_value_one():
     assert rewrite("M3.4", "rate 1/s\n") == "rate 1 1/s\n"
+
+
+def test_m3_5_writes_degrees_of_a_number_as_deg():
+    assert rewrite("M3.5", "let a = degrees(45)\n") == "let a = 45 deg\n"

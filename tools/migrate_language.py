@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 from simulation.language.lexer import tokenize  # noqa: E402
 from simulation.language.units import UNITS as PRESENT_UNITS  # noqa: E402
 
-RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.1")
+RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.5", "M3.1")
 
 # The names version 1 reserves (L9, L12, S17): a bare name may not be one of them (D3, rule S2).
 VERSION1_KEYWORDS = frozenset("""language scene part tier let param sweep include bend model watch stop ask
@@ -298,11 +298,29 @@ def m3_4(text):
     return replace(text, edits), notes
 
 
+def m3_5(text):
+    """M3.5: degrees(N) is N deg (D16); a call on any other argument is listed for a person."""
+    tokens = tokens_of(text)
+    edits, notes = [], []
+    for index, token in enumerate(tokens):
+        if not (is_name(token, "degrees") and is_call(tokens, index)):
+            continue
+        close = matching_close(tokens, index + 1)
+        argument = tokens[index + 2] if close == index + 3 else None
+        if argument is not None and argument.kind == "NUMBER":
+            edits.append((token.line, token.col, end_col(tokens[close]), f"{argument.text} deg"))
+            notes.append(note(token, "M3.5", "applied", f"degrees({argument.text}) -> {argument.text} deg"))
+        else:
+            notes.append(note(token, "M3.5", "by hand", "degrees of an argument that is not a number"))
+    return replace(text, edits), notes
+
+
 RULES = {
     "M3.1": m3_1,
     "M3.2": m3_2,
     "M3.3": m3_3,
     "M3.4": m3_4,
+    "M3.5": m3_5,
 }
 
 
