@@ -4,7 +4,7 @@ Galileo's folio 116v carries his own arithmetic. He cut each root to a whole num
 
 ### The calculator's answer
 
-The exact roots are 1306.39, 1329.06, 1460.68, 1131.37 and 1159.66 punti, and each lies in the range [n, n + 1) that Galileo's written n stands for. A rounding would write 1306, 1329, 1461, 1131 and 1160. Two of his five roots (1460 and 1159) are cuts, not roundings.
+The exact roots are 1306.39, 1329.06, 1460.68, 1131.37 and 1159.66 punti, and each lies in the range [n, n + 1) that Galileo's written n stands for. A rounding would write 1306, 1329, 1461, 1131 and 1160. Two of his five roots (1460 and 1159) are cuts: a rounding would have written them differently.
 
 ### In the scene
 
