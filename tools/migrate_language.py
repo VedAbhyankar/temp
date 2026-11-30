@@ -125,7 +125,7 @@ def matching_open(tokens, index):
 
 
 def is_vector_close(tokens, index):
-    """A ")" that closes a vector literal, not a call: the unit may follow it (v (6, 0) m/s)."""
+    """A ")" that closes a vector literal (a call's does not): the unit may follow it (v (6, 0) m/s)."""
     if not is_op(tokens[index], ")"):
         return False
     opener = matching_open(tokens, index)
@@ -593,7 +593,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == "collect":
         hand, presets, failures = collect()
-        print(f"hand {len(hand)}, presets {len(presets)}, not written {len(failures)}")
+        print(f"hand {len(hand)}, presets {len(presets)}, unwritten {len(failures)}")
         return 0
     stamp = time.strftime("%Y%m%d-%H%M%S")
     rows = write_corpus(ROOT, ROOT / "logs" / f"language_migration_{stamp}")
