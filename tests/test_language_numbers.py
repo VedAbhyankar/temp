@@ -1,7 +1,7 @@
 """The new compiler's number printer (language_spec.md section 8.2): K3's shortest decimals for a range's
 three numbers, and K4's coherent units. The reader here is the one section 8.2 describes: the value by
 rounding to nearest, the lower end L rounded down and the upper end U rounded up, each by one rounding
-from the exact decimal. It is written with Fraction and math.nextafter, not with the printer's own code."""
+from the exact decimal. It is written with Fraction and math.nextafter; the printer's own code is unused here."""
 
 import math
 import random
@@ -123,7 +123,7 @@ def test_an_exact_value_alone_prints_as_repr_with_nothing_after():
 
 
 def test_an_inexact_value_alone_prints_exactly_with_no_width():
-    # 0.1 is not exact in binary64: "(exactly)" follows, not the ends form (which would print L above U)
+    # 0.1 is not exact in binary64: "(exactly)" follows; the ends form would print L above U
     assert print_range(0.1, 0.1, 0.1) == "0.1 (exactly)"
     assert read_range("0.1 (exactly)") == (0.1, 0.1, 0.1)
 
@@ -181,7 +181,7 @@ def test_ten_thousand_random_binary64_ranges_read_back_bit_for_bit():
         subnormal_numbers += any(x != 0 and abs(x) < sys.float_info.min for x in (lower, value, upper))
         largest += any(abs(x) == MAX for x in (lower, value, upper))
     assert count == 10_000
-    # the random set really holds what the specification names: both signs of zero, subnormals, the largest finite numbers
+    # the random set holds what the specification names: both signs of zero, subnormals, the largest finite numbers
     assert signed_zero_ends > 0 and subnormal_numbers > 0 and largest > 0
 
 

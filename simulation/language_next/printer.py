@@ -7,8 +7,9 @@ groups separated by one blank line; the construct table gives each construct's p
 properties (K5, group 9). A comment stays on the statement it precedes (K7). A name prints bare where it is an
 identifier that no keyword, unit or function holds, and quoted otherwise (S2, K6).
 
-The printer reads no Scene: it writes what the author set (K1). Values with no written cause (K3's second rule, K4)
-are not in the tree and are not printed here; see the report of this sprint.
+The printer reads no Scene: it writes what the author set (K1). A value with no cause (K3's second rule, K4) is a
+ValueNoCause node (B22b): its number, its unit and its ends come from numbers.py, and the unit follows the number as
+the grammar gives it (NUMBER [unit] [uncertainty]).
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ import functools
 import re
 from dataclasses import dataclass
 
+from simulation.language_next import numbers
 from simulation.language_next import syntax as S
 from simulation.language_next import tables
 from simulation.language_next.syntax import Token, TokenKind
@@ -150,12 +152,26 @@ class _Writer:
             return text
         if uncertainty.quoted is not None:
             return "(" + uncertainty.quoted.text + ")"
+        if uncertainty.exactly is not None:
+            return "(exactly)"
         return "(" + uncertainty.low.text + " to " + uncertainty.high.text + ")"
+
+    def value(self, value):
+        """A value with no cause (K3, K4): its number as repr writes it, its unit by K4 (a unit the author wrote
+        prints as written, K6), then its ends or `(exactly)`, which follow the unit as the grammar gives them (L8)."""
+        text = numbers.print_range(value.lower, value.value, value.upper)
+        number = repr(value.value)
+        if not text.startswith(number):
+            raise PrinterError(f"the text {text!r} of a value does not begin with its number {number!r}")
+        unit = numbers.coherent_unit(value.dimension, angle=value.angle)
+        return number + (" " + unit if unit else "") + text[len(number):]
 
     def record(self, record):
         return "dataset " + self.ident(record.key) + " " + record.label.text
 
     def primary(self, primary):
+        if primary.value is not None:
+            return self.value(primary.value)
         if primary.number is not None:
             text = primary.number.text
             if primary.unit is not None:

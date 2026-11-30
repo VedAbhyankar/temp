@@ -1,16 +1,23 @@
-"""Sprint K1 of docs/project/plans/language_spec.md (section 12.3): Tier 0's settings in the construct table.
+"""Sprints K1 and K2 of docs/project/plans/language_spec.md (sections 12.3 and 12.5): Tier 0's rows in the construct table.
 
-The check: the file simulation/language_next/tables/constructs/tier00.toml loads with the six rows of Tier 0 (axes,
-step, integrator, planet, accelerate, clock), each with its forms, slots, phase, once, tier, assumption, calls, say
-and example (I6); every row's example matches its form through signatures.check; every call names a method of the
-Scene whose parameters it takes (inspect.signature), and every required parameter of that method is given; the
-integrator's words and the planet's words are the engine's (stepping.METHODS, uniform_field's PLANETS); every
-setting line of the Tier 0 corpus matches its row.
+The check: the file simulation/language_next/tables/constructs/tier00.toml loads with the seven rows of Tier 0 (axes,
+step, integrator, planet, accelerate, clock of K1; body of K2), each with its forms, slots, phase, once, tier,
+assumption, calls, say and example (I6); every row's example matches its form through signatures.check; every call
+names a method of the Scene whose parameters it takes (inspect.signature), and every required parameter of that method
+is given; the integrator's words and the planet's words are the engine's (stepping.METHODS, uniform_field's PLANETS),
+and the integrator's words of tier 5 are listed with their tier (K2); every setting line and every body line of the
+Tiers 0 and 1 programs matches its row.
+
+The body's properties are slots of its row (I6), and signatures.check reads a block's properties only against the
+rows of their own (B17). The tests check a body's properties by their names against the row's slots, and pass the
+matcher the body without them; the open point is in the file's header. The one pending slot, shape (K8), is named by the
+template of add_rigid_body and is not a slot until K8 adds it, so a body with a shape gives E222.
 
 The examples and the corpus are lexed by lexer.lex. Their phrases are read into items by _items below, a stand-in
 for the parser of B10 and B11, which build the same items from the grammar; the matcher then runs on them unchanged.
 """
 
+import dataclasses
 import inspect
 from pathlib import Path
 
@@ -24,8 +31,12 @@ from simulation.scene import Scene
 
 CONSTRUCTS = tables.CONSTRUCTS
 CORPUS = Path(__file__).resolve().parent / "language" / "corpus" / "tier0"
-TIER0_WORDS = ("axes", "step", "integrator", "planet", "accelerate", "clock")
-PHASES = {"axes": 2, "step": 2, "integrator": 2, "planet": 2, "accelerate": 5, "clock": 2}
+CORPUS_TIER1 = Path(__file__).resolve().parent / "language" / "corpus" / "tier1"
+TIER0_WORDS = ("axes", "step", "integrator", "planet", "accelerate", "clock", "body")
+PHASES = {"axes": 2, "step": 2, "integrator": 2, "planet": 2, "accelerate": 5, "clock": 2, "body": 3}
+BODY_SLOTS = ("name", "x", "v", "a", "mass", "gm", "radius", "rate")
+PENDING_SLOTS = {"body": {"shape"}}  # K8 adds the slot shape; add_rigid_body names it until then
+BODY_BODIES_IN_CORPUS = 180  # the body lines of the Tier 0 and Tier 1 programs, counted by the last test of this file
 OPERATORS_OPEN_AN_EXPRESSION = (
     TokenKind.MINUS, TokenKind.PLUS, TokenKind.STAR, TokenKind.SLASH, TokenKind.CARET, TokenKind.LPAREN, TokenKind.DOT,
 )
@@ -119,7 +130,7 @@ def table():
 
 
 def test_the_table_loads_with_the_tier0_rows(table):
-    assert set(table.top) == set(TIER0_WORDS)
+    assert {word for word, row in table.top.items() if "tier00.toml" in row.where} == set(TIER0_WORDS)
     assert table.properties == {}
     for word in TIER0_WORDS:
         row = table.top[word]
@@ -129,6 +140,57 @@ def test_the_table_loads_with_the_tier0_rows(table):
         assert row.phase == PHASES[word], word
         assert row.say and row.example, word
         assert "tier00.toml" in row.where, row.where
+
+
+def test_the_body_row_has_its_seven_slots_with_their_types_and_defaults(table):
+    row = table.top["body"]
+    assert set(row.slots) == set(BODY_SLOTS)
+    assert row.slots["name"]["type"] == "text" and row.slots["name"]["required"] is True
+    for word in ("x", "v", "a"):
+        assert row.slots[word]["default"] == "zero", word
+        assert row.slots[word]["type"].startswith("vector "), word
+    for word in ("mass", "gm", "radius", "rate"):
+        assert "default" not in row.slots[word], word
+        assert row.slots[word]["required"] is False, word
+    assert row.block == () and row.owner is None
+
+
+@pytest.mark.parametrize(("word", "tier", "assumption"), [
+    ("mass", "2", "A2.2"), ("gm", "5", "A5.43"), ("radius", "4", "A4.8"), ("rate", "0", "A0.45"),
+])
+def test_each_body_property_carries_the_tier_and_assumption_that_introduce_it(table, word, tier, assumption):
+    slot = table.top["body"].slots[word]
+    assert slot["tier"] == tier and slot["assumption"] == assumption, word
+
+
+def test_the_integrator_words_of_tier_5_are_listed_with_their_tier(table):
+    words = table.top["integrator"].slots["integrator"]["words"]
+    assert words == {"symplectic euler": {"tier": "5", "assumption": "A5.7"},
+                     "velocity verlet": {"tier": "5", "assumption": "A5.7"}}
+    assert set(words) <= {" ".join(alt) for alt in signatures.word_alternatives(
+        table.top["integrator"].slots["integrator"]["type"])}
+
+
+def test_a_body_with_a_shape_gives_E222_until_K8(table):
+    constructs = _program("body Ball\n  shape disc 1 m")
+    errors = signatures.check(constructs[0], table, "example.scene")
+    assert [error.code for error in errors] == ["E222"]
+
+
+def _checkable(construct, row):
+    """The construct without its slot properties: the matcher reads a block's properties against rows of their own
+    (I6, B17), so a body's x, v, a and the rest are checked by name against the row's slots below."""
+    if construct.block is None:
+        return construct
+    kept = tuple(child for child in construct.block.constructs if child.word.text not in row.slots)
+    block = Block(constructs=kept, comments=construct.block.comments, span=construct.block.span) if kept else None
+    return dataclasses.replace(construct, block=block)
+
+
+def _slot_properties_are_slots(construct, row):
+    if construct.block is None:
+        return True
+    return all(child.word.text in row.slots for child in construct.block.constructs)
 
 
 def test_every_form_is_a_signature_whose_holes_name_slots(table):
@@ -146,7 +208,8 @@ def test_each_example_matches_its_form_through_the_matcher(table, word):
     constructs = _program(row.example)
     assert word in {construct.word.text for construct in constructs}, row.example
     for construct in constructs:
-        assert signatures.check(construct, table, "example.scene") == [], (word, row.example)
+        assert _slot_properties_are_slots(construct, row), (word, row.example)
+        assert signatures.check(_checkable(construct, row), table, "example.scene") == [], (word, row.example)
 
 
 @pytest.mark.parametrize("text", ["step", "axes 2 on 3", "integrator explicit"])
@@ -170,13 +233,24 @@ def test_every_call_names_a_scene_method_with_the_parameters_it_takes(table, wor
         required = {name for name, p in parameters.items()
                     if p.default is inspect.Parameter.empty and p.kind in (p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY)}
         assert required <= set(args), (call["method"], sorted(required - set(args)))
+        named = set(row.slots) | PENDING_SLOTS.get(word, set())
         for value in args.values():
-            assert value == "none" or value in row.slots, (word, value)
+            assert value == "none" or value in named, (word, value)
         for condition in ("when", "unless", "if"):
             if condition == "if":
-                assert set(call.get("if", {})) <= set(row.slots), word
+                assert set(call.get("if", {})) <= named, word
             elif condition in call:
-                assert call[condition] in row.slots, (word, call[condition])
+                assert call[condition] in named, (word, call[condition])
+
+
+def test_each_body_call_is_chosen_by_its_deciding_property(table):
+    """S32's choice as the five templates of the row give it (W1: one condition a template)."""
+    found = []
+    for call in table.top["body"].calls:
+        condition = ("unless", call["unless"]) if "unless" in call else ("when", call["when"])
+        found.append((call["method"], *condition))
+    assert found == [("add_object", "unless", "mass"), ("add_rate_object", "when", "rate"),
+                     ("add_body", "when", "mass"), ("add_body", "when", "gm"), ("add_rigid_body", "when", "shape")]
 
 
 def test_the_integrator_words_are_the_engine_s_methods(table):
@@ -203,3 +277,32 @@ def test_every_corpus_setting_line_matches_its_row(table):
     assert {"axes", "step", "accelerate", "clock", "planet"} <= words
     for name, construct in found:
         assert signatures.check(construct, table, name) == [], (name, construct.word.text)
+
+
+def _body_constructs(text):
+    """The top-level body constructs of a program, each with its property lines (depth one) as its block."""
+    tops = []
+    for depth, tokens in _lines(text):
+        if depth == 0:
+            tops.append([tokens, []])
+        elif depth == 1 and tops:
+            tops[-1][1].append(tokens)
+    return [_construct(tokens, [_construct(child) for child in children])
+            for tokens, children in tops if tokens[0].text == "body"]
+
+
+def _tier0_and_tier1_programs():
+    for directory in (CORPUS, CORPUS_TIER1):
+        for path in sorted(directory.glob("*.scene")):
+            yield path.name, path.read_text(encoding="utf-8")
+
+
+def test_every_body_line_of_the_tier0_and_tier1_programs_matches_its_row(table):
+    row = table.top["body"]
+    found = 0
+    for name, text in _tier0_and_tier1_programs():
+        for construct in _body_constructs(text):
+            assert _slot_properties_are_slots(construct, row), (name, construct.word.text)
+            assert signatures.check(_checkable(construct, row), table, name) == [], (name, construct.word.text)
+            found += 1
+    assert found == BODY_BODIES_IN_CORPUS, found

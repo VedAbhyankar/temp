@@ -3,7 +3,7 @@
 A form is a signature of the table's file read into a production: its word first, then literals (words, `=`, `,`),
 holes and `[ ]` for an option and `{ }` for a repetition. In the file a hole names its slot (`<start>`), and the slot's
 type stands in the row's `slots` (I6); the signatures of section 2.8 are the same forms written by slot type, which is
-the manual's notation, not the file's. A slot whose type begins `word:` takes one of the word sequences the type lists
+the manual's notation; the file names the slot. A slot whose type begins `word:` takes one of the word sequences the type lists
 (`word: explicit euler | velocity verlet`); every other slot takes one phrase item. The matcher checks no type: that is
 B18a's.
 

@@ -355,7 +355,7 @@ class Form:
 
     def __post_init__(self):
         if self.questions:
-            raise ValueError("the form's questions are written to JSON by B25, not at B13")
+            raise ValueError("the form's questions are written to JSON by B25; B13 holds none")
         if not _is_int(self.axes) or self.axes < 1:
             raise ValueError(f"a scene has one or more axes (S34), not {self.axes!r}")
 
@@ -424,7 +424,7 @@ def decode_form(obj):
     if obj["version"] != VERSION:
         raise ValueError(f"this reader reads version {VERSION} of the language, not {obj['version']!r}")
     if obj["questions"]:
-        raise ValueError("the form's questions are read by B25, not at B13")
+        raise ValueError("the form's questions are read by B25; B13 reads none")
     t = obj["tier"]
     _keys(t, ("stated", "needed", "uses"), "a tier")
     tier = Tier(

@@ -6,11 +6,14 @@ not landed, so the trees here are built by hand with the builders below, and the
 is skipped with the reason until `simulation.language_next.parser` imports.
 """
 
+import math
+import random
 from pathlib import Path
 
 import pytest
 
-from simulation.language_next import printer
+from mathematics.quantity import Dimension
+from simulation.language_next import evaluate, numbers, printer
 from simulation.language_next import syntax as S
 from simulation.language_next import tables
 from simulation.language_next.syntax import Span, Token, TokenKind
@@ -620,3 +623,100 @@ def _round_trip_params():
 def test_print_of_parse_of_print_is_print_on_every_accepted_program(path, table):
     text = printer.write_program(parser.parse(path.read_text(encoding="utf-8")), table)
     assert printer.write_program(parser.parse(text), table) == text
+
+
+# ---- K3 and K4: a value with no cause (B22b) -------------------------------------------------------------------------
+
+
+def causeless_let(name, lower, value, upper, dimension=Dimension(), angle=0):
+    """`let NAME = V (L to U)`: a value with no cause as the tree holds it (section 12.5, B22)."""
+    value_node = node(S.ValueNoCause, lower=lower, value=value, upper=upper, dimension=dimension, angle=angle)
+    return let(name, X(primary(value=value_node)))
+
+
+def value_line(table, lower, value, upper, dimension=Dimension(), angle=0):
+    """The printed `let x = ...` line of one value with no cause."""
+    return write(program([causeless_let("x", lower, value, upper, dimension, angle)]), table).splitlines()[-1]
+
+
+def test_K3_the_sum_of_0_1_and_0_2_with_no_cause_prints_its_shortest_ends(table):
+    assert value_line(table, 0.29999999999999993, 0.1 + 0.2, 0.3000000000000001) == (
+        "let x = 0.30000000000000004 (0.29999999999999994 to 0.30000000000000009)"
+    )
+
+
+def test_K3_a_value_alone_whose_decimal_is_not_exact_prints_exactly(table):
+    assert value_line(table, 0.1, 0.1, 0.1) == "let x = 0.1 (exactly)"
+
+
+def test_K3_a_value_alone_whose_decimal_is_exact_prints_nothing_after(table):
+    assert value_line(table, 0.5, 0.5, 0.5) == "let x = 0.5"
+    assert value_line(table, 3.0, 3.0, 3.0) == "let x = 3.0"
+
+
+def test_K3_the_ends_of_a_value_with_a_unit_follow_the_unit(table):
+    # The grammar gives NUMBER [unit] [uncertainty]: the unit stands between the number and its ends.
+    newton = Dimension(mass=1, length=1, time=-2)
+    assert value_line(table, 0.29999999999999993, 0.1 + 0.2, 0.3000000000000001, newton) == (
+        "let x = 0.30000000000000004 N (0.29999999999999994 to 0.30000000000000009)"
+    )
+
+
+def test_K4_the_coherent_units_print_as_K4_gives(table):
+    assert value_line(table, 2.0, 2.0, 2.0, Dimension(mass=1, length=1, time=-2)) == "let x = 2.0 N"
+    assert value_line(table, 0.5, 0.5, 0.5, Dimension(length=1, time=-2)) == "let x = 0.5 m/s^2"
+    assert value_line(table, 3.0, 3.0, 3.0, Dimension(mass=1, length=-1, time=-2)) == "let x = 3.0 kg/(m s^2)"
+    assert value_line(table, 4.0, 4.0, 4.0, Dimension(length=-1, time=-1)) == "let x = 4.0 1/(m s)"
+
+
+def test_K4_an_angle_prints_in_rad_and_a_dimensionless_value_has_no_unit(table):
+    assert value_line(table, 0.5, 0.5, 0.5, angle=1) == "let x = 0.5 rad"
+    assert value_line(table, 0.5, 0.5, 0.5) == "let x = 0.5"
+
+
+def test_K4_an_angle_with_a_dimension_prints_the_radian_after_the_base_units(table):
+    # The radian stands after the SI units in the numerator, as types.py writes it (`m rad/s`).
+    assert value_line(table, 0.5, 0.5, 0.5, Dimension(length=1), angle=1) == "let x = 0.5 m rad"
+
+
+def test_K4_the_units_printed_are_units_of_the_table(table):
+    units = tables.load(1).units
+    for name in ("N", "m", "s", "kg", "rad", "A", "K"):
+        assert name in units, name
+
+
+def test_a_value_with_exactly_in_the_tree_prints_exactly(table):
+    exactly = node(S.Uncertainty, plus_minus=None, number=None, unit=None, quoted=None, low=None, high=None,
+                   exactly=tok(TokenKind.KEYWORD, "exactly"))
+    tree = program([let("x", X(primary(number=tok(TokenKind.NUMBER, "0.1"), unit=None, uncertainty=exactly)))])
+    assert write(tree, table).splitlines()[-1] == "let x = 0.1 (exactly)"
+
+
+def test_a_value_with_no_cause_reads_back_to_the_same_three_numbers_bit_for_bit(table):
+    # Fixed seed; each value's range is its own value widened by a few binary64 steps either way (K3's property).
+    rng = random.Random(22)
+    for _ in range(2000):
+        magnitude = rng.uniform(1.0, 10.0) * 10.0 ** rng.randint(-300, 300)
+        value = math.copysign(magnitude, rng.choice((-1.0, 1.0)))
+        lower, upper = value, value
+        for _ in range(rng.randint(0, 3)):
+            lower = math.nextafter(lower, -math.inf)
+        for _ in range(rng.randint(0, 3)):
+            upper = math.nextafter(upper, math.inf)
+        dimension = rng.choice((Dimension(), Dimension(mass=1, length=1, time=-2), Dimension(length=1, time=-2)))
+        angle = rng.choice((0, 0, 1))
+        line = value_line(table, lower, value, upper, dimension, angle)
+        number = line[len("let x = "):]
+        unit = numbers.coherent_unit(dimension, angle=angle)
+        if unit:
+            number = number.replace(" " + unit, "", 1)  # the unit stands between the number and its ends (K3)
+        assert evaluate.read_printed(number) == (lower, value, upper), line
+
+
+@pytest.mark.xfail(strict=True, reason="B15a's reader reads the text '-0.0' as +0.0 (Fraction drops the sign of "
+                                       "zero), so a signed zero does not read back to its own bits; the sign is "
+                                       "reported as an open point of B22b")
+def test_a_signed_zero_reads_back_with_its_sign(table):
+    line = value_line(table, -0.0, -0.0, -0.0)
+    number = line[len("let x = "):]
+    assert math.copysign(1.0, evaluate.read_printed(number)[1]) == -1.0

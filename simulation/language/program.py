@@ -531,7 +531,7 @@ def scene_program(scene, title="A scene of my own"):
     body.append(f"step {_quantity(scene.step_size, SECOND)}")
     for assumption, value in scene.bends().items():  # the universe: bends are applied before the other calls (A0.43)
         body.append(f"bend {assumption} {_bend_text(value)}")
-    if scene.relativistic:  # A13.19: Einstein's mechanics is the scene's, not a default
+    if scene.relativistic:  # A13.19: Einstein's mechanics is the scene's choice; no default sets it
         body.append("relativity on")
     for label, error in scene.model_errors().items():  # A0.40: the declared truncated theories
         body.append(_model_error_text(label, error.size, error.basis, error.source))

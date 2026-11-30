@@ -35,7 +35,8 @@ K4. A value with no cause prints in the coherent SI unit of its dimension (scale
 the named unit for N, J, W, C, V, T, otherwise the base units in the order kg, m, s, A, K, the units with positive
 powers above one slash and the rest below it: a single unit below with no parenthesis (`m/s^2`), several in a
 parenthesis (`kg/(m s^2)`), and `1/` where none stands above (`1/(m s)`) (D4). Negative powers are accepted on
-input only. The coherent unit of an angle is `rad`. A dimensionless value has no unit (the empty string).
+input only. An angle exponent k is the power of `rad`, written after the SI units (`m rad/s`, as types.py writes it);
+an angle with no dimension is `rad`. A dimensionless value with no angle has no unit (the empty string).
 """
 
 import math
@@ -140,7 +141,7 @@ def _upper_end(x):
 
 def _end(x, side):
     if x == 0.0:
-        return repr(x)  # a signed zero keeps its sign (section 8.2 does not say so; see the module note)
+        return repr(x)  # a signed zero keeps its sign (section 8.2 is silent on it; see the module note)
     return _lower_end(x) if side == "lower" else _upper_end(x)
 
 
@@ -172,17 +173,19 @@ def _power(symbol, exponent):
     return symbol if exponent == 1 else f"{symbol}^{exponent}"
 
 
-def coherent_unit(dimension, *, angle=False):
-    """The coherent SI unit of a value with no cause, as K4 prints it (the module note has the rule)."""
-    if angle:
-        return "rad"
+def coherent_unit(dimension, *, angle=0):
+    """The coherent SI unit of a value with no cause, as K4 prints it (the module note has the rule).
+
+    `angle` is the angle exponent k of S10 (True counts as 1). The radian is written after the SI units in the
+    numerator, as types.py writes it (`m rad/s`); a dimensionless angle is `rad`, and an angle of power -1 is `1/rad`."""
     if not isinstance(dimension, Dimension):
         raise TypeError(f"coherent_unit takes a Dimension, not {dimension!r}")
+    angle = int(angle)
     key = (dimension.mass, dimension.length, dimension.time, dimension.current, dimension.temperature)
-    named = _NAMED.get(key)
+    named = _NAMED.get(key) if angle == 0 else None
     if named is not None:
         return named
-    units = (("kg", key[0]), ("m", key[1]), ("s", key[2]), ("A", key[3]), ("K", key[4]))
+    units = (("kg", key[0]), ("m", key[1]), ("s", key[2]), ("A", key[3]), ("K", key[4]), ("rad", angle))
     above = [_power(symbol, e) for symbol, e in units if e > 0]
     below = [_power(symbol, -e) for symbol, e in units if e < 0]
     if not below:

@@ -14,6 +14,7 @@ The present compiler stays in simulation/language/ until the switch (M8). Each m
 - lexer.py (B9): the tokens, spans and comment trivia of L1 to L11, and the lexical errors E101 to E106, E108, E109;
 - records.py (B15c): the dataset records of D13, `dataset KEY "label"` and its 3σ range, with E711 to E714;
 - evaluate.py (B15a): the literals, the scale applied once (L13), +- and (quoted) (L15), the ends form and (exactly) (K3), with E107, E402 and E424;
+  (B15b) the expressions of S10 to S19, typed and valued in one walk, with E405 and E406.
 - expressions.py (B10): the expressions and units of sections 2.5 and 2.6, with E214, E215, E217 and E218 at their spans;
 - parser.py (B11): the statements of sections 2.2 to 2.4 and 2.7 and the generic construct, with E200 to E204, E210 and E216 at their spans (parse_program, parse);
 - printer.py (B22): the canonical printer of K1 to K9, a checked tree written as the program's text in K5's order.

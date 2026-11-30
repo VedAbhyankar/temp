@@ -107,7 +107,7 @@ def test_repeat_braces_read_zero_or_more_times():
     "force ] x",              # a closing bracket with nothing open
     "force [ x",              # an option never closed
     "force <a | b>",          # a bar in a hole: a hole names its slot
-    "force <word: a | b>",    # the manual's notation, not the table's: a hole names its slot
+    "force <word: a | b>",    # the manual's notation; in the table a hole names its slot
     "force @",                # a character no form has
     "<name> on <body>",       # a form that does not begin with its word
     "force <a> <a>",          # a slot named twice

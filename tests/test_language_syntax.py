@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "docs" / "project" / "plans" / "language_spec.md"
 PRODUCTION = re.compile(r"^([a-z][a-z_]*)\s*=")
 PARSER_ONLY_MARKER = "(* The left-factored forms"
-NON_NODE_CLASSES = {"Span", "Token", "TokenKind"}
+# ValueNoCause (B22b, section 12.5) has no source text, so the parser never makes it: no production.
+NON_NODE_CLASSES = {"Span", "Token", "TokenKind", "ValueNoCause"}
 SPAN = Span(1, 1, 1, 1)
 
 
