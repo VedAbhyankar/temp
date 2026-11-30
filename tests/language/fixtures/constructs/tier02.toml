@@ -1,0 +1,17 @@
+# The fixture construct table of sprint B17, tier 2: the force row of I6's example, the fourth row of the fixture.
+
+[[construct]]
+word = "force"
+forms = ["force <name> on <body> = <value> [ from <start> [ to <end> ] ]"]
+slots.name = { type = "name force per body", required = true }
+slots.body = { type = "ref body", required = true }
+slots.value = { type = "vector N", required = true }
+slots.start = { type = "quantity s" }
+slots.end = { type = "quantity s" }
+block = []
+phase = 4
+once = false
+tier = "2"
+assumption = "A2.12"
+calls = [ { method = "set_force", args = { name = "name", force = "value" }, unless = "start" } ]
+since = 1
