@@ -201,7 +201,7 @@ def test_adding_metres_and_seconds_is_e409_with_both_units_named():
     assert isinstance(error, errors.Error)
     assert error.code == "E409"
     assert error.message == "the two sides differ in dimension: m and s"
-    assert error.help == "one dimension for both"
+    assert error.help == "one type for both; / 1 rad where an angle is read as a number"
     assert error.primary == ERR_SPAN
     assert error.phase == "types"
 
@@ -329,7 +329,7 @@ def test_a_vector_literal_needs_two_components():
 
 
 def test_the_e409_and_e410_messages_are_the_table_templates():
-    assert errors.CODES["E409"]["message"] == "the two sides differ in dimension: U and U'"
+    assert errors.CODES["E409"]["message"] == "the two sides differ in type: U and U'"
     assert errors.CODES["E410"]["message"] == "the vectors have N and N' components"
 
 
