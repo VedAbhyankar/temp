@@ -100,7 +100,7 @@ def test_a_reciprocal_unit_reads_as_the_inverse_of_its_product():
 def test_the_axes_program_writes_its_coupling_rate_as_one_over_a_second():
     text = program_of("A_WORLD_WHERE_THE_AXES_TALK")
     assert "bend A1.5 0.1 1/s" in text
-    assert "rad/s" not in text  # a rate of the Scene, not an angle: the rad is not written for it
+    assert "rad/s" not in text  # the coupling is a rate of the Scene, written with no rad
 
 
 def test_the_mile_per_hour_is_exact_and_reads_the_gao_scud_speed():
