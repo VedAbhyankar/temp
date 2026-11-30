@@ -1,0 +1,14 @@
+language 1
+scene "The right-hand rule on a wheel"
+axes 3
+tier 1
+step 0.001 s
+path Valve
+  kind helix
+  radius 0.5 m
+  rate 2.0 rad/s
+  climb 0.0 m/s
+  pole (0.0, 0.0, 0.0) m
+
+stop at 3.0 s
+

@@ -1,0 +1,18 @@
+language 1
+scene "The pull switched on mid-flight"
+axes 2
+tier 3
+step 0.001 s
+planet earth
+# not yet: set_field_on('planet')
+
+body Ball
+  mass 1.0 kg
+  x (0.0, 0.0) m
+  v (0.0, 10.0) m/s
+
+# not yet: schedule_field('planet')
+watch w1: Ball.v.y reaches 0.0 m/s
+watch w2: Ball.y reaches 0.0 m
+stop when w2
+

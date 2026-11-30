@@ -1,0 +1,25 @@
+language 1
+scene "Mr Tompkins's town: light at 10 m/s"
+axes 2
+tier 13b
+step 0.01 s
+relativity on
+# not yet: set_speed_of_light()
+
+body Cyclist
+  x (0.0, 2.0) m
+  v (5.0, 0.0) m/s
+  a (0.0, 0.0) m/s^2
+
+body Walker
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+  a (0.0, 0.0) m/s^2
+
+body Rider
+  x (0.0, 4.0) m
+  v (0.0, 0.0) m/s
+  a (1.0, 0.0) m/s^2
+
+stop at 10.0 s
+

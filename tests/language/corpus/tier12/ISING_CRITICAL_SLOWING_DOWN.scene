@@ -1,0 +1,9 @@
+language 1
+scene "Single flips slow down at t_c"
+axes 1
+tier 12
+step 1e-11 s
+# not yet: add_spin_lattice('Metropolis at t_c', seed=..., sweep_time=...)
+# not yet: add_spin_lattice('Wolff at t_c', algorithm=..., seed=..., sweep_time=...)
+stop at 4e-09 s
+

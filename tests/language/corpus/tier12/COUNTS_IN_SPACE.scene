@@ -1,0 +1,9 @@
+language 1
+scene "Molecules in half a box, in space"
+axes 3
+tier 12
+step 2e-11 s
+# not yet: add_gas('Spheres, packing 0.05', seed=..., settle=...)
+# not yet: set_gas_snapshots('Spheres, packing 0.05')
+stop at 3e-09 s
+

@@ -1,0 +1,20 @@
+language 1
+scene "Aristotle's world: a thrown stone falls straight down"
+axes 2
+tier 2
+step 0.01 s
+planet earth
+bend A2.3 10.0 kg/s
+
+body "Light stone"
+  mass 1.0 kg
+  x (0.0, 10.0) m
+  v (10.0, 10.0) m/s
+
+body "Heavy stone"
+  mass 2.0 kg
+  x (1.0, 10.0) m
+  v (10.0, 10.0) m/s
+
+stop at 4.0 s
+

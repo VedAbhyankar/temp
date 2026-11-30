@@ -1,0 +1,13 @@
+language 1
+scene "Barium-140 and lanthanum-140: transient equilibrium, 1.152 times the parent"
+axes 2
+tier 14e
+step 1.0 s
+
+body "Ba-140"
+  mass 2.3247546932e-25 kg
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+stop at 1.0 s
+

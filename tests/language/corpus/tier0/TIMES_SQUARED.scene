@@ -1,0 +1,27 @@
+language 1
+scene "Heights as the squares of the times"
+axes 1
+tier 0
+step 0.001 s
+
+body "Ball from 4.9 m"
+  x 4.9 m
+  v 0.0 m/s
+  a -surface_pull(earth)
+
+watch w1: "Ball from 4.9 m".x reaches 0.0 m
+body "Ball from 19.6 m"
+  x 19.6 m
+  v 0.0 m/s
+  a -surface_pull(earth)
+
+watch w2: "Ball from 19.6 m".x reaches 0.0 m
+body "Ball from 44.1 m"
+  x 44.1 m
+  v 0.0 m/s
+  a -surface_pull(earth)
+
+watch w3: "Ball from 44.1 m".x reaches 0.0 m
+model error "the uniform field over the fall" 0.000135950793164259785 m/s^2 +- 0.000000000000818568935 m/s^2 by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+stop when w3
+

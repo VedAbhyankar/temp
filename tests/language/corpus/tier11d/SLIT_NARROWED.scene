@@ -1,0 +1,11 @@
+language 1
+scene "A slit narrowed to a few wavelengths"
+axes 1
+tier 11day
+step 0.001 s
+stop at 0.002 s
+
+# not yet: add_wave_bench('Slit narrowed')
+# not yet: add_slit('Slit narrowed', 'Slit of 60 wavelengths')
+# not yet: add_slit('Slit narrowed', 'Slit of 20 wavelengths')
+# not yet: add_slit('Slit narrowed', 'Slit of 3 wavelengths')

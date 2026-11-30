@@ -1,0 +1,15 @@
+language 1
+scene "A proton in a dipole's field: gyration, bounce and drift"
+axes 3
+tier 11a
+step 3e-08 s
+# not yet: add_magnet('Dipole, 2.2e5 A m²')
+
+body Proton
+  mass 0.00000000000000000000000000167262192594999995 kg +- 0.00000000000000000000000000000000000156000055 kg
+  x (1.015251, 0.0, 0.0) m
+  v (0.0, 32139.38, 38302.22) m/s
+  charge 1.602176634e-19 C
+
+stop at 7.7e-05 s
+

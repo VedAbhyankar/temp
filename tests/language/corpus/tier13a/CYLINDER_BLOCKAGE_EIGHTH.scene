@@ -1,0 +1,7 @@
+language 1
+scene "The cylinder at blockage 1/8"
+axes 1
+tier 13a
+# not yet: add_flow('Cylinder, Re 1, blockage 1/8', kind=..., n=..., Re=..., diameter=...)
+stop at 2.0 s
+

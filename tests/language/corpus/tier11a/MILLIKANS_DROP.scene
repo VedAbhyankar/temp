@@ -1,0 +1,16 @@
+language 1
+scene "Millikan's drop held still"
+axes 2
+tier 11a
+step 0.01 s
+planet earth
+
+body "Oil drop, 3 e"
+  mass 3.7699e-15 kg
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+  charge 4.806529901999999e-19 C
+
+# not yet: add_uniform_electric_field('Plates')
+stop at 1.0 s
+

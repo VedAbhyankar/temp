@@ -1,0 +1,19 @@
+language 1
+scene "The Patriot's clock at Dhahran"
+axes 1
+tier 0
+step 360.0 s
+clock register 0.1 s places 23
+
+body Scud
+  x 0.0 m
+  v 1676.4000000000001 m/s +- 0.0000000000006 m/s
+  a 0.0 m/s^2
+
+body "Range gate"
+  x 0.0 m
+  v 1676.398401260376 m/s +- 0.0000000000013 m/s
+  a 0.0 m/s^2
+
+stop at 360000.0 s
+

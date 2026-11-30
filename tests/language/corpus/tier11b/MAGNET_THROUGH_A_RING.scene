@@ -1,0 +1,15 @@
+language 1
+scene "A magnet through a ring: the EMF is -dΦ/dt"
+axes 1
+tier 11b
+step 2e-05 s
+
+body Magnet
+  x 0.15 m
+  v -1.0 m/s
+  a 0.0 m/s^2
+
+# not yet: add_ring('Ring')
+# not yet: carry_magnet("Magnet's moment", 'obj1')
+stop at 0.3 s
+

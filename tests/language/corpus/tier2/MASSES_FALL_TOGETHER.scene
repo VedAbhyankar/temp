@@ -1,0 +1,27 @@
+language 1
+scene "Heavy and light fall together"
+axes 2
+tier 2
+step 0.001 s
+planet earth
+
+body "10 g marble"
+  mass 0.01 kg
+  x (0.0, 20.0) m
+  v (0.0, 0.0) m/s
+
+watch w1: "10 g marble".y reaches 0.0 m
+body "2 kg ball"
+  mass 2.0 kg
+  x (1.0, 20.0) m
+  v (0.0, 0.0) m/s
+
+watch w2: "2 kg ball".y reaches 0.0 m
+body "10 kg ball"
+  mass 10.0 kg
+  x (2.0, 20.0) m
+  v (0.0, 0.0) m/s
+
+watch w3: "10 kg ball".y reaches 0.0 m
+stop when w3
+

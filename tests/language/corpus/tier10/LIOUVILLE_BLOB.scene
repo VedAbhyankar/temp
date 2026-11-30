@@ -1,0 +1,13 @@
+language 1
+scene "A cloud of states keeps its area"
+axes 1
+tier 10
+step 0.0319 s
+# not yet: add_lagrangian_system('Verlet', 'pendulum')
+# not yet: set_system_integrator('Verlet', 'stormer-verlet')
+# not yet: add_phase_cloud("Verlet's cloud", 'Verlet')
+# not yet: add_lagrangian_system('Euler', 'pendulum')
+# not yet: set_system_integrator('Euler', 'forward-euler')
+# not yet: add_phase_cloud("Euler's cloud", 'Euler')
+stop at 3.19 s
+

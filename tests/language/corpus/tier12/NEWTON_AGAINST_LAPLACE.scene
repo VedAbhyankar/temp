@@ -1,0 +1,31 @@
+language 1
+scene "Newton against Laplace"
+axes 2
+tier 12
+step 1e-11 s
+# not yet: add_gas('Seed 1', seed=..., low=...)
+# not yet: set_gas_piston('Seed 1', 'left wall')
+# not yet: add_gas('Seed 2', seed=..., low=...)
+# not yet: set_gas_piston('Seed 2', 'left wall')
+# not yet: add_gas('Seed 3', seed=..., low=...)
+# not yet: set_gas_piston('Seed 3', 'left wall')
+# not yet: add_gas('Seed 4', seed=..., low=...)
+# not yet: set_gas_piston('Seed 4', 'left wall')
+# not yet: add_gas('Seed 5', seed=..., low=...)
+# not yet: set_gas_piston('Seed 5', 'left wall')
+# not yet: add_gas('Seed 6', seed=..., low=...)
+# not yet: set_gas_piston('Seed 6', 'left wall')
+# not yet: add_gas('Seed 7', seed=..., low=...)
+# not yet: set_gas_piston('Seed 7', 'left wall')
+# not yet: add_gas('Seed 8', seed=..., low=...)
+# not yet: set_gas_piston('Seed 8', 'left wall')
+# not yet: add_gas('Seed 9', seed=..., low=...)
+# not yet: set_gas_piston('Seed 9', 'left wall')
+# not yet: add_gas('Seed 10', seed=..., low=...)
+# not yet: set_gas_piston('Seed 10', 'left wall')
+# not yet: add_gas('Seed 11', seed=..., low=...)
+# not yet: set_gas_piston('Seed 11', 'left wall')
+# not yet: add_gas('Seed 12', seed=..., low=...)
+# not yet: set_gas_piston('Seed 12', 'left wall')
+stop at 2.4e-10 s
+

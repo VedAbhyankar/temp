@@ -1,0 +1,15 @@
+language 1
+scene "Work on a pushed block"
+axes 2
+tier 3
+step 0.001 s
+
+body Block
+  mass 1.0 kg
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+force push on Block = (5.0, 0.0) N
+watch w1: Block.v.x reaches 5.0 m/s
+stop at 2.0 s
+

@@ -1,0 +1,16 @@
+language 1
+scene "A car speeding up through a bend"
+axes 2
+tier 1
+step 0.01 s
+path Car
+  kind circle
+  centre (0.0, 120.0) m
+  radius 120.0 m
+  phase -1.5707963267948966
+  rate 0.1 rad/s
+  rate_change 0.0125 rad/s^2
+  pole (0.0, 120.0) m
+
+stop at 9.0 s
+

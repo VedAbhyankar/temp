@@ -1,0 +1,13 @@
+language 1
+scene "Alpha decay by tunnelling: 24 decades of half-life"
+axes 2
+tier 14e
+step 1.0 s
+
+body "Po-212"
+  mass 3.5203428212e-25 kg
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+stop at 1.0 s
+

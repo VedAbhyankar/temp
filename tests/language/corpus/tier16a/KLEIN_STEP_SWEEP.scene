@@ -1,0 +1,13 @@
+language 1
+scene "Klein's step against its height: the reflection never goes to zero"
+axes 1
+tier 16a
+step 1.0 s
+
+body "Dirac packet, step height swept"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

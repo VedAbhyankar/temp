@@ -1,0 +1,10 @@
+language 1
+scene "Faraday's ring, 1831: a pulse at make and at break"
+axes 1
+tier 11b
+step 2e-06 s
+# not yet: add_ring("Battery's coil")
+# not yet: add_ring("Galvanometer's coil")
+# not yet: drive_ring("Battery's coil", switched_off_at=...)
+stop at 0.004 s
+

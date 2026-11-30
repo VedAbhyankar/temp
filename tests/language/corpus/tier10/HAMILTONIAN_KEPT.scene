@@ -1,0 +1,13 @@
+language 1
+scene "Three integrators, one pendulum"
+axes 1
+tier 10
+step 0.05 s
+# not yet: add_lagrangian_system('Euler', 'pendulum')
+# not yet: set_system_integrator('Euler', 'forward-euler')
+# not yet: add_lagrangian_system('RK4', 'pendulum')
+# not yet: set_system_integrator('RK4', 'rk4')
+# not yet: add_lagrangian_system('Verlet', 'pendulum')
+# not yet: set_system_integrator('Verlet', 'stormer-verlet')
+stop at 100.0 s
+

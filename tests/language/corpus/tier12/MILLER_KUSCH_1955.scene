@@ -1,0 +1,10 @@
+language 1
+scene "Thallium atoms through a slit, beside Miller and Kusch"
+axes 3
+tier 12
+step 5e-11 s
+# not yet: add_gas('Thallium', seed=..., walls_kind=..., wall_temperature=..., settle=...)
+# not yet: set_gas_hole('Thallium', 'right wall')
+# not yet: set_gas_snapshots('Thallium')
+stop at 2e-09 s
+

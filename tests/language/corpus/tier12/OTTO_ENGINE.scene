@@ -1,0 +1,8 @@
+language 1
+scene "Otto's engine and its compression ratio"
+axes 1
+tier 12
+step 1e-08 s
+# not yet: add_heat_engine('Otto engine', 'otto', count=..., seed=...)
+stop at 4.9e-06 s
+

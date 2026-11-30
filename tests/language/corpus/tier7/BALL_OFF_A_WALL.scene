@@ -1,0 +1,27 @@
+language 1
+scene "A ball off a wall"
+axes 2
+tier 7
+step 0.0001 s
+collisions contact
+restitution 1.0
+
+static Wall
+  shape box 0.5 m by 4.0 m
+  x (1.25, 0.0) m
+
+body "Elastic ball"
+  mass 0.2 kg
+  shape disc 0.1 m
+  x (0.0, 0.6) m
+  v polar(2 m/s, 30 degrees)
+
+body "Soft ball"
+  mass 0.2 kg
+  shape disc 0.1 m
+  x (0.0, -0.6) m
+  v polar(2 m/s, 30 degrees)
+
+# not yet: set_pair_restitution('obj3', 'obj1')
+stop at 1.0 s
+

@@ -1,0 +1,41 @@
+language 1
+scene "Two balls in, two balls out"
+axes 2
+tier 4
+step 0.0001 s
+collisions elastic
+
+body "Ball 1"
+  mass 0.1 kg
+  radius 0.0125 m
+  x (-0.126, 0.0) m
+  v (1.0, 0.0) m/s
+
+body "Ball 2"
+  mass 0.1 kg
+  radius 0.0125 m
+  x (-0.1, 0.0) m
+  v (1.0, 0.0) m/s
+
+body "Ball 3"
+  mass 0.1 kg
+  radius 0.0125 m
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+body "Ball 4"
+  mass 0.1 kg
+  radius 0.0125 m
+  x (0.026, 0.0) m
+  v (0.0, 0.0) m/s
+
+watch w1: "Ball 4".x reaches 0.2 m
+body "Ball 5"
+  mass 0.1 kg
+  radius 0.0125 m
+  x (0.052, 0.0) m
+  v (0.0, 0.0) m/s
+
+watch w2: "Ball 5".x reaches 0.2 m
+stop at 0.3 s
+

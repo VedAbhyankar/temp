@@ -1,0 +1,21 @@
+language 1
+scene "A helix and its mirror image"
+axes 3
+tier 1
+step 0.001 s
+path "Right helix"
+  kind helix
+  radius 0.5 m
+  rate 2.0 rad/s
+  climb 0.6 m/s
+  pole (0.0, 0.0, 0.0) m
+
+path "Mirror helix"
+  kind helix
+  radius 0.5 m
+  rate 2.0 rad/s
+  climb -0.6 m/s
+  pole (0.0, 0.0, 0.0) m
+
+stop at 3.0 s
+

@@ -1,0 +1,9 @@
+language 1
+scene "A wave packet tunnels through a 3 eV barrier: the transmitted share"
+axes 1
+tier 14a
+# not yet: add_wave_function('electron', mass=..., origin=..., spacing=..., points=..., step=..., shape=..., low=..., high=..., height=...)
+# not yet: start_packet('electron', centre=..., width=..., momentum=...)
+step 3.455197e-17 s
+stop at 4.56086e-14 s
+

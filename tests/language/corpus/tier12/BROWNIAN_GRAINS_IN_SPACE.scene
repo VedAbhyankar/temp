@@ -1,0 +1,8 @@
+language 1
+scene "Brownian grains in three axes"
+axes 3
+tier 12
+step 30.0 s
+# not yet: add_brownian_grains('Gamboge in space', axes=..., seed=...)
+stop at 300.0 s
+

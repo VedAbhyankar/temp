@@ -1,0 +1,23 @@
+language 1
+scene "Atwood's machine, illustrative figures"
+axes 2
+tier 8
+step 0.001 s
+planet earth
+
+body "Heavy weight"
+  mass 0.51 kg
+  shape disc 0.02 m
+  x (-0.05, -1.0) m
+  v (0.0, 0.0) m/s
+
+body "Light weight"
+  mass 0.5 kg
+  shape disc 0.02 m
+  x (0.05, -1.0) m
+  v (0.0, 0.0) m/s
+
+# not yet: add_pulley('String', 'obj1', 'obj2', wheel_mass=...)
+# not yet: set_position_correction('projection')
+stop at 2.0 s
+

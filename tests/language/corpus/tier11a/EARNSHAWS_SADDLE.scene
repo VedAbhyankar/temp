@@ -1,0 +1,25 @@
+language 1
+scene "No stable trap of charges"
+axes 3
+tier 11a
+step 0.002 s
+electrostatics off
+# not yet: add_point_charge('Corner 1, +1 μC')
+# not yet: add_point_charge('Corner 2, +1 μC')
+# not yet: add_point_charge('Corner 3, +1 μC')
+# not yet: add_point_charge('Corner 4, +1 μC')
+
+body "Probe moved along x"
+  mass 0.001 kg
+  x (0.001, 0.0, 0.0) m
+  v (0.0, 0.0, 0.0) m/s
+  charge 1e-09 C
+
+body "Probe moved along z"
+  mass 0.001 kg
+  x (0.0, 0.0, 0.001) m
+  v (0.0, 0.0, 0.0) m/s
+  charge 1e-09 C
+
+stop at 0.6 s
+

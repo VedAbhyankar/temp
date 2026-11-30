@@ -1,0 +1,42 @@
+language 1
+scene "Dominoes on ice skate"
+axes 2
+tier 7
+step 0.0005 s
+planet earth
+collisions contact
+restitution 0.0
+
+static Ice
+  shape box 4.0 m by 1.0 m
+  x (1.0, -0.5) m
+
+body "Domino 1"
+  mass 0.1 kg
+  shape box 0.05 m by 0.3 m
+  x (0.0, 0.15) m
+  v (1.0, 0.0) m/s
+
+body "Domino 2"
+  mass 0.1 kg
+  shape box 0.05 m by 0.3 m
+  x (0.1, 0.15) m
+  v (0.0, 0.0) m/s
+
+# not yet: set_pair_restitution('obj2', 'obj3')
+body "Domino 3"
+  mass 0.1 kg
+  shape box 0.05 m by 0.3 m
+  x (0.2, 0.15) m
+  v (0.0, 0.0) m/s
+
+# not yet: set_pair_restitution('obj3', 'obj4')
+body "Domino 4"
+  mass 0.1 kg
+  shape box 0.05 m by 0.3 m
+  x (0.3, 0.15) m
+  v (0.0, 0.0) m/s
+
+# not yet: set_pair_restitution('obj4', 'obj5')
+stop at 0.4 s
+

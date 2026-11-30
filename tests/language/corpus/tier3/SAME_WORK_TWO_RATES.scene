@@ -1,0 +1,22 @@
+language 1
+scene "One work, two powers"
+axes 2
+tier 3
+step 0.0005 s
+
+body "Slow push"
+  mass 1.0 kg
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+force push on "Slow push" = (5.0, 0.0) N from 0 s to 2.0 s
+watch w1: "Slow push".x reaches 5.0 m
+body "Fast push"
+  mass 1.0 kg
+  x (0.0, 1.0) m
+  v (0.0, 0.0) m/s
+
+force push on "Fast push" = (20.0, 0.0) N from 0 s to 0.5 s
+watch w2: "Fast push".x reaches 5.0 m
+stop at 2.0 s
+

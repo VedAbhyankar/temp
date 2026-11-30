@@ -1,0 +1,21 @@
+language 1
+scene "The twins: 10 years at home, 6 on board"
+axes 2
+tier 13b
+step 315576.000000000025 s +- 0.000000000075 s
+relativity on
+
+body "Home twin"
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+  a (0.0, 0.0) m/s^2
+
+body "Travelling twin"
+  x (0.0, 0.0) m
+  v (239833966.40000003 m/s +- 0.00000003 m/s, 0.0 m/s)
+  a (0.0, 0.0) m/s^2
+
+accelerate "Travelling twin" by (-253.329326269002265 m/s^2 +- 0.000000000000095 m/s^2, 0.0 m/s^2) from 156210120.0 s +- 2.9802322387695312e-08 s to 159365880 s +- 0.00000005 s
+# not yet: watch_proper_time('obj2')
+stop at 315576000.0 s
+

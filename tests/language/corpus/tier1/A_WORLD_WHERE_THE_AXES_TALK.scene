@@ -1,0 +1,14 @@
+language 1
+scene "A world where the axes talk"
+axes 2
+tier 1
+bend A1.5 0.1 rad/s
+
+body Ball
+  x (0.0, 0.0) m
+  v (14.142135623730951, 14.142135623730951) m/s
+  a (0.0 m/s^2, -surface_pull(earth))
+
+watch w1: Ball.y reaches 0.0 m
+stop when w1
+

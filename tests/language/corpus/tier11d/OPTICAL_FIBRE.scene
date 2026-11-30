@@ -1,0 +1,15 @@
+language 1
+scene "Light trapped in a glass rod"
+axes 1
+tier 11day
+step 1e-11 s
+stop at 1.4e-09 s
+
+# not yet: add_optical_table('Fibre in air', size=...)
+# not yet: add_optical_table('Fibre in water', ambient=..., size=...)
+# not yet: add_slab('Fibre in air', 'Glass rod')
+# not yet: add_ray('Fibre in air', 'Entering at 20 degrees')
+# not yet: add_ray('Fibre in air', 'Entering at 45 degrees')
+# not yet: add_slab('Fibre in water', 'Glass rod')
+# not yet: add_ray('Fibre in water', 'Entering at 20 degrees')
+# not yet: add_ray('Fibre in water', 'Entering at 45 degrees')

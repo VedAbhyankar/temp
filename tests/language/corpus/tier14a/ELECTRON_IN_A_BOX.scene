@@ -1,0 +1,13 @@
+language 1
+scene "An electron in a box: the levels scale as 1 over the box's width squared"
+axes 1
+tier 14a
+step 1.0 s
+
+body "Electron in a 1 nm box"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

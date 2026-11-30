@@ -1,0 +1,9 @@
+language 1
+scene "Yang's magnetization, and beta = 1/8"
+axes 1
+tier 12
+step 1e-11 s
+# not yet: add_spin_lattice('64 x 64 at t = 2', start=..., seed=..., sweep_time=...)
+# not yet: add_spin_lattice('64 x 64 at t = 2.2', start=..., seed=..., sweep_time=...)
+stop at 1e-09 s
+

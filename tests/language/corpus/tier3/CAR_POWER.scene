@@ -1,0 +1,15 @@
+language 1
+scene "A car's power"
+axes 2
+tier 3
+step 0.001 s
+
+body Car
+  mass 1000.0 kg
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+force drive on Car = (2000.0, 0.0) N
+watch w1: Car.v.x reaches 10.0 m/s
+stop at 10.0 s
+

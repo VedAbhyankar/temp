@@ -1,0 +1,6 @@
+language 1
+scene "The critical coupling of phi^4 in 1+1 dimensions"
+axes 1
+tier 17c
+stop at 1e-09 s
+

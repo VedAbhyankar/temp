@@ -1,0 +1,10 @@
+language 1
+scene "Poinsot's polhodes"
+axes 3
+tier 6
+step 0.05 s
+# not yet: add_body_in_space('Near the least axis', watch=...)
+# not yet: add_body_in_space('Near the middle axis', watch=...)
+# not yet: add_body_in_space('Near the greatest axis', watch=...)
+stop at 70.0 s
+

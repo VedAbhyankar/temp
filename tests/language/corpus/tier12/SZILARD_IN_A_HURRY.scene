@@ -1,0 +1,9 @@
+language 1
+scene "Szilard's engine in a hurry"
+axes 1
+tier 12
+step 4e-08 s
+# not yet: add_szilard_engine('At 2.5 m/s', erase=..., seed=...)
+# not yet: add_szilard_engine('At 25 m/s', erase=..., seed=...)
+stop at 0.00016 s
+

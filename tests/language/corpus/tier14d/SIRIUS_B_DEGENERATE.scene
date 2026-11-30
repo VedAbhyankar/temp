@@ -1,0 +1,13 @@
+language 1
+scene "Sirius B held up by degenerate electrons"
+axes 1
+tier 14day
+step 1.0 s
+
+body "Sirius B, at rest"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

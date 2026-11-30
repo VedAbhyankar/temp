@@ -1,0 +1,14 @@
+language 1
+scene "Time run backwards"
+axes 1
+tier 0
+bend A0.17 backward
+step -0.001 s
+
+body Ball
+  x 20.36938 m
+  v 0.35956 m/s
+  a -surface_pull(earth)
+
+stop at -2.0 s
+

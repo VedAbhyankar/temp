@@ -1,0 +1,8 @@
+language 1
+scene "A demon who never forgets"
+axes 1
+tier 12
+step 1e-06 s
+# not yet: add_szilard_engine('A demon who never forgets', erase=..., seed=...)
+stop at 0.001 s
+
