@@ -3267,3 +3267,6 @@ amended where the ruling changes it.
 - B15c: E711's nearest keys are the three dataset keys of least edit distance (Levenshtein). A record's error message is
   its code's template and then the case's details, as E1 says; the golden cases of E711, E712 and E714 are written by
   B31a.
+- B15a: the tree's uncertainty node holds `exactly` as a field of its own. The ends form may follow a unit of any scale:
+  each end is scaled by the unit's exact rational and rounded outward, the lower end down and the upper up. `(exactly)`
+  follows a coherent unit only (scale 1, as the printer writes it, K4); after another it is E424.

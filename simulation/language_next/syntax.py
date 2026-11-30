@@ -577,9 +577,10 @@ class Record:
 
 @dataclass(frozen=True)
 class Uncertainty:
-    """uncertainty = "+-" NUMBER [ unit ] | "(" ( "quoted" | NUMBER "to" NUMBER ) ")" ;
+    """uncertainty = "+-" NUMBER [ unit ] | "(" ( "quoted" | "exactly" | NUMBER "to" NUMBER ) ")" ;
 
-    The "+-" form keeps `plus_minus`, `number` and `unit`; the ends form keeps `quoted`, or `low` and `high`."""
+    The "+-" form keeps `plus_minus`, `number` and `unit`; the parenthesis keeps `quoted`, `exactly`, or `low` and
+    `high` (K3)."""
 
     plus_minus: Optional[Token]
     number: Optional[Token]
@@ -589,6 +590,7 @@ class Uncertainty:
     high: Optional[Token]
     comments: tuple[str, ...]
     span: Span = field(compare=False)
+    exactly: Optional[Token] = None
 
 
 # ---- Units (section 2.6) -------------------------------------------------------------------------------------------
