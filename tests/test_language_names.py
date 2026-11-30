@@ -172,7 +172,7 @@ def test_a_body_has_no_member_named_in_a_reading_E307_with_the_members_listed():
 
 
 def test_an_axis_of_a_scene_of_three_axes_is_accepted_and_beyond_two_is_E308():
-    text = HEADER + "body Ball\n  x (0, 20) m\nwatch landing: Ball.z reaches 0 m\n"
+    text = HEADER + "axes 2\nbody Ball\n  x (0, 20) m\nwatch landing: Ball.z reaches 0 m\n"
     found, _ = run(text)
     assert only(found, "E308").message == "z is no axis of this scene, which has two axes, x and y (A1.14)."
     found3, _ = run(HEADER + "axes 3\nbody Ball\n  x (0, 20, 0) m\nwatch landing: Ball.z reaches 0 m\n")
@@ -235,7 +235,16 @@ def accepted_programs():
     return sorted(ACCEPTED.glob("*.scene"))
 
 
-@pytest.mark.parametrize("path", accepted_programs(), ids=lambda p: p.name)
+AXES_GAP = ("the example uses a second axis with no `axes 2` line, and a scene has one axis unless it says otherwise "
+            "(S36, A1.14); the examples gain their axes line (12.5, B16)")
+
+
+def accepted_params():
+    return [pytest.param(p, marks=pytest.mark.xfail(strict=True, reason=AXES_GAP)) if p.name in {"S6.scene"} else p
+            for p in accepted_programs()]
+
+
+@pytest.mark.parametrize("path", accepted_params(), ids=lambda p: p.name)
 def test_an_accepted_program_resolves_with_no_error_but_for_the_names_its_elided_lines_declare(path):
     # The accepted programs are the specification's examples with `...` expanded to the header only, so a name that
     # the elided lines declare is E305 here and nothing else is (S3); every other rule of this module holds.
@@ -254,6 +263,7 @@ def golden_cases():
 
 
 KNOWN_GOLDEN_GAPS = {
+    "E308_no_such_axis": "the example uses a second axis with no `axes 2` line (12.5, B16)",
     "E301_declared_twice": "the golden's program declares no body Ball (`...` expanded to the header), so S3 gives "
                            "E305 for Ball as well; the spec's example needs its body declared",
     "E303_unit_symbol_name": "the golden names the unit as the gram, and the units table holds no name of a unit, "

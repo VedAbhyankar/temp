@@ -31,7 +31,7 @@ SCALAR_MEMBERS = ("mass", "charge", "proper_time", "lifetime")
 PER_BODY_WORDS = ("force", "torque", "drive")  # S4: one namespace per body for these constructs
 LEFT_OUT = "left out"  # the kind of a name whose statement a syntax error left out (E5); its kind is not known
 NUMBER_WORDS = {1: "one", 2: "two", 3: "three"}
-DEFAULT_AXES = 2  # A1.14: the scene of two axes, x and y, unless `axes` says otherwise
+DEFAULT_AXES = 1  # A1.14: the scene of one axis, x, unless `axes` says otherwise (S36: axes 1)
 
 _SKIP = (S.Token, S.Span, S.Unit, S.Uncertainty, S.Record, S.ValueNoCause)
 _WATCH_REWRITE = "name a watch's label: watch landing: Ball.y reaches 0 m, then stop when landing."
