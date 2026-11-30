@@ -1181,15 +1181,15 @@ A product or quotient of two vectors, a quantity over a vector and a vector's po
 ```
 ...
 let p = (3, 4) m
-let s = norm(p)
+let d = norm(p)
 ```
 
-accepted: s is 5 m. Refused:
+accepted: d is 5 m. Refused:
 
 ```
 ...
 let p = (3, 4) m
-let s = p * p
+let d = p * p
 ```
 
 ```
@@ -3305,3 +3305,9 @@ amended where the ruling changes it.
   `rad` after the base units, above the slash for a positive exponent and below it for a negative one (`m rad/s`). A
   literal `-0.0` keeps its sign: the unary minus of zero gives −0.0, and the reader keeps it (B15a's reader is
   corrected with B16).
+- B11: S13's examples name the length `d` (`s`, the second, is a unit, so `let s` is E303 by S2). A quoted text
+  where the grammar takes a string (`description`, `scene`'s title, `say`, a dataset's label, `follow`'s caption) is a
+  string node, never a name; only a name's place makes a quoted text a name (S2). A comment on the lines before a
+  block's first property attaches to that property (L3). E215 names the signature's word wherever the statement's
+  production has one; the statements without one give the table's help. The programs under `worlds/` that lack the
+  `language 1` line are the migration's (M2).
