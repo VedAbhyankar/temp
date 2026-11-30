@@ -39,7 +39,7 @@ audit of 2026-11-30 agrees:
 - Scope: what the tier leaves out and refuses (Tier 0 has no forces). A later tier lifts it.
 - Law: a law taken as given (the inverse square, momentum kept). Bent in the alternate universes.
 - Convention: a choice with no physical content (right-handed axes, the sign of work). Bending it changes no
-  observable, and the sandbox says so.
+  observable, and the sandbox states it.
 - Invariant: dimensions and ranges. Held in every mode; not bent and not lifted.
 
 ## 3. The tools
