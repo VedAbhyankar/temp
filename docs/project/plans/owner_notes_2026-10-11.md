@@ -712,8 +712,9 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      ranges can miss the true value, beside ours, with a reading where the bent world's range excludes the exact
      answer; it shows why the engine rounds every bound outward. The owner may overrule.
 
-152. The owner, 2026-11-30: development is wound down now, to see what the project can do. The Stop 1 sprints in
-     flight finish the item in hand and push; the sandbox and language sprints finish, since the showcase uses them.
-     The work after the merge is the showcase: films of flagship worlds across Tiers 0 to 19 (`tools/film.py`), worlds
-     written from scratch in the scene language and run, first-course free-body problems solved by program, a local
-     showcase page built by a script, and a plain account of what the engine does and where it stops.
+152. The owner, 2026-11-30: finish the project now, at full pace ("spawn as many as you need to keep up throughput";
+     "by sunset I meant finish off the project, don't stop"). A wind-down sent to the Stop 1 sprints on a misreading
+     of "sunset the dev part" was cancelled within minutes; the one sprint it stopped (explainers, batch A, 1 of 14
+     done) restarts from its saved runs. Up to seven agents at once (CLAUDE.md), the march of `roadmap.md` in order:
+     Stop 1 to the owner's sign-off, then M2 (Stops 2 and 3, the product core, the films, the free-body benchmark),
+     M3, M4 and M5. The films start now, since any preset can be filmed once the generic layout lands.
