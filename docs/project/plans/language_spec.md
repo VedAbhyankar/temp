@@ -3264,3 +3264,6 @@ amended where the ruling changes it.
   E103 at its column. E108's span runs from the opening quote to the line's end; E109's covers the number token, and its
   help is "write the number with at most 17 significant digits, or as the ends form". A comment before a DEDENT or the
   end attaches to the line before it. E104 leaves the indentation stack as it was.
+- B15c: E711's nearest keys are the three dataset keys of least edit distance (Levenshtein). A record's error message is
+  its code's template and then the case's details, as E1 says; the golden cases of E711, E712 and E714 are written by
+  B31a.
