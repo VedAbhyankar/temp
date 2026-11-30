@@ -45,3 +45,21 @@ def test_the_polygon_closes_at_the_period_and_its_turn_repeats_on_the_same_sides
     assert (again - one_turn).components[1].value == pytest.approx(0.0, abs=1e-9)
     past = path.state(decimal("7.5", SECOND)).r  # the last side, half a second before the period's end
     assert all(abs(c.value) <= 10.0 + 1e-9 for c in past.components)  # on the polygon, inside the circle
+
+
+def test_the_path_readout_reads_the_taxicab_speed_of_the_scene_as_10_m_per_s():
+    # Stop 1 review (TAXICAB_CIRCLE): the readout reads the scene's norm (A1.26), so |v_x| + |v_y| = 10 m/s
+    from mathematics.quantity import SECOND, decimal
+    from simulation import prescribed
+    from simulation.scene import Scene
+
+    scene = Scene()
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_norm("manhattan")  # A1.26 bent: a speed is |v_x| + |v_y|
+    centre = ORIGIN
+    stone = polygon_path(centre, decimal("10", METRE), decimal("8", SECOND), 4)
+    scene.add_path("Stone", stone, pole=centre)
+    rows = prescribed.rows(scene, lambda q: q)  # figure is the identity: the readout's quantities
+    speed = rows[0]["speed"]
+    assert speed.value == pytest.approx(10.0, abs=1e-9)  # a side: (-5, 5) m/s, |-5| + |5| = 10 m/s

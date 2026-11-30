@@ -138,11 +138,12 @@ def trace(scene, entry):
     return entry._trace[1]
 
 
-def split_row(state, pole, figure):
-    """The intrinsic and polar splits of one state, as plain data; a refusal as its reason."""
+def split_row(state, pole, figure, norm=None):
+    """The intrinsic and polar splits of one state, as plain data; a refusal as its reason. norm: the scene's
+    norm, which reads the speed (A1.26); Euclid's when None."""
     row = {"r": figure(state.r), "v": figure(state.v), "a": figure(state.a), "refused": None}
     try:
-        split = curvilinear.intrinsic(state)  # A1.21, A1.22
+        split = curvilinear.intrinsic(state, norm)  # A1.21, A1.22, A1.26
     except IndeterminateError as refusal:
         row["refused"] = str(refusal)
         split = None
@@ -170,6 +171,6 @@ def rows(scene, figure):
             {"name": name, "color": entry.color, "kind": entry.path.kind,
              "pole": figure(entry.pole), "time": figure(state.t),
              "trace": trace(scene, entry)}  # fmt: skip
-            | split_row(state, entry.pole, figure)
+            | split_row(state, entry.pole, figure, scene.norm)
         )
     return found

@@ -18,7 +18,7 @@ At t = 1 s the body is mid-side at (5, 5) m, with velocity (-5, 5) m/s and accel
 
 At t = 2 s the body is at the first corner, (0, 10) m. Just before, at 1.999 s, its velocity is (-5, 5) m/s; just after, at 2 s, it is (-5, -5) m/s. The velocity jumps by (0, -10) m/s in one step: the acceleration arrow is absent between the corners and a spike at them.
 
-At t = 3 s the body is at (-5, 5) m, going (-5, -5) m/s along the next side. At t = 4 s and t = 6 s it is at the corners (-10, 0) m and (0, -10) m, each kicked as at t = 2 s, and at t = 8 s it is back at (10, 0) m. The path readout reads the speed by Euclid's length, 7.07107 m/s, as it does in every scene: the taxicab speed of 10 m/s is the sum |v_x| + |v_y| `[hand]`, and the path's own readout does not show it.
+At t = 3 s the body is at (-5, 5) m, going (-5, -5) m/s along the next side. At t = 4 s and t = 6 s it is at the corners (-10, 0) m and (0, -10) m, each kicked as at t = 2 s, and at t = 8 s it is back at (10, 0) m. The path readout reads the speed by the scene's norm (A1.26): on each side the speed reads 10 m/s, the sum |v_x| + |v_y| = 5 + 5 m/s, where Euclid's length would give 7.07107 m/s. Before the fix the readout took Euclid's length in every scene, so it showed 7.07107 m/s here.
 
 ### What it shows
 
