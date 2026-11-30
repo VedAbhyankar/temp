@@ -618,7 +618,11 @@ class _Lowering:
         kind, radius_text, radius_unit = node.uncertainty
         if kind == "quoted":  # half a unit in the last place, as the number is written
             exponent = Decimal(node.text).as_tuple().exponent
-            radius = decimal(_exact(format(Decimal(10) ** exponent / 2, "f"), scale or Decimal(1)), dimension)
+            half = format(Decimal(10) ** exponent / 2, "f")
+            if scale is None:  # an angle: the half unit is in degrees, converted as the value is (V1)
+                radius = angles.degrees(decimal(half, DIMENSIONLESS))
+            else:
+                radius = decimal(_exact(half, scale), dimension)
         else:
             radius = self.quantity(S.Quantity(node.line, node.col, radius_text, radius_unit or node.unit, None))
         low, high = value - radius, value + radius

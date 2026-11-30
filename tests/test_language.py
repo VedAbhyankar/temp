@@ -107,3 +107,10 @@ def test_the_mile_per_hour_is_exact_and_reads_the_gao_scud_speed():
     speed = value_of("3750 mph")  # the mile of 1609.344 m over the hour: 0.44704 m/s exactly (CLOCK_THAT_ROUNDS)
     assert speed.dimension == METRE / SECOND
     assert speed.value == pytest.approx(1676.4, abs=1e-9)
+
+
+def test_quoted_on_an_angle_is_half_a_unit_in_radians():
+    # 1 degrees (quoted): the last written place is the units' place, so the range is half a degree,
+    # 0.5 * pi / 180 = 0.0087266 rad; it was read as 0.5 rad (57.3 times too wide) before the fix (V1).
+    value = value_of("1 degrees (quoted)")
+    assert value.radius == pytest.approx(0.00872664625997166, rel=1e-12)
