@@ -1,8 +1,10 @@
 """Sprint B17 of docs/project/plans/language_spec.md (section 12.2): the matcher of the construct table.
 
-The check: a form of section 2.8 is read into a production over words and typed holes; a phrase is matched against a
-word's forms, its holes bound to the items it took; E220 for a phrase no form derives, E221 with the nearest word,
-E222 with the word's properties; the tests run on the fixture table of four rows in tests/language/fixtures/constructs/.
+The check: a form of the table's file is read into a production over words and holes; each hole names its slot; a
+phrase is matched against a word's forms and each hole is bound to the slot it names, with the items it took; a
+slot whose type lists words takes one of those word sequences; no type is checked (B18a). E220 for a phrase no form
+derives, E221 with the nearest word, E222 with the word's properties. The tests run on the fixture table of four rows
+in tests/language/fixtures/constructs/.
 """
 
 import shutil
@@ -14,6 +16,7 @@ from simulation.language_next import signatures, tables
 from simulation.language_next.syntax import Block, Construct, Expr, Item, Phrase, Span, Token, TokenKind
 
 FIXTURES = Path(__file__).resolve().parent / "language" / "fixtures" / "constructs"
+INTEGRATOR_WORDS = {"method": (("explicit", "euler"), ("symplectic", "euler"), ("velocity", "verlet"))}
 
 
 def _span(col, width=1):
@@ -75,27 +78,27 @@ def _force_form():
 # ---- The form reader ---------------------------------------------------------------------------------------------
 
 
-def test_form_reads_its_word_literals_and_holes_in_order():
+def test_form_reads_its_word_literals_and_slot_holes_in_order():
     form = _force_form()
     assert form.word == "force"
     kinds = [type(element).__name__ for element in form.elements]
     assert kinds == ["Literal", "Hole", "Literal", "Hole", "Literal", "Hole", "Option"]
-    assert [element.text for element in form.elements if isinstance(element, signatures.Hole)] == \
+    assert [element.name for element in form.elements if isinstance(element, signatures.Hole)] == \
         ["name", "body", "value"]
     option = form.elements[-1]
     assert [type(element).__name__ for element in option.elements] == ["Literal", "Hole", "Option"]
 
 
-def test_word_hole_takes_word_sequences_and_keeps_them_apart():
-    form = signatures.parse_form("integrator <word: explicit euler | symplectic euler | velocity verlet>")
-    hole = form.elements[1]
-    assert hole.alternatives == (("explicit", "euler"), ("symplectic", "euler"), ("velocity", "verlet"))
+def test_a_word_slot_type_lists_its_word_sequences():
+    assert signatures.word_alternatives(
+        "word: explicit euler | symplectic euler | velocity verlet") == INTEGRATOR_WORDS["method"]
+    assert signatures.word_alternatives("quantity s") is None
 
 
 def test_repeat_braces_read_zero_or_more_times():
-    form = signatures.parse_form("pluck <string> { <word> }")
-    assert len(signatures.derive(form, _items(("w", "string1")))) == 1
-    assert len(signatures.derive(form, _items(("w", "string1"), ("w", "a"), ("w", "b")))) == 3
+    form = signatures.parse_form("pluck <string> { <place> }")
+    assert len(signatures.derive(form, _items(("w", "s1")))) == 1
+    assert len(signatures.derive(form, _items(("w", "s1"), ("e", "1 m"), ("e", "2 m")))) == 3
 
 
 @pytest.mark.parametrize("text", [
@@ -103,25 +106,26 @@ def test_repeat_braces_read_zero_or_more_times():
     "force <>",               # an empty hole
     "force ] x",              # a closing bracket with nothing open
     "force [ x",              # an option never closed
-    "force <a | b>",          # a bar outside a word hole
-    "force <word: a | >",     # an empty alternative
-    "force @",                # a character no signature has
+    "force <a | b>",          # a bar in a hole: a hole names its slot
+    "force <word: a | b>",    # the manual's notation, not the table's: a hole names its slot
+    "force @",                # a character no form has
     "<name> on <body>",       # a form that does not begin with its word
+    "force <a> <a>",          # a slot named twice
 ])
-def test_a_notation_section_2_8_does_not_give_is_refused(text):
+def test_a_notation_the_table_does_not_give_is_refused(text):
     with pytest.raises(signatures.FormError):
         signatures.parse_form(text)
 
 
-# ---- The matcher -------------------------------------------------------------------------------------------------
+# ---- The matcher and the binding -----------------------------------------------------------------------------------
 
 
-def test_a_phrase_binds_each_hole_to_the_items_it_took():
+def test_a_phrase_binds_each_hole_by_slot_name_to_the_items_it_took():
     items = _items(("w", "push"), ("c", "on"), ("w", "Cart"), ("=", "="), ("e", "(200,0) N"),
                    ("c", "from"), ("e", "0 s"), ("c", "to"), ("e", "2 s"))
-    bound = signatures.derive(_force_form(), items[0:])
+    bound = signatures.derive(_force_form(), items)
     assert bound is not None
-    assert [(b.hole.text, len(b.items)) for b in bound] == \
+    assert [(b.name, len(b.items)) for b in bound] == \
         [("name", 1), ("body", 1), ("value", 1), ("start", 1), ("end", 1)]
     assert bound[0].items[0].word.text == "push"
     assert bound[4].items[0].expression is not None
@@ -129,27 +133,33 @@ def test_a_phrase_binds_each_hole_to_the_items_it_took():
 
 def test_an_option_is_taken_or_left_out():
     short = _items(("w", "push"), ("c", "on"), ("w", "Cart"), ("=", "="), ("e", "(200,0) N"))
-    bound = signatures.derive(_force_form(), short)
-    assert [b.hole.text for b in bound] == ["name", "body", "value"]
+    assert [b.name for b in signatures.derive(_force_form(), short)] == ["name", "body", "value"]
 
 
 def test_a_literal_the_phrase_lacks_derives_nothing():
     assert signatures.derive(_force_form(), _items(("w", "push"), ("w", "Cart"), ("=", "="), ("e", "1 N"))) is None
 
 
-def test_extra_items_and_a_missing_literal_derive_nothing():
+def test_extra_items_and_a_missing_connective_derive_nothing():
     extra = _items(("w", "push"), ("c", "on"), ("w", "Cart"), ("=", "="), ("e", "1 N"), ("e", "2 s"))
     assert signatures.derive(_force_form(), extra) is None
     missing = _items(("w", "push"), ("w", "Cart"), ("=", "="), ("e", "1 N"))
     assert signatures.derive(_force_form(), missing) is None
 
 
-def test_word_alternatives_take_their_whole_sequence():
-    form = signatures.parse_form("integrator <word: explicit euler | symplectic euler | velocity verlet>")
-    bound = signatures.derive(form, _items(("w", "velocity"), ("w", "verlet")))
-    assert bound is not None and len(bound) == 1 and len(bound[0].items) == 2
-    assert signatures.derive(form, _items(("w", "velocity"))) is None
-    assert signatures.derive(form, _items(("w", "euler"))) is None
+def test_a_word_slot_takes_its_whole_word_sequence():
+    form = signatures.parse_form("integrator <method>")
+    word_slots = {"method": INTEGRATOR_WORDS["method"]}
+    bound = signatures.derive(form, _items(("w", "velocity"), ("w", "verlet")), word_slots)
+    assert bound is not None and [b.name for b in bound] == ["method"] and len(bound[0].items) == 2
+    assert signatures.derive(form, _items(("w", "velocity")), word_slots) is None
+    assert signatures.derive(form, _items(("w", "euler")), word_slots) is None
+
+
+def test_a_slot_takes_one_item_whatever_its_type_says():
+    # No type is checked here: a word fills a slot of type `vector length` (B18a refuses it there).
+    bound = signatures.derive(signatures.parse_form("x <value>"), _items(("w", "here")))
+    assert [(b.name, len(b.items)) for b in bound] == [("value", 1)]
 
 
 def test_nearest_word_is_least_in_edits_then_alphabetical():
@@ -170,8 +180,8 @@ def test_the_fixture_table_holds_its_four_rows_across_two_tier_files(table):
 
 
 def test_a_clean_construct_gives_no_error(table):
-    construct = _construct("body", _items(("w", "Cart")))
-    assert signatures.check(construct, table, "scene.scene") == []
+    assert signatures.check(_construct("body", _items(("w", "Cart"))), table, "scene.scene") == []
+    assert signatures.check(_construct("integrator", _items(("w", "velocity"), ("w", "verlet"))), table, "s") == []
 
 
 def test_E220_a_phrase_no_form_derives_lists_the_forms(table):
@@ -181,6 +191,11 @@ def test_E220_a_phrase_no_form_derives_lists_the_forms(table):
     assert error.message == "the phrase matches no form of force"
     assert error.help == "force's forms: force <name> on <body> = <value> [ from <start> [ to <end> ] ]"
     assert error.primary.file == "scene.scene" and error.primary.line == 1
+
+
+def test_E220_a_word_slot_takes_no_word_outside_its_list(table):
+    (error,) = signatures.check(_construct("integrator", _items(("w", "velocity"))), table, "s")
+    assert error.code == "E220" and error.help == "integrator's forms: integrator <method>"
 
 
 def test_E221_an_unknown_word_names_the_nearest_construct(table):
@@ -213,8 +228,16 @@ def test_a_property_with_its_own_phrase_is_checked_against_its_forms(table):
 def test_a_construct_whose_phrase_fails_is_not_checked_further(table):
     mass = _construct("mass", _items(("e", "2 kg")), col=3)
     construct = _construct("body", _items(("w", "Cart"), ("w", "Dog")), block=_block(mass))
-    errors_found = signatures.check(construct, table, "s")
-    assert [error.code for error in errors_found] == ["E220"]
+    assert [error.code for error in signatures.check(construct, table, "s")] == ["E220"]
+
+
+def test_a_form_whose_hole_names_no_slot_of_its_row_is_refused():
+    row = tables.ConstructRow(word="body", owner=None, forms=("body <name>",), slots={}, block=(), phase=1,
+                              once=False, tier="0", assumption="none", calls=(), since=1, built=True, say=None,
+                              example=None, where="x.toml:1")
+    table = tables.ConstructTable(version=1, rows=(row,), top={"body": row}, properties={})
+    with pytest.raises(signatures.FormError, match="the slot 'name', which the row's slots do not name"):
+        signatures.check(_construct("body", _items(("w", "Cart"))), table, "s")
 
 
 # ---- The loader of the construct table ---------------------------------------------------------------------------
@@ -229,10 +252,11 @@ def _copy(tmp_path):
 def test_a_row_with_a_field_missing_is_refused_with_its_file_and_line(tmp_path):
     folder = _copy(tmp_path)
     path = folder / "tier00.toml"
-    path.write_text(path.read_text().replace("phase = 1\nonce = true\ntier = \"0\"\nassumption = \"none\"\n"
-                                             "calls = [ { method = \"set_integrator\"",
-                                             "once = true\ntier = \"0\"\nassumption = \"none\"\n"
-                                             "calls = [ { method = \"set_integrator\"", 1))
+    text = path.read_text()
+    path.write_text(text.replace("phase = 1\nonce = true\ntier = \"0\"\nassumption = \"none\"\n"
+                                 "calls = [ { method = \"set_integrator\"",
+                                 "once = true\ntier = \"0\"\nassumption = \"none\"\n"
+                                 "calls = [ { method = \"set_integrator\"", 1))
     with pytest.raises(tables.TableError, match=r"tier00\.toml:\d+: construct 'integrator' has no field 'phase'"):
         tables.load_constructs(1, folder)
 
