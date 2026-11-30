@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 from simulation.language.lexer import tokenize  # noqa: E402
 from simulation.language.units import UNITS as PRESENT_UNITS  # noqa: E402
 
-RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.5", "M3.6", "M3.7", "M3.8", "M3.9", "M3.1")
+RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.5", "M3.6", "M3.7", "M3.8", "M3.9", "M3.10", "M3.1")
 
 # The names version 1 reserves (L9, L12, S17): a bare name may not be one of them (D3, rule S2).
 VERSION1_KEYWORDS = frozenset("""language scene part tier let param sweep include bend model watch stop ask
@@ -419,6 +419,22 @@ def m3_9(text):
     return replace(text, edits), notes
 
 
+def m3_10(text):
+    """M3.10: find P so that E = T is find P where E = T (D23)."""
+    tokens = tokens_of(text)
+    edits, notes = [], []
+    for index, token in enumerate(tokens):
+        if not (is_name(token, "find") and first_on_line(tokens, index)):
+            continue
+        for j in line_tokens(tokens, index):
+            if j + 1 < len(tokens) and is_name(tokens[j], "so") and is_name(tokens[j + 1], "that") \
+                    and same_line(tokens[j], tokens[j + 1]):
+                edits.append((tokens[j].line, tokens[j].col, end_col(tokens[j + 1]), "where"))
+                notes.append(note(tokens[j], "M3.10", "applied", "so that -> where"))
+                break
+    return replace(text, edits), notes
+
+
 RULES = {
     "M3.1": m3_1,
     "M3.2": m3_2,
@@ -429,6 +445,7 @@ RULES = {
     "M3.7": m3_7,
     "M3.8": m3_8,
     "M3.9": m3_9,
+    "M3.10": m3_10,
 }
 
 

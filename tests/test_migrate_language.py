@@ -59,3 +59,7 @@ def test_m3_8_writes_a_bend_range_with_to():
 
 def test_m3_9_writes_angle_between_as_a_call():
     assert rewrite("M3.9", "ask angle between A.v and B.v\n") == "ask angle(A.v, B.v)\n"
+
+
+def test_m3_10_writes_find_where_for_so_that():
+    assert rewrite("M3.10", "find P so that E = T within TOL\n") == "find P where E = T within TOL\n"
