@@ -1,0 +1,112 @@
+# The construct rows of Tier 0 (sprint K1 of docs/project/plans/language_spec.md, section 12.3; I6, D28): the
+# settings axes, step, integrator, planet, accelerate and clock. A row lives in the file of the earliest tier it
+# needs (D28). Each row: word; forms (section 2.8's signatures with each hole named by its slot); slots, each with
+# its type, required, and its default with the default's assumption (S36); phase (I3); once (S53); tier and
+# assumption; calls (W1 templates: method, args as slot names or constants, and the condition when, unless, if);
+# since; say (T4); example (T10).
+#
+# Open points, left as the specification gives them (see the sprint's report):
+#  - integrator: its words symplectic euler and velocity verlet need tier 5 (S30, A5.7). The row carries its base
+#    tier 0; the words' tiers are read against physics/tiers.py by B19 (S30), since I6 has no per-word tier.
+#  - axes: a count above one needs tier 1 (A1.14), and set_axes is made only where N is not 1 (W3). The template has
+#    no condition for "not 1", so the call's when reads the slot alone; B23 must decide the N = 1 case.
+#  - planet: the properties turning, latitude, centred and oblateness are rows of higher tiers (centred and
+#    oblateness by the presets' tier 5, turning by tier 10), so they enter the block with their own files (D28).
+#    A word "none" in the planet slot is Python's None only by the lowering (W2's constant "none"); see the report.
+#  - clock: the row names A0.44 and A0.46; I6 takes one assumption, the register's own, A0.46.
+
+[[construct]]
+word = "axes"
+forms = ["axes <axes>"]
+slots.axes = { type = "count", required = false, default = "1", assumption = "A1.14" }
+phase = 2
+once = true
+tier = "0"
+assumption = "A1.14"
+since = 1
+calls = [
+  { method = "set_axes", args = { axes = "axes" }, when = "axes" },
+]
+say = "the scene has {axes} axes"
+example = "axes 2"
+
+[[construct]]
+word = "step"
+forms = ["step <step>"]
+slots.step = { type = "quantity s", required = false, default = "0.01 s", assumption = "A0.15" }
+phase = 2
+once = true
+tier = "0"
+assumption = "A0.15"
+since = 1
+calls = [
+  { method = "set_step_size", args = { dt = "step" }, when = "step" },
+]
+say = "each step advances the time by {step}"
+example = "step 0.001 s"
+
+[[construct]]
+word = "integrator"
+forms = ["integrator <integrator>"]
+slots.integrator = { type = "word: explicit euler | symplectic euler | velocity verlet", required = false, default = "explicit euler", assumption = "A5.7" }
+phase = 2
+once = true
+tier = "0"
+assumption = "A5.7"
+since = 1
+calls = [
+  { method = "set_integrator", args = { method = "integrator" }, when = "integrator" },
+]
+say = "the bodies move by the {integrator} integrator"
+example = "integrator velocity verlet"
+
+[[construct]]
+word = "planet"
+forms = ["planet <planet>"]
+slots.planet = { type = "word: earth | moon | jupiter | none", required = false, default = "none", assumption = "A5.27" }
+phase = 2
+once = true
+tier = "0"
+assumption = "A5.27"
+since = 1
+calls = [
+  { method = "set_planet", args = { planet = "planet" }, when = "planet" },
+]
+say = "the scene stands on {planet}"
+example = "planet earth"
+
+[[construct]]
+word = "accelerate"
+forms = ["accelerate <body> by <value> from <start> [ to <end> ]"]
+slots.body = { type = "ref body", required = true }
+slots.value = { type = "vector m/s^2", required = true }
+slots.start = { type = "quantity s", required = true }
+slots.end = { type = "quantity s", required = false }
+phase = 5
+once = false
+tier = "0"
+assumption = "A0.26"
+since = 1
+# Two templates as the force row of I6 gives: one without an end, one with it (schedule_acceleration's until).
+calls = [
+  { method = "schedule_acceleration", args = { object_id = "body", time = "start", a = "value" }, unless = "end" },
+  { method = "schedule_acceleration", args = { object_id = "body", time = "start", a = "value", until = "end" }, when = "end" },
+]
+say = "an added acceleration of {value} acts on {body} from {start}, to {end}"
+example = "accelerate Ball by 6.0 m/s^2 from 3.0 s"
+
+[[construct]]
+word = "clock"
+forms = ["clock register <tick> places <places>"]
+slots.tick = { type = "quantity s", required = true }
+slots.places = { type = "count", required = true }
+phase = 2
+once = false
+tier = "0"
+assumption = "A0.46"
+since = 1
+calls = [
+  { method = "set_clock_register", args = { tick = "tick", fraction_bits = "places" }, when = "tick" },
+]
+say = "the clock register holds the time in ticks of {tick}, cut after {places} binary places"
+example = "clock register 0.1 s places 23"
