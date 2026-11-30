@@ -19,11 +19,22 @@ GOLDEN = ROOT / "tests" / "language" / "golden"
 HEADER = 'language 1\nscene "Example"\n'
 
 
-def run(text, file="program.scene"):
-    """The errors of the parser and of the names, sorted by span, and the resolution."""
+class _Elided:
+    """A name that the lines a fragment's `...` stands for declare: a name token, as resolve's `declared` takes them
+    (ParsedProgram.declared), with no span of its own."""
+
+    def __init__(self, text):
+        self.text = text
+        self.span = None
+
+
+def run(text, file="program.scene", elided=()):
+    """The errors of the parser and of the names, sorted by span, and the resolution. `elided` are the names the
+    `...` of a fragment stands for, declared as the statements a syntax error left out are (E5)."""
     parsed = parser.parse_program(text, path=file)
     assert parsed.tree is not None, parsed.errors
-    result = names.resolve(parsed.tree, file=file, source=text, declared=parsed.declared)
+    declared = tuple(parsed.declared) + tuple(_Elided(name) for name in elided)
+    result = names.resolve(parsed.tree, file=file, source=text, declared=declared)
     found = sorted(list(parsed.errors) + list(result.errors), key=errors.sort_key)
     return tuple(found), result
 
@@ -92,7 +103,7 @@ def test_a_unit_symbol_cannot_name_a_let_E303():
     found, _ = run(HEADER + "let g = 9.8 m/s^2\n")
     error = only(found, "E303")
     assert (error.primary.line, error.primary.first, error.primary.last) == (3, 5, 5)
-    assert error.message == "g is the symbol of a unit and cannot name a let."
+    assert error.message == "g is the symbol of the gram, a unit, and cannot name a let."
     assert error.help == "choose another name, such as g0 or pull; a unit's symbol is reserved in the language."
 
 
@@ -235,21 +246,24 @@ def accepted_programs():
     return sorted(ACCEPTED.glob("*.scene"))
 
 
-AXES_GAP = ("the example uses a second axis with no `axes 2` line, and a scene has one axis unless it says otherwise "
-            "(S36, A1.14); the examples gain their axes line (12.5, B16)")
+FRAGMENT = 'language 1\nscene "Example"\n'
 
 
-def accepted_params():
-    return [pytest.param(p, marks=pytest.mark.xfail(strict=True, reason=AXES_GAP)) if p.name in {"S6.scene"} else p
-            for p in accepted_programs()]
+def undeclared_names(found):
+    """The names a program uses and does not declare: the E305 errors' names (S3)."""
+    return tuple(re.match(r"(\S+) is no name", e.message).group(1) for e in found if e.code == "E305")
 
 
-@pytest.mark.parametrize("path", accepted_params(), ids=lambda p: p.name)
-def test_an_accepted_program_resolves_with_no_error_but_for_the_names_its_elided_lines_declare(path):
-    # The accepted programs are the specification's examples with `...` expanded to the header only, so a name that
-    # the elided lines declare is E305 here and nothing else is (S3); every other rule of this module holds.
-    found, _ = run(path.read_text(encoding="utf-8"), file=path.name)
-    assert set(codes(found)) <= {"E305"}, [e.message for e in found]
+@pytest.mark.parametrize("path", accepted_programs(), ids=lambda p: p.name)
+def test_an_accepted_program_resolves_with_no_error(path):
+    # The accepted programs are the specification's examples. An example opening with `...` is a fragment (B16): the
+    # names it uses and does not declare are declared by the lines its `...` stands for, so they are passed as declared.
+    text = path.read_text(encoding="utf-8")
+    elided = ()
+    if text.startswith(FRAGMENT):
+        elided = undeclared_names(run(text, file=path.name)[0])
+    found, _ = run(text, file=path.name, elided=elided)
+    assert found == (), [e.message for e in found]
 
 
 def golden_cases():
@@ -262,16 +276,18 @@ def golden_cases():
     return cases
 
 
+FRAGMENT_ELIDED = {
+    # the names the lines a golden fragment's `...` stands for declare, as the spec's examples beside it declare them
+    "E301_declared_twice": ("Ball",),  # the body Ball of S4's example
+    "E305_undeclared_name": ("Cart",),  # the force on, and the body of, Cart of S3's example
+    "E306_stop_when_body": ("Ball",),  # the body Ball of S5's example
+}
+
 KNOWN_GOLDEN_GAPS = {
-    "E308_no_such_axis": "the example uses a second axis with no `axes 2` line (12.5, B16)",
-    "E301_declared_twice": "the golden's program declares no body Ball (`...` expanded to the header), so S3 gives "
-                           "E305 for Ball as well; the spec's example needs its body declared",
-    "E303_unit_symbol_name": "the golden names the unit as the gram, and the units table holds no name of a unit, "
-                             "only its source; the template's message is 'the symbol of a unit'",
-    "E305_undeclared_name": "the golden's help names Cart, which its program does not declare, and Cart lies beyond "
-                            "two edits of Nobody",
-    "E306_stop_when_body": "the golden's program declares no body Ball (`...` expanded to the header), so S3 gives "
-                           "E305 for Ball, not E306",
+    "E306_stop_when_body": "a name passed as declared is a left-out name (E5), whose kind is not known, so the wrong-kind "
+                           "check of S5 does not see Ball as a body and gives no E306",
+    "E305_undeclared_name": "the golden's help names Cart, but Nobody and Cart share no letter, six edits apart, beyond "
+                            "the two of S3's nearest-name rule, so the help gives no Cart; the golden and S3 disagree",
 }
 
 
@@ -279,7 +295,7 @@ KNOWN_GOLDEN_GAPS = {
 def test_a_golden_case_of_these_codes_gives_its_out_file(out):
     scene = out.with_suffix(".scene")
     text = scene.read_text(encoding="utf-8")
-    found, _ = run(text, file=scene.name)
+    found, _ = run(text, file=scene.name, elided=FRAGMENT_ELIDED.get(out.stem, ()))
     report = errors.format_report(found, {scene.name: text.split("\n")}) + "\n"
     assert report == out.read_text(encoding="utf-8")
 

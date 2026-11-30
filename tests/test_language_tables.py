@@ -186,10 +186,10 @@ def _edit(path, old, new):
 def test_a_row_with_a_field_missing_is_refused_with_its_file_and_line(tmp_path):
     _copy_tables(tmp_path)
     units = tmp_path / "units.toml"
-    _edit(units, 'name = "ps"\ndimension = { time = 1 }\nangle = 0\nkind = "exact"\nscale = "1/1000000000000"\n'
-                 'source = "the SI prefix pico, 10^-12, exact"\nsince = 1\n',
-          'name = "ps"\ndimension = { time = 1 }\nangle = 0\nkind = "exact"\nscale = "1/1000000000000"\n'
-          'since = 1\n')
+    _edit(units, 'name = "ps"\nname_text = "the picosecond"\ndimension = { time = 1 }\nangle = 0\nkind = "exact"\n'
+                 'scale = "1/1000000000000"\nsource = "the SI prefix pico, 10^-12, exact"\nsince = 1\n',
+          'name = "ps"\nname_text = "the picosecond"\ndimension = { time = 1 }\nangle = 0\nkind = "exact"\n'
+          'scale = "1/1000000000000"\nsince = 1\n')
     # the [[unit]] header sits on the line above the row's first field, so its 1-based line is that field's index
     line = units.read_text(encoding="utf-8").split("\n").index('name = "ps"')
     with pytest.raises(TableError) as error:

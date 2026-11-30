@@ -242,7 +242,8 @@ class _Names:
                         f"{name} is a keyword and cannot name a {kind}.", None)
         elif name in self.lexicon.units:
             self.report("E303", _span(self.file, token.span),
-                        f"{name} is the symbol of a unit and cannot name a {kind}.",
+                        f"{name} is the symbol of {self.lexicon.units[name].name_text}, a unit, and cannot name "
+                        f"a {kind}.",
                         f"choose another name, such as {name}0 or pull; a unit's symbol is reserved in the language.")
         elif name in self.lexicon.functions:
             self.report("E304", _span(self.file, token.span),
