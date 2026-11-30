@@ -13,5 +13,6 @@ The present compiler stays in simulation/language/ until the switch (M8). Each m
 - signatures.py (B17): the form reader and the matcher of the construct table (section 2.8, I6), with E220 to E222;
 - lexer.py (B9): the tokens, spans and comment trivia of L1 to L11, and the lexical errors E101 to E106, E108, E109;
 - records.py (B15c): the dataset records of D13, `dataset KEY "label"` and its 3σ range, with E711 to E714;
-- evaluate.py (B15a): the literals, the scale applied once (L13), +- and (quoted) (L15), the ends form and (exactly) (K3), with E107, E402 and E424.
+- evaluate.py (B15a): the literals, the scale applied once (L13), +- and (quoted) (L15), the ends form and (exactly) (K3), with E107, E402 and E424;
+  (B15b) the expressions of S10 to S19, typed and valued in one walk, with E405 and E406.
 """
