@@ -142,3 +142,15 @@ def test_save_as_program_carries_the_bends_model_errors_relativity_and_statics(k
     assert sorted(saved.bends()) == sorted(scene.bends())
     assert sorted(saved.model_errors()) == sorted(scene.model_errors())
     assert saved.relativistic == scene.relativistic
+
+
+def test_print_and_read_keep_every_range_bit_for_bit():
+    # P3: a range printed and read back widened by two units in the last place each cycle (the electron's mass
+    # in ELECTRONS_AT_THE_ULTIMATE_SPEED). The ends must hold after every print and read, bit for bit.
+    from simulation.language.program import _quantity
+    first = value_of("9.1093837139e-31 kg +- 8.400003069733417e-40 kg")
+    second = value_of(_quantity(first, None))
+    third = value_of(_quantity(second, None))
+    assert (second.lower, second.upper) == (first.lower, first.upper)
+    assert (third.lower, third.upper) == (second.lower, second.upper)
+

@@ -10,7 +10,9 @@ and the sprint that adds the asks and the parameter search splits them.
 """
 
 from dataclasses import dataclass, field
+import math
 from decimal import Decimal, localcontext
+from fractions import Fraction
 
 from mathematics.enforcement import DimensionError
 from mathematics.quantity import (
@@ -40,6 +42,38 @@ def _degree_factor(power):
     if power >= 0:
         return one_degree ** power
     return decimal("1", DIMENSIONLESS) / (one_degree ** -power)
+
+
+def _outward(low, high):
+    """The binary64 ends of an exact interval [low, high], rounded outward: the largest binary64 at or below
+    low and the smallest at or above high (A0.8). A binary64 end stays as it is, so an interval whose ends are
+    binary64 numbers is returned unchanged (P3)."""
+    lower = float(low)
+    if Fraction(lower) > low:
+        lower = math.nextafter(lower, -math.inf)
+    upper = float(high)
+    if Fraction(upper) < high:
+        upper = math.nextafter(upper, math.inf)
+    return lower, upper
+
+
+def _exact_range(node, kind, radius_text, radius_unit):
+    """The range of "x unit +- r unit" or "x unit (quoted)" as its written ends, computed exactly and rounded
+    outward once; None where an angle is written (its conversion is not exact, and keeps its own path)."""
+    if degree_power(node.unit) or (kind != "quoted" and degree_power(radius_unit or node.unit)):
+        return None
+    dimension, scale = dimension_and_scale(node.unit)
+    value = Fraction(Decimal(_exact(node.text, scale)))
+    if kind == "quoted":  # half a unit in the last place, as the number is written
+        exponent = Decimal(node.text).as_tuple().exponent
+        radius = Fraction(10) ** exponent / 2 * Fraction(scale)
+    else:
+        radius_dimension, radius_scale = dimension_and_scale(radius_unit or node.unit)
+        if radius_dimension != dimension:
+            return None  # the mismatch is refused by the arithmetic of the general path
+        radius = Fraction(Decimal(_exact(radius_text, radius_scale)))
+    lower, upper = _outward(value - radius, value + radius)
+    return Quantity.from_ends(float(value), lower, upper, dimension)
 
 
 def _in_unit(text, unit):
@@ -634,6 +668,9 @@ class _Lowering:
         if node.uncertainty is None:
             return value
         kind, radius_text, radius_unit = node.uncertainty
+        exact = _exact_range(node, kind, radius_text, radius_unit)  # P3: the written ends, exact, rounded once
+        if exact is not None:
+            return exact
         if kind == "quoted":  # half a unit in the last place, as the number is written
             exponent = Decimal(node.text).as_tuple().exponent
             radius = _in_unit(format(Decimal(10) ** exponent / 2, "f"), node.unit)  # degrees converted too (V1)
@@ -670,7 +707,7 @@ class _Lowering:
 def _exact(text, scale):
     """The decimal written, shifted to SI by an exact scale, as the text decimal() reads."""
     with localcontext() as context:
-        context.prec = 80
+        context.prec = max(80, 2 * len(text) + 20)  # a long exact decimal (P3's fallback) keeps all its digits
         return format(Decimal(text) * scale, "f")
 
 

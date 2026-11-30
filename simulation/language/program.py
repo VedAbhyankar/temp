@@ -9,6 +9,7 @@ writer keeps the mutating calls it knows, and the rest appear as "not yet" lines
 
 import math
 import re
+from fractions import Fraction
 
 from mathematics.quantity import (
     DIMENSIONLESS, METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, Quantity, decimal,
@@ -350,13 +351,88 @@ def _number(value):
 
 
 def _quantity(quantity, fallback):
-    """A Quantity as a literal: its value in SI, then its unit; a dimensionless one has no unit."""
+    """A Quantity as a literal: its value in SI, then its unit; a dimensionless one has no unit. The text is the
+    short form where reading it back gives the same ends, bit for bit; otherwise the ends' exact midpoint and
+    half-width, which the reader takes exactly (P3)."""
     dimension = quantity.dimension if fallback is None else fallback
     unit = "" if dimension == DIMENSIONLESS else f" {text_of(dimension)}"
     text = f"{_number(quantity.value)}{unit}"
     if _ranged(quantity):
         text += f" +- {_number(quantity.radius)}{unit}"  # the range is written with the value
+    if _ends_hold(text, quantity):
+        return text
+    text = _ends_text(quantity, unit)
+    if _ends_hold(text, quantity):
+        return text
+    low, high = Fraction(quantity.lower), Fraction(quantity.upper)  # the exact fallback: long, but exact
+    text = f"{_exact_text((low + high) / 2)}{unit}"
+    if high != low:
+        text += f" +- {_exact_text((high - low) / 2)}{unit}"
     return text
+
+
+def _ends_text(quantity, unit):
+    """The shortest decimal ends that read back to the quantity's ends: the lower end a decimal in
+    [lower, next binary64 above lower), the upper a decimal in (next binary64 below upper, upper], written as their
+    midpoint and half-width. The reader takes the midpoint and half-width exactly, so these ends are the ends read."""
+    low = _shortest_at_least(Fraction(quantity.lower), Fraction(math.nextafter(quantity.lower, math.inf)))
+    high = _shortest_at_most(Fraction(quantity.upper), Fraction(math.nextafter(quantity.upper, -math.inf)))
+    if high < low:
+        return f"{_decimal_text((low + high) / 2)}{unit}"  # a point: its midpoint decides; ends checked by the caller
+    text = f"{_decimal_text((low + high) / 2)}{unit}"
+    if high != low:
+        text += f" +- {_decimal_text((high - low) / 2)}{unit}"
+    return text
+
+
+def _shortest_at_least(low, bound):
+    """The decimal with fewest places in [low, bound), for bound above low."""
+    places = 0
+    while True:
+        scale = 10 ** places
+        candidate = Fraction(math.ceil(low * scale), scale)
+        if candidate < bound:
+            return candidate
+        places += 1
+
+
+def _shortest_at_most(high, bound):
+    """The decimal with fewest places in (bound, high], for bound below high."""
+    places = 0
+    while True:
+        scale = 10 ** places
+        candidate = Fraction(math.floor(high * scale), scale)
+        if candidate > bound:
+            return candidate
+        places += 1
+
+
+def _decimal_text(number):
+    """An exact fraction whose denominator has only the factors 2 and 5, as the decimal text that is that number."""
+    places = 0
+    while (number * 10 ** places).denominator != 1:
+        places += 1
+    digits = str(abs((number * 10 ** places).numerator)).rjust(places + 1, "0")
+    text = digits if places == 0 else f"{digits[:-places]}.{digits[-places:]}"
+    return ("-" if number < 0 else "") + text
+
+
+def _ends_hold(text, quantity):
+    """Whether the program's reading of `text` has the quantity's ends exactly."""
+    try:
+        made = value_of(text)
+    except (LanguageError, ValueError, TypeError, ArithmeticError):
+        return False
+    return getattr(made, "lower", None) == quantity.lower and getattr(made, "upper", None) == quantity.upper
+
+
+def _exact_text(number):
+    """An exact fraction with a power-of-two denominator (a binary64 interval's midpoint or half-width), as the
+    decimal text that is that number: its digits are the exact decimal, with as many places as the fraction needs."""
+    places = number.denominator.bit_length() - 1
+    digits = str(abs(number.numerator) * 5 ** places).rjust(places + 1, "0")
+    text = digits if places == 0 else f"{digits[:-places]}.{digits[-places:]}"
+    return ("-" if number < 0 else "") + text
 
 
 def _ranged(quantity):
