@@ -17,8 +17,10 @@ NEWLINE and goes to the line's node; a comment before an indented block is on it
 `comments`; a comment after a block's last line, before its DEDENT, is on the last NEWLINE and goes to the block's
 `end_comments`. A name node holds its text without quotes (S2, expressions.quoted_name).
 
-The recovery is the first of the parser's own (E4, E5): an error ends its line, and a block the line opens is skipped to
-its DEDENT. Build sprint B12 refines it.
+The recovery (E4, E5; build sprint B12) is panic mode: an error is reported once at its span, the line is skipped to its
+NEWLINE and a block the line opens to its DEDENT, and an unexpected indent skips its whole block. A let, param, sweep or
+find that a fault leaves out, and a top-level construct, still declare the name read before the fault (`ParsedProgram.
+declared`). A broken header is reported and the statements after it are read.
 """
 
 from __future__ import annotations
@@ -58,11 +60,13 @@ class ParseError(Exception):
 
 @dataclass(frozen=True)
 class ParsedProgram:
-    """The result of parse_program: the tree (None when the version line or the body could not be read) and every
-    error, the lexer's and the parser's, sorted by span (E3)."""
+    """The result of parse_program: the tree (None when the version line or the body could not be read), every
+    error, the lexer's and the parser's, sorted by span (E3), and the name tokens of the statements a syntax error left
+    out where the name was read before the fault (E5): a later use of such a name is no E305."""
 
     tree: Optional[S.File]
     errors: tuple
+    declared: tuple = ()
 
 
 class _Fail(Exception):
@@ -105,6 +109,15 @@ class _Parser:
         self.errors: list[errors.Error] = []
         self.header_pending = False  # a scene file whose first line is no header: E201, and the header is read later
         self.late_header: Optional[S.Header] = None
+        self.declared: list = []  # the name tokens of left-out statements (E5)
+
+    def report(self, error: errors.Error) -> None:
+        """Keep an error unless one is already reported at its primary span: a fault is reported once (E5)."""
+        p = error.primary
+        if any(e.primary.line == p.line and e.primary.first == p.first and e.primary.last == p.last
+               for e in self.errors):
+            return
+        self.errors.append(error)
 
     # ---- tokens and spans ---------------------------------------------------------------------------------------
 
@@ -226,7 +239,12 @@ class _Parser:
     def scene_file(self) -> S.SceneFile:
         header = None
         if self.at(K.KEYWORD, "scene"):
-            header = self.header()
+            start = self.pos
+            try:
+                header = self.header()
+            except _Fail as fail:  # a broken header is reported and skipped, and the statements after it are read (E4)
+                self.report_fail(fail, start)
+                self.recover(fail.index)
         else:
             token = self.peek()
             message = (
@@ -264,10 +282,29 @@ class _Parser:
                 out.append(self.statement(part))
             except _Fail as fail:
                 self.report_fail(fail, start)
+                self.left_out(start, fail.index, top=True)
                 self.recover(fail.index)
             except _Abandon as abandon:
                 self.recover(abandon.index)
         return tuple(out)
+
+    def left_out(self, start: int, fault: int, top: bool) -> None:
+        """E5: a statement a fault leaves out still declares the name the parser read before the fault. Those are a
+        let, a param, a sweep and a find (the name after the keyword), and a top-level construct (its first word after
+        the construct's word, `body Ball`); a name is read when it lies between the statement's start and the fault."""
+        first = start + 1
+        if first >= fault or first >= len(self.tokens):
+            return
+        token = self.tokens[start]
+        name = self.tokens[first]
+        if token.kind is K.KEYWORD and token.text in ("let", "param", "sweep", "find"):
+            if name.kind is K.NAME:
+                self.declared.append(name)
+        elif top and token.kind is K.NAME:
+            if name.kind is K.NAME:
+                self.declared.append(name)
+            elif name.kind is K.STRING:
+                self.declared.append(quoted_name(name))
 
     def statement(self, part: bool) -> S.Statement:
         start = self.pos
@@ -667,6 +704,7 @@ class _Parser:
                 constructs.append(self.construct())
             except _Fail as fail:
                 self.report_fail(fail, start)
+                self.left_out(start, fail.index, top=False)
                 self.recover(fail.index)
             except _Abandon as abandon:
                 self.recover(abandon.index)
@@ -685,11 +723,11 @@ class _Parser:
             opened = self.open_bracket(start, fail.index)
             if opened is not None:
                 message = "the bracket opened here is not closed on its line."
-                self.errors.append(errors.Error("E210", self.err_span(opened, opened), message, _help("E210")))
+                self.report(errors.Error("E210", self.err_span(opened, opened), message, _help("E210")))
                 return
         message = f"in {fail.rule}, expected one of {{{', '.join(fail.expected)}}}, found {describe(token)}."
         help_text = f"the form of {fail.rule}"
-        self.errors.append(errors.Error("E200", self.err_span(fail.index, fail.index), message, help_text))
+        self.report(errors.Error("E200", self.err_span(fail.index, fail.index), message, help_text))
 
     def open_bracket(self, start: int, end: int) -> Optional[int]:
         """The innermost bracket open between `start` and `end`, or None."""
@@ -706,23 +744,30 @@ class _Parser:
     def recover(self, index: int) -> None:
         """Skip the line from `index` to its NEWLINE, and a block the line opens, to its DEDENT (E4)."""
         self.pos = index
-        if self.at(K.INDENT) or self.at(K.DEDENT):
+        if self.at(K.DEDENT):  # a stray dedent is passed over
             self.advance()
+            return
+        if self.at(K.INDENT):  # an unexpected indent: its whole block is skipped, to its own DEDENT (E4)
+            self.skip_block()
             return
         while not self.at(K.NEWLINE) and not self.at(K.EOF):
             self.advance()
         if self.at(K.NEWLINE):
             self.advance()
         if self.at(K.INDENT):
-            depth = 0
-            while not self.at(K.EOF):
-                token = self.advance()
-                if token.kind is K.INDENT:
-                    depth += 1
-                elif token.kind is K.DEDENT:
-                    depth -= 1
-                    if depth == 0:
-                        return
+            self.skip_block()
+
+    def skip_block(self) -> None:
+        """Skip the INDENT at the current token and every token to its matching DEDENT."""
+        depth = 0
+        while not self.at(K.EOF):
+            token = self.advance()
+            if token.kind is K.INDENT:
+                depth += 1
+            elif token.kind is K.DEDENT:
+                depth -= 1
+                if depth == 0:
+                    return
 
 
 def _help(code: str) -> str:
@@ -738,8 +783,11 @@ def parse_program(text: str, path: str = "program.scene") -> ParsedProgram:
         tree = parser.program()
     except _Fail as fail:
         parser.report_fail(fail, 0)
-    found = sorted(list(lexed.errors) + parser.errors, key=errors.sort_key)
-    return ParsedProgram(tree=tree, errors=tuple(found))
+    found: list = []
+    for error in sorted(list(lexed.errors) + parser.errors, key=errors.sort_key):
+        if not any(e.primary == error.primary for e in found):  # a fault is reported once (E5)
+            found.append(error)
+    return ParsedProgram(tree=tree, errors=tuple(found), declared=tuple(parser.declared))
 
 
 def parse(text: str, path: str = "program.scene") -> S.File:
