@@ -83,7 +83,7 @@ TIER0_BENDS_PRESETS = [
         "ZENO_ON_A_LATTICE",
         "Zeno's race on a lattice",
         "On a lattice of 1 mm cells Zeno's stages stop after six: the seventh gap is a tenth of a cell, and "
-        "Achilles passes the tortoise between two ticks, at 11.111 s, in finitely many steps.",
+        "Achilles passes the tortoise between two ticks, 11.111 s and 11.112 s, in finitely many steps.",
         zeno_on_a_lattice,
         focus="Achilles",
         view="horizontal",
