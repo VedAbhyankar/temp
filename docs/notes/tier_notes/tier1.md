@@ -1098,7 +1098,7 @@ Proof of the step's bound: tier0.md, "Methods and proofs", `rate_law.py`, step.
 
 ### A1.1 Space is a vector space (spec A1)
 
-Positions, velocities and accelerations are vectors: two of a kind add, any one scales by a number or a quantity, and the result is again a vector of that kind; two kinds of vector, such as a vector of space and Tier 13b's vector of spacetime, never combine.
+Positions, velocities and accelerations are vectors: two of a kind add, any one scales by a number or a quantity, and the result is again a vector of that kind; two kinds of vector, such as a vector of space and Tier 13b's vector of spacetime, do not combine.
 
 ### A1.2 The number of axes is stated (spec A2)
 

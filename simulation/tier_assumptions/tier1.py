@@ -38,7 +38,7 @@ ASSUMPTIONS = (
         ],
         kind="numerical",
         limit="Margin: the step's error on each axis against the calculator's range there; the step fails once those ranges stop overlapping (Hairer, Norsett and Wanner 1993, II.1).",
-        bend=NoBend("a failed step is a refusal, not a setting, so the check has no value to bend"),
+        bend=NoBend("a failed step is a refusal, and the check has no value to bend"),
         lift="held",
         shown_by=("none yet", ),
         book="none yet",
