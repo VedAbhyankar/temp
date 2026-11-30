@@ -1,8 +1,9 @@
 # Specification: the scene language, version 1
 
-Part 1 of 2, written 2026-11-30 on branch `language/design` (owner notes 153 and 154). Part 1 holds the lexical
-grammar, the syntactic grammar, the static semantics and the error model. Part 2 holds the intermediate form and the
-lowering, the canonical printer, the tooling, the testing and the build plan (section 5 lists what it must cover).
+Written 2026-11-30 on branch `language/design` (owner notes 153 and 154), in three parts. Part 1 (sections 0 to 5)
+holds the lexical grammar, the syntactic grammar, the static semantics and the error model. Part 2a (sections 6 to 8)
+holds the intermediate form, the lowering with the answers read from the run, and the canonical printer. Part 2b holds
+the tooling, the testing, the migration and the build plan (section 5 lists what part 2 covers).
 
 The sources are the review `docs/project/reviews/language_2026-11-30.md` (its findings F1 to F22 and its probes V, C,
 P and H, run by `logs/language_review/probe.py` on `a5018e1d`), the plan `docs/project/plans/language.md` (sections 2,
@@ -22,6 +23,9 @@ a later version may change a rule without changing the meaning of a program writ
 3. The static semantics
 4. The error model
 5. What part 2 must cover
+6. The intermediate form (part 2a)
+7. The lowering, and the answers from the run (part 2a)
+8. The canonical printer (part 2a)
 
 ## How to read the rules
 
@@ -1494,8 +1498,8 @@ ball.scene:5:3-3: error E423: Ball has a mass, and a body with a mass is moved b
   help: leave the acceleration out and write a force, or leave the mass out; a body without a mass takes an a.
 ```
 
-S33. A `bend` names an assumption of the registry's bendable table (`physics/assumptions`, the bendable rows and their
-Scene switches) (E503, which lists the bendable ids; probe C15). Its phrase is matched against that assumption's
+S33. A `bend` names an assumption the Scene may bend (`simulation.universe.BENDS`, each tier's bends registered
+with their rules by `register_bend`) (E503, which lists the bendable ids; probe C15). Its phrase is matched against that assumption's
 bend signature (E504): A7.6 takes a range, `0 to 2` (D22); A1.14 a count; A2.2 a switch; A0.44 a word; A1.5 a rate in
 1/s. A bend needs the tier of its assumption, read from the id (`A11.3` needs 11a), since the bent law is that tier's
 (the review found `bend A11.3 off` in a Tier 0 program, review 4.4).
@@ -1945,3 +1949,162 @@ Part 2 builds on the rules above and holds the rest of the specification.
    (Tiers 0 and 1 first, language.md 13): the lexer, the parser, the checker's passes one by one, the error records,
    the intermediate form, the lowering, the printer, the tools; the measure, the count of presets whose source is a
    program, by tier, in `docs/lab/language_coverage.md`.
+
+## 6. The intermediate form
+
+Part 2a begins here. Its rules carry the ids I (the intermediate form), W (the lowering and the run's answers) and K
+(the canonical printer).
+
+### 6.1 The form
+
+I1. A checked program lowers to one object, the intermediate form, plain data with no Scene in it (F14). It is the
+object the review found missing (review 5.1): the meaning of a program is the list of Scene calls it holds, made in its
+order on a fresh Scene. Its fields:
+
+| Field | What it holds |
+|---|---|
+| `version` | the language version, 1 |
+| `source` | the program's path and the SHA-256 hash of its text; each part's path and hash, as `worlds/scene.lock` pins them (D20) |
+| `header` | the annotations of section 2.7, each a value, defaults filled (S36) |
+| `tier` | the tier stated (or none), the tier needed, and each construct that needs a tier above 0 with its span, its tier and its assumption |
+| `axes` | the scene's axis count N (S34) |
+| `params` | each param: its name, its value, its range, its text after `as` |
+| `member` | for a member of a sweep's family, the value of each swept param (W3); empty otherwise |
+| `calls` | the Scene calls, in the order they are made (I3) |
+| `watches` | each watch's label and the index of the call that made it |
+| `questions` | each `ask`, `compare`, `evidence` and `find`, as its checked tree with its types (W6 to W10) |
+| `defaults` | the default records (S35), each the construct and slot, the value, the assumption, the sentence |
+
+I2. A call is a method of the Scene's public interface and its arguments by parameter name. Each argument holds:
+
+- its value, one of the values of I4;
+- its cause, the checked expression the program wrote for it (`polar(20 m/s, 45 deg)`, `surface_pull(earth)`,
+  `0.17 kg +- 0.5 g`), or none where the value has no written cause (a default; a value set by a drag in the sandbox);
+- its span in the program, so a refusal at lowering points at the value (E6, E801);
+- for a default, the index of its default record.
+
+A call also holds its construct's word and the span of its statement. The calls carry the causes so the printer can
+write the program the author wrote (K5), and the explainer's "Build it yourself" block can show the Python of each
+call.
+
+I3. The calls stand in six phases, made in this order: 1, the bends (A0.43: an assumption is bent before anything
+leans on it); 2, the scene's frame, the settings the Scene takes before any body (`set_axes`, which A1.14 admits while
+the scene holds no body, then the settings of the construct table marked for this phase); 3, the declarations, each
+construct that makes a named thing (`add_body`, `add_spring`, `add_optical_table`); 4, the settings of things already
+made (`set_charge`, `set_force`, `set_friction`); 5, the schedules and the watches (`schedule_force`,
+`schedule_acceleration`, `watch_position`); 6, the stop. Each row of the construct table names its phase (I6). Within
+a phase the calls keep the program's order, except that a call moves after the calls that make the names it refers
+to, and no further (a stable topological order); so a force written above its body is made after the body (D9), and a
+program whose lines already respect the references lowers in its own order. The phases and the stable order make the
+list one function of the program: two programs that differ in the order of their lines across phases lower to one
+list.
+
+I4. A value in the form is exact: it records the binary64 numbers the engine holds, bit for bit.
+
+| Value | Fields |
+|---|---|
+| quantity | `value`, `lower`, `upper`, three binary64 numbers, each written as Python's `repr` writes it (the shortest decimal that rounds to the number, which reads back to the same number: *The Python Language Reference*, `float.__repr__`); `dimension`, the five integer exponents (length, time, mass, temperature, current); `angle`, the integer exponent of S11 |
+| vector | its components, each a quantity |
+| count | an integer |
+| switch | `on` or `off` |
+| word | the word, as the construct table spells it for the Scene (`velocity verlet`) |
+| reference | the kind and the name; the lowering turns it into the Scene's object id when it makes the call |
+| text | a string |
+| record | the dataset's key and the measurement's label, beside the quantity it enters as (D13) |
+
+A quantity read from the form is `Quantity.from_ends(value, lower, upper, dimension)`, the same three numbers, so a
+program, its form and its record reproduce the run bit for bit (language.md 6.3).
+
+I5. The form prints as JSON, one object, keys in the order of I1, with the floats as `repr` strings; `tools/world.py
+lower FILE` prints it (part 2b). The JSON is the record's first part; the run adds its readings (W5).
+
+```
+{"method": "add_body", "phase": 3, "span": "drop.scene:6:1-9",
+ "args": {"name": {"value": {"text": "Ball"}},
+          "x": {"value": {"quantity": ["20.0", "20.0", "20.0"], "dimension": [1, 0, 0, 0, 0], "angle": 0},
+                "cause": "20 m", "span": "drop.scene:7:5-8"},
+          "v": {"value": {"quantity": ["0.0", "0.0", "0.0"], "dimension": [1, -1, 0, 0, 0], "angle": 0},
+                "cause": null, "default": 3},
+          "mass": {"value": {"quantity": ["0.5", "0.5", "0.5"], "dimension": [0, 0, 1, 0, 0], "angle": 0},
+                   "cause": "0.5 kg", "span": "drop.scene:8:8-13"}}}
+```
+
+### 6.2 The tables as data
+
+The three tables live in `simulation/language/tables/` as TOML files, read with the standard library's `tomllib`
+(Python 3.11, the project's interpreter). A table is data: a tier's build sprint adds its rows, and the manual's
+sections on constructs, units and functions are generated from the rows (F20). A row's `since` is the language
+version that added it; a version adds rows and removes none (L12).
+
+I6. `constructs.toml`, the construct table of section 2.8. A row's fields:
+
+| Field | Meaning |
+|---|---|
+| `word` | the construct's word |
+| `forms` | its signatures, in the notation of section 2.8; the checker tries them in order, and the first that derives the phrase is the construct's form (each form begins with a word or a hole the others lack, so at most one derives a phrase) |
+| `slots` | each hole by name: its type (a type of S10 written as text: `vector N`, `quantity rad/s`, `count`, `switch`, `word: elastic stick contact none`, `ref body`, `text`), whether it is required, and its default with the default's assumption |
+| `block` | the words of its properties, each a row of its own with `owner` naming this row |
+| `phase` | 1 to 6, as in I3 |
+| `once` | whether the construct may be stated once (S53) |
+| `tier`, `assumption` | the tier it needs and the assumption that introduces it; a slot may carry its own (`collisions contact` needs 7) |
+| `calls` | the lowering's templates (W1): each a Scene method, its arguments as slot names or constants, and the condition under which it is made |
+| `since` | the language version |
+
+One row:
+
+```toml
+[[construct]]
+word = "force"
+forms = ["force <name> on <body> = <value> [ from <start> [ to <end> ] ]"]
+slots.name = { type = "name force per body", required = true }
+slots.body = { type = "ref body", required = true }
+slots.value = { type = "vector N", required = true }
+slots.start = { type = "quantity s" }
+slots.end = { type = "quantity s" }
+phase = 4
+once = false
+tier = "2"
+assumption = "A2.12"
+since = 1
+calls = [
+  { method = "set_force", args = { object_id = "body", name = "name", force = "value" }, unless = "start" },
+  { method = "schedule_force", args = { object_id = "body", time = "start", name = "name", force = "value" }, when = "start" },
+  { method = "schedule_force", args = { object_id = "body", time = "end", name = "name", force = "none" }, when = "end" },
+]
+```
+
+The force's start keeps its range: a `from 0 s +- 1 ms` start is a slot with a value and lowers to `schedule_force`
+with that range, which the Scene takes or refuses at its line (E801); the lowering on `main` tested `start.value ==
+0.0` and dropped the range (probe C23, F6). A force written with no `from` acts from the start, by `set_force`.
+
+I7. `units.toml`, the unit table of L12. A row's fields: `name`; `dimension`, the five exponents; `angle`, the angle
+exponent; `scale`, an exact rational written `"p"` or `"p/q"` in integers, where `kind` is `exact`; `kind`, one of
+`exact`, `enclosure` (an irrational factor, with `by`, the engine function that encloses it) and `measured` (with
+`dataset` and `label`, entering as its 3σ range, D13); `source`; `since`.
+
+```toml
+[[unit]]
+name = "mph"
+dimension = { length = 1, time = -1 }
+angle = 0
+scale = "1397/3125"       # 0.44704 = 1609.344 m / 3600 s, exact
+kind = "exact"
+source = "the international mile of 1959, 1609.344 m, over the hour of 3600 s"
+since = 1
+```
+
+I8. `functions.toml`, the function table of S17. A row's fields: `name`; `args`, each with its name (for a named
+argument, G13) and its type; `result`, its type, written with the arguments' dimensions as variables where it depends
+on them (`polar`'s result is `vector 2 of r`); `by`, the dotted path of the engine function that computes it, which
+the checker calls on the arguments' values (S19); `tier`, `assumption`, `since`.
+
+```toml
+[[function]]
+name = "polar"
+args = [ { name = "r", type = "quantity any" }, { name = "theta", type = "quantity angle" } ]
+result = "vector 2 of r"
+by = "mathematics.angles.polar"
+tier = "1"
+assumption = "A1.14"
+since = 1
+```
