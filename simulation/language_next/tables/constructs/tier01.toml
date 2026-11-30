@@ -1,0 +1,29 @@
+# The construct rows of Tier 1 (sprint K2 of docs/project/plans/language_spec.md, sections 12.3 and 12.5; I6, D28): the
+# metric. A row lives in the file of the earliest tier it needs (D28); the row's tier is 1 (A1.3, the euclidean metric
+# every scene holds), and its later words carry their own tier in slots.metric.words (K1 ruling; S30).
+#
+# Open points (K2; the sprint's report):
+#  - the preset's call: set_metric is made by tier5.py only (manhattan, taxicab orbits; A5.14), so the earliest preset
+#    call is tier 5, against the spec's table (tier 1, A1.3). The row stays in tier01.toml, since euclidean, its
+#    default, needs tier 1; manhattan and chebyshev carry tier 5 and A5.14 in their words.
+#  - set_metric is a bend of A1.3 (A0.43, phase 1 of I3). It is made for manhattan and for chebyshev only, through
+#    two templates with `if`: the euclidean default is the scene's own metric and needs no bend. The W1 conditions
+#    cannot say "not euclidean" in one template, so the default makes no call (B23 to confirm).
+#  - the corpus holds no metric line at Tiers 0 and 1; the two Tier 5 programs that use it (tests/language/corpus/tier5)
+#    are refused by this row's words until a row of their tier is built.
+
+[[construct]]
+word = "metric"
+forms = ["metric <metric>"]
+slots.metric = { type = "word: euclidean | manhattan | chebyshev", required = false, default = "euclidean", assumption = "A1.3", words = { euclidean = { tier = "1", assumption = "A1.3" }, manhattan = { tier = "5", assumption = "A5.14" }, chebyshev = { tier = "5", assumption = "A5.14" } } }
+phase = 1
+once = true
+tier = "1"
+assumption = "A1.3"
+since = 1
+calls = [
+  { method = "set_metric", args = { name = "metric" }, if = { metric = "manhattan" } },
+  { method = "set_metric", args = { name = "metric" }, if = { metric = "chebyshev" } },
+]
+say = "the scene measures distance by the {metric} metric"
+example = "metric manhattan"
