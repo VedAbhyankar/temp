@@ -127,7 +127,7 @@ scene "A fall"
 ```
 
 ```
-fall.scene:1:1-6: error E101: the program does not state its version.
+fall.scene:1:1-5: error E101: the program does not state its version.
   help: write "language 1" as its first line.
 ```
 
@@ -1133,7 +1133,7 @@ body Rim
 ```
 
 ```
-rim.scene:4:6-16: error E403: the components of this vector differ in type: omega * r is m rad/s, an angular speed
+rim.scene:4:5-22: error E403: the components of this vector differ in type: omega * r is m rad/s, an angular speed
   times a length, and 0 m/s is m/s.
   help: divide by the radian to read the angle as a number: omega * r / 1 rad.
 ```
@@ -1240,7 +1240,7 @@ body Moon
 ```
 
 ```
-moon.scene:4:8-58: error E713: the measurement "the Moon's mass, Book III" was printed with no uncertainty, and a
+moon.scene:4:8-59: error E713: the measurement "the Moon's mass, Book III" was printed with no uncertainty, and a
   value that enters a scene needs its range (A0.40).
   help: use a measurement with its σ, or write the value with a range the program states: 7.3e22 kg +- 0.1e22 kg.
 ```
@@ -1423,7 +1423,7 @@ find angle where range = 35 m within 1 s
 ```
 
 ```
-find.scene:5:39-41: error E416: the tolerance 1 s is a time, and the goal range = 35 m is a length.
+find.scene:5:38-40: error E416: the tolerance 1 s is a time, and the goal range = 35 m is a length.
   help: give the tolerance in the goal's dimension: within 1 cm.
 ```
 
@@ -1630,7 +1630,7 @@ sweep angle over 10 deg to 80 deg by 15 deg
 ```
 
 ```
-sweep.scene:4:18-44: error E734: 10 deg to 80 deg by 15 deg does not end on 80 deg: (80 - 10) / 15 is 4.666...
+sweep.scene:4:18-43: error E734: 10 deg to 80 deg by 15 deg does not end on 80 deg: (80 - 10) / 15 is 4.666...
   help: choose a step that divides the span, such as 10 deg or 14 deg, or write the members as a list.
 ```
 
@@ -1720,7 +1720,211 @@ force push on Cart = (100, 0) N from 1 s to 3 s
 ```
 
 ```
-push.scene:4:38-48: error E608: Cart's force push is set twice from 1 s to 2 s: at line 3 from 0 s to 2 s, and here
+push.scene:4:33-47: error E608: Cart's force push is set twice from 1 s to 2 s: at line 3 from 0 s to 2 s, and here
   from 1 s.
   help: give the second force another name to add the two, or start it at 2 s to change the first.
 ```
+
+## 4. The error model
+
+### 4.1 An error
+
+E1. An error is a record with six fields: its code; its primary span, the file, the line and the first and last
+columns of the text at fault (columns counted in characters from 1, both ends included); its message, one sentence
+that says what is wrong and names what was found and what was wanted; its help, one sentence that gives the fix;
+its secondary spans, each a span with a short label (the first declaration of a name declared twice, the other vector
+of a mismatch); and its phase (lexical, syntax, names, types, tiers, counts, lowering, compiler). It prints in the
+shape of Elm's and Rust's errors (review 11, item 5), the source lines shown under the first line where a secondary
+span exists:
+
+```
+FILE:LINE:FIRST-LAST: error CODE: message
+  LINE | the source line
+       |   ------ label
+  help: the fix
+```
+
+On `main` an error carried a line and a column with no end, no code and a fix chosen by the phase that caught it
+(review 6, items 1 to 6).
+
+E2. A code is the letter E and three digits; the first digit names the phase. A code keeps its meaning across
+versions: a later version adds codes and retires none. `python tools/world.py explain CODE` prints the code's page,
+generated from the table of section 4.4, with the rule it enforces and its two examples (part 2).
+
+### 4.2 Errors reported together
+
+E3. The checker reports every error it finds, in the order of their primary spans, up to 50 a program; beyond 50 it
+reports the count of the rest (D17). Each phase runs on what the phase before it produced:
+
+1. The lexer reads every line. A character outside the language, a tab, a bad escape or a number against a letter is
+   reported, and the lexer takes the next character; the line's other tokens stand.
+2. The parser reads every statement. A syntax error is reported and the parser recovers (E4); the statement is left
+   out of the tree.
+3. The checker's passes (S1) run on the tree of the statements that parsed, each pass on every statement.
+4. The lowering runs on a program with no error, and the run on a program the lowering built.
+
+A program with an error in phases 1 to 3 is reported whole; phases 4 and 5 report their first refusal, since each
+Scene call changes the Scene the next call meets.
+
+E4. The parser recovers by panic mode (Aho, Lam, Sethi and Ullman, section 4.1.4), synchronised at two tokens. At a
+syntax error inside a statement it skips to the NEWLINE that ends the statement's line, then past a block that the
+line opens (an INDENT and every token to its matching DEDENT), and reads the next statement. At a syntax error inside
+a block it skips to the NEWLINE of the property's line and reads the block's next property; a DEDENT ends the block.
+Since a statement is one line (D18), no error reaches past its line, except the block a broken line opens.
+
+E5. A fault is reported once. A statement left out by a syntax error still declares its name where the parser read
+the name before the fault (`body Ball` with a broken property declares Ball), so the uses of the name raise no E305. An
+expression that is refused takes the type Error (S10), and every operation on Error gives Error with no report, as a
+compiler's error type does (rustc's `{type error}`). A construct whose phrase matches no signature (E220) is checked no
+further.
+
+```
+...
+body B
+  mass 2 s
+  x 3 kg
+```
+
+reports both faults where `main` reported the first (probe C2):
+
+```
+c2.scene:4:8-10: error E401: a mass is in kg, and 2 s is a time.
+  help: write the mass in kilograms, such as 2 kg.
+c2.scene:5:5-8: error E401: an x is in m, and 3 kg is a mass.
+  help: write the place in metres, such as 3 m.
+```
+
+### 4.3 Refusals at the lowering and faults of the compiler
+
+E6. A Scene call the lowering makes may be refused by the Scene's own validation where the checker cannot decide
+(a stability bound on a step that depends on a grid, a Courant number). The refusal is the person's error E801: its
+message is the Scene's, its help names the assumption behind it (`readings.assumptions_behind`, A0.39), and its span
+is the value that filled the parameter at fault, since each argument of a call carries the span of the item that made
+it (part 2). On `main` such a refusal pointed at column 1 of its statement (probes C11, C12, C15).
+
+E7. An exception of the compiler's own, or of the engine outside its refusals (a `KeyError`, a `TypeError`, an
+`OverflowError`), is a fault of the compiler, E901, reported as the compiler's with the exception's name and the
+statement it was lowering: "the compiler failed on this line; report it". On `main` the compiler turned every
+`TypeError` and `ValueError` into the person's error (review 5.2, F8). The checker's rules leave the engine no input
+it refuses for a reason the checker can see; each E901 found is a missing rule.
+
+### 4.4 The codes of version 1
+
+| Code | Phase | Rule | Message (the template) | Help |
+|---|---|---|---|---|
+| E101 | lexical | L1 | the program does not state its version | write "language 1" as its first line |
+| E102 | lexical | L2 | the character C is not part of the language outside a string or a comment | the ASCII spelling (µ as u) |
+| E103 | lexical | L4 | a tab is not whitespace in this language | indent with spaces |
+| E104 | lexical | L5 | this line's indent matches no open block | the indents of the open blocks |
+| E105 | lexical | L10 | X is no escape of a string | write \" or \\, or the character itself |
+| E106 | lexical | L11 | "20m" joins a number to a letter | put a space between the number and its unit |
+| E107 | lexical | L14 | V is beyond binary64's range (A0.2) | a value within the range |
+| E108 | lexical | L10 | the string has no closing quotation mark on its line | close it on the line |
+| E109 | lexical | L1 | this compiler reads version 1, and the program states version N | the versions it reads |
+| E200 | syntax | section 2 | in RULE, expected one of {...}, found T | the form of RULE |
+| E201 | syntax | G2 | a scene file opens with its header | move the scene line to line 2 |
+| E202 | syntax | G3 | a part holds no S | remove S from the part |
+| E203 | syntax | G5 | a watch's label is followed by a colon | watch LABEL: READING ... |
+| E204 | syntax | G7 | evidence sets a prediction against a dataset record | dataset KEY "label", or compare |
+| E210 | syntax | L6 | the bracket opened here is not closed on its line | close it; a statement is one line |
+| E214 | syntax | G16, D4 | the unit reads two ways | kg/(m s), or kg s/m |
+| E215 | syntax | G10, D5 | a number after a quantity begins its reciprocal unit | separate the values with a word, or write 1 1/s |
+| E216 | syntax | G10 | two values stand in a row | join them with the signature's word or a comma |
+| E217 | syntax | G11 | an exponent is an integer literal | write the power as one integer |
+| E218 | syntax | G16 | a unit stands after a number or a vector | 1 s, or (a, b) s |
+| E220 | syntax | section 2.8 | the phrase matches no form of WORD | WORD's forms, from the construct table |
+| E221 | syntax | section 2.8 | WORD is no construct of the language | the nearest construct word |
+| E222 | syntax | section 2.8 | a WORD has no property P | WORD's properties |
+| E301 | names | S4 | NAME is declared twice | another name for the second |
+| E302 | names | S2 | NAME is a keyword and cannot name a K | another name, or quote it |
+| E303 | names | S2 | NAME is the symbol of a unit and cannot name a K | another name, or quote it |
+| E304 | names | S2 | NAME is a function and cannot name a K | another name |
+| E305 | names | S3 | NAME is no name this program declares | the nearest declared name |
+| E306 | names | S5 | SLOT takes a K, and NAME is a K' | a name of kind K |
+| E307 | names | S6 | a K has no member M | the members of K |
+| E308 | names | S6, S20 | AXIS is no axis of this scene of N axes (A1.14) | an axis the scene has |
+| E309 | names | S7 | a reading is known after the run | ask for it |
+| E310 | names | S8 | the lets L1 ... Ln are defined through each other | give one a value that uses none of them |
+| E401 | types | S18, S20 | a SLOT is in U, and V is in U' | write V in U |
+| E402 | types | L15 | the radius is in U', and the value in U | the radius in the value's dimension |
+| E403 | types | S11, S13 | the components of this vector differ in type | one type for every component; / 1 rad where an angle is read as a number |
+| E404 | types | S13 | this product of vectors has no single meaning | dot, cross or norm |
+| E405 | types | S17 | F takes T, and the argument is T' | the argument F takes |
+| E406 | types | S19 | the engine's arithmetic refuses this expression: its message | a range that excludes the fault |
+| E407 | types | S21 | a moment is a time or an event | a time, or a watch's label |
+| E408 | types | S21 | at each stands at the top of an ask | ask READING at each EVENT |
+| E409 | types | S11, S26, S40 | the two sides differ in dimension: U and U' | one dimension for both |
+| E410 | types | S13 | the vectors have N and N' components | vectors of the scene's axes |
+| E412 | types | S14 | SLOT is a count, and V is not a whole number | a whole number |
+| E413 | types | S15, S29 | SLOT takes one of WORDS; found W | a word of the list |
+| E414 | types | S24 | NAME is no switch | the switches |
+| E415 | types | S25 | the prediction is in U, and the record in U' | a prediction of the record's dimension |
+| E416 | types | S27 | the tolerance is in U', and the goal in U, or is not above zero | a tolerance of the goal's dimension |
+| E417 | types | S28 | B is no basis of a model error | first omitted term, sourced estimate, fit residual |
+| E418 | types | S15 | SLOT is on or off | on, or off |
+| E419 | types | S34 | the program's vectors have different counts of components | one count, the scene's axes |
+| E420 | types | S34 | the program states N axes, and its vectors have N' | the axes the vectors have |
+| E422 | types | S34 | the view V does not show a scene of N axes | the views for N axes |
+| E423 | types | S32 | a body with P cannot also have P' (the assumption) | leave one out |
+| E501 | tiers | S30 | T is no tier of the ladder | the nearest labels |
+| E502 | tiers | S30 | this scene stands on Tier T, and C needs Tier T' (A) | tier T', or leave C out |
+| E503 | tiers | S33 | A is no assumption a scene may bend | the bendable ids, `world.py bends` |
+| E504 | tiers | S33, D22 | the bend of A takes F; found F' | A's bend form |
+| E601 | counts | S50 | the program has a second header | remove it |
+| E602 | counts | S51 | the program has a second tier line | keep one |
+| E603 | counts | S52 | the program has a second stop | keep one |
+| E604 | counts | S52, D19 | the program has no stop (A0.33) | stop at a time, or when a watch fires |
+| E605 | counts | S36 | SLOT of C has no value and no default | the value |
+| E606 | counts | S53 | the setting S is stated twice | keep one |
+| E607 | counts | S54 | NAME has two P lines | keep one |
+| E608 | counts | S56 | the force F of B is set twice over one span of time | another name, or spans that do not overlap |
+| E610 | counts | S28 | the model error "L" is stated twice | one line a label |
+| E701 | parts | S45 | the part PATH does not exist | the part's path, relative to this file |
+| E702 | parts | S45, D20 | the part PATH's hash is H', and the include pins H | check the part, then `world.py pin` |
+| E703 | parts | S46 | the parts include one another: P1 ... Pn | break the cycle |
+| E704 | parts | S44 | the part has no param NAME | its params |
+| E711 | data | S16 | KEY is no dataset of simulation/datasets | the nearest keys |
+| E712 | data | S16 | the dataset KEY has no measurement "L" | its labels |
+| E713 | data | S16, D13 | the measurement "L" was printed with no uncertainty (A0.40) | a measurement with its σ, or a stated range |
+| E714 | data | S16 | the measurement "L" is an upper limit | a measurement with its σ |
+| E731 | params | S40, S44 | NAME's value V lies outside its range | a value within the range |
+| E732 | params | S41 | the member V lies outside NAME's range | members within the range |
+| E733 | params | S43, D21 | the sweeps give N members, above 1000 | fewer members |
+| E734 | params | S42 | LOW to HIGH by STEP does not end on HIGH | a step that divides the span |
+| E735 | params | S43 | NAME is swept twice | one sweep a param |
+| E736 | params | S27 | NAME is swept, and find searches a param that is not | find over an unswept param |
+| E801 | lowering | E6 | the Scene refuses this value: its message | the assumption behind the refusal |
+| E901 | compiler | E7 | the compiler failed on this line: the exception | report it; the program may be correct |
+
+## 5. What part 2 must cover
+
+Part 2 builds on the rules above and holds the rest of the specification.
+
+1. The intermediate form (F14): the list of Scene calls as data, each call a name and its arguments, each argument a
+   value with its range and the span of the item that made it (E6); the record of a run (language.md 6.3), its
+   defaults (S35), its bends, its seed, its tier needed and stated; the file of the construct table (section 2.8)
+   with each slot's type and default, and of the unit table (L12) and the function table (S17).
+2. The lowering of every construct of section 2.8, the language's statements (watch, stop, ask, evidence, compare,
+   find, model error, bend first, A0.43), the order of the calls where time orders them, the expansion of `sweep` and
+   `include`, the actions written with `from <time>` (run to the time, then the call), a force's ranged start (S56),
+   and the dynamic semantics of `ask` (samples, `at each`, extremes), `evidence`, `compare`, the variants and `find`.
+3. The canonical printer (F17): a printer of the tree, with print(parse(t)) = t and parse(print(t)) = t; comments kept
+   (L3); one layout (the header, the tier, the settings, the bodies, the schedules, the watches, the stop, the
+   questions); `deg` for `degrees` (D16), `1/(m s)` (D4); causes printed, derived values left to the run; a number
+   printed as the shortest decimal that reads back to the same range ends, both ends (the coordinator's note of
+   2026-11-30: the builder's fix of the print-and-read widening, F4, left some numbers printing as long decimals); the
+   fixed points of `scene_program` and `program_of` (F1, F4, probes P2, P3); the writer moved out of the package
+   (decision 10).
+4. The tooling (F20): the formatter (`world.py fmt`), `world.py explain CODE` (E2), `world.py bends`, `world.py pin`
+   (D20), an editor grammar generated from the grammar and the tables, a command that runs one reading of a program,
+   and the manual generated from the construct table.
+5. The testing (F21): tests of the lexer and the parser by themselves; a golden file of every error code of
+   section 4.4 with its two examples from this part; programs generated from the grammar (QuickCheck and
+   grammar-based fuzzing, review 11, item 6) printed, parsed and compared; the bit-for-bit round trip of the cutover's
+   gate (language.md 13); a test that the parser accepts what level 1 derives and the checker what level 2 derives.
+6. The migration: version lines on every program of `worlds/` and the examples; the changes of section 0.3 for
+   `stop01/language`'s programs (`rate 1 1/s`, `1/(m s)`); `bend A7.6 0 to 2`; `find ... where`; `angle(A.v, B.v)`.
+7. The build plan: sprints of 5 to 10 minutes, each with one checkable result, in the order the cutover needs them
+   (Tiers 0 and 1 first, language.md 13): the lexer, the parser, the checker's passes one by one, the error records,
+   the intermediate form, the lowering, the printer, the tools; the measure, the count of presets whose source is a
+   program, by tier, in `docs/lab/language_coverage.md`.
