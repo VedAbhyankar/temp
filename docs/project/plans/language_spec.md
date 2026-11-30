@@ -3289,4 +3289,4 @@ amended where the ruling changes it.
   text, holding its three binary64 numbers, its text formed by K3 and its unit by K4; sprint B22b adds the node and
   prints it. A block's node holds the comments at its end (`end_comments`), added by B11 with the parser and printed
   by B22b. `angle` is a function (`mathematics.vector.angle`), so `param angle` is E304; the examples name the param
-  `elevation`. A body is phase 3 (I3), never 1.
+  `elevation`. A body is phase 3 (I3).
