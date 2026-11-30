@@ -2803,7 +2803,9 @@ and compares the preset and its program in two ways.
    `tools/scene_recorder.py` at the switch, M8) and gives its calls; the program's intermediate form gives its calls.
    They are equal when the methods stand in one order and each argument is equal bit for bit: a quantity's value,
    lower and upper ends by `float.hex`, and its dimension; a vector component by component; a reference by the index
-   of the call that declared its object; a count, a word, a switch and a text by equality.
+   of the call that declared its object; a count, a word, a switch and a text by equality. Before the comparison each
+   list drops the calls that set a setting to the Scene's default for it (S36), such as `set_axes(1)`, since such a
+   call leaves a fresh Scene's state as it was (M5).
 2. The readings. The preset and the program are each built on a fresh Scene; each gives the snapshot of
    `tools/compare_runs.py` after its 20 steps (floats by `float.hex`), and, for a scene with a stop, the record of its
    run to the stop (W5): each watch's events with their windows, every body's final state, the Laws table's verdicts
@@ -2872,3 +2874,200 @@ Q9. `tests/test_language_conformance.py` holds the specification and the code to
 6. `simulation/language/MANUAL.md` and the files of `tools/editors/scene/` equal their generator's output; every
    keyword, unit, function and construct word of the tables appears in the editor's grammar; each pattern compiles
    with Python's `re`, and on the spec's accepted programs it gives each token the class the lexer gives it.
+
+## 11. The migration and the cutover
+
+### 11.1 The programs
+
+M1. The migration takes every program written in the present dialect to language 1. They are:
+
+1. the 12 programs of `worlds/examples/` on `main`;
+2. the programs written by hand at Stop 1, on `stop01/integration` at `45f44c07`: 17 in `worlds/tier0/` and 14 in
+   `worlds/tier1/`;
+3. the presets' programs, written by the present writer, `program_of` (M2). The coverage run of record on
+   `stop01/language` (`docs/lab/language_coverage.md`, 2026-11-30) counted 567 presets: the writer writes 547 (216
+   whole, 270 partly, 59 outside the Scene, 2 that the present compiler refuses) and fails on 20.
+
+A preset with a program written by hand keeps that program, which holds the author's causes; the writer's text holds
+the values the Scene derives (review 7.3). The counts at the migration are the migration's record's (M5), since the
+presets grow with each stop.
+
+### 11.2 The steps
+
+M2. The presets' programs become files. `world.py write --all`, the present writer on the present compiler, writes
+each preset's program to `worlds/tierT/KEY.scene`, T the preset's tier as the folders of Stop 1 name it (`tier0`,
+`tier11a`), and skips a key whose file exists. A preset the writer fails on is listed with its exception and gets no
+file.
+
+M3. `tools/migrate_language.py` rewrites each program. It reads the program with the present lexer, whose tokens carry
+their lines and columns, and rewrites the text at those columns; the text between the tokens, comments and blank lines
+included, stays as written. The rules, each applied where its form occurs:
+
+| Id | The present dialect | Language 1 | Rule |
+|---|---|---|---|
+| M3.1 | no version line | `language 1` as the first line | D1, L1 |
+| M3.2 | a slash followed by a product, read on `main` as a quotient by the first unit alone: `kg/m s` is kg s/m, `J/kg/K` is J/(kg K) | the unit the present compiler reads, with one slash: `kg s/m`, `J/(kg K)` | D4, G16 |
+| M3.3 | a reciprocal of a product, `1/m s`, read on `stop01/language` as 1/(m s) | `1/(m s)` | D4 |
+| M3.4 | `1/UNIT` with no number before it, the value one in a reciprocal unit: `rate 1/s` | `rate 1 1/s` | D5 |
+| M3.5 | the function `degrees(N)` of a number N | `N deg`; a call on any other argument is listed for a rewrite by hand | D16 |
+| M3.6 | a body named by a word version 1 reserves (a keyword, a unit or a function): `body A` | `body "A"`, and every reference to it quoted: `"A".x`, `on "A"` | D32, S2 |
+| M3.7 | a let, a param or a watch's label named by a reserved word: `let g = surface_pull(earth)` | the name with the digit 0 appended, every use renamed: `let g0`; where `g0` is taken, `g1`, and on | D32 |
+| M3.8 | a bend's range written as a pair: `bend A7.6 (0, 2)` | `bend A7.6 0 to 2` | D22 |
+| M3.9 | `ask angle between A.v and B.v` | `ask angle(A.v, B.v)` | D25 |
+| M3.10 | `find P so that E = T within TOL` | `find P where E = T within TOL` | D23 |
+| M3.11 | `ask E at M` where E holds more than one reading; the present parser samples the whole expression at M | listed for a rewrite by hand, each reading with its own `at` | D24 |
+| M3.12 | `compare X with dataset NAME` | listed for a rewrite by hand as `evidence "THEORY": X against dataset KEY "label"`, since the theory's name is the author's | D12 |
+| M3.13 | the units `t`, `d` and `u`, where a program writes them | `tonne`, `day` and `Da` | D15 |
+| M3.14 | a program with no stop | no stop written; the program is listed (D31) | D19 |
+| M3.15 | a `# not yet:` line of the writer | kept as it stands, a comment | L3 |
+
+The corpus of Stop 1 holds a case of M3.6 and one of M3.7: `TWO_NORMS_AT_ONCE` names a body `A`, the ampere's symbol
+in version 1, and `LONG_SHOT` names a let `g`, the gram's.
+
+M4. Each rewritten program is formatted by `world.py fmt` (T3): the canonical order of K5, the layout of K6, and `deg`
+for `degrees` (D16). The program `CLOCK_THAT_ROUNDS` of Stop 1,
+
+```
+scene "A clock that rounds"
+axes 1
+tier 0
+bend A0.44 nearest
+step 360.0 s
+clock register 0.1 s places 23
+
+body Scud
+  x 0.0 m
+  v 3750 mph
+  a 0.0 m/s^2
+
+body "Range gate"
+  x 0.0 m
+  v 1676.400399684906 m/s +- 1.3642420526593924e-12 m/s
+  a 0.0 m/s^2
+
+stop at 360000.0 s
+```
+
+becomes, by M3.1 and the formatter,
+
+```
+language 1
+scene "A clock that rounds"
+
+tier 0
+
+bend A0.44 nearest
+
+axes 1
+step 360.0 s
+clock register 0.1 s places 23
+
+body Scud
+  x 0.0 m
+  v 3750 mph
+  a 0.0 m/s^2
+
+body "Range gate"
+  x 0.0 m
+  v 1676.400399684906 m/s +- 1.3642420526593924e-12 m/s
+  a 0.0 m/s^2
+
+stop at 360000.0 s
+```
+
+Every number keeps the text its author or the writer wrote (K3), so `360.0 s` stays `360.0 s` and the range gate's
+velocity keeps its seventeen digits; a value the writer derived becomes a cause in its tier's cutover, where the
+construct table holds the construct that states it (M13).
+
+M5. The migration's check is the round trip of each program, in three parts:
+
+1. The new compiler checks the program in language 1.
+2. The calls of its intermediate form equal, bit for bit, the calls the present compiler makes for the program's
+   present text, recorded on the present compiler's Scene by the writer's recording proxy and compared as Q6 compares
+   them, the calls that set a setting to its default dropped: the writer writes `axes 1` for a preset that makes no
+   `set_axes` call.
+3. `fmt --check` finds the program canonical.
+
+Each program receives one state in the record:
+
+| State | Meaning |
+|---|---|
+| migrated | the three parts hold |
+| no stop | the three parts hold, with E604 alone in part 1 (D31) |
+| partly | the program holds `# not yet:` lines; the three parts hold for the rest of its calls |
+| waiting | the new compiler refuses a word whose row is still to be built (E221, E222 or E224 on a construct of a later build sprint, which the record names) |
+| by hand | a rule of M3 listed a line for a person (M3.5, M3.11, M3.12) |
+| refused | the new compiler reports an error the rewrite did not foresee: a finding for this specification or for a rule of M3 |
+| not written | the writer failed on the preset (M2) |
+
+The record is `logs/language_migration_<stamp>/migration.tsv` (each program's path, key, tier, state, the rules
+applied with their lines, the renames, the first error) and `summary.md`, the counts by state and by tier. A program
+in the state waiting is checked again by the build sprint that builds its word, which runs `tools/migrate_language.py
+--check --tier T`.
+
+M6. The include lock. The migration makes the folder `worlds/parts/` with a README of three lines, and
+`worlds/scene.lock` by `world.py pin`, which holds its comment line alone: no program of the present dialect includes
+a part. A part enters when a sprint takes a piece several programs repeat (a planet's record, an apparatus) into a
+part, a change with its own parity run (Q6).
+
+M7. The 12 examples migrate in place, in `worlds/examples/`, and remain the manual's examples. Eleven of them name a
+preset; each is checked against its preset by Q6 as any program is. `ELECTROSTATICS_OFF` names no preset (review 7.5)
+and is checked by the corpus alone.
+
+### 11.3 The switch
+
+M8. The new compiler replaces the present one in one commit, the switch, made when the corpus (Q7) passes on the
+migrated programs and the parity run (Q6) gives equal for every migrated program of Tiers 0 and 1. The commit holds:
+
+1. the migrated programs written into `worlds/` (M2 to M4), with `worlds/parts/` and `worlds/scene.lock` (M6);
+2. the present compiler's files deleted from `simulation/language/`, and `simulation/language_next/` moved into their
+   place with its imports renamed (D30);
+3. the writer's recording proxy moved to `tools/scene_recorder.py`, where Q6 and M5 read it; `program_of` and the
+   `write` command retired (K1);
+4. `scene_program`, the sandbox's Save as program..., kept as a builder of a tree from the Scene's start state whose
+   values carry no cause, printed by the new printer (K3); the sandbox's tree of edits with their causes (K9) is a
+   later sprint of the sandbox's own;
+5. `tools/world.py`, `tools/language_coverage.py` and `viz/programs.py` reading the new package, and
+   `tests/test_language.py`'s scenarios kept where they hold, as cases of Q6.
+
+The commit's gate is the suite, the corpus (Q7), `tests/test_architecture.py`, the style scan, and the sandbox opening
+a migrated program (`world.py open worlds/tier0/BALL_DROP.scene --screenshot`).
+
+### 11.4 The cutover, tier by tier
+
+M10. The cutover of language.md section 13 runs tier by tier in the ladder's order, Tiers 0 and 1 first, each at its
+stop's step 6. A tier's cutover starts when the switch (M8) and the build sprints of the tier's construct rows (section
+12) have landed. On `stop01/language`'s coverage, every preset of Tiers 0 and 1 was written whole: 29 and 40.
+
+M11. A preset of the tier is ready when its program is in the state migrated (M5); each field of its `Preset` is an
+annotation of the program (section 2.7: `description`, `focus` as `follow`, `view`, `shows`, `strobe`, `stacked`,
+`compare` as `steps`, `saved`); and each of its evidence rows is an `evidence` line of the program (W9), or its evidence
+function is listed to stay (M14).
+
+M12. The gate, for each ready preset: `tools/language_parity.py --tier T` gives equal (Q6: the calls and the readings,
+bit for bit, the evidence rows among them). The tier's record, `docs/lab/language_cutover.md`, lists each preset with
+its verdict.
+
+M13. The tier's cutover sprint writes into each program what the migration left: the stop of a program listed with no
+stop, taken from the moment its explainer reads its last figure, with a stop of the same time made on the Python side
+for the gate's run; and the causes of values the writer derived, where the construct table now holds the construct
+that states them (an electron's kinetic energy of 0.5 MeV for its speed, `ELECTRONS_AT_THE_ULTIMATE_SPEED`; review
+7.3), each change gated by M12.
+
+M14. The loader. `simulation/presets` builds each ready preset of the tier from its program, `Preset.from_program`
+over `worlds/tierT/KEY.scene`: the title and description from the header, the tier, the annotations as the fields of
+M11, the evidence from the evidence lines. The explainer and the saved run are found by the key, as now. An evidence
+function that the program's evidence lines cannot state yet stays a Python function found by the key, listed in the
+tier's record. The preset's build function is deleted in the commit that cuts its tier over. `tests/test_architecture.py`
+gains the rule of language.md 13, item 3: a preset of a tier cut over (the list `CUT_OVER` in
+`simulation/presets/__init__.py`) with a Python build function fails.
+
+M15. The call order (D27). Where the gate finds a preset whose readings differ, and its calls differ only in their
+order inside one phase, the preset is listed in the tier's record with its first differing reading, and its order is
+kept as the preset's. Where one order of the rows involved serves every preset of the tiers cut over, the construct
+table takes that order (a change of the table, gated again over those tiers); otherwise the preset keeps its build
+function, and the coordinator decides (item 94).
+
+M16. The measure. `tools/language_coverage.py` counts, by tier, the presets whose source is a program beside those
+whose program is whole, in `docs/lab/language_coverage.md` (language.md 13). After a tier's cutover its first count is
+its presets less those its record lists, each with its reason.
