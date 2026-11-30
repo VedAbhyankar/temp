@@ -3317,3 +3317,8 @@ amended where the ruling changes it.
 - K3: the six forms of a path stand on its `kind` property, a row owned by `path`; on the path row they would collide.
   A template may name a builder and its arguments (`build`, `build_args`) beside a Scene call (W1). The defaults of
   `pole`, `phase` and `rate_change` are S36's, added with their assumptions by B20. A polygon takes phase zero only.
+- B12: C2's two faults are type faults (E401), found by the checker; the parser's recovery is tested on C2 with a
+  syntax fault put on each line, each reported once and in order. A statement left out by an error declares its name
+  in the parse's `declared` list, which the names (B16) read, so a later use gives no second error. The declaring
+  statements are `let`, `param`, `sweep`, `find` and each top-level construct (S4). An unexpected indent skips its
+  block; an error is reported once for its primary span.
