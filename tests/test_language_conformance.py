@@ -60,7 +60,7 @@ def test_grammar_file_equals_the_ebnf_of_section_2():
 
 def test_uncertainty_is_k3s_ends_form():
     text = GRAMMAR.read_text(encoding="utf-8")
-    assert 'uncertainty   = "+-" NUMBER [ unit ] | "(" ( "quoted" | NUMBER "to" NUMBER ) ")" ;' in text
+    assert 'uncertainty   = "+-" NUMBER [ unit ] | "(" ( "quoted" | "exactly" | NUMBER "to" NUMBER ) ")" ;' in text
 
 
 def test_every_nonterminal_used_is_defined():
@@ -94,7 +94,7 @@ def test_tokens_are_the_tokens_of_section_2_1():
 def test_double_quoted_words_are_keywords_and_single_quoted_names_are_the_listed_ones():
     source = GRAMMAR.read_text(encoding="utf-8")
     keywords = _keywords()
-    assert len(keywords) == 40  # L9
+    assert len(keywords) == 41  # L9
     words = set(re.findall(r'"([a-z]+)"', source))
     assert words <= keywords, f"quoted words that are no keyword of L9: {sorted(words - keywords)}"
     assert set(re.findall(r"'([^']*)'", source)) <= SINGLE_QUOTED_NAMES

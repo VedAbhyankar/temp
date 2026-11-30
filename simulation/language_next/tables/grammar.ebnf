@@ -57,9 +57,10 @@ primary       = NUMBER [ unit ] [ uncertainty ]                  (* a number, or
 arguments     = "(" [ argument { "," argument } ] ")" ;
 argument      = NAME ( "=" expr | expr_after_name ) | expr_not_name ;
 record        = "dataset" NAME STRING ;
-uncertainty   = "+-" NUMBER [ unit ] | "(" ( "quoted" | NUMBER "to" NUMBER ) ")" ;   (* the ends form, K3 *)
+uncertainty   = "+-" NUMBER [ unit ] | "(" ( "quoted" | "exactly" | NUMBER "to" NUMBER ) ")" ;   (* K3 *)
 
-(* The left-factored forms the parser uses where a NAME has been read (section 2.10). *)
+(* The left-factored forms the parser uses where a NAME has been read (section 2.10); they build the nodes of the
+   productions above and have no node of their own. *)
 expr_after_name = [ arguments ] reading_tail [ sample ] [ "^" exponent ]
                   { ( "*" | "/" ) unary } { ( "+" | "-" ) term } ;
 expr_not_name = expr ;                                          (* an expr whose first token is not a NAME *)
