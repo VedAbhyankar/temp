@@ -742,7 +742,10 @@ kind; `<time>`, `<length>`, `<mass>` and the like are quantities of that dimensi
 scene's axes in X's dimension, or a scalar on a line; `<count>` is a count (D7); `<switch>` is `on` or `off`; `<word:
 a | b>` is one of the words listed; `[ ]` is optional and `{ }` repeats. A construct with a block lists its properties
 after "with": each property is itself a signature. A slot without a stated type takes the type of the Scene parameter
-it fills, as the Scene validates it; the table's file records each.
+it fills, as the Scene validates it; the table's file records each. In the table's file (I6) a hole names its slot
+(`<start>`) and the slot's type stands in `slots` (`slots.start = { type = "quantity s" }`); the signatures in this
+section and in the manual write each hole by its slot's type (`<time>`), as the manual is generated from the rows
+(T10). The matcher binds a hole to the slot it names.
 
 The tier column is the earliest tier among the presets that make the call, read from `simulation/presets/tier*.py` on
 2026-11-30 (155 distinct building calls), and the tier of `FEATURE_TIERS` in `compile.py` where the two differ; the
@@ -3264,3 +3267,6 @@ amended where the ruling changes it.
 - B15c: E711's nearest keys are the three dataset keys of least edit distance (Levenshtein). A record's error message is
   its code's template and then the case's details, as E1 says; the golden cases of E711, E712 and E714 are written by
   B31a.
+- B15a: the tree's uncertainty node holds `exactly` as a field of its own. The ends form may follow a unit of any scale:
+  each end is scaled by the unit's exact rational and rounded outward, the lower end down and the upper up. `(exactly)`
+  follows a coherent unit only (scale 1, as the printer writes it, K4); after another it is E424.
