@@ -9,5 +9,6 @@ The present compiler stays in simulation/language/ until the switch (M8). Each m
 - numbers.py (B7): a range printed as its shortest decimals (K3) and its coherent unit (K4);
 - form.py (B13): the intermediate form of I1 to I5 and its JSON;
 - units.py (B14): the unit table's rows as dimensions, angle exponents and scales (L12, L13);
-- types.py (B14): the types of quantities and vectors and the operations of S11 and S13.
+- types.py (B14): the types of quantities and vectors and the operations of S11 and S13;
+- signatures.py (B17): the form reader and the matcher of the construct table (section 2.8, I6), with E220 to E222.
 """

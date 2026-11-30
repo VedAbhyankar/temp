@@ -300,3 +300,158 @@ def _function(row, where):
         _text(row["assumption"], where, what, "assumption", _ASSUMPTION),
         _int(row["since"], where, what, "since", minimum=1),
     )
+
+
+# ---- The construct table (I6, D28): one file a tier under tables/constructs/ --------------------------------------
+
+CONSTRUCTS = TABLES / "constructs"
+_CONSTRUCT_FILE = re.compile(r"tier[0-9]+[a-z]?\.toml")
+_CONSTRUCT_REQUIRED = ("word", "forms", "slots", "phase", "once", "tier", "assumption", "calls", "since")
+_CONSTRUCT_OPTIONAL = ("owner", "block", "built", "say", "example")
+PHASES_OF_I3 = (1, 6)
+
+
+@dataclass(frozen=True)
+class ConstructRow:
+    """One row of the construct table: a top-level construct (owner None) or a property of the row named by owner.
+
+    forms are the signatures of section 2.8, each beginning with the row's word; slots is the table as written, each
+    slot a table with its type; block is the words of the row's properties; built is False where the Scene call is
+    still to be made (E224). where is "file:line" of the row's header."""
+
+    word: str
+    owner: str | None
+    forms: tuple
+    slots: dict
+    block: tuple
+    phase: int
+    once: bool
+    tier: str
+    assumption: str
+    calls: tuple
+    since: int
+    built: bool
+    say: str | None
+    example: str | None
+    where: str
+
+
+@dataclass(frozen=True)
+class ConstructTable:
+    """The construct rows of one version: all of them in file order, the top-level ones by word, and the properties
+    by (owner word, word)."""
+
+    version: int
+    rows: tuple
+    top: dict
+    properties: dict
+
+
+def load_constructs(version=1, directory=CONSTRUCTS):
+    """The construct table of a version, read from the files tierNN.toml of `directory`; TableError on any refused
+    row, or on a property whose owner does not list it in its block (or a block word with no property row)."""
+    if not isinstance(version, int) or isinstance(version, bool) or version < 1:
+        raise TableError(f"a language version is a whole number from 1, not {version!r}")
+    directory = Path(directory)
+    if not directory.is_dir():
+        raise TableError(f"{directory}: no folder of constructs")
+    rows = []
+    for path in sorted(directory.iterdir()):
+        if not _CONSTRUCT_FILE.fullmatch(path.name):
+            continue
+        table = _read(path, ("construct",))
+        for row, where in _rows(table, "construct"):
+            rows.append(_construct(row, where))
+
+    top, properties = {}, {}
+    for row in rows:
+        if row.owner is None:
+            if row.word in top:
+                raise TableError(f"{row.where}: the construct {row.word!r} is already listed at {top[row.word].where}")
+            top[row.word] = row
+        else:
+            key = (row.owner, row.word)
+            if key in properties:
+                raise TableError(f"{row.where}: the property {row.word!r} of {row.owner!r} is already listed at "
+                                 f"{properties[key].where}")
+            properties[key] = row
+
+    for row in rows:
+        owners = [other for other in rows if other.word == (row.owner or row.word) and other is not row]
+        for word in row.block:
+            if (row.word, word) not in properties:
+                raise TableError(f"{row.where}: {row.word!r} lists the property {word!r}, which has no row of its own "
+                                 f"with owner {row.word!r}")
+        if row.owner is not None:
+            if not any(row.word in other.block for other in owners):
+                raise TableError(f"{row.where}: the property {row.word!r} names the owner {row.owner!r}, which does "
+                                 f"not list it in its block")
+    kept = tuple(row for row in rows if row.since <= version)
+    return ConstructTable(
+        version=version,
+        rows=kept,
+        top={row.word: row for row in kept if row.owner is None},
+        properties={(row.owner, row.word): row for row in kept if row.owner is not None},
+    )
+
+
+def _bool(value, where, what, field):
+    if not isinstance(value, bool):
+        raise TableError(f"{where}: {what}: {field!r} must be true or false, not {value!r}")
+    return value
+
+
+def _construct(row, where):
+    what = f"construct {row.get('word')!r}" if "word" in row else "a construct"
+    _fields(row, where, what, _CONSTRUCT_REQUIRED, _CONSTRUCT_REQUIRED + _CONSTRUCT_OPTIONAL)
+    word = _text(row["word"], where, what, "word", _IDENTIFIER)
+    owner = None
+    if "owner" in row:
+        owner = _text(row["owner"], where, what, "owner", _IDENTIFIER)
+
+    forms = row["forms"]
+    if not isinstance(forms, list) or not forms:
+        raise TableError(f"{where}: {what}: 'forms' must be a non-empty list of texts")
+    for form in forms:
+        _text(form, where, what, "forms")
+        begins = form.split()
+        if not begins or begins[0] != word:
+            raise TableError(f"{where}: {what}: the form {form!r} does not begin with the word {word!r}")
+
+    slots = row["slots"]
+    if not isinstance(slots, dict):
+        raise TableError(f"{where}: {what}: 'slots' must be a table of slot tables")
+    for name, slot in slots.items():
+        if not isinstance(slot, dict) or "type" not in slot:
+            raise TableError(f"{where}: {what}: the slot {name!r} must be a table with its 'type'")
+        _text(slot["type"], where, what, f"slots.{name}.type")
+
+    block = row.get("block", [])
+    if not isinstance(block, list):
+        raise TableError(f"{where}: {what}: 'block' must be a list of the property words")
+    for prop in block:
+        _text(prop, where, what, "block", _IDENTIFIER)
+    if len(set(block)) != len(block):
+        raise TableError(f"{where}: {what}: 'block' lists a property twice")
+
+    phase = _int(row["phase"], where, what, "phase", minimum=PHASES_OF_I3[0])
+    if phase > PHASES_OF_I3[1]:
+        raise TableError(f"{where}: {what}: 'phase' is {phase}, and the phases are 1 to {PHASES_OF_I3[1]} (I3)")
+    once = _bool(row["once"], where, what, "once")
+    tier = _text(row["tier"], where, what, "tier", _TIER)
+    assumption = _text(row["assumption"], where, what, "assumption", _ASSUMPTION)
+
+    calls = row["calls"]
+    if not isinstance(calls, list):
+        raise TableError(f"{where}: {what}: 'calls' must be a list of call tables")
+    for call in calls:
+        if not isinstance(call, dict) or "method" not in call:
+            raise TableError(f"{where}: {what}: each call is a table with its 'method'")
+        _text(call["method"], where, what, "calls.method", _IDENTIFIER)
+
+    since = _int(row["since"], where, what, "since", minimum=1)
+    built = _bool(row["built"], where, what, "built") if "built" in row else True
+    say = _text(row["say"], where, what, "say") if "say" in row else None
+    example = _text(row["example"], where, what, "example") if "example" in row else None
+    return ConstructRow(word, owner, tuple(forms), dict(slots), tuple(block), phase, once, tier, assumption,
+                        tuple(calls), since, built, say, example, where)
