@@ -5,8 +5,6 @@ tests/test_tier0_assumptions.py fails if a named code or test is missing or unci
 
 Enforces A0.1, A0.4, A0.5. Proof: tier0.md, "Methods and proofs", `tier0.py`, the module."""
 
-from collections import namedtuple
-
 
 # The six kinds of assumption (docs/project/plans/assumptions.md, section 2).
 IDEALISATION = "idealisation"  # a model simpler than the world, with a limit
@@ -22,7 +20,22 @@ LIFT_HELD = "held"  # held in every mode
 LIFT_LIFTABLE = "liftable"  # liftable in creative mode (creative_mode.md)
 LIFTS = (LIFT_HELD, LIFT_LIFTABLE)
 
-NoBend = namedtuple("NoBend", "reason")  # bend: not bendable, with the reason
+class NoBend:
+    """bend: the assumption is not bendable, with the reason it is not (the plan's section 1)."""
+
+    __slots__ = ("reason",)
+
+    def __init__(self, reason):
+        self.reason = reason
+
+    def __eq__(self, other):
+        return isinstance(other, NoBend) and other.reason == self.reason
+
+    def __hash__(self):
+        return hash(("NoBend", self.reason))
+
+    def __repr__(self):
+        return f"NoBend({self.reason!r})"
 
 
 class Assumption:
