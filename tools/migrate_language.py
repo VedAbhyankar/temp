@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 from simulation.language.lexer import tokenize  # noqa: E402
 from simulation.language.units import UNITS as PRESENT_UNITS  # noqa: E402
 
-RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.5", "M3.1")
+RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.5", "M3.6", "M3.1")
 
 # The names version 1 reserves (L9, L12, S17): a bare name may not be one of them (D3, rule S2).
 VERSION1_KEYWORDS = frozenset("""language scene part tier let param sweep include bend model watch stop ask
@@ -315,12 +315,31 @@ def m3_5(text):
     return replace(text, edits), notes
 
 
+def m3_6(text):
+    """M3.6: a body named by a reserved word is quoted, and every reference to it: body "A", "A".x, on "A"."""
+    tokens = tokens_of(text)
+    bodies = set()
+    for index, token in enumerate(tokens):
+        if (is_name(token, "body") and first_on_line(tokens, index) and is_name(at(tokens, index + 1))
+                and tokens[index + 1].text in RESERVED):
+            bodies.add(tokens[index + 1].text)
+    units = covered_by_units(tokens)
+    edits, notes = [], []
+    for name in sorted(bodies):
+        found = [i for i, t in enumerate(tokens) if is_name(t, name) and i not in units and not is_call(tokens, i)]
+        edits.extend((tokens[i].line, tokens[i].col, end_col(tokens[i]), f'"{name}"') for i in found)
+        notes.append(Note(tokens[found[0]].line if found else 0, "M3.6", "renamed",
+                          f'body "{name}": {len(found)} occurrences quoted'))
+    return replace(text, edits), notes
+
+
 RULES = {
     "M3.1": m3_1,
     "M3.2": m3_2,
     "M3.3": m3_3,
     "M3.4": m3_4,
     "M3.5": m3_5,
+    "M3.6": m3_6,
 }
 
 

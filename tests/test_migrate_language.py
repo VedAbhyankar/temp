@@ -38,3 +38,8 @@ def test_m3_4_gives_a_reciprocal_with_no_number_the_value_one():
 
 def test_m3_5_writes_degrees_of_a_number_as_deg():
     assert rewrite("M3.5", "let a = degrees(45)\n") == "let a = 45 deg\n"
+
+
+def test_m3_6_quotes_a_body_named_by_a_reserved_word_and_its_references():
+    assert rewrite("M3.6", "body A\n  x 0 m\nwatch w: A.x reaches 1 m\n") == \
+        "body \"A\"\n  x 0 m\nwatch w: \"A\".x reaches 1 m\n"
