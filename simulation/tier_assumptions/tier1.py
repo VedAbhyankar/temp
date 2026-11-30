@@ -3,7 +3,7 @@
 Moved from simulation/assumptions.py with its entries unchanged; simulation/registry.py discovers this module.
 """
 
-from physics.assumptions.tier0 import Assumption
+from physics.assumptions.tier0 import Assumption, NoBend
 
 _SCENE = "simulation.scene.Scene"
 _READINGS = "simulation.readings"

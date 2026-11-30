@@ -1093,3 +1093,45 @@ motion along any one axis is bit for bit the line's. A line's body on a rate law
 a plane or into space (re-opening of A0.47, Stop 1), moves along x with the other axes at zero.
 Proof of the step's bound: tier0.md, "Methods and proofs", `rate_law.py`, step.
 ```
+
+## Assumption records: the long statements
+
+### A1.1 Space is a vector space (spec A1)
+
+Positions, velocities and accelerations are vectors: two of a kind add, any one scales by a number or a quantity, and the result is again a vector of that kind; two kinds of vector, such as a vector of space and Tier 13b's vector of spacetime, never combine.
+
+### A1.2 The number of axes is stated (spec A2)
+
+A vector states its number of axes: the scene's number of axes, two or three in this universe, a space of four axes being A1.14 bent. Vectors with different numbers never combine, and a particle's position, velocity and acceleration share one number.
+
+### A1.3 Lengths are measured by the scene's metric, Euclidean by default (spec A3)
+
+A vector's Euclidean length is the square root of the sum of its squared components (Pythagoras), nonnegative, so where rounding lets a sum of squares reach below zero its range starts at exactly zero. Distance is a property of space, chosen per scene: Euclidean, manhattan (the sum of the components' sizes) or chebyshev (the largest); the dot product stays Euclidean whatever the metric. The metric measures space within one frame, at one moment of that frame; the interval between two events, which every frame agrees on, is Tier 13b's Minkowski product of 4-vectors (A13.2).
+
+### A1.4 One dimension per vector
+
+A vector's components are quantities of one dimension: a position's are all lengths.
+
+### A1.5 The axes are independent
+
+Each component of a particle's position moves under its own components of velocity and acceleration and nothing else, exactly as a Tier 0 particle on that axis would (Galileo: the horizontal and vertical motions of a projectile do not interfere). Bendable (A0.43, Stop 1): a coupling k, a_x = -k v_y, read on the step's line and in the calculator.
+
+### A1.6 Products of vectors only when needed
+
+A vector has no normalize (the unit vector, called normalisation, enters at Tier 5 with `Metric.direction`) and no angle between two vectors: each waits for the tier that needs it. Two vectors multiply by the dot product, which entered at Tier 3, whose work needs it, and two flat vectors by the cross product, which entered at Tier 6, whose torque needs it, and two vectors in space by the cross product in space, a vector, which entered at Tier 11a, whose Lorentz force needs it (each a logged re-opening of Tier 1).
+
+### A1.7 Euler's error, axis by axis
+
+Forward Euler declares its truncation on each axis separately, 0.5*|a_i|*dt**2 a step in that component's range; the velocity's components carry rounding alone.
+
+### A1.8 Sines and cosines with proven ranges
+
+sin and cos are summed from their series in Quantity arithmetic; the first term left out bounds the rest, and an uncertain angle widens the result by its own range. pi is math.pi within half an ulp.
+
+### A1.9 Angles are plain numbers, in radians
+
+An angle is dimensionless and in radians; degrees convert by pi/180; the series refuse angles beyond 8 rad, and reduced() brings any angle into (-pi, pi] by whole turns first, 2 pi's range counted once a turn.
+
+### A1.10 y is up
+
+x runs along the level ground and y up; in three axes z runs across, and an azimuth turns from x toward z.

@@ -4,7 +4,7 @@ Tier 0's assumptions still hold. A1.1 to A1.3 are the spec's Foundational Assump
 Registry, and A1.4 onward are Tier 1's own.
 """
 
-from physics.assumptions.tier0 import Assumption
+from physics.assumptions.tier0 import Assumption, NoBend
 
 _VECTOR = "mathematics.vector"
 _ANGLES = "mathematics.angles"
@@ -26,39 +26,40 @@ ASSUMPTIONS = (
     Assumption(
         "A1.1",
         "Space is a vector space (spec A1)",
-        "Positions, velocities and accelerations are vectors: two of a kind add, any one "
-        "scales by a number or a quantity, and the result is again a vector of that kind; "
-        "two kinds of vector, such as a vector of space and Tier 13b's vector of spacetime, "
-        "never combine.",
+        "Positions, velocities and accelerations are vectors: two of a kind add, a vector scales by a number or a quantity, and two kinds never combine. Long text: docs/notes/tier_notes/tier1.md, A1.1.",
         [f"{_VECTOR}.Vector.__add__", f"{_VECTOR}.Vector.__mul__", f"{_VECTOR}.Vector._match"],
         [
             f"{_MATH}test_vectors_add_subtract_and_scale_axis_by_axis",
             f"{_MATH}test_a_vectors_operations_keep_its_kind_and_two_kinds_never_combine",
         ],
+        kind="idealisation",
+        limit="Margin: the curvature of space, zero in every scene of this tier. A vector carried round a loop of size L in curved space changes by about (L/R)^2 of itself, R the radius of curvature (Einstein 1916; general relativity, Tier 15b).",
+        bend=NoBend("the vector space is the frame this tier is built on; a bent space is the curved space of Tier 15b, a different theory"),
+        lift="held",
+        shown_by=("none yet", ),
+        book="docs/book/src/03-space.md",
     ),
     Assumption(
         "A1.2",
         "The number of axes is stated (spec A2)",
-        "A vector states its number of axes: the scene's number of axes, two or three in this "
-        "universe, a space of four axes being A1.14 bent. Vectors with different numbers never "
-        "combine, and a particle's position, velocity and acceleration share one number.",
+        "A vector states its number of axes, two or three in this universe, and vectors of different numbers never combine; a particle's position, velocity and acceleration share one number. Long text: docs/notes/tier_notes/tier1.md, A1.2.",
         [f"{_VECTOR}.Vector._match", f"{_VECTOR}.Vector.axes", f"{_PARTICLE}.__init__"],
         [
             f"{_MATH}test_a_flat_vector_and_a_solid_one_cannot_be_combined",
             f"{_MOTION}test_the_same_throw_in_three_axes_with_nothing_sideways_lands_as_in_two",
             f"{_MOTION}test_a_particle_holds_vectors_of_its_roles_and_of_one_number_of_axes",
         ],
+        kind="scope",
+        limit="Margin: none in value, the number is an integer checked exactly at each call. Four axes change gravitation to fall as 1/r^3 (Gauss's law), the bend that A1.14 holds.",
+        bend=NoBend("the number of axes is bent by A1.14, which names that bend; this record bends nothing"),
+        lift="held",
+        shown_by=("KICK_TO_THE_SIDE", ),
+        book="docs/book/src/03-space.md",
     ),
     Assumption(
         "A1.3",
-        "Lengths are measured by the scene's metric, Euclidean by default (spec A3)",
-        "A vector's Euclidean length is the square root of the sum of its squared components "
-        "(Pythagoras), nonnegative, so where rounding lets a sum of squares reach below zero "
-        "its range starts at exactly zero. Distance is a property of space, chosen per scene: "
-        "Euclidean, manhattan (the sum of the components' sizes) or chebyshev (the largest); "
-        "the dot product stays Euclidean whatever the metric. The metric measures space "
-        "within one frame, at one moment of that frame; the interval between two events, "
-        "which every frame agrees on, is Tier 13b's Minkowski product of 4-vectors (A13.2).",
+        "Lengths: the scene's metric (spec A3)",
+        "Distance is a property of space, chosen per scene: Euclidean, manhattan or chebyshev, measuring space within one frame at one moment; the interval between events is Tier 13b's (A13.2). Long text: docs/notes/tier_notes/tier1.md, A1.3.",
         [
             f"{_VECTOR}.Vector.magnitude",
             "mathematics.metric.Metric.length",
@@ -73,21 +74,29 @@ ASSUMPTIONS = (
             f"{_MOTION}test_a_body_at_rest_has_speed_zero_within_a_range_that_never_goes"
             "_below_zero",
         ],
+        kind="idealisation",
+        limit="Margin: none within a flat frame; the metric's own spread is the error of the choice. A walk 3 m east and 4 m north is 5 m Euclidean, 7 m manhattan and 4 m chebyshev, a spread of 40 percent (Euclid, Elements Book I, Proposition 47).",
+        bend="A1.3",
+        lift="held",
+        shown_by=("MANHATTAN_SPEEDS", "NOETHER_WITH_A_BENT_LAW", "NORMS_AROUND_THE_CIRCLE", "TAXICAB_CIRCLE", "TWO_NORMS_AT_ONCE", "YBC_7289_DIAGONAL", ),
+        book="docs/book/src/03-space.md",
     ),
     Assumption(
         "A1.4",
         "One dimension per vector",
-        "A vector's components are quantities of one dimension: a position's are all lengths.",
+        "A vector's components are quantities of one dimension: a position's are all lengths. Long text: docs/notes/tier_notes/tier1.md, A1.4.",
         [f"{_VECTOR}.Vector.__init__"],
         [f"{_MATH}test_a_vector_holds_one_kind_of_quantity"],
+        kind="invariant",
+        bend=NoBend("dimensions are checked in every mode and no bend sets one (A0.5)"),
+        lift="held",
+        shown_by=("none yet", ),
+        book="docs/book/src/03-space.md",
     ),
     Assumption(
         "A1.5",
         "The axes are independent",
-        "Each component of a particle's position moves under its own components of velocity "
-        "and acceleration and nothing else, exactly as a Tier 0 particle on that axis would "
-        "(Galileo: the horizontal and vertical motions of a projectile do not interfere). Bendable "
-        "(A0.43, Stop 1): a coupling k, a_x = -k v_y, read on the step's line and in the calculator.",
+        "Each component of a particle's position moves under its own velocity and acceleration only, as a Tier 0 particle on that axis would (Galileo's independence of the horizontal and vertical motions). Long text: docs/notes/tier_notes/tier1.md, A1.5.",
         [f"{_PARTICLE}.step", _CALCULATOR],
         [
             f"{_MOTION}test_two_balls_with_the_same_upward_speed_land_together_whatever_their"
@@ -95,17 +104,17 @@ ASSUMPTIONS = (
             f"{_MOTION}test_each_axis_moves_bit_for_bit_as_a_tier_0_particle_on_that_axis",
             "tests/test_stop01_bends.py::test_coupled_axes_shorten_the_range_by_the_closed_forms_amount_and_ours_is_unchanged",
         ],
+        kind="law",
+        limit="Margin: the coupling k over the motion's own rate, k T with T the period. Past k T of order one the closed form of the coupled motion replaces the parabola (Galileo 1638, Fourth Day, on projectiles).",
+        bend="A1.5",
+        lift="held",
+        shown_by=("SAME_UPWARD_SPEED", "A_WORLD_WHERE_THE_AXES_TALK", "WIND_ON_LIGHT_AND_HEAVY", "AIR_PREVIEW", ),
+        book="docs/book/src/03-space.md",
     ),
     Assumption(
         "A1.6",
         "Products of vectors only when needed",
-        "A vector has no normalize (the unit vector, called normalisation, enters at Tier 5 "
-        "with `Metric.direction`) and no angle between two vectors: each waits for the tier "
-        "that needs it. Two vectors multiply by the dot product, which entered at Tier 3, whose "
-        "work needs it, and two flat vectors by the cross product, which entered at Tier 6, "
-        "whose torque needs it, and two vectors in space by the cross product in space, a "
-        "vector, which entered at Tier 11a, whose Lorentz force needs it (each a logged "
-        "re-opening of Tier 1).",
+        "A vector has no normalise or angle yet; two vectors multiply by the dot product (Tier 3), the flat cross product (Tier 6), or the cross product in space (Tier 11a), when each tier needs it. Long text: docs/notes/tier_notes/tier1.md, A1.6.",
         [
             f"{_VECTOR}.Vector",
             f"{_VECTOR}.Vector.__mul__",
@@ -118,48 +127,70 @@ ASSUMPTIONS = (
             f"{_MATH}test_the_cross_product_of_two_flat_vectors_is_their_signed_area",
             f"{_MATH}test_the_cross_product_in_space_is_the_vector_at_right_angles_to_both",
         ],
+        kind="scope",
+        limit="Margin: none to measure; each operation is absent before its tier, so the call fails at once rather than giving a value.",
+        bend=NoBend("the product rules are fixed by what each tier needs, and no bend sets one"),
+        lift="held",
+        shown_by=("PASSING_SHIPS", "SLANTED_ACCELERATION", ),
+        book="none yet",
     ),
     Assumption(
         "A1.7",
         "Euler's error, axis by axis",
-        "Forward Euler declares its truncation on each axis separately, 0.5*|a_i|*dt**2 a "
-        "step in that component's range; the velocity's components carry rounding alone.",
+        "Forward Euler declares its truncation on each axis separately: 0.5 |a_i| dt^2 a step in that component's range; the velocity's components carry rounding alone. Long text: docs/notes/tier_notes/tier1.md, A1.7.",
         [f"{_PARTICLE}.step"],
         [f"{_MOTION}test_every_step_holds_the_exact_motion_on_every_axis"],
+        kind="numerical",
+        limit="Margin: dt over the period T of the motion; the truncation on axis i is 0.5 |a_i| dt^2 a step, a fraction (dt/T)^2 of that axis's motion (Hairer, Norsett and Wanner 1993, II.1).",
+        bend=NoBend("the step size is the caller's choice, and the error it carries is declared at each step, not bent"),
+        lift="held",
+        shown_by=("MUNCHHAUSEN", "STACKED_BALL_DROP", "VERTICAL_THROW_APEX", ),
+        book="docs/book/src/03-space.md",
     ),
     Assumption(
         "A1.8",
         "Sines and cosines with proven ranges",
-        "sin and cos are summed from their series in Quantity arithmetic; the first term left "
-        "out bounds the rest, and an uncertain angle widens the result by its own range. pi "
-        "is math.pi within half an ulp.",
+        "sin and cos are summed from their series as quantities; the first term left out bounds the rest, and an uncertain angle widens the result by its own range; pi is math.pi to half an ulp. Long text: docs/notes/tier_notes/tier1.md, A1.8.",
         [_ANGLES, f"{_ANGLES}.sin", f"{_ANGLES}.cos"],
         [
             f"{_MATH}test_sine_and_cosine_hold_their_exact_values_at_two_hundred_angles",
             f"{_MATH}test_pi_lies_within_its_range",
             f"{_MATH}test_sines_and_cosines_of_the_textbook_angles_hold_their_exact_values",
         ],
+        kind="numerical",
+        limit="Margin: the angle's size over 8 rad, where the series are refused. The error is the first omitted term, at most |x|^(n+1)/(n+1)! (Taylor's theorem with Lagrange's remainder).",
+        bend=NoBend("sines and cosines are the same functions in every universe; their ranges are proven, not bent"),
+        lift="held",
+        shown_by=("none yet", ),
+        book="docs/book/src/03-space.md, docs/book/src/appendix-b-numerical-methods-a-compendium.md",
     ),
     Assumption(
         "A1.9",
         "Angles are plain numbers, in radians",
-        "An angle is dimensionless and in radians; degrees convert by pi/180; the series refuse "
-        "angles beyond 8 rad, and reduced() brings any angle into (-pi, pi] by whole turns "
-        "first, 2 pi's range counted once a turn.",
+        "An angle is dimensionless and in radians; degrees convert by pi/180; the series refuse angles beyond 8 rad, and reduced() brings any angle into (-pi, pi] by whole turns first. Long text: docs/notes/tier_notes/tier1.md, A1.9.",
         [f"{_ANGLES}.degrees", f"{_ANGLES}.reduced", _ANGLES],
         [
             f"{_MATH}test_an_angle_must_be_a_plain_number_and_not_too_large",
             f"{_MATH}test_an_oscillators_phase_of_10_rad_is_reduced_by_whole_turns_and_its"
             "_cosine_holds_its_exact_value",
         ],
+        kind="convention",
+        bend=NoBend("the unit of an angle is a choice with no physical content, so there is no value to bend"),
+        lift="held",
+        shown_by=("none yet", ),
+        book="docs/book/src/03-space.md, docs/book/src/appendix-b-numerical-methods-a-compendium.md",
     ),
     Assumption(
         "A1.10",
         "y is up",
-        "x runs along the level ground and y up; in three axes z runs across, and an azimuth "
-        "turns from x toward z.",
+        "x runs along the level ground and y up; in three axes z runs across, and an azimuth turns from x toward z. Long text: docs/notes/tier_notes/tier1.md, A1.10.",
         [f"{_ANGLES}.spherical"],
         [f"{_MATH}test_a_kick_at_30_degrees_up_and_90_degrees_round_is_along_the_third_axis"],
+        kind="convention",
+        bend=NoBend("the orientation of the axes is a convention with no physical content, and the sandbox states it"),
+        lift="held",
+        shown_by=("none yet", ),
+        book="none yet",
     ),
     Assumption(
         "A1.11",
