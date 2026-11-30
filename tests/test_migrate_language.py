@@ -63,3 +63,8 @@ def test_m3_9_writes_angle_between_as_a_call():
 
 def test_m3_10_writes_find_where_for_so_that():
     assert rewrite("M3.10", "find P so that E = T within TOL\n") == "find P where E = T within TOL\n"
+
+
+def test_m3_11_lists_an_ask_of_two_readings_at_one_moment():
+    text, notes = m.RULES["M3.11"]("ask A.x + B.x at 1 s\n")
+    assert text == "ask A.x + B.x at 1 s\n" and [n.kind for n in notes] == ["by hand"]

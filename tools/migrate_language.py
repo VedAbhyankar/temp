@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 from simulation.language.lexer import tokenize  # noqa: E402
 from simulation.language.units import UNITS as PRESENT_UNITS  # noqa: E402
 
-RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.5", "M3.6", "M3.7", "M3.8", "M3.9", "M3.10", "M3.1")
+RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.5", "M3.6", "M3.7", "M3.8", "M3.9", "M3.10", "M3.11", "M3.1")
 
 # The names version 1 reserves (L9, L12, S17): a bare name may not be one of them (D3, rule S2).
 VERSION1_KEYWORDS = frozenset("""language scene part tier let param sweep include bend model watch stop ask
@@ -435,6 +435,22 @@ def m3_10(text):
     return replace(text, edits), notes
 
 
+def m3_11(text):
+    """M3.11: ask E at M, where E holds more than one reading, is listed for a rewrite by hand."""
+    tokens = tokens_of(text)
+    notes = []
+    for index, token in enumerate(tokens):
+        if not (is_name(token, "ask") and first_on_line(tokens, index)):
+            continue
+        at_index = [j for j in line_tokens(tokens, index) if j > index and is_name(tokens[j], "at")]
+        if not at_index:
+            continue
+        readings = sum(1 for j in range(index + 1, at_index[0]) if is_op(tokens[j], "."))
+        if readings > 1:
+            notes.append(note(token, "M3.11", "by hand", f"ask of {readings} readings at one moment"))
+    return text, notes
+
+
 RULES = {
     "M3.1": m3_1,
     "M3.2": m3_2,
@@ -446,6 +462,7 @@ RULES = {
     "M3.8": m3_8,
     "M3.9": m3_9,
     "M3.10": m3_10,
+    "M3.11": m3_11,
 }
 
 
