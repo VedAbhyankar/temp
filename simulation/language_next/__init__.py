@@ -11,4 +11,5 @@ The present compiler stays in simulation/language/ until the switch (M8). Each m
 - units.py (B14): the unit table's rows as dimensions, angle exponents and scales (L12, L13);
 - types.py (B14): the types of quantities and vectors and the operations of S11 and S13;
 - signatures.py (B17): the form reader and the matcher of the construct table (section 2.8, I6), with E220 to E222.
+- evaluate.py (B15a): the literals, the scale applied once (L13), +- and (quoted) (L15), the ends form and (exactly) (K3), with E107, E402 and E424.
 """
