@@ -88,3 +88,13 @@ def test_m3_14_lists_a_program_with_no_stop_and_writes_none():
 def test_m3_15_keeps_a_not_yet_line_as_a_comment():
     text, notes = m.RULES["M3.15"]("# not yet: add_spring(A)\nscene \"x\"\n")
     assert text == "# not yet: add_spring(A)\nscene \"x\"\n" and [n.kind for n in notes] == ["kept"]
+
+
+def test_row_b8_long_shot_gives_let_g0_in_the_corpus():
+    text = (CORPUS / "tier1" / "LONG_SHOT.scene").read_text(encoding="utf-8")
+    assert "let g0 = surface_pull(earth)" in text and "* g0)" in text
+
+
+def test_row_b8_two_norms_at_once_gives_body_a_quoted_in_the_corpus():
+    text = (CORPUS / "tier1" / "TWO_NORMS_AT_ONCE.scene").read_text(encoding="utf-8")
+    assert 'body "A"' in text and '"A".x reaches 30.0 m' in text
