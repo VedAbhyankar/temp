@@ -605,3 +605,188 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
 30. The electron's anomaly in one record (2026-10-17, the gate review of Tiers 16b and 17b, item 110). Tier 16b held CODATA 2018's $a_e = 1.15965218128e-3$ in its constants and Tier 17b Fan et al.'s 2023 figure in a dataset: two editions of one measurement. `records.G_FACTOR_ANOMALY` holds Fan, Myers, Sukra and Gabrielse's eq. (6), $a_e = 0.00115965218059$ with a standard uncertainty of 1.3e-13, with its source (`FAN_2023`), and both tiers read it. Checked by `tests/test_tier0_codata.py::test_the_electron_anomaly_is_one_record_fan_2023`.
 
 34. A film's lattice read in worker processes (2026-10-19, the films' sprint F4, `docs/project/plans/films.md`). The light film reads Lienard and Wiechert's two terms at 129 600 points a frame, 5.1 s a frame on one process and 0.66 s on nine. `simulation/film_readings.light_frame` reads the lattice's rows in spawned worker processes when the scene bends no law (`Scene.bends()` empty) and no `lifting` block is open; the workers are given c and k and compute in our universe, as the scene does. Any other scene's lattice is read on the one thread. A0.49 states the second exception and the architecture test names the module. Checked by `test_no_module_imports_a_thread_or_process_library` in `tests/test_architecture.py`, which failed first (`simulation/film_readings.py imports ['concurrent.futures', 'multiprocessing']`), and by `tests/test_tier11c_arc_light.py`, whose frames read the same in both ways.
+
+35. A line's bodies lie along x of a plane or of space (2026-11-30, Stop 1; A1.14, A0.47). The rule that a scene with bodies on a line keeps its one axis made 24 line presets refuse the 2D and 3D views of the sandbox ("bodies on a line keep one axis"), though a motion along one axis is the same motion along x of a plane with y and z at exactly zero. `Scene._change_dimension` now embeds a line's start, forces, scheduled changes and watches as vectors of the new axes with exact zeros off x (`simulation.scene._embedded`) and carries a watch's axis to 0; the way back, from two or three axes to one, is allowed when every held vector has exactly zero y and z, no body has a mass, a shape or a fixed place, and no watch asks along y or z, and each refusal names the vector with a part off x (A1.14, on the line of its check). A body on a rate law (A0.47), which was refused a plane, takes `physics/kinematics/vector_rate_law.RateParticle` (Tier 1), each axis the line's own `RateParticle1D` step, so its motion along x is the line's bit for bit; `add_rate_object` accepts any number of axes. Checked: every one of the 22 Tier 0 presets on a line gives, at two axes, at three and after 3, 2, 1, every position and velocity along x with its range equal in every bit to the line's (`tests/test_stop01_line_in_space.py`, and the sweep of all 22 in the Stop 1 report). The bodies with a mass or a shape still need two or three axes (A2.17, A6.9, A7.12).
+
+36. The Third Day's plank (2026-11-30, Stop 1; `tier0_worlds.py`; revised the same day). [Galileo's inclined plane, the Third Day](preset:GALILEOS_INCLINED_PLANE) runs the apparatus of Two New Sciences, Third Day, pp. 178 to 179 (Crew and de Salvio, 1914): a plank of 12 cubits lifted one and two cubits. The sliding ball's acceleration is g h / L (sin θ = h / L); rolling's 5/7 is Tier 6's. The first version set the run's (t/T)² beside the Third Day's own claims, with a cubit of 0.5 m and a pulse of 1 s, both chosen without a source, and so tested the run's arithmetic and left the plank untested. The preset now carries the cubit as the Florentine braccio's range, 0.5506 m (the braccio da terra; Vergara Caffarelli 2005, p. 7: 550.63 mm) to 0.5836 m (the braccio fiorentino of the Tuscan tables of 1877), a labelled range whose sources were read as search summaries; only the plank's seconds depend on it, as its square root. The pulse is gone: no figure depends on it. A third body is Drake's plane of folio 107v (2100 punti, lifted 60; the punto 0.94 to 29/30 mm, Drake's two readings), with a watch at each of the folio's eight distances, and the Evidence panel sets the folio's recorded distances (the first read as 33) beside constant acceleration under Chapter 2's two models that can judge the law (the least count, σ = √(m/12); a tenth of a beat added): three readings between 3σ and 5σ under the least count, every reading within 0.5σ under the beat, the rival uniform speed 8.5σ to 60σ away. That is Chapter 2's verdict. The unit the sliding plane implies, 0.473 s, stands beside Drake's beat of 0.55 s, printed without an uncertainty, and is undecided; a rolling ball, Tier 6's, implies 0.560 s. No assumption is added or changed.
+
+37. A0.2 made bendable: a lattice (2026-11-30, Stop 1; `mathematics/lattice.py`, `physics/kinematics/line_particle.py`, `simulation/bends.py`; [Cruising on a lattice](preset:CRUISING_ON_A_LATTICE), [Zeno's race on a lattice](preset:ZENO_ON_A_LATTICE)). A0.2 listed no check beyond the step. The bend "cell" is 0 m in our universe (continuous) or a length surely above 0 m. On the Euler step's line in `Particle1D.step`, `enforce("A0.2", ...)` requires the place, v dt and a dt^2 each to be a whole number of cells (`lattice.whole_cells`: the range of length / cell holds an integer, so the ranges' outward rounding never refuses a whole number of cells); `Scene.add_object` refuses a place or a velocity off the lattice at the call, "only whole cells a tick exist (A0.2 bent)". The lattice holds the bodies of one axis and no mass. Our universe keeps its refusals: a cell that may be zero or negative is refused by the bend (A0.43), and with the cell at 0 m every real place is admitted (`tests/test_stop01_bends.py`). The 100 000 steps of CRUISING_ON_A_LATTICE take about 30 s.
+
+38. A0.17 made bendable: time that steps backward (2026-11-30, Stop 1; `Particle1D.step`, `Scene._checked_step_size`, `Scene.run`, `Scene._stop_reached`; [Time run backwards](preset:TIME_RUN_BACKWARDS)). The bend "forward" (ours) or "backward" turns the particle's check on its line from "dt surely positive" to "dt surely negative", and the scene's step-size check (A0.35) and its stop, which counts down, with it; a step of the wrong sign is refused naming the universe's sign. The declared error of A0.16 is the same for either sign, and the round trip of a constant-acceleration throw misses its start by a T h, twice the forward truncation. A watch is refused where time runs backward (its window brackets an event from before to after), and so is a body of more than one axis or with a mass: those steps run forward only. Our universe's refusal stays, tested.
+
+39. A0.44 made bendable: a register that rounds or keeps (2026-11-30, Stop 1; `mathematics/register.py` `held`, `rounded_to_nearest`; [A clock that rounds](preset:CLOCK_THAT_ROUNDS), [A clock without a least count](preset:CLOCK_WITHOUT_A_LEAST_COUNT)). The register's cut was the only rule; `held(quantity, places, rule)` chooses between "chop" (ours), "nearest" (a half going away from zero, refused where a range spans a half tick as a cut's is refused where it spans a tick) and "exact" (no places lost). In 23 places a tenth is 838860.8 ticks: the cut lags 9.5367e-08 s a tick, the rounding leads 2.3842e-08 s a tick, a fourth as far and of the other sign, and the exact register has no lag. The gate's error at 100 h is 575.546 m behind, 143.887 m ahead and 0 m. In CLOCK_WITHOUT_A_LEAST_COUNT the register line stays (23 places, used by no cut), where the spec had none, since the lag reads a register's tick.
+
+40. A0.8 made bendable: ranges that are not rounded outward (2026-11-30, Stop 1; `mathematics/quantity.py` `outward_rounding`, `simulation/scene.py` `step`, `simulation/bends.py`; [Ranges that miss the truth](preset:RANGES_THAT_MISS)). The arithmetic of ranges is the topic whose alternate universe the specs left to the owner (note 94: the coordinating session decided to build it as the spec's section 5 proposes). A0.8 is enforced in `quantity.py` by every `nextafter`, by the radius's growth `_up` and by the rounding bound `_half_ulp`; each now reads one switch, `outward_rounding(on)`, which is on in our universe and off in a universe that bends A0.8. The Scene reads its universe's rule on the line of `Scene.step` and steps in that arithmetic. With the switch off, a sum's or a product's ends are where the float arithmetic put them and no rounding error is counted. A body at 1 m/s stepped by 0.1 s reaches x = [1.3, 1.3000000000000003] m at 13 steps: the exact 1.3 lies below the lower end (the float 1.3 is 4.4e-17 above it), where our range [1.2999999999999994, 1.300000000000001] holds it. At step 18 (t = 1.8 s) the bent run's own validation against the calculator (A0.9) finds the ranges not overlapping and refuses a correct motion. Our universe is unchanged, bit for bit: `tools/compare_runs.py`. Not built: A0.7 (a world of fewer bits needs a quantity type of another width) and A0.9 (a world comparing by equality).
+
+## Methods and proofs
+
+Each heading is a function or module of Tier 0 whose docstring was longer than six lines; the docstring now says what the code gives, takes and enforces, and its derivation or proof stands here whole (stop 1, step 11).
+
+### `tier0_thought.py`, the module
+
+```text
+Tier 0's thought experiments: scenes that make the lesson's laws vivid on a line.
+
+Achilles runs down the tortoise through Zeno's infinitely many steps in a finite
+time; a cat chases a mouse on a ship's deck and on the quay, and the chase is the
+same chase; a ball dropped and a ball thrown up meet at one moment on the Earth,
+the Moon and Jupiter, whatever each world's pull. Each build function calls the
+Scene's public methods and nothing else, written out in full so its explainer can
+show the very same code.
+```
+
+### `tier0_history.py`, the module
+
+```text
+History's examples of numbers and small mechanics, each with the figures its source gives.
+
+The Patriot's clock at Dhahran, cut after 23 binary places; Galileo's folio 107v in punti and
+beats; Sagredo's rule of a speed in proportion to the distance fallen, which never starts;
+and Leibniz's two bodies of 1686, one pound fallen four feet and four pounds fallen one foot.
+Each build function calls the Scene's public methods and nothing else, written out in full so
+its explainer can show the very same code.
+
+Derivation: docs/notes/tier_notes/tier0.md, "A clock that chops" and "A speed in proportion to the
+distance"; docs/notes/tier_notes/tier3.md for Leibniz.
+```
+
+### `records.py`, the module
+
+```text
+Records of measured figures: each with its source, its value and its standard uncertainty.
+
+A measured figure keeps the standard uncertainty its source states. A proven range is
+built from it with SIGMAS standard uncertainties either side (A0.40). The constructors
+here take a figure as its source prints it, as decimal text, and read the uncertainty's
+kind; the comparisons with a theory and the data sets stay in simulation/data.py, which
+re-exports every name below so that existing imports keep working. Conventions:
+docs/guides/data.md.
+
+This module is Tier 0's (re-opening 20 in docs/notes/tier_notes/tier0.md): a record needs only the
+arithmetic of `quantity`, and the engine's constants (CODATA) read from it.
+```
+
+### `rate_law.py`, the module
+
+```text
+A velocity given by place: the rate law v = k x, stepped by forward Euler.
+
+Sagredo's rule in Galileo's Two New Sciences makes the speed of a falling body
+proportional to the distance it has fallen. Its exact motion is x(t) = x0 e^(k t),
+so a body that starts at x = 0 stays there.
+
+Derivation: docs/notes/tier_notes/tier0.md, "A speed in proportion to the distance".
+```
+
+### `rate_law.py`, step
+
+```text
+Advance by dt with forward Euler, declaring the error it leaves out (A0.45):
+
+    x += k x dt, its range widened by |x| u^2 / (2 (1 - u)), u = |k dt| < 1
+
+The exact step multiplies x by e^(k dt); e^w - 1 - w is at most w^2 / (2 (1 - |w|)) for
+every real w with |w| < 1, so u is |w| = |k| |dt|, whichever the sign of dt (A0.17).
+```
+
+### `line_particle.py`, Particle1D
+
+```text
+A point moving along one straight line (A0.13).
+
+x: position, in m
+v: velocity, in m/s, positive toward +x
+a: acceleration, in m/s^2, held through each step
+
+Each is a Quantity whose dimension is checked when it is set. The particle holds
+nothing else: no size or second axis (A0.13), no mass (A0.14), no clock (A0.1).
+```
+
+### `line_particle.py`, step
+
+```text
+Advance by dt with forward Euler, declaring the error it leaves out (A0.16).
+
+    x += v*dt, its range widened by 0.5*|a|*dt**2
+    v += a*dt
+
+a is held through the step (A0.15). The step reads x, v, a and dt alone (A0.3, A0.4).
+dt comes from the one clock and must be surely positive (A0.1, A0.17).
+```
+
+### `line_closed_form.py`, the module
+
+```text
+The calculator: motion under constant acceleration, in closed form.
+
+    v(t) = v0 + a*t
+    x(t) = x0 + v0*t + 0.5*a*t**2
+
+Each answer's range holds the exact value for the inputs given. The calculator is
+the reference a stepped particle is checked against, and it moves nothing (A0.18).
+
+Derivation: docs/notes/tier_notes/tier0.md, "Kinematics in closed form: the calculator".
+```
+
+### `line_closed_form.py`, _real_roots
+
+```text
+The real roots t of the quadratic, ascending.
+
+    p*t**2 + q*t + r = 0, with p in m/s^2, q in m/s, r in m
+
+A tangency within the ranges gives one root, its range covering both roots it might be.
+An equation that holds at every t has no root (A0.19).
+One whose leading coefficients may be zero is refused (A0.11).
+```
+
+### `tier0.py`, the module
+
+```text
+Tier 0's engine assumptions, each with the code that enforces it and the test that checks it.
+
+The enforcing code cites the id back on the line of its check, and
+tests/test_tier0_assumptions.py fails if a named code or test is missing or uncited.
+A0.1 to A0.4 are the spec's Foundational Assumptions Registry, and A0.5 onward are
+Tier 0's own. The simulation layer's registry adds those it enforces itself.
+```
+
+### exp: e^u for one binary64 number, as a range (`rate_law.py`, `exp`, `_exp_point`)
+
+Claim. For every binary64 number u with |u| at most 700, `_exp_point(u)` is a range holding e^u.
+
+Proof. Write u = m 2^e with 1/2 <= m < 1 (`math.frexp`, which splits the bits and rounds nothing), so |u| < 2^e. Take
+s = max(0, e + 6) halvings and r = u / 2^s, exact because 2^s is a power of two. Then |r| < 2^-6. Taylor's theorem with
+Lagrange's remainder gives e^r = sum_{k<10} r^k / k! + e^xi r^10 / 10!, with xi between 0 and r, so e^xi <= e^(2^-6) < 2
+and the tail is at most 2 |r|^10 / 10!. The sum is taken in `Quantity` arithmetic, so each term and each addition
+carries its own outward rounding; the tail bound is computed in `Quantity` too, with 10! = 3628800 an integer exact in
+binary64, and its upper end widens the sum. Last, (e^r)^(2^s) = e^u, and the range of a square holds the square of
+every member of the range, so s squarings keep the enclosure. The bare calls in the function are `math.frexp`, exact
+by construction, and the integer arithmetic of the halving count; the former `ceil(log2 |u|)` and `factorial(10)` are gone,
+since log2 is rounded and could return a count one too low for a u just above a power of two. QED.
+
+Where the function is used: `rate_law.exp` for A0.45's exact motion x0 e^(k t). Tier 12's `exponential.exp` is the
+general one; Tier 0 cannot import it.
+
+### The register: a number cut after k binary places (`register.chopped`)
+
+Claim. A tick t held in a register of k binary places is floor(t 2^k) / 2^k, and its shortfall is in [0, 2^-k).
+
+Proof. The register keeps the integer floor(t 2^k) of binary places and none beyond, so the held value h satisfies
+h <= t < h + 2^-k, hence 0 <= t - h < 2^-k. For t = 1/10 and k = 23, floor(2^23 / 10) = 838860 and h = 838860 / 2^23, so
+t - h = (2^23 / 10 - 838860) / 2^23 = 0.8 / 2^23 = 0.1 2^-20 s (since 0.8 = 0.1 2^3 and 2^3 / 2^23 = 2^-20), the loss
+of one tick of the Patriot's clock. After n ticks the lag is n times that, exactly, since the register counts whole
+ticks (A0.46). A range that spans a tick of the register is refused, since two members of the range would be cut to
+different counts (A0.44).
+
+### Dimensions: exponents of the base units (`quantity.Dimension`)
+
+Claim. Products and quotients of quantities add and subtract the exponent vectors of their dimensions; sums are defined
+only for equal vectors (A0.8, A0.11).
+
+Proof. A dimension is a vector of integer exponents (m, s, kg, ...). The product of two quantities of dimensions d1 and
+d2 has the unit product, whose exponents are the sums d1 + d2; the quotient subtracts them; the power n multiplies by n.
+These are the laws of exponents a^p a^q = a^(p+q), a^p / a^q = a^(p-q), (a^p)^n = a^(pn), which hold for each base unit
+separately because the base units are independent. A sum x + y of unlike dimensions has no meaning, since no unit
+is common to both terms, so it is refused; this is the check the type makes on every addition, and the test compares the
+exponents as exact integers, so no rounding enters.

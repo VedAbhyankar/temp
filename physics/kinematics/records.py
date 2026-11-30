@@ -1,15 +1,6 @@
 """Records of measured figures: each with its source, its value and its standard uncertainty.
 
-A measured figure keeps the standard uncertainty its source states. A proven range is
-built from it with SIGMAS standard uncertainties either side (A0.40). The constructors
-here take a figure as its source prints it, as decimal text, and read the uncertainty's
-kind; the comparisons with a theory and the data sets stay in simulation/data.py, which
-re-exports every name below so that existing imports keep working. Conventions:
-docs/guides/data.md.
-
-This module is Tier 0's (re-opening 20 in docs/notes/tier_notes/tier0.md): a record needs only the
-arithmetic of `quantity`, and the engine's constants (CODATA) read from it.
-"""
+Enforces A0.40. Proof: tier0.md, "Methods and proofs", `records.py`, the module."""
 
 TIER = (0, "")  # the tier that introduced this module
 

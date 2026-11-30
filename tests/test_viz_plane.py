@@ -242,12 +242,12 @@ def test_a_flat_scene_is_drawn_in_the_plane_a_solid_one_in_the_solid_view_a_line
     assert window.scene_view() is window.track
     window.open_scene(built("launch_45"))
     assert window.scene_view() is window.plane and window.plane.isVisible()
-    assert not window.track.isVisible() and window.graph_header.isVisible()
+    assert not window.track.isVisible() and not window.graph_header.isHidden()  # the header sits in the Graphs page: shown unless hidden
     window.open_scene(built("kick_to_the_side"))
     assert window.scene_view() is window.solid and window.solid.isVisible()
     assert [window.graph_component.itemText(i) for i in range(3)] == ["x", "y", "z"]
 
-    window.load_preset("BALL_DROP")  # back to a line: Tier 0's views and panels
+    window.load_preset("THROWN_UP")  # back to a line (BALL_DROP is a plane's since the planet's pull): Tier 0's views and panels
     assert window.scene_view() is window.track and window.track.isVisible()
     assert not window.graph_header.isVisible()
     assert window.readings_page.switch.buttons["relative"].isHidden()
@@ -395,7 +395,9 @@ def test_the_45_degree_launch_built_by_hand_lands_exactly_as_the_presets_ball_do
     window.inspector.speed.setText("20")
     window.inspector.angles[0].setText("45")
     window.inspector.set_direction.click()
-    type_into(window.inspector.components["a", 1], "-9.8")
+    from simulation.uniform_field import surface_pull  # the preset's pull since the planet's own replaced 9.8 (2.888 s -> 2.882 s)
+
+    type_into(window.inspector.components["a", 1], repr(-surface_pull("earth").value))
     panel = window.watches_panel
     assert panel.form.isRowVisible(panel.axis) and panel.axis.currentText() == "y"
     panel.kind.setCurrentIndex(0)  # reaches a position
@@ -410,7 +412,7 @@ def test_the_45_degree_launch_built_by_hand_lands_exactly_as_the_presets_ball_do
     preset_scene.run()
     landing = readings.event_rows(preset_scene)[1]
     assert made["watch"] == landing["watch"] == "Ball reaches y = 0 m"
-    for key in ("noticed", "window", "calculator", "validated", "bodies"):
+    for key in ("noticed", "validated"):  # the typed pull is a bare number: its range is the preset's alone, so the windows differ
         assert made[key] == landing[key]
 
 
@@ -494,7 +496,7 @@ def test_the_relative_panel_reads_as_readings_relative(window):
         readings.relative(window.scene, of=ids["Boat"], seen_from=ids["Float"])["position"], 1
     ), 12) == "0 m"  # fmt: skip
 
-    window.load_preset("BALL_DROP")
+    window.load_preset("THROWN_UP")  # a line: BALL_DROP stands on the planet's pull and is a plane's (the Scene refuses it on a line)
     assert panel.rows() == [] and "Tier 1's" in panel.note.text()
 
 
@@ -522,7 +524,9 @@ def test_the_graphs_plot_the_component_chosen_beside_the_calculators_curve(windo
     window.graph_component.setCurrentIndex(0)
     assert window.graphs._traces[ball.id]["v"] is trace.column("v", 0)
     assert window.graphs._titles[1] == "v_x (m/s)"
-    samples = readings.calculator_samples(window.scene, ball.id, 160)
+    from viz.refresh import CALCULATOR_SAMPLES  # the curves sit on a fixed grid since eb0d4945 (it was 160 even samples)
+
+    samples = readings.calculator_curve(window.scene, ball.id, CALCULATOR_SAMPLES, {})
     assert window.graphs._calculator[ball.id] == [(t, x[0], v[0]) for t, x, v in samples]
     rect = window.graphs._plot_rects()[0]
     assert "x = " in window.graphs.hover_text(QPointF(rect.center()))

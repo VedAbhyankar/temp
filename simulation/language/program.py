@@ -9,6 +9,7 @@ writer keeps the mutating calls it knows, and the rest appear as "not yet" lines
 
 import math
 import re
+from fractions import Fraction
 
 from mathematics.quantity import (
     DIMENSIONLESS, METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, Quantity, decimal,
@@ -131,6 +132,10 @@ class _Writer:
         bound = _bind(args, kwargs, ("name", "x", "v", "a", "color"))
         self._body(result, bound, [])
 
+    def _add_rate_object(self, name, args, kwargs, result):
+        bound = _bind(args, kwargs, ("name", "x", "rate", "color"))
+        self._body(result, bound, [f"  rate {_quantity(bound['rate'], None)}"])  # A0.45: v = k x
+
     def _add_rigid_body(self, name, args, kwargs, result):
         bound = _bind(args, kwargs, ("name", "x", "v", "mass", "shape", "orientation", "omega", "color"))
         lines = [f"  mass {_quantity(bound['mass'], None)}", f"  shape {_shape(bound['shape'])}"]
@@ -160,6 +165,63 @@ class _Writer:
             block.append(f"  a {_vector(bound['a'])}")
         self.block_ends[result.id] = len(self.body) + len(block)
         self.body += block + [""]
+
+    # --- paths: a body moved along a curve of the engine's (A1.20, A1.25) ---------------------
+
+    ANGULAR = {"rate": "rad/s", "rate_change": "rad/s^2", "wavenumber": "rad/m"}  # the parts that are angles' rates
+
+    PATH_LINES = {  # kind -> the Path's parts, by the line that writes each, in the compiler's order
+        "circle": (("centre", "centre"), ("radius", "radius"), ("phase", "phase"), ("rate", "rate"),
+                   ("rate_change", "rate_change")),
+        "constant acceleration": (("x0", "x"), ("v0", "v"), ("a", "a")),
+        "cycloid": (("start", "start"), ("radius", "radius"), ("rate", "rate")),
+        "sine": (("start", "start"), ("speed_along", "speed"), ("amplitude", "amplitude"),
+                 ("wavenumber", "wavenumber")),
+        "helix": (("radius", "radius"), ("rate", "rate"), ("climb", "climb")),
+        "polygon": (("centre", "centre"), ("radius", "radius"), ("period", "period"), ("kicks", "kicks")),
+    }
+
+    def _add_path(self, name, args, kwargs, result):
+        bound = _bind(args, kwargs, ("name", "path", "pole", "color"))
+        path = bound["path"]
+        if path.kind not in self.PATH_LINES or bound.get("color") is not None:
+            return self._not_yet(name, args, kwargs)
+        lines = [f"path {_name(bound['name'])}", f"  kind {path.kind.replace(' ', '_')}"]
+        for part, line in self.PATH_LINES[path.kind]:
+            value = path.parts.get(part)
+            if value is None:
+                continue
+            if part == "kicks":
+                text = str(value)
+            elif isinstance(value, Quantity) and part in self.ANGULAR:  # an angle's rate: written in radians
+                text = _radians(value, self.ANGULAR[part])
+            elif isinstance(value, Quantity):
+                text = _quantity(value, None)
+            else:
+                text = _vector(value)
+            lines.append(f"  {line} {text}")
+        if bound.get("pole") is not None:
+            lines.append(f"  pole {_vector(bound['pole'])}")
+        self.body += lines + [""]
+
+    # --- scheduled accelerations and the clock's register -----------------------------------
+
+    def _schedule_acceleration(self, name, args, kwargs, result):
+        bound = _bind(args, kwargs, ("object_id", "time", "a", "until"))
+        text = (f"accelerate {_name(self.names[bound['object_id']])} by {_vector(bound['a'])} "
+                f"from {_quantity(bound['time'], SECOND)}")
+        if bound.get("until") is not None:
+            text += f" to {_quantity(bound['until'], SECOND)}"
+        self.body.append(text)
+
+    def _set_clock_register(self, name, args, kwargs, result):
+        tick, places = args[0], args[1]
+        if tick is None:
+            return self._not_yet(name, args, kwargs)
+        self.body.append(f"clock register {_quantity(tick, SECOND)} places {places}")  # A0.44, A0.46
+
+    def _clock_register(self, name, args, kwargs, result):
+        """Reads the register and changes nothing: there is no line to write."""
 
     # --- forces: a set_force at the start, a schedule to its end (the merged "from ... to") ----
 
@@ -221,24 +283,10 @@ class _Writer:
         self._watch(result, f"{_name(self.names[args[0]])} meets {_name(self.names[args[1]])}{on}")
 
     def _bend(self, name, args, kwargs, result):
-        assumption, value = args[0], args[1]
-        if isinstance(value, bool):
-            text = "on" if value else "off"
-        elif isinstance(value, str):
-            text = value
-        elif isinstance(value, Quantity):
-            text = _quantity(value, None)
-        elif isinstance(value, int):  # a count, such as the axes
-            text = str(value)
-        elif isinstance(value, tuple):  # a range, written as a vector of its two ends
-            text = "(" + ", ".join(_quantity(end, None) for end in value) + ")"
-        else:
-            text = _number(value)
-        self.body.append(f"bend {assumption} {text}")
+        self.body.append(f"bend {args[0]} {_bend_text(args[1])}")
 
     def _carry_model_error(self, name, args, kwargs, result):
-        label, size, basis, source = args[0], args[1], args[2], args[3]
-        self.body.append(f'model error "{label}" {_quantity(size, None)} by "{basis}" from "{source}"')
+        self.body.append(_model_error_text(args[0], args[1], args[2], args[3]))
 
     def _watch(self, watch, clause):
         self.count += 1
@@ -263,6 +311,26 @@ class _Writer:
         self.body.append(f"# not yet: {name}({', '.join(shown)})")
 
 
+def _bend_text(value):
+    """A bend's value as the program writes it: on or off, a name, a count, a number, or a range (A0.43)."""
+    if isinstance(value, bool):
+        return "on" if value else "off"
+    if isinstance(value, str):
+        return value
+    if isinstance(value, Quantity):
+        return _quantity(value, None)
+    if isinstance(value, int):  # a count, such as the axes
+        return str(value)
+    if isinstance(value, tuple):  # a range, written as a vector of its two ends
+        return "(" + ", ".join(_quantity(end, None) for end in value) + ")"
+    return _number(value)
+
+
+def _model_error_text(label, size, basis, source):
+    """A truncated theory's model error as a program line (A0.40): the label, the size with its range, the basis, the source."""
+    return f'model error "{label}" {_quantity(size, None)} by "{basis}" from "{source}"'
+
+
 def _at_start(clock):
     """Whether the Scene's clock stands at zero: a charge set then is a property of the body."""
     return float(getattr(clock, "value", clock)) == 0.0
@@ -283,13 +351,88 @@ def _number(value):
 
 
 def _quantity(quantity, fallback):
-    """A Quantity as a literal: its value in SI, then its unit; a dimensionless one has no unit."""
+    """A Quantity as a literal: its value in SI, then its unit; a dimensionless one has no unit. The text is the
+    short form where reading it back gives the same ends, bit for bit; otherwise the ends' exact midpoint and
+    half-width, which the reader takes exactly (P3)."""
     dimension = quantity.dimension if fallback is None else fallback
     unit = "" if dimension == DIMENSIONLESS else f" {text_of(dimension)}"
     text = f"{_number(quantity.value)}{unit}"
     if _ranged(quantity):
         text += f" +- {_number(quantity.radius)}{unit}"  # the range is written with the value
+    if _ends_hold(text, quantity):
+        return text
+    text = _ends_text(quantity, unit)
+    if _ends_hold(text, quantity):
+        return text
+    low, high = Fraction(quantity.lower), Fraction(quantity.upper)  # the exact fallback: long, but exact
+    text = f"{_exact_text((low + high) / 2)}{unit}"
+    if high != low:
+        text += f" +- {_exact_text((high - low) / 2)}{unit}"
     return text
+
+
+def _ends_text(quantity, unit):
+    """The shortest decimal ends that read back to the quantity's ends: the lower end a decimal in
+    [lower, next binary64 above lower), the upper a decimal in (next binary64 below upper, upper], written as their
+    midpoint and half-width. The reader takes the midpoint and half-width exactly, so these ends are the ends read."""
+    low = _shortest_at_least(Fraction(quantity.lower), Fraction(math.nextafter(quantity.lower, math.inf)))
+    high = _shortest_at_most(Fraction(quantity.upper), Fraction(math.nextafter(quantity.upper, -math.inf)))
+    if high < low:
+        return f"{_decimal_text((low + high) / 2)}{unit}"  # a point: its midpoint decides; ends checked by the caller
+    text = f"{_decimal_text((low + high) / 2)}{unit}"
+    if high != low:
+        text += f" +- {_decimal_text((high - low) / 2)}{unit}"
+    return text
+
+
+def _shortest_at_least(low, bound):
+    """The decimal with fewest places in [low, bound), for bound above low."""
+    places = 0
+    while True:
+        scale = 10 ** places
+        candidate = Fraction(math.ceil(low * scale), scale)
+        if candidate < bound:
+            return candidate
+        places += 1
+
+
+def _shortest_at_most(high, bound):
+    """The decimal with fewest places in (bound, high], for bound below high."""
+    places = 0
+    while True:
+        scale = 10 ** places
+        candidate = Fraction(math.floor(high * scale), scale)
+        if candidate > bound:
+            return candidate
+        places += 1
+
+
+def _decimal_text(number):
+    """An exact fraction whose denominator has only the factors 2 and 5, as the decimal text that is that number."""
+    places = 0
+    while (number * 10 ** places).denominator != 1:
+        places += 1
+    digits = str(abs((number * 10 ** places).numerator)).rjust(places + 1, "0")
+    text = digits if places == 0 else f"{digits[:-places]}.{digits[-places:]}"
+    return ("-" if number < 0 else "") + text
+
+
+def _ends_hold(text, quantity):
+    """Whether the program's reading of `text` has the quantity's ends exactly."""
+    try:
+        made = value_of(text)
+    except (LanguageError, ValueError, TypeError, ArithmeticError):
+        return False
+    return getattr(made, "lower", None) == quantity.lower and getattr(made, "upper", None) == quantity.upper
+
+
+def _exact_text(number):
+    """An exact fraction with a power-of-two denominator (a binary64 interval's midpoint or half-width), as the
+    decimal text that is that number: its digits are the exact decimal, with as many places as the fraction needs."""
+    places = number.denominator.bit_length() - 1
+    digits = str(abs(number.numerator) * 5 ** places).rjust(places + 1, "0")
+    text = digits if places == 0 else f"{digits[:-places]}.{digits[-places:]}"
+    return ("-" if number < 0 else "") + text
 
 
 def _ranged(quantity):
@@ -386,6 +529,12 @@ def scene_program(scene, title="A scene of my own"):
     if scene.charges() and not scene.electrostatics:
         body.append("electrostatics off")
     body.append(f"step {_quantity(scene.step_size, SECOND)}")
+    for assumption, value in scene.bends().items():  # the universe: bends are applied before the other calls (A0.43)
+        body.append(f"bend {assumption} {_bend_text(value)}")
+    if scene.relativistic:  # A13.19: Einstein's mechanics is the scene's, not a default
+        body.append("relativity on")
+    for label, error in scene.model_errors().items():  # A0.40: the declared truncated theories
+        body.append(_model_error_text(label, error.size, error.basis, error.source))
     body.append("")
     for obj in scene.objects():
         names[obj.id] = obj.name
@@ -395,8 +544,9 @@ def scene_program(scene, title="A scene of my own"):
             lines.append(f"  gm {_quantity(obj.gm, None)}")
         elif obj.mass is not None:
             lines.append(f"  mass {_quantity(obj.mass, None)}")
-        if obj.shape is not None:
-            lines.append(f"  shape {_shape(obj.shape)}")
+        shape = obj.particle.shape if obj.static else obj.shape  # a static body keeps its shape in its particle (P2)
+        if shape is not None:
+            lines.append(f"  shape {_shape(shape)}")
         radius = scene.radius(obj.id)
         if radius is not None and obj.shape is None and not obj.static:
             lines.append(f"  radius {_quantity(radius, None)}")
