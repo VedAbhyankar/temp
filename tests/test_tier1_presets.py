@@ -155,6 +155,10 @@ EXPECTED_EVENTS = {
     "SPEEDS_THAT_DO_NOT_ADD": [],
     # Stop 1: A1.5 bent, the 45-degree ball lands in the vertical motion's flight time, 2.88021 s.
     "A_WORLD_WHERE_THE_AXES_TALK": [("Ball reaches y = 0 m", quoted("2.88021", SECOND))],
+    "TWO_NORMS_AT_ONCE": [
+        ("A reaches x = 30 m", quoted("5", SECOND)),
+        ("B reaches y = 0 m", quoted("5", SECOND)),
+    ],  # Stop 1: A1.26 bent to the taxicab norm; both meet at (30, 0) m at 5 s
     "CAR_THROUGH_A_BEND": [],
     "PROJECTILE_DECOMPOSED": [],
     "CYCLOID_CUSP": [],
@@ -196,6 +200,8 @@ EXPECTED_POSITIONS = {
     ("LAUNCH_45", "Ball reaches v_y = 0 m/s"): at("~20.366", "~10.183"),
     ("LAUNCH_45", "Ball reaches y = 0 m"): at("~40.732", "0"),
     ("A_WORLD_WHERE_THE_AXES_TALK", "Ball reaches y = 0 m"): at("~38.777", "0"),  # A1.5 bent, k = 0.1 per second
+    ("TWO_NORMS_AT_ONCE", "A reaches x = 30 m"): at("30", "0"),
+    ("TWO_NORMS_AT_ONCE", "B reaches y = 0 m"): at("30", "0"),
     ("PROJECTILE_IN_COMPONENTS", "Ball reaches v_y = 0 m/s"): at("~30.549", "~20.366"),
     ("PROJECTILE_IN_COMPONENTS", "Ball reaches y = 0 m"): at("~61.098", "0"),
     ("SAME_UPWARD_SPEED", "Slow ball reaches y = 0 m"): at("~14.969", "0"),
