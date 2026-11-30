@@ -78,7 +78,7 @@ class Token:
 class File:
     """file = version ( scene_file | part_file ) EOF ;"""
 
-    version: Version
+    version: Optional[Version]  # None where the first line is no version line (E101 from the lexer)
     body: Union[SceneFile, PartFile]
     comments: tuple[str, ...]
     span: Span = field(compare=False)
@@ -97,7 +97,7 @@ class Version:
 class SceneFile:
     """scene_file = header { statement } ;"""
 
-    header: Header
+    header: Optional[Header]  # None where the scene has no header (E201)
     statements: tuple[Statement, ...]
     comments: tuple[str, ...]
     span: Span = field(compare=False)

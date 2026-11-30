@@ -1,5 +1,5 @@
-"""Build sprint B11 of docs/project/plans/language_spec.md (section 12.2): the statements of sections 2.2 to 2.4 and 2.7,
-and the generic form of the Scene's constructs.
+"""Build sprint B11 of docs/project/plans/language_spec.md (section 12.2): the statements of sections 2.2 to 2.4
+and 2.7, and the generic form of the Scene's constructs.
 
 ``parse_program(text, path)`` lexes a program (lexer.lex) and parses it into a syntax.File, with every error it finds:
 the lexical errors of the lexer and the syntax errors of this module (E200 to E204, E210, E216), with those of the
@@ -278,7 +278,8 @@ class _Parser:
             return S.Statement(alternative=construct, comments=(), span=self.node_span(start))
         if token.kind is K.KEYWORD and token.text in STATEMENT_WORDS:
             if part and token.text in ("tier", "stop", "sweep", "include"):
-                self.part_holds(token, token.text, "; the scene that includes it says when it ends." if token.text == "stop" else ".")
+                tail = "; the scene that includes it says when it ends." if token.text == "stop" else "."
+                self.part_holds(token, token.text, tail)
             lead = self.comments_at(start)
             node = getattr(self, "st_" + token.text)()
             newline = self.newline(token.text)
@@ -422,14 +423,16 @@ class _Parser:
             target = self.target("watch")
             reading = self.reading_tail()
             condition = self.condition()
-            rest = S.WatchRest(target=target, reading=reading, condition=condition, comments=(), span=self.node_span(first))
+            rest = S.WatchRest(target=target, reading=reading, condition=condition, comments=(),
+                               span=self.node_span(first))
             return S.Watch(head=head, rest=rest, reading=None, condition=None, comments=(), span=self.node_span(first))
         if self.at(K.COLON):
             self.advance()
             target = self.target("watch")
             reading = self.reading_tail()
             condition = self.condition()
-            rest = S.WatchRest(target=target, reading=reading, condition=condition, comments=(), span=self.node_span(first))
+            rest = S.WatchRest(target=target, reading=reading, condition=condition, comments=(),
+                               span=self.node_span(first))
             return S.Watch(head=head, rest=rest, reading=None, condition=None, comments=(), span=self.node_span(first))
         reading = self.reading_tail()
         condition = self.condition()

@@ -786,7 +786,7 @@ def _programs(roots):
 
 S13_CONFLICT = (
     "the spec's accepted example binds `let s`, and `s` is a unit symbol (L12): the lexer gives UNIT, so E200; S2 "
-    "also refuses a unit as a bare name (E303). The example conflicts with the spec: reported, not bent to."
+    "also refuses a unit as a bare name (E303). The example conflicts with the spec, so it is reported here."
 )
 
 
