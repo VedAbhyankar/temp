@@ -811,3 +811,55 @@ The specs of `docs/project/stops/stop01_specs.md`, section 3, built in `simulati
 - [A timed finish](preset:TIMED_FINISH)
 
 Three specs stopped at their checks and were then built after their expected values were corrected by hand: ZENO_SPEED_RATIOS (T0-05; the spec wrote the tortoises at 10 s as 105, 102, 101 and 100.1 m, which are 100 + v t at 1 s; the correct places are 150, 120, 110 and 101 m), TORTOISE_SPEEDS_UP (T0-06; the spec wrote 110.5 m for 115 m at 10 s) and TIMED_FINISH (T0-09; at a step of 0.01 s the windows are apart by 0.008 s, so B wins, where the spec wrote a touch). The corrections are written under each preset in the specs. GALILEOS_TRUNCATED_ROOTS builds its five roots from the dataset's punto, and the record CALCULATIONS_116V is now in `simulation/datasets/galileo.py`.
+
+### `tier0_bends.py`, the module (moved whole from the docstring of `simulation/presets/tier0_bends.py`, Stop 1)
+
+```text
+Tier 0's alternate universes, built at Stop 1: the assumptions of Tier 0 a scene may bend.
+
+CRUISING_ON_A_LATTICE and ZENO_ON_A_LATTICE bend A0.2 (space and time are continuous) to a lattice of cells;
+TIME_RUN_BACKWARDS bends A0.17 (time steps forward); CLOCK_THAT_ROUNDS and CLOCK_WITHOUT_A_LEAST_COUNT bend
+A0.44 (a register keeps a set count of binary places). Each build function calls the Scene's public methods
+and nothing else. Derivation: docs/notes/tier_notes/tier0.md, entries 37 to 39.
+```
+
+
+### `tier0_history.py`, the module (moved whole from the docstring of `simulation/presets/tier0_history.py`, Stop 1)
+
+```text
+History's examples of numbers and small mechanics, each with the figures its source gives.
+
+The Patriot's clock at Dhahran, cut after 23 binary places; Galileo's folio 107v in punti and
+beats; Sagredo's rule of a speed in proportion to the distance fallen, which never starts;
+Derivation: docs/notes/tier_notes/tier0.md, "A clock that chops" and "A speed in proportion to the
+distance"; docs/notes/tier_notes/tier3.md for Leibniz.
+Proof: tier0.md, "Methods and proofs", `tier0_history.py`, the module.
+```
+
+
+### `tier0_worlds.py`, the module (moved whole from the docstring of `simulation/presets/tier0_worlds.py`, Stop 1)
+
+```text
+Tier 0's worlds, built at Stop 1: the historical apparatus a family lacked.
+
+Galileo's inclined plane as the Third Day of the Two New Sciences tells it (pp. 178 to 179): a plank
+of 12 braccia lifted 1 and 2, a ball timed down it and down its fractions. The Third Day prints no
+reading; the record the run is set beside is folio 107v's eight distances, on Drake's reconstruction
+of the plane (2100 punti long, lifted 60 punti), under the two models of the folio's errors of
+docs/book/src/02-falling.md section 2.9 that can test the law of squares.
+Derivation and sources: docs/notes/tier_notes/tier0.md; dossier docs/lab/experiments/GALILEO_PLANE.md.
+```
+
+
+### `tier0_worlds.py`, _plane_evidence (moved whole from the docstring of `simulation/presets/tier0_worlds.py`, Stop 1)
+
+```text
+Folio 107v's eight distances, the record, beside the run's plane: constant acceleration gives
+d = k n^2 at the equal times n u, k the scale fitted to the folio under the model (the one constant
+taken from the readings, seven degrees of freedom left to test the squares). Under each model of
+the folio's errors that can judge the law (the least count and a tenth of a beat; the table's own
+scatter is fitted to the law, and judges nothing about it), the squares' separation reading by
+reading; the rival of a uniform speed c n, fitted the same way; and the unit the run's plane
+implies beside Drake's beat of 0.55 s, which he prints without an uncertainty (undecided).
+The Third Day itself prints no reading; its claims are not tested here.
+```

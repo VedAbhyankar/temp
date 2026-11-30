@@ -186,12 +186,8 @@ Taken by the rear lane in the window's order, each a sprint of its own:
 
 - The switch between a plane and space (owner note 128): every preset family switched both ways (A1.14), its
   readings and views checked, and the 3D view judged against the 2D one.
-- Closed at stop 1 (2026-11-30): Tier 1's sine of an interval returns [0.8486, 1] over [1.0135, 1.7948] (the monotone pieces and the extremum, tier1.md re-opening of 2026-10-21); the entry was stale.
 - `tests/test_viz_sandbox.py::test_the_ball_drop_built_by_hand_lands_exactly_as_the_presets_does` fails on main:
   BALL_DROP now falls along y on the planet's pull (P4), and the hand-built ball still falls along x.
-- `tests/test_tier11d_bench_presets.py::test_a_charge_at_eight_tenths_c_in_n_2_leaves_a_cone_and_at_four_tenths_none`
-  fails on main (found in Tier 1 P12's run).
-- Jupiter's −24.79 m/s² in the Tier 0 thought presets waits for a Jupiter record read from its source.
 - The 14a tests take 76 minutes since every preset carries its step's bound through disc arithmetic: a case for the
   restructuring's numerical backend, measured here first.
 - Every tier's audit gains the question of `discrete_to_continuous.md` section 2 (owner item 86): each passage from
@@ -199,8 +195,7 @@ Taken by the rear lane in the window's order, each a sprint of its own:
   carried. On main on 2026-10-19 only A0.2 (Tier 0) is enforced; the table's other twelve passages are open.
 - Tier 14d.2: the box's sum over states taken as an integral has no named criterion or model error (the review of
   14d.2, 2026-10-19); the trap's finite-size shift is the model to follow.
-- Explainers on main whose "At t =" lines fail the phrasing check: NEWTONS_DROPS, NEWTONS_BLADDERS, SKYDIVER; and a
-  Tier 0 explainer's "At t = 3.001 s" against a run that notices the return at 2.995 s.
+- Explainers on main whose "At t =" lines fail the phrasing check: NEWTONS_DROPS, NEWTONS_BLADDERS, SKYDIVER (Tier 9's presets, simulation/presets/tier9_drag.py).
 - Two tests call `math.fma`, which Python 3.13 has and the project's 3.11 lacks: guard them or replace the call.
 - The record SUN_BENDS_LIGHT and docs/book/OUTLINE.md give VLBI's γ as 0.99983 ± 0.00045 from Lambert 2009; the
   figure is not in that paper's accepted text (the book lane's reading of 2026-10-20). Trace the figure to its
@@ -215,7 +210,6 @@ Taken by the rear lane in the window's order, each a sprint of its own:
   forward as a plain range and grows from 9.3 m at 60 s to 1e6 m after 25 steps, the wrapping effect. The orbit
   needs the enclosure Tier 5 uses for its orbits (Lohner's method, `tier5_lohner_audit.md`) before a day-long run
   can carry its range.
-- Closed at stop 1 (2026-11-30): tier1.md's family table says "CANNON_RANGE_TABLE planned, no preset built"; the family is built at step 3 of the march.
 - Tier 17d.3: the octet's model error takes Λ_χ = 1.2 GeV as a labelled estimate with no source read, short of
   docs/guides/data.md's sourced-estimate rule (the review of 17d.3, 2026-10-20). Read a source for the chiral scale, or
   derive the error from the octet's own SU(3)-breaking parameter.
@@ -224,3 +218,11 @@ Taken by the rear lane in the window's order, each a sprint of its own:
   Fixed in 13a.5's cylinder; the channel needs the same fix in a logged re-opening of 13a.3, its figures rerun.
 - Tier 17a: the record CASIMIR holds no force points from Lamoreaux 1997, so 17a.2's sphere–plate force has no
   measurement beside it; read the paper's figure or table and enter the points with their σ and his ± convention.
+
+## 9. Closed at stop 1 (2026-11-30), with the evidence
+
+- Tier 1's sine of an interval (closed at stop 1, 2026-11-30): `angles.sin` over [1.0135, 1.7948] returns [0.84868817, 1.0], the monotone pieces and the extremum (tier1.md re-opening of 2026-10-21). Evidence: the Tier 0 and 1 run of 2026-11-30, tests/test_tier0_* and tests/test_tier1_* (-m "not slow"): 429 passed, 2 xfailed, including tests/test_tier1_vectors.py.
+- tests/test_tier11d_bench_presets.py::test_a_charge_at_eight_tenths_c_in_n_2_leaves_a_cone (validated at stop 1, 2026-11-30): the test passes on the stop's branch (1 passed in 1.17 s). Its earlier failure is no longer reproduced; the cause's commit is not recorded.
+- Jupiter's −24.79 m/s² (closed at stop 1, 2026-11-30): `ONE_MEETING_ON_THREE_WORLDS` takes Jupiter's pull from the record, `surface_pull("jupiter")` = 24.7865 ± 0.0084 m/s² (simulation/uniform_field.py, with JUPITER_GM_KM3 and JUPITER_RADIUS_KM in simulation/datasets/galileo_moons.py, NASA's fact sheet). The tier0.md figure −24.79 is that value rounded.
+- Tier 0 explainer's "At t = 3.001 s" (closed at stop 1, 2026-11-30): no explainer carries it; THROWN_UP.md reads "At t = 2.995 s", the step that notices the return.
+- tier1.md's family table, CANNON_RANGE_TABLE (validated at stop 1, 2026-11-30): tests/test_tier1_families.py passes, and the table names the family as planned with no preset built, so the notes match the code. The preset itself is not built, and the family stays planned.

@@ -1,16 +1,11 @@
 """Tier 0's worlds, built at Stop 1: the historical apparatus a family lacked.
 
-Galileo's inclined plane as the Third Day of the Two New Sciences tells it (pp. 178 to 179): a plank
-of 12 braccia lifted 1 and 2, a ball timed down it and down its fractions. The Third Day prints no
-reading; the record the run is set beside is folio 107v's eight distances, on Drake's reconstruction
-of the plane (2100 punti long, lifted 60 punti), under the two models of the folio's errors of
-docs/book/src/02-falling.md section 2.9 that can test the law of squares.
-Derivation and sources: docs/notes/tier_notes/tier0.md; dossier docs/lab/experiments/GALILEO_PLANE.md.
+Galileo's inclined plane (the Third Day, pp. 178 to 179) and folio 107v's eight distances, under the two
+models of the folio's errors that can test the law of squares. Sources and derivation: docs/notes/tier_notes/
+tier0.md, "Methods and proofs", `tier0_worlds.py`; dossier docs/lab/experiments/GALILEO_PLANE.md.
 """
 
-import math
-
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, between, decimal, sqrt
+from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, between, decimal, sqrt
 from simulation.data import Measurement, Source
 from simulation.datasets.galileo import DISTANCES_107V, FOLIO_107V, PUNTO, PUNTO_166R
 from simulation.presets.preset import Preset
@@ -33,7 +28,6 @@ PLANE_LENGTH, PLANE_LIFT = decimal("2100", DIMENSIONLESS), decimal("60", DIMENSI
 PUNTO_RANGE = between(PUNTO, PUNTO_166R)
 FIRST_READ = "33"  # Drake's reading of the first distance; the electronic edition reads 32
 RULE = 60  # the ruler of 60 punti (Drake 1990, p. 10)
-BEAT_SPREAD = 0.1  # "never exceeded one-tenth of a pulse-beat" (p. 179), in the folio's unit
 
 THIRD_DAY = Source(
     "G. Galileo, Dialogues Concerning Two New Sciences, trans. H. Crew and A. de Salvio "
@@ -95,12 +89,12 @@ def model_sigmas(model, first=FIRST_READ):
     sixties in d; 'beat': that, and each mark's moment in error evenly over a tenth of the folio's
     unit (taken as one pulse-beat), carried to distance by the speed 2 k n, k = d_8 / 64."""
     values = folio_readings(first)
-    count = [math.sqrt((int(d // RULE) + 1) / 12) for d in values]
+    count = [sqrt(Quantity(float(int(d // RULE) + 1)) / 12) for d in values]
     if model == "least count":
         return count
-    k = values[7] / 64
-    timing = BEAT_SPREAD / math.sqrt(12)
-    return [math.sqrt((2 * k * n * timing) ** 2 + c * c) for n, c in zip(range(1, 9), count)]
+    k = Quantity(values[7]) / 64  # a power of two: exact
+    timing = decimal("0.1", DIMENSIONLESS) / sqrt(Quantity(12.0))  # "never exceeded one-tenth of a pulse-beat" (p. 179)
+    return [sqrt((2 * k * n * timing) ** 2 + c * c) for n, c in zip(range(1, 9), count)]
 
 
 def folio_fit(model, power=2, first=FIRST_READ):
@@ -116,19 +110,15 @@ def _implied_unit(scene, model="least count"):
     """The time unit the run's plane needs for the folio's scale: u = sqrt(2 k punto / a), in seconds,
     the punto Drake's range, a the run's acceleration of the folio's ball."""
     body = next(o for o in scene.objects() if o.name == FOLIO_PLANE)
-    scale = decimal(repr(folio_fit(model)), DIMENSIONLESS)
+    scale = folio_fit(model)
     return sqrt(decimal("2", DIMENSIONLESS) * scale * PUNTO_RANGE / body.particle.a)
 
 
 def _plane_evidence(scene):
-    """Folio 107v's eight distances, the record, beside the run's plane: constant acceleration gives
-    d = k n^2 at the equal times n u, k the scale fitted to the folio under the model (the one constant
-    taken from the readings, seven degrees of freedom left to test the squares). Under each model of
-    the folio's errors that can judge the law (the least count and a tenth of a beat; the table's own
-    scatter is fitted to the law, and judges nothing about it), the squares' separation reading by
-    reading; the rival of a uniform speed c n, fitted the same way; and the unit the run's plane
-    implies beside Drake's beat of 0.55 s, which he prints without an uncertainty (undecided).
-    The Third Day itself prints no reading; its claims are not tested here."""
+    """The folio 107v rows beside the run's plane: d = k n^2 against the rival c n under each model of the
+    folio's errors, and the unit the plane implies beside Drake's beat (undecided). Proof: tier0.md,
+    "Methods and proofs", `tier0_worlds.py`, _plane_evidence.
+    """
     if scene.time.value == 0.0:
         scene.run()
     rows = []
@@ -138,13 +128,13 @@ def _plane_evidence(scene):
         for n, d, s in zip(range(1, 9), folio_readings(), sigmas):
             record = Measurement(
                 f"Folio 107v, distance in time {n}, punti ({label})", decimal(repr(d), DIMENSIONLESS),
-                decimal(repr(s), DIMENSIONLESS), FOLIO_107V,
+                s, FOLIO_107V,
                 "Drake reads the first as 33; the electronic edition 32 (Chapter 2, section 2.9)",
                 f"model of the errors: {label}",
             )  # fmt: skip
-            rows.append((f"constant acceleration, d = k n^2, {label}, n = {n}", decimal(repr(k * n * n), DIMENSIONLESS), record))
+            rows.append((f"constant acceleration, d = k n^2, {label}, n = {n}", k * n * n, record))
             if model == "beat":
-                rows.append((f"the rival, uniform speed d = c n, {label}, n = {n}", decimal(repr(c * n), DIMENSIONLESS), record))
+                rows.append((f"the rival, uniform speed d = c n, {label}, n = {n}", c * n, record))
     drake = Measurement(
         "Drake's beat, 0.55 s", decimal("0.55", SECOND), None,
         Source("S. Drake, Galileo: Pioneer Scientist (Toronto, 1990), chap. 1, p. 10", where="beats of 0.55 second each"),
