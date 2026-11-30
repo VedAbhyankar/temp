@@ -85,7 +85,7 @@ coordinator's notes (`docs/project/plans/owner_notes_2026-10-11.md`) receive the
 | D17 | Every error found is reported, up to 50 a program, each with a code, a span and a help line; parsing recovers at the next line. | F15, probe C2; Elm and Rust (review 11, item 5); panic mode (A. V. Aho, M. S. Lam, R. Sethi and J. D. Ullman, *Compilers*, 2nd edition, 2006, section 4.1.4). | no |
 | D18 | A statement is one line. There is no continuation line. | A bracket left open would swallow the rest of the file and defeat recovery at the next line (D17). | no |
 | D19 | A program needs exactly one `stop` (E604). | An empty program ran 2 000 000 steps (probe C14, `RUN_STEP_LIMIT`). language.md 6.2 refuses a question no stop reaches; a program is the record of a run, and a run ends where the program says. A part (rule G3) has no stop. | yes |
-| D20 | `include` names a part by path and pins it by its SHA-256 hash, which is required. | review 11, item 4 (Dhall's pinned import): a part's text cannot change under a program unseen, so a program and its record reproduce the run bit for bit (language.md 6.3). `tools/world.py` writes the hash (part 2). | yes |
+| D20 | `include` names a part plainly, `include earth`. `tools/world.py pin` writes each part's SHA-256 hash to a lock file beside the programs, `worlds/scene.lock`, and the compiler refuses a part whose content differs from its lock entry, naming both hashes (E702). Revised by the coordinator on accepting part 1 (item 94): the first form wrote the hash in the program. | review 11, item 4 (Dhall's pinned import): a part's text cannot change under a program unseen, so a program and its record reproduce the run bit for bit (language.md 6.3). The lock file keeps the pin exact, and the person writing a program never types a hash, as package managers lock their dependencies. | yes |
 | D21 | A sweep has at most 1000 members (E733). | Each member is a run of up to 2 000 000 steps (A0.33). The bound is a stated limit of the compiler, raised in a later version where a sweep needs more. | yes |
 | D22 | `bend A7.6 0 to 2` writes a bent range with `to`; the pair `(0, 2)` is refused there (E504). | A pair is a vector of two components; a range has two ends. One spelling for each. The writer's `bend A7.6 (0, 2)` becomes `0 to 2`. | no |
 | D23 | `find` reads `find angle where range = 35 m within 1 cm`. | One reserved word, `where`, in place of the two words `so that`. | no |
@@ -241,7 +241,7 @@ L9. The keywords of version 1 are reserved: a bare name may not be one (D3, rule
 ```
 language scene part tier let param sweep include bend model watch stop ask evidence compare find laws
 on off from to at when with as by in over where within reaches meets max min each between and against
-dataset sha256 quoted
+dataset quoted
 ```
 
 The words that begin the Scene's constructs (`body`, `mass`, `planet`, `spring` and the rest of the construct table,
@@ -424,7 +424,7 @@ tier          = "tier" ( INTEGER | LABEL ) NEWLINE ;
 let           = "let" NAME "=" expr NEWLINE ;
 param         = "param" NAME "=" expr "in" "[" expr "," expr "]" [ "as" STRING ] NEWLINE ;
 sweep         = "sweep" NAME "over" expr ( { "," expr } | "to" expr "by" expr ) NEWLINE ;
-include       = "include" STRING "sha256" STRING [ "with" binding { "," binding } ] NEWLINE ;
+include       = "include" NAME [ "with" binding { "," binding } ] NEWLINE ;
 binding       = NAME "=" expr ;
 bend          = "bend" ASSUMPTION phrase NEWLINE ;
 model_error   = "model" 'error' STRING expr "by" STRING "from" STRING NEWLINE ;
@@ -1636,14 +1636,30 @@ sweep.scene:4:18-43: error E734: 10 deg to 80 deg by 15 deg does not end on 80 d
 
 S43. The product of a program's sweeps has at most 1000 members (D21, E733), and a param is swept by one sweep (E735).
 
-S44. `include "PATH" sha256 "HASH" with NAME = V, ...` reads the part at PATH, relative to the including file. The
+S44. `include PART with NAME = V, ...` reads the part `PART.scene`, from the including file's folder, then from
+`worlds/parts/`; the first found is the part (E701 where neither holds it). The
 part's statements join the program; its names join the program's namespace (S4), so a name in both is refused (E301)
 and a part included twice is refused at the second include by its names. Each binding names a param of the part (E704)
 and sets its value, which must lie in the param's range (E731); a param with no binding keeps the part's value. The
 part's tier needs join the program's (S30).
 
-S45. The SHA-256 hash of the part's bytes (FIPS 180-4) must equal HASH (E702), and the file must exist (E701). A part
-cannot change under a program unseen (D20).
+S45. The lock file `worlds/scene.lock` holds one line a part, its path from the repository's root and the SHA-256
+hash of its bytes (FIPS 180-4), written by `tools/world.py pin`. The hash of the part read must equal its entry
+(E702), and a part with no entry is refused (E705). A part cannot change under a program unseen (D20).
+
+```
+...
+include earth with place = (1.5e11, 0) m
+```
+
+accepted where `worlds/scene.lock` holds `worlds/parts/earth.scene` with the hash of its bytes. Refused, after the
+part was edited and not pinned again:
+
+```
+solar.scene:3:9-13: error E702: the part worlds/parts/earth.scene hashes to 4f1c...e2a0, and worlds/scene.lock pins
+  9b07...31d5.
+  help: read the change to the part, then run python tools/world.py pin to pin it again.
+```
 
 S46. The include graph has no cycle (E703); a part includes no part in version 1 (G3), so the graph's depth is one.
 
@@ -1879,10 +1895,11 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 | E607 | counts | S54 | NAME has two P lines | keep one |
 | E608 | counts | S56 | the force F of B is set twice over one span of time | another name, or spans that do not overlap |
 | E610 | counts | S28 | the model error "L" is stated twice | one line a label |
-| E701 | parts | S45 | the part PATH does not exist | the part's path, relative to this file |
-| E702 | parts | S45, D20 | the part PATH's hash is H', and the include pins H | check the part, then `world.py pin` |
+| E701 | parts | S44 | no part PART.scene in this file's folder or in worlds/parts/ | the part's name |
+| E702 | parts | S45, D20 | the part PATH hashes to H', and worlds/scene.lock pins H | read the change, then `world.py pin` |
 | E703 | parts | S46 | the parts include one another: P1 ... Pn | break the cycle |
 | E704 | parts | S44 | the part has no param NAME | its params |
+| E705 | parts | S45 | the part PATH has no entry in worlds/scene.lock | `world.py pin` |
 | E711 | data | S16 | KEY is no dataset of simulation/datasets | the nearest keys |
 | E712 | data | S16 | the dataset KEY has no measurement "L" | its labels |
 | E713 | data | S16, D13 | the measurement "L" was printed with no uncertainty (A0.40) | a measurement with its σ, or a stated range |
