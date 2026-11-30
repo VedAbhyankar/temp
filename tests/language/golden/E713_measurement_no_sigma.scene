@@ -1,0 +1,4 @@
+language 1
+scene "Example"
+body Moon
+  mass dataset NEWTON_PRINCIPIA "the Moon's mass, Book III"

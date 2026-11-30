@@ -1,0 +1,2 @@
+E202_part_stop.scene:3:1-4: error E202: a part holds no stop; the scene that includes it says when it ends.
+  help: remove the stop line from the part.

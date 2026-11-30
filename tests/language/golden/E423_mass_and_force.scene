@@ -1,0 +1,5 @@
+language 1
+scene "Example"
+body Ball
+  mass 0.5 kg
+  a (0, -9.8) m/s^2

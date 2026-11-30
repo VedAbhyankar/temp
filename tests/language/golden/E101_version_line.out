@@ -1,0 +1,2 @@
+E101_version_line.scene:1:1-5: error E101: the program does not state its version.
+  help: write "language 1" as its first line.

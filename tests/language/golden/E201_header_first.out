@@ -1,0 +1,2 @@
+E201_header_first.scene:2:1-4: error E201: a scene file opens with its header, scene "title", after the version line; found tier.
+  help: move the scene line to line 2.

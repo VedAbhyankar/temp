@@ -1,0 +1,3 @@
+language 1
+scene "Example"
+include earth with place = (1.5e11, 0) m

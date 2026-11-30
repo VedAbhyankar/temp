@@ -1,0 +1,4 @@
+language 1
+scene "Example"
+let reach = 2 * height
+let height = 20 m

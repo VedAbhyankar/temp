@@ -1,0 +1,4 @@
+language 1
+scene "Example"
+let a = b + 1 m
+let b = a

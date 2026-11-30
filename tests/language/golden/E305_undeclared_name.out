@@ -1,0 +1,2 @@
+E305_undeclared_name.scene:3:5-10: error E305: Nobody is no name this program declares.
+  help: declare a body Nobody, or name one the program declares: Cart.

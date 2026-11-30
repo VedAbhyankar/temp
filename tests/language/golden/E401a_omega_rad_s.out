@@ -1,0 +1,2 @@
+E401a_omega_rad_s.scene:6:9-14: error E401: an omega is in rad/s (an angle over a time), and Wheel's omega, 90 deg, is an angle.
+  help: write the angular speed with its time: 90 deg/s.

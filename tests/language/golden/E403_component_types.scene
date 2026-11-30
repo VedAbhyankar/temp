@@ -1,0 +1,4 @@
+language 1
+scene "Example"
+body Rim
+  v (omega * r, 0 m/s)

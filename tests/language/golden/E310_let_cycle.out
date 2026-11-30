@@ -1,0 +1,2 @@
+E310_let_cycle.scene:3:9-9: error E310: the lets a and b are defined through each other: a uses b, b uses a.
+  help: give one of them a value that uses neither.

@@ -1,0 +1,6 @@
+language 1
+part "The Earth, a body of the solar system"
+param place = (1.496e11, 0) m in [(1.4e11, 0) m, (1.6e11, 0) m]
+body Earth
+  gm 3.986004418e14 m^3/s^2 +- 8e5 m^3/s^2
+  x place

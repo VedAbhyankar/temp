@@ -1,0 +1,3 @@
+language 1
+scene "Example"
+watch landing: Ball.y reaches 0 m

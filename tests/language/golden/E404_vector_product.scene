@@ -1,0 +1,4 @@
+language 1
+scene "Example"
+let p = (3, 4) m
+let s = p * p
