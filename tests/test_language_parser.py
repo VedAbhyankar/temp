@@ -410,3 +410,375 @@ def test_a_missing_operand_fails_at_the_token_where_it_is_missing():
     parsed = parse_expression(tokens, start, file="t.scene")
     assert parsed.node is None
     assert tokens[parsed.failed_at].kind is K.NEWLINE
+
+
+# ==== The statements (B11): sections 2.2 to 2.4 and 2.7, the thirteen places of 2.10, and E200 to E218 ==================
+
+from simulation.language_next import parser as P  # noqa: E402
+
+GOOD_HEAD = 'language 1\nscene "Example"\n'
+CORPUS_ROOTS = (ROOT / "worlds", ROOT / "tests" / "language" / "corpus")
+
+
+def _run(text: str, path: str = "t.scene"):
+    return P.parse_program(text, path)
+
+
+def _codes(text: str) -> list:
+    return [e.code for e in _run(text).errors]
+
+
+def _only_error(text: str):
+    result = _run(text)
+    assert len(result.errors) == 1, [(e.code, e.message) for e in result.errors]
+    return result.errors[0]
+
+
+def _statements(text: str):
+    result = _run(text)
+    assert result.errors == (), [(e.code, e.message) for e in result.errors]
+    return [s.alternative for s in result.tree.body.statements]
+
+
+def _primary(expression):
+    """The primary of an expression without a sign, a power or a unit around it (section 2.5)."""
+    return expression.first.first.operand.base.primary
+
+
+def _postfix(expression):
+    return expression.first.first.operand.base
+
+
+def _span(error):
+    return (error.primary.line, error.primary.first, error.primary.last)
+
+
+# ---- each statement form (sections 2.2 and 2.3) ------------------------------------------------------------------
+
+
+def test_each_keyword_statement_gives_its_node():
+    text = GOOD_HEAD + (
+        "tier 5\n"
+        "tier 13b\n"
+        "let g = 9.8 m/s^2\n"
+        'param elevation = 45 deg in [30 deg, 60 deg] as "angle"\n'
+        "sweep n over 1, 2, 3\n"
+        "sweep h over 0 s to 2 s by 0.5 s\n"
+        "include Launcher with speed = 20 m/s, angle = 45 deg\n"
+        "bend A5.7 with the step\n"
+        'model error "the step" 0.01 s by "Euler" from "Hairer"\n'
+        "laws Newton Kepler\n"
+        "stop at 3 s\n"
+        "stop when landing\n"
+    )
+    kinds = [type(a) for a in _statements(text)]
+    assert kinds == [
+        S.Tier, S.Tier, S.Let, S.Param, S.Sweep, S.Sweep, S.Include, S.Bend, S.ModelError, S.Laws, S.Stop, S.Stop,
+    ]
+
+
+def test_a_param_keeps_its_value_bounds_and_label():
+    param = _statements(GOOD_HEAD + 'param elevation = 45 deg in [30 deg, 60 deg] as "angle"\n')[0]
+    assert param.name.text == "elevation" and param.label.text == '"angle"'
+    assert _primary(param.low).number.text == "30"
+
+
+def test_a_sweep_keeps_its_list_or_its_range():
+    listed = _statements(GOOD_HEAD + "sweep n over 1, 2, 3\n")[0]
+    assert listed.end is None and len(listed.rest) == 2
+    ranged = _statements(GOOD_HEAD + "sweep h over 0 s to 2 s by 0.5 s\n")[0]
+    assert ranged.rest == () and ranged.end is not None and ranged.step is not None
+
+
+def test_a_watch_has_its_label_its_reading_and_its_condition():
+    labelled = _statements(GOOD_HEAD + "watch landing: Ball.x reaches 0 m\n")[0]
+    assert labelled.head.text == "landing"
+    assert labelled.rest.target.name.text == "Ball"
+    assert labelled.rest.reading.steps[0].text == "x"
+    assert labelled.rest.condition.keyword.text == "reaches"
+    extreme = _statements(GOOD_HEAD + "watch top: Ball.y max\n")[0]
+    assert extreme.rest.condition.keyword.text == "max" and extreme.rest.condition.expr is None
+
+
+def test_a_watch_of_a_quoted_body_reads_it_by_its_name():
+    watch = _statements(GOOD_HEAD + 'watch "Cue ball".v meets Target on x\n')[0]
+    assert watch.rest is None and watch.head.text == "Cue ball"
+    assert watch.reading.steps[0].text == "v"
+    assert watch.condition.keyword.text == "meets" and watch.condition.on.text == "x"
+
+
+def test_a_stop_an_ask_and_its_variant():
+    ask = _statements(GOOD_HEAD + 'ask landing = Ball.v at landing as "speed" with drag on\n')[0]
+    assert ask.body.name.text == "landing" and ask.label.text == '"speed"'
+    assert ask.variant.switch.text == "drag" and ask.variant.state.text == "on"
+    bare = _statements(GOOD_HEAD + "ask Ball.v\n")[0]
+    assert bare.body.name is None and bare.body.expression is not None
+
+
+def test_evidence_compare_and_find_give_their_nodes():
+    text = GOOD_HEAD + (
+        'evidence "Newton": Moon.a.x at 0 s against dataset NEWTON_MOON "the fall"\n'
+        'compare Ball.x with 3 m as "check"\n'
+        "find elevation where range = 35 m within 1 cm\n"
+    )
+    assert [type(a) for a in _statements(text)] == [S.Evidence, S.Compare, S.Find]
+
+
+# ---- the generic form (section 2.4) and its blocks ---------------------------------------------------------------
+
+
+def test_a_construct_line_holds_its_word_and_its_phrase_items():
+    construct = _statements(GOOD_HEAD + "force push on Cart = (200, 0) N from 0 s to 2 s\n")[0]
+    assert construct.word.text == "force"
+    items = construct.phrase.items
+    assert items[0].word.text == "push"
+    assert items[1].connective.text == "on"
+    assert items[2].word.text == "Cart"
+    assert items[3].connective.text == "="
+    assert items[4].expression is not None and items[5].connective.text == "from"
+
+
+def test_a_block_holds_its_constructs_and_its_comments_at_both_ends():
+    text = GOOD_HEAD + (
+        "body Ball\n"
+        "  # the properties\n"
+        "  x 20 m\n"
+        "  v 0 m/s  # at rest\n"
+        "  # the end of the ball\n"
+        "stop at 3 s\n"
+    )
+    block = _statements(text)[0].block
+    assert [c.word.text for c in block.constructs] == ["x", "v"]
+    assert block.comments == ("# the properties",)
+    assert block.end_comments == ("# the end of the ball",)
+    assert block.constructs[1].comments == ("# at rest",)
+
+
+def test_a_block_with_no_comment_at_its_end_has_none():
+    body = _statements(GOOD_HEAD + "body Ball\n  x 20 m\n")[0]
+    assert body.block.end_comments == ()
+
+
+def test_a_block_node_defaults_its_end_comments_so_old_constructions_work():
+    block = S.Block(constructs=(), comments=(), span=S.Span(1, 1, 1, 1))
+    assert block.end_comments == ()
+
+
+def test_a_name_node_holds_its_text_without_quotes():
+    let = _statements(GOOD_HEAD + 'let y = "Ball"\n')[0]
+    assert _primary(let.value).name.text == "Ball"
+    body = _statements(GOOD_HEAD + 'body "Cue ball"\n')[0]
+    assert _primary(body.phrase.items[0].expression).name.text == "Cue ball"
+
+
+def test_the_header_annotations_are_a_block_of_constructs():
+    text = 'language 1\nscene "Ball"\n  view vertical\n  follow Ball\n  show position, velocity\ntier 0\n'
+    tree = _run(text).tree
+    assert tree.body.header.annotations is not None
+    assert [c.word.text for c in tree.body.header.annotations.constructs] == ["view", "follow", "show"]
+
+
+def test_a_part_file_opens_with_its_title_and_holds_no_header():
+    tree = _run('language 1\npart "The Earth"\nparam place = (1.496e11, 0) m in [(1.4e11, 0) m, (1.6e11, 0) m]\n').tree
+    assert isinstance(tree.body, S.PartFile) and tree.body.title.text == '"The Earth"'
+    assert [type(s.alternative) for s in tree.body.statements] == [S.Param]
+
+
+def test_a_program_parses_to_a_file_with_its_version_and_comments():
+    tree = _run("# the file\nlanguage 1  # the version\n" + GOOD_HEAD[len("language 1\n"):] + "tier 0\n").tree
+    assert tree.comments == ("# the file",)
+    assert tree.version.number.text == "1" and tree.version.comments == ("# the version",)
+
+
+# ---- the thirteen places of section 2.10, each decided both ways -------------------------------------------------
+
+
+def test_place_1_a_keyword_begins_its_statement_and_a_name_a_construct():
+    assert [type(a) for a in _statements(GOOD_HEAD + "let x = 1 m\n")] == [S.Let]
+    assert [type(a) for a in _statements(GOOD_HEAD + "body x\n")] == [S.Construct]
+
+
+def test_place_2_a_scene_or_a_part_follows_the_version_line():
+    assert isinstance(_run(GOOD_HEAD).tree.body, S.SceneFile)
+    assert isinstance(_run('language 1\npart "P"\n').tree.body, S.PartFile)
+
+
+def test_place_3_a_watch_label_has_its_colon_and_a_reading_has_none():
+    label = _statements(GOOD_HEAD + "watch landing: Ball.x reaches 0 m\n")[0]
+    assert label.head.text == "landing" and label.rest.target is not None
+    reading = _statements(GOOD_HEAD + "watch Ball.x reaches 0 m\n")[0]
+    assert reading.head.text == "Ball" and reading.rest.target is None
+
+
+def test_place_4_an_ask_label_has_its_equals_sign_and_an_expression_has_none():
+    assert _statements(GOOD_HEAD + "ask v = Ball.v\n")[0].body.name is not None
+    assert _statements(GOOD_HEAD + "ask Ball.v\n")[0].body.name is None
+
+
+def test_place_5_a_named_argument_has_its_equals_sign_and_a_positional_one_has_none():
+    value = _statements(GOOD_HEAD + "let f = polar(speed = 20 m/s, 45 deg)\n")[0].value
+    arguments = _primary(value).arguments.items
+    assert arguments[0].name.text == "speed" and arguments[1].name is None
+
+
+def test_place_6_a_name_followed_by_a_parenthesis_is_a_call_and_alone_a_name():
+    assert _primary(_statements(GOOD_HEAD + "let f = polar(1 m)\n")[0].value).arguments is not None
+    assert _primary(_statements(GOOD_HEAD + "let f = polar\n")[0].value).arguments is None
+
+
+def test_place_7_a_number_takes_a_unit_or_an_uncertainty_or_ends():
+    unit = _primary(_statements(GOOD_HEAD + "let x = 1 m\n")[0].value)
+    assert unit.unit is not None and unit.uncertainty is None
+    unc = _primary(_statements(GOOD_HEAD + "let x = 1 m +- 0.1 m\n")[0].value)
+    assert unc.uncertainty is not None and unc.uncertainty.plus_minus is not None
+    bare = _primary(_statements(GOOD_HEAD + "let x = 1\n")[0].value)
+    assert bare.unit is None and bare.uncertainty is None
+
+
+def test_place_8_a_slash_before_a_unit_is_part_of_the_unit_and_before_a_number_a_division():
+    unit = _primary(_statements(GOOD_HEAD + "let v = 1 m/s\n")[0].value)
+    assert unit.unit.below is not None
+    division = _statements(GOOD_HEAD + "let q = 1 m / (2)\n")[0].value
+    assert len(division.first.rest) == 1 and division.first.rest[0][0].kind is K.SLASH
+    assert division.rest == ()
+
+
+def test_place_9_an_expression_extends_as_far_as_it_can():
+    let = _statements(GOOD_HEAD + "let x = 1 m + 2 m * 3\n")[0]
+    assert len(let.value.rest) == 1
+
+
+def test_place_10_in_a_phrase_a_name_is_a_word_or_begins_an_expression():
+    word = _statements(GOOD_HEAD + "clock register 0.1 s\n")[0].phrase.items[0]
+    assert word.word is not None and word.expression is None
+    expr = _statements(GOOD_HEAD + "force Ball.x\n")[0].phrase.items[0]
+    assert expr.expression is not None and expr.word is None
+
+
+def test_place_11_a_sweep_takes_a_list_or_a_range_by_its_next_word():
+    assert _statements(GOOD_HEAD + "sweep n over 1, 2\n")[0].end is None
+    assert _statements(GOOD_HEAD + "sweep n over 1 to 2 by 1\n")[0].end is not None
+
+
+def test_place_12_each_or_a_primary_after_at():
+    each = _postfix(_statements(GOOD_HEAD + "let y = Ball.y at each top\n")[0].value)
+    assert each.sample.moment.event.text == "top"
+    primary = _postfix(_statements(GOOD_HEAD + "let y = Ball.y at 1 s\n")[0].value)
+    assert primary.sample.moment.primary is not None
+
+
+def test_place_13_a_condition_is_one_of_four_forms_and_nothing_else():
+    for text, keyword in [("reaches 0 m", "reaches"), ("meets Ground", "meets"), ("max", "max"), ("min", "min")]:
+        watch = _statements(GOOD_HEAD + f"watch W: Ball.x {text}\n")[0]
+        assert watch.rest.condition.keyword.text == keyword
+    assert _codes(GOOD_HEAD + "watch W: Ball.x sometimes\n") == ["E200"]
+
+
+# ---- the errors: E200 to E204, E210, E216, E215 and E218 at their spans -----------------------------------------------
+
+
+def test_E200_names_the_rule_and_the_token_where_it_fails():
+    error = _only_error(GOOD_HEAD + "let = 1 m\n")
+    assert error.code == "E200"
+    assert error.message.startswith("in let, expected one of") and error.message.endswith("found =.")
+    assert _span(error) == (3, 5, 5)
+
+
+def test_E201_refuses_a_tier_before_the_header_at_the_tier_span():
+    error = _only_error('language 1\ntier 0\nscene "Example"\n')
+    assert error.code == "E201"
+    assert _span(error) == (2, 1, 4)
+    assert error.message == 'a scene file opens with its header, scene "title", after the version line; found tier.'
+    assert error.help == "move the scene line to line 2"
+
+
+def test_E202_refuses_a_stop_in_a_part_at_the_stop_span():
+    error = _only_error('language 1\npart "The Earth"\nstop at 1 day\n')
+    assert error.code == "E202"
+    assert _span(error) == (3, 1, 4)
+    assert error.help == "remove the stop line from the part"
+
+
+def test_E203_refuses_a_label_not_followed_by_a_colon_at_the_next_word():
+    text = GOOD_HEAD + "body Ball\n  x 20 m\n  a -9.8 m/s^2\nwatch landing Ball.x reaches 0 m\nstop when landing\n"
+    error = _only_error(text)
+    assert error.code == "E203"
+    assert _span(error) == (6, 15, 18)
+    assert error.message == "in a watch, a label is followed by a colon; found Ball after the label landing."
+
+
+def test_E204_refuses_a_value_after_against_at_the_value_span():
+    error = _only_error(GOOD_HEAD + 'evidence "Newton": Moon.a.x at 0 s against 0.0027 m/s^2\n')
+    assert error.code == "E204"
+    assert error.message == "evidence sets a prediction against a dataset record; found a value."
+    assert _span(error) == (3, 44, 55)
+
+
+def test_E210_marks_the_bracket_that_is_not_closed_on_its_line():
+    error = _only_error(GOOD_HEAD + "let x = (1 m\n")
+    assert error.code == "E210"
+    assert _span(error) == (3, 9, 9)
+
+
+def test_E216_marks_the_second_value_of_two_in_a_row():
+    error = _only_error(GOOD_HEAD + 'body Ball 1 m "Cue"\n')
+    assert error.code == "E216"
+    assert _span(error) == (3, 15, 19)
+
+
+def test_E216_is_not_reported_when_a_word_or_a_comma_separates_the_values():
+    assert _run(GOOD_HEAD + 'body Ball 1 m, "Cue"\n').errors == ()
+    assert _run(GOOD_HEAD + 'body Ball 1 m speed "Cue"\n').errors == ()
+
+
+def test_E215_marks_the_number_after_a_quantity_in_a_phrase():
+    error = _only_error(GOOD_HEAD + "clock register 0.1 s 23\n")
+    assert error.code == "E215"
+    assert _span(error) == (3, 22, 23)
+
+
+def test_E218_refuses_a_unit_after_a_grouping_of_one_expression_through_the_unit():
+    error = _only_error(GOOD_HEAD + "let g = (gap) s\n")
+    assert error.code == "E218"
+    assert _span(error) == (3, 15, 15)
+    assert error.message.endswith("follows a grouping.")
+
+
+def test_E218_is_not_reported_after_a_grouping_of_two_values_or_a_name_times_a_unit():
+    assert _run(GOOD_HEAD + "let v = (3, 4) m\n").errors == ()
+    assert _run(GOOD_HEAD + "let g = gap * 1 s\n").errors == ()
+
+
+def test_E215_help_names_the_word_the_statement_expects_after_the_value():
+    error = _only_error(GOOD_HEAD + "param x = 1 m 2 m in [1 m, 3 m]\n")
+    assert error.code == "E215"
+    assert error.help == "separate the values with the word in, or write 1 1/s"
+
+
+def test_a_clean_program_has_no_errors_and_a_tree():
+    result = _run(GOOD_HEAD + "tier 0\n")
+    assert result.errors == () and result.tree is not None
+    assert P.parse(GOOD_HEAD + "tier 0\n").body.statements[0].alternative.label.text == "0"
+
+
+# ---- the accepted and the corpus programs parse with no error (B11's check) ------------------------------------------
+
+
+def _programs(roots):
+    found = []
+    for root in roots:
+        if root.exists():
+            found.extend(sorted(root.rglob("*.scene")))
+    return found
+
+
+@pytest.mark.parametrize("path", sorted(ACCEPTED.iterdir()), ids=lambda p: p.name)
+def test_every_accepted_program_parses_with_no_error(path):
+    result = _run(path.read_text(encoding="utf-8"), path.name)
+    assert result.errors == (), [(e.code, e.message) for e in result.errors]
+
+
+@pytest.mark.parametrize("path", _programs(CORPUS_ROOTS), ids=lambda p: str(p.relative_to(ROOT)))
+def test_every_corpus_program_parses_with_no_error(path):
+    result = _run(path.read_text(encoding="utf-8"), path.name)
+    assert result.errors == (), [(e.code, e.message) for e in result.errors]
