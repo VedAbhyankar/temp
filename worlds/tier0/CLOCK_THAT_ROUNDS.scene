@@ -7,7 +7,7 @@ clock register 0.1 s places 23
 
 body Scud
   x 0.0 m
-  v 1676.4 m/s +- 6.821210263296962e-13 m/s
+  v 3750 mph
   a 0.0 m/s^2
 
 body "Range gate"

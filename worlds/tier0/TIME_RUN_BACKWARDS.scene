@@ -4,6 +4,7 @@ tier 0
 bend A0.17 backward
 step -0.001 s
 
+# a throw at 20 m/s in the Earth's pull, read at 2 s: the state the backward run starts from
 body Ball
   x 20.36938 m
   v 0.35956 m/s
