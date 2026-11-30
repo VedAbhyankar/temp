@@ -1568,7 +1568,7 @@ ball.scene:4:5-15: error E419: the program's vectors have different counts of co
   4 |   x (0, 0, 0) m
     |     ----------- 3 components
   5 |   v polar(20 m/s, 45 deg)
-    |     ---------------------- 2 components
+    |     --------------------- 2 components
   help: write every vector with the scene's axes: (0, 0) m in a plane, or a vector of 3 for space.
 ```
 
@@ -1768,7 +1768,9 @@ E1. An error is a record with six fields: its code; its primary span, the file, 
 columns of the text at fault (columns counted in characters from 1, both ends included); its message, one sentence
 that says what is wrong and names what was found and what was wanted; its help, one sentence that gives the fix;
 its secondary spans, each a span with a short label (the first declaration of a name declared twice, the other vector
-of a mismatch); and its phase (lexical, syntax, names, types, tiers, counts, lowering, compiler). It prints in the
+of a mismatch), the primary span carrying a label of its own where the error compares two things (E419's "3
+components"); and its phase, one of the twelve the table of section 4.4 uses (lexical, syntax, names, types, tiers,
+counts, parts, data, params, lowering, run, compiler). It prints in the
 shape of Elm's and Rust's errors (review 11, item 5), the source lines shown under the first line where a secondary
 span exists:
 
@@ -1782,7 +1784,7 @@ FILE:LINE:FIRST-LAST: error CODE: message
 On `main` an error carried a line and a column with no end, no code and a fix chosen by the phase that caught it
 (review 6, items 1 to 6).
 
-E2. A code is the letter E and three digits; the first digit names the phase. A code keeps its meaning across
+E2. A code is the letter E and three digits; the first digit names the family of phases: 1 lexical, 2 syntax, 3 names, 4 types, 5 tiers, 6 counts, 7 the expansions (70x parts, 71x data, 73x params), 8 lowering and the run (E801 lowering, where the Scene refuses a value; E802 run, the run's answers), 9 compiler. A code keeps its meaning across
 versions: a later version adds codes and retires none. `python tools/world.py explain CODE` prints the code's page,
 generated from the table of section 4.4, with the rule it enforces and its two examples (part 2).
 
