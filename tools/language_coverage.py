@@ -96,7 +96,7 @@ def main():
 
     presets = ALL.values() if isinstance(ALL, dict) else ALL
     tiers = {p.key: str(p.tier) for p in presets if fnmatch.fnmatch(p.key, args.only)}
-    # mkdir takes the name: two runs in the same second get _2, _3, ... instead of sharing one directory
+    # mkdir takes the name: two runs in the same second get _2, _3 and so on, each with its own directory
     base = ROOT / "logs" / f"language_coverage_{time.strftime('%Y%m%d_%H%M%S')}"
     out, count = base, 1
     while True:

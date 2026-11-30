@@ -41,4 +41,4 @@ scene.stop_when(a_finishes)
 
 ### Sources
 
-The speeds 10.00 and 10.03 m/s and their ranges are labelled assumptions: the range is the half-unit of the last digit of the speed. The 0.03 s gap between the two finishes is a chosen margin of a close race, not a measurement.
+The speeds 10.00 and 10.03 m/s and their ranges are labelled assumptions: the range is the half-unit of the last digit of the speed. The 0.03 s gap between the two finishes is a chosen margin of a close race, set by hand.
