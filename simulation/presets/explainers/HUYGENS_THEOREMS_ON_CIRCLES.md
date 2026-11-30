@@ -20,7 +20,7 @@ A plane of two axes, stepped every millisecond, with eleven paths of kind `circl
 
 At t = 0 the paths lie at (r, 0) m, the Ball at (2, 0) m with velocity (0, 6) m/s. The readings table sets each path's a = v^2 / r beside its radius and speed: the three columns of the first sweep read 9, 4.5 and 2.25 m/s^2; of the second, 0.5, 2, 4.5 and 8 m/s^2; of the third, 1, 2 and 4 m/s^2. The tangential acceleration is zero on every circle, so the whole acceleration is the normal part v^2 / rho, with rho = r.
 
-At t = 0.3335 s (within 0.3335 +- 0.00051 s) the Faller reaches 6 m/s, the same speed as the Ball; the watch is validated. At t = 0.334 s (within 0.334 +- 0.0011 s) it has fallen 1 m, to y = -1.001 +- 0.0031 m. The Ball's normal part is 18 +- 2e-13 m/s^2, and the Faller's is its weight, 18 m/s^2. The run's speed at the stop, 6.012 m/s, is one step past 6 m/s: the Euler step of 0.001 s overshoots the exact 0.33333 s by 0.0007 s.
+At t = 0.3335 s (within 0.3335 +- 0.00051 s) the Faller reaches 6 m/s, the same speed as the Ball; the watch is validated. At t = 0.334 s (within 0.334 +- 0.0011 s) it has fallen 1 m, to y = -1.001 +- 0.0031 m. The Ball's normal part is 18 +- 2e-13 m/s^2, and the Faller's is its weight, 18 m/s^2. The stop is the end of the step that notices the event, as it is for every watch (A0.28): the run's speed there, 6.012 m/s, is one step past the event, the Euler step of 0.001 s overshooting the exact 0.33333 s by 0.0007 s. The event itself is located by its window and its calculator: at 0.333333 s the Faller is at −1.000 m, moving at 6.000 m/s.
 
 ### What it shows
 
