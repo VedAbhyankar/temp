@@ -35,7 +35,7 @@ At t = 786 864.96 s, the second kick, the velocity turns from 180° to 240°. Th
 
 At t = 2 358 000 s, 2 595 s before the period ends at 2 360 594.88 s, the 6-kick body is at (3.83132 × 10⁸ ± 1.1e5, −2.19564 × 10⁶ ± 9e4) m. Its distance from the Earth is 3.83139 × 10⁸ ± 1.1e5 m, 1.26 × 10⁶ m inside the circle, where the side it is on has its mid-point at 3.329 × 10⁸ m.
 
-At t = 2 361 600 s, the run's last step, 1005 s past the period, the 6-kick body reads (3.84891 × 10⁸ ± 1.1e5, 850 475 ± 9.1e4) m, moving at (488.521, 846.143) m/s. This reading lies outside the circle, 4.9 × 10⁵ m beyond its radius, and the other three bodies read 2.6 × 10⁵, 1.35 × 10⁵ and 6.9 × 10⁴ m beyond it. The cause is in the path, not in the physics: `polygon_path` clamps the side's index to the last side once t passes the period, and it then extends that side as a straight line, which leaves the polygon. A reading past 2 360 594.88 s is therefore not a polygon's. The stop time, 2 360 594.88 s, is read from the record as 27.3217 days; the run notices it at the step ending 2 361 600 s.
+At t = 2 361 600 s, the run's last step, 1005 s past the period, the 6-kick body reads (3.84891 × 10⁸ ± 1.1e5, 850 475 ± 9.1e4) m, moving at (488.521, 846.143) m/s. This reading lies outside the circle, 4.9 × 10⁵ m beyond its radius, and the other three bodies read 2.6 × 10⁵, 1.35 × 10⁵ and 6.9 × 10⁴ m beyond it. The cause is in the path: `polygon_path` clamps the side's index to the last side once t passes the period, and it then extends that side as a straight line, which leaves the polygon. A reading past 2 360 594.88 s is therefore not a polygon's. The stop time, 2 360 594.88 s, is read from the record as 27.3217 days; the run notices it at the step ending 2 361 600 s.
 
 ### What it shows
 
