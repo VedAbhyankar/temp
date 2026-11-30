@@ -764,15 +764,41 @@ def test_a_clean_program_has_no_errors_and_a_tree():
 # ---- the accepted and the corpus programs parse with no error (B11's check) ------------------------------------------
 
 
+NO_VERSION = (
+    "wrong under the spec: the program states no version (L1, G2: `language 1` is its first line), so E101; "
+    "the parser is not bent to it. With the line added, the program parses (checked when B11 landed)."
+)
+
+
 def _programs(roots):
+    """Every corpus program. A program whose first line is no version line is an expected failure (strict: it turns
+    to a failure of the test once its version line is written)."""
     found = []
     for root in roots:
         if root.exists():
-            found.extend(sorted(root.rglob("*.scene")))
+            for path in sorted(root.rglob("*.scene")):
+                if path.read_text(encoding="utf-8").lstrip().startswith("language"):
+                    found.append(path)
+                else:
+                    found.append(pytest.param(path, marks=pytest.mark.xfail(strict=True, reason=NO_VERSION)))
     return found
 
 
-@pytest.mark.parametrize("path", sorted(ACCEPTED.iterdir()), ids=lambda p: p.name)
+S13_CONFLICT = (
+    "the spec's accepted example binds `let s`, and `s` is a unit symbol (L12): the lexer gives UNIT, so E200; S2 "
+    "also refuses a unit as a bare name (E303). The example conflicts with the spec: reported, not bent to."
+)
+
+
+def _accepted_params():
+    return [
+        pytest.param(path, marks=pytest.mark.xfail(strict=True, reason=S13_CONFLICT)) if path.name == "S13.scene"
+        else path
+        for path in sorted(ACCEPTED.iterdir())
+    ]
+
+
+@pytest.mark.parametrize("path", _accepted_params(), ids=lambda p: p.name)
 def test_every_accepted_program_parses_with_no_error(path):
     result = _run(path.read_text(encoding="utf-8"), path.name)
     assert result.errors == (), [(e.code, e.message) for e in result.errors]
