@@ -3,7 +3,7 @@
 
 [[construct]]
 word = "integrator"
-forms = ["integrator <word: explicit euler | symplectic euler | velocity verlet>"]
+forms = ["integrator <method>"]
 slots.method = { type = "word: explicit euler | symplectic euler | velocity verlet", required = true }
 block = []
 phase = 1
@@ -28,8 +28,8 @@ since = 1
 [[construct]]
 word = "x"
 owner = "body"
-forms = ["x <vector length>"]
-slots.value = { type = "vector N", required = true }
+forms = ["x <value>"]
+slots.value = { type = "vector length", required = true }
 block = []
 phase = 1
 once = true
