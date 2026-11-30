@@ -225,7 +225,7 @@
 "A1.11",
 1,
 "engine",
-"Vectors never change and are never compared with =="
+"Vectors never change; equality is overlap"
 ],
 [
 "A1.12",

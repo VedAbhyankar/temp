@@ -194,16 +194,20 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A1.11",
-        "Vectors never change and are never compared with ==",
-        "A vector, once made, never changes; two agree when every axis's ranges overlap.",
+        "Vectors never change; equality is overlap",
+        "A vector, once made, never changes; two agree when every axis's ranges overlap, and == is not used to compare them. Long text: docs/notes/tier_notes/tier1.md, A1.11.",
         [f"{_VECTOR}.Vector.__setattr__", f"{_VECTOR}.Vector.__eq__", f"{_VECTOR}.agrees"],
         [f"{_MATH}test_vectors_are_never_compared_with_equals_and_never_change"],
+        kind="invariant",
+        bend=NoBend("an invariant of the value type, held in every mode, with no value to set"),
+        lift="held",
+        shown_by=("none yet", ),
+        book="none yet",
     ),
     Assumption(
         "A1.12",
         "Telemetry only grows",
-        "Each quantity a body reports is registered once, by the tier that computes it, and "
-        "never replaced or removed; a body reports every quantity registered for its kind.",
+        "Each quantity a body reports is registered once, by the tier that computes it, and never replaced or removed; a body reports every quantity registered for its kind. Long text: docs/notes/tier_notes/tier1.md, A1.12.",
         [
             "physics.kinematics.telemetry.TelemetryRegistry.register",
             f"{_PARTICLE}.telemetry",
@@ -212,14 +216,16 @@ ASSUMPTIONS = (
             f"{_MOTION}test_a_particle_reports_its_position_velocity_acceleration_and_speed",
             f"{_MOTION}test_the_telemetry_registry_only_grows",
         ],
+        kind="invariant",
+        bend=NoBend("the registry only grows in every mode, as the bends do (A0.43); a bend would falsify the record of a run"),
+        lift="held",
+        shown_by=("none yet", ),
+        book="none yet",
     ),
     Assumption(
         "A1.13",
         "Velocities add",
-        "The velocity of one body seen from another is the difference of their velocities, "
-        "with no limit on its size: Galilean relative motion. Its first omitted term, "
-        "|u + v| |u| |v| / c², is its model error (galilean_model_error), and a speed that may "
-        "reach c is refused, since Einstein's addition is then needed.",
+        "The velocity of one body seen from another is their difference (Galilean relative motion); a speed that may reach c is refused, since Einstein's addition is then needed. Long text: docs/notes/tier_notes/tier1.md, A1.13.",
         [f"{_CALCULATOR}.relative_velocity", "physics.kinematics.galilean.galilean_model_error"],
         [
             "tests/test_tier1_galilean.py::test_the_first_omitted_term_of_the_train_and_the_throw_is_uv_over_c_squared_of_the_sum",
@@ -228,19 +234,28 @@ ASSUMPTIONS = (
             "_75m_down",
             f"{_MOTION}test_rain_falling_at_8m_per_s_slants_at_10m_per_s_seen_from_a_car_doing_6",
         ],
+        kind="idealisation",
+        limit="Margin: the speeds over c. The first omitted term of the composition is |u + v| |u| |v| / c^2, the model error the calculator reports (Einstein 1905, on the addition of velocities).",
+        bend="A1.13",
+        lift="held",
+        shown_by=("CROSSING_STRAIGHT_OVER", "DECK_SPEED_SWEEP", "GALILEOS_SHIP_CABIN", "RAIN_AND_CAR", "RIVER_CROSSING", "SPEEDS_THAT_DO_NOT_ADD", ),
+        book="none yet",
     ),
     Assumption(
         "A1.20",
         "A path is prescribed in closed form",
-        "A prescribed path gives its place r(t), its velocity v = dr/dt and its acceleration "
-        "a = dv/dt as closed forms, each derivative worked by hand, so each value carries a "
-        "proven range; nothing causes the motion, and the path's vectors are of length, "
-        "velocity and acceleration and share one number of axes.",
+        "A prescribed path gives its place r(t), its velocity v = dr/dt and its acceleration a = dv/dt as closed forms, each derivative worked by hand, so each value carries a proven range. Long text: docs/notes/tier_notes/tier1.md, A1.20.",
         [f"{_PATH}.Path.state"],
         [
             f"{_CURVE}test_a_path_refuses_vectors_of_the_wrong_kind",
             f"{_CURVE}test_a_steady_circle_needs_an_acceleration_that_turns_with_the_body",
         ],
+        kind="idealisation",
+        limit="Margin: none against a cause. Each value's error is its proven range, and a path that is not the motion of a force has no cause checked.",
+        bend=NoBend("a prescribed path is the scene's input, and no bend sets a law of motion for it"),
+        lift="held",
+        shown_by=("HANDEDNESS_SWEEP", ),
+        book="none yet",
     ),
     Assumption(
         "A1.21",
@@ -299,17 +314,7 @@ ASSUMPTIONS = (
     Assumption(
         "A1.14",
         "A scene states its number of axes",
-        "A scene has one axis, two or three, chosen freely while it holds no body. With "
-        "bodies, before a run, a plane becomes space, every vector it holds given a z of "
-        "exactly zero, so every body stays in the plane z = 0; and space becomes a plane "
-        "only when every vector's z is exactly zero and no watch asks along z, or the change "
-        "is refused, naming what lies out of the plane. A line's bodies keep their one axis, "
-        "and a rigid body its two. On a line the values are quantities and the bodies Tier "
-        "0's Particle1D; in two or three axes the values are vectors of exactly that many "
-        "axes and the bodies Tier 1's Particle. A scene's universe may bend the most axes to "
-        "four (A0.43), chosen while the scene holds no body and no field: gravitation there "
-        "falls as 1 / r^3 by Gauss's law, and the laws' check takes the exterior derivative's "
-        "parts in place of the curl, which needs two axes at least.",
+        "A scene has one, two or three axes, chosen while it holds no body; a plane becomes space only when every z is exactly zero, and A0.43 bends the most axes to four. Long text: docs/notes/tier_notes/tier1.md, A1.14.",
         [
             f"{_SCENE}._checked_axes",
             "mathematics.calculus.curl",
@@ -328,6 +333,12 @@ ASSUMPTIONS = (
             f"{_PLANE}test_a_plane_becomes_space_with_every_body_in_z_0_and_back_only_when"
             "_all_stay_there",
         ],
+        kind="scope",
+        limit="Margin: none in value, the number is an integer checked exactly, and a z off zero is refused at the change, naming the body. Four axes make gravitation fall as 1/r^3 (Gauss's law).",
+        bend="A1.14",
+        lift="held",
+        shown_by=("FOUR_AXES_ORBITS", "MOON_LIBRATION", "POINSOT_CONSTRUCTION", "PRECESSION_OF_THE_EQUINOXES", "TENNIS_RACKET_FLIP", "TOUTATIS_TUMBLES", ),
+        book="none yet",
     ),
     Assumption(
         "A1.26",

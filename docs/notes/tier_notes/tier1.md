@@ -1135,3 +1135,43 @@ An angle is dimensionless and in radians; degrees convert by pi/180; the series 
 ### A1.10 y is up
 
 x runs along the level ground and y up; in three axes z runs across, and an azimuth turns from x toward z.
+
+### A1.11 Vectors never change and are never compared with ==
+
+A vector, once made, never changes; two agree when every axis's ranges overlap.
+
+### A1.12 Telemetry only grows
+
+Each quantity a body reports is registered once, by the tier that computes it, and never replaced or removed; a body reports every quantity registered for its kind.
+
+### A1.13 Velocities add
+
+The velocity of one body seen from another is the difference of their velocities, with no limit on its size: Galilean relative motion. Its first omitted term, |u + v| |u| |v| / c², is its model error (galilean_model_error), and a speed that may reach c is refused, since Einstein's addition is then needed.
+
+### A1.14 A scene states its number of axes
+
+A scene has one axis, two or three, chosen freely while it holds no body. With bodies, before a run, a plane becomes space, every vector it holds given a z of exactly zero, so every body stays in the plane z = 0; and space becomes a plane only when every vector's z is exactly zero and no watch asks along z, or the change is refused, naming what lies out of the plane. A line's bodies keep their one axis, and a rigid body its two. On a line the values are quantities and the bodies Tier 0's Particle1D; in two or three axes the values are vectors of exactly that many axes and the bodies Tier 1's Particle. A scene's universe may bend the most axes to four (A0.43), chosen while the scene holds no body and no field: gravitation there falls as 1 / r^3 by Gauss's law, and the laws' check takes the exterior derivative's parts in place of the curl, which needs two axes at least.
+
+### A1.15 A watch names its axis
+
+In two or three axes a watch asks about one named axis: when a component of position or velocity reaches a value, or when two bodies line up along it. The simulation's crossing and the calculator's moments are both found on that axis, the calculator's by Tier 0's closed form on its components; on a line no axis is named.
+
+### A1.16 Every step checks every axis
+
+After every step each body's position and velocity agree with the calculator's on every axis, or the step fails: an axis that drifts out of its range is never hidden by the others.
+
+### A1.17 An event's window holds every axis
+
+The state window of an event holds each axis of position and velocity over the event's proven time window: each axis's hull of its recorded ranges, the position's widened by that axis's own bulge between boundaries, |a_i|*dt**2/8.
+
+### A1.18 A vector reads axis by axis
+
+Whatever leaves the simulation gives a vector component by component, each with its own range, and its length besides; a run records and writes out a column per axis.
+
+### A1.19 Relative motion is read from the engine
+
+One body's motion seen from another is the engine's Galilean subtraction of their velocities and positions (A1.13), read by the simulation, and worked out by the engine alone; a line scene, Tier 0's, has none.
+
+### A1.20 A path is prescribed in closed form
+
+A prescribed path gives its place r(t), its velocity v = dr/dt and its acceleration a = dv/dt as closed forms, each derivative worked by hand, so each value carries a proven range; nothing causes the motion, and the path's vectors are of length, velocity and acceleration and share one number of axes.
