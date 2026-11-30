@@ -2696,3 +2696,179 @@ The sentences are made from the checked program by the tables alone (T4), so the
 program that runs, line for line, and no model stands between the program and its explanation. The defaults are
 listed because each is a choice the description left open; the parameter search of language.md section 7 asks the
 person for those that change the answers to the questions.
+
+## 10. The tests
+
+### 10.1 The modules
+
+Q1. The tests proper to a language (review 10, F21) are these modules. A module of the suite runs in under a minute;
+a run that takes longer is a tool run detached, through `tools/queue_run.py`, with its log under `logs/`.
+
+| Module | What it holds | Where it runs |
+|---|---|---|
+| `tests/test_language_tables.py` | the tables load and validate: each unit's scale exact where its kind is `exact` (`mph` is 1397/3125), each row's fields present (I6 to I8) | the suite |
+| `tests/test_language_lexer.py` | the lexer alone (Q2) | the suite |
+| `tests/test_language_parser.py` | the parser alone (Q2) | the suite |
+| `tests/test_language_types.py` | units, types and the evaluation (L12 to L15, S10 to S19) | the suite |
+| `tests/test_language_check.py` | names, signatures, tiers, axes, counts, defaults, params, sweeps and parts (S1 to S56) | the suite |
+| `tests/test_language_golden.py` | the golden diagnostics (Q3) | the suite |
+| `tests/test_language_generated.py` | the programs generated from the grammar (Q5) | the suite, at the counts of Q5 |
+| `tests/test_language_lower.py` | the intermediate form and the lowering (I1 to I5, W1 to W3) | the suite |
+| `tests/test_language_printer.py` | the printer's rules (K1 to K9) on the spec's examples | the suite |
+| `tests/test_language_answers.py` | the answers from a run (W6 to W10), `find` included | the suite |
+| `tests/test_language_tools.py` | each command of `world.py` on a program of `tests/language/` (T1 to T8) | the suite |
+| `tests/test_language_conformance.py` | the specification against the tables and the code (Q9) | the suite |
+| `tests/test_language_performance.py` | the compiler's time on 200 bodies (Q8) | the suite |
+| `tests/test_language_corpus.py` | every program of `worlds/` checked, printed and lowered (Q7) | the suite |
+| `tests/test_language_tierNN.py` | one module a tier: each construct row of the tier, its example checked and lowered to its calls (B-K sprints) | the suite |
+| `tools/language_parity.py` | the bit-for-bit round trip of every preset's program (Q6) | detached |
+| `tools/language_corpus.py` | every program of `worlds/` run to its stop, and the generated programs at volume (Q7) | detached |
+
+### 10.2 The lexer and the parser alone
+
+Q2. The lexer's tests give a program's tokens, each with its class, its text and its span: the spec's accepted
+programs, the ties of L7 (`1e3` a NUMBER, `14e` a LABEL, `A5.27` an ASSUMPTION, `A5.x` three tokens), the INDENT and
+DEDENT of L5 at the end of a file with open blocks, and the comments as trivia on the token after them (L3). The
+parser's tests give the tree of each production of sections 2.2 to 2.6, and each of the thirteen places of section
+2.10 is decided both ways by a pair of programs: a watch's label and a watch's reading, a call and a name, the unit's
+slash and a division, a word and an expression in a phrase.
+
+### 10.3 Golden diagnostics
+
+Q3. A golden case is a program and the output `world.py check` prints for it, exactly, in a pair of files of
+`tests/language/golden/`: `E401_mass_in_seconds.scene` and `E401_mass_in_seconds.out`. The test checks every case
+and compares the output's text with the `.out` file, character for character; a case whose name ends in `.run.out` is
+run as well, for the codes the lowering and the run give (E801, E802).
+
+1. Every code of section 4.4 with W11 and K3 has a case: 87 codes. The specification gives a refused program with its
+   exact message for 42 of them, extracted by Q4; build sprint B28 writes a case for each of the other 45 from its
+   rule's statement and the message template of the code table.
+2. A case that needs a fixture holds it beside the program: a part and a lock file of its own for E701 to E705 (the
+   checker takes the lock file's path as an argument, `worlds/scene.lock` by default), and a dataset named by its real
+   key for E711 to E714, the measurement printed with no uncertainty for E713 and an upper limit for E714 chosen from
+   `simulation/datasets` as it stands, with the key and the label in the case's first comment.
+3. E901 has no program by design: each E901 is a missing rule (E7). Its test replaces an engine function the lowering
+   calls by one that raises `KeyError`, and checks the output's form, `FILE:LINE:FIRST-LAST: error E901: the compiler
+   failed on this line: KeyError: ...`, and the exit status 2.
+4. A golden file changes by hand, in the commit that changes the message, with the reason in the commit's message;
+   the harness has no option that rewrites the `.out` files, so a changed message is a decision someone read.
+5. Each message and help line is checked by the word style's rule (`tools/style.py`), since the person reads them.
+
+### 10.4 The specification's examples
+
+Q4. `tools/language_examples.py` reads this specification and writes its examples as tests: each rule's accepted
+program to `tests/language/accepted/RULE.scene`, and each refused program with its error block to a golden case,
+`...` expanded to the lines `language 1` and `scene "Example"` and the file named as the error names it. An example
+stated with a condition ("accepted where the dataset holds that label") carries its fixture. A test extracts the
+examples again and compares them with the committed files, so a change to an example of the specification and a
+change to its test land in one commit, and every accepted example checks with no error.
+
+### 10.5 Programs generated from the grammar
+
+Q5. The generator, `tests/language/generate.py`, makes programs by the standard library's `random.Random` from a seed,
+so a run reproduces from its seed, in two levels (QuickCheck, K. Claessen and J. Hughes, ICFP 2000; grammar-based
+fuzzing with code fragments, C. Holler, K. Herzig and A. Zeller, USENIX Security 2012).
+
+- Level 1 derives trees from `tables/grammar.ebnf`, bounded in depth: past depth 6 a nonterminal takes its shortest
+  alternative. The leaves come from pools: names that avoid the reserved words, quoted names with both escapes,
+  numbers in each form of L7 (an integer, a decimal, a leading point, a signed exponent), units of the table with
+  products, powers, the one slash and the reciprocal, strings, assumption ids, and comments attached to statements.
+  The statements stand in the canonical order of K5.
+- Level 2 makes programs that check, from the construct table: rows the stated tier admits, each slot filled by its
+  type (a quantity of the slot's dimension in a unit of that dimension chosen from the table, with its prefixes; a
+  vector of N; a count; a word of the slot's list; a reference to a name declared anywhere in the program, above or
+  below), watches on declared bodies, one stop, and questions.
+
+The properties, for every generated program t:
+
+1. parse(print(t)) = t, trees compared as K2 compares them.
+2. print(parse(print(t))) = print(t).
+3. The checker reports no error on a program of level 2.
+4. lower(parse(print(t))) = lower(t) for a program of level 2, the forms compared as their JSON (I5), bit for bit.
+5. A mutant (one token deleted, doubled, or replaced by a token of another class; one line's indent changed by one
+   space; a fragment of another program spliced in) gives diagnostics whose spans lie inside the text, in the order of
+   their spans, at most 50, with no exception and no E901; the lexer and the parser end on every input.
+
+On a failure the harness shrinks the program, removing statements and block lines and replacing an expression by one
+of its parts while the property still fails, and prints the seed and the shrunk program. The suite runs 300 programs
+of level 1, 200 of level 2 and 300 mutants with the seeds 0 to 799; the detached corpus run (Q7) runs 10 000 of each
+kind with a seed written to its log.
+
+### 10.6 The bit-for-bit round trip of every preset
+
+Q6. `tools/language_parity.py` takes each preset whose program in `worlds/` is whole (no `# not yet:` line, no error)
+and compares the preset and its program in two ways.
+
+1. The calls. The preset's build function runs on a recording proxy (the present writer's, moved to
+   `tools/scene_recorder.py` at the switch, M8) and gives its calls; the program's intermediate form gives its calls.
+   They are equal when the methods stand in one order and each argument is equal bit for bit: a quantity's value,
+   lower and upper ends by `float.hex`, and its dimension; a vector component by component; a reference by the index
+   of the call that declared its object; a count, a word, a switch and a text by equality.
+2. The readings. The preset and the program are each built on a fresh Scene; each gives the snapshot of
+   `tools/compare_runs.py` after its 20 steps (floats by `float.hex`), and, for a scene with a stop, the record of its
+   run to the stop (W5): each watch's events with their windows, every body's final state, the Laws table's verdicts
+   and the evidence rows. The two are equal when their JSON is equal.
+
+The verdict of each preset is one of equal, calls differ (the first call and argument that differ) and readings
+differ (the first reading that differs), written to `parity.tsv` in the run's log. The tool runs detached, through
+`tools/queue_run.py`, and takes `--tier T` for one tier's presets, the form the cutover's gate uses (M12). The round
+trip of `tests/test_language.py` on `main` compares the bodies' places and velocities by the overlap of their ranges
+(review 10); Q6 compares the bits.
+
+### 10.7 The corpus
+
+Q7. The corpus is every program of `worlds/`, parts included, and it is checked on every change to the language, its
+tables, `worlds/` or the engine, in two parts.
+
+1. `tests/test_language_corpus.py`, in the suite: each program checks with no error, or with E604 alone where the
+   migration's record lists it with no stop (D31); `fmt --check` finds it canonical; it lowers to a form; `explain`
+   reads it back with no exception. A part is checked as a part (G3). The build sprint that writes the test measures
+   its time on the corpus; above a minute, the test takes the programs changed since the base commit and the detached
+   run takes the rest.
+2. `tools/language_corpus.py`, detached: each program run to its stop, each member of a sweep, and its record (W5)
+   compared with the record of the same program at the base commit. The base's records are made once a commit and
+   shared by the worktrees, as `tools/base_snapshot.py` shares the snapshots of `compare_runs.py`, in
+   `~/.cache/physics-engine-gates/language/<sha>.json`; every reading that a change moves is listed with its program.
+   The run adds the generated programs of Q5 at volume.
+
+The verifier (`.claude/agents/verifier.md`) runs both parts for a branch that touches those paths, before the
+reviewer merges it.
+
+### 10.8 The compiler's time
+
+Q8. The program of the test holds 200 bodies, each a block with a mass, a place `(k, 0) m` and a velocity
+`polar(20 m/s, k deg)` with k from 0 to 199, so no two calls of `polar` share their arguments; a force on each body
+from 0 s to 1 s; a watch on each body; and one stop: about 1 200 lines. The compiler (lexing, parsing, checking and lowering
+to the form; the Scene's construction belongs to the run) takes under 1 s, the median of three runs, on the reference
+machine, the owner's ten-core computer, where the test was measured.
+
+The bound rests on a measurement of the present compiler, taken on 2026-12-01 on that machine with a program of 200
+bodies, each with a mass, a place and `polar(20 m/s, k degrees)`: 1 006 lines parsed in 0.011 s to 0.015 s and
+compiled in 0.85 s to 0.94 s over three runs. Under `cProfile`, `mathematics.angles.polar` held about nine tenths of
+the time in 600 calls, three a body, since the present compiler evaluates a value in its checks of the dimension and
+again to lower it; each call sums the series of the proven enclosures of sine and cosine, about 1.4 ms a call. The
+new checker evaluates each expression once, its type and its value in one walk (S19), so the 200 calls of `polar`
+take about 0.3 s, and the rest of the program has about 0.7 s, some forty times what the present parser takes to parse
+them. Calls of the function table are kept on the exact values of their arguments, since each function is pure
+(S19), so a program that writes `polar(20 m/s, 45 deg)` for every body evaluates it once.
+
+A second case of 400 bodies takes under 2.2 times the first, so a pass whose time grows faster than n log n fails it:
+the stable topological order of I3 and the resolution of names of S3 are each O(n log n) at most, and every other
+pass visits each statement a bounded number of times (S47).
+
+### 10.9 The specification against the code
+
+Q9. `tests/test_language_conformance.py` holds the specification and the code to one another:
+
+1. `tables/grammar.ebnf` equals the EBNF of section 2, with K3's form of the uncertainty, read from this file.
+2. The unit table of L12, the function table of S17 and the code table of section 4.4, with the rows W11 and K3 add,
+   equal the rows of `units.toml`, `functions.toml` and `codes.toml`.
+3. The parser accepts every program level 1 derives, and the checker every program level 2 derives (Q5, properties
+   1 and 3).
+4. Every row of the construct table has a `say` and an `example`; every slot of the row appears in its `say`; each
+   example checks with no error and lowers to calls of the row's methods.
+5. Each Scene method a row's template names exists on the Scene, and each argument it names is a parameter of the
+   method (`inspect.signature`).
+6. `simulation/language/MANUAL.md` and the files of `tools/editors/scene/` equal their generator's output; every
+   keyword, unit, function and construct word of the tables appears in the editor's grammar; each pattern compiles
+   with Python's `re`, and on the spec's accepted programs it gives each token the class the lexer gives it.
