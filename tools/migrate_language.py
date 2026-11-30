@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 from simulation.language.lexer import tokenize  # noqa: E402
 from simulation.language.units import UNITS as PRESENT_UNITS  # noqa: E402
 
-RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.5", "M3.6", "M3.7", "M3.8", "M3.1")
+RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.5", "M3.6", "M3.7", "M3.8", "M3.9", "M3.1")
 
 # The names version 1 reserves (L9, L12, S17): a bare name may not be one of them (D3, rule S2).
 VERSION1_KEYWORDS = frozenset("""language scene part tier let param sweep include bend model watch stop ask
@@ -394,6 +394,31 @@ def m3_8(text):
     return replace(text, edits), notes
 
 
+def m3_9(text):
+    """M3.9: ask angle between A.v and B.v is ask angle(A.v, B.v) (D25)."""
+    tokens = tokens_of(text)
+    edits, notes = [], []
+    for index, token in enumerate(tokens):
+        if not (is_name(token, "ask") and first_on_line(tokens, index)
+                and is_name(at(tokens, index + 1), "angle") and is_name(at(tokens, index + 2), "between")):
+            continue
+        line = line_tokens(tokens, index)
+        ands = [j for j in line if j > index + 2 and is_name(tokens[j], "and")]
+        if not ands:
+            notes.append(note(token, "M3.9", "by hand", "angle between without and"))
+            continue
+        and_index = ands[0]
+        after = [j for j in line if j > and_index]
+        if any(tokens[j].kind == "NAME" and tokens[j].text in VERSION1_KEYWORDS for j in after):
+            notes.append(note(token, "M3.9", "by hand", "a clause after the second vector"))
+            continue
+        left = raw_between(text, token.line, end_col(tokens[index + 2]), tokens[and_index].col).strip()
+        right = raw_between(text, token.line, end_col(tokens[and_index]), end_col(tokens[line[-1]])).strip()
+        edits.append((token.line, tokens[index + 1].col, end_col(tokens[line[-1]]), f"angle({left}, {right})"))
+        notes.append(note(token, "M3.9", "applied", f"angle between {left} and {right} -> angle({left}, {right})"))
+    return replace(text, edits), notes
+
+
 RULES = {
     "M3.1": m3_1,
     "M3.2": m3_2,
@@ -403,6 +428,7 @@ RULES = {
     "M3.6": m3_6,
     "M3.7": m3_7,
     "M3.8": m3_8,
+    "M3.9": m3_9,
 }
 
 

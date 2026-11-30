@@ -55,3 +55,7 @@ def test_m3_7_takes_the_next_digit_where_the_name_is_taken():
 
 def test_m3_8_writes_a_bend_range_with_to():
     assert rewrite("M3.8", "bend A7.6 (0, 2)\n") == "bend A7.6 0 to 2\n"
+
+
+def test_m3_9_writes_angle_between_as_a_call():
+    assert rewrite("M3.9", "ask angle between A.v and B.v\n") == "ask angle(A.v, B.v)\n"
