@@ -12,9 +12,9 @@ Five bodies at rest, each at the place its written root stands for: the range [n
 
 ### Look
 
-At the start, the root 1306 punti stands at 1.24554 ± 0.018 m, the root 1329 at 1.26746 ± 0.019 m, the root 1460 at 1.39235 ± 0.02 m, the root 1131 at 1.0787 ± 0.016 m and the root 1159 at 1.1054 ± 0.016 m.
+At t = 0.000 s, the root 1306 punti stands at 1.24554 ± 0.018 m, the root 1329 at 1.26746 ± 0.019 m, the root 1460 at 1.39235 ± 0.02 m, the root 1131 at 1.0787 ± 0.016 m and the root 1159 at 1.1054 ± 0.016 m.
 
-At the stop nothing has moved: a root is a number, and the run only checks that each range holds its root.
+At t = 0.001 s, the stop, nothing has moved: a root is a number, and the run only checks that each range holds its root.
 
 ### What it shows
 
