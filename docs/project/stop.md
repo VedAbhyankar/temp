@@ -16,7 +16,9 @@ step's output must meet are in `docs/project/depth.md`.
    primary paper.
 5. The explainers. Narrated stage by stage, numbers read from the runs.
 6. The language. Every preset of the stop written whole and as a person would write it; each new construct in the
-   grammar (`docs/project/plans/language.md` section 4) and the manual (`simulation/language/MANUAL.md`).
+   grammar (`docs/project/plans/language.md` section 4) and the manual (`simulation/language/MANUAL.md`). Then the
+   cutover (language.md section 13): the program in `worlds/` becomes the preset, its Python build function is
+   deleted, and `compare_runs` shows every reading unchanged.
 7. The figures. From the library, for the lessons and the explainers.
 8. The lab page. `python tools/build_lab.py <tiers>`.
 9. The sandbox. The stop's families under the frame budget, with their controls and their first minute.

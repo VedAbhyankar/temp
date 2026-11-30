@@ -799,6 +799,32 @@ of Tier 5, `tier5: a World's sensitivities read out`, logged).
 | 9 | `with relativity off` and its kin: a variant that runs the scene again under a switched model | Accept; it is the "theories side by side" directive in one line, and the platforms plan's section 6 builds the view on it. |
 | 10 | Where the compiler lives: `simulation/language/` or a fourth package | In the simulation engine. It produces Scene calls and nothing else; a fourth package would import everything the simulation does and add a layer with one client. |
 
+## 13. The cutover: every world a program (owner note 153, 2026-11-30)
+
+Today a preset is a Python object: a build function of a Scene, hints for the sandbox (focus, view, shows, strobe,
+stacked, compare), an evidence function and a saved run, and its program in `worlds/` is written from it and compiled
+back as a check. At the end every preset, lesson world, figure run, film and benchmark world is a program, and the
+Python build functions are gone. The cutover runs tier by tier, at each stop's step 6:
+
+1. The header. A program carries everything a preset carries: its title and one-line description, its tier, the body
+   the explainer follows, the view and the vectors shown, the strobe, the step sizes compared side by side. Each is a
+   construct of the grammar with its line in the manual.
+2. The evidence. A preset's comparison with the record is a construct: the reading, the dataset record that holds the
+   measurement (`simulation/data`), and the theory it tests; the compiler checks that both are quantities of one
+   dimension, and the run sets them side by side in standard uncertainties, as the evidence functions do now.
+3. The loader. `simulation/presets` builds each preset of a cut-over tier by compiling its program; the preset's
+   explainer and saved run are found by its key. A preset of a cut-over tier with a Python build function fails
+   `tests/test_architecture.py`.
+4. The gate. `tools/world.py check` round-trips every program of the tier, and `tools/compare_runs.py` shows every
+   reading of the tier unchanged, bit for bit, before the Python build function is deleted.
+5. The rest. The presets "outside the Scene" (59, Tiers 14a to 19: wave functions, fields, spectra) need the
+   constructs of their physics before they can be cut over, and are built with their stops. Films become programs
+   with a shot construct; the sandbox saves every edit as a program; the book's problems and the free-body benchmark
+   are programs from the start.
+
+The measure is the count of presets whose source is a program, by tier, kept in `docs/lab/language_coverage.md`
+beside the count written whole.
+
 ## Built
 
 Sprint 1 of the language (2026-11-15, branch `lang/compiler-1`; owner note 135). Built: `simulation/language/`,

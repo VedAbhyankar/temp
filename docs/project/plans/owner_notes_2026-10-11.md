@@ -718,3 +718,9 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      done) restarts from its saved runs. Up to seven agents at once (CLAUDE.md), the march of `roadmap.md` in order:
      Stop 1 to the owner's sign-off, then M2 (Stops 2 and 3, the product core, the films, the free-body benchmark),
      M3, M4 and M5. The films start now, since any preset can be filmed once the generic layout lands.
+
+153. The owner, 2026-11-30: every preset and every scene uses only the scripting language. Until now a program was
+     written from its Python preset and compiled back as a check; the Python stayed the source. Written into
+     `language.md` section 13 (the cutover), `stop.md` step 6 and `roadmap.md`: at each stop the program in `worlds/`
+     becomes the preset, its Python build function is deleted once `compare_runs` shows every reading unchanged, and
+     the header, the evidence and the loader are constructs and code of the language; Tiers 0 and 1 are cut over first.
