@@ -1,10 +1,9 @@
 """History's examples of numbers and small mechanics, each with the figures its source gives.
 
-The Patriot's clock at Dhahran, cut after 23 binary places; Galileo's folio 107v in punti and
-beats; Sagredo's rule of a speed in proportion to the distance fallen, which never starts;
-Derivation: docs/notes/tier_notes/tier0.md, "A clock that chops" and "A speed in proportion to the
-distance"; docs/notes/tier_notes/tier3.md for Leibniz.
-Proof: tier0.md, "Methods and proofs", `tier0_history.py`, the module."""
+The Patriot's clock at Dhahran, Galileo's folio 107v, Sagredo's rule of a speed in proportion to the distance
+fallen, and Leibniz's two bodies of 1686. Each build function calls the Scene's public methods only.
+Derivation and sources: docs/notes/tier_notes/tier0.md, "Methods and proofs", `tier0_history.py`.
+"""
 
 from mathematics.quantity import (
     DIMENSIONLESS,

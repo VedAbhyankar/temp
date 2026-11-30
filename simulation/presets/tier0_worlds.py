@@ -1,11 +1,8 @@
 """Tier 0's worlds, built at Stop 1: the historical apparatus a family lacked.
 
-Galileo's inclined plane as the Third Day of the Two New Sciences tells it (pp. 178 to 179): a plank
-of 12 braccia lifted 1 and 2, a ball timed down it and down its fractions. The Third Day prints no
-reading; the record the run is set beside is folio 107v's eight distances, on Drake's reconstruction
-of the plane (2100 punti long, lifted 60 punti), under the two models of the folio's errors of
-docs/book/src/02-falling.md section 2.9 that can test the law of squares.
-Derivation and sources: docs/notes/tier_notes/tier0.md; dossier docs/lab/experiments/GALILEO_PLANE.md.
+Galileo's inclined plane (the Third Day, pp. 178 to 179) and folio 107v's eight distances, under the two
+models of the folio's errors that can test the law of squares. Sources and derivation: docs/notes/tier_notes/
+tier0.md, "Methods and proofs", `tier0_worlds.py`; dossier docs/lab/experiments/GALILEO_PLANE.md.
 """
 
 from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, between, decimal, sqrt
@@ -118,14 +115,10 @@ def _implied_unit(scene, model="least count"):
 
 
 def _plane_evidence(scene):
-    """Folio 107v's eight distances, the record, beside the run's plane: constant acceleration gives
-    d = k n^2 at the equal times n u, k the scale fitted to the folio under the model (the one constant
-    taken from the readings, seven degrees of freedom left to test the squares). Under each model of
-    the folio's errors that can judge the law (the least count and a tenth of a beat; the table's own
-    scatter is fitted to the law, and judges nothing about it), the squares' separation reading by
-    reading; the rival of a uniform speed c n, fitted the same way; and the unit the run's plane
-    implies beside Drake's beat of 0.55 s, which he prints without an uncertainty (undecided).
-    The Third Day itself prints no reading; its claims are not tested here."""
+    """The folio 107v rows beside the run's plane: d = k n^2 against the rival c n under each model of the
+    folio's errors, and the unit the plane implies beside Drake's beat (undecided). Proof: tier0.md,
+    "Methods and proofs", `tier0_worlds.py`, _plane_evidence.
+    """
     if scene.time.value == 0.0:
         scene.run()
     rows = []
