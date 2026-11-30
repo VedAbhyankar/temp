@@ -109,6 +109,7 @@ coordinator's notes (`docs/project/plans/owner_notes_2026-10-11.md`) receive the
 | D30 | The new compiler is built beside the present one, in `simulation/language_next/`, and replaces it in one commit, the switch (M8), once it passes the corpus. The presets' programs are written as files by the present writer and migrated before the switch. | `simulation/language/` keeps the sandbox's File > Open program... and the coverage run working while the new compiler grows; the switch is one commit so no state holds two compilers that read one file two ways. | no |
 | D31 | A program migrated from a preset that has no stop receives no stop the migration invents. The migration lists it, its file is refused with E604 until its tier's cutover writes the stop its lesson reads, and the corpus counts it as "no stop" (M5, M13). | A stop is a fact of the world the program records (D19). A preset with no stop runs in the sandbox until the person pauses it, and in `tools/run_preset.py` to the run's limit of 2 000 000 steps (A0.33); neither is a stop a lesson states. | no |
 | D32 | A name that version 1 reserves (D3) is quoted where it names a body, and renamed with the digit 0 appended where it names a let, a param or a label, by the migration (M3). `body A` becomes `body "A"` (`TWO_NORMS_AT_ONCE`, the ampere) and `let g` becomes `let g0` (`LONG_SHOT`, the gram). | A quoted name and a bare name are one name (S2), so quoting keeps every reference. A let, a param and a label take a bare name alone (section 2.2), so the migration renames them, and each rename is listed in its record. | no |
+| D33 | Version 1 spells the minute `minute`; `min` is the keyword of the extreme (D24). Found in writing part 2b: part 1 listed `min` both among the keywords (L9) and in the unit table (L12), and L7 classes a keyword first, so `5 min` read as the least value of the number 5. | A token's class comes from the version's fixed lists (section 2.10); one spelling cannot be a unit after a number and a sample after a reading without a rule that reads the token before it. No program of `worlds/` on `main` or on `stop01/integration` writes the minute, and the present writer writes times in seconds, so the migration has no `min` to rewrite. D15 renamed the tonne and the day for the same reason. | yes |
 
 ### 0.3 What carries over from `stop01/language`
 
@@ -320,7 +321,7 @@ rational number, or a proven enclosure where the factor is irrational (the degre
 |---|---|---|---|---|
 | `m`, `km`, `cm`, `mm`, `um`, `nm` | length | 0 | 1, 10³, 10⁻², 10⁻³, 10⁻⁶, 10⁻⁹ | the SI prefixes, exact |
 | `s`, `ms`, `us`, `ns`, `ps` | time | 0 | 1, 10⁻³, 10⁻⁶, 10⁻⁹, 10⁻¹² | exact |
-| `min`, `h`, `day` | time | 0 | 60, 3600, 86 400 | the SI Brochure's table 8, exact |
+| `minute`, `h`, `day` | time | 0 | 60, 3600, 86 400 | the SI Brochure's table 8, exact; the minute spelled `minute` (D33) |
 | `kg`, `g`, `tonne` | mass | 0 | 1, 10⁻³, 10³ | exact |
 | `Da` | mass | 0 | 1.660 539 068 92 × 10⁻²⁷ with σ 0.000 000 000 52 × 10⁻²⁷ | CODATA 2022, measured; enters as its 3σ range (D13) |
 | `N`, `J`, `W` | kg m s⁻², kg m² s⁻², kg m² s⁻³ | 0 | 1 | exact |
@@ -333,7 +334,7 @@ rational number, or a proven enclosure where the factor is irrational (the degre
 | `c` | length / time | 0 | 299 792 458 | exact by the SI's definition of the metre |
 
 A row is added by the version that needs it; a version adds rows and removes none, so a program of an earlier version
-reads the same units (D1). The table holds no `t`, `d` or `u` (D15).
+reads the same units (D1). The table holds no `t`, `d` or `u` (D15), and no `min`, a keyword (D33).
 
 L13. The scale of a written unit is the product of its parts' scales raised to their powers. The checker computes the
 rational part exactly (as a fraction: `km/h` is 5/18) and applies it to the number's text once: a power of ten shifts
@@ -2917,7 +2918,7 @@ included, stays as written. The rules, each applied where its form occurs:
 | M3.10 | `find P so that E = T within TOL` | `find P where E = T within TOL` | D23 |
 | M3.11 | `ask E at M` where E holds more than one reading; the present parser samples the whole expression at M | listed for a rewrite by hand, each reading with its own `at` | D24 |
 | M3.12 | `compare X with dataset NAME` | listed for a rewrite by hand as `evidence "THEORY": X against dataset KEY "label"`, since the theory's name is the author's | D12 |
-| M3.13 | the units `t`, `d` and `u`, where a program writes them | `tonne`, `day` and `Da` | D15 |
+| M3.13 | the units `t`, `d`, `u` and `min`, where a program writes them | `tonne`, `day`, `Da` and `minute` | D15, D33 |
 | M3.14 | a program with no stop | no stop written; the program is listed (D31) | D19 |
 | M3.15 | a `# not yet:` line of the writer | kept as it stands, a comment | L3 |
 
