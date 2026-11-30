@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 from simulation.language.lexer import tokenize  # noqa: E402
 from simulation.language.units import UNITS as PRESENT_UNITS  # noqa: E402
 
-RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.5", "M3.6", "M3.7", "M3.8", "M3.9", "M3.10", "M3.11", "M3.12", "M3.1")
+RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.5", "M3.6", "M3.7", "M3.8", "M3.9", "M3.10", "M3.11", "M3.12", "M3.13", "M3.1")
 
 # The names version 1 reserves (L9, L12, S17): a bare name may not be one of them (D3, rule S2).
 VERSION1_KEYWORDS = frozenset("""language scene part tier let param sweep include bend model watch stop ask
@@ -465,6 +465,19 @@ def m3_12(text):
     return text, notes
 
 
+def m3_13(text):
+    """M3.13: the units t, d, u and min are tonne, day, Da and minute where a program writes them (D15, D33)."""
+    tokens = tokens_of(text)
+    edits, notes = [], []
+    for span in unit_spans(tokens):
+        for j in range(span.start, span.end):
+            token = tokens[j]
+            if is_name(token) and token.text in RENAMED_UNITS:
+                edits.append((token.line, token.col, end_col(token), RENAMED_UNITS[token.text]))
+                notes.append(note(token, "M3.13", "applied", f"{token.text} -> {RENAMED_UNITS[token.text]}"))
+    return replace(text, edits), notes
+
+
 RULES = {
     "M3.1": m3_1,
     "M3.2": m3_2,
@@ -478,6 +491,7 @@ RULES = {
     "M3.10": m3_10,
     "M3.11": m3_11,
     "M3.12": m3_12,
+    "M3.13": m3_13,
 }
 
 

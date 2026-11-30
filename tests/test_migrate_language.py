@@ -73,3 +73,8 @@ def test_m3_11_lists_an_ask_of_two_readings_at_one_moment():
 def test_m3_12_lists_a_compare_with_a_dataset():
     text, notes = m.RULES["M3.12"]("compare A.x with dataset moon\n")
     assert text == "compare A.x with dataset moon\n" and [n.kind for n in notes] == ["by hand"]
+
+
+def test_m3_13_writes_the_tonne_the_day_the_dalton_and_the_minute():
+    assert rewrite("M3.13", "let p = 2 t\nlet q = 5 min\nlet r = 1 d\nlet s = 2 u\n") == \
+        "let p = 2 tonne\nlet q = 5 minute\nlet r = 1 day\nlet s = 2 Da\n"
