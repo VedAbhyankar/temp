@@ -17,6 +17,11 @@ def flat(x, y):
     return Vector2(Quantity(x), Quantity(y))
 
 
+# acos's own enclosure at 0 is 4.9e-15 wide (its sine bracket's margins, Tier 11d); a rounded
+# cosine adds a few ulps more, so the angle's enclosures are held to 2e-14
+WIDTH = 2e-14
+
+
 def encloses(q, exact):
     return q.lower <= exact <= q.upper
 
@@ -24,7 +29,7 @@ def encloses(q, exact):
 def test_perpendicular_vectors_enclose_a_right_angle():
     theta = angle(flat(1.0, 0.0), flat(0.0, 1.0))
     assert encloses(theta, math.pi / 2)
-    assert theta.upper - theta.lower < 1e-15
+    assert theta.upper - theta.lower < WIDTH
     assert theta.dimension == DIMENSIONLESS
 
 
@@ -38,7 +43,7 @@ def test_antiparallel_vectors_enclose_pi():
     # the cosine's enclosure may reach below -1 by rounding: the cut to [-1, 1] keeps acos defined
     theta = angle(flat(1.0, 0.0), flat(-3.0, 0.0))
     assert encloses(theta, math.pi)
-    assert theta.upper <= math.pi + 1e-15
+    assert theta.upper <= math.pi + WIDTH
 
 
 def test_three_dimensional_case_encloses_the_arccos_of_the_cosine():
@@ -47,7 +52,7 @@ def test_three_dimensional_case_encloses_the_arccos_of_the_cosine():
     exact = math.acos(4.0 / (3.0 * math.sqrt(5.0)))
     theta = angle(u, w)
     assert encloses(theta, exact)
-    assert theta.upper - theta.lower < 1e-14
+    assert theta.upper - theta.lower < WIDTH
 
 
 def test_zero_vector_is_refused_because_the_angle_is_undefined():
