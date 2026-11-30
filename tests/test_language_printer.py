@@ -707,10 +707,20 @@ def test_a_value_with_no_cause_reads_back_to_the_same_three_numbers_bit_for_bit(
         assert evaluate.read_printed(number) == (lower, value, upper), line
 
 
-@pytest.mark.xfail(strict=True, reason="B15a's reader reads the text '-0.0' as +0.0 (Fraction drops the sign of "
-                                       "zero), so a signed zero does not read back to its own bits; the sign is "
-                                       "reported as an open point of B22b")
 def test_a_signed_zero_reads_back_with_its_sign(table):
     line = value_line(table, -0.0, -0.0, -0.0)
     number = line[len("let x = "):]
     assert math.copysign(1.0, evaluate.read_printed(number)[1]) == -1.0
+
+
+def test_a_written_positive_zero_reads_as_positive_zero():
+    for text in ("0.0", "0", "0.0 (exactly)", "0.0 (0.0 to 0.0)"):
+        for end in evaluate.read_printed(text):
+            assert end == 0.0 and math.copysign(1.0, end) == 1.0, text
+
+
+def test_a_written_negative_zero_reads_as_negative_zero_at_each_end():
+    lower, value, upper = evaluate.read_printed("-0.0 (-0.0 to 0.0)")
+    assert math.copysign(1.0, lower) == -1.0
+    assert math.copysign(1.0, value) == -1.0
+    assert math.copysign(1.0, upper) == 1.0
