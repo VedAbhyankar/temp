@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 from simulation.language.lexer import tokenize  # noqa: E402
 from simulation.language.units import UNITS as PRESENT_UNITS  # noqa: E402
 
-RULE_ORDER = ("M3.2", "M3.1")
+RULE_ORDER = ("M3.3", "M3.2", "M3.1")
 
 # The names version 1 reserves (L9, L12, S17): a bare name may not be one of them (D3, rule S2).
 VERSION1_KEYWORDS = frozenset("""language scene part tier let param sweep include bend model watch stop ask
@@ -262,9 +262,30 @@ def m3_2(text):
     return replace(text, edits), notes
 
 
+def m3_3(text):
+    """M3.3: a reciprocal of a product, 1/m s, is 1/(m s) (D4)."""
+    tokens = tokens_of(text)
+    edits, notes = [], []
+    for span in unit_spans(tokens):
+        if not span.reciprocal:
+            continue
+        inside = tokens[span.start + 2:span.end]
+        if any(sign < 0 for _, _, sign in span.parts):
+            notes.append(note(tokens[span.start], "M3.3", "by hand", "a reciprocal with a slash below it: 1/m/s"))
+            continue
+        if len(span.parts) < 2:
+            continue
+        first, last = inside[0], inside[-1]
+        edits.append((first.line, first.col, first.col, "("))
+        edits.append((last.line, end_col(last), end_col(last), ")"))
+        notes.append(note(first, "M3.3", "applied", "1/(" + " ".join(_power(*p[:2]) for p in span.parts) + ")"))
+    return replace(text, edits), notes
+
+
 RULES = {
     "M3.1": m3_1,
     "M3.2": m3_2,
+    "M3.3": m3_3,
 }
 
 

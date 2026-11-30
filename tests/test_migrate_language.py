@@ -26,3 +26,7 @@ def test_m3_2_moves_a_numerator_above_the_slash():
 
 def test_m3_2_brackets_a_second_slash_below_the_line():
     assert rewrite("M3.2", "let c = 4186 J/kg/K\n") == "let c = 4186 J/(kg K)\n"
+
+
+def test_m3_3_brackets_a_reciprocal_of_a_product():
+    assert rewrite("M3.3", "let r = 2 1/m s\n") == "let r = 2 1/(m s)\n"
