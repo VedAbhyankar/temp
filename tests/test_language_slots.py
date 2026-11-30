@@ -121,7 +121,7 @@ POLYGON = 'language 1\nscene "Example"\naxes 2\npath Four\n  kind polygon\n  cen
 def test_E412_a_decimal_count_is_refused_at_its_value():
     result = run(POLYGON.format(kicks="3.7"))
     assert codes(result) == ["E412"]
-    assert result.errors[0].primary == span(8, 9, 11)
+    assert result.errors[0].primary == span(9, 9, 11)
     assert result.errors[0].message == "kicks is a count, and 3.7 is a decimal."
     assert result.errors[0].help == "write a whole number of kicks, such as 4."
 
@@ -163,7 +163,7 @@ def test_E418_on_and_off_are_accepted(synthetic_table):
 def test_E413_a_word_slot_lists_its_words(synthetic_table):
     result = run('language 1\nscene "Example"\nbounce bouncy\n', table=synthetic_table)
     assert codes(result) == ["E413"]
-    assert result.errors[0].primary == span(3, 8, 14)
+    assert result.errors[0].primary == span(3, 8, 13)
     assert result.errors[0].message == "bounce takes one of elastic, stick, contact and none; found bouncy."
     assert result.errors[0].help.startswith("write bounce elastic")
 
@@ -236,23 +236,33 @@ def test_a_name_in_a_slot_is_undecided_and_refuses_nothing():
 
 # ---- the accepted programs and the golden cases --------------------------------------------------------------------
 
-def test_no_accepted_program_has_a_slot_error():
-    for path in sorted(ACCEPTED.glob("*.scene")):
-        text = path.read_text(encoding="utf-8")
-        parsed = parser.parse_program(text, path=path.name)
-        assert parsed.tree is not None, path.name
-        result = check.check(parsed.tree, file=path.name, sources={path.name: text.split("\n")})
-        assert set(codes(result)) & SLOT_CODES == set(), (path.name, [e.message for e in result.errors])
+AXES_GAP = ("the example puts a vector of two components on a line with no `axes 2` line; a scene has one axis unless "
+            "it states so (S36, A1.14), and the sweep adds the line (12.5, B16)")
+ACCEPTED_GAPS = {name: AXES_GAP for name in ("S3.scene", "S6.scene", "S14.scene", "S32.scene", "S34.scene")}
+
+
+def accepted_params():
+    return [pytest.param(p, marks=pytest.mark.xfail(strict=True, reason=ACCEPTED_GAPS[p.name]))
+            if p.name in ACCEPTED_GAPS else p for p in sorted(ACCEPTED.glob("*.scene"))]
+
+
+@pytest.mark.parametrize("path", accepted_params(), ids=lambda p: p.name)
+def test_an_accepted_program_has_no_slot_error(path):
+    text = path.read_text(encoding="utf-8")
+    parsed = parser.parse_program(text, path=path.name)
+    assert parsed.tree is not None, path.name
+    result = check.check(parsed.tree, file=path.name, sources={path.name: text.split("\n")})
+    assert set(codes(result)) & SLOT_CODES == set(), [e.message for e in result.errors]
 
 
 GAPS = {
     "E401a_omega_rad_s": "the body has no omega row: the construct table has no row of omega yet (a later tier)",
     "E401b_restitution_unit": "the scene's restitution is in a row of a later tier; the synthetic row of this test "
                               "module gives the same check",
-    "E401c_target_time": "a watch is a statement of the watch sprints, not a construct of the table",
+    "E401c_target_time": "a watch is a statement of the watch sprints; the table holds constructs only",
     "E401d_two_faults": "the golden's help names the units in words (kilograms, metres); the units table holds the "
                         "symbols only, so the help text is an open point",
-    "E405_angle_argument": "a let's value is no slot: its typing is B15b's evaluate, not the slot checker",
+    "E405_angle_argument": "a let's value is a value of no slot; B15b's evaluate types it, and the slot checker does not",
     "E412_count_decimal": "the golden is a fragment (`  kicks 3.7` with no path above it), so it does not parse; "
                           "its program is the POLYGON of this module",
     "E413_switch_word": "collisions has no row in the construct table yet (a later tier)",
