@@ -31,7 +31,7 @@ AXIS_NAMES = ("x", "y", "z")  # the axes a member may name (S6); the scene's own
 
 @functools.lru_cache(maxsize=1)
 def _readings():
-    """The readings of S6 from tables/readings.toml (B18b): the members of each owner kind are read, not listed here."""
+    """The readings of S6 from tables/readings.toml (B18b): the members of each owner kind are read from the table."""
     return tables.load_readings()
 
 

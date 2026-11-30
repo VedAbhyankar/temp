@@ -153,7 +153,7 @@ def test_E414_for_a_word_that_is_no_switch_at_its_span():
 
 def test_E415_when_the_prediction_and_the_record_differ_in_dimension():
     found = check(TWO_AXES + "body Ball\n  x (0, 20) m\n"
-                  'evidence "a theory": Ball.v at 0 s against dataset GRAVITATION "G"\n')
+                  'evidence "a theory": Ball.v.x at 0 s against dataset GRAVITATION "G"\n')
     error = only(found, "E415")
     assert error.message.startswith("the prediction is in m/s, and the record in ")
     assert error.help == "a prediction of the record's dimension"
@@ -217,7 +217,7 @@ def test_the_laws_the_table_checks_are_accepted():
     assert codes(check(HEADER + "laws momentum energy angular_momentum\n")) == []
 
 
-# ---- what is not decided is reported, not guessed -------------------------------------------------------------------
+# ---- what is undecided is reported; nothing is guessed --------------------------------------------------------------
 
 
 def test_a_statement_over_an_undeclared_name_is_undecided_and_reports_nothing():
@@ -233,7 +233,7 @@ XFAIL = {
     "E308_no_such_axis": "the example lacks its `axes 2` line (B16 ruling: one axis unless `axes` says otherwise); "
                          "the sweep adds it",
     "E414_switch_off": "the switches relativity, gravitation, electrostatics and third_law are rows of the construct "
-                       "table of Tiers 11a and 13b, not yet built, so the help names no switch",
+                       "table of Tiers 11a and 13b, still to be built, so the help names no switch",
     "E416_tolerance_unit": "the golden lacks the `param elevation` and `ask range` lines of the example of S27, so "
                            "the goal's type is not known to the checker",
 }
@@ -264,7 +264,17 @@ def test_golden_case_gives_its_out_file(path):
 # ---- the accepted examples raise no statement error ----------------------------------------------------------------
 
 
-@pytest.mark.parametrize("path", sorted(ACCEPTED.glob("*.scene")), ids=lambda p: p.stem)
+ACCEPTED_XFAIL = {
+    "S24": "its `with relativity off` names a switch of the construct table's Tier 11a and 13b rows, still to be "
+           "built; E414 stands until then",
+}
+
+
+@pytest.mark.parametrize("path", [
+    pytest.param(p, id=p.stem, marks=(pytest.mark.xfail(strict=True, reason=ACCEPTED_XFAIL[p.stem]),)
+                 if p.stem in ACCEPTED_XFAIL else ())
+    for p in sorted(ACCEPTED.glob("*.scene"))
+])
 def test_an_accepted_example_has_no_statement_error(path):
     text = path.read_text(encoding="utf-8")
     checked = check(text, file=path.name)
