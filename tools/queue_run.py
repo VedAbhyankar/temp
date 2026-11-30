@@ -22,7 +22,7 @@ SLOTS = Path.home() / ".cache" / "physics-engine-gates"
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--slots", type=int, default=2)
+    ap.add_argument("--slots", type=int, default=3)
     ap.add_argument("command", nargs=argparse.REMAINDER)
     args = ap.parse_args()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command

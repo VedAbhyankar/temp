@@ -16,3 +16,4 @@ the preset or module, what was found, and what the review decides.
 | TIMED_FINISH | the verdict is registered at step 0.01 s only; the 0.001 s and 0.05 s verdicts were read from runs | register them or say why not |
 | CRUISING_ON_A_LATTICE | 100 000 steps, about 30 s: marked slow | a fast path for the lattice, or accept |
 | A_WORLD_WHERE_THE_AXES_TALK | the coupling rate written `rad/s` because the language could not parse `1/s` | rewritten with `1/s` on stop01/language |
+| registry checks | A0.22, A0.23 and A0.31 are not cited in `Scene.step`, which the registry names as their enforcer (fails on the integration base too) | cite each id on the line of its check, or correct the registry |
