@@ -1,0 +1,4 @@
+language 1
+scene "Example"
+ask Ball.y at each top
+ask period = 2 * (swing[2].time - swing[1].time)

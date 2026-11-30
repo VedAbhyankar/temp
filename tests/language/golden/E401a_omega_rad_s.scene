@@ -1,0 +1,6 @@
+language 1
+scene "Example"
+body Wheel
+  mass 2 kg
+  shape disc 0.3 m
+  omega 90 deg

@@ -1,0 +1,2 @@
+E309_reading_after_run.scene:3:19-31: error E309: swing[2].time is known after the run, and a let holds a value fixed before it.
+  help: ask for it: ask period = 2 * (swing[2].time - swing[1].time).

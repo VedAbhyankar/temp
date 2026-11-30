@@ -1,0 +1,3 @@
+E713_measurement_no_sigma.scene:4:8-59: error E713: the measurement "the Moon's mass, Book III" was printed with no uncertainty, and a
+  value that enters a scene needs its range (A0.40).
+  help: use a measurement with its σ, or write the value with a range the program states: 7.3e22 kg +- 0.1e22 kg.

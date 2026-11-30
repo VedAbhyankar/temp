@@ -1,0 +1,2 @@
+E406_divide_by_range.scene:4:13-21: error E406: 1 m / gap divides by gap, whose range, -0.001 m to 0.001 m, holds zero.
+  help: give gap a range that excludes zero, or divide by another quantity.

@@ -1,0 +1,6 @@
+language 1
+scene "Example"
+body Ball
+  x 20 m
+  a -9.8 m/s^2
+stop at 3 s

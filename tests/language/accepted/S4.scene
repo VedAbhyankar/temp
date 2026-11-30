@@ -1,0 +1,4 @@
+language 1
+scene "Example"
+watch top: Ball.v.y reaches 0 m/s
+watch landing: Ball.y reaches 0 m

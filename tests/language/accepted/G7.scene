@@ -1,0 +1,3 @@
+language 1
+scene "Example"
+evidence "Newton's inverse square": Moon.a.x at 0 s against dataset NEWTON_MOON_TEST "the Moon's fall in one second"

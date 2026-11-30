@@ -1,0 +1,4 @@
+language 1
+scene "Example"
+let gap = 2 m - 2 m +- 1 mm
+let ratio = 1 m / gap
