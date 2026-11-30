@@ -2069,6 +2069,9 @@ I6. `constructs/`, the construct table of section 2.8, one file a tier (`constru
 | `tier`, `assumption` | the tier it needs and the assumption that introduces it; a slot may carry its own (`collisions contact` needs 7) |
 | `calls` | the lowering's templates (W1): each a Scene method, its arguments as slot names or constants, and the condition under which it is made |
 | `since` | the language version |
+| `say` | the sentence `world.py explain` reads the construct back in, its slots in braces (T4; added by part 2b) |
+| `example` | a program that uses the construct, which the manual prints and the tests check (T10, Q9; added by part 2b) |
+| `built` | false where the row's Scene call is still to be made, so the checker refuses the construct with E224 (W11); true when left out |
 
 One row:
 
@@ -2427,3 +2430,269 @@ The review found the writer printing `x (0.0, 0.30000000000000004) m`, `radius 6
 | Code | Phase | Rule | Message | Help |
 |---|---|---|---|---|
 | E424 | types | K3 | the value V lies outside its own ends, L to U | ends that hold the value |
+
+## 9. The tools
+
+Part 2b begins here. Its rules carry the ids T (the tools), Q (the tests), M (the migration and the cutover) and B
+(the build sprints).
+
+### 9.1 The command
+
+T1. `tools/world.py` is the language's command line. It imports `simulation.language` and the standard library
+alone (CLAUDE.md rule 1: `tools/` reads `simulation/`), and runs from the repository's root with the project's
+interpreter. Its commands:
+
+| Command | What it does | Rule |
+|---|---|---|
+| `check FILE ...` | checks each program; prints its errors in the form of E1, or the summary of its record | T2 |
+| `fmt FILE ...` | rewrites each program in the canonical form of section 8 | T3 |
+| `explain FILE` | reads a checked program back in sentences, one a line | T4 |
+| `explain CODE` | prints an error code's page | T5 |
+| `bends [ID]` | lists the assumptions a scene may bend, or one of them | T6 |
+| `pin [PART ...]` | writes `worlds/scene.lock`, the SHA-256 hash of each part | T7 |
+| `lower FILE` | prints the intermediate form as JSON (I5) | T8 |
+| `run FILE` | checks, lowers, runs to the stop, and prints the readings and the answers | T8 |
+| `ask FILE EXPR` | runs the program once and prints the answer to one expression | T8 |
+| `open FILE` | opens the sandbox with the program's Scene installed | T8 |
+| `write KEY` | the present writer's command, kept until the switch | M2, M8 |
+
+The exit status is 0 when every program checks and the command did its work, 1 when a program holds an error of the
+person's (codes E101 to E802), and 2 when the compiler failed (E901) or the command line is malformed. Of the
+commands, `fmt` writes the programs it is given and `pin` writes the lock file; every other command reads.
+
+### 9.2 Checking
+
+T2. `check` prints each error as E1 gives it, in the order of the primary spans, up to 50 a program and then the line
+`and N errors more` (E3); then one summary line, `FILE: N errors.` A program with no error prints the summary of its
+record: the version, the tier stated and needed, the axes, the count of calls by phase, the watches, the stop, the
+questions, and each default record (S35) with its value, its range, its assumption and its sentence. Several files
+are checked one by one, and the exit status is the worst of theirs.
+
+The program of W4 prints:
+
+```
+$ python tools/world.py check worlds/tier0/BALL_DROP.scene
+worlds/tier0/BALL_DROP.scene: language 1, 0 errors.
+  tier 0, stated; the constructs need tier 0.
+  axes 1; 5 calls: phase 2, 2; phase 3, 1; phase 5, 1; phase 6, 1.
+  watches: landing. stop: when landing. questions: 1.
+  defaults:
+    axes 1 (exact; A1.14): axes 1, with no vector in the program
+    Ball.v 0 m/s (exact; the language's choice of rest, reported): Ball.v 0 m/s, at rest
+    integrator explicit euler (A5.7): integrator explicit euler, the Scene's default
+    collisions none (A4.8): no collisions
+    gravitation off (A5.1): no pull between bodies
+    relativity off (A13.19): Newton's mechanics
+```
+
+The program of E5, with two faults, prints both and their count:
+
+```
+$ python tools/world.py check c2.scene
+c2.scene:4:8-10: error E401: a mass is in kg, and 2 s is a time.
+  help: write the mass in kilograms, such as 2 kg.
+c2.scene:5:5-8: error E401: an x is in m, and 3 kg is a mass.
+  help: write the place in metres, such as 3 m.
+c2.scene: 2 errors.
+```
+
+`check --json` writes one JSON object a line for each error, with the fields of E1 (`code`, `phase`, `file`, `line`,
+`first`, `last`, `message`, `help`, and `secondary`, a list of spans with their labels), then one object with the
+summary. The sandbox's message area and the editor read this form; the text form is for a person at a terminal.
+
+### 9.3 Formatting
+
+T3. `fmt FILE ...` rewrites each program by the canonical printer (K1 to K9) and writes it back with LF line ends and
+one newline at its end. `fmt --check` writes nothing, lists each program whose text differs from its canonical form,
+and exits 1 where one does; `fmt --diff` prints the difference as a unified diff (the standard library's `difflib`).
+
+A program with an error of phase 1 or 2 (lexical or syntax) is left as written and its errors are printed: the printer
+needs the whole tree. A program whose errors are of later phases is formatted, since its tree holds every statement
+and every cause, and its errors are printed; the guarantee lower(parse(print(t))) = lower(t) of K2 holds for a
+program that checks. The formatter is idempotent by K2's second guarantee, so a second `fmt` changes no byte. The
+migration runs it on every program (M4), and an editor may run it on save.
+
+### 9.4 Reading a program back
+
+T4. `explain FILE` reads a program back in plain sentences, line by line. It answers "what does this program say",
+and it is the step at which a person confirms a program that a model wrote from their words (T11). Its rules:
+
+1. Each line of the program that holds a statement, a property or an annotation gives one sentence, in the order of
+   the lines, opened by the line's number. A comment line gives none.
+2. A sentence is made from the checked tree and the intermediate form by the tables alone. A value is written by its
+   cause as the author wrote it (K3); where its unit is other than the slot's coherent SI unit, or it carries a range,
+   the SI value and its range follow: `10 km/h, which is 2.7777777777777777 m/s with radius 4.4e-16 m/s`. A value
+   whose range is the value alone is called exact.
+3. Each row of the construct table carries its sentence, the field `say` (I6), with the slots in braces and an
+   optional part in brackets: the body's `"A body named {name}."`, the mass's `"{owner}'s mass is {mass}."`, the
+   force's `"A force named {name} acts on {body} with {value}[, from {start}][ to {end}]."`. The sentences of the
+   language's own statements (tier, let, param, sweep, include, bend, model error, laws, watch, stop, ask, evidence,
+   compare, find) are written in `explain.py`, one each.
+4. After the lines come three paragraphs: the defaults, each record's sentence with its value, range and assumption
+   (S35); the questions the run is asked; and the tier the program stands on, with the constructs that need it.
+5. The explanation is a function of the program: the same program gives the same text. A program with an error is
+   left unexplained; its errors are printed and the exit status is 1, since a sentence for a refused line would state
+   a meaning the program lacks.
+
+The program of W4:
+
+```
+$ python tools/world.py explain worlds/tier0/BALL_DROP.scene
+BALL_DROP.scene, written in language 1.
+  line 2   The scene is called "Ball dropped from 20 m".
+  line 3   The scene stands on Tier 0.
+  line 4   Each step of the clock is 1 ms, which is 0.001 s, exact.
+  line 5   The scene stands on the Earth: every body is pulled toward the Earth's centre by the Earth's own G M,
+           with its range (A5.27).
+  line 6   A body named Ball.
+  line 7   Ball's mass is 0.5 kg, exact.
+  line 8   Ball starts at 20 m along the scene's one axis, exact.
+  line 9   A watch named landing fires when Ball's place along x reaches 0 m.
+  line 10  The run stops when landing fires.
+  line 11  The run is asked for the time of landing.
+Left to the language:
+  The scene has one axis, since the program writes no vector (A1.14).
+  Ball starts at rest, 0 m/s, exact: the language's choice of rest, reported.
+  The integrator is explicit Euler, the Scene's default (A5.7).
+  Bodies pass through one another: no collisions (A4.8).
+  No body pulls another: no gravitation between them (A5.1).
+  The mechanics is Newton's (A13.19).
+The run is asked one question: the time of landing, as the window the event surely lies in.
+The scene stands on Tier 0, as stated; each construct it holds needs Tier 0.
+```
+
+T5. `explain CODE` prints the page of an error code from the code table (`tables/codes.toml`, section 4.4): the
+code, its phase, the rule it enforces with the rule's statement, the message's template, the help, and the code's
+golden case (Q3), the refused program with its output exactly as `check` prints it, beside the accepted program of the
+same rule.
+
+```
+$ python tools/world.py explain E412
+E412, types, rule S14: a slot marked <count> takes a count alone (D7).
+  message: SLOT is a count, and V is not a whole number.
+  help: a whole number.
+Refused:
+  language 1
+  scene "Example"
+  path Wheel
+    kind polygon
+    centre (0, 0) m
+    radius 1 m
+    period 2 s
+    kicks 3.7
+  wheel.scene:8:9-11: error E412: kicks is a count, and 3.7 is a decimal.
+    help: write a whole number of kicks, such as 4.
+Accepted: the same program with kicks 8.
+```
+
+### 9.5 Bends and parts
+
+T6. `bends` lists every assumption a scene may bend, read from `simulation.universe.BENDS` (each tier's bends,
+registered by `register_bend`), in the order of the ladder (`physics/tiers.py`). Each row gives the id, the tier its
+law belongs to (S33), the bend's title and the assumption's value in our universe, the values a bend may take, the
+form its bend is written in (E504: a range `L to U`, a count, a switch, a word of a list, or a quantity of a named
+dimension), and the programs of `worlds/` that bend it. `bends ID` prints one assumption at length, with the meaning
+the registry gives a bent value. The help of E503 names the command, so a refused id leads to the list. The registry
+held 29 bendable assumptions on 2026-12-01, the count of the review's probe C15; the command reads the count from the
+registry.
+
+```
+$ python tools/world.py bends A7.6
+A7.6, Tier 7: Restitution's range.
+  ours: e lies within 0, the points staying together, and 1, elastic.
+  a bend may take: a lowest within -1 and 0 and a highest within 1 and 10.
+  written: bend A7.6 L to U, such as bend A7.6 0 to 2 (D22).
+  bent by: worlds/tier7/BALL_BOUNCES_HIGHER.scene, worlds/tier7/CRADLE_THAT_GAINS.scene
+```
+
+The fields are those `register_bend` records (`title`, `ours`, `allowed`, `meaning`, `kind`, `tier`); the two
+programs are the presets of `simulation/presets/universes.py` that bend A7.6, once migrated (M2).
+
+T7. `pin` writes the lock file of D20. It hashes the bytes of every part under `worlds/` (a file whose first
+statement after the version line is `part`) by SHA-256 (FIPS 180-4; the standard library's `hashlib.sha256`) and
+writes `worlds/scene.lock`: a comment line that names the command, then one line a part, its path from the
+repository's root and its hash, sorted by path.
+
+```
+# worlds/scene.lock: the SHA-256 hash of each part's bytes, written by python tools/world.py pin (D20, E702).
+worlds/parts/earth.scene sha256:9b07c1e5...31d5
+worlds/parts/moon.scene sha256:5a11f0c2...0be4
+```
+
+The hashes above are shortened here; the file holds all 64 hexadecimal digits. `pin PART ...` pins the parts named and
+keeps the other entries. For each entry it changes, `pin` prints the old and the new hash and the programs of
+`worlds/` that include the part, so the person reads again the runs the change reaches. `pin --check` writes nothing
+and exits 1 where the lock and the parts differ: an entry with no part, a part with no entry, or a hash that differs.
+The compiler reads the lock; `pin` is its one writer.
+
+### 9.6 The run from the command line
+
+T8. `lower FILE` prints the intermediate form as JSON (I5); for a program with sweeps it prints the first member's,
+and `--member NAME=VALUE ...` names another. `run FILE` checks, lowers and runs to the stop (W5), then prints the
+readings as `tools/run_preset.py`'s report prints them, each answer of W6 to W9 with its range and its label, proven
+or estimated, and each E802 with its span; a program with sweeps runs every member, one process a member, in the order
+of W1. `ask FILE EXPR` is the command that runs one reading of a program (section 5, item 4; review F20): it runs the
+program once, types EXPR against the program's names by the checker (an expression of the grammar of `ask`, section
+2.3), and prints its answer by W6; `ask FILE --each` reads expressions one a line from the standard input against the
+same run, so a person questions one run for as long as they like. `open FILE` opens the sandbox, as on `main`.
+
+### 9.7 The editor's grammar
+
+T9. `tools/language_assets.py grammar` writes the editor's grammar, generated from the tables, to
+`tools/editors/scene/`: `syntaxes/scene.tmLanguage.json`, a TextMate grammar; `language-configuration.json`, the line
+comment `#`, the bracket pairs `()` and `[]`, and the quotation mark closed on typing; and `package.json`, which
+declares the language `scene` with the extension `.scene` for Visual Studio Code and the editors that read TextMate
+grammars. The folder is installed by a link from the editor's extensions folder; nothing is published. The grammar's
+patterns, in the order they are tried, each with its scope:
+
+| Pattern | Scope | Read from |
+|---|---|---|
+| `#` to the end of the line | `comment.line.number-sign.scene` | L3 |
+| a string, with `\"` and `\\` as escapes and any other backslash marked | `string.quoted.double.scene`, `constant.character.escape.scene`, `invalid.illegal.escape.scene` | L10 |
+| a tab, and a character outside ASCII outside a string or a comment | `invalid.illegal.scene` | L2, L4 |
+| an ASSUMPTION | `constant.other.assumption.scene` | L7 |
+| a LABEL after `tier` | `constant.numeric.tier.scene` | L7, L11 |
+| a NUMBER | `constant.numeric.scene` | L7 |
+| a keyword | `keyword.control.scene` | L9 |
+| a function's name before `(` | `support.function.scene` | the function table |
+| a unit or a product of units after a number or a `)` | `keyword.other.unit.scene` | the unit table, G16 |
+| a construct's word at the start of a line, after its indent | `entity.name.type.construct.scene` | the construct table |
+| a member after `.` | `variable.other.member.scene` | the reading table |
+
+The lexer and the grammar read one list of keywords and one table of token forms, `tables/lexicon.toml` (the keywords
+of L9 by version, the regular expressions of L7, the operators), so the colours an editor shows and the tokens the
+lexer reads come from one source. Each pattern uses the syntax that Python's `re` and TextMate's Oniguruma library
+share (no possessive quantifier, no `\h`), so a test compiles each with `re` and checks it on the spec's programs
+(Q9). The grammar colours text; the checker decides what a program means, and the errors an editor underlines come
+from `check --json` (T2).
+
+### 9.8 The manual
+
+T10. `tools/language_assets.py manual` writes `simulation/language/MANUAL.md`, generated from the grammar and the
+tables. Its parts, in order: the introduction, how to run a program and how a program becomes a run, from short prose
+files in `simulation/language/manual/` written by hand; the grammar, printed whole from `tables/grammar.ebnf`; the
+header's annotations; the construct table, one section a tier, each construct with its forms, its slots (type,
+required, default and the default's assumption), its tier and assumption, its Scene calls, its `example` program
+(I6) and that program's explanation by `explain`; the reading members; the unit table with the source of each scale;
+the function table; and the error index, each code with its golden case (Q3). The page is generated whole: a test
+regenerates it and fails where the file differs (Q9). On `main` the manual was written by hand and already differed
+from the parser (review 9).
+
+### 9.9 The natural-language front end
+
+T11. A description in words becomes a program through the Claude API (`docs/project/plans/platforms.md`, section 6;
+language.md section 10), in six steps:
+
+1. The person describes a world in words.
+2. A model writes a program in language 1.
+3. `check --json` checks it; its errors, each with its code, span and help, go back to the model, for at most three
+   rounds.
+4. `explain` reads the checked program back, and the sentences are shown beside the person's words, the defaults with
+   them.
+5. The person confirms, or corrects a sentence; a correction goes back to step 2 with the line it names.
+6. On the person's confirmation the program runs, and the program is the record of what was asked.
+
+The sentences are made from the checked program by the tables alone (T4), so the text the person confirms is the
+program that runs, line for line, and no model stands between the program and its explanation. The defaults are
+listed because each is a choice the description left open; the parameter search of language.md section 7 asks the
+person for those that change the answers to the questions.
