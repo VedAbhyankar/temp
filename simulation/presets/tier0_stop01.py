@@ -178,4 +178,16 @@ TIER0_STOP01_PRESETS = [
            "The cabin of Galileo's ship with the deck accelerating at 0.5 m/s^2: the two jumps "
            "are no longer equal, and their sum is minus a t squared.",
            ship_that_flutters, focus="Mark on the deck", view="horizontal"),
+    Preset("ZENO_SPEED_RATIOS", "Zeno's race at four speed ratios",
+           "Achilles at 10 m/s and four tortoises 100 m ahead at 5, 2, 1 and 0.1 m/s: each race meets at "
+           "100 / (10 - v) s, and the meeting falls toward 10 s as the ratio falls toward 0.",
+           zeno_speed_ratios, focus="Achilles", view="horizontal"),
+    Preset("TORTOISE_SPEEDS_UP", "The tortoise speeds up",
+           "Achilles at 10 m/s and a tortoise 100 m ahead at 1 m/s gaining 0.1 m/s^2: the gap's equation "
+           "is a quadratic, and the tortoise is caught twice.",
+           tortoise_speeds_up, focus="Tortoise", view="horizontal"),
+    Preset("TIMED_FINISH", "A timed finish",
+           "Two runners at 10.00 and 10.03 m/s, each with its range of 0.005 m/s: the finish is told "
+           "apart by a clock whose step is below the windows' width, and a tie beyond it.",
+           timed_finish, focus="A", view="horizontal"),
 ]
