@@ -43,3 +43,11 @@ def test_m3_5_writes_degrees_of_a_number_as_deg():
 def test_m3_6_quotes_a_body_named_by_a_reserved_word_and_its_references():
     assert rewrite("M3.6", "body A\n  x 0 m\nwatch w: A.x reaches 1 m\n") == \
         "body \"A\"\n  x 0 m\nwatch w: \"A\".x reaches 1 m\n"
+
+
+def test_m3_7_renames_a_let_named_by_a_reserved_word_with_a_0():
+    assert rewrite("M3.7", "let g = 2\nlet k = g * 3\n") == "let g0 = 2\nlet k = g0 * 3\n"
+
+
+def test_m3_7_takes_the_next_digit_where_the_name_is_taken():
+    assert rewrite("M3.7", "let g0 = 1\nlet g = 2\n") == "let g0 = 1\nlet g1 = 2\n"

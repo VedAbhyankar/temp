@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 from simulation.language.lexer import tokenize  # noqa: E402
 from simulation.language.units import UNITS as PRESENT_UNITS  # noqa: E402
 
-RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.5", "M3.6", "M3.1")
+RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.5", "M3.6", "M3.7", "M3.1")
 
 # The names version 1 reserves (L9, L12, S17): a bare name may not be one of them (D3, rule S2).
 VERSION1_KEYWORDS = frozenset("""language scene part tier let param sweep include bend model watch stop ask
@@ -333,6 +333,37 @@ def m3_6(text):
     return replace(text, edits), notes
 
 
+def m3_7(text):
+    """M3.7: a let, a param or a watch label named by a reserved word takes the digit 0 (then 1, and on), every use
+    renamed: let g becomes let g0 (D32)."""
+    tokens = tokens_of(text)
+    declared = {}
+    for index, token in enumerate(tokens):
+        if not first_on_line(tokens, index) or index + 1 >= len(tokens):
+            continue
+        following = tokens[index + 1]
+        if is_name(token) and token.text in ("let", "param") and is_name(following) and following.text in RESERVED:
+            declared.setdefault(following.text, token.line)
+        if is_name(token, "watch") and is_name(following) and following.text in RESERVED and is_op(at(tokens, index + 2), ":"):
+            declared.setdefault(following.text, token.line)
+    taken = {t.text for t in tokens if t.kind == "NAME"}
+    renames = {}
+    for name in sorted(declared):
+        k = 0
+        while f"{name}{k}" in taken:
+            k += 1
+        renames[name] = f"{name}{k}"
+        taken.add(renames[name])
+    units = covered_by_units(tokens)
+    edits, notes = [], []
+    for name, new in renames.items():
+        for index, token in enumerate(tokens):
+            if is_name(token, name) and index not in units and not is_call(tokens, index):
+                edits.append((token.line, token.col, end_col(token), new))
+        notes.append(Note(declared[name], "M3.7", "renamed", f"{name} -> {new}"))
+    return replace(text, edits), notes
+
+
 RULES = {
     "M3.1": m3_1,
     "M3.2": m3_2,
@@ -340,6 +371,7 @@ RULES = {
     "M3.4": m3_4,
     "M3.5": m3_5,
     "M3.6": m3_6,
+    "M3.7": m3_7,
 }
 
 
