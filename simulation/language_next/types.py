@@ -107,9 +107,17 @@ def _error(code: str, span: errors.Span, message: str) -> errors.Error:
     return errors.Error(code=code, primary=span, message=message, help=errors.CODES[code]["help"])
 
 
-def _e409(a: QuantityType, b: QuantityType, span: errors.Span) -> errors.Error:
-    # The table's message is "the two sides differ in dimension: U and U'" (E409).
-    return _error("E409", span, f"the two sides differ in dimension: {a.text()} and {b.text()}")
+def _written(t) -> str:
+    """A type as E409 writes it: a quantity by its unit, a vector of n components as V(n, its component's unit)."""
+    if isinstance(t, VectorType):
+        return f"V({t.n}, {t.component().text()})"
+    return t.text()
+
+
+def _e409(a, b, span: errors.Span) -> errors.Error:
+    # The table's message is "the two sides differ in type: U and U'" (E409): a dimension, an angle's exponent, or a
+    # quantity against a vector.
+    return _error("E409", span, f"the two sides differ in type: {_written(a)} and {_written(b)}")
 
 
 def _e410(n: int, m: int, span: errors.Span) -> errors.Error:
@@ -126,26 +134,21 @@ def _is_error(*types) -> bool:
 
 
 def add(a, b, *, span: errors.Span):
-    """a + b and a - b (S11, S13). Two quantities of one type give that type; two types that differ in dimension
-    are refused (E409); two vectors of different n are refused (E410)."""
+    """a + b and a - b (S11, S13). Two quantities of one type give that type; two types that differ in dimension or
+    in angle exponent are refused (E409); two vectors of different n are refused (E410)."""
     if _is_error(a, b):
         return ERROR
     if isinstance(a, QuantityType) and isinstance(b, QuantityType):
         if a == b:
             return a
-        if a.dimension != b.dimension:
-            return _e409(a, b, span)
-        raise Undecided(
-            f"a sum of {a.text()} and {b.text()}: the types differ in angle only, and E409's message says "
-            "'differ in dimension' (S11, E409)"
-        )
+        return _e409(a, b, span)
     if isinstance(a, VectorType) and isinstance(b, VectorType):
         if a.n != b.n:
             return _e410(a.n, b.n, span)
         if a == b:
             return a
-        raise Undecided("a sum of two vectors of one n whose types differ: S13 names no code for it")
-    raise Undecided("a sum of a quantity and a vector: neither S11 nor S13 names a rule or a code for it")
+        return _e409(a, b, span)  # E409 covers every sum whose two sides differ in type (12.5, B15b)
+    return _e409(a, b, span)  # a quantity and a vector differ in type
 
 
 def multiply(a, b, *, span: errors.Span):
