@@ -457,3 +457,86 @@ def _construct(row, where):
     example = _text(row["example"], where, what, "example") if "example" in row else None
     return ConstructRow(word, owner, tuple(forms), dict(slots), tuple(block), phase, once, tier, assumption,
                         tuple(calls), since, built, say, example, where)
+
+
+# ---- The readings of S6 (build sprint B18b): tables/readings.toml -----------------------------------------------------
+
+READINGS = TABLES / "readings.toml"
+READING_OWNERS = ("body", "event", "system")
+READING_SHAPES = ("vector", "quantity", "index")
+_READING_FIELDS = ("owner", "member", "shape", "axes", "tier", "source", "since")
+_READING_TYPED = ("dimension", "angle")
+_READING_TIER = re.compile(r"[0-9]+[a-z]?")
+
+
+@dataclass(frozen=True)
+class Reading:
+    """One reading of S6: its owner kind, its member, its shape, and for a typed one its dimension and angle exponent
+    (the exponents of DIMENSIONS, as units.toml gives them), whether an axis name follows it, its tier and its source."""
+
+    owner: str
+    member: str
+    shape: str
+    axes: bool
+    dimension: tuple | None
+    angle: int | None
+    tier: str
+    source: str
+    since: int
+
+
+@dataclass(frozen=True)
+class Readings:
+    """The readings of one version, in the file's order."""
+
+    version: int
+    rows: tuple
+
+    def members(self, owner: str) -> dict:
+        """The member name -> Reading of one owner kind (S6)."""
+        return {row.member: row for row in self.rows if row.owner == owner}
+
+
+def load_readings(version=1, directory=TABLES):
+    """The readings of S6 read from readings.toml; TableError on any refused row (the same checks as the units)."""
+    table = _read(Path(directory) / "readings.toml", ("reading",))
+    rows, seen = [], {}
+    for row, where in _rows(table, "reading"):
+        reading = _reading(row, where)
+        key = (reading.owner, reading.member)
+        if key in seen:
+            raise TableError(f"{where}: the reading {reading.owner} {reading.member!r} is already listed")
+        seen[key] = where
+        if reading.since <= version:
+            rows.append(reading)
+    return Readings(version, tuple(rows))
+
+
+def _reading(row, where):
+    what = f"reading {row.get('member')!r}" if "member" in row else "a reading"
+    typed = row.get("shape") in ("vector", "quantity")
+    _fields(row, where, what, _READING_FIELDS + (_READING_TYPED if typed else ()), _READING_FIELDS + _READING_TYPED)
+    owner = _text(row["owner"], where, what, "owner")
+    if owner not in READING_OWNERS:
+        raise TableError(f"{where}: {what}: 'owner' is {owner!r}, and the owners are {', '.join(READING_OWNERS)}")
+    member = _text(row["member"], where, what, "member")
+    shape = _text(row["shape"], where, what, "shape")
+    if shape not in READING_SHAPES:
+        raise TableError(f"{where}: {what}: 'shape' is {shape!r}, and the shapes are {', '.join(READING_SHAPES)}")
+    if not isinstance(row["axes"], bool):
+        raise TableError(f"{where}: {what}: 'axes' must be true or false")
+    dimension = angle = None
+    if typed:
+        table = row["dimension"]
+        if not isinstance(table, dict):
+            raise TableError(f"{where}: {what}: 'dimension' must be a table of exponents")
+        for key in table:
+            if key not in DIMENSIONS:
+                raise TableError(f"{where}: {what}: the dimension {key!r} is none of {', '.join(DIMENSIONS)}")
+            _int(table[key], where, what, f"dimension.{key}")
+        dimension = tuple(_int(table.get(key, 0), where, what, f"dimension.{key}") for key in DIMENSIONS)
+        angle = _int(row["angle"], where, what, "angle")
+    tier = _text(row["tier"], where, what, "tier", _READING_TIER)
+    source = _text(row["source"], where, what, "source")
+    since = _int(row["since"], where, what, "since", minimum=1)
+    return Reading(owner, member, shape, row["axes"], dimension, angle, tier, source, since)
