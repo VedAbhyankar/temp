@@ -706,3 +706,8 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      on specific historical developments. Written into `roadmap.md` and `docs/project/plans/papers.md`: the readings
      of the primary papers, the re-analyses of historical data with modern uncertainty and the road-tree are listed as
      candidate papers as the stops produce them, with the software's own ideas; the owner decides which to pursue.
+
+151. The coordinator, 2026-11-30 (item 94): the specs of Stop 1 left one decision to the owner, the alternate universe
+     of the arithmetic of ranges. Decided: it is built, as a world whose arithmetic drops the outward rounding so its
+     ranges can miss the true value, beside ours, with a reading where the bent world's range excludes the exact
+     answer; it shows why the engine rounds every bound outward. The owner may overrule.
