@@ -391,11 +391,15 @@ class Construct:
 
 @dataclass(frozen=True)
 class Block:
-    """block = INDENT construct { construct } DEDENT ;"""
+    """block = INDENT construct { construct } DEDENT ;
+
+    `comments` are the comments before its first line (attached to the INDENT, L3); `end_comments` are the comments
+    at its end, after its last line and before its DEDENT (L3, K7), empty where the block has none."""
 
     constructs: tuple[Construct, ...]
     comments: tuple[str, ...]
     span: Span = field(compare=False)
+    end_comments: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
