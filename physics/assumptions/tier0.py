@@ -5,6 +5,25 @@ tests/test_tier0_assumptions.py fails if a named code or test is missing or unci
 
 Enforces A0.1, A0.4, A0.5. Proof: tier0.md, "Methods and proofs", `tier0.py`, the module."""
 
+from collections import namedtuple
+
+
+# The six kinds of assumption (docs/project/plans/assumptions.md, section 2).
+IDEALISATION = "idealisation"  # a model simpler than the world, with a limit
+NUMERICAL = "numerical"  # a choice of method, with an error bound
+SCOPE = "scope"  # what the tier leaves out and refuses
+LAW = "law"  # a law taken as given
+CONVENTION = "convention"  # a choice with no physical content
+INVARIANT = "invariant"  # dimensions and ranges, held in every mode
+KINDS = (IDEALISATION, NUMERICAL, SCOPE, LAW, CONVENTION, INVARIANT)
+KINDS_WITHOUT_LIMIT = (CONVENTION, INVARIANT)  # the lint asks for a limit of every other kind
+
+LIFT_HELD = "held"  # held in every mode
+LIFT_LIFTABLE = "liftable"  # liftable in creative mode (creative_mode.md)
+LIFTS = (LIFT_HELD, LIFT_LIFTABLE)
+
+NoBend = namedtuple("NoBend", "reason")  # bend: not bendable, with the reason
+
 
 class Assumption:
     """One assumption: its id, title, statement, enforcing code and checking tests.
@@ -12,17 +31,36 @@ class Assumption:
     liftable: whether creative mode may lift the assumption's checks (A0.49). False until a
     classification sprint has set it with its reason in the statement: a dimension, a range, or
     a computation with no meaning past the check is never lifted (docs/project/plans/creative_mode.md,
-    section 2)."""
+    section 2).
 
-    __slots__ = ("id", "title", "statement", "enforced_by", "checked_by", "liftable")
+    The plan's fields (docs/project/plans/assumptions.md, section 1) default to None, which the lint
+    (tools/assumptions.py lint) reports as missing until a record is rewritten:
+    kind: one of KINDS; limit: where it stops holding, as a quantity and its error past it (not
+    needed for CONVENTION or INVARIANT); bend: the id of its bend in simulation/universe.py, or
+    NoBend(reason); lift: LIFT_HELD or LIFT_LIFTABLE; shown_by: the presets that show it, a tuple of
+    names; book: the book section that introduces it."""
 
-    def __init__(self, assumption_id, title, statement, enforced_by, checked_by, *, liftable=False):
+    __slots__ = (
+        "id", "title", "statement", "enforced_by", "checked_by", "liftable",
+        "kind", "limit", "bend", "lift", "shown_by", "book",
+    )  # fmt: skip
+
+    def __init__(
+        self, assumption_id, title, statement, enforced_by, checked_by, *, liftable=False,
+        kind=None, limit=None, bend=None, lift=None, shown_by=None, book=None,
+    ):  # fmt: skip
         self.id = assumption_id
         self.title = title
         self.statement = statement
         self.enforced_by = tuple(enforced_by)
         self.checked_by = tuple(checked_by)
         self.liftable = liftable
+        self.kind = kind
+        self.limit = limit
+        self.bend = bend
+        self.lift = lift
+        self.shown_by = None if shown_by is None else tuple(shown_by)
+        self.book = book
 
     def __repr__(self):
         return f"Assumption({self.id!r}, {self.title!r})"
