@@ -784,16 +784,9 @@ def _programs(roots):
     return found
 
 
-S13_CONFLICT = (
-    "the spec's accepted example binds `let s`, and `s` is a unit symbol (L12): the lexer gives UNIT, so E200; S2 "
-    "also refuses a unit as a bare name (E303). The example conflicts with the spec, so it is reported here."
-)
-
-
 def _accepted_params():
     return [
-        pytest.param(path, marks=pytest.mark.xfail(strict=True, reason=S13_CONFLICT)) if path.name == "S13.scene"
-        else path
+        path
         for path in sorted(ACCEPTED.iterdir())
     ]
 

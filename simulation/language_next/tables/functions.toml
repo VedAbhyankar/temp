@@ -98,8 +98,8 @@ since = 1
 name = "angle"
 args = [ { name = "u", type = "V(n, D1, k1)" }, { name = "w", type = "V(n, D2, k2)" } ]
 result = "Q(1, 1)"
-by = "mathematics.vector.angle"
-tier = "1"
+by = "mathematics.trigonometric.angle"
+tier = "11d"
 assumption = "none"
 since = 1
 

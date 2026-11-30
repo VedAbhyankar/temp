@@ -70,7 +70,7 @@ FUNCTIONS_S17 = {
     "norm": (("u",), "1", "none"),
     "dot": (("u", "w"), "1", "none"),
     "cross": (("u", "w"), "6", "none"),
-    "angle": (("u", "w"), "1", "none"),
+    "angle": (("u", "w"), "11d", "none"),
     "surface_pull": (("p",), "0", "A5.27"),
 }
 

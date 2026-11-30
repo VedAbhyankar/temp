@@ -597,15 +597,9 @@ FIXTURE_GAP = (
     "the round trip runs on this module's fixture table, which holds no row for a construct or property the program "
     "uses (K2 to K8 and B17 add them); the parser accepts the program, so the printer's PrinterError is the gap"
 )
-PARSE_CONFLICT = (
-    "the spec's accepted example binds `let s`, and `s` is a unit symbol (L12), so the lexer gives UNIT and E200 "
-    "follows; S2 also refuses a unit as a bare name (E303): the example conflicts with the spec, reported to the "
-    "coordinator"
-)
 ROUND_TRIP_GAPS = {
     "G10.scene": FIXTURE_GAP, "G3.scene": FIXTURE_GAP, "L13.scene": FIXTURE_GAP, "L2.scene": FIXTURE_GAP,
     "S14.scene": FIXTURE_GAP, "S15.scene": FIXTURE_GAP, "S18.scene": FIXTURE_GAP, "S30.scene": FIXTURE_GAP,
-    "S13.scene": PARSE_CONFLICT,
 }
 
 
