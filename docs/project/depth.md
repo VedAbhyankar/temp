@@ -24,6 +24,19 @@ Every cause in the world (a mass, a charge, a field's strength, a law, the norm)
 member opens from its program in `worlds/`. A member that cannot be built in the tier is named in its explainer with the tier
 that can build it.
 
+## A topic's perspectives (owner note 149)
+
+Every system is shown in each formulation the book has reached by its stop, side by side and shown to agree within
+the ranges: the Newtonian (forces, the free-body diagram, the equation of motion); from Tier 10 the Lagrangian (the
+generalised coordinates, the action, the Euler–Lagrange equations derived from it) and the Hamiltonian (momenta,
+Hamilton's equations, the phase-space portrait and its flow, Poisson brackets, the conserved quantities from
+Noether's theorem), with Hamilton–Jacobi where the stop reaches it; the state-space view throughout (the state vector,
+its trajectory, the x–t graph against the path, the energy surface); and further on the formulations that grow from
+these: the field Lagrangian density, the covariant form, the Schrödinger, Heisenberg and path-integral pictures.
+Where a formulation reached earlier is the limit of a later one (Newton from Lagrange, Lagrange from the action,
+classical from quantum), the limit is derived and run. A preset family of a mechanical topic opens in each of its
+formulations from the sandbox, and the lab page and the chapter show the equivalence on the same run.
+
 ## A historical experiment
 
 - The apparatus as built, drawn and simulated: the parts the experimenter used, at the sizes recorded.
@@ -93,7 +106,8 @@ range: anything drawn between steps is drawing, and no figure comes from it (own
 A stop's review (`docs/project/stop.md`, step 13) answers each line with yes, or no and what is missing; a no on any
 line fails the stop and its notes name the artifact and the criterion.
 
-1. Every topic of the stop's tiers has its six family members, or a named reason for each one absent.
+1. Every topic of the stop's tiers has its six family members, or a named reason for each one absent, and is shown
+   in every formulation the book has reached, with their agreement within the ranges.
 2. Every experiment of `docs/lab/experiments.md` for these tiers is built from its primary paper, read in full, with
    its σ model stated; the unreachable ones are on the owner's list.
 3. Every explainer narrates its run stage by stage with numbers read from the run.

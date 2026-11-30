@@ -3950,7 +3950,7 @@ class Scene(
         if not self._calculated(obj):  # the pull the World's next step applies (A5.9)
             try:
                 if self._oscillation.holds(obj.id):  # A9.17: stepped with the springs
-                    return self._oscillation.acceleration(self, obj)
+                    return self._oscillation.acceleration(self, obj, shared)
                 if self._charges.holds(obj.id):  # A11.6: the Lorentz force and the rest
                     return self._charges.acceleration(self, obj, shared)
                 return self._world_accelerations(shared)[self._world_bodies().index(obj)]
@@ -4789,7 +4789,7 @@ class Scene(
                 self._pull_at_light_speed()
             self._oscillation.step(self)  # A9.17: the springs step the bodies they hold
             self._charges.step(self)  # A11.12: Boris steps the charges
-            for obj in self._objects.values():
+            for obj in self._objects.values():  # A0.22, A0.23, A0.31: one clock, each body on its own particle, no stop
                 if self._oscillation.holds(obj.id) or self._charges.holds(obj.id):
                     continue
                 for tau in obj.torques.values():  # A6.10: a rigid body's torques, for this step
