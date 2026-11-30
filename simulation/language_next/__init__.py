@@ -10,5 +10,6 @@ The present compiler stays in simulation/language/ until the switch (M8). Each m
 - form.py (B13): the intermediate form of I1 to I5 and its JSON;
 - units.py (B14): the unit table's rows as dimensions, angle exponents and scales (L12, L13);
 - types.py (B14): the types of quantities and vectors and the operations of S11 and S13;
-- signatures.py (B17): the form reader and the matcher of the construct table (section 2.8, I6), with E220 to E222.
+- signatures.py (B17): the form reader and the matcher of the construct table (section 2.8, I6), with E220 to E222;
+- lexer.py (B9): the tokens, spans and comment trivia of L1 to L11, and the lexical errors E101 to E106, E108, E109.
 """
