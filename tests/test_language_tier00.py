@@ -131,7 +131,7 @@ def table():
 
 def test_the_table_loads_with_the_tier0_rows(table):
     assert {word for word, row in table.top.items() if "tier00.toml" in row.where} == set(TIER0_WORDS)
-    assert table.properties == {}
+    assert not [key for key in table.properties if key[0] in TIER0_WORDS]  # the path's kind (K3) is a property of path
     for word in TIER0_WORDS:
         row = table.top[word]
         assert row.tier == "0", word
