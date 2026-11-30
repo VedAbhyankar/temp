@@ -314,7 +314,7 @@ ASSUMPTIONS = (
             "simulation.bends._norm_admits",
             "simulation.bends._norm_withholds",
             "simulation.readings.figure",
-            "simulation.readings.snapshot",
+            "simulation.readings._snapshot",
             "physics.energy.energy.kinetic",
         ],
         [
