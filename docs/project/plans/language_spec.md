@@ -2039,10 +2039,15 @@ A quantity read from the form is `Quantity.from_ends(value, lower, upper, dimens
 program, its form and its record reproduce the run bit for bit (language.md 6.3).
 
 I5. The form prints as JSON, one object, keys in the order of I1, with the floats as `repr` strings; `tools/world.py
-lower FILE` prints it (part 2b). The JSON is the record's first part; the run adds its readings (W5).
+lower FILE` prints it (part 2b). The JSON is the record's first part; the run adds its readings (W5). In the JSON a
+call's keys are `method`, `phase`, `word`, `span`, `args`, in that order; a span is its text, `FILE:LINE:FIRST-LAST`
+(E1); a quantity is `{"quantity": [value, lower, upper], "dimension": [...], "angle": n}`, the three numbers in that
+order. Two forms are equal when their parsed JSON is equal: the layout below is for reading, and `world.py lower`
+prints with an indent of two. The `questions` field holds the checked trees of W6 to W10, which their sprint (B25)
+writes to JSON; until then a form's round trip is checked with no questions.
 
 ```
-{"method": "add_body", "phase": 3, "span": "drop.scene:6:1-9",
+{"method": "add_body", "phase": 3, "word": "body", "span": "drop.scene:6:1-9",
  "args": {"name": {"value": {"text": "Ball"}},
           "x": {"value": {"quantity": ["20.0", "20.0", "20.0"], "dimension": [1, 0, 0, 0, 0], "angle": 0},
                 "cause": "20 m", "span": "drop.scene:7:5-8"},
