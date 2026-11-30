@@ -1190,7 +1190,7 @@ let s = p * p
 ```
 
 ```
-p.scene:4:11-11: error E404: a vector times a vector has no single meaning: p is a vector of 2 components in m.
+p.scene:4:11-11: error E404: this product of vectors has no single meaning: p is a vector of 2 components in m.
   help: write dot(p, p) for the scalar product, or cross(p, p) in three axes.
 ```
 
@@ -1785,6 +1785,12 @@ FILE:LINE:FIRST-LAST: error CODE: message
 On `main` an error carried a line and a column with no end, no code and a fix chosen by the phase that caught it
 (review 6, items 1 to 6).
 
+A message is its code's template from the table of section 4.4, then, after a colon, the details of the case (the
+types named in words, the operands as written), as the examples show; the table's text is the message's head.
+E409 covers every sum or comparison whose two sides differ in type: a dimension, an angle's exponent (`1 rad + 1`),
+a quantity against a vector, two vectors of different types; a vector whose components differ is E403. In a type's
+text the radian follows the base units (`m rad/s`).
+
 E2. A code is the letter E and three digits; the first digit names the family of phases: 1 lexical, 2 syntax, 3 names, 4 types, 5 tiers, 6 counts, 7 the expansions (70x parts, 71x data, 73x params), 8 lowering and the run (E801 lowering, where the Scene refuses a value; E802 run, the run's answers), 9 compiler. A code keeps its meaning across
 versions: a later version adds codes and retires none. `python tools/world.py explain CODE` prints the code's page,
 generated from the table of section 4.4, with the rule it enforces and its two examples (part 2).
@@ -1892,7 +1898,7 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 | E406 | types | S19 | the engine's arithmetic refuses this expression: its message | a range that excludes the fault |
 | E407 | types | S21 | a moment is a time or an event | a time, or a watch's label |
 | E408 | types | S21 | at each stands at the top of an ask | ask READING at each EVENT |
-| E409 | types | S11, S26, S40 | the two sides differ in dimension: U and U' | one dimension for both |
+| E409 | types | S11, S13, S26, S40 | the two sides differ in type: U and U' | one type for both; / 1 rad where an angle is read as a number |
 | E410 | types | S13 | the vectors have N and N' components | vectors of the scene's axes |
 | E412 | types | S14 | SLOT is a count, and V is not a whole number | a whole number |
 | E413 | types | S15, S29 | SLOT takes one of WORDS; found W | a word of the list |
