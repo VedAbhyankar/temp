@@ -39,4 +39,4 @@ scene.stop_at_time(decimal("0.001", SECOND))
 
 ### Sources
 
-Galileo, *Notes on Motion*, folio 116v (Ms. Gal. 72, Museo Galileo; the Max Planck edition's blocks C01 to C10, read 2026-11-30, `docs/notes/tier_notes/tier0.md`); the roots are the project's arithmetic. The dataset record CALCULATIONS_116V was not added this sprint (see the spec).
+Galileo, *Notes on Motion*, folio 116v (Ms. Gal. 72, Museo Galileo; the Max Planck edition's blocks C01 to C10, read 2026-11-30, `docs/notes/tier_notes/tier0.md`); the roots are the project's arithmetic. The dataset record CALCULATIONS_116V (`simulation/datasets/galileo.py`) holds the five written roots, each as its midpoint with a least count of one punto.

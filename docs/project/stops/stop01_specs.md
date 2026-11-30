@@ -472,7 +472,7 @@ stop at 0.001 s
 
 8. The number line with five ranges and five exact values; the x-t graph is a record (no motion).
 
-Built: the five roots are placed as the range [n, n + 1) punti from the dataset's punto (PUNTO to PUNTO_166R), which is the spec's ±0.5 punto about n + 0.5 with the punto's own range. The record CALCULATIONS_116V was not added to simulation/datasets/galileo.py this sprint.
+Built: the five roots are placed as the range [n, n + 1) punti from the dataset's punto (PUNTO to PUNTO_166R), which is the spec's ±0.5 punto about n + 0.5 with the punto's own range. The record CALCULATIONS_116V was added to simulation/datasets/galileo.py (each written root as its midpoint n + 0.5 punti, the least count one punto).
 
 ### T0-14 RANGE_BY_ITS_INPUT
 
