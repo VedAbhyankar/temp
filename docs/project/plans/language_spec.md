@@ -52,7 +52,7 @@ checked tree into the Scene's calls (part 2).
 | 4 | a program with no tier stands on the greatest tier needed | kept, recorded as a default | rule S30. |
 | 5 | the program derived from the preset | superseded | Owner note 153 and language.md section 13: the program is the source. |
 | 6 | plausible ranges in a table | kept | Part 2 (the parameter search) uses it; part 1 has no rule on it. |
-| 7 | expressions over events | kept | `swing[2].time - swing[1].time` is an expression (rule G16, S21). |
+| 7 | expressions over events | kept | `swing[2].time - swing[1].time` is an expression (rules G14, S21). |
 | 8 | no loops and no conditionals | kept, with the reason stated as totality, and `sweep` and `include` added as finite expansions | rules S40 to S47; review 8 and 11, item 4 (Dhall). |
 | 9 | variants `with ... off` | kept | rule G13, S24. |
 | 10 | the compiler in `simulation/language/` | kept | The writer's import of `simulation.presets` moves out of the package at the cutover (review 12); part 2 places it. |
@@ -87,7 +87,7 @@ coordinator's notes (`docs/project/plans/owner_notes_2026-10-11.md`) receive the
 | D19 | A program needs exactly one `stop` (E604). | An empty program ran 2 000 000 steps (probe C14, `RUN_STEP_LIMIT`). language.md 6.2 refuses a question no stop reaches; a program is the record of a run, and a run ends where the program says. A part (rule G3) has no stop. | yes |
 | D20 | `include` names a part by path and pins it by its SHA-256 hash, which is required. | review 11, item 4 (Dhall's pinned import): a part's text cannot change under a program unseen, so a program and its record reproduce the run bit for bit (language.md 6.3). `tools/world.py` writes the hash (part 2). | yes |
 | D21 | A sweep has at most 1000 members (E733). | Each member is a run of up to 2 000 000 steps (A0.33). The bound is a stated limit of the compiler, raised in a later version where a sweep needs more. | yes |
-| D22 | `bend A7.6 0 to 2` writes a bent range with `to`; the pair `(0, 2)` is refused there (E421). | A pair is a vector of two components; a range has two ends. One spelling for each. The writer's `bend A7.6 (0, 2)` becomes `0 to 2`. | no |
+| D22 | `bend A7.6 0 to 2` writes a bent range with `to`; the pair `(0, 2)` is refused there (E504). | A pair is a vector of two components; a range has two ends. One spelling for each. The writer's `bend A7.6 (0, 2)` becomes `0 to 2`. | no |
 | D23 | `find` reads `find angle where range = 35 m within 1 cm`. | One reserved word, `where`, in place of the two words `so that`. | no |
 | D24 | The extremes of a reading over the run are `max` and `min` after it (`Proton.y max`); `at` after a reading samples it at a moment and binds tighter than `*` and `/`. | language.md 3.10 and 3.12 write `Electron.x.x at 1 us / 1 us` and `exp(-Muon.proper_time at arrival / Muon.lifetime)`, both read with the sample first. | no |
 | D25 | `ask angle between A.v and B.v` becomes the function `angle(A.v, B.v)`. | A function needs no reserved words of its own; `between` and `and` stay connectives of the generic form. | no |
@@ -106,7 +106,7 @@ rewrite the front end and keep the lowering.
 | `accelerate BODY by V from T [to T2]` | the same | none |
 | `clock register TICK places N` | the same | `places` takes a count (D7). |
 | `bend A1.5 0.1 1/s`, `bend A0.44 nearest` | the same | none |
-| the five silent errors the review found (F1 to F5) | rules S50 to S56 (F5), L11 and S12 (F2, F3), part 2 (F1, F4) | none for the builder: each is a rule of the checker or of the printer. |
+| the five silent errors the review found (F1 to F5) | rules S50 to S56 (F5), L13 and L15 (F2, F3), part 2 (F1, F4) | none for the builder: each is a rule of the checker or of the printer. |
 
 ## 1. The lexical grammar
 
@@ -296,7 +296,7 @@ L12. A unit is a UNIT token or a product of them, written after a number or a ve
 version is data, one row a unit: its name, its dimension (the engine's `Dimension` over mass, length, time, current
 and temperature), its angle exponent (rule S11), its scale to SI and the source of the scale. A scale is an exact
 rational number, or a proven enclosure where the factor is irrational (the degree, π/180, through the engine's
-`angles.degrees`, A1.5), or a measured figure with its range (the dalton, CODATA 2022). Version 1's table:
+`angles.degrees`), or a measured figure with its range (the dalton, CODATA 2022). Version 1's table:
 
 | Unit | Dimension | Angle | Scale to SI | Source of the scale |
 |---|---|---|---|---|
@@ -310,7 +310,7 @@ rational number, or a proven enclosure where the factor is irrational (the degre
 | `C`, `A`, `V`, `T` | A s, A, kg m² s⁻³ A⁻¹, kg s⁻² A⁻¹ | 0 | 1 | exact |
 | `K` | temperature | 0 | 1 | exact |
 | `rad` | none | 1 | 1 | exact |
-| `deg`, `degrees` | none | 1 | π/180 | a proven enclosure, `angles.degrees` (A1.5) |
+| `deg`, `degrees` | none | 1 | π/180 | a proven enclosure, `mathematics.angles.degrees` |
 | `mph` | length / time | 0 | 0.447 04 | the mile of 1609.344 m over 3600 s, exact |
 | `c` | length / time | 0 | 299 792 458 | exact by the SI's definition of the metre |
 
@@ -884,3 +884,843 @@ The review's seven places (review 3.2) are decided as follows: the watch's and t
 (places 3 and 4); `(quoted)` by one token (place 7); a unit after a number by the token's class, which the lexer gives
 from the version's fixed table (place 7); the slash by LL(3) (place 8); a call and a tier label by tokens with no
 column test (place 6 and rule L11).
+
+## 3. The static semantics
+
+### 3.1 The checker
+
+S1. The checker reads the whole tree before anything runs (D9), in five passes, each over every statement:
+
+1. Expansion: each `include` is replaced by its part's statements with the bindings applied (S44); each `sweep` is
+   recorded with its members, and the checker checks the program once for its first member and once for each member
+   whose values change a type, a count or a tier (S41).
+2. Declarations: every name the program declares enters its namespace (S4).
+3. References and types: every name used is resolved (S3, S5), every expression is typed bottom-up (S10 to S19), and
+   every construct's phrase is matched against its signatures (E220).
+4. Axes, tiers and bends: the scene's axis count (S34), the tier each construct needs against the program's (S30 to
+   S33).
+5. Counts and defaults: the repeated-statement rules (S50 to S56), then a default record for every slot left unstated
+   (S35, S36).
+
+A pass reports every error it finds and goes on (section 4). The lowering runs only on a program with no error. The
+order of statements in the file changes no check; it orders the Scene's calls where time orders them (part 2).
+
+A program in this section's examples is refused by the rule it illustrates alone; its other lines are correct.
+
+### 3.2 Names and scope
+
+S2. A bare name may not be a keyword (E302), a unit of the version's table (E303) or a function's name (E304), so `3
+m` and `3 * m` cannot mean two things (D3, F11, probes C1 and C21). A quoted name may be any text, and a quoted name
+and a bare name with the same text are one name: `"Ball"` is `Ball`.
+
+```
+...
+let g0 = surface_pull(earth)
+body "A"
+  x 0 m
+```
+
+accepted. Refused:
+
+```
+...
+let g = 9.8 m/s^2
+```
+
+```
+g.scene:3:5-5: error E303: g is the symbol of the gram, a unit, and cannot name a let.
+  help: choose another name, such as g0 or pull; a unit's symbol is reserved in the language.
+```
+
+S3. A name used in an expression, or alone in a slot that takes a value, refers to a name the program declares
+anywhere in the file (D9): a name may be used above its declaration (the fix of probe C4). A lone word in a slot that
+takes a word is that word, checked against the slot's list (E413). A name the program does not declare is refused
+(E305), with the nearest declared name by edit distance where one lies within two edits.
+
+```
+...
+force push on Cart = (200, 0) N from 0 s to 2 s
+body Cart
+  mass 20 kg
+  x (0, 0) m
+```
+
+accepted: the force names the body declared below it. Refused (probe C6):
+
+```
+...
+ask Nobody.v at 3 s
+```
+
+```
+nobody.scene:3:5-10: error E305: Nobody is no name this program declares.
+  help: declare a body Nobody, or name one the program declares: Cart.
+```
+
+S4. One namespace holds every name a program declares: bodies and every construct that declares a `<name>`, watch
+labels, ask labels, lets and params (D10). Two namespaces are kept per owner: a force's, a torque's and a drive's
+names are per body, so `force push on Cart` and `force push on Car` are two forces (language.md 3.4); an element's
+name is per optical table or wave bench. A name declared twice in one namespace is refused at its second declaration,
+with the first as a secondary span (E301): a duplicate watch label (probe C5), a let redefined (probe C22), a body
+named as a let. The language has no nested scope; a part's names join the including program's namespace (S44), so
+nothing can shadow a name.
+
+```
+...
+watch top: Ball.v.y reaches 0 m/s
+watch landing: Ball.y reaches 0 m
+```
+
+accepted. Refused (probe C5):
+
+```
+...
+watch landing: Ball.y reaches 0 m
+watch landing: Ball.y reaches 1 m
+```
+
+```
+twice.scene:4:7-13: error E301: landing is declared twice, as a watch at line 3 and as a watch at line 4.
+  3 | watch landing: Ball.y reaches 0 m
+    |       ------- first declared here
+  help: give the second watch its own label, such as landing_1m.
+```
+
+S5. A reference must name a declaration of the kind its slot takes: a body where a force acts, a watch where a stop
+waits, a param where `find` and `sweep` search, a system where a twin stands (E306).
+
+```
+...
+watch landing: Ball.y reaches 0 m
+stop when landing
+```
+
+accepted. Refused:
+
+```
+...
+stop when Ball
+```
+
+```
+stop.scene:3:11-14: error E306: stop when waits for a watch, and Ball is a body.
+  help: name a watch's label: watch landing: Ball.y reaches 0 m, then stop when landing.
+```
+
+S6. A reading's head is a body, an event (a watch's label, or an `event` of Tier 13b) or a system. Its members are the
+reading table's for that kind; for a body: `x`, `v` and `a` (vectors, or scalars on a line), each followed by an axis
+name `x`, `y` or `z` of the scene's axes, `mass`, `charge`, `proper_time` (Tier 13b) and `lifetime` (Tier 13b); for
+an event: `time`, and an index `[k]`, the k-th occurrence from 1. A member the kind lacks is refused, with the members
+it has (E307); an axis beyond the scene's is refused (E308). The review found `Ball.v.y` resolved by text comparison,
+with no check of the axis (review 4.2).
+
+```
+...
+body Ball
+  x (0, 20) m
+watch landing: Ball.y reaches 0 m
+```
+
+accepted. Refused (the scene has two axes):
+
+```
+...
+body Ball
+  x (0, 20) m
+watch landing: Ball.z reaches 0 m
+```
+
+```
+ball.scene:5:21-21: error E308: z is no axis of this scene, which has two axes, x and y (A1.14).
+  help: watch Ball.y, or give the scene three axes.
+```
+
+S7. A reading is a value of the run. It may stand in an `ask`, a `compare`, an `evidence`, a `find` and a watch's
+condition; in a slot of the model (a body's property, a let, a param, a force) it is refused (E309), since the model is
+fixed before the run.
+
+```
+...
+ask period = 2 * (swing[2].time - swing[1].time)
+```
+
+accepted. Refused:
+
+```
+...
+let period = 2 * (swing[2].time - swing[1].time)
+```
+
+```
+period.scene:3:19-31: error E309: swing[2].time is known after the run, and a let holds a value fixed before it.
+  help: ask for it: ask period = 2 * (swing[2].time - swing[1].time).
+```
+
+S8. A let's value may use other lets, in any order; the lets form a graph with no cycle (E310). The checker evaluates
+them in an order that puts each after the lets it uses.
+
+```
+...
+let reach = 2 * height
+let height = 20 m
+```
+
+accepted. Refused:
+
+```
+...
+let a = b + 1 m
+let b = a
+```
+
+```
+cycle.scene:3:9-9: error E310: the lets a and b are defined through each other: a uses b, b uses a.
+  help: give one of them a value that uses neither.
+```
+
+### 3.3 Types
+
+S10. Every expression has a type, found bottom-up from its leaves with no unknowns to solve: the language has no user
+functions, so Kennedy's inference by unification (A. Kennedy, "Dimension types", ESOP 1994, LNCS 788) reduces to
+synthesis. The types of version 1:
+
+| Type | Values | Written |
+|---|---|---|
+| Q(D, k) | a quantity: a range with dimension D and angle exponent k | `20 m`, `45 deg`, `0.1 1/s` |
+| V(n, D, k) | a vector of n components, each a Q(D, k) | `(3, 4) m`, `polar(20 m/s, 45 deg)` |
+| Count | a whole number that counts | `23` in `places 23` |
+| Switch | on or off | `on` |
+| Word(S) | one of the words of the set S | `elastic` |
+| Ref(K) | a declared name of kind K | `Cart` in `on Cart` |
+| Text | a string | `"the plank"` |
+| Record(D, k) | a measurement of a dataset, with its σ | `dataset BALMER_1885 "Balmer's constant b"` |
+| Event | a watch's occurrences, or one of them | `landing`, `swing[2]` |
+| Error | the type of an expression already refused; it absorbs every operation, so one fault is reported once | |
+
+D is an element of the free abelian group on the engine's five base dimensions (`mathematics.quantity.Dimension`:
+length, time, mass, temperature, current), written multiplicatively; k is an integer.
+
+S11. The operations on quantities, with D₁, D₂ dimensions, k₁, k₂ angle exponents and n an integer literal:
+
+| Expression | Requires | Type |
+|---|---|---|
+| a + b, a − b | a, b : Q(D, k) | Q(D, k) |
+| a · b | a : Q(D₁, k₁), b : Q(D₂, k₂) | Q(D₁D₂, k₁ + k₂) |
+| a / b | a : Q(D₁, k₁), b : Q(D₂, k₂) | Q(D₁/D₂, k₁ − k₂) |
+| a ^ n | a : Q(D, k) | Q(Dⁿ, nk) |
+| −a | a : Q(D, k) | Q(D, k) |
+
+A sum of two types that differ is refused at the operator, both operands named with their units (E409; probe V13).
+An angle is a kind of its own (D6): `rad` and `deg` give k = 1, so 3 rad/s is Q(s⁻¹, 1) and 0.1 1/s is Q(s⁻¹, 0), two
+types. An angle exponent is removed only by a division the program writes, by a quantity of an angle's unit: the
+speed of a point on a wheel is `omega * r / 1 rad`, which states the step v = ωr takes when it reads the radian as
+one.
+
+```
+...
+let omega = 3 rad/s
+let r = 0.3 m
+body Rim
+  v (omega * r / 1 rad, 0 m/s)
+```
+
+accepted: v is 0.9 m/s. Refused:
+
+```
+...
+body Rim
+  v (omega * r, 0 m/s)
+```
+
+```
+rim.scene:4:6-16: error E403: the components of this vector differ in type: omega * r is m rad/s, an angular speed
+  times a length, and 0 m/s is m/s.
+  help: divide by the radian to read the angle as a number: omega * r / 1 rad.
+```
+
+S12. A unit's type is its row's dimension and angle exponent (L12), raised and multiplied as written. A quantity with
+an uncertainty has the type of its value, and the radius must have that type (E402, rule L15). The type of `(quoted)`
+is the value's.
+
+S13. A vector literal of n ≥ 2 components has type V(n, D, k) where every component has type Q(D, k) once the unit
+after the parenthesis multiplies it; components of different types are refused (E403). The operations on vectors:
+
+| Expression | Requires | Type |
+|---|---|---|
+| u + w, u − w | u, w : V(n, D, k) | V(n, D, k) |
+| a · u, u · a | a : Q(D₁, k₁), u : V(n, D₂, k₂) | V(n, D₁D₂, k₁ + k₂) |
+| u / a | as above | V(n, D₂/D₁, k₂ − k₁) |
+| −u | u : V(n, D, k) | V(n, D, k) |
+
+A product or quotient of two vectors, a quantity over a vector and a vector's power are refused (E404): `dot`,
+`cross` and `norm` say which product is meant (S17). Two vectors of different n in one operation are refused (E410).
+
+```
+...
+let p = (3, 4) m
+let s = norm(p)
+```
+
+accepted: s is 5 m. Refused:
+
+```
+...
+let p = (3, 4) m
+let s = p * p
+```
+
+```
+p.scene:4:11-11: error E404: a vector times a vector has no single meaning: p is a vector of 2 components in m.
+  help: write dot(p, p) for the scalar product, or cross(p, p) in three axes.
+```
+
+S14. A count is an integer literal with no unit (L8), or a let or a param whose value is a count. A slot marked
+`<count>` takes a count alone (D7); a decimal, a quantity or an arithmetic expression is refused there (E412). A
+count may stand where a dimensionless quantity is wanted, as Q(1, 0); the reverse is refused.
+
+```
+...
+path Wheel
+  kind polygon
+  centre (0, 0) m
+  radius 1 m
+  period 2 s
+  kicks 8
+```
+
+accepted. Refused (the review's `kicks 3.7`, rounded to 4 on `main`):
+
+```
+...
+  kicks 3.7
+```
+
+```
+wheel.scene:8:9-11: error E412: kicks is a count, and 3.7 is a decimal.
+  help: write a whole number of kicks, such as 4.
+```
+
+S15. A switch slot takes `on` or `off` (E418). A word slot takes a word of its set, which the error lists (E413).
+
+```
+...
+collisions elastic
+```
+
+accepted. Refused:
+
+```
+...
+collisions bouncy
+```
+
+```
+c.scene:3:12-17: error E413: collisions takes one of elastic, stick, contact and none; found bouncy.
+  help: write collisions elastic for a bounce that keeps the energy.
+```
+
+S16. A record `dataset KEY "label"` has type Record(D, k), D the measurement's dimension and k its angle exponent
+(0 unless the dataset states an angle's unit). The key must name a dataset of `simulation/datasets` (E711) and the
+label a measurement in it, the error listing the labels (E712). In `evidence` a record stays a Record. In a slot
+that takes a quantity it enters as its 3σ range (`Measurement.range`, A0.40; D13): a measurement printed with no
+uncertainty has no range there (E713), and an upper limit is refused there (E714).
+
+```
+...
+body Electron
+  mass dataset CODATA_2022 "electron mass"
+```
+
+accepted where the dataset holds that label with its σ. Refused, a historical statement with no σ as a mass:
+
+```
+...
+body Moon
+  mass dataset NEWTON_PRINCIPIA "the Moon's mass, Book III"
+```
+
+```
+moon.scene:4:8-58: error E713: the measurement "the Moon's mass, Book III" was printed with no uncertainty, and a
+  value that enters a scene needs its range (A0.40).
+  help: use a measurement with its σ, or write the value with a range the program states: 7.3e22 kg +- 0.1e22 kg.
+```
+
+S17. A call's arguments are typed against the function's signature in the function table, and the call takes the
+result's type. Version 1's functions:
+
+| Function | Arguments | Result | Tier |
+|---|---|---|---|
+| `polar(r, θ)` | r : Q(D, k), θ : Q(1, 1) | V(2, D, k) | 1 (two axes) |
+| `sqrt(a)` | a : Q(D, k), every exponent of D and k even | Q(D^½, k/2) | 0 |
+| `sin(θ)`, `cos(θ)`, `tan(θ)` | θ : Q(1, 1) | Q(1, 0) | 0 |
+| `exp(a)`, `log(a)` | a : Q(1, 0) | Q(1, 0) | 0 |
+| `norm(u)` | u : V(n, D, k) | Q(D, k) | 1 |
+| `dot(u, w)` | u : V(n, D₁, k₁), w : V(n, D₂, k₂) | Q(D₁D₂, k₁ + k₂) | 1 |
+| `cross(u, w)` | u, w as for `dot`, n = 3 | V(3, D₁D₂, k₁ + k₂) | 6 |
+| `angle(u, w)` | u : V(n, D₁, k₁), w : V(n, D₂, k₂) | Q(1, 1) | 1 |
+| `surface_pull(p)` | p : Word(the planets of `uniform_field.PLANETS`) | Q(m s⁻², 0) | 0 (A5.27) |
+
+A wrong argument is refused with the argument's span and the type wanted (E405): the review's `sqrt(2 m)` and
+`cos(2 m)` received a fix about positions (probes V11, V12). A trigonometric function of a dimensionless number is
+refused, since its argument is an angle (D6).
+
+```
+...
+let rise = 20 m/s * sin(45 deg)
+```
+
+accepted. Refused:
+
+```
+...
+let rise = 20 m/s * sin(0.785)
+```
+
+```
+rise.scene:3:25-29: error E405: sin takes an angle, and 0.785 is a number with no unit.
+  help: write the angle with its unit: sin(0.785 rad), or sin(45 deg).
+```
+
+S18. Each slot of a signature has a type (section 2.8), and the value written there must have it (E401), reported at
+the value's span with both types written as units. A vector slot of an n-axis scene takes V(n, D, k); on a line, Q(D,
+k); in a scene of two or three axes it also takes Q(D, k), the place along x (a line's bodies lie along x of a plane
+or of space, re-opening 35 of Tier 0). The checker makes these checks that the Scene made at lowering on `main`, at
+column 1 of the statement with a fix about units and names (probes C11, C12).
+
+```
+...
+restitution 0.9
+```
+
+accepted. Refused (probe C11):
+
+```
+...
+restitution 2 m
+```
+
+```
+e.scene:3:13-15: error E401: a restitution is a number with no unit, and 2 m is a length.
+  help: write the coefficient as a number, such as 0.9.
+```
+
+S19. The checker evaluates every expression of the model (lets, params, the values of slots) by the engine's own
+arithmetic (`mathematics.quantity`, `mathematics.vector`, `mathematics.angles`), so every value is a proven enclosure
+before the lowering (A0.6). An evaluation the arithmetic refuses (a division by a range that holds zero, the square
+root of a range below zero) is refused at the expression (E406), with the engine's message.
+
+```
+...
+let gap = 2 m - 2 m +- 1 mm
+let ratio = 1 m / (gap + 1 m)
+```
+
+accepted. Refused:
+
+```
+...
+let gap = 2 m - 2 m +- 1 mm
+let ratio = 1 m / gap
+```
+
+```
+gap.scene:4:13-21: error E406: 1 m / gap divides by gap, whose range, -0.001 m to 0.001 m, holds zero.
+  help: give gap a range that excludes zero, or divide by another quantity.
+```
+
+S20. A watch's condition: `reaches` takes a target of the reading's type (E401 at the target, the fix of probe C12);
+`meets` takes two bodies, and an axis of the scene after `on` (E308); `max` and `min` take a reading whose type is a
+quantity.
+
+```
+...
+watch landing: Ball.y reaches 0 m
+```
+
+accepted. Refused:
+
+```
+...
+watch landing: Ball.y reaches 1 s
+```
+
+```
+w.scene:3:31-33: error E401: Ball.y is a length, and the target 1 s is a time.
+  help: watch for a place: Ball.y reaches 0 m.
+```
+
+S21. A moment after `at` is a time (Q(s, 0)), an event, or an event's k-th occurrence (E407). `at each EVENT` stands
+at the top of an `ask` alone, since it gives a list (E408). An expression over events, `swing[2].time -
+swing[1].time`, is typed as any other: each `time` is Q(s, 0).
+
+```
+...
+ask Ball.y at each top
+ask period = 2 * (swing[2].time - swing[1].time)
+```
+
+accepted. Refused:
+
+```
+...
+ask Ball.v at 3 m
+```
+
+```
+m.scene:3:15-17: error E407: a moment is a time or an event, and 3 m is a length.
+  help: write a time, such as 3 s, or a watch's label.
+```
+
+S22. `stop at` takes a time; `stop when` takes a watch (S5).
+
+S23. An `ask` takes an expression of any type but Error; its label is declared in the namespace (S4), and other asks,
+compares and finds may use it.
+
+S24. A variant `with NAME on|off` names a construct of the construct table whose signature is `<word> <switch>`
+(`relativity`, `gravitation`, `electrostatics`, `third_law`) (E414).
+
+```
+...
+ask Muon.proper_time at arrival with relativity off
+```
+
+accepted. Refused:
+
+```
+...
+ask Muon.proper_time at arrival with step off
+```
+
+```
+mu.scene:3:38-41: error E414: step is no switch, so the variant cannot turn it off.
+  help: name a switch: relativity, gravitation, electrostatics or third_law.
+```
+
+S25. `evidence "THEORY": P against R`: the prediction P has a quantity's type, the record R a record's of the same
+dimension and angle exponent (E415); the theory's text is not empty. The verdict is the data module's (`simulation.data
+.compare`): the separation in R's standard uncertainties, agreeing within 3 and disagreeing beyond 5 (A0.40). A
+`with model "LABEL"` clause names a `model error` line of the program whose size has P's type, and the verdict combines
+the model error with σ (`docs/guides/data.md`, owner item 72).
+
+S26. `compare A with B`: A and B have one type, quantities or vectors of one n (E409). The verdict is proven: the two
+ranges overlap, or they do not.
+
+S27. `find P where E = T within TOL`: P is a param (S5), E and T have one type, and TOL has that type and is above
+zero (E416). A swept param cannot be searched (E736).
+
+```
+...
+param angle = 45 deg in [10 deg, 80 deg]
+ask range = Ball.x at landing
+find angle where range = 35 m within 1 cm
+```
+
+accepted. Refused:
+
+```
+...
+find angle where range = 35 m within 1 s
+```
+
+```
+find.scene:5:39-41: error E416: the tolerance 1 s is a time, and the goal range = 35 m is a length.
+  help: give the tolerance in the goal's dimension: within 1 cm.
+```
+
+S28. `model error "LABEL" SIZE by "BASIS" from "SOURCE"`: SIZE is a quantity, and BASIS is one of the data module's
+bases, "first omitted term", "sourced estimate" or "fit residual" (`simulation.data.MODEL_BASES`) (E417). Its label
+is unique among the program's model errors (E610).
+
+S29. `laws NAME {NAME}` names laws the Laws table checks: `momentum`, `energy`, `angular_momentum` (E413). The review
+found `laws energy nonsense` accepted (probe C24).
+
+### 3.4 Tiers and bends
+
+S30. Each construct carries the tier it needs and the assumption that introduces it: each keyword statement, each row
+of the construct table (section 2.8), each property, each word of a word slot where the words differ (`collisions
+elastic` needs 4, `collisions contact` 7), each function (S17) and each bend (S33). The tiers are the labels of the
+ladder in their order (`physics/tiers.py`, `LABELS` and `position`). The tier a program needs is the latest tier any
+of its constructs needs. A stated tier must be a label of the ladder (E501); each construct above it is refused at its
+span, all of them reported (E502; probes C3, C9). A stated tier above the one needed is accepted, and the record notes
+both. With no tier line, the program stands on the tier it needs, recorded as a default (S36; language.md decision
+4).
+
+```
+...
+tier 7
+collisions contact
+```
+
+accepted. Refused:
+
+```
+...
+tier 5
+collisions contact
+```
+
+```
+c.scene:4:12-18: error E502: this scene stands on Tier 5, and collisions contact needs Tier 7 (contacts, A7.1).
+  help: write tier 7, or leave contacts out.
+```
+
+S31. A scene that stands on a planet (`planet` with a planet other than `none`) needs no tier for the mass of the
+bodies the planet pulls and for their vectors: the planet's pull is the ground every tier stands on (A5.27; the
+review's decision of 2026-11-15, language.md "Built"). `BALL_DROP` reads `tier 0` with a planet.
+
+S32. A `body`'s properties choose its Scene call: `rate` gives `add_rate_object` (A0.45); `mass` and `shape` give
+`add_rigid_body`; `mass` or `gm` without a shape gives `add_body`; none of them gives `add_object`, moved by its `a`.
+The combinations the Scene cannot take are refused at the second property (E423): `mass` with `gm` (A5.43); `a` with
+`mass`, `gm` or `rate`; `gm` with `shape`; `angle` or `omega` without `shape`; `radius` without `mass` or `gm`.
+
+```
+...
+body Ball
+  mass 0.5 kg
+  x (0, 1.1) m
+```
+
+accepted: `add_body`. Refused:
+
+```
+...
+body Ball
+  mass 0.5 kg
+  a (0, -9.8) m/s^2
+```
+
+```
+ball.scene:5:3-3: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields.
+  help: leave the acceleration out and write a force, or leave the mass out; a body without a mass takes an a.
+```
+
+S33. A `bend` names an assumption of the registry's bendable table (`physics/assumptions`, the bendable rows and their
+Scene switches) (E503, which lists the bendable ids; probe C15). Its phrase is matched against that assumption's
+bend signature (E504): A7.6 takes a range, `0 to 2` (D22); A1.14 a count; A2.2 a switch; A0.44 a word; A1.5 a rate in
+1/s. A bend needs the tier of its assumption, read from the id (`A11.3` needs 11a), since the bent law is that tier's
+(the review found `bend A11.3 off` in a Tier 0 program, review 4.4).
+
+```
+...
+tier 7
+bend A7.6 0 to 2
+```
+
+accepted. Refused:
+
+```
+...
+bend A99.1 on
+```
+
+```
+bend.scene:3:6-10: error E503: A99.1 is no assumption a scene may bend.
+  help: the bendable assumptions are A0.44, A1.3, A1.5, A1.13, A1.14, A2.2, ...; python tools/world.py bends lists
+  each with its statement and its value.
+```
+
+### 3.5 Axes and the view
+
+S34. The scene's axis count N is the n of every vector type in a slot of the model, a `polar` call's included (the fix
+of probe C19); a program with no vector has N = 1. Vectors of two counts are refused, each at its own span (E419; on
+`main` the error stood at line 1, probe C10). A stated `axes` must equal N where the program writes a vector (E420); a
+bend of A1.14 admits N = 4. The `view` annotation's default is `vertical` for N = 1, `plane` for 2 and `solid` for 3
+(`Preset.from_program`); a stated view must suit N: `vertical` and `horizontal` for 1, `plane` for 2, `solid` for 3,
+`systems` for any (E422).
+
+```
+...
+body Ball
+  x (0, 0) m
+  v polar(20 m/s, 45 deg)
+```
+
+accepted: N = 2. Refused:
+
+```
+...
+body Ball
+  x (0, 0, 0) m
+  v polar(20 m/s, 45 deg)
+```
+
+```
+ball.scene:4:5-15: error E419: the program's vectors have different counts of components.
+  4 |   x (0, 0, 0) m
+    |     ----------- 3 components
+  5 |   v polar(20 m/s, 45 deg)
+    |     ---------------------- 2 components
+  help: write every vector with the scene's axes: (0, 0) m in a plane, or a vector of 3 for space.
+```
+
+### 3.6 Defaults
+
+S35. A slot a signature marks with a default and that the program leaves unstated receives the default, and the
+checker writes a default record for it: the construct and the slot, the value with its range, the assumption that
+licenses it, and a sentence a reader can check (language.md 6.2, F16). The records are data, kept in the program's
+record (part 2) and printed by `tools/world.py check`; on `main` a default was a line of free text with no range and,
+in nine of twelve lines, no assumption (probe C26).
+
+S36. The defaults of version 1:
+
+| Construct, slot | Default value | Range | Licensed by | Record's sentence |
+|---|---|---|---|---|
+| tier | the tier the program needs (S30) | exact | language.md decision 4 | "tier 5, needed by planet earth at line 6" |
+| axes | N from the vectors (S34); 1 with none | exact | A1.14 | "axes 2, from the vector at line 7" |
+| step | 0.01 s (`DEFAULT_STEP_SIZE`) | exact | A0.15 | "step 0.01 s, the Scene's default" |
+| integrator | explicit euler | exact | A5.7 | "integrator explicit euler, the Scene's default" |
+| metric | euclidean | exact | A1.3 | "metric euclidean" |
+| collisions | none | exact | A4.8 | "no collisions" |
+| restitution | 1 (`ELASTIC`) | exact | A7.14 | "restitution 1, elastic" |
+| gravitation | off | exact | A5.1 | "no pull between bodies" |
+| planet | none | exact | A5.27 | "no planet; each body's acceleration is its own" |
+| relativity | off | exact | A13.19 | "Newton's mechanics" |
+| electrostatics | on | exact | A11.3 | "charges push one another by Coulomb's law" |
+| a body's `x`, `v` | zero, in the scene's axes | exact | the language's choice of origin and rest, reported | "Ball.v 0 m/s, at rest" |
+| a body's `a` (no mass) | zero | exact | the language's choice, reported | "Ball.a 0 m/s^2" |
+| an annotation | the `Preset` constructor's default; `view` from N | | D11 | "view plane, from 2 axes" |
+
+The table holds a slot only where a default exists. A slot with no default and no value is refused (E605): a force's
+value, a spring's stiffness, a gas's seed (language.md 6.2: "refused where anything random is asked").
+
+### 3.7 Params, sweeps and parts
+
+S40. `param NAME = V in [LOW, HIGH]`: V, LOW and HIGH have one type (E409), LOW's range lies below HIGH's, and V's
+range lies within [LOW, HIGH], ends included (E731). The param's value in the program is V; the sandbox shows it as a
+control over [LOW, HIGH] (part 2), and `sweep` and `find` vary it there. On `main` a param was parsed and refused
+(probe C25).
+
+```
+...
+param angle = 45 deg in [10 deg, 80 deg]
+```
+
+accepted. Refused:
+
+```
+...
+param angle = 85 deg in [10 deg, 80 deg]
+```
+
+```
+angle.scene:3:15-20: error E731: angle's value, 85 deg, lies outside its range, 10 deg to 80 deg.
+  help: give a value within the range, or widen the range.
+```
+
+S41. `sweep NAME over ...` names a param (S5) and gives its members: a list of values, or `LOW to HIGH by STEP`. Each
+member has the param's type and lies within its range (E732). The program stands for the family of worlds, one a
+member; a program with several sweeps stands for their product. Each member is checked as a program of its own where
+its values change a type, a count or a tier; otherwise the first member's check holds for all.
+
+S42. A sweep `LOW to HIGH by STEP` has the members LOW + i·STEP for i = 0, 1, ..., m, with m = (HIGH − LOW)/STEP. The
+checker computes m from the decimals as written, scaled to SI exactly (L13): m must be a whole number (E734), so each
+member is an exact decimal and HIGH is a member.
+
+```
+...
+param angle = 45 deg in [10 deg, 80 deg]
+sweep angle over 10 deg to 80 deg by 10 deg
+```
+
+accepted: eight members, 10° to 80°. Refused:
+
+```
+...
+sweep angle over 10 deg to 80 deg by 15 deg
+```
+
+```
+sweep.scene:4:18-44: error E734: 10 deg to 80 deg by 15 deg does not end on 80 deg: (80 - 10) / 15 is 4.666...
+  help: choose a step that divides the span, such as 10 deg or 14 deg, or write the members as a list.
+```
+
+S43. The product of a program's sweeps has at most 1000 members (D21, E733), and a param is swept by one sweep (E735).
+
+S44. `include "PATH" sha256 "HASH" with NAME = V, ...` reads the part at PATH, relative to the including file. The
+part's statements join the program; its names join the program's namespace (S4), so a name in both is refused (E301)
+and a part included twice is refused at the second include by its names. Each binding names a param of the part (E704)
+and sets its value, which must lie in the param's range (E731); a param with no binding keeps the part's value. The
+part's tier needs join the program's (S30).
+
+S45. The SHA-256 hash of the part's bytes (FIPS 180-4) must equal HASH (E702), and the file must exist (E701). A part
+cannot change under a program unseen (D20).
+
+S46. The include graph has no cycle (E703); a part includes no part in version 1 (G3), so the graph's depth is one.
+
+S47. Every program of version 1 lowers to a finite list of Scene calls in one pass. Proof: the grammar has no loop, no
+recursion and no user function (language.md decision 8); a let graph is acyclic (S8), so its evaluation visits each let
+once; an include is expanded once and its graph has depth one (S46); a sweep's product is finite and at most 1000
+(S43). The program's statements are finite, each lowers to a finite number of calls (part 2), so the list is finite,
+and the checker visits each statement a bounded number of times. The run is bounded by `RUN_STEP_LIMIT` (2 000 000
+steps, A0.33) and by the program's stop (D19).
+
+### 3.8 Repeated and required statements
+
+The review found five statements accepted twice with no word (F5): a duplicate watch label, a second stop, a second
+header, a second tier line and a redefined let (probes C5, C7, C8, C9, C22). The rules below refuse each at its second
+occurrence, with the first as a secondary span.
+
+S50. A scene file has one header; a second `scene` line is refused (E601; probe C8).
+
+S51. A program has at most one tier line (E602; probe C9, where the first of two won).
+
+S52. A scene file has exactly one `stop` (D19): a second is refused (E603; probe C7, where the second won), and a
+program with none is refused at its last line (E604; probe C14).
+
+```
+...
+body Ball
+  x 20 m
+  a -9.8 m/s^2
+stop at 3 s
+```
+
+accepted. Refused:
+
+```
+...
+body Ball
+  x 20 m
+  a -9.8 m/s^2
+```
+
+```
+ball.scene:5:1-14: error E604: the program has no stop, so its run would go on to the run's limit of 2 000 000 steps
+  (A0.33).
+  help: write stop at a time, such as stop at 3 s, or stop when a watch fires.
+```
+
+S53. A setting the construct table marks as once (`step`, `axes`, `integrator`, `planet`, `metric`, `collisions`,
+`restitution` without `between`, every switch) is stated at most once:
+a second is refused (E606).
+
+S54. A property is stated once in its block (E607), as `main` refuses already for a body.
+
+S55. A watch label, an ask label, a let and a param are declared once (S4, E301; probes C5, C22).
+
+S56. One force of one body (its body and its name) may have several lines when their spans of time do not overlap:
+`force push on Cart = 200 N from 0 s to 2 s` and `force push on Cart = 100 N from 2 s to 3 s` are one force that
+changes at 2 s. Spans that overlap are refused (E608). A force's start written with a range keeps its range: `from 0
+s +- 1 ms` is a start that may lie in −1 ms to 1 ms, and the checker refuses it where the Scene cannot take a start
+before 0 s (E801 at lowering, part 2); on `main` the range was dropped and the force acted from the start (probe C23,
+F6).
+
+```
+...
+force push on Cart = (200, 0) N from 0 s to 2 s
+force push on Cart = (100, 0) N from 2 s to 3 s
+```
+
+accepted. Refused:
+
+```
+...
+force push on Cart = (200, 0) N from 0 s to 2 s
+force push on Cart = (100, 0) N from 1 s to 3 s
+```
+
+```
+push.scene:4:38-48: error E608: Cart's force push is set twice from 1 s to 2 s: at line 3 from 0 s to 2 s, and here
+  from 1 s.
+  help: give the second force another name to add the two, or start it at 2 s to change the first.
+```
