@@ -711,3 +711,9 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      of the arithmetic of ranges. Decided: it is built, as a world whose arithmetic drops the outward rounding so its
      ranges can miss the true value, beside ours, with a reading where the bent world's range excludes the exact
      answer; it shows why the engine rounds every bound outward. The owner may overrule.
+
+152. The owner, 2026-11-30: development is wound down now, to see what the project can do. The Stop 1 sprints in
+     flight finish the item in hand and push; the sandbox and language sprints finish, since the showcase uses them.
+     The work after the merge is the showcase: films of flagship worlds across Tiers 0 to 19 (`tools/film.py`), worlds
+     written from scratch in the scene language and run, first-course free-body problems solved by program, a local
+     showcase page built by a script, and a plain account of what the engine does and where it stops.
