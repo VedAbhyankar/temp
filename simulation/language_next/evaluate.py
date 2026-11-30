@@ -395,6 +395,7 @@ class _Context:
     env: Mapping[str, Outcome]
     units: dict
     functions: dict
+    readings: object = None  # the typing of a reading (B18b, S7): None outside the statements, which then need a run
 
 
 @functools.lru_cache(maxsize=1)
@@ -402,13 +403,23 @@ def _loaded():
     return tables.load(1)
 
 
-def expression(expr, *, file: str, sources: Mapping[str, Sequence[str]], env: Mapping[str, Outcome] | None = None):
+def expression(expr, *, file: str, sources: Mapping[str, Sequence[str]], env: Mapping[str, Outcome] | None = None,
+               readings=None):
     """The Outcome of a syntax.Expr (S19), in one walk. `sources` maps each file to its lines, so that a refusal can
     quote what is written. `env` gives the values of the names in scope (lets and params), each an Outcome; a name
-    not in it, a reading, a record or a quoted name is Undecided: name resolution is not built in this sprint."""
+    not in it, a record or a quoted name is Undecided.
+
+    `readings` (B18b) types a reading or a sample, which is a value of the run (S7): a callable given the Postfix
+    node that returns its type (a QuantityType, a VectorType or types.ERROR). The walk then carries the type only: an
+    Outcome whose value is None, since no value is known before the run. Without it, a reading is Undecided."""
     loaded = _loaded()
-    ctx = _Context(file, sources, dict(env or {}), loaded.units, loaded.functions)
+    ctx = _Context(file, sources, dict(env or {}), loaded.units, loaded.functions, readings)
     return _expr(expr, ctx)
+
+
+def _known(*values) -> bool:
+    """Whether every value is known: a reading's value is not, before the run (B18b)."""
+    return all(value is not None for value in values)
 
 
 def _errspan(ctx: _Context, span: syntax.Span) -> errors.Span:
@@ -475,7 +486,7 @@ def _unary(node: syntax.Unary, ctx: _Context) -> Outcome:
     span = _join(node.minus.span, inner.span)
     if inner.type is types.ERROR:
         return _refused(span, *inner.errors)
-    return Outcome(types.negate(inner.type), -inner.value, span)
+    return Outcome(types.negate(inner.type), -inner.value if _known(inner.value) else None, span)
 
 
 def _power(node: syntax.Power, ctx: _Context) -> Outcome:
@@ -490,6 +501,8 @@ def _power(node: syntax.Power, ctx: _Context) -> Outcome:
     result_type = types.power(base.type, exponent, span=_errspan(ctx, span))
     if isinstance(result_type, errors.Error):
         return _refused(span, result_type)
+    if not _known(base.value):
+        return Outcome(result_type, None, span)
     value, refusal = _guard(ctx, span, lambda: base.value**exponent)
     if refusal is not None:
         return _refused(span, refusal)
@@ -498,7 +511,13 @@ def _power(node: syntax.Power, ctx: _Context) -> Outcome:
 
 def _postfix(node: syntax.Postfix, ctx: _Context) -> Outcome:
     if node.reading.steps or node.sample is not None:
-        raise types.Undecided("a reading or a sample needs a run (S19 evaluates the model; the run is separate): not in B15b")
+        if ctx.readings is None:
+            raise types.Undecided("a reading or a sample needs a run (S19 evaluates the model; the run is separate): "
+                                  "not typed without the readings table")
+        result_type = ctx.readings(node)  # B18b: the table's type of the reading (S6), or ERROR where names refused it
+        if result_type is types.ERROR:
+            return _refused(node.span)
+        return Outcome(result_type, None, node.span)
     return _primary(node.primary, ctx)
 
 
@@ -521,7 +540,8 @@ def _primary(node: syntax.Primary, ctx: _Context) -> Outcome:
             return Outcome(bound.type, bound.value, span, bound.errors)
         if text in PLANET_WORDS:
             return Outcome(WordType(PLANET_WORDS), text, span)
-        raise types.Undecided(f"the name {text!r} has no value in this sprint: name resolution is not built (B16)")
+        raise types.Undecided(f"the name {text!r} has no value in the environment given: a let, a param or an ask "
+                              f"gives one (S8, S23)")
     if node.string is not None:
         raise types.Undecided("a quoted name (Text) has no operation in S11 or S13: not in B15b")
     if node.record is not None:
@@ -549,6 +569,8 @@ def _parenthesis(node: syntax.Primary, ctx: _Context) -> Outcome:
     if isinstance(vector_type, errors.Error):
         return _refused(span, vector_type)
     values = [out.value for out in outs]
+    if not _known(*values):  # a vector of readings: typed, its value known after the run (B18b)
+        return Outcome(vector_type, None, span)
     if unit_scale is not None:  # the unit multiplies every component (S13, G12): its scale, and its dimension
         values = [_apply_scale(value, unit_scale, ctx) * unit_type.dimension for value in values]
     return Outcome(vector_type, Vector(*values), span)
@@ -575,12 +597,16 @@ def _combine(left: Outcome, right: Outcome, op: syntax.Token, ctx: _Context) -> 
         result_type = types.add(left.type, right.type, span=operator)
         if isinstance(result_type, errors.Error):
             return _refused(whole, result_type)
+        if not _known(left.value, right.value):
+            return Outcome(result_type, None, whole)
         value = left.value + right.value if op.text == "+" else left.value - right.value
         return Outcome(result_type, value, whole)
     if op.text == "*":
         result_type = types.multiply(left.type, right.type, span=operator)
         if isinstance(result_type, errors.Error):
             return _refused(whole, result_type)
+        if not _known(left.value, right.value):
+            return Outcome(result_type, None, whole)
         value, refusal = _guard(ctx, whole, lambda: _product(left.value, right.value))
         if refusal is not None:
             return _refused(whole, refusal)
@@ -588,6 +614,8 @@ def _combine(left: Outcome, right: Outcome, op: syntax.Token, ctx: _Context) -> 
     result_type = types.divide(left.type, right.type, span=operator)
     if isinstance(result_type, errors.Error):
         return _refused(whole, result_type)
+    if not _known(left.value, right.value):
+        return Outcome(result_type, None, whole)
     value, refusal = _guard(ctx, whole, lambda: _quotient(left.value, right.value))
     if refusal is not None:
         return _refused(whole, refusal)
@@ -775,6 +803,8 @@ def _call(node: syntax.Primary, ctx: _Context) -> Outcome:
             f"the vectors have {outs[0].type.n} and {outs[1].type.n} components",
         ))
     result_type = _call_type(name, [out.type for out in outs])
+    if not _known(*[out.value for out in outs]):  # a call on readings: typed, its value known after the run (B18b)
+        return Outcome(result_type, None, node.span)
     try:
         function = _resolve(row.by)
     except AttributeError:

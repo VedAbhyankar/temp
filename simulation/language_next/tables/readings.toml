@@ -1,0 +1,114 @@
+# The readings of version 1 (rule S6 of docs/project/plans/language_spec.md; row B18b of section 12.2).
+# A row: owner, the kind of the reading's head (body, event or system); member, the member's name (an index row's
+# member is "[k]", the k-th occurrence of an event from 1); shape, vector (a vector of the scene's axes), quantity
+# (a scalar) or index (an event's occurrence, no type of its own); axes, true where the member is followed by an axis
+# name x, y or z of the scene (S6), so that `Ball.v.y` is the scalar component of `Ball.v`; dimension, the exponents
+# of mass, length, time, current and temperature (an omitted exponent is 0, as unit rows write them); angle, the
+# angle exponent (D6); tier, the tier that introduces the reading (physics/tiers.py); source, the reading in the
+# engine, the function of simulation/readings.py that gives it or, where that module gives none yet, the Scene method;
+# since, the version that added the row. A version adds rows and removes none.
+#
+# The system kind has no member in version 1: S6 names no member of a system, and the rows wait for the owner's word.
+
+# ---- a body (S6): its position, velocity and acceleration as vectors, and their components by axis ---------------
+
+[[reading]]
+owner = "body"
+member = "x"
+shape = "vector"
+axes = true
+dimension = { length = 1 }
+angle = 0
+tier = "0"
+source = "simulation/readings.py:reading_of (the body's position, Scene.reading)"
+since = 1
+
+[[reading]]
+owner = "body"
+member = "v"
+shape = "vector"
+axes = true
+dimension = { length = 1, time = -1 }
+angle = 0
+tier = "0"
+source = "simulation/readings.py:reading_of (the body's velocity, Scene.reading)"
+since = 1
+
+[[reading]]
+owner = "body"
+member = "a"
+shape = "vector"
+axes = true
+dimension = { length = 1, time = -2 }
+angle = 0
+tier = "0"
+source = "simulation/readings.py:reading_of (the body's acceleration, Scene.reading)"
+since = 1
+
+# ---- a body's scalars --------------------------------------------------------------------------------------------
+
+[[reading]]
+owner = "body"
+member = "mass"
+shape = "quantity"
+axes = false
+dimension = { mass = 1 }
+angle = 0
+tier = "0"
+source = "simulation/readings.py:snapshot (the body's mass, figure(obj.mass))"
+since = 1
+
+[[reading]]
+owner = "body"
+member = "charge"
+shape = "quantity"
+axes = false
+dimension = { current = 1, time = 1 }
+angle = 0
+tier = "11a"
+source = "simulation/readings.py:charge_page (each charged body's charge, row[\"charge\"])"
+since = 1
+
+[[reading]]
+owner = "body"
+member = "proper_time"
+shape = "quantity"
+axes = false
+dimension = { time = 1 }
+angle = 0
+tier = "13b"
+source = "simulation/scene.py:Scene.proper_time (the body's own clock, A13.20; readings.py gives none yet)"
+since = 1
+
+[[reading]]
+owner = "body"
+member = "lifetime"
+shape = "quantity"
+axes = false
+dimension = { time = 1 }
+angle = 0
+tier = "13b"
+source = "simulation/scene.py:Scene.set_lifetime (the body's lifetime in its own frame; readings.py gives none yet)"
+since = 1
+
+# ---- an event (S6): a watch's label, read as its time and as its k-th occurrence ----------------------------------
+
+[[reading]]
+owner = "event"
+member = "[k]"
+shape = "index"
+axes = false
+tier = "0"
+source = "simulation/readings.py:event_rows (the occurrences in watch order, Scene.occurrences)"
+since = 1
+
+[[reading]]
+owner = "event"
+member = "time"
+shape = "quantity"
+axes = false
+dimension = { time = 1 }
+angle = 0
+tier = "0"
+source = "simulation/readings.py:event_rows (the occurrence's time)"
+since = 1

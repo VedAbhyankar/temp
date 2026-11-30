@@ -15,6 +15,7 @@ The result holds the table of declarations, the lets' order and the errors, sort
 from __future__ import annotations
 
 import dataclasses
+import functools
 from dataclasses import dataclass
 from typing import Optional
 
@@ -25,9 +26,19 @@ from simulation.language_next.syntax import TokenKind as K
 
 # The members of a body (S6): its position's axes (x, y, z of the scene), the vectors x, v and a with an axis after
 # them, and the scalars.
-AXIS_NAMES = ("x", "y", "z")
-VECTOR_MEMBERS = ("x", "v", "a")
-SCALAR_MEMBERS = ("mass", "charge", "proper_time", "lifetime")
+AXIS_NAMES = ("x", "y", "z")  # the axes a member may name (S6); the scene's own count is checked by axis_check
+
+
+@functools.lru_cache(maxsize=1)
+def _readings():
+    """The readings of S6 from tables/readings.toml (B18b): the members of each owner kind are read from the table."""
+    return tables.load_readings()
+
+
+def _body_members():
+    """The body's vector members and its scalar members, read from the table's body rows (S6)."""
+    rows = _readings().members("body").values()
+    return tuple(r.member for r in rows if r.shape == "vector"), tuple(r.member for r in rows if r.shape == "quantity")
 PER_BODY_WORDS = ("force", "torque", "drive")  # S4: one namespace per body for these constructs
 LEFT_OUT = "left out"  # the kind of a name whose statement a syntax error left out (E5); its kind is not known
 NUMBER_WORDS = {1: "one", 2: "two", 3: "three"}
@@ -308,20 +319,21 @@ class _Names:
         )
 
     def body_members(self, head, steps):
+        vector_members, scalar_members = _body_members()
         first = steps[0]
         if first.kind is K.NUMBER:
             self.report("E307", _span(self.file, first.span),
                         f"{head.text} is a body, and a body has no index [{first.text}].", self.body_help())
             return
         name = first.text
-        if name in VECTOR_MEMBERS and len(steps) > 1:
+        if name in vector_members and len(steps) > 1:
             if steps[1].kind is K.NAME:
                 self.axis_check(head, steps[1])
             return
         if name in AXIS_NAMES:
             self.axis_check(head, first)
             return
-        if name in SCALAR_MEMBERS or name in VECTOR_MEMBERS:
+        if name in scalar_members or name in vector_members:
             return
         self.report("E307", _span(self.file, first.span),
                     f"{head.text} is a body, and a body has no member {name}.", self.body_help())
@@ -331,7 +343,7 @@ class _Names:
 
     def event_members(self, head, steps):
         first = steps[0]
-        if first.kind is K.NUMBER or first.text == "time":
+        if first.kind is K.NUMBER or first.text in _readings().members("event"):
             return
         self.report("E307", _span(self.file, first.span),
                     f"{head.text} is a watch's event, and an event has no member {first.text}.",
