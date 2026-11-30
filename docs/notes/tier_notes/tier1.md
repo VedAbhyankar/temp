@@ -557,6 +557,11 @@ The spec's Tier 1 scope is three things: position, velocity and acceleration as 
 | Relative velocity | An alternate universe: A1.13 bent to a limiting speed, a preview of Tier 13a | [Speeds that do not add: a limiting speed](preset:SPEEDS_THAT_DO_NOT_ADD) |
 | Projectile | An alternate universe: A1.5 bent to a coupling k, a_x = -k v_y | [A world where the axes talk](preset:A_WORLD_WHERE_THE_AXES_TALK) |
 | The metric and the norm | A coupled effect: the taxicab norm of a velocity (A1.26) against the Euclid distance (A1.3), two bodies closing | [Two norms at once](preset:TWO_NORMS_AT_ONCE) |
+| Curvilinear motion | An alternate universe: A1.3 and A1.26 bent to the taxicab metric, a circle a diamond with kicks at its corners | [A circle in a taxicab world](preset:TAXICAB_CIRCLE) |
+| Uniform circular motion | Sweeps of a = v^2 / r: one speed, one radius, one period; then a fall through half the radius to the circle's speed | [Huygens: the fall through half the radius](preset:HUYGENS_THEOREMS_ON_CIRCLES) |
+| Curvilinear motion | Breakdown: a wheel spun up, its acceleration off the centre line, the tangential part beside the normal | [A wheel spun up: the pull is not toward the centre](preset:ACCELERATION_OFF_CENTRE) |
+| Curvature and evolutes | The radius of curvature of a cycloid: zero at the cusp, 4 R at the top; its centres trace the evolute | [The cycloid's radius of curvature](preset:CYCLOID_EVOLUTE) |
+| Handedness | Four valves turning both ways: the sign of omega and of r x v, a quarter turn at 2 rad/s | [Valves on wheels turning both ways](preset:HANDEDNESS_SWEEP) |
 | Relative velocity | A shared acceleration, seen from a falling body | [The monkey and the hunter](preset:MONKEY_AND_HUNTER) |
 | Relative velocity | A stone let go from a moving ship: its velocity kept, its range from the mast 0 m | [A stone from the masthead of a moving ship](preset:STONE_FROM_THE_MAST) |
 | Relative velocity | Motion shared with a moving body: straight up and down from it | [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART) |

@@ -159,6 +159,14 @@ EXPECTED_EVENTS = {
         ("A reaches x = 30 m", quoted("5", SECOND)),
         ("B reaches y = 0 m", quoted("5", SECOND)),
     ],  # Stop 1: A1.26 bent to the taxicab norm; both meet at (30, 0) m at 5 s
+    "TAXICAB_CIRCLE": [],  # Stop 1: A1.3 and A1.26 bent; a polygon of kicks, no watch
+    "HUYGENS_THEOREMS_ON_CIRCLES": [
+        ("Faller reaches v_y = -6 m/s", quoted("0.3335", SECOND)),
+        ("Faller reaches y = -1 m", quoted("0.334", SECOND)),
+    ],  # Stop 1: Huygens's fall through half the radius; the speed of the ball at 2 m, 3 rad/s
+    "ACCELERATION_OFF_CENTRE": [],  # Stop 1: a wheel spun up; the acceleration off the centre line
+    "CYCLOID_EVOLUTE": [],  # Stop 1: the cycloid's radius of curvature, the cusp and the top
+    "HANDEDNESS_SWEEP": [],  # Stop 1: four valves turning both ways, in three axes
     "CAR_THROUGH_A_BEND": [],
     "PROJECTILE_DECOMPOSED": [],
     "CYCLOID_CUSP": [],
@@ -202,6 +210,8 @@ EXPECTED_POSITIONS = {
     ("A_WORLD_WHERE_THE_AXES_TALK", "Ball reaches y = 0 m"): at("~38.777", "0"),  # A1.5 bent, k = 0.1 per second
     ("TWO_NORMS_AT_ONCE", "A reaches x = 30 m"): at("30", "0"),
     ("TWO_NORMS_AT_ONCE", "B reaches y = 0 m"): at("30", "0"),
+    ("HUYGENS_THEOREMS_ON_CIRCLES", "Faller reaches v_y = -6 m/s"): at("5", "~-1"),
+    ("HUYGENS_THEOREMS_ON_CIRCLES", "Faller reaches y = -1 m"): at("5", "~-1"),
     ("PROJECTILE_IN_COMPONENTS", "Ball reaches v_y = 0 m/s"): at("~30.549", "~20.366"),
     ("PROJECTILE_IN_COMPONENTS", "Ball reaches y = 0 m"): at("~61.098", "0"),
     ("SAME_UPWARD_SPEED", "Slow ball reaches y = 0 m"): at("~14.969", "0"),
