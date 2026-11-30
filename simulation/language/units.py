@@ -39,18 +39,22 @@ UNITS = {
 
 def dimension_and_scale(parts):
     """The dimension and the exact scale of a unit written as parts: (name, exponent, sign) each,
-    sign -1 after a slash. Returns (Dimension, Decimal scale), or (Dimension, None) for a degree."""
+    sign -1 after a slash. Returns (Dimension, Decimal scale). A degree contributes no scale and no
+    dimension here: its conversion to radians is degree_power(parts) powers of pi/180, applied by the
+    compiler, so the other units of the same unit (1 deg/s, 1 deg/ms) keep their dimension and scale (V6, V7)."""
     dimension, scale = DIMENSIONLESS, Decimal(1)
     for name, exponent, sign in parts:
         unit_dimension, unit_scale = UNITS[name]
-        if unit_scale is None:  # deg: its scale is a conversion, and no power of ten
-            scale = None
-            dimension = dimension * unit_dimension
+        if unit_scale is None:  # deg: a conversion, counted by degree_power
             continue
         dimension = dimension * unit_dimension**(sign * exponent)
-        if scale is not None:
-            scale = scale * unit_scale**(sign * exponent)
+        scale = scale * unit_scale**(sign * exponent)
     return dimension, scale
+
+
+def degree_power(parts):
+    """The total power of degrees in a unit: 1 for deg, 2 for deg^2, -1 for 1/deg, 0 for no degree."""
+    return sum(sign * exponent for name, exponent, sign in parts if UNITS[name][1] is None)
 
 
 def text_of(dimension):

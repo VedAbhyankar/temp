@@ -114,3 +114,18 @@ def test_quoted_on_an_angle_is_half_a_unit_in_radians():
     # 0.5 * pi / 180 = 0.0087266 rad; it was read as 0.5 rad (57.3 times too wide) before the fix (V1).
     value = value_of("1 degrees (quoted)")
     assert value.radius == pytest.approx(0.00872664625997166, rel=1e-12)
+
+
+def test_a_degree_over_a_second_keeps_its_dimension():
+    # 1 deg/s is (pi/180) rad/s: the /s was dropped before the fix, and the value read as a bare angle (V6).
+    import math
+    value = value_of("1 deg/s")
+    assert value.dimension == SECOND**-1
+    assert value.value == pytest.approx(math.pi / 180, rel=1e-12)
+
+
+def test_a_degree_squared_keeps_its_power():
+    # 1 deg^2 is (pi/180)^2 rad^2: the ^2 was dropped before the fix, and the value read as one degree (V7).
+    import math
+    value = value_of("1 degrees^2")
+    assert value.value == pytest.approx((math.pi / 180) ** 2, rel=1e-12)

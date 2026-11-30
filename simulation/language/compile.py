@@ -31,7 +31,28 @@ from simulation import tiers as ladder
 from simulation import uniform_field
 from simulation.language import syntax as S
 from simulation.language.parser import parse
-from simulation.language.units import UNITS, dimension_and_scale
+from simulation.language.units import UNITS, degree_power, dimension_and_scale
+
+
+def _degree_factor(power):
+    """(pi/180) to the power: the radians in one degree, raised to the total power of degrees in a unit (A1.9)."""
+    one_degree = angles.degrees(decimal("1", DIMENSIONLESS))
+    if power >= 0:
+        return one_degree ** power
+    return decimal("1", DIMENSIONLESS) / (one_degree ** -power)
+
+
+def _in_unit(text, unit):
+    """A number written in a unit (a tuple of parts, possibly empty), as a Quantity in SI. A degree is a
+    conversion to radians, counted by degree_power; every other unit of the same unit keeps its dimension
+    and its exact scale (V6, V7)."""
+    dimension, scale = dimension_and_scale(unit)
+    power = degree_power(unit)
+    if power == 0:
+        return decimal(_exact(text, scale), dimension)
+    number = decimal(_exact(text, scale), DIMENSIONLESS)
+    angle = angles.degrees(number) if power == 1 else number * _degree_factor(power)
+    return angle if dimension == DIMENSIONLESS else angle * decimal("1", dimension)
 
 # The tier each feature needs, and the assumption that makes it so, as the plan's examples cite them.
 FEATURE_TIERS = {
@@ -608,32 +629,21 @@ class _Lowering:
                           "Use a question, or write the value as a number with its unit.")
 
     def quantity(self, node):
-        dimension, scale = dimension_and_scale(node.unit)
-        if scale is None:  # deg
-            value = angles.degrees(decimal(node.text, DIMENSIONLESS))
-        else:
-            value = decimal(_exact(node.text, scale), dimension)
+        dimension, _ = dimension_and_scale(node.unit)
+        value = _in_unit(node.text, node.unit)
         if node.uncertainty is None:
             return value
         kind, radius_text, radius_unit = node.uncertainty
         if kind == "quoted":  # half a unit in the last place, as the number is written
             exponent = Decimal(node.text).as_tuple().exponent
-            half = format(Decimal(10) ** exponent / 2, "f")
-            if scale is None:  # an angle: the half unit is in degrees, converted as the value is (V1)
-                radius = angles.degrees(decimal(half, DIMENSIONLESS))
-            else:
-                radius = decimal(_exact(half, scale), dimension)
+            radius = _in_unit(format(Decimal(10) ** exponent / 2, "f"), node.unit)  # degrees converted too (V1)
         else:
             radius = self.quantity(S.Quantity(node.line, node.col, radius_text, radius_unit or node.unit, None))
         low, high = value - radius, value + radius
         return Quantity.from_ends(value.value, low.lower, high.upper, dimension)
 
     def vector(self, node):
-        factor = None
-        if node.unit:
-            dimension, scale = dimension_and_scale(node.unit)
-            factor = angles.degrees(decimal("1", DIMENSIONLESS)) if scale is None else decimal(
-                _exact("1", scale), dimension)
+        factor = _in_unit("1", node.unit) if node.unit else None  # the unit of a vector, one part at a time
         vector = Vector(*[self.evaluate(item) for item in node.items])
         return vector if factor is None else factor * vector
 
