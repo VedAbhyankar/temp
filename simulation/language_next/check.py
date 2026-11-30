@@ -12,10 +12,13 @@ B17); each value written in a slot is typed against the slot's type (S18):
 - a block's properties are checked against the owner's slots first (K2's ruling, I6), then against the property rows
   of the table, and a property neither holds is E222.
 
-A call's arguments are counted and named against the function table (S17). The spec gives no code for a wrong count
-or name, so those are reported in `undecided`, and no error is raised. A value the evaluator leaves undecided (a name: names
-are typed by no slot yet, or a case the specification does not decide) is also in `undecided` and refuses nothing.
-The phrase no form derives is E220 (signatures.py), and a construct with no row is E221.
+A call's arguments are counted and named against the function table (S17): a wrong count is E425 at the call, an
+argument the function does not list is E426 at the argument (evaluate.call_shape). A let or a param whose value is a
+count fills a count slot (S14), read through the names' table (names.resolve, B16); a let holding a length in a count
+slot is E412. A value the evaluator leaves undecided (a name with no value given to the checker, or a case the
+specification does not decide) is in `undecided` and refuses nothing. The phrase no form derives is E220
+(signatures.py), and a construct with no row is E221. A unit in a help is named in words (unit_words, from the units
+table's name_text): `kilograms per cubic metre`.
 
 Types are read from the strings of the table's `type` fields: `count`, `quantity U`, `vector U` (U a unit of the unit
 table, its exponents read with the product of its powers), `quantity angle`, `word: a | b`, `switch`. Any other type
@@ -52,11 +55,17 @@ class Checked:
 @dataclass(frozen=True)
 class SlotType:
     """A slot's type read from its table string: kind is count, quantity, vector, word, switch or untyped; quantity
-    holds a QuantityType (a vector's component type); words holds the word sequences of a word or switch slot."""
+    holds a QuantityType (a vector's component type) and unit its unit as the table writes it; words holds the word
+    sequences of a word or switch slot."""
 
     kind: str
     quantity: object = None
     words: tuple = ()
+    unit: str = ""
+
+
+# A slot's name in a help where the name is not the word the reader needs: the x of a body is its place along x (S18).
+_SLOT_WORDS = {"x": "place"}
 
 
 def _unit_type(text: str, units: dict):
@@ -86,9 +95,11 @@ def slot_type(text: str, units: dict) -> SlotType:
     if text == "switch":
         return SlotType("switch", words=_SWITCH_WORDS)
     if text.startswith("quantity "):
-        return SlotType("quantity", quantity=_unit_type(text[len("quantity "):], units))
+        unit = text[len("quantity "):]
+        return SlotType("quantity", quantity=_unit_type(unit, units), unit=unit)
     if text.startswith("vector "):
-        return SlotType("vector", quantity=_unit_type(text[len("vector "):], units))
+        unit = text[len("vector "):]
+        return SlotType("vector", quantity=_unit_type(unit, units), unit=unit)
     if text.startswith(signatures._WORD_TYPE):
         return SlotType("word", words=signatures.word_alternatives(text))
     return SlotType("untyped")
@@ -109,13 +120,59 @@ def _dimensionless(t) -> bool:
     return t.dimension == Dimension() and t.angle == 0
 
 
+def _whole(value) -> bool:
+    """A count's value (a Quantity) is exactly a whole number: its range is one point, and the point is an integer."""
+    return value.lower == value.upper and float(value.value).is_integer()
+
+
 def _unit_of(t) -> str:
     """The unit a quantity type is written in (the messages' `in U`); an angle is written in rad."""
     return t.text()
 
 
+def _factor_words(name_text: str, power: int, plural: bool) -> str:
+    """One unit with its power in words: the name_text without its `the`, in the plural when asked; a square or a
+    cubic for the powers 2 and 3."""
+    noun = name_text.removeprefix("the ")
+    if plural:
+        noun += "s"
+    if power == 1:
+        return noun
+    if power == 2:
+        return f"square {noun}"
+    if power == 3:
+        return f"cubic {noun}"
+    return f"{noun} to the power {power}"
+
+
+def _factors(part: str, units: dict) -> list:
+    """The (name_text, power) of each unit in a part of a table string, in order."""
+    out = []
+    for token in _UNIT_PART.findall(part):
+        name, _, power = token.partition("^")
+        if name not in units:
+            raise ValueError(f"the unit {name!r} is in no slot type's text, and the unit table does not hold it")
+        out.append((units[name].name_text, int(power) if power else 1))
+    return out
+
+
+def unit_words(text: str, units: dict) -> str:
+    """A slot's unit, written in words for a help (B18c): each unit's name_text (the units table), the numerator in the
+    plural and the denominator after `per`: `kg/m^3` is kilograms per cubic metre; an angle is radians."""
+    if text == _ANGLE_WORD:
+        text = "rad"
+    numerator, _, denominator = text.partition("/")
+    top = _factors(numerator, units)
+    bottom = _factors(denominator, units)
+    head = " ".join(_factor_words(name, power, plural=i == len(top) - 1) for i, (name, power) in enumerate(top))
+    words = head or "one"
+    if bottom:
+        words += " per " + " ".join(_factor_words(name, power, plural=False) for name, power in bottom)
+    return words
+
+
 class _Checker:
-    def __init__(self, file, sources, env, table, units, functions, axes):
+    def __init__(self, file, sources, env, table, units, functions, axes, kinds):
         self.file = file
         self.sources = sources
         self.env = env
@@ -123,6 +180,7 @@ class _Checker:
         self.units = units
         self.functions = functions
         self.axes = axes
+        self.kinds = kinds  # the names' table: each name's kind (let, param, ...), read from names.resolve (B16)
         self.found: list = []
         self.undecided: list = []
 
@@ -161,7 +219,7 @@ class _Checker:
         if slot.kind == "quantity":
             if result.type == slot.quantity:
                 return
-            return self.mismatch(name, expr, result, slot.quantity, axes=1)
+            return self.mismatch(name, expr, result, slot, axes=1)
         if slot.kind == "vector":
             # S18: V(n, D, k) of the scene's n; Q(D, k) also, the place along x (on a line it is the only form).
             if isinstance(result.type, types.VectorType):
@@ -169,15 +227,14 @@ class _Checker:
                     return
             elif result.type == slot.quantity:
                 return
-            return self.mismatch(name, expr, result, slot.quantity, axes=self.axes)
+            return self.mismatch(name, expr, result, slot, axes=self.axes)
 
     def count(self, name: str, expr):
         written = self.text(expr.span)
         if _INTEGER.fullmatch(written):
             return
         if _NAME.fullmatch(written):
-            self.undecided.append(f"{name} takes a count, and {written} is a name: names are typed by no slot yet")
-            return
+            return self.count_name(name, written, expr.span)
         if _DECIMAL.fullmatch(written):
             what = "a decimal"
         else:
@@ -192,22 +249,43 @@ class _Checker:
         self.error("E412", expr.span, f"{name} is a count, and {written} is {what}.",
                    f"write a whole number of {name}, such as 4.")
 
-    def mismatch(self, name, expr, result, wanted, axes):
+    def count_name(self, name: str, written: str, node_span):
+        """A name in a count slot (B18c): a let or a param whose value is a count fills it; one whose value is a length
+        or a decimal is E412 at the name. A name with no value given to the checker is undecided."""
+        if self.kinds.get(written) not in ("let", "param") or written not in self.env:
+            self.undecided.append(f"{name} takes a count, and {written} has no value to check here")
+            return
+        result = self.env[written]
+        if result.type is types.ERROR:
+            return  # the let's own value is refused where it is written
+        if isinstance(result.type, types.QuantityType) and _dimensionless(result.type):
+            if _whole(result.value):
+                return
+            what = "a decimal"
+        else:
+            what = evaluate.type_words(result.type)
+        self.error("E412", node_span, f"{name} is a count, and {written} is {what}.",
+                   f"write a whole number of {name}, such as 4.")
+
+    def mismatch(self, name, expr, result, slot: SlotType, axes):
         written = self.text(expr.span)
         article = _article(name)
+        wanted = slot.quantity
+        slot_word = _SLOT_WORDS.get(name, name)
         if axes == 1 and _dimensionless(wanted):
             desc = "a number with no unit"
             help_text = f"write the {name} as a number, such as {self.lead(written)}."
         elif axes == 1:
             desc = f"in {_unit_of(wanted)}"
-            help_text = f"write the {name} in {_unit_of(wanted)}, such as {self.example(written, wanted)}."
+            help_text = (f"write the {slot_word} in {unit_words(slot.unit, self.units)}, such as "
+                         f"{self.example(written, wanted)}.")
         else:
             desc = f"a vector of {axes} components in {_unit_of(wanted)}, or a place in {_unit_of(wanted)}"
             zeros = ", ".join("0" for _ in range(axes))
-            help_text = (f"write the {name} as {axes} components in {_unit_of(wanted)}, such as "
+            help_text = (f"write the {name} as {axes} components in {unit_words(slot.unit, self.units)}, such as "
                          f"({zeros}) {_unit_of(wanted)}.")
-        self.error("E401", expr.span, f"{article} {name} is {desc}, and {written} is {evaluate._words(result.type)}.",
-                   help_text)
+        self.error("E401", expr.span,
+                   f"{article} {name} is {desc}, and {written} is {evaluate.type_words(result.type)}.", help_text)
 
     def lead(self, written):
         found = _LEADING_NUMBER.match(written)
@@ -282,6 +360,8 @@ class _Checker:
             return
         if items[0].expression is not None:
             self.value(name, slot, items[0].expression)
+        elif items[0].word is not None and slot.kind == "count":
+            self.count_name(name, items[0].word.text, items[0].word.span)
         elif items[0].word is not None:
             self.undecided.append(f"{name} takes a value of its own kind, and {items[0].word.text} is a name: names "
                                   f"are typed by no slot yet")
@@ -372,34 +452,33 @@ def _nodes(value):
             yield from _nodes(getattr(value, field.name))
 
 
-def _calls(tree, functions, undecided):
-    """Each call of a function of the function table: its count of arguments and its named arguments (S17)."""
+def _calls(tree, functions, sources, file) -> list:
+    """Each call of a function of the function table, anywhere in the program: its count of arguments (E425) and its
+    named arguments (E426), by evaluate.call_shape (S17). A call in a slot is also reported by the slot's value; the
+    caller keeps each error once."""
+    found = []
     for node in _nodes(tree):
-        if not isinstance(node, S.Primary) or node.name is None or node.name.text not in functions:
-            continue
-        name = node.name.text
-        row = functions[name]
-        arguments = node.arguments.items if node.arguments is not None else ()
-        wanted = [argument.name for argument in row.args]
-        for argument in arguments:
-            if argument.name is not None and argument.name.text not in wanted:
-                undecided.append(f"{name} takes no argument named {argument.name.text}: no code is given for it (S17)")
-        if len(arguments) != len(row.args):
-            undecided.append(f"{name} takes {len(row.args)} argument{'' if len(row.args) == 1 else 's'}, and the "
-                             f"call gives {len(arguments)}: no code is given for another count (S17)")
+        if (isinstance(node, S.Primary) and node.name is not None and node.arguments is not None
+                and node.name.text in functions):
+            found.extend(evaluate.call_shape(node, file=file, sources=sources))
+    return found
 
 
-def check(tree, *, file="program.scene", sources, env=None, table=None) -> Checked:
+def check(tree, *, file="program.scene", sources, env=None, names=None, table=None) -> Checked:
     """The slot errors of a parsed program (the tree of parser.parse_program), and what is undecided.
 
-    sources maps the file to its lines, read for the values' texts. env gives the values of the names in scope, each an
-    evaluate.Outcome; a name not in it is undecided. table is the construct table (tables.load_constructs by default)."""
+    sources maps the file to its lines, read for the values' texts. env gives the values of the names in scope (lets and
+    params), each an evaluate.Outcome. names is the resolution of the program (names.resolve, B16): the kind of each
+    name, so that a let or a param in a count slot is typed by its value; a name with no value here is undecided.
+    table is the construct table (tables.load_constructs by default)."""
     constructs = table if table is not None else tables.load_constructs()
     loaded = tables.load(1)
     axes = _axes(tree, sources, file)
-    checker = _Checker(file, sources, dict(env or {}), constructs, loaded.units, loaded.functions, axes)
+    kinds = {} if names is None else {name: declared.kind for (_, name), declared in names.declarations.items()}
+    checker = _Checker(file, sources, dict(env or {}), constructs, loaded.units, loaded.functions, axes, kinds)
     for statement in _statements(tree):
         if isinstance(statement, S.Construct):
             checker.top(statement)
-    _calls(tree, loaded.functions, checker.undecided)
-    return Checked(tuple(sorted(checker.found, key=errors.sort_key)), tuple(checker.undecided))
+    found = checker.found + _calls(tree, loaded.functions, sources, file)
+    unique = dict.fromkeys(sorted(found, key=errors.sort_key))  # a call in a slot is reported once
+    return Checked(tuple(unique), tuple(checker.undecided))

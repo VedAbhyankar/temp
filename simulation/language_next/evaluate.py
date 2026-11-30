@@ -701,7 +701,7 @@ _BASE_WORDS = (
 )
 
 
-def _words(t) -> str:
+def type_words(t) -> str:
     """A type in words, as the messages name it (E1): an angle, a number with no unit, a length, or a quantity in its
     unit; a vector as its components' type."""
     if isinstance(t, WordType):
@@ -733,25 +733,44 @@ def _resolve(path: str):
     raise LookupError(f"no engine function at {path!r}")
 
 
+def call_shape(node: syntax.Primary, *, file: str, sources: Mapping[str, Sequence[str]]) -> tuple:
+    """The errors of a call's count of arguments (E425, at the call) and of its named arguments (E426, at each
+    argument the function does not list), against the function table (S17). The call's name is in the table."""
+    loaded = _loaded()
+    ctx = _Context(file, sources, {}, loaded.units, loaded.functions)
+    name = node.name.text
+    listed = [argument.name for argument in loaded.functions[name].args]
+    arguments = node.arguments.items
+    errs = [
+        _fail(ctx, "E426", argument.span, f"{name} has no argument named {argument.name.text}.",
+              f"one of the names {name}'s signature lists: {', '.join(listed)}.")
+        for argument in arguments
+        if argument.name is not None and argument.name.text not in listed
+    ]
+    if len(arguments) != len(listed):
+        errs.append(_fail(
+            ctx, "E425", node.span,
+            f"{name} takes {len(listed)} arguments, and this call gives {len(arguments)}.",
+            f"the arguments {name}'s signature lists: {', '.join(listed)}.",
+        ))
+    return tuple(errs)
+
+
 def _bind(name: str, args: syntax.Arguments, row) -> list:
-    """The argument nodes in the signature's order: positional ones in turn, named ones (G13) by their names.
-    A wrong count or an unknown name is Undecided: the specification gives no code for it."""
+    """The argument nodes in the signature's order: positional ones in turn, named ones (G13) by their names. call_shape
+    has checked the count and the names; an argument that fills a slot already filled is Undecided (no code is given)."""
     names = [argument.name for argument in row.args]
     slots: list = [None] * len(names)
     for argument in args.items:
         if argument.name is not None:
-            if argument.name.text not in names:
-                raise types.Undecided(f"{name} takes no argument named {argument.name.text!r}: no code is given for it")
             index = names.index(argument.name.text)
             node = argument.assigned
         else:
-            index = next((i for i, slot in enumerate(slots) if slot is None), len(slots))
+            index = next(i for i, slot in enumerate(slots) if slot is None)
             node = argument.expression
-        if index >= len(slots) or slots[index] is not None:
-            raise types.Undecided(f"{name} takes {len(names)} arguments: no code is given for another count")
+        if slots[index] is not None:
+            raise types.Undecided(f"{name} gives its argument {names[index]} twice: no code is given for it")
         slots[index] = node
-    if any(slot is None for slot in slots):
-        raise types.Undecided(f"{name} takes {len(names)} arguments: no code is given for this count")
     return slots
 
 
@@ -760,6 +779,9 @@ def _call(node: syntax.Primary, ctx: _Context) -> Outcome:
     if name not in ctx.functions:
         raise types.Undecided(f"no function {name!r} in the function table: names are not checked in this sprint")
     row = ctx.functions[name]
+    shape = call_shape(node, file=ctx.file, sources=ctx.sources)
+    if shape:
+        return _refused(node.span, *shape)
     slots = _bind(name, node.arguments, row)
     outs = [_expr(slot, ctx) for slot in slots]
     if any(out.type is types.ERROR for out in outs):
@@ -770,7 +792,7 @@ def _call(node: syntax.Primary, ctx: _Context) -> Outcome:
             written = _as_written(ctx, slots[index].span)
             errs.append(_fail(
                 ctx, "E405", slots[index].span,
-                f"{name} takes {_WANT[(name, index)]}, and {written} is {_words(out.type)}",
+                f"{name} takes {_WANT[(name, index)]}, and {written} is {type_words(out.type)}",
                 f"give {name} {_WANT[(name, index)]}",
             ))
     if errs:

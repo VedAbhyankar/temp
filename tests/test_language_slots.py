@@ -2,11 +2,13 @@
 
 S18: a slot's value has its slot's type, refused at the value's span with both types written as units (E401). S14: a
 count is a whole number with no unit (E412). S15: a switch takes on or off (E418), a word slot one of its words (E413).
-S17: a call's arguments are counted and named against the function table; the spec gives no code for a wrong count
-or name, so the checker reports them as undecided. The vector slot takes V(n, D, k) of the scene's axes, Q(D, k) on a
-line, and Q(D, k) also in a plane or in space (the place along x). K2's ruling: a block's properties are checked
-against its owner's slots. The tests use the construct table of the tables/ folder, and a copy of it with three
-synthetic rows (a switch, a word slot and a quantity) for the codes no row of Tiers 0 and 1 gives.
+S17: a call's arguments are counted and named against the function table: a wrong count is E425 at the call, an
+argument the function does not list is E426 at the argument. B18c: a let or a param whose value is a count fills a count
+slot, read through the names' table (names.resolve); a let holding a length in a count slot is E412. The vector slot
+takes V(n, D, k) of the scene's axes, Q(D, k) on a line, and Q(D, k) also in a plane or in space (the place along x).
+K2's ruling: a block's properties are checked against its owner's slots. The tests use the construct table of the
+tables/ folder, and a copy of it with three synthetic rows (a switch, a word slot and a quantity) for the codes no row
+of Tiers 0 and 1 gives.
 """
 
 import shutil
@@ -14,7 +16,8 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language_next import check, errors, parser, tables
+from simulation.language_next import check, errors, evaluate, names, parser, tables
+from simulation.language_next import syntax as S
 
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED = ROOT / "tests" / "language" / "accepted"
@@ -72,6 +75,20 @@ def run(text, table=None, file="program.scene"):
     return check.check(parsed.tree, file=file, sources={file: text.split("\n")}, table=table)
 
 
+def run_with_names(text, file="program.scene"):
+    """The check of a program with its lets and params valued (evaluate.expression) and its names resolved (B16)."""
+    parsed = parser.parse_program(text, path=file)
+    assert parsed.tree is not None and not parsed.errors, [e.message for e in parsed.errors]
+    sources = {file: text.split("\n")}
+    env = {}
+    for statement in parsed.tree.body.statements:
+        node = statement.alternative
+        if isinstance(node, (S.Let, S.Param)):
+            env[node.name.text] = evaluate.expression(node.value, file=file, sources=sources)
+    resolution = names.resolve(parsed.tree, file=file, source=text)
+    return check.check(parsed.tree, file=file, sources=sources, env=env, names=resolution)
+
+
 def codes(result):
     return [error.code for error in result.errors]
 
@@ -87,6 +104,7 @@ def test_E401_a_mass_in_seconds_is_refused_at_its_value_with_both_types():
     assert codes(result) == ["E401"]
     assert result.errors[0].primary == span(4, 8, 10)
     assert result.errors[0].message == "a mass is in kg, and 2 s is a time."
+    assert result.errors[0].help == "write the mass in kilograms, such as 2 kg."
 
 
 def test_E401_an_x_on_a_line_is_a_length_and_a_mass_is_refused():
@@ -176,23 +194,86 @@ def test_the_word_slot_of_integrator_takes_its_two_word_alternative():
     assert codes(run('language 1\nscene "Example"\nintegrator velocity verlet\n')) == []
 
 
-# ---- S17: calls are counted and named; the spec gives no code, so they are reported as undecided --------------------
+# ---- S17: calls are counted (E425) and named (E426) against the function table -------------------------------------
 
-def test_a_call_with_one_argument_too_many_is_reported_as_undecided_not_as_an_error():
+def test_E425_a_call_with_one_argument_too_many_is_refused_at_the_call():
     result = run('language 1\nscene "Example"\nlet root = sqrt(4 m^2, 2 m)\n')
-    assert codes(result) == []
-    assert any("sqrt takes 1 argument" in text for text in result.undecided), result.undecided
+    assert codes(result) == ["E425"]
+    assert result.errors[0].primary == span(3, 12, 27)
+    assert result.errors[0].message == "sqrt takes 1 arguments, and this call gives 2."
+    assert result.errors[0].help == "the arguments sqrt's signature lists: a."
+    assert result.undecided == ()
 
 
-def test_a_call_with_an_unknown_argument_name_is_reported_as_undecided():
+def test_E426_an_argument_the_function_does_not_list_is_refused_at_the_argument():
     result = run('language 1\nscene "Example"\nlet root = sqrt(b = 4 m^2)\n')
-    assert codes(result) == []
-    assert any("no argument named b" in text for text in result.undecided), result.undecided
+    assert codes(result) == ["E426"]
+    assert result.errors[0].primary == span(3, 17, 25)
+    assert result.errors[0].message == "sqrt has no argument named b."
+    assert result.errors[0].help == "one of the names sqrt's signature lists: a."
+    assert result.undecided == ()
+
+
+def test_E425_and_E426_are_both_reported_for_one_call():
+    result = run('language 1\nscene "Example"\nlet root = sqrt(b = 4 m^2, 2 m)\n')
+    assert sorted(codes(result)) == ["E425", "E426"]
+    assert result.undecided == ()
+
+
+def test_a_call_in_a_slot_with_a_wrong_count_is_reported_once():
+    result = run('language 1\nscene "Example"\nbody B\n  x sqrt(4 m^2, 2 m)\n')
+    assert codes(result) == ["E425"]
+    assert result.errors[0].primary == span(4, 5, 20)
+    assert result.undecided == ()
 
 
 def test_a_call_with_its_argument_named_as_the_table_names_it_is_decided():
     result = run('language 1\nscene "Example"\nlet root = sqrt(a = 4 m^2)\n')
+    assert codes(result) == []
     assert result.undecided == ()
+
+
+# ---- S14 (B18c): a let or a param whose value is a count fills a count slot, read through the names' table ----------
+
+COUNT_PROGRAM = ('language 1\nscene "Example"\naxes 2\n{head}\npath Four\n  kind polygon\n  centre (0.0, 0.0) m\n'
+                 '  radius 10.0 m\n  period 8.0 s\n  kicks k\n')
+
+
+def test_a_let_holding_a_count_fills_a_count_slot():
+    result = run_with_names(COUNT_PROGRAM.format(head="let k = 4"))
+    assert codes(result) == []
+    assert result.undecided == ()
+
+
+def test_a_param_holding_a_count_fills_a_count_slot():
+    result = run_with_names(COUNT_PROGRAM.format(head="param k = 4 in [3, 5]"))
+    assert codes(result) == []
+    assert result.undecided == ()
+
+
+def test_a_let_holding_a_length_in_a_count_slot_is_E412():
+    result = run_with_names(COUNT_PROGRAM.format(head="let k = 4 m"))
+    assert codes(result) == ["E412"]
+    assert result.errors[0].primary == span(10, 9, 9)
+    assert result.errors[0].message == "kicks is a count, and k is a length."
+    assert result.errors[0].help == "write a whole number of kicks, such as 4."
+
+
+def test_a_let_holding_a_decimal_in_a_count_slot_is_E412():
+    result = run_with_names(COUNT_PROGRAM.format(head="let k = 3.7"))
+    assert codes(result) == ["E412"]
+    assert result.errors[0].message == "kicks is a count, and k is a decimal."
+
+
+# ---- the unit's words in a help (B18c): its name_text, in the plural, and per (the units table) ----------------------
+
+def test_a_unit_is_named_in_words_by_its_name_text_in_the_plural_and_with_per():
+    units = tables.load(1).units
+    assert check.unit_words("kg", units) == "kilograms"
+    assert check.unit_words("m", units) == "metres"
+    assert check.unit_words("angle", units) == "radians"
+    assert check.unit_words("kg/m^3", units) == "kilograms per cubic metre"
+    assert check.unit_words("m/s^2", units) == "metres per square second"
 
 
 # ---- K2's ruling and the vector slot (S18): a line, a plane, space -------------------------------------------------
@@ -260,8 +341,6 @@ GAPS = {
     "E401b_restitution_unit": "the scene's restitution is in a row of a later tier; the synthetic row of this test "
                               "module gives the same check",
     "E401c_target_time": "a watch is a statement of the watch sprints; the table holds constructs only",
-    "E401d_two_faults": "the golden's help names the units in words (kilograms, metres); the units table holds the "
-                        "symbols only, so the help text is an open point",
     "E405_angle_argument": "a let's value is a value of no slot; B15b's evaluate types it, and the slot checker does not",
     "E412_count_decimal": "the golden is a fragment (`  kicks 3.7` with no path above it), so it does not parse; "
                           "its program is the POLYGON of this module",
