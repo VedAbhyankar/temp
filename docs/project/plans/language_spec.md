@@ -175,7 +175,7 @@ grain.scene:4:12-12: error E102: the character 'µ' (U+00B5) is not part of the 
 
 L3. A comment runs from `#` to the end of its line. A line that holds only a comment, or only spaces, is a blank line:
 it opens and closes no block. The lexer keeps each comment as trivia attached to the token after it (or to the line
-before it, at the end of a block), so the printer can write it back (F17); the parser does not see trivia.
+before it, at the end of a block), so the printer can write it back (F17). The parser does not decide on trivia, and it carries each comment into the tree on the node its token begins (a `comments` field, compared by K2); spaces and blank lines are not kept in the tree.
 
 L4. Indentation is by spaces. A tab anywhere outside a string or a comment is refused at its column (E103), the
 indentation included (the fix of F9: the check reads the line as written).
@@ -245,7 +245,7 @@ where two classes match texts of one length, the class first in this list wins.
 | COMMENT | `#[^\n]*` (trivia) | |
 
 An identifier is then classed: a KEYWORD if it is in the version's keyword set (L9), a UNIT if it is in the version's
-unit table (L10), and a NAME otherwise. NEWLINE, INDENT, DEDENT and EOF come from the line rules (L5, L6).
+unit table (L12), and a NAME otherwise. NEWLINE, INDENT, DEDENT and EOF come from the line rules (L5, L6).
 
 Ties and their outcomes: `1e3` matches NUMBER and LABEL with three characters each, and is a NUMBER; `14e` matches
 LABEL with three characters and NUMBER with two, and is a LABEL; `A5.27` is an ASSUMPTION, longer than the identifier
@@ -260,7 +260,7 @@ L9. The keywords of version 1 are reserved: a bare name may not be one (D3, rule
 ```
 language scene part tier let param sweep include bend model watch stop ask evidence compare find laws
 on off from to at when with as by in over where within reaches meets max min each between and against
-dataset quoted
+dataset quoted exactly
 ```
 
 The words that begin the Scene's constructs (`body`, `mass`, `planet`, `spring` and the rest of the construct table,
@@ -647,9 +647,10 @@ primary       = NUMBER [ unit ] [ uncertainty ]                  (* a number, or
 arguments     = "(" [ argument { "," argument } ] ")" ;
 argument      = NAME ( "=" expr | expr_after_name ) | expr_not_name ;
 record        = "dataset" NAME STRING ;
-uncertainty   = "+-" NUMBER [ unit ] | "(" ( "quoted" | NUMBER "to" NUMBER ) ")" ;   (* the ends form, K3 *)
+uncertainty   = "+-" NUMBER [ unit ] | "(" ( "quoted" | "exactly" | NUMBER "to" NUMBER ) ")" ;   (* K3 *)
 
-(* The left-factored forms the parser uses where a NAME has been read (section 2.10). *)
+(* The left-factored forms the parser uses where a NAME has been read (section 2.10); they build the nodes of the
+   productions above and have no node of their own. *)
 expr_after_name = [ arguments ] reading_tail [ sample ] [ "^" exponent ]
                   { ( "*" | "/" ) unary } { ( "+" | "-" ) term } ;
 expr_not_name = expr ;                                          (* an expr whose first token is not a NAME *)
@@ -891,7 +892,7 @@ The FIRST sets of the alternatives that share a prefix, and how each is decided:
 | 4. `ask`, after `"ask"` NAME | a label; an expression | `"="` gives the label; FIRST(`expr_after_name`) ∪ FOLLOW(`ask_body`) = {`"("`, `"."`, `"["`, `"at"`, `"max"`, `"min"`, `"^"`, `"*"`, `"/"`, `"+"`, `"-"`, `"as"`, `"with"`, NEWLINE} holds no `"="`. Left-factored. |
 | 5. `argument`, after NAME | named; positional | `"="` against FIRST(`expr_after_name`) ∪ {`","`, `")"`}. Left-factored. |
 | 6. `primary`, NAME | a call; a name | `"("` gives the call (D14). |
-| 7. `primary`, NUMBER | a unit; an uncertainty; the end | FIRST(`unit`) = {UNIT, ONE}; FIRST(`uncertainty`) = {`"+-"`, `"("`}. No UNIT, ONE, `"+-"` or `"("` follows a quantity elsewhere in the grammar, so one token decides. The review's LL(3) for `(quoted)` is LL(1): after `"("`, `"quoted"` or NUMBER (the ends form, K3) decides. |
+| 7. `primary`, NUMBER | a unit; an uncertainty; the end | FIRST(`unit`) = {UNIT, ONE}; FIRST(`uncertainty`) = {`"+-"`, `"("`}. No UNIT, ONE, `"+-"` or `"("` follows a quantity elsewhere in the grammar, so one token decides. The review's LL(3) for `(quoted)` is LL(1): after `"("`, `"quoted"`, `"exactly"` or NUMBER (the ends form, K3) decides. |
 | 8. `unit`, after `unit_product` and `"/"` | the unit's slash; a division | the token after the slash: UNIT gives the unit; `"("` followed by UNIT gives the unit; any other token gives a division, since no expression begins with a UNIT. LL(3) at this place. |
 | 9. a phrase, after an expression | the expression goes on; a new item | the expression goes on wherever its grammar allows (`"-"`, `"("` after a name or a number, ONE after a number); two expressions in a row are refused (G10). |
 | 10. a phrase, after NAME | a word; an expression | FIRST(`expr_after_name`) without the empty string = {`"("`, `"."`, `"["`, `"at"`, `"max"`, `"min"`, `"^"`, `"*"`, `"/"`, `"+"`, `"-"`}; any other token ends the word. |
@@ -1568,7 +1569,7 @@ ball.scene:4:5-15: error E419: the program's vectors have different counts of co
   4 |   x (0, 0, 0) m
     |     ----------- 3 components
   5 |   v polar(20 m/s, 45 deg)
-    |     ---------------------- 2 components
+    |     --------------------- 2 components
   help: write every vector with the scene's axes: (0, 0) m in a plane, or a vector of 3 for space.
 ```
 
@@ -1768,7 +1769,9 @@ E1. An error is a record with six fields: its code; its primary span, the file, 
 columns of the text at fault (columns counted in characters from 1, both ends included); its message, one sentence
 that says what is wrong and names what was found and what was wanted; its help, one sentence that gives the fix;
 its secondary spans, each a span with a short label (the first declaration of a name declared twice, the other vector
-of a mismatch); and its phase (lexical, syntax, names, types, tiers, counts, lowering, compiler). It prints in the
+of a mismatch), the primary span carrying a label of its own where the error compares two things (E419's "3
+components"); and its phase, one of the twelve the table of section 4.4 uses (lexical, syntax, names, types, tiers,
+counts, parts, data, params, lowering, run, compiler). It prints in the
 shape of Elm's and Rust's errors (review 11, item 5), the source lines shown under the first line where a secondary
 span exists:
 
@@ -1782,7 +1785,7 @@ FILE:LINE:FIRST-LAST: error CODE: message
 On `main` an error carried a line and a column with no end, no code and a fix chosen by the phase that caught it
 (review 6, items 1 to 6).
 
-E2. A code is the letter E and three digits; the first digit names the phase. A code keeps its meaning across
+E2. A code is the letter E and three digits; the first digit names the family of phases: 1 lexical, 2 syntax, 3 names, 4 types, 5 tiers, 6 counts, 7 the expansions (70x parts, 71x data, 73x params), 8 lowering and the run (E801 lowering, where the Scene refuses a value; E802 run, the run's answers), 9 compiler. A code keeps its meaning across
 versions: a later version adds codes and retires none. `python tools/world.py explain CODE` prints the code's page,
 generated from the table of section 4.4, with the rule it enforces and its two examples (part 2).
 
@@ -2343,13 +2346,16 @@ K3. A value prints by one of two rules.
   the text they were read from.
 - A value with no cause (a drag in the sandbox, a default the person made explicit) prints as the shortest decimals
   that read back to the same range ends. Its value prints as `repr` writes it, the shortest decimal that rounds to it.
-  Where its range is the value alone and that decimal is exact, nothing follows. Otherwise its ends follow in the form
+  Where its range is the value alone and that decimal is exact, nothing follows. Where its range is the value alone
+  and the decimal is not exact (the binary64 number nearest 0.1 is not 0.1), `(exactly)` follows: `0.1 (exactly)`
+  reads back as that one binary64 number, with no width; the ends form would print its lower end above its upper end
+  as text (`0.10000000000000001 to 0.1`). Otherwise its ends follow in the form
   `(L to U)`: L is the shortest decimal in [lower, next(lower)), the decimals that round down to lower; U is the
   shortest decimal in (previous(upper), upper], the decimals that round up to upper; next and previous are the
   neighbouring binary64 numbers.
 
 The ends form is added to the uncertainty of section 2.5: `uncertainty = "+-" NUMBER [ unit ] | "(" ( "quoted" |
-NUMBER "to" NUMBER ) ")"`, still LL(1), since `"quoted"` and NUMBER decide after `"("`. Reading `V (L to U)` gives the
+"exactly" | NUMBER "to" NUMBER ) ")"`, still LL(1), since `"quoted"`, `"exactly"` and NUMBER decide after `"("`. Reading `V (L to U)` gives the
 value nearest V, the lower end L rounded down and the upper end U rounded up, each by one rounding from the exact
 decimal; L ≤ V ≤ U, else the literal is refused (E424).
 
@@ -2374,9 +2380,9 @@ coordinator's note of 2026-11-30); the shortest decimals above are the printer's
 
 K4. A value with no cause prints in the coherent SI unit of its slot's dimension, whose scale is 1, so no conversion
 rounds it: the named unit where the dimension is one (`N`, `J`, `W`, `C`, `V`, `T`), otherwise the base units in the
-order kg, m, s, A, K, with one slash where one unit power stands below it (`m/s^2`), `1/` and a parenthesis where only
-units stand below (`1/(m s)`), and negative powers where several stand on each side (`kg m^-1 s^-2`) (D4). An angle
-prints in `rad`.
+order kg, m, s, A, K, the units with positive powers above one slash and the rest below it: a single unit below
+with no parenthesis (`m/s^2`), several in a parenthesis (`kg/(m s^2)`), and `1/` where none stands above (`1/(m s)`)
+(D4). A program may write negative powers (`kg m^-1 s^-2`); the printer writes the slash. An angle prints in `rad`.
 
 ### 8.3 Order and layout
 
@@ -2742,7 +2748,8 @@ and compares the output's text with the `.out` file, character for character; a 
 run as well, for the codes the lowering and the run give (E801, E802).
 
 1. Every code of section 4.4 with W11 and K3 has a case: 87 codes. The specification gives a refused program with its
-   exact message for 42 of them, extracted by Q4; build sprint B28 writes a case for each of the other 45 from its
+   exact message for 41 of them (43 refused examples and the illustration of E5, extracted by Q4; E401 has four);
+   build sprint B31 writes a case for each of the other 46 from its
    rule's statement and the message template of the code table.
 2. A case that needs a fixture holds it beside the program: a part and a lock file of its own for E701 to E705 (the
    checker takes the lock file's path as an argument, `worlds/scene.lock` by default), and a dataset named by its real
@@ -3099,10 +3106,10 @@ corpus and the parity run are the verifier's before a merge (Q7).
 
 | Id | Result, the check that closes it | Files | Tests | Programs | After |
 |---|---|---|---|---|---|
-| B1 | `tables.load(1)` gives version 1's 40 keywords (L9), the token forms of L7, the 32 units of L12 with their scales as exact fractions (`mph` 1397/3125, `day` 86400) and their kinds, and the 12 functions of S17; a row with a field missing is refused with its file and line | `next/tables.py`, `next/tables/lexicon.toml`, `units.toml`, `functions.toml` | `tests/test_language_tables.py` | none | none |
+| B1 | `tables.load(1)` gives version 1's 41 keywords (L9), the token forms of L7, the 32 units of L12 with their scales as exact fractions (`mph` 1397/3125, `day` 86400) and their kinds, and the 12 functions of S17; a row with a field missing is refused with its file and line | `next/tables.py`, `next/tables/lexicon.toml`, `units.toml`, `functions.toml` | `tests/test_language_tables.py` | none | none |
 | B2 | an error record of E1 with its six fields prints the examples of S4 (E301) and S34 (E419) exactly, in text and in JSON; errors sort by span and stop at 50 with the count of the rest; `codes.toml` holds the 87 codes of section 4.4, W11 and K3 | `next/errors.py`, `next/tables/codes.toml` | `tests/test_language_errors.py` | none | none |
 | B3 | `next/tables/grammar.ebnf` equals the EBNF of section 2 with K3's uncertainty, read from this file (Q9, item 1) | `next/tables/grammar.ebnf` | `tests/test_language_conformance.py` | none | none |
-| B4 | `tools/language_examples.py` writes the specification's accepted examples and its 42 refused examples with their outputs; extracting them again changes no file (Q4) | `tools/language_examples.py`, `tests/language/accepted/`, `tests/language/golden/` | `tests/test_language_examples.py` | this specification's examples | none |
+| B4 | `tools/language_examples.py` writes the specification's accepted examples and its 43 refused examples (41 codes) with their outputs, the illustration of section 4.2 with them; extracting them again changes no file (Q4) | `tools/language_examples.py`, `tests/language/accepted/`, `tests/language/golden/` | `tests/test_language_examples.py` | this specification's examples | none |
 | B5 | the tokens and the tree: a node a production of sections 2.2 to 2.6, spans and trivia left out of equality (K2); a test reads the productions from section 2 of this specification and finds a node for each | `next/syntax.py` | `tests/test_language_syntax.py` | none | none |
 | B6 | the Tier 0 re-opening of D26: `Scene.watch_extremum(object_id, reading, axis, kind)` locates a reading's extremum inside the step by the step's own rule (A0.15: the place is the step's quadratic in time, so its vertex lies at t = t₀ − v₀/a), its window the stretch of time the vertex surely lies in from the ranges of v₀ and a, its value the hull of the reading over the window; a velocity component's extremum lies at a step's end where the acceleration changes sign. A ball thrown up at 20 m/s on the Earth's pull gives a top whose window holds the calculator's moment v₀/g_R and whose value holds v₀²/(2 g_R) | `simulation/scene.py`, the module that locates the watches' events, `physics/assumptions/tier0.py`, `docs/notes/tier_notes/tier0.md` | the Tier 0 test module of the watches | none | none |
 | B7 | K3's shortest decimals: the sum 0.1 + 0.2 with no cause prints `0.30000000000000004 (0.29999999999999994 to 0.30000000000000009)`; for 10 000 random binary64 ranges, the printed ends read back to the same three numbers; K4's coherent units (`kg m^-1 s^-2`, `1/(m s)`) | `next/numbers.py` | `tests/test_language_numbers.py` | none | none |
