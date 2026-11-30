@@ -16,7 +16,7 @@ from mathematics.vector import Vector
 from physics.kinematics.rate_law import PER_SECOND, RateParticle1D
 from physics.kinematics.vector_rate_law import RateParticle
 from physics.kinematics.rate_law import position_at as rate_position_at
-from mathematics.register import chopped
+from mathematics.register import held
 from physics.energy import heat
 from mathematics.units_energy import JOULE_PER_KELVIN
 
@@ -82,7 +82,7 @@ class HistoryMixin:
             self._register = None
             return
         require(tick, SECOND, "a clock's tick")
-        self._register = (tick, chopped(tick, fraction_bits), fraction_bits)  # A0.44
+        self._register = (tick, held(tick, fraction_bits, self.rule("A0.44")), fraction_bits)  # A0.44, as the universe has it
 
     def clock_register(self):
         """(tick, the tick as the register holds it, its binary places), or None."""

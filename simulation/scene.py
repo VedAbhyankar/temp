@@ -803,10 +803,18 @@ class Scene(
         self._replan_rockets()  # A4.15: a first parcel is a flow times the step
         logger.info("set_step_size: %s", self._step_size)
 
-    @staticmethod
-    def _checked_step_size(dt):
+    def _runs_backward(self):
+        """Whether this scene's universe bends A0.17 to time that steps backward."""
+        universe = getattr(self, "_universe", None)  # not yet made while __init__ checks its step
+        return universe is not None and universe.value("A0.17") == "backward"
+
+    def _checked_step_size(self, dt):
         require(dt, SECOND, "a step size")
-        if dt.lower <= 0.0:  # A0.35, as the engine's A0.17
+        if self._runs_backward():  # A0.35, as the engine's A0.17 bent: surely negative
+            if dt.upper >= 0.0:
+                raise ValueError(f"a step size must be a surely negative time where time runs "
+                                 f"backward (A0.17 bent), not {dt!r}")
+        elif dt.lower <= 0.0:  # A0.35, as the engine's A0.17
             raise ValueError(f"a step size must be a surely positive time, not {dt!r}")
         return dt
 
@@ -1024,6 +1032,7 @@ class Scene(
         """A new body at position x, moving at v, with acceleration a. Its start
         is these values: at t = 0, whenever it was added."""
         if self._axes == 1:  # A1.14: a line's bodies are Tier 0's, a plane's or a solid's Tier 1's
+            bends.lattice_admits(self, name, x, v)  # A0.2: on a lattice a place and a velocity are whole cells
             particle = Particle1D(x=x, v=v, a=a)
         else:
             particle = Particle(x=x, v=v, a=a)
@@ -4445,6 +4454,9 @@ class Scene(
         for object_id in watch.object_ids:
             self._objects[object_id]  # bodies that are there
         self._refuse_rate_body(watch.object_ids, "watch: its calculator has no roots")  # A0.47
+        if self._runs_backward():  # A0.17 bent: the bracket of an event is read forward in time
+            raise ValueError("a watch brackets an event from the time before it to the time after: "
+                             "where time runs backward the windows are not built (A0.17 bent)")
         self._watches.append(watch)
         self._occurrences[watch], self._calculator_moments[watch] = [], []
         self._trackers[watch] = _Tracker(self._difference(watch), self._time)
@@ -4603,7 +4615,10 @@ class Scene(
         if limit is not None:
             require(limit, SECOND, "a time limit")
         stop = self._stop
-        if stop is not None and not isinstance(stop, Watch) and stop.lower <= self._time.upper:
+        backward = self._runs_backward()  # A0.17 bent: the clock counts down, and a stop lies below now
+        if stop is not None and not isinstance(stop, Watch) and (
+            stop.upper >= self._time.lower if backward else stop.lower <= self._time.upper
+        ):
             logger.warning("run: the stop %s is not after now, %s: no step reaches it (A0.33)",
                            stop, self._time)  # fmt: skip
             return False  # A0.33: a stop at or before now is never reached, so no step is taken
@@ -4611,7 +4626,9 @@ class Scene(
             self.step()
             if self._stopped:
                 return True
-            if limit is not None and self._time.upper >= limit.lower:
+            if limit is not None and (
+                self._time.lower <= limit.upper if backward else self._time.upper >= limit.lower
+            ):
                 logger.info("run: reached the limit %s before the stop %s", limit, self._stop)
                 return False
         logger.warning("run: %d steps without reaching the stop %s", RUN_STEP_LIMIT, self._stop)
@@ -4745,7 +4762,18 @@ class Scene(
                         obj.particle.apply_force(force)
                     if obj.radius is not None:  # A4.4: kept to re-step a contact (item 108)
                         self._step_starts[obj.id] = (obj.particle.x, obj.particle.v)
-                obj.particle.step(self._step_size)
+                if self._runs_backward():  # A0.17 bent: the Euler step of a line's body runs backward
+                    if not isinstance(obj.particle, Particle1D):
+                        raise ValueError(f"{obj.name} moves by a step that runs forward only: time runs "
+                                         "backward for the bodies of one axis and no mass (A0.17 bent)")
+                    obj.particle.step(self._step_size, backward=True)
+                elif self.rule("A0.2").value != 0.0:  # A0.2 bent: a lattice of cells
+                    if not isinstance(obj.particle, Particle1D):
+                        raise ValueError(f"{obj.name} moves by a step that knows no cells: a lattice holds "
+                                         "the bodies of one axis and no mass (A0.2 bent)")
+                    obj.particle.step(self._step_size, cell=self.rule("A0.2"))
+                else:
+                    obj.particle.step(self._step_size)
                 self._gravity_clock_end(obj, clock_start)  # A15a.5
             self._steps += 1
             self._steps_in_epoch += 1
@@ -4870,6 +4898,8 @@ class Scene(
             return False
         if isinstance(self._stop, Watch):
             return any(o.watch is self._stop for o in noticed)
+        if self._runs_backward():  # A0.17 bent: time falls to the stop
+            return self._time.lower <= self._stop.upper < before.lower
         return self._time.upper >= self._stop.lower > before.upper
 
     def _validate(self):
@@ -4909,7 +4939,8 @@ class Scene(
             if tracker.roots is None or self._relativity.on:  # A13.7: found step by step
                 tracker.roots = self._calculator_roots(watch, before)
             for root in tracker.roots:
-                if before.value < root.value <= self._time.value:
+                if (self._time.value <= root.value < before.value) if self._runs_backward() \
+                        else (before.value < root.value <= self._time.value):
                     states = self._calculator_states(watch, root)
                     try:
                         root = self._root_widened(watch, root, states)  # A5.28
