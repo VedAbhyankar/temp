@@ -93,64 +93,66 @@ ASSUMPTIONS = (
     Assumption(
         "A0.1",
         "One clock for everything (spec A4)",
-        "Time is a single universal scalar t, identical for every object: a particle keeps no "
-        "clock of its own, and whoever steps it supplies the time step, so one clock can drive "
-        "every particle at once.",
+        "Time is one scalar t for every object: a particle keeps no clock of its own, and one step size drives every particle at once. Long text: docs/notes/tier_notes/tier0.md, A0.1.",
         [_PARTICLE, f"{_PARTICLE}.step"],
         [f"{_REGISTRY}test_a_particle_keeps_no_clock_of_its_own"],
+        kind="idealisation",
+        limit="Margin v/c of the fastest body. Past it, two clocks at speed v run apart by gamma - 1, about (v/c)^2/2 of the elapsed time (Einstein 1905, section 4).",
+        bend=NoBend("a clock per body is special relativity's assumption, a different theory with its own tier (Tier 15a), not a value of this one"),
+        lift="held",
+        shown_by=("CHASE",),
+        book="none yet",
     ),
     Assumption(
         "A0.2",
         "Space and time are continuous (spec A6)",
-        "Positions, velocities, accelerations and times are finite real numbers. The one "
-        "discreteness is the time step dt chosen to compute with, a passage from the continuous "
-        "motion with its model error declared at each step: for a particle with a constant a, "
-        "the step's error is |a| dt^2 / 2 (A0.16), with criterion |a| dt^2 / (2 L) against the "
-        "length L the answer is read in; for the rate law, u = |k dt| below 1/2 and the error "
-        "|x| u^2 / (2 (1 - u)) (A0.45). The float's rounding and the register's cut are the "
-        "other passages (A0.8, A0.44), each with its bound (docs/notes/tier_notes/tier0.md, "
-        "Passages from the discrete to the continuous). Bendable (A0.43, Stop 1): a lattice of cells, whole "
-        "cells for a place and whole cells a tick for a velocity, read on the Euler step's line "
-        "(mathematics.lattice.whole_cells); a place or a velocity off the lattice is refused at the call, "
-        "naming A0.2.",
+        "Positions, velocities and times are finite reals; the one discreteness is the step dt, whose error is declared at each step. Long text: docs/notes/tier_notes/tier0.md, A0.2.",
         [f"{_QUANTITY}.Quantity.__init__", f"{_QUANTITY}._make",
          f"{_PARTICLE}.step", f"{_ENGINE}.rate_law.RateParticle1D.step",
-         "mathematics.lattice.whole_cells"],  # fmt: skip
+         "mathematics.lattice.whole_cells"],
         [f"{_ARITHMETIC}test_space_and_time_hold_no_infinite_or_undefined_values",
          "tests/test_tier0_assumptions.py::test_a0_2_names_both_steps_and_the_passages_table",
-         "tests/test_stop01_bends.py::test_on_a_lattice_a_half_cell_a_tick_is_refused_at_the_call_and_whole_cells_run"],  # fmt: skip
+         "tests/test_stop01_bends.py::test_on_a_lattice_a_half_cell_a_tick_is_refused_at_the_call_and_whole_cells_run"],
+        kind="idealisation",
+        limit="Margin dt over T, the shortest time scale of the motion (its period, or 1/|k| for the rate law). Past it the step error |a| dt^2/2 is a fraction (dt/T)^2 of the motion (Hairer, Norsett and Wanner 1993, II.1).",
+        bend="A0.2",
+        lift="held",
+        shown_by=("CRUISING_ON_A_LATTICE", "ZENO_ON_A_LATTICE",),
+        book="none yet",
     ),
     Assumption(
         "A0.3",
         "The system is closed (spec A7)",
-        "A particle's next state is computed from its own position, velocity and acceleration "
-        "and the time step, and from nothing else.",
+        "A particle's next state comes from its own position, velocity, acceleration and the step, and from nothing else. Long text: docs/notes/tier_notes/tier0.md, A0.3.",
         [f"{_PARTICLE}.step"],
         [f"{_REGISTRY}test_a_particles_motion_depends_on_its_own_state_alone"],
+        kind="idealisation",
+        limit="Margin a_ext over |a|: the acceleration from outside the scene over the body's own. Past it the position is wrong by a_ext t^2 / 2 after time t (Newton 1687, Book I, Law II).",
+        bend=NoBend("an outside push is a force the scene adds in a later tier, not a value this assumption takes"),
+        lift="held",
+        shown_by=("none yet",),
+        book="none yet",
     ),
     Assumption(
         "A0.4",
         "Motion is deterministic (spec A8)",
-        "The same start and the same steps give the same numbers, bit for bit: the engine "
-        "runs on arithmetic alone, with nothing random and no hidden state. The one state the "
-        "engine keeps between calls is the enforcement regime: set only by a `with lifting(...)` "
-        "block its caller writes, restored when the block ends, our universe outside every "
-        "block. A run that no check refuses gives the same numbers, bit for bit, in either "
-        "mode.",
+        "The same start and steps give the same numbers, bit for bit: the engine runs on arithmetic alone, with no random draws, and its one state between calls is the enforcement regime. Long text: docs/notes/tier_notes/tier0.md, A0.4.",
         [f"{_PARTICLE}.step"],
         [
             f"{_REGISTRY}test_the_same_drop_run_twice_gives_identical_numbers",
             f"{_LAYERS}test_the_mathematics_runs_on_the_math_module_alone",
         ],
+        kind="numerical",
+        limit="Margin none while the engine uses only the IEEE 754 operations, which round exactly. Past it a library function (exp, sin) may differ by one ulp, 2^-52 relative, between machines (IEEE 754-2019, clause 9).",
+        bend=NoBend("a random step would be a different method, not a value of this one"),
+        lift="held",
+        shown_by=("DOUBLE_PENDULUM_TWINS",),
+        book="none yet",
     ),
     Assumption(
         "A0.5",
         "Dimensions are checked",
-        "Every physical number carries its dimension, a product of powers of the base "
-        "dimensions: length and time, Tier 0's, mass, added when Tier 2 opened, temperature, "
-        "added when Tier 12 opened, and current, added when Tier 11 opened; quantities "
-        "of different dimensions are never added, subtracted or compared, and each physical "
-        "role requires its own dimension.",
+        "Every physical number carries its dimension, a product of powers of the base dimensions; unlike dimensions are never added, subtracted or compared. Long text: docs/notes/tier_notes/tier0.md, A0.5.",
         [f"{_QUANTITY}._same_dimension", f"{_QUANTITY}.require"],
         [
             f"{_ARITHMETIC}test_a_length_and_a_time_cannot_be_added",
@@ -159,49 +161,47 @@ ASSUMPTIONS = (
             f"{_ARITHMETIC}test_a_coulomb_passing_in_a_second_is_a_current_of_one_ampere",
             f"{_MOTION}test_a_particle_refuses_a_position_in_seconds_and_a_time_step_in_metres",
         ],
+        kind="invariant",
+        bend=NoBend("a dimension is what a number is, not a parameter; no bend makes a length and a time comparable"),
+        lift="held",
+        shown_by=("MARS_CLIMATE_ORBITER",),
+        book="none yet",
     ),
     Assumption(
         "A0.6",
         "SI units",
-        "Values are held in SI units, metres, seconds, from Tier 2 kilograms, from Tier 12 "
-        "kelvins and from Tier 11 amperes: a "
-        "quantity's unit is the SI unit of its dimension, and no other unit exists to hold "
-        "it in.",
+        "A quantity is held in the SI unit of its dimension (metre, second, kilogram, kelvin, ampere); the engine has no other unit to hold it in. Long text: docs/notes/tier_notes/tier0.md, A0.6.",
         [f"{_QUANTITY}.Dimension"],
         [
             f"{_ARITHMETIC}test_100m_in_10s_is_a_speed_of_10m_per_s",
             f"{_ARITHMETIC}test_a_coulomb_passing_in_a_second_is_a_current_of_one_ampere",
         ],
+        kind="convention",
+        bend=NoBend("the unit is a scale of display: a bend would change the printed number, not the physics"),
+        lift="held",
+        shown_by=("none yet",),
+        book="none yet",
     ),
     Assumption(
         "A0.7",
         "Binary64 arithmetic",
-        "Arithmetic is IEEE 754 binary64, rounding to nearest, ties to even, with gradual "
-        "underflow; every error bound "
-        "is proven for that arithmetic, which is checked when the engine loads: a subnormal "
-        "result is kept (flush-to-zero gives 0), a subnormal operand is read (denormals-are-zero "
-        "gives 0) and the gap above zero is 2^-1074.",
+        "Arithmetic is IEEE 754 binary64, rounding to nearest with gradual underflow; every error bound is proven for it, and the engine checks it on load. Long text: docs/notes/tier_notes/tier0.md, A0.7.",
         [_QUANTITY, f"{_QUANTITY}._arithmetic_is_binary64"],
         [
             f"{_ARITHMETIC}test_the_engine_runs_on_binary64_rounding_to_nearest",
             f"{_ARITHMETIC}test_the_load_check_is_a_named_function_that_holds_the_three_underflow_clauses",
         ],
+        kind="numerical",
+        limit="Margin: results above 2^-1022 keep 2^-53 relative rounding. Below it, subnormal results lose bits, with an absolute error per operation up to 2^-1075 (IEEE 754-2019, subnormal numbers).",
+        bend=NoBend("binary64 is the floor every proof stands on; a bend would make the other bounds untrue"),
+        lift="held",
+        shown_by=("none yet",),
+        book="none yet",
     ),
     Assumption(
         "A0.8",
         "Every range holds the truth",
-        "Every result's range holds the exact value of what it stands for. A quantity stores "
-        "its nominal value, the number the simulation steps, and a proven lower and upper end: "
-        "the exact value lies in [lower, upper], and so does the nominal value; the radius is "
-        "derived from them, max(value - lower, upper - value) rounded upward. A sum's and a "
-        "difference's ends are the sums of the operands' ends rounded outward by the sign of "
-        "TwoSum's exact error. Every other operation finds a value and a radius and stores the "
-        "ends value -/+ radius rounded outward: its rounding error is counted exactly where an "
-        "error-free transformation applies and bounded by half an ulp where none does, or by "
-        "2**-1074 where the result is so small that half an ulp would itself round to zero; the "
-        "operands' ranges are spread through, and every radius is rounded upward. Bendable (A0.43, Stop 1): "
-        "a universe whose ranges are not rounded outward (quantity.outward_rounding), read on the line of "
-        "Scene.step.",
+        "Every result's range holds the exact value it stands for: its ends are rounded outward, so the truth lies within the stored bounds. Long text: docs/notes/tier_notes/tier0.md, A0.8.",
         [
             f"{_QUANTITY}._half_ulp",
             f"{_QUANTITY}.Quantity.from_ends",
@@ -224,28 +224,34 @@ ASSUMPTIONS = (
             "tests/test_stop01_bends.py::test_our_ranges_hold_the_exact_answer_and_a_world_without_outward"
             "_rounding_misses_it",
         ],
+        kind="numerical",
+        limit="Margin: the rounding error of one operation, at most half an ulp, 2^-53 relative. Past it, with ends rounded to nearest, the exact value can lie outside the stored range by that much per operation (Moore, Kearfott and Cloud 2009, chapter 2).",
+        bend="A0.8",
+        lift="held",
+        shown_by=("CLOCK_WITHOUT_A_LEAST_COUNT", "RANGES_THAT_MISS",),
+        book="none yet",
     ),
     Assumption(
         "A0.9",
         "Validated by overlapping ranges",
-        "Physical quantities are never compared with ==; two agree when their error ranges "
-        "overlap, and a phenomenon is validated only when its range overlaps the reference's.",
+        "Quantities are never compared with ==; two agree when their ranges overlap, and a phenomenon is validated when its range overlaps the reference's. Long text: docs/notes/tier_notes/tier0.md, A0.9.",
         [f"{_QUANTITY}.Quantity.__eq__", f"{_QUANTITY}.agrees"],
         [
             f"{_ARITHMETIC}test_no_two_physical_quantities_are_compared_with_equals",
             f"{_ARITHMETIC}test_a_phenomenon_is_validated_when_its_error_range_overlaps_the"
             "_references",
         ],
+        kind="numerical",
+        limit="Margin: the gap between the two ranges in units of their radii. A verdict changes only where the ranges just touch, within one ulp of their value; the statistical verdict beyond is A0.40's.",
+        bend=NoBend("a comparison by == is refused in every universe: overlapping ranges are what make a verdict proven"),
+        lift="held",
+        shown_by=("RANGES_THAT_MISS",),
+        book="none yet",
     ),
     Assumption(
         "A0.10",
         "Inputs mean what they say",
-        "A plain number is the binary64 value it is, exactly; an integer binary64 cannot hold "
-        "is a range holding it, its nominal value the nearest float. A decimal meant exactly enters "
-        "through decimal(), with the gap to its binary value as its range; a measured figure "
-        "enters through quoted(), with half a unit of its last digit. Text that is no decimal "
-        "figure is refused, whatever was written before it. The functions of quantities "
-        "(sqrt, agrees, between, widened_by) take a Quantity and refuse a plain number by name.",
+        "A plain number enters as the binary64 value it is; a decimal meant exactly enters through decimal(), with its binary gap as the range; other text is refused. Long text: docs/notes/tier_notes/tier0.md, A0.10.",
         [
             f"{_QUANTITY}._coerce",
             f"{_QUANTITY}._quantity_argument",
@@ -263,6 +269,11 @@ ASSUMPTIONS = (
             f"{_ARITHMETIC}test_a_quoted_half_unit_is_the_same_on_every_machine",
             f"{_ARITHMETIC}test_the_functions_of_quantities_refuse_a_bare_number_by_name",
         ],
+        kind="invariant",
+        bend=NoBend("an input's range is what was typed: a bend would misstate the input"),
+        lift="held",
+        shown_by=("none yet",),
+        book="docs/book/src/01-numbers.md",
     ),
     Assumption(
         "A0.11",

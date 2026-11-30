@@ -790,3 +790,48 @@ These are the laws of exponents a^p a^q = a^(p+q), a^p / a^q = a^(p-q), (a^p)^n 
 separately because the base units are independent. A sum x + y of unlike dimensions has no meaning, since no unit
 is common to both terms, so it is refused; this is the check the type makes on every addition, and the test compares the
 exponents as exact integers, so no rounding enters.
+
+## Assumption records: the long statements (sprint 2)
+
+The registry's records keep the short statement, the kind, the limit and the bend; the long statement as it stood before the rewrite is kept here whole, one heading per id.
+
+### A0.1 One clock for everything (spec A4)
+
+Time is a single universal scalar t, identical for every object: a particle keeps no clock of its own, and whoever steps it supplies the time step, so one clock can drive every particle at once.
+
+### A0.2 Space and time are continuous (spec A6)
+
+Positions, velocities, accelerations and times are finite real numbers. The one discreteness is the time step dt chosen to compute with, a passage from the continuous motion with its model error declared at each step: for a particle with a constant a, the step's error is |a| dt^2 / 2 (A0.16), with criterion |a| dt^2 / (2 L) against the length L the answer is read in; for the rate law, u = |k dt| below 1/2 and the error |x| u^2 / (2 (1 - u)) (A0.45). The float's rounding and the register's cut are the other passages (A0.8, A0.44), each with its bound (docs/notes/tier_notes/tier0.md, Passages from the discrete to the continuous). Bendable (A0.43, Stop 1): a lattice of cells, whole cells for a place and whole cells a tick for a velocity, read on the Euler step's line (mathematics.lattice.whole_cells); a place or a velocity off the lattice is refused at the call, naming A0.2.
+
+### A0.3 The system is closed (spec A7)
+
+A particle's next state is computed from its own position, velocity and acceleration and the time step, and from nothing else.
+
+### A0.4 Motion is deterministic (spec A8)
+
+The same start and the same steps give the same numbers, bit for bit: the engine runs on arithmetic alone, with nothing random and no hidden state. The one state the engine keeps between calls is the enforcement regime: set only by a `with lifting(...)` block its caller writes, restored when the block ends, our universe outside every block. A run that no check refuses gives the same numbers, bit for bit, in either mode.
+
+### A0.5 Dimensions are checked
+
+Every physical number carries its dimension, a product of powers of the base dimensions: length and time, Tier 0's, mass, added when Tier 2 opened, temperature, added when Tier 12 opened, and current, added when Tier 11 opened; quantities of different dimensions are never added, subtracted or compared, and each physical role requires its own dimension.
+
+### A0.6 SI units
+
+Values are held in SI units, metres, seconds, from Tier 2 kilograms, from Tier 12 kelvins and from Tier 11 amperes: a quantity's unit is the SI unit of its dimension, and no other unit exists to hold it in.
+
+### A0.7 Binary64 arithmetic
+
+Arithmetic is IEEE 754 binary64, rounding to nearest, ties to even, with gradual underflow; every error bound is proven for that arithmetic, which is checked when the engine loads: a subnormal result is kept (flush-to-zero gives 0), a subnormal operand is read (denormals-are-zero gives 0) and the gap above zero is 2^-1074.
+
+### A0.8 Every range holds the truth
+
+Every result's range holds the exact value of what it stands for. A quantity stores its nominal value, the number the simulation steps, and a proven lower and upper end: the exact value lies in [lower, upper], and so does the nominal value; the radius is derived from them, max(value - lower, upper - value) rounded upward. A sum's and a difference's ends are the sums of the operands' ends rounded outward by the sign of TwoSum's exact error. Every other operation finds a value and a radius and stores the ends value -/+ radius rounded outward: its rounding error is counted exactly where an error-free transformation applies and bounded by half an ulp where none does, or by 2**-1074 where the result is so small that half an ulp would itself round to zero; the operands' ranges are spread through, and every radius is rounded upward. Bendable (A0.43, Stop 1): a universe whose ranges are not rounded outward (quantity.outward_rounding), read on the line of Scene.step.
+
+### A0.9 Validated by overlapping ranges
+
+Physical quantities are never compared with ==; two agree when their error ranges overlap, and a phenomenon is validated only when its range overlaps the reference's.
+
+### A0.10 Inputs mean what they say
+
+A plain number is the binary64 value it is, exactly; an integer binary64 cannot hold is a range holding it, its nominal value the nearest float. A decimal meant exactly enters through decimal(), with the gap to its binary value as its range; a measured figure enters through quoted(), with half a unit of its last digit. Text that is no decimal figure is refused, whatever was written before it. The functions of quantities (sqrt, agrees, between, widened_by) take a Quantity and refuse a plain number by name.
+
