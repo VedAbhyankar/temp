@@ -1,9 +1,8 @@
 """Tier 0's alternate universes, built at Stop 1: the assumptions of Tier 0 a scene may bend.
 
-CRUISING_ON_A_LATTICE and ZENO_ON_A_LATTICE bend A0.2 (space and time are continuous) to a lattice of cells;
-TIME_RUN_BACKWARDS bends A0.17 (time steps forward); CLOCK_THAT_ROUNDS and CLOCK_WITHOUT_A_LEAST_COUNT bend
-A0.44 (a register keeps a set count of binary places). Each build function calls the Scene's public methods
-and nothing else. Derivation: docs/notes/tier_notes/tier0.md, entries 37 to 39.
+Each preset bends one assumption by a Scene switch on its id: A0.2 (a lattice of cells), A0.17 (time run
+backwards) and A0.44 (a register of set binary places). Each build function calls the Scene's public methods.
+Derivation: docs/notes/tier_notes/tier0.md, "Methods and proofs", `tier0_bends.py`.
 """
 
 from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal

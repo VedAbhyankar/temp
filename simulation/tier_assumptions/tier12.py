@@ -32,7 +32,7 @@ ASSUMPTIONS = (
             f"{_SYSTEMS}.add_system",
             f"{_SYSTEMS}._advance_systems",
             f"{_SYSTEMS}._checked_tick",
-            f"{_SCENE}.step",
+            f"{_SCENE}._step_once",
             f"{_SPINS}.SpinSystem.advance_to",
             f"{_SPINS}.SpinsMixin.add_spin_lattice",
         ],

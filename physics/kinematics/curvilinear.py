@@ -206,13 +206,17 @@ class Intrinsic:
                  "signed", "unit_normal", "radius", "centre")  # fmt: skip
 
 
-def intrinsic(state):
+def intrinsic(state, norm=None):
     """The intrinsic split of a path's acceleration at one moment (A1.21, A1.22).
 
         T = v / |v|,   dv/dt = a · T,   v²/ρ = |v × a| / |v|,   N = (a - (dv/dt) T) / (v²/ρ)
+
+    norm: the metric whose length is the speed (A1.26, the scene's norm); Euclid's when None. The speed alone is
+    read by it: T is v over that speed, and dv/dt = a · T and the normal's cross product stay Euclid's, so with a
+    bent norm the split is a convention: its tangential part is no longer dspeed/dt.
     """
     r, v, a = state.r, state.v, state.a
-    speed = v.magnitude()
+    speed = v.magnitude() if norm is None else norm.length(v)  # A1.26: the scene's norm reads the speed
     if speed.lower <= 0.0:  # A1.21: no direction of motion at a stop
         raise IndeterminateError(f"the speed {speed} may be zero: T is undefined there (A1.21)")
     out = Intrinsic()

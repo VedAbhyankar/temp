@@ -556,6 +556,18 @@ The spec's Tier 1 scope is three things: position, velocity and acceleration as 
 | Relative velocity | By addition: a velocity given through a moving medium | [Crossing straight over](preset:CROSSING_STRAIGHT_OVER), [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART), [Climbing in a crosswind](preset:CLIMB_IN_A_CROSSWIND) |
 | Relative velocity | An alternate universe: A1.13 bent to a limiting speed, a preview of Tier 13a | [Speeds that do not add: a limiting speed](preset:SPEEDS_THAT_DO_NOT_ADD) |
 | Projectile | An alternate universe: A1.5 bent to a coupling k, a_x = -k v_y | [A world where the axes talk](preset:A_WORLD_WHERE_THE_AXES_TALK) |
+| Projectile | Breakdown: the uniform field's turning over a long range, the error carried | [A long shot: the field's turning](preset:LONG_SHOT) |
+| Projectile | The top of a vertical throw: the velocity's direction refused where its length is zero | [A ball thrown straight up, at its apex](preset:VERTICAL_THROW_APEX) |
+| Projectile | Breakdown: a drag growing with the speed, a first-order preview whose error is carried | [An air preview: a drag that grows with the speed](preset:AIR_PREVIEW) |
+| Projectile | Historical apparatus: Galileo's shots from a tower, the same fall for every shot (Dialogo, Second Day, p. 148) | [Galileo's gun on the tower](preset:GALILEOS_CANNON_ON_THE_TOWER) |
+| The metric and taxicab space | Historical apparatus: the diagonal of a square of side 30 on YBC 7289, read in three metrics | [The diagonal of a square of side 30](preset:YBC_7289_DIAGONAL) |
+| The metric and taxicab space | Sweep and breakdown: one speed read under three norms at seven headings | [Ten metres a second at seven headings](preset:NORMS_AROUND_THE_CIRCLE) |
+| The metric and the norm | A coupled effect: the taxicab norm of a velocity (A1.26) against the Euclid distance (A1.3), two bodies closing | [Two norms at once](preset:TWO_NORMS_AT_ONCE) |
+| Curvilinear motion | An alternate universe: A1.3 and A1.26 bent to the taxicab metric, a circle a diamond with kicks at its corners | [A circle in a taxicab world](preset:TAXICAB_CIRCLE) |
+| Uniform circular motion | Sweeps of a = v^2 / r: one speed, one radius, one period; then a fall through half the radius to the circle's speed | [Huygens: the fall through half the radius](preset:HUYGENS_THEOREMS_ON_CIRCLES) |
+| Curvilinear motion | Breakdown: a wheel spun up, its acceleration off the centre line, the tangential part beside the normal | [A wheel spun up: the pull is not toward the centre](preset:ACCELERATION_OFF_CENTRE) |
+| Curvature and evolutes | The radius of curvature of a cycloid: zero at the cusp, 4 R at the top; its centres trace the evolute | [The cycloid's radius of curvature](preset:CYCLOID_EVOLUTE) |
+| Handedness | Four valves turning both ways: the sign of omega and of r x v, a quarter turn at 2 rad/s | [Valves on wheels turning both ways](preset:HANDEDNESS_SWEEP) |
 | Relative velocity | A shared acceleration, seen from a falling body | [The monkey and the hunter](preset:MONKEY_AND_HUNTER) |
 | Relative velocity | A stone let go from a moving ship: its velocity kept, its range from the mast 0 m | [A stone from the masthead of a moving ship](preset:STONE_FROM_THE_MAST) |
 | Relative velocity | Motion shared with a moving body: straight up and down from it | [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART) |
@@ -777,6 +789,7 @@ Tier 1 is closed. Each change made to it since is logged here, in a commit of it
 35. A1.13 made bendable: a limiting speed (2026-11-30, Stop 1; `simulation/bends.py`, `simulation/readings.py`, [Speeds that do not add: a limiting speed](preset:SPEEDS_THAT_DO_NOT_ADD)). Tier 1 registered no bend of its velocity law, so the family of relative velocity had no alternate universe. A1.13 now registers the parameter "limiting speed c'": 0 m/s is our universe (Galileo's subtraction, with no limit on the result), and a speed surely above 0 m/s composes the velocities by Lorentz's law for that limit (`physics/relativity/special/lorentz.relative_velocity`, Tier 13a's A13.11), said in the explainer to be a preview of Tier 13a. The check is on its line in `readings.relative` (A1.13): `scene.rule("A1.13")` chooses between `vector_calculator.relative_velocity` and the Lorentz composition, and a body at or above the limit is refused by A13.4. The bodies' own motion is untouched: only a velocity read from another body changes. A limit that may be zero or negative is refused by the bend (A0.43). Our universe is unchanged: every run of the 60 presets that existed before is bit-for-bit the same (`tools/compare_runs.py`). Checked by `tests/test_stop01_bends.py`: our rule subtracts, a non-positive limit is refused, a limit of 100 m/s reads 120 / 1.36 m/s for two ships at 60 m/s, and a ship above the limit is refused.
 
 36. A1.5 made bendable: axes that talk (2026-11-30, Stop 1; `physics/kinematics/vector_particle.py`, `vector_closed_form.py`, `simulation/scene.py`, `simulation/bends.py`; [A world where the axes talk](preset:A_WORLD_WHERE_THE_AXES_TALK)). A1.5 listed the step and the calculator as its enforcement and no bend. The bend is a coupling k in 1/s: 0 is our universe and a plain rate of either sign couples the first axis to the second by a_x = a_x - k v_y. On the Euler step's line in `Particle.step(dt, coupling)`, the first axis's acceleration takes -k v_y, and the step declares its own error: with a_y constant the jerk is -k a_y, so x gains |k a_y| dt^3 / 6 beyond the 0.5 |a| dt^2 of A0.16 and v_x gains |k a_y| dt^2 / 2 a step (the Euler step of v_x is no longer exact). The calculator `coupled_position_at` and `coupled_velocity_at` carry the cubic: x = x0 + v0 t + a t^2 / 2 - k (v_y0 t^2 / 2 + a_y t^3 / 6). The Scene's phase carries k, a body of one axis, with a mass, or of three axes is refused the coupling by name, and so is a watch on the first axis (the calculator's moments are worked out on y, which stays ours). The language writes the rate as `rad/s`, the unit of its other rates. Our universe is unchanged bit for bit (`tools/compare_runs.py`): with k = 0 nothing reads the coupling. Checked by `tests/test_stop01_bends.py`: the range 40.732, 39.755, 38.777 and 36.822 m at k = 0, 0.05, 0.1 and 0.2 per second, validated.
+37. Two norms at once (2026-11-30, Stop 1; `simulation/presets/tier1_families.py`, [Two norms at once](preset:TWO_NORMS_AT_ONCE)). A1.3 (the distance) and A1.26 (the length of a vector) were both Euclid's and both bendable; this preset bends A1.26 alone to the taxicab norm, |v_x| + |v_y|, and keeps the distance Euclid's. Nothing new is registered: `readings.relative` already reads the speed by A1.26 and the distance by A1.3. Checked by the preset's test in `tests/test_tier1_presets.py`: two bodies 50 m apart with relative velocity (6, 8) m/s read a relative speed of 14 m/s (taxicab) while the distance falls at 10 m/s, and meet at (30, 0) m at 5 s.
 
 ## Methods and proofs
 
@@ -1069,3 +1082,14 @@ indices and changes no value. The determinant expands along the first row (re-op
 its range wider than the hull of the corners but never narrower, so it is an enclosure. The Cholesky shift
 of A1.31 follows the standard factorization with each pivot's range required to lie above zero, so the least eigenvalue
 is bounded below by the shift (sigma - the least pivot's contribution).
+
+### `vector_rate_law.py`, the module (moved whole from the docstring of `physics/kinematics/vector_rate_law.py`, Stop 1)
+
+```text
+A point in a plane or in space whose velocity is given by its place, v = k r (A0.45, A1.14).
+
+Tier 1's form of Tier 0's `RateParticle1D`: each axis takes that particle's own step, so the
+motion along any one axis is bit for bit the line's. A line's body on a rate law, carried into
+a plane or into space (re-opening of A0.47, Stop 1), moves along x with the other axes at zero.
+Proof of the step's bound: tier0.md, "Methods and proofs", `rate_law.py`, step.
+```

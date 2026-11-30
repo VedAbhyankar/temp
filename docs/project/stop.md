@@ -16,7 +16,9 @@ step's output must meet are in `docs/project/depth.md`.
    primary paper.
 5. The explainers. Narrated stage by stage, numbers read from the runs.
 6. The language. Every preset of the stop written whole and as a person would write it; each new construct in the
-   grammar (`docs/project/plans/language.md` section 4) and the manual (`simulation/language/MANUAL.md`).
+   grammar (`docs/project/plans/language.md` section 4) and the manual (`simulation/language/MANUAL.md`). Then the
+   cutover (language.md section 13): the program in `worlds/` becomes the preset, its Python build function is
+   deleted, and `compare_runs` shows every reading unchanged.
 7. The figures. From the library, for the lessons and the explainers.
 8. The lab page. `python tools/build_lab.py <tiers>`.
 9. The sandbox. The stop's families under the frame budget, with their controls and their first minute.
@@ -31,3 +33,18 @@ step's output must meet are in `docs/project/depth.md`.
 Sprints are one agent task of one checkable result, committed and pushed at its end. Steps 2 to 11 may run in
 parallel when more than one agent is allowed, since they touch different files; step 12 follows the steps whose
 presets and figures the chapters use.
+
+## How a stop's building runs (2026-11-30, after the first family sprints)
+
+The first family sprints built one preset each in 60 to 90 tool calls: the builder designed each world, read its
+sources, built it, and ran every gate after every preset. The work is split instead.
+
+1. A spec sprint (one capable builder) writes `docs/project/stops/stopNN_specs.md`: for every missing family member,
+   experiment and alternate universe, a spec a builder can follow without design work: the physics and the tier's
+   law it shows; the Scene calls with every number and its source (a dossier's locator, a record, or a labelled
+   assumption with its range); the readings to quote and the expected values with their ranges; the explainer's
+   stages; the program; the bend's assumption id and the check that changes, for an alternate universe.
+2. Build sprints (the cheapest rung that meets the spec, several in parallel on disjoint presets) each build four to
+   six specs, with one batch of gates at the end of the sprint: `compare_runs` once, the tier's tests once.
+3. Each builder keeps its scratch files in its own worktree (`logs/` there), where no other builder writes.
+

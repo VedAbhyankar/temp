@@ -13,7 +13,6 @@ from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, require
 PER_SECOND = DIMENSIONLESS / SECOND
 _TERMS = 10  # Taylor terms of e^r for |r| <= 2^-6: the tail is below 2 (2^-6)^10 / 10!
 _TERMS_FACTORIAL = 3628800  # 10! = 1 2 3 4 5 6 7 8 9 10, an integer below 2^53, exact in binary64
-_TERMS_FACTORIAL = 3628800  # 10! = 1 2 3 4 5 6 7 8 9 10, an integer below 2^53, exact in binary64
 
 
 def exp(quantity):
@@ -36,8 +35,9 @@ def exp(quantity):
 
 
 def _exp_point(u):
-    """e^u for one binary64 number u, as a range (proof: tier0.md, "Methods and proofs", exp)."""
-    # frexp splits |u| = m 2^e with 1/2 <= m < 1 exactly (no rounding), so |u| < 2^e and e + 6 halvings give |r| < 2^-6.
+    """e^u for one binary64 number u, as an enclosure (proof: tier0.md, "Methods and proofs", exp)."""
+    # Proof of the halving count (the exact split of elementary.log, no rounding): frexp gives |u| = m 2^e with
+    # 1/2 <= m < 1, so |u| < 2^e, and e + 6 halvings of u by a power of two give |r| < 2^-6.
     halvings = max(0, math.frexp(abs(u))[1] + 6) if u != 0.0 else 0
     r = Quantity(u / 2.0**halvings)  # exact: a power of two
     term, total = Quantity(1.0), Quantity(1.0)

@@ -226,6 +226,32 @@ def atan2(y, x):
     )
 
 
+# --- the angle between two vectors ------------------------------------------------------
+
+
+def angle(u, w):
+    """The angle between two vectors, in radians, its range proven (A11.67).
+
+        theta = acos(u . w / (|u| |w|))
+
+    Proof of the enclosure. The exact cosine of the exact vectors lies in [-1, 1] (Cauchy-Schwarz),
+    and each operation of the formula is outward rounded (A0.8): the dot product, the two magnitudes,
+    their product and the quotient each hold the exact value of their operation. Cutting the cosine's
+    range to [-1, 1] keeps the exact cosine inside it, and acos is decreasing, so the cut interval's
+    ends map to the result's ends swapped: the lower end of the angle is acos of the cosine's upper
+    end, the upper end acos of its lower end, and acos encloses over that range.
+    A zero vector, or one whose range reaches zero, has no direction: refused (A0.11).
+    """
+    length_u, length_w = u.magnitude(), w.magnitude()
+    if length_u.lower <= 0.0 or length_w.lower <= 0.0:  # A0.11: no direction where a vector may be zero
+        raise ValueError(f"the angle is undefined: a vector may be zero ({u!r}, {w!r}; A0.11)")
+    cosine = u.dot(w) / (length_u * length_w)
+    low = max(cosine.lower, -1.0)  # A11.67: every cosine lies within [-1, 1]
+    high = min(cosine.upper, 1.0)
+    value = min(max(cosine.value, low), high)
+    return acos(Quantity.from_ends(value, low, high, DIMENSIONLESS))
+
+
 # --- Bessel's functions, for round apertures and fibres --------------------------------
 
 

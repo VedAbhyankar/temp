@@ -12,17 +12,23 @@ A flat scene stepped every millisecond, three bodies without a mass, all at the 
 
 ### Look
 
-At t = 1 s, both balls are at their highest, 4.91491 ± 0.005 m up (the calculator: 4.91 m). The backward ball is still at x = 0 m, directly above where it was fired, while the cannon has moved to 25 m; the forward ball is at 50 m. Relative motion, the backward ball seen from the cannon: position (−25, 4.91491 ± 0.005) m, velocity (−25, 0) m/s.
+At t = 0 s, the cannon on the train moves at (25, 0) m/s, and both balls leave the muzzle at the origin. The ball fired backwards has the velocity (0, 9.82) m/s, because the 25 m/s backwards along the train cancels the train's 25 m/s. The ball fired forwards has (50, 9.82) m/s. Look at the first velocity: its horizontal part is zero, so for a person on the platform the backwards ball rises straight up and falls straight down. The run gives both balls' vertical speeds as 9.82 ± 1.8e-15 m/s, and the calculator agrees.
 
-At t = 2.001 s, both balls are noticed back at y = 0, window 1.999 to 2.003 s, holding the calculator's 2 s, both validated. Over the window the backward ball's x is exactly 0 m, its horizontal velocity exactly zero; the forward ball's x lies within 100.05 ± 0.1 m. Seen from the cannon at 2 s: (−50, 0.00982 ± 0.0098) m and (50, 0.00982 ± 0.0098) m, the mirror images the gunner expects, each moving at 25 m/s along the track away from the gun.
+At t = 2.001 s, the backwards ball reaches y = 0 m. The window of this event, 2.001 ± 0.0021 s, holds the calculator's landing at 2.0 s, so the event is validated. The ball is at (0, |y| ≤ 0.0099) m, back at the place it left the cannon, and its velocity is (0, −9.82982 ± 9e-13) m/s. The forwards ball lands in the same window, validated, and it is at (100.05 ± 1.5e-11, |y| ≤ 0.0099) m. The cannon has moved on to (50.025 ± 7.5e-12, 0) m in the same time. The two balls land at the same instant, one at its muzzle's place and one 100 m beyond it.
+
+At t = 2.2 s, the run ends by the preset's own stop. The cannon is at (55 ± 8.9e-12, 0) m. The backwards ball is at (0, −2.1496 ± 0.011) m, and the calculator's (0, −2.1604) m lies inside that range. The forwards ball is at (110 ± 1.8e-11, −2.1496 ± 0.011) m. Both have passed the ground, since the run has no floor, and both have the same height. Each is at its own x: 0 m and 110 m.
 
 ### What it shows
 
-Galilean addition of velocities, v_ground = v_train + v_shot, in both directions at once. One shot, and the platform sees a ball that only rises and falls, with no horizontal motion at all; the train sees a ball fired back at 25 m/s. Neither view is the true one. Each is the motion relative to a body, and the two differ by the train's velocity, every moment, at every place (A1.13). The vertical motion is the same in both, since the train's velocity has no vertical part.
+Velocities add. The ball's velocity on the platform is the train's 25 m/s plus the 25 m/s the cannon gives it, or minus it, and the vertical motion is the same for both balls because the cannon fires only along the track. A ball fired against the train's motion stands still along x for the platform, so the rule that the ball's velocity sums with the train's holds for both signs.
+
+The 2D/3D switch: this preset is in two axes, x along the track and y up. Switching to 3D keeps every body in the plane z = 0 and places a new body there.
+
+The step of 0.001 s makes the landing 0.001 s late in the run, which is why the events are noticed at 2.001 s, and the window of 0.0021 s holds the calculator's 2.0 s. At 2.2 s the vertical error of the Euler step is 0.011 m at most.
 
 ### Try
 
-Fire the backward ball at 30 m/s instead, (−30, 9.82) m/s from the train: over the ground it now moves backwards at 5 m/s and lands 10 m behind the point of firing. Stop the train (give the cannon and both shots no train velocity): the shots land 50 m on either side of the cannon, as they did seen from the moving train.
+Fire the backwards ball at 10 m/s relative to the train, not 25 m/s. Its velocity on the platform is then (15, 9.82) m/s, so it still rises and falls in the same time, 2.001 s, but it lands ahead of its muzzle and no longer at the muzzle's place. The run of this change gives the backwards ball at (33 ± 5.3e-12, −2.1496 ± 0.011) m at 2.2 s, moving at (15, −11.784) m/s, and both events validated at 2.001 ± 0.0021 s.
 
 ### Build it yourself
 
