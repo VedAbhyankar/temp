@@ -63,7 +63,7 @@ def _load_codes(path: Path = CODES_PATH) -> dict[str, dict[str, str]]:
         if code in table:
             raise ValueError(f"{path.name}: the code {code} is listed twice")
         if row["phase"] not in PHASES:
-            raise ValueError(f"{path.name}: {code} has the phase {row['phase']!r}, not one of E1's twelve")
+            raise ValueError(f"{path.name}: {code} has the phase {row['phase']!r}; E1 names twelve phases and this is none of them")
         if row["phase"] not in FAMILIES[code[1]]:
             raise ValueError(f"{path.name}: {code} is in the phase {row['phase']!r}, outside its family (E2)")
         table[code] = row
