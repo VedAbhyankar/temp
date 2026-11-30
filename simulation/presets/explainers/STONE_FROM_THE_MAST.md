@@ -1,6 +1,6 @@
 ### The question
 
-A ship sails at a steady speed, and a stone is let go from the masthead, 20 m above the deck. Where does it land? Simplicio's expectation, as the notes record it, is that the stone falls about 10 m behind the mast's foot. Galileo's *Dialogue* (1632, Second Day) gives no figure for the mast, the speed or the height; the 5 m/s and the 20 m here are chosen.
+A ship sails at a steady speed, and a stone is let go from the masthead, 20 m above the deck. Where does it land? Simplicio's expectation, as the notes record it, is that the stone falls about 10 m behind the mast's foot. Galileo's *Dialogue* (1632, Second Day, p. 148) gives two figures, each marked "v.g." (*verbi gratia*, for example) as an illustration and not a measurement: Sagredo lets the stone take "due battute di polso", two beats of the pulse, to fall from the masthead, and the ship go "venti braccia", twenty braccia, in that time. Read with a braccio of 0.5506 to 0.5836 m and a pulse of 60 to 120 beats a minute (a range chosen here; the page gives no rate), they make a ship of 5.506 to 11.672 m/s and a mast of 4.9 to 19.6 m under the Earth's pull. The page gives no mast's height and no ship's speed. The 5 m/s and the 20 m here are chosen, each a little outside those ranges.
 
 ### The calculator's answer
 
@@ -63,4 +63,4 @@ scene.stop_at_time(decimal("2.5", SECOND))
 
 ### Sources
 
-Galileo Galilei, *Dialogo sopra i due massimi sistemi del mondo* (1632), Second Day, the ship and the stone from the mast: the argument is Galileo's; the figures are not, and the ones here are chosen (`historical_presets.md`, row for the ship and the stone). The Earth's pull is that of `physics.gravitation.units`. Simplicio's 10.1 m behind is recorded in the notes (`tier1.md`); it is unverified against Galileo's text in this session.
+Galileo Galilei, *Dialogo sopra i due massimi sistemi del mondo* (Florence, 1632), Second Day, p. 148 (Sagredo): the argument and the two illustrative figures, two beats of the pulse and twenty braccia, read on the page image of the first edition (archive.org `bub_gb_IikMx4fMvi4C`, 2026-12-01); the mast's 20 m and the ship's 5 m/s are chosen (`historical_presets.md`, row for the ship and the stone). The Earth's pull is that of `physics.gravitation.units`. Simplicio's 10.1 m behind is recorded in the notes (`tier1.md`); it is unverified against Galileo's text in this session.
