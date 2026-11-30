@@ -149,7 +149,37 @@ def required_tier(text, path="<program>"):
 def compile_program(text, path="<program>"):
     """Check the program and build its Scene. Raises LanguageError at the line that is refused."""
     tree = parse(text, path)
+    _refuse_repeats(tree, path)
     return _Lowering(tree, path).run()
+
+
+def _refuse_repeats(tree, path):
+    """A statement that names something already given (a second scene, tier, setting, stop, watch label, let, bend
+    of the same assumption, or model error label) is refused at its line, naming the first occurrence. Each such
+    line would otherwise replace the first one without a word (F5). Forces and accelerations superpose, so they
+    are not keys."""
+    first = {}
+    for stmt in tree.statements:
+        if isinstance(stmt, S.Header):
+            key, what = ("header",), "the scene's header"
+        elif isinstance(stmt, S.Setting):
+            key, what = ("setting", stmt.name), f"the {stmt.name} setting"
+        elif isinstance(stmt, S.Stop):
+            key, what = ("stop",), "the stop"
+        elif isinstance(stmt, S.Watch):
+            key, what = ("watch", stmt.label), f"the watch {stmt.label}"
+        elif isinstance(stmt, S.Let):
+            key, what = ("let", stmt.name), f"the name {stmt.name}"
+        elif isinstance(stmt, S.Bend):
+            key, what = ("bend", stmt.assumption), f"the bend of {stmt.assumption}"
+        elif isinstance(stmt, S.ModelError):
+            key, what = ("model error", stmt.label), f"the model error {stmt.label}"
+        else:
+            continue
+        if key in first:
+            raise _line_error(path, stmt, f"{what} is already given at line {first[key]}.",
+                              f"Remove this line, or the one at line {first[key]}.")
+        first[key] = stmt.line
 
 
 def _without_tier(text):

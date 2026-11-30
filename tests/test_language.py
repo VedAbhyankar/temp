@@ -154,3 +154,39 @@ def test_print_and_read_keep_every_range_bit_for_bit():
     assert (second.lower, second.upper) == (first.lower, first.upper)
     assert (third.lower, third.upper) == (second.lower, second.upper)
 
+
+_REPEAT_BASE = ['scene "a"', 'axes 1', 'tier 5', 'body Ball', '  mass 1 kg', '  x 0 m', '  v 0 m/s']
+_REPEATS = (
+    ('stop at 1 s', 'stop at 2 s'),
+    ('step 0.1 s', 'step 0.2 s'),
+    ('watch w: Ball.x reaches 1 m', 'watch w: Ball.x reaches 2 m'),
+    ('let k = 1 m', 'let k = 2 m'),
+    ('bend A0.8 off', 'bend A0.8 on'),
+    ('model error "lag" 1 m/s^2 by "first omitted term" from "x"',
+     'model error "lag" 2 m/s^2 by "first omitted term" from "y"'),
+)
+
+
+@pytest.mark.parametrize("first, second", _REPEATS)
+def test_a_repeated_statement_is_refused_at_its_line_naming_the_first(first, second):
+    # F5 (C5, C7, C9, C22): a repeated watch label, stop, let, setting, bend or model error was accepted silently.
+    lines = _REPEAT_BASE + [first, second]
+    with pytest.raises(LanguageError) as refused:
+        compile_program("\n".join(lines) + "\n", path="repeat.scene")
+    assert refused.value.line == len(lines)
+    assert f"line {len(_REPEAT_BASE) + 1}" in refused.value.message
+
+
+def test_a_second_scene_header_is_refused_at_its_line():
+    text = '\n'.join(_REPEAT_BASE + ['scene "b"']) + "\n"
+    with pytest.raises(LanguageError) as refused:
+        compile_program(text, path="header.scene")
+    assert refused.value.line == len(_REPEAT_BASE) + 1
+
+
+def test_a_second_tier_line_is_refused_at_its_line_naming_the_first():
+    text = '\n'.join(_REPEAT_BASE + ['tier 6']) + "\n"  # the base's tier 5 is the first occurrence, at line 3
+    with pytest.raises(LanguageError) as refused:
+        compile_program(text, path="tier.scene")
+    assert refused.value.line == len(_REPEAT_BASE) + 1
+    assert "line 3" in refused.value.message
