@@ -51,3 +51,7 @@ def test_m3_7_renames_a_let_named_by_a_reserved_word_with_a_0():
 
 def test_m3_7_takes_the_next_digit_where_the_name_is_taken():
     assert rewrite("M3.7", "let g0 = 1\nlet g = 2\n") == "let g0 = 1\nlet g1 = 2\n"
+
+
+def test_m3_8_writes_a_bend_range_with_to():
+    assert rewrite("M3.8", "bend A7.6 (0, 2)\n") == "bend A7.6 0 to 2\n"

@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 from simulation.language.lexer import tokenize  # noqa: E402
 from simulation.language.units import UNITS as PRESENT_UNITS  # noqa: E402
 
-RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.5", "M3.6", "M3.7", "M3.1")
+RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.5", "M3.6", "M3.7", "M3.8", "M3.1")
 
 # The names version 1 reserves (L9, L12, S17): a bare name may not be one of them (D3, rule S2).
 VERSION1_KEYWORDS = frozenset("""language scene part tier let param sweep include bend model watch stop ask
@@ -364,6 +364,36 @@ def m3_7(text):
     return replace(text, edits), notes
 
 
+def m3_8(text):
+    """M3.8: a bend's range written as a pair is written with to: bend A7.6 (0, 2) is bend A7.6 0 to 2 (D22)."""
+    tokens = tokens_of(text)
+    edits, notes = [], []
+    for index, token in enumerate(tokens):
+        if not (is_name(token, "bend") and first_on_line(tokens, index) and at(tokens, index + 1) is not None
+                and tokens[index + 1].kind == "ASSUMPTION" and is_op(at(tokens, index + 2), "(")):
+            continue
+        opener = index + 2
+        close = matching_close(tokens, opener)
+        if close is None or not same_line(tokens[opener], tokens[close]):
+            continue
+        depth, commas = 0, []
+        for j in range(opener + 1, close):
+            if is_op(tokens[j], "("):
+                depth += 1
+            elif is_op(tokens[j], ")"):
+                depth -= 1
+            elif is_op(tokens[j], ",") and depth == 0:
+                commas.append(j)
+        if len(commas) != 1:
+            continue
+        comma = tokens[commas[0]]
+        left = raw_between(text, token.line, end_col(tokens[opener]), comma.col).strip()
+        right = raw_between(text, token.line, end_col(comma), tokens[close].col).strip()
+        edits.append((token.line, tokens[opener].col, end_col(tokens[close]), f"{left} to {right}"))
+        notes.append(note(token, "M3.8", "applied", f"({left}, {right}) -> {left} to {right}"))
+    return replace(text, edits), notes
+
+
 RULES = {
     "M3.1": m3_1,
     "M3.2": m3_2,
@@ -372,6 +402,7 @@ RULES = {
     "M3.5": m3_5,
     "M3.6": m3_6,
     "M3.7": m3_7,
+    "M3.8": m3_8,
 }
 
 
