@@ -64,6 +64,7 @@ import math
 from array import array
 
 from physics.kinematics.line_particle import Particle1D
+from mathematics.quantity import outward_rounding
 from physics.kinematics.rate_law import RateParticle1D
 from physics.kinematics.vector_rate_law import RateParticle
 from physics.kinematics import line_closed_form as closed_form
@@ -4688,6 +4689,12 @@ class Scene(
         logger.info("reset")
 
     def step(self):
+        """One step, in the arithmetic of the scene's universe: every range's ends rounded outward, as in
+        ours, or left as the arithmetic puts them where A0.8 is bent (`_step_once`)."""
+        with outward_rounding(self.rule("A0.8")):  # A0.8: ours rounds every end outward
+            return self._step_once()
+
+    def _step_once(self):
         """Every body takes one step of the same size at once, on the one clock
         (A0.22), each on its own particle, reading no other body (A0.23); nothing
         stops a body at a place or at another body (A0.31). Returns the events

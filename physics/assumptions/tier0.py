@@ -148,7 +148,9 @@ ASSUMPTIONS = (
         "ends value -/+ radius rounded outward: its rounding error is counted exactly where an "
         "error-free transformation applies and bounded by half an ulp where none does, or by "
         "2**-1074 where the result is so small that half an ulp would itself round to zero; the "
-        "operands' ranges are spread through, and every radius is rounded upward.",
+        "operands' ranges are spread through, and every radius is rounded upward. Bendable (A0.43, Stop 1): "
+        "a universe whose ranges are not rounded outward (quantity.outward_rounding), read on the line of "
+        "Scene.step.",
         [
             f"{_QUANTITY}._half_ulp",
             f"{_QUANTITY}.Quantity.from_ends",
@@ -168,6 +170,8 @@ ASSUMPTIONS = (
             f"{_ARITHMETIC}test_the_radius_is_a_valid_bound_from_the_ends_and_at_most_one_step_above_it",
             f"{_ARITHMETIC}test_a_quantity_from_its_ends_is_refused_when_its_value_lies_outside_them",
             f"{_ARITHMETIC}test_a_one_signed_range_keeps_its_lower_end_through_a_sum",
+            "tests/test_stop01_bends.py::test_our_ranges_hold_the_exact_answer_and_a_world_without_outward"
+            "_rounding_misses_it",
         ],
     ),
     Assumption(

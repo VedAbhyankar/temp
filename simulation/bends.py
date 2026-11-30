@@ -911,3 +911,39 @@ universe.register_bend(
     rule=_register_rule,
     changed=_register_changed,
 )
+
+
+# --- Tier 0: every range holds the truth (A0.8), re-opened at Stop 1 -------------------------
+
+
+def _truth(on):
+    if not isinstance(on, bool):
+        raise ValueError(f"ranges hold the truth or not: on or off, not {on!r}")
+    return on
+
+
+def _truth_rule(on):
+    if on:
+        return "every range holds the exact value: its ends are rounded outward"
+    return (
+        "a range carries the operands' spread and none of the arithmetic's own rounding: its ends are "
+        "where the float arithmetic put them, and the exact value may lie outside"
+    )
+
+
+universe.register_bend(
+    "A0.8",
+    "Every range holds the truth",
+    tier=0,
+    ours="every range holds the exact value: its ends are rounded outward",
+    parameter="whether ranges are rounded outward",
+    kind="switch",
+    ours_value=True,
+    allowed="on (ours) or off",
+    meaning="Outward rounding is what lets a range stand for the exact answer: it counts each operation's "
+    "rounding error in its ends. A world without it keeps ranges that look as narrow and may miss the "
+    "exact value, and a validation by overlapping ranges (A0.9) can then fail on a correct motion, or pass "
+    "a wrong one. The stepped run of a scene steps in the universe's arithmetic.",
+    checked=_truth,
+    rule=_truth_rule,
+)

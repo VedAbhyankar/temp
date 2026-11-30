@@ -60,6 +60,14 @@ def clock_without_a_least_count(scene):
     patriot_clock(scene)
 
 
+def ranges_that_miss(scene):
+    scene.bend("A0.8", False)  # a range is not rounded outward: its ends are where the arithmetic put them
+    scene.set_step_size(decimal("0.1", SECOND))
+    scene.add_object("Body", x=decimal("0", METRE), v=decimal("1", METRE_PER_SECOND),
+                     a=0.0 * METRE_PER_SECOND_SQUARED)  # fmt: skip
+    scene.stop_at_time(decimal("1.3", SECOND))
+
+
 TIER0_BENDS_PRESETS = [
     Preset(
         "CRUISING_ON_A_LATTICE",
@@ -111,6 +119,17 @@ TIER0_BENDS_PRESETS = [
         "holds for ever, and the 575.5 m of the 100th hour is the price of 23 binary places.",
         clock_without_a_least_count,
         focus="Range gate",
+        view="horizontal",
+        tier=0,
+    ),
+    Preset(
+        "RANGES_THAT_MISS",
+        "Ranges that miss the truth",
+        "A world whose arithmetic does not round outward keeps ranges as narrow as ours and no longer "
+        "holds the exact answer: after 13 steps of 0.1 s at 1 m/s its range is [1.3, 1.3000000000000003] m, "
+        "and 1.3 m is outside it; our range holds it. At t = 1.8 s its own validation refuses the motion.",
+        ranges_that_miss,
+        focus="Body",
         view="horizontal",
         tier=0,
     ),

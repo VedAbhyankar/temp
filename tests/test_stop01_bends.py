@@ -144,3 +144,37 @@ def test_the_scenes_register_follows_the_universes_rule_and_ours_is_the_cut():
     assert scene.clock_register()[1].value == pytest.approx(0.1)
     with pytest.raises(ValueError, match="A0.44"):
         scene.bend("A0.44", "ceiling")
+
+
+def test_our_ranges_hold_the_exact_answer_and_a_world_without_outward_rounding_misses_it():
+    from fractions import Fraction
+
+    def thirteen_steps(rounded_out):
+        scene = _line("0.1")
+        if not rounded_out:
+            scene.bend("A0.8", False)
+        _body(scene, "Body", "0", "1")
+        scene.stop_at_time(decimal("1.3", SECOND))
+        assert scene.run()
+        return scene.objects()[0].particle.x
+
+    exact = Fraction("1.3")
+    ours, bent = thirteen_steps(True), thirteen_steps(False)
+    assert Fraction(ours.lower) <= exact <= Fraction(ours.upper)  # A0.8: ours holds the truth
+    assert Fraction(bent.lower) > exact  # A0.8 bent: the range excludes it
+    assert bent.radius < ours.radius
+
+
+def test_a_bent_world_that_misses_the_truth_refuses_a_correct_motion_and_ours_does_not():
+    scene = _line("0.1")
+    scene.bend("A0.8", False)
+    _body(scene, "Body", "0", "1")
+    with pytest.raises(Exception, match="do not overlap"):
+        for _ in range(40):
+            scene.step()
+    ours = _line("0.1")
+    _body(ours, "Body", "0", "1")
+    for _ in range(40):
+        ours.step()
+    with pytest.raises(ValueError, match="A0.8"):
+        ours.bend("A0.8", "maybe")
