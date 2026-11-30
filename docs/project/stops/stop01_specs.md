@@ -1018,10 +1018,10 @@ Two further defects the worklist (`docs/project/stops/stop01.md`, section 3) lis
 
 ## 8. The tally
 
-- Cells missing in the family table: 35 of 84 (the table's own count is 49 filled).
+- Cells that read "missing" in the family table before this sprint: 35 of 84 (49 filled).
 - Specs: 31 in all, 13 for Tier 1 (T1-01 to T1-13) and 18 for Tier 0 (T0-01 to T0-14 and T0-16 to T0-19; T0-15 is the cell with no spec, section 5), with the three retrofits of section 4.
-- Cells covered by a spec: 30 of the 35, since T1-09 covers three cells, T0-03 two, T1-07 two, and T0-10 with T0-11 one.
-- Cells not covered: constant speed, historical apparatus (a reading); handedness, historical apparatus (a reading); curvature, coupled effect (Tier 2); the arithmetic of ranges, alternate universe (section 5, an owner decision). The relative-motion alternate universe is filled by `SPEEDS_THAT_DO_NOT_ADD` (Tier 1; its ships move along x).
+- Cells covered by a spec: 30 (T1-09 covers three cells, T0-03 two, T1-07 two, and T0-10 with T0-11 one); one more, the relative-motion alternate universe, is filled by the existing `SPEEDS_THAT_DO_NOT_ADD` (Tier 1; its ships move along x).
+- Cells with no spec: constant speed, historical apparatus (a reading); handedness, historical apparatus (a reading); curvature, coupled effect (Tier 2); the arithmetic of ranges, alternate universe (section 5, an owner decision).
 - Later-tier members named in the table: Galileo's pendulums and Huygens's seconds pendulum (Tier 9), Newton's drops (Tier 2), Kater's pendulum (Tier 6).
 
 

@@ -4,20 +4,20 @@ Each topic's six members (`docs/project/depth.md`, "A topic's worlds"): the pres
 
 | Tier | Topic | Base case | Historical apparatus | Sweep | Coupled effect | Breakdown | Alternate universe |
 |---|---|---|---|---|---|---|---|
-| T0 | Constant speed on a line | `CRUISING` | missing | missing | `ADDED_ACCELERATION` | missing | `ARISTOTLES_WORLD` (Tier 2, bends A2.3) |
-| T0 | Constant acceleration (fall, throw, braking) | `BALL_DROP` | `GALILEOS_FOLIO_107V`, `GALILEOS_INCLINED_PLANE` | `TIMES_SQUARED`, `ODD_NUMBERS`, `ONE_MEETING_ON_THREE_WORLDS` | `ADDED_ACCELERATION` | `LEDGE_THROW` (the quadratic's other root) | `SPEED_PROPORTIONAL_TO_DISTANCE` |
-| T0 | The chase and Zeno | `CHASE` | `ACHILLES_AND_THE_TORTOISE` | missing | missing | missing | missing |
-| T0 | Measurement and its least count | `HALVING_THE_STEP` | `PATRIOT_CLOCK` | `EULER_ERROR_GROWS` | missing | `PATRIOT_CLOCK` | missing |
-| T0 | The arithmetic of ranges in motion | missing | missing | missing | missing | missing | missing |
-| T0 | Relative motion on a line | `HEAD_ON` | missing | missing | `CHASE_ON_A_MOVING_DECK` | missing | missing |
-| T1 | Vectors and their components | `PROJECTILE_IN_COMPONENTS` | `SEMI_PARABOLA` | `SAME_UPWARD_SPEED` | `KICK_TO_THE_SIDE` | missing | `MANHATTAN_SPEEDS` (Tier 5) |
-| T1 | Projectiles | `LAUNCH_45` | `SEMI_PARABOLA`, `GALILEOS_FOLIO_116V_FLIGHTS` | `COMPLEMENTARY_ANGLES` | missing: the air (CANNON_RANGE_TABLE), Tier 9's drag | `THROWN_AT_A_WALL` | missing |
+| T0 | Constant speed on a line | `CRUISING` | later: a reading (the Third Day's uniform motion, `stop01_specs.md` section 2) | spec `CRUISING_SWEEP` (T0-01) | `ADDED_ACCELERATION` | spec `TWO_CARS_THAT_MAY_HAVE_MET` (T0-03) | `ARISTOTLES_WORLD` (Tier 2, bends A2.3), spec `CRUISING_ON_A_LATTICE` (T0-02, bends A0.2) |
+| T0 | Constant acceleration (fall, throw, braking) | `BALL_DROP` | `GALILEOS_FOLIO_107V`, `GALILEOS_INCLINED_PLANE` | `TIMES_SQUARED`, `ODD_NUMBERS`, `ONE_MEETING_ON_THREE_WORLDS` | `ADDED_ACCELERATION` | `LEDGE_THROW` (the quadratic's other root) | `SPEED_PROPORTIONAL_TO_DISTANCE`, spec `TIME_RUN_BACKWARDS` (T0-19, bends A0.17) |
+| T0 | The chase and Zeno | `CHASE` | `ACHILLES_AND_THE_TORTOISE` | spec `ZENO_SPEED_RATIOS` (T0-05) | spec `TORTOISE_SPEEDS_UP` (T0-06) | spec `CHASE_AT_EQUAL_SPEEDS` (T0-07) | spec `ZENO_ON_A_LATTICE` (T0-08, bends A0.2) |
+| T0 | Measurement and its least count | `HALVING_THE_STEP` | `PATRIOT_CLOCK`; later: Tier 9 (Galileo's two pendulums, First Day pp. 84 to 85; Huygens's seconds pendulum) | `EULER_ERROR_GROWS` | spec `TIMED_FINISH` (T0-09) | `PATRIOT_CLOCK` | specs `CLOCK_THAT_ROUNDS`, `CLOCK_WITHOUT_A_LEAST_COUNT` (T0-10, T0-11, bend A0.44) |
+| T0 | The arithmetic of ranges in motion | spec `RANGE_IN_MOTION` (T0-12) | spec `GALILEOS_TRUNCATED_ROOTS` (T0-13) | spec `RANGE_BY_ITS_INPUT` (T0-14) | spec `MEETING_OF_RANGES` (T0-04) | spec `TWO_CARS_THAT_MAY_HAVE_MET` (T0-03) | owner decision: T0-10 and T0-11 proposed (`stop01_specs.md` section 5) |
+| T0 | Relative motion on a line | `HEAD_ON` | spec `GALILEOS_SHIP_CABIN` (T0-16) | spec `DECK_SPEED_SWEEP` (T0-17) | `CHASE_ON_A_MOVING_DECK` | spec `SHIP_THAT_FLUTTERS` (T0-18) | `SPEEDS_THAT_DO_NOT_ADD` (Tier 1; its ships move along x) |
+| T1 | Vectors and their components | `PROJECTILE_IN_COMPONENTS` | `SEMI_PARABOLA` | `SAME_UPWARD_SPEED` | `KICK_TO_THE_SIDE` | spec `VERTICAL_THROW_APEX` (T1-01) | `MANHATTAN_SPEEDS` (Tier 5) |
+| T1 | Projectiles | `LAUNCH_45` | `SEMI_PARABOLA`, `GALILEOS_FOLIO_116V_FLIGHTS`, spec `GALILEOS_CANNON_ON_THE_TOWER` (T1-03) | `COMPLEMENTARY_ANGLES` | spec `AIR_PREVIEW` (T1-02); later: Tier 2 (`NEWTONS_DROPS_FROM_ST_PAULS`), Tier 9 (the drag table) | `THROWN_AT_A_WALL`, spec `LONG_SHOT` (T1-04) | spec `A_WORLD_WHERE_THE_AXES_TALK` (T1-05, bends A1.5) |
 | T1 | Relative velocity and frames (Galileo's ship) | `RAIN_AND_CAR` | `STONE_FROM_THE_MAST`, `PASSING_SHIPS` | `CROSSING_STRAIGHT_OVER` | `CLIMB_IN_A_CROSSWIND` | `FIRED_BACKWARDS_FROM_A_TRAIN` | `SPEEDS_THAT_DO_NOT_ADD` (bends A1.13, a preview of Tier 13a) |
-| T1 | The metric and taxicab space | `EUCLIDEAN_ORBIT` (Tier 5) | missing | missing | missing | missing | `MANHATTAN_SPEEDS`, `TAXICAB_ORBIT_BY_FORCE` (Tier 5) |
-| T1 | Curvilinear motion, the tangent and the normal | `UNIFORM_CIRCLE` | `MOON_CENTRIPETAL_AS_NEWTON` | `NEWTONS_POLYGON`, `WHEEL_SPUN_UP` | `MOON_CENTRIPETAL` (the pull is Tier 5's) | `CYCLOID_CUSP` | missing |
-| T1 | Uniform circular motion and v²/r | `UNIFORM_CIRCLE` | `HUYGENS_CENTRIFUGA` | missing | `MOON_CENTRIPETAL` | missing | missing |
-| T1 | Curvature and evolutes | `S_BEND` | missing | `CAR_THROUGH_A_BEND` | missing | `CYCLOID_CUSP` | missing |
-| T1 | Handedness | `RIGHT_HAND_WHEEL` | missing | missing | `MIRROR_HELIX` | `FLAT_CROSS_PRODUCT` | `LEFT_HANDED_WORLD` |
+| T1 | The metric and taxicab space | `EUCLIDEAN_ORBIT` (Tier 5) | spec `YBC_7289_DIAGONAL` (T1-06) | spec `NORMS_AROUND_THE_CIRCLE` (T1-07) | spec `TWO_NORMS_AT_ONCE` (T1-08) | spec `NORMS_AROUND_THE_CIRCLE` (T1-07, the same speed in turned axes) | `MANHATTAN_SPEEDS`, `TAXICAB_ORBIT_BY_FORCE` (Tier 5) |
+| T1 | Curvilinear motion, the tangent and the normal | `UNIFORM_CIRCLE` | `MOON_CENTRIPETAL_AS_NEWTON` | `NEWTONS_POLYGON`, `WHEEL_SPUN_UP` | `MOON_CENTRIPETAL` (the pull is Tier 5's) | `CYCLOID_CUSP` | spec `TAXICAB_CIRCLE` (T1-09) |
+| T1 | Uniform circular motion and v²/r | `UNIFORM_CIRCLE` | `HUYGENS_CENTRIFUGA` | spec `HUYGENS_THEOREMS_ON_CIRCLES` (T1-10) | `MOON_CENTRIPETAL` | spec `ACCELERATION_OFF_CENTRE` (T1-11) | spec `TAXICAB_CIRCLE` (T1-09) |
+| T1 | Curvature and evolutes | `S_BEND` | spec `CYCLOID_EVOLUTE` (T1-12; the Latin proposition is to be read) | `CAR_THROUGH_A_BEND` | later: Tier 2 (the friction a bend needs) | `CYCLOID_CUSP` | spec `TAXICAB_CIRCLE` (T1-09) |
+| T1 | Handedness | `RIGHT_HAND_WHEEL` | later: a reading (Hamilton's quaternions or Gibbs's vector analysis) | spec `HANDEDNESS_SWEEP` (T1-13) | `MIRROR_HELIX` | `FLAT_CROSS_PRODUCT` | `LEFT_HANDED_WORLD` |
 
 Cells filled: 49 of 84 (14 topics of six). Before the second sprint of Stop 1 the count was 48; that sprint added SPEEDS_THAT_DO_NOT_ADD (the alternate universe of relative velocity) and rebuilt GALILEOS_INCLINED_PLANE on folio 107v's recorded distances (its cell is unchanged). Launch angle's sweep cell is COMPLEMENTARY_ANGLES (15 to 75 degrees, the maximum at 45); the table already counted it.
 
@@ -28,3 +28,5 @@ Cells filled: 49 of 84 (14 topics of six). Before the second sprint of Stop 1 th
 - The arithmetic of ranges has no preset of its own: every run's readings carry their ranges, and HALVING_THE_STEP shows the step's.
 - Historical apparatus not built in these tiers: Galileo's two pendulums (First Day, pp. 84 to 85) and Huygens's seconds pendulum need a restoring force (Tier 9 and Stop 5); Newton's St Paul's drops (Book II, Prop. 40, Exp. 13) need drag (NEWTONS_DROPS_FROM_ST_PAULS is Tier 2's); Galileo's folio 116v exists as GALILEOS_FOLIO_116V_FLIGHTS and its source is not read in the original (Ms. Gal. 72 at the Museo Galileo is to be tried or listed for the owner); Kater's pendulum is Tier 6's.
 - The sweeps, couples and breakdowns of the metric, evolutes and handedness topics are named missing in the table.
+
+Specs, 2026-11-30: `docs/project/stops/stop01_specs.md` holds a spec for each cell marked "spec" above (T0-nn and T1-nn are its numbers); a cell marked "later" waits for the tier or the reading named. Before this sprint 35 cells read "missing" (49 of 84 filled). After it, 31 of those 35 have a spec or a preset (30 specs and the existing `SPEEDS_THAT_DO_NOT_ADD`), and four have none: constant speed's historical apparatus and handedness's (readings), curvature's coupled effect (Tier 2), and the arithmetic of ranges' alternate universe (an owner decision).
