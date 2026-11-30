@@ -1,8 +1,6 @@
 # Space
 
-{{ref:ch:2}} ended on a line. A falling body has one coordinate, its height, and the law of fall and the step that follows it are statements about one number. A ball thrown across a field moves along the ground and up at once, and Galileo's{{index:Galilei, Galileo}} critics had made of that double motion an argument against the motion of the Earth. In the Second Day of his *Dialogue Concerning the Two Chief World Systems* (1632){{chronology:galileo1632-dialogue}}, the Aristotelian Simplicio puts it forward. A stone dropped from the top of a ship's mast falls at the foot of the mast when the ship stands still and some way behind it when the ship sails. If the Earth turned, a stone dropped from a tower would likewise fall behind the tower's foot; it falls at the foot; so the Earth stands still. Galileo's spokesman Salviati asks whether Simplicio has made the experiment of the ship. He has not, and Salviati answers that "anyone who does will find that the experiment shows exactly the opposite of what is written; that is, it will show that the stone always falls in the same place on the ship, whether the ship is standing still or moving with any speed you please." Pressed on whether he has made it himself, he replies: "Without experiment, I am sure that the effect will happen as I tell you, because it must happen that way".[@galileo2001dialogue, 167–169]
-
-Two questions sit inside the exchange. The first is how a body can have two motions at once, the ship's along the sea and its own fall, and keep each of them: what a position must be, and why the motions along different directions do not disturb each other. The second is what a passenger on a steadily moving ship can learn about its motion, the first statement of the principle of relativity. Both take the reader from the line into space, and the order here is logical: the position first, then the paths it traces, then the ship, then the one property of space this text assumes and can vary, the way it measures length.
+{{ref:ch:2}} ended on a line. A falling body has one coordinate, its height, and the law of fall and the steps that follow it are statements about one number. A ball thrown across a field moves along the ground and up at once, and one number cannot place it. This chapter asks what a position must be to hold the two motions, why the two do not disturb each other, what a passenger on a steadily moving ship can learn of its motion, how space measures a length, and how a path bends. The order is logical: the history of each idea is told where the argument reaches it, and Galileo's{{index:Galilei, Galileo}} own geometry is shown before its modern form.
 
 ::: sim
 The numbers of this stretch are read as the book is built from `tools/book_figures/ch03.py`, on the vectors, sines and calculator of Tier 1 (`physics/kinematics/`).
@@ -13,26 +11,117 @@ The numbers of this stretch are read as the book is built from `tools/book_figur
 {{/session}}
 :::
 
-## Why a position is a vector {#sec:vectors}
+## Two motions at once {#sec:two-motions}
 
-A displacement has a size and a direction, and two displacements combine by placing one after the other: 3 m east and then 4 m north leaves a walker 5 m from the start, in a direction between the two. Written with one number per axis, x east and y north,
+Galileo's{{index:Galilei, Galileo}} critics made of such a double motion an argument against the motion of the Earth. In the Second Day of his *Dialogue Concerning the Two Chief World Systems* (1632){{chronology:galileo1632-dialogue}}, the Aristotelian Simplicio puts it forward. A stone dropped from the top of a ship's mast falls at the foot of the mast when the ship stands still and some way behind it when the ship sails. If the Earth turned, a stone dropped from a tower would likewise fall behind the tower's foot; it falls at the foot; so the Earth stands still. Galileo's spokesman Salviati asks whether Simplicio has made the experiment of the ship. He has not, and Salviati answers that "anyone who does will find that the experiment shows exactly the opposite of what is written; that is, it will show that the stone always falls in the same place on the ship, whether the ship is standing still or moving with any speed you please." Pressed on whether he has made it himself, he replies: "Without experiment, I am sure that the effect will happen as I tell you, because it must happen that way".[@galileo2001dialogue, 167–169]
 
-(3, 0) m + (0, 4) m = (3, 4) m,  {#eq:sum}
+You might take Salviati's certainty for bluster. It rests on an argument, and the third speaker of the *Dialogue*, the Venetian Sagredo, sets out its two premises and draws from them a consequence stranger than the stone at the foot of the mast. In the first edition the passage opens: "Quando sia vero, che l'impeto, col quale si muoue la naue, resti impresso indelebilmente nella pietra, dopo che s'è separata dall'albero, e sia in oltre vero, che questo moto non arrechi impedimento, ò ritardamento al moto retto all'ingiù, naturale alla pietra, è forza, che ne segua vn effetto marauiglioso in natura." If it is true that the impetus with which the ship moves stays impressed in the stone, indelibly, after the stone has left the mast, and true besides that this motion brings no hindrance or slowing to the straight downward motion natural to the stone, then a marvellous effect in nature must follow.[@galileo1632dialogo, 148]{{index:Galilei, Galileo!ship}}
 
-and the order does not matter, since 4 m north and then 3 m east ends at the same place. A *vector* is an object of this kind: it adds component by component, and a number scales every component alike. The numbers are its components *in a frame*, a choice of origin and of axes; the vector is the arrow they describe.
+The effect comes in two stages. Let the ship stand still, and let the stone take "due battute di polso", two beats of the pulse, to fall from the masthead. Let the ship move, and let the same stone go from the same place: by the two premises it still takes two beats, and in that time the ship has gone, for example ("v.g."), "venti braccia", twenty arm's lengths. The stone's true path is then a slanting line much longer than the mast, and the stone covers it in the time it took to fall the mast's length straight down; a faster ship makes the slant longer still, and the time stays two beats. Then Sagredo moves the experiment ashore. Put a gun on a tower, levelled ("colubrina liuellata"), and fire it "di punto bianco", parallel to the horizon, with more or less powder, so that the ball falls now a thousand braccia away, now four thousand, six thousand, ten thousand. All these shots, he says, take equal times, each equal to the time the ball would take to fall from the mouth of the gun to the ground if it were let go straight down, with no other push.[@galileo1632dialogo, 148] A shot that carries ten times as far stays in the air no longer.
 
-A displacement needs no origin. It is the step from one place to another, and two observers who measure from different points agree on it. A *position* is the displacement from a chosen origin to the body, and it changes with the origin. {{ref:fig:origin}} draws two places A and B seen from two origins O and O′. From O they lie at (2, 3) m and (5, 4) m, from O′ at (−5, 2.5) m and (−2, 3.5) m; the step from A to B is (3, 1) m from either. A velocity is the rate of change of a position, and a difference of positions is a displacement, so the origin drops out: a velocity is a vector that two observers at rest with respect to one another agree on. So is an acceleration.
+Sagredo's numbers are the illustration of a claim, as his "v.g." (*verbi gratia*, for example) says, and they are not the record of a trial. They can still be read as numbers, and reading them shows what the claim asks. A braccio is a Florentine arm's length, and a range of 0.5506 to 0.5836 m holds the braccio for cloth and the shorter braccio for land as the Tuscan tables of 1877 give them; Sagredo states no rate for the pulse, and a resting pulse of 60 to 120 beats a minute is a range we choose, labelled as ours. With the reading rules of {{ref:sec:1/ranges}}, the quotient taking its least value from the least numerator over the greatest denominator:
+
+| Sagredo's figure | In metres and seconds | How it is read |
+|---|---|---|
+| two beats of the pulse | {{eval:number(ch03.sagredo_numbers()["beats"][0], 2)}} to {{eval:number(ch03.sagredo_numbers()["beats"][1], 2)}} s | two beats at 120 and at 60 a minute; a chosen range |
+| twenty braccia | {{eval:number(ch03.sagredo_numbers()["twenty"][0], 3)}} to {{eval:number(ch03.sagredo_numbers()["twenty"][1], 3)}} m | 20 times the braccio's ends |
+| the ship's speed | {{eval:number(ch03.sagredo_numbers()["speed"][0], 3)}} to {{eval:number(ch03.sagredo_numbers()["speed"][1], 3)}} m/s | twenty braccia over two beats, by the quotient's corners |
+| the mast that falls in two beats | {{eval:number(ch03.sagredo_numbers()["mast"][0], 3)}} to {{eval:number(ch03.sagredo_numbers()["mast"][1], 3)}} m | ½ $g_R$ t², the law of squares of {{ref:ch:2}} |
+| a thousand braccia | {{eval:number(ch03.sagredo_numbers()["shots"][0][0], 4)}} to {{eval:number(ch03.sagredo_numbers()["shots"][0][1], 4)}} m | the braccio's ends |
+| ten thousand braccia | {{eval:number(ch03.sagredo_numbers()["shots"][3][0], 4)}} to {{eval:number(ch03.sagredo_numbers()["shots"][3][1], 4)}} m | the braccio's ends |
+
+None of these numbers was measured. The range of the ship's speed spans a factor of two because the record fixes neither the beat nor the braccio, and the claim is about the time, which the record gives as "two beats" on both ships and as "equal" for every shot.
+
+{{ref:fig:sagredo-gun}} draws the claim with a muzzle 50 m up, a height we choose. The time of a fall from rest through 50 m under the Earth's pull is {{eval:ch01.written(ch03.gun_fall_time())}}, and the four shots leave the muzzle at the speeds that carry them their thousands of braccia in that time. At each moment the five balls, the four shots and the stone let fall, are at one height.
+
+::: figure sagredo-gun
+{{svg:ch03.sagredo_gun}}
+Sagredo's claim, drawn: level shots that land a thousand, four thousand, six thousand and ten thousand braccia from a tower stay in the air exactly as long as a stone let fall from the muzzle. The shaded column is the tower, 50 m high; the curves are the paths of the four shots and, along the tower's face, of the stone let fall, each computed from the law of {{ref:sec:independence}} with the braccio's midpoint, 0.5671 m; the dots are the five places at 1, 2 and 3 s, and each dotted level line joins the places of one moment. Heights are drawn 41 times larger than distances along the ground, so that the 50 m of fall can be seen beside the 5.7 km of the far shot.
+:::
+
+To say what Sagredo says, three things are needed that a line cannot give. A position must hold a place along the ground and a height at once, and a motion must be able to have a part along and a part up. The two premises must be made precise: the ship's motion stays with the stone after the release, and the motion along does not hinder the motion down. And the passenger's view and the shore's view of one stone must be related, since the stone falls straight down beside the mast as the sailor sees it and along a slant as the shore sees it. The next section builds the first, the vector; {{ref:sec:independence}} states and tests the second premise; {{ref:sec:ship}} takes up the two views, and {{ref:ch:4}} the first premise, which is the law of inertia.
+
+::: sim
+[Galileo's gun on the tower](preset:GALILEOS_CANNON_ON_THE_TOWER) fires the four level shots from 50 m under the Earth's pull $g_R$ and a braccio of 0.5671 ± 0.0165 m: the four landings are noticed in one window, 3.192 ± 0.001 s, which holds the calculator's 3.19109 s, at 567.1, 2268.4, 3402.6 and 5671.0 m, each with the braccio's 2.9 % as its range. The scene carries two model errors beside the readings: the uniform field's over the 50 m fall, 1.5 × 10⁻⁴ m/s², and the pull's turning over the far shot's 5.8 km, 9.0 × 10⁻³ m/s² ({{ref:sec:independence}}). [A stone from the masthead of a moving ship](preset:STONE_FROM_THE_MAST) lets the stone go from a 20 m mast on a ship at 5 m/s, a little outside the table's ranges at both ends: it falls in 2.01822 s and lands at the mast's foot.
+:::
+
+## A displacement, and why a position is a vector {#sec:vectors}
+
+Start with a walk, which has nothing of a fall in it. You walk 3 m east and then 4 m north. Where are you? Not 7 m from the start: the two steps point different ways, and how far you end up depends on how their directions combine as well as on their sizes. A step of this kind, from one place to another, is a *displacement*{{index:displacement}}: it has a size, the distance between the two places, and a direction, the way from the first to the second. Two displacements combine by placing the second where the first ends, *tip to tail*, and the combination, the *sum*, is the single step from the start of the first to the end of the second.
+
+::: example walk The walk east and north, in both orders
+The task is to find the sum of a step of 3 m east and a step of 4 m north, taken in either order, and to show that the order does not matter.
+
+Lay the steps on a sheet with east to the right and north up ({{ref:fig:walk}}). East then north: the first step ends 3 m east of the start, and the second carries you from there 4 m north. North then east: the first step ends 4 m north of the start, and the second carries you 3 m east. The four steps are the four sides of a rectangle 3 m by 4 m, the two routes going round it by opposite corners, and both end at the corner diagonally across from the start. The sum, the diagonal, is the same for both orders.
+
+The argument holds for any two steps a and b, at any angle, and uses one fact of plane geometry: a quadrilateral with one pair of opposite sides equal and parallel has its other pair equal and parallel as well (Euclid, *Elements* I.33). Walk a from the start S to a point P, then b from P to Q. Walk b from S instead, to a point P′. The sides SP′ and PQ are both the step b, so they are equal and parallel, and SPQP′ is a parallelogram; its side P′Q is then equal and parallel to SP, which is the step a. So a walked from P′ ends at Q, and
+
+a + b = b + a.  {#eq:commute}
+
+How far the sum takes you, 5 m, is the length of the diagonal ({{ref:sec:length}}).
+:::
+
+::: figure walk
+{{svg:ch03.walk_both_orders}}
+Two steps add in either order to the same sum. The solid arrows are 3 m east and then 4 m north; the dashed arrows are 4 m north and then 3 m east; the two routes go round a rectangle and meet at its far corner. The heavy arrow from the start to that corner is the sum, 3 m east and 4 m north in one step.
+:::
+
+To write a displacement as numbers, choose a *frame*{{index:frame}}: a point to measure from, the *origin*, and directions to measure along, the *axes*, at right angles to one another, each with a unit of length marked along it. Here the axes point east and north, and the unit is the metre. A displacement then has a *component*{{index:component}} along each axis, the distance it carries you that way, counted negative when it carries you the opposite way. The step 3 m east has components (3, 0) m, the step 4 m north (0, 4) m, and their sum (3, 4) m. The sum is found by adding along each axis:
+
+(3, 0) m + (0, 4) m = (3, 4) m.  {#eq:sum}
+
+Adding components is tip-to-tail addition written in numbers: walking the first step carries you its east component east and its north component north, and walking the second adds its own east component to the first and its north component to the first, so the end of the walk lies at the sum of the components along each axis. Addition of numbers is commutative, so equation {{num:eq:commute}} holds again, this time by the arithmetic.
+
+A displacement may also be scaled. Twice the step 3 m east is 6 m east; half of it is 1.5 m east; −1 times it is 3 m west. A number times a displacement, a *scalar times a vector*, multiplies its size by the number's size and keeps its direction, reversing it when the number is negative; in components, every component is multiplied by the number. The number is the *scalar*: one number with a unit, of the kind {{ref:ch:1}} built, with its range. A *vector*{{index:vector}} is any object that adds tip to tail and scales in this way, and that a frame turns into a list of components. A displacement is the first example; there will be others.
+
+A scalar with a range scales a vector with ranges component by component, each by the corner rule of {{ref:sec:1/ranges}}. Suppose a walker's velocity is read as (1.2, 0.5) m/s, each component to its last digit, so the east component lies in [1.15, 1.25] m/s and the north one in [0.45, 0.55] m/s, and the time is read as 4.0 s, in [3.95, 4.05] s. The displacement in that time is the time times the velocity, t v, and its east component lies between the least and the greatest product of the ends, 1.15 × 3.95 = 4.5425 m and 1.25 × 4.05 = 5.0625 m; its north component between 0.45 × 3.95 = 1.7775 m and 0.55 × 4.05 = 2.2275 m. The range of a vector in a frame is then a box, the set of places whose every component lies within its own range, The east side of the displacement's box is 5.0625 − 4.5425 = 0.52 m long: 4.0 s times the velocity's 0.1 m/s gives 0.40 m of it, and 1.2 m/s times the time's 0.1 s gives the other 0.12 m ({{ref:fig:scaled}}).
+
+::: figure scaled
+{{svg:ch03.scaled_velocity_figure}}
+A scalar times a vector, with ranges. The short arrow is the velocity (1.2, 0.5) m/s, read to the last digit of each component, and the small shaded box at its tip is its range; the long arrow is the displacement t v in a time of 4.0 s, read to its last digit, with its range shaded at its tip, each side found by the corner rule from the velocity's component and the time. The two arrows point the same way, as a positive scalar keeps a direction.
+:::
+
+A displacement needs no origin. It is the step from one place to another, and two observers who measure from different points agree on it. A *position*{{index:position}} is the displacement from a chosen origin to the body, and it changes with the origin: you are 300 m east of the station and 200 m west of the church, at one place. The position is a vector, which is the answer to the question of {{ref:sec:two-motions}}: a ball in flight has, at every moment, a position with a component along the ground and a component up, and its motion is the motion of that one vector.
+
+::: example origins One step seen from two origins
+The task is to find the positions of two places A and B from two origins, and the displacement from A to B.
+
+From an origin O, with axes east and north, A lies at (2, 3) m and B at (5, 4) m. A second observer measures from O′, which lies at (7, 0.5) m from O, with axes pointing the same ways. A position from O′ is the position from O less the step from O to O′, component by component: A lies at (2 − 7, 3 − 0.5) = (−5, 2.5) m from O′ and B at (5 − 7, 4 − 0.5) = (−2, 3.5) m. The positions differ. The step from A to B is the position of B less that of A: (5 − 2, 4 − 3) = (3, 1) m from O, and (−2 − (−5), 3.5 − 2.5) = (3, 1) m from O′.
+
+The two agree because the step from O to O′ is subtracted from both positions and cancels in their difference: (B − c) − (A − c) = B − A for any shift c. Every quantity built from differences of positions is free of the origin in the same way ({{ref:fig:origin}}).
+:::
 
 ::: figure origin
 {{svg:ch03.origin_and_displacement}}
 A position depends on the origin it is measured from, and a displacement does not. The solid arrows are the positions of A and B measured from O; the dashed arrows are the positions of the same two places measured from O′, 7 m along and 0.5 m up from O. The heavy arrow from A to B is the displacement, (3, 1) m, the same from either origin.
 :::
 
-On a line, as in {{ref:ch:2}}, a position has one component, and a vector of one component is a signed number. In a plane it has two, and in space three. The arithmetic of vectors is the same for every number of axes, and nothing here depends on which until the handedness of {{ref:sec:handedness}}; two vectors of different numbers of axes do not combine. The scalar of {{ref:sec:1/ranges}} enters as the factor of a vector, and a vector's components are scalars with their ranges: a scalar times a vector multiplies each component by the corner rule of {{ref:ch:1}}.
+A velocity is the rate of change of a position, a difference of two positions divided by the time between them, and an acceleration is a difference of two velocities divided by a time. The origin cancels from each difference as it did from B − A, so a velocity and an acceleration are vectors that two observers at rest with respect to one another agree on, whatever points they measure from. Observers moving with respect to one another do not agree on a velocity, and {{ref:sec:ship}} finds by how much.
+
+On a line, as in {{ref:ch:2}}, a position has one component, and a vector of one component is a signed number: the height of {{ref:ch:2}}'s falling ball is the one component of its position, measured up from the ground. In a plane a position has two components, and in space three. The rules of this section, tip-to-tail addition, scaling and components, are the same for every number of axes, and nothing in this chapter depends on how many until the handedness of {{ref:sec:handedness}}. Two vectors of different numbers of axes do not combine: a step in a plane and a step in space are different kinds of object, and their sum has no meaning until one says how the plane sits in the space.
+
+Galileo{{index:Galilei, Galileo}} composed motions at right angles in the Fourth Day of the *Two New Sciences*. The Fourth Day opens on the motion of a projectile, "compounded of two other motions, namely, one uniform and one naturally accelerated".[@galileo1914twonew, 244] Before the projectile, its second theorem takes two uniform motions: "When the motion of a body is the resultant of two uniform motions, one horizontal, the other perpendicular, the square of the resultant momentum is equal to the sum of the squares of the two component momenta." Its proof lays the two motions along the sides ab and bc of a right angle, covered in one time, and the body urged by both describes the diagonal ac.[@galileo1914twonew, 257] Later in the Day Salviati gives numbers ({{ref:fig:fig114}}). A body moves down the vertical ab with a uniform *impeto* of 3 and along bc with one of 4, "so that during the same time-interval it will traverse 3 cubits along the vertical and 4 along the horizontal". A body moving with the resultant motion "will, in the same time, traverse the diagonal ac, whose length is not 7 cubits — the sum of ab (3) and bc (4) — but 5, which is in potenza equal to the sum of 3 and 4, that is, the squares of 3 and 4 when added make 25, which is the square of ac".[@galileo1914twonew, 266–267]
+
+::: figure fig114
+{{svg:ch03.galileo_fig114}}
+Galileo's composition of two uniform motions, redrawn after his Fig. 114: in one time a body urged down the vertical ab covers 3 cubits, a body urged along the horizontal bc covers 4, and a body urged by both covers the diagonal ac, 5 cubits. The small square at b marks the right angle Galileo's rule requires.
+:::
+
+| In the Fourth Day | In modern form | What changes |
+|---|---|---|
+| the *impeto* of a uniform motion, measured by the distance covered in a given time | the speed, the size of the velocity | carried over; the word *impeto*, rendered "momentum" by the translators, is no momentum of {{ref:ch:6}} |
+| the two motions along ab and bc, covered in one time | the two velocities along perpendicular axes, the components of one velocity | reinterpreted: two motions become two components of one vector |
+| the body urged by both describes the diagonal ac | the velocity is the tip-to-tail sum of its components | carried over unchanged |
+| "in potenza", in power, said of ac against ab and bc | the square of a length: 5² = 3² + 4² | carried over; Salviati glosses *potenza* at once as the squares |
+| motions at right angles only, one horizontal and one vertical | any two vectors, at any angle, in any number of axes | added: the sum at any angle, of which Galileo's is the case of a right angle |
+
+What Galileo composed was a pair of uniform motions, at right angles, by their sizes; the vector adds any two displacements or velocities and keeps the direction of the result as well as its size. His rule for the size of the resultant is the length of a vector ({{ref:sec:length}}).
 
 ::: sim
-`Vector` in `mathematics/vector.py` holds one `Quantity` per axis and states its number of axes; a scene of two axes or three is a choice per scene, and vectors of different numbers of axes never combine (A1.1, A1.2, A1.4). Every operation on a vector is Tier 0's arithmetic on each component, rounding counted.
+`Vector` in `mathematics/vector.py` holds one `Quantity` per axis and states its number of axes; a scene of two axes or three is a choice per scene, and vectors of different numbers of axes never combine (A1.1, A1.2, A1.4). The sum, the difference and a scalar times a vector are Tier 0's arithmetic on each component, rounding counted: `ch03.scaled_velocity` gives the box of {{ref:fig:scaled}} with the ends {{eval:number(ch03.scaled_velocity()[2][0].lower, 6)}} and {{eval:number(ch03.scaled_velocity()[2][0].upper, 6)}} m east and {{eval:number(ch03.scaled_velocity()[2][1].lower, 6)}} and {{eval:number(ch03.scaled_velocity()[2][1].upper, 6)}} m north, the corner rule's ends rounded outward. [A ball thrown straight up, at its apex](preset:VERTICAL_THROW_APEX) draws a velocity as an arrow beside its components, (0, 20) m/s at the throw and (0, −0.00379497 ± 1.3 × 10⁻⁷) m/s at 2.037 s, 0.4 ms past the top under $g_R$.
 :::
+
+## The length of a vector {#sec:length}
 
 A vector's length is Pythagoras's. For a displacement d = (d₁, d₂, …, d_N),
 

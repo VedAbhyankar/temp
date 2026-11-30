@@ -12,11 +12,13 @@ import math
 
 from book_figures.ch0_marks import (
     Frame,
+    arrow,
     dots,
     key,
     line,
     number,
     segment,
+    shade,
     svg,
     text,
     ticks,
@@ -416,3 +418,190 @@ def proportion_separations():
     disagrees with."""
     seps = [r[6] for r in verdicts_116v() if r[5] == "disagrees"]
     return min(seps), max(seps)
+
+
+# --- 3.1: Sagredo's levelled gun (Dialogo, 1632, p. 148) ------------------------------------------
+
+# The Florentine braccio as a range: 0.5506 to 0.5836 m, the project's range for Galileo's cubit
+# (GALILEOS_INCLINED_PLANE's explainer); the figure draws its midpoint, the text quotes the range.
+BRACCIO_LOW, BRACCIO_HIGH = 0.5506, 0.5836
+BRACCIO = 0.5 * (BRACCIO_LOW + BRACCIO_HIGH)
+SAGREDO_SHOTS = (1000, 4000, 6000, 10000)  # braccia, as Sagredo lists them
+MUZZLE = 50.0  # m, a label: Sagredo gives the muzzle's height only by way of example
+
+
+def _pull_vector():
+    return Vector2(0.0 * METRE_PER_SECOND_SQUARED, -surface_pull())
+
+
+def gun_fall_time():
+    """The time of a fall from rest through MUZZLE metres under the Earth's pull g_R, t = √(2H/g_R)."""
+    from mathematics.quantity import sqrt
+
+    return sqrt(decimal("2", DIMENSIONLESS) * decimal(repr(MUZZLE), METRE) / surface_pull())
+
+
+def sagredo_numbers():
+    """Sagredo's figures of p. 148 converted with the braccio's range: the ship's twenty braccia, its speed
+    over two beats of a pulse of 60 to 120 a minute (a label), the mast that two beats of fall imply, and
+    the four ranges of the levelled gun, each (low, high) in metres, seconds or m/s."""
+    g = surface_pull().value
+    twenty = (20 * BRACCIO_LOW, 20 * BRACCIO_HIGH)
+    beats = (2 * 60 / 120, 2 * 60 / 60)  # s: two beats at 120 and at 60 a minute
+    speed = (twenty[0] / beats[1], twenty[1] / beats[0])
+    mast = (0.5 * g * beats[0] ** 2, 0.5 * g * beats[1] ** 2)
+    shots = [(n * BRACCIO_LOW, n * BRACCIO_HIGH) for n in SAGREDO_SHOTS]
+    return {"twenty": twenty, "beats": beats, "speed": speed, "mast": mast, "shots": shots}
+
+
+def sagredo_gun():
+    """Sagredo's claim drawn from the calculator: level shots of 1000, 4000, 6000 and 10 000 braccia from a
+    muzzle 50 m up, beside a stone let fall from the muzzle; the five places at 1, 2 and 3 s joined by
+    level lines. Heights are drawn on a larger scale than distances, and the figure says by how much."""
+    from figlib._draw import Placer
+
+    t_f = gun_fall_time().value
+    pull = _pull_vector()
+    top = Vector2(0.0 * METRE, decimal(repr(MUZZLE), METRE))
+    frame = Frame(70, 30, 500, 190, (-250, 6200), (0, 60))
+    xt, yt = ticks(0, 6000, 2000), ticks(0, 50, 25)
+    body = [frame.axes(xt, yt, "along the ground, m", "height, m")]
+    placer = Placer(620, 290)
+    placer.avoid_axes(frame, xt, yt, "along the ground, m", "height, m")
+    body.append(
+        f'<rect x="{frame.x(-200):.1f}" y="{frame.y(MUZZLE):.1f}" width="{frame.x(0) - frame.x(-200):.1f}" '
+        f'height="{frame.y(0) - frame.y(MUZZLE):.1f}" style="fill:var(--ink-3, #999);fill-opacity:0.25"/>'
+    )
+    speeds_ = [0.0] + [n * BRACCIO / t_f for n in SAGREDO_SHOTS]
+
+    def place(s, t):
+        v0 = Vector2(decimal(repr(s), METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
+        p = closed_form.position_at(top, v0, pull, decimal(repr(t), SECOND))
+        return p[0].value, p[1].value
+
+    paths = []
+    for s in speeds_:
+        pts = [(x, max(y, 0.0)) for x, y in (place(s, t_f * k / 60) for k in range(61))]
+        paths.append(pts)
+        body.append(line(frame, pts, "range" if s else "truth", 1.8 if s else 2.2))
+        placer.avoid_path([(frame.x(x), frame.y(y)) for x, y in pts], 6)
+    for t in (1.0, 2.0, 3.0):
+        here = [place(s, t) for s in speeds_]
+        body.append(segment(frame.x(here[0][0]), frame.y(here[0][1]), frame.x(here[-1][0]), frame.y(here[-1][1]),
+                            "ink-3", 0.8, "2 3"))  # fmt: skip
+        body.append(dots(frame, here, "ink", 2.6))
+        placer.avoid_points([(frame.x(x), frame.y(y)) for x, y in here])
+        body.append(placer.put(frame.x(here[-1][0]) + 8, frame.y(here[-1][1]) + 4, f"{t:g} s", "start", "ink-2", 10))
+    for n, pts in zip(SAGREDO_SHOTS, paths[1:]):
+        body.append(placer.put(frame.x(pts[-1][0]), frame.y(0) - 10, f"{n} br.", "middle", "range", 10))
+    body.append(placer.put(frame.x(0) + 8, frame.y(0) - 10, "let fall", "start", "truth", 10))
+    ratio = (frame.height / 60) / (frame.width / 6450)
+    body.append(text(70, 280, f"all five reach the ground at {number(t_f, 5)} s; heights drawn {ratio:.0f} times "
+                     "the scale of distances", "start", "ink-2", 10))  # fmt: skip
+    return svg(620, 290, "Sagredo's levelled gun: four level shots and a stone let fall, level at every moment",
+               "".join(body))  # fmt: skip
+
+
+# --- 3.2: a walk in two orders; Galileo's Fig. 114; a scaled vector with its ranges -------------------
+
+
+def walk_both_orders():
+    """3 m east then 4 m north (solid) and 4 m north then 3 m east (dashed): the two routes are the opposite
+    sides of a rectangle and end at one place; the sum (3, 4) m drawn from the start."""
+    from figlib._draw import Placer
+
+    frame = Frame(70, 24, 250, 250, (-0.5, 4.5), (-0.5, 4.5))
+    xt, yt = ticks(0, 4, 1), ticks(0, 4, 1)
+    body = [frame.axes(xt, yt, "east, m", "north, m")]
+    placer = Placer(420, 350)
+    placer.avoid_axes(frame, xt, yt, "east, m", "north, m")
+    o, e, n, s = (0, 0), (3, 0), (0, 4), (3, 4)
+
+    def vec(p, q, ink, width=2.2, dash=None):
+        x0, y0, x1, y1 = frame.x(p[0]), frame.y(p[1]), frame.x(q[0]), frame.y(q[1])
+        placer.avoid_path([(x0, y0), (x1, y1)], 5)
+        if dash:
+            f = 0.08
+            return segment(x0, y0, x1 - (x1 - x0) * f, y1 - (y1 - y0) * f, ink, width, dash) + arrow(
+                x1 - (x1 - x0) * f, y1 - (y1 - y0) * f, (x1 - x0) * f, (y1 - y0) * f, ink, width, 8
+            )
+        return arrow(x0, y0, x1 - x0, y1 - y0, ink, width, 8)
+
+    body += [vec(o, e, "range"), vec(e, s, "range"), vec(o, n, "refuse", 1.8, "5 3"), vec(n, s, "refuse", 1.8, "5 3"),
+             vec(o, s, "truth", 2.8)]  # fmt: skip
+    for p in (o, s):
+        body.append(f'<circle cx="{frame.x(p[0]):.1f}" cy="{frame.y(p[1]):.1f}" r="3.5" style="fill:var(--ink)"/>')
+        placer.avoid_points([(frame.x(p[0]), frame.y(p[1]))])
+    body.append(placer.put(frame.x(1.5), frame.y(0) - 8, "3 m east", "middle", "range", 11))
+    body.append(placer.put(frame.x(3) + 8, frame.y(2) + 4, "4 m north", "start", "range", 11))
+    body.append(placer.put(frame.x(0) + 8, frame.y(2.6) + 4, "4 m north", "start", "refuse", 11))
+    body.append(placer.put(frame.x(1.5), frame.y(4) - 8, "3 m east", "middle", "refuse", 11))
+    body.append(placer.put(frame.x(1.5) + 10, frame.y(2.0) + 4, "sum (3, 4) m", "start", "truth", 11, weight="600"))
+    body.append(key(70, 322, [("range", "east first, then north"), ("refuse", "north first, then east", "dash")]))
+    return svg(420, 350, "A walk of 3 m east and 4 m north in either order, and its sum", "".join(body))
+
+
+def galileo_fig114():
+    """Galileo's Fig. 114 of the Fourth Day (Crew and de Salvio, p. 266), redrawn: a body moves down the
+    vertical ab with a uniform impeto of 3 and along bc with one of 4; in the same time the body moved by
+    both describes the diagonal ac, 5 cubits and not 7."""
+    from figlib._draw import Placer
+
+    frame = Frame(70, 20, 260, 200, (-0.6, 4.6), (-0.6, 3.6))
+    placer = Placer(400, 250)
+    a, b, c = (0, 3), (0, 0), (4, 0)
+    body = []
+
+    def side(p, q, ink, width):
+        placer.avoid_path([(frame.x(p[0]), frame.y(p[1])), (frame.x(q[0]), frame.y(q[1]))], 5)
+        return segment(frame.x(p[0]), frame.y(p[1]), frame.x(q[0]), frame.y(q[1]), ink, width)
+
+    body += [side(a, b, "ink", 1.6), side(b, c, "ink", 1.6), side(a, c, "truth", 2.4)]
+    k = 10  # the right angle's mark, in pixels
+    body.append(
+        f'<path d="M{frame.x(0) + k:.1f},{frame.y(0):.1f} v{-k} h{-k}" '
+        'style="fill:none;stroke:var(--ink-3, #999);stroke-width:1"/>'
+    )
+    for p, words, dx, dy in ((a, "a", -16, 4), (b, "b", -16, 12), (c, "c", 6, 14)):
+        x, y = frame.x(p[0]) + dx, frame.y(p[1]) + dy
+        body.append(text(x, y, words, "start", "ink", 13, italic=True))
+        placer.avoid_box((x - 2, y - 12, x + 10, y + 4))
+    body.append(placer.put(frame.x(0) - 10, frame.y(1.5) + 4, "3 cubits", "end", "ink-2", 11))
+    body.append(placer.put(frame.x(2), frame.y(0) + 18, "4 cubits", "middle", "ink-2", 11))
+    body.append(placer.put(frame.x(2.2), frame.y(1.7), "5 cubits", "start", "truth", 11, weight="600"))
+    return svg(400, 250, "Galileo's Fig. 114: two uniform motions at right angles and the diagonal they compose",
+               "".join(body))  # fmt: skip
+
+
+def scaled_velocity():
+    """A walker's velocity (1.2, 0.5) m/s read to its last digit, a time of 4.0 s read the same way, and
+    their product t v, each component by the corner rule (A0.10 for the readings)."""
+    from mathematics.quantity import quoted
+
+    v = Vector2(quoted("1.2", METRE_PER_SECOND), quoted("0.5", METRE_PER_SECOND))
+    t = quoted("4.0", SECOND)
+    return v, t, v * t
+
+
+def scaled_velocity_figure():
+    """The velocity and the displacement t v as arrows, each with its range drawn as a box at its tip."""
+    from figlib._draw import Placer
+
+    v, t, d = scaled_velocity()
+    frame = Frame(70, 24, 440, 200, (-0.3, 5.5), (-0.3, 2.6))
+    xt, yt = ticks(0, 5, 1), ticks(0, 2, 1)
+    body = [frame.axes(xt, yt, "east", "north")]
+    placer = Placer(560, 300)
+    placer.avoid_axes(frame, xt, yt, "east", "north")
+    for vec, ink in ((v, "range"), (d, "truth")):
+        x, y = vec[0], vec[1]
+        body.append(shade(frame, x.lower, x.upper, y.lower, y.upper, ink, 0.22))
+        x0, y0, x1, y1 = frame.x(0), frame.y(0), frame.x(x.value), frame.y(y.value)
+        body.append(arrow(x0, y0, x1 - x0, y1 - y0, ink, 2.4, 8))
+        placer.avoid_path([(x0, y0), (x1, y1)], 5)
+        placer.avoid_box((frame.x(x.lower), frame.y(y.upper), frame.x(x.upper), frame.y(y.lower)))
+    body.append(placer.put(frame.x(v[0].upper) + 6, frame.y(v[1].upper) - 4, "v = (1.2, 0.5) m/s", "start", "range", 11))
+    body.append(placer.put(frame.x(d[0].upper) - 4, frame.y(d[1].upper) - 8, "t v, t = 4.0 s", "end", "truth", 11))
+    body.append(text(70, 290, f"t v lies in [{number(d[0].lower, 4)}, {number(d[0].upper, 4)}] m east and "
+                     f"[{number(d[1].lower, 4)}, {number(d[1].upper, 4)}] m north", "start", "ink-2", 10))  # fmt: skip
+    return svg(560, 300, "A velocity read to its last digit, scaled by a time read the same way", "".join(body))
