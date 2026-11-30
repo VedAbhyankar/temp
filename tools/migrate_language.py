@@ -1,0 +1,356 @@
+"""The migration's rewrite of the present dialect into language 1 (language_spec.md section 11, M2 and M3).
+
+Each rule of M3 is a function of a program's text. It reads the text with the present lexer, whose tokens carry
+their lines and columns, and rewrites the text at those columns: the text between the tokens, comments and blank
+lines included, stays as written. The rules run in RULE_ORDER, and each reads the text the one before left. A
+form a rule cannot rewrite is listed for a person (kind "by hand") and kept as it stands.
+
+    python tools/migrate_language.py collect   list the programs the migration reads (M1, M2)
+    python tools/migrate_language.py migrate   rewrite them into tests/language/corpus/ and write the record
+
+The programs of M1 are read from logs/presets/ (the present writer's output, written once by the queue), from
+logs/stop1_45f44c07/ (the Stop 1 programs of commit 45f44c07), and from worlds/examples/. A program written by
+hand keeps its text: a preset whose key is a hand program's key is not written from the writer (M1).
+"""
+
+import argparse
+import re
+import sys
+import time
+from pathlib import Path
+from typing import NamedTuple
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from simulation.language.lexer import tokenize  # noqa: E402
+from simulation.language.units import UNITS as PRESENT_UNITS  # noqa: E402
+
+RULE_ORDER = ("M3.1",)
+
+# The names version 1 reserves (L9, L12, S17): a bare name may not be one of them (D3, rule S2).
+VERSION1_KEYWORDS = frozenset("""language scene part tier let param sweep include bend model watch stop ask
+evidence compare find laws on off from to at when with as by in over where within reaches meets max min each
+between and against dataset quoted""".split())
+VERSION1_UNITS = frozenset("""m km cm mm um nm s ms us ns ps minute h day kg g tonne Da N J W eV C A V T K rad
+deg degrees mph c""".split())
+VERSION1_FUNCTIONS = frozenset("polar sqrt sin cos tan exp log norm dot cross angle surface_pull".split())
+RESERVED = VERSION1_KEYWORDS | VERSION1_UNITS | VERSION1_FUNCTIONS
+# The units a present program can write: the present table, version 1's names, and the three names of M3.13.
+UNIT_NAMES = frozenset(PRESENT_UNITS) | VERSION1_UNITS | frozenset({"t", "d", "u", "min"})
+RENAMED_UNITS = {"t": "tonne", "d": "day", "u": "Da", "min": "minute"}  # M3.13 (D15, D33)
+
+
+class Note(NamedTuple):
+    line: int
+    rule: str
+    kind: str  # "applied", "renamed", "by hand", "kept", "no stop"
+    detail: str
+
+
+class Span(NamedTuple):
+    start: int  # the index of the first token of the unit (the 1 of a reciprocal)
+    end: int  # the index after the last token
+    parts: tuple  # (name, exponent, sign) each; sign -1 below a slash
+    reciprocal: bool
+
+
+# ---- the tokens --------------------------------------------------------------------------------------------
+
+def tokens_of(text):
+    """The program's tokens without the line rules' INDENT, DEDENT, NEWLINE and EOF."""
+    return [t for t in tokenize(text) if t.kind not in ("INDENT", "DEDENT", "NEWLINE", "EOF")]
+
+
+def end_col(token):
+    return token.col + len(token.text)
+
+
+def at(tokens, index):
+    return tokens[index] if 0 <= index < len(tokens) else None
+
+
+def is_op(token, text=None):
+    return token is not None and token.kind == "OP" and (text is None or token.text == text)
+
+
+def is_name(token, text=None):
+    return token is not None and token.kind == "NAME" and (text is None or token.text == text)
+
+
+def same_line(a, b):
+    return a is not None and b is not None and a.line == b.line
+
+
+def first_on_line(tokens, index):
+    return index == 0 or tokens[index - 1].line != tokens[index].line
+
+
+def line_tokens(tokens, index):
+    """The indices of the tokens on the line of tokens[index]."""
+    return [j for j in range(len(tokens)) if tokens[j].line == tokens[index].line]
+
+
+def is_call(tokens, index):
+    """A name directly followed by "(" (no space): a function call, D14."""
+    nxt = at(tokens, index + 1)
+    token = tokens[index]
+    return token.kind == "NAME" and is_op(nxt, "(") and token.line == nxt.line and end_col(token) == nxt.col
+
+
+def matching_close(tokens, index):
+    """The index of the ")" closing the "(" at index, or None."""
+    depth = 0
+    for j in range(index, len(tokens)):
+        if is_op(tokens[j], "("):
+            depth += 1
+        elif is_op(tokens[j], ")"):
+            depth -= 1
+            if depth == 0:
+                return j
+    return None
+
+
+def matching_open(tokens, index):
+    depth = 0
+    for j in range(index, -1, -1):
+        if is_op(tokens[j], ")"):
+            depth += 1
+        elif is_op(tokens[j], "("):
+            depth -= 1
+            if depth == 0:
+                return j
+    return None
+
+
+def is_vector_close(tokens, index):
+    """A ")" that closes a vector literal, not a call: the unit may follow it (v (6, 0) m/s)."""
+    if not is_op(tokens[index], ")"):
+        return False
+    opener = matching_open(tokens, index)
+    return opener is not None and not (opener > 0 and is_call(tokens, opener - 1))
+
+
+# ---- the units ---------------------------------------------------------------------------------------------
+
+def product_at(tokens, index):
+    token = at(tokens, index)
+    return is_name(token) and token.text in UNIT_NAMES and same_line(tokens[index - 1], token) if index > 0 else False
+
+
+def recip_at(tokens, index):
+    """The "1" of a reciprocal unit, 1/UNIT (D5): a value one written over a unit."""
+    token = at(tokens, index)
+    return (token is not None and token.kind == "NUMBER" and token.text == "1" and is_op(at(tokens, index + 1), "/")
+            and same_line(token, tokens[index + 1]) and product_at(tokens, index + 2)
+            and same_line(tokens[index + 1], tokens[index + 2]))
+
+
+def parse_product(tokens, index):
+    """The parts of a product of unit names from index, with the slash of M3.2 read as the present reader reads
+    it: a slash sends only the next name below the line. Returns (parts, index after the last token)."""
+    parts, sign = [], 1
+    j = index
+    while True:
+        name = tokens[j].text
+        j += 1
+        exponent = 1
+        if is_op(at(tokens, j), "^") and same_line(tokens[j - 1], tokens[j]):
+            j += 1
+            negative = is_op(at(tokens, j), "-")
+            if negative:
+                j += 1
+            exponent = int(tokens[j].text)
+            j += 1
+            if negative:
+                exponent = -exponent
+        effective = sign if exponent >= 0 else -sign
+        parts.append((name, abs(exponent), effective))
+        sign = 1
+        if is_op(at(tokens, j), "/") and product_at(tokens, j + 1) and same_line(tokens[j], tokens[j + 1]):
+            sign, j = -1, j + 1
+            continue
+        if product_at(tokens, j):
+            continue
+        return tuple(parts), j
+
+
+def unit_spans(tokens):
+    """Every unit of the program: a product after a number or after a vector's ")", or a reciprocal 1/UNIT."""
+    found = {}
+    for index in range(len(tokens)):
+        if recip_at(tokens, index):
+            parts, end = parse_product(tokens, index + 2)
+            found[index] = Span(index, end, parts, True)
+        elif ((tokens[index].kind == "NUMBER" or is_vector_close(tokens, index)) and product_at(tokens, index + 1)):
+            parts, end = parse_product(tokens, index + 1)
+            found[index + 1] = Span(index + 1, end, parts, False)
+    return [found[k] for k in sorted(found)]
+
+
+def covered_by_units(tokens):
+    covered = set()
+    for span in unit_spans(tokens):
+        covered.update(range(span.start, span.end))
+    return covered
+
+
+def _power(name, exponent):
+    return name if exponent == 1 else f"{name}^{exponent}"
+
+
+def canonical_unit(parts):
+    """The unit of language 1 for these parts: the numerators, a slash, one denominator or a parenthesised product."""
+    numerator = " ".join(_power(name, e) for name, e, sign in parts if sign > 0)
+    denominator = [(name, e) for name, e, sign in parts if sign < 0]
+    if not denominator:
+        return numerator
+    below = _power(*denominator[0]) if len(denominator) == 1 else \
+        "(" + " ".join(_power(name, e) for name, e in denominator) + ")"
+    return (numerator or "1") + "/" + below
+
+
+def needs_rewrite(parts):
+    """A form of M3.2: a numerator after a slash (kg/m s), or more than one slash (J/kg/K)."""
+    signs = [sign for _, _, sign in parts]
+    below = sum(1 for sign in signs if sign < 0)
+    numerator_after_slash = any(sign > 0 and any(s < 0 for s in signs[:i]) for i, sign in enumerate(signs))
+    return below >= 2 or numerator_after_slash
+
+
+# ---- the text ----------------------------------------------------------------------------------------------
+
+def replace(text, edits):
+    """Apply edits (line, first column, column after, new text), columns from 1, each replacing one span."""
+    lines = text.split("\n")
+    for line, c0, c1, new in sorted(edits, reverse=True):
+        raw = lines[line - 1]
+        lines[line - 1] = raw[:c0 - 1] + new + raw[c1 - 1:]
+    return "\n".join(lines)
+
+
+def raw_between(text, line, c0, c1):
+    return text.split("\n")[line - 1][c0 - 1:c1 - 1]
+
+
+def note(token, rule, kind, detail):
+    return Note(token.line, rule, kind, detail)
+
+
+# ---- the rules of M3 ---------------------------------------------------------------------------------------
+
+def m3_1(text):
+    """M3.1: a program with no version line gets `language 1` as its first line (D1)."""
+    tokens = tokens_of(text)
+    if tokens and is_name(tokens[0], "language"):
+        return text, []
+    return "language 1\n" + text, [Note(1, "M3.1", "applied", "language 1 as the first line")]
+
+
+RULES = {
+    "M3.1": m3_1,
+}
+
+
+def migrate(text):
+    """The program in language 1, and the notes of every rule that applied, was listed or kept."""
+    notes = []
+    for rule in RULE_ORDER:
+        text, found = RULES[rule](text)
+        notes.extend(found)
+    tokens_of(text)  # the rewrite must still read with the lexer
+    return text, notes
+
+
+def state_of(notes):
+    """The state of a rewritten program in the record of M5, before the new compiler checks it."""
+    kinds = {n.kind for n in notes}
+    if "by hand" in kinds:
+        return "by hand"
+    if "no stop" in kinds:
+        return "no stop"
+    if "kept" in kinds:
+        return "partly"
+    return "rewritten"
+
+
+# ---- the programs of M1 and the record ---------------------------------------------------------------------
+
+TIER_LINE = re.compile(r"^tier\s+(\S+)", re.MULTILINE)
+
+
+def tier_of(text):
+    match = TIER_LINE.search(text)
+    return match.group(1) if match else "?"
+
+
+def collect(root=ROOT):
+    """The programs of M1: (key, origin, tier folder, path). A hand program keeps its text; a preset whose key a
+    hand program holds is not written from the writer."""
+    hand = []
+    for path in sorted((root / "worlds" / "examples").glob("*.scene")):
+        hand.append((path.stem, "examples", f"tier{tier_of(path.read_text(encoding='utf-8'))}", path))
+    stop1 = root / "logs" / "stop1_45f44c07" / "worlds"
+    for path in sorted(stop1.glob("tier*/*.scene")):
+        hand.append((path.stem, "stop1", path.parent.name, path))
+    keys = {item[0] for item in hand}
+    presets = []
+    for path in sorted((root / "logs" / "presets").glob("tier*/*.scene")):
+        if path.stem not in keys:
+            presets.append((path.stem, "presets", path.parent.name, path))
+    failures = []
+    failure_file = root / "logs" / "presets" / "failures.tsv"
+    if failure_file.exists():
+        for row in failure_file.read_text(encoding="utf-8").splitlines()[1:]:
+            key, tier, error = row.split("\t", 2)
+            failures.append((key, "presets", f"tier{tier}", error))
+    return hand, presets, failures
+
+
+def write_corpus(root, record_dir):
+    """M3 over every program of M1: the corpus under tests/language/corpus/, and the record of M5's states."""
+    hand, presets, failures = collect(root)
+    corpus = root / "tests" / "language" / "corpus"
+    rows = []
+    for key, origin, folder, path in hand + presets:
+        text = path.read_text(encoding="utf-8")
+        rewritten, notes = migrate(text)
+        target = corpus / folder / f"{key}.scene"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(rewritten, encoding="utf-8")
+        rows.append((key, origin, folder, state_of(notes), notes))
+    for key, origin, folder, error in failures:
+        rows.append((key, origin, folder, "not written", [Note(0, "M2", "not written", error)]))
+    record_dir.mkdir(parents=True, exist_ok=True)
+    with open(record_dir / "migration.tsv", "w", encoding="utf-8") as handle:
+        handle.write("key\torigin\ttier\tstate\trules\n")
+        for key, origin, folder, state, notes in rows:
+            applied = "; ".join(f"{n.rule}@{n.line} {n.kind}: {n.detail}" for n in notes)
+            handle.write(f"{key}\t{origin}\t{folder}\t{state}\t{applied}\n")
+    counts = {}
+    for _, _, folder, state, _ in rows:
+        counts[state] = counts.get(state, 0) + 1
+    with open(record_dir / "summary.md", "w", encoding="utf-8") as handle:
+        handle.write("# The migration's record, by state\n\n")
+        handle.write("| state | programs |\n| --- | --- |\n")
+        for state in sorted(counts):
+            handle.write(f"| {state} | {counts[state]} |\n")
+    return rows
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("command", choices=("collect", "migrate"))
+    args = parser.parse_args(argv)
+    if args.command == "collect":
+        hand, presets, failures = collect()
+        print(f"hand {len(hand)}, presets {len(presets)}, not written {len(failures)}")
+        return 0
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    rows = write_corpus(ROOT, ROOT / "logs" / f"language_migration_{stamp}")
+    print(f"migrated {len(rows)} records into tests/language/corpus/")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
