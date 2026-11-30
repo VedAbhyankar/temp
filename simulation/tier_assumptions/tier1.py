@@ -89,16 +89,20 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A1.25",
-        "A prescribed path is read at the scene's clock",
-        "A body on a prescribed path is placed by the engine's closed form at the scene's time; "
-        "no integrator steps it, so it carries no declared error, and the readings split its "
-        "acceleration along T and N and about its pole, in a scene of two or three axes.",
+        "A path is read at the scene's clock",
+        "A body on a prescribed path is placed by the engine's closed form at the scene's time; no integrator steps it, so it carries no declared step error. Long text: docs/notes/tier_notes/tier1.md, A1.25.",
         ["simulation.prescribed.PrescribedMixin.add_path", "simulation.prescribed.rows"],
         [
             "tests/test_simulation_paths.py::test_a_path_is_read_at_the_scenes_clock_and_split",
             "tests/test_simulation_paths.py::test_a_path_needs_a_plane_or_a_solid_scene_of_its"
             "_own_axes",
         ],
+        kind="idealisation",
+        limit="Margin: none against a step. The closed form holds to its proven range, and a path bent by a force would need an integrator with its own error (A0.16).",
+        bend=NoBend("a prescribed path is the scene's input, with no law to bend"),
+        lift="held",
+        shown_by=("none yet", ),
+        book="none yet",
     ),
 )
 

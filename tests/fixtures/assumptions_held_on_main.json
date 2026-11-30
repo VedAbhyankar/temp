@@ -261,7 +261,7 @@
 "A1.23",
 1,
 "engine",
-"The polar split is taken in a plane, away from the pole"
+"Polar split: in a plane, off the pole"
 ],
 [
 "A1.24",
@@ -291,13 +291,13 @@
 "A1.28",
 1,
 "engine",
-"A direction needs a vector surely away from zero"
+"A direction needs a vector away from zero"
 ],
 [
 "A1.29",
 1,
 "engine",
-"A matrix is a rectangle of quantities of one dimension"
+"A matrix: a rectangle of one dimension"
 ],
 [
 "A1.30",
@@ -1989,7 +1989,7 @@
 "A1.25",
 1,
 "simulation",
-"A prescribed path is read at the scene's clock"
+"A path is read at the scene's clock"
 ],
 [
 "A2.11",

@@ -260,19 +260,20 @@ ASSUMPTIONS = (
     Assumption(
         "A1.21",
         "The tangent needs a moving body",
-        "The unit tangent T = v/|v| exists where the speed's range lies wholly above zero; at a "
-        "stop, such as the cusp of a cycloid, T, N and the radius of curvature are refused.",
+        "The unit tangent T = v/|v| exists where the speed's range lies wholly above zero; at a stop, such as a cycloid's cusp, T, N and the radius of curvature are refused. Long text: docs/notes/tier_notes/tier1.md, A1.21.",
         [f"{_PATH}.intrinsic"],
         [f"{_CURVE}test_a_point_on_a_rolling_wheel_stops_at_the_ground_and_t_is_refused_there"],
+        kind="scope",
+        limit="Margin: the speed's range over zero. Where that range holds zero the direction is undefined and the call is refused, with no value given.",
+        bend=NoBend("a direction at a stop is undefined, so no bend supplies a value"),
+        lift="held",
+        shown_by=("CYCLOID_CUSP", "CYCLOID_EVOLUTE", "VERTICAL_THROW_APEX", "WHEEL_SPUN_UP", ),
+        book="docs/book/src/03-space.md",
     ),
     Assumption(
         "A1.22",
         "The normal needs a turning path",
-        "The unit normal N, the radius of curvature v²/a_n and the centre of curvature exist "
-        "where the normal part a_n lies wholly above zero; where its range holds zero, at an "
-        "inflection or on a straight stretch, N has no direction and ρ is unbounded above "
-        "(infinite where the curvature is exactly zero), so the curvature is reported and N "
-        "and ρ are not.",
+        "The unit normal N and the radius of curvature exist where the normal part of the acceleration lies wholly above zero; on a straight stretch only the curvature is reported. Long text: docs/notes/tier_notes/tier1.md, A1.22.",
         [f"{_PATH}.intrinsic"],
         [
             f"{_CURVE}test_an_s_bend_changes_the_sign_of_its_curvature_and_n_is_refused_where"
@@ -280,13 +281,17 @@ ASSUMPTIONS = (
             f"{_CURVE}test_the_two_parts_add_back_to_the_acceleration_and_t_and_n_are_a_right"
             "_angled_pair",
         ],
+        kind="scope",
+        limit="Margin: the normal part of the acceleration over zero. At an inflection or on a straight stretch the radius is unbounded and N has no direction, so the call is refused.",
+        bend=NoBend("a direction where the path does not turn is undefined, so no bend supplies one"),
+        lift="held",
+        shown_by=("S_BEND", ),
+        book="docs/book/src/03-space.md",
     ),
     Assumption(
         "A1.23",
-        "The polar split is taken in a plane, away from the pole",
-        "The radial and transverse parts a_r = r̈ - r θ̇² and a_θ = r θ̈ + 2 ṙ θ̇ are taken "
-        "about a pole in a plane of two axes, where the distance from the pole lies wholly "
-        "above zero.",
+        "Polar split: in a plane, off the pole",
+        "The radial and transverse parts of the acceleration are taken about a pole in a plane of two axes, where the distance from the pole lies wholly above zero. Long text: docs/notes/tier_notes/tier1.md, A1.23.",
         [f"{_PATH}.polar_split", f"{_PATH}._meet"],
         [
             f"{_CURVE}test_the_direct_polar_forms_are_no_wider_on_the_circle_of_g1",
@@ -294,15 +299,17 @@ ASSUMPTIONS = (
             f"{_CURVE}test_the_polar_split_of_a_circle_is_minus_r_theta_dot_squared_and_r"
             "_theta_double_dot",
         ],
+        kind="scope",
+        limit="Margin: the distance from the pole over zero. At the pole the split is undefined, and in three axes it is refused, so the call fails rather than giving a value.",
+        bend=NoBend("the polar split is a choice of coordinates, refused where undefined, with no value to bend"),
+        lift="held",
+        shown_by=("none yet", ),
+        book="none yet",
     ),
     Assumption(
         "A1.24",
         "Finite differences declare their truncation",
-        "A velocity from three samples h apart, (r(t+h) - r(t-h))/2h, is widened on each axis "
-        "by M3 h²/6, and an acceleration, (r(t+h) - 2r(t) + r(t-h))/h², by M4 h²/12, where M3 "
-        "and M4 bound the third and fourth derivatives over the samples (Taylor's theorem "
-        "with Lagrange's remainder); the samples' ranges and every rounding are counted by "
-        "the quantities.",
+        "A velocity from samples h apart is widened on each axis by M3 h^2/6, an acceleration by M4 h^2/12, where M3 and M4 bound the third and fourth derivatives (Taylor's theorem with Lagrange's remainder). Long text: docs/notes/tier_notes/tier1.md, A1.24.",
         [f"{_PATH}.sampled_velocity", f"{_PATH}.sampled_acceleration"],
         [
             f"{_CURVE}test_central_differences_hold_the_exact_velocity_and_acceleration"
@@ -310,6 +317,12 @@ ASSUMPTIONS = (
             f"{_CURVE}test_the_truncation_is_needed_and_the_range_is_narrowest_at_a_middle"
             "_spacing",
         ],
+        kind="numerical",
+        limit="Margin: the step h over the scale of the motion. The truncation is M3 h^2/6 for a velocity and M4 h^2/12 for an acceleration, a fraction (h/T)^2 with T the period (Taylor 1715; Lagrange's form of the remainder).",
+        bend=NoBend("the sampling step is the caller's choice, and its truncation is declared, not bent"),
+        lift="held",
+        shown_by=("none yet", ),
+        book="none yet",
     ),
     Assumption(
         "A1.14",
@@ -343,15 +356,7 @@ ASSUMPTIONS = (
     Assumption(
         "A1.26",
         "A vector's length is Euclid's norm",
-        "Every length the scene reads of a vector, a speed, a force's size, the kinetic energy "
-        "½ m |v|², is Euclid's, √(v · v): the norm that comes from the dot product, and the one "
-        "a rotation leaves unchanged. Distances between places are A1.3's metric, a rule of "
-        "its own. A bend may change the norm to manhattan or chebyshev (the max norm), at any "
-        "moment (A0.43); the dot product and the cross product, and with them every force, "
-        "every motion and the bound on a planet's turning left out, stay Euclid's, so the "
-        "work F · v dt no longer adds up to the kinetic energy and energy is withdrawn where a "
-        "velocity turns. Rigid and static bodies, charges, Einstein's mechanics and the "
-        "systems read their speeds by Euclid's norm alone, and refuse a bent one.",
+        "Every length the scene reads of a vector is Euclid's norm, √(v · v), unchanged by rotation; a bend may change it to manhattan or chebyshev, leaving the dot and cross products Euclid's. Long text: docs/notes/tier_notes/tier1.md, A1.26.",
         [
             f"{_SCENE}.set_norm",
             f"{_SCENE}._norm_refuses",
@@ -368,21 +373,17 @@ ASSUMPTIONS = (
             "tests/test_simulation_norm.py::test_a_bent_norm_is_refused_where_a_part_reads"
             "_euclids_alone",
         ],
+        kind="law",
+        limit="Margin: the direction of the velocity. At 45 degrees the manhattan speed of (1, 1) is 2 against Euclid's 1.414, a 41 percent difference, so the work F · v dt no longer adds to the kinetic energy.",
+        bend="A1.26",
+        lift="held",
+        shown_by=("MANHATTAN_SPEEDS", "NORMS_AROUND_THE_CIRCLE", "TAXICAB_CIRCLE", "TWO_NORMS_AT_ONCE", ),
+        book="none yet",
     ),
     Assumption(
         "A1.27",
         "Coordinate frames are right-handed",
-        "The frames the scene reads are right-handed: x × y = z, and the cross product a × b "
-        "is the vector at right angles to both, turning a toward b by the right hand, whose "
-        "sign is fixed by the engine's Vector.cross (A1.6). The triple product e1 · (e2 × e3) "
-        "of a right-handed frame is +1, and a reflection turns it to -1. A bend may make the "
-        "frames left-handed, every cross product the scene reads through Scene.cross then "
-        "changing sign, at the start only (A0.43). The readings of a direction, the wheel's ω = "
-        "r × v / r², a helix's triad and the orbit's angular momentum h, change sign with it; "
-        "a product of two cross products, the eccentricity vector e, and every measured length "
-        "and angle do not. The engine's own products (the Lorentz force, a torque, a contact) "
-        "stay right-handed, so a scene holding charges, magnetic sources, fields that move or "
-        "rigid bodies refuses the bend, and a bent scene refuses each of them when it is added.",
+        "The frames the scene reads are right-handed, x × y = z; a bend may make them left-handed, reversing every cross product the scene reads, at the start only (A0.43). Long text: docs/notes/tier_notes/tier1.md, A1.27.",
         [
             "mathematics.handedness.product",
             "mathematics.handedness.handedness",
@@ -414,18 +415,16 @@ ASSUMPTIONS = (
             "tests/test_simulation_handedness.py::test_the_systems_angular_momentum_flips_in_a_left"
             "_handed_plane",
         ],
+        kind="convention",
+        bend="A1.27",
+        lift="held",
+        shown_by=("FLAT_CROSS_PRODUCT", "HANDEDNESS_SWEEP", "LEFT_HANDED_WORLD", "RIGHT_HAND_WHEEL", ),
+        book="docs/book/src/03-space.md",
     ),
     Assumption(
         "A1.28",
-        "A direction needs a vector surely away from zero",
-        "The unit vector of a vector is the vector divided by its length, and it points nowhere "
-        "when the vector is zero. A direction is taken only of a vector whose every range "
-        "keeps it away from the zero vector: where the range of a vector holds zero in each of "
-        "its components, so that its length may be zero, the direction is refused as "
-        "indeterminate. Where it is allowed, each component of the Euclidean unit vector is "
-        "the range of v_i / sqrt(v_i squared plus s) over the box of the vector's ranges, "
-        "found at its corners by the signs of the partial derivatives, and lies within "
-        "minus one and one.",
+        "A direction needs a vector away from zero",
+        "The unit vector is the vector divided by its length, and a direction is taken only where every range keeps the vector away from zero; elsewhere it is refused as indeterminate. Long text: docs/notes/tier_notes/tier1.md, A1.28.",
         [
             "mathematics.metric._euclidean_direction",
             "mathematics.metric.Metric.direction",
@@ -433,16 +432,17 @@ ASSUMPTIONS = (
         [
             f"{_MATH}test_the_euclidean_direction_is_its_exact_hull_and_a_vector_near_zero_has_none",
         ],
+        kind="numerical",
+        limit="Margin: the length's range over zero. Where it holds zero the direction is refused; inside the margin each component's range is exact over the box's corners (Moore 1966, interval analysis).",
+        bend=NoBend("the direction at zero is undefined, so no bend supplies a value for it"),
+        lift="held",
+        shown_by=("none yet", ),
+        book="none yet",
     ),
     Assumption(
         "A1.29",
-        "A matrix is a rectangle of quantities of one dimension",
-        "A matrix's rows have one length, its entries are quantities of one dimension, and it "
-        "acts on a vector of its number of columns: M v is the columns scaled by the components "
-        "and summed. Two matrices add or subtract only of one shape and one dimension, and a "
-        "matrix is scaled by a number or a quantity. A matrix never changes once made. The "
-        "transpose exchanges rows and columns, and the product of an r-by-n and an n-by-c "
-        "matrix needs the inner dimensions to agree.",
+        "A matrix: a rectangle of one dimension",
+        "A matrix's rows have one length and its entries are quantities of one dimension; it acts on a vector of its number of columns, and two add only of one shape and one dimension. Long text: docs/notes/tier_notes/tier1.md, A1.29.",
         [
             f"{_MATRIX}.__init__",
             f"{_MATRIX}.apply",
@@ -458,6 +458,11 @@ ASSUMPTIONS = (
             f"{_MATRIX_TESTS}test_the_transpose_exchanges_rows_and_columns_and_the_adjoint_law_holds_on_exact_entries",
             f"{_MATRIX_TESTS}test_the_product_of_two_matrices_is_exact_and_multiplies_the_determinants_and_the_action",
         ],
+        kind="invariant",
+        bend=NoBend("the shape and dimension rules are held in every mode, as the vector's are (A1.4)"),
+        lift="held",
+        shown_by=("none yet", ),
+        book="none yet",
     ),
     Assumption(
         "A1.30",

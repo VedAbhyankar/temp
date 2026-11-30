@@ -1175,3 +1175,39 @@ One body's motion seen from another is the engine's Galilean subtraction of thei
 ### A1.20 A path is prescribed in closed form
 
 A prescribed path gives its place r(t), its velocity v = dr/dt and its acceleration a = dv/dt as closed forms, each derivative worked by hand, so each value carries a proven range; nothing causes the motion, and the path's vectors are of length, velocity and acceleration and share one number of axes.
+
+### A1.21 The tangent needs a moving body
+
+The unit tangent T = v/|v| exists where the speed's range lies wholly above zero; at a stop, such as the cusp of a cycloid, T, N and the radius of curvature are refused.
+
+### A1.22 The normal needs a turning path
+
+The unit normal N, the radius of curvature v²/a_n and the centre of curvature exist where the normal part a_n lies wholly above zero; where its range holds zero, at an inflection or on a straight stretch, N has no direction and ρ is unbounded above (infinite where the curvature is exactly zero), so the curvature is reported and N and ρ are not.
+
+### A1.23 The polar split is taken in a plane, away from the pole
+
+The radial and transverse parts a_r = r̈ - r θ̇² and a_θ = r θ̈ + 2 ṙ θ̇ are taken about a pole in a plane of two axes, where the distance from the pole lies wholly above zero.
+
+### A1.24 Finite differences declare their truncation
+
+A velocity from three samples h apart, (r(t+h) - r(t-h))/2h, is widened on each axis by M3 h²/6, and an acceleration, (r(t+h) - 2r(t) + r(t-h))/h², by M4 h²/12, where M3 and M4 bound the third and fourth derivatives over the samples (Taylor's theorem with Lagrange's remainder); the samples' ranges and every rounding are counted by the quantities.
+
+### A1.25 A prescribed path is read at the scene's clock
+
+A body on a prescribed path is placed by the engine's closed form at the scene's time; no integrator steps it, so it carries no declared error, and the readings split its acceleration along T and N and about its pole, in a scene of two or three axes.
+
+### A1.26 A vector's length is Euclid's norm
+
+Every length the scene reads of a vector, a speed, a force's size, the kinetic energy ½ m |v|², is Euclid's, √(v · v): the norm that comes from the dot product, and the one a rotation leaves unchanged. Distances between places are A1.3's metric, a rule of its own. A bend may change the norm to manhattan or chebyshev (the max norm), at any moment (A0.43); the dot product and the cross product, and with them every force, every motion and the bound on a planet's turning left out, stay Euclid's, so the work F · v dt no longer adds up to the kinetic energy and energy is withdrawn where a velocity turns. Rigid and static bodies, charges, Einstein's mechanics and the systems read their speeds by Euclid's norm alone, and refuse a bent one.
+
+### A1.27 Coordinate frames are right-handed
+
+The frames the scene reads are right-handed: x × y = z, and the cross product a × b is the vector at right angles to both, turning a toward b by the right hand, whose sign is fixed by the engine's Vector.cross (A1.6). The triple product e1 · (e2 × e3) of a right-handed frame is +1, and a reflection turns it to -1. A bend may make the frames left-handed, every cross product the scene reads through Scene.cross then changing sign, at the start only (A0.43). The readings of a direction, the wheel's ω = r × v / r², a helix's triad and the orbit's angular momentum h, change sign with it; a product of two cross products, the eccentricity vector e, and every measured length and angle do not. The engine's own products (the Lorentz force, a torque, a contact) stay right-handed, so a scene holding charges, magnetic sources, fields that move or rigid bodies refuses the bend, and a bent scene refuses each of them when it is added.
+
+### A1.28 A direction needs a vector surely away from zero
+
+The unit vector of a vector is the vector divided by its length, and it points nowhere when the vector is zero. A direction is taken only of a vector whose every range keeps it away from the zero vector: where the range of a vector holds zero in each of its components, so that its length may be zero, the direction is refused as indeterminate. Where it is allowed, each component of the Euclidean unit vector is the range of v_i / sqrt(v_i squared plus s) over the box of the vector's ranges, found at its corners by the signs of the partial derivatives, and lies within minus one and one.
+
+### A1.29 A matrix is a rectangle of quantities of one dimension
+
+A matrix's rows have one length, its entries are quantities of one dimension, and it acts on a vector of its number of columns: M v is the columns scaled by the components and summed. Two matrices add or subtract only of one shape and one dimension, and a matrix is scaled by a number or a quantity. A matrix never changes once made. The transpose exchanges rows and columns, and the product of an r-by-n and an n-by-c matrix needs the inner dimensions to agree.
