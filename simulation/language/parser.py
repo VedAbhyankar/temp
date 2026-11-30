@@ -514,7 +514,11 @@ class _Parser:
     def number(self):
         tok = self.take()
         uncertainty = None
-        unit = self.unit()  # quantity = NUMBER unit [ uncertainty ], language.md section 4: 0.17 kg +- 0.5 g
+        if tok.text == "1" and self.is_op("/") and self._unit_next(1):  # 1/s: the value one in a reciprocal unit
+            self.take()
+            unit = self._reciprocal()
+        else:
+            unit = self.unit()  # quantity = NUMBER unit [ uncertainty ], language.md section 4: 0.17 kg +- 0.5 g
         if self.is_op("+-"):
             self.take()
             radius = self.expect("NUMBER", rule="an uncertainty")
@@ -557,8 +561,21 @@ class _Parser:
         return Reading(head.line, head.col, parts)
 
     def unit(self):
-        """A unit after a number or a vector: unitpart { [ "/" ] unitpart }, each part a unit name
-        with an optional integer power. Returns (name, exponent, sign) parts, or None."""
+        """A unit after a number or a vector: unitpart { [ "/" ] unitpart } (a product, or a quotient by "/"), each
+        part a unit name with an optional integer power, or the reciprocal "1/" product (section 4 of language.md).
+        Returns (name, exponent, sign) parts, or None."""
+        if self._reciprocal_next():
+            self.take()  # the 1
+            self.take()  # the /
+            return self._reciprocal()
+        return self._product(quotient=True)
+
+    def _reciprocal(self):
+        """The unit after "1/": one product of unit names, inverted as a whole, so 1/s is s^-1 and 1/m s is
+        (m s)^-1. A quotient after it is refused: 1/m/s is ambiguous, so the product is written 1/m s."""
+        return tuple((name, exponent, -sign) for name, exponent, sign in self._product(quotient=False))
+
+    def _product(self, quotient):
         if not self._unit_next():
             return None
         parts, sign = [], 1
@@ -575,11 +592,19 @@ class _Parser:
             parts.append((name, exponent, sign))
             sign = 1
             if self.is_op("/") and self._unit_next(1):
+                if not quotient:
+                    raise self.error(self.peek(), "a reciprocal takes one product of units: 1/m/s is ambiguous.",
+                                     "Write 1/m s for the reciprocal of m s, or 1/m and 1/s on their own.")
                 self.take()
                 sign = -1
             elif not self._unit_next():
                 break
         return tuple(parts)
+
+    def _reciprocal_next(self):
+        """Whether the next tokens are "1", "/" and a unit name: the reciprocal of a unit."""
+        return self.peek().kind == "NUMBER" and self.peek().text == "1" and self.is_op("/", 1) and self._unit_next(2)
+
 
     def _unit_next(self, ahead=0):
         tok = self.peek(ahead)

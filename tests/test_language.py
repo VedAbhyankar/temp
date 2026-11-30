@@ -4,7 +4,8 @@ reads (the round trip), and a refused program is refused at its line."""
 import pytest
 
 from simulation import presets
-from simulation.language.compile import compile_program
+from mathematics.quantity import METRE, SECOND
+from simulation.language.compile import compile_program, value_of
 from simulation.language.program import program_of
 from simulation.language.syntax import LanguageError
 
@@ -84,3 +85,19 @@ def test_the_tier_0_and_1_constructs_are_written_whole_and_read_what_the_preset_
             ours = _components(getattr(preset_scene.path_state(name), field))
             theirs = _components(getattr(compiled.path_state(name), field))
             assert all(_overlap(a, b) for a, b in zip(ours, theirs)), (name, field)
+
+
+def test_a_reciprocal_unit_reads_as_the_inverse_of_its_product():
+    rate = value_of("0.5 1/s")  # 1/s: the reciprocal of one unit, checked as any unit is (section 4, language.md)
+    assert rate.dimension == SECOND**-1 and rate.value == pytest.approx(0.5)
+    assert value_of("1/m s").dimension == (METRE * SECOND)**-1  # the reciprocal of a product, inverted as a whole
+    assert value_of("2 1/s^2").dimension == SECOND**-2
+    with pytest.raises(LanguageError) as refused:
+        value_of("1/m/s")  # a quotient after a reciprocal is ambiguous, and is refused at its place
+    assert "reciprocal" in refused.value.message
+
+
+def test_the_axes_program_writes_its_coupling_rate_as_one_over_a_second():
+    text = program_of("A_WORLD_WHERE_THE_AXES_TALK")
+    assert "bend A1.5 0.1 1/s" in text
+    assert "rad/s" not in text  # a rate of the Scene, not an angle: the rad is not written for it

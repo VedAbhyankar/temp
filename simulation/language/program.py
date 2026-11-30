@@ -167,6 +167,8 @@ class _Writer:
 
     # --- paths: a body moved along a curve of the engine's (A1.20, A1.25) ---------------------
 
+    ANGULAR = {"rate": "rad/s", "rate_change": "rad/s^2", "wavenumber": "rad/m"}  # the parts that are angles' rates
+
     PATH_LINES = {  # kind -> the Path's parts, by the line that writes each, in the compiler's order
         "circle": (("centre", "centre"), ("radius", "radius"), ("phase", "phase"), ("rate", "rate"),
                    ("rate_change", "rate_change")),
@@ -190,6 +192,8 @@ class _Writer:
                 continue
             if part == "kicks":
                 text = str(value)
+            elif isinstance(value, Quantity) and part in self.ANGULAR:  # an angle's rate: written in radians
+                text = _radians(value, self.ANGULAR[part])
             elif isinstance(value, Quantity):
                 text = _quantity(value, None)
             else:

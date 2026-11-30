@@ -53,12 +53,27 @@ def dimension_and_scale(parts):
 
 
 def text_of(dimension):
-    """A dimension as a unit the language reads back: "m/s^2", "N" for a newton, or "1" when none."""
+    """A dimension as a unit the language reads back: "m/s^2", "N" for a newton, "1/s" for a rate, "1/m s" for
+    the reciprocal of a product, or "1" when none. A rate is written "1/s", not "rad/s": the rad is the angle's,
+    and a writer that names an angle writes rad itself (the rad of an angular speed is the program's to say).
+    A product below the line with more than one part is written with negative powers, kg m^-1 s^-2, since a
+    quotient by a product is not read as one (section 4 of language.md)."""
     if dimension == NEWTON:
         return "N"
     if dimension == COULOMB:
         return "C"
-    text = str(dimension)
-    if text.startswith("1/"):  # a rate or a wavenumber: radians per second, radians per metre, as a person writes it
-        text = "rad" + text[1:]
-    return text
+    powers = (("kg", dimension.mass), ("m", dimension.length), ("s", dimension.time), ("A", dimension.current),
+              ("K", dimension.temperature))
+    up = [_power(symbol, exponent) for symbol, exponent in powers if exponent > 0]
+    down = [(symbol, -exponent) for symbol, exponent in powers if exponent < 0]
+    if not down:
+        return " ".join(up) or "1"
+    if not up:
+        return "1/" + " ".join(_power(symbol, exponent) for symbol, exponent in down)
+    if len(down) == 1:
+        return f"{' '.join(up)}/{_power(*down[0])}"
+    return " ".join(up + [f"{symbol}^-{exponent}" for symbol, exponent in down])
+
+
+def _power(symbol, exponent):
+    return symbol if exponent == 1 else f"{symbol}^{exponent}"

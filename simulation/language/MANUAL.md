@@ -66,6 +66,9 @@ Each entry gives the form, the units, the defaults and the refusals. A quantity 
 (`0.5 kg`, `9.8 m/s^2`, `1 ms`), an optional range (`0.17 kg +- 0.5 g`) or `(quoted)`, which is half a unit in
 the last written place. A vector is `(a, b) unit`, or `(a unit, b unit)` where the parts differ in range.
 Units: m, km, cm, mm, s, ms, us, min, h, kg, g, N, C, A, rad, deg (also `degrees`), with `/` and `^`.
+A reciprocal, `1/` before one product of units, is a unit of its own: `0.1 1/s` is a rate of a tenth per second,
+`1/m s` is the inverse of a metre-second, and `1/m/s` is refused (it reads two ways; write `1/m s`). The
+dimension is checked as for any unit, so `0.1 1/s` cannot stand where a length is wanted.
 
 ### scene, tier, axes
 
@@ -174,7 +177,8 @@ A body moved along a curve the engine gives in closed form (`add_path`, A1.20, A
 `constant_acceleration` (`x`, `v`, `a`), `cycloid` (`start`, `radius`, `rate`), `sine` (`start`, `speed`, `amplitude`,
 `wavenumber` in rad/m), `helix` (`radius`, `rate`, `climb` in m/s) and `polygon` (`centre`, `radius`, `period`, `kicks`,
 Newton's polygon). `pole` is the place the polar split is taken about; it may be left out. A line with a missing quantity,
-or a kind not listed, is refused at its line. A unit of one over a unit is written with `rad`: `3 rad/s`, `0.03 rad/m`.
+or a kind not listed, is refused at its line. An angle's rate is written with `rad`: `3 rad/s`, `0.03 rad/m`; a rate
+of the Scene that is not an angle's is written with the reciprocal, `1/s` (section 3, Units).
 
 ### accelerate
 
@@ -199,7 +203,7 @@ clock (`set_clock_register`, A0.44, A0.46); the Patriot's lag is read from it.
 
 ```
 body Ball
-  rate 1 rad/s
+  rate 1/s
   x 0.001 m
 ```
 

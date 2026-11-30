@@ -476,7 +476,7 @@ quantity    = NUMBER unit [ uncertainty ] [ "from" "dataset" NAME "." NAME ] ;
 uncertainty = "+-" NUMBER [ unit ] | "(" "quoted" ")" ;
 vector      = "(" expr "," expr [ "," expr ] ")" [ unit ] ;
 call        = NAME "(" [ expr { "," expr } ] ")" ;      (* polar, sqrt, cos, sin, exp, degrees *)
-unit        = unitpart { [ "/" ] unitpart } ;
+unit        = unitpart { [ "/" ] unitpart } | "1" "/" unitpart { unitpart } ;   (* 1/s, 1/m s; no quotient after 1/ *)
 unitpart    = UNITNAME [ "^" [ "-" ] INTEGER ] ;
 namelist    = name { "," name } ;
 ```

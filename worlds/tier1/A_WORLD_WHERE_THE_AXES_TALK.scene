@@ -1,7 +1,7 @@
 scene "A world where the axes talk"
 axes 2
 tier 1
-bend A1.5 0.1 rad/s
+bend A1.5 0.1 1/s
 
 body Ball
   x (0.0, 0.0) m
