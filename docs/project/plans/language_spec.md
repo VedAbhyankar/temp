@@ -3307,7 +3307,13 @@ amended where the ruling changes it.
   corrected with B16).
 - B11: S13's examples name the length `d` (`s`, the second, is a unit, so `let s` is E303 by S2). A quoted text
   where the grammar takes a string (`description`, `scene`'s title, `say`, a dataset's label, `follow`'s caption) is a
-  string node, never a name; only a name's place makes a quoted text a name (S2). A comment on the lines before a
+  string node; a quoted text is a name only in a name's place (S2). A comment on the lines before a
   block's first property attaches to that property (L3). E215 names the signature's word wherever the statement's
   production has one; the statements without one give the table's help. The programs under `worlds/` that lack the
   `language 1` line are the migration's (M2).
+- The function `angle(u, w)` is `mathematics.trigonometric.angle`, at Tier 11d: `mathematics/vector.py` is Tier 1
+  and may not import the arccos of Tier 11d (rule 3), so the function stands in the earliest module that admits both,
+  and the function table's row names that module and that tier.
+- K3: the six forms of a path stand on its `kind` property, a row owned by `path`; on the path row they would collide.
+  A template may name a builder and its arguments (`build`, `build_args`) beside a Scene call (W1). The defaults of
+  `pole`, `phase` and `rate_change` are S36's, added with their assumptions by B20. A polygon takes phase zero only.
