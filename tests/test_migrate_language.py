@@ -68,3 +68,8 @@ def test_m3_10_writes_find_where_for_so_that():
 def test_m3_11_lists_an_ask_of_two_readings_at_one_moment():
     text, notes = m.RULES["M3.11"]("ask A.x + B.x at 1 s\n")
     assert text == "ask A.x + B.x at 1 s\n" and [n.kind for n in notes] == ["by hand"]
+
+
+def test_m3_12_lists_a_compare_with_a_dataset():
+    text, notes = m.RULES["M3.12"]("compare A.x with dataset moon\n")
+    assert text == "compare A.x with dataset moon\n" and [n.kind for n in notes] == ["by hand"]

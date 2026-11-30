@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 from simulation.language.lexer import tokenize  # noqa: E402
 from simulation.language.units import UNITS as PRESENT_UNITS  # noqa: E402
 
-RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.5", "M3.6", "M3.7", "M3.8", "M3.9", "M3.10", "M3.11", "M3.1")
+RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.5", "M3.6", "M3.7", "M3.8", "M3.9", "M3.10", "M3.11", "M3.12", "M3.1")
 
 # The names version 1 reserves (L9, L12, S17): a bare name may not be one of them (D3, rule S2).
 VERSION1_KEYWORDS = frozenset("""language scene part tier let param sweep include bend model watch stop ask
@@ -451,6 +451,20 @@ def m3_11(text):
     return text, notes
 
 
+def m3_12(text):
+    """M3.12: compare X with dataset NAME is listed for a rewrite by hand, its theory named by the author."""
+    tokens = tokens_of(text)
+    notes = []
+    for index, token in enumerate(tokens):
+        if not (is_name(token, "compare") and first_on_line(tokens, index)):
+            continue
+        for j in line_tokens(tokens, index):
+            if is_name(tokens[j], "with") and is_name(at(tokens, j + 1), "dataset"):
+                notes.append(note(token, "M3.12", "by hand", "compare with dataset"))
+                break
+    return text, notes
+
+
 RULES = {
     "M3.1": m3_1,
     "M3.2": m3_2,
@@ -463,6 +477,7 @@ RULES = {
     "M3.9": m3_9,
     "M3.10": m3_10,
     "M3.11": m3_11,
+    "M3.12": m3_12,
 }
 
 
