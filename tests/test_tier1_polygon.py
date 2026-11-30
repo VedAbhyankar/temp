@@ -5,8 +5,8 @@ first-order model error R(ωΔt)²/8, and the triangles from the centre to the s
 
 import pytest
 
-from mathematics.quantity import METRE, decimal
-from physics.kinematics.polygon import polygon_gap, polygon_model_error, polygon_vertices
+from mathematics.quantity import METRE, SECOND, decimal
+from physics.kinematics.polygon import polygon_gap, polygon_model_error, polygon_path, polygon_vertices
 from mathematics.vector import Vector2
 
 RADIUS = decimal("384400000", METRE)  # the Moon's circle of P1, as the record prints it
@@ -30,3 +30,18 @@ def test_the_triangles_from_the_centre_to_the_sides_all_have_one_area():
             for k in range(n)
         ]
         assert all(abs(area - areas[0]) <= 1e-9 * areas[0] for area in areas), n
+
+
+def test_the_polygon_closes_at_the_period_and_its_turn_repeats_on_the_same_sides():
+    period = decimal("8", SECOND)
+    path = polygon_path(ORIGIN, decimal("10", METRE), period, 4)
+    vertices = polygon_vertices(ORIGIN, decimal("10", METRE), 4)
+    closed = path.state(period).r  # the fourth side ends on the first vertex: the polygon is closed
+    assert (closed - vertices[0]).components[0].value == pytest.approx(0.0, abs=1e-9)
+    assert (closed - vertices[0]).components[1].value == pytest.approx(0.0, abs=1e-9)
+    one_turn = path.state(decimal("1", SECOND)).r  # the first side, a second in
+    again = path.state(period + decimal("1", SECOND)).r  # the first side again, a turn later
+    assert (again - one_turn).components[0].value == pytest.approx(0.0, abs=1e-9)
+    assert (again - one_turn).components[1].value == pytest.approx(0.0, abs=1e-9)
+    past = path.state(decimal("7.5", SECOND)).r  # the last side, half a second before the period's end
+    assert all(abs(c.value) <= 10.0 + 1e-9 for c in past.components)  # on the polygon, inside the circle
