@@ -96,8 +96,16 @@ def main():
 
     presets = ALL.values() if isinstance(ALL, dict) else ALL
     tiers = {p.key: str(p.tier) for p in presets if fnmatch.fnmatch(p.key, args.only)}
-    out = ROOT / "logs" / f"language_coverage_{time.strftime('%Y%m%d_%H%M%S')}"
-    out.mkdir(parents=True)
+    # mkdir takes the name: two runs in the same second get _2, _3, ... instead of sharing one directory
+    base = ROOT / "logs" / f"language_coverage_{time.strftime('%Y%m%d_%H%M%S')}"
+    out, count = base, 1
+    while True:
+        try:
+            out.mkdir(parents=True)
+            break
+        except FileExistsError:
+            count += 1
+            out = base.with_name(f"{base.name}_{count}")
     with ThreadPoolExecutor(args.workers) as pool:
         results = dict(pool.map(lambda key: one(key, args.limit), sorted(tiers)))
 
