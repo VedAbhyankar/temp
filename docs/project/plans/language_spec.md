@@ -742,7 +742,10 @@ kind; `<time>`, `<length>`, `<mass>` and the like are quantities of that dimensi
 scene's axes in X's dimension, or a scalar on a line; `<count>` is a count (D7); `<switch>` is `on` or `off`; `<word:
 a | b>` is one of the words listed; `[ ]` is optional and `{ }` repeats. A construct with a block lists its properties
 after "with": each property is itself a signature. A slot without a stated type takes the type of the Scene parameter
-it fills, as the Scene validates it; the table's file records each.
+it fills, as the Scene validates it; the table's file records each. In the table's file (I6) a hole names its slot
+(`<start>`) and the slot's type stands in `slots` (`slots.start = { type = "quantity s" }`); the signatures in this
+section and in the manual write each hole by its slot's type (`<time>`), as the manual is generated from the rows
+(T10). The matcher binds a hole to the slot it names.
 
 The tier column is the earliest tier among the presets that make the call, read from `simulation/presets/tier*.py` on
 2026-11-30 (155 distinct building calls), and the tier of `FEATURE_TIERS` in `compile.py` where the two differ; the

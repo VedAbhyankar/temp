@@ -299,9 +299,9 @@ help = "ask READING at each EVENT"
 [[code]]
 code = "E409"
 phase = "types"
-rule = "S11, S26, S40"
-message = "the two sides differ in dimension: U and U'"
-help = "one dimension for both"
+rule = "S11, S13, S26, S40"
+message = "the two sides differ in type: U and U'"
+help = "one type for both; / 1 rad where an angle is read as a number"
 
 [[code]]
 code = "E410"
