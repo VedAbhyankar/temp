@@ -19,6 +19,7 @@ The present compiler stays in simulation/language/ until the switch (M8). Each m
 - parser.py (B11): the statements of sections 2.2 to 2.4 and 2.7 and the generic construct, with E200 to E204, E210 and E216 at their spans (parse_program, parse);
 - names.py (B16): the names of S2 to S8, one namespace and the per-body ones of S4, the lets ordered by their uses, with E301 to E310 (resolve);
   (B18b) its body and event members read from tables/readings.toml.
+- check.py (B18a): the types of the slots of S14, S15, S17 and S18 and the block's properties against the owner's slots, with E401, E412, E413 and E418 at their spans (check); the call counts are reported undecided.
 - statements.py (B18b): the statements typed, S20 to S29 (check), with E401 at a watch's target and a stop's time, E407, E408, E409, E413 to E417 at their spans; the readings of S6 typed from tables/readings.toml (load_readings).
 - printer.py (B22): the canonical printer of K1 to K9, a checked tree written as the program's text in K5's order.
 """
