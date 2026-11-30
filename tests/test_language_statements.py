@@ -230,8 +230,6 @@ def test_a_statement_over_an_undeclared_name_is_undecided_and_reports_nothing():
 
 STATEMENT_CODES = ("E307", "E308", "E407", "E408", "E414", "E415", "E416", "E417")
 XFAIL = {
-    "E308_no_such_axis": "the example lacks its `axes 2` line (B16 ruling: one axis unless `axes` says otherwise); "
-                         "the sweep adds it",
     "E414_switch_off": "the switches relativity, gravitation, electrostatics and third_law are rows of the construct "
                        "table of Tiers 11a and 13b, still to be built, so the help names no switch",
     "E416_tolerance_unit": "the golden lacks the `param elevation` and `ask range` lines of the example of S27, so "
