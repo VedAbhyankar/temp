@@ -28,6 +28,8 @@ The 2D/3D switch: the two trains are bodies on a line. Set to a plane or to spac
 
 Give the eastbound train an acceleration of 1 m/s². The prediction is that they meet sooner, at 8.73 s and 212.7 m, the positive root of 0.5t² + 30t = 300. The run's event window, 8.73 ± 0.011 s, holds 8.73 s, and the scene stops at 8.74 s with the eastbound train at 212.95 ± 0.044 m.
 
+Start the two trains together: give the westbound train x = 0 m as well. They stand at one place at t = 0, so the meeting at t = 0 is no meeting (passing at t = 0 is no meeting: they start together), and they part at 30 m/s. No moment after t = 0 reaches the stop, so the run takes no step: run() returns False at t = 0 s, at once, and the stop is never reached. The run is not waited for to its step limit (A0.33).
+
 ### Build it yourself
 
 ```python
