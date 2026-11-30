@@ -3270,3 +3270,10 @@ amended where the ruling changes it.
 - B15a: the tree's uncertainty node holds `exactly` as a field of its own. The ends form may follow a unit of any scale:
   each end is scaled by the unit's exact rational and rounded outward, the lower end down and the upper up. `(exactly)`
   follows a coherent unit only (scale 1, as the printer writes it, K4); after another it is E424.
+- K1: the registry a build sprint checks its rows against is the two halves of the register, `physics/assumptions`
+  and `simulation/tier_assumptions` (A0.26, A0.46, A5.7, A5.27 and A5.30 stand in the second). A row's `assumption`
+  is the one id that introduces the construct; a default's assumption stands on its slot (S36), so `clock` carries
+  A0.46 and its slot A0.44. A word slot whose words differ in tier lists them in `slots.<name>.words`, a table from
+  each word to its `tier` and `assumption` (S30); K2 adds it to the `integrator` row (`symplectic euler` and
+  `velocity verlet` at 5, A5.7), and B19 reads it. A condition on a slot's value (`axes` made only where N is not 1)
+  and a word lowered to none (`planet none`) are W templates, decided by B23.
