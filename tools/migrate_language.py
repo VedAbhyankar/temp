@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 from simulation.language.lexer import tokenize  # noqa: E402
 from simulation.language.units import UNITS as PRESENT_UNITS  # noqa: E402
 
-RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.5", "M3.6", "M3.7", "M3.8", "M3.9", "M3.10", "M3.11", "M3.12", "M3.13", "M3.1")
+RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.5", "M3.6", "M3.7", "M3.8", "M3.9", "M3.10", "M3.11", "M3.12", "M3.13", "M3.14", "M3.1")
 
 # The names version 1 reserves (L9, L12, S17): a bare name may not be one of them (D3, rule S2).
 VERSION1_KEYWORDS = frozenset("""language scene part tier let param sweep include bend model watch stop ask
@@ -478,6 +478,14 @@ def m3_13(text):
     return replace(text, edits), notes
 
 
+def m3_14(text):
+    """M3.14: a program with no stop gets none; it is listed (D31)."""
+    tokens = tokens_of(text)
+    if any(is_name(t, "stop") and first_on_line(tokens, i) for i, t in enumerate(tokens)):
+        return text, []
+    return text, [Note(0, "M3.14", "no stop", "no stop statement: listed, no stop written (D31)")]
+
+
 RULES = {
     "M3.1": m3_1,
     "M3.2": m3_2,
@@ -492,6 +500,7 @@ RULES = {
     "M3.11": m3_11,
     "M3.12": m3_12,
     "M3.13": m3_13,
+    "M3.14": m3_14,
 }
 
 

@@ -78,3 +78,8 @@ def test_m3_12_lists_a_compare_with_a_dataset():
 def test_m3_13_writes_the_tonne_the_day_the_dalton_and_the_minute():
     assert rewrite("M3.13", "let p = 2 t\nlet q = 5 min\nlet r = 1 d\nlet s = 2 u\n") == \
         "let p = 2 tonne\nlet q = 5 minute\nlet r = 1 day\nlet s = 2 Da\n"
+
+
+def test_m3_14_lists_a_program_with_no_stop_and_writes_none():
+    text, notes = m.RULES["M3.14"]("scene \"x\"\n")
+    assert text == "scene \"x\"\n" and [n.kind for n in notes] == ["no stop"]
