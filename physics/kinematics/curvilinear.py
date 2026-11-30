@@ -213,7 +213,7 @@ def intrinsic(state, norm=None):
 
     norm: the metric whose length is the speed (A1.26, the scene's norm); Euclid's when None. The speed alone is
     read by it: T is v over that speed, and dv/dt = a · T and the normal's cross product stay Euclid's, so with a
-    bent norm the split is a convention, not the derivative of the speed (its tangential part is not dspeed/dt there).
+    bent norm the split is a convention: its tangential part is no longer dspeed/dt.
     """
     r, v, a = state.r, state.v, state.a
     speed = v.magnitude() if norm is None else norm.length(v)  # A1.26: the scene's norm reads the speed

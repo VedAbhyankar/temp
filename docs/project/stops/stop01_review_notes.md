@@ -7,7 +7,7 @@ the preset or module, what was found, and what the review decides.
 | --- | --- | --- | --- |
 | HEAD_ON | The try "start together" hangs: the run never ends when the trains start at one place | find the cause (a meeting at t = 0) and fix it in the watch, then restore the try | `0145a4c7`: the run ends at once when the trains never meet; the try is restored |
 | AIR_PREVIEW | lands at 34.107 m; the spec's calculation with step 1e-4 s gave 34.088 m | check that the run's range holds 34.088 m, or explain the difference |  |
-| HUYGENS_THEOREMS_ON_CIRCLES | the stop reads 6.012 m/s for the spec's 6 m/s at 0.3335 s (the step overshoots the event) | locate the event inside the step, as the watches do | `65a17414`: no reading changes; the stop is the noticing step, and the explainer says so |
+| HUYGENS_THEOREMS_ON_CIRCLES | the stop reads 6.012 m/s for the spec's 6 m/s at 0.3335 s (the step overshoots the event) | locate the event inside the step, as the watches do | `65a17414`: no reading changes; the stop is the noticing step, and the explainer states it |
 | TAXICAB_CIRCLE | the path readout ignores the norm (A1.26): the taxicab speed 10 m/s is worked by hand | the readout reads the scene's norm | `67149637`: the Stone's speed reads 10 m/s (was 7.07107 m/s) |
 | MIRROR_HELIX | accepts the switch to two axes although its helices climb along z (A1.14 should refuse); its first turn (t = pi s) is past its 3 s stop | the check of `Scene.set_axes`; the stop moved past pi s if the readings change by decision | `2035e8f6`: `set_axes(2)` refuses a path with a z |
 | RIGHT_HAND_WHEEL | at 3 s the wheel has made 0.955 of a turn (2 rad/s for 3 s); the spec's list said 1.5 | the spec is wrong; the explainer is right |  |
