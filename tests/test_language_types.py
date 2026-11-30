@@ -200,15 +200,14 @@ def test_adding_metres_and_seconds_is_e409_with_both_units_named():
     error = types.add(quantity("m"), quantity("s"), span=ERR_SPAN)
     assert isinstance(error, errors.Error)
     assert error.code == "E409"
-    assert error.message == "the two sides differ in dimension: m and s"
+    assert error.message == "the two sides differ in type: m and s"
     assert error.help == "one type for both; / 1 rad where an angle is read as a number"
     assert error.primary == ERR_SPAN
     assert error.phase == "types"
 
 
-def test_a_sum_that_differs_in_angle_alone_is_left_undecided():
-    with pytest.raises(Undecided):
-        types.add(quantity("rad"), QuantityType(Dimension(), 0), span=ERR_SPAN)
+def test_a_sum_that_differs_in_angle_alone_is_e409():
+    assert types.add(quantity("rad"), QuantityType(Dimension(), 0), span=ERR_SPAN).code == "E409"
 
 
 def test_a_product_adds_dimensions_and_angles():
@@ -347,9 +346,8 @@ def test_every_refused_record_names_a_code_of_the_table():
 
 
 def test_the_undecided_cases_name_their_lines():
-    with pytest.raises(Undecided):
-        types.add(quantity("m"), VectorType(2, dim(length=1), 0), span=ERR_SPAN)
-    with pytest.raises(Undecided):
-        types.add(VectorType(2, dim(length=1), 0), VectorType(2, dim(length=1, time=-1), 0), span=ERR_SPAN)
+    assert types.add(quantity("m"), VectorType(2, dim(length=1), 0), span=ERR_SPAN).code == "E409"
+    speed = VectorType(2, dim(length=1, time=-1), 0)
+    assert types.add(VectorType(2, dim(length=1), 0), speed, span=ERR_SPAN).code == "E409"
     with pytest.raises(Undecided):
         types.vector([quantity("m"), 3], span=ERR_SPAN)

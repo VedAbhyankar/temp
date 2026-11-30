@@ -3290,3 +3290,8 @@ amended where the ruling changes it.
   prints it. A block's node holds the comments at its end (`end_comments`), added by B11 with the parser and printed
   by B22b. `angle` is a function (`mathematics.vector.angle`), so `param angle` is E304; the examples name the param
   `elevation`. A body is phase 3 (I3).
+- K2: W1's condition gains `unless_any` (a list of slots, the call made only where none of them is given), so
+  `add_object` is made for a body with none of `mass`, `gm` and `rate`; B23 builds it. The matcher checks a block's
+  properties against its owner's slots (B18a). A row's tier is the earliest tier of its calls in the presets (D28):
+  `metric` stands in Tier 1 with `euclidean`, its other words at 5. A slot whose default rests on no assumption
+  (`x` and `v` start at the zero vector by the program's own words) records none.

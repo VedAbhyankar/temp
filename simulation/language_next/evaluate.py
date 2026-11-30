@@ -23,20 +23,31 @@ subnormal, both exact (L14, A0.2). Errors come back as errors.Error records, as 
 specification does not decide raises types.Undecided, and the enclosure of a measured unit (Da) waits for the records
 of B15c.
 
-Standard library and mathematics/ only, as in every module of simulation/.
+The expressions (build sprint B15b, S10 to S19): `expression` gives a syntax.Expr its type and its value in one walk, the
+value by mathematics.quantity, mathematics.vector and mathematics.angles, a call by the `by` column of the function
+table (S17), and the refusals E405 (a call's argument) and E406 (the engine's arithmetic refuses an operation). A
+call's `by` that the engine does not define (`angle`) is Undecided.
+
+Standard library, mathematics/ and the planets of simulation.uniform_field only.
 """
 
 from __future__ import annotations
 
+import functools
 import importlib
 import math
 import re
 import sys
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
-from mathematics.quantity import Dimension, Quantity, decimal
-from simulation.language_next import errors, syntax, types, units
+from mathematics.quantity import Dimension, DimensionError, Quantity, decimal
+from mathematics.vector import Vector
+from simulation.language_next import errors, syntax, tables, types, units
+from simulation.uniform_field import PLANETS
+
+PLANET_WORDS = frozenset(PLANETS)  # Word(the planets of uniform_field.PLANETS), S17's surface_pull
 
 MAX_EXACT = Fraction(sys.float_info.max)  # L14: the largest binary64 number, exact
 LEAST_EXACT = Fraction(2) ** -1074  # L14: the least subnormal, exact
@@ -338,3 +349,429 @@ def read_printed(text: str) -> tuple[float, float, float]:
     value_text = exact.group(1) if exact is not None else text
     value = _nearest(Fraction(value_text))
     return value, value, value
+
+
+# ---- The expressions (build sprint B15b, S10 to S19, E405, E406) ----------------------------------------------------
+#
+# One walk gives an expression its type and its value together (S19): a node is typed by types.py (S10 to S13, S17),
+# and its value is computed by the engine's own functions, mathematics.quantity, mathematics.vector and
+# mathematics.angles. A vector is scaled by a scalar (`vector * scalar`); it is not built from component operations.
+# A call goes through the `by` column of the function table (S17), on the arguments' exact values (Q8). An operation
+# the arithmetic refuses is E406 at the whole operation, with the engine's message. A failed operand has type ERROR,
+# and an operation on it reports nothing more (S10), so one fault is reported once.
+
+
+@dataclass(frozen=True)
+class WordType:
+    """Word(S): one of the words of the set S (S10). Version 1 has the planets of uniform_field.PLANETS (S17)."""
+
+    words: frozenset
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """An expression's type (a QuantityType, a VectorType, a WordType or types.ERROR), its value (a Quantity, a
+    Vector or a planet's text; None where an error is reported), its span and the errors it reports."""
+
+    type: object
+    value: object
+    span: syntax.Span
+    errors: tuple = ()
+
+
+@dataclass(frozen=True)
+class _Context:
+    file: str
+    sources: Mapping[str, Sequence[str]]
+    env: Mapping[str, Outcome]
+    units: dict
+    functions: dict
+
+
+@functools.lru_cache(maxsize=1)
+def _loaded():
+    return tables.load(1)
+
+
+def expression(expr, *, file: str, sources: Mapping[str, Sequence[str]], env: Mapping[str, Outcome] | None = None):
+    """The Outcome of a syntax.Expr (S19), in one walk. `sources` maps each file to its lines, so that a refusal can
+    quote what is written. `env` gives the values of the names in scope (lets and params), each an Outcome; a name
+    not in it, a reading, a record or a quoted name is Undecided: name resolution is not built in this sprint."""
+    loaded = _loaded()
+    ctx = _Context(file, sources, dict(env or {}), loaded.units, loaded.functions)
+    return _expr(expr, ctx)
+
+
+def _errspan(ctx: _Context, span: syntax.Span) -> errors.Span:
+    if span.start_line != span.end_line:
+        raise ValueError("an expression's span is on one line in version 1")
+    return errors.Span(ctx.file, span.start_line, span.start_col, span.end_col)
+
+
+def _join(first: syntax.Span, last: syntax.Span) -> syntax.Span:
+    return syntax.Span(first.start_line, first.start_col, last.end_line, last.end_col)
+
+
+def _as_written(ctx: _Context, span: syntax.Span) -> str:
+    """The text the span stands for, as written in the source (E1: the operands as written)."""
+    line = ctx.sources[ctx.file][span.start_line - 1]
+    return line[span.start_col - 1 : span.end_col]
+
+
+def _fail(ctx: _Context, code: str, span: syntax.Span, message: str, help_text: str | None = None) -> errors.Error:
+    return errors.Error(
+        code=code,
+        primary=_errspan(ctx, span),
+        message=message,
+        help=help_text if help_text is not None else errors.CODES[code]["help"],
+    )
+
+
+def _refused(span: syntax.Span, *errs) -> Outcome:
+    """An Outcome of type ERROR carrying the errors it reports (S10)."""
+    return Outcome(types.ERROR, None, span, tuple(errs))
+
+
+def _errors_of(*outcomes: Outcome) -> tuple:
+    return tuple(error for outcome in outcomes for error in outcome.errors)
+
+
+def _guard(ctx: _Context, span: syntax.Span, compute):
+    """compute(), where the engine's arithmetic refuses a range (A0.11, A0.2, a root below zero) it is E406 (S19).
+    Returns (value, None) or (None, the Error)."""
+    try:
+        return compute(), None
+    except (ArithmeticError, ValueError) as refusal:
+        return None, _fail(ctx, "E406", span, f"the engine's arithmetic refuses this expression: {refusal}")
+
+
+def _expr(node: syntax.Expr, ctx: _Context) -> Outcome:
+    result = _term(node.first, ctx)
+    for op, term in node.rest:
+        result = _combine(result, _term(term, ctx), op, ctx)
+    return result
+
+
+def _term(node: syntax.Term, ctx: _Context) -> Outcome:
+    result = _unary(node.first, ctx)
+    for op, factor in node.rest:
+        result = _combine(result, _unary(factor, ctx), op, ctx)
+    return result
+
+
+def _unary(node: syntax.Unary, ctx: _Context) -> Outcome:
+    if node.minus is None:
+        return _power(node.operand, ctx)
+    inner = _unary(node.operand, ctx)
+    span = _join(node.minus.span, inner.span)
+    if inner.type is types.ERROR:
+        return _refused(span, *inner.errors)
+    return Outcome(types.negate(inner.type), -inner.value, span)
+
+
+def _power(node: syntax.Power, ctx: _Context) -> Outcome:
+    base = _postfix(node.base, ctx)
+    if node.exponent is None:
+        return base
+    span = _join(base.span, node.exponent.value.span)
+    if base.type is types.ERROR:
+        return _refused(span, *base.errors)
+    sign = "-" if node.exponent.minus is not None else ""
+    exponent = int(sign + node.exponent.value.text)
+    result_type = types.power(base.type, exponent, span=_errspan(ctx, span))
+    if isinstance(result_type, errors.Error):
+        return _refused(span, result_type)
+    value, refusal = _guard(ctx, span, lambda: base.value**exponent)
+    if refusal is not None:
+        return _refused(span, refusal)
+    return Outcome(result_type, value, span)
+
+
+def _postfix(node: syntax.Postfix, ctx: _Context) -> Outcome:
+    if node.reading.steps or node.sample is not None:
+        raise types.Undecided("a reading or a sample needs a run (S19 evaluates the model; the run is separate): not in B15b")
+    return _primary(node.primary, ctx)
+
+
+def _primary(node: syntax.Primary, ctx: _Context) -> Outcome:
+    span = node.span
+    if node.number is not None:
+        if node.uncertainty is not None and node.uncertainty.exactly is not None:  # V (exactly), K3
+            literal_value = exactly(node.number, node.unit, file=ctx.file, table=ctx.units)
+        else:
+            literal_value = literal(node.number, node.unit, node.uncertainty, file=ctx.file, table=ctx.units)
+        if isinstance(literal_value, errors.Error):
+            return _refused(span, literal_value)
+        return Outcome(literal_value.type, literal_value.quantity, span)
+    if node.name is not None and node.arguments is not None:
+        return _call(node, ctx)
+    if node.name is not None:
+        text = node.name.text
+        if text in ctx.env:
+            bound = ctx.env[text]
+            return Outcome(bound.type, bound.value, span, bound.errors)
+        if text in PLANET_WORDS:
+            return Outcome(WordType(PLANET_WORDS), text, span)
+        raise types.Undecided(f"the name {text!r} has no value in this sprint: name resolution is not built (B16)")
+    if node.string is not None:
+        raise types.Undecided("a quoted name (Text) has no operation in S11 or S13: not in B15b")
+    if node.record is not None:
+        raise types.Undecided("a dataset record in an expression: its operations are not in S11 or S13 (B15c)")
+    return _parenthesis(node, ctx)
+
+
+def _parenthesis(node: syntax.Primary, ctx: _Context) -> Outcome:
+    span = node.span
+    if len(node.items) == 1:
+        if node.unit is not None:
+            raise types.Undecided("a unit after a grouping gives no reading in G12: not in B15b")
+        inner = _expr(node.items[0], ctx)
+        return Outcome(inner.type, inner.value, span, inner.errors)
+    outs = [_expr(item, ctx) for item in node.items]
+    if any(out.type is types.ERROR for out in outs):
+        return _refused(span, *_errors_of(*outs))
+    if node.unit is not None:
+        unit_type, unit_scale = types.unit_type(node.unit, ctx.units)
+        component_types = [types.multiply(out.type, unit_type, span=_errspan(ctx, span)) for out in outs]
+    else:
+        unit_scale = None
+        component_types = [out.type for out in outs]
+    vector_type = types.vector(component_types, span=_errspan(ctx, span))
+    if isinstance(vector_type, errors.Error):
+        return _refused(span, vector_type)
+    values = [out.value for out in outs]
+    if unit_scale is not None:  # the unit multiplies every component (S13, G12): its scale, and its dimension
+        values = [_apply_scale(value, unit_scale, ctx) * unit_type.dimension for value in values]
+    return Outcome(vector_type, Vector(*values), span)
+
+
+def _apply_scale(value, scale: units.Scale, ctx: _Context):
+    """A computed value multiplied by a written unit's scale (L13): its exact rational part, then its named factors."""
+    if scale.exact != 1:
+        value = value * scale.exact.numerator
+        if scale.exact.denominator != 1:
+            value = value / scale.exact.denominator
+    for name, power in scale.named:
+        value = value * (_factor(name, ctx.units) ** power)
+    return value
+
+
+def _combine(left: Outcome, right: Outcome, op: syntax.Token, ctx: _Context) -> Outcome:
+    """left OP right for + - * / (S11, S13): the type by types.py, the value by the engine (S19)."""
+    whole = _join(left.span, right.span)
+    if left.type is types.ERROR or right.type is types.ERROR:
+        return _refused(whole, *_errors_of(left, right))
+    operator = _errspan(ctx, op.span)
+    if op.text in ("+", "-"):
+        result_type = types.add(left.type, right.type, span=operator)
+        if isinstance(result_type, errors.Error):
+            return _refused(whole, result_type)
+        value = left.value + right.value if op.text == "+" else left.value - right.value
+        return Outcome(result_type, value, whole)
+    if op.text == "*":
+        result_type = types.multiply(left.type, right.type, span=operator)
+        if isinstance(result_type, errors.Error):
+            return _refused(whole, result_type)
+        value, refusal = _guard(ctx, whole, lambda: _product(left.value, right.value))
+        if refusal is not None:
+            return _refused(whole, refusal)
+        return Outcome(result_type, value, whole)
+    result_type = types.divide(left.type, right.type, span=operator)
+    if isinstance(result_type, errors.Error):
+        return _refused(whole, result_type)
+    value, refusal = _guard(ctx, whole, lambda: _quotient(left.value, right.value))
+    if refusal is not None:
+        return _refused(whole, refusal)
+    return Outcome(result_type, value, whole)
+
+
+def _product(a, b):
+    """A product, its vector (if any) on the left: `vector * scalar` (S19); no component operations."""
+    if isinstance(a, Vector):
+        return a * b
+    if isinstance(b, Vector):
+        return b * a
+    return a * b
+
+
+def _quotient(a, b):
+    """a / b: a quantity over a quantity, or a vector times the reciprocal of the quantity (scalar times vector)."""
+    if isinstance(a, Vector):
+        return a * (Quantity(1.0) / b)
+    return a / b
+
+
+# ---- Calls (S17): the function table's arguments, their types, and the `by` of each row ----------------------------
+
+_WANT = {
+    ("polar", 0): "a quantity",
+    ("polar", 1): "an angle",
+    ("sqrt", 0): "a quantity whose exponents are all even",
+    ("sin", 0): "an angle",
+    ("cos", 0): "an angle",
+    ("tan", 0): "an angle",
+    ("exp", 0): "a number with no unit",
+    ("log", 0): "a number with no unit",
+    ("norm", 0): "a vector",
+    ("dot", 0): "a vector",
+    ("dot", 1): "a vector",
+    ("cross", 0): "a vector of 3 components",
+    ("cross", 1): "a vector of 3 components",
+    ("angle", 0): "a vector",
+    ("angle", 1): "a vector",
+    ("surface_pull", 0): "a planet",
+}
+
+
+def _is_angle(t) -> bool:
+    return isinstance(t, types.QuantityType) and t.dimension == Dimension() and t.angle == 1
+
+
+def _even(t) -> bool:
+    if not isinstance(t, types.QuantityType) or t.angle % 2:
+        return False
+    try:
+        t.dimension.root()
+    except DimensionError:
+        return False
+    return True
+
+
+def _accepts(name: str, index: int, t) -> bool:
+    """Whether the argument's type is the one S17 gives the function's argument."""
+    quantity = isinstance(t, types.QuantityType)
+    if name == "polar":
+        return quantity if index == 0 else _is_angle(t)
+    if name == "sqrt":
+        return _even(t)
+    if name in ("sin", "cos", "tan"):
+        return _is_angle(t)
+    if name in ("exp", "log"):
+        return quantity and t.dimension == Dimension() and t.angle == 0
+    if name == "cross":
+        return isinstance(t, types.VectorType) and t.n == 3
+    if name == "surface_pull":
+        return isinstance(t, WordType) and t.words == PLANET_WORDS
+    return isinstance(t, types.VectorType)  # norm, dot, angle
+
+
+_BASE_WORDS = (
+    ("a length", Dimension(length=1)),
+    ("a time", Dimension(time=1)),
+    ("a mass", Dimension(mass=1)),
+    ("a temperature", Dimension(temperature=1)),
+    ("a current", Dimension(current=1)),
+)
+
+
+def _words(t) -> str:
+    """A type in words, as the messages name it (E1): an angle, a number with no unit, a length, or a quantity in its
+    unit; a vector as its components' type."""
+    if isinstance(t, WordType):
+        return "a planet"
+    if isinstance(t, types.VectorType):
+        return f"a vector of {t.n} components in {t.component().text()}"
+    if t.angle == 0 and t.dimension == Dimension():
+        return "a number with no unit"
+    if t.angle == 1 and t.dimension == Dimension():
+        return "an angle"
+    for symbol, base in _BASE_WORDS:
+        if t.angle == 0 and t.dimension == base:
+            return symbol
+    return f"a quantity in {t.text()}"
+
+
+def _resolve(path: str):
+    """The object a dotted path names (the `by` of a row): the longest importable module, then its attributes."""
+    parts = path.split(".")
+    for cut in range(len(parts) - 1, 0, -1):
+        try:
+            module = importlib.import_module(".".join(parts[:cut]))
+        except ModuleNotFoundError:
+            continue
+        obj = module
+        for attribute in parts[cut:]:
+            obj = getattr(obj, attribute)
+        return obj
+    raise LookupError(f"no engine function at {path!r}")
+
+
+def _bind(name: str, args: syntax.Arguments, row) -> list:
+    """The argument nodes in the signature's order: positional ones in turn, named ones (G13) by their names.
+    A wrong count or an unknown name is Undecided: the specification gives no code for it."""
+    names = [argument.name for argument in row.args]
+    slots: list = [None] * len(names)
+    for argument in args.items:
+        if argument.name is not None:
+            if argument.name.text not in names:
+                raise types.Undecided(f"{name} takes no argument named {argument.name.text!r}: no code is given for it")
+            index = names.index(argument.name.text)
+            node = argument.assigned
+        else:
+            index = next((i for i, slot in enumerate(slots) if slot is None), len(slots))
+            node = argument.expression
+        if index >= len(slots) or slots[index] is not None:
+            raise types.Undecided(f"{name} takes {len(names)} arguments: no code is given for another count")
+        slots[index] = node
+    if any(slot is None for slot in slots):
+        raise types.Undecided(f"{name} takes {len(names)} arguments: no code is given for this count")
+    return slots
+
+
+def _call(node: syntax.Primary, ctx: _Context) -> Outcome:
+    name = node.name.text
+    if name not in ctx.functions:
+        raise types.Undecided(f"no function {name!r} in the function table: names are not checked in this sprint")
+    row = ctx.functions[name]
+    slots = _bind(name, node.arguments, row)
+    outs = [_expr(slot, ctx) for slot in slots]
+    if any(out.type is types.ERROR for out in outs):
+        return _refused(node.span, *_errors_of(*outs))
+    errs = []
+    for index, out in enumerate(outs):
+        if not _accepts(name, index, out.type):
+            written = _as_written(ctx, slots[index].span)
+            errs.append(_fail(
+                ctx, "E405", slots[index].span,
+                f"{name} takes {_WANT[(name, index)]}, and {written} is {_words(out.type)}",
+                f"give {name} {_WANT[(name, index)]}",
+            ))
+    if errs:
+        return _refused(node.span, *errs)
+    if name in ("dot", "angle") and outs[0].type.n != outs[1].type.n:
+        return _refused(node.span, _fail(
+            ctx, "E410", slots[1].span,
+            f"the vectors have {outs[0].type.n} and {outs[1].type.n} components",
+        ))
+    result_type = _call_type(name, [out.type for out in outs])
+    try:
+        function = _resolve(row.by)
+    except AttributeError:
+        raise types.Undecided(
+            f"{name}'s row names {row.by}, which the engine does not define: no function to call (S17)"
+        ) from None
+    value, refusal = _guard(ctx, node.span, lambda: function(*[out.value for out in outs]))
+    if refusal is not None:
+        return _refused(node.span, refusal)
+    return Outcome(result_type, value, node.span)
+
+
+def _call_type(name: str, arg_types: list):
+    """The result type of S17's row for the arguments' types."""
+    if name == "polar":
+        return types.VectorType(2, arg_types[0].dimension, arg_types[0].angle)
+    if name == "sqrt":
+        return types.QuantityType(arg_types[0].dimension.root(), arg_types[0].angle // 2)
+    if name in ("sin", "cos", "tan", "exp", "log"):
+        return types.QuantityType(Dimension(), 0)
+    if name == "norm":
+        return types.QuantityType(arg_types[0].dimension, arg_types[0].angle)
+    if name == "dot":
+        u, w = arg_types
+        return types.QuantityType(u.dimension * w.dimension, u.angle + w.angle)
+    if name == "cross":
+        u, w = arg_types
+        return types.VectorType(3, u.dimension * w.dimension, u.angle + w.angle)
+    if name == "angle":
+        return types.QuantityType(Dimension(), 1)
+    return types.QuantityType(Dimension(length=1, time=-2), 0)  # surface_pull: m s^-2 (S17)

@@ -19,6 +19,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Optional, Union
 
+from mathematics.quantity import Dimension
+
 
 @dataclass(frozen=True)
 class Span:
@@ -524,12 +526,28 @@ class Moment:
 
 
 @dataclass(frozen=True)
+class ValueNoCause:
+    """A value with no cause (K3, K4): a number node with no source text (section 12.5, B22). It holds its three
+    binary64 numbers (`lower`, `value`, `upper`), its dimension and its angle exponent (S10: Q(D, k)). The parser
+    never makes one; the printer writes its text by K3 and its unit by K4. `span` is None: it has no source text."""
+
+    lower: float
+    value: float
+    upper: float
+    dimension: Dimension
+    angle: int
+    comments: tuple[str, ...] = ()
+    span: Optional[Span] = field(default=None, compare=False)
+
+
+@dataclass(frozen=True)
 class Primary:
     """primary = NUMBER [ unit ] [ uncertainty ] | NAME [ arguments ] | STRING | "(" expr { "," expr } ")" [ unit ]
     | record ;
 
     Exactly one form's fields are set: `number` with `unit` and `uncertainty`; `name` with `arguments`; `string`;
-    `items` (one expression is a grouping, two or more a vector) with `unit`; or `record`."""
+    `items` (one expression is a grouping, two or more a vector) with `unit`; or `record`. A value with no cause
+    (ValueNoCause) is not a form of the grammar: it is set in `value` alone, and the parser never makes one."""
 
     number: Optional[Token]
     unit: Optional[Unit]
@@ -541,6 +559,7 @@ class Primary:
     record: Optional[Record]
     comments: tuple[str, ...]
     span: Span = field(compare=False)
+    value: Optional[ValueNoCause] = None
 
 
 @dataclass(frozen=True)
