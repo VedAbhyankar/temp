@@ -282,24 +282,10 @@ class _Writer:
         self._watch(result, f"{_name(self.names[args[0]])} meets {_name(self.names[args[1]])}{on}")
 
     def _bend(self, name, args, kwargs, result):
-        assumption, value = args[0], args[1]
-        if isinstance(value, bool):
-            text = "on" if value else "off"
-        elif isinstance(value, str):
-            text = value
-        elif isinstance(value, Quantity):
-            text = _quantity(value, None)
-        elif isinstance(value, int):  # a count, such as the axes
-            text = str(value)
-        elif isinstance(value, tuple):  # a range, written as a vector of its two ends
-            text = "(" + ", ".join(_quantity(end, None) for end in value) + ")"
-        else:
-            text = _number(value)
-        self.body.append(f"bend {assumption} {text}")
+        self.body.append(f"bend {args[0]} {_bend_text(args[1])}")
 
     def _carry_model_error(self, name, args, kwargs, result):
-        label, size, basis, source = args[0], args[1], args[2], args[3]
-        self.body.append(f'model error "{label}" {_quantity(size, None)} by "{basis}" from "{source}"')
+        self.body.append(_model_error_text(args[0], args[1], args[2], args[3]))
 
     def _watch(self, watch, clause):
         self.count += 1
@@ -322,6 +308,26 @@ class _Writer:
         shown = [repr(arg) for arg in args if isinstance(arg, str)]
         shown += [f"{key}=..." for key in kwargs]
         self.body.append(f"# not yet: {name}({', '.join(shown)})")
+
+
+def _bend_text(value):
+    """A bend's value as the program writes it: on or off, a name, a count, a number, or a range (A0.43)."""
+    if isinstance(value, bool):
+        return "on" if value else "off"
+    if isinstance(value, str):
+        return value
+    if isinstance(value, Quantity):
+        return _quantity(value, None)
+    if isinstance(value, int):  # a count, such as the axes
+        return str(value)
+    if isinstance(value, tuple):  # a range, written as a vector of its two ends
+        return "(" + ", ".join(_quantity(end, None) for end in value) + ")"
+    return _number(value)
+
+
+def _model_error_text(label, size, basis, source):
+    """A truncated theory's model error as a program line (A0.40): the label, the size with its range, the basis, the source."""
+    return f'model error "{label}" {_quantity(size, None)} by "{basis}" from "{source}"'
 
 
 def _at_start(clock):
@@ -447,6 +453,12 @@ def scene_program(scene, title="A scene of my own"):
     if scene.charges() and not scene.electrostatics:
         body.append("electrostatics off")
     body.append(f"step {_quantity(scene.step_size, SECOND)}")
+    for assumption, value in scene.bends().items():  # the universe: bends are applied before the other calls (A0.43)
+        body.append(f"bend {assumption} {_bend_text(value)}")
+    if scene.relativistic:  # A13.19: Einstein's mechanics is the scene's, not a default
+        body.append("relativity on")
+    for label, error in scene.model_errors().items():  # A0.40: the declared truncated theories
+        body.append(_model_error_text(label, error.size, error.basis, error.source))
     body.append("")
     for obj in scene.objects():
         names[obj.id] = obj.name
@@ -456,8 +468,9 @@ def scene_program(scene, title="A scene of my own"):
             lines.append(f"  gm {_quantity(obj.gm, None)}")
         elif obj.mass is not None:
             lines.append(f"  mass {_quantity(obj.mass, None)}")
-        if obj.shape is not None:
-            lines.append(f"  shape {_shape(obj.shape)}")
+        shape = obj.particle.shape if obj.static else obj.shape  # a static body keeps its shape in its particle (P2)
+        if shape is not None:
+            lines.append(f"  shape {_shape(shape)}")
         radius = scene.radius(obj.id)
         if radius is not None and obj.shape is None and not obj.static:
             lines.append(f"  radius {_quantity(radius, None)}")

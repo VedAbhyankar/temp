@@ -129,3 +129,16 @@ def test_a_degree_squared_keeps_its_power():
     import math
     value = value_of("1 degrees^2")
     assert value.value == pytest.approx((math.pi / 180) ** 2, rel=1e-12)
+
+
+@pytest.mark.parametrize("key", ("THIRD_LAW_INVERSE_CUBE", "LAUNCH_45", "ELECTRONS_AT_THE_ULTIMATE_SPEED",
+                                 "BALL_BOUNCES_BACK"))
+def test_save_as_program_carries_the_bends_model_errors_relativity_and_statics(key):
+    # P2: the sandbox's Save as program dropped the bends, the model errors and relativity, and wrote a static
+    # body with no shape, which does not compile. The saved program must be the same universe.
+    from simulation.language.program import scene_program
+    scene = presets.load(presets.find_preset(key))
+    saved = compile_program(scene_program(scene), path=key).scene
+    assert sorted(saved.bends()) == sorted(scene.bends())
+    assert sorted(saved.model_errors()) == sorted(scene.model_errors())
+    assert saved.relativistic == scene.relativistic
