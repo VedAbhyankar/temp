@@ -1,0 +1,302 @@
+"""The tables of the scene language, version 1: the lexicon (L7, L9), the unit table (L12) and the function table (S17).
+
+The tables are data, TOML files in tables/, read with the standard library's tomllib (section 6.2 of
+docs/project/plans/language_spec.md). load(version) returns the rows whose `since` is at most the version: a
+version adds rows and removes none. A row that misses a field the table names, holds a field it does not name, or
+holds a value of the wrong form is refused with its file and line (TableError). The checks are on the table alone:
+the scales are exact fractions, the kinds are the three of I7, the token classes come in L7's order, and no name is
+at once a keyword, a unit and a function (D3). The types the function table names, the engine functions named by
+`by`, and the lexer's use of the tokens are read by later sprints.
+
+A unit's exponents are a tuple in the order of DIMENSIONS: mass, length, time, current, temperature. An omitted
+exponent is zero, as I7's example writes a velocity with only its length and time.
+"""
+
+import re
+import tomllib
+from dataclasses import dataclass
+from fractions import Fraction
+from pathlib import Path
+
+TABLES = Path(__file__).resolve().parent / "tables"
+DIMENSIONS = ("mass", "length", "time", "current", "temperature")
+KINDS = ("exact", "enclosure", "measured")
+TOKEN_CLASSES = ("ASSUMPTION", "NUMBER", "LABEL", "identifier", "STRING", "operator", "COMMENT")
+
+_IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+_DOTTED = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*")
+_SCALE = re.compile(r"[0-9]+(/[0-9]+)?")
+_ASSUMPTION = re.compile(r"none|A[0-9]+[a-z]?(\.[0-9]+)+")
+_TIER = re.compile(r"[0-9]+[a-z]?")
+
+_LEXICON_ROW_FIELDS = {"keyword": ("word", "since"), "token": ("name", "form", "examples", "since")}
+_UNIT_BASE_FIELDS = ("name", "dimension", "angle", "kind", "source", "since")
+_UNIT_KIND_FIELDS = {"exact": ("scale",), "enclosure": ("by",), "measured": ("dataset", "label")}
+_ALL_UNIT_KIND_FIELDS = tuple(field for fields in _UNIT_KIND_FIELDS.values() for field in fields)
+_FUNCTION_FIELDS = ("name", "args", "result", "by", "tier", "assumption", "since")
+
+
+class TableError(ValueError):
+    """A table the loader refuses; the message names the file and line of the row."""
+
+
+@dataclass(frozen=True)
+class TokenClass:
+    """One token class of L7: its name, its form as a regular expression over ASCII, and its examples."""
+
+    name: str
+    form: str
+    pattern: re.Pattern
+    examples: tuple
+    since: int
+
+
+@dataclass(frozen=True)
+class Unit:
+    """One row of the unit table. scale is an exact Fraction for kind exact; by, dataset and label are set for the
+    other two kinds (enclosure, measured), and the other is None."""
+
+    name: str
+    exponents: tuple
+    angle: int
+    kind: str
+    scale: Fraction | None
+    by: str | None
+    dataset: str | None
+    label: str | None
+    source: str
+    since: int
+
+
+@dataclass(frozen=True)
+class Argument:
+    name: str
+    type: str
+
+
+@dataclass(frozen=True)
+class Function:
+    name: str
+    args: tuple
+    result: str
+    by: str
+    tier: str
+    assumption: str
+    since: int
+
+
+@dataclass(frozen=True)
+class Tables:
+    """The tables of one version: its keywords, its token classes in L7's order, its units and its functions."""
+
+    version: int
+    keywords: frozenset
+    tokens: tuple
+    units: dict
+    functions: dict
+
+
+def load(version=1, directory=TABLES):
+    """The tables of a version, read from the TOML files of `directory`; TableError on any refused row."""
+    if not isinstance(version, int) or isinstance(version, bool) or version < 1:
+        raise TableError(f"a language version is a whole number from 1, not {version!r}")
+    directory = Path(directory)
+    lexicon = _read(directory / "lexicon.toml", ("keyword", "token"))
+    units = _read(directory / "units.toml", ("unit",))
+    functions = _read(directory / "functions.toml", ("function",))
+
+    keywords = {}
+    for row, where in _rows(lexicon, "keyword"):
+        word = _keyword(row, where)
+        if word in keywords:
+            raise TableError(f"{where}: the keyword {word!r} is already listed")
+        keywords[word] = row["since"]
+    tokens = tuple(_token(row, where) for row, where in _rows(lexicon, "token"))
+    names = tuple(token.name for token in tokens)
+    if names != TOKEN_CLASSES:
+        bad = next(i for i in range(max(len(names), len(TOKEN_CLASSES)))
+                   if i >= len(names) or i >= len(TOKEN_CLASSES) or names[i] != TOKEN_CLASSES[i])
+        headers = _headers(lexicon, "token")
+        line = headers[min(bad, len(headers) - 1)] if headers else 1
+        wanted = TOKEN_CLASSES[bad] if bad < len(TOKEN_CLASSES) else "no further class"
+        found = names[bad] if bad < len(names) else "no row"
+        raise TableError(f"{lexicon['path']}:{line}: the token classes must be {', '.join(TOKEN_CLASSES)} in "
+                         f"L7's order; at place {bad + 1} the class is {wanted!r} and the row is {found!r}")
+
+    unit_rows = {}
+    for row, where in _rows(units, "unit"):
+        unit = _unit(row, where)
+        if unit.name in unit_rows:
+            raise TableError(f"{where}: the unit {unit.name!r} is already listed")
+        unit_rows[unit.name] = unit
+    function_rows = {}
+    for row, where in _rows(functions, "function"):
+        function = _function(row, where)
+        if function.name in function_rows:
+            raise TableError(f"{where}: the function {function.name!r} is already listed")
+        function_rows[function.name] = function
+
+    # D3: a bare name may not be a keyword, a unit of the version's table or a function's name.
+    owner = {}
+    for name, kind in [(w, "keyword") for w in keywords] + [(u, "unit") for u in unit_rows] + \
+            [(f, "function") for f in function_rows]:
+        if name in owner:
+            raise TableError(f"the name {name!r} is both a {owner[name]} and a {kind} (D3)")
+        owner[name] = kind
+
+    return Tables(
+        version=version,
+        keywords=frozenset(w for w, since in keywords.items() if since <= version),
+        tokens=tuple(token for token in tokens if token.since <= version),
+        units={n: u for n, u in unit_rows.items() if u.since <= version},
+        functions={n: f for n, f in function_rows.items() if f.since <= version},
+    )
+
+
+def _read(path, arrays):
+    """The parsed TOML of one file, with the text kept for the line of each row; a file with a key it does not
+    name, or with a TOML error, is refused."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as error:
+        raise TableError(f"{path}: cannot read the table ({error.strerror})") from None
+    try:
+        data = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as error:
+        raise TableError(f"{path}: {error}") from None
+    for key in data:
+        if key not in arrays:
+            raise TableError(f"{path}: the table holds {key!r}, which it does not name")
+    return {"path": path, "text": text, "data": data}
+
+
+def _headers(table, key):
+    """The line of each [[key]] header of a file, in order."""
+    return [table["text"].count("\n", 0, match.start()) + 1
+            for match in re.finditer(rf"^\[\[{key}\]\]", table["text"], re.MULTILINE)]
+
+
+def _rows(table, key):
+    """Each row of an array of tables with its place, "file:line", the line of its [[key]] header."""
+    headers = _headers(table, key)
+    rows = table["data"].get(key, [])
+    if len(headers) != len(rows):
+        raise TableError(f"{table['path']}: the rows of [[{key}]] cannot be placed in the file")
+    return [(row, f"{table['path']}:{line}") for row, line in zip(rows, headers)]
+
+
+def _fields(row, where, what, required, allowed=None):
+    """Refuse a row that misses a required field, or holds one the table does not name."""
+    for field in required:
+        if field not in row:
+            raise TableError(f"{where}: {what} has no field {field!r}")
+    allowed = tuple(required) if allowed is None else allowed
+    for field in row:
+        if field not in allowed:
+            raise TableError(f"{where}: {what} has a field {field!r} the table does not name")
+
+
+def _text(value, where, what, field, pattern=None):
+    if not isinstance(value, str) or not value:
+        raise TableError(f"{where}: {what}: {field!r} must be a non-empty text, not {value!r}")
+    if pattern is not None and not pattern.fullmatch(value):
+        raise TableError(f"{where}: {what}: {field!r} is {value!r}, which is not of the form {pattern.pattern!r}")
+    return value
+
+
+def _int(value, where, what, field, minimum=None):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise TableError(f"{where}: {what}: {field!r} must be a whole number, not {value!r}")
+    if minimum is not None and value < minimum:
+        raise TableError(f"{where}: {what}: {field!r} must be at least {minimum}, not {value}")
+    return value
+
+
+def _keyword(row, where):
+    _fields(row, where, "a keyword", _LEXICON_ROW_FIELDS["keyword"])
+    _int(row["since"], where, "a keyword", "since", minimum=1)
+    return _text(row["word"], where, "a keyword", "word", _IDENTIFIER)
+
+
+def _token(row, where):
+    _fields(row, where, "a token class", _LEXICON_ROW_FIELDS["token"])
+    name = _text(row["name"], where, "a token class", "name")
+    since = _int(row["since"], where, f"token class {name!r}", "since", minimum=1)
+    try:
+        pattern = re.compile(_text(row["form"], where, f"token class {name!r}", "form"))
+    except re.error as error:
+        raise TableError(f"{where}: token class {name!r}: the form does not compile ({error})") from None
+    examples = row["examples"]
+    if not isinstance(examples, list) or not examples:
+        raise TableError(f"{where}: token class {name!r}: 'examples' must be a non-empty list")
+    for example in examples:
+        _text(example, where, f"token class {name!r}", "examples")
+        if not pattern.fullmatch(example):
+            raise TableError(f"{where}: token class {name!r}: the example {example!r} does not match its form")
+    return TokenClass(name, row["form"], pattern, tuple(examples), since)
+
+
+def _unit(row, where):
+    what = f"unit {row.get('name')!r}" if "name" in row else "a unit"
+    _fields(row, where, what, _UNIT_BASE_FIELDS, _UNIT_BASE_FIELDS + _ALL_UNIT_KIND_FIELDS)
+    name = _text(row["name"], where, what, "name", _IDENTIFIER)
+    kind = row["kind"]
+    if kind not in KINDS:
+        raise TableError(f"{where}: {what}: 'kind' is {kind!r}, and the kinds are {', '.join(KINDS)}")
+    _fields(row, where, what, _UNIT_BASE_FIELDS + _UNIT_KIND_FIELDS[kind])
+
+    dimension = row["dimension"]
+    if not isinstance(dimension, dict):
+        raise TableError(f"{where}: {what}: 'dimension' must be a table of exponents")
+    for key in dimension:
+        if key not in DIMENSIONS:
+            raise TableError(f"{where}: {what}: the dimension {key!r} is none of {', '.join(DIMENSIONS)}")
+        _int(dimension[key], where, what, f"dimension.{key}")
+    exponents = tuple(_int(dimension.get(key, 0), where, what, f"dimension.{key}") for key in DIMENSIONS)
+
+    angle = _int(row["angle"], where, what, "angle")
+    scale = by = dataset = label = None
+    if kind == "exact":
+        text = _text(row["scale"], where, what, "scale", _SCALE)
+        numerator, _, denominator = text.partition("/")
+        if int(denominator or 1) == 0:
+            raise TableError(f"{where}: {what}: 'scale' {text!r} has a zero denominator")
+        scale = Fraction(int(numerator), int(denominator or 1))
+        if scale <= 0:
+            raise TableError(f"{where}: {what}: 'scale' {text!r} must be positive")
+    elif kind == "enclosure":
+        by = _text(row["by"], where, what, "by", _DOTTED)
+    else:
+        dataset = _text(row["dataset"], where, what, "dataset")
+        label = _text(row["label"], where, what, "label")
+    source = _text(row["source"], where, what, "source")
+    since = _int(row["since"], where, what, "since", minimum=1)
+    return Unit(name, exponents, angle, kind, scale, by, dataset, label, source, since)
+
+
+def _function(row, where):
+    what = f"function {row.get('name')!r}" if "name" in row else "a function"
+    _fields(row, where, what, _FUNCTION_FIELDS)
+    name = _text(row["name"], where, what, "name", _IDENTIFIER)
+    args = row["args"]
+    if not isinstance(args, list):
+        raise TableError(f"{where}: {what}: 'args' must be a list of {{ name, type }} tables")
+    arguments = []
+    for argument in args:
+        if not isinstance(argument, dict):
+            raise TableError(f"{where}: {what}: each argument is a table of name and type, not {argument!r}")
+        _fields(argument, where, f"an argument of {what}", ("name", "type"))
+        arguments.append(Argument(_text(argument["name"], where, what, "args.name", _IDENTIFIER),
+                                  _text(argument["type"], where, what, "args.type")))
+    names = [argument.name for argument in arguments]
+    if len(set(names)) != len(names):
+        raise TableError(f"{where}: {what}: two arguments share a name")
+    return Function(
+        name,
+        tuple(arguments),
+        _text(row["result"], where, what, "result"),
+        _text(row["by"], where, what, "by", _DOTTED),
+        _text(row["tier"], where, what, "tier", _TIER),
+        _text(row["assumption"], where, what, "assumption", _ASSUMPTION),
+        _int(row["since"], where, what, "since", minimum=1),
+    )
