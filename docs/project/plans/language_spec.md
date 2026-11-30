@@ -632,7 +632,7 @@ primary       = NUMBER [ unit ] [ uncertainty ]                  (* a number, or
 arguments     = "(" [ argument { "," argument } ] ")" ;
 argument      = NAME ( "=" expr | expr_after_name ) | expr_not_name ;
 record        = "dataset" NAME STRING ;
-uncertainty   = "+-" NUMBER [ unit ] | "(" "quoted" ")" ;
+uncertainty   = "+-" NUMBER [ unit ] | "(" ( "quoted" | NUMBER "to" NUMBER ) ")" ;   (* the ends form, K3 *)
 
 (* The left-factored forms the parser uses where a NAME has been read (section 2.10). *)
 expr_after_name = [ arguments ] reading_tail [ sample ] [ "^" exponent ]
@@ -876,7 +876,7 @@ The FIRST sets of the alternatives that share a prefix, and how each is decided:
 | 4. `ask`, after `"ask"` NAME | a label; an expression | `"="` gives the label; FIRST(`expr_after_name`) ∪ FOLLOW(`ask_body`) = {`"("`, `"."`, `"["`, `"at"`, `"max"`, `"min"`, `"^"`, `"*"`, `"/"`, `"+"`, `"-"`, `"as"`, `"with"`, NEWLINE} holds no `"="`. Left-factored. |
 | 5. `argument`, after NAME | named; positional | `"="` against FIRST(`expr_after_name`) ∪ {`","`, `")"`}. Left-factored. |
 | 6. `primary`, NAME | a call; a name | `"("` gives the call (D14). |
-| 7. `primary`, NUMBER | a unit; an uncertainty; the end | FIRST(`unit`) = {UNIT, ONE}; FIRST(`uncertainty`) = {`"+-"`, `"("`}. No UNIT, ONE, `"+-"` or `"("` follows a quantity elsewhere in the grammar, so one token decides. The review's LL(3) for `(quoted)` is LL(1). |
+| 7. `primary`, NUMBER | a unit; an uncertainty; the end | FIRST(`unit`) = {UNIT, ONE}; FIRST(`uncertainty`) = {`"+-"`, `"("`}. No UNIT, ONE, `"+-"` or `"("` follows a quantity elsewhere in the grammar, so one token decides. The review's LL(3) for `(quoted)` is LL(1): after `"("`, `"quoted"` or NUMBER (the ends form, K3) decides. |
 | 8. `unit`, after `unit_product` and `"/"` | the unit's slash; a division | the token after the slash: UNIT gives the unit; `"("` followed by UNIT gives the unit; any other token gives a division, since no expression begins with a UNIT. LL(3) at this place. |
 | 9. a phrase, after an expression | the expression goes on; a new item | the expression goes on wherever its grammar allows (`"-"`, `"("` after a name or a number, ONE after a number); two expressions in a row are refused (G10). |
 | 10. a phrase, after NAME | a word; an expression | FIRST(`expr_after_name`) without the empty string = {`"("`, `"."`, `"["`, `"at"`, `"max"`, `"min"`, `"^"`, `"*"`, `"/"`, `"+"`, `"-"`}; any other token ends the word. |
@@ -1887,6 +1887,7 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 | E420 | types | S34 | the program states N axes, and its vectors have N' | the axes the vectors have |
 | E422 | types | S34 | the view V does not show a scene of N axes | the views for N axes |
 | E423 | types | S32 | a body with P cannot also have P' (the assumption) | leave one out |
+| E424 | types | K3 | the value V lies outside its own ends, L to U | ends that hold the value |
 | E501 | tiers | S30 | T is no tier of the ladder | the nearest labels |
 | E502 | tiers | S30 | this scene stands on Tier T, and C needs Tier T' (A) | tier T', or leave C out |
 | E503 | tiers | S33 | A is no assumption a scene may bend | the bendable ids, `world.py bends` |
@@ -1995,9 +1996,10 @@ the scene holds no body, then the settings of the construct table marked for thi
 construct that makes a named thing (`add_body`, `add_spring`, `add_optical_table`); 4, the settings of things already
 made (`set_charge`, `set_force`, `set_friction`); 5, the schedules and the watches (`schedule_force`,
 `schedule_acceleration`, `watch_position`); 6, the stop. Each row of the construct table names its phase (I6). Within
-a phase the calls keep the program's order, except that a call moves after the calls that make the names it refers
-to, and no further (a stable topological order); so a force written above its body is made after the body (D9), and a
-program whose lines already respect the references lowers in its own order. The phases and the stable order make the
+a phase the calls follow the printer's groups (K5) and, within a group, the program's order, except that a call moves
+after the calls that make the names it refers to, and no further (a stable topological order); so a force written above
+its body is made after the body (D9), and a program in canonical order whose lines respect the references lowers in
+its own order. The phases and the stable order make the
 list one function of the program: two programs that differ in the order of their lines across phases lower to one
 list.
 
@@ -2261,3 +2263,150 @@ checker refuses it at its line with the re-opening that will build it.
 |---|---|---|---|---|
 | E224 | syntax | W3, W11 | C is in the language, and its lowering is not built | the re-opening that builds it |
 | E802 | run | W6 | the run cannot answer this question: the reason | the stop, the event or the index to change |
+
+## 8. The canonical printer
+
+K1. The printer writes a program from a tree (F17). Its input is a checked tree: a program parsed and checked, or a
+tree the sandbox builds from its edits, in which every value carries its cause where it has one (I2, K5). The printer
+reads no Scene, so it writes what the author set and leaves to the run what the Scene derives. The two writers on
+`main` read a Scene and lost bends, model errors and relativity (`scene_program`, probe P2) or printed derived values
+to seventeen digits (`program_of`, review 7.3); at the cutover, when the presets are programs, `program_of` is
+retired, and the sandbox's Save writes its tree by this printer.
+
+### 8.1 The round trip
+
+K2. Trees are compared with their spans left out and their comments compared by text and by the node they attach to.
+The printer's guarantees, for every checked tree t:
+
+1. lower(parse(print(t))) = lower(t): the program printed lowers to the same form, bit for bit (I4).
+2. print(parse(print(t))) = print(t): printing is idempotent.
+3. parse(print(t)) = t for every tree in canonical order (K4); for any other tree, parse(print(t)) is t with its
+   statements put in canonical order.
+
+The argument: the printer writes each node by its production of section 2, the grammar derives each text by one tree
+(it is LL(1) but at one place, section 2.10, so it is unambiguous), and the printer writes every number as text that
+reads back to the same binary64 numbers (K3); so parsing the text gives the tree again. The canonical order moves a
+statement only across groups whose calls the lowering orders by group first (I3), so the form is unchanged.
+
+```
+language 1
+scene "One push"
+body Cart
+  mass 20 kg
+  x 0 m
+force push on Cart = 200 N from 0 s to 2 s
+stop at 3 s
+```
+
+prints, with the block's properties in the signature's order (x before mass) and every other line as written:
+
+```
+language 1
+scene "One push"
+
+body Cart
+  x 0 m
+  mass 20 kg
+
+force push on Cart = 200 N from 0 s to 2 s
+
+stop at 3 s
+```
+
+### 8.2 Numbers
+
+K3. A value prints by one of two rules.
+
+- A value with a cause prints its cause, and the numbers in the cause print as the text the author wrote, kept in the
+  tree (L8): `0.17 kg +- 0.5 g`, `2.02 s (quoted)`, `3750 mph`. The text reads back to the same numbers since it is
+  the text they were read from.
+- A value with no cause (a drag in the sandbox, a default the person made explicit) prints as the shortest decimals
+  that read back to the same range ends. Its value prints as `repr` writes it, the shortest decimal that rounds to it.
+  Where its range is the value alone and that decimal is exact, nothing follows. Otherwise its ends follow in the form
+  `(L to U)`: L is the shortest decimal in [lower, next(lower)), the decimals that round down to lower; U is the
+  shortest decimal in (previous(upper), upper], the decimals that round up to upper; next and previous are the
+  neighbouring binary64 numbers.
+
+The ends form is added to the uncertainty of section 2.5: `uncertainty = "+-" NUMBER [ unit ] | "(" ( "quoted" |
+NUMBER "to" NUMBER ) ")"`, still LL(1), since `"quoted"` and NUMBER decide after `"("`. Reading `V (L to U)` gives the
+value nearest V, the lower end L rounded down and the upper end U rounded up, each by one rounding from the exact
+decimal; L ≤ V ≤ U, else the literal is refused (E424).
+
+The shortest decimal in each interval exists with at most 17 significant digits. For a positive normal binary64 x in
+[10^e, 10^(e+1)), the decimals of 17 significant digits are spaced 10^(e−16) apart, at most 10⁻¹⁶·x; ulp(x), the gap
+from x to the next binary64, exceeds 2⁻⁵³·x ≈ 1.11 × 10⁻¹⁶·x. A spacing below the gap puts a 17-digit decimal in
+[x, next(x)) and in (previous(x), x], and the printer tries 1, 2, ..., 17 digits and takes the first that lands inside.
+For a subnormal x the gap is fixed at 2⁻¹⁰⁷⁴ and larger against x, so the bound holds there too.
+
+The sum `0.1 + 0.2` set by a drag, with no cause, is 0.30000000000000004 with ends 0.29999999999999993 and
+0.3000000000000001 (by `repr`); it prints as
+
+```
+0.30000000000000004 (0.29999999999999994 to 0.30000000000000009)
+```
+
+The upper end's `repr`, 0.3000000000000001, lies above the upper end, so it would read up to the next binary64; the
+printer's U, 0.30000000000000009, lies in (previous(upper), upper]. A print and a read give the same three numbers, so
+a cycle widens nothing: the review measured a growth of 3.5 × 10⁻⁴⁶ kg a cycle on the electron's mass, twice its ulp
+(F4, probe P3). The language builder's first fix of that widening left some numbers printed as long decimals (the
+coordinator's note of 2026-11-30); the shortest decimals above are the printer's rule.
+
+K4. A value with no cause prints in the coherent SI unit of its slot's dimension, whose scale is 1, so no conversion
+rounds it: the named unit where the dimension is one (`N`, `J`, `W`, `C`, `V`, `T`), otherwise the base units in the
+order kg, m, s, A, K, with one slash where one unit power stands below it (`m/s^2`), `1/` and a parenthesis where only
+units stand below (`1/(m s)`), and negative powers where several stand on each side (`kg m^-1 s^-2`) (D4). An angle
+prints in `rad`.
+
+### 8.3 Order and layout
+
+K5. The canonical order of a program's statements, in groups separated by one blank line:
+
+1. the version line;
+2. the header, `scene "TITLE"`, and its annotations in the order description, follow, view, show, strobe, stacked,
+   steps, saved, the words of `show` in the order of `SHOWS`;
+3. the tier line;
+4. the includes;
+5. the lets, the params and the sweeps, each after the names it uses, otherwise in the program's order;
+6. the bends;
+7. the scene's settings (phase 2 of I3), in the order of the construct table's rows;
+8. the model errors and `laws`;
+9. the declarations (phase 3), in the program's order, each block's properties in the order its signature lists them;
+10. the settings of things made and the schedules (phases 4 and 5 that are no watch), in the program's order;
+11. the watches;
+12. the stop;
+13. the questions: `ask`, `compare`, `evidence`, `find`, in the program's order.
+
+The lowering orders the calls of one phase by these groups first and by the program's order within a group (I3), so a
+program and its printed form lower to one form. The order of declarations within group 9 is the program's: it fixes
+the bodies' ids and the order the engine sums over them, which the cutover's gate compares bit for bit (language.md
+13).
+
+K6. The layout: two spaces of indent a block level; one statement a line (D18); one space around the binary operators
+`+`, `-`, `*`, `/` and around `=`; none around `^` and `.`; a call's parenthesis against its name, `polar(20 m/s, 45
+deg)`; one space after a comma; one space between a number and its unit; unary minus against its operand. A name
+prints bare where it is an identifier and no keyword, unit or function (S2), and quoted otherwise; a string prints
+with `\"` and `\\` (L10). A unit prints as the author wrote it, except `degrees`, which prints `deg` (D16).
+
+K7. A comment stays with the statement it is attached to (L3), and moves with it when K5 moves the statement; a
+comment at the end of a block stays at the end of that block.
+
+K8. The printer writes the statements the tree holds. A default is no statement, so it is not printed: the program
+stays what the author wrote, and the record lists the defaults (S35). Where the person sets a value in the sandbox
+equal to its default, the sandbox's tree holds the statement, and the printer writes it.
+
+### 8.4 Causes
+
+K9. The printer writes the cause the author set for each value, and no value the Scene derives. A body's velocity
+written `polar(20 m/s, 45 deg)` prints as written; its two components, 14.142135623730951 m/s each with their ranges,
+are the Scene's, in no statement of the tree. A param used in a value prints as its name: `v polar(20 m/s, angle)`. A
+value a construct derives from its inputs (an electron's speed from its kinetic energy of 0.5 MeV, a rigid body's
+moment of inertia from its shape, a planet's pull from its G M and radius) is the construct's to compute, and the
+program states the inputs. The sandbox records a cause for each control (the text typed in a field, the word chosen in
+a list), so its Save writes the person's own inputs; a value set by a drag has no cause and prints by K3.
+
+The review found the writer printing `x (0.0, 0.30000000000000004) m`, `radius 6371000.0 m` for 6371 km and `step
+3600.0 s` for 1 h (review 7.3). With the causes in the tree, the program prints `6371 km` and `1 h` as written.
+
+| Code | Phase | Rule | Message | Help |
+|---|---|---|---|---|
+| E424 | types | K3 | the value V lies outside its own ends, L to U | ends that hold the value |
