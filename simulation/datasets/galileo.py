@@ -136,6 +136,34 @@ TABLE_116V_SOURCE = Source(
 TABLE_116V = "828"  # punti, quoted and unverified (TABLE_116V_SOURCE)
 PUNTO_166R = decimal("0.000966666666666667", METRE)  # 29/30 mm, Drake 1975, folio 166r
 
+# Stop 1 (docs/project/stops/stop01_specs.md, section 1.1): the roots Galileo wrote on folio 116v. Each written
+# root n is the range [n, n + 1) punti, a cut of the exact root (a rounding would write another integer).
+CALCULATIONS_116V_SOURCE = Source(
+    "Galileo Galilei, Notes on Motion, folio 116v (Ms. Gal. 72, Museo Galileo, Florence), the calculations of "
+    "blocks C01, C06, C07, C08 and C10, as transcribed in the electronic edition of the Max Planck Institute for "
+    "the History of Science, 'Galileo's Notes on Motion' (read 2026-11-30)",
+    where="block C06, 1306 (height 800); C07, 1329 (height 828); C08, 1460 (from 2667 x 800); C01, 1131 "
+    "(height 600); C10, 115[9] (the edition's brackets kept)",
+    url="https://www.mpiwg-berlin.mpg.de/Galileo_Prototype/HTML/F116_V/C01.HTM",
+)
+CALCULATIONS_116V = Dataset(
+    "CALCULATIONS_116V",
+    "The roots written on folio 116v: each written integer as the range [n, n + 1) punti",
+    CALCULATIONS_116V_SOURCE,
+    [
+        stated(
+            f"Folio 116v, block {block}: written root {n} punti",
+            f"{n}.5",  # the midpoint of [n, n + 1) punti; the least count is one punto (radius 0.5)
+            DIMENSIONLESS,
+            CALCULATIONS_116V_SOURCE,
+            f"Block {block} of the edition; the least count is one punto, the range [{n}, {n + 1}) punti.",
+        )
+        for block, n in (("C06", 1306), ("C07", 1329), ("C08", 1460), ("C01", 1131), ("C10", 1159))
+    ],
+    note="The exact roots of the folio's own inputs are 1306.39, 1329.06, 1460.68, 1131.37 and 1159.66 punti "
+    "(tests and the explainer GALILEOS_TRUNCATED_ROOTS); the written roots are cuts, as the spec's section 3 states.",
+)
+
 
 def folio_116v_landings(predictions):
     """Galileo's five distances, each sigma estimated from their scatter about d = c h^(1/2)

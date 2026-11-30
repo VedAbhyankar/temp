@@ -227,7 +227,7 @@ stop when meet
 2. The stages of Zeno's race are a geometric series of ratio r, whose sum is the finite meeting time 100 / (v_A − v_T).
 3. `axes 1`; `step 0.001 s`. Four races in four pairs, each Achilles at 0 m, 10 m/s, a tortoise 100 m ahead at v_T = 5, 2, 1, 0.1 m/s (r = 0.5, 0.2, 0.1, 0.01; `[label]`: the ratios span two decades). Four watches: Achilles meets Tortoise. Because one scene holds one watch per meeting, the preset holds four tortoises and one Achilles, with a watch for each pair. `stop at 21 s`.
 4. Meeting times `[hand]`: 100 / (10 − v_T) = 20, 12.5, 11.111, 10.101 s. Number of Zeno's stages with a gap of at least 1 mm (a gap below a millimetre is under the least count of the scene's place, `[label]`) `[hand]`: 17, 8, 6 and 3 (stage k has the gap 100 r^k m, and stage k exists while that is at least 0.001 m). The run's event windows are quoted beside these times.
-5. Moments: t = 10 s (every race finishes its first stage: Achilles at 100 m; the tortoises are at 105, 102, 101, 100.1 m); t = 10.101 s (the r = 0.01 race ends); t = 11.111 s; t = 12.5 s; t = 20 s. Look at how the meeting time falls as r falls toward 0 (it tends to 10 s, the first stage). Try: r = 1 (v_T = 10 m/s) is T0-07: no meeting.
+5. Moments: t = 10 s (every race finishes its first stage: Achilles at 100 m; the tortoises are at 150, 120, 110 and 101 m, that is 100 + v_T t at t = 10 s `[hand]`: 100 + 5 × 10, 100 + 2 × 10, 100 + 1 × 10, 100 + 0.1 × 10); t = 10.101 s (the r = 0.01 race ends); t = 11.111 s; t = 12.5 s; t = 20 s. Look at how the meeting time falls as r falls toward 0 (it tends to 10 s, the first stage). Try: r = 1 (v_T = 10 m/s) is T0-07: no meeting.
 6. Not an alternate universe.
 7. Program (written from the manual's forms; not compiled):
 
@@ -253,13 +253,15 @@ stop at 21 s
 
 8. The x-t graph (Achilles's line crosses four lines); the stage table as a staircase of times; no Lagrangian statement.
 
+Built, after a correction: the spec's tortoise places at 10 s were 100 + v_T × 1 s (105, 102, 101 and 100.1 m), not 100 + v_T × 10 s. Corrected to 150, 120, 110 and 101 m `[hand]`; the run's traces read 149.99999, 119.99999, 110.00000 and 101.00000 m at t = 10 s. The meeting windows are as the spec expects: 20 ± 0.0011 s, 12.5 ± 0.0011 s, 11.1115 ± 0.00051 s and 10.1015 ± 0.00051 s. Registered as ZENO_SPEED_RATIOS; the explainer quotes the corrected places.
+
 ### T0-06 TORTOISE_SPEEDS_UP
 
 1. The chase and Zeno; coupled effect (an acceleration joins the constant speed).
 2. When the pursued body speeds up, the gap's equation is a quadratic with two roots: the pursuer catches it, and the pursued catches the pursuer again.
 3. `axes 1`; `step 0.001 s`. Achilles at 0 m, v = 10.0 m/s, a = 0; Tortoise at 100.0 m, v = 1.0 m/s, a = 0.1 m/s^2 (`[label]`: small enough that the first meeting stays near Zeno's 11 s). Watch first: Achilles meets Tortoise. `stop at 200 s` so that the second meeting is inside the run (the program stopped at 20 s is the compiled one).
 4. `[run]` (compiles, stop at 20 s): the first meeting window 11.8975 ± 0.00051 s, validated True; Achilles at 200 m, Tortoise at 139.999 ± 0.0011 m and 3 m/s at 20 s. By hand `[hand]` from 0.05 t^2 − 9 t + 100 = 0: t = 11.8975 s and 168.1025 s. Whether the scene's meeting watch reports a second event is to be read from the first run at 200 s; if it does not, the second root is quoted from the calculator's roots (`line_closed_form._real_roots`).
-5. Moments: t = 10 s (Achilles at the tortoise's start; the tortoise at 110.5 m); 11.8975 s (first meeting: the tortoise at 118.97 m moving at 2.19 m/s `[hand]`); t = 100 s (Achilles at 1000 m, the tortoise at 100 + 100 + 500 = 700 m `[hand]`: it has begun to gain); t = 168.10 s (second meeting: the tortoise at 17.81 m/s passes Achilles). Look at the gap's sign on the x-t graph: parabola above, line below. Try: set a = 0.2 m/s^2: the roots move to 12.98 s and 77.02 s `[hand]` (0.1 t^2 − 9 t + 100 = 0, t = (9 ∓ sqrt(41)) / 0.2); read both from the run.
+5. Moments: t = 10 s (Achilles at the tortoise's start; the tortoise at 115 m: 100 + 1 × 10 + 0.05 × 10² = 115 m `[hand]`); 11.8975 s (first meeting: the tortoise at 118.97 m moving at 2.19 m/s `[hand]`); t = 100 s (Achilles at 1000 m, the tortoise at 100 + 100 + 500 = 700 m `[hand]`: it has begun to gain); t = 168.10 s (second meeting: the tortoise at 17.81 m/s passes Achilles). Look at the gap's sign on the x-t graph: parabola above, line below. Try: set a = 0.2 m/s^2: the roots move to 12.98 s and 77.02 s `[hand]` (0.1 t^2 − 9 t + 100 = 0, t = (9 ∓ sqrt(41)) / 0.2); read both from the run.
 6. Not an alternate universe.
 7. Program (compiles `[run]`):
 
@@ -284,6 +286,8 @@ stop at 200 s
 ```
 
 8. The x-t graph (a line and a parabola, two crossings); the phase portrait (Achilles's point fixed in v, the tortoise's moving up).
+
+Built, after a correction: the spec's place at 10 s was wrong: 100 + 1 × 10 + 0.05 × 10² = 115 m `[hand]`, where the spec had 110.5 m (an arithmetic slip). The run's trace reads 114.9995 m at 10 s. The first meeting's window 11.8975 ± 0.00051 s agrees with the hand value; the second root 168.1025 s (from t² − 180 t + 2000 = 0) has the run's window 168.103 ± 0.0021 s. Registered as TORTOISE_SPEEDS_UP.
 
 ### T0-07 CHASE_AT_EQUAL_SPEEDS
 
@@ -355,8 +359,8 @@ stop when meet
 1. Measurement and its least count; coupled effect (a clock's step decides a race).
 2. Two finishes 0.03 s apart are told apart only by a clock whose step is below about 0.009 s; the step is the least count.
 3. `axes 1`; step is the sandbox control, run at 0.001 s, 0.01 s and 0.05 s. Two runners: A at 0 m, v = 10.00 m/s ± 0.005 m/s; B at 0 m, v = 10.03 m/s ± 0.005 m/s (`[label]`: the 0.03 s gap is a typical margin of a close race; the speeds' ranges are the half-unit of the last digit). Watches: each reaches 100.0 m. `stop when` A's watch.
-4. By hand `[hand]`: A's time 9.995 to 10.005 s; B's 9.9651 to 9.9751 s; the separation of the ranges 0.020 s to 0.040 s. The windows of the run widen by 1.1 step on each side (as in the sweep of T0-01) `[run]`; the windows' overlap, hand estimate: 2.2 step + 0.01 s greater than 0.03 s for a step above 0.009 s. The verdict (agrees or disagrees, Evidence panel) is read at each of the three steps.
-5. Moments: t = 9.97 s (B's window); 10.00 s (A's). At step 0.001 s the windows are apart: B won; at 0.01 s they touch: undecided; at 0.05 s they overlap: a tie by the project's rule (A0.9, agree when ranges overlap). Look at the windows drawn on the time axis.
+4. By hand `[hand]`: A's time 9.995 to 10.005 s; B's 9.9651 to 9.9751 s; the separation of the ranges 0.020 s to 0.040 s. The run's windows are the calculator's ranges widened by the clock's step `[run]`: 9.970 ± 0.011 s and 10.000 ± 0.011 s at 0.01 s; 9.9705 ± 0.0056 s and 10.0005 ± 0.0056 s at 0.001 s; 9.975 ± 0.026 s and 10 ± 0.051 s at 0.05 s. The centres differ by 10.000 − 9.970 = 0.030 s `[hand]`, so at 0.01 s the windows are apart by 0.030 − 2 × 0.011 = 0.008 s `[hand]`, B's window first; at 0.05 s the half-widths sum to 0.077 s, more than 0.030 s, and the windows overlap `[hand]`. The verdict (agrees or disagrees, Evidence panel) is read at each of the three steps.
+5. Moments: t = 9.97 s (B's window); 10.00 s (A's). At step 0.001 s the windows are apart by 0.019 s: B won; at 0.01 s they are apart by 0.008 s: B won; at 0.05 s they overlap: a tie by the project's rule (A0.9, agree when ranges overlap). Look at the windows drawn on the time axis.
 6. Not an alternate universe. (The Patriot's own coupled effect, a clock's lag becoming a distance, is `PATRIOT_CLOCK`'s gap reading.)
 7. Program (written from the manual; not compiled):
 
@@ -382,6 +386,8 @@ stop when a_finishes
 ```
 
 8. The x-t graph with the finish line and the two windows; the closed form t = L / v with its interval.
+
+Built, after a correction: the spec's 'touch' was wrong. At 0.01 s the windows are B's 9.970 ± 0.011 s and A's 10.000 ± 0.011 s; the centres differ by 0.030 s and each window reaches 0.011 s, so they are apart by 0.008 s and B's window ends first `[hand]`, as the run gives. Registered as TIMED_FINISH at the spec's step of 0.01 s; the steps 0.001 s (apart, B) and 0.05 s (overlap, a tie) are read from runs of the same build.
 
 ### T0-10 CLOCK_THAT_ROUNDS
 
@@ -465,6 +471,8 @@ stop at 0.001 s
 ```
 
 8. The number line with five ranges and five exact values; the x-t graph is a record (no motion).
+
+Built: the five roots are placed as the range [n, n + 1) punti from the dataset's punto (PUNTO to PUNTO_166R), which is the spec's ±0.5 punto about n + 0.5 with the punto's own range. The record CALCULATIONS_116V was added to simulation/datasets/galileo.py (each written root as its midpoint n + 0.5 punti, the least count one punto).
 
 ### T0-14 RANGE_BY_ITS_INPUT
 
