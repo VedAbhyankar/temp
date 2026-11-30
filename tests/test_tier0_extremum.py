@@ -12,7 +12,14 @@ Each number is read from the scene and checked against the closed form.
 
 import pytest
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, agrees, decimal
+from mathematics.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    agrees,
+    decimal,
+)
 from physics.kinematics import line_closed_form as closed_form
 from simulation.scene import Scene
 from simulation.uniform_field import surface_pull
@@ -36,4 +43,44 @@ def test_a_ball_thrown_up_at_20_m_per_s_tops_out_inside_a_step_at_its_closed_for
     assert agrees(event.value, height)
     dt = scene.step_size.value
     assert event.noticed.value - dt < event.window.value <= event.noticed.value  # inside a step
-    assert event.window.radius < dt / 100.0  # the window is the vertex's, not a step's
+    assert event.window.radius < dt / 100.0  # the window is the vertex's own range, far below a step
+
+
+def test_a_ball_thrown_down_reaches_its_lowest_point_and_no_maximum_is_noticed():
+    g = surface_pull("earth")
+    scene = Scene()
+    ball = scene.add_object("ball", GROUND, -THROW_SPEED, g)  # the vertex opens up: a minimum
+    bottom = scene.watch_extremum(ball.id, "position", None, "min")
+    top = scene.watch_extremum(ball.id, "position", None, "max")
+    scene.stop_at_time(decimal("3", SECOND))
+    scene.run()
+    [event] = scene.occurrences(bottom)
+    moment = closed_form.time_at_velocity(-THROW_SPEED, g, AT_REST)  # -v0 / g_R, as v0 < 0
+    depth = closed_form.position_at(GROUND, -THROW_SPEED, g, moment)  # -v0^2 / (2 g_R)
+    assert agrees(event.window, moment)  # A0.15: the vertex of the step's quadratic, t0 - v0/a
+    assert agrees(event.value, depth)
+    assert scene.occurrences(top) == []  # a vertex of the other kind is not the watch's event
+
+
+def test_a_cart_whose_acceleration_turns_negative_at_1_s_peaks_in_velocity_there():
+    scene = Scene()
+    cart = scene.add_object("cart", GROUND, AT_REST, decimal("1", METRE_PER_SECOND_SQUARED))
+    scene.schedule_acceleration(
+        cart.id, decimal("1", SECOND), decimal("-2", METRE_PER_SECOND_SQUARED)
+    )  # a change of -2 m/s^2 at 1 s: the acceleration is -1 m/s^2 from then on
+    peak = scene.watch_extremum(cart.id, "velocity", None, "max")
+    scene.stop_at_time(decimal("1.5", SECOND))
+    scene.run()
+    [event] = scene.occurrences(peak)
+    assert agrees(event.window, decimal("1", SECOND))  # A0.15: a changes sign at a step's end
+    assert agrees(event.value, decimal("1", METRE_PER_SECOND))  # v(1 s) = 1 m/s, the closed form
+    assert event.validated is None  # a velocity's extremum has no moment of the calculator
+
+
+def test_a_reading_or_an_extremum_that_is_not_named_is_refused():
+    scene = Scene()
+    ball = scene.add_object("ball", GROUND, THROW_SPEED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
+    with pytest.raises(ValueError, match="reading"):
+        scene.watch_extremum(ball.id, "acceleration", None, "max")
+    with pytest.raises(ValueError, match="max"):
+        scene.watch_extremum(ball.id, "position", None, "top")
