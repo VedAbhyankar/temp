@@ -1,0 +1,5 @@
+language 1
+scene "Example"
+param elevation = 45 deg in [10 deg, 80 deg]
+sweep elevation over 10 deg to 80 deg by 10 deg
+find elevation where 45 deg = 45 deg within 1 deg
