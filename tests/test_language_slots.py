@@ -238,7 +238,7 @@ def test_a_name_in_a_slot_is_undecided_and_refuses_nothing():
 
 AXES_GAP = ("the example puts a vector of two components on a line with no `axes 2` line; a scene has one axis unless "
             "it states so (S36, A1.14), and the sweep adds the line (12.5, B16)")
-ACCEPTED_GAPS = {name: AXES_GAP for name in ("S3.scene", "S6.scene", "S14.scene", "S32.scene", "S34.scene")}
+ACCEPTED_GAPS = {}  # the examples state their axes since the sweep (12.5, B16)
 
 
 def accepted_params():

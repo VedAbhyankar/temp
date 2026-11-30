@@ -395,6 +395,20 @@ message = "the value V lies outside its own ends, L to U"
 help = "ends that hold the value"
 
 [[code]]
+code = "E425"
+phase = "types"
+rule = "S17"
+message = "F takes N arguments, and this call gives M"
+help = "the arguments F's signature lists"
+
+[[code]]
+code = "E426"
+phase = "types"
+rule = "S17"
+message = "F has no argument named A"
+help = "one of the names F's signature lists"
+
+[[code]]
 code = "E501"
 phase = "tiers"
 rule = "S30"

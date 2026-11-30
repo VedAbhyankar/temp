@@ -1937,6 +1937,8 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 | E422 | types | S34 | the view V does not show a scene of N axes | the views for N axes |
 | E423 | types | S32 | a body with P cannot also have P' (the assumption) | leave one out |
 | E424 | types | K3 | the value V lies outside its own ends, L to U | ends that hold the value |
+| E425 | types | S17 | F takes N arguments, and this call gives M | the arguments F's signature lists |
+| E426 | types | S17 | F has no argument named A | one of the names F's signature lists |
 | E501 | tiers | S30 | T is no tier of the ladder | the nearest labels |
 | E502 | tiers | S30 | this scene stands on Tier T, and C needs Tier T' (A) | tier T', or leave C out |
 | E503 | tiers | S33 | A is no assumption a scene may bend | the bendable ids, `world.py bends` |
@@ -3350,3 +3352,8 @@ amended where the ruling changes it.
   An example that opens with `...` is a fragment: the names it uses and does not declare are declared by the lines
   `...` stands for, and the checker of the examples passes them as declared, so a golden case gives its own error only.
   The units table gives each unit its name (`name_text`: "the gram", "the second"), read by E303's message.
+- B18a: a call with the wrong count of arguments is E425, an argument named that its function does not list E426 (S17);
+  both join the error table. A let or a param whose value is a count fills a count slot (S14), read through the names'
+  table. A vector of the wrong count of components in a slot is E401 at the slot; the program-wide count of axes
+  is B19's (E419, E420). The unit's words in a help (`kilograms per cubic metre`) come from the units table's
+  `name_text`.
