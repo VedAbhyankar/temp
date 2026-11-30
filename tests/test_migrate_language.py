@@ -83,3 +83,8 @@ def test_m3_13_writes_the_tonne_the_day_the_dalton_and_the_minute():
 def test_m3_14_lists_a_program_with_no_stop_and_writes_none():
     text, notes = m.RULES["M3.14"]("scene \"x\"\n")
     assert text == "scene \"x\"\n" and [n.kind for n in notes] == ["no stop"]
+
+
+def test_m3_15_keeps_a_not_yet_line_as_a_comment():
+    text, notes = m.RULES["M3.15"]("# not yet: add_spring(A)\nscene \"x\"\n")
+    assert text == "# not yet: add_spring(A)\nscene \"x\"\n" and [n.kind for n in notes] == ["kept"]
