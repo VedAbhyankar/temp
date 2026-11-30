@@ -175,6 +175,10 @@ class _Parser:
         raise _Fail(self.pos, rule, [expected])
 
     def name(self, rule: str) -> Token:
+        """A NAME; a unit's symbol in a name's place is read as a NAME too, so names.py reports it as E303 (S2)."""
+        if self.at(K.UNIT):
+            token = self.advance()
+            return Token(kind=K.NAME, text=token.text, span=token.span)
         return self.expect(K.NAME, rule, "NAME")
 
     def text_name(self, rule: str) -> Token:

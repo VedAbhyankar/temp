@@ -334,6 +334,15 @@ _PRINTED_ENDS = re.compile(r"(\S+) \((\S+) to (\S+)\)")
 _PRINTED_EXACTLY = re.compile(r"(\S+) \(exactly\)")
 
 
+def _read_end(text: str, rounder) -> float:
+    """One end read from its text. Fraction drops the sign of a zero, so a text `-0.0` (or `-0`) gives −0.0, the
+    sign the literal keeps (B22b); every other zero, `0.0` included, gives +0.0."""
+    exact = Fraction(text)
+    if exact == 0 and text.lstrip().startswith("-"):
+        return -0.0
+    return rounder(exact)
+
+
 def read_printed(text: str) -> tuple[float, float, float]:
     """(lower, value, upper) read from the text numbers.print_range writes (K3): `V`, `V (exactly)` or
     `V (L to U)`, each end by one rounding from its exact decimal (value to nearest, L down, U up)."""
@@ -341,13 +350,13 @@ def read_printed(text: str) -> tuple[float, float, float]:
     if ends is not None:
         value_text, low_text, high_text = ends.groups()
         return (
-            _down(Fraction(low_text)),
-            _nearest(Fraction(value_text)),
-            _up(Fraction(high_text)),
+            _read_end(low_text, _down),
+            _read_end(value_text, _nearest),
+            _read_end(high_text, _up),
         )
     exact = _PRINTED_EXACTLY.fullmatch(text)
     value_text = exact.group(1) if exact is not None else text
-    value = _nearest(Fraction(value_text))
+    value = _read_end(value_text, _nearest)
     return value, value, value
 
 
