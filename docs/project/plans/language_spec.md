@@ -2702,26 +2702,26 @@ person for those that change the answers to the questions.
 
 ### 10.1 The modules
 
-Q1. The tests proper to a language (review 10, F21) are these modules. A module of the suite runs in under a minute;
+Q1. The tests proper to a language (review 10, F21) are these modules, one or more a build sprint, so sprints that run
+side by side write different modules (section 12). A module of the suite runs in under a minute;
 a run that takes longer is a tool run detached, through `tools/queue_run.py`, with its log under `logs/`.
 
 | Module | What it holds | Where it runs |
 |---|---|---|
-| `tests/test_language_tables.py` | the tables load and validate: each unit's scale exact where its kind is `exact` (`mph` is 1397/3125), each row's fields present (I6 to I8) | the suite |
-| `tests/test_language_lexer.py` | the lexer alone (Q2) | the suite |
-| `tests/test_language_parser.py` | the parser alone (Q2) | the suite |
-| `tests/test_language_types.py` | units, types and the evaluation (L12 to L15, S10 to S19) | the suite |
-| `tests/test_language_check.py` | names, signatures, tiers, axes, counts, defaults, params, sweeps and parts (S1 to S56) | the suite |
-| `tests/test_language_golden.py` | the golden diagnostics (Q3) | the suite |
+| `tests/test_language_tables.py`, `_errors.py`, `_syntax.py`, `_numbers.py`, `_form.py` | the tables (I6 to I8; `mph` is 1397/3125), the error records (E1 to E3), the tree, the shortest decimals (K3, K4), the intermediate form (I1 to I5) | the suite |
+| `tests/test_language_lexer.py`, `_parser.py` | the lexer and the parser alone (Q2) | the suite |
+| `tests/test_language_types.py`, `_literals.py`, `_evaluate.py`, `_records.py` | units, types, literals, the evaluation and the records (L12 to L15, S10 to S19, D13) | the suite |
+| `tests/test_language_names.py`, `_signatures.py`, `_slots.py`, `_statements.py`, `_tiers.py`, `_defaults.py`, `_parts.py` | the checker's rules (S1 to S56), one module a sprint (section 12) | the suite |
+| `tests/test_language_examples.py`, `_golden.py` | the specification's examples (Q4) and the golden diagnostics (Q3) | the suite |
 | `tests/test_language_generated.py` | the programs generated from the grammar (Q5) | the suite, at the counts of Q5 |
-| `tests/test_language_lower.py` | the intermediate form and the lowering (I1 to I5, W1 to W3) | the suite |
-| `tests/test_language_printer.py` | the printer's rules (K1 to K9) on the spec's examples | the suite |
-| `tests/test_language_answers.py` | the answers from a run (W6 to W10), `find` included | the suite |
-| `tests/test_language_tools.py` | each command of `world.py` on a program of `tests/language/` (T1 to T8) | the suite |
+| `tests/test_language_lower.py`, `_printer.py` | the lowering (W1 to W3) and the printer (K1 to K9) | the suite |
+| `tests/test_language_run.py`, `_answers.py`, `_find.py` | the run (W5) and the answers (W6 to W10) | the suite |
+| `tests/test_language_tools.py`, `_explain.py`, `_bends_pin.py`, `_run_ask.py` | the commands of `world.py` on programs of `tests/language/` (T1 to T8) | the suite |
+| `tests/test_language_migration.py`, `_parity.py` | the rewrite rules of M3 and the parity of one preset (Q6) | the suite |
 | `tests/test_language_conformance.py` | the specification against the tables and the code (Q9) | the suite |
 | `tests/test_language_performance.py` | the compiler's time on 200 bodies (Q8) | the suite |
 | `tests/test_language_corpus.py` | every program of `worlds/` checked, printed and lowered (Q7) | the suite |
-| `tests/test_language_tierNN.py` | one module a tier: each construct row of the tier, its example checked and lowered to its calls (B-K sprints) | the suite |
+| `tests/test_language_tierNN.py` | one module a tier: each construct row of the tier, its example checked and lowered to its calls (the K sprints of section 12) | the suite |
 | `tools/language_parity.py` | the bit-for-bit round trip of every preset's program (Q6) | detached |
 | `tools/language_corpus.py` | every program of `worlds/` run to its stop, and the generated programs at volume (Q7) | detached |
 
@@ -3072,3 +3072,163 @@ function, and the coordinator decides (item 94).
 M16. The measure. `tools/language_coverage.py` counts, by tier, the presets whose source is a program beside those
 whose program is whole, in `docs/lab/language_coverage.md` (language.md 13). After a tier's cutover its first count is
 its presets less those its record lists, each with its reason.
+
+## 12. The build plan
+
+### 12.1 How the sprints are cut
+
+B0. Each sprint below has one checkable result, the check that closes it, and is sized for a Haiku builder at high
+effort (`.claude/skills/delegation/SKILL.md`): one stage of the compiler, or four to six constructs of the table. Each
+names the files it writes, its tests and the programs it must handle. A sprint commits and pushes its branch at its
+end, and the reviewer merges it (CLAUDE.md, the delegation rules); the sprints merge in the order of the table, and
+the construct sprints of a tier before that tier's cutover. Two sprints run at once only where they write no file in
+common; the column "After" gives the sprints whose results a sprint reads, and section 12.4 gives the lanes that run
+side by side, at most seven agents at once.
+
+The new compiler grows in `simulation/language_next/` (D30), written `next/` in the tables, with its tables in
+`next/tables/`. The commands grow in `tools/world_next.py`, which runs the command `C` from the module
+`tools/scene_tools/C.py`, so two commands are two files; at the switch `tools/world_next.py` becomes `tools/world.py`
+(M8). The programs a sprint must handle are of three sets: `tests/language/accepted/` (the specification's accepted
+examples, B4), `tests/language/golden/` (the refused ones and the cases of Q3), and `tests/language/corpus/tierT/`
+(the migration's programs in language 1, B8, moved into `worlds/` at the switch).
+
+Each sprint's tests are the ones it names, run alone (`python -m pytest tests/test_language_lexer.py`); the suite, the
+corpus and the parity run are the verifier's before a merge (Q7).
+
+### 12.2 The compiler
+
+| Id | Result, the check that closes it | Files | Tests | Programs | After |
+|---|---|---|---|---|---|
+| B1 | `tables.load(1)` gives version 1's 40 keywords (L9), the token forms of L7, the 32 units of L12 with their scales as exact fractions (`mph` 1397/3125, `day` 86400) and their kinds, and the 12 functions of S17; a row with a field missing is refused with its file and line | `next/tables.py`, `next/tables/lexicon.toml`, `units.toml`, `functions.toml` | `tests/test_language_tables.py` | none | none |
+| B2 | an error record of E1 with its six fields prints the examples of S4 (E301) and S34 (E419) exactly, in text and in JSON; errors sort by span and stop at 50 with the count of the rest; `codes.toml` holds the 87 codes of section 4.4, W11 and K3 | `next/errors.py`, `next/tables/codes.toml` | `tests/test_language_errors.py` | none | none |
+| B3 | `next/tables/grammar.ebnf` equals the EBNF of section 2 with K3's uncertainty, read from this file (Q9, item 1) | `next/tables/grammar.ebnf` | `tests/test_language_conformance.py` | none | none |
+| B4 | `tools/language_examples.py` writes the specification's accepted examples and its 42 refused examples with their outputs; extracting them again changes no file (Q4) | `tools/language_examples.py`, `tests/language/accepted/`, `tests/language/golden/` | `tests/test_language_examples.py` | this specification's examples | none |
+| B5 | the tokens and the tree: a node a production of sections 2.2 to 2.6, spans and trivia left out of equality (K2); a test reads the productions from section 2 of this specification and finds a node for each | `next/syntax.py` | `tests/test_language_syntax.py` | none | none |
+| B6 | the Tier 0 re-opening of D26: `Scene.watch_extremum(object_id, reading, axis, kind)` locates a reading's extremum inside the step by the step's own rule (A0.15: the place is the step's quadratic in time, so its vertex lies at t = t₀ − v₀/a), its window the stretch of time the vertex surely lies in from the ranges of v₀ and a, its value the hull of the reading over the window; a velocity component's extremum lies at a step's end where the acceleration changes sign. A ball thrown up at 20 m/s on the Earth's pull gives a top whose window holds the calculator's moment v₀/g_R and whose value holds v₀²/(2 g_R) | `simulation/scene.py`, the module that locates the watches' events, `physics/assumptions/tier0.py`, `docs/notes/tier_notes/tier0.md` | the Tier 0 test module of the watches | none | none |
+| B7 | K3's shortest decimals: the sum 0.1 + 0.2 with no cause prints `0.30000000000000004 (0.29999999999999994 to 0.30000000000000009)`; for 10 000 random binary64 ranges, the printed ends read back to the same three numbers; K4's coherent units (`kg m^-1 s^-2`, `1/(m s)`) | `next/numbers.py` | `tests/test_language_numbers.py` | none | none |
+| B8 | the migration's rewrite (M2, M3): the presets' programs written by the present writer (run detached through `tools/queue_run.py`), and every program rewritten by M3.1 to M3.15 into `tests/language/corpus/tierT/`, with the record of M5's states so far; each rule has a test on one line, and `LONG_SHOT` and `TWO_NORMS_AT_ONCE` give `let g0` and `body "A"` | `tools/migrate_language.py`, `tests/language/corpus/` | `tests/test_language_migration.py` | `worlds/examples/`, the programs of Stop 1, the presets' programs | none |
+| B9 | the lexer of L1 to L11: the spec's accepted programs and the corpus lexed with no error; the ties of L7; INDENT and DEDENT of L5; trivia of L3; E101 to E106, E108, E109 at their spans | `next/lexer.py` | `tests/test_language_lexer.py` | accepted, corpus | B1, B2, B5 |
+| B10 | the expressions and units of sections 2.5 and 2.6: precedence of G11 (`-2^2` is −4, `(2 m)^-1`), vectors of G12, calls of G13 with named arguments, readings and samples of G14, records, the uncertainty's three forms, the unit's slash at LL(3) (place 8 of section 2.10); E214, E215, E217, E218 | `next/expressions.py` | `tests/test_language_parser.py` (expressions) | accepted | B9 |
+| B11 | the statements of sections 2.2 to 2.4 and 2.7 and the generic construct; the thirteen places of section 2.10, each decided both ways; E200 to E204, E210, E216; every accepted program and every corpus program parses | `next/parser.py` | `tests/test_language_parser.py` (statements) | accepted, corpus | B10 |
+| B12 | the parser's recovery (E4, E5): the program C2 gives both its errors; a broken property inside a block skips its line and keeps the block; a statement left out by an error still declares its name | `next/parser.py` | `tests/test_language_parser.py` (recovery) | golden | B11 |
+| B13 | the intermediate form of I1 to I5, as data with its JSON; the call of I5's example prints exactly as I5 gives it | `next/form.py` | `tests/test_language_form.py` | none | B5 |
+| B14 | the types of units and quantities (L12, L13, S10 to S13): `km/h` scales by 5/18 exactly; `deg/s` is Q(s⁻¹, 1) and `1/s` is Q(s⁻¹, 0); `J/(kg K)`; the operations of S11 and S13, with E403, E404, E409, E410 decided as values | `next/units.py`, `next/types.py` | `tests/test_language_types.py` | none | B1, B5 |
+| B15a | the literals: the scale applied once (L13: a power of ten shifts the decimal; another rational multiplies by the engine's arithmetic, rounding in the range); `+-` and `(quoted)` in the written unit (L15: `45 deg (quoted)` has radius 0.008726646259971648 rad); the ends form of K3 (E424); E107 on the scaled value; E402 | `next/evaluate.py` | `tests/test_language_literals.py` | accepted | B2, B14 |
+| B15b | the expressions: every expression evaluated once, its type and value in one walk, by `mathematics.quantity`, `mathematics.vector` and `mathematics.angles` (S19); calls through the `by` of the function table, kept on their arguments' exact values (Q8); E405, E406 | `next/evaluate.py` | `tests/test_language_evaluate.py` | accepted | B15a |
+| B15c | the records of D13: `dataset KEY "label"` as a Record, and as its 3σ range in a quantity's slot (`Measurement.range`, A0.40); E711 to E714 on real records of `simulation/datasets` | `next/records.py` | `tests/test_language_records.py` | golden | B14 |
+| B16 | the names of S2 to S8: one namespace and the per-owner ones of S4; E301 to E310, with the nearest declared name within two edits; the lets ordered by their uses, E310 on a cycle | `next/names.py` | `tests/test_language_names.py` | accepted, golden | B2, B11 |
+| B17 | the construct table's schema (I6, D28) and the matcher: a form of section 2.8 read into a production over words and typed holes; a phrase matched against a word's forms, its holes bound to slots; E220, E221 with the nearest word, E222 with the word's properties; tested on a fixture table of four rows | `next/signatures.py`, `next/tables.py` (the loader of `constructs/`), `tests/language/fixtures/constructs/` | `tests/test_language_signatures.py` | none | B1, B5 |
+| B18a | the slots' types: S18 (E401 at the value's span, both types written as units), counts (S14, E412), switches and words (S15, E413, E418), calls (S17); the vector slot on a line and in a plane (S18) | `next/check.py` | `tests/test_language_slots.py` | accepted, golden | B15b, B16, B17 |
+| B18b | the language's statements typed (S20 to S29: E407, E408, E414 to E417) and the readings of S6 from `next/tables/readings.toml` (E307, E308) | `next/statements.py`, `next/tables/readings.toml` | `tests/test_language_statements.py` | accepted, golden | B15b, B16 |
+| B19 | the tiers, the bends and the axes (S30 to S34): the tier needed by each construct, word and function, read against `physics/tiers.py`; the bends against `simulation.universe.BENDS` and each bend's form; E419 to E422, E501 to E504 | `next/stance.py` | `tests/test_language_tiers.py` | accepted, golden | B18a, B18b |
+| B20 | the counts and the defaults (S35, S36, S50 to S56): E601 to E608, E610, E605; a default record for each slot S36 lists; the force's spans of S56 | `next/defaults.py` | `tests/test_language_defaults.py` | accepted, golden | B18a, B18b |
+| B21 | the params, the sweeps and the parts (S40 to S47, W1): a sweep's members exact from the decimals (S42), the product bounded at 1000; a part read and its hash checked against a lock (S45); E701 to E705, E731 to E736 | `next/expand.py` | `tests/test_language_parts.py` | golden, with the fixtures of Q3 | B18a, B18b |
+| B22 | the printer of K1 to K9: the example of K2 printed exactly; the canonical order of K5, the layout of K6, comments kept (K7), names quoted where reserved (S2); print(parse(print(t))) = print(t) on every accepted program | `next/printer.py` | `tests/test_language_printer.py` | accepted | B5, B7, B17 |
+| K1 | Tier 0's settings: `axes`, `step`, `integrator`, `planet`, `accelerate`, `clock`, each with its forms, slots, phase, `once`, tier, assumption, calls, `say` and `example` (I6) | `next/tables/constructs/tier00.toml` | `tests/test_language_tier00.py` | the corpus of Tier 0 | B17 |
+| K2 | the `body` with its properties `x`, `v`, `a`, `mass`, `gm`, `radius`, `rate` and the call S32 chooses (E423), its template of `add_rigid_body` naming the slot `shape` whose row K8 adds (a body with a shape gives E222 until then); `metric` | `constructs/tier00.toml`, `constructs/tier01.toml` | `tests/test_language_tier00.py`, `tests/test_language_tier01.py` | the corpus of Tiers 0 and 1 | K1 |
+| K3 | the `path`, its six kinds as six forms, each kind's quantities as slots | `constructs/tier01.toml` | `tests/test_language_tier01.py` | the corpus of Tier 1 | K2 |
+| B23 | the lowering of W2 and W3 with the phases and the stable order of I3: W4's program lowers to its five calls and six default records exactly; a force written above its body is made after the body; a row with `built = false` gives E224 | `next/lower.py` | `tests/test_language_lower.py` | accepted, the corpus of Tiers 0 and 1 | B13, B19, B20, B21, K3 |
+| B24 | the run of W5: a Scene made from the form, each reference turned into its object's id; E801 at the argument's span with the assumption behind the refusal (`readings.assumptions_behind`, A0.39); E901 for any other exception; `BALL_DROP`'s program and preset give one landing event, bit for bit | `next/run.py` | `tests/test_language_run.py` | the corpus of Tier 0 | B23 |
+| B25 | the answers of W6 to W9: a reading at a time inside a step by A0.15's quadratic, a reading at an event as its hull over the window, `at each`, `max` and `min` over the steps, the variants of W7, `compare`, `evidence` through `simulation.data.compare`; E802 | `next/answers.py` | `tests/test_language_answers.py` | the corpus of Tiers 0 and 1 | B24 |
+| B26 | the commands `check` (T2, text and JSON), `fmt` (T3, with `--check` and `--diff`) and `lower` (T8) | `tools/world_next.py`, `tools/scene_tools/check.py`, `fmt.py`, `lower.py` | `tests/test_language_tools.py` | accepted, golden, corpus | B22, B23 |
+| B27 | `explain FILE` and `explain CODE` (T4, T5): W4's program reads back as T4 gives it; every construct row and statement has its sentence | `next/explain.py`, `tools/scene_tools/explain.py` | `tests/test_language_explain.py` | accepted, the corpus of Tiers 0 and 1 | B23 |
+| B28 | `bends` and `pin` (T6, T7): A7.6's page as T6 gives it; the lock written, `--check` exiting 1 on a changed part | `tools/scene_tools/bends.py`, `pin.py` | `tests/test_language_bends_pin.py` | the fixtures of Q3 | B19, B21 |
+| B29 | the editor's grammar and the manual generated (T9, T10), with Q9's items 4 to 6 for the rows built | `tools/language_assets.py`, `tools/editors/scene/`, `next/manual/`, `next/MANUAL.md` | `tests/test_language_conformance.py` (assets) | accepted | B2, B3, K1 |
+| B30 | `run` and `ask` (T8), `ask FILE --each` on one run | `tools/scene_tools/run.py`, `ask.py` | `tests/test_language_run_ask.py` | the corpus of Tier 0 | B25 |
+| B31a | the golden harness of Q3 and the cases of the codes E101 to E424 that the specification gives no example of | `tests/test_language_golden.py`, `tests/language/golden/` | the module itself | golden | B21, B26 |
+| B31b | the cases of the codes E501 to E901 that the specification gives no example of, E801 and E802 run, E901 by an injected fault | `tests/language/golden/` | `tests/test_language_golden.py` | golden | B24, B31a |
+| B32a | the generator of level 1 and the properties 1, 2 and 5 of Q5, with shrinking | `tests/language/generate.py` | `tests/test_language_generated.py` | generated | B12, B22 |
+| B32b | the generator of level 2 and the properties 3 and 4 of Q5 | `tests/language/generate.py` | `tests/test_language_generated.py` | generated | B23, B32a |
+| B33 | the watch extremes of D26 in the language: `watch W: R max` lowers to `watch_extremum` (W3), the row's `built = false` removed; the thrown ball's top read by `watch top: Ball.y max` | `next/lower.py`, `constructs/tier00.toml` | `tests/test_language_tier00.py` | a Tier 0 program of a throw | B6, B23, K3 |
+| B34 | the compiler's time (Q8): 200 bodies under 1 s, 400 under 2.2 times that | `tests/test_language_performance.py` | the module itself | generated | B23 |
+| B35 | the parity run of Q6: the recording proxy copied to `tools/scene_recorder.py`; `--tier 0` and `--tier 1` run on the corpus | `tools/language_parity.py`, `tools/scene_recorder.py` | `tests/test_language_parity.py` (one preset) | the corpus of Tiers 0 and 1 | B24 |
+| B36 | the corpus of Q7: the fast part in the suite, the detached run with the base's records shared | `tests/test_language_corpus.py`, `tools/language_corpus.py` | the module itself | corpus | B26, B27, B35 |
+| B37 | `find` (W10): `LAUNCH_45` with `find angle where range = 35 m within 1 cm` gives both angles with their proofs, and a range of 45 m, above the flight's 40.8 m, gives the cells that excluded zero | `next/search.py` | `tests/test_language_find.py` | a Tier 1 program of a launch | B25 |
+| B38 | the migration run again on the current `main` (M2 to M5): the programs formatted, checked and compared; Tiers 0 and 1 in the state migrated or listed, the later tiers in the state waiting; the record written | `tools/migrate_language.py`, `tests/language/corpus/` | `tests/test_language_migration.py` | corpus | B8, B26, B35, K3 |
+| B39 | the switch of M8, one commit | M8's list | the suite, Q7, `tests/test_architecture.py`, the style scan | `worlds/` | B23 to B38 |
+| B40 | the cutover of Tier 0 (M10 to M16): its presets built from their programs, their build functions deleted, the rule of M14 in `tests/test_architecture.py`, `Preset.from_program` reading the annotations of section 2.7 | `simulation/presets/` (Tier 0's modules, `preset.py`, `__init__.py`), `worlds/tier0/`, `tests/test_architecture.py`, `docs/lab/language_cutover.md` | `tests/test_language_tier00.py`, the parity run `--tier 0` | `worlds/tier0/` | B39, B33 |
+| B41 | the cutover of Tier 1 | `simulation/presets/` (Tier 1's modules), `worlds/tier1/`, `docs/lab/language_cutover.md` | the parity run `--tier 1` | `worlds/tier1/` | B40 |
+
+### 12.3 The constructs of Tiers 2 to 18a
+
+Each sprint below writes the rows of the construct table it names into the file of each row's earliest tier (D28),
+each row with its forms, slots, phase, `once`, tier, assumption, calls, `say` and `example`; its test module checks
+each example, its lowering to the row's calls, and the tier's programs, which move from the state waiting to migrated
+(`tools/migrate_language.py --check --tier T`). Every sprint here comes after B23; the cutover of tier T comes after
+the sprints of its rows and the cutover of the tier before it, in the ladder's order.
+
+| Id | Rows | Files (`next/tables/constructs/`) | Tests | Programs |
+|---|---|---|---|---|
+| K4 | `force`, `pair`, `third_law`, `frame` | `tier02.toml` | `tests/test_language_tier02.py` | Tier 2 |
+| K5 | `gravity`, `switch`, `unregister`, `heat_bath` | `tier03.toml` | `tests/test_language_tier03.py` | Tier 3 |
+| K6 | `collisions` (with the tier of each word), `restitution` (both forms), `rocket` with its stages and `thrust_turning` | `tier04.toml` | `tests/test_language_tier04.py` | Tier 4 |
+| K7 | `gravitation`, `spring`, `remove_spring`, `formulation` | `tier05.toml` | `tests/test_language_tier05.py` | Tier 5 |
+| K8 | `shape` (four forms), `body_in_space`, `torque`; the body's `angle` and `omega` | `tier06.toml` | `tests/test_language_tier06.py` | Tier 6 |
+| K9 | `static`, `friction`, `solver` | `tier07.toml` | `tests/test_language_tier07.py` | Tier 7 |
+| K10 | `relativity`, `gravity_at_light_speed`, `event`, `light_clock`; the readings `proper_time` and `lifetime`; the watch of proper time (W3) | `tier13b.toml`, `readings.toml` | `tests/test_language_tier13b.py` | Tier 13b |
+| K11 | `joint` (two forms), `rope`, `pulley`, `iterations`, `warm_starting`, `position_correction` | `tier08.toml` | `tests/test_language_tier08.py` | Tier 8 |
+| K12 | `rest_age`, `error_frame`; `chain`, `slinky`, `contact_spring`, `dashpot` | `tier08.toml`, `tier09.toml` | `tests/test_language_tier08.py`, `tier09.py` | Tiers 8 and 9 |
+| K13 | `drive`, `string`, `pluck`; `system`, `twin` | `tier09.toml`, `tier10.toml` | `tests/test_language_tier09.py`, `tier10.py` | Tiers 9 and 10 |
+| K14 | `phase_cloud`, `section`; the watch of arrival (W3, A9.22) | `tier10.toml` | `tests/test_language_tier10.py` | Tier 10 |
+| K15 | `electrostatics`, `charge_magnetism`, `share_charge`, the body's `charge`, `electric_field`, `magnetic_field` | `tier11a.toml` | `tests/test_language_tier11a.py` | Tier 11a |
+| K16 | `point_charge`, `shell`, `wire`, `loop`, `magnet`, `monopole` | `tier11a.toml` | `tests/test_language_tier11a.py` | Tier 11a |
+| K17 | `bar_on_rails`, `copper_tube`, `ring`, `carry_magnet`, `lenz_sign` | `tier11b.toml` | `tests/test_language_tier11b.py` | Tier 11b |
+| K18 | `field_grid`, `field_source`, `probe`, `moving_charge`, `field_formulation`, `speed_of_light` | `tier11c.toml` | `tests/test_language_tier11c.py` | Tier 11c |
+| K19 | `optical_table` with `ray`, `beam`, `lens`, `mirror`; `driven_charge` | `tier11d.toml` | `tests/test_language_tier11d.py` | Tier 11d |
+| K20 | `prism`, `slab`, `drop`, `hot_road`, `fermat_path`, `what_if` | `tier11d.toml` | `tests/test_language_tier11d.py` | Tier 11d |
+| K21 | `wave_bench` with `slit`, `double_slit`, `disc`, `gap`, `plates` | `tier11d.toml` | `tests/test_language_tier11d.py` | Tier 11d |
+| K22 | `film_wedge`, `newtons_rings`, `coating` | `tier11d.toml` | `tests/test_language_tier11d.py` | Tier 11d |
+| K23 | `gas` with its wall, hole, piston and snapshots; `brownian_grains`, `einstein_pairs`, `einstein_solids` | `tier12.toml` | `tests/test_language_tier12.py` | Tier 12 |
+| K24 | `heat_engine`, `kac_ring`, `spin_lattice`, `szilard_engine`, `urns`, `van_der_waals` | `tier12.toml` | `tests/test_language_tier12.py` | Tier 12 |
+| K25 | the actions written with `from <time>`: `reverse_gas`, `reverse_ring`, `drive_ring`, `release_field`, `ramp_spin_field`, `paint_field`, with their lowering, a run to the time and then the call (section 2.8) | the file of each row's earliest tier, from `tier12.toml` to `tier14a.toml` | the tier's module | Tiers 12 to 14a |
+| K26 | `show_phase_patch`, `start_packet`, `grid_field`, `flow` | `tier13a.toml`, `tier14a.toml` | `tests/test_language_tier13a.py`, `tier14a.py` | Tiers 13a and 14a |
+| K27 | `wave_function`, `ghz_triples`, `spin_beam`, `spin_pairs`, `universe`, `comoving_galaxy` | `tier14a.toml`, `tier14c.toml`, `tier18a.toml` | `tests/test_language_tier14a.py`, `tier14c.py`, `tier18a.py` | Tiers 14a, 14c and 18a |
+
+The constructs of the presets outside the Scene (section 2.9: the laws as calls with named arguments, `prediction`
+as a primary, complex numbers, spinors and matrices as types) are built at the stops of their tiers (Stops 12 to 15,
+`docs/project/plans/roadmap.md`), each with its own sprints, and are outside this plan.
+
+### 12.4 The lanes
+
+At most seven agents run at once (CLAUDE.md, 2026-10-12). The compiler's sprints run in waves; inside a wave the
+sprints write no file in common, so they run side by side.
+
+| Wave | Sprints side by side | Waits for |
+|---|---|---|
+| 1 | B1, B2, B3, B5, B6, B7, B8 | nothing |
+| 2 | B4, B9, B13, B14, B17 | wave 1 |
+| 3 | B10, B15a, B15c, B22, K1 | wave 2 |
+| 4 | B11, B15b, K2, B29 | wave 3 |
+| 5 | B12, B16, K3 | wave 4 |
+| 6 | B18a, B18b | B15b, B16, B17 |
+| 7 | B19, B20, B21 | wave 6 |
+| 8 | B23 | wave 7, B13, K3 |
+| 9 | B24, B26, B27, B28, B32a, B34 | B23 |
+| 10 | B25, B33, B35, B31a, B32b | wave 9 |
+| 11 | B30, B37, B31b, B36, B38 | wave 10 |
+| 12 | B39, the switch | wave 11 |
+| 13 | B40, then B41 | B39 |
+
+From wave 9 on the construct sprints of section 12.3 run beside
+the compiler's waves, in six lanes, each lane in sequence since its sprints share files:
+
+| Lane | Sprints, in order | Tiers |
+|---|---|---|
+| a | K4, K5, K6, K7 | 2 to 5 |
+| b | K8, K9, K10 | 6, 7 and 13b |
+| c | K11, K12, K13, K14 | 8 to 10 |
+| d | K15, K16, K17, K18 | 11a to 11c |
+| e | K19, K20, K21, K22 | 11d |
+| f | K23, K24, K25, K26, K27 | 12 to 18a |
+
+Waves 9 to 11 hold up to six compiler sprints, so the lanes share the seven places with them: in those waves one
+lane runs at a time beside the compiler's sprints. The switch, B39, runs alone, since it moves every file of `next/`;
+the lanes pause for it and go on after it in `simulation/language/`, all six beside B40 and B41. The cutover of each
+tier after Tier 1 follows the last sprint of its rows, in the ladder's order (M10), one sprint a tier on the model of
+B40.
+
+### 12.5 The measure
+
+The measure of the plan is the count of presets whose source is a program, by tier, in
+`docs/lab/language_coverage.md` (M16; language.md 13), beside the count of programs in each state of M5. Before B40 it
+is 0 for every tier; each cutover sprint raises its tier's count to the tier's presets less those its record lists.
