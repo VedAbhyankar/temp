@@ -73,7 +73,7 @@ def test_the_metric_is_chosen_from_the_universe_panel_as_from_the_environment(wi
     control.activated.emit(control.findData("manhattan"))
     assert window.scene.metric.name == "manhattan"
     window.refresh()
-    assert window.environment_panel.metric.currentData() == "manhattan"
+    assert window.environment_panel.metric_choice.currentData() == "manhattan"
 
 
 def test_the_norm_is_listed_by_the_metric_and_changes_live_mid_run(window, app):
@@ -105,3 +105,20 @@ def test_descartes_rules_of_impact_are_chosen_and_undone_from_the_universe_panel
     control = found["control"]
     control.activated.emit(control.findData("descartes"))
     assert window.scene.bends()["A4.16"] == "descartes"
+
+
+def test_no_widget_attribute_shadows_a_paint_device_virtual_so_the_screen_does_not_crash(window):
+    """PySide calls a Python attribute named like a virtual of QPaintDevice (metric, paintEngine)
+    as the override of that virtual. The panel's combo named metric was not callable, and the
+    sandbox segfaulted at show on screen (2026-11-30); offscreen, the call QPaintDevice.width
+    on the panel segfaults the same way."""
+    from PySide6.QtWidgets import QWidget
+
+    virtuals = ("metric", "paintEngine")
+    shadows = [
+        (type(widget).__name__, name)
+        for widget in [window, *window.findChildren(QWidget)]
+        for name in virtuals
+        if name in vars(widget)
+    ]
+    assert shadows == []

@@ -746,3 +746,14 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      Kerbal) needs a GPU view: perspective, lit spheres, many bodies at the frame budget. A prototype sprint builds it
      in Qt Quick 3D (PySide6 6.11 has it) for one preset, measures its frame time against the solid view, and the
      decision to replace the solid view follows from the measurement.
+
+157. The coordinator, 2026-11-30 (item 94): the language specification's part 1 (`language_spec.md` on branch
+     `language/design`, 1 930 lines: the lexical and full grammar, LL(1) except the unit slash at LL(3), the static
+     semantics with dimensions and angles as types, about 80 error codes) records 25 decisions; eleven change what a
+     person may write: a `language 1` line opening every program; keywords, unit symbols and function names reserved
+     (a quoted name lifts it); one slash in a unit, `kg/(m s)`, as the SI Brochure has it; a reciprocal unit after its
+     number (`0.1 1/s`); an angle a type of its own, so `rad/s` and `1/s` differ and `/ 1 rad` drops the radian; one
+     `stop` in every program (a program without one ran 2 000 000 steps); a sweep of at most 1 000 members; the tonne,
+     day and dalton spelled `tonne`, `day`, `Da`; `.scene` as the extension; includes pinned. All accepted, with one
+     change: a program writes `include earth` plainly, and `tools/world.py pin` keeps each include's SHA-256 in
+     `worlds/scene.lock`, which the compiler checks, so no one types a hash. The owner may overrule any of them.

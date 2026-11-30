@@ -272,9 +272,11 @@ class EnvironmentPanel(QWidget):
             )
         )
         self.space = Section("Metric of space", expanded=False)
-        self.metric = _choices(METRIC_CHOICES, "The metric of space, chosen before a run (A5.14)")
+        self.metric_choice = _choices(
+            METRIC_CHOICES, "The metric of space, chosen before a run (A5.14)"
+        )
         self.space.add(QLabel("Distance is measured by"))
-        self.space.add(self.metric)
+        self.space.add(self.metric_choice)
         self.collisions = Section("Collisions and contacts", expanded=False)
         self.collisions_choice = _choices(
             COLLISION_CHOICES, "How bodies meet, chosen before a run (A4.8, A7.13)"
@@ -289,8 +291,8 @@ class EnvironmentPanel(QWidget):
         self.integrator_note = caption()
         self.stepping.add(self.integrator_choice)
         self.stepping.add(self.integrator_note)
-        self.metric.activated.connect(
-            lambda index: self.sandbox.set_metric(self.metric.itemData(index))
+        self.metric_choice.activated.connect(
+            lambda index: self.sandbox.set_metric(self.metric_choice.itemData(index))
         )
         self.collisions_choice.activated.connect(
             lambda index: self.sandbox.set_collisions(self.collisions_choice.itemData(index))
@@ -407,7 +409,7 @@ class EnvironmentPanel(QWidget):
             "kept" if snapshot["third_law"] else "off: each push on its first body alone"
         )
         for combo, data, section in (
-            (self.metric, env["metric"], self.space),
+            (self.metric_choice, env["metric"], self.space),
             (self.collisions_choice, snapshot["collision_kind"], self.collisions),
             (self.integrator_choice, snapshot["integrator"], self.stepping),
         ):
