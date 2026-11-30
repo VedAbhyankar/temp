@@ -43,7 +43,7 @@ import math
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF
 
-from viz.formatting import body_label, nice_step, number
+from viz.formatting import body_label, figure_text, nice_step, number, value_with_range
 from viz.projection import PlaneProjection, fitted_plane, grid_values, visible_runs
 from viz.space_view import BODY, SpaceView, dynamics_line, values_of
 
@@ -324,13 +324,15 @@ class PlaneView(SpaceView):
                 f"{body['name']}: z = {number(z['value'], 6)} m, w = {number(w['value'], 6)} m "
                 f"(not drawn)", ink,
             )  # fmt: skip
-        x, v = values_of(body["x"]), values_of(body["v"])
+        xp, vp = body["x"]["components"], body["v"]["components"]
         self._backed_text(
             painter,
             QRectF(4, 20, 640, 16),
-            f"{body['name']}: x{prime} = {number(x[0], 6)} m, y{prime} = {number(x[1], 6)} m;  "
-            f"v_x{prime} = {number(v[0], 5)} m/s, v_y{prime} = {number(v[1], 5)} m/s, "
-            f"speed {number(body['v']['magnitude']['value'], 5)} m/s",
+            f"{body['name']}: x{prime} = {value_with_range(xp[0], 6)} m, "
+            f"y{prime} = {value_with_range(xp[1], 6)} m;  "
+            f"v_x{prime} = {value_with_range(vp[0], 5)} m/s, "
+            f"v_y{prime} = {value_with_range(vp[1], 5)} m/s, "
+            f"speed {figure_text(body['v']['magnitude'], 5)}",
             ink,
         )
         if "mass" in body:

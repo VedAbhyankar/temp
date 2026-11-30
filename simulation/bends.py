@@ -987,3 +987,40 @@ universe.register_bend(
     checked=_coupling,
     rule=_coupling_rule,
 )
+
+
+# --- Tier 5: a body inside a body's radius (A5.47) -------------------------------------------
+
+
+def _inside_rule(on):
+    if on:
+        return ("a body may lie inside a body with a radius and feel the point-mass pull there, "
+                "G M / r^2, where a uniform sphere's pull falls linearly to zero at its centre")
+    return ("a body whose place may lie inside a body's radius is refused, since the point-mass "
+            "pull is not the sphere's inside it")
+
+
+def _inside_changed(scene):
+    """The scene's gravitation, where it has one, takes the universe's choice (A5.47)."""
+    found = scene._fields.get("gravitation")  # the field object the scene holds
+    if found is not None:
+        found.inside_allowed = bool(scene.rule("A5.47"))  # A5.47, as the universe has it
+
+
+universe.register_bend(
+    "A5.47",
+    "A body inside a body's radius",
+    tier=5,
+    ours="a body whose place may lie inside a body's radius is refused: the point-mass pull "
+    "G M / r² holds only outside a sphere (Principia I, Props. 70-73)",
+    parameter="the pull inside a radius",
+    kind="switch",
+    ours_value=False,
+    allowed="on or off",
+    meaning="On, a body inside a body with a radius feels the point-mass pull G M / r² there. "
+    "The pull stays central and its pairs equal and opposite, so momentum and energy are kept; "
+    "it is wrong inside a uniform sphere, whose pull falls linearly to zero at the centre.",
+    checked=_switch,
+    rule=_inside_rule,
+    changed=_inside_changed,
+)
