@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 from simulation.language.lexer import tokenize  # noqa: E402
 from simulation.language.units import UNITS as PRESENT_UNITS  # noqa: E402
 
-RULE_ORDER = ("M3.1",)
+RULE_ORDER = ("M3.2", "M3.1")
 
 # The names version 1 reserves (L9, L12, S17): a bare name may not be one of them (D3, rule S2).
 VERSION1_KEYWORDS = frozenset("""language scene part tier let param sweep include bend model watch stop ask
@@ -247,8 +247,24 @@ def m3_1(text):
     return "language 1\n" + text, [Note(1, "M3.1", "applied", "language 1 as the first line")]
 
 
+def m3_2(text):
+    """M3.2: a slash followed by a product, or two slashes: kg/m s is kg s/m, J/kg/K is J/(kg K) (D4)."""
+    tokens = tokens_of(text)
+    edits, notes = [], []
+    for span in unit_spans(tokens):
+        if span.reciprocal or not needs_rewrite(span.parts):
+            continue
+        first, last = tokens[span.start], tokens[span.end - 1]
+        new = canonical_unit(span.parts)
+        old = raw_between(text, first.line, first.col, end_col(last))
+        edits.append((first.line, first.col, end_col(last), new))
+        notes.append(note(first, "M3.2", "applied", f"{old} -> {new}"))
+    return replace(text, edits), notes
+
+
 RULES = {
     "M3.1": m3_1,
+    "M3.2": m3_2,
 }
 
 

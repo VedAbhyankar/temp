@@ -18,3 +18,11 @@ def rewrite(rule, text):
 
 def test_m3_1_inserts_the_version_line_first():
     assert rewrite("M3.1", "scene \"x\"\n") == "language 1\nscene \"x\"\n"
+
+
+def test_m3_2_moves_a_numerator_above_the_slash():
+    assert rewrite("M3.2", "let k = 2 kg/m s\n") == "let k = 2 kg s/m\n"
+
+
+def test_m3_2_brackets_a_second_slash_below_the_line():
+    assert rewrite("M3.2", "let c = 4186 J/kg/K\n") == "let c = 4186 J/(kg K)\n"
