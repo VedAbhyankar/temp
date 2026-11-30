@@ -24,9 +24,9 @@ Sagredo's numbers are the illustration of a claim, as his "v.g." (*verbi gratia*
 | Sagredo's figure | In metres and seconds | How it is read |
 |---|---|---|
 | two beats of the pulse | {{eval:number(ch03.sagredo_numbers()["beats"][0], 2)}} to {{eval:number(ch03.sagredo_numbers()["beats"][1], 2)}} s | two beats at 120 and at 60 a minute; a chosen range |
-| twenty braccia | {{eval:number(ch03.sagredo_numbers()["twenty"][0], 3)}} to {{eval:number(ch03.sagredo_numbers()["twenty"][1], 3)}} m | 20 times the braccio's ends |
-| the ship's speed | {{eval:number(ch03.sagredo_numbers()["speed"][0], 3)}} to {{eval:number(ch03.sagredo_numbers()["speed"][1], 3)}} m/s | twenty braccia over two beats, by the quotient's corners |
-| the mast that falls in two beats | {{eval:number(ch03.sagredo_numbers()["mast"][0], 3)}} to {{eval:number(ch03.sagredo_numbers()["mast"][1], 3)}} m | ½ $g_R$ t², the law of squares of {{ref:ch:2}} |
+| twenty braccia | {{eval:number(ch03.sagredo_numbers()["twenty"][0], 4)}} to {{eval:number(ch03.sagredo_numbers()["twenty"][1], 4)}} m | 20 times the braccio's ends |
+| the ship's speed | {{eval:number(ch03.sagredo_numbers()["speed"][0], 4)}} to {{eval:number(ch03.sagredo_numbers()["speed"][1], 4)}} m/s | twenty braccia over two beats, by the quotient's corners |
+| the mast that falls in two beats | {{eval:number(ch03.sagredo_numbers()["mast"][0], 4)}} to {{eval:number(ch03.sagredo_numbers()["mast"][1], 4)}} m | ½ $g_R$ t², the law of squares of {{ref:ch:2}} |
 | a thousand braccia | {{eval:number(ch03.sagredo_numbers()["shots"][0][0], 4)}} to {{eval:number(ch03.sagredo_numbers()["shots"][0][1], 4)}} m | the braccio's ends |
 | ten thousand braccia | {{eval:number(ch03.sagredo_numbers()["shots"][3][0], 4)}} to {{eval:number(ch03.sagredo_numbers()["shots"][3][1], 4)}} m | the braccio's ends |
 
