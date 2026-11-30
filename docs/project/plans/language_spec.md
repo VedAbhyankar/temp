@@ -3322,3 +3322,8 @@ amended where the ruling changes it.
   in the parse's `declared` list, which the names (B16) read, so a later use gives no second error. The declaring
   statements are `let`, `param`, `sweep`, `find` and each top-level construct (S4). An unexpected indent skips its
   block; an error is reported once for its primary span.
+- B16: a scene has one axis unless an `axes` line says otherwise (S36, the Scene's own count), so an example that
+  uses a second axis writes `axes 2` after its `...`; the examples are swept to that, and their spans move with them.
+  An example that opens with `...` is a fragment: the names it uses and does not declare are declared by the lines
+  `...` stands for, and the checker of the examples passes them as declared, so a golden case gives its own error only.
+  The units table gives each unit its name (`name_text`: "the gram", "the second"), read by E303's message.
