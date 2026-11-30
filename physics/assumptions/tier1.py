@@ -467,26 +467,24 @@ ASSUMPTIONS = (
     Assumption(
         "A1.30",
         "A determinant is taken of a square matrix",
-        "The determinant of a matrix is taken of a square one, by the expansion along its first "
-        "row, the Leibniz sum of signed products of one entry from each row and column. Each "
-        "product and sum has its range from the ends by the corner rule and by outward sums "
-        "(A0.8). Its entries' ranges are the box over which the determinant's extremes lie at "
-        "the corners, since it is linear in each entry.",
+        "The determinant is taken of a square matrix, by the Leibniz sum of signed products, one entry from each row and column; its range's ends lie at corners, since it is linear in each entry. Long text: docs/notes/tier_notes/tier1.md, A1.30.",
         [f"{_MATRIX}.determinant", f"{_MATRIX}.determinant_hull"],
         [
             f"{_MATRIX_TESTS}test_the_determinant_of_the_columns_is_their_triple_product_on_every_corner_of_the_box",
             f"{_MATRIX_TESTS}test_the_determinant_follows_its_law_for_small_matrices_and_refuses_what_is_not_square",
             f"{_MATRIX_TESTS}test_the_determinant_range_is_within_rounding_of_the_exact_hull_over_the_box",
         ],
+        kind="numerical",
+        limit="Margin: the entries' ranges over the box. The determinant's range is exact over the corners, up to the outward rounding of A0.8 (Moore 1966, interval analysis).",
+        bend=NoBend("the determinant is a function of the entries, with no physical value to bend"),
+        lift="held",
+        shown_by=("none yet", ),
+        book="none yet",
     ),
     Assumption(
         "A1.31",
-        "A symmetric matrix is factored only where its pivots are surely positive",
-        "A shift A - σI is factored by Cholesky's method only when the matrix is square and "
-        "symmetric, each pair of entries M_ij and M_ji agreeing on a common range, and every pivot "
-        "of the factorisation has a range wholly above zero; a pivot whose range reaches zero "
-        "refuses the factorisation, with no proof of positive definiteness. The least eigenvalue "
-        "of a symmetric matrix is then bounded below by the upper end of σ.",
+        "Cholesky only where pivots are surely positive",
+        "Cholesky's method factors a shifted matrix only when it is square and symmetric and every pivot's range lies wholly above zero; a pivot reaching zero refuses it, with no proof of definiteness. Long text: docs/notes/tier_notes/tier1.md, A1.31.",
         [
             f"{_MATRIX}.cholesky_shifted",
             f"{_MATRIX}.least_eigenvalue_bound",
@@ -499,15 +497,17 @@ ASSUMPTIONS = (
             f"{_MATRIX_TESTS}test_a_per_kilogram_matrix_has_a_proven_bound_on_its_least_eigenvalue_without_a_root",
             f"{_MATRIX_TESTS}test_the_ldl_pivots_multiply_to_the_exact_determinant_of_the_shifted_matrix",
         ],
+        kind="numerical",
+        limit="Margin: the least pivot's range over zero. A pivot reaching zero refuses the factorisation, so no bound is given where definiteness is unproven (Benoît 1924, the method of Cholesky; Golub and Van Loan 2013, ch. 4).",
+        bend=NoBend("the factorisation is a proof with a refusal, and no bend sets a value of it"),
+        lift="held",
+        shown_by=("none yet", ),
+        book="none yet",
     ),
     Assumption(
         "A1.32",
-        "A polygon of kicks stands for a circle to its model error",
-        "A body kicked toward the centre at n equal intervals moves on a polygon whose sides are straight between kicks, "
-        "whose vertices lie on the circle, and whose angle turned between kicks, ωΔt = 2π/n, is the criterion: the "
-        "polygon's greatest gap from the circle, R(1 − cos(ωΔt/2)), lies within its first-order model error "
-        "R(ωΔt)²/8, and the triangles from the centre to its sides are equal. The passage holds where the criterion is "
-        "small; the kicks are the velocity's turns, and no derivative bound holds across them.",
+        "A polygon of kicks models a circle",
+        "A body kicked toward the centre at n equal intervals moves on a polygon inscribed in the circle; its greatest gap from the circle, R(1 - cos(ωΔt/2)), lies within the model error R(ωΔt)²/8. Long text: docs/notes/tier_notes/tier1.md, A1.32.",
         [
             "physics.kinematics.polygon.polygon_gap",
             "physics.kinematics.polygon.polygon_model_error",
@@ -517,6 +517,12 @@ ASSUMPTIONS = (
             "tests/test_tier1_polygon.py::test_each_gap_lies_within_its_model_error_and_the_gap_falls_as_one_over_n_squared",
             "tests/test_tier1_polygon.py::test_the_triangles_from_the_centre_to_the_sides_all_have_one_area",
         ],
+        kind="idealisation",
+        limit="Margin: ωΔt = 2π/n, the angle turned between kicks. The gap is R(ωΔt)²/8 to first order, so the polygon models the circle while ωΔt is small (Archimedes, Measurement of a Circle).",
+        bend=NoBend("the kick interval is the scene's choice of step, and its model error is declared, not bent"),
+        lift="held",
+        shown_by=("none yet", ),
+        book="none yet",
     ),
 )
 

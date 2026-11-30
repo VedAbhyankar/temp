@@ -309,13 +309,13 @@
 "A1.31",
 1,
 "engine",
-"A symmetric matrix is factored only where its pivots are surely positive"
+"Cholesky only where pivots are surely positive"
 ],
 [
 "A1.32",
 1,
 "engine",
-"A polygon of kicks stands for a circle to its model error"
+"A polygon of kicks models a circle"
 ],
 [
 "A2.1",

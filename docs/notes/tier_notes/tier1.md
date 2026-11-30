@@ -1211,3 +1211,15 @@ The unit vector of a vector is the vector divided by its length, and it points n
 ### A1.29 A matrix is a rectangle of quantities of one dimension
 
 A matrix's rows have one length, its entries are quantities of one dimension, and it acts on a vector of its number of columns: M v is the columns scaled by the components and summed. Two matrices add or subtract only of one shape and one dimension, and a matrix is scaled by a number or a quantity. A matrix never changes once made. The transpose exchanges rows and columns, and the product of an r-by-n and an n-by-c matrix needs the inner dimensions to agree.
+
+### A1.30 A determinant is taken of a square matrix
+
+The determinant of a matrix is taken of a square one, by the expansion along its first row, the Leibniz sum of signed products of one entry from each row and column. Each product and sum has its range from the ends by the corner rule and by outward sums (A0.8). Its entries' ranges are the box over which the determinant's extremes lie at the corners, since it is linear in each entry.
+
+### A1.31 A symmetric matrix is factored only where its pivots are surely positive
+
+A shift A - σI is factored by Cholesky's method only when the matrix is square and symmetric, each pair of entries M_ij and M_ji agreeing on a common range, and every pivot of the factorisation has a range wholly above zero; a pivot whose range reaches zero refuses the factorisation, with no proof of positive definiteness. The least eigenvalue of a symmetric matrix is then bounded below by the upper end of σ.
+
+### A1.32 A polygon of kicks stands for a circle to its model error
+
+A body kicked toward the centre at n equal intervals moves on a polygon whose sides are straight between kicks, whose vertices lie on the circle, and whose angle turned between kicks, ωΔt = 2π/n, is the criterion: the polygon's greatest gap from the circle, R(1 − cos(ωΔt/2)), lies within its first-order model error R(ωΔt)²/8, and the triangles from the centre to its sides are equal. The passage holds where the criterion is small; the kicks are the velocity's turns, and no derivative bound holds across them.
