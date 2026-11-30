@@ -2008,7 +2008,8 @@ class Scene(
             if self._axes > 3:  # A1.14, A5.3: Gauss's law in d axes, the pull as 1 / r^(d - 1)
                 power = self._axes - 1
             rate = self.rule("A5.2")  # A5.2, G's rate of change as the universe has it
-            self._add_field("gravitation", environment.Gravitation("force", power, rate))
+            inside = self.rule("A5.47")  # A5.47, a body inside a radius, as the universe has it
+            self._add_field("gravitation", environment.Gravitation("force", power, rate, inside))
             self._fields["gravitation"].at(self._time)  # A5.2: G as it is now
             self._fields_changed()
         elif "gravitation" in self._fields:
@@ -2079,7 +2080,9 @@ class Scene(
         `bodies`, and the G M's follow the same order."""
         if found.kind != "gravitation":
             return found
-        return found.by_gm([bodies[k].gm for k in sorted(members)])  # A5.43
+        found = found.by_gm([bodies[k].gm for k in sorted(members)])  # A5.43
+        return found.by_radius(  # A5.47: each member's name and radius, None for a point
+            [(bodies[k].name, bodies[k].radius) for k in sorted(members)])
 
     def _law(self):
         """What moves the bodies with a mass, as the engine's Law for the World (A5.8, A5.15).
