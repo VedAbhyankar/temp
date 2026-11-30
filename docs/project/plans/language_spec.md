@@ -1181,15 +1181,15 @@ A product or quotient of two vectors, a quantity over a vector and a vector's po
 ```
 ...
 let p = (3, 4) m
-let s = norm(p)
+let d = norm(p)
 ```
 
-accepted: s is 5 m. Refused:
+accepted: d is 5 m. Refused:
 
 ```
 ...
 let p = (3, 4) m
-let s = p * p
+let d = p * p
 ```
 
 ```
@@ -3295,3 +3295,25 @@ amended where the ruling changes it.
   properties against its owner's slots (B18a). A row's tier is the earliest tier of its calls in the presets (D28):
   `metric` stands in Tier 1 with `euclidean`, its other words at 5. A slot whose default rests on no assumption
   (`x` and `v` start at the zero vector by the program's own words) records none.
+- B15b: E409 covers every sum whose two sides differ in type: two quantities that differ in dimension or in angle
+  exponent, two vectors of one n whose components differ, a quantity and a vector; a vector's type is written
+  `V(n, U)`. The function `angle(u, w)` is `mathematics.vector.angle`, built by a mathematics sprint as the arccos
+  (`mathematics.trigonometric.acos`) of the dot product over the product of the norms, its argument's enclosure cut to
+  [−1, 1]; until it is built the evaluator leaves it undecided. A call's count of arguments and its named arguments
+  are checked with the call slots by B18a (S17).
+- B22b: the unit stands between the number and its ends, in the grammar's order (`0.3 m (0.29 to 0.31)`). K4 writes
+  `rad` after the base units, above the slash for a positive exponent and below it for a negative one (`m rad/s`). A
+  literal `-0.0` keeps its sign: the unary minus of zero gives −0.0, and the reader keeps it (B15a's reader is
+  corrected with B16).
+- B11: S13's examples name the length `d` (`s`, the second, is a unit, so `let s` is E303 by S2). A quoted text
+  where the grammar takes a string (`description`, `scene`'s title, `say`, a dataset's label, `follow`'s caption) is a
+  string node; a quoted text is a name only in a name's place (S2). A comment on the lines before a
+  block's first property attaches to that property (L3). E215 names the signature's word wherever the statement's
+  production has one; the statements without one give the table's help. The programs under `worlds/` that lack the
+  `language 1` line are the migration's (M2).
+- The function `angle(u, w)` is `mathematics.trigonometric.angle`, at Tier 11d: `mathematics/vector.py` is Tier 1
+  and may not import the arccos of Tier 11d (rule 3), so the function stands in the earliest module that admits both,
+  and the function table's row names that module and that tier.
+- K3: the six forms of a path stand on its `kind` property, a row owned by `path`; on the path row they would collide.
+  A template may name a builder and its arguments (`build`, `build_args`) beside a Scene call (W1). The defaults of
+  `pole`, `phase` and `rate_change` are S36's, added with their assumptions by B20. A polygon takes phase zero only.
