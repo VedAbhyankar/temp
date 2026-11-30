@@ -955,3 +955,39 @@ When the scene refuses a call or a step fails its check, the assumptions behind 
 
 A measured figure enters with its source and the standard uncertainty sigma its source states, one standard deviation; a probable error, as older sources give, is converted, sigma = PE / 0.6745, and a stated maximum a, the bound a source gives its error, is read as a rectangular distribution, sigma = a / sqrt(3) (JCGM 100:2008, section 4.3.7). Its range spans 3 sigma either side. A theory's prediction, a proven range, agrees with it when some value the prediction allows lies within 3 sigma, disagrees when every value lies beyond 5 sigma, and is in tension between. Each verdict is statistical: a measurement proves no range. A figure printed without an uncertainty takes its sigma from the scatter of its table about a model, labelled so (it cannot test that model), or else is a statement, and every comparison with it is undecided. A measured bound is an upper limit, and a prediction beside it is allowed when some value it allows lies below the bound, else excluded. A truncated theory carries its model error m beside its numerical range, a labelled standard uncertainty (the first omitted term, a sourced estimate, or a fit's residual), and a comparison combines it with the measured sigma in quadrature, sqrt(sigma^2 + m^2).
 
+### A0.41 Current is a base dimension, in amperes
+
+Current is a base dimension beside length, time, mass and temperature, held in amperes: a coulomb is an ampere second, a volt a kg m^2/(s^3 A), a tesla a kg/(s^2 A), and a charge cannot be added to a time. Added when Tier 11 opened (the SI of 2019 fixes the elementary charge exactly).
+
+### A0.42 Temperature is a base dimension, in kelvins
+
+Temperature is a fifth base dimension beside length, time and mass, held in kelvins: a temperature cannot be added to an energy, and Boltzmann's constant, in joules per kelvin, turns one into the other. Added when Tier 12 opened (the SI of 2019 fixes the constant exactly).
+
+### A0.43 A scene's universe: an assumption bent is bent where it is enforced
+
+A scene may bend an assumption its tier registers as bendable: our universe's rule, the parameter that bends it and its allowed range are registered with it. The bend is a value of that parameter within its allowed range, chosen before a run or at any moment as its registration says, and refused otherwise, as is a bend that would leave outside its rule something the scene already holds. The code that enforces the assumption reads the scene's rule on the line of its check, and a refusal there names the assumption and the bend. A conservation law a bend withdraws is no longer promised, and the Laws table names the bend. Our universe's value unbends it.
+
+### A0.44 A register keeps a set count of binary places
+
+A number held in a fixed-point register is cut after its binary places toward zero, exactly: 1/10 s in the Patriot's 23 places is 838860/2^23 s, short by 0.1 x 2^-20 s. A range that spans a tick of the register has two possible cuts and is refused. Added when Tier 0 was re-opened for the history of numbers (GAO/IMTEC-92-26). Bendable (A0.43, Stop 1): a register that rounds to the nearest place or keeps its number exactly (mathematics.register.held).
+
+### A0.45 A velocity may be given by place: the rate law v = k x
+
+A RateParticle1D has its velocity given by its place, v = k x, with k in 1/s: Sagredo's rule of a speed in proportion to the distance fallen. A0.14 holds for it in a new form: nothing about the body derives its motion, which the law gives outright. Forward Euler steps it, x += k x dt, and declares its error, |x| u^2 / (2 (1 - u)) with u = |k| dt, refused unless u < 1/2. Its exact motion is x0 e^(k t). Added when Tier 0 was re-opened for Galileo's refutation (Two New Sciences, Third Day).
+
+### A0.46 A clock register counts whole ticks
+
+A scene may keep its time as an embedded computer did: a count of ticks times the tick as a register holds it (A0.44). The scene's clock stays exact; the register's time and its lag behind the clock, n times the tick less its cut, are readings. The count is the time over the tick, and a time that is no whole number of ticks is refused.
+
+### A0.47 A body on a rate law moves by its law alone
+
+A body whose velocity is k x lives on a line and is stepped with the rest, on the one clock, and checked each step against x0 e^(k t). It takes no given velocity or acceleration, scheduled or set, and no watch: its law gives both, and its calculator has no closed-form roots.
+
+### A0.48 A bare number leaves a quantity only when exact
+
+A quantity of radius 0 converts to its value, which is its exact value (A0.8); a ranged quantity has no single number, and float() of it is refused: the exact value is any member of an interval of positive width, and one float would state one of them without proof. A caller that needs the nominal midpoint reads .value, and one that needs a proven bound reads .lower or .upper. Added in the rigour sweep (sprint F4).
+
+### A0.49 One named check for every refusal, on one thread
+
+Every refusal goes through enforce(id, holds, message, error, lift=kind): the id travels in the message and on the exception, a condition the ranges cannot decide raises naming the id and A0.11 in every mode, and a check of kind HELD, or of an assumption the ledger does not lift, raises in every mode. In creative mode, a `with lifting(ledger):` block, a liftable check that fails is recorded and the run goes on. The engine runs on one thread: the regime is a module list, read by the thread that pushed it, so no module of engine/ or simulation/ starts another thread or process that would run a check outside the block. The exceptions are the offline precomputation of simulation/neptune.py, which runs no Scene and whose worker processes run in our universe, and the lattice of a film of light (simulation/film_readings.light_frame), whose workers compute Lienard and Wiechert's terms with c and k passed in, and only for a scene that bends no law outside a lifting block; any other scene's lattice is read on the one thread.
+

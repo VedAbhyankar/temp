@@ -315,15 +315,8 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A0.43",
-        "A scene's universe: an assumption bent is bent where it is enforced",
-        "A scene may bend an assumption its tier registers as bendable: our universe's rule, "
-        "the parameter that bends it and its allowed range are registered with it. The bend "
-        "is a value of that parameter within its allowed range, chosen before a run or at any "
-        "moment as its registration says, and refused otherwise, as is a bend that would leave "
-        "outside its rule something the scene already holds. The code that enforces the "
-        "assumption reads the scene's rule on the line of its check, and a refusal there names "
-        "the assumption and the bend. A conservation law a bend withdraws is no longer promised, "
-        "and the Laws table names the bend. Our universe's value unbends it.",
+        "A bend is read where it is enforced",
+        "A scene may bend an assumption its tier registers as bendable; the check that enforces it reads the scene's rule on its own line, and our universe's value unbends it. Long text: docs/notes/tier_notes/tier0.md, A0.43.",
         [
             "simulation.universe.register_bend",
             "simulation.universe.bend_of",
@@ -342,14 +335,16 @@ ASSUMPTIONS = (
             "tests/test_simulation_universe.py::test_a_law_a_bend_withdraws_is_not_promised_and"
             "_names_the_bend",
         ],
+        kind="convention",
+        bend=NoBend("this is the mechanism of bends, not a bend: it has no value to set"),
+        lift="held",
+        shown_by=("LEFT_HANDED_WORLD", "FRICTION_THAT_PUSHES", "STATIC_BELOW_KINETIC",),
+        book="none yet",
     ),
     Assumption(
         "A0.46",
         "A clock register counts whole ticks",
-        "A scene may keep its time as an embedded computer did: a count of ticks times the tick "
-        "as a register holds it (A0.44). The scene's clock stays exact; the register's time and "
-        "its lag behind the clock, n times the tick less its cut, are readings. The count is "
-        "the time over the tick, and a time that is no whole number of ticks is refused.",
+        "A scene may keep its time as a count of ticks times the tick, as a register holds it; the scene's clock stays exact, and the register's lag is a reading. Long text: docs/notes/tier_notes/tier0.md, A0.46.",
         [
             "simulation.history.HistoryMixin.register_ticks",
             "simulation.history.HistoryMixin.register_time",
@@ -360,14 +355,17 @@ ASSUMPTIONS = (
             "tests/test_tier0_history.py::test_a_register_refuses_a_time_that_is_no_whole_number"
             "_of_ticks",
         ],
+        kind="numerical",
+        limit="Margin the register's lag, in seconds: the count times the tick less its cut. It grows by up to one tick of A0.44's cut per tick counted (GAO/IMTEC-92-26, 1992).",
+        bend=NoBend("the register's time is a reading of the exact clock, which stays exact; A0.44 bends the cut that the reading takes"),
+        lift="held",
+        shown_by=("PATRIOT_CLOCK", "CLOCK_WITHOUT_A_LEAST_COUNT",),
+        book="none yet",
     ),
     Assumption(
         "A0.47",
-        "A body on a rate law moves by its law alone",
-        "A body whose velocity is k x lives on a line and is stepped with the rest, on the one "
-        "clock, and checked each step against x0 e^(k t). It takes no given velocity or "
-        "acceleration, scheduled or set, and no watch: its law gives both, and its calculator "
-        "has no closed-form roots.",
+        "A rate body moves by its law alone",
+        "A body whose velocity is k x takes no given velocity or acceleration, and no watch: its law gives both, and its calculator has no closed-form roots. Long text: docs/notes/tier_notes/tier0.md, A0.47.",
         [
             "simulation.history.HistoryMixin.add_rate_object",
             "simulation.history.HistoryMixin._refuse_rate_body",
@@ -377,6 +375,12 @@ ASSUMPTIONS = (
             "tests/test_tier0_history.py::test_a_scene_runs_sagredos_rule_and_checks_it_against"
             "_the_exponential",
         ],
+        kind="scope",
+        limit="Margin the given velocity v0 against the law's k x0, in m/s. Any difference is refused, so the scene never runs such a body; the error is the amount refused.",
+        bend=NoBend("a body with two laws is refused, not run; a bend would run it, which is a different scene"),
+        lift="held",
+        shown_by=("SPEED_PROPORTIONAL_TO_DISTANCE",),
+        book="none yet",
     ),
 )
 

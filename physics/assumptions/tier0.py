@@ -453,82 +453,77 @@ ASSUMPTIONS = (
     Assumption(
         "A0.41",
         "Current is a base dimension, in amperes",
-        "Current is a base dimension beside length, time, mass and temperature, held in "
-        "amperes: a coulomb is an ampere second, a volt a kg m^2/(s^3 A), a tesla a "
-        "kg/(s^2 A), and a charge cannot be added to a time. Added when Tier 11 opened (the SI "
-        "of 2019 fixes the elementary charge exactly).",
+        "Current is a base dimension beside length, time, mass and temperature, held in amperes: a coulomb is an ampere second, and a charge cannot be added to a time. Long text: docs/notes/tier_notes/tier0.md, A0.41.",
         [f"{_QUANTITY}.Dimension.__init__"],
         [f"{_ARITHMETIC}test_a_coulomb_passing_in_a_second_is_a_current_of_one_ampere"],
+        kind="invariant",
+        bend=NoBend("a dimension is not bent: the same dimension in other units is the same dimension"),
+        lift="held",
+        shown_by=("none yet",),
+        book="docs/book/src/01-numbers.md",
     ),
     Assumption(
         "A0.42",
         "Temperature is a base dimension, in kelvins",
-        "Temperature is a fifth base dimension beside length, time and mass, held in kelvins: "
-        "a temperature cannot be added to an energy, and Boltzmann's constant, in joules per "
-        "kelvin, turns one into the other. Added when Tier 12 opened (the SI of 2019 fixes "
-        "the constant exactly).",
+        "Temperature is a base dimension held in kelvins, so a temperature cannot be added to an energy; Boltzmann's constant turns one into the other. Long text: docs/notes/tier_notes/tier0.md, A0.42.",
         [f"{_QUANTITY}.Dimension.__init__"],
         [f"{_ARITHMETIC}test_a_joule_per_kelvin_times_300_kelvins_is_300_joules"],
+        kind="invariant",
+        bend=NoBend("a dimension is not bent: the same dimension in other units is the same dimension"),
+        lift="held",
+        shown_by=("none yet",),
+        book="docs/book/src/01-numbers.md",
     ),
     Assumption(
         "A0.44",
-        "A register keeps a set count of binary places",
-        "A number held in a fixed-point register is cut after its binary places toward zero, "
-        "exactly: 1/10 s in the Patriot's 23 places is 838860/2^23 s, short by 0.1 x 2^-20 s. "
-        "A range that spans a tick of the register has two possible cuts and is refused. Added "
-        "when Tier 0 was re-opened for the history of numbers (GAO/IMTEC-92-26). Bendable (A0.43, "
-        "Stop 1): a register that rounds to the nearest place or keeps its number exactly "
-        "(mathematics.register.held).",
+        "A register keeps a set count of places",
+        "A number held in a fixed-point register is cut after a set count of binary places, toward zero; a range spanning a tick of the register is refused. Long text: docs/notes/tier_notes/tier0.md, A0.44.",
         ["mathematics.register.chopped", "mathematics.register.held"],
         [
             f"{_HISTORY}test_a_tenth_chopped_to_23_binary_places_is_a_tenth_less_one_part_in_2_to_the_20",
             f"{_HISTORY}test_a_chop_the_range_cannot_decide_is_refused",
             "tests/test_stop01_bends.py::test_a_register_chops_ours_rounds_to_the_nearest_or_keeps_the_tenth",
         ],
+        kind="numerical",
+        limit="Margin the cut error in ticks: up to one tick, 2^-n s for n binary places. Past it the cut is wrong by that much: 1/10 s in 23 places misses by 0.1 x 2^-20 s, about 9.5e-8 s (GAO/IMTEC-92-26, 1992).",
+        bend="A0.44",
+        lift="held",
+        shown_by=("CLOCK_THAT_ROUNDS", "CLOCK_WITHOUT_A_LEAST_COUNT",),
+        book="none yet",
     ),
     Assumption(
         "A0.45",
-        "A velocity may be given by place: the rate law v = k x",
-        "A RateParticle1D has its velocity given by its place, v = k x, with k in 1/s: Sagredo's "
-        "rule of a speed in proportion to the distance fallen. A0.14 holds for it in a new form: "
-        "nothing about the body derives its motion, which the law gives outright. Forward Euler "
-        "steps it, x += k x dt, and declares its error, |x| u^2 / (2 (1 - u)) with u = |k| dt, "
-        "refused unless u < 1/2. Its exact motion is x0 e^(k t). Added when Tier 0 was re-opened "
-        "for Galileo's refutation (Two New Sciences, Third Day).",
+        "Velocity given by place, v = kx",
+        "A RateParticle1D's velocity is v = k x, a law taken as given, stepped forward by Euler; its error is declared and the step refused unless |k dt| < 1/2. Long text: docs/notes/tier_notes/tier0.md, A0.45.",
         [f"{_ENGINE}.rate_law.RateParticle1D.step"],
         [
             f"{_HISTORY}test_sagredos_body_at_rest_at_the_start_never_leaves_it",
             f"{_HISTORY}test_sagredos_body_from_one_metre_holds_the_exponential",
             f"{_HISTORY}test_a_rate_step_too_long_for_its_bound_is_refused",
         ],
+        kind="law",
+        limit="Margin u = |k dt|, which must stay below 1/2. At u = 0.4 the declared error |x| u^2 / (2 (1 - u)) is 0.13 |x|; at u of 1/2 or more the step is refused (Hairer, Norsett and Wanner 1993, II.1; Galileo 1638, Third Day).",
+        bend=NoBend("the rate law belongs to this particle; an alternate rate law is a new law, registered when an alternate universe needs it"),
+        lift="held",
+        shown_by=("SPEED_PROPORTIONAL_TO_DISTANCE",),
+        book="none yet",
     ),
     Assumption(
         "A0.48",
-        "A bare number leaves a quantity only when exact",
-        "A quantity of radius 0 converts to its value, which is its exact value (A0.8); a ranged "
-        "quantity has no single number, and float() of it is refused: the exact value is any "
-        "member of an interval of positive width, and one float would state one of them without "
-        "proof. A caller that needs the nominal midpoint reads .value, and one that needs a "
-        "proven bound reads .lower or .upper. Added in the rigour sweep (sprint F4).",
+        "A bare number only when exact",
+        "A quantity of radius 0 converts to its value; a ranged quantity has no single number, so float() of it is refused and a caller reads .lower or .upper. Long text: docs/notes/tier_notes/tier0.md, A0.48.",
         [f"{_QUANTITY}.Quantity.__float__"],
         [f"{_ARITHMETIC}test_a_ranged_quantity_has_no_single_number_and_an_exact_one_has_its_value"],
+        kind="invariant",
+        bend=NoBend("a ranged quantity's single number is a claim no proof backs; the refusal is the rule"),
+        lift="held",
+        shown_by=("none yet",),
+        book="none yet",
     ),
     Assumption(
         "A0.49",
-        "One named check for every refusal, on one thread",
-        "Every refusal goes through enforce(id, holds, message, error, lift=kind): the id "
-        "travels in the message and on the exception, a condition the ranges cannot decide "
-        "raises naming the id and A0.11 in every mode, and a check of kind HELD, or of an "
-        "assumption the ledger does not lift, raises in every mode. In creative mode, a "
-        "`with lifting(ledger):` block, a liftable check that fails is recorded and the run "
-        "goes on. The engine runs on one thread: the regime is a module list, read by the "
-        "thread that pushed it, so no module of engine/ or simulation/ starts another thread "
-        "or process that would run a check outside the block. The exceptions are the "
-        "offline precomputation of simulation/neptune.py, which runs no Scene and whose "
-        "worker processes run in our universe, and the lattice of a film of light "
-        "(simulation/film_readings.light_frame), whose workers compute Lienard and Wiechert's "
-        "terms with c and k passed in, and only for a scene that bends no law outside a "
-        "lifting block; any other scene's lattice is read on the one thread.",
+        "One named check for every refusal",
+        "Every refusal goes through enforce(id, holds, message, error, lift=kind), whose id travels in the message; the engine runs on one thread, so one regime governs every check. Long text: docs/notes/tier_notes/tier0.md, A0.49.",
         ["mathematics.enforcement.enforce", "mathematics.enforcement.lifting"],
         [
             "tests/test_tier0_enforcement.py::test_a_failed_check_raises_with_its_id_in_the"
@@ -537,6 +532,11 @@ ASSUMPTIONS = (
             "_returns",
             f"{_LAYERS}test_no_module_imports_a_thread_or_process_library",
         ],
+        kind="invariant",
+        bend=NoBend("one check is how every refusal is seen; a bend would hide a refusal from the record"),
+        lift="held",
+        shown_by=("none yet",),
+        book="none yet",
     ),
 )
 
