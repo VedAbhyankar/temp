@@ -904,8 +904,12 @@ class Scene(
         if max(axes, self._axes) > 3 and axes != self._axes and (self._objects or self._fields):
             raise ValueError("a space of four axes is chosen while the scene holds no body and "
                              "no field (A1.14)")  # fmt: skip
+        paths = self._paths_in_axes(axes) if axes != self._axes else None  # A1.14: checked first
         if axes != self._axes and self._objects:
             self._change_dimension(axes)
+        if paths is not None:
+            self._prescribed_paths().clear()  # the paths made of the new axes, in their own registry
+            self._prescribed_paths().update(paths)
         self._axes = axes
         self._planet_in_axes()
         logger.info("set_axes: %s", axes)
