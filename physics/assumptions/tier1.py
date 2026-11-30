@@ -86,12 +86,14 @@ ASSUMPTIONS = (
         "The axes are independent",
         "Each component of a particle's position moves under its own components of velocity "
         "and acceleration and nothing else, exactly as a Tier 0 particle on that axis would "
-        "(Galileo: the horizontal and vertical motions of a projectile do not interfere).",
+        "(Galileo: the horizontal and vertical motions of a projectile do not interfere). Bendable "
+        "(A0.43, Stop 1): a coupling k, a_x = -k v_y, read on the step's line and in the calculator.",
         [f"{_PARTICLE}.step", _CALCULATOR],
         [
             f"{_MOTION}test_two_balls_with_the_same_upward_speed_land_together_whatever_their"
             "_speed_along",
             f"{_MOTION}test_each_axis_moves_bit_for_bit_as_a_tier_0_particle_on_that_axis",
+            "tests/test_stop01_bends.py::test_coupled_axes_shorten_the_range_by_the_closed_forms_amount_and_ours_is_unchanged",
         ],
     ),
     Assumption(

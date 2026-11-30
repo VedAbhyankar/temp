@@ -53,12 +53,13 @@ from mathematics.quantity import (
     quoted,
 )
 from mathematics import angles, vector
-from physics.kinematics import curvilinear, helix
+from physics.kinematics import curvilinear, helix, rate_law
 from mathematics.angles import cos, degrees, polar
 from mathematics.vector import Vector, Vector2, Vector3
 from mathematics.vector import agrees as vectors_agree
 from simulation import presets, readings
 from simulation.scene import Scene
+from simulation.uniform_field import surface_pull
 
 TIER1 = [preset for preset in presets.ALL if preset.tier == 1]
 MS = METRE_PER_SECOND
@@ -150,6 +151,10 @@ EXPECTED_EVENTS = {
     # Re-opening 9: prescribed paths, read at the scene's clock, ask no watch of their own.
     "UNIFORM_CIRCLE": [],
     "WHEEL_SPUN_UP": [],
+    # Stop 1: a bent A1.13 shows in a relative reading, and the scene asks no watch.
+    "SPEEDS_THAT_DO_NOT_ADD": [],
+    # Stop 1: A1.5 bent, the 45-degree ball lands in the vertical motion's flight time, 2.88021 s.
+    "A_WORLD_WHERE_THE_AXES_TALK": [("Ball reaches y = 0 m", quoted("2.88021", SECOND))],
     "CAR_THROUGH_A_BEND": [],
     "PROJECTILE_DECOMPOSED": [],
     "CYCLOID_CUSP": [],
@@ -190,6 +195,7 @@ EXPECTED_POSITIONS = {
     ("STONE_FROM_THE_MAST", "Stone from the masthead reaches y = 0 m"): at("~10.09115", "0"),
     ("LAUNCH_45", "Ball reaches v_y = 0 m/s"): at("~20.366", "~10.183"),
     ("LAUNCH_45", "Ball reaches y = 0 m"): at("~40.732", "0"),
+    ("A_WORLD_WHERE_THE_AXES_TALK", "Ball reaches y = 0 m"): at("~38.777", "0"),  # A1.5 bent, k = 0.1 per second
     ("PROJECTILE_IN_COMPONENTS", "Ball reaches v_y = 0 m/s"): at("~30.549", "~20.366"),
     ("PROJECTILE_IN_COMPONENTS", "Ball reaches y = 0 m"): at("~61.098", "0"),
     ("SAME_UPWARD_SPEED", "Slow ball reaches y = 0 m"): at("~14.969", "0"),
@@ -657,6 +663,8 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
         **{name: getattr(vector, name) for name in ("Vector", "Vector2", "Vector3")},
         **{name: getattr(angles, name) for name in ("degrees", "polar", "spherical", "cos", "sin")},
         "PI": angles.PI,
+        "surface_pull": surface_pull,  # the planet's pull, as the language writes it
+        "PER_SECOND": rate_law.PER_SECOND,  # A1.5 bent: a coupling is a rate
         "curvilinear": curvilinear,
         "helix": helix,
     }

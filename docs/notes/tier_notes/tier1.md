@@ -554,6 +554,8 @@ The spec's Tier 1 scope is three things: position, velocity and acceleration as 
 | Relative velocity | By subtraction, in two axes | [Crossing a river](preset:RIVER_CROSSING), [Crossing straight over](preset:CROSSING_STRAIGHT_OVER), [Rain seen from a moving car](preset:RAIN_AND_CAR), [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART), [Ships passing](preset:PASSING_SHIPS) |
 | Relative velocity | By subtraction, in three axes | [Climbing in a crosswind](preset:CLIMB_IN_A_CROSSWIND) |
 | Relative velocity | By addition: a velocity given through a moving medium | [Crossing straight over](preset:CROSSING_STRAIGHT_OVER), [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART), [Climbing in a crosswind](preset:CLIMB_IN_A_CROSSWIND) |
+| Relative velocity | An alternate universe: A1.13 bent to a limiting speed, a preview of Tier 13a | [Speeds that do not add: a limiting speed](preset:SPEEDS_THAT_DO_NOT_ADD) |
+| Projectile | An alternate universe: A1.5 bent to a coupling k, a_x = -k v_y | [A world where the axes talk](preset:A_WORLD_WHERE_THE_AXES_TALK) |
 | Relative velocity | A shared acceleration, seen from a falling body | [The monkey and the hunter](preset:MONKEY_AND_HUNTER) |
 | Relative velocity | A stone let go from a moving ship: its velocity kept, its range from the mast 0 m | [A stone from the masthead of a moving ship](preset:STONE_FROM_THE_MAST) |
 | Relative velocity | Motion shared with a moving body: straight up and down from it | [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART) |
@@ -771,3 +773,299 @@ Tier 1 is closed. Each change made to it since is logged here, in a commit of it
 32. Folio 116v, redone (2026-10-16, pass 1, P4 after review). The rolling ball's speed is derived from energy: m g h = ½ m v² (1 + I/(m r²)) with v = ω r, so v² = 2 g h/(1 + k), and k = I/(m r²) is read from Tier 6's `Ball.inertia` (2/5 for a solid sphere): `rolling_factor()` in `simulation/presets/tier1_folio.py`, pinned by the test to 0.4. The sliding row carries the rotation it omits as its model error, the difference of the two landings, in the prediction's range (DATA.md, item 72); the rolling row carries none and names its limits, the groove and the slipping. Every verdict is the comparison's, read from `readings.evidence`: the rolling separations are 1.80, 3.16, 2.55, 1.18 and 3.77 σ, with two rows in tension; the sliding rows' nominal separations are 15 to 17 σ, and their least separations, which the widened range allows, are 1.2 to 3.8 σ. The 3.8 σ row of the review is the 300-punti row; the 1000-punti row is 1.80 σ. The review's failure: the rolling rows carried no model error, and the review found the 1000-punti row 3.8 σ off where the explainer said it agreed. The comparison gives the 1000-punti row 1.80 σ, and the 3.77 σ row is the 300-punti one.
 33. The explainers read from their runs, `tier1.py`'s presets (2026-10-16, pass 1, P17). Each explainer's moments ("At t = …") were checked against `tools/run_preset.py KEY --at …` (the states, the windows and the calculator's values). Figures read, moments checked: LAUNCH_45 4, PROJECTILE_IN_COMPONENTS 3, SAME_UPWARD_SPEED 2, COMPLEMENTARY_ANGLES 4, ROLLED_OFF_A_TABLE 2, SEMI_PARABOLA 3, MONKEY_AND_HUNTER 2, CLIFF_LAUNCH 3, KICK_TO_THE_SIDE 2, RIVER_CROSSING 2, RAIN_AND_CAR 3, SIDEWAYS_BURN 5, GALILEOS_CHORDS 2, BALL_FROM_A_MOVING_CART 5, SLANTED_ACCELERATION 5, THROWN_AT_A_WALL 3, PASSING_SHIPS 3, CROSSING_STRAIGHT_OVER 2, CLIMB_IN_A_CROSSWIND 2 (19 presets, 61 moments). Fixes, each a range printed to the run's last digit: LAUNCH_45 (8.6941 ± 0.0098 to 0.0099), PROJECTILE_IN_COMPONENTS (± 0.0049 to 0.005), COMPLEMENTARY_ANGLES (± 0.0012 to 0.0013), ROLLED_OFF_A_TABLE (± 0.00012 to 0.00013), KICK_TO_THE_SIDE (± 0.0049 to 0.005), SIDEWAYS_BURN (0.999 ± 0.001 to ± 0.0011, the declared 0.001 m with the print's rounding), GALILEOS_CHORDS (three radii), BALL_FROM_A_MOVING_CART (± 0.0012 to 0.0013), SLANTED_ACCELERATION (two ranges), THROWN_AT_A_WALL (± 0.0049 to 0.005). The declared Euler errors in the text are unchanged.
 34. The explainers read from their runs, the curvilinear, handedness and thought presets (2026-10-16, pass 1, P18). Each explainer's moments were checked against `tools/run_preset.py KEY --at …`. Moments checked: UNIFORM_CIRCLE 3, WHEEL_SPUN_UP 4, CAR_THROUGH_A_BEND 3, PROJECTILE_DECOMPOSED 4, CYCLOID_CUSP 3, S_BEND 4 (its curvature values at the crests were checked as the run prints them), MOON_CENTRIPETAL 3, MOON_CENTRIPETAL_AS_NEWTON 2, NEWTONS_POLYGON 1 (the speeds by the closed form and the sampled path of n = 6), HUYGENS_CENTRIFUGA 3, RIGHT_HAND_WHEEL 2, MIRROR_HELIX 1, LEFT_HANDED_WORLD 1, FLAT_CROSS_PRODUCT 2, CATCH_ON_A_TRAIN 2, FIRED_BACKWARDS_FROM_A_TRAIN 2, ONE_BALL_TWO_TRAINS 2 (17 presets). Fixes: MOON_CENTRIPETAL_AS_NEWTON's opening moment carried the 60-semidiameter figures (3.8232 × 10⁸ m, 1017.62 m/s), now the run's 3.85505 × 10⁸ m, 1026.10 m/s, 0.00273119 m/s²; WHEEL_SPUN_UP's t = 5 s ranges (dv/dt ± 2.2e-11, v²/ρ ± 2.6e-11 m/s²); FIRED_BACKWARDS_FROM_A_TRAIN's ± 0.005; ONE_BALL_TWO_TRAINS' ± 0.00051 and ± 0.0011. The ranges moved by the rounding of the vector changes (P9 to P11). The moments of the Moon's and the cusp's remaining figures reproduce.
+
+35. A1.13 made bendable: a limiting speed (2026-11-30, Stop 1; `simulation/bends.py`, `simulation/readings.py`, [Speeds that do not add: a limiting speed](preset:SPEEDS_THAT_DO_NOT_ADD)). Tier 1 registered no bend of its velocity law, so the family of relative velocity had no alternate universe. A1.13 now registers the parameter "limiting speed c'": 0 m/s is our universe (Galileo's subtraction, with no limit on the result), and a speed surely above 0 m/s composes the velocities by Lorentz's law for that limit (`physics/relativity/special/lorentz.relative_velocity`, Tier 13a's A13.11), said in the explainer to be a preview of Tier 13a. The check is on its line in `readings.relative` (A1.13): `scene.rule("A1.13")` chooses between `vector_calculator.relative_velocity` and the Lorentz composition, and a body at or above the limit is refused by A13.4. The bodies' own motion is untouched: only a velocity read from another body changes. A limit that may be zero or negative is refused by the bend (A0.43). Our universe is unchanged: every run of the 60 presets that existed before is bit-for-bit the same (`tools/compare_runs.py`). Checked by `tests/test_stop01_bends.py`: our rule subtracts, a non-positive limit is refused, a limit of 100 m/s reads 120 / 1.36 m/s for two ships at 60 m/s, and a ship above the limit is refused.
+
+36. A1.5 made bendable: axes that talk (2026-11-30, Stop 1; `physics/kinematics/vector_particle.py`, `vector_closed_form.py`, `simulation/scene.py`, `simulation/bends.py`; [A world where the axes talk](preset:A_WORLD_WHERE_THE_AXES_TALK)). A1.5 listed the step and the calculator as its enforcement and no bend. The bend is a coupling k in 1/s: 0 is our universe and a plain rate of either sign couples the first axis to the second by a_x = a_x - k v_y. On the Euler step's line in `Particle.step(dt, coupling)`, the first axis's acceleration takes -k v_y, and the step declares its own error: with a_y constant the jerk is -k a_y, so x gains |k a_y| dt^3 / 6 beyond the 0.5 |a| dt^2 of A0.16 and v_x gains |k a_y| dt^2 / 2 a step (the Euler step of v_x is no longer exact). The calculator `coupled_position_at` and `coupled_velocity_at` carry the cubic: x = x0 + v0 t + a t^2 / 2 - k (v_y0 t^2 / 2 + a_y t^3 / 6). The Scene's phase carries k, a body of one axis, with a mass, or of three axes is refused the coupling by name, and so is a watch on the first axis (the calculator's moments are worked out on y, which stays ours). The language writes the rate as `rad/s`, the unit of its other rates. Our universe is unchanged bit for bit (`tools/compare_runs.py`): with k = 0 nothing reads the coupling. Checked by `tests/test_stop01_bends.py`: the range 40.732, 39.755, 38.777 and 36.822 m at k = 0, 0.05, 0.1 and 0.2 per second, validated.
+
+## Methods and proofs
+
+Each heading is a function or module of Tier 1 whose docstring was longer than six lines; the docstring now says what the code gives, takes and enforces, and its derivation or proof stands here whole (stop 1, step 11).
+
+### `tier1_thought.py`, the module
+
+```text
+Tier 1's thought experiments: Galileo's ship, put on rails.
+
+A game of catch is played on a train at 30 m/s and on the platform, and the two
+games are one game; a cannon on a train fires one ball backwards at the train's
+speed, which drops straight down for the platform, and one forwards, which flies
+twice as far; one ball is thrown up beside two trains, one steady and one
+speeding up, and only the speeding one leaves it behind. Each body is a body
+without a mass: its acceleration is given, the Earth's pull at the ground, about
+9.82 m/s^2 down (Tier 5 derives the 9.82022 m/s^2, A5.27). Each build function
+calls the Scene's public methods and nothing else, written out in full so its
+explainer can show the very same code.
+```
+
+### `tier1_folio.py`, the module
+
+```text
+Galileo's folio 116v: balls off a table under the planet's pull, sliding and rolling (Pass 1, P4, redone).
+
+Galileo released a ball on a ramp from five heights, 300 to 1000 punti, and recorded where it landed from a table 828
+punti high (simulation/datasets/galileo.py). The ball rolled.
+
+Energy at the table's edge. A ball of mass m and radius r falls a height h, and at the edge it has translational speed
+v and angular speed ω. Without slipping ω = v/r, and energy is kept: m g h = ½ m v² + ½ I ω² = ½ m v² (1 + I/(m r²)).
+So v² = 2 g h / (1 + k) with k = I/(m r²). A sliding body has no rotation: k = 0 and v² = 2 g h. The moment of inertia
+is Tier 6's `Ball.inertia`, I = (2/5) m r² for a solid sphere, so k = 2/5 and v² = (10/7) g h. The mass and the radius
+cancel from k; the ball's radius is chosen and does not enter the speed.
+
+Landings. Leaving the edge horizontally, every ball falls H in t = √(2H/g), so d = v t and d² = 4 h H/(1 + k): the
+sliding landing √(4 h H) and the rolling landing √(20 h H / 7), in punti, with g and the punto cancelled.
+
+The comparison. The sliding law omits the rotation: its first omitted term is the rotational share of the energy, and
+its model error is the difference between the two landings. The sliding row carries that difference as its model error
+(DATA.md, item 72); the rolling row carries none, and names its idealisations, the groove and the ball's slipping, as its
+limits. The verdicts are the comparison's (readings.evidence), in standard deviations; none is written here.
+
+The earth's pull is `scene.set_planet("earth")`, with g = GM/R² from physics/gravitation/units.py.
+```
+
+### `tier1_curvilinear.py`, the module
+
+```text
+Tier 1's curvilinear presets: paths prescribed as r(t), their acceleration split along the
+tangent and the normal (Tier 1's re-opening 9). Each build function calls the Scene's public
+methods and nothing else, written out in full so its explainer can show the very same code.
+
+Figures: the Moon's sidereal month and distance are the fact sheet's, read from
+simulation/datasets/moon_test.py and traced in MOON_CENTRIPETAL's explainer;
+every other figure is illustrative, chosen for the scene, and labelled so there.
+```
+
+### `vector_particle.py`, Particle
+
+```text
+A point moving in a space of two or three axes.
+
+x: position, a vector of lengths
+v: velocity, in m/s
+a: acceleration, in m/s^2, held through each step
+
+All three share the scene's number of axes, checked whenever one is set (A1.2).
+Like Particle1D it has no size, no mass and no clock.
+```
+
+### `vector_closed_form.py`, the module
+
+```text
+The calculator for vectors: motion under constant acceleration, axis by axis.
+
+    x(t) = x0 + v0*t + 0.5*a*t**2
+    v(t) = v0 + a*t
+
+Each component is Tier 0's calculator on that axis, bit for bit (A1.5). Relative
+motion is subtraction, the Galilean addition of velocities (A1.13).
+
+Derivation: docs/notes/tier_notes/tier1.md, "Motion in vectors, axis by axis".
+```
+
+### `polygon.py`, the module
+
+```text
+Newton's polygon: a body kicked toward the centre at n equal intervals (Principia, Book I, Prop. 1; Pass 1, P7).
+
+A body moves uniformly along a side, and at each vertex a kick toward the centre turns its velocity by the angle
+ωΔt = 2π/n. The vertices lie on the circle, vertex k at the angle 2πk/n about the centre, reached at t_k = kΔt with
+Δt = T/n. Between kicks the acceleration is zero; at the vertices the velocity turns (the kicks, which are impulses in the
+limit of the polygon). The criterion of the passage (A1.32) is the angle turned between
+kicks, ωΔt = 2π/n: the polygon stands for the circle to the model error of its gap, R(ωΔt)²/8 (the first-order
+term; the exact gap is R(1 − cos(ωΔt/2)) ≤ R(ωΔt)²/8, from 1 − cos x ≤ x²/2).
+
+Derivation: docs/notes/tier_notes/tier1.md, re-opening 30; the passage's statement in A1.32.
+```
+
+### `helix.py`, the module
+
+```text
+A helix: a body turning about the z axis at radius R while it climbs at c, in closed form.
+
+In vector notation with unit vectors x̂, ŷ, ẑ and ê(θ) = cos θ x̂ + sin θ ŷ:
+
+    r(t) = R ê(θ) + c t ẑ
+    v(t) = R ω ê(θ + π/2) + c ẑ
+    a(t) = −R ω² ê(θ)
+    j(t) = −R ω³ ê(θ + π/2)
+
+Its triad (v, a, j) has the triple product v · (a × j) = c R² ω⁵, the same at every moment:
+the sign of c ω, positive for a helix that turns counterclockwise seen from +z while it
+climbs (a right-handed screw), negative for its mirror image. With c = 0 the helix is a
+circle in the plane z = 0, a wheel whose axle lies along z. Every value carries its proven
+range (A1.20), the sines and cosines of A1.8.
+
+Derivation: docs/notes/tier_notes/tier1.md, "Handedness" (re-opening 12).
+```
+
+### `galilean.py`, the module
+
+```text
+The model error of Galilean addition: the first omitted term of Einstein's addition of speeds (A1.13).
+
+Two speeds along one line add, in Galilean relative motion, as u + v (A1.13). Einstein's addition is
+
+    w = (u + v) / (1 + u v / c²) = (u + v) - (u + v) u v / c² + ...
+
+so the Galilean sum is wrong by (u + v) u v / c² to its first order. That first omitted term is the model error of
+the Galilean law, and its size is |u + v| |u| |v| / c², for a speed c passed in exact by definition (the SI record).
+A speed that may reach c is refused: there the expansion breaks down, and Einstein's addition is needed (A1.13).
+
+The same size bounds the first omitted term for velocities at any angle. For a frame moving at the velocity u and a
+body moving at v in it, Einstein's addition is w = (u + v_par + v_perp / γ_u) / (1 + u·v / c²), with v_par and v_perp
+the parts of v along u and across it. With 1/γ_u = 1 − |u|²/(2c²) + ... and 1/(1 + x) = 1 − x + ...,
+
+    w = (u + v) − [(u·v)(u + v) + ½ |u|² v_perp] / c² + O(c⁻⁴).
+
+Write a = |u|, b = |v|, θ the angle between them, and take the axes along u and across it: u + v = (a + b cos θ,
+b sin θ), v_perp = (0, b sin θ), u·v = a b cos θ. The bracket is a b T with T = (cos θ (a + b cos θ),
+sin θ (b cos θ + a/2)), and
+
+    |u + v|² − |T|² = sin²θ (¾ a² + a b cos θ + b²) ≥ sin²θ ((b − a/2)² + a²/2) ≥ 0.
+
+So |first omitted term| = a b |T| / c² ≤ |u + v| |u| |v| / c², with equality for collinear velocities: the size
+returned is the model error at every angle, and exact on a line.
+
+Derivation: docs/notes/rigor/tier1_vectors_audit.md, the owner's note of pass 1, P6; docs/notes/tier_notes/tier1.md, re-opening 29.
+```
+
+### `galilean.py`, galilean_model_error
+
+```text
+The first omitted term of Einstein's addition of the speeds u and v along a line, as a size (A1.13).
+
+    |u + v| |u| |v| / c²
+
+u, v: speeds (quantities of one dimension, the speed's); c: the speed of light, exact. Refused where a speed's
+range reaches c (A1.13), since the expansion in u v / c² then does not hold.
+```
+
+### `curvilinear.py`, the module
+
+```text
+Curvilinear motion: a path prescribed as r(t), and its acceleration split two ways.
+
+A Path gives r(t), v(t) = dr/dt and a(t) = dv/dt in closed form, each derivative worked
+by hand from the one before, so every value carries a proven range (A1.20). intrinsic()
+splits a along the path's moving unit tangent T and unit normal N,
+
+    a = (dv/dt) T + (v²/ρ) N,
+
+and polar_split() splits it along the radial and transverse directions about a pole,
+
+    a_r = r̈ - r θ̇²,    a_θ = r θ̈ + 2 ṙ θ̇.
+
+sampled_velocity() and sampled_acceleration() take v and a from three sampled places by
+central differences, widened by their declared truncation (A1.24).
+
+Derivation: docs/notes/tier_notes/tier1.md, "Curvilinear motion" (re-opening 9).
+```
+
+### `curvilinear.py`, circle
+
+```text
+A circle about `centre` of `radius`, its angle θ = θ₀ + ω₀t + ½αt² from x̂ (A1.20).
+
+    r = c + R ê_r,   v = R θ̇ ê_θ,   a = R θ̈ ê_θ - R θ̇² ê_r
+
+ê_r = (cos θ, sin θ) and ê_θ, a quarter turn ahead of it; rate ω₀ in rad/s, rate_change
+α in rad/s², zero when None.
+```
+
+### `curvilinear.py`, cycloid
+
+```text
+A point on the rim of a wheel rolling along x̂ on level ground at y = start's y,
+turning at `rate` (rad/s, clockwise as it rolls forward), the point at the bottom at t = 0.
+
+    hub h = start + R ŷ + (R ω t) x̂,   r = h + R ê(φ),   φ = -ωt - π/2
+    v = R ω x̂ + R ω ê(φ - π/2),   a = R ω² ê(φ + π)
+
+ê(φ) is the unit vector at angle φ; the hub moves at R ω and the point turns about it (A1.20).
+```
+
+### `curvilinear.py`, Intrinsic
+
+```text
+The acceleration split along the path: a = (dv/dt) T + (v²/ρ) N.
+
+speed v; tangent T; tangential dv/dt, signed; normal v²/ρ, at least zero; along and
+across, the vectors (dv/dt) T and (v²/ρ) N; curvature κ = |v × a| / v³; signed, in a
+plane, (v × a) / v³, positive when the path turns counterclockwise; and where the path
+turns, N, ρ and the centre of curvature, else None (A1.22).
+```
+
+### `curvilinear.py`, _meet
+
+```text
+The range both enclosures hold, of the one quantity they both enclose (A1.23).
+
+Both ranges hold the same exact value, so it lies in their intersection, whose lower end
+is the larger of the two lowers and whose upper end is the smaller of the two uppers. The
+nominal value is the present form's, clipped into the intersection, and the result is built
+from its ends by Tier 0's `from_ends`. An empty intersection means one of the two
+enclosures is wrong, and is refused (A1.23).
+```
+
+### `curvilinear.py`, polar_split
+
+```text
+The polar split of a path's acceleration about `pole`, in a plane (A1.23).
+
+    ṙ = v · r̂,   θ̇ = (r × v) / r²,   r̈ = (v · v + r · a - ṙ²) / r
+    θ̈ = (r × a) / r² - 2 ṙ θ̇ / r
+
+The parts are also taken by their direct forms, a_r = (d · a)/r and a_θ = (d × a)/r, and
+each part's range is the intersection of its two forms (audit G1).
+```
+
+### `curvilinear.py`, sampled_velocity
+
+```text
+v at the middle of three samples h apart, by the central difference (A1.24).
+
+    v ≈ (r(t+h) - r(t-h)) / 2h,   truncation ≤ M₃ h² / 6 on each axis
+
+jerk: M₃, a bound on |d³r/dt³| over [t-h, t+h]; the samples' own ranges and every
+rounding are counted by the quantities.
+```
+
+### The cross product and the triple product (`vector.cross`, `handedness.product`, `handedness.triple_product`)
+
+Definitions. In three axes, a x b = (a_y b_z - a_z b_y, a_z b_x - a_x b_z, a_x b_y - a_y b_x); the triple product is
+u . (v x w); each is built from products and differences of quantities, so each component carries the range of A0.8.
+
+Claim 1. a . (a x b) = 0 and b . (a x b) = 0. Proof: a . (a x b) = a_x (a_y b_z - a_z b_y) + a_y (a_z b_x - a_x b_z) + a_z (a_x b_y - a_y b_x)
+and the six terms cancel in pairs, a_x a_y b_z - a_y a_x b_z = 0, and so on. The same for b.
+
+Claim 2. |a x b|^2 = |a|^2 |b|^2 - (a . b)^2 (Lagrange's identity), so |a x b| = |a||b| sin(theta). Proof: expand both
+sides; each is the sum over pairs i < j of (a_i b_j - a_j b_i)^2, which is the left side term by term and, by
+expanding the squares and adding and subtracting the terms a_i^2 b_i^2, the right side.
+
+Claim 3. The triple product is the determinant of the matrix whose columns are u, v, w. Proof: expanding u . (v x w) along
+its first factor gives u_x (v_y w_z - v_z w_y) - u_y (v_x w_z - v_z w_x) + u_z (v_x w_y - v_y w_x), the Leibniz expansion of the
+determinant along the first row. It changes sign when two columns swap, and is zero when two are equal, so its sign
+distinguishes the two orientations of the frame (A1.27), and a reflection, whose matrix has determinant -1, reverses it.
+Where the range of the triple product holds zero, no sign is proven and the handedness is refused.
+
+### Angles: radians, degrees, polar and spherical parts (`angles.degrees`, `angles.polar`, `angles.spherical`)
+
+Claim. degrees(x) = x pi / 180 holds the exact conversion; polar(L, theta) = (L cos theta, L sin theta) and
+spherical(L, e, phi) = (L cos e cos phi, L sin e, L cos e sin phi) hold the vector for every angle in the ranges.
+Proof. A degree is 1/360 of a turn of 2 pi, so x degrees is x pi / 180 radians; pi is the binary64 number nearest it with
+half an ulp of range, which holds pi, so the product's range holds the exact value (A1.9). sin and cos are summed by Taylor's
+series with Lagrange's remainder in `Quantity` arithmetic (A1.8, "Angles, sines and cosines with proven ranges"), so each
+component is the product of two ranges that hold the exact factors. Spherical: the unit vector at elevation e above the
+xz plane and azimuth phi from x toward z has height sin e and a projection cos e on the plane, which splits into
+cos e cos phi and cos e sin phi (A1.10); its length is sqrt(cos^2 e + sin^2 e) = 1.
+
+### The matrix of quantities (`matrix.Matrix`)
+
+Claim. M v = sum_j v_j c_j, with c_j the columns, holds the exact product for every entry and component in its range.
+Proof. Each product v_j M_ij is a range holding the exact product (A0.8's corner rule), and each sum of ranges holds the
+sum of the exact members (outward rounding), so the sum over j of the ranges holds the sum of the exact terms. A composition
+is the matrix whose columns are M applied to the columns of the right factor, by the same identity; a transpose swaps
+indices and changes no value. The determinant expands along the first row (re-opening 22); the dependency problem makes
+its range wider than the hull of the corners but never narrower, so it is an enclosure. The Cholesky shift
+of A1.31 follows the standard factorization with each pivot's range required to lie above zero, so the least eigenvalue
+is bounded below by the shift (sigma - the least pivot's contribution).

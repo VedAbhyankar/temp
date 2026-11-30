@@ -261,21 +261,50 @@ def _half_ulp(x):
         max(ulp(x) / 2, 2**-1074)
 
     The floor holds where x is subnormal and half an ulp would round to zero (A0.8)."""
+    if not _OUTWARD[0]:  # A0.8 bent: the rounding error is not counted
+        return 0.0
     return max(0.5 * math.ulp(x), _SMALLEST)
+
+
+_OUTWARD = [True]  # A0.8: every end is rounded outward; a universe that bends A0.8 turns it off
+
+
+def _out(x, toward):
+    """The float next to x toward `toward`, outward rounding's one step (A0.8); x itself where a universe
+    has bent A0.8 so that its ranges are not rounded outward."""
+    return math.nextafter(x, toward) if _OUTWARD[0] else x
+
+
+class outward_rounding:
+    """Run with A0.8 as the universe has it: `on` rounds every range's ends outward, as ours does; off
+    leaves each end where the arithmetic put it, so a range may miss the exact value."""
+
+    def __init__(self, on):
+        self.on = bool(on)
+
+    def __enter__(self):
+        self.previous = _OUTWARD[0]
+        _OUTWARD[0] = self.on
+
+    def __exit__(self, *exc):
+        _OUTWARD[0] = self.previous
+        return False
 
 
 def _up(radius):
     """An upper bound on a nonnegative radius formula's exact value, from its rounded result.
 
     Zero stays zero: a radius formula gives zero only when every term is zero (A0.8)."""
-    if radius == 0.0:
-        return 0.0
-    return math.nextafter(radius * _GROWTH + _TINY, math.inf)
+    if radius == 0.0 or not _OUTWARD[0]:  # A0.8 bent: the radius is not grown to hold the rounding
+        return radius
+    return _out(radius * _GROWTH + _TINY, math.inf)
 
 
 def _down(positive):
     """A lower bound on the exact value of a positive result rounded once or twice."""
-    return math.nextafter(positive * _SHRINK, 0.0)
+    if not _OUTWARD[0]:  # A0.8 bent
+        return positive
+    return _out(positive * _SHRINK, 0.0)
 
 
 def _float_up(n):
@@ -287,14 +316,14 @@ def _float_up(n):
         rounded = float(n)
     except OverflowError:
         raise OverflowError(f"{n} is beyond binary64's largest number (A0.2)") from None
-    return math.nextafter(rounded, math.inf) if int(rounded) < n else rounded
+    return _out(rounded, math.inf) if int(rounded) < n else rounded
 
 
 def _sum_up(a, b):
     """A float at or above the exact sum of the nonnegative floats a and b (A0.8): TwoSum gives
     s + e = a + b exactly, and s is the sum when e <= 0, the float above s otherwise."""
     s, e = _two_sum(a, b)
-    return math.nextafter(s, math.inf) if e > 0.0 else s
+    return _out(s, math.inf) if e > 0.0 else s
 
 
 def _corner_low(p, e):
@@ -304,14 +333,14 @@ def _corner_low(p, e):
     (outside 2**-450 to 2**450), the float below p is (the error of rounding to nearest is under
     one step)."""
     if e is None or e < 0.0:
-        return math.nextafter(p, -math.inf)
+        return _out(p, -math.inf)
     return p
 
 
 def _corner_high(p, e):
     """An upper bound on the exact product a*b, the mirror of _corner_low (A0.8)."""
     if e is None or e > 0.0:
-        return math.nextafter(p, math.inf)
+        return _out(p, math.inf)
     return p
 
 
@@ -372,9 +401,9 @@ class Quantity:
         # radius grows on the side an inexact integer lies, by its gap to the float, rounded up
         reach_below, reach_above = _sum_up(radius, below), _sum_up(radius, above)
         s_lower, e_lower = _two_sum(value, -reach_below)
-        lower = math.nextafter(s_lower, -math.inf) if e_lower < 0.0 else s_lower
+        lower = _out(s_lower, -math.inf) if e_lower < 0.0 else s_lower
         s_upper, e_upper = _two_sum(value, reach_above)
-        upper = math.nextafter(s_upper, math.inf) if e_upper > 0.0 else s_upper
+        upper = _out(s_upper, math.inf) if e_upper > 0.0 else s_upper
         if not (math.isfinite(lower) and math.isfinite(upper)):  # A0.2: an end past binary64
             raise OverflowError(
                 f"the range {value!r} ± {radius!r} reaches beyond binary64: space and time hold "
@@ -437,11 +466,11 @@ class Quantity:
         below = value - lower  # TwoSum(value, -lower), as in _two_sum
         t = below - value
         if (value - (below - t)) - (lower + t) > 0.0:  # A0.8: rounded down; one step up holds it
-            below = math.nextafter(below, math.inf)
+            below = _out(below, math.inf)
         above = upper - value  # TwoSum(upper, -value)
         t = above - upper
         if (upper - (above - t)) - (value + t) > 0.0:  # A0.8
-            above = math.nextafter(above, math.inf)
+            above = _out(above, math.inf)
         return below if below > above else above
 
     def widened_by(self, bound):
@@ -462,10 +491,10 @@ class Quantity:
             raise ValueError(f"an error bound cannot be negative (A0.16): {bound!r}")
         lower, e_lower = _two_sum(self.lower, -bound.upper)
         if e_lower < 0.0:  # A0.8: rounded up; one step down holds the exact difference
-            lower = math.nextafter(lower, -math.inf)
+            lower = _out(lower, -math.inf)
         upper, e_upper = _two_sum(self.upper, bound.upper)
         if e_upper > 0.0:  # A0.8: rounded down; one step up holds the exact sum
-            upper = math.nextafter(upper, math.inf)
+            upper = _out(upper, math.inf)
         return _make_from_ends(self.value, self.dimension, lower, upper)
 
     # arithmetic
@@ -483,12 +512,12 @@ class Quantity:
         lower = a + b
         t = lower - a
         if (a - (lower - t)) + (b - t) < 0.0:
-            lower = math.nextafter(lower, -math.inf)
+            lower = _out(lower, -math.inf)
         a, b = self.upper, other.upper
         upper = a + b
         t = upper - a
         if (a - (upper - t)) + (b - t) > 0.0:
-            upper = math.nextafter(upper, math.inf)
+            upper = _out(upper, math.inf)
         return _make_from_ends(self.value + other.value, self.dimension, lower, upper)
 
     __radd__ = __add__
@@ -586,8 +615,8 @@ class Quantity:
                 q = a / b
                 p, e = _two_product(q, b)
                 exact = e is not None and p == a and e == 0.0
-                low = q if exact else math.nextafter(q, -math.inf)
-                high = q if exact else math.nextafter(q, math.inf)
+                low = q if exact else _out(q, -math.inf)
+                high = q if exact else _out(q, math.inf)
                 lower = low if lower is None else min(lower, low)
                 upper = high if upper is None else max(upper, high)
         return _make_from_ends(
@@ -742,7 +771,7 @@ def _written_at_least(ratio):
         m = _decimal_ratio(written)
         if m[0] * ratio[1] >= ratio[0] * m[1]:  # A0.8: the written decimal holds the rational
             return written
-        width = math.nextafter(rounded_up(width), math.inf)
+        width = _out(rounded_up(width), math.inf)
 
 
 def _decimal_ratio(text):
@@ -763,7 +792,7 @@ def _float_at_least(ratio):
     except OverflowError:
         return math.inf
     fn, fd = f.as_integer_ratio()
-    return math.nextafter(f, math.inf) if fn * d < n * fd else f  # A0.8: never below the rational
+    return _out(f, math.inf) if fn * d < n * fd else f  # A0.8: never below the rational
 
 
 def rounded_up(width, digits=2):
@@ -804,11 +833,11 @@ def _make(value, dimension, radius):
     lower = value - radius
     t = lower - value
     if (value - (lower - t)) - (radius + t) < 0.0:
-        lower = math.nextafter(lower, -math.inf)
+        lower = _out(lower, -math.inf)
     upper = value + radius
     t = upper - value
     if (value - (upper - t)) + (radius - t) > 0.0:
-        upper = math.nextafter(upper, math.inf)
+        upper = _out(upper, math.inf)
     # A0.2: an infinite or undefined value or radius, or an end past binary64, leaves an end
     # infinite or undefined, so checking the two ends checks all four
     if not (math.isfinite(lower) and math.isfinite(upper)):
@@ -887,7 +916,7 @@ def _root_low(x):
     p, e = _two_product(s, s)
     if e is not None and p == x and e == 0.0:
         return s
-    return math.nextafter(s, -math.inf)
+    return _out(s, -math.inf)
 
 
 def _root_high(x):
@@ -898,7 +927,7 @@ def _root_high(x):
     p, e = _two_product(s, s)
     if e is not None and p == x and e == 0.0:
         return s
-    return math.nextafter(s, math.inf)
+    return _out(s, math.inf)
 
 
 def sqrt(quantity):
@@ -992,7 +1021,7 @@ def quoted(text, dimension):
     value = _finite_float(text)
     if significand == 0:
         value = 0.0  # A0.20: the real number 0 has one binary64 value, +0.0
-    half_unit = math.nextafter(0.5 * _power_of_ten(place), math.inf)
+    half_unit = _out(0.5 * _power_of_ten(place), math.inf)
     return Quantity(
         value, dimension, _up(half_unit + _representation_gap(value, significand, place))
     )

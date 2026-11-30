@@ -186,8 +186,7 @@ Taken by the rear lane in the window's order, each a sprint of its own:
 
 - The switch between a plane and space (owner note 128): every preset family switched both ways (A1.14), its
   readings and views checked, and the 3D view judged against the 2D one.
-- Tier 1's sine of an interval: over [1.0135, 1.7948] it returns a range reaching 1.454, sound but loose; clamp to
-  [−1, 1] and use the function's monotone pieces (found in the review of 17d.2).
+- Closed at stop 1 (2026-11-30): Tier 1's sine of an interval returns [0.8486, 1] over [1.0135, 1.7948] (the monotone pieces and the extremum, tier1.md re-opening of 2026-10-21); the entry was stale.
 - `tests/test_viz_sandbox.py::test_the_ball_drop_built_by_hand_lands_exactly_as_the_presets_does` fails on main:
   BALL_DROP now falls along y on the planet's pull (P4), and the hand-built ball still falls along x.
 - `tests/test_tier11d_bench_presets.py::test_a_charge_at_eight_tenths_c_in_n_2_leaves_a_cone_and_at_four_tenths_none`
@@ -216,9 +215,7 @@ Taken by the rear lane in the window's order, each a sprint of its own:
   forward as a plain range and grows from 9.3 m at 60 s to 1e6 m after 25 steps, the wrapping effect. The orbit
   needs the enclosure Tier 5 uses for its orbits (Lohner's method, `tier5_lohner_audit.md`) before a day-long run
   can carry its range.
-- tests/test_tier1_families.py fails on main: docs/notes/tier_notes/tier1.md names CANNON_RANGE_TABLE, and no such preset
-  exists. Build the preset the notes describe, or correct the notes to the preset that shows it (the review of P12,
-  2026-10-20).
+- Closed at stop 1 (2026-11-30): tier1.md's family table says "CANNON_RANGE_TABLE planned, no preset built"; the family is built at step 3 of the march.
 - Tier 17d.3: the octet's model error takes Λ_χ = 1.2 GeV as a labelled estimate with no source read, short of
   docs/guides/data.md's sourced-estimate rule (the review of 17d.3, 2026-10-20). Read a source for the chiral scale, or
   derive the error from the octet's own SU(3)-breaking parameter.

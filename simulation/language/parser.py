@@ -16,6 +16,9 @@ from simulation.language.syntax import (
     Call,
     Compare,
     Force,
+    Path,
+    Accelerate,
+    ClockRegister,
     Header,
     Laws,
     Let,
@@ -40,7 +43,10 @@ from simulation.language.syntax import (
 )
 from simulation.language.units import UNITS
 
-PROPERTIES = ("mass", "x", "v", "a", "radius", "charge", "gm", "angle", "omega", "lifetime", "colour")
+PROPERTIES = ("mass", "x", "v", "a", "radius", "charge", "gm", "angle", "omega", "lifetime", "colour", "rate")
+PATH_KINDS = ("circle", "constant_acceleration", "cycloid", "sine", "helix", "polygon")
+PATH_PROPERTIES = ("centre", "radius", "phase", "rate", "rate_change", "x", "v", "a", "start", "speed", "amplitude",
+                   "wavenumber", "climb", "kicks", "period", "pole")
 SHAPES = ("disc", "box", "dumbbell", "ring")
 UNBUILT = ("seed", "gas", "field", "pair", "joint", "spring", "grid", "wave",
            "conductor", "screen", "find")
@@ -171,6 +177,12 @@ class _Parser:
             return Laws(tok.line, tok.col, names)
         if word == "force":
             return self.force()
+        if word == "path":
+            return self.path_block()
+        if word == "accelerate":
+            return self.accelerate()
+        if word == "clock":
+            return self.clock()
         if word == "watch":
             return self.watch()
         if word == "stop":
@@ -294,6 +306,60 @@ class _Parser:
             start = self.expr()
         self.end_line()
         return Force(tok.line, tok.col, name.text.strip('"'), body.text.strip('"'), value, start, end)
+
+    def path_block(self):
+        """path NAME, then a block: `kind` and the quantities that define the path (A1.20, A1.25)."""
+        head = self.take()
+        if self.peek().kind not in ("NAME", "STRING"):
+            raise self.error(self.peek(), "in a path line, expected a name for it.", "Write path Stone, with the name.")
+        name = self.take()
+        self.end_line()
+        self.expect("INDENT", rule="a path block")
+        props = []
+        while self.peek().kind != "DEDENT":
+            tok = self.peek()
+            if tok.kind != "NAME" or (tok.text != "kind" and tok.text not in PATH_PROPERTIES):
+                raise self.error(tok, f"a path has no property {self.describe(tok)}.",
+                                 f"Its lines are kind and {', '.join(PATH_PROPERTIES)}.")
+            self.take()
+            if tok.text == "kind":
+                kind = self.take()
+                if kind.text not in PATH_KINDS:
+                    raise self.error(kind, f"a path's kind is one of {', '.join(PATH_KINDS)}, not {kind.text}.",
+                                     "Write kind circle, for a body going round a centre.")
+                self.end_line()
+                props.append(Prop(tok.line, tok.col, "kind", Name(kind.line, kind.col, kind.text)))
+            else:
+                value = self.expr()
+                self.end_line()
+                props.append(Prop(tok.line, tok.col, tok.text, value))
+        self.take()
+        return Path(head.line, head.col, name.text.strip('"'), props)
+
+    def accelerate(self):
+        """accelerate BODY by VECTOR from T to T2: the body's acceleration gains the vector over the time (A0.26)."""
+        tok = self.take()
+        body = self.take()
+        self.expect("NAME", "by", rule="an accelerate line")
+        value = self.expr()
+        self.expect("NAME", "from", rule="an accelerate line")
+        start = self.expr()
+        end = None
+        if self.is_word("to"):
+            self.take()
+            end = self.expr()
+        self.end_line()
+        return Accelerate(tok.line, tok.col, body.text.strip('"'), value, start, end)
+
+    def clock(self):
+        """clock register TICK places N: the time held as ticks cut after N binary places (A0.44, A0.46)."""
+        tok = self.take()
+        self.expect("NAME", "register", rule="a clock line")
+        tick = self.expr()
+        self.expect("NAME", "places", rule="a clock line")
+        places = self.expect("NUMBER", rule="a clock line")
+        self.end_line()
+        return ClockRegister(tok.line, tok.col, tick, int(places.text))
 
     def watch(self):
         tok = self.take()

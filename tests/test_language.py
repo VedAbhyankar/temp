@@ -10,6 +10,8 @@ from simulation.language.syntax import LanguageError
 
 EXAMPLES = ("BALL_DROP", "LAUNCH_45", "CART_AND_CAR", "CUT_SHOT", "EARTH_AND_MOON", "BALL_BOUNCES_BACK",
             "LIKE_AND_UNLIKE", "HEAVIER_WHEN_STUCK")
+NEW_CONSTRUCTS = ("UNIFORM_CIRCLE", "WHEEL_SPUN_UP", "CYCLOID_CUSP", "S_BEND", "MIRROR_HELIX", "NEWTONS_POLYGON",
+                  "PROJECTILE_DECOMPOSED", "ROCKET", "PATRIOT_CLOCK", "SPEED_PROPORTIONAL_TO_DISTANCE")  # path kinds, accelerate, clock, rate
 
 
 def _overlap(a, b):
@@ -66,3 +68,19 @@ def test_the_writer_writes_the_causes_the_author_set():
     text = program_of("LAUNCH_45")
     assert "v polar(20 m/s, 45 degrees)" in text
     assert "surface_pull(earth)" in text
+
+
+@pytest.mark.parametrize("key", NEW_CONSTRUCTS)
+def test_the_tier_0_and_1_constructs_are_written_whole_and_read_what_the_preset_reads(key):
+    text = program_of(key)
+    assert "# not yet" not in text
+    preset_scene = presets.load(presets.find_preset(key))
+    compiled = compile_program(text, path=key).scene
+    preset_scene.run()
+    compiled.run()
+    assert _overlap(preset_scene.time, compiled.time)
+    for name, path in preset_scene.prescribed_paths().items():
+        for field in ("r", "v", "a"):
+            ours = _components(getattr(preset_scene.path_state(name), field))
+            theirs = _components(getattr(compiled.path_state(name), field))
+            assert all(_overlap(a, b) for a, b in zip(ours, theirs)), (name, field)
