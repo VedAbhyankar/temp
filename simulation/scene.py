@@ -4762,7 +4762,7 @@ class Scene(
                 self._pull_at_light_speed()
             self._oscillation.step(self)  # A9.17: the springs step the bodies they hold
             self._charges.step(self)  # A11.12: Boris steps the charges
-            for obj in self._objects.values():  # A0.22, A0.23: one clock, each body on its own particle
+            for obj in self._objects.values():  # A0.22, A0.23, A0.31: one clock, each body on its own particle, no stop
                 if self._oscillation.holds(obj.id) or self._charges.holds(obj.id):
                     continue
                 for tau in obj.torques.values():  # A6.10: a rigid body's torques, for this step

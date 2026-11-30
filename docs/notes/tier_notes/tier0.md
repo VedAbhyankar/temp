@@ -915,3 +915,43 @@ After every step every body's simulated ranges must overlap the calculator's; if
 
 An event is validated when its window holds the calculator's moment and every watched body's ranges over the window hold the calculator's states; it is refuted when they do not, and undetermined when the window or the moment is missing.
 
+### A0.31 Nothing stops a body
+
+At Tier 0 bodies pass through every place and through one another: the ground at x = 0 is a place that stops no body, and two bodies may be at one place at once.
+
+### A0.32 The calculator follows the same history
+
+The calculator's motion for a body starts from the body's start and takes every edit and every change of acceleration at the moment the simulation does, in closed form.
+
+### A0.33 A run has a limit
+
+run() steps to the scene's stop, a finite one: at its time limit, or after RUN_STEP_LIMIT steps, it stops and says the stop was not reached. A stopping time at or before now is never reached: run() takes no step and says the stop was not reached.
+
+### A0.34 Names and colours are not physics
+
+A body's id, name and colour are authoring facts: they change nothing in its motion.
+
+### A0.35 A step size is a surely positive time
+
+The scene's step size is a time and surely positive, as every time step is (A0.17).
+
+### A0.36 A jump is no motion
+
+Moving a body by hand, an edit of its position or velocity mid-run, is no motion: its watches start over from that moment, so the jump crosses nothing and no window reaches back across it.
+
+### A0.37 What depends on a body leaves with it
+
+Removing a body removes every watch, scheduled change and stop that depends on it.
+
+### A0.38 Events pair in order
+
+The k-th event the simulation notices for a watch is checked against the k-th moment the calculator reaches for it.
+
+### A0.39 A refusal names the assumptions it enforces
+
+When the scene refuses a call or a step fails its check, the assumptions behind it are read from the code that raised it, which cites them: the ids on the line nearest above the raise, kept to those the registry names that function as enforcing; where nothing is cited there, from the failures that caused it, and then from the innermost registered enforcer the failure passed through. The sandbox names them beside the reason and flags them in the Assumptions panel, with the moment.
+
+### A0.40 Measured figures keep their uncertainty; comparisons with them are statistical
+
+A measured figure enters with its source and the standard uncertainty sigma its source states, one standard deviation; a probable error, as older sources give, is converted, sigma = PE / 0.6745, and a stated maximum a, the bound a source gives its error, is read as a rectangular distribution, sigma = a / sqrt(3) (JCGM 100:2008, section 4.3.7). Its range spans 3 sigma either side. A theory's prediction, a proven range, agrees with it when some value the prediction allows lies within 3 sigma, disagrees when every value lies beyond 5 sigma, and is in tension between. Each verdict is statistical: a measurement proves no range. A figure printed without an uncertainty takes its sigma from the scatter of its table about a model, labelled so (it cannot test that model), or else is a statement, and every comparison with it is undecided. A measured bound is an upper limit, and a prediction beside it is allowed when some value it allows lies below the bound, else excluded. A truncated theory carries its model error m beside its numerical range, a labelled standard uncertainty (the first omitted term, a sourced estimate, or a fit's residual), and a comparison combines it with the measured sigma in quadrature, sqrt(sigma^2 + m^2).
+
