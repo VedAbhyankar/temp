@@ -99,7 +99,7 @@ coordinator's notes (`docs/project/plans/owner_notes_2026-10-11.md`) receive the
 | D20 | `include` names a part plainly, `include earth`. `tools/world.py pin` writes each part's SHA-256 hash to a lock file beside the programs, `worlds/scene.lock`, and the compiler refuses a part whose content differs from its lock entry, naming both hashes (E702). Revised by the coordinator on accepting part 1 (item 94): the first form wrote the hash in the program. | review 11, item 4 (Dhall's pinned import): a part's text cannot change under a program unseen, so a program and its record reproduce the run bit for bit (language.md 6.3). The lock file keeps the pin exact, and the person writing a program never types a hash, as package managers lock their dependencies. | yes |
 | D21 | A sweep has at most 1000 members (E733). | Each member is a run of up to 2 000 000 steps (A0.33). The bound is a stated limit of the compiler, raised in a later version where a sweep needs more. | yes |
 | D22 | `bend A7.6 0 to 2` writes a bent range with `to`; the pair `(0, 2)` is refused there (E504). | A pair is a vector of two components; a range has two ends. One spelling for each. The writer's `bend A7.6 (0, 2)` becomes `0 to 2`. | no |
-| D23 | `find` reads `find angle where range = 35 m within 1 cm`. | One reserved word, `where`, in place of the two words `so that`. | no |
+| D23 | `find` reads `find elevation where range = 35 m within 1 cm`. | One reserved word, `where`, in place of the two words `so that`. | no |
 | D24 | The extremes of a reading over the run are `max` and `min` after it (`Proton.y max`); `at` after a reading samples it at a moment and binds tighter than `*` and `/`. | language.md 3.10 and 3.12 write `Electron.x.x at 1 us / 1 us` and `exp(-Muon.proper_time at arrival / Muon.lifetime)`, both read with the sample first. | no |
 | D25 | `ask angle between A.v and B.v` becomes the function `angle(A.v, B.v)`. | A function needs no reserved words of its own; `between` and `and` stay connectives of the generic form. | no |
 | D26 | `watch W: R max` and `watch W: R min` are built. A logged re-opening of Tier 0 adds the Scene call `watch_extremum`, an event located inside the step by the step's own rule, as the watches locate their crossings; build sprints B6 and B33 (section 12) make the call and the row. Recorded by the coordinator on 2026-11-30 (item 94); part 2a's W3 and W11 refused the construct with E224 until this decision. | The top of a throw and the turning point of a swing are the first questions of Tiers 0 and 1 (language.md 3.10). A watch on the velocity's zero finds the moment of a top, and the height there is a second reading at that moment; an extremum of a velocity component lies where the acceleration changes sign, which no watch of the Scene locates. The extremum's event carries the extreme value with its range in one reading. | no |
@@ -1433,20 +1433,20 @@ zero (E416). A swept param cannot be searched (E736).
 
 ```
 ...
-param angle = 45 deg in [10 deg, 80 deg]
+param elevation = 45 deg in [10 deg, 80 deg]
 ask range = Ball.x at landing
-find angle where range = 35 m within 1 cm
+find elevation where range = 35 m within 1 cm
 ```
 
 accepted. Refused:
 
 ```
 ...
-find angle where range = 35 m within 1 s
+find elevation where range = 35 m within 1 s
 ```
 
 ```
-find.scene:5:38-40: error E416: the tolerance 1 s is a time, and the goal range = 35 m is a length.
+find.scene:5:42-44: error E416: the tolerance 1 s is a time, and the goal range = 35 m is a length.
   help: give the tolerance in the goal's dimension: within 1 cm.
 ```
 
@@ -1615,18 +1615,18 @@ control over [LOW, HIGH] (part 2), and `sweep` and `find` vary it there. On `mai
 
 ```
 ...
-param angle = 45 deg in [10 deg, 80 deg]
+param elevation = 45 deg in [10 deg, 80 deg]
 ```
 
 accepted. Refused:
 
 ```
 ...
-param angle = 85 deg in [10 deg, 80 deg]
+param elevation = 85 deg in [10 deg, 80 deg]
 ```
 
 ```
-angle.scene:3:15-20: error E731: angle's value, 85 deg, lies outside its range, 10 deg to 80 deg.
+elevation.scene:3:19-24: error E731: elevation's value, 85 deg, lies outside its range, 10 deg to 80 deg.
   help: give a value within the range, or widen the range.
 ```
 
@@ -1641,19 +1641,19 @@ member is an exact decimal and HIGH is a member.
 
 ```
 ...
-param angle = 45 deg in [10 deg, 80 deg]
-sweep angle over 10 deg to 80 deg by 10 deg
+param elevation = 45 deg in [10 deg, 80 deg]
+sweep elevation over 10 deg to 80 deg by 10 deg
 ```
 
 accepted: eight members, 10° to 80°. Refused:
 
 ```
 ...
-sweep angle over 10 deg to 80 deg by 15 deg
+sweep elevation over 10 deg to 80 deg by 15 deg
 ```
 
 ```
-sweep.scene:4:18-43: error E734: 10 deg to 80 deg by 15 deg does not end on 80 deg: (80 - 10) / 15 is 4.666...
+sweep.scene:4:22-47: error E734: 10 deg to 80 deg by 15 deg does not end on 80 deg: (80 - 10) / 15 is 4.666...
   help: choose a step that divides the span, such as 10 deg or 14 deg, or write the members as a list.
 ```
 
@@ -2340,6 +2340,7 @@ prints, with the block's properties in the signature's order (x before mass) and
 
 ```
 language 1
+
 scene "One push"
 
 body Cart
@@ -3164,7 +3165,7 @@ corpus and the parity run are the verifier's before a merge (Q7).
 | B34 | the compiler's time (Q8): 200 bodies under 1 s, 400 under 2.2 times that | `tests/test_language_performance.py` | the module itself | generated | B23 |
 | B35 | the parity run of Q6: the recording proxy copied to `tools/scene_recorder.py`; `--tier 0` and `--tier 1` run on the corpus | `tools/language_parity.py`, `tools/scene_recorder.py` | `tests/test_language_parity.py` (one preset) | the corpus of Tiers 0 and 1 | B24 |
 | B36 | the corpus of Q7: the fast part in the suite, the detached run with the base's records shared | `tests/test_language_corpus.py`, `tools/language_corpus.py` | the module itself | corpus | B26, B27, B35 |
-| B37 | `find` (W10): `LAUNCH_45` with `find angle where range = 35 m within 1 cm` gives both angles with their proofs, and a range of 45 m, above the flight's 40.8 m, gives the cells that excluded zero | `next/search.py` | `tests/test_language_find.py` | a Tier 1 program of a launch | B25 |
+| B37 | `find` (W10): `LAUNCH_45` with `find elevation where range = 35 m within 1 cm` gives both angles with their proofs, and a range of 45 m, above the flight's 40.8 m, gives the cells that excluded zero | `next/search.py` | `tests/test_language_find.py` | a Tier 1 program of a launch | B25 |
 | B38 | the migration run again on the current `main` (M2 to M5): the programs formatted, checked and compared; Tiers 0 and 1 in the state migrated or listed, the later tiers in the state waiting; the record written | `tools/migrate_language.py`, `tests/language/corpus/` | `tests/test_language_migration.py` | corpus | B8, B26, B35, K3 |
 | B39 | the switch of M8, one commit | M8's list | the suite, Q7, `tests/test_architecture.py`, the style scan | `worlds/` | B23 to B38 |
 | B40 | the cutover of Tier 0 (M10 to M16): its presets built from their programs, their build functions deleted, the rule of M14 in `tests/test_architecture.py`, `Preset.from_program` reading the annotations of section 2.7 | `simulation/presets/` (Tier 0's modules, `preset.py`, `__init__.py`), `worlds/tier0/`, `tests/test_architecture.py`, `docs/lab/language_cutover.md` | `tests/test_language_tier00.py`, the parity run `--tier 0` | `worlds/tier0/` | B39, B33 |
@@ -3277,3 +3278,15 @@ amended where the ruling changes it.
   each word to its `tier` and `assumption` (S30); K2 adds it to the `integrator` row (`symplectic euler` and
   `velocity verlet` at 5, A5.7), and B19 reads it. A condition on a slot's value (`axes` made only where N is not 1)
   and a word lowered to none (`planet none`) are W templates, decided by B23.
+- B10: E215's help names the signature's word where the statement parser knows it (B11 passes the word down); the
+  expression parser alone gives the table's help. E217's span runs from the caret through its exponent; E218's covers
+  the unit. A unit follows a number or a vector only (G16): after a grouping of one expression (`(gap) s`) it is E218,
+  and G12 is read so; a name is scaled by a product, `gap * 1 s`.
+- B22: K5 holds, so the version line and the header are two groups with a blank line between (K2's example is
+  amended). A name node holds its text without quotes (S2: `"Ball"` is `Ball`); the printer writes it bare where S2
+  allows and quoted otherwise, and a string (a title, a `say`, a dataset's label) always quoted. K4 rules a value with
+  no cause only; a unit the author wrote prints as written (K6). A value with no cause is a number node with no source
+  text, holding its three binary64 numbers, its text formed by K3 and its unit by K4; sprint B22b adds the node and
+  prints it. A block's node holds the comments at its end (`end_comments`), added by B11 with the parser and printed
+  by B22b. `angle` is a function (`mathematics.vector.angle`), so `param angle` is E304; the examples name the param
+  `elevation`. A body is phase 3 (I3), never 1.
