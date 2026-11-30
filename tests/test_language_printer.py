@@ -28,6 +28,18 @@ OPS = {"+": TokenKind.PLUS, "-": TokenKind.MINUS, "*": TokenKind.STAR, "/": Toke
 # holds the bends alone); these tests use their own table.
 TABLE = """
 [[construct]]
+word = "axes"
+forms = ["axes <axes>"]
+slots.axes = { type = "count", required = false, default = "1", assumption = "A1.14" }
+block = []
+phase = 2
+once = true
+tier = "0"
+assumption = "A1.14"
+calls = [ { method = "set_axes", args = { axes = "axes" }, when = "axes" } ]
+since = 1
+
+[[construct]]
 word = "step"
 forms = ["step <time>"]
 slots.time = { type = "quantity s", required = true }

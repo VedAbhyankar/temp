@@ -42,18 +42,18 @@ def _sources_from(block: list[str], file: str) -> dict[str, list[str]]:
 
 E301 = Error(
     code="E301",
-    primary=Span("twice.scene", 4, 7, 13),
-    message="landing is declared twice, as a watch at line 3 and as a watch at line 4.",
+    primary=Span("twice.scene", 5, 7, 13),
+    message="landing is declared twice, as a watch at line 4 and as a watch at line 5.",
     help="give the second watch its own label, such as landing_1m.",
-    secondary=(Span("twice.scene", 3, 7, 13, "first declared here"),),
+    secondary=(Span("twice.scene", 4, 7, 13, "first declared here"),),
 )
 
 E419 = Error(
     code="E419",
-    primary=Span("ball.scene", 4, 5, 15, "3 components"),
+    primary=Span("ball.scene", 5, 5, 15, "3 components"),
     message="the program's vectors have different counts of components.",
     help="write every vector with the scene's axes: (0, 0) m in a plane, or a vector of 3 for space.",
-    secondary=(Span("ball.scene", 5, 5, 25, "2 components"),),
+    secondary=(Span("ball.scene", 6, 5, 25, "2 components"),),
 )
 
 
@@ -91,13 +91,13 @@ def test_a_code_takes_its_phase_from_the_table():
 
 
 def test_E301_prints_the_example_of_S4_exactly():
-    block = _spec_block("twice.scene:4:7-13: error E301")
+    block = _spec_block("twice.scene:5:7-13: error E301")
     text = errors.format_error(E301, _sources_from(block, "twice.scene"))
     assert text.splitlines() == block
 
 
 def test_E419_prints_the_example_of_S34_exactly():
-    block = _spec_block("ball.scene:4:5-15: error E419")
+    block = _spec_block("ball.scene:5:5-15: error E419")
     text = errors.format_error(E419, _sources_from(block, "ball.scene"))
     assert text.splitlines() == block
 
@@ -107,19 +107,19 @@ def test_E301_and_E419_in_JSON_carry_the_fields_of_E1():
         "code": "E301",
         "phase": "names",
         "file": "twice.scene",
-        "line": 4,
+        "line": 5,
         "first": 7,
         "last": 13,
-        "message": "landing is declared twice, as a watch at line 3 and as a watch at line 4.",
+        "message": "landing is declared twice, as a watch at line 4 and as a watch at line 5.",
         "help": "give the second watch its own label, such as landing_1m.",
         "label": None,
-        "secondary": [{"file": "twice.scene", "line": 3, "first": 7, "last": 13, "label": "first declared here"}],
+        "secondary": [{"file": "twice.scene", "line": 4, "first": 7, "last": 13, "label": "first declared here"}],
     }
     decoded = json.loads(errors.format_json([E419])[0])
     assert decoded["label"] == "3 components"
     assert decoded["phase"] == "types"
     assert decoded["secondary"] == [
-        {"file": "ball.scene", "line": 5, "first": 5, "last": 25, "label": "2 components"}
+        {"file": "ball.scene", "line": 6, "first": 5, "last": 25, "label": "2 components"}
     ]
 
 

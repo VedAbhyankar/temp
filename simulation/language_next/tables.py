@@ -30,7 +30,7 @@ _ASSUMPTION = re.compile(r"none|A[0-9]+[a-z]?(\.[0-9]+)+")
 _TIER = re.compile(r"[0-9]+[a-z]?")
 
 _LEXICON_ROW_FIELDS = {"keyword": ("word", "since"), "token": ("name", "form", "examples", "since")}
-_UNIT_BASE_FIELDS = ("name", "dimension", "angle", "kind", "source", "since")
+_UNIT_BASE_FIELDS = ("name", "name_text", "dimension", "angle", "kind", "source", "since")
 _UNIT_KIND_FIELDS = {"exact": ("scale",), "enclosure": ("by",), "measured": ("dataset", "label")}
 _ALL_UNIT_KIND_FIELDS = tuple(field for fields in _UNIT_KIND_FIELDS.values() for field in fields)
 _FUNCTION_FIELDS = ("name", "args", "result", "by", "tier", "assumption", "since")
@@ -57,6 +57,7 @@ class Unit:
     other two kinds (enclosure, measured), and the other is None."""
 
     name: str
+    name_text: str
     exponents: tuple
     angle: int
     kind: str
@@ -240,6 +241,7 @@ def _unit(row, where):
     what = f"unit {row.get('name')!r}" if "name" in row else "a unit"
     _fields(row, where, what, _UNIT_BASE_FIELDS, _UNIT_BASE_FIELDS + _ALL_UNIT_KIND_FIELDS)
     name = _text(row["name"], where, what, "name", _IDENTIFIER)
+    name_text = _text(row["name_text"], where, what, "name_text")
     kind = row["kind"]
     if kind not in KINDS:
         raise TableError(f"{where}: {what}: 'kind' is {kind!r}, and the kinds are {', '.join(KINDS)}")
@@ -271,7 +273,7 @@ def _unit(row, where):
         label = _text(row["label"], where, what, "label")
     source = _text(row["source"], where, what, "source")
     since = _int(row["since"], where, what, "since", minimum=1)
-    return Unit(name, exponents, angle, kind, scale, by, dataset, label, source, since)
+    return Unit(name, name_text, exponents, angle, kind, scale, by, dataset, label, source, since)
 
 
 def _function(row, where):
