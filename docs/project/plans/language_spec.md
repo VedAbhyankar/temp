@@ -3295,3 +3295,13 @@ amended where the ruling changes it.
   properties against its owner's slots (B18a). A row's tier is the earliest tier of its calls in the presets (D28):
   `metric` stands in Tier 1 with `euclidean`, its other words at 5. A slot whose default rests on no assumption
   (`x` and `v` start at the zero vector by the program's own words) records none.
+- B15b: E409 covers every sum whose two sides differ in type: two quantities that differ in dimension or in angle
+  exponent, two vectors of one n whose components differ, a quantity and a vector; a vector's type is written
+  `V(n, U)`. The function `angle(u, w)` is `mathematics.vector.angle`, built by a mathematics sprint as the arccos
+  (`mathematics.trigonometric.acos`) of the dot product over the product of the norms, its argument's enclosure cut to
+  [−1, 1]; until it is built the evaluator leaves it undecided. A call's count of arguments and its named arguments
+  are checked with the call slots by B18a (S17).
+- B22b: the unit stands between the number and its ends, in the grammar's order (`0.3 m (0.29 to 0.31)`). K4 writes
+  `rad` after the base units, above the slash for a positive exponent and below it for a negative one (`m rad/s`). A
+  literal `-0.0` keeps its sign: the unary minus of zero gives −0.0, and the reader keeps it (B15a's reader is
+  corrected with B16).
