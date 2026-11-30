@@ -291,3 +291,9 @@ By median frame time, ten presets are over budget in the base pass and ten in th
 - The harness's slow-panel timing (above): the reading of the play frames should advance the harness's clock.
 - The arrow legend's scale numbers carry no range, a design decision for the owner (a drawing scale is not a reading; the range may be shown as the scale's own tolerance or left as drawing).
 - CRUISING_ON_A_LATTICE timed out at 90 s on the first pass and ran in 240 s in both passes (6.9 ms median in the branch pass): its load time under the machine's load is not measured here.
+
+### The gates of this step
+
+- `tools/compare_runs.py --against` the base snapshot (517df0ec, through `tools/base_snapshot.py`): 567 presets, 0 differences.
+- `tests/test_architecture.py` and `tests/test_style.py`: pass; `tools/style.py scan`: 0 hits.
+- The viz and sandbox tests, `-m "not slow"` (`tests/test_viz_*.py` and `test_four_axes_projection.py`): 218 passed, 4 failed. Three of the four and the plane test fail identically on the base (`test_viz_momentum_and_gravitation`: a time reading's range, `test_viz_sandbox`: a broken error bound and the later tiers' overlay, `test_viz_plane`: `set_axes(1)` accepts a body in two axes). They are older than this step and are listed for the owner. `test_play_runs_the_clock_on_its_timer_to_the_stop` failed in the full run and passed on two reruns alone: its 2000-pass loop depends on the play timer's wall time, so it is a flake under load, not a regression.
