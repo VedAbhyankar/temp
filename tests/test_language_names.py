@@ -23,7 +23,7 @@ def run(text, file="program.scene"):
     """The errors of the parser and of the names, sorted by span, and the resolution."""
     parsed = parser.parse_program(text, path=file)
     assert parsed.tree is not None, parsed.errors
-    result = names.resolve(parsed.tree, file=file, source=text)
+    result = names.resolve(parsed.tree, file=file, source=text, declared=parsed.declared)
     found = sorted(list(parsed.errors) + list(result.errors), key=errors.sort_key)
     return tuple(found), result
 
@@ -45,9 +45,9 @@ def test_a_watch_label_declared_twice_is_E301_at_the_second_with_the_first_as_a_
     text = HEADER + "body Ball\n  x 20 m\nwatch landing: Ball.y reaches 0 m\nwatch landing: Ball.y reaches 1 m\n"
     found, _ = run(text)
     error = only(found, "E301")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (5, 7, 13)
-    assert error.message == ("landing is declared twice, as a watch at line 4 and as a watch at line 5.")
-    assert [(s.line, s.first, s.last, s.label) for s in error.secondary] == [(4, 7, 13, "first declared here")]
+    assert (error.primary.line, error.primary.first, error.primary.last) == (6, 7, 13)
+    assert error.message == "landing is declared twice, as a watch at line 5 and as a watch at line 6."
+    assert [(s.line, s.first, s.last, s.label) for s in error.secondary] == [(5, 7, 13, "first declared here")]
     assert error.help == "give the second watch its own label, such as landing_1m."
 
 
@@ -77,12 +77,12 @@ def test_one_force_of_one_body_may_have_several_lines_as_S56_states():
 
 
 def test_a_declared_name_is_in_the_table_with_its_kind_and_owner():
-    text = HEADER + "let g0 = surface_pull(earth)\nbody \"A\"\n  x 0 m\nforce push on A = 2 N from 0 s to 1 s\n"
+    text = HEADER + "let g0 = surface_pull(earth)\nbody \"Cart\"\n  x 0 m\nforce push on Cart = 2 N from 0 s to 1 s\n"
     found, result = run(text)
     assert found == ()
     assert result.declarations[(None, "g0")].kind == "let"
-    assert result.declarations[(None, "A")].kind == "body"  # a quoted name is the bare name (S2)
-    assert result.declarations[("A", "push")].kind == "force"
+    assert result.declarations[(None, "Cart")].kind == "body"  # a quoted name is the bare name (S2)
+    assert result.declarations[("Cart", "push")].kind == "force"
 
 
 # ---- E303, E304: a bare name that is a unit or a function ----------------------------------------------------------
@@ -92,7 +92,8 @@ def test_a_unit_symbol_cannot_name_a_let_E303():
     found, _ = run(HEADER + "let g = 9.8 m/s^2\n")
     error = only(found, "E303")
     assert (error.primary.line, error.primary.first, error.primary.last) == (3, 5, 5)
-    assert error.message.startswith("g is the symbol of ") and error.message.endswith("a unit, and cannot name a let.")
+    assert error.message == "g is the symbol of a unit and cannot name a let."
+    assert error.help == "choose another name, such as g0 or pull; a unit's symbol is reserved in the language."
 
 
 def test_a_function_name_cannot_name_a_param_E304():
@@ -124,6 +125,14 @@ def test_a_name_farther_than_two_edits_gets_no_suggestion():
     assert only(found, "E305").help == "declare a body Nobody."
 
 
+def test_a_let_left_out_by_a_syntax_error_still_declares_its_name_E5():
+    # the let's value is broken, so the let is left out, and its name is declared (ParsedProgram.declared, B12)
+    text = HEADER + "let total = 2 m +\nlet twice = total * 2\n"
+    found, _ = run(text)
+    assert codes(found) == ["E200"], [e.message for e in found]
+    assert "E305" not in codes(found)
+
+
 def test_a_name_may_be_used_above_its_declaration_S3():
     found, _ = run(HEADER + "let reach = 2 * height\nlet height = 20 m\n")
     assert found == ()
@@ -136,7 +145,7 @@ def test_stop_when_names_a_body_E306():
     text = HEADER + "body Ball\n  x 0 m\nstop when Ball\n"
     found, _ = run(text)
     error = only(found, "E306")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (4, 11, 14)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (5, 11, 14)
     assert error.message == "stop when waits for a watch, and Ball is a body."
     assert error.help == ("name a watch's label: watch landing: Ball.y reaches 0 m, then stop when landing.")
 
@@ -154,7 +163,7 @@ def test_a_body_has_no_member_named_in_a_reading_E307_with_the_members_listed():
     text = HEADER + "body Ball\n  x (0, 20) m\nwatch landing: Ball.q reaches 0 m\n"
     found, _ = run(text)
     error = only(found, "E307")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (4, 20, 20)
+    assert (error.primary.line, error.primary.first, error.primary.last) == (5, 21, 21)
     assert error.message == "Ball is a body, and a body has no member q."
     assert error.help.startswith("the members of a body: x, y, z, v and a")
 
@@ -191,11 +200,12 @@ def test_a_reading_in_an_ask_is_accepted_S7():
 
 
 def test_a_cycle_of_three_lets_is_E310_and_names_the_cycle_in_order():
-    text = HEADER + "let a = b + 1 m\nlet b = c + 1 m\nlet c = a + 1 m\n"
+    text = HEADER + "let u1 = u2 + 1 m\nlet u2 = u3 + 1 m\nlet u3 = u1 + 1 m\n"
     found, _ = run(text)
     error = only(found, "E310")
-    assert (error.primary.line, error.primary.first, error.primary.last) == (3, 9, 9)
-    assert error.message == ("the lets a, b and c are defined through each other: a uses b, b uses c, c uses a.")
+    assert (error.primary.line, error.primary.first, error.primary.last) == (3, 10, 11)
+    assert error.message == ("the lets u1, u2 and u3 are defined through each other: "
+                             "u1 uses u2, u2 uses u3, u3 uses u1.")
     assert error.help == "give one of them a value that uses none of them."
 
 
@@ -208,7 +218,8 @@ def test_the_lets_come_after_the_lets_they_use_and_otherwise_in_source_order():
     text = HEADER + "let reach = 2 * height\nlet other = 3 m\nlet height = 20 m\n"
     found, result = run(text)
     assert found == ()
-    assert result.lets == ("other", "height", "reach")
+    # a post-order walk from each let in source order: reach needs height, so height comes first; other stands alone
+    assert result.lets == ("height", "reach", "other")
 
 
 def test_a_chain_of_uses_is_ordered_from_its_end():
@@ -234,7 +245,7 @@ def test_an_accepted_program_resolves_with_no_error_but_for_the_names_its_elided
 
 def golden_cases():
     cases = []
-    for out in sorted(GOLDEN.glob("E30*.out")):
+    for out in sorted(set(GOLDEN.glob("E30*.out")) | set(GOLDEN.glob("E310*.out"))):
         marks = ()
         if out.stem in KNOWN_GOLDEN_GAPS:
             marks = (pytest.mark.xfail(strict=True, reason=KNOWN_GOLDEN_GAPS[out.stem]),)
@@ -264,8 +275,8 @@ def test_a_golden_case_of_these_codes_gives_its_out_file(out):
 
 
 def test_the_golden_cases_of_these_codes_are_all_named_in_this_module():
-    stems = {p.stem for p in GOLDEN.glob("E30*.out")}
-    assert stems == {p.stem for p in GOLDEN.glob("E30*.scene")}
-    assert len(stems) == 8
+    stems = {p.stem for p in GOLDEN.glob("E30*.out")} | {p.stem for p in GOLDEN.glob("E310*.out")}
+    assert stems == {p.stem for p in GOLDEN.glob("E30*.scene")} | {p.stem for p in GOLDEN.glob("E310*.scene")}
+    assert len(stems) == 7
     for code in ("E301", "E303", "E305", "E306", "E308", "E309", "E310"):
         assert any(re.match(code + "_", stem) for stem in stems), code

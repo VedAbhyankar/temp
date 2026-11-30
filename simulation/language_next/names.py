@@ -29,6 +29,7 @@ AXIS_NAMES = ("x", "y", "z")
 VECTOR_MEMBERS = ("x", "v", "a")
 SCALAR_MEMBERS = ("mass", "charge", "proper_time", "lifetime")
 PER_BODY_WORDS = ("force", "torque", "drive")  # S4: one namespace per body for these constructs
+LEFT_OUT = "left out"  # the kind of a name whose statement a syntax error left out (E5); its kind is not known
 NUMBER_WORDS = {1: "one", 2: "two", 3: "three"}
 DEFAULT_AXES = 2  # A1.14: the scene of two axes, x and y, unless `axes` says otherwise
 
@@ -259,6 +260,8 @@ class _Names:
             if self.phase == 2:
                 self.undeclared(token, kinds[0] if kinds else "body")
             return None
+        if decl.kind == LEFT_OUT:  # its statement's fault is reported already; its kind is not known (E5)
+            return decl
         if kinds and decl.kind not in kinds and self.phase == 2:
             wanted = " or ".join(kinds)
             text = message or f"{{name}} is a {{kind}}, and a {wanted} is wanted here."
@@ -278,6 +281,8 @@ class _Names:
         decl = self.lookup(head)
         if decl is None:
             self.undeclared(head)
+            return
+        if decl.kind == LEFT_OUT:
             return
         if decl.kind == self.body_kind():
             self.body_members(head, steps)
@@ -418,6 +423,8 @@ class _Names:
 
     def axes_count(self, tree):
         for item in self.items(tree):
+            if isinstance(item, S.Statement):
+                item = item.alternative
             if isinstance(item, S.Construct) and item.word.text == "axes" and item.phrase.items:
                 value = item.phrase.items[0].expression
                 for node in _walk(value) if value is not None else ():
@@ -574,7 +581,7 @@ class _Names:
 
     def per_body(self, node):
         items = node.phrase.items
-        if len(items) < 3 or items[0].word is None or items[1].word is None or items[1].word.text != "on":
+        if len(items) < 3 or items[0].word is None or signatures._text_of(items[1]) != "on":
             return
         name = items[0].word
         owner = _item_name(items[2])
@@ -633,19 +640,25 @@ class _Names:
         return tuple(ordered)
 
 
-def resolve(tree, *, file="program.scene", source=None, lexicon=None, constructs=None):
+def resolve(tree, *, file="program.scene", source=None, lexicon=None, constructs=None, declared=()):
     """The names of a parsed program (the tree of parser.parse_program): the declarations, the lets' order and the
     errors. `source` is the program's text, read for the value a let's E309 help quotes; the tables are read from
-    simulation/language_next/tables by default."""
+    simulation/language_next/tables by default. `declared` is ParsedProgram.declared: the name tokens of the
+    statements a syntax error left out (E5), which count as declared, so a later use of them is no E305."""
     lexicon = lexicon if lexicon is not None else tables.load()
     constructs = constructs if constructs is not None else tables.load_constructs()
     lines = source.split("\n") if source is not None else None
     names = _Names(file, lines, lexicon, constructs)
     names.axes_count(tree)
-    for phase in (1, 2):
-        names.phase = phase
-        for node in names.items(tree):
-            names.item(node)
+    names.phase = 1
+    for node in names.items(tree):
+        names.item(node)
+    for token in declared:
+        if (None, token.text) not in names.decls:
+            names.decls[(None, token.text)] = Declaration(LEFT_OUT, token.text, token.span)
+    names.phase = 2
+    for node in names.items(tree):
+        names.item(node)
     lets = names.order_lets()
     return Resolution(
         declarations=dict(names.decls),
