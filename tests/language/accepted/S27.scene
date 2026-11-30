@@ -1,5 +1,5 @@
 language 1
 scene "Example"
-param angle = 45 deg in [10 deg, 80 deg]
+param elevation = 45 deg in [10 deg, 80 deg]
 ask range = Ball.x at landing
-find angle where range = 35 m within 1 cm
+find elevation where range = 35 m within 1 cm

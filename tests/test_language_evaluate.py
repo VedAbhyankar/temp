@@ -2,27 +2,25 @@
 
 Every expression is evaluated once, in one walk, and gets its type and its value: the type by types.py, the value by
 mathematics.quantity, mathematics.vector and mathematics.angles. Calls go through the `by` column of the function
-table (S17), on the arguments' exact values (Q8). The parser (B10) is not built yet, so the syntax trees are laid out
-by expr_nodes, a small reader of this file that builds the nodes of sections 2.5 and 2.6 by hand for the forms these
-tests use: numbers with units and uncertainties, names, calls (positional and named), vectors and the operators.
+table (S17), on the arguments' exact values (Q8). The expressions are read by the lexer and B10's parse_expression,
+the production reader of section 2.5; each test's program states its version on line 1 and the expression stands on
+line 2 (E101).
 """
 
 from __future__ import annotations
 
 import dataclasses
 import functools
-import re
 from fractions import Fraction
-from typing import NamedTuple
 
 import pytest
 
 from mathematics.quantity import Dimension, Quantity
 from mathematics.vector import Vector
-from simulation.language_next import errors, evaluate, syntax, tables, types
+from simulation.language_next import errors, evaluate, expressions, lexer, syntax, tables, types
 
 FILE = "scene.scene"
-LINE = 3
+VERSION_LINE = "language 1\n"  # the expression of each test stands on line 2
 TABLE = tables.load(1).units
 LENGTH = types.QuantityType(Dimension(length=1), 0)
 TIME = types.QuantityType(Dimension(time=1), 0)
@@ -31,244 +29,20 @@ NUMBER_TYPE = types.QuantityType(Dimension(), 0)
 ANGLE = types.QuantityType(Dimension(), 1)
 
 
-class _Tok(NamedTuple):
-    kind: syntax.TokenKind
-    text: str
-    first: int
-    last: int
-
-
-_OPERATORS = {
-    "+-": syntax.TokenKind.PLUS_MINUS,
-    "+": syntax.TokenKind.PLUS,
-    "-": syntax.TokenKind.MINUS,
-    "*": syntax.TokenKind.STAR,
-    "/": syntax.TokenKind.SLASH,
-    "^": syntax.TokenKind.CARET,
-    "(": syntax.TokenKind.LPAREN,
-    ")": syntax.TokenKind.RPAREN,
-    ",": syntax.TokenKind.COMMA,
-    "=": syntax.TokenKind.EQUALS,
-}
-_SCAN = re.compile(r"[0-9]+(?:\.[0-9]*)?(?:[eE][+-]?[0-9]+)?|[A-Za-z_][A-Za-z0-9_]*|\+-|[-+*/^(),=]")
-
-
-def _scan(src: str) -> list:
-    tokens, pos = [], 0
-    while pos < len(src):
-        if src[pos] == " ":
-            pos += 1
-            continue
-        match = _SCAN.match(src, pos)
-        if match is None:
-            raise ValueError(f"cannot read {src[pos:]!r}")
-        text = match.group(0)
-        if text[0].isdigit():
-            kind = syntax.TokenKind.NUMBER
-        elif text[0].isalpha() or text[0] == "_":
-            kind = syntax.TokenKind.NAME
-        else:
-            kind = _OPERATORS[text]
-        tokens.append(_Tok(kind, text, pos + 1, match.end()))
-        pos = match.end()
-    return tokens
-
-
-class _Reader:
-    """Lays out the tree of one expression on LINE, the columns counted from 1 as the source has them."""
-
-    def __init__(self, src: str):
-        self.toks = _scan(src)
-        self.i = 0
-
-    def peek(self, offset: int = 0):
-        j = self.i + offset
-        return self.toks[j] if j < len(self.toks) else None
-
-    def is_text(self, text: str, offset: int = 0) -> bool:
-        tok = self.peek(offset)
-        return tok is not None and tok.text == text
-
-    def take(self, text: str | None = None) -> _Tok:
-        tok = self.peek()
-        if tok is None or (text is not None and tok.text != text):
-            raise ValueError(f"expected {text!r} at token {self.i}")
-        self.i += 1
-        return tok
-
-    def token(self, tok: _Tok) -> syntax.Token:
-        return syntax.Token(kind=tok.kind, text=tok.text, span=syntax.Span(LINE, tok.first, LINE, tok.last))
-
-    def span(self, start: int) -> syntax.Span:
-        first, last = self.toks[start], self.toks[self.i - 1]
-        return syntax.Span(LINE, first.first, LINE, last.last)
-
-    def expr(self) -> syntax.Expr:
-        start = self.i
-        first = self.term()
-        rest = []
-        while self.peek() is not None and self.peek().text in ("+", "-"):
-            op = self.take()
-            rest.append((self.token(op), self.term()))
-        return syntax.Expr(first=first, rest=tuple(rest), comments=(), span=self.span(start))
-
-    def term(self) -> syntax.Term:
-        start = self.i
-        first = self.unary()
-        rest = []
-        while self.peek() is not None and self.peek().text in ("*", "/"):
-            op = self.take()
-            rest.append((self.token(op), self.unary()))
-        return syntax.Term(first=first, rest=tuple(rest), comments=(), span=self.span(start))
-
-    def unary(self) -> syntax.Unary:
-        start = self.i
-        if self.is_text("-"):
-            minus = self.token(self.take())
-            operand = self.unary()
-            return syntax.Unary(minus=minus, operand=operand, comments=(), span=self.span(start))
-        return syntax.Unary(minus=None, operand=self.power(), comments=(), span=self.span(start))
-
-    def power(self) -> syntax.Power:
-        start = self.i
-        base = self.postfix()
-        exponent = None
-        if self.is_text("^"):
-            self.take("^")
-            exponent = self.exponent()
-        return syntax.Power(base=base, exponent=exponent, comments=(), span=self.span(start))
-
-    def exponent(self) -> syntax.Exponent:
-        start = self.i
-        minus = self.token(self.take("-")) if self.is_text("-") else None
-        value = self.token(self.take())
-        return syntax.Exponent(minus=minus, value=value, comments=(), span=self.span(start))
-
-    def postfix(self) -> syntax.Postfix:
-        start = self.i
-        primary = self.primary()
-        reading = syntax.ReadingTail(steps=(), comments=(), span=primary.span)
-        return syntax.Postfix(primary=primary, reading=reading, sample=None, comments=(), span=self.span(start))
-
-    def primary(self) -> syntax.Primary:
-        start = self.i
-        tok = self.peek()
-        if tok.kind is syntax.TokenKind.NUMBER:
-            number = self.token(self.take())
-            unit = self.unit()
-            uncertainty = self.uncertainty()
-            return self._primary(start, number=number, unit=unit, uncertainty=uncertainty)
-        if tok.kind is syntax.TokenKind.NAME:
-            name = self.token(self.take())
-            arguments = self.arguments() if self.is_text("(") else None
-            return self._primary(start, name=name, arguments=arguments)
-        if tok.text == "(":
-            self.take("(")
-            items = [self.expr()]
-            while self.is_text(","):
-                self.take(",")
-                items.append(self.expr())
-            self.take(")")
-            unit = self.unit()
-            return self._primary(start, items=tuple(items), unit=unit)
-        raise ValueError(f"no primary at {tok}")
-
-    def _primary(self, start: int, **parts) -> syntax.Primary:
-        fields = dict(number=None, unit=None, uncertainty=None, name=None, arguments=None, string=None,
-                      items=(), record=None)
-        fields.update(parts)
-        return syntax.Primary(comments=(), span=self.span(start), **fields)
-
-    def arguments(self) -> syntax.Arguments:
-        start = self.i
-        self.take("(")
-        items = []
-        if not self.is_text(")"):
-            items.append(self.argument())
-            while self.is_text(","):
-                self.take(",")
-                items.append(self.argument())
-        self.take(")")
-        return syntax.Arguments(items=tuple(items), comments=(), span=self.span(start))
-
-    def argument(self) -> syntax.Argument:
-        start = self.i
-        if self.peek().kind is syntax.TokenKind.NAME and self.is_text("=", 1):
-            name = self.token(self.take())
-            self.take("=")
-            assigned = self.expr()
-            return syntax.Argument(name=name, assigned=assigned, expression=None, comments=(), span=self.span(start))
-        return syntax.Argument(name=None, assigned=None, expression=self.expr(), comments=(), span=self.span(start))
-
-    def unit(self) -> syntax.Unit | None:
-        tok = self.peek()
-        if tok is None or tok.kind is not syntax.TokenKind.NAME or tok.text not in TABLE:
-            return None
-        start = self.i
-        powers = [self.unit_power()]
-        while self.peek() is not None and self.peek().kind is syntax.TokenKind.NAME and self.peek().text in TABLE:
-            powers.append(self.unit_power())
-        product = syntax.UnitProduct(powers=tuple(powers), comments=(), span=self.span(start))
-        below = None
-        nxt = self.peek(1)
-        if self.is_text("/") and nxt is not None and nxt.kind is syntax.TokenKind.NAME and nxt.text in TABLE:
-            self.take("/")
-            below_start = self.i
-            power = self.unit_power()
-            below = syntax.UnitBelow(power=power, group=(), comments=(), span=self.span(below_start))
-        return syntax.Unit(product=product, one=None, below=below, comments=(), span=self.span(start))
-
-    def unit_power(self) -> syntax.UnitPower:
-        start = self.i
-        symbol = self.token(self.take())
-        exponent = None
-        if self.is_text("^"):
-            self.take("^")
-            exponent = self.exponent()
-        return syntax.UnitPower(symbol=symbol, exponent=exponent, comments=(), span=self.span(start))
-
-    def uncertainty(self) -> syntax.Uncertainty | None:
-        tok = self.peek()
-        if tok is None:
-            return None
-        start = self.i
-        if tok.kind is syntax.TokenKind.PLUS_MINUS:
-            self.take()
-            number = self.token(self.take())
-            unit = self.unit()
-            return syntax.Uncertainty(plus_minus=self.token(tok), number=number, unit=unit, quoted=None, low=None,
-                                      high=None, comments=(), span=self.span(start))
-        if tok.text == "(" and self.peek(1) is not None and self.peek(1).text in ("quoted", "exactly"):
-            self.take("(")
-            word = self.token(self.take())
-            self.take(")")
-            is_exactly = word.text == "exactly"
-            return syntax.Uncertainty(plus_minus=None, number=None, unit=None,
-                                      quoted=None if is_exactly else word, low=None, high=None, comments=(),
-                                      span=self.span(start), exactly=word if is_exactly else None)
-        if tok.text == "(" and self.is_text("to", 2):
-            self.take("(")
-            low = self.token(self.take())
-            self.take("to")
-            high = self.token(self.take())
-            self.take(")")
-            return syntax.Uncertainty(plus_minus=None, number=None, unit=None, quoted=None, low=low, high=high,
-                                      comments=(), span=self.span(start))
-        return None
-
-
 def expr_nodes(src: str) -> syntax.Expr:
-    """The tree of one expression written as src on LINE, its first column the source's first column."""
-    reader = _Reader(src)
-    node = reader.expr()
-    if reader.i != len(reader.toks):
-        raise ValueError(f"the expression {src!r} is read to token {reader.i} of {len(reader.toks)}")
-    return node
+    """The tree of the expression written as src: the lexer's tokens read by B10's parse_expression (section 2.5)."""
+    lexed = lexer.lex(VERSION_LINE + src, FILE)  # a program's first line states its version (E101)
+    assert not lexed.errors, lexed.errors
+    start = next(i for i, token in enumerate(lexed.tokens) if token.span.start_line == 2)
+    parsed = expressions.parse_expression(lexed.tokens, start, file=FILE, trivia=lexed.trivia)
+    assert parsed.node is not None and not parsed.errors, parsed
+    assert lexed.tokens[parsed.end].kind in (syntax.TokenKind.NEWLINE, syntax.TokenKind.EOF), src
+    return parsed.node
 
 
 def ev(src: str, env=None):
     """The Outcome of the expression written as src, in one walk."""
-    sources = {FILE: [""] * (LINE - 1) + [src]}
+    sources = {FILE: [VERSION_LINE.strip(), src]}
     return evaluate.expression(expr_nodes(src), file=FILE, sources=sources, env=env)
 
 
@@ -564,7 +338,7 @@ def test_a_reading_is_undecided_because_it_needs_a_run():
     term = syntax.Term(first=unary, rest=(), comments=(), span=postfix.span)
     tree = syntax.Expr(first=term, rest=(), comments=(), span=postfix.span)
     with pytest.raises(types.Undecided):
-        evaluate.expression(tree, file=FILE, sources={FILE: [""] * (LINE - 1) + ["2 m"]})
+        evaluate.expression(tree, file=FILE, sources={FILE: ["language 1", "2 m"]})
 
 
 def test_angle_has_no_engine_function_so_it_is_undecided():

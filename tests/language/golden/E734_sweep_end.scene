@@ -1,3 +1,3 @@
 language 1
 scene "Example"
-sweep angle over 10 deg to 80 deg by 15 deg
+sweep elevation over 10 deg to 80 deg by 15 deg
