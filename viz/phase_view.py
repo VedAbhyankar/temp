@@ -30,25 +30,33 @@ SECTION = QColor("#a23b2a")
 FAINT = QColor("#9aa4b1")
 
 
-def model(scene, focus=None):
+def model(scene, focus=None, kept=None):
     """What the view shows, read from simulation.readings: the focus system's row, its phase
-    plane, its sections, its trajectory, and its twins. None with no system."""
+    plane, its sections, its trajectory, and its twins. None with no system.
+
+    kept: the model shown before, of the same system. While playing, the phase plane (the
+    grid of H on the state now, hundreds of evaluations), the sections and the trajectory are
+    read at the slow panels' rate (viz.refresh.SLOW_PANEL_PERIOD) and the frames between show the
+    last read; the row, the twins and the laws are read every frame."""
     rows = [r for r in readings.lagrangian_systems(scene) if r["twin_of"] is None]
     if not rows:
         return None
     row = next((r for r in rows if r["name"] == focus), rows[0])
     name = row["name"]
-    cuts = [
-        readings.section(scene, cut)
-        for cut in scene.lagrangian_component().sections
-        if readings.section(scene, cut)["system"] == name
-    ]
+    if kept is not None and kept["row"]["name"] == name and row["time"] >= kept["row"]["time"]:
+        heavy = {key: kept[key] for key in ("phase", "sections", "trajectory")}
+    else:
+        cuts = [
+            readings.section(scene, cut)
+            for cut in scene.lagrangian_component().sections
+            if readings.section(scene, cut)["system"] == name
+        ]
+        heavy = {"phase": readings.phase(scene, name, 0), "sections": cuts,
+                 "trajectory": readings.trajectory(scene, name)}  # fmt: skip
     return {
         "row": row,
         "others": [r["name"] for r in rows if r["name"] != name],
-        "phase": readings.phase(scene, name, 0),
-        "sections": cuts,
-        "trajectory": readings.trajectory(scene, name),
+        **heavy,
         "twins": [t for t in readings.twins(scene) if t["of"] == name],
         "laws": [law for law in readings.laws(scene) if law.get("system") == name],
     }

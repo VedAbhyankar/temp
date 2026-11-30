@@ -32,8 +32,9 @@ adds, the breakdown, and an alternate universe in which the law is bent, so the 
 
 The third is the language. A world is a short program the reader can write: bodies, fields, laws watched, a stop,
 questions asked of the run. The compiler checks dimensions and tiers at the line where they fail and makes the
-Scene's calls. Every preset becomes such a program in time, and at the end of the project worlds are written in it
-and measured against benchmark worlds.
+Scene's calls. Every preset becomes such a program, tier by tier at each stop (the cutover, `language.md` section 13): the
+program is the preset's source and the Python build function is deleted. At the end every world, film and problem is
+written in it and measured against benchmark worlds.
 
 The fourth is the record: the history of physics as a worldwide road-tree, and the project's own history kept
 readable.
@@ -98,6 +99,18 @@ across all of physics, proven ranges on every number, bendable idealisations, a 
 world language. The plan borrows from them: PhET's test with a real learner (the owner's read is the gate), Matter &
 Interactions' reader who writes the model (the language), Universe Sandbox's and Kerbal's finish, Algodoo's direct
 manipulation, and the explorable explanation's simulation inside the text.
+
+The project's history and its methods are also scholarship in their own right (owner note 150). The readings of
+the primary papers (`docs/lab/experiments/`), the re-analyses they make possible and the history road-tree are the
+material of papers of the kinds academia publishes: literature surveys of a development (how the value of G was
+measured from Cavendish to today), histories of a specific development told from the sources, and re-analyses of
+historical data with modern uncertainty (Galileo's folio 107v under stated models of its σ; Newton's St Paul's drops
+and a correction fitted to the same data; the provenance of Kater's figures), the last of a kind that teaching
+journals such as the American Journal of Physics and the European Journal of Physics print. The software's own ideas
+are papers too: a simulation in which every number is a proven range, used for teaching; and the natural-language
+front end whose compiler checks dimensions, tiers and assumptions. Candidates are listed in
+`docs/project/plans/papers.md` as the stops produce them; each is written when its material is complete, and the owner
+decides which to pursue.
 
 The product (owner note 145) grows from the language. `docs/project/plans/platforms.md` already plans the
 command-line runner, an HTTP service and containers; the engine needs only the standard library, so a container is

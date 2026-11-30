@@ -38,3 +38,18 @@ def state_cached(read):
 
     once_per_state.uncached = read
     return once_per_state
+
+
+def state_value(scene, name, compute):
+    """`compute()`, taken once for each state of the scene under `name` (a hashable): the
+    per-argument form of `state_cached`, for a reading that takes a body's id."""
+    key = scene.state_key()
+    kept = _KEPT.get(scene)
+    if kept is None:
+        kept = _KEPT[scene] = {}
+    found = kept.get(name)
+    if found is not None and found[0] == key:
+        return found[1]
+    value = compute()
+    kept[name] = (key, value)
+    return value

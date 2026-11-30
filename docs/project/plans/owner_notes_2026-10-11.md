@@ -695,3 +695,32 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
 148. The owner, 2026-11-29: the papers of the list of experiments are read in full by the project itself; the owner
      is told only of those that cannot be reached. Written into `docs/project/depth.md`: each reading is kept in
      `docs/lab/experiments/<KEY>.md`, done in stop order, first the experiments of Stops 1 to 3.
+
+149. The owner, 2026-11-30: enough material on the different perspectives (Newtonian, Lagrangian, Hamiltonian, the
+     state-based view, phase-space graphs, their equivalences) and, further on, on whatever they evolve into or are
+     equivalent to. Written into `docs/project/depth.md` ("A topic's perspectives") and its checklist: every system
+     shown in each formulation the book has reached by its stop, their agreement shown within the ranges, the limits
+     between them derived and run.
+
+150. The owner, 2026-11-30: the historical perspective has a place in academia, in literature-survey papers and papers
+     on specific historical developments. Written into `roadmap.md` and `docs/project/plans/papers.md`: the readings
+     of the primary papers, the re-analyses of historical data with modern uncertainty and the road-tree are listed as
+     candidate papers as the stops produce them, with the software's own ideas; the owner decides which to pursue.
+
+151. The coordinator, 2026-11-30 (item 94): the specs of Stop 1 left one decision to the owner, the alternate universe
+     of the arithmetic of ranges. Decided: it is built, as a world whose arithmetic drops the outward rounding so its
+     ranges can miss the true value, beside ours, with a reading where the bent world's range excludes the exact
+     answer; it shows why the engine rounds every bound outward. The owner may overrule.
+
+152. The owner, 2026-11-30: finish the project now, at full pace ("spawn as many as you need to keep up throughput";
+     "by sunset I meant finish off the project, don't stop"). A wind-down sent to the Stop 1 sprints on a misreading
+     of "sunset the dev part" was cancelled within minutes; the one sprint it stopped (explainers, batch A, 1 of 14
+     done) restarts from its saved runs. Up to seven agents at once (CLAUDE.md), the march of `roadmap.md` in order:
+     Stop 1 to the owner's sign-off, then M2 (Stops 2 and 3, the product core, the films, the free-body benchmark),
+     M3, M4 and M5. The films start now, since any preset can be filmed once the generic layout lands.
+
+153. The owner, 2026-11-30: every preset and every scene uses only the scripting language. Until now a program was
+     written from its Python preset and compiled back as a check; the Python stayed the source. Written into
+     `language.md` section 13 (the cutover), `stop.md` step 6 and `roadmap.md`: at each stop the program in `worlds/`
+     becomes the preset, its Python build function is deleted once `compare_runs` shows every reading unchanged, and
+     the header, the evidence and the loader are constructs and code of the language; Tiers 0 and 1 are cut over first.

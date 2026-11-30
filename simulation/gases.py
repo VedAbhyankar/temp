@@ -239,7 +239,7 @@ class SceneGas:
         """Disc `index`'s nominal place on the scene's axes: the gas's low corner added."""
         return [
             lo + x
-            for lo, x in zip(self.low, self.engine.discs[index].nominal_place(self.engine.now))
+            for lo, x in zip(self.low, self.engine.discs[index].nominal_floats(self.engine.now))
         ]
 
 
