@@ -29,10 +29,18 @@ Set A0.44 to "chop" and the places to 24: the lag changes by the run's figure, 0
 ### Build it yourself
 
 ```python
+from simulation.presets.tier0_history import scud_speed
+
 scene.bend("A0.44", "exact")
 scene.set_step_size(decimal("360", SECOND))
 scene.set_clock_register(decimal("0.1", SECOND), 23)
-# the Scud and the range gate as PATRIOT_CLOCK adds them; stop at 100 hours
+speed = scud_speed()
+scene.add_object("Scud", x=0.0 * METRE, v=speed, a=0.0 * METRE_PER_SECOND_SQUARED)
+held = scene.clock_register()[1] / decimal("0.1", SECOND)
+scene.add_object(
+    "Range gate", x=0.0 * METRE, v=speed * held, a=0.0 * METRE_PER_SECOND_SQUARED
+)
+scene.stop_at_time(decimal("100", DIMENSIONLESS) * decimal("3600", SECOND))
 ```
 
 ### Sources

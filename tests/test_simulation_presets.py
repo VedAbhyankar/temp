@@ -144,6 +144,18 @@ EXPECTED_EVENTS = {
         ("A reaches x = 100 m", quoted("10.000", SECOND)),
         ("B reaches x = 100 m", quoted("9.9701", SECOND)),
     ],
+    # Stop 1: the bends (T0-02, T0-08, T0-10, T0-11, T0-19); the moments from their runs
+    "CRUISING_ON_A_LATTICE": [
+        ("Fast reaches x = 100 m", decimal("10", SECOND)),
+        ("Slow reaches x = 100 m", decimal("100", SECOND)),
+    ],
+    "ZENO_ON_A_LATTICE": [
+        ("Achilles meets Tortoise", quoted("11.1111", SECOND)),  # bracketed in the tick 11.111 to 11.112 s
+    ],
+    "TIME_RUN_BACKWARDS": [],  # no watch: the run stops at t = -2 s
+    "CLOCK_THAT_ROUNDS": [],  # no watch: the run stops at 100 h and reads the lag
+    "CLOCK_WITHOUT_A_LEAST_COUNT": [],  # no watch: the run stops at 100 h and reads the lag
+    "RANGES_THAT_MISS": [],  # no watch: the run stops at t = 1.3 s
 }
 
 # A body's position at an event, where the scenario states one.
