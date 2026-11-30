@@ -724,3 +724,25 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      `language.md` section 13 (the cutover), `stop.md` step 6 and `roadmap.md`: at each stop the program in `worlds/`
      becomes the preset, its Python build function is deleted once `compare_runs` shows every reading unchanged, and
      the header, the evidence and the loader are constructs and code of the language; Tiers 0 and 1 are cut over first.
+
+154. The owner, 2026-11-30: build the scene language thoroughly and properly, on programming-language principles, so
+     that it is useful and rigorous; go past seven agents where throughput needs it, within the rate of token use; and
+     work in granular steps, since a long run's mistakes are caught only at its end and cost the whole run. Written
+     into the briefs: a language design sprint (a review against the principles: grammar, static semantics with
+     dimensions as types, a denotation as Scene calls, errors with spans and codes, a canonical printer, abstraction
+     for the writer, tooling, testing proper to a language), then the specification, then build sprints; every
+     sprint stops at a checkpoint (one result, checked) and reports before the next.
+
+155. The owner, 2026-11-30: the assumptions by tier read as cluttered, unstandardised and scattered; they need a
+     better way to be documented, enforced and explored, best through the sandbox, turning them on and off. Planned
+     in `docs/project/plans/assumptions.md`: one record per assumption with a kind (idealisation, numerical, scope,
+     law, convention, invariant), a short statement, its limit as a quantity the scene reads, its bend; a lint and a
+     generated page; one sandbox panel with the active set, each assumption's live margin to its limit and its
+     control. Built tier by tier, Tier 0 first.
+
+156. The owner, 2026-11-30: the 2D/3D switch. The switch of axes exists (A1.14, `Scene.set_axes`; the line presets
+     embed in a plane and in space) and each explainer of Stop 1 says what it means for its preset; the sandbox's
+     solid view draws three axes orthographically with QPainter. The finish the owner asked for (Universe Sandbox,
+     Kerbal) needs a GPU view: perspective, lit spheres, many bodies at the frame budget. A prototype sprint builds it
+     in Qt Quick 3D (PySide6 6.11 has it) for one preset, measures its frame time against the solid view, and the
+     decision to replace the solid view follows from the measurement.
