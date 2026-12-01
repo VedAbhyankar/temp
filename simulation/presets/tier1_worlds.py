@@ -41,5 +41,6 @@ TIER1_WORLDS_PRESETS = [
         focus="Ship A, 60 m/s east",
         view="plane",
         tier=1,
+        no_evidence="an alternate universe: a switch of the scene bends the law, and no measured motion of our universe is modelled",
     ),
 ]
