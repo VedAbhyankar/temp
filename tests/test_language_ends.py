@@ -58,9 +58,9 @@ def test_a_range_written_by_its_ends_keeps_an_asymmetric_value_bit_for_bit():
     assert read == (value, lower_end, upper_end)
 
 
-def test_a_range_whose_value_is_the_midpoint_prints_as_the_bare_ends_form():
+def test_a_range_whose_value_is_the_midpoint_prints_its_ends_in_brackets():
     text = _printed(1.25, 1.0, 1.5, Dimension(length=1))
-    assert text == "1.0 to 1.5 m"
+    assert text == "1.25 m (1.0 to 1.5)"
     assert _slot(text, "radius") == (1.25, 1.0, 1.5)
 
 
