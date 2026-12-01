@@ -107,6 +107,16 @@ class Vector:
 
 
 @dataclass(frozen=True)
+class Build:
+    """A builder and its arguments (K3, W1's `build` and `build_args`): the engine object a Scene call takes (a path) is
+    made by the builder, named by its dotted path, from the arguments by parameter name, each an I4 value. The run
+    calls the builder; the form holds the call's data only."""
+
+    builder: str
+    args: dict  # parameter name -> value (I4)
+
+
+@dataclass(frozen=True)
 class Record:
     """A dataset's record as it enters a scene (D13): its key, its label, and the quantity it enters as."""
 
@@ -156,6 +166,8 @@ def encode_value(v):
         return {"vector": [_encode_quantity(c) for c in v.components]}
     if isinstance(v, Record):
         return {"record": {"key": v.key, "label": v.label, "quantity": _encode_quantity(v.quantity)}}
+    if isinstance(v, Build):
+        return {"build": {"builder": v.builder, "args": {name: encode_value(x) for name, x in v.args.items()}}}
     raise TypeError(f"not a value of I4: {v!r}")
 
 
@@ -194,6 +206,10 @@ def decode_value(obj):
         r = obj["record"]
         _keys(r, ("key", "label", "quantity"), "a record")
         return Record(r["key"], r["label"], _decode_quantity(r["quantity"]))
+    if kind == "build":
+        _keys(obj, ("build",), "a build")
+        _keys(obj["build"], ("builder", "args"), "a build")
+        return Build(obj["build"]["builder"], {name: decode_value(x) for name, x in obj["build"]["args"].items()})
     raise ValueError(f"a value's kind is one of the I4 kinds, not {kind!r}")
 
 
