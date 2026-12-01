@@ -757,3 +757,13 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      day and dalton spelled `tonne`, `day`, `Da`; `.scene` as the extension; includes pinned. All accepted, with one
      change: a program writes `include earth` plainly, and `tools/world.py pin` keeps each include's SHA-256 in
      `worlds/scene.lock`, which the compiler checks, so no one types a hash. The owner may overrule any of them.
+
+158. The coordinator, 2026-12-01 (item 94), four decisions the work met. (1) A planet's point-mass pull holds only
+     outside its radius (Principia I, Props. 70-73): A5.47 refuses a body that may lie inside, since Newton's cannon,
+     run past its stop, had sent a shot through the Earth to 519 km from its centre and the film had hidden it; a bend
+     lifts the check. (2) A contact is decided inside the step, the trial step re-stepped to the moment of contact,
+     so a shot lands on the Earth and stays there (an engine sprint, `docs/project/plans/contact_in_step.md`). (3) The
+     arrow legend's scale is a drawing's definition, exact by choice and no reading, so it carries no range and is
+     labelled "drawing scale". (4) Evidence, a measurement beside the theory's prediction, belongs to a preset that
+     models a measured phenomenon; a thought experiment, an alternate universe or a method case states that no
+     measurement belongs to it, with its reason, and the lab page shows the reason. The owner may overrule any.
