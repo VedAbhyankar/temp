@@ -746,3 +746,24 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      Kerbal) needs a GPU view: perspective, lit spheres, many bodies at the frame budget. A prototype sprint builds it
      in Qt Quick 3D (PySide6 6.11 has it) for one preset, measures its frame time against the solid view, and the
      decision to replace the solid view follows from the measurement.
+
+157. The coordinator, 2026-11-30 (item 94): the language specification's part 1 (`language_spec.md` on branch
+     `language/design`, 1 930 lines: the lexical and full grammar, LL(1) except the unit slash at LL(3), the static
+     semantics with dimensions and angles as types, about 80 error codes) records 25 decisions; eleven change what a
+     person may write: a `language 1` line opening every program; keywords, unit symbols and function names reserved
+     (a quoted name lifts it); one slash in a unit, `kg/(m s)`, as the SI Brochure has it; a reciprocal unit after its
+     number (`0.1 1/s`); an angle a type of its own, so `rad/s` and `1/s` differ and `/ 1 rad` drops the radian; one
+     `stop` in every program (a program without one ran 2 000 000 steps); a sweep of at most 1 000 members; the tonne,
+     day and dalton spelled `tonne`, `day`, `Da`; `.scene` as the extension; includes pinned. All accepted, with one
+     change: a program writes `include earth` plainly, and `tools/world.py pin` keeps each include's SHA-256 in
+     `worlds/scene.lock`, which the compiler checks, so no one types a hash. The owner may overrule any of them.
+
+158. The coordinator, 2026-12-01 (item 94), four decisions the work met. (1) A planet's point-mass pull holds only
+     outside its radius (Principia I, Props. 70-73): A5.47 refuses a body that may lie inside, since Newton's cannon,
+     run past its stop, had sent a shot through the Earth to 519 km from its centre and the film had hidden it; a bend
+     lifts the check. (2) A contact is decided inside the step, the trial step re-stepped to the moment of contact,
+     so a shot lands on the Earth and stays there (an engine sprint, `docs/project/plans/contact_in_step.md`). (3) The
+     arrow legend's scale is a drawing's definition, exact by choice and no reading, so it carries no range and is
+     labelled "drawing scale". (4) Evidence, a measurement beside the theory's prediction, belongs to a preset that
+     models a measured phenomenon; a thought experiment, an alternate universe or a method case states that no
+     measurement belongs to it, with its reason, and the lab page shows the reason. The owner may overrule any.
