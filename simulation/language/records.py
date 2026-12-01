@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from mathematics.quantity import Dimension
 from physics.kinematics.records import Measurement, UpperLimit
 from simulation import datasets
-from simulation.language_next import errors
+from simulation.language import errors
 
 ANGLE_EXPONENT = 0  # k of Record(D, k): the Dimension holds no angle, so a dataset's measurement has k = 0 (S16)
 NEAREST_KEYS = 3  # the help of E711 lists this many keys, the nearest first (the number is the author's choice)

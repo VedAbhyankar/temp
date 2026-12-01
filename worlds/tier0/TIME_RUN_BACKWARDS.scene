@@ -1,13 +1,13 @@
+language 1
 scene "Time run backwards"
 axes 1
 tier 0
 bend A0.17 backward
-step -0.001 s
+step -0.001 s (0.0009999999999999998 to 0.0010000000000000002)
 
-# a throw at 20 m/s in the Earth's pull, read at 2 s: the state the backward run starts from
 body Ball
-  x 20.36938 m
-  v 0.35956 m/s
+  x 20.36938 m (20.369379999999996 to 20.369380000000003)
+  v 0.35956 m/s (0.35955999999999994 to 0.35956000000000005)
   a -surface_pull(earth)
 
 stop at -2.0 s

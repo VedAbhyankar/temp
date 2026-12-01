@@ -18,7 +18,7 @@ needs it, and the reference lists every construct, function, unit, tool and erro
 3. [Bodies and motion](03_bodies_and_motion.md): `x`, `v` and `a`; `planet earth` against a stated acceleration;
    axes and vectors; `polar`; vectors in lets.
 4. [Watches, stops and questions](04_watches_stops_and_questions.md): `watch ... reaches`, `meets`, `max` and `min`;
-   `stop when` and `stop at`; `ask ... at`, `at each`; and `world_next.py ask`.
+   `stop when` and `stop at`; `ask ... at`, `at each`; and `world.py ask`.
 5. [Params and sweeps](05_params_and_sweeps.md): `param`, `sweep` and `find`, for the launch angle of a range.
 6. [Tiers, assumptions, defaults and bends](06_tiers_assumptions_and_bends.md): what a tier is, the defaults that
    `check` and `explain` report, the model error, bending an assumption and the universe it gives.
@@ -30,18 +30,18 @@ needs it, and the reference lists every construct, function, unit, tool and erro
 Every command runs from the repository's root with the project's interpreter.
 
 ```console
-python tools/world_next.py check FILE      the program's errors, or its record
-python tools/world_next.py run FILE        run to the stop and print the watches and the answers
-python tools/world_next.py ask FILE EXPR   answer one expression on one run
-python tools/world_next.py explain FILE    the program read back in sentences
-python tools/world_next.py explain CODE    an error code's page
-python tools/world_next.py fmt FILE        the canonical form
-python tools/world_next.py bends [ID]      the assumptions a scene may bend
+python tools/world.py check FILE      the program's errors, or its record
+python tools/world.py run FILE        run to the stop and print the watches and the answers
+python tools/world.py ask FILE EXPR   answer one expression on one run
+python tools/world.py explain FILE    the program read back in sentences
+python tools/world.py explain CODE    an error code's page
+python tools/world.py fmt FILE        the canonical form
+python tools/world.py bends [ID]      the assumptions a scene may bend
 python tools/language_tutorial.py sweep FILE   every member of a program with sweeps
 python tools/language_tutorial.py find FILE    the search of a program's find statement
 ```
 
-The last two commands call the compiler's library from the tutorial's tool, since `tools/world_next.py` reads one
+The last two commands call the compiler's library from the tutorial's tool, since `tools/world.py` reads one
 world at a time and does not yet run a sweep or a `find`.
 
 ## Where the programs and the outputs come from

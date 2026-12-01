@@ -1,4 +1,4 @@
-"""Sprint B26 of docs/project/plans/language_spec.md (section 12.2): the pipeline the commands of tools/world_next.py run.
+"""Sprint B26 of docs/project/plans/language_spec.md (section 12.2): the pipeline the commands of tools/world.py run.
 
 check(text) gives a program's errors (E1, E3): the parse's, the expansion's (parts, params, sweeps: expand.expand) and
 the checks of lower.diagnose (names, tiers and axes, values, slots and calls, statements, counts), run on the partial
@@ -11,7 +11,7 @@ given are declared by those lines, as tests/test_language_names.py declares them
 
 format_text(text) is the canonical text of a program (K1 to K9) or None where the parse holds an error (T3).
 
-Standard library and the sibling modules of simulation/language_next only.
+Standard library and the sibling modules of simulation/language only.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-from simulation.language_next import errors, expand, form as F, lower, parser, printer, tables
+from simulation.language import errors, expand, form as F, lower, parser, printer, tables
 
 ROOT = Path(__file__).resolve().parents[2]
 FAILED = "the program has an error, so it is not lowered"

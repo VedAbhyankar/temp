@@ -18,7 +18,7 @@ from scene_tools import run as runner
 
 
 def run(argv) -> int:
-    parser = argparse.ArgumentParser(prog="world_next.py ask", description="Answer expressions on one run (T8).")
+    parser = argparse.ArgumentParser(prog="world.py ask", description="Answer expressions on one run (T8).")
     parser.add_argument("file", metavar="FILE")
     parser.add_argument("expression", nargs="?", metavar="EXPR", help="the expression, as an ask line writes it")
     parser.add_argument("--each", action="store_true", help="read the expressions one a line from the standard input")

@@ -18,7 +18,7 @@ import pytest
 
 from mathematics.quantity import Dimension, Quantity
 from mathematics.vector import Vector
-from simulation.language_next import errors, evaluate, expressions, lexer, syntax, tables, types
+from simulation.language import errors, evaluate, expressions, lexer, syntax, tables, types
 
 FILE = "scene.scene"
 VERSION_LINE = "language 1\n"  # the expression of each test stands on line 2

@@ -29,12 +29,12 @@ import re
 from dataclasses import dataclass
 from typing import Optional
 
-from simulation.language_next import errors
-from simulation.language_next import syntax as S
-from simulation.language_next.expressions import parse_expression, quoted_name
-from simulation.language_next.lexer import lex
-from simulation.language_next.syntax import Span, Token
-from simulation.language_next.syntax import TokenKind as K
+from simulation.language import errors
+from simulation.language import syntax as S
+from simulation.language.expressions import parse_expression, quoted_name
+from simulation.language.lexer import lex
+from simulation.language.syntax import Span, Token
+from simulation.language.syntax import TokenKind as K
 
 # The statements' keywords (section 2.2) and the words of section 2.7's annotations, which a part file holds not (E202).
 STATEMENT_WORDS = (

@@ -1,0 +1,20 @@
+language 1
+scene "A dropped ball and a thrown ball meet"
+axes 1
+tier 0
+step 0.0001 s (9.999999999999999e-05 to 0.00010000000000000002)
+
+body "Dropped ball"
+  x 20.0 m
+  v 0.0 m/s
+  a -surface_pull(earth)
+
+body "Thrown ball"
+  x 0.0 m
+  v 20.0 m/s
+  a -surface_pull(earth)
+
+model error "the uniform field over the fall" 6.279631874730096e-05 m/s^2 (6.279631836920005e-05 to 6.279631912540184e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+watch w1: "Dropped ball" meets "Thrown ball"
+stop when w1
+

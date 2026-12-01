@@ -8,7 +8,7 @@ each. After the lines come the defaults (S35), the questions the run is asked, a
 
 Each value is read from the checked form (its causes and ranges, I4): a unit other than the coherent SI unit of its
 dimension adds the SI value (K4), a range other than the value alone adds its radius, and the value alone and exact is
-called exact. Standard library and the sibling modules of simulation/language_next only.
+called exact. Standard library and the sibling modules of simulation/language only.
 """
 
 from __future__ import annotations
@@ -17,8 +17,8 @@ import re
 from dataclasses import dataclass
 from typing import Optional
 
-from simulation.language_next import form as F
-from simulation.language_next import numbers, parser, pipeline, syntax as S, tables
+from simulation.language import form as F
+from simulation.language import numbers, parser, pipeline, syntax as S, tables
 
 
 @dataclass(frozen=True)

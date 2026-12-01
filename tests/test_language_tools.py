@@ -1,5 +1,5 @@
 """Sprint B26 of docs/project/plans/language_spec.md (section 12.2): the commands `check` (T2), `fmt` (T3) and `lower`
-(T8) of tools/world_next.py, run from the command line.
+(T8) of tools/world.py, run from the command line.
 
 Golden cases (Q3): `check` on each golden program, read as an example of the specification (B16: its stop and its
 declared names lie in the lines its `...` stands for, FRAGMENT_ELIDED of tests/test_language_names.py), prints exactly
@@ -24,10 +24,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
-import world_next  # noqa: E402
-from simulation.language_next import form as F  # noqa: E402
-from simulation.language_next import lower as L  # noqa: E402
-from simulation.language_next import parser, pipeline, printer, tables  # noqa: E402
+import world  # noqa: E402
+from simulation.language import form as F  # noqa: E402
+from simulation.language import lower as L  # noqa: E402
+from simulation.language import parser, pipeline, printer, tables  # noqa: E402
 from test_language_names import FRAGMENT_ELIDED  # noqa: E402
 
 LANGUAGE = ROOT / "tests" / "language"
@@ -147,7 +147,7 @@ def _accepted_args(scene: Path) -> list[str]:
 
 
 def _run(capsys, *argv) -> tuple[int, str]:
-    code = world_next.main([str(a) for a in argv])
+    code = world.main([str(a) for a in argv])
     return code, capsys.readouterr().out
 
 
@@ -217,7 +217,7 @@ def test_malformed_command_line_exits_two(capsys):
 
 def test_check_from_the_command_line_matches_the_golden_text():
     scene = LANGUAGE / "golden" / "E301_declared_twice.scene"
-    args = [sys.executable, str(ROOT / "tools" / "world_next.py"), "check", *_golden_args(scene.stem), scene.name]
+    args = [sys.executable, str(ROOT / "tools" / "world.py"), "check", *_golden_args(scene.stem), scene.name]
     done = subprocess.run(args, cwd=scene.parent, capture_output=True, text=True, check=False)
     assert done.returncode == 1
     assert done.stdout == _expected_output(scene)

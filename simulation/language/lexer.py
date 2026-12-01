@@ -14,9 +14,9 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from simulation.language_next import errors, tables
-from simulation.language_next import syntax
-from simulation.language_next.syntax import TokenKind
+from simulation.language import errors, tables
+from simulation.language import syntax
+from simulation.language.syntax import TokenKind
 
 OPERATOR_KINDS = {
     "+-": TokenKind.PLUS_MINUS,

@@ -41,7 +41,7 @@ power is bracketed.
 
 <!-- run: run 07_expressions_over_readings.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/07_expressions_over_readings.scene
+$ python tools/world.py run tests/language/tutorial/07_expressions_over_readings.scene
 07_expressions_over_readings.scene: run to stop when landing.
   landing fires at 2.8815 s (2.8799999999999991 to 2.8830000000000008), proven.
   range = 40.72935059634505 m (40.68692418946818 to 40.77177700322192), proven.
@@ -87,7 +87,7 @@ compare landing.time with sqrt(2 * 20 m / (9.82022 m/s^2 +- 0.0000035 m/s^2)) as
 
 <!-- run: run 07_compare_with_formula.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/07_compare_with_formula.scene
+$ python tools/world.py run tests/language/tutorial/07_compare_with_formula.scene
 07_compare_with_formula.scene: run to stop when landing.
   landing fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
   the run against sqrt(2h/g) = agree (gap 0.0), proven.
@@ -120,7 +120,7 @@ compare landing.time with 2.5 s +- 0.1 s as "the run against a guess of 2.5 s"
 
 <!-- run: run 07_compare_disagree.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/07_compare_disagree.scene
+$ python tools/world.py run tests/language/tutorial/07_compare_disagree.scene
 07_compare_disagree.scene: run to stop when landing.
   landing fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
   the run against a guess of 2.5 s = disagree (gap 0.379999999999999), proven.
@@ -156,7 +156,7 @@ compare landing.time with 20 m
 
 <!-- run: check 07_error_compare_units.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/07_error_compare_units.scene
+$ python tools/world.py check tests/language/tutorial/07_error_compare_units.scene
 tests/language/tutorial/07_error_compare_units.scene:19:27-30: error E409: the two sides differ in type: s and m
   help: one type for both; / 1 rad where an angle is read as a number
 tests/language/tutorial/07_error_compare_units.scene: 1 errors.
@@ -203,7 +203,7 @@ evidence "a fall in a vacuum": landing.time against dataset ST_PAULS "Exp. 13, m
 
 <!-- run: run 07_st_pauls.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/07_st_pauls.scene
+$ python tools/world.py run tests/language/tutorial/07_st_pauls.scene
 07_st_pauls.scene: run to stop when landing.
   landing fires at 3.6959999999999997 s (3.6949999999999986 to 3.6970000000000009), proven.
   evidence "a fall in a vacuum": in tension, proven.
@@ -248,7 +248,7 @@ evidence "a fall in a vacuum": landing.time against dataset ST_PAULS "Exp. 13, m
 
 <!-- run: run 07_st_pauls_wide_record.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/07_st_pauls_wide_record.scene
+$ python tools/world.py run tests/language/tutorial/07_st_pauls_wide_record.scene
 07_st_pauls_wide_record.scene: run to stop when landing.
   landing fires at 3.6959999999999997 s (3.6949999999999986 to 3.6970000000000009), proven.
   evidence "a fall in a vacuum": agrees, proven.
@@ -290,7 +290,7 @@ evidence "Newton's pull at the surface": 20 m - Ball.y at 1 s against dataset NE
 
 <!-- run: run 07_newtons_moon_test.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/07_newtons_moon_test.scene
+$ python tools/world.py run tests/language/tutorial/07_newtons_moon_test.scene
 07_newtons_moon_test.scene: run to stop when landing.
   landing fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
   fall = 4.905172021110944 m (4.900261823818621 to 4.9100822184032679), proven.
@@ -331,7 +331,7 @@ stop when landing
 
 <!-- run: check 07_error_evidence_value.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/07_error_evidence_value.scene
+$ python tools/world.py check tests/language/tutorial/07_error_evidence_value.scene
 tests/language/tutorial/07_error_evidence_value.scene:14:53-57: error E204: evidence sets a prediction against a dataset record; found a value.
   help: dataset KEY "label", or compare
 tests/language/tutorial/07_error_evidence_value.scene: 1 errors.
@@ -369,7 +369,7 @@ compare landing.time with sqrt(2 * 20 m / (1.62 m/s^2 +- 0.005 m/s^2)) as "the E
 
 <!-- run: run 07_exercise_1_answer.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/07_exercise_1_answer.scene
+$ python tools/world.py run tests/language/tutorial/07_exercise_1_answer.scene
 07_exercise_1_answer.scene: run to stop when landing.
   landing fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
   the Earth's run against the Moon's formula = disagree (gap 2.941389383568336), proven.
@@ -400,7 +400,7 @@ evidence "a fall in a vacuum": landing.time against dataset ST_PAULS "Exp. 13, a
 
 <!-- run: run 07_exercise_2_answer.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/07_exercise_2_answer.scene
+$ python tools/world.py run tests/language/tutorial/07_exercise_2_answer.scene
 07_exercise_2_answer.scene: run to stop when landing.
   landing fires at 3.6959999999999997 s (3.6949999999999986 to 3.6970000000000009), proven.
   evidence "a fall in a vacuum": disagrees, proven.

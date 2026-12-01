@@ -15,8 +15,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from simulation.language_next import explain as E  # noqa: E402
-from simulation.language_next import tables  # noqa: E402
+from simulation.language import explain as E  # noqa: E402
+from simulation.language import tables  # noqa: E402
 
 CORPUS = ROOT / "tests" / "language" / "corpus"
 W4 = (
@@ -76,7 +76,7 @@ def test_a_program_with_an_error_is_not_explained():
 
 
 def test_explain_CODE_prints_the_code_page_and_its_golden_case():
-    result = subprocess.run([sys.executable, str(ROOT / "tools" / "world_next.py"), "explain", "E412"],
+    result = subprocess.run([sys.executable, str(ROOT / "tools" / "world.py"), "explain", "E412"],
                             capture_output=True, text=True, cwd=ROOT)
     assert result.returncode == 0
     assert result.stdout.startswith("E412, types, rule S14.")

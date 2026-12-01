@@ -13,7 +13,7 @@ from fractions import Fraction
 import pytest
 
 from mathematics.quantity import Dimension
-from simulation.language_next.numbers import coherent_unit, print_range
+from simulation.language.numbers import coherent_unit, print_range
 
 MAX = sys.float_info.max
 

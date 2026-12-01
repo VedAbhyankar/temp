@@ -23,7 +23,7 @@ from fractions import Fraction
 import pytest
 
 from mathematics.quantity import Dimension, Quantity
-from simulation.language_next import errors, evaluate, numbers, syntax, tables, types
+from simulation.language import errors, evaluate, numbers, syntax, tables, types
 
 FILE = "scene.scene"
 LINE = 3

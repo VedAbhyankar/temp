@@ -1,0 +1,16 @@
+language 1
+scene "The Moon's centripetal acceleration"
+axes 2
+tier 1
+step 3600.0 s
+path Moon
+  kind circle
+  centre (0.0 m, 0.0 m)
+  radius 384400000.0 m (384350000.0 to 384450000.0)
+  phase 0.0 rad
+  rate 2.6616957278072153e-06 rad/s (2.6616908567873715e-06 to 2.661700598844888e-06)
+  rate_change 0.0 rad/s^2
+  pole (0.0 m, 0.0 m)
+
+stop at 2361600.0 s
+

@@ -23,10 +23,10 @@ import re
 from dataclasses import dataclass, replace
 from typing import Optional, Union
 
-from simulation.language_next import errors
-from simulation.language_next import syntax as S
-from simulation.language_next.syntax import Span, Token
-from simulation.language_next.syntax import TokenKind as K
+from simulation.language import errors
+from simulation.language import syntax as S
+from simulation.language.syntax import Span, Token
+from simulation.language.syntax import TokenKind as K
 
 _INTEGER = re.compile(r"[0-9]+")
 _QUOTE_ESCAPE = re.compile(r'\\(["\\])')

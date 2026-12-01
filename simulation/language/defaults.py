@@ -19,8 +19,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from simulation.language_next import errors, evaluate, signatures
-from simulation.language_next import syntax as S
+from simulation.language import errors, evaluate, signatures
+from simulation.language import syntax as S
 
 RANGE = "exact"  # S36: every default is exact
 RUN_LIMIT = "2 000 000"  # A0.33: the limit of run(), simulation.scene.RUN_STEP_LIMIT

@@ -32,8 +32,8 @@ import re
 from dataclasses import dataclass
 
 from mathematics.quantity import Dimension
-from simulation.language_next import errors, evaluate, signatures, stance, syntax as S, tables, types
-from simulation.language_next.syntax import TokenKind
+from simulation.language import errors, evaluate, signatures, stance, syntax as S, tables, types
+from simulation.language.syntax import TokenKind
 
 _INTEGER = re.compile(r"[0-9]+")
 _DECIMAL = re.compile(r"[0-9]*\.[0-9]+([eE][+-]?[0-9]+)?|[0-9]+[eE][+-]?[0-9]+")

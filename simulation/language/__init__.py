@@ -1,6 +1,6 @@
-"""The scene language's new compiler, built beside the present one (D30, docs/project/plans/language_spec.md section 12).
+"""The scene language's compiler (D30, docs/project/plans/language_spec.md section 12), in place since the switch (M8).
 
-The present compiler stays in simulation/language/ until the switch (M8). Each module is its build sprint's (section
+The first compiler, of the dialect before language 1, was deleted by the switch. Each module is its build sprint's (section
 12.2), and every sprint that adds a module adds its line here:
 
 - tables.py (B1): the lexicon, units and functions of version 1, read from tables/ (TOML);
@@ -29,4 +29,5 @@ The present compiler stays in simulation/language/ until the switch (M8). Each m
 - pipeline.py (B26): the commands' pipeline: check (the errors of the parse, the checks and the expansion, then the form or the reason it waits), format_text (the printer's canonical text or None on a phase 1 or 2 error), and the report's text and summary;
 - answers.py (B25): the answers of W6 to W9 read from a run's record: a reading inside a step by the step's quadratic (A0.15), at an event by its window's hull, `at each`, max and min, the variants of W7, compare and evidence through simulation.data.compare, E802 at a question the run cannot answer (answer, variant);
 - search.py (B37): the search of W10, `find P where E = T within TOL`: the bisection of P's range on cells whose ends the program's runs give (find, report_lines), at most 1000 programs (D21), each cell meets, is excluded, is halved or stays open;
+- scene_program.py (B39): a Scene's start state as a program, the sandbox's Save as program... (K3): the text built from the Scene's state with its values printed as K3 and K4 give them, read by the parser and printed by the printer (scene_program);
 """

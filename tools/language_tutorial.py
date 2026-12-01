@@ -10,13 +10,13 @@ A chapter (`docs/language/tutorial/NN_name.md`) holds two kinds of block, each o
     <!-- include: 01_first_drop.scene -->      the next fenced block is that program, from tests/language/tutorial/
     <!-- run: check 01_first_drop.scene -->    the next fenced block is the command and its output
 
-A `run` comment names a command of tools/world_next.py (check, run, explain, ask, bends, fmt) or of this tool (find,
+A `run` comment names a command of tools/world.py (check, run, explain, ask, bends, fmt) or of this tool (find,
 sweep) and its arguments, split as a shell splits them. `ask FILE --each | E1 ; E2` feeds the expressions E1 and E2 on
 the standard input, one a line; a trailing `::first N` keeps the first N lines of the output. A comment `<!-- waits: BRANCH -->` before either marks a block whose program needs a
 branch not yet merged; `check` lists such a block as waiting and does not run it.
 
-`find` and `sweep` are reached from this tool because tools/world_next.py reads neither (the gaps are listed in the
-tutorial's README). Standard library and simulation/language_next only; run from the repository's root.
+`find` and `sweep` are reached from this tool because tools/world.py reads neither (the gaps are listed in the
+tutorial's README). Standard library and simulation/language only; run from the repository's root.
 """
 
 from __future__ import annotations
@@ -90,7 +90,7 @@ def command_of(argument: str):
     words = shlex.split(argument)
     verb, rest = words[0], words[1:]
     rest = [f"tests/language/tutorial/{w}" if w.endswith(".scene") else w for w in rest]
-    tool = "tools/language_tutorial.py" if verb in ("find", "sweep") else "tools/world_next.py"
+    tool = "tools/language_tutorial.py" if verb in ("find", "sweep") else "tools/world.py"
     shown = "python " + tool + " " + " ".join(shlex.quote(w) if " " in w else w for w in [verb, *rest])
     if stdin is not None:
         shown = "printf '" + stdin.replace("\n", "\\n") + "' | " + shown
@@ -144,7 +144,7 @@ def verb_of(name: str) -> str:
 
 def status_of(name: str):
     """(exit status, output) of a program's command; the status is 1 for a program that holds an error."""
-    argv = [sys.executable, str(ROOT / ("tools/language_tutorial.py" if verb_of(name) != "run" else "tools/world_next.py")),
+    argv = [sys.executable, str(ROOT / ("tools/language_tutorial.py" if verb_of(name) != "run" else "tools/world.py")),
             verb_of(name), f"tests/language/tutorial/{name}"]
     try:
         done = subprocess.run(argv, capture_output=True, text=True, cwd=ROOT, timeout=TIMEOUT)
@@ -206,12 +206,12 @@ def chapter_files(names) -> list:
 # find and sweep -----------------------------------------------------------------------------------------------
 
 def find_command(argv) -> int:
-    from simulation.language_next import search
+    from simulation.language import search
     path = Path(argv[0])
     try:
         found = search.find(path.read_text(encoding="utf-8"), file=argv[0], folder=path.parent)
     except search.SearchError as refusal:
-        from simulation.language_next import errors
+        from simulation.language import errors
         print(f"find: {refusal}")
         for error in refusal.errors:
             print(errors.format_error(error, {argv[0]: tuple(path.read_text(encoding="utf-8").split("\n"))}))
@@ -232,8 +232,8 @@ def find_command(argv) -> int:
 
 
 def sweep_command(argv) -> int:
-    from simulation.language_next import answers, errors, lower, tables
-    from simulation.language_next import run as runner
+    from simulation.language import answers, errors, lower, tables
+    from simulation.language import run as runner
     from scene_tools import run as tools_run
     path = Path(argv[0])
     text = path.read_text(encoding="utf-8")

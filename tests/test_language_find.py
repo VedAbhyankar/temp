@@ -1,7 +1,7 @@
 """Sprint B37 of docs/project/plans/language_spec.md (section 12.2): `find P where E = T within TOL` (W10, S27).
 
 A launch at an elevation P (param, 10 deg to 80 deg) on the Earth's pull, with its range read by an ask. The search
-(simulation/language_next/search.py) bisects P's range on cells whose runs give the range over each cell.
+(simulation/language/search.py) bisects P's range on cells whose runs give the range over each cell.
 
 The check here: a range of 45 m, above the flight's 40.7 m at 45 deg, excludes zero over the whole of P's range, so the
 search runs one program and its one cell is excluded with its f in the record.
@@ -14,8 +14,8 @@ The reading now takes the Scene's state window over the part of the window past 
 reads [32.31, 36.20] m and holds both runs, the check below at the step of 0.001 s.
 """
 
-from simulation.language_next import answers, pipeline, search
-from simulation.language_next import run as runner
+from simulation.language import answers, pipeline, search
+from simulation.language import run as runner
 
 PROGRAM = """language 1
 scene "Ball launched at an elevation, the range searched"

@@ -17,8 +17,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from mathematics.quantity import Dimension
-from simulation.language_next import syntax
-from simulation.language_next.tables import Unit as UnitRow
+from simulation.language import syntax
+from simulation.language.tables import Unit as UnitRow
 
 
 @dataclass(frozen=True)

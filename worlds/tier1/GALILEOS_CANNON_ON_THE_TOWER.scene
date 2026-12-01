@@ -1,0 +1,35 @@
+language 1
+scene "Galileo's gun on the tower"
+axes 2
+tier 1
+step 0.001 s
+
+
+let braccio = 0.5671 m +- 0.0165 m
+let fall = sqrt(2 * 50 m / surface_pull(earth))
+
+body "Shot 1000 braccia"
+  x (0.0, 50.0) m
+  v (1000 * braccio / fall, 0.0 m/s)
+  a (0.0 m/s^2, -surface_pull(earth))
+
+body "Shot 4000 braccia"
+  x (0.0, 50.0) m
+  v (4000 * braccio / fall, 0.0 m/s)
+  a (0.0 m/s^2, -surface_pull(earth))
+
+body "Shot 6000 braccia"
+  x (0.0, 50.0) m
+  v (6000 * braccio / fall, 0.0 m/s)
+  a (0.0 m/s^2, -surface_pull(earth))
+
+body "Shot 10000 braccia"
+  x (0.0, 50.0) m
+  v (10000 * braccio / fall, 0.0 m/s)
+  a (0.0 m/s^2, -surface_pull(earth))
+
+watch near: "Shot 1000 braccia".y reaches 0.0 m
+watch n4: "Shot 4000 braccia".y reaches 0.0 m
+watch n6: "Shot 6000 braccia".y reaches 0.0 m
+watch far: "Shot 10000 braccia".y reaches 0.0 m
+stop when far

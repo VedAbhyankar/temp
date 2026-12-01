@@ -1,6 +1,6 @@
 """Sprints K2 and K3 of docs/project/plans/language_spec.md (sections 12.3 and 12.5): Tier 1's rows of the construct table.
 
-K2, the metric: the file simulation/language_next/tables/constructs/tier01.toml loads with the metric row (its tier 1, its
+K2, the metric: the file simulation/language/tables/constructs/tier01.toml loads with the metric row (its tier 1, its
 assumption A1.3, phase 1 as a bend of I3, once), and its form matches its example through signatures.check; its words
 are the engine's (physics.analytical.central.METRICS), and each word carries the tier and assumption of its registry
 entry (K1 ruling: slots.metric.words); its two calls name Scene.set_metric with the parameter it takes, and are made
@@ -22,8 +22,8 @@ from pathlib import Path
 import pytest
 
 from physics.analytical.central import METRICS
-from simulation.language_next import signatures, tables
-from simulation.language_next.syntax import TokenKind
+from simulation.language import signatures, tables
+from simulation.language.syntax import TokenKind
 from simulation.scene import Scene
 from tests.test_language_tier00 import _checkable, _construct, _lines
 

@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language_next import tables
-from simulation.language_next.tables import TableError
+from simulation.language import tables
+from simulation.language.tables import TableError
 
 TABLES = Path(tables.TABLES)
 

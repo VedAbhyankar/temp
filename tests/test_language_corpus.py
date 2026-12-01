@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language_next import pipeline
+from simulation.language import pipeline
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "tests" / "language" / "corpus"

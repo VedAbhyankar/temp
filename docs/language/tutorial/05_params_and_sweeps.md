@@ -38,7 +38,7 @@ sandbox shows it as a control over 10 to 80 degrees.
 
 <!-- run: run 05_param_launch.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/05_param_launch.scene
+$ python tools/world.py run tests/language/tutorial/05_param_launch.scene
 05_param_launch.scene: run to stop when landing.
   landing fires at 2.8815 s (2.8799999999999991 to 2.8830000000000008), proven.
   range = 40.72935059634505 m (40.68692418946818 to 40.77177700322192), proven.
@@ -70,7 +70,7 @@ stop at 1 s
 
 <!-- run: check 05_error_outside_range.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/05_error_outside_range.scene
+$ python tools/world.py check tests/language/tutorial/05_error_outside_range.scene
 tests/language/tutorial/05_error_outside_range.scene:6:19-24: error E731: elevation's value, 85 deg, lies outside its range, 10 deg to 80 deg.
   help: give a value within the range, or widen the range.
 tests/language/tutorial/05_error_outside_range.scene: 1 errors.
@@ -106,7 +106,7 @@ stop when landing
 ask range = Ball.x at landing
 ```
 
-`tools/world_next.py` reads one world at a time. The tutorial's tool, `tools/language_tutorial.py`, runs each member of
+`tools/world.py` reads one world at a time. The tutorial's tool, `tools/language_tutorial.py`, runs each member of
 a program with sweeps and prints the members one after another, each under its key.
 
 <!-- run: sweep 05_sweep_launch.scene -->
@@ -152,7 +152,7 @@ stop at 1 s
 
 <!-- run: check 05_error_sweep_step.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/05_error_sweep_step.scene
+$ python tools/world.py check tests/language/tutorial/05_error_sweep_step.scene
 tests/language/tutorial/05_error_sweep_step.scene:7:22-47: error E734: 10 deg to 80 deg by 15 deg does not end on 80 deg: (80 - 10) / 15 is 4.666...
   help: choose a step that divides the span, such as 10 deg or 14 deg, or write the members as a list.
 tests/language/tutorial/05_error_sweep_step.scene: 1 errors.

@@ -23,7 +23,7 @@ divisors of the span, in the written unit, that give three to nine steps; a hash
 last four hexadecimal digits, as the spec's example shows; the members of several sweeps are keyed with ", " between
 the values.
 
-Standard library and simulation.language_next only.
+Standard library and simulation.language only.
 """
 
 from __future__ import annotations
@@ -36,8 +36,8 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Mapping, Optional, Sequence
 
-from simulation.language_next import errors, parser
-from simulation.language_next import syntax as S
+from simulation.language import errors, parser
+from simulation.language import syntax as S
 
 SWEEP_LIMIT = 1000  # D21: at most 1000 members of a program's sweeps (S43, E733)
 LOCK = Path("worlds") / "scene.lock"  # the lock file, from the repository's root (S45, D20)

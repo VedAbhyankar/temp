@@ -3,7 +3,7 @@ W6 to W9 with its range and its label, proven or estimated, and each E802 with i
 printed as `check` prints it, exit 1; a program the compiler cannot lower yet (a sweep, W1) gives its reason, exit 2.
 
 The helpers `execute` and `answer_lines` are shared with `ask` (ask.py): one run of a program's text, its answers printed
-the same way. Standard library and simulation/language_next only.
+the same way. Standard library and simulation/language only.
 """
 
 from __future__ import annotations
@@ -13,14 +13,14 @@ import sys
 from pathlib import Path
 
 from simulation import data
-from simulation.language_next import answers as A
-from simulation.language_next import errors, numbers
-from simulation.language_next import pipeline
-from simulation.language_next import run as R
+from simulation.language import answers as A
+from simulation.language import errors, numbers
+from simulation.language import pipeline
+from simulation.language import run as R
 
 
 def run(argv) -> int:
-    parser = argparse.ArgumentParser(prog="world_next.py run", description="Check, run to the stop, and answer (T8).")
+    parser = argparse.ArgumentParser(prog="world.py run", description="Check, run to the stop, and answer (T8).")
     parser.add_argument("file", metavar="FILE")
     args = parser.parse_intermixed_args(argv)
     path = Path(args.file)

@@ -1,6 +1,6 @@
 """Sprints K1 and K2 of docs/project/plans/language_spec.md (sections 12.3 and 12.5): Tier 0's rows in the construct table.
 
-The check: the file simulation/language_next/tables/constructs/tier00.toml loads with the seven rows of Tier 0 (axes,
+The check: the file simulation/language/tables/constructs/tier00.toml loads with the seven rows of Tier 0 (axes,
 step, integrator, planet, accelerate, clock of K1; body of K2), each with its forms, slots, phase, once, tier,
 assumption, calls, say and example (I6); every row's example matches its form through signatures.check; every call
 names a method of the Scene whose parameters it takes (inspect.signature), and every required parameter of that method
@@ -25,8 +25,8 @@ import pytest
 
 from physics.gravitation import laws as stepping
 from physics.gravitation.units import PLANETS
-from simulation.language_next import lexer, signatures, tables
-from simulation.language_next.syntax import Block, Construct, Expr, Item, Phrase, Span, TokenKind
+from simulation.language import lexer, signatures, tables
+from simulation.language.syntax import Block, Construct, Expr, Item, Phrase, Span, TokenKind
 from simulation.scene import Scene
 
 CONSTRUCTS = tables.CONSTRUCTS
@@ -339,7 +339,7 @@ stop when w2
 
 def test_a_watch_extreme_lowers_to_watch_extremum_and_the_top_holds_v0_squared_over_2_g():
     from simulation import uniform_field
-    from simulation.language_next import answers, pipeline, run as runner
+    from simulation.language import answers, pipeline, run as runner
 
     checked = pipeline.check(THROWN_TOP, file="thrown_top.scene")
     assert checked.errors == () and checked.form is not None

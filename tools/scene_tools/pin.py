@@ -14,12 +14,12 @@ import re
 import sys
 from pathlib import Path
 
-from simulation.language_next import expand, parser
-from simulation.language_next import syntax as S
+from simulation.language import expand, parser
+from simulation.language import syntax as S
 
 ROOT = Path(__file__).resolve().parents[2]
 LOCK = Path("worlds") / "scene.lock"
-HEADER = ("# worlds/scene.lock: the SHA-256 hash of each part's bytes, written by python tools/world_next.py pin "
+HEADER = ("# worlds/scene.lock: the SHA-256 hash of each part's bytes, written by python tools/world.py pin "
           "(D20, E702).")
 PROGRAM_ROOTS = ("worlds", "tests/language/corpus")
 
@@ -116,7 +116,7 @@ def pin(root: Path, names=(), check=False, out=print) -> int:
 
 
 def run(argv) -> int:
-    parser_ = argparse.ArgumentParser(prog="world_next.py pin", description="Write worlds/scene.lock (T7).")
+    parser_ = argparse.ArgumentParser(prog="world.py pin", description="Write worlds/scene.lock (T7).")
     parser_.add_argument("parts", nargs="*", metavar="PART")
     parser_.add_argument("--check", action="store_true", help="write nothing; exit 1 where the lock and the parts differ")
     args = parser_.parse_intermixed_args(argv)

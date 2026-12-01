@@ -9,11 +9,11 @@ import argparse
 import json
 from pathlib import Path
 
-from simulation.language_next import errors, pipeline
+from simulation.language import errors, pipeline
 
 
 def run(argv) -> int:
-    parser = argparse.ArgumentParser(prog="world_next.py check", description="Check each program's errors (T2).")
+    parser = argparse.ArgumentParser(prog="world.py check", description="Check each program's errors (T2).")
     parser.add_argument("files", nargs="+", metavar="FILE")
     parser.add_argument("--json", action="store_true", help="print the errors as JSON, one object a line")
     parser.add_argument("--fragment", action="store_true",

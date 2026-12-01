@@ -67,7 +67,7 @@ def test_ask_needs_an_expression_or_each(capsys):
 
 
 def test_run_prints_a_sweep_as_its_refusal_or_its_first_member_and_exits_cleanly():
-    result = subprocess.run([sys.executable, str(ROOT / "tools" / "world_next.py"), "run", str(BALL_DROP)],
+    result = subprocess.run([sys.executable, str(ROOT / "tools" / "world.py"), "run", str(BALL_DROP)],
                             capture_output=True, text=True, cwd=ROOT)
     assert result.returncode == 0
     assert "fires at 2.019 s" in result.stdout

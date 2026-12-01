@@ -1,6 +1,6 @@
 # The lexicon of version 1 (rules L7 and L9 of docs/project/plans/language_spec.md): the reserved keywords and
 # the token classes of L7, in the order L7 lists them (a class first in this order wins a tie of length).
-# Each row names its version (since). Read by simulation/language_next/tables.py; the sprint B1 check.
+# Each row names its version (since). Read by simulation/language/tables.py; the sprint B1 check.
 
 # The keywords (L9): reserved; a bare name may not be one (D3).
 

@@ -28,7 +28,7 @@ by the member's text (`30 deg`), so its cause is that text, and the form's `memb
 whose row is `built = false` is refused with E224 (W11). A watch extreme (`watch W: B.y max`) lowers to watch_extremum
 (B33, D26).
 
-Standard library and the sibling modules of simulation/language_next only.
+Standard library and the sibling modules of simulation/language only.
 """
 
 from __future__ import annotations
@@ -40,9 +40,9 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-from simulation.language_next import check, defaults, errors, evaluate, expand, expressions, form as F, lexer, names
-from simulation.language_next import parser, signatures, stance, statements, tables, types
-from simulation.language_next import syntax as S
+from simulation.language import check, defaults, errors, evaluate, expand, expressions, form as F, lexer, names
+from simulation.language import parser, signatures, stance, statements, tables, types
+from simulation.language import syntax as S
 
 GROUP_OF_PHASE = {1: 6, 2: 7, 3: 9, 4: 10, 5: 10}  # K5's groups: the bends, the settings, the declarations, the schedules
 GROUP_MODEL = 8  # K5 group 8: the model errors and laws

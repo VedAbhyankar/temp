@@ -1,0 +1,17 @@
+language 1
+scene "Ball launched at 45 degrees"
+axes 2
+tier 1
+step 0.001 s
+model error "the uniform field over the flight" 3.141357329577795e-05 m/s^2 (3.1413573106634685e-05 to 3.14135734849212e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the field's turning over the flight" 6.279631874730096e-05 m/s^2 (6.279631836920005e-05 to 6.279631912540184e-05) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+
+body Ball
+  x (0.0, 0.0) m
+  v polar(20 m/s, 0.7853981633974483 rad (0.7853981633974481 to 0.7853981633974486))  # 45 degrees as mathematics.angles.degrees gives it
+  a (0.0 m/s^2, -surface_pull(earth))
+
+watch w1: Ball.v.y reaches 0.0 m/s
+watch w2: Ball.y reaches 0.0 m
+stop when w2
+

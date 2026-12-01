@@ -19,10 +19,10 @@ import functools
 import re
 from dataclasses import dataclass
 
-from simulation.language_next import numbers
-from simulation.language_next import syntax as S
-from simulation.language_next import tables
-from simulation.language_next.syntax import Token, TokenKind
+from simulation.language import numbers
+from simulation.language import syntax as S
+from simulation.language import tables
+from simulation.language.syntax import Token, TokenKind
 
 # The shows of section 2.7, in the order of simulation/presets/preset.py's SHOWS (K5, group 2).
 SHOWS = (

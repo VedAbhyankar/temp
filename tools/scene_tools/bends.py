@@ -69,7 +69,7 @@ def listing(bends: dict) -> list:
 
 
 def run(argv) -> int:
-    parser = argparse.ArgumentParser(prog="world_next.py bends", description="The assumptions a scene may bend (T6).")
+    parser = argparse.ArgumentParser(prog="world.py bends", description="The assumptions a scene may bend (T6).")
     parser.add_argument("id", nargs="?", metavar="ID", help="one assumption, such as A7.6, at length")
     args = parser.parse_intermixed_args(argv)
     bends = registry()
@@ -80,7 +80,7 @@ def run(argv) -> int:
         return 0
     bend = bends.get(args.id)
     if bend is None:
-        print(f"bends: {args.id} is no assumption a scene may bend; run `world_next.py bends` for the list (E503).",
+        print(f"bends: {args.id} is no assumption a scene may bend; run `world.py bends` for the list (E503).",
               file=sys.stderr)
         return 2
     for line in page(bend):

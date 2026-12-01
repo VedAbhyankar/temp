@@ -8,7 +8,7 @@ through the lowering, so each test reads a path's slot of a program.
 from types import SimpleNamespace
 
 from mathematics.quantity import Dimension
-from simulation.language_next import check, lower, parser, printer
+from simulation.language import check, lower, parser, printer
 
 PROGRAM = """language 1
 scene "ends"

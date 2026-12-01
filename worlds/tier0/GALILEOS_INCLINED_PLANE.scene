@@ -1,39 +1,42 @@
+language 1
 scene "Galileo's inclined plane, the Third Day"
 axes 1
 tier 0
-step 0.001 s
+step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
 
-# The Third Day's plank: 12 braccia (the braccio fiorentino, 0.5506 to 0.5836 m), lifted 1 and 2.
 body "Ball, plank lifted 1 cubit"
   x 0.0 m
   v 0.0 m/s
-  a surface_pull(earth) * 1 / 12
+  a 0.8183519459717301 m/s^2 (0.8183519410443775 to 0.8183519508990823)
 
+watch w1: "Ball, plank lifted 1 cubit".x reaches 1.7012999999999998 m (1.6517999999999995 to 1.7508000000000004)
+watch w2: "Ball, plank lifted 1 cubit".x reaches 3.4025999999999996 m (3.303599999999999 to 3.5016000000000007)
+watch w3: "Ball, plank lifted 1 cubit".x reaches 4.5367999999999995 m (4.404799999999997 to 4.668800000000002)
+watch w4: "Ball, plank lifted 1 cubit".x reaches 5.103899999999999 m (4.955399999999998 to 5.2524000000000015)
+watch w5: "Ball, plank lifted 1 cubit".x reaches 6.805199999999999 m (6.607199999999998 to 7.003200000000001)
 body "Ball, plank lifted 2 cubits"
   x 0.0 m
   v 0.0 m/s
-  a surface_pull(earth) * 2 / 12
+  a 1.6367038919434602 m/s^2 (1.636703882088755 to 1.6367039017981646)
 
-watch w1: "Ball, plank lifted 1 cubit".x reaches 1.7013 m +- 0.0496 m
-watch w2: "Ball, plank lifted 1 cubit".x reaches 3.4026 m +- 0.0991 m
-watch w3: "Ball, plank lifted 1 cubit".x reaches 4.537 m +- 0.133 m
-watch w4: "Ball, plank lifted 1 cubit".x reaches 5.104 m +- 0.149 m
-watch w5: "Ball, plank lifted 1 cubit".x reaches 6.805 m +- 0.199 m
-
-# Drake's reconstruction of folio 107v's plane: 2100 punti long, tilted 60 punti, the punto 0.94 to 0.9667 mm.
+watch w6: "Ball, plank lifted 2 cubits".x reaches 1.7012999999999998 m (1.6517999999999995 to 1.7508000000000004)
+watch w7: "Ball, plank lifted 2 cubits".x reaches 3.4025999999999996 m (3.303599999999999 to 3.5016000000000007)
+watch w8: "Ball, plank lifted 2 cubits".x reaches 4.5367999999999995 m (4.404799999999997 to 4.668800000000002)
+watch w9: "Ball, plank lifted 2 cubits".x reaches 5.103899999999999 m (4.955399999999998 to 5.2524000000000015)
+watch w10: "Ball, plank lifted 2 cubits".x reaches 6.805199999999999 m (6.607199999999998 to 7.003200000000001)
 body "Ball, folio 107v's plane (60 in 2100 punti)"
   x 0.0 m
   v 0.0 m/s
-  a surface_pull(earth) * 60 / 2100
+  a 0.2805778100474503 m/s^2 (0.2805778083580723 to 0.2805778117368282)
 
-watch f1: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 0.030507 m +- 0.000427 m
-watch f2: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 0.12393 m +- 0.00174 m
-watch f3: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 0.28409 m +- 0.00398 m
-watch f4: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 0.50145 m +- 0.00702 m
-watch f5: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 0.7855 m +- 0.011 m
-watch f6: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 1.1364 m +- 0.0159 m
-watch f7: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 1.5444 m +- 0.0217 m
-watch f8: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 2.0058 m +- 0.0281 m
-
-model error "the uniform field over the plank" 3.08278442549342e-06 m/s^2 +- 1.8561654271850294e-14 m/s^2 by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+watch w11: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 0.03050666666666667 m (0.030079999999999996 to 0.030933333333333347)
+watch w12: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 0.12393333333333335 m (0.12219999999999998 to 0.12566666666666673)
+watch w13: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 0.28409333333333336 m (0.2801199999999999 to 0.2880666666666668)
+watch w14: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 0.5014533333333334 m (0.4944399999999999 to 0.508466666666667)
+watch w15: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 0.7855466666666668 m (0.7745599999999998 to 0.7965333333333338)
+watch w16: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 1.1363733333333335 m (1.1204799999999997 to 1.1522666666666672)
+watch w17: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 1.5444000000000002 m (1.5227999999999997 to 1.5660000000000007)
+watch w18: "Ball, folio 107v's plane (60 in 2100 punti)".x reaches 2.0058133333333337 m (1.9777599999999995 to 2.033866666666668)
+model error "the uniform field over the plank" 3.08278442549342e-06 m/s^2 (3.082784406931766e-06 to 3.0827844440550722e-06) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 stop when w5
+

@@ -3,9 +3,9 @@
     python tools/language_docs.py           write the pages under docs/language/
     python tools/language_docs.py --check   list each page that is not current; exit 1 where one is not
 
-The sources are simulation/language_next/tables/ (the construct table, functions.toml, units.toml, codes.toml and the
+The sources are simulation/language/tables/ (the construct table, functions.toml, units.toml, codes.toml and the
 lexicon), the refused cases of tests/language/golden/ with their checker output, the accepted programs of
-tests/language/accepted/ (the corrected example of each error), the argparse of tools/world_next.py and of its subcommands,
+tests/language/accepted/ (the corrected example of each error), the argparse of tools/world.py and of its subcommands,
 and the specification docs/project/plans/language_spec.md, cited by each rule's id.
 
 Every example is run through the checker while the pages are built. An example that does not check is listed on the
@@ -27,20 +27,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from simulation.language_next import errors, evaluate, explain, expressions, lexer, tables  # noqa: E402
+from simulation.language import errors, evaluate, explain, expressions, lexer, tables  # noqa: E402
 
 LANGUAGE = ROOT / "docs" / "language"
 REFERENCE = LANGUAGE / "reference"
 ERRORS = REFERENCE / "errors"
-TABLES = ROOT / "simulation" / "language_next" / "tables"
+TABLES = ROOT / "simulation" / "language" / "tables"
 GOLDEN = ROOT / "tests" / "language" / "golden"
 ACCEPTED = ROOT / "tests" / "language" / "accepted"
 CORPUS = ROOT / "tests" / "language" / "corpus" / "tier0"
 SPEC = ROOT / "docs" / "project" / "plans" / "language_spec.md"
-WORLD = ROOT / "tools" / "world_next.py"
+WORLD = ROOT / "tools" / "world.py"
 SCENE_TOOLS = ROOT / "tools" / "scene_tools"
 COMMAND = "python tools/language_docs.py"
-WORLD_COMMAND = "python tools/world_next.py"
+WORLD_COMMAND = "python tools/world.py"
 
 HEADER = 'language 1\nscene "Example"\n'
 STOP = "stop at 1 s\n"
@@ -247,7 +247,7 @@ def constructs_page() -> str:
     out = [f"# The constructs\n\n{_banner(REFERENCE / 'constructs.md')}"]
     out.append("Each construct is a line that begins with its word. A construct's slots are the values it takes; its "
                "properties are the lines of its block. The table of constructs is "
-               "`simulation/language_next/tables/constructs/`, one file a tier.\n")
+               "`simulation/language/tables/constructs/`, one file a tier.\n")
     out.append("Each example is checked as a whole program: the header `language 1` and `scene \"Example\"` comes "
                "first and `stop at 1 s` last. The explainer's lines below the example are the checker's own reading "
                "of it, and its header and stop lines are part of that reading.\n")
@@ -476,11 +476,11 @@ def _docstring(path: Path) -> str:
 
 
 def _synopsis(command: str) -> str:
-    """The command's line of the world_next docstring up to the description that follows its two spaces."""
+    """The command's line of the world docstring up to the description that follows its two spaces."""
     for line in _docstring(WORLD).splitlines():
-        if line.strip().startswith(f"python tools/world_next.py {command} "):
+        if line.strip().startswith(f"python tools/world.py {command} "):
             return re.split(r"\s{2,}", line.strip())[0]
-    return f"python tools/world_next.py {command}"
+    return f"python tools/world.py {command}"
 
 
 def _exit_sentences(command: str) -> list:
@@ -506,7 +506,7 @@ def tools_page() -> str:
     out.append(f"`{WORLD_COMMAND}` is the scene language's command line. It takes one of eight subcommands, each "
                "named in its synopsis below. An unknown subcommand or a malformed command line exits 2 and prints the "
                "usage. The subcommands read the programs in their argument, and the standard library and "
-               "`simulation/language_next` are all they use.\n")
+               "`simulation/language` are all they use.\n")
     out.append("Exit status, for every subcommand: 0 when the work is done, 1 when a program holds an error, 2 when "
                "the command line is malformed or the compiler cannot do the work.\n")
     out.append("The subcommands:\n")

@@ -14,10 +14,10 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language_next import syntax as S
-from simulation.language_next.expressions import parse_expression, parse_unit
-from simulation.language_next.lexer import lex
-from simulation.language_next.syntax import TokenKind as K
+from simulation.language import syntax as S
+from simulation.language.expressions import parse_expression, parse_unit
+from simulation.language.lexer import lex
+from simulation.language.syntax import TokenKind as K
 
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED = ROOT / "tests" / "language" / "accepted"
@@ -415,7 +415,7 @@ def test_a_missing_operand_fails_at_the_token_where_it_is_missing():
 
 # ==== The statements (B11): sections 2.2 to 2.4 and 2.7, the thirteen places of 2.10, and E200 to E218 ==================
 
-from simulation.language_next import parser as P  # noqa: E402
+from simulation.language import parser as P  # noqa: E402
 
 GOOD_HEAD = 'language 1\nscene "Example"\n'
 CORPUS_ROOTS = (ROOT / "worlds", ROOT / "tests" / "language" / "corpus")

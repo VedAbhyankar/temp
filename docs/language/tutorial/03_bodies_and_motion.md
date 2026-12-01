@@ -41,7 +41,7 @@ is back at 0.0 m, and the stop ends the run at the second. `Ball.x max` is the g
 
 <!-- run: run 03_thrown_up.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/03_thrown_up.scene
+$ python tools/world.py run tests/language/tutorial/03_thrown_up.scene
 03_thrown_up.scene: run to stop when ground.
   top fires at 1.4965000000000002 s (1.4959999999999996 to 1.4970000000000007), proven.
   ground fires at 2.9945 s (2.992999999999999 to 2.9960000000000008), proven.
@@ -88,7 +88,7 @@ vector, and the planet does not act on it. The watches give the two landing mome
 
 <!-- run: run 03_two_ways_to_fall.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/03_two_ways_to_fall.scene
+$ python tools/world.py run tests/language/tutorial/03_two_ways_to_fall.scene
 03_two_ways_to_fall.scene: run to stop at 3.0 s.
   pulled_lands fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
   told_lands fires at 2.021 s (2.0199999999999992 to 2.0220000000000006), proven.
@@ -138,7 +138,7 @@ ask components_range = Components.x at components_lands
 
 <!-- run: run 03_polar_and_components.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/03_polar_and_components.scene
+$ python tools/world.py run tests/language/tutorial/03_polar_and_components.scene
 03_polar_and_components.scene: run to stop when polar_lands.
   polar_lands fires at 2.8815 s (2.8799999999999991 to 2.8830000000000008), proven.
   components_lands fires at 2.8815 s (2.8799999999999991 to 2.8830000000000008), proven.
@@ -179,7 +179,7 @@ ask vy = Ball.v.y at landing
 
 <!-- run: run 03_vector_readings.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/03_vector_readings.scene
+$ python tools/world.py run tests/language/tutorial/03_vector_readings.scene
 03_vector_readings.scene: run to stop when landing.
   landing fires at 2.8815 s (2.8799999999999991 to 2.8830000000000008), proven.
   vx = 14.14213562373095 m/s (14.142135623730927 to 14.142135623730972), proven.
@@ -227,7 +227,7 @@ two vectors.
 
 <!-- run: run 03_vector_lets.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/03_vector_lets.scene
+$ python tools/world.py run tests/language/tutorial/03_vector_lets.scene
 03_vector_lets.scene: run to stop when landing.
   landing fires at 1.7645 s (1.7629999999999995 to 1.7660000000000004), proven.
   range = 14.10399999999933 m (14.079999999997373 to 14.128000000001286), proven.
@@ -259,7 +259,7 @@ stop at 1 s
 
 <!-- run: check 03_error_axes.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/03_error_axes.scene
+$ python tools/world.py check tests/language/tutorial/03_error_axes.scene
 tests/language/tutorial/03_error_axes.scene:10:5-21: error E419: the program's vectors have different counts of components.
   10 |   x (0.0, 0.0, 0.0) m
      |     ----------------- 3 components
@@ -297,7 +297,7 @@ stop when landing
 
 <!-- run: check 03_error_unknown_name.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/03_error_unknown_name.scene
+$ python tools/world.py check tests/language/tutorial/03_error_unknown_name.scene
 tests/language/tutorial/03_error_unknown_name.scene:13:16-20: error E305: Stone is no name this program declares.
   help: declare a body Stone.
 tests/language/tutorial/03_error_unknown_name.scene: 1 errors.
@@ -325,7 +325,7 @@ stop at 1 s
 
 <!-- run: check 03_error_wrong_unit_acceleration.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/03_error_wrong_unit_acceleration.scene
+$ python tools/world.py check tests/language/tutorial/03_error_wrong_unit_acceleration.scene
 tests/language/tutorial/03_error_wrong_unit_acceleration.scene:12:5-12: error E401: an a is in m/s^2, and -9.8 m/s is a quantity in m/s.
   help: write the a in metres per square second, such as 0.9 m/s^2.
 tests/language/tutorial/03_error_wrong_unit_acceleration.scene: 1 errors.
@@ -356,7 +356,7 @@ stop at 1 s
 
 <!-- run: check 03_error_vector_product.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/03_error_vector_product.scene
+$ python tools/world.py check tests/language/tutorial/03_error_vector_product.scene
 tests/language/tutorial/03_error_vector_product.scene:8:14-14: error E404: this product of vectors has no single meaning
   help: dot, cross or norm
 tests/language/tutorial/03_error_vector_product.scene: 1 errors.
@@ -382,7 +382,7 @@ stop at 1 s
 
 <!-- run: check 03_error_unit_name.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/03_error_unit_name.scene
+$ python tools/world.py check tests/language/tutorial/03_error_unit_name.scene
 tests/language/tutorial/03_error_unit_name.scene:6:5-5: error E303: m is the symbol of the metre, a unit, and cannot name a let.
   help: choose another name, such as m0 or pull; a unit's symbol is reserved in the language.
 tests/language/tutorial/03_error_unit_name.scene: 1 errors.
@@ -419,7 +419,7 @@ ask height = Ball.x at top
 
 <!-- run: run 03_exercise_1_answer.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/03_exercise_1_answer.scene
+$ python tools/world.py run tests/language/tutorial/03_exercise_1_answer.scene
 03_exercise_1_answer.scene: run to stop when top.
   top fires at 9.0505 s (9.049999999999996 to 9.051000000000003), proven.
   height = 66.52855575371534 m (66.52120107413372 to 66.53591043329696), proven.
@@ -457,7 +457,7 @@ ask components_range = Components.x at components_lands
 
 <!-- run: run 03_exercise_2_answer.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/03_exercise_2_answer.scene
+$ python tools/world.py run tests/language/tutorial/03_exercise_2_answer.scene
 03_exercise_2_answer.scene: run to stop at 2 s.
   polar_lands fires at 1.0195 s (1.018 to 1.0210000000000003), proven.
   components_lands fires at 1.0195 s (1.018 to 1.0210000000000003), proven.
@@ -494,7 +494,7 @@ ask range = Ball.x at landing
 
 <!-- run: run 03_exercise_3_answer.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/03_exercise_3_answer.scene
+$ python tools/world.py run tests/language/tutorial/03_exercise_3_answer.scene
 03_exercise_3_answer.scene: run to stop when landing.
   landing fires at 1.7645 s (1.7629999999999995 to 1.7660000000000004), proven.
   range = 3.5259999999998324 m (3.5199999999993433 to 3.5320000000003215), proven.

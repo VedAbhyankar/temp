@@ -1,6 +1,6 @@
 """The scene language's grammar file against the specification (Q9, item 1, sprint B3).
 
-The grammar file `simulation/language_next/tables/grammar.ebnf` is the EBNF of section 2 of
+The grammar file `simulation/language/tables/grammar.ebnf` is the EBNF of section 2 of
 `docs/project/plans/language_spec.md`, the five ```ebnf blocks in order, one blank line between them. The section
 2.5 uncertainty already carries K3's ends form, so the file is the blocks as written.
 
@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "docs" / "project" / "plans" / "language_spec.md"
-GRAMMAR = ROOT / "simulation" / "language_next" / "tables" / "grammar.ebnf"
+GRAMMAR = ROOT / "simulation" / "language" / "tables" / "grammar.ebnf"
 
 START = "file"
 TOKENS = {"NAME", "UNIT", "NUMBER", "LABEL", "STRING", "ASSUMPTION", "NEWLINE", "INDENT", "DEDENT", "EOF",

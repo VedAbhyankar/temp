@@ -1,0 +1,13 @@
+language 1
+scene "A point on a rolling wheel"
+axes 2
+tier 1
+step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+path Valve
+  kind cycloid
+  start (0.0 m, 0.0 m)
+  radius 0.336 m (0.33599999999999997 to 0.3360000000000001)
+  rate 20.0 rad/s
+
+stop at 0.628 s (0.6279999999999999 to 0.6280000000000001)
+

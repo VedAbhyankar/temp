@@ -15,7 +15,7 @@ import re
 import sys
 from pathlib import Path
 
-from simulation.language_next import errors, explain as E
+from simulation.language import errors, explain as E
 
 ROOT = Path(__file__).resolve().parents[2]
 GOLDEN = ROOT / "tests" / "language" / "golden"
@@ -23,7 +23,7 @@ CODE = re.compile(r"^E[0-9]{3}$")
 
 
 def run(argv) -> int:
-    parser = argparse.ArgumentParser(prog="world_next.py explain",
+    parser = argparse.ArgumentParser(prog="world.py explain",
                                      description="Read a program back in sentences (T4), or print a code's page (T5).")
     parser.add_argument("target", metavar="FILE|CODE")
     args = parser.parse_intermixed_args(argv)

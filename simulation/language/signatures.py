@@ -19,8 +19,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from simulation.language_next import errors
-from simulation.language_next.syntax import TokenKind
+from simulation.language import errors
+from simulation.language.syntax import TokenKind
 
 _PIECE = re.compile(r"\s*(<[^<>]*>|[\[\]{}=,]|[A-Za-z_][A-Za-z0-9_]*)")
 _IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")

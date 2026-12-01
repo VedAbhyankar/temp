@@ -12,8 +12,8 @@ import pytest
 from mathematics.quantity import Quantity
 from physics.kinematics.records import UpperLimit
 from simulation import datasets
-from simulation.language_next import errors, records
-from simulation.language_next.records import DatasetRecord, RecordType
+from simulation.language import errors, records
+from simulation.language.records import DatasetRecord, RecordType
 
 GOLDEN = Path(__file__).parent / "language" / "golden"
 SPAN = errors.Span("moon.scene", 4, 8, 59)

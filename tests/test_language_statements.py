@@ -1,5 +1,5 @@
 """The statements typed (sprint B18b, docs/project/plans/language_spec.md sections 3.3, 3.2 and 12.2): S20 to S29, the
-readings of S6 read from simulation/language_next/tables/readings.toml, and E407, E408, E414 to E417 at their spans
+readings of S6 read from simulation/language/tables/readings.toml, and E407, E408, E414 to E417 at their spans
 with the words of the error table. The golden cases of these codes give their `.out` files; a golden whose example
 lacks a line the checker needs is a strict xfail with its reason (the sweep adds those lines).
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language_next import errors, names, parser, statements, tables
+from simulation.language import errors, names, parser, statements, tables
 
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED = ROOT / "tests" / "language" / "accepted"

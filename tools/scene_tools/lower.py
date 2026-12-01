@@ -9,12 +9,12 @@ import argparse
 import sys
 from pathlib import Path
 
-from simulation.language_next import form as F
-from simulation.language_next import pipeline
+from simulation.language import form as F
+from simulation.language import pipeline
 
 
 def run(argv) -> int:
-    parser = argparse.ArgumentParser(prog="world_next.py lower", description="Print the intermediate form (T8).")
+    parser = argparse.ArgumentParser(prog="world.py lower", description="Print the intermediate form (T8).")
     parser.add_argument("file", metavar="FILE")
     args = parser.parse_intermixed_args(argv)
     path = Path(args.file)

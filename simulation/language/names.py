@@ -19,10 +19,10 @@ import functools
 from dataclasses import dataclass
 from typing import Optional
 
-from simulation.language_next import errors, signatures, tables
-from simulation.language_next import syntax as S
-from simulation.language_next.expressions import quoted_name
-from simulation.language_next.syntax import TokenKind as K
+from simulation.language import errors, signatures, tables
+from simulation.language import syntax as S
+from simulation.language.expressions import quoted_name
+from simulation.language.syntax import TokenKind as K
 
 # The members of a body (S6): its position's axes (x, y, z of the scene), the vectors x, v and a with an axis after
 # them, and the scalars.
@@ -656,7 +656,7 @@ class _Names:
 def resolve(tree, *, file="program.scene", source=None, lexicon=None, constructs=None, declared=()):
     """The names of a parsed program (the tree of parser.parse_program): the declarations, the lets' order and the
     errors. `source` is the program's text, read for the value a let's E309 help quotes; the tables are read from
-    simulation/language_next/tables by default. `declared` is ParsedProgram.declared: the name tokens of the
+    simulation/language/tables by default. `declared` is ParsedProgram.declared: the name tokens of the
     statements a syntax error left out (E5), which count as declared, so a later use of them is no E305."""
     lexicon = lexicon if lexicon is not None else tables.load()
     constructs = constructs if constructs is not None else tables.load_constructs()

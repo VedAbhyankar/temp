@@ -7,7 +7,7 @@
 For each preset whose program is whole (no "# not yet:" line, no error) the two are compared in two ways.
 
 1. The calls. The preset's build function runs on a recording proxy (tools/scene_recorder.py) and gives its calls;
-   the program's intermediate form (simulation/language_next, lower.lower) gives its calls, which are made on a fresh
+   the program's intermediate form (simulation/language, lower.lower) gives its calls, which are made on a fresh
    Scene in the form's order, as run.py makes them. Each list drops the calls that set a setting to the default a
    fresh Scene already holds (S36, M5): the test is that the call leaves a fresh Scene's state as it was. Each argument
    is bound to its parameter, defaults applied, and compared bit for bit: a quantity by its value, lower and upper ends
@@ -46,8 +46,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from simulation import presets, readings  # noqa: E402
 from simulation.scene import Scene  # noqa: E402
-from simulation.language_next import lower  # noqa: E402
-from simulation.language_next import run as engine_run  # noqa: E402
+from simulation.language import lower  # noqa: E402
+from simulation.language import run as engine_run  # noqa: E402
 from scene_recorder import record_build  # noqa: E402
 from compare_runs import differences, plain  # noqa: E402
 

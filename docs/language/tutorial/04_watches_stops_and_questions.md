@@ -41,7 +41,7 @@ watch `ground` fires when its height is back to 0.0 m, and the run stops there.
 
 <!-- run: run 04_top_of_a_throw.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/04_top_of_a_throw.scene
+$ python tools/world.py run tests/language/tutorial/04_top_of_a_throw.scene
 04_top_of_a_throw.scene: run to stop when ground.
   stalled fires at 1.4965000000000002 s (1.4959999999999996 to 1.4970000000000007), proven.
   ground fires at 2.9945 s (2.992999999999999 to 2.9960000000000008), proven.
@@ -90,7 +90,7 @@ ask when_peak = peak.time
 
 <!-- run: run 04_watch_extreme.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/04_watch_extreme.scene
+$ python tools/world.py run tests/language/tutorial/04_watch_extreme.scene
 04_watch_extreme.scene: run to stop when ground.
   peak fires at 1.4969109635896405 s (1.4969109545766377 to 1.4969109726026432), proven.
   ground fires at 2.9945 s (2.992999999999999 to 2.9960000000000008), proven.
@@ -136,7 +136,7 @@ Quoted names let a body's name hold a space: `"Police car"`. A quoted name and a
 
 <!-- run: run 04_chase.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/04_chase.scene
+$ python tools/world.py run tests/language/tutorial/04_chase.scene
 04_chase.scene: run to stop when caught.
   caught fires at 20.009999999999998 s (19.989999999999992 to 20.030000000000004), proven.
   distance = 599.7000000000003 m (598.4999999999629 to 600.9000000000377), proven.
@@ -176,7 +176,7 @@ ask velocity = Ball.v.x at 2 s
 
 <!-- run: run 04_stop_at_a_time.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/04_stop_at_a_time.scene
+$ python tools/world.py run tests/language/tutorial/04_stop_at_a_time.scene
 04_stop_at_a_time.scene: run to stop at 2 s.
   height = 9.794798435845674 m (9.789888294604368 to 9.79970857708698), proven.
   velocity = -4.940446703321267 m/s (-4.940446821579141 to -4.9404465850633921), proven.
@@ -216,7 +216,7 @@ ask second_time = five[2].time
 
 <!-- run: run 04_crossing_twice.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/04_crossing_twice.scene
+$ python tools/world.py run tests/language/tutorial/04_crossing_twice.scene
 04_crossing_twice.scene: run to stop at 3 s.
   five fires at 0.391 s (0.38999999999999991 to 0.3920000000000001), proven.
   speeds = [10.870112892852514 m/s (10.850472422970392 to 10.889753362734637), -10.852221161020989 m/s (-10.881681985106984 to -10.822760336934993)], proven.
@@ -229,12 +229,12 @@ The list has two entries: +10.87 m/s going up and −10.85 m/s coming down. By h
 
 ## The command that asks
 
-`world_next.py ask FILE EXPRESSION` runs the program once and answers one expression, as an `ask` line of the program
+`world.py ask FILE EXPRESSION` runs the program once and answers one expression, as an `ask` line of the program
 would. The expression may use every name the program declares.
 
 <!-- run: ask 04_top_of_a_throw.scene "Ball.x at 1 s" -->
 ```console
-$ python tools/world_next.py ask tests/language/tutorial/04_top_of_a_throw.scene 'Ball.x at 1 s'
+$ python tools/world.py ask tests/language/tutorial/04_top_of_a_throw.scene 'Ball.x at 1 s'
   Ball.x at 1 s = 9.794798435845674 m (9.789888294604368 to 9.79970857708698), proven.
 ```
 
@@ -242,7 +242,7 @@ $ python tools/world_next.py ask tests/language/tutorial/04_top_of_a_throw.scene
 
 <!-- run: ask 04_top_of_a_throw.scene --each | Ball.x at 1 s ; Ball.v.x at 1 s ; Ball.x at stalled -->
 ```console
-$ printf 'Ball.x at 1 s\nBall.v.x at 1 s\nBall.x at stalled\n' | python tools/world_next.py ask tests/language/tutorial/04_top_of_a_throw.scene --each
+$ printf 'Ball.x at 1 s\nBall.v.x at 1 s\nBall.x at stalled\n' | python tools/world.py ask tests/language/tutorial/04_top_of_a_throw.scene --each
   Ball.x at 1 s = 9.794798435845674 m (9.789888294604368 to 9.79970857708698), proven.
   Ball.v.x at 1 s = 4.879776648339499 m/s (4.87977658921019 to 4.879776707468808), proven.
   Ball.x at stalled = 11.009632124660508 m (11.002267765248221 to 11.016996484072794), proven.
@@ -278,7 +278,7 @@ ask late = Ball.x at 9 s
 
 <!-- run: run 04_error_past_the_stop.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/04_error_past_the_stop.scene
+$ python tools/world.py run tests/language/tutorial/04_error_past_the_stop.scene
 04_error_past_the_stop.scene: run to stop when landing.
   landing fires at 2.021 s (2.0199999999999992 to 2.0220000000000006), proven.
   tests/language/tutorial/04_error_past_the_stop.scene:17:12-24: error E802: the run cannot answer this question: the moment 9 s is past the stop at 2.021 s (stop when landing)
@@ -312,7 +312,7 @@ ask arrival = ceiling.time
 
 <!-- run: run 04_error_never_fires.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/04_error_never_fires.scene
+$ python tools/world.py run tests/language/tutorial/04_error_never_fires.scene
 04_error_never_fires.scene: run to stop at 1 s.
   ceiling never fires in this run.
   tests/language/tutorial/04_error_never_fires.scene:17:15-26: error E802: the run cannot answer this question: the event ceiling never occurs in the run
@@ -339,7 +339,7 @@ stop when landing
 
 <!-- run: check 04_error_label_colon.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/04_error_label_colon.scene
+$ python tools/world.py check tests/language/tutorial/04_error_label_colon.scene
 tests/language/tutorial/04_error_label_colon.scene:11:15-18: error E203: in a watch, a label is followed by a colon; found Ball after the label landing.
   help: watch LABEL: READING ...
 tests/language/tutorial/04_error_label_colon.scene: 1 errors.
@@ -368,7 +368,7 @@ stop when landing
 
 <!-- run: check 04_error_target_time.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/04_error_target_time.scene
+$ python tools/world.py check tests/language/tutorial/04_error_target_time.scene
 tests/language/tutorial/04_error_target_time.scene:13:31-35: error E401: Ball.x is a length, and the target 1.0 s is a time.
   help: watch for a place: Ball.x reaches 0 m.
 tests/language/tutorial/04_error_target_time.scene: 1 errors.
@@ -398,7 +398,7 @@ stop at 5 s
 
 <!-- run: check 04_error_two_stops.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/04_error_two_stops.scene
+$ python tools/world.py check tests/language/tutorial/04_error_two_stops.scene
 tests/language/tutorial/04_error_two_stops.scene:16:1-11: error E603: the program has a second stop
   help: keep one
 tests/language/tutorial/04_error_two_stops.scene: 1 errors.
@@ -426,7 +426,7 @@ stop when landing
 
 <!-- run: check 04_error_keyword_name.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/04_error_keyword_name.scene
+$ python tools/world.py check tests/language/tutorial/04_error_keyword_name.scene
 tests/language/tutorial/04_error_keyword_name.scene:12:5-8: error E200: in ask, expected one of {a value}, found when.
   help: the form of ask
 tests/language/tutorial/04_error_keyword_name.scene: 1 errors.
@@ -466,7 +466,7 @@ ask range = Ball.x at landing
 
 <!-- run: run 04_exercise_1_answer.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/04_exercise_1_answer.scene
+$ python tools/world.py run tests/language/tutorial/04_exercise_1_answer.scene
 04_exercise_1_answer.scene: run to stop when landing.
   top fires at 1.4405000000000001 s (1.4399999999999996 to 1.4410000000000007), proven.
   landing fires at 2.8815 s (2.8799999999999991 to 2.8830000000000008), proven.
@@ -502,7 +502,7 @@ ask coming_down = ten[2].time
 
 <!-- run: run 04_exercise_2_answer.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/04_exercise_2_answer.scene
+$ python tools/world.py run tests/language/tutorial/04_exercise_2_answer.scene
 04_exercise_2_answer.scene: run to stop at 3 s.
   ten fires at 1.044 s (1.0419999999999996 to 1.0460000000000004), proven.
   going_up = 1.044 s (1.0419999999999996 to 1.0460000000000004), proven.

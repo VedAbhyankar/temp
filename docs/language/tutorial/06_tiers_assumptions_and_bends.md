@@ -30,7 +30,7 @@ stop at 1 s
 
 <!-- run: check 06_error_tier_too_low.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/06_error_tier_too_low.scene
+$ python tools/world.py check tests/language/tutorial/06_error_tier_too_low.scene
 tests/language/tutorial/06_error_tier_too_low.scene:6:6-6: error E502: this scene stands on Tier 0, and axes 2 needs Tier 1 (A1.14).
   help: write tier 1, or leave axes 2 out.
 tests/language/tutorial/06_error_tier_too_low.scene:11:5-25: error E502: this scene stands on Tier 0, and polar(20 m/s, 45 deg) needs Tier 1 (A1.14).
@@ -61,7 +61,7 @@ stop at 3 s
 
 <!-- run: explain 06_defaults_only.scene -->
 ```console
-$ python tools/world_next.py explain tests/language/tutorial/06_defaults_only.scene
+$ python tools/world.py explain tests/language/tutorial/06_defaults_only.scene
 06_defaults_only.scene, written in language 1.
   line 2   The scene is called "A scene with only what it needs to say".
   line 4   The scene's number of axes is 1.
@@ -88,7 +88,7 @@ The assumptions a program may bend are listed by `bends`, one row each. The firs
 
 <!-- run: bends ::first 4 -->
 ```console
-$ python tools/world_next.py bends
+$ python tools/world.py bends
 A11.3  tier 11a  The exponent of Coulomb's law  (ours: two charges push or pull with k q1 q2 / r², the inverse square)
 A11.81  tier 11a  Like charges repel  (ours: like charges push apart and unlike pull together)
 A11.6  tier 11a  The magnetic force at right angles to v  (ours: the magnetic force q v × B is at right angles to v, and does no work)
@@ -100,7 +100,7 @@ what the bent universe does.
 
 <!-- run: bends A0.17 ::first 5 -->
 ```console
-$ python tools/world_next.py bends A0.17
+$ python tools/world.py bends A0.17
 A0.17, Tier 0: Time steps forward.
   ours: time steps forward: a step is surely a positive time.
   a bend may take: forward (ours) or backward.
@@ -116,7 +116,7 @@ recorded: the construct, the value, and the assumption that licenses it. `check`
 
 <!-- run: check 06_defaults_only.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/06_defaults_only.scene
+$ python tools/world.py check tests/language/tutorial/06_defaults_only.scene
 tests/language/tutorial/06_defaults_only.scene: language 1, 0 errors.
   tier 0, not stated; the constructs need tier 0.
   axes 1; 2 calls: phase 3, 1; phase 6, 1.
@@ -168,7 +168,7 @@ the one of chapter 1, and the line is part of the record that `explain` reads ba
 
 <!-- run: explain 06_drop_with_model_error.scene ::first 11 -->
 ```console
-$ python tools/world_next.py explain tests/language/tutorial/06_drop_with_model_error.scene
+$ python tools/world.py explain tests/language/tutorial/06_drop_with_model_error.scene
 06_drop_with_model_error.scene, written in language 1.
   line 2   The scene is called "A ball dropped from 20 m, with its model error".
   line 4   The scene stands on Tier 0.
@@ -212,7 +212,7 @@ ask velocity = Ball.v.x at 1.5 s
 
 <!-- run: run 06_throw_forward.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/06_throw_forward.scene
+$ python tools/world.py run tests/language/tutorial/06_throw_forward.scene
 06_throw_forward.scene: run to stop at 1.5 s.
   height = 11.009613896895736 m (11.002248662860195 to 11.016979130931277), proven.
   velocity = -0.0303350274908828 m/s (-0.030335116184473126 to -0.030334938797292474), proven.
@@ -247,7 +247,7 @@ ask fastest = Ball.v.x max
 
 <!-- run: run 06_throw_backward.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/06_throw_backward.scene
+$ python tools/world.py run tests/language/tutorial/06_throw_backward.scene
 06_throw_backward.scene: run to stop at -1.5 s.
   lowest = 0.014725424915815343 m (0.0073651009925352861 to 0.022085748839095399), proven.
   fastest = 14.7 m/s (14.69999991130641 to 14.700000088693588), proven.
@@ -288,7 +288,7 @@ stop at 1 s
 
 <!-- run: check 06_error_bend_not_one.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/06_error_bend_not_one.scene
+$ python tools/world.py check tests/language/tutorial/06_error_bend_not_one.scene
 tests/language/tutorial/06_error_bend_not_one.scene:6:6-10: error E503: A99.1 is no assumption a scene may bend.
   help: the bendable assumptions are A0.2, A0.8, A0.17, A0.44, A1.3, A1.5, ...; python tools/world.py bends lists each with its statement and its value.
 tests/language/tutorial/06_error_bend_not_one.scene: 1 errors.
@@ -315,7 +315,7 @@ stop at 1 s
 
 <!-- run: check 06_error_bend_value.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/06_error_bend_value.scene
+$ python tools/world.py check tests/language/tutorial/06_error_bend_value.scene
 tests/language/tutorial/06_error_bend_value.scene:6:12-19: error E504: the bend of A0.17 takes a word, one of forward or backward; found a word, sideways.
   help: write A0.17's value as a word, one of forward or backward.
 tests/language/tutorial/06_error_bend_value.scene: 1 errors.
@@ -325,7 +325,7 @@ tests/language/tutorial/06_error_bend_value.scene: 1 errors.
 
 <!-- run: explain E503 ::first 4 -->
 ```console
-$ python tools/world_next.py explain E503
+$ python tools/world.py explain E503
 E503, tiers, rule S33.
   message: A is no assumption a scene may bend
   help: the bendable ids, `world.py bends`
@@ -361,7 +361,7 @@ ask lowest = Ball.x min
 
 <!-- run: run 06_exercise_1_answer.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/06_exercise_1_answer.scene
+$ python tools/world.py run tests/language/tutorial/06_exercise_1_answer.scene
 06_exercise_1_answer.scene: run to stop at -4 s.
   lowest = -4.990503339149959 m (-4.993751759866832 to -4.9872549184330862), proven.
 ```
@@ -390,7 +390,7 @@ stop at 3 s
 
 <!-- run: explain 06_exercise_2_answer.scene -->
 ```console
-$ python tools/world_next.py explain tests/language/tutorial/06_exercise_2_answer.scene
+$ python tools/world.py explain tests/language/tutorial/06_exercise_2_answer.scene
 06_exercise_2_answer.scene, written in language 1.
   line 2   The scene is called "Exercise 2: the same cart with its defaults written out".
   line 4   The scene stands on Tier 0.

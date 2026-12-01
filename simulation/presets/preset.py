@@ -95,17 +95,9 @@ class Preset:
         self.shows = tuple(shows)
 
     @classmethod
-    def from_program(cls, path, compiled, text):
-        """The preset a program opened in the sandbox stands as, compiled by the present compiler: its title, the body
-        the readings follow (the first that moves), the view its axes need and the tier it stands on; its walkthrough
-        is the program."""
-        return cls._program(path, compiled.title or Path(path).stem, compiled.scene, compiled.axes, compiled.tier,
-                            text, None)
-
-    @classmethod
     def from_record(cls, path, record, scene, text):
-        """The preset a program of the new language stands as (tools/world_next.py's record, B24's build): the name
-        from the record's scene, the tier, the axes' view and the stop; the rest as from_program gives."""
+        """The preset a program of the new language stands as (tools/world.py's record, B24's build): the name
+        from the record's scene, the tier, the axes' view and the stop; its walkthrough is the program."""
         return cls._program(path, record.name, scene, record.axes, record.tier, text, record.stop)
 
     @classmethod

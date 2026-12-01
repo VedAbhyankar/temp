@@ -12,9 +12,9 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language_next import errors, tables
-from simulation.language_next.lexer import lex
-from simulation.language_next.syntax import TokenKind as K
+from simulation.language import errors, tables
+from simulation.language.lexer import lex
+from simulation.language.syntax import TokenKind as K
 
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED = ROOT / "tests" / "language" / "accepted"

@@ -14,9 +14,9 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language_next import form as F
-from simulation.language_next import lower, tables
-from simulation.language_next import expand
+from simulation.language import form as F
+from simulation.language import lower, tables
+from simulation.language import expand
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "tests" / "language" / "corpus"

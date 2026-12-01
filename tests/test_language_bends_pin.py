@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT))
 
 from scene_tools import bends  # noqa: E402
 from scene_tools import pin  # noqa: E402
-from simulation.language_next import expand  # noqa: E402
+from simulation.language import expand  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "language" / "fixtures" / "parts"
 

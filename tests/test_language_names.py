@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language_next import errors, names, parser
+from simulation.language import errors, names, parser
 
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED = ROOT / "tests" / "language" / "accepted"

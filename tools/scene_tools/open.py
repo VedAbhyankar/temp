@@ -3,7 +3,7 @@
 open (exit 1); a program the compiler cannot check or lower yet gives its reason (exit 2). `--run` runs it to its stop on
 opening; `--screenshot PATH` saves the window to PATH and exits (QT_QPA_PLATFORM=offscreen works).
 
-Standard library, simulation/language_next and, for the window, viz/ (which reads the simulation only).
+Standard library, simulation/language and, for the window, viz/ (which reads the simulation only).
 """
 
 from __future__ import annotations
@@ -12,11 +12,11 @@ import argparse
 import sys
 from pathlib import Path
 
-from simulation.language_next import pipeline
+from simulation.language import pipeline
 
 
 def run(argv) -> int:
-    parser = argparse.ArgumentParser(prog="world_next.py open", description="Check a program, then open the sandbox.")
+    parser = argparse.ArgumentParser(prog="world.py open", description="Check a program, then open the sandbox.")
     parser.add_argument("file", metavar="FILE")
     parser.add_argument("--run", action="store_true", help="run the scene to its stop on opening")
     parser.add_argument("--screenshot", metavar="PATH", help="save the window to PATH and exit")

@@ -1,8 +1,8 @@
-"""A program of the new language opens in the sandbox (viz/programs.py, simulation/language_next/run.py's build).
+"""A program of the new language opens in the sandbox (viz/programs.py, simulation/language/run.py's build).
 
 BALL_DROP and HUYGENS_SECOND open offscreen: each Scene is installed with its bodies and its stop, the preset carries the
 program's name, tier and stop, and a program with an error leaves the scene shown and says the error in the message
-area as the checker prints it. Only the calls are made here; the runs are checked by tools/world_next.py run.
+area as the checker prints it. Only the calls are made here; the runs are checked by tools/world.py run.
 """
 
 import os
@@ -13,7 +13,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
 from registry_checks import ROOT  # noqa: E402
-from simulation.language_next import run as R  # noqa: E402
+from simulation.language import run as R  # noqa: E402
 
 EXAMPLES = ROOT / "worlds" / "examples"
 BROKEN = """language 1
@@ -88,7 +88,7 @@ def test_the_record_reads_the_program_without_running_it():
 
 
 def test_a_file_without_the_language_line_is_not_the_new_language():
-    from simulation.language_next.pipeline import is_language_1
+    from simulation.language.pipeline import is_language_1
 
     assert is_language_1("language 1\nscene \"x\"\n")
     assert not is_language_1("scene \"x\"\nlanguage 1\n")

@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language_next import syntax
-from simulation.language_next.syntax import Span, Token, TokenKind
+from simulation.language import syntax
+from simulation.language.syntax import Span, Token, TokenKind
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "docs" / "project" / "plans" / "language_spec.md"

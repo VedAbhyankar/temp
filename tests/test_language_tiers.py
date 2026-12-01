@@ -1,5 +1,5 @@
 """Sprint B19 of docs/project/plans/language_spec.md (section 12.2): the tiers, the bends and the axes, checked by
-simulation/language_next/stance.py.
+simulation/language/stance.py.
 
 S30: the tier a program needs is the latest tier among its constructs, its words and its functions, read against
 physics/tiers.py's LABELS; a stated tier that is no label is E501, and each construct above a stated tier is E502 at its
@@ -14,12 +14,12 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language_next import check, errors, names, parser, stance, statements, tables
+from simulation.language import check, errors, names, parser, stance, statements, tables
 
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED = ROOT / "tests" / "language" / "accepted"
 GOLDEN = ROOT / "tests" / "language" / "golden"
-CONSTRUCTS = ROOT / "simulation" / "language_next" / "tables" / "constructs"
+CONSTRUCTS = ROOT / "simulation" / "language" / "tables" / "constructs"
 HEADER = 'language 1\nscene "Example"\n'
 FILE = "program.scene"
 STANCE_CODES = {"E419", "E420", "E422", "E501", "E502", "E503", "E504"}

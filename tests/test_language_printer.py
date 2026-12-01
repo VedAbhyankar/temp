@@ -3,7 +3,7 @@
 The check of B22: the example of K2 printed exactly; the canonical order of K5; the layout of K6; comments kept (K7);
 names quoted where reserved (S2); print(parse(print(t))) = print(t) on every accepted program. The parser (B11) has
 not landed, so the trees here are built by hand with the builders below, and the round trip waits for it: its test
-is skipped with the reason until `simulation.language_next.parser` imports.
+is skipped with the reason until `simulation.language.parser` imports.
 """
 
 import math
@@ -13,10 +13,10 @@ from pathlib import Path
 import pytest
 
 from mathematics.quantity import Dimension
-from simulation.language_next import evaluate, expressions, lexer, numbers, printer
-from simulation.language_next import syntax as S
-from simulation.language_next import tables
-from simulation.language_next.syntax import Span, Token, TokenKind
+from simulation.language import evaluate, expressions, lexer, numbers, printer
+from simulation.language import syntax as S
+from simulation.language import tables
+from simulation.language.syntax import Span, Token, TokenKind
 
 ROOT = Path(__file__).resolve().parents[1]
 ACCEPTED = sorted((ROOT / "tests" / "language" / "accepted").glob("*.scene"))
@@ -603,7 +603,7 @@ def test_a_quoted_name_keeps_its_escapes_and_a_text_stays_as_written(table):
 
 # ---- The round trip, now that the parser (B11) is in ------------------------------------------------------------
 
-from simulation.language_next import parser  # noqa: E402
+from simulation.language import parser  # noqa: E402
 
 FIXTURE_GAP = (
     "the round trip runs on this module's fixture table, which holds no row for a construct or property the program "

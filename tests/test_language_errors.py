@@ -14,8 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language_next import errors
-from simulation.language_next.errors import Error, Span
+from simulation.language import errors
+from simulation.language.errors import Error, Span
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "docs" / "project" / "plans" / "language_spec.md"

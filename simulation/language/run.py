@@ -15,7 +15,7 @@ compiler or of the engine outside its refusals, is E901 (E7) at the statement's 
 run returns a Run with the Scene, the names, what each call returned, whether the stop was reached, and the errors; the
 run stops at its first error and reports it. Each error is an errors.Error, so the caller formats it with errors.
 
-Standard library and the sibling modules of simulation/language_next, and the simulation's own modules (readings, scene)
+Standard library and the sibling modules of simulation/language, and the simulation's own modules (readings, scene)
 and mathematics/ only.
 """
 
@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 
 from mathematics.vector import Vector
 from simulation import readings
-from simulation.language_next import errors, form as F, pipeline
+from simulation.language import errors, form as F, pipeline
 from simulation.scene import Scene
 
 NONE = "none"  # the word that lowers to Python's None (B23, section 12.5)

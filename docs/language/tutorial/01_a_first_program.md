@@ -5,7 +5,7 @@ stop the program names, and prints each answer with a range that holds the true 
 a ball dropped from a height, checks it, runs it and reads what the run prints.
 
 Every command in this tutorial runs from the repository's root with the project's interpreter, and every program sits
-in `tests/language/tutorial/`. The tool is `tools/world_next.py`.
+in `tests/language/tutorial/`. The tool is `tools/world.py`.
 
 ## The program
 
@@ -55,7 +55,7 @@ A line is one statement, and an indent is two spaces. A `#` starts a comment tha
 
 <!-- run: check 01_first_drop.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/01_first_drop.scene
+$ python tools/world.py check tests/language/tutorial/01_first_drop.scene
 tests/language/tutorial/01_first_drop.scene: language 1, 0 errors.
   tier 0, stated; the constructs need tier 0.
   axes 2; 6 calls: phase 2, 3; phase 3, 1; phase 5, 1; phase 6, 1.
@@ -80,7 +80,7 @@ The exit status of `check` is 0 for a program with no error and 1 for a program 
 
 <!-- run: run 01_first_drop.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/01_first_drop.scene
+$ python tools/world.py run tests/language/tutorial/01_first_drop.scene
 01_first_drop.scene: run to stop when landing.
   landing fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
 ```
@@ -121,7 +121,7 @@ stop when landing
 
 <!-- run: run 01_drop_coarse_step.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/01_drop_coarse_step.scene
+$ python tools/world.py run tests/language/tutorial/01_drop_coarse_step.scene
 01_drop_coarse_step.scene: run to stop when landing.
   landing fires at 2.02 s (2.0099999999999994 to 2.0300000000000006), proven.
 ```
@@ -151,7 +151,7 @@ stop when landing
 
 <!-- run: run 01_drop_fine_step.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/01_drop_fine_step.scene
+$ python tools/world.py run tests/language/tutorial/01_drop_fine_step.scene
 01_drop_fine_step.scene: run to stop when landing.
   landing fires at 2.0184 s (2.0182 to 2.0186000000000006), proven.
 ```
@@ -199,7 +199,7 @@ on. A label before `=` names the answer.
 
 <!-- run: run 01_drop_asked.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/01_drop_asked.scene
+$ python tools/world.py run tests/language/tutorial/01_drop_asked.scene
 01_drop_asked.scene: run to stop when landing.
   landing fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
   fall_time = 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
@@ -215,7 +215,7 @@ A single question can be put to a program without editing it. `ask` runs the pro
 
 <!-- run: ask 01_first_drop.scene "Ball.y at 1 s" -->
 ```console
-$ python tools/world_next.py ask tests/language/tutorial/01_first_drop.scene 'Ball.y at 1 s'
+$ python tools/world.py ask tests/language/tutorial/01_first_drop.scene 'Ball.y at 1 s'
   Ball.y at 1 s = 15.094827978889056 m (15.089917781596733 to 15.099738176181379), proven.
 ```
 
@@ -226,7 +226,7 @@ said nothing.
 
 <!-- run: explain 01_first_drop.scene -->
 ```console
-$ python tools/world_next.py explain tests/language/tutorial/01_first_drop.scene
+$ python tools/world.py explain tests/language/tutorial/01_first_drop.scene
 01_first_drop.scene, written in language 1.
   line 2   The scene is called "A ball dropped from 20 m".
   line 4   The scene stands on Tier 0.
@@ -270,7 +270,7 @@ stop when landing
 
 <!-- run: fmt --diff 01_untidy.scene -->
 ```console
-$ python tools/world_next.py fmt --diff tests/language/tutorial/01_untidy.scene
+$ python tools/world.py fmt --diff tests/language/tutorial/01_untidy.scene
 --- tests/language/tutorial/01_untidy.scene
 +++ tests/language/tutorial/01_untidy.scene (canonical)
 @@ -1,12 +1,17 @@
@@ -323,7 +323,7 @@ stop when landing
 
 <!-- run: check 01_error_no_version.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/01_error_no_version.scene
+$ python tools/world.py check tests/language/tutorial/01_error_no_version.scene
 tests/language/tutorial/01_error_no_version.scene:1:1-5: error E101: the program does not state its version.
   help: write "language 1" as its first line.
 tests/language/tutorial/01_error_no_version.scene: 1 errors.
@@ -333,7 +333,7 @@ The message names the code, `E101`, the line, the columns and the fix. The code'
 
 <!-- run: explain E101 -->
 ```console
-$ python tools/world_next.py explain E101
+$ python tools/world.py explain E101
 E101, lexical, rule L1.
   message: the program does not state its version
   help: write "language 1" as its first line
@@ -367,7 +367,7 @@ watch landing: Ball.y reaches 0.0 m
 
 <!-- run: check 01_error_no_stop.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/01_error_no_stop.scene
+$ python tools/world.py check tests/language/tutorial/01_error_no_stop.scene
 tests/language/tutorial/01_error_no_stop.scene:15:1-35: error E604: the program has no stop, so its run would go on to the run's limit of 2 000 000 steps (A0.33).
   help: write stop at a time, such as stop at 3 s, or stop when a watch fires.
 tests/language/tutorial/01_error_no_stop.scene: 1 errors.
@@ -409,7 +409,7 @@ stop when landing
 
 <!-- run: run 01_exercise_1_answer.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/01_exercise_1_answer.scene
+$ python tools/world.py run tests/language/tutorial/01_exercise_1_answer.scene
 01_exercise_1_answer.scene: run to stop when landing.
   landing fires at 3.028 s (3.0269999999999993 to 3.0290000000000008), proven.
 ```
@@ -439,7 +439,7 @@ stop when landing
 
 <!-- run: run 01_exercise_2_answer.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/01_exercise_2_answer.scene
+$ python tools/world.py run tests/language/tutorial/01_exercise_2_answer.scene
 01_exercise_2_answer.scene: run to stop when landing.
   landing fires at 4.963 s (4.961999999999999 to 4.964000000000001), proven.
 ```

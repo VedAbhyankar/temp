@@ -44,7 +44,7 @@ from fractions import Fraction
 
 from mathematics.quantity import Dimension, DimensionError, Quantity, decimal
 from mathematics.vector import Vector
-from simulation.language_next import errors, syntax, tables, types, units
+from simulation.language import errors, syntax, tables, types, units
 from simulation.uniform_field import PLANETS
 
 PLANET_WORDS = frozenset(PLANETS)  # Word(the planets of uniform_field.PLANETS), S17's surface_pull
@@ -327,7 +327,7 @@ def ends_quantity(low_text: str, high_text: str, unit_text: str, *, file: str, s
 
     Returns (quantity, type, backwards): backwards is True when LOW > HIGH (E427), and then quantity is None; a
     range whose two ends are not of one quantity type returns (None, None, False)."""
-    from simulation.language_next import expressions, lexer  # the parser reads the expression grammar
+    from simulation.language import expressions, lexer  # the parser reads the expression grammar
 
     def outcome(text):
         source = f"{text} {unit_text}".strip()
@@ -356,7 +356,7 @@ def is_ends(items) -> bool:
 
 def _unit_scales_exactly(unit_text: str, file: str, sources, env) -> bool:
     """Whether the written unit scales exactly: one of it is a quantity with no radius (its scale a power of ten)."""
-    from simulation.language_next import expressions, lexer
+    from simulation.language import expressions, lexer
 
     source = f"1 {unit_text}"
     parsed = expressions.parse_expression(lexer.lex(source, file).tokens, 0, file=file)

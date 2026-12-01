@@ -11,11 +11,11 @@ import argparse
 import difflib
 from pathlib import Path
 
-from simulation.language_next import pipeline
+from simulation.language import pipeline
 
 
 def run(argv) -> int:
-    parser = argparse.ArgumentParser(prog="world_next.py fmt", description="Format each program (T3).")
+    parser = argparse.ArgumentParser(prog="world.py fmt", description="Format each program (T3).")
     parser.add_argument("files", nargs="+", metavar="FILE")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="list the programs not in canonical form; write nothing")

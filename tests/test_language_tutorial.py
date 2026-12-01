@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
 import language_tutorial as tutorial  # noqa: E402
-from simulation.language_next import pipeline  # noqa: E402
+from simulation.language import pipeline  # noqa: E402
 
 NAMES = tutorial.programs()
 UNTIDY = ("01_untidy.scene",)

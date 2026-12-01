@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from mathematics.quantity import Dimension
-from simulation.language_next import errors, units
+from simulation.language import errors, units
 
 
 class Undecided(Exception):

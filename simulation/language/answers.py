@@ -30,7 +30,7 @@ its errors.Error of E802 at the question's span (W6), the other answers standing
   to the ranges. Two readings of one body at one moment are independent ranges: the answer then holds every value the
   readings allow, which can be wider than the dependent truth (the sound choice; a reading's range is its own).
 
-Standard library and the sibling modules of simulation/language_next, mathematics/, and the simulation's own modules
+Standard library and the sibling modules of simulation/language, mathematics/, and the simulation's own modules
 (readings, data, datasets) only. Conventions: docs/guides/data.md; the reading's rules: A0.15 (docs/project/plans/
 language_spec.md section 7.4).
 """
@@ -44,8 +44,8 @@ from dataclasses import dataclass, field
 from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, DimensionError, Quantity
 from mathematics.vector import Vector
 from simulation import data, datasets, readings
-from simulation.language_next import errors, evaluate
-from simulation.language_next import form as F
+from simulation.language import errors, evaluate
+from simulation.language import form as F
 
 E802_SPAN = errors.Span("program.scene", 1, 1, 1)  # the span a caller gives; questions carry their own when they have one
 AXES = {"x": 0, "y": 1, "z": 2}

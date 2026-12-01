@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from simulation import registry
-from simulation.language_next import defaults, errors, parser, tables
+from simulation.language import defaults, errors, parser, tables
 from simulation.scene import Scene
 
 ROOT = Path(__file__).resolve().parents[1]

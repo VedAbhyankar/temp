@@ -35,7 +35,7 @@ The height 0.02 km is 20 m, and the mass 1000 g is 1 kg.
 
 <!-- run: run 02_units_mixed.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/02_units_mixed.scene
+$ python tools/world.py run tests/language/tutorial/02_units_mixed.scene
 02_units_mixed.scene: run to stop when landing.
   landing fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
 ```
@@ -77,7 +77,7 @@ has fallen to half its height.
 
 <!-- run: run 02_lets.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/02_lets.scene
+$ python tools/world.py run tests/language/tutorial/02_lets.scene
 02_lets.scene: run to stop when landing.
   halfway fires at 1.428 s (1.4269999999999994 to 1.4290000000000004), proven.
   landing fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
@@ -112,7 +112,7 @@ stop when landing
 
 <!-- run: run 02_exact_height.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/02_exact_height.scene
+$ python tools/world.py run tests/language/tutorial/02_exact_height.scene
 02_exact_height.scene: run to stop when landing.
   landing fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
 ```
@@ -145,7 +145,7 @@ stop when landing
 
 <!-- run: run 02_ranged_height.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/02_ranged_height.scene
+$ python tools/world.py run tests/language/tutorial/02_ranged_height.scene
 02_ranged_height.scene: run to stop when landing.
   landing fires at 2.0185000000000004 s (1.9919999999999996 to 2.045000000000001), proven.
 ```
@@ -178,7 +178,7 @@ stop when landing
 
 <!-- run: run 02_quoted_height.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/02_quoted_height.scene
+$ python tools/world.py run tests/language/tutorial/02_quoted_height.scene
 02_quoted_height.scene: run to stop when landing.
   landing fires at 2.0185000000000004 s (1.9919999999999996 to 2.045000000000001), proven.
 ```
@@ -211,7 +211,7 @@ stop when landing
 
 <!-- run: run 02_ends_mass.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/02_ends_mass.scene
+$ python tools/world.py run tests/language/tutorial/02_ends_mass.scene
 02_ends_mass.scene: run to stop when landing.
   landing fires at 2.029 s (1.8249999999999993 to 2.2330000000000005), proven.
 ```
@@ -247,7 +247,7 @@ stop when landing
 
 <!-- run: check 02_error_ends_backwards.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/02_error_ends_backwards.scene
+$ python tools/world.py check tests/language/tutorial/02_error_ends_backwards.scene
 tests/language/tutorial/02_error_ends_backwards.scene:13:8-20: error E427: the ends of mass are written backwards: 1.1 is above 0.9
   help: the lower end first, then the upper: LOW to HIGH UNIT, with LOW at most HIGH
 tests/language/tutorial/02_error_ends_backwards.scene: 1 errors.
@@ -286,7 +286,7 @@ ask range = Ball.x at landing
 
 <!-- run: run 02_angle_degrees.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/02_angle_degrees.scene
+$ python tools/world.py run tests/language/tutorial/02_angle_degrees.scene
 02_angle_degrees.scene: run to stop when landing.
   landing fires at 2.8815 s (2.8799999999999991 to 2.8830000000000008), proven.
   range = 40.729263900145 m (40.68683762863924 to 40.77169017165076), proven.
@@ -317,7 +317,7 @@ ask range = Ball.x at landing
 
 <!-- run: run 02_angle_radians.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/02_angle_radians.scene
+$ python tools/world.py run tests/language/tutorial/02_angle_radians.scene
 02_angle_radians.scene: run to stop when landing.
   landing fires at 2.8815 s (2.8799999999999991 to 2.8830000000000008), proven.
   range = 40.729263900145 m (40.68683762863924 to 40.77169017165076), proven.
@@ -351,7 +351,7 @@ stop when landing
 
 <!-- run: check 02_error_bare_angle.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/02_error_bare_angle.scene
+$ python tools/world.py check tests/language/tutorial/02_error_bare_angle.scene
 tests/language/tutorial/02_error_bare_angle.scene:12:19-20: error E405: polar takes an angle, and 45 is a number with no unit
   help: give polar an angle
 tests/language/tutorial/02_error_bare_angle.scene: 1 errors.
@@ -387,7 +387,7 @@ stop when landing
 
 <!-- run: check 02_error_mass_in_seconds.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/02_error_mass_in_seconds.scene
+$ python tools/world.py check tests/language/tutorial/02_error_mass_in_seconds.scene
 tests/language/tutorial/02_error_mass_in_seconds.scene:13:8-12: error E401: a mass is in kg, and 1.0 s is a time.
   help: write the mass in kilograms, such as 1.0 kg.
 tests/language/tutorial/02_error_mass_in_seconds.scene: 1 errors.
@@ -418,7 +418,7 @@ stop when landing
 
 <!-- run: check 02_error_no_space.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/02_error_no_space.scene
+$ python tools/world.py check tests/language/tutorial/02_error_no_space.scene
 tests/language/tutorial/02_error_no_space.scene:10:13-15: error E106: "20m" joins a number to a letter.
   help: put a space between the number and its unit: 20 m.
 tests/language/tutorial/02_error_no_space.scene: 1 errors.
@@ -451,7 +451,7 @@ stop when landing
 
 <!-- run: check 02_error_sum.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/02_error_sum.scene
+$ python tools/world.py check tests/language/tutorial/02_error_sum.scene
 tests/language/tutorial/02_error_sum.scene:6:21-21: error E409: the two sides differ in type: m and s
   help: one type for both; / 1 rad where an angle is read as a number
 tests/language/tutorial/02_error_sum.scene: 1 errors.
@@ -482,7 +482,7 @@ stop when landing
 
 <!-- run: check 02_error_radius.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/02_error_radius.scene
+$ python tools/world.py check tests/language/tutorial/02_error_radius.scene
 tests/language/tutorial/02_error_radius.scene:13:8-22: error E402: the radius is in m, and the value in kg
   help: the radius in the value's dimension
 tests/language/tutorial/02_error_radius.scene: 1 errors.
@@ -513,7 +513,7 @@ stop when landing
 
 <!-- run: check 02_error_slash.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/02_error_slash.scene
+$ python tools/world.py check tests/language/tutorial/02_error_slash.scene
 tests/language/tutorial/02_error_slash.scene:8:12-17: error E214: kg/m s reads two ways, kg s/m or kg/(m s).
   help: write kg/(m s), or kg s/m; a slash takes the one unit or the parenthesised product after it.
 tests/language/tutorial/02_error_slash.scene: 1 errors.
@@ -544,7 +544,7 @@ stop when landing
 
 <!-- run: check 02_error_two_faults.scene -->
 ```console
-$ python tools/world_next.py check tests/language/tutorial/02_error_two_faults.scene
+$ python tools/world.py check tests/language/tutorial/02_error_two_faults.scene
 tests/language/tutorial/02_error_two_faults.scene:11:5-20: error E403: the components of this vector differ in type
   help: one type for every component; / 1 rad where an angle is read as a number
 tests/language/tutorial/02_error_two_faults.scene:13:8-12: error E401: a mass is in kg, and 1.0 s is a time.
@@ -557,7 +557,7 @@ component of a vector has one type. `explain CODE` prints a code's page with a r
 
 <!-- run: explain E409 -->
 ```console
-$ python tools/world_next.py explain E409
+$ python tools/world.py explain E409
 E409, types, rule S11, S13, S26, S40.
   message: the two sides differ in type: U and U'
   help: one type for both; / 1 rad where an angle is read as a number
@@ -596,7 +596,7 @@ stop when landing
 
 <!-- run: run 02_exercise_1_answer.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/02_exercise_1_answer.scene
+$ python tools/world.py run tests/language/tutorial/02_exercise_1_answer.scene
 02_exercise_1_answer.scene: run to stop when landing.
   landing fires at 2.019 s (2.0169999999999995 to 2.0210000000000007), proven.
 ```
@@ -628,7 +628,7 @@ ask distance = Ball.x at landing
 
 <!-- run: run 02_exercise_2_answer.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/02_exercise_2_answer.scene
+$ python tools/world.py run tests/language/tutorial/02_exercise_2_answer.scene
 02_exercise_2_answer.scene: run to stop when landing.
   landing fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
   distance = 20.179978919698552 m (20.159978935275405 to 20.199978904121699), proven.
@@ -662,7 +662,7 @@ stop when landing
 
 <!-- run: run 02_exercise_3_answer.scene -->
 ```console
-$ python tools/world_next.py run tests/language/tutorial/02_exercise_3_answer.scene
+$ python tools/world.py run tests/language/tutorial/02_exercise_3_answer.scene
 02_exercise_3_answer.scene: run to stop when landing.
   landing fires at 2.093 s (2.0919999999999992 to 2.0940000000000007), proven.
 ```

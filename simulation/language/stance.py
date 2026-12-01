@@ -20,8 +20,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 from physics import tiers as ladder
-from simulation.language_next import errors, tables
-from simulation.language_next import syntax as S
+from simulation.language import errors, tables
+from simulation.language import syntax as S
 
 VIEWS = {"vertical": (1,), "horizontal": (1,), "plane": (2,), "solid": (3,)}  # S34; systems shows any scene
 ALWAYS_VIEW = "systems"

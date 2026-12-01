@@ -12,7 +12,7 @@ The cells are visited breadth first, so the record lists the cells of each level
 answer is a Search: its cells in order of their low ends, each with E's range over the cell, f's range, its status
 ("meets", "excluded", "open", or "halved" where a cell was split) and the label of its run ("proven" or "estimated", answers.py), and the count of programs.
 
-Standard library and the sibling modules of simulation/language_next only (E is read from the answers of the run).
+Standard library and the sibling modules of simulation/language only (E is read from the answers of the run).
 """
 
 from __future__ import annotations
@@ -24,8 +24,8 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Optional
 
-from simulation.language_next import answers, errors, evaluate, expand, parser, pipeline, run as runner
-from simulation.language_next import syntax as S
+from simulation.language import answers, errors, evaluate, expand, parser, pipeline, run as runner
+from simulation.language import syntax as S
 
 BUDGET = 1000  # D21: at most 1000 programs in one search (W10)
 DIGITS = 17  # E109: a number is written with at most 17 significant digits

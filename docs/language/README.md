@@ -20,7 +20,7 @@ The documentation of the scene language is in four kinds. Each kind answers a di
 
 - [The units](reference/units.md): each unit, its dimension and its factor.
 
-- [The command line](reference/tools.md): each subcommand of `python tools/world_next.py`.
+- [The command line](reference/tools.md): each subcommand of `python tools/world.py`.
 
 - [The error codes](reference/errors/index.md): each code, its rule and its examples.
 

@@ -1,4 +1,4 @@
-"""Sprint B25 of docs/project/plans/language_spec.md (section 12.2): the answers of W6 to W9 (simulation/language_next/answers.py).
+"""Sprint B25 of docs/project/plans/language_spec.md (section 12.2): the answers of W6 to W9 (simulation/language/answers.py).
 
 A reading inside a step is the step's quadratic in time (A0.15); a reading at an event is its hull over the window; `at
 each`, `max` and `min` run over the steps; the variants of W7; `compare` (proven overlap) and `evidence` through
@@ -15,10 +15,10 @@ import pytest
 from mathematics.quantity import METRE, SECOND, Quantity, decimal
 from physics.kinematics.records import Measurement
 from simulation import data, presets, readings
-from simulation.language_next import answers as A
-from simulation.language_next import errors, lower
-from simulation.language_next import run as R
-from simulation.language_next.form import form_from_json, form_to_json
+from simulation.language import answers as A
+from simulation.language import errors, lower
+from simulation.language import run as R
+from simulation.language.form import form_from_json, form_to_json
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "tests" / "language" / "corpus" / "tier0"

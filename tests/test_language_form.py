@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from mathematics.quantity import Quantity
-from simulation.language_next import form as F
+from simulation.language import form as F
 
 ROOT = Path(__file__).resolve().parents[1]
 SHA = "a" * 64
@@ -299,7 +299,7 @@ def test_a_switch_other_than_on_or_off_is_refused():
 
 
 def test_form_imports_no_scene_and_no_physics():
-    tree = ast.parse((ROOT / "simulation" / "language_next" / "form.py").read_text(encoding="utf-8"))
+    tree = ast.parse((ROOT / "simulation" / "language" / "form.py").read_text(encoding="utf-8"))
     names = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -310,6 +310,6 @@ def test_form_imports_no_scene_and_no_physics():
 
 
 def test_the_package_docstring_names_form_py():
-    import simulation.language_next as pkg
+    import simulation.language as pkg
 
     assert "form.py" in pkg.__doc__

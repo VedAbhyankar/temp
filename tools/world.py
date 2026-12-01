@@ -1,19 +1,19 @@
-"""The scene language's command line, the new compiler's (section 12.1 of docs/project/plans/language_spec.md).
+"""The scene language's command line (section 12.1 of docs/project/plans/language_spec.md).
 
-    python tools/world_next.py check FILE ...   each program's errors in E1's form, or its record (T2)
-    python tools/world_next.py fmt FILE ...     each program in the canonical form (T3)
-    python tools/world_next.py lower FILE       the intermediate form as JSON (T8)
-    python tools/world_next.py explain FILE     a checked program read back in sentences (T4)
-    python tools/world_next.py explain CODE     an error code's page (T5)
-    python tools/world_next.py bends [ID]       the assumptions a scene may bend, or one at length (T6)
-    python tools/world_next.py pin [PART ...]   write worlds/scene.lock; pin --check exits 1 on a change (T7)
-    python tools/world_next.py run FILE         check, run to the stop, print the watches and the answers (T8)
-    python tools/world_next.py ask FILE EXPR    answer one expression on one run (T8); --each reads them (T8)
-    python tools/world_next.py open FILE        check a program, then open the sandbox with it (--run, --screenshot PATH)
+    python tools/world.py check FILE ...   each program's errors in E1's form, or its record (T2)
+    python tools/world.py fmt FILE ...     each program in the canonical form (T3)
+    python tools/world.py lower FILE       the intermediate form as JSON (T8)
+    python tools/world.py explain FILE     a checked program read back in sentences (T4)
+    python tools/world.py explain CODE     an error code's page (T5)
+    python tools/world.py bends [ID]       the assumptions a scene may bend, or one at length (T6)
+    python tools/world.py pin [PART ...]   write worlds/scene.lock; pin --check exits 1 on a change (T7)
+    python tools/world.py run FILE         check, run to the stop, print the watches and the answers (T8)
+    python tools/world.py ask FILE EXPR    answer one expression on one run (T8); --each reads them (T8)
+    python tools/world.py open FILE        check a program, then open the sandbox with it (--run, --screenshot PATH)
 
-Each command is the module tools/scene_tools/COMMAND.py. The present tools/world.py stays as it is until the switch (M8).
+Each command is the module tools/scene_tools/COMMAND.py. The writer of a preset as a program (`write`) is retired (K1).
 The exit status is 0 when the work is done, 1 when a program holds an error, and 2 when the command line is malformed
-or the compiler cannot do the work. Standard library and simulation/language_next only: run from the repository's
+or the compiler cannot do the work. Standard library and simulation/language only: run from the repository's
 root with the project's interpreter.
 """
 
@@ -33,7 +33,7 @@ COMMANDS = ("check", "fmt", "lower", "explain", "bends", "pin", "run", "ask", "o
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] not in COMMANDS:
-        print(f"usage: world_next.py {{{','.join(COMMANDS)}}} ...", file=sys.stderr)
+        print(f"usage: world.py {{{','.join(COMMANDS)}}} ...", file=sys.stderr)
         return 2
     module = importlib.import_module(f"scene_tools.{argv[0]}")
     try:

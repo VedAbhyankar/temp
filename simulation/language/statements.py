@@ -17,7 +17,7 @@ A reading is typed by its table row (S7: its value is a value of the run, so onl
 specification does not decide, or a name without a value, is Undecided: it is listed in `Checked.undecided` and reports
 nothing, so the checker never guesses (the sprint's rule).
 
-Standard library and the sibling modules of simulation/language_next only.
+Standard library and the sibling modules of simulation/language only.
 """
 
 from __future__ import annotations
@@ -27,9 +27,9 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 from mathematics.quantity import Dimension
-from simulation.language_next import errors, evaluate, names, records, syntax, tables, types
-from simulation.language_next import syntax as S
-from simulation.language_next.syntax import TokenKind as K
+from simulation.language import errors, evaluate, names, records, syntax, tables, types
+from simulation.language import syntax as S
+from simulation.language.syntax import TokenKind as K
 
 LAWS = ("momentum", "energy", "angular_momentum")  # S29: the laws the Laws table checks
 TIME = (0, 0, 1, 0, 0)  # the dimension exponents of a time, in DIMENSIONS' order (mass, length, time, current, temp.)

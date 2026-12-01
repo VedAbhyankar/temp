@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language_next import signatures, tables
-from simulation.language_next.syntax import Block, Construct, Expr, Item, Phrase, Span, Token, TokenKind
+from simulation.language import signatures, tables
+from simulation.language.syntax import Block, Construct, Expr, Item, Phrase, Span, Token, TokenKind
 
 FIXTURES = Path(__file__).resolve().parent / "language" / "fixtures" / "constructs"
 INTEGRATOR_WORDS = {"method": (("explicit_euler",), ("symplectic_euler",), ("velocity_verlet",))}
