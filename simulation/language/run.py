@@ -84,6 +84,8 @@ def make_calls(form: F.Form, *, scene_factory=Scene) -> Made:
         if call.method in MAKERS and "name" in call.args and isinstance(call.args["name"].value, F.Text):
             # a body with no id (add_path's PrescribedPath) is named by the object add_path returns
             names[("body", call.args["name"].value.text)] = getattr(result, "id", result)
+            if "x" in kwargs:  # K11: a body's place as it was made, which its joints' anchors are taken from
+                names[("place", call.args["name"].value.text)] = kwargs["x"]
         if position in labels:
             names[("watch", labels[position])] = result
     return Made(scene, names, tuple(returned))
@@ -191,6 +193,11 @@ def _engine(value, names, pool=None):
         return None if value.word == NONE else value.word
     if isinstance(value, F.Reference):
         return names[(value.kind, value.name)]
+    if isinstance(value, F.Anchor):  # K11: the body's place as it was made, and the offset (A8.15, a place now)
+        place = names[("place", value.reference.name)]
+        if value.offset is None:
+            return place
+        return place + _engine(value.offset, names, pool)
     if isinstance(value, F.Build):
         module, _, attribute = value.builder.rpartition(".")
         builder = getattr(importlib.import_module(module), attribute)

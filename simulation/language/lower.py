@@ -266,12 +266,27 @@ def _stable(items) -> list:
     return out
 
 
+def _form_kind(form) -> str | None:
+    """The literal after a form's name hole (K11): the joint's `distance` and `hinge`; None where the form has none."""
+    named = False
+    for element in form.elements:
+        if isinstance(element, signatures.Hole):
+            named = True
+        elif isinstance(element, signatures.Literal) and named:
+            return element.text
+    return None
+
+
 def _refs(args) -> tuple:
     keys: list = []
 
     def walk(value):
         if isinstance(value, F.Reference):
             keys.append((value.kind, value.name))
+        elif isinstance(value, F.Anchor):  # K11: the body an anchor is taken from must be made first
+            keys.append((value.reference.kind, value.reference.name))
+            if value.offset is not None:
+                walk(value.offset)
         elif isinstance(value, F.Vector):
             for component in value.components:
                 walk(component)
@@ -810,8 +825,9 @@ class _Lowering:
         owner = self._item_text(stated["name"][0]) if "name" in stated and stated["name"] else None
         record_owner = defaults._owner({"name": stated["name"]}, self.lines) if owner is not None else None
         out: list = []
+        form = _form_kind(matched[0])
         for template in row.calls:
-            if not self._holds(template, row, stated, props):
+            if not self._holds(template, row, stated, props, form):
                 continue
             args = self._args(row, template, stated, record_owner)
             method = template["method"]
@@ -820,8 +836,11 @@ class _Lowering:
             out.append(_Pending(call, row.phase, GROUP_OF_PHASE[row.phase], index, makes, _refs(args)))
         return out
 
-    def _current(self, key, row, stated, props):
-        """The text a slot or property holds: the stated one, else the default the row gives (K1's `if` and `not_if`)."""
+    def _current(self, key, row, stated, props, form=None):
+        """The text a slot or property holds: the stated one, else the default the row gives (K1's `if` and `not_if`).
+        The key `form` holds the kind of the matched form (K11, _form_kind)."""
+        if key == "form":
+            return form
         if key in stated:
             return self._items_text(stated[key])
         if key in props:
@@ -830,7 +849,7 @@ class _Lowering:
             return row.slots[key]["default"]
         return None
 
-    def _holds(self, template, row, stated, props) -> bool:
+    def _holds(self, template, row, stated, props, form=None) -> bool:
         def given(key):
             return key in stated or key in props
 
@@ -841,10 +860,10 @@ class _Lowering:
         if "unless_any" in template and any(given(key) for key in template["unless_any"]):
             return False
         for key, word in template.get("if", {}).items():
-            if self._current(key, row, stated, props) != word:
+            if self._current(key, row, stated, props, form) != word:
                 return False
         for key, word in template.get("not_if", {}).items():
-            if self._current(key, row, stated, props) == word:
+            if self._current(key, row, stated, props, form) == word:
                 return False
         return True
 
@@ -853,6 +872,8 @@ class _Lowering:
         for param, source in template["args"].items():
             if source == NONE:
                 args[param] = F.Argument(F.Word(NONE))
+            elif " at " in source:  # K11: an anchor, "first at first_offset" (the body and its offset slot)
+                args[param] = self._anchor_argument(row, source, stated, record_owner)
             elif source in row.slots:
                 argument = self._slot_argument(row, source, stated, record_owner, direct=True)
                 if argument is not None:
@@ -867,6 +888,18 @@ class _Lowering:
                     parts[param] = argument.value
             args["path"] = F.Argument(F.Build(template["build"], parts))  # K3: the builder and its arguments
         return args
+
+    def _anchor_argument(self, row, source, stated, record_owner):
+        """An anchor (K11, section 2.8's `<anchor>`): the body the slot `first` names and the offset of the slot
+        `first_offset`, an I4 Anchor. The offset is None where the program states none (the body's centre)."""
+        body, _, offset = source.partition(" at ")
+        reference = self._slot_argument(row, body.strip(), stated, record_owner)
+        if reference is None or not isinstance(reference.value, F.Reference):
+            raise NotLowered(f"{row.word}: the anchor's body {body!r} is no reference to a body")
+        place = None
+        if offset.strip() in stated:
+            place = self._slot_argument(row, offset.strip(), stated, record_owner).value
+        return F.Argument(F.Anchor(reference.value, place), None, reference.span)
 
     def _slot_argument(self, row, name, stated, record_owner, direct: bool = False):
         """The argument a slot gives its template: its stated value with cause and span, else its default with the

@@ -127,6 +127,15 @@ class Build:
 
 
 @dataclass(frozen=True)
+class Anchor:
+    """A joint's anchor (K11, section 2.8's `<anchor>`): a body and an offset from its centre. The run takes the body's
+    place as it was made (its x) plus the offset, a place now (A8.15); offset None where the program states none."""
+
+    reference: Reference
+    offset: object = None  # a Vector, or None
+
+
+@dataclass(frozen=True)
 class Record:
     """A dataset's record as it enters a scene (D13): its key, its label, and the quantity it enters as."""
 
@@ -180,6 +189,9 @@ def encode_value(v):
         return {"record": {"key": v.key, "label": v.label, "quantity": _encode_quantity(v.quantity)}}
     if isinstance(v, Build):
         return {"build": {"builder": v.builder, "args": {name: encode_value(x) for name, x in v.args.items()}}}
+    if isinstance(v, Anchor):
+        offset = None if v.offset is None else encode_value(v.offset)
+        return {"anchor": {"reference": {"kind": v.reference.kind, "name": v.reference.name}, "offset": offset}}
     raise TypeError(f"not a value of I4: {v!r}")
 
 
@@ -226,6 +238,13 @@ def decode_value(obj):
         _keys(obj, ("build",), "a build")
         _keys(obj["build"], ("builder", "args"), "a build")
         return Build(obj["build"]["builder"], {name: decode_value(x) for name, x in obj["build"]["args"].items()})
+    if kind == "anchor":
+        _keys(obj, ("anchor",), "an anchor")
+        _keys(obj["anchor"], ("reference", "offset"), "an anchor")
+        ref = obj["anchor"]["reference"]
+        _keys(ref, ("kind", "name"), "an anchor's reference")
+        offset = obj["anchor"]["offset"]
+        return Anchor(Reference(ref["kind"], ref["name"]), None if offset is None else decode_value(offset))
     raise ValueError(f"a value's kind is one of the I4 kinds, not {kind!r}")
 
 
