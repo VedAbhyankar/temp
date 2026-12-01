@@ -32,7 +32,7 @@ pull there, and A5.47 refuses the run (`Gravitation._outside`): 0 collisions. Th
    `s ∈ dt - τ`, logged in `Collision.places` with its range.
 5. A stuck pair rests. After a "stick", the pair moves as one body (A4.9). The mutual pull and the
    surface's push cancel on each body, so the field omits the pair's mutual pull and its A5.47 check
-   (`Gravitation.by_contact`), and each member takes the pair's mass-weighted acceleration from every other
+   (`Gravitation.by_stuck_pairs`), and each member takes the pair's mass-weighted acceleration from every other
    force: the joint carries the difference. `_collide` passes a stuck pair by. The shot rests on the surface
    under the pull and is not refused at the next step.
 

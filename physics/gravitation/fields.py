@@ -372,7 +372,7 @@ class Gravitation(Field):
         self.scale = 1.0  # G(t) / G0, exp(rate t): 1 in our universe at every moment
         self.gms = None  # each member's G M where its pull is given by it, else None (A5.43)
         self.bodies = None  # (name, radius or None) for each member, by_radius (A5.47)
-        self.held = frozenset()  # pairs of members joined by a contact, by_contact (A4.9)
+        self.held = frozenset()  # pairs of members joined by a contact, by_stuck_pairs (A4.9)
         self.inside_allowed = bool(inside_allowed)  # A5.47: ours refuses; a bend allows
 
     def at(self, time, dt=None):
@@ -436,7 +436,7 @@ class Gravitation(Field):
                 require(radius, METRE, "a body's radius")  # A5.47: a length
         return self._with("bodies", bodies)
 
-    def by_contact(self, pairs):
+    def by_stuck_pairs(self, pairs):
         """This field with each pair of members (i, j) joined by a contact (A4.9, Tier 4).
 
         A stuck pair moves as one body: on each member the pair's mutual pull and the surface's

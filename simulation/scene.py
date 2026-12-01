@@ -2087,7 +2087,7 @@ class Scene(
         found = found.by_radius(  # A5.47: each member's name and radius, None for a point
             [(bodies[k].name, bodies[k].radius) for k in sorted(members)])
         place = {bodies[k].id: n for n, k in enumerate(sorted(members))}
-        return found.by_contact(  # A4.9: a joined pair's mutual pull is held by its contact
+        return found.by_stuck_pairs(  # A4.9: a joined pair's mutual pull is held by its contact
             [tuple(place[i] for i in pair) for pair in self._joined if all(i in place for i in pair)])
 
     def _law(self):
@@ -3474,11 +3474,13 @@ class Scene(
         """Each body's place at the moment of contact, with its range (A4.9): from its state at
         the step's start (x0, v0) under its held acceleration a, x0 + v0 s + ½ a s² over
         s = dt - tau, exact while a(s) lies in a's range (the mean of a convex range's members
-        lies in it). None where the body has no start held, or the moment no range."""
+        lies in it). None where the body has no start held, the moment no range, or the moment's
+        range reaches outside this step."""
         if tau is None or any(o.id not in self._step_starts for o in (first, second)):
             return None
         s = self._step_size - tau  # the moment of contact after the step's start
-        s = Quantity.from_ends(s.value, max(0.0, s.lower), s.upper, SECOND)
+        if s.lower < 0.0 or s.upper > self._step_size.upper:  # A4.4: a moment outside this step,
+            return None  # where the held acceleration holds no enclosure of the places
         return tuple(
             x0 + v0 * s + self._held_pull(o) * (0.5 * s * s)
             for o in (first, second)
