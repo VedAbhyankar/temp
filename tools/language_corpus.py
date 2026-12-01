@@ -261,7 +261,7 @@ def page_text(data: dict, base: dict | None = None) -> str:
     for tier, group in tiers.items():
         lines.append("| " + " | ".join(cells(tier, group)) + " |")
     total = cells("Total", rows)
-    lines.append("| " + " | ".join(f"**{c}**" if i < 7 else c for i, c in enumerate(total)) + " |")
+    lines.append("| " + " | ".join(total) + " |")
     if base_by_file is not None:
         base_commit = (base.get("commit") or "unknown")[:12]
         lines += ["", f"Moved vs base: a program counts when its checked, lowered, ran or code differs from its record "

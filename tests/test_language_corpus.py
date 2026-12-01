@@ -76,7 +76,7 @@ def test_the_page_counts_each_stage_and_names_the_failures_by_code():
     text = LC.page_text({"commit": "abcdef1234567890", "programs": rows})
     assert "| tier0 | 2 | 2 | 1 | 1 | 0 | 1 | waiting 1 |" in text
     assert "| tier1 | 1 | 0 | 0 | 0 | 0 | 1 | E401 1 |" in text
-    assert "| **Total** | **3** | **2** | **1** | **1** | **0** | **2** | E401 1, waiting 1 |" in text
+    assert "| Total | 3 | 2 | 1 | 1 | 0 | 2 | E401 1, waiting 1 |" in text
     assert "abcdef123456" in text and "abcdef1234567890" not in text
 
 
