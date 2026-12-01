@@ -2,17 +2,18 @@ language 1
 scene "Two cars that may have met"
 axes 1
 tier 0
-step 0.01 s
+step 0.01 s (0.009999999999999998 to 0.010000000000000002)
 
 body "Car ahead"
   x 5.0 m
-  v 3.0 m/s +- 0.05 m/s
+  v 3.0 m/s (2.9499999999999997 to 3.0500000000000003)
   a 0.0 m/s^2
 
 body "Car behind"
   x 0.0 m
-  v 3.0 m/s +- 0.05 m/s
+  v 3.0 m/s (2.9499999999999997 to 3.0500000000000003)
   a 0.0 m/s^2
 
-watch meet: "Car behind" meets "Car ahead" on x
-stop at 80 s
+watch w1: "Car behind" meets "Car ahead"
+stop at 80.0 s
+

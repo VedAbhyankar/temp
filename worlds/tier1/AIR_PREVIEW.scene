@@ -2,28 +2,28 @@ language 1
 scene "An air preview: a drag that grows with the speed"
 axes 2
 tier 1
-step 0.001 s
-model error "the uniform field over the flight" 3.141357329577795e-05 m/s^2 +- 1.8914326349725105e-13 m/s^2 by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the flight" 6.279631874730096e-05 m/s^2 +- 3.781009115825726e-13 m/s^2 by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
-model error "the preview's drag set from the vacuum velocity" 1.19 m +- 0.0050000000000003375 m by "first omitted term" from "the windowed drag less the full quadratic drag at k = 0.005 per metre, a standard-library integration at step 1e-4 s (the sprint's figures, docs/project/stops/stop01_specs.md, T1-02)"
+step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+model error "the uniform field over the flight" 3.141357329577795e-05 m/s^2 (3.1413573106634685e-05 to 3.14135734849212e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the field's turning over the flight" 6.279631874730096e-05 m/s^2 (6.279631836920005e-05 to 6.279631912540184e-05) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+model error "the preview's drag set from the vacuum velocity" 1.19 m (1.1849999999999996 to 1.1950000000000003) by "first omitted term" from "the windowed drag less the full quadratic drag at k = 0.005 per metre, a standard-library integration at step 1e-4 s (the sprint's figures, docs/project/stops/stop01_specs.md, T1-02)"
 
 body Ball
-  x (0.0, 0.0) m
-  v polar(20 m/s, 45 degrees)
+  x (0.0 m, 0.0 m)
+  v (14.14213562373095 m/s (14.142135623730933 to 14.142135623730972), 14.14213562373095 m/s (14.142135623730935 to 14.142135623730967))
   a (0.0 m/s^2, -surface_pull(earth))
 
-accelerate Ball by (-1.4142, -1.4142) m/s^2 from 0.0 s to 0.25 s
-accelerate Ball by (-1.2973, -1.0721) m/s^2 from 0.25 s to 0.5 s
-accelerate Ball by (-1.1942, -0.7796) m/s^2 from 0.5 s to 0.75 s
-accelerate Ball by (-1.1089, -0.5314) m/s^2 from 0.75 s to 1.0 s
-accelerate Ball by (-1.0457, -0.3196) m/s^2 from 1.0 s to 1.25 s
-accelerate Ball by (-1.0087, -0.1332) m/s^2 from 1.25 s to 1.5 s
-accelerate Ball by (-1.0009, 0.0416) m/s^2 from 1.5 s to 1.75 s
-accelerate Ball by (-1.0229, 0.2201) m/s^2 from 1.75 s to 2.0 s
-accelerate Ball by (-1.0729, 0.4171) m/s^2 from 2.0 s to 2.25 s
-accelerate Ball by (-1.1473, 0.6452) m/s^2 from 2.25 s to 2.5 s
-accelerate Ball by (-1.2416, 0.9138) m/s^2 from 2.5 s to 2.75 s
-accelerate Ball by (-1.3518, 1.2296) m/s^2 from 2.75 s to 3.0 s
+accelerate Ball by (-1.4142 m/s^2 (1.4141999999999997 to 1.4142000000000001), -1.4142 m/s^2 (1.4141999999999997 to 1.4142000000000001)) from 0.0 s to 0.25 s
+accelerate Ball by (-1.2973 m/s^2 (1.2972999999999997 to 1.2973000000000001), -1.0721 m/s^2 (1.0720999999999998 to 1.0721000000000003)) from 0.25 s to 0.5 s
+accelerate Ball by (-1.1942 m/s^2 (1.1941999999999997 to 1.1942000000000002), -0.7796 m/s^2 (0.7795999999999998 to 0.7796000000000001)) from 0.5 s to 0.75 s
+accelerate Ball by (-1.1089 m/s^2 (1.1088999999999998 to 1.1089000000000002), -0.5314 m/s^2 (0.5313999999999999 to 0.5314000000000001)) from 0.75 s to 1.0 s
+accelerate Ball by (-1.0457 m/s^2 (1.0456999999999999 to 1.0457000000000003), -0.3196 m/s^2 (0.31959999999999994 to 0.31960000000000005)) from 1.0 s to 1.25 s
+accelerate Ball by (-1.0087 m/s^2 (1.0086999999999997 to 1.0087000000000002), -0.1332 m/s^2 (0.13319999999999999 to 0.13320000000000004)) from 1.25 s to 1.5 s
+accelerate Ball by (-1.0009 m/s^2 (1.0008999999999997 to 1.0009000000000001), 0.0416 m/s^2 (0.04159999999999999 to 0.041600000000000005)) from 1.5 s to 1.75 s
+accelerate Ball by (-1.0229 m/s^2 (1.0228999999999997 to 1.0229000000000001), 0.2201 m/s^2 (0.22009999999999996 to 0.22010000000000002)) from 1.75 s to 2.0 s
+accelerate Ball by (-1.0729 m/s^2 (1.0728999999999997 to 1.0729000000000002), 0.4171 m/s^2 (0.41709999999999997 to 0.4171000000000001)) from 2.0 s to 2.25 s
+accelerate Ball by (-1.1473 m/s^2 (1.1472999999999998 to 1.1473000000000002), 0.6452 m/s^2 (0.6451999999999999 to 0.6452000000000001)) from 2.25 s to 2.5 s
+accelerate Ball by (-1.2416 m/s^2 (1.2415999999999998 to 1.2416000000000003), 0.9138 m/s^2 (0.9137999999999998 to 0.9138000000000001)) from 2.5 s to 2.75 s
+accelerate Ball by (-1.3518 m/s^2 (1.3517999999999997 to 1.3518000000000001), 1.2296 m/s^2 (1.2295999999999998 to 1.2296000000000002)) from 2.75 s to 3.0 s
 watch w1: Ball.v.y reaches 0.0 m/s
 watch w2: Ball.y reaches 0.0 m
 stop when w2
