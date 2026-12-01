@@ -9,8 +9,9 @@ lower, then run to its stop. Each program has one record: whether it was checked
 checks), lowered (its form is made) and ran (the run reached its stop); where a stage failed, the first error's code,
 its span (FILE:LINE:FIRST-LAST) and its message; and the seconds it took. A program the compiler does not lower yet has
 the code `waiting` and the compiler's reason in its message; the pipeline's wait is no error. A failure of
-the compiler is E901 (E7); a failure of the run that is not an error of E1 is `unstopped`. --tier filters by tier
-(`1`, `tier1` or `11a`), repeatable. Progress goes to stderr, one line a program, so a detached run has a log.
+the compiler is E901 (E7); a failure of the run that is not an error of E1 is `unstopped`; a program that takes more than
+--limit seconds (180 by default) is `timed out`, and the run is stopped there. --tier filters by tier (`1`, `tier1` or
+`11a`), repeatable. Progress goes to stderr, one line a program, so a detached run has a log.
 
 base REF prints the path of the records of REF's commit. They are made once per commit, through tools/queue_run.py and
 under a lock per commit, and kept in ~/.cache/physics-engine-gates/language/<sha>.json, as tools/base_snapshot.py keeps
@@ -30,6 +31,7 @@ import argparse
 import fcntl
 import json
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -43,8 +45,14 @@ PYTHON = "/opt/anaconda3/envs/physics-engine/bin/python"
 PAGE = ROOT / "docs" / "lab" / "language_corpus.md"
 WAITING = "waiting"
 UNSTOPPED = "unstopped"
+TIMEOUT = "timed out"
+LIMIT = 180  # seconds a program may take before its record is `timed out`
+UNITS = {"s": 1.0, "ms": 1e-3}
+STEP = re.compile(r"^step\s+([0-9.eE+-]+)\s*(s|ms)\s*$", re.MULTILINE)
+STOP = re.compile(r"^stop at\s+([0-9.eE+-]+)\s*(s|ms)\b", re.MULTILINE)
 TIER_NAME = re.compile(r"^tier(\d+)([a-z]?)$")
 OUTCOME_KEYS = ("checked", "lowered", "ran", "code")
+TIMED_OUT = TIMEOUT
 
 
 def tier_key(name: str) -> tuple:
@@ -89,44 +97,83 @@ def _failed(record: dict, error) -> None:
     record.update(code=error.code, span=_span(error), message=error.message)
 
 
-def program_record(path: Path, tier: str, modules) -> dict:
-    """One program's record (the module's notes): check, lower, then run to the stop."""
+class _Timeout(BaseException):
+    """The alarm of the time limit. A BaseException, so the engine's own `except Exception` does not turn it into E901."""
+
+
+def _alarm(signum, frame):
+    raise _Timeout()
+
+
+def program_record(path: Path, tier: str, modules, limit: float = 0) -> dict:
+    """One program's record (the module's notes): check, lower, then run to the stop. With `limit` seconds, a program
+    that has not finished by then has the code `timed out` and the run is stopped (a hang becomes a record, and the stall ends there)."""
     errors, pipeline, engine_run = modules
     name = f"{tier}/{path.name}"
     record = {"file": name, "tier": tier, "checked": False, "lowered": False, "ran": False,
               "code": None, "span": None, "message": "", "seconds": 0.0}
     started = time.perf_counter()
+    previous = None
+    if limit:
+        previous = signal.signal(signal.SIGALRM, _alarm)
+        signal.setitimer(signal.ITIMER_REAL, limit)
     try:
-        checked = pipeline.check(path.read_text(encoding="utf-8"), file=name, folder=path.parent)
-        if checked.errors:
-            _failed(record, checked.errors[0])
-        else:
-            record["checked"] = True
-            if checked.form is None:
-                record.update(code=WAITING, message=checked.lowering)
-            else:
-                record["lowered"] = True
-                result = engine_run.run(checked.form)
-                if result.errors:
-                    _failed(record, result.errors[0])
-                elif result.stopped:
-                    record["ran"] = True
-                else:
-                    record.update(code=UNSTOPPED, message=f"the run did not reach its stop: {result.stop}")
+        text = path.read_text(encoding="utf-8")
+        record["steps"] = steps_of(text)
+        _record_stages(text, name, path.parent, record, pipeline, engine_run)
+    except _Timeout:
+        record.update(code=TIMEOUT, message=f"the program did not reach its stop within {limit:g} s; the run was stopped")
     except Exception as exc:  # the tool's own failure, reported as the compiler's E901 (E7)
         record.update(code="E901", span=f"{name}:1:1-1",
                       message=f"the tool failed on this program: {type(exc).__name__}: {exc}")
+    finally:
+        if limit:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            signal.signal(signal.SIGALRM, previous)
     record["seconds"] = round(time.perf_counter() - started, 3)
     return record
 
 
-def records(root: Path, tiers=(), progress=None) -> list:
+def steps_of(text: str):
+    """The program's step count, its stop time over its step (both in seconds, as the program writes them), or None
+    where the program has no `step` line or no `stop at` line (a `stop when` stops at an event, which has no time). An integer
+    where the quotient is one to within rounding, else the quotient."""
+    step = STEP.search(text)
+    stop = STOP.search(text)
+    if step is None or stop is None:
+        return None
+    count = float(stop.group(1)) * UNITS[stop.group(2)] / (float(step.group(1)) * UNITS[step.group(2)])
+    nearest = round(count)
+    return nearest if abs(count - nearest) <= 1e-9 * max(1.0, abs(count)) else count
+
+
+def _record_stages(text, name, folder, record, pipeline, engine_run) -> None:
+    """The three stages of a record, each stopping at its first error: check, lower, run."""
+    checked = pipeline.check(text, file=name, folder=folder)
+    if checked.errors:
+        _failed(record, checked.errors[0])
+        return
+    record["checked"] = True
+    if checked.form is None:
+        record.update(code=WAITING, message=checked.lowering)
+        return
+    record["lowered"] = True
+    result = engine_run.run(checked.form)
+    if result.errors:
+        _failed(record, result.errors[0])
+    elif result.stopped:
+        record["ran"] = True
+    else:
+        record.update(code=UNSTOPPED, message=f"the run did not reach its stop: {result.stop}")
+
+
+def records(root: Path, tiers=(), progress=None, limit: float = LIMIT) -> list:
     """The records of every program of the corpus under `root` (or of the tiers given), in tier order."""
     modules = load(root)
     out = []
     for folder in corpus_folders(root / "tests" / "language" / "corpus", tiers):
         for path in sorted(folder.glob("*.scene")):
-            record = program_record(path, folder.name, modules)
+            record = program_record(path, folder.name, modules, limit)
             out.append(record)
             if progress is not None:
                 status = "ran" if record["ran"] else (record["code"] or "checked")
@@ -173,15 +220,16 @@ def _codes(rows: list) -> str:
 
 
 def page_text(data: dict, base: dict | None = None) -> str:
-    """The page: one table row a tier, in tier order, then the total. `base` is the base commit's records file as read."""
+    """The page: one row a tier in tier order, then the total, then the programs that timed out with their step counts.
+    `base` is the base commit's records file as read (its programs give the moved column)."""
     rows = data["programs"]
     base_by_file = {r["file"]: r for r in base["programs"]} if base else None
     commit = (data.get("commit") or "unknown")[:12]
-    head = ["| Tier | Programs | Checked | Lowered | Ran | Failed | Failed by code |"]
-    rule = ["|---|---:|---:|---:|---:|---:|---|"]
+    columns = ["Tier", "Programs", "Checked", "Lowered", "Ran", "Timed out", "Failed", "Failed by code"]
+    rule = ["---", "---:", "---:", "---:", "---:", "---:", "---:", "---"]
     if base_by_file is not None:
-        head = ["| Tier | Programs | Checked | Lowered | Ran | Failed | Failed by code | Moved vs base |"]
-        rule = ["|---|---:|---:|---:|---:|---:|---|---:|"]
+        columns.append("Moved vs base")
+        rule.append("---:")
     lines = [
         "# The corpus run (Q7)",
         "",
@@ -189,35 +237,44 @@ def page_text(data: dict, base: dict | None = None) -> str:
         "`tests/language/corpus/`, run through `simulation/language_next` (check, lower, run to the stop).",
         "",
         "Each program counts once. Checked: no error in its parse, expansion or checks. Lowered: its form is made. Ran: "
-        "the run reached its stop. A program the compiler does not lower yet counts under `waiting`, the compiler's own "
-        "word for a construct it does not lower yet; a failure names the code of its first error.",
+        "the run reached its stop. Timed out: the program did not reach its stop within the time limit, and the run was "
+        "stopped there. A program the compiler does not lower yet counts under `waiting`, the compiler's own word for a "
+        "construct it does not lower yet; a failure names the code of its first error.",
         "",
-        *head, *rule,
+        "| " + " | ".join(columns) + " |",
+        "| " + " | ".join(rule) + " |",
     ]
+
+    def cells(name: str, group: list) -> list:
+        out = [name, str(len(group)), str(sum(r["checked"] for r in group)),
+               str(sum(r["lowered"] for r in group)), str(sum(r["ran"] for r in group)),
+               str(sum(r["code"] == TIMED_OUT for r in group)), str(sum(not r["ran"] for r in group)),
+               _codes(group)]
+        if base_by_file is not None:
+            out.append(str(sum(1 for r in group if r["file"] not in base_by_file
+                               or _outcome(base_by_file[r["file"]]) != _outcome(r))))
+        return out
+
     tiers: dict = {}
     for row in rows:
         tiers.setdefault(row["tier"], []).append(row)
-    moved_total = 0
     for tier, group in tiers.items():
-        cells = [tier, str(len(group)), str(sum(r["checked"] for r in group)),
-                 str(sum(r["lowered"] for r in group)), str(sum(r["ran"] for r in group)),
-                 str(sum(not r["ran"] for r in group)), _codes(group)]
-        if base_by_file is not None:
-            moved = sum(1 for r in group if r["file"] not in base_by_file
-                        or _outcome(base_by_file[r["file"]]) != _outcome(r))
-            moved_total += moved
-            cells.append(str(moved))
-        lines.append("| " + " | ".join(cells) + " |")
-    totals = ["**Total**", f"**{len(rows)}**", f"**{sum(r['checked'] for r in rows)}**",
-              f"**{sum(r['lowered'] for r in rows)}**", f"**{sum(r['ran'] for r in rows)}**",
-              f"**{sum(not r['ran'] for r in rows)}**", _codes(rows)]
-    if base_by_file is not None:
-        totals.append(f"**{moved_total}**")
-    lines.append("| " + " | ".join(totals) + " |")
+        lines.append("| " + " | ".join(cells(tier, group)) + " |")
+    total = cells("Total", rows)
+    lines.append("| " + " | ".join(f"**{c}**" if i < 7 else c for i, c in enumerate(total)) + " |")
     if base_by_file is not None:
         base_commit = (base.get("commit") or "unknown")[:12]
         lines += ["", f"Moved vs base: a program counts when its checked, lowered, ran or code differs from its record "
                       f"at commit `{base_commit}`, or it has no record there."]
+    timed = [r for r in rows if r["code"] == TIMED_OUT]
+    lines += ["", "## Timed out", ""]
+    if not timed:
+        lines.append("None: every program reached its stop, or failed with an error, within the time limit.")
+    else:
+        lines += ["| Program | Seconds | Steps (stop over step) |", "|---|---:|---:|"]
+        for r in timed:
+            steps = "not stated" if r.get("steps") is None else f"{r['steps']:g}"
+            lines.append(f"| {r['file']} | {r['seconds']:g} | {steps} |")
     return "\n".join(lines) + "\n"
 
 
@@ -237,6 +294,7 @@ def main(argv=None) -> int:
     rec.add_argument("--root", default=str(ROOT), help="the tree to read: its tests/ and simulation/")
     rec.add_argument("--commit", default=None, help="the commit the records are of (default: HEAD of this tree)")
     rec.add_argument("--out", default=None, help="the file to write (default: stdout)")
+    rec.add_argument("--limit", type=float, default=LIMIT, help="seconds a program may take (default: %(default)s)")
     base = sub.add_parser("base", help="print the path of the records of a commit, made once")
     base.add_argument("ref", nargs="?", default="origin/language/next")
     pg = sub.add_parser("page", help="write docs/lab/language_corpus.md from a records file")
@@ -248,7 +306,7 @@ def main(argv=None) -> int:
     if args.command == "records":
         root = Path(args.root).resolve()
         commit = args.commit or (head_commit() if root == ROOT else None)
-        programs = records(root, args.tier, progress=sys.stderr)
+        programs = records(root, args.tier, progress=sys.stderr, limit=args.limit)
         _write_json({"commit": commit, "programs": programs}, args.out)
         return 0
     if args.command == "base":

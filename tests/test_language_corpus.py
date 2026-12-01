@@ -74,7 +74,27 @@ def test_the_page_counts_each_stage_and_names_the_failures_by_code():
         {"file": "tier1/C.scene", "tier": "tier1", "checked": False, "lowered": False, "ran": False, "code": "E401"},
     ]
     text = LC.page_text({"commit": "abcdef1234567890", "programs": rows})
-    assert "| tier0 | 2 | 2 | 1 | 1 | 1 | waiting 1 |" in text
-    assert "| tier1 | 1 | 0 | 0 | 0 | 1 | E401 1 |" in text
-    assert "| **Total** | **3** | **2** | **1** | **1** | **2** | E401 1, waiting 1 |" in text
+    assert "| tier0 | 2 | 2 | 1 | 1 | 0 | 1 | waiting 1 |" in text
+    assert "| tier1 | 1 | 0 | 0 | 0 | 0 | 1 | E401 1 |" in text
+    assert "| **Total** | **3** | **2** | **1** | **1** | **0** | **2** | E401 1, waiting 1 |" in text
     assert "abcdef123456" in text and "abcdef1234567890" not in text
+
+
+def test_a_timed_out_program_has_its_own_row_with_its_step_count():
+    rows = [
+        {"file": "tier0/SLOW.scene", "tier": "tier0", "checked": True, "lowered": True, "ran": False,
+         "code": "timed out", "seconds": 180.0, "steps": 1200},
+        {"file": "tier0/NOSTEP.scene", "tier": "tier0", "checked": True, "lowered": True, "ran": False,
+         "code": "timed out", "seconds": 180.0, "steps": None},
+    ]
+    text = LC.page_text({"commit": "abc", "programs": rows})
+    assert "| tier0 | 2 | 2 | 2 | 0 | 2 | 2 | timed out 2 |" in text
+    assert "| tier0/SLOW.scene | 180 | 1200 |" in text
+    assert "| tier0/NOSTEP.scene | 180 | not stated |" in text
+
+
+def test_the_step_count_is_the_stop_over_the_step():
+    assert LC.steps_of("step 0.001 s\nstop at 1.2 s\n") == 1200
+    assert LC.steps_of("step 1e-11 s\nstop at 1 s\n") == 100000000000
+    assert LC.steps_of("step 0.0003 s\nstop at 1 s\n") == pytest.approx(1 / 0.0003)
+    assert LC.steps_of("step 0.001 s\nstop when w1\n") is None
