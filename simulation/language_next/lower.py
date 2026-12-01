@@ -190,6 +190,38 @@ def _with_values(flat, file, values):
     return "\n".join(lines)
 
 
+class _Elided:
+    """A name that the lines a fragment's `...` stands for declare: a name token, as resolve's `declared` takes them
+    (ParsedProgram.declared), with no span of its own (B16, B26)."""
+
+    def __init__(self, text):
+        self.text = text
+        self.span = None
+
+
+def diagnose(text, *, file="program.scene", table=None, folder=None, root=None, elided=()) -> tuple:
+    """The errors of a program without lowering it (E3), sorted by span: the parse's, the expansion's (parts, params,
+    sweeps), and the checks of _Lowering.checks. The checks run on the partial tree after a parse error (E3.3), and on
+    the program with its parts in place when the expansion holds none. A value the checker leaves undecided is passed
+    over. `elided` are the names a fragment's `...` stands for (B16)."""
+    table = table if table is not None else tables.load_constructs()
+    parsed = parser.parse_program(text, path=file)
+    expansion = expand.expand(text, file=file, folder=Path(folder) if folder is not None else Path("."), root=root)
+    found = list(parsed.errors) + list(expansion.errors)
+    if parsed.tree is None:
+        return tuple(sorted(dict.fromkeys(found), key=errors.sort_key))
+    if parsed.errors or expansion.errors:
+        flat, origin, parts, program = text, None, (), parsed
+    else:
+        flat, origin, parts = _flatten(text, file=file, folder=folder, root=root)
+        program = parser.parse_program(flat, path=file)
+        if program.tree is None:
+            return tuple(sorted(dict.fromkeys(found + list(program.errors)), key=errors.sort_key))
+    lowering = _Lowering(program, text, file, table, flat, origin, parts, elided=elided)
+    found += lowering.checks(strict=False)
+    return tuple(sorted(dict.fromkeys(found), key=errors.sort_key))
+
+
 def _ordered(pending) -> list:
     """The calls in the order of I3: by phase, then by K5 group, then by the program's order; within a phase a call moves
     after the calls that make the names it refers to, and no further (a stable topological order)."""
@@ -252,9 +284,9 @@ def _sha256(text: str) -> str:
 class _Lowering:
     """The lowering of one parsed program: its checks, its values, and its calls in order."""
 
-    def __init__(self, parsed, text: str, file: str, table, flat=None, origin=None, parts=()):
+    def __init__(self, parsed, text: str, file: str, table, flat=None, origin=None, parts=(), elided=()):
         self.tree = parsed.tree
-        self.declared = parsed.declared
+        self.declared = tuple(parsed.declared) + tuple(_Elided(name) for name in elided)  # a fragment's elided names
         self.text = text  # the program as written: its hash is the form's source (I1)
         self.file = file
         self.flat = text if flat is None else flat  # the program with its parts in place (W1)
@@ -268,22 +300,35 @@ class _Lowering:
         self.env: dict = {}
         self.axes = 1
         self.records: tuple = ()
+        self.resolution = None
+        self.stanced = None
 
     # ---- the form -----------------------------------------------------------------------------------------------
 
-    def form(self) -> F.Form:
-        resolution = names.resolve(self.tree, file=self.file, source=self.flat, constructs=self.table,
-                                   declared=self.declared)
-        stanced = stance.check(self.tree, file=self.file, source=self.flat, table=self.table)
-        self.axes = stanced.axes
-        found = list(resolution.errors) + list(stanced.errors) + self._values(resolution)
-        checked = check.check(self.tree, file=self.file, sources=self.sources, env=self.env, names=resolution,
+    def checks(self, *, strict: bool = True) -> list:
+        """The errors of every check (E1), sorted by span and given once each: the names, the tiers and axes, the
+        values, the slots and calls, the statements and the counts. Sets the program's axes, its resolution and its
+        stance. With strict True a value the checker leaves undecided raises NotLowered, as the lowering needs; with
+        False it is passed over, as the check command needs."""
+        self.resolution = names.resolve(self.tree, file=self.file, source=self.flat, constructs=self.table,
+                                        declared=self.declared)
+        self.stanced = stance.check(self.tree, file=self.file, source=self.flat, table=self.table)
+        self.axes = self.stanced.axes
+        found = list(self.resolution.errors) + list(self.stanced.errors)
+        found += self._values(self.resolution, strict)
+        checked = check.check(self.tree, file=self.file, sources=self.sources, env=self.env, names=self.resolution,
                               table=self.table)
         found += list(checked.errors)
-        found += list(statements.check(self.tree, file=self.file, source=self.flat, resolution=resolution).errors)
+        found += list(statements.check(self.tree, file=self.file, source=self.flat,
+                                       resolution=self.resolution).errors)
         found += defaults.counts(self.tree, file=self.file, source=self.flat, table=self.table)
+        return sorted(dict.fromkeys(found), key=errors.sort_key)
+
+    def form(self) -> F.Form:
+        found = self.checks()
         if found:
-            raise LowerError(sorted(dict.fromkeys(found), key=errors.sort_key))
+            raise LowerError(found)
+        stanced = self.stanced
         self.records = defaults.defaults_of(self.tree, file=self.file, source=self.flat, table=self.table)
         pending: list = []
         for index, statement in enumerate(self.statements):
@@ -303,7 +348,7 @@ class _Lowering:
             defaults=tuple(self._default(record) for record in self.records),
         )
 
-    def _values(self, resolution) -> list:
+    def _values(self, resolution, strict: bool = True) -> list:
         """The lets and params, each evaluated once its names have values (the lets in their order of use, E310 aside)."""
         pending = {}
         for statement in self.statements:
@@ -323,7 +368,7 @@ class _Lowering:
                 errs.extend(outcome.errors)
                 del pending[name]
                 progress = True
-        if pending:
+        if pending and strict:
             raise NotLowered(f"{', '.join(pending)}: the value is undecided before the run, so the lowering cannot give it")
         return errs
 
