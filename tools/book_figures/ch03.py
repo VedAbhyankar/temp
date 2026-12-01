@@ -605,3 +605,263 @@ def scaled_velocity_figure():
     body.append(text(70, 290, f"t v lies in [{number(d[0].lower, 4)}, {number(d[0].upper, 4)}] m east and "
                      f"[{number(d[1].lower, 4)}, {number(d[1].upper, 4)}] m north", "start", "ink-2", 10))  # fmt: skip
     return svg(560, 300, "A velocity read to its last digit, scaled by a time read the same way", "".join(body))
+
+
+# --- 3.3: the length, Pythagoras by rearrangement, the length's range, Galileo's rule -------------------
+
+
+def _polygon(frame, points, ink, opacity):
+    d = " ".join(f"{frame.x(x):.1f},{frame.y(y):.1f}" for x, y in points)
+    return (f'<polygon points="{d}" style="fill:var(--{ink});fill-opacity:{opacity};'
+            'stroke:var(--ink);stroke-width:1.2"/>')  # fmt: skip
+
+
+def pythagoras_rearranged():
+    """The square of side a + b cut two ways, a = 3 and b = 4: four right triangles with legs a and b leave the
+    square on the hypotenuse c (left) or the squares on a and on b (right), so c^2 = a^2 + b^2."""
+    a, b = 3.0, 4.0
+    s = a + b
+    left = Frame(30, 40, 210, 210, (0, s), (0, s))
+    right = Frame(300, 40, 210, 210, (0, s), (0, s))
+    triangles_left = [((0, 0), (a, 0), (0, b)), ((a, 0), (s, 0), (s, a)), ((s, a), (s, s), (b, s)),
+                      ((b, s), (0, s), (0, b))]  # fmt: skip
+    triangles_right = [((a, 0), (s, 0), (s, a)), ((a, 0), (s, a), (a, a)), ((0, a), (a, a), (0, s)),
+                       ((a, a), (a, s), (0, s))]  # fmt: skip
+    body = [title(30, 16, "four triangles and the square on c"),
+            title(300, 16, "four triangles and the squares on a and b")]  # fmt: skip
+    body.append(_polygon(left, ((a, 0), (s, a), (b, s), (0, b)), "truth", 0.22))
+    body += [_polygon(left, t, "range", 0.35) for t in triangles_left]
+    body.append(_polygon(right, ((0, 0), (a, 0), (a, a), (0, a)), "refuse", 0.25))
+    body.append(_polygon(right, ((a, a), (s, a), (s, s), (a, s)), "refuse", 0.25))
+    body += [_polygon(right, t, "range", 0.35) for t in triangles_right]
+    body.append(text(left.x(s / 2), left.y(s / 2) + 4, "c²", "middle", "truth", 14, weight="600"))
+    body.append(text(left.x(a / 2), left.y(0) + 16, "a", "middle", "ink", 12, italic=True))
+    body.append(text(left.x(a + b / 2), left.y(0) + 16, "b", "middle", "ink", 12, italic=True))
+    body.append(text(left.x(0) - 6, left.y(b / 2) + 4, "b", "end", "ink", 12, italic=True))
+    body.append(text(left.x(0) - 6, left.y(b + a / 2) + 4, "a", "end", "ink", 12, italic=True))
+    body.append(text(left.x(a / 2) + 10, left.y(b / 2) + 4, "c", "start", "truth", 12, italic=True))
+    body.append(text(right.x(a / 2), right.y(a / 2) + 5, "a²", "middle", "refuse", 14, weight="600"))
+    body.append(text(right.x(a + b / 2), right.y(a + b / 2) + 5, "b²", "middle", "refuse", 14, weight="600"))
+    body.append(text(right.x(a / 2), right.y(0) + 16, "a", "middle", "ink", 12, italic=True))
+    body.append(text(right.x(a + b / 2), right.y(0) + 16, "b", "middle", "ink", 12, italic=True))
+    body.append(text(30, 284, "(a + b)² = c² + 4 × ½ a b", "start", "ink-2", 11))
+    body.append(text(300, 284, "(a + b)² = a² + b² + 4 × ½ a b", "start", "ink-2", 11))
+    return svg(540, 300, "The square of side a + b cut two ways, proving c² = a² + b²", "".join(body))
+
+
+def box_diagonal():
+    """The step (3, 4, 12) m in three axes: 3 m east and 4 m north make 5 m along the ground, and 5 m along with
+    12 m up make 13 m, Pythagoras applied twice. Drawn in an oblique view, north receding at 35° at half scale."""
+    k, slant = 0.5, math.radians(35)
+
+    def screen(east, north, up):
+        return east + k * north * math.cos(slant), up + k * north * math.sin(slant)
+
+    frame = Frame(60, 20, 130, 300, (-0.5, 5.0), (-0.5, 13.5))
+    body = []
+
+    def edge(p, q, ink="ink-3", width=1.0, dash=None):
+        (x0, y0), (x1, y1) = screen(*p), screen(*q)
+        return segment(frame.x(x0), frame.y(y0), frame.x(x1), frame.y(y1), ink, width, dash)
+
+    corners = [(e, n, u) for e in (0, 3) for n in (0, 4) for u in (0, 12)]
+    for p in corners:
+        for q in corners:
+            if p < q and sum(1 for i in range(3) if p[i] != q[i]) == 1:
+                body.append(edge(p, q, "ink-3", 0.9, "3 3"))
+    body.append(edge((0, 0, 0), (3, 0, 0), "range", 2.0))
+    body.append(edge((3, 0, 0), (3, 4, 0), "range", 2.0))
+    body.append(edge((0, 0, 0), (3, 4, 0), "refuse", 2.0))
+    body.append(edge((3, 4, 0), (3, 4, 12), "range", 2.0))
+    body.append(edge((0, 0, 0), (3, 4, 12), "truth", 2.6))
+    labels = (("3 m east", (1.5, 0, 0), 0, 16, "range"), ("4 m north", (3, 2, 0), 10, 12, "range"),
+              ("5 m", (1.5, 2, 0), 0, -6, "refuse"), ("12 m up", (3, 4, 6), 8, 0, "range"),
+              ("13 m", (1.5, 2, 6), -8, 0, "truth"))  # fmt: skip
+    for words, p, dx, dy, ink in labels:
+        x, y = screen(*p)
+        anchor = "end" if dx < 0 else ("middle" if dx == 0 else "start")
+        body.append(text(frame.x(x) + dx, frame.y(y) + dy, words, anchor, ink, 11,
+                         weight="600" if ink == "truth" else None))  # fmt: skip
+    return svg(300, 360, "A step of 3 m east, 4 m north and 12 m up, whose length is 13 m", "".join(body))
+
+
+def walk_length():
+    """The walk's two legs, 3.00 m and 4.00 m, each read to the centimetre (A0.10), and its length by Pythagoras
+    with its range (A1.3); and two marks read as coincident to the centimetre, whose distance's range is cut at
+    zero."""
+    from mathematics.quantity import quoted
+
+    walk = Vector2(quoted("3.00", METRE), quoted("4.00", METRE))
+    marks = Vector2(quoted("0.00", METRE), quoted("0.00", METRE))
+    return walk, walk.magnitude(), marks, marks.magnitude()
+
+
+def _circle_in(frame, r, x_low, x_high, y_low, y_high):
+    points = []
+    for i in range(161):
+        x = x_low + (x_high - x_low) * i / 160
+        if r * r - x * x > 0.0:
+            y = math.sqrt(r * r - x * x)
+            if y_low <= y <= y_high:
+                points.append((x, y))
+    return points
+
+
+def length_range():
+    """The walk's sum (3.00, 4.00) m read to the centimetre: its tip lies in a box 1 cm on a side, and its length
+    between the circles through the box's nearest and farthest corners."""
+    walk, length, _, _ = walk_length()
+    left = Frame(50, 40, 190, 230, (-0.3, 4.0), (-0.3, 5.0))
+    xt, yt = ticks(0, 3, 1), ticks(0, 4, 1)
+    body = [title(50, 16, "the sum, 5 m"), left.axes(xt, yt, "east, m", "north, m")]
+    body.append(arrow(left.x(0), left.y(0), left.x(3) - left.x(0), left.y(4) - left.y(0), "truth", 2.4, 8))
+    body.append(line(left, _circle_in(left, 5.0, 2.4, 3.9, 3.0, 4.6), "ink-3", 1.0, "3 3"))
+    body.append(f'<rect x="{left.x(2.85):.1f}" y="{left.y(4.15):.1f}" width="{left.x(3.15) - left.x(2.85):.1f}" '
+                f'height="{left.y(3.85) - left.y(4.15):.1f}" style="fill:none;stroke:var(--ink-2);stroke-width:1"/>')  # fmt: skip
+    body.append(text(left.x(3.15) + 4, left.y(4.15) - 4, "enlarged at right", "start", "ink-2", 9))
+    right = Frame(350, 40, 210, 210, (2.993, 3.007), (3.993, 4.007))
+    xr = [(2.995, "2.995"), (3.0, "3.000"), (3.005, "3.005")]
+    yr = [(3.995, "3.995"), (4.0, "4.000"), (4.005, "4.005")]
+    body += [title(350, 16, "its tip, the box 1 cm on a side"), right.axes(xr, yr, "east, m", "north, m")]
+    w = walk
+    body.append(shade(right, w[0].lower, w[0].upper, w[1].lower, w[1].upper, "range", 0.22))
+    for r, ink, dash in ((length.lower, "range", None), (5.0, "ink-3", "3 3"), (length.upper, "range", None)):
+        body.append(line(right, _circle_in(right, r, 2.993, 3.007, 3.993, 4.007), ink, 1.4, dash))
+    body.append(dots(right, [(w[0].lower, w[1].lower), (w[0].upper, w[1].upper)], "truth", 3.5))
+    body.append(text(right.x(w[0].lower) + 6, right.y(w[1].lower) + 14, f"{number(length.lower, 6)} m", "start",
+                     "truth", 10))  # fmt: skip
+    body.append(text(right.x(w[0].upper) - 6, right.y(w[1].upper) - 8, f"{number(length.upper, 6)} m", "end",
+                     "truth", 10))  # fmt: skip
+    return svg(590, 310, "The walk's length as a range, from legs read to the centimetre", "".join(body))
+
+
+def resultant(first, second, angle_degrees):
+    """The length of the sum of two vectors of lengths `first` and `second` at `angle_degrees` to each other:
+    the first along x, the second turned by the angle (A1.8 for the sine and cosine)."""
+    a = polar(decimal(first, METRE), degrees(decimal("0", DIMENSIONLESS)))
+    b = polar(decimal(second, METRE), degrees(decimal(angle_degrees, DIMENSIONLESS)))
+    return (a + b).magnitude()
+
+
+def galileo_rule():
+    """Galileo's 3 and 4 composed at a right angle (5) and at 60° (√37); right, the length of the sum against
+    the angle between the two, between the bounds 1 and 7 of the triangle inequality."""
+    left = Frame(30, 40, 230, 160, (-0.3, 6.0), (-0.3, 4.2))
+    body = [title(30, 16, "3 and 4 at 90° and at 60°")]
+    body.append(arrow(left.x(0), left.y(0), left.x(3) - left.x(0), 0, "ink", 2.0, 8))
+    for angle, ink, dash in ((90, "range", None), (60, "refuse", "5 3")):
+        bx, by = 4 * math.cos(math.radians(angle)), 4 * math.sin(math.radians(angle))
+        body.append(segment(left.x(3), left.y(0), left.x(3 + bx), left.y(by), ink, 1.8, dash))
+        body.append(arrow(left.x(0), left.y(0), left.x(3 + bx) - left.x(0), left.y(by) - left.y(0), ink, 2.4, 8))
+    body.append(text(left.x(1.5), left.y(0) + 16, "3", "middle", "ink", 11))
+    body.append(text(left.x(3) - 6, left.y(3.3), "4", "end", "range", 11))
+    body.append(text(left.x(1.3), left.y(2.3), "5", "end", "range", 11, weight="600"))
+    body.append(text(left.x(4.0) + 8, left.y(1.7), "4", "start", "refuse", 11))
+    body.append(text(left.x(3.9), left.y(3.15), "√37", "end", "refuse", 11, weight="600"))
+    right = Frame(350, 40, 220, 160, (0, 180), (0, 7.5))
+    body += [title(350, 16, "the sum's length against the angle"),
+             right.axes(ticks(0, 180, 60), ticks(0, 7, 1), "angle between them, °", "length")]  # fmt: skip
+    curve = [(d, math.sqrt(25 + 24 * math.cos(math.radians(d)))) for d in range(0, 181, 3)]
+    body.append(line(right, curve, "truth", 1.8))
+    body.append(line(right, [(0, 7), (180, 7)], "ink-3", 1.0, "3 3"))
+    body.append(line(right, [(0, 1), (180, 1)], "ink-3", 1.0, "3 3"))
+    pts = [(90, resultant("3", "4", "90").value), (60, resultant("3", "4", "60").value)]
+    body.append(dots(right, pts, "range", 3.5))
+    body.append(text(right.x(94), right.y(pts[0][1]) - 6, "90°: 5", "start", "range", 10))
+    body.append(text(right.x(64), right.y(pts[1][1]) - 6, f"60°: {number(pts[1][1], 4)}", "start", "refuse", 10))
+    body.append(text(right.x(178), right.y(7) - 4, "3 + 4", "end", "ink-2", 9))
+    body.append(text(right.x(120), right.y(1) - 4, "4 − 3", "middle", "ink-2", 9))
+    return svg(600, 240, "Two speeds of 3 and 4 composed at a right angle and at 60 degrees", "".join(body))
+
+
+# --- 3.4: chords of a path and their quotients; the state at four moments ---------------------------------
+
+CHORD_STEPS = ("0.8", "0.4", "0.2", "0.1", "0.01")  # s
+
+
+def chords(t_text="0.5"):
+    """The 45° throw at 20 m/s: for each h of CHORD_STEPS, the chord r(t + h) − r(t) and its quotient by h, and
+    the calculator's velocity at t, each a vector of quantities (A1.8 for the launch's sine and cosine)."""
+    origin, v0 = metres(0, 0), launch("20", "45")
+    t = decimal(t_text, SECOND)
+    here = closed_form.position_at(origin, v0, PULL, t)
+    rows = []
+    for h_text in CHORD_STEPS:
+        h = decimal(h_text, SECOND)
+        step = closed_form.position_at(origin, v0, PULL, t + h) - here
+        rows.append((h_text, step, step * (1.0 / h)))
+    return here, rows, closed_form.velocity_at(v0, PULL, t)
+
+
+def vector_chords():
+    """Left: the path of the 45° throw with chords from its place at 0.5 s to its places 0.8, 0.4 and 0.2 s
+    later, each turning toward the tangent. Right: each chord divided by its h, drawn from one point, their tips
+    closing on the velocity (14.142, 9.242) m/s along a line, since the quotient is v + ½ a h."""
+    here, rows, velocity = chords()
+    origin, v0 = metres(0, 0), launch("20", "45")
+    flight, _ = landing("20", "45")
+    left = Frame(50, 40, 250, 170, (0, 44), (0, 12))
+    body = [title(50, 16, "chords from the place at 0.5 s"), left.axes(ticks(0, 40, 10), ticks(0, 10, 5), "x, m", "y, m")]
+    path = [_place(origin, v0, flight.value * k / 60) for k in range(61)]
+    body.append(line(left, path, "ink-3", 1.4))
+    x0, y0 = here[0].value, here[1].value
+    inks = ("refuse", "range", "truth")
+    for (h_text, step, _), ink in zip(rows[:3], inks):
+        x1, y1 = x0 + step[0].value, y0 + step[1].value
+        body.append(segment(left.x(x0), left.y(y0), left.x(x1), left.y(y1), ink, 1.8))
+        body.append(dots(left, [(x1, y1)], ink, 3.0))
+        body.append(text(left.x(x1) - 6, left.y(y1) - 4, f"h = {h_text} s", "end", ink, 9))
+    body.append(dots(left, [(x0, y0)], "ink", 3.5))
+    right = Frame(380, 40, 190, 170, (0, 16), (0, 11))
+    body += [title(380, 16, "chord ÷ h, in m/s"), right.axes(ticks(0, 15, 5), ticks(0, 10, 5), "x part", "y part")]
+    for (h_text, _, q), ink in zip(rows[:3], inks):
+        body.append(arrow(right.x(0), right.y(0), right.x(q[0].value) - right.x(0), right.y(q[1].value) - right.y(0),
+                          ink, 1.6, 7))  # fmt: skip
+        body.append(text(right.x(q[0].value) + 5, right.y(q[1].value) + 4, f"{number(q[1].value, 4)}", "start", ink, 9))
+    vx, vy = velocity[0].value, velocity[1].value
+    body.append(arrow(right.x(0), right.y(0), right.x(vx) - right.x(0), right.y(vy) - right.y(0), "ink", 2.2, 8))
+    body.append(text(right.x(vx) + 5, right.y(vy) + 12, f"v: {number(vy, 4)}", "start", "ink", 9, weight="600"))
+    return svg(600, 250, "Chords of a path from one place, and their quotients closing on the velocity", "".join(body))
+
+
+STATE_TIMES = ("0", "0.5", "1.5", "2.5")  # s
+
+
+def states():
+    """The 45° throw's state, (x, y, v_x, v_y), at the moments of STATE_TIMES, each a quantity."""
+    origin, v0 = metres(0, 0), launch("20", "45")
+    out = []
+    for t_text in STATE_TIMES:
+        t = decimal(t_text, SECOND)
+        out.append((t_text, closed_form.position_at(origin, v0, PULL, t), closed_form.velocity_at(v0, PULL, t)))
+    return out
+
+
+def state_four_moments():
+    """The throw's state at four moments: on the path, each place with its velocity drawn as an arrow (1 m/s to
+    0.25 m of drawing) and its time; beside it, x and y against t with the same four moments marked."""
+    origin, v0 = metres(0, 0), launch("20", "45")
+    flight, _ = landing("20", "45")
+    left = Frame(50, 40, 280, 190, (-1, 46), (-1, 14))
+    body = [title(50, 16, "the path, each place with its velocity"),
+            left.axes(ticks(0, 40, 10), ticks(0, 10, 5), "x, m", "y, m")]  # fmt: skip
+    times = [flight.value * k / 60 for k in range(61)]
+    body.append(line(left, [_place(origin, v0, t) for t in times], "ink-3", 1.4))
+    scale = 0.25  # metres of drawing per m/s, a drawing scale
+    for t_text, p, v in states():
+        x, y = p[0].value, p[1].value
+        dx, dy = scale * v[0].value, scale * v[1].value
+        body.append(arrow(left.x(x), left.y(y), left.x(x + dx) - left.x(x), left.y(y + dy) - left.y(y), "range", 1.8, 7))
+        body.append(dots(left, [(x, y)], "truth", 3.2))
+        body.append(text(left.x(x) + (6 if t_text == "0" else -6), left.y(y) + (-6 if t_text == "0" else 4), f"{t_text} s",
+                         "start" if t_text == "0" else "end", "truth", 9))  # fmt: skip
+    top = Frame(400, 40, 170, 70, (0, 3.0), (0, 44))
+    low = Frame(400, 172, 170, 70, (0, 3.0), (0, 12))
+    body += [title(400, 16, "x against t"), top.axes(ticks(0, 3, 1), ticks(0, 40, 20), "", "x, m"),
+             title(400, 150, "y against t"), low.axes(ticks(0, 3, 1), ticks(0, 10, 5), "t, s", "y, m")]  # fmt: skip
+    body.append(line(top, [(t, _place(origin, v0, t)[0]) for t in times], "ink-3", 1.4))
+    body.append(line(low, [(t, _place(origin, v0, t)[1]) for t in times], "ink-3", 1.4))
+    for t_text, p, _ in states():
+        body.append(dots(top, [(float(t_text), p[0].value)], "truth", 3.0))
+        body.append(dots(low, [(float(t_text), p[1].value)], "truth", 3.0))
+    return svg(600, 280, "One throw's state at four moments, on the path and on two graphs", "".join(body))

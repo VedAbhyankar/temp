@@ -121,13 +121,113 @@ What Galileo composed was a pair of uniform motions, at right angles, by their s
 `Vector` in `mathematics/vector.py` holds one `Quantity` per axis and states its number of axes; a scene of two axes or three is a choice per scene, and vectors of different numbers of axes never combine (A1.1, A1.2, A1.4). The sum, the difference and a scalar times a vector are Tier 0's arithmetic on each component, rounding counted: `ch03.scaled_velocity` gives the box of {{ref:fig:scaled}} with the ends {{eval:number(ch03.scaled_velocity()[2][0].lower, 6)}} and {{eval:number(ch03.scaled_velocity()[2][0].upper, 6)}} m east and {{eval:number(ch03.scaled_velocity()[2][1].lower, 6)}} and {{eval:number(ch03.scaled_velocity()[2][1].upper, 6)}} m north, the corner rule's ends rounded outward. [A ball thrown straight up, at its apex](preset:VERTICAL_THROW_APEX) draws a velocity as an arrow beside its components, (0, 20) m/s at the throw and (0, −0.00379497 ± 1.3 × 10⁻⁷) m/s at 2.037 s, 0.4 ms past the top under $g_R$.
 :::
 
-## The length of a vector {#sec:length}
+## The length of a vector, and the Fourth Day's rule {#sec:length}
 
-A vector's length is Pythagoras's. For a displacement d = (d₁, d₂, …, d_N),
+Salviati does not stop at the 3, the 4 and the 5 of {{ref:fig:fig114}}. He turns the example into a rule: "As a fixed and certain rule for obtaining the momentum which results from two uniform momenta, one vertical, the other horizontal, we have therefore the following: take the square of each, add these together, and extract the square root of the sum, which will be the momentum resulting from the two."[@galileo1914twonew, 267] The Latin of Theorem II, which the translators print in a note, says the same in the vocabulary of Greek geometry: the *impetus* compounded from the two motions "erit potentia aequalis ambobus momentis priorum motuum", will be equal *in power* to both the momenta of the earlier motions, the power of a line being the square on it.[@galileo1914twonew, 257] The proof of the theorem takes one line from geometry, "the square of ac is equal to the sum of the squares of ab and bc", and that line is a theorem two thousand years older than the *Two New Sciences*.
 
-|d| = √(d₁² + d₂² + … + d_N²),  {#eq:euclid}
+*Pythagoras's theorem*{{index:Pythagoras's theorem}} states that in a triangle with a right angle the square on the side opposite the right angle equals the sum of the squares on the other two sides: with legs a and b and the third side c,
 
-5 m for the walk of equation {{num:eq:sum}}. The length is a choice about space as well, the *Euclidean metric* of flat space, and {{ref:sec:metric}} varies it and shows what singles it out. One detail of the length's range follows from {{ref:ch:1}}. A component whose range reaches across zero has a square whose range does too, and the sum of the squares could then reach below zero, where no length lies. The range is cut at zero, so a length's range runs from exactly 0 to a proven upper bound.
+c² = a² + b².  {#eq:pythagoras}
+
+Euclid proves it as Proposition 47 of his first book by a construction of congruent triangles and parallelograms. A shorter proof cuts one square in two ways ({{ref:fig:pythagoras}}). Take a square whose side is a + b, and set in its corners four copies of the triangle, each with its legs along two sides of the square, turned a quarter turn from the last. Along each side of the large square the four triangles meet so that a leg a and a leg b fill the side. What the triangles leave uncovered is a four-sided figure with four sides of length c. Its angles are right angles: at each corner of it, on a side of the large square, the straight angle of 180° is made up of the triangle's two acute angles and the figure's own angle, and the two acute angles of a right triangle sum to 90°, since the three angles of any triangle sum to 180° (Euclid I.32). So the uncovered figure is a square on c, and the large square's area is
+
+(a + b)² = c² + 4 × ½ a b.
+
+Now move the triangles. Put two of them together along their long sides to make an a by b rectangle, and the other two likewise, and set the two rectangles in opposite corners of the large square. What is left uncovered is a square on a and a square on b, so
+
+(a + b)² = a² + b² + 4 × ½ a b.
+
+The two areas are one area, the large square's, and the four triangles cover the same amount of it in both, so c² = a² + b². The proof uses areas, which add when figures are cut and moved, and the sum of a triangle's angles, which is a property of flat space: on a sphere the angles of a triangle sum to more than 180°, and the theorem fails there.
+
+::: figure pythagoras
+{{svg:ch03.pythagoras_rearranged}}
+Pythagoras's theorem, by cutting one square in two ways, drawn with a = 3 and b = 4. Left: four right triangles with legs a and b (shaded alike) set in the corners of a square of side a + b leave a tilted square on the third side c. Right: the same four triangles, paired into two a by b rectangles, leave a square on a and a square on b. The four triangles cover the same area in both, so the square on c equals the two squares together.
+:::
+
+A displacement in a frame with axes at right angles is the sum of its parts along the axes, and the parts are the legs of a right triangle whose third side is the displacement. In a plane, d = (d₁, d₂) is the sum of (d₁, 0) and (0, d₂), of lengths |d₁| and |d₂|, at right angles; by equation {{num:eq:pythagoras}} its length is √(d₁² + d₂²), and squaring removes the signs. In space, d = (d₁, d₂, d₃) is the sum of (d₁, d₂, 0), which lies in the plane of the first two axes and has length √(d₁² + d₂²), and (0, 0, d₃), which is at right angles to every step in that plane. One more right triangle gives |d|² = d₁² + d₂² + d₃². Each further axis is one more application, and for any number N of axes the *length*{{index:length of a vector}} is
+
+|d| = √(d₁² + d₂² + … + d_N²).  {#eq:euclid}
+
+The walk of equation {{num:eq:sum}} has length √(3² + 4²) = 5 m, and a step of 3 m east, 4 m north and 12 m up has length √(5² + 12²) = √169 = 13 m, the 5 m along the ground being the first triangle's third side and a leg of the second ({{ref:fig:box}}).
+
+::: figure box
+{{svg:ch03.box_diagonal}}
+Pythagoras's theorem applied twice. The step of 3 m east, 4 m north and 12 m up runs along the diagonal of a box. Along the ground, 3 m and 4 m at right angles make 5 m; that 5 m and the 12 m up, at right angles again, make the 13 m of the diagonal. The box is drawn in an oblique view, with north receding at 35° and at half scale.
+:::
+
+Two conditions are built into equation {{num:eq:euclid}}: the axes are at right angles, and they are marked in one unit of length. On axes at another angle the parts are no longer the legs of a right triangle, and on axes marked in metres along one and feet along another the squares add unlike quantities. The length does not depend on the origin, since a displacement does not, and {{ref:sec:metric}} proves that it does not depend on how the axes are turned either.
+
+Multiplying a vector by a scalar k multiplies every component by k and every square by k², so |k d| = |k| |d|. Dividing a vector by its own length gives a vector of length one in the same direction, the *unit vector*{{index:unit vector}}
+
+d̂ = (1/|d|) d.  {#eq:unit}
+
+The walk's unit vector is (3/5, 4/5) = (0.6, 0.8). Any vector is its length times its unit vector, d = |d| d̂, and the two factors separate the two things a displacement has, how far and which way. A vector of length zero has no direction, and equation {{num:eq:unit}} does not apply to it.
+
+### The range of a length
+
+Lengths are computed from components that are measured, and the length carries a range. The rule follows from {{ref:sec:1/ranges}}: a length is a rising function of the size of each component, so over a box of components it is least at the corner nearest the origin and greatest at the corner farthest from it.
+
+::: example walk-length The walk's length, from legs read to the centimetre
+The task is to find the range of the walk's length when each leg is paced out and read to the centimetre, as 3.00 m east and 4.00 m north.
+
+Each reading stands for every value within half a unit of its last digit, so the east leg lies in [2.995, 3.005] m and the north leg in [3.995, 4.005] m, and the tip of the sum lies in a box 1 cm on a side ({{ref:fig:length-range}}). Both components are positive, so the nearest corner is (2.995, 3.995) m and the farthest is (3.005, 4.005) m:
+
+√(2.995² + 3.995²) = √24.930050 m and √(3.005² + 4.005²) = √25.070050 m.
+
+The calculator, rounding each square and the root outward, gives the length as {{eval:number(ch03.walk_length()[1].lower, 8)}} to {{eval:number(ch03.walk_length()[1].upper, 8)}} m, 5 m with a half-width of 7.0 mm. The half-width is larger than either leg's 5 mm and smaller than their sum, 10 mm. To first order it is 0.6 × 5 mm + 0.8 × 5 mm = 7 mm: each leg's half-width counts in proportion to the component of the unit vector along it, since a small change δ in the east leg moves the length by (3/5) δ.
+:::
+
+::: figure length-range
+{{svg:ch03.length_range}}
+The range of a length. Left: the walk's sum, 3.00 m east and 4.00 m north, each read to the centimetre, with the dotted circle of radius 5 m through its tip. Right: the tip enlarged. The shaded box is the set of tips the two readings allow; the solid arcs are the circles through its nearest and farthest corners, of radii 4.9930001 m and 5.0070001 m, and every tip in the box lies between them.
+:::
+
+One case needs care. Two chalk marks on a floor, read to the centimetre as lying at the same place, are separated by a step whose components each lie in [−0.005, 0.005] m. Treating the square of such a component as the product of the component with itself, by the corner rule of {{ref:sec:1/ranges}}, would give the range [−2.5 × 10⁻⁵, 2.5 × 10⁻⁵] m², which holds negative numbers that no square is. The corner rule treats the two factors as free to vary apart, and here they are one number. The square of one number falls until 0 and rises after it, so over [−0.005, 0.005] m it runs from exactly 0 to 2.5 × 10⁻⁵ m². The distance between the marks then lies from 0 to {{eval:number(ch03.walk_length()[3].upper, 6)}} m: a length's range runs from no less than zero, and rounding that would carry its lower end below zero is cut at zero. The two marks may coincide, and then they have no direction from one to the other: the unit vector of a step whose range holds zero is undefined.
+
+### Galileo's rule in modern form
+
+Salviati's rule is equation {{num:eq:euclid}} for two axes, applied to a velocity in place of a displacement. A body that covers 3 cubits down and 4 along in one time has the velocity (3, 4) in cubits per that time, and its speed, the length of its velocity, is √(3² + 4²) = 5.
+
+| In the Fourth Day | In modern form | What changes |
+|---|---|---|
+| the *impeto* resulting from two uniform *impeti*, one vertical and one horizontal | the speed \|v\|, the length of a velocity whose components are the two speeds | reinterpreted: two motions become two components of one vector |
+| "take the square of each, add these together, and extract the square root of the sum" | \|v\| = √(v₁² + v₂²), equation {{num:eq:euclid}} | carried over unchanged |
+| "potentia aequalis", equal in power, the power being the square on a line | \|v\|² = v₁² + v₂² | carried over; the square on a line becomes the square of a number |
+| one vertical, the other horizontal | components along any two axes at right angles, or N axes | added: any number of axes, at right angles in one unit |
+| the square of ac equals the squares of ab and bc | Pythagoras's theorem, equation {{num:eq:pythagoras}} | carried over unchanged |
+
+The rule needs the right angle that Galileo states, and dropping it changes the answer.
+
+::: example galileo-rule Galileo's 3 and 4, at a right angle and at 60°
+The task is to compose a speed of 3 and a speed of 4 when the two motions are at right angles and when they are at 60° to each other, and to compare the results with the rule.
+
+At a right angle, with the first along one axis and the second along the other, the velocity is (3, 4) and the speed is 5. At 60°, take the first motion along the first axis, (3, 0), and the second at 60° to it, 4 (cos 60°, sin 60°) = (2, 3.4641). Their sum is (5, 3.4641), and since the axes are at right angles equation {{num:eq:euclid}} applies to it: √(25 + 12) = √37. The calculator, with the sine and cosine of {{ref:sec:independence}} and their ranges, gives {{eval:ch01.written(ch03.resultant("3", "4", "60"))}}, and at 90° {{eval:ch01.written(ch03.resultant("3", "4", "90"))}}. The rule's √(3² + 4²) = 5 is wrong for the 60° composition by more than a unit: squaring and adding the speeds applies to the components along axes at right angles, and 3 and 4 at 60° are not such components ({{ref:fig:galileo-rule}}).
+:::
+
+::: figure galileo-rule
+{{svg:ch03.galileo_rule}}
+Galileo's rule needs a right angle. Left: a speed of 3 (black) composed with a speed of 4 at 90° (solid, sum 5) and at 60° (dashed, sum √37 = 6.083), each sum the arrow from the start to the end of the second speed. Right: the length of the sum of 3 and 4 against the angle between them, from 7 when they point one way to 1 when they point opposite ways; the dotted lines are the bounds 3 + 4 and 4 − 3 of equation {{num:eq:triangle}}.
+:::
+
+### The triangle inequality
+
+The curve of {{ref:fig:galileo-rule}} never rises above 7, the sum of the two lengths, which is Salviati's "not 7 cubits". In the plane this is a consequence of equation {{num:eq:euclid}}. For a = (a₁, a₂) and b = (b₁, b₂), expanding the squares,
+
+|a + b|² = (a₁ + b₁)² + (a₂ + b₂)² = |a|² + |b|² + 2 (a₁ b₁ + a₂ b₂).
+
+The cross term is bounded by the product of the lengths. Multiplying out,
+
+|a|² |b|² − (a₁ b₁ + a₂ b₂)² = (a₁² + a₂²)(b₁² + b₂²) − (a₁ b₁ + a₂ b₂)² = (a₁ b₂ − a₂ b₁)²,
+
+the terms a₁² b₁² and a₂² b₂² cancelling and the rest completing a square. A square is never negative, so (a₁ b₁ + a₂ b₂)² ≤ |a|² |b|², and a₁ b₁ + a₂ b₂ ≤ |a| |b|. Then |a + b|² ≤ |a|² + |b|² + 2 |a| |b| = (|a| + |b|)², and since both sides are lengths, each at least zero,
+
+|a + b| ≤ |a| + |b|.  {#eq:triangle}
+
+Equality needs a₁ b₂ = a₂ b₁ and a₁ b₁ + a₂ b₂ ≥ 0, which say that a and b point the same way. Writing a = (a + b) + (−b) and applying equation {{num:eq:triangle}} gives |a| ≤ |a + b| + |b|, and with a and b exchanged, |a + b| ≥ ||a| − |b||: the sum of 3 and 4 is at least 1 and at most 7, whatever the angle. On one axis the vectors are signed numbers and equation {{num:eq:triangle}} is the triangle inequality |x + y| ≤ |x| + |y| of {{ref:ch:1}}. The proof for three axes runs the same way with three cross terms in place of one.
+
+::: sim
+`Vector.magnitude` in `mathematics/vector.py` is equation {{num:eq:euclid}}: each component is squared as a function of one number, its range [0, max] when the component's range holds zero (A1.3), the squares are added, a sum that rounding takes below zero is cut at zero, and the root is taken of each end rounded outward. `EUCLIDEAN.length` in `mathematics/metric.py` is the same length, beside the other metrics of {{ref:sec:metric}}. `EUCLIDEAN.direction` is equation {{num:eq:unit}}: for the walk read to the centimetre it gives {{eval:ch01.written(ch03.EUCLIDEAN.direction(ch03.walk_length()[0])).removesuffix(" 1")}}, a pure number on each axis, and for the two chalk marks it refuses, since the step's range holds zero (A1.28).
+:::
 
 ## A path and its clock {#sec:path}
 
