@@ -3379,3 +3379,7 @@ amended where the ruling changes it.
 - B25: a question's time or event past the run's stop is no answer the run gives: E802, naming the stop. The
   questions lower into the form (I5) as the statements do, so `ask` reads its program's own text; B25b builds it. A
   reading's label "estimated" is its own, from the reading's source, where the scene-level estimate covers several.
+- The order to the cutover (the owner, 2026-12-01: Stop 1 waits on main until the language works; substance before
+  tests): the switch (B39) needs the substance, B26 to B28, B30, B33 and B35 to B38. The golden harness and its new
+  cases (B31a, B31b), the generated programs (B32a, B32b), the compiler's timing (B34) and the editor's assets and
+  manual (B29) follow the cutover of Tier 1 (B41), before the cutover of Tier 2.

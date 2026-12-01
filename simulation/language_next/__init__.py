@@ -7,6 +7,7 @@ The present compiler stays in simulation/language/ until the switch (M8). Each m
 - errors.py (B2): the error record of E1 and the 87 codes of tables/codes.toml;
 - syntax.py (B5): the tokens and the tree, one node a production, comments on their nodes;
 - numbers.py (B7): a range printed as its shortest decimals (K3) and its coherent unit (K4);
+- explain.py (B27): a checked program read back in sentences, one a line from its rows' say and slot_say, the statements' sentences, the defaults, the questions and the tier (explain);
 - form.py (B13): the intermediate form of I1 to I5 and its JSON;
 - units.py (B14): the unit table's rows as dimensions, angle exponents and scales (L12, L13);
 - types.py (B14): the types of quantities and vectors and the operations of S11 and S13;

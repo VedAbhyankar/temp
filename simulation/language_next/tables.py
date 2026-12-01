@@ -14,7 +14,7 @@ exponent is zero, as I7's example writes a velocity with only its length and tim
 
 import re
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
 
@@ -309,7 +309,7 @@ def _function(row, where):
 CONSTRUCTS = TABLES / "constructs"
 _CONSTRUCT_FILE = re.compile(r"tier[0-9]+[a-z]?\.toml")
 _CONSTRUCT_REQUIRED = ("word", "forms", "slots", "phase", "once", "tier", "assumption", "calls", "since")
-_CONSTRUCT_OPTIONAL = ("owner", "block", "built", "say", "example")
+_CONSTRUCT_OPTIONAL = ("owner", "block", "built", "say", "example", "slot_say")
 PHASES_OF_I3 = (1, 6)
 
 
@@ -336,6 +336,7 @@ class ConstructRow:
     say: str | None
     example: str | None
     where: str
+    slot_say: dict = field(default_factory=dict)  # a property's sentence by slot (B27, T4.3): "{owner}'s mass is {mass}."
 
 
 @dataclass(frozen=True)
@@ -455,8 +456,13 @@ def _construct(row, where):
     built = _bool(row["built"], where, what, "built") if "built" in row else True
     say = _text(row["say"], where, what, "say") if "say" in row else None
     example = _text(row["example"], where, what, "example") if "example" in row else None
+    slot_say = {}
+    for slot, text in dict(row.get("slot_say", {})).items():
+        if slot not in slots:
+            raise TableError(f"{where}: {what}: slot_say names {slot!r}, which is no slot of the row")
+        slot_say[slot] = _text(text, where, what, f"slot_say.{slot}")
     return ConstructRow(word, owner, tuple(forms), dict(slots), tuple(block), phase, once, tier, assumption,
-                        tuple(calls), since, built, say, example, where)
+                        tuple(calls), since, built, say, example, where, slot_say)
 
 
 # ---- The readings of S6 (build sprint B18b): tables/readings.toml -----------------------------------------------------
