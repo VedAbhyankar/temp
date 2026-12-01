@@ -30,7 +30,7 @@ At t = 3.308 s, 1192 punti, at 6.015 beats.
 
 At t = 3.856 s, 1620 punti, at 7.011 beats.
 
-At t = 4.394 s, 2104 punti, at 7.989 beats. At 4.4 s the scene stops, the ball at 1.98292 ± 0.00045 m, 2109.5 punti, moving at 0.901533 m/s. Every passage falls within 0.015 beats of a whole beat. The Evidence panel sets each row beside ½k n²: undecided, since the folio prints no uncertainty. It also sets the power b of d = c nᵇ, fitted to the table, 2.0141 ± 0.0036 (its σ from the scatter about a power law): the law of squares, b = 2, is in tension at 3.9σ, and a uniform speed, b = 1, disagrees at 278σ.
+At t = 4.394 s, 2104 punti, at 7.989 beats. At 4.4 s the scene stops, the ball at 1.98292 ± 0.00045 m, 2109.5 punti, moving at 0.901533 m/s. Every passage falls within 0.015 beats of a whole beat. Each distance is printed to the whole punto, the ruler's finest division, so its sigma is 1/(2√3) = 0.289 punti. The Evidence panel sets each row beside ½k n²: row 1 is in tension at 3.4σ, row 3 at 4.5σ, row 5 agrees at 0.7σ, and rows 2, 4, 6, 7 and 8 disagree, at 6.5σ, 5.2σ, 17.8σ, 15.8σ and 20.7σ. It also sets the power b of d = c nᵇ, fitted to the table, 2.0141 ± 0.0036 (its σ from the scatter about a power law): the law of squares, b = 2, is in tension at 3.9σ, and a uniform speed, b = 1, disagrees at 278σ.
 
 ### What it shows
 
