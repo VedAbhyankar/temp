@@ -22,7 +22,7 @@ At t = 2 s, one firing is done. As flown moves at 0.00444822 m/s, as navigated a
 
 At t = 4 s, two firings are done. 0.00889644 m/s against 0.002 m/s; the craft are 0.0133447 m and 0.003 m along.
 
-At t = 10 s, four firings are done. As flown moves at 0.0177929 m/s and is 0.0978609 m along; as navigated, 0.004 m/s and 0.022 m. Each firing of 1 s at acceleration a adds a/2 over the firing and a times the seconds left after it, so the place at 10 s is (8.5 + 6.5 + 4.5 + 2.5) a = 22 a. The navigation's craft is behind by 0.0137929 m/s and 0.0758609 m, and the gap grows by 0.0138 m every second from here on. The Evidence panel sets the exact scale, 4.44822, beside the board's printed 4.45: undecided, since the report gives no uncertainty.
+At t = 10 s, four firings are done. As flown moves at 0.0177929 m/s and is 0.0978609 m along; as navigated, 0.004 m/s and 0.022 m. Each firing of 1 s at acceleration a adds a/2 over the firing and a times the seconds left after it, so the place at 10 s is (8.5 + 6.5 + 4.5 + 2.5) a = 22 a. The navigation's craft is behind by 0.0137929 m/s and 0.0758609 m, and the gap grows by 0.0138 m every second from here on. The Evidence panel sets the exact scale, 4.44822, beside the board's printed 4.45: agrees, at 0.62σ. The printed 4.45 is the rounding of a computed ratio to two places, least count 0.01, so its sigma is 0.01/(2√3) = 0.0029.
 
 ### What it shows
 

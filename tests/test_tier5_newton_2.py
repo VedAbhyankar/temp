@@ -51,8 +51,8 @@ def test_the_printed_fall_is_the_versed_sine_raised_by_newtons_sun():
 def test_the_law_with_newtons_figures_asks_for_60_1_radii_and_agrees_with_the_astronomers():
     assert abs(distance_his_figures_ask().value - 60.1153) < 1e-4
     rows = _rows("NEWTONS_MOON_TEST")
-    assert [r["verdict"] for r in rows] == ["agrees", "agrees", "undecided", "undecided",
-                                            "undecided"]  # fmt: skip
+    # the Moon's fall carries his distance's sigma (about 1 per cent of the fall): both falls agree
+    assert [r["verdict"] for r in rows] == ["agrees"] * 5  # fmt: skip
     assert abs(rows[0]["separation"] - 1.188) < 1e-3 and abs(rows[1]["separation"] - 0.250) < 1e-3
 
 

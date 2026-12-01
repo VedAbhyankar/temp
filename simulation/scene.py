@@ -2349,8 +2349,9 @@ class Scene(
         if self._world is None:
             bodies = self._world_bodies()
             self._world = world_module.World(
-                [o.particle for o in bodies], self._law(), self._integrator
-            )
+                [o.particle for o in bodies], self._law(), self._integrator,
+                seed=not self._joined,  # A4.9: a joined World holds its ranges unseeded
+            )  # (contact_in_step.md, item 7): each kick one curvature a law input, not m^2 / 2
         return self._world
 
     def _restart_world(self):
@@ -3522,21 +3523,29 @@ class Scene(
         """Each body's place at the moment of contact, with its range (A4.9): from its state at
         the step's start (x0, v0) under its held acceleration a, x0 + v0 s + ½ a s² over
         s = dt - tau, exact while a(s) lies in a's range (the mean of a convex range's members
-        lies in it). None where the body has no start held, the moment no range, or the moment's
-        range reaches outside this step."""
-        if tau is None or any(o.id not in self._step_starts for o in (first, second)):
+        lies in it). Where no start is held (the World's step keeps none) or the moment's range
+        reaches outside the start's horizon, from the state at the step's end (x, v) back over
+        tau, x - v tau + ½ a tau², exact by the same mean while a(s) lies in a's range over the
+        moment's window: the acceleration the plan brackets the moment by (`_contact_plan`), so
+        the place has the moment's own standing (docs/project/plans/contact_in_step.md, item 6).
+        None where the moment has no range."""
+        if tau is None:
             return None
-        s = self._step_size - tau  # the moment of contact after the step's start
-        horizon = self._step_size.upper  # how far the held acceleration encloses the motion:
-        if all(o.id in self._held_pulls for o in (first, second)):  # a contact step's, 2 dt
-            horizon = 2.0 * horizon  # (A4.4: a covering contact lies within a step ahead)
-        if s.lower < 0.0 or s.upper > horizon:  # A4.4: a moment outside it, where the held
-            return None  # acceleration holds no enclosure of the places
+        if all(o.id in self._step_starts for o in (first, second)):
+            s = self._step_size - tau  # the moment of contact after the step's start
+            horizon = self._step_size.upper  # how far the held acceleration encloses the motion:
+            if all(o.id in self._held_pulls for o in (first, second)):  # a contact step's, 2 dt
+                horizon = 2.0 * horizon  # (A4.4: a covering contact lies within a step ahead)
+            if s.lower >= 0.0 and s.upper <= horizon:  # A4.4: within it, the held
+                return tuple(  # acceleration encloses the places from the start
+                    x0 + v0 * s + self._held_pull(o) * (0.5 * s * s)
+                    for o in (first, second)
+                    for x0, v0 in (self._step_starts[o.id],)
+                )  # fmt: skip
         return tuple(
-            x0 + v0 * s + self._held_pull(o) * (0.5 * s * s)
+            o.particle.x - o.particle.v * tau + self._held_pull(o) * (0.5 * tau * tau)
             for o in (first, second)
-            for x0, v0 in (self._step_starts[o.id],)
-        )  # fmt: skip
+        )  # A4.9: back from the step's end over tau, which may lie below zero (a contact ahead)
 
     def _joined_accelerations(self, bodies, masses, found):
         """A4.9: the members of a joined pair move as one body, each with the pair's

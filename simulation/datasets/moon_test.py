@@ -9,8 +9,8 @@ earth, is nearly 15 1/12 Paris feet, or more accurately 15 feet, 1 inch, and 1 l
 falling at the Earth's surface falls 15 Paris feet, 1 inch, 1 line 7/9 in a second, he finds
 from Huygens's pendulum of "3 Paris feet, and 8 lines 1/2". The fractions of a line are read
 on the page of the 1846 edition that Wikisource transcribes and has validated (p. 392), and
-entered as printed; the line itself is converted in code. Newton prints no uncertainty: each
-figure is a statement, and a comparison with it is undecided (A0.40). The Paris foot is the royal foot of the law of 19 frimaire an VIII,
+entered as printed; the line itself is converted in code. Newton prints no uncertainty: his
+figures are statements, undecided (A0.40), except the Moon's fall, whose sigma is his distance's. The Paris foot is the royal foot of the law of 19 frimaire an VIII,
 4500/13853 m. Figures are copied as printed and converted in code.
 """
 
@@ -18,7 +18,7 @@ import math
 
 from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
 from mathematics.angles import PI
-from simulation.data import Dataset, Measurement, Source, stated
+from simulation.data import Dataset, Measurement, Source, measured, stated
 
 PRINCIPIA_1729 = Source(
     "I. Newton, The Mathematical Principles of Natural Philosophy, translated by A. Motte, "
@@ -42,66 +42,6 @@ PRINCIPIA_1729 = Source(
 # the Chatelet's standard, is not read against it (docs/project/sources/TO_READ.md).
 PARIS_FOOT = decimal("4500", METRE) / decimal("13853", DIMENSIONLESS)
 PARIS_LINE = PARIS_FOOT / decimal("144", DIMENSIONLESS)  # a ligne, 1/12 of a pouce, 1/144 foot
-
-
-def _feet(label, feet, inches, lines, fraction, note):
-    """A length printed in Paris feet, inches and lines, with a fraction of a line as
-    (numerator, denominator) or None, as metres: a statement."""
-    whole = decimal(lines, DIMENSIONLESS)
-    if fraction is not None:
-        whole = whole + decimal(fraction[0], DIMENSIONLESS) / decimal(fraction[1], DIMENSIONLESS)
-    length = (
-        decimal(feet, DIMENSIONLESS) * PARIS_FOOT
-        + decimal(inches, DIMENSIONLESS) * PARIS_LINE * decimal("12", DIMENSIONLESS)
-        + whole * PARIS_LINE
-    )
-    return Measurement(label, length, None, PRINCIPIA_1729, note, "unknown")
-
-
-NEWTON_MOON = Dataset(
-    "NEWTON_MOON",
-    "Newton's moon test: the Moon's fall in a minute, from the Principia's Book III, Proposition IV",
-    PRINCIPIA_1729,
-    [
-        _feet(
-            "Newton's moon test, the Moon's fall in one minute",
-            "15",
-            "1",
-            "1",
-            ("4", "9"),
-            "Printed 'nearly 15 1/12 Paris feet, or more accurately 15 feet, 1 inch, and 1 line "
-            "4/9'.",
-        ),
-        _feet(
-            "Newton's moon test, a body's fall at the Earth's surface in one second",
-            "15",
-            "1",
-            "1",
-            ("7", "9"),
-            "Printed 'therefore 15 Paris feet, 1 inch, 1 line 7/9', from Huygens's seconds "
-            "pendulum by the ratio of a circle's circumference to its diameter, squared.",
-        ),
-        _feet(
-            "Newton's moon test, Huygens's seconds pendulum at Paris",
-            "3",
-            "0",
-            "8",
-            ("1", "2"),
-            "Printed '3 Paris feet, and 8 lines 1/2 in length, as Mr. Huygens has observed'.",
-        ),
-        stated(
-            "Newton's moon test, the Moon's distance in the Earth's semi-diameters",
-            "60",
-            DIMENSIONLESS,
-            PRINCIPIA_1729,
-            "Taken from Vendelin and Huygens; Newton says the distance becomes about 60 1/2 "
-            "once Tycho's refractions are corrected.",
-        ),
-    ],
-    note="Newton prints no uncertainty; each figure is a historical statement. The test's "
-    "force is the agreement of his two falls, the Moon's and the surface's, which differ by "
-    "3/9 of a line, and the dataset holds side by side.",
-)
 
 
 # --- Book III, Proposition IV in full: the distances it lists, the period, the circumference,
@@ -231,13 +171,104 @@ PROP_IV = Dataset(
     [
         _astronomers_mean(False),
         _astronomers_mean(True),
+        # sigma = least count / (2 sqrt 3): the minute is 60 s (sigma 17 s), the sheet's 0.3844 x 10^6 km
+        # is 10^5 m (sigma 2.9 x 10^4 m) and its 27.3217 d is 10^-4 d (sigma 2.9 x 10^-5 d)
         stated("Prop. IV: the Moon's sidereal revolution, 27 d 7 h 43 min", "2360580", SECOND,
-               PRINCIPIA_PROP_IV, "27 d 7 h 43 min as printed, converted to seconds"),
-        stated("NASA: the Moon's semimajor axis", "384400000", METRE, MOON_FACT_SHEET,
-               "printed 0.3844 x 10^6 km"),
-        stated("NASA: the Moon's revolution period", "27.3217", DIMENSIONLESS, MOON_FACT_SHEET,
-               "in days"),
+               PRINCIPIA_PROP_IV, "27 d 7 h 43 min as printed, converted to seconds; printed to "
+               "the minute with no resolution cited: no sigma, undecided."),
+        measured("NASA: the Moon's semimajor axis", "384400000", "100000", METRE, MOON_FACT_SHEET,
+                 kind="least count", note="printed 0.3844 x 10^6 km, least count 10^5 m"),
+        measured("NASA: the Moon's revolution period", "27.3217", "0.0001", DIMENSIONLESS,
+                 MOON_FACT_SHEET, kind="least count", note="in days, least count 10^-4 d"),
     ],
-    note="Newton's figures are statements but for the five distances, read as repeated "
-    "readings of one quantity; the fact sheet prints no uncertainty.",
+    note="Newton's five distances are read as repeated readings of one quantity; his period "
+    "carries its least count, a minute. The fact sheet prints no uncertainty: its figures' sigma is "
+    "their least count (the printed unit or minute, the sheet's last digit).",
+)
+
+
+def _feet_length(feet, inches, lines, fraction):
+    """A length printed in Paris feet, inches and lines, with a fraction of a line as
+    (numerator, denominator), as metres. The foot and line are exact by the law of 1799
+    (PARIS_FOOT), so the conversion adds nothing; the identity of Newton's foot with the royal
+    foot is not counted (TO_READ.md)."""
+    whole = decimal(lines, DIMENSIONLESS)
+    if fraction is not None:
+        whole = whole + decimal(fraction[0], DIMENSIONLESS) / decimal(fraction[1], DIMENSIONLESS)
+    return (
+        decimal(feet, DIMENSIONLESS) * PARIS_FOOT
+        + decimal(inches, DIMENSIONLESS) * PARIS_LINE * decimal("12", DIMENSIONLESS)
+        + whole * PARIS_LINE
+    )
+
+
+def _feet(label, feet, inches, lines, fraction, note):
+    """A figure printed in Paris feet, with no uncertainty and none to be estimated: a
+    statement (A0.40). Newton cites no instrument's resolution, so the last printed fraction of
+    a line is not a least count (data.md); the figure is undecided."""
+    return Measurement(label, _feet_length(feet, inches, lines, fraction), None,
+                       PRINCIPIA_1729, note, "unknown")
+
+
+def _moon_fall_in_a_minute():
+    """Newton's fall of the Moon in a minute, at his distance of 60 semi-diameters. Its sigma is
+    the distance's: the fall goes as 1/d^2, so sigma_fall = fall 2 sigma_d / d, where sigma_d is
+    the scatter of the five astronomers' distances with Tycho's corrected to 60 1/2 (the mean's
+    standard deviation, PROP_IV). That is about 1 per cent, far above the least count of a fraction of a
+    line: the figure's error is his distance's, which the digits of the fall do not show."""
+    fall = _feet_length("15", "1", "1", ("4", "9"))
+    spread = _astronomers_mean(True).sigma.value  # in semi-diameters
+    distance = _whole_and_fraction(*NEWTON_ASSUMED).value  # 60 semi-diameters
+    return Measurement(
+        "Newton's moon test, the Moon's fall in one minute",
+        Quantity(fall.value, METRE),
+        Quantity(fall.value * 2.0 * spread / distance, METRE),
+        PRINCIPIA_1729,
+        "Printed 'nearly 15 1/12 Paris feet, or more accurately 15 feet, 1 inch, and 1 line 4/9', "
+        "at 60 semi-diameters. Sigma is his distance's: 2 sigma_d / d with the scatter of five "
+        "astronomers' distances, Tycho's corrected (PROP_IV). The fraction's own digits are not "
+        "counted.",
+        "distance's scatter, propagated",
+    )
+
+
+NEWTON_MOON = Dataset(
+    "NEWTON_MOON",
+    "Newton's moon test: the Moon's fall in a minute, from the Principia's Book III, Proposition IV",
+    PRINCIPIA_1729,
+    [
+        _moon_fall_in_a_minute(),
+        _feet(
+            "Newton's moon test, a body's fall at the Earth's surface in one second",
+            "15",
+            "1",
+            "1",
+            ("7", "9"),
+            "Printed 'therefore 15 Paris feet, 1 inch, 1 line 7/9', from Huygens's seconds "
+            "pendulum by the ratio of a circle's circumference to its diameter, squared. Derived "
+            "from the pendulum, which is itself printed to a half line: no sigma, undecided.",
+        ),
+        _feet(
+            "Newton's moon test, Huygens's seconds pendulum at Paris",
+            "3",
+            "0",
+            "8",
+            ("1", "2"),
+            "Printed '3 Paris feet, and 8 lines 1/2 in length, as Mr. Huygens has observed'. "
+            "No instrument resolution is cited: no sigma, undecided.",
+        ),
+        stated(
+            "Newton's moon test, the Moon's distance in the Earth's semi-diameters",
+            "60",
+            DIMENSIONLESS,
+            PRINCIPIA_1729,
+            note="Taken from Vendelin and Huygens; Newton says the distance becomes about 60 1/2 "
+            "once Tycho's refractions are corrected. A figure he took as an input: no sigma, "
+            "undecided. Its spread is carried by the fall's sigma.",
+        ),
+    ],
+    note="Newton prints no uncertainty. The Moon's fall carries his distance's error, about 1 per "
+    "cent; the surface's fall and Huygens's pendulum are printed to a fraction of a line with no "
+    "resolution cited, so they stay undecided. The test's force is the agreement of his two "
+    "falls, which differ by 3/9 of a line, and the dataset holds them side by side.",
 )

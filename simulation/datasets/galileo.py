@@ -6,13 +6,13 @@ ramp ran across the floor after a horizontal shelf sent it off the table. Neithe
 prints an uncertainty. Each table gives one figure that can be tested: the power b of a
 law d = c x^b fitted to it in logarithms, its sigma estimated from the scatter about that
 power law, which neither theory compared with it is (A0.40, DATA.md, rule 3). The
-distances themselves enter as statements. Figures are copied as printed.
+distances themselves enter at the least count of one punto, the ruler's finest division (Drake 1990). Figures are copied as printed.
 """
 
 import math
 
 from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
-from simulation.data import Dataset, Measurement, Source, scatter_estimated, stated
+from simulation.data import Dataset, Measurement, Source, measured, scatter_estimated
 
 FOLIO_107V = Source(
     "Galileo Galilei, Ms. Gal. 72, Biblioteca Nazionale Centrale, Florence, folio 107v, in "
@@ -77,17 +77,22 @@ GALILEO = Dataset(
             "d = c h^b fitted to the five distances from the shelf.",
         ),
     ]
+    # whole punti: least count 1 punto, sigma 1/(2 sqrt 3) = 0.289 punti (kind "least count")
     + [
-        stated(f"Folio 107v, distance in time {n}", d, DIMENSIONLESS, FOLIO_107V, "In punti.")
+        measured(f"Folio 107v, distance in time {n}", d, "1", DIMENSIONLESS, FOLIO_107V,
+                 kind="least count",
+                 note="In punti; least count one punto, the ruler's finest division (Drake 1990, p. 10).")
         for n, d in zip(TIMES_107V, DISTANCES_107V)
     ]
     + [
-        stated(f"Folio 116v, distance from height {h}", d, DIMENSIONLESS, FOLIO_116V, "In punti.")
+        measured(f"Folio 116v, distance from height {h}", d, "1", DIMENSIONLESS, FOLIO_116V,
+                 kind="least count",
+                 note="In punti; least count one punto, the ruler's finest division (Drake 1990, p. 10).")
         for h, d in zip(HEIGHTS_116V, DISTANCES_116V)
     ],
-    note="No uncertainty is printed on either folio. Each power's sigma is estimated from the "
-    "scatter about a power law with a free power, so it tests any one power: 2 or 1 on 107v, "
-    "1/2 or 1 on 116v.",
+    note="No uncertainty is printed on either folio. Each distance carries the least count of "
+    "its whole punto. Each power's sigma is estimated from the scatter about a power law with "
+    "a free power, so it tests any one power: 2 or 1 on 107v, 1/2 or 1 on 116v.",
 )
 
 

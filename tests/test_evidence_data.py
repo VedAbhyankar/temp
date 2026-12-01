@@ -74,7 +74,9 @@ def test_galileos_folios_as_printed_and_their_powers_refitted():
         assert reading.value.value == float(d) and d in reading.source.where
     for h, d in (("1000", "1500"), ("828", "1340"), ("800", "1328"), ("600", "1172"), ("300", "800")):
         reading = galileo[f"Folio 116v, distance from height {h}"]
-        assert reading.value.value == float(d) and reading.sigma is None
+        # printed to the whole punto: sigma is the least count, 1/(2 sqrt 3) punti (data.md)
+        assert reading.value.value == float(d) and reading.basis == "least count"
+        assert abs(reading.sigma.value - 1 / (2 * 3 ** 0.5)) < 1e-12
     assert "1500, 1340, 1328, 1172, 800 punti" in reading.source.where
     squares = galileo["Folio 107v, the power of the time"]
     assert abs(squares.value.value - 2.0141) < 1e-4 and abs(squares.sigma.value - 0.0036) < 1e-4
@@ -177,7 +179,11 @@ def test_apollo_17s_gravimeter_as_printed_and_the_moons_sphere_carried_to_the_si
 def test_newtons_moon_test_as_printed_and_the_probes_minute_beside_it():
     moon = find("NEWTON_MOON")
     fall = moon["Newton's moon test, the Moon's fall in one minute"]
-    assert "15 feet, 1 inch, and 1 line" in fall.source.where and fall.sigma is None
+    # sigma is his distance's: 2 sigma_d / d, the scatter of the five astronomers with Tycho's
+    # corrected (the mean's standard deviation), the fall going as 1 / d^2 (data.md, Newton's moon)
+    assert "15 feet, 1 inch, and 1 line" in fall.source.where and fall.basis == "distance's scatter, propagated"
+    spread = (sum((v - 300.2333333333 / 5) ** 2 for v in (59, 60, 60 + 1 / 3, 60.4, 60.5)) / 4 / 5) ** 0.5
+    assert abs(fall.sigma.value - fall.value.value * 2 * spread / 60) < 1e-9
     foot = 4500 / 13853
     assert abs(fall.value.value - (15 + 13 / 144 + 4 / 9 / 144) * foot) < 1e-12  # 1 line 4/9
     assert "1 line 4/9" in fall.source.where and "8 lines 1/2" in fall.source.where
@@ -189,7 +195,9 @@ def test_newtons_moon_test_as_printed_and_the_probes_minute_beside_it():
     assert abs(math.pi**2 / 2 * pendulum.value.value - surface.value.value) < 1e-5
     assert moon["Newton's moon test, the Moon's distance in the Earth's semi-diameters"].value.value == 60
     rows = _rows("FALL_FROM_THE_MOONS_DISTANCE")
-    assert [v for _, _, v in rows] == ["undecided"]
+    # the comparison is at Newton's distance (60 Picard radii), where the probe's law and his fall
+    # agree within his distance's about 1 per cent
+    assert [v for _, _, v in rows] == ["agrees"]
 
 
 def test_the_drag_bound_is_the_closed_form_of_the_ball_dropped_through_air():

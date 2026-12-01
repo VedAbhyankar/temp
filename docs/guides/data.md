@@ -40,6 +40,13 @@ prediction beside the measurement, and the tier that fails it is the next tier's
   Without any of these, a comparison with the figure is undecided: `simulation.data.stated(label,
   value, dimension, source)` holds it, its σ None, its basis "unknown", and `compare` gives the verdict "undecided".
   `quoted()` stays for a figure whose source states that its digits are its precision.
+- A least count is the resolution of a reading: the smallest division of the instrument, cited, or the rounding of a
+  figure computed exactly from stated inputs (the GAO's clock lag, the tick count times a known chop). Rounded to it,
+  the true value lies within half of it either side, a rectangular distribution: σ = LC/(2√3) (JCGM 100:2008,
+  F.2.2.1), `kind="least count"`, its basis "least count". It is the σ of the reading alone. It is not the σ of a
+  figure derived from estimated inputs (Newton's moon fall, from his 60 semi-diameters), of a mean whose
+  variation the digits do not show, or of a table whose scatter is larger: those take their σ from the list above,
+  or stay undecided. The last printed digit is not a least count unless the source or its instrument makes it one.
 - An upper limit is a measured bound on a size: Cavendish's exponent within 1/50 of 2, a photon's mass below
   10⁻¹⁸ eV. `simulation.data.upper_limit(label, value, confidence, dimension, source)` holds it, with the
   confidence its source states ("" where it states none). A prediction beside it is allowed when some value the

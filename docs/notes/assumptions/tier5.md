@@ -42,4 +42,5 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A5.44 | 5 | simulation | A phase patch is carried by its body's springs alone, along one axis | - |
 | A5.45 | 5 | engine | A centred planet may turn, and its frame is read by the change of frame | - |
 | A5.46 | 5 | engine | A centred planet's field may hold its oblateness to degree 2 | - |
+| A5.47 | 5 | engine | A body's pull from a body with a radius is the point mass's only outside its surface | - |
 | A5.51 | 5 | simulation | A body's orbit about another is read as the two bodies alone, bound by its energy's sign | - |

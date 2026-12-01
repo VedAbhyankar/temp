@@ -2,14 +2,15 @@
 
 Appendix II of the General Accounting Office's report prints, for 0, 1, 8, 20, 48, 72 and
 100 hours of continuous running, the inaccuracy of the time and the shift of the radar's
-range gate it caused. The figures are computed from the chopped tenth, and the report gives
-no uncertainty for them: each enters as a statement (A0.40, DATA.md). The report gives the
-Scud's speed as Mach 5, about 3750 miles an hour; it does not say which speed the gate's
-column assumed.
+range gate it caused. The time lost is computed from the chopped tenth, so its printed place is
+the least count of a computed figure (DATA.md). The gate's shift depends on the Scud's speed,
+which the report does not state for the column: it stays undecided. The report gives the
+Scud's speed as Mach 5, about 3750 miles an hour.
 """
 
 from mathematics.quantity import METRE, SECOND
-from simulation.data import Dataset, Source, stated
+from physics.kinematics.records import last_place
+from simulation.data import Dataset, Source, measured, stated
 
 GAO = Source(
     "U.S. General Accounting Office, 'Patriot Missile Defense: Software Problem Led to "
@@ -41,14 +42,20 @@ PATRIOT = Dataset(
     "The Patriot's clock at Dhahran: time lost and the range gate's shift, by hours run",
     GAO,
     [
-        stated(f"Time lost after {h} hours", s, SECOND, GAO, "Appendix II, as printed.")
+        # computed from the chopped tenth (0.1 x (1 - 2^-20)) for each tick count: the rounding of
+        # an exact computation from stated inputs to its printed place (data.md), least count 10^-4 s
+        measured(f"Time lost after {h} hours", s, last_place(s), SECOND, GAO,
+                 kind="least count",
+                 note="Appendix II, as printed; least count 0.0001 s, the rounding of a computed figure.")
         for h, s, _ in GAO_TABLE
     ]
     + [
-        stated(f"Range gate shift after {h} hours", m, METRE, GAO, "Appendix II, as printed.")
+        stated(f"Range gate shift after {h} hours", m, METRE, GAO,
+               "Appendix II, as printed. The Scud's speed the column assumed is not stated, so the "
+               "shift is not an exact computation from stated inputs: no sigma (undecided).")
         for h, _, m in GAO_TABLE
     ],
-    note="Computed figures printed to four places of seconds and whole metres, with no "
-    "uncertainty: each comparison is undecided, and the preset's explainer sets the "
-    "register's lag beside each to the digits printed.",
+    note="The time lost carries the least count of its printed place, 10^-4 s, as the rounding of "
+    "a computed figure. The range gate's shift is undecided: the report does not state the speed "
+    "its column assumed, so the shift is not computed from stated inputs.",
 )

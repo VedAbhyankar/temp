@@ -32,11 +32,11 @@ The evidence table:
 |---|---|---|---|
 | The distance Newton's g, R, T ask | 60.115 radii | five astronomers, 59.247 ± 0.731 | agrees, 1.19σ |
 | the same | 60.115 radii | Tycho's corrected, 60.047 ± 0.275 | agrees, 0.25σ |
-| Today's G M at 60 of Picard's radii, a minute | 4.90862 ± 0.00078 m | Newton's printed fall, 4.90292 m | undecided |
-| Newton's versed sine with his Sun | 4.90295 m | Newton's printed fall | undecided |
-| G (M + m) and the Sun's mean pull, NASA's month | 384 390 ± 161 km | NASA's 384 400 km | undecided |
+| Today's G M at 60 of Picard's radii, a minute | 4.90862 ± 0.00078 m | Newton's printed fall, 4.90292 m, σ 0.045 m | agrees, 0.13σ |
+| Newton's versed sine with his Sun | 4.90295 m | Newton's printed fall, 4.90292 m, σ 0.045 m | agrees, 0.0006σ |
+| G (M + m) and the Sun's mean pull, NASA's month | 384 390 ± 161 km | NASA's 384 400 km, σ 28.9 km | agrees, 0.34σ |
 
-The undecided rows hold figures printed without an uncertainty (A0.40): they agree to the digits shown, 0.12 %, 6 parts in 10⁶ and 3 parts in 10⁵, with no σ to measure that by.
+Newton's fall carries his distance's error, far above the least count of its fraction of a line: the fall goes as 1/d², so its sigma is 2σ_d/d, with σ_d the scatter of the five astronomers' distances (Tycho's corrected), about 1 per cent, 0.045 m. At his distance the law gives 4.90862 m, 0.13σ from his printed 4.90292 m, so the two falls agree. The probe at 384 400 km falls 0.97 per cent less, and is not the figure Newton's fall is set beside. The NASA figure, printed as 0.3844 x 10^6 km, carries the least count of its last digit, 100 km (data.md). Newton's period and his surface fall are statements, undecided.
 
 ### What it shows
 
