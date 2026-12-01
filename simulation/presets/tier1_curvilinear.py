@@ -18,8 +18,9 @@ from physics.kinematics import curvilinear
 from mathematics.angles import PI, degrees, polar
 from physics.kinematics.polygon import polygon_path
 from mathematics.vector import Y_HAT2, Vector, Vector2
-from simulation.datasets.huygens_centrifuga import HUYGENS_G
+from simulation.datasets.huygens_centrifuga import HUYGENS_FALL, HUYGENS_G
 from simulation.datasets.moon_test import (
+    NEWTON_MOON,
     MOON_MEAN_DISTANCE,
     MOON_SIDEREAL_PERIOD,
     newton_distance,
@@ -163,6 +164,24 @@ def s_bend(scene):
     scene.stop_at_time(decimal("13.34", SECOND))
 
 
+def _huygens_fall_evidence(scene):
+    """Evidence: the height a body falls through in one second under the Earth's surface pull, half g,
+    beside the fall Huygens printed (De vi centrifuga, Prop. V). The printed figure carries no
+    uncertainty, so the comparison is undecided; its least count is the Rhineland quarter inch."""
+    theory = "Huygens's g: the fall in one second at the Earth's surface pull, half g t^2"
+    prediction = surface_pull("earth") * decimal("0.5", DIMENSIONLESS) * decimal("1", SECOND) ** 2
+    return [(theory, prediction, HUYGENS_FALL)]
+
+
+def _newton_moon_evidence(scene):
+    """Evidence: the fall Newton's law gives the Moon in one minute, at 60 semidiameters by Picard's
+    radius and 27 d 7 h 43 min, beside the fall Newton printed (Principia, Book III, Prop. IV)."""
+    theory = "Newton's law: the Moon's pull at 60 semidiameters, its fall in one minute"
+    omega = 2.0 * PI / newton_period()
+    prediction = newton_distance() * omega * omega * decimal("0.5", DIMENSIONLESS) * decimal("60", SECOND) ** 2
+    return [(theory, prediction, NEWTON_MOON["Newton's moon test, the Moon's fall in one minute"])]
+
+
 def _preset(key, name, description, build, focus, strobe, evidence=None, no_evidence=None):
     return Preset(key, name, description, build, focus=focus, view="plane",
                   strobe=decimal(strobe, SECOND), tier=1, evidence=evidence,
@@ -193,7 +212,7 @@ TIER1_CURVILINEAR_PRESETS = [
     _preset("MOON_CENTRIPETAL_AS_NEWTON", "The Moon's centripetal acceleration, as Newton had it",
             "60 Earth semidiameters by Picard's radius, once round in 27 d 7 h 43 min: about "
             "1018 m/s and 2.7086 mm/s², 0.54 % below the modern run.", moon_as_newton, "Moon",
-            "86400"),
+            "86400", evidence=_newton_moon_evidence),
     _preset("NEWTONS_POLYGON", "Newton's polygon: kicks at equal intervals",
             "Four kicks toward the Earth per turn, 6, 12, 24 and 48, on the Moon's circle: each polygon's gap "
             "from the circle lies within its model error R(ωΔt)²/8, and its triangles from the centre are equal.",
@@ -201,7 +220,7 @@ TIER1_CURVILINEAR_PRESETS = [
     _preset("HUYGENS_CENTRIFUGA", "Huygens's De vi centrifuga",
             "A ball on a 1 m circle at the speed a stone gains falling half the radius: its "
             "acceleration v²/r is g, 9.8 m/s².", huygens_centrifuga, "Ball on the circle",
-            "0.1"),  # fmt: skip
+            "0.1", evidence=_huygens_fall_evidence),  # fmt: skip
     _preset("S_BEND", "An S-bend",
             "A road y = 20 sin(πx/100) m driven at 15 m/s along: the curvature is -0.01974/m at "
             "the first crest, zero at 100 m, and +0.01974/m at the second.", s_bend, "Car", "1", no_evidence="an idealized motion on a given curve with the scenario's own numbers: no measured motion is modelled"),
