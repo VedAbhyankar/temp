@@ -68,12 +68,13 @@ def make_calls(form: F.Form, *, scene_factory=Scene) -> Made:
     Stops at the first refused call. The one loop of W5: run and the sandbox's open both make the calls here."""
     scene = scene_factory()
     names: dict = {}
+    pool: dict = {}  # the engine's quantities, one object per distinct form value (see _engine)
     labels = {watch.call: watch.label for watch in form.watches}
     returned: list = []
     for position, call in enumerate(form.calls):
         passed: dict = {}
         try:
-            kwargs = {name: _engine(argument.value, names) for name, argument in call.args.items()}
+            kwargs = {name: _engine(argument.value, names, pool) for name, argument in call.args.items()}
             passed = kwargs.copy()
             result = getattr(scene, call.method)(**kwargs)
         except Exception as failure:  # noqa: BLE001 - every failure is classified here (E801 or E901)
@@ -162,12 +163,24 @@ def _stop_text(form: F.Form) -> str:
     return ""
 
 
-def _engine(value, names):
-    """An I4 value as the engine's argument (W5)."""
+def _engine(value, names, pool=None):
+    """An I4 value as the engine's argument (W5).
+
+    A quantity is one object per distinct form value: the pool holds the Quantity made for each, so a pure value written
+    twice (surface_pull(earth) in two bodies) reaches the engine as one quantity. The engine tracks identity: x - x is
+    exactly zero only for the same object (A0.20, mathematics/quantity.py), while two equal copies differ by their
+    ranges (0 +- 1.2e-7 for the accelerations of two bodies in one field). Correlated ranges are what make a meeting of
+    two bodies in the same field a line (A0.11, physics/kinematics/line_closed_form.py). The key is the three binary64
+    numbers' bits, so -0.0 and 0.0 stay two quantities, as the program writes them."""
     if isinstance(value, F.QuantityValue):
-        return value.to_quantity()
+        if pool is None:
+            return value.to_quantity()
+        key = (value.value.hex(), value.lower.hex(), value.upper.hex(), value.dimension, value.angle)
+        if key not in pool:
+            pool[key] = value.to_quantity()
+        return pool[key]
     if isinstance(value, F.Vector):
-        return Vector(*(component.to_quantity() for component in value.components))
+        return Vector(*(_engine(component, names, pool) for component in value.components))
     if isinstance(value, F.Text):
         return value.text
     if isinstance(value, F.Count):
@@ -181,7 +194,7 @@ def _engine(value, names):
     if isinstance(value, F.Build):
         module, _, attribute = value.builder.rpartition(".")
         builder = getattr(importlib.import_module(module), attribute)
-        return builder(**{name: _engine(part, names) for name, part in value.args.items()})
+        return builder(**{name: _engine(part, names, pool) for name, part in value.args.items()})
     raise NotImplementedError(f"a value of the kind {type(value).__name__} has no engine value yet (W5)")
 
 
