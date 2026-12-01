@@ -18,6 +18,10 @@ Each example is checked as a whole program: the header `language 1` and `scene "
 - [`body`](#body)
 - [`metric`](#metric)
 - [`path`](#path)
+- [`gravity`](#gravity)
+- [`switch`](#switch)
+- [`unregister`](#unregister)
+- [`heat_bath`](#heat_bath)
 
 ## `axes`
 
@@ -503,6 +507,169 @@ Words, each with the tier that needs it:
 The explainer says: "the path is a {kind}, read at the scene's clock".
 
 The example of `path` above sets this property.
+
+
+## `gravity`
+
+Syntax:
+
+```
+gravity <g>
+```
+
+Phase 2, at most once. The row needs tier 3, and the assumption A2.14 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| g | vector m/s^2 | L T^-2 | yes | none | none | A2.14 | 3 |
+
+Scene calls:
+
+- `Scene.set_gravity(field=g)`.
+
+The explainer says: "the uniform field of the scene is {g}".
+
+Example, the construct's own example:
+
+```scene
+gravity (0.0, -9.8) m/s^2
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The uniform field of the scene is (0.0, -9.8) m/s^2.
+- The run stops at 1 s.
+
+
+## `switch`
+
+Syntax:
+
+```
+switch <field> <state> [ from <time> ]
+```
+
+Phase 5, any number of times. The row needs tier 3, and the assumption A5.15 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| field | word: planet \| uniform_field | none | yes | none | none | A5.15 | 3 |
+| state | switch | none | yes | none | none | A5.15 | 3 |
+| time | quantity s | T | no | none | none | A5.15 | 3 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| field | planet | 3 | A5.15 |
+| field | uniform_field | 3 | A5.15 |
+
+Scene calls:
+
+- `Scene.set_field_on(name=field, on=state)`, made unless `time` is given.
+- `Scene.schedule_field(name=field, time=time, on=state)`, made when `time` is given.
+
+The explainer says: "the field {field} is turned {state}".
+
+Example, the construct's own example:
+
+```scene
+switch planet off from 3.0 s
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The field planet is turned off.
+- The run stops at 1 s.
+
+
+## `unregister`
+
+Syntax:
+
+```
+unregister <body> from <field>
+```
+
+Phase 4, any number of times. The row needs tier 3, and the assumption A5.15 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| body | ref body | none | yes | none | none | A5.15 | 3 |
+| field | word: planet \| uniform_field | none | yes | none | none | A5.15 | 3 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| field | planet | 3 | A5.15 |
+| field | uniform_field | 3 | A5.15 |
+
+Scene calls:
+
+- `Scene.unregister(name=field, object_id=body)`.
+
+The explainer says: "{body} is taken out of the field {field}".
+
+Example, the construct's own example:
+
+```scene
+body Ball
+  x 0.0 m
+
+unregister Ball from planet
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- A body named Ball.
+- Ball starts at 0.0 m, exact.
+- Ball is taken out of the field planet.
+- The run stops at 1 s.
+
+
+## `heat_bath`
+
+Syntax:
+
+```
+heat_bath <capacity>
+```
+
+Phase 2, at most once. The row needs tier 3, and the assumption A3.13 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| capacity | quantity J/K | M L^2 T^-2 Θ^-1 | yes | none | none | A3.13 | 3 |
+
+Scene calls:
+
+- `Scene.set_heat_bath(capacity=capacity)`.
+
+The explainer says: "the heat of the scene warms a bath of heat capacity {capacity}".
+
+Example, the construct's own example:
+
+```scene
+heat_bath 26469.7 J/K
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The heat of the scene warms a bath of heat capacity 26469.7 J/K, which is 26469.7 kg m^2/(s^2 K), exact.
+- The run stops at 1 s.
 
 
 ## Keywords

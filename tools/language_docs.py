@@ -89,7 +89,7 @@ def _banner(page: Path) -> str:
 
 
 # The declarations an example refers to but does not hold: they are shown with it, so the example checks as written.
-CONTEXT = {"accelerate": "body Ball\n  x 0.0 m\n\n"}
+CONTEXT = {"accelerate": "body Ball\n  x 0.0 m\n\n", "unregister": "body Ball\n  x 0.0 m\n\n"}
 
 
 def _checked(body: str, label: str, *, stop: bool = True) -> Checked:
