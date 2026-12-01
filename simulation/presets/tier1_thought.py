@@ -85,6 +85,7 @@ TIER1_THOUGHT_PRESETS = [
         view="plane",
         strobe=decimal("0.1", SECOND),
         tier=1,
+        no_evidence="a thought experiment on a train at constant velocity: the frames are argued, and no measured train is modelled",
     ),
     Preset(
         "FIRED_BACKWARDS_FROM_A_TRAIN",
@@ -96,6 +97,7 @@ TIER1_THOUGHT_PRESETS = [
         view="plane",
         strobe=decimal("0.2", SECOND),
         tier=1,
+        no_evidence="a thought experiment on a train at constant velocity: the frames are argued, and no measured train is modelled",
     ),
     Preset(
         "ONE_BALL_TWO_TRAINS",
@@ -107,5 +109,6 @@ TIER1_THOUGHT_PRESETS = [
         view="plane",
         strobe=decimal("0.1", SECOND),
         tier=1,
+        no_evidence="a thought experiment on a train at constant velocity: the frames are argued, and no measured train is modelled",
     ),
 ]

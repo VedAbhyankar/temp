@@ -78,6 +78,7 @@ TIER0_BENDS_PRESETS = [
         focus="Fast",
         view="horizontal",
         tier=0,
+        no_evidence="an alternate universe: a switch of the scene bends the law, and no measured motion of our universe is modelled",
     ),
     Preset(
         "ZENO_ON_A_LATTICE",
@@ -88,6 +89,7 @@ TIER0_BENDS_PRESETS = [
         focus="Achilles",
         view="horizontal",
         tier=0,
+        no_evidence="an alternate universe: a switch of the scene bends the law, and no measured motion of our universe is modelled",
     ),
     Preset(
         "TIME_RUN_BACKWARDS",
@@ -99,6 +101,7 @@ TIER0_BENDS_PRESETS = [
         focus="Ball",
         view="vertical",
         tier=0,
+        no_evidence="an alternate universe: a switch of the scene bends the law, and no measured motion of our universe is modelled",
     ),
     Preset(
         "CLOCK_THAT_ROUNDS",
@@ -110,6 +113,7 @@ TIER0_BENDS_PRESETS = [
         focus="Range gate",
         view="horizontal",
         tier=0,
+        no_evidence="an alternate universe: a switch of the scene changes the register; the Patriot's measured gate belongs to PATRIOT_CLOCK, and this world keeps its own register",
     ),
     Preset(
         "CLOCK_WITHOUT_A_LEAST_COUNT",
@@ -120,6 +124,7 @@ TIER0_BENDS_PRESETS = [
         focus="Range gate",
         view="horizontal",
         tier=0,
+        no_evidence="an alternate universe: a switch of the scene changes the register; the Patriot's measured gate belongs to PATRIOT_CLOCK, and this world keeps its own register",
     ),
     Preset(
         "RANGES_THAT_MISS",
@@ -131,5 +136,6 @@ TIER0_BENDS_PRESETS = [
         focus="Body",
         view="horizontal",
         tier=0,
+        no_evidence="an alternate universe: a switch of the scene bends the law, and no measured motion of our universe is modelled",
     ),
 ]

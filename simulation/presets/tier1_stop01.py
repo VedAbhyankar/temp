@@ -207,6 +207,7 @@ TIER1_STOP01_PRESETS = [
         strobe=decimal("0.25", SECOND),
         tier=1,
         shows=("velocity", "components"),
+        no_evidence="a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled",
     ),
     Preset(
         "AIR_PREVIEW",
@@ -220,6 +221,7 @@ TIER1_STOP01_PRESETS = [
         strobe=decimal("0.25", SECOND),
         tier=1,
         shows=("velocity", "components"),
+        no_evidence="a method case: a drag of the scenario's own coefficient, set in windows; no measured drag is modelled",
     ),
     Preset(
         "GALILEOS_CANNON_ON_THE_TOWER",
@@ -232,6 +234,7 @@ TIER1_STOP01_PRESETS = [
         strobe=decimal("0.4", SECOND),
         tier=1,
         shows=("velocity", "components", "time graphs"),
+        no_evidence="a thought experiment: Galileo's level shots from a tower, idealized; no measured shot is modelled",
     ),
     Preset(
         "LONG_SHOT",
@@ -243,6 +246,7 @@ TIER1_STOP01_PRESETS = [
         view="plane",
         tier=1,
         shows=("velocity", "components"),
+        no_evidence="a method case: the field's turning over the ground, idealized; no measured shot is modelled",
     ),
     Preset(
         "YBC_7289_DIAGONAL",
@@ -266,5 +270,6 @@ TIER1_STOP01_PRESETS = [
         strobe=decimal("0.25", SECOND),
         tier=1,
         shows=("velocity", "components"),
+        no_evidence="a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled",
     ),
 ]
