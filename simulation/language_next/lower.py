@@ -590,12 +590,26 @@ class _Lowering:
         if sample is None:
             raise NotLowered(f"{span}: a reading with no moment and no extreme is not answered yet (W6)")
         words = [step.text for step in steps]
+        if len(words) == 1 and words[0] in ("v", "a"):
+            return self._vector_reading(name, words[0], sample, span)
         if len(words) == 1 and words[0] in ("x", "y", "z"):
             role, axis = "x", words[0]
         elif len(words) == 2 and words[0] in ("v", "a") and words[1] in ("x", "y", "z"):
             role, axis = words[0], words[1]
         else:
             raise NotLowered(f"{span}: a reading with no axis, such as a vector, is not answered yet")
+        return self._axis_reading(name, role, axis, sample, span)
+
+    def _vector_reading(self, name, role, sample, span) -> F.Question:
+        """A vector reading `B.v at M` (W6): each axis of the scene's N axes read at the moment M, the readings in one
+        vector question (the parts in the axes' order). An extreme or a reading at each occurrence is not a vector yet."""
+        if sample.keyword.text != "at" or sample.moment.event is not None:
+            raise NotLowered(f"{span}: a vector reading takes one moment, not an extreme or each occurrence, yet (W6)")
+        parts = tuple(self._axis_reading(name, role, axis, sample, span) for axis in ("x", "y", "z")[:self.axes])
+        return F.Question("vector", span, None, {"parts": parts})
+
+    def _axis_reading(self, name, role, axis, sample, span) -> F.Question:
+        """A reading of one axis of a body (W6): its extreme, its value at each occurrence of an event, or at a moment."""
         args = {"body": F.Reference("body", name), "role": F.Word(role), "axis": F.Word(axis)}
         if sample.keyword.text in ("max", "min"):
             return F.Question("extreme", span, None, {**args, "kind": F.Word(sample.keyword.text)})

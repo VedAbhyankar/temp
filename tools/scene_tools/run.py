@@ -12,6 +12,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from mathematics.vector import Vector
 from simulation import data
 from simulation.language_next import answers as A
 from simulation.language_next import errors, numbers
@@ -137,6 +138,8 @@ def value_text(value) -> str:
         return f"{value.verdict} (gap {value.gap!r})"
     if hasattr(value, "verdict") and hasattr(value, "separation"):
         return f"{value.verdict} ({value.separation!r} standard uncertainties)"
+    if isinstance(value, Vector):  # a vector reading: each component's range, in the axes' order
+        return "(" + ", ".join(quantity_text(component) for component in value) + ")"
     if isinstance(value, (list, tuple)):
         return "[" + ", ".join(value_text(item) for item in value) + "]"
     return quantity_text(value)
