@@ -111,6 +111,11 @@ def _is_bare(token):
     return span.start_line == span.end_line and span.end_col - span.start_col + 1 == len(token.text)
 
 
+def _a(kind: str) -> str:
+    """The kind of a declaration with its article: `a let`, `an ask`."""
+    return ("an " if kind[:1] in "aeiou" else "a ") + kind
+
+
 def _span(file, span, label=None):
     last = span.end_col if span.end_line == span.start_line else span.start_col
     return errors.Span(file, span.start_line, span.start_col, last, label)
@@ -250,7 +255,7 @@ class _Names:
         name = token.text
         if name in self.lexicon.keywords:
             self.report("E302", _span(self.file, token.span),
-                        f"{name} is a keyword and cannot name a {kind}.", None)
+                        f"{name} is a keyword and cannot name {_a(kind)}.", None)
         elif name in self.lexicon.units:
             self.report("E303", _span(self.file, token.span),
                         f"{name} is the symbol of {self.lexicon.units[name].name_text}, a unit, and cannot name "
@@ -258,7 +263,7 @@ class _Names:
                         f"choose another name, such as {name}0 or pull; a unit's symbol is reserved in the language.")
         elif name in self.lexicon.functions:
             self.report("E304", _span(self.file, token.span),
-                        f"{name} is a function and cannot name a {kind}.", None)
+                        f"{name} is a function and cannot name {_a(kind)}.", None)
 
     # ---- references (S3, S5, S6) -------------------------------------------------------------------------------
 

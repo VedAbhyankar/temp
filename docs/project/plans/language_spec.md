@@ -644,11 +644,12 @@ moment        = "each" NAME | primary reading_tail ;
 primary       = NUMBER [ unit ] [ uncertainty ]                  (* a number, or a quantity *)
               | NAME [ arguments ]                              (* a name, or a call *)
               | STRING                                         (* a quoted name *)
-              | "(" expr { "," expr } ")" [ unit ]              (* a parenthesis, or a vector *)
+              | "(" component { "," component } ")" [ unit ]   (* a parenthesis, or a vector *)
               | record ;
 arguments     = "(" [ argument { "," argument } ] ")" ;
 argument      = NAME ( "=" expr | expr_after_name ) | expr_not_name ;
 record        = "dataset" NAME STRING ;
+component     = expr [ "to" expr ] ;                            (* a vector's component; the ends form (parity cause B) *)
 uncertainty   = "+-" NUMBER [ unit ] | "(" ( "quoted" | "exactly" | NUMBER "to" NUMBER ) ")" ;   (* K3 *)
 
 (* The left-factored forms the parser uses where a NAME has been read (section 2.10); they build the nodes of the

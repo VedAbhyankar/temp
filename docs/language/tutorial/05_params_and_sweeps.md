@@ -160,6 +160,20 @@ tests/language/tutorial/05_error_sweep_step.scene: 1 errors.
 
 The sweeps of a program give a family of at most 1000 members, and a param is swept once.
 
+## The whole family from the command line
+
+`world_next.py run` on a program with a sweep runs every member and prints each member's answers as a table, one row
+a member. The same program is checked by `check`, which lists the members it lowers to.
+
+<!-- run: run 05_sweep_launch.scene -->
+```console
+$ python tools/world_next.py run tests/language/tutorial/05_sweep_launch.scene
+member                             range
+05_sweep_launch[elevation=30 deg]  35.26455444210176 m (35.21259291787056 to 35.31651596633296), proven
+05_sweep_launch[elevation=45 deg]  40.72935059634505 m (40.68692418946818 to 40.77177700322192), proven
+05_sweep_launch[elevation=60 deg]  35.270000000001545 m (35.239999999997302 to 35.300000000005788), proven
+```
+
 ## The inverse question: find
 
 A sweep answers "what range does this angle give?". `find` runs the question the other way round: for what angle

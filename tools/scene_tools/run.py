@@ -12,6 +12,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from mathematics.vector import Vector
 from simulation import data
 from simulation.language_next import answers as A
 from simulation.language_next import errors, numbers
@@ -31,6 +32,9 @@ def run(argv) -> int:
     if outcome.text:
         print(outcome.text)
         return outcome.status
+    if outcome.family is not None:
+        print(family_table(outcome.family, outcome.sources))
+        return outcome.status
     print(f"{path.name}: run to {outcome.result.stop}.")
     for line in watch_lines(outcome.result, outcome.form):
         print(line)
@@ -43,9 +47,10 @@ class Outcome:
     """A run's outcome: its status (0 done, 1 an error of the person's, 2 the compiler's), the text of its error or
     reason (`text`, empty when it ran), and on a run: the run, the form, the answers (W6 to W9) and the sources."""
 
-    def __init__(self, status, text="", result=None, form=None, answered=None, sources=None):
+    def __init__(self, status, text="", result=None, form=None, answered=None, sources=None, family=None):
         self.status, self.text = status, text
         self.result, self.form, self.answered, self.sources = result, form, answered, sources or {}
+        self.family = family  # a program with sweeps: one (key, run, answers, errors) a member (W1), else None
 
 
 def execute(text: str, *, file: str, folder=None) -> Outcome:
@@ -57,6 +62,8 @@ def execute(text: str, *, file: str, folder=None) -> Outcome:
     if checked.errors:
         report = errors.format_report(checked.errors, checked.sources) + "\n" + pipeline.summary_text(checked)
         return Outcome(1, report, sources=sources)
+    if checked.family:
+        return family_outcome(checked.family, file, sources)
     if checked.form is None:
         return Outcome(2, f"run: {file}: {checked.lowering}.", sources=sources)
     result = R.run(checked.form)
@@ -66,6 +73,50 @@ def execute(text: str, *, file: str, folder=None) -> Outcome:
     answered = A.answer_questions(result, checked.form)
     status = 1 if any(a.error is not None for a in answered) else 0
     return Outcome(status, "", result, checked.form, answered, sources)
+
+
+def family_outcome(family, file: str, sources) -> Outcome:
+    """Each member of a family run to its stop and answered (W1): one row a member, its answers in order, and the errors of
+    the members that do not run. The status is 1 where a member holds an error of the person's, else 0."""
+    rows, status = [], 0
+    for key, form in family:
+        result = R.run(form)
+        if not result.ok:
+            status = 1
+            rows.append((key, None, [errors.format_error(error, sources) for error in result.errors]))
+            continue
+        answered = A.answer_questions(result, form)
+        if any(answer.error is not None for answer in answered):
+            status = 1
+        rows.append((key, answered, []))
+    return Outcome(status, "", sources=sources, family=rows)
+
+
+def family_table(rows, sources) -> str:
+    """The table of a family's answers (W1): a row a member, a column a named answer, each cell its value with its
+    range and its label, or E802 where the run cannot answer it; the errors and the E802 blocks follow the table."""
+    answers = next((answered for _key, answered, _errs in rows if answered), [])
+    names = [answer.name or f"answer {index}" for index, answer in enumerate(answers, start=1)]
+    table = [["member"] + names]
+    notes = []
+    for key, answered, run_errors in rows:
+        if answered is None:
+            table.append([key] + ["error"] * len(names))
+            notes.extend(run_errors)
+            continue
+        cells = [key]
+        for answer in answered:
+            if answer.error is not None:
+                cells.append("E802")
+                notes.append(errors.format_error(answer.error, sources))
+            elif isinstance(answer.value, data.Comparison):
+                cells.append(answer.label)
+            else:
+                cells.append(f"{value_text(answer.value)}, {answer.label}")
+        table.append(cells)
+    widths = [max(len(row[column]) for row in table) for column in range(len(table[0]))]
+    lines = ["  ".join(cell.ljust(width) for cell, width in zip(row, widths)).rstrip() for row in table]
+    return "\n".join(lines + notes)
 
 
 def watch_lines(result, form) -> list:
@@ -137,6 +188,8 @@ def value_text(value) -> str:
         return f"{value.verdict} (gap {value.gap!r})"
     if hasattr(value, "verdict") and hasattr(value, "separation"):
         return f"{value.verdict} ({value.separation!r} standard uncertainties)"
+    if isinstance(value, Vector):  # a vector reading: each component's range, in the axes' order
+        return "(" + ", ".join(quantity_text(component) for component in value) + ")"
     if isinstance(value, (list, tuple)):
         return "[" + ", ".join(value_text(item) for item in value) + "]"
     return quantity_text(value)

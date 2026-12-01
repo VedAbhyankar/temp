@@ -86,6 +86,14 @@ class At:
 
 
 @dataclass(frozen=True)
+class VectorAt:
+    """A vector reading at a moment (`B.v at M`): one At per axis, in the axes' order; its value is a Vector of them."""
+
+    parts: tuple
+    span: object = E802_SPAN
+
+
+@dataclass(frozen=True)
 class AtEach:
     """`R at each E`: the reading at each occurrence of the event."""
 
@@ -277,6 +285,8 @@ def from_form(question: F.Question):
         return Window(Event(args["event"].name, args["k"].n, span), span)
     if question.kind == "compare":
         return Compare(from_form(args["left"]), from_form(args["right"]), span)
+    if question.kind == "vector":
+        return VectorAt(tuple(from_form(part) for part in args["parts"]), span)
     of = Component(args["body"].name, args["role"].word, AXES[args["axis"].word], span)
     if question.kind == "extreme":
         return Extreme(of, args["kind"].word, span)
@@ -317,8 +327,21 @@ def _answer(run, question) -> Answer:
         return _evidence(run, question)
     if isinstance(question, Variant):
         raise TypeError("a variant needs the form's other run: call variant(make_run, question) (W7)")
+    if isinstance(question, VectorAt):
+        return _vector(run, question)
     value, label = _value(run, question)
     return Answer(value=value, label=label, run=run)
+
+
+def _vector(run, question: VectorAt) -> Answer:
+    """A vector reading: each axis's reading (answer), its values as a Vector; the first axis's error stands for all
+    (E802), and the label is estimated where any axis's is."""
+    parts = [answer(run, part) for part in question.parts]
+    for part in parts:
+        if part.error is not None:
+            return Answer(error=part.error, run=run)
+    label = "estimated" if any(part.label == "estimated" for part in parts) else "proven"
+    return Answer(value=Vector(*(part.value for part in parts)), label=label, run=run)
 
 
 def _value(run, question):
@@ -448,11 +471,16 @@ def _at(run, component, t):
     """A reading at moment t (seconds): the quadratic of the step that holds it, or the sample at a sample's moment."""
     times, rows = _samples(run, component)
     last = _end_of_run(run, times)
-    if t > last:
+    # a run may run backward (a negative step): its times fall, and the moments beyond its stop lie on its own side
+    direction = 1.0 if last >= times[0] else -1.0
+    if (t - last) * direction > 0.0:
         raise _Cannot(_past_stop(run, f"the moment {t:g} s", last))
-    if t < times[0]:
+    if (t - times[0]) * direction < 0.0:
         raise _Cannot(f"the moment {t:g} s is outside the run, which holds {times[0]:g} s to {last:g} s")
-    index = bisect.bisect_right(times, t) - 1
+    if direction > 0.0:
+        index = bisect.bisect_right(times, t) - 1
+    else:  # the times fall: the step that holds t is the last step whose start is not before t
+        index = bisect.bisect_right([-moment for moment in times], -t) - 1
     if times[index] == t or index >= len(times) - 1:
         return rows[index][component.role]
     return _quadratic(rows[index], _tau(t, times[index]), component.role)
