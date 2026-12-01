@@ -7,6 +7,8 @@
     python tools/world_next.py explain CODE     an error code's page (T5)
     python tools/world_next.py bends [ID]       the assumptions a scene may bend, or one at length (T6)
     python tools/world_next.py pin [PART ...]   write worlds/scene.lock; pin --check exits 1 on a change (T7)
+    python tools/world_next.py run FILE         check, run to the stop, print the watches and the answers (T8)
+    python tools/world_next.py ask FILE EXPR    answer one expression on one run (T8); --each reads them (T8)
 
 Each command is the module tools/scene_tools/COMMAND.py. The present tools/world.py stays as it is until the switch (M8).
 The exit status is 0 when the work is done, 1 when a program holds an error, and 2 when the command line is malformed
@@ -24,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-COMMANDS = ("check", "fmt", "lower", "explain", "bends", "pin")
+COMMANDS = ("check", "fmt", "lower", "explain", "bends", "pin", "run", "ask")
 
 
 def main(argv=None) -> int:
