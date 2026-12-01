@@ -3376,3 +3376,6 @@ amended where the ruling changes it.
   cases (named in `SPRINT_CASES`) are left as they stand. A sprint's golden message is the code's template and then
   its details (E1), so E736's golden follows the table. `none` lowers to the word, and the run maps it to None. The
   tier letters, a bend's range, the includes and the sweeps lower in B23b.
+- B25: a question's time or event past the run's stop is no answer the run gives: E802, naming the stop. The
+  questions lower into the form (I5) as the statements do, so `ask` reads its program's own text; B25b builds it. A
+  reading's label "estimated" is its own, from the reading's source, where the scene-level estimate covers several.
