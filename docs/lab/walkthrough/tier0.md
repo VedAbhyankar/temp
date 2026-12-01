@@ -32,7 +32,8 @@ Text in `code` is copied from the sandbox, exactly as it prints it; every such f
 18. Speeds, meetings and finishes: [Cruising at five speeds](preset:CRUISING_SWEEP), [Two cars that may have met](preset:TWO_CARS_THAT_MAY_HAVE_MET), [The meeting of two ranges](preset:MEETING_OF_RANGES), [A chase at equal speeds](preset:CHASE_AT_EQUAL_SPEEDS), [Zeno's race at four speed ratios](preset:ZENO_SPEED_RATIOS), [The tortoise speeds up](preset:TORTOISE_SPEEDS_UP), [A timed finish](preset:TIMED_FINISH)
 19. Ranges in motion and a folio's roots: [A range in motion](preset:RANGE_IN_MOTION), [Range by its input](preset:RANGE_BY_ITS_INPUT), [Galileo's own roots on folio 116v](preset:GALILEOS_TRUNCATED_ROOTS)
 20. Galileo's ship: [Galileo's cabin: the jump fore and aft](preset:GALILEOS_SHIP_CABIN), [The deck jump at five ship speeds](preset:DECK_SPEED_SWEEP), [A ship that flutters](preset:SHIP_THAT_FLUTTERS)
-21. The limit: a thrown ball
+21. Galileo's plane, the Third Day: [Galileo's inclined plane, the Third Day](preset:GALILEOS_INCLINED_PLANE)
+22. The limit: a thrown ball
 
 ## 1. A body on a line and its clock: [Ball dropped from 20 m](preset:BALL_DROP)
 
@@ -619,7 +620,27 @@ The mark reads `x = 4.1598 ± 0.00021 m` at `v = 5.4 ± 7.2e-13 m/s`, and the ca
 
 The deck jumps are no longer equal. The forward jumper is 5.6 − 4.1598 = 1.4402 m ahead of the mark, and the aft jumper is 2.4 − 4.1598 = −1.7598 m behind it. Their sum is −0.3196 m, and by hand −a t² = −0.5 × 0.8² = −0.32 m, the sum the preset names. The sum is the deck's extra displacement, ½ a t² = 0.16 m, counted twice and with the sign reversed, so it vanishes when the deck's acceleration vanishes.
 
-## 21. The limit: a thrown ball
+## 21. Galileo's plane, the Third Day: [Galileo's inclined plane, the Third Day](preset:GALILEOS_INCLINED_PLANE)
+
+In the Third Day of *Two New Sciences* Salviati describes the plank: a channel of about 12 cubits, one end raised by one or two cubits, and a bronze ball rolling down it. The ball slows the fall enough to time it, and the record gives the times of the distances. This preset builds that apparatus and Drake's plane of folio 107v together, and the Evidence panel sets the folio's eight distances beside the law of squares. Each pull along the plank is the Earth's surface pull times the slope, `sin(theta) = lift / length`.
+
+### [Galileo's inclined plane, the Third Day](preset:GALILEOS_INCLINED_PLANE)
+
+Load it (`python3 -m viz --preset GALILEOS_INCLINED_PLANE`). Three balls start at rest at 0 m. `Ball, plank lifted 1 cubit` and `Ball, plank lifted 2 cubits` are on the Third Day's plank of 12 cubits, with slopes 1/12 and 2/12. `Ball, folio 107v's plane (60 in 2100 punti)` is on Drake's plane, with slope 60/2100. Each ball has watches at the quarter, half, two thirds, three quarters and whole of the plank, and the folio's ball has a watch at each of the folio's eight distances. The step is `0.001 s`, and the run stops when the 1-cubit ball reaches the end at 6.8052 m.
+
+The run stops at `t = 4.079 ± 1.8e-15 s`, after 4079 steps. The readings are: the 1-cubit ball at `x = 6.8063 ± 0.0017 m` with `v = 3.33806 ± 2.1e-8 m/s`, the 2-cubit ball at `x = 13.6126 ± 0.0034 m` with `v = 6.67612 ± 4.1e-8 m/s`, and the folio's ball at `x = 2.33359 ± 0.00058 m` with `v = 1.14448 ± 6.9e-9 m/s`. The calculator gives `6.80797 ± 4.1e-8 m`, `13.6159 ± 8.2e-8 m` and `2.33416 ± 1.5e-8 m`.
+
+By hand, the 1-cubit slope gives a = 9.82022 / 12 = 0.81835 m/s². At 4.079 s, ½ × 0.81835 × 4.079² = 6.808 m and the speed is 0.81835 × 4.079 = 3.338 m/s. The 2-cubit ball has twice the acceleration, 1.63670 m/s², and reaches 13.616 m. The folio's plane has a = 9.82022 × 60 / 2100 = 0.28058 m/s², and at 4.079 s it has moved 2.3345 m at 1.1445 m/s.
+
+The Events table holds the watches, each validated. The 1-cubit ball reaches its quarter, 1.7013 m, at `2.0395 ± 0.031 s`, its half, 3.4026 m, at `2.884 ± 0.044 s`, and its whole, 6.8052 m, at `4.0785 ± 0.061 s`. The quarter takes 2.0395 / 4.0785 = 0.500 of the whole, which is the Third Day's "one half" of the quarter's time. The 2-cubit ball reaches the whole at `2.884 ± 0.044 s`, and 4.079 / 2.884 = 1.414, the square root of two: doubling the slope divides the time by √2.
+
+The folio's ball passes its eight distances at `0.467 ± 0.0041 s`, `0.9405 ± 0.0076 s`, `1.4235 ± 0.011 s`, `1.891 ± 0.015 s`, `2.3665 ± 0.018 s`, `2.8465 ± 0.021 s`, `3.3185 ± 0.025 s` and `3.7815 ± 0.028 s`. Divided by the distance's number 1 to 8, these times are 0.467, 0.470, 0.475, 0.473, 0.473, 0.474, 0.474 and 0.473 s. The equal times of the folio's table are the times the plank gives, to a part in a hundred.
+
+The Evidence panel fits the folio's eight distances to d = k n². Under the least count of a rule, `n = 1` gives `32.9778` against the folio's `33 ± 0.289` punti, `0.08 sigma, agrees`; `n = 2` gives `131.911` against `130 ± 0.5`, `3.82 sigma, in tension`. Under a tenth of a beat as the error, every distance agrees with the law of squares within 0.5 sigma, and the rival law of uniform speed, d = c n, disagrees at 60.17 sigma for the first distance. The unit the plank implies, u = √(2 k punto / a) = 0.473393 s, is set beside Drake's beat of 0.55 s, which Drake prints without an uncertainty, so that verdict reads `undecided`.
+
+The run carries its model error: `3.08e-06` for the uniform field over the plank, the first omitted term 2 g dh / R, which by hand is 2 × 9.82 × 1 m / 6.37 × 10⁶ m = 3.08 × 10⁻⁶ m/s².
+
+## 22. The limit: a thrown ball
 
 A ball thrown at 20 m/s and 45° up from level ground lands 40.8 m away, R = v² sin 2θ / g = 400/9.8 = 40.816 m. Where is it as it flies? Two numbers at once: how far along, and how high. Tier 0 has one number per body.
 
