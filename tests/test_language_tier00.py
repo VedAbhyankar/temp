@@ -247,9 +247,12 @@ def test_each_body_call_is_chosen_by_its_deciding_property(table):
     """S32's choice as the five templates of the row give it (W1: one condition a template)."""
     found = []
     for call in table.top["body"].calls:
-        condition = ("unless", call["unless"]) if "unless" in call else ("when", call["when"])
+        if "unless_any" in call:
+            condition = ("unless_any", tuple(call["unless_any"]))
+        else:
+            condition = ("unless", call["unless"]) if "unless" in call else ("when", call["when"])
         found.append((call["method"], *condition))
-    assert found == [("add_object", "unless", "mass"), ("add_rate_object", "when", "rate"),
+    assert found == [("add_object", "unless_any", ("mass", "gm", "rate")), ("add_rate_object", "when", "rate"),
                      ("add_body", "when", "mass"), ("add_body", "when", "gm"), ("add_rigid_body", "when", "shape")]
 
 

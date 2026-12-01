@@ -25,8 +25,9 @@ once = true
 tier = "0"
 assumption = "A1.14"
 since = 1
+# set_axes is made only where N is not 1 (W3, K1, B23): the call's `not_if` reads the slot's value, which the default fills.
 calls = [
-  { method = "set_axes", args = { axes = "axes" }, when = "axes" },
+  { method = "set_axes", args = { axes = "axes" }, when = "axes", not_if = { axes = "1" } },
 ]
 say = "the scene has {axes} axes"
 example = "axes 2"
@@ -119,9 +120,9 @@ example = "clock register 0.1 s places 23"
 # Open points (K2; the sprint's report):
 #  - the calls. W1 gives a template one condition and W2 makes every template whose condition holds, so S32's choice
 #    over the set of properties is not fully expressible. add_rate_object, add_body (by mass, by gm) and
-#    add_rigid_body are conditioned on their deciding property. add_object is conditioned on `unless = "mass"`, which
-#    also fires for a body with gm or rate; that overlap, and mass with shape (add_rigid_body and add_body), is for
-#    B23 to decide (a condition form that reads none of several slots, or the lowering's order of S32).
+#    add_rigid_body are conditioned on their deciding property. add_object is conditioned on `unless_any` of mass, gm and
+#    rate (K2, B23: a body with none of them is made by add_object alone). Mass with shape is the lowering's order of
+#    S32: add_rigid_body is made where shape is stated, and E423 refuses the two together.
 #  - shape: add_rigid_body names the slot `shape`, whose row K8 adds; until then `shape` is not a slot, so a body
 #    with a shape gives E222 (signatures.check reads a block's property against the table's properties).
 #  - the matcher (B17) checks a block's properties only against rows of their own; a body's x, v, a, mass, ... are
@@ -155,7 +156,7 @@ assumption = "A0.14"
 since = 1
 # S32's choice by the deciding property. add_object is the case with none of rate, gm or mass (see the open points).
 calls = [
-  { method = "add_object", args = { name = "name", x = "x", v = "v", a = "a" }, unless = "mass" },
+  { method = "add_object", args = { name = "name", x = "x", v = "v", a = "a" }, unless_any = ["mass", "gm", "rate"] },
   { method = "add_rate_object", args = { name = "name", x = "x", rate = "rate" }, when = "rate" },
   { method = "add_body", args = { name = "name", x = "x", v = "v", mass = "mass", radius = "radius" }, when = "mass" },
   { method = "add_body", args = { name = "name", x = "x", v = "v", mass = "none", gm = "gm", radius = "radius" }, when = "gm" },

@@ -32,7 +32,7 @@ import re
 from dataclasses import dataclass
 
 from mathematics.quantity import Dimension
-from simulation.language_next import errors, evaluate, signatures, syntax as S, tables, types
+from simulation.language_next import errors, evaluate, signatures, stance, syntax as S, tables, types
 from simulation.language_next.syntax import TokenKind
 
 _INTEGER = re.compile(r"[0-9]+")
@@ -422,17 +422,10 @@ class _Checker:
         self.construct(child, prop)
 
 
-def _axes(tree, sources, file) -> int:
-    """The scene's axes: the count of its `axes` construct (B16), one where the program names none."""
-    for node in _statements(tree):
-        if isinstance(node, S.Construct) and node.word.text == "axes" and node.phrase.items:
-            expr = node.phrase.items[0].expression
-            if expr is not None:
-                line = sources[file][expr.span.start_line - 1]
-                written = line[expr.span.start_col - 1: expr.span.end_col]
-                if _INTEGER.fullmatch(written):
-                    return int(written)
-    return 1
+def _axes(tree, sources, file, table) -> int:
+    """The program's axes N (S34), as stance.py finds it (B23): the count its vectors have, which a stated `axes` line
+    must equal (E420), or the stated count where no vector is written, and one axis where neither is."""
+    return stance.check(tree, file=file, source="\n".join(sources[file]), table=table).axes
 
 
 def _statements(tree):
@@ -473,7 +466,7 @@ def check(tree, *, file="program.scene", sources, env=None, names=None, table=No
     table is the construct table (tables.load_constructs by default)."""
     constructs = table if table is not None else tables.load_constructs()
     loaded = tables.load(1)
-    axes = _axes(tree, sources, file)
+    axes = _axes(tree, sources, file, constructs)
     kinds = {} if names is None else {name: declared.kind for (_, name), declared in names.declarations.items()}
     checker = _Checker(file, sources, dict(env or {}), constructs, loaded.units, loaded.functions, axes, kinds)
     for statement in _statements(tree):
