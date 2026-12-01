@@ -448,11 +448,16 @@ def _at(run, component, t):
     """A reading at moment t (seconds): the quadratic of the step that holds it, or the sample at a sample's moment."""
     times, rows = _samples(run, component)
     last = _end_of_run(run, times)
-    if t > last:
+    # a run may run backward (a negative step): its times fall, and the moments beyond its stop lie on its own side
+    direction = 1.0 if last >= times[0] else -1.0
+    if (t - last) * direction > 0.0:
         raise _Cannot(_past_stop(run, f"the moment {t:g} s", last))
-    if t < times[0]:
+    if (t - times[0]) * direction < 0.0:
         raise _Cannot(f"the moment {t:g} s is outside the run, which holds {times[0]:g} s to {last:g} s")
-    index = bisect.bisect_right(times, t) - 1
+    if direction > 0.0:
+        index = bisect.bisect_right(times, t) - 1
+    else:  # the times fall: the step that holds t is the last step whose start is not before t
+        index = bisect.bisect_right([-moment for moment in times], -t) - 1
     if times[index] == t or index >= len(times) - 1:
         return rows[index][component.role]
     return _quadratic(rows[index], _tau(t, times[index]), component.role)
