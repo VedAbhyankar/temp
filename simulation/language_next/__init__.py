@@ -24,4 +24,5 @@ The present compiler stays in simulation/language/ until the switch (M8). Each m
 - printer.py (B22): the canonical printer of K1 to K9, a checked tree written as the program's text in K5's order;
 - stance.py (B19): the tiers, the bends and the axes of S30 to S34: the tier a program needs (E501, E502), the bends against simulation.universe.BENDS (E503, E504), the program-wide axes (E419, E420, E422) (check);
 - lower.py (B23): the lowering of W2 and W3 to the intermediate form of I1 to I3, with the six phases, the K5 groups and the stable order, and E224 for a row not built (lower);
+- run.py (B24): the run of W5, a Scene made from the form with its calls in order and each reference turned into its id, E801 at the argument's span naming the assumption (A0.39), E901 for any other exception (run);
 """
