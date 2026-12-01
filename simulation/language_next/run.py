@@ -68,7 +68,8 @@ def run(form: F.Form, *, scene_factory=Scene) -> Run:
             return _failed(scene, names, returned, call, failure, passed, form)
         returned.append(result)
         if call.method in MAKERS and "name" in call.args and isinstance(call.args["name"].value, F.Text):
-            names[("body", call.args["name"].value.text)] = result.id
+            # a body with no id (add_path's PrescribedPath) is named by the object add_path returns
+            names[("body", call.args["name"].value.text)] = getattr(result, "id", result)
         if position in labels:
             names[("watch", labels[position])] = result
     try:
