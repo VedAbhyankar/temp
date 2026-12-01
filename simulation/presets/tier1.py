@@ -540,6 +540,7 @@ TIER1_PRESETS = [
         strobe=decimal("0.25", SECOND),
         compare=(decimal("0.01", SECOND), decimal("0.001", SECOND)),
         tier=1,
+        no_evidence="an idealized projectile with the scenario's own numbers: no drag, and no measured flight is modelled",
     ),
     Preset(
         "PROJECTILE_IN_COMPONENTS",
@@ -552,6 +553,7 @@ TIER1_PRESETS = [
         strobe=decimal("0.5", SECOND),
         tier=1,
         shows=("displacement", "velocity", "acceleration", "components", "time graphs"),
+        no_evidence="an idealized projectile with the scenario's own numbers: no drag, and no measured flight is modelled",
     ),
     Preset(
         "SAME_UPWARD_SPEED",
@@ -563,6 +565,7 @@ TIER1_PRESETS = [
         view="plane",
         strobe=decimal("0.5", SECOND),
         tier=1,
+        no_evidence="an idealized projectile with the scenario's own numbers: no drag, and no measured flight is modelled",
     ),
     Preset(
         "COMPLEMENTARY_ANGLES",
@@ -573,6 +576,7 @@ TIER1_PRESETS = [
         focus="45 degrees",
         view="plane",
         tier=1,
+        no_evidence="an idealized projectile with the scenario's own numbers: no drag, and no measured flight is modelled",
     ),
     Preset(
         "ROLLED_OFF_A_TABLE",
@@ -584,6 +588,7 @@ TIER1_PRESETS = [
         view="plane",
         strobe=decimal("0.1", SECOND),
         tier=1,
+        no_evidence="an idealized motion with the scenario's own numbers: no measured motion is modelled",
     ),
     Preset(
         "SEMI_PARABOLA",
@@ -595,6 +600,7 @@ TIER1_PRESETS = [
         view="plane",
         strobe=decimal("1", SECOND),
         tier=1,
+        no_evidence="Galileo's semi-parabola, a consequence of the vacuum law under a constant pull: the scenario's own numbers, and no measured fall is modelled",
     ),
     Preset(
         "MONKEY_AND_HUNTER",
@@ -606,6 +612,7 @@ TIER1_PRESETS = [
         view="plane",
         strobe=decimal("0.1", SECOND),
         tier=1,
+        no_evidence="a thought experiment: the argument is the scenario's, and no measured motion is modelled",
     ),
     Preset(
         "CLIFF_LAUNCH",
@@ -617,6 +624,7 @@ TIER1_PRESETS = [
         view="plane",
         strobe=decimal("0.25", SECOND),
         tier=1,
+        no_evidence="an idealized projectile with the scenario's own numbers: no drag, and no measured flight is modelled",
     ),
     Preset(
         "KICK_TO_THE_SIDE",
@@ -628,6 +636,7 @@ TIER1_PRESETS = [
         view="solid",
         strobe=decimal("0.25", SECOND),
         tier=1,
+        no_evidence="an idealized projectile with the scenario's own numbers: no drag, and no measured flight is modelled",
     ),
     Preset(
         "RIVER_CROSSING",
@@ -639,6 +648,7 @@ TIER1_PRESETS = [
         view="plane",
         strobe=decimal("5", SECOND),
         tier=1,
+        no_evidence="an idealized motion with the scenario's own numbers: no measured motion is modelled",
     ),
     Preset(
         "RAIN_AND_CAR",
@@ -649,6 +659,7 @@ TIER1_PRESETS = [
         view="plane",
         strobe=decimal("1", SECOND),
         tier=1,
+        no_evidence="an idealized motion with the scenario's own numbers: no measured motion is modelled",
     ),
     Preset(
         "SIDEWAYS_BURN",
@@ -660,6 +671,7 @@ TIER1_PRESETS = [
         view="plane",
         strobe=decimal("1", SECOND),
         tier=1,
+        no_evidence="an idealized motion with the scenario's own numbers: no measured motion is modelled",
     ),
     Preset(
         "GALILEOS_CHORDS",
@@ -671,6 +683,7 @@ TIER1_PRESETS = [
         view="plane",
         strobe=decimal("0.5", SECOND),
         tier=1,
+        no_evidence="Galileo's theorem of chords, argued from geometry on a frictionless slide: no measured slide is modelled",
     ),
     Preset(
         "SLANTED_ACCELERATION",
@@ -682,6 +695,7 @@ TIER1_PRESETS = [
         view="plane",
         strobe=decimal("0.25", SECOND),
         tier=1,
+        no_evidence="an idealized motion with the scenario's own numbers: no measured motion is modelled",
     ),
     Preset(
         "THROWN_AT_A_WALL",
@@ -693,6 +707,7 @@ TIER1_PRESETS = [
         view="plane",
         strobe=decimal("0.25", SECOND),
         tier=1,
+        no_evidence="an idealized projectile with the scenario's own numbers: no drag, and no measured flight is modelled",
     ),
     Preset(
         "PASSING_SHIPS",
@@ -704,6 +719,7 @@ TIER1_PRESETS = [
         view="plane",
         strobe=decimal("2", SECOND),
         tier=1,
+        no_evidence="an idealized motion with the scenario's own numbers: no measured motion is modelled",
     ),
     Preset(
         "CROSSING_STRAIGHT_OVER",
@@ -715,6 +731,7 @@ TIER1_PRESETS = [
         view="plane",
         strobe=decimal("5", SECOND),
         tier=1,
+        no_evidence="an idealized motion with the scenario's own numbers: no measured motion is modelled",
     ),
     Preset(
         "BALL_FROM_A_MOVING_CART",
@@ -726,6 +743,7 @@ TIER1_PRESETS = [
         view="plane",
         strobe=decimal("0.25", SECOND),
         tier=1,
+        no_evidence="an idealized motion with the scenario's own numbers: no measured motion is modelled",
     ),
     Preset(
         "CLIMB_IN_A_CROSSWIND",
@@ -737,5 +755,6 @@ TIER1_PRESETS = [
         view="solid",
         strobe=decimal("10", SECOND),
         tier=1,
+        no_evidence="an idealized motion with the scenario's own numbers: no measured motion is modelled",
     ),
 ]
