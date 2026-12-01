@@ -3357,3 +3357,9 @@ amended where the ruling changes it.
   table. A vector of the wrong count of components in a slot is E401 at the slot; the program-wide count of axes
   is B19's (E419, E420). The unit's words in a help (`kilograms per cubic metre`) come from the units table's
   `name_text`.
+- B20: the parser takes a second `scene` header at the top level into the tree, and the counts report it (E601),
+  so the error names the first header's line. An error's message and help are one line each, never wrapped; a golden
+  block wrapped in this text is read with its breaks folded. W4's six default records arrive as their rows are built
+  (the collisions, gravitation and relativity rows of K5, K6 and later); until then the records are those of the rows
+  built. A program with no tier line has a tier record: the tier it needs, by S30, with the assumption "the tier
+  read from the constructs" (S36), built by B19's `stance.py` and recorded by `defaults.py`.
