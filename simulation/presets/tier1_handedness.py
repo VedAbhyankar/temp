@@ -79,20 +79,20 @@ TIER1_HANDEDNESS_PRESETS = [
             "A valve on a 0.5 m wheel turning at 2 rad/s counterclockwise seen from +z: its "
             "r × v is 0.5 m²/s along the axle, and ω = r × v / r² is 2 rad/s along +z.",
             right_hand_wheel, focus="Valve", view="solid", strobe="0.25",
-            shows=("position", "velocity", "handedness")),
+            shows=("position", "velocity", "handedness"), no_evidence="a method case of vector algebra on the scenario's own numbers: no measured motion is modelled"),
     _preset("MIRROR_HELIX", "A helix and its mirror image",
             "A right-handed helix of radius 0.5 m climbing at 0.6 m/s, and its mirror image "
             "climbing down: the triple product of each triad is +4.8 m³/s⁶ and −4.8 m³/s⁶.",
             mirror_helix, focus="Right helix", view="solid", strobe="0.25",
-            shows=("position", "velocity", "handedness")),
+            shows=("position", "velocity", "handedness"), no_evidence="a method case of vector algebra on the scenario's own numbers: no measured motion is modelled"),
     _preset("LEFT_HANDED_WORLD", "The same wheel in a left-handed world",
             "The wheel of the right-hand rule with A1.27 bent to a left-handed world: the same "
             "motion, its r × v and ω of −0.5 m²/s and −2 rad/s along the axle.",
             left_handed_world, focus="Valve", view="solid", strobe="0.25",
-            shows=("position", "velocity", "handedness")),
+            shows=("position", "velocity", "handedness"), no_evidence="a method case of vector algebra on the scenario's own numbers: no measured motion is modelled"),
     _preset("FLAT_CROSS_PRODUCT", "The cross product in a plane",
             "A ball at (4, 3) m with v = (−2, 6) m/s: r × v = x v_y − y v_x = 30 m²/s, a "
             "scalar in the plane, and the vector (0, 0, 30) drawn out of it.",
             flat_cross_product, focus="Ball", view="plane", strobe="0.1",
-            shows=("position", "velocity", "handedness")),
+            shows=("position", "velocity", "handedness"), no_evidence="a method case of vector algebra on the scenario's own numbers: no measured motion is modelled"),
 ]
