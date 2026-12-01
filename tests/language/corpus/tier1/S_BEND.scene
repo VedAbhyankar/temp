@@ -2,13 +2,13 @@ language 1
 scene "An S-bend"
 axes 2
 tier 1
-step 0.01 s
+step 0.01 s (0.009999999999999998 to 0.010000000000000002)
 path Car
   kind sine
-  start (0.0, 0.0) m
+  start (0.0 m, 0.0 m)
   speed 15.0 m/s
   amplitude 20.0 m
-  wavenumber 0.031415926535897934 1/m +- 1.3877787807814457e-17 1/m
+  wavenumber 0.031415926535897934 1/m (0.03141592653589792 to 0.03141592653589794)
 
-stop at 13.34 s
+stop at 13.34 s (13.339999999999998 to 13.340000000000002)
 
