@@ -2,12 +2,12 @@ language 1
 scene "Thrown from a cliff"
 axes 2
 tier 1
-step 0.001 s
-model error "the uniform field over the flight" 0.000101423607598733485 m/s^2 +- 0.000000000000610678415 m/s^2 by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the flight" 0.00006720470047575654 m/s^2 +- 0.00000000000040464406 m/s^2 by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+model error "the uniform field over the flight" 0.00010142360759873351 m/s^2 (0.00010142360698805507 to 0.0001014236082094119) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the field's turning over the flight" 6.720470047575656e-05 m/s^2 (6.720470007111248e-05 to 6.720470088040061e-05) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
 body Ball
-  x (0.0, 30.0) m
+  x (0.0 m, 30.0 m)
   v polar(15 m/s, 30 degrees)
   a (0.0 m/s^2, -surface_pull(earth))
 

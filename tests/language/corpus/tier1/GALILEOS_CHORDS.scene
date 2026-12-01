@@ -2,27 +2,27 @@ language 1
 scene "Galileo's chords"
 axes 2
 tier 1
-step 0.001 s
-model error "the uniform field over the flight" 0.000060422574739671024 m/s^2 +- 0.000000000000363808414 m/s^2 by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the flight" 0.0000131018338083470315 m/s^2 +- 0.0000000000000788870265 m/s^2 by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+model error "the uniform field over the flight" 6.0422574739671035e-05 m/s^2 (6.0422574375862605e-05 to 6.042257510347944e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the field's turning over the flight" 1.3101833808347034e-05 m/s^2 (1.3101833729460004e-05 to 1.3101833887234058e-05) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
 body "Down the diameter"
-  x (0.0, 19.6) m
-  v (0.0, 0.0) m/s
+  x (0.0 m, 19.6 m (19.599999999999998 to 19.600000000000005))
+  v (0.0 m/s, 0.0 m/s)
   a (0.0 m/s^2, -surface_pull(earth))
 
 watch w1: "Down the diameter".y reaches 0.0 m
 body "Chord 30 degrees from the vertical"
-  x (0.0, 19.6) m
-  v (0.0, 0.0) m/s
-  a (4.2522814466876925 m/s^2 +- 0.0000000256032855 m/s^2, -7.3651675137455695 m/s^2 +- 0.0000000443461855 m/s^2)
+  x (0.0 m, 19.6 m (19.599999999999998 to 19.600000000000005))
+  v (0.0 m/s, 0.0 m/s)
+  a (4.252281446687693 m/s^2 (4.252281421084406 to 4.252281472290979), -7.365167513745569 m/s^2 (7.365167469399384 to 7.3651675580917555))
 
-watch w2: "Chord 30 degrees from the vertical".y reaches 4.9 m
+watch w2: "Chord 30 degrees from the vertical".y reaches 4.9 m (4.8999999999999995 to 4.900000000000001)
 body "Chord 60 degrees from the vertical"
-  x (0.0, 19.6) m
-  v (0.0, 0.0) m/s
-  a (4.2522814466876925 m/s^2 +- 0.0000000256032855 m/s^2, -2.4550558379151905 m/s^2 +- 0.0000000147820645 m/s^2)
+  x (0.0 m, 19.6 m (19.599999999999998 to 19.600000000000005))
+  v (0.0 m/s, 0.0 m/s)
+  a (4.252281446687693 m/s^2 (4.252281421084406 to 4.252281472290979), -2.4550558379151903 m/s^2 (2.455055823133126 to 2.4550558526972552))
 
-watch w3: "Chord 60 degrees from the vertical".y reaches 14.7 m
+watch w3: "Chord 60 degrees from the vertical".y reaches 14.7 m (14.699999999999998 to 14.700000000000001)
 stop when w3
 

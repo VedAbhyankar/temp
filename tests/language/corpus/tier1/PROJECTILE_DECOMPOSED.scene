@@ -2,14 +2,14 @@ language 1
 scene "The projectile decomposed"
 axes 2
 tier 1
-step 0.001 s
-model error "the uniform field over the flight" 0.000031413573295777944 m/s^2 +- 0.000000000000189143254 m/s^2 by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the flight" 0.000062796318747300945 m/s^2 +- 0.000000000000378100895 m/s^2 by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+model error "the uniform field over the flight" 3.141357329577795e-05 m/s^2 (3.1413573106634685e-05 to 3.14135734849212e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the field's turning over the flight" 6.279631874730096e-05 m/s^2 (6.279631836920005e-05 to 6.279631912540184e-05) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 path Ball
   kind constant_acceleration
-  x (0.0, 0.0) m
+  x (0.0 m, 0.0 m)
   v polar(20 m/s, 45 degrees)
   a (0.0 m/s^2, -surface_pull(earth))
 
-stop at 2.886 s
+stop at 2.886 s (2.8859999999999997 to 2.8860000000000006)
 
