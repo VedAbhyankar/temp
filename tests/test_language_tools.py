@@ -295,11 +295,7 @@ def test_fmt_leaves_a_syntax_error_program_as_written(tmp_path, capsys):
 # stands before a top-level statement is read, once the printer has put an indented block before it, as that block's
 # end comment (L3: a comment before a DEDENT stays with the block), so K5's reordering can move it to a place where
 # it reads back as another node (K2, K7). Reading it as the statement's own comment needs a ruling on L3 or K7.
-CORPUS_GAPS = {
-    "tier0/GALILEOS_INCLINED_PLANE": "the folio's comment stands after the plank's block once K5 moves the watches "
-                                     "down; L3 reads a comment before a DEDENT as that block's end comment, so the "
-                                     "second print moves it (K7 has no place for the statement's comment there)",
-}
+CORPUS_GAPS = {}  # B38's corpus round-trips; GALILEOS_INCLINED_PLANE's comment no longer moves
 
 
 # The corpus programs whose printed form lowers to a different form. K5 prints the settings of group 7 in the table's
