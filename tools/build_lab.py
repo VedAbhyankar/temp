@@ -154,7 +154,7 @@ def figures_of(scene, key):
     bodies = run_columns(scene)
     out = []
     for stems, unit, name, shown in ((("x", "y", "z"), "m", "position", "m"), (("v", "v_x", "v_y", "v_z"), "m_per_s", "velocity", "m/s")):
-        curves, lows, tmax = [], [], 0.0
+        curves, tmin, tmax, reach = [], 0.0, 0.0, 0.0
         for k, (body, cols) in enumerate(bodies.items()):
             heads = [f"{stem}_{unit}" for stem in stems if f"{stem}_{unit}" in cols]
             if not heads:
@@ -171,37 +171,40 @@ def figures_of(scene, key):
                 sub = thin([(t, v, r) for t, v, r in full])
                 c["band"] = ([v - r for _, v, r in sub], [v + r for _, v, r in sub])
                 c["pts"] = [(t, v) for t, v, _ in sub]
+                reach = max([reach] + [r for r in radius if r is not None])
             curves.append(c)
             calc = cols.get(f"calculator_{head}")
             if calc and any(v is not None for v in calc):
                 cp = thin([(t, v) for t, v in zip(times, calc) if v is not None])
                 curves.append(dict(pts=cp, ink="ink", label=f"{body}, calculator", dash="4 3", key=False))  # the caption names them
-            tmax = max(tmax, times[-1])
+            tmin, tmax = min(tmin, min(times)), max(tmax, max(times))  # a run may go backwards in time (A0.2)
         if not curves:
             continue
         # the view box holds the bands too: a band reaches its range's ends, beyond the centre values
         ys = [p[1] for c in curves for p in c["pts"]] + [v for c in curves if "band" in c for v in c["band"][0] + c["band"][1]]
         lo, hi = min(ys), max(ys)
-        if hi - lo < 1e-12:
+        centres = [p[1] for c in curves for p in c["pts"]]
+        # a curve whose spread lies within its own radius has no extent to draw: the figure would show its noise
+        if hi - lo < 1e-12 or max(centres) - min(centres) <= reach:
             continue
         pad = (hi - lo) * 0.06
-        xt, yt = plots.nice_ticks(0, tmax, 4, " s"), plots.nice_ticks(lo - pad, hi + pad, 4)
+        xt, yt = plots.nice_ticks(tmin, tmax, 4, " s"), plots.nice_ticks(lo - pad, hi + pad, 4)
         caption = (f"{name.capitalize()} against time, read from the run of {key} (solid: the simulation's value; band: its range, "
                    "where it has one; dashed: the calculator's closed form).")
-        out.append(page.figure(plots.graph, caption, curves, xlim=(0, tmax), ylim=(lo - pad, hi + pad), xticks=xt, yticks=yt,
+        out.append(page.figure(plots.graph, caption, curves, xlim=(tmin, tmax), ylim=(lo - pad, hi + pad), xticks=xt, yticks=yt,
                                xlabel="time, s", ylabel=f"{name}, {shown}"))
-    return out + vector_figures(key, history_series(bodies) + path_series(scene))
+    return out + vector_figures(key, history_series(bodies))
 
 
 # --- the figures of a body of two or three axes ----------------------------------------------------------
 
-PATH_SAMPLES = 160  # the samples of a prescribed path, as its own trace takes them (prescribed.TRACE_SAMPLES)
 COMPONENTS = ("x", "y", "z")
 INKS = ("range", "truth", "pass")
 
 
 def history_series(bodies):
-    """[(label, times, {axis: positions}, {axis: velocities})] of each body of two or more axes in the run's history."""
+    """[(label, times, {axis: positions}, {axis: velocities})] of each body and each prescribed path of two or more axes
+    in the run's history (the paths are rows of it, as the bodies are: readings.history_csv)."""
     series = []
     for body, cols in bodies.items():
         pos = {a: cols[f"{a}_m"] for a in COMPONENTS if f"{a}_m" in cols}
@@ -212,27 +215,6 @@ def history_series(bodies):
         series.append((body, [cols["time_s"][i] for i in keep],
                        {a: [v[i] for i in keep] for a, v in pos.items()},
                        {a: [v[i] for i in keep] for a, v in vel.items()}))
-    return series
-
-
-def path_series(scene):
-    """[(label, times, {axis: positions}, {axis: velocities})] of each prescribed path (A1.25): the run keeps no
-    history of a path (the scene's CSV holds only its bodies), so its states are read at the scene's horizon."""
-    if scene.axes < 2:
-        return []
-    horizon = scene.path_horizon()
-    series = []
-    for name in scene.prescribed_paths():
-        times = [horizon * k / PATH_SAMPLES for k in range(PATH_SAMPLES + 1)]
-        states = [scene.path_state(name, Quantity(t, SECOND)) for t in times]
-        pos = {a: [] for a in COMPONENTS[: scene.axes]}
-        vel = {a: [] for a in COMPONENTS[: scene.axes]}
-        for state in states:
-            for a, c in zip(COMPONENTS, state.r):
-                pos[a].append(c.value)
-            for a, c in zip(COMPONENTS, state.v):
-                vel[a].append(c.value)
-        series.append((name, times, pos, vel))
     return series
 
 
@@ -261,15 +243,15 @@ def vector_figures(key, series):
         for data, name, shown in ((pos, "position", "m"), (vel, "velocity", "m/s")):
             curves = [dict(pts=list(zip(times, data[axis])), ink=INKS[a], label=axis)
                       for a, axis in enumerate(COMPONENTS) if axis in data]
-            tmax = times[-1] if times else 0.0
+            tmin, tmax = (min(times), max(times)) if times else (0.0, 0.0)
             values = [v for c in data.values() for v in c]
-            if not curves or tmax <= 0 or max(values) - min(values) < 1e-12:  # a flat curve has no extent to draw
+            if not curves or tmax - tmin <= 0 or max(values) - min(values) < 1e-12:  # a flat curve has no extent to draw
                 continue
             lo, hi = _span(min(values), max(values))
             caption = (f"{label}: its {name} along each axis against time, read from the run of {key} (solid: the "
                        "simulation's value, one curve an axis).")
-            out.append(page.figure(plots.graph, caption, curves, xlim=(0, tmax), ylim=(lo, hi),
-                                   xticks=plots.nice_ticks(0, tmax, 4, " s"), yticks=plots.nice_ticks(lo, hi, 4),
+            out.append(page.figure(plots.graph, caption, curves, xlim=(tmin, tmax), ylim=(lo, hi),
+                                   xticks=plots.nice_ticks(tmin, tmax, 4, " s"), yticks=plots.nice_ticks(lo, hi, 4),
                                    xlabel="time, s", ylabel=f"{name}, {shown}"))
     return out
 
