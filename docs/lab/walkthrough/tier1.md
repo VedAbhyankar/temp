@@ -533,6 +533,40 @@ At 1 s the bodies read `x = (10 ± 7.3e-14, 0) m` at heading 0, `(9.65926 ± 4.1
 
 The velocities match the positions, since the bodies move straight out at constant speed. The stage reads the norms of the places, and their Euclidean lengths of 10 m are all equal. The taxicab norm, in section 18, reads each place by the sum of its two coordinates.
 
+## 18. Two norms, a taxicab circle, and circles of Huygens: [Two norms at once](preset:TWO_NORMS_AT_ONCE), [Taxicab circle](preset:TAXICAB_CIRCLE), [Huygens's theorems on circles](preset:HUYGENS_THEOREMS_ON_CIRCLES), [Acceleration off the centre](preset:ACCELERATION_OFF_CENTRE), [A cycloid's evolute](preset:CYCLOID_EVOLUTE)
+
+Five presets of the families of Tier 1: a path measured by a second norm, a circle in the taxicab metric, Huygens's theorem on circles, a rim point whose acceleration is off the centre, and the evolute of a cycloid.
+
+### [Two norms at once](preset:TWO_NORMS_AT_ONCE)
+
+Load it (`python3 -m viz --preset TWO_NORMS_AT_ONCE`). Body A starts at the origin at (6, 0) m/s, and body B at (30, 40) m at (0, -8) m/s. The run stops at 5 s.
+
+At the stop A reads `x = (30 ± 1.2e-11, 0) m` and B `x = (30, |x| ≤ 9e-12) m`. The two meet at (30, 0) m. The watch `A reaches x = 30 m` is validated with the window `5 ± 0.0011 s`, and the watch `B reaches y = 0 m` with the same window. By hand 6 × 5 = 30 m and 40 - 8 × 5 = 0 m, so each body's own watch is met at the same moment.
+
+### [Taxicab circle](preset:TAXICAB_CIRCLE)
+
+Load it (`python3 -m viz --preset TAXICAB_CIRCLE`). A stone on a path set in the taxicab metric, where distances are |x| + |y| (A1.3 bent to the taxicab norm). It starts at (10, 0) m with v = (-5, 5) m/s and the speed 10 m/s measured in this norm. The run stops at 8 s.
+
+At the start T reads `(-0.5 ± 8.9e-16, 0.5 ± 8.9e-16)`, and the tangential and normal parts of the acceleration are zero: the path is straight along each side. At 8 s the stone reads `r = (10 ± 2e-14, |x| ≤ 1.8e-14) m` with v = (-5 ± 3.6e-15, 5 ± 6.3e-15) m/s, so it is back at its start after one circuit of the taxicab circle. The pole reads `θ' = 0.5 ± 3.8e-15 1/s`.
+
+### [Huygens's theorems on circles](preset:HUYGENS_THEOREMS_ON_CIRCLES)
+
+Load it (`python3 -m viz --preset HUYGENS_THEOREMS_ON_CIRCLES`). Three bodies move at 3 m/s on circles of radius 1, 2 and 4 m, and a faller is dropped from (5, 0) m. The circles' accelerations read `a = (-9, 0) m/s^2` at radius 1 m, `(-4.5, 0) m/s^2` at radius 2 m and `(-2.25, 0) m/s^2` at radius 4 m, each with normal v²/ρ equal to its own v²/r, so the same speed on a smaller circle gives a larger acceleration.
+
+The faller's Events row reads `Faller reaches v_y = -6 m/s` validated at `0.3335 ± 0.00051 s`, and the stop at `Faller reaches y = -1 m` at `t = 0.334 ± 1.2e-16 s`. At the stop the faller reads `x = (5, -1.001 ± 0.0031) m` and `v = (0, -6.012 ± 1.5e-13) m/s`, against the calculator's `x = (5, -1.004 ± 8.9e-16) m`. The window `0.334 ± 0.0011 s` holds that landing.
+
+### [Acceleration off the centre](preset:ACCELERATION_OFF_CENTRE)
+
+Load it (`python3 -m viz --preset ACCELERATION_OFF_CENTRE`). A rim point on a circle of radius 2 m, at rest at (2, 0) m with a = (0, 2) m/s² at the start. Its speed is zero there, so the sandbox refuses the split: T is undefined where the speed may be zero (A1.21). The run stops at 3 s.
+
+At 3 s the point reads `r = (-0.421592 ± 1e-14, -1.95506 ± 4.3e-15) m`, `v = (5.86518 ± 3.9e-14, -1.26477 ± 3.2e-14) m/s` and `a = (5.74938 ± 1.1e-13, 17.174 ± 7.2e-14) m/s^2`. The speed reads `6 ± 4.6e-14 m/s`, and T reads `(0.97753 ± 1.4e-14, -0.210796 ± 7e-15)`. The tangential dv/dt is `2 ± 3.1e-13 m/s^2`, and the normal v²/ρ is `18 ± 3.7e-13 m/s^2`. About the pole, `r = 2 ± 6.7e-15 m` and `θ' = 3 ± 4.9e-14 1/s`.
+
+### [A cycloid's evolute](preset:CYCLOID_EVOLUTE)
+
+Load it (`python3 -m viz --preset CYCLOID_EVOLUTE`). A point on the rim of a cycloid, starting at rest. Its acceleration at the start is `a = (|x| ≤ 1.1e-15, 1 ± 1e-15) m/s^2`, and its speed is zero, so T is undefined there (A1.21). The run stops at 3.1416 s.
+
+At the stop the point reads `r = (3.14241 ± 4e-15, 2 ± 1.4e-15) m`, `v = (2 ± 3.8e-15, -0.000407346 ± 3.6e-15) m/s` and `a = (-0.000407346 ± 2.6e-15, -1 ± 1.3e-15) m/s^2`. The speed reads `2 ± 4.3e-15 m/s`, and T reads `(1 ± 4.3e-15, -0.000203673 ± 1.8e-15)`. The tangential dv/dt is `-0.000203673 ± 4.2e-15 m/s^2`, and the normal v²/ρ is `1 ± 5.5e-15 m/s^2`. About the pole, `r = 3.72488 ± 4.9e-15 m`, `r' = 1.68703 ± 1e-14 m/s` and `θ' = -0.288386 ± 2.5e-15 1/s`.
+
 ## 19. The limit: one push, a cart and a car
 
 Push a 20 kg shopping cart and a 1000 kg car with the same 200 N for 2 s. The cart reaches 20 m/s and the car 0.4 m/s. Tier 1 can run that motion if it is told the two accelerations. Build it: New scene > A plane, 2 axes, step `0.001`; Add body, name it `Cart`, type the acceleration (10, 0) and add the change (−10, 0) from `2` s, which brings the sum to (0, 0); add `Car` at (0, 4) m with acceleration (0.2, 0), and add (−0.2, 0) to it also from 2 s; set the stop to `3` s and run. The status bar: `Stopped at t = 3 s; the clock reads 3 ± 3.9e-16 s.` The cart reads `(39.99 ± 0.01, 0) m` at `(20 ± 9.3e-13, 0) m/s` and the car `(0.7998 ± 0.0002, 4) m` at `(0.4 ± 2.2e-14, 0) m/s`. By hand 10 × 2 = 20 m/s and ½ × 10 × 4 + 20 = 40 m; 0.2 × 2 = 0.4 m/s and 0.4 + 0.4 = 0.8 m. Every number is right, and the scene had to be told the 10 and the 0.2. Nothing in it says why one push moves the cart fifty times faster: the Inspector of a body without a mass has no field for a mass or a push, and Tier 1's units are lengths and times alone.
