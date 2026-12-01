@@ -113,7 +113,7 @@ TIER0_BENDS_PRESETS = [
         focus="Range gate",
         view="horizontal",
         tier=0,
-        no_evidence="an alternate universe: a switch of the scene changes the register; the Patriot's measured gate belongs to PATRIOT_CLOCK, not to this world",
+        no_evidence="an alternate universe: a switch of the scene changes the register; the Patriot's measured gate belongs to PATRIOT_CLOCK, and this world keeps its own register",
     ),
     Preset(
         "CLOCK_WITHOUT_A_LEAST_COUNT",
@@ -124,7 +124,7 @@ TIER0_BENDS_PRESETS = [
         focus="Range gate",
         view="horizontal",
         tier=0,
-        no_evidence="an alternate universe: a switch of the scene changes the register; the Patriot's measured gate belongs to PATRIOT_CLOCK, not to this world",
+        no_evidence="an alternate universe: a switch of the scene changes the register; the Patriot's measured gate belongs to PATRIOT_CLOCK, and this world keeps its own register",
     ),
     Preset(
         "RANGES_THAT_MISS",

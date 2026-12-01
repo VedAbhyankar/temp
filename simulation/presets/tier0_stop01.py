@@ -161,7 +161,7 @@ TIER0_STOP01_PRESETS = [
     Preset("GALILEOS_TRUNCATED_ROOTS", "Galileo's own roots on folio 116v",
            "The five roots Galileo wrote for folio 116v, each read as the range of the values that "
            "cut to it, beside the exact roots of the folio's own inputs.",
-           galileos_truncated_roots, focus="Root 1306 punti", view="horizontal", no_evidence="a calculation written on folio 116v: the roots are arithmetic on the folio's inputs, not a measured phenomenon; CALCULATIONS_116V holds the written roots as statements with no uncertainty, so a comparison could only be undecided"),
+           galileos_truncated_roots, focus="Root 1306 punti", view="horizontal", no_evidence="a calculation written on folio 116v: the roots are arithmetic on the folio's inputs and measure no phenomenon; CALCULATIONS_116V holds the written roots as statements with no uncertainty, so a comparison could only be undecided"),
     Preset("RANGE_BY_ITS_INPUT", "Range by its input",
            "Four carts with the same place and speed and accelerations of 2 m/s^2 with ranges of "
            "0, 0.05, 0.1 and 0.2 m/s^2: the band's radius at 5 s grows in step with that range.",
