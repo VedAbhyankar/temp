@@ -800,3 +800,19 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      benchmark program. The order: the cutover of Tiers 0 and 1 on version 1 stays the critical path; part 3 of the
      specification (the kernel, the prelude, coverings, spacetime, shapes, unknowns) is designed now in parallel and
      built after B41, each tier's cutover after that written against the kernel. The owner may overrule any.
+
+161. The owner, 2026-12-01, and the coordinator's answers (item 94). (1) A word of the language is one token: an
+     integrator is `velocity_verlet`, one identifier where version 1 had the phrase `velocity verlet`; every word slot's multi-word values become one
+     identifier each, in version 1, before the cutover of Tier 0 (the cheapest moment: after it every program of
+     `worlds/` would need rewriting). (2) The scene.s surface is a language, with the Python library beneath it: a program is data
+     a checker reads before anything runs (types, dimensions, tiers, assumptions), it carries its version and runs
+     the same in any host, it can be sandboxed and packaged apart from Python, and a block editor in the manner of
+     Scratch can be generated from the construct table, one block a construct. The Scene's Python methods stay the
+     engine's library under the language, as a compiler's runtime does; the language's reference documents them as
+     the calls each construct lowers to. (3) Version 1 to version 2 follows the model of Rust's editions: both
+     versions keep running, each program states its own, and `tools/world.py upgrade FILE` rewrites a version 1
+     program as version 2 (each rewrite a rule of part 3, with a diff shown and the run compared), as `cargo fix
+     --edition` does. Version 2 is built after the cutover of Tier 1 (part 3's rows BK, BU, BG and BT), the upgrade
+     tool with it, and the programs of `worlds/` move to version 2 tier by tier at each later cutover. (4) A program
+     opens in the sandbox through the new compiler (`python tools/world_next.py open FILE.scene`), built now ahead of
+     the switch. The owner may overrule any.
