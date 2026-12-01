@@ -102,17 +102,20 @@ compiler knows only that it fell within that stretch. A shorter step narrows the
 ```scene
 language 1
 scene "A ball dropped from 20 m, in steps of 0.01 s"
-axes 2
+
 tier 0
+
+axes 2
 step 0.01 s
 planet earth
 
 body Ball
-  mass 1.0 kg
   x (0.0, 20.0) m
   v (0.0, 0.0) m/s
+  mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
+
 stop when landing
 ```
 
@@ -129,17 +132,20 @@ A step ten times longer gives a window ten times wider.
 ```scene
 language 1
 scene "A ball dropped from 20 m, in steps of 0.0002 s"
-axes 2
+
 tier 0
+
+axes 2
 step 0.0002 s
 planet earth
 
 body Ball
-  mass 1.0 kg
   x (0.0, 20.0) m
   v (0.0, 0.0) m/s
+  mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
+
 stop when landing
 ```
 
@@ -152,11 +158,10 @@ $ python tools/world_next.py run tests/language/tutorial/01_drop_fine_step.scene
 
 A step five times shorter than the first program's narrows the range to 0.0004 s, and the run takes five times the
 steps. Each of the three ranges holds the fall time of a body that starts at rest 20 m up and falls under the Earth's
-pull. By hand: the pull at the Earth's surface that `planet earth` uses is 9.82022 m/s² (from the planet's G M and
-radius, `simulation/uniform_field.py`), and t = sqrt(2h/g) = sqrt(2 × 20 m / 9.82022 m/s²) = 2.0182 s, inside every
-range above.
+pull. By hand: the pull at the Earth's surface that `planet earth` uses is 9.82022 m/s² (the next section asks the
+program for it), and t = sqrt(2h/g) = sqrt(2 × 20 m / 9.82022 m/s²) = 2.0182 s, inside every range above.
 
-The pull is the planet's real pull, and a program never writes 9.8. A scene that needs a stated acceleration says so
+The pull is the planet's real pull, and a program never writes 9.8. A scene that needs a stated acceleration writes it
 as a property of a body, and chapter 3 shows the two side by side.
 
 ## Asking a question of the run
@@ -166,7 +171,7 @@ A watch gives a moment. An `ask` line gives a value the run holds at some moment
 <!-- include: 01_drop_asked.scene -->
 ```scene
 language 1
-scene "A ball dropped from 20 m, and two questions"
+scene "A ball dropped from 20 m, and three questions"
 
 tier 0
 
@@ -185,10 +190,12 @@ stop when landing
 
 ask fall_time = landing.time
 ask speed = Ball.v.y at landing
+ask pull = surface_pull(earth)
 ```
 
 `ask fall_time = landing.time` names the watch's moment, and `ask speed = Ball.v.y at landing` reads the y component
-of Ball's velocity at that moment. A label before `=` names the answer.
+of Ball's velocity at that moment. `ask pull = surface_pull(earth)` asks for the pull of the planet the scene stands
+on. A label before `=` names the answer.
 
 <!-- run: run 01_drop_asked.scene -->
 ```console
@@ -197,10 +204,12 @@ $ python tools/world_next.py run tests/language/tutorial/01_drop_asked.scene
   landing fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
   fall_time = 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
   speed = -19.81712770546006 m/s (-19.836768819296096 to -19.797486591624022), proven.
+  pull = 9.820223351660761 m/s^2 (9.820223292532532 to 9.82022341078899), proven.
 ```
 
 The speed is negative because y points up. Its range is wider than the moment's, since the ball's speed changes by
-about 9.8 m/s each second and the moment is known to a step.
+about 9.8 m/s each second and the moment is known to a step. The pull is 9.82022 m/s², with a radius of 6 × 10⁻⁸ m/s²,
+and the speed at landing, g t = 9.82022 × 2.0182 = 19.82 m/s, lies in its range.
 
 A single question can be put to a program without editing it. `ask` runs the program once and answers an expression.
 
@@ -381,17 +390,20 @@ The answers are programs: `01_exercise_1_answer.scene` and `01_exercise_2_answer
 ```scene
 language 1
 scene "Exercise 1: dropped from 45 m"
-axes 2
+
 tier 0
+
+axes 2
 step 0.001 s
 planet earth
 
 body Ball
-  mass 1.0 kg
   x (0.0, 45.0) m
   v (0.0, 0.0) m/s
+  mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
+
 stop when landing
 ```
 
@@ -408,17 +420,20 @@ By hand, sqrt(2 × 45 m / 9.82022 m/s²) = 3.0273 s, inside the range.
 ```scene
 language 1
 scene "Exercise 2: dropped from 20 m on the Moon"
-axes 2
+
 tier 0
+
+axes 2
 step 0.001 s
 planet moon
 
 body Ball
-  mass 1.0 kg
   x (0.0, 20.0) m
   v (0.0, 0.0) m/s
+  mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
+
 stop when landing
 ```
 

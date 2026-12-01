@@ -1,18 +1,23 @@
 language 1
 scene "Named values: a let holds a quantity"
-axes 2
+
 tier 0
-step 0.001 s
-planet earth
+
 let height = 20.0 m
 let half = height / 2
 
+axes 2
+step 0.001 s
+planet earth
+
 body Ball
-  mass 1.0 kg
   x (0.0 m, height)
   v (0.0, 0.0) m/s
+  mass 1.0 kg
 
 watch halfway: Ball.y reaches half
 watch landing: Ball.y reaches 0.0 m
-ask halfway_speed = Ball.v.y at halfway
+
 stop when landing
+
+ask halfway_speed = Ball.v.y at halfway

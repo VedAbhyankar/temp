@@ -1,15 +1,19 @@
 language 1
 scene "Exercise 2: a ball rolled off a 20 m cliff at 36 km/h"
-axes 2
+
 tier 0
+
+axes 2
 step 0.001 s
 planet earth
 
 body Ball
-  mass 1.0 kg
   x (0.0, 20.0) m
   v (36.0, 0.0) km/h
+  mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
-ask distance = Ball.x at landing
+
 stop when landing
+
+ask distance = Ball.x at landing

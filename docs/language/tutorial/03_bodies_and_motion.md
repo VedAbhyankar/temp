@@ -199,13 +199,16 @@ times a number, `norm`, `dot` and `cross`. A product of two vectors has no singl
 ```scene
 language 1
 scene "Vectors in lets: a throw from a moving cart"
-axes 2
+
 tier 1
-step 0.001 s
+
 let cart = (3.0, 0.0) m/s
 let toss = polar(10 m/s, 60 deg)
 let launch = cart + toss
 let toss_speed = norm(toss)
+
+axes 2
+step 0.001 s
 
 body Ball
   x (0.0, 0.0) m
@@ -213,8 +216,10 @@ body Ball
   a (0.0 m/s^2, -surface_pull(earth))
 
 watch landing: Ball.y reaches 0.0 m
-ask range = Ball.x at landing
+
 stop when landing
+
+ask range = Ball.x at landing
 ```
 
 The ball is tossed at 10 m/s and 60 degrees from a cart that moves at 3 m/s. Its launch velocity is the sum of the
@@ -304,8 +309,10 @@ An acceleration in a unit that is not an acceleration is E401.
 ```scene
 language 1
 scene "An acceleration in the wrong unit"
-axes 1
+
 tier 0
+
+axes 1
 step 0.001 s
 
 body Ball
@@ -319,7 +326,7 @@ stop at 1 s
 <!-- run: check 03_error_wrong_unit_acceleration.scene -->
 ```console
 $ python tools/world_next.py check tests/language/tutorial/03_error_wrong_unit_acceleration.scene
-tests/language/tutorial/03_error_wrong_unit_acceleration.scene:10:5-12: error E401: an a is in m/s^2, and -9.8 m/s is a quantity in m/s.
+tests/language/tutorial/03_error_wrong_unit_acceleration.scene:12:5-12: error E401: an a is in m/s^2, and -9.8 m/s is a quantity in m/s.
   help: write the a in metres per square second, such as 0.9 m/s^2.
 tests/language/tutorial/03_error_wrong_unit_acceleration.scene: 1 errors.
 ```
@@ -330,12 +337,15 @@ A product of two vectors is E404.
 ```scene
 language 1
 scene "A product of two vectors"
-axes 2
+
 tier 1
-step 0.001 s
+
 let a = (3.0, 4.0) m
 let b = (1.0, 2.0) m
 let area = a * b
+
+axes 2
+step 0.001 s
 
 body Ball
   x (0.0, 0.0) m
@@ -389,8 +399,10 @@ tests/language/tutorial/03_error_unit_name.scene: 1 errors.
 ```scene
 language 1
 scene "Exercise 1: thrown up at 14.7 m/s on the Moon"
-axes 1
+
 tier 0
+
+axes 1
 step 0.001 s
 
 body Ball
@@ -399,8 +411,10 @@ body Ball
   a -surface_pull(moon)
 
 watch top: Ball.v.x reaches 0.0 m/s
-ask height = Ball.x at top
+
 stop when top
+
+ask height = Ball.x at top
 ```
 
 <!-- run: run 03_exercise_1_answer.scene -->
@@ -417,15 +431,16 @@ v₀²/2g_moon = (14.7)² / (2 × 1.62) is near 66.5 m, six times the Earth's to
 ```scene
 language 1
 scene "Exercise 2: a launch at 30 degrees written in components"
-axes 2
+
 tier 1
+
+axes 2
 step 0.001 s
 
 body Polar
   x (0.0, 0.0) m
   v polar(10 m/s, 30 deg)
   a (0.0 m/s^2, -surface_pull(earth))
-
 body Components
   x (0.0, 0.0) m
   v (8.660254037844387, 5.0) m/s
@@ -433,9 +448,11 @@ body Components
 
 watch polar_lands: Polar.y reaches 0.0 m
 watch components_lands: Components.y reaches 0.0 m
+
+stop at 2 s
+
 ask polar_range = Polar.x at polar_lands
 ask components_range = Components.x at components_lands
-stop at 2 s
 ```
 
 <!-- run: run 03_exercise_2_answer.scene -->
@@ -454,11 +471,14 @@ The two ranges are equal, 8.816 m, and the formula v² sin 2θ / g = 100 × 0.86
 ```scene
 language 1
 scene "Exercise 3: the same throw from a cart moving the other way"
-axes 2
+
 tier 1
-step 0.001 s
+
 let cart = (-3.0, 0.0) m/s
 let toss = polar(10 m/s, 60 deg)
+
+axes 2
+step 0.001 s
 
 body Ball
   x (0.0, 0.0) m
@@ -466,8 +486,10 @@ body Ball
   a (0.0 m/s^2, -surface_pull(earth))
 
 watch landing: Ball.y reaches 0.0 m
-ask range = Ball.x at landing
+
 stop when landing
+
+ask range = Ball.x at landing
 ```
 
 <!-- run: run 03_exercise_3_answer.scene -->

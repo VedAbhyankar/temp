@@ -1,8 +1,11 @@
 language 1
 scene "Exercise 1: a ball thrown up on the Moon, run backward"
-axes 1
+
 tier 0
+
 bend A0.17 backward
+
+axes 1
 step -0.001 s
 
 body Ball
@@ -10,5 +13,6 @@ body Ball
   v 0.0 m/s
   a -surface_pull(moon)
 
-ask lowest = Ball.x min
 stop at -4 s
+
+ask lowest = Ball.x min

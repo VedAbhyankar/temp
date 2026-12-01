@@ -1,14 +1,15 @@
 language 1
 scene "Exercise 2: a launch at 30 degrees written in components"
-axes 2
+
 tier 1
+
+axes 2
 step 0.001 s
 
 body Polar
   x (0.0, 0.0) m
   v polar(10 m/s, 30 deg)
   a (0.0 m/s^2, -surface_pull(earth))
-
 body Components
   x (0.0, 0.0) m
   v (8.660254037844387, 5.0) m/s
@@ -16,6 +17,8 @@ body Components
 
 watch polar_lands: Polar.y reaches 0.0 m
 watch components_lands: Components.y reaches 0.0 m
+
+stop at 2 s
+
 ask polar_range = Polar.x at polar_lands
 ask components_range = Components.x at components_lands
-stop at 2 s

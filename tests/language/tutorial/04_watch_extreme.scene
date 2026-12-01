@@ -1,7 +1,9 @@
 language 1
 scene "A watch on the top of a throw"
-axes 1
+
 tier 0
+
+axes 1
 step 0.001 s
 
 body Ball
@@ -11,5 +13,7 @@ body Ball
 
 watch peak: Ball.x max
 watch ground: Ball.x reaches 0.0 m
-ask when_peak = peak.time
+
 stop when ground
+
+ask when_peak = peak.time

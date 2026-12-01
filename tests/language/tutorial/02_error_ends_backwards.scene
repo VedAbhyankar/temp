@@ -1,14 +1,17 @@
 language 1
 scene "The ends written backwards"
-axes 2
+
 tier 0
+
+axes 2
 step 0.001 s
 planet earth
 
 body Ball
-  mass 1.1 to 0.9 kg
   x (0.0, 20.0) m
   v (0.0, 0.0) m/s
+  mass 1.1 to 0.9 kg
 
 watch landing: Ball.y reaches 0.0 m
+
 stop when landing

@@ -1,7 +1,9 @@
 language 1
 scene "Exercise 1: thrown up at 14.7 m/s on the Moon"
-axes 1
+
 tier 0
+
+axes 1
 step 0.001 s
 
 body Ball
@@ -10,5 +12,7 @@ body Ball
   a -surface_pull(moon)
 
 watch top: Ball.v.x reaches 0.0 m/s
-ask height = Ball.x at top
+
 stop when top
+
+ask height = Ball.x at top

@@ -1,5 +1,5 @@
 language 1
-scene "A ball dropped from 20 m, and two questions"
+scene "A ball dropped from 20 m, and three questions"
 
 tier 0
 
@@ -18,3 +18,4 @@ stop when landing
 
 ask fall_time = landing.time
 ask speed = Ball.v.y at landing
+ask pull = surface_pull(earth)

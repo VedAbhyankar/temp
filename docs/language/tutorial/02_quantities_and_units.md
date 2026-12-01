@@ -49,22 +49,27 @@ A `let` names a quantity and keeps its type. The name stands wherever the quanti
 ```scene
 language 1
 scene "Named values: a let holds a quantity"
-axes 2
+
 tier 0
-step 0.001 s
-planet earth
+
 let height = 20.0 m
 let half = height / 2
 
+axes 2
+step 0.001 s
+planet earth
+
 body Ball
-  mass 1.0 kg
   x (0.0 m, height)
   v (0.0, 0.0) m/s
+  mass 1.0 kg
 
 watch halfway: Ball.y reaches half
 watch landing: Ball.y reaches 0.0 m
-ask halfway_speed = Ball.v.y at halfway
+
 stop when landing
+
+ask halfway_speed = Ball.v.y at halfway
 ```
 
 `let half = height / 2` divides a length by the number 2 and gives a length. The watch `halfway` fires when the ball
@@ -81,8 +86,39 @@ $ python tools/world_next.py run tests/language/tutorial/02_lets.scene
 
 ## Exact values and ranges
 
-A number written as `20.0 m` is exact: its range is the single value 20 m. A measurement is not exact, so a quantity
-may carry a range. There are three ways to write one.
+A number written as `20.0 m` is exact: its range is the single value 20 m. The program below states the height as
+`20.0 m` and names the unit beside the number in the vector.
+
+<!-- include: 02_exact_height.scene -->
+```scene
+language 1
+scene "Dropped from exactly 20 m"
+
+tier 0
+
+axes 2
+step 0.001 s
+planet earth
+
+body Ball
+  x (0.0 m, 20.0 m)
+  v (0.0, 0.0) m/s
+  mass 1.0 kg
+
+watch landing: Ball.y reaches 0.0 m
+
+stop when landing
+```
+
+<!-- run: run 02_exact_height.scene -->
+```console
+$ python tools/world_next.py run tests/language/tutorial/02_exact_height.scene
+02_exact_height.scene: run to stop when landing.
+  landing fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
+```
+
+The window is the one of chapter 1. A measurement is not exact, so a quantity may carry a range. There are three ways
+to write one.
 
 `+-` gives a radius: the value is `V`, and the range is `V - R` to `V + R`.
 
@@ -156,17 +192,20 @@ The ends form `LOW to HIGH UNIT` writes the range by its two ends. A mass slot r
 ```scene
 language 1
 scene "A mass known by its ends"
-axes 2
+
 tier 0
+
+axes 2
 step 0.001 s
 planet earth
 
 body Ball
-  mass 0.9 to 1.1 kg
   x (0.0, 20.0) m
   v (0.0, 0.0) m/s
+  mass 0.9 to 1.1 kg
 
 watch landing: Ball.y reaches 0.0 m
+
 stop when landing
 ```
 
@@ -189,24 +228,27 @@ The ends are written lower first. A range with its ends the wrong way round is r
 ```scene
 language 1
 scene "The ends written backwards"
-axes 2
+
 tier 0
+
+axes 2
 step 0.001 s
 planet earth
 
 body Ball
-  mass 1.1 to 0.9 kg
   x (0.0, 20.0) m
   v (0.0, 0.0) m/s
+  mass 1.1 to 0.9 kg
 
 watch landing: Ball.y reaches 0.0 m
+
 stop when landing
 ```
 
 <!-- run: check 02_error_ends_backwards.scene -->
 ```console
 $ python tools/world_next.py check tests/language/tutorial/02_error_ends_backwards.scene
-tests/language/tutorial/02_error_ends_backwards.scene:9:8-20: error E427: the ends of mass are written backwards: 1.1 is above 0.9
+tests/language/tutorial/02_error_ends_backwards.scene:13:8-20: error E427: the ends of mass are written backwards: 1.1 is above 0.9
   help: the lower end first, then the upper: LOW to HIGH UNIT, with LOW at most HIGH
 tests/language/tutorial/02_error_ends_backwards.scene: 1 errors.
 ```
@@ -510,7 +552,7 @@ tests/language/tutorial/02_error_two_faults.scene:13:8-12: error E401: a mass is
 tests/language/tutorial/02_error_two_faults.scene: 2 errors.
 ```
 
-The second error is E403: the vector `(0.0 m, 20.0 kg)` has a length and a mass for its components, and every
+The first error is E403: the vector `(0.0 m, 20.0 kg)` has a length and a mass for its components, and every
 component of a vector has one type. `explain CODE` prints a code's page with a refused program beside its message.
 
 <!-- run: explain E409 -->
@@ -535,17 +577,20 @@ The answers are `02_exercise_1_answer.scene`, `02_exercise_2_answer.scene` and `
 ```scene
 language 1
 scene "Exercise 1: dropped from 20 m known to 2 cm"
-axes 2
+
 tier 0
+
+axes 2
 step 0.001 s
 planet earth
 
 body Ball
-  mass 1.0 kg
   x (0.0 m, 20.0 m +- 2 cm)
   v (0.0, 0.0) m/s
+  mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
+
 stop when landing
 ```
 
@@ -562,19 +607,23 @@ A radius of 2 cm gives a window of 2.017 s to 2.021 s, close to the exact one.
 ```scene
 language 1
 scene "Exercise 2: a ball rolled off a 20 m cliff at 36 km/h"
-axes 2
+
 tier 0
+
+axes 2
 step 0.001 s
 planet earth
 
 body Ball
-  mass 1.0 kg
   x (0.0, 20.0) m
   v (36.0, 0.0) km/h
+  mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
-ask distance = Ball.x at landing
+
 stop when landing
+
+ask distance = Ball.x at landing
 ```
 
 <!-- run: run 02_exercise_2_answer.scene -->
@@ -592,18 +641,22 @@ cliff's foot.
 ```scene
 language 1
 scene "Exercise 3: the drop from a height written in kilometres and centimetres"
-axes 2
+
 tier 0
-step 0.001 s
-planet earth
+
 let height = 0.02 km + 150 cm
 
+axes 2
+step 0.001 s
+planet earth
+
 body Ball
-  mass 1.0 kg
   x (0.0 m, height)
   v (0.0, 0.0) m/s
+  mass 1.0 kg
 
 watch landing: Ball.y reaches 0.0 m
+
 stop when landing
 ```
 

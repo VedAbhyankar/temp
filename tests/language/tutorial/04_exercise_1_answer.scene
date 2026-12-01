@@ -1,7 +1,9 @@
 language 1
 scene "Exercise 1: the top and the landing of a 45 degree launch"
-axes 2
+
 tier 1
+
+axes 2
 step 0.001 s
 
 body Ball
@@ -11,7 +13,9 @@ body Ball
 
 watch top: Ball.v.y reaches 0.0 m/s
 watch landing: Ball.y reaches 0.0 m
+
+stop when landing
+
 ask apex_height = Ball.y at top
 ask apex_distance = Ball.x at top
 ask range = Ball.x at landing
-stop when landing

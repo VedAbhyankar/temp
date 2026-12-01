@@ -1,11 +1,14 @@
 language 1
 scene "A product of two vectors"
-axes 2
+
 tier 1
-step 0.001 s
+
 let a = (3.0, 4.0) m
 let b = (1.0, 2.0) m
 let area = a * b
+
+axes 2
+step 0.001 s
 
 body Ball
   x (0.0, 0.0) m
