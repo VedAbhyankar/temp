@@ -601,8 +601,8 @@ help = "one sweep a param"
 code = "E736"
 phase = "params"
 rule = "S27"
-message = "NAME is swept, and find searches a param that is not"
-help = "find over an unswept param"
+message = "find searches NAME, which a sweep varies"
+help = "find over a param no sweep varies"
 
 [[code]]
 code = "E801"

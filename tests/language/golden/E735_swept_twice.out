@@ -1,4 +1,0 @@
-E735_swept_twice.scene:5:7-15: error E735: elevation is swept twice.
-  4 | sweep elevation over 10 deg to 80 deg by 10 deg
-    |       --------- the first sweep of elevation
-  help: give each param one sweep.

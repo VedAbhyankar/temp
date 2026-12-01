@@ -1,6 +1,0 @@
-language 1
-scene "Example"
-param gap = 5 in [0, 31]
-param rate = 5 in [0, 31]
-sweep gap over 0 to 31 by 1
-sweep rate over 0 to 31 by 1

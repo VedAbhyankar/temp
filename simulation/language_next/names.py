@@ -288,7 +288,7 @@ class _Names:
 
     def reading(self, head, steps):
         """A reading `head.member...` or `head[k].member` (S6), outside a model slot."""
-        if self.phase != 2:
+        if self.phase != 2 or not steps:  # a bare name (a body in `meets`) reads nothing (B23's corpus run found the crash)
             return
         decl = self.lookup(head)
         if decl is None:

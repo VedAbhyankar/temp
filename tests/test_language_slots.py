@@ -278,11 +278,15 @@ def test_a_unit_is_named_in_words_by_its_name_text_in_the_plural_and_with_per():
 
 # ---- K2's ruling and the vector slot (S18): a line, a plane, space -------------------------------------------------
 
-def test_a_vector_slot_on_a_line_refuses_a_vector_of_two_components():
-    result = run('language 1\nscene "Example"\nbody B\n  x (0, 0) m\n')
+def test_a_vector_of_two_components_makes_the_scene_a_plane_and_its_slot_takes_it():
+    # S34 (B23's wiring): N is the count of the vectors a program writes, so (0, 0) m makes the scene two-dimensional.
+    assert codes(run('language 1\nscene "Example"\nbody B\n  x (0, 0) m\n')) == []
+
+
+def test_a_vector_in_a_quantity_slot_is_refused_as_a_vector_of_two_components():
+    result = run('language 1\nscene "Example"\nbody B\n  mass (1 kg, 2 kg)\n')
     assert codes(result) == ["E401"]
-    assert result.errors[0].primary == span(4, 5, 12)
-    assert result.errors[0].message == "an x is in m, and (0, 0) m is a vector of 2 components in m."
+    assert result.errors[0].primary == span(4, 8, 19)
 
 
 def test_a_vector_slot_on_a_line_takes_the_place_along_x():
