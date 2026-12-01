@@ -10,22 +10,16 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-# The golden cases that build sprints add beside the specification's own (each sprint names its files here; B31a adds
-# its cases when it is built): B21's params, sweeps and parts (tests/test_language_parts.py).
-SPRINT_CASES = frozenset(
-    f"{stem}.{ext}"
-    for stem in (
-        "E701_no_part", "E703_parts_cycle", "E704_no_such_param", "E705_no_entry", "E732_member_outside",
-        "E733_product_bound", "E735_swept_twice", "E736_swept_find",
-    )
-    for ext in ("scene", "out")
-)
 ACCEPTED = ROOT / "tests" / "language" / "accepted"
 GOLDEN = ROOT / "tests" / "language" / "golden"
 
 _spec = importlib.util.spec_from_file_location("language_examples", ROOT / "tools" / "language_examples.py")
 LE = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(LE)
+
+# The golden cases that build sprints add beside the specification's own (B21's params, sweeps and parts, and B23b's
+# E736): the tool keeps them (tools/language_examples.py, SPRINT_CASES).
+SPRINT_CASES = LE.SPRINT_CASES
 
 
 def _examples():
@@ -74,3 +68,25 @@ def test_the_golden_names_are_unique_per_code():
     names = [p.name for p in GOLDEN.glob("*.scene") if p.name not in SPRINT_CASES]
     assert len(names) == len(set(names))
     assert len(names) == 44
+
+
+def test_the_extraction_keeps_a_sprint_case_it_does_not_name(tmp_path):
+    examples = _examples()
+    accepted, golden = tmp_path / "accepted", tmp_path / "golden"
+    LE.write(examples, accepted, golden)
+    sprint = golden / "E736_swept_find.scene"
+    sprint.write_text("language 1\nscene \"Example\"\n", encoding="utf-8")
+    stray = golden / "STRAY_CASE.scene"
+    stray.write_text("language 1\n", encoding="utf-8")
+    LE.write(examples, accepted, golden)
+    assert sprint.read_text(encoding="utf-8") == "language 1\nscene \"Example\"\n"  # a sprint's case stays
+    assert not stray.exists()  # a file no example names and no sprint holds is removed
+    assert LE.stale(examples, accepted, golden) == []  # the sprint's case is not stale, and nothing else is listed
+
+
+def test_the_check_does_not_list_a_sprint_case(tmp_path):
+    examples = _examples()
+    accepted, golden = tmp_path / "accepted", tmp_path / "golden"
+    LE.write(examples, accepted, golden)
+    (golden / "E701_no_part.scene").write_text("language 1\n", encoding="utf-8")
+    assert all(path.name not in SPRINT_CASES for path in LE.stale(examples, accepted, golden))
