@@ -878,6 +878,13 @@ class _Lowering:
             return F.Reference(type_text.split()[1], self._items_text(items)), None, span
         if slot.kind == "untyped":
             return F.Text(self._items_text(items)), None, span
+        if evaluate.is_ends(items) and slot.kind == "quantity":
+            parts = evaluate.split_ends(self._items_text(items))
+            quantity, qtype, backwards = evaluate.ends_quantity(
+                parts[0], parts[1], parts[2], file=self.file, sources=self.sources, env=self.env)
+            if quantity is None or backwards:
+                raise NotLowered(f"the ends {parts[0]} to {parts[1]} are no ends the checker passed")
+            return _quantity(quantity, qtype.angle), None, span
         if len(items) != 1:
             raise NotLowered(f"a slot of type {type_text} takes one value, and the program gives {len(items)}")
         item = items[0]

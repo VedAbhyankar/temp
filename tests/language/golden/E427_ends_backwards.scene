@@ -1,0 +1,11 @@
+language 1
+scene "The ends written backwards"
+axes 2
+tier 1
+step 0.001 s
+path Valve
+  kind circle
+  centre (0.0, 0.0) m
+  radius 1.5 to 1.0 m
+  rate 2.0 rad/s
+stop at 0.5 s
