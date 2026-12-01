@@ -521,8 +521,8 @@ def _check_finds(statements, file, errs) -> None:
         if isinstance(alt, S.Find) and alt.name.text in swept_names:
             errs.append(_error(
                 "E736", file, alt.name.span,
-                f"{alt.name.text} is swept, so find cannot search it.",
-                "search an unswept param, or remove the sweep.",
+                f"find searches {alt.name.text}, which a sweep varies.",
+                "find over a param no sweep varies.",
             ))
 
 

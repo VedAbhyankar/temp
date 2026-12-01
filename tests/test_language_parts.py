@@ -166,7 +166,8 @@ def test_a_swept_param_cannot_be_searched_by_find_E736():
     exp = run(HEADER + PARAM + "sweep elevation over 10 deg to 80 deg by 10 deg\n"
               "find elevation where 45 deg = 45 deg within 1 deg\n")
     error = only(exp, "E736")
-    assert error.message == "elevation is swept, so find cannot search it."
+    assert error.message == "find searches elevation, which a sweep varies."  # the table's template (E1, B23)
+    assert error.help == "find over a param no sweep varies."
     assert span_of(error) == (5, 6, 14)
 
 
