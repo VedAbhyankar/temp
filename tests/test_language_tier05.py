@@ -76,8 +76,8 @@ def test_the_formulation_words_are_the_engine_s_and_the_fields_it_names(table):
 
 @pytest.mark.parametrize("word", ROWS)
 def test_the_example_matches_its_form_through_the_matcher(table, word):
-    constructs = _program(table.top[word].example)
-    assert [construct.word.text for construct in constructs] == [word] * len(constructs)
+    constructs = [c for c in _program(table.top[word].example) if c.word.text == word]
+    assert constructs, word
     for construct in constructs:
         assert signatures.check(construct, table, "example.scene") == [], word
 

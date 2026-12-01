@@ -18,6 +18,10 @@ Each example is checked as a whole program: the header `language 1` and `scene "
 - [`body`](#body)
 - [`metric`](#metric)
 - [`path`](#path)
+- [`gravitation`](#gravitation)
+- [`spring`](#spring)
+- [`remove_spring`](#remove_spring)
+- [`formulation`](#formulation)
 
 ## `axes`
 
@@ -503,6 +507,230 @@ Words, each with the tier that needs it:
 The explainer says: "the path is a {kind}, read at the scene's clock".
 
 The example of `path` above sets this property.
+
+
+## `gravitation`
+
+Syntax:
+
+```
+gravitation <switch>
+```
+
+Phase 2, at most once. The row needs tier 5, and the assumption A5.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| switch | switch | none | yes | off | switch off, the Scene's default (A5.1). | A5.1 | 5 |
+
+Scene calls:
+
+- `Scene.set_gravitation(on=switch)`, made when `switch` is given.
+
+The explainer says: "the bodies with a mass pull one another: gravitation {switch} (A5.8)".
+
+Example, the construct's own example:
+
+```scene
+gravitation on
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The bodies with a mass pull one another: gravitation on (A5.8).
+- The run stops at 1 s.
+
+
+## `spring`
+
+Syntax:
+
+```
+spring <name> between <first> and <second>
+spring <name> between <first> and anchor at <point>
+```
+
+Phase 3, any number of times. The row needs tier 9, and the assumption A9.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A9.1 | 9 |
+| first | ref body | none | yes | none | none | A9.1 | 9 |
+| second | ref body | none | no | none | none | A9.1 | 9 |
+| point | vector m | L | no | none | none | A9.1 | 9 |
+| stiffness | quantity N/m | M T^-2 | yes | none | none | A9.1 | 9 |
+| rest_length | quantity m | L | no | none | none | A9.1 | 9 |
+
+Scene calls:
+
+- `Scene.add_spring(name=name, first_id=first, second_id=second, stiffness=stiffness, rest_length=rest_length)`, made when `second` is given.
+- `Scene.add_spring(name=name, first_id=first, anchor=point, stiffness=stiffness, rest_length=rest_length)`, made when `point` is given.
+
+The explainer says: "the spring {name} joins {first} and its other end, stiffness {stiffness}".
+
+Example, the construct's own example:
+
+```scene
+body Dog
+  x (0.0, 0.0) m
+body Post
+  x (1.0, 0.0) m
+spring Leash between Dog and Post
+  stiffness 10.0 N/m
+  rest_length 1.0 m
+
+body Weight
+  x (0.0, -1.0) m
+spring Rope between Weight and anchor at (0.0, 5.0) m
+  stiffness 4.0 N/m
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- A body named Dog.
+- Dog starts at (0.0, 0.0) m.
+- A body named Post.
+- Post starts at (1.0, 0.0) m.
+- The spring Leash joins Dog and its other end, stiffness 10.0 N/m, which is 10.0 kg/s^2, exact.
+- The stiffness is 10.0 N/m, which is 10.0 kg/s^2, exact.
+- The rest length is 1.0 m, exact.
+- A body named Weight.
+- Weight starts at (0.0, -1.0) m.
+- The spring Rope joins Weight and its other end, stiffness 4.0 N/m, which is 4.0 kg/s^2, exact.
+- The stiffness is 4.0 N/m, which is 4.0 kg/s^2, exact.
+- The run stops at 1 s.
+
+
+## `spring stiffness`
+
+A property of `spring`, written in its block.
+
+Syntax:
+
+```
+stiffness <stiffness>
+```
+
+Phase 3, at most once. The row needs tier 9, and the assumption A9.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| stiffness | quantity N/m | M T^-2 | yes | none | none | A9.1 | 9 |
+
+The explainer says: "the stiffness is {stiffness}".
+
+The example of `spring` above sets this property.
+
+
+## `spring rest_length`
+
+A property of `spring`, written in its block.
+
+Syntax:
+
+```
+rest_length <rest_length>
+```
+
+Phase 3, at most once. The row needs tier 9, and the assumption A9.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| rest_length | quantity m | L | no | none | none | A9.1 | 9 |
+
+The explainer says: "the rest length is {rest_length}".
+
+The example of `spring` above sets this property.
+
+
+## `remove_spring`
+
+Syntax:
+
+```
+remove_spring <name>
+```
+
+Phase 4, any number of times. The row needs tier 9, and the assumption A9.17 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A9.17 | 9 |
+
+Scene calls:
+
+- `Scene.remove_spring(name=name)`, made when `name` is given.
+
+The explainer says: "the spring {name} is taken away".
+
+Example, the construct's own example:
+
+```scene
+remove_spring Leash
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The spring Leash is taken away.
+- The run stops at 1 s.
+
+
+## `formulation`
+
+Syntax:
+
+```
+formulation <field> <formulation>
+```
+
+Phase 2, any number of times. The row needs tier 5, and the assumption A5.12 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| field | word: gravitation \| planet | none | yes | none | none | A5.15 | 5 |
+| formulation | word: force \| potential | none | yes | none | none | A5.12 | 5 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| field | gravitation | 5 | A5.15 |
+| field | planet | 5 | A5.12 |
+| formulation | force | 5 | A5.12 |
+| formulation | potential | 5 | A5.12 |
+
+Scene calls:
+
+- `Scene.set_formulation(name=field, formulation=formulation)`, made when `formulation` is given.
+
+The explainer says: "the field {field} acts by its {formulation} formulation".
+
+Example, the construct's own example:
+
+```scene
+formulation gravitation potential
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The field gravitation acts by its potential formulation.
+- The run stops at 1 s.
 
 
 ## Keywords
