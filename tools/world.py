@@ -7,9 +7,13 @@
     python tools/world.py explain CODE     an error code's page (T5)
     python tools/world.py bends [ID]       the assumptions a scene may bend, or one at length (T6)
     python tools/world.py pin [PART ...]   write worlds/scene.lock; pin --check exits 1 on a change (T7)
-    python tools/world.py run FILE         check, run to the stop, print the watches and the answers (T8)
+    python tools/world.py compile FILE     check and lower a program to its object file, FILE.form.json (toolchain)
+    python tools/world.py link FILE        resolve an object's externals into the artifact, FILE.world (toolchain)
+    python tools/world.py build FILE       compile and link in one: FILE.scene to FILE.world (toolchain)
+    python tools/world.py render FILE      film an artifact: a directory with film.mp4 and stills (toolchain)
+    python tools/world.py run FILE         check, run to the stop, print the watches and the answers (T8); a .world too
     python tools/world.py ask FILE EXPR    answer one expression on one run (T8); --each reads them (T8)
-    python tools/world.py open FILE        check a program, then open the sandbox with it (--run, --screenshot PATH)
+    python tools/world.py open FILE        check a program, then open the sandbox with it (--run, --screenshot PATH); a .world too
     python tools/world.py find FILE        run the search of a find statement (W10), its cells in a record
 
 Each command is the module tools/scene_tools/COMMAND.py. The writer of a preset as a program (`write`) is retired (K1).
@@ -28,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-COMMANDS = ("check", "fmt", "lower", "explain", "bends", "pin", "run", "ask", "open", "find")
+COMMANDS = ("check", "fmt", "lower", "explain", "bends", "pin", "compile", "link", "build", "render", "run", "ask", "open", "find")
 
 
 def main(argv=None) -> int:

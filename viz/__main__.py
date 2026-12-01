@@ -34,6 +34,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="python3 -m viz", description="The Tier 0 sandbox.")
     parser.add_argument("--preset", help="load a preset by key, e.g. BALL_DROP")
     parser.add_argument("--program", help="open a scene-language program (FILE.scene) and run it here")
+    parser.add_argument("--world", help="open a linked artifact (FILE.world) here")
     parser.add_argument("--run", action="store_true", help="run the scene to its stop")
     parser.add_argument("--screenshot", help="render the window to this PNG file and exit")
     args, qt_args = parser.parse_known_args(argv)
@@ -55,6 +56,8 @@ def main(argv=None):
         window.load_preset(args.preset)
     if args.program:
         window.open_program(args.program)
+    if args.world:
+        window.open_world(args.world)
     if args.run:
         window.run_to_stop()
     window.show()

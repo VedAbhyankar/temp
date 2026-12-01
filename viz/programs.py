@@ -6,12 +6,14 @@ A refusal is shown in the message area at its line and column. The viz package o
 compiler and the writer are the simulation's.
 """
 
+import logging
 from pathlib import Path
 
 from PySide6.QtWidgets import QFileDialog
 
 from simulation.language import errors
 from simulation.language import run as language_run
+from simulation.language import toolchain
 from simulation.language.scene_program import scene_program
 from simulation.presets.preset import Preset
 
@@ -31,6 +33,30 @@ class Programs:
             self._fail(f"Open program refused: {failure}")
             return False
         return self._open_compiled_program(path, text)
+
+    def open_world(self, path):
+        """Show the scene of a linked artifact (tools/world.py build): its form's calls made, the scene installed as a
+        program's is. The artifact's own words stand for the program's text in the guide."""
+        path = Path(path)
+        try:
+            artifact = toolchain.read_artifact(path.read_text(encoding="utf-8"))
+        except (OSError, toolchain.ToolchainError) as failure:
+            self._fail(f"Open artifact refused: {failure}")
+            return False
+        for difference in toolchain.stamp_matches(artifact):
+            logging.getLogger(__name__).warning("%s: built by another engine: %s", path.name, difference)
+        built = language_run.build_form(artifact.form)
+        if not built.ok:
+            first = errors.format_error(built.errors[0], built.sources) if built.errors else built.reason
+            self._fail(" ".join(line.strip() for line in first.split("\n")))
+            return False
+        self.pause()
+        text = (f"{path.name}, an artifact of the toolchain, built from {artifact.form.source.path} "
+                f"(sha256 {artifact.form.source.sha256}) by the engine at commit {artifact.stamp['commit']}.\n"
+                f"Its {len(artifact.form.calls)} calls, in the order they are made:\n"
+                + "".join(f"  {call.method}\n" for call in artifact.form.calls))
+        preset = Preset.from_record(path, built.record, built.scene, text)
+        return self._install_program(path, built.scene, preset, text)
 
     def _open_compiled_program(self, path, text):
         """Build the program (its calls made, with no run yet) and show it; a refusal is the checker's

@@ -3,6 +3,10 @@
 open (exit 1); a program the compiler cannot check or lower yet gives its reason (exit 2). `--run` runs it to its stop on
 opening; `--screenshot PATH` saves the window to PATH and exits (QT_QPA_PLATFORM=offscreen works).
 
+`open FILE.world` opens the sandbox from a linked artifact (the toolchain's last step) with no source file: the scene
+is built from the artifact's form, as it is from a program's. A damaged artifact exits 2; an artifact of another engine is
+warned of and opens.
+
 Standard library, simulation/language and, for the window, viz/ (which reads the simulation only).
 """
 
@@ -25,6 +29,20 @@ def run(argv) -> int:
     if not path.exists():
         print(f"open: {args.file}: no such file.", file=sys.stderr)
         return 2
+    if path.suffix == ".world":
+        from simulation.language import toolchain
+
+        try:
+            toolchain.read_artifact(path.read_text(encoding="utf-8"))
+        except toolchain.ToolchainError as refusal:
+            print(f"open: {args.file}: {refusal}.", file=sys.stderr)
+            return 2
+        from viz.__main__ import main as sandbox
+
+        options = ["--world", args.file]
+        options += ["--run"] if args.run else []
+        options += ["--screenshot", args.screenshot] if args.screenshot else []
+        return sandbox(options)
     checked = pipeline.check(path.read_text(encoding="utf-8"), file=args.file, folder=path.parent)
     if checked.compiler_failed:
         print(pipeline.report_text(checked))
