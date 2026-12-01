@@ -292,30 +292,41 @@ def test_fmt_leaves_a_syntax_error_program_as_written(tmp_path, capsys):
     assert path.read_text(encoding="utf-8") == before
 
 
-def _printer_refusal(text: str, file: str):
-    """The printer's refusal of a program's tree (its message), or None where the printer writes it."""
-    parsed = parser.parse_program(text, path=file)
-    try:
-        printer.write_program(parsed.tree, tables.load_constructs())
-    except printer.PrinterError as refusal:
-        return str(refusal)
-    return None
+# The corpus programs that lower and still do not round trip through the printer, each with its reason. A comment that
+# stands before a top-level statement is read, once the printer has put an indented block before it, as that block's
+# end comment (L3: a comment before a DEDENT stays with the block), so K5's reordering can move it to a place where
+# it reads back as another node (K2, K7). Reading it as the statement's own comment needs a ruling on L3 or K7.
+CORPUS_GAPS = {
+    "tier0/GALILEOS_INCLINED_PLANE": "the folio's comment stands after the plank's block once K5 moves the watches "
+                                     "down; L3 reads a comment before a DEDENT as that block's end comment, so the "
+                                     "second print moves it (K7 has no place for the statement's comment there)",
+}
 
 
-def _lowering_corpus():
-    """The corpus programs that lower (B23). A program the printer refuses for a construct row not yet built (its
-    message names the row) is a strict xfail with that message as its reason."""
+# The corpus programs whose printed form lowers to a different form. K5 prints the settings of group 7 in the table's
+# row order (axes, step, integrator, planet, ...); lower.py's _ordered keeps the program's order within a group, so a
+# program that writes `planet` before `step` lowers its calls in the other order (I3 wants one order, K5's).
+ORDER_GAPS = {
+    ident: "the printed settings stand in the construct table's row order (K5, group 7: step before planet), and the "
+           "lowering keeps the program's order within the group (lower.py's _ordered), so the calls come in another order"
+    for ident in ("tier1/STONE_FROM_THE_MAST", "tier1/GALILEOS_FOLIO_116V_FLIGHTS", "tier9/A_MILLION_BEADS",
+                  "tier9/PLUCKED_AT_A_FIFTH")
+}
+
+
+def _lowering_corpus(gaps=CORPUS_GAPS):
+    """The corpus programs that lower (B23). Each one is a case; one named in `gaps` is a strict xfail with its reason."""
     for scene in CORPUS:
         text = scene.read_text(encoding="utf-8")
         try:
             L.lower(text, file=scene.name, folder=scene.parent, root=ROOT)
         except (L.LowerError, L.NotLowered, ValueError):
             continue
-        refusal = _printer_refusal(text, scene.name)
+        ident = f"{scene.parent.name}/{scene.stem}"
         marks = ()
-        if refusal is not None:
-            marks = (pytest.mark.xfail(strict=True, reason=f"the printer refuses: {refusal} (B17's table)"),)
-        yield pytest.param(scene, marks=marks, id=f"{scene.parent.name}/{scene.stem}")
+        if ident in gaps:
+            marks = (pytest.mark.xfail(strict=True, reason=gaps[ident]),)
+        yield pytest.param(scene, marks=marks, id=ident)
 
 
 @pytest.mark.parametrize("scene", list(_lowering_corpus()))
@@ -323,6 +334,34 @@ def test_corpus_program_that_lowers_formats_idempotently(scene):
     once = pipeline.format_text(scene.read_text(encoding="utf-8"), scene.name)
     assert once is not None
     assert pipeline.format_text(once, scene.name) == once
+
+
+def _without_locations(form_json):
+    """The form as JSON with its spans and the source's hash left out: the printer moves lines, and K2 compares trees
+    with spans left out. Each call's `span` and each argument's `span` are dropped, as is the source's `sha256`. A
+    written cause keeps its text, which the printer changes only as K6 gives: `degrees` prints `deg` (D16)."""
+    def strip(node):
+        if isinstance(node, dict):
+            return {key: strip(value) for key, value in node.items() if key != "span"}
+        if isinstance(node, list):
+            return [strip(item) for item in node]
+        if isinstance(node, str):
+            return node.replace("degrees", "deg")
+        return node
+
+    obj = strip(json.loads(form_json))
+    obj.get("source", {}).pop("sha256", None)
+    return obj
+
+
+@pytest.mark.parametrize("scene", list(_lowering_corpus(ORDER_GAPS)))
+def test_corpus_program_that_lowers_prints_to_a_program_that_lowers_to_the_same_form(scene):
+    text = scene.read_text(encoding="utf-8")
+    printed = pipeline.format_text(text, scene.name)
+    assert printed is not None
+    before = F.form_to_json(L.lower(text, file=scene.name, folder=scene.parent, root=ROOT), indent=2)
+    after = F.form_to_json(L.lower(printed, file=scene.name, folder=scene.parent, root=ROOT), indent=2)
+    assert _without_locations(after) == _without_locations(before)
 
 
 def test_lower_prints_the_form_as_json(capsys):
