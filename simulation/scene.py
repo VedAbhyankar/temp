@@ -3479,8 +3479,11 @@ class Scene(
         if tau is None or any(o.id not in self._step_starts for o in (first, second)):
             return None
         s = self._step_size - tau  # the moment of contact after the step's start
-        if s.lower < 0.0 or s.upper > self._step_size.upper:  # A4.4: a moment outside this step,
-            return None  # where the held acceleration holds no enclosure of the places
+        horizon = self._step_size.upper  # how far the held acceleration encloses the motion:
+        if all(o.id in self._held_pulls for o in (first, second)):  # a contact step's, 2 dt
+            horizon = 2.0 * horizon  # (A4.4: a covering contact lies within a step ahead)
+        if s.lower < 0.0 or s.upper > horizon:  # A4.4: a moment outside it, where the held
+            return None  # acceleration holds no enclosure of the places
         return tuple(
             x0 + v0 * s + self._held_pull(o) * (0.5 * s * s)
             for o in (first, second)
@@ -3511,8 +3514,9 @@ class Scene(
         Each World body moves from its start (x0, v0) under an acceleration held as the range
         [-B, B] on each axis, B_i = Σ_j k_j / s_ij², k_j = G m_j or the body's G M (A5.43). For
         a pair the scene collides, s_ij is the sum of the radii: before the contact the centres
-        are no nearer. For every other pair s_ij = |d0| / 2, proven by continuity where
-        |d0| - |v_i - v_j| dt - ½ (B_i + B_j) dt² >= |d0| / 2, and A5.47 is kept where that
+        are no nearer. For every other pair s_ij = |d0| / 2, proven by continuity over two steps
+        (a covering contact lies within one ahead), T = 2 dt, where
+        |d0| - |v_i - v_j| T - ½ (B_i + B_j) T² >= |d0| / 2, and A5.47 is kept where that
         least separation reaches no radius. a(s) lying in the convex range at every s before the
         contact, x(t) = x0 + v0 t + ½ t² a and v(t) = v0 + t a hold exactly: no truncation term.
         The pull is not read inside a radius. Where the scene's law holds more than Newton's
@@ -3561,8 +3565,9 @@ class Scene(
             if colliding(a, b):
                 continue
             d0 = (a.particle.x - b.particle.x).magnitude().lower
-            reach = _up(_up((a.particle.v - b.particle.v).magnitude().upper * dt)
-                        + _up(0.5 * (bound[i] + bound[j]) * dt * dt))  # fmt: skip
+            span = 2.0 * dt  # proven over two steps: a covering contact lies within one ahead
+            reach = _up(_up((a.particle.v - b.particle.v).magnitude().upper * span)
+                        + _up(0.5 * (bound[i] + bound[j]) * span * span))  # fmt: skip
             nearest = _down(d0 - reach)
             radii = [r.upper for r in (a.radius, b.radius) if r is not None]
             if nearest < 0.5 * d0 or (radii and not field.inside_allowed and nearest < max(radii)):

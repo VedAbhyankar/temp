@@ -19,8 +19,8 @@ pull there, and A5.47 refuses the run (`Gravitation._outside`): 0 collisions. Th
    over the step, `a ∈ [-B, B]` on each axis, with
    `B_i = Σ_j G m_j / s_ij²`. For the colliding pair `s_ij` is the sum of the radii: before the contact the
    centres are no nearer. For every other pair `s_ij = |d₀|/2`, and the step is refused unless
-   `|d₀| - |v_i - v_j| dt - ½ (B_i + B_j) dt² ≥ |d₀|/2`, which proves the bound by continuity: the separation
-   cannot reach `|d₀|/2` within the step. Since a(s) lies in the convex box for every s before the contact,
+   `|d₀| - |v_i - v_j| T - ½ (B_i + B_j) T² ≥ |d₀|/2` with T = 2 dt, which proves the bound by continuity: the
+   separation cannot reach `|d₀|/2` within two steps, as far as a covering contact reaches. Since a(s) lies in the convex box for every s before the contact,
    `x(t) ∈ x₀ + v₀ t + ½ t² [-B, B]` and `v(t) ∈ v₀ + t [-B, B]` exactly, with no truncation term. The pull is
    never read inside a radius: only its bound at the contact distance is.
 3. The moment. The step's end state is that enclosure at t = dt. `_contact_plan` decides the contact on it
