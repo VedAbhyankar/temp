@@ -180,8 +180,12 @@ EXPECTED_EVENTS = {
     ],  # Stop 1: A1.26 bent to the taxicab norm; both meet at (30, 0) m at 5 s
     "TAXICAB_CIRCLE": [],  # Stop 1: A1.3 and A1.26 bent; a polygon of kicks, no watch
     "HUYGENS_THEOREMS_ON_CIRCLES": [
-        ("Faller reaches v_y = -6 m/s", quoted("0.3335", SECOND)),
-        ("Faller reaches y = -1 m", quoted("0.334", SECOND)),
+        # Closed form: from rest at a = 18 m/s^2, v_y = -18 t and y = -9 t^2, so both
+        # v_y = -6 m/s and y = -1 m both hold at t = 1/3 s exactly. Each watch's window
+        # (0.3335 +- 0.00051 s and 0.334 +- 0.0011 s) is a bracket that contains 1/3 s.
+        # 2**-54 is the binary64 rounding gap at 1/3, the calculator's own radius.
+        ("Faller reaches v_y = -6 m/s", quantity.Quantity(1.0 / 3.0, SECOND, 2.0**-54)),
+        ("Faller reaches y = -1 m", quantity.Quantity(1.0 / 3.0, SECOND, 2.0**-54)),
     ],  # Stop 1: Huygens's fall through half the radius; the speed of the ball at 2 m, 3 rad/s
     "ACCELERATION_OFF_CENTRE": [],  # Stop 1: a wheel spun up; the acceleration off the centre line
     "CYCLOID_EVOLUTE": [],  # Stop 1: the cycloid's radius of curvature, the cusp and the top

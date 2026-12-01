@@ -119,7 +119,7 @@ TIER1_FAMILY_PRESETS = [
             shows=("position", "velocity", "acceleration"), no_evidence="a method case of geometry on the scenario's own numbers: no measured motion is modelled"),
     _preset("HUYGENS_THEOREMS_ON_CIRCLES", "Huygens: the fall through half the radius",
             "Eleven circles in three sweeps (a = 9, 4.5 and 2.25 m/s^2 at one speed; 0.5 to 8 m/s^2 at one "
-            "radius; 1, 2 and 4 m/s^2 at one period), and a body falling 1 m: at 6 m/s after 0.3335 s, the "
+            "radius; 1, 2 and 4 m/s^2 at one period), and a body falling 1 m: at 6 m/s and 1 m down after 1/3 s, the "
             "speed of the ball on the circle of radius 2 m at 3 rad/s, where a = 18 m/s^2.",
             huygens_theorems_on_circles, focus="Ball, radius 2 m at 3 rad/s", view="plane", strobe="0.25",
             shows=("position", "velocity", "acceleration"), no_evidence="a method case of geometry on the scenario's own numbers: no measured motion is modelled"),
