@@ -29,7 +29,7 @@ ACCEPTED = ROOT / "tests" / "language" / "accepted"
 GOLDEN = ROOT / "tests" / "language" / "golden"
 
 # The golden cases that build sprints add beside the specification's own (B21's params, sweeps and parts, and B23b's
-# E736): written by their sprints, never written or removed by this tool (B23b, the specification's ruling of B23).
+# E736): their sprints write them, and this tool neither writes nor removes them (the specification's ruling of B23).
 SPRINT_CASES = frozenset(
     f"{stem}.{ext}"
     for stem in (
