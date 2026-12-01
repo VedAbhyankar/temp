@@ -24,5 +24,6 @@ The present compiler stays in simulation/language/ until the switch (M8). Each m
 - expand.py (B21): the params and the sweeps of S40 to S43 with E731, E732, E733 to E736, the parts of S44 to S46 read
   from the folder and worlds/parts/ and checked against worlds/scene.lock (S45, E701 to E705), and the family of a
   program's sweeps (W1: expand, read_lock, sweep_members, cycle);
+- defaults.py (B20): the counts of S50 to S56 and S28 with E601 to E608 and E610 at their spans, and E605 (counts); the default records of S35 and S36 read from the construct table (defaults_of); the forces of S56 with their starts' ranges (force_spans).
 - printer.py (B22): the canonical printer of K1 to K9, a checked tree written as the program's text in K5's order.
 """
