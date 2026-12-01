@@ -33,8 +33,10 @@ BASES = {
 ABOUT = (
     "Each theory's prediction, a proven range, beside a measurement and its standard "
     "uncertainty σ. The separation is |prediction − measured| / σ; the least separation is the "
-    "smallest the prediction's range allows. Within 3σ the theory agrees, beyond 5σ it disagrees, "
-    "between it is in tension; a figure with no known σ decides nothing. Beside an upper limit "
+    "smallest the prediction's range allows. The σ is the measured one, or the combined one where "
+    "a model error is carried (√(σ² + m²)). The verdict reads the least separation: within 3σ "
+    "the theory agrees, beyond 5σ it disagrees, between it is in tension; a figure with no known σ "
+    "decides nothing. Beside an upper limit "
     "the separation is the prediction's size over the limit: within it the theory is allowed, "
     "beyond it excluded. A measurement proves no range, so each verdict is statistical (A0.40)."
 )
@@ -52,6 +54,19 @@ def sigmas(value, basis="stated"):
     if basis == "upper limit":
         return f"{number(value, 3)} of the limit"
     return f"{number(value, 3)}σ"
+
+
+def separation_text(row):
+    """A separation with the σ it is read in: "2.31σ (measured σ)", or, where the row carries a
+    model error, "2.31σ (combined σ 282.6)", the root sum of squares of the two (A0.40, item 72).
+    Beside an upper limit, or with no separation, it is the plain figure of sigmas."""
+    basis = row.get("basis", "stated")
+    text = sigmas(row["separation"], basis)
+    if row["separation"] is None or basis == "upper limit":
+        return text
+    if row.get("combined sigma") is None:
+        return f"{text} (measured σ)"
+    return f"{text} (combined σ {number(row['combined sigma']['value'], 3)})"
 
 
 def measured_text(value, sigma, basis="stated"):
@@ -110,7 +125,7 @@ class EvidencePanel(QWidget):
                 row["label"],
                 figure_text(row["prediction"], 9),
                 measured_text(row["measured"], row["sigma"], row.get("basis", "stated")),
-                sigmas(row["separation"], row.get("basis", "stated")),
+                separation_text(row),
                 sigmas(row["least"], row.get("basis", "stated")),
                 row["verdict"],
             ]

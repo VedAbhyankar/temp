@@ -94,6 +94,34 @@ check citing the assumption that states the expansion. A fixed percentage thresh
   error estimate 0.0030 (the spread from the limit at order one, -0.2107); the gap to Ghia's -0.21090 is 0.0028.
   The value is u at the table's place y = 0.4531; the profile's minimum can lie a little below it (`docs/notes/tier_notes/tier13a.md`).
 
+## Tier 0: timed falls (Riccioli 1651, 's Gravesande 1742)
+
+- `TIMED_FALLS` (`simulation/datasets/timed_falls.py`). Riccioli, Almagestum Novum (Bologna, 1651), tome I, second
+  part, book IX, section IV, chapter XXVI, pp. 384-387, read in the scan at archive.org (item bub_gb_KcKeqsUu7FwC,
+  leaves n421 to n424) on 2026-12-01. The table on p. 387 is copied as printed: pendulum strokes, the time in seconds
+  and thirds, the squares (19 1/2 squared printed 381), the heights in old Roman feet. The time's precision is
+  Riccioli's own: the two observers' counts "never differed by one whole stroke" (p. 385), a maximum, σ = 1/√3
+  stroke; a height's least count is the foot. The 280-foot drop of experiments II and III is one drop, counted once.
+- The power of the time in h = c n^b over the 13 distinct drops, weighted in logarithms: b = 1.992 ± 0.059;
+  χ² = 1.49 on 11 degrees of freedom, far below 11, since the heights were sought for chosen strokes. The air's
+  share, a sourced estimate from Riccioli's class IV (p. 387: a 10-ounce clay ball 15 feet behind a 20-ounce ball
+  of one size after 280 feet), scaled to 8 ounces as A/m, is 0.073 of the 280 feet and moves b by 0.062. Beside
+  b = 2: 0.09σ, agrees. Given to BALL_DROP, THROWN_UP, LEDGE_THROW and DROPPED_AND_THROWN: a throw's height is the
+  drop's with v0 t added, so the t² Riccioli tested is the throw's too.
+- Not converted: the Roman foot in metres. Graney reads it as 0.296 m, 0.312 m (arXiv:1204.3267) and 0.301 m
+  (Physics Today 65 (9), 36, 2012); these disagree, and the tower's modern height is quoted as 97.38 m and 98.37 m
+  (Capra et al. 2010, unread). The stroke's 1/6 s rests on Riccioli's book II, chapter 21, unread. No g in SI is
+  given; the power b needs neither unit.
+- 's Gravesande, Physices elementa mathematica, third edition, tome I (Leiden, 1742), book II, chapter 3, sections
+  833-835 and 855, pp. 243-244, read in the scan at archive.org (item BUSA077-240-_116, leaf n395); the English of
+  1747 (Desaguliers, p. 204) prints the same figures. Brass balls of one size whose weights stand as 1 : 2 : 3,
+  dropped into clay from 9 and 18 inches; the cavities' diameters in hundredths of the ball's: A 65, B 76,
+  C 82 1/2, D 87, E 93 1/2 (least count 1/2, σ = 0.25/√3). The cap volumes worked from them stand within 0.9 per
+  cent of his printed segments 80, 162, 243, 320, 489.
+- The power n of the speed in the effect m v^n, with v as √h: n = 2.008 ± 0.025 (χ² = 4.8 on 3). Beside Leibniz's
+  m v², 0.32σ, agrees; beside m v, 41σ, disagrees (LEIBNIZ_LIVING_FORCE). The weights 1 : 2 : 3 are taken as exact,
+  for no precision of them is printed; the air over 18 inches is not carried.
+
 ## Electrons as waves (14a)
 
 - `DAVISSON_GERMER_1927` (`simulation/datasets/electron_waves.py`): Davisson and Germer, Phys. Rev. 30, 705 (1927).

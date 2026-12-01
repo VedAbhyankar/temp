@@ -25,6 +25,7 @@ from simulation.datasets.galileo import (
     folio_107v_acceleration,
 )
 from simulation.datasets.mars_climate_orbiter import MARS_CLIMATE_ORBITER
+from simulation.datasets.timed_falls import TIMED_FALLS
 from simulation.datasets.patriot import GAO_TABLE, MILE, PATRIOT, SCUD_MILES_PER_HOUR
 from simulation.presets.preset import Preset
 
@@ -158,6 +159,17 @@ def unmodelled_share():
     return 1.0 - NEWTON_SECOND / POUND_FORCE_SECOND
 
 
+def _living_force_evidence(scene):
+    """'s Gravesande's balls in clay (Physices elementa mathematica, 1742, p. 244): the power of the
+    speed in the effect m v^n, beside Leibniz's living force m v^2 and the quantity of motion m v of
+    Descartes and the Newtonians (A0.40)."""
+    power = TIMED_FALLS["'s Gravesande 1742, the power of the speed in the effect m v^n"]
+    return [
+        ("Living force: the effect as m v^2", decimal("2", DIMENSIONLESS), power),
+        ("Quantity of motion: the effect as m v", decimal("1", DIMENSIONLESS), power),
+    ]
+
+
 def _mco_evidence(scene):
     """The exact scale of a pound-force second beside the board's printed 4.45 (A0.40)."""
     return [
@@ -212,6 +224,7 @@ TIER0_HISTORY_PRESETS = [
         focus="A: one pound from four feet",
         view="plane",
         tier=3,
+        evidence=_living_force_evidence,
     ),
     Preset(
         "MARS_CLIMATE_ORBITER",
