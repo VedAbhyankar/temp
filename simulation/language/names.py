@@ -568,7 +568,7 @@ class _Names:
             if name == "name" and slot_type in ("text", "name"):
                 token = _item_name(item)
                 if token is not None:
-                    self.declare(row.word, token)
+                    self.declare(row.declares or row.word, token)  # K9: a static body is a body where one is wanted
                 continue
             if slot_type.startswith("word:"):
                 continue
