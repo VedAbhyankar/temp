@@ -23,11 +23,11 @@ from __future__ import annotations
 
 import importlib
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from mathematics.vector import Vector
 from simulation import readings
-from simulation.language_next import errors, form as F
+from simulation.language_next import errors, form as F, pipeline
 from simulation.scene import Scene
 
 NONE = "none"  # the word that lowers to Python's None (B23, section 12.5)
@@ -52,8 +52,20 @@ class Run:
         return not self.errors
 
 
-def run(form: F.Form, *, scene_factory=Scene) -> Run:
-    """The run of a form (W5): its calls on a fresh Scene, then its stop. Stops at the first error."""
+@dataclass(frozen=True)
+class Made:
+    """The calls of a form made on a fresh Scene and not yet run (W5): the Scene, the names, what each call returned,
+    and the Run that reports the first refused call (None when every call was made)."""
+
+    scene: object
+    names: dict
+    returned: tuple
+    failed: object = None  # a Run with the errors, or None
+
+
+def make_calls(form: F.Form, *, scene_factory=Scene) -> Made:
+    """Make the form's calls in the form's order on a fresh Scene, each argument turned into its engine value; no run.
+    Stops at the first refused call. The one loop of W5: run and the sandbox's open both make the calls here."""
     scene = scene_factory()
     names: dict = {}
     labels = {watch.call: watch.label for watch in form.watches}
@@ -65,20 +77,79 @@ def run(form: F.Form, *, scene_factory=Scene) -> Run:
             passed = kwargs.copy()
             result = getattr(scene, call.method)(**kwargs)
         except Exception as failure:  # noqa: BLE001 - every failure is classified here (E801 or E901)
-            return _failed(scene, names, returned, call, failure, passed, form)
+            failed = _failed(scene, names, returned, call, failure, passed, form)
+            return Made(scene, names, tuple(returned), failed)
         returned.append(result)
         if call.method in MAKERS and "name" in call.args and isinstance(call.args["name"].value, F.Text):
             # a body with no id (add_path's PrescribedPath) is named by the object add_path returns
             names[("body", call.args["name"].value.text)] = getattr(result, "id", result)
         if position in labels:
             names[("watch", labels[position])] = result
+    return Made(scene, names, tuple(returned))
+
+
+def run(form: F.Form, *, scene_factory=Scene) -> Run:
+    """The run of a form (W5): its calls on a fresh Scene, then its stop. Stops at the first error."""
+    made = make_calls(form, scene_factory=scene_factory)
+    if made.failed is not None:
+        return made.failed
+    scene, names, returned = made.scene, made.names, made.returned
     try:
         stopped = bool(scene.run())
     except Exception as failure:  # noqa: BLE001
         stop = next((c for c in form.calls if c.method.startswith("stop")), None)
         where = stop.span if stop is not None else f"{form.source.path}:1:1-1"
         return _failed(scene, names, returned, None, failure, {}, form, where=where)
-    return Run(scene, names, tuple(returned), stopped, stop=_stop_text(form))
+    return Run(scene, names, returned, stopped, stop=_stop_text(form))
+
+
+@dataclass(frozen=True)
+class Record:
+    """A program's record (T2), read before any run: its name (the header's scene), its tier and axes, its defaults
+    (S35), its watches' labels, its asks (W6 to W10, the questions) and its stop as the program wrote it (B25b)."""
+
+    name: str
+    tier: str
+    axes: int
+    defaults: tuple
+    watches: tuple
+    asks: tuple
+    stop: str
+
+
+@dataclass(frozen=True)
+class Built:
+    """A program built and not run (the sandbox's open): its Scene with every call made, its record, and the errors
+    that stopped it (E1 each, with the sources of their files). `reason` says why a checked program does not lower yet."""
+
+    scene: object = None
+    record: object = None
+    errors: tuple = ()
+    sources: dict = field(default_factory=dict)
+    reason: str = ""
+    names: dict = field(default_factory=dict)  # the names the calls made (as run's Run carries them, for the answers)
+
+    @property
+    def ok(self) -> bool:
+        return self.scene is not None
+
+
+def build(text: str, *, file: str, folder=None, scene_factory=Scene) -> Built:
+    """A program's text, checked and lowered, with its calls made on a Scene and not run (W5 without scene.run())."""
+    checked = pipeline.check(text, file=file, folder=folder)
+    if checked.errors or checked.form is None:
+        reason = "" if checked.errors else checked.lowering
+        return Built(errors=checked.errors, sources=checked.sources, reason=reason)
+    form = checked.form
+    made = make_calls(form, scene_factory=scene_factory)
+    if made.failed is not None:
+        return Built(errors=made.failed.errors, sources=checked.sources)
+    tier = form.tier.stated if form.tier.stated is not None else form.tier.needed
+    record = Record(name=form.header["title"].text, tier=tier, axes=form.axes,
+                    defaults=tuple(d.sentence for d in form.defaults),
+                    watches=tuple(w.label for w in form.watches), asks=tuple(form.questions),
+                    stop=_stop_text(form))
+    return Built(made.scene, record, sources=checked.sources, names=made.names)
 
 
 def _stop_text(form: F.Form) -> str:
