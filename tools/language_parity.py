@@ -154,9 +154,12 @@ def _kept(made):
     for index, m in enumerate(kept):
         if m.result is None or isinstance(m.result, (bool, int, float, str)):
             continue
-        objects[id(m.result)] = index
+        # a reference is the declaring call's name when it has one (a body), else its index: an index moves when
+        # the order of the calls changes, a name does not (Q6, part 1)
+        label = m.full["name"] if isinstance(m.full.get("name"), str) else index
+        objects[id(m.result)] = label
         if hasattr(m.result, "id"):
-            ids[m.result.id] = index
+            ids[m.result.id] = label
     return kept, {"ids": ids, "objects": objects}
 
 
@@ -321,14 +324,29 @@ def check_preset(preset, text, file):
         return Verdict(preset.key, str(preset.tier), "program fails",
                        f"{code} {form_errors[0].message[:200]}")
     difference, n_python, n_form = compare_calls(python_made, form_made)
+    order_only = False
     if difference:
-        return Verdict(preset.key, str(preset.tier), "calls differ",
-                       f"call {difference.get('call')}: {difference}", first=difference)
-    difference = compare_readings(preset.key, python_scene, python_made, form_scene,
-                                  [call.method for call in form.calls])
-    if difference:
-        return Verdict(preset.key, str(preset.tier), "readings differ", json.dumps(difference, default=str),
-                       first=difference)
+        # Coordinator ruling (2026-12-01): calls that differ only in order are counted apart when the runs are equal.
+        # Same calls, different order: the verdicts are "equal (order)" or "readings differ (order)".
+        python_kept, python_ctx = _kept(python_made)
+        form_kept, form_ctx = _kept(form_made)
+        rows_python = _normal(python_kept, python_ctx)
+        rows_form = _normal(form_kept, form_ctx)
+        order_only = sorted(map(repr, rows_python)) == sorted(map(repr, rows_form))
+        if not order_only:
+            return Verdict(preset.key, str(preset.tier), "calls differ",
+                           f"call {difference.get('call')}: {difference}", first=difference)
+    readings_difference = compare_readings(preset.key, python_scene, python_made, form_scene,
+                                           [call.method for call in form.calls])
+    tag = " (order)" if order_only else ""
+    if readings_difference:
+        detail = json.dumps(readings_difference, default=str)
+        if order_only:
+            detail = f"first call out of order: {difference}; readings: {detail}"
+        return Verdict(preset.key, str(preset.tier), f"readings differ{tag}", detail, first=readings_difference)
+    if order_only:
+        return Verdict(preset.key, str(preset.tier), "equal (order)",
+                       f"calls differ only in order: first at call {difference.get('call')}", first=difference)
     return Verdict(preset.key, str(preset.tier), "equal", f"{n_python} calls, {n_form} kept on the form side")
 
 
