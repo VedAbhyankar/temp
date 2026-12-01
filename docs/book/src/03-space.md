@@ -411,17 +411,31 @@ Galileo{{index:Galilei, Galileo}} had a reason to expect the hypothesis to hold,
 
 ## The semi-parabola, in Galileo's geometry and in ours {#sec:parabola}
 
-Launched from the origin over level ground at a speed v and an angle θ above the horizontal, under a = (0, −g), a body has v₀ = (v cos θ, v sin θ). Its height y = v sin θ t − ½ g t² returns to zero at the *time of flight*, and in that time it travels the *range*:
+The first theorem of the Fourth Day names the curve: "A projectile which is carried by a uniform horizontal motion compounded with a naturally accelerated vertical motion describes a path which is a semi-parabola."[@galileo1914twonew, 245] Galileo{{index:Galilei, Galileo}} proves it from a property of the parabola that Apollonius had proved from its section of a cone, and which Salviati proves again for Sagredo: for any two points of a parabola, the squares of their distances from the axis are to each other as their distances along the axis from the vertex.[@galileo1914twonew, 246–247] The construction of {{ref:sec:path}} supplies the rest. The ball leaves the level plane at b and is carried along by equal distances in equal times, so its distances from the vertical through b, measured at the ends of the time's segments, are as 1, 2, 3; its fall below the level in the same times is as 1, 4, 9, the squares of the times. The falls are then as the squares of the distances along, which is the property, and every place of the ball lies on the one parabola through b and the first of them.[@galileo1914twonew, 249–250] Each step of the proof is a ratio of lengths, and the time appears only as the line on which the equal segments are laid.
 
-T = 2 v sin θ / g,  R = v cos θ T = v² sin 2θ / g.  {#eq:range}
+### The path, the time of flight, the range and the height
 
-The range is largest at θ = 45°, and since sin 2θ = sin(180° − 2θ), the angles θ and 90° − θ give one range. Galileo{{index:Galilei, Galileo}} proved both in the Fourth Day of the *Two New Sciences*; his Sagredo remarks that the second was proved "by argumentation alone", a fact "which has perhaps never been observed in experience".[@galileo1914twonew, 275–276] Eliminating t = x/(v cos θ) gives the path,
+In modern form the same argument eliminates the time. Launch from the origin over level ground at a speed v and an angle θ above the level, under a = (0, −g). Then v₀ = (v cos θ, v sin θ) and equation {{num:eq:vector-position}} gives x = v cos θ t and y = v sin θ t − ½ g t². The first gives t = x/(v cos θ) for θ below 90°, and putting it in the second,
 
 y = x tan θ − g x² / (2 v² cos² θ),  {#eq:parabola}
 
-a parabola, which for a launch along the level, θ = 0, is Galileo's{{index:Galilei, Galileo}} *semi-parabola*: "A projectile which is carried by a uniform horizontal motion compounded with a naturally accelerated vertical motion describes a path which is a semi-parabola."[@galileo1914twonew, 245] Equation {{num:eq:parabola}} is the change of representation of {{ref:fig:path-clock}} worked in symbols: the time eliminated, the path left.
+a parabola with a vertical axis; at θ = 0 it is y = −g x²/(2v²), the fall as the square of the distance along, Galileo's semi-parabola. The height returns to zero when t (v sin θ − ½ g t) = 0, at t = 0 and at the *time of flight*{{index:time of flight}}, and in that time the body travels the *range*{{index:range}}:
 
-At 20 m/s and 45° the calculator puts the top of the path at 1.4430751 s, 20.408 m along and 10.204 m up, and the landing at 2.8861501 s, 40.816 m out. Five balls at 20 m/s and 15° to 75° show the equal ranges ({{ref:fig:angles}}). The calculator gives the range at 15° as {{eval:ch01.written(ch03.landing("20", "15")[1])}} and at 75° as {{eval:ch01.written(ch03.landing("20", "75")[1])}}. The two midpoints differ in their last digits, and a test of the floats for equality would call the ranges unequal; the ranges overlap, so the two agree, which is all the arithmetic can prove and all Galileo's{{index:Galilei, Galileo}} proposition asserts.
+T = 2 v sin θ / g,  R = v cos θ × T = 2 v² sin θ cos θ / g.  {#eq:range}
+
+The top is reached when the velocity up, v sin θ − g t, vanishes, at T/2, and by v_y² = v_y0² − 2 g y of {{ref:ch:2}} the *height*{{index:height of a projectile}} there is H = v² sin² θ/(2g).
+
+The product 2 sin θ cos θ is the sine of the double angle. Draw a circle of radius 1 and a chord subtending the angle 2θ at the centre O, from A on one radius to B on the other. The perpendicular from O bisects the chord and the angle, so the chord is 2 sin θ. The area of the triangle OAB is half the base times the height two ways: with the chord as base and the perpendicular cos θ as height it is ½ × 2 sin θ × cos θ; with OA as base, the height from B to the line OA is sin 2θ, and the area is ½ × 1 × sin 2θ. So sin 2θ = 2 sin θ cos θ for 2θ up to 180°, and
+
+R = v² sin 2θ / g.  {#eq:range-double}
+
+Two facts follow at once. The sine is at most 1, and equals 1 only at 90°, so the range is largest at 2θ = 90°, θ = 45°, and is v²/g there. And sin 2θ = sin(180° − 2θ), so the angles θ and 90° − θ, which exceed and fall short of 45° by equal amounts, give one range.
+
+::: example forty-five The throw at 20 m/s and 45°
+The task is to give the top and the landing of the throw at 20 m/s and 45° with their ranges, under the round 9.8 m/s² of the examples of {{ref:sec:path}}.
+
+At 45°, sin θ = cos θ = 1/√2, so the top comes at v sin θ/g = 14.142/9.8 s, at x = v² sin θ cos θ/g = 200/9.8 m and H = v² sin² θ/(2g) = 100/9.8 m; the landing at twice the time and twice the distance. The calculator, with the sine and cosine carried as ranges, puts the top at 1.4430751 s, 20.408 m along and 10.204 m up, and the landing at 2.8861501 s, {{eval:ch01.written(ch03.landing("20", "45")[1])}} out, which is v²/g = 400/9.8 m. Five balls at 20 m/s and 15° to 75° show the equal ranges ({{ref:fig:angles}}). The range at 15° is {{eval:ch01.written(ch03.landing("20", "15")[1])}} and at 75° {{eval:ch01.written(ch03.landing("20", "75")[1])}}. The two midpoints differ in their last digits, and a test of the floats for equality would call the ranges unequal; the ranges overlap, so the two agree, which is all the arithmetic can prove and all the theorem asserts.
+:::
 
 ::: figure angles
 {{svg:ch03.launch_angles}}
@@ -430,6 +444,47 @@ At one speed, launches whose angles exceed and fall short of 45° by equal amoun
 
 ::: sim
 [Ball launched at 45 degrees](preset:LAUNCH_45) is the throw at 20 m/s under the Earth's pull $g_R$ = 9.820223 m/s² in place of the round 9.8 m/s² of the text, stepped every millisecond: the top is noticed in the window 1.4405 ± 0.00051 s, which holds the calculator's 1.44010 s under $g_R$, and the landing in the window 2.8815 ± 0.0016 s, which holds 2.88021 s, both validated; the run stops at 2.882 s with the ball 40.7576 m out, against 40.816 m under 9.8 m/s². It carries the uniform field's model error over the flight's 10.19 m of height, 3.14 × 10⁻⁵ m/s², and the field's turning over its 40.74 m of ground, 6.28 × 10⁻⁵ m/s². [Angles that land together](preset:COMPLEMENTARY_ANGLES) launches the five balls; `agrees` reports that the two ranges agree, and `==` on two quantities is refused (A0.9).
+:::
+
+### The gunners' rule, proved by argumentation
+
+Galileo{{index:Galilei, Galileo}} proves the 45° rule by comparing semi-parabolas of one amplitude. Proposition VII: "If projectiles describe semi-parabolas of the same amplitude, the momentum required to describe that one whose amplitude is double its altitude is less than that required for any other."[@galileo1914twonew, 273] An amplitude double the altitude is a tangent at the end at 45° to the level, since the tangent meets the axis at twice the altitude ({{ref:fig:sublimity}}); and its corollary turns the statement round: of shots fired at one speed, the one at 45° goes farthest.[@galileo1914twonew, 275] Sagredo knew the fact already "from accounts given by gunners", who set the elevation "at the sixth point of the quadrant"; the sixth point being 45°, a point of the gunner's quadrant is 7½°. And Salviati adds the second result, proved "by argumentation alone" and one which "has perhaps never been observed in experience, namely, that of other shots those which exceed or fall short of 45° by equal amounts have equal ranges; so that if the balls have been fired one at an elevation of 7 points, the other at 5, they will strike the level at the same distance".[@galileo1914twonew, 275–276] Seven points and five are 52½° and 37½°, and their doubles 105° and 75° have one sine. Proposition VIII states it for elevations "which exceed and fall short of 45° by equal amounts", and proves it with a right isosceles triangle whose diagonal makes the 45° and two lines equally above and below it.[@galileo1914twonew, 276]
+
+### Sublimity, altitude and amplitude
+
+To compare semi-parabolas Galileo needs a measure of the speed along, and he takes it from a fall ({{ref:fig:sublimity}}). For a semi-parabola ab with its vertex at a, its axis ac and its end b on the level through c, he calls cb the *amplitude*{{index:amplitude (Galileo)}} and ac the *altitude*{{index:altitude (Galileo)}}, and extends the axis upward from a to a point e "just as far as is necessary" that a body let fall from rest at e reaches a with the speed the projectile has along; ae is the *sublimity*{{index:sublimity}}. "This speed will be such that, in the time of descent along ea, it will describe a horizontal distance twice the length of ea."[@galileo1914twonew, 260] The last clause is the mean speed theorem of {{ref:sec:2/mean-speed}}: a fall from rest ends at twice its mean speed.
+
+The three lengths have modern equivalents for a semi-parabola whose end is reached at speed components v_x along and v_y down. The sublimity is the fall that gives v_x, S = v_x²/(2g); the altitude is the fall that gives v_y, H = v_y²/(2g); and the amplitude is v_x times the time of the fall through H, v_x × v_y/g. Multiplying the first two, S H = v_x² v_y²/(4g²), so the amplitude is
+
+cb = 2 √(S H),  {#eq:amplitude}
+
+twice the mean proportional between the sublimity and the altitude. Galileo's corollary to Proposition V says it in his terms: "half the base, or amplitude, of the semi-parabola (which is one-quarter of the entire amplitude) is a mean proportional between its altitude and the sublimity from which a falling body will describe this same parabola".[@galileo1914twonew, 273] For a launch at speed v and angle θ from the level, v_x = v cos θ and v_y = v sin θ, so S = (v²/2g) cos² θ, H = (v²/2g) sin² θ and the amplitude is (v²/2g) × 2 sin θ cos θ, half the range of equation {{num:eq:range-double}}, as a semi-parabola is half the full one.
+
+Proposition X closes the circle: "The momentum [impetus seu momentum] acquired by a particle at the terminal point of any semi-parabola is equal to that which it would acquire in falling through a vertical distance equal to the sum of the sublimity and the altitude of the semi-parabola."[@galileo1914twonew, 279] In modern form, the speed at the end is v² = v_x² + v_y² by the rule of {{ref:sec:length}}, and v_x² + v_y² = 2g S + 2g H = 2g (S + H). This is v² = v₀² + 2g h of {{ref:ch:2}} with v₀ = v_x and h = H, now read along a curved path: the speed gained depends on the height fallen and not on the path. Shots fired with one speed have one sum S + H = v²/(2g), and the tables of Galileo's Propositions XII and XIII take that sum as 10 000.
+
+::: example galileo-fifty Galileo's amplitude at 50°, by his construction
+The task is to follow Galileo's computation of the semi-amplitude for an elevation of 50°, with the sum of sublimity and altitude 10 000, and to check each of his printed figures against its exact value, taking the least count of a printed figure as one unit of its last place.
+
+His recipe: take the tangent of the angle in a table whose tangent of 45° is 10 000; halve it; add to the half the third proportional of the half and 5000 (the number x with half : 5000 = 5000 : x); the semi-amplitude is to 10 000 as 10 000 is to that sum.[@galileo1914twonew, 283] The recipe follows from the tangent at the end: it meets the axis at d with da = ca ({{ref:fig:sublimity}}), so tan θ = 2H/cb, and with cb = 2√(SH), S = cb/(2 tan θ) and H = cb tan θ/2; then S + H = cb (tan θ/2 + 1/(2 tan θ)), and with cb measured in units of 10 000 the bracket times 10 000 is his sum. In modern form, tan θ/2 + 1/(2 tan θ) = 1/(2 sin θ cos θ) = 1/sin 2θ, so the semi-amplitude is (S + H) sin 2θ, and the recipe computes 10 000 sin 100°.
+
+| Galileo's step | printed | exact, with its range | printed less exact |
+|---|---|---|---|
+| tangent of 50° | 11918 | {{eval:number(ch03.galileo_50()["tangent"].value, 9)}} | +0.46 |
+| its half, bf | 5959 | {{eval:number(ch03.galileo_50()["half"].value, 9)}} | +0.23 |
+| third proportional, fo | 4195 | {{eval:number(ch03.galileo_50()["third"].value, 9)}} | −0.50 |
+| bo = bf + fo | 10154 | {{eval:number(ch03.galileo_50()["bo"].value, 9)}} | −0.27 |
+| semi-amplitude | 9848 | {{eval:number(ch03.galileo_50()["amplitude"].value, 9)}} | −0.08 |
+
+Every radius is below 10⁻¹⁰. Each printed figure lies within half a unit of the exact one, and so within its least count. The third proportional sits on the edge: Galileo computed it from his rounded half, 5000²/5959 = 4195.33, and the exact value 4195.498 is within 0.002 of the half-unit at which the rounding would turn up. The semi-amplitude of the recipe is 10 000 sin 100° = {{eval:ch01.written(ch03.galileo_50()["modern"])}}, the same number by two routes, and Galileo's 9848 is its rounding. He adds that the full amplitudes are 19 696 and 20 000 at 50° and at 45°, and that 40° gives the same as 50°.
+:::
+
+::: figure sublimity
+{{svg:ch03.sublimity}}
+A semi-parabola in Galileo's terms, for an elevation of 50° at its end and a sum of sublimity and altitude of 10 000. The body leaves the vertex a moving along and reaches the level at b. On the axis: the altitude ca, H = 10 000 sin² 50°, and above it the sublimity ae, S = 10 000 cos² 50°, the fall that gives the speed along. The amplitude cb is 2√(SH) = 10 000 sin 100°. The tangent at b (dashed) meets the axis at d, with da = ca.
+:::
+
+::: sim
+[Galileo's gun on the tower](preset:GALILEOS_CANNON_ON_THE_TOWER) fires four level shots, the semi-parabolas of Theorem I with altitude 50 m and four sublimities; its readings are in the block of {{ref:sec:two-motions}}.
 :::
 
 The angles enter through sines and cosines, and these too must carry ranges. A sine is computed from its series, sin x = x − x³/3! + x⁵/5! − …, summed term by term until a term falls below a set size. The range must hold what the terms left out add up to, and a theorem of the calculus bounds it. *Taylor's theorem*{{index:Taylor's theorem}} with Lagrange's form of the remainder says that a function f with n + 1 derivatives on an interval about 0 has, for each x in it,
