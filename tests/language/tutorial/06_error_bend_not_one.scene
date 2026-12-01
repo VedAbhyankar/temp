@@ -1,0 +1,13 @@
+language 1
+scene "A bend that is not one"
+
+tier 0
+
+bend A99.1 on
+
+axes 1
+
+body Ball
+  x 0.0 m
+
+stop at 1 s

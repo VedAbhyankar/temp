@@ -1,0 +1,22 @@
+language 1
+scene "The top of a throw, three ways"
+
+tier 0
+
+axes 1
+step 0.001 s
+
+body Ball
+  x 0.0 m
+  v 14.7 m/s
+  a -surface_pull(earth)
+
+watch stalled: Ball.v.x reaches 0.0 m/s
+watch ground: Ball.x reaches 0.0 m
+
+stop when ground
+
+ask time_of_top = stalled.time
+ask height_at_top = Ball.x at stalled
+ask highest = Ball.x max
+ask lowest_speed = Ball.v.x min
