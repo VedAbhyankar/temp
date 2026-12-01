@@ -141,53 +141,53 @@ TIER0_STOP01_PRESETS = [
     Preset("CRUISING_SWEEP", "Cruising at five speeds",
            "Five carts at 2, 5, 10, 20 and 40 m/s from the origin: each reaches 100 m at 100 / v, "
            "so doubling the speed halves the time.",
-           cruising_sweep, focus="Cart 2 m/s", view="horizontal"),
+           cruising_sweep, focus="Cart 2 m/s", view="horizontal", no_evidence="a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"),
     Preset("TWO_CARS_THAT_MAY_HAVE_MET", "Two cars that may have met",
            "Two cars at 3 m/s, five metres apart, each speed given a range of 0.05 m/s: the ranges "
            "cannot decide the meeting until the gap's range reaches zero, and the watch refuses.",
-           two_cars_that_may_have_met, focus="Car behind", view="horizontal"),
+           two_cars_that_may_have_met, focus="Car behind", view="horizontal", no_evidence="a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"),
     Preset("MEETING_OF_RANGES", "The meeting of two ranges",
            "Achilles at 10 m/s and a tortoise 100 m ahead at 1 m/s, each with its range: the meeting "
            "is an interval, 11.115 s to within 0.25 s.",
-           meeting_of_ranges, focus="Achilles", view="horizontal"),
+           meeting_of_ranges, focus="Achilles", view="horizontal", no_evidence="a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"),
     Preset("CHASE_AT_EQUAL_SPEEDS", "A chase at equal speeds",
            "Achilles and a tortoise both at 10 m/s, the tortoise 100 m ahead: the gap never closes, "
            "and the meeting watch has no moment.",
-           chase_at_equal_speeds, focus="Achilles", view="horizontal"),
+           chase_at_equal_speeds, focus="Achilles", view="horizontal", no_evidence="a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"),
     Preset("RANGE_IN_MOTION", "A range in motion",
            "A cart whose place, speed and acceleration each carry the least count of a plain reading: "
            "its place at 5 s is 40 m with a range of 1.6 m.",
-           range_in_motion, focus="Cart", view="horizontal"),
+           range_in_motion, focus="Cart", view="horizontal", no_evidence="a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"),
     Preset("GALILEOS_TRUNCATED_ROOTS", "Galileo's own roots on folio 116v",
            "The five roots Galileo wrote for folio 116v, each read as the range of the values that "
            "cut to it, beside the exact roots of the folio's own inputs.",
-           galileos_truncated_roots, focus="Root 1306 punti", view="horizontal"),
+           galileos_truncated_roots, focus="Root 1306 punti", view="horizontal", no_evidence="a calculation written on folio 116v: the roots are arithmetic on the folio's inputs and measure no phenomenon; CALCULATIONS_116V holds the written roots as statements with no uncertainty, so a comparison could only be undecided"),
     Preset("RANGE_BY_ITS_INPUT", "Range by its input",
            "Four carts with the same place and speed and accelerations of 2 m/s^2 with ranges of "
            "0, 0.05, 0.1 and 0.2 m/s^2: the band's radius at 5 s grows in step with that range.",
-           range_by_its_input, focus="Cart, a +-0", view="horizontal"),
+           range_by_its_input, focus="Cart, a +-0", view="horizontal", no_evidence="a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"),
     Preset("GALILEOS_SHIP_CABIN", "Galileo's cabin: the jump fore and aft",
            "A mark on the deck of a ship at 5 m/s, and two jumpers, one forward at 7 m/s and one aft at "
            "3 m/s: the jumps are equal on the deck and unequal from the shore.",
-           galileos_ship_cabin, focus="Mark on the deck", view="horizontal"),
+           galileos_ship_cabin, focus="Mark on the deck", view="horizontal", no_evidence="a thought experiment: the argument is the scenario's, and no measured motion is modelled"),
     Preset("DECK_SPEED_SWEEP", "The deck jump at five ship speeds",
            "Five ships at 0, 2, 5, 10 and 20 m/s, each with two jumpers at 2 m/s either side of it: "
            "the deck jumps stay at 1.6 m while the shore jumps change with the ship.",
-           deck_speed_sweep, focus="Mark, ship 0 m/s", view="horizontal"),
+           deck_speed_sweep, focus="Mark, ship 0 m/s", view="horizontal", no_evidence="a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"),
     Preset("SHIP_THAT_FLUTTERS", "A ship that flutters",
            "The cabin of Galileo's ship with the deck accelerating at 0.5 m/s^2: the two jumps "
            "are no longer equal, and their sum is minus a t squared.",
-           ship_that_flutters, focus="Mark on the deck", view="horizontal"),
+           ship_that_flutters, focus="Mark on the deck", view="horizontal", no_evidence="an idealized motion with the scenario's own numbers: no measured motion is modelled"),
     Preset("ZENO_SPEED_RATIOS", "Zeno's race at four speed ratios",
            "Achilles at 10 m/s and four tortoises 100 m ahead at 5, 2, 1 and 0.1 m/s: each race meets at "
            "100 / (10 - v) s, and the meeting falls toward 10 s as the ratio falls toward 0.",
-           zeno_speed_ratios, focus="Achilles", view="horizontal"),
+           zeno_speed_ratios, focus="Achilles", view="horizontal", no_evidence="a thought experiment: the argument is the scenario's, and no measured motion is modelled"),
     Preset("TORTOISE_SPEEDS_UP", "The tortoise speeds up",
            "Achilles at 10 m/s and a tortoise 100 m ahead at 1 m/s gaining 0.1 m/s^2: the gap's equation "
            "is a quadratic, and the tortoise is caught twice.",
-           tortoise_speeds_up, focus="Tortoise", view="horizontal"),
+           tortoise_speeds_up, focus="Tortoise", view="horizontal", no_evidence="an idealized motion with the scenario's own numbers: no measured motion is modelled"),
     Preset("TIMED_FINISH", "A timed finish",
            "Two runners at 10.00 and 10.03 m/s, each with its range of 0.005 m/s: the finish is told "
            "apart by a clock whose step is below the windows' width, and a tie beyond it.",
-           timed_finish, focus="A", view="horizontal"),
+           timed_finish, focus="A", view="horizontal", no_evidence="a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"),
 ]

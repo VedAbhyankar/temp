@@ -99,10 +99,10 @@ def handedness_sweep(scene):
     scene.stop_at_time(decimal("0.7854", SECOND))
 
 
-def _preset(key, name, description, build, *, focus, view, strobe=None, shows=()):
+def _preset(key, name, description, build, *, focus, view, strobe=None, shows=(), no_evidence=None):
     return Preset(key, name, description, build, focus=focus, view=view,
                   strobe=None if strobe is None else decimal(strobe, SECOND), tier=1,
-                  shows=shows)  # fmt: skip
+                  shows=shows, no_evidence=no_evidence)  # fmt: skip
 
 
 TIER1_FAMILY_PRESETS = [
@@ -110,33 +110,33 @@ TIER1_FAMILY_PRESETS = [
             "Two bodies 50 m apart closing at 10 m/s: the taxicab norm of their relative velocity reads 14 m/s, "
             "the Euclid distance falls at 10 m/s, and both are at (30, 0) m at 5 s.",
             two_norms_at_once, focus="A", view="plane", strobe="1",
-            shows=("position", "velocity", "displacement")),
+            shows=("position", "velocity", "displacement"), no_evidence="a method case of geometry on the scenario's own numbers: no measured motion is modelled"),
     _preset("TAXICAB_CIRCLE", "A circle in a taxicab world",
             "A circle of radius 10 m in the taxicab metric is a diamond of circumference 80 m, four times its "
             "diameter; a body round it, kicked at its corners every 2 s, moves at 10 m/s taxicab on every side "
             "and has no acceleration between the corners.",
             taxicab_circle, focus="Stone", view="plane", strobe="0.5",
-            shows=("position", "velocity", "acceleration")),
+            shows=("position", "velocity", "acceleration"), no_evidence="a method case of geometry on the scenario's own numbers: no measured motion is modelled"),
     _preset("HUYGENS_THEOREMS_ON_CIRCLES", "Huygens: the fall through half the radius",
             "Eleven circles in three sweeps (a = 9, 4.5 and 2.25 m/s^2 at one speed; 0.5 to 8 m/s^2 at one "
             "radius; 1, 2 and 4 m/s^2 at one period), and a body falling 1 m: at 6 m/s after 0.3335 s, the "
             "speed of the ball on the circle of radius 2 m at 3 rad/s, where a = 18 m/s^2.",
             huygens_theorems_on_circles, focus="Ball, radius 2 m at 3 rad/s", view="plane", strobe="0.25",
-            shows=("position", "velocity", "acceleration")),
+            shows=("position", "velocity", "acceleration"), no_evidence="a method case of geometry on the scenario's own numbers: no measured motion is modelled"),
     _preset("ACCELERATION_OFF_CENTRE", "A wheel spun up: the pull is not toward the centre",
             "A wheel of radius 2 m spun up from rest at 1 rad/s^2: at 3 s its acceleration is 6 degrees off the "
             "centre line, its normal part 18 m/s^2 and its tangential part 2 m/s^2.",
             acceleration_off_centre, focus="Rim", view="plane", strobe="0.25",
-            shows=("position", "velocity", "acceleration", "components")),
+            shows=("position", "velocity", "acceleration", "components"), no_evidence="a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"),
     _preset("CYCLOID_EVOLUTE", "The cycloid's radius of curvature",
             "The arch of a cycloid of radius 1 m: its radius of curvature is 4 sin(theta / 2) m, zero at the "
             "cusp, 2.8287 m at pi / 2, and 4 m at the top, where the centre of curvature is 2 m below the arch.",
             cycloid_evolute, focus="Rim", view="plane", strobe="0.25",
-            shows=("position", "velocity", "acceleration")),
+            shows=("position", "velocity", "acceleration"), no_evidence="a method case of geometry on the scenario's own numbers: no measured motion is modelled"),
     _preset("HANDEDNESS_SWEEP", "Valves on wheels turning both ways",
             "Four valves on 0.5 m wheels turning at +2, -2, +4 and -4 rad/s: the speeds are 1 and 2 m/s, the "
             "accelerations 2 and 8 m/s^2 toward the hub, and a quarter turn at 2 rad/s puts the +2 and -2 valves "
             "at +y and -y with the same x velocity.",
             handedness_sweep, focus="Valve, 2 rad/s", view="solid", strobe="0.25",
-            shows=("position", "velocity", "handedness")),
+            shows=("position", "velocity", "handedness"), no_evidence="a method case of vector algebra on the scenario's own numbers: no measured motion is modelled"),
 ]
