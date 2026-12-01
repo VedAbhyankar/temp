@@ -107,6 +107,14 @@ class Vector:
 
 
 @dataclass(frozen=True)
+class Pair:
+    """A range of two quantities (W3): a bend's `0 to 2`, its lower and upper ends in the bend's own unit."""
+
+    low: QuantityValue
+    high: QuantityValue
+
+
+@dataclass(frozen=True)
 class Build:
     """A builder and its arguments (K3, W1's `build` and `build_args`): the engine object a Scene call takes (a path) is
     made by the builder, named by its dotted path, from the arguments by parameter name, each an I4 value. The run
@@ -164,6 +172,8 @@ def encode_value(v):
         return {"reference": {"kind": v.kind, "name": v.name}}
     if isinstance(v, Vector):
         return {"vector": [_encode_quantity(c) for c in v.components]}
+    if isinstance(v, Pair):
+        return {"pair": {"low": _encode_quantity(v.low), "high": _encode_quantity(v.high)}}
     if isinstance(v, Record):
         return {"record": {"key": v.key, "label": v.label, "quantity": _encode_quantity(v.quantity)}}
     if isinstance(v, Build):
@@ -201,6 +211,10 @@ def decode_value(obj):
     if kind == "vector":
         _keys(obj, ("vector",), "a vector")
         return Vector(tuple(_decode_quantity(c) for c in obj["vector"]))
+    if kind == "pair":
+        _keys(obj, ("pair",), "a pair")
+        _keys(obj["pair"], ("low", "high"), "a pair")
+        return Pair(_decode_quantity(obj["pair"]["low"]), _decode_quantity(obj["pair"]["high"]))
     if kind == "record":
         _keys(obj, ("record",), "a record")
         r = obj["record"]
@@ -309,11 +323,12 @@ class Source:
 
 @dataclass(frozen=True)
 class TierUse:
-    """A construct that needs a tier above 0 (I1): its word, its span, its tier and its assumption."""
+    """A construct that needs a tier above 0 (I1): its word, its span, its tier and its assumption. The tier is a label
+    of the ladder (S30), `"5"` or `"11a"`."""
 
     word: str
     span: str
-    tier: int
+    tier: str
     assumption: str
 
     def __post_init__(self):
@@ -322,8 +337,10 @@ class TierUse:
 
 @dataclass(frozen=True)
 class Tier:
-    stated: int = None  # the tier the program states, or None
-    needed: int = 0  # the tier the program needs
+    """The tiers of a program (I1), each a label of the ladder (S30): the one stated, or None, and the one needed."""
+
+    stated: str = None  # the tier the program states, or None
+    needed: str = "0"  # the tier the program needs
     uses: tuple = ()  # TierUse each
 
 
