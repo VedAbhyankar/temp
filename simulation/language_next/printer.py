@@ -100,6 +100,31 @@ class _Entry:
     uses: frozenset
 
 
+def value_text(value):
+    """A value with no cause (K3, K4): its number as repr writes it, its unit by K4 (a unit the author wrote
+    prints as written, K6), then its ends or `(exactly)`, which follow the unit as the grammar gives them (L8).
+
+    A range is written as its ends, `V UNIT (LOW to HIGH)`, in every context an expression reads (the bare
+    `LOW to HIGH UNIT` is a slot's value only, so a `let` line cannot carry it). Each end is repr of its binary64,
+    the shortest decimal that reads back to it nearest (evaluate reads each end so for an exact unit), so the
+    round trip is bit for bit (parity cause B's ruling)."""
+    unit = numbers.coherent_unit(value.dimension, angle=value.angle)
+    suffix = " " + unit if unit else ""
+    if value.lower == value.upper:
+        text = numbers.print_range(value.lower, value.value, value.upper)
+        number = repr(value.value)
+        if not text.startswith(number):
+            raise PrinterError(f"the text {text!r} of a value does not begin with its number {number!r}")
+        return number + suffix + text[len(number):]
+    if value.upper < 0.0:
+        # the ends take no sign (expressions.uncertainty reads NUMBER): a range below zero is written under one
+        # minus, on its magnitude, and the unary minus negates its ends exactly
+        return f"-{repr(abs(value.value))}{suffix} ({repr(abs(value.upper))} to {repr(abs(value.lower))})"
+    if value.lower < 0.0:
+        raise PrinterError(f"the range {value.lower!r} to {value.upper!r} crosses zero: its ends take no sign")
+    return f"{repr(value.value)}{suffix} ({repr(value.lower)} to {repr(value.upper)})"
+
+
 class _Writer:
     """The printer's state: the construct table and the words of the version's lexicon."""
 
@@ -157,28 +182,8 @@ class _Writer:
         return "(" + uncertainty.low.text + " to " + uncertainty.high.text + ")"
 
     def value(self, value):
-        """A value with no cause (K3, K4): its number as repr writes it, its unit by K4 (a unit the author wrote
-        prints as written, K6), then its ends or `(exactly)`, which follow the unit as the grammar gives them (L8).
-
-        A range is written as its ends, `V UNIT (LOW to HIGH)`, in every context an expression reads (the bare
-        `LOW to HIGH UNIT` is a slot's value only, so a `let` line cannot carry it). Each end is repr of its binary64,
-        the shortest decimal that reads back to it nearest (evaluate reads each end so for an exact unit), so the
-        round trip is bit for bit (parity cause B's ruling)."""
-        unit = numbers.coherent_unit(value.dimension, angle=value.angle)
-        suffix = " " + unit if unit else ""
-        if value.lower == value.upper:
-            text = numbers.print_range(value.lower, value.value, value.upper)
-            number = repr(value.value)
-            if not text.startswith(number):
-                raise PrinterError(f"the text {text!r} of a value does not begin with its number {number!r}")
-            return number + suffix + text[len(number):]
-        if value.upper < 0.0:
-            # the ends take no sign (expressions.uncertainty reads NUMBER): a range below zero is written under one
-            # minus, on its magnitude, and the unary minus negates its ends exactly
-            return f"-{repr(abs(value.value))}{suffix} ({repr(abs(value.upper))} to {repr(abs(value.lower))})"
-        if value.lower < 0.0:
-            raise PrinterError(f"the range {value.lower!r} to {value.upper!r} crosses zero: its ends take no sign")
-        return f"{repr(value.value)}{suffix} ({repr(value.lower)} to {repr(value.upper)})"
+        """A value with no cause, as value_text writes it (K3, K4)."""
+        return value_text(value)
 
     def record(self, record):
         return "dataset " + self.ident(record.key) + " " + record.label.text

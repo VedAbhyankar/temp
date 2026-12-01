@@ -3,13 +3,13 @@ scene "The same wheel in a left-handed world"
 axes 3
 tier 1
 bend A1.27 left
-step 0.001 s
+step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
 path Valve
   kind helix
   radius 0.5 m
   rate 2.0 rad/s
   climb 0.0 m/s
-  pole (0.0, 0.0, 0.0) m
+  pole (0.0 m, 0.0 m, 0.0 m)
 
 stop at 3.0 s
 
