@@ -260,7 +260,8 @@ def form_side(form):
         made.append(Made(call.method, explicit, full, result))
         if call.method in engine_run.MAKERS and "name" in call.args and isinstance(
                 call.args["name"].value, engine_run.F.Text):
-            names[("body", call.args["name"].value.text)] = result.id
+            # a body with no id (add_path's PrescribedPath) is named by the object itself: run.py fails here (E901)
+            names[("body", call.args["name"].value.text)] = getattr(result, "id", result)
         if position in labels:
             names[("watch", labels[position])] = result
     return scene, made, ()
