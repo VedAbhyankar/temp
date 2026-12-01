@@ -8,7 +8,7 @@ model error "the field's turning over the flight" 6.279631874730096e-05 m/s^2 (6
 path Ball
   kind constant_acceleration
   x (0.0 m, 0.0 m)
-  v polar(20 m/s, 45 degrees)
+  v (14.14213562373095 m/s (14.142135623730933 to 14.142135623730972), 14.14213562373095 m/s (14.142135623730935 to 14.142135623730967))
   a (0.0 m/s^2, -surface_pull(earth))
 
 stop at 2.886 s (2.8859999999999997 to 2.8860000000000006)

@@ -8,7 +8,7 @@ path "Ball on the circle"
   centre (0.0 m, 0.0 m)
   radius 1.0 m
   phase 0.0 rad
-  rate 3.1319921775125814 rad/s +- 0.002338642374867028 rad/s
+  rate 3.1319921775125814 rad/s (3.1296535351377144 to 3.1343290749377304)
   rate_change 0.0 rad/s^2
   pole (0.0 m, 0.0 m)
 
