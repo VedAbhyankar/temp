@@ -27,4 +27,5 @@ The present compiler stays in simulation/language/ until the switch (M8). Each m
 - run.py (B24): the run of W5, a Scene made from the form with its calls in order and each reference turned into its id, E801 at the argument's span naming the assumption (A0.39), E901 for any other exception (run);
 - pipeline.py (B26): the commands' pipeline: check (the errors of the parse, the checks and the expansion, then the form or the reason it waits), format_text (the printer's canonical text or None on a phase 1 or 2 error), and the report's text and summary;
 - answers.py (B25): the answers of W6 to W9 read from a run's record: a reading inside a step by the step's quadratic (A0.15), at an event by its window's hull, `at each`, max and min, the variants of W7, compare and evidence through simulation.data.compare, E802 at a question the run cannot answer (answer, variant);
+- search.py (B37): the search of W10, `find P where E = T within TOL`: the bisection of P's range on cells whose ends the program's runs give (find, report_lines), at most 1000 programs (D21), each cell meets, is excluded, is halved or stays open;
 """
