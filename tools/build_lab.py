@@ -30,6 +30,9 @@ FAMILIES = {
         ("Base cases", "tier0", "TIER0_PRESETS"),
         ("Thought experiments", "tier0_thought", "TIER0_THOUGHT_PRESETS"),
         ("Historical apparatus", "tier0_history", "TIER0_HISTORY_PRESETS"),
+        ("Alternate universe", "tier0_bends", "TIER0_BENDS_PRESETS"),
+        ("Stop 1: speeds, meetings, ranges and ships", "tier0_stop01", "TIER0_STOP01_PRESETS"),
+        ("Stop 1: Galileo's plane", "tier0_worlds", "TIER0_WORLDS_PRESETS"),
     ],
     1: [
         ("Base cases", "tier1", "TIER1_PRESETS"),
