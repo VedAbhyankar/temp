@@ -11,6 +11,8 @@ Rules of this module, stated where a reading of section 6 was needed:
 - an argument's "cause" key is written when the argument has a cause or is a default, and is left out otherwise
   (I5's example writes no cause for the name of the body, a value the program states as the construct's word);
 - a param's range is the lower and upper ends of its quantity (I4 holds them in the value), so no second field.
+- a question (B25b, W6 to W10) is a Question: its kind, its span, its label and its operands, each an I4 value, a
+  Question, or a tuple of Questions; the JSON writes the kind and the operands under their names, in the order given.
 
 Standard library and mathematics/quantity only: this module imports no Scene and no physics.
 """
@@ -371,9 +373,20 @@ class Default:
 
 
 @dataclass(frozen=True)
+class Question:
+    """One question's checked tree (W6 to W10, B25b): its kind ("window", "at", "at_each", "extreme", "compare"), its
+    span (FILE:LINE:FIRST-LAST), its label (the `name =` of the ask, or None), and its operands by name, each an I4
+    value, a Question, or a tuple of Questions (section 6.1's `questions`)."""
+
+    kind: str
+    span: str
+    label: object = None
+    args: dict = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
 class Form:
-    """The intermediate form of one program (I1). The questions are written to JSON by B25, so a form with questions
-    is refused here until then."""
+    """The intermediate form of one program (I1), its questions included (B25b)."""
 
     source: Source
     header: dict = field(default_factory=dict)  # annotation name -> value, or a tuple of values
@@ -383,12 +396,12 @@ class Form:
     member: dict = field(default_factory=dict)  # for a member of a sweep's family (W3): param name -> value
     calls: tuple = ()  # Call each, in the order made (I3)
     watches: tuple = ()  # Watch each
-    questions: tuple = ()  # empty until B25
+    questions: tuple = ()  # Question each, in the program's order (W6 to W10)
     defaults: tuple = ()  # Default each
 
     def __post_init__(self):
-        if self.questions:
-            raise ValueError("the form's questions are written to JSON by B25; B13 holds none")
+        if any(not isinstance(q, Question) for q in self.questions):
+            raise ValueError("a form's questions are Question values (B25b), each checked by its lowering")
         if not _is_int(self.axes) or self.axes < 1:
             raise ValueError(f"a scene has one or more axes (S34), not {self.axes!r}")
 
@@ -425,7 +438,7 @@ def encode_form(f):
         "member": {name: encode_value(v) for name, v in f.member.items()},
         "calls": [encode_call(c) for c in f.calls],
         "watches": [{"label": w.label, "call": w.call} for w in f.watches],
-        "questions": [],
+        "questions": [encode_question(q) for q in f.questions],
         "defaults": [
             {
                 "construct": d.construct,
@@ -437,6 +450,42 @@ def encode_form(f):
             for d in f.defaults
         ],
     }
+
+
+def _encode_operand(v):
+    """A question's operand (B25b): a Question, a tuple of them, or an I4 value."""
+    if isinstance(v, Question):
+        return {"question": encode_question(v)}
+    if isinstance(v, tuple):
+        return {"questions": [encode_question(q) for q in v]}
+    return encode_value(v)
+
+
+def _decode_operand(obj):
+    if isinstance(obj, dict) and "question" in obj:
+        return decode_question(obj["question"])
+    if isinstance(obj, dict) and "questions" in obj:
+        return tuple(decode_question(q) for q in _each(obj["questions"], "questions"))
+    return decode_value(obj)
+
+
+def encode_question(q):
+    """One question's JSON object: its kind, span, label and operands, in that order (I5, B25b)."""
+    return {
+        "kind": q.kind,
+        "span": _check_span(q.span),
+        "label": q.label,
+        "args": {name: _encode_operand(v) for name, v in q.args.items()},
+    }
+
+
+def decode_question(obj):
+    """One question read back from its JSON object, every key checked (ValueError where it is not a question)."""
+    _keys(obj, ("kind", "span", "label", "args"), "a question")
+    if not isinstance(obj["kind"], str):
+        raise ValueError(f"a question's kind is a word, not {obj['kind']!r}")
+    return Question(obj["kind"], _check_span(obj["span"]), obj["label"],
+                    {name: _decode_operand(v) for name, v in obj["args"].items()})
 
 
 def _encode_source(s):
@@ -456,8 +505,6 @@ def decode_form(obj):
                 "defaults"), "a form")
     if obj["version"] != VERSION:
         raise ValueError(f"this reader reads version {VERSION} of the language, not {obj['version']!r}")
-    if obj["questions"]:
-        raise ValueError("the form's questions are read by B25; B13 reads none")
     t = obj["tier"]
     _keys(t, ("stated", "needed", "uses"), "a tier")
     tier = Tier(
@@ -474,7 +521,7 @@ def decode_form(obj):
         member={name: decode_value(v) for name, v in obj["member"].items()},
         calls=tuple(decode_call(c) for c in _each(obj["calls"], "calls")),
         watches=tuple(Watch(w["label"], w["call"]) for w in _each(obj["watches"], "watches")),
-        questions=(),
+        questions=tuple(decode_question(q) for q in _each(obj["questions"], "questions")),
         defaults=tuple(
             Default(d["construct"], d["slot"], decode_value(d["value"]), d["assumption"], d["sentence"])
             for d in _each(obj["defaults"], "defaults")

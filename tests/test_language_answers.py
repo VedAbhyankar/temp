@@ -18,9 +18,17 @@ from simulation import data, presets, readings
 from simulation.language_next import answers as A
 from simulation.language_next import errors, lower
 from simulation.language_next import run as R
+from simulation.language_next.form import form_from_json, form_to_json
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "tests" / "language" / "corpus" / "tier0"
+
+
+def _bits_of(value):
+    """The bits of an answer's value: a range, or a list of ranges (at each)."""
+    if isinstance(value, list):
+        return [_bits_of(v) for v in value]
+    return _bits(value)
 
 
 def _run(name, folder=CORPUS):
@@ -75,7 +83,8 @@ def test_a_reading_at_a_sample_is_the_sample(ball_drop):
 def test_a_reading_outside_the_run_is_E802(ball_drop):
     error = A.answer(ball_drop, A.At(A.Component("Ball", "x", 1), 9.0)).error
     assert error.code == "E802"
-    assert error.message.startswith("the run cannot answer this question: the moment 9 s is outside the run")
+    assert error.message.startswith("the run cannot answer this question: the moment 9 s is past the stop")
+    assert "stop when w1" in error.message
     assert error.help == "the stop, the event or the index to change"
 
 
@@ -234,3 +243,122 @@ def test_E802_is_the_table_error(ball_drop):
     assert isinstance(error, errors.Error)
     assert error.help == "the stop, the event or the index to change"
     assert error.message.startswith("the run cannot answer this question: ")
+
+
+# ---- B25b: the questions of a program's text (I5, W6 to W9; section 12.5, B25) ----------------------------------------
+#
+# Each program goes through parse, check, lower (its questions into the form), run and answer. The corpus programs
+# have no ask lines: the copy in the test carries the asks written below. Each answer equals the one B25's Python
+# question gives on the same run, bit for bit; the landing time equals the preset's window.
+
+ASKS = {
+    "BALL_DROP": (
+        "ask landing = w1.time\n"
+        "ask v_landing = Ball.v.y at w1\n"
+        "ask v_each = Ball.v.y at each w1\n"
+        "ask y_1 = Ball.y at 1 s\n"
+        "ask top = Ball.y max\n"
+        "ask low = Ball.v.y min\n"
+    ),
+    "THROWN_UP": "ask t_top = w1.time\nask top = Ball.x max\nask low = Ball.v.x min\nask t_land = w2.time\n",
+    "LEDGE_THROW": "ask t_top = w1.time\nask t_land = w2.time\n",
+    "BRAKING_CAR": "ask halt = w1.time\nask far = Car.x max\n",
+    "CRUISING": "ask arrival = w1.time\nask at_end = Bike.x at w1\n",
+}
+
+B25B_OBJECTS = {
+    "BALL_DROP": {
+        "landing": A.Window(A.Event("w1")),
+        "v_landing": A.At(A.Component("Ball", "v", 1), A.Event("w1")),
+        "v_each": A.AtEach(A.Component("Ball", "v", 1), "w1"),
+        "y_1": A.At(A.Component("Ball", "x", 1), 1.0),
+        "top": A.Extreme(A.Component("Ball", "x", 1), "max"),
+        "low": A.Extreme(A.Component("Ball", "v", 1), "min"),
+    },
+    "THROWN_UP": {
+        "t_top": A.Window(A.Event("w1")),
+        "top": A.Extreme(A.Component("Ball", "x", 0), "max"),
+        "low": A.Extreme(A.Component("Ball", "v", 0), "min"),
+        "t_land": A.Window(A.Event("w2")),
+    },
+    "LEDGE_THROW": {"t_top": A.Window(A.Event("w1")), "t_land": A.Window(A.Event("w2"))},
+    "BRAKING_CAR": {"halt": A.Window(A.Event("w1")), "far": A.Extreme(A.Component("Car", "x", 0), "max")},
+    "CRUISING": {
+        "arrival": A.Window(A.Event("w1")),
+        "at_end": A.At(A.Component("Bike", "x", 0), A.Event("w1")),
+    },
+}
+
+# (program, question, the preset, the preset's watch index): the event's time against the preset's own window
+B25B_PRESET_WINDOWS = [
+    ("BALL_DROP", "landing", "BALL_DROP", 0),
+    ("LEDGE_THROW", "t_land", "LEDGE_THROW", 1),
+    ("BRAKING_CAR", "halt", "BRAKING_CAR", 0),
+    ("CRUISING", "arrival", "CRUISING", 0),
+]
+
+
+def _text_answers(name, extra=""):
+    """The program's text with its asks, through parse, check, lower, run and answer (I5, W5, W6)."""
+    text = (CORPUS / f"{name}.scene").read_text(encoding="utf-8").rstrip("\n") + "\n" + ASKS.get(name, "") + extra
+    form = lower.lower(text, file=f"{name}.scene")
+    run = R.run(form)
+    assert run.ok and run.stopped, run.errors
+    return run, {a.name: a for a in A.answer_questions(run, form)}
+
+
+def test_the_text_of_a_program_has_its_questions_in_the_form():
+    text = (CORPUS / "BALL_DROP.scene").read_text(encoding="utf-8") + ASKS["BALL_DROP"]
+    form = lower.lower(text, file="BALL_DROP.scene")
+    assert [q.label for q in form.questions] == ["landing", "v_landing", "v_each", "y_1", "top", "low"]
+    assert form_from_json(form_to_json(form)) == form
+
+
+@pytest.mark.parametrize("name", sorted(ASKS))
+def test_the_text_answer_equals_the_python_answer_bit_for_bit(name):
+    _, text = _text_answers(name)
+    python_run = _run(name)
+    for label, question in B25B_OBJECTS[name].items():
+        got = text[label]
+        assert got.ok, got.error
+        want = A.answer(python_run, question)
+        assert _bits_of(got.value) == _bits_of(want.value), label
+        assert got.label == want.label
+
+
+@pytest.mark.parametrize("name, label, preset, index", B25B_PRESET_WINDOWS)
+def test_a_text_event_time_is_the_preset_window_bit_for_bit(name, label, preset, index):
+    _, text = _text_answers(name)
+    assert _bits(text[label].value) == _bits(_preset_window(preset, index))
+
+
+def test_a_text_max_is_the_thrown_ball_top_of_the_preset():
+    """THROWN_UP's `ask top = Ball.x max` is the preset's "stops 11.00 m up", within its 0.02 m."""
+    _, text = _text_answers("THROWN_UP")
+    assert abs(text["top"].value.value - 11.0) < 0.02
+
+
+def test_a_text_question_past_the_stop_is_E802_naming_the_stop():
+    run, text = _text_answers("BALL_DROP", extra="ask late = Ball.y at 9 s\n")
+    late = text["late"]
+    assert late.error.code == "E802"
+    assert "past the stop" in late.error.message
+    assert "stop when w1" in late.error.message
+    assert late.error.help == "the stop, the event or the index to change"
+    assert text["landing"].ok  # the other answers stand
+
+
+def test_a_text_event_before_the_stop_is_answered_over_the_stretch_the_run_holds():
+    """The landing window reaches past the stop (2.020 s past 2.019 s): the hull is over the run's own stretch, and
+    no quadratic is carried past the stop (section 12.5, B25). The velocity at landing holds the last sample."""
+    run, text = _text_answers("BALL_DROP")
+    trace = run.scene.trace(run.names[("body", "Ball")])
+    assert trace.time[-1] < A.answer(run, A.Window(A.Event("w1"))).value.upper
+    hull = text["v_landing"].value
+    assert hull.lower <= trace.column("v", 1)[-1] <= hull.upper
+
+
+def test_a_text_reading_carries_its_own_label():
+    _, text = _text_answers("BALL_DROP")
+    assert text["landing"].label == "proven"
+    assert text["landing"].name == "landing"

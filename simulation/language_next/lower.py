@@ -281,6 +281,14 @@ def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def _unquote(token):
+    """A label's text: a STRING token's text without its quotes (S2), or None where the program gives no label."""
+    if token is None:
+        return None
+    text = token.text
+    return text[1:-1] if len(text) >= 2 and text[0] == '"' and text[-1] == '"' else text
+
+
 class _Lowering:
     """The lowering of one parsed program: its checks, its values, and its calls in order."""
 
@@ -344,7 +352,8 @@ class _Lowering:
             member={},
             calls=tuple(item.call for item in ordered),
             watches=watches,
-            questions=(),
+            questions=tuple(self._question(statement) for statement in self.statements
+                            if isinstance(statement.alternative, (S.Ask, S.Compare))),
             defaults=tuple(self._default(record) for record in self.records),
         )
 
@@ -433,6 +442,81 @@ class _Lowering:
         if isinstance(alt, S.Stop):
             return [self._stop(index, statement, alt)]
         return []  # tier, let, param, ask, compare, evidence, find: no call (W3)
+
+    # ---- questions (W6, I5; B25b) ---------------------------------------------------------------------------------
+
+    def _question(self, statement) -> F.Question:
+        """An ask or a compare as its Question (I5): its kind, its span, its label and its operands (W6, W8)."""
+        alt = statement.alternative
+        span = self._span_text(statement.span)
+        if isinstance(alt, S.Compare):
+            left, right = self._operand(alt.left), self._operand(alt.right)
+            return F.Question("compare", span, _unquote(alt.label), {"left": left, "right": right})
+        if alt.variant is not None:
+            raise NotLowered(f"{span}: a question with a variant (W7) is not lowered yet (B25b's next sprint)")
+        body = alt.body
+        expr = body.assigned if body.assigned is not None else body.expression
+        label = body.name.text if body.name is not None and body.assigned is not None else _unquote(alt.label)
+        question = self._operand(expr)
+        return F.Question(question.kind, question.span, label, question.args)
+
+    def _operand(self, expr) -> F.Question:
+        """A question's expression as one Question with no label: one reading, with its moment, extreme or window."""
+        span = self._span_text(expr.span)
+        unary = expr.first.first if not expr.rest and not expr.first.rest else None
+        if unary is None or unary.minus is not None or not isinstance(unary.operand, S.Power) \
+                or unary.operand.exponent is not None:
+            raise NotLowered(f"{span}: an expression over readings is not lowered yet (B25b's next sprint, W6)")
+        return self._reading(unary.operand.base, span)
+
+    def _reading(self, postfix: S.Postfix, span: str) -> F.Question:
+        """A reading of a body (with its sample, W6) or a watch's k-th occurrence's time (E[k].time)."""
+        primary, steps, sample = postfix.primary, postfix.reading.steps, postfix.sample
+        if primary.name is None:
+            raise NotLowered(f"{span}: a question that begins with no name is not lowered yet")
+        name = primary.name.text
+        if self._is_watch(name):
+            return self._occurrence(name, steps, span, sample)
+        if sample is None:
+            raise NotLowered(f"{span}: a reading with no moment and no extreme is not answered yet (W6)")
+        words = [step.text for step in steps]
+        if len(words) == 1 and words[0] in ("x", "y", "z"):
+            role, axis = "x", words[0]
+        elif len(words) == 2 and words[0] in ("v", "a") and words[1] in ("x", "y", "z"):
+            role, axis = words[0], words[1]
+        else:
+            raise NotLowered(f"{span}: a reading with no axis, such as a vector, is not answered yet")
+        args = {"body": F.Reference("body", name), "role": F.Word(role), "axis": F.Word(axis)}
+        if sample.keyword.text in ("max", "min"):
+            return F.Question("extreme", span, None, {**args, "kind": F.Word(sample.keyword.text)})
+        moment = sample.moment
+        if moment.event is not None:
+            return F.Question("at_each", span, None, {**args, "event": F.Reference("watch", moment.event.text)})
+        if moment.primary is not None and moment.primary.name is not None and self._is_watch(moment.primary.name.text):
+            if moment.reading is not None and moment.reading.steps:
+                raise NotLowered(f"{span}: a moment that is an event's occurrence is not lowered yet")
+            return F.Question("at", span, None, {**args, "event": F.Reference("watch", moment.primary.name.text)})
+        postfix_time = S.Postfix(primary=moment.primary, reading=moment.reading, sample=None, comments=(),
+                                 span=moment.span)
+        outcome = evaluate.expression(statements._as_expr(postfix_time), file=self.file, sources=self.sources,
+                                      env=self.env)
+        return F.Question("at", span, None, {**args, "time": self._value(outcome)})
+
+    def _occurrence(self, name, steps, span, sample) -> F.Question:
+        """E[k].time: the window of the k-th occurrence of a watch (W6, from 1)."""
+        words = [step.text for step in steps]
+        if sample is not None or words[-1:] != ["time"] or len(words) > 2:
+            raise NotLowered(f"{span}: a watch's reading other than its time is not lowered yet (W6)")
+        index = 1
+        if len(words) == 2:
+            if steps[0].kind is not S.TokenKind.NUMBER:
+                raise NotLowered(f"{span}: a watch's occurrence is written with an index, E[k].time (W6)")
+            index = int(words[0])
+        return F.Question("window", span, None, {"event": F.Reference("watch", name), "k": F.Count(index)})
+
+    def _is_watch(self, name) -> bool:
+        decl = self.resolution.declarations.get((None, name))
+        return decl is not None and decl.kind == "watch"
 
     def _bend(self, index, statement, alt: S.Bend) -> _Pending:
         span = self._span_text(statement.span)

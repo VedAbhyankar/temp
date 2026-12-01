@@ -1,10 +1,14 @@
 """Sprint B25 of docs/project/plans/language_spec.md (section 12.2): the answers of W6 to W9, read from a run's record.
 
-A question is one of the classes below, written by the caller: the form's `questions` are not lowered yet (lower.py
-holds them for B25), so the readings of W6 are given as Component, Event and Moment values, and the statements of W8
-and W9 as Compare and Evidence. answer(run, question) gives an Answer: its value (a range, a list of ranges, a
-Comparison, or an agreement), its label ("estimated" where the World estimates the run, else "proven"), and where the
-run cannot answer, its errors.Error of E802 at the question's span (W6), the other answers standing.
+A question is one of the classes below, written by the caller or lowered from a program's text (B25b: from_form reads
+the form's Question, which lower.py writes). answer_questions(run, form) answers every question of a form, in the
+program's order. answer(run, question) gives an Answer: its value (a range, a list of ranges, a Comparison, or an
+agreement), its label ("estimated" where the World estimates the run, else "proven"), and where the run cannot answer,
+its errors.Error of E802 at the question's span (W6), the other answers standing.
+
+- B25b (section 12.5, B25): a moment or an event past the run's stop is E802, naming the stop; the stop is the step
+  end that detected the crossing, so a window reaching past it is clipped to the stop, and no quadratic is carried
+  past the stop.
 
 - A reading at a time inside a step is the step's quadratic in time (A0.15): x(tau) = x_k + v_k tau + a_k tau^2 / 2 and
   v(tau) = v_k + a_k tau, from the trace's samples at the step's ends, each with its range; at a sample's moment it is
@@ -28,17 +32,20 @@ language_spec.md section 7.4).
 from __future__ import annotations
 
 import bisect
+import re
 from dataclasses import dataclass, field
 
 from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, Quantity
 from mathematics.vector import Vector
 from simulation import data, datasets, readings
 from simulation.language_next import errors
+from simulation.language_next import form as F
 
 E802_SPAN = errors.Span("program.scene", 1, 1, 1)  # the span a caller gives; questions carry their own when they have one
 AXES = {"x": 0, "y": 1, "z": 2}
 ROLES = {"x": (METRE, "x"), "v": (METRE_PER_SECOND, "v"), "a": (METRE_PER_SECOND_SQUARED, "a")}
 HELP_E802 = "the stop, the event or the index to change"
+_SPAN = re.compile(r"^(.+):(\d+):(\d+)-(\d+)$")  # E1 as text: FILE:LINE:FIRST-LAST (I5)
 
 
 # ---- the questions ---------------------------------------------------------------------------------------------------
@@ -138,6 +145,7 @@ class Answer:
     run: object = None
     error: object = None
     details: dict = field(default_factory=dict)
+    name: str | None = None  # the ask's label, as the program writes it (B25b); None where it has none
 
     @property
     def ok(self) -> bool:
@@ -175,6 +183,49 @@ def variant(make_run, question: Variant) -> Answer:
     inner = answer(other, question.question)
     inner.variant = f"{question.switch} {'on' if question.on else 'off'}"
     return inner
+
+
+def answer_questions(run, form) -> list:
+    """Every question of a form, answered on its run (B25b), in the program's order; each Answer carries its ask's name."""
+    answers = []
+    for question in form.questions:
+        got = answer(run, from_form(question))
+        got.name = question.label
+        answers.append(got)
+    return answers
+
+
+def from_form(question: F.Question):
+    """The question of the form (I5, written by lower.py) as the class this module answers (W6, W8)."""
+    args, span = question.args, _span(question.span)
+    if question.kind == "window":
+        return Window(Event(args["event"].name, args["k"].n, span), span)
+    if question.kind == "compare":
+        return Compare(from_form(args["left"]), from_form(args["right"]), span)
+    of = Component(args["body"].name, args["role"].word, AXES[args["axis"].word], span)
+    if question.kind == "extreme":
+        return Extreme(of, args["kind"].word, span)
+    if question.kind == "at_each":
+        return AtEach(of, args["event"].name, span)
+    if question.kind == "at":
+        if "event" in args:
+            return At(of, Event(args["event"].name, 1, span), span)
+        return At(of, args["time"].to_quantity(), span)
+    raise TypeError(f"a question of the kind {question.kind!r} is not answered here (W6 to W8)")
+
+
+def _span(text: str) -> errors.Span:
+    """A span of the form, FILE:LINE:FIRST-LAST (E1), as the errors module keeps it."""
+    match = _SPAN.match(text)
+    if match is None:
+        raise ValueError(f"a span is FILE:LINE:FIRST-LAST, not {text!r} (E1)")
+    return errors.Span(match.group(1), int(match.group(2)), int(match.group(3)), int(match.group(4)))
+
+
+def _past_stop(run, what: str, last: float) -> str:
+    """The E802 reason of a moment or a window past the stop, naming the stop as the program wrote it (B25b)."""
+    named = f" ({run.stop})" if getattr(run, "stop", "") else ""
+    return f"{what} is past the stop at {last:g} s{named}"
 
 
 def _answer(run, question) -> Answer:
@@ -255,7 +306,9 @@ def _at(run, component, t):
     """A reading at moment t (seconds): the quadratic of the step that holds it, or the sample at a sample's moment."""
     times, rows = _samples(run, component)
     last = _end_of_run(run, times)
-    if t < times[0] or t > last:
+    if t > last:
+        raise _Cannot(_past_stop(run, f"the moment {t:g} s", last))
+    if t < times[0]:
         raise _Cannot(f"the moment {t:g} s is outside the run, which holds {times[0]:g} s to {last:g} s")
     index = bisect.bisect_right(times, t) - 1
     if times[index] == t or index >= len(times) - 1:
@@ -266,15 +319,18 @@ def _at(run, component, t):
 def _hull(run, component, span):
     """The hull of a reading over a window (lo, hi) of time: each step's quadratic over the part of the window it holds.
 
-    A window that reaches past the last sample (a stop at the event: the window is proven by the ranges of v and a,
-    and reaches a little past the step that crossed the event) is held by the last sample's quadratic, carried on past
-    the stop (A0.15: the acceleration is constant through the step the window lies in)."""
+    B25b: the window of an event the run stopped at reaches a little past the stop (the widening of its declared
+    error), but the event lies before the stop: the step that detected the crossing ends at the stop. So the window is
+    clipped to the stop, and no quadratic is carried past it. An event whose window starts past the stop is E802."""
     lo, hi = span
     times, rows = _samples(run, component)
     last = _end_of_run(run, times)
+    if lo > last:
+        raise _Cannot(_past_stop(run, f"the window {lo:g} s to {hi:g} s", last))
     if lo < times[0]:
         raise _Cannot(f"the window {lo:g} s to {hi:g} s is outside the run, which holds {times[0]:g} s to {last:g} s")
-    ends = times[1:] + [max(hi, last)]
+    hi = min(hi, last)
+    ends = times[1:]
     pieces = []
     for index, end in enumerate(ends):
         a, b = max(lo, times[index]), min(hi, end)

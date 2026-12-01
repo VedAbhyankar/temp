@@ -45,6 +45,7 @@ class Run:
     returned: tuple
     stopped: bool
     errors: tuple = ()
+    stop: str = ""  # the stop as the program wrote it, "stop when w1" or "stop at 3 s" (B25b, E802's naming)
 
     @property
     def ok(self) -> bool:
@@ -76,7 +77,17 @@ def run(form: F.Form, *, scene_factory=Scene) -> Run:
         stop = next((c for c in form.calls if c.method.startswith("stop")), None)
         where = stop.span if stop is not None else f"{form.source.path}:1:1-1"
         return _failed(scene, names, returned, None, failure, {}, form, where=where)
-    return Run(scene, names, tuple(returned), stopped)
+    return Run(scene, names, tuple(returned), stopped, stop=_stop_text(form))
+
+
+def _stop_text(form: F.Form) -> str:
+    """The form's stop as the program wrote it (B25b): "stop when w1", or "stop at" and the time's own text."""
+    for call in form.calls:
+        if call.method == "stop_when":
+            return f"stop when {call.args['watch'].value.name}"
+        if call.method == "stop_at_time":
+            return f"stop at {call.args['time'].cause}"
+    return ""
 
 
 def _engine(value, names):
