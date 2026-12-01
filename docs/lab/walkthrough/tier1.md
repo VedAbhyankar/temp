@@ -467,7 +467,27 @@ Load it (`python3 -m viz --preset HANDEDNESS_SWEEP`). Four valves start at (0.5,
 
 At the stop the valve turning at 2 rad/s reads `r = (-0.000601836 ± 4e-16, 0.5 ± 6.2e-16) m`, `v = (-0.999999 ± 1.3e-15, -0.00120367 ± 8e-16) m/s` and `a = (0.00240735 ± 1.6e-15, -2 ± 2.5e-15) m/s^2`. The valve turning at 4 rad/s reads `r = (-0.499999 ± 3.2e-15, -0.00120367 ± 3.4e-15) m`, `v = (0.00481469 ± 1.4e-14, -1.99999 ± 1.3e-14) m/s` and `a = (7.99998 ± 5e-14, 0.0192588 ± 5.3e-14) m/s^2`, with speed `2 ± 1.3e-14 m/s`. Each valve's speed is set by its rate: r θ' = 0.5 × 2 = 1 m/s at 2 rad/s, and 0.5 × 4 = 2 m/s at 4 rad/s.
 
-## 16. The limit: one push, a cart and a car
+## 16. Worlds with other laws: [Speeds that do not add](preset:SPEEDS_THAT_DO_NOT_ADD), [A world where the axes talk](preset:A_WORLD_WHERE_THE_AXES_TALK)
+
+Each preset here bends one law of Tier 1 and runs the same motion under the bent law.
+
+### [Speeds that do not add](preset:SPEEDS_THAT_DO_NOT_ADD)
+
+Load it (`python3 -m viz --preset SPEEDS_THAT_DO_NOT_ADD`). Four ships on one line: A at 60 m/s east, B at 60 m/s west, C at 6 m/s east and D at 6 m/s west. Galileo's subtraction gives B's speed seen from A as 120 m/s, and the speed limit of this world is 100 m/s, so the subtraction is bent by the Lorentz rule (A1.13), as the explainer's formula gives: (u - v)/(1 - uv/c'²) with c'² = 10 000 m²/s².
+
+At 1 s, A reads `x = (60 ± 4.4e-13, 0) m` and B `x = (440 ± 5.7e-12, 30) m`, with C at `(6 ± 3.1e-14, 100) m` and D at `(494 ± 5.7e-12, 130) m`. At 4 s, A reads `x = (240 ± 6.9e-12, 0) m`, B `x = (260 ± 2.3e-11, 30) m`, C `x = (24 ± 5.4e-13, 100) m`, and D `x = (476 ± 2.3e-11, 130) m`. The run stops at 4 s.
+
+Seen from A, B's velocity reads `(-88.23529412 ± 2.7e-13, 0 ± 0) m/s`, with speed `88.23529412 ± 2.8e-13 m/s`, where Galileo's subtraction gives 120 m/s. Seen from C, D's velocity reads `(-11.95695496 ± 1.6e-14, 0 ± 0) m/s`, with speed `11.95695496 ± 1.8e-14 m/s`, where Galileo's gives 12 m/s. The slower pair differs from Galileo's answer by less than 0.05 m/s, and the faster pair by 31.8 m/s.
+
+### [A world where the axes talk](preset:A_WORLD_WHERE_THE_AXES_TALK)
+
+Load it (`python3 -m viz --preset A_WORLD_WHERE_THE_AXES_TALK`). A ball thrown at 20 m/s and 45 degrees, in a plane whose axes are coupled by a rate k = 0.1 per second: each step adds -k v_y to the horizontal velocity. The Earth's pull acts on y as before, and a watch on y stops the run where the ball lands. The explainer's cubic for x uses this coupling, and Huygens's hypothesis, that the two axes do not impede each other, is the one this world breaks (A1.5).
+
+At 1 s the ball reads `x = (13.6009 ± 0.0071, 9.28113 ± 0.05) m` and `v = (13.214 ± 0.005, 4.32191 ± 6e-8) m/s`. The calculator's uncoupled path gives `x = (13.5987 ± 9.9e-10, 9.23202 ± 3e-8) m`. The horizontal velocity has fallen from 14.1421 m/s to 13.214 m/s, while the uncoupled one stays at 14.1421 m/s.
+
+At the stop, 2.9 s, the ball reads `x = (39.0365 ± 0.031, |x| ≤ 0.29) m` and `v = (14.1561 ± 0.015, -14.3365 ± 1.8e-7) m/s`. The calculator reads `x = (39.0572 ± 2.5e-8, -0.281846 ± 2.5e-7) m`, which the run's range holds. The watch `Ball reaches y = 0 m` is validated with the window `2.895 ± 0.016 s`, and that window holds the landing.
+
+## 17. The limit: one push, a cart and a car
 
 Push a 20 kg shopping cart and a 1000 kg car with the same 200 N for 2 s. The cart reaches 20 m/s and the car 0.4 m/s. Tier 1 can run that motion if it is told the two accelerations. Build it: New scene > A plane, 2 axes, step `0.001`; Add body, name it `Cart`, type the acceleration (10, 0) and add the change (−10, 0) from `2` s, which brings the sum to (0, 0); add `Car` at (0, 4) m with acceleration (0.2, 0), and add (−0.2, 0) to it also from 2 s; set the stop to `3` s and run. The status bar: `Stopped at t = 3 s; the clock reads 3 ± 3.9e-16 s.` The cart reads `(39.99 ± 0.01, 0) m` at `(20 ± 9.3e-13, 0) m/s` and the car `(0.7998 ± 0.0002, 4) m` at `(0.4 ± 2.2e-14, 0) m/s`. By hand 10 × 2 = 20 m/s and ½ × 10 × 4 + 20 = 40 m; 0.2 × 2 = 0.4 m/s and 0.4 + 0.4 = 0.8 m. Every number is right, and the scene had to be told the 10 and the 0.2. Nothing in it says why one push moves the cart fifty times faster: the Inspector of a body without a mass has no field for a mass or a push, and Tier 1's units are lengths and times alone.
 
