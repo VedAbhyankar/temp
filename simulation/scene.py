@@ -340,6 +340,7 @@ class Collision:
         "time", "object_ids", "kind", "velocities_before", "velocities_after",
         "momentum_before", "momentum_after", "kinetic_before", "kinetic_after",
         "momentum_kept", "energy_kept", "impulses", "reaction", "reaction_kept", "plan", "moment",
+        "places",
     )  # fmt: skip
 
     def __init__(self, time, object_ids, kind, before, after, masses, reaction=two_bodies.PAIR,
@@ -348,6 +349,7 @@ class Collision:
         self.velocities_before, self.velocities_after = before, after
         # A4.4 (item 108): how the contact was decided, and its moment's range (earliest, latest)
         self.plan, self.moment = "decided", None
+        self.places = None  # A4.9: each body's place at the moment of contact, with its range
         self.impulses = tuple(
             momenta.of(m, v1 - v0, signs) for m, v0, v1 in zip(masses, before, after)
         )  # A2.18: what each body was given, m (v' - v), one end of a pair each
@@ -743,6 +745,8 @@ class Scene(
         self._log = []
         self._branches = {}  # A4.4: the branch each body carries on past a covered contact
         self._step_starts = {}  # A4.4: each body's state at the step's start, to re-step a pair
+        self._joined = set()  # A4.9: the pairs a "stick" joined, each moving as one body
+        self._held_pulls = {}  # A4.4: each body's acceleration held over a contact step, a range
         self._integrator = "explicit euler"
         self._fields = {}  # name -> engine field (A5.15)
         self._members = {}  # name -> set of the ids of the bodies registered to it
@@ -2072,8 +2076,7 @@ class Scene(
                 made.add(name, self._by_gm(found, bodies, members), members, self._on[name])
         return made
 
-    @staticmethod
-    def _by_gm(found, bodies, members):
+    def _by_gm(self, found, bodies, members):
         """Gravitation with each member's pull its G M where the body is given by it (A5.43).
 
         The environment hands a field its members' masses in the order of their places in
@@ -2081,8 +2084,11 @@ class Scene(
         if found.kind != "gravitation":
             return found
         found = found.by_gm([bodies[k].gm for k in sorted(members)])  # A5.43
-        return found.by_radius(  # A5.47: each member's name and radius, None for a point
+        found = found.by_radius(  # A5.47: each member's name and radius, None for a point
             [(bodies[k].name, bodies[k].radius) for k in sorted(members)])
+        place = {bodies[k].id: n for n, k in enumerate(sorted(members))}
+        return found.by_stuck_pairs(  # A4.9: a joined pair's mutual pull is held by its contact
+            [tuple(place[i] for i in pair) for pair in self._joined if all(i in place for i in pair)])
 
     def _law(self):
         """What moves the bodies with a mass, as the engine's Law for the World (A5.8, A5.15).
@@ -2109,7 +2115,7 @@ class Scene(
                 force = own if pull is None else own + pull
                 a = dynamics.acceleration(force, m, self.rule("A2.2"), self.rule("A2.21"))
                 found.append(a)  # A2.2, A2.21, as the universe has them
-            return found
+            return self._joined_accelerations(bodies, masses, found)
 
         def potential_energy(masses, positions):
             return self._potential_energy(bodies, masses, positions, pulling)
@@ -3042,7 +3048,7 @@ class Scene(
         floor = 0.0
         for obj in (first, second):
             x0, v0 = starts[obj.id]
-            error += 0.5 * max(c.upper for c in obj.particle.a.axis_sizes()) * dt * dt
+            error += 0.5 * max(c.upper for c in self._held_pull(obj).axis_sizes()) * dt * dt
             floor += max(c.radius for c in x0) + max(c.radius for c in v0) * dt
             floor += ROUNDING * max(self._steps, 1) * max(abs(c.value) for c in x0)
         if error <= floor:
@@ -3060,13 +3066,13 @@ class Scene(
         states = []
         for obj in (first, second):
             x0, v0 = self._step_starts[obj.id]
-            p = obj.particle
-            whole = (x0 + v0 * dt).widened_by(0.5 * p.a.axis_sizes() * dt * dt)  # A1.7
+            p, held = obj.particle, self._held_pull(obj)
+            whole = (x0 + v0 * dt).widened_by(0.5 * held.axis_sizes() * dt * dt)  # A1.7
             extra_x = type(x0)(*(Quantity(max(0.0, e.radius - w.radius), METRE) for e, w in zip(p.x, whole)))
             extra_v = type(v0)(
-                *(Quantity(max(0.0, e.radius - w.radius), METRE_PER_SECOND) for e, w in zip(p.v, v0 + p.a * dt))
+                *(Quantity(max(0.0, e.radius - w.radius), METRE_PER_SECOND) for e, w in zip(p.v, v0 + held * dt))
             )  # fmt: skip
-            states.append((x0, v0, p.a, extra_x, extra_v))
+            states.append((x0, v0, held, extra_x, extra_v))
         for k in range(1, halvings + 1):
             h = dt * (1.0 / 2**k)
             now = [(x0, v0) for x0, v0, _, _, _ in states]
@@ -3121,7 +3127,8 @@ class Scene(
             logger.info("contact estimate (A0.27): %s and %s closing undecided", first.name, second.name)
             return _ContactPlan("estimate", Quantity.from_ends(0.5 * self._step_size.upper, 0.0, self._step_size.upper, SECOND))
         speed = -(p.v - q.v).dot(two_bodies.unit_along(d))  # A4.5: surely above zero here
-        motion = (speed.lower, (p.v - q.v).magnitude().upper, (p.a - q.a).magnitude().upper)
+        motion = (speed.lower, (p.v - q.v).magnitude().upper,
+                  (self._held_pull(first) - self._held_pull(second)).magnitude().upper)
         near = d.magnitude().lower
         if near <= 0.0:  # A4.4: the centres may coincide, so the line of centres, and with it
             # every outcome, may point anywhere: no covering range has meaning
@@ -3458,6 +3465,125 @@ class Scene(
             self._refresh_watches(obj.id, teleported=True)
         logger.info("collision: %s", found)
 
+    def _held_pull(self, obj):
+        """The acceleration a body's contact is decided by (A4.4): the range held over a contact
+        step where one was taken (`_contact_step`), else the particle's of its last step."""
+        return self._held_pulls.get(obj.id, obj.particle.a)
+
+    def _contact_places(self, first, second, tau):
+        """Each body's place at the moment of contact, with its range (A4.9): from its state at
+        the step's start (x0, v0) under its held acceleration a, x0 + v0 s + ½ a s² over
+        s = dt - tau, exact while a(s) lies in a's range (the mean of a convex range's members
+        lies in it). None where the body has no start held, the moment no range, or the moment's
+        range reaches outside this step."""
+        if tau is None or any(o.id not in self._step_starts for o in (first, second)):
+            return None
+        s = self._step_size - tau  # the moment of contact after the step's start
+        horizon = self._step_size.upper  # how far the held acceleration encloses the motion:
+        if all(o.id in self._held_pulls for o in (first, second)):  # a contact step's, 2 dt
+            horizon = 2.0 * horizon  # (A4.4: a covering contact lies within a step ahead)
+        if s.lower < 0.0 or s.upper > horizon:  # A4.4: a moment outside it, where the held
+            return None  # acceleration holds no enclosure of the places
+        return tuple(
+            x0 + v0 * s + self._held_pull(o) * (0.5 * s * s)
+            for o in (first, second)
+            for x0, v0 in (self._step_starts[o.id],)
+        )  # fmt: skip
+
+    def _joined_accelerations(self, bodies, masses, found):
+        """A4.9: the members of a joined pair move as one body, each with the pair's
+        acceleration from every force but their own mutual pull, (m1 a1 + m2 a2) / (m1 + m2):
+        the contact carries the difference."""
+        if not self._joined:
+            return found
+        index = {o.id: n for n, o in enumerate(bodies)}
+        for pair in self._joined:
+            if not all(k in index for k in pair):
+                continue
+            i, j = sorted(index[k] for k in pair)
+            total = masses[i] + masses[j]
+            common = (found[i] * masses[i] + found[j] * masses[j]) * (1.0 / total)
+            found[i] = found[j] = common
+        return found
+
+    def _contact_step(self, refusal):
+        """A4.4, A4.9, A5.47: the World's step refused because an end place may lie inside a
+        radius, taken again where the scene collides that pair (docs/project/plans/
+        contact_in_step.md).
+
+        Each World body moves from its start (x0, v0) under an acceleration held as the range
+        [-B, B] on each axis, B_i = Σ_j k_j / s_ij², k_j = G m_j or the body's G M (A5.43). For
+        a pair the scene collides, s_ij is the sum of the radii: before the contact the centres
+        are no nearer. For every other pair s_ij = |d0| / 2, proven by continuity over two steps
+        (a covering contact lies within one ahead), T = 2 dt, where
+        |d0| - |v_i - v_j| T - ½ (B_i + B_j) T² >= |d0| / 2, and A5.47 is kept where that
+        least separation reaches no radius. a(s) lying in the convex range at every s before the
+        contact, x(t) = x0 + v0 t + ½ t² a and v(t) = v0 + t a hold exactly: no truncation term.
+        The pull is not read inside a radius. Where the scene's law holds more than Newton's
+        pull between bodies, or the step cannot be bounded, the refusal stands."""
+        field = self._fields.get("gravitation")
+        bodies = self._world_bodies()
+        colliding = lambda a, b: (  # noqa: E731  A4.8: the pairs the scene collides
+            self._collisions in ("elastic", "stick") and a.radius is not None and b.radius is not None
+        )  # fmt: skip
+        alone = (
+            field is not None
+            and set(self._fields) == {"gravitation"}
+            and self._on.get("gravitation")
+            and field.power == environment.INVERSE_SQUARE  # A5.3: ours
+            and field.rate.value == 0.0  # A5.2: ours
+            and self.metric is EUCLIDEAN  # A1.3: ours
+            and not self._relativity.on
+            and all(not o.forces and o.mass.lower > 0.0 for o in bodies)  # A2.2: masses above zero
+        )  # fmt: skip
+        if not alone or not any(colliding(a, b) for i, a in enumerate(bodies) for b in bodies[i + 1 :]):
+            raise refusal  # A5.47: no contact the scene decides can stop the body
+        dt = self._step_size.upper
+        strength = {o.id: _up((o.gm if o.gm is not None else field.G * o.mass).upper) for o in bodies}
+        least = {}
+        for i, a in enumerate(bodies):
+            for b in bodies[i + 1 :]:
+                if frozenset((a.id, b.id)) in self._joined:
+                    continue  # A4.9: their mutual pull is held by the contact
+                if colliding(a, b):
+                    least[(a.id, b.id)] = (a.radius + b.radius).lower  # before the contact
+                else:
+                    least[(a.id, b.id)] = _down(0.5 * (a.particle.x - b.particle.x).magnitude().lower)
+        bound = {o.id: 0.0 for o in bodies}
+        for (i, j), s in least.items():
+            if s <= 0.0:
+                raise refusal
+            bound[i] = _up(bound[i] + _up(strength[j] / _down(s * s)))
+            bound[j] = _up(bound[j] + _up(strength[i] / _down(s * s)))
+        for pair in self._joined:  # A4.9: a joined pair moves by one acceleration
+            members = [k for k in pair if k in bound]
+            if len(members) == 2:
+                bound[members[0]] = bound[members[1]] = max(bound[k] for k in members)
+        by_id = {o.id: o for o in bodies}
+        for (i, j), s in least.items():
+            a, b = by_id[i], by_id[j]
+            if colliding(a, b):
+                continue
+            d0 = (a.particle.x - b.particle.x).magnitude().lower
+            span = 2.0 * dt  # proven over two steps: a covering contact lies within one ahead
+            reach = _up(_up((a.particle.v - b.particle.v).magnitude().upper * span)
+                        + _up(0.5 * (bound[i] + bound[j]) * span * span))  # fmt: skip
+            nearest = _down(d0 - reach)
+            radii = [r.upper for r in (a.radius, b.radius) if r is not None]
+            if nearest < 0.5 * d0 or (radii and not field.inside_allowed and nearest < max(radii)):
+                raise refusal  # A5.47 on its line: a point may reach a radius, or no bound holds
+        self._held_pulls = {}
+        for o in bodies:
+            x0, v0 = o.particle.x, o.particle.v
+            held = type(x0)(
+                *(Quantity.from_ends(0.0, -bound[o.id], bound[o.id], METRE_PER_SECOND_SQUARED) for _ in x0)
+            )  # fmt: skip
+            self._step_starts[o.id] = (x0, v0)  # A4.4: to re-step and to place the contact
+            self._held_pulls[o.id] = held
+            o.particle.x = x0 + v0 * self._step_size + held * (0.5 * self._step_size * self._step_size)
+            o.particle.v = v0 + held * self._step_size
+        logger.info("contact step (A4.4, A5.47): %s", refusal)
+
     def _collide(self):
         """A4.9: after a step, every pair of bodies with a radius that touch while
         closing collides there and then, pair after pair, by Tier 4's closed form;
@@ -3474,6 +3600,8 @@ class Scene(
         law = self.rule("A4.16")  # A4.16, Newton's pair or Descartes's rules, as the universe has it
         for i, first in enumerate(bodies):
             for second in bodies[i + 1 :]:
+                if frozenset((first.id, second.id)) in self._joined:  # A4.9: one body now
+                    continue
                 p, q = first.particle, second.particle
                 plan = self._contact_plan(first, second)  # A4.4, owner notes 89 and 108
                 if plan is None:  # A4.4: surely apart, or parting, on the narrowest ranges
@@ -3496,13 +3624,14 @@ class Scene(
                         after = tuple(_hull_velocity(new, old) for new, old in zip(after, before))
                 else:
                     tau = plan.tau  # A4.9: one range for the moment, shared by both bodies
+                    held = (self._held_pull(first), self._held_pull(second))
                     after = two_bodies.step_end_velocities(
                         self._collisions, first.mass, second.mass, reaction, p.x - q.x, p.v, q.v,
-                        p.a - q.a, tau, signs,
+                        self._held_pull(first) - self._held_pull(second), tau, signs,
                     )  # audit section 4.4: the impulse at the contact, on the step's end velocities
                     energy_states = (
-                        tuple(v - a * tau for v, a in zip(before, (p.a, q.a))),
-                        tuple(v - a * tau for v, a in zip(after, (p.a, q.a))),
+                        tuple(v - a * tau for v, a in zip(before, held)),
+                        tuple(v - a * tau for v, a in zip(after, held)),
                     )  # A4.6, checked at the contact (audit section 4.4)
                 if plan.kind == "open":  # A4.4: the contact may lie more than a step ahead; the
                     # reading covers both outcomes and the free motion is carried on, unlogged
@@ -3522,6 +3651,7 @@ class Scene(
                     energy_states=energy_states,
                 )  # fmt: skip
                 found.plan = plan.kind  # how the contact was decided (A4.4, item 108)
+                found.places = self._contact_places(first, second, tau)  # A4.9, with ranges
                 found.moment = None if tau is None else (self._time - Quantity(tau.upper, SECOND),
                                                          self._time - Quantity(tau.lower, SECOND))  # fmt: skip
                 if law == bends.DESCARTES_LAW:  # A4.16 bent: the quantity of motion is kept
@@ -3556,6 +3686,18 @@ class Scene(
                     obj.particle.v = velocity
                     self._begin_phase(obj, edited="collision")
                     self._refresh_watches(obj.id, teleported=True)
+                if self._collisions == "stick" and not self._relativity.on:  # A4.9: the pair
+                    # moves as one body from here, at one velocity: the total momentum at the
+                    # step's end, which the contact's impulse leaves unchanged (A4.3), over the
+                    # total mass (A2.2); the World is made afresh with the joint
+                    self._joined.add(frozenset((first.id, second.id)))
+                    common = (before[0] * first.mass + before[1] * second.mass) * (
+                        1.0 / (first.mass + second.mass))  # fmt: skip
+                    for obj in (first, second):
+                        obj.particle.v = common
+                        if obj.id in self._branches:  # A4.4: the collided branch, at that velocity
+                            self._branches[obj.id] = (self._branches[obj.id][0], common)
+                    self._world = None
                 self._restart_world()
                 logger.info("collision: %s (%s)", found, plan.kind)
 
@@ -4607,6 +4749,8 @@ class Scene(
         self._log = []
         self._branches = {}  # A4.4: the branch each body carries on past a covered contact
         self._step_starts = {}  # A4.4: each body's state at the step's start, to re-step a pair
+        self._joined = set()  # A4.9: the pairs a "stick" joined, each moving as one body
+        self._held_pulls = {}  # A4.4: each body's acceleration held over a contact step, a range
         self._contacts.reset()
         self._constraints.reset()
         self._oscillation.reset()
@@ -4677,6 +4821,7 @@ class Scene(
         was = {o.id: (o.particle.x, o.particle.v) for o in planet_bodies}
         self._take_branches()  # A4.4: past a covered contact, its proven branch goes on
         self._step_starts = {}
+        self._held_pulls = {}  # A4.4: a contact step's held accelerations, this step's alone
         if self._constraints.engaged(self):  # A8.2: the velocities the step begins from
             holding.capture(self, self._at_start())
         try:
@@ -4696,7 +4841,13 @@ class Scene(
                 middle = self._time + self._step_size * 0.5
                 growing.at(middle, self._step_size)
             if world and self._world_bodies():
-                self.world().step(self._step_size)  # A5.7: the World steps the bodies with a mass
+                try:
+                    self.world().step(self._step_size)  # A5.7: the World steps the bodies with a mass
+                except ValueError as refusal:  # A5.47: an end place may lie inside a radius;
+                    if getattr(refusal, "assumption_ids", None) != ("A5.47",):  # where the scene
+                        raise  # collides the pair, the step is a contact, retaken (A4.4, A4.9)
+                    self._contact_step(refusal)
+                    self._restart_world()  # A5.6: the World's estimate begins at the new state
             if self._relativity.on and self._relativity.gravity_at_c:  # A13.30: news at c
                 self._pull_at_light_speed()
             self._oscillation.step(self)  # A9.17: the springs step the bodies they hold

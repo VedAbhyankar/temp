@@ -372,6 +372,7 @@ class Gravitation(Field):
         self.scale = 1.0  # G(t) / G0, exp(rate t): 1 in our universe at every moment
         self.gms = None  # each member's G M where its pull is given by it, else None (A5.43)
         self.bodies = None  # (name, radius or None) for each member, by_radius (A5.47)
+        self.held = frozenset()  # pairs of members joined by a contact, by_stuck_pairs (A4.9)
         self.inside_allowed = bool(inside_allowed)  # A5.47: ours refuses; a bend allows
 
     def at(self, time, dt=None):
@@ -434,6 +435,15 @@ class Gravitation(Field):
             if radius is not None:
                 require(radius, METRE, "a body's radius")  # A5.47: a length
         return self._with("bodies", bodies)
+
+    def by_stuck_pairs(self, pairs):
+        """This field with each pair of members (i, j) joined by a contact (A4.9, Tier 4).
+
+        A stuck pair moves as one body: on each member the pair's mutual pull and the surface's
+        push cancel, so the pull between them is not read, nor its A5.47 check.
+        """
+        held = frozenset(frozenset(pair) for pair in pairs)
+        return self if not held else self._with("held", held)
 
     def _outside(self, i, j, at_i, at_j, metric):
         """A5.47: member i's place may not lie inside member j's radius, the point-mass pull
@@ -540,7 +550,8 @@ class Gravitation(Field):
         for i, (m, x) in enumerate(zip(masses, positions)):
             total = None
             for j, (other, at) in enumerate(zip(masses, positions)):
-                if j != i:
+                if j != i and frozenset((i, j)) not in self.held:  # A4.9: a joined pair's pull
+                    # and the surface's push cancel on each member, so neither is read
                     self._outside(i, j, x, at, metric)  # A5.47: i's place outside j's radius
                     pull = self.pair_force(m, x, other, at, metric, self._given_gm(j))  # A2.18
                     total = pull if total is None else total + pull
