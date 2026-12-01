@@ -21,5 +21,6 @@ The present compiler stays in simulation/language/ until the switch (M8). Each m
   (B18b) its body and event members read from tables/readings.toml.
 - check.py (B18a): the types of the slots of S14, S15, S17 and S18 and the block's properties against the owner's slots, with E401, E412, E413 and E418 at their spans (check); the call counts are reported undecided.
 - statements.py (B18b): the statements typed, S20 to S29 (check), with E401 at a watch's target and a stop's time, E407, E408, E409, E413 to E417 at their spans; the readings of S6 typed from tables/readings.toml (load_readings).
+- defaults.py (B20): the counts of S50 to S56 and S28 with E601 to E608 and E610 at their spans, and E605 (counts); the default records of S35 and S36 read from the construct table (defaults_of); the forces of S56 with their starts' ranges (force_spans).
 - printer.py (B22): the canonical printer of K1 to K9, a checked tree written as the program's text in K5's order.
 """

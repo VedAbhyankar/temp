@@ -22,9 +22,10 @@
 #  - the kind's quantities are slots of the path row, as K2 gives the body's (I6, "each kind's quantities as its
 #    slots"). Each slot carries `kinds`, the kinds that take it, and `required`, which holds for each of those kinds.
 #    `kinds` is a field of the table the loader reads and does not check (the loader checks each slot's type only).
-#  - defaults that S36 does not list, each to be written into S36 by the spec's owner: `pole` is the origin (add_path's
-#    pole None, A1.25); `phase` is zero (A1.9, the angle reckoned from x̂, which circle and polygon take); `rate_change`
-#    is zero (circle's rate_change None, A1.20).
+#  - the defaults of `pole`, `phase` and `rate_change` are S36's (K3's ruling), with their assumptions: `pole` is the origin
+#    (add_path's pole None, A1.25); `phase` is zero (A1.9, the angle reckoned from x̂, which circle and polygon take);
+#    `rate_change` is zero (circle's rate_change None, A1.20). B20 reads them into the default records (defaults.py), and
+#    tests/test_language_defaults.py checks each record against its kind.
 #  - polygon takes `phase` only at zero: the corpus's TAXICAB_CIRCLE has `phase 0.0` on a polygon, and polygon_path
 #    takes no phase (it starts at the vertex on x̂). B23 refuses a nonzero phase on a polygon; the row admits zero.
 #  - the call's `build`, `build_args` keys are an extension of W1. A template's `path` argument is the engine Path that
