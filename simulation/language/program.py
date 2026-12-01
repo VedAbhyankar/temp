@@ -83,7 +83,7 @@ class _Writer:
                 if index and self.body[index - 1] != "":
                     self.body.insert(index, "")
                 break
-        required = required_tier(_tier_scan_text("\n".join(self.body)))
+        required = required_tier(_without_ends("\n".join(self.body)))
         tier = ladder.later_of(self.preset.tier, required)
         head = [f'scene "{self.preset.name}"', f"axes {self.axes}"]
         if ladder.position(required) > ladder.position(self.preset.tier):
@@ -320,7 +320,7 @@ def _bend_text(value):
     if isinstance(value, str):
         return value
     if isinstance(value, Quantity):
-        return _quantity(value, None)
+        return _without_ends(_quantity(value, None))
     if isinstance(value, int):  # a count, such as the axes
         return str(value)
     if isinstance(value, tuple):  # a range, written as a vector of its two ends
@@ -410,9 +410,11 @@ def _decimal_text(number):
 _ENDS_ANNOTATION = re.compile(r" \((?:exactly|[^()]*? to [^()]*?)\)")
 
 
-def _tier_scan_text(text):
+def _without_ends(text):
     """The program's text with each value's ends or `(exactly)` taken out (B38). The present parser reads no such
-    annotation, and the tier a program needs is a fact of its statements, not of the ends of its values."""
+    annotation, and the tier a program needs is a fact of its statements, not of the ends of its values. A bend's
+    value is written this way too: version 1's bend phrase takes `NUMBER UNIT` alone (stance.py _QUANTITY, E504), so
+    the ends of a bent value are a named cause of the cutover, not a text the checker reads."""
     return _ENDS_ANNOTATION.sub("", text)
 
 
