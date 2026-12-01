@@ -4,7 +4,7 @@ A ball rolls off a table 1.225 m high at 3 m/s; at the same moment another is le
 
 ### The calculator's answer
 
-Both leave with no upward speed, so both fall as y = 1.225 − 4.9t², and both reach y = 0 at t = 0.5 s, falling at 4.9 m/s. The rolled ball lands 3 × 0.5 = 1.5 m out; the dropped one directly below the edge.
+Both leave with no upward speed, so both fall as y = 1.225 − 4.910112t², with g = 9.820223 m/s². Both reach y = 0 at t = √(2 × 1.225 / 9.820223) = 0.49948 s, falling at 4.906 m/s. The rolled ball lands 3 × 0.49948 = 1.4985 m out; the dropped one directly below the edge.
 
 ### In the scene
 
@@ -12,17 +12,21 @@ A flat scene, the floor at y = 0. The Rolled ball and the Dropped ball at (0, 1.
 
 ### Look
 
-At t = 0.25 s, both are 0.918241 ± 0.00013 m up, its range (the calculator: 0.918118 m). The rolled ball is 0.75 m out.
+At t = 0 s, both balls are at (0, 1.225) m. The rolled ball moves at (3, 0) m/s and the dropped one at (0, 0) m/s.
 
-At t = 0.4995 s, both landings are noticed in the same step. Each landing is an event, and the window of each runs from 0.49939 s to 0.49961 s, 0.4995 ± 0.00011 s. The window holds the calculator's 0.499485 s for each, so both events are validated. The scene stops at 0.4996 s, with the rolled ball at 1.4988 m along; the dropped ball is at x = 0.
+At t = 0.25 s, both are 0.918241 ± 0.00013 m up, its range, where the calculator gives 0.918118 m. The rolled ball is 0.75 m out, and the dropped one is still under the edge.
+
+At t = 0.4995 s, both landings are noticed in the same step. Each landing is an event, and the window of each runs from 0.49939 s to 0.49961 s, 0.4995 ± 0.00011 s. The window holds the calculator's 0.49948 s for each, so both events are validated. The scene stops at 0.4996 s, with the rolled ball at 1.4988 ± 5.7 × 10⁻¹³ m along, where the calculator gives 1.4988 m. The dropped ball is at x = 0, and both heights read −0.000319 ± 0.00025 m, the Euler lag at the floor.
 
 ### What it shows
 
 The classic demonstration of the independence of the axes: moving along does not keep a ball up. Seen from the side, the two balls are level at every moment, and their heights are the same numbers at every step.
 
+The 2D/3D switch: the scene is a plane, so a line refuses it, because the rolled ball's position has a part off the x axis. Set to space, both balls keep z = 0, the sandbox adds that zero to its readings, and the numbers do not change.
+
 ### Try
 
-Roll the ball at 6 m/s: it lands 3 m out, still at 0.5 s.
+Roll the ball at 6 m/s. The prediction is that it lands 3 m out, at 6 × 0.49948 = 2.9969 m, still at 0.49948 s. The run's landing window is 0.4995 ± 0.00011 s, validated, and at the stop, 0.4996 s, the rolled ball is at 2.9976 ± 1.2 × 10⁻¹² m.
 
 ### Build it yourself
 

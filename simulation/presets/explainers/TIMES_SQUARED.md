@@ -14,7 +14,7 @@ Three balls start at rest, each with the Earth's pull at its surface, a = −9.8
 
 At t = 0 s, the three balls hang at 4.9 m, 19.6 m and 44.1 m.
 
-At t = 1 s, the lowest ball's height is −0.0052 m ± 0.005 m, its range (calculator: −0.0101 m): it has landed a moment before 1 s. The landing is an event, and its window runs from 0.9979 s to 1.0001 s and holds the calculator's 0.99897 s, so the event is validated: its window holds the calculator's moment for it. The ball lands at 9.82 m/s. The others have fallen 4.91 m, to 14.69 m and 39.19 m: every ball falls alike, wherever it started.
+At t = 1 s, the lowest ball's height is −0.0052 m ± 0.005 m, its range (calculator: −0.0101 m): it has landed a moment before 1 s. The landing is an event, and its window runs from 0.9979 s to 1.0001 s and holds the calculator's 0.99897 s, so the event is validated: its window holds the calculator's moment for it. The ball lands at 9.81 m/s. The others have fallen 4.91 m, to 14.69 m and 39.19 m: every ball falls alike, wherever it started.
 
 At t = 2 s, the middle ball lands: its window, 1.9969 s to 1.9991 s, holds the calculator's 1.99794 s, at 19.62 m/s: validated.
 

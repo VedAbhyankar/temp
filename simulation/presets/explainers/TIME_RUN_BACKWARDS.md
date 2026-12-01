@@ -29,6 +29,8 @@ Halve the step to -0.5 ms: the return misses by 0.0098 m. Set the step to +1 ms 
 ### Build it yourself
 
 ```python
+from simulation.uniform_field import surface_pull
+
 scene.bend("A0.17", "backward")
 scene.set_step_size(decimal("-0.001", SECOND))
 scene.add_object("Ball", x=decimal("20.36938", METRE), v=decimal("0.35956", METRE_PER_SECOND),

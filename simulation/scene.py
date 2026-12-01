@@ -930,8 +930,12 @@ class Scene(
         if max(axes, self._axes) > 3 and axes != self._axes and (self._objects or self._fields):
             raise ValueError("a space of four axes is chosen while the scene holds no body and "
                              "no field (A1.14)")  # fmt: skip
+        paths = self._paths_in_axes(axes) if axes != self._axes else None  # A1.14: checked first
         if axes != self._axes and self._objects:
             self._change_dimension(axes)
+        if paths is not None:
+            self._prescribed_paths().clear()  # the paths made of the new axes, in their own registry
+            self._prescribed_paths().update(paths)
         self._axes = axes
         self._planet_in_axes()
         logger.info("set_axes: %s", axes)
@@ -4857,6 +4861,10 @@ class Scene(
             logger.warning("run: the stop %s is not after now, %s: no step reaches it (A0.33)",
                            stop, self._time)  # fmt: skip
             return False  # A0.33: a stop at or before now is never reached, so no step is taken
+        if isinstance(stop, Watch) and self._stop_unreachable(stop):
+            logger.warning("run: the stop %s cannot be reached: the closed form has no moment after %s "
+                           "(A0.33, A0.11)", stop, self._time)
+            return False  # A0.33: a stop no moment of the closed form reaches is not waited for
         for _ in range(RUN_STEP_LIMIT):
             self.step()
             if self._stopped:
@@ -4868,6 +4876,25 @@ class Scene(
                 return False
         logger.warning("run: %d steps without reaching the stop %s", RUN_STEP_LIMIT, self._stop)
         return False
+
+    def _stop_unreachable(self, watch):
+        """Whether no step can reach a meeting watch as the stop: two bodies with no mass, each with a closed
+        form, no change scheduled or pending, no contact or joint, and no moment of their closed form after
+        now (A0.33). Then nothing can change their motion, so the run is not waited for. Any other scene is
+        waited for, to the step limit."""
+        if watch.kind != "meeting" or self._relativity.on or len(self._objects) != 2:
+            return False
+        if any(o.mass is not None or not self._calculated(o) for o in self._objects.values()):
+            return False
+        if not all(c in self._applied for c in self.field_schedule()) or self.scheduled_changes():
+            return False
+        if self._contacts.pairs or self._constraints.joints:
+            return False
+        try:
+            roots = self._roots_from_phases(watch)
+        except IndeterminateError:
+            return False
+        return all(root.upper <= self._time.lower for root in roots)
 
     def reset(self):
         """A0.24: back to t = 0, every body at its start, every record cleared."""
@@ -4991,7 +5018,7 @@ class Scene(
                 self._pull_at_light_speed()
             self._oscillation.step(self)  # A9.17: the springs step the bodies they hold
             self._charges.step(self)  # A11.12: Boris steps the charges
-            for obj in self._objects.values():
+            for obj in self._objects.values():  # A0.22, A0.23, A0.31: one clock, each body on its own particle, no stop
                 if self._oscillation.holds(obj.id) or self._charges.holds(obj.id):
                     continue
                 for tau in obj.torques.values():  # A6.10: a rigid body's torques, for this step

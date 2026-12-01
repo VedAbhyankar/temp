@@ -16,7 +16,7 @@ At t = 1 h the lag is -0.000858307 s (the clock ahead) and the gate is 1.438866 
 
 At t = 20 h the lag is -0.0171661 s, the gate 28.7773 m ahead; the cut's 0.0686646 s and 115.109 m behind.
 
-At t = 100 h the lag is -0.0858307 s and the gate 143.887 m ahead; the cut's 0.343323 s and 575.546 m behind. The ratio of every nearest lag to the cut's is 4.000, with a minus sign.
+At t = 100 h the lag is -0.0858307 s and the gate 143.887 m ahead, the lag times the Scud's 1676.4 m/s (0.0858307 × 1676.4 = 143.887 m). The readings print both bodies at 6.03504 × 10⁸ m, to six figures, which cannot show a 143.9 m gap: the run does not show this figure. The cut's 0.343323 s and 575.546 m behind. The ratio of every nearest lag to the cut's is 4.000, with a minus sign.
 
 ### What it shows
 
@@ -29,10 +29,18 @@ Set A0.44 to "chop" (ours): the lag is 0.343323 s at 100 h, and the gate behind.
 ### Build it yourself
 
 ```python
+from simulation.presets.tier0_history import scud_speed
+
 scene.bend("A0.44", "nearest")
 scene.set_step_size(decimal("360", SECOND))
 scene.set_clock_register(decimal("0.1", SECOND), 23)
-# the Scud and the range gate as PATRIOT_CLOCK adds them; stop at 100 hours
+speed = scud_speed()
+scene.add_object("Scud", x=0.0 * METRE, v=speed, a=0.0 * METRE_PER_SECOND_SQUARED)
+held = scene.clock_register()[1] / decimal("0.1", SECOND)
+scene.add_object(
+    "Range gate", x=0.0 * METRE, v=speed * held, a=0.0 * METRE_PER_SECOND_SQUARED
+)
+scene.stop_at_time(decimal("100", DIMENSIONLESS) * decimal("3600", SECOND))
 ```
 
 ### Sources

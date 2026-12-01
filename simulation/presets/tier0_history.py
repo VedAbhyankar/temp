@@ -1,10 +1,9 @@
 """History's examples of numbers and small mechanics, each with the figures its source gives.
 
-The Patriot's clock at Dhahran, cut after 23 binary places; Galileo's folio 107v in punti and
-beats; Sagredo's rule of a speed in proportion to the distance fallen, which never starts;
-Derivation: docs/notes/tier_notes/tier0.md, "A clock that chops" and "A speed in proportion to the
-distance"; docs/notes/tier_notes/tier3.md for Leibniz.
-Proof: tier0.md, "Methods and proofs", `tier0_history.py`, the module."""
+The Patriot's clock at Dhahran, Galileo's folio 107v, Sagredo's rule of a speed in proportion to the distance
+fallen, and Leibniz's two bodies of 1686. Each build function calls the Scene's public methods only.
+Derivation and sources: docs/notes/tier_notes/tier0.md, "Methods and proofs", `tier0_history.py`.
+"""
 
 from mathematics.quantity import (
     DIMENSIONLESS,
@@ -26,6 +25,7 @@ from simulation.datasets.galileo import (
     folio_107v_acceleration,
 )
 from simulation.datasets.mars_climate_orbiter import MARS_CLIMATE_ORBITER
+from simulation.datasets.timed_falls import TIMED_FALLS
 from simulation.datasets.patriot import GAO_TABLE, MILE, PATRIOT, SCUD_MILES_PER_HOUR
 from simulation.presets.preset import Preset
 
@@ -159,6 +159,17 @@ def unmodelled_share():
     return 1.0 - NEWTON_SECOND / POUND_FORCE_SECOND
 
 
+def _living_force_evidence(scene):
+    """'s Gravesande's balls in clay (Physices elementa mathematica, 1742, p. 244): the power of the
+    speed in the effect m v^n, beside Leibniz's living force m v^2 and the quantity of motion m v of
+    Descartes and the Newtonians (A0.40)."""
+    power = TIMED_FALLS["'s Gravesande 1742, the power of the speed in the effect m v^n"]
+    return [
+        ("Living force: the effect as m v^2", decimal("2", DIMENSIONLESS), power),
+        ("Quantity of motion: the effect as m v", decimal("1", DIMENSIONLESS), power),
+    ]
+
+
 def _mco_evidence(scene):
     """The exact scale of a pound-force second beside the board's printed 4.45 (A0.40)."""
     return [
@@ -202,6 +213,7 @@ TIER0_HISTORY_PRESETS = [
         speed_proportional_to_distance,
         focus="Sagredo's ball, from rest",
         view="horizontal",
+        no_evidence="a claim argued in the dialogue and tested by its consequence (a ball let go from rest never moves); no measurement of it is held or was made",
     ),
     Preset(
         "LEIBNIZ_LIVING_FORCE",
@@ -212,6 +224,7 @@ TIER0_HISTORY_PRESETS = [
         focus="A: one pound from four feet",
         view="plane",
         tier=3,
+        evidence=_living_force_evidence,
     ),
     Preset(
         "MARS_CLIMATE_ORBITER",

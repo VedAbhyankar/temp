@@ -24,12 +24,28 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 from figlib import page, plots  # noqa: E402
 from simulation import presets, readings, run_cache  # noqa: E402
 from simulation.presets.preset import EXPLAINERS  # noqa: E402
+from mathematics.quantity import Quantity, SECOND  # noqa: E402
 
 FAMILIES = {
     0: [
         ("Base cases", "tier0", "TIER0_PRESETS"),
         ("Thought experiments", "tier0_thought", "TIER0_THOUGHT_PRESETS"),
         ("Historical apparatus", "tier0_history", "TIER0_HISTORY_PRESETS"),
+        ("Galileo's plane and folio 107v", "tier0_worlds", "TIER0_WORLDS_PRESETS"),
+        ("Alternate universe", "tier0_bends", "TIER0_BENDS_PRESETS"),
+        ("Stop 1: the apparatus of the specs", "tier0_stop01", "TIER0_STOP01_PRESETS"),
+    ],
+    1: [
+        ("Base cases", "tier1", "TIER1_PRESETS"),
+        ("Thought experiments", "tier1_thought", "TIER1_THOUGHT_PRESETS"),
+        ("Curvilinear motion", "tier1_curvilinear", "TIER1_CURVILINEAR_PRESETS"),
+        ("Stone from the mast", "tier1_mast", "TIER1_MAST_PRESETS"),
+        ("Galileo's folio 116v", "tier1_folio", "TIER1_FOLIO_PRESETS"),
+        ("Handedness", "tier1_handedness", "TIER1_HANDEDNESS_PRESETS"),
+        ("Speeds that do not add", "tier1_worlds", "TIER1_WORLDS_PRESETS"),
+        ("Alternate universe", "tier1_bends", "TIER1_BENDS_PRESETS"),
+        ("Stop 1: projectiles, air and the metric", "tier1_stop01", "TIER1_STOP01_PRESETS"),
+        ("Stop 1: sweeps, couples and the taxicab circle", "tier1_families", "TIER1_FAMILY_PRESETS"),
     ],
 }
 MAX_POINTS = 160
@@ -138,7 +154,7 @@ def figures_of(scene, key):
     bodies = run_columns(scene)
     out = []
     for stems, unit, name, shown in ((("x", "y", "z"), "m", "position", "m"), (("v", "v_x", "v_y", "v_z"), "m_per_s", "velocity", "m/s")):
-        curves, lows, tmax = [], [], 0.0
+        curves, tmin, tmax, reach = [], 0.0, 0.0, 0.0
         for k, (body, cols) in enumerate(bodies.items()):
             heads = [f"{stem}_{unit}" for stem in stems if f"{stem}_{unit}" in cols]
             if not heads:
@@ -155,24 +171,88 @@ def figures_of(scene, key):
                 sub = thin([(t, v, r) for t, v, r in full])
                 c["band"] = ([v - r for _, v, r in sub], [v + r for _, v, r in sub])
                 c["pts"] = [(t, v) for t, v, _ in sub]
+                reach = max([reach] + [r for r in radius if r is not None])
             curves.append(c)
             calc = cols.get(f"calculator_{head}")
             if calc and any(v is not None for v in calc):
                 cp = thin([(t, v) for t, v in zip(times, calc) if v is not None])
-                curves.append(dict(pts=cp, ink="ink", label=f"{body}, calculator", dash="4 3"))
-            tmax = max(tmax, times[-1])
+                curves.append(dict(pts=cp, ink="ink", label=f"{body}, calculator", dash="4 3", key=False))  # the caption names them
+            tmin, tmax = min(tmin, min(times)), max(tmax, max(times))  # a run may go backwards in time (A0.2)
         if not curves:
             continue
-        ys = [p[1] for c in curves for p in c["pts"]]
+        # the view box holds the bands too: a band reaches its range's ends, beyond the centre values
+        ys = [p[1] for c in curves for p in c["pts"]] + [v for c in curves if "band" in c for v in c["band"][0] + c["band"][1]]
         lo, hi = min(ys), max(ys)
-        if hi - lo < 1e-12:
+        centres = [p[1] for c in curves for p in c["pts"]]
+        # a curve whose spread lies within its own radius has no extent to draw: the figure would show its noise
+        if hi - lo < 1e-12 or max(centres) - min(centres) <= reach:
             continue
         pad = (hi - lo) * 0.06
-        xt, yt = plots.nice_ticks(0, tmax, 4, " s"), plots.nice_ticks(lo - pad, hi + pad, 4)
+        xt, yt = plots.nice_ticks(tmin, tmax, 4, " s"), plots.nice_ticks(lo - pad, hi + pad, 4)
         caption = (f"{name.capitalize()} against time, read from the run of {key} (solid: the simulation's value; band: its range, "
                    "where it has one; dashed: the calculator's closed form).")
-        out.append(page.figure(plots.graph, caption, curves, xlim=(0, tmax), ylim=(lo - pad, hi + pad), xticks=xt, yticks=yt,
+        out.append(page.figure(plots.graph, caption, curves, xlim=(tmin, tmax), ylim=(lo - pad, hi + pad), xticks=xt, yticks=yt,
                                xlabel="time, s", ylabel=f"{name}, {shown}"))
+    return out + vector_figures(key, history_series(bodies))
+
+
+# --- the figures of a body of two or three axes ----------------------------------------------------------
+
+COMPONENTS = ("x", "y", "z")
+INKS = ("range", "truth", "pass")
+
+
+def history_series(bodies):
+    """[(label, times, {axis: positions}, {axis: velocities})] of each body and each prescribed path of two or more axes
+    in the run's history (the paths are rows of it, as the bodies are: readings.history_csv)."""
+    series = []
+    for body, cols in bodies.items():
+        pos = {a: cols[f"{a}_m"] for a in COMPONENTS if f"{a}_m" in cols}
+        vel = {a: cols[f"v_{a}_m_per_s"] for a in COMPONENTS if f"v_{a}_m_per_s" in cols}
+        if len(pos) < 2:  # a line's body is drawn by the one-axis figures
+            continue
+        keep = thin(list(range(len(cols["time_s"]))))
+        series.append((body, [cols["time_s"][i] for i in keep],
+                       {a: [v[i] for i in keep] for a, v in pos.items()},
+                       {a: [v[i] for i in keep] for a, v in vel.items()}))
+    return series
+
+
+def _span(lo, hi, floor=1.0):
+    """[lo, hi] with a margin of 6 %; a zero extent is widened by `floor` so the view box has a size."""
+    if hi - lo < 1e-12:
+        lo, hi = lo - floor / 2, hi + floor / 2
+    pad = (hi - lo) * 0.06
+    return lo - pad, hi + pad
+
+
+def vector_figures(key, series):
+    """The path of each body in the plane (y against x), then each component of position and of velocity against time."""
+    out = []
+    plane = [(label, list(zip(pos["x"], pos["y"]))) for label, _, pos, _ in series if "x" in pos and "y" in pos]
+    if plane:
+        xlo, xhi = _span(min(p[0] for _, pts in plane for p in pts), max(p[0] for _, pts in plane for p in pts))
+        ylo, yhi = _span(min(p[1] for _, pts in plane for p in pts), max(p[1] for _, pts in plane for p in pts))
+        curves = [dict(pts=pts, ink=INKS[k % 3], label=label) for k, (label, pts) in enumerate(plane)]
+        caption = (f"The path in the plane, read from the run of {key}: y against x, each body's places from its run "
+                   "(the first two axes).")
+        out.append(page.figure(plots.graph, caption, curves, xlim=(xlo, xhi), ylim=(ylo, yhi),
+                               xticks=plots.nice_ticks(xlo, xhi, 4, " m"), yticks=plots.nice_ticks(ylo, yhi, 4, " m"),
+                               xlabel="x, m", ylabel="y, m"))
+    for label, times, pos, vel in series:  # one figure per body and quantity: a body's axes, one curve each
+        for data, name, shown in ((pos, "position", "m"), (vel, "velocity", "m/s")):
+            curves = [dict(pts=list(zip(times, data[axis])), ink=INKS[a], label=axis)
+                      for a, axis in enumerate(COMPONENTS) if axis in data]
+            tmin, tmax = (min(times), max(times)) if times else (0.0, 0.0)
+            values = [v for c in data.values() for v in c]
+            if not curves or tmax - tmin <= 0 or max(values) - min(values) < 1e-12:  # a flat curve has no extent to draw
+                continue
+            lo, hi = _span(min(values), max(values))
+            caption = (f"{label}: its {name} along each axis against time, read from the run of {key} (solid: the "
+                       "simulation's value, one curve an axis).")
+            out.append(page.figure(plots.graph, caption, curves, xlim=(tmin, tmax), ylim=(lo, hi),
+                                   xticks=plots.nice_ticks(tmin, tmax, 4, " s"), yticks=plots.nice_ticks(lo, hi, 4),
+                                   xlabel="time, s", ylabel=f"{name}, {shown}"))
     return out
 
 
@@ -233,7 +313,11 @@ def build(tier):
             else:
                 lacking.append(f"{p.key}: no stage of docs/lab/walkthrough/tier{tier}.md loads it")
             if getattr(p, "evidence", None) is None:
-                lacking.append(f"{p.key}: no evidence (a measurement beside the theory's prediction)")
+                reason = getattr(p, "no_evidence", None)
+                if reason:  # a stated reason: no measurement belongs to this preset
+                    body.append(f"<p><strong>No measurement belongs to this preset:</strong> {inline(reason)}</p>")
+                else:
+                    lacking.append(f"{p.key}: no evidence (a measurement beside the theory's prediction)")
             body.append("</section>")
     if not guides:
         lacking.append(f"no guide page for Tier {tier} (docs/lab/guide/pages/tier{tier}_*.html); the walkthrough's hardest parts have none")

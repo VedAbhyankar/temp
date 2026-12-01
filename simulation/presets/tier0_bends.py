@@ -1,9 +1,8 @@
 """Tier 0's alternate universes, built at Stop 1: the assumptions of Tier 0 a scene may bend.
 
-CRUISING_ON_A_LATTICE and ZENO_ON_A_LATTICE bend A0.2 (space and time are continuous) to a lattice of cells;
-TIME_RUN_BACKWARDS bends A0.17 (time steps forward); CLOCK_THAT_ROUNDS and CLOCK_WITHOUT_A_LEAST_COUNT bend
-A0.44 (a register keeps a set count of binary places). Each build function calls the Scene's public methods
-and nothing else. Derivation: docs/notes/tier_notes/tier0.md, entries 37 to 39.
+Each preset bends one assumption by a Scene switch on its id: A0.2 (a lattice of cells), A0.17 (time run
+backwards) and A0.44 (a register of set binary places). Each build function calls the Scene's public methods.
+Derivation: docs/notes/tier_notes/tier0.md, "Methods and proofs", `tier0_bends.py`.
 """
 
 from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
@@ -79,16 +78,18 @@ TIER0_BENDS_PRESETS = [
         focus="Fast",
         view="horizontal",
         tier=0,
+        no_evidence="an alternate universe: a switch of the scene bends the law, and no measured motion of our universe is modelled",
     ),
     Preset(
         "ZENO_ON_A_LATTICE",
         "Zeno's race on a lattice",
         "On a lattice of 1 mm cells Zeno's stages stop after six: the seventh gap is a tenth of a cell, and "
-        "Achilles passes the tortoise between two ticks, at 11.111 s, in finitely many steps.",
+        "Achilles passes the tortoise between two ticks, 11.111 s and 11.112 s, in finitely many steps.",
         zeno_on_a_lattice,
         focus="Achilles",
         view="horizontal",
         tier=0,
+        no_evidence="an alternate universe: a switch of the scene bends the law, and no measured motion of our universe is modelled",
     ),
     Preset(
         "TIME_RUN_BACKWARDS",
@@ -100,6 +101,7 @@ TIER0_BENDS_PRESETS = [
         focus="Ball",
         view="vertical",
         tier=0,
+        no_evidence="an alternate universe: a switch of the scene bends the law, and no measured motion of our universe is modelled",
     ),
     Preset(
         "CLOCK_THAT_ROUNDS",
@@ -111,6 +113,7 @@ TIER0_BENDS_PRESETS = [
         focus="Range gate",
         view="horizontal",
         tier=0,
+        no_evidence="an alternate universe: a switch of the scene changes the register; the Patriot's measured gate belongs to PATRIOT_CLOCK, and this world keeps its own register",
     ),
     Preset(
         "CLOCK_WITHOUT_A_LEAST_COUNT",
@@ -121,6 +124,7 @@ TIER0_BENDS_PRESETS = [
         focus="Range gate",
         view="horizontal",
         tier=0,
+        no_evidence="an alternate universe: a switch of the scene changes the register; the Patriot's measured gate belongs to PATRIOT_CLOCK, and this world keeps its own register",
     ),
     Preset(
         "RANGES_THAT_MISS",
@@ -132,5 +136,6 @@ TIER0_BENDS_PRESETS = [
         focus="Body",
         view="horizontal",
         tier=0,
+        no_evidence="an alternate universe: a switch of the scene bends the law, and no measured motion of our universe is modelled",
     ),
 ]

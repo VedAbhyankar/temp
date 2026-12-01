@@ -16,17 +16,19 @@ Show the position and the velocity, the plane's axes, and the sandbox's frame vi
 
 At t = 0 s, r = (4, 3) m and v = (−2, 6) m/s. The scalar r_x v_y − r_y v_x = 4 × 6 − 3 × (−2) = 30 m²/s, and the vector is (0, 0, 30) m²/s, out of the page toward the viewer.
 
-Its rate of change is d(r × v)/dt = r × a = r_x a_y − r_y a_x = 4 × (−9.820223) = −39.2809 m²/s² at the start: gravity turns the scalar down, as it turns the ball's path.
+At t = 1.604 s, the ball lands. The window of this event is 1.604 ± 0.0011 s, which holds the calculator's landing time, so it is validated. The run stops at 1.604 s, with the ball at (0.792 ± 4.5e-13, |y| ≤ 0.0089) m, moving at (−2, −9.75164 ± 9.5e-8) m/s. The scalar is now 0.792 × (−9.75164) − 0 × (−2) = −7.72 m²/s, by hand from these values. It has changed sign from +30 to −7.72 m²/s, so the ball's path has turned clockwise about the origin.
 
-The ball lands at 1.60310 s by the calculator: its place is x = 0.79381 m, and it moves at (−2, −9.74226) m/s. The scalar is 0.79381 × (−9.74226) = −7.7335 m²/s: it has passed through zero and is now negative, the ball's path having turned clockwise about the origin. The run's landing window is 1.604 ± 0.0011 s, which holds the calculator's 1.60310 s; the scene stops at 1.604 s, with the ball at x = 0.792 m and v = (−2, −9.75164) m/s.
+The scalar's rate of change at the start is d(r × v)/dt = r × a = r_x a_y − r_y a_x = 4 × (−9.820223) = −39.28 m²/s², by hand from the start's place and the pull. Gravity turns the scalar down from the first moment.
 
 ### What it shows
 
-A flat cross product is a number, and the vector it stands for is that number along the axis at right angles to the plane. The vector form is the one that obeys the right-hand rule and changes sign under a change of handedness. The number is the same quantity seen as an area. It changes sign when r and v line up and the parallelogram of the two collapses, as it does between the throw and the landing, when the scalar passes through zero.
+A flat cross product is a number, and the vector it stands for is that number along the axis at right angles to the plane. The vector form obeys the right-hand rule and changes sign under a change of handedness. The number is the same quantity seen as an area. It changes sign when r and v line up and the parallelogram of the two collapses, which happens between the throw and the landing.
+
+The 2D/3D switch: this preset is in two axes, x along and y up, so every body lies in the plane z = 0 and the scalar is the only part of r × v that the plane holds. Switching to 3D keeps every body in z = 0 and shows the vector along z.
 
 ### Try
 
-Throw the ball from (0, 3) m at (6, 0) m/s. Then r = (0, 3) m and v = (6, 0) m/s, and the scalar is 0 × 0 − 3 × 6 = −18 m²/s at the start: the ball's path turns the way a clock's hand does, and the vector points into the page.
+Throw the ball from (0, 3) m at (6, 0) m/s. The scalar at the start is 0 × 0 − 3 × 6 = −18 m²/s, by hand from the start's values, and the vector points into the page. The run of this change lands the ball at 0.782 ± 0.0011 s, validated, at x = 4.698 m, moving at (6, −7.68923) m/s. Its scalar at the landing is about −36 m²/s by hand from these values: the scalar stays negative, and the path turns the way a clock's hand does.
 
 ### Build it yourself
 

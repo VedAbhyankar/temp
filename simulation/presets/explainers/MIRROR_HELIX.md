@@ -12,21 +12,23 @@ A three-axis scene with two prescribed helices of radius 0.5 m turning at 2 rad/
 
 ### Look
 
-Show the position and the velocity of both helices, the frame's axes, and the triad's numbers in the sandbox's readings.
+Show the position and the velocity of both helices, the frame's axes, and the sandbox's readings.
 
-At t = 3 s, the Right helix is at (0.480, −0.140, 1.8) m, moving at (0.279, 0.960, 0.6) m/s. Its acceleration is (−1.920, 0.559, 0) m/s² and its jerk (−1.118, −3.841, 0) m/s³. The cross product a × j is (0, 0, 8.00) m²/s⁵, along the axis, and v · (a × j) = 0.6 × 8.00 = +4.8 m³/s⁶.
+At t = 0 s, both helices stand at (0.5, 0, 0) m with acceleration (−2, 0, 0) m/s². The right helix moves at (0, 1, 0.6) m/s and the mirror image at (0, 1, −0.6) m/s: the same turning in the plane, and the opposite climb.
 
-At the same moment the Mirror helix is at (0.480, −0.140, −1.8) m, moving at (0.279, 0.960, −0.6) m/s, with the same a and j. Its a × j is the same, (0, 0, 8.00) m²/s⁵, but its velocity points down, so v · (a × j) = −0.6 × 8.00 = −4.8 m³/s⁶.
+At t = 3.142 s, the first turn is complete, at π s. The preset stops at 3 s, so this moment comes from the same run continued past its stop, and the step ending at 3.142 s is read. The right helix is at (0.5, 0.000407, 1.8852) m, moving at (−0.000815, 1, 0.6) m/s. The mirror image is at (0.5, 0.000407, −1.8852) m, moving at (−0.000815, 1, −0.6) m/s. The two agree in x and y to the printed ranges, and their z values have equal size and opposite sign.
 
-The two helices are one and the same curve reflected: the position of the Right helix reflected through z = 0 is the position of the Mirror helix at every moment, to within 1e-12 m.
+At t = 3 s, the run stops. The right helix is at (0.480085, −0.139708, 1.8) m, moving at (0.279415, 0.96017, 0.6) m/s, with acceleration (−1.92034, 0.558831, 0) m/s². The mirror image is at (0.480085, −0.139708, −1.8) m, moving at (0.279415, 0.96017, −0.6) m/s, with the same acceleration. The run gives x and y identical in the two, and z reversed.
 
 ### What it shows
 
-The triple product is the test that a mirror cannot pass: it is a number that the reflection changes in sign, though every length and every speed of the two helices is the same. Its sign says whether the triad is right-handed, as the calculator reads it from the frame of the curve, and the value 4.8 m³/s⁶ is c R² ω⁵ itself, so it also measures the climb.
+The triple product is the test that a mirror cannot pass: a reflection changes its sign while every length and speed of the two helices keeps its size. The calculator gives v · (a × j) = c R² ω⁵ = 0.6 × 0.25 × 32 = +4.8 m³/s⁶ for the right helix and −4.8 m³/s⁶ for the mirror image. The run's readings give the places, velocities and accelerations that fix the reflection, and the jerk is the calculator's.
+
+The 2D/3D switch: this preset is in three axes, since the helices climb along z. The Scene accepts the switch to two axes for this preset, although the helices move along z. The plane view then drops the climb, so it is not the helix's path; the solid view shows the climb.
 
 ### Try
 
-Set the climb to 0. The helix becomes a circle in the plane z = 0, the triple product falls to 0, and the handedness is refused, since no sign is proven (A1.27): the circle lies in a plane, and its mirror image is the same circle.
+Set the climb to 0. The helix becomes a circle in the plane z = 0. The run of this change gives, at 3 s, the place (0.480085, −0.139708, 0) m with velocity (0.279415, 0.96017, 0) m/s, the same as the right-hand wheel's, and the place stays in z = 0. The calculator's triple product falls to 0, so the helix's sign is no longer defined, since the circle and its mirror image are the same curve.
 
 ### Build it yourself
 

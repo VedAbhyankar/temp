@@ -26,7 +26,7 @@ from mathematics.vector import Vector2
 from mathematics.units_dynamics import KILOGRAM, NEWTON
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS, G
 from simulation.datasets.density import DENSITY, WATER
-from simulation.datasets.moon_test import NEWTON_MOON
+from simulation.datasets.moon_test import NEWTON_MOON, newton_distance
 from simulation.datasets.planets import ORBITS
 from simulation.presets.evidence import named
 from simulation.presets.preset import Preset
@@ -461,30 +461,36 @@ def _cavendish_evidence(scene):
 MINUTE = decimal("60", SECOND)
 
 
-def moon_fall_in_a_minute(scene):
-    """How far the probe at the Moon's distance falls in its first minute, from rest: the
-    pull G M / r0^2 of the Earth body acting for 60 s, half a t^2 of it. The pull grows as the
-    probe falls, so the fall is at least half a0 t^2 and at most that with the pull at
-    r0 - s, below it by 3 s / r0 of itself (s / r0 under a tenth), the range between."""
-    earth, probe = named(scene, "Earth"), named(scene, "Probe")
-    trace_earth, trace_probe = scene.trace(earth.id), scene.trace(probe.id)
-    gap = Quantity(
-        trace_probe.column("x", 0)[0] - trace_earth.column("x", 0)[0],
-        METRE,
-        radius=trace_probe.radii("x", 0)[0] + trace_earth.radii("x", 0)[0],
-    )
-    pull = G * earth.mass / gap / gap
+def moon_fall_in_a_minute(scene, distance=None):
+    """How far a probe falls from rest in a minute at a distance: the pull G M / r0^2 of the
+    scene's Earth body acting for 60 s, half a t^2 of it. At the scene's own distance (the probe's
+    gap to the Earth, when `distance` is None) the pull grows as the probe falls, so the fall is at
+    least half a0 t^2 and at most that with the pull at r0 - s, below it by 3 s / r0 of itself
+    (s / r0 under a tenth), the range between. At another distance (Newton's, 60 Picard radii) the
+    same law gives the same fall, with the same range."""
+    earth = named(scene, "Earth")
+    if distance is None:
+        probe = named(scene, "Probe")
+        trace_earth, trace_probe = scene.trace(earth.id), scene.trace(probe.id)
+        distance = Quantity(
+            trace_probe.column("x", 0)[0] - trace_earth.column("x", 0)[0],
+            METRE,
+            radius=trace_probe.radii("x", 0)[0] + trace_earth.radii("x", 0)[0],
+        )
+    pull = G * earth.mass / distance / distance
     least = pull * MINUTE * MINUTE / decimal("2", DIMENSIONLESS)
-    return least.widened_by(Quantity(3.0 * least.value * least.value / gap.value, METRE))
+    return least.widened_by(Quantity(3.0 * least.value * least.value / distance.value, METRE))
 
 
 def _moon_test_evidence(scene):
-    """The fall Newton's law gives the Moon in a minute, beside the one Newton printed."""
-    theory = "Newton's law, the Earth's pull at 384 400 km acting for 60 s"
+    """Newton's law at Newton's distance, beside the fall he printed at it. The scene's probe sits
+    at 384 400 km, where Newton's law gives a fall 1 per cent less: the comparison is made at his
+    60 Picard radii, the distance his figure and its sigma belong to (data.md, a like comparison)."""
+    theory = "Newton's law, the Earth's pull at 60 of Picard's radii, acting for 60 s"
     return [
         (
             theory,
-            moon_fall_in_a_minute(scene),
+            moon_fall_in_a_minute(scene, newton_distance()),
             NEWTON_MOON["Newton's moon test, the Moon's fall in one minute"],
         )
     ]

@@ -23,21 +23,30 @@ The passage holds where the angle turned between kicks is small, ωΔt = 2π/n: 
 
 ### In the scene
 
-Four bodies without a mass, each on a polygon round the Earth: 6, 12, 24 and 48 kicks per turn of the Moon's circle (`MOON_MEAN_DISTANCE` and `MOON_SIDEREAL_PERIOD` from the record). The scene is read every hour and stops at one sidereal month, 2 360 593 s.
+Four bodies without a mass, each on a polygon round the Earth: 6, 12, 24 and 48 kicks per turn of the Moon's circle (`MOON_MEAN_DISTANCE` and `MOON_SIDEREAL_PERIOD` from the record). The scene is read every hour and stops at one sidereal month, 2 360 594.88 s (27.3217 days); the step that notices the stop ends at 2 361 600 s, 1005 s past the period.
 
 ### Look
 
-Zoom in on one side of the 6-kick polygon, and show the circle beside it: the side's middle lies 5.15 × 10⁷ m inside the circle. Then switch to the 48-kick polygon, where the same circle is hardly distinguishable.
+At t = 0 s, the four bodies stand at (3.844 × 10⁸, 0) m, on the circle, and each moves along its first side. The 6-kick body moves at (−488.521, 846.143) m/s, a speed of 977.042 m/s and a direction of 120°. The 12-kick body is at 1011.51 m/s, the 24-kick at 1020.24 m/s and the 48-kick at 1022.43 m/s, all as the calculator gives. The circle's own speed is ωR = 1023.2 m/s, and each polygon's first side is a little slower. The acceleration is zero on every side, and the velocity has no part along the normal.
 
-At t = 0 s, every body is at (3.844 × 10⁸, 0) m, on the circle, and moves along its first side at the speed 2R sin(π/n)/Δt: 977.0 m/s for 6 kicks, 1011.5 m/s for 12, 1020.2 m/s for 24 and 1022.4 m/s for 48. The speed on the circle is ωR = 1023.2 m/s, so each polygon's speed is a little less than it.
+At t = 393 432.48 s, the 6-kick body reaches its first kick, the vertex 60 degrees round, and the kick turns its velocity from 120° to 180°, by 60°. The step after the kick, at 396 000 s, shows the body at (1.89691 × 10⁸, 3.329 × 10⁸) m, moving at (−977.042 ± 0.13, |y| ≤ 0.23) m/s. Its speed is unchanged, since a kick turns the velocity and does not change its size. Its distance from the Earth is 3.83152 × 10⁸ ± 5.2e4 m, 1.25 × 10⁶ m inside the circle, because it is 2 567 s past the vertex and on the chord.
+
+At t = 786 864.96 s, the second kick, the velocity turns from 180° to 240°. The step after it, at 788 400 s, reads (−488.521 ± 0.2, −846.143 ± 0.12) m/s. The third kick, at 1 180 297.44 s, is read at 1 180 800 s as (488.521 ± 0.2, −846.143 ± 0.12) m/s, a direction of 300°. The fourth kick, at 1 573 729.92 s, is read at 1 576 800 s as (977.042 ± 0.13, |y| ≤ 0.23) m/s, a direction of 0°. The fifth kick, at 1 967 162.4 s, is read at 1 969 200 s as (488.521 ± 0.2, 846.143 ± 0.12) m/s, a direction of 60°. Each reading turns the velocity by 60° from the one before, and the speed stays at 977.042 m/s.
+
+At t = 2 358 000 s, 2 595 s before the period ends at 2 360 594.88 s, the 6-kick body is at (3.83132 × 10⁸ ± 1.1e5, −2.19564 × 10⁶ ± 9e4) m. Its distance from the Earth is 3.83139 × 10⁸ ± 1.1e5 m, 1.26 × 10⁶ m inside the circle, where the side it is on has its mid-point at 3.329 × 10⁸ m.
+
+At t = 2 361 600 s, the run's last step, 1005 s past the period, the 6-kick body reads (3.83909 × 10⁸ ± 5.3 × 10⁴, 850 475 ± 3.8 × 10³) m, moving at (−488.521, 846.143) m/s. The polygon closes at the period, so the turn repeats: 1005 s past it is 1005 s into the first side, and the body stands where the first side puts it. Its distance from the centre is 4.9 × 10⁵ m inside the circle; the other three bodies read 2.6 × 10⁵, 1.3 × 10⁵ and 6.6 × 10⁴ m inside it (`[hand]` from the readings above). Before the fix, `polygon_path` extended the last side past the period and the reading lay 4.9 × 10⁵ m outside the circle (3.84891 × 10⁸ m, 850 475 m, moving at (+488.521, 846.143) m/s): the old reading is the wrong one, and the run's readings after the period are now the polygon's first turn again.
 
 ### What it shows
 
-The force is the kick, and the kick is what turns the velocity toward the centre. Newton's polygon is the passage from a sequence of kicks to a continuous force: as the kicks become more frequent, the polygon becomes the circle, and the kick's size per interval, which is the velocity's turn, becomes the centripetal acceleration v²/ρ of the circle. The model error is the price of stopping at a finite n.
+The polygon has one kick per interval, and each kick turns the velocity without changing its size. The sides are straight, so between kicks the body moves on a chord, and every chord lies inside the circle. The chords' middles are nearest the Earth and their distance is R cos(π/n): 3.329 × 10⁸ m for the 6-kick polygon, against 3.844 × 10⁸ m on the circle.
+The 2D/3D switch: this preset is in two axes, x and y, the plane of the circle. Switching to 3D keeps every body in the plane z = 0 and places a new body there.
+
+A kick is a change of velocity and so a force in the limit of many kicks. Newton's polygon is the step from kicks to the continuous force: as n grows the polygon approaches the circle, and the kick's turn per interval becomes the centripetal acceleration of the circle.
 
 ### Try
 
-Set the number of kicks to 3: the criterion is 2.09 rad, the gap is R/2 and the model error 0.55 R, so the triangle is far from the circle, and the criterion has failed. The preset keeps 6, 12, 24 and 48.
+Set the number of kicks to 3. The chord's middle is then at R cos 60° = R/2, which is 1.922 × 10⁸ m, and the model error is 0.55 R. The run of this path, read at the middle of its first side at T/6 = 393 432.48 s, gives |r| = 1.922 × 10⁸ m, half the circle's radius, so the triangle is far from the circle.
 
 ### Build it yourself
 

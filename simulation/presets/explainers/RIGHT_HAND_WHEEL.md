@@ -14,17 +14,21 @@ A three-axis scene with one prescribed circle, the Valve, of radius 0.5 m about 
 
 Show the position and the velocity, and the sandbox's frame view, with its axes and the vector r × v.
 
-At t = 0 s, the valve is at (0.5, 0, 0) m, moving at (0, 1, 0) m/s. Its r × v is (0, 0, 0.5) m²/s, out of the plane of the wheel, and its ω is (0, 0, 2) rad/s.
+At t = 0 s, the valve is at (0.5, 0, 0) m, moving at (0, 1, 0) m/s, with acceleration (−2, 0, 0) m/s². From the run's place and velocity, r × v = (0, 0, 0.5) m²/s, out of the plane of the wheel, and the scene's own product reads the same 0.5 m²/s along +z.
 
-At t = 3 s, the valve is at (0.480, −0.140, 0) m, moving at (0.279, 0.960, 0) m/s, having turned 6 rad. Its r × v is still (0, 0, 0.5) m²/s, since a turning circle keeps r × v at the same value, and its ω is still 2 rad/s along +z. Its acceleration, (−1.920, 0.559, 0) m/s², has size 2.00 m/s², which is Rω², pointing at the hub.
+At t = 0.786 s, the step after the quarter turn at π/4 = 0.7854 s, the valve is at (−0.000602, 0.5, 0) m, moving at (−0.999999, −0.001204, 0) m/s. Its place lies along +y and its velocity along −x. The arrow ω × r, with ω = (0, 0, 2) rad/s, is (−1, 0, 0) m/s, the velocity the run gives. The acceleration, (0.002407, −2, 0) m/s², points along −y, at the hub, with size 2.00 m/s².
+
+At t = 3 s, the run stops. The valve is at (0.480085, −0.139708, 0) m, moving at (0.279415, 0.96017, 0) m/s, and its acceleration is (−1.92034, 0.558831, 0) m/s², size 2.00 m/s², pointing at the hub. It has turned 6 rad, which is 0.955 of a turn: 3 s at 2 rad/s is not 1.5 turns. Its r × v is still (0, 0, 0.5) m²/s, since a circle keeps r × v at one value.
 
 ### What it shows
 
-The cross product of a place and a velocity points along the axle of a turning body, and the right-hand rule fixes which end: the wheel turns counterclockwise seen from +z, so the axle points up, toward +z. The sign is a convention the scene states (A1.27), and the next preset shows what happens when the convention is changed.
+The cross product of a place and a velocity points along the axle of a turning body, and the right-hand rule fixes which end. The wheel turns counterclockwise seen from +z, so the axle points up, toward +z. The sign is a convention the scene states (A1.27), and the preset LEFT_HANDED_WORLD runs the same wheel with that convention reversed.
+
+The 2D/3D switch: this preset is in three axes, with the circle in the plane z = 0. The Scene accepts the switch to two axes, and the circle is the same in the plane. The axle lies out of the plane, so the plane view shows the sign of r × v only as a number.
 
 ### Try
 
-Turn the valve clockwise, at ω = −2 rad/s. Its r × v becomes (0, 0, −0.5) m²/s and its ω = −2 rad/s: the axle reverses, and the valve's place and speed do not change size.
+Turn the valve clockwise, at ω = −2 rad/s. The run of this change gives, at 3 s, r = (0.480085, 0.139708, 0) m and v = (0.279415, −0.96017, 0) m/s. By hand from these, r × v = 0.480085 × (−0.96017) − 0.139708 × 0.279415 = −0.5 m²/s, along −z as predicted: the axle reverses, and the place and speed keep their size.
 
 ### Build it yourself
 

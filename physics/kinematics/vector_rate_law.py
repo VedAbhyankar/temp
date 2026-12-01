@@ -1,9 +1,8 @@
 """A point in a plane or in space whose velocity is given by its place, v = k r (A0.45, A1.14).
 
-Tier 1's form of Tier 0's `RateParticle1D`: each axis takes that particle's own step, so the
-motion along any one axis is bit for bit the line's. A line's body on a rate law, carried into
-a plane or into space (re-opening of A0.47, Stop 1), moves along x with the other axes at zero.
-Proof of the step's bound: tier0.md, "Methods and proofs", `rate_law.py`, step.
+Each axis takes the line particle's own step, so motion along one axis is bit for bit the line's
+(re-opening of A0.47, Stop 1). Proof of the step's bound: docs/notes/tier_notes/tier0.md, "Methods and
+proofs", `rate_law.py`, step.
 """
 
 TIER = (1, "")  # the tier that introduced this module

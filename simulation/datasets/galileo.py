@@ -6,13 +6,13 @@ ramp ran across the floor after a horizontal shelf sent it off the table. Neithe
 prints an uncertainty. Each table gives one figure that can be tested: the power b of a
 law d = c x^b fitted to it in logarithms, its sigma estimated from the scatter about that
 power law, which neither theory compared with it is (A0.40, DATA.md, rule 3). The
-distances themselves enter as statements. Figures are copied as printed.
+distances themselves enter at the least count of one punto, the ruler's finest division (Drake 1990). Figures are copied as printed.
 """
 
 import math
 
 from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
-from simulation.data import Dataset, Measurement, Source, scatter_estimated, stated
+from simulation.data import Dataset, Measurement, Source, measured, scatter_estimated, stated
 
 FOLIO_107V = Source(
     "Galileo Galilei, Ms. Gal. 72, Biblioteca Nazionale Centrale, Florence, folio 107v, in "
@@ -77,17 +77,22 @@ GALILEO = Dataset(
             "d = c h^b fitted to the five distances from the shelf.",
         ),
     ]
+    # whole punti: least count 1 punto, sigma 1/(2 sqrt 3) = 0.289 punti (kind "least count")
     + [
-        stated(f"Folio 107v, distance in time {n}", d, DIMENSIONLESS, FOLIO_107V, "In punti.")
+        measured(f"Folio 107v, distance in time {n}", d, "1", DIMENSIONLESS, FOLIO_107V,
+                 kind="least count",
+                 note="In punti; least count one punto, the ruler's finest division (Drake 1990, p. 10).")
         for n, d in zip(TIMES_107V, DISTANCES_107V)
     ]
     + [
-        stated(f"Folio 116v, distance from height {h}", d, DIMENSIONLESS, FOLIO_116V, "In punti.")
+        measured(f"Folio 116v, distance from height {h}", d, "1", DIMENSIONLESS, FOLIO_116V,
+                 kind="least count",
+                 note="In punti; least count one punto, the ruler's finest division (Drake 1990, p. 10).")
         for h, d in zip(HEIGHTS_116V, DISTANCES_116V)
     ],
-    note="No uncertainty is printed on either folio. Each power's sigma is estimated from the "
-    "scatter about a power law with a free power, so it tests any one power: 2 or 1 on 107v, "
-    "1/2 or 1 on 116v.",
+    note="No uncertainty is printed on either folio. Each distance carries the least count of "
+    "its whole punto. Each power's sigma is estimated from the scatter about a power law with "
+    "a free power, so it tests any one power: 2 or 1 on 107v, 1/2 or 1 on 116v.",
 )
 
 
@@ -135,6 +140,34 @@ TABLE_116V_SOURCE = Source(
 )
 TABLE_116V = "828"  # punti, quoted and unverified (TABLE_116V_SOURCE)
 PUNTO_166R = decimal("0.000966666666666667", METRE)  # 29/30 mm, Drake 1975, folio 166r
+
+# Stop 1 (docs/project/stops/stop01_specs.md, section 1.1): the roots Galileo wrote on folio 116v. Each written
+# root n is the range [n, n + 1) punti, a cut of the exact root (a rounding would write another integer).
+CALCULATIONS_116V_SOURCE = Source(
+    "Galileo Galilei, Notes on Motion, folio 116v (Ms. Gal. 72, Museo Galileo, Florence), the calculations of "
+    "blocks C01, C06, C07, C08 and C10, as transcribed in the electronic edition of the Max Planck Institute for "
+    "the History of Science, 'Galileo's Notes on Motion' (read 2026-11-30)",
+    where="block C06, 1306 (height 800); C07, 1329 (height 828); C08, 1460 (from 2667 x 800); C01, 1131 "
+    "(height 600); C10, 115[9] (the edition's brackets kept)",
+    url="https://www.mpiwg-berlin.mpg.de/Galileo_Prototype/HTML/F116_V/C01.HTM",
+)
+CALCULATIONS_116V = Dataset(
+    "CALCULATIONS_116V",
+    "The roots written on folio 116v: each written integer as the range [n, n + 1) punti",
+    CALCULATIONS_116V_SOURCE,
+    [
+        stated(
+            f"Folio 116v, block {block}: written root {n} punti",
+            f"{n}.5",  # the midpoint of [n, n + 1) punti; the least count is one punto (radius 0.5)
+            DIMENSIONLESS,
+            CALCULATIONS_116V_SOURCE,
+            f"Block {block} of the edition; the least count is one punto, the range [{n}, {n + 1}) punti.",
+        )
+        for block, n in (("C06", 1306), ("C07", 1329), ("C08", 1460), ("C01", 1131), ("C10", 1159))
+    ],
+    note="The exact roots of the folio's own inputs are 1306.39, 1329.06, 1460.68, 1131.37 and 1159.66 punti "
+    "(tests and the explainer GALILEOS_TRUNCATED_ROOTS); the written roots are cuts, as the spec's section 3 states.",
+)
 
 
 def folio_116v_landings(predictions):

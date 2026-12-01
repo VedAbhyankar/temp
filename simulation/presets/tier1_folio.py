@@ -18,6 +18,7 @@ from mathematics.vector import Vector2
 from mathematics.units_dynamics import KILOGRAM
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 from physics.rotation.shapes import Ball
+from simulation.data import ModelError
 from simulation.datasets.galileo import FOLIO_116V_LANDINGS, HEIGHTS_116V, PUNTO, TABLE_116V
 from simulation.presets.preset import Preset
 
@@ -72,8 +73,12 @@ def _flight_evidence(scene):
     for text, landing in zip(HEIGHTS_116V, FOLIO_116V_LANDINGS):
         sliding, rolling = _landing(text, False), _landing(text, True)
         omitted = abs(sliding - rolling)  # the first omitted term: the rotational share of the energy
+        # A0.40, item 72: the model error is a standard uncertainty, combined in quadrature with the
+        # measured sigma by compare; the prediction's range stays the law's own
+        model = ModelError(omitted, "first omitted term",
+                           "the rotation the law omits: the difference of the sliding and rolling landings")
         rows.append((f"Slides from {text} punti: d = sqrt(4 h H), its model error the rotation omitted",
-                     sliding.widened_by(omitted), landing))
+                     sliding, landing, model))
     for text, landing in zip(HEIGHTS_116V, FOLIO_116V_LANDINGS):
         rows.append((f"Rolls from {text} punti: d = sqrt(4 h H / (1 + k)), its limits the groove and slipping",
                      _landing(text, True), landing))

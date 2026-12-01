@@ -36,5 +36,6 @@ TIER1_BENDS_PRESETS = [
         focus="Ball",
         view="plane",
         tier=1,
+        no_evidence="an alternate universe: a switch of the scene bends the law, and no measured motion of our universe is modelled",
     ),
 ]

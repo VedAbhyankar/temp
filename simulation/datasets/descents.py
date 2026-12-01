@@ -25,17 +25,24 @@ TIMES = ("0.740", "0.663", "0.654", "0.652", "0.654", "0.656", "0.668", "0.677")
 def _in_centimetres(label, printed):
     """A length printed in cm with no uncertainty, converted to metres: a statement."""
     value = decimal(printed, DIMENSIONLESS) * CENTIMETRE
-    return Measurement(label, value, None, AKOGLU_2017, "Printed in cm.", "unknown")
+    return Measurement(label, value, None, AKOGLU_2017,
+                       "Printed in cm to the last digit, no resolution cited: no sigma (undecided).",
+                       "unknown")
 
 
 DESCENTS = Dataset(
     "DESCENTS",
     "A billiard ball's times down eight tracks",
     AKOGLU_2017,
-    [stated(f"Path P{k + 1}, time", time, SECOND, AKOGLU_2017) for k, time in enumerate(TIMES)]
+    [
+        stated(f"Path P{k + 1}, time", time, SECOND, AKOGLU_2017,
+               note="Printed to the millisecond, no resolution cited: no sigma (undecided).")
+        for k, time in enumerate(TIMES)
+    ]
     + [_in_centimetres(f"Path P{k + 1}, length", length) for k, length in enumerate(LENGTHS)]
     + [_in_centimetres("The drop, 2a", "73.4")],
-    note="No uncertainty is printed: every comparison with one time is undecided; the "
+    note="No uncertainty is printed and no instrument's resolution is cited, so each time and "
+    "length is a statement: every comparison with one time is undecided; the "
     "ratio of the line's time to the cycloid's tests the shapes with g and the ball's "
     "rolling factored out.",
 )

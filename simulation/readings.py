@@ -598,6 +598,20 @@ def history_csv(scene):
                     for component in value if isinstance(value, Vector) else (value,):
                         row += [repr(component.value), repr(component.radius)]
             writer.writerow(row)
+    # A prescribed path (A1.25) is a row per trace sample too, named by its path: its place, velocity and
+    # acceleration from its own state at the moments the trace takes (prescribed.TRACE_SAMPLES from 0 to the
+    # horizon); it has no calculator of its own, so its calculator cells are blank.
+    horizon = scene.path_horizon()
+    for name in scene.prescribed_paths():
+        for k in range(prescribed.TRACE_SAMPLES + 1):
+            moment = Quantity(horizon * k / prescribed.TRACE_SAMPLES, SECOND)
+            state = scene.path_state(name, moment)
+            row = [name, name, repr(moment.value), repr(moment.radius)]
+            for vector in (state.r, state.v, state.a):
+                for component in vector:
+                    row += [repr(component.value), repr(component.radius)]
+            row += [""] * (4 * scene.axes)
+            writer.writerow(row)
     return out.getvalue()
 
 

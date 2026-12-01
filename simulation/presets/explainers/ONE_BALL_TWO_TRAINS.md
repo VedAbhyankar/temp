@@ -12,17 +12,23 @@ A flat scene stepped every millisecond, three bodies without a mass, all at (0, 
 
 ### Look
 
-At t = 0.5 s, the ball is at its top, (5, 1.22995 ± 0.0025) m. The steady thrower is at 5 m, directly beneath it. The speeding thrower is at 5.2495 ± 0.00051 m (the calculator: 5.25 m), already ahead. In the Relative motion tab, seen from the steady thrower the ball is at (0, 1.229955 ± 0.0025) m, straight overhead; seen from the speeding thrower it is at (−0.2495 ± 0.0005, 1.229955 ± 0.0025) m, drifting back at 1 m/s.
+At t = 0 s, the ball leaves the hand at the origin with the velocity (10, 4.91) m/s, the steady train's 10 m/s plus the throw straight up. The steady thrower is at (0, 0) m, moving at (10, 0) m/s. The speeding thrower is at (0, 0) m too, at the same 10 m/s, and it is about to gain speed at 2 m/s². Look at the ball's horizontal velocity: it is the train's velocity, so the ball has no sideways motion of its own.
 
-At t = 1.001 s, the ball is noticed back at hand height, window 0.999 to 1.003 s, holding the calculator's 1 s, validated. The ball is at x = 10.01 m; the steady thrower at 10.01 m, the ball exactly in hand, (0, 0 ± 0.0049) m relative to it. The speeding thrower is at 11.011 ± 0.0011 m: seen from it the ball lies at (−1.001 ± 0.001, 0 ± 0.0049) m, moving at (−2.002, −4.92) m/s, a metre behind (½ × 2 × 1.001² = 1.002 m by the calculator).
+At t = 0.5 s, the ball is at the top of its climb. Its place is (5 ± 1.8e-13, 1.22995 ± 0.0025) m, against the calculator's (5, 1.2275) m, and its vertical velocity is zero to within 1.4e-13 m/s. The steady thrower is at (5 ± 1.8e-13, 0) m. The speeding thrower is at (5.2495 ± 0.00051, 0) m, moving at 11 m/s: 0.25 m ahead of the steady thrower and 0.25 m ahead of the ball's place. Look at the ball's horizontal place against the two throwers: it is at 5 m, with the steady hand, and the speeding hand has moved ahead of it.
+
+At t = 1.001 s, the ball reaches y = 0 m and the run stops there. The window of this event, 1.001 ± 0.0021 s, holds the calculator's 1 s, so the event is validated. The ball is at (10.01 ± 8.1e-13, |y| ≤ 0.005) m, and it is in the steady thrower's hand at (10.01 ± 8.1e-13, 0) m. The speeding thrower is at (11.011 ± 0.0011, 0) m, moving at (12.002 ± 1.8e-12, 0) m/s, and the calculator gives 11.012 m for it. The ball is 1.001 m behind the speeding hand. Its own landing speed is (10, −4.91982 ± 2.4e-13) m/s.
 
 ### What it shows
 
-Galileo's relativity covers steady motion only. In the steady train the toss behaves as it would on the ground: no experiment inside tells that the train moves. In the speeding train it does not: a ball tossed straight up comes down behind, as though a force pushed it backwards. Such a frame is accelerating, and Tier 2 names the distinction: Newton's first law holds in a frame where a body left alone keeps its velocity, an inertial frame, and the steady train is one; the speeding train is not, and in it bodies seem pushed by forces nothing exerts.
+The ball keeps the steady train's velocity because nothing acts on it along x. The speeding train's thrower gains its speed from its own acceleration, so the two hands separate, and the ball's landing place is set by the steady train alone. The speeding train's extra distance is the one the ball does not share: 1.001 m at 1 s.
+
+The 2D/3D switch: this preset is in two axes, x along the tracks and y up, the plane of the climb. Switching to 3D keeps every body in the plane z = 0 and places a new body there.
+
+Forward Euler carries the speeding thrower's place with an error of 0.0021 m at 1 s, which the window of the event also holds.
 
 ### Try
 
-Let the second train brake at 2 m/s² instead, (−2, 0) m/s²: the ball lands 1 m ahead of the hand. Give the second train (2, 0) m/s² from rest and the ball no train velocity: it rises and falls at x = 0 while the passenger, 1 m along at 1 s, sees it fall 1 m behind, as before: what matters is the train's acceleration, and its speed plays no part.
+Set the speeding train's acceleration to 4 m/s² in place of 2. The speeding thrower is then at (12.012 ± 0.0021, 0) m at 1.001 s, moving at (14.004, 0) m/s, and the ball still lands in the steady hand at (10.01, 0) m. The ball is 2.002 m behind the speeding hand, twice the 1.001 m of the preset, and the landing event is validated at 1.001 ± 0.0021 s.
 
 ### Build it yourself
 

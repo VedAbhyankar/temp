@@ -49,6 +49,7 @@ TIER1_MAST_PRESETS = [
         view="plane",
         tier=1,
         shows=("velocity",),
+        no_evidence="a thought experiment: the argument is the scenario's, and no measured motion is modelled",
     )
 ]
 

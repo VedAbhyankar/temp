@@ -40,18 +40,24 @@ def polygon_path(centre, radius, period, n):
 
     On the side from vertex k to vertex k+1, reached in the interval [kΔt, (k+1)Δt), the place is linear in time and
     the velocity constant; the acceleration is zero, and the kicks are the turns of the velocity at the vertices.
+    The polygon closes at the period: past it, the turn repeats (t is read modulo the period).
     Its finite differences of order three and four do not hold across a kink, so no truncation is declared for it.
     """
     dt = period / n
     vertices = polygon_vertices(centre, radius, n)
 
+    def within_turn(t):
+        # the moment within the turn: the polygon closes at the period, so its turn repeats (A1.32)
+        turns = t.value // period.value
+        return t - turns * period
+
     def side(t):
-        k = min(max(int(t.value // dt.value), 0), n - 1)
+        k = min(max(int(within_turn(t).value // dt.value), 0), n - 1)
         return k, vertices[k], vertices[(k + 1) % n]
 
     def place(t):
         k, start, end = side(t)
-        return start + ((t - k * dt) / dt) * (end - start)
+        return start + ((within_turn(t) - k * dt) / dt) * (end - start)
 
     def velocity(t):
         _, start, end = side(t)

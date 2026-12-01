@@ -556,6 +556,18 @@ The spec's Tier 1 scope is three things: position, velocity and acceleration as 
 | Relative velocity | By addition: a velocity given through a moving medium | [Crossing straight over](preset:CROSSING_STRAIGHT_OVER), [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART), [Climbing in a crosswind](preset:CLIMB_IN_A_CROSSWIND) |
 | Relative velocity | An alternate universe: A1.13 bent to a limiting speed, a preview of Tier 13a | [Speeds that do not add: a limiting speed](preset:SPEEDS_THAT_DO_NOT_ADD) |
 | Projectile | An alternate universe: A1.5 bent to a coupling k, a_x = -k v_y | [A world where the axes talk](preset:A_WORLD_WHERE_THE_AXES_TALK) |
+| Projectile | Breakdown: the uniform field's turning over a long range, the error carried | [A long shot: the field's turning](preset:LONG_SHOT) |
+| Projectile | The top of a vertical throw: the velocity's direction refused where its length is zero | [A ball thrown straight up, at its apex](preset:VERTICAL_THROW_APEX) |
+| Projectile | Breakdown: a drag growing with the speed, a first-order preview whose error is carried | [An air preview: a drag that grows with the speed](preset:AIR_PREVIEW) |
+| Projectile | Historical apparatus: Galileo's shots from a tower, the same fall for every shot (Dialogo, Second Day, p. 148) | [Galileo's gun on the tower](preset:GALILEOS_CANNON_ON_THE_TOWER) |
+| The metric and taxicab space | Historical apparatus: the diagonal of a square of side 30 on YBC 7289, read in three metrics | [The diagonal of a square of side 30](preset:YBC_7289_DIAGONAL) |
+| The metric and taxicab space | Sweep and breakdown: one speed read under three norms at seven headings | [Ten metres a second at seven headings](preset:NORMS_AROUND_THE_CIRCLE) |
+| The metric and the norm | A coupled effect: the taxicab norm of a velocity (A1.26) against the Euclid distance (A1.3), two bodies closing | [Two norms at once](preset:TWO_NORMS_AT_ONCE) |
+| Curvilinear motion | An alternate universe: A1.3 and A1.26 bent to the taxicab metric, a circle a diamond with kicks at its corners | [A circle in a taxicab world](preset:TAXICAB_CIRCLE) |
+| Uniform circular motion | Sweeps of a = v^2 / r: one speed, one radius, one period; then a fall through half the radius to the circle's speed | [Huygens: the fall through half the radius](preset:HUYGENS_THEOREMS_ON_CIRCLES) |
+| Curvilinear motion | Breakdown: a wheel spun up, its acceleration off the centre line, the tangential part beside the normal | [A wheel spun up: the pull is not toward the centre](preset:ACCELERATION_OFF_CENTRE) |
+| Curvature and evolutes | The radius of curvature of a cycloid: zero at the cusp, 4 R at the top; its centres trace the evolute | [The cycloid's radius of curvature](preset:CYCLOID_EVOLUTE) |
+| Handedness | Four valves turning both ways: the sign of omega and of r x v, a quarter turn at 2 rad/s | [Valves on wheels turning both ways](preset:HANDEDNESS_SWEEP) |
 | Relative velocity | A shared acceleration, seen from a falling body | [The monkey and the hunter](preset:MONKEY_AND_HUNTER) |
 | Relative velocity | A stone let go from a moving ship: its velocity kept, its range from the mast 0 m | [A stone from the masthead of a moving ship](preset:STONE_FROM_THE_MAST) |
 | Relative velocity | Motion shared with a moving body: straight up and down from it | [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART) |
@@ -777,6 +789,7 @@ Tier 1 is closed. Each change made to it since is logged here, in a commit of it
 35. A1.13 made bendable: a limiting speed (2026-11-30, Stop 1; `simulation/bends.py`, `simulation/readings.py`, [Speeds that do not add: a limiting speed](preset:SPEEDS_THAT_DO_NOT_ADD)). Tier 1 registered no bend of its velocity law, so the family of relative velocity had no alternate universe. A1.13 now registers the parameter "limiting speed c'": 0 m/s is our universe (Galileo's subtraction, with no limit on the result), and a speed surely above 0 m/s composes the velocities by Lorentz's law for that limit (`physics/relativity/special/lorentz.relative_velocity`, Tier 13a's A13.11), said in the explainer to be a preview of Tier 13a. The check is on its line in `readings.relative` (A1.13): `scene.rule("A1.13")` chooses between `vector_calculator.relative_velocity` and the Lorentz composition, and a body at or above the limit is refused by A13.4. The bodies' own motion is untouched: only a velocity read from another body changes. A limit that may be zero or negative is refused by the bend (A0.43). Our universe is unchanged: every run of the 60 presets that existed before is bit-for-bit the same (`tools/compare_runs.py`). Checked by `tests/test_stop01_bends.py`: our rule subtracts, a non-positive limit is refused, a limit of 100 m/s reads 120 / 1.36 m/s for two ships at 60 m/s, and a ship above the limit is refused.
 
 36. A1.5 made bendable: axes that talk (2026-11-30, Stop 1; `physics/kinematics/vector_particle.py`, `vector_closed_form.py`, `simulation/scene.py`, `simulation/bends.py`; [A world where the axes talk](preset:A_WORLD_WHERE_THE_AXES_TALK)). A1.5 listed the step and the calculator as its enforcement and no bend. The bend is a coupling k in 1/s: 0 is our universe and a plain rate of either sign couples the first axis to the second by a_x = a_x - k v_y. On the Euler step's line in `Particle.step(dt, coupling)`, the first axis's acceleration takes -k v_y, and the step declares its own error: with a_y constant the jerk is -k a_y, so x gains |k a_y| dt^3 / 6 beyond the 0.5 |a| dt^2 of A0.16 and v_x gains |k a_y| dt^2 / 2 a step (the Euler step of v_x is no longer exact). The calculator `coupled_position_at` and `coupled_velocity_at` carry the cubic: x = x0 + v0 t + a t^2 / 2 - k (v_y0 t^2 / 2 + a_y t^3 / 6). The Scene's phase carries k, a body of one axis, with a mass, or of three axes is refused the coupling by name, and so is a watch on the first axis (the calculator's moments are worked out on y, which stays ours). The language writes the rate as `rad/s`, the unit of its other rates. Our universe is unchanged bit for bit (`tools/compare_runs.py`): with k = 0 nothing reads the coupling. Checked by `tests/test_stop01_bends.py`: the range 40.732, 39.755, 38.777 and 36.822 m at k = 0, 0.05, 0.1 and 0.2 per second, validated.
+37. Two norms at once (2026-11-30, Stop 1; `simulation/presets/tier1_families.py`, [Two norms at once](preset:TWO_NORMS_AT_ONCE)). A1.3 (the distance) and A1.26 (the length of a vector) were both Euclid's and both bendable; this preset bends A1.26 alone to the taxicab norm, |v_x| + |v_y|, and keeps the distance Euclid's. Nothing new is registered: `readings.relative` already reads the speed by A1.26 and the distance by A1.3. Checked by the preset's test in `tests/test_tier1_presets.py`: two bodies 50 m apart with relative velocity (6, 8) m/s read a relative speed of 14 m/s (taxicab) while the distance falls at 10 m/s, and meet at (30, 0) m at 5 s.
 
 ## Methods and proofs
 
@@ -1069,3 +1082,144 @@ indices and changes no value. The determinant expands along the first row (re-op
 its range wider than the hull of the corners but never narrower, so it is an enclosure. The Cholesky shift
 of A1.31 follows the standard factorization with each pivot's range required to lie above zero, so the least eigenvalue
 is bounded below by the shift (sigma - the least pivot's contribution).
+
+### `vector_rate_law.py`, the module (moved whole from the docstring of `physics/kinematics/vector_rate_law.py`, Stop 1)
+
+```text
+A point in a plane or in space whose velocity is given by its place, v = k r (A0.45, A1.14).
+
+Tier 1's form of Tier 0's `RateParticle1D`: each axis takes that particle's own step, so the
+motion along any one axis is bit for bit the line's. A line's body on a rate law, carried into
+a plane or into space (re-opening of A0.47, Stop 1), moves along x with the other axes at zero.
+Proof of the step's bound: tier0.md, "Methods and proofs", `rate_law.py`, step.
+```
+
+## Assumption records: the long statements
+
+### A1.1 Space is a vector space (spec A1)
+
+Positions, velocities and accelerations are vectors: two of a kind add, any one scales by a number or a quantity, and the result is again a vector of that kind; two kinds of vector, such as a vector of space and Tier 13b's vector of spacetime, do not combine.
+
+### A1.2 The number of axes is stated (spec A2)
+
+A vector states its number of axes: the scene's number of axes, two or three in this universe, a space of four axes being A1.14 bent. Vectors with different numbers never combine, and a particle's position, velocity and acceleration share one number.
+
+### A1.3 Lengths are measured by the scene's metric, Euclidean by default (spec A3)
+
+A vector's Euclidean length is the square root of the sum of its squared components (Pythagoras), nonnegative, so where rounding lets a sum of squares reach below zero its range starts at exactly zero. Distance is a property of space, chosen per scene: Euclidean, manhattan (the sum of the components' sizes) or chebyshev (the largest); the dot product stays Euclidean whatever the metric. The metric measures space within one frame, at one moment of that frame; the interval between two events, which every frame agrees on, is Tier 13b's Minkowski product of 4-vectors (A13.2).
+
+### A1.4 One dimension per vector
+
+A vector's components are quantities of one dimension: a position's are all lengths.
+
+### A1.5 The axes are independent
+
+Each component of a particle's position moves under its own components of velocity and acceleration and nothing else, exactly as a Tier 0 particle on that axis would (Galileo: the horizontal and vertical motions of a projectile do not interfere). Bendable (A0.43, Stop 1): a coupling k, a_x = -k v_y, read on the step's line and in the calculator.
+
+### A1.6 Products of vectors only when needed
+
+A vector has no normalize (the unit vector, called normalisation, enters at Tier 5 with `Metric.direction`) and no angle between two vectors: each waits for the tier that needs it. Two vectors multiply by the dot product, which entered at Tier 3, whose work needs it, and two flat vectors by the cross product, which entered at Tier 6, whose torque needs it, and two vectors in space by the cross product in space, a vector, which entered at Tier 11a, whose Lorentz force needs it (each a logged re-opening of Tier 1).
+
+### A1.7 Euler's error, axis by axis
+
+Forward Euler declares its truncation on each axis separately, 0.5*|a_i|*dt**2 a step in that component's range; the velocity's components carry rounding alone.
+
+### A1.8 Sines and cosines with proven ranges
+
+sin and cos are summed from their series in Quantity arithmetic; the first term left out bounds the rest, and an uncertain angle widens the result by its own range. pi is math.pi within half an ulp.
+
+### A1.9 Angles are plain numbers, in radians
+
+An angle is dimensionless and in radians; degrees convert by pi/180; the series refuse angles beyond 8 rad, and reduced() brings any angle into (-pi, pi] by whole turns first, 2 pi's range counted once a turn.
+
+### A1.10 y is up
+
+x runs along the level ground and y up; in three axes z runs across, and an azimuth turns from x toward z.
+
+### A1.11 Vectors never change and are never compared with ==
+
+A vector, once made, never changes; two agree when every axis's ranges overlap.
+
+### A1.12 Telemetry only grows
+
+Each quantity a body reports is registered once, by the tier that computes it, and never replaced or removed; a body reports every quantity registered for its kind.
+
+### A1.13 Velocities add
+
+The velocity of one body seen from another is the difference of their velocities, with no limit on its size: Galilean relative motion. Its first omitted term, |u + v| |u| |v| / c², is its model error (galilean_model_error), and a speed that may reach c is refused, since Einstein's addition is then needed.
+
+### A1.14 A scene states its number of axes
+
+A scene has one axis, two or three, chosen freely while it holds no body. With bodies, before a run, a plane becomes space, every vector it holds given a z of exactly zero, so every body stays in the plane z = 0; and space becomes a plane only when every vector's z is exactly zero and no watch asks along z, or the change is refused, naming what lies out of the plane. A line's bodies keep their one axis, and a rigid body its two. On a line the values are quantities and the bodies Tier 0's Particle1D; in two or three axes the values are vectors of exactly that many axes and the bodies Tier 1's Particle. A scene's universe may bend the most axes to four (A0.43), chosen while the scene holds no body and no field: gravitation there falls as 1 / r^3 by Gauss's law, and the laws' check takes the exterior derivative's parts in place of the curl, which needs two axes at least.
+
+### A1.15 A watch names its axis
+
+In two or three axes a watch asks about one named axis: when a component of position or velocity reaches a value, or when two bodies line up along it. The simulation's crossing and the calculator's moments are both found on that axis, the calculator's by Tier 0's closed form on its components; on a line no axis is named.
+
+### A1.16 Every step checks every axis
+
+After every step each body's position and velocity agree with the calculator's on every axis, or the step fails: an axis that drifts out of its range is never hidden by the others.
+
+### A1.17 An event's window holds every axis
+
+The state window of an event holds each axis of position and velocity over the event's proven time window: each axis's hull of its recorded ranges, the position's widened by that axis's own bulge between boundaries, |a_i|*dt**2/8.
+
+### A1.18 A vector reads axis by axis
+
+Whatever leaves the simulation gives a vector component by component, each with its own range, and its length besides; a run records and writes out a column per axis.
+
+### A1.19 Relative motion is read from the engine
+
+One body's motion seen from another is the engine's Galilean subtraction of their velocities and positions (A1.13), read by the simulation, and worked out by the engine alone; a line scene, Tier 0's, has none.
+
+### A1.20 A path is prescribed in closed form
+
+A prescribed path gives its place r(t), its velocity v = dr/dt and its acceleration a = dv/dt as closed forms, each derivative worked by hand, so each value carries a proven range; nothing causes the motion, and the path's vectors are of length, velocity and acceleration and share one number of axes.
+
+### A1.21 The tangent needs a moving body
+
+The unit tangent T = v/|v| exists where the speed's range lies wholly above zero; at a stop, such as the cusp of a cycloid, T, N and the radius of curvature are refused.
+
+### A1.22 The normal needs a turning path
+
+The unit normal N, the radius of curvature v²/a_n and the centre of curvature exist where the normal part a_n lies wholly above zero; where its range holds zero, at an inflection or on a straight stretch, N has no direction and ρ is unbounded above (infinite where the curvature is exactly zero), so the curvature is reported and N and ρ are not.
+
+### A1.23 The polar split is taken in a plane, away from the pole
+
+The radial and transverse parts a_r = r̈ - r θ̇² and a_θ = r θ̈ + 2 ṙ θ̇ are taken about a pole in a plane of two axes, where the distance from the pole lies wholly above zero.
+
+### A1.24 Finite differences declare their truncation
+
+A velocity from three samples h apart, (r(t+h) - r(t-h))/2h, is widened on each axis by M3 h²/6, and an acceleration, (r(t+h) - 2r(t) + r(t-h))/h², by M4 h²/12, where M3 and M4 bound the third and fourth derivatives over the samples (Taylor's theorem with Lagrange's remainder); the samples' ranges and every rounding are counted by the quantities.
+
+### A1.25 A prescribed path is read at the scene's clock
+
+A body on a prescribed path is placed by the engine's closed form at the scene's time; no integrator steps it, so it carries no declared error, and the readings split its acceleration along T and N and about its pole, in a scene of two or three axes.
+
+### A1.26 A vector's length is Euclid's norm
+
+Every length the scene reads of a vector, a speed, a force's size, the kinetic energy ½ m |v|², is Euclid's, √(v · v): the norm that comes from the dot product, and the one a rotation leaves unchanged. Distances between places are A1.3's metric, a rule of its own. A bend may change the norm to manhattan or chebyshev (the max norm), at any moment (A0.43); the dot product and the cross product, and with them every force, every motion and the bound on a planet's turning left out, stay Euclid's, so the work F · v dt no longer adds up to the kinetic energy and energy is withdrawn where a velocity turns. Rigid and static bodies, charges, Einstein's mechanics and the systems read their speeds by Euclid's norm alone, and refuse a bent one.
+
+### A1.27 Coordinate frames are right-handed
+
+The frames the scene reads are right-handed: x × y = z, and the cross product a × b is the vector at right angles to both, turning a toward b by the right hand, whose sign is fixed by the engine's Vector.cross (A1.6). The triple product e1 · (e2 × e3) of a right-handed frame is +1, and a reflection turns it to -1. A bend may make the frames left-handed, every cross product the scene reads through Scene.cross then changing sign, at the start only (A0.43). The readings of a direction, the wheel's ω = r × v / r², a helix's triad and the orbit's angular momentum h, change sign with it; a product of two cross products, the eccentricity vector e, and every measured length and angle do not. The engine's own products (the Lorentz force, a torque, a contact) stay right-handed, so a scene holding charges, magnetic sources, fields that move or rigid bodies refuses the bend, and a bent scene refuses each of them when it is added.
+
+### A1.28 A direction needs a vector surely away from zero
+
+The unit vector of a vector is the vector divided by its length, and it points nowhere when the vector is zero. A direction is taken only of a vector whose every range keeps it away from the zero vector: where the range of a vector holds zero in each of its components, so that its length may be zero, the direction is refused as indeterminate. Where it is allowed, each component of the Euclidean unit vector is the range of v_i / sqrt(v_i squared plus s) over the box of the vector's ranges, found at its corners by the signs of the partial derivatives, and lies within minus one and one.
+
+### A1.29 A matrix is a rectangle of quantities of one dimension
+
+A matrix's rows have one length, its entries are quantities of one dimension, and it acts on a vector of its number of columns: M v is the columns scaled by the components and summed. Two matrices add or subtract only of one shape and one dimension, and a matrix is scaled by a number or a quantity. A matrix never changes once made. The transpose exchanges rows and columns, and the product of an r-by-n and an n-by-c matrix needs the inner dimensions to agree.
+
+### A1.30 A determinant is taken of a square matrix
+
+The determinant of a matrix is taken of a square one, by the expansion along its first row, the Leibniz sum of signed products of one entry from each row and column. Each product and sum has its range from the ends by the corner rule and by outward sums (A0.8). Its entries' ranges are the box over which the determinant's extremes lie at the corners, since it is linear in each entry.
+
+### A1.31 A symmetric matrix is factored only where its pivots are surely positive
+
+A shift A - σI is factored by Cholesky's method only when the matrix is square and symmetric, each pair of entries M_ij and M_ji agreeing on a common range, and every pivot of the factorisation has a range wholly above zero; a pivot whose range reaches zero refuses the factorisation, with no proof of positive definiteness. The least eigenvalue of a symmetric matrix is then bounded below by the upper end of σ.
+
+### A1.32 A polygon of kicks stands for a circle to its model error
+
+A body kicked toward the centre at n equal intervals moves on a polygon whose sides are straight between kicks, whose vertices lie on the circle, and whose angle turned between kicks, ωΔt = 2π/n, is the criterion: the polygon's greatest gap from the circle, R(1 − cos(ωΔt/2)), lies within its first-order model error R(ωΔt)²/8, and the triangles from the centre to its sides are equal. The passage holds where the criterion is small; the kicks are the velocity's turns, and no derivative bound holds across them.

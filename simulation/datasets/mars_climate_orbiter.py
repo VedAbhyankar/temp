@@ -8,7 +8,7 @@ size of the angular momentum desaturation (AMD) events: those stay out of every 
 """
 
 from mathematics.quantity import DIMENSIONLESS, METRE
-from simulation.data import Dataset, Source, stated
+from simulation.data import Dataset, Source, measured, stated
 
 MIB = Source(
     "Mars Climate Orbiter Mishap Investigation Board, Phase I Report, NASA, 10 November 1999",
@@ -24,14 +24,24 @@ MARS_CLIMATE_ORBITER = Dataset(
     "The Mars Climate Orbiter's first periapsis: aimed, estimated, survivable, reconstructed",
     MIB,
     [
-        stated("Periapsis aimed for by TCM-4", "226e3", METRE, MIB, "p. 13."),
-        stated("Periapsis estimated an hour before MOI", "110e3", METRE, MIB, "p. 13."),
-        stated("Lowest periapsis survivable", "80e3", METRE, MIB, "p. 13."),
-        stated("Periapsis reconstructed, impulses in N s", "57e3", METRE, MIB, "p. 14."),
-        stated("Trajectory lower than planned", "170e3", METRE, MIB, "p. 7: 'approximately'."),
-        stated("Factor the impulses were low", "4.45", DIMENSIONLESS, MIB, "p. 14, as printed."),
+        # whole kilometres with no resolution cited, and navigation's estimates: no sigma (undecided)
+        stated("Periapsis aimed for by TCM-4", "226e3", METRE, MIB,
+               "p. 13. Printed in whole km, no resolution cited: no sigma (undecided)."),
+        stated("Periapsis estimated an hour before MOI", "110e3", METRE, MIB,
+               "p. 13. Printed in whole km, no resolution cited: no sigma (undecided)."),
+        stated("Lowest periapsis survivable", "80e3", METRE, MIB,
+               "p. 13. Printed in whole km, no resolution cited: no sigma (undecided)."),
+        stated("Periapsis reconstructed, impulses in N s", "57e3", METRE, MIB,
+               "p. 14. A reconstruction from the impulses, printed in whole km: no sigma (undecided)."),
+        stated("Trajectory lower than planned", "170e3", METRE, MIB,
+               "p. 7: 'approximately', with no bound printed: no sigma (undecided)."),
+        # the factor is the ratio of the impulses as computed, printed to two places: the rounding
+        # of a computed figure (data.md), least count 0.01
+        measured("Factor the impulses were low", "4.45", "0.01", DIMENSIONLESS, MIB,
+                 kind="least count", note="p. 14, as printed: a computed ratio to two places."),
     ],
-    note="Figures as printed, each checked against the report's text on 2026-10-08, none with an "
-    "uncertainty: statements, every comparison "
-    "undecided. The AMD events' count and size are not given and are not used.",
+    note="Figures as printed, each checked against the report's text on 2026-10-08. The factor "
+    "4.45 is the rounding of a computed ratio, least count 0.01; the periapses are whole "
+    "kilometres with no resolution cited, so each is a statement and undecided. The AMD events' "
+    "count and size are not given and are not used.",
 )

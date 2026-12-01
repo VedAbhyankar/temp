@@ -255,3 +255,45 @@ Measured alone on one process (refresh after one step, load average about 20 for
 - THE_BREAK, MAGNETIC_BOTTLE: the figure of each vector with its length, and `magnetic.field_at` (elliptic integrals by the arithmetic-geometric mean, `_agm`) at the charges' places: proven range arithmetic.
 - HOT_ELECTRON_GAS: the gas's own event prediction (`_take`, `_cross`) in the step, and the drawing's 10,000 places.
 - STEEL_CRADLE, ISING_CRITICAL_SLOWING_DOWN, BELL_CHSH, CROWDED_WALLS, SCHIEHALLION, CHANNEL_POISEUILLE_FINE: the steps, as above.
+
+## 10. Stop 1, step 9: the Tier 0 and 1 sandbox, measured again
+
+Measured 2026-11-30 and 12-01 with `tools/frame_profile.py` on the 69 presets of Tiers 0 and 1, through `tools/queue_run.py`, four presets at a time, each in its own process with a 240 s limit (CRUISING_ON_A_LATTICE timed out at 90 s on the first pass, and was run again with the longer limit). The base is `origin/stop01/build-bends` (517df0ec), run from its archive; the branch is `stop01/sandbox`, which carries main at 47e818fd (sections 1 to 9 of this page) and one drawing fix. The two passes were taken at the machine's load, which the table gives: the base pass at 58 to 67 (the one-minute average at its start and end), the branch pass at 34 to 60. Both loads are far above the quiet machine's 8 that the coordinator recorded later, so the figures below carry the contention of section 1: a frame time to better than a factor of two is not claimed, and the difference between the two medians is inside that noise.
+
+### What changed
+
+1. The base is the sandbox as the branch was given it. Its speed sprints 1 to 4 of main (sections 1 to 9) are not in it, so the base's frames predate section 9. The branch merges main at 47e818fd (commit c1af188c, clean, no conflicts), so the branch's "after" includes sprints 1 to 4. The merge is the only change to stepping, refresh and readings in this step.
+2. The component labels and the selected body's values line print each value with its range (`formatting.value_with_range`, commit b29b6187): `v_y = 20 ± 1e-12` where the reading has a range, as the hover and the readings panel give it. This is drawing text; no reading, range or frame count changed. The arrow legend's scale numbers (`20 m/s: velocity`, `pale 0.1 to deep 2 m/s`) still print without a range, because they are the drawing's scale, carried as plain floats and not as readings; this needs a design decision (section "What is left").
+
+### The frame times, Tiers 0 and 1
+
+| pass | load (start to end) | tier | presets | median of medians (ms) | median of p90 (ms) | slowest median (ms) | within 16.7 ms |
+|---|---|---|---|---|---|---|---|
+| base, build-bends | 58 to 67 | 0 | 29 | 2.9 | 10.3 | 18.2 | 26 of 29 |
+| base, build-bends | 58 to 67 | 1 | 40 | 7.3 | 21.6 | 69.1 | 33 of 40 |
+| branch, main merged | 34 to 60 | 0 | 29 | 3.2 | 8.5 | 19.5 | 27 of 29 |
+| branch, main merged | 34 to 60 | 1 | 40 | 8.3 | 25.4 | 87.4 | 32 of 40 |
+
+Each row is the per-preset median and p90 of 30 frames (`logs/frames_before.tsv`, `logs/frames_after.tsv`), then the median and the 90th percentile of those presets. The before and after passes differ by less than the load can explain, and the branch pass ran at the lower load, so no improvement of the merge is claimed. The passes of section 1 and of the first attempt at this step ran at loads of 100 to 200 and are not comparable with these.
+
+### Presets still over the 16.7 ms budget, and why
+
+By median frame time, ten presets are over budget in the base pass and ten in the branch pass. Six are over in both: ONE_MEETING_ON_THREE_WORLDS, SPEED_PROPORTIONAL_TO_DISTANCE, CATCH_ON_A_TRAIN, COMPLEMENTARY_ANGLES, STONE_FROM_THE_MAST and GALILEOS_FOLIO_116V_FLIGHTS (87 ms in the branch, 69 ms in the base, the worst). Four are over only in the base (BALL_DROP, GALILEOS_CHORDS, MONKEY_AND_HUNTER, ROLLED_OFF_A_TABLE) and four only in the branch (BALL_FROM_A_MOVING_CART, FIRED_BACKWARDS_FROM_A_TRAIN, HUYGENS_CENTRIFUGA, ONE_BALL_TWO_TRAINS), each by 1 to 6 ms, which is the load's range. The causes come from cProfile of the same presets in the base (`logs/prof_before/`, 10 frames each, taken at the load of section 1); the frame split is from `logs/frames_before.tsv`.
+
+- The stepping is at its budget, and the first step of a frame always runs. `viz/clock.py` `_advance` takes steps until FRAME_BUDGET (10 ms) and always takes the first. Presets whose single step costs 10 to 15 ms (BALL_DROP, ONE_MEETING_ON_THREE_WORLDS, SPEED_PROPORTIONAL_TO_DISTANCE, ZENO_ON_A_LATTICE) therefore step 10 to 15 ms before their refresh. A cheaper step is hot spot 2 of section 6 (the Quantity fast path, bit-for-bit gated), an engine change left for its own sprint.
+- Prescribed curved paths read every refresh. HUYGENS_CENTRIFUGA spends 14 ms of its 17 ms refresh in `readings.snapshot` -> `prescribed.rows` -> `path_state`, `curvilinear.intrinsic`, `polar_split`; each is a `mathematics/angles.py` sin series evaluated with `Quantity.__mul__` (400 series calls in 10 frames). Fix: a per-state reading of the rows as `state_cached` already does for the snapshot; not made here, because it changes what is read when and needs its own gate.
+- Gravitation's whole-state reading, and a harness artefact. GALILEOS_FOLIO_116V_FLIGHTS: `readings._whole_snapshot` takes about 0.48 s in the harness (`potential_at` 2,230 calls, `metric.length` 3,980 in 10 frames), and a single step is 54 ms. The harness reads the whole snapshot in every frame because its frames are 0.5 s apart in wall time, so every frame is a slow-panel frame; play at 60 frames a second reads the slow panels at 5 Hz, once in twelve frames. The harness is therefore pessimistic for every preset whose snapshot is slow. It is recorded and left: a harness that advances its clock by the nominal 16 ms would measure play as it is.
+- Vector lengths. CATCH_ON_A_TRAIN: `Vector.magnitude` and `figure` are 0.42 s of 1.12 s over 10 frames in its profile. Sprint 4 of main worked the lengths once per vector (dd0035d5); the branch carries that fix, and the branch pass still shows the preset over budget at the higher load of its pass.
+
+### What is left
+
+- The step's Quantity arithmetic (hot spot 2 of section 6), the prescribed paths' per-state rows, and the gravitation readings: the three causes above, none a sandbox change.
+- The harness's slow-panel timing (above): the reading of the play frames should advance the harness's clock.
+- The arrow legend's scale numbers carry no range. Decided by the coordinator (item 94): a drawing scale is a definition of the drawing, exact by choice, and no reading, so it carries no range; the legend labels it "drawing scale" so it is never read as a measured figure.
+- CRUISING_ON_A_LATTICE timed out at 90 s on the first pass and ran in 240 s in both passes (6.9 ms median in the branch pass): its load time under the machine's load is not measured here.
+
+### The gates of this step
+
+- `tools/compare_runs.py --against` the base snapshot (517df0ec, through `tools/base_snapshot.py`): 567 presets, 0 differences.
+- `tests/test_architecture.py` and `tests/test_style.py`: pass; `tools/style.py scan`: 0 hits.
+- The viz and sandbox tests, `-m "not slow"` (`tests/test_viz_*.py` and `test_four_axes_projection.py`): 218 passed, 4 failed. Three of the four and the plane test fail identically on the base (`test_viz_momentum_and_gravitation`: a time reading's range, `test_viz_sandbox`: a broken error bound and the later tiers' overlay, `test_viz_plane`: `set_axes(1)` accepts a body in two axes). They are older than this step and are listed for the owner. `test_play_runs_the_clock_on_its_timer_to_the_stop` failed in the full run and passed on two reruns alone: its 2000-pass loop depends on the play timer's wall time, so it is a flake under load; it passes alone.

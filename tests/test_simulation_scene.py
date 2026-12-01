@@ -98,6 +98,18 @@ def test_a_police_car_catches_a_speeder_passing_at_30m_per_s_after_20s_600m_on()
     assert agrees(police_x, 600.0 * METRE) and agrees(police_v, 60.0 * MS)
 
 
+def test_two_trains_that_start_together_and_part_never_meet_so_the_run_does_not_wait_for_them():
+    scene = Scene(step_size=decimal("0.01", SECOND))
+    eastbound = scene.add_object("Eastbound train", x=0.0 * METRE, v=decimal("20", MS), a=0.0 * MS2)
+    westbound = scene.add_object("Westbound train", x=0.0 * METRE, v=decimal("-10", MS), a=0.0 * MS2)
+    meet = scene.watch_meeting(eastbound.id, westbound.id)
+    scene.stop_when(meet)
+
+    assert not scene.run(limit=decimal("2", SECOND))  # A0.33: no moment after t = 0 reaches the stop
+    assert agrees(scene.time, 0.0 * SECOND)  # the run takes no step: it is not waited for
+    assert scene.occurrences(meet) == []  # passing at t = 0 is no meeting (see the test above)
+
+
 def test_a_ball_thrown_up_at_14_7m_per_s_turns_at_1_5s_and_is_back_at_3s():
     scene = Scene(step_size=decimal("0.001", SECOND))
     ball = scene.add_object("Ball", x=0.0 * METRE, v=decimal("14.7", MS), a=G)
