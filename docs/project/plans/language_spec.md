@@ -3427,3 +3427,11 @@ amended where the ruling changes it.
   universe. (6) BK8 and BK10's new Scene calls are engine re-openings, logged as such when built. (7) A nonlinear
   unknown is solved by proven iteration (bisection or Krawczyk) inside the range its `unknown` line states; an
   unknown in a nonlinear system with no stated range is refused, with no default range. The owner may overrule any.
+- One language (the owner, 2026-12-02, note 163): the scene language has one version at a time. This
+  overrules item (1) and (2) of the ruling on part 3's open decisions above and item (3) of note 161 (editions). Part
+  3's constructs (the definition form, `unknown`, `equilibrium`, `spacetime`, shapes) enter the one language as
+  they are built, and its changed defaults change the one language's defaults: each such change migrates every
+  program of `worlds/` and of the corpus in the same commit, its parity run gated, a reading that moves recorded
+  with its cause. The line `language 1` stays as the file's format mark. The rows of section 12.3 (K4 to K27) are
+  the engine's calls; where part 3's prelude later defines one of them in the language, the row stays as the
+  definition's intrinsic under note 160's rule.
