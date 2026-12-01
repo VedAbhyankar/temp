@@ -69,9 +69,10 @@ def flat_cross_product(scene):
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
 
 
-def _preset(key, name, description, build, *, focus, view, strobe, shows):
+def _preset(key, name, description, build, *, focus, view, strobe, shows, no_evidence=None):
     return Preset(key, name, description, build, focus=focus, view=view,
-                  strobe=decimal(strobe, SECOND), tier=1, shows=shows)  # fmt: skip
+                  strobe=decimal(strobe, SECOND), tier=1, shows=shows,
+                  no_evidence=no_evidence)  # fmt: skip
 
 
 TIER1_HANDEDNESS_PRESETS = [

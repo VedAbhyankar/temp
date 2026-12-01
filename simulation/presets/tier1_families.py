@@ -99,10 +99,10 @@ def handedness_sweep(scene):
     scene.stop_at_time(decimal("0.7854", SECOND))
 
 
-def _preset(key, name, description, build, *, focus, view, strobe=None, shows=()):
+def _preset(key, name, description, build, *, focus, view, strobe=None, shows=(), no_evidence=None):
     return Preset(key, name, description, build, focus=focus, view=view,
                   strobe=None if strobe is None else decimal(strobe, SECOND), tier=1,
-                  shows=shows)  # fmt: skip
+                  shows=shows, no_evidence=no_evidence)  # fmt: skip
 
 
 TIER1_FAMILY_PRESETS = [
