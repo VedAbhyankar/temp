@@ -276,3 +276,14 @@ def test_golden_case_gives_its_out_file(path):
     own = [error for error in found if error.code == code]
     rendered = errors.format_report(sorted(own, key=errors.sort_key), {path.name: text.split("\n")})
     assert rendered.strip() == path.with_suffix(".out").read_text(encoding="utf-8").strip()
+
+
+def test_the_word_none_of_planet_carries_no_tier_and_is_no_planet():
+    # `planet none` names no planet (S31): the word itself needs no tier, so a Tier 0 program with it stays at Tier 0,
+    # and its mass alone is what is refused above Tier 0 (the exemption of S31 is for a planet other than none).
+    result, _ = run(HEADER + "tier 0\nplanet none\n")
+    assert result.errors == ()
+    assert result.needed == "0"
+    result, _ = run(HEADER + "tier 0\nplanet none\nbody Ball\n  mass 0.5 kg\n  x (0, 0) m\n")
+    error = only(result, "E502")
+    assert "mass" in error.message and "none" not in error.message
