@@ -487,7 +487,53 @@ At 1 s the ball reads `x = (13.6009 ± 0.0071, 9.28113 ± 0.05) m` and `v = (13.
 
 At the stop, 2.9 s, the ball reads `x = (39.0365 ± 0.031, |x| ≤ 0.29) m` and `v = (14.1561 ± 0.015, -14.3365 ± 1.8e-7) m/s`. The calculator reads `x = (39.0572 ± 2.5e-8, -0.281846 ± 2.5e-7) m`, which the run's range holds. The watch `Ball reaches y = 0 m` is validated with the window `2.895 ± 0.016 s`, and that window holds the landing.
 
-## 17. The limit: one push, a cart and a car
+## 17. Projectiles with air, a cannon, and the norms of a circle: [Vertical throw's apex](preset:VERTICAL_THROW_APEX), [A shot with the air's drag](preset:AIR_PREVIEW), [Galileo's cannon on the tower](preset:GALILEOS_CANNON_ON_THE_TOWER), [A long shot](preset:LONG_SHOT), [A Babylonian diagonal](preset:YBC_7289_DIAGONAL), [Norms around the circle](preset:NORMS_AROUND_THE_CIRCLE)
+
+These six presets extend the launch of section 1: a vertical throw read at its apex, a shot with drag, a cannon on a tower, a shot to 100 km, a diagonal from a clay tablet, and the same speed read in four norms.
+
+### [Vertical throw's apex](preset:VERTICAL_THROW_APEX)
+
+Load it (`python3 -m viz --preset VERTICAL_THROW_APEX`). A ball thrown straight up at 20 m/s from the origin. By hand the apex comes at 20/9.820223 = 2.036613 s, at a height of 20²/(2 × 9.820223) = 20.366 m.
+
+At the stop, 2.037 s, the ball reads `x = (0, 20.3761 ± 0.011) m` and `v = (0, -0.00379497 ± 1.3e-7) m/s`. The velocity is just below zero, so the stop falls one step past the apex.
+### [A shot with the air's drag](preset:AIR_PREVIEW)
+
+Load it (`python3 -m viz --preset AIR_PREVIEW`). The launch of section 1 at 20 m/s and 45 degrees, with a quadratic drag of k = 0.005 per metre added. The run stops when the ball reaches y = 0 m.
+
+The watch `Ball reaches v_y = 0 m/s` is validated at `1.3345 ± 0.00051 s`, and `Ball reaches y = 0 m` at `2.7185 ± 0.0016 s`. At the landing the ball reads `x = (34.1073 ± 0.0016, |x| ≤ 0.022) m` and `v = (11.042 ± 2.7e-12, -13.0905 ± 1.7e-7) m/s`. Without drag the same launch lands at 40.8 m (Tier 0's launch of the ball), so the drag takes 6.7 m off the range.
+
+The run carries the drag's model error as `1.19 (first omitted term)`. That error is as large as the effect it measures, so the stage reads the landing as a preview.
+### [Galileo's cannon on the tower](preset:GALILEOS_CANNON_ON_THE_TOWER)
+
+Load it (`python3 -m viz --preset GALILEOS_CANNON_ON_THE_TOWER`). Four shots leave a tower 50 m high, each with a horizontal speed set by its label in braccia: `177.713 ± 5.2 m/s` for 1000 braccia, `710.854 ± 21 m/s` for 4000, `1066.28 ± 32 m/s` for 6000, and `1777.13 ± 52 m/s` for 10000. The horizontal speed is 0.177713 m/s per braccia in each case, by hand 177.713/1000. The run stops when the 10000 shot reaches y = 0 m, at 3.192 s.
+
+At the stop each shot reads the same vertical velocity, `v_y = -31.3462 ± 1.9e-7 m/s`, since they fall the same 50 m. The landing is at the same moment for each shot, and the watch for the 1000 and 4000 shots is validated at the window `3.192 ± 0.0011 s`.
+
+The four shots land at `x = (567.261 ± 17, |x| ≤ 0.029) m` for 1000 braccia, `2269.05 ± 67 m` for 4000, `3403.57 ± 1e2 m` for 6000, and `5672.61 ± 1.7e2 m` for 10000. The ranges are proportional to the horizontal speeds, since the time of fall is the same for all four.
+
+### [A long shot](preset:LONG_SHOT)
+
+Load it (`python3 -m viz --preset LONG_SHOT`). Three shots at 45 degrees, to 1 km, 10 km and 100 km. Their launch speeds, read from the run, are `70.0722 ± 2.2e-7 m/s` along each axis for the 1 km shot, `221.588 ± 6.7e-7 m/s` for the 10 km shot and `700.722 ± 2.2e-6 m/s` for the 100 km shot. The run stops at 150 s, after each shot has landed.
+
+The watches for the three shots are validated at `14.2715 ± 0.0016 s`, `45.1295 ± 0.0016 s` and `142.71 ± 0.0016 s`. By hand, 70.0722 × 14.2715 = 1000.0 m, and 700.722 × 142.71 = 100 000 m, so each shot lands at its range.
+
+At the stop the 1 km shot reads `x = (10510.8 ± 3.2e-5, -99965.9 ± 0.74) m` with `v = (70.0722 ± 2.2e-7, -1402.96 ± 9.1e-6) m/s`, and the 100 km shot `x = (105108 ± 0.00032, -5368.49 ± 0.74) m`. The run has no ground, so each shot continues below y = 0 m. The model error for the 1 km shot's top is `0.000771`, the first omitted term of the planet's pull expanded about its surface.
+
+### [A Babylonian diagonal](preset:YBC_7289_DIAGONAL)
+
+Load it (`python3 -m viz --preset YBC_7289_DIAGONAL`). A corner of a square of side 30 m, at (30, 30) m, at rest. The run stops after one step, at t = 0.001 s, and the corner reads `x = (30, 30) m` with `v = (0, 0) m/s` at the stop. The run gives no diagonal, so the diagonal is worked by hand: √(30² + 30²) = 30√2 = 42.42640687 m.
+
+The clay tablet's number, 42;25,35, is 42 + 25/60 + 35/3600 = 42.42638889 in decimal, by hand. Its difference from the diagonal is 0.00001798 m, inside the tablet's half unit in its last place, 1/7200. The tablet's ratio 1;24,51,10 is 1.41421296 by hand, and the diagonal's ratio, √2, is 1.41421356.
+
+### [Norms around the circle](preset:NORMS_AROUND_THE_CIRCLE)
+
+Load it (`python3 -m viz --preset NORMS_AROUND_THE_CIRCLE`). Seven bodies start at the origin, each at 10 m/s, headed at 0, 15, 30, 45, 60, 75 and 90 degrees. The run stops at 1 s.
+
+At 1 s the bodies read `x = (10 ± 7.3e-14, 0) m` at heading 0, `(9.65926 ± 4.1e-14, 2.58819 ± 2.3e-14) m` at 15, `(8.66025 ± 5.7e-14, 5 ± 4.3e-14) m` at 30, `(7.07107 ± 5.7e-14, 7.07107 ± 5.6e-14) m` at 45, `(5 ± 4.3e-14, 8.66025 ± 5.7e-14) m` at 60, `(2.58819 ± 2.7e-14, 9.65926 ± 4.5e-14) m` at 75, and `(|x| ≤ 1.1e-14, 10 ± 7.3e-14) m` at 90. Each place lies on the circle of radius 10 m, so each has the same Euclidean norm.
+
+The velocities match the positions, since the bodies move straight out at constant speed. The stage reads the norms of the places, and their Euclidean lengths of 10 m are all equal. The taxicab norm, in section 18, reads each place by the sum of its two coordinates.
+
+## 19. The limit: one push, a cart and a car
 
 Push a 20 kg shopping cart and a 1000 kg car with the same 200 N for 2 s. The cart reaches 20 m/s and the car 0.4 m/s. Tier 1 can run that motion if it is told the two accelerations. Build it: New scene > A plane, 2 axes, step `0.001`; Add body, name it `Cart`, type the acceleration (10, 0) and add the change (−10, 0) from `2` s, which brings the sum to (0, 0); add `Car` at (0, 4) m with acceleration (0.2, 0), and add (−0.2, 0) to it also from 2 s; set the stop to `3` s and run. The status bar: `Stopped at t = 3 s; the clock reads 3 ± 3.9e-16 s.` The cart reads `(39.99 ± 0.01, 0) m` at `(20 ± 9.3e-13, 0) m/s` and the car `(0.7998 ± 0.0002, 4) m` at `(0.4 ± 2.2e-14, 0) m/s`. By hand 10 × 2 = 20 m/s and ½ × 10 × 4 + 20 = 40 m; 0.2 × 2 = 0.4 m/s and 0.4 + 0.4 = 0.8 m. Every number is right, and the scene had to be told the 10 and the 0.2. Nothing in it says why one push moves the cart fifty times faster: the Inspector of a body without a mass has no field for a mass or a push, and Tier 1's units are lengths and times alone.
 
