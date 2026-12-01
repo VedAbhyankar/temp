@@ -34,6 +34,7 @@ _UNIT_BASE_FIELDS = ("name", "name_text", "dimension", "angle", "kind", "source"
 _UNIT_KIND_FIELDS = {"exact": ("scale",), "enclosure": ("by",), "measured": ("dataset", "label")}
 _ALL_UNIT_KIND_FIELDS = tuple(field for fields in _UNIT_KIND_FIELDS.values() for field in fields)
 _FUNCTION_FIELDS = ("name", "args", "result", "by", "tier", "assumption", "since")
+_FUNCTION_OPTIONAL = ("example",)  # the reference's example of a call (tools/language_docs.py checks it and shows its value)
 
 
 class TableError(ValueError):
@@ -278,7 +279,7 @@ def _unit(row, where):
 
 def _function(row, where):
     what = f"function {row.get('name')!r}" if "name" in row else "a function"
-    _fields(row, where, what, _FUNCTION_FIELDS)
+    _fields(row, where, what, _FUNCTION_FIELDS, _FUNCTION_FIELDS + _FUNCTION_OPTIONAL)
     name = _text(row["name"], where, what, "name", _IDENTIFIER)
     args = row["args"]
     if not isinstance(args, list):

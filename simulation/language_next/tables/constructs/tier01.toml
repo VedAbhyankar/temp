@@ -101,7 +101,7 @@ path Stone
   kind circle
   centre (0.0, 0.0) m
   radius 2.0 m
-  phase 0.0
+  phase 0.0 rad
   rate 3.0 rad/s
 
 path Ball
