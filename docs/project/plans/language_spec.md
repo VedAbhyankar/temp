@@ -1966,7 +1966,7 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 | E733 | params | S43, D21 | the sweeps give N members, above 1000 | fewer members |
 | E734 | params | S42 | LOW to HIGH by STEP does not end on HIGH | a step that divides the span |
 | E735 | params | S43 | NAME is swept twice | one sweep a param |
-| E736 | params | S27 | NAME is swept, and find searches a param that is not | find over an unswept param |
+| E736 | params | S27 | find searches NAME, which a sweep varies | find over a param no sweep varies |
 | E801 | lowering | E6 | the Scene refuses this value: its message | the assumption behind the refusal |
 | E802 | run | W6 | the run cannot answer this question: the reason | the stop, the event or the index to change |
 | E901 | compiler | E7 | the compiler failed on this line: the exception | report it; the program may be correct |
@@ -3363,3 +3363,10 @@ amended where the ruling changes it.
   (the collisions, gravitation and relativity rows of K5, K6 and later); until then the records are those of the rows
   built. A program with no tier line has a tier record: the tier it needs, by S30, with the assumption "the tier
   read from the constructs" (S36), built by B19's `stance.py` and recorded by `defaults.py`.
+- B19: E421 is unassigned; the tiers' sprint gives E419, E420 and E422. A bend's form is its register's
+  (`register_bend`: a switch, a choice, a number), the register being the source (A2.2 is a choice); the bend
+  examples follow the register's ids and forms. The count of axes a vector slot is checked against (E401, B18a) is
+  the program's N as `stance.py` finds it, wired by B23.
+- B21: a hash in a message prints its first 12 hexadecimal digits. E703's cycle is among part files, so its golden
+  case is two fixture parts that include each other (Q3), written by B31a. E736 reads "find searches NAME, which a
+  sweep varies". A range whose ends are in different units, and a param holding a vector, wait for their sprint.
