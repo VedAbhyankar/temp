@@ -26,7 +26,7 @@ of B15c.
 The expressions (build sprint B15b, S10 to S19): `expression` gives a syntax.Expr its type and its value in one walk, the
 value by mathematics.quantity, mathematics.vector and mathematics.angles, a call by the `by` column of the function
 table (S17), and the refusals E405 (a call's argument) and E406 (the engine's arithmetic refuses an operation). A
-call's `by` that the engine does not define (`angle`) is Undecided.
+call whose `by` the engine does not define is Undecided.
 
 Standard library, mathematics/ and the planets of simulation.uniform_field only.
 """
