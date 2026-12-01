@@ -649,7 +649,7 @@ primary       = NUMBER [ unit ] [ uncertainty ]                  (* a number, or
 arguments     = "(" [ argument { "," argument } ] ")" ;
 argument      = NAME ( "=" expr | expr_after_name ) | expr_not_name ;
 record        = "dataset" NAME STRING ;
-component     = expr [ "to" expr ] ;                            (* a vector's component; the ends form (parity cause B) *)
+component     = expr [ "to" expr ] ;                            (* a component of a vector; the ends form (parity cause B) *)
 uncertainty   = "+-" NUMBER [ unit ] | "(" ( "quoted" | "exactly" | NUMBER "to" NUMBER ) ")" ;   (* K3 *)
 
 (* The left-factored forms the parser uses where a NAME has been read (section 2.10); they build the nodes of the
