@@ -750,7 +750,8 @@ def call_shape(node: syntax.Primary, *, file: str, sources: Mapping[str, Sequenc
     if len(arguments) != len(listed):
         errs.append(_fail(
             ctx, "E425", node.span,
-            f"{name} takes {len(listed)} arguments, and this call gives {len(arguments)}.",
+            f"{name} takes {len(listed)} {'argument' if len(listed) == 1 else 'arguments'}, "
+            f"and this call gives {len(arguments)}.",
             f"the arguments {name}'s signature lists: {', '.join(listed)}.",
         ))
     return tuple(errs)

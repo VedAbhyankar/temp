@@ -200,7 +200,7 @@ def test_E425_a_call_with_one_argument_too_many_is_refused_at_the_call():
     result = run('language 1\nscene "Example"\nlet root = sqrt(4 m^2, 2 m)\n')
     assert codes(result) == ["E425"]
     assert result.errors[0].primary == span(3, 12, 27)
-    assert result.errors[0].message == "sqrt takes 1 arguments, and this call gives 2."
+    assert result.errors[0].message == "sqrt takes 1 argument, and this call gives 2."
     assert result.errors[0].help == "the arguments sqrt's signature lists: a."
     assert result.undecided == ()
 

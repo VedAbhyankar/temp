@@ -14,16 +14,13 @@ The present compiler stays in simulation/language/ until the switch (M8). Each m
 - lexer.py (B9): the tokens, spans and comment trivia of L1 to L11, and the lexical errors E101 to E106, E108, E109;
 - records.py (B15c): the dataset records of D13, `dataset KEY "label"` and its 3σ range, with E711 to E714;
 - evaluate.py (B15a): the literals, the scale applied once (L13), +- and (quoted) (L15), the ends form and (exactly) (K3), with E107, E402 and E424;
-  (B15b) the expressions of S10 to S19, typed and valued in one walk, with E405 and E406.
 - expressions.py (B10): the expressions and units of sections 2.5 and 2.6, with E214, E215, E217 and E218 at their spans;
 - parser.py (B11): the statements of sections 2.2 to 2.4 and 2.7 and the generic construct, with E200 to E204, E210 and E216 at their spans (parse_program, parse);
 - names.py (B16): the names of S2 to S8, one namespace and the per-body ones of S4, the lets ordered by their uses, with E301 to E310 (resolve);
-  (B18b) its body and event members read from tables/readings.toml.
-- check.py (B18a): the types of the slots of S14, S15, S17 and S18 and the block's properties against the owner's slots, with E401, E412, E413 and E418 at their spans (check); the call counts are reported undecided.
-- statements.py (B18b): the statements typed, S20 to S29 (check), with E401 at a watch's target and a stop's time, E407, E408, E409, E413 to E417 at their spans; the readings of S6 typed from tables/readings.toml (load_readings).
-- expand.py (B21): the params and the sweeps of S40 to S43 with E731, E732, E733 to E736, the parts of S44 to S46 read
-  from the folder and worlds/parts/ and checked against worlds/scene.lock (S45, E701 to E705), and the family of a
-  program's sweeps (W1: expand, read_lock, sweep_members, cycle);
-- defaults.py (B20): the counts of S50 to S56 and S28 with E601 to E608 and E610 at their spans, and E605 (counts); the default records of S35 and S36 read from the construct table (defaults_of); the forces of S56 with their starts' ranges (force_spans).
-- printer.py (B22): the canonical printer of K1 to K9, a checked tree written as the program's text in K5's order.
+- check.py (B18a): the types of the slots of S14, S15, S17 and S18 and the block's properties against the owner's slots, with E401, E412, E413 and E418 at their spans (check); the call counts are reported undecided;
+- statements.py (B18b): the statements typed, S20 to S29 (check), with E401 at a watch's target and a stop's time, E407, E408, E409, E413 to E417 at their spans; the readings of S6 typed from tables/readings.toml (load_readings);
+- expand.py (B21): the params and the sweeps of S40 to S43 with E731, E732, E733 to E736, the parts of S44 to S46 read;
+- defaults.py (B20): the counts of S50 to S56 and S28 with E601 to E608 and E610 at their spans, and E605 (counts); the default records of S35 and S36 read from the construct table (defaults_of); the forces of S56 with their starts' ranges (force_spans);
+- printer.py (B22): the canonical printer of K1 to K9, a checked tree written as the program's text in K5's order;
+- stance.py (B19): the tiers, the bends and the axes of S30 to S34: the tier a program needs (E501, E502), the bends against simulation.universe.BENDS (E503, E504), the program-wide axes (E419, E420, E422) (check).
 """

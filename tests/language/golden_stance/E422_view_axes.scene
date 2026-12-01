@@ -1,0 +1,6 @@
+language 1
+scene "Example"
+  view solid
+axes 2
+body Ball
+  x (0, 0) m
