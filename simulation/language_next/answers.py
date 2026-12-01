@@ -7,8 +7,9 @@ agreement), its label ("estimated" where the World estimates the run, else "prov
 its errors.Error of E802 at the question's span (W6), the other answers standing.
 
 - B25b (section 12.5, B25): a moment or an event past the run's stop is E802, naming the stop; the stop is the step
-  end that detected the crossing, so a window reaching past it is clipped to the stop, and no quadratic is carried
-  past the stop.
+  end that detected the crossing for the nominal run, and no quadratic is carried past it. A window reaching past the
+  stop (by a step, or by the spread of an uncertain input's landing times) takes the Scene's proven state window over
+  the whole window for the part past the stop.
 
 - A reading at a time inside a step is the step's quadratic in time (A0.15): x(tau) = x_k + v_k tau + a_k tau^2 / 2 and
   v(tau) = v_k + a_k tau, from the trace's samples at the step's ends, each with its range; at a sample's moment it is
@@ -244,11 +245,12 @@ def _value(run, question):
     label = "estimated" if readings.world_estimate(scene) is not None else "proven"
     if isinstance(question, At):
         if isinstance(question.moment, Event):
-            return _hull(run, question.of, _window_span(run, question.moment)), label
+            occurrence = _occurrence(run, question.moment)
+            return _hull(run, question.of, _span_of(occurrence), occurrence), label
         return _at(run, question.of, _seconds(question.moment)), label
     if isinstance(question, AtEach):
         occurrences = _occurrences(run, question.label)
-        return [_hull(run, question.of, _span_of(o)) for o in occurrences], label
+        return [_hull(run, question.of, _span_of(o), o) for o in occurrences], label
     if isinstance(question, Extreme):
         return _extreme(run, question.of, question.kind), label
     if isinstance(question, Window):
@@ -302,6 +304,26 @@ def _end_of_run(run, times):
     return times[-1]
 
 
+def _stop_moment(run, component):
+    """The moment of the run's last sample, with its own range (the trace's time radius)."""
+    trace = run.scene.trace(_body_id(run, component.body))
+    return Quantity(trace.time[-1], SECOND, trace.time_radius[-1])
+
+
+def _past_the_stop(run, component, occurrence, span, last):
+    """The reading over the part of the window past the stop: the axis of the body's x or v range the Scene proved over
+    the whole window (Occurrence.state_windows, A0.28), which holds the part past the stop. An acceleration has no
+    such range, so its reading past the stop is E802."""
+    lo, hi = span
+    body = _body_id(run, component.body)
+    windows = occurrence.state_windows.get(body)
+    if component.role == "a" or windows is None:
+        raise _Cannot(_past_stop(run, f"the window {lo:g} s to {hi:g} s, where {component.role} has no proven range",
+                                 last))
+    whole = windows[0] if component.role == "x" else windows[1]
+    return whole[component.axis] if isinstance(whole, Vector) else whole
+
+
 def _at(run, component, t):
     """A reading at moment t (seconds): the quadratic of the step that holds it, or the sample at a sample's moment."""
     times, rows = _samples(run, component)
@@ -316,12 +338,18 @@ def _at(run, component, t):
     return _quadratic(rows[index], _tau(t, times[index]), component.role)
 
 
-def _hull(run, component, span):
-    """The hull of a reading over a window (lo, hi) of time: each step's quadratic over the part of the window it holds.
+def _hull(run, component, span, occurrence):
+    """The hull of a reading over an event's window (lo, hi) of time: each step's quadratic over the part of the window
+    the run holds, and where the window reaches past the stop, the body's proven ranges over the whole window.
 
-    B25b: the window of an event the run stopped at reaches a little past the stop (the widening of its declared
-    error), but the event lies before the stop: the step that detected the crossing ends at the stop. So the window is
-    clipped to the stop, and no quadratic is carried past it. An event whose window starts past the stop is E802."""
+    B25b: the stop is the step end that detected the crossing for the nominal run. The window is where the event surely
+    lies for every run the inputs' ranges allow, so it can end past the stop: by a step where the stop's own sample is
+    not surely past the target, and by the inputs' spread of landing times where an input is uncertain (a ball whose
+    elevation is 28.59 +- 1.09 deg lands between 1.881 s and 2.018 s; the nominal run stops at 1.950 s). The trace holds
+    no step past the stop, so no quadratic is carried there. That part is covered by the occurrence's state window: the
+    Scene's lookahead ran on to the window's end and enclosed the body's x and v over the whole window (Scene._finish,
+    A0.28). A window that ends inside the stop sample's own time range ends at the stop, and needs no more.
+    An event whose window starts past the stop is E802."""
     lo, hi = span
     times, rows = _samples(run, component)
     last = _end_of_run(run, times)
@@ -329,6 +357,9 @@ def _hull(run, component, span):
         raise _Cannot(_past_stop(run, f"the window {lo:g} s to {hi:g} s", last))
     if lo < times[0]:
         raise _Cannot(f"the window {lo:g} s to {hi:g} s is outside the run, which holds {times[0]:g} s to {last:g} s")
+    beyond = None
+    if hi > _stop_moment(run, component).upper:  # B25b, A0.28: the true event can lie past the run's last sample
+        beyond = _past_the_stop(run, component, occurrence, (lo, hi), last)
     hi = min(hi, last)
     ends = times[1:]
     pieces = []
@@ -344,6 +375,8 @@ def _hull(run, component, span):
             pieces.append(vertex[1])
     if not pieces:
         raise _Cannot(f"the window {lo:g} s to {hi:g} s holds no step of the run")
+    if beyond is not None:
+        pieces.append(beyond)  # after the quadratics: the nominal stays the first step's (_envelope)
     return _envelope(pieces, component.role)
 
 
@@ -416,26 +449,26 @@ def _occurrences(run, label):
 
 def _window(run, event: Event):
     """E[k].time: the k-th occurrence's window as a range (W6)."""
+    return _occurrence(run, event).window
+
+
+def _occurrence(run, event: Event):
+    """The k-th occurrence of the event, with a proven window (W6)."""
     occurrences = _occurrences(run, event.label)
     if not occurrences:
         raise _Cannot(f"the event {event.label} never occurs in the run")
     if event.k > len(occurrences):
         raise _Cannot(f"{event.label} occurs {len(occurrences)} times; there is no occurrence {event.k}")
-    window = occurrences[event.k - 1].window
-    if window is None:
+    occurrence = occurrences[event.k - 1]
+    if occurrence.window is None:
         raise _Cannot(f"the window of {event.label} occurrence {event.k} is not proven")
-    return window
+    return occurrence
 
 
 def _span_of(occurrence):
     window = occurrence.window
     if window is None:
         raise _Cannot("an occurrence has no proven window")
-    return (window.lower, window.upper)
-
-
-def _window_span(run, event):
-    window = _window(run, event)
     return (window.lower, window.upper)
 
 
