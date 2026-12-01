@@ -29,7 +29,8 @@ Text in `code` is copied from the sandbox, exactly as it prints it; every such f
 15. Thought experiments on a line: [Achilles and the tortoise](preset:ACHILLES_AND_THE_TORTOISE), [A chase on a moving deck](preset:CHASE_ON_A_MOVING_DECK), [One meeting on three worlds](preset:ONE_MEETING_ON_THREE_WORLDS)
 16. Historical apparatus: [The Patriot's clock at Dhahran](preset:PATRIOT_CLOCK), [Galileo's folio 107v, in punti](preset:GALILEOS_FOLIO_107V), [A speed in proportion to the distance](preset:SPEED_PROPORTIONAL_TO_DISTANCE), [Leibniz's living force](preset:LEIBNIZ_LIVING_FORCE), [Mars Climate Orbiter: pounds read as newtons](preset:MARS_CLIMATE_ORBITER)
 17. Alternate universes, bent on a line: [Cruising on a lattice](preset:CRUISING_ON_A_LATTICE), [Zeno's race on a lattice](preset:ZENO_ON_A_LATTICE), [Time run backwards](preset:TIME_RUN_BACKWARDS), [A clock that rounds](preset:CLOCK_THAT_ROUNDS), [A clock without a least count](preset:CLOCK_WITHOUT_A_LEAST_COUNT), [Ranges that miss the truth](preset:RANGES_THAT_MISS)
-18. The limit: a thrown ball
+18. Speeds, meetings and finishes: [Cruising at five speeds](preset:CRUISING_SWEEP), [Two cars that may have met](preset:TWO_CARS_THAT_MAY_HAVE_MET), [The meeting of two ranges](preset:MEETING_OF_RANGES), [A chase at equal speeds](preset:CHASE_AT_EQUAL_SPEEDS), [Zeno's race at four speed ratios](preset:ZENO_SPEED_RATIOS), [The tortoise speeds up](preset:TORTOISE_SPEEDS_UP), [A timed finish](preset:TIMED_FINISH)
+19. The limit: a thrown ball
 
 ## 1. A body on a line and its clock: [Ball dropped from 20 m](preset:BALL_DROP)
 
@@ -504,7 +505,63 @@ The bent run reads `x = 1.3 ± 2.3e-16 m`. The float 1.3 is 1.300000000000000044
 
 Stepped on to `t = 1.8 s` in this world, the run is refused: `ValidationError` at `t = 1.8 ± 2.7e-16 s`, where the simulated `x = 1.8 ± 7.2e-16 m` and the calculator's `x = 1.8 ± 2.7e-16 m` have ranges that do not overlap. Our universe runs to 1.8 s with the two ranges overlapping, so the refusal falls on a motion that is correct.
 
-## 18. The limit: a thrown ball
+## 18. Speeds, meetings and finishes: [Cruising at five speeds](preset:CRUISING_SWEEP), [Two cars that may have met](preset:TWO_CARS_THAT_MAY_HAVE_MET), [The meeting of two ranges](preset:MEETING_OF_RANGES), [A chase at equal speeds](preset:CHASE_AT_EQUAL_SPEEDS), [Zeno's race at four speed ratios](preset:ZENO_SPEED_RATIOS), [The tortoise speeds up](preset:TORTOISE_SPEEDS_UP), [A timed finish](preset:TIMED_FINISH)
+
+Seven presets, each about bodies that move at constant speeds, or at a speed that changes on a schedule, and when they reach a place or one another. Each loads with its ranges in place: a speed written as `(2.95, 3.05) m/s` in the preset is the range [2.95, 3.05] m/s, and the Readings print it as `3 ± 0.051 m/s`. Each preset is our universe's law, so no bend needs undoing.
+
+### [Cruising at five speeds](preset:CRUISING_SWEEP)
+
+Load it (`python3 -m viz --preset CRUISING_SWEEP`). Five carts start at 0 m with speeds 2, 5, 10, 20 and 40 m/s, and the step is `0.01 s`. Each cart has a watch for its arrival at 100 m, and the scene stops at the first of them, `Cart 2 m/s reaches x = 100 m`. Press Play, or Run to stop, and watch the track: the 40 m/s cart crosses the 100 m mark first, and the 2 m/s cart last.
+
+The run stops at `t = 50.01 ± 1.5e-14 s`, after 5001 steps. At the stop the carts read `x = 100.02 ± 3e-11 m` (2 m/s), `250.05 ± 7.1e-11 m` (5 m/s), `500.1 ± 1.5e-10 m` (10 m/s), `1000.2 ± 2.9e-10 m` (20 m/s) and `2000.4 ± 5.7e-10 m` (40 m/s). Each calculator agrees within its range.
+
+The Events table gives the five arrivals, each validated: `50 ± 0.011 s` for 2 m/s, `20 ± 0.011 s` for 5 m/s, `10 ± 0.011 s` for 10 m/s, `5 ± 0.011 s` for 20 m/s and `2.5 ± 0.011 s` for 40 m/s. By hand, each time is 100 m / v. Doubling the speed halves the time, and the product of speed and time stays at 100 m.
+
+### [Two cars that may have met](preset:TWO_CARS_THAT_MAY_HAVE_MET)
+
+Load it (`python3 -m viz --preset TWO_CARS_THAT_MAY_HAVE_MET`). `Car ahead` starts at 5 m and `Car behind` at 0 m, both at `3 ± 0.051 m/s`. The step is `0.01 s`, and the scene stops at `t = 80 s`. The meeting watch is set before the run.
+
+The watch refuses to answer. At the start the status line reads that the calculator cannot answer the meeting watch, because the velocity between the two cars, `0 ± 0.1 m/s`, may be zero within its range (A0.11). The ranges cannot decide whether the gap closes, so the watch does not report a meeting. The run goes on to the stop regardless, and the readings at 80 s are `Car ahead: x = 245 ± 4.1 m` and `Car behind: x = 240 ± 4.1 m`, each at `v = 3 ± 0.051 m/s`. By hand, the gap is 5 m at every moment, and its range is the sum of the two speeds' ranges over 80 s.
+
+Look at the Readings: the calculator gives the same `245 ± 4.1 m` and `240 ± 4.1 m`. The verdict is the refusal, and the readings are the calculator's own. The lesson is the one the preset names: two ranges that overlap at zero keep the meeting undecided until the gap's range reaches zero.
+
+### [The meeting of two ranges](preset:MEETING_OF_RANGES)
+
+Load it (`python3 -m viz --preset MEETING_OF_RANGES`). Achilles starts at 0 m at `10 ± 0.11 m/s`, and the tortoise at `100 ± 0.5 m` at `1 ± 0.051 m/s`. The step is `0.001 s`, and the scene stops when they meet.
+
+The run stops at `t = 11.112 ± 3.6e-15 s`, after 11112 steps. Achilles is at `111.12 ± 1.2 m` and the tortoise at `111.112 ± 1.1 m`. The event `Achilles meets Tortoise` has window `11.115 ± 0.25 s` and is `validated`: the window holds the calculator's meeting moment.
+
+By hand, the gap of 100 ± 0.5 m closes at 9 m/s, so the meeting is at 100 / 9 = 11.111 s with the range widened by the speeds' ranges. The window is 0.5 s wide, ±0.25 s, because each range carries its own error into the meeting moment. Compare this with Zeno's race at four speed ratios below, whose speeds carry only the rounding of binary arithmetic and whose meetings are narrow windows.
+
+### [A chase at equal speeds](preset:CHASE_AT_EQUAL_SPEEDS)
+
+Load it (`python3 -m viz --preset CHASE_AT_EQUAL_SPEEDS`). Achilles starts at 0 m and the tortoise at 100 m, both at `10 m/s`. The step is `0.001 s`, and the scene stops at `t = 30 s`.
+
+The gap is 100 m at every moment, since both bodies move at 10 m/s. The run gives `Achilles: x = 300 ± 4.6e-11 m` and `Tortoise: x = 400 ± 8.2e-11 m` at 30 s, and the calculator agrees with each. The Events table is empty: the meeting watch has no moment, because the gap never closes. By hand, the tortoise is 100 m ahead at every time, 400 m − 300 m.
+
+### [Zeno's race at four speed ratios](preset:ZENO_SPEED_RATIOS)
+
+Load it (`python3 -m viz --preset ZENO_SPEED_RATIOS`). Achilles starts at 0 m at 10 m/s, and four tortoises start at 100 m at 5, 2, 1 and 0.1 m/s. The step is `0.001 s`, and the scene stops at `t = 21 s`. Each tortoise has its own meeting watch.
+
+The four meetings, each validated, are: `20 ± 0.0011 s` (5 m/s), `12.5 ± 0.0011 s` (2 m/s), `11.1115 ± 0.00051 s` (1 m/s) and `10.1015 ± 0.00051 s` (0.1 m/s). By hand, each meeting is at 100 / (10 − v) s: 100 / 5 = 20 s, 100 / 8 = 12.5 s, 100 / 9 = 11.111 s and 100 / 9.9 = 10.101 s. The meeting falls toward 10 s as the tortoise's speed falls toward 0.
+
+At 21 s the positions are `Achilles: x = 210 ± 2.6e-10 m`, the 5 m/s tortoise at `205 ± 5.2e-10 m`, the 2 m/s at `142 ± 2e-10 m`, the 1 m/s at `121 ± 3e-10 m` and the 0.1 m/s at `102.1 ± 3e-10 m`. By hand, the 0.1 m/s tortoise is at 100 + 0.1 × 21 = 102.1 m.
+
+### [The tortoise speeds up](preset:TORTOISE_SPEEDS_UP)
+
+Load it (`python3 -m viz --preset TORTOISE_SPEEDS_UP`). Achilles starts at 0 m at 10 m/s, and the tortoise at 100 m at 1 m/s, gaining `0.1 m/s^2`. The step is `0.001 s`, and the scene stops at `t = 200 s`. The tortoise's acceleration is a schedule on its body, so the gap's equation is a quadratic.
+
+The Events table gives two meetings, both validated: `11.8975 ± 0.00051 s` and `168.103 ± 0.0016 s`. By hand, the tortoise is at x = 100 + t + 0.05 t² and Achilles at 10 t. Equal positions give 0.05 t² − 9 t + 100 = 0, with roots t = (9 ± √61) / 0.1 = 11.8975 s and 168.1025 s. Achilles reaches the tortoise at 11.8975 s. The tortoise then speeds past 10 m/s at 90 s, pulls ahead, and Achilles reaches it again at 168.103 s.
+
+At 200 s the Readings give `Achilles: x = 2000 ± 3e-8 m` and `Tortoise: x = 2299.99 ± 0.011 m`, at `v = 21 ± 3.6e-10 m/s`. By hand, the tortoise is at 100 + 200 + 0.05 × 200² = 2300 m with v = 1 + 0.1 × 200 = 21 m/s.
+
+### [A timed finish](preset:TIMED_FINISH)
+
+Load it (`python3 -m viz --preset TIMED_FINISH`). Runner `A` starts at `10 ± 0.0051 m/s` and runner `B` at `10.03 ± 0.0051 m/s`, both from 0 m. The step is `0.001 s`, and the scene stops when A reaches 100 m, at `t = 10.01 ± 3.6e-15 s`, after 1001 steps.
+
+At the stop, `A` is at `100.1 ± 0.051 m` and `B` at `100.4 ± 0.051 m`. The Events table gives `A reaches x = 100 m` with window `10 ± 0.011 s`, and `B reaches x = 100 m` with window `9.97 ± 0.011 s`, both validated. By hand, the finish times are 100 / 10 = 10 s and 100 / 10.03 = 9.970 s. The two windows are 0.008 s apart, from 9.981 s to 9.989 s, and each is 0.022 s wide, so they do not overlap: the step of 0.001 s tells the finishes apart, and B finishes first.
+
+## 19. The limit: a thrown ball
 
 A ball thrown at 20 m/s and 45° up from level ground lands 40.8 m away, R = v² sin 2θ / g = 400/9.8 = 40.816 m. Where is it as it flies? Two numbers at once: how far along, and how high. Tier 0 has one number per body.
 
