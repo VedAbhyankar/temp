@@ -233,7 +233,9 @@ def test_the_records_of_the_built_rows_equal_the_scene_state_left_alone():
     step = found[("step", None, "step")]
     assert (step.value, step.assumption) == ("0.01 s", "A0.15")
     assert float(step.value.split()[0]) == scene.step_size.value
-    assert found[("integrator", None, "integrator")].value == scene.integrator
+    # note 161: the record holds the word as one identifier; the Scene's string is the table's engine column
+    assert found[("integrator", None, "integrator")].value == "explicit_euler"
+    assert scene.integrator == "explicit euler"
     assert found[("metric", None, "metric")].value == "euclidean"
     assert scene.metric.name == "euclidean"
     assert found[("planet", None, "planet")].value == "none"
