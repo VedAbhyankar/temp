@@ -287,10 +287,12 @@ def read_artifact(text: str) -> Artifact:
 
 
 def stamp_matches(artifact: Artifact, current: Optional[dict] = None) -> list:
-    """The differences between the artifact's stamp and the running engine's, as sentences (empty when they agree)."""
+    """The differences between the artifact's stamp and the running engine's, as sentences (empty when they agree).
+    The hash of the engine's packages decides: the same packages at another commit (a commit of the docs, the tests or the
+    language) are the same engine. Where the hash differs, the commits are named too."""
     current = stamp() if current is None else current
-    out = []
-    for name, label in (("commit", "the commit"), ("engine_sha256", "the hash of the engine's packages")):
-        if artifact.stamp.get(name) != current[name]:
-            out.append(f"{label} is {artifact.stamp.get(name)!r} in the artifact and {current[name]!r} here")
-    return out
+    if artifact.stamp.get("engine_sha256") == current["engine_sha256"]:
+        return []
+    return [f"the hash of the engine's packages is {artifact.stamp.get('engine_sha256')!r} in the artifact and "
+            f"{current['engine_sha256']!r} here",
+            f"the commit is {artifact.stamp.get('commit')!r} in the artifact and {current['commit']!r} here"]
