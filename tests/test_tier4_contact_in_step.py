@@ -5,8 +5,8 @@ step whose end would lie inside the Earth's radius is a contact, taken from a st
 reaches inside, and logged with its moment and each body's place (docs/project/plans/
 contact_in_step.md). With collisions off, A5.47 refuses as before.
 
-The reference landing is a float RK4 of the two-body problem with a 1 ms step: a check of the
-ranges only, not a proof (its own error, about h^4 of the motion's scale, is far below the ranges).
+The reference landing is a float RK4 of the two-body problem with a 1 ms step: a non-rigorous
+check of the ranges alone (its own error, about h^4 of the motion's scale, is far below the ranges).
 """
 
 import math
