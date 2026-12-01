@@ -109,17 +109,21 @@ class Sensitivity:
     velocities. A column is the run's change, in SI units, for an input at its range's edge.
     """
 
-    def __init__(self, starts):
+    def __init__(self, starts, seed=True):
         """starts: the start's m numbers; each wide enough is seeded, the rest begin the
-        enclosure (A5.23, A5.25)."""
+        enclosure (A5.23, A5.25). seed=False: none is seeded, every range begins the enclosure,
+        which the shears carry with the slopes over its whole box (A5.24): proven as the seeded
+        columns are, its second order not split from the remainder, and each kick's curvatures
+        one per pair of the law's own inputs, not of the m starts (contact_in_step.md, item 7)."""
         m = len(starts)
         self.m, self.nd = m, m // 2
         self.inputs, self.first, self.second = [], {}, {}
+        seeded = [bool(seed) and significant(number) for number in starts]  # A5.23
         for i, number in enumerate(starts):
-            if significant(number):  # A5.23
+            if seeded[i]:
                 self._open(("start", i), Input(number, "start"))
                 self.first[("start", i)][i] = number.radius
-        self.rest = Enclosure([0.0 if significant(n) else n.radius for n in starts])
+        self.rest = Enclosure([0.0 if s else n.radius for n, s in zip(starts, seeded)])
         self.estimated = 0  # steps whose remainder was estimated (A5.24)
         self.kept = None  # the last end's slopes and curvatures, for the next start
 

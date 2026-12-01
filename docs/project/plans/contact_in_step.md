@@ -35,6 +35,24 @@ pull there, and A5.47 refuses the run (`Gravitation._outside`): 0 collisions. Th
    (`Gravitation.by_stuck_pairs`), and each member takes the pair's mass-weighted acceleration from every other
    force: the joint carries the difference. `_collide` passes a stuck pair by. The shot rests on the surface
    under the pull and is not refused at the next step.
+6. The place after a World step. The World's step keeps no start (x₀, v₀): a contact decided after it
+   (the cannon's 6 km/s shot, decided "covering" in the film's four-shot run, its moment 224.53 to
+   225.56 s) logged no place. Each body's place is then taken back from the step's end (x, v) over the
+   moment's range τ, `x - v τ + ½ τ² a`, exact while the acceleration over the window lies in `a`'s
+   range: the acceleration `_contact_plan` brackets the moment by, so the place has the moment's own
+   standing. τ may lie below zero (a covering contact ahead); τ² is taken as the range's product, which
+   holds it. A contact step's place is taken from the start as before (the 3 km/s landing bit for bit).
+7. A joined World seeds no start. A stuck pair rests, and the World is made afresh with the joint. Its
+   sensitivity seeded every start range wider than 2^-40 of its value (A5.23): in the film's run, 20
+   places and velocities, plus G, 21 inputs, and each kick took one curvature (a nested-dual
+   evaluation of the law) per pair of inputs, 231 a step against 2 for a free step: 15.5 s a step
+   against 1.1 s under cProfile, measured at t = 158 s (the cost the scout saw, 2.4 s against 0.25 s a
+   step). No step was retaken, nor the bound B recomputed, nor A5.47 caught again: the resting pair's
+   mutual pull is not read (item 5). A joined World now holds its start's ranges in the sensitivity's
+   enclosure, unseeded (`Sensitivity(starts, seed=False)`): the shears carry that box with the slopes
+   over its whole extent (A5.24), proven as the seeded columns are, its second order not split from the
+   remainder, so a range may come out wider. Each kick then takes the curvatures of the law's own
+   inputs alone, as a free step does. A World with no joined pair seeds as before.
 
 ## The reason
 
