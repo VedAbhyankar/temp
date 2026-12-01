@@ -21,6 +21,8 @@ from simulation.language.syntax import LanguageError
 from simulation.presets import find_preset
 from simulation.scene import Scene
 from simulation.language.units import text_of
+from simulation.language_next.printer import value_text
+from simulation.language_next.syntax import ValueNoCause
 
 NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 AXIS_LETTERS = "xyz"
@@ -81,7 +83,7 @@ class _Writer:
                 if index and self.body[index - 1] != "":
                     self.body.insert(index, "")
                 break
-        required = required_tier("\n".join(self.body))
+        required = required_tier(_tier_scan_text("\n".join(self.body)))
         tier = ladder.later_of(self.preset.tier, required)
         head = [f'scene "{self.preset.name}"', f"axes {self.axes}"]
         if ladder.position(required) > ladder.position(self.preset.tier):
@@ -350,25 +352,13 @@ def _number(value):
     return repr(float(value))
 
 
-def _quantity(quantity, fallback):
-    """A Quantity as a literal: its value in SI, then its unit; a dimensionless one has no unit. The text is the
-    short form where reading it back gives the same ends, bit for bit; otherwise the ends' exact midpoint and
-    half-width, which the reader takes exactly (P3)."""
+def _quantity(quantity, fallback, angle=0):
+    """A Quantity as a literal, its text from the new printer's value writer (language_next.printer.value_text,
+    the B38 rule): `V UNIT`, then its ends `(LOW to HIGH)` or `(exactly)`. The ends are the quantity's own, so the
+    migrated program starts from the preset's numbers bit for bit (parity cause B). The Quantity holds no angle
+    exponent, so the caller gives it where the slot is an angle (`angle=1`, a phase in radians)."""
     dimension = quantity.dimension if fallback is None else fallback
-    unit = "" if dimension == DIMENSIONLESS else f" {text_of(dimension)}"
-    text = f"{_number(quantity.value)}{unit}"
-    if _ranged(quantity):
-        text += f" +- {_number(quantity.radius)}{unit}"  # the range is written with the value
-    if _ends_hold(text, quantity):
-        return text
-    text = _ends_text(quantity, unit)
-    if _ends_hold(text, quantity):
-        return text
-    low, high = Fraction(quantity.lower), Fraction(quantity.upper)  # the exact fallback: long, but exact
-    text = f"{_exact_text((low + high) / 2)}{unit}"
-    if high != low:
-        text += f" +- {_exact_text((high - low) / 2)}{unit}"
-    return text
+    return value_text(ValueNoCause(quantity.lower, quantity.value, quantity.upper, dimension, angle))
 
 
 def _ends_text(quantity, unit):
@@ -415,6 +405,15 @@ def _decimal_text(number):
     digits = str(abs((number * 10 ** places).numerator)).rjust(places + 1, "0")
     text = digits if places == 0 else f"{digits[:-places]}.{digits[-places:]}"
     return ("-" if number < 0 else "") + text
+
+
+_ENDS_ANNOTATION = re.compile(r" \((?:exactly|[^()]*? to [^()]*?)\)")
+
+
+def _tier_scan_text(text):
+    """The program's text with each value's ends or `(exactly)` taken out (B38). The present parser reads no such
+    annotation, and the tier a program needs is a fact of its statements, not of the ends of its values."""
+    return _ENDS_ANNOTATION.sub("", text)
 
 
 def _ends_hold(text, quantity):
@@ -487,10 +486,8 @@ def _vector(vector):
         return polar
     if any(_pull_text(part) for part in vector):  # the pull of a planet: written as its name
         return f"({', '.join(_pull_text(part) or _quantity(part, None) for part in vector)})"
-    if any(_ranged(part) for part in vector):
-        return f"({', '.join(_quantity(part, None) for part in vector)})"
-    unit = text_of(vector.dimension)
-    return f"({', '.join(_number(part.value) for part in vector)}) {unit}"
+    # each component is written by the value writer with its own ends (B38), so a component's asymmetric ends survive
+    return f"({', '.join(_quantity(part, None) for part in vector)})"
 
 
 def _radians(value, unit):
