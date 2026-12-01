@@ -7,8 +7,9 @@ agreement), its label ("estimated" where the World estimates the run, else "prov
 its errors.Error of E802 at the question's span (W6), the other answers standing.
 
 - B25b (section 12.5, B25): a moment or an event past the run's stop is E802, naming the stop; the stop is the step
-  end that detected the crossing, so a window reaching past it is clipped to the stop, and no quadratic is carried
-  past the stop.
+  end that detected the crossing for the nominal run, and no quadratic is carried past it. A window reaching past the
+  stop (by a step, or by the spread of an uncertain input's landing times) takes the Scene's proven state window over
+  the whole window for the part past the stop.
 
 - A reading at a time inside a step is the step's quadratic in time (A0.15): x(tau) = x_k + v_k tau + a_k tau^2 / 2 and
   v(tau) = v_k + a_k tau, from the trace's samples at the step's ends, each with its range; at a sample's moment it is
