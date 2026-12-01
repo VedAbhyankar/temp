@@ -3,7 +3,7 @@ scene "A Trojan asteroid"
 axes 2
 tier 5
 step 864000.0 s
-integrator velocity verlet
+integrator velocity_verlet
 gravitation on
 
 body Sun

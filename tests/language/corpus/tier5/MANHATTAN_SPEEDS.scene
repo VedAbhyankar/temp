@@ -3,7 +3,7 @@ scene "Speeds by the Manhattan norm"
 axes 2
 tier 5
 step 0.001 s
-integrator velocity verlet
+integrator velocity_verlet
 gravitation on
 bend A1.26 manhattan
 

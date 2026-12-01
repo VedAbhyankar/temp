@@ -94,7 +94,7 @@ class Switch:
 
 @dataclass(frozen=True)
 class Word:
-    word: str  # as the construct table spells it for the Scene, e.g. "velocity verlet"
+    word: str  # the Scene's string, through the table's engine column, e.g. "velocity verlet" (note 161)
 
 
 @dataclass(frozen=True)

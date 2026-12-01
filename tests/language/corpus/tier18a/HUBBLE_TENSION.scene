@@ -3,7 +3,7 @@ scene "The Hubble tension: Planck's H0 and SH0ES's H0 in σ"
 axes 2
 tier 18a
 step 1145218817358732.0 s
-integrator velocity verlet
+integrator velocity_verlet
 gravitation off
 
 body "SH0ES near"

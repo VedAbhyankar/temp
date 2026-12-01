@@ -3,7 +3,7 @@ scene "A Newton's cradle on springs"
 axes 2
 tier 9
 step 5e-06 s
-integrator velocity verlet
+integrator velocity_verlet
 
 body "Pair 1"
   mass 0.1 kg

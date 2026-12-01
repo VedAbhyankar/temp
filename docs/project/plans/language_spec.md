@@ -110,6 +110,7 @@ coordinator's notes (`docs/project/plans/owner_notes_2026-10-11.md`) receive the
 | D31 | A program migrated from a preset that has no stop receives no stop the migration invents. The migration lists it, its file is refused with E604 until its tier's cutover writes the stop its lesson reads, and the corpus counts it as "no stop" (M5, M13). | A stop is a fact of the world the program records (D19). A preset with no stop runs in the sandbox until the person pauses it, and in `tools/run_preset.py` to the run's limit of 2 000 000 steps (A0.33); neither is a stop a lesson states. | no |
 | D32 | A name that version 1 reserves (D3) is quoted where it names a body, and renamed with the digit 0 appended where it names a let, a param or a label, by the migration (M3). `body A` becomes `body "A"` (`TWO_NORMS_AT_ONCE`, the ampere) and `let g` becomes `let g0` (`LONG_SHOT`, the gram). | A quoted name and a bare name are one name (S2), so quoting keeps every reference. A let, a param and a label take a bare name alone (section 2.2), so the migration renames them, and each rename is listed in its record. | no |
 | D33 | Version 1 spells the minute `minute`; `min` is the keyword of the extreme (D24). Found in writing part 2b: part 1 listed `min` both among the keywords (L9) and in the unit table (L12), and L7 classes a keyword first, so `5 min` read as the least value of the number 5. | A token's class comes from the version's fixed lists (section 2.10); one spelling cannot be a unit after a number and a sample after a reading without a rule that reads the token before it. No program of `worlds/` on `main` or on `stop01/integration` writes the minute, and the present writer writes times in seconds, so the migration has no `min` to rewrite. D15 renamed the tonne and the day for the same reason. | yes |
+| D34 | Every word of the scene language is one token: a word slot's value is one identifier, `velocity_verlet`, `explicit_euler`, `symplectic_euler` (owner's ruling, note 161). The two-word spelling `velocity verlet` is refused (E225). The engine keeps its strings: the lowering maps a word to the Scene's string through the construct table's `engine` column. | An identifier is one token in every position, so a word slot reads as the lexer gives it, with no phrase matched across tokens. A word of two words was the one case where a slot took more than one token, and it was the only place the grammar's phrase needed a rule of its own. | yes |
 
 ### 0.3 What carries over from `stop01/language`
 
@@ -598,15 +599,15 @@ spring Leash between Dog and Post
   stiffness 40 N/m
   rest_length 1.5 m
 clock register 0.1 s places 23
-integrator velocity verlet
+integrator velocity_verlet
 ```
 
 Each line is a construct: `force` with the phrase [push, on, Cart, =, (200, 0) N, from, 0 s, to, 2 s];
-`integrator` with the phrase [velocity, verlet].
+`integrator` with the phrase [velocity_verlet].
 
 G9. A NAME in a phrase is a word when the token after it does not continue an expression; it begins an expression
 when the token after it is `(`, `.`, `[`, `^`, `*`, `/`, `+`, `-`, `at`, `max` or `min`. `polar(20 m/s, 45 deg)` and
-`Rod.end` are expressions; `velocity` and `verlet` are words. A lone word in a slot that takes a value is a reference
+`Rod.end` are expressions; `velocity_verlet` is a word. A lone word in a slot that takes a value is a reference
 to a name (a let, a param or a body); in a slot that takes a word it is that word (rule S3).
 
 G10. An expression in a phrase extends as far as it can (section 2.10, place 9). Two expressions in a row are refused:
@@ -759,7 +760,7 @@ Tiers 0 to 2: bodies, settings, schedules.
 |---|---|---|---|
 | axes | `axes <count>` | 0; 1 above one axis (A1.14) | `set_axes` |
 | step | `step <time>` | 0 | `set_step_size` |
-| integrator | `integrator <word: explicit euler \| symplectic euler \| velocity verlet>` | 0; 5 for the last two (A5.7) | `set_integrator` |
+| integrator | `integrator <word: explicit_euler \| symplectic_euler \| velocity_verlet>` | 0; 5 for the last two (A5.7) | `set_integrator` |
 | planet | `planet <word: a planet of uniform_field.PLANETS \| none>` with `turning <switch>`, `latitude <angle>`, `centred <switch>`, `oblateness <count>` | 0 (A5.27) | `set_planet`, `set_oblateness` |
 | body | `body <name>` with `x <vector length>`, `v <vector speed>`, `a <vector acceleration>`, `mass <mass>`, `gm <m^3/s^2>`, `radius <length>`, `rate <1/s>`, `charge <charge>`, `shape <shape>`, `angle <angle>`, `omega <angle/time>`, `lifetime <time>`, `surface <word>`, `drag`, `air_drag`, `stokes_drag`, `colour <word>` | 0; each property its own (rule S31) | `add_object`, `add_body`, `add_rigid_body` or `add_rate_object` (rule S32), then `set_charge`, `set_lifetime`, `set_surface`, `set_drag`, `set_air_drag`, `set_stokes_drag`, `set_color` |
 | static | `static <name>` with `x <vector length>`, `shape <shape>`, `angle <angle>` | 7 (A7.1) | `add_static_body` |
@@ -1610,7 +1611,7 @@ S36. The defaults of version 1:
 | tier | the tier the program needs (S30) | exact | language.md decision 4 | "tier 5, needed by planet earth at line 6" |
 | axes | N from the vectors (S34); 1 with none | exact | A1.14 | "axes 2, from the vector at line 7" |
 | step | 0.01 s (`DEFAULT_STEP_SIZE`) | exact | A0.15 | "step 0.01 s, the Scene's default" |
-| integrator | explicit euler | exact | A5.7 | "integrator explicit euler, the Scene's default" |
+| integrator | explicit_euler | exact | A5.7 | "integrator explicit_euler, the Scene's default" |
 | metric | euclidean | exact | A1.3 | "metric euclidean" |
 | collisions | none | exact | A4.8 | "no collisions" |
 | restitution | 1 (`ELASTIC`) | exact | A7.14 | "restitution 1, elastic" |
@@ -1905,6 +1906,7 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 | E221 | syntax | section 2.8 | WORD is no construct of the language | the nearest construct word |
 | E222 | syntax | section 2.8 | a WORD has no property P | WORD's properties |
 | E224 | syntax | W3, W11 | C is in the language, and its lowering is not built | the re-opening that builds it |
+| E225 | syntax | section 2.8, note 161 | WORD takes W as one word; found the two words of the old spelling | write WORD with the word as one identifier |
 | E301 | names | S4 | NAME is declared twice | another name for the second |
 | E302 | names | S2 | NAME is a keyword and cannot name a K | another name, or quote it |
 | E303 | names | S2 | NAME is the symbol of a unit and cannot name a K | another name, or quote it |
@@ -2064,7 +2066,7 @@ I4. A value in the form is exact: it records the binary64 numbers the engine hol
 | vector | its components, each a quantity |
 | count | an integer |
 | switch | `on` or `off` |
-| word | the word, as the construct table spells it for the Scene (`velocity verlet`) |
+| word | the word, one identifier as the construct table spells it (`velocity_verlet`); the lowering passes the Scene's string, from the table's `engine` column (`velocity verlet`), to the call |
 | reference | the kind and the name; the lowering turns it into the Scene's object id when it makes the call |
 | text | a string |
 | record | the dataset's key and the measurement's label, beside the quantity it enters as (D13) |
@@ -2256,7 +2258,7 @@ lowers to five calls and six default records:
 | 5 | `watch_position` | object_id = Ball; x = 0 m (`0 m`); axis = None |
 | 6 | `stop_when` | watch = landing |
 
-The defaults: axes 1 (A1.14), Ball.v zero, integrator explicit euler (A5.7), collisions none (A4.8), gravitation off
+The defaults: axes 1 (A1.14), Ball.v zero, integrator explicit_euler (A5.7), collisions none (A4.8), gravitation off
 (A5.1), relativity off (A13.19); the questions hold `ask landing.time`.
 
 ### 7.3 The run
@@ -2526,7 +2528,7 @@ worlds/tier0/BALL_DROP.scene: language 1, 0 errors.
   defaults:
     axes 1 (exact; A1.14): axes 1, with no vector in the program
     Ball.v 0 m/s (exact; the language's choice of rest, reported): Ball.v 0 m/s, at rest
-    integrator explicit euler (A5.7): integrator explicit euler, the Scene's default
+    integrator explicit_euler (A5.7): integrator explicit_euler, the Scene's default
     collisions none (A4.8): no collisions
     gravitation off (A5.1): no pull between bodies
     relativity off (A13.19): Newton's mechanics
@@ -3301,8 +3303,8 @@ amended where the ruling changes it.
   and `simulation/tier_assumptions` (A0.26, A0.46, A5.7, A5.27 and A5.30 stand in the second). A row's `assumption`
   is the one id that introduces the construct; a default's assumption stands on its slot (S36), so `clock` carries
   A0.46 and its slot A0.44. A word slot whose words differ in tier lists them in `slots.<name>.words`, a table from
-  each word to its `tier` and `assumption` (S30); K2 adds it to the `integrator` row (`symplectic euler` and
-  `velocity verlet` at 5, A5.7), and B19 reads it. A condition on a slot's value (`axes` made only where N is not 1)
+  each word to its `tier` and `assumption` (S30); K2 adds it to the `integrator` row (`symplectic_euler` and
+  `velocity_verlet` at 5, A5.7), and B19 reads it. A condition on a slot's value (`axes` made only where N is not 1)
   and a word lowered to none (`planet none`) are W templates, decided by B23.
 - B10: E215's help names the signature's word where the statement parser knows it (B11 passes the word down); the
   expression parser alone gives the table's help. E217's span runs from the caret through its exponent; E218's covers
@@ -3316,6 +3318,10 @@ amended where the ruling changes it.
   prints it. A block's node holds the comments at its end (`end_comments`), added by B11 with the parser and printed
   by B22b. `angle` is a function (`mathematics.vector.angle`), so `param angle` is E304; the examples name the param
   `elevation`. A body is phase 3 (I3).
+- note 161 (owner's ruling, owner_notes_2026-10-11.md): every multi-word word of a word slot becomes one snake_case
+  identifier in version 1: `explicit_euler`, `symplectic_euler`, `velocity_verlet`. The construct table's `words` take one
+  identifier each with an `engine` column, which the lowering passes to the Scene (`velocity verlet`). The old two-word
+  spelling is E225 (section 4.4, D34). The printer and the explainer may print the prose form in sentences.
 - K2: W1's condition gains `unless_any` (a list of slots, the call made only where none of them is given), so
   `add_object` is made for a body with none of `mass`, `gm` and `rate`; B23 builds it. The matcher checks a block's
   properties against its owner's slots (B18a). A row's tier is the earliest tier of its calls in the presets (D28):

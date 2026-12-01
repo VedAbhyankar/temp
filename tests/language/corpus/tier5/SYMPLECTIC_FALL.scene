@@ -3,7 +3,7 @@ scene "Symplectic Euler drops a ball"
 axes 2
 tier 5
 step 0.1 s
-integrator symplectic euler
+integrator symplectic_euler
 # not yet: set_gravity()
 
 body Ball

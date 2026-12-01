@@ -3,7 +3,7 @@ scene "Uranus wanders and Neptune is found"
 axes 3
 tier 5
 step 432000.0 s
-integrator velocity verlet
+integrator velocity_verlet
 gravitation on
 
 body Sun

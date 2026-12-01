@@ -3,7 +3,7 @@ scene "GW150914's frequency track: leading, 1PN and 1.5PN, and where each holds"
 axes 2
 tier 15day
 step 0.0001 s
-integrator velocity verlet
+integrator velocity_verlet
 gravitation on
 
 body Primary

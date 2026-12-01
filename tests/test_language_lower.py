@@ -112,6 +112,13 @@ def test_w4_arguments_carry_their_values_causes_and_spans():
     assert value(stop, "watch") == F.Reference("watch", "landing")
 
 
+def test_a_one_token_integrator_lowers_to_the_engine_s_string(): # note 161: the table's engine column
+    [call] = [c for c in calls_of(HEADER + "integrator velocity_verlet\n") if c.method == "set_integrator"]
+    assert value(call, "method") == F.Word("velocity verlet")
+    [call] = [c for c in calls_of(HEADER + "integrator symplectic_euler\n") if c.method == "set_integrator"]
+    assert value(call, "method") == F.Word("symplectic euler")
+
+
 def test_w4_default_records_are_those_the_built_rows_give():
     form = lower.lower(W4, file=FILE)
     assert [(d.construct, d.slot) for d in form.defaults] == [("axes", "axes"), ("integrator", "integrator")]

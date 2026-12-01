@@ -3,7 +3,7 @@ scene "Where the uniform field comes from"
 axes 2
 tier 5
 step 0.01 s
-integrator velocity verlet
+integrator velocity_verlet
 # not yet: set_gravity()
 gravitation on
 

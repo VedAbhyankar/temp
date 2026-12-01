@@ -7,8 +7,10 @@
 # since; say (T4); example (T10).
 #
 # Open points, left as the specification gives them (see the sprint's report):
-#  - integrator: its words symplectic euler and velocity verlet need tier 5 (S30, A5.7), listed in slots.integrator.words
-#    (K1 ruling, K2); the row carries its base tier 0. B19 reads the words against physics/tiers.py.
+#  - integrator: its words symplectic_euler and velocity_verlet need tier 5 (S30, A5.7), listed in slots.integrator.words
+#    (K1 ruling, K2); the row carries its base tier 0. Each word is one identifier (note 161); its `engine` column is
+#    the Scene's string, which the lowering passes (explicit euler, symplectic euler, velocity verlet). B19 reads the
+#    words against physics/tiers.py.
 #  - axes: a count above one needs tier 1 (A1.14), and set_axes is made only where N is not 1 (W3). The template has
 #    no condition for "not 1", so the call's when reads the slot alone; B23 must decide the N = 1 case.
 #  - planet: the properties turning, latitude, centred and oblateness are rows of higher tiers (centred and
@@ -50,7 +52,7 @@ example = "step 0.001 s"
 [[construct]]
 word = "integrator"
 forms = ["integrator <integrator>"]
-slots.integrator = { type = "word: explicit euler | symplectic euler | velocity verlet", required = false, default = "explicit euler", assumption = "A5.7", words = { "symplectic euler" = { tier = "5", assumption = "A5.7" }, "velocity verlet" = { tier = "5", assumption = "A5.7" } } }
+slots.integrator = { type = "word: explicit_euler | symplectic_euler | velocity_verlet", required = false, default = "explicit_euler", assumption = "A5.7", words = { explicit_euler = { tier = "0", assumption = "A5.7", engine = "explicit euler" }, symplectic_euler = { tier = "5", assumption = "A5.7", engine = "symplectic euler" }, velocity_verlet = { tier = "5", assumption = "A5.7", engine = "velocity verlet" } } }
 phase = 2
 once = true
 tier = "0"
@@ -60,7 +62,7 @@ calls = [
   { method = "set_integrator", args = { method = "integrator" }, when = "integrator" },
 ]
 say = "the bodies move by the {integrator} integrator"
-example = "integrator velocity verlet"
+example = "integrator velocity_verlet"
 
 [[construct]]
 word = "planet"

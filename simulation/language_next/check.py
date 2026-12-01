@@ -105,6 +105,15 @@ def slot_type(text: str, units: dict) -> SlotType:
     return SlotType("untyped")
 
 
+def _one_token_for(slot: SlotType, texts) -> str | None:
+    """The word of the slot that the texts spell as two or more words (`velocity verlet` for velocity_verlet), or None."""
+    spelled = " ".join(texts)
+    for alt in slot.words:
+        if "_" in alt[0] and " ".join(alt[0].split("_")) == spelled:
+            return alt[0]
+    return None
+
+
 def _article(name: str) -> str:
     return "an" if name[0].lower() in "aeioux" else "a"
 
@@ -306,6 +315,11 @@ class _Checker:
         if slot.kind == "switch":
             self.error("E418", node_span, f"{name} is on or off.", "on, or off")
             return
+        one = _one_token_for(slot, texts)
+        if one is not None:
+            self.error("E225", node_span, f"{row_word} takes {one} as one word; found {found}.",
+                       f"write {row_word} {one}")
+            return
         listed = _listed(slot.words)
         self.error("E413", node_span, f"{row_word} takes one of {listed}; found {found}.",
                    f"write {row_word} {' '.join(slot.words[0])}, or another of {listed}.")
@@ -389,11 +403,13 @@ class _Checker:
         return S.Span(first.start_line, first.start_col, last.end_line, last.end_col)
 
     def word_fault(self, node, row, items) -> bool:
-        """A phrase no form derives with the word slots as they are: where a form derives it with every run of words
-        open, the word or switch slot that takes a word the slot does not list is E413 or E418. True when reported."""
+        """A phrase no form derives with the word slots as they are. The two-word spelling of a word (E225) is found
+        first. Then, where a form derives it with a switch's runs of words open, the switch that takes a word it
+        does not list is E418 (a word slot takes one item, so its wrong word is E413 in words()). True when reported."""
+        if self.two_word_spelling(row, items):
+            return True
         runs = self.runs(items)
-        slots = {name: runs for name, slot in row.slots.items()
-                 if slot["type"].startswith(signatures._WORD_TYPE) or slot["type"] == "switch"}
+        slots = {name: runs for name, slot in row.slots.items() if slot["type"] == "switch"}
         for form in signatures._forms(row):
             bound = signatures.derive(form, items, slots)
             if bound is None:
@@ -407,6 +423,27 @@ class _Checker:
                     continue
                 self.words(hole.name, slot, hole.items, row.word, self.span_of(hole.items))
                 return True
+        return False
+
+    def two_word_spelling(self, row, items) -> bool:
+        """E225 for a phrase that spells a word slot's one-identifier word as two words (`velocity verlet` for
+        velocity_verlet, the spelling of version 0): the first run of the items that spells such a word is reported
+        at its span. True when reported."""
+        for name, slot_row in row.slots.items():
+            slot = slot_type(slot_row["type"], self.units)
+            if slot.kind != "word":
+                continue
+            for alt in slot.words:
+                parts = alt[0].split("_")
+                if len(parts) < 2:
+                    continue
+                for start in range(len(items) - len(parts) + 1):
+                    texts = tuple(self.item_text(item) for item in items[start:start + len(parts)])
+                    if texts == tuple(parts):
+                        self.error("E225", self.span_of(items[start:start + len(parts)]),
+                                   f"{row.word} takes {alt[0]} as one word; found {' '.join(parts)}.",
+                                   f"write {row.word} {alt[0]}")
+                        return True
         return False
 
     def runs(self, items):

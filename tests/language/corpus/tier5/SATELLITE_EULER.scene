@@ -3,7 +3,7 @@ scene "A satellite under forward Euler"
 axes 2
 tier 5
 step 60.0 s
-integrator explicit euler
+integrator explicit_euler
 gravitation on
 
 body Earth

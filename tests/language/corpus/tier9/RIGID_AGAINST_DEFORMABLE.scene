@@ -3,7 +3,7 @@ scene "Rigid against deformable"
 axes 2
 tier 9
 step 2e-07 s
-integrator velocity verlet
+integrator velocity_verlet
 collisions elastic
 
 body "Rigid ball A"

@@ -3,7 +3,7 @@ scene "A satellite under symplectic Euler"
 axes 2
 tier 5
 step 60.0 s
-integrator symplectic euler
+integrator symplectic_euler
 gravitation on
 
 body Earth

@@ -191,7 +191,20 @@ def test_E413_a_listed_word_is_accepted(synthetic_table):
 
 
 def test_the_word_slot_of_integrator_takes_its_two_word_alternative():
-    assert codes(run('language 1\nscene "Example"\nintegrator velocity verlet\n')) == []
+    assert codes(run('language 1\nscene "Example"\nintegrator velocity_verlet\n')) == []
+
+
+def test_E225_the_two_word_spelling_of_a_word_is_refused_with_its_one_identifier():
+    """Note 161: `integrator velocity verlet` is the old spelling; the fix is the one identifier."""
+    result = run('language 1\nscene "Example"\nintegrator velocity verlet\n')
+    assert codes(result) == ["E225"]
+    assert result.errors[0].help == "write integrator velocity_verlet"
+    assert result.errors[0].primary == span(3, 12, 26)
+
+
+def test_E225_the_two_word_spelling_of_explicit_euler_is_refused_too():
+    result = run('language 1\nscene "Example"\nintegrator explicit euler\n')
+    assert codes(result) == ["E225"]
 
 
 # ---- S17: calls are counted (E425) and named (E426) against the function table -------------------------------------

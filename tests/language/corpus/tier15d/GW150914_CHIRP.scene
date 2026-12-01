@@ -3,7 +3,7 @@ scene "GW150914's chirp: the signal from 35 Hz to coalescence"
 axes 2
 tier 15day
 step 0.0001 s
-integrator velocity verlet
+integrator velocity_verlet
 gravitation on
 
 body Primary

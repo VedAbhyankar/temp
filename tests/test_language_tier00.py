@@ -165,9 +165,11 @@ def test_each_body_property_carries_the_tier_and_assumption_that_introduce_it(ta
 
 def test_the_integrator_words_of_tier_5_are_listed_with_their_tier(table):
     words = table.top["integrator"].slots["integrator"]["words"]
-    assert words == {"symplectic euler": {"tier": "5", "assumption": "A5.7"},
-                     "velocity verlet": {"tier": "5", "assumption": "A5.7"}}
-    assert set(words) <= {" ".join(alt) for alt in signatures.word_alternatives(
+    assert words == {
+        "explicit_euler": {"tier": "0", "assumption": "A5.7", "engine": "explicit euler"},
+        "symplectic_euler": {"tier": "5", "assumption": "A5.7", "engine": "symplectic euler"},
+        "velocity_verlet": {"tier": "5", "assumption": "A5.7", "engine": "velocity verlet"}}
+    assert set(words) == {alt[0] for alt in signatures.word_alternatives(
         table.top["integrator"].slots["integrator"]["type"])}
 
 
@@ -256,9 +258,12 @@ def test_each_body_call_is_chosen_by_its_deciding_property(table):
                      ("add_body", "when", "mass"), ("add_body", "when", "gm"), ("add_rigid_body", "when", "shape")]
 
 
-def test_the_integrator_words_are_the_engine_s_methods(table):
-    words = signatures.word_alternatives(table.top["integrator"].slots["integrator"]["type"])
-    assert {" ".join(alternative) for alternative in words} == set(stepping.METHODS)
+def test_the_integrator_words_are_one_identifier_each_and_the_engine_s_methods(table):
+    """Note 161: each word is one identifier; its engine column is the Scene's string (stepping.METHODS)."""
+    words = table.top["integrator"].slots["integrator"]["words"]
+    assert all(len(alt) == 1 for alt in
+               signatures.word_alternatives(table.top["integrator"].slots["integrator"]["type"]))
+    assert {entry["engine"] for entry in words.values()} == set(stepping.METHODS)
 
 
 def test_the_planet_words_are_the_engine_s_planets(table):

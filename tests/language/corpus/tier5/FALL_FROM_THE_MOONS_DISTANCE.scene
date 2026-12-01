@@ -3,7 +3,7 @@ scene "A fall from the Moon's distance"
 axes 2
 tier 5
 step 120.0 s
-integrator velocity verlet
+integrator velocity_verlet
 gravitation on
 
 body Earth

@@ -3,7 +3,7 @@ scene "A circular orbit in Euclidean space"
 axes 2
 tier 5
 step 0.005 s
-integrator velocity verlet
+integrator velocity_verlet
 gravitation on
 # not yet: set_formulation('gravitation', 'potential')
 

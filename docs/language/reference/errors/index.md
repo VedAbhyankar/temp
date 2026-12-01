@@ -38,6 +38,7 @@ Each code is one refusal of the checker. The codes are grouped by phase, in the 
 | [E221](E221.md) | WORD is no construct of the language | section 2.8 |
 | [E222](E222.md) | a WORD has no property P | section 2.8 |
 | [E224](E224.md) | C is in the language, and its lowering is not built | [W3](../../../project/plans/language_spec.md), [W11](../../../project/plans/language_spec.md) |
+| [E225](E225.md) | WORD takes W as one word; found the two words of the old spelling | section 2.8, note 161 |
 
 ## Names
 

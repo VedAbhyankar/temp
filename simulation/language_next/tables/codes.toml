@@ -171,6 +171,13 @@ message = "C is in the language, and its lowering is not built"
 help = "the re-opening that builds it"
 
 [[code]]
+code = "E225"
+phase = "syntax"
+rule = "section 2.8, note 161"
+message = "WORD takes W as one word; found the two words of the old spelling"
+help = "write WORD with the word as one identifier"
+
+[[code]]
 code = "E301"
 phase = "names"
 rule = "S4"

@@ -3,7 +3,7 @@ scene "Kepler's Mars: the ellipse against the equant"
 axes 2
 tier 5
 step 43200.0 s
-integrator velocity verlet
+integrator velocity_verlet
 gravitation on
 
 body Sun

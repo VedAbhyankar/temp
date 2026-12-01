@@ -3,7 +3,7 @@ scene "Growth of structure: D(a) at a = 0.5, slower than a under Lambda"
 axes 2
 tier 18day
 step 460882862963909.125 s
-integrator velocity verlet
+integrator velocity_verlet
 gravitation off
 
 body "Near host"

@@ -54,7 +54,7 @@ since = 1
 [[construct]]
 word = "integrator"
 forms = ["integrator <method>"]
-slots.method = { type = "word: explicit euler | velocity verlet", required = true }
+slots.method = { type = "word: explicit_euler | velocity_verlet", required = true }
 block = []
 phase = 2
 once = true
@@ -358,10 +358,10 @@ def test_a_let_moves_after_the_names_it_uses_and_no_further(table):
 def test_settings_of_the_frame_stand_in_the_table_order_not_the_program_order(table):
     # The table lists step before integrator; the program writes integrator first.
     tree = program([
-        stmt(construct("integrator", w("velocity"), w("verlet"))),
+        stmt(construct("integrator", w("velocity_verlet"))),
         stmt(construct("step", e(X(qty("0.01 s"))))),
     ])
-    assert write(tree, table).splitlines()[3:] == ["step 0.01 s", "integrator velocity verlet"]
+    assert write(tree, table).splitlines()[3:] == ["step 0.01 s", "integrator velocity_verlet"]
 
 
 def test_a_cycle_of_names_is_refused(table):
