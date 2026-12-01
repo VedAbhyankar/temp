@@ -316,7 +316,7 @@ ask landing_velocity = Ball.v at landing
 $ python tools/world.py run tests/language/tutorial/04_vector_reading.scene
 04_vector_reading.scene: run to stop when landing.
   landing fires at 2.8815 s (2.8799999999999991 to 2.8830000000000008), proven.
-  landing_velocity = (14.14213562373095 m/s (14.142135623730927 to 14.142135623730972), -14.140107629051576 m/s (-14.169568469575606 to -14.110646788527545)), proven.
+  landing_velocity = (14.14213562373095 m/s (14.142135623730927 to 14.142135623730972), -14.140107629051576 m/s (-14.169568469575605 to -14.110646788527547)), proven.
 ```
 
 ## The errors the questions meet
@@ -539,7 +539,7 @@ $ python tools/world.py run tests/language/tutorial/04_exercise_1_answer.scene
 04_exercise_1_answer.scene: run to stop when landing.
   top fires at 1.4405000000000001 s (1.4399999999999996 to 1.4410000000000007), proven.
   landing fires at 2.8815 s (2.8799999999999991 to 2.8830000000000008), proven.
-  apex_height = 10.190133377872517 m (10.183051921446964 to 10.197214834298069), proven.
+  apex_height = 10.190133377872517 m (10.183051921446966 to 10.197214834298067), proven.
   apex_distance = 20.364675298172674 m (20.350533162547663 to 20.378817433797685), proven.
   range = 40.72935059634505 m (40.68692418946818 to 40.77177700322192), proven.
 ```

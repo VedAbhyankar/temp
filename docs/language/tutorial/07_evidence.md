@@ -47,7 +47,7 @@ $ python tools/world.py run tests/language/tutorial/07_expressions_over_readings
   range = 40.72935059634505 m (40.68692418946818 to 40.77177700322192), proven.
   flight_time = 2.8815 s (2.8799999999999991 to 2.8830000000000008), proven.
   average_speed = 14.134773762396339 m/s (14.11268050978506 to 14.156867015007618), proven.
-  speed_at_landing = 19.99856604262322 m/s (19.977724736026734 to 20.019407349219708), proven.
+  speed_at_landing = 19.99856604262322 m/s (19.97772473602674 to 20.019407349219704), proven.
 ```
 
 The average speed is the range over the flight time, 14.13 m/s. The speed at landing is 20.0 m/s, the speed the ball

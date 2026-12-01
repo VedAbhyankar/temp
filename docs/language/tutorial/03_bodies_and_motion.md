@@ -183,7 +183,7 @@ $ python tools/world.py run tests/language/tutorial/03_vector_readings.scene
 03_vector_readings.scene: run to stop when landing.
   landing fires at 2.8815 s (2.8799999999999991 to 2.8830000000000008), proven.
   vx = 14.14213562373095 m/s (14.142135623730927 to 14.142135623730972), proven.
-  vy = -14.140107629051576 m/s (-14.169568469575606 to -14.110646788527545), proven.
+  vy = -14.140107629051576 m/s (-14.169568469575605 to -14.110646788527547), proven.
 ```
 
 The horizontal velocity stays at 20 m/s × cos 45° = 14.1421 m/s. The vertical velocity at the landing is the launch's

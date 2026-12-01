@@ -36,7 +36,7 @@ TIER0_WORDS = ("axes", "step", "integrator", "planet", "accelerate", "clock", "b
 PHASES = {"axes": 2, "step": 2, "integrator": 2, "planet": 2, "accelerate": 5, "clock": 2, "body": 3}
 BODY_SLOTS = ("name", "x", "v", "a", "mass", "gm", "radius", "rate")
 PENDING_SLOTS = {"body": {"shape"}}  # K8 adds the slot shape; add_rigid_body names it until then
-BODY_BODIES_IN_CORPUS = 180  # the body lines of the Tier 0 and Tier 1 programs, counted by the last test of this file
+BODY_BODIES_IN_CORPUS = 189  # the body lines of the Tier 0 and Tier 1 programs, counted by the last test of this file
 OPERATORS_OPEN_AN_EXPRESSION = (
     TokenKind.MINUS, TokenKind.PLUS, TokenKind.STAR, TokenKind.SLASH, TokenKind.CARET, TokenKind.LPAREN, TokenKind.DOT,
 )
