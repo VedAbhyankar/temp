@@ -179,9 +179,11 @@ def test_apollo_17s_gravimeter_as_printed_and_the_moons_sphere_carried_to_the_si
 def test_newtons_moon_test_as_printed_and_the_probes_minute_beside_it():
     moon = find("NEWTON_MOON")
     fall = moon["Newton's moon test, the Moon's fall in one minute"]
-    # the printed 1/9 of a line: sigma = (1/9 line) / (2 sqrt 3), the foot's identity not counted
-    assert "15 feet, 1 inch, and 1 line" in fall.source.where and fall.basis == "least count"
-    assert abs(fall.sigma.value - (4500 / 13853 / 144 / 9) / (2 * 3 ** 0.5)) < 1e-9
+    # sigma is his distance's: 2 sigma_d / d, the scatter of the five astronomers with Tycho's
+    # corrected (the mean's standard deviation), the fall going as 1 / d^2 (data.md, Newton's moon)
+    assert "15 feet, 1 inch, and 1 line" in fall.source.where and fall.basis == "distance's scatter, propagated"
+    spread = (sum((v - 300.2333333333 / 5) ** 2 for v in (59, 60, 60 + 1 / 3, 60.4, 60.5)) / 4 / 5) ** 0.5
+    assert abs(fall.sigma.value - fall.value.value * 2 * spread / 60) < 1e-9
     foot = 4500 / 13853
     assert abs(fall.value.value - (15 + 13 / 144 + 4 / 9 / 144) * foot) < 1e-12  # 1 line 4/9
     assert "1 line 4/9" in fall.source.where and "8 lines 1/2" in fall.source.where
@@ -193,8 +195,9 @@ def test_newtons_moon_test_as_printed_and_the_probes_minute_beside_it():
     assert abs(math.pi**2 / 2 * pendulum.value.value - surface.value.value) < 1e-5
     assert moon["Newton's moon test, the Moon's distance in the Earth's semi-diameters"].value.value == 60
     rows = _rows("FALL_FROM_THE_MOONS_DISTANCE")
-    # with the least-count sigma (7.2e-5 m) the probe's 0.97 % gap is far beyond 5 sigma
-    assert [v for _, _, v in rows] == ["disagrees"]
+    # the comparison is at Newton's distance (60 Picard radii), where the probe's law and his fall
+    # agree within his distance's about 1 per cent
+    assert [v for _, _, v in rows] == ["agrees"]
 
 
 def test_the_drag_bound_is_the_closed_form_of_the_ball_dropped_through_air():
