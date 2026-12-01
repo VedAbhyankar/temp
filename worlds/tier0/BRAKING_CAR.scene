@@ -6,7 +6,7 @@ scene "Car braking to a stop"
   no_evidence "an idealized braking at a constant 6 m/s^2: no measured stop is modelled"
 axes 1
 tier 0
-step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+step 0.001 s
 
 body Car
   x 0.0 m

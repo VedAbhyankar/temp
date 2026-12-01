@@ -6,7 +6,7 @@ scene "Zeno's race at four speed ratios"
   no_evidence "a thought experiment: the argument is the scenario's, and no measured motion is modelled"
 axes 1
 tier 0
-step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+step 0.001 s
 
 body Achilles
   x 0.0 m
@@ -33,7 +33,7 @@ body "Tortoise r=0.1"
 watch w3: Achilles meets "Tortoise r=0.1"
 body "Tortoise r=0.01"
   x 100.0 m
-  v 0.1 m/s (0.09999999999999999 to 0.10000000000000002)
+  v 0.1 m/s
   a 0.0 m/s^2
 
 watch w4: Achilles meets "Tortoise r=0.01"

@@ -6,7 +6,7 @@ scene "Accelerate, cruise, brake"
   no_evidence "an idealized journey with scheduled accelerations: no measured journey is modelled"
 axes 1
 tier 0
-step 0.01 s (0.009999999999999998 to 0.010000000000000002)
+step 0.01 s
 
 body Car
   x 0.0 m

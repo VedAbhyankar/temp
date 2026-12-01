@@ -6,15 +6,16 @@ scene "Ball thrown straight up"
   strobe 0.25 s
 axes 1
 tier 0
-step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+step 0.001 s
 
 body Ball
   x 0.0 m
-  v 14.7 m/s (14.699999999999998 to 14.700000000000001)
+  v 14.7 m/s
   a -surface_pull(earth)
 
 watch w1: Ball.v.x reaches 0.0 m/s
-model error "the uniform field over the fall" 3.391062868042762e-05 m/s^2 (3.391062847624942e-05 to 3.39106288846058e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the uniform field over the fall" uniform_field_model_error(11.00 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the air's share of the fall" riccioli_drag_shift() by "sourced estimate" from "Riccioli 1651, p. 387, class IV, row 1: a 10-ounce ball 15 feet behind a 20-ounce ball of one size after 280 feet, scaled to 8 ounces as (A/m)"
 watch w2: Ball.x reaches 0.0 m
 stop when w2
-
+evidence "Law of fall: a throw's t^2 term, the drop's": 2 against dataset TIMED_FALLS "Riccioli 1651, the power of the time in h = c n^b" with model "the air's share of the fall"

@@ -64,6 +64,7 @@ class Preset:
         "stacked",
         "shows",
         "stop",
+        "program",
     )
 
     def __init__(
@@ -84,6 +85,7 @@ class Preset:
         stacked=False,
         shows=(),
         stop=None,
+        program=None,
     ):
         if view not in VIEWS:
             raise ValueError(f"a view is one of {', '.join(VIEWS)}, not {view!r}")
@@ -96,11 +98,80 @@ class Preset:
         self.no_evidence = no_evidence
         self.saved = saved
         self.stop = stop
+        self.program = program  # the path of the program the preset is built from, or None: a build function's
         self.stacked = stacked
         unknown = [name for name in shows if name not in SHOWS]
         if unknown:
             raise ValueError(f"a preset shows any of {', '.join(SHOWS)}, not {unknown}")
         self.shows = tuple(shows)
+
+    @classmethod
+    def from_program(cls, path):
+        """The preset of a tier cut over (language_spec.md 11.4, M14): built from its program, `worlds/tierT/KEY.scene`.
+
+        The key is the file's name; the name is the header's title; the description, focus (`follow`), view, shows,
+        strobe, stacked, compare (`steps`), saved and no_evidence are the header's annotations (section 2.7); the tier
+        is the program's (S30); the evidence is the program's `evidence` lines (S25), or, for a preset whose evidence
+        the lines cannot state, the Python function found by the key (simulation.presets.evidence_kept). `build`
+        makes the program's calls on the scene it is given, in the form's order, as the sandbox's controls would.
+        The explainer is found by the key, as for any preset."""
+        from simulation.language import answers, pipeline, run as language_run
+
+        path = Path(path)
+        key, text = path.stem, path.read_text(encoding="utf-8")
+        checked = pipeline.check(text, file=str(path), folder=path.parent)
+        if checked.errors or checked.form is None:
+            first = checked.errors[0].message if checked.errors else checked.lowering
+            raise ValueError(f"{key}: the program does not lower: {first}")
+        form = checked.form
+        header = form.header
+
+        def text_of(item):
+            return item.text if hasattr(item, "text") else item.word
+
+        tier = form.tier.stated if form.tier.stated is not None else form.tier.needed
+        tier = int(tier) if str(tier).isdigit() else tier
+        saved = None
+        if "saved" in header:
+            from simulation.presets.saved_runs import SAVED_RUNS
+
+            saved = SAVED_RUNS[text_of(header["saved"])]
+        rows = [answers.from_form(q) for q in form.questions if q.kind == "evidence"]
+        evidence = None
+        if rows:
+
+            def evidence(scene):
+                names = {("body", obj.name): obj.id for obj in scene.objects()}
+                made = language_run.Run(scene, names, (), bool(getattr(scene, "stopped", False)))
+                return [answers.evidence_row(made, row) for row in rows]
+
+        elif "no_evidence" not in header:
+            from simulation.presets import evidence_kept
+
+            evidence = evidence_kept.found_by(key)
+
+        def build(scene):
+            made = language_run.make_calls(form, scene_factory=lambda: scene)
+            if made.failed is not None:
+                raise RuntimeError(f"{key}: the program's calls failed: {made.failed.errors[0].message}")
+
+        return cls(
+            key,
+            header["title"].text,
+            text_of(header["description"]) if "description" in header else "",
+            build,
+            focus=text_of(header["follow"]) if "follow" in header else None,
+            view=text_of(header["view"]) if "view" in header else {1: "vertical", 2: "plane", 3: "solid"}[form.axes],
+            strobe=header["strobe"].to_quantity() if "strobe" in header else None,
+            compare=tuple(step.to_quantity() for step in header["steps"]) if "steps" in header else (),
+            tier=tier,
+            evidence=evidence,
+            no_evidence=text_of(header["no_evidence"]) if "no_evidence" in header else None,
+            saved=saved,
+            stacked="stacked" in header,
+            shows=tuple(word.word.replace("_", " ") for word in header["show"]) if "show" in header else (),
+            program=path,
+        )
 
     @classmethod
     def from_record(cls, path, record, scene, text):
@@ -122,6 +193,7 @@ class Preset:
         made.strobe, made.compare, made.tier = None, (), tier
         made.evidence, made.no_evidence, made.saved, made.stacked, made.shows = None, None, None, False, ()
         made.stop = stop
+        made.program = Path(path)
         return made
 
     def __repr__(self):

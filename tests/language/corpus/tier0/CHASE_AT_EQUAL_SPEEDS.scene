@@ -6,7 +6,7 @@ scene "A chase at equal speeds"
   no_evidence "a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"
 axes 1
 tier 0
-step 0.01 s (0.009999999999999998 to 0.010000000000000002)
+step 0.01 s
 
 body Achilles
   x 0.0 m

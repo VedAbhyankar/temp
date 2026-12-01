@@ -6,7 +6,7 @@ scene "Police car and speeder"
   no_evidence "an idealized chase at 30 m/s and 3 m/s^2: the speeds are the scenario's own, and no measured pursuit is modelled"
 axes 1
 tier 0
-step 0.01 s (0.009999999999999998 to 0.010000000000000002)
+step 0.01 s
 
 body "Police car"
   x 0.0 m

@@ -810,6 +810,10 @@ _WANT = {
     ("angle", 0): "a vector",
     ("angle", 1): "a vector",
     ("surface_pull", 0): "a planet",
+    ("hull", 0): "a quantity",
+    ("hull", 1): "a quantity of the first one's dimension",
+    ("uniform_field_model_error", 0): "a length",
+    ("uniform_field_model_error", 1): "a planet",
 }
 
 
@@ -834,14 +838,18 @@ def _accepts(name: str, index: int, t) -> bool:
         return quantity if index == 0 else _is_angle(t)
     if name == "sqrt":
         return _even(t)
+    if name == "hull":
+        return quantity
     if name in ("sin", "cos", "tan"):
         return _is_angle(t)
     if name in ("exp", "log"):
         return quantity and t.dimension == Dimension() and t.angle == 0
     if name == "cross":
         return isinstance(t, types.VectorType) and t.n == 3
-    if name == "surface_pull":
+    if name == "surface_pull" or (name == "uniform_field_model_error" and index == 1):
         return isinstance(t, WordType) and t.words == PLANET_WORDS
+    if name == "uniform_field_model_error":
+        return quantity and t.dimension == Dimension(length=1) and t.angle == 0
     return isinstance(t, types.VectorType)  # norm, dot, angle
 
 
@@ -956,6 +964,11 @@ def _call(node: syntax.Primary, ctx: _Context) -> Outcome:
             ctx, "E410", slots[1].span,
             f"the vectors have {outs[0].type.n} and {outs[1].type.n} components",
         ))
+    if name == "hull" and (outs[0].type.dimension != outs[1].type.dimension or outs[0].type.angle != outs[1].type.angle):
+        return _refused(node.span, _fail(
+            ctx, "E409", slots[1].span,
+            f"the two sides differ in type: {outs[0].type.text()} and {outs[1].type.text()}",
+        ))  # a range of one type (S17)
     result_type = _call_type(name, [out.type for out in outs])
     if not _known(*[out.value for out in outs]):  # a call on readings: typed, its value known after the run (B18b)
         return Outcome(result_type, None, node.span)
@@ -1013,9 +1026,9 @@ def _call_type(name: str, arg_types: list):
         return types.VectorType(2, arg_types[0].dimension, arg_types[0].angle)
     if name == "sqrt":
         return types.QuantityType(arg_types[0].dimension.root(), arg_types[0].angle // 2)
-    if name in ("sin", "cos", "tan", "exp", "log"):
+    if name in ("sin", "cos", "tan", "exp", "log", "riccioli_drag_shift"):
         return types.QuantityType(Dimension(), 0)
-    if name == "norm":
+    if name in ("norm", "hull"):
         return types.QuantityType(arg_types[0].dimension, arg_types[0].angle)
     if name == "dot":
         u, w = arg_types

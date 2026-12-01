@@ -144,6 +144,14 @@ def riccioli_drag_shift():
     return abs(riccioli_power(vacuum)[0] - riccioli_power(rows)[0])
 
 
+def riccioli_drag_shift_quantity():
+    """riccioli_drag_shift() as a dimensionless Quantity, the size of the air's model error on Riccioli's power of the
+    time (the function the scene language calls, `riccioli_drag_shift()`)."""
+    from mathematics.quantity import DIMENSIONLESS, Quantity
+
+    return Quantity(riccioli_drag_shift(), DIMENSIONLESS)
+
+
 # 's Gravesande's cavities, p. 244: (label, weight in the first ball's, height in inches, diameter
 # in hundredths of the ball's). Least count half a hundredth; half of it a maximum, sigma =
 # 0.25/sqrt(3) hundredth. The weights 'as one, two, three' are taken as exact: no precision is

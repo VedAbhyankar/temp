@@ -121,7 +121,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
   "version": 1,
   "source": {
     "path": "tests/language/corpus/tier0/BALL_DROP.scene",
-    "sha256": "7bb1efccc57df905ffe1e6a89f4d4903e60577af883ed719554cb9c21b4d3a84",
+    "sha256": "a98c892ca47c6f27db9bc212dfcf1a637fdb6500c1467bf47ce85059292b2ae4",
     "parts": []
   },
   "header": {
@@ -207,7 +207,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "method": "carry_model_error",
       "phase": 2,
       "word": "model",
-      "span": "tests/language/corpus/tier0/BALL_DROP.scene:16:1-242",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:16:1-205",
       "args": {
         "label": {
           "value": {
@@ -230,8 +230,8 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
             ],
             "angle": 0
           },
-          "cause": "6.16556885098684e-05 m/s^2 (6.165568813863531e-05 to 6.165568888110146e-05)",
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:16:47-121"
+          "cause": "uniform_field_model_error(20 m, earth)",
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:16:47-84"
         },
         "basis": {
           "value": {
@@ -476,7 +476,7 @@ BALL_DROP.scene, written in language 1.
   line 12  Ball's mass is 1.0 kg, exact.
   line 13  Ball starts at (0.0, 20.0) m.
   line 14  Ball moves at (0.0, 0.0) m/s.
-  line 16  The model error of "the uniform field over the drop" is 6.16556885098684e-05 m/s^2 (6.165568813863531e-05 to 6.165568888110146e-05), by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)".
+  line 16  The model error of "the uniform field over the drop" is uniform_field_model_error(20 m, earth), by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)".
   line 17  A watch named w1 fires when Ball.y reaches 0.0 m.
   line 18  The run stops when w1 fires.
 Left to the language:

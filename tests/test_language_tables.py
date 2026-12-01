@@ -72,6 +72,9 @@ FUNCTIONS_S17 = {
     "cross": (("u", "w"), "6", "none"),
     "angle": (("u", "w"), "11d", "none"),
     "surface_pull": (("p",), "0", "A5.27"),
+    "uniform_field_model_error": (("h", "p"), "0", "A0.14"),
+    "hull": (("a", "b"), "0", "A0.21"),
+    "riccioli_drag_shift": ((), "0", "A0.40"),
 }
 
 

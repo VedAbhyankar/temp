@@ -7,7 +7,7 @@ scene "Euler's error, step by step"
   no_evidence "a method case: the error is the integrator's, computed from the step, and no measured motion is modelled"
 axes 1
 tier 0
-step 0.1 s (0.09999999999999999 to 0.10000000000000002)
+step 0.1 s
 
 body Car
   x 0.0 m
