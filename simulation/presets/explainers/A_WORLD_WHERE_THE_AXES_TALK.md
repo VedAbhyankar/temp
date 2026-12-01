@@ -8,13 +8,13 @@ Couple them by a rate k: a_x = -k v_y. The vertical motion is ours, v_y = v_y0 -
 
 ### In the scene
 
-A plane of two axes, stepped every millisecond, bent before the run to k = 0.1 per second (`scene.bend("A1.5", ...)`). The Ball starts at the origin at 20 m/s and 45 degrees with the Earth's pull on y, and a watch on y stops the run where it lands. Each step adds -k v_y dt to the horizontal velocity, and declares the step's own error: the jerk -k a_y gives x a third-order term |k a_y| dt^3 / 6 and v_x an error |k a_y| dt^2 / 2 a step. The calculator carries the cubic term, and a watch on the first axis is refused: the closed-form moments are worked out on y, which stays ours.
+A plane of two axes, stepped every 10 ms (the scene's default step), bent before the run to k = 0.1 per second (`scene.bend("A1.5", ...)`). The Ball starts at the origin at 20 m/s and 45 degrees with the Earth's pull on y, and a watch on y stops the run where it lands. Each step adds -k v_y dt to the horizontal velocity, and declares the step's own error: the jerk -k a_y gives x a third-order term |k a_y| dt^3 / 6 and v_x an error |k a_y| dt^2 / 2 a step. The calculator carries the cubic term, and a watch on the first axis is refused: the closed-form moments are worked out on y, which stays ours.
 
 ### Look
 
-At t = 1.44 s the ball is at its top, 10.183 m up, where it is in our universe: the vertical motion is untouched.
+At t = 1.44 s the ball is at its top: the run reads y = 10.2538 ± 0.071 m, whose range holds the calculator's 10.1831 m, where it is in our universe: the vertical motion is untouched. Along, it reads x = 19.3872 ± 0.011 m against the calculator's 19.3871 m.
 
-At t = 2.882 s the run stops one step past the landing: x = 38.8003 ± 0.0031 m, y = -0.0254 m, v = (14.1433, -14.1597) m/s. The calculator reads x = 38.8023 m. The landing event is bracketed at 2.8815 ± 0.0016 s and validated, and the exact landing, 2.8802 s, lies inside it; the range there, 38.777 m, is 1.95 m short of our universe's 40.732 m.
+At t = 2.9 s the run stops, the first step past the landing, after 290 steps: x = 39.0365 ± 0.031 m, |y| ≤ 0.29 m, v = (14.1561 ± 0.015, -14.3365) m/s. The calculator reads x = 39.0572 m and y = -0.2818 m at that moment. The landing event is bracketed at 2.895 ± 0.016 s and validated, and the exact landing, 2.8802 s, lies inside it; the range there, 38.777 m, is 1.95 m short of our universe's 40.732 m. (Run: `python tools/run_preset.py A_WORLD_WHERE_THE_AXES_TALK --at 1.44`, 2026-12-01.)
 
 ### What it shows
 
