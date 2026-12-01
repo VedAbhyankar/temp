@@ -8,7 +8,7 @@ model error "the field's turning over the flight" 6.279631874730096e-05 m/s^2 (6
 
 body Ball
   x (0.0, 0.0) m
-  v polar(20 m/s, 0.7853981633974483 rad (0.7853981633974481 to 0.7853981633974486))  # 45 degrees as mathematics.angles.degrees gives it
+  v polar(20 m/s, 45 deg)
   a (0.0 m/s^2, -surface_pull(earth))
 
 watch w1: Ball.v.y reaches 0.0 m/s

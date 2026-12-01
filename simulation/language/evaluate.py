@@ -6,8 +6,10 @@ The scale of the written unit is applied once to the number's text (L13):
 - a power of ten shifts the decimal point, and adds no rounding: 2.5 km is the decimal 2.5e3 m;
 - another rational p/q multiplies by the engine's arithmetic, numerator first and then the denominator, so that
   10 km/h is (10 x 5) / 18 with the radius one step of binary64 (probe V15: 4.44e-16 m/s);
-- an enclosure (deg, degrees) multiplies by its proven factor, mathematics.angles.degrees applied to 1, once,
-  and a power of it is the power of that factor: 1 deg^2 is (pi/180)^2 rad^2 (the fix of probe V6).
+- an enclosure (deg, degrees) to the first power is the unit's function applied to the literal's value,
+  mathematics.angles.degrees of 45 for `45 deg`, as a preset computes it (S19, section 12.5); a power of it other than
+  the first multiplies by the power of the factor, mathematics.angles.degrees applied to 1: 1 deg^2 is
+  (pi/180)^2 rad^2 (the fix of probe V6).
 
 `+-` and `(quoted)` give the value a range by widening it outward (Quantity.widened_by), the radius being the
 written unit's: `45 deg (quoted)` has radius 0.5 deg, 0.008726646259971648 rad (L15). The radius of `+-` takes the
@@ -160,6 +162,14 @@ def _factor(name: str, table: dict) -> Quantity:
     return _ENCLOSURE_CACHE[name]
 
 
+def _enclosed(name: str, value: Quantity, table: dict) -> Quantity:
+    """A literal in an enclosure unit to the first power, by the unit's own function applied to the literal's value
+    (S19, §12.5): `45 deg` is mathematics.angles.degrees of 45, as the presets compute it, not 45 times the enclosure
+    of pi/180, whose product would round the range once more."""
+    module, _, attribute = table[name].by.rpartition(".")
+    return getattr(importlib.import_module(module), attribute)(value)
+
+
 def _scaled(text: str, scale: units.Scale, where: _Where) -> Quantity:
     """The number of a NUMBER token scaled to SI (L13), dimensionless: the scale applied once."""
     sig, e10 = _split(text)
@@ -178,7 +188,10 @@ def _scaled(text: str, scale: units.Scale, where: _Where) -> Quantity:
                 if scale.exact.denominator != 1:
                     value = value / scale.exact.denominator
         for name, power in scale.named:
-            value = value * (_factor(name, where.table) ** power)
+            if power == 1 and where.table[name].kind == "enclosure":
+                value = _enclosed(name, value, where.table)  # S19: the unit's function on the literal's value (§12.5)
+            else:
+                value = value * (_factor(name, where.table) ** power)
     except OverflowError:
         raise _overflow(where) from None
     if sig != 0 and scale.named and value.value == 0.0:

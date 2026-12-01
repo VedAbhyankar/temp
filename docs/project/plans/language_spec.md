@@ -1346,6 +1346,10 @@ arithmetic (`mathematics.quantity`, `mathematics.vector`, `mathematics.angles`),
 before the lowering (A0.6). An evaluation the arithmetic refuses (a division by a range that holds zero, the square
 root of a range below zero) is refused at the expression (E406), with the engine's message.
 
+A literal in degrees to the first power, `45 deg`, evaluates by `mathematics.angles.degrees` applied to the literal's
+value, with one rounding, as a preset computes `degrees(decimal("45"))` (§12.5, the degree literal); a power of the unit
+other than the first multiplies by the same power of the factor `degrees(1)`.
+
 ```
 ...
 let gap = 2 m - 2 m +- 1 mm
@@ -3319,6 +3323,13 @@ amended where the ruling changes it.
   prints it. A block's node holds the comments at its end (`end_comments`), added by B11 with the parser and printed
   by B22b. `angle` is a function (`mathematics.vector.angle`), so `param angle` is E304; the examples name the param
   `elevation`. A body is phase 3 (I3).
+- B40a, the degree literal (S19): a literal in an enclosure unit (`deg`, `degrees`) to the first power evaluates by the
+  unit's own function, `mathematics.angles.degrees`, applied to the literal's value (with its exact part, such as the
+  `/s` of `30 deg/s`, already applied), with the one rounding of that function, as a preset computes
+  `degrees(decimal("45", DIMENSIONLESS))`. The earlier reading multiplied the value by the enclosure `degrees(1)`,
+  and the product rounded the range once more, so `45 deg` read one ulp wider than the preset's angle on each end. A
+  power other than the first (`deg^2`) multiplies by the power of the factor `degrees(1)`, as before. `45 deg` and
+  `degrees(45)` are one quantity, bit for bit.
 - note 161 (owner's ruling, owner_notes_2026-10-11.md): every multi-word word of a word slot becomes one snake_case
   identifier in version 1: `explicit_euler`, `symplectic_euler`, `velocity_verlet`. The construct table's `words` take one
   identifier each with an `engine` column, which the lowering passes to the Scene (`velocity verlet`). The old two-word
