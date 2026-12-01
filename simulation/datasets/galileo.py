@@ -6,7 +6,7 @@ ramp ran across the floor after a horizontal shelf sent it off the table. Neithe
 prints an uncertainty. Each table gives one figure that can be tested: the power b of a
 law d = c x^b fitted to it in logarithms, its sigma estimated from the scatter about that
 power law, which neither theory compared with it is (A0.40, DATA.md, rule 3). The
-distances themselves enter as statements. Figures are copied as printed.
+distances themselves enter at the least count of one punto, the ruler's finest division (Drake 1990). Figures are copied as printed.
 """
 
 import math
