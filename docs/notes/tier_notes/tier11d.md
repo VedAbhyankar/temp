@@ -1120,6 +1120,7 @@ The plan's A11.54 to A11.56 and A11.63, the grid's materials and its reading of 
 | Concept | Code |
 |---|---|
 | inverse functions, $\exp$, Bessel's $J_0$ and $J_1$ | `mathematics/trigonometric.py` |
+| the angle between two vectors, $\arccos\,(u\cdot w/\lvert u\rvert\lvert w\rvert)$, cosine cut to $[-1, 1]$ | `trigonometric.angle` (re-opened here: `mathematics/vector.py` is Tier 1 and may not import Tier 11d's `acos`; language spec 12.5, B15b) |
 | phasors | `complex_numbers.Complex`, `expi`, `sqrt` |
 | Snell, Fresnel, Brewster, the critical angle, the evanescent depth, tunnelling | `fresnel.snell`, `Coefficients`, `reflectance`, `brewster_angle`, `critical_angle`, `evanescent_depth`, `frustrated_transmission` |
 | thin films and stacks | `layers.stack`, `layers.airy_sum`, `layers.quarter_wave` |

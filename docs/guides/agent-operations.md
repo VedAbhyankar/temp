@@ -27,6 +27,8 @@ One run once took a machine past 100 GB of swap and hung it.
 - **Treat a step killed at its cap as a defect, not as a reason to raise the cap.** Profile it first: a scratch script that runs the step batch by batch and prints time, resident memory and peak memory per batch shows which input causes the spike. In one case the spike came from a 12 GB table being decoded whole for every batch, not from the batch size that had been blamed first.
 - **Make data code stream.** Read columnar files by row group or in batches. Filter keys in the columnar library before converting rows to native objects. Skip row groups whose min/max statistics cannot hold a wanted key. Cache readers of inputs that never change. Write output as you go. A design that holds a whole corpus in memory is a bug.
 
+- **Run every gate through the machine-wide queue:** `python tools/queue_run.py -- <command>` for compare_runs, a test suite, language_coverage or a film. It holds one of three slots shared by every worktree and waits for a free one. On 2026-11-30 ten agents ran their gates together and the load average reached 190 on ten cores. The base of a compare_runs gate comes from `python tools/base_snapshot.py <ref>`, which prints the path of the ref's snapshot, made once per commit and shared: `python tools/compare_runs.py --against $(python tools/base_snapshot.py origin/<base>)`.
+
 ## 3. Scripts that survive restarts
 
 - **Idempotent:** each step records itself in a done file, or checks for its own output (a run card, a manifest), and is skipped when that exists.

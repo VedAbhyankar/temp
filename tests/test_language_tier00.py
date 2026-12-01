@@ -309,3 +309,41 @@ def test_every_body_line_of_the_tier0_and_tier1_programs_matches_its_row(table):
             assert signatures.check(_checkable(construct, row), table, name) == [], (name, construct.word.text)
             found += 1
     assert found == BODY_BODIES_IN_CORPUS, found
+
+
+# Sprint B33 (section 12.2): a watch extreme lowers to watch_extremum (W3, D26). The thrown ball's top, read by
+# `watch top: Ball.y max`, holds v0^2 / (2 g_R) (Tier 1's program of a throw on two axes, a copy of THROWN_UP's line).
+
+THROWN_TOP = """language 1
+scene "Ball thrown straight up, its top read"
+axes 2
+tier 1
+step 0.001 s
+
+body Ball
+  x (0.0, 0.0) m
+  v (0.0, 14.7) m/s
+  a (0.0 m/s^2, -surface_pull(earth))
+
+watch top: Ball.y max
+watch w2: Ball.y reaches 0.0 m
+ask peak = Ball.y at top
+stop when w2
+"""
+
+
+def test_a_watch_extreme_lowers_to_watch_extremum_and_the_top_holds_v0_squared_over_2_g():
+    from simulation import uniform_field
+    from simulation.language_next import answers, pipeline, run as runner
+
+    checked = pipeline.check(THROWN_TOP, file="thrown_top.scene")
+    assert checked.errors == () and checked.form is not None
+    assert [call.method for call in checked.form.calls if call.word == "watch"][0] == "watch_extremum"
+    result = runner.run(checked.form)
+    assert result.ok and result.stopped
+    g = uniform_field.surface_pull("earth").value
+    closed = 14.7 * 14.7 / (2.0 * g)  # v0^2 / (2 g_R), the top of the throw (A0.15)
+    [event] = result.scene.occurrences(result.names[("watch", "top")])
+    assert event.value.lower <= closed <= event.value.upper
+    [peak] = answers.answer_questions(result, checked.form)
+    assert peak.ok and peak.value.lower <= closed <= peak.value.upper

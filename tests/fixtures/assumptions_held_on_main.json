@@ -618,6 +618,12 @@
 "A centred planet's field may hold its oblateness to degree 2"
 ],
 [
+"A5.47",
+5,
+"engine",
+"A body's pull from a body with a radius is the point mass's only outside its surface"
+],
+[
 "A6.1",
 6,
 "engine",

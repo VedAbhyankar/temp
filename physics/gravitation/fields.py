@@ -22,6 +22,7 @@ import math
 from mathematics.quantity import METRE, SECOND, Dimension, IndeterminateError, Quantity, require
 from mathematics.metric import EUCLIDEAN, Metric
 from mathematics.vector import Vector, Vector2, Vector3
+from mathematics.enforcement import PRECONDITION, enforce
 from mathematics.units_dynamics import NEWTON
 from physics.energy import energy
 from mathematics import calculus
@@ -359,15 +360,20 @@ class Gravitation(Field):
 
     kind = "gravitation"
 
-    def __init__(self, formulation="potential", power=INVERSE_SQUARE, rate=STEADY):
+    def __init__(self, formulation="potential", power=INVERSE_SQUARE, rate=STEADY,
+                 inside_allowed=False):  # fmt: skip
         """power: n in a pull G m1 m2 / r^n, 2 in our universe; 3 or 4 in a bent one (A5.3).
-        rate: Gdot / G, zero in our universe; else G is G0 exp(rate t) at time t (A5.2)."""
+        rate: Gdot / G, zero in our universe; else G is G0 exp(rate t) at time t (A5.2).
+        inside_allowed: True where a scene bends A5.47 and lets a body lie inside a radius."""
         super().__init__(formulation)
         self.G = G  # CODATA's, with its range (A5.2); a World may seed it (A5.23)
         self.power = checked_power(power)  # A5.3: 2, or the power a universe bends it to
         self.rate = checked_rate(rate)  # A5.2: zero, or the rate a universe bends it to
         self.scale = 1.0  # G(t) / G0, exp(rate t): 1 in our universe at every moment
         self.gms = None  # each member's G M where its pull is given by it, else None (A5.43)
+        self.bodies = None  # (name, radius or None) for each member, by_radius (A5.47)
+        self.held = frozenset()  # pairs of members joined by a contact, by_stuck_pairs (A4.9)
+        self.inside_allowed = bool(inside_allowed)  # A5.47: ours refuses; a bend allows
 
     def at(self, time, dt=None):
         """Set G to its value at `time`: G0 exp(rate t), G0 itself while the rate is ours.
@@ -415,6 +421,49 @@ class Gravitation(Field):
         if all(gm is None for gm in gms):
             return self
         return self._with("gms", gms)
+
+    def by_radius(self, bodies):
+        """This field with each member's name and radius, None for a point (A5.47).
+
+        bodies: one (name, radius or None) for each member, in the order of the masses its
+        methods are given. A member with no radius is a point, and is not checked.
+        """
+        bodies = tuple(bodies)
+        if all(radius is None for _, radius in bodies):
+            return self
+        for _, radius in bodies:
+            if radius is not None:
+                require(radius, METRE, "a body's radius")  # A5.47: a length
+        return self._with("bodies", bodies)
+
+    def by_stuck_pairs(self, pairs):
+        """This field with each pair of members (i, j) joined by a contact (A4.9, Tier 4).
+
+        A stuck pair moves as one body: on each member the pair's mutual pull and the surface's
+        push cancel, so the pull between them is not read, nor its A5.47 check.
+        """
+        held = frozenset(frozenset(pair) for pair in pairs)
+        return self if not held else self._with("held", held)
+
+    def _outside(self, i, j, at_i, at_j, metric):
+        """A5.47: member i's place may not lie inside member j's radius, the point-mass pull
+        G M / r^2 being the sphere's only outside it (Principia I, Props. 70-73).
+
+        The separation's range must lie at or beyond the radius's upper end, else refused
+        naming both bodies. A bent scene (inside_allowed) takes the pull everywhere.
+        """
+        if self.bodies is None or self.inside_allowed or self.bodies[j][1] is None:
+            return  # A5.47: no radius, or the scene says otherwise
+        radius = self.bodies[j][1]
+        r = metric.distance(at_i, at_j, potential.sqrt)
+        enforce(
+            "A5.47",
+            r.lower >= radius.upper,  # A5.47: r >= R on every part of r's range
+            f"the separation of {self.bodies[i][0]} from {self.bodies[j][0]} has the range "
+            f"{r}, which may fall below {self.bodies[j][0]}'s radius {radius}: inside a sphere "
+            "the pull is not G M / r^2 (Principia I, Props. 70-73)",
+            lift=PRECONDITION,
+        )
 
     def _strength(self, j, m):
         """k_j, member j's pull at 1 m: its G M where given, else G m (A5.43)."""
@@ -501,7 +550,9 @@ class Gravitation(Field):
         for i, (m, x) in enumerate(zip(masses, positions)):
             total = None
             for j, (other, at) in enumerate(zip(masses, positions)):
-                if j != i:
+                if j != i and frozenset((i, j)) not in self.held:  # A4.9: a joined pair's pull
+                    # and the surface's push cancel on each member, so neither is read
+                    self._outside(i, j, x, at, metric)  # A5.47: i's place outside j's radius
                     pull = self.pair_force(m, x, other, at, metric, self._given_gm(j))  # A2.18
                     total = pull if total is None else total + pull
             found.append(total if total is not None else _no_force(x))
