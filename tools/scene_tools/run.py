@@ -12,6 +12,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from simulation import data
 from simulation.language_next import answers as A
 from simulation.language_next import errors, numbers
 from simulation.language_next import pipeline
@@ -85,15 +86,48 @@ def watch_line(result, label: str) -> str:
 
 
 def answer_lines(answered, sources) -> list:
-    """Each answer as a line: its label or its number, its value with the range, its label; each E802 at its span."""
+    """Each answer as a line: its label or its number, its value with the range, its label; each E802 at its span.
+    An evidence (W9) is a block of lines (evidence_lines)."""
     lines = []
     for index, answer in enumerate(answered, start=1):
         name = answer.name or f"answer {index}"
         if answer.error is not None:
             lines.append("  " + errors.format_error(answer.error, sources).replace("\n", "\n  "))
             continue
+        if isinstance(answer.value, data.Comparison):
+            lines.extend(evidence_lines(answer))
+            continue
         lines.append(f"  {name} = {value_text(answer.value)}, {answer.label}"
                      + (f" ({answer.variant})" if answer.variant else "") + ".")
+    return lines
+
+
+def evidence_lines(answer) -> list:
+    """An evidence (W9) as lines: the theory and its verdict, the prediction with its range, the record with its
+    standard uncertainty and its source, then the separation in standard uncertainties (or, with no sigma, the gap),
+    and the model error the program gives, combined with the sigma in quadrature (item 72)."""
+    comparison = answer.value
+    measurement = comparison.measurement
+    lines = [f'  evidence "{comparison.theory}": {comparison.verdict}, {answer.label}.',
+             f"    prediction {quantity_text(comparison.prediction)}."]
+    sigma = getattr(measurement, "sigma", None)
+    record = f"    record {measurement.label}: {quantity_text(measurement.value)}"
+    if sigma is None:
+        lines.append(record + ", printed with no uncertainty (no sigma).")
+    else:
+        lines.append(record + f" +- {quantity_text(sigma)} (one standard uncertainty).")
+    lines.append(f"    source: {measurement.source.citation}, {measurement.source.where}.")
+    if comparison.separation is None:
+        gap = comparison.prediction - measurement.value
+        lines.append(f"    prediction minus record: {quantity_text(gap)}. With no sigma the verdict is undecided"
+                     " (A0.40).")
+    else:
+        lines.append(f"    separation {comparison.separation:.4g} standard uncertainties"
+                     f" (at least {comparison.least:.4g}).")
+    if comparison.model_error is not None:
+        lines.append(f"    model error {quantity_text(comparison.model_error.size)}"
+                     f" ({comparison.model_error.basis}); combined with the sigma: "
+                     f"{quantity_text(comparison.combined)}.")
     return lines
 
 

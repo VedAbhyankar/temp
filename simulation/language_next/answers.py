@@ -23,7 +23,12 @@ its errors.Error of E802 at the question's span (W6), the other answers standing
 - compare (W8) is proven: the two sides agree when their ranges overlap (for vectors, every component), else the gap
   between the nearest ends.
 - evidence (W9) is simulation.data.compare of the prediction and the dataset's measurement, with the model error the
-  program gives (a ModelError or None): agrees within 3 sigma, in tension to 5, disagrees beyond.
+  program gives (the label of a `model error` line of the run's scene): agrees within 3 sigma, in tension to 5,
+  disagrees beyond.
+- An expression over readings (W6, B25b's next sprint) is a tree: each reading is answered by the rules above, its
+  range taken, and the engine's operations (evaluate.combine_values, negate_value, power_value, call_value) are applied
+  to the ranges. Two readings of one body at one moment are independent ranges: the answer then holds every value the
+  readings allow, which can be wider than the dependent truth (the sound choice; a reading's range is its own).
 
 Standard library and the sibling modules of simulation/language_next, mathematics/, and the simulation's own modules
 (readings, data, datasets) only. Conventions: docs/guides/data.md; the reading's rules: A0.15 (docs/project/plans/
@@ -36,10 +41,10 @@ import bisect
 import re
 from dataclasses import dataclass, field
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, Quantity
+from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, DimensionError, Quantity
 from mathematics.vector import Vector
 from simulation import data, datasets, readings
-from simulation.language_next import errors
+from simulation.language_next import errors, evaluate
 from simulation.language_next import form as F
 
 E802_SPAN = errors.Span("program.scene", 1, 1, 1)  # the span a caller gives; questions carry their own when they have one
@@ -116,14 +121,59 @@ class Compare:
 
 
 @dataclass(frozen=True)
+class Constant:
+    """A part of an expression with no reading in it: its engine value (a quantity or a vector), exact."""
+
+    value: object
+    span: object = E802_SPAN
+
+
+@dataclass(frozen=True)
+class Arith:
+    """`left OP right` for + - * / over readings and constants (W6); op is the operator's text."""
+
+    op: str
+    left: object
+    right: object
+    span: object = E802_SPAN
+
+
+@dataclass(frozen=True)
+class Negate:
+    """`-of` over readings and constants (W6)."""
+
+    of: object
+    span: object = E802_SPAN
+
+
+@dataclass(frozen=True)
+class Power:
+    """`of ^ exponent` over readings and constants (W6); the exponent is an integer as the program writes it."""
+
+    of: object
+    exponent: int
+    span: object = E802_SPAN
+
+
+@dataclass(frozen=True)
+class Call:
+    """A function of the function table over readings and constants (W6): its name, its arguments in the table's order."""
+
+    name: str
+    args: tuple
+    span: object = E802_SPAN
+
+
+@dataclass(frozen=True)
 class Evidence:
-    """`evidence "THEORY": P against dataset KEY "L"` (W9); model_error is the program's ModelError or None."""
+    """`evidence "THEORY": P against dataset KEY "L" [with model "M"]` (W9): model_label names a `model error` line of
+    the program, or is None."""
 
     theory: str
     prediction: object
     key: str
     label: str
-    model_error: object = None
+    model_label: str | None = None
     span: object = E802_SPAN
 
 
@@ -165,6 +215,14 @@ class _Cannot(Exception):
     """The run cannot answer this question: the reason, written into E802's message (W6)."""
 
 
+class _Refused(Exception):
+    """The engine's arithmetic refuses an operation on the readings' ranges: the error (E406, or E415 of a comparison)."""
+
+    def __init__(self, error):
+        super().__init__(error.message)
+        self.error = error
+
+
 # ---- the entry point ---------------------------------------------------------------------------------------------------
 
 
@@ -176,6 +234,8 @@ def answer(run, question) -> Answer:
         span = getattr(question, "span", E802_SPAN)
         error = errors.Error("E802", span, f"the run cannot answer this question: {reason}", HELP_E802)
         return Answer(error=error, run=run)
+    except _Refused as refusal:
+        return Answer(error=refusal.error, run=run)
 
 
 def variant(make_run, question: Variant) -> Answer:
@@ -199,6 +259,20 @@ def answer_questions(run, form) -> list:
 def from_form(question: F.Question):
     """The question of the form (I5, written by lower.py) as the class this module answers (W6, W8)."""
     args, span = question.args, _span(question.span)
+    if question.kind == "literal":
+        return Constant(_engine_value(args["value"]), span)
+    if question.kind == "arith":
+        return Arith(args["op"].word, from_form(args["left"]), from_form(args["right"]), span)
+    if question.kind == "negate":
+        return Negate(from_form(args["of"]), span)
+    if question.kind == "power":
+        return Power(from_form(args["of"]), args["exponent"].n, span)
+    if question.kind == "call":
+        return Call(args["name"].word, tuple(from_form(arg) for arg in args["args"]), span)
+    if question.kind == "evidence":
+        model = args["model"].text if "model" in args else None
+        return Evidence(args["theory"].text, from_form(args["prediction"]), args["key"].text, args["label"].text,
+                        model, span)
     if question.kind == "window":
         return Window(Event(args["event"].name, args["k"].n, span), span)
     if question.kind == "compare":
@@ -213,6 +287,13 @@ def from_form(question: F.Question):
             return At(of, Event(args["event"].name, 1, span), span)
         return At(of, args["time"].to_quantity(), span)
     raise TypeError(f"a question of the kind {question.kind!r} is not answered here (W6 to W8)")
+
+
+def _engine_value(value):
+    """An I4 value as the engine's value: a quantity from its three binary64 numbers, a vector from its components."""
+    if isinstance(value, F.Vector):
+        return Vector(*(component.to_quantity() for component in value.components))
+    return value.to_quantity()
 
 
 def _span(text: str) -> errors.Span:
@@ -241,6 +322,10 @@ def _answer(run, question) -> Answer:
 
 
 def _value(run, question):
+    if isinstance(question, Constant):
+        return question.value, "proven"
+    if isinstance(question, (Arith, Negate, Power, Call)):
+        return _expression(run, question)
     scene = run.scene
     label = "estimated" if readings.world_estimate(scene) is not None else "proven"
     if isinstance(question, At):
@@ -258,6 +343,41 @@ def _value(run, question):
     if isinstance(question, Event):
         return _window(run, question), label
     raise TypeError(f"a question of the kind {type(question).__name__} is not answered here (W6 to W9)")
+
+
+def _expression(run, question):
+    """An expression over readings (W6): each operand's range, then the engine's operation on the ranges (evaluate's
+    operations), the label "estimated" where an operand is. A refusal of the engine's arithmetic is E406 at the
+    expression's span (S19)."""
+    if isinstance(question, Arith):
+        parts = [_value(run, question.left), _value(run, question.right)]
+
+        def compute():
+            return evaluate.combine_values(question.op, parts[0][0], parts[1][0])
+    elif isinstance(question, Negate):
+        parts = [_value(run, question.of)]
+
+        def compute():
+            return evaluate.negate_value(parts[0][0])
+    elif isinstance(question, Power):
+        parts = [_value(run, question.of)]
+
+        def compute():
+            return evaluate.power_value(parts[0][0], question.exponent)
+    else:
+        parts = [_value(run, arg) for arg in question.args]
+
+        def compute():
+            return evaluate.call_value(question.name, [value for value, _ in parts])
+    label = "estimated" if any(part_label == "estimated" for _, part_label in parts) else "proven"
+    try:
+        return compute(), label
+    except (ArithmeticError, ValueError, DimensionError) as refusal:
+        raise _Refused(errors.Error(
+            code="E406", primary=question.span,
+            message=f"the engine's arithmetic refuses this expression: {refusal}",
+            help=errors.CODES["E406"]["help"],
+        )) from None
 
 
 # ---- the trace: the samples of one body and its step quadratics -----------------------------------------------------
@@ -476,8 +596,10 @@ def _span_of(occurrence):
 
 
 def _compare(run, question: Compare) -> Answer:
+    """compare (W8): the verdict is proven from the two sides' ranges; it is labelled estimated where either side is."""
     left, right = _answer(run, question.left), _answer(run, question.right)
-    return Answer(value=_agreement(left.value, right.value), label=left.label, run=run)
+    label = "estimated" if "estimated" in (left.label, right.label) else "proven"
+    return Answer(value=_agreement(left.value, right.value), label=label, run=run)
 
 
 def _agreement(a, b) -> Agreement:
@@ -494,7 +616,23 @@ def _parts(value):
 
 
 def _evidence(run, question: Evidence) -> Answer:
-    prediction = _answer(run, question.prediction)
+    """evidence (W9, S25): the prediction's range against the dataset's measurement, through simulation.data.compare.
+    The model error is the run's scene's, named by its label (`with model`); a label the program does not hold is E802."""
+    prediction, label = _value(run, question.prediction)
     measurement = datasets.find(question.key)[question.label]
-    comparison = data.compare(question.theory, prediction.value, measurement, question.model_error)
-    return Answer(value=comparison, label=prediction.label, run=run)
+    model = None
+    if question.model_label is not None:
+        models = run.scene.model_errors()
+        if question.model_label not in models:
+            raise _Cannot(f"there is no model error {question.model_label!r} in the program")
+        model = models[question.model_label]
+    try:
+        comparison = data.compare(question.theory, prediction, measurement, model)
+    except DimensionError as refusal:  # S25: the prediction, the record and the model error share one dimension
+        raise _Refused(errors.Error(
+            code="E415", primary=question.span,
+            message=f"the prediction is in {prediction.dimension}, and the record in {measurement.value.dimension}"
+                    f" (or its model error): {refusal}",
+            help=errors.CODES["E415"]["help"],
+        )) from None
+    return Answer(value=comparison, label=label, run=run)

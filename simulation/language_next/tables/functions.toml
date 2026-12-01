@@ -12,6 +12,7 @@ by = "mathematics.angles.polar"
 tier = "1"
 assumption = "A1.14"
 since = 1
+example = "polar(2 m, 30 deg)"
 
 [[function]]
 name = "sqrt"
@@ -21,6 +22,7 @@ by = "mathematics.quantity.sqrt"
 tier = "0"
 assumption = "none"
 since = 1
+example = "sqrt(4 m^2)"
 
 [[function]]
 name = "sin"
@@ -30,6 +32,7 @@ by = "mathematics.angles.sin"
 tier = "0"
 assumption = "none"
 since = 1
+example = "sin(30 deg)"
 
 [[function]]
 name = "cos"
@@ -39,6 +42,7 @@ by = "mathematics.angles.cos"
 tier = "0"
 assumption = "none"
 since = 1
+example = "cos(60 deg)"
 
 [[function]]
 name = "tan"
@@ -48,6 +52,7 @@ by = "mathematics.trigonometric.tan"
 tier = "0"
 assumption = "none"
 since = 1
+example = "tan(45 deg)"
 
 [[function]]
 name = "exp"
@@ -57,6 +62,7 @@ by = "mathematics.exponential.exp"
 tier = "0"
 assumption = "none"
 since = 1
+example = "exp(1)"
 
 [[function]]
 name = "log"
@@ -66,6 +72,7 @@ by = "mathematics.exponential.log"
 tier = "0"
 assumption = "none"
 since = 1
+example = "log(10)"
 
 [[function]]
 name = "norm"
@@ -75,6 +82,7 @@ by = "mathematics.vector.Vector.magnitude"
 tier = "1"
 assumption = "none"
 since = 1
+example = "norm(polar(3 m, 0 deg))"
 
 [[function]]
 name = "dot"
@@ -84,6 +92,7 @@ by = "mathematics.vector.Vector.dot"
 tier = "1"
 assumption = "none"
 since = 1
+example = "dot(polar(2 m, 0 deg), polar(3 m, 0 deg))"
 
 [[function]]
 name = "cross"
@@ -93,6 +102,7 @@ by = "mathematics.vector.Vector.cross"
 tier = "6"
 assumption = "none"
 since = 1
+example = "cross((1, 0, 0) m, (0, 1, 0) m)"
 
 [[function]]
 name = "angle"
@@ -102,6 +112,7 @@ by = "mathematics.trigonometric.angle"
 tier = "11d"
 assumption = "none"
 since = 1
+example = "angle((1, 0) m, (0, 1) m)"
 
 [[function]]
 name = "surface_pull"
@@ -111,3 +122,4 @@ by = "simulation.uniform_field.surface_pull"
 tier = "0"
 assumption = "A5.27"
 since = 1
+example = "surface_pull(earth)"
