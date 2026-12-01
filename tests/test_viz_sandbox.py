@@ -405,7 +405,7 @@ def test_the_evidence_page_sets_each_theory_beside_its_measurement(window, monke
     assert panel.verdicts() == [row["verdict"] for row in found] == verdicts
     [agrees, disagrees, undecided, allowed] = panel.rows()
     assert agrees[0] == "Newton, the constant as measured" and agrees[1] == "G"
-    assert agrees[4] == "0σ" and agrees[6] == "agrees" and disagrees[6] == "disagrees"
+    assert agrees[4] == "0σ (measured σ)" and agrees[6] == "agrees" and disagrees[6] == "disagrees"
     assert disagrees[5].endswith("σ") and float(disagrees[5][:-1]) > 5
     assert undecided[3].endswith("(σ unknown)") and undecided[4] == undecided[5] == "-"
     assert allowed[3].startswith("below ") and allowed[4] == "0.5 of the limit"
