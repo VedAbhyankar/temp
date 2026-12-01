@@ -11,7 +11,7 @@ feet. 's Gravesande dropped three equal brass balls whose weights stand as 1 : 2
 Each table gives one figure that can be tested: the power b of h = c n^b (Riccioli), and the power
 n of the speed in the effect m v^n (fitted as twice the power of the height, v going as the root of
 the height by the law of fall). Each power's sigma comes from the source's own statement of its
-precision (A0.40, docs/guides/data.md, rule 1), not from the scatter about a model.
+precision (A0.40, docs/guides/data.md, rule 1).
 """
 
 import math
