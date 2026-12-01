@@ -176,10 +176,15 @@ class _Parser:
 
     def name(self, rule: str) -> Token:
         """A NAME; a unit's symbol in a name's place is read as a NAME too, so names.py reports it as E303 (S2)."""
-        if self.at(K.UNIT):
+        if self.at(K.UNIT) or self.keyword_as_name():
             token = self.advance()
             return Token(kind=K.NAME, text=token.text, span=token.span)
         return self.expect(K.NAME, rule, "NAME")
+
+    def keyword_as_name(self) -> bool:
+        """A keyword in a name's place is read as a NAME too, so names.py reports it as E302 at its span (S2); a
+        connective is no name, and stays E200 where it stands."""
+        return self.at(K.KEYWORD) and self.peek().text not in CONNECTIVES
 
     def text_name(self, rule: str) -> Token:
         """A NAME or a quoted name, as a name node (S2): a quoted name's token holds its text without quotes."""
@@ -542,8 +547,8 @@ class _Parser:
     def st_ask(self) -> S.Ask:
         first = self.pos
         self.advance()
-        if self.at(K.NAME) and self.at(K.EQUALS, k=1):
-            name = self.advance()
+        if (self.at(K.NAME) or self.keyword_as_name()) and self.at(K.EQUALS, k=1):
+            name = self.name("ask")
             self.advance()
             assigned = self.value("ask")
             body = S.AskBody(name=name, assigned=assigned, expression=None, comments=(),
