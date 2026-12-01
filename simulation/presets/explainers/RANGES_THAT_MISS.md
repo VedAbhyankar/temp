@@ -4,7 +4,7 @@ Every range of this engine holds the exact value of what it stands for (A0.8): e
 
 ### The calculator's answer
 
-A body at 1 m/s stepped by 0.1 s moves 0.1 m a step, and after 13 steps stands at exactly 1.3 m (the decimals 1 and 0.1, in exact arithmetic). The floats that stand for 0.1 and for the sums are not exact: 0.1 is 0.1000000000000000055511..., and each addition rounds. In our universe the range of x after 13 steps is [1.2999999999999994, 1.300000000000001], radius 8.9e-16 m, and it holds 1.3. Without outward rounding the ends are where the float arithmetic put them: [1.3, 1.3000000000000003], radius 2.2e-16 m. The float 1.3 is 1.3000000000000000444, 4.4e-17 above the exact 1.3, so the exact answer lies below the lower end.
+A body at 1 m/s stepped by 0.1 s moves 0.1 m a step, and after 13 steps stands at exactly 1.3 m (the decimals 1 and 0.1, in exact arithmetic). The floats that stand for 0.1 and for the sums are not exact: 0.1 is 0.1000000000000000055511..., and each addition rounds. In our universe the range of x after 13 steps is [1.2999999999999994, 1.300000000000001], radius 8.9e-16 m, and it holds 1.3. Without outward rounding the ends are where the float arithmetic put them: 1.3 ± 2.3e-16 m, its radius as the run prints it. The float 1.3 is 1.3000000000000000444, 4.4e-17 above the exact 1.3, so the exact answer lies below the lower end.
 
 ### In the scene
 
@@ -18,11 +18,11 @@ At t = 1.8 s (step 18) the run is refused: the stepped range and the calculator'
 
 ### What it shows
 
-A range is a claim, "the exact value is here", and the claim is only as good as the rounding of its ends. The bent world's ranges look as narrow and as tidy as ours, narrower in fact by a factor of four, and are wrong: the narrowness bought by leaving out the arithmetic's own error is the narrowness of a claim that cannot be trusted. Because every later check of this engine (a watch's window, the validation of a step, an agreement of a measured value with a prediction) compares ranges, a world that bends A0.8 gives wrong verdicts without a sign of it until two ranges that must overlap do not. Outward rounding costs a few units in the last place of every end, and gives a range that holds.
+A range is a claim, "the exact value is here", and the claim is only as good as the rounding of its ends. The bent world's ranges look as narrow and as tidy as ours, narrower in fact by a factor of 3.9, and are wrong: the narrowness bought by leaving out the arithmetic's own error is the narrowness of a claim that cannot be trusted. Because every later check of this engine (a watch's window, the validation of a step, an agreement of a measured value with a prediction) compares ranges, a world that bends A0.8 gives wrong verdicts without a sign of it until two ranges that must overlap do not. Outward rounding costs a few units in the last place of every end, and gives a range that holds.
 
 ### Try
 
-Set A0.8 on (ours): the run holds 1.3 and passes step 18 and every later step. Take the step 0.01 s: the run is refused at t = 0.28 s, much earlier, since the misses add up with the steps. Compare the radii: ours 8.9e-16 m, the bent world's 2.2e-16 m.
+Set A0.8 on (ours): the run holds 1.3 and passes step 18 and every later step. Take the step 0.01 s: the run is refused at t = 0.28 s, much earlier, since the misses add up with the steps. Compare the radii: ours 8.9e-16 m, the bent world's 2.3e-16 m, a factor of 3.9 apart.
 
 ### Build it yourself
 

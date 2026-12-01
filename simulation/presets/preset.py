@@ -39,7 +39,10 @@ class Preset:
     side; tier, the tier it belongs to;
     evidence, a function of the scene, run or not, giving the measurements the
     preset sets beside its theories, (theory, prediction, Measurement) each
-    (simulation.data, A0.40), or None; saved, its full run where that takes
+    (simulation.data, A0.40), or None; no_evidence, the reason a preset with no
+    evidence has none (a thought experiment, an alternate universe, a method case: a
+    measurement does not belong to it), or None, which leaves the gap counted as lacking
+    (decision 94, the coordinator's rule); saved, its full run where that takes
     longer than a preset may (decision 6 of docs/project/plans/decisions.md), a
     simulation.presets.saved_runs.SavedRun, played from its file, or None.
     """
@@ -56,6 +59,7 @@ class Preset:
         "compare",
         "tier",
         "evidence",
+        "no_evidence",
         "saved",
         "stacked",
         "shows",
@@ -74,6 +78,7 @@ class Preset:
         compare=(),
         tier=0,
         evidence=None,
+        no_evidence=None,
         saved=None,
         stacked=False,
         shows=(),
@@ -84,6 +89,9 @@ class Preset:
         self.explainer = (EXPLAINERS / f"{key}.md").read_text(encoding="utf-8")
         self.focus, self.view, self.strobe = focus, view, strobe
         self.compare, self.tier, self.evidence = compare, tier, evidence
+        if evidence is not None and no_evidence is not None:
+            raise ValueError(f"{key}: a preset with evidence states no reason for lacking it")
+        self.no_evidence = no_evidence
         self.saved = saved
         self.stacked = stacked
         unknown = [name for name in shows if name not in SHOWS]
@@ -105,7 +113,7 @@ class Preset:
         made.focus = bodies[0].name if bodies else None
         made.view = {1: "vertical", 2: "plane", 3: "solid"}[compiled.axes]
         made.strobe, made.compare, made.tier = None, (), compiled.tier
-        made.evidence, made.saved, made.stacked, made.shows = None, None, False, ()
+        made.evidence, made.no_evidence, made.saved, made.stacked, made.shows = None, None, None, False, ()
         return made
 
     def __repr__(self):

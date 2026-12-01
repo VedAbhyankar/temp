@@ -201,6 +201,7 @@ TIER0_HISTORY_PRESETS = [
         speed_proportional_to_distance,
         focus="Sagredo's ball, from rest",
         view="horizontal",
+        no_evidence="a claim argued in the dialogue and tested by its consequence (a ball let go from rest never moves); no measurement of it is held or was made",
     ),
     Preset(
         "LEIBNIZ_LIVING_FORCE",

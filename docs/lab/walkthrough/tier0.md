@@ -21,12 +21,19 @@ Text in `code` is copied from the sandbox, exactly as it prints it; every such f
 7. A watch on the velocity: [Ball thrown straight up](preset:THROWN_UP)
 8. Both roots of the quadratic: [Ball thrown up from a ledge](preset:LEDGE_THROW)
 9. Slowing down, and a scheduled change: [Car braking to a stop](preset:BRAKING_CAR)
-10. No acceleration, no truncation: [Cruising at constant velocity](preset:CRUISING)
-11. Meetings: [Police car and speeder](preset:CHASE), [Two trains closing head-on](preset:HEAD_ON), [A dropped ball and a thrown ball meet](preset:DROPPED_AND_THROWN)
-12. Accelerations that change on schedule: [Rocket: burn, then coast](preset:ROCKET), [Accelerate, cruise, brake](preset:TRIP)
-13. A scene built by hand, edits mid-run, and the run written out
-14. Thought experiments on a line: [Achilles and the tortoise](preset:ACHILLES_AND_THE_TORTOISE), [A chase on a moving deck](preset:CHASE_ON_A_MOVING_DECK), [One meeting on three worlds](preset:ONE_MEETING_ON_THREE_WORLDS)
-15. The limit: a thrown ball
+10. A push added to gravity: [A push added to gravity](preset:ADDED_ACCELERATION)
+11. No acceleration, no truncation: [Cruising at constant velocity](preset:CRUISING)
+12. Meetings: [Police car and speeder](preset:CHASE), [Two trains closing head-on](preset:HEAD_ON), [A dropped ball and a thrown ball meet](preset:DROPPED_AND_THROWN)
+13. Accelerations that change on schedule: [Rocket: burn, then coast](preset:ROCKET) and [Accelerate, cruise, brake](preset:TRIP)
+14. A scene built by hand, edits mid-run, and the run written out
+15. Thought experiments on a line: [Achilles and the tortoise](preset:ACHILLES_AND_THE_TORTOISE), [A chase on a moving deck](preset:CHASE_ON_A_MOVING_DECK), [One meeting on three worlds](preset:ONE_MEETING_ON_THREE_WORLDS)
+16. Historical apparatus: [The Patriot's clock at Dhahran](preset:PATRIOT_CLOCK), [Galileo's folio 107v, in punti](preset:GALILEOS_FOLIO_107V), [A speed in proportion to the distance](preset:SPEED_PROPORTIONAL_TO_DISTANCE), [Leibniz's living force](preset:LEIBNIZ_LIVING_FORCE), [Mars Climate Orbiter: pounds read as newtons](preset:MARS_CLIMATE_ORBITER)
+17. Alternate universes, bent on a line: [Cruising on a lattice](preset:CRUISING_ON_A_LATTICE), [Zeno's race on a lattice](preset:ZENO_ON_A_LATTICE), [Time run backwards](preset:TIME_RUN_BACKWARDS), [A clock that rounds](preset:CLOCK_THAT_ROUNDS), [A clock without a least count](preset:CLOCK_WITHOUT_A_LEAST_COUNT), [Ranges that miss the truth](preset:RANGES_THAT_MISS)
+18. Speeds, meetings and finishes: [Cruising at five speeds](preset:CRUISING_SWEEP), [Two cars that may have met](preset:TWO_CARS_THAT_MAY_HAVE_MET), [The meeting of two ranges](preset:MEETING_OF_RANGES), [A chase at equal speeds](preset:CHASE_AT_EQUAL_SPEEDS), [Zeno's race at four speed ratios](preset:ZENO_SPEED_RATIOS), [The tortoise speeds up](preset:TORTOISE_SPEEDS_UP), [A timed finish](preset:TIMED_FINISH)
+19. Ranges in motion and a folio's roots: [A range in motion](preset:RANGE_IN_MOTION), [Range by its input](preset:RANGE_BY_ITS_INPUT), [Galileo's own roots on folio 116v](preset:GALILEOS_TRUNCATED_ROOTS)
+20. Galileo's ship: [Galileo's cabin: the jump fore and aft](preset:GALILEOS_SHIP_CABIN), [The deck jump at five ship speeds](preset:DECK_SPEED_SWEEP), [A ship that flutters](preset:SHIP_THAT_FLUTTERS)
+21. Galileo's plane, the Third Day: [Galileo's inclined plane, the Third Day](preset:GALILEOS_INCLINED_PLANE)
+22. The limit: a thrown ball
 
 ## 1. A body on a line and its clock: [Ball dropped from 20 m](preset:BALL_DROP)
 
@@ -244,7 +251,29 @@ Press Play again. Tier 0's car does not stay stopped: its −6 m/s² goes on act
 
 To keep the car stopped, add 6 m/s² to its acceleration at 5 s: a scheduled change adds to the acceleration the body has, so −6 + 6 = 0 from then on (A0.26). Reload the preset, select the car (click it on the track, or in the Objects list), and in the Inspector's Scheduled changes of acceleration type `6` in the acceleration field and `5` in the from t field, leave until t empty, then press Add change. The table lists `5 s` and `adds 6 m/s^2; total 0 m/s^2` under `at t` and `acceleration added`. Run to the stop and play on: at 6 s the car still reads `75.015 ± 0.015 m`, its acceleration `0 m/s^2`. A change lands on the first step boundary that reaches its moment (A0.26). Remove change takes the selected row away before the change has taken effect; once it has, it is refused until Reset.
 
-## 10. No acceleration, no truncation: [Cruising at constant velocity](preset:CRUISING)
+## 10. A push added to gravity: [A push added to gravity](preset:ADDED_ACCELERATION)
+
+### Load it
+
+Presets > Tier 0: A push added to gravity, or `python3 -m viz --preset ADDED_ACCELERATION`. A ball at rest at 100 m, with the Earth's pull at its surface, `-9.820223 m/s^2`, stepped every 0.001 s. The push is a scheduled change: select the ball, and the Inspector's schedule lists the change at `3 s`, adding `6 m/s^2`. A watch stops the scene when the ball reaches `x = 0 m`.
+
+### Look
+
+At t = 1 s, by hand, 100 − ½ × 9.820223 × 1² = 95.0899 m, falling at 9.820223 m/s. The run gives `95.0948 ± 0.005 m` at `-9.82022 ± 6e-8 m/s`, against the calculator's `95.0899 ± 3e-8 m`. The difference is Euler's lag, ½ × 9.820223 × 1 × 0.001 = 0.0049 m, inside the range.
+
+At t = 3 s, by hand, the ball is at 100 − 4.910112 × 9 = 55.8099 m, falling at 29.46067 m/s. The run gives `55.8237 ± 0.015 m` at `-29.4607 ± 1.8e-7 m/s`, against the calculator's `55.809 ± 2.7e-7 m`. The change takes effect at the first step whose time reaches 3 s, and from that step on the acceleration is the sum of the two.
+
+At t = 3.5 s, by hand, the speed is 29.46067 + 3.820223 × 0.5 = 31.37078 m/s. The run gives `40.6168 ± 0.016 m` at `-31.3708 ± 2.1e-7 m/s`, against the calculator's `40.6011 ± 3.7e-7 m`.
+
+At t = 4.5 s, the run gives `7.33783 ± 0.018 m` at `-35.191 ± 2.7e-7 m/s`, against the calculator's `7.32024 ± 6e-7 m`.
+
+At the stop, the ground is noticed at `4.707 ± 1.8e-15 s`. The event's window is `4.706 ± 0.0011 s`, from 4.7049 s to 4.7071 s, and it holds the calculator's moment, 4.70572 s, so the event is validated. At the noticed step the ball reads `-0.028155 ± 0.018 m` at `-35.9818 ± 2.8e-7 m/s`. The run's labelled model error for the uniform field over the fall is `0.000308 m`, the first omitted term of the planet's pull expanded about its surface. Without the push the ball lands at √(2 × 100 / 9.820223) = 4.5129 s, falling at 44.3 m/s, by hand.
+
+### What it shows
+
+One body with two stretches of constant acceleration, joined where position and velocity carry over. The velocity graph bends at 3 s from the slope −9.82 m/s² to the slope −3.82 m/s². The change adds to the acceleration the body already has, so the −9.82 m/s² from the start is still in the sum after 3 s (A0.26).
+
+## 11. No acceleration, no truncation: [Cruising at constant velocity](preset:CRUISING)
 
 ### Load it
 
@@ -254,7 +283,7 @@ At t = 10 s, by hand, 50 m. With no acceleration, the speed at the start of a st
 
 At t = 20.01 s, by hand, 100/5 = 20 s. After two thousand roundings the bike at 20 s stands 3.5 × 10⁻¹² m short of 100 m (the Readings write it `100 ± 4.2e-12 m`), so the step ending at 20.01 s is the one that notices the mark. The Events row: noticed `20.01 ± 2.9e-15 s`, window `19.99 to 20.01 s`, calculator `20 s`, `validated`. The window covers either step, as rounding alone may decide between them.
 
-## 11. Meetings: three presets
+## 12. Meetings: [Police car and speeder](preset:CHASE), [Two trains closing head-on](preset:HEAD_ON), [A dropped ball and a thrown ball meet](preset:DROPPED_AND_THROWN)
 
 A meeting watch asks when two bodies are at one place: the moment their positions' difference crosses zero, answered by the calculator from the difference of two closed forms. In the Watches panel choose the question meets and an Other body.
 
@@ -262,23 +291,27 @@ A meeting watch asks when two bodies are at one place: the moment their position
 
 Load it (`python3 -m viz --preset CHASE`). The police car at rest with `3 m/s^2`, the speeder at `30 m/s` beside it, one clock, a step of 0.01 s, and the watch `Police car meets Speeder`. Starting side by side is no meeting.
 
-At t = 10 s, by hand, the police car is at 1.5 × 100 = 150 m and the speeder at 300 m: the gap is widest when their velocities are equal, 30 m/s. Euler lags the police car by ½ × 3 × 10 × 0.01 = 0.15 m. The sandbox: `149.85 ± 0.15 m` and `300 ± 7.5e-12 m`, the police car at `30 ± 7.5e-13 m/s`.
+At t = 10 s, by hand, the police car is at 1.5 × 100 = 150 m and the speeder at 300 m, and the gap is widest where their velocities are equal, 30 m/s. Euler lags the police car by ½ × 3 × 10 × 0.01 = 0.15 m. The run gives the police car at `149.85 ± 0.16 m` at `30 ± 1.8e-12 m/s`, and the speeder at `300 ± 2.1e-11 m`.
 
-At t = 20.01 s, by hand, 1.5t² = 30t at t = 20 s, 600 m on, the police car at 60 m/s. At 20 s Euler's police car is 0.3 m behind, `599.7 ± 0.3 m` against the speeder's `600 ± 2.9e-11 m`; the gap closes in the step ending at 20.01 s. The Events row: noticed `20.01 ± 2.9e-15 s`, window `19.99 to 20.03 s`, calculator `20 s`, `validated`. The window is four steps wide: at 20.00 s and at 20.02 s the gap, −0.3 ± 0.3 m and +0.3003 ± 0.3003 m, touches zero, so the last boundary surely behind is 19.99 s and the first surely ahead is 20.03 s. Over the window the police car lies in `598.80041 to 601.80139 m` and moves at `59.97 to 60.09 m/s`.
+At t = 20 s, by hand, 1.5t² = 30t at t = 20 s, 600 m on, with the police car at 60 m/s. The run gives the police car at `599.7 ± 0.31 m` at `60 ± 8.7e-12 m/s`, against the calculator's `600 ± 4.6e-13 m`.
+
+At the stop, t = 20.01 s, the police car reads `600.3 ± 0.31 m` at `60.03 ± 8.7e-12 m/s`, and the speeder `600.3 ± 6.1e-11 m` at 30 m/s. The Events row is `Police car meets Speeder`, with the window `20.01 ± 0.021 s`, from 19.989 s to 20.031 s, about four steps wide. The window holds the calculator's 20 s, so the event is `validated`.
 
 ### [Two trains closing head-on](preset:HEAD_ON)
 
-Load it (`--preset HEAD_ON`). The eastbound train at 0 m moving at `20 m/s`, the westbound at `300 m` moving at `-10 m/s`: a velocity's sign is its direction along the line. By hand, 20t = 300 − 10t at t = 10 s, at 200 m. At 5 s the sandbox shows `100 ± 1.1e-12 m` and `250 ± 1e-11 m`, exact up to rounding. The meeting is noticed at `10 ± 1.1e-15 s`, window `9.99 to 10.01 s`, calculator `10 s`, `validated`; over the window the eastbound train lies in `199.8 to 200.2 m` and the westbound in `199.9 to 200.1 m`. Run on, they pass through each other: nothing at Tier 0 knows what a collision is (A0.31).
+Load it (`python3 -m viz --preset HEAD_ON`). The eastbound train at 0 m moving at `20 m/s`, the westbound at `300 m` moving at `-10 m/s`: a velocity's sign is its direction along the line. By hand, 20t = 300 − 10t at t = 10 s, at 200 m. At t = 5 s the run gives the eastbound train at `100 ± 3.8e-12 m`, against the calculator's `100 ± 4.3e-14 m`. Neither train accelerates, so the ranges are rounding alone.
+
+At the stop, `Stopped when Eastbound train meets Westbound train: t = 10 ± 3.6e-15 s`. The eastbound train reads `200 ± 1.1e-11 m` and the westbound `200 ± 2.5e-11 m`, so the two places agree within their ranges. The event's window, `10 ± 0.011 s`, holds the calculator's 10 s, and the event is `validated`. Run on, the trains pass through each other, since nothing at Tier 0 knows what a collision is (A0.31).
 
 ### [A dropped ball and a thrown ball meet](preset:DROPPED_AND_THROWN)
 
-Load it (`--preset DROPPED_AND_THROWN`). One ball let go from 20 m, another thrown up from 0 at 20 m/s, both given the same −9.8 m/s², stepped every 0.1 ms. By hand, the −4.9t² drops out of the difference: 20 − 20t = 0 at t = 1 s, 15.1 m up.
+Load it (`python3 -m viz --preset DROPPED_AND_THROWN`). One ball let go from 20 m and another thrown up from 0 at 20 m/s, both given the same `-9.820223 m/s^2`, the Earth's pull at its surface, stepped every 0.1 ms. By hand, the −4.910112t² drops out of the difference: 20 − 20t = 0 at t = 1 s, 15.09 m up.
 
-At t = 0.5 s, `18.775245 ± 0.00025 m` and `8.775245 ± 0.00025 m`, against the calculator's `18.775 ± 1.7e-15 m` and `8.775 ± 2e-15 m`: 10 m apart, both high by the same 4.9 × 0.5 × 0.0001 = 0.000245 m.
+At t = 0.5 s, the dropped ball reads `18.7727 ± 0.00025 m` at `-4.91011 ± 3e-8 m/s`, and the thrown ball reads `8.77272 ± 0.00025 m` at `15.0899 ± 3e-8 m/s`, against the calculator's `18.7725 ± 7.4e-9 m` and `8.77247 ± 7.4e-9 m`. The two are 10 m apart, and each is high by ½ × 9.820223 × 0.5 × 0.0001 = 0.000245 m.
 
-At t = 1 s, both read `15.10049 ± 0.00049 m`, and the meeting is noticed in the step ending at 1 s itself: noticed `1 ± 1.2e-16 s`, window `0.9999 to 1.0001 s`, calculator `1 s`, `validated`. Both balls run high by one Euler lag, so their gap is exact. The calculator could find the moment because one decimal written twice is one number, and −9.8 less −9.8 is exactly zero (A0.20).
+At the stop, t = 1 s, both balls read `15.0904 ± 0.0005 m`, against the calculator's `15.0899 ± 3e-8 m`. The dropped ball moves at `-9.82022 ± 6e-8 m/s` and the thrown ball at `10.1798 ± 6e-8 m/s`. The event's window, `1 ± 0.00011 s`, holds the calculator's 1 s, and the event is `validated`. The run's labelled model error for the uniform field over the fall is `6.28e-5 m`. The calculator finds the moment because −9.820223 less −9.820223 is exactly zero (A0.20).
 
-## 12. Accelerations that change on schedule: [Rocket: burn, then coast](preset:ROCKET) and [Accelerate, cruise, brake](preset:TRIP)
+## 13. Accelerations that change on schedule: [Rocket: burn, then coast](preset:ROCKET) and [Accelerate, cruise, brake](preset:TRIP)
 
 ### [Rocket: burn, then coast](preset:ROCKET)
 
@@ -305,7 +338,7 @@ Load it (`--preset TRIP`). The car starts with 2 m/s², and two changes add to i
 
 The stop is noticed at `35 ± 3.8e-15 s` in the window `34.99 to 35.01 s`, calculator `35 ± 3.8e-15 s`, `validated`. While braking, Euler ran ahead by the same 0.1 m it lagged while accelerating, so the nominal position came back to 550 m; the declared range is ± 0.2 m, both errors' bounds added. The 550 m is the area under the v(t) graph, a trapezoid: ½ × 10 × 20 + 20 × 20 + ½ × 5 × 20.
 
-## 13. A scene built by hand, edits mid-run, and the run written out
+## 14. A scene built by hand, edits mid-run, and the run written out
 
 ### The dropped ball, built by hand
 
@@ -329,39 +362,285 @@ File > Export run as CSV... (Ctrl+E) writes the whole run, a row per body per re
 
 The Assumptions panel (tabbed with the Explainer) lists every assumption the engine and the simulation hold, under Engine and Simulation: `A0.16  Forward Euler, its error declared`, `A0.29  Every step is checked`, and the rest, each with its statement, and a tooltip naming the code that enforces it and the tests that check it. Help > About Tier 0 gives the tier in one paragraph. The View menu's Calculator ring and curves and Error ranges hide or show the calculator's ring and dashed curves and the range bars and bands, and the Panels menu shows or hides each panel.
 
-## 14. Thought experiments on a line: three presets
+## 15. Thought experiments on a line: [Achilles and the tortoise](preset:ACHILLES_AND_THE_TORTOISE), [A chase on a moving deck](preset:CHASE_ON_A_MOVING_DECK), [One meeting on three worlds](preset:ONE_MEETING_ON_THREE_WORLDS)
 
 Three scenes put the tier's ideas to work on old puzzles. Each is a preset with its own explainer, and each is run here moment by moment.
 
 ### [Achilles and the tortoise](preset:ACHILLES_AND_THE_TORTOISE)
 
-Load it (`--preset ACHILLES_AND_THE_TORTOISE`). Achilles at `0 m` moving at `10 m/s`, the tortoise at `100 m` moving at `1 m/s`, stepped every millisecond. The Watches panel lists four of Zeno's places, `Achilles reaches x = 100 m`, `110 m`, `111 m` and `111.1 m`, and `Achilles meets Tortoise   (the scene stops here)`.
+Load it (`python3 -m viz --preset ACHILLES_AND_THE_TORTOISE`). Achilles at `0 m` moving at `10 m/s`, the tortoise at `100 m` moving at `1 m/s`, stepped every millisecond. The Watches panel lists four of Zeno's places, `Achilles reaches x = 100 m`, `110 m`, `111 m` and `111.1 m`, and `Achilles meets Tortoise   (the scene stops here)`.
 
-At t = 10 s, by hand, Achilles reaches the tortoise's start at 100/10 = 10 s; the tortoise has crawled 10 m on. The Events row: noticed `10 ± 1.3e-15 s`, window `9.999 to 10.001 s`, calculator `10 s`, `validated`. The Readings: Achilles `100 ± 2.8e-11 m`, the tortoise `110 ± 4.8e-11 m`.
+At t = 10 s, by hand, Achilles reaches the tortoise's start at 100/10 = 10 s, when the tortoise has crawled 10 m on. The run gives Achilles at `100 ± 5.7e-11 m` and the tortoise at `110 ± 1.5e-10 m`. The event `Achilles reaches x = 100 m` has the window `10 ± 0.0011 s`, and it is validated.
 
-At t = 11, 11.1, 11.11 s, each of the next three events is noticed a tenth as long after the last: `11 ± 1.4e-15 s`, `11.1 ± 1.8e-15 s`, `11.11 ± 2e-15 s`, each in a window 2 ms wide around it, each `validated`. At 11.11 s the tortoise reads `111.11 ± 5.3e-11 m`, one centimetre ahead.
+At t = 11 s, 11.1 s and 11.11 s the run gives Achilles at `110 ± 7.2e-11 m`, `111 ± 7.3e-11 m` and `111.1 ± 7.3e-11 m`, and the tortoise at `111 ± 1.6e-10 m`, `111.1 ± 1.6e-10 m` and `111.11 ± 1.6e-10 m`. Each of the next places is reached a tenth as long after the last. The windows are `11 ± 0.0011 s`, `11.1 ± 0.0011 s` and `11.11 ± 0.0011 s`, each validated.
 
-At t = 11.112 s, by hand, 10 + 1 + 0.1 + … = 10/(1 − 1/10) = 100/9 = 11.1111 s, at 1000/9 = 111.111 m. The meeting: noticed `11.112 ± 1.3e-15 s`, window `11.111 to 11.112 s`, calculator `11.1111 ± 8.9e-16 s`, `validated`, Achilles over the window within `111.115 ± 0.005 m`. Zeno's sum of infinitely many steps has a value, and the clock reaches it in 11 112 steps of 1 ms. Every range here is rounding alone, about 10⁻¹¹ m: with no acceleration, Euler's step is the exact motion.
+At t = 11.112 s, by hand, 10 + 1 + 0.1 + … = 10/(1 − 1/10) = 100/9 = 11.1111 s, at 1000/9 = 111.111 m. The stop is reached at `11.112 ± 3.6e-15 s`. The meeting's window is `11.1115 ± 0.00051 s`, from 11.111 s to 11.112 s, and Achilles reads `111.12 ± 7.3e-11 m` and the tortoise `111.112 ± 1.6e-10 m`, both validated. Zeno's infinite sum has a value, and the clock reaches it in 11 112 steps of 1 ms. The ranges here are rounding alone, about 10⁻¹⁰ m, since with no acceleration Euler's step is the exact motion.
 
 ### [A chase on a moving deck](preset:CHASE_ON_A_MOVING_DECK)
 
-Load it (`--preset CHASE_ON_A_MOVING_DECK`). Five bodies on one line, stepped every 0.01 s: the `Mast` moving at `5 m/s`; on deck a cat at `5 m/s` with `1 m/s^2` and a mouse at `7 m/s`; on the quay a cat at rest with `1 m/s^2` and a mouse at `2 m/s`. Two meeting watches; the scene stops at 5 s.
+Load it (`python3 -m viz --preset CHASE_ON_A_MOVING_DECK`). Five bodies on one line, stepped every 0.01 s: the `Mast` moving at `5 m/s`; on deck a cat at `5 m/s` with `1 m/s^2` and a mouse at `7 m/s`; on the quay a cat at rest with `1 m/s^2` and a mouse at `2 m/s`. Two meeting watches, and the scene stops at 5 s.
 
-At t = 2 s, the Readings: the mast `10 ± 5.2e-14 m`; the deck cat `11.99 ± 0.01 m` and the deck mouse `14 ± 4.8e-14 m`; the quay cat `1.99 ± 0.01 m` and the quay mouse `4 ± 4.2e-15 m`. Take the mast's 10 m from the deck's numbers: 1.99 m and 4 m, the quay's numbers exactly. The ± 0.01 m is Euler's lag, ½ × 1 × 2 × 0.01 m, the same on both cats.
+At t = 2 s, the run gives the Mast at `10 ± 9.1e-14 m`, the deck cat at `11.99 ± 0.011 m` (calculator `12 m`), the deck mouse at `14 ± 2.1e-13 m`, the quay cat at `1.99 ± 0.011 m` (calculator `2 m`) and the quay mouse at `4 ± 5.9e-14 m`. The quay's numbers are the deck's numbers less the mast's 10 m. The ± 0.011 m is Euler's lag, ½ × 1 × 2 × 0.01 = 0.01 m, with its rounding, and it is the same on both cats.
 
-At t = 4.01 s, by hand, ½t² = 2t on the quay and 5t + ½t² = 7t on the deck: both at 4 s, at 8 m and at 28 m. The Events rows: `Cat on deck meets Mouse on deck`, noticed `4.02 ± 7.3e-16 s`, window `3.99 to 4.03 s`, calculator `4 s`, `validated`, the cat over the window within `28.0703 ± 0.2 m`; `Cat on the quay meets Mouse on the quay`, noticed `4.01 ± 6.4e-16 s`, the same window and calculator, `validated`, the cat within `8.0203 ± 0.1 m`. Euler's nominal gap is exactly zero at 4.01 s in both chases, and rounding put the deck's on the other side; the windows agree.
+At t = 4.01 s, by hand, ½t² = 2t on the quay and 5t + ½t² = 7t on the deck: both cats meet their mice at 4 s, at 8 m and at 28 m. The run gives the deck cat at `28.07 ± 0.021 m` and its mouse at `28.07 ± 8.7e-13 m`, and the quay cat at `8.02 ± 0.021 m` and its mouse at `8.02 ± 1.8e-13 m`. The Events rows are `Cat on deck meets Mouse on deck` and `Cat on the quay meets Mouse on the quay`, each with the window `4.01 ± 0.021 s`, from 3.989 s to 4.031 s, and each validated.
 
-At t = 5 s, the deck cat `37.475 ± 0.025 m`, its mouse `35 m`, the mast `25 m`; the quay cat `12.475 ± 0.025 m`, its mouse `10 m`. The chase on the deck is the chase on the quay, carried along at 5 m/s.
+At t = 5 s, the Mast is at `25 m`, the deck cat at `37.475 ± 0.026 m` (calculator `37.5 m`), its mouse at `35 m`, the quay cat at `12.475 ± 0.026 m` (calculator `12.5 m`) and its mouse at `10 m`. The chase on the deck is the chase on the quay, carried along at 5 m/s.
 
 ### [One meeting on three worlds](preset:ONE_MEETING_ON_THREE_WORLDS)
 
-Load it (`--preset ONE_MEETING_ON_THREE_WORLDS`). Six bodies, upright: on each of the Earth, the Moon and Jupiter a ball dropped from `20 m` and one thrown up from `0 m` at `20 m/s`, given `-9.82`, `-1.62` and `-24.79 m/s^2`. Three meeting watches; the scene stops at 1.2 s.
+Load it (`python3 -m viz --preset ONE_MEETING_ON_THREE_WORLDS`). Six bodies, upright: on each of the Earth, the Moon and Jupiter, a ball dropped from `20 m` and one thrown up from `0 m` at `20 m/s`. The run's velocities fix the pulls. At 0.5 s the dropped balls read `-4.91011`, `-0.812109` and `-12.3933 m/s`, so the accelerations are 9.82022, 1.62422 and 24.7866 m/s². Three meeting watches, and the scene stops at 1.2 s.
 
-At t = 0.5 s, the Readings: on the Earth `18.775 ± 0.0025 m` and `8.77495 ± 0.0025 m`; on the Moon `19.7979 ± 0.00041 m` and `9.79791 ± 0.00041 m`; on Jupiter `16.9074 ± 0.0062 m` and `6.90745 ± 0.0062 m`. Each pair is 10 m apart: the gap is 20 − 20t on every world.
+At t = 0.5 s, the Earth's pair reads `18.7749 ± 0.0025 m` and `8.77493 ± 0.0025 m`, the Moon's `19.7974 ± 0.00041 m` and `9.79738 ± 0.00041 m`, and Jupiter's `16.9079 ± 0.0073 m` and `6.90788 ± 0.0073 m`. Each pair is 10 m apart: the gap is 20 − 20t on every world, because a shared acceleration drops out of every relative motion.
 
-At t = 1 s, all three meetings, noticed at `1 s` (the Moon's and Jupiter's) and `1.001 s` (the Earth's), each window holding the calculator's `1 s`, each `validated`. The meeting places over the windows: `15.0949 ± 0.015 m`, `19.1908 ± 0.0024 m` and `7.61732 ± 0.062 m`; by hand 20 − ½g: 15.09, 19.19 and 7.605 m. A shared acceleration drops out of every relative motion.
+At t = 1 s, each pair meets. The Earth's and the Moon's events have windows `1 ± 0.0011 s` and Jupiter's `1 ± 0.0021 s`, each holding the calculator's 1 s, and all three are validated. At t = 1 s both balls of the Earth's pair read `15.0948 ± 0.005 m`, both of the Moon's `19.1887 ± 0.00082 m`, and both of Jupiter's `7.61913 ± 0.017 m`. By hand, 20 − ½g gives 15.0899, 19.1879 and 7.6067 m, the calculator's values.
 
-## 15. The limit: a thrown ball
+At the stop, t = 1.2 s, the three pairs have passed through each other. The run's labelled model errors for the uniform field over each fall are `6.17e-5 m` on the Earth, `3.74e-5 m` on the Moon and `1.39e-5 m` on Jupiter.
+
+## 16. Historical apparatus: [The Patriot's clock at Dhahran](preset:PATRIOT_CLOCK), [Galileo's folio 107v, in punti](preset:GALILEOS_FOLIO_107V), [A speed in proportion to the distance](preset:SPEED_PROPORTIONAL_TO_DISTANCE), [Leibniz's living force](preset:LEIBNIZ_LIVING_FORCE), [Mars Climate Orbiter: pounds read as newtons](preset:MARS_CLIMATE_ORBITER)
+
+Five presets rebuild an old apparatus. Each has its own explainer, its figures come from the record it names, and the Evidence panel sets the run beside the record's figure.
+
+### [The Patriot's clock at Dhahran](preset:PATRIOT_CLOCK)
+
+Load it (`python3 -m viz --preset PATRIOT_CLOCK`). A Scud at `1676.4 ± 6.9e-13 m/s` (3750 mph) and a Range gate at the same speed times the clock's held fraction. The clock adds 0.1 s per tick, held in a register of 23 binary places. The step is 360 s, a tenth of an hour, and the run stops at 100 h (360000 s).
+
+At t = 1 h (`at 3600 s`), by hand, the register loses 36000 × 0.1 × 2⁻²⁰ = 0.0034332 s, and the gate trails the Scud by 1676.4 × 0.0034332 = 5.7554 m. The run gives the Scud at `6.03504e6 ± 6.6e-9 m` and the gate at `6.03503e6 ± 8.4e-9 m`. The printed figures carry six digits, so the 5.76 m between them lies below their resolution. The Evidence panel gives the gap directly as `5.75546 m`, and the lag as `0.00343323 s`.
+
+At t = 8 h (`at 28800 s`), the run gives both bodies at `4.82803e7 m` to six digits, and the Evidence panel gives the lag as `0.0274658 s` and the gate shift as `46.0437 m`.
+
+At the stop, t = 100 h, the Scud is at `6.03504e8 ± 4.9e-5 m` and the gate at `6.03503e8 ± 4.9e-5 m`, the gate `575.546 m` behind it. By hand, 1676.4 × 0.343323 = 575.55 m.
+
+The Evidence panel sets the GAO's figures beside these. The lags agree with the printed `0.0034 s`, `0.0275 s` and `0.3433 s`, and the gate shifts with the report's `7`, `55` and `687 m`. Each verdict reads `undecided`, because the report states no uncertainty for its figures, so the agreement has no σ to test against.
+
+### [Galileo's folio 107v, in punti](preset:GALILEOS_FOLIO_107V)
+
+Load it (`python3 -m viz --preset GALILEOS_FOLIO_107V`). A ball rolls from rest on a line and is stepped to 4.4 s. Eight watches each notice one of the folio's eight distances, converted to metres by the preset's scale, at its own moment, and the run goes on to 4.4 s. Their windows are `0.542 ± 0.0011 s`, `1.093 ± 0.0011 s`, `1.654 ± 0.0011 s`, `2.197 ± 0.0011 s`, `2.75 ± 0.0011 s`, `3.308 ± 0.0011 s`, `3.856 ± 0.0011 s` and `4.394 ± 0.0011 s`, and every one is validated. The windows lie about 0.55 s apart, the beats of Drake's reading.
+
+At t = 1 s, the run gives the ball at `0.102345 ± 0.00011 m` at `0.204894 ± 1.3e-14 m/s`, against the calculator's `0.102447 m`. The speed is twice the distance over the time, as the calculator's speed of 0.204894 m/s shows.
+
+At t = 2 s, the run gives `0.409583 ± 0.00021 m` at `0.409788 ± 6.2e-14 m/s`, against the calculator's `0.409788 m`.
+
+At t = 4.4 s, the run gives `1.98292 ± 0.00046 m` at `0.901533 ± 2.3e-13 m/s`, against the calculator's `1.98337 ± 4.3e-15 m`. The calculator lies inside the range, at its upper end.
+
+The Evidence panel fits the folio's eight distances, 32, 130, 298, 526, 824, 1192, 1620 and 2104 punti, to d = k n²/2 and to a linear law. The square law's fitted power of the time is `2.01414 ± 0.00365`, which the panel reads as `3.88 sigma, in tension`. The linear law's power is 1, which the panel reads as `278.02 sigma, disagrees`. The ± 0.00365 is the scatter of the fit about its curve, since the folio states no uncertainty of its own, so these σ are fit scatter.
+
+### [A speed in proportion to the distance](preset:SPEED_PROPORTIONAL_TO_DISTANCE)
+
+Load it (`python3 -m viz --preset SPEED_PROPORTIONAL_TO_DISTANCE`). Three bodies on a line, stepped to 3 s: Sagredo's ball from rest, Sagredo's ball nudged to 0.001 m, and Galileo's ball, which has `1 m/s^2` of its own. The rule for Sagredo's balls is that the speed is the distance fallen, so `v = x` per second.
+
+The ball from rest stays at `0 m` at every moment, because the rule gives it no speed to begin with.
+
+At t = 1 s, the nudged ball reads `0.00271692 ± 1.4e-6 m` at `0.00271692 ± 1.4e-6 m/s`, against the calculator's `0.00271828 m`, which is 0.001 e¹. At t = 2 s it reads `0.00738168 ± 7.4e-6 m`, against `0.00738906 m`, which is 0.001 e². At t = 3 s it reads `0.0200555 ± 3.1e-5 m`, against `0.0200855 m`, which is 0.001 e³.
+
+Galileo's ball at the same moments reads `0.4995 ± 0.00051 m` at 1 s, `1.999 ± 0.0011 m` at 2 s and `4.4985 ± 0.0016 m` at 3 s, with speeds of 1, 2 and 3 m/s. Its calculator gives ½ × 1 × 3² = 4.5 m at 3 s.
+
+By hand, a speed proportional to distance doubles the distance in ln 2 / 1 s = 0.6931 s from any start. A ball needs the same time to go from 1 mm to 2 mm as from 2 mm to 4 mm. Salviati's refutation in the Third Day of *Two New Sciences* rests on this doubling time.
+
+### [Leibniz's living force](preset:LEIBNIZ_LIVING_FORCE)
+
+Load it (`python3 -m viz --preset LEIBNIZ_LIVING_FORCE`). Two bodies in a plane. A, one pound, starts four feet up at `(0, 1.2192 ± 2.3e-16) m`, and B, four pounds, starts one foot up at `(0.5, 0.3048 ± 5.6e-17) m`. One pound is 0.45359237 kg and one foot 0.3048 m, so the masses are 0.45359 kg and 1.81437 kg. The run stops when A reaches `y = 0 m`.
+
+Each body starts with m g h = 0.45359 × 9.820223 × 1.2192 = 5.4308 J for A, and 1.81437 × 9.820223 × 0.3048 = 5.4308 J for B. The run's system mechanical energy at the start is `10.8616 ± 1.3e-7 J`, the sum of the two.
+
+At t = 0.2 s, A reads `1.02289 ± 9.9e-5 m` at `-1.96404 ± 3.6e-8 m/s`, against the calculator's `1.0228 m`. B reads `0.108494 ± 9.9e-5 m` at the same speed.
+
+At t = 0.4 s, A reads `0.433779 ± 0.0002 m` at `-3.92809 ± 7.3e-8 m/s`, and B reads `-0.480621 ± 0.0002 m`, below the floor. The run's B passes `y = 0 m` at `0.2492 ± 0.00011 s`, and A at `0.4984 ± 0.00011 s`. Both events are validated.
+
+At the stop, A reads `|x| ≤ 0.00049 m` at `-4.8944 ± 9.1e-8 m/s`, and B reads `-0.91464 ± 0.00025 m` at the same speed.
+
+At the floor, A has the speed √(2 × 9.820223 × 1.2192) = 4.8944 m/s, and B has √(2 × 9.820223 × 0.3048) = 2.4472 m/s. Their quantities of motion, m v, are 0.45359 × 4.8944 = 2.2202 kg m/s for A and 1.81437 × 2.4472 = 4.4404 kg m/s for B, which differ. Their living forces, m v², are both 0.45359 × 4.8944² = 10.8616 J and 1.81437 × 2.4472² = 10.8616 J, which agree.
+
+The run's system momentum at the stop is `(-6.96926e-7, -11.1003 ± 2.1e-7) kg m/s`, against zero at the start. The run marks momentum as changing from `t = 0.0001 s`, because the planet's pull acts from outside the two bodies. By hand, (0.45359 + 1.81437) × 4.8944 = 11.1 kg m/s, the momentum the pull adds to the pair.
+
+### [Mars Climate Orbiter: pounds read as newtons](preset:MARS_CLIMATE_ORBITER)
+
+Load it (`python3 -m viz --preset MARS_CLIMATE_ORBITER`). Two readings of one set of impulses. `As flown` takes the file's figures in pound-force seconds, and `As navigated` reads the same figures as newton seconds. The run stops at 10 s.
+
+At t = 5 s, the flown body reads `0.0222367 ± 4.5e-6 m` at `0.00889644 ± 9.7e-16 m/s`, against the calculator's `0.0222411 m`. The navigated body reads `0.004999 ± 1.1e-6 m` at `0.002 m/s`, against the calculator's `0.005 m`.
+
+At the stop, t = 10 s, the flown body reads `0.097852 ± 8.9e-6 m` at `0.0177929 m/s`, and the navigated body `0.021998 ± 2.1e-6 m` at `0.004 m/s`. The ratio of the two positions, 0.097852 / 0.021998 = 4.448, is the ratio of the two units. By hand, 1 lbf = 4.4482216 N exactly.
+
+The Evidence panel sets the factor `4.44822` beside the report's `4.45`, and reads the verdict as `undecided`, because the report states no uncertainty for its factor.
+
+## 17. Alternate universes, bent on a line: [Cruising on a lattice](preset:CRUISING_ON_A_LATTICE), [Zeno's race on a lattice](preset:ZENO_ON_A_LATTICE), [Time run backwards](preset:TIME_RUN_BACKWARDS), [A clock that rounds](preset:CLOCK_THAT_ROUNDS), [A clock without a least count](preset:CLOCK_WITHOUT_A_LEAST_COUNT), [Ranges that miss the truth](preset:RANGES_THAT_MISS)
+
+Six worlds each bend one assumption of our universe. A bent rule shows in purple in the Universe panel, in the group of its assumption (A0.2, A0.8, A0.17, A0.44), and the group's row gives our rule beside this universe's. Each preset loads with its bend in place. To see our rule, load the preset, press "Ours" in the group's row before the run begins (a bend is greyed out once the run has begun), and then press Play or Run to stop. The Readings then give our rule's numbers, which the stages set beside the bent world's.
+
+### [Cruising on a lattice](preset:CRUISING_ON_A_LATTICE)
+
+Load it (`python3 -m viz --preset CRUISING_ON_A_LATTICE`). The bent assumption is A0.2, the lattice of speeds: this universe has cells of 1 mm and ticks of 1 ms, so a speed is a whole number of cells a tick. Our universe has no lattice, and a speed is any real number. The two carts are `Fast`, at 10 m/s from 0 m, and `Slow`, at 1 m/s from 0 m. Both speeds are whole numbers of cells a tick (10 cells and 1 cell), so the lattice admits them.
+
+The run stops when `Slow` reaches 100 m, at `t = 100 ± 2.9e-14 s`, after 100000 steps. The Readings give `Fast` at `x = 1000 ± 7.4e-9 m` against the calculator's `1000 ± 3.5e-13 m`, and `Slow` at `x = 100 ± 5.8e-10 m` against `100 ± 2.9e-14 m`. The event `Fast reaches x = 100 m` has window `10 ± 0.0011 s`, and `Slow reaches x = 100 m` has window `100 ± 0.0011 s`; both are `validated`.
+
+By hand, the arrival times are 100 m / 10 m/s = 10 s and 100 m / 1 m/s = 100 s. Our universe gives the same two times, so the bent law moves no arrival here. It widens the ranges: the bent run carries a radius of `7.4e-9 m` at 1000 m, where the calculator's own range is `3.5e-13 m`.
+
+### [Zeno's race on a lattice](preset:ZENO_ON_A_LATTICE)
+
+Load it (`python3 -m viz --preset ZENO_ON_A_LATTICE`). Achilles starts at 0 m at 10 m/s and the tortoise at 100 m at 1 m/s. The bent assumption is again A0.2, with cells of 1 mm. The run stops when they meet, at `t = 11.112 ± 3.6e-15 s` after 11112 steps. Achilles is at `x = 111.12 ± 7.3e-11 m` and the tortoise at `x = 111.112 ± 1.6e-10 m`. The event `Achilles meets Tortoise` has window `11.1115 ± 0.00051 s`, `validated`, which runs from 11.111 s to 11.112 s.
+
+By hand, in our universe the gap closes at 10 − 1 = 9 m/s from 100 m, so the meeting falls at 100 / 9 = 11.1111 s. That moment lies inside the lattice's window. On the lattice the meeting is pinned between two ticks, and the window's width of 0.001 s is the tick.
+
+### [Time run backwards](preset:TIME_RUN_BACKWARDS)
+
+Load it (`python3 -m viz --preset TIME_RUN_BACKWARDS`). The bent assumption is A0.17, which fixes a step as a positive time; this world allows a negative one. The step is `-0.001 s`, and the ball starts from the forward run's end, `x = 20.3694 ± 3.6e-15 m` and `v = 0.35956 ± 5.6e-17 m/s`, under the Earth's surface pull of `9.82022 m/s^2`. The run stops at `t = -2 s`.
+
+At `t = -0.001 s`, by hand, the velocity rises by 9.82022 × 0.001 = 0.00982 m/s, to 0.36938 m/s. The run gives `x = 20.369 ± 5e-6 m` and `v = 0.36938 ± 6e-11 m/s`. At the stop, `t = -2 s`, the run gives the ball at `x = 0.0196335 ± 0.0099 m`, with `v = 20 ± 1.2e-7 m/s`. The calculator's closed form gives `x = 0.0098133 ± 1.2e-7 m`. The difference, 0.0098202 m, is by hand ½ × 9.82022 × 2 × 0.001 = 0.0098202 m: Euler's lag over a backward run of 2 s. The ball ends 0.0196 m above the origin, and the equations' own answer is 0.0098 m above it.
+
+### [A clock that rounds](preset:CLOCK_THAT_ROUNDS)
+
+Load it (`python3 -m viz --preset CLOCK_THAT_ROUNDS`). The bent assumption is A0.44, the register's rounding of its tick. The register holds a tenth of a second in 23 binary places, and this world rounds to the nearest place. The Scud runs at `1676.4 ± 6.9e-13 m/s` and the range gate at the same speed, times the register's held fraction. The run stops at `t = 360000 s`, 100 h.
+
+At t = 1 h (`at 3600 s`) the run gives the Scud at `x = 6.03504e6 ± 6.6e-9 m` and the gate at `x = 6.03504e6 ± 8.4e-9 m`. At t = 8 h both read `4.82803e7 ± 3.3e-7 m`. At the stop, both read `6.03504e8 ± 4.9e-5 m` to the six digits the run prints. The register's lag, from the scene's `register_lag()`, is `-0.0858307 ± 1.2e-8 s` at 100 h: the clock stands 0.0858307 s ahead.
+
+By hand, the gate's lead is the speed times the lag, 1676.4 × 0.0858307 = 143.887 m ahead of the Scud. Six digits of 6.03504e8 m cannot show a 143.9 m lead, so the lead shows in the register's reading, and the printed positions need more digits to show it. Our universe cuts the tick toward zero: its clock lags 0.343323 s and its gate falls 575.546 m behind the Scud at 100 h (section 16). The rounding world's lag is a quarter of ours, on the other side of zero, and its gate still misses the intercept by 143.9 m.
+
+### [A clock without a least count](preset:CLOCK_WITHOUT_A_LEAST_COUNT)
+
+Load it (`python3 -m viz --preset CLOCK_WITHOUT_A_LEAST_COUNT`). The bent assumption is A0.44 set to "exact": the register keeps the tenth of a second as the real number it is. The run stops at 100 h. The Scud and the gate read `6.03504e8 ± 4.9e-5 m` to the printed digits, and the register's lag is `0 s`, so the gate never falls behind.
+
+The calculator's gate reads `6.03504e8 ± 7.2e-7 m`. By hand, 1676.4 × 360000 = 6.03504e8 m, with no lag term. Our universe's 575.546 m is the price of the 23 places: 0.8 of a tick cut at each of 3.6 million ticks.
+
+### [Ranges that miss the truth](preset:RANGES_THAT_MISS)
+
+Load it (`python3 -m viz --preset RANGES_THAT_MISS`). The bent assumption is A0.8, the outward rounding of every range. Without it, a range's ends are where the floating-point arithmetic put them. The run has one body at 0 m moving at 1 m/s, stepped by 0.1 s and stopped at `t = 1.3 s` after 13 steps.
+
+The bent run reads `x = 1.3 ± 2.3e-16 m`. The float 1.3 is 1.3000000000000000444, 4.4e-17 above the exact 1.3, so the bent range [1.3, 1.3000000000000003] lies above the exact answer and does not hold it. Our universe, with the ends rounded outward, reads `x = 1.3 ± 8.9e-16 m`, a range that holds 1.3. The bent range is 3.9 times narrower, and it is wrong.
+
+Stepped on to `t = 1.8 s` in this world, the run is refused: `ValidationError` at `t = 1.8 ± 2.7e-16 s`, where the simulated `x = 1.8 ± 7.2e-16 m` and the calculator's `x = 1.8 ± 2.7e-16 m` have ranges that do not overlap. Our universe runs to 1.8 s with the two ranges overlapping, so the refusal falls on a motion that is correct.
+
+## 18. Speeds, meetings and finishes: [Cruising at five speeds](preset:CRUISING_SWEEP), [Two cars that may have met](preset:TWO_CARS_THAT_MAY_HAVE_MET), [The meeting of two ranges](preset:MEETING_OF_RANGES), [A chase at equal speeds](preset:CHASE_AT_EQUAL_SPEEDS), [Zeno's race at four speed ratios](preset:ZENO_SPEED_RATIOS), [The tortoise speeds up](preset:TORTOISE_SPEEDS_UP), [A timed finish](preset:TIMED_FINISH)
+
+Seven presets, each about bodies that move at constant speeds, or at a speed that changes on a schedule, and when they reach a place or one another. Each loads with its ranges in place: a speed written as `(2.95, 3.05) m/s` in the preset is the range [2.95, 3.05] m/s, and the Readings print it as `3 ± 0.051 m/s`. Each preset is our universe's law, so no bend needs undoing.
+
+### [Cruising at five speeds](preset:CRUISING_SWEEP)
+
+Load it (`python3 -m viz --preset CRUISING_SWEEP`). Five carts start at 0 m with speeds 2, 5, 10, 20 and 40 m/s, and the step is `0.01 s`. Each cart has a watch for its arrival at 100 m, and the scene stops at the first of them, `Cart 2 m/s reaches x = 100 m`. Press Play, or Run to stop, and watch the track: the 40 m/s cart crosses the 100 m mark first, and the 2 m/s cart last.
+
+The run stops at `t = 50.01 ± 1.5e-14 s`, after 5001 steps. At the stop the carts read `x = 100.02 ± 3e-11 m` (2 m/s), `250.05 ± 7.1e-11 m` (5 m/s), `500.1 ± 1.5e-10 m` (10 m/s), `1000.2 ± 2.9e-10 m` (20 m/s) and `2000.4 ± 5.7e-10 m` (40 m/s). Each calculator agrees within its range.
+
+The Events table gives the five arrivals, each validated: `50 ± 0.011 s` for 2 m/s, `20 ± 0.011 s` for 5 m/s, `10 ± 0.011 s` for 10 m/s, `5 ± 0.011 s` for 20 m/s and `2.5 ± 0.011 s` for 40 m/s. By hand, each time is 100 m / v. Doubling the speed halves the time, and the product of speed and time stays at 100 m.
+
+### [Two cars that may have met](preset:TWO_CARS_THAT_MAY_HAVE_MET)
+
+Load it (`python3 -m viz --preset TWO_CARS_THAT_MAY_HAVE_MET`). `Car ahead` starts at 5 m and `Car behind` at 0 m, both at `3 ± 0.051 m/s`. The step is `0.01 s`, and the scene stops at `t = 80 s`. The meeting watch is set before the run.
+
+The watch refuses to answer. At the start the status line reads that the calculator cannot answer the meeting watch, because the velocity between the two cars, `0 ± 0.1 m/s`, may be zero within its range (A0.11). The ranges cannot decide whether the gap closes, so the watch does not report a meeting. The run goes on to the stop regardless, and the readings at 80 s are `Car ahead: x = 245 ± 4.1 m` and `Car behind: x = 240 ± 4.1 m`, each at `v = 3 ± 0.051 m/s`. By hand, the gap is 5 m at every moment, and its range is the sum of the two speeds' ranges over 80 s.
+
+Look at the Readings: the calculator gives the same `245 ± 4.1 m` and `240 ± 4.1 m`. The verdict is the refusal, and the readings are the calculator's own. The lesson is the one the preset names: two ranges that overlap at zero keep the meeting undecided until the gap's range reaches zero.
+
+### [The meeting of two ranges](preset:MEETING_OF_RANGES)
+
+Load it (`python3 -m viz --preset MEETING_OF_RANGES`). Achilles starts at 0 m at `10 ± 0.11 m/s`, and the tortoise at `100 ± 0.5 m` at `1 ± 0.051 m/s`. The step is `0.001 s`, and the scene stops when they meet.
+
+The run stops at `t = 11.112 ± 3.6e-15 s`, after 11112 steps. Achilles is at `111.12 ± 1.2 m` and the tortoise at `111.112 ± 1.1 m`. The event `Achilles meets Tortoise` has window `11.115 ± 0.25 s` and is `validated`: the window holds the calculator's meeting moment.
+
+By hand, the gap of 100 ± 0.5 m closes at 9 m/s, so the meeting is at 100 / 9 = 11.111 s with the range widened by the speeds' ranges. The window is 0.5 s wide, ±0.25 s, because each range carries its own error into the meeting moment. Compare this with Zeno's race at four speed ratios below, whose speeds carry only the rounding of binary arithmetic and whose meetings are narrow windows.
+
+### [A chase at equal speeds](preset:CHASE_AT_EQUAL_SPEEDS)
+
+Load it (`python3 -m viz --preset CHASE_AT_EQUAL_SPEEDS`). Achilles starts at 0 m and the tortoise at 100 m, both at `10 m/s`. The step is `0.001 s`, and the scene stops at `t = 30 s`.
+
+The gap is 100 m at every moment, since both bodies move at 10 m/s. The run gives `Achilles: x = 300 ± 4.6e-11 m` and `Tortoise: x = 400 ± 8.2e-11 m` at 30 s, and the calculator agrees with each. The Events table is empty: the meeting watch has no moment, because the gap never closes. By hand, the tortoise is 100 m ahead at every time, 400 m − 300 m.
+
+### [Zeno's race at four speed ratios](preset:ZENO_SPEED_RATIOS)
+
+Load it (`python3 -m viz --preset ZENO_SPEED_RATIOS`). Achilles starts at 0 m at 10 m/s, and four tortoises start at 100 m at 5, 2, 1 and 0.1 m/s. The step is `0.001 s`, and the scene stops at `t = 21 s`. Each tortoise has its own meeting watch.
+
+The four meetings, each validated, are: `20 ± 0.0011 s` (5 m/s), `12.5 ± 0.0011 s` (2 m/s), `11.1115 ± 0.00051 s` (1 m/s) and `10.1015 ± 0.00051 s` (0.1 m/s). By hand, each meeting is at 100 / (10 − v) s: 100 / 5 = 20 s, 100 / 8 = 12.5 s, 100 / 9 = 11.111 s and 100 / 9.9 = 10.101 s. The meeting falls toward 10 s as the tortoise's speed falls toward 0.
+
+At 21 s the positions are `Achilles: x = 210 ± 2.6e-10 m`, the 5 m/s tortoise at `205 ± 5.2e-10 m`, the 2 m/s at `142 ± 2e-10 m`, the 1 m/s at `121 ± 3e-10 m` and the 0.1 m/s at `102.1 ± 3e-10 m`. By hand, the 0.1 m/s tortoise is at 100 + 0.1 × 21 = 102.1 m.
+
+### [The tortoise speeds up](preset:TORTOISE_SPEEDS_UP)
+
+Load it (`python3 -m viz --preset TORTOISE_SPEEDS_UP`). Achilles starts at 0 m at 10 m/s, and the tortoise at 100 m at 1 m/s, gaining `0.1 m/s^2`. The step is `0.001 s`, and the scene stops at `t = 200 s`. The tortoise's acceleration is a schedule on its body, so the gap's equation is a quadratic.
+
+The Events table gives two meetings, both validated: `11.8975 ± 0.00051 s` and `168.103 ± 0.0016 s`. By hand, the tortoise is at x = 100 + t + 0.05 t² and Achilles at 10 t. Equal positions give 0.05 t² − 9 t + 100 = 0, with roots t = (9 ± √61) / 0.1 = 11.8975 s and 168.1025 s. Achilles reaches the tortoise at 11.8975 s. The tortoise then speeds past 10 m/s at 90 s, pulls ahead, and Achilles reaches it again at 168.103 s.
+
+At 200 s the Readings give `Achilles: x = 2000 ± 3e-8 m` and `Tortoise: x = 2299.99 ± 0.011 m`, at `v = 21 ± 3.6e-10 m/s`. By hand, the tortoise is at 100 + 200 + 0.05 × 200² = 2300 m with v = 1 + 0.1 × 200 = 21 m/s.
+
+### [A timed finish](preset:TIMED_FINISH)
+
+Load it (`python3 -m viz --preset TIMED_FINISH`). Runner `A` starts at `10 ± 0.0051 m/s` and runner `B` at `10.03 ± 0.0051 m/s`, both from 0 m. The step is `0.001 s`, and the scene stops when A reaches 100 m, at `t = 10.01 ± 3.6e-15 s`, after 1001 steps.
+
+At the stop, `A` is at `100.1 ± 0.051 m` and `B` at `100.4 ± 0.051 m`. The Events table gives `A reaches x = 100 m` with window `10 ± 0.011 s`, and `B reaches x = 100 m` with window `9.97 ± 0.011 s`, both validated. By hand, the finish times are 100 / 10 = 10 s and 100 / 10.03 = 9.970 s. The two windows are 0.008 s apart, from 9.981 s to 9.989 s, and each is 0.022 s wide, so they do not overlap: the step of 0.001 s tells the finishes apart, and B finishes first.
+
+## 19. Ranges in motion and a folio's roots: [A range in motion](preset:RANGE_IN_MOTION), [Range by its input](preset:RANGE_BY_ITS_INPUT), [Galileo's own roots on folio 116v](preset:GALILEOS_TRUNCATED_ROOTS)
+
+Three presets whose starting values are ranges. Each range is carried through the motion by the engine, and the readings give the value and the radius at each moment. The step is `0.001 s` in each.
+
+### [A range in motion](preset:RANGE_IN_MOTION)
+
+Load it (`python3 -m viz --preset RANGE_IN_MOTION`). The cart starts with its place in `[-0.01, 0.01] m`, its speed in `[2.95, 3.05] m/s` and its acceleration in `[1.9, 2.1] m/s^2`. The Readings print the place as `|x| ≤ 0.011 m` and the speed as `3 ± 0.051 m/s`. The run stops at `t = 5 s`.
+
+At 5 s the cart reads `x = 39.995 ± 1.6 m` and `v = 13 ± 0.56 m/s`. The calculator reads `x = 40 ± 1.6 m`. By hand, the centre of the place is 3 × 5 + ½ × 2 × 5² = 40 m, and the centre of the speed is 3 + 2 × 5 = 13 m/s. The radius of the speed is 0.05 + 5 × 0.1 = 0.55 m/s, which the run rounds outward to 0.56 m/s. The radius of the place is 0.01 + 5 × 0.05 + ½ × 5² × 0.1 = 1.51 m, which the run rounds outward to 1.6 m.
+
+The lesson is the one the preset names: the range of the acceleration reaches the place through the square of the time. Over 5 s a 0.1 m/s² range in the acceleration moves the place by up to 0.1 × 5² / 2 = 1.25 m, and that is the largest part of the 1.6 m.
+
+### [Range by its input](preset:RANGE_BY_ITS_INPUT)
+
+Load it (`python3 -m viz --preset RANGE_BY_ITS_INPUT`). Four carts start with the same place and speed as the cart above, and their accelerations are `2 m/s^2` with ranges of `0`, `0.05`, `0.1` and `0.2 m/s^2`: the carts are named `Cart, a +-0`, `Cart, a +-0.05`, `Cart, a +-0.1` and `Cart, a +-0.2`. The run stops at `t = 5 s`.
+
+At 5 s the readings give the place `39.995 ± 0.27 m`, `± 0.9 m`, `± 1.6 m` and `± 2.8 m`, in the order of the carts. The speeds are `13 ± 0.051 m/s`, `± 0.31 m/s`, `± 0.56 m/s` and `± 1.1 m/s`. The calculator gives the same radii to the printed rounding (`± 0.27 m`, `± 0.89 m`, `± 1.6 m` and `± 2.8 m`).
+
+By hand, the place's radius is 0.01 + 5 × 0.05 + 12.5 × Δa, where Δa is the acceleration's range, and 12.5 = 5² / 2. For Δa = 0 that is 0.26 m, for 0.05 it is 0.885 m, for 0.1 it is 1.51 m and for 0.2 it is 2.76 m. Each is the printed radius after the outward rounding. The radius grows in step with the range of the input, and a range of 0.2 m/s² makes a place of 2.8 m uncertain at 5 s.
+
+### [Galileo's own roots on folio 116v](preset:GALILEOS_TRUNCATED_ROOTS)
+
+Load it (`python3 -m viz --preset GALILEOS_TRUNCATED_ROOTS`). Five bodies at rest, one for each of the five roots Galileo wrote on folio 116v: 1306, 1329, 1460, 1131 and 1159 punti. Each body's place is the range [n, n + 1) punti, with the punto between 0.94 mm and 0.9667 mm (the dataset's two readings). The step is `0.001 s`, and the scene stops at `t = 0.001 s`: the bodies are a record, and no motion is needed.
+
+The readings give the five places as `1.24554 ± 0.018 m` (1306 punti), `1.26746 ± 0.019 m` (1329), `1.39235 ± 0.02 m` (1460), `1.0787 ± 0.016 m` (1131) and `1.1054 ± 0.016 m` (1159), each at `v = 0 m/s`. The calculator agrees with each.
+
+By hand, the interval of 1306 punti runs from 1306 × 0.94 mm = 1.22764 m to 1307 × 0.9667 mm = 1.26332 m. Its midpoint is 1.24548 m and its radius 0.01784 m, which the readings print as 1.24554 ± 0.018 m. The root's exact value, 1306.39 punti, lies inside. The five intervals show what Galileo's roots are: a written whole number of punti, and a range of about 0.018 m that the punto's own uncertainty sets.
+
+## 20. Galileo's ship: [Galileo's cabin: the jump fore and aft](preset:GALILEOS_SHIP_CABIN), [The deck jump at five ship speeds](preset:DECK_SPEED_SWEEP), [A ship that flutters](preset:SHIP_THAT_FLUTTERS)
+
+Galileo's ship in the Second Day of the *Dialogue*: a ship moves at a steady speed, a mark sits on its deck, and two jumpers leap along the deck, one forward and one aft. The question is whether the jumps differ for a man in the cabin and for a man on the shore. Each preset is a ship in our universe, with no bend. The readings of every body are at 0.8 s, and the step is `0.001 s`. Each body's place is measured from the shore, where the ship's origin is at 0 m at t = 0.
+
+### [Galileo's cabin: the jump fore and aft](preset:GALILEOS_SHIP_CABIN)
+
+Load it (`python3 -m viz --preset GALILEOS_SHIP_CABIN`). The mark on the deck moves at `5 m/s`, the forward jumper at `7 m/s` and the aft jumper at `3 m/s`; each jumper's speed is the deck's 5 m/s plus or minus 2 m/s. The run stops at `t = 0.8 s`.
+
+The readings give the forward jumper at `x = 5.6 ± 2.4e-13 m`, the aft jumper at `x = 2.4 ± 8.4e-14 m` and the mark at `x = 4 ± 2.3e-13 m`. The calculator agrees with each. By hand, 7 × 0.8 = 5.6 m, 3 × 0.8 = 2.4 m and 5 × 0.8 = 4 m.
+
+The two jumps are equal on the deck: the forward jumper stands 5.6 − 4 = 1.6 m ahead of the mark, and the aft jumper 2.4 − 4 = −1.6 m, 1.6 m behind it. From the shore, the forward jump is 5.6 m and the aft jump is 2.4 m, and they are unequal. The same two jumps measured in the two frames differ, and the deck frame is the one in which they are equal.
+
+### [The deck jump at five ship speeds](preset:DECK_SPEED_SWEEP)
+
+Load it (`python3 -m viz --preset DECK_SPEED_SWEEP`). Five ships, at 0, 2, 5, 10 and 20 m/s, each carry a mark and two jumpers at 2 m/s forward and 2 m/s aft of the deck: the forward jumper's speed is the ship's plus 2 m/s, and the aft jumper's is the ship's minus 2 m/s. The run stops at `t = 0.8 s`, and the Readings give fifteen bodies, three to a ship.
+
+The marks stand at `0`, `1.6`, `4`, `8` and `16 m`, which is the ship's speed times 0.8 s. The forward jumpers stand at `1.6`, `3.2`, `5.6`, `9.6` and `17.6 m`. The aft jumper of the 0 m/s ship stands at `-1.6 m`, and the aft jumper of the 2 m/s ship at `0 m`; the calculator agrees with each to the printed range.
+
+By hand, the forward jumper's place from the shore is (ship speed + 2) × 0.8 s, and the aft jumper's is (ship speed − 2) × 0.8 s. The deck jumps are the same for every ship: 1.6 m forward and 1.6 m aft, since the jumpers' 2 m/s is measured on the deck. The shore jumps change with the ship: the forward jumper's displacement from the shore is 1.6 m at 0 m/s and 17.6 m at 20 m/s.
+
+### [A ship that flutters](preset:SHIP_THAT_FLUTTERS)
+
+Load it (`python3 -m viz --preset SHIP_THAT_FLUTTERS`). The cabin of the first stage, with the deck accelerating at `0.5 m/s^2` from its 5 m/s. The run stops at `t = 0.8 s`.
+
+The mark reads `x = 4.1598 ± 0.00021 m` at `v = 5.4 ± 7.2e-13 m/s`, and the calculator `x = 4.16 ± 1.8e-15 m`. By hand, the mark is at 5 × 0.8 + ½ × 0.5 × 0.8² = 4.16 m, and its speed is 5 + 0.5 × 0.8 = 5.4 m/s. The jumpers are unchanged from the cabin, at `5.6 m` and `2.4 m`, since they carry their own speeds.
+
+The deck jumps are no longer equal. The forward jumper is 5.6 − 4.1598 = 1.4402 m ahead of the mark, and the aft jumper is 2.4 − 4.1598 = −1.7598 m behind it. Their sum is −0.3196 m, and by hand −a t² = −0.5 × 0.8² = −0.32 m, the sum the preset names. The sum is the deck's extra displacement, ½ a t² = 0.16 m, counted twice and with the sign reversed, so it vanishes when the deck's acceleration vanishes.
+
+## 21. Galileo's plane, the Third Day: [Galileo's inclined plane, the Third Day](preset:GALILEOS_INCLINED_PLANE)
+
+In the Third Day of *Two New Sciences* Salviati describes the plank: a channel of about 12 cubits, one end raised by one or two cubits, and a bronze ball rolling down it. The ball slows the fall enough to time it, and the record gives the times of the distances. This preset builds that apparatus and Drake's plane of folio 107v together, and the Evidence panel sets the folio's eight distances beside the law of squares. Each pull along the plank is the Earth's surface pull times the slope, `sin(theta) = lift / length`.
+
+### [Galileo's inclined plane, the Third Day](preset:GALILEOS_INCLINED_PLANE)
+
+Load it (`python3 -m viz --preset GALILEOS_INCLINED_PLANE`). Three balls start at rest at 0 m. `Ball, plank lifted 1 cubit` and `Ball, plank lifted 2 cubits` are on the Third Day's plank of 12 cubits, with slopes 1/12 and 2/12. `Ball, folio 107v's plane (60 in 2100 punti)` is on Drake's plane, with slope 60/2100. Each ball has watches at the quarter, half, two thirds, three quarters and whole of the plank, and the folio's ball has a watch at each of the folio's eight distances. The step is `0.001 s`, and the run stops when the 1-cubit ball reaches the end at 6.8052 m.
+
+The run stops at `t = 4.079 ± 1.8e-15 s`, after 4079 steps. The readings are: the 1-cubit ball at `x = 6.8063 ± 0.0017 m` with `v = 3.33806 ± 2.1e-8 m/s`, the 2-cubit ball at `x = 13.6126 ± 0.0034 m` with `v = 6.67612 ± 4.1e-8 m/s`, and the folio's ball at `x = 2.33359 ± 0.00058 m` with `v = 1.14448 ± 6.9e-9 m/s`. The calculator gives `6.80797 ± 4.1e-8 m`, `13.6159 ± 8.2e-8 m` and `2.33416 ± 1.5e-8 m`.
+
+By hand, the 1-cubit slope gives a = 9.82022 / 12 = 0.81835 m/s². At 4.079 s, ½ × 0.81835 × 4.079² = 6.808 m and the speed is 0.81835 × 4.079 = 3.338 m/s. The 2-cubit ball has twice the acceleration, 1.63670 m/s², and reaches 13.616 m. The folio's plane has a = 9.82022 × 60 / 2100 = 0.28058 m/s², and at 4.079 s it has moved 2.3345 m at 1.1445 m/s.
+
+The Events table holds the watches, each validated. The 1-cubit ball reaches its quarter, 1.7013 m, at `2.0395 ± 0.031 s`, its half, 3.4026 m, at `2.884 ± 0.044 s`, and its whole, 6.8052 m, at `4.0785 ± 0.061 s`. The quarter takes 2.0395 / 4.0785 = 0.500 of the whole, which is the Third Day's "one half" of the quarter's time. The 2-cubit ball reaches the whole at `2.884 ± 0.044 s`, and 4.079 / 2.884 = 1.414, the square root of two: doubling the slope divides the time by √2.
+
+The folio's ball passes its eight distances at `0.467 ± 0.0041 s`, `0.9405 ± 0.0076 s`, `1.4235 ± 0.011 s`, `1.891 ± 0.015 s`, `2.3665 ± 0.018 s`, `2.8465 ± 0.021 s`, `3.3185 ± 0.025 s` and `3.7815 ± 0.028 s`. Divided by the distance's number 1 to 8, these times are 0.467, 0.470, 0.475, 0.473, 0.473, 0.474, 0.474 and 0.473 s. The equal times of the folio's table are the times the plank gives, to a part in a hundred.
+
+The Evidence panel fits the folio's eight distances to d = k n². Under the least count of a rule, `n = 1` gives `32.9778` against the folio's `33 ± 0.289` punti, `0.08 sigma, agrees`; `n = 2` gives `131.911` against `130 ± 0.5`, `3.82 sigma, in tension`. Under a tenth of a beat as the error, every distance agrees with the law of squares within 0.5 sigma, and the rival law of uniform speed, d = c n, disagrees at 60.17 sigma for the first distance. The unit the plank implies, u = √(2 k punto / a) = 0.473393 s, is set beside Drake's beat of 0.55 s, which Drake prints without an uncertainty, so that verdict reads `undecided`.
+
+The run carries its model error: `3.08e-06` for the uniform field over the plank, the first omitted term 2 g dh / R, which by hand is 2 × 9.82 × 1 m / 6.37 × 10⁶ m = 3.08 × 10⁻⁶ m/s².
+
+## 22. The limit: a thrown ball
 
 A ball thrown at 20 m/s and 45° up from level ground lands 40.8 m away, R = v² sin 2θ / g = 400/9.8 = 40.816 m. Where is it as it flies? Two numbers at once: how far along, and how high. Tier 0 has one number per body.
 
