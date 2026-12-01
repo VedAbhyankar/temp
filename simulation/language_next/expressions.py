@@ -381,13 +381,16 @@ class _Parser:
         first = self.pos
         self.expect(K.LPAREN)
         self.nesting += 1
+        ends_at: list[int] = []
         try:
-            items = [self.need(self.expr())]
+            items = [self.component(ends_at)]
             while self.at(K.COMMA):
                 self.advance()
-                items.append(self.need(self.expr()))
+                items.append(self.component(ends_at))
         finally:
             self.nesting -= 1
+        if len(items) == 1 and isinstance(items[0], S.Ends):
+            raise _Fail(ends_at[0])  # the ends form is a component of a vector, not of a grouping
         self.expect(K.RPAREN)
         unit = None
         if self.starts_unit():
@@ -396,6 +399,18 @@ class _Parser:
             else:
                 unit = self.unit()
         return self.make_primary(first, unit=unit, items=tuple(items))
+
+    def component(self, ends_at: list) -> S.Expr | S.Ends:
+        """A component of a vector: an expression, or the ends form `LOW to HIGH` (parity cause B). The index of the
+        `to` is appended to ends_at, so that a grouping of one ends form is refused at its `to`."""
+        first = self.pos
+        low = self.need(self.expr())
+        if not self.at(K.KEYWORD, "to"):
+            return low
+        ends_at.append(self.pos)
+        self.advance()
+        high = self.need(self.expr())
+        return S.Ends(low=low, high=high, comments=(), span=self.span(first, self.pos - 1))
 
     def unit_after_grouping(self) -> None:
         """E218 at the unit after a grouping of one expression, through the unit (the parse goes on after it, E3)."""

@@ -208,7 +208,7 @@ class _Writer:
         if primary.record is not None:
             return self.record(primary.record)
         if primary.items:
-            text = "(" + ", ".join(self.expr(e) for e in primary.items) + ")"
+            text = "(" + ", ".join(self.component(e) for e in primary.items) + ")"
             if primary.unit is not None:
                 text += " " + self.unit(primary.unit)
             return text
@@ -259,6 +259,12 @@ class _Writer:
         for op, operand in term.rest:
             text += " " + op.text + " " + self.unary(operand)
         return text
+
+    def component(self, item):
+        """A vector's component: an expression, or the ends form `LOW to HIGH` (parity cause B)."""
+        if isinstance(item, S.Ends):
+            return self.expr(item.low) + " to " + self.expr(item.high)
+        return self.expr(item)
 
     def expr(self, expr):
         text = self.term(expr.first)

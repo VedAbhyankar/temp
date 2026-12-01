@@ -620,7 +620,7 @@ def _parenthesis(node: syntax.Primary, ctx: _Context) -> Outcome:
             raise types.Undecided("a unit after a grouping gives no reading in G12: not in B15b")
         inner = _expr(node.items[0], ctx)
         return Outcome(inner.type, inner.value, span, inner.errors)
-    outs = [_expr(item, ctx) for item in node.items]
+    outs = [_component(item, ctx) for item in node.items]
     if any(out.type is types.ERROR for out in outs):
         return _refused(span, *_errors_of(*outs))
     if node.unit is not None:
@@ -638,6 +638,33 @@ def _parenthesis(node: syntax.Primary, ctx: _Context) -> Outcome:
     if unit_scale is not None:  # the unit multiplies every component (S13, G12): its scale, and its dimension
         values = [_apply_scale(value, unit_scale, ctx) * unit_type.dimension for value in values]
     return Outcome(vector_type, Vector(*values), span)
+
+
+def _component(node, ctx: _Context) -> Outcome:
+    """A vector's component: an expression, or the ends form `LOW to HIGH UNIT` (parity cause B), read as the range of
+    the phrase's ends form (ends_quantity)."""
+    if not isinstance(node, syntax.Ends):
+        return _expr(node, ctx)
+    span = node.span
+    parts = split_ends(_source_text(ctx, span))
+    if parts is None:
+        raise types.Undecided("an ends form in a vector takes two numbers, LOW to HIGH UNIT (parity cause B): the "
+                              "text here is another expression")
+    quantity, qtype, backwards = ends_quantity(parts[0], parts[1], parts[2], file=ctx.file, sources=ctx.sources,
+                                               env=ctx.env)
+    if backwards:
+        return _refused(span, _fail(ctx, "E427", span, f"the ends are written backwards: {parts[0]} is above "
+                                    f"{parts[1]}", errors.CODES["E427"]["help"]))
+    if quantity is None:
+        raise types.Undecided("the two ends of a vector's component are not in one quantity type: the ends form "
+                              "takes one type (parity cause B)")
+    return Outcome(qtype, quantity, span)
+
+
+def _source_text(ctx: _Context, span: syntax.Span) -> str:
+    """The written text of a span on one line (version 1), as the source has it."""
+    line = ctx.sources[ctx.file][span.start_line - 1]
+    return line[span.start_col - 1 : span.end_col]
 
 
 def _apply_scale(value, scale: units.Scale, ctx: _Context):
