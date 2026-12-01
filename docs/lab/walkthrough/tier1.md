@@ -335,69 +335,73 @@ At t = 1 s the steady thrower reads `(10 ± 8e-13, 0) m` and the speeding one `(
 
 The Events row `Ball reaches y = 0 m` is validated with the window `1.001 ± 0.0021 s`, and the scene stops at t = 1.001 s. The steady thrower reads `(10.01 ± 8.1e-13, 0) m`, the speeding one `(11.011 ± 0.0011, 0) m` with velocity `(12.002 ± 1.8e-12, 0) m/s`, and the ball `(10.01 ± 8.1e-13, |x| ≤ 0.005) m` with velocity `(10, -4.91982 ± 2.4e-13) m/s`. Seen from the speeding thrower at 1.001 s, the ball reads `(-1.001 ± 0.001, -1.864480792e-14 ± 0.0049) m` at `(-2.002 ± 1.8e-12, -4.91982 ± 2.3e-13) m/s`. In the speeding train the ball moves as if pushed backwards by 2 m/s^2: the edge of Galileo's principle, and Tier 2's first law.
 
-## 12. Motion along a curve: T, N and the osculating circle
+## 12. Motion along a curve: T, N and the osculating circle: [Uniform circular motion](preset:UNIFORM_CIRCLE), [A wheel spun up](preset:WHEEL_SPUN_UP), [A car speeding up through a bend](preset:CAR_THROUGH_A_BEND), [The projectile decomposed](preset:PROJECTILE_DECOMPOSED), [A point on a rolling wheel](preset:CYCLOID_CUSP), [The Moon's centripetal acceleration](preset:MOON_CENTRIPETAL), [The Moon's centripetal acceleration, from Newton's law](preset:MOON_CENTRIPETAL_AS_NEWTON), [Newton's polygon](preset:NEWTONS_POLYGON), [Huygens's De vi centrifuga](preset:HUYGENS_CENTRIFUGA), [An S-bend](preset:S_BEND)
 
-Section 5 of the notes splits a curved path's acceleration into a part along the path, (dv/dt) T, and a part across it, (v²/ρ) N. Eight presets put a body on a prescribed path: a curve given in closed form, r(t), placed at the scene's clock with no integrator (A1.25). Each draws as a coloured trace with its body, named with its speed. The Show menu holds six switches for it, Paths: the prescribed curve and its body on, and five off until chosen: the unit tangent T, the unit normal N, the tangential part (dv/dt) T, the normal part (v²/ρ) N and the osculating circle. Turn all five on for each preset below. Every number quoted is one `tools/run_preset.py` prints for the preset at that moment (its `path` lines).
+On a curve the velocity turns, so the acceleration has two parts. T is the unit vector along the path, and N the unit vector toward the centre of the osculating circle, the circle that fits the path at the body. The tangential part changes the speed, and the normal part, v²/ρ, turns the velocity. For each body the sandbox reads T, N, the radius ρ of the osculating circle, its centre and the curvature 1/ρ, each with its range. The pole readout gives the same motion about a pole in polar form: r, its rates r' and θ', and the radial and angular parts a_r = r'' - rθ'² and a_θ = rθ'' + 2r'θ'.
 
 ### [Uniform circular motion](preset:UNIFORM_CIRCLE)
 
-Load it (`--preset UNIFORM_CIRCLE`). A stone on a 2 m circle at 3 rad/s, read every 10 ms.
+Load it (`python3 -m viz --preset UNIFORM_CIRCLE`). A stone goes round a circle of radius 2 m with θ' = 3 ± 2.7e-14 1/s, so the speed is 6 m/s. The run stops at 2.1 s.
 
-At t = 0 s, by hand, v = Rω = 6 m/s and v²/R = 36/2 = 18 m/s². The stone sits at `(2, 0) m` with the label `Stone, v = 6 m/s`. T points up, N points at the centre, the tangential part is too short to draw (its size `0 ± 3.4e-15 m/s^2`), the normal part reads `(v²/ρ) N = 18 m/s²`, and the osculating circle lies on the path, `ρ = 2 m`.
-
-At t = 0.5 s, press Play and pause near 0.5 s: the stone is at `(0.141474, 1.99499) m` and the acceleration `(-1.27327, -17.9549) m/s^2`; the arrows have turned with it, and their sizes are the same.
+At 2.1 s the stone reads `r = (1.99972 ± 6.3e-15, 0.0336278 ± 5.4e-15) m`, `v = (-0.100883 ± 2.4e-14, 5.99915 ± 8e-15) m/s` and `a = (-17.9975 ± 5.7e-14, -0.30265 ± 4.9e-14) m/s^2`. The speed reads `6 ± 9.8e-15 m/s`, and T reads `(-0.0168139 ± 4.1e-15, 0.999859 ± 2.8e-15)`. The tangential dv/dt reads `|x| ≤ 1.3e-13 m/s^2` and the normal v²/ρ reads `18 ± 1.2e-13 m/s^2`. The osculating circle has `ρ = 2 ± 1.9e-14 m` and its centre at the pole, `|x| ≤ 4.5e-14 m`. About the pole, `a_r = -18 ± 1.9e-13 m/s^2` and `a_θ` reads `|x| ≤ 8.3e-14 m/s^2`. The whole acceleration points at the centre, and its tangential part is zero.
 
 ### [A wheel spun up](preset:WHEEL_SPUN_UP)
 
-Load it. The valve starts at rest on a 0.336 m wheel spun up at 4 rad/s².
+Load it (`python3 -m viz --preset WHEEL_SPUN_UP`). A valve sits on the rim of a wheel of radius 0.336 m, and the wheel's angle speeds up from rest. The run stops at 5 s.
 
-At t = 0 s, the label reads `Valve, v = 0: no T, N or ρ`: at a stop the split is refused (A1.21), and no arrow is drawn.
+At 1 s the pole reads `θ' = 4 ± 6.4e-14 1/s`, `a_r = -5.376 ± 5.8e-14 m/s^2` and `a_θ = 1.344 ± 4.2e-14 m/s^2`. The angular acceleration is 4 rad/s², and a_θ = rθ'' is 0.336 × 4 = 1.344 m/s².
 
-At t = 1 s, by hand, dv/dt = Rα = 1.344 m/s² and v²/ρ = R(αt)² = 0.336 × 16 = 5.376 m/s². The two arrows read `1.344` and `5.376 m/s²`, drawn at right angles.
-
-At t = 5 s, `(dv/dt) T = 1.344 m/s²`, `(v²/ρ) N = 134.4 m/s²`: the tangential arrow has shrunk to a stub beside the normal one, which is drawn at full length.
+At the stop, 5 s, the valve reads `r = (0.324229 ± 1.7e-14, -0.088158 ± 1.7e-14) m`, `v = (1.76316 ± 3.4e-13, 6.48457 ± 9.9e-14) m/s` and `a = (-129.339 ± 7e-12, 36.5601 ± 6.6e-12) m/s^2`. The speed reads `6.72 ± 1.9e-13 m/s`, and the pole reads `θ' = 20 ± 4.2e-12 1/s`. The tangential dv/dt is `1.344 ± 1.7e-11 m/s^2`, and the normal v²/ρ is `134.4 ± 1.6e-11 m/s^2`. The curvature is `2.97619 ± 5.1e-13 1/m`, so ρ = 0.336 m, the rim's radius.
 
 ### [A car speeding up through a bend](preset:CAR_THROUGH_A_BEND)
 
-At 0 s the parts read 1.5 and 1.2 m/s², at 4 s 1.5 and 2.7, at 9 s 1.5 and 5.41875 m/s². The osculating circle stays the 120 m bend throughout.
+Load it (`python3 -m viz --preset CAR_THROUGH_A_BEND`). A car goes round a bend of radius 120 m and speeds up along the path. The run stops at 9 s.
+
+At 1 s the pole reads `θ' = 0.1125 ± 6.6e-16 1/s`, `a_r = -1.51875 ± 9.8e-15 m/s^2` and `a_θ = 1.5 ± 9.8e-15 m/s^2`. The radial part is -rθ'², the centripetal acceleration, and the tangential part is the 1.5 m/s² the car gains each second.
+
+At the stop, 9 s, the car reads `r = (118.379 ± 1.8e-13, 100.343 ± 1.3e-13) m`, `v = (4.17702 ± 3.6e-14, 25.1556 ± 4e-14) m/s` and `a = (-5.09985 ± 1.6e-14, 2.36736 ± 8.5e-15) m/s^2`. The speed reads `25.5 ± 5.4e-14 m/s`, T reads `(0.163805 ± 1.7e-15, 0.986493 ± 3.7e-15)`, and the tangential dv/dt is `1.5 ± 2.9e-14 m/s^2`. The normal v²/ρ is `5.41875 ± 4e-14 m/s^2`, and ρ = 120 ± 1.4e-12 m, the curvature `0.00833333 ± 9.4e-17 1/m`. The pole reads `θ' = 0.2125 ± 1.6e-15 1/s`.
 
 ### [The projectile decomposed](preset:PROJECTILE_DECOMPOSED)
 
-Thrown at 20 m/s and 45°, stepped every millisecond. Watch the osculating circle.
+Load it (`python3 -m viz --preset PROJECTILE_DECOMPOSED`). A ball thrown at 20 m/s and 45° up from level ground, as in Tier 1's first launch. The run stops at 2.886 s.
 
-At t = 0 s, both parts read `6.93 m/s²`, g sin 45° and g cos 45°, the tangential one pointing back along the path; the circle is large, `ρ = 57.72 m`.
-
-At t = 1.443 s, pause at the apex. The tangential part is gone (`-0.00051 m/s^2`), the normal part reads `9.8 m/s²`, and the circle is the smallest of the flight, `ρ = 20.41 m`. By hand, vₓ²/g = 200/9.8 = 20.408 m.
+At the stop the ball reads `r = (40.8142 ± 8.6e-14, -0.0820971 ± 2.5e-7) m`, `v = (14.1421 ± 2.4e-14, -14.199 ± 1.8e-7) m/s` and `a = (0, -9.82022 ± 6e-8) m/s^2`. The speed reads `20.0403 ± 1.3e-7 m/s`. T reads `(0.705686 ± 4.3e-9, -0.708525 ± 1.3e-8)` and N reads `(-0.708525 ± 3e-8, -0.705686 ± 4.8e-8)`. The tangential dv/dt is `6.95787 ± 1.7e-7 m/s^2` and the normal v²/ρ is `6.92999 ± 8.4e-8 m/s^2`. The osculating circle has `ρ = 57.9528 ± 1.4e-6 m`, its curvature `0.0172554 ± 4.2e-10 1/m`, and its centre at `(-0.246787 ± 2.8e-6, -40.9786 ± 4e-6) m`. About the pole, `a_r = 0.0197532 ± 6e-8 m/s^2` and `a_θ = -9.8202 ± 6e-8 m/s^2`.
 
 ### [A point on a rolling wheel](preset:CYCLOID_CUSP)
 
-A valve on a wheel rolling at 6.72 m/s. Zoom to the first arch.
+Load it (`python3 -m viz --preset CYCLOID_CUSP`). A point on the rim of a rolling wheel traces a cycloid. At t = 0 it stands at the cusp, where the speed is zero. The run reads `v = (|x| ≤ 4.1e-14, |x| ≤ 3e-14) m/s` and `a = (|x| ≤ 1.4e-13, 134.4 ± 1.8e-13) m/s^2`, and the sandbox refuses the split: "the speed |x| ≤ 5e-14 m/s may be zero: T is undefined there (A1.21)".
 
-At t = 0.157 s, the valve is at the top, `v = 13.44 m/s`; the circle has radius `ρ = 1.344 m`, twice the wheel's diameter, centred on the ground.
-
-At t = 0.3 s, coming down at 1.8967 m/s: the tangential part, `−133.06 m/s²`, now dwarfs the normal part, `18.97 m/s²`, and `ρ = 0.1897 m`.
-
-At t = 0.314 s, the circle has shrunk to `ρ = 0.0021 m`, a dot at the valve; one step past the cusp, at 0.315 s, the valve is moving again.
+At the stop, 0.628 s, the point reads `r = (4.2223 ± 7.2e-15, 6.81821e-6 ± 5.6e-16) m`, `v = (0.000136364 ± 1.1e-13, -0.0428102 ± 9.6e-14) m/s` and `a = (-0.856205 ± 1.5e-12, 134.397 ± 2.3e-13) m/s^2`. The speed reads `0.0428105 ± 9.6e-14 m/s`, and T reads `(0.0031853 ± 2.5e-12, -0.999995 ± 4.4e-12)`. The tangential dv/dt is `-134.399 ± 5.9e-10 m/s^2`, the normal v²/ρ is `0.428105 ± 3.4e-10 m/s^2`, and the curvature `233.588 ± 1.9e-7 1/m` gives ρ = `0.00428105 ± 3.4e-12 m`. Near the cusp the osculating circle is almost a point.
 
 ### [The Moon's centripetal acceleration](preset:MOON_CENTRIPETAL)
 
-Stepped every hour. Zoom out until the 384 399 km circle fills the view. The label reads `Moon, v = 1023 m/s`; the normal part reads `0.002723 m/s²`, the tangential part none.
+Load it (`python3 -m viz --preset MOON_CENTRIPETAL`). The Moon goes round the Earth on a circle of radius 3.844e8 m. The run stops at 2361600 s, 27.33 days, one orbit.
+
+At the stop the Moon reads `r = (3.84399e8 ± 5.5e4, 1.02839e6 ± 4.6e3) m`, `v = (-2.73727 ± 0.013, 1023.15 ± 0.14) m/s` and `a = (-0.00272332 ± 4e-7, -7.28578e-6 ± 3.3e-8) m/s^2`. The speed reads `1023.16 ± 0.14 m/s`, and T reads `(-0.00267532 ± 1.3e-5, 0.999996 ± 0.00027)`. The normal v²/ρ is `0.00272333 ± 1.2e-6 m/s^2`, the osculating circle has `ρ = 3.844e8 ± 2.6e5 m` and the curvature `2.60146e-9 ± 1.8e-12 1/m`. About the pole, `a_r = -0.00272333 ± 1.2e-6 m/s^2` and `θ' = 2.6617e-6 ± 1.5e-9 1/s`.
+
+### [The Moon's centripetal acceleration, from Newton's law](preset:MOON_CENTRIPETAL_AS_NEWTON)
+
+Load it (`python3 -m viz --preset MOON_CENTRIPETAL_AS_NEWTON`). The same clock, the same 2361600 s stop.
+
+At the stop the Moon reads `r = (3.82317e8 ± 1.8e-6, 1.03797e6 ± 1.4e-6) m`, `v = (-2.76279 ± 4.9e-12, 1017.62 ± 2.3e-12) m/s` and `a = (-0.00270861 ± 1.5e-17, -7.35375e-6 ± 9.7e-18) m/s^2`. The speed reads `1017.62 ± 2.4e-12 m/s`, and the osculating circle has `ρ = 3.82319e8 ± 5.7e-6 m`. About the pole, `r = 3.82319e8 ± 2e-6 m` and `a_r = -0.00270862 ± 4.2e-17 m/s^2`. The first Moon preset reads `r = 3.844e8 ± 5.5e4 m` and `a_r = -0.00272333 ± 1.2e-6 m/s^2`, so the two orbits differ in radius and in speed. The explainer gives the cause of the difference.
+
+### [Newton's polygon](preset:NEWTONS_POLYGON)
+
+Load it (`python3 -m viz --preset NEWTONS_POLYGON`). A body on a path of straight segments, kicked once per segment: 6, 12, 24 and 48 kicks a turn, each path drawn beside the others. The run stops at 2361600 s.
+
+At the stop the 48-kick path reads `r = (3.84333e8 ± 5.3e4, 1.02546e6 ± 4.6e3) m`, `v = (-66.8698 ± 2.1, 1020.24 ± 0.14) m/s` and `a = (0, 0) m/s^2` between the kicks, with speed `1022.43 ± 0.27 m/s` and T = `(-0.0654031 ± 0.002, 0.997859 ± 0.0004)`. The 6-kick path reads speed `977.042 ± 0.2 m/s` and T = `(-0.5 ± 0.0003, 0.866025 ± 0.00029)`. Between the kicks the acceleration is zero, so the tangential and normal parts are zero. At each kick the sandbox gives no unique normal, because the curvature is zero there: "N: none, rho unbounded (infinite at an inflection); the curvature's range holds zero (A1.22)".
 
 ### [Huygens's De vi centrifuga](preset:HUYGENS_CENTRIFUGA)
 
-A ball on a 1 m circle at 3.1305 m/s, and beside it a stone let fall from 0.5 m. At 0.32 s the Events row for `Stone let fall reaches y = 0 m` is validated, window `0.32 ± 0.001 s`; the stone's velocity reads `(0, -3.136) m/s`, and the ball's normal part `9.8 m/s²`: the speed of a fall through half the radius gives an acceleration v²/r equal to g.
+Load it (`python3 -m viz --preset HUYGENS_CENTRIFUGA`). A ball goes round a circle of radius 1 m, and a stone is let fall beside it. The run stops at 2.01 s.
+
+At the stop the ball reads `r = (0.999927 ± 0.0048, 0.0121187 ± 0.0048) m`, `v = (-0.0379556 ± 0.015, 3.13176 ± 0.0026) m/s` and `a = (-9.80865 ± 0.061, -0.118877 ± 0.047) m/s^2`. The speed reads `3.13199 ± 0.0027 m/s`. The normal v²/ρ is `9.80938 ± 0.079 m/s^2`, with ρ = `1 ± 0.0098 m`, so the centripetal acceleration is the same whether it is read from v²/ρ or from the circle's curvature. The stone reads `x = (2, -19.3056 ± 0.04) m` and `v = (0, -19.7168 ± 0.03) m/s`.
 
 ### [An S-bend](preset:S_BEND)
 
-The road y = 20 sin(πx/100) m at 15 m/s along.
+Load it (`python3 -m viz --preset S_BEND`). A car drives along a sine-shaped road at 15 m/s along x. The run stops at 13.34 s.
 
-At t = 0 s, no N, no circle: the road crosses its centre line, the curvature is 0, so N has no direction and ρ is infinite, and neither is drawn (A1.22).
-
-At t = 3.34 s, at the first crest the circle hangs below the road, `ρ = 50.66 m`, and `(v²/ρ) N = 4.441 m/s²` points down.
-
-At t = 6.67 s, just past the crossing the circle has jumped to the other side and is 53 km across: it no longer fits the view.
-
-At t = 10 s, at the second crest the circle sits above the road, `ρ = 50.66 m`.
+At the stop the car reads `r = (200.1 ± 5.7e-14, 0.0628317 ± 1.3e-13) m`, `v = (15, 9.42473 ± 7e-14) m/s` and `a = (0, -0.0139528 ± 2.8e-14) m/s^2`. The speed reads `17.7151 ± 4.3e-14 m/s`, and T reads `(0.846734 ± 2.3e-15, 0.532016 ± 5e-15)`. The tangential dv/dt is `-0.00742312 ± 1.5e-14 m/s^2` and the normal v²/ρ is `0.0118143 ± 2.4e-14 m/s^2`. The curvature is `-3.76461e-5 ± 7.5e-17 1/m`, so the osculating circle has `ρ = 26563.2 ± 5.3e-8 m`, with its centre at `(14332.1 ± 7.7e-8, -22491.9 ± 1.6e-7) m`.
 
 ## 13. The limit: one push, a cart and a car
 
