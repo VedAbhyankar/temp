@@ -26,4 +26,5 @@ The present compiler stays in simulation/language/ until the switch (M8). Each m
 - lower.py (B23): the lowering of W2 and W3 to the intermediate form of I1 to I3, with the six phases, the K5 groups and the stable order, and E224 for a row not built (lower), and B23b's tier letters, bend ranges, includes (W1, flattened in place) and sweeps (lower_family, one form per member);
 - run.py (B24): the run of W5, a Scene made from the form with its calls in order and each reference turned into its id, E801 at the argument's span naming the assumption (A0.39), E901 for any other exception (run);
 - pipeline.py (B26): the commands' pipeline: check (the errors of the parse, the checks and the expansion, then the form or the reason it waits), format_text (the printer's canonical text or None on a phase 1 or 2 error), and the report's text and summary;
+- answers.py (B25): the answers of W6 to W9 read from a run's record: a reading inside a step by the step's quadratic (A0.15), at an event by its window's hull, `at each`, max and min, the variants of W7, compare and evidence through simulation.data.compare, E802 at a question the run cannot answer (answer, variant);
 """
