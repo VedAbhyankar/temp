@@ -13,6 +13,7 @@ import math
 from book_figures.ch0_marks import (
     Frame,
     arrow,
+    colour,
     dots,
     key,
     line,
@@ -59,21 +60,37 @@ def _place(x0, v0, t):
 # --- rolled off a table, and dropped ----------------------------------------------------------
 
 
+def rolled_landing():
+    """ROLLED_OFF_A_TABLE under the Earth's pull g_R: (the time of the fall from 1.225 m, the rolled ball's distance
+    out at that time), each a quantity from the calculator."""
+    top, rolled = metres(0, "1.225"), speeds(3, 0)
+    pull = _pull_vector()
+    times = closed_form.times_at(top, rolled, pull, 1, 0.0 * METRE)
+    flight = max(times, key=lambda q: q.value)
+    return flight, closed_form.position_at(top, rolled, pull, flight)[0]
+
+
 def rolled_and_dropped():
-    """ROLLED_OFF_A_TABLE's two balls every 0.05 s from the calculator: one rolled off at
-    3 m/s, one let go beside it; each pair of places at one moment joined by a level line."""
+    """ROLLED_OFF_A_TABLE's two balls every 0.05 s from the calculator under g_R: one rolled off at 3 m/s, one let
+    go beside it; each pair of places at one moment joined by a level line, and the landing marked."""
     top = metres(0, "1.225")
     rolled, dropped = speeds(3, 0), speeds(0, 0)
+    pull = _pull_vector()
+
+    def place(v0, t):
+        p = closed_form.position_at(top, v0, pull, decimal(repr(t), SECOND))
+        return p[0].value, p[1].value
+
+    flight, out = rolled_landing()
     frame = Frame(58, 26, 420, 210, (-0.1, 1.65), (0, 1.3))
     body = [frame.axes(ticks(0, 1.5, 0.5, digits=1), ticks(0, 1.2, 0.4, digits=1), "along, m", "up, m")]
-    for k in range(11):
-        t = k * 0.05
-        (xr, yr), (xd, yd) = _place(top, rolled, t), _place(top, dropped, t)
+    for t in [k * 0.05 for k in range(10)] + [flight.value]:
+        (xr, yr), (xd, yd) = place(rolled, t), place(dropped, t)
         body.append(segment(frame.x(xd), frame.y(yd), frame.x(xr), frame.y(yr), "ink-3", 0.8, "2 3"))
         body.append(dots(frame, [(xd, yd)], "truth", 3.0))
         body.append(dots(frame, [(xr, yr)], "range", 3.4))
-    x_end, _ = _place(top, rolled, 0.5)
-    body.append(text(frame.x(x_end), frame.y(0) - 8, f"{number(x_end, 3)} m at 0.5 s", "end", "range", 10))
+    body.append(text(frame.x(out.value), frame.y(0) - 8, f"{number(out.value, 5)} m at {number(flight.value, 5)} s",
+                     "end", "range", 10))  # fmt: skip
     body.append(key(300, 46, [("range", "rolled off at 3 m/s", "dot"), ("truth", "let go beside it", "dot")]))
     return svg(500, 280, "A ball rolled off a table and a ball dropped beside it, level at every moment", "".join(body))
 
@@ -875,3 +892,186 @@ def radius_up(q, digits=2):
         return "0"
     place = 10.0 ** (math.floor(math.log10(r)) - digits + 1)
     return number(math.ceil(r / place) * place, digits)
+
+
+# --- 3.5: the turning of the pull; Galileo's two tests of the air; the world where the axes talk ----------------
+
+GALILEO_MILES = (4, 4000)  # the artillery's greatest range, and the miles to the Earth's centre, p. 252
+
+
+def earth_radius():
+    """The Earth's mean radius from the planet record, a quantity in metres (A5.27)."""
+    from physics.gravitation.units import PLANETS
+
+    return PLANETS["earth"][1]
+
+
+def turning_numbers():
+    """The pull's turning over a range d on a sphere of radius R: the angle φ = d/R between the pulls at the two
+    ends, the exact miss 2 g_R sin(φ/2) of the uniform field and its bound g_R φ, for Galileo's ratio of four miles
+    to four thousand; the mile that ratio implies with the record's R; and the range at which the bound is a tenth
+    of g_R. Each a quantity."""
+    from mathematics.angles import sin
+
+    g = surface_pull()
+    phi = decimal(str(GALILEO_MILES[0]), DIMENSIONLESS) * (1.0 / decimal(str(GALILEO_MILES[1]), DIMENSIONLESS))
+    exact = 2.0 * g * sin(phi * 0.5)
+    return {"phi": phi, "exact": exact, "bound": g * phi, "mile": earth_radius() * (1.0 / GALILEO_MILES[1]),
+            "tenth": 0.1 * earth_radius()}  # fmt: skip
+
+
+def turning_pull():
+    """The pull at the two ends A and B of a range d on the Earth, each pointing to the centre, against the uniform
+    field's one direction; the angle d/R at the centre. The angle is drawn enlarged, and the figure says by how
+    much."""
+    cx, cy, r = 280.0, 560.0, 470.0
+    phi = 0.42  # rad as drawn; Galileo's ratio is 0.001
+    arc = [(cx + r * math.sin(a), cy - r * math.cos(a)) for a in [-0.36 + 0.72 * k / 80 for k in range(81)]]
+    body = ['<path d="M' + " L".join(f"{x:.1f},{y:.1f}" for x, y in arc)
+            + '" style="fill:none;stroke:var(--ink-3, #999);stroke-width:1.6"/>']  # fmt: skip
+    for a, name in ((-phi / 2, "A"), (phi / 2, "B")):
+        x, y = cx + r * math.sin(a), cy - r * math.cos(a)
+        body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" style="fill:var(--ink, #222)"/>')
+        body.append(text(x + (-10 if a < 0 else 10), y - 8, name, "end" if a < 0 else "start", "ink", 12, weight="600"))
+        body.append(segment(x, y, cx + 0.68 * r * math.sin(a), cy - 0.68 * r * math.cos(a), "ink-3", 0.8, "3 3"))
+        body.append(arrow(x, y, -90.0 * math.sin(a), 90.0 * math.cos(a), "truth", 2.2, 8))
+        body.append(arrow(x + 5, y, 0, 90.0, "range", 1.6, 7))
+    body.append(text(cx, cy - 0.68 * r + 20, "d/R", "middle", "ink", 12))
+    body.append(text(cx, arc[40][1] - 14, "the range d along the ground", "middle", "ink-2", 10))
+    body.append(key(20, 20, [("truth", "the pull, toward the Earth's centre", "line"),
+                             ("range", "the uniform field, one direction", "line")]))  # fmt: skip
+    body.append(text(20, 290, f"angle drawn {phi / 0.001:.0f} times Galileo's 4 miles in 4000; the two pulls differ by "
+                     "2 g sin(d/2R), at most g d/R", "start", "ink-2", 10))  # fmt: skip
+    return svg(560, 300, "The pull at the two ends of a range turns by the angle d over R", "".join(body))
+
+
+def air_test_numbers():
+    """Galileo's lead and oak balls (pp. 253-254) and his two pendulums (p. 254) reduced: the 200 braccia in metres,
+    the vacuum fall's time and speed under g_R, the hundredth part of the fall, each (low, high) from the braccio's
+    ends; and a pendulum's period at 80°, 60° and 4° over its small-swing period, each a quantity (A9.23)."""
+    from mathematics.angles import cos
+    from mathematics.elliptic_period import period_ratio
+
+    g = surface_pull().value
+    h = (200 * BRACCIO_LOW, 200 * BRACCIO_HIGH)
+    t = (math.sqrt(2 * h[0] / g), math.sqrt(2 * h[1] / g))
+    v = (math.sqrt(2 * g * h[0]), math.sqrt(2 * g * h[1]))
+
+    def ratio(amplitude):
+        return period_ratio(cos(degrees(decimal(str(amplitude / 2), DIMENSIONLESS))))
+
+    return {"h": h, "t": t, "v": v, "hundredth": (h[0] / 100, h[1] / 100), "ratios": {a: ratio(a) for a in (80, 60, 4)}}
+
+
+def galileo_air_tests():
+    """Left: the lead and oak balls let fall together from 200 braccia, the lead ahead at the foot by less than a
+    hundredth of the fall, Galileo's bound. Right: two equal lead balls on equal threads, drawn aside 80° and 4°."""
+    n = air_test_numbers()
+    body = [title(20, 18, "lead and oak, from 200 braccia"), title(330, 18, "two pendulums, 80° and 4°")]
+    left = Frame(60, 40, 170, 220, (0, 3), (0, 210))
+    body.append(left.axes([], ticks(0, 200, 50), "", "height, braccia"))
+    body.append(shade(left, 0.2, 0.7, 0, 200, "ink-3", 0.25))
+    for x, y, ink, hollow in ((1.3, 200, "truth", False), (2.1, 200, "range", True), (1.3, 0, "truth", False),
+                              (2.1, 2, "range", True)):  # fmt: skip
+        body.append(dots(left, [(x, y)], ink, 5.0, hollow=hollow))
+    body.append(text(left.x(1.3), left.y(200) - 10, "lead", "middle", "truth", 10))
+    body.append(text(left.x(2.1), left.y(200) - 10, "oak", "middle", "range", 10))
+    body.append(text(left.x(2.6), left.y(40), "at the foot, the lead", "start", "ink-2", 10))
+    body.append(text(left.x(2.6), left.y(40) + 13, "ahead by under 2 braccia,", "start", "ink-2", 10))
+    body.append(text(left.x(2.6), left.y(40) + 26,
+                     f"{number(n['hundredth'][0], 3)} to {number(n['hundredth'][1], 3)} m", "start", "ink-2", 10))  # fmt: skip
+    px, py, length = 500.0, 50.0, 190.0
+    body.append(segment(px - 140, py, px + 50, py, "ink", 2.0))
+    body.append(segment(px, py, px, py + length + 10, "ink-3", 0.8, "3 3"))
+    for amplitude, ink in ((80, "truth"), (4, "range")):
+        a = math.radians(amplitude)
+        bx, by = px - length * math.sin(a), py + length * math.cos(a)
+        body.append(segment(px, py, bx, by, ink, 1.4))
+        body.append(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="6" style="fill:{colour(ink)}"/>')
+        body.append(text(bx - 9, by + 4, f"{amplitude}°", "end", ink, 10))
+    ratio = n["ratios"][80] * (1.0 / n["ratios"][4])
+    body.append(text(330, 290, f"the period at 80° over the period at 4°: {number(ratio.value, 4)}", "start", "ink-2", 10))
+    return svg(620, 300, "Galileo's two tests of the air: lead and oak let fall together, and two pendulums",
+               "".join(body))  # fmt: skip
+
+
+TALK_KS = ("0", "0.1", "0.2")  # per second
+
+
+def axes_talk(k_text):
+    """A_WORLD_WHERE_THE_AXES_TALK's range for a coupling a_x = −k v_y, 20 m/s at 45° under g_R:
+    x(T) = v_x0 T − k (v_y0 T²/2 − g T³/6) at T = 2 v_y0 / g, a quantity in metres."""
+    v0 = launch("20", "45")
+    g = surface_pull()
+    k = decimal(k_text, DIMENSIONLESS) * (1.0 / decimal("1", SECOND))
+    flight = 2.0 * v0[1] * (1.0 / g)
+    return v0[0] * flight - k * (v0[1] * flight * flight * 0.5 - g * flight * flight * flight * (1.0 / 6.0))
+
+
+def axes_talk_figure():
+    """The 45° throw at 20 m/s under g_R in our world (k = 0) and in worlds where a_x = −k v_y, k = 0.1 and 0.2 per
+    second: one height at every moment, the ranges shortened."""
+    v0 = launch("20", "45")
+    g = surface_pull().value
+    vx, vy = v0[0].value, v0[1].value
+    flight = 2 * vy / g
+    frame = Frame(58, 26, 440, 200, (0, 44), (0, 12))
+    body = [frame.axes(ticks(0, 40, 10), ticks(0, 10, 5), "along, m", "up, m")]
+    entries = []
+    for k_text, ink, dash in zip(TALK_KS, ("truth", "range", "refuse"), (None, "6 3", "2 3")):
+        k = float(k_text)
+        pts = [(vx * t - k * (vy * t * t / 2 - g * t**3 / 6), vy * t - g * t * t / 2)
+               for t in (flight * j / 80 for j in range(81))]  # fmt: skip
+        body.append(line(frame, pts, ink, 1.8, dash))
+        entries.append((ink, f"k = {k_text} per s: {number(axes_talk(k_text).value, 5)} m", "line"))
+    body.append(key(200, 150, entries))
+    return svg(520, 270, "A throw in worlds where the motion along follows the motion up", "".join(body))
+
+
+# --- 3.6: the sublimity, the altitude and the amplitude; Galileo's range at 50° -----------------------------------
+
+GALILEO_50 = {"tangent": 11918, "half": 5959, "third": 4195, "bo": 10154, "amplitude": 9848}  # pp. 282-283, as printed
+
+
+def galileo_50():
+    """Galileo's construction of the semi-amplitude at an elevation of 50° (pp. 282-283), each step from the proven
+    sine and cosine (A1.8), the sum of sublimity and altitude taken as 10 000: the tangent 10 000 tan 50°, its half,
+    the third proportional 5000²/half, bo = half + third, the semi-amplitude 10 000 × 10 000 / bo, and the modern
+    10 000 sin 100°. Each a quantity, to set beside GALILEO_50's printed figures (least count 1)."""
+    from mathematics.angles import cos, sin
+
+    ten = decimal("10000", DIMENSIONLESS)
+    theta = degrees(decimal("50", DIMENSIONLESS))
+    tangent = ten * sin(theta) * (1.0 / cos(theta))
+    half = tangent * 0.5
+    third = decimal("5000", DIMENSIONLESS) * decimal("5000", DIMENSIONLESS) * (1.0 / half)
+    bo = half + third
+    amplitude = ten * ten * (1.0 / bo)
+    modern = ten * sin(degrees(decimal("100", DIMENSIONLESS)))
+    return {"tangent": tangent, "half": half, "third": third, "bo": bo, "amplitude": amplitude, "modern": modern}
+
+
+def sublimity():
+    """One semi-parabola in Galileo's terms, elevation 50° at its end, the sum of sublimity and altitude 10 000: the
+    axis ec with the altitude ca and the sublimity ae, the amplitude cb, and the tangent at b meeting the axis at d,
+    with da = ca. Every length from the law: H = D sin² θ, S = D cos² θ, amplitude 2√(SH) = D sin 2θ."""
+    d_total = 10000.0
+    th = math.radians(50)
+    h, s = d_total * math.sin(th) ** 2, d_total * math.cos(th) ** 2
+    amp = 2 * math.sqrt(s * h)
+    frame = Frame(70, 24, 420, 250, (-1500, 11000), (-200, 12200))
+    body = []
+    pts = [(amp * u, h * (1 - u * u)) for u in (k / 60 for k in range(61))]
+    body.append(line(frame, pts, "range", 2.2))
+    body.append(segment(frame.x(0), frame.y(0), frame.x(0), frame.y(max(h + s, 2 * h)), "ink-3", 1.0))
+    body.append(segment(frame.x(-800), frame.y(0), frame.x(amp + 800), frame.y(0), "ink-3", 1.0))
+    body.append(segment(frame.x(amp), frame.y(0), frame.x(0), frame.y(2 * h), "truth", 1.4, "6 3"))
+    for x, y, name, dx in ((0, h + s, "e", -10), (0, h, "a", -10), (0, 0, "c", -10), (amp, 0, "b", 8), (0, 2 * h, "d", -10)):
+        body.append(dots(frame, [(x, y)], "ink", 3.0))
+        body.append(text(frame.x(x) + dx, frame.y(y) + 4, name, "end" if dx < 0 else "start", "ink", 12, weight="600"))
+    body.append(text(frame.x(0) + 8, frame.y(h + s / 2) + 4, f"sublimity S = {number(s, 5)}", "start", "ink-2", 10))
+    body.append(text(frame.x(0) + 8, frame.y(h / 2) + 4, f"altitude H = {number(h, 5)}", "start", "ink-2", 10))
+    body.append(text(frame.x(amp / 2), frame.y(0) + 16, f"amplitude cb = 2√(SH) = {number(amp, 5)}", "middle", "range", 10))
+    body.append(text(frame.x(amp) - 30, frame.y(0) - 8, "50°", "end", "truth", 10))
+    body.append(text(frame.x(0) + 8, frame.y(2 * h) + 4, "da = ca: the tangent at b", "start", "truth", 10))
+    return svg(520, 300, "A semi-parabola with its sublimity, altitude and amplitude in Galileo's terms", "".join(body))

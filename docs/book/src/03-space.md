@@ -201,7 +201,7 @@ The rule needs the right angle that Galileo states, and dropping it changes the 
 ::: example galileo-rule Galileo's 3 and 4, at a right angle and at 60°
 The task is to compose a speed of 3 and a speed of 4 when the two motions are at right angles and when they are at 60° to each other, and to compare the results with the rule.
 
-At a right angle, with the first along one axis and the second along the other, the velocity is (3, 4) and the speed is 5. At 60°, take the first motion along the first axis, (3, 0), and the second at 60° to it, 4 (cos 60°, sin 60°) = (2, 3.4641). Their sum is (5, 3.4641), and since the axes are at right angles equation {{num:eq:euclid}} applies to it: √(25 + 12) = √37. The calculator, with the sine and cosine of {{ref:sec:independence}} and their ranges, gives {{eval:ch01.written(ch03.resultant("3", "4", "60"))}}, and at 90° {{eval:ch01.written(ch03.resultant("3", "4", "90"))}}. The rule's √(3² + 4²) = 5 is wrong for the 60° composition by more than a unit: squaring and adding the speeds applies to the components along axes at right angles, and 3 and 4 at 60° are not such components ({{ref:fig:galileo-rule}}).
+At a right angle, with the first along one axis and the second along the other, the velocity is (3, 4) and the speed is 5. At 60°, take the first motion along the first axis, (3, 0), and the second at 60° to it, 4 (cos 60°, sin 60°) = (2, 3.4641). Their sum is (5, 3.4641), and since the axes are at right angles equation {{num:eq:euclid}} applies to it: √(25 + 12) = √37. The calculator, with the sine and cosine of {{ref:sec:parabola}} and their ranges, gives {{eval:ch01.written(ch03.resultant("3", "4", "60"))}}, and at 90° {{eval:ch01.written(ch03.resultant("3", "4", "90"))}}. The rule's √(3² + 4²) = 5 is wrong for the 60° composition by more than a unit: squaring and adding the speeds applies to the components along axes at right angles, and 3 and 4 at 60° are not such components ({{ref:fig:galileo-rule}}).
 :::
 
 ::: figure galileo-rule
@@ -309,24 +309,107 @@ One throw's state at four moments. Left: the path (grey) with the places at 0, 0
 
 ## The two motions do not disturb each other {#sec:independence}
 
-A ball rolled off a table at 3 m/s and a ball let go beside it at the same moment land together, and the rolled ball lands 1.5 m out. Each moment of the fall finds the two balls at one height ({{ref:fig:rolled}}). The horizontal motion is uniform, the vertical one is the fall of {{ref:ch:2}}, and each goes on as if the other were absent. Under a constant acceleration a, the vector equation
+Galileo{{index:Galilei, Galileo}} builds the path of a projectile from two motions laid side by side, and the construction of {{ref:sec:path}} rests on one hypothesis that the Fourth Day states only after it has used it. When Salviati has finished the proof that the path is a parabola, Sagredo grants that the argument is "new, subtle and conclusive, resting as it does upon this hypothesis, namely, that the horizontal motion remains uniform, that the vertical motion continues to be accelerated downwards in proportion to the square of the time, and that such motions and velocities as these combine without altering, disturbing, or hindering each other, so that as the motion proceeds the path of the projectile does not change into a different curve".[@galileo1914twonew, 250] Then he says that he thinks it impossible.
 
-x(t) = x₀ + v₀ t + ½ a t²  {#eq:vector-position}
+### The hypothesis in modern form
 
-holds because it holds on every axis separately, each axis being a motion of {{ref:ch:2}}, and the limits of {{ref:sec:path}} make the vector the sum of its components' motions.
+Begin with what the hypothesis says in the language of {{ref:sec:path}}. A body moves in a plane with an acceleration a that is the same at every moment. On each axis of a fixed frame the component of the acceleration is constant, so each component of the motion is a motion of {{ref:ch:2}}: v_i(t) = v_i(0) + a_i t, x_i(t) = x_i(0) + v_i(0) t + ½ a_i t². The vector built from these components is
+
+x(t) = x₀ + v₀ t + ½ a t²,  {#eq:vector-position}
+
+and it is the position, since {{ref:sec:path}} showed that the derivative and the integral of a vector in a fixed frame are taken one component at a time. The hypothesis is the statement that the acceleration on one axis does not depend on the position or the velocity along another. With a = (0, −g) the motion along is uniform and the motion up is the thrown ball of {{ref:ch:2}}, and nothing in the second reads the first.
+
+::: example rolled The ball rolled off a table, and its twin let go beside it
+The task is to find when and where a ball rolled off the edge of a table 1.225 m high at 3 m/s reaches the floor, and to compare it with a ball let go from rest at the edge at the same moment.
+
+Take the origin on the floor below the edge, x along and y up, and a = (0, −$g_R$) with $g_R$ = 9.820223 m/s², the Earth's pull at its mean radius from {{ref:sec:2/pull}}. Both balls start at (0, 1.225) m. The rolled ball has v₀ = (3, 0) m/s and the dropped one v₀ = (0, 0). The y component of equation {{num:eq:vector-position}} is the same for both, y = 1.225 − ½ $g_R$ t², since neither has an upward velocity at the start; it reaches 0 at t = √(2 × 1.225/$g_R$). The calculator gives {{eval:ch01.written(ch03.rolled_landing()[0])}}, and in that time the rolled ball's x component, 3 t, carries it {{eval:ch01.written(ch03.rolled_landing()[1])}} from the foot of the table. The dropped ball lands at the foot. At every moment before, the two heights are the same number, because they are the same function of t ({{ref:fig:rolled}}).
+:::
 
 ::: figure rolled
 {{svg:ch03.rolled_and_dropped}}
-A ball rolled off a table at 3 m/s falls exactly as fast as a ball let go beside it, so the two are level at every moment. The dots are the calculator's places every 0.05 s for the two balls, starting 1.225 m up; each dotted line joins the two places at one moment. Both reach the floor at 0.5 s, the rolled ball 1.5 m out.
+A ball rolled off a table 1.225 m high at 3 m/s falls exactly as fast as a ball let go beside it, so the two are level at every moment. The dots are the calculator's places every 0.05 s under the Earth's pull $g_R$, and at the landing; each dotted line joins the two places at one moment.
+:::
+
+The hypothesis can be put to a sharper test than one rolled ball. Two balls go up at 14.7 m/s, one moving along at 5 m/s and the other at 25 m/s. Under the hypothesis their heights are the same function of the time and they land together, 2 × 14.7/$g_R$ = 2.99382 s after the throw, 14.969 m and 74.846 m from the start. Before Galileo{{index:Galilei, Galileo}} many held that a body's motion along the ground slows its fall, and under that rule the faster ball would stay up longer.
+
+::: sim
+[Rolled off a table, and dropped](preset:ROLLED_OFF_A_TABLE) runs the pair under $g_R$, stepped every 0.1 ms: at 0.25 s both balls are 0.918241 ± 0.00013 m up, the rolled one 0.75 m out, and both landings are noticed in one step, each in the window 0.4995 ± 0.00011 s, which holds the calculator's 0.49948 s; at the stop, 0.4996 s, the rolled ball is 1.4988 m out. [One upward speed, two speeds along](preset:SAME_UPWARD_SPEED) throws the pair at 14.7 m/s up: at 1.5 s both are 11.0096 ± 0.0074 m up, at 7.5 and 37.5 m along, and both landings fall in the window 2.9945 ± 0.0016 s, which holds 2.99382 s. In both scenes the two heights are the same numbers at every step, because forward Euler steps each axis from that axis alone (A1.5, A1.7).
+:::
+
+### Three objections
+
+Sagredo's objection is about the far end of the curve. "The axis of the parabola along which we imagine the natural motion of a falling body to take place stands perpendicular to a horizontal surface and ends at the center of the earth; and since the parabola deviates more and more from its axis no projectile can ever reach the center of the earth or, if it does, as seems necessary, then the path of the projectile must transform itself into some other curve very different from the parabola." Simplicio adds two more. The level line is not level: "as one starts from the middle [of the line] and goes toward either end, he departs farther and farther from the center [of the earth] and is therefore constantly going uphill", so the motion along cannot stay uniform. And the medium must "destroy the uniformity of the horizontal motion and change the law of acceleration of falling bodies".[@galileo1914twonew, 250–251]
+
+Salviati concedes all three. "I grant that these conclusions proved in the abstract will be different when applied in the concrete and will be fallacious to this extent, that neither will the horizontal motion be uniform nor the natural acceleration be in the ratio assumed, nor the path of the projectile a parabola, etc."[@galileo1914twonew, 251] His defence is the one every physicist since has made for an idealization: name it, and measure how much it costs. The first two objections are one, the direction of the pull, and the third is the air.
+
+### The turning of the pull
+
+For the direction of the pull Salviati appeals to Archimedes, who "In his Mechanics and in his first quadrature of the parabola he takes for granted that the beam of a balance or steelyard is a straight line, every point of which is equidistant from the common center of all heavy bodies, and that the cords by which heavy bodies are suspended are parallel to each other." The assumption is allowed because the instruments are small beside the distance to the centre, and if one refused it, "it would be necessary first of all to criticise the architects who presume, by use of a plumbline, to erect high towers with parallel sides".[@galileo1914twonew, 251] Then he gives the size that matters for projectiles: "The largest of these will be the range of our projectiles — and even here we need consider only the artillery — which, however great, will never exceed four of those miles of which as many thousand separate us from the center of the earth".[@galileo1914twonew, 252]
+
+That sentence is a measurement of the error, given as a ratio, and it can be read as one. The pull on a body at the Earth's surface points to the centre ({{ref:sec:2/pull}}). At two places A and B a distance d apart along the ground the two pulls point along two radii, and the angle between the radii is the arc over the radius, φ = d/R ({{ref:fig:turning}}). The *uniform field*{{index:uniform field}} of this chapter takes the pull at A to hold at B as well. The two pulls have one size, $g_R$, and the angle φ between them, so the vector from one to the other is the base of an isosceles triangle with sides $g_R$ and apex angle φ, and its length is
+
+|g_B − g_A| = 2 $g_R$ sin(φ/2) ≤ $g_R$ φ = $g_R$ d/R.  {#eq:turning}
+
+The inequality is sin u ≤ u for u ≥ 0. Its proof is the mean value inequality of {{ref:sec:2/mvi}}: the function u − sin u is 0 at u = 0 and its derivative, 1 − cos u, is never negative, so the function never falls below 0. The bound $g_R$ d/R is the first term of the series for the exact miss, and the two differ by $g_R$ φ³/24 and smaller terms.
+
+::: example turning The pull's turning over Galileo's four miles
+The task is to find the angle by which the pull turns over the greatest range Salviati allows, and the error it makes in a uniform field.
+
+Salviati's ratio needs no length for his mile: four miles out of four thousand is φ = 4/4000 = 10⁻³ rad, about 3.4 minutes of arc. Equation {{num:eq:turning}} gives the miss as {{eval:ch01.written(ch03.turning_numbers()["exact"])}}, against the bound $g_R$ φ = {{eval:ch01.written(ch03.turning_numbers()["bound"])}}; the two agree to seven figures, their difference, 4 × 10⁻¹⁰ m/s², being the φ³ term. The miss is one part in a thousand of the pull, and it is the same at every range of four miles, whatever the mile measured. With the Earth's mean radius of the planet record, 6371.0088 km, four thousand of Salviati's miles to the centre make his mile {{eval:number(ch03.turning_numbers()["mile"].value, 5)}} m, a reading of his round figure and not a measure of the mile. The bound reaches a tenth of $g_R$ at a range of R/10 = {{eval:number(ch03.turning_numbers()["tenth"].value / 1000, 4)}} km.
+:::
+
+::: figure turning
+{{svg:ch03.turning_pull}}
+The pull turns along a range. At the two ends A and B of a range d on the Earth the pull points along the two radii (green), which meet at the centre at the angle d/R; the uniform field takes one direction for both (blue). The angle is drawn 420 times larger than Galileo's four miles in four thousand.
+:::
+
+### The air
+
+The third objection Salviati treats as the serious one. "As to the perturbation arising from the resistance of the medium this is more considerable and does not, on account of its manifold forms, submit to fixed laws and exact description." The air retards a fast body more than a slow one and a light body more than a heavy one, and so "in order to handle this matter in a scientific way, it is necessary to cut loose from these difficulties; and having discovered and demonstrated the theorems, in the case of no resistance, to use them and apply them with such limitations as experience will teach".[@galileo1914twonew, 252–253] He then offers two experiments to show that the limitations are small for the bodies he means ({{ref:fig:air-tests}}).
+
+The first is a drop. "Consider the case of two balls having the same dimensions, but one weighing ten or twelve times as much as the other; one, say, of lead, the other of oak, both allowed to fall from an elevation of 150 or 200 cubits." If the air retarded the oak much more than the lead, the lead would arrive well ahead, "but this does not happen; indeed, the gain in distance of one over the other does not amount to the hundredth part of the entire fall".[@galileo1914twonew, 253–254] The translators' cubit is Galileo's braccio. No time, no instrument of timing and no count of trials is recorded: the result is a bound, the lead ahead at the foot by less than a hundredth of the height.
+
+Read with the braccio's range of {{ref:sec:two-motions}}, 0.5506 to 0.5836 m, the 200 braccia are {{eval:number(ch03.air_test_numbers()["h"][0], 5)}} to {{eval:number(ch03.air_test_numbers()["h"][1], 5)}} m, the hundredth part {{eval:number(ch03.air_test_numbers()["hundredth"][0], 4)}} to {{eval:number(ch03.air_test_numbers()["hundredth"][1], 4)}} m, and a fall from rest through that height without air takes √(2h/$g_R$) = {{eval:number(ch03.air_test_numbers()["t"][0], 4)}} to {{eval:number(ch03.air_test_numbers()["t"][1], 4)}} s. The bound converts into a bound on the air's effect without any model of the air. Let the air slow the oak's fall by an extra acceleration δa more than it slows the lead's, and suppose for the reduction that δa is constant. Over the fall's time t the oak then lags by ½ δa t², and the height is ½ $g_R$ t², so the reported bound reads
+
+½ δa t² < (1/100) × ½ $g_R$ t², that is, δa < $g_R$/100.
+
+The heights and the times cancel: Galileo's drop says that the difference of the air's retardations of the two balls averages less than one hundredth of the pull. The air's retardation grows with the speed, so δa is in truth an average over the fall, and the inequality holds for the average. Salviati's next sentence gives the speed at the foot in the measure of {{ref:ch:2}}: the speed acquired by the lead ball through 200 cubits is such that "if the motion remained uniform the ball would, in an interval of time equal to that of the fall, traverse 400 cubits".[@galileo1914twonew, 254] That is v t = 2h, the mean speed theorem of {{ref:sec:2/mean-speed}}: a body accelerated uniformly from rest ends at twice its mean speed; in modern form v = √(2 $g_R$ h) = {{eval:number(ch03.air_test_numbers()["v"][0], 4)}} to {{eval:number(ch03.air_test_numbers()["v"][1], 4)}} m/s, faster than any projectile of a bow or a sling, which is his reason for trusting the theorems for such projectiles.
+
+The second experiment is meant to show that the air does not resist a fast body much more than a slow one. Two equal lead balls hang on threads of "four or five yards", one drawn aside "80 or more degrees, the other through not more than four or five degrees". Released, the first swings through arcs of 160, 150, 140 degrees, the second through arcs of 10, 8, 6 degrees, and two people counting the swings "will discover that after counting tens and even hundreds they will not differ by a single vibration", nor, he adds, by "a fraction of one".[@galileo1914twonew, 254–255] From equal times over unequal arcs Galileo concludes two things: that large and small swings take one time, and that the air, which slows both, slows them in one proportion.
+
+The first conclusion is false, and the size of its failure can be computed. A pendulum's period grows with its amplitude; the exact ratio to the small-swing period is a complete elliptic integral, derived in the chapter on oscillation, and the engine computes it with its range from Gauss's arithmetic-geometric mean. At 80° the period is {{eval:number(ch03.air_test_numbers()["ratios"][80].value, 5)}} times the small-swing period, at 60° {{eval:number(ch03.air_test_numbers()["ratios"][60].value, 5)}} times, at 4° {{eval:number(ch03.air_test_numbers()["ratios"][4].value, 5)}} times. The period at 4° differs from the small-swing period by three parts in ten thousand, and the small pendulum is a clock of one time to that measure. The large one is not. The three arcs Galileo names for it, 160°, 150° and 140°, are swings to 80°, 75° and 70°, all above 60°, so on each of them the large pendulum falls behind the small one by more than 0.07 of a swing, and by more than 0.2 of a swing over the three together. Two counters starting together would differ by "a fraction of one" before they had counted three, and by a whole swing within the first fifteen if the arcs stayed above 120°. The count cannot have come out as it is printed. The pendulum's argument for the air rests on that count, and the drop is the better of Galileo's two tests.
+
+::: figure air-tests
+{{svg:ch03.galileo_air_tests}}
+Galileo's two tests of the air, drawn from his description. Left: a lead ball and an oak ball of one size let fall together from 200 braccia (110 to 117 m); at the foot the lead is ahead by less than a hundredth of the fall, the bound he reports. Right: two equal lead balls on equal threads, drawn aside 80° and 4°. The ratio printed below is the engine's, from the period's exact law; Galileo reports the two as keeping one count.
 :::
 
 ::: sim
-[Rolled off a table, and dropped](preset:ROLLED_OFF_A_TABLE) runs the pair from a table 1.225 m high under a uniform 9.8 m/s², the round value the Tier 1 presets use; both landings are noticed in one step, their windows holding the calculator's 0.5 s, and over its window the rolled ball lies between 1.4997 and 1.5006 m out (A1.5).
+[A preview of the air](preset:AIR_PREVIEW) is the coupled effect: the 45° throw at 20 m/s under $g_R$ with a drag of 0.005 per metre times the square of the speed, taken for the preview from the vacuum velocity in windows of 0.25 s, the true law's solution being Tier 9's. The run's top comes in the window 1.3345 ± 0.00051 s, against 1.4405 ± 0.00051 s without air, and the landing in 2.7185 ± 0.0016 s; the run stops at 2.719 s with the ball 34.1073 ± 0.0016 m out, against 40.7576 m without. It carries the preview's own error on the range, 1.19 m, the full drag at the same coefficient landing at 35.27 m. The air couples the axes: the drag along depends on the speed up. [How far the uniform field holds](preset:LONG_SHOT) fires three 45° shots to 1, 10 and 100 km; the landings are noticed in the windows 14.2715, 45.1295 and 142.71 s, each ± 0.0016 s, and each shot carries the turning error of equation {{num:eq:turning}} over its range, 0.00154, 0.0154 and 0.154 m/s², and the uniform field's error over its height. Those are model errors carried beside the readings; the run cannot show their effect, which needs the point-mass pull of Tier 5.
 :::
 
-The numbers of this stretch take the pull as a constant 9.8 m/s². The real pull at the ground, {{ref:sec:2/pull}} found, is {{eval:number(ch03.surface_pull().value, 5)}} m/s² for a sphere and somewhat less at any real place, and it varies by six parts in a million over 20 m of height. Every conclusion drawn here, the independence of the axes, the parabola, the equal ranges at complementary angles, holds for any constant pull, and the numbers would change in their third figure with another.
+### A world in which the axes talk
 
-Galileo{{index:Galilei, Galileo}} derived the independence from relativity, and the derivation shows why it must hold. Watch the rolled ball from a cart moving along the floor at 3 m/s, the ball's own horizontal speed. From the cart the ball has no horizontal velocity at all: it is a ball let go from rest, and it falls straight down as any such ball falls, since a steadily moving cart is as good a place to drop a ball as the floor ({{ref:sec:ship}}). Seen from the floor, that straight fall is carried along at 3 m/s. The independence of the axes is relativity applied to a fall.
+Sagredo's "without altering, disturbing, or hindering each other" is a fact about nature, and a fact can be denied in a model to see what follows. Let the acceleration along depend on the velocity up, a_x = −k v_y, with the pull on y as before. The motion up is unchanged, so the flight still lasts T = 2 v_y0/$g_R$. The motion along is no longer uniform: integrating v_y = v_y0 − $g_R$ t once gives v_x = v_x0 − k (v_y0 t − ½ $g_R$ t²), and again,
+
+x(t) = v_x0 t − k (½ v_y0 t² − ⅙ $g_R$ t³).  {#eq:axes-talk}
+
+At the landing, with v_y0 = ½ $g_R$ T, the bracket is ¼ $g_R$ T³ − ⅙ $g_R$ T³ = $g_R$ T³/12, and since the height of the top is H = $g_R$ T²/8, the range is shortened by k $g_R$ T³/12 = ⅔ k H T. For the throw at 20 m/s and 45° the calculator gives the range {{eval:ch01.written(ch03.axes_talk("0"))}} at k = 0, {{eval:ch01.written(ch03.axes_talk("0.1"))}} at k = 0.1 per second and {{eval:ch01.written(ch03.axes_talk("0.2"))}} at 0.2 per second, a loss of 19.555 m for each unit of k ({{ref:fig:axes-talk}}). The top and the time of flight are those of our world; only the path along has bent. A world where the axes talk is a world in which the parabola fails and the drop and the throw no longer land together, and no measurement of falling bodies near the ground has found it.
+
+::: figure axes-talk
+{{svg:ch03.axes_talk_figure}}
+The 45° throw at 20 m/s under $g_R$ in our world (solid) and in worlds where the acceleration along is −k times the velocity up, k = 0.1 and 0.2 per second (dashed, dotted). All three reach one height at one moment and land at one moment, 2.8802 s; the coupled worlds fall short by 19.555 m for each unit of k.
+:::
+
+::: sim
+[A world where the axes talk](preset:A_WORLD_WHERE_THE_AXES_TALK) bends A1.5 to k = 0.1 per second before the run, stepped every 10 ms, and declares each step's error from the jerk −k a_y. Its landing is noticed in the window 2.895 ± 0.016 s, which holds the calculator's 2.8802 s; at the stop, 2.9 s, the ball is 39.0365 ± 0.031 m out, where the calculator's cubic gives 39.0572 m at that moment. Unbent, the scene refuses a call that couples the axes.
+:::
+
+### Independence from relativity
+
+Galileo{{index:Galilei, Galileo}} had a reason to expect the hypothesis to hold, and it is the argument of the ship. Watch the rolled ball from a cart moving along the floor at 3 m/s, the ball's own speed along. From the cart the ball has no velocity along at all: it is a ball let go from rest, and it falls straight down as any such ball falls, if a steadily moving cart is as good a place to drop a ball as the floor. Seen from the floor, that straight fall is carried along at 3 m/s. The independence of the axes is relativity applied to a fall, and {{ref:sec:ship}} states relativity and derives the change of frame that this argument uses.
+
+## The semi-parabola, in Galileo's geometry and in ours {#sec:parabola}
 
 Launched from the origin over level ground at a speed v and an angle θ above the horizontal, under a = (0, −g), a body has v₀ = (v cos θ, v sin θ). Its height y = v sin θ t − ½ g t² returns to zero at the *time of flight*, and in that time it travels the *range*:
 
@@ -346,7 +429,7 @@ At one speed, launches whose angles exceed and fall short of 45° by equal amoun
 :::
 
 ::: sim
-[Ball launched at 45 degrees](preset:LAUNCH_45) is the throw at 20 m/s under the Earth's pull $g_R$ = 9.820223 m/s² in place of the round 9.8 m/s² of the text, stepped every millisecond: the top is noticed in the window 1.4405 ± 0.00051 s, which holds the calculator's 1.44011 s under $g_R$, and the landing in the window 2.8815 ± 0.0016 s, which holds 2.88021 s, both validated; the run stops at 2.882 s with the ball 40.7576 m out, against 40.816 m under 9.8 m/s². It carries the uniform field's model error over the flight's 10.19 m of height, 3.14 × 10⁻⁵ m/s², and the field's turning over its 40.74 m of ground, 6.28 × 10⁻⁵ m/s². [Angles that land together](preset:COMPLEMENTARY_ANGLES) launches the five balls; `agrees` reports that the two ranges agree, and `==` on two quantities is refused (A0.9).
+[Ball launched at 45 degrees](preset:LAUNCH_45) is the throw at 20 m/s under the Earth's pull $g_R$ = 9.820223 m/s² in place of the round 9.8 m/s² of the text, stepped every millisecond: the top is noticed in the window 1.4405 ± 0.00051 s, which holds the calculator's 1.44010 s under $g_R$, and the landing in the window 2.8815 ± 0.0016 s, which holds 2.88021 s, both validated; the run stops at 2.882 s with the ball 40.7576 m out, against 40.816 m under 9.8 m/s². It carries the uniform field's model error over the flight's 10.19 m of height, 3.14 × 10⁻⁵ m/s², and the field's turning over its 40.74 m of ground, 6.28 × 10⁻⁵ m/s². [Angles that land together](preset:COMPLEMENTARY_ANGLES) launches the five balls; `agrees` reports that the two ranges agree, and `==` on two quantities is refused (A0.9).
 :::
 
 The angles enter through sines and cosines, and these too must carry ranges. A sine is computed from its series, sin x = x − x³/3! + x⁵/5! − …, summed term by term until a term falls below a set size. The range must hold what the terms left out add up to, and a theorem of the calculus bounds it. *Taylor's theorem*{{index:Taylor's theorem}} with Lagrange's form of the remainder says that a function f with n + 1 derivatives on an interval about 0 has, for each x in it,
@@ -357,12 +440,6 @@ for some ξ between 0 and x. The proof is Rolle's theorem of {{ref:sec:2/area}} 
 
 ::: sim
 `sin` and `cos` in `mathematics/angles.py` sum the series in quantities, stop at the first term below 10⁻²⁰, and widen the range by that term, the bound of equation {{num:eq:taylor}} (A1.8); an angle beyond 8 rad is refused until `reduced` brings it within (A1.9).
-:::
-
-One upward speed with two speeds along puts the independence to the sharpest test a computation can make. Two balls go up at 14.7 m/s, one at 5 m/s along and one at 25 m/s along. Their heights are equal bit for bit at every step, and both land at 3 s, 15 m and 75 m from the start. Before Galileo{{index:Galilei, Galileo}} many held that a body's speed along the ground slows its fall; under that rule the faster ball would land later. Coupling the axes by hand, giving the fast ball −8 m/s² in place of −9.8 m/s², lands it at 3.675 s, 91.9 m out. No falling body near the ground has been found to do this, to the precision of every test of the parabola since Galileo's.
-
-::: sim
-[One upward speed, two speeds along](preset:SAME_UPWARD_SPEED) is the pair of balls, and the sandbox couples the axes by setting the fast ball's acceleration. Forward Euler steps each axis on its own (A1.7): with no horizontal acceleration Euler's x is $v_x$ t exactly and its y lags as in {{ref:ch:2}}, so Euler's path is the parabola with the true curvature and a slope raised by g dt/(2 $v_x$).
 :::
 
 {{ref:fig:projectile-applet}} runs the launch in the browser at any speed and angle.
