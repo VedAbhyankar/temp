@@ -376,12 +376,13 @@ class _Checker:
 
     def evidence(self, alt):
         prediction = self.value(alt.prediction)
-        if not self.known(prediction):
-            return
         record = records.record(alt.record.key.text, _label(alt.record.label.text),
                                 span=_span(self.file, alt.record.span))
         if isinstance(record, errors.Error):
-            return  # E711 and E712 are the records' (B15c)
+            self.found.append(record)  # E711 and E712 are the records' (B15c), whatever the prediction is (B15c)
+            return
+        if not self.known(prediction):
+            return
         if alt.model is not None:
             self.undecide(alt.span, "the `with model` clause is left to the model errors' check (S25)")
         wanted = types.QuantityType(record.type.dimension, record.type.angle)
