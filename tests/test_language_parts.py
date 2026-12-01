@@ -26,6 +26,9 @@ PARAM = "param elevation = 45 deg in [10 deg, 80 deg]\n"
 FIXTURE_FOR = {"E701": "E701", "E702": "E702", "E705": "E705"}
 # The golden cases whose output is not yet reachable, with the reason (strict xfail).
 XFAIL = {
+    "E734_sweep_end": "the spec's example opens with `...` (line 3), which the extraction drops, so the extracted "
+    "program has its sweep on line 3 and the golden's line 4 cannot be reached; B16's fragment rule passes names, "
+    "not lines (open point for the coordinator)",
     "E702_part_hash": "the spec's example shortens the two hashes and wraps the message; the golden text needs the "
     "fixture's own 64-digit hashes and the wrap, written by B31a",
     "E703_parts_cycle": "G3: a part includes no part in version 1, so the parser refuses the include in the part "

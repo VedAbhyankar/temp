@@ -21,5 +21,8 @@ The present compiler stays in simulation/language/ until the switch (M8). Each m
   (B18b) its body and event members read from tables/readings.toml.
 - check.py (B18a): the types of the slots of S14, S15, S17 and S18 and the block's properties against the owner's slots, with E401, E412, E413 and E418 at their spans (check); the call counts are reported undecided.
 - statements.py (B18b): the statements typed, S20 to S29 (check), with E401 at a watch's target and a stop's time, E407, E408, E409, E413 to E417 at their spans; the readings of S6 typed from tables/readings.toml (load_readings).
+- expand.py (B21): the params and the sweeps of S40 to S43 with E731, E732, E733 to E736, the parts of S44 to S46 read
+  from the folder and worlds/parts/ and checked against worlds/scene.lock (S45, E701 to E705), and the family of a
+  program's sweeps (W1: expand, read_lock, sweep_members, cycle);
 - printer.py (B22): the canonical printer of K1 to K9, a checked tree written as the program's text in K5's order.
 """

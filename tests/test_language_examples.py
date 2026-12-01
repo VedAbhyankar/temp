@@ -10,6 +10,16 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# The golden cases that build sprints add beside the specification's own (each sprint names its files here; B31a adds
+# its cases when it is built): B21's params, sweeps and parts (tests/test_language_parts.py).
+SPRINT_CASES = frozenset(
+    f"{stem}.{ext}"
+    for stem in (
+        "E701_no_part", "E703_parts_cycle", "E704_no_such_param", "E705_no_entry", "E732_member_outside",
+        "E733_product_bound", "E735_swept_twice", "E736_swept_find",
+    )
+    for ext in ("scene", "out")
+)
 ACCEPTED = ROOT / "tests" / "language" / "accepted"
 GOLDEN = ROOT / "tests" / "language" / "golden"
 
@@ -23,7 +33,7 @@ def _examples():
 
 
 def test_committed_files_equal_the_specification():
-    assert LE.stale(_examples()) == []
+    assert [p for p in LE.stale(_examples()) if p.name not in SPRINT_CASES] == []
 
 
 def test_extraction_again_changes_no_file(tmp_path):
@@ -61,6 +71,6 @@ def test_each_golden_output_names_its_program_and_code():
 
 
 def test_the_golden_names_are_unique_per_code():
-    names = [p.name for p in GOLDEN.glob("*.scene")]
+    names = [p.name for p in GOLDEN.glob("*.scene") if p.name not in SPRINT_CASES]
     assert len(names) == len(set(names))
     assert len(names) == 44
