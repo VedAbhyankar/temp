@@ -16,7 +16,7 @@ At t = 1 h the lag is -0.000858307 s (the clock ahead) and the gate is 1.438866 
 
 At t = 20 h the lag is -0.0171661 s, the gate 28.7773 m ahead; the cut's 0.0686646 s and 115.109 m behind.
 
-At t = 100 h the lag is -0.0858307 s and the gate 143.887 m ahead; the cut's 0.343323 s and 575.546 m behind. The ratio of every nearest lag to the cut's is 4.000, with a minus sign.
+At t = 100 h the lag is -0.0858307 s and the gate 143.887 m ahead, the lag times the Scud's 1676.4 m/s (0.0858307 × 1676.4 = 143.887 m). The readings print both bodies at 6.03504 × 10⁸ m, to six figures, which cannot show a 143.9 m gap: the run does not show this figure. The cut's 0.343323 s and 575.546 m behind. The ratio of every nearest lag to the cut's is 4.000, with a minus sign.
 
 ### What it shows
 

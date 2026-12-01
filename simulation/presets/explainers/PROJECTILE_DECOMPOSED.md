@@ -58,4 +58,4 @@ scene.stop_at_time(decimal("2.886", SECOND))
 
 ### Sources
 
-MIT 8.01 Fall 1999 (Lewin), Lectures 4 and 5. Christiaan Huygens, *Horologium oscillatorium* (1673), Part III, on evolutes and the radius of curvature. The acceleration 9.8 m/s² is given, as in every Tier 1 preset; the Earth's pull near the ground is 9.80 to 9.83 m/s² by latitude.
+MIT 8.01 Fall 1999 (Lewin), Lectures 4 and 5. Christiaan Huygens, *Horologium oscillatorium* (1673), Part III, on evolutes and the radius of curvature. The acceleration is the Earth's pull at the preset's place, 9.820223 m/s² (the planet record, A5.27).
