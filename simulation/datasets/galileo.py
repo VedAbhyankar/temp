@@ -80,12 +80,14 @@ GALILEO = Dataset(
     # whole punti: least count 1 punto, sigma 1/(2 sqrt 3) = 0.289 punti (kind "least count")
     + [
         measured(f"Folio 107v, distance in time {n}", d, "1", DIMENSIONLESS, FOLIO_107V,
-                 kind="least count", note="In punti; least count one punto.")
+                 kind="least count",
+                 note="In punti; least count one punto, the ruler's finest division (Drake 1990, p. 10).")
         for n, d in zip(TIMES_107V, DISTANCES_107V)
     ]
     + [
         measured(f"Folio 116v, distance from height {h}", d, "1", DIMENSIONLESS, FOLIO_116V,
-                 kind="least count", note="In punti; least count one punto.")
+                 kind="least count",
+                 note="In punti; least count one punto, the ruler's finest division (Drake 1990, p. 10).")
         for h, d in zip(HEIGHTS_116V, DISTANCES_116V)
     ],
     note="No uncertainty is printed on either folio. Each distance carries the least count of "
