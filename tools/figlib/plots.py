@@ -105,7 +105,8 @@ def _short(words, limit=30):
 
 def graph(curves, *, xlim, ylim, xticks, yticks, xlabel, ylabel, points=(), width=560, caption="A graph",
           legend=True, height_ratio=(0.62, 0.9)):
-    """Axes with ticks and units, curves (dict(pts, ink, label, dash, band=(lows, highs) optional)), data
+    """Axes with ticks and units, curves (dict(pts, ink, label, dash, band=(lows, highs) optional, key=False to keep
+    a curve out of the legend)), data
     points with error bars (dict(pts=[(x, y, low, high)], ink, label)), and a legend placed where fewest
     marks lie. `xticks` / `yticks` are lists of (value, label); labels carry the units."""
     w, h = width, _h(width, *height_ratio)
@@ -123,7 +124,8 @@ def graph(curves, *, xlim, ylim, xticks, yticks, xlabel, ylabel, points=(), widt
             out.append(band(frame, xs, c["band"][0], c["band"][1], c.get("ink", "range")))
         out.append(line(frame, c["pts"], c.get("ink", "range"), 2.0, c.get("dash")))
         drawn += [(frame.x(a), frame.y(b)) for a, b in c["pts"]]
-        entries.append((c.get("ink", "range"), _short(c["label"])) + ((c["dash"] and "dash",) if c.get("dash") else ()))
+        if c.get("key", True):  # a curve with "key": False is in the figure and not in its legend
+            entries.append((c.get("ink", "range"), _short(c["label"])) + ((c["dash"] and "dash",) if c.get("dash") else ()))
     for d in points:
         for x, y, lo, hi in d["pts"]:
             out.append(bar(frame, x, lo, hi, d.get("ink", "truth")))
