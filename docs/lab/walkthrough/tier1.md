@@ -82,7 +82,7 @@ The error table gives the height error at each run's end: `0.1421 m`, `± 0.1421
 
 One body, two motions: along, steady at 14.142 m/s; up, Tier 0's thrown ball. Neither reads the other, and together they draw a parabola, y = x − 0.0245x².
 
-## 2. The axes are independent: [One upward speed, two speeds along](preset:SAME_UPWARD_SPEED), [Rolled off a table, and dropped](preset:ROLLED_OFF_A_TABLE)
+## 2. The axes are independent: [One upward speed, two speeds along](preset:SAME_UPWARD_SPEED), [Rolled off a table, and dropped](preset:ROLLED_OFF_A_TABLE), [Components of a launch](preset:PROJECTILE_IN_COMPONENTS)
 
 ### [One upward speed, two speeds along](preset:SAME_UPWARD_SPEED)
 
@@ -99,6 +99,18 @@ Load it. A ball rolls off a table 1.225 m high at 3 m/s as another is let go fro
 At t = 0.25 s, both read y `0.9188725 ± 0.00012` m: by hand 1.225 − 4.9 × 0.0625 = 0.91875 m, and Euler's ½ × 9.8 × 0.25 × 0.0001 = 0.0001225 m above it. The rolled ball is at x `0.75 ± 5e-14` m.
 
 At t = 0.5001 s, both landings: noticed `0.5001 ± 6.9e-17 s`, window `0.4999 to 0.5002 s`, calculator `0.5 ± 2.2e-16 s`, `validated`. Over the window the rolled ball is at x `1.4997 to 1.5006 m` and the dropped one at `0 to 0 m`. The strobe, every 0.1 s, marks both balls at the same recorded heights, 1.17605, 1.0291, 0.784147, 0.441196 and 0.000245 m, the rolled one at 0.3, 0.6, 0.9, 1.2 and 1.5 m along. Moving along does not keep a ball up.
+
+### [Components of a launch](preset:PROJECTILE_IN_COMPONENTS)
+
+Load it (`python3 -m viz --preset PROJECTILE_IN_COMPONENTS`). A ball leaves the ground at v = (15, 20) m/s under a = (0, -9.820223) m/s^2, stepped every 0.001 s. The scene opens with the velocity and the acceleration as arrows, and with x-t and y-t beside the path. The vector bar's Components button draws each arrow resolved along x and y from its tail, with dotted lines to the tip, and the selected ball's components are named.
+
+At t = 1 s the ball reads `(15 ± 9e-13, 15.0948 ± 0.005) m` and `v = (15, 10.1798 ± 6e-8) m/s`, against the calculator's `(15 ± 7.2e-15, 15.0899 ± 3e-8) m`. The rise is Tier 0's thrown ball: y = 20t - 4.9101115t^2, and by hand at 1 s, 20 - 4.9101115 = 15.0898885 m, with v_y = 20 - 9.820223 = 10.179777 m/s. The velocity arrow's components are 15 m/s along and 10.18 m/s up, and its length is √(15² + 10.1798²) = 18.13 m/s. The acceleration arrow points straight down at every moment, and its length stays 9.820223 m/s^2.
+
+At t = 2 s the ball reads `(30 ± 4.4e-12, 20.3694 ± 0.0099) m` and `v = (15, 0.359553 ± 1.2e-7) m/s`, against the calculator's `(30 ± 1.5e-14, 20.3596 ± 1.2e-7) m`. By hand the top falls at 20/9.820223 = 2.036613 s, and the watch `Ball reaches v_y = 0 m/s` is validated at `2.0365 ± 0.00051 s`, a window that holds it. The top is 20²/(2 × 9.820223) = 20.366 m high. There the velocity arrow lies along x, with length 15 m/s, the least speed of the flight.
+
+At t = 3 s the ball reads `(45 ± 1.1e-11, 15.8237 ± 0.015) m` and `v = (15, -9.46067 ± 1.8e-7) m/s`, against the calculator's `(45 ± 1.5e-14, 15.809 ± 2.7e-7) m`. The Δr button, with the start box set to 1 s, draws the arrow from the place at 1 s to the place at 3 s. By hand that arrow is (45 - 15, 15.8237 - 15.0948) = (30, 0.7289) m, from the two readings.
+
+At the stop, `Stopped when Ball reaches y = 0 m: t = 4.075 ± 1.8e-15 s`. The ball reads `x = (61.125 ± 1.9e-11, |y| ≤ 0.036) m` and `v = (15, -20.0174 ± 2.5e-7) m/s`, and the event `Ball reaches y = 0 m` is validated with the window `4.0745 ± 0.0016 s`, which holds the calculator's root. The x-t graph is a straight line of slope 15 m/s, and the y-t graph a parabola peaking near 2.04 s. Read together at one moment, they give one point of the path: x-t gives the place along, and y-t the place up.
 
 ## 3. The shape of the path: [Galileo's semi-parabola](preset:SEMI_PARABOLA), [Angles that land together](preset:COMPLEMENTARY_ANGLES)
 
@@ -204,39 +216,51 @@ At t = 7 s, `(70 ± 1.2e-11, 24.995 ± 0.005) m`, acceleration `(0, 0) m/s^2`, s
 
 At t = 12 s, `Stopped at t = 12 s; the clock reads 12 ± 1.6e-15 s.` The probe is at `(120 ± 3.8e-11, 74.995 ± 0.005) m` against `(120, 75)` m. Euler's 0.005 m was all made during the burn; with no acceleration it adds nothing.
 
-## 8. Velocities that add, and the Relative motion tab
+## 8. Velocities that add, and the Relative motion tab: [Crossing a river](preset:RIVER_CROSSING), [Crossing straight over](preset:CROSSING_STRAIGHT_OVER), [Rain seen from a moving car](preset:RAIN_AND_CAR), [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART), [Ships passing](preset:PASSING_SHIPS)
 
-Five presets of velocities that add. Where a body has no acceleration, forward Euler makes no error, and its ranges are rounding alone, about 10⁻¹² m.
+Five presets of velocities that add. Each body without acceleration moves with a velocity that forward Euler carries exactly, so its ranges are rounding alone, about 10⁻¹² m at these times. The Relative motion tab takes one body as the reference and gives the other's position and velocity from it, each as the difference of the two readings.
 
 ### [Crossing a river](preset:RIVER_CROSSING)
 
-Load it. A boat heads straight across a river 100 m wide at 4 m/s through the water, in a 3 m/s current; a float drifts with the current. Over the ground the boat moves at (3, 4) m/s, by hand 5 m/s. Seen from the float at t = 0: `relative v_x` `0 m/s`, `relative v_y` `4 m/s`, `speed` `4 m/s`.
+Load it (`python3 -m viz --preset RIVER_CROSSING`). A boat heads straight across a river 100 m wide at 4 m/s through the water, in a 3 m/s current, and a float drifts with the current. Over the ground the boat moves at (3, 4) m/s, a speed of 5 m/s by hand. Seen from the float, the boat's velocity is (0, 4) m/s at every moment.
 
-At t = 10 s, the float is at `(30 ± 7.5e-13, 0) m`, the boat at `(30 ± 7.5e-13, 40 ± 6.9e-13) m`, `speed |v|` `5 m/s`. From the float the boat is `40 ± 6.9e-13 m` across and `0 ± 1.5e-12 m` along: straight across.
+At t = 1 s the float reads `(3 ± 1.6e-14, 0) m` and the boat `(3 ± 1.6e-14, 4 ± 2.9e-14) m`. At t = 10 s the float reads `(30 ± 1.8e-12, 0) m` and the boat `(30 ± 1.8e-12, 40 ± 3.2e-12) m`, with the calculator's `(30 ± 1.1e-14, 40 ± 1.5e-14) m` for the boat. From the float the boat is 40 m across and 0 m along, by hand (0, 40) m: straight across.
 
-At t = 25 s, `Stopped when Boat reaches y = 100 m; the clock reads 25 ± 2.7e-15 s.` The row: `Boat reaches y = 100 m`, `25 ± 2.7e-15 s`, window `24.99 to 25.01 s`, calculator `25 s`, `validated`, x over the window `74.97 to 75.03 m`. By hand 4t = 100 at 25 s, 3 × 25 = 75 m downstream.
+At t = 25 s the boat reaches y = 100 m. The watch `Boat reaches y = 100 m` is validated with the window `25 ± 0.011 s`, and the float reads `(75 ± 1.5e-11, 0) m` and the boat `(75 ± 1.5e-11, 100 ± 1.3e-11) m`. By hand 4t = 100 at t = 25 s, and the current carries the boat 3 × 25 = 75 m downstream.
 
 ### [Crossing straight over](preset:CROSSING_STRAIGHT_OVER)
 
-Load it. The same river; this boat heads upstream at (−3, 4) m/s through the water, so over the ground it moves at (−3, 4) + (3, 0) = (0, 4) m/s. *t = 10:* the boat is at `(0, 40 ± 6.9e-13) m` and the float at `(30 ± 7.5e-13, 0) m`; from the float the boat moves at `relative v_x` `-3 m/s`, `relative v_y` `4 m/s`, `speed` `5 m/s`, and is `distance` `50 ± 2e-12 m` away. *t = 25:* the far bank, window `24.99 to 25.01 s`, `validated`, the boat at x `0 to 0 m` over the window. Both crossings take 25 s, since only the 4 m/s across carries a boat over.
+Load it. The same river, with the boat heading upstream at (-3, 4) m/s through the water, so over the ground it moves at (0, 4) m/s. At t = 10 s the boat reads `(0, 40 ± 3.2e-12) m` and the float `(30 ± 1.8e-12, 0) m`. By hand the boat's place from the float is (-30, 40) m, 50 m away, and its velocity from the float is (-3, 4) m/s, a speed of 5 m/s.
+
+At t = 25 s the boat reaches y = 100 m, validated with the window `25 ± 0.011 s`, and reads `(0, 100 ± 1.3e-11) m`. Its x stays at 0 m through the crossing. The float is at 75 m downstream, so at the far bank the boat stands 75 m upstream of the float. Both crossings take 25 s, since the 4 m/s across sets the time in both.
 
 ### [Rain seen from a moving car](preset:RAIN_AND_CAR)
 
-Load it. Rain falls at (0, −8) m/s; a car drives at (6, 0) m/s. Choose the Raindrop seen from the Car: `relative v_x` `-6 m/s`, `relative v_y` `-8 m/s`, `speed` `10 m/s`, `relative x` `37.5 m`, `relative y` `50 m`, `distance` `62.5 m`. By hand (0, −8) − (6, 0) = (−6, −8) m/s, √100 = 10 m/s. *t = 3:* the drop is at `(37.5, 26 ± 5.1e-13) m` and the car at `(18 ± 1.4e-13, 0) m`; from the car the drop is at `relative x` `19.5 ± 1.4e-13 m`, `relative y` `26 ± 5.1e-13 m`, 3.25 × (6, 8) m, on the same slanting line. *t = 6.26:* `Raindrop reaches y = 0 m`, window `6.24 to 6.26 s`, calculator `6.25 s`, `validated`: the drop lands at 37.5 m, where the car was at 6.25 s.
+Load it. Rain falls at (0, -8) m/s, and a car drives at (6, 0) m/s from x = 0 m. The raindrop starts at (37.5, 50) m. Its velocity seen from the car is (0, -8) - (6, 0) = (-6, -8) m/s by hand, a speed of 10 m/s. Choose the Raindrop seen from the Car in the Relative motion tab.
+
+At t = 1 s the drop reads `(37.5, 42 ± 7.2e-13) m` and the car `(6 ± 3.1e-14, 0) m`. At t = 3 s the drop reads `(37.5, 26 ± 1.9e-12) m` and the car `(18 ± 2.6e-13, 0) m`. From the car the drop is at (19.5, 26) m by hand, which is 3.25 × (6, 8) m: a line of slope -4/3 through the car's position, 32.5 m away.
+
+The drop reaches y = 0 m at t = 6.25 s. The watch `Raindrop reaches y = 0 m` is validated with the window `6.25 ± 0.011 s`. By hand the car is then at 6 × 6.25 = 37.5 m, so the drop lands where the car was at that moment. The run's stop at 6.26 s reads the drop at `(37.5, -0.08 ± 2.4e-12) m`.
 
 ### [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART)
 
-Load it. A cart rolls at (2, 0) m/s; a ball is thrown straight up from it at 9.8 m/s as the cart sees it, so (2, 9.8) m/s over the ground, stepped every 0.5 ms. By hand it tops out at 1 s, 4.9 m up, and lands at 2 s, 4 m along, where the cart is.
+Load it. A cart rolls at (2, 0) m/s and a ball is thrown straight up from it at 9.8 m/s as the cart sees it, so the ball's velocity over the ground starts at (2, 9.8) m/s. The scene steps every 0.0005 s.
 
-At t = 0.5 s, the cart is at `(1 ± 1.2e-15, 0) m`, the ball at `(1 ± 1.2e-15, 3.676225 ± 0.0012) m`: by hand 4.9 − 1.225 = 3.675 m up. From the cart: `relative x` `0 ± 2.4e-15 m`, `relative y` `3.676225 ± 0.0012 m`, `relative v_x` `0 m/s`, `relative v_y` `4.9 ± 3.6e-13 m/s`. Straight above it, moving straight up.
+At t = 0.5 s the cart reads `(1 ± 7.4e-14, 0) m` and the ball `(1 ± 7.4e-14, 3.6737 ± 0.0013) m`, against the calculator's `(1 ± 4.5e-16, 3.67247 ± 7.4e-9) m`. By hand 9.8 × 0.5 - 4.9101115 × 0.25 = 3.67247 m, so the run's height is the true one within its range. Seen from the cart, the ball is straight above it, with velocity `(0, 4.88989 ± 3e-8) m/s`.
 
-At t = 1 s, the ball reads `(2 ± 1.1e-13, 4.90245 ± 0.0025) m`, its v_y `1.42859682e-13 ± 4.6e-13 m/s`, a hair above zero; from the cart its speed is `3.0110107116e-13 ± 3e-13 m/s`: at rest, for that instant. The top is noticed one step on, at `1.0005 ± 1.8e-16 s`, window `0.9995 to 1.0005 s`, calculator `1 ± 1.8e-16 s`, `validated`, y over the window `4.8999985 to 4.9049015 m`.
+At t = 1 s the ball reads `(2 ± 2.3e-13, 4.89234 ± 0.0025) m` and `v = (2, -0.0202234 ± 6e-8) m/s`, a velocity just below zero. The top is the watch `Ball reaches v_y = 0 m/s`, validated with the window `0.99775 ± 0.00026 s`. By hand the top comes at 9.8/9.820223 = 0.997739 s after the throw, at a height of 9.8²/(2 × 9.820223) = 4.88989 m.
 
-At t = 2.001 s, the landing: window `1.9995 to 2.0015 s`, calculator `2 ± 6.1e-16 s`, `validated`, x over the window `3.999 to 4.003 m`. The cart and the ball both read x `4.002 ± 3.3e-13` m, and from the cart the ball's `relative x` is `0 ± 6.7e-13 m`: back in the cart. The two have the same velocity along and no acceleration along, so their x is the same number at every step. A watch for them meeting along x would never answer: moving as one is no meeting (A0.19).
+At the landing the stop reads `t = 1.9965 ± 6.7e-16 s`. The watch `Ball reaches y = 0 m` is validated with the window `1.99625 ± 0.00076 s`. The cart and the ball both read `x = 3.993 ± 1.2e-12 m` at the stop, by hand 2 × 1.9965 = 3.993 m. The two move along x as one body, so a watch along x for them would never answer.
 
 ### [Ships passing](preset:PASSING_SHIPS)
 
-Load it. Ship A at (0, 0) m and Ship B at (120, 30) m steam at 6 m/s on opposite courses; one watch asks when they are level along x, and the scene runs on to 20 s. Choose Ship B seen from Ship A. *t = 5:* `relative v_x` `-12 m/s`, `relative x` `60 ± 1.5e-12 m`, `relative y` `30 m`, `distance` `67.082039325 ± 2.8e-12 m`, by hand √(60² + 30²) = 67.082 m. *t = 10:* `Ship A meets Ship B along x`, `10 ± 1.1e-15 s`, window `9.99 to 10.01 s`, calculator `10 s`, `validated`, both at x `59.94 to 60.06 m` over the window, and the distance reads `30 ± 1.6e-24 m`. Level along x, they are still 30 m apart: a watch along an axis asks about one component. *t = 20:* `Stopped at t = 20 s; the clock reads 20 ± 2.2e-15 s.`, the distance `123.693168769 ± 1.5e-11 m`, √(120² + 30²), as at the start.
+Load it. Ship A at (0, 0) m steams at (6, 0) m/s and Ship B at (120, 30) m at (-6, 0) m/s, on opposite courses. One watch asks when they are level along x, and the scene stops at 20 s. Choose Ship B seen from Ship A in the Relative motion tab. Ship B's place from Ship A at the start is (120, 30) m, 123.69 m away by hand, and its velocity from A is (-12, 0) m/s.
+
+At t = 1 s Ship A reads `(6 ± 3.1e-14, 0) m` and Ship B `(114 ± 1.5e-12, 30) m`. At t = 6.26 s Ship A reads `(37.56 ± 1.1e-12, 0) m` and Ship B `(82.44 ± 8.9e-12, 30) m`. By hand the relative place at 5 s is (60, 30) m, 67.082 m away, from the 12 m/s closing speed along x.
+
+At t = 10 s the watch `Ship A meets Ship B along x` is validated with the window `10 ± 0.011 s`. Both read `60 ± 3.6e-12 m` and `60 ± 1.4e-11 m` along x. The two are still 30 m apart across, by hand (0, 30) m: a watch along an axis asks about one component.
+
+At the stop, `Stopped at t = 20 s`, Ship A reads `(120 ± 1.8e-11, 0) m` and Ship B `(|x| ≤ 2.1e-11, 30) m`, so Ship B is at x = 0 m, by hand 120 - 6 × 20 = 0 m.
 
 ## 9. A third axis, and the solid view: [A kick turned to the side](preset:KICK_TO_THE_SIDE), [Climbing in a crosswind](preset:CLIMB_IN_A_CROSSWIND)
 
