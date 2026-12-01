@@ -2,37 +2,37 @@ language 1
 scene "Angles that land together"
 axes 2
 tier 1
-step 0.0005 s
-model error "the uniform field over the flight" 0.00005888118252692431 m/s^2 +- 0.00000000000035452759 m/s^2 by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the flight" 0.000062796318747300945 m/s^2 +- 0.000000000000378100895 m/s^2 by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+step 0.0005 s (0.0004999999999999999 to 0.0005000000000000001)
+model error "the uniform field over the flight" 5.888118252692433e-05 m/s^2 (5.8881182172396716e-05 to 5.8881182881451906e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the field's turning over the flight" 6.279631874730096e-05 m/s^2 (6.279631836920005e-05 to 6.279631912540184e-05) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
 body "15 degrees"
-  x (0.0, 0.0) m
-  v polar(20 m/s, 15 degrees)
+  x (0.0 m, 0.0 m)
+  v (19.31851652578137 m/s (19.318516525781348 to 19.318516525781373), 5.176380902050414 m/s (5.176380902050408 to 5.176380902050422))
   a (0.0 m/s^2, -surface_pull(earth))
 
 watch w1: "15 degrees".y reaches 0.0 m
 body "30 degrees"
-  x (0.0, 0.0) m
-  v polar(20 m/s, 30 degrees)
+  x (0.0 m, 0.0 m)
+  v (17.32050807568877 m/s (17.320508075688757 to 17.320508075688792), 9.999999999999998 m/s (9.999999999999988 to 10.000000000000012))
   a (0.0 m/s^2, -surface_pull(earth))
 
 watch w2: "30 degrees".y reaches 0.0 m
 body "45 degrees"
-  x (0.0, 0.0) m
-  v polar(20 m/s, 45 degrees)
+  x (0.0 m, 0.0 m)
+  v (14.14213562373095 m/s (14.142135623730933 to 14.142135623730972), 14.14213562373095 m/s (14.142135623730935 to 14.142135623730967))
   a (0.0 m/s^2, -surface_pull(earth))
 
 watch w3: "45 degrees".y reaches 0.0 m
 body "60 degrees"
-  x (0.0, 0.0) m
-  v polar(20 m/s, 60 degrees)
+  x (0.0 m, 0.0 m)
+  v (10.000000000000002 m/s (9.999999999999984 to 10.000000000000023), 17.32050807568877 m/s (17.320508075688753 to 17.320508075688792))
   a (0.0 m/s^2, -surface_pull(earth))
 
 watch w4: "60 degrees".y reaches 0.0 m
 body "75 degrees"
-  x (0.0, 0.0) m
-  v polar(20 m/s, 75 degrees)
+  x (0.0 m, 0.0 m)
+  v (5.176380902050414 m/s (5.176380902050393 to 5.176380902050437), 19.318516525781362 m/s (19.318516525781348 to 19.318516525781387))
   a (0.0 m/s^2, -surface_pull(earth))
 
 watch w5: "75 degrees".y reaches 0.0 m

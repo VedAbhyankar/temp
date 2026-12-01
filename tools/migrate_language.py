@@ -509,9 +509,14 @@ def m3_16(text):
     for index, token in enumerate(tokens):
         if not (token.kind == "NAME" and token.text in ANGLE_SLOTS and first_on_line(tokens, index)):
             continue
+        depth = 0  # the numbers of an ends form, (LOW to HIGH), take no unit: the unit is written once, before it (B38)
         for j in line_tokens(tokens, index):
             number = tokens[j]
-            if j <= index or number.kind != "NUMBER" or (j + 1) in unit_starts:
+            if is_op(number, "("):
+                depth += 1
+            elif is_op(number, ")"):
+                depth -= 1
+            if j <= index or number.kind != "NUMBER" or (j + 1) in unit_starts or depth:
                 continue
             edits.append((number.line, number.col, end_col(number), f"{number.text} rad"))
             notes.append(note(number, "M3.16", "applied", f"{number.text} -> {number.text} rad (D6)"))

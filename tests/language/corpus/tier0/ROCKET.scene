@@ -2,7 +2,7 @@ language 1
 scene "Rocket: burn, then coast"
 axes 1
 tier 0
-step 0.01 s
+step 0.01 s (0.009999999999999998 to 0.010000000000000002)
 
 body Rocket
   x 0.0 m
@@ -12,7 +12,7 @@ body Rocket
 accelerate Rocket by 20.0 m/s^2 from 0.0 s to 10.0 s
 accelerate Rocket by -surface_pull(earth) from 10.0 s
 watch w1: Rocket.v.x reaches 0.0 m/s
-model error "the uniform field over the fall" 0.0093614914648958655 m/s^2 +- 0.0000000000563661745 m/s^2 by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the uniform field over the fall" 0.009361491464895868 m/s^2 (0.00936149140852969 to 0.00936149152126204) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 watch w2: Rocket.x reaches 0.0 m
 stop when w2
 

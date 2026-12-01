@@ -248,12 +248,13 @@ def form_side(form):
     """The form's calls made on a fresh Scene as run.py makes them, without the stop; the Scene and the calls."""
     scene = Scene()
     names: dict = {}
+    pool: dict = {}  # run.py's pool: one engine quantity per distinct form value
     labels = {watch.call: watch.label for watch in form.watches}
     made = []
     for position, call in enumerate(form.calls):
         passed: dict = {}
         try:
-            kwargs = {name: engine_run._engine(argument.value, names) for name, argument in call.args.items()}
+            kwargs = {name: engine_run._engine(argument.value, names, pool) for name, argument in call.args.items()}
             passed = kwargs.copy()
             result = getattr(scene, call.method)(**kwargs)
         except Exception as failure:  # noqa: BLE001 - classified by run.py's E801 or E901

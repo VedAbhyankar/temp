@@ -925,10 +925,46 @@ def _call(node: syntax.Primary, ctx: _Context) -> Outcome:
         raise types.Undecided(
             f"{name}'s row names {row.by}, which the engine does not define: no function to call (S17)"
         ) from None
-    value, refusal = _guard(ctx, node.span, lambda: function(*[out.value for out in outs]))
+    value, refusal = _guard(ctx, node.span, lambda: _pure_call(name, function, [out.value for out in outs]))
     if refusal is not None:
         return _refused(node.span, refusal)
     return Outcome(result_type, value, node.span)
+
+
+# The function table's calls are kept on the exact values of their arguments (section 10.8): every function is pure
+# (S19), so a call with the same arguments has the same value, and is evaluated once, its value reused (the same
+# object, so the engine's identity holds, as run.py's pool says). The key is each argument's exact bits; an argument
+# with no exact key is not kept, and its call is made each time.
+_PURE: dict = {}
+_PURE_LIMIT = 4096  # the memo is cleared past this many calls, so a long session holds a bounded number
+
+
+def _exact_key(value):
+    if isinstance(value, Quantity):
+        d = value.dimension
+        return ("quantity", value.value.hex(), value.lower.hex(), value.upper.hex(),
+                d.length, d.time, d.mass, d.temperature, d.current)
+    if isinstance(value, Vector):
+        keys = tuple(_exact_key(component) for component in value.components)
+        return None if any(key is None for key in keys) else ("vector", keys)
+    if isinstance(value, float):
+        return ("float", value.hex())
+    if value is None or isinstance(value, (bool, int, str)):
+        return (type(value).__name__, value)
+    return None
+
+
+def _pure_call(name: str, function, values: list):
+    """function(*values), made once for each exact set of argument values (section 10.8, S19)."""
+    keys = [_exact_key(value) for value in values]
+    if any(key is None for key in keys):
+        return function(*values)
+    key = (name, tuple(keys))
+    if key not in _PURE:
+        if len(_PURE) >= _PURE_LIMIT:
+            _PURE.clear()
+        _PURE[key] = function(*values)
+    return _PURE[key]
 
 
 def _call_type(name: str, arg_types: list):

@@ -67,7 +67,7 @@ def test_electrostatics_off_is_written_and_compiles_back():
 
 def test_the_writer_writes_the_causes_the_author_set():
     text = program_of("LAUNCH_45")
-    assert "v polar(20 m/s, 45 degrees)" in text
+    assert "v (" in text  # B38: the components with their ends; the polar call is not written (parity cause P)
     assert "surface_pull(earth)" in text
 
 
