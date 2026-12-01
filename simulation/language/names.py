@@ -570,7 +570,7 @@ class _Names:
                 if token is not None:
                     self.declare(row.word, token)
                 continue
-            if slot_type.startswith("word:"):
+            if slot_type.startswith(("word:", "word pair:")):  # K13: a word pair's words are words, not names
                 continue
             if slot_type.startswith("ref "):
                 token = _item_name(item)

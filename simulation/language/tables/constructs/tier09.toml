@@ -1,0 +1,210 @@
+# The construct rows of Tier 9, the part of sprints K12 and K13 of docs/project/plans/language_spec.md (sections 2.8,
+# 12.3, 12.5; I6, D28): chain, slinky, contact_spring and dashpot (K12), drive, string and pluck (K13). A row lives in
+# the file of the earliest tier it needs (D28). Each row: word; forms (section 2.8's signatures, each hole named by its
+# slot); slots, each with its type, required, and its default with the default's assumption (S36); phase (I3); once
+# (S53); tier and assumption; calls (W1 templates); since; say (T4); example (T10).
+#
+# The spring (K7's word, Tier 9 by the coordinator's ruling of section 12.5) is not a row of this file; a program that
+# uses it waits on K7's branch.
+#
+# Open points, left as the sprint's report gives them:
+#  - contact_spring and dashpot: the spec's signatures name only reach and damping. Their Scene calls take the second
+#    body or the anchor (a fixed point), the contact law with its constants (stiffness; modulus and radius for Hertz),
+#    and a dashpot's source. Those are slots of the row, since the Scene's calls take them and the corpus states them.
+#    A template chooses the call by its end: the second body when one is named, else the anchor. A contact spring or a
+#    dashpot with neither end gives no call; the form does not say which end is meant (B23 to decide).
+#  - string: `ends <word> and <word>` is a slot of type word pair. Its value is the pair the Scene takes, built by
+#    simulation/language/engine_values.word_pair through F.Build (K3). The pair's words are listed as three-word
+#    alternatives (A9.10: a periodic string joins both ends). courant is a dimensionless quantity, default 1 (A9.9);
+#    mass_per_length is optional (the Scene's default, 1 kg/m). start and direction are not stated: the Scene's
+#    defaults stand.
+#  - pluck names its string by a reference of kind string; the lowering's MAKERS list holds add_string, and the
+#    compiler's run registers the string's name (run.py).
+#  - chain's ends is one word, free, fixed or fixed_free; the engine column gives fixed-free, which the Scene takes.
+#  - the properties of each row are slots, not property rows: a slot's value flows into its template's arguments, and a
+#    property with calls is refused (lower.py).
+
+[[construct]]
+word = "chain"
+forms = ["chain <name>"]
+slots.name = { type = "text", required = true }
+slots.count = { type = "count", required = true }
+slots.start = { type = "vector m", required = true }
+slots.end = { type = "vector m", required = true }
+slots.mass = { type = "quantity kg", required = true, assumption = "A9.13" }
+slots.stiffness = { type = "quantity N/m", required = true, assumption = "A9.13" }
+slots.ends = { type = "word: free | fixed | fixed_free", required = false, default = "free", assumption = "A9.16", words = { free = { tier = "9", assumption = "A9.16", engine = "free" }, fixed = { tier = "9", assumption = "A9.16", engine = "fixed" }, fixed_free = { tier = "9", assumption = "A9.16", engine = "fixed-free" } } }
+slots.rest_length = { type = "quantity m", required = false, assumption = "A9.13" }
+phase = 3
+once = false
+tier = "9"
+assumption = "A9.13"
+since = 1
+calls = [
+  { method = "add_chain", args = { name = "name", count = "count", start = "start", end = "end", mass = "mass", stiffness = "stiffness", ends = "ends", rest_length = "rest_length" } },
+]
+say = "the chain {name} of {count} bodies from {start} to {end}, joined by springs of {stiffness}"
+example = '''
+chain "Ten"
+  count 10
+  start (0.0, 0.0) m
+  end (1.0, 0.0) m
+  mass 0.1 kg
+  stiffness 50.0 N/m
+  ends fixed_free
+'''
+
+[[construct]]
+word = "slinky"
+forms = ["slinky <name>"]
+slots.name = { type = "text", required = true }
+slots.mass = { type = "quantity kg", required = true, assumption = "A9.13" }
+slots.stiffness = { type = "quantity N/m", required = true, assumption = "A9.13" }
+slots.count = { type = "count", required = true }
+slots.top = { type = "vector m", required = true, assumption = "A9.13" }
+phase = 3
+once = false
+tier = "9"
+assumption = "A9.13"
+since = 1
+calls = [
+  { method = "add_slinky", args = { name = "name", mass = "mass", stiffness = "stiffness", count = "count", top = "top" } },
+]
+say = "the slinky {name} of {count} coils, each of {mass}, hung below {top}"
+example = '''
+slinky Slinky
+  mass 0.0125 kg
+  stiffness 10.0 N/m
+  count 20
+  top (0.3, 1.0) m
+'''
+
+[[construct]]
+word = "contact_spring"
+forms = ["contact_spring <name> on <body> [ and <second> ]"]
+slots.name = { type = "text", required = true }
+slots.body = { type = "ref body", required = true }
+slots.second = { type = "ref body", required = false, assumption = "A9.17" }
+slots.anchor = { type = "vector m", required = false, assumption = "A9.17" }
+slots.reach = { type = "quantity m", required = true, assumption = "A9.12" }
+slots.law = { type = "word: hooke | hertz", required = false, default = "hooke", assumption = "A9.12", words = { hooke = { tier = "9", assumption = "A9.12", engine = "hooke" }, hertz = { tier = "9", assumption = "A9.12", engine = "hertz" } } }
+slots.stiffness = { type = "quantity N/m", required = false, assumption = "A9.12" }
+slots.modulus = { type = "quantity Pa", required = false, assumption = "A9.12" }
+slots.radius = { type = "quantity m", required = false, assumption = "A9.12" }
+phase = 3
+once = false
+tier = "9"
+assumption = "A9.12"
+since = 1
+calls = [
+  { method = "add_contact_spring", args = { name = "name", first_id = "body", second_id = "second", reach = "reach", law = "law", stiffness = "stiffness", modulus = "modulus", radius = "radius" }, when = "second" },
+  { method = "add_contact_spring", args = { name = "name", first_id = "body", anchor = "anchor", reach = "reach", law = "law", stiffness = "stiffness", modulus = "modulus", radius = "radius" }, when = "anchor", unless = "second" },
+]
+say = "the contact spring {name} pushes {body} apart when closer than {reach}"
+example = '''
+contact_spring Floor on Ball
+  anchor (0.0, 0.0) m
+  reach 0.0 m
+  stiffness 1000.0 N/m
+'''
+
+[[construct]]
+word = "dashpot"
+forms = ["dashpot <name> on <body> [ and <second> ]"]
+slots.name = { type = "text", required = true }
+slots.body = { type = "ref body", required = true }
+slots.second = { type = "ref body", required = false, assumption = "A9.17" }
+slots.anchor = { type = "vector m", required = false, assumption = "A9.17" }
+slots.damping = { type = "quantity kg/s", required = true, assumption = "A9.3" }
+slots.source = { type = "word: wind | walkers", required = false, assumption = "A9.3", words = { wind = { tier = "9", assumption = "A9.3", engine = "wind" }, walkers = { tier = "9", assumption = "A9.3", engine = "walkers" } } }
+phase = 3
+once = false
+tier = "9"
+assumption = "A9.3"
+since = 1
+calls = [
+  { method = "add_dashpot", args = { name = "name", first_id = "body", damping = "damping", second_id = "second", source = "source" }, when = "second" },
+  { method = "add_dashpot", args = { name = "name", first_id = "body", damping = "damping", anchor = "anchor", source = "source" }, when = "anchor", unless = "second" },
+]
+say = "the dashpot {name} resists the parting of {body} at {damping}"
+example = '''
+dashpot Damper on Ball
+  anchor (0.0, 0.0) m
+  damping 0.5 kg/s
+'''
+
+[[construct]]
+word = "drive"
+forms = ["drive <name> on <body>"]
+slots.name = { type = "text", required = true }
+slots.body = { type = "ref body", required = true }
+slots.amplitude = { type = "vector N", required = true, assumption = "A9.4" }
+slots.angular_frequency = { type = "quantity rad/s", required = true, assumption = "A9.4" }
+slots.phase = { type = "quantity angle", required = false, default = "zero", assumption = "A9.4" }
+phase = 4
+once = false
+tier = "9"
+assumption = "A9.4"
+since = 1
+calls = [
+  { method = "set_driving_force", args = { object_id = "body", name = "name", amplitude = "amplitude", angular_frequency = "angular_frequency", phase = "phase" } },
+]
+say = "the drive {name} pushes {body} with {amplitude} at {angular_frequency}"
+example = '''
+drive Drive on Ball
+  amplitude (1.0, 0.0) N
+  angular_frequency 3.0 rad/s
+  phase 0.0 rad
+'''
+
+[[construct]]
+word = "string"
+forms = ["string <name>"]
+slots.name = { type = "text", required = true }
+slots.length = { type = "quantity m", required = true, assumption = "A9.8" }
+slots.cells = { type = "count", required = true, assumption = "A9.8" }
+slots.wave_speed = { type = "quantity m/s", required = true, assumption = "A9.8" }
+slots.ends = { type = "word pair: fixed and fixed | fixed and free | free and fixed | free and free | periodic and periodic", required = false, default = "fixed and fixed", assumption = "A9.10" }
+slots.courant = { type = "number", required = false, default = "1", assumption = "A9.9" }
+slots.mass_per_length = { type = "quantity kg/m", required = false, assumption = "A9.8" }
+phase = 3
+once = false
+tier = "9"
+assumption = "A9.8"
+since = 1
+calls = [
+  { method = "add_string", args = { name = "name", length = "length", cells = "cells", wave_speed = "wave_speed", ends = "ends", courant = "courant", mass_per_length = "mass_per_length" } },
+]
+say = "the string {name}, {length} long on {cells} cells, its waves at {wave_speed}, its ends {ends}"
+example = '''
+string "String"
+  length 0.65 m
+  cells 65
+  wave_speed 143.0 m/s
+  ends fixed and fixed
+  courant 1.0
+  mass_per_length 0.005 kg/m
+'''
+
+[[construct]]
+word = "pluck"
+forms = ["pluck <string>"]
+slots.string = { type = "ref string", required = true }
+slots.place = { type = "quantity m", required = true, assumption = "A9.8" }
+slots.width = { type = "quantity m", required = true, assumption = "A9.8" }
+slots.height = { type = "quantity m", required = true, assumption = "A9.8" }
+phase = 4
+once = false
+tier = "9"
+assumption = "A9.8"
+since = 1
+calls = [
+  { method = "pluck", args = { name = "string", at = "place", width = "width", height = "height" } },
+]
+say = "the string {string} is drawn into a triangle of height {height} at {place}"
+example = '''
+pluck "String"
+  place 0.13 m
+  width 0.13 m
+  height 0.003 m
+'''
