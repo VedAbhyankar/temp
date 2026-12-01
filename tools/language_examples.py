@@ -15,7 +15,8 @@ The specification is docs/project/plans/language_spec.md. Two kinds of example a
 
 A program that begins with "..." stands for the two lines `language 1` and `scene "Example"`, as the
 specification says (L1). Running the extraction again changes no file (Q4): the files are written from the
-specification's text alone, and the files no example names are removed.
+specification's text alone, and the files no example names are removed, except a sprint's own golden cases
+(SPRINT_CASES), which the sprint that adds them keeps.
 """
 
 import re
@@ -26,6 +27,17 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "docs" / "project" / "plans" / "language_spec.md"
 ACCEPTED = ROOT / "tests" / "language" / "accepted"
 GOLDEN = ROOT / "tests" / "language" / "golden"
+
+# The golden cases that build sprints add beside the specification's own (B21's params, sweeps and parts, and B23b's
+# E736): their sprints write them, and this tool neither writes nor removes them (the specification's ruling of B23).
+SPRINT_CASES = frozenset(
+    f"{stem}.{ext}"
+    for stem in (
+        "E701_no_part", "E703_parts_cycle", "E704_no_such_param", "E705_no_entry", "E732_member_outside",
+        "E733_product_bound", "E735_swept_twice", "E736_swept_find",
+    )
+    for ext in ("scene", "out")
+)
 
 FENCE = "```"
 RULE_RE = re.compile(r"^([A-Z]\d+[a-z]?)\. ")
@@ -220,7 +232,7 @@ def write(examples, accepted_dir=ACCEPTED, golden_dir=GOLDEN):
                 path.write_text(text, encoding="utf-8", newline="\n")
                 changed.append(path)
         for path in sorted(directory.iterdir()):
-            if path.name not in store and path.suffix in (".scene", ".out"):
+            if path.name not in store and path.name not in SPRINT_CASES and path.suffix in (".scene", ".out"):
                 path.unlink()
                 changed.append(path)
     return changed
@@ -236,7 +248,7 @@ def stale(examples, accepted_dir=ACCEPTED, golden_dir=GOLDEN):
                 out.append(path)
         if directory.exists():
             for path in sorted(directory.iterdir()):
-                if path.name not in store and path.suffix in (".scene", ".out"):
+                if path.name not in store and path.name not in SPRINT_CASES and path.suffix in (".scene", ".out"):
                     out.append(path)
     return out
 

@@ -8,6 +8,7 @@ builder of K1 to K3 are tested on the table as it stands and on rows written for
 
 from __future__ import annotations
 
+import math
 import shutil
 from pathlib import Path
 
@@ -15,9 +16,11 @@ import pytest
 
 from simulation.language_next import form as F
 from simulation.language_next import lower, tables
+from simulation.language_next import expand
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "tests" / "language" / "corpus"
+FIXTURES = ROOT / "tests" / "language" / "fixtures"
 FILE = "program.scene"
 HEADER = 'language 1\nscene "Example"\nstop at 1 s\n'  # E604: a program has a stop
 
@@ -119,7 +122,7 @@ def test_w4_default_records_are_those_the_built_rows_give():
 def test_w4_watches_and_the_form_round_trip():
     form = lower.lower(W4, file=FILE)
     assert form.watches == (F.Watch("landing", 3),)
-    assert form.axes == 1 and form.tier.stated == 0
+    assert form.axes == 1 and form.tier.stated == "0"
     assert F.form_from_json(F.form_to_json(form)) == form
 
 
@@ -200,26 +203,6 @@ def test_a_path_is_made_by_its_builder_with_the_builder_arguments():
 
 # ---- the corpus of Tiers 0 and 1 -------------------------------------------------------------------------------------
 
-# The corpus files the checker refuses, each with its cause (B23's report). Ten write a bare number in an angle slot
-# (`phase 0.0`, `phase -1.5707963267948966`), which D6 and S11 read as a number with no unit, so E401 stands; the
-# spec's own tier 1 example writes it the same way (tables/constructs/tier01.toml). S_BEND writes rad/m in the 1/m slot
-# of `wavenumber`, which is a different angle exponent (k = 1 against 0). The corpus is the owner's to correct.
-_BARE_ANGLE = ("a bare number in an angle slot is E401 (D6, S11); the corpus writes `phase` as a bare number "
-               "(B23's report)")
-KNOWN = {
-    "ACCELERATION_OFF_CENTRE.scene": _BARE_ANGLE,
-    "CAR_THROUGH_A_BEND.scene": _BARE_ANGLE,
-    "HUYGENS_CENTRIFUGA.scene": _BARE_ANGLE,
-    "HUYGENS_THEOREMS_ON_CIRCLES.scene": _BARE_ANGLE,
-    "MOON_CENTRIPETAL.scene": _BARE_ANGLE,
-    "MOON_CENTRIPETAL_AS_NEWTON.scene": _BARE_ANGLE,
-    "TAXICAB_CIRCLE.scene": _BARE_ANGLE,
-    "UNIFORM_CIRCLE.scene": _BARE_ANGLE,
-    "WHEEL_SPUN_UP.scene": _BARE_ANGLE,
-    "S_BEND.scene": "a rad/m value in the 1/m slot of wavenumber is E401 (D6: an angle exponent of 1 against 0)",
-}
-
-
 def _corpus_files():
     for tier in ("tier0", "tier1"):
         yield from sorted((CORPUS / tier).glob("*.scene"))
@@ -227,11 +210,77 @@ def _corpus_files():
 
 @pytest.mark.parametrize("path", list(_corpus_files()), ids=lambda p: f"{p.parent.name}/{p.name}")
 def test_the_corpus_of_tiers_0_and_1_lowers(path):
+    """Every corpus program lowers (the migrator's faults of B23 are corrected in the corpus: M3.16, M3.17)."""
     text = path.read_text(encoding="utf-8")
-    try:
-        form = lower.lower(text, file=path.name)
-    except (lower.LowerError, lower.NotLowered) as failure:
-        if path.name in KNOWN:
-            pytest.xfail(KNOWN[path.name])
-        raise AssertionError(str(failure)) from failure
+    form = lower.lower(text, file=path.name)
     assert F.form_from_json(F.form_to_json(form)) == form
+
+
+# ---- B23b: the tier letters, a bend's range, the includes and the sweeps (W1, W3) -----------------------------------
+
+def test_a_tier_with_a_letter_lowers_to_its_label():
+    form = lower.lower('language 1\nscene "Example"\ntier 11a\nstop at 1 s\n', file=FILE)
+    assert form.tier.stated == "11a" and form.tier.needed == "0"
+
+
+def test_a_tier_needed_with_a_letter_is_its_label():
+    text = 'language 1\nscene "Example"\ntier 11a\nbend A11.3 0.1\nstop at 1 s\n'
+    form = lower.lower(text, file=FILE)
+    assert form.tier.needed == "11a" and form.tier.stated == "11a"
+
+
+def test_a_bend_with_a_range_lowers_to_a_pair_of_quantities():
+    text = 'language 1\nscene "Example"\ntier 7\nbend A7.6 0 to 2\nstop at 1 s\n'
+    form = lower.lower(text, file=FILE)
+    (bend,) = [c for c in form.calls if c.method == "bend"]
+    pair = value(bend, "value")
+    assert isinstance(pair, F.Pair)
+    assert pair.low.value == 0.0 and pair.high.value == 2.0
+    assert pair.low.dimension == (0, 0, 0, 0, 0) and pair.low.angle == 0
+    assert bend.phase == 1 and value(bend, "assumption_id") == F.Text("A7.6")
+    assert F.form_from_json(F.form_to_json(form)) == form
+
+
+PARTS = FIXTURES / "parts"  # worlds/scene.lock and worlds/parts/earth.scene, the hash that matches (S45)
+
+
+def test_an_include_lowers_the_part_in_place_with_its_binding():
+    text = 'language 1\nscene "Example"\ninclude earth with place = (1.5e11, 0) m\nstop at 1 s\n'
+    form = lower.lower(text, file=FILE, folder=PARTS, root=PARTS)
+    (body,) = [c for c in form.calls if c.method == "add_body"]
+    assert value(body, "name") == F.Text("Earth")
+    assert body.args["x"].cause == "place"
+    assert value(body, "x").components[0].value == 1.5e11
+    assert [p.name for p in form.params] == ["place", "radius"]
+    assert F.form_from_json(F.form_to_json(form)) == form
+
+
+def test_an_include_whose_hash_is_not_pinned_gives_E702_before_any_lowering():
+    text = 'language 1\nscene "Example"\ninclude earth\nstop at 1 s\n'
+    with pytest.raises(lower.LowerError) as raised:
+        lower.lower(text, file=FILE, folder=FIXTURES / "E702" / "worlds", root=FIXTURES / "E702")
+    assert [e.code for e in raised.value.errors] == ["E702"]
+
+
+def test_a_program_with_a_sweep_lowers_to_one_form_per_member():
+    text = ('language 1\nscene "Example"\naxes 2\nparam elevation = 45 deg in [10 deg, 80 deg]\n'
+            'sweep elevation over 10 deg to 30 deg by 10 deg\nbody Ball\n  mass 1 kg\n  x (0 m, 0 m)\n'
+            '  v polar(20 m/s, elevation)\nstop at 1 s\n')
+    members = lower.lower_family(text, file="program.scene")
+    assert [key for key, _ in members] == [
+        "program[elevation=10 deg]", "program[elevation=20 deg]", "program[elevation=30 deg]"]
+    angles = [form.member["elevation"].value for _, form in members]
+    assert angles == pytest.approx([math.radians(d) for d in (10, 20, 30)], rel=1e-15)
+    speeds = [value([c for c in form.calls if c.method == "add_body"][0], "v").components[0].value
+              for _, form in members]
+    assert speeds == pytest.approx([20 * math.cos(math.radians(d)) for d in (10, 20, 30)])
+    assert all(c.args["v"].cause == "polar(20 m/s, elevation)" for _, form in members
+               for c in form.calls if c.method == "add_body")
+    assert all(F.form_from_json(F.form_to_json(form)) == form for _, form in members)
+
+
+def test_lower_names_lower_family_for_a_program_with_a_sweep():
+    text = ('language 1\nscene "Example"\nparam gap = 1 m in [0 m, 2 m]\nsweep gap over 0 m to 2 m by 1 m\n'
+            'stop at 1 s\n')
+    with pytest.raises(ValueError, match="lower_family"):
+        lower.lower(text, file=FILE)

@@ -63,7 +63,7 @@ def example_form():
             "steps": (F.QuantityValue(0.01, 0.01, 0.01, (0, 1, 0, 0, 0), 0),),
             "stacked": F.Switch(True),
         },
-        tier=F.Tier(stated=0, needed=0, uses=(F.TierUse("spring", "drop.scene:9:1-20", 5, "A5.1"),)),
+        tier=F.Tier(stated="0", needed="0", uses=(F.TierUse("spring", "drop.scene:9:1-20", "5", "A5.1"),)),
         axes=2,
         params=(F.Param("height", ball, "20 m +- 0.5 m"),),
         member={"height": F.QuantityValue(20.0, 20.0, 20.0, (1, 0, 0, 0, 0), 0)},

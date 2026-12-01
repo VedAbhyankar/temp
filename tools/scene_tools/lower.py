@@ -16,13 +16,13 @@ from simulation.language_next import pipeline
 def run(argv) -> int:
     parser = argparse.ArgumentParser(prog="world_next.py lower", description="Print the intermediate form (T8).")
     parser.add_argument("file", metavar="FILE")
-    args = parser.parse_args(argv)
+    args = parser.parse_intermixed_args(argv)
     path = Path(args.file)
     checked = pipeline.check(path.read_text(encoding="utf-8"), file=args.file, folder=path.parent)
     if checked.errors:
         print(pipeline.report_text(checked))
         print(pipeline.summary_text(checked))
-        return 1
+        return 2 if checked.compiler_failed else 1
     if checked.form is None:
         print(f"lower: {args.file}: {checked.lowering}.", file=sys.stderr)
         return 2

@@ -20,7 +20,7 @@ def run(argv) -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="list the programs not in canonical form; write nothing")
     mode.add_argument("--diff", action="store_true", help="print the unified diff to canonical form; write nothing")
-    args = parser.parse_args(argv)
+    args = parser.parse_intermixed_args(argv)
     status = 0
     for name in args.files:
         path = Path(name)

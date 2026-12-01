@@ -17,14 +17,18 @@ def run(argv) -> int:
     parser.add_argument("files", nargs="+", metavar="FILE")
     parser.add_argument("--json", action="store_true", help="print the errors as JSON, one object a line")
     parser.add_argument("--fragment", action="store_true",
-                        help="the program is an example of the specification: its stop is not required (E604)")
-    args = parser.parse_args(argv)
+                        help="the program is an example of the specification: its stop lies in elided lines (E604)")
+    parser.add_argument("--declare", action="append", default=[], metavar="NAME",
+                        help="a name the elided lines declare (repeatable)")
+    args = parser.parse_intermixed_args(argv)
     worst = 0
     for name in args.files:
         path = Path(name)
         checked = pipeline.check(path.read_text(encoding="utf-8"), file=name, folder=path.parent,
-                                 fragment=args.fragment)
-        if checked.errors:
+                                 fragment=args.fragment, declare=tuple(args.declare))
+        if checked.compiler_failed:
+            worst = 2
+        elif checked.errors and worst == 0:
             worst = 1
         if args.json:
             for line in errors.format_json(checked.errors):
