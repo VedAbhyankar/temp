@@ -118,6 +118,11 @@ def lower_family(text, *, file="program.scene", table=None, folder=None, root=No
     return tuple(out)
 
 
+def has_sweep(text, *, file="program.scene") -> bool:
+    """Whether the program has a sweep statement: such a program lowers to a family (lower_family), not to one form."""
+    return any(isinstance(statement.alternative, S.Sweep) for statement in _parse(text, file).tree.body.statements)
+
+
 def _parse(text, file):
     parsed = parser.parse_program(text, path=file)
     if parsed.errors or parsed.tree is None:

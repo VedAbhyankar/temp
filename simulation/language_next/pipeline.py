@@ -39,6 +39,7 @@ class Checked:
     sources: dict = field(default_factory=dict)
     form: Optional[F.Form] = None
     lowering: str = ""
+    family: tuple = ()  # a program with sweeps: one (key, form) per member (lower.lower_family, W1)
 
     @property
     def compiler_failed(self) -> bool:
@@ -69,6 +70,14 @@ def check(text: str, *, file: str, folder: Optional[Path] = None, root: Optional
 
 
 def _lowered(text, file, folder, root, table, sources) -> Checked:
+    if lower.has_sweep(text, file=file):
+        try:
+            family = lower.lower_family(text, file=file, table=table, folder=folder, root=root)
+        except lower.LowerError as refusal:
+            return Checked(file, tuple(refusal.errors), sources, None, FAILED)
+        except lower.NotLowered as waiting:
+            return Checked(file, (), sources, None, str(waiting))
+        return Checked(file, (), sources, None, "", family)
     try:
         lowered = lower.lower(text, file=file, table=table, folder=folder, root=root)
     except lower.LowerError as refusal:
@@ -100,6 +109,9 @@ def summary_text(checked: Checked) -> str:
 def record_lines(checked: Checked) -> list:
     """The summary of a program with no error (T2): the tier, the axes, the calls by phase, the watches, and the
     default records (S35), each with its assumption. A program that does not lower says why, in a line."""
+    if checked.family:
+        keys = ", ".join(key for key, _form in checked.family)
+        return [f"  a family of {len(checked.family)} members (sweep): {keys}."]
     form = checked.form
     if form is None:
         return [f"  not lowered: {checked.lowering}."] if checked.lowering else []
