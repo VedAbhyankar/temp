@@ -353,8 +353,55 @@ class _Checker:
         for hole in bound:
             self.hole(row, hole)
         if node.block is not None:
+            if row.word == "body":
+                self.body_rules(node)
             for child in node.block.constructs:
                 self.prop(child, row)
+
+    # the combinations of a body's properties the Scene cannot take (S32, E423), each read from the second property
+    _FORBIDDEN_PAIRS = frozenset(frozenset(pair) for pair in (
+        ("mass", "gm"), ("a", "mass"), ("a", "gm"), ("a", "rate"), ("gm", "shape")))
+
+    def body_rules(self, node):
+        """E423 (S32): a body's properties that the Scene cannot take together, reported at the later property's word.
+        The pairs `mass` with `gm`, `a` with `mass`, `gm` or `rate`, and `gm` with `shape`; `angle` or `omega` with no
+        `shape`; `radius` with neither `mass` nor `gm`. A later property that closes a pair with an earlier one is
+        reported once, at its word."""
+        children = node.block.constructs
+        body = self.text(node.phrase.span).strip()
+        names = [child.word.text for child in children]
+        seen = []
+        for child, name in zip(children, names):
+            for earlier in seen:
+                if frozenset((earlier, name)) in self._FORBIDDEN_PAIRS:
+                    self._pair_error(child, body, {earlier, name})
+                    break
+            seen.append(name)
+        for child, name in zip(children, names):
+            if name in ("angle", "omega") and "shape" not in names:
+                self.error("E423", child.word.span, f"{body} has {name}, and {name} needs a shape.",
+                           f"leave the {name} out, or give the body a shape.")
+
+    def _pair_error(self, child, body, pair):
+        """The message of one forbidden pair, with the assumption it rests on where the registry names one."""
+        if pair == {"a", "mass"}:
+            message = f"{body} has a mass, and a body with a mass is moved by its forces and fields."
+            help_text = ("leave the acceleration out and write a force, or leave the mass out; a body without a mass "
+                         "takes an a.")
+        elif pair == {"a", "gm"}:
+            message = f"{body} has a G M, and a body with a G M is moved by its forces and fields."
+            help_text = ("leave the acceleration out and write a force, or leave the G M out; a body without a G M "
+                         "takes an a.")
+        elif pair == {"a", "rate"}:
+            message = f"{body} has a rate, and a body with a rate has its velocity given by its place (A0.45)."
+            help_text = "leave the acceleration out, or leave the rate out."
+        elif pair == {"mass", "gm"}:
+            message = f"{body} is given by a mass and a G M, and a body is given by one of them (A5.43)."
+            help_text = "leave one of them out."
+        else:  # gm with shape
+            message = f"{body} has a G M and a shape; a shape takes a mass (A5.43)."
+            help_text = "leave the G M out and give a mass, or leave the shape out."
+        self.error("E423", child.word.span, message, help_text)
 
     def hole(self, row, bound):
         slot_row = row.slots[bound.name]

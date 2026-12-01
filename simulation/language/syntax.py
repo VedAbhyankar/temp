@@ -567,6 +567,19 @@ class Primary:
 
 
 @dataclass(frozen=True)
+class Component:
+    """A component of a vector in the ends form (the ruling of parity cause B): `LOW to HIGH [UNIT]`, which takes the
+    place of an expression in a vector's `items` (expressions.group). A grouping of one expression takes no ends form.
+
+    `low` and `high` are the two expressions; a unit written after HIGH is part of `high`, as in a phrase's ends form."""
+
+    low: Expr
+    high: Expr
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
 class Arguments:
     """arguments = "(" [ argument { "," argument } ] ")" ;"""
 

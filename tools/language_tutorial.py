@@ -15,8 +15,8 @@ sweep) and its arguments, split as a shell splits them. `ask FILE --each | E1 ; 
 the standard input, one a line; a trailing `::first N` keeps the first N lines of the output. A comment `<!-- waits: BRANCH -->` before either marks a block whose program needs a
 branch not yet merged; `check` lists such a block as waiting and does not run it.
 
-`find` and `sweep` are reached from this tool because tools/world.py reads neither (the gaps are listed in the
-tutorial's README). Standard library and simulation/language only; run from the repository's root.
+`find` and `sweep` are answered by this tool in the tutorial's own form; tools/world.py also has `find`, and runs a
+sweep as a table with `run`. Standard library and simulation/language only; run from the repository's root.
 """
 
 from __future__ import annotations

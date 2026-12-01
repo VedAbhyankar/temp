@@ -253,6 +253,42 @@ tests/language/tutorial/02_error_ends_backwards.scene:13:8-20: error E427: the e
 tests/language/tutorial/02_error_ends_backwards.scene: 1 errors.
 ```
 
+## The ends form in a vector
+
+A component of a vector takes the ends form, as a scalar does. The program below gives the ball's height as a vector
+whose second component lies between 19.5 m and 20.5 m. The unit after the closing parenthesis applies to both
+components, as it does to any vector.
+
+<!-- include: 02_ends_in_a_vector.scene -->
+```scene
+language 1
+scene "The ends form inside a vector"
+
+tier 0
+
+axes 2
+step 0.001 s
+planet earth
+
+body Ball
+  x (0.0 m, 19.5 to 20.5 m)
+  v (0.0, 0.0) m/s
+  mass 1.0 kg
+
+watch landing: Ball.y reaches 0.0 m
+
+stop when landing
+```
+
+Run to its stop, the landing is a range of the two ends.
+
+<!-- run: run 02_ends_in_a_vector.scene -->
+```console
+$ python tools/world.py run tests/language/tutorial/02_ends_in_a_vector.scene
+02_ends_in_a_vector.scene: run to stop when landing.
+  landing fires at 2.0185000000000004 s (1.9919999999999996 to 2.045000000000001), proven.
+```
+
 ## Angles
 
 An angle is a quantity of its own kind. The units are `deg` (also spelled `degrees`) and `rad`, and the checker

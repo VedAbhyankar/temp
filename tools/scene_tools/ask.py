@@ -37,6 +37,9 @@ def run(argv) -> int:
     if outcome.text:
         print(outcome.text)
         return outcome.status
+    if outcome.family is not None:  # a sweep: each member's answers, the asked expressions the last columns
+        print(runner.family_table(outcome.family, outcome.sources))
+        return outcome.status
     mine = outcome.answered[-len(expressions):]
     for answer, expression in zip(mine, expressions):
         answer.name = answer.name or expression  # an unlabelled expression answers under its own text

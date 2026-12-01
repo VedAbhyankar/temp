@@ -337,6 +337,37 @@ tests/language/tutorial/07_error_evidence_value.scene:14:53-57: error E204: evid
 tests/language/tutorial/07_error_evidence_value.scene: 1 errors.
 ```
 
+## A label the dataset does not hold
+
+A record names a measurement by its label, and the label must be one the dataset holds. The program below names a
+label that the dataset of Saint Paul's experiments does not hold. The checker reports the record (E712), and the
+help lists the labels the dataset does hold; the first line is quoted.
+
+<!-- include: 07_error_unknown_label.scene -->
+```scene
+language 1
+scene "A record the dataset does not hold"
+axes 2
+tier 0
+step 0.001 s
+planet earth
+
+body Ball
+  mass 1.0 kg
+  x (0.0, 20.0) m
+  v (0.0, 0.0) m/s
+
+watch landing: Ball.y reaches 0.0 m
+evidence "a fall in a vacuum": landing.time against dataset ST_PAULS "Exp. 99, a globe that never fell"
+stop when landing
+```
+
+<!-- run: check 07_error_unknown_label.scene ::first 1 -->
+```console
+$ python tools/world.py check tests/language/tutorial/07_error_unknown_label.scene
+tests/language/tutorial/07_error_unknown_label.scene:14:53-103: error E712: the dataset ST_PAULS has no measurement "Exp. 99, a globe that never fell"
+```
+
 ## Exercises
 
 1. Compare the landing time of the 20 m drop on the Earth with sqrt(2h/g) written with the Moon's pull, 1.62 m/s² ±

@@ -644,11 +644,12 @@ moment        = "each" NAME | primary reading_tail ;
 primary       = NUMBER [ unit ] [ uncertainty ]                  (* a number, or a quantity *)
               | NAME [ arguments ]                              (* a name, or a call *)
               | STRING                                         (* a quoted name *)
-              | "(" expr { "," expr } ")" [ unit ]              (* a parenthesis, or a vector *)
+              | "(" component { "," component } ")" [ unit ]   (* a parenthesis, or a vector *)
               | record ;
 arguments     = "(" [ argument { "," argument } ] ")" ;
 argument      = NAME ( "=" expr | expr_after_name ) | expr_not_name ;
 record        = "dataset" NAME STRING ;
+component     = expr [ "to" expr ] ;                            (* a component of a vector; the ends form (parity cause B) *)
 uncertainty   = "+-" NUMBER [ unit ] | "(" ( "quoted" | "exactly" | NUMBER "to" NUMBER ) ")" ;   (* K3 *)
 
 (* The left-factored forms the parser uses where a NAME has been read (section 2.10); they build the nodes of the
@@ -3390,3 +3391,28 @@ amended where the ruling changes it.
   tests): the switch (B39) needs the substance, B26 to B28, B30, B33 and B35 to B38. The golden harness and its new
   cases (B31a, B31b), the generated programs (B32a, B32b), the compiler's timing (B34) and the editor's assets and
   manual (B29) follow the cutover of Tier 1 (B41), before the cutover of Tier 2.
+- Parity's cause B (the coordinator, 2026-12-01): a computed quantity's ends are not symmetric about a short decimal
+  (outward rounding of 2 pi / T gives ends 1.8e-17 apart from any centre), so `V +- H` cannot carry them and the
+  reader's symmetric widening moved 27 presets' readings. Two rules. (1) A ranged literal may be written by its ends,
+  `LOW to HIGH UNIT` (D22's spelling, now a value anywhere a ranged value is), each end read as the binary64 its
+  shortest decimal names and taken as it stands, with no widening; the printer writes this form where the ends are
+  not those of a `V +- H` it can print, so every preset's ends survive the round trip. (2) A program states causes:
+  where a preset derives a value from a dataset, a constant or a law of the function table, the program of
+  `worlds/` writes that derivation (`rate 2 pi / moon.sidereal_period`), and the run evaluates it by the engine's own
+  functions, giving the same ends; the ends form is the fallback for a value whose cause the language cannot yet
+  state, and the record counts them, aiming at none (note 160's kernel, causes printed and derived values left to
+  the run, section 5 item 3). The cutovers B40 and B41 write causes; the migration writes ends.
+- Part 3's open decisions (the coordinator, 2026-12-01, item 94; part 3 is `language_part3_kernel.md` and
+  `language_part3_solving.md`). (1) Part 3 is version 2: a program opening `language 2` takes its keywords (the nine
+  of K's list, `unknown`, `equilibrium`, `spacetime`, `tau`, `lab`, `link`) and its defaults; a `language 1` program
+  keeps version 1's words and defaults, so the cutovers of Tiers 0 and 1 and their parity stand. (2) The defaults
+  part 3 changes (the step derived by decades, velocity Verlet from Tier 5, no default seed, no default restitution
+  under contact, the radiation density from its record) are version 2's. The derived step's bound is the owner's
+  rule that the integrator's error must not affect a result: the step's estimated error stays below 10^-3 of the
+  narrowest range a program asks for, recorded in the default's sentence and overridden by a stated `step`. (3) The
+  spring keeps Hooke's law's tier, 9 (A9.1); a program of Tier 5's or 6's family that uses one needs Tier 9, which its
+  covering writes, and its lesson names the law it borrows ahead. (4) The field grid's boundary has no default (a
+  boundary changes the physics; E605). (5) A covering writes a bend only under `--bend`, since a bend changes the
+  universe. (6) BK8 and BK10's new Scene calls are engine re-openings, logged as such when built. (7) A nonlinear
+  unknown is solved by proven iteration (bisection or Krawczyk) inside the range its `unknown` line states; an
+  unknown in a nonlinear system with no stated range is refused, with no default range. The owner may overrule any.

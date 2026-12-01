@@ -37,12 +37,11 @@ python tools/world.py explain FILE    the program read back in sentences
 python tools/world.py explain CODE    an error code's page
 python tools/world.py fmt FILE        the canonical form
 python tools/world.py bends [ID]      the assumptions a scene may bend
-python tools/language_tutorial.py sweep FILE   every member of a program with sweeps
-python tools/language_tutorial.py find FILE    the search of a program's find statement
+python tools/world.py run FILE        a sweep: every member run, its answers in a table, a row a member
+python tools/world.py find FILE       the search of a program's find statement, its cells in a record
+python tools/language_tutorial.py sweep FILE   every member of a program with sweeps, one run each, in sentences
+python tools/language_tutorial.py find FILE    the same search as world.py find, in the tutorial's form
 ```
-
-The last two commands call the compiler's library from the tutorial's tool, since `tools/world.py` reads one
-world at a time and does not yet run a sweep or a `find`.
 
 ## Where the programs and the outputs come from
 
@@ -56,6 +55,6 @@ runs every program of the folder and compares every quotation with its run.
 
 ## What the tutorial leaves out
 
-The specification describes constructs whose compiler support is not complete. The tutorial teaches what runs. The
-programs in `tests/language/tutorial/gaps/` hold the cases that do not run yet, each named for the feature it
-exercises, and the gaps found while writing are listed in the report that came with this folder.
+The specification describes constructs whose compiler support is not complete, and the tutorial teaches only what runs.
+The one known limit is an interval dependency, shown in chapter 2: a mass range that widens the landing window although
+the mass cancels is reported as a wider window.
