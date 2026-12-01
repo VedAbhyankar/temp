@@ -17,6 +17,7 @@ from mathematics.quantity import (
 )
 from mathematics.angles import degrees, polar
 from mathematics.vector import Vector2
+from simulation.datasets.ybc_7289 import YBC_7289
 from simulation.presets.preset import Preset
 from mathematics.quantity import Quantity
 from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
@@ -181,6 +182,20 @@ def ybc_7289_diagonal(scene):
     scene.stop_at_time(decimal("0.001", SECOND))
 
 
+def _ybc_7289_evidence(scene):
+    """Evidence: the tablet's diagonals beside Euclid's metric. The length of the place (1, 1) is
+    sqrt 2, of (30, 30) is 30 sqrt 2, each worked as a Vector2's magnitude, beside 1;24,51,10 and
+    42;25,35 as YBC 7289 writes them, sigma half the last sexagesimal place over sqrt 3 (A0.40)."""
+    one, thirty = decimal("1", DIMENSIONLESS), decimal("30", DIMENSIONLESS)
+    return [
+        ("Euclid's metric: the diagonal of the unit square, sqrt 2", Vector2(one, one).magnitude(),
+         YBC_7289["YBC 7289: the diagonal of the unit square, 1;24,51,10"]),
+        ("Euclid's metric: the diagonal of the square of side 30, 30 sqrt 2",
+         Vector2(thirty, thirty).magnitude(),
+         YBC_7289["YBC 7289: the diagonal of the square of side 30, 42;25,35"]),
+    ]
+
+
 def norms_around_the_circle(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.01", SECOND))
@@ -258,6 +273,7 @@ TIER1_STOP01_PRESETS = [
         view="plane",
         tier=1,
         shows=("position", "components"),
+        evidence=_ybc_7289_evidence,
     ),
     Preset(
         "NORMS_AROUND_THE_CIRCLE",
