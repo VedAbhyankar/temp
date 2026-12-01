@@ -32,11 +32,11 @@ The evidence table:
 |---|---|---|---|
 | The distance Newton's g, R, T ask | 60.115 radii | five astronomers, 59.247 ± 0.731 | agrees, 1.19σ |
 | the same | 60.115 radii | Tycho's corrected, 60.047 ± 0.275 | agrees, 0.25σ |
-| Today's G M at 60 of Picard's radii, a minute | 4.90862 ± 0.00078 m | Newton's printed fall, 4.90292 m | undecided |
-| Newton's versed sine with his Sun | 4.90295 m | Newton's printed fall | undecided |
-| G (M + m) and the Sun's mean pull, NASA's month | 384 390 ± 161 km | NASA's 384 400 km | undecided |
+| Today's G M at 60 of Picard's radii, a minute | 4.90862 ± 0.00078 m | Newton's printed fall, 4.90292 m, σ 7.2e-5 m | disagrees, 7.3σ |
+| Newton's versed sine with his Sun | 4.90295 m | Newton's printed fall, σ 7.2e-5 m | agrees, 0.4σ |
+| G (M + m) and the Sun's mean pull, NASA's month | 384 390 ± 161 km | NASA's 384 400 km, σ 28.9 km | agrees, 0.06σ |
 
-The undecided rows hold figures printed without an uncertainty (A0.40): they agree to the digits shown, 0.12 %, 6 parts in 10⁶ and 3 parts in 10⁵, with no σ to measure that by.
+Newton's and NASA's figures carry the least count of their printed digits (data.md): 1/9 of a line for each of his falls, and 100 km for the NASA figure printed as 0.3844 x 10^6 km. Today's G M disagrees with Newton's printed fall at 7.3σ: the difference lies in the distance of 60 semi-diameters, which the explainer above sets out.
 
 ### What it shows
 

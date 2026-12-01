@@ -74,7 +74,9 @@ def test_galileos_folios_as_printed_and_their_powers_refitted():
         assert reading.value.value == float(d) and d in reading.source.where
     for h, d in (("1000", "1500"), ("828", "1340"), ("800", "1328"), ("600", "1172"), ("300", "800")):
         reading = galileo[f"Folio 116v, distance from height {h}"]
-        assert reading.value.value == float(d) and reading.sigma is None
+        # printed to the whole punto: sigma is the least count, 1/(2 sqrt 3) punti (data.md)
+        assert reading.value.value == float(d) and reading.basis == "least count"
+        assert abs(reading.sigma.value - 1 / (2 * 3 ** 0.5)) < 1e-12
     assert "1500, 1340, 1328, 1172, 800 punti" in reading.source.where
     squares = galileo["Folio 107v, the power of the time"]
     assert abs(squares.value.value - 2.0141) < 1e-4 and abs(squares.sigma.value - 0.0036) < 1e-4
@@ -177,7 +179,9 @@ def test_apollo_17s_gravimeter_as_printed_and_the_moons_sphere_carried_to_the_si
 def test_newtons_moon_test_as_printed_and_the_probes_minute_beside_it():
     moon = find("NEWTON_MOON")
     fall = moon["Newton's moon test, the Moon's fall in one minute"]
-    assert "15 feet, 1 inch, and 1 line" in fall.source.where and fall.sigma is None
+    # the printed 1/9 of a line: sigma = (1/9 line) / (2 sqrt 3), the foot's identity not counted
+    assert "15 feet, 1 inch, and 1 line" in fall.source.where and fall.basis == "least count"
+    assert abs(fall.sigma.value - (4500 / 13853 / 144 / 9) / (2 * 3 ** 0.5)) < 1e-9
     foot = 4500 / 13853
     assert abs(fall.value.value - (15 + 13 / 144 + 4 / 9 / 144) * foot) < 1e-12  # 1 line 4/9
     assert "1 line 4/9" in fall.source.where and "8 lines 1/2" in fall.source.where
@@ -189,7 +193,8 @@ def test_newtons_moon_test_as_printed_and_the_probes_minute_beside_it():
     assert abs(math.pi**2 / 2 * pendulum.value.value - surface.value.value) < 1e-5
     assert moon["Newton's moon test, the Moon's distance in the Earth's semi-diameters"].value.value == 60
     rows = _rows("FALL_FROM_THE_MOONS_DISTANCE")
-    assert [v for _, _, v in rows] == ["undecided"]
+    # with the least-count sigma (7.2e-5 m) the probe's 0.97 % gap is far beyond 5 sigma
+    assert [v for _, _, v in rows] == ["disagrees"]
 
 
 def test_the_drag_bound_is_the_closed_form_of_the_ball_dropped_through_air():
