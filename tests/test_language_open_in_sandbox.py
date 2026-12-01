@@ -81,7 +81,8 @@ def test_the_record_reads_the_program_without_running_it():
     assert built.record.tier == "0"
     assert built.record.axes == 2
     assert built.record.watches == ("landing",)
-    assert [q.label for q in built.record.asks] == ["fall", "time"]
+    questions = [(q.kind, q.label) for q in built.record.asks]
+    assert questions == [("arith", "fall"), ("window", "time"), ("evidence", None)]
     assert built.record.stop == "stop when landing"
     assert built.scene.time.value == 0  # made, not run
 
