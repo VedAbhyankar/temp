@@ -262,7 +262,7 @@ ASKS = {
     ),
     "THROWN_UP": "ask t_top = w1.time\nask top = Ball.x max\nask low = Ball.v.x min\nask t_land = w2.time\n",
     "LEDGE_THROW": "ask t_top = w1.time\nask t_land = w2.time\n",
-    "BRAKING_CAR": "ask stop = w1.time\nask far = Car.x max\n",
+    "BRAKING_CAR": "ask halt = w1.time\nask far = Car.x max\n",
     "CRUISING": "ask arrival = w1.time\nask at_end = Bike.x at w1\n",
 }
 
@@ -282,7 +282,7 @@ B25B_OBJECTS = {
         "t_land": A.Window(A.Event("w2")),
     },
     "LEDGE_THROW": {"t_top": A.Window(A.Event("w1")), "t_land": A.Window(A.Event("w2"))},
-    "BRAKING_CAR": {"stop": A.Window(A.Event("w1")), "far": A.Extreme(A.Component("Car", "x", 0), "max")},
+    "BRAKING_CAR": {"halt": A.Window(A.Event("w1")), "far": A.Extreme(A.Component("Car", "x", 0), "max")},
     "CRUISING": {
         "arrival": A.Window(A.Event("w1")),
         "at_end": A.At(A.Component("Bike", "x", 0), A.Event("w1")),
@@ -293,7 +293,7 @@ B25B_OBJECTS = {
 B25B_PRESET_WINDOWS = [
     ("BALL_DROP", "landing", "BALL_DROP", 0),
     ("LEDGE_THROW", "t_land", "LEDGE_THROW", 1),
-    ("BRAKING_CAR", "stop", "BRAKING_CAR", 0),
+    ("BRAKING_CAR", "halt", "BRAKING_CAR", 0),
     ("CRUISING", "arrival", "CRUISING", 0),
 ]
 
