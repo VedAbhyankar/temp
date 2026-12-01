@@ -5,7 +5,7 @@ A2.14), switch (the fields of the environment, A5.15), unregister (A5.15) and he
 tier, assumption, phase and once are as the spec's table and I6 give them; each form matches its example through
 signatures.check; each call names a Scene method with the parameters it takes; each example lowers, in a program with its
 setting, to the calls its row gives; and a phrase no form derives is refused (E220). The tier 3 corpus is checked by
-tools/world.py check and the parity gate, not by this module.
+tools/world.py check and by the parity gate.
 
 The examples are read as in test_language_tier00.py and test_language_tier01.py, through the same stand-in for the parser.
 """
