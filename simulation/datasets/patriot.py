@@ -3,13 +3,14 @@
 Appendix II of the General Accounting Office's report prints, for 0, 1, 8, 20, 48, 72 and
 100 hours of continuous running, the inaccuracy of the time and the shift of the radar's
 range gate it caused. The figures are computed from the chopped tenth, and the report gives
-no uncertainty for them: each enters as a statement (A0.40, DATA.md). The report gives the
+no uncertainty for them: each carries the least count of its printed place (DATA.md). The report gives the
 Scud's speed as Mach 5, about 3750 miles an hour; it does not say which speed the gate's
 column assumed.
 """
 
 from mathematics.quantity import METRE, SECOND
-from simulation.data import Dataset, Source, stated
+from physics.kinematics.records import last_place
+from simulation.data import Dataset, Source, measured
 
 GAO = Source(
     "U.S. General Accounting Office, 'Patriot Missile Defense: Software Problem Led to "
@@ -40,15 +41,18 @@ PATRIOT = Dataset(
     "PATRIOT",
     "The Patriot's clock at Dhahran: time lost and the range gate's shift, by hours run",
     GAO,
+    # least count: the last printed place, 10^-4 s for the time and 1 m for the gate's shift
     [
-        stated(f"Time lost after {h} hours", s, SECOND, GAO, "Appendix II, as printed.")
+        measured(f"Time lost after {h} hours", s, last_place(s), SECOND, GAO,
+                 kind="least count", note="Appendix II, as printed; least count 0.0001 s.")
         for h, s, _ in GAO_TABLE
     ]
     + [
-        stated(f"Range gate shift after {h} hours", m, METRE, GAO, "Appendix II, as printed.")
+        measured(f"Range gate shift after {h} hours", m, last_place(m), METRE, GAO,
+                 kind="least count", note="Appendix II, as printed; least count 1 m.")
         for h, _, m in GAO_TABLE
     ],
     note="Computed figures printed to four places of seconds and whole metres, with no "
-    "uncertainty: each comparison is undecided, and the preset's explainer sets the "
-    "register's lag beside each to the digits printed.",
+    "uncertainty printed: each carries the least count of its last printed place. The "
+    "gate's shift depends on the speed the column assumed, which the report does not give.",
 )

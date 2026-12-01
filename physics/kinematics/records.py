@@ -19,7 +19,7 @@ SIGMAS = 3  # a measured range spans three standard uncertainties either side (A
 # The normal distribution's upper quartile, 0.674489750196081743...: a probable error is this
 # many standard deviations. The radius covers the float's own rounding.
 QUARTILE = Quantity(0.6744897501960817, DIMENSIONLESS, radius=1e-16)
-KINDS = ("standard", "probable", "maximum")
+KINDS = ("standard", "probable", "maximum", "least count")
 # sqrt(3): a stated maximum a, read as a rectangular distribution, has sigma = a / sqrt(3)
 # (JCGM 100:2008, section 4.3.7). The radius covers the float's own rounding.
 ROOT_THREE = Quantity(1.7320508075688772, DIMENSIONLESS, radius=2.3e-16)
@@ -62,12 +62,32 @@ class Measurement:
         return f"Measurement({self.label!r}, {self.value} +- {self.sigma.value:g})"
 
 
+def least_count_sigma(least):
+    """The standard uncertainty of a figure stated to a least count: the true value lies within
+    half of it either side, a rectangular distribution of half-width least / 2, so
+    sigma = (least / 2) / sqrt(3) = least / (2 sqrt 3) (JCGM 100:2008, section 4.3.7)."""
+    return least / (ROOT_THREE * 2.0)
+
+
+def last_place(text):
+    """The least count a printed figure states: the place of its last digit, as decimal text
+    ("0.740" is 0.001, "860" is 1). Fractions of a unit are not digits: their least count is
+    given by the caller."""
+    if "." in text:
+        places = len(text.split(".")[1])
+        return "0." + "0" * (places - 1) + "1"
+    return "1"
+
+
 def measured(label, value, uncertainty, dimension, source, kind="standard", note=""):
     """A Measurement from the figures as the source prints them, as decimal texts.
 
     kind: "standard", the uncertainty is one standard deviation;
           "probable", a probable error, as older sources give: sigma = PE / 0.6745;
-          "maximum", a bound the error stays within: sigma = a / sqrt(3) (A0.40).
+          "maximum", a bound the error stays within: sigma = a / sqrt(3) (A0.40);
+          "least count", the uncertainty is the figure's least count, the place of its last
+          printed digit or the fraction's denominator: sigma = least / (2 sqrt 3)
+          (`least_count_sigma`). Its basis reads "least count".
     """
     if kind not in KINDS:  # A0.40
         raise ValueError(f"an uncertainty is one of {KINDS}, not {kind!r} (A0.40)")
@@ -78,9 +98,12 @@ def measured(label, value, uncertainty, dimension, source, kind="standard", note
         sigma = spread
     elif kind == "probable":
         sigma = spread / QUARTILE
+    elif kind == "least count":  # the printed least count, rectangular: sigma = least / (2 sqrt 3)
+        sigma = least_count_sigma(spread)
     else:  # A0.40: a maximum a, the rectangular distribution's sigma = a / sqrt(3)
         sigma = spread / ROOT_THREE
-    return Measurement(label, decimal(value, dimension), sigma, source, note, kind)
+    basis = "least count" if kind == "least count" else kind
+    return Measurement(label, decimal(value, dimension), sigma, source, note, basis)
 
 
 def stated(label, value, dimension, source, note=""):

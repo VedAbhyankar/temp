@@ -13,7 +13,8 @@ standard was read); its least count is taken as 10⁻⁴ m, half of it either si
 clock, unverified here. The fall in one second is h = ½ g t² at t = 1 s, so g = 2h.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
+from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal, sqrt
+from physics.kinematics.records import ROOT_THREE, least_count_sigma
 from simulation.data import Measurement, Source
 
 DE_VI_CENTRIFUGA = Source(
@@ -33,13 +34,23 @@ FEET = decimal("15", DIMENSIONLESS) + (decimal("7", DIMENSIONLESS) + decimal("1"
 # The printed half inch is its least count: a quarter inch either side
 QUARTER_INCH = decimal("0.25", DIMENSIONLESS) / INCHES_A_FOOT * RHINELAND_FOOT
 
+# sigma, two independent parts in quadrature (data.md, A0.40): the printed half inch's least count,
+# sigma = (1/2 inch in m) / (2 sqrt 3) (least_count_sigma), and the foot's own maximum of 5e-5 m
+# either side, sigma = 5e-5 / sqrt 3, carried through the 15 5/8 feet.
+HALF_INCH = decimal("0.5", DIMENSIONLESS) / INCHES_A_FOOT * decimal("0.3139", METRE)
+FOOT_SIGMA = decimal("0.00005", METRE) / ROOT_THREE
+HUYGENS_SIGMA = sqrt(least_count_sigma(HALF_INCH) * least_count_sigma(HALF_INCH)
+                     + (FEET * FOOT_SIGMA) * (FEET * FOOT_SIGMA))
+
 HUYGENS_FALL = Measurement(
     "Huygens: the height a body falls through in one second, 15 Rhineland feet 7 1/2 inches",
     (FEET * RHINELAND_FOOT).widened_by(QUARTER_INCH),
-    None,
+    HUYGENS_SIGMA,
     DE_VI_CENTRIFUGA,
-    "printed as above: a historical statement, no uncertainty printed; the range is the least count",
-    "unknown",
+    "printed as above: no uncertainty printed; sigma from the least count of the printed half "
+    "inch and the Rhineland foot's own maximum, in quadrature (the range keeps the least count "
+    "as printed)",
+    "least count",
 )
 
 HUYGENS_G = 2.0 * HUYGENS_FALL.value / (Quantity(1.0, SECOND) ** 2)  # h = ½ g t², at t = 1 s

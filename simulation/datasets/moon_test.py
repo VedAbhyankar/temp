@@ -18,7 +18,8 @@ import math
 
 from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
 from mathematics.angles import PI
-from simulation.data import Dataset, Measurement, Source, stated
+from physics.kinematics.records import least_count_sigma
+from simulation.data import Dataset, Measurement, Source, measured
 
 PRINCIPIA_1729 = Source(
     "I. Newton, The Mathematical Principles of Natural Philosophy, translated by A. Motte, "
@@ -46,7 +47,10 @@ PARIS_LINE = PARIS_FOOT / decimal("144", DIMENSIONLESS)  # a ligne, 1/12 of a po
 
 def _feet(label, feet, inches, lines, fraction, note):
     """A length printed in Paris feet, inches and lines, with a fraction of a line as
-    (numerator, denominator) or None, as metres: a statement."""
+    (numerator, denominator), as metres. The least count is the fraction's denominator in
+    lines: 1/9 of a line for "1 4/9", 1/2 for "8 1/2" (least_count_sigma, data.md). The foot
+    and line are exact by the law of 1799 (PARIS_FOOT), so the conversion adds nothing; the
+    identity of Newton's foot with the royal foot is not counted (TO_READ.md)."""
     whole = decimal(lines, DIMENSIONLESS)
     if fraction is not None:
         whole = whole + decimal(fraction[0], DIMENSIONLESS) / decimal(fraction[1], DIMENSIONLESS)
@@ -55,7 +59,9 @@ def _feet(label, feet, inches, lines, fraction, note):
         + decimal(inches, DIMENSIONLESS) * PARIS_LINE * decimal("12", DIMENSIONLESS)
         + whole * PARIS_LINE
     )
-    return Measurement(label, length, None, PRINCIPIA_1729, note, "unknown")
+    # sigma = least / (2 sqrt 3): 1/9 line is 2.5065e-4 m, sigma 7.23e-5 m; 1/2 line, sigma 0.0014 m
+    least = PARIS_LINE / decimal(fraction[1] if fraction else "1", DIMENSIONLESS)
+    return Measurement(label, length, least_count_sigma(least), PRINCIPIA_1729, note, "least count")
 
 
 NEWTON_MOON = Dataset(
@@ -89,18 +95,22 @@ NEWTON_MOON = Dataset(
             ("1", "2"),
             "Printed '3 Paris feet, and 8 lines 1/2 in length, as Mr. Huygens has observed'.",
         ),
-        stated(
+        measured(
             "Newton's moon test, the Moon's distance in the Earth's semi-diameters",
             "60",
+            "1",
             DIMENSIONLESS,
             PRINCIPIA_1729,
-            "Taken from Vendelin and Huygens; Newton says the distance becomes about 60 1/2 "
-            "once Tycho's refractions are corrected.",
+            kind="least count",
+            note="Taken from Vendelin and Huygens; Newton says the distance becomes about 60 1/2 "
+            "once Tycho's refractions are corrected. Printed as a whole number: least count 1 "
+            "semi-diameter, sigma 1/(2 sqrt 3) = 0.289.",
         ),
     ],
-    note="Newton prints no uncertainty; each figure is a historical statement. The test's "
-    "force is the agreement of his two falls, the Moon's and the surface's, which differ by "
-    "3/9 of a line, and the dataset holds side by side.",
+    note="Newton prints no uncertainty. Each figure's sigma is the least count of its printed "
+    "fraction of a line (or of its whole number): the Moon's fall and the surface's, 1/9 of a "
+    "line each, and Huygens's pendulum, 1/2 of a line. The test's force is the agreement of his "
+    "two falls, which differ by 3/9 of a line, and the dataset holds them side by side.",
 )
 
 
@@ -231,13 +241,17 @@ PROP_IV = Dataset(
     [
         _astronomers_mean(False),
         _astronomers_mean(True),
-        stated("Prop. IV: the Moon's sidereal revolution, 27 d 7 h 43 min", "2360580", SECOND,
-               PRINCIPIA_PROP_IV, "27 d 7 h 43 min as printed, converted to seconds"),
-        stated("NASA: the Moon's semimajor axis", "384400000", METRE, MOON_FACT_SHEET,
-               "printed 0.3844 x 10^6 km"),
-        stated("NASA: the Moon's revolution period", "27.3217", DIMENSIONLESS, MOON_FACT_SHEET,
-               "in days"),
+        # sigma = least count / (2 sqrt 3): the minute is 60 s (sigma 17 s), the sheet's 0.3844 x 10^6 km
+        # is 10^5 m (sigma 2.9 x 10^4 m) and its 27.3217 d is 10^-4 d (sigma 2.9 x 10^-5 d)
+        measured("Prop. IV: the Moon's sidereal revolution, 27 d 7 h 43 min", "2360580", "60",
+                 SECOND, PRINCIPIA_PROP_IV, kind="least count",
+                 note="27 d 7 h 43 min as printed, converted to seconds; least count one minute"),
+        measured("NASA: the Moon's semimajor axis", "384400000", "100000", METRE, MOON_FACT_SHEET,
+                 kind="least count", note="printed 0.3844 x 10^6 km, least count 10^5 m"),
+        measured("NASA: the Moon's revolution period", "27.3217", "0.0001", DIMENSIONLESS,
+                 MOON_FACT_SHEET, kind="least count", note="in days, least count 10^-4 d"),
     ],
-    note="Newton's figures are statements but for the five distances, read as repeated "
-    "readings of one quantity; the fact sheet prints no uncertainty.",
+    note="Newton's five distances are read as repeated readings of one quantity; his period "
+    "carries its least count, a minute. The fact sheet prints no uncertainty: its figures' sigma is "
+    "their least count (the printed unit or minute, the sheet's last digit).",
 )
