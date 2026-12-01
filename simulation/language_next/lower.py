@@ -48,6 +48,15 @@ GROUP_OF_PHASE = {1: 6, 2: 7, 3: 9, 4: 10, 5: 10}  # K5's groups: the bends, the
 GROUP_MODEL = 8  # K5 group 8: the model errors and laws
 GROUP_WATCH = 11  # K5 group 11: the watches
 GROUP_STOP = 12  # K5 group 12: the stop
+ENGINE_COLUMN = "engine"  # the column of a word's row in the construct table: the string the Scene takes (note 161)
+
+
+def engine_word(words: dict, text: str) -> str:
+    """The Scene's string for a word of a slot (note 161): the table's `engine` column, or the word itself where the
+    slot's words carry no such column (a word of one spelling in the engine, such as earth)."""
+    return words.get(text, {}).get(ENGINE_COLUMN, text)
+
+
 NONE = "none"  # the constant that lowers to Python's None (W2), as the word none in the form
 AXIS_INDEX = {"x": 0, "y": 1, "z": 2}  # the Scene's axis numbers (scene._watched_axis)
 MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_path")  # the calls that declare a name
@@ -850,13 +859,14 @@ class _Lowering:
         default record keeps the value `origin` (S36)."""
         spec = row.slots[name]
         if name in stated:
-            value, cause, span = self._stated_value(spec["type"], stated[name])
+            value, cause, span = self._stated_value(spec["type"], stated[name], spec.get("words", {}))
             return F.Argument(value, cause, span)
         if "default" in spec:
             index = self._record_index(row.word, name, record_owner)
             if direct and spec["default"] == "origin":
                 return F.Argument(F.Word(NONE), None, None, index)
-            return F.Argument(self._default_value(spec["type"], spec["default"]), None, None, index)
+            return F.Argument(self._default_value(spec["type"], spec["default"], spec.get("words", {})), None, None,
+                              index)
         return None
 
     def _record_index(self, word, slot, owner):
@@ -865,7 +875,7 @@ class _Lowering:
                 return index
         return None
 
-    def _stated_value(self, type_text, items):
+    def _stated_value(self, type_text, items, words):
         """A stated value of a slot (I4): its value, its cause (the expression as written, or a name) and its span."""
         slot = check.slot_type(type_text, self.units)
         span = self._span_text(self._items_span(items))
@@ -873,7 +883,7 @@ class _Lowering:
             text = self._items_text(items)
             if slot.kind == "switch":
                 return F.Switch(text == "on"), None, span
-            return F.Word(text), None, span
+            return F.Word(engine_word(words, text)), None, span
         if type_text.startswith("ref "):
             return F.Reference(type_text.split()[1], self._items_text(items)), None, span
         if slot.kind == "untyped":
@@ -899,7 +909,7 @@ class _Lowering:
             cause = name
         return self._value(outcome, count=slot.kind == "count"), cause, span
 
-    def _default_value(self, type_text, text):
+    def _default_value(self, type_text, text, words):
         """A default of the table as an I4 value: a count, a word, zero or a quantity written as the table writes it."""
         slot = check.slot_type(type_text, self.units)
         if slot.kind == "count":
@@ -907,7 +917,7 @@ class _Lowering:
         if slot.kind == "switch":
             return F.Switch(text == "on")
         if slot.kind == "word":
-            return F.Word(text)
+            return F.Word(engine_word(words, text))
         if text in ("zero", "origin"):
             zero = F.QuantityValue(0.0, 0.0, 0.0, _dims(slot.quantity.dimension), slot.quantity.angle)
             if slot.kind == "vector" and self.axes > 1:
@@ -932,7 +942,7 @@ class _Lowering:
 
     def _default(self, record) -> F.Default:
         spec = self.table.top[record.construct].slots[record.slot]
-        return F.Default(record.construct, record.slot, self._default_value(spec["type"], record.value),
+        return F.Default(record.construct, record.slot, self._default_value(spec["type"], record.value, spec.get("words", {})),
                          record.assumption, record.sentence)
 
     # ---- the header, the tier and the parameters ------------------------------------------------------------------

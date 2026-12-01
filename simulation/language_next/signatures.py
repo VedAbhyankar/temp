@@ -4,7 +4,8 @@ A form is a signature of the table's file read into a production: its word first
 holes and `[ ]` for an option and `{ }` for a repetition. In the file a hole names its slot (`<start>`), and the slot's
 type stands in the row's `slots` (I6); the signatures of section 2.8 are the same forms written by slot type, which is
 the manual's notation; the file names the slot. A slot whose type begins `word:` takes one of the word sequences the type lists
-(`word: explicit euler | velocity verlet`); every other slot takes one phrase item. The matcher checks no type: that is
+(`word: explicit_euler | velocity_verlet`); every other slot takes one phrase item. A word is one identifier (note 161):
+a word slot takes one token, and the old two-word spelling `velocity verlet` is E225, found by check.py. The matcher checks no type: that is
 B18a's.
 
 derive() matches a form's phrase items, the phrase of the generic form (G8), in the form's order, and binds each hole
@@ -137,12 +138,13 @@ def _hole(token, text):
 
 
 def word_alternatives(slot_type):
-    """The word sequences a slot's type lists (`word: a b | c`), or None for a slot that takes one item."""
+    """The words a slot's type lists (`word: a | b_c`), each as a one-item tuple, or None for a slot that takes one
+    item. A word is one identifier (note 161): a listed word of two words is a FormError."""
     if not slot_type.startswith(_WORD_TYPE):
         return None
     alternatives = tuple(tuple(alt.split()) for alt in slot_type[len(_WORD_TYPE):].split("|"))
-    if any(not alt or not all(_IDENTIFIER.fullmatch(word) for word in alt) for alt in alternatives):
-        raise FormError(f"the type {slot_type!r} lists no word sequences")
+    if any(len(alt) != 1 or not _IDENTIFIER.fullmatch(alt[0]) for alt in alternatives):
+        raise FormError(f"the type {slot_type!r} lists a word that is no one identifier")
     return alternatives
 
 
