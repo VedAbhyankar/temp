@@ -50,8 +50,8 @@ def _cannon(speed, collisions="stick", step="0.5"):
 
 def _reference_landing(speed, h=1e-3):
     """(t, shot's x, shot's y, Earth's x, Earth's y) where the centres first lie R + r apart:
-    a float RK4 of the relative motion d'' = -G (M + m) d / |d|^3, the centre of mass at rest
-    at m d / (M + m) from the origin's start, the crossing found by linear interpolation."""
+    a float RK4 of the relative motion d'' = -G (M + m) d / |d|^3, the centre of mass moving
+    at m v0 / (M + m), the crossing found by linear interpolation."""
     mu, m = G.value * (EARTH_MASS + 1.0), 1.0
     reach = EARTH_RADIUS + SHOT_RADIUS
 
@@ -71,10 +71,10 @@ def _reference_landing(speed, h=1e-3):
         if r1 <= reach:
             w = (r0 - reach) / (r0 - r1)
             dx, dy = (a + w * (b - a) for a, b in zip(s[:2], n[:2]))
-            share = m / (EARTH_MASS + m)  # the centre of mass's start: (0, 6471000 share), at rest
-            cy = 6471000.0 * share
-            earth = (-share * dx, cy - share * dy)
-            return t + w * h, earth[0] + dx, earth[1] + dy, earth[0], earth[1]
+            share, when = m / (EARTH_MASS + m), t + w * h
+            centre = (share * speed * when, 6471000.0 * share)  # the centre of mass, moving
+            earth = (centre[0] - share * dx, centre[1] - share * dy)
+            return when, earth[0] + dx, earth[1] + dy, earth[0], earth[1]
         s, t = n, t + h
 
 
@@ -94,9 +94,10 @@ def test_the_3_km_s_shot_lands_with_its_moment_and_place_logged_within_their_ran
     assert early.lower <= t <= late.upper  # the moment's range holds the reference landing
     assert late.upper - early.lower < 0.05  # within a tenth of the step
     places = dict(zip(contact.object_ids, contact.places))
-    assert _holds(places[shot.id].x, sx) and _holds(places[shot.id].y, sy)
-    assert _holds(places[earth.id].x, ex) and _holds(places[earth.id].y, ey)
-    assert places[shot.id].x.radius < 10.0 and places[shot.id].y.radius < 10.0
+    assert _holds(places[shot.id][0], sx) and _holds(places[shot.id][1], sy)
+    assert _holds(places[earth.id][0], ex) and _holds(places[earth.id][1], ey)
+    assert places[shot.id][0].radius < 50.0 and places[shot.id][1].radius < 50.0  # the moment's
+    # range (about 15 ms) times the landing speed, as `_halving_cap` leaves it here (K = 0)
 
 
 def test_the_landed_shot_rests_on_the_surface_for_100_s_with_no_refusal():
@@ -107,7 +108,7 @@ def test_the_landed_shot_rests_on_the_surface_for_100_s_with_no_refusal():
     assert len(scene.collisions()) == 1  # a stuck pair is one body: no second contact
     gap = (shot.particle.x - earth.particle.x).magnitude()
     assert gap.lower <= EARTH_RADIUS + SHOT_RADIUS <= gap.upper  # on the surface
-    assert gap.radius < 10.0
+    assert gap.radius < 100.0  # the two contact places' ranges, carried at one velocity
 
 
 def test_with_collisions_off_the_same_run_is_refused_by_a5_47():
