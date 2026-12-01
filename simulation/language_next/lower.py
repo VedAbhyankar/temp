@@ -702,7 +702,7 @@ class _Lowering:
             if source == NONE:
                 args[param] = F.Argument(F.Word(NONE))
             elif source in row.slots:
-                argument = self._slot_argument(row, source, stated, record_owner)
+                argument = self._slot_argument(row, source, stated, record_owner, direct=True)
                 if argument is not None:
                     args[param] = argument
             else:
@@ -716,15 +716,21 @@ class _Lowering:
             args["path"] = F.Argument(F.Build(template["build"], parts))  # K3: the builder and its arguments
         return args
 
-    def _slot_argument(self, row, name, stated, record_owner):
+    def _slot_argument(self, row, name, stated, record_owner, direct: bool = False):
         """The argument a slot gives its template: its stated value with cause and span, else its default with the
-        index of its record, else None (the Scene's own default takes it)."""
+        index of its record, else None (the Scene's own default takes it).
+
+        A direct argument (a method's own parameter, not a builder's) whose default is `origin` lowers to None: the
+        engine spells the origin of a pole as None (A1.25; add_path's pole None, the call the preset makes). The
+        default record keeps the value `origin` (S36)."""
         spec = row.slots[name]
         if name in stated:
             value, cause, span = self._stated_value(spec["type"], stated[name])
             return F.Argument(value, cause, span)
         if "default" in spec:
             index = self._record_index(row.word, name, record_owner)
+            if direct and spec["default"] == "origin":
+                return F.Argument(F.Word(NONE), None, None, index)
             return F.Argument(self._default_value(spec["type"], spec["default"]), None, None, index)
         return None
 
