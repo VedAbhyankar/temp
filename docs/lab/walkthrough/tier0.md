@@ -31,7 +31,8 @@ Text in `code` is copied from the sandbox, exactly as it prints it; every such f
 17. Alternate universes, bent on a line: [Cruising on a lattice](preset:CRUISING_ON_A_LATTICE), [Zeno's race on a lattice](preset:ZENO_ON_A_LATTICE), [Time run backwards](preset:TIME_RUN_BACKWARDS), [A clock that rounds](preset:CLOCK_THAT_ROUNDS), [A clock without a least count](preset:CLOCK_WITHOUT_A_LEAST_COUNT), [Ranges that miss the truth](preset:RANGES_THAT_MISS)
 18. Speeds, meetings and finishes: [Cruising at five speeds](preset:CRUISING_SWEEP), [Two cars that may have met](preset:TWO_CARS_THAT_MAY_HAVE_MET), [The meeting of two ranges](preset:MEETING_OF_RANGES), [A chase at equal speeds](preset:CHASE_AT_EQUAL_SPEEDS), [Zeno's race at four speed ratios](preset:ZENO_SPEED_RATIOS), [The tortoise speeds up](preset:TORTOISE_SPEEDS_UP), [A timed finish](preset:TIMED_FINISH)
 19. Ranges in motion and a folio's roots: [A range in motion](preset:RANGE_IN_MOTION), [Range by its input](preset:RANGE_BY_ITS_INPUT), [Galileo's own roots on folio 116v](preset:GALILEOS_TRUNCATED_ROOTS)
-20. The limit: a thrown ball
+20. Galileo's ship: [Galileo's cabin: the jump fore and aft](preset:GALILEOS_SHIP_CABIN), [The deck jump at five ship speeds](preset:DECK_SPEED_SWEEP), [A ship that flutters](preset:SHIP_THAT_FLUTTERS)
+21. The limit: a thrown ball
 
 ## 1. A body on a line and its clock: [Ball dropped from 20 m](preset:BALL_DROP)
 
@@ -590,7 +591,35 @@ The readings give the five places as `1.24554 ± 0.018 m` (1306 punti), `1.26746
 
 By hand, the interval of 1306 punti runs from 1306 × 0.94 mm = 1.22764 m to 1307 × 0.9667 mm = 1.26332 m. Its midpoint is 1.24548 m and its radius 0.01784 m, which the readings print as 1.24554 ± 0.018 m. The root's exact value, 1306.39 punti, lies inside. The five intervals show what Galileo's roots are: a written whole number of punti, and a range of about 0.018 m that the punto's own uncertainty sets.
 
-## 20. The limit: a thrown ball
+## 20. Galileo's ship: [Galileo's cabin: the jump fore and aft](preset:GALILEOS_SHIP_CABIN), [The deck jump at five ship speeds](preset:DECK_SPEED_SWEEP), [A ship that flutters](preset:SHIP_THAT_FLUTTERS)
+
+Galileo's ship in the Second Day of the *Dialogue*: a ship moves at a steady speed, a mark sits on its deck, and two jumpers leap along the deck, one forward and one aft. The question is whether the jumps differ for a man in the cabin and for a man on the shore. Each preset is a ship in our universe, with no bend. The readings of every body are at 0.8 s, and the step is `0.001 s`. Each body's place is measured from the shore, where the ship's origin is at 0 m at t = 0.
+
+### [Galileo's cabin: the jump fore and aft](preset:GALILEOS_SHIP_CABIN)
+
+Load it (`python3 -m viz --preset GALILEOS_SHIP_CABIN`). The mark on the deck moves at `5 m/s`, the forward jumper at `7 m/s` and the aft jumper at `3 m/s`; each jumper's speed is the deck's 5 m/s plus or minus 2 m/s. The run stops at `t = 0.8 s`.
+
+The readings give the forward jumper at `x = 5.6 ± 2.4e-13 m`, the aft jumper at `x = 2.4 ± 8.4e-14 m` and the mark at `x = 4 ± 2.3e-13 m`. The calculator agrees with each. By hand, 7 × 0.8 = 5.6 m, 3 × 0.8 = 2.4 m and 5 × 0.8 = 4 m.
+
+The two jumps are equal on the deck: the forward jumper stands 5.6 − 4 = 1.6 m ahead of the mark, and the aft jumper 2.4 − 4 = −1.6 m, 1.6 m behind it. From the shore, the forward jump is 5.6 m and the aft jump is 2.4 m, and they are unequal. The same two jumps measured in the two frames differ, and the deck frame is the one in which they are equal.
+
+### [The deck jump at five ship speeds](preset:DECK_SPEED_SWEEP)
+
+Load it (`python3 -m viz --preset DECK_SPEED_SWEEP`). Five ships, at 0, 2, 5, 10 and 20 m/s, each carry a mark and two jumpers at 2 m/s forward and 2 m/s aft of the deck: the forward jumper's speed is the ship's plus 2 m/s, and the aft jumper's is the ship's minus 2 m/s. The run stops at `t = 0.8 s`, and the Readings give fifteen bodies, three to a ship.
+
+The marks stand at `0`, `1.6`, `4`, `8` and `16 m`, which is the ship's speed times 0.8 s. The forward jumpers stand at `1.6`, `3.2`, `5.6`, `9.6` and `17.6 m`. The aft jumper of the 0 m/s ship stands at `-1.6 m`, and the aft jumper of the 2 m/s ship at `0 m`; the calculator agrees with each to the printed range.
+
+By hand, the forward jumper's place from the shore is (ship speed + 2) × 0.8 s, and the aft jumper's is (ship speed − 2) × 0.8 s. The deck jumps are the same for every ship: 1.6 m forward and 1.6 m aft, since the jumpers' 2 m/s is measured on the deck. The shore jumps change with the ship: the forward jumper's displacement from the shore is 1.6 m at 0 m/s and 17.6 m at 20 m/s.
+
+### [A ship that flutters](preset:SHIP_THAT_FLUTTERS)
+
+Load it (`python3 -m viz --preset SHIP_THAT_FLUTTERS`). The cabin of the first stage, with the deck accelerating at `0.5 m/s^2` from its 5 m/s. The run stops at `t = 0.8 s`.
+
+The mark reads `x = 4.1598 ± 0.00021 m` at `v = 5.4 ± 7.2e-13 m/s`, and the calculator `x = 4.16 ± 1.8e-15 m`. By hand, the mark is at 5 × 0.8 + ½ × 0.5 × 0.8² = 4.16 m, and its speed is 5 + 0.5 × 0.8 = 5.4 m/s. The jumpers are unchanged from the cabin, at `5.6 m` and `2.4 m`, since they carry their own speeds.
+
+The deck jumps are no longer equal. The forward jumper is 5.6 − 4.1598 = 1.4402 m ahead of the mark, and the aft jumper is 2.4 − 4.1598 = −1.7598 m behind it. Their sum is −0.3196 m, and by hand −a t² = −0.5 × 0.8² = −0.32 m, the sum the preset names. The sum is the deck's extra displacement, ½ a t² = 0.16 m, counted twice and with the sign reversed, so it vanishes when the deck's acceleration vanishes.
+
+## 21. The limit: a thrown ball
 
 A ball thrown at 20 m/s and 45° up from level ground lands 40.8 m away, R = v² sin 2θ / g = 400/9.8 = 40.816 m. Where is it as it flies? Two numbers at once: how far along, and how high. Tier 0 has one number per body.
 
