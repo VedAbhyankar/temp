@@ -1,0 +1,2 @@
+E504_bend_form.scene:4:11-12: error E504: the bend of A7.6 takes a range, L to U; found a switch, on.
+  help: write A7.6's value as a range, L to U.
