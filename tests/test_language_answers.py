@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from mathematics.quantity import Quantity, SECOND, decimal
+from mathematics.quantity import METRE, SECOND, Quantity, decimal
 from physics.kinematics.records import Measurement
 from simulation import data, presets, readings
 from simulation.language_next import answers as A
@@ -223,10 +223,45 @@ def test_evidence_verdicts_are_in_sigma(ball_drop, monkeypatch, centre, sigma, v
 def test_evidence_with_a_model_error_combines_in_quadrature(ball_drop, monkeypatch):
     measurement = _measurement("2.0", 0.0005)
     monkeypatch.setattr(A.datasets, "find", lambda key: {"a figure": measurement})
-    model = data.ModelError(Quantity(0.0005, SECOND), "first omitted term", "a test")
-    got = A.answer(ball_drop, A.Evidence("drop", A.Window(A.Event("w1")), "ANY", "a figure", model)).value
+    ball_drop.scene.carry_model_error("drop model", Quantity(0.0005, SECOND), "first omitted term", "a test")
+    got = A.answer(ball_drop, A.Evidence("drop", A.Window(A.Event("w1")), "ANY", "a figure",
+                                         "drop model")).value
     assert got.combined is not None
     assert abs(got.combined.value - (0.0005 ** 2 + 0.0005 ** 2) ** 0.5) < 1e-15
+
+
+def test_evidence_names_a_model_label_the_program_does_not_hold_as_E802(ball_drop, monkeypatch):
+    measurement = _measurement("2.0", 0.0005)
+    monkeypatch.setattr(A.datasets, "find", lambda key: {"a figure": measurement})
+    error = A.answer(ball_drop, A.Evidence("drop", A.Window(A.Event("w1")), "ANY", "a figure", "no such")).error
+    assert error.code == "E802" and "no such" in error.message
+
+
+def test_evidence_with_no_sigma_is_undecided(ball_drop, monkeypatch):
+    measurement = Measurement("a figure", decimal("2.0", SECOND), None, "test source")
+    monkeypatch.setattr(A.datasets, "find", lambda key: {"a figure": measurement})
+    got = A.answer(ball_drop, A.Evidence("drop", A.Window(A.Event("w1")), "ANY", "a figure")).value
+    assert got.verdict == "undecided"
+
+
+def test_an_expression_over_readings_holds_every_value_the_readings_allow(ball_drop):
+    """`20 m - Ball.y at 1 s` (W6): the constant less the reading's range, so the answer's ends are 20 m less the
+    reading's ends, and its nominal is 20 m less the reading's nominal."""
+    y1 = A.At(A.Component("Ball", "x", 1), 1.0)
+    fall = A.answer(ball_drop, A.Arith("-", A.Constant(decimal("20", METRE)), y1))
+    reading = A.answer(ball_drop, y1).value
+    assert fall.ok and fall.label == "proven"
+    assert fall.value.lower == pytest.approx(20.0 - reading.upper, abs=0.0)
+    assert fall.value.upper == pytest.approx(20.0 - reading.lower, abs=0.0)
+    assert fall.value.value == pytest.approx(20.0 - reading.value, abs=0.0)
+
+
+def test_an_expression_over_readings_refused_by_the_arithmetic_is_E406(ball_drop):
+    y1 = A.At(A.Component("Ball", "x", 1), 1.0)
+    error = A.answer(ball_drop, A.Arith("/", A.Constant(decimal("1", METRE)), A.Constant(decimal("0", METRE)))).error
+    assert error.code == "E406"
+    mismatch = A.answer(ball_drop, A.Arith("+", y1, A.Constant(decimal("1", SECOND)))).error
+    assert mismatch.code == "E406"
 
 
 # ---- E802 ------------------------------------------------------------------------------------------------------------
