@@ -1,8 +1,9 @@
+language 1
 scene "Galileo's moons of Jupiter, January 1610"
 axes 2
 tier 5
 step 3600.0 s
-integrator velocity verlet
+integrator velocity_verlet
 gravitation on
 
 body Jupiter
