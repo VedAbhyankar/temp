@@ -865,3 +865,13 @@ def state_four_moments():
         body.append(dots(top, [(float(t_text), p[0].value)], "truth", 3.0))
         body.append(dots(low, [(float(t_text), p[1].value)], "truth", 3.0))
     return svg(600, 280, "One throw's state at four moments, on the path and on two graphs", "".join(body))
+
+
+def radius_up(q, digits=2):
+    """A quantity's radius written to `digits` significant figures, rounded up so that the written radius holds
+    the computed one (A0.8)."""
+    r = q.radius
+    if r == 0.0:
+        return "0"
+    place = 10.0 ** (math.floor(math.log10(r)) - digits + 1)
+    return number(math.ceil(r / place) * place, digits)

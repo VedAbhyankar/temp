@@ -229,16 +229,83 @@ Equality needs a₁ b₂ = a₂ b₁ and a₁ b₁ + a₂ b₂ ≥ 0, which say 
 `Vector.magnitude` in `mathematics/vector.py` is equation {{num:eq:euclid}}: each component is squared as a function of one number, its range [0, max] when the component's range holds zero (A1.3), the squares are added, a sum that rounding takes below zero is cut at zero, and the root is taken of each end rounded outward. `EUCLIDEAN.length` in `mathematics/metric.py` is the same length, beside the other metrics of {{ref:sec:metric}}. `EUCLIDEAN.direction` is equation {{num:eq:unit}}: for the walk read to the centimetre it gives {{eval:ch01.written(ch03.EUCLIDEAN.direction(ch03.walk_length()[0])).removesuffix(" 1")}}, a pure number on each axis, and for the two chalk marks it refuses, since the step's range holds zero (A1.28).
 :::
 
-## A path and its clock {#sec:path}
+## Rates of a vector, and the path against its clock {#sec:path}
 
-A body that moves in a plane has two coordinates at every moment, and the record of its motion can be drawn in two ways that show different things. The *path* is the curve of its places, y against x. The *graphs* are each coordinate against the time, x against t and y against t. {{ref:fig:path-clock}} draws one throw both ways. The path shows where the body went and hides when: a dot on it carries no time unless a label is written beside it, and a body that went the same way twice as fast would leave the same curve. The graphs put the time on an axis, and their slopes are the components of the velocity. Passing from the graphs to the path eliminates the time; passing back needs the clock the path has dropped.
+Galileo{{index:Galilei, Galileo}} drew the time of a motion as a line. To build the path of a ball that leaves the end of a level plane, the Fourth Day says: "Draw the line be along the plane ba to represent the flow, or measure, of time; divide this line into a number of segments, bc, cd, de, representing equal intervals of time; from the points b, c, d, e, let fall lines which are parallel to the perpendicular bn. On the first of these lay off any distance ci, on the second a distance four times as long, df; on the third, one nine times as long, eh; and so on".[@galileo1914twonew, 249] The ends of the dropped lines are the ball's places, and the curve through them is its path. One line does two jobs in the construction. It is the time, divided into equal intervals; and because the ball crosses equal distances along in equal times, the same marks are also its distances along. Galileo's figure is a graph of the fall against the time, and the uniform motion along turns the time axis into the horizontal axis of the path, by the factor of the speed.
+
+A body that moves in a plane has two coordinates at every moment, and the record of its motion can be drawn in two ways that show different things. The *path*{{index:path}} is the curve of its places, y against x. The *graphs* are each coordinate against the time, x against t and y against t. {{ref:fig:path-clock}} draws one throw both ways. The path shows where the body went and hides when: a dot on it carries no time unless a label is written beside it, and a body that went the same way twice as fast would leave the same curve. The graphs put the time on an axis, and their slopes are the components of the velocity. Passing from the graphs to the path eliminates the time; passing back needs the clock the path has dropped. Galileo's construction passes back at no cost, since in his motion the distance along is the clock.
 
 ::: figure path-clock
 {{svg:ch03.path_and_clock}}
 One throw, at 20 m/s and 45°, drawn as a path and as two graphs. Left: the path, y against x, with the dots labelled by the moments the body passes them; without the labels the curve would not say when. Right: x against t, a straight line whose slope is the steady horizontal velocity, and y against t, the parabola of {{ref:ch:2}}'s fall with an upward start.
 :::
 
-The velocity of a path is defined as on a line, as a limit: v(t) is the limit of [r(t + h) − r(t)]/h as h shrinks toward zero, where r(t) is the position and the quotient is a vector, a displacement scaled by 1/h. In a fixed frame the limit can be taken one component at a time. The size of a vector is at most the sum of the sizes of its components and at least the size of each one, so the quotient comes within ε of a vector v exactly when each of its components comes within ε of v's, up to a factor of the number of axes; the vector limit exists when the component limits do, and it is the vector of them. The same holds of a sum of steps, the integral of {{ref:sec:2/area}}: a vector integral in a fixed frame is the vector of the integrals of its components. The condition that the frame be fixed matters, and {{ref:sec:curve}} meets a frame that turns.
+### The velocity as a limit
+
+On a line, {{ref:ch:2}} defined the velocity at a moment as the limit of the average velocity over shorter and shorter times. A path in a plane or in space is handled the same way. Let r(t) be the position at time t. Over the time from t to t + h the body makes the displacement r(t + h) − r(t), the *chord*{{index:chord}} from one place on the path to the other, and the chord scaled by 1/h is a vector, the average velocity over the interval. The *velocity*{{index:velocity}} at t is its limit as h shrinks toward zero:
+
+v(t) = lim (h → 0) [r(t + h) − r(t)] / h.  {#eq:vector-velocity}
+
+A vector q tends to a vector v when the length |q − v| of their difference tends to zero; {{ref:sec:length}} supplied the length. In a frame whose axes are fixed, the limit can be taken one component at a time. For a vector c with components c₁, …, c_N the length obeys two bounds,
+
+|c_i| ≤ |c| ≤ |c₁| + |c₂| + … + |c_N|,  {#eq:component-bounds}
+
+the first because |c|² is a sum of squares of which c_i² is one, the second by the triangle inequality, equation {{num:eq:triangle}}, applied to c written as the sum of its parts along the axes. Put c = q − v. If |q − v| < ε then every |q_i − v_i| < ε, by the first bound; and if every |q_i − v_i| < ε/N then |q − v| < ε, by the second. So the vector quotient comes as close as one likes to v exactly when each component quotient comes as close as one likes to the matching component of v: the vector limit exists when the N limits of {{ref:ch:2}} exist, and it is the vector of them. The rules of {{ref:ch:2}} for the derivative of a sum and of a constant multiple carry over, each holding on every axis. A velocity is the derivative of the position, v = dr/dt, and an acceleration the derivative of the velocity, a = dv/dt. The same argument applied to the nested sums of {{ref:sec:2/area}} makes the integral of a vector in a fixed frame the vector of the integrals of its components, and for a constant acceleration it gives v(t) = v(0) + a t on every axis at once.
+
+The fixed frame is a condition. The bounds of equation {{num:eq:component-bounds}} compare components along one set of axes at both ends of the interval; along axes that turn with the body, as {{ref:sec:curve}} will use, the components of a vector change even when the vector does not, and the derivative of a vector is no longer the list of the derivatives of its components.
+
+::: example chord-quotients Chords of the 45° throw, closing on the velocity
+The task is to compute the average velocity of the throw at 20 m/s and 45° over intervals that start at 0.5 s and grow shorter, and to watch it approach the velocity at 0.5 s.
+
+Under a constant acceleration a, the position is r(t) = r(0) + v₀ t + ½ a t² on every axis ({{ref:ch:2}}), so the chord from t to t + h is
+
+r(t + h) − r(t) = (v₀ + a t) h + ½ a h²,
+
+and the average velocity is (v₀ + a t) + ½ a h, the velocity at t plus a part proportional to h. With a = (0, −9.8) m/s² the part along is zero, and every chord's quotient has the same x part as the velocity; the y part falls short of it by 4.9 h m/s. The calculator, taking each quotient from two positions it computes with ranges, gives:
+
+| h | the chord's quotient | its y part less the velocity's |
+|---|---|---|
+| 0.8 s | ({{eval:number(ch03.chords()[1][0][2][0].value, 6)}}, {{eval:number(ch03.chords()[1][0][2][1].value, 6)}}) m/s, radius {{eval:ch03.radius_up(ch03.chords()[1][0][2][1])}} m/s | −3.92 m/s |
+| 0.4 s | ({{eval:number(ch03.chords()[1][1][2][0].value, 6)}}, {{eval:number(ch03.chords()[1][1][2][1].value, 6)}}) m/s, radius {{eval:ch03.radius_up(ch03.chords()[1][1][2][1])}} m/s | −1.96 m/s |
+| 0.2 s | ({{eval:number(ch03.chords()[1][2][2][0].value, 6)}}, {{eval:number(ch03.chords()[1][2][2][1].value, 6)}}) m/s, radius {{eval:ch03.radius_up(ch03.chords()[1][2][2][1])}} m/s | −0.98 m/s |
+| 0.1 s | ({{eval:number(ch03.chords()[1][3][2][0].value, 6)}}, {{eval:number(ch03.chords()[1][3][2][1].value, 6)}}) m/s, radius {{eval:ch03.radius_up(ch03.chords()[1][3][2][1])}} m/s | −0.49 m/s |
+| 0.01 s | ({{eval:number(ch03.chords()[1][4][2][0].value, 6)}}, {{eval:number(ch03.chords()[1][4][2][1].value, 6)}}) m/s, radius {{eval:ch03.radius_up(ch03.chords()[1][4][2][1])}} m/s | −0.049 m/s |
+
+The velocity at 0.5 s, from v(t) = v₀ + a t, is {{eval:ch01.written(ch03.chords()[2][0]).removesuffix(" m/s")}} along and {{eval:ch01.written(ch03.chords()[2][1])}} up ({{ref:fig:chords}}). The chords turn toward the line that touches the path at 0.5 s, and the velocity points along that line: it is tangent to the path. The radii grow as h shrinks, from a few times 10⁻¹⁴ m/s to 2 × 10⁻¹² m/s, because the two positions each carry the rounding of their computation and their difference is divided by h. The limit is therefore taken in the algebra, where ½ a h vanishes exactly, and the computer's quotients at small h only confirm it.
+:::
+
+::: figure chords
+{{svg:ch03.vector_chords}}
+The velocity as the limit of chords. Left: the path of the 20 m/s throw at 45° (grey), the place at 0.5 s (black dot), and the chords to the places 0.8, 0.4 and 0.2 s later, turning toward the path's tangent. Right: each chord divided by its h, drawn from one point and labelled with its y part in m/s; the tips line up above one another, since the x part is 14.142 m/s for all, and close on the velocity at 0.5 s, (14.142, 9.242) m/s (black).
+:::
+
+### The state of a body
+
+Under a given acceleration, the position at one moment does not fix the motion: a ball at the top of its path and a ball let go from rest at the same height are at one place and part company at once. The position and the velocity together do fix it, since the rule v(t) = v(t₀) + a (t − t₀) and its integral carry both forward from any moment. The pair is the *state*{{index:state}} of the body, 2N numbers in N axes, (x, y, v_x, v_y) in a plane. The state is a change of representation in its own right: it trades the whole curve for a point in a space of 2N numbers, and the motion becomes a curve in that space.
+
+::: example four-states One throw's state at four moments
+The task is to give the state of the 45° throw at 20 m/s at 0, 0.5, 1.5 and 2.5 s, to draw it two ways, and to say which drawing answers which question.
+
+From r(t) = v₀ t + ½ a t² and v(t) = v₀ + a t with a = (0, −9.8) m/s², the calculator gives, each figure with its range:
+
+| t | x | y | v_x | v_y |
+|---|---|---|---|---|
+| 0 s | 0 m | 0 m | {{eval:number(ch03.states()[0][2][0].value, 6)}} m/s | {{eval:number(ch03.states()[0][2][1].value, 6)}} m/s |
+| 0.5 s | {{eval:number(ch03.states()[1][1][0].value, 6)}} m | {{eval:number(ch03.states()[1][1][1].value, 6)}} m | {{eval:number(ch03.states()[1][2][0].value, 6)}} m/s | {{eval:number(ch03.states()[1][2][1].value, 6)}} m/s |
+| 1.5 s | {{eval:number(ch03.states()[2][1][0].value, 6)}} m | {{eval:number(ch03.states()[2][1][1].value, 6)}} m | {{eval:number(ch03.states()[2][2][0].value, 6)}} m/s | {{eval:number(ch03.states()[2][2][1].value, 6)}} m/s |
+| 2.5 s | {{eval:number(ch03.states()[3][1][0].value, 6)}} m | {{eval:number(ch03.states()[3][1][1].value, 6)}} m | {{eval:number(ch03.states()[3][2][0].value, 6)}} m/s | {{eval:number(ch03.states()[3][2][1].value, 6)}} m/s |
+
+Every radius is below 10⁻¹³ in the figure's unit, from the launch's sine and cosine and the rounding of each step. {{ref:fig:states}} draws the four states on the path, each place with its velocity as an arrow along the tangent, and on the two graphs. The path answers where: where the ball lands and how high it rises, and, with the arrows, which way it moves at each place. The graphs answer when: x against t is a straight line, so the motion along is uniform, and y against t rises to its top at 1.443 s, between 0.5 s and 1.5 s, where v_y changes sign from 9.242 to −0.558 m/s. The state at any one moment answers what comes next, since the whole of the rest of the flight follows from it and the acceleration.
+:::
+
+::: figure states
+{{svg:ch03.state_four_moments}}
+One throw's state at four moments. Left: the path (grey) with the places at 0, 0.5, 1.5 and 2.5 s (dots) and the velocity at each drawn as an arrow, at a drawing scale of 0.25 m of the figure for 1 m/s; each arrow is tangent to the path. Right: x against t and y against t with the same four moments marked. The path carries the places and the directions; the graphs carry the times.
+:::
+
+::: sim
+`velocity_at` and `position_at` in `physics/kinematics/vector_closed_form.py` are v₀ + a t and x₀ + v₀ t + ½ a t² on every axis, the calculator of both examples; a body's state in a scene is its `Vector` position and `Vector` velocity, stepped together. [Ball launched at 45 degrees](preset:LAUNCH_45) runs the throw under the Earth's pull $g_R$ = 9.820223 m/s² in place of the 9.8 m/s² of the examples, and reads its state: at 0.5 s the place is (7.07107, 5.84599 ± 0.0025) m, the ± 0.0025 m being forward Euler's declared lag ½ $g_R$ t dt of {{ref:ch:2}}, and the velocity (14.1421, 9.23202) m/s, against 9.242 m/s under 9.8 m/s²; v_x stays 14.1421 m/s throughout the run.
+:::
 
 ## The two motions do not disturb each other {#sec:independence}
 
