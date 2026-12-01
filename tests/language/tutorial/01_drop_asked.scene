@@ -1,0 +1,20 @@
+language 1
+scene "A ball dropped from 20 m, and two questions"
+
+tier 0
+
+axes 2
+step 0.001 s
+planet earth
+
+body Ball
+  x (0.0, 20.0) m
+  v (0.0, 0.0) m/s
+  mass 1.0 kg
+
+watch landing: Ball.y reaches 0.0 m
+
+stop when landing
+
+ask fall_time = landing.time
+ask speed = Ball.v.y at landing

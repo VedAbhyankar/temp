@@ -1,0 +1,15 @@
+language 1
+scene "Exercise 2: the ball at 10 m, up and down"
+axes 1
+tier 0
+step 0.001 s
+
+body Ball
+  x 0.0 m
+  v 14.7 m/s
+  a -surface_pull(earth)
+
+watch ten: Ball.x reaches 10.0 m
+ask going_up = ten[1].time
+ask coming_down = ten[2].time
+stop at 3 s

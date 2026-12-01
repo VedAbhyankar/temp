@@ -1,0 +1,14 @@
+language 1
+scene "A mass known to 0.1 kg"
+axes 2
+tier 0
+step 0.001 s
+planet earth
+
+body Ball
+  mass 1.0 kg +- 0.1 kg
+  x (0.0, 20.0) m
+  v (0.0, 0.0) m/s
+
+watch landing: Ball.y reaches 0.0 m
+stop when landing

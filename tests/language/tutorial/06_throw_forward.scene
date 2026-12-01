@@ -1,0 +1,17 @@
+language 1
+scene "A ball thrown up, run forward for 1.5 s"
+
+tier 0
+
+axes 1
+step 0.001 s
+
+body Ball
+  x 0.0 m
+  v 14.7 m/s
+  a -surface_pull(earth)
+
+stop at 1.5 s
+
+ask height = Ball.x at 1.5 s
+ask velocity = Ball.v.x at 1.5 s

@@ -1,0 +1,17 @@
+language 1
+scene "Thrown up, and stopped at 2 s"
+
+tier 0
+
+axes 1
+step 0.001 s
+
+body Ball
+  x 0.0 m
+  v 14.7 m/s
+  a -surface_pull(earth)
+
+stop at 2 s
+
+ask height = Ball.x at 1 s
+ask velocity = Ball.v.x at 2 s

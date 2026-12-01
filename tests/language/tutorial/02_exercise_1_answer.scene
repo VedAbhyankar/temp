@@ -1,0 +1,14 @@
+language 1
+scene "Exercise 1: dropped from 20 m known to 2 cm"
+axes 2
+tier 0
+step 0.001 s
+planet earth
+
+body Ball
+  mass 1.0 kg
+  x (0.0 m, 20.0 m +- 2 cm)
+  v (0.0, 0.0) m/s
+
+watch landing: Ball.y reaches 0.0 m
+stop when landing
