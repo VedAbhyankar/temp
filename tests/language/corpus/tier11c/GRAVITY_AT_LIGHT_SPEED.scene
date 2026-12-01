@@ -3,7 +3,7 @@ scene "Gravitation as news at light's speed"
 axes 2
 tier 11c
 step 86400.0 s
-integrator velocity verlet
+integrator velocity_verlet
 gravitation on
 
 body "Star A"

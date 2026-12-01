@@ -103,14 +103,15 @@ Slots:
 
 | Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
 |---|---|---|---|---|---|---|---|
-| integrator | word: explicit euler \| symplectic euler \| velocity verlet | none | no | explicit euler | integrator explicit euler, the Scene's default (A5.7). | A5.7 | 0 |
+| integrator | word: explicit_euler \| symplectic_euler \| velocity_verlet | none | no | explicit_euler | integrator explicit_euler, the Scene's default (A5.7). | A5.7 | 0 |
 
 Words, each with the tier that needs it:
 
 | Slot | Word | Tier | Assumption |
 |---|---|---|---|
-| integrator | symplectic euler | 5 | A5.7 |
-| integrator | velocity verlet | 5 | A5.7 |
+| integrator | explicit_euler | 0 | A5.7 |
+| integrator | symplectic_euler | 5 | A5.7 |
+| integrator | velocity_verlet | 5 | A5.7 |
 
 Scene calls:
 
@@ -121,7 +122,7 @@ The explainer says: "the bodies move by the {integrator} integrator".
 Example, the construct's own example:
 
 ```scene
-integrator velocity verlet
+integrator velocity_verlet
 ```
 
 The checker holds no error in it. The explainer reads it as:

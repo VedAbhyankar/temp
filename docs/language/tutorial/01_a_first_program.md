@@ -61,7 +61,7 @@ tests/language/tutorial/01_first_drop.scene: language 1, 0 errors.
   axes 2; 6 calls: phase 2, 3; phase 3, 1; phase 5, 1; phase 6, 1.
   watches: landing.
   defaults:
-    integrator explicit euler, the Scene's default (A5.7)
+    integrator explicit_euler, the Scene's default (A5.7)
 ```
 
 The first line says the program is written in language 1 and holds 0 errors. The lines under it are the record of
@@ -240,7 +240,7 @@ $ python tools/world_next.py explain tests/language/tutorial/01_first_drop.scene
   line 15  A watch named landing fires when Ball.y reaches 0.0 m.
   line 17  The run stops when landing fires.
 Left to the language:
-  integrator explicit euler, the Scene's default (A5.7).
+  integrator explicit_euler, the Scene's default (A5.7).
 The scene stands on Tier 0, as stated; each construct it holds needs Tier 0.
 ```
 

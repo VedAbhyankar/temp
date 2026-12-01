@@ -417,7 +417,7 @@ $ python tools/world_next.py lower tests/language/corpus/tier0/BALL_DROP.scene
         "word": "explicit euler"
       },
       "assumption": "A5.7",
-      "sentence": "integrator explicit euler, the Scene's default"
+      "sentence": "integrator explicit_euler, the Scene's default"
     }
   ]
 }
@@ -468,7 +468,7 @@ BALL_DROP.scene, written in language 1.
   line 14  A watch named w1 fires when Ball.y reaches 0.0 m.
   line 15  The run stops when w1 fires.
 Left to the language:
-  integrator explicit euler, the Scene's default (A5.7).
+  integrator explicit_euler, the Scene's default (A5.7).
 The scene stands on Tier 0, as stated; each construct it holds needs Tier 0.
 [exit 0]
 ```

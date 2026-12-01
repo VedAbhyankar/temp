@@ -3,7 +3,7 @@ scene "A push down a long rod takes time"
 axes 2
 tier 11c
 step 0.002 s
-integrator velocity verlet
+integrator velocity_verlet
 # not yet: add_chain('Rod of springs', ends=...)
 # not yet: set_velocity('obj1')
 

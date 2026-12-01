@@ -3,7 +3,7 @@ scene "Driven at its own frequency"
 axes 2
 tier 9
 step 0.001 s
-integrator velocity verlet
+integrator velocity_verlet
 
 body "At 10 rad/s"
   mass 1.0 kg

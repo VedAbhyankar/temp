@@ -3,7 +3,7 @@ scene "A tennis ball on a basketball"
 axes 2
 tier 9
 step 2e-05 s
-integrator velocity verlet
+integrator velocity_verlet
 planet earth
 
 body "Apart basketball"

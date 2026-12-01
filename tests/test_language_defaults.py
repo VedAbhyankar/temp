@@ -213,7 +213,7 @@ def test_w4_program_gives_the_two_records_its_built_rows_support():
     found = records(W4)
     assert [(d.construct, d.slot, d.value, d.assumption) for d in found] == [
         ("axes", "axes", "1", "A1.14"),
-        ("integrator", "integrator", "explicit euler", "A5.7"),
+        ("integrator", "integrator", "explicit_euler", "A5.7"),
     ]
 
 
@@ -249,7 +249,7 @@ def test_every_settings_row_of_S36_gives_its_record():
 
 
 def test_a_stated_slot_records_no_default():
-    found = records(HEADER + "tier 5\nintegrator velocity verlet\nbody Ball\n  x 1 m\nstop at 3 s\n")
+    found = records(HEADER + "tier 5\nintegrator velocity_verlet\nbody Ball\n  x 1 m\nstop at 3 s\n")
     assert ("integrator", None, "integrator") not in by_slot(found)
     assert ("axes", None, "axes") in by_slot(found)
 
@@ -301,7 +301,7 @@ def test_a_stated_path_quantity_records_no_default():
 def test_each_record_carries_a_sentence_the_reader_can_check():
     found = by_slot(records(W4))
     assert found[("axes", None, "axes")].sentence == "axes 1, the Scene's default"
-    assert found[("integrator", None, "integrator")].sentence == "integrator explicit euler, the Scene's default"
+    assert found[("integrator", None, "integrator")].sentence == "integrator explicit_euler, the Scene's default"
 
 
 # ---- W4's lowering is the lowering's own (B23); the record of each default is exact (S36) -----------------------------

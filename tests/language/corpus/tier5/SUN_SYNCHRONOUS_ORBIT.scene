@@ -3,7 +3,7 @@ scene "A sun-synchronous orbit"
 axes 3
 tier 5
 step 2.5 s
-integrator velocity verlet
+integrator velocity_verlet
 planet earth
 # not yet: set_oblateness()
 # not yet: set_formulation('planet', 'potential')

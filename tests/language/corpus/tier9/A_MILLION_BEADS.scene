@@ -2,7 +2,7 @@ language 1
 scene "How many beads make a bar"
 axes 2
 tier 9
-integrator velocity verlet
+integrator velocity_verlet
 step 0.00000160256410256410265 s +- 0.00000000000000000000035 s
 # not yet: add_chain('6 beads', ends=...)
 # not yet: set_velocity('obj1')

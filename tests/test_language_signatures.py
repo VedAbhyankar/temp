@@ -16,7 +16,7 @@ from simulation.language_next import signatures, tables
 from simulation.language_next.syntax import Block, Construct, Expr, Item, Phrase, Span, Token, TokenKind
 
 FIXTURES = Path(__file__).resolve().parent / "language" / "fixtures" / "constructs"
-INTEGRATOR_WORDS = {"method": (("explicit", "euler"), ("symplectic", "euler"), ("velocity", "verlet"))}
+INTEGRATOR_WORDS = {"method": (("explicit_euler",), ("symplectic_euler",), ("velocity_verlet",))}
 
 
 def _span(col, width=1):
@@ -91,7 +91,7 @@ def test_form_reads_its_word_literals_and_slot_holes_in_order():
 
 def test_a_word_slot_type_lists_its_word_sequences():
     assert signatures.word_alternatives(
-        "word: explicit euler | symplectic euler | velocity verlet") == INTEGRATOR_WORDS["method"]
+        "word: explicit_euler | symplectic_euler | velocity_verlet") == INTEGRATOR_WORDS["method"]
     assert signatures.word_alternatives("quantity s") is None
 
 
@@ -147,12 +147,12 @@ def test_extra_items_and_a_missing_connective_derive_nothing():
     assert signatures.derive(_force_form(), missing) is None
 
 
-def test_a_word_slot_takes_its_whole_word_sequence():
+def test_a_word_slot_takes_one_identifier_as_its_word(): # note 161
     form = signatures.parse_form("integrator <method>")
     word_slots = {"method": INTEGRATOR_WORDS["method"]}
-    bound = signatures.derive(form, _items(("w", "velocity"), ("w", "verlet")), word_slots)
-    assert bound is not None and [b.name for b in bound] == ["method"] and len(bound[0].items) == 2
-    assert signatures.derive(form, _items(("w", "velocity")), word_slots) is None
+    bound = signatures.derive(form, _items(("w", "velocity_verlet")), word_slots)
+    assert bound is not None and [b.name for b in bound] == ["method"] and len(bound[0].items) == 1
+    assert signatures.derive(form, _items(("w", "velocity"), ("w", "verlet")), word_slots) is None
     assert signatures.derive(form, _items(("w", "euler")), word_slots) is None
 
 
@@ -181,7 +181,7 @@ def test_the_fixture_table_holds_its_four_rows_across_two_tier_files(table):
 
 def test_a_clean_construct_gives_no_error(table):
     assert signatures.check(_construct("body", _items(("w", "Cart"))), table, "scene.scene") == []
-    assert signatures.check(_construct("integrator", _items(("w", "velocity"), ("w", "verlet"))), table, "s") == []
+    assert signatures.check(_construct("integrator", _items(("w", "velocity_verlet"))), table, "s") == []
 
 
 def test_E220_a_phrase_no_form_derives_lists_the_forms(table):

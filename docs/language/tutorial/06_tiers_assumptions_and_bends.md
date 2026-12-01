@@ -70,7 +70,7 @@ $ python tools/world_next.py explain tests/language/tutorial/06_defaults_only.sc
   line 8   Cart moves at 2.0 m/s, exact.
   line 10  The run stops at 3 s.
 Left to the language:
-  integrator explicit euler, the Scene's default (A5.7).
+  integrator explicit_euler, the Scene's default (A5.7).
   planet none, the Scene's default (A5.27).
   step 0.01 s, the Scene's default (A0.15).
 The scene stands on Tier 0, which the constructs it holds need; the program states no tier.
@@ -122,7 +122,7 @@ tests/language/tutorial/06_defaults_only.scene: language 1, 0 errors.
   axes 1; 2 calls: phase 3, 1; phase 6, 1.
   watches: none.
   defaults:
-    integrator explicit euler, the Scene's default (A5.7)
+    integrator explicit_euler, the Scene's default (A5.7)
     planet none, the Scene's default (A5.27)
     step 0.01 s, the Scene's default (A0.15)
 ```
@@ -378,7 +378,7 @@ tier 0
 
 axes 1
 step 0.01 s
-integrator explicit euler
+integrator explicit_euler
 
 body Cart
   x 0.0 m

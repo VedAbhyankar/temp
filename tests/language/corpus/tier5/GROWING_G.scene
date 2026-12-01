@@ -3,7 +3,7 @@ scene "Newton's constant grows: the orbit draws in"
 axes 2
 tier 5
 step 0.01 s
-integrator velocity verlet
+integrator velocity_verlet
 gravitation on
 bend A5.2 0.02 1/s
 

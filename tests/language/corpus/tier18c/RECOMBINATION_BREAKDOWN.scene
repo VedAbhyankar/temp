@@ -3,7 +3,7 @@ scene "The breakdown: Saha's z against Planck's z_* = 1089.92"
 axes 2
 tier 18c
 step 29355740808.849468231201171875 s
-integrator velocity verlet
+integrator velocity_verlet
 gravitation off
 
 body "Near host"

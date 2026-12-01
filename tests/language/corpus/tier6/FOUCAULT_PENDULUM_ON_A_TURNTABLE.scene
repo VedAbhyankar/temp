@@ -3,7 +3,7 @@ scene "Foucault's pendulum on a turntable, in three axes"
 axes 2
 tier 6
 step 0.005 s
-integrator velocity verlet
+integrator velocity_verlet
 
 body Turntable
   mass 1000.0 kg

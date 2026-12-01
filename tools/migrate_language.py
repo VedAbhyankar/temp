@@ -7,6 +7,9 @@ form a rule cannot rewrite is listed for a person (kind "by hand") and kept as i
 
     python tools/migrate_language.py collect   list the programs the migration reads (M1, M2)
     python tools/migrate_language.py migrate   rewrite them into tests/language/corpus/ and write the record
+    python tools/migrate_language.py one-token rewrite version 1 programs in tests/language/corpus/ and
+                                               tests/language/tutorial/ in place: each multi-word word of a
+                                               word slot becomes one identifier (note 161)
 
 The programs of M1 are read from logs/presets/ (the present writer's output, written once by the queue), from
 logs/stop1_45f44c07/ (the Stop 1 programs of commit 45f44c07), and from worlds/examples/. A program written by
@@ -633,10 +636,39 @@ def write_corpus(root, record_dir):
     return rows
 
 
+# Note 161 (owner's ruling): each multi-word word of a word slot is one identifier in version 1. The words of the
+# integrator's slot are the only ones; a line that states the integrator is rewritten, its phrase joined with `_`.
+ONE_TOKEN_WORDS = re.compile(r"(?m)^(\s*integrator[ \t]+)(explicit|symplectic|velocity)[ \t]+(euler|verlet)(?=[ \t]*(?:#[^\n]*)?$)")
+
+
+def one_token_words(text):
+    """The version 1 program with each multi-word word of a word slot written as one identifier (note 161), and the
+    count of words rewritten. The text between the words stays as written."""
+    rewritten, count = ONE_TOKEN_WORDS.subn(lambda m: f"{m.group(1)}{m.group(2)}_{m.group(3)}", text)
+    return rewritten, count
+
+
+def rewrite_one_token(root=ROOT):
+    """Rewrite each version 1 program of the corpus and the tutorial; return {path: count} for the changed ones."""
+    changed = {}
+    for folder in (root / "tests" / "language" / "corpus", root / "tests" / "language" / "tutorial"):
+        for path in sorted(folder.rglob("*.scene")):
+            text = path.read_text(encoding="utf-8")
+            rewritten, count = one_token_words(text)
+            if count:
+                path.write_text(rewritten, encoding="utf-8")
+                changed[path] = count
+    return changed
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("collect", "migrate"))
+    parser.add_argument("command", choices=("collect", "migrate", "one-token"))
     args = parser.parse_args(argv)
+    if args.command == "one-token":
+        changed = rewrite_one_token()
+        print(f"one-token: {sum(changed.values())} words in {len(changed)} programs rewritten.")
+        return 0
     if args.command == "collect":
         hand, presets, failures = collect()
         print(f"hand {len(hand)}, presets {len(presets)}, unwritten {len(failures)}")

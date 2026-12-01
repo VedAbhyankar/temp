@@ -1,10 +1,10 @@
 # The fixture construct table of sprint B17: three rows of tier 0, the rows of section 2.8 and I6 they copy.
-# integrator: a word with word alternatives (the first is two words); body: a row with a property block; x: its property.
+# integrator: a word with word alternatives (the first is one identifier); body: a row with a property block; x: its property.
 
 [[construct]]
 word = "integrator"
 forms = ["integrator <method>"]
-slots.method = { type = "word: explicit euler | symplectic euler | velocity verlet", required = true }
+slots.method = { type = "word: explicit_euler | symplectic_euler | velocity_verlet", required = true }
 block = []
 phase = 1
 once = true

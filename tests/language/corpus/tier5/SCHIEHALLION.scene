@@ -3,7 +3,7 @@ scene "Schiehallion weighs the Earth, 1774"
 axes 2
 tier 5
 step 0.01 s
-integrator velocity verlet
+integrator velocity_verlet
 planet earth
 gravitation on
 

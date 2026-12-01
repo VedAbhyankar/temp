@@ -3,7 +3,7 @@ scene "Forward's negative-matter drive, its masses unequal"
 axes 2
 tier 5
 step 0.01 s
-integrator velocity verlet
+integrator velocity_verlet
 gravitation on
 bend A2.2 either
 

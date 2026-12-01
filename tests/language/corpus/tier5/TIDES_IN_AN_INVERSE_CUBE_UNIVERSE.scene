@@ -4,7 +4,7 @@ axes 2
 tier 5
 bend A5.3 3
 step 3600.0 s
-integrator velocity verlet
+integrator velocity_verlet
 gravitation on
 
 body Sun

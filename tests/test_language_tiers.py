@@ -83,7 +83,7 @@ def _table_with(tmp_path):
 # ---- S30: the tier a program needs ----------------------------------------------------------------------------------
 
 def test_the_tier_a_program_needs_is_the_latest_tier_of_its_constructs_and_words():
-    result, _ = run(HEADER + "axes 2\nbody Ball\n  x (0, 0) m\nintegrator velocity verlet\n")
+    result, _ = run(HEADER + "axes 2\nbody Ball\n  x (0, 0) m\nintegrator velocity_verlet\n")
     assert result.needed == "5"
     assert result.tier == "5"
     assert result.errors == ()
@@ -96,7 +96,7 @@ def test_a_program_with_no_tier_line_stands_on_the_tier_it_needs_through_its_fun
 
 
 def test_a_stated_tier_above_the_one_needed_is_accepted_and_both_are_recorded():
-    result, _ = run(HEADER + "tier 9\nbody Ball\n  x (0, 0) m\nintegrator velocity verlet\n")
+    result, _ = run(HEADER + "tier 9\nbody Ball\n  x (0, 0) m\nintegrator velocity_verlet\n")
     assert (result.needed, result.tier) == ("5", "9")
     assert result.errors == ()
 
@@ -111,16 +111,16 @@ def test_a_stated_tier_that_is_no_label_is_E501_at_the_label_with_the_nearest_la
 
 
 def test_a_construct_above_a_stated_tier_is_E502_at_its_phrase_with_the_tier_and_assumption():
-    result, _ = run(HEADER + "tier 4\nbody Ball\n  x (0, 0) m\nintegrator velocity verlet\n")
+    result, _ = run(HEADER + "tier 4\nbody Ball\n  x (0, 0) m\nintegrator velocity_verlet\n")
     error = only(result, "E502")
     assert span_of(error) == (6, 12, 26)
-    assert error.message == "this scene stands on Tier 4, and integrator velocity verlet needs Tier 5 (A5.7)."
-    assert error.help == "write tier 5, or leave integrator velocity verlet out."
+    assert error.message == "this scene stands on Tier 4, and integrator velocity_verlet needs Tier 5 (A5.7)."
+    assert error.help == "write tier 5, or leave integrator velocity_verlet out."
 
 
 def test_every_construct_above_the_stated_tier_is_reported_each_at_its_span(tmp_path):
     table = _table_with(tmp_path)
-    text = HEADER + "tier 4\ncollisions contact\nbody Ball\n  x (0, 0) m\nintegrator velocity verlet\n"
+    text = HEADER + "tier 4\ncollisions contact\nbody Ball\n  x (0, 0) m\nintegrator velocity_verlet\n"
     result, _ = run(text, table=table)
     assert [error.code for error in result.errors] == ["E502", "E502"]
     assert span_of(result.errors[0]) == (4, 12, 18)

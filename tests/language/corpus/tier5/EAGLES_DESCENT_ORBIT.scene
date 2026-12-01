@@ -3,7 +3,7 @@ scene "Eagle's descent orbit"
 axes 2
 tier 5
 step 2.0 s
-integrator velocity verlet
+integrator velocity_verlet
 planet moon
 
 body Eagle

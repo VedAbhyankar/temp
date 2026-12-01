@@ -3,7 +3,7 @@ scene "Capture by drag"
 axes 2
 tier 5
 step 120.0 s
-integrator velocity verlet
+integrator velocity_verlet
 planet earth
 
 body Visitor

@@ -3,7 +3,7 @@ scene "The Hulse-Taylor pulsar's orbit shrinks"
 axes 2
 tier 15day
 step 120.0 s
-integrator velocity verlet
+integrator velocity_verlet
 gravitation on
 
 body Pulsar

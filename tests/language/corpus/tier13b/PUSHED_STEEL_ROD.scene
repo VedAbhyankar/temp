@@ -3,7 +3,7 @@ scene "A kilometre of steel pushed at one end"
 axes 2
 tier 13b
 step 0.001 s
-integrator velocity verlet
+integrator velocity_verlet
 # not yet: add_chain('Steel rod', ends=...)
 # not yet: set_velocity('obj1')
 

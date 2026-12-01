@@ -3,7 +3,7 @@ scene "Recombination in Saha's equilibrium: half the hydrogen ionised at z = 136
 axes 2
 tier 18c
 step 19958124160.38922882080078125 s
-integrator velocity verlet
+integrator velocity_verlet
 gravitation off
 
 body "Near host"

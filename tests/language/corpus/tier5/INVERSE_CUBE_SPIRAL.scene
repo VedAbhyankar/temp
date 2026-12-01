@@ -3,7 +3,7 @@ scene "Inverse-cube gravity: the orbit spirals in"
 axes 2
 tier 5
 step 0.002 s
-integrator velocity verlet
+integrator velocity_verlet
 gravitation on
 bend A5.3 3
 
