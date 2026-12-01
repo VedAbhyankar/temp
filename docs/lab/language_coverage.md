@@ -64,8 +64,8 @@
 - `add_uniform_magnetic_field`: 8
 - `add_static_body`: 7
 - `add_brownian_grains`: 7
-- `add_probe`: 7
 - `add_field_grid`: 7
+- `add_probe`: 7
 - `watch_arrival`: 7
 
 ## The most common errors
