@@ -19,7 +19,7 @@ GRAMMAR = ROOT / "simulation" / "language" / "tables" / "grammar.ebnf"
 START = "file"
 TOKENS = {"NAME", "UNIT", "NUMBER", "LABEL", "STRING", "ASSUMPTION", "NEWLINE", "INDENT", "DEDENT", "EOF",
           "INTEGER", "ONE"}  # section 2.1
-SINGLE_QUOTED_NAMES = {"error"}  # section 2.1 and rule model_error
+SINGLE_QUOTED_NAMES = {"error", "fps", "size", "x", "layout", "seconds"}  # section 2.1 and rule model_error
 
 
 def _section_2_blocks():
@@ -94,7 +94,7 @@ def test_tokens_are_the_tokens_of_section_2_1():
 def test_double_quoted_words_are_keywords_and_single_quoted_names_are_the_listed_ones():
     source = GRAMMAR.read_text(encoding="utf-8")
     keywords = _keywords()
-    assert len(keywords) == 41  # L9
+    assert len(keywords) == 45  # L9
     words = set(re.findall(r'"([a-z]+)"', source))
     assert words <= keywords, f"quoted words that are no keyword of L9: {sorted(words - keywords)}"
     assert set(re.findall(r"'([^']*)'", source)) <= SINGLE_QUOTED_NAMES

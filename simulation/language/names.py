@@ -491,6 +491,11 @@ class _Names:
                 self.expr(value)
         elif isinstance(alt, S.ModelError):
             self.expr(alt.value)
+        elif isinstance(alt, S.Shot):
+            self.expr(alt.start)
+            self.expr(alt.end)
+        elif isinstance(alt, (S.Caption, S.Still)):
+            self.expr(alt.at)
 
     def let(self, alt):
         if self.phase == 1:

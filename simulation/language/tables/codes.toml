@@ -416,6 +416,34 @@ message = "F has no argument named A"
 help = "one of the names F's signature lists"
 
 [[code]]
+code = "E428"
+phase = "types"
+rule = "S60"
+message = "the shot runs the clock from F to T, and F is not before T"
+help = "write the shot's from before its to"
+
+[[code]]
+code = "E429"
+phase = "types"
+rule = "S61"
+message = "the shot starts at S, before the shot before it ends at E"
+help = "start the shot at E or later: a film runs its clock forward"
+
+[[code]]
+code = "E430"
+phase = "types"
+rule = "S62"
+message = "the film's N is not above zero"
+help = "write N above zero"
+
+[[code]]
+code = "E431"
+phase = "types"
+rule = "S63"
+message = "the C at T lies outside the film, which lasts L s"
+help = "put it inside the film, from 0 s to L s"
+
+[[code]]
 code = "E501"
 phase = "tiers"
 rule = "S30"
@@ -505,6 +533,13 @@ phase = "counts"
 rule = "S28"
 message = "the model error \"L\" is stated twice"
 help = "one line a label"
+
+[[code]]
+code = "E611"
+phase = "counts"
+rule = "S64"
+message = "the program has a second film line"
+help = "keep one"
 
 [[code]]
 code = "E701"

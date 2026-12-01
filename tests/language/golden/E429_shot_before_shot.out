@@ -1,0 +1,2 @@
+E429_shot_before_shot.scene:6:24-26: error E429: the shot starts at 1 s, before the shot before it ends at 2 s.
+  help: start the shot at 2 s or later: a film runs its clock forward.

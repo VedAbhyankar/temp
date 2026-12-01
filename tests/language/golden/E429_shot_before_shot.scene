@@ -1,0 +1,8 @@
+language 1
+scene "Example"
+body Ball
+  x 20 m
+  a -9.8 m/s^2
+shot layout plane from 0 s to 2 s seconds 4
+shot layout plane from 1 s to 3 s seconds 4
+stop at 3 s

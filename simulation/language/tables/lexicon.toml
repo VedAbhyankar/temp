@@ -73,6 +73,22 @@ word = "laws"
 since = 1
 
 [[keyword]]
+word = "film"
+since = 1
+
+[[keyword]]
+word = "shot"
+since = 1
+
+[[keyword]]
+word = "caption"
+since = 1
+
+[[keyword]]
+word = "still"
+since = 1
+
+[[keyword]]
 word = "on"
 since = 1
 

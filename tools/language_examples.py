@@ -91,6 +91,11 @@ SLUGS = {
     ("E604", "S52"): "E604_no_stop",
     ("E608", "S56"): "E608_force_set_twice",
     ("E401", "E5"): "E401d_two_faults",
+    ("E428", "S60"): "E428_shot_backwards",
+    ("E429", "S61"): "E429_shot_before_shot",
+    ("E430", "S62"): "E430_film_not_above_zero",
+    ("E431", "S63"): "E431_caption_outside",
+    ("E611", "S64"): "E611_second_film",
 }
 
 

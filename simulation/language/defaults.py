@@ -159,6 +159,10 @@ def counts(tree, *, file: str, source: str, table) -> list:
             "the program has no stop, so its run would go on to the run's limit of 2 000 000 steps (A0.33).",
             "write stop at a time, such as stop at 3 s, or stop when a watch fires."))
 
+    films = [a for a in statements if isinstance(a, S.Film)]
+    for extra in films[1:]:
+        found.append(errors.Error("E611", _span(file, extra.span), "the program has a second film line", "keep one"))
+
     labels: set = set()
     for model in statements:
         if isinstance(model, S.ModelError):

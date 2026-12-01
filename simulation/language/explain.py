@@ -266,6 +266,17 @@ class _Explainer:
         if isinstance(node, S.Find):
             return (f"The run searches {node.name.text} for {self.src(node.quantity.span)} equal to "
                     f"{self.src(node.target.span)}, within {self.src(node.tolerance.span)}.")
+        if isinstance(node, S.Film):
+            parts = ([f"{node.fps.text} frames a second"] if node.fps else []) + (
+                [f"{node.width.text} by {node.height.text} pixels"] if node.width else [])
+            return "The film is made at " + " and ".join(parts) + "." if parts else "The film is made at its defaults."
+        if isinstance(node, S.Shot):
+            return (f"A shot of the layout {node.layout.text} runs the clock from {self.src(node.start.span)} to "
+                    f"{self.src(node.end.span)} in {node.seconds.text} seconds of film.")
+        if isinstance(node, S.Caption):
+            return f"The film says {node.text.text} from {self.src(node.at.span)} of its time."
+        if isinstance(node, S.Still):
+            return f"The film saves a still at {self.src(node.at.span)} of its time."
         raise TypeError(f"no sentence for {type(node).__name__} (B27)")
 
     def watch_sentence(self, node: S.Watch) -> str:
