@@ -1,0 +1,16 @@
+language 1
+scene "A push down a long rod takes time"
+axes 2
+tier 11c
+step 0.002 s
+integrator velocity_verlet
+# not yet: add_chain('Rod of springs', ends=...)
+# not yet: set_velocity('obj1')
+
+body "Rigid rod"
+  mass 5.0000000000000001 kg +- 0.0000000000000009 kg
+  x (2.5, -0.3) m
+  v (0.001, 0.0) m/s
+
+stop at 1.2 s
+

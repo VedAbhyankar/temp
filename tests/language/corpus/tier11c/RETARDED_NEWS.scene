@@ -1,0 +1,16 @@
+language 1
+scene "The far charge hears late"
+axes 2
+tier 11c
+step 1e-10 s
+# not yet: set_field_formulation('retarded')
+# not yet: add_driven_charge('mover')
+# not yet: add_driven_charge('watcher')
+
+body Watcher
+  x (1.0, 0.0) m
+  v (0.0, 0.0) m/s
+  a (0.0, 0.0) m/s^2
+
+stop at 5e-09 s
+

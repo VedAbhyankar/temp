@@ -1,0 +1,7 @@
+language 1
+scene "Poiseuille flow in a channel with an inflow and an outflow"
+axes 1
+tier 13a
+# not yet: add_flow('Channel, 8 places across', kind=..., n=..., nu=...)
+stop at 1.5 s
+

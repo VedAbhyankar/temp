@@ -1,0 +1,10 @@
+language 1
+scene "A string plucked at a fifth"
+axes 2
+tier 9
+integrator velocity_verlet
+step 0.00006993006993006994 s +- 0.00000000000000000003 s
+# not yet: add_string('String', ends=..., mass_per_length=...)
+# not yet: pluck('String')
+stop at 0.00909 s
+

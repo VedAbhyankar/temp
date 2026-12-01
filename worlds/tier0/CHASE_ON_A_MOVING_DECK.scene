@@ -1,0 +1,35 @@
+language 1
+scene "A chase on a moving deck"
+axes 1
+tier 0
+step 0.01 s (0.009999999999999998 to 0.010000000000000002)
+
+body Mast
+  x 0.0 m
+  v 5.0 m/s
+  a 0.0 m/s^2
+
+body "Cat on deck"
+  x 0.0 m
+  v 5.0 m/s
+  a 1.0 m/s^2
+
+body "Mouse on deck"
+  x 0.0 m
+  v 7.0 m/s
+  a 0.0 m/s^2
+
+body "Cat on the quay"
+  x 0.0 m
+  v 0.0 m/s
+  a 1.0 m/s^2
+
+body "Mouse on the quay"
+  x 0.0 m
+  v 2.0 m/s
+  a 0.0 m/s^2
+
+watch w1: "Cat on deck" meets "Mouse on deck"
+watch w2: "Cat on the quay" meets "Mouse on the quay"
+stop at 5.0 s
+

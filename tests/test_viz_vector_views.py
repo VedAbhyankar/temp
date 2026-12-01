@@ -90,7 +90,7 @@ def hovers(window):
 
 
 def test_a_line_has_no_vectors_to_show(window):
-    window.load_preset("BALL_DROP")
+    window.load_preset("THROWN_UP")  # a line; BALL_DROP is a plane's since the planet's pull (a mass) replaced the given 9.8
     assert not window.vector_bar.isVisible()
     assert not window.component_graphs.isVisible()
     for action in (window.position_action, window.displacement_action,
@@ -105,7 +105,7 @@ def test_a_plane_offers_the_bar_and_a_toggle_for_each_vector(window):
     assert window.vector_bar.isVisible()
     assert window.position_action.isEnabled() and window.displacement_action.isEnabled()
     assert set(window.vector_bar.buttons) == {
-        "position", "displacement", "velocity", "acceleration", "components", "time graphs",
+        "position", "displacement", "velocity", "acceleration", "components", "time graphs", "orbit",
     }  # fmt: skip
     assert not any("position r" in text for text in hovers(window))
     window.position_action.trigger()  # the Show menu's item, and the button follows it

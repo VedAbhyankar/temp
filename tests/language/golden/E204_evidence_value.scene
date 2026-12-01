@@ -1,0 +1,3 @@
+language 1
+scene "Example"
+evidence "Newton's inverse square": Moon.a.x at 0 s against 0.0027 m/s^2

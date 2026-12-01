@@ -1,0 +1,20 @@
+language 1
+scene "The breakdown: Saha's z against Planck's z_* = 1089.92"
+axes 2
+tier 18c
+step 29355740808.849468231201171875 s
+integrator velocity_verlet
+gravitation off
+
+body "Near host"
+  mass 1.0 kg
+  x (3.085677581491367e+22, 0.0) m
+  v (67360.0, 0.0) m/s
+
+body "Far host"
+  mass 1.0 kg
+  x (3.085677581491367e+23, 0.0) m
+  v (673600.0, 0.0) m/s
+
+stop at 11742296323539.787109375 s
+

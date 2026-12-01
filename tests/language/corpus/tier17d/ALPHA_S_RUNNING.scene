@@ -1,0 +1,13 @@
+language 1
+scene "The strong coupling run from m_Z down to m_τ"
+axes 1
+tier 17day
+step 1.0 s
+
+body "strong coupling at m_Z, run down to m_τ: no motion"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

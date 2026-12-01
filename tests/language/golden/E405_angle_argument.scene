@@ -1,0 +1,3 @@
+language 1
+scene "Example"
+let rise = 20 m/s * sin(0.785)

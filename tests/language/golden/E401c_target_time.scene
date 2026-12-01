@@ -1,0 +1,4 @@
+language 1
+scene "Example"
+axes 2
+watch landing: Ball.y reaches 1 s

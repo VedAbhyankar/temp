@@ -141,25 +141,25 @@
 "A0.44",
 0,
 "engine",
-"A register keeps a set count of binary places"
+"A register keeps a set count of places"
 ],
 [
 "A0.45",
 0,
 "engine",
-"A velocity may be given by place: the rate law v = k x"
+"Velocity given by place, v = kx"
 ],
 [
 "A0.48",
 0,
 "engine",
-"A bare number leaves a quantity only when exact"
+"A bare number only when exact"
 ],
 [
 "A0.49",
 0,
 "engine",
-"One named check for every refusal, on one thread"
+"One named check for every refusal"
 ],
 [
 "A1.1",
@@ -177,7 +177,7 @@
 "A1.3",
 1,
 "engine",
-"Lengths are measured by the scene's metric, Euclidean by default (spec A3)"
+"Lengths: the scene's metric (spec A3)"
 ],
 [
 "A1.4",
@@ -225,7 +225,7 @@
 "A1.11",
 1,
 "engine",
-"Vectors never change and are never compared with =="
+"Vectors never change; equality is overlap"
 ],
 [
 "A1.12",
@@ -261,7 +261,7 @@
 "A1.23",
 1,
 "engine",
-"The polar split is taken in a plane, away from the pole"
+"Polar split: in a plane, off the pole"
 ],
 [
 "A1.24",
@@ -291,13 +291,13 @@
 "A1.28",
 1,
 "engine",
-"A direction needs a vector surely away from zero"
+"A direction needs a vector away from zero"
 ],
 [
 "A1.29",
 1,
 "engine",
-"A matrix is a rectangle of quantities of one dimension"
+"A matrix: a rectangle of one dimension"
 ],
 [
 "A1.30",
@@ -309,13 +309,13 @@
 "A1.31",
 1,
 "engine",
-"A symmetric matrix is factored only where its pivots are surely positive"
+"Cholesky only where pivots are surely positive"
 ],
 [
 "A1.32",
 1,
 "engine",
-"A polygon of kicks stands for a circle to its model error"
+"A polygon of kicks models a circle"
 ],
 [
 "A2.1",
@@ -1857,7 +1857,7 @@
 "A0.26",
 0,
 "simulation",
-"Scheduled changes add to the acceleration and land on a step"
+"Scheduled changes add to the acceleration"
 ],
 [
 "A0.27",
@@ -1941,13 +1941,13 @@
 "A0.40",
 0,
 "simulation",
-"Measured figures keep their uncertainty; comparisons with them are statistical"
+"Measured figures keep their uncertainty"
 ],
 [
 "A0.43",
 0,
 "simulation",
-"A scene's universe: an assumption bent is bent where it is enforced"
+"A bend is read where it is enforced"
 ],
 [
 "A0.46",
@@ -1959,7 +1959,7 @@
 "A0.47",
 0,
 "simulation",
-"A body on a rate law moves by its law alone"
+"A rate body moves by its law alone"
 ],
 [
 "A1.15",
@@ -1995,7 +1995,7 @@
 "A1.25",
 1,
 "simulation",
-"A prescribed path is read at the scene's clock"
+"A path is read at the scene's clock"
 ],
 [
 "A2.11",

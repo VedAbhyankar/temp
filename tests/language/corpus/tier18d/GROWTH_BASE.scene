@@ -1,0 +1,20 @@
+language 1
+scene "Growth of structure: D(a) at a = 0.5, slower than a under Lambda"
+axes 2
+tier 18day
+step 460882862963909.125 s
+integrator velocity_verlet
+gravitation off
+
+body "Near host"
+  mass 1.0 kg
+  x (3.085677581491367e+22, 0.0) m
+  v (67360.0, 0.0) m/s
+
+body "Far host"
+  mass 1.0 kg
+  x (3.085677581491367e+23, 0.0) m
+  v (673600.0, 0.0) m/s
+
+stop at 184353145185563648 s
+

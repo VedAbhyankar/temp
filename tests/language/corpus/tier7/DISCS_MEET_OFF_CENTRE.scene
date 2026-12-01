@@ -1,0 +1,23 @@
+language 1
+scene "Two discs meet off centre"
+axes 2
+tier 7
+step 0.0001 s
+collisions contact
+restitution 1.0
+
+body "Spinning disc"
+  mass 1.0 kg
+  shape disc 0.1 m
+  omega 5.0 rad/s
+  x (-1.0, 0.05) m
+  v (2.0, 0.0) m/s
+
+body "Disc at rest"
+  mass 1.0 kg
+  shape disc 0.1 m
+  x (0.0, -0.05) m
+  v (0.0, 0.0) m/s
+
+stop at 1.0 s
+

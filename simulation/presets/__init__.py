@@ -10,12 +10,19 @@ from simulation.presets.preset import Preset
 from simulation.presets.tier0 import TIER0_PRESETS
 from simulation.presets.tier0_thought import TIER0_THOUGHT_PRESETS
 from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS
+from simulation.presets.tier0_worlds import TIER0_WORLDS_PRESETS
+from simulation.presets.tier0_stop01 import TIER0_STOP01_PRESETS
 from simulation.presets.tier1 import TIER1_PRESETS
 from simulation.presets.tier1_thought import TIER1_THOUGHT_PRESETS
 from simulation.presets.tier1_curvilinear import TIER1_CURVILINEAR_PRESETS
 from simulation.presets.tier1_mast import TIER1_MAST_PRESETS
 from simulation.presets.tier1_folio import TIER1_FOLIO_PRESETS
 from simulation.presets.tier1_handedness import TIER1_HANDEDNESS_PRESETS
+from simulation.presets.tier1_worlds import TIER1_WORLDS_PRESETS
+from simulation.presets.tier0_bends import TIER0_BENDS_PRESETS
+from simulation.presets.tier1_bends import TIER1_BENDS_PRESETS
+from simulation.presets.tier1_stop01 import TIER1_STOP01_PRESETS
+from simulation.presets.tier1_families import TIER1_FAMILY_PRESETS
 from simulation.presets.tier2 import TIER2_PRESETS
 from simulation.presets.tier2_thought import TIER2_THOUGHT_PRESETS
 from simulation.presets.tier3 import TIER3_PRESETS
@@ -111,12 +118,19 @@ ALL = (
     TIER0_PRESETS
     + TIER0_THOUGHT_PRESETS
     + TIER0_HISTORY_PRESETS
+    + TIER0_WORLDS_PRESETS
+    + TIER0_STOP01_PRESETS
     + TIER1_PRESETS
     + TIER1_THOUGHT_PRESETS
     + TIER1_CURVILINEAR_PRESETS
     + TIER1_MAST_PRESETS
     + TIER1_FOLIO_PRESETS
     + TIER1_HANDEDNESS_PRESETS
+    + TIER1_WORLDS_PRESETS
+    + TIER0_BENDS_PRESETS
+    + TIER1_BENDS_PRESETS
+    + TIER1_STOP01_PRESETS
+    + TIER1_FAMILY_PRESETS
     + TIER2_PRESETS
     + TIER2_THOUGHT_PRESETS
     + TIER3_PRESETS

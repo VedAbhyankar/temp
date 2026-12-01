@@ -1,0 +1,2 @@
+E412_count_decimal.scene:9:9-11: error E412: kicks is a count, and 3.7 is a decimal.
+  help: write a whole number of kicks, such as 4.

@@ -1,0 +1,15 @@
+language 1
+scene "Halving the time step"
+axes 1
+tier 0
+step 0.1 s (0.09999999999999999 to 0.10000000000000002)
+
+body Ball
+  x 20.0 m
+  v 0.0 m/s
+  a -surface_pull(earth)
+
+model error "the uniform field over the fall" 6.16556885098684e-05 m/s^2 (6.165568813863531e-05 to 6.165568888110146e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+watch w1: Ball.x reaches 0.0 m
+stop when w1
+

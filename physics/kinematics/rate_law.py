@@ -1,11 +1,7 @@
 """A velocity given by place: the rate law v = k x, stepped by forward Euler.
 
-Sagredo's rule in Galileo's Two New Sciences makes the speed of a falling body
-proportional to the distance it has fallen. Its exact motion is x(t) = x0 e^(k t),
-so a body that starts at x = 0 stays there.
-
 Derivation: docs/notes/tier_notes/tier0.md, "A speed in proportion to the distance".
-"""
+Proof: tier0.md, "Methods and proofs", `rate_law.py`, the module."""
 
 TIER = (0, "")  # the tier that introduced this module
 
@@ -16,6 +12,7 @@ from mathematics.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, require
 
 PER_SECOND = DIMENSIONLESS / SECOND
 _TERMS = 10  # Taylor terms of e^r for |r| <= 2^-6: the tail is below 2 (2^-6)^10 / 10!
+_TERMS_FACTORIAL = 3628800  # 10! = 1 2 3 4 5 6 7 8 9 10, an integer below 2^53, exact in binary64
 
 
 def exp(quantity):
@@ -38,14 +35,17 @@ def exp(quantity):
 
 
 def _exp_point(u):
-    """e^u for one binary64 number u, as a range."""
-    halvings = max(0, math.ceil(math.log2(abs(u))) + 6) if u != 0.0 else 0
+    """e^u for one binary64 number u, as an enclosure (proof: tier0.md, "Methods and proofs", exp)."""
+    # Proof of the halving count (the exact split of elementary.log, no rounding): frexp gives |u| = m 2^e with
+    # 1/2 <= m < 1, so |u| < 2^e, and e + 6 halvings of u by a power of two give |r| < 2^-6.
+    halvings = max(0, math.frexp(abs(u))[1] + 6) if u != 0.0 else 0
     r = Quantity(u / 2.0**halvings)  # exact: a power of two
     term, total = Quantity(1.0), Quantity(1.0)
     for k in range(1, _TERMS):
         term = term * r / k
         total = total + term
-    total = total.widened_by(Quantity(2.0 * abs(r.value) ** _TERMS / math.factorial(_TERMS)))
+    tail = Quantity(2.0) * abs(r) ** _TERMS / Quantity(float(_TERMS_FACTORIAL))  # ranges, so rounded outward
+    total = total.widened_by(Quantity(tail.upper))
     for _ in range(halvings):
         total = total * total
     return total
@@ -97,9 +97,7 @@ class RateParticle1D:
 
             x += k x dt, its range widened by |x| u^2 / (2 (1 - u)), u = |k dt| < 1
 
-        The exact step multiplies x by e^(k dt); e^w - 1 - w is at most w^2 / (2 (1 - |w|)) for
-        every real w with |w| < 1, so u is |w| = |k| |dt|, whichever the sign of dt (A0.17).
-        """
+        Enforces A0.17. Proof: tier0.md, "Methods and proofs", `rate_law.py`, step."""
         require(dt, SECOND, "a time step dt")  # A0.2: the step is the one discreteness; its error is declared
         enforce("A0.17", decide(dt, ">", Quantity(0.0, SECOND)),  # A0.17: dt surely positive
                 f"time only steps forward: dt must be surely positive, not {dt!r}", ValueError, lift=INPUT)  # fmt: skip

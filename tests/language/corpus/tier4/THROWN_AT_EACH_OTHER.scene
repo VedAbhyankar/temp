@@ -1,0 +1,24 @@
+language 1
+scene "Balls thrown at each other"
+axes 2
+tier 4
+step 0.0001 s
+planet earth
+collisions elastic
+
+body Basketball
+  mass 0.6 kg
+  radius 0.12 m
+  x (-5.0, 2.0) m
+  v (5.0, 5.0) m/s
+
+body Softball
+  mass 0.2 kg
+  radius 0.048 m
+  x (5.0, 2.0) m
+  v (-5.0, 5.0) m/s
+
+watch w1: Softball.y reaches 0.0 m
+watch w2: Basketball.y reaches 0.0 m
+stop when w2
+

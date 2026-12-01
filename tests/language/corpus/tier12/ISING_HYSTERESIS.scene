@@ -1,0 +1,13 @@
+language 1
+scene "A magnet remembers its field"
+axes 1
+tier 12
+step 1e-11 s
+# not yet: add_spin_lattice('Below t_c, t = 1.5', field=..., start=..., seed=..., sweep_time=...)
+# not yet: ramp_spin_field('Below t_c, t = 1.5')
+# not yet: ramp_spin_field('Below t_c, t = 1.5')
+# not yet: add_spin_lattice('Above t_c, t = 3', field=..., start=..., seed=..., sweep_time=...)
+# not yet: ramp_spin_field('Above t_c, t = 3')
+# not yet: ramp_spin_field('Above t_c, t = 3')
+stop at 1.7e-09 s
+

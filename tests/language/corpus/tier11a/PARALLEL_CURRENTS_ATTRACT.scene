@@ -1,0 +1,22 @@
+language 1
+scene "Ampère: parallel currents attract"
+axes 3
+tier 11a
+step 1e-09 s
+electrostatics off
+# not yet: add_wire('Wire, 1000 A')
+
+body "Proton along the current"
+  mass 0.00000000000000000000000000167262192594999995 kg +- 0.00000000000000000000000000000000000156000055 kg
+  x (0.1, 0.0, 0.0) m
+  v (0.0, 0.0, 1000.0) m/s
+  charge 1.602176634e-19 C
+
+body "Proton against the current"
+  mass 0.00000000000000000000000000167262192594999995 kg +- 0.00000000000000000000000000000000000156000055 kg
+  x (-0.1, 0.0, 0.0) m
+  v (0.0, 0.0, -1000.0) m/s
+  charge 1.602176634e-19 C
+
+stop at 5e-08 s
+

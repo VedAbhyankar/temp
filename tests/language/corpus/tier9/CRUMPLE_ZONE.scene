@@ -1,0 +1,23 @@
+language 1
+scene "A crumple zone"
+axes 2
+tier 9
+step 0.0001 s
+integrator velocity_verlet
+
+body "Stiff front"
+  mass 1500.0 kg
+  x (-0.001, 2.0) m
+  v (15.555555555555555, 0.0) m/s
+
+# not yet: add_contact_spring('Stiff front wall', 'obj1', anchor=..., stiffness=...)
+watch w1: "Stiff front".v.x reaches 0.0 m/s
+body "Crumple zone"
+  mass 1500.0 kg
+  x (-0.001, -2.0) m
+  v (15.555555555555555, 0.0) m/s
+
+# not yet: add_contact_spring('Crumple zone wall', 'obj2', anchor=..., stiffness=...)
+watch w2: "Crumple zone".v.x reaches 0.0 m/s
+stop at 0.13 s
+

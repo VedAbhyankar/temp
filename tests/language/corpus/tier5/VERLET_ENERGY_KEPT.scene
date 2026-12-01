@@ -1,0 +1,15 @@
+language 1
+scene "Verlet keeps the ball's energy"
+axes 2
+tier 5
+step 0.1 s
+integrator velocity_verlet
+# not yet: set_gravity()
+
+body Ball
+  mass 1.0 kg
+  x (0.0, 490.0) m
+  v (0.0, 0.0) m/s
+
+stop at 10.0 s
+

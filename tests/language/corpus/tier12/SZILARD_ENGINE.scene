@@ -1,0 +1,8 @@
+language 1
+scene "Szilard's engine and the price of a bit"
+axes 1
+tier 12
+step 2e-06 s
+# not yet: add_szilard_engine("Szilard's engine", erase=..., seed=...)
+stop at 0.002 s
+

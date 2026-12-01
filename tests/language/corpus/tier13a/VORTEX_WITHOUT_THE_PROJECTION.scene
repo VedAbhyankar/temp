@@ -1,0 +1,8 @@
+language 1
+scene "The vortex without the pressure projection"
+axes 1
+tier 13a
+bend A13a.2.1 off
+# not yet: add_flow('Taylor-Green vortex, no projection', kind=..., n=...)
+stop at 1.5 s
+

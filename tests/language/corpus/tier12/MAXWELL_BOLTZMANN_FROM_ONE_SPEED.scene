@@ -1,0 +1,9 @@
+language 1
+scene "One speed becomes a spread of speeds"
+axes 2
+tier 12
+step 1e-11 s
+# not yet: add_gas('Argon', seed=..., start=..., settle=...)
+# not yet: set_gas_snapshots('Argon')
+stop at 1e-09 s
+

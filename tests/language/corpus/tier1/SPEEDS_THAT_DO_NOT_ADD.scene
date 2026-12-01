@@ -1,0 +1,29 @@
+language 1
+scene "Speeds that do not add: a limiting speed"
+axes 2
+tier 1
+step 0.01 s (0.009999999999999998 to 0.010000000000000002)
+bend A1.13 100.0 m/s
+
+body "Ship A, 60 m/s east"
+  x (0.0 m, 0.0 m)
+  v (60.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
+
+body "Ship B, 60 m/s west"
+  x (500.0 m, 30.0 m)
+  v (-60.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
+
+body "Ship C, 6 m/s east"
+  x (0.0 m, 100.0 m)
+  v (6.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
+
+body "Ship D, 6 m/s west"
+  x (500.0 m, 130.0 m)
+  v (-6.0 m/s, 0.0 m/s)
+  a (0.0 m/s^2, 0.0 m/s^2)
+
+stop at 4.0 s
+

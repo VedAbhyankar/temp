@@ -1,0 +1,7 @@
+language 1
+scene "Example"
+body Ball
+  x 20 m
+  a -9.8 m/s^2
+watch landing: Ball.x reaches 0 m
+stop when landing

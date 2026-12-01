@@ -1,0 +1,27 @@
+language 1
+scene "Escape speed"
+axes 2
+tier 5
+step 10.0 s
+integrator velocity_verlet
+gravitation on
+
+body Earth
+  mass 5.972e+24 kg
+  radius 6371000.0 m
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+body "Fast probe"
+  mass 1000.0 kg
+  x (0.0, 6371000.0) m
+  v (0.0, 11185.978) m/s
+
+body "Slow probe"
+  mass 1000.0 kg
+  x (0.0, -6371000.0) m
+  v (0.0, -10000.0) m/s
+
+watch w1: "Slow probe".v.y reaches 0.0 m/s
+stop when w1
+

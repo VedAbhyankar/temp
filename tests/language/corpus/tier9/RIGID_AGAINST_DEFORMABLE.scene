@@ -1,0 +1,122 @@
+language 1
+scene "Rigid against deformable"
+axes 2
+tier 9
+step 2e-07 s
+integrator velocity_verlet
+collisions elastic
+
+body "Rigid ball A"
+  mass 0.0642 kg
+  radius 0.0125 m
+  x (-0.02501, 0.1) m
+  v (1.0, 0.0) m/s
+
+body "Rigid ball B"
+  mass 0.0642 kg
+  radius 0.0125 m
+  x (0.0, 0.1) m
+  v (0.0, 0.0) m/s
+
+body "Hertz ball A"
+  mass 0.0642 kg
+  x (-0.02501, 0.05) m
+  v (1.0, 0.0) m/s
+
+body "Hertz ball B"
+  mass 0.0642 kg
+  x (0.0, 0.05) m
+  v (0.0, 0.0) m/s
+
+# not yet: add_contact_spring('Hertz ball contact', 'obj3', second_id=..., law=..., modulus=..., radius=...)
+body "Short bar 1"
+  mass 0.01 kg
+  x (-0.12501, -0.05) m
+  v (1.0, 0.0) m/s
+
+body "Short bar 2"
+  mass 0.01 kg
+  x (-0.10001000000000001 m +- 0.00000000000000003 m, -0.05 m)
+  v (1.0, 0.0) m/s
+
+body "Short bar 3"
+  mass 0.01 kg
+  x (-0.075010000000000005 m +- 0.000000000000000035 m, -0.05 m)
+  v (1.0, 0.0) m/s
+
+body "Short bar 4"
+  mass 0.01 kg
+  x (-0.050010000000000005 m +- 0.000000000000000045 m, -0.05 m)
+  v (1.0, 0.0) m/s
+
+body "Short bar 5"
+  mass 0.01 kg
+  x (-0.0250100000000000045 m +- 0.0000000000000000415 m, -0.05 m)
+  v (1.0, 0.0) m/s
+
+# not yet: add_spring('Short bar spring 1', 'obj5', second_id=...)
+# not yet: add_spring('Short bar spring 2', 'obj6', second_id=...)
+# not yet: add_spring('Short bar spring 3', 'obj7', second_id=...)
+# not yet: add_spring('Short bar spring 4', 'obj8', second_id=...)
+body "Long bar 1"
+  mass 0.01 kg
+  x (0.0, -0.05) m
+  v (0.0, 0.0) m/s
+
+body "Long bar 2"
+  mass 0.01 kg
+  x (0.025, -0.05) m
+  v (0.0, 0.0) m/s
+
+body "Long bar 3"
+  mass 0.01 kg
+  x (0.05, -0.05) m
+  v (0.0, 0.0) m/s
+
+body "Long bar 4"
+  mass 0.01 kg
+  x (0.075000000000000005 m +- 0.000000000000000015 m, -0.05 m)
+  v (0.0, 0.0) m/s
+
+body "Long bar 5"
+  mass 0.01 kg
+  x (0.1, -0.05) m
+  v (0.0, 0.0) m/s
+
+body "Long bar 6"
+  mass 0.01 kg
+  x (0.125000000000000005 m +- 0.000000000000000015 m, -0.05 m)
+  v (0.0, 0.0) m/s
+
+body "Long bar 7"
+  mass 0.01 kg
+  x (0.150000000000000005 m +- 0.000000000000000035 m, -0.05 m)
+  v (0.0, 0.0) m/s
+
+body "Long bar 8"
+  mass 0.01 kg
+  x (0.175000000000000005 m +- 0.000000000000000035 m, -0.05 m)
+  v (0.0, 0.0) m/s
+
+body "Long bar 9"
+  mass 0.01 kg
+  x (0.2, -0.05) m
+  v (0.0, 0.0) m/s
+
+body "Long bar 10"
+  mass 0.01 kg
+  x (0.22500000000000003 m +- 0.00000000000000003 m, -0.05 m)
+  v (0.0, 0.0) m/s
+
+# not yet: add_spring('Long bar spring 1', 'obj10', second_id=...)
+# not yet: add_spring('Long bar spring 2', 'obj11', second_id=...)
+# not yet: add_spring('Long bar spring 3', 'obj12', second_id=...)
+# not yet: add_spring('Long bar spring 4', 'obj13', second_id=...)
+# not yet: add_spring('Long bar spring 5', 'obj14', second_id=...)
+# not yet: add_spring('Long bar spring 6', 'obj15', second_id=...)
+# not yet: add_spring('Long bar spring 7', 'obj16', second_id=...)
+# not yet: add_spring('Long bar spring 8', 'obj17', second_id=...)
+# not yet: add_spring('Long bar spring 9', 'obj18', second_id=...)
+# not yet: add_contact_spring("Bars' contact", 'obj9', second_id=..., stiffness=...)
+stop at 0.00016 s
+

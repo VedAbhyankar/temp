@@ -1,0 +1,6 @@
+language 1
+scene "Example"
+axes 2
+body Ball
+  mass 0.5 kg
+  x (0, 1.1) m

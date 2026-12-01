@@ -1,0 +1,26 @@
+language 1
+scene "Work seen from a train"
+axes 2
+tier 3
+step 0.001 s
+
+body "Ball thrown on the platform"
+  mass 2.0 kg
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+body "Ball thrown on the train"
+  mass 2.0 kg
+  x (0.0, 3.0) m
+  v (30.0, 0.0) m/s
+
+body Train
+  mass 40000.0 kg
+  x (0.0, 6.0) m
+  v (30.0, 0.0) m/s
+
+force hand on "Ball thrown on the platform" = (100.0, 0.0) N from 0 s to 0.2 s
+# not yet: set_force_pair('obj2', 'obj3', 'hand')
+# not yet: schedule_force_pair('obj2', 'obj3', 'hand')
+stop at 1.0 s
+

@@ -1,0 +1,31 @@
+language 1
+scene "Damped three ways"
+axes 2
+tier 9
+step 0.001 s
+integrator velocity_verlet
+planet earth
+
+body Under
+  mass 1.0 kg
+  x (0.0 m, -0.19820220000000011 m +- 0.00000000000000021 m)
+  v (0.0, 0.0) m/s
+
+# not yet: add_spring('Under spring', 'obj1', anchor=..., rest_length=...)
+# not yet: add_dashpot('Under dashpot', 'obj1', anchor=...)
+body Critical
+  mass 1.0 kg
+  x (0.0, -2.1982022) m
+  v (0.0, 0.0) m/s
+
+# not yet: add_spring('Critical spring', 'obj2', anchor=..., rest_length=...)
+# not yet: add_dashpot('Critical dashpot', 'obj2', anchor=...)
+body Over
+  mass 1.0 kg
+  x (0.0, -4.1982022) m
+  v (0.0, 0.0) m/s
+
+# not yet: add_spring('Over spring', 'obj3', anchor=..., rest_length=...)
+# not yet: add_dashpot('Over dashpot', 'obj3', anchor=...)
+stop at 1.5 s
+

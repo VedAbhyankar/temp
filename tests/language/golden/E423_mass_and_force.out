@@ -1,0 +1,2 @@
+E423_mass_and_force.scene:6:3-3: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields.
+  help: leave the acceleration out and write a force, or leave the mass out; a body without a mass takes an a.

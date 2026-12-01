@@ -1,0 +1,8 @@
+language 1
+scene "Stirling's engine without a regenerator"
+axes 1
+tier 12
+step 1e-08 s
+# not yet: add_heat_engine('Stirling engine', 'stirling', count=..., seed=...)
+stop at 7.2e-06 s
+

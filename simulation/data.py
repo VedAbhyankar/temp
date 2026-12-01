@@ -138,7 +138,11 @@ def compare(theory, prediction, measurement, model_error=None):
     if model_error is not None:  # A0.40: independent errors add in quadrature
         combined = sqrt(sigma * sigma + model_error.size * model_error.size)
         sigma = combined
-    ratio = abs(prediction - measurement.value) / sigma
+    # data.md: the least separation is the one the prediction's range allows. The measured value
+    # enters at its nominal figure, its uncertainty being sigma alone: a value range too would
+    # count the same error twice (HUYGENS_FALL's least count is in both).
+    nominal = Quantity(measurement.value.value, measurement.value.dimension)
+    ratio = abs(prediction - nominal) / sigma
     least = max(ratio.lower, 0.0)
     if least <= SIGMAS:  # A0.40: some value the prediction allows lies within SIGMAS sigma
         verdict = "agrees"

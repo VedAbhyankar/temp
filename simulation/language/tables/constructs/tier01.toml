@@ -1,0 +1,153 @@
+# The construct rows of Tier 1: the metric (sprint K2) and the path with its six kinds (sprint K3) of
+# docs/project/plans/language_spec.md, sections 2.8, 12.3 and 12.5; I6, D28. A row lives in the file of the earliest tier
+# it needs (D28). The row's tier is 1 (A1.3 for the metric, A1.20 for the path); later words carry their own tier in
+# slots.<name>.words (K1 ruling; S30).
+#
+# Open points, K2 (the metric):
+#  - the preset's call: set_metric is made by tier5.py only (manhattan, taxicab orbits; A5.14), so the earliest preset
+#    call is tier 5, against the spec's table (tier 1, A1.3). The row stays in tier01.toml, since euclidean, its
+#    default, needs tier 1; manhattan and chebyshev carry tier 5 and A5.14 in their words.
+#  - set_metric is a bend of A1.3 (A0.43, phase 1 of I3). It is made for manhattan and for chebyshev only, through
+#    two templates with `if`: the euclidean default is the scene's own metric and needs no bend. The W1 conditions
+#    cannot say "not euclidean" in one template, so the default makes no call (B23 to confirm).
+#  - the corpus holds no metric line at Tiers 0 and 1; the two Tier 5 programs that use it (tests/language/corpus/tier5)
+#    are refused by this row's words until a row of their tier is built.
+#
+# Open points, K3 (the path; the sprint's report):
+#  - the six forms sit on the `kind` property row (owner "path"). The path row has one form, `path <name>`, and lists
+#    `kind` as the first property of its block, as section 2.8 writes it (`path <name>` with `kind <word>` and the
+#    kind's quantities). Six forms on the path row would all derive `path <name>` and could not
+#    be told apart (I6: at most one form derives a phrase). The six kind forms begin with the word `kind`, which they
+#    share, and differ at their second word, so at most one derives a phrase.
+#  - the kind's quantities are slots of the path row, as K2 gives the body's (I6, "each kind's quantities as its
+#    slots"). Each slot carries `kinds`, the kinds that take it, and `required`, which holds for each of those kinds.
+#    `kinds` is a field of the table the loader reads and does not check (the loader checks each slot's type only).
+#  - the defaults of `pole`, `phase` and `rate_change` are S36's (K3's ruling), with their assumptions: `pole` is the origin
+#    (add_path's pole None, A1.25); `phase` is zero (A1.9, the angle reckoned from x̂, which circle and polygon take);
+#    `rate_change` is zero (circle's rate_change None, A1.20). B20 reads them into the default records (defaults.py), and
+#    tests/test_language_defaults.py checks each record against its kind.
+#  - polygon takes `phase` only at zero: the corpus's TAXICAB_CIRCLE has `phase 0.0` on a polygon, and polygon_path
+#    takes no phase (it starts at the vertex on x̂). B23 refuses a nonzero phase on a polygon; the row admits zero.
+#  - the call's `build`, `build_args` keys are an extension of W1. A template's `path` argument is the engine Path that
+#    an engine function builds (physics.kinematics); `build` names that function and `build_args` maps its parameters
+#    to slots. The lowering (B23) must read them, or the spec must name a field for them.
+#  - a template's `if` reads the block's property `kind`, which is not a slot of the path row.
+#  - the row's example holds six paths, one per kind, so each form has its example; the test checks each path.
+#  - say = "the path {name} ..." names the slot of the path row; the kind's sentence is the kind row's (B27 reads it).
+#  - assumptions: the path row and the kind row carry A1.20 (the closed form, the row's introducing assumption); the
+#    polygon's word carries A1.32 (a polygon of kicks stands for a circle to its model error). The helix's word keeps
+#    A1.20; A1.27 concerns the handedness of the frames the handedness presets read.
+
+[[construct]]
+word = "metric"
+forms = ["metric <metric>"]
+slots.metric = { type = "word: euclidean | manhattan | chebyshev", required = false, default = "euclidean", assumption = "A1.3", words = { euclidean = { tier = "1", assumption = "A1.3" }, manhattan = { tier = "5", assumption = "A5.14" }, chebyshev = { tier = "5", assumption = "A5.14" } } }
+phase = 1
+once = true
+tier = "1"
+assumption = "A1.3"
+since = 1
+calls = [
+  { method = "set_metric", args = { name = "metric" }, if = { metric = "manhattan" } },
+  { method = "set_metric", args = { name = "metric" }, if = { metric = "chebyshev" } },
+]
+say = "the scene measures distance by the {metric} metric"
+example = "metric manhattan"
+
+# The path (K3; S30, A1.20, A1.25, A1.32). A path is a body moved along a curve the engine gives in closed form (A1.20);
+# add_path takes the engine's Path and the pole of its polar split (A1.25). Each kind's quantities are slots (I6); the
+# kind is the block's property, a row of its own below.
+#
+# Each call builds the engine's Path by the kind's function (build, build_args) and passes it with the name and the pole
+# to add_path (its signature: name, path, pole, color). The calls are made for the kind the block's `kind` property names.
+[[construct]]
+word = "path"
+forms = ["path <name>"]
+slots.name = { type = "text", required = true }
+slots.centre = { type = "vector m", required = true, kinds = ["circle", "polygon"] }
+slots.radius = { type = "quantity m", required = true, kinds = ["circle", "cycloid", "helix", "polygon"] }
+slots.phase = { type = "quantity angle", required = false, default = "zero", assumption = "A1.9", kinds = ["circle", "polygon"] }
+slots.rate = { type = "quantity rad/s", required = true, kinds = ["circle", "cycloid", "helix"] }
+slots.rate_change = { type = "quantity rad/s^2", required = false, default = "zero", assumption = "A1.20", kinds = ["circle"] }
+slots.x = { type = "vector m", required = true, kinds = ["constant_acceleration"] }
+slots.v = { type = "vector m/s", required = true, kinds = ["constant_acceleration"] }
+slots.a = { type = "vector m/s^2", required = true, kinds = ["constant_acceleration"] }
+slots.start = { type = "vector m", required = true, kinds = ["cycloid", "sine"] }
+slots.speed = { type = "quantity m/s", required = true, kinds = ["sine"] }
+slots.amplitude = { type = "quantity m", required = true, kinds = ["sine"] }
+slots.wavenumber = { type = "quantity 1/m", required = true, kinds = ["sine"] }
+slots.climb = { type = "quantity m/s", required = true, kinds = ["helix"] }
+slots.kicks = { type = "count", required = true, kinds = ["polygon"] }
+slots.period = { type = "quantity s", required = true, kinds = ["polygon"] }
+slots.pole = { type = "vector m", required = false, default = "origin", assumption = "A1.25", kinds = ["circle", "constant_acceleration", "cycloid", "sine", "helix", "polygon"] }
+block = ["kind"]
+phase = 3
+once = false
+tier = "1"
+assumption = "A1.20"
+since = 1
+calls = [
+  { method = "add_path", build = "physics.kinematics.curvilinear.circle", build_args = { centre = "centre", radius = "radius", phase = "phase", rate = "rate", rate_change = "rate_change" }, args = { name = "name", pole = "pole" }, if = { kind = "circle" } },
+  { method = "add_path", build = "physics.kinematics.curvilinear.constant_acceleration", build_args = { x0 = "x", v0 = "v", a0 = "a" }, args = { name = "name", pole = "pole" }, if = { kind = "constant_acceleration" } },
+  { method = "add_path", build = "physics.kinematics.curvilinear.cycloid", build_args = { start = "start", radius = "radius", rate = "rate" }, args = { name = "name", pole = "pole" }, if = { kind = "cycloid" } },
+  { method = "add_path", build = "physics.kinematics.curvilinear.sine", build_args = { start = "start", speed_along = "speed", amplitude = "amplitude", wavenumber = "wavenumber" }, args = { name = "name", pole = "pole" }, if = { kind = "sine" } },
+  { method = "add_path", build = "physics.kinematics.helix.helix", build_args = { radius = "radius", rate = "rate", climb = "climb" }, args = { name = "name", pole = "pole" }, if = { kind = "helix" } },
+  { method = "add_path", build = "physics.kinematics.polygon.polygon_path", build_args = { centre = "centre", radius = "radius", period = "period", n = "kicks" }, args = { name = "name", pole = "pole" }, if = { kind = "polygon" } },
+]
+say = "the path {name}, a curve prescribed in closed form"
+slot_say = { centre = "the centre is {centre}", radius = "the radius is {radius}", phase = "the phase is {phase}", rate = "the rate is {rate}", rate_change = "the rate change is {rate_change}", x = "the start is at {x}", v = "the start velocity is {v}", a = "the acceleration is {a}", start = "the start is {start}", speed = "the speed along is {speed}", amplitude = "the amplitude is {amplitude}", wavenumber = "the wavenumber is {wavenumber}", climb = "the climb is {climb}", kicks = "the number of kicks is {kicks}", period = "the period is {period}", pole = "the pole is {pole}" }
+example = '''
+path Stone
+  kind circle
+  centre (0.0, 0.0) m
+  radius 2.0 m
+  phase 0.0 rad
+  rate 3.0 rad/s
+
+path Ball
+  kind constant_acceleration
+  x (0.0, 0.0) m
+  v (14.1, 14.1) m/s
+  a (0.0, -9.8) m/s^2
+
+path Rim
+  kind cycloid
+  start (0.0, 1.0) m
+  radius 1.0 m
+  rate 2.0 rad/s
+
+path "Road"
+  kind sine
+  start (0.0, 0.0) m
+  speed 2.0 m/s
+  amplitude 0.5 m
+  wavenumber 1.0 1/m
+
+path "Right helix"
+  kind helix
+  radius 0.5 m
+  rate 2.0 rad/s
+  climb 0.6 m/s
+
+path "Four kicks"
+  kind polygon
+  centre (0.0, 0.0) m
+  radius 10.0 m
+  period 8.0 s
+  kicks 4
+'''
+
+# The kind property of the path (I6's `owner`): six forms, one per kind, each a signature of the property's phrase.
+# The kinds' words are the engine's path constructors; polygon carries A1.32, the others A1.20 (K1 ruling).
+[[construct]]
+word = "kind"
+owner = "path"
+forms = ["kind circle", "kind constant_acceleration", "kind cycloid", "kind sine", "kind helix", "kind polygon"]
+slots.kind = { type = "word: circle | constant_acceleration | cycloid | sine | helix | polygon", required = true, assumption = "A1.20", words = { circle = { tier = "1", assumption = "A1.20" }, constant_acceleration = { tier = "1", assumption = "A1.20" }, cycloid = { tier = "1", assumption = "A1.20" }, sine = { tier = "1", assumption = "A1.20" }, helix = { tier = "1", assumption = "A1.20" }, polygon = { tier = "1", assumption = "A1.32" } } }
+phase = 3
+once = true
+tier = "1"
+assumption = "A1.20"
+since = 1
+calls = []
+say = "the path is a {kind}, read at the scene's clock"

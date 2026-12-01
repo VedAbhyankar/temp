@@ -1,0 +1,9 @@
+language 1
+scene "Grains no molecule kicks"
+axes 1
+tier 12
+bend A12.90 off
+step 30.0 s
+# not yet: add_brownian_grains('Grains no molecule kicks', axes=..., seed=...)
+stop at 300.0 s
+

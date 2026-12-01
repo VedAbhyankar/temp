@@ -12,6 +12,7 @@ from PySide6.QtGui import QIcon
 
 from simulation import readings, rockets, system_readings
 from simulation.readings import AXIS_NAMES
+from simulation import tiers as ladder
 from simulation.scene import ValidationError
 from viz.formatting import body_label, figure_text
 from viz.graph_view import MOST_POINTS, thinned
@@ -585,6 +586,8 @@ class Refresh:
         the work done on it, and its energies against time when the Energy graph is shown.
         Energy is only read here: it moves and stops nothing (A3.9)."""
         masses = any("mass" in each for each in snapshot["objects"])
+        if self.preset is not None and ladder.position(str(self.preset.tier)) < ladder.position("3"):
+            masses = False  # energy is Tier 3's: a preset of Tier 0, 1 or 2 stands on the planet's pull and a mass, and shows none
         self.readings_page.set_shown("energy", masses)
         self.graphs_page.set_shown("energy", masses)
         if not masses:

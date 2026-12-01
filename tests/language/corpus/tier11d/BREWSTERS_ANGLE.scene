@@ -1,0 +1,12 @@
+language 1
+scene "Brewster's angle at water"
+axes 1
+tier 11day
+step 1e-11 s
+stop at 6e-10 s
+
+# not yet: add_optical_table('Pool', size=...)
+# not yet: add_slab('Pool', 'Water', 'water')
+# not yet: add_ray('Pool', 'Incidence 40 degrees', split=...)
+# not yet: add_ray('Pool', 'Incidence 53.12 degrees', split=...)
+# not yet: add_ray('Pool', 'Incidence 70 degrees', split=...)

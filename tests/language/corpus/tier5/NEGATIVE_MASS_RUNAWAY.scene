@@ -1,0 +1,21 @@
+language 1
+scene "A negative mass chases a positive one"
+axes 2
+tier 5
+step 0.01 s
+integrator velocity_verlet
+gravitation on
+bend A2.2 either
+
+body "Negative mass"
+  mass -10000000000.0 kg
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+body "Positive mass"
+  mass 10000000000.0 kg
+  x (1.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+stop at 10.0 s
+

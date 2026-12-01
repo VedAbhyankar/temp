@@ -1,0 +1,23 @@
+language 1
+scene "A rear-end collision"
+axes 2
+# the preset is labelled Tier 4; its calls need Tier 7
+tier 7
+step 0.001 s
+collisions stick
+
+body "Car behind"
+  mass 1500.0 kg
+  radius 2.25 m
+  x (0.0, 0.0) m
+  v (20.0, 0.0) m/s
+
+body "Car ahead"
+  mass 1000.0 kg
+  radius 2.25 m
+  x (34.5, 0.0) m
+  v (10.0, 0.0) m/s
+
+watch w1: "Car behind".x reaches 76.0 m
+stop at 5.0 s
+

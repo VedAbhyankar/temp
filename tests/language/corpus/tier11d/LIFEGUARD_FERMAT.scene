@@ -1,0 +1,9 @@
+language 1
+scene "The lifeguard's quickest path: Snell's law from least time"
+axes 1
+tier 11day
+step 0.001 s
+stop at 0.002 s
+
+# not yet: add_optical_table('Beach', ambient=..., size=...)
+# not yet: add_fermat_path('Beach', 'Lifeguard to swimmer')

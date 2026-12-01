@@ -1,0 +1,161 @@
+# The language cutover record: the parity run of Tiers 0 and 1
+
+Since the switch (B39) the new compiler is `simulation/language/` and the command line `tools/world.py`: a path below that names `simulation/language_next/` or `world_next.py` is the same file under its new name, and the old writer (`simulation/language/program.py`) is deleted.
+
+The parity run of language_spec.md Q6 (B35) over every Tier 0 and Tier 1 preset. Each program is
+`tests/language/corpus/tierT/KEY.scene` (copied to `worlds/tierT/`), regenerated in B40a from the presets of the merged
+branch `language/cutover`, which holds the language switch (B39) and Stop 1 (`stop01/integration`). Commands:
+`tools/language_parity.py --tier 0 --out logs/parity_b40_t0` and `--tier 1 --out logs/parity_b40_t1`, detached through
+`tools/queue_run.py`. The logs are not committed.
+
+## What is compared
+
+1. The calls: the preset's build on `tools/scene_recorder.py` against the lowered form's calls, each bound to its
+   parameters with the defaults applied. A quantity is compared by value, both ends (`float.hex`) and dimension; a
+   vector by component; a built path by its builder's parts, bit for bit; a reference by the declaring body's name.
+   Calls that leave a fresh Scene's state as it was are dropped (S36).
+2. The readings: both Scenes are stepped 20 steps and `readings.snapshot` is compared as JSON. A scene with a stop is
+   then run to it, and each watch's events and each body's final state are compared bit for bit.
+3. The runs decide (the coordinator's ruling of 2026-12-01): both sides always run. The calls are compared too, and
+   their first difference is reported beside the run's verdict.
+
+Verdicts: `equal`; `equal (order)`; `equal run, calls differ`; `readings differ`.
+
+## Counts
+
+| Tier | presets | equal | equal (order) | equal run, calls differ | readings differ |
+|---|---|---|---|---|---|
+| 0, language/b38 (before the merge) | 29 | 13 | 10 | 6 | 0 |
+| 0, language/cutover (B40a) | 42 | 24 | 12 | 6 | 0 |
+| 1, language/b38 (before the merge) | 40 | 30 | 8 | 1 | 1 |
+| 1, language/cutover (B40a) | 52 | 40 | 12 | 0 | 0 |
+
+Every run of Tiers 0 and 1 is bit-equal: every readings comparison and every run to the stop agrees on all 94 presets.
+
+## What B40a changed
+
+- The merge: `language/b39-switch` with `stop01/integration`. Stop 1 adds 13 presets of Tier 0 and 12 of Tier 1 to the 29 and 40 of B38; three of them
+  (TIMED_FINISH, TORTOISE_SPEEDS_UP, ZENO_SPEED_RATIOS) had no program before.
+  `Preset.no_evidence` (Stop 1) and `Preset.from_record` (the switch) both stand in `simulation/presets/preset.py`.
+- The corpus and `worlds/` of Tiers 0 and 1 were regenerated from the merged presets by the migration's steps (the
+  recording writer, then rules M3 and note 161's one-token words) and printed by the new printer's value writer. The
+  presets of B38 give the same programs as before. The 25 programs that changed are the Stop 1 presets (13 of Tier 0, 12 of Tier 1); B38's
+  corpus held ten and twelve of them as stale hand text in the old dialect with `+-`, and three had no program.
+- A range that crosses zero cannot be written as `V (LOW to HIGH)`, since the ends take no sign. A symmetric one
+  (RANGE_IN_MOTION, RANGE_BY_ITS_INPUT) is written `0.0 m +- H`, with the fewest places of H that read back to the
+  preset's ends; one that is not (the x component of NORMS_AROUND_THE_CIRCLE's heading 90, a range of about 1e-14 either
+  side of zero) is written by its vector's `polar(...)` call, which reads back to the same ends.
+- The degree literal (S19, language_spec.md section 12.5, B40a): `45 deg` evaluates by `mathematics.angles.degrees`
+  applied to 45, as the presets compute it. It read one ulp wider on each end before, as 45 times the enclosure of
+  pi/180. LAUNCH_45's angle is written `45 deg` again (it was written in radians in B39), and its parity stays `equal`.
+- The three hand examples keep their text: BALL_DROP, LAUNCH_45 and PROJECTILE_IN_COMPONENTS (`worlds/examples/`, M1).
+  Stop 1's evidence rows and `no_evidence` reasons are not program lines yet (B40b).
+
+## Remaining causes
+
+- O1: the preset makes its calls in another order than the lowering; each row of the form equals one of the preset.
+- O2, a model error written before its body (TIMES_SQUARED, GALILEOS_INCLINED_PLANE), lowered after the bodies.
+- O3, a clock register (PATRIOT_CLOCK, CLOCK_THAT_ROUNDS, CLOCK_WITHOUT_A_LEAST_COUNT): the row calls
+  `set_clock_register` in a settings phase.
+- O4, CRUISING_SWEEP: the preset interleaves each body with its watch; the lowering makes the bodies, then the watches.
+- Bends: a bend's value is written bare, since the phrase takes `NUMBER UNIT` only (`stance.py`, E504). A bent value's
+  ends are a named cause (A0.2 in ZENO_ON_A_LATTICE and CRUISING_ON_A_LATTICE; A1.5 in A_WORLD_WHERE_THE_AXES_TALK).
+
+## Each preset
+
+| Preset | Tier | Verdict | Cause |
+|---|---|---|---|
+| BALL_DROP | 0 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| CAR_FROM_REST | 0 | equal |  |
+| HALVING_THE_STEP | 0 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| EULER_ERROR_GROWS | 0 | equal |  |
+| TIMES_SQUARED | 0 | equal run, calls differ | O2 (a model error is written before its body; the lowering carries it after the bodies) |
+| ODD_NUMBERS | 0 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| THROWN_UP | 0 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| LEDGE_THROW | 0 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| BRAKING_CAR | 0 | equal |  |
+| CRUISING | 0 | equal |  |
+| CHASE | 0 | equal |  |
+| HEAD_ON | 0 | equal |  |
+| DROPPED_AND_THROWN | 0 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| ROCKET | 0 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| TRIP | 0 | equal |  |
+| ADDED_ACCELERATION | 0 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| ACHILLES_AND_THE_TORTOISE | 0 | equal |  |
+| CHASE_ON_A_MOVING_DECK | 0 | equal |  |
+| ONE_MEETING_ON_THREE_WORLDS | 0 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| PATRIOT_CLOCK | 0 | equal run, calls differ | O3 (the clock row calls set_clock_register in a settings phase; the preset calls it after its bodies) |
+| GALILEOS_FOLIO_107V | 0 | equal |  |
+| SPEED_PROPORTIONAL_TO_DISTANCE | 0 | equal |  |
+| GALILEOS_INCLINED_PLANE | 0 | equal run, calls differ | O2 (a model error is written before its body; the lowering carries it after the bodies) |
+| CRUISING_SWEEP | 0 | equal run, calls differ | O4 (the preset makes each body's watch before the next body; the lowering makes the bodies, then the watches) |
+| TWO_CARS_THAT_MAY_HAVE_MET | 0 | equal |  |
+| MEETING_OF_RANGES | 0 | equal |  |
+| CHASE_AT_EQUAL_SPEEDS | 0 | equal |  |
+| RANGE_IN_MOTION | 0 | equal |  |
+| GALILEOS_TRUNCATED_ROOTS | 0 | equal |  |
+| RANGE_BY_ITS_INPUT | 0 | equal |  |
+| GALILEOS_SHIP_CABIN | 0 | equal |  |
+| DECK_SPEED_SWEEP | 0 | equal |  |
+| SHIP_THAT_FLUTTERS | 0 | equal |  |
+| ZENO_SPEED_RATIOS | 0 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| TORTOISE_SPEEDS_UP | 0 | equal |  |
+| TIMED_FINISH | 0 | equal |  |
+| CRUISING_ON_A_LATTICE | 0 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| ZENO_ON_A_LATTICE | 0 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| TIME_RUN_BACKWARDS | 0 | equal |  |
+| CLOCK_THAT_ROUNDS | 0 | equal run, calls differ | O3 (the clock row calls set_clock_register in a settings phase; the preset calls it after its bodies) |
+| CLOCK_WITHOUT_A_LEAST_COUNT | 0 | equal run, calls differ | O3 (the clock row calls set_clock_register in a settings phase; the preset calls it after its bodies) |
+| RANGES_THAT_MISS | 0 | equal |  |
+| LAUNCH_45 | 1 | equal |  |
+| PROJECTILE_IN_COMPONENTS | 1 | equal |  |
+| SAME_UPWARD_SPEED | 1 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| COMPLEMENTARY_ANGLES | 1 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| ROLLED_OFF_A_TABLE | 1 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| SEMI_PARABOLA | 1 | equal |  |
+| MONKEY_AND_HUNTER | 1 | equal |  |
+| CLIFF_LAUNCH | 1 | equal |  |
+| KICK_TO_THE_SIDE | 1 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| RIVER_CROSSING | 1 | equal |  |
+| RAIN_AND_CAR | 1 | equal |  |
+| SIDEWAYS_BURN | 1 | equal |  |
+| GALILEOS_CHORDS | 1 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| SLANTED_ACCELERATION | 1 | equal |  |
+| THROWN_AT_A_WALL | 1 | equal |  |
+| PASSING_SHIPS | 1 | equal |  |
+| CROSSING_STRAIGHT_OVER | 1 | equal |  |
+| BALL_FROM_A_MOVING_CART | 1 | equal |  |
+| CLIMB_IN_A_CROSSWIND | 1 | equal |  |
+| CATCH_ON_A_TRAIN | 1 | equal |  |
+| FIRED_BACKWARDS_FROM_A_TRAIN | 1 | equal |  |
+| ONE_BALL_TWO_TRAINS | 1 | equal |  |
+| UNIFORM_CIRCLE | 1 | equal |  |
+| WHEEL_SPUN_UP | 1 | equal |  |
+| CAR_THROUGH_A_BEND | 1 | equal |  |
+| PROJECTILE_DECOMPOSED | 1 | equal |  |
+| CYCLOID_CUSP | 1 | equal |  |
+| MOON_CENTRIPETAL | 1 | equal |  |
+| MOON_CENTRIPETAL_AS_NEWTON | 1 | equal |  |
+| NEWTONS_POLYGON | 1 | equal |  |
+| HUYGENS_CENTRIFUGA | 1 | equal |  |
+| S_BEND | 1 | equal |  |
+| STONE_FROM_THE_MAST | 1 | equal |  |
+| GALILEOS_FOLIO_116V_FLIGHTS | 1 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| RIGHT_HAND_WHEEL | 1 | equal |  |
+| MIRROR_HELIX | 1 | equal |  |
+| LEFT_HANDED_WORLD | 1 | equal |  |
+| FLAT_CROSS_PRODUCT | 1 | equal |  |
+| SPEEDS_THAT_DO_NOT_ADD | 1 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| A_WORLD_WHERE_THE_AXES_TALK | 1 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| VERTICAL_THROW_APEX | 1 | equal |  |
+| AIR_PREVIEW | 1 | equal |  |
+| GALILEOS_CANNON_ON_THE_TOWER | 1 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| LONG_SHOT | 1 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| YBC_7289_DIAGONAL | 1 | equal |  |
+| NORMS_AROUND_THE_CIRCLE | 1 | equal |  |
+| TWO_NORMS_AT_ONCE | 1 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| TAXICAB_CIRCLE | 1 | equal (order) | O1 (calls in another order with equal rows; the lowering order stands) |
+| HUYGENS_THEOREMS_ON_CIRCLES | 1 | equal |  |
+| ACCELERATION_OFF_CENTRE | 1 | equal |  |
+| CYCLOID_EVOLUTE | 1 | equal |  |
+| HANDEDNESS_SWEEP | 1 | equal |  |

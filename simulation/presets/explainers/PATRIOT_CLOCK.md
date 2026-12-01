@@ -30,7 +30,7 @@ At t = 48 h, the lag is 0.164795 s, printed 0.1648 s; gap 276.26 m.
 
 At t = 72 h, the lag is 0.247192 s, printed 0.2472 s; gap 414.39 m.
 
-At t = 100 h, the lag is 0.343323 s, printed 0.3433 s. The Scud is at 6.03504 × 10⁸ m and the gate 575.546 m behind it. The Evidence panel sets each lag beside the GAO's figure: every one agrees to the last digit printed. Its verdicts read undecided, since the report states no uncertainty for its figures (A0.40).
+At t = 100 h, the lag is 0.343323 s, printed 0.3433 s. The Scud is at 6.03504 × 10⁸ m and the gate 575.546 m behind it. The Evidence panel sets each lag beside the GAO's figure. Each printed time carries the least count of its last place, 0.0001 s (sigma 2.9e-5 s), the rounding of a figure computed from the chopped tenth. Every lag agrees: from 0.18σ at 48 h to 1.23σ at 20 h, and 0.79σ at 100 h. The range gate's shift is undecided: the report does not state the speed the gate's column assumed, so the shift has no sigma of its own (the 3750 mph of the explainer predicts 575.5 m at 100 h, against the 687 m printed; that gap belongs to the speed, and is no verdict).
 
 ### What it shows
 

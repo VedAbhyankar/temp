@@ -1,0 +1,73 @@
+file          = version ( scene_file | part_file ) EOF ;
+version       = "language" INTEGER NEWLINE ;
+scene_file    = header { statement } ;
+part_file     = "part" STRING NEWLINE { statement } ;
+header        = "scene" STRING NEWLINE [ block ] ;          (* the block holds the annotations, section 2.7 *)
+
+statement     = tier | let | param | sweep | include | bend | model_error | laws
+              | watch | stop | ask | evidence | compare | find
+              | construct ;
+
+tier          = "tier" ( INTEGER | LABEL ) NEWLINE ;
+let           = "let" NAME "=" expr NEWLINE ;
+param         = "param" NAME "=" expr "in" "[" expr "," expr "]" [ "as" STRING ] NEWLINE ;
+sweep         = "sweep" NAME "over" expr ( { "," expr } | "to" expr "by" expr ) NEWLINE ;
+include       = "include" NAME [ "with" binding { "," binding } ] NEWLINE ;
+binding       = NAME "=" expr ;
+bend          = "bend" ASSUMPTION phrase NEWLINE ;
+model_error   = "model" 'error' STRING expr "by" STRING "from" STRING NEWLINE ;
+laws          = "laws" NAME { NAME } NEWLINE ;
+
+watch         = "watch" ( NAME watch_rest | STRING reading_tail condition ) NEWLINE ;
+watch_rest    = ":" target reading_tail condition       (* the watch's label, then what it watches *)
+              | reading_tail condition ;                (* no label: the NAME began the reading *)
+target        = NAME | STRING ;
+reading_tail  = { "." NAME | "[" INTEGER "]" } ;
+condition     = "reaches" expr | "meets" target [ "on" NAME ] | "max" | "min" ;
+stop          = "stop" ( "at" expr | "when" NAME ) NEWLINE ;
+
+ask           = "ask" ask_body [ "as" STRING ] [ variant ] NEWLINE ;
+ask_body      = NAME ( "=" expr | expr_after_name ) | expr_not_name ;
+variant       = "with" NAME ( "on" | "off" ) ;
+evidence      = "evidence" STRING ":" expr "against" record [ "with" "model" STRING ] NEWLINE ;
+compare       = "compare" expr "with" expr [ "as" STRING ] NEWLINE ;
+find          = "find" NAME "where" expr "=" expr "within" expr NEWLINE ;
+
+construct     = NAME phrase NEWLINE [ block ] ;
+block         = INDENT construct { construct } DEDENT ;
+phrase        = { item } ;
+item          = NAME expr_after_name         (* a word when nothing after the NAME continues an expression *)
+              | expr_not_name
+              | connective | "," | "=" ;
+connective    = "on" | "off" | "from" | "to" | "by" | "between" | "and" | "with" | "in" | "over" ;
+
+expr          = term { ( "+" | "-" ) term } ;
+term          = unary { ( "*" | "/" ) unary } ;
+unary         = "-" unary | power ;
+power         = postfix [ "^" exponent ] ;
+exponent      = [ "-" ] INTEGER ;
+postfix       = primary reading_tail [ sample ] ;
+sample        = "at" moment | "max" | "min" ;
+moment        = "each" NAME | primary reading_tail ;
+primary       = NUMBER [ unit ] [ uncertainty ]                  (* a number, or a quantity *)
+              | NAME [ arguments ]                              (* a name, or a call *)
+              | STRING                                         (* a quoted name *)
+              | "(" component { "," component } ")" [ unit ]   (* a parenthesis, or a vector *)
+              | record ;
+arguments     = "(" [ argument { "," argument } ] ")" ;
+argument      = NAME ( "=" expr | expr_after_name ) | expr_not_name ;
+record        = "dataset" NAME STRING ;
+component     = expr [ "to" expr ] ;                            (* a component of a vector; the ends form (parity cause B) *)
+uncertainty   = "+-" NUMBER [ unit ] | "(" ( "quoted" | "exactly" | NUMBER "to" NUMBER ) ")" ;   (* K3 *)
+
+(* The left-factored forms the parser uses where a NAME has been read (section 2.10); they build the nodes of the
+   productions above and have no node of their own. *)
+expr_after_name = [ arguments ] reading_tail [ sample ] [ "^" exponent ]
+                  { ( "*" | "/" ) unary } { ( "+" | "-" ) term } ;
+expr_not_name = expr ;                                          (* an expr whose first token is not a NAME *)
+
+unit          = unit_product [ "/" unit_below ]
+              | ONE "/" unit_below ;                            (* the reciprocal: 1/s, 1/(m s) *)
+unit_product  = unit_power { unit_power } ;
+unit_below    = unit_power | "(" unit_power { unit_power } ")" ;
+unit_power    = UNIT [ "^" [ "-" ] INTEGER ] ;

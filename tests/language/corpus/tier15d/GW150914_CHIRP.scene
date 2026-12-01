@@ -1,0 +1,20 @@
+language 1
+scene "GW150914's chirp: the signal from 35 Hz to coalescence"
+axes 2
+tier 15day
+step 0.0001 s
+integrator velocity_verlet
+gravitation on
+
+body Primary
+  gm 5207636147208840019968 m^3/s^2 +- 1177200623616 m^3/s^2
+  x (410288.9867216193, 0.0) m
+  v (0.0, 45113630.32867038) m/s
+
+body Secondary
+  gm 4195040229696010190848 m^3/s^2 +- 948300677120 m^3/s^2
+  x (-509324.2593785619, 0.0) m
+  v (0.0, -56003127.30455633) m/s
+
+stop at 0.1142857142857142960234995143764535896480083465576171875 s
+

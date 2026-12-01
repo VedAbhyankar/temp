@@ -1,0 +1,8 @@
+language 1
+scene "A chain of spins never orders"
+axes 1
+tier 12
+step 1e-11 s
+# not yet: add_spin_lattice('A ring of 256 at t = 0.8', axes=..., start=..., seed=..., sweep_time=...)
+stop at 4e-09 s
+

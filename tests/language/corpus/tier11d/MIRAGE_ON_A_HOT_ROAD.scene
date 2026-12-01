@@ -1,0 +1,13 @@
+language 1
+scene "A road that looks wet"
+axes 1
+tier 11day
+step 1e-08 s
+stop at 1.4e-06 s
+
+# not yet: add_optical_table('Hot road')
+# not yet: add_hot_road('Hot road', 'Air over the road')
+# not yet: add_ray('Hot road', 'Eye, slope -0.0050')
+# not yet: add_ray('Hot road', 'Eye, slope -0.0054')
+# not yet: add_ray('Hot road', 'Eye, slope -0.0058')
+# not yet: add_ray('Hot road', 'Eye, slope -0.0060')

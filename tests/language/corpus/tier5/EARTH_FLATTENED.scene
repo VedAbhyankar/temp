@@ -1,0 +1,21 @@
+language 1
+scene "Why the turning Earth is flattened"
+axes 2
+tier 5
+step 5.0 s
+integrator velocity_verlet
+gravitation on
+
+body Earth
+  mass 5.972168e+24 kg
+  radius 6371008.8 m
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+body Skimmer
+  mass 1.0 kg
+  x (6378136.6, 0.0) m
+  v (0.0, 7905.366) m/s
+
+stop at 5070.0 s
+

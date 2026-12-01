@@ -1,0 +1,44 @@
+language 1
+scene "One meeting on three worlds"
+axes 1
+tier 0
+step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+model error "the uniform field over the Earth's fall" 6.16556885098684e-05 m/s^2 (6.165568813863531e-05 to 6.165568888110146e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the uniform field over the Moon's fall" 3.739424129383452e-05 m/s^2 (3.7394239005698704e-05 to 3.7394243581970323e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the uniform field over Jupiter's fall" 1.386813620986328e-05 m/s^2 (1.386115507622317e-05 to 1.3875122032283226e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+
+body "Dropped on Earth"
+  x 20.0 m
+  v 0.0 m/s
+  a -surface_pull(earth)
+
+body "Thrown on Earth"
+  x 0.0 m
+  v 20.0 m/s
+  a -surface_pull(earth)
+
+watch w1: "Dropped on Earth" meets "Thrown on Earth"
+body "Dropped on Moon"
+  x 20.0 m
+  v 0.0 m/s
+  a -surface_pull(moon)
+
+body "Thrown on Moon"
+  x 0.0 m
+  v 20.0 m/s
+  a -surface_pull(moon)
+
+watch w2: "Dropped on Moon" meets "Thrown on Moon"
+body "Dropped on Jupiter"
+  x 20.0 m
+  v 0.0 m/s
+  a -surface_pull(jupiter)
+
+body "Thrown on Jupiter"
+  x 0.0 m
+  v 20.0 m/s
+  a -surface_pull(jupiter)
+
+watch w3: "Dropped on Jupiter" meets "Thrown on Jupiter"
+stop at 1.2 s (1.1999999999999997 to 1.2000000000000002)
+

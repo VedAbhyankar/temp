@@ -1,0 +1,8 @@
+language 1
+scene "The Moon's free libration"
+axes 3
+tier 6
+step 172800.0 s
+# not yet: add_body_in_space('Moon', orientation=..., orbiters=..., watch=...)
+stop at 138240000.0 s
+

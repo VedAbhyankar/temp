@@ -1,0 +1,6 @@
+language 1
+scene "Example"
+axes 3
+body Ball
+  x (0, 0, 0) m
+  v polar(20 m/s, 45 deg)

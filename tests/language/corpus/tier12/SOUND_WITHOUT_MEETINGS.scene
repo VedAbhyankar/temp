@@ -1,0 +1,24 @@
+language 1
+scene "Sound where molecules never meet"
+axes 2
+tier 12
+bend A12.3 off
+step 1e-11 s
+# not yet: add_gas('Free 1', seed=..., low=...)
+# not yet: set_gas_piston('Free 1', 'left wall')
+# not yet: add_gas('Free 2', seed=..., low=...)
+# not yet: set_gas_piston('Free 2', 'left wall')
+# not yet: add_gas('Free 3', seed=..., low=...)
+# not yet: set_gas_piston('Free 3', 'left wall')
+# not yet: add_gas('Free 4', seed=..., low=...)
+# not yet: set_gas_piston('Free 4', 'left wall')
+# not yet: add_gas('Free 5', seed=..., low=...)
+# not yet: set_gas_piston('Free 5', 'left wall')
+# not yet: add_gas('Free 6', seed=..., low=...)
+# not yet: set_gas_piston('Free 6', 'left wall')
+# not yet: add_gas('Free 7', seed=..., low=...)
+# not yet: set_gas_piston('Free 7', 'left wall')
+# not yet: add_gas('Free 8', seed=..., low=...)
+# not yet: set_gas_piston('Free 8', 'left wall')
+stop at 2.4e-10 s
+

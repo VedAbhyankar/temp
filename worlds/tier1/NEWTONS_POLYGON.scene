@@ -1,0 +1,39 @@
+language 1
+scene "Newton's polygon: kicks at equal intervals"
+axes 2
+tier 1
+step 3600.0 s
+path "6 kicks a turn"
+  kind polygon
+  centre (0.0 m, 0.0 m)
+  radius 384400000.0 m (384350000.0 to 384450000.0)
+  period 2360594.88 s (2360590.5599999996 to 2360599.2)
+  kicks 6
+  pole (0.0 m, 0.0 m)
+
+path "12 kicks a turn"
+  kind polygon
+  centre (0.0 m, 0.0 m)
+  radius 384400000.0 m (384350000.0 to 384450000.0)
+  period 2360594.88 s (2360590.5599999996 to 2360599.2)
+  kicks 12
+  pole (0.0 m, 0.0 m)
+
+path "24 kicks a turn"
+  kind polygon
+  centre (0.0 m, 0.0 m)
+  radius 384400000.0 m (384350000.0 to 384450000.0)
+  period 2360594.88 s (2360590.5599999996 to 2360599.2)
+  kicks 24
+  pole (0.0 m, 0.0 m)
+
+path "48 kicks a turn"
+  kind polygon
+  centre (0.0 m, 0.0 m)
+  radius 384400000.0 m (384350000.0 to 384450000.0)
+  period 2360594.88 s (2360590.5599999996 to 2360599.2)
+  kicks 48
+  pole (0.0 m, 0.0 m)
+
+stop at 2360594.88 s (2360590.5599999996 to 2360599.2)
+

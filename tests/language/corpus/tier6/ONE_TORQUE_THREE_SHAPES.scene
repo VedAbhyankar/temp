@@ -1,0 +1,29 @@
+language 1
+scene "One torque, three shapes"
+axes 2
+tier 6
+step 0.001 s
+
+body Disc
+  mass 6.0 kg
+  shape disc 0.5 m
+  x (-2.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+# not yet: set_torque('obj1', 'twist')
+body Square
+  mass 6.0 kg
+  shape box 1.0 m by 1.0 m
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+# not yet: set_torque('obj2', 'twist')
+body Rod
+  mass 6.0 kg
+  shape box 1.0 m by 0.0 m
+  x (2.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+# not yet: set_torque('obj3', 'twist')
+stop at 2.0 s
+

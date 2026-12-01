@@ -1,0 +1,17 @@
+language 1
+scene "The ends form inside a vector"
+
+tier 0
+
+axes 2
+step 0.001 s
+planet earth
+
+body Ball
+  x (0.0 m, 19.5 to 20.5 m)
+  v (0.0, 0.0) m/s
+  mass 1.0 kg
+
+watch landing: Ball.y reaches 0.0 m
+
+stop when landing

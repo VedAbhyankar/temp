@@ -24,17 +24,31 @@ Ten balls, each named for its height and whether it slides or rolls, leave the t
 
 ### Look
 
-Show the velocity arrows. At t = 0 s the rolling balls leave more slowly than the sliding ones from the same height, since they keep a part of their energy as spin: the 1000-punti sliding ball leaves at 4.297 m/s, and the rolling one at 3.631 m/s.
+Show the velocity arrows. At t = 0 s, every ball leaves its table's edge at 0.77832 m above the ground. The rolling balls leave more slowly than the sliding ones from the same height, since they keep part of their energy as spin: the 1000-punti sliding ball leaves at 4.29674 m/s, and the rolling one at 3.63141 m/s. The ten balls start 0.1 m apart along x, so that their mutual pulls are defined; each one's landing is measured from its own table's foot.
 
-At t = 0.398 s the balls reach the floor. The 300-punti sliding ball lands 0.937 m from the table's foot, and the 300-punti rolling ball 0.792 m; each landing is its prediction in punti times the punto, 0.94 mm.
+The five landings are at t = 0.3981 s, the calculator's fall time √(2 × 0.77832 / 9.820223) = 0.39814 s. The window of each landing is 0.3985 ± 0.00051 s, which holds the calculator's time, so each event is validated. The run's landing distances are the rolling balls' horizontal speed times that fall time, and they are given here in punti, at 0.00094 m to the punto (0.77832 m for 828 punti). The landings are listed in the order of their distance from the table's foot, shortest first.
+
+At t = 0.3981 s, the ball rolled from 300 punti lands 0.7919 m from the foot, which is 842.45 punti. The rolling law gives 842.45 punti, the folio's distance is 800 punti, and Galileo's own rule from 300 to 800 gives 800.0 punti. The sliding ball from the same height lands at 0.9370 m, 996.79 punti.
+
+At t = 0.3981 s, the ball rolled from 600 punti lands 1.1199 m from the foot, 1191.40 punti. The folio gives 1172 punti, and Galileo's rule 1131.4 punti. The sliding ball from 600 punti lands at 1409.68 punti.
+
+At t = 0.3981 s, the ball rolled from 800 punti lands 1.2932 m from the foot, 1375.71 punti. The folio gives 1328 punti, and Galileo's rule 1306.4 punti. The sliding ball from 800 punti lands at 1627.76 punti.
+
+At t = 0.3981 s, the ball rolled from 828 punti lands 1.3156 m from the foot, 1399.58 punti. The folio gives 1340 punti, and Galileo's rule 1329.1 punti. The sliding ball from 828 punti lands at 1656.00 punti.
+
+At t = 0.3981 s, the ball rolled from 1000 punti lands 1.4458 m from the foot, 1538.09 punti. The folio gives 1500 punti, and Galileo's rule 1460.6 punti. The sliding ball from 1000 punti lands at 1819.89 punti, the furthest of the ten.
 
 ### What it shows
 
-The two laws have one shape and differ by a factor: the rolling speed is √(10/7) / √2 = 0.845 of the sliding speed, and the landings have the ratio 0.845 too. The difference is the rotational share of the energy, 2/7 of the total for a solid sphere. The sliding law is the model that omits it; the rolling law is the model that includes it, with the groove and the slipping left out.
+The two laws have one shape and differ by a factor: the rolling speed is √(10/7) / √2 = 0.8452 of the sliding speed, and the landings have the same ratio. The difference is the rotational share of the energy, 2/7 of the total for a solid sphere. The sliding law is the model that omits it; the rolling law is the model that includes it, with the groove and the slipping left out.
+
+Galileo's rule and the rolling law have the same shape, since both grow as the square root of the height. Their ratio is therefore the same at every height: the rolling prediction is 1.0531 times the rule, from 300 to 1000 punti. The folio's measured distances sit between the two, so the difference between the rule and the record is the part the rolling law does not carry.
+
+The 2D/3D switch: this preset is in two axes, x along the floor and y up, the plane of every ball's fall. Switching to 3D keeps every body in the plane z = 0 and places a new body there. The ten balls already lie in that plane, so the switch changes nothing in the run.
 
 ### Try
 
-Change the ball's shape: a hollow sphere has I = (2/3) m r², so k = 2/3 and its rolling landing is √(4/(5/3)) = 0.775 of the sliding one. The comparison then moves the rolling row, and the verdicts with it.
+Change the ball's shape: a hollow sphere has I = (2/3) m r², so k = 2/3 and its landing is √(1/(1 + k)) = √(3/5) = 0.7746 of the sliding one. The run of this change, the 1000-punti ball with v = (3.32824, 0) m/s from 0.77832 m, lands at 0.398138 s, validated at 0.3985 ± 0.00051 s, 1.32511 m from the foot, which is 1409.7 punti. The sliding ball from 1000 punti lands at 1819.89 punti, and 0.7746 of that is 1409.7 punti.
 
 ### Build it yourself
 

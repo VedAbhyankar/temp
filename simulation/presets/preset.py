@@ -39,7 +39,10 @@ class Preset:
     side; tier, the tier it belongs to;
     evidence, a function of the scene, run or not, giving the measurements the
     preset sets beside its theories, (theory, prediction, Measurement) each
-    (simulation.data, A0.40), or None; saved, its full run where that takes
+    (simulation.data, A0.40), or None; no_evidence, the reason a preset with no
+    evidence has none (a thought experiment, an alternate universe, a method case: a
+    measurement does not belong to it), or None, which leaves the gap counted as lacking
+    (decision 94, the coordinator's rule); saved, its full run where that takes
     longer than a preset may (decision 6 of docs/project/plans/decisions.md), a
     simulation.presets.saved_runs.SavedRun, played from its file, or None.
     """
@@ -56,9 +59,11 @@ class Preset:
         "compare",
         "tier",
         "evidence",
+        "no_evidence",
         "saved",
         "stacked",
         "shows",
+        "stop",
     )
 
     def __init__(
@@ -74,9 +79,11 @@ class Preset:
         compare=(),
         tier=0,
         evidence=None,
+        no_evidence=None,
         saved=None,
         stacked=False,
         shows=(),
+        stop=None,
     ):
         if view not in VIEWS:
             raise ValueError(f"a view is one of {', '.join(VIEWS)}, not {view!r}")
@@ -84,7 +91,11 @@ class Preset:
         self.explainer = (EXPLAINERS / f"{key}.md").read_text(encoding="utf-8")
         self.focus, self.view, self.strobe = focus, view, strobe
         self.compare, self.tier, self.evidence = compare, tier, evidence
+        if evidence is not None and no_evidence is not None:
+            raise ValueError(f"{key}: a preset with evidence states no reason for lacking it")
+        self.no_evidence = no_evidence
         self.saved = saved
+        self.stop = stop
         self.stacked = stacked
         unknown = [name for name in shows if name not in SHOWS]
         if unknown:
@@ -92,20 +103,25 @@ class Preset:
         self.shows = tuple(shows)
 
     @classmethod
-    def from_program(cls, path, compiled, text):
-        """The preset a program opened in the sandbox stands as: its title, the body the readings follow (the
-        first that moves), the view its axes need and the tier it stands on; its walkthrough is the program."""
+    def from_record(cls, path, record, scene, text):
+        """The preset a program of the new language stands as (tools/world.py's record, B24's build): the name
+        from the record's scene, the tier, the axes' view and the stop; its walkthrough is the program."""
+        return cls._program(path, record.name, scene, record.axes, record.tier, text, record.stop)
+
+    @classmethod
+    def _program(cls, path, name, scene, axes, tier, text, stop):
         made = cls.__new__(cls)
-        bodies = [body for body in compiled.scene.objects() if not body.static]
+        bodies = [body for body in scene.objects() if not body.static]
         made.key = f"PROGRAM {Path(path).name}"
-        made.name = compiled.title or Path(path).stem
+        made.name = name
         made.description = f"A program, opened from {Path(path).name}."
         made.explainer = f"The program, as the compiler read it:\n\n```\n{text}```\n"
         made.build = lambda scene: None
         made.focus = bodies[0].name if bodies else None
-        made.view = {1: "vertical", 2: "plane", 3: "solid"}[compiled.axes]
-        made.strobe, made.compare, made.tier = None, (), compiled.tier
-        made.evidence, made.saved, made.stacked, made.shows = None, None, False, ()
+        made.view = {1: "vertical", 2: "plane", 3: "solid"}[axes]
+        made.strobe, made.compare, made.tier = None, (), tier
+        made.evidence, made.no_evidence, made.saved, made.stacked, made.shows = None, None, None, False, ()
+        made.stop = stop
         return made
 
     def __repr__(self):

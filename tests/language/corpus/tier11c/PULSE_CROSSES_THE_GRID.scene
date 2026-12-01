@@ -1,0 +1,17 @@
+language 1
+scene "A pulse crosses the grid at c"
+axes 1
+tier 11c
+step 1.6678e-11 s
+# not yet: add_field_grid('line', cells=..., cell=..., courant=...)
+# not yet: paint_field('line', 'E')
+# not yet: release_field('line')
+# not yet: add_probe('1.5 m', 'line')
+
+body "Probe charge"
+  x 1.5 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 5.2e-09 s
+

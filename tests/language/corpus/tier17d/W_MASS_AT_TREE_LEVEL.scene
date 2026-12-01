@@ -1,0 +1,13 @@
+language 1
+scene "The W mass at tree level"
+axes 1
+tier 17day
+step 1.0 s
+
+body "W boson at rest, tree level"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

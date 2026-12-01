@@ -12,17 +12,23 @@ The Dropped ball starts at x = 20 m, at rest, and the Thrown ball at x = 0 m, ri
 
 ### Look
 
-At t = 0.5 s, the dropped ball is at 18.7727 m and the thrown one at 8.7727 m (calculator: 18.7725 m and 8.7725 m): 10 m apart, half the gap gone in half the time, and both lagging by the same 0.00025 m.
+At t = 0 s, the dropped ball is at 20 m, at rest, and the thrown ball is at 0 m, moving at 20 m/s. The calculator gives the same places.
 
-At t = 1 s, both reach 15.0904 m ± 0.0005 m at the step ending at 1 s. The calculator says 15.09 m. Both balls run high by the same Euler lag, so the gap between them is exact, and the meeting is noticed at 1 s itself. The meeting is an event, and its window runs from 0.99989 s to 1.00011 s. The window holds 1 s, so the event is validated: its window holds the calculator's moment for it. The dropped ball's velocity is −9.82022 m/s and the thrown ball's 10.1798 m/s, each to within 6 × 10⁻⁸ m/s.
+At t = 0.5 s, the dropped ball is at 18.7727 ± 0.00025 m and the thrown one at 8.7727 ± 0.00025 m, where the calculator gives 18.7725 m and 8.7725 m. The two are 10 m apart: half the gap has gone in half the time. Both lag the calculator by the same 0.00025 m, so the gap between them is exact.
+
+At t = 1 s, both reach 15.0904 ± 0.0005 m at the step ending at 1 s. The calculator says 15.09 m. The meeting is an event, and its window runs from 0.99989 s to 1.00011 s, 1 ± 0.00011 s. The window holds 1 s, so the event is validated: its window holds the calculator's moment for it. The dropped ball's velocity is −9.82022 m/s and the thrown ball's 10.1798 m/s, each to within 6 × 10⁻⁸ m/s. The scene stops at this step.
 
 ### What it shows
 
 A shared acceleration cancels from the difference between two motions: relative to each other, freely falling bodies move uniformly. The calculator must know that both balls are given the same acceleration, one object, and it does: one number less itself is exactly zero (A0.20). Were the two accelerations equal only within rounding, the calculator could not say whether the gap moves along a line or a parabola, and it would refuse to guess.
 
+The 2D/3D switch: the two balls are bodies on a line, with the pull set along the line. Set to a plane or to space, both keep y = 0 and z = 0, the sandbox adds those zeros to its readings, and the numbers stay the same.
+
 ### Try
 
-Throw the second ball at 10 m/s instead: they meet at t = 2 s, by which time the dropped ball is 19.64 m down, at 0.36 m. Throw it at 5 m/s: they would meet at t = 4 s, 58.6 m below the ground, so the dropped ball has passed x = 0 by then. Tier 0's ground stops nothing.
+Throw the second ball at 10 m/s instead. The prediction is that they meet at t = 2 s, by which time the dropped ball is 0.36 m above the ground. The run's window is 2 ± 0.00021 s, which holds 2 s, and the dropped ball reads 0.3586 ± 0.0010 m at the step that notices the meeting, at 2.0001 s.
+
+Throw it at 5 m/s instead. The prediction is that they meet at t = 4 s, 58.6 m below the ground, so the dropped ball has passed x = 0 by then. The run's window is 4 ± 0.00081 s, and the dropped ball reads −58.5638 ± 0.002 m at 4.0001 s. Tier 0's ground stops nothing.
 
 ### Build it yourself
 

@@ -1,0 +1,9 @@
+language 1
+scene "The Bell test: the singlet against a local model"
+axes 1
+tier 14c
+step 0.001 s
+# not yet: add_spin_pairs('singlet', n_pairs=..., seed=..., a=..., a_prime=..., b=..., b_prime=..., model=..., batch=...)
+# not yet: add_spin_pairs('local', n_pairs=..., seed=..., a=..., a_prime=..., b=..., b_prime=..., model=..., batch=...)
+stop at 0.02 s
+

@@ -1,0 +1,19 @@
+language 1
+scene "Loschmidt's gas run backwards"
+axes 2
+tier 12
+step 2e-12 s
+# not yet: add_gas('Turned at 10 ps', seed=..., low=..., arithmetic=...)
+# not yet: reverse_gas('Turned at 10 ps', at=...)
+# not yet: add_gas('Turned at 20 ps', seed=..., low=..., arithmetic=...)
+# not yet: reverse_gas('Turned at 20 ps', at=...)
+# not yet: add_gas('Turned at 30 ps', seed=..., low=..., arithmetic=...)
+# not yet: reverse_gas('Turned at 30 ps', at=...)
+# not yet: add_gas('Turned at 40 ps', seed=..., low=..., arithmetic=...)
+# not yet: reverse_gas('Turned at 40 ps', at=...)
+# not yet: add_gas('Turned at 60 ps', seed=..., low=..., arithmetic=...)
+# not yet: reverse_gas('Turned at 60 ps', at=...)
+# not yet: add_gas('Turned at 80 ps', seed=..., low=..., arithmetic=...)
+# not yet: reverse_gas('Turned at 80 ps', at=...)
+stop at 1.6e-10 s
+

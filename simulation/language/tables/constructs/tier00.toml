@@ -1,0 +1,169 @@
+# The construct rows of Tier 0 (sprints K1 and K2 of docs/project/plans/language_spec.md, sections 12.3 and 12.5; I6,
+# D28): the settings axes, step, integrator, planet, accelerate and clock (K1), and the body (K2). A row lives in the
+# file of the earliest tier it
+# needs (D28). Each row: word; forms (section 2.8's signatures with each hole named by its slot); slots, each with
+# its type, required, and its default with the default's assumption (S36); phase (I3); once (S53); tier and
+# assumption; calls (W1 templates: method, args as slot names or constants, and the condition when, unless, if);
+# since; say (T4); example (T10).
+#
+# Open points, left as the specification gives them (see the sprint's report):
+#  - integrator: its words symplectic_euler and velocity_verlet need tier 5 (S30, A5.7), listed in slots.integrator.words
+#    (K1 ruling, K2); the row carries its base tier 0. Each word is one identifier (note 161); its `engine` column is
+#    the Scene's string, which the lowering passes (explicit euler, symplectic euler, velocity verlet). B19 reads the
+#    words against physics/tiers.py.
+#  - axes: a count above one needs tier 1 (A1.14), and set_axes is made only where N is not 1 (W3). The template has
+#    no condition for "not 1", so the call's when reads the slot alone; B23 must decide the N = 1 case.
+#  - planet: the properties turning, latitude, centred and oblateness are rows of higher tiers (centred and
+#    oblateness by the presets' tier 5, turning by tier 10), so they enter the block with their own files (D28).
+#    A word "none" in the planet slot is Python's None only by the lowering (W2's constant "none"); see the report.
+#  - clock: the row names A0.44 and A0.46; I6 takes one assumption, the register's own, A0.46.
+
+[[construct]]
+word = "axes"
+forms = ["axes <axes>"]
+slots.axes = { type = "count", required = false, default = "1", assumption = "A1.14" }
+phase = 2
+once = true
+tier = "0"
+assumption = "A1.14"
+since = 1
+# set_axes is made only where N is not 1 (W3, K1, B23): the call's `not_if` reads the slot's value, which the default fills.
+calls = [
+  { method = "set_axes", args = { axes = "axes" }, when = "axes", not_if = { axes = "1" } },
+]
+say = "the scene's number of axes is {axes}"
+example = "axes 2"
+
+[[construct]]
+word = "step"
+forms = ["step <step>"]
+slots.step = { type = "quantity s", required = false, default = "0.01 s", assumption = "A0.15" }
+phase = 2
+once = true
+tier = "0"
+assumption = "A0.15"
+since = 1
+calls = [
+  { method = "set_step_size", args = { dt = "step" }, when = "step" },
+]
+say = "each step advances the time by {step}"
+example = "step 0.001 s"
+
+[[construct]]
+word = "integrator"
+forms = ["integrator <integrator>"]
+slots.integrator = { type = "word: explicit_euler | symplectic_euler | velocity_verlet", required = false, default = "explicit_euler", assumption = "A5.7", words = { explicit_euler = { tier = "0", assumption = "A5.7", engine = "explicit euler" }, symplectic_euler = { tier = "5", assumption = "A5.7", engine = "symplectic euler" }, velocity_verlet = { tier = "5", assumption = "A5.7", engine = "velocity verlet" } } }
+phase = 2
+once = true
+tier = "0"
+assumption = "A5.7"
+since = 1
+calls = [
+  { method = "set_integrator", args = { method = "integrator" }, when = "integrator" },
+]
+say = "the bodies move by the {integrator} integrator"
+example = "integrator velocity_verlet"
+
+[[construct]]
+word = "planet"
+forms = ["planet <planet>"]
+slots.planet = { type = "word: earth | moon | jupiter | none", required = false, default = "none", assumption = "A5.27" }
+phase = 2
+once = true
+tier = "0"
+assumption = "A5.27"
+since = 1
+calls = [
+  { method = "set_planet", args = { planet = "planet" }, when = "planet" },
+]
+say = "the scene stands on {planet}"
+example = "planet earth"
+
+[[construct]]
+word = "accelerate"
+forms = ["accelerate <body> by <value> from <start> [ to <end> ]"]
+slots.body = { type = "ref body", required = true }
+slots.value = { type = "vector m/s^2", required = true }
+slots.start = { type = "quantity s", required = true }
+slots.end = { type = "quantity s", required = false }
+phase = 5
+once = false
+tier = "0"
+assumption = "A0.26"
+since = 1
+# Two templates as the force row of I6 gives: one without an end, one with it (schedule_acceleration's until).
+calls = [
+  { method = "schedule_acceleration", args = { object_id = "body", time = "start", a = "value" }, unless = "end" },
+  { method = "schedule_acceleration", args = { object_id = "body", time = "start", a = "value", until = "end" }, when = "end" },
+]
+say = "an added acceleration of {value} acts on {body} from {start}, to {end}"
+example = "accelerate Ball by 6.0 m/s^2 from 3.0 s"
+
+[[construct]]
+word = "clock"
+forms = ["clock register <tick> places <places>"]
+slots.tick = { type = "quantity s", required = true }
+slots.places = { type = "count", required = true }
+phase = 2
+once = false
+tier = "0"
+assumption = "A0.46"
+since = 1
+calls = [
+  { method = "set_clock_register", args = { tick = "tick", fraction_bits = "places" }, when = "tick" },
+]
+say = "the clock register holds the time in ticks of {tick}, cut after {places} binary places"
+example = "clock register 0.1 s places 23"
+
+# The body (K2; S31, S32, S36, E423). Its properties x, v, a, mass, gm, radius and rate are slots of the row, since
+# its templates name them (I6); its other properties (charge, shape, lifetime, ...) are rows of their own, added by
+# their sprints. Each slot carries the tier and assumption that introduce it where they differ from the row's (I6).
+#
+# Open points (K2; the sprint's report):
+#  - the calls. W1 gives a template one condition and W2 makes every template whose condition holds, so S32's choice
+#    over the set of properties is not fully expressible. add_rate_object, add_body (by mass, by gm) and
+#    add_rigid_body are conditioned on their deciding property. add_object is conditioned on `unless_any` of mass, gm and
+#    rate (K2, B23: a body with none of them is made by add_object alone). Mass with shape is the lowering's order of
+#    S32: add_rigid_body is made where shape is stated, and E423 refuses the two together.
+#  - shape: add_rigid_body names the slot `shape`, whose row K8 adds; until then `shape` is not a slot, so a body
+#    with a shape gives E222 (signatures.check reads a block's property against the table's properties).
+#  - the matcher (B17) checks a block's properties only against rows of their own; a body's x, v, a, mass, ... are
+#    slots, so signatures.check reports them as E222. The test strips the slot properties and checks their names
+#    against the slots. B17 must read an owner's slots (I6) before the body's example can pass unfiltered.
+#  - E423 (S32) is not in the row: the checker refuses mass with gm, a with mass, gm or rate, gm with shape, angle or
+#    omega without shape, and radius without mass or gm.
+#  - mass, gm, radius and rate need tiers 2, 5, 4 and 0 (add_body's docstring; A5.43; A4.8; A0.45). S31 exempts mass
+#    from its tier when the scene stands on a planet, which a slot's tier cannot express; the checker reads S31.
+#  - x and v default to zero and a to zero (S36); S36 names no assumption id for them ("the language's choice,
+#    reported"), so their slots carry "none". The row's assumption A0.14 (falling does not depend on the body) is the
+#    nearest tier 0 id to a body; no id introduces a body by name. B19 to confirm.
+#  - radius with no default: the call's `radius` argument is None when unstated (the lowering's choice; W2 names no
+#    default for an unstated slot without one).
+
+[[construct]]
+word = "body"
+forms = ["body <name>"]
+slots.name = { type = "text", required = true }
+slots.x = { type = "vector m", required = false, default = "zero", assumption = "none" }
+slots.v = { type = "vector m/s", required = false, default = "zero", assumption = "none" }
+slots.a = { type = "vector m/s^2", required = false, default = "zero", assumption = "none" }
+slots.mass = { type = "quantity kg", required = false, assumption = "A2.2", tier = "2" }
+slots.gm = { type = "quantity m^3/s^2", required = false, assumption = "A5.43", tier = "5" }
+slots.radius = { type = "quantity m", required = false, assumption = "A4.8", tier = "4" }
+slots.rate = { type = "quantity 1/s", required = false, assumption = "A0.45", tier = "0" }
+phase = 3
+once = false
+tier = "0"
+assumption = "A0.14"
+since = 1
+# S32's choice by the deciding property. add_object is the case with none of rate, gm or mass (see the open points).
+calls = [
+  { method = "add_object", args = { name = "name", x = "x", v = "v", a = "a" }, unless_any = ["mass", "gm", "rate"] },
+  { method = "add_rate_object", args = { name = "name", x = "x", rate = "rate" }, when = "rate" },
+  { method = "add_body", args = { name = "name", x = "x", v = "v", mass = "mass", radius = "radius" }, when = "mass" },
+  { method = "add_body", args = { name = "name", x = "x", v = "v", mass = "none", gm = "gm", radius = "radius" }, when = "gm" },
+  { method = "add_rigid_body", args = { name = "name", x = "x", v = "v", mass = "mass", shape = "shape" }, when = "shape" },
+]
+say = "A body named {name}."
+slot_say = { x = "{owner} starts at {x}", v = "{owner} moves at {v}", a = "{owner} accelerates at {a}", mass = "{owner}'s mass is {mass}", radius = "{owner}'s radius is {radius}", rate = "{owner}'s rate is {rate}" }
+example = "body Ball\n  x 0 m\n  v 2 m/s"

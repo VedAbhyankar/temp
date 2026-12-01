@@ -1,15 +1,6 @@
 """Tier 1's thought experiments: Galileo's ship, put on rails.
 
-A game of catch is played on a train at 30 m/s and on the platform, and the two
-games are one game; a cannon on a train fires one ball backwards at the train's
-speed, which drops straight down for the platform, and one forwards, which flies
-twice as far; one ball is thrown up beside two trains, one steady and one
-speeding up, and only the speeding one leaves it behind. Each body is a body
-without a mass: its acceleration is given, the Earth's pull at the ground, about
-9.82 m/s^2 down (Tier 5 derives the 9.82022 m/s^2, A5.27). Each build function
-calls the Scene's public methods and nothing else, written out in full so its
-explainer can show the very same code.
-"""
+Enforces A5.27. Proof: tier1.md, "Methods and proofs", `tier1_thought.py`, the module."""
 
 from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
 from mathematics.vector import Y_HAT2, Vector, Vector2
@@ -94,6 +85,7 @@ TIER1_THOUGHT_PRESETS = [
         view="plane",
         strobe=decimal("0.1", SECOND),
         tier=1,
+        no_evidence="a thought experiment on a train at constant velocity: the frames are argued, and no measured train is modelled",
     ),
     Preset(
         "FIRED_BACKWARDS_FROM_A_TRAIN",
@@ -105,6 +97,7 @@ TIER1_THOUGHT_PRESETS = [
         view="plane",
         strobe=decimal("0.2", SECOND),
         tier=1,
+        no_evidence="a thought experiment on a train at constant velocity: the frames are argued, and no measured train is modelled",
     ),
     Preset(
         "ONE_BALL_TWO_TRAINS",
@@ -116,5 +109,6 @@ TIER1_THOUGHT_PRESETS = [
         view="plane",
         strobe=decimal("0.1", SECOND),
         tier=1,
+        no_evidence="a thought experiment on a train at constant velocity: the frames are argued, and no measured train is modelled",
     ),
 ]

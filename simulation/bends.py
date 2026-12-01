@@ -11,6 +11,9 @@ from physics.dynamics import closed_form
 from physics.momentum import collisions, descartes
 from physics.gravitation import fields
 from physics.collision import outline
+from mathematics import lattice
+from physics.kinematics.rate_law import PER_SECOND
+from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity, require
 from simulation import interactions, universe
 
 # --- Tier 1: the metric of space (A1.3, A5.14) ---------------------------------------------
@@ -42,6 +45,49 @@ universe.register_bend(
     "does, and angular momentum or energy is lost (A5.13).",
     checked=_metric,
     rule=_metric_rule,
+)
+
+
+# --- Tier 1: velocities add (A1.13), re-opened at Stop 1 -------------------------------------
+
+NO_LIMIT = Quantity(0.0, METRE_PER_SECOND)  # ours: no speed limit, relative velocity is u - v (A1.13)
+
+
+def _limiting_speed(limit):
+    """The limiting speed: 0 m/s in our universe, else a speed surely above 0 (A1.13)."""
+    require(limit, METRE_PER_SECOND, "a limiting speed")
+    if limit.value == 0.0 and limit.radius == 0.0:  # A1.13: ours, Galileo's subtraction
+        return limit
+    if not limit.lower > 0.0:  # A1.13: a limit that may be zero or negative limits nothing
+        raise ValueError(f"a limiting speed is surely above 0 m/s, not {limit!r}")
+    return limit
+
+
+def _limit_rule(limit):
+    if limit.value == 0.0:
+        return "the velocity of one body seen from another is the difference of their velocities, with no limit"
+    return (
+        f"the velocity of one body seen from another is Lorentz's composition for the limiting speed "
+        f"{limit.value:g} m/s: a speed reaches it for no body, and two velocities add to less than their sum"
+    )
+
+
+universe.register_bend(
+    "A1.13",
+    "Velocities add",
+    tier=1,
+    ours="the velocity of one body seen from another is the difference of their velocities, with no limit",
+    parameter="the limiting speed c'",
+    kind="number",
+    unit="m/s",
+    ours_value=NO_LIMIT,
+    allowed="0 m/s (Galileo's subtraction, no limit), or a speed surely above 0 m/s",
+    meaning="A preview of Tier 13a's relativity, said as such: a velocity seen from a moving body is "
+    "composed by Lorentz's law for the limiting speed c', where our universe subtracts. No body moves at c' or "
+    "faster, the sum of two velocities is less than their sum, and at speeds far below c' the "
+    "difference is Galileo's to a part in (v / c')². The bodies' own motion is unchanged.",
+    checked=_limiting_speed,
+    rule=_limit_rule,
 )
 
 
@@ -712,6 +758,234 @@ universe.register_bend(
     withholds=_rate_withholds,
     admits=_rate_admits,
     changed=_rate_changed,
+)
+
+
+# --- Tier 0: time steps forward (A0.17), re-opened at Stop 1 ---------------------------------
+
+
+def _arrow(value):
+    if value not in ("forward", "backward"):
+        raise ValueError(f"time steps forward or backward, not {value!r}")
+    return value
+
+
+def _arrow_rule(value):
+    if value == "forward":
+        return "time steps forward: a step is surely a positive time"
+    return (
+        "time steps backward: a step is surely a negative time, and the Euler step runs from the end of a "
+        "motion toward its start, its declared error (A0.16) the same size"
+    )
+
+
+def _arrow_changed(scene):
+    """A step size of the wrong sign takes the other sign, its size kept (A0.17)."""
+    step = scene.step_size
+    if (scene.rule("A0.17") == "backward") != (step.value < 0.0):
+        scene.set_step_size(-1.0 * step)
+
+
+universe.register_bend(
+    "A0.17",
+    "Time steps forward",
+    tier=0,
+    ours="time steps forward: a step is surely a positive time",
+    parameter="the direction of the step",
+    kind="choice",
+    choices=("forward", "backward"),
+    ours_value="forward",
+    allowed="forward (ours) or backward",
+    meaning="The equations of kinematics are the same for a negative step, so nothing in them points the arrow "
+    "of time; the Euler step that runs forward does not run back to where it began, and the round trip misses "
+    "by twice the forward step's truncation. A backward run takes bodies of one axis with no mass, and no watch.",
+    checked=_arrow,
+    rule=_arrow_rule,
+    changed=_arrow_changed,
+)
+
+
+# --- Tier 0: space and time are continuous (A0.2), re-opened at Stop 1 -----------------------
+
+CONTINUOUS = Quantity(0.0, METRE)  # ours: a place is any real number, no cell (A0.2)
+
+
+def _cell(cell):
+    """The lattice's cell: 0 m in our universe (continuous), else a length surely above 0 (A0.2)."""
+    require(cell, METRE, "a lattice cell")
+    if cell.value == 0.0 and cell.radius == 0.0:  # A0.2: ours, a place is any real number
+        return cell
+    if not cell.lower > 0.0:  # A0.2: a cell that may be zero or negative is no cell
+        raise ValueError(f"a cell is a length surely above 0 m, not {cell!r}")
+    return cell
+
+
+def _cell_rule(cell):
+    if cell.value == 0.0:
+        return "space is continuous: a place and a speed take any real value"
+    return (
+        f"space is a lattice of cells {cell.value:g} m long: a place is a whole number of cells, and a "
+        "velocity is a whole number of cells a step"
+    )
+
+
+def lattice_admits(scene, name, x, v):
+    """A0.2 bent: a body's place and its velocity over one step are whole cells, or the call is refused."""
+    cell = scene.rule("A0.2")
+    if cell.value == 0.0:  # A0.2: ours, any real place
+        return
+    if not lattice.whole_cells(x, cell):  # A0.2 bent
+        raise ValueError(f"{name} stands at {x!r}, which is {lattice.cells_of(x, cell)!r} cells: only whole "
+                         "cells are places (A0.2 bent)")  # fmt: skip
+    if not lattice.whole_cells(v * scene.step_size, cell):  # A0.2 bent
+        raise ValueError(f"a velocity of {v!r} is {lattice.cells_of(v * scene.step_size, cell)!r} cells a "
+                         "tick, and only whole cells a tick exist (A0.2 bent)")  # fmt: skip
+
+
+def _cell_admits(scene, cell):
+    """The scene's bodies are of one axis and no mass, or the bend is refused (A0.2)."""
+    if cell.value == 0.0:
+        return
+    if scene.axes != 1:
+        raise ValueError("a lattice holds the bodies of one axis and no mass (A0.2 bent)")
+
+
+universe.register_bend(
+    "A0.2",
+    "Space and time are continuous",
+    tier=0,
+    ours="space is continuous: a place and a speed take any real value",
+    parameter="the lattice's cell",
+    kind="number",
+    unit="m",
+    ours_value=CONTINUOUS,
+    allowed="0 m (continuous, ours), or a length surely above 0 m",
+    meaning="A speed is a limit of place over time, and it takes every real value only because a place can be any "
+    "real number. On a lattice of cells with a tick of one length of time, a speed is a whole number of cells a "
+    "tick, the slowest is one cell a tick, and a race that Zeno cuts into endless stages has a last stage. A "
+    "body of one axis with no mass takes the lattice; a place or a velocity off it is refused at the call.",
+    checked=_cell,
+    rule=_cell_rule,
+    admits=_cell_admits,
+)
+
+
+# --- Tier 0: a register keeps a set count of binary places (A0.44), re-opened at Stop 1 ------
+
+
+def _register_rule_checked(rule):
+    if rule not in ("chop", "nearest", "exact"):
+        raise ValueError(f"a register chops, rounds to the nearest or keeps the number exactly, not {rule!r}")
+    return rule
+
+
+def _register_rule(rule):
+    return {
+        "chop": "a register cuts its number after its binary places toward zero, and its clock falls behind",
+        "nearest": "a register rounds its number to the nearest of its binary places: its error is smaller "
+        "and of the other sign than a cut's",
+        "exact": "a register keeps its number as the real number it is: no places are lost, and its clock keeps time",
+    }[rule]
+
+
+def _register_changed(scene):
+    """A register already set is held again by the universe's rule (A0.44)."""
+    register = scene.clock_register()
+    if register is not None:
+        scene.set_clock_register(register[0], register[2])
+
+
+universe.register_bend(
+    "A0.44",
+    "A register keeps a set count of binary places",
+    tier=0,
+    ours="a register cuts its number after its binary places toward zero, and its clock falls behind",
+    parameter="how the register holds its number",
+    kind="choice",
+    choices=("chop", "nearest", "exact"),
+    ours_value="chop",
+    allowed="chop (ours), nearest or exact",
+    meaning="A tenth of a second in 23 binary places is 838860.8 ticks of 2^-23 s. A cut keeps 838860 and the "
+    "clock lags 9.5367e-08 s a tick; rounding to the nearest keeps 838861 and the clock runs ahead a quarter "
+    "as fast; a register that keeps the tenth exactly has no lag, and the Patriot's gate holds for ever.",
+    checked=_register_rule_checked,
+    rule=_register_rule,
+    changed=_register_changed,
+)
+
+
+# --- Tier 0: every range holds the truth (A0.8), re-opened at Stop 1 -------------------------
+
+
+def _truth(on):
+    if not isinstance(on, bool):
+        raise ValueError(f"ranges hold the truth or not: on or off, not {on!r}")
+    return on
+
+
+def _truth_rule(on):
+    if on:
+        return "every range holds the exact value: its ends are rounded outward"
+    return (
+        "a range carries the operands' spread and none of the arithmetic's own rounding: its ends are "
+        "where the float arithmetic put them, and the exact value may lie outside"
+    )
+
+
+universe.register_bend(
+    "A0.8",
+    "Every range holds the truth",
+    tier=0,
+    ours="every range holds the exact value: its ends are rounded outward",
+    parameter="whether ranges are rounded outward",
+    kind="switch",
+    ours_value=True,
+    allowed="on (ours) or off",
+    meaning="Outward rounding is what lets a range stand for the exact answer: it counts each operation's "
+    "rounding error in its ends. A world without it keeps ranges that look as narrow and may miss the "
+    "exact value, and a validation by overlapping ranges (A0.9) can then fail on a correct motion, or pass "
+    "a wrong one. The stepped run of a scene steps in the universe's arithmetic.",
+    checked=_truth,
+    rule=_truth_rule,
+)
+
+
+# --- Tier 1: the axes are independent (A1.5), re-opened at Stop 1 ----------------------------
+
+NO_COUPLING = Quantity(0.0, PER_SECOND)  # ours: no axis follows another (A1.5)
+
+
+def _coupling(rate):
+    """The coupling k: 0 per second in our universe, else a plain rate, either sign (A1.5)."""
+    require(rate, PER_SECOND, "a coupling rate")
+    return rate
+
+
+def _coupling_rule(rate):
+    if rate.value == 0.0 and rate.radius == 0.0:
+        return "the axes are independent: each moves under its own velocity and acceleration alone"
+    return (
+        f"the horizontal acceleration is pulled by {-rate.value:g} per second times the vertical velocity: "
+        "the axes talk, a_x = a_x - k v_y"
+    )
+
+
+universe.register_bend(
+    "A1.5",
+    "The axes are independent",
+    tier=1,
+    ours="the axes are independent: each moves under its own velocity and acceleration alone",
+    parameter="the coupling k",
+    kind="number",
+    unit="1/s",
+    ours_value=NO_COUPLING,
+    allowed="0 per second (independent axes, ours), or a rate of either sign",
+    meaning="The parabola exists because the two axes do not impede one another (Huygens, Horologium, Part II). "
+    "A rate k that couples them, a_x = -k v_y, bends the path: its range changes by about 2/3 k H T for a "
+    "flight of height H and time T, its top stays at the same height, and a calculator for the plane carries "
+    "the coupling's cubic term. A body of two axes and no mass takes it, and a watch on the second axis.",
+    checked=_coupling,
+    rule=_coupling_rule,
 )
 
 

@@ -1,0 +1,13 @@
+language 1
+scene "Gravity loss"
+axes 2
+tier 4
+step 0.05 s
+planet earth
+# not yet: add_rocket('In free space', x=..., v=..., payload=..., direction=...)
+# not yet: unregister('planet', 'obj1')
+# not yet: add_rocket("Against the Earth's pull", x=..., v=..., payload=..., direction=...)
+# not yet: add_stage('obj1', dry_mass=..., propellant=..., flow=..., exhaust_speed=...)
+# not yet: add_stage('obj2', dry_mass=..., propellant=..., flow=..., exhaust_speed=...)
+stop at 70.0 s
+

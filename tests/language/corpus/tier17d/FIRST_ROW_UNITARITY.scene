@@ -1,0 +1,13 @@
+language 1
+scene "The CKM matrix's first row against unity"
+axes 1
+tier 17day
+step 1.0 s
+
+body "CKM first row, tree level: no motion"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

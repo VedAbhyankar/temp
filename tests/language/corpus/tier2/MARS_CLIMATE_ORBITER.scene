@@ -1,0 +1,26 @@
+language 1
+scene "Mars Climate Orbiter: pounds read as newtons"
+axes 2
+tier 2
+step 0.001 s
+
+body "As flown: the file's figures in lbf s"
+  mass 1000.0 kg
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+force thrusters on "As flown: the file's figures in lbf s" = (4.4482216152604995 N +- 0.0000000000000015 N, 0.0 N) from 1.0 s to 2.0 s
+force thrusters on "As flown: the file's figures in lbf s" = (4.4482216152604995 N +- 0.0000000000000015 N, 0.0 N) from 3.0 s to 4.0 s
+force thrusters on "As flown: the file's figures in lbf s" = (4.4482216152604995 N +- 0.0000000000000015 N, 0.0 N) from 5.0 s to 6.0 s
+force thrusters on "As flown: the file's figures in lbf s" = (4.4482216152604995 N +- 0.0000000000000015 N, 0.0 N) from 7.0 s to 8.0 s
+body "As navigated: the same figures read as N s"
+  mass 1000.0 kg
+  x (0.0, -1.0) m
+  v (0.0, 0.0) m/s
+
+force thrusters on "As navigated: the same figures read as N s" = (1.0, 0.0) N from 1.0 s to 2.0 s
+force thrusters on "As navigated: the same figures read as N s" = (1.0, 0.0) N from 3.0 s to 4.0 s
+force thrusters on "As navigated: the same figures read as N s" = (1.0, 0.0) N from 5.0 s to 6.0 s
+force thrusters on "As navigated: the same figures read as N s" = (1.0, 0.0) N from 7.0 s to 8.0 s
+stop at 10.0 s
+

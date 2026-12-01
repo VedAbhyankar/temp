@@ -16,17 +16,23 @@ A flat scene under the Earth's pull (`scene.set_planet("earth")`), with a path, 
 
 Show the velocity arrows of the stone and of the ship's foot.
 
-At t = 0 s the stone and the ship's foot move together at (5, 0) m/s, the stone from (0, 20) m and the foot from the origin.
+At t = 0 s, the stone and the ship's foot move together at (5, 0) m/s, the stone from (0, 20) m and the foot from the origin. The run reads the stone's place as (0, 20) m and the foot's as (0, 0) m, both with velocity (5, 0) m/s. The system's mechanical energy, the stone's and the planet's together, is 208.904 ± 1.3e-6 J at the start.
 
-At t = 2.0182 s the stone reaches the deck, and its x is the foot's x: 10.0912 m along the shore for both. The arrows are of the same length, the stone's horizontal part the ship's own.
+At t = 2.019 s, the step ending here notices the stone's landing on the deck. Its window is 2.019 ± 0.0011 s, and the calculator's landing is at 2.01823 s, which the window holds, so the event is validated. The stone is at (10.095 ± 2.4e-8, |y| ≤ 0.016) m, and the foot is at the same x, 10.095 m, since 5 m/s for 2.019 s is 10.095 m. The run's velocity arrows are the same length at this step: the stone has (5, −19.8269 ± 6.7e-7) m/s and the foot (5, 0) m/s. The arrows differ only in the stone's downward part, which is 19.83 m/s at this moment. The calculator's landing x is 10.0912 m, the foot's place at 2.01823 s.
+
+At t = 2.5 s, the run stops by its own stop, after the landing. The stone is at (12.5 ± 3.7e-8, −10.6758 ± 0.013) m, with its height below the deck because the run has no floor. The foot is at (12.5 ± 5.4e-15, 0) m. The two x places agree to 4e-8 m, so the stone lands under the foot.
 
 ### What it shows
 
 Velocities add: the stone's horizontal velocity is the ship's, since no force acts horizontally, and gravity acts only down. So the stone's motion, seen from the ship, is the drop straight down that a stone takes at rest, and the mast's foot is under the masthead at the landing. The figure 10.09 m is the ship's distance covered in the fall: a number about the shore.
 
+The 2D/3D switch: this preset is in two axes, x along the ship's course and y up, the plane of the fall. Switching to 3D keeps every body in the plane z = 0 and places a new body there.
+
 ### Try
 
-Set the ship's speed to 10 m/s: the stone lands 20.18 m ahead on the shore, and its range relative to the mast is still 0 m. Set the mast to 80 m: the fall takes 4.04 s and the landing moves 40.4 m, still 0 m relative.
+Set the ship's speed to 10 m/s: the stone lands 20.18 m ahead on the shore, and its range relative to the mast is still 0 m. The run of this change gives the stone's landing at 2.019 ± 0.0011 s, validated, with its place at (25 ± 7.3e-8, −10.6758 ± 0.013) m at 2.5 s, its x equal to the foot's.
+
+Set the mast to 80 m: the fall takes 4.04 s, and the landing moves the ship 20.2 m, 5 m/s for 4.04 s, still 0 m relative. The run of this change gives the landing at 4.037 ± 0.0011 s, validated, and the stone at (20.4999 ± 9.8e-8, −2.51713 ± 0.021) m at 4.1 s.
 
 ### Build it yourself
 

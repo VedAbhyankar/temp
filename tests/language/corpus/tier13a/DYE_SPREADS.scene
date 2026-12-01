@@ -1,0 +1,9 @@
+language 1
+scene "A drop of dye spreading in water"
+axes 1
+tier 13a
+step 250.0 s
+# not yet: add_brownian_grains('Fluorescein, 0.577 nm', axes=..., seed=...)
+# not yet: add_field('Fluorescein grid')
+stop at 1000.0 s
+

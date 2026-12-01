@@ -12,17 +12,23 @@ A flat scene stepped every millisecond, six bodies without a mass. On the platfo
 
 ### Look
 
-At t = 0.5 s, both balls are at their highest, 1.22995 ± 0.0025 m up (the calculator: 1.2275 m; forward Euler, stepping each body at the velocity its step began with, runs ½ × 9.82 × 0.5 × 0.001 m high). The platform ball is 2 m along; the train's is at 17 m, its thrower at 15 m. The Relative motion tab, the train's ball seen from the train's thrower, reads position (2, 1.229955 ± 0.0025) m and velocity (4, 0) m/s, within rounding: the numbers of the platform ball seen from its thrower.
+At t = 0 s, both balls leave the same hand at the origin. The platform ball goes at (4, 4.91) m/s and the train ball at (34, 4.91) m/s, since the train adds its 30 m/s to the same throw. The screen shows the two thrower figures at x = 0 and the two catchers at x = 4 m, the platform pair still and the train pair moving at 30 m/s. Look at the one difference between the two balls: the horizontal velocity. Their vertical velocity is the same, 4.91 m/s, so both rise to the same height and both fall back at the same time.
 
-At t = 1 s, the platform ball meets its catcher along x: noticed at 1 s, window 0.999 to 1.001 s, holding the calculator's 1 s, validated, the ball over the window at (4 ± 0.004, 0.0049 ± 0.0098) m. The train's ball meets its catcher one step later in the nominal run, noticed at 1.001 s, in the same window, validated, at (34 ± 0.034, 0.0049 ± 0.0098) m. Seen from each thrower, the ball is at (4, 0.00491 ± 0.0049) m moving at (4, −4.91) m/s.
+At t = 1 s, both balls meet their catchers along x. The platform ball is at (4 ± 3e-13, |y| ≤ 0.0099) m, against the calculator's (4, 0) m, and it is on the way down at (4, −4.91) m/s. The train ball is at (34 ± 2.3e-12, |y| ≤ 0.0099) m, and its catcher is at (34, 0) m: the catcher moved 30 m/s for 1 s, the same as the ball's horizontal motion. Both events have the window 1 ± 0.0011 s, and the calculator's 1 s lies in each, so both are validated. At this moment the train's thrower is at (30, 0) m, 4 m behind the train catcher's start, and the platform thrower is at (0, 0) m. The two catches happen at the same instant, 4 m from the throw on the platform and 34 m along the track on the train.
+
+At t = 1.2 s, the run ends by the preset's own stop. Both balls have passed their catchers and kept falling: the platform ball is at (4.8 ± 3e-13, −1.17251 ± 0.0059) m, and the train ball at (40.8 ± 3.7e-12, −1.17251 ± 0.0059) m. Their heights agree, as they did all along. The train ball is 36 m ahead of the platform ball in x, which is the train's 30 m/s times 1.2 s. The run has no floor, so the balls fall below the level of the platform.
 
 ### What it shows
 
-Galileo's principle of relativity in two axes: a steady velocity shared by the thrower, the catcher and the ball at its release changes nothing they can measure among themselves. Over the ground the train's lob is a long, flat arc at 34.35 m/s; in the train it is the platform's 4 m lob at 6.33 m/s. Velocities add as vectors, v_ground = v_train + v_throw, and the throw seen from the train is the difference, v_ball − v_thrower (A1.13).
+Velocities add. The ball's velocity on the train is the train's velocity plus the throw, and that sum is the velocity the platform sees. The catch on the train is the catch on the platform moved along the track by 30 m/s, and the train's catcher carries the same 30 m/s, so the catch holds. The two catches are the same event seen from two frames. The vertical motion is the same in both, because the train moves only along x.
+
+The 2D/3D switch: this preset is in two axes, x along the track and y up, which is the plane the balls move in. Switching to 3D keeps every body in the plane z = 0 and places a new body there, as the sandbox's message says.
+
+The run's ranges come from the step of 0.001 s. Forward Euler carries the vertical place with an error of at most 0.0099 m at 1 s, and the calculator's 0 m lies inside every range quoted here.
 
 ### Try
 
-Make it an aircraft cabin at 300 m/s: give both people on the train (300, 0) m/s and their ball (304, 4.91) m/s; the catch still comes at 1 s, 304 m along. Let the train brake at 3 m/s² while the ball flies: give the train's thrower and catcher (−3, 0) m/s². The ball, given only the fall, keeps its 34 m/s along the track, and it passes its catcher at 0.7749 s, 0.86 m above hand height: in a braking train a lob sails over the catcher, though nothing pushed it.
+Set the train to 10 m/s, for the thrower, the catcher and the ball on the train alike. Both balls still meet their catchers at 1 s, and the train's catch now comes at x = 14 m: the train ball goes at (14, 4.91) m/s and the train catcher starts 4 m ahead and moves 10 m/s. The run of this change gives the two meetings at 1 ± 0.0011 s, both validated, and the train ball at (16.8 ± 1.3e-12, −1.17251 ± 0.0059) m at 1.2 s.
 
 ### Build it yourself
 

@@ -1,0 +1,20 @@
+language 1
+scene "Lines that leave + and end on −"
+axes 2
+tier 11a
+step 0.01 s
+
+body "+1 nC"
+  mass 1.0 kg
+  x (-0.1, 0.0) m
+  v (0.0, 0.0) m/s
+  charge 1e-09 C
+
+body "-1 nC"
+  mass 1.0 kg
+  x (0.1, 0.0) m
+  v (0.0, 0.0) m/s
+  charge -1e-09 C
+
+stop at 1.0 s
+

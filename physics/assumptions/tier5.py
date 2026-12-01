@@ -139,7 +139,7 @@ ASSUMPTIONS = (
             f"{_WORLD}.restart",
             f"{_WORLD}.applied_accelerations",
             "simulation.scene.Scene.estimate_trust",
-            "simulation.scene.Scene.step",
+            "simulation.scene.Scene._step_once",
             "simulation.readings.world_estimate",
         ],
         [

@@ -25,3 +25,23 @@ def test_huygens_printed_fall_in_one_second_gives_g_within_its_range_of_the_mode
     assert HUYGENS_FALL.value.value == pytest.approx(15.625 * 0.3139, rel=1e-12)
     assert HUYGENS_G.lower <= G_MODERN <= HUYGENS_G.upper
     assert abs(HUYGENS_G.value - G_MODERN) / G_MODERN < 0.01
+
+
+def test_the_faller_reaches_6_m_per_s_at_one_third_of_a_second_and_the_stop_is_the_step_that_notices_it():
+    # Stop 1 review (HUYGENS_THEOREMS_ON_CIRCLES): the event is located by its window and calculator, and the stop
+    # reads the speed at the step's end (A0.28), one step past the event, as every watch's stop does.
+    from mathematics.quantity import decimal, METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND
+    from mathematics.vector import Vector2
+    from simulation import presets
+    from simulation.scene import Scene
+
+    preset = next(p for p in presets.ALL if p.key == "HUYGENS_THEOREMS_ON_CIRCLES")
+    scene = Scene()
+    preset.build(scene)
+    assert scene.run()
+    [velocity_watch, position_watch] = scene.watches()[-2:]
+    [event] = scene.occurrences(velocity_watch)
+    assert event.validated
+    assert event.window.lower <= 1.0 / 3.0 <= event.window.upper  # 0.3335 +- 0.00051 s holds 1/3 s
+    assert abs(event.calculator.value - 1.0 / 3.0) < 1e-6  # the calculator's moment, 0.333333 s
+    assert scene.time.value == pytest.approx(0.334, abs=1e-9)  # the step that notices the stop ends at 0.334 s

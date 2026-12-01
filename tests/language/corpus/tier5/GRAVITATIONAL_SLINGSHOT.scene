@@ -1,0 +1,21 @@
+language 1
+scene "A gravitational slingshot"
+axes 2
+tier 5
+step 50.0 s
+integrator velocity_verlet
+gravitation on
+
+body Planet
+  mass 1.898e+27 kg
+  radius 69911000.0 m
+  x (0.0, 0.0) m
+  v (-13000.0, 0.0) m/s
+
+body Probe
+  mass 800.0 kg
+  x (-1500000000.0, -240600000.0) m
+  v (10000.0, 0.0) m/s
+
+stop at 140000.0 s
+

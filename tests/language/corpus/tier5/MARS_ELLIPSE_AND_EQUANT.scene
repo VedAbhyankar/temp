@@ -1,0 +1,21 @@
+language 1
+scene "Kepler's Mars: the ellipse against the equant"
+axes 2
+tier 5
+step 43200.0 s
+integrator velocity_verlet
+gravitation on
+
+body Sun
+  mass 1.98841e+30 kg
+  radius 695700000.0 m
+  x (0.0, 0.0) m
+  v (0.00713707, -0.00302236) m/s
+
+body Mars
+  mass 6.41691e+23 kg
+  x (69331851000.0, 218258780000.0) m
+  v (-22115.66, 9365.412) m/s
+
+stop at 59356800.0 s
+

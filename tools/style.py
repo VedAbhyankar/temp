@@ -129,6 +129,10 @@ ALLOW = [
     ),
     ("refused to do so, and instead started precessing", "a quotation: the source's words keep their form"),
     ("for some reason refused to do so", "a quotation: the source's words keep their form"),
+    (
+        "tier 0, not stated; the constructs need tier 0.",
+        "the compiler's own output, quoted from a run in docs/language/tutorial/",
+    ),
 ]
 
 

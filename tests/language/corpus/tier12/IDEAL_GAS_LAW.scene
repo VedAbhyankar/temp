@@ -1,0 +1,10 @@
+language 1
+scene "The ideal gas law as a dilute limit"
+axes 2
+tier 12
+step 2e-11 s
+# not yet: add_gas('Dense', seed=..., low=..., settle=...)
+# not yet: add_gas('Middling', seed=..., low=..., settle=...)
+# not yet: add_gas('Dilute', seed=..., low=..., settle=...)
+stop at 3e-09 s
+

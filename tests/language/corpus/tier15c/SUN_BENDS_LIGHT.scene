@@ -1,0 +1,14 @@
+language 1
+scene "Starlight at the Sun's limb: 1.75 arcseconds, not Soldner's 0.88"
+axes 2
+tier 15c
+body Sun
+  gm 132712440040999993344 m^3/s^2 +- 30000005120 m^3/s^2
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+body Ray
+  gm 1.0 m^3/s^2
+  x (-20871000000.0, 695700000.0) m
+  v (299792458.0, 0.0) m/s
+

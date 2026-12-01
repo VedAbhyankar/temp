@@ -4,6 +4,8 @@ left-handed world, and the flat cross product at its start and at its landing.""
 
 import pytest
 
+from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from physics.kinematics import helix
 from simulation import handedness, presets
 from simulation.scene import Scene
 
@@ -58,3 +60,21 @@ def test_the_flat_cross_product_starts_at_thirty_and_lands_at_minus_seven_point_
     landing = scene.reading(ball.id)
     assert scene.time.value == pytest.approx(1.604, abs=1e-3)  # the record's pull, 9.820223 m/s^2 (P12)
     assert scene.cross(landing.x, landing.v).value == pytest.approx(-7.72, abs=0.02)
+
+
+def test_a_helix_climbing_along_z_refuses_the_switch_to_two_axes_and_keeps_its_three():
+    scene = run("MIRROR_HELIX")  # A1.14: the helices' climb is a z of 0.6 m/s at the start
+    with pytest.raises(ValueError, match="z = "):
+        scene.set_axes(2)
+    assert scene.axes == 3
+    assert scene.prescribed_paths()["Right helix"].path.state(0.0 * SECOND).v.axes == 3
+
+
+def test_a_helix_that_stays_in_its_plane_turns_to_two_axes_and_reads_two_components():
+    scene = Scene()
+    scene.set_axes(3)  # a scene of one axis holds no path (A1.25)
+    flat = helix.helix(decimal("0.5", METRE), decimal("2", SECOND**-1), 0.0 * METRE_PER_SECOND)
+    scene.add_path("Flat wheel", flat)
+    scene.set_axes(2)  # every z of the path is exactly zero: the switch is made
+    assert scene.axes == 2
+    assert scene.path_state("Flat wheel", decimal("0.5", SECOND)).v.axes == 2

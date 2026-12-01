@@ -1,0 +1,13 @@
+language 1
+scene "The cycloid's radius of curvature"
+axes 2
+tier 1
+step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+path Rim
+  kind cycloid
+  start (0.0 m, 0.0 m)
+  radius 1.0 m
+  rate 1.0 rad/s
+
+stop at 3.1416 s (3.1415999999999995 to 3.1416000000000004)
+

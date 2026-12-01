@@ -1,0 +1,9 @@
+language 1
+scene "Spins in four axes"
+axes 1
+tier 12
+step 1e-11 s
+# not yet: add_spin_lattice('8^4 at t = 6.68', axes=..., algorithm=..., seed=..., sweep_time=...)
+# not yet: add_spin_lattice("8^4 at t = 8, Weiss's t_c", axes=..., algorithm=..., seed=..., sweep_time=...)
+stop at 1e-09 s
+

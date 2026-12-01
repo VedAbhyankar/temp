@@ -1,0 +1,22 @@
+language 1
+scene "A cavity's standing wave at 2.447 GHz"
+axes 1
+tier 11c
+step 1.6678e-12 s
+# not yet: add_field_grid('line', cells=..., cell=..., courant=..., boundary=...)
+# not yet: add_field_source('magnetron', 'line', 'oscillating', angular_frequency=...)
+# not yet: add_probe('hot 1', 'line')
+# not yet: add_probe('hot 2', 'line')
+# not yet: add_probe('hot 3', 'line')
+# not yet: add_probe('hot 4', 'line')
+# not yet: add_probe('cold 1', 'line')
+# not yet: add_probe('cold 2', 'line')
+# not yet: add_probe('cold 3', 'line')
+
+body "Probe charge"
+  x 0.030625 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 5e-09 s
+

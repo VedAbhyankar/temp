@@ -1,14 +1,7 @@
 """Newton's polygon: a body kicked toward the centre at n equal intervals (Principia, Book I, Prop. 1; Pass 1, P7).
 
-A body moves uniformly along a side, and at each vertex a kick toward the centre turns its velocity by the angle
-ωΔt = 2π/n. The vertices lie on the circle, vertex k at the angle 2πk/n about the centre, reached at t_k = kΔt with
-Δt = T/n. Between kicks the acceleration is zero; at the vertices the velocity turns (the kicks, which are impulses in the
-limit of the polygon). The criterion of the passage (A1.32) is the angle turned between
-kicks, ωΔt = 2π/n: the polygon stands for the circle to the model error of its gap, R(ωΔt)²/8 (the first-order
-term; the exact gap is R(1 − cos(ωΔt/2)) ≤ R(ωΔt)²/8, from 1 − cos x ≤ x²/2).
-
 Derivation: docs/notes/tier_notes/tier1.md, re-opening 30; the passage's statement in A1.32.
-"""
+Proof: tier1.md, "Methods and proofs", `polygon.py`, the module."""
 
 TIER = (1, "")  # the tier that introduced this module
 
@@ -47,18 +40,24 @@ def polygon_path(centre, radius, period, n):
 
     On the side from vertex k to vertex k+1, reached in the interval [kΔt, (k+1)Δt), the place is linear in time and
     the velocity constant; the acceleration is zero, and the kicks are the turns of the velocity at the vertices.
+    The polygon closes at the period: past it, the turn repeats (t is read modulo the period).
     Its finite differences of order three and four do not hold across a kink, so no truncation is declared for it.
     """
     dt = period / n
     vertices = polygon_vertices(centre, radius, n)
 
+    def within_turn(t):
+        # the moment within the turn: the polygon closes at the period, so its turn repeats (A1.32)
+        turns = t.value // period.value
+        return t - turns * period
+
     def side(t):
-        k = min(max(int(t.value // dt.value), 0), n - 1)
+        k = min(max(int(within_turn(t).value // dt.value), 0), n - 1)
         return k, vertices[k], vertices[(k + 1) % n]
 
     def place(t):
         k, start, end = side(t)
-        return start + ((t - k * dt) / dt) * (end - start)
+        return start + ((within_turn(t) - k * dt) / dt) * (end - start)
 
     def velocity(t):
         _, start, end = side(t)
@@ -70,5 +69,5 @@ def polygon_path(centre, radius, period, n):
     def bound(order, t0, t1):  # the kinks: no derivative bound of order 3 or 4 holds across a vertex
         raise ValueError("a polygon's sides are not smooth at a kick: no derivative bound (A1.32)")
 
-    return Path("polygon", {"radius": radius, "kicks": n, "period": period},
+    return Path("polygon", {"centre": centre, "radius": radius, "kicks": n, "period": period},
                 place, velocity, acceleration, bound)

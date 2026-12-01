@@ -1,0 +1,17 @@
+language 1
+scene "A universe with a magnetic pole"
+axes 3
+tier 11a
+step 1.04397e-10 s
+electrostatics off
+bend A11.9 off
+# not yet: add_monopole('Pole')
+
+body Proton
+  mass 0.00000000000000000000000000167262192594999995 kg +- 0.00000000000000000000000000000000000156000055 kg
+  x (0.01, 0.0, 0.0) m
+  v (0.0, 100000.0, 0.0) m/s
+  charge 1.602176634e-19 C
+
+stop at 1.04397e-07 s
+

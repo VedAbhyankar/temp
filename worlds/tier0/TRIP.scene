@@ -1,0 +1,16 @@
+language 1
+scene "Accelerate, cruise, brake"
+axes 1
+tier 0
+step 0.01 s (0.009999999999999998 to 0.010000000000000002)
+
+body Car
+  x 0.0 m
+  v 0.0 m/s
+  a 2.0 m/s^2
+
+accelerate Car by -2.0 m/s^2 from 10.0 s
+accelerate Car by -4.0 m/s^2 from 30.0 s
+watch w1: Car.v.x reaches 0.0 m/s
+stop when w1
+

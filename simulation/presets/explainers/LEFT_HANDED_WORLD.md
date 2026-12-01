@@ -14,17 +14,21 @@ The same wheel as in the right-hand rule: a valve at 0.5 m from the hub, turning
 
 Show the position and the velocity, and the frame's axes labelled left-handed.
 
-At t = 3 s, the valve is at (0.480, −0.140, 0) m, moving at (0.279, 0.960, 0) m/s. The motion is the one the right-hand wheel had: the same place, the same velocity, the same acceleration of 2.00 m/s² pointing at the hub.
+At t = 0 s, the valve is at (0.5, 0, 0) m, moving at (0, 1, 0) m/s. The scene's cross product reads r × v as (0, 0, −0.5) m²/s, the reverse of the right-hand wheel's (0, 0, 0.5) m²/s. The angular velocity ω = r × v / r² is (0, 0, −2) rad/s.
 
-The scene reads r × v as (0, 0, −0.5) m²/s, and ω as (0, 0, −2) rad/s. The same counterclockwise turning is now written as a clockwise one, since the axle the world names is reversed. The frame's triple product is −1, so the frame is left-handed, as the bend says.
+At t = 0.786 s, the step after the quarter turn, the valve is at (−0.000602, 0.5, 0) m, moving at (−0.999999, −0.001204, 0) m/s, with acceleration (0.002407, −2, 0) m/s². These are the printed values of the right-hand wheel at this step, to the run's ranges.
+
+At t = 3 s, the run stops. The valve is at (0.480085, −0.139708, 0) m, moving at (0.279415, 0.96017, 0) m/s, with acceleration (−1.92034, 0.558831, 0) m/s². These are the right-hand wheel's values too, and the scene reads its r × v as (0, 0, −0.5) m²/s.
 
 ### What it shows
 
-Handedness is a choice of names; the wheel itself is the same wheel. The scene reads B in neither world here: a scene holding a magnet, a wire, a charge, a moving field or a rigid body refuses the bend, since the engine computes their B, their Lorentz force and their torques by its right-handed product (A1.27). Nothing the valve does changes: its place, its speed and its acceleration are the same numbers, and the wheel turns the same way in the room. What changes is the direction the scene calls the axle, which is the sign of every cross product. A physicist who reads ω = −2 rad/s in the left-handed world and +2 rad/s in ours is describing one wheel, and the rule that relates the two is the sign of the cross product.
+Handedness is a choice of names: the wheel is the same wheel. The places, velocities and accelerations are the same numbers in both worlds. Every cross product the scene reads changes sign, so the axle the world names points the other way, and a turning counterclockwise in the right-hand world reads as turning clockwise here.
+
+The 2D/3D switch: this preset is in three axes, with the wheel in the plane z = 0. The Scene accepts the switch to two axes. In the plane the sign of the axle is not drawn, so the reversal appears only in the numbers of the cross product.
 
 ### Try
 
-Bend the world to left-handed and add a second valve turning the other way, at −2 rad/s. In our world the two axles point in opposite directions. In the left-handed world they still point in opposite directions: the first reads −2 rad/s and the second +2 rad/s. Their difference, an axial vector of its own, changes sign from +4 to −4 rad/s along z, while its size, 4 rad/s, and the 180° between the two axles are the same in both worlds.
+Bend the world to left-handed and add a second valve turning the other way, at −2 rad/s. In the left-handed world the first valve, at +2 rad/s, reads r × v = (0, 0, −0.5) m²/s, so ω = −2 rad/s. The second valve reads −0.5 m²/s in the right-hand world, and the bend flips that to +0.5 m²/s, so ω = +2 rad/s. The difference of the two angular velocities, first minus second, is −4 rad/s along z in this world, against +4 rad/s in ours. The places and speeds of the two valves are the same in both worlds.
 
 ### Build it yourself
 

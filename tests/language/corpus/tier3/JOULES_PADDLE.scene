@@ -1,0 +1,18 @@
+language 1
+scene "Joule's paddle-wheel, 1849"
+axes 2
+tier 3
+step 0.0005 s
+planet earth
+# not yet: field_at()
+
+body Weights
+  mass 26.19535528299315 kg +- 0.00000015774316 kg
+  x (0.0 m, 1.6002 m +- 0.0000000000000005 m)
+  v (0.0, 0.0) m/s
+
+# not yet: set_drag('obj1')
+# not yet: set_heat_bath()
+watch w1: Weights.y reaches 0.0 m
+stop when w1
+

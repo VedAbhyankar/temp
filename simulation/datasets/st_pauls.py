@@ -94,50 +94,65 @@ def _mean_and_sigma(texts):
     return f"{mean:.4f}", f"{spread / len(values) ** 0.5:.4f}"
 
 
+# Each figure printed without an uncertainty and with no instrument's resolution cited: a statement,
+# no sigma, undecided (data.md: a least count is a cited resolution or an exact computation's rounding)
+PRINTED = "printed to its last digit, no resolution cited: no sigma (undecided)."
+
+
 def _rows():
     rows = [
-        stated("Exp. 13, height of the fall, feet", "220", DIMENSIONLESS, MOTTE),
-        stated("Exp. 14, height of the fall, feet", "272", DIMENSIONLESS, MOTTE),
+        stated("Exp. 13, height of the fall, feet", "220", DIMENSIONLESS, MOTTE,
+               note="Printed in whole feet. " + PRINTED),
+        stated("Exp. 14, height of the fall, feet", "272", DIMENSIONLESS, MOTTE,
+               note="Printed in whole feet. " + PRINTED),
         stated("Exp. 13, Newton's correction for the table, seconds", "0.3", DIMENSIONLESS,
                MOTTE, note="18 thirds of a second, from the quicksilver globes' lag behind "
-               "Galileo's 3\" 42''' for 220 ft"),  # fmt: skip
-        stated("Exp. 13 and 14, density of rain-water over air", "860", DIMENSIONLESS, MOTTE),
+               "Galileo's 3\" 42''' for 220 ft; 'about', with no bound printed: no sigma"),  # fmt: skip
+        stated("Exp. 13 and 14, density of rain-water over air", "860", DIMENSIONLESS, MOTTE,
+               note="Printed as a whole number. " + PRINTED),
         stated("Newton's fall in vacuo in one second, inches", "193.3333", DIMENSIONLESS,
-               MOTTE, note="193 1/3 inches, as Prop. 40 uses it"),  # fmt: skip
+               MOTTE, note="193 1/3 inches, as Prop. 40 uses it; derived from his theory and the "
+               "pendulum, and no fall was timed: no sigma (undecided)"),  # fmt: skip
     ]
     for n, (weight, diameter, printed, seconds) in enumerate(AIR_GLOBES, 1):
         rows += [
-            stated(f"Exp. 13, air globe {n}, weight, grains", weight, DIMENSIONLESS, MOTTE),
-            stated(f"Exp. 13, air globe {n}, diameter, inches", diameter, DIMENSIONLESS, MOTTE),
+            stated(f"Exp. 13, air globe {n}, weight, grains", weight, DIMENSIONLESS, MOTTE,
+                   note="A whole grain. " + PRINTED),
+            stated(f"Exp. 13, air globe {n}, diameter, inches", diameter, DIMENSIONLESS, MOTTE,
+                   note="Printed in inches. " + PRINTED),
             measured(f"Exp. 13, air globe {n}, time of falling", seconds, READING, SECOND,
                      MOTTE, kind="maximum", note=f"printed {printed}\"; read to a quarter "
                      "second on a seconds pendulum, within an eighth either way"),  # fmt: skip
             stated(f"Exp. 13, air globe {n}, Newton's corrected time", NEWTON_CORRECTED[n - 1],
-                   SECOND, MOTTE),  # fmt: skip
+                   SECOND, MOTTE, note="Printed in seconds and thirds. " + PRINTED),  # fmt: skip
             stated(f"Exp. 13, air globe {n}, Newton's theory, space in feet",
                    NEWTON_SPACES_FEET[n - 1], DIMENSIONLESS, MOTTE,
-                   note=f"printed {NEWTON_SPACES[n - 1]}"),  # fmt: skip
+                   note=f"printed {NEWTON_SPACES[n - 1]}; " + PRINTED),  # fmt: skip
         ]
     for n, (weight, diameter, printed, seconds, bound) in enumerate(MERCURY_GLOBES, 1):
         rows += [
-            stated(f"Exp. 13, mercury globe {n}, weight, grains", weight, DIMENSIONLESS, MOTTE),
+            stated(f"Exp. 13, mercury globe {n}, weight, grains", weight, DIMENSIONLESS, MOTTE,
+                   note="A whole grain. " + PRINTED),
             stated(f"Exp. 13, mercury globe {n}, diameter, inches", diameter, DIMENSIONLESS,
-                   MOTTE),  # fmt: skip
+                   MOTTE, note="Printed in inches. " + PRINTED),  # fmt: skip
             measured(f"Exp. 13, mercury globe {n}, time of falling", seconds, bound, SECOND,
                      MOTTE, kind="maximum", note=f"printed {printed}\""),  # fmt: skip
         ]
     for n, (weight, diameter, times) in enumerate(BLADDERS, 1):
         mean, sigma = _mean_and_sigma(times)
         rows += [
-            stated(f"Exp. 14, bladder {n}, weight, grains", weight, DIMENSIONLESS, MOTTE),
-            stated(f"Exp. 14, bladder {n}, diameter, inches", diameter, DIMENSIONLESS, MOTTE),
+            stated(f"Exp. 14, bladder {n}, weight, grains", weight, DIMENSIONLESS, MOTTE,
+                   note="Printed to a grain, a half or an eighth. " + PRINTED),
+            stated(f"Exp. 14, bladder {n}, diameter, inches", diameter, DIMENSIONLESS, MOTTE,
+                   note="Printed in inches. " + PRINTED),
             measured(f"Exp. 14, bladder {n}, mean time of falling", mean, sigma, SECOND, MOTTE,
                      note="the mean of four times (two drops, ground and top); sigma from "
                      "their scatter over sqrt 4; flutter, which lengthens, unbounded"),  # fmt: skip
             stated(f"Exp. 14, bladder {n}, time in Newton's table", BLADDER_TABLE_TIMES[n - 1],
-                   SECOND, MOTTE),  # fmt: skip
+                   SECOND, MOTTE, note="Printed to a second or an eighth. " + PRINTED),  # fmt: skip
             stated(f"Exp. 14, bladder {n}, Newton's theory, space in feet",
-                   BLADDER_SPACES_FEET[n - 1], DIMENSIONLESS, MOTTE),  # fmt: skip
+                   BLADDER_SPACES_FEET[n - 1], DIMENSIONLESS, MOTTE,
+                   note="Printed to an inch, or a foot for '282'. " + PRINTED),  # fmt: skip
         ]
     return rows
 

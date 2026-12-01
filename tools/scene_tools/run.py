@@ -1,0 +1,208 @@
+"""`run FILE` (T8): checks, lowers and runs a program to its stop (W5), then prints each watch's window and each answer of
+W6 to W9 with its range and its label, proven or estimated, and each E802 with its span. A program that holds an error is
+printed as `check` prints it, exit 1; a program the compiler cannot lower yet (a sweep, W1) gives its reason, exit 2.
+
+The helpers `execute` and `answer_lines` are shared with `ask` (ask.py): one run of a program's text, its answers printed
+the same way. Standard library and simulation/language only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from mathematics.vector import Vector
+from simulation import data
+from simulation.language import answers as A
+from simulation.language import errors, numbers
+from simulation.language import pipeline
+from simulation.language import run as R
+
+
+def run(argv) -> int:
+    parser = argparse.ArgumentParser(prog="world.py run", description="Check, run to the stop, and answer (T8).")
+    parser.add_argument("file", metavar="FILE")
+    args = parser.parse_intermixed_args(argv)
+    path = Path(args.file)
+    if not path.exists():
+        print(f"run: {args.file}: no such file.", file=sys.stderr)
+        return 2
+    outcome = execute(path.read_text(encoding="utf-8"), file=args.file, folder=path.parent)
+    if outcome.text:
+        print(outcome.text)
+        return outcome.status
+    if outcome.family is not None:
+        print(family_table(outcome.family, outcome.sources))
+        return outcome.status
+    print(f"{path.name}: run to {outcome.result.stop}.")
+    for line in watch_lines(outcome.result, outcome.form):
+        print(line)
+    for line in answer_lines(outcome.answered, outcome.sources):
+        print(line)
+    return outcome.status
+
+
+class Outcome:
+    """A run's outcome: its status (0 done, 1 an error of the person's, 2 the compiler's), the text of its error or
+    reason (`text`, empty when it ran), and on a run: the run, the form, the answers (W6 to W9) and the sources."""
+
+    def __init__(self, status, text="", result=None, form=None, answered=None, sources=None, family=None):
+        self.status, self.text = status, text
+        self.result, self.form, self.answered, self.sources = result, form, answered, sources or {}
+        self.family = family  # a program with sweeps: one (key, run, answers, errors) a member (W1), else None
+
+
+def execute(text: str, *, file: str, folder=None) -> Outcome:
+    """One run of a program's text: its checks, its lowering, the run to its stop, and its answers (W6 to W9)."""
+    checked = pipeline.check(text, file=file, folder=folder)
+    sources = {file: tuple(text.split("\n"))}
+    if checked.compiler_failed:
+        return Outcome(2, errors.format_report(checked.errors, checked.sources), sources=sources)
+    if checked.errors:
+        report = errors.format_report(checked.errors, checked.sources) + "\n" + pipeline.summary_text(checked)
+        return Outcome(1, report, sources=sources)
+    if checked.family:
+        return family_outcome(checked.family, file, sources)
+    if checked.form is None:
+        return Outcome(2, f"run: {file}: {checked.lowering}.", sources=sources)
+    result = R.run(checked.form)
+    if not result.ok:
+        status = 2 if any(error.code == "E901" for error in result.errors) else 1
+        return Outcome(status, errors.format_report(result.errors, sources), sources=sources)
+    answered = A.answer_questions(result, checked.form)
+    status = 1 if any(a.error is not None for a in answered) else 0
+    return Outcome(status, "", result, checked.form, answered, sources)
+
+
+def family_outcome(family, file: str, sources) -> Outcome:
+    """Each member of a family run to its stop and answered (W1): one row a member, its answers in order, and the errors of
+    the members that do not run. The status is 1 where a member holds an error of the person's, else 0."""
+    rows, status = [], 0
+    for key, form in family:
+        result = R.run(form)
+        if not result.ok:
+            status = 1
+            rows.append((key, None, [errors.format_error(error, sources) for error in result.errors]))
+            continue
+        answered = A.answer_questions(result, form)
+        if any(answer.error is not None for answer in answered):
+            status = 1
+        rows.append((key, answered, []))
+    return Outcome(status, "", sources=sources, family=rows)
+
+
+def family_table(rows, sources) -> str:
+    """The table of a family's answers (W1): a row a member, a column a named answer, each cell its value with its
+    range and its label, or E802 where the run cannot answer it; the errors and the E802 blocks follow the table."""
+    answers = next((answered for _key, answered, _errs in rows if answered), [])
+    names = [answer.name or f"answer {index}" for index, answer in enumerate(answers, start=1)]
+    table = [["member"] + names]
+    notes = []
+    for key, answered, run_errors in rows:
+        if answered is None:
+            table.append([key] + ["error"] * len(names))
+            notes.extend(run_errors)
+            continue
+        cells = [key]
+        for answer in answered:
+            if answer.error is not None:
+                cells.append("E802")
+                notes.append(errors.format_error(answer.error, sources))
+            elif isinstance(answer.value, data.Comparison):
+                cells.append(answer.label)
+            else:
+                cells.append(f"{value_text(answer.value)}, {answer.label}")
+        table.append(cells)
+    widths = [max(len(row[column]) for row in table) for column in range(len(table[0]))]
+    lines = ["  ".join(cell.ljust(width) for cell, width in zip(row, widths)).rstrip() for row in table]
+    return "\n".join(lines + notes)
+
+
+def watch_lines(result, form) -> list:
+    """Each watch's window (W6), one line a watch (T8)."""
+    lines = []
+    for watch in form.watches:
+        lines.append("  " + watch_line(result, watch.label))
+    return lines
+
+
+def watch_line(result, label: str) -> str:
+    """A watch's window: the stretch of time its event surely lies in (W6), or E802 where it never fires."""
+    answer = A.answer(result, A.Window(A.Event(label)))
+    if answer.error is not None:
+        return f"{label} never fires in this run."
+    return f"{label} fires at {quantity_text(answer.value)}, proven." if answer.label == "proven" else \
+        f"{label} fires at {quantity_text(answer.value)}, estimated."
+
+
+def answer_lines(answered, sources) -> list:
+    """Each answer as a line: its label or its number, its value with the range, its label; each E802 at its span.
+    An evidence (W9) is a block of lines (evidence_lines)."""
+    lines = []
+    for index, answer in enumerate(answered, start=1):
+        name = answer.name or f"answer {index}"
+        if answer.error is not None:
+            lines.append("  " + errors.format_error(answer.error, sources).replace("\n", "\n  "))
+            continue
+        if isinstance(answer.value, data.Comparison):
+            lines.extend(evidence_lines(answer))
+            continue
+        lines.append(f"  {name} = {value_text(answer.value)}, {answer.label}"
+                     + (f" ({answer.variant})" if answer.variant else "") + ".")
+    return lines
+
+
+def evidence_lines(answer) -> list:
+    """An evidence (W9) as lines: the theory and its verdict, the prediction with its range, the record with its
+    standard uncertainty and its source, then the separation in standard uncertainties (or, with no sigma, the gap),
+    and the model error the program gives, combined with the sigma in quadrature (item 72)."""
+    comparison = answer.value
+    measurement = comparison.measurement
+    lines = [f'  evidence "{comparison.theory}": {comparison.verdict}, {answer.label}.',
+             f"    prediction {quantity_text(comparison.prediction)}."]
+    sigma = getattr(measurement, "sigma", None)
+    record = f"    record {measurement.label}: {quantity_text(measurement.value)}"
+    if sigma is None:
+        lines.append(record + ", printed with no uncertainty (no sigma).")
+    else:
+        lines.append(record + f" +- {quantity_text(sigma)} (one standard uncertainty).")
+    lines.append(f"    source: {measurement.source.citation}, {measurement.source.where}.")
+    if comparison.separation is None:
+        gap = comparison.prediction - measurement.value
+        lines.append(f"    prediction minus record: {quantity_text(gap)}. With no sigma the verdict is undecided"
+                     " (A0.40).")
+    else:
+        lines.append(f"    separation {comparison.separation:.4g} standard uncertainties"
+                     f" (at least {comparison.least:.4g}).")
+    if comparison.model_error is not None:
+        lines.append(f"    model error {quantity_text(comparison.model_error.size)}"
+                     f" ({comparison.model_error.basis}); combined with the sigma: "
+                     f"{quantity_text(comparison.combined)}.")
+    return lines
+
+
+def value_text(value) -> str:
+    """A value of an answer: a quantity with its range, a list of them, or a verdict of compare and evidence."""
+    if isinstance(value, A.Agreement):
+        return f"{value.verdict} (gap {value.gap!r})"
+    if hasattr(value, "verdict") and hasattr(value, "separation"):
+        return f"{value.verdict} ({value.separation!r} standard uncertainties)"
+    if isinstance(value, Vector):  # a vector reading: each component's range, in the axes' order
+        return "(" + ", ".join(quantity_text(component) for component in value) + ")"
+    if isinstance(value, (list, tuple)):
+        return "[" + ", ".join(value_text(item) for item in value) + "]"
+    return quantity_text(value)
+
+
+def quantity_text(q) -> str:
+    """A quantity as K3 and K4 write a range: its value, its unit, its ends (`2.019 s (2.018 to 2.02)`)."""
+    lower, upper = q.value - q.radius, q.value + q.radius
+    unit = numbers.coherent_unit(q.dimension, angle=getattr(q, "angle", 0))
+    text = numbers.print_range(lower, q.value, upper)
+    if " (" in text:
+        number, ends = text.split(" (", 1)
+        text = f"{number} {unit} ({ends}" if unit not in ("", "1") else f"{number} ({ends}"
+    elif unit not in ("", "1"):
+        text = f"{text} {unit}"
+    return text

@@ -1,0 +1,13 @@
+language 1
+scene "The Klein-Nishina cross-section against the photon's energy"
+axes 1
+tier 17b
+step 1.0 s
+
+body "Photon on a free electron, energy swept"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

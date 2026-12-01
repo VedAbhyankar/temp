@@ -1,0 +1,2 @@
+E414_switch_off.scene:3:38-41: error E414: step is no switch, so the variant cannot turn it off.
+  help: name a switch: relativity, gravitation, electrostatics or third_law.

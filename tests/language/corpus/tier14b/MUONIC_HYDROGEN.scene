@@ -1,0 +1,13 @@
+language 1
+scene "Muonic hydrogen: a muon for the electron shrinks the atom 186 times"
+axes 1
+tier 14b
+step 1.0 s
+
+body "Muonic hydrogen"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

@@ -3,22 +3,7 @@
 Galileo released a ball on a ramp from five heights, 300 to 1000 punti, and recorded where it landed from a table 828
 punti high (simulation/datasets/galileo.py). The ball rolled.
 
-Energy at the table's edge. A ball of mass m and radius r falls a height h, and at the edge it has translational speed
-v and angular speed ω. Without slipping ω = v/r, and energy is kept: m g h = ½ m v² + ½ I ω² = ½ m v² (1 + I/(m r²)).
-So v² = 2 g h / (1 + k) with k = I/(m r²). A sliding body has no rotation: k = 0 and v² = 2 g h. The moment of inertia
-is Tier 6's `Ball.inertia`, I = (2/5) m r² for a solid sphere, so k = 2/5 and v² = (10/7) g h. The mass and the radius
-cancel from k; the ball's radius is chosen and does not enter the speed.
-
-Landings. Leaving the edge horizontally, every ball falls H in t = √(2H/g), so d = v t and d² = 4 h H/(1 + k): the
-sliding landing √(4 h H) and the rolling landing √(20 h H / 7), in punti, with g and the punto cancelled.
-
-The comparison. The sliding law omits the rotation: its first omitted term is the rotational share of the energy, and
-its model error is the difference between the two landings. The sliding row carries that difference as its model error
-(DATA.md, item 72); the rolling row carries none, and names its idealisations, the groove and the ball's slipping, as its
-limits. The verdicts are the comparison's (readings.evidence), in standard deviations; none is written here.
-
-The earth's pull is `scene.set_planet("earth")`, with g = GM/R² from physics/gravitation/units.py.
-"""
+Proof: tier1.md, "Methods and proofs", `tier1_folio.py`, the module."""
 
 from mathematics.quantity import (
     DIMENSIONLESS,
@@ -33,6 +18,7 @@ from mathematics.vector import Vector2
 from mathematics.units_dynamics import KILOGRAM
 from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 from physics.rotation.shapes import Ball
+from simulation.data import ModelError
 from simulation.datasets.galileo import FOLIO_116V_LANDINGS, HEIGHTS_116V, PUNTO, TABLE_116V
 from simulation.presets.preset import Preset
 
@@ -87,8 +73,12 @@ def _flight_evidence(scene):
     for text, landing in zip(HEIGHTS_116V, FOLIO_116V_LANDINGS):
         sliding, rolling = _landing(text, False), _landing(text, True)
         omitted = abs(sliding - rolling)  # the first omitted term: the rotational share of the energy
+        # A0.40, item 72: the model error is a standard uncertainty, combined in quadrature with the
+        # measured sigma by compare; the prediction's range stays the law's own
+        model = ModelError(omitted, "first omitted term",
+                           "the rotation the law omits: the difference of the sliding and rolling landings")
         rows.append((f"Slides from {text} punti: d = sqrt(4 h H), its model error the rotation omitted",
-                     sliding.widened_by(omitted), landing))
+                     sliding, landing, model))
     for text, landing in zip(HEIGHTS_116V, FOLIO_116V_LANDINGS):
         rows.append((f"Rolls from {text} punti: d = sqrt(4 h H / (1 + k)), its limits the groove and slipping",
                      _landing(text, True), landing))

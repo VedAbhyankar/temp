@@ -1,0 +1,16 @@
+language 1
+scene "A push added to gravity"
+axes 1
+tier 0
+step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+
+body Ball
+  x 100.0 m
+  v 0.0 m/s
+  a -surface_pull(earth)
+
+accelerate Ball by 6.0 m/s^2 from 3.0 s
+model error "the uniform field over the fall" 0.000308278442549342 m/s^2 (0.00030827844069317655 to 0.0003082784444055073) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+watch w1: Ball.x reaches 0.0 m
+stop when w1
+

@@ -1,0 +1,334 @@
+# The unit table of version 1 (rule L12 of docs/project/plans/language_spec.md; row I7 of section 6.2).
+# A row: name; name_text, the unit's name as the text reads it ("the gram", read by E303); dimension, the exponents of mass, length, time, current and temperature (an omitted exponent is 0,
+# as I7's own example writes it); angle, the angle exponent (S11, D6); kind, one of exact, enclosure, measured;
+# scale, an exact rational "p" or "p/q" (kind exact); by, the engine function that encloses an irrational factor
+# (kind enclosure); dataset and label, the record whose 3 sigma range enters as the scale (kind measured, D13);
+# source; since, the version that added the row. A version adds rows and removes none (L12).
+
+# The SI prefixes and the SI's base units: exact.
+[[unit]]
+name = "m"
+name_text = "the metre"
+dimension = { length = 1 }
+angle = 0
+kind = "exact"
+scale = "1"
+source = "the metre, the SI's unit of length"
+since = 1
+
+[[unit]]
+name = "km"
+name_text = "the kilometre"
+dimension = { length = 1 }
+angle = 0
+kind = "exact"
+scale = "1000"
+source = "the SI prefix kilo, 10^3, exact"
+since = 1
+
+[[unit]]
+name = "cm"
+name_text = "the centimetre"
+dimension = { length = 1 }
+angle = 0
+kind = "exact"
+scale = "1/100"
+source = "the SI prefix centi, 10^-2, exact"
+since = 1
+
+[[unit]]
+name = "mm"
+name_text = "the millimetre"
+dimension = { length = 1 }
+angle = 0
+kind = "exact"
+scale = "1/1000"
+source = "the SI prefix milli, 10^-3, exact"
+since = 1
+
+[[unit]]
+name = "um"
+name_text = "the micrometre"
+dimension = { length = 1 }
+angle = 0
+kind = "exact"
+scale = "1/1000000"
+source = "the SI prefix micro, 10^-6, exact (written u for micro, L2)"
+since = 1
+
+[[unit]]
+name = "nm"
+name_text = "the nanometre"
+dimension = { length = 1 }
+angle = 0
+kind = "exact"
+scale = "1/1000000000"
+source = "the SI prefix nano, 10^-9, exact"
+since = 1
+
+[[unit]]
+name = "s"
+name_text = "the second"
+dimension = { time = 1 }
+angle = 0
+kind = "exact"
+scale = "1"
+source = "the second, the SI's unit of time"
+since = 1
+
+[[unit]]
+name = "ms"
+name_text = "the millisecond"
+dimension = { time = 1 }
+angle = 0
+kind = "exact"
+scale = "1/1000"
+source = "the SI prefix milli, 10^-3, exact"
+since = 1
+
+[[unit]]
+name = "us"
+name_text = "the microsecond"
+dimension = { time = 1 }
+angle = 0
+kind = "exact"
+scale = "1/1000000"
+source = "the SI prefix micro, 10^-6, exact"
+since = 1
+
+[[unit]]
+name = "ns"
+name_text = "the nanosecond"
+dimension = { time = 1 }
+angle = 0
+kind = "exact"
+scale = "1/1000000000"
+source = "the SI prefix nano, 10^-9, exact"
+since = 1
+
+[[unit]]
+name = "ps"
+name_text = "the picosecond"
+dimension = { time = 1 }
+angle = 0
+kind = "exact"
+scale = "1/1000000000000"
+source = "the SI prefix pico, 10^-12, exact"
+since = 1
+
+# The units of time beyond the SI: exact (the SI Brochure's table 8). The minute is spelled minute (D33).
+[[unit]]
+name = "minute"
+name_text = "the minute"
+dimension = { time = 1 }
+angle = 0
+kind = "exact"
+scale = "60"
+source = "the SI Brochure (9th edition), table 8: 1 min = 60 s, exact"
+since = 1
+
+[[unit]]
+name = "h"
+name_text = "the hour"
+dimension = { time = 1 }
+angle = 0
+kind = "exact"
+scale = "3600"
+source = "the SI Brochure (9th edition), table 8: 1 h = 3600 s, exact"
+since = 1
+
+[[unit]]
+name = "day"
+name_text = "the day"
+dimension = { time = 1 }
+angle = 0
+kind = "exact"
+scale = "86400"
+source = "the SI Brochure (9th edition), table 8: 1 d = 86400 s, exact (spelled day, D15)"
+since = 1
+
+# Mass: exact, except the dalton, a measured constant.
+[[unit]]
+name = "kg"
+name_text = "the kilogram"
+dimension = { mass = 1 }
+angle = 0
+kind = "exact"
+scale = "1"
+source = "the kilogram, the SI's unit of mass"
+since = 1
+
+[[unit]]
+name = "g"
+name_text = "the gram"
+dimension = { mass = 1 }
+angle = 0
+kind = "exact"
+scale = "1/1000"
+source = "the SI prefix kilo applied to the kilogram: 10^-3 kg, exact"
+since = 1
+
+[[unit]]
+name = "tonne"
+name_text = "the tonne"
+dimension = { mass = 1 }
+angle = 0
+kind = "exact"
+scale = "1000"
+source = "the SI Brochure (9th edition), table 8: 1 t = 10^3 kg, exact (spelled tonne, D15)"
+since = 1
+
+[[unit]]
+name = "Da"
+name_text = "the dalton"
+dimension = { mass = 1 }
+angle = 0
+kind = "measured"
+dataset = "CODATA_2022"
+label = "dalton"
+source = "CODATA 2022 (Mohr et al., Rev. Mod. Phys. 97, 025002, 2025): u = 1.660 539 068 92(52) x 10^-27 kg; enters as its 3 sigma range (D13)"
+since = 1
+
+# Derived SI units: exact.
+[[unit]]
+name = "N"
+name_text = "the newton"
+dimension = { mass = 1, length = 1, time = -2 }
+angle = 0
+kind = "exact"
+scale = "1"
+source = "the newton, kg m s^-2, the SI's definition of its derived unit"
+since = 1
+
+[[unit]]
+name = "J"
+name_text = "the joule"
+dimension = { mass = 1, length = 2, time = -2 }
+angle = 0
+kind = "exact"
+scale = "1"
+source = "the joule, kg m^2 s^-2, the SI's definition of its derived unit"
+since = 1
+
+[[unit]]
+name = "W"
+name_text = "the watt"
+dimension = { mass = 1, length = 2, time = -3 }
+angle = 0
+kind = "exact"
+scale = "1"
+source = "the watt, kg m^2 s^-3, the SI's definition of its derived unit"
+since = 1
+
+[[unit]]
+name = "eV"
+name_text = "the electronvolt"
+dimension = { mass = 1, length = 2, time = -2 }
+angle = 0
+kind = "exact"
+scale = "1602176634/10000000000000000000000000000"
+source = "the electronvolt, 1.602 176 634 x 10^-19 J, exact since the SI of 2019 (SI Brochure, 9th edition)"
+since = 1
+
+[[unit]]
+name = "C"
+name_text = "the coulomb"
+dimension = { time = 1, current = 1 }
+angle = 0
+kind = "exact"
+scale = "1"
+source = "the coulomb, A s, the SI's definition of its derived unit"
+since = 1
+
+[[unit]]
+name = "A"
+name_text = "the ampere"
+dimension = { current = 1 }
+angle = 0
+kind = "exact"
+scale = "1"
+source = "the ampere, the SI's unit of electric current"
+since = 1
+
+[[unit]]
+name = "V"
+name_text = "the volt"
+dimension = { mass = 1, length = 2, time = -3, current = -1 }
+angle = 0
+kind = "exact"
+scale = "1"
+source = "the volt, kg m^2 s^-3 A^-1, the SI's definition of its derived unit"
+since = 1
+
+[[unit]]
+name = "T"
+name_text = "the tesla"
+dimension = { mass = 1, time = -2, current = -1 }
+angle = 0
+kind = "exact"
+scale = "1"
+source = "the tesla, kg s^-2 A^-1, the SI's definition of its derived unit"
+since = 1
+
+[[unit]]
+name = "K"
+name_text = "the kelvin"
+dimension = { temperature = 1 }
+angle = 0
+kind = "exact"
+scale = "1"
+source = "the kelvin, the SI's unit of thermodynamic temperature"
+since = 1
+
+# Angles are a kind of their own (D6, S11): rad has the angle exponent 1, deg and degrees are the irrational
+# factor pi/180, enclosed by the engine's angles.degrees.
+[[unit]]
+name = "rad"
+name_text = "the radian"
+dimension = {}
+angle = 1
+kind = "exact"
+scale = "1"
+source = "the radian, the SI's unit of plane angle, counted as a kind of its own (D6)"
+since = 1
+
+[[unit]]
+name = "deg"
+name_text = "the degree"
+dimension = {}
+angle = 1
+kind = "enclosure"
+by = "mathematics.angles.degrees"
+source = "pi/180 rad, an irrational factor: its proven enclosure is mathematics.angles.degrees"
+since = 1
+
+[[unit]]
+name = "degrees"
+name_text = "the degree"
+dimension = {}
+angle = 1
+kind = "enclosure"
+by = "mathematics.angles.degrees"
+source = "the second spelling of deg (D16): pi/180 rad, enclosed by mathematics.angles.degrees"
+since = 1
+
+# Speeds: exact.
+[[unit]]
+name = "mph"
+name_text = "the mile per hour"
+dimension = { length = 1, time = -1 }
+angle = 0
+kind = "exact"
+scale = "1397/3125"
+source = "the international mile of 1959, 1609.344 m, over the hour of 3600 s: 0.44704 m/s, exact"
+since = 1
+
+[[unit]]
+name = "c"
+name_text = "the speed of light"
+dimension = { length = 1, time = -1 }
+angle = 0
+kind = "exact"
+scale = "299792458"
+source = "the speed of light in vacuum, 299 792 458 m/s, exact by the SI's definition of the metre"
+since = 1

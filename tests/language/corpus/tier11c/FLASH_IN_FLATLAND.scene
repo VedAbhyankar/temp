@@ -1,0 +1,17 @@
+language 1
+scene "A flash in Flatland leaves a wake"
+axes 2
+tier 11c
+step 5e-11 s
+# not yet: add_field_grid('plane', cells=..., cell=..., polarization=...)
+# not yet: paint_field('plane', 'E')
+# not yet: release_field('plane')
+# not yet: add_probe('probe', 'plane')
+
+body "Probe charge"
+  x (0.6, 0.4) m
+  v (0.0, 0.0) m/s
+  a (0.0, 0.0) m/s^2
+
+stop at 1.2e-09 s
+

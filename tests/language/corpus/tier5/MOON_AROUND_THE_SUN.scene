@@ -1,0 +1,28 @@
+language 1
+scene "The Moon's path round the Sun"
+axes 2
+tier 5
+step 3600.0 s
+integrator velocity_verlet
+gravitation on
+
+body Sun
+  mass 1.989e+30 kg
+  radius 695700000.0 m
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+body Earth
+  mass 5.972e+24 kg
+  radius 6371000.0 m
+  x (149600000000.0, 0.0) m
+  v (0.0, 29780.0) m/s
+
+body Moon
+  mass 7.342e+22 kg
+  radius 1737400.0 m
+  x (149984400000.0, 0.0) m
+  v (0.0, 30802.0) m/s
+
+stop at 2551443.0 s
+

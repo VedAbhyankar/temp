@@ -39,6 +39,12 @@ def _value_text(part, digits, ranges=True):
     return f"{number(value, digits)} ± {number(rounded_up(radius), 2)}"
 
 
+def value_with_range(part, digits=6):
+    """One component or scalar part's value with its range, no unit: '20 ± 1e-12'. The
+    labels on the view use it, so a reading on screen carries its range (figure_text's rule)."""
+    return _value_text(part, digits)
+
+
 NAMED_UNITS = {
     "kg m/s^2": "N",  # the newton (Tier 2)
     "kg m^2/s^2": "J",  # the joule, a newton metre (Tier 3)

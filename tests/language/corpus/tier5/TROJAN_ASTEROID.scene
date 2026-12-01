@@ -1,0 +1,30 @@
+language 1
+scene "A Trojan asteroid"
+axes 2
+tier 5
+step 864000.0 s
+integrator velocity_verlet
+gravitation on
+
+body Sun
+  mass 1.989e+30 kg
+  x (-742240868.2, 0.0) m
+  v (0.0, -12.4544838) m/s
+
+body Jupiter
+  mass 1.898e+27 kg
+  x (777827759100.0, 0.0) m
+  v (0.0, 13051.61658) m/s
+
+body "Trojan at L4"
+  mass 1e+18 kg
+  x (388542759100.0, 674261398600.0) m
+  v (-11313.81742, 6519.58105) m/s
+
+body "Asteroid 90 degrees ahead"
+  mass 1e+18 kg
+  x (-742240868.2, 778570000000.0) m
+  v (-13057.84234, -12.4544838) m/s
+
+stop at 374400000.0 s
+

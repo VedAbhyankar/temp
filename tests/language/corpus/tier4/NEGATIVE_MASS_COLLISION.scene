@@ -1,0 +1,22 @@
+language 1
+scene "A negative mass strikes a positive one"
+axes 2
+tier 4
+step 0.001 s
+collisions elastic
+bend A2.2 either
+
+body "Negative mass"
+  mass -1.0 kg
+  radius 0.1 m
+  x (-0.5, 0.0) m
+  v (1.0, 0.0) m/s
+
+body "Positive mass"
+  mass 2.0 kg
+  radius 0.1 m
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+stop at 1.0 s
+

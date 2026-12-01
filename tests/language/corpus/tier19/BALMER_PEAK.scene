@@ -1,0 +1,13 @@
+language 1
+scene "The Balmer lines' peak, and Saha's ionisation of hydrogen"
+axes 1
+tier 19
+step 1.0 s
+
+body "Hydrogen's n = 2 share, at the atmosphere's peak"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

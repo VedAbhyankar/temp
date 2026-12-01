@@ -1,0 +1,22 @@
+language 1
+scene "A negative mass on a spring runs away"
+axes 2
+tier 9
+step 0.0001 s
+integrator velocity_verlet
+bend A2.2 either
+
+body "Positive block"
+  mass 1.0 kg
+  x (1.001, 0.5) m
+  v (0.0, 0.0) m/s
+
+# not yet: add_spring("Positive block's spring", 'obj1', anchor=..., rest_length=...)
+body "Negative block"
+  mass -1.0 kg
+  x (1.001, -0.5) m
+  v (0.0, 0.0) m/s
+
+# not yet: add_spring("Negative block's spring", 'obj2', anchor=..., rest_length=...)
+stop at 0.5 s
+

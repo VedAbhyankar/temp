@@ -58,11 +58,25 @@ def wavelength_rgb(nm):
     return "#" + "".join(f"{round(255 * (c * fade) ** 0.8):02x}" for c in (r, g, b))
 
 
+def _entry_width(entry, size=10):
+    return 34 + 0.64 * size * len(entry[1])
+
+
+def _key_columns(entries, size, rows):
+    """The key's entries in columns of `rows` each: (columns, column widths, the key's width)."""
+    columns = [entries[i:i + rows] for i in range(0, len(entries), rows)]
+    widths = [max(_entry_width(e, size) for e in col) for col in columns]
+    return columns, widths, sum(widths) + 14 * (len(columns) - 1)
+
+
 def _legend(placer, frame, entries, avoid_px, size=10):
-    """A key at the corner of the plotting area where the fewest drawn marks lie."""
-    longest = max(len(e[1]) for e in entries)
-    bw, bh = 34 + 0.64 * size * longest, 17 * len(entries) + 4
+    """A key at the corner of the plotting area where the fewest drawn marks lie. A key taller than the
+    plotting area is laid in columns of the rows the height holds; graph lays a key too wide for the area
+    below the axes (_legend_below)."""
     pad = 8
+    rows = min(len(entries), max(1, int((frame.height - 2 * pad - 4) // 17)))
+    columns, widths, bw = _key_columns(entries, size, rows)
+    bh = 17 * rows + 4
     corners = [
         (frame.left + frame.width - bw - pad, frame.top + pad),
         (frame.left + pad, frame.top + pad),
@@ -79,10 +93,22 @@ def _legend(placer, frame, entries, avoid_px, size=10):
         return inside + 1000 * used
 
     x, y = min(corners, key=score)
-    for k in range(len(entries)):
-        placer.avoid_box((x + 30, y + k * 17 + 2, x + bw, y + k * 17 + 17))
+    for c, col in enumerate(columns):
+        cx = x + sum(widths[:c]) + 14 * c
+        for k in range(len(col)):
+            placer.avoid_box((cx + 30, y + k * 17 + 2, cx + widths[c], y + k * 17 + 17))
     placer.avoid_box((x - 2, y - 2, x + bw, y + bh))
-    return key(x, y + 12, entries, size=size)
+    return "".join(key(x + sum(widths[:c]) + 14 * c, y + 12, col, size=size) for c, col in enumerate(columns))
+
+
+def _legend_below(entries, x, y, avail, size=10):
+    """A key under the axes, from the pixel place (x, y): the fewest columns whose width fits `avail`."""
+    for cols in range(1, len(entries) + 1):
+        rows = -(-len(entries) // cols)
+        columns, widths, bw = _key_columns(entries, size, rows)
+        if bw <= avail:
+            break
+    return "".join(key(x + sum(widths[:c]) + 14 * c, y, col, size=size) for c, col in enumerate(columns)), rows
 
 
 def _legend_row(placer, x, y, entries, limit, size=10):
@@ -105,35 +131,56 @@ def _short(words, limit=30):
 
 def graph(curves, *, xlim, ylim, xticks, yticks, xlabel, ylabel, points=(), width=560, caption="A graph",
           legend=True, height_ratio=(0.62, 0.9)):
-    """Axes with ticks and units, curves (dict(pts, ink, label, dash, band=(lows, highs) optional)), data
+    """Axes with ticks and units, curves (dict(pts, ink, label, dash, band=(lows, highs) optional, key=False to keep
+    a curve out of the legend)), data
     points with error bars (dict(pts=[(x, y, low, high)], ink, label)), and a legend placed where fewest
-    marks lie. `xticks` / `yticks` are lists of (value, label); labels carry the units."""
+    marks lie. `xticks` / `yticks` are lists of (value, label); labels carry the units.
+
+    The right margin holds half the last x tick's label, so that a label at the right end stays in the view box;
+    a legend too wide for the plotting area is set below the axes, in as few columns as its width takes."""
     w, h = width, _h(width, *height_ratio)
     left, top, right, bottom = _margins(width)
     left = max(left, 0.64 * 11 * max(len(t[1]) for t in yticks) + 12)  # room for the widest tick label
+    if xticks:
+        right = max(right, text_box(0, 0, xticks[-1][1], "middle")[2] + 4)  # text_box at x = 0: its right edge is the half width
+    entries = []
+    for c in curves:
+        if c.get("key", True):  # a curve with "key": False is in the figure and not in its legend
+            entries.append((c.get("ink", "range"), _short(c["label"])) + ((c["dash"] and "dash",) if c.get("dash") else ()))
+    for d in points:
+        entries.append((d.get("ink", "truth"), _short(d["label"]), "dot"))
     frame = Frame(left, top, w - left - right, h - top - bottom, xlim, ylim)
+    below = None
+    if legend and entries:
+        pad = 8
+        rows = min(len(entries), max(1, int((frame.height - 2 * pad - 4) // 17)))
+        if _key_columns(entries, 10, rows)[2] > frame.width - 2 * pad:
+            below = True
+            rows = _legend_below(entries, left, 0.0, frame.width)[1]
+            h += 17 * rows + 12  # the key's rows under the axes
     placer = Placer(w, h)
     out = [frame.axes(xticks, yticks, xlabel, ylabel)]
     placer.avoid_axes(frame, xticks, yticks, xlabel, ylabel)
     drawn = []
-    entries = []
     for c in curves:
         if "band" in c:
             xs = [p[0] for p in c["pts"]]
             out.append(band(frame, xs, c["band"][0], c["band"][1], c.get("ink", "range")))
         out.append(line(frame, c["pts"], c.get("ink", "range"), 2.0, c.get("dash")))
         drawn += [(frame.x(a), frame.y(b)) for a, b in c["pts"]]
-        entries.append((c.get("ink", "range"), _short(c["label"])) + ((c["dash"] and "dash",) if c.get("dash") else ()))
     for d in points:
         for x, y, lo, hi in d["pts"]:
             out.append(bar(frame, x, lo, hi, d.get("ink", "truth")))
             drawn += [(frame.x(x), frame.y(v)) for v in (lo, hi)]
         out.append(dots(frame, [(p[0], p[1]) for p in d["pts"]], d.get("ink", "truth"), 3.2))
         drawn += [(frame.x(p[0]), frame.y(p[1])) for p in d["pts"]]
-        entries.append((d.get("ink", "truth"), _short(d["label"]), "dot"))
     placer.avoid_points(drawn)
     if legend and entries:
-        out.append(_legend(placer, frame, entries, drawn))
+        if below:
+            block, rows = _legend_below(entries, left, frame.top + frame.height + 50, frame.width)
+            out.append(block)
+        else:
+            out.append(_legend(placer, frame, entries, drawn))
     return finish(w, h, caption, "".join(out))
 
 

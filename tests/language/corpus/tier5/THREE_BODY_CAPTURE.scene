@@ -1,0 +1,27 @@
+language 1
+scene "A third body captures"
+axes 2
+tier 5
+step 600.0 s
+integrator velocity_verlet
+gravitation on
+
+body Earth
+  gm 398600441522203.8 m^3/s^2 +- 2400000 m^3/s^2
+  radius 6371008.799999999813735485076904296875 m
+  x (469812.0, -4607405.0) m
+  v (12.409504, 1.247936) m/s
+
+body Moon
+  gm 4902800100000.0 m^3/s^2 +- 300000.0 m^3/s^2
+  radius 1737400.0 m
+  x (-37761630.0, 376643300.0) m
+  v (-1009.572976, -102.211158) m/s
+
+body Visitor
+  mass 1e+20 kg
+  x (-319065600.0, -1512207000.0) m
+  v (494.56269, 553.307464) m/s
+
+stop at 3888000.0 s
+

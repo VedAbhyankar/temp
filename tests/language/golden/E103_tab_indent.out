@@ -1,0 +1,2 @@
+E103_tab_indent.scene:4:1-1: error E103: a tab is not whitespace in this language.
+  help: indent with spaces; the block's lines start at one column.

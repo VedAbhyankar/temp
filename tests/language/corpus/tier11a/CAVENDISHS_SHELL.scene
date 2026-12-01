@@ -1,0 +1,15 @@
+language 1
+scene "No field inside a charged shell"
+axes 2
+tier 11a
+step 0.01 s
+# not yet: add_shell('Shell, +1 μC')
+
+body "Test charge, +1 nC"
+  mass 0.001 kg
+  x (0.05, 0.0) m
+  v (0.0, 0.0) m/s
+  charge 1e-09 C
+
+stop at 1.0 s
+

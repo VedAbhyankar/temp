@@ -1,0 +1,39 @@
+language 1
+scene "Sound in a narrow tube"
+axes 2
+tier 12
+step 1e-11 s
+# not yet: add_gas('Tube 1', seed=..., low=...)
+# not yet: set_gas_wall('Tube 1', 'bottom wall', 'thermal')
+# not yet: set_gas_wall('Tube 1', 'top wall', 'thermal')
+# not yet: set_gas_piston('Tube 1', 'left wall')
+# not yet: add_gas('Tube 2', seed=..., low=...)
+# not yet: set_gas_wall('Tube 2', 'bottom wall', 'thermal')
+# not yet: set_gas_wall('Tube 2', 'top wall', 'thermal')
+# not yet: set_gas_piston('Tube 2', 'left wall')
+# not yet: add_gas('Tube 3', seed=..., low=...)
+# not yet: set_gas_wall('Tube 3', 'bottom wall', 'thermal')
+# not yet: set_gas_wall('Tube 3', 'top wall', 'thermal')
+# not yet: set_gas_piston('Tube 3', 'left wall')
+# not yet: add_gas('Tube 4', seed=..., low=...)
+# not yet: set_gas_wall('Tube 4', 'bottom wall', 'thermal')
+# not yet: set_gas_wall('Tube 4', 'top wall', 'thermal')
+# not yet: set_gas_piston('Tube 4', 'left wall')
+# not yet: add_gas('Tube 5', seed=..., low=...)
+# not yet: set_gas_wall('Tube 5', 'bottom wall', 'thermal')
+# not yet: set_gas_wall('Tube 5', 'top wall', 'thermal')
+# not yet: set_gas_piston('Tube 5', 'left wall')
+# not yet: add_gas('Tube 6', seed=..., low=...)
+# not yet: set_gas_wall('Tube 6', 'bottom wall', 'thermal')
+# not yet: set_gas_wall('Tube 6', 'top wall', 'thermal')
+# not yet: set_gas_piston('Tube 6', 'left wall')
+# not yet: add_gas('Tube 7', seed=..., low=...)
+# not yet: set_gas_wall('Tube 7', 'bottom wall', 'thermal')
+# not yet: set_gas_wall('Tube 7', 'top wall', 'thermal')
+# not yet: set_gas_piston('Tube 7', 'left wall')
+# not yet: add_gas('Tube 8', seed=..., low=...)
+# not yet: set_gas_wall('Tube 8', 'bottom wall', 'thermal')
+# not yet: set_gas_wall('Tube 8', 'top wall', 'thermal')
+# not yet: set_gas_piston('Tube 8', 'left wall')
+stop at 2.4e-10 s
+

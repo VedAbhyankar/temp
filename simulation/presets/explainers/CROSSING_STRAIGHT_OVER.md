@@ -12,17 +12,21 @@ A flat scene, x downstream and y across. The Float starts at (0, 0) m, moving at
 
 ### Look
 
-At t = 10 s, the float is at (30, 0) m and the boat at (0, 40) m. Seen from the float, the boat is at (−30, 40) m, 50 m away, moving at (−3, 4) m/s, 5 m/s.
+At t = 0 s, the float is at (0, 0) m, moving at (3, 0) m/s, and the boat is at (0, 0) m, moving at (0, 4) m/s over the ground.
 
-At t = 25 s, the far bank is noticed in the step ending at 25 s, an event. Its window runs from 24.99 s to 25.01 s and holds 25 s, so the event is validated: its window holds the calculator's moment for it. Over it the boat is between 99.96 and 100.04 m across, and at x = 0 exactly, as it was all the way over. Seen from the float it is at (−75, 100) m, 125 m away, still moving at (−3, 4) m/s. The scene stops.
+At t = 10 s, the float is at (30 ± 1.8 × 10⁻¹² , 0) m and the boat at (0, 40 ± 3.2 × 10⁻¹²) m. Seen from the float, the boat is at (−30, 40) m, 50 m away, moving at (−3, 4) m/s, 5 m/s.
+
+At t = 25 s, the far bank is noticed in the step ending at 25 s, an event. Its window runs from 24.99 s to 25.01 s, 25 ± 0.011 s, and holds 25 s, so the event is validated: its window holds the calculator's moment for it. Over the window the boat is between 99.96 and 100.04 m across. At the stop the boat is at (0, 100 ± 1.3 × 10⁻¹¹) m, exactly at x = 0 as it was all the way over, and the float is at (75 ± 1.5 × 10⁻¹¹, 0) m. Seen from the float, the boat is at (−75, 100) m, 125 m away, still moving at (−3, 4) m/s.
 
 ### What it shows
 
 Velocities add (A1.13): the boat over the ground moves at its velocity through the water plus the water's. Compare *Crossing a river*, where the boat heads straight across at 4 m/s through the water and lands 75 m downstream. Both crossings take 25 s, because only the part across, 4 m/s in both, carries the boat over. Heading upstream spends the boat's extra speed on cancelling the current.
 
+The 2D/3D switch: the scene is a plane, and a line refuses it, because the boat's velocity has a part across the river. Set to space, both keep z = 0, the sandbox adds that zero to its readings, and the numbers stay the same.
+
 ### Try
 
-Head upstream less, at (−2, 4) m/s through the water. Over the ground it moves at (1, 4) m/s: the crossing still takes 25 s, and it lands at (25, 100) m, 25 m downstream. The float sees (−2, 4) m/s.
+Head upstream less, at (−2, 4) m/s through the water. The prediction is that over the ground the boat moves at (1, 4) m/s, the crossing still takes 25 s, and it lands at (25, 100) m, 25 m downstream. The run's window is 25 ± 0.011 s, validated, and at the stop the boat is at (25 ± 3.3 × 10⁻¹² , 100 ± 1.3 × 10⁻¹¹) m, with the float at (75, 0) m. The float sees (−2, 4) m/s.
 
 ### Build it yourself
 

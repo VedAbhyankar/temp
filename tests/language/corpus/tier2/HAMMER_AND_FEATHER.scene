@@ -1,0 +1,27 @@
+language 1
+scene "The hammer and the feather on the Moon"
+axes 2
+tier 2
+step 0.001 s
+planet moon
+
+body Hammer
+  mass 1.32 kg
+  x (0.0, 1.6) m
+  v (0.0, 0.0) m/s
+
+watch w1: Hammer.y reaches 0.0 m
+body Feather
+  mass 0.03 kg
+  x (0.3, 1.6) m
+  v (0.0, 0.0) m/s
+
+watch w2: Feather.y reaches 0.0 m
+body Elephant
+  mass 6000.0 kg
+  x (3.0, 1.6) m
+  v (0.0, 0.0) m/s
+
+watch w3: Elephant.y reaches 0.0 m
+stop at 1.5 s
+

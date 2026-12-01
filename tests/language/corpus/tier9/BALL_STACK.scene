@@ -1,0 +1,46 @@
+language 1
+scene "A tennis ball on a basketball"
+axes 2
+tier 9
+step 2e-05 s
+integrator velocity_verlet
+planet earth
+
+body "Apart basketball"
+  mass 0.6 kg
+  x (-0.4 m, 0.12009999999999999 m +- 0.00000000000000001 m)
+  v (0.0 m/s, -4.431754359542225 m/s +- 0.000000013341947 m/s)
+
+body "Apart tennis ball"
+  mass 0.057 kg
+  x (-0.4 m, 0.3231 m +- 0.0000000000000001 m)
+  v (0.0 m/s, -4.431754359542225 m/s +- 0.000000013341947 m/s)
+
+# not yet: add_contact_spring('Apart floor', 'obj1', anchor=..., stiffness=...)
+# not yet: add_contact_spring('Apart between', 'obj1', second_id=..., stiffness=...)
+body "Touching basketball"
+  mass 0.6 kg
+  x (0.0 m, 0.12009999999999999 m +- 0.00000000000000001 m)
+  v (0.0 m/s, -4.431754359542225 m/s +- 0.000000013341947 m/s)
+
+body "Touching tennis ball"
+  mass 0.057 kg
+  x (0.0 m, 0.27309999999999998 m +- 0.00000000000000008 m)
+  v (0.0 m/s, -4.431754359542225 m/s +- 0.000000013341947 m/s)
+
+# not yet: add_contact_spring('Touching floor', 'obj3', anchor=..., stiffness=...)
+# not yet: add_contact_spring('Touching between', 'obj3', second_id=..., stiffness=...)
+body "Stiff top basketball"
+  mass 0.6 kg
+  x (0.4 m, 0.12009999999999999 m +- 0.00000000000000001 m)
+  v (0.0 m/s, -4.431754359542225 m/s +- 0.000000013341947 m/s)
+
+body "Stiff top tennis ball"
+  mass 0.057 kg
+  x (0.4 m, 0.27309999999999998 m +- 0.00000000000000008 m)
+  v (0.0 m/s, -4.431754359542225 m/s +- 0.000000013341947 m/s)
+
+# not yet: add_contact_spring('Stiff top floor', 'obj5', anchor=..., stiffness=...)
+# not yet: add_contact_spring('Stiff top between', 'obj5', second_id=..., stiffness=...)
+stop at 0.04 s
+

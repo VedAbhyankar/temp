@@ -1,0 +1,2 @@
+E104_indent_depth.scene:5:3-3: error E104: this line's indent, 2 spaces, matches no open block (the blocks open at 0 and 4).
+  help: indent it to 4 spaces, as the block's first line, or to 0 to close the block.

@@ -1,0 +1,14 @@
+language 1
+scene "Goddard's first liquid-fuelled flight"
+axes 2
+tier 4
+step 0.002 s
+planet earth
+# not yet: add_rocket('40 N, the estimate', x=..., v=..., payload=..., direction=...)
+# not yet: add_stage('obj1', dry_mass=..., propellant=..., flow=..., exhaust_speed=...)
+# not yet: set_thrust_turning('obj1')
+# not yet: add_rocket('117 N, the record', x=..., v=..., payload=..., direction=...)
+# not yet: add_stage('obj2', dry_mass=..., propellant=..., flow=..., exhaust_speed=...)
+# not yet: set_thrust_turning('obj2')
+stop at 2.5 s
+

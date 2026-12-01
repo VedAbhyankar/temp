@@ -1,0 +1,16 @@
+language 1
+scene "Curved shears: a stiffening spring"
+axes 2
+tier 5
+step 0.001 s
+integrator velocity_verlet
+
+body Glider
+  mass 1.0 kg
+  x (0.1, 0.0) m
+  v (0.0, 0.0) m/s
+
+# not yet: add_spring('Spring', 'obj1', anchor=..., rest_length=..., cubic=...)
+# not yet: show_phase_patch('obj1', method=..., step=..., steps=...)
+stop at 0.625 s
+

@@ -1,0 +1,27 @@
+language 1
+scene "The Moon at half the distance"
+axes 2
+tier 5
+step 1800.0 s
+integrator velocity_verlet
+gravitation on
+
+body Sun
+  gm 132712440040999993344 m^3/s^2 +- 30000005120 m^3/s^2
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+body Earth
+  gm 398600441522203.8 m^3/s^2 +- 2400000 m^3/s^2
+  x (149600206042.27737 m +- 0.15853 m, 0.0 m)
+  v (0.0 m/s, 29802.342435738788 m/s +- 0.000004620728 m/s)
+
+body Moon
+  gm 4902800100000.0 m^3/s^2 +- 300000.0 m^3/s^2
+  x (149408006042.27737 m +- 0.15853 m, 0.0 m)
+  v (0.0 m/s, 28353.4143780890795 m/s +- 0.0000093505995 m/s)
+
+stop at 2551442.8896 s
+
+stop at 428400.0 s
+

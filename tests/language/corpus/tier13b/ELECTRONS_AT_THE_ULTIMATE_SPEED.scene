@@ -1,0 +1,39 @@
+language 1
+scene "Bertozzi's electrons never pass c"
+axes 2
+tier 13b
+step 1e-10 s
+relativity on
+
+body "0.5 MeV"
+  mass 9.1093837139e-31 kg +- 8.400003069733417e-40 kg
+  x (0.0, 0.0) m
+  v (258679508.47437295 m/s +- 0.27641937136650085 m/s, 0.0 m/s)
+
+watch w1: "0.5 MeV".x reaches 8.4 m
+body "1.0 MeV"
+  mass 9.1093837139e-31 kg +- 8.400003069733417e-40 kg
+  x (0.0, 0.1) m
+  v (282128454.9104171 m/s +- 0.36658775806427 m/s, 0.0 m/s)
+
+watch w2: "1.0 MeV".x reaches 8.4 m
+body "1.5 MeV"
+  mass 9.1093837139e-31 kg +- 8.400003069733417e-40 kg
+  x (0.0, 0.2) m
+  v (289952494.16517395 m/s +- 0.4126321077346802 m/s, 0.0 m/s)
+
+watch w3: "1.5 MeV".x reaches 8.4 m
+body "4.5 MeV"
+  mass 9.1093837139e-31 kg +- 8.400003069733417e-40 kg
+  x (0.0, 0.30000000000000004) m
+  v (298229614.15951335 m/s +- 0.4965190887451172 m/s, 0.0 m/s)
+
+watch w4: "4.5 MeV".x reaches 8.4 m
+body "15 MeV"
+  mass 9.1093837139e-31 kg +- 8.400003069733417e-40 kg
+  x (0.0, 0.4) m
+  v (299629727.4572832 m/s +- 0.5346792340278625 m/s, 0.0 m/s)
+
+watch w5: "15 MeV".x reaches 8.4 m
+stop at 3.3e-08 s
+

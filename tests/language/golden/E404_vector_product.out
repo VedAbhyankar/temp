@@ -1,0 +1,2 @@
+E404_vector_product.scene:5:11-11: error E404: this product of vectors has no single meaning: p is a vector of 2 components in m.
+  help: write dot(p, p) for the scalar product, or cross(p, p) in three axes.

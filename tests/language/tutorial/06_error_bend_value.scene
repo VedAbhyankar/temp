@@ -1,0 +1,13 @@
+language 1
+scene "A bend with a value it cannot take"
+
+tier 0
+
+bend A0.17 sideways
+
+axes 1
+
+body Ball
+  x 0.0 m
+
+stop at 1 s

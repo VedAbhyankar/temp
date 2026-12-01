@@ -56,7 +56,8 @@ def test_a_particle_keeps_no_clock_of_its_own():
     ball = Particle1D(x=20.0 * METRE, v=0.0 * METRE_PER_SECOND, a=-9.8 * METRE_PER_SECOND_SQUARED)
     assert set(Particle1D.__slots__) == {"_x", "_v", "_a"}
     assert not any(hasattr(ball, name) for name in ("t", "time", "clock", "age"))
-    assert list(inspect.signature(Particle1D.step).parameters) == ["self", "dt"]
+    # the step takes the universe's two bends, A0.17's direction and A0.2's cell (Stop 1), and no clock
+    assert list(inspect.signature(Particle1D.step).parameters) == ["self", "dt", "backward", "cell"]
 
 
 def test_a_particles_motion_depends_on_its_own_state_alone():

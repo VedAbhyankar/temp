@@ -25,8 +25,8 @@ Counts use the module and proof columns: a row whose module starts with `missing
 | Ranges through +, −, ×, ÷, √ and powers (interval arithmetic) | book 01, Interlude A | `mathematics/quantity.py` (`sqrt`, `_power`); `mathematics/arithmetic.py` | App. A, Ranges that carry their operands' doubt; App. A, How tight the ranges are | yes | done |
 | Outward rounding, up and down | Interlude A | `mathematics/rounding.py` (`up`, `mul_up`, `sum_up`, `spread`); `mathematics/quantity.py` (`_up`, `_down`, `_float_up`) | App. A, Rounding the radius up | yes | done |
 | Error-free transformations (TwoSum, TwoProduct) | Interlude A | `mathematics/quantity.py` (`_two_sum`, `_two_product`) | App. A, The rounding error of a sum, exactly | yes | done |
-| Fixed-point register | book 01 | `mathematics/register.py` (`chopped`) | no proof (cites A0.44) | no | done |
-| Dimensions as exponents of base units | book 01 | `mathematics/quantity.py` (`Dimension`) | no proof (rules A0.8, A0.11 in tier-notes tier0.md) | exact | done |
+| Fixed-point register | book 01 | `mathematics/register.py` (`chopped`) | tier-notes tier0.md, "Methods and proofs", The register | no | done |
+| Dimensions as exponents of base units | book 01 | `mathematics/quantity.py` (`Dimension`) | tier-notes tier0.md, "Methods and proofs", Dimensions | exact | done |
 | The decision rule: true, false, undecided on ranges | book 01 | `mathematics/enforcement.py` (`decide`, `Undecided`, `enforce`) | book 01, the decision rule; tier-notes tier0.md, A0.49 | yes | done |
 | Sets: membership, union, intersection, the empty set | book 34 (events of a measurement) | missing (`Ranges` covers intervals only) | no proof | no | M4 |
 | Functions as values, with domains and composition | book 02 | missing as a named type; callables are used throughout | no proof | no | M2 |
@@ -92,11 +92,11 @@ Counts use the module and proof columns: a row whose module starts with `missing
 | Vector: one quantity per axis, dimension-parametric | book 03 | `mathematics/vector.py` (`Vector`, `Vector2`, `Vector3`, `basis`) | book 03, Space; tier-notes tier1.md, A1.1 to A1.11 | yes | done |
 | Scalar times vector, sums of vectors | book 03 | `mathematics/vector.py` (`__mul__`, sums) | book 03; tier-notes tier1.md | yes | done |
 | Dot product | book 03 | `mathematics/vector.py` (`dot`) | book 03; tier-notes tier1.md | yes | done |
-| Cross product | book 10 (torque) | `mathematics/vector.py` (`cross`); `mathematics/handedness.py` (`product`) | no proof (cites A1.27) | yes | done |
-| Triple product and the handedness of a frame | book 03 | `mathematics/handedness.py` (`triple_product`, `handedness`, `reflect`) | no proof (cites A1.27) | yes | done |
+| Cross product | book 10 (torque) | `mathematics/vector.py` (`cross`); `mathematics/handedness.py` (`product`) | tier-notes tier1.md, "Methods and proofs", The cross product and the triple product | yes | done |
+| Triple product and the handedness of a frame | book 03 | `mathematics/handedness.py` (`triple_product`, `handedness`, `reflect`) | tier-notes tier1.md, "Methods and proofs", The cross product and the triple product | yes | done |
 | Metric of space: distance between two places, per scene | book 03 | `mathematics/metric.py` (`Metric`) | book 03, the taxicab metric; tier-notes tier1.md, A1.3 | yes | done |
-| Angles, polar and spherical components | book 03 | `mathematics/angles.py` (`polar`, `spherical`, `reduced`) | no proof (cites A1.8 to A1.10) | yes | done |
-| Matrix acting on vectors, a rectangle of quantities | book 03, book 10 | `mathematics/matrix.py` (`Matrix`) | no proof (cites A1.29 to A1.31 in tier-notes tier1.md) | yes | done |
+| Angles, polar and spherical components | book 03 | `mathematics/angles.py` (`polar`, `spherical`, `reduced`) | tier-notes tier1.md, "Methods and proofs", Angles; "Angles, sines and cosines with proven ranges" | yes | done |
+| Matrix acting on vectors, a rectangle of quantities | book 03, book 10 | `mathematics/matrix.py` (`Matrix`) | tier-notes tier1.md, "Methods and proofs", The matrix of quantities; re-openings 21 and 22 | yes | done |
 | Small linear systems: solve, determinant, inverse, Cholesky | book 13 (the mass matrix) | `mathematics/linear.py` (`solve`, `solve_factored`, `determinant`, `inverse`, `cholesky`) | no proof (cites A10.3) | yes | done |
 | Tridiagonal solve (the Thomas algorithm) | book 29 | `physics/quantum/waves/schrodinger.py` (`thomas_solve`) | no proof | yes | M4 |
 | Finite-dimensional inner product on complex vectors | book 32 | `mathematics/complex_vector.py` (`inner`, `norm_range`) | tier-notes tier14a.md, §Complex vectors (M2) | yes | done |

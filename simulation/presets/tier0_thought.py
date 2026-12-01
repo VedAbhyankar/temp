@@ -1,12 +1,6 @@
 """Tier 0's thought experiments: scenes that make the lesson's laws vivid on a line.
 
-Achilles runs down the tortoise through Zeno's infinitely many steps in a finite
-time; a cat chases a mouse on a ship's deck and on the quay, and the chase is the
-same chase; a ball dropped and a ball thrown up meet at one moment on the Earth,
-the Moon and Jupiter, whatever each world's pull. Each build function calls the
-Scene's public methods and nothing else, written out in full so its explainer can
-show the very same code.
-"""
+Proof: tier0.md, "Methods and proofs", `tier0_thought.py`, the module."""
 
 from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
 from simulation.presets.preset import Preset
@@ -120,6 +114,7 @@ TIER0_THOUGHT_PRESETS = [
         achilles_and_the_tortoise,
         focus="Achilles",
         view="horizontal",
+        no_evidence="Zeno's thought experiment: the shrinking steps are the argument's, and no measured race is modelled",
     ),
     Preset(
         "CHASE_ON_A_MOVING_DECK",
@@ -130,6 +125,7 @@ TIER0_THOUGHT_PRESETS = [
         chase_on_a_moving_deck,
         focus="Cat on deck",
         view="horizontal",
+        no_evidence="a thought experiment: the catch follows from the relative motion of deck and quay, and no measured chase is modelled",
     ),
     Preset(
         "ONE_MEETING_ON_THREE_WORLDS",
@@ -139,5 +135,6 @@ TIER0_THOUGHT_PRESETS = [
         one_meeting_on_three_worlds,
         focus="Thrown on Earth",
         view="vertical",
+        no_evidence="a thought experiment: each world's pull is an input of the scene, and no measured meeting on any of the three is modelled",
     ),
 ]

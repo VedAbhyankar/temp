@@ -1,0 +1,12 @@
+language 1
+scene "Boyle's air halved and quartered"
+axes 2
+tier 12
+step 5e-11 s
+# not yet: add_gas('48 spaces', seed=..., low=..., settle=...)
+# not yet: add_gas('36 spaces', seed=..., low=..., settle=...)
+# not yet: add_gas('24 spaces', seed=..., low=..., settle=...)
+# not yet: add_gas('16 spaces', seed=..., low=..., settle=...)
+# not yet: add_gas('12 spaces', seed=..., low=..., settle=...)
+stop at 5e-09 s
+

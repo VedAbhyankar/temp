@@ -1,20 +1,7 @@
 """Curvilinear motion: a path prescribed as r(t), and its acceleration split two ways.
 
-A Path gives r(t), v(t) = dr/dt and a(t) = dv/dt in closed form, each derivative worked
-by hand from the one before, so every value carries a proven range (A1.20). intrinsic()
-splits a along the path's moving unit tangent T and unit normal N,
-
-    a = (dv/dt) T + (v²/ρ) N,
-
-and polar_split() splits it along the radial and transverse directions about a pole,
-
-    a_r = r̈ - r θ̇²,    a_θ = r θ̈ + 2 ṙ θ̇.
-
-sampled_velocity() and sampled_acceleration() take v and a from three sampled places by
-central differences, widened by their declared truncation (A1.24).
-
 Derivation: docs/notes/tier_notes/tier1.md, "Curvilinear motion" (re-opening 9).
-"""
+Enforces A1.20, A1.24. Proof: tier1.md, "Methods and proofs", `curvilinear.py`, the module."""
 
 TIER = (1, "")  # the tier that introduced this module
 
@@ -95,9 +82,7 @@ def circle(centre, radius, phase, rate, rate_change=None):
 
         r = c + R ê_r,   v = R θ̇ ê_θ,   a = R θ̈ ê_θ - R θ̇² ê_r
 
-    ê_r = (cos θ, sin θ) and ê_θ, a quarter turn ahead of it; rate ω₀ in rad/s, rate_change
-    α in rad/s², zero when None.
-    """
+    Proof: tier1.md, "Methods and proofs", `curvilinear.py`, circle."""
     require(radius, METRE, "a radius")
     require(phase, DIMENSIONLESS, "an angle")
     require(rate, PER_SECOND, "a rate of turning")
@@ -160,11 +145,7 @@ def cycloid(start, radius, rate):
     """A point on the rim of a wheel rolling along x̂ on level ground at y = start's y,
     turning at `rate` (rad/s, clockwise as it rolls forward), the point at the bottom at t = 0.
 
-        hub h = start + R ŷ + (R ω t) x̂,   r = h + R ê(φ),   φ = -ωt - π/2
-        v = R ω x̂ + R ω ê(φ - π/2),   a = R ω² ê(φ + π)
-
-    ê(φ) is the unit vector at angle φ; the hub moves at R ω and the point turns about it (A1.20).
-    """
+    Enforces A1.20. Proof: tier1.md, "Methods and proofs", `curvilinear.py`, cycloid."""
     require(radius, METRE, "a wheel's radius")
     require(rate, PER_SECOND, "a rate of turning")
     speed = radius * rate
@@ -219,23 +200,23 @@ def sine(start, speed_along, amplitude, wavenumber):
 class Intrinsic:
     """The acceleration split along the path: a = (dv/dt) T + (v²/ρ) N.
 
-    speed v; tangent T; tangential dv/dt, signed; normal v²/ρ, at least zero; along and
-    across, the vectors (dv/dt) T and (v²/ρ) N; curvature κ = |v × a| / v³; signed, in a
-    plane, (v × a) / v³, positive when the path turns counterclockwise; and where the path
-    turns, N, ρ and the centre of curvature, else None (A1.22).
-    """
+    Enforces A1.22. Proof: tier1.md, "Methods and proofs", `curvilinear.py`, Intrinsic."""
 
     __slots__ = ("speed", "tangent", "tangential", "normal", "along", "across", "curvature",
                  "signed", "unit_normal", "radius", "centre")  # fmt: skip
 
 
-def intrinsic(state):
+def intrinsic(state, norm=None):
     """The intrinsic split of a path's acceleration at one moment (A1.21, A1.22).
 
         T = v / |v|,   dv/dt = a · T,   v²/ρ = |v × a| / |v|,   N = (a - (dv/dt) T) / (v²/ρ)
+
+    norm: the metric whose length is the speed (A1.26, the scene's norm); Euclid's when None. The speed alone is
+    read by it: T is v over that speed, and dv/dt = a · T and the normal's cross product stay Euclid's, so with a
+    bent norm the split is a convention: its tangential part is no longer dspeed/dt.
     """
     r, v, a = state.r, state.v, state.a
-    speed = v.magnitude()
+    speed = v.magnitude() if norm is None else norm.length(v)  # A1.26: the scene's norm reads the speed
     if speed.lower <= 0.0:  # A1.21: no direction of motion at a stop
         raise IndeterminateError(f"the speed {speed} may be zero: T is undefined there (A1.21)")
     out = Intrinsic()
@@ -267,12 +248,7 @@ class Polar:
 def _meet(present, direct, role):
     """The range both enclosures hold, of the one quantity they both enclose (A1.23).
 
-    Both ranges hold the same exact value, so it lies in their intersection, whose lower end
-    is the larger of the two lowers and whose upper end is the smaller of the two uppers. The
-    nominal value is the present form's, clipped into the intersection, and the result is built
-    from its ends by Tier 0's `from_ends`. An empty intersection means one of the two
-    enclosures is wrong, and is refused (A1.23).
-    """
+    Proof: tier1.md, "Methods and proofs", `curvilinear.py`, _meet."""
     require(direct, present.dimension, role)
     low = max(present.lower, direct.lower)
     high = min(present.upper, direct.upper)
@@ -289,9 +265,7 @@ def polar_split(state, pole):
         ṙ = v · r̂,   θ̇ = (r × v) / r²,   r̈ = (v · v + r · a - ṙ²) / r
         θ̈ = (r × a) / r² - 2 ṙ θ̇ / r
 
-    The parts are also taken by their direct forms, a_r = (d · a)/r and a_θ = (d × a)/r, and
-    each part's range is the intersection of its two forms (audit G1).
-    """
+    Proof: tier1.md, "Methods and proofs", `curvilinear.py`, polar_split."""
     if state.r.axes != 2:  # A1.23: θ is an angle in a plane
         raise AxisCountError("the polar split is taken in a plane of two axes (A1.23)")
     d, v, a = state.r - pole, state.v, state.a
@@ -326,9 +300,7 @@ def sampled_velocity(before, after, h, jerk):
 
         v ≈ (r(t+h) - r(t-h)) / 2h,   truncation ≤ M₃ h² / 6 on each axis
 
-    jerk: M₃, a bound on |d³r/dt³| over [t-h, t+h]; the samples' own ranges and every
-    rounding are counted by the quantities.
-    """
+    Proof: tier1.md, "Methods and proofs", `curvilinear.py`, sampled_velocity."""
     require(h, SECOND, "a sample spacing")
     require(jerk, METRE / SECOND**3, "a bound on the third derivative")
     middle = (1.0 / (2.0 * h)) * (after - before)

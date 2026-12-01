@@ -2,12 +2,8 @@
 
     v(t) = v0 + a*t
     x(t) = x0 + v0*t + 0.5*a*t**2
-
-Each answer's range holds the exact value for the inputs given. The calculator is
-the reference a stepped particle is checked against, and it moves nothing (A0.18).
-
 Derivation: docs/notes/tier_notes/tier0.md, "Kinematics in closed form: the calculator".
-"""
+Enforces A0.18. Proof: tier0.md, "Methods and proofs", `line_closed_form.py`, the module."""
 
 TIER = (0, "")  # the tier that introduced this module
 
@@ -88,10 +84,7 @@ def _real_roots(p, q, r):
 
         p*t**2 + q*t + r = 0, with p in m/s^2, q in m/s, r in m
 
-    A tangency within the ranges gives one root, its range covering both roots it might be.
-    An equation that holds at every t has no root (A0.19).
-    One whose leading coefficients may be zero is refused (A0.11).
-    """
+    Enforces A0.19, A0.11. Proof: tier0.md, "Methods and proofs", `line_closed_form.py`, _real_roots."""
     if _exactly_zero(p):
         if _exactly_zero(q):
             return []  # A0.19

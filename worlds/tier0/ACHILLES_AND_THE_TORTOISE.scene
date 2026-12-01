@@ -1,0 +1,23 @@
+language 1
+scene "Achilles and the tortoise"
+axes 1
+tier 0
+step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+
+body Achilles
+  x 0.0 m
+  v 10.0 m/s
+  a 0.0 m/s^2
+
+body Tortoise
+  x 100.0 m
+  v 1.0 m/s
+  a 0.0 m/s^2
+
+watch w1: Achilles.x reaches 100.0 m
+watch w2: Achilles.x reaches 110.0 m
+watch w3: Achilles.x reaches 111.0 m
+watch w4: Achilles.x reaches 111.1 m (111.09999999999998 to 111.10000000000001)
+watch w5: Achilles meets Tortoise
+stop when w5
+

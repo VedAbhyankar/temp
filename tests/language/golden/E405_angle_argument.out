@@ -1,0 +1,2 @@
+E405_angle_argument.scene:3:25-29: error E405: sin takes an angle, and 0.785 is a number with no unit.
+  help: write the angle with its unit: sin(0.785 rad), or sin(45 deg).

@@ -1,0 +1,16 @@
+language 1
+scene "Capture by drag"
+axes 2
+tier 5
+step 120.0 s
+integrator velocity_verlet
+planet earth
+
+body Visitor
+  mass 1000.0 kg
+  x (-300000000.0, 100000000.0) m
+  v (2000.0, 0.0) m/s
+
+# not yet: set_drag('obj1')
+stop at 600000.0 s
+

@@ -1,0 +1,16 @@
+language 1
+scene "A line antenna radiates at 100 MHz"
+axes 2
+tier 11c
+step 5e-10 s
+# not yet: add_field_grid('plane', cells=..., cell=..., polarization=..., boundary=..., origin=...)
+# not yet: add_field_source('antenna', 'plane', 'oscillating', angular_frequency=..., phase=...)
+# not yet: add_probe('2 m away', 'plane')
+
+body "Probe charge"
+  x (2.0, 0.0) m
+  v (0.0, 0.0) m/s
+  a (0.0, 0.0) m/s^2
+
+stop at 4e-08 s
+

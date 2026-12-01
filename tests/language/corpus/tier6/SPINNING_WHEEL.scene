@@ -1,0 +1,15 @@
+language 1
+scene "A wheel keeps its spin"
+axes 2
+tier 6
+step 0.01 s
+
+body Wheel
+  mass 2.0 kg
+  shape disc 0.5 m
+  omega 3.0 rad/s
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+stop at 5.0 s
+

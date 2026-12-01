@@ -1,0 +1,11 @@
+language 1
+scene "Foucault's water: light slower than in air"
+axes 1
+tier 11day
+step 2e-10 s
+stop at 1.5e-08 s
+
+# not yet: add_optical_table("Foucault's tube", size=...)
+# not yet: add_slab("Foucault's tube", 'Water', 'water')
+# not yet: add_ray("Foucault's tube", 'Through the water')
+# not yet: add_ray("Foucault's tube", 'Through the air')

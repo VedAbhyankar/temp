@@ -1,0 +1,57 @@
+language 1
+scene "Huygens and Wren's hard bodies"
+axes 2
+tier 4
+step 0.0001 s
+collisions elastic
+
+body "Equal A"
+  mass 1.0 kg
+  radius 0.05 m
+  x (-0.5, 0.6) m
+  v (2.0, 0.0) m/s
+
+body "Equal B"
+  mass 1.0 kg
+  radius 0.05 m
+  x (0.0, 0.6) m
+  v (0.0, 0.0) m/s
+
+body "Boat A"
+  mass 1.0 kg
+  radius 0.05 m
+  x (-0.5, 0.2) m
+  v (3.0, 0.0) m/s
+
+body "Boat B"
+  mass 1.0 kg
+  radius 0.05 m
+  x (0.0, 0.2) m
+  v (1.0, 0.0) m/s
+
+body "Inverse A"
+  mass 1.0 kg
+  radius 0.05 m
+  x (-0.5, -0.2) m
+  v (3.0, 0.0) m/s
+
+body "Inverse B"
+  mass 3.0 kg
+  radius 0.05 m
+  x (0.5, -0.2) m
+  v (-1.0, 0.0) m/s
+
+body "Heavy at rest A"
+  mass 1.0 kg
+  radius 0.05 m
+  x (-0.5, -0.6) m
+  v (4.0, 0.0) m/s
+
+body "Heavy at rest B"
+  mass 3.0 kg
+  radius 0.05 m
+  x (0.5, -0.6) m
+  v (0.0, 0.0) m/s
+
+stop at 0.5 s
+

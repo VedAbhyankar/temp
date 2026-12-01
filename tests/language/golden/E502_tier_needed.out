@@ -1,0 +1,2 @@
+E502_tier_needed.scene:4:12-18: error E502: this scene stands on Tier 5, and collisions contact needs Tier 7 (contacts, A7.1).
+  help: write tier 7, or leave contacts out.

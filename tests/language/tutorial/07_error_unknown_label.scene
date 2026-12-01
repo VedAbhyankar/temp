@@ -1,0 +1,15 @@
+language 1
+scene "A record the dataset does not hold"
+axes 2
+tier 0
+step 0.001 s
+planet earth
+
+body Ball
+  mass 1.0 kg
+  x (0.0, 20.0) m
+  v (0.0, 0.0) m/s
+
+watch landing: Ball.y reaches 0.0 m
+evidence "a fall in a vacuum": landing.time against dataset ST_PAULS "Exp. 99, a globe that never fell"
+stop when landing

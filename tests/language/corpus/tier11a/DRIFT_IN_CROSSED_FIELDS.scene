@@ -1,0 +1,16 @@
+language 1
+scene "E across B: a drift blind to charge and mass"
+axes 2
+tier 11a
+step 2.8428e-11 s
+
+body Electron
+  mass 0.00000000000000000000000000000091093837138999995 kg +- 0.00000000000000000000000000000000000000084000025 kg
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+  charge -1.602176634e-19 C
+
+# not yet: add_uniform_electric_field('Plates')
+# not yet: add_uniform_magnetic_field('B')
+stop at 1.0716e-08 s
+

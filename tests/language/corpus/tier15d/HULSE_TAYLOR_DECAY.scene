@@ -1,0 +1,20 @@
+language 1
+scene "The Hulse-Taylor pulsar's orbit shrinks"
+axes 2
+tier 15day
+step 120.0 s
+integrator velocity_verlet
+gravitation on
+
+body Pulsar
+  gm 190840488779047976960 m^3/s^2 +- 398137363263078400 m^3/s^2
+  x (366776233.8846408, 0.0) m
+  v (0.0, 443272.7387464317) m/s
+
+body Companion
+  gm 184470291657079980032 m^3/s^2 +- 398137361823072256 m^3/s^2
+  x (-379441888.00439817, 0.0) m
+  v (0.0, -458579.9987894739) m/s
+
+stop at 27906.9795865150008467026054859161376953125 s
+

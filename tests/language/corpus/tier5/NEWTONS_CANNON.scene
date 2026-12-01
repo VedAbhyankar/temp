@@ -1,0 +1,38 @@
+language 1
+scene "Newton's cannon"
+axes 2
+tier 5
+step 0.5 s
+integrator velocity_verlet
+gravitation on
+
+body Earth
+  mass 5.972e+24 kg
+  radius 6371000.0 m
+  x (0.0, -6371000.0) m
+  v (0.0, 0.0) m/s
+
+body "Shot at 3000 m/s"
+  mass 1.0 kg
+  x (0.0, 100000.0) m
+  v (3000.0, 0.0) m/s
+
+body "Shot at 6000 m/s"
+  mass 1.0 kg
+  x (0.0, 100010.0) m
+  v (6000.0, 0.0) m/s
+
+body "Shot at 7900 m/s"
+  mass 1.0 kg
+  x (0.0, 100020.0) m
+  v (7900.0, 0.0) m/s
+
+body "Shot at 11200 m/s"
+  mass 1.0 kg
+  x (0.0, 100030.0) m
+  v (11200.0, 0.0) m/s
+
+watch w1: "Shot at 3000 m/s".y reaches -17111.5 m
+watch w2: "Shot at 6000 m/s".y reaches -140660.3 m
+stop when w2
+

@@ -1,0 +1,13 @@
+language 1
+scene "The field sweep from 0 to 5 T: the normal step linear in B, and the breakdown at 0.78371 T"
+axes 2
+tier 14b
+step 1.0 s
+
+body "H atom"
+  mass 1.6735575e-27 kg
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+stop at 1.0 s
+

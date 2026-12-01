@@ -27,8 +27,53 @@ class PrescribedPath:
         self._trace = None  # (horizon, [[x, y(, z)], ...])
 
 
+def _to_axes(vector, axes, what):
+    """A1.14, for a path: the vector of `axes` axes. From space to a plane a z of exactly zero is required,
+    and set aside; from a plane to space a z of exactly zero is added. Refused otherwise, naming `what`."""
+    if vector.axes == axes:
+        return vector
+    if axes == 3:
+        return Vector(*vector.components, Quantity(0.0, vector.dimension))
+    z = vector.components[2]
+    if z.value != 0.0 or z.radius != 0.0:
+        raise ValueError(f"{what} has z = {z}: in a plane every body lies and moves in z = 0 (A1.14)")
+    return Vector(*vector.components[:2])
+
+
+def _path_in_axes(name, prescribed, axes, horizon):
+    """A1.14, re-opened (Stop 1): the path read in `axes` axes. From space to a plane, each of its place,
+    velocity and acceleration must have a z of exactly zero. The change is refused when the start or the
+    horizon has a z; a read at any other moment that finds a z is refused by the new path itself."""
+    old = prescribed.path
+    what = f"the path {name!r}"
+    for t in (0.0 * SECOND, Quantity(horizon, SECOND)):
+        state = old.state(t)
+        for role, vector in (("place", state.r), ("velocity", state.v), ("acceleration", state.a)):
+            _to_axes(vector, axes, f"{what}'s {role} at {t}")
+    path = curvilinear.Path(
+        old.kind,
+        old.parts,
+        lambda t: _to_axes(old.state(t).r, axes, f"{what}'s place at {t}"),
+        lambda t: _to_axes(old.state(t).v, axes, f"{what}'s velocity at {t}"),
+        lambda t: _to_axes(old.state(t).a, axes, f"{what}'s acceleration at {t}"),
+        lambda order, t0, t1: old.bound(order, t0, t1),
+    )
+    return PrescribedPath(name, path, _to_axes(prescribed.pole, axes, f"{what}'s pole"), prescribed.color)
+
+
 class PrescribedMixin:
     """The Scene's calls for prescribed paths (A1.25)."""
+
+    def _paths_in_axes(self, axes):
+        """The scene's paths made of `axes` axes (A1.14, A1.25), as a new registry: refused, naming the
+        path, when a path lies out of a plane (a z not exactly zero), or when a line holds a path."""
+        paths = self._prescribed_paths()
+        if not paths:
+            return {}
+        if axes == 1:
+            raise ValueError("a prescribed path needs a scene of two or three axes (A1.25)")
+        horizon = self.path_horizon()
+        return {name: _path_in_axes(name, prescribed, axes, horizon) for name, prescribed in paths.items()}
 
     def _prescribed_paths(self):
         if not hasattr(self, "_prescribed"):
@@ -93,11 +138,12 @@ def trace(scene, entry):
     return entry._trace[1]
 
 
-def split_row(state, pole, figure):
-    """The intrinsic and polar splits of one state, as plain data; a refusal as its reason."""
+def split_row(state, pole, figure, norm=None):
+    """The intrinsic and polar splits of one state, as plain data; a refusal as its reason. norm: the scene's
+    norm, which reads the speed (A1.26); Euclid's when None."""
     row = {"r": figure(state.r), "v": figure(state.v), "a": figure(state.a), "refused": None}
     try:
-        split = curvilinear.intrinsic(state)  # A1.21, A1.22
+        split = curvilinear.intrinsic(state, norm)  # A1.21, A1.22, A1.26
     except IndeterminateError as refusal:
         row["refused"] = str(refusal)
         split = None
@@ -125,6 +171,6 @@ def rows(scene, figure):
             {"name": name, "color": entry.color, "kind": entry.path.kind,
              "pole": figure(entry.pole), "time": figure(state.t),
              "trace": trace(scene, entry)}  # fmt: skip
-            | split_row(state, entry.pole, figure)
+            | split_row(state, entry.pole, figure, scene.norm)
         )
     return found

@@ -1,0 +1,22 @@
+language 1
+scene "A steel block holds on a 30° steel slope"
+axes 2
+tier 8
+step 0.001 s
+planet earth
+collisions contact
+restitution 0.0
+# not yet: add_static_body('Slope', x=..., shape=..., orientation=...)
+
+body Block
+  mass 1.0 kg
+  shape box 0.2 m by 0.1 m
+  angle 0.5235987755982988 rad +- 2.220446049250313e-16 rad
+  x (-0.27500000000000002 m +- 0.00000000000000038 m, 0.47631397208144134 m +- 0.00000000000000054 m)
+  v (0.0, 0.0) m/s
+
+# not yet: set_surface('obj1', 'mild steel')
+# not yet: set_surface('obj2', 'mild steel')
+# not yet: set_friction('mild steel', 'mild steel')
+stop at 0.2 s
+

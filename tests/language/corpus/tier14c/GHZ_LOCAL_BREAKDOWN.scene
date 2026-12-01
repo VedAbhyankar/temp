@@ -1,0 +1,8 @@
+language 1
+scene "The breakdown: 64 local assignments against the four products"
+axes 1
+tier 14c
+step 0.001 s
+# not yet: add_ghz_triples('local', n_triples=..., seed=..., model=..., batch=...)
+stop at 0.04 s
+

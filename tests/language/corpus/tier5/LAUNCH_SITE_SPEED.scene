@@ -1,0 +1,17 @@
+language 1
+scene "The pad's eastward speed"
+axes 3
+tier 5
+step 1.0 s
+integrator velocity_verlet
+planet earth
+# not yet: ground_place()
+
+body "Pad 39A"
+  mass 1.0 kg
+  x (914841.5430361334 m +- 0.0071771878 m, -5528564.9744824665 m +- 0.0433731035 m, 3035877.294906572 m +- 0.023817292 m)
+  v (403.149315788982535 m/s +- 0.000058448466425 m/s, 66.71129738596941 m/s +- 0.00000967178423 m/s, 0.0 m/s)
+
+# not yet: unregister('planet', 'obj1')
+stop at 1.0 s
+

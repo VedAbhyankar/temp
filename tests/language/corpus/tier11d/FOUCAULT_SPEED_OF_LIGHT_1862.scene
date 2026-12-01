@@ -1,0 +1,10 @@
+language 1
+scene "Foucault's turning mirror: the speed of light in space"
+axes 1
+tier 11day
+step 1e-09 s
+stop at 1.5e-07 s
+
+# not yet: add_optical_table("Foucault's line", size=...)
+# not yet: add_mirror("Foucault's line", 'Far mirror')
+# not yet: add_ray("Foucault's line", 'Out and back')

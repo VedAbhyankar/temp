@@ -48,6 +48,27 @@ TIER0 = [
 EXPECTED_EVENTS = {
     "BALL_DROP": [("Ball reaches y = 0 m", quoted("2.01823", SECOND))],  # the engine's closed form for the planet's pull
     "HALVING_THE_STEP": [("Ball reaches x = 0 m", quoted("2.01822", SECOND))],
+    # Stop 1: the Third Day plank (cubit a range, so each window is wide) and Drake's plane of folio 107v (punto a range)
+    "GALILEOS_INCLINED_PLANE": [
+        ("Ball, plank lifted 1 cubit reaches x = 1.7013 m", decimal("2.0395", SECOND)),
+        ("Ball, plank lifted 1 cubit reaches x = 3.4026 m", decimal("2.884", SECOND)),
+        ("Ball, plank lifted 1 cubit reaches x = 4.5368 m", decimal("3.33", SECOND)),
+        ("Ball, plank lifted 1 cubit reaches x = 5.1039 m", decimal("3.532", SECOND)),
+        ("Ball, plank lifted 1 cubit reaches x = 6.8052 m", decimal("4.0785", SECOND)),
+        ("Ball, plank lifted 2 cubits reaches x = 1.7013 m", decimal("1.442", SECOND)),
+        ("Ball, plank lifted 2 cubits reaches x = 3.4026 m", decimal("2.0395", SECOND)),
+        ("Ball, plank lifted 2 cubits reaches x = 4.5368 m", decimal("2.355", SECOND)),
+        ("Ball, plank lifted 2 cubits reaches x = 5.1039 m", decimal("2.4975", SECOND)),
+        ("Ball, plank lifted 2 cubits reaches x = 6.8052 m", decimal("2.884", SECOND)),
+        ("Ball, folio 107v's plane (60 in 2100 punti) reaches x = 0.0305067 m", decimal("0.467", SECOND)),
+        ("Ball, folio 107v's plane (60 in 2100 punti) reaches x = 0.123933 m", decimal("0.9405", SECOND)),
+        ("Ball, folio 107v's plane (60 in 2100 punti) reaches x = 0.284093 m", decimal("1.4235", SECOND)),
+        ("Ball, folio 107v's plane (60 in 2100 punti) reaches x = 0.501453 m", decimal("1.891", SECOND)),
+        ("Ball, folio 107v's plane (60 in 2100 punti) reaches x = 0.785547 m", decimal("2.3665", SECOND)),
+        ("Ball, folio 107v's plane (60 in 2100 punti) reaches x = 1.13637 m", decimal("2.8465", SECOND)),
+        ("Ball, folio 107v's plane (60 in 2100 punti) reaches x = 1.5444 m", decimal("3.3185", SECOND)),
+        ("Ball, folio 107v's plane (60 in 2100 punti) reaches x = 2.00581 m", decimal("3.7815", SECOND)),
+    ],
     "EULER_ERROR_GROWS": [("Car reaches x = 25 m", decimal("5", SECOND))],
     "TIMES_SQUARED": [
         ("Ball from 4.9 m reaches x = 0 m", quoted("0.99897", SECOND)),
@@ -91,6 +112,50 @@ EXPECTED_EVENTS = {
         ("Dropped on Moon meets Thrown on Moon", decimal("1", SECOND)),
         ("Dropped on Jupiter meets Thrown on Jupiter", decimal("1", SECOND)),
     ],
+    # Stop 1: the ten built presets of T0-01 to T0-18 (the specs, section 3; each moment from its run)
+    "CRUISING_SWEEP": [
+        ("Cart 2 m/s reaches x = 100 m", decimal("50", SECOND)),
+        ("Cart 5 m/s reaches x = 100 m", decimal("20", SECOND)),
+        ("Cart 10 m/s reaches x = 100 m", decimal("10", SECOND)),
+        ("Cart 20 m/s reaches x = 100 m", decimal("5", SECOND)),
+        ("Cart 40 m/s reaches x = 100 m", decimal("2.5", SECOND)),
+    ],
+    "TWO_CARS_THAT_MAY_HAVE_MET": [],  # the ranges cannot decide; the watch refuses
+    "MEETING_OF_RANGES": [("Achilles meets Tortoise", quoted("11.1111", SECOND))],
+    "CHASE_AT_EQUAL_SPEEDS": [],  # no meeting: the watch has no moment
+    "RANGE_IN_MOTION": [],
+    "GALILEOS_TRUNCATED_ROOTS": [],
+    "RANGE_BY_ITS_INPUT": [],
+    "GALILEOS_SHIP_CABIN": [],
+    "DECK_SPEED_SWEEP": [],
+    "SHIP_THAT_FLUTTERS": [],
+    # Stop 1: the three specs corrected at T0-05, T0-06 and T0-09 and built (their hand values in the specs)
+    "ZENO_SPEED_RATIOS": [
+        ("Achilles meets Tortoise r=0.5", decimal("20", SECOND)),
+        ("Achilles meets Tortoise r=0.2", decimal("12.5", SECOND)),
+        ("Achilles meets Tortoise r=0.1", quoted("11.1111", SECOND)),
+        ("Achilles meets Tortoise r=0.01", quoted("10.1010", SECOND)),
+    ],
+    "TORTOISE_SPEEDS_UP": [
+        ("Achilles meets Tortoise", quoted("11.8975", SECOND)),
+        ("Achilles meets Tortoise", quoted("168.1025", SECOND)),
+    ],
+    "TIMED_FINISH": [
+        ("A reaches x = 100 m", quoted("10.000", SECOND)),
+        ("B reaches x = 100 m", quoted("9.9701", SECOND)),
+    ],
+    # Stop 1: the bends (T0-02, T0-08, T0-10, T0-11, T0-19); the moments from their runs
+    "CRUISING_ON_A_LATTICE": [
+        ("Fast reaches x = 100 m", decimal("10", SECOND)),
+        ("Slow reaches x = 100 m", decimal("100", SECOND)),
+    ],
+    "ZENO_ON_A_LATTICE": [
+        ("Achilles meets Tortoise", quoted("11.1111", SECOND)),  # bracketed in the tick 11.111 to 11.112 s
+    ],
+    "TIME_RUN_BACKWARDS": [],  # no watch: the run stops at t = -2 s
+    "CLOCK_THAT_ROUNDS": [],  # no watch: the run stops at 100 h and reads the lag
+    "CLOCK_WITHOUT_A_LEAST_COUNT": [],  # no watch: the run stops at 100 h and reads the lag
+    "RANGES_THAT_MISS": [],  # no watch: the run stops at t = 1.3 s
 }
 
 # A body's position at an event, where the scenario states one.

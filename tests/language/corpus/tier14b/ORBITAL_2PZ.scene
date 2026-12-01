@@ -1,0 +1,13 @@
+language 1
+scene "The 2p_z cloud: two lobes along the z axis, a node on the plane z = 0"
+axes 1
+tier 14b
+step 1.0 s
+
+body "Hydrogen, 2p_z cloud"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

@@ -1,0 +1,31 @@
+language 1
+scene "Valves on wheels turning both ways"
+axes 3
+tier 1
+step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+path "Valve, 2 rad/s"
+  kind helix
+  radius 0.5 m
+  rate 2.0 rad/s
+  climb 0.0 m/s
+
+path "Valve, -2 rad/s"
+  kind helix
+  radius 0.5 m
+  rate -2.0 rad/s
+  climb 0.0 m/s
+
+path "Valve, 4 rad/s"
+  kind helix
+  radius 0.5 m
+  rate 4.0 rad/s
+  climb 0.0 m/s
+
+path "Valve, -4 rad/s"
+  kind helix
+  radius 0.5 m
+  rate -4.0 rad/s
+  climb 0.0 m/s
+
+stop at 0.7854 s (0.7853999999999999 to 0.7854000000000001)
+
