@@ -356,6 +356,9 @@ class _Checker:
     def single(self, name, slot: SlotType, items):
         """A value of a count, quantity or vector slot: one expression is typed; a bare name is undecided (names are
         typed by no slot yet); anything else is no value of the slot's kind, which the matcher has not allowed."""
+        if slot.kind == "quantity" and evaluate.is_ends(items):
+            self.ends(name, slot, items)  # the ends form, `LOW to HIGH UNIT` (parity cause B)
+            return
         if slot.kind in ("untyped", "word", "switch") or len(items) != 1:
             return
         if items[0].expression is not None:
@@ -365,6 +368,21 @@ class _Checker:
         elif items[0].word is not None:
             self.undecided.append(f"{name} takes a value of its own kind, and {items[0].word.text} is a name: names "
                                   f"are typed by no slot yet")
+
+    def ends(self, name, slot: SlotType, items):
+        """The ends form of a quantity slot: LOW to HIGH UNIT, read by evaluate.ends_quantity (E427 when LOW > HIGH)."""
+        span = self.span_of(items)
+        parts = evaluate.split_ends(self.text(span))
+        if parts is None:
+            return  # a line that breaks the form: the lowering reports it
+        quantity, qtype, backwards = evaluate.ends_quantity(
+            parts[0], parts[1], parts[2], file=self.file, sources=self.sources, env=self.env)
+        if backwards:
+            self.error("E427", span, f"the ends of {name} are written backwards: {parts[0]} is above {parts[1]}",
+                       errors.CODES["E427"]["help"])
+        elif quantity is not None and qtype != slot.quantity:
+            self.error("E402", span, f"{name} takes {slot.quantity.text()}, and the ends are in {qtype.text()}",
+                       errors.CODES["E402"]["help"])
 
     def span_of(self, items):
         first, last = items[0].span, items[-1].span

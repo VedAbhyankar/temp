@@ -295,8 +295,72 @@ def _ends(number, uncertainty, vtype, vscale, where: _Where) -> Literal:
             "E424", where,
             f"the value {where.written} lies outside its own ends, {uncertainty.low.text} to {uncertainty.high.text}",
         )
-    quantity = Quantity.from_ends(_nearest(exact_v), _down(exact_l), _up(exact_u), vtype.dimension)
+    if not vscale.named and _decimal_power(vscale.exact) is not None:
+        # an exact scale (a power of ten): each end is the binary64 nearest its own decimal, with no widening (the
+        # ruling of parity cause B); the printer writes each end as the shortest decimal that reads back to it
+        quantity = Quantity.from_ends(_nearest(exact_v), _nearest(exact_l), _nearest(exact_u), vtype.dimension)
+    else:
+        quantity = Quantity.from_ends(_nearest(exact_v), _down(exact_l), _up(exact_u), vtype.dimension)
     return Literal(quantity, vtype)
+
+
+_ENDS = re.compile(r"\s*(?P<low>\S+)\s+to\s+(?P<high>\S+)(?:\s+(?P<unit>\S.*?))?\s*")
+
+
+def split_ends(text: str):
+    """The parts of a written `LOW to HIGH UNIT` (the ends form, parity cause B): the two numbers and the unit's text,
+    '' for a dimensionless range. None when the text is no ends form."""
+    match = _ENDS.fullmatch(text)
+    if match is None:
+        return None
+    return match.group("low"), match.group("high"), match.group("unit") or ""
+
+
+def ends_quantity(low_text: str, high_text: str, unit_text: str, *, file: str, sources, env=None):
+    """The quantity of the ends `LOW to HIGH UNIT` (the ends form, the ruling of parity cause B).
+
+    Each end is the decimal its text names, scaled by the unit as `V +- H` scales it, and read as the binary64 nearest
+    that decimal, with no widening. Where the unit's scale is not exact (a named factor, or a rational that is not a
+    power of ten, so that the scaling rounds) the ends are the outward-rounded enclosure the unit gives, as the
+    reading of `V (L to U)` gives them. The nominal value is the binary64 nearest the exact midpoint of the ends, so it
+    lies in the range (A0.8).
+
+    Returns (quantity, type, backwards): backwards is True when LOW > HIGH (E427), and then quantity is None; a
+    range whose two ends are not of one quantity type returns (None, None, False)."""
+    from simulation.language_next import expressions, lexer  # the parser reads the expression grammar
+
+    def outcome(text):
+        source = f"{text} {unit_text}".strip()
+        parsed = expressions.parse_expression(lexer.lex(source, file).tokens, 0, file=file)
+        return expression(parsed.node, file=file, sources=sources, env=env)
+
+    low, high = outcome(low_text), outcome(high_text)
+    if not (isinstance(low.type, types.QuantityType) and low.type == high.type):
+        return None, None, False
+    exact = True if not unit_text else _unit_scales_exactly(unit_text, file, sources, env)
+    if exact:
+        lower, upper = low.value.value, high.value.value
+    else:
+        lower, upper = low.value.lower, high.value.upper
+    if lower > upper:
+        return None, low.type, True
+    nominal = float(Fraction(lower) / 2 + Fraction(upper) / 2)  # the nearest binary64 to the exact midpoint
+    return Quantity.from_ends(nominal, lower, upper, low.type.dimension), low.type, False
+
+
+def is_ends(items) -> bool:
+    """Whether a phrase's items are the ends form, `LOW to HIGH UNIT`: an expression, the connective `to`, an expression."""
+    return (len(items) == 3 and items[0].expression is not None and items[1].connective is not None
+            and items[1].connective.text == "to" and items[2].expression is not None)
+
+
+def _unit_scales_exactly(unit_text: str, file: str, sources, env) -> bool:
+    """Whether the written unit scales exactly: one of it is a quantity with no radius (its scale a power of ten)."""
+    from simulation.language_next import expressions, lexer
+
+    source = f"1 {unit_text}"
+    parsed = expressions.parse_expression(lexer.lex(source, file).tokens, 0, file=file)
+    return expression(parsed.node, file=file, sources=sources, env=env).value.radius == 0.0
 
 
 def literal(number, unit, uncertainty, *, file: str, table: dict):

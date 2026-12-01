@@ -18,6 +18,7 @@ import dataclasses
 import functools
 import re
 from dataclasses import dataclass
+from fractions import Fraction
 
 from simulation.language_next import numbers
 from simulation.language_next import syntax as S
@@ -158,13 +159,23 @@ class _Writer:
 
     def value(self, value):
         """A value with no cause (K3, K4): its number as repr writes it, its unit by K4 (a unit the author wrote
-        prints as written, K6), then its ends or `(exactly)`, which follow the unit as the grammar gives them (L8)."""
-        text = numbers.print_range(value.lower, value.value, value.upper)
-        number = repr(value.value)
-        if not text.startswith(number):
-            raise PrinterError(f"the text {text!r} of a value does not begin with its number {number!r}")
+        prints as written, K6), then its ends or `(exactly)`, which follow the unit as the grammar gives them (L8).
+
+        A range is written by its ends (parity cause B's ruling): `LOW to HIGH UNIT` when the value is the binary64
+        nearest the midpoint of the ends, else `V UNIT (LOW to HIGH)`. Each end is repr of the binary64, the shortest
+        decimal that reads back to it (evaluate reads each end nearest), so the round trip is bit for bit."""
         unit = numbers.coherent_unit(value.dimension, angle=value.angle)
-        return number + (" " + unit if unit else "") + text[len(number):]
+        suffix = " " + unit if unit else ""
+        if value.lower == value.upper:
+            text = numbers.print_range(value.lower, value.value, value.upper)
+            number = repr(value.value)
+            if not text.startswith(number):
+                raise PrinterError(f"the text {text!r} of a value does not begin with its number {number!r}")
+            return number + suffix + text[len(number):]
+        low, high = repr(value.lower), repr(value.upper)
+        if float(Fraction(value.lower) / 2 + Fraction(value.upper) / 2) == value.value:
+            return f"{low} to {high}{suffix}"
+        return f"{repr(value.value)}{suffix} ({low} to {high})"
 
     def record(self, record):
         return "dataset " + self.ident(record.key) + " " + record.label.text
