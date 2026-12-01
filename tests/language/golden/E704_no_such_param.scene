@@ -1,0 +1,3 @@
+language 1
+scene "Example"
+include earth with mass = 5 kg

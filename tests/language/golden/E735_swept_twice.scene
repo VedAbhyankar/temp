@@ -1,0 +1,5 @@
+language 1
+scene "Example"
+param elevation = 45 deg in [10 deg, 80 deg]
+sweep elevation over 10 deg to 80 deg by 10 deg
+sweep elevation over 20 deg, 30 deg
