@@ -736,3 +736,51 @@ def test_a_written_negative_zero_reads_as_negative_zero_at_each_end():
     assert math.copysign(1.0, lower) == -1.0
     assert math.copysign(1.0, value) == -1.0
     assert math.copysign(1.0, upper) == 1.0
+
+
+# ---- K5 and K7 after B26: the owner's slots, and the comments at a block's end --------------------------------------
+
+SLOT_TABLE = """
+[[construct]]
+word = "body"
+forms = ["body <name>"]
+slots.name = { type = "name body", required = true }
+slots.x = { type = "vector length", required = false }
+slots.mass = { type = "mass", required = false }
+block = []
+phase = 3
+once = false
+tier = "0"
+assumption = "none"
+calls = [ { method = "add_body", args = { name = "name" } } ]
+since = 1
+"""
+
+
+@pytest.fixture
+def slot_table(tmp_path):
+    (tmp_path / "tier00.toml").write_text(SLOT_TABLE, encoding="utf-8")
+    return tables.load_constructs(1, directory=tmp_path)
+
+
+def test_a_block_property_that_is_a_slot_of_its_owner_takes_the_slots_order(slot_table):
+    # The properties x and mass are slots of body (K2, I6): the printer reads them in the slots' order, as check reads them.
+    cart = construct("body", w("Cart"), block=block(
+        construct("mass", e(X(qty("20 kg")))),
+        construct("x", e(X(qty("0 m")))),
+    ))
+    assert write(program([stmt(cart)]), slot_table).splitlines()[-3:] == [
+        "body Cart", "  x 0 m", "  mass 20 kg"]
+
+
+def test_a_block_property_that_is_neither_a_slot_nor_a_row_is_refused(slot_table):
+    cart = construct("body", w("Cart"), block=block(construct("colour", e(X(nm("red"))))))
+    with pytest.raises(printer.PrinterError, match="no property"):
+        write(program([stmt(cart)]), slot_table)
+
+
+def test_a_comment_at_the_end_of_a_block_stays_at_the_end_of_that_block(table):
+    # K7: a comment before a DEDENT is the block's end comment (L3); the printer writes it after the block's last line.
+    cart = construct("body", w("Cart"), block=node(
+        S.Block, constructs=(construct("mass", e(X(qty("20 kg")))),), comments=(), end_comments=("# end of Cart",)))
+    assert write(program([stmt(cart)]), table).splitlines()[-2:] == ["  mass 20 kg", "  # end of Cart"]

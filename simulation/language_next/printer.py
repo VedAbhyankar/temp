@@ -283,29 +283,37 @@ class _Writer:
         return [(child, block.comments if child is first else ()) for _, child in pairs]
 
     def property_row(self, row, child):
+        """The construct-table row of a block's property, or None where the property is a slot of its owner: the
+        owner's slots are read first, as check.py reads them (K2, I6), and the property rows of the table after."""
         word = child.word.text
         if row is None:
             raise PrinterError(f"{word!r} is a property of a construct that has no block in the table")
-        if word not in row.block:
-            raise PrinterError(f"{row.word!r} has no property {word!r} in the construct table")
+        if word in row.slots:
+            return None
         found = self.constructs.properties.get((row.word, word))
         if found is None:
-            raise PrinterError(f"the property {word!r} of {row.word!r} has no row of its own")
+            raise PrinterError(f"{row.word!r} has no property {word!r} in the construct table")
         return found
 
     def body(self, construct, row, indent):
-        """A construct and its properties, each block's properties in the order its signature lists them (K5)."""
+        """A construct and its properties, each block's properties in the order of its owner's slots and block (K5)."""
         lines = ["  " * indent + self.head(construct)]
         if construct.block is not None:
             for child, extra in self.ordered(construct.block, lambda c: self.block_key(row, c)):
                 child_row = self.property_row(row, child)
                 lines += self.comments(extra, indent + 1) + self.comments(child.comments, indent + 1)
                 lines += self.body(child, child_row, indent + 1)
+            lines += self.comments(construct.block.end_comments, indent + 1)  # K7: a comment at a block's end stays
         return lines
 
     def block_key(self, row, child):
-        self.property_row(row, child)  # raises when the table holds no such property
-        return row.block.index(child.word.text)
+        """A property's place in its owner's block (K5, group 9): the properties the block lists come first, in the
+        block's order, then the owner's slots in the order of the construct table's rows (K2)."""
+        word = child.word.text
+        self.property_row(row, child)  # raises when neither a slot nor a property row holds the word
+        if word in row.block:
+            return (0, row.block.index(word))
+        return (1, list(row.slots).index(word))
 
     def top_row(self, construct):
         row = self.constructs.top.get(construct.word.text)
