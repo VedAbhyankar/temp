@@ -28,7 +28,8 @@ Text in `code` is copied from the sandbox, exactly as it prints it; every such f
 14. A scene built by hand, edits mid-run, and the run written out
 15. Thought experiments on a line: [Achilles and the tortoise](preset:ACHILLES_AND_THE_TORTOISE), [A chase on a moving deck](preset:CHASE_ON_A_MOVING_DECK), [One meeting on three worlds](preset:ONE_MEETING_ON_THREE_WORLDS)
 16. Historical apparatus: [The Patriot's clock at Dhahran](preset:PATRIOT_CLOCK), [Galileo's folio 107v, in punti](preset:GALILEOS_FOLIO_107V), [A speed in proportion to the distance](preset:SPEED_PROPORTIONAL_TO_DISTANCE), [Leibniz's living force](preset:LEIBNIZ_LIVING_FORCE), [Mars Climate Orbiter: pounds read as newtons](preset:MARS_CLIMATE_ORBITER)
-17. The limit: a thrown ball
+17. Alternate universes, bent on a line: [Cruising on a lattice](preset:CRUISING_ON_A_LATTICE), [Zeno's race on a lattice](preset:ZENO_ON_A_LATTICE), [Time run backwards](preset:TIME_RUN_BACKWARDS), [A clock that rounds](preset:CLOCK_THAT_ROUNDS), [A clock without a least count](preset:CLOCK_WITHOUT_A_LEAST_COUNT), [Ranges that miss the truth](preset:RANGES_THAT_MISS)
+18. The limit: a thrown ball
 
 ## 1. A body on a line and its clock: [Ball dropped from 20 m](preset:BALL_DROP)
 
@@ -457,7 +458,53 @@ At the stop, t = 10 s, the flown body reads `0.097852 ± 8.9e-6 m` at `0.0177929
 
 The Evidence panel sets the factor `4.44822` beside the report's `4.45`, and reads the verdict as `undecided`, because the report states no uncertainty for its factor.
 
-## 17. The limit: a thrown ball
+## 17. Alternate universes, bent on a line: [Cruising on a lattice](preset:CRUISING_ON_A_LATTICE), [Zeno's race on a lattice](preset:ZENO_ON_A_LATTICE), [Time run backwards](preset:TIME_RUN_BACKWARDS), [A clock that rounds](preset:CLOCK_THAT_ROUNDS), [A clock without a least count](preset:CLOCK_WITHOUT_A_LEAST_COUNT), [Ranges that miss the truth](preset:RANGES_THAT_MISS)
+
+Six worlds each bend one assumption of our universe. A bent rule shows in purple in the Universe panel, in the group of its assumption (A0.2, A0.8, A0.17, A0.44), and the group's row gives our rule beside this universe's. Each preset loads with its bend in place. To see our rule, load the preset, press "Ours" in the group's row before the run begins (a bend is greyed out once the run has begun), and then press Play or Run to stop. The Readings then give our rule's numbers, which the stages set beside the bent world's.
+
+### [Cruising on a lattice](preset:CRUISING_ON_A_LATTICE)
+
+Load it (`python3 -m viz --preset CRUISING_ON_A_LATTICE`). The bent assumption is A0.2, the lattice of speeds: this universe has cells of 1 mm and ticks of 1 ms, so a speed is a whole number of cells a tick. Our universe has no lattice, and a speed is any real number. The two carts are `Fast`, at 10 m/s from 0 m, and `Slow`, at 1 m/s from 0 m. Both speeds are whole numbers of cells a tick (10 cells and 1 cell), so the lattice admits them.
+
+The run stops when `Slow` reaches 100 m, at `t = 100 ± 2.9e-14 s`, after 100000 steps. The Readings give `Fast` at `x = 1000 ± 7.4e-9 m` against the calculator's `1000 ± 3.5e-13 m`, and `Slow` at `x = 100 ± 5.8e-10 m` against `100 ± 2.9e-14 m`. The event `Fast reaches x = 100 m` has window `10 ± 0.0011 s`, and `Slow reaches x = 100 m` has window `100 ± 0.0011 s`; both are `validated`.
+
+By hand, the arrival times are 100 m / 10 m/s = 10 s and 100 m / 1 m/s = 100 s. Our universe gives the same two times, so the bent law moves no arrival here. It widens the ranges: the bent run carries a radius of `7.4e-9 m` at 1000 m, where the calculator's own range is `3.5e-13 m`.
+
+### [Zeno's race on a lattice](preset:ZENO_ON_A_LATTICE)
+
+Load it (`python3 -m viz --preset ZENO_ON_A_LATTICE`). Achilles starts at 0 m at 10 m/s and the tortoise at 100 m at 1 m/s. The bent assumption is again A0.2, with cells of 1 mm. The run stops when they meet, at `t = 11.112 ± 3.6e-15 s` after 11112 steps. Achilles is at `x = 111.12 ± 7.3e-11 m` and the tortoise at `x = 111.112 ± 1.6e-10 m`. The event `Achilles meets Tortoise` has window `11.1115 ± 0.00051 s`, `validated`, which runs from 11.111 s to 11.112 s.
+
+By hand, in our universe the gap closes at 10 − 1 = 9 m/s from 100 m, so the meeting falls at 100 / 9 = 11.1111 s. That moment lies inside the lattice's window. On the lattice the meeting is pinned between two ticks, and the window's width of 0.001 s is the tick.
+
+### [Time run backwards](preset:TIME_RUN_BACKWARDS)
+
+Load it (`python3 -m viz --preset TIME_RUN_BACKWARDS`). The bent assumption is A0.17, which fixes a step as a positive time; this world allows a negative one. The step is `-0.001 s`, and the ball starts from the forward run's end, `x = 20.3694 ± 3.6e-15 m` and `v = 0.35956 ± 5.6e-17 m/s`, under the Earth's surface pull of `9.82022 m/s^2`. The run stops at `t = -2 s`.
+
+At `t = -0.001 s`, by hand, the velocity rises by 9.82022 × 0.001 = 0.00982 m/s, to 0.36938 m/s. The run gives `x = 20.369 ± 5e-6 m` and `v = 0.36938 ± 6e-11 m/s`. At the stop, `t = -2 s`, the run gives the ball at `x = 0.0196335 ± 0.0099 m`, with `v = 20 ± 1.2e-7 m/s`. The calculator's closed form gives `x = 0.0098133 ± 1.2e-7 m`. The difference, 0.0098202 m, is by hand ½ × 9.82022 × 2 × 0.001 = 0.0098202 m: Euler's lag over a backward run of 2 s. The ball ends 0.0196 m above the origin, and the equations' own answer is 0.0098 m above it.
+
+### [A clock that rounds](preset:CLOCK_THAT_ROUNDS)
+
+Load it (`python3 -m viz --preset CLOCK_THAT_ROUNDS`). The bent assumption is A0.44, the register's rounding of its tick. The register holds a tenth of a second in 23 binary places, and this world rounds to the nearest place. The Scud runs at `1676.4 ± 6.9e-13 m/s` and the range gate at the same speed, times the register's held fraction. The run stops at `t = 360000 s`, 100 h.
+
+At t = 1 h (`at 3600 s`) the run gives the Scud at `x = 6.03504e6 ± 6.6e-9 m` and the gate at `x = 6.03504e6 ± 8.4e-9 m`. At t = 8 h both read `4.82803e7 ± 3.3e-7 m`. At the stop, both read `6.03504e8 ± 4.9e-5 m` to the six digits the run prints. The register's lag, from the scene's `register_lag()`, is `-0.0858307 ± 1.2e-8 s` at 100 h: the clock stands 0.0858307 s ahead.
+
+By hand, the gate's lead is the speed times the lag, 1676.4 × 0.0858307 = 143.887 m ahead of the Scud. Six digits of 6.03504e8 m cannot show a 143.9 m lead, so the lead shows in the register's reading, and the printed positions need more digits to show it. Our universe cuts the tick toward zero: its clock lags 0.343323 s and its gate falls 575.546 m behind the Scud at 100 h (section 16). The rounding world's lag is a quarter of ours, on the other side of zero, and its gate still misses the intercept by 143.9 m.
+
+### [A clock without a least count](preset:CLOCK_WITHOUT_A_LEAST_COUNT)
+
+Load it (`python3 -m viz --preset CLOCK_WITHOUT_A_LEAST_COUNT`). The bent assumption is A0.44 set to "exact": the register keeps the tenth of a second as the real number it is. The run stops at 100 h. The Scud and the gate read `6.03504e8 ± 4.9e-5 m` to the printed digits, and the register's lag is `0 s`, so the gate never falls behind.
+
+The calculator's gate reads `6.03504e8 ± 7.2e-7 m`. By hand, 1676.4 × 360000 = 6.03504e8 m, with no lag term. Our universe's 575.546 m is the price of the 23 places: 0.8 of a tick cut at each of 3.6 million ticks.
+
+### [Ranges that miss the truth](preset:RANGES_THAT_MISS)
+
+Load it (`python3 -m viz --preset RANGES_THAT_MISS`). The bent assumption is A0.8, the outward rounding of every range. Without it, a range's ends are where the floating-point arithmetic put them. The run has one body at 0 m moving at 1 m/s, stepped by 0.1 s and stopped at `t = 1.3 s` after 13 steps.
+
+The bent run reads `x = 1.3 ± 2.3e-16 m`. The float 1.3 is 1.3000000000000000444, 4.4e-17 above the exact 1.3, so the bent range [1.3, 1.3000000000000003] lies above the exact answer and does not hold it. Our universe, with the ends rounded outward, reads `x = 1.3 ± 8.9e-16 m`, a range that holds 1.3. The bent range is 3.9 times narrower, and it is wrong.
+
+Stepped on to `t = 1.8 s` in this world, the run is refused: `ValidationError` at `t = 1.8 ± 2.7e-16 s`, where the simulated `x = 1.8 ± 7.2e-16 m` and the calculator's `x = 1.8 ± 2.7e-16 m` have ranges that do not overlap. Our universe runs to 1.8 s with the two ranges overlapping, so the refusal falls on a motion that is correct.
+
+## 18. The limit: a thrown ball
 
 A ball thrown at 20 m/s and 45° up from level ground lands 40.8 m away, R = v² sin 2θ / g = 400/9.8 = 40.816 m. Where is it as it flies? Two numbers at once: how far along, and how high. Tier 0 has one number per body.
 
