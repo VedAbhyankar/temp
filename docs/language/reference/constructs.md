@@ -18,6 +18,10 @@ Each example is checked as a whole program: the header `language 1` and `scene "
 - [`body`](#body)
 - [`metric`](#metric)
 - [`path`](#path)
+- [`static`](#static)
+- [`friction`](#friction)
+- [`solver`](#solver)
+- [`collisions`](#collisions)
 
 ## `axes`
 
@@ -503,6 +507,178 @@ Words, each with the tier that needs it:
 The explainer says: "the path is a {kind}, read at the scene's clock".
 
 The example of `path` above sets this property.
+
+
+## `static`
+
+Syntax:
+
+```
+static <name>
+```
+
+Phase 3, any number of times. The row needs tier 7, and the assumption A7.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A7.1 | 7 |
+| x | vector m | L | yes | none | none | A7.1 | 7 |
+| angle | quantity angle | angle | no | zero | none | none | 7 |
+
+Scene calls:
+
+- `Scene.add_static_body(name=name, x=x, shape=shape, orientation=angle)`.
+
+The explainer says: "a static body named {name}, a floor or a wall that never moves".
+
+Example, the construct's own example:
+
+```scene
+static Floor
+  shape box 4.0 m by 1.0 m
+  x (0.0, -0.5) m
+```
+
+This example waits on a later sprint: E222, the shape property, which sprint K8 adds to tier06.toml.
+
+
+## `friction`
+
+Syntax:
+
+```
+friction between <first> and <second>
+```
+
+Phase 4, any number of times. The row needs tier 8, and the assumption A8.3 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| first | ref body | none | yes | none | none | A8.3 | 8 |
+| second | ref body | none | yes | none | none | A8.3 | 8 |
+| static | quantity 1 | dimensionless | yes | none | none | A8.3 | 8 |
+| kinetic | quantity 1 | dimensionless | yes | none | none | A8.3 | 8 |
+
+Scene calls:
+
+- `Scene.set_friction(first=first, second=second, static=static, kinetic=kinetic)`.
+
+The explainer says: "{first} and {second} rub: static friction {static}, kinetic friction {kinetic}".
+
+Example, the construct's own example:
+
+```scene
+body Floor
+  x 0.0 m
+body Ball
+  x 1.0 m
+
+friction between Floor and Ball
+  static 0.5
+  kinetic 0.4
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- A body named Floor.
+- Floor starts at 0.0 m, exact.
+- A body named Ball.
+- Ball starts at 1.0 m, exact.
+- Floor and Ball rub: static friction 0.5, exact, kinetic friction 0.4, exact.
+- 's static coefficient is 0.5, exact.
+- 's kinetic coefficient is 0.4, exact.
+- The run stops at 1 s.
+
+
+## `solver`
+
+Syntax:
+
+```
+solver <solver>
+```
+
+Phase 2, at most once. The row needs tier 7, and the assumption A7.5 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| solver | word: tier_7 \| tier_8 | none | no | tier_7 | solver tier_7, the Scene's default (A7.5). | A7.5 | 7 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| solver | tier_7 | 7 | A7.5 |
+| solver | tier_8 | 8 | A8.20 |
+
+Scene calls:
+
+- `Scene.set_solver(kind=solver)`, made when `solver` is given.
+
+The explainer says: "the scene's solver is {solver}".
+
+Example, the construct's own example:
+
+```scene
+solver tier_8
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The scene's solver is tier 8.
+- The run stops at 1 s.
+
+
+## `collisions`
+
+Syntax:
+
+```
+collisions <collisions>
+```
+
+Phase 2, at most once. The row needs tier 4, and the assumption A4.8 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| collisions | word: elastic \| stick \| contact \| none | none | no | none | collisions none, the Scene's default (A4.8). | A4.8 | 4 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| collisions | elastic | 4 | A4.8 |
+| collisions | stick | 4 | A4.8 |
+| collisions | contact | 7 | A7.1 |
+| collisions | none | 0 | A4.8 |
+
+Scene calls:
+
+- `Scene.set_collisions(kind=collisions)`, made when `collisions` is given.
+
+The explainer says: "the bodies collide by {collisions}".
+
+Example, the construct's own example:
+
+```scene
+collisions contact
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The bodies collide by contact.
+- The run stops at 1 s.
 
 
 ## Keywords

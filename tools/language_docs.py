@@ -60,6 +60,7 @@ class Checked:
     text: str
     codes: tuple
     sentences: tuple
+    waiting: tuple = ()  # (code, sprint) pairs: the codes that wait on a construct a later sprint adds (WAITING)
 
 
 def _rel(page: Path, target: Path) -> str:
@@ -89,18 +90,24 @@ def _banner(page: Path) -> str:
 
 
 # The declarations an example refers to but does not hold: they are shown with it, so the example checks as written.
-CONTEXT = {"accelerate": "body Ball\n  x 0.0 m\n\n"}
+CONTEXT = {"accelerate": "body Ball\n  x 0.0 m\n\n", "friction": "body Floor\n  x 0.0 m\nbody Ball\n  x 1.0 m\n\n"}
+# The codes an example may hold while the construct it needs waits on a later sprint. static's shape is a property that
+# sprint K8 adds (tier06.toml); until then its example gives E222, and the page shows the code with its sprint.
+WAITING = {"static": {"E222": "the shape property, which sprint K8 adds to tier06.toml"}}
 
 
-def _checked(body: str, label: str, *, stop: bool = True) -> Checked:
-    """Check one example as a program: the header, the body and a stop, and record any error (its code)."""
+def _checked(body: str, label: str, *, stop: bool = True, waiting: dict | None = None) -> Checked:
+    """Check one example as a program: the header, the body and a stop, and record any error (its code). A code listed
+    in `waiting` is shown with its sprint; the build fails on any other code."""
     text = HEADER + body.rstrip("\n") + "\n" + (STOP if stop else "")
     explanation, checked = explain.explain(text, file=f"{label}.scene", folder=None)
     codes = tuple(error.code for error in checked.errors)
-    if codes or explanation is None:
+    waits = tuple((code, waiting[code]) for code in dict.fromkeys(codes) if waiting and code in waiting)
+    unexpected = [code for code in dict.fromkeys(codes) if not waiting or code not in waiting]
+    if unexpected or (explanation is None and not waits):
         FAILURES.append(f"{label}: {', '.join(codes) or checked.lowering or 'no explanation'}")
     sentences = tuple(line.sentence for line in explanation.lines) if explanation else ()
-    return Checked(text=body.rstrip("\n"), codes=codes, sentences=sentences)
+    return Checked(text=body.rstrip("\n"), codes=codes, sentences=sentences, waiting=waits)
 
 
 def _units() -> dict:
@@ -230,7 +237,10 @@ def _construct_section(row, owner_row, units: dict, example: Checked | None, exa
     if example is not None:
         out.append(f"Example, {example_of}:\n")
         out.append(_fence(example.text, "scene"))
-        if example.codes:
+        if example.waiting:
+            waits = "; ".join(f"{code}, {sprint}" for code, sprint in example.waiting)
+            out.append(f"This example waits on a later sprint: {waits}.\n")
+        elif example.codes:
             out.append(f"This example does not check: {', '.join(example.codes)}.\n")
         else:
             out.append("The checker holds no error in it. The explainer reads it as:\n")
@@ -258,7 +268,8 @@ def constructs_page() -> str:
             continue
         example = None
         if row.example:
-            example = _checked(CONTEXT.get(row.word, "") + row.example, f"construct_{row.word}")
+            example = _checked(CONTEXT.get(row.word, "") + row.example, f"construct_{row.word}",
+                               waiting=WAITING.get(row.word))
         out.append(_construct_section(row, None, units, example, "the construct's own example"))
         for prop in row.block:
             prop_row = properties[(row.word, prop)]
