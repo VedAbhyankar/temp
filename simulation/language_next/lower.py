@@ -86,6 +86,16 @@ def lower(text, *, file="program.scene", table=None) -> F.Form:
     return _Lowering(parsed, text, file, table).form()
 
 
+def diagnose(text, *, file="program.scene", table=None) -> tuple:
+    """The errors of a program's checks (E1) without lowering it, sorted by span: the parse's, or else the checks of
+    _Lowering.checks. A value the checker leaves undecided is passed over (the check command, B26)."""
+    table = table if table is not None else tables.load_constructs()
+    parsed = parser.parse_program(text, path=file)
+    if parsed.errors or parsed.tree is None:
+        return tuple(parsed.errors)
+    return tuple(_Lowering(parsed, text, file, table).checks(strict=False))
+
+
 def _ordered(pending) -> list:
     """The calls in the order of I3: by phase, then by K5 group, then by the program's order; within a phase a call moves
     after the calls that make the names it refers to, and no further (a stable topological order)."""
@@ -161,8 +171,29 @@ class _Lowering:
         self.env: dict = {}
         self.axes = 1
         self.records: tuple = ()
+        self.resolution = None
+        self.stanced = None
 
     # ---- the form -----------------------------------------------------------------------------------------------
+
+    def checks(self, *, strict: bool = True) -> list:
+        """The errors of every check (E1), sorted by span and given once each: the names, the tiers and axes, the
+        values, the slots and calls, the statements and the counts. Sets the program's axes, its resolution and its
+        stance. With strict True a value the checker leaves undecided raises NotLowered, as the lowering needs; with
+        False it is passed over, as the check command needs."""
+        self.resolution = names.resolve(self.tree, file=self.file, source=self.text, constructs=self.table,
+                                        declared=self.declared)
+        self.stanced = stance.check(self.tree, file=self.file, source=self.text, table=self.table)
+        self.axes = self.stanced.axes
+        found = list(self.resolution.errors) + list(self.stanced.errors)
+        found += self._values(self.resolution, strict)
+        checked = check.check(self.tree, file=self.file, sources=self.sources, env=self.env, names=self.resolution,
+                              table=self.table)
+        found += list(checked.errors)
+        found += list(statements.check(self.tree, file=self.file, source=self.text,
+                                       resolution=self.resolution).errors)
+        found += defaults.counts(self.tree, file=self.file, source=self.text, table=self.table)
+        return sorted(dict.fromkeys(found), key=errors.sort_key)
 
     def form(self) -> F.Form:
         for statement in self.statements:
@@ -171,18 +202,10 @@ class _Lowering:
                                  "lowering does not take yet")
             if isinstance(statement.alternative, S.Sweep):
                 raise NotLowered("a sweep: the family's members are lowered per member (W1, B21), not yet")
-        resolution = names.resolve(self.tree, file=self.file, source=self.text, constructs=self.table,
-                                   declared=self.declared)
-        stanced = stance.check(self.tree, file=self.file, source=self.text, table=self.table)
-        self.axes = stanced.axes
-        found = list(resolution.errors) + list(stanced.errors) + self._values(resolution)
-        checked = check.check(self.tree, file=self.file, sources=self.sources, env=self.env, names=resolution,
-                              table=self.table)
-        found += list(checked.errors)
-        found += list(statements.check(self.tree, file=self.file, source=self.text, resolution=resolution).errors)
-        found += defaults.counts(self.tree, file=self.file, source=self.text, table=self.table)
+        found = self.checks()
         if found:
-            raise LowerError(sorted(dict.fromkeys(found), key=errors.sort_key))
+            raise LowerError(found)
+        stanced = self.stanced
         self.records = defaults.defaults_of(self.tree, file=self.file, source=self.text, table=self.table)
         pending: list = []
         for index, statement in enumerate(self.statements):
@@ -202,7 +225,7 @@ class _Lowering:
             defaults=tuple(self._default(record) for record in self.records),
         )
 
-    def _values(self, resolution) -> list:
+    def _values(self, resolution, strict: bool = True) -> list:
         """The lets and params, each evaluated once its names have values (the lets in their order of use, E310 aside)."""
         pending = {}
         for statement in self.statements:
@@ -222,7 +245,7 @@ class _Lowering:
                 errs.extend(outcome.errors)
                 del pending[name]
                 progress = True
-        if pending:
+        if pending and strict:
             raise NotLowered(f"{', '.join(pending)}: the value is undecided before the run, so the lowering cannot give it")
         return errs
 
