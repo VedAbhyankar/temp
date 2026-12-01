@@ -1,7 +1,9 @@
+ACCELERATION_OFF_CENTRE	1	whole	0	
 ACHILLES_AND_THE_TORTOISE	0	whole	0	
 ADAMS_PLANET	5	does not check	0	E221: gravitation is no construct of the language
 ADDED_ACCELERATION	0	whole	0	
 AGE_OF_THE_UNIVERSE	18a	does not check	0	E221: gravitation is no construct of the language
+AIR_PREVIEW	1	whole	0	
 AIR_TABLE	4	does not check	0	E221: collisions is no construct of the language
 ALPHA_DECAY_GAMOW	14e	whole	0	
 ALPHA_S_RUNNING	17d	does not check	0	E501: 17day is no tier of the ladder.
@@ -79,6 +81,7 @@ CHANNEL_POISEUILLE_COARSE	13a	partly	1
 CHANNEL_POISEUILLE_FINE	13a	partly	1	
 CHANNEL_POISEUILLE_STEP_PAST_BOUND	13a	no program	0	
 CHASE	0	whole	0	
+CHASE_AT_EQUAL_SPEEDS	0	whole	0	
 CHASE_ON_A_MOVING_DECK	0	whole	0	
 CHAUDESAIGUES_ON_A_LINE	12	partly	1	
 CHERENKOV_CONE	11d	does not check	3	E501: 11day is no tier of the ladder.
@@ -112,10 +115,12 @@ CROSSWIND_KICK	2	does not check	0	E221: force is no construct of the language
 CROWDED_WALLS	12	partly	4	
 CRUISING	0	whole	0	
 CRUISING_ON_A_LATTICE	0	whole	0	
+CRUISING_SWEEP	0	whole	0	
 CRUMPLE_ZONE	9	partly	2	
 CUE_BALL_SLIDES_THEN_ROLLS	8	no program	0	
 CUT_SHOT	4	does not check	0	E221: collisions is no construct of the language
 CYCLOID_CUSP	1	whole	0	
+CYCLOID_EVOLUTE	1	whole	0	
 CYCLOTRON_ORBIT	11a	does not check	1	E222: a body has no property charge
 CYLINDER_BLOCKAGE_EIGHTH	13a	partly	1	
 CYLINDER_DRAG	13a	partly	1	
@@ -125,6 +130,7 @@ CYLINDER_DRAG_RE_HALF	13a	partly	1
 CYLINDER_DRAG_RE_TWO	13a	partly	1	
 DAMPED_THREE_WAYS	9	partly	6	
 DAVISSON_GERMER_1927	14a	whole	0	
+DECK_SPEED_SWEEP	0	whole	0	
 DEMON_PAID_NOTHING	12	partly	1	
 DEMON_WHO_NEVER_FORGETS	12	partly	1	
 DESCARTES_RULES_OF_IMPACT	4	does not check	0	E221: collisions is no construct of the language
@@ -197,12 +203,15 @@ FOUR_AXES_ORBITS	5	does not check	0	E221: gravitation is no construct of the lan
 FREE_PACKET_SPREADS	14a	whole	0	
 FRICTION_THAT_PUSHES	8	no program	0	
 GALILEAN_MOONS	5	does not check	0	E221: gravitation is no construct of the language
+GALILEOS_CANNON_ON_THE_TOWER	1	whole	0	
 GALILEOS_CHORDS	1	whole	0	
 GALILEOS_FOLIO_107V	0	whole	0	
 GALILEOS_FOLIO_116V	8	no program	0	
 GALILEOS_FOLIO_116V_FLIGHTS	1	whole	0	
 GALILEOS_INCLINED_PLANE	0	whole	0	
 GALILEOS_MOONS_1610	5	does not check	0	E221: gravitation is no construct of the language
+GALILEOS_SHIP_CABIN	0	whole	0	
+GALILEOS_TRUNCATED_ROOTS	0	whole	0	
 GALILEOS_UNIVERSE	13b	does not check	0	E221: force is no construct of the language
 GALILEO_AT_EIGHTY_DEGREES	9	partly	2	
 GHZ_FOUR_SETTINGS	14c	partly	1	
@@ -229,6 +238,7 @@ HALPHA_ALLOWED_COMPONENTS	14b	whole	0
 HALVING_THE_STEP	0	whole	0	
 HAMILTONIAN_KEPT	10	partly	6	
 HAMMER_AND_FEATHER	2	whole	0	
+HANDEDNESS_SWEEP	1	whole	0	
 HANGING_SLINKY_WITH_WEIGHT	9	partly	127	
 HEAD_ON	0	whole	0	
 HEAVIER_WHEN_STUCK	13b	does not check	0	E221: relativity is no construct of the language
@@ -242,6 +252,7 @@ HUBBLE_TENSION	18a	does not check	0	E221: gravitation is no construct of the lan
 HULSE_TAYLOR_DECAY	15d	does not check	0	E501: 15day is no tier of the ladder.
 HUYGENS_AND_WREN	4	does not check	0	E221: collisions is no construct of the language
 HUYGENS_CENTRIFUGA	1	whole	0	
+HUYGENS_THEOREMS_ON_CIRCLES	1	whole	0	
 HYDROGEN_FINE_STRUCTURE	16b	whole	0	
 HYDROGEN_LEVELS_BY_L	14b	whole	0	
 HYDROGEN_LEVELS_IN_N	14b	whole	0	
@@ -300,6 +311,7 @@ LIGHT_TUNNELS	11d	does not check	2	E501: 11day is no tier of the ladder.
 LIKE_AND_UNLIKE	11a	does not check	0	E222: a body has no property charge
 LIKE_CHARGES_ATTRACT	11a	does not check	0	E222: a body has no property charge
 LIOUVILLE_BLOB	10	partly	6	
+LONG_SHOT	1	whole	0	
 LYMAN_ALPHA_SCHRODINGER	14b	whole	0	
 MAGNETIC_BOTTLE	11a	does not check	2	E221: electrostatics is no construct of the language
 MAGNETIC_FORCE_DOES_NO_WORK	11a	does not check	2	E222: a body has no property charge
@@ -312,6 +324,7 @@ MASSES_FALL_TOGETHER	2	whole	0
 MASSES_ON_ONE_PATH	2	whole	0	
 MASS_SPECTROMETER	11a	does not check	1	E221: electrostatics is no construct of the language
 MAXWELL_BOLTZMANN_FROM_ONE_SPEED	12	partly	2	
+MEETING_OF_RANGES	0	whole	0	
 MERCURYS_PERIHELION	5	does not check	0	E221: gravitation is no construct of the language
 MERCURY_1S	14b	whole	0	
 MERCURY_ELLIPSE	5	does not check	0	E221: gravitation is no construct of the language
@@ -362,6 +375,7 @@ NEWTONS_RINGS	11d	does not check	2	E501: 11day is no tier of the ladder.
 NEWTONS_SUN_TO_MOON	5	does not check	0	E221: gravitation is no construct of the language
 NEWTON_AGAINST_LAPLACE	12	partly	24	
 NOETHER_WITH_A_BENT_LAW	10	partly	2	
+NORMS_AROUND_THE_CIRCLE	1	whole	0	
 OCTET_GMO_RESIDUAL	17d	does not check	0	E501: 17day is no tier of the ladder.
 ODD_NUMBERS	0	whole	0	
 OERSTEDS_NEEDLE	11a	partly	2	
@@ -421,6 +435,8 @@ RADON_INGROWTH	14e	whole	0
 RAINBOW_FROM_A_DROP	11d	does not check	5	E501: 11day is no tier of the ladder.
 RAIN_AND_CAR	1	whole	0	
 RANGES_THAT_MISS	0	whole	0	
+RANGE_BY_ITS_INPUT	0	whole	0	
+RANGE_IN_MOTION	0	whole	0	
 REACTION_WHEEL	6	does not check	2	E222: a body has no property shape
 REAR_END	4	does not check	0	E221: collisions is no construct of the language
 RECOMBINATION_BREAKDOWN	18c	does not check	0	E221: gravitation is no construct of the language
@@ -450,6 +466,7 @@ SCHIEHALLION	5	does not check	1	E221: gravitation is no construct of the languag
 SEMI_PARABOLA	1	whole	0	
 SHAPIRO_DELAY_CASSINI	15c	does not check	0	E604: the program has no stop, so its run would go on to the run's limit of 2 000 000 steps (A0.33).
 SHEETS_IN_ONE_DIMENSION	11c	partly	3	
+SHIP_THAT_FLUTTERS	0	whole	0	
 SIDEWAYS_BURN	1	whole	0	
 SIDEWAYS_WORK	3	does not check	0	E221: force is no construct of the language
 SIRIUS_B_DEGENERATE	14d	does not check	0	E501: 14day is no tier of the ladder.
@@ -500,6 +517,7 @@ SZILARD_IN_A_HURRY	12	partly	2
 S_BEND	1	whole	0	
 TACKLE	4	does not check	0	E221: collisions is no construct of the language
 TACOMA_TWIST	9	partly	9	
+TAXICAB_CIRCLE	1	whole	0	
 TAXICAB_ORBIT_BY_FORCE	5	does not check	2	E221: gravitation is no construct of the language
 TAXICAB_ORBIT_BY_POTENTIAL	5	does not check	2	E221: gravitation is no construct of the language
 TAYLOR_GREEN_COURANT_TWO	13a	no program	0	
@@ -527,8 +545,10 @@ THROWN_UP_ENERGY	3	whole	0
 TIDAL_FIELD_ROUND_THE_EARTH	5	does not check	2	E221: gravitation is no construct of the language
 TIDES_IN_AN_INVERSE_CUBE_UNIVERSE	5	does not check	0	E221: gravitation is no construct of the language
 TIDES_WITH_THE_MOON_AT_HALF_THE_DISTANCE	5	does not check	0	E221: gravitation is no construct of the language
+TIMED_FINISH	0	whole	0	
 TIMES_SQUARED	0	whole	0	
 TIME_RUN_BACKWARDS	0	whole	0	
+TORTOISE_SPEEDS_UP	0	whole	0	
 TOUTATIS_TUMBLES	6	partly	1	
 TRIP	0	whole	0	
 TROJAN_ASTEROID	5	does not check	0	E221: gravitation is no construct of the language
@@ -536,7 +556,9 @@ TSIOLKOVSKY_1903	4	partly	8
 TUG_OF_WAR	2	does not check	0	E221: force is no construct of the language
 TUNNELLING_THROUGH_A_BARRIER	14a	partly	2	
 TWIN_PARADOX	13b	does not check	1	E221: relativity is no construct of the language
+TWO_CARS_THAT_MAY_HAVE_MET	0	whole	0	
 TWO_EINSTEIN_SOLIDS	12	partly	1	
+TWO_NORMS_AT_ONCE	1	whole	0	
 TWO_STAGES	4	partly	5	
 UNIFORM_CIRCLE	1	whole	0	
 UNIFORM_FIELD_FROM_NEWTON	5	does not check	4	E221: gravitation is no construct of the language
@@ -544,6 +566,7 @@ UNSEEN_PLANET_FOUND	5	does not check	0	E221: gravitation is no construct of the 
 URANIUM_238_EARLY_CHAIN	14e	whole	0	
 VAN_DER_WAALS_ISOTHERM	12	partly	1	
 VERLET_ENERGY_KEPT	5	partly	1	
+VERTICAL_THROW_APEX	1	whole	0	
 VORTEX_WITHOUT_THE_PROJECTION	13a	partly	1	
 WAVEGUIDE_CUTOFF	11d	does not check	2	E501: 11day is no tier of the ladder.
 WAVE_PACKET_SPREADS	14a	partly	2	
@@ -557,11 +580,13 @@ WITHOUT_DISPLACEMENT_CURRENT	11c	no program	0
 WORK_BY_WEIGHT	3	whole	0	
 WORK_SEEN_FROM_A_TRAIN	3	does not check	2	E221: force is no construct of the language
 W_MASS_AT_TREE_LEVEL	17d	does not check	0	E501: 17day is no tier of the ladder.
+YBC_7289_DIAGONAL	1	whole	0	
 YOUNGS_DOUBLE_SLIT	11d	does not check	2	E501: 11day is no tier of the ladder.
 ZEEMAN_BASE_CASE	14b	whole	0	
 ZEEMAN_FIELD_SWEEP	14b	whole	0	
 ZEEMAN_HALPHA_TRIPLET	14b	whole	0	
 ZENO_ON_A_LATTICE	0	whole	0	
+ZENO_SPEED_RATIOS	0	whole	0	
 ZERO_OF_POTENTIAL	3	partly	1	
 ZITTERBEWEGUNG	16a	whole	0	
 Z_WIDTH_BUDGET	17d	does not check	0	E501: 17day is no tier of the ladder.

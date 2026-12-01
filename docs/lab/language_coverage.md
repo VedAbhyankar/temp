@@ -1,13 +1,13 @@
 # The scene language's coverage of the presets, 2026-12-02
 
-567 presets: 137 whole, 173 partly, 237 does not check, 20 no program.
+592 presets: 162 whole, 173 partly, 237 does not check, 20 no program.
 
 ## By tier
 
 | tier | whole | partly | does not check | no program |
 | --- | --- | --- | --- | --- |
-| 0 | 29 | 0 | 0 | 0 |
-| 1 | 40 | 0 | 0 | 0 |
+| 0 | 42 | 0 | 0 | 0 |
+| 1 | 52 | 0 | 0 | 0 |
 | 2 | 5 | 6 | 15 | 0 |
 | 3 | 9 | 5 | 8 | 0 |
 | 4 | 0 | 6 | 27 | 0 |
@@ -53,8 +53,8 @@
 - `add_optical_table`: 14
 - `add_ray`: 12
 - `add_spin_lattice`: 12
-- `set_surface`: 11
 - `set_friction`: 11
+- `set_surface`: 11
 - `set_force_pair`: 11
 - `set_system_integrator`: 11
 - `add_lagrangian_system`: 11
