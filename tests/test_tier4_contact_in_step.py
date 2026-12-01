@@ -153,7 +153,7 @@ def _curvatures_a_step(scene, steps, monkeypatch):
 def test_a_resting_shot_costs_at_most_one_and_a_half_free_steps(monkeypatch):
     """A4.9, contact_in_step.md item 7: the joined pair's World holds its start's ranges in
     its enclosure, so a resting step takes the curvatures of a free one (one a pair of the law's
-    inputs), not one a pair of its 8 seeded starts (45 before the fix)."""
+    inputs); seeding its 8 starts took 45 a kick before the fix."""
     scene, _, _ = _cannon("3000")
     scene.run(limit=decimal("100", SECOND))
     free = _curvatures_a_step(scene, 10, monkeypatch)

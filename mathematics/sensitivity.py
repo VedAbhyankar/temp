@@ -114,7 +114,7 @@ class Sensitivity:
         enclosure (A5.23, A5.25). seed=False: none is seeded, every range begins the enclosure,
         which the shears carry with the slopes over its whole box (A5.24): proven as the seeded
         columns are, its second order not split from the remainder, and each kick's curvatures
-        one per pair of the law's own inputs, not of the m starts (contact_in_step.md, item 7)."""
+        one per pair of the law's own inputs alone (contact_in_step.md, item 7)."""
         m = len(starts)
         self.m, self.nd = m, m // 2
         self.inputs, self.first, self.second = [], {}, {}
