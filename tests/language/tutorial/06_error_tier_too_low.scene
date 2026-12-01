@@ -1,0 +1,13 @@
+language 1
+scene "A polar vector on Tier 0"
+
+tier 0
+
+axes 2
+step 0.001 s
+
+body Ball
+  x (0.0, 0.0) m
+  v polar(20 m/s, 45 deg)
+
+stop at 1 s

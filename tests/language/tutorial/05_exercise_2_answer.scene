@@ -1,0 +1,21 @@
+language 1
+scene "Exercise 2: the angle for a range of 30 m"
+
+tier 1
+
+param elevation = 45 deg in [10 deg, 80 deg]
+
+axes 2
+step 0.001 s
+
+body Ball
+  x (0.0, 0.0) m
+  v polar(20 m/s, elevation)
+  a (0.0 m/s^2, -surface_pull(earth))
+
+watch landing: Ball.y reaches 0.0 m
+
+stop when landing
+
+ask range = Ball.x at landing
+find elevation where range = 30 m within 1 m

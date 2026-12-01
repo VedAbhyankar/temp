@@ -1,0 +1,19 @@
+language 1
+scene "Exercise 2: the fall of 220 feet against the air globe"
+
+tier 0
+
+axes 2
+step 0.001 s
+planet earth
+
+body Globe
+  x (0.0, 67.056) m
+  v (0.0, 0.0) m/s
+  mass 1.0 kg
+
+watch landing: Globe.y reaches 0.0 m
+
+stop when landing
+
+evidence "a fall in a vacuum": landing.time against dataset ST_PAULS "Exp. 13, air globe 1, time of falling"

@@ -1,0 +1,17 @@
+language 1
+scene "A watch that never fires"
+
+tier 0
+
+axes 1
+step 0.001 s
+
+body Ball
+  x 20.0 m
+  a -9.8 m/s^2
+
+watch ceiling: Ball.x reaches 50.0 m
+
+stop at 1 s
+
+ask arrival = ceiling.time

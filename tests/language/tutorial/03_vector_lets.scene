@@ -1,0 +1,23 @@
+language 1
+scene "Vectors in lets: a throw from a moving cart"
+
+tier 1
+
+let cart = (3.0, 0.0) m/s
+let toss = polar(10 m/s, 60 deg)
+let launch = cart + toss
+let toss_speed = norm(toss)
+
+axes 2
+step 0.001 s
+
+body Ball
+  x (0.0, 0.0) m
+  v launch
+  a (0.0 m/s^2, -surface_pull(earth))
+
+watch landing: Ball.y reaches 0.0 m
+
+stop when landing
+
+ask range = Ball.x at landing

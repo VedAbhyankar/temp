@@ -1,0 +1,14 @@
+language 1
+scene "A moment of a backward run"
+axes 1
+tier 0
+bend A0.17 backward
+step -0.001 s
+
+body Ball
+  x 11.009613896895736 m
+  v -0.0303350274908828 m/s
+  a -surface_pull(earth)
+
+ask height = Ball.x at (-1.5 s)
+stop at -1.5 s

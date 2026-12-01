@@ -1,0 +1,20 @@
+language 1
+scene "A body's fall in the first second, at the Earth's surface"
+
+tier 0
+
+axes 2
+step 0.001 s
+planet earth
+
+body Ball
+  x (0.0, 20.0) m
+  v (0.0, 0.0) m/s
+  mass 1.0 kg
+
+watch landing: Ball.y reaches 0.0 m
+
+stop when landing
+
+ask fall = 20 m - Ball.y at 1 s as "the fall in the first second"
+evidence "Newton's pull at the surface": 20 m - Ball.y at 1 s against dataset NEWTON_MOON "Newton's moon test, a body's fall at the Earth's surface in one second"
