@@ -56,7 +56,7 @@ CHAPRONT_2002 = Source(
     "J. Chapront, M. Chapront-Touze, G. Francou and P. Shelus, 'Recent contributions to LLR "
     "analysis', 13th International Laser Ranging Workshop, Washington DC, 7-11 October 2002; its "
     "results published in Chapront, Chapront-Touze and Francou, Astron. Astrophys. 387, 700-709 "
-    "(2002), not read here",
+    "(2002), unread",
     where="the section on the precession constant: over 1996-2001 'Dp = -0.302 +- 0.003 \"/cy', "
     "the correction to the IAU76 precession constant from LLR, VLBI agreeing within 0.03 mas/year",
     url="https://ilrs.cddis.eosdis.nasa.gov/lw13/docs/papers/llr_chapront_1m.pdf",
@@ -66,7 +66,7 @@ JPL_MEAN_ELEMENTS = Source(
     "elements, read 2026-12-01",
     where="the Moon's row: Ephemeris 'DE405/LE405', Frame 'ecliptic', Epoch '2000-01-01.5', "
     "'a (km) 384400.', 'e 0.0554', 'P (days) 27.322', Ref. 'n/a'; the page: 'Mean elements, in "
-    "this context, are simply the elements of a precessing ellipse' fitted to the integrated "
+    "this context, are ... the elements of a precessing ellipse' fitted to the integrated "
     "orbit, 'not intended for ephemeris computation'",
     url="https://ssd.jpl.nasa.gov/sats/elem/",
 )
