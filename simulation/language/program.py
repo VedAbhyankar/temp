@@ -170,7 +170,7 @@ class _Writer:
 
     # --- paths: a body moved along a curve of the engine's (A1.20, A1.25) ---------------------
 
-    ANGULAR = {"rate": "rad/s", "rate_change": "rad/s^2", "wavenumber": "rad/m"}  # the parts that are angles' rates
+    ANGULAR = {"phase": "rad", "rate": "rad/s", "rate_change": "rad/s^2", "wavenumber": "rad/m"}  # the angles
 
     PATH_LINES = {  # kind -> the Path's parts, by the line that writes each, in the compiler's order
         "circle": (("centre", "centre"), ("radius", "radius"), ("phase", "phase"), ("rate", "rate"),
@@ -483,9 +483,8 @@ def _polar_text(vector):
 def _vector(vector):
     if isinstance(vector, Quantity):  # a one-axis scene's position or velocity is a scalar, written as one
         return _pull_text(vector) or _quantity(vector, None)
-    polar = _polar_text(vector)  # the cause the author set, where the components are its polar form
-    if polar is not None:
-        return polar
+    # no polar(...) call: the new reader's polar rounds its ends outward, one ulp from the preset (parity cause P),
+    # so the components are written as values
     if any(_pull_text(part) for part in vector):  # the pull of a planet: written as its name
         return f"({', '.join(_pull_text(part) or _quantity(part, None) for part in vector)})"
     # each component is written by the value writer with its own ends (B38), so a component's asymmetric ends survive
@@ -493,13 +492,11 @@ def _vector(vector):
 
 
 def _radians(value, unit):
-    """An angle or an angular speed in radians, with its range where the preset's is wider than the literal's."""
+    """An angle or an angular speed in radians: a Quantity by the value writer with its angle exponent (B38), so its
+    unit and its ends are the preset's; a plain number as it is, with the unit the slot gives."""
     if not isinstance(value, Quantity):
         return f"{_number(value)} {unit}"
-    text = f"{_number(value.value)} {unit}"
-    if _ranged(value):
-        text += f" +- {_number(value.radius)} {unit}"
-    return text
+    return _quantity(value, None, angle=1)
 
 
 def _shape(shape):
