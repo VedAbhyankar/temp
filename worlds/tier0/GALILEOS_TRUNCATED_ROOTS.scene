@@ -1,5 +1,9 @@
 language 1
 scene "Galileo's own roots on folio 116v"
+  description "The five roots Galileo wrote for folio 116v, each read as the range of the values that cut to it, beside the exact roots of the folio's own inputs."
+  follow "Root 1306 punti"
+  view horizontal
+  no_evidence "a calculation written on folio 116v: the roots are arithmetic on the folio's inputs and measure no phenomenon; CALCULATIONS_116V holds the written roots as statements with no uncertainty, so a comparison could only be undecided"
 axes 1
 tier 0
 step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)

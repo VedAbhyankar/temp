@@ -1,5 +1,9 @@
 language 1
 scene "Galileo's cabin: the jump fore and aft"
+  description "A mark on the deck of a ship at 5 m/s, and two jumpers, one forward at 7 m/s and one aft at 3 m/s: the jumps are equal on the deck and unequal from the shore."
+  follow "Mark on the deck"
+  view horizontal
+  no_evidence "a thought experiment: the argument is the scenario's, and no measured motion is modelled"
 axes 1
 tier 0
 step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)

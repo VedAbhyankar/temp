@@ -1,5 +1,9 @@
 language 1
 scene "Galileo's folio 107v, in punti"
+  description "A ball rolls down Galileo's groove for eight beats of 0.55 s at 65.94 punti per beat squared, fitted to the folio: it passes 32, 130, ..., 2104 punti near the ends of the eight beats."
+  follow "Ball"
+  view horizontal
+  strobe 0.55 s
 axes 1
 tier 0
 step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)

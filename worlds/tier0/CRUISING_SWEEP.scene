@@ -1,5 +1,9 @@
 language 1
 scene "Cruising at five speeds"
+  description "Five carts at 2, 5, 10, 20 and 40 m/s from the origin: each reaches 100 m at 100 / v, so doubling the speed halves the time."
+  follow "Cart 2 m/s"
+  view horizontal
+  no_evidence "a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"
 axes 1
 tier 0
 step 0.01 s (0.009999999999999998 to 0.010000000000000002)

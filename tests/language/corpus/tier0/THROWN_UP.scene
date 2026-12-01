@@ -1,5 +1,9 @@
 language 1
 scene "Ball thrown straight up"
+  description "Up at 14.7 m/s: it stops 11.00 m up at 1.5 s and is back at 3 s, falling at 14.7 m/s."
+  follow "Ball"
+  view vertical
+  strobe 0.25 s
 axes 1
 tier 0
 step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)

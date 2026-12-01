@@ -1,5 +1,8 @@
 language 1
 scene "A dropped ball and a thrown ball meet"
+  description "One let go from 20 m as another is thrown up at 20 m/s: they meet at 1 s, 15.1 m up, as if nothing were falling."
+  follow "Dropped ball"
+  view vertical
 axes 1
 tier 0
 step 0.0001 s (9.999999999999999e-05 to 0.00010000000000000002)

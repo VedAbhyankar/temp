@@ -1,5 +1,9 @@
 language 1
 scene "A speed in proportion to the distance"
+  description "Sagredo's rule v = k x: a ball let go from rest never moves, a ball nudged 1 mm grows as e^(k t), and a ball under Galileo's constant acceleration falls."
+  follow "Sagredo's ball, from rest"
+  view horizontal
+  no_evidence "a claim argued in the dialogue and tested by its consequence (a ball let go from rest never moves); no measurement of it is held or was made"
 axes 1
 tier 0
 step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)

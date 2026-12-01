@@ -1,5 +1,9 @@
 language 1
 scene "Zeno's race on a lattice"
+  description "On a lattice of 1 mm cells Zeno's stages stop after six: the seventh gap is a tenth of a cell, and Achilles passes the tortoise between two ticks, 11.111 s and 11.112 s, in finitely many steps."
+  follow "Achilles"
+  view horizontal
+  no_evidence "an alternate universe: a switch of the scene bends the law, and no measured motion of our universe is modelled"
 axes 1
 tier 0
 step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)

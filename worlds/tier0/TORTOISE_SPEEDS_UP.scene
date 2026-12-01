@@ -1,5 +1,9 @@
 language 1
 scene "The tortoise speeds up"
+  description "Achilles at 10 m/s and a tortoise 100 m ahead at 1 m/s gaining 0.1 m/s^2: the gap's equation is a quadratic, and the tortoise is caught twice."
+  follow "Tortoise"
+  view horizontal
+  no_evidence "an idealized motion with the scenario's own numbers: no measured motion is modelled"
 axes 1
 tier 0
 step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)

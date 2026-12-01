@@ -1,5 +1,9 @@
 language 1
 scene "Achilles and the tortoise"
+  description "Zeno's race: Achilles at 10 m/s reaches each place the tortoise was at 10, 11, 11.1 and 11.11 s, steps that shrink tenfold, and passes it at 100/9 s, 111.11 m along."
+  follow "Achilles"
+  view horizontal
+  no_evidence "Zeno's thought experiment: the shrinking steps are the argument's, and no measured race is modelled"
 axes 1
 tier 0
 step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)

@@ -23,7 +23,7 @@ from physics import tiers as ladder
 from simulation.language import errors, tables
 from simulation.language import syntax as S
 
-VIEWS = {"vertical": (1,), "horizontal": (1,), "plane": (2,), "solid": (3,)}  # S34; systems shows any scene
+VIEWS = {"vertical": (1, 2), "horizontal": (1, 2), "plane": (2,), "solid": (3,)}  # S34, B40b; systems shows any scene
 ALWAYS_VIEW = "systems"
 PLANET_OFF = ("none", "")
 _NUMBER = r"[+-]?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?"
