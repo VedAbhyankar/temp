@@ -39,7 +39,7 @@ Example:
 let answer = polar(2 m, 30 deg)
 ```
 
-It evaluates to `(1.73205, 1) ± 2e-15 m`.
+It evaluates to `(1.73205, 1) ± 1.8e-15 m`.
 
 ## `sqrt`
 
@@ -79,7 +79,7 @@ Example:
 let answer = sin(30 deg)
 ```
 
-It evaluates to `0.5 ± 6.7e-16`.
+It evaluates to `0.5 ± 5.6e-16`.
 
 ## `cos`
 
@@ -99,7 +99,7 @@ Example:
 let answer = cos(60 deg)
 ```
 
-It evaluates to `0.5 ± 1.4e-15`.
+It evaluates to `0.5 ± 1.2e-15`.
 
 ## `tan`
 
@@ -119,7 +119,7 @@ Example:
 let answer = tan(45 deg)
 ```
 
-It evaluates to `1 ± 2.8e-15`.
+It evaluates to `1 ± 2.7e-15`.
 
 ## `exp`
 
