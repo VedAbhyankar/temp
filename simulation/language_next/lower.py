@@ -119,7 +119,7 @@ def lower_family(text, *, file="program.scene", table=None, folder=None, root=No
 
 
 def has_sweep(text, *, file="program.scene") -> bool:
-    """Whether the program has a sweep statement: such a program lowers to a family (lower_family), not to one form."""
+    """Whether the program has a sweep statement: such a program lowers to a family (lower_family), one form per member."""
     return any(isinstance(statement.alternative, S.Sweep) for statement in _parse(text, file).tree.body.statements)
 
 
@@ -609,7 +609,7 @@ class _Lowering:
         """A vector reading `B.v at M` (W6): each axis of the scene's N axes read at the moment M, the readings in one
         vector question (the parts in the axes' order). An extreme or a reading at each occurrence is not a vector yet."""
         if sample.keyword.text != "at" or sample.moment.event is not None:
-            raise NotLowered(f"{span}: a vector reading takes one moment, not an extreme or each occurrence, yet (W6)")
+            raise NotLowered(f"{span}: a vector reading takes one moment; an extreme or each occurrence is not lowered for a vector yet (W6)")
         parts = tuple(self._axis_reading(name, role, axis, sample, span) for axis in ("x", "y", "z")[:self.axes])
         return F.Question("vector", span, None, {"parts": parts})
 

@@ -390,7 +390,7 @@ class _Parser:
         finally:
             self.nesting -= 1
         if len(items) == 1 and isinstance(items[0], S.Ends):
-            raise _Fail(ends_at[0])  # the ends form is a component of a vector, not of a grouping
+            raise _Fail(ends_at[0])  # the ends form is a component of a vector; a grouping holds one expression
         self.expect(K.RPAREN)
         unit = None
         if self.starts_unit():

@@ -388,6 +388,37 @@ tests/language/tutorial/03_error_unit_name.scene:6:5-5: error E303: m is the sym
 tests/language/tutorial/03_error_unit_name.scene: 1 errors.
 ```
 
+## A mass and an acceleration
+
+A body with a `mass` is moved by the forces and fields that act on it, so it takes no acceleration of its own. The
+checker refuses a body that has both at the second property, at the `a` (E423).
+
+<!-- include: 03_error_mass_and_a.scene -->
+```scene
+language 1
+scene "A body with a mass and an acceleration of its own"
+
+tier 2
+
+axes 2
+step 0.001 s
+
+body Ball
+  x (0.0, 1.1) m
+  a (0.0 m/s^2, -9.8 m/s^2)
+  mass 0.5 kg
+
+stop at 1 s
+```
+
+<!-- run: check 03_error_mass_and_a.scene -->
+```console
+$ python tools/world_next.py check tests/language/tutorial/03_error_mass_and_a.scene
+tests/language/tutorial/03_error_mass_and_a.scene:12:3-6: error E423: Ball has a mass, and a body with a mass is moved by its forces and fields.
+  help: leave the acceleration out and write a force, or leave the mass out; a body without a mass takes an a.
+tests/language/tutorial/03_error_mass_and_a.scene: 1 errors.
+```
+
 ## Exercises
 
 1. Throw the ball straight up at 14.7 m/s on the Moon, `surface_pull(moon)`, and find the height of the top.

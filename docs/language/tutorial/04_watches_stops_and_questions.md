@@ -250,6 +250,67 @@ $ printf 'Ball.x at 1 s\nBall.v.x at 1 s\nBall.x at stalled\n' | python tools/wo
 
 A blank line and a line that starts with `#` are skipped.
 
+## A reading in a backward run
+
+A run whose step is negative runs backward in time. A moment of such a run is read on its own side of the stop, so the
+run below, which stops at -1.5 s, reads the ball's height at -1.5 s.
+
+<!-- include: 04_backward_moment.scene -->
+```scene
+language 1
+scene "A moment of a backward run"
+axes 1
+tier 0
+bend A0.17 backward
+step -0.001 s
+
+body Ball
+  x 11.009613896895736 m
+  v -0.0303350274908828 m/s
+  a -surface_pull(earth)
+
+ask height = Ball.x at (-1.5 s)
+stop at -1.5 s
+```
+
+<!-- run: run 04_backward_moment.scene -->
+```console
+$ python tools/world_next.py run tests/language/tutorial/04_backward_moment.scene
+04_backward_moment.scene: run to stop at -1.5 s.
+  height = 0.014730335027489555 m (0.007365100992533666 to 0.022095569062445443), proven.
+```
+
+## A vector reading
+
+A reading with no axis, such as the velocity of a body, is a vector. An `ask` of it answers each component with its
+range, and prints the components as a vector. The program below asks the velocity of the ball at its landing.
+
+<!-- include: 04_vector_reading.scene -->
+```scene
+language 1
+scene "A vector read at the landing"
+axes 2
+tier 1
+step 0.001 s
+
+body Ball
+  x (0.0, 0.0) m
+  v polar(20 m/s, 45 deg)
+  a (0.0 m/s^2, -surface_pull(earth))
+
+watch landing: Ball.y reaches 0.0 m
+ask landing_velocity = Ball.v at landing
+stop when landing
+```
+
+<!-- run: run 04_vector_reading.scene -->
+```console
+$ python tools/world_next.py run tests/language/tutorial/04_vector_reading.scene
+04_vector_reading.scene: run to stop when landing.
+  landing fires at 2.8815 s (2.8799999999999991 to 2.8830000000000008), proven.
+  landing_velocity = (14.14213562373095 m/s (14.142135623730927 to 14.142135623730972), -14.140107629051576 m/s (-14.169568469575606 to -14.110646788527545)), proven.
+```
+
 ## The errors the questions meet
 
 A question the run cannot answer is E802, reported at the question's span, and the other answers stand. The moment of
@@ -405,7 +466,7 @@ tests/language/tutorial/04_error_two_stops.scene: 1 errors.
 ```
 
 The words `when`, `where`, `at`, `max` and the other keywords of the language are not names. A label or an ask
-named like a keyword stops the parser.
+named like a keyword is refused at the keyword (E302), and the rest of the program is still read.
 
 <!-- include: 04_error_keyword_name.scene -->
 ```scene
@@ -427,8 +488,8 @@ stop when landing
 <!-- run: check 04_error_keyword_name.scene -->
 ```console
 $ python tools/world_next.py check tests/language/tutorial/04_error_keyword_name.scene
-tests/language/tutorial/04_error_keyword_name.scene:12:5-8: error E200: in ask, expected one of {a value}, found when.
-  help: the form of ask
+tests/language/tutorial/04_error_keyword_name.scene:12:5-8: error E302: when is a keyword and cannot name an ask.
+  help: another name, or quote it
 tests/language/tutorial/04_error_keyword_name.scene: 1 errors.
 ```
 

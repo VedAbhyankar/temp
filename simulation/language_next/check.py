@@ -388,7 +388,7 @@ class _Checker:
             message = f"{body} is given by a mass and a G M, and a body is given by one of them (A5.43)."
             help_text = "leave one of them out."
         else:  # gm with shape
-            message = f"{body} has a G M, and a body with a shape takes a mass, not a G M (A5.43)."
+            message = f"{body} has a G M and a shape; a shape takes a mass (A5.43)."
             help_text = "leave the G M out and give a mass, or leave the shape out."
         self.error("E423", child.word.span, message, help_text)
 

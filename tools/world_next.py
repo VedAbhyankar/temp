@@ -10,6 +10,7 @@
     python tools/world_next.py run FILE         check, run to the stop, print the watches and the answers (T8)
     python tools/world_next.py ask FILE EXPR    answer one expression on one run (T8); --each reads them (T8)
     python tools/world_next.py open FILE        check a program, then open the sandbox with it (--run, --screenshot PATH)
+    python tools/world_next.py find FILE        run the search of a find statement (W10), its cells in a record
 
 Each command is the module tools/scene_tools/COMMAND.py. The present tools/world.py stays as it is until the switch (M8).
 The exit status is 0 when the work is done, 1 when a program holds an error, and 2 when the command line is malformed
@@ -27,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-COMMANDS = ("check", "fmt", "lower", "explain", "bends", "pin", "run", "ask", "open")
+COMMANDS = ("check", "fmt", "lower", "explain", "bends", "pin", "run", "ask", "open", "find")
 
 
 def main(argv=None) -> int:
