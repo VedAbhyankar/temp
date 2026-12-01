@@ -403,7 +403,39 @@ Load it (`python3 -m viz --preset S_BEND`). A car drives along a sine-shaped roa
 
 At the stop the car reads `r = (200.1 ± 5.7e-14, 0.0628317 ± 1.3e-13) m`, `v = (15, 9.42473 ± 7e-14) m/s` and `a = (0, -0.0139528 ± 2.8e-14) m/s^2`. The speed reads `17.7151 ± 4.3e-14 m/s`, and T reads `(0.846734 ± 2.3e-15, 0.532016 ± 5e-15)`. The tangential dv/dt is `-0.00742312 ± 1.5e-14 m/s^2` and the normal v²/ρ is `0.0118143 ± 2.4e-14 m/s^2`. The curvature is `-3.76461e-5 ± 7.5e-17 1/m`, so the osculating circle has `ρ = 26563.2 ± 5.3e-8 m`, with its centre at `(14332.1 ± 7.7e-8, -22491.9 ± 1.6e-7) m`.
 
-## 13. The limit: one push, a cart and a car
+## 13. A stone let go from a mast: [Stone from the mast](preset:STONE_FROM_THE_MAST)
+
+Galileo's ship, with a stone let fall from its masthead. The stone keeps the ship's velocity at release, so it lands at the foot of the mast only if nothing acts on it along x.
+
+### [Stone from the mast](preset:STONE_FROM_THE_MAST)
+
+Load it (`python3 -m viz --preset STONE_FROM_THE_MAST`). A ship sails at 5 m/s, and a stone is let go from the masthead at (0, 20) m with the ship's velocity. The Earth's pull acts under the scene (`scene.set_planet("earth")`). A watch asks when the stone reaches y = 0 m, and the scene stops at 2.5 s.
+
+At the start the stone reads `x = (0, 20) m` and `v = (5, 0) m/s`, and the mast's foot, a path, runs from (0, 0) m at 5 m/s. The system's mechanical energy reads `208.904 ± 1.3e-6 J`, and its angular momentum `-100 kg m^2/s`.
+
+The watch `Stone from the masthead reaches y = 0 m` is validated with the window `2.019 ± 0.0011 s`, and the explainer's calculator gives the landing at 2.01822 s, inside that window. The stone lands 10.09 m along, by hand 5 × 2.01822 = 10.0912 m, and the foot has moved the same distance.
+
+At the stop, 2.5 s, the stone reads `x = (12.5 ± 3.7e-8, -10.6758 ± 0.013) m` and `v = (4.99998 ± 2e-8, -24.5505 ± 9.2e-7) m/s`. The foot reads `x = (12.5 ± 5.4e-15, 0) m`. The two places agree along x to 4e-8 m, so the stone lands under the foot. The system's mechanical energy reads `209.024 ± 0.13 J`, against its start.
+
+The system's momentum and angular momentum are not kept. The run reads `law momentum: changes, as the environment allows, from t = 0.001 ± 2.2e-19 s`, and the same for angular momentum, because the planet's pull acts from outside the stone. The energy law is kept, since the pull's force is the negative gradient of its energy.
+
+The Relative motion tab needs two bodies, and the foot is a path, so the run gives no relative reading for this scene.
+
+## 14. Galileo's folio 116v: [Galileo's folio 116v flights](preset:GALILEOS_FOLIO_116V_FLIGHTS)
+
+Galileo's folio 116v gives the distances of bodies that slide and bodies that roll down a plane from several heights. Ten bodies are set on the plane here, five sliding and five rolling, and the run reads each one's place and velocity against the folio's distances.
+
+### [Galileo's folio 116v flights](preset:GALILEOS_FOLIO_116V_FLIGHTS)
+
+Load it (`python3 -m viz --preset GALILEOS_FOLIO_116V_FLIGHTS`). Five bodies slide and five roll, starting from heights of 1000, 828, 800, 600 and 300 punti. The run stops at 0.45 s.
+
+At 0.2 s the body that slides from 1000 reads `x = (0.859349 ± 2.7e-9, 0.582407 ± 0.0005) m` and `v = (4.29675 ± 1.4e-8, -1.96404 ± 3.7e-8) m/s`.
+
+Every body reaches y = 0 m at the same moment. The watch for each reads `window 0.3985 ± 0.00051 s`, validated, for all ten. At the stop, 0.45 s, the body that slides from 1000 reads `x = (1.93354 ± 6.4e-9, -0.214873 ± 0.0012) m` and `v = (4.29674 ± 1.5e-8, -4.4191 ± 8.8e-8) m/s`. At 0.45 s the ten bodies share one height and one vertical velocity, `y = -0.214873 ± 0.0012 m` and `v_y = -4.4191 ± 8.8e-8 m/s`.
+
+The evidence lines set each body's distance against the folio's. For the body that slides from 1000 the model gives `d = sqrt(4 h H) = 1819.89`, against Folio 116v's `1500 ± 21.1`, a distance of 15.14 sigma. The sandbox's verdict reads "agrees" beside that figure, although the project's rule (3 sigma agree, 5 sigma disagree) places 15.14 sigma beyond disagreement. The stage quotes both as the run gives them. For the body that rolls from 1000, the model gives `d = sqrt(4 h H / (1 + k)) = 1538.09`, against `1500 ± 21.1`, a distance of 1.80 sigma.
+
+## 15. The limit: one push, a cart and a car
 
 Push a 20 kg shopping cart and a 1000 kg car with the same 200 N for 2 s. The cart reaches 20 m/s and the car 0.4 m/s. Tier 1 can run that motion if it is told the two accelerations. Build it: New scene > A plane, 2 axes, step `0.001`; Add body, name it `Cart`, type the acceleration (10, 0) and add the change (−10, 0) from `2` s, which brings the sum to (0, 0); add `Car` at (0, 4) m with acceleration (0.2, 0), and add (−0.2, 0) to it also from 2 s; set the stop to `3` s and run. The status bar: `Stopped at t = 3 s; the clock reads 3 ± 3.9e-16 s.` The cart reads `(39.99 ± 0.01, 0) m` at `(20 ± 9.3e-13, 0) m/s` and the car `(0.7998 ± 0.0002, 4) m` at `(0.4 ± 2.2e-14, 0) m/s`. By hand 10 × 2 = 20 m/s and ½ × 10 × 4 + 20 = 40 m; 0.2 × 2 = 0.4 m/s and 0.4 + 0.4 = 0.8 m. Every number is right, and the scene had to be told the 10 and the 0.2. Nothing in it says why one push moves the cart fifty times faster: the Inspector of a body without a mass has no field for a mass or a push, and Tier 1's units are lengths and times alone.
 
