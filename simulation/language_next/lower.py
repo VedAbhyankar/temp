@@ -720,7 +720,8 @@ class _Lowering:
         """The argument a slot gives its template: its stated value with cause and span, else its default with the
         index of its record, else None (the Scene's own default takes it).
 
-        A direct argument (a method's own parameter, not a builder's) whose default is `origin` lowers to None: the
+        A direct argument (a method's own parameter; the builders' arguments keep their defaults) whose default is
+        `origin` lowers to None: the
         engine spells the origin of a pole as None (A1.25; add_path's pole None, the call the preset makes). The
         default record keeps the value `origin` (S36)."""
         spec = row.slots[name]
