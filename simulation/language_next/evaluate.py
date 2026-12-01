@@ -643,7 +643,7 @@ def _parenthesis(node: syntax.Primary, ctx: _Context) -> Outcome:
 def _component(node, ctx: _Context) -> Outcome:
     """A vector's component: an expression, or the ends form `LOW to HIGH UNIT` (parity cause B), read as the range of
     the phrase's ends form (ends_quantity)."""
-    if not isinstance(node, syntax.Ends):
+    if not isinstance(node, syntax.Component):
         return _expr(node, ctx)
     span = node.span
     parts = split_ends(_source_text(ctx, span))

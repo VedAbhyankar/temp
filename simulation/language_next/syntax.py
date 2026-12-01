@@ -567,7 +567,7 @@ class Primary:
 
 
 @dataclass(frozen=True)
-class Ends:
+class Component:
     """A component of a vector in the ends form (the ruling of parity cause B): `LOW to HIGH [UNIT]`, which takes the
     place of an expression in a vector's `items` (expressions.group). A grouping of one expression takes no ends form.
 

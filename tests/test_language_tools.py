@@ -87,6 +87,9 @@ ACCEPTED_GAPS = {
     "S24": "E414: relativity is reported as no switch (the switch's row is not built, B19)",
     "S30": "E221: collisions is no construct of the language (its row is not built, B17)",
     "S56": "E221: force is no construct of the language (its row is not built, B17)",
+    "G7": "E711 and E712: the spec's example names dataset NEWTON_MOON_TEST with the label \"the Moon's fall in one "
+          "second\"; simulation/datasets holds NEWTON_MOON, whose labels are prefixed \"Newton's moon test, \", and no "
+          "label of that wording (docs/project/plans/language_spec.md line 562)",
 }
 
 

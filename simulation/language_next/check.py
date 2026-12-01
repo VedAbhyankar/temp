@@ -367,9 +367,6 @@ class _Checker:
             if name in ("angle", "omega") and "shape" not in names:
                 self.error("E423", child.word.span, f"{body} has {name}, and {name} needs a shape.",
                            f"leave the {name} out, or give the body a shape.")
-            if name == "radius" and "mass" not in names and "gm" not in names:
-                self.error("E423", child.word.span, f"{body} has a radius, and a radius needs a mass or a G M.",
-                           "give the body a mass or a G M, or leave the radius out.")
 
     def _pair_error(self, child, body, pair):
         """The message of one forbidden pair, with the assumption it rests on where the registry names one."""

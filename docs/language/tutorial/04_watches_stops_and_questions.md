@@ -259,9 +259,12 @@ run below, which stops at -1.5 s, reads the ball's height at -1.5 s.
 ```scene
 language 1
 scene "A moment of a backward run"
-axes 1
+
 tier 0
+
 bend A0.17 backward
+
+axes 1
 step -0.001 s
 
 body Ball
@@ -269,8 +272,9 @@ body Ball
   v -0.0303350274908828 m/s
   a -surface_pull(earth)
 
-ask height = Ball.x at (-1.5 s)
 stop at -1.5 s
+
+ask height = Ball.x at (-1.5 s)
 ```
 
 <!-- run: run 04_backward_moment.scene -->
@@ -289,8 +293,10 @@ range, and prints the components as a vector. The program below asks the velocit
 ```scene
 language 1
 scene "A vector read at the landing"
-axes 2
+
 tier 1
+
+axes 2
 step 0.001 s
 
 body Ball
@@ -299,8 +305,10 @@ body Ball
   a (0.0 m/s^2, -surface_pull(earth))
 
 watch landing: Ball.y reaches 0.0 m
-ask landing_velocity = Ball.v at landing
+
 stop when landing
+
+ask landing_velocity = Ball.v at landing
 ```
 
 <!-- run: run 04_vector_reading.scene -->

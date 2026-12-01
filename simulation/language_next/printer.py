@@ -262,7 +262,7 @@ class _Writer:
 
     def component(self, item):
         """A vector's component: an expression, or the ends form `LOW to HIGH` (parity cause B)."""
-        if isinstance(item, S.Ends):
+        if isinstance(item, S.Component):
             return self.expr(item.low) + " to " + self.expr(item.high)
         return self.expr(item)
 
