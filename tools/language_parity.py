@@ -136,6 +136,9 @@ def _norm(value, name, ctx):
                 repr(value.dimension))
     if hasattr(value, "components"):
         return ("v", tuple(_norm(c, None, ctx) for c in value.components))
+    if isinstance(getattr(value, "parts", None), dict):  # a built Path: its builder's parts, bit for bit (Q6)
+        return ("path", type(value).__name__,
+                tuple(sorted((k, _norm(v, k, ctx)) for k, v in value.parts.items())))
     if isinstance(value, float):
         return ("f", value.hex())
     if isinstance(value, int):
