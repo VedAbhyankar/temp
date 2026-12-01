@@ -9,11 +9,14 @@ from mathematics.quantity import (
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
     SECOND,
+    Quantity,
     decimal,
 )
 from mathematics.vector import Vector2
 from mathematics.units_dynamics import KILOGRAM
 from simulation.datasets.galileo import GALILEO
+from simulation.datasets.timed_falls import TIMED_FALLS, riccioli_drag_shift
+from simulation.data import ModelError
 from simulation.presets.preset import Preset
 from simulation.uniform_field import surface_pull, uniform_field_model_error
 
@@ -311,6 +314,26 @@ def _power_of_the_time(theory):
     return evidence
 
 
+def _riccioli_power(theory):
+    """Evidence: the power of the time in Riccioli's timed drops at Bologna (Almagestum Novum, 1651,
+    p. 387) beside the law of fall, h as t^2 from rest (A0.40). A throw obeys the same law: its height
+    is x0 + v0 t - 1/2 g t^2, the fall from rest with the term v0 t added, so the t^2 Riccioli tested
+    is the throw's too. The air's share is the vacuum law's model error, a sourced estimate from
+    Riccioli's own lag of 15 feet between two balls of one size (class IV, p. 387)."""
+
+    def evidence(scene):
+        power = TIMED_FALLS["Riccioli 1651, the power of the time in h = c n^b"]
+        air = ModelError(
+            Quantity(riccioli_drag_shift(), DIMENSIONLESS),
+            "sourced estimate",
+            "Riccioli 1651, p. 387, class IV, row 1: a 10-ounce ball 15 feet behind a 20-ounce ball "
+            "of one size after 280 feet, scaled to 8 ounces as (A/m)",
+        )
+        return [(theory, decimal("2", DIMENSIONLESS), power, air)]
+
+    return evidence
+
+
 TIER0_PRESETS = [
     Preset(
         "BALL_DROP",
@@ -319,6 +342,7 @@ TIER0_PRESETS = [
         ball_drop,
         focus="Ball",
         view="vertical",
+        evidence=_riccioli_power("Law of fall: height fallen as t^2 from rest"),
     ),
     Preset(
         "CAR_FROM_REST",
@@ -385,6 +409,7 @@ TIER0_PRESETS = [
         focus="Ball",
         view="vertical",
         strobe=decimal("0.25", SECOND),
+        evidence=_riccioli_power("Law of fall: a throw's t^2 term, the drop's"),
     ),
     Preset(
         "LEDGE_THROW",
@@ -394,6 +419,7 @@ TIER0_PRESETS = [
         ledge_throw,
         focus="Ball",
         view="vertical",
+        evidence=_riccioli_power("Law of fall: a throw's t^2 term, the drop's"),
     ),
     Preset(
         "BRAKING_CAR",
@@ -441,6 +467,7 @@ TIER0_PRESETS = [
         dropped_and_thrown,
         focus="Dropped ball",
         view="vertical",
+        evidence=_riccioli_power("Law of fall: both balls' t^2 term, the drop's"),
     ),
     Preset(
         "ROCKET",
