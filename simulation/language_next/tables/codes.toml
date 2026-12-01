@@ -624,3 +624,10 @@ phase = "compiler"
 rule = "E7"
 message = "the compiler failed on this line: the exception"
 help = "report it; the program may be correct"
+
+[[code]]
+code = "E427"
+phase = "types"
+rule = "K3"
+message = "the ends of R are written backwards: LOW is above HIGH"
+help = "the lower end first, then the upper: LOW to HIGH UNIT, with LOW at most HIGH"

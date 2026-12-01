@@ -354,7 +354,7 @@ GAPS = {
 
 def golden_cases():
     cases = []
-    for out in sorted(p for code in ("E401", "E405", "E412", "E413", "E418") for p in GOLDEN.glob(code + "*.out")):
+    for out in sorted(p for code in ("E401", "E405", "E412", "E413", "E418", "E427") for p in GOLDEN.glob(code + "*.out")):
         marks = ()
         if out.stem in GAPS:
             marks = (pytest.mark.xfail(strict=True, reason=GAPS[out.stem]),)
