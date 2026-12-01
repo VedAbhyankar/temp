@@ -50,6 +50,8 @@ class Measurement:
         return self.value.widened_by(self.sigma * SIGMAS)
 
     def __repr__(self):
+        if self.sigma is None:  # a figure printed with no uncertainty (A0.40): no sigma to print
+            return f"Measurement({self.label!r}, {self.value}, no sigma)"
         return f"Measurement({self.label!r}, {self.value} +- {self.sigma.value:g})"
 
 

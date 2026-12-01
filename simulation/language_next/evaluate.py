@@ -702,6 +702,55 @@ def _quotient(a, b):
     return a / b
 
 
+# ---- Values of the answers (W6): the operations of an expression on the values its readings give (B25, B25b's
+# next sprint). The types are checked where the program is; these are the engine's own operations, applied to
+# quantities and vectors, each reading's range carried through (a reading's range is its own: two readings of one body
+# at one moment are independent ranges, which is sound and widens the answer).
+
+
+def combine_values(op: str, a, b):
+    """a OP b for + - * / (S11, S13) on two values, as _combine applies the engine's operations. A refusal of the
+    engine's arithmetic raises (ArithmeticError, ValueError, DimensionError) for the caller to report as E406."""
+    if op == "+":
+        return a + b
+    if op == "-":
+        return a - b
+    if op == "*":
+        return _product(a, b)
+    return _quotient(a, b)
+
+
+def negate_value(a):
+    """-a (S13): a quantity or a vector, its sign changed."""
+    return -a
+
+
+def power_value(a, exponent: int):
+    """a to the integer power (S11): the engine's power of a quantity (exponent as the program writes it)."""
+    return a**exponent
+
+
+def function_slots(node: syntax.Primary) -> list:
+    """The argument expressions of a call, in the function table's order (S17). The program is checked, so each call
+    has every argument."""
+    name = node.name.text
+    slots = _bind(name, node.arguments, _loaded().functions[name])
+    if any(slot is None for slot in slots):
+        raise types.Undecided(f"{name} gives no argument for one of its slots: no value to answer with (S17)")
+    return slots
+
+
+def call_value(name: str, values: list):
+    """The function table's row for `name` applied to the values of its arguments (S17): the engine's function named
+    by the row's `by`, as _call applies it."""
+    row = _loaded().functions[name]
+    try:
+        function = _resolve(row.by)
+    except AttributeError:
+        raise types.Undecided(f"{name}'s row names {row.by}, which the engine does not define (S17)") from None
+    return function(*values)
+
+
 # ---- Calls (S17): the function table's arguments, their types, and the `by` of each row ----------------------------
 
 _WANT = {

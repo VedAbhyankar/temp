@@ -282,6 +282,30 @@ def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def _reads(node) -> bool:
+    """Whether a node of the program holds a reading: a name's reading or sample (W6), anywhere below it."""
+    if isinstance(node, S.Postfix) and (node.reading.steps or node.sample is not None):
+        return True
+    if isinstance(node, (tuple, list)):
+        return any(_reads(part) for part in node)
+    if dataclasses.is_dataclass(node) and not isinstance(node, (S.Span, S.Token)):
+        return any(_reads(getattr(node, field.name)) for field in dataclasses.fields(node)
+                   if field.name not in ("span", "comments"))
+    return False
+
+
+def _join(first: S.Span, last: S.Span) -> S.Span:
+    """The span from the start of `first` to the end of `last`, on one line (E1)."""
+    return S.Span(first.start_line, first.start_col, last.end_line, last.end_col)
+
+
+def _scalar(question):
+    """A question used as an operand of arithmetic: a list of readings (at each) takes none (W6), so it is refused."""
+    if question.kind == "at_each":
+        raise NotLowered(f"{question.span}: a reading at each occurrence is a list, and takes no arithmetic yet (W6)")
+    return question
+
+
 def _unquote(token):
     """A label's text: a STRING token's text without its quotes (S2), or None where the program gives no label."""
     if token is None:
@@ -354,7 +378,7 @@ class _Lowering:
             calls=tuple(item.call for item in ordered),
             watches=watches,
             questions=tuple(self._question(statement) for statement in self.statements
-                            if isinstance(statement.alternative, (S.Ask, S.Compare))),
+                            if isinstance(statement.alternative, (S.Ask, S.Compare, S.Evidence))),
             defaults=tuple(self._default(record) for record in self.records),
         )
 
@@ -447,8 +471,11 @@ class _Lowering:
     # ---- questions (W6, I5; B25b) ---------------------------------------------------------------------------------
 
     def _question(self, statement) -> F.Question:
-        """An ask or a compare as its Question (I5): its kind, its span, its label and its operands (W6, W8)."""
+        """An ask, a compare or an evidence as its Question (I5): its kind, its span, its label and its operands (W6,
+        W8, W9)."""
         alt = statement.alternative
+        if isinstance(alt, S.Evidence):
+            return self._evidence(statement)
         span = self._span_text(statement.span)
         if isinstance(alt, S.Compare):
             left, right = self._operand(alt.left), self._operand(alt.right)
@@ -462,13 +489,95 @@ class _Lowering:
         return F.Question(question.kind, question.span, label, question.args)
 
     def _operand(self, expr) -> F.Question:
-        """A question's expression as one Question with no label: one reading, with its moment, extreme or window."""
+        """A question's expression as one Question with no label (W6): one reading, with its moment, extreme or window,
+        or an expression over readings and literals, a tree of Questions (B25b's next sprint, W6)."""
+        return self._expr_question(expr)
+
+    def _expr_question(self, expr) -> F.Question:
+        """An expression (S.Expr) as a Question: a literal where no reading is in it, else the operator Questions over
+        its terms, each Question's span the text it covers (W6). `a - b` is kind "arith" with op, left and right."""
         span = self._span_text(expr.span)
-        unary = expr.first.first if not expr.rest and not expr.first.rest else None
-        if unary is None or unary.minus is not None or not isinstance(unary.operand, S.Power) \
-                or unary.operand.exponent is not None:
-            raise NotLowered(f"{span}: an expression over readings is not lowered yet (B25b's next sprint, W6)")
-        return self._reading(unary.operand.base, span)
+        if not _reads(expr):
+            return self._literal(expr, span)
+        if not expr.rest:
+            return self._term_question(expr.first)
+        result = self._term_question(expr.first)
+        for op, term in expr.rest:
+            right = self._term_question(term)
+            result = F.Question("arith", self._span_text(_join(expr.first.span, term.span)), None,
+                                {"op": F.Word(op.text), "left": _scalar(result), "right": _scalar(right)})
+        return result
+
+    def _term_question(self, term) -> F.Question:
+        """A term (S.Term): its unaries joined by `*` and `/`."""
+        if not term.rest:
+            return self._unary_question(term.first)
+        result = self._unary_question(term.first)
+        for op, factor in term.rest:
+            right = self._unary_question(factor)
+            result = F.Question("arith", self._span_text(_join(term.first.span, factor.span)), None,
+                                {"op": F.Word(op.text), "left": _scalar(result), "right": _scalar(right)})
+        return result
+
+    def _unary_question(self, unary) -> F.Question:
+        """A unary (S.Unary): a minus sign is kind "negate" over its operand; else the power."""
+        if unary.minus is None:
+            return self._power_question(unary.operand)
+        span = self._span_text(unary.span)
+        if not _reads(unary):
+            return self._literal(unary, span)
+        return F.Question("negate", span, None, {"of": _scalar(self._unary_question(unary.operand))})
+
+    def _power_question(self, power) -> F.Question:
+        """A power (S.Power): the base, with an integer exponent as kind "power" (E-free: the check made it)."""
+        base = self._postfix_question(power.base)
+        if power.exponent is None:
+            return base
+        exponent = int(("-" if power.exponent.minus is not None else "") + power.exponent.value.text)
+        return F.Question("power", self._span_text(power.span), None,
+                          {"of": _scalar(base), "exponent": F.Count(exponent)})
+
+    def _postfix_question(self, postfix) -> F.Question:
+        """A reading, a call over readings, a grouping, or a literal with no reading in it (S.Postfix)."""
+        span = self._span_text(postfix.span)
+        primary = postfix.primary
+        if postfix.reading.steps or postfix.sample is not None:
+            return self._reading(postfix, span)
+        if not _reads(postfix):
+            return self._literal(postfix, span)
+        if primary.name is not None and primary.arguments is not None:
+            args = tuple(self._expr_question(slot) for slot in evaluate.function_slots(primary))
+            return F.Question("call", span, None, {"name": F.Word(primary.name.text), "args": args})
+        if len(primary.items) == 1 and primary.unit is None:
+            return self._expr_question(primary.items[0])
+        raise NotLowered(f"{span}: a vector of readings is not lowered yet (W6)")
+
+    def _literal(self, node, span: str) -> F.Question:
+        """A part of the expression with no reading in it: its value, evaluated once by the walk of the program (W6)."""
+        if isinstance(node, S.Postfix):
+            expr = statements._as_expr(node)
+        elif isinstance(node, S.Unary):
+            term = S.Term(first=node, rest=(), comments=(), span=node.span)
+            expr = S.Expr(first=term, rest=(), comments=(), span=node.span)
+        else:
+            expr = node
+        outcome = evaluate.expression(expr, file=self.file, sources=self.sources, env=self.env)
+        return F.Question("literal", span, None, {"value": self._value(outcome)})
+
+    def _evidence(self, statement) -> F.Question:
+        """evidence "THEORY": P against dataset KEY "L" [with model "M"] as its Question (W9, S25): the prediction as an
+        expression, the dataset key and the label, and the model's label where the program gives one."""
+        alt = statement.alternative
+        span = self._span_text(statement.span)
+        args = {
+            "theory": F.Text(_unquote(alt.theory)),
+            "prediction": self._operand(alt.prediction),
+            "key": F.Text(alt.record.key.text),
+            "label": F.Text(_unquote(alt.record.label)),
+        }
+        if alt.model is not None:
+            args["model"] = F.Text(_unquote(alt.model))
+        return F.Question("evidence", span, None, args)
 
     def _reading(self, postfix: S.Postfix, span: str) -> F.Question:
         """A reading of a body (with its sample, W6) or a watch's k-th occurrence's time (E[k].time)."""
