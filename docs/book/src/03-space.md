@@ -201,7 +201,7 @@ The rule needs the right angle that Galileo states, and dropping it changes the 
 ::: example galileo-rule Galileo's 3 and 4, at a right angle and at 60°
 The task is to compose a speed of 3 and a speed of 4 when the two motions are at right angles and when they are at 60° to each other, and to compare the results with the rule.
 
-At a right angle, with the first along one axis and the second along the other, the velocity is (3, 4) and the speed is 5. At 60°, take the first motion along the first axis, (3, 0), and the second at 60° to it, 4 (cos 60°, sin 60°) = (2, 3.4641). Their sum is (5, 3.4641), and since the axes are at right angles equation {{num:eq:euclid}} applies to it: √(25 + 12) = √37. The calculator, with the sine and cosine of {{ref:sec:parabola}} and their ranges, gives {{eval:ch01.written(ch03.resultant("3", "4", "60"))}}, and at 90° {{eval:ch01.written(ch03.resultant("3", "4", "90"))}}. The rule's √(3² + 4²) = 5 is wrong for the 60° composition by more than a unit: squaring and adding the speeds applies to the components along axes at right angles, and 3 and 4 at 60° are not such components ({{ref:fig:galileo-rule}}).
+At a right angle, with the first along one axis and the second along the other, the velocity is (3, 4) and the speed is 5. At 60°, take the first motion along the first axis, (3, 0), and the second at 60° to it, 4 (cos 60°, sin 60°) = (2, 3.4641). Their sum is (5, 3.4641), and since the axes are at right angles equation {{num:eq:euclid}} applies to it: √(25 + 12) = √37. The calculator, with the sine and cosine of {{ref:sec:ranges-table}} and their ranges, gives {{eval:ch01.written(ch03.resultant("3", "4", "60"))}}, and at 90° {{eval:ch01.written(ch03.resultant("3", "4", "90"))}}. The rule's √(3² + 4²) = 5 is wrong for the 60° composition by more than a unit: squaring and adding the speeds applies to the components along axes at right angles, and 3 and 4 at 60° are not such components ({{ref:fig:galileo-rule}}).
 :::
 
 ::: figure galileo-rule
@@ -487,21 +487,86 @@ A semi-parabola in Galileo's terms, for an elevation of 50° at its end and a su
 [Galileo's gun on the tower](preset:GALILEOS_CANNON_ON_THE_TOWER) fires four level shots, the semi-parabolas of Theorem I with altitude 50 m and four sublimities; its readings are in the block of {{ref:sec:two-motions}}.
 :::
 
-The angles enter through sines and cosines, and these too must carry ranges. A sine is computed from its series, sin x = x − x³/3! + x⁵/5! − …, summed term by term until a term falls below a set size. The range must hold what the terms left out add up to, and a theorem of the calculus bounds it. *Taylor's theorem*{{index:Taylor's theorem}} with Lagrange's form of the remainder says that a function f with n + 1 derivatives on an interval about 0 has, for each x in it,
-
-f(x) = f(0) + f′(0) x + f″(0) x²/2! + … + f⁽ⁿ⁾(0) xⁿ/n! + f⁽ⁿ⁺¹⁾(ξ) xⁿ⁺¹/(n + 1)!  {#eq:taylor}
-
-for some ξ between 0 and x. The proof is Rolle's theorem of {{ref:sec:2/area}} applied n + 1 times. Let P(t) be the sum of the first n + 1 terms with t in place of x, and choose the number K so that g(t) = f(t) − P(t) − K tⁿ⁺¹ vanishes at t = x. Then g and its first n derivatives vanish at 0, since P matches f and its derivatives there, and g vanishes at x as well. Rolle's theorem gives a zero of g′ between 0 and x; with g′(0) = 0 it gives a zero of g″ between 0 and that point; and so on, until a zero ξ of g⁽ⁿ⁺¹⁾ = f⁽ⁿ⁺¹⁾ − (n + 1)! K, so that K = f⁽ⁿ⁺¹⁾(ξ)/(n + 1)!, which is equation {{num:eq:taylor}} at t = x. Every derivative of the sine is a sine or a cosine, at most 1 in size, so the sum stopped at the term in xⁿ errs by at most |x|ⁿ⁺¹/(n + 1)!, the size of the next term. That bound widens the range. sin 30° comes out as {{eval:ch01.written(ch03.sine_of_degrees("30"))}}, a range that holds ½ exactly. At 8 rad the terms climb to several hundred before they cancel to a sine below 1, the cancellation of {{ref:sec:1/verdict}}, and the radius grows a thousandfold; angles beyond 8 rad are first reduced by whole turns.
-
-::: sim
-`sin` and `cos` in `mathematics/angles.py` sum the series in quantities, stop at the first term below 10⁻²⁰, and widen the range by that term, the bound of equation {{num:eq:taylor}} (A1.8); an angle beyond 8 rad is refused until `reduced` brings it within (A1.9).
-:::
-
 {{ref:fig:projectile-applet}} runs the launch in the browser at any speed and angle.
 
 ::: figure projectile-applet
 {{applet:tier1.projectile}}
 A launch at any speed and angle, on the arithmetic of vectors and sines with ranges: the calculator's parabola beside forward Euler's steps, with the time of flight, the range and the top, each with its range. Try two angles that sum to 90° and compare their ranges.
+:::
+
+## The table of ranges {#sec:ranges-table}
+
+A gunner does not want a theorem; he wants a number for the elevation he has set. Galileo{{index:Galilei, Galileo}} ends the theory of the semi-parabola by turning it into two tables, and they are tables of ranges computed from a law of motion. Sagredo knew the farthest elevation from gunners; the tables give every other. Proposition XII sets the task: "To compute and tabulate the amplitudes of all semi-parabolas which are described by projectiles fired with the same initial speed [impetus]."[@galileo1914twonew, 281] Shots fired with one speed have one sum of sublimity and altitude ({{ref:sec:parabola}}), and Galileo fixes its size: "Let us also assume 10000 as the greatest amplitude for a parabola whose angle of elevation is 45°". The number is chosen for his instrument of calculation: "This number, 10000, is selected because in these calculations we employ a table of tangents in which this is the value of the tangent of 45°."[@galileo1914twonew, 282] His table gave each tangent as a whole number of parts of a radius of 10 000, the tangent of 45° being the radius itself, so that a tangent of 1.1918 is read as 11918 and every later step is kept in whole units.
+
+### Galileo's two tables
+
+Each entry of the first table is the recipe of {{ref:ex:galileo-fifty}} carried out at one elevation: the tangent read from the table, halved, the third proportional of the half and 5000 added to it, and 10 000 × 10 000 divided by the sum. Galileo prints it for elevations of 45° to 89°, and prints beside each its complement, 44° to 1°, since Proposition VIII gave the two one amplitude ("the same computation which is employed for the larger elevation will serve also for the smaller").[@galileo1914twonew, 282] Proposition XIII then turns the amplitudes into altitudes: "From the amplitudes of semi-parabolas given in the preceding table to find the altitudes of each of the parabolas described with the same initial speed." The altitude and the sublimity are two parts of the one line of 10 000, and the corollary to Proposition V fixes their product: half the amplitude is their mean proportional. So Galileo divides the line "that the rectangle contained by its parts shall be equal to the square of half the amplitude".[@galileo1914twonew, 285] A line of length L cut into parts p and L − p with p (L − p) = q² has p = L/2 ∓ √(L²/4 − q²), the two roots of a quadratic of {{ref:ch:2}}; the smaller root is the altitude of the lower shot and the larger the altitude of its complement, and the second table runs from 1° to 90°.
+
+| Elevation | Amplitude, as printed | Elevation | Altitude, as printed | Elevation | Altitude, as printed |
+|---|---|---|---|---|---|
+| 45° | 10000 | 1° | 3 | 46° | 5173 |
+| 50° (and 40°) | 9848 | 10° | 302 | 50° | 5868 |
+| 60° (and 30°) | 8659 | 24° | 1685 | 60° | 7502 |
+| 68° (and 22°) | 6944 | 30° | 2499 | 66° | 8346 |
+| 75° (and 15°) | 5000 | 44° | 4827 | 80° | 9698 |
+| 89° (and 1°) | 349 | 45° | 5000 | 90° | 10000 |
+
+These are rows of the tables on pp. 284 and 285, as printed;[@galileo1914twonew, 284–285] the full tables, 45 amplitudes and 90 altitudes, are in the record named in the block below. No uncertainty is printed. Every entry is a whole number, so its least count is one unit, and an entry rounded correctly from the exact value lies within half a unit of it.
+
+In modern form the tables are two functions of the elevation. With the sum of sublimity and altitude, v²/(2g), set to 10 000, {{ref:sec:parabola}} gave the amplitude of the semi-parabola as (S + H) sin 2θ and the altitude as (v²/2g) sin² θ:
+
+amplitude = 10 000 sin 2θ,  altitude = 10 000 sin² θ.  {#eq:galileo-tables}
+
+A unit of the tables is v²/(2g) divided by 10 000. For a ball fired at 20 m/s under $g_R$ it is {{eval:number(ch03.table_unit_mm(), 4)}} mm, and the table of amplitudes then gives that ball's semi-amplitudes, half its ranges, from {{eval:number(ch03.table_unit_mm() * 10, 4)}} m at 45° down to {{eval:number(ch03.table_unit_mm() * 0.349, 3)}} m at 89°. Testing the tables means computing every right side of equation {{num:eq:galileo-tables}} with a range narrow enough that the verdict on each entry is proven, and that needs sines that carry ranges.
+
+### Sines with ranges
+
+A sine is computed from its series, sin x = x − x³/3! + x⁵/5! − …, summed term by term until a term falls below a set size. The range must hold what the terms left out add up to, and a theorem of the calculus bounds it. *Taylor's theorem*{{index:Taylor's theorem}} with Lagrange's form of the remainder says that a function f with n + 1 derivatives on an interval about 0 has, for each x in it,
+
+f(x) = f(0) + f′(0) x + f″(0) x²/2! + … + f⁽ⁿ⁾(0) xⁿ/n! + f⁽ⁿ⁺¹⁾(ξ) xⁿ⁺¹/(n + 1)!  {#eq:taylor}
+
+for some ξ between 0 and x. The proof is Rolle's theorem of {{ref:sec:2/area}} applied n + 1 times. Let P(t) be the sum of the first n + 1 terms with t in place of x, and choose the number K so that g(t) = f(t) − P(t) − K tⁿ⁺¹ vanishes at t = x. Then g and its first n derivatives vanish at 0, since P matches f and its derivatives there, and g vanishes at x as well. Rolle's theorem gives a zero of g′ between 0 and x; with g′(0) = 0 it gives a zero of g″ between 0 and that point; and so on, until a zero ξ of g⁽ⁿ⁺¹⁾ = f⁽ⁿ⁺¹⁾ − (n + 1)! K, so that K = f⁽ⁿ⁺¹⁾(ξ)/(n + 1)!, which is equation {{num:eq:taylor}} at t = x. Every derivative of the sine is a sine or a cosine, at most 1 in size, so the sum stopped at the term in xⁿ errs by at most |x|ⁿ⁺¹/(n + 1)!, the size of the next term. That bound widens the range. sin 30° comes out as {{eval:ch01.written(ch03.sine_of_degrees("30"))}}, a range that holds ½ exactly. At 8 rad the terms climb to several hundred before they cancel to a sine below 1, the cancellation of {{ref:sec:1/verdict}}, and the radius grows a thousandfold; angles beyond 8 rad are first reduced by whole turns.
+
+With these sines each right side of equation {{num:eq:galileo-tables}} is a range whose radius is at most {{eval:number(ch03.table_radius(), 2)}} units, ten billion times finer than the least count; a verdict on any printed entry is then a statement about the entry alone.
+
+::: example table-rows Rows of Galileo's tables against the law
+The task is to set rows of both tables beside equation {{num:eq:galileo-tables}} and to say of each whether it is the exact value rounded to a unit (a miss of at most ½), within one unit, or beyond.
+
+| Table, elevation | printed | exact, from proven sines | printed less exact | verdict |
+|---|---|---|---|---|
+| amplitude, 50° | 9848 | {{eval:number(ch03.table_row("amplitudes", 50)[1], 7)}} | {{eval:number(ch03.table_row("amplitudes", 50)[2], 2)}} | rounded |
+| amplitude, 60° | 8659 | {{eval:number(ch03.table_row("amplitudes", 60)[1], 7)}} | {{eval:number(ch03.table_row("amplitudes", 60)[2], 3)}} | beyond one unit |
+| amplitude, 68° | 6944 | {{eval:number(ch03.table_row("amplitudes", 68)[1], 7)}} | {{eval:number(ch03.table_row("amplitudes", 68)[2], 3)}} | beyond one unit |
+| amplitude, 75° | 5000 | 5000 | 0 | rounded |
+| amplitude, 89° | 349 | {{eval:number(ch03.table_row("amplitudes", 89)[1], 7)}} | {{eval:number(ch03.table_row("amplitudes", 89)[2], 2)}} | rounded |
+| altitude, 10° | 302 | {{eval:number(ch03.table_row("altitudes", 10)[1], 7)}} | {{eval:number(ch03.table_row("altitudes", 10)[2], 2)}} | rounded |
+| altitude, 24° | 1685 | {{eval:number(ch03.table_row("altitudes", 24)[1], 7)}} | {{eval:number(ch03.table_row("altitudes", 24)[2], 4)}} | beyond one unit |
+| altitude, 30° | 2499 | 2500 | −1 | one unit exactly |
+| altitude, 44° | 4827 | {{eval:number(ch03.table_row("altitudes", 44)[1], 7)}} | {{eval:number(ch03.table_row("altitudes", 44)[2], 3)}} | beyond one unit |
+| altitude, 80° | 9698 | {{eval:number(ch03.table_row("altitudes", 80)[1], 7)}} | {{eval:number(ch03.table_row("altitudes", 80)[2], 2)}} | rounded |
+
+The 75° amplitude is 10 000 sin 150° = 5000 exactly, and the 30° altitude 10 000 sin² 30° = 2500 exactly; at 30° the range of the exact value holds the edge of one unit, so the arithmetic alone cannot place a miss of exactly 1 on either side of it, and the verdict there rests on sin 30° = ½, which the equilateral triangle proves. Across the whole first table, {{eval:len(ch03.table_verdicts("amplitudes")["rounded"])}} of the 45 amplitudes are correct roundings, {{eval:len(ch03.table_verdicts("amplitudes")["one"])}} miss by between half a unit and one, and {{eval:len(ch03.table_verdicts("amplitudes")["beyond"])}} by more, the largest {{eval:number(ch03.table_row("amplitudes", 68)[2], 3)}} at 68°. Of the 90 altitudes, {{eval:len(ch03.table_verdicts("altitudes")["rounded"])}} are correct roundings, {{eval:len(ch03.table_verdicts("altitudes")["one"])}} miss by up to one unit, the 30° entry by one exactly, and {{eval:len(ch03.table_verdicts("altitudes")["beyond"])}} by more ({{ref:fig:range-table}}).
+:::
+
+::: figure range-table
+{{svg:ch03.range_table_figure}}
+Galileo's printed entries less equation {{num:eq:galileo-tables}}, in units of their last place, at every elevation of the two tables: filled dots the amplitudes, hollow dots the altitudes. The grey band is a correct rounding, ±½. The amplitudes scatter about it by a unit or so; the altitudes stay inside it far from 45° and leave it near 45°, and the altitude at 24° misses by 31 units, drawn at the frame's edge with its value.
+:::
+
+### Where the tables miss, and why
+
+A table computed in whole units carries a rounding at every step, and the steps can be replayed. Replay the recipe with each tangent rounded to a unit, the third proportional rounded, and the amplitude rounded: the replay gives the printed amplitude at {{eval:ch03.replay_counts()["amplitudes"][0]}} of the 45 elevations and differs by one unit at {{eval:ch03.replay_counts()["amplitudes"][1]}}. The misses of one unit are what three roundings in a row can produce: the tangent and the third proportional each err by up to half a unit, and these reach the amplitude through the division. At 67° and 68° the replay gives 7193 and 6947, within half a unit of the law, and the printed figures are 7191 and 6944; there the error lies in the tangent Galileo read or in the copying of the result, which the printed page cannot separate. Galileo's tangent table is not named in the text.
+
+The altitudes inherit the amplitudes' errors, and near 45° they magnify them. Below 45° the altitude is H = 5000 − √(5000² − A²/4) for a printed amplitude A, and differentiating,
+
+dH/dA = (A/4) / √(5000² − A²/4) = ½ |tan 2θ|,  {#eq:altitude-sensitivity}
+
+since A/4 = 2500 sin 2θ and the root is 5000 |cos 2θ|. At 10° the factor is 0.18, and a half-unit in the amplitude moves the altitude by a tenth of a unit; at 44° it is ½ tan 88° = {{eval:number(ch03.altitude_sensitivity(44), 3)}}, and the same half-unit moves it by seven. The printed amplitude at 46°, 9994, exceeds the law by 0.09 units, and through the factor of 14.3 that becomes 1.3 units in each of the altitudes at 44° and 46°: the printed 4827 and 5173 miss by 1.497 either way, as the replay computed from the printed amplitude gives. The flatness of sin 2θ at its top that makes 45° the farthest shot is the same flatness that makes the altitude ill-determined by the amplitude there. Replayed from the printed amplitudes, the altitudes come out as printed at {{eval:ch03.replay_counts()["altitudes"][0]}} of 90 elevations and within one unit at {{eval:ch03.replay_counts()["altitudes"][1]}} more. The two altitudes of one amplitude are the two parts of 10 000, so the entries at θ and 90° − θ should sum to 10 000: {{eval:ch03.replay_counts()["pairs"]}} of the 44 pairs do, and all others by one or two units, but one. The altitude at 24° is printed 1685, and the root computed from the amplitude 7431 gives 1654, whose partner at 66°, 8346, is printed as computed. Two digits have changed places or been misread, in Galileo's working, the printing of 1638, or the translation's; the 1638 page decides which, and it is not read here.
+
+The verdict on the tables is the verdict on the law. Every entry but one lies within three units of equation {{num:eq:galileo-tables}}, three parts in ten thousand of the scale; every miss beyond a unit is accounted for by the rounding of the steps, by the conditioning of equation {{num:eq:altitude-sensitivity}}, or by a slip of the pen. What the tables cannot test is the law's physics: they are computed from the theory and carry no measurement. Galileo says as much of the second of his results, which "has perhaps never been observed in experience",[@galileo1914twonew, 276] and the measurements that test the semi-parabola are of the kind of folio 116v ({{ref:sec:folio116}}).
+
+::: sim
+`sin` and `cos` in `mathematics/angles.py` sum the series in quantities, stop at the first term below 10⁻²⁰, and widen the range by that term, the bound of equation {{num:eq:taylor}} (A1.8); an angle beyond 8 rad is refused until `reduced` brings it within (A1.9). Galileo's two tables are the record `simulation/datasets/galileo_ranges.py`, read on the page images with their source and least count; `ch03.range_table` and `ch03.galileo_arithmetic` in `tools/book_figures/ch03.py` compute every verdict and the replay above as the book is built. [Galileo's gun on the tower](preset:GALILEOS_CANNON_ON_THE_TOWER) fires four level shots from one altitude, 50 m, with four sublimities: semi-parabolas of the tables' kind, compared at one altitude where the tables compare them at one speed; its readings are in the block of {{ref:sec:two-motions}}.
 :::
 
 ## Motion along a curve {#sec:curve}

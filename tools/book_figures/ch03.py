@@ -1075,3 +1075,138 @@ def sublimity():
     body.append(text(frame.x(amp) - 30, frame.y(0) - 8, "50°", "end", "truth", 10))
     body.append(text(frame.x(0) + 8, frame.y(2 * h) + 4, "da = ca: the tangent at b", "start", "truth", 10))
     return svg(520, 300, "A semi-parabola with its sublimity, altitude and amplitude in Galileo's terms", "".join(body))
+
+
+# --- 3.7: Galileo's tables of amplitudes and altitudes (Props. XII and XIII) ------------------------------------
+
+_TABLE_CACHE = {}
+
+
+def range_table():
+    """Every printed entry of Galileo's two tables (simulation/datasets/galileo_ranges.py) against the law, each as
+    (printed, exact quantity, printed less exact): amplitudes against 10 000 sin 2θ, altitudes against 10 000 sin² θ,
+    the sines proven (A1.8). Returns {"amplitudes": {θ: row}, "altitudes": {θ: row}}."""
+    if _TABLE_CACHE:
+        return _TABLE_CACHE
+    from mathematics.angles import sin
+    from simulation.datasets.galileo_ranges import ALTITUDES, AMPLITUDES, SCALE
+
+    ten = decimal(str(SCALE), DIMENSIONLESS)
+    amplitudes = {}
+    for theta, printed in AMPLITUDES.items():
+        exact = ten * sin(degrees(decimal(str(2 * theta), DIMENSIONLESS)))
+        amplitudes[theta] = (printed, exact, printed - exact.value)
+    altitudes = {}
+    for theta, printed in ALTITUDES.items():
+        s = sin(degrees(decimal(str(theta), DIMENSIONLESS)))
+        exact = ten * s * s
+        altitudes[theta] = (printed, exact, printed - exact.value)
+    _TABLE_CACHE.update({"amplitudes": amplitudes, "altitudes": altitudes})
+    return _TABLE_CACHE
+
+
+def table_verdicts(kind):
+    """The entries of one table ("amplitudes" or "altitudes") sorted by how far each misses the law, in units of the
+    least count (1): "rounded" (within ½, a correct rounding), "one" (within one unit), "beyond", and "edge" for a row
+    whose exact value's range straddles a miss of ½ or 1, whose verdict the arithmetic cannot prove (at 30° the
+    altitude is 2500 exactly, sin 30° being ½, and the printed 2499 misses by one unit exactly)."""
+    out = {"rounded": [], "one": [], "beyond": [], "edge": []}
+    for theta, (_, exact, miss) in range_table()[kind].items():
+        if any(abs(abs(miss) - edge) <= exact.radius for edge in (0.5, 1.0)):
+            out["edge"].append(theta)
+            continue
+        out["rounded" if abs(miss) <= 0.5 else "one" if abs(miss) <= 1.0 else "beyond"].append(theta)
+    return out
+
+
+def galileo_arithmetic():
+    """Galileo's own procedure, replayed in whole units. Amplitudes (Prop. XII, p. 283): the tangent t = 10 000 tan θ
+    rounded to a unit, its half h = t/2, the third proportional 5000²/h rounded, the amplitude 10⁸/(h + third)
+    rounded. Altitudes (Prop. XIII, p. 285): from a printed amplitude A, the altitude and the sublimity are the two
+    parts of 10 000 whose product is (A/2)², 5000 ∓ √(5000² − (A/2)²), the root rounded. Returns
+    {"amplitudes": {θ: value}, "altitudes": {θ: value}, "near_half": [...]}: the last lists every rounding whose
+    argument lies within 10⁻⁶ of a half-unit, where binary64 could round the other way (none, for these tables)."""
+    from simulation.datasets.galileo_ranges import AMPLITUDES
+
+    near = []
+
+    def unit(x, where):
+        if abs(x - math.floor(x) - 0.5) < 1e-6:
+            near.append(where)
+        return math.floor(x + 0.5)
+
+    amplitudes = {}
+    for theta in AMPLITUDES:
+        if theta == 45:
+            amplitudes[theta] = 10000
+            continue
+        t = unit(10000 * math.tan(math.radians(theta)), (theta, "tangent"))
+        h = t / 2
+        third = unit(5000 * 5000 / h, (theta, "third"))
+        amplitudes[theta] = unit(1e8 / (h + third), (theta, "amplitude"))
+    altitudes = {}
+    for theta, a in AMPLITUDES.items():
+        root = unit(math.sqrt(5000 * 5000 - (a / 2) ** 2), (theta, "root"))
+        altitudes[theta], altitudes[90 - theta] = 5000 + root, 5000 - root
+    altitudes[90] = 10000
+    return {"amplitudes": amplitudes, "altitudes": altitudes, "near_half": near}
+
+
+def replay_counts():
+    """How far the replay of galileo_arithmetic agrees with the printed tables: for the amplitudes (entries
+    reproduced, entries one unit off), for the altitudes (entries reproduced, —), and the number of the 44 pairs of
+    printed altitudes at θ and 90° − θ that sum to 10 000, as two parts of one line must."""
+    from simulation.datasets.galileo_ranges import ALTITUDES, AMPLITUDES
+
+    g = galileo_arithmetic()
+    out = {}
+    for kind, printed in (("amplitudes", AMPLITUDES), ("altitudes", ALTITUDES)):
+        same = sum(1 for t in printed if printed[t] == g[kind][t])
+        by_one = sum(1 for t in printed if abs(printed[t] - g[kind][t]) == 1)
+        out[kind] = (same, by_one)
+    out["pairs"] = sum(1 for t in range(1, 45) if ALTITUDES[t] + ALTITUDES[90 - t] == 10000)
+    return out
+
+
+def table_unit_mm():
+    """One unit of Galileo's tables for a ball fired at 20 m/s under g_R: v²/(2g) / 10 000, in millimetres."""
+    return 400.0 / (2.0 * surface_pull().value) / 10000.0 * 1000.0
+
+
+def table_radius():
+    """The largest radius among the exact values of both tables, in units of the tables."""
+    return max(row[1].radius for kind in ("amplitudes", "altitudes") for row in range_table()[kind].values())
+
+
+def altitude_sensitivity(theta):
+    """dH/dA = ½ |tan 2θ|, the change in an altitude for a unit's change in the amplitude it is computed from."""
+    return 0.5 * abs(math.tan(math.radians(2 * theta)))
+
+
+def table_row(kind, theta):
+    """One row of a table as (printed, exact value, printed less exact), the exact value a float read from its
+    range (radius below 10⁻⁹)."""
+    printed, exact, miss = range_table()[kind][theta]
+    return printed, exact.value, miss
+
+
+def range_table_figure():
+    """Each printed entry less the law, in units of the least count, against the elevation: the amplitudes (45° to
+    89°) and the altitudes (1° to 90°), with the band of correct rounding, ±½. An entry beyond the frame is drawn at
+    its edge with its miss written beside it."""
+    rows = range_table()
+    edge = 3.1
+    frame = Frame(64, 30, 470, 230, (0, 91), (-3.3, 3.3))
+    body = [frame.axes(ticks(0, 90, 15), ticks(-3, 3, 1), "elevation, degrees", "printed less exact, units")]
+    body.append(shade(frame, 0, 91, -0.5, 0.5, "ink-3", 0.22))
+    for kind, ink, hollow in (("altitudes", "range", True), ("amplitudes", "truth", False)):
+        pts = [(t, max(-edge, min(edge, m))) for t, (_, _, m) in rows[kind].items()]
+        body.append(dots(frame, pts, ink, 3.2, hollow=hollow))
+        for t, (_, _, m) in rows[kind].items():
+            if abs(m) > edge:
+                y = frame.y(edge if m > 0 else -edge)
+                body.append(text(frame.x(t) + 7, y + 4, f"{t}°: {m:+.1f}", "start", "refuse", 10))
+    body.append(key(64, 318, [("truth", "amplitudes, against 10 000 sin 2θ", "dot"),
+                              ("range", "altitudes, against 10 000 sin² θ (hollow)", "dot")], step=15, size=10))  # fmt: skip
+    body.append(text(frame.x(2), frame.y(0.5) - 5, "correct rounding, within ±½", "start", "ink-2", 10))
+    return svg(560, 350, "Galileo's tables of ranges less the law, in units of their last place", "".join(body))
