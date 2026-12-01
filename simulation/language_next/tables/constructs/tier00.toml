@@ -29,7 +29,7 @@ since = 1
 calls = [
   { method = "set_axes", args = { axes = "axes" }, when = "axes", not_if = { axes = "1" } },
 ]
-say = "the scene has {axes} axes"
+say = "the scene's number of axes is {axes}"
 example = "axes 2"
 
 [[construct]]
@@ -162,5 +162,6 @@ calls = [
   { method = "add_body", args = { name = "name", x = "x", v = "v", mass = "none", gm = "gm", radius = "radius" }, when = "gm" },
   { method = "add_rigid_body", args = { name = "name", x = "x", v = "v", mass = "mass", shape = "shape" }, when = "shape" },
 ]
-say = "the body {name} starts at {x}, moving at {v}"
+say = "A body named {name}."
+slot_say = { x = "{owner} starts at {x}", v = "{owner} moves at {v}", a = "{owner} accelerates at {a}", mass = "{owner}'s mass is {mass}", radius = "{owner}'s radius is {radius}", rate = "{owner}'s rate is {rate}" }
 example = "body Ball\n  x 0 m\n  v 2 m/s"
