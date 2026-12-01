@@ -845,8 +845,8 @@ time (A13.20). For a stop in another frame it carries each body until its worldl
 each body's final state at its own crossing. In Minkowski spacetime F dates the event (t, x) at t_F = γ_F (t −
 v_F · x / c²) (A13.4), so the surface t_F = T is, in lab's coordinates, t = T / γ_F + v_F · x / c². Body i crosses it
 at the lab time t_i that solves t_i = T / γ_F + v_F · x_i(t_i) / c², found by bisection inside the step that holds it;
-bodies at different places cross at different lab times. The record lists each body's crossing in lab's time. In `spacetime newton` all frames share one surface, t = T,
-so `in F` changes nothing there.
+bodies at different places cross at different lab times. The record lists each body's crossing in lab's time. In
+`spacetime newton` all frames share one surface, t = T, so `in F` changes nothing there.
 
 Einstein's train (A. Einstein, *Relativity: The Special and the General Theory*, 1917, chapter 9) as a program:
 two flashes at x = ±300 m at t = 0 in lab, the train moving at 0.6 c (γ = 1.25, exact). In Train the front flash comes
@@ -896,8 +896,9 @@ acceleration `Ball.a in lab` reads zero. The same lines of a program run under b
 places and velocities; the `spacetime` line chooses the law. The checker refuses what a spacetime cannot hold: a
 rigid body or a spring acting at once under `minkowski` (A13.14, A13.15), `R in F` across a curved region (U-34).
 
-Two programs that differ in one line. Mercury about the Sun under `spacetime newton` with `gravitation on` closes its
-ellipse; under `spacetime schwarzschild` its perihelion advances by 42.98 arcseconds a century, general relativity's
+Two programs that differ in their spacetime. Mercury about the Sun under `spacetime newton` with `gravitation on`
+closes its ellipse; under `spacetime schwarzschild`, the `gravitation` line removed since the metric carries gravity,
+its perihelion advances by 42.98 arcseconds a century, general relativity's
 figure (Park et al. 2017, 42.9799), against the residual Clemence's figures leave, 42.56 ± 0.94 arcseconds a century
 (`dataset MERCURY_PERIHELION "Mercury's perihelion advance not explained by the planets"`): 0.45 σ apart, agreeing
 within 3 σ (A0.40). The tower of Pound and Rebka under `spacetime weak_field`: two clocks 22.5 m apart (the program
