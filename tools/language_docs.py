@@ -88,6 +88,10 @@ def _banner(page: Path) -> str:
             f"then run the command again; do not edit this page.\n\n")
 
 
+# The declarations an example refers to but does not hold: they are shown with it, so the example checks as written.
+CONTEXT = {"accelerate": "body Ball\n  x 0.0 m\n\n"}
+
+
 def _checked(body: str, label: str, *, stop: bool = True) -> Checked:
     """Check one example as a program: the header, the body and a stop, and record any error (its code)."""
     text = HEADER + body.rstrip("\n") + "\n" + (STOP if stop else "")
@@ -254,7 +258,7 @@ def constructs_page() -> str:
             continue
         example = None
         if row.example:
-            example = _checked(row.example, f"construct_{row.word}")
+            example = _checked(CONTEXT.get(row.word, "") + row.example, f"construct_{row.word}")
         out.append(_construct_section(row, None, units, example, "the construct's own example"))
         for prop in row.block:
             prop_row = properties[(row.word, prop)]

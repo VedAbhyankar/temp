@@ -195,10 +195,19 @@ The explainer says: "an added acceleration of {value} acts on {body} from {start
 Example, the construct's own example:
 
 ```scene
+body Ball
+  x 0.0 m
+
 accelerate Ball by 6.0 m/s^2 from 3.0 s
 ```
 
-This example does not check: E305.
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- A body named Ball.
+- Ball starts at 0.0 m, exact.
+- An added acceleration of 6.0 m/s^2, exact acts on Ball from 3.0 s, exact, to 6.0 m/s^2.
+- The run stops at 1 s.
 
 
 ## `clock`
@@ -381,7 +390,7 @@ path Stone
   kind circle
   centre (0.0, 0.0) m
   radius 2.0 m
-  phase 0.0
+  phase 0.0 rad
   rate 3.0 rad/s
 
 path Ball
@@ -417,7 +426,43 @@ path "Four kicks"
   kicks 4
 ```
 
-This example does not check: E401.
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The path Stone, a curve prescribed in closed form.
+- The path is a circle, read at the scene's clock.
+- The centre is (0.0, 0.0) m.
+- The radius is 2.0 m.
+- The phase is 0.0 rad.
+- The rate is 3.0 rad/s.
+- The path Ball, a curve prescribed in closed form.
+- The path is a constant_acceleration, read at the scene's clock.
+- The start is at (0.0, 0.0) m.
+- The start velocity is (14.1, 14.1) m/s.
+- The acceleration is (0.0, -9.8) m/s^2.
+- The path Rim, a curve prescribed in closed form.
+- The path is a cycloid, read at the scene's clock.
+- The start is (0.0, 1.0) m.
+- The radius is 1.0 m.
+- The rate is 2.0 rad/s.
+- The path Road, a curve prescribed in closed form.
+- The path is a sine, read at the scene's clock.
+- The start is (0.0, 0.0) m.
+- The speed along is 2.0 m/s.
+- The amplitude is 0.5 m.
+- The wavenumber is 1.0 1/m.
+- The path Right helix, a curve prescribed in closed form.
+- The path is a helix, read at the scene's clock.
+- The radius is 0.5 m.
+- The rate is 2.0 rad/s.
+- The climb is 0.6 m/s.
+- The path Four kicks, a curve prescribed in closed form.
+- The path is a polygon, read at the scene's clock.
+- The centre is (0.0, 0.0) m.
+- The radius is 10.0 m.
+- The period is 8.0 s.
+- The number of kicks is 4.
+- The run stops at 1 s.
 
 
 ## `path kind`
