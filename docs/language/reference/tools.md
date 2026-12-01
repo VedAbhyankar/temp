@@ -28,7 +28,7 @@ Options, as argparse prints them:
 
 ```text
 usage: world.py check [-h] [--json] [--fragment] [--declare NAME]
-                           FILE [FILE ...]
+                      FILE [FILE ...]
 
 Check each program's errors (T2).
 
@@ -121,7 +121,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
   "version": 1,
   "source": {
     "path": "tests/language/corpus/tier0/BALL_DROP.scene",
-    "sha256": "4b01f57e2e38f60eec8c77747658b3112bfc6b728d193ee3eb24dff85670d71f",
+    "sha256": "2283048674c83f97a172634c88698d831ad831f67200f22750845d71147a8833",
     "parts": []
   },
   "header": {
@@ -198,7 +198,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "method": "carry_model_error",
       "phase": 2,
       "word": "model",
-      "span": "tests/language/corpus/tier0/BALL_DROP.scene:13:1-224",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:13:1-242",
       "args": {
         "label": {
           "value": {
@@ -209,8 +209,8 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
           "value": {
             "quantity": [
               "6.16556885098684e-05",
-              "6.165568813863529e-05",
-              "6.165568888110151e-05"
+              "6.165568813863531e-05",
+              "6.165568888110146e-05"
             ],
             "dimension": [
               1,
@@ -221,8 +221,8 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
             ],
             "angle": 0
           },
-          "cause": "6.16556885098684e-05 m/s^2 +- 3.712330871310718e-13 m/s^2",
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:13:47-103"
+          "cause": "6.16556885098684e-05 m/s^2 (6.165568813863531e-05 to 6.165568888110146e-05)",
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:13:47-121"
         },
         "basis": {
           "value": {
@@ -464,7 +464,7 @@ BALL_DROP.scene, written in language 1.
   line 9   Ball's mass is 1.0 kg, exact.
   line 10  Ball starts at (0.0, 20.0) m.
   line 11  Ball moves at (0.0, 0.0) m/s.
-  line 13  The model error of "the uniform field over the drop" is 6.16556885098684e-05 m/s^2 +- 3.712330871310718e-13 m/s^2, by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)".
+  line 13  The model error of "the uniform field over the drop" is 6.16556885098684e-05 m/s^2 (6.165568813863531e-05 to 6.165568888110146e-05), by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)".
   line 14  A watch named w1 fires when Ball.y reaches 0.0 m.
   line 15  The run stops when w1 fires.
 Left to the language:
