@@ -569,6 +569,86 @@ The verdict on the tables is the verdict on the law. Every entry but one lies wi
 `sin` and `cos` in `mathematics/angles.py` sum the series in quantities, stop at the first term below 10⁻²⁰, and widen the range by that term, the bound of equation {{num:eq:taylor}} (A1.8); an angle beyond 8 rad is refused until `reduced` brings it within (A1.9). Galileo's two tables are the record `simulation/datasets/galileo_ranges.py`, read on the page images with their source and least count; `ch03.range_table` and `ch03.galileo_arithmetic` in `tools/book_figures/ch03.py` compute every verdict and the replay above as the book is built. [Galileo's gun on the tower](preset:GALILEOS_CANNON_ON_THE_TOWER) fires four level shots from one altitude, 50 m, with four sublimities: semi-parabolas of the tables' kind, compared at one altitude where the tables compare them at one speed; its readings are in the block of {{ref:sec:two-motions}}.
 :::
 
+## Galileo's ship {#sec:ship}
+
+The ship of {{ref:sec:two-motions}} comes back later in the Second Day of the *Dialogue*, and this time Salviati argues from a whole cabin of effects, prescribed as an experiment anyone with a ship can make. The first edition opens it: "Riserrateui con qualche amico nella maggiore stanza, che sia sotto couerta di alcun gran nauilio, e quiui fate d'hauer mosche, farfalle, e simili animaletti volanti".[@galileo1632dialogo, 180]{{index:Galilei, Galileo!ship}} In Drake's translation: "Shut yourself up with some friend in the main cabin below decks on some large ship, and have with you there some flies, butterflies, and other small flying animals. Have a large bowl of water with some fish in it; hang up a bottle that empties drop by drop into a narrow-mouthed vessel beneath it." With the ship standing still the passenger is to watch everything: the flies go "with equal speed to all sides of the cabin", the fish swim "indifferently in all directions", the drops fall into the vessel beneath, a thing thrown to the friend needs no stronger throw one way than another, "the distances being equal", and a jump with the feet together passes "equal spaces in every direction".[@galileo2001dialogue, 216–217] {{ref:fig:cabin}} draws the apparatus as the list gives it.
+
+Then the ship is set moving: "have the ship proceed with any speed you like, so long as the motion is uniform and not fluctuating this way and that. You will discover not the least change in all the effects named, nor could you tell from any of them whether the ship was moving or standing still."[@galileo2001dialogue, 217] The Italian has the condition in a parenthesis: "fate muouer la naue con quanta si voglia velocità: che (pur che il moto sia vniforme, e non fluttuante in quà, e in là) voi non riconoscerete vna minima mutazione in tutti li nominati effetti".[@galileo1632dialogo, 181] Salviati goes down the list a second time with the ship under way. The jumps are no longer toward the stern, "despite the fact that during the time that you are in the air the floor under you will be going in a direction opposite to your jump"; the droplets "will fall as before into the vessel beneath without dropping toward the stern, although while the drops are in the air the ship runs many spans" ("la naue scorra molti palmi"). He names the cause: "the ship's motion is common to all the things contained in it, and to the air also" ("l'esser'il moto della naue comune a tutte le cose contenute in essa, & all'aria ancora").[@galileo2001dialogue, 217–218; @galileo1632dialogo, 181–182]
+
+The cabin is below decks for a stated reason. On deck, in the open air, "which would not follow the course of the ship", the smoke of a little incense "would fall as much behind as the air itself", and the flies and butterflies, held back by the air, would fall behind if they strayed far from the ship; "But the difference would be small as regards the falling drops, and as to the jumping and the throwing it would be quite imperceptible."[@galileo2001dialogue, 218] Salviati is ranking the effects by how strongly the air acts on them, the ranking of {{ref:sec:independence}}: a fly is all air resistance, a jumper almost none.
+
+Read as the record of an experiment, the passage gives the apparatus and the outcome and nothing between them. No ship, no speed, no height of the bottle, no count of trials is named; the speed is "any speed you like". The one report of an observation is Sagredo's, and it is a memory of a passenger's confusion: "Although it did not occur to me to put these observations to the test when I was voyaging, I am sure that they would take place in the way you describe. In confirmation of this I remember having often found myself in my cabin wondering whether the ship was moving or standing still; and sometimes at a whim I have supposed it going one way when its motion was the opposite."[@galileo2001dialogue, 218] Drake's "often" is the first edition's "cento volte", a hundred times.[@galileo1632dialogo, 182] The cabin, as printed, is a prediction. The drop gives it numbers once a height and a speed are chosen. Let the bottle hang 1.5 m above the vessel and the ship make 3 m/s, both our choices: a drop let go from rest on the deck falls the 1.5 m in √(2 × 1.5/$g_R$) = {{eval:ch01.written(ch03.cabin_drop()[0])}}, and in that time the ship runs {{eval:ch01.written(ch03.cabin_drop()[1])}}, Salviati's "many spans" in a unit the passage leaves unfixed. A drop that kept no share of the ship's motion would strike the deck that far toward the stern, wide of any narrow-mouthed vessel.
+
+::: figure cabin
+{{svg:ch03.cabin}}
+Salviati's cabin, drawn from his list: a bottle dripping into a narrow-mouthed vessel below it, a bowl of fish, flies. Left: over the deck the drop falls straight down into the vessel. Right: the same drop over the water, the ship at 3 m/s, falls along a semi-parabola while the bottle and the vessel move on 1.658 m; the dashed line is where the bottle was at the release. The 1.5 m of fall and the 3 m/s are chosen; the passage gives neither.
+:::
+
+The experiment was made at sea, with the stone of {{ref:sec:two-motions}} in place of the drops. Pierre Gassendi{{index:Gassendi, Pierre}} reports it in the first of two letters on motion printed at Paris with the date 1642, ten years after the *Dialogue*. He asks the reader to picture ("Imaginare") a man who, his hand stretched out from the top of the mast of a moving galley, let a stone fall, and then reports what was seen: "apparebat quidem lapis ad perpendiculum cadere tam ipsi, quam omnibus nobis, qui vehebamur eadem triremi", the stone appeared to fall plumb, to him and to all of us who were carried in the same galley; seen from the other galley, standing still, "apparuisset describere expositae curvae dimidium", it would have appeared to describe half of the curve set out.[@gassendi1642motu, 16] The verbs are the record's grammar: the plumb fall was seen, by Gassendi among others aboard, and the half-curve from the still galley is inferred, in the conditional. The letter, in the pages read, gives no height of the mast, no speed of the galley and no measure of where the stone struck; its result is the one Salviati predicted, a stone at the foot of the mast, at the precision of an eye on a moving deck.
+
+### One motion from two frames
+
+Salviati's cause, a motion "common to all the things", becomes a calculation once each observer has a frame. Let S be the frame of the shore: its origin O a mark on the shore, x along the ship's course and y up. Let S′ be the frame of the deck: its origin O′ the foot of the mast, its axes parallel to those of S. The ship moves at a constant velocity u, and O′ passes O at t = 0, so on each axis the motion of O′ is the uniform motion of {{ref:ch:2}} and its position in S is u t. A body at a place P has the position x from O and x′ from O′. By {{ref:sec:vectors}}, the step from O to P is the step from O to O′ followed by the step from O′ to P, so x = u t + x′ ({{ref:fig:frames}}), and
+
+x′ = x − u t,  t′ = t.  {#eq:galilean}
+
+The second equation is a separate statement, and it is an assumption. It says the two observers read one clock, or two clocks that agreed once and go on agreeing however each is carried; the deck's time of an event is the shore's. Every number so far in this book has used it, and nothing in the kinematics proves it. It is the assumption of *absolute time*{{index:absolute time}}, and {{ref:part:IX}} shows it failing at speeds near that of light. Equation {{num:eq:galilean}} with its clock is the *Galilean transformation*{{index:Galilean transformation}}.
+
+Differentiate x′ with respect to t′, which is t. In the fixed frame the derivative of a vector is taken one component at a time ({{ref:sec:path}}), and on each component the rules of {{ref:ch:2}} apply: the derivative of a difference is the difference of the derivatives, and the derivative of u t, a constant times t, is u. So v′ = v − u. Differentiate again: u is constant, its derivative is 0, and
+
+v′ = v − u,  a′ = a.  {#eq:velocity-addition}
+
+Velocities differ between the frames by the frame's velocity; accelerations are the same in both. Two more quantities are the same in both. The separation of two bodies, x₁′ − x₂′ = (x₁ − u t) − (x₂ − u t) = x₁ − x₂, has no u in it: it is a displacement, and a displacement needs no origin ({{ref:sec:vectors}}). Its length, and so every distance between bodies, is then the same in both frames, and so is every interval of time, by the one clock. Where a velocity is known as a range, the deck's velocity is a difference of two ranges, and its radius is the sum of their radii ({{ref:sec:1/ranges}}); the ship's own uncertainty enters every velocity read on deck, and none of the accelerations.
+
+From these follows the principle Salviati states. A law of motion that speaks only of accelerations, of the separations of bodies, of intervals of time and of differences of velocities reads the same in S′ as in S, because each of those quantities has the same value in both. Each effect in Salviati's list is a statement of that kind: where a drop strikes, measured from the vessel, is a separation; how far a jump carries on the floor is a separation; the effort of a throw to a friend at a given distance is fixed by the velocity relative to the friend. None of them contains u, and no reading of them can return it. This is the *principle of relativity*{{index:relativity, principle of}}: of two frames moving steadily relative to each other, no experiment of mechanics tells which is moving. The open deck fits it as well. The air's resistance depends on a body's velocity relative to the air, a difference of velocities, and on deck the air keeps the shore's velocity while the cabin's air keeps the ship's; the smoke falls astern on deck because the air there is a body moving relative to the ship, and below decks it is not.
+
+The independence of the two motions, {{ref:sec:independence}}, is this principle applied to a fall. Seen from a frame moving along with the rolled ball's speed, the rolled ball has no velocity along and falls as a ball let go from rest; equation {{num:eq:galilean}} carries that fall back to the floor's frame, where x = u t + x′ is the rolled ball's uniform motion along and y = y′ its fall.
+
+::: example mast-two-frames The stone from the mast, from the shore and from the deck
+The task is to find where a stone let go from the top of a 20 m mast lands, on a ship sailing at 5 m/s, in the frame of the shore and in the frame of the deck, and where it would land if it lost the ship's velocity on release, as Simplicio held.
+
+In S the stone starts at (0, 20) m with the ship's velocity (5, 0) m/s, and a = (0, −$g_R$). Its height is y = 20 − ½ $g_R$ t², which is 0 at t = √(40/$g_R$) = {{eval:ch01.written(ch03.mast_numbers()[0])}}. In that time the stone has gone 5 t = {{eval:ch01.written(ch03.mast_numbers()[1])}} along the shore, and the foot of the mast, moving at 5 m/s from the origin, has gone the same distance: the stone lands at the foot. In S′, x′ = x − 5t = 5t − 5t = 0 at every moment and y′ = y: the stone falls straight down beside the mast, the fall of a stone from a mast at rest ({{ref:fig:mast}}).
+
+Simplicio's stone starts in S with velocity (0, 0). It falls in the same time, since its motion up is the same, and lands at x = 0, while the foot has gone {{eval:number(ch03.mast_numbers()[1].value, 4)}} m: it strikes {{eval:number(ch03.mast_numbers()[1].value, 4)}} m astern. In S′ it moves aft at 5 m/s, its velocity (0, 0) − (5, 0). On Sagredo's own figures of {{ref:sec:two-motions}}, a fall of two beats while the ship goes twenty braccia, Simplicio's stone would strike twenty braccia astern, 11.0 to 11.7 m. A sailor could then measure the ship's speed with a stone and a tape, as the distance astern over the time of the fall, and one frame would be singled out from all the others: the frame in which stones fall at the foot of the mast.
+:::
+
+::: figure mast
+{{svg:ch03.mast}}
+A stone let go from the top of a 20 m mast on a ship sailing at 5 m/s, under the Earth's pull $g_R$, lands at the foot of the mast. Left: from the shore the stone follows a semi-parabola and lands at the foot of the mast, which has moved {{eval:number(ch03.mast_numbers()[1].value, 4)}} m in the {{eval:number(ch03.mast_numbers()[0].value, 5)}} s of the fall; the ring marks where Simplicio's stone, which loses the ship's velocity, would land. Right: from the deck the same stone falls straight down beside the mast, and the ring lies the same distance astern.
+:::
+
+::: example lob-two-frames A lob on a train, from the train and from the platform
+The task is to follow a ball lobbed at (4, 4.91) m/s, measured on a train running at a steady 30 m/s, to a catcher standing 4 m ahead on the train, in the train's frame and in the platform's, under $g_R$.
+
+In the train's frame S′ the throw is a lob from the origin, x′ = (4 t, 4.91 t − ½ $g_R$ t²). It is back at hand height when 4.91 = ½ $g_R$ t, at t = 2 × 4.91/$g_R$ = {{eval:ch01.written(ch03.lob()[0])}}, and then 4 t = {{eval:ch01.written(ch03.lob()[2])}} ahead: in the catcher's hands, short by {{eval:number((4 - ch03.lob()[2].value) * 1000, 2)}} mm because 4.91 m/s is a little less than half of $g_R$ × 1 s.
+
+In the platform's frame S, equation {{num:eq:velocity-addition}} read backwards gives the ball's velocity, v = v′ + u = (34, 4.91) m/s. The motion up is the same, so the time is the same, and the ball comes down {{eval:ch01.written(ch03.lob()[1])}} along the track. The catcher started 4 m ahead and has moved 30 m/s for the same time, so the gap between ball and catcher is 34 t − (4 + 30 t) = 4 t − 4, the same number as on the train: a separation, the same in both frames. {{ref:fig:frames}} draws the ball at 0.6 s, x = u t + x′, and the whole flight in both frames: a lob of 4 m over the train and a flat curve of 34 m over the track, one motion.
+:::
+
+::: figure frames
+{{svg:ch03.galilean_frames}}
+One motion from two frames. Above: 0.6 s after the throw, the ball's position from the platform's origin O, x, is the train's origin O′'s displacement u t followed by the ball's position from O′, x′, tip to tail. Below: the whole flight of the lob, over the track (dashed, 34 m) and over the train (solid, 4 m); the two curves are one motion. Computed from the calculator under $g_R$; heights are drawn on a larger scale than distances.
+:::
+
+::: sim
+`relative_velocity` and `relative_position` in `physics/kinematics/vector_closed_form.py` subtract one body's velocity and place from another's (A1.13), and `readings.relative` reads them out in the sandbox. [A stone from the masthead of a moving ship](preset:STONE_FROM_THE_MAST) runs the stone under $g_R$, stepped every millisecond: the landing is noticed in the window 2.019 ± 0.0011 s, which holds the calculator's 2.01823 s, and at the stop, 2.5 s, the stone is at x = 12.5 ± 3.7 × 10⁻⁸ m and the mast's foot at 12.5 m. [Catch on a train and on the platform](preset:CATCH_ON_A_TRAIN) throws the lob on a train at 30 m/s and on a platform, each ball given the round (0, −9.82) m/s² for the pull; at 0.5 s both balls are 1.22995 ± 0.0025 m up, the train's ball at 17 m and its thrower at 15 m, 2 m ahead as the platform's ball is 2 m from its thrower; both catches are noticed in the window 1 ± 0.0011 s, the train's at 34 m along the track and the platform's at 4 m. [Galileo's cabin](preset:GALILEOS_SHIP_CABIN) makes Salviati's jump: two jumps of ±2 m/s on a deck moving at 5 m/s carry 5.6 m and 2.4 m over the water in 0.8 s, and +1.6 m and −1.6 m over the deck. [Fired backwards from a train](preset:FIRED_BACKWARDS_FROM_A_TRAIN) fires a ball at (−25, 9.82) m/s from a train at 25 m/s, under the same round 9.82 m/s²: over the track the ball goes straight up and down, its x 0 m at every reading while the cannon moves on 25 m each second, and it lands in the window 2.001 ± 0.0021 s. [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART) throws a ball straight up at 9.8 m/s from a cart at 2 m/s under $g_R$; it comes down in the window 1.99625 ± 0.00076 s at 3.993 m along, where the cart is.
+:::
+
+{{ref:fig:mast-applet}} lets the reader set the ship's speed.
+
+::: figure mast-applet
+{{applet:tier1.mast}}
+The stone let fall from a moving ship's mast, seen from the shore and from the deck; change the ship's speed and the stone still lands at the foot of the mast.
+:::
+
+### Where the sum of velocities fails
+
+Equation {{num:eq:velocity-addition}} adds velocities without limit: a ball thrown forward at v on a train at u moves at u + v over the track, however large both are. Measurements of light, and the theory built on them in {{ref:part:IX}}, replace the sum along one line by (u + v)/(1 + uv/c²), with c = 299 792 458 m/s the speed of light. The two agree when uv/c² is small. For the lob's 4 m/s on the train's 30 m/s, uv/c² = {{eval:number(ch03.light_speed_correction()[1] * 1e15, 4)}} × 10⁻¹⁵, and the corrected speed over the track is less than 34 m/s by {{eval:number(ch03.light_speed_correction()[0] * 1e14, 3)}} × 10⁻¹⁴ m/s. That is about six units of the last place of the binary64 number 34, whose spacing there is 2⁻⁴⁷ m/s = 7.1 × 10⁻¹⁵ m/s, so a computation in binary64 can see it; a measurement would have to fix the ball's speed to one part in 10¹⁵ to see it. At the speeds of ships and trains the sum is right to every figure any experiment of mechanics could read, which is why the cabin could not tell the old law from the new one.
+
+::: sim
+[Speeds that do not add](preset:SPEEDS_THAT_DO_NOT_ADD) bends A1.13 to a world whose limiting speed is 100 m/s and runs four ships, two at 60 m/s and two at 6 m/s, meeting head on. Each moves as in our world, 120 m in 2 s for the fast ones; what changes is the reading of one from another. Ship A seen from ship B moves at {{eval:ch01.written(ch03.bent_reading("60", "-60"))}}, against the sum's 120 m/s, and ship C seen from D at {{eval:ch01.written(ch03.bent_reading("6", "-6"))}}, against 12 m/s; a ship given 100 m/s is refused (A13.4).
+:::
+
 ## Motion along a curve {#sec:curve}
 
 A projectile's acceleration points one way through its whole flight, and its path still bends. A stone whirled on a string bends more sharply, and at a steady speed. Its acceleration cannot then lie along its velocity, which would change the speed; it must turn the velocity. A stone going round a 2 m circle at 3 rad/s moves at 6 m/s at every moment. Its velocity at the start is (0, 6) m/s and a quarter of a turn later (−6, 0) m/s: the velocity has changed by (−6, −6) m/s, 8.49 m/s in size, in the π/6 = 0.524 s of the quarter turn, though the speed has not changed at all. Two questions follow: how an acceleration splits into the part that changes the speed and the part that turns the velocity, and how large the second is.
@@ -637,40 +717,6 @@ The distances of Galileo's horizontal projections on folio 116v grow as the squa
 :::
 
 The measured distances lie above Galileo's{{index:Galilei, Galileo!folio 116v}} predictions at every height, so the first throw, the anchor of his arithmetic, fell short of the line through the others; the fitted curve passes 14 punti above it. The folio does not say why, and Drake{{index:Drake, Stillman}} and Hill{{index:Hill, David K.}} reconstruct its apparatus differently: the height of the table, and what the shelf did to the ball, are read in two ways from the same wording and numbers.[@drake1975parabolic; @hill1988dissecting] What the numbers establish under either reconstruction is the law of equation {{num:eq:root-law}}, at the precision of their own scatter.
-
-## Galileo's ship {#sec:ship}
-
-The independence of the axes rested on a claim this section makes good: that a steadily moving cart, or ship, is as good a place for an experiment as the ground. Galileo{{index:Galilei, Galileo}} stated it in the Second Day of the *Dialogue*{{index:Galilei, Galileo!ship}}: "Shut yourself up with some friend in the main cabin below decks on some large ship, and have with you there some flies, butterflies, and other small flying animals." With a bowl of fish and a bottle dripping into a narrow-mouthed vessel beneath it, the passenger is to watch everything while the ship stands still, and then "have the ship proceed with any speed you like, so long as the motion is uniform and not fluctuating this way and that. You will discover not the least change in all the effects named, nor could you tell from any of them whether the ship was moving or standing still." The reason, Salviati says, is "that the ship's motion is common to all the things contained in it, and to the air also."[@galileo2001dialogue, 216–218] This is the *principle of relativity*, in its first statement.
-
-The principle follows from a description of one motion from two frames, the change of representation {{ref:fig:origin}} drew for a fixed pair of origins, now with one origin moving. Let a ship move at a constant velocity u. A place x measured from a mark on the shore is
-
-x′ = x − u t,  t′ = t,  {#eq:galilean}
-
-measured from a mark on the deck, the two frames keeping one clock. Differentiating once and twice,
-
-v′ = v − u,  a′ = a.  {#eq:velocity-addition}
-
-Velocities add as vectors, and accelerations are the same in both frames, as are the separations of bodies, x₁ − x₂ = x₁′ − x₂′, which are displacements and need no origin. A law of motion that speaks of accelerations and of the relative places of bodies reads the same on deck and ashore, and no experiment can tell the two apart. Equation {{num:eq:galilean}} is the *Galilean transformation*; the single clock in it is the assumption of absolute time, every event having one moment for every observer, which {{ref:part:IX}} replaces.
-
-The stone from the mast shares the ship's velocity at the moment it is let go. Over the shore it moves at u along and falls as any body falls, so it lands at the foot of the mast, which has moved on by the same distance ({{ref:fig:mast}}). Simplicio's stone, which loses the ship's velocity on release, would land behind the mast by u times the time of the fall: from a 20 m mast at 5 m/s, 5 × 2.0203 = 10.1 m. A sailor could then measure the ship's speed with a stone and a tape, and one frame, the one in which stones fall at the foot of the mast, would be singled out from all others.
-
-::: figure mast
-{{svg:ch03.mast}}
-A stone let go from the top of a 20 m mast on a ship sailing at 5 m/s falls at the foot of the mast. Left: from the shore the stone follows a semi-parabola and lands at the foot of the mast, which has moved 10.1 m in the 2.0203 s of the fall; the ring marks where it would land had it lost the ship's velocity. Right: from the deck the same stone falls straight down beside the mast, and the ring lies 10.1 m astern.
-:::
-
-::: sim
-The time of the fall here is under the presets' round 9.8 m/s². Galileo's cabin is run by [Catch on a train and on the platform](preset:CATCH_ON_A_TRAIN), one lob at (4, 4.91) m/s on a train doing 30 m/s and on a platform: over the ground the train's ball moves at (34, 4.91) m/s and flies 34 m, the platform's 4 m; seen from its thrower each is at (2, 1.229955 ± 0.0025) m at 0.5 s and at (4, 0.00491 ± 0.0049) m at 1 s, and both catches are validated in one window, 0.999 to 1.001 s. [Fired backwards from a train](preset:FIRED_BACKWARDS_FROM_A_TRAIN) adds a shot of (−25, 9.82) m/s to a train's (25, 0) m/s, and the ball's x is exactly 0 m at every step while the cannon moves on. [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART) throws a ball straight up at 9.8 m/s from a cart doing 2 m/s; it lands back in the cart at 2 s, 4 m along.
-:::
-
-{{ref:fig:mast-applet}} lets the reader set the ship's speed.
-
-::: figure mast-applet
-{{applet:tier1.mast}}
-The stone let fall from a moving ship's mast, seen from the shore and from the deck; change the ship's speed and the stone still lands at the foot of the mast.
-:::
-
-Velocities add without limit only far below the speed of light. {{ref:part:IX}} replaces the sum u + v by (u + v)/(1 + uv/c²); for a 4 m/s throw on a train at 30 m/s the correction uv/c² is 1.3 × 10⁻¹⁵, below the last digit binary64 keeps for these speeds.
 
 ## The edge of relativity: an accelerating train {#sec:accelerating}
 

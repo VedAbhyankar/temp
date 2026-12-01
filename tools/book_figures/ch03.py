@@ -201,12 +201,27 @@ def folio_116v():
 # --- the stone from the mast ---------------------------------------------------------------------
 
 
+def mast_numbers():
+    """The stone let go from a 20 m masthead on a ship at 5 m/s, under the Earth's pull g_R: (the time of the
+    fall, the distance the ship goes in it), each a quantity from the calculator. The stone keeps the ship's
+    velocity and lands at the mast's foot; a stone that lost it would land that distance astern."""
+    pull = _pull_vector()
+    fall = closed_form.times_at(metres(0, 20), speeds(0, 0), pull, 1, 0.0 * METRE)
+    t_land = max(fall, key=lambda q: q.value)
+    return t_land, decimal("5", METRE_PER_SECOND) * t_land
+
+
 def mast():
-    """A stone let go from the top of a 20 m mast on a ship at 5 m/s: its path over the shore
+    """A stone let go from the top of a 20 m mast on a ship at 5 m/s, under g_R: its path over the shore
     and over the deck, and where it would land had it lost the ship's velocity."""
     top, ship = metres(0, 20), speeds(5, 0)
-    fall = closed_form.times_at(top, speeds(0, 0), PULL, 1, 0.0 * METRE)
-    t_land = max(q.value for q in fall)
+    pull = _pull_vector()
+    t_land = mast_numbers()[0].value
+
+    def _place(x0, v0, t):
+        p = closed_form.position_at(x0, v0, pull, decimal(repr(t), SECOND))
+        return p[0].value, p[1].value
+
     left = Frame(52, 34, 250, 200, (-2, 14), (0, 22))
     body = [title(52, 18, "seen from the shore"),
             left.axes(ticks(0, 12, 4), ticks(0, 20, 5), "along the shore, m", "")]  # fmt: skip
@@ -223,8 +238,145 @@ def mast():
     body.append(segment(right.x(0), right.y(0), right.x(0), right.y(20), "ink-3", 2.4))
     body.append(line(right, [(x - 5 * t_land * k / 40, y) for k, (x, y) in enumerate(path)], "range", 2.0))
     body.append(dots(right, [(-5 * t_land, 0.0)], "refuse", 3.6, hollow=True))
-    body.append(key(380, 284, [("range", "the stone", "dot"), ("refuse", "where it would land without the ship's speed", "dot")], size=10))
+    body.append(key(380, 284, [("range", "the stone", "dot"), ("refuse", "had it lost the ship's speed", "dot")], size=10))
     return svg(600, 310, "The stone from the mast seen from the shore and from the deck", "".join(body))
+
+
+# --- 3.8: one motion from two frames (the lob on a train), the cabin's drops ---------------------------
+
+TRAIN = "30"  # m/s, the train of CATCH_ON_A_TRAIN
+LOB = ("4", "4.91")  # m/s, the throw measured on the train
+
+
+def lob(train_text=TRAIN):
+    """The lob (4, 4.91) m/s thrown from the origin on a train moving at train_text m/s along the track, under
+    the Earth's pull g_R: (the time back at hand height, the ball's place along the track then, its place
+    along the train then), each a quantity from the calculator; x′ = x − u t is worked in quantities."""
+    u = decimal(train_text, METRE_PER_SECOND)
+    v0 = Vector2(decimal(LOB[0], METRE_PER_SECOND) + u, decimal(LOB[1], METRE_PER_SECOND))
+    origin = metres(0, 0)
+    times = closed_form.times_at(origin, v0, _pull_vector(), 1, 0.0 * METRE)
+    t = max(times, key=lambda q: q.value)
+    x = closed_form.position_at(origin, v0, _pull_vector(), t)[0]
+    return t, x, x - u * t
+
+
+def light_speed_correction():
+    """The correction (u + v) − (u + v)/(1 + uv/c²) for the lob's 4 m/s on the train's 30 m/s, in m/s, and the
+    ratio uv/c²; c = 299 792 458 m/s exactly (SI, 2019). Computed in exact rationals, since the correction is a
+    few units of the last place of 34 in binary64."""
+    from fractions import Fraction
+
+    u, v, c = Fraction(30), Fraction(4), Fraction(299792458)
+    ratio = u * v / c**2
+    return float((u + v) - (u + v) / (1 + ratio)), float(ratio)
+
+
+def galilean_frames():
+    """One event in two frames: the lob on a train at 30 m/s, 0.6 s after the throw. From the platform's origin O
+    the ball is at x; the train's origin O′ (the thrower's hand) has moved u t; from O′ the ball is at x′, and
+    x = u t + x′ tip to tail. Below, the same flight drawn in each frame. Under g_R, from the calculator."""
+    pull = _pull_vector()
+    u = float(TRAIN)
+    v_ground = Vector2(decimal(LOB[0], METRE_PER_SECOND) + decimal(TRAIN, METRE_PER_SECOND),
+                       decimal(LOB[1], METRE_PER_SECOND))  # fmt: skip
+    t_end = lob()[0].value
+
+    def place(t):
+        p = closed_form.position_at(metres(0, 0), v_ground, pull, decimal(repr(t), SECOND))
+        return p[0].value, p[1].value
+
+    path = [place(t_end * k / 60) for k in range(61)]
+    t0 = 0.6
+    bx, by = place(t0)
+    top = Frame(60, 50, 520, 150, (-1, 36), (-0.2, 1.6))
+    body = [title(110, 22, "seen from the platform, 0.6 s after the throw"),
+            top.axes(ticks(0, 35, 5), ticks(0, 1.5, 0.5, digits=1), "along the track, m", "up, m")]  # fmt: skip
+    body.append(line(top, path, "ink-3", 1.2, "3 3"))
+    body.append(arrow(top.x(0), top.y(0), top.x(u * t0) - top.x(0), 0, "truth", 2.0, 8))
+    body.append(arrow(top.x(u * t0), top.y(0), top.x(bx) - top.x(u * t0), top.y(by) - top.y(0), "range", 2.0, 8))
+    body.append(arrow(top.x(0), top.y(0), top.x(bx) - top.x(0), top.y(by) - top.y(0), "ink", 1.4, 7))
+    body.append(text(top.x(0) - 4, top.y(0) + 16, "O", "middle", "ink", 12, weight="600"))
+    body.append(text(top.x(u * t0), top.y(0) + 16, "O′", "middle", "ink", 12, weight="600"))
+    body.append(text(top.x(u * t0 / 2), top.y(0) - 6, f"u t = {number(u * t0, 3)} m", "middle", "truth", 10))
+    body.append(text(top.x(bx) + 8, top.y(by) - 4, f"x′ = ({number(bx - u * t0, 3)}, {number(by, 4)}) m",
+                     "start", "range", 10))  # fmt: skip
+    body.append(text(top.x(bx * 0.4) - 6, top.y(by * 0.4) - 10, f"x = ({number(bx, 3)}, {number(by, 4)}) m",
+                     "end", "ink", 10))  # fmt: skip
+    body.append(dots(top, [(bx, by)], "ink", 3.2))
+    low = Frame(60, 290, 520, 110, (-1, 36), (-0.2, 1.6))
+    body += [title(110, 262, "the whole flight: over the track (dashed) and over the train (solid)"),
+             low.axes(ticks(0, 35, 5), ticks(0, 1.5, 0.5, digits=1), "along, m", "up, m")]  # fmt: skip
+    body.append(line(low, path, "ink-3", 1.4, "5 3"))
+    body.append(line(low, [(x - u * t_end * k / 60, y) for k, (x, y) in enumerate(path)], "range", 2.0))
+    body.append(text(low.x(path[-1][0]), low.y(0) - 8, f"{number(path[-1][0], 4)} m", "middle", "ink-2", 10))
+    body.append(text(low.x(4.0) + 4, low.y(0) - 8, "4 m", "start", "range", 10))
+    body.append(text(60, 456, f"heights drawn {(150 / 1.8) / (520 / 37):.1f} times the scale of distances; back at hand "
+                     f"height at {number(t_end, 6)} s", "start", "ink-2", 10))  # fmt: skip
+    return svg(620, 466, "One lob seen from the platform and from the train: x = u t + x′", "".join(body))
+
+
+def bent_reading(of_text, seen_from_text, limit_text="100"):
+    """SPEEDS_THAT_DO_NOT_ADD's reading: the velocity along x of a ship at of_text m/s seen from one at
+    seen_from_text m/s, in a world bent to the limiting speed limit_text m/s (A1.13 bent), by the composition
+    `readings.relative` uses there (physics/relativity/special/lorentz.py); a quantity in m/s."""
+    from physics.relativity.special import lorentz
+
+    def along(text_):
+        return Vector2(decimal(text_, METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
+
+    return lorentz.relative_velocity(along(of_text), along(seen_from_text), decimal(limit_text, METRE_PER_SECOND))[0]
+
+
+CABIN_DROP = "1.5"  # m, bottle to vessel: a chosen height (Salviati gives none)
+CABIN_SHIP = "3"  # m/s, a chosen speed (Salviati: "con quanta si voglia velocità")
+
+
+def cabin_drop():
+    """A drop let fall from rest on the deck through CABIN_DROP metres, the ship at CABIN_SHIP m/s, under g_R:
+    (the time of the fall, the distance the ship runs in it), each a quantity."""
+    fall = closed_form.times_at(metres(0, CABIN_DROP), speeds(0, 0), _pull_vector(), 1, 0.0 * METRE)
+    t = max(fall, key=lambda q: q.value)
+    return t, decimal(CABIN_SHIP, METRE_PER_SECOND) * t
+
+
+def cabin():
+    """Salviati's cabin, drawn from his list: a bottle dripping into a narrow-mouthed vessel, a bowl of fish, flies,
+    and a friend to throw to. The drop's path is drawn twice: straight down over the deck, and as the shore would
+    see it, a semi-parabola over the distance the ship runs in the fall. The height and speed are chosen."""
+    t, run = cabin_drop()
+    h, s = float(CABIN_DROP), float(CABIN_SHIP)
+    left = Frame(40, 40, 300, 220, (-0.6, 3.0), (-0.1, 2.4))
+    body = [title(40, 22, "over the deck"), title(380, 22, "over the water")]
+    floor = (f'<rect x="{left.x(-0.6):.1f}" y="{left.y(0):.1f}" width="{left.x(3.0) - left.x(-0.6):.1f}" '
+             f'height="6" style="fill:var(--ink-3, #999);fill-opacity:0.5"/>')  # fmt: skip
+    body.append(floor)
+    body.append(f'<rect x="{left.x(-0.12):.1f}" y="{left.y(h + 0.35):.1f}" width="{left.x(0.12) - left.x(-0.12):.1f}" '
+                f'height="{left.y(h) - left.y(h + 0.35):.1f}" style="fill:none;stroke:var(--ink, #222);stroke-width:1.4"/>')  # fmt: skip
+    body.append(segment(left.x(-0.1), left.y(0), left.x(-0.04), left.y(0.25), "ink", 1.4))
+    body.append(segment(left.x(0.1), left.y(0), left.x(0.04), left.y(0.25), "ink", 1.4))
+    body.append(line(left, [(0.0, h - 0.02 * k * h) for k in range(51)], "range", 2.0, "2 3"))
+    body.append(text(left.x(0.18), left.y(h + 0.2), "bottle", "start", "ink-2", 10))
+    body.append(text(left.x(0.18), left.y(0.12), "the vessel", "start", "ink-2", 10))
+    body.append(f'<path d="M{left.x(1.9):.1f},{left.y(0.0):.1f} L{left.x(1.8):.1f},{left.y(0.45):.1f} '
+                f'L{left.x(2.9):.1f},{left.y(0.45):.1f} L{left.x(2.8):.1f},{left.y(0.0):.1f} Z" '
+                'style="fill:var(--range, #36c);fill-opacity:0.15;stroke:var(--ink, #222);stroke-width:1.2"/>')  # fmt: skip
+    body.append(text(left.x(2.35), left.y(0.2), "fish", "middle", "ink-2", 10))
+    for fx, fy in ((1.2, 1.9), (2.2, 1.5), (2.6, 2.1), (1.7, 1.2)):
+        body.append(dots(left, [(fx, fy)], "ink", 2.0))
+    body.append(text(left.x(2.0), left.y(2.25), "flies", "middle", "ink-2", 10))
+    body.append(text(left.x(0.0), left.y(-0.1) + 20, f"the drop falls {CABIN_DROP} m into it",
+                     "start", "range", 10))  # fmt: skip
+    right = Frame(380, 40, 220, 220, (-0.3, 2.2), (-0.1, 2.4))
+    right_path = [(s * t.value * k / 40, h - 0.5 * surface_pull().value * (t.value * k / 40) ** 2) for k in range(41)]
+    body.append(right.axes(ticks(0, 2, 1), ticks(0, 2, 1), "along the shore, m", ""))
+    body.append(line(right, right_path, "range", 2.0))
+    for x0, ink in ((0.0, "ink-3"), (run.value, "ink")):
+        body.append(segment(right.x(x0), right.y(0), right.x(x0), right.y(h + 0.35), ink, 1.2, "4 3" if x0 == 0 else None))
+    body.append(text(right.x(run.value), right.y(h + 0.45), f"the bottle at {number(t.value, 4)} s", "middle", "ink-2", 10))
+    body.append(text(right.x(run.value / 2), right.y(0) - 8, f"the ship runs {number(run.value, 4)} m", "middle", "ink-2", 10))
+    return svg(640, 320, "Salviati's cabin: the drop falls into the vessel over the deck and along a slant over the water",
+               "".join(body))  # fmt: skip
 
 
 # --- three metrics -------------------------------------------------------------------------------
