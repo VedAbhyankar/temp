@@ -27,7 +27,7 @@ from simulation.language.lexer import tokenize  # noqa: E402
 from simulation.language.units import UNITS as PRESENT_UNITS  # noqa: E402
 
 RULE_ORDER = ("M3.4", "M3.3", "M3.2", "M3.5", "M3.6", "M3.7", "M3.8", "M3.9", "M3.10", "M3.11", "M3.12",
-              "M3.13", "M3.14", "M3.15", "M3.1")
+              "M3.13", "M3.14", "M3.15", "M3.16", "M3.17", "M3.1")
 
 # The names version 1 reserves (L9, L12, S17): a bare name may not be one of them (D3, rule S2).
 VERSION1_KEYWORDS = frozenset("""language scene part tier let param sweep include bend model watch stop ask
@@ -496,9 +496,50 @@ def m3_15(text):
     return text, notes
 
 
+ANGLE_SLOTS = frozenset({"phase"})  # the slots whose quantity is an angle (D6, S11), `quantity angle` in the table
+ROW_UNITS = {"wavenumber": ("rad/m", "1/m")}  # a slot's unit is the row's: (the present unit, the row's unit)
+
+
+def m3_16(text):
+    """M3.16: a bare number in an angle slot is written with `rad` (D6): `phase 0.0` is `phase 0.0 rad`, a tolerance
+    too. The present dialect read the bare number as an angle of no unit, which version 1's checker refuses (E401)."""
+    tokens = tokens_of(text)
+    unit_starts = {span.start for span in unit_spans(tokens)}
+    edits, notes = [], []
+    for index, token in enumerate(tokens):
+        if not (token.kind == "NAME" and token.text in ANGLE_SLOTS and first_on_line(tokens, index)):
+            continue
+        for j in line_tokens(tokens, index):
+            number = tokens[j]
+            if j <= index or number.kind != "NUMBER" or (j + 1) in unit_starts:
+                continue
+            edits.append((number.line, number.col, end_col(number), f"{number.text} rad"))
+            notes.append(note(number, "M3.16", "applied", f"{number.text} -> {number.text} rad (D6)"))
+    return replace(text, edits), notes
+
+
+def m3_17(text):
+    """M3.17: a slot whose row gives its unit is written in that unit (B23): the path's wavenumber is 1/m, where the
+    present dialect's rad/m is an angle of exponent 1 against the row's 0 (E401)."""
+    tokens = tokens_of(text)
+    edits, notes = [], []
+    for span in unit_spans(tokens):
+        head = tokens[line_tokens(tokens, span.start)[0]]
+        if head.text not in ROW_UNITS:
+            continue
+        present, row = ROW_UNITS[head.text]
+        first, last = tokens[span.start], tokens[span.end - 1]
+        old = raw_between(text, first.line, first.col, end_col(last))
+        if old != present:
+            continue
+        edits.append((first.line, first.col, end_col(last), row))
+        notes.append(note(first, "M3.17", "applied", f"{head.text}: {old} -> {row} (the row's unit, B23)"))
+    return replace(text, edits), notes
+
+
 RULES = {"M3.1": m3_1, "M3.2": m3_2, "M3.3": m3_3, "M3.4": m3_4, "M3.5": m3_5, "M3.6": m3_6, "M3.7": m3_7,
          "M3.8": m3_8, "M3.9": m3_9, "M3.10": m3_10, "M3.11": m3_11, "M3.12": m3_12, "M3.13": m3_13,
-         "M3.14": m3_14, "M3.15": m3_15}
+         "M3.14": m3_14, "M3.15": m3_15, "M3.16": m3_16, "M3.17": m3_17}
 
 
 def migrate(text):

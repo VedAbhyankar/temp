@@ -21,22 +21,26 @@ Choices of this sprint, each recorded where the text is read:
   (K1's `axes` made only where N is not 1), and `unless_any` makes it where none of the listed slots is stated (K2);
 - a template's `build` and `build_args` give the argument `path` a Build value (K3), the builder and its arguments.
 
-Includes and sweeps are not lowered here: their expansion (W1, B21) gives the families, and a program that has one is
-refused with NotLowered. A construct whose row is `built = false` is refused with E224 (W11), as is a watch extreme
-until build sprint B33 adds its call.
+Includes and sweeps (B23b, W1): an include is replaced by its part's lines in place, the part read after its hash is
+checked against worlds/scene.lock (S45); each line of the result keeps its file and line for the spans. A program with
+sweeps lowers to one form per member (lower_family): each member is the program with each swept param's value replaced
+by the member's text (`30 deg`), so its cause is that text, and the form's `member` field holds the values. A construct
+whose row is `built = false` is refused with E224 (W11), as is a watch extreme until build sprint B33 adds its call.
 
 Standard library and the sibling modules of simulation/language_next only.
 """
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import re
 from collections import defaultdict
 from dataclasses import dataclass
+from pathlib import Path
 
-from simulation.language_next import check, defaults, errors, evaluate, expressions, form as F, lexer, names, parser
-from simulation.language_next import signatures, stance, statements, tables, types
+from simulation.language_next import check, defaults, errors, evaluate, expand, expressions, form as F, lexer, names
+from simulation.language_next import parser, signatures, stance, statements, tables, types
 from simulation.language_next import syntax as S
 
 GROUP_OF_PHASE = {1: 6, 2: 7, 3: 9, 4: 10, 5: 10}  # K5's groups: the bends, the settings, the declarations, the schedules
@@ -76,14 +80,114 @@ class _Pending:
     label: str = None
 
 
-def lower(text, *, file="program.scene", table=None) -> F.Form:
-    """The intermediate form of a program (I1). Raises LowerError with the checks' errors, or with E224, and
-    NotLowered where the program uses a feature this sprint does not build."""
+def lower(text, *, file="program.scene", table=None, folder=None, root=None) -> F.Form:
+    """The intermediate form of a program with no sweep (I1). Its includes are read from `folder`, then from worlds/parts/
+    under `root` (S44). Raises LowerError with the checks' errors, or with E224; a program with sweeps is lowered by
+    lower_family, one form per member (W1), and is refused here with ValueError."""
     table = table if table is not None else tables.load_constructs()
+    parsed = _parse(text, file)
+    if any(isinstance(statement.alternative, S.Sweep) for statement in parsed.tree.body.statements):
+        raise ValueError("a program with sweeps lowers to one form per member: use lower_family (W1)")
+    expansion = expand.expand(text, file=file, folder=Path(folder) if folder is not None else Path("."), root=root)
+    if expansion.errors:  # the parts' hashes (E702, E705) and the includes (E701) are the expansion's (S44, S45)
+        raise LowerError(expansion.errors)
+    flat, origin, parts = _flatten(text, file=file, folder=folder, root=root)
+    return _Lowering(_parse(flat, file), text, file, table, flat, origin, parts).form()
+
+
+def lower_family(text, *, file="program.scene", table=None, folder=None, root=None) -> tuple:
+    """The forms of a program's family (W1, S41): one (key, form) pair for each member, the key the program's name and
+    the member's values (`LAUNCH_ANGLES[angle=30 deg]`), the first sweep varying slowest. A program with no sweep gives
+    its one form under the file's stem, with an empty `member` field."""
+    table = table if table is not None else tables.load_constructs()
+    expansion = expand.expand(text, file=file, folder=Path(folder) if folder is not None else Path("."), root=root)
+    if expansion.errors:
+        raise LowerError(expansion.errors)
+    flat, origin, parts = _flatten(text, file=file, folder=folder, root=root)
+    if not expansion.members:
+        form = _Lowering(_parse(flat, file), text, file, table, flat, origin, parts).form()
+        return ((Path(file).stem, form),)
+    swept = {name for member in expansion.members for name in member.values}
+    out = []
+    for member in expansion.members:
+        edited = _with_values(flat, file, {name: member.values[name].show() for name in member.values})
+        form = _Lowering(_parse(edited, file), text, file, table, edited, origin, parts).form()
+        values = {p.name: p.value for p in form.params if p.name in swept}
+        out.append((member.key, dataclasses.replace(form, member=values)))
+    return tuple(out)
+
+
+def _parse(text, file):
     parsed = parser.parse_program(text, path=file)
     if parsed.errors or parsed.tree is None:
         raise LowerError(parsed.errors)
-    return _Lowering(parsed, text, file, table).form()
+    return parsed
+
+
+def _flatten(text, *, file, folder, root):
+    """W1's include: each include line replaced by its part's statements, each bound param's value replaced by the
+    binding's expression. The expansion has checked the part's hash (S45, E702, E705) before this. Returns the
+    program's text, the file and line of each of its lines, and the parts' sources (path and hash, I1)."""
+    folder = Path(folder) if folder is not None else Path(".")
+    parsed = parser.parse_program(text, path=file)
+    main = text.split("\n")
+    flat, origin, parts = [], [], []
+    cursor = 1  # the next line of the program to copy, counted from 1
+    for statement in parsed.tree.body.statements:
+        alt = statement.alternative
+        if not isinstance(alt, S.Include):
+            continue
+        first = statement.span.start_line
+        flat.extend(main[cursor - 1:first - 1])
+        origin.extend((file, n) for n in range(cursor, first))
+        found = expand._find_part(alt.name.text, folder, root)
+        shown = expand._shown_path(found, root)
+        data = found.read_bytes()
+        parts.append(F.Source(shown, expand.part_hash(data)))
+        part_text = data.decode("utf-8")
+        part = parser.parse_program(part_text, path=shown).tree
+        bound = {b.name.text: b for b in alt.bindings}
+        lines = part_text.split("\n")
+        body = list(part.body.statements)
+        start = min(st.span.start_line for st in body) if body else len(lines) + 1
+        edits = {}
+        for st in body:
+            if isinstance(st.alternative, S.Param) and st.alternative.name.text in bound:
+                target = st.alternative.value.span
+                binding = bound[st.alternative.name.text].value.span
+                if target.start_line != target.end_line or binding.start_line != binding.end_line:
+                    raise NotLowered(f"the binding of {st.alternative.name.text}: a value over two lines")
+                edits[target.start_line] = (target, _text_of(main, binding))
+        for number in range(start, len(lines) + 1):
+            line = lines[number - 1]
+            if number in edits:
+                target, value = edits[number]
+                line = line[:target.start_col - 1] + value + line[target.end_col:]
+            flat.append(line)
+            origin.append((shown, number))
+        cursor = statement.span.end_line + 1
+    flat.extend(main[cursor - 1:])
+    origin.extend((file, n) for n in range(cursor, len(main) + 1))
+    return "\n".join(flat), tuple(origin), tuple(parts)
+
+
+def _text_of(lines, span):
+    return lines[span.start_line - 1][span.start_col - 1:span.end_col]
+
+
+def _with_values(flat, file, values):
+    """The program with each named param's value replaced by its member's text (W1), on the value's own line."""
+    parsed = parser.parse_program(flat, path=file)
+    lines = flat.split("\n")
+    for statement in parsed.tree.body.statements:
+        alt = statement.alternative
+        if isinstance(alt, S.Param) and alt.name.text in values:
+            span = alt.value.span
+            if span.start_line != span.end_line:
+                raise NotLowered(f"the value of {alt.name.text}: a value over two lines")
+            line = lines[span.start_line - 1]
+            lines[span.start_line - 1] = line[:span.start_col - 1] + values[alt.name.text] + line[span.end_col:]
+    return "\n".join(lines)
 
 
 def _ordered(pending) -> list:
@@ -148,12 +252,15 @@ def _sha256(text: str) -> str:
 class _Lowering:
     """The lowering of one parsed program: its checks, its values, and its calls in order."""
 
-    def __init__(self, parsed, text: str, file: str, table):
+    def __init__(self, parsed, text: str, file: str, table, flat=None, origin=None, parts=()):
         self.tree = parsed.tree
         self.declared = parsed.declared
-        self.text = text
+        self.text = text  # the program as written: its hash is the form's source (I1)
         self.file = file
-        self.lines = text.split("\n")
+        self.flat = text if flat is None else flat  # the program with its parts in place (W1)
+        self.origin = origin  # the file and line of each line of the flat text, counted from 1
+        self.parts = tuple(parts)
+        self.lines = self.flat.split("\n")
         self.sources = {file: tuple(self.lines)}
         self.table = table
         self.units = tables.load(1).units
@@ -165,32 +272,26 @@ class _Lowering:
     # ---- the form -----------------------------------------------------------------------------------------------
 
     def form(self) -> F.Form:
-        for statement in self.statements:
-            if isinstance(statement.alternative, S.Include):
-                raise NotLowered("an include: the parts are expanded before the lowering (W1, B21), which the "
-                                 "lowering does not take yet")
-            if isinstance(statement.alternative, S.Sweep):
-                raise NotLowered("a sweep: the family's members are lowered per member (W1, B21), not yet")
-        resolution = names.resolve(self.tree, file=self.file, source=self.text, constructs=self.table,
+        resolution = names.resolve(self.tree, file=self.file, source=self.flat, constructs=self.table,
                                    declared=self.declared)
-        stanced = stance.check(self.tree, file=self.file, source=self.text, table=self.table)
+        stanced = stance.check(self.tree, file=self.file, source=self.flat, table=self.table)
         self.axes = stanced.axes
         found = list(resolution.errors) + list(stanced.errors) + self._values(resolution)
         checked = check.check(self.tree, file=self.file, sources=self.sources, env=self.env, names=resolution,
                               table=self.table)
         found += list(checked.errors)
-        found += list(statements.check(self.tree, file=self.file, source=self.text, resolution=resolution).errors)
-        found += defaults.counts(self.tree, file=self.file, source=self.text, table=self.table)
+        found += list(statements.check(self.tree, file=self.file, source=self.flat, resolution=resolution).errors)
+        found += defaults.counts(self.tree, file=self.file, source=self.flat, table=self.table)
         if found:
             raise LowerError(sorted(dict.fromkeys(found), key=errors.sort_key))
-        self.records = defaults.defaults_of(self.tree, file=self.file, source=self.text, table=self.table)
+        self.records = defaults.defaults_of(self.tree, file=self.file, source=self.flat, table=self.table)
         pending: list = []
         for index, statement in enumerate(self.statements):
             pending.extend(self._statement(index, statement))
         ordered = _ordered(pending)
         watches = tuple(F.Watch(item.label, position) for position, item in enumerate(ordered) if item.label)
         return F.Form(
-            source=F.Source(self.file, _sha256(self.text)),
+            source=F.Source(self.file, _sha256(self.text), self.parts),
             header=self._header(),
             tier=self._tier(stanced),
             axes=self.axes,
@@ -228,13 +329,21 @@ class _Lowering:
 
     # ---- spans and text -------------------------------------------------------------------------------------------
 
+    def _where(self, line: int):
+        """The file and its line of a line of the flat text (W1): a part's line is the part's own."""
+        if self.origin is None:
+            return self.file, line
+        return self.origin[line - 1]
+
     def _span_text(self, span: S.Span) -> str:
         last = span.end_col if span.end_line == span.start_line else span.start_col
-        return f"{self.file}:{span.start_line}:{span.start_col}-{last}"
+        file, line = self._where(span.start_line)
+        return f"{file}:{line}:{span.start_col}-{last}"
 
     def _espan(self, span: S.Span) -> errors.Span:
         last = span.end_col if span.end_line == span.start_line else span.start_col
-        return errors.Span(self.file, span.start_line, span.start_col, last)
+        file, line = self._where(span.start_line)
+        return errors.Span(file, line, span.start_col, last)
 
     def _slice(self, span: S.Span) -> str:
         if span.start_line != span.end_line:
@@ -284,7 +393,7 @@ class _Lowering:
         span = self._span_text(statement.span)
         items = alt.phrase.items
         if any(item.connective is not None and item.connective.text == "to" for item in items):
-            raise NotLowered("a bend with a range (its pair of quantities, W3) is not lowered yet")
+            return self._bend_range(index, statement, alt, span)
         if len(items) != 1:
             raise NotLowered(f"bend {alt.assumption.text}: its value is not one item")
         item = items[0]
@@ -297,6 +406,23 @@ class _Lowering:
             value = self._value(outcome, count=bool(_INTEGER.fullmatch(cause)))
         args = {"assumption_id": F.Argument(F.Text(alt.assumption.text)),
                 "value": F.Argument(value, cause, self._span_text(item.span))}
+        return _Pending(F.Call("bend", 1, "bend", span, args), 1, GROUP_OF_PHASE[1], index, refers=_refs(args))
+
+    def _bend_range(self, index, statement, alt: S.Bend, span) -> _Pending:
+        """A bend's range, `0 to 2` (W3, D22): its two ends, each a quantity, as one pair (I4)."""
+        items = alt.phrase.items
+        k = next(i for i, item in enumerate(items) if item.connective is not None and item.connective.text == "to")
+        ends = []
+        for part in (items[:k], items[k + 1:]):
+            if len(part) != 1 or part[0].expression is None:
+                raise NotLowered(f"bend {alt.assumption.text}: a range's ends are one value each")
+            outcome = evaluate.expression(part[0].expression, file=self.file, sources=self.sources, env=self.env)
+            ends.append(self._value(outcome))
+        if not all(isinstance(end, F.QuantityValue) for end in ends):
+            raise NotLowered(f"bend {alt.assumption.text}: a range's ends are quantities")
+        cause = self._slice(self._items_span(items))
+        args = {"assumption_id": F.Argument(F.Text(alt.assumption.text)),
+                "value": F.Argument(F.Pair(ends[0], ends[1]), cause, self._span_text(self._items_span(items)))}
         return _Pending(F.Call("bend", 1, "bend", span, args), 1, GROUP_OF_PHASE[1], index, refers=_refs(args))
 
     def _model(self, index, statement, alt: S.ModelError) -> _Pending:
@@ -569,19 +695,15 @@ class _Lowering:
         stated = None
         for statement in self.statements:
             if isinstance(statement.alternative, S.Tier):
-                label = statement.alternative.label.text
-                if not _DIGITS.fullmatch(label):
-                    raise NotLowered(f"tier {label}: a tier with a letter is lowered by its sprint")
-                stated = int(label)
-        needed = int(_DIGITS.match(stanced.needed).group(0)) if stanced.needed else 0
+                stated = statement.alternative.label.text  # a label of the ladder (S30), `5` or `11a`; E501 otherwise
+        needed = stanced.needed or "0"
         uses = []
         for statement in self.statements:
             alt = statement.alternative
             if isinstance(alt, S.Construct):
                 row = self.table.top.get(alt.word.text)
-                if row is not None and int(_DIGITS.match(row.tier).group(0)) > 0:
-                    uses.append(F.TierUse(row.word, self._span_text(statement.span),
-                                          int(_DIGITS.match(row.tier).group(0)), row.assumption))
+                if row is not None and row.tier != "0":
+                    uses.append(F.TierUse(row.word, self._span_text(statement.span), row.tier, row.assumption))
         return F.Tier(stated, needed, tuple(uses))
 
     def _params(self) -> tuple:
