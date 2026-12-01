@@ -59,6 +59,7 @@ class Preset:
         "saved",
         "stacked",
         "shows",
+        "stop",
     )
 
     def __init__(
@@ -77,6 +78,7 @@ class Preset:
         saved=None,
         stacked=False,
         shows=(),
+        stop=None,
     ):
         if view not in VIEWS:
             raise ValueError(f"a view is one of {', '.join(VIEWS)}, not {view!r}")
@@ -85,6 +87,7 @@ class Preset:
         self.focus, self.view, self.strobe = focus, view, strobe
         self.compare, self.tier, self.evidence = compare, tier, evidence
         self.saved = saved
+        self.stop = stop
         self.stacked = stacked
         unknown = [name for name in shows if name not in SHOWS]
         if unknown:
@@ -93,19 +96,32 @@ class Preset:
 
     @classmethod
     def from_program(cls, path, compiled, text):
-        """The preset a program opened in the sandbox stands as: its title, the body the readings follow (the
-        first that moves), the view its axes need and the tier it stands on; its walkthrough is the program."""
+        """The preset a program opened in the sandbox stands as, compiled by the present compiler: its title, the body
+        the readings follow (the first that moves), the view its axes need and the tier it stands on; its walkthrough
+        is the program."""
+        return cls._program(path, compiled.title or Path(path).stem, compiled.scene, compiled.axes, compiled.tier,
+                            text, None)
+
+    @classmethod
+    def from_record(cls, path, record, scene, text):
+        """The preset a program of the new language stands as (tools/world_next.py's record, B24's build): the name
+        from the record's scene, the tier, the axes' view and the stop; the rest as from_program gives."""
+        return cls._program(path, record.name, scene, record.axes, record.tier, text, record.stop)
+
+    @classmethod
+    def _program(cls, path, name, scene, axes, tier, text, stop):
         made = cls.__new__(cls)
-        bodies = [body for body in compiled.scene.objects() if not body.static]
+        bodies = [body for body in scene.objects() if not body.static]
         made.key = f"PROGRAM {Path(path).name}"
-        made.name = compiled.title or Path(path).stem
+        made.name = name
         made.description = f"A program, opened from {Path(path).name}."
         made.explainer = f"The program, as the compiler read it:\n\n```\n{text}```\n"
         made.build = lambda scene: None
         made.focus = bodies[0].name if bodies else None
-        made.view = {1: "vertical", 2: "plane", 3: "solid"}[compiled.axes]
-        made.strobe, made.compare, made.tier = None, (), compiled.tier
+        made.view = {1: "vertical", 2: "plane", 3: "solid"}[axes]
+        made.strobe, made.compare, made.tier = None, (), tier
         made.evidence, made.saved, made.stacked, made.shows = None, None, False, ()
+        made.stop = stop
         return made
 
     def __repr__(self):

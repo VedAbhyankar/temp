@@ -127,3 +127,8 @@ def format_text(text: str, file: str = "program.scene") -> Optional[str]:
         return printer.write_program(parsed.tree, tables.load_constructs())
     except printer.PrinterError:
         return None
+
+
+def is_language_1(text: str) -> bool:
+    """A program is the new language's when its first line is `language 1` (the switch of section 11.3 reads it)."""
+    return text.split("\n", 1)[0].strip() == "language 1"
