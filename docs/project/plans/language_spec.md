@@ -3370,3 +3370,9 @@ amended where the ruling changes it.
 - B21: a hash in a message prints its first 12 hexadecimal digits. E703's cycle is among part files, so its golden
   case is two fixture parts that include each other (Q3), written by B31a. E736 reads "find searches NAME, which a
   sweep varies". A range whose ends are in different units, and a param holding a vector, wait for their sprint.
+- B23: the corpus under `tests/language/corpus` is the migration's output, so its faults are the migrator's to fix
+  (M3): a bare number in an angle slot is written with `rad` (D6), and a slot's unit is the row's (S_BEND's `1/m`).
+  `tools/language_examples.py` writes and removes only the files the specification names; a sprint's own golden
+  cases (named in `SPRINT_CASES`) are left as they stand. A sprint's golden message is the code's template and then
+  its details (E1), so E736's golden follows the table. `none` lowers to the word, and the run maps it to None. The
+  tier letters, a bend's range, the includes and the sweeps lower in B23b.
