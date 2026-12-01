@@ -82,6 +82,7 @@ Each code is one refusal of the checker. The codes are grouped by phase, in the 
 | [E424](E424.md) | the value V lies outside its own ends, L to U | [K3](../../../project/plans/language_spec.md) |
 | [E425](E425.md) | F takes N arguments, and this call gives M | [S17](../../../project/plans/language_spec.md) |
 | [E426](E426.md) | F has no argument named A | [S17](../../../project/plans/language_spec.md) |
+| [E427](E427.md) | the ends of R are written backwards: LOW is above HIGH | [K3](../../../project/plans/language_spec.md) |
 
 ## Tiers
 

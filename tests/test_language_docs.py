@@ -8,6 +8,7 @@ removed here.
 """
 
 import importlib.util
+import sys
 import tomllib
 from functools import lru_cache
 from pathlib import Path
@@ -17,6 +18,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location("language_docs", ROOT / "tools" / "language_docs.py")
 LD = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = LD  # a dataclass in the tool reads its module from sys.modules
 _spec.loader.exec_module(LD)
 
 KNOWN_BROKEN = (
