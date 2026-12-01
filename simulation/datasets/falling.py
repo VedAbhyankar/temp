@@ -12,8 +12,7 @@ Figures are copied as printed and converted in code.
 
 from mathematics.quantity import DIMENSIONLESS, decimal, sqrt
 from mathematics.units_dynamics import KILOGRAM
-from physics.kinematics.records import least_count_sigma
-from simulation.data import Dataset, Measurement, Source, measured, stated, upper_limit
+from simulation.data import Dataset, Measurement, Source, stated, upper_limit
 from simulation.datasets.moon_test import PARIS_LINE
 
 NEWTON_1729 = Source(
@@ -103,12 +102,12 @@ FALLING = Dataset(
         Measurement(
             "Bessel's seconds pendulum at Koenigsberg",
             decimal("440.8154", DIMENSIONLESS) * PARIS_LINE,
-            # least count 0.0001 of a line (the last printed digit): sigma = PARIS_LINE 1e-4 / (2 sqrt 3)
-            least_count_sigma(PARIS_LINE * decimal("0.0001", DIMENSIONLESS)),
+            None,
             BESSEL_1832,
             "Printed in Paris lines, a line 1/864 of a toise of 1.949036 m: 0.994404 m, "
-            "g = pi^2 L / s^2.",
-            "least count",
+            "g = pi^2 L / s^2. Printed to four places of a line with no resolution cited: no "
+            "sigma, undecided.",
+            "unknown",
         ),
         Measurement(
             "Eotvos, Pekar and Fekete, mean Delta kappa",
@@ -151,30 +150,26 @@ FALLING = Dataset(
             "2.75 x 10^-15.",
             "stated",
         ),
-        # printed to the milligram: least count 10^-6 kg, sigma 1e-6 / (2 sqrt 3) kg
-        measured(
+        # printed to the milligram with no resolution cited: a statement, no sigma (undecided)
+        stated(
             "MICROSCOPE's platinum mass",
             "0.401706",
-            "0.000001",
             KILOGRAM,
             TOUBOUL_2017,
-            kind="least count",
             note="The inner test mass of the instrument SUEP, Pt/Rh, weighed before launch. "
-            "Least count one milligram; the table's own uncertainty, if it prints one, was not read.",
+            "Printed to the milligram; no uncertainty printed in the text read: undecided.",
         ),
-        measured(
+        stated(
             "MICROSCOPE's titanium mass",
             "0.300939",
-            "0.000001",
             KILOGRAM,
             TOUBOUL_2017,
-            kind="least count",
-            note="The outer test mass of SUEP, Ti/Al, weighed before launch. "
-            "Least count one milligram; the table's own uncertainty, if it prints one, was not read.",
+            note="The outer test mass of SUEP, Ti/Al, weighed before launch. Printed to the "
+            "milligram; no uncertainty printed in the text read: undecided.",
         ),
     ],
     note="Newton's, Bessel's and the active-mass figures are bounds with no stated "
     "confidence; Eotvos's mean, Eot-Wash's and MICROSCOPE's are standard uncertainties. "
-    "Bessel's pendulum and MICROSCOPE's two masses carry the least count of their printed "
-    "digits. The masses enter Aristotle's prediction.",
+    "Bessel's pendulum and MICROSCOPE's two masses are printed to digits with no resolution "
+    "cited, so they are statements. The masses enter Aristotle's prediction.",
 )
