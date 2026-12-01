@@ -331,7 +331,11 @@ def build(tier):
             else:
                 lacking.append(f"{p.key}: no stage of docs/lab/walkthrough/tier{tier}.md loads it")
             if getattr(p, "evidence", None) is None:
-                lacking.append(f"{p.key}: no evidence (a measurement beside the theory's prediction)")
+                reason = getattr(p, "no_evidence", None)
+                if reason:  # a stated reason: no measurement belongs to this preset
+                    body.append(f"<p><strong>No measurement belongs to this preset:</strong> {inline(reason)}</p>")
+                else:
+                    lacking.append(f"{p.key}: no evidence (a measurement beside the theory's prediction)")
             body.append("</section>")
     if not guides:
         lacking.append(f"no guide page for Tier {tier} (docs/lab/guide/pages/tier{tier}_*.html); the walkthrough's hardest parts have none")

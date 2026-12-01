@@ -3,9 +3,17 @@ answers. Each build function calls the Scene's public methods and nothing
 else, written out in full so its explainer can show the very same code.
 """
 
-from mathematics.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
+from mathematics.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    METRE_PER_SECOND,
+    METRE_PER_SECOND_SQUARED,
+    SECOND,
+    decimal,
+)
 from mathematics.vector import Vector2
 from mathematics.units_dynamics import KILOGRAM
+from simulation.datasets.galileo import GALILEO
 from simulation.presets.preset import Preset
 from simulation.uniform_field import surface_pull, uniform_field_model_error
 
@@ -290,6 +298,19 @@ def trip(scene):
     scene.stop_when(scene.watch_velocity(car.id, 0.0 * METRE_PER_SECOND))
 
 
+def _power_of_the_time(theory):
+    """Evidence: the power of the time in folio 107v's table beside the law of squares, d as t^2
+    from rest (A0.40). Its sigma is the slope's standard uncertainty about the fitted power law,
+    as the folio's own preset gives it; the odd increments 1 : 3 : 5 : 7 are the same test,
+    since they hold exactly where d is proportional to t^2."""
+
+    def evidence(scene):
+        power = GALILEO["Folio 107v, the power of the time"]
+        return [(theory, decimal("2", DIMENSIONLESS), power)]
+
+    return evidence
+
+
 TIER0_PRESETS = [
     Preset(
         "BALL_DROP",
@@ -306,6 +327,7 @@ TIER0_PRESETS = [
         car_from_rest,
         focus="Car",
         view="horizontal",
+        no_evidence="an idealized car at a constant 2 m/s^2: the numbers are the scenario's own, and no measured run of a car is modelled",
     ),
     Preset(
         "HALVING_THE_STEP",
@@ -316,6 +338,7 @@ TIER0_PRESETS = [
         focus="Ball",
         view="vertical",
         compare=(decimal("0.1", SECOND), decimal("0.05", SECOND)),
+        no_evidence="a method case: it shows how the step sets the answer, and no measured motion is modelled",
     ),
     Preset(
         "EULER_ERROR_GROWS",
@@ -331,6 +354,7 @@ TIER0_PRESETS = [
             decimal("0.01", SECOND),
             decimal("0.001", SECOND),
         ),
+        no_evidence="a method case: the error is the integrator's, computed from the step, and no measured motion is modelled",
     ),
     Preset(
         "TIMES_SQUARED",
@@ -340,6 +364,7 @@ TIER0_PRESETS = [
         focus="Ball from 44.1 m",
         view="vertical",
         strobe=decimal("0.5", SECOND),
+        evidence=_power_of_the_time("Law of squares: heights as t^2 from rest"),
     ),
     Preset(
         "ODD_NUMBERS",
@@ -350,6 +375,7 @@ TIER0_PRESETS = [
         focus="Ball",
         view="vertical",
         strobe=decimal("1", SECOND),
+        evidence=_power_of_the_time("Odd numbers: distances in successive seconds as 1 : 3 : 5 : 7"),
     ),
     Preset(
         "THROWN_UP",
@@ -376,6 +402,7 @@ TIER0_PRESETS = [
         braking_car,
         focus="Car",
         view="horizontal",
+        no_evidence="an idealized braking at a constant 6 m/s^2: no measured stop is modelled",
     ),
     Preset(
         "CRUISING",
@@ -384,6 +411,7 @@ TIER0_PRESETS = [
         cruising,
         focus="Bike",
         view="horizontal",
+        no_evidence="a method case: at constant velocity forward Euler makes no error, so there is no motion to measure against",
     ),
     Preset(
         "CHASE",
@@ -393,6 +421,7 @@ TIER0_PRESETS = [
         chase,
         focus="Police car",
         view="horizontal",
+        no_evidence="an idealized chase at 30 m/s and 3 m/s^2: the speeds are the scenario's own, and no measured pursuit is modelled",
     ),
     Preset(
         "HEAD_ON",
@@ -402,6 +431,7 @@ TIER0_PRESETS = [
         head_on,
         focus="Eastbound train",
         view="horizontal",
+        no_evidence="an idealized pair of trains at constant velocities: no measured meeting is modelled",
     ),
     Preset(
         "DROPPED_AND_THROWN",
@@ -419,6 +449,7 @@ TIER0_PRESETS = [
         rocket,
         focus="Rocket",
         view="vertical",
+        no_evidence="an idealized burn of 20 m/s^2 for 10 s: the numbers are the scenario's own, and no measured flight is modelled",
     ),
     Preset(
         "TRIP",
@@ -427,6 +458,7 @@ TIER0_PRESETS = [
         trip,
         focus="Car",
         view="horizontal",
+        no_evidence="an idealized journey with scheduled accelerations: no measured journey is modelled",
     ),
     Preset(
         "ADDED_ACCELERATION",
@@ -436,5 +468,6 @@ TIER0_PRESETS = [
         added_acceleration,
         focus="Ball",
         view="vertical",
+        no_evidence="a scheduled push on an idealized fall: a choice of the scene, with no measured motion behind it",
     ),
 ]
