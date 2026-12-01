@@ -25,7 +25,8 @@ Includes and sweeps (B23b, W1): an include is replaced by its part's lines in pl
 checked against worlds/scene.lock (S45); each line of the result keeps its file and line for the spans. A program with
 sweeps lowers to one form per member (lower_family): each member is the program with each swept param's value replaced
 by the member's text (`30 deg`), so its cause is that text, and the form's `member` field holds the values. A construct
-whose row is `built = false` is refused with E224 (W11), as is a watch extreme until build sprint B33 adds its call.
+whose row is `built = false` is refused with E224 (W11). A watch extreme (`watch W: B.y max`) lowers to watch_extremum
+(B33, D26).
 
 Standard library and the sibling modules of simulation/language_next only.
 """
@@ -591,7 +592,7 @@ class _Lowering:
         condition = rest.condition
         keyword = condition.keyword.text
         if keyword in ("max", "min"):
-            raise LowerError([self._e224(statement.span, f"the watch {label} ({keyword})")])
+            return [self._extremum(index, span, body, steps, keyword, label)]
         if keyword == "meets":
             second = F.Reference("body", condition.target.name.text)
             axis = self._axis(condition.on.text if condition.on is not None else None)
@@ -619,6 +620,20 @@ class _Lowering:
             raise NotLowered(f"the watch {label}: the reading {'.'.join(steps)} is not lowered yet")
         args = {"object_id": F.Argument(body), slot: F.Argument(value, cause, here), "axis": F.Argument(axis)}
         return [self._watch_call(index, span, method, args, label)]
+
+    def _extremum(self, index, span, body, steps, kind, label) -> _Pending:
+        """A watch on a reading's extremum (W3, D26; B33): `watch W: B.y max` is watch_extremum(B, "position", axis,
+        "max"), and `B.v.y max` the velocity's, with the axis as _axis gives it."""
+        head = steps[0] if steps else None
+        if head == "v":
+            reading, name = "velocity", steps[1] if len(steps) > 1 else None
+        elif len(steps) <= 1:
+            reading, name = "position", head
+        else:
+            raise NotLowered(f"the watch {label}: the reading {'.'.join(steps)} is not lowered yet")
+        args = {"object_id": F.Argument(body), "reading": F.Argument(F.Text(reading)),
+                "axis": F.Argument(self._axis(name)), "kind": F.Argument(F.Text(kind))}
+        return self._watch_call(index, span, "watch_extremum", args, label)
 
     def _watch_call(self, index, span, method, args, label) -> _Pending:
         return _Pending(F.Call(method, 5, "watch", span, args), 5, GROUP_WATCH, index, makes=("watch", label),
