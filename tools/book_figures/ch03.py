@@ -1362,3 +1362,129 @@ def range_table_figure():
                               ("range", "altitudes, against 10 000 sin² θ (hollow)", "dot")], step=15, size=10))  # fmt: skip
     body.append(text(frame.x(2), frame.y(0.5) - 5, "correct rounding, within ±½", "start", "ink-2", 10))
     return svg(560, 350, "Galileo's tables of ranges less the law, in units of their last place", "".join(body))
+
+
+# --- 3.9: an accelerating frame (the toss beside two trains, the drop in a braking cabin) -----------------
+
+TRAINS = "10"  # m/s, the trains of ONE_BALL_TWO_TRAINS
+TOSS = "4.91"  # m/s, the toss straight up, measured beside the trains
+SPEEDING = "2"  # m/s², the speeding train's acceleration
+
+
+def _accel(x_text):
+    return Vector2(decimal(x_text, METRE_PER_SECOND_SQUARED), 0.0 * METRE_PER_SECOND_SQUARED)
+
+
+def two_trains_numbers(accel_text=SPEEDING):
+    """The ball tossed straight up at TOSS m/s from the hands of two throwers moving at TRAINS m/s, one steady and
+    one speeding up at accel_text m/s², under the Earth's pull g_R. A dict of quantities from the calculator: the
+    time back at hand height "T"; the ball's place along the track "ball"; the steady and speeding throwers'
+    places "steady" and "speeding"; the ball from the speeding thrower, x − X, "gap"; and ½ A T², "half_A_T2"."""
+    u = decimal(TRAINS, METRE_PER_SECOND)
+    origin = metres(0, 0)
+    ball_v = Vector2(u, decimal(TOSS, METRE_PER_SECOND))
+    times = closed_form.times_at(origin, ball_v, _pull_vector(), 1, 0.0 * METRE)
+    t = max(times, key=lambda q: q.value)
+    ball = closed_form.position_at(origin, ball_v, _pull_vector(), t)[0]
+    train_v = Vector2(u, 0.0 * METRE_PER_SECOND)
+    steady = closed_form.position_at(origin, train_v, _accel("0"), t)[0]
+    speeding = closed_form.position_at(origin, train_v, _accel(accel_text), t)[0]
+    half = decimal("0.5", DIMENSIONLESS) * decimal(accel_text, METRE_PER_SECOND_SQUARED) * t * t
+    return {"T": t, "ball": ball, "steady": steady, "speeding": speeding, "gap": ball - speeding, "half_A_T2": half}
+
+
+def two_trains():
+    """One toss seen from the platform, from the steady train and from the speeding one. The ball, x(t), from the
+    calculator under g_R; each train's origin X(t) = u t + ½ A t²; the ball in each train's frame is x − X."""
+    pull = _pull_vector()
+    u, big_a = float(TRAINS), float(SPEEDING)
+    n = two_trains_numbers()
+    t_end = n["T"].value
+    ball_v = Vector2(decimal(TRAINS, METRE_PER_SECOND), decimal(TOSS, METRE_PER_SECOND))
+
+    def place(t):
+        p = closed_form.position_at(metres(0, 0), ball_v, pull, decimal(repr(t), SECOND))
+        return p[0].value, p[1].value
+
+    times = [t_end * k / 60 for k in range(61)]
+    path = [place(t) for t in times]
+    top = Frame(60, 44, 520, 140, (-0.5, 12.5), (-0.15, 1.45))
+    body = [title(60, 22, "seen from the platform"),
+            top.axes(ticks(0, 12, 2), ticks(0, 1.2, 0.4, digits=1), "along the track, m", "up, m")]  # fmt: skip
+    body.append(line(top, path, "ink", 1.8))
+    marks = [k / 10 for k in range(0, 10)] + [t_end]
+    body.append(dots(top, [(u * t, -0.06) for t in marks], "truth", 2.4))
+    body.append(dots(top, [(u * t + 0.5 * big_a * t * t, 0.06) for t in marks], "refuse", 2.4))
+    body.append(text(top.x(n["steady"].value) - 4, top.y(-0.06) + 14,
+                     f"steady thrower, {number(n['steady'].value, 4)} m", "end", "truth", 10))  # fmt: skip
+    body.append(text(top.x(n["speeding"].value), top.y(0.3),
+                     f"speeding thrower, {number(n['speeding'].value, 4)} m", "end", "refuse", 10))  # fmt: skip
+    panels = (("from the steady train: up and down", 0.0, "truth", 60),
+              ("from the speeding train: a′ = (−A, −g_R)", big_a, "refuse", 340))
+    for words, accel, ink, left in panels:
+        panel = Frame(left + 20, 262, 220, 140, (-1.3, 0.3), (-0.15, 1.45))
+        body += [title(left, 238, words, size=11),
+                 panel.axes(ticks(-1.2, 0, 0.4, digits=1), ticks(0, 1.2, 0.4, digits=1), "along the train, m", "")]  # fmt: skip
+        body.append(line(panel, [(x - u * t - 0.5 * accel * t * t, y) for t, (x, y) in zip(times, path)], ink, 2.0))
+        end = n["gap"].value if accel else n["ball"].value - n["steady"].value
+        body.append(dots(panel, [(0.0, 0.0)], "ink", 3.0))
+        body.append(dots(panel, [(end, 0.0)], ink, 3.4, hollow=True))
+        body.append(text(panel.x(0.0) + 6, panel.y(0) - 6, "hand", "start", "ink-2", 10))
+    body.append(text(60, 452, f"back at hand height at {number(t_end, 6)} s; the speeding hand is then "
+                     f"{number(-n['gap'].value, 5)} m ahead of the ball; throwers marked every 0.1 s", "start", "ink-2", 10))  # fmt: skip
+    return svg(620, 466, "One toss seen from the platform, from a steady train and from a speeding one",
+               "".join(body))  # fmt: skip
+
+
+def apparent_tilt(accel_text=SPEEDING):
+    """The angle from the vertical, in degrees, of the acceleration (−A, −g_R) every free body has in a frame
+    speeding up at accel_text m/s²: arctan(A / g_R), on the central value of g_R (its radius moves the angle in
+    the eighth figure)."""
+    return math.degrees(math.atan(float(accel_text) / surface_pull().value))
+
+
+BRAKING = "0.5"  # m/s², a chosen braking of the ship; Galileo's barge gives no figure
+
+
+def braking_drop(accel_text=BRAKING):
+    """The cabin's drop of CABIN_DROP metres on a ship at CABIN_SHIP m/s that brakes at accel_text m/s², under g_R:
+    (the time of the fall; the drop's place along the deck at landing, from the deck frame's calculator with
+    a′ = a − A; the same from the shore's calculator as x − X; A h / g_R). Each a quantity."""
+    big_a = _accel("-" + accel_text)
+    a_deck = _pull_vector() - big_a
+    top = metres(0, CABIN_DROP)
+    fall = closed_form.times_at(top, speeds(0, 0), a_deck, 1, 0.0 * METRE)
+    t = max(fall, key=lambda q: q.value)
+    on_deck = closed_form.position_at(top, speeds(0, 0), a_deck, t)[0]
+    ship_v = speeds(CABIN_SHIP, 0)
+    shore_drop = closed_form.position_at(top, ship_v, _pull_vector(), t)[0]
+    shore_vessel = closed_form.position_at(metres(0, 0), ship_v, big_a, t)[0]
+    rule = decimal(accel_text, METRE_PER_SECOND_SQUARED) * decimal(CABIN_DROP, METRE) / surface_pull()
+    return t, on_deck, shore_drop - shore_vessel, rule
+
+
+def braking_drop_figure():
+    """Left: the cabin's drop on a ship braking at BRAKING m/s², falling forward of the vessel by A h / g_R. Right:
+    that shift against A for the 1.5 m drop, a straight line through the steady ship's 0."""
+    t, on_deck, _, shift = braking_drop()
+    h, big_a, g = float(CABIN_DROP), float(BRAKING), surface_pull().value
+    left = Frame(70, 44, 220, 220, (-0.1, 0.25), (-0.1, 1.85))
+    body = [title(40, 22, f"over the deck of a ship braking at {BRAKING} m/s²"),
+            left.axes(ticks(0, 0.2, 0.1, digits=1), ticks(0, 1.5, 0.5, digits=1), "forward, m", "up, m")]  # fmt: skip
+    steps = [t.value * k / 40 for k in range(41)]
+    body.append(line(left, [(0.0, h - 0.5 * g * s * s) for s in steps], "ink-3", 1.2, "4 3"))
+    body.append(line(left, [(0.5 * big_a * s * s, h - 0.5 * g * s * s) for s in steps], "refuse", 2.0))
+    body.append(dots(left, [(0.0, h)], "ink", 3.0))
+    body.append(segment(left.x(-0.03), left.y(0), left.x(0.03), left.y(0), "ink", 3.0))
+    body.append(text(left.x(0.0) + 6, left.y(h) - 6, "bottle", "start", "ink-2", 10))
+    body.append(text(left.x(0.0), left.y(0) + 30, "vessel", "middle", "ink-2", 10))
+    body.append(text(left.x(on_deck.value), left.y(0.12), f"{number(on_deck.value * 100, 3)} cm", "middle", "refuse", 10))
+    right = Frame(390, 44, 220, 220, (0, 3.2), (0, 0.55))
+    body += [title(370, 22, "the shift A h / g_R for h = 1.5 m"),
+             right.axes(ticks(0, 3, 1), ticks(0, 0.5, 0.1, digits=1), "braking A, m/s²", "m")]  # fmt: skip
+    body.append(line(right, [(k * 0.1, k * 0.1 * h / g) for k in range(31)], "refuse", 2.0))
+    body.append(dots(right, [(big_a, shift.value), (0.0, 0.0)], "ink", 3.0))
+    body.append(text(right.x(big_a) + 6, right.y(shift.value) - 6, f"{BRAKING} m/s²: {number(shift.value * 100, 3)} cm",
+                     "start", "ink-2", 10))  # fmt: skip
+    body.append(text(right.x(0.0) + 6, right.y(0.0) - 8, "steady: 0", "start", "ink-2", 10))
+    return svg(660, 320, "The cabin's drop on a braking ship lands forward of the vessel by A h / g", "".join(body))

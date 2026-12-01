@@ -649,6 +649,60 @@ Equation {{num:eq:velocity-addition}} adds velocities without limit: a ball thro
 [Speeds that do not add](preset:SPEEDS_THAT_DO_NOT_ADD) bends A1.13 to a world whose limiting speed is 100 m/s and runs four ships, two at 60 m/s and two at 6 m/s, meeting head on. Each moves as in our world, 120 m in 2 s for the fast ones; what changes is the reading of one from another. Ship A seen from ship B moves at {{eval:ch01.written(ch03.bent_reading("60", "-60"))}}, against the sum's 120 m/s, and ship C seen from D at {{eval:ch01.written(ch03.bent_reading("6", "-6"))}}, against 12 m/s; a ship given 100 m/s is refused (A13.4).
 :::
 
+## The edge of relativity: an accelerating frame {#sec:accelerating}
+
+Salviati's cabin carries a condition in its parenthesis, "pur che il moto sia vniforme, e non fluttuante in quà, e in là", and the condition marks where the principle ends. Two days later in the *Dialogue* Salviati crosses it on purpose. To show what a vessel's unsteady motion does to what it carries, he takes "vna di queste Barche, le quali continuamente vengono da Lizza fusina piene d'acqua dolce per vso della Città", one of those barges that come continually from Lizza Fusina full of fresh water for the use of the city, Venice.{{index:Galilei, Galileo!water barge}} Let such a barge cross the lagoon at a moderate speed, carrying its water calmly, and then be "notabilmente ritardata", noticeably slowed, by running aground or by some other obstacle: "non perciò l'acqua contenuta perderà al pari della Barca l'impeto già concepito; ma conseruandoselo scorrerà auanti verso la prua; doue notabilmente si alzerà, abbassandosi dalla poppa". The water will not lose the impetus it had already taken on as the barge loses it; it keeps it, runs forward toward the prow and rises there, sinking at the stern. Let the barge instead be given a notable increase of speed, and the water, "restando nella sua lentezza", staying in its slowness, "rimarrà indietro", stays behind and rises at the stern. "Questo effetto è indubitato, e chiaro, e puossi a tutte l'hore esperimentare": the effect is certain and clear, and it can be tried at any hour.[@galileo1632dialogo, 418] (The translations of this passage are made here from the first edition's page.) Salviati brings the barge as a model of the Mediterranean, carried unequally by the Earth's two motions, his cause of the tides; {{ref:part:III}} takes up the tides.
+
+As a record the passage is of the cabin's kind: an outcome claimed for an everyday event, with no speed, no slowing and no rise of the water given. It differs from the cabin in its outcome. In the steady ship nothing showed the motion; in the barge that slows, the water shows it, and shows which way the speed changed. Salviati's word for what the water keeps, its *impeto*, is the velocity it had: each part of the water goes on as it was going, and it is the barge that changes.
+
+### The rule for an accelerating frame
+
+Let the origin O′ of a frame S′ move along any path X(t) in the frame S, with its axes kept parallel to those of S. The step from O to a body's place is the step from O to O′ followed by the step from O′ to the place, as in {{ref:sec:ship}}, so x = X(t) + x′, and with the one clock of absolute time,
+
+x′ = x − X(t),  t′ = t.  {#eq:moving-origin}
+
+Differentiate with respect to t, component by component in the fixed axes ({{ref:sec:path}}): the derivative of a difference is the difference of the derivatives. Write V = dX/dt for the velocity of O′ and A = dV/dt for its acceleration. Then v′ = v − V, and differentiating again,
+
+a′ = a − A.  {#eq:accelerating-frame}
+
+The Galilean transformation of {{ref:sec:ship}} is the case X = u t, in which V = u and A = 0, and the accelerations agree. When A is not zero they disagree, and they disagree by the same vector A for every body in the frame, whatever its place, its velocity or what it is made of. Separations still need no origin, x₁′ − x₂′ = x₁ − x₂, and intervals of time are still the same; what an accelerating frame changes is the acceleration of everything in it. For a constant A and a frame whose origin passes O at t = 0 with velocity u, the motion of O′ is the law of squares of {{ref:ch:2}} along each axis, X(t) = u t + ½ A t².
+
+Read the barge by equation {{num:eq:accelerating-frame}}. While a part of the water is not held by the hull, its velocity over the lagoon goes on unchanged, a = 0 along the barge; the barge slows, so its acceleration A points aft; in the barge's frame that part of the water has a′ = −A, toward the prow. The water runs forward because nothing pushes it.
+
+The cabin of {{ref:sec:ship}} now becomes an instrument. Let the ship slow at a steady rate b, so that A = (−b, 0), and let a drop leave the bottle at rest on the deck, a height h above the vessel. In the deck's frame the drop's acceleration is a′ = (0, −$g_R$) − (−b, 0) = (b, −$g_R$). The motion up is unchanged, so the drop reaches the vessel's level in T = √(2h/$g_R$), the time of {{ref:sec:ship}}; along the deck it moves forward by ½ b T², so it strikes the deck ahead of the vessel by
+
+d = ½ b T² = b h / $g_R$.  {#eq:braking-drop}
+
+The ship's speed is absent from the result: the drop reads the ship's acceleration and is blind to its velocity, as Salviati's list requires. Read backwards, b = $g_R$ d / h, and a bottle, a vessel and a rule measure how hard the ship slows. With the cabin's 1.5 m of {{ref:sec:ship}} and a braking of 0.5 m/s², both chosen, the calculator gives the fall in {{eval:ch01.written(ch03.braking_drop()[0])}} and the drop ahead of the vessel by {{eval:ch01.written(ch03.braking_drop()[1])}}, a drop that misses a narrow-mouthed vessel. The same number comes from the shore, where the drop moves at the ship's 3 m/s from the start and the vessel slows beneath it: the difference of the two places at landing is {{eval:ch01.written(ch03.braking_drop()[2])}}, and equation {{num:eq:braking-drop}} gives {{eval:ch01.written(ch03.braking_drop()[3])}} ({{ref:fig:braking}}). The three agree within their ranges. A passenger who watched the drops would tell a ship that slows from one that sails steadily, as Galileo's water tells it in the barge.
+
+::: figure braking
+{{svg:ch03.braking_drop_figure}}
+The cabin's drop on a ship slowing at 0.5 m/s². Left: from the deck the drop falls from the bottle along a curve (solid) and lands forward of the vessel; the dashed line is its fall on a steady ship, straight into the vessel. Right: the distance ahead, A h/$g_R$, against the braking for the 1.5 m fall, a straight line through 0 for a steady ship. The height and the braking are chosen; Salviati's barge gives neither.
+:::
+
+::: example two-trains One ball, two trains
+The task is to follow a ball tossed straight up at 4.91 m/s, measured beside the track, by a thrower on a train at a steady 10 m/s and by a thrower on a second train that passes the same place at 10 m/s while speeding up at 2 m/s², the ball released at the moment both hands pass; and to say where it comes down in each train's frame. The ball keeps the 10 m/s along the track that the hands had at the release, so over the track it starts with velocity (10, 4.91) m/s, under (0, −$g_R$).
+
+On the platform, the ball is back at hand height when 4.91 t − ½ $g_R$ t² = 0, at T = {{eval:ch01.written(ch03.two_trains_numbers()["T"])}}, and then at x = 10 T = {{eval:ch01.written(ch03.two_trains_numbers()["ball"])}}. The steady thrower is at 10 T, the same place: the ball comes down in the hand. The speeding thrower is at X = 10 T + ½ × 2 × T² = {{eval:ch01.written(ch03.two_trains_numbers()["speeding"])}}.
+
+In the steady train's frame, A = 0: the ball goes straight up and down, the fall of {{ref:sec:ship}}. In the speeding train's frame, equation {{num:eq:accelerating-frame}} gives a′ = (0, −$g_R$) − (2, 0) = (−2, −$g_R$) m/s²: the ball starts at rest along the train and moves backwards with a steady 2 m/s², coming down at x′ = −½ × 2 × T², which is {{eval:ch01.written(ch03.two_trains_numbers()["gap"])}}, the difference x − X of the platform's numbers ({{ref:fig:trains}}). A passenger who reads only the speeding train sees a ball pushed toward the rear by nothing in the train.
+
+On a train braking at 3 m/s², the same toss comes down at x′ = +½ × 3 × T² = {{eval:ch01.written(ch03.two_trains_numbers("-3")["gap"])}}, ahead of the hand, as the barge's water runs to the prow.
+:::
+
+::: figure trains
+{{svg:ch03.two_trains}}
+One toss seen from the platform, from a steady train and from a speeding one, under $g_R$. Above: over the track the ball (black) follows a parabola to 10 m; the steady thrower (dots below the axis) keeps pace with it, and the speeding thrower (dots above) pulls ahead, by about 1 m at the landing. Below left: in the steady train the ball goes straight up and comes down in the hand. Below right: in the speeding train the same ball curves back with the acceleration (−2, −$g_R$) m/s² and comes down behind the hand (ring). Heights are drawn on a larger scale than distances.
+:::
+
+### What kinematics cannot decide
+
+The rule of equation {{num:eq:accelerating-frame}} runs both ways. From the speeding train, the platform, the steady train and every thrower on them accelerate at −A, backwards at 2 m/s²; the ball has (−2, −$g_R$) m/s²; and the speeding passenger can describe all of it in the speeding frame's terms without contradiction. Nothing in the rules of this chapter says that the platform's description, in which the ball's acceleration is (0, −$g_R$), is the right one and the speeding train's is wrong. In the speeding train every free body acquires the same extra −A, whatever it is, which is also how the Earth's pull acts on bodies: a passenger who tosses balls in a closed carriage could take the train for steady and the pull for one tilted back by arctan(2/$g_R$), {{eval:number(ch03.apparent_tilt(), 3)}}°. Which frames are the steady ones, the frames in which a ball's acceleration comes from something acting on it, is a question about causes. {{ref:ch:4}} answers it with Newton's first law, which singles out the *inertial frames*{{index:inertial frame}} as those in which a body left alone keeps its velocity, and {{ref:part:X}} returns to the likeness between an accelerating frame and a pull.
+
+::: sim
+`relative_position` and `relative_velocity` in `physics/kinematics/vector_closed_form.py` read one body from another, and `python tools/run_preset.py KEY --frame BODY` reads a run's events in a body's frame. [One ball, two trains](preset:ONE_BALL_TWO_TRAINS) makes the toss with the round (0, −9.82) m/s² for the pull, stepped every millisecond. The ball's return to hand height is noticed in the window 1.001 ± 0.0021 s; at that step the ball is at x = 10.01 ± 8.1 × 10⁻¹³ m, the steady thrower at 10.01 m, and the speeding thrower at 11.011 ± 0.0011 m, so in the speeding frame the ball is 1.001 ± 0.0011 m behind the hand. At 0.5 s the ball is 1.22995 ± 0.0025 m up and the speeding thrower 5.2495 ± 0.00051 m along, against the calculator's 5.25 m.
+:::
+
 ## Motion along a curve {#sec:curve}
 
 A projectile's acceleration points one way through its whole flight, and its path still bends. A stone whirled on a string bends more sharply, and at a steady speed. Its acceleration cannot then lie along its velocity, which would change the speed; it must turn the velocity. A stone going round a 2 m circle at 3 rad/s moves at 6 m/s at every moment. Its velocity at the start is (0, 6) m/s and a quarter of a turn later (−6, 0) m/s: the velocity has changed by (−6, −6) m/s, 8.49 m/s in size, in the π/6 = 0.524 s of the quarter turn, though the speed has not changed at all. Two questions follow: how an acceleration splits into the part that changes the speed and the part that turns the velocity, and how large the second is.
@@ -717,16 +771,6 @@ The distances of Galileo's horizontal projections on folio 116v grow as the squa
 :::
 
 The measured distances lie above Galileo's{{index:Galilei, Galileo!folio 116v}} predictions at every height, so the first throw, the anchor of his arithmetic, fell short of the line through the others; the fitted curve passes 14 punti above it. The folio does not say why, and Drake{{index:Drake, Stillman}} and Hill{{index:Hill, David K.}} reconstruct its apparatus differently: the height of the table, and what the shelf did to the ball, are read in two ways from the same wording and numbers.[@drake1975parabolic; @hill1988dissecting] What the numbers establish under either reconstruction is the law of equation {{num:eq:root-law}}, at the precision of their own scatter.
-
-## The edge of relativity: an accelerating train {#sec:accelerating}
-
-Galileo's{{index:Galilei, Galileo}} condition, "so long as the motion is uniform", marks the principle's edge. Toss a ball straight up beside two trains moving at 10 m/s, one steady and one speeding up at 2 m/s². The ball comes back to hand height at 1 s, 10 m along: in the steady passenger's hand, and 1 m behind the speeding one. Seen from the speeding train the ball moved with an acceleration of (−2, −9.8) m/s², as if pushed backwards by something that is not there. By equation {{num:eq:velocity-addition}} differentiated once more, a frame with an acceleration A sees every body with a′ = a − A; the steady frames are the ones in which accelerations agree, and an experiment inside a frame can tell whether the frame accelerates. Huygens's centrifugal tendency of {{ref:sec:curve}} is the same appearance in a frame that turns.
-
-::: sim
-[One ball, two trains](preset:ONE_BALL_TWO_TRAINS) is the toss; the speeding train's sandbox reads the ball at (−1.001 ± 0.001, 0 ± 0.0049) m at 1 s.
-:::
-
-Kinematics cannot say which frames are the steady ones: every acceleration here is given, and nothing causes it. {{ref:ch:4}} answers with Newton's first law, which defines the *inertial frames* as those in which a body left alone moves in a straight line at a steady speed.
 
 ## Which way round: the handedness of axes {#sec:handedness}
 
