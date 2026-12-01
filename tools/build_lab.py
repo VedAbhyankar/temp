@@ -31,6 +31,18 @@ FAMILIES = {
         ("Thought experiments", "tier0_thought", "TIER0_THOUGHT_PRESETS"),
         ("Historical apparatus", "tier0_history", "TIER0_HISTORY_PRESETS"),
     ],
+    1: [
+        ("Base cases", "tier1", "TIER1_PRESETS"),
+        ("Thought experiments", "tier1_thought", "TIER1_THOUGHT_PRESETS"),
+        ("Curvilinear motion", "tier1_curvilinear", "TIER1_CURVILINEAR_PRESETS"),
+        ("Stone from the mast", "tier1_mast", "TIER1_MAST_PRESETS"),
+        ("Galileo's folio 116v", "tier1_folio", "TIER1_FOLIO_PRESETS"),
+        ("Handedness", "tier1_handedness", "TIER1_HANDEDNESS_PRESETS"),
+        ("Speeds that do not add", "tier1_worlds", "TIER1_WORLDS_PRESETS"),
+        ("Alternate universe", "tier1_bends", "TIER1_BENDS_PRESETS"),
+        ("Stop 1: projectiles, air and the metric", "tier1_stop01", "TIER1_STOP01_PRESETS"),
+        ("Stop 1: sweeps, couples and the taxicab circle", "tier1_families", "TIER1_FAMILY_PRESETS"),
+    ],
 }
 MAX_POINTS = 160
 
