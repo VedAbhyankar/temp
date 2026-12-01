@@ -95,6 +95,7 @@ calls = [
   { method = "add_path", build = "physics.kinematics.polygon.polygon_path", build_args = { centre = "centre", radius = "radius", period = "period", n = "kicks" }, args = { name = "name", pole = "pole" }, if = { kind = "polygon" } },
 ]
 say = "the path {name}, a curve prescribed in closed form"
+slot_say = { centre = "the centre is {centre}", radius = "the radius is {radius}", phase = "the phase is {phase}", rate = "the rate is {rate}", rate_change = "the rate change is {rate_change}", x = "the start is at {x}", v = "the start velocity is {v}", a = "the acceleration is {a}", start = "the start is {start}", speed = "the speed along is {speed}", amplitude = "the amplitude is {amplitude}", wavenumber = "the wavenumber is {wavenumber}", climb = "the climb is {climb}", kicks = "the number of kicks is {kicks}", period = "the period is {period}", pole = "the pole is {pole}" }
 example = '''
 path Stone
   kind circle
