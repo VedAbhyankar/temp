@@ -64,7 +64,6 @@ GOLDEN_GAPS = {
     "E416_tolerance_unit": "E305 for elevation and range (not in the golden's elided lines)",
     "E419_vector_counts": "an extra E401 for v: the vector slot's check of S18 is not yet reached",
     "E420_axes_vectors": "an extra E401 for x: the vector slot's check of S18 is not yet reached",
-    "E423_mass_and_force": "E423 is not reported: the body-with-mass and force rule is not built",
     "E502_tier_needed": "E221: collisions is no construct of the language (its row is not built, B17)",
     "E503_unknown_bend": "the help or the span of E503 differs from the .out",
     "E405_angle_argument": "E405's message lacks the .out's final period, and its help reads 'give sin an angle' where "
