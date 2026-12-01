@@ -435,7 +435,39 @@ Every body reaches y = 0 m at the same moment. The watch for each reads `window 
 
 The evidence lines set each body's distance against the folio's. For the body that slides from 1000 the model gives `d = sqrt(4 h H) = 1819.89`, against Folio 116v's `1500 ± 21.1`, a distance of 15.14 sigma. The sandbox's verdict reads "agrees" beside that figure, although the project's rule (3 sigma agree, 5 sigma disagree) places 15.14 sigma beyond disagreement. The stage quotes both as the run gives them. For the body that rolls from 1000, the model gives `d = sqrt(4 h H / (1 + k)) = 1538.09`, against `1500 ± 21.1`, a distance of 1.80 sigma.
 
-## 15. The limit: one push, a cart and a car
+## 15. Handedness: [Right-hand wheel](preset:RIGHT_HAND_WHEEL), [Mirror helix](preset:MIRROR_HELIX), [A left-handed world](preset:LEFT_HANDED_WORLD), [Galileo's flat cross product](preset:FLAT_CROSS_PRODUCT), [Handedness sweep](preset:HANDEDNESS_SWEEP)
+
+A plane has two senses of turning, and a helix in space has two as well. The flat cross product r × v, in a plane, is the single number r_x v_y - r_y v_x: its sign gives the sense of turning, and its size twice the area swept per unit time. In space the cross product is a vector, and the mirror image of a helix turns the other way.
+
+### [Right-hand wheel](preset:RIGHT_HAND_WHEEL)
+
+Load it (`python3 -m viz --preset RIGHT_HAND_WHEEL`). A valve on a circle of radius 0.5 m starts at (0.5, 0) m moving at (0, 1) m/s, with a = (-2, 0) m/s² pulling it to the centre. Its curvature is 2 1/m. By hand the flat cross product at the start is r_x v_y - r_y v_x = 0.5 × 1 - 0 = 0.5 m²/s, positive, so the valve turns counterclockwise. The run stops at 3 s.
+
+At 3 s the valve reads `r = (0.480085 ± 1.7e-15, -0.139708 ± 1.4e-15, 0) m`, `v = (0.279415 ± 2.8e-15, 0.96017 ± 3.3e-15, 0) m/s` and `a = (-1.92034 ± 6.5e-15, 0.558831 ± 5.6e-15, 0) m/s^2`. The speed reads `1 ± 4.3e-15 m/s`, T reads `(0.279415 ± 4e-15, 0.96017 ± 7.4e-15, 0)`, and the curvature `2 ± 4.2e-14 1/m`.
+
+### [Mirror helix](preset:MIRROR_HELIX)
+
+Load it (`python3 -m viz --preset MIRROR_HELIX`). Two valves start at (0.5, 0, 0) m with v = (0, 1, 0.6) m/s and v = (0, 1, -0.6) m/s. Each has the same speed, 1.16619 ± 4.5e-16 m/s, and the same curvature, 1.47059 ± 2.3e-15 1/m. The first climbs a right-handed helix, and the second the mirror image of it. The run stops at 3 s.
+
+At 3 s the right-handed valve reads `r = (0.480085 ± 1.7e-15, -0.139708 ± 1.4e-15, 1.8 ± 1.2e-15) m` and `v = (0.279415 ± 2.8e-15, 0.96017 ± 3.3e-15, 0.6 ± 1.2e-16) m/s`, with T = `(0.239597 ± 3.3e-15, 0.823339 ± 5.7e-15, 0.514496 ± 2e-15)`. The mirror valve reads `r = (0.480085 ± 1.7e-15, -0.139708 ± 1.4e-15, -1.8 ± 1.2e-15) m` and `v = (0.279415 ± 2.8e-15, 0.96017 ± 3.3e-15, -0.6 ± 1.2e-16) m/s`, with T = `(0.239597 ± 3.3e-15, 0.823339 ± 5.7e-15, -0.514496 ± 2e-15)`. The two places are mirror images across the plane z = 0, and the two T vectors differ only in their z components.
+
+### [A left-handed world](preset:LEFT_HANDED_WORLD)
+
+Load it (`python3 -m viz --preset LEFT_HANDED_WORLD`). The valve of the right-hand wheel, set in a world whose frame is left-handed. At 3 s the valve reads the same numbers as the right-hand wheel to every digit printed: `r = (0.480085 ± 1.7e-15, -0.139708 ± 1.4e-15, 0) m`, `v = (0.279415 ± 2.8e-15, 0.96017 ± 3.3e-15, 0) m/s`, with speed `1 ± 4.3e-15 m/s` and curvature `2 ± 4.2e-14 1/m`. The frame's handedness changes no reading of the motion here.
+
+### [Galileo's flat cross product](preset:FLAT_CROSS_PRODUCT)
+
+Load it (`python3 -m viz --preset FLAT_CROSS_PRODUCT`). A ball thrown from (4, 3) m at (-2, 6) m/s, under the Earth's pull, stopped when it reaches y = 0 m. At the start its flat cross product is 4 × 6 - 3 × (-2) = 30 m²/s by hand, positive.
+
+At the stop, 1.604 ± 4.5e-16 s, the ball reads `x = (0.792 ± 4.5e-13, |x| ≤ 0.0089) m` and `v = (-2, -9.75164 ± 9.5e-8) m/s`. The watch `Ball reaches y = 0 m` is validated with the window `1.604 ± 0.0011 s`. By hand, with the ball's place at the stop, its flat cross product is 0.792 × (-9.75164) - 0 × (-2) = -7.7233 m²/s, negative. The sign has changed, since the ball's velocity has turned past the direction of its place.
+
+### [Handedness sweep](preset:HANDEDNESS_SWEEP)
+
+Load it (`python3 -m viz --preset HANDEDNESS_SWEEP`). Four valves start at (0.5, 0) m on circles of radius 0.5 m, turning at 2, -2, 4 and -4 rad/s. Their starting speeds are 1, 1, 2 and 2 m/s, and their curvatures 2 1/m. The run stops at 0.786 s.
+
+At the stop the valve turning at 2 rad/s reads `r = (-0.000601836 ± 4e-16, 0.5 ± 6.2e-16) m`, `v = (-0.999999 ± 1.3e-15, -0.00120367 ± 8e-16) m/s` and `a = (0.00240735 ± 1.6e-15, -2 ± 2.5e-15) m/s^2`. The valve turning at 4 rad/s reads `r = (-0.499999 ± 3.2e-15, -0.00120367 ± 3.4e-15) m`, `v = (0.00481469 ± 1.4e-14, -1.99999 ± 1.3e-14) m/s` and `a = (7.99998 ± 5e-14, 0.0192588 ± 5.3e-14) m/s^2`, with speed `2 ± 1.3e-14 m/s`. Each valve's speed is set by its rate: r θ' = 0.5 × 2 = 1 m/s at 2 rad/s, and 0.5 × 4 = 2 m/s at 4 rad/s.
+
+## 16. The limit: one push, a cart and a car
 
 Push a 20 kg shopping cart and a 1000 kg car with the same 200 N for 2 s. The cart reaches 20 m/s and the car 0.4 m/s. Tier 1 can run that motion if it is told the two accelerations. Build it: New scene > A plane, 2 axes, step `0.001`; Add body, name it `Cart`, type the acceleration (10, 0) and add the change (−10, 0) from `2` s, which brings the sum to (0, 0); add `Car` at (0, 4) m with acceleration (0.2, 0), and add (−0.2, 0) to it also from 2 s; set the stop to `3` s and run. The status bar: `Stopped at t = 3 s; the clock reads 3 ± 3.9e-16 s.` The cart reads `(39.99 ± 0.01, 0) m` at `(20 ± 9.3e-13, 0) m/s` and the car `(0.7998 ± 0.0002, 4) m` at `(0.4 ± 2.2e-14, 0) m/s`. By hand 10 × 2 = 20 m/s and ½ × 10 × 4 + 20 = 40 m; 0.2 × 2 = 0.4 m/s and 0.4 + 0.4 = 0.8 m. Every number is right, and the scene had to be told the 10 and the 0.2. Nothing in it says why one push moves the cart fifty times faster: the Inspector of a body without a mass has no field for a mass or a push, and Tier 1's units are lengths and times alone.
 
