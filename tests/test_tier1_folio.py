@@ -25,10 +25,13 @@ def test_the_sliding_rows_carry_the_rotation_they_omit_and_the_rolling_rows_carr
     sliding, rolling = rows[:5], rows[5:]
     for row in sliding:
         assert row["theory"].startswith("Slides") and "rotation omitted" in row["theory"]
-        assert row["prediction"]["radius"] > 0.0  # the model error is in the prediction's range
+        assert row["model basis"] == "first omitted term"  # the model error is carried with the row
+        assert row["prediction"]["radius"] == pytest.approx(0.0, abs=1e-9)
+        assert row["combined sigma"]["value"] > row["sigma"]["value"]  # combined in quadrature (item 72)
     for row in rolling:
         assert row["theory"].startswith("Rolls") and "groove and slipping" in row["theory"]
         assert row["prediction"]["radius"] == pytest.approx(0.0, abs=1e-9)
+        assert row["model error"] is None
 
 
 def test_each_row_has_its_verdict_from_the_comparison_in_standard_deviations():
