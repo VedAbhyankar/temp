@@ -40,18 +40,19 @@ slots.second = { type = "ref body", required = true }
 slots.point = { type = "vector m", required = true }
 slots.stiffness = { type = "quantity N/m", required = true, assumption = "A9.1" }
 slots.rest_length = { type = "quantity m", required = false, assumption = "A9.1" }
+block = ["stiffness", "rest_length"]
 phase = 3
 once = false
 tier = "9"
 assumption = "A9.1"
 since = 1
 # add_spring takes the second body or the anchor (A9.1); the rest length is the distance between the ends now when unstated.
+# The block's properties are the two rows below, owner spring (I6, as the path's kind).
 calls = [
   { method = "add_spring", args = { name = "name", first_id = "first", second_id = "second", stiffness = "stiffness", rest_length = "rest_length" }, when = "second" },
   { method = "add_spring", args = { name = "name", first_id = "first", anchor = "point", stiffness = "stiffness", rest_length = "rest_length" }, when = "point" },
 ]
 say = "the spring {name} joins {first} and its other end, stiffness {stiffness}"
-slot_say = { stiffness = "the stiffness is {stiffness}", rest_length = "the rest length is {rest_length}" }
 example = '''
 spring Leash between Dog and Post
   stiffness 10.0 N/m
@@ -60,6 +61,36 @@ spring Leash between Dog and Post
 spring Rope between Weight and anchor (0.0, 5.0) m
   stiffness 4.0 N/m
 '''
+
+# The spring's properties (owner spring, I6): the stiffness, required, and the rest length, which the Scene takes as the
+# distance between the ends now when none is stated (A9.1).
+[[construct]]
+word = "stiffness"
+owner = "spring"
+forms = ["stiffness <stiffness>"]
+slots.stiffness = { type = "quantity N/m", required = true, assumption = "A9.1" }
+phase = 3
+once = true
+tier = "9"
+assumption = "A9.1"
+since = 1
+calls = []
+say = "the stiffness is {stiffness}"
+example = "stiffness 10.0 N/m"
+
+[[construct]]
+word = "rest_length"
+owner = "spring"
+forms = ["rest_length <rest_length>"]
+slots.rest_length = { type = "quantity m", required = false, assumption = "A9.1" }
+phase = 3
+once = true
+tier = "9"
+assumption = "A9.1"
+since = 1
+calls = []
+say = "the rest length is {rest_length}"
+example = "rest_length 1.0 m"
 
 [[construct]]
 word = "remove_spring"
