@@ -114,6 +114,7 @@ TIER0_THOUGHT_PRESETS = [
         achilles_and_the_tortoise,
         focus="Achilles",
         view="horizontal",
+        no_evidence="Zeno's thought experiment: the shrinking steps are the argument's, and no measured race is modelled",
     ),
     Preset(
         "CHASE_ON_A_MOVING_DECK",
@@ -124,6 +125,7 @@ TIER0_THOUGHT_PRESETS = [
         chase_on_a_moving_deck,
         focus="Cat on deck",
         view="horizontal",
+        no_evidence="a thought experiment: the catch follows from the relative motion of deck and quay, and no measured chase is modelled",
     ),
     Preset(
         "ONE_MEETING_ON_THREE_WORLDS",
@@ -133,5 +135,6 @@ TIER0_THOUGHT_PRESETS = [
         one_meeting_on_three_worlds,
         focus="Thrown on Earth",
         view="vertical",
+        no_evidence="a thought experiment: each world's pull is an input of the scene, and no measured meeting on any of the three is modelled",
     ),
 ]
