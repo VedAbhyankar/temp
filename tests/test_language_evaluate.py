@@ -10,6 +10,7 @@ line 2 (E101).
 from __future__ import annotations
 
 import dataclasses
+import math
 import functools
 from fractions import Fraction
 
@@ -341,10 +342,11 @@ def test_a_reading_is_undecided_because_it_needs_a_run():
         evaluate.expression(tree, file=FILE, sources={FILE: ["language 1", "2 m"]})
 
 
-def test_angle_has_no_engine_function_so_it_is_undecided():
-    # The function table's `by` for angle, mathematics.vector.angle, is not defined by the engine: no value is given.
-    with pytest.raises(types.Undecided):
-        ev("angle((1, 0) m, (0, 1) m)")
+def test_angle_is_the_engines_angle_between_two_vectors():
+    # The function table's `by` for angle is mathematics.trigonometric.angle (Tier 11d, on main since fd2faa97).
+    q = quantity_of(ev("angle((1, 0) m, (0, 1) m)"))
+    assert q.lower <= math.pi / 2 <= q.upper
+    assert q.upper - q.lower < 1e-12
 
 
 def test_the_exactly_form_is_read_as_a_value_with_no_width():
