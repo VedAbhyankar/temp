@@ -1939,6 +1939,7 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 | E424 | types | K3 | the value V lies outside its own ends, L to U | ends that hold the value |
 | E425 | types | S17 | F takes N arguments, and this call gives M | the arguments F's signature lists |
 | E426 | types | S17 | F has no argument named A | one of the names F's signature lists |
+| E427 | types | K3 | the ends of R are written backwards: LOW is above HIGH | the lower end first, then the upper: LOW to HIGH UNIT, with LOW at most HIGH |
 | E501 | tiers | S30 | T is no tier of the ladder | the nearest labels |
 | E502 | tiers | S30 | this scene stands on Tier T, and C needs Tier T' (A) | tier T', or leave C out |
 | E503 | tiers | S33 | A is no assumption a scene may bend | the bendable ids, `world.py bends` |

@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from mathematics.quantity import Dimension
-from simulation.language_next import evaluate, numbers, printer
+from simulation.language_next import evaluate, expressions, lexer, numbers, printer
 from simulation.language_next import syntax as S
 from simulation.language_next import tables
 from simulation.language_next.syntax import Span, Token, TokenKind
@@ -640,6 +640,13 @@ def causeless_let(name, lower, value, upper, dimension=Dimension(), angle=0):
     return let(name, X(primary(value=value_node)))
 
 
+def _read_expression(text):
+    """(lower, value, upper) of a printed number, read by the expression reader (the ends form is an expression)."""
+    parsed = expressions.parse_expression(lexer.lex(text, "x.scene").tokens, 0, file="x.scene")
+    got = evaluate.expression(parsed.node, file="x.scene", sources={"x.scene": (text,)}, env=None).value
+    return got.lower, got.value, got.upper
+
+
 def value_line(table, lower, value, upper, dimension=Dimension(), angle=0):
     """The printed `let x = ...` line of one value with no cause."""
     return write(program([causeless_let("x", lower, value, upper, dimension, angle)]), table).splitlines()[-1]
@@ -647,7 +654,7 @@ def value_line(table, lower, value, upper, dimension=Dimension(), angle=0):
 
 def test_K3_the_sum_of_0_1_and_0_2_with_no_cause_prints_its_shortest_ends(table):
     assert value_line(table, 0.29999999999999993, 0.1 + 0.2, 0.3000000000000001) == (
-        "let x = 0.30000000000000004 (0.29999999999999994 to 0.30000000000000009)"
+        "let x = 0.30000000000000004 (0.29999999999999993 to 0.3000000000000001)"
     )
 
 
@@ -664,7 +671,7 @@ def test_K3_the_ends_of_a_value_with_a_unit_follow_the_unit(table):
     # The grammar gives NUMBER [unit] [uncertainty]: the unit stands between the number and its ends.
     newton = Dimension(mass=1, length=1, time=-2)
     assert value_line(table, 0.29999999999999993, 0.1 + 0.2, 0.3000000000000001, newton) == (
-        "let x = 0.30000000000000004 N (0.29999999999999994 to 0.30000000000000009)"
+        "let x = 0.30000000000000004 N (0.29999999999999993 to 0.3000000000000001)"
     )
 
 
@@ -716,7 +723,7 @@ def test_a_value_with_no_cause_reads_back_to_the_same_three_numbers_bit_for_bit(
         unit = numbers.coherent_unit(dimension, angle=angle)
         if unit:
             number = number.replace(" " + unit, "", 1)  # the unit stands between the number and its ends (K3)
-        assert evaluate.read_printed(number) == (lower, value, upper), line
+        assert _read_expression(number) == (lower, value, upper), line
 
 
 def test_a_signed_zero_reads_back_with_its_sign(table):

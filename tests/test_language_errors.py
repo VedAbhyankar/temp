@@ -1,7 +1,7 @@
 """Build sprint B2 of docs/project/plans/language_spec.md (section 12.2): the error record of E1.
 
 The record of six fields prints the examples of S4 (E301) and S34 (E419) exactly, in text and in JSON;
-errors sort by span and stop at 50 with the count of the rest; the table codes.toml holds the 89 codes of
+errors sort by span and stop at 50 with the count of the rest; the table codes.toml holds the 90 codes of
 section 4.4 (W11 and K3 add none). The examples are read from the specification, so the check moves with it.
 """
 
@@ -57,7 +57,7 @@ E419 = Error(
 )
 
 
-def test_the_table_holds_the_89_codes_of_section_4_4_once_each():
+def test_the_table_holds_the_90_codes_of_section_4_4_once_each():
     spec_codes = []
     in_table = False
     for line in SPEC.read_text(encoding="utf-8").splitlines():
@@ -69,10 +69,10 @@ def test_the_table_holds_the_89_codes_of_section_4_4_once_each():
             match = re.match(r"^\| ([EWK]\d{3}) \|", line)
             if match:
                 spec_codes.append(match.group(1))
-    assert len(spec_codes) == 89
-    assert len(set(spec_codes)) == 89
+    assert len(spec_codes) == 90
+    assert len(set(spec_codes)) == 90
     assert set(spec_codes) == set(errors.CODES)
-    assert len(errors.CODES) == 89
+    assert len(errors.CODES) == 90
 
 
 def test_the_phases_are_the_twelve_of_E1_and_each_code_sits_in_its_family_of_E2():
