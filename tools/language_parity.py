@@ -310,6 +310,27 @@ def compare_readings(key, python_scene, python_calls, form_scene, form_methods):
 # ---- the verdict of one preset --------------------------------------------------------------------------------
 
 
+def compare_evidence(preset, python_scene, form_scene, path):
+    """The evidence rows of the preset's own evidence function on its scene against the program's evidence lines (or
+    the kept function) on the program's scene, after both runs, as the readings give them (readings.evidence), each
+    row as JSON (B40b, M12). {} where they agree."""
+    from simulation.presets.preset import Preset
+
+    try:
+        made = Preset.from_program(path)
+    except Exception as failure:  # noqa: BLE001
+        return {"evidence": f"the program does not make a preset: {type(failure).__name__}: {str(failure)[:160]}"}
+    try:
+        old = plain(readings.evidence(python_scene, preset))
+        new = plain(readings.evidence(form_scene, made))
+    except Exception as failure:  # noqa: BLE001
+        return {"evidence": f"{type(failure).__name__}: {_ADDRESS.sub('', str(failure))[:200]}"}
+    if old == new:
+        return {}
+    first = next(iter(differences(old, new)), ("", None, None))
+    return {"evidence": first[0], "python": repr(first[1])[:200], "form": repr(first[2])[:200]}
+
+
 def check_preset(preset, text, file):
     """The verdict of one preset against its program's text.
 
@@ -345,7 +366,9 @@ def check_preset(preset, text, file):
         order_only = sorted(map(repr, rows_python)) == sorted(map(repr, rows_form))
     readings_difference = compare_readings(preset.key, python_scene, python_made, form_scene,
                                            [call.method for call in form.calls])
-    calls = {"first": difference, "order_only": order_only} if difference else {}
+    if not readings_difference:
+        readings_difference = compare_evidence(preset, python_scene, form_scene, CORPUS / f"tier{preset.tier}" / file)
+    calls ={"first": difference, "order_only": order_only} if difference else {}
     tag = " (order)" if order_only else ""
     if readings_difference:
         detail = json.dumps(readings_difference, default=str)
