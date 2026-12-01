@@ -30,7 +30,8 @@ Text in `code` is copied from the sandbox, exactly as it prints it; every such f
 16. Historical apparatus: [The Patriot's clock at Dhahran](preset:PATRIOT_CLOCK), [Galileo's folio 107v, in punti](preset:GALILEOS_FOLIO_107V), [A speed in proportion to the distance](preset:SPEED_PROPORTIONAL_TO_DISTANCE), [Leibniz's living force](preset:LEIBNIZ_LIVING_FORCE), [Mars Climate Orbiter: pounds read as newtons](preset:MARS_CLIMATE_ORBITER)
 17. Alternate universes, bent on a line: [Cruising on a lattice](preset:CRUISING_ON_A_LATTICE), [Zeno's race on a lattice](preset:ZENO_ON_A_LATTICE), [Time run backwards](preset:TIME_RUN_BACKWARDS), [A clock that rounds](preset:CLOCK_THAT_ROUNDS), [A clock without a least count](preset:CLOCK_WITHOUT_A_LEAST_COUNT), [Ranges that miss the truth](preset:RANGES_THAT_MISS)
 18. Speeds, meetings and finishes: [Cruising at five speeds](preset:CRUISING_SWEEP), [Two cars that may have met](preset:TWO_CARS_THAT_MAY_HAVE_MET), [The meeting of two ranges](preset:MEETING_OF_RANGES), [A chase at equal speeds](preset:CHASE_AT_EQUAL_SPEEDS), [Zeno's race at four speed ratios](preset:ZENO_SPEED_RATIOS), [The tortoise speeds up](preset:TORTOISE_SPEEDS_UP), [A timed finish](preset:TIMED_FINISH)
-19. The limit: a thrown ball
+19. Ranges in motion and a folio's roots: [A range in motion](preset:RANGE_IN_MOTION), [Range by its input](preset:RANGE_BY_ITS_INPUT), [Galileo's own roots on folio 116v](preset:GALILEOS_TRUNCATED_ROOTS)
+20. The limit: a thrown ball
 
 ## 1. A body on a line and its clock: [Ball dropped from 20 m](preset:BALL_DROP)
 
@@ -561,7 +562,35 @@ Load it (`python3 -m viz --preset TIMED_FINISH`). Runner `A` starts at `10 ± 0.
 
 At the stop, `A` is at `100.1 ± 0.051 m` and `B` at `100.4 ± 0.051 m`. The Events table gives `A reaches x = 100 m` with window `10 ± 0.011 s`, and `B reaches x = 100 m` with window `9.97 ± 0.011 s`, both validated. By hand, the finish times are 100 / 10 = 10 s and 100 / 10.03 = 9.970 s. The two windows are 0.008 s apart, from 9.981 s to 9.989 s, and each is 0.022 s wide, so they do not overlap: the step of 0.001 s tells the finishes apart, and B finishes first.
 
-## 19. The limit: a thrown ball
+## 19. Ranges in motion and a folio's roots: [A range in motion](preset:RANGE_IN_MOTION), [Range by its input](preset:RANGE_BY_ITS_INPUT), [Galileo's own roots on folio 116v](preset:GALILEOS_TRUNCATED_ROOTS)
+
+Three presets whose starting values are ranges. Each range is carried through the motion by the engine, and the readings give the value and the radius at each moment. The step is `0.001 s` in each.
+
+### [A range in motion](preset:RANGE_IN_MOTION)
+
+Load it (`python3 -m viz --preset RANGE_IN_MOTION`). The cart starts with its place in `[-0.01, 0.01] m`, its speed in `[2.95, 3.05] m/s` and its acceleration in `[1.9, 2.1] m/s^2`. The Readings print the place as `|x| ≤ 0.011 m` and the speed as `3 ± 0.051 m/s`. The run stops at `t = 5 s`.
+
+At 5 s the cart reads `x = 39.995 ± 1.6 m` and `v = 13 ± 0.56 m/s`. The calculator reads `x = 40 ± 1.6 m`. By hand, the centre of the place is 3 × 5 + ½ × 2 × 5² = 40 m, and the centre of the speed is 3 + 2 × 5 = 13 m/s. The radius of the speed is 0.05 + 5 × 0.1 = 0.55 m/s, which the run rounds outward to 0.56 m/s. The radius of the place is 0.01 + 5 × 0.05 + ½ × 5² × 0.1 = 1.51 m, which the run rounds outward to 1.6 m.
+
+The lesson is the one the preset names: the range of the acceleration reaches the place through the square of the time. Over 5 s a 0.1 m/s² range in the acceleration moves the place by up to 0.1 × 5² / 2 = 1.25 m, and that is the largest part of the 1.6 m.
+
+### [Range by its input](preset:RANGE_BY_ITS_INPUT)
+
+Load it (`python3 -m viz --preset RANGE_BY_ITS_INPUT`). Four carts start with the same place and speed as the cart above, and their accelerations are `2 m/s^2` with ranges of `0`, `0.05`, `0.1` and `0.2 m/s^2`: the carts are named `Cart, a +-0`, `Cart, a +-0.05`, `Cart, a +-0.1` and `Cart, a +-0.2`. The run stops at `t = 5 s`.
+
+At 5 s the readings give the place `39.995 ± 0.27 m`, `± 0.9 m`, `± 1.6 m` and `± 2.8 m`, in the order of the carts. The speeds are `13 ± 0.051 m/s`, `± 0.31 m/s`, `± 0.56 m/s` and `± 1.1 m/s`. The calculator gives the same radii to the printed rounding (`± 0.27 m`, `± 0.89 m`, `± 1.6 m` and `± 2.8 m`).
+
+By hand, the place's radius is 0.01 + 5 × 0.05 + 12.5 × Δa, where Δa is the acceleration's range, and 12.5 = 5² / 2. For Δa = 0 that is 0.26 m, for 0.05 it is 0.885 m, for 0.1 it is 1.51 m and for 0.2 it is 2.76 m. Each is the printed radius after the outward rounding. The radius grows in step with the range of the input, and a range of 0.2 m/s² makes a place of 2.8 m uncertain at 5 s.
+
+### [Galileo's own roots on folio 116v](preset:GALILEOS_TRUNCATED_ROOTS)
+
+Load it (`python3 -m viz --preset GALILEOS_TRUNCATED_ROOTS`). Five bodies at rest, one for each of the five roots Galileo wrote on folio 116v: 1306, 1329, 1460, 1131 and 1159 punti. Each body's place is the range [n, n + 1) punti, with the punto between 0.94 mm and 0.9667 mm (the dataset's two readings). The step is `0.001 s`, and the scene stops at `t = 0.001 s`: the bodies are a record, and no motion is needed.
+
+The readings give the five places as `1.24554 ± 0.018 m` (1306 punti), `1.26746 ± 0.019 m` (1329), `1.39235 ± 0.02 m` (1460), `1.0787 ± 0.016 m` (1131) and `1.1054 ± 0.016 m` (1159), each at `v = 0 m/s`. The calculator agrees with each.
+
+By hand, the interval of 1306 punti runs from 1306 × 0.94 mm = 1.22764 m to 1307 × 0.9667 mm = 1.26332 m. Its midpoint is 1.24548 m and its radius 0.01784 m, which the readings print as 1.24554 ± 0.018 m. The root's exact value, 1306.39 punti, lies inside. The five intervals show what Galileo's roots are: a written whole number of punti, and a range of about 0.018 m that the punto's own uncertainty sets.
+
+## 20. The limit: a thrown ball
 
 A ball thrown at 20 m/s and 45° up from level ground lands 40.8 m away, R = v² sin 2θ / g = 400/9.8 = 40.816 m. Where is it as it flies? Two numbers at once: how far along, and how high. Tier 0 has one number per body.
 
