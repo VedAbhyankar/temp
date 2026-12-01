@@ -33,7 +33,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from simulation import presets, readings, system_readings  # noqa: E402
 from simulation.scene import Scene  # noqa: E402
-from viz.film import recorder  # noqa: E402
+from viz.film import plane, recorder  # noqa: E402
 from viz.film.layouts import LAYOUT_NOTES  # noqa: E402
 
 DEFAULTS = {"fps": 30, "size": (1920, 1080)}
@@ -124,7 +124,7 @@ def _estimate_lines(scene, preset):
     return lines
 
 
-def readme_text(script_name, command, film, result, scene, preset):
+def readme_text(script_name, command, film, result, scene, preset, scene_text=None):
     """The README: the run's own record, every line read from the run."""
     head, dirty = git_state()
     state = "a clean tree" if not dirty else f"{len(dirty)} uncommitted paths: " + ", ".join(
@@ -135,8 +135,8 @@ def readme_text(script_name, command, film, result, scene, preset):
         "",
         f"- Commit: {head} ({state})",
         f"- Command: `{command}`",
-        f"- Script: {script_name} (a copy in this directory)",
-        f"- Scene: {'preset ' + preset.key if preset else 'built by build(scene)'}; stopped "
+        f"- {'Program' if scene_text else 'Script'}: {script_name} (a copy in this directory)",
+        f"- Scene: {scene_text or ('preset ' + preset.key if preset else 'built by build(scene)')}; stopped "
         f"{readings.stop_label(scene)}",
         f"- Film: {result['frames']} frames at {film['fps']} fps, {result['seconds']:g} s, "
         f"{film['size'][0]}x{film['size'][1]}, H.264 (libx264, crf 18) from 32-bit RGB frames "
@@ -191,6 +191,7 @@ def main(argv=None):
     module = load_script(script)
     make, preset = scene_maker(module)
     film = film_of(module)
+    plane.fit(make, film)  # a plane shot's view holds every body's whole path
     shutil.copyfile(script, out / script.name)  # the script first: the folder says what it holds
     log_file = open(out / "run.log", "w", encoding="utf-8")
 

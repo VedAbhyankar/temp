@@ -1,0 +1,124 @@
+"""`render FILE --out DIR` (T12, note 153): checks a program, runs it and renders its film.
+
+The film is the program's `film`, `shot`, `caption` and `still` statements (section 3.9 of
+docs/project/plans/language_spec.md), or, for a program with none, the default: one plane shot over the whole run, 10 s,
+30 fps. The directory gets film.mp4, stills/, run.log, README.md and a copy of the program, as tools/film.py writes them
+for a script: the same recorder (viz/film/recorder.py), the same README.
+
+The work is `render_form(form, out)`, a function of a form alone: `render FILE` is the thin command around it, and the
+toolchain's `render FILE.world` calls it on the form its artifact holds. Computes no physics: the film is drawn from the
+scene's readings.
+
+Exit status: 0 when the film is written, 1 when the program holds an error, 2 when the command line is malformed or
+the program cannot be rendered (a sweep: a film shows one run).
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import sys
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+from simulation.language import film as film_module  # noqa: E402
+from simulation.language import pipeline  # noqa: E402
+from simulation.language import run as R  # noqa: E402
+
+
+class RenderError(Exception):
+    """A form that cannot be rendered: a call the Scene refuses."""
+
+
+def _scene_of(form):
+    made = R.make_calls(form)
+    if made.failed is not None:
+        raise RenderError("the Scene refuses a call of the program: " + "; ".join(
+            f"{e.code} {e.message}" for e in made.failed.errors))
+    return made.scene
+
+
+def _film_of(form):
+    """The recorder's film for a form: its statements, or the default film over the whole run (one run of the scene
+    finds where the stop is), with each plane shot's view fitted to the whole of every path."""
+    from viz.film import plane
+
+    if form.film is None or not form.film.shots:
+        scene = _scene_of(form)
+        scene.run()
+        film = film_module.film_dict(form, scene.time.value)
+    else:
+        film = film_module.film_dict(form, 0.0)
+    plane.fit(lambda: _scene_of(form), film)
+    return film
+
+
+def render_form(form, out, *, program=None, command="render"):
+    """Render the film of `form` into the directory `out`: film.mp4, stills/, run.log, README.md, and a copy of the
+    program file `program` where it is given. Returns the recorder's summary dict (frames, steps, clock, stills,
+    seconds, scene)."""
+    import film as film_tool
+    from viz.film import recorder
+
+    out = Path(out).expanduser().resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    if (out / "stills").exists():
+        shutil.rmtree(out / "stills")
+    film = _film_of(form)
+    name = Path(program).name if program else Path(form.source.path).name
+    if program and Path(program).exists():
+        shutil.copyfile(program, out / name)  # the program first: the folder says what it holds
+    log_file = open(out / "run.log", "w", encoding="utf-8")
+
+    def log(text):
+        print(text)
+        log_file.write(text + "\n")
+        log_file.flush()
+
+    try:
+        log(f"film {name}: {date.today().isoformat()}, {command}")
+        result = recorder.record(lambda: _scene_of(form), film, out, log=log)
+    finally:
+        log_file.close()
+    scene_text = f"the program's scene, {form.header['title'].text}"
+    text = film_tool.readme_text(name, command, film, result, result["scene"], None, scene_text=scene_text)
+    (out / "README.md").write_text(text, encoding="utf-8")
+    print(f"wrote {out / 'film.mp4'}")
+    return result
+
+
+def run(argv) -> int:
+    parser = argparse.ArgumentParser(prog="world.py render", description="Check a program and render its film (T12).")
+    parser.add_argument("file", metavar="FILE")
+    parser.add_argument("--out", required=True, help="the directory to write the film into")
+    args = parser.parse_args(argv)
+    path = Path(args.file)
+    if not path.exists():
+        print(f"render: {args.file}: no such file.", file=sys.stderr)
+        return 2
+    checked = pipeline.check(path.read_text(encoding="utf-8"), file=args.file, folder=path.parent)
+    if checked.compiler_failed:
+        print(pipeline.report_text(checked))
+        return 2
+    if checked.errors:
+        print(pipeline.report_text(checked))
+        print(pipeline.summary_text(checked))
+        return 1
+    if checked.family:
+        print(f"render: {args.file}: a program with sweeps is a family of runs, and a film shows one.", file=sys.stderr)
+        return 2
+    if checked.form is None:
+        print(f"render: {args.file}: not lowered yet: {checked.lowering}.", file=sys.stderr)
+        return 2
+    try:
+        render_form(checked.form, args.out, program=args.file, command="python " + " ".join(["tools/world.py", "render"] + list(argv)))
+    except RenderError as refusal:
+        print(f"render: {args.file}: {refusal}", file=sys.stderr)
+        return 2
+    return 0
