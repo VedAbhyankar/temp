@@ -307,7 +307,14 @@ def compare_readings(key, python_scene, python_calls, form_scene, form_methods):
 
 
 def check_preset(preset, text, file):
-    """The verdict of one preset against its program's text."""
+    """The verdict of one preset against its program's text.
+
+    The runs decide (Q6, coordinator's ruling of 2026-12-01): both sides always run, and the verdict is the runs'.
+    The calls are compared too, and their first difference is reported beside the run's verdict in the detail and
+    in the record's JSON as `calls`. Verdicts: "equal" (runs and calls agree), "equal (order)" (runs agree, calls
+    differ only in order), "equal run, calls differ" (runs agree, calls differ otherwise), "readings differ" (the runs
+    differ), with " (order)" when the calls differ only in order.
+    """
     if "# not yet:" in text:
         return Verdict(preset.key, str(preset.tier), "partly", "the program holds '# not yet:' lines")
     try:
@@ -327,28 +334,30 @@ def check_preset(preset, text, file):
     difference, n_python, n_form = compare_calls(python_made, form_made)
     order_only = False
     if difference:
-        # Coordinator ruling (2026-12-01): calls that differ only in order are counted apart when the runs are equal.
-        # Same calls, different order: the verdicts are "equal (order)" or "readings differ (order)".
         python_kept, python_ctx = _kept(python_made)
         form_kept, form_ctx = _kept(form_made)
         rows_python = _normal(python_kept, python_ctx)
         rows_form = _normal(form_kept, form_ctx)
         order_only = sorted(map(repr, rows_python)) == sorted(map(repr, rows_form))
-        if not order_only:
-            return Verdict(preset.key, str(preset.tier), "calls differ",
-                           f"call {difference.get('call')}: {difference}", first=difference)
     readings_difference = compare_readings(preset.key, python_scene, python_made, form_scene,
                                            [call.method for call in form.calls])
+    calls = {"first": difference, "order_only": order_only} if difference else {}
     tag = " (order)" if order_only else ""
     if readings_difference:
         detail = json.dumps(readings_difference, default=str)
-        if order_only:
-            detail = f"first call out of order: {difference}; readings: {detail}"
-        return Verdict(preset.key, str(preset.tier), f"readings differ{tag}", detail, first=readings_difference)
+        if difference:
+            detail = f"calls: {difference}; readings: {detail}"
+        return Verdict(preset.key, str(preset.tier), f"readings differ{tag}", detail,
+                       first={"readings": readings_difference, "calls": calls})
+    if not difference:
+        return Verdict(preset.key, str(preset.tier), "equal", f"{n_python} calls, {n_form} kept on the form side",
+                       first={"calls": calls})
     if order_only:
         return Verdict(preset.key, str(preset.tier), "equal (order)",
-                       f"calls differ only in order: first at call {difference.get('call')}", first=difference)
-    return Verdict(preset.key, str(preset.tier), "equal", f"{n_python} calls, {n_form} kept on the form side")
+                       f"calls differ only in order: first at call {difference.get('call')}",
+                       first={"calls": calls})
+    return Verdict(preset.key, str(preset.tier), "equal run, calls differ",
+                   f"call {difference.get('call')}: {difference}", first={"calls": calls})
 
 
 def program_text(preset, tier):
