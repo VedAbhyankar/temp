@@ -4,11 +4,11 @@ A ball leaves the ground at v = (15, 20) m/s with a = (0, −9.820223) m/s². Th
 
 ### The calculator's answer
 
-Along x nothing accelerates the ball: x = 15t and v_x = 15 m/s. Up y it is Tier 0's thrown ball: y = 20t − 4.9t², v_y = 20 − 9.8t. The ball tops out where v_y = 0, at t = 20/9.820223 = 2.03661 s, at height 20²/(2 × 9.8) = 20.408 m and 30.612 m along. It is back at y = 0 at twice that, t = 4.0816 s, at 61.224 m.
+Along x nothing accelerates the ball: x = 15t and v_x = 15 m/s. Up y it is Tier 0's thrown ball, under the Earth's pull g = 9.820223 m/s² (the record's value at the preset's place, ± 0.000004 m/s²): y = 20t − 4.910112t², v_y = 20 − 9.820223t. The ball tops out where v_y = 0, at t = 20/9.820223 = 2.03661 s, at height 20²/(2 × 9.820223) = 20.3661 m and 30.549 m along (15 × 2.03661 s). It is back at y = 0 at t = 4.07323 s, at 61.098 m.
 
-A vector is the pair of its components: v = v_x x̂ + v_y ŷ, with x̂ and ŷ the unit vectors along the axes. At t = 1 s, v = 15 x̂ + 10.18 ŷ m/s, of length √(15² + 10.18²) = 18.13 m/s, at arctan(10.18/15) = 34.2° above level. The acceleration a = −9.8 ŷ m/s² has no x component at any time, so the one arrow keeps its length and its direction while the velocity arrow turns.
+A vector is the pair of its components: v = v_x x̂ + v_y ŷ, with x̂ and ŷ the unit vectors along the axes. At t = 1 s, v = 15 x̂ + 10.18 ŷ m/s, of length √(15² + 10.18²) = 18.13 m/s, at arctan(10.18/15) = 34.2° above level. The acceleration a = −9.820223 ŷ m/s² has no x component at any time, so the one arrow keeps its length and its direction while the velocity arrow turns.
 
-The displacement from a start r₁ to a place r₂ is Δr = r₂ − r₁. It needs no origin: moving the origin adds the same vector to both places and cancels. From t = 1 s to t = 3 s, Δr = (45 − 15) x̂ + (15.9 − 15.1) ŷ = 30 x̂ + 0.8 ŷ m. The place r itself, the arrow from the origin, changes with the origin, and the displacement from the throw at t = 0 equals r only because the throw is the origin.
+The displacement from a start r₁ to a place r₂ is Δr = r₂ − r₁. It needs no origin: moving the origin adds the same vector to both places and cancels. From t = 1 s to t = 3 s, Δr = (45 − 15) x̂ + (15.809 − 15.090) ŷ = 30 x̂ + 0.719 ŷ m. The place r itself, the arrow from the origin, changes with the origin, and the displacement from the throw at t = 0 equals r only because the throw is the origin.
 
 ### In the scene
 
@@ -22,9 +22,9 @@ At t = 1 s. The ball is at (15, 15.0948 ± 0.005) m, where ± 0.005 m is the ran
 
 At t = 2.04 s. v = (15, −0.0333) m/s: the velocity arrow lies along x, its up component gone, and the ball is at (30.6, 20.3761 ± 0.011) m against the calculator's (30.6, 20.3661) m. The slope of y(t) is zero here, the top of the curve. The slope of x(t) is still 15 m/s.
 
-At t = 3 s. The ball is at (45, 15.8237 ± 0.015) m, against the calculator's (45, 15.809) m; v = (15, −9.46067) m/s, 17.7 m/s at 32.2° below level. Set the start to 1 s and show Δr: the arrow runs from the ball's place at 1 s to its place now, (30, 0.7289) m. Show r as well: the two arrows differ, the one from the origin to (45, 15.8) m and the other between two places on the path.
+At t = 3 s. The ball is at (45, 15.8237 ± 0.015) m, against the calculator's (45, 15.809) m; v = (15, −9.46067) m/s, 17.7 m/s at 32.2° below level. Set the start to 1 s and show Δr: the arrow runs from the ball's place at 1 s to its place now, (30, 0.729 ± 0.020) m, against the calculator's (30, 0.719) m. Show r as well: the two arrows differ, the one from the origin to (45, 15.8) m and the other between two places on the path.
 
-At the end, t = 4.075 s. The event "v_y = 0" is validated with its window 2.0365 ± 0.00051 s, which holds the calculator's 2.03661 s, and the event "y = 0" is validated with its window 4.0745 ± 0.0016 s, which holds the calculator's 4.07323 s. The ball is at 61.125 m along and leaves the scene moving at (15, −20.0174) m/s.
+At the end, the run stops at t = 4.075 s, with the ball at 61.125 m along (the calculator's landing is 61.098 m). The event "v_y = 0" is validated with its window 2.0365 ± 0.00051 s, which holds the calculator's 2.03661 s, and the event "y = 0" is validated with its window 4.0745 ± 0.0016 s, which holds the calculator's 4.07323 s. The ball is at 61.125 m along and leaves the scene moving at (15, −20.0174) m/s.
 
 ### What it shows
 
@@ -34,7 +34,7 @@ Three vectors, three behaviours. The velocity turns and changes length. The acce
 
 ### Try
 
-Switch Components off and on: the arrows lose and regain their resolved parts, and the numbers on the graphs stay the same. Set the start of Δr to 2.04 s and watch the arrow shrink to nothing at that moment and grow again. Edit the throw to v = (30, 20) m/s: the y graph is unchanged, the x graph twice as steep, and the ball lands twice as far along, 122.449 m, at the same 4.0816 s.
+Switch Components off and on: the arrows lose and regain their resolved parts, and the numbers on the graphs stay the same. Set the start of Δr to 2.04 s and watch the arrow shrink to nothing at that moment and grow again. Edit the throw to v = (30, 20) m/s: the y graph is unchanged, the x graph twice as steep, and the ball lands twice as far along, 122.197 m, at the same 4.07323 s.
 
 ### Build it yourself
 
