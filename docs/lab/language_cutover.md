@@ -33,7 +33,7 @@ Verdicts: `equal`; `equal (order)`; `equal run, calls differ`; `readings differ`
   `language_next.printer.value_text`, so each value carries its ends (`LOW to HIGH`); the angle parts (phase, rate,
   rate_change, wavenumber) take the angle exponent; the old `polar(...)` call is no longer written (cause P below);
   `_without_ends` takes the ends out of a bend's value and of the tier scan.
-- `tools/migrate_language.py`: M3.16 writes `rad` once, before an ends form, not on the ends' numbers.
+- `tools/migrate_language.py`: M3.16 writes `rad` once, before an ends form, and leaves the ends' numbers alone.
 - `tests/test_language.py`: `test_the_writer_writes_the_causes_the_author_set` asserts the components with their ends.
 
 ## Remaining causes
