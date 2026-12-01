@@ -203,26 +203,6 @@ def test_a_path_is_made_by_its_builder_with_the_builder_arguments():
 
 # ---- the corpus of Tiers 0 and 1 -------------------------------------------------------------------------------------
 
-# The corpus files the checker refuses, each with its cause (B23's report). Ten write a bare number in an angle slot
-# (`phase 0.0`, `phase -1.5707963267948966`), which D6 and S11 read as a number with no unit, so E401 stands; the
-# spec's own tier 1 example writes it the same way (tables/constructs/tier01.toml). S_BEND writes rad/m in the 1/m slot
-# of `wavenumber`, which is a different angle exponent (k = 1 against 0). The corpus is the owner's to correct.
-_BARE_ANGLE = ("a bare number in an angle slot is E401 (D6, S11); the corpus writes `phase` as a bare number "
-               "(B23's report)")
-KNOWN = {
-    "ACCELERATION_OFF_CENTRE.scene": _BARE_ANGLE,
-    "CAR_THROUGH_A_BEND.scene": _BARE_ANGLE,
-    "HUYGENS_CENTRIFUGA.scene": _BARE_ANGLE,
-    "HUYGENS_THEOREMS_ON_CIRCLES.scene": _BARE_ANGLE,
-    "MOON_CENTRIPETAL.scene": _BARE_ANGLE,
-    "MOON_CENTRIPETAL_AS_NEWTON.scene": _BARE_ANGLE,
-    "TAXICAB_CIRCLE.scene": _BARE_ANGLE,
-    "UNIFORM_CIRCLE.scene": _BARE_ANGLE,
-    "WHEEL_SPUN_UP.scene": _BARE_ANGLE,
-    "S_BEND.scene": "a rad/m value in the 1/m slot of wavenumber is E401 (D6: an angle exponent of 1 against 0)",
-}
-
-
 def _corpus_files():
     for tier in ("tier0", "tier1"):
         yield from sorted((CORPUS / tier).glob("*.scene"))
@@ -230,13 +210,9 @@ def _corpus_files():
 
 @pytest.mark.parametrize("path", list(_corpus_files()), ids=lambda p: f"{p.parent.name}/{p.name}")
 def test_the_corpus_of_tiers_0_and_1_lowers(path):
+    """Every corpus program lowers (the migrator's faults of B23 are corrected in the corpus: M3.16, M3.17)."""
     text = path.read_text(encoding="utf-8")
-    try:
-        form = lower.lower(text, file=path.name)
-    except (lower.LowerError, lower.NotLowered) as failure:
-        if path.name in KNOWN:
-            pytest.xfail(KNOWN[path.name])
-        raise AssertionError(str(failure)) from failure
+    form = lower.lower(text, file=path.name)
     assert F.form_from_json(F.form_to_json(form)) == form
 
 

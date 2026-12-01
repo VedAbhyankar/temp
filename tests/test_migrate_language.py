@@ -90,6 +90,22 @@ def test_m3_15_keeps_a_not_yet_line_as_a_comment():
     assert text == "# not yet: add_spring(A)\nscene \"x\"\n" and [n.kind for n in notes] == ["kept"]
 
 
+def test_m3_16_writes_a_bare_number_in_an_angle_slot_with_rad():
+    assert rewrite("M3.16", "  phase 0.0\n") == "  phase 0.0 rad\n"
+    assert rewrite("M3.16", "  phase -1.5707963267948966\n") == "  phase -1.5707963267948966 rad\n"
+    assert rewrite("M3.16", "  phase 0.1 +- 0.01\n") == "  phase 0.1 rad +- 0.01 rad\n"
+
+
+def test_m3_16_leaves_an_angle_that_has_its_unit_and_other_slots_alone():
+    assert rewrite("M3.16", "  phase 0.5 rad\n") == "  phase 0.5 rad\n"
+    assert rewrite("M3.16", "  rate 3.0 rad/s\n") == "  rate 3.0 rad/s\n"
+
+
+def test_m3_17_writes_the_wavenumber_in_the_rows_unit_one_over_metre():
+    assert rewrite("M3.17", "  wavenumber 0.0314 rad/m\n") == "  wavenumber 0.0314 1/m\n"
+    assert rewrite("M3.17", "  wavenumber 0.0314 rad/m +- 1e-17 rad/m\n") == "  wavenumber 0.0314 1/m +- 1e-17 1/m\n"
+
+
 def test_row_b8_long_shot_gives_let_g0_in_the_corpus():
     text = (CORPUS / "tier1" / "LONG_SHOT.scene").read_text(encoding="utf-8")
     assert "let g0 = surface_pull(earth)" in text and "* g0)" in text

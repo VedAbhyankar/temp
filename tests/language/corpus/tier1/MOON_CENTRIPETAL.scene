@@ -7,7 +7,7 @@ path Moon
   kind circle
   centre (0.0, 0.0) m
   radius 384400000.0 m +- 50000.0 m
-  phase 0.0
+  phase 0.0 rad
   rate 2.6616957278072153e-06 rad/s +- 4.871037672625071e-12 rad/s
   rate_change 0.0 rad/s^2
   pole (0.0, 0.0) m

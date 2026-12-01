@@ -10,7 +10,7 @@ path Stone
   kind polygon
   centre (0.0, 0.0) m
   radius 10.0 m
-  phase 0.0
+  phase 0.0 rad
   period 8.0 s
   kicks 4
   pole (0.0, 0.0) m

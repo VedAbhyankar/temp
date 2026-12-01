@@ -8,7 +8,7 @@ path Car
   start (0.0, 0.0) m
   speed 15.0 m/s
   amplitude 20.0 m
-  wavenumber 0.031415926535897934 rad/m +- 1.3877787807814457e-17 rad/m
+  wavenumber 0.031415926535897934 1/m +- 1.3877787807814457e-17 1/m
 
 stop at 13.34 s
 

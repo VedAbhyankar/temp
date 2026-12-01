@@ -8,7 +8,7 @@ path Rim
   kind circle
   centre (0.0, 0.0) m
   radius 2.0 m
-  phase 0.0
+  phase 0.0 rad
   rate 0.0 rad/s
   rate_change 1.0 rad/s^2
   pole (0.0, 0.0) m
