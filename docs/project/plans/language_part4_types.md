@@ -216,6 +216,7 @@ a literal of a space other than E gets its type. Version 1's `(3, 4) m` is V(E, 
 ```
 ...
 tier 13b
+axes 3
 spacetime minkowski
 let u: vector in spacetime m/s = (374740572.5, 224844343.5, 0, 0) m/s
 let speed_check = dot(u, u)
@@ -226,7 +227,8 @@ Minkowski's: −(374 740 572.5)² + 224 844 343.5² = −89 875 517 873 681 764 
 458 m/s, A13.1), and the checker's evaluation gives it with the range of one rounding.
 
 S13's operations hold for every space; two vectors of different spaces in one operation are refused (E453, naming
-both spaces), as two counts of axes are (E410).
+both spaces), as two counts of axes are (E410). S34's axis count N is read from the vectors of E alone; a vector of
+spacetime has N + 1 components, and one of a declared space the dimension its declaration gives.
 
 ### 1.6 Tensors
 
