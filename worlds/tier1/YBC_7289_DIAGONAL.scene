@@ -15,3 +15,5 @@ body Corner
 
 stop at 0.001 s
 
+evidence "Euclid's metric: the diagonal of the unit square, sqrt 2": norm((1, 1)) against dataset YBC_7289 "YBC 7289: the diagonal of the unit square, 1;24,51,10"
+evidence "Euclid's metric: the diagonal of the square of side 30, 30 sqrt 2": norm((30, 30)) against dataset YBC_7289 "YBC 7289: the diagonal of the square of side 30, 42;25,35"

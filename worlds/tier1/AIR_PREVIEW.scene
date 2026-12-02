@@ -9,13 +9,13 @@ scene "An air preview: a drag that grows with the speed"
 axes 2
 tier 1
 step 0.001 s
-model error "the uniform field over the flight" 3.141357329577795e-05 m/s^2 (3.1413573106634685e-05 to 3.14135734849212e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the uniform field over the flight" uniform_field_model_error(10.19 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 model error "the field's turning over the flight" 6.279631874730096e-05 m/s^2 (6.279631836920005e-05 to 6.279631912540184e-05) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 model error "the preview's drag set from the vacuum velocity" 1.19 m (1.1849999999999996 to 1.1950000000000003) by "first omitted term" from "the windowed drag less the full quadratic drag at k = 0.005 per metre, a standard-library integration at step 1e-4 s (the sprint's figures, docs/project/stops/stop01_specs.md, T1-02)"
 
 body Ball
   x (0.0 m, 0.0 m)
-  v (14.14213562373095 m/s (14.142135623730933 to 14.142135623730972), 14.14213562373095 m/s (14.142135623730935 to 14.142135623730967))
+  v polar(20 m/s, 45 deg)
   a (0.0 m/s^2, -surface_pull(earth))
 
 accelerate Ball by (-1.4142 m/s^2, -1.4142 m/s^2) from 0.0 s to 0.25 s
