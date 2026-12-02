@@ -4,27 +4,35 @@ From a ledge 9.8 m up, a ball is thrown upward at 4.9 m/s. When does it reach th
 
 ### The calculator's answer
 
-Solve 0 = 9.8 + 4.9t − 4.910112t², with g = 9.820223 m/s² so that ½g = 4.910112. Its roots are t = 1.99725 s and t = −0.99931 s. The ball lands at 1.99725 s, moving at 4.9 − 9.820223 × 1.99725 = −14.71 m/s. The root at −0.999 s is when a ball on the very same arc would have left the ground: thrown up from x = 0 at 14.71 m/s, it passes the ledge going up at 4.9 m/s exactly when this one is thrown. The top comes at t = 0.49897 s, 11.0225 m up.
+With g = 9.820 m/s², the height is x = 9.8 + 4.9t − 4.910t², zero at t = 1.997 s and at t = −0.999 s. The ball lands at 1.997 s, moving down at 4.9 − 9.820 × 1.997 = 14.71 m/s. The negative root is a moment of the same parabola run backward: a ball thrown up from the ground at 14.71 m/s at t = −0.999 s would pass the ledge rising at 4.9 m/s at t = 0, and follow this ball's path from then on. The top is at 0.499 s, 11.02 m up.
 
 ### In the scene
 
-The Ball at x = 9.8 m, thrown at 4.9 m/s, with the Earth's pull at its surface, a = −9.820223 m/s² (one object; the uniform field's model error is carried), stepped every 0.1 ms. Two watches ask when v = 0 and when x = 0, and the scene stops at the second.
+The Ball starts at 9.8 m, thrown up at 4.9 m/s, with the Earth's surface pull, −9.820 m/s². Two watches mark the top (v = 0) and the ground; the run stops at the ground. The step is 0.1 ms.
 
 ### Look
 
-At t = 0.5 s, the top is noticed, an event. Its window runs from 0.49890 s to 0.49900 s and holds the calculator's 0.49897 s, and the height at the noticed step, 11.0227 m ± 0.00025 m, holds the calculator's 11.0225 m, so the event is validated: its window holds the calculator's moment for it. The same top as a ball thrown up from the ground at 14.71 m/s: the same arc.
+At t = 0.5 s, the ball is at the top, 11.02 m, its velocity passing through zero.
 
-At t = 1 s, x = 9.79038 m ± 0.0005 m, its range (calculator: 9.79 m). v = −4.92 m/s: back near the ledge, nearly as fast as it was thrown, falling.
+At t = 1 s, it is back near the ledge at 9.79 m, falling at 4.92 m/s, nearly the speed it was thrown at.
 
-At t = 1.9974 s, the landing is noticed. Its window, 1.99719 s to 1.99741 s, holds the calculator's 1.99725 s, so the event is validated: its window holds the calculator's moment for it. The velocity at the noticed step is −14.7149 m/s, the calculator's −14.7135 m/s less the lag of that step.
+At t = 1.9974 s, it reaches the ground at 14.71 m/s, and the run stops.
 
 ### What it shows
 
-A quadratic's two roots belong to one parabola. The motion that x(t) describes runs before t = 0 as well as after, and the negative root is a real moment of that motion, outside the part this scene runs. The calculator returns both roots and the scene watches forward in time, so only the landing at 2 s is an event here.
+A quadratic's two roots belong to one parabola, and the motion it describes extends to times before t = 0. The negative root is the launch of the same arc from the ground; the scene runs forward from t = 0, so only the landing is an event.
 
 ### Try
 
-Add a second ball at x = 0 thrown up at 14.71 m/s: it is the same arc one second ahead, and it lands at 2.997 s, 0.999 s after the ledge ball. Or throw the ledge ball down at 4.9 m/s instead: it lands at 0.999 s.
+Add a second ball at the ground thrown up at 14.71 m/s: it follows the same arc one second behind, landing at 2.997 s. Throw the ledge ball down at 4.9 m/s: it lands at 0.999 s, the negative root's time with its sign changed.
+
+### The measurement
+
+The t² term of this arc is the law of fall. Riccioli's timed drops from the towers of Bologna (1651) give the power of the time as 1.992 ± 0.059 against the law's 2: 0.09 standard uncertainties apart, with the air's share added. They agree.
+
+### Where the model stops
+
+No air (A0.14): a real ball thrown up rises a little lower and lands a little later and slower.
 
 ### Build it yourself
 
@@ -51,4 +59,4 @@ scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE))
 
 ### Sources
 
-MIT 8.01 Fall 1999 (Lewin), Lec. 2; MIT 18.01 Fall 2006 (Jerison), Lec. 1.
+MIT 8.01 Fall 1999 (Lewin), Lec. 2 (vertical throws, the two roots). G. B. Riccioli, *Almagestum Novum*, Bologna (1651), liber IX, sectio IV, caput XXVI, pp. 384-387.

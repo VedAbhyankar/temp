@@ -1,44 +1,44 @@
 ### The question
 
-On 25 February 1991 the Patriot battery at Dhahran had run for about 100 hours. Its computer counted time in tenths of a second and turned the count into seconds by multiplying by 1/10, held in a register 24 bits wide. How far behind was its time after 1, 8, 20, 48, 72 and 100 hours, and how far did that move the place where the radar looked for a Scud?
+On 25 February 1991 the Patriot battery at Dhahran had run for about 100 hours. Its computer counted time in tenths of a second and converted the count to seconds with 1/10 held in a 24-bit register. How far behind was its time after 1, 8, 20, 48, 72 and 100 hours, and how far did that move the place where the radar looked for a Scud?
 
 ### The calculator's answer
 
-One tenth in base two repeats without end, 0.000110011001100…₂. The register kept 23 places after the point and dropped the rest:
-
-held = ⌊2²³/10⌋ / 2²³ = 838860 / 8388608 s = 0.1 × (1 − 2⁻²⁰) s = 0.0999999046 s.
-
-Each tick loses 0.1 × 2⁻²⁰ s = 9.54 × 10⁻⁸ s. After n ticks the register's time is n × held, and it lags the true time by
-
-Δt = n × 0.1 × 2⁻²⁰ s.
-
-An hour is 36 000 ticks, so Δt = 36 000 × 9.537 × 10⁻⁸ = 0.0034332 s; after 100 hours, 3 600 000 ticks, Δt = 360 000/2²⁰ s = 0.343322754 s. A target closing at speed u is then u Δt from where the register's time puts it. The GAO gives the Scud's speed as Mach 5, about 3750 miles an hour: 3750 × 1609.344 m / 3600 s = 1676.4 m/s, and u Δt = 575.55 m after 100 hours.
+A tenth in base two repeats without end, 0.000110011001100…₂. The register kept 23 places after the point and cut the rest: held = 838 860 / 2²³ s = 0.1 × (1 − 2⁻²⁰) s. Each tick loses 0.1 × 2⁻²⁰ s = 9.54 × 10⁻⁸ s, so after n ticks the clock lags by Δt = n × 0.1 × 2⁻²⁰ s: 0.00343 s after an hour's 36 000 ticks, 0.343 s after 100 hours. A Scud at the GAO's Mach 5, 3750 mi/h = 1676.4 m/s, covers u Δt = 575.5 m in 0.343 s.
 
 ### In the scene
 
-A line, its clock stepped every 360 s, a tenth of an hour, to 100 hours. The scene keeps a clock register: tick 0.1 s, held in 23 binary places (`set_clock_register`). The Scud moves at 1676.4 m/s; the Range gate moves at 1676.4 m/s times held/0.1, the place the register's time gives for the same target. The two lines run for 100 hours to show the gap grow in proportion to the time; a real Scud flies for minutes, and the gap at any moment is the one the battery's uptime had built.
+A Scud at 1676.4 m/s and the Range gate, the place the register's time gives for it, moving at 1676.4 m/s × held / 0.1 s, on one line. The clock register has a tick of 0.1 s in 23 binary places; the scene steps every 360 s to 100 hours. A real Scud flies for minutes: the two lines run for 100 hours to show the gap the battery's uptime had built at each hour.
 
 ### Look
 
-At t = 1 h, the register's lag is 0.00343 s; GAO's Appendix II prints 0.0034 s. The gate trails the Scud by 5.76 m.
+At t = 1 h, the register lags 0.00343 s and the gate trails the Scud by 5.76 m.
 
-At t = 8 h, the lag is 0.0274658 s, printed 0.0275 s; gap 46.04 m.
+At t = 8 h, the lag is 0.0275 s; the gap 46.0 m.
 
-At t = 20 h, the lag is 0.0686646 s, printed 0.0687 s; gap 115.11 m.
+At t = 20 h, 0.0687 s; 115.1 m.
 
-At t = 48 h, the lag is 0.164795 s, printed 0.1648 s; gap 276.26 m.
+At t = 48 h, 0.1648 s; 276.3 m.
 
-At t = 72 h, the lag is 0.247192 s, printed 0.2472 s; gap 414.39 m.
+At t = 72 h, 0.2472 s; 414.4 m.
 
-At t = 100 h, the lag is 0.343323 s, printed 0.3433 s. The Scud is at 6.03504 × 10⁸ m and the gate 575.546 m behind it. The Evidence panel sets each lag beside the GAO's figure. Each printed time carries the least count of its last place, 0.0001 s (sigma 2.9e-5 s), the rounding of a figure computed from the chopped tenth. Every lag agrees: from 0.18σ at 48 h to 1.23σ at 20 h, and 0.79σ at 100 h. The range gate's shift is undecided: the report does not state the speed the gate's column assumed, so the shift has no sigma of its own (the 3750 mph of the explainer predicts 575.5 m at 100 h, against the 687 m printed; that gap belongs to the speed, and is no verdict).
+At t = 100 h, 0.3433 s, and the gate 575.5 m behind a Scud 6 × 10⁸ m down the line.
 
 ### What it shows
 
-A clock that loses a fixed amount each tick drifts in proportion to its count: 2⁻²⁰ of the time, a microsecond a second. The GAO's column of range-gate shifts, 7, 55, 137, 330, 494 and 687 m, stands at about 2000 m/s times the lag (687/0.3433 = 2001 m/s); at the report's 3750 mph the shift is 575.5 m. The report does not say which closing speed its column used, and the preset keeps the speed it states. The drift alone was harmless while both times in a velocity estimate were converted the same way: Skeel found that a patch converted one of them more accurately, and the difference then carried the whole lag.
+A clock that loses a fixed amount each tick drifts in proportion to its count: 2⁻²⁰ of the time, about a microsecond each second. The drift was harmless while both times in a velocity estimate were converted alike; Skeel found that a patch had converted one of them more accurately, and the difference then carried the whole lag.
 
 ### Try
 
-Set the register to 47 places: the lag after 100 hours falls below 10⁻⁸ s. Set the step to 0.25 s and read the register's time: it is refused, since 0.25 s is no whole number of ticks (A0.46).
+Set the register to 47 places: the lag after 100 hours falls below 10⁻⁸ s. Set A0.44 to "nearest" (CLOCK_THAT_ROUNDS) or "exact" (CLOCK_WITHOUT_A_LEAST_COUNT).
+
+### The measurement
+
+GAO's Appendix II prints the lags 0.0034, 0.0275, 0.0687, 0.1648, 0.2472 and 0.3433 s. Each is printed to 0.0001 s, a standard uncertainty of 2.9 × 10⁻⁵ s, and every run lag agrees, from 0.18σ at 48 h to 1.23σ at 20 h. The report's gate shifts, 7 to 687 m, stand at about 2000 m/s times the lag; at the 3750 mi/h the report states for the Scud the shift is 575.5 m. The report gives no speed for that column, so the shift is left undecided.
+
+### Where the model stops
+
+The Scud flies on a straight line at a steady speed (A0.13); the radar's tracking gate, its geometry and the Scud's descent are left out.
 
 ### Build it yourself
 
