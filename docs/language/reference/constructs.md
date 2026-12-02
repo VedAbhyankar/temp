@@ -3590,7 +3590,7 @@ The checker holds no error in it. The explainer reads it as:
 
 - The scene is called "Example".
 - The heat engine Carnot engine works carnot between 400.0 K, exact and 300.0 K, exact, its piston moving at 0.5 m/s, exact.
-- Cycle is stated, with no sentence in its row.
+- Carnot engine works the carnot cycle.
 - Carnot engine's hot bath is at 400.0 K, exact.
 - Carnot engine's cold bath is at 300.0 K, exact.
 - Carnot engine's piston starts at length 0.1 m, exact.
