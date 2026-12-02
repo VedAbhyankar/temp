@@ -13,6 +13,38 @@ sub-agents use Haiku and Opus at the efforts the ladder sets, Haiku the default 
 standard, found by escalation and recorded here. Quality and rigour do not drop: nothing reaches `main` before an
 Opus reviewer passes it.
 
+## The owner's approval of 2026-12-02: the lessons of the language build (this section wins over the older ones)
+
+The language build ran 14 lanes at once on 2026-12-01 and 12-02. What it showed, and the rules that follow:
+
+- Haiku delivered working table rows, parity runs and generated pages, at 120k to 380k tokens a sprint, and left
+  rework on shared code (tests that expected the wrong thing, golden files with wrong lines, a vacuous test). Sonnet
+  delivered the switch, the Tier 0 cutover, the toolchain, the films and the tutorial clean, at about the same tokens.
+  Opus found the defects no one else found (an unsound range, a brief that broke docs/guides/data.md).
+- Parallel lanes each invented a shared mechanism: `collisions` twice, two lowerings of a property with calls, two film
+  renderers and two plane layouts. The cost was the coordinator's hand merges. A stronger model per lane would not have
+  prevented it; ownership of files does.
+
+The rules:
+
+| Kind of task | Agent |
+| --- | --- |
+| Rows of a construct table to a fixed template, generated pages, regeneration, mechanical sweeps, lookups | Haiku (`worker`, `clerk`, `scout`) |
+| Code that crosses shared files: the compiler, a cutover, a tool, the sandbox, a prototype; tutorial prose | Sonnet (`worker` with `model: sonnet`), the default for code |
+| Design, a rigour diagnosis, review of anything that moves a verdict, a datum or a proven range; the book | Opus (`builder-high`, `reviewer`) |
+
+1. One owner per file. An integrator lane (Sonnet) owns the compiler's shared files: `simulation/language/lower.py`,
+   `run.py`, `names.py`, `check.py`, `tables.py`, `printer.py`, `evaluate.py`, `answers.py`, `pipeline.py`. A
+   construct lane adds its tier's rows and tests only; a mechanism it needs is asked of the integrator and is built
+   there.
+2. Five to seven lanes at once. The usage cap sets the pace, and more lanes reach it sooner with more conflicts.
+3. Every brief says: no background monitors or wait loops (tests run in the foreground with a timeout); push after
+   every commit; one report; a fresh agent for each sprint, with at most one continuation.
+4. At merge: the project's gate, `tools/test.sh --parallel 8 -m "not slow"`; `git grep` for conflict markers before
+   every merge commit; an Opus review before `main` for any change to a verdict, a datum or a proven range.
+5. A brief that touches data or evidence is checked against `docs/guides/data.md` before it is sent.
+6. Every failing test is fixed at its root; listing it is no fix (the owner, 2026-12-02).
+
 ## The ladder
 
 The owner's rule (2026-10-11, final): two models only, Opus 5.5 and Haiku 5.5. Haiku runs at high effort at most
