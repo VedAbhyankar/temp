@@ -18,6 +18,14 @@ Each example is checked as a whole program: the header `language 1` and `scene "
 - [`body`](#body)
 - [`metric`](#metric)
 - [`path`](#path)
+- [`joint`](#joint)
+- [`rope`](#rope)
+- [`pulley`](#pulley)
+- [`iterations`](#iterations)
+- [`warm_starting`](#warm_starting)
+- [`position_correction`](#position_correction)
+- [`error_frame`](#error_frame)
+- [`rest_age`](#rest_age)
 
 ## `axes`
 
@@ -503,6 +511,312 @@ Words, each with the tier that needs it:
 The explainer says: "the path is a {kind}, read at the scene's clock".
 
 The example of `path` above sets this property.
+
+
+## `joint`
+
+Syntax:
+
+```
+joint <name> distance between <first> [ on <first_offset> ] and <second> [ on <second_offset> ]
+joint <name> hinge between <first> [ on <first_offset> ] and <second>
+```
+
+Phase 3, any number of times. The row needs tier 8, and the assumption A8.15 introduces it (version 1).
+
+Slots:
+
+| Slot | Applies to | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|---|
+| name | all | text | none | yes | none | none | A8.15 | 8 |
+| first | all | ref body | none | yes | none | none | A8.15 | 8 |
+| first_offset | all | vector m | L | no | zero | first_offset zero, the Scene's default (A8.15). | A8.15 | 8 |
+| second | all | ref body | none | yes | none | none | A8.15 | 8 |
+| second_offset | distance | vector m | L | no | zero | second_offset zero, the Scene's default (A8.15). | A8.15 | 8 |
+| length | distance | quantity m | L | no | none | none | A8.15 | 8 |
+
+Scene calls:
+
+- `Scene.add_distance_joint(name=name, first_id=first, anchor_first=first at first_offset, second_id=second, anchor_second=second at second_offset, length=length)`, made where form is distance.
+- `Scene.add_revolute_joint(name=name, first_id=first, pivot=first at first_offset, second_id=second)`, made where form is hinge.
+
+The explainer says: "the joint {name} joins {first} to {second}".
+
+Example, the construct's own example:
+
+```scene
+joint Rod distance between "Link 1" and "Link 2" on (0.0, 0.1) m
+  length 0.1 m
+
+joint Hinge hinge between "Link 2" on (0.0, 0.1) m and "Link 3"
+```
+
+This example does not check: E305, E305, E305, E305.
+
+
+## `rope`
+
+Syntax:
+
+```
+rope <name> between <first> [ on <first_offset> ] and <second> [ on <second_offset> ]
+```
+
+Phase 3, any number of times. The row needs tier 8, and the assumption A8.13 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A8.13 | 8 |
+| first | ref body | none | yes | none | none | A8.13 | 8 |
+| first_offset | vector m | L | no | zero | first_offset zero, the Scene's default (A8.13). | A8.13 | 8 |
+| second | ref body | none | yes | none | none | A8.13 | 8 |
+| second_offset | vector m | L | no | zero | second_offset zero, the Scene's default (A8.13). | A8.13 | 8 |
+| length | quantity m | L | no | none | none | A8.13 | 8 |
+
+Scene calls:
+
+- `Scene.add_rope(name=name, first_id=first, anchor_first=first at first_offset, second_id=second, anchor_second=second at second_offset, length=length)`.
+
+The explainer says: "the rope {name} holds {first} and {second} apart, and pulls only".
+
+Example, the construct's own example:
+
+```scene
+rope Cord between "Link 4" and "Link 5"
+  length 0.2 m
+```
+
+This example does not check: E305, E305.
+
+
+## `pulley`
+
+Syntax:
+
+```
+pulley <name> between <first> [ on <first_offset> ] and <second> [ on <second_offset> ]
+```
+
+Phase 3, any number of times. The row needs tier 8, and the assumption A8.26 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A8.26 | 8 |
+| first | ref body | none | yes | none | none | A8.26 | 8 |
+| first_offset | vector m | L | no | zero | first_offset zero, the Scene's default (A8.26). | A8.26 | 8 |
+| second | ref body | none | yes | none | none | A8.26 | 8 |
+| second_offset | vector m | L | no | zero | second_offset zero, the Scene's default (A8.26). | A8.26 | 8 |
+| axle | vector m | L | yes | none | none | A8.26 | 8 |
+| radius | quantity m | L | yes | none | none | A8.26 | 8 |
+
+Scene calls:
+
+- `Scene.add_pulley(name=name, first_id=first, anchor_first=first at first_offset, second_id=second, anchor_second=second at second_offset, axle=axle, radius=radius)`.
+
+The explainer says: "the pulley {name} carries a string from {first} to {second}".
+
+Example, the construct's own example:
+
+```scene
+pulley Over between "Mass 1" and "Mass 2"
+  axle (0.0, 2.0) m
+  radius 0.05 m
+```
+
+This example does not check: E305, E305.
+
+
+## `iterations`
+
+Syntax:
+
+```
+iterations <count>
+```
+
+Phase 2, at most once. The row needs tier 8, and the assumption A7.7 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| count | count | dimensionless | yes | none | none | A7.7 | 8 |
+
+Scene calls:
+
+- `Scene.set_iterations(count=count)`.
+
+The explainer says: "the solver makes {count} passes a step".
+
+Example, the construct's own example:
+
+```scene
+iterations 8
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The solver makes 8 passes a step.
+- The run stops at 1 s.
+
+
+## `warm_starting`
+
+Syntax:
+
+```
+warm_starting <state>
+```
+
+Phase 2, at most once. The row needs tier 8, and the assumption A8.6 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| state | switch | none | yes | none | none | A8.6 | 8 |
+
+Scene calls:
+
+- `Scene.set_warm_starting(on=state)`.
+
+The explainer says: "warm starting is {state}".
+
+Example, the construct's own example:
+
+```scene
+warm_starting on
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Warm starting is on.
+- The run stops at 1 s.
+
+
+## `position_correction`
+
+Syntax:
+
+```
+position_correction <kind>
+```
+
+Phase 2, at most once. The row needs tier 8, and the assumption A8.7 introduces it (version 1).
+
+Slots:
+
+| Slot | Applies to | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|---|
+| kind | all | word: projection \| baumgarte | none | yes | none | none | A8.7 | 8 |
+| fraction | baumgarte | quantity 1 | dimensionless | no | none | none | A8.7 | 8 |
+| slop | all | quantity m | L | no | none | none | A8.7 | 8 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| kind | projection | 8 | A8.7 |
+| kind | baumgarte | 8 | A8.7 |
+
+Scene calls:
+
+- `Scene.set_position_correction(kind=kind, fraction=fraction, slop=slop)`.
+
+The explainer says: "the position correction is {kind}".
+
+Example, the construct's own example:
+
+```scene
+position_correction projection
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The position correction is projection.
+- The run stops at 1 s.
+
+
+## `error_frame`
+
+Syntax:
+
+```
+error_frame <frame>
+```
+
+Phase 2, at most once. The row needs tier 8, and the assumption A8.22 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| frame | word: lohner \| axes | none | yes | none | none | A8.22 | 8 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| frame | lohner | 8 | A8.22 |
+| frame | axes | 8 | A8.22 |
+
+Scene calls:
+
+- `Scene.set_error_frame(kind=frame)`.
+
+The explainer says: "a joint island carries its error in the {frame} frame".
+
+Example, the construct's own example:
+
+```scene
+error_frame lohner
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- A joint island carries its error in the lohner frame.
+- The run stops at 1 s.
+
+
+## `rest_age`
+
+Syntax:
+
+```
+rest_age between <first> and <second> for <age>
+```
+
+Phase 4, any number of times. The row needs tier 8, and the assumption A8.24 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| first | ref body | none | yes | none | none | A8.24 | 8 |
+| second | ref body | none | yes | none | none | A8.24 | 8 |
+| age | quantity s | T | yes | none | none | A8.24 | 8 |
+
+Scene calls:
+
+- `Scene.set_rest_age(first_id=first, second_id=second, seconds=age)`.
+
+The explainer says: "{first} and {second} have been at rest for {age} when the run begins".
+
+Example, the construct's own example:
+
+```scene
+rest_age between "Block" and Floor for 2.0 s
+```
+
+This example does not check: E305, E305.
 
 
 ## Keywords
