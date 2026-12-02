@@ -17,7 +17,7 @@ Nothing here draws or computes: it shows and hides widgets the window has alread
 
 from PySide6.QtCore import QSettings
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QApplication, QTabBar
+from PySide6.QtWidgets import QApplication, QTabBar, QToolButton
 
 VECTORS = "Vectors"
 STOP = "Stop controls"
@@ -44,11 +44,12 @@ class PanelDock:
         self.menu = window.panels_menu  # the top bar's button opens it
         self.actions = {}
         self._restoring = False
-        self.side.setTabsClosable(True)
-        self.side.tabCloseRequested.connect(lambda index: self.close(self.side.tabText(index)))
-        self.drawer.setTabsClosable(True)
-        self.drawer.tabCloseRequested.connect(lambda index: self.close(self.drawer.tabText(index)))
-        self._fixed_guide()
+        for tabs in (self.side, self.drawer):
+            for index in range(tabs.count()):
+                if tabs.widget(index) is not window.explainer:  # the Guide stays
+                    tabs.tabBar().setTabButton(
+                        index, QTabBar.ButtonPosition.RightSide, self._closer(tabs, index)
+                    )
         self.menu.addSection("Beside the view")
         for title in window.side_titles[1:]:
             self._item(title, tips[title])
@@ -65,10 +66,17 @@ class PanelDock:
 
     # --- the menu ---------------------------------------------------------------------
 
-    def _fixed_guide(self):
-        """The Guide stays: the side panel always has it."""
-        index = self.side.indexOf(self.window.explainer)
-        self.side.tabBar().setTabButton(index, QTabBar.ButtonPosition.RightSide, None)
+    def _closer(self, tabs, index):
+        """The small x at the end of a tab, putting its panel away."""
+        widget = tabs.widget(index)
+        button = QToolButton()
+        button.setText("\u00d7")
+        button.setAutoRaise(True)
+        button.setStyleSheet("QToolButton { padding: 0px; color: #5b616b; }")
+        button.setToolTip("Put this panel away (Panels brings it back)")
+        button.setFixedSize(16, 16)
+        button.clicked.connect(lambda: self.close(tabs.tabText(tabs.indexOf(widget))))
+        return button
 
     def _item(self, title, tip):
         item = QAction(title, self.window)
