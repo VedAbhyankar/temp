@@ -2112,10 +2112,13 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 | E703 | parts | S46 | the parts include one another: P1 ... Pn | break the cycle |
 | E704 | parts | S44 | the part has no param NAME | its params |
 | E705 | parts | S45 | the part PATH has no entry in worlds/scene.lock | `world.py pin` |
+| E706 | parts | section 12.1 (link) | the part PATH was compiled at H, and worlds/scene.lock holds H' | compile the program again, or `world.py pin` the part |
+| E707 | parts | section 12.1 (link) | the function NAME is not in the engine's function table | link with the engine the object was compiled for, or compile the program again |
 | E711 | data | S16 | KEY is no dataset of simulation/datasets | the nearest keys |
 | E712 | data | S16 | the dataset KEY has no measurement "L" | its labels |
 | E713 | data | S16, D13 | the measurement "L" was printed with no uncertainty (A0.40) | a measurement with its σ, or a stated range |
 | E714 | data | S16 | the measurement "L" is an upper limit | a measurement with its σ |
+| E715 | data | section 12.1 (link) | the record dataset KEY "L" is not in simulation/datasets | name a dataset and a label that simulation/datasets holds, then compile again |
 | E731 | params | S40, S44 | NAME's value V lies outside its range | a value within the range |
 | E732 | params | S41 | the member V lies outside NAME's range | members within the range |
 | E733 | params | S43, D21 | the sweeps give N members, above 1000 | fewer members |

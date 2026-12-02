@@ -101,7 +101,7 @@ def test_every_construct_above_the_stated_tier_is_reported_each_at_its_span(tmp_
     result, _ = run(text, table=table)
     assert [error.code for error in result.errors] == ["E502", "E502"]
     assert span_of(result.errors[0]) == (4, 12, 18)
-    assert result.errors[0].message == "this scene stands on Tier 4, and collisions contact needs Tier 7 (A7.4)."
+    assert result.errors[0].message == "this scene stands on Tier 4, and collisions contact needs Tier 7 (A7.1)."
     assert span_of(result.errors[1]) == (7, 12, 26)
 
 

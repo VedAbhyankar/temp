@@ -713,8 +713,10 @@ A real invocation, with its output and exit status:
 
 ```text
 $ python tools/world.py link tests/language/golden_link/E715_record_gone.form.json
-link: tests/language/golden_link/E715_record_gone.form.json: a form has the keys ['axes', 'calls', 'defaults', 'film', 'header', 'member', 'params', 'questions', 'source', 'tier', 'version', 'watches'], not ['axes', 'calls', 'defaults', 'header', 'member', 'params', 'questions', 'source', 'tier', 'version', 'watches']
-[exit 2]
+HUYGENS_SECOND.scene:14:1-163: error E715: the record dataset NEWTON_SUN "Newton's moon test, a body's fall at the Earth's surface in one second" is not in simulation/datasets.
+  help: name a dataset and a label that simulation/datasets holds, then compile again
+tests/language/golden_link/E715_record_gone.form.json: 1 errors.
+[exit 1]
 ```
 
 ## build
@@ -767,17 +769,22 @@ Synopsis: `python tools/world.py render FILE --out DIR`
 Options, as argparse prints them:
 
 ```text
-usage: world.py render [-h] --out OUT [--strict] FILE
+usage: world.py render [-h] --out OUT [--strict] [--seconds SECONDS]
+                       [--fps FPS] [--size WxH]
+                       FILE
 
 Check a program and render its film (T12).
 
 positional arguments:
-  FILE        a program (FILE.scene) or a linked artifact (FILE.world)
+  FILE               a program (FILE.scene) or a linked artifact (FILE.world)
 
 options:
-  -h, --help  show this help message and exit
-  --out OUT   the directory to write the film into
-  --strict    refuse an artifact built by another engine
+  -h, --help         show this help message and exit
+  --out OUT          the directory to write the film into
+  --strict           refuse an artifact built by another engine
+  --seconds SECONDS  the default film's length in film seconds (default 10)
+  --fps FPS          the frame rate, over the program's (default 30)
+  --size WxH         the frame size in pixels, over the program's
 ```
 
 A real invocation, with its output and exit status:
