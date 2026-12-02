@@ -1867,6 +1867,37 @@ def stone_chords():
     return rows
 
 
+def product_rule():
+    """The product f g as the area of a rectangle, and its growth when f grows by Δf and g by Δg: the strips g Δf and
+    f Δg, and the corner Δf Δg, which shrinks faster than either."""
+    f, g, df, dg = 3.0, 2.0, 0.9, 0.6
+    frame = Frame(60, 40, 330, 250, (0, 4.4), (0, 3.0))
+    body = [title(40, 22, "f g grows by g Δf + f Δg + Δf Δg")]
+
+    def rect(x0, x1, y0, y1, opacity):
+        return (f'<rect x="{frame.x(x0):.1f}" y="{frame.y(y1):.1f}" width="{frame.x(x1) - frame.x(x0):.1f}" '
+                f'height="{frame.y(y0) - frame.y(y1):.1f}" style="fill:{colour("range")};fill-opacity:{opacity};'
+                f'stroke:{colour("ink-2")};stroke-width:1.2"/>')  # fmt: skip
+
+    body.append(rect(0, f, 0, g, 0.10))
+    body.append(rect(f, f + df, 0, g, 0.30))
+    body.append(rect(0, f, g, g + dg, 0.30))
+    body.append(rect(f, f + df, g, g + dg, 0.55))
+    body.append(text(frame.x(f / 2), frame.y(g / 2), "f g", "middle", "ink", 13))
+    body.append(text(frame.x(f + df / 2), frame.y(g / 2), "g Δf", "middle", "ink", 11))
+    body.append(text(frame.x(f / 2), frame.y(g + dg / 2) + 4, "f Δg", "middle", "ink", 11))
+    body.append(text(frame.x(f + df / 2), frame.y(g + dg / 2) + 4, "ΔfΔg", "middle", "ink", 9))
+    body.append(text(frame.x(f / 2), frame.y(0) + 16, "f", "middle", "ink-2", 11))
+    body.append(text(frame.x(f + df / 2), frame.y(0) + 16, "Δf", "middle", "ink-2", 11))
+    body.append(text(frame.x(0) - 8, frame.y(g / 2), "g", "end", "ink-2", 11))
+    body.append(text(frame.x(0) - 8, frame.y(g + dg / 2) + 4, "Δg", "end", "ink-2", 11))
+    notes = ["Divided by the step h of time:", "the strips give g Δf/h → g f′", "and f Δg/h → f g′;",
+             "the corner, Δf × (Δg/h),", "shrinks to 0 × g′ = 0."]  # fmt: skip
+    for k, words in enumerate(notes):
+        body.append(text(420, 80 + 18 * k, words, "start", "ink-2", 10))
+    return svg(640, 320, "The product of two quantities as a rectangle, and the strips by which it grows", "".join(body))
+
+
 def circle_velocity():
     """Left: the whirled stone at the start and a quarter turn later, with its two velocities. Right: the two velocities
     drawn from one tail, and their difference."""

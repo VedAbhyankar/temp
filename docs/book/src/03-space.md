@@ -917,7 +917,7 @@ The task is to find the acceleration of a stone going round a circle of radius 2
 
 At 3 rad/s the stone covers 2 m × 3 = 6 m of the circle each second, so its speed is 6 m/s at every moment, and a quarter turn, π/2 rad, takes π/6 = 0.5236 s. Start it at (2, 0) m, going counterclockwise: its velocity is (0, 6) m/s, and a quarter turn later, at (0, 2) m, it is (−6, 0) m/s ({{ref:fig:circle-velocity}}). The velocity has changed by Δv = (−6, −6) m/s, of length 6√2 = {{eval:number(ch03.stone_chords()[0][1], 4)}} m/s, in 0.5236 s, though the speed has not changed at all. The average acceleration over the quarter turn is Δv/Δt, of size {{eval:number(ch03.stone_chords()[0][2], 4)}} m/s², and it points along (−1, −1), toward the centre's side of the chord.
 
-The acceleration at the start is the limit of the average as the time shrinks ({{ref:sec:path}}). Over an eighth of a turn the average has the size {{eval:number(ch03.stone_chords()[1][2], 4)}} m/s², over a sixteenth {{eval:number(ch03.stone_chords()[2][2], 4)}}, over a thirty-second {{eval:number(ch03.stone_chords()[3][2], 4)}}, and over 1/256 of a turn {{eval:number(ch03.stone_chords()[4][2], 6)}} m/s². The two velocities a time Δt apart have the same length v = 6 m/s and differ in direction by the angle ω Δt, so |Δv| = 2 v sin(ω Δt/2), and the average is 2 v sin(ωΔt/2)/Δt, which tends to v ω = 18 m/s² since sin x/x tends to 1 ({{ref:sec:ranges-table}}). Its direction tends to the direction of Δv for a short time, at right angles to the velocity: toward the centre.
+The acceleration at the start is the limit of the average as the time shrinks ({{ref:sec:path}}). Over an eighth of a turn the average has the size {{eval:number(ch03.stone_chords()[1][2], 4)}} m/s², over a sixteenth {{eval:number(ch03.stone_chords()[2][2], 4)}}, over a thirty-second {{eval:number(ch03.stone_chords()[3][2], 4)}}, and over 1/256 of a turn {{eval:number(ch03.stone_chords()[4][2], 6)}} m/s². The two velocities a time Δt apart have the same length v = 6 m/s and differ in direction by the angle ω Δt, so |Δv| = 2 v sin(ω Δt/2), and the average is 2 v sin(ωΔt/2)/Δt, which tends to v ω = 18 m/s² since sin x/x tends to 1 (equation {{num:eq:sine-squeeze}}). Its direction tends to the direction of Δv for a short time, at right angles to the velocity: toward the centre.
 :::
 
 ::: figure circle-velocity
@@ -929,9 +929,28 @@ The answer for any path needs a frame that moves with the body. Along a path on 
 
 T = (1/v) v,  v = |v|,  {#eq:tangent}
 
-defined wherever the speed v is not zero, so that v = v T. Differentiating the product, component by component in a fixed frame, a = (dv/dt) T + v (dT/dt). The first term lies along the motion. The second is at right angles to it: T has length one at every moment, so T · T = 1, and the derivative of a dot product follows the product rule, since a · b is a sum of products of components; differentiating gives 2 T · (dT/dt) = 0, and by equation {{num:eq:dot-angle}} dT/dt is at right angles to T.
+defined wherever the speed v is not zero, so that v = v T. The acceleration is the rate of change of a product, and two rules for rates are needed here and below.
 
-How fast T turns depends on the path and on the speed. In a plane write T = (cos φ, sin φ), φ the angle of the motion above the first axis. Its derivative with respect to φ is (−sin φ, cos φ), a unit vector a quarter turn counterclockwise from T, so dT/dt = (dφ/dt)(−sin φ, cos φ). Let s be the distance along the path, with ds/dt = v. The turn per unit of distance, κ = |dφ/ds|, is the *curvature*{{index:curvature}} of the path, and its reciprocal ρ = 1/κ the *radius of curvature*{{define:radius of curvature}}. On a circle of radius R the motion's angle grows by one radian for each R of distance, so κ = 1/R and ρ = R; on any path, the circle of radius ρ tangent to the path on its inner side, the *osculating circle*, turns at the path's own rate. With N the unit vector at right angles to T on the side toward which the path turns, the unit normal, and dφ/dt = (dφ/ds)(ds/dt),
+The rate of a product comes from the definition of {{ref:sec:2/derivative}}. Let f and g have rates f′ and g′ at t, and write Δf = f(t + h) − f(t) and Δg = g(t + h) − g(t). Then f(t + h) g(t + h) − f(t) g(t) = g Δf + f Δg + Δf Δg, the three strips by which a rectangle of sides f and g grows when its sides grow ({{ref:fig:product-rule}}). Divided by h, the first two tend to g f′ and f g′ by the rule for a multiple. The third is Δf × (Δg/h); Δf = h × (Δf/h) tends to 0 × f′ = 0 while Δg/h tends to g′, and a product of two quantities that tend to limits tends to the product of the limits, since |PQ − LM| ≤ |P| |Q − M| + |M| |P − L| and both terms can be made as small as wished. So
+
+(f g)′ = f′ g + f g′.  {#eq:product-rule}
+
+It holds with g a vector and f a number, component by component in a fixed frame, and for a dot product, which is a sum of products of components: (a · b)′ = a′ · b + a · b′.
+
+::: figure product-rule
+{{svg:ch03.product_rule}}
+The rate of a product, drawn. The product f g is the area of the rectangle of sides f and g; when f grows by Δf and g by Δg, the area grows by the strip g Δf, the strip f Δg and the corner Δf Δg. Divided by the step of time h, the strips tend to g f′ and f g′, and the corner, Δf times Δg/h, tends to zero.
+:::
+
+The rate of a function of a function is the second rule. Let g have the rate g′ at t and f the rate f′ at g(t), and let k = g(t + h) − g(t), which tends to 0 with h. Set Q(k) = [f(g(t) + k) − f(g(t))]/k when k is not zero and Q(0) = f′(g(t)); Q(k) tends to f′(g(t)) as k does. For every h, zero k or not, [f(g(t + h)) − f(g(t))]/h = Q(k) × k/h, and the two factors tend to f′(g(t)) and g′(t), so
+
+d/dt f(g(t)) = f′(g(t)) g′(t),  {#eq:chain-rule}
+
+the *chain rule*{{index:chain rule}}. Equation {{num:eq:sine-rates}} is its case g = ωt. Another case is the reciprocal: [1/(u + k) − 1/u]/k = −1/(u(u + k)) tends to −1/u², so 1/u has the rate −1/u², and 1/$v_x$ changes at −$a_x$/$v_x$².
+
+Differentiating the product v T by equation {{num:eq:product-rule}}, component by component in a fixed frame, a = (dv/dt) T + v (dT/dt). The first term lies along the motion. The second is at right angles to it: T has length one at every moment, so T · T = 1, and differentiating by equation {{num:eq:product-rule}} gives 2 T · (dT/dt) = 0, and by equation {{num:eq:dot-angle}} dT/dt is at right angles to T.
+
+How fast T turns depends on the path and on the speed. In a plane write T = (cos φ, sin φ), φ the angle of the motion above the first axis. Its derivative with respect to φ is (−sin φ, cos φ), a unit vector a quarter turn counterclockwise from T, so by the chain rule dT/dt = (dφ/dt)(−sin φ, cos φ). Let s be the distance along the path, with ds/dt = v. The turn per unit of distance, κ = |dφ/ds|, is the *curvature*{{index:curvature}} of the path, and its reciprocal ρ = 1/κ the *radius of curvature*{{define:radius of curvature}}. On a circle of radius R the motion's angle grows by one radian for each R of distance, so κ = 1/R and ρ = R; on any path, the circle of radius ρ tangent to the path on its inner side, the *osculating circle*, turns at the path's own rate. With N the unit vector at right angles to T on the side toward which the path turns, the unit normal, and dφ/dt = (dφ/ds)(ds/dt),
 
 dT/dt = (v/ρ) N,  {#eq:frenet}
 
@@ -964,7 +983,7 @@ With θ the velocity's angle above the level, T = (cos θ, sin θ), and a · T =
 Along a projectile's path the unit tangent points along the motion and the unit normal toward the centre of the path's bending, and the acceleration splits along the two. The thin curve is the path of the 20 m/s throw at 45° under 9.8 m/s²; at three moments, 0.3 s, the apex at 1.443 s and 2.5 s, the arrows of the first kind in the key are T and those of the second kind N, each drawn 3 m long. At the apex T is level and N points straight down; the dashed circle is the osculating circle there, of radius {{eval:number(ch03.projectile_split(ch03.apex_time()).radius.value, 4)}} m, which follows the path closely near the apex and leaves it away from it.
 :::
 
-The radius of curvature belongs to the path, and the clock drops out of it. Eliminate the time, as {{ref:sec:path}} did for the parabola, and write the path as y(x). Its slope is y′ = $v_y$/$v_x$, and the slope's rate of change along x is y″ = (dy′/dt)/(dx/dt) = ($v_x$ $a_y$ − $v_y$ $a_x$)/$v_x$³, by the quotient rule. The speed is v = |$v_x$| √(1 + y′²). Put both into equation {{num:eq:radius-from-motion}}:
+The radius of curvature belongs to the path, and the clock drops out of it. Eliminate the time, as {{ref:sec:parabola}} did for the projectile's path (equation {{num:eq:parabola}}), and write the path as y(x). Its slope is y′ = $v_y$ × (1/$v_x$). By equation {{num:eq:product-rule}} and the reciprocal's rate, the slope changes in time at $a_y$/$v_x$ − $v_y$ $a_x$/$v_x$² = ($v_x$ $a_y$ − $v_y$ $a_x$)/$v_x$²; and since dy′/dt = (dy′/dx)(dx/dt) by the chain rule, its rate along x is that divided by $v_x$: y″ = ($v_x$ $a_y$ − $v_y$ $a_x$)/$v_x$³. The speed is v = |$v_x$| √(1 + y′²). Put both into equation {{num:eq:radius-from-motion}}:
 
 ρ = (1 + y′²)^{3/2} / |y″|.  {#eq:radius-graph}
 
@@ -972,7 +991,7 @@ A body that went along the same curve twice as fast would have four times the no
 
 ### Polar components
 
-A third pair of directions suits a body seen from a fixed point, the *pole*: a planet seen from the Sun, a stone on a string seen from the hand. Let r be the body's distance from the pole and θ the angle of the line to it, so that the position is r = r e_r, with e_r = (cos θ, sin θ) the unit vector pointing away from the pole. The unit vector a quarter turn on is e_θ = (−sin θ, cos θ). Both turn as θ changes ({{ref:fig:polar}}): differentiating their components,
+A third pair of directions suits a body seen from a fixed point, the *pole*: a planet seen from the Sun, a stone on a string seen from the hand. Let r be the body's distance from the pole and θ the angle of the line to it, so that the position is r = r e_r, with e_r = (cos θ, sin θ) the unit vector pointing away from the pole. The unit vector a quarter turn on is e_θ = (−sin θ, cos θ). Both turn as θ changes ({{ref:fig:polar}}): differentiating their components by the chain rule, with the rates of the sine and cosine,
 
 de_r/dt = θ′ e_θ,  de_θ/dt = −θ′ e_r,
 
@@ -1001,7 +1020,7 @@ At a cycloid's cusp the speed is zero and the unit tangent has no value. The cur
 :::
 
 ::: sim
-`intrinsic` in `physics/kinematics/curvilinear.py` takes T, dv/dt = a · T, v²/ρ from the bracket of equation {{num:eq:radius-from-motion}} (its vector form in space), N and ρ from v and a alone, each with its range; where the speed's range holds zero it refuses T (A1.21), and where the normal part's range holds zero it reports the curvature and refuses N and ρ (A1.22). `polar_split` there is equation {{num:eq:polar-acceleration}}. [Uniform circular motion](preset:UNIFORM_CIRCLE) is the whirled stone: speed 6 ± 8.9 × 10⁻¹⁵ m/s, normal part 18 ± 3.6 × 10⁻¹⁴ m/s², ρ = 2 ± 9.8 × 10⁻¹⁵ m, and about the centre a_r = −18 m/s² and a_θ = 0. [The projectile decomposed](preset:PROJECTILE_DECOMPOSED) is the throw under $g_R$: at the launch both parts are 6.94395 ± 4.2 × 10⁻⁸ m/s² and ρ = 57.6041 ± 3.5 × 10⁻⁷ m, against 57.72 m under 9.8 m/s². [A wheel spun up](preset:ACCELERATION_OFF_CENTRE) starts from rest at 1 rad/s²: at 3 s its rim has a_r = −18 ± 2.1 × 10⁻¹³ m/s² and a_θ = 2 ± 2.2 × 10⁻¹³ m/s², the acceleration off the centre by arctan(2/18) = 6.3°, and at the start, at rest, the split is refused (A1.21). [A point on a rolling wheel](preset:CYCLOID_CUSP) refuses T at its cusp, where |a| = 134.4 m/s²; [an S-bend](preset:S_BEND) reports curvature 0 at its inflection and refuses N there (A1.22).
+`intrinsic` in `physics/kinematics/curvilinear.py` takes T, dv/dt = a · T, v²/ρ from the bracket of equation {{num:eq:radius-from-motion}} (its vector form in space), N and ρ from v and a alone, each with its range; where the speed's range holds zero it refuses T (A1.21), and where the normal part's range holds zero it reports the curvature and refuses N and ρ (A1.22). `polar_split` there is equation {{num:eq:polar-acceleration}}. [Uniform circular motion](preset:UNIFORM_CIRCLE) is the whirled stone; at the start it reads speed 6 ± 8.9 × 10⁻¹⁵ m/s, normal part 18 ± 3.6 × 10⁻¹⁴ m/s², ρ = 2 ± 9.8 × 10⁻¹⁵ m, and about the centre a_r = −18 m/s² and a_θ = 0. [The projectile decomposed](preset:PROJECTILE_DECOMPOSED) is the throw under $g_R$: at the launch both parts are 6.94395 ± 4.2 × 10⁻⁸ m/s² and ρ = 57.6041 ± 3.5 × 10⁻⁷ m, against 57.72 m under 9.8 m/s². [A wheel spun up](preset:ACCELERATION_OFF_CENTRE) starts from rest at 1 rad/s²: at 3 s its rim has a_r = −18 ± 2.1 × 10⁻¹³ m/s² and a_θ = 2 ± 2.2 × 10⁻¹³ m/s², the acceleration off the centre by arctan(2/18) = 6.3°, and at the start, at rest, the split is refused (A1.21). [A point on a rolling wheel](preset:CYCLOID_CUSP) refuses T at its cusp, where |a| = 134.4 m/s²; [an S-bend](preset:S_BEND) reports curvature 0 at its inflection and refuses N there (A1.22).
 :::
 
 ## Huygens's centrifugal theorems and his evolutes {#sec:huygens}
