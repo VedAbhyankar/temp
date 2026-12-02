@@ -78,7 +78,7 @@ tier = "11c"
 assumption = "A11.37"
 since = 1
 calls = [
-  { method = "add_field_source", args = { name = "name", grid = "grid", kind = "kind", at = "place", component = "component", amplitude = "amplitude", angular_frequency = "angular_frequency", phase = "phase", width = "width", delay = "delay" } },
+  { method = "add_field_source", build = "simulation.language.engine_values.place_tuple", build_args = { place = "place" }, build_param = "at", args = { name = "name", grid = "grid", kind = "kind", at = "place", component = "component", amplitude = "amplitude", angular_frequency = "angular_frequency", phase = "phase", width = "width", delay = "delay" } },
 ]
 say = "the current {name} on the grid {grid} drives {kind} along component {component}, at {place}, of amplitude {amplitude}"
 slot_say = { kind = "it is {kind}", place = "it sits at {place}", component = "it drives component {component}", amplitude = "its amplitude is {amplitude}", angular_frequency = "its angular frequency is {angular_frequency}", phase = "its phase is {phase} rad", width = "its width is {width}", delay = "its delay is {delay}" }
@@ -108,7 +108,7 @@ tier = "11c"
 assumption = "A11.42"
 since = 1
 calls = [
-  { method = "add_probe", args = { name = "name", grid = "grid", at = "place" } },
+  { method = "add_probe", build = "simulation.language.engine_values.place_tuple", build_args = { place = "place" }, build_param = "at", args = { name = "name", grid = "grid", at = "place" } },
 ]
 say = "the probe {name} on the grid {grid} records the field at {place}"
 slot_say = { place = "it sits at {place}" }

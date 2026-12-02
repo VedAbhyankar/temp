@@ -93,6 +93,12 @@ def make_calls(form: F.Form, *, scene_factory=Scene) -> Made:
             names[("body", call.args["name"].value.text)] = getattr(result, "id", result)
             if "x" in kwargs:  # K11: a body's place as it was made, which its joints' anchors are taken from
                 names[("place", call.args["name"].value.text)] = kwargs["x"]
+        if call.method == "add_field_grid" and isinstance(call.args["name"].value, F.Text):
+            # K18: a grid is named by its own name, which its sources and probes hold
+            names[("field_grid", call.args["name"].value.text)] = call.args["name"].value.text
+        if call.method == "add_path" and isinstance(call.args["name"].value, F.Text):
+            # K18: a path is named by the object add_path returned (a body too, below), which a moving charge holds
+            names[("path", call.args["name"].value.text)] = result
         if position in labels:
             names[("watch", labels[position])] = result
     return Made(scene, names, tuple(returned))

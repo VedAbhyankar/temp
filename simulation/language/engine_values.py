@@ -17,3 +17,23 @@ def plain(number):
     if not (number.lower == number.value == number.upper):
         raise ValueError(f"a plain number takes no range, and the program gives {number.lower} to {number.upper}")
     return number.value
+
+
+def grid_cells(count, *more):
+    """A field grid's cell counts, one for each axis, as the Scene's add_field_grid takes them (tuple(cells)): `cells 64`
+    gives (64,), and a grid of two or three axes gives its counts in order, (64, 32) or (64, 32, 16). Each is a whole
+    number of at least one cell."""
+    counts = (count, *more)
+    for n in counts:
+        if not isinstance(n, int) or isinstance(n, bool) or n < 1:
+            raise ValueError(f"a grid's cell count is a whole number of at least 1, and the program gives {n!r}")
+    return counts
+
+
+def place_tuple(place):
+    """A place as the tuple of its coordinates, as a Scene call takes it (`at` of a field source or a probe, the ends of
+    a hole): a vector gives its components, and a quantity, which on a line is the place along its one axis (S18), gives
+    the one coordinate. The unit of each coordinate is the slot's, checked where the program is (E4xx)."""
+    if hasattr(place, "components"):
+        return tuple(place.components)
+    return (place,)

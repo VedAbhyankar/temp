@@ -3498,7 +3498,7 @@ Words, each with the tier that needs it:
 
 Scene calls:
 
-- `Scene.add_field_source(name=name, grid=grid, kind=kind, at=place, component=component, amplitude=amplitude, angular_frequency=angular_frequency, phase=phase, width=width, delay=delay)`.
+- `Scene.add_field_source(name=name, grid=grid, kind=kind, at=place, component=component, amplitude=amplitude, angular_frequency=angular_frequency, phase=phase, width=width, delay=delay)`, its object built by `simulation.language.engine_values.place_tuple(place=place)`.
 
 The explainer says: "the current {name} on the grid {grid} drives {kind} along component {component}, at {place}, of amplitude {amplitude}".
 
@@ -3525,9 +3525,9 @@ The checker holds no error in it. The explainer reads it as:
 - It has 200 cells.
 - Each cell is 0.01 m, exact wide.
 - Its edges are absorbing.
-- The current Antenna on the grid Line drives oscillating along component 1, at 0.5 m, exact, of amplitude 1.0 A/m, exact.
+- The current Antenna on the grid Line drives oscillating along component 1, at Build(builder='simulation.language.engine_values.place_tuple', args={'place': QuantityValue(value=0.5, lower=0.5, upper=0.5, dimension=(1, 0, 0, 0, 0), angle=0)}), of amplitude 1.0 A/m, exact.
 - It is oscillating.
-- It sits at 0.5 m, exact.
+- It sits at 0.5 m.
 - It drives component 1.
 - Its amplitude is 1.0 A/m, exact.
 - Its angular frequency is 6.28e8 rad/s, exact.
@@ -3554,7 +3554,7 @@ Slots:
 
 Scene calls:
 
-- `Scene.add_probe(name=name, grid=grid, at=place)`.
+- `Scene.add_probe(name=name, grid=grid, at=place)`, its object built by `simulation.language.engine_values.place_tuple(place=place)`.
 
 The explainer says: "the probe {name} on the grid {grid} records the field at {place}".
 
@@ -3577,8 +3577,8 @@ The checker holds no error in it. The explainer reads it as:
 - It has 200 cells.
 - Each cell is 0.01 m, exact wide.
 - Its edges are absorbing.
-- The probe Near on the grid Line records the field at 0.5 m, exact.
-- It sits at 0.5 m, exact.
+- The probe Near on the grid Line records the field at Build(builder='simulation.language.engine_values.place_tuple', args={'place': QuantityValue(value=0.5, lower=0.5, upper=0.5, dimension=(1, 0, 0, 0, 0), angle=0)}).
+- It sits at 0.5 m.
 - The run stops at 1 s.
 
 
