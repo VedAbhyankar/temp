@@ -831,3 +831,12 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      program in its commit, gated by the parity run (`language_spec.md` section 12.5). The constructs of Tiers 2 to
      18a (section 12.3, K4 to K27) are built in parallel lanes now, each tier's cutover following its rows in the
      ladder's order, with an in-repo migration tool for the later tiers. The owner may overrule.
+
+164. The owner, 2026-12-02, on the speed and the packaging (the coordinator's questions of that day). (1) Everything
+     stays Python until Phase R: no native accelerator before it. (2) A faster backend, when it comes, is accepted
+     where its ranges provably contain the reference engine's, with the check made (the parity harness or
+     compare_runs), with containment as the standard in place of bit-for-bit equality; the standard methods (outward rounding, binary64) are the same in C++ or Rust, so
+     the two should rarely part, and the check shows where they do. (3) Packaging serves desktops and researchers
+     (the wheel, the `world` command, the sandbox app) and students in browsers (the block editor, the engine in
+     Pyodide) first; the reproducible container comes later. Packaging comes at the end of the scope. The priority
+     now: the language's rigour and coverage, and the project's plan across every tier.
