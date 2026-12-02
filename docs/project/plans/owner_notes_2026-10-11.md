@@ -847,3 +847,7 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
 166. The owner, 2026-12-02: a preset's explanation explains what happens in that preset (the principle, the example,
      the phenomenon) and the physics behind it, read from the run. It is not written to teach: the teaching is the
      book's, and a reader learns from the preset with its explanation and the book together.
+167. The owner, 2026-12-02: no full test run of any kind (the full suite, the project gate, the night suite) until
+     the project is at a stage the owner likes. Each change is tested within its own scope only. The owner's
+     verdict of the day: the sandbox, the presets and the films are near school-project HTML in quality; the
+     product's quality is the work.

@@ -43,7 +43,7 @@ The rules:
    past its timeout into the background, and that counts as a breach); push after
    every commit; one report; a fresh agent for each sprint, with at most one continuation.
 4. At merge, use the thing first: run a program that uses the change, open and play the preset, look at a
-   screenshot, read the text; then a sanity check (imports, the touched tests); the full gate runs behind it; `git grep` for conflict markers before
+   screenshot, read the text; then a sanity check (imports, the tests within the change's scope); no full suite, project gate or night suite runs at all until the owner says the project is where they like it (2026-12-02, note 167); `git grep` for conflict markers before
    every merge commit; an Opus review before `main` for any change to a verdict, a datum or a proven range. A failing
    test never blocks a merge or a push (the owner, 2026-12-02) when the logic behind the change is understood and
    sound and the project's macro signs hold: imports, programs run, presets open and play, the views look right.
