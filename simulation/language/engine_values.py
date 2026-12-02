@@ -43,3 +43,9 @@ def pair(first, second):
     """Two quantities as the (low, high) tuple a Scene call takes (a copper tube's `extent`, K17): the pair `a and b`
     of a slot of type `pair UNIT`, each end a quantity of the slot's unit."""
     return (first, second)
+
+
+def one_list(value):
+    """A value as the tuple of one the Scene takes where it takes a list (the wavelengths, frequencies or gaps of an
+    optical element, K19 to K22): a row states one value, and the tuple holds it."""
+    return (value,)
