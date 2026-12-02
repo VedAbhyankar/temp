@@ -1,29 +1,33 @@
 language 1
 scene "Inertia that depends on direction"
-axes 2
-# the preset is labelled Tier 2; its calls need Tier 5
-tier 5
-step 0.01 s
-integrator velocity_verlet
+  description "In a universe whose inertia along y is 1.5 times that along x, three 1 kg bodies are pushed with 1 N: along x at 1 m/s², along y at 0.667 m/s², and the one pushed at 45 degrees accelerates at 33.7 degrees. Drever's nuclear precession bounds the anisotropy below 5e-23."
+  follow "At 45 degrees"
+  view plane
+  strobe 0.25 s
+
+tier 2
+
 bend A2.21 0.5
 
+axes 2
+step 0.01 s
+integrator velocity_verlet
+
 body "Along x"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-
-force push on "Along x" = (1.0, 0.0) N
 body "Along y"
+  x (0.0 m, -1.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (0.0, -1.0) m
-  v (0.0, 0.0) m/s
-
-force push on "Along y" = (0.0, 1.0) N
 body "At 45 degrees"
+  x (0.0 m, -2.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (0.0, -2.0) m
-  v (0.0, 0.0) m/s
 
-force push on "At 45 degrees" = (0.7071067811865476, 0.7071067811865476) N
+force push on "Along x" = (1.0 N, 0.0 N)
+force push on "Along y" = (0.0 N, 1.0 N)
+force push on "At 45 degrees" = (0.7071067811865476 N, 0.7071067811865476 N)
+
 stop at 2.0 s
-
