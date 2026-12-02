@@ -238,6 +238,85 @@ def _body_lines(row, own, names, form_text):
     return lines
 
 
+def _quoted(text):
+    return '"' + str(text).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def _annotations(preset):
+    """The header's annotations (section 2.7) from the preset's fields: its description, the body it follows, its
+    view, and the reason it has no evidence (M11)."""
+    out = []
+    if getattr(preset, "description", None):
+        out.append(f"  description {_quoted(preset.description)}")
+    focus = getattr(preset, "focus", None)
+    if isinstance(focus, str) and focus:
+        out.append(f"  follow {_quoted(focus)}")  # quoted as the corpus writes it; one name either way (S2)
+    view = getattr(preset, "view", None)
+    if isinstance(view, str) and view:
+        out.append(f"  view {view}")
+    if getattr(preset, "no_evidence", None):
+        out.append(f"  no_evidence {_quoted(preset.no_evidence)}")
+    return out
+
+
+def _short_bend(q):
+    """A bend's quantity: its value and unit plainly (a bend's phrase takes no ends, version 1's grammar, B38)."""
+    unit = numbers.coherent_unit(q.dimension, angle=getattr(q, "angle", 0))
+    return f"{q.value!r}" + (" " + unit if unit else "")
+
+
+class _Statements:
+    """The watches and the stop, statements of the language and no rows of the construct table (section 2.3): a
+    watch on a body's place, velocity or meeting with another, labelled w1, w2, ... in the order they are made, and
+    a stop at a time or when a watch fires."""
+
+    AXES = ("x", "y", "z")
+
+    def __init__(self, axes, names):
+        self.axes, self.names, self.labels = axes, names, {}
+
+    def _component(self, axis):
+        return self.AXES[0 if axis is None else axis]
+
+    def _body(self, object_id):
+        return _name(self.names.get(object_id, object_id))
+
+    def _label(self, result):
+        label = f"w{len(self.labels) + 1}"
+        self.labels[id(result)] = label
+        return label
+
+    def line(self, method, full, result):
+        if method == "watch_position":
+            body, where = self._body(full["object_id"]), self._component(full.get("axis"))
+            reading = f"{body}.{where}"
+            return f"watch {self._label(result)}: {reading} reaches {_quantity(full['x'])}"
+        if method == "watch_velocity":
+            body, where = self._body(full["object_id"]), self._component(full.get("axis"))
+            return f"watch {self._label(result)}: {body}.v.{where} reaches {_quantity(full['v'])}"
+        if method == "watch_meeting":
+            on = "" if full.get("axis") is None else f" on {self._component(full['axis'])}"
+            first, second = self._body(full["first_id"]), self._body(full["second_id"])
+            return f"watch {self._label(result)}: {first} meets {second}{on}"
+        if method == "bend":  # A0.43: a bent assumption, its value as the bend's phrase writes it (S33)
+            value = full["value"]
+            if isinstance(value, bool):
+                text = "on" if value else "off"
+            elif hasattr(value, "dimension"):
+                text = _short_bend(value)
+            else:
+                text = str(value)
+            return f"bend {full['assumption_id']} {text}"
+        if method == "carry_model_error":  # a truncated theory's error, its size, basis and source (item 72)
+            return (f"model error {_quoted(full['label'])} {_quantity(full['size'])} by {_quoted(full['basis'])} "
+                    f"from {_quoted(full['source'])}")
+        if method == "stop_at_time":
+            return f"stop at {_quantity(full['time'])}"
+        if method == "stop_when" and id(full["watch"]) in self.labels:
+            return f"stop when {self.labels[id(full['watch'])]}"
+        return None
+
+
 def _program(preset, scene, calls):
     """The program's text before the printer, and the list of the calls the table makes no row of."""
     names = {}
@@ -249,11 +328,16 @@ def _program(preset, scene, calls):
         if getattr(result, "id", None) is not None and isinstance(getattr(result, "name", None), str):
             names[result.id] = result.name
     title = preset.name.replace("\\", "\\\\").replace('"', '\\"')
-    lines = ["language 1", f'scene "{title}"', f"axes {scene.axes}", f"tier {preset.tier}",
-             f"step {_quantity(scene.step_size)}"]
+    lines = ["language 1", f'scene "{title}"'] + _annotations(preset) + [
+        f"axes {scene.axes}", f"tier {preset.tier}", f"step {_quantity(scene.step_size)}"]
     missing, pending, body = [], [], []
-    for method, explicit, full, _result in kept:
+    statements = _Statements(scene.axes, names)
+    for method, explicit, full, result in kept:
         if method in HEADER_CALLS:
+            continue
+        line = statements.line(method, full, result)
+        if line is not None:
+            body.extend([line, ""])
             continue
         made = _match(method, full)
         if made is None:

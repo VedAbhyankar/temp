@@ -101,6 +101,18 @@ class _Entry:
     uses: frozenset
 
 
+def _reads_as_decimal(value):
+    """Whether the decimal repr of the value, written plainly, reads back to the value's ends: a decimal that no
+    binary64 holds reads to its nearest number widened by one ulp on each side (L13), so `0.01 s` is its own range."""
+    from fractions import Fraction
+    import math
+
+    number = value.value
+    if Fraction(repr(number)) == Fraction(number):
+        return False  # an exact decimal reads to one point, and a range is no point
+    return value.lower == math.nextafter(number, -math.inf) and value.upper == math.nextafter(number, math.inf)
+
+
 def value_text(value):
     """A value with no cause (K3, K4): its number as repr writes it, its unit by K4 (a unit the author wrote
     prints as written, K6), then its ends or `(exactly)`, which follow the unit as the grammar gives them (L8).
@@ -117,6 +129,8 @@ def value_text(value):
         if not text.startswith(number):
             raise PrinterError(f"the text {text!r} of a value does not begin with its number {number!r}")
         return number + suffix + text[len(number):]
+    if _reads_as_decimal(value):
+        return repr(value.value) + suffix  # the decimal reads back to these very ends (one ulp either side, L13)
     if value.upper < 0.0:
         # the ends take no sign (expressions.uncertainty reads NUMBER): a range below zero is written under one
         # minus, on its magnitude, and the unary minus negates its ends exactly

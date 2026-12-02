@@ -54,6 +54,7 @@ calls = [
   { method = "add_spring", args = { name = "name", first_id = "first", anchor = "point", stiffness = "stiffness", rest_length = "rest_length" }, when = "point" },
 ]
 say = "the spring {name} joins {first} and its other end, stiffness {stiffness}"
+slot_say = { stiffness = "its stiffness is {stiffness}", rest_length = "its rest length is {rest_length}" }
 example = '''
 body Dog
   x (0.0, 0.0) m

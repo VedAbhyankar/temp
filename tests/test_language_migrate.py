@@ -31,7 +31,8 @@ from simulation.scene import Scene  # noqa: E402
 
 CORPUS0 = ROOT / "tests" / "language" / "corpus" / "tier0"
 CAUSES = ("surface_pull",)  # the values the Scene holds with no record of their cause (M13: written at the cutover)
-SKIP = ("watch ", "stop ", "bend ", "model error", "# not yet", "#", "language", "scene", "tier")
+SKIP = ("watch ", "stop ", "bend ", "model error", "# not yet", "#", "language", "scene", "tier", "evidence ", "ask ",
+        "compare ")  # the evidence and the questions are written at the cutover (M11), from no call
 
 
 def _constructs(text):
@@ -65,16 +66,25 @@ def test_check_fails_on_a_changed_program(tier0_fresh, tmp_path):
     assert migrate.main(["--tier", "0", "--out", str(folder), "--keys", "CRUISING", "--check"]) == 1
 
 
-def test_tier0_construct_lines_match_the_corpus_bar_the_causes(tier0_fresh):
+def _calls(text, name):
+    """A program's Scene calls with their values, bit for bit, as a multiset: what the run is made of. A cause the
+    corpus states (`-surface_pull(earth)`, `hull(...)`) and the number the migration writes for it make one value."""
+    from collections import Counter
+
+    from simulation.language import pipeline
+
+    form = pipeline.check(text, file=name).form
+    assert form is not None, name
+    return Counter(repr((call.method, tuple(sorted((key, arg.value) for key, arg in call.args.items()))))
+                   for call in form.calls)
+
+
+def test_tier0_migrated_programs_make_the_corpus_calls_bit_for_bit(tier0_fresh):
     differences = []
     for path in sorted(tier0_fresh.glob("*.scene")):
-        ours, corpus = _constructs(path.read_text(encoding="utf-8")), _constructs(
-            (CORPUS0 / path.name).read_text(encoding="utf-8"))
+        ours = _calls(path.read_text(encoding="utf-8"), path.name)
+        corpus = _calls((CORPUS0 / path.name).read_text(encoding="utf-8"), path.name)
         if ours != corpus:
-            corpus_only, ours_only = set(corpus) - set(ours), set(ours) - set(corpus)
-            caused = all(any(cause in line for cause in CAUSES) for line in corpus_only)
-            if caused and len(corpus_only) == len(ours_only):  # each named cause is a number the Scene holds
-                continue
             differences.append(path.stem)
     assert differences == []
 
