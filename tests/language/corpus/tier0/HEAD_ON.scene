@@ -1,8 +1,12 @@
 language 1
 scene "Two trains closing head-on"
+  description "300 m apart at 20 m/s and 10 m/s toward each other: they meet at 10 s, 200 m from the first's start."
+  follow "Eastbound train"
+  view horizontal
+  no_evidence "an idealized pair of trains at constant velocities: no measured meeting is modelled"
 axes 1
 tier 0
-step 0.01 s (0.009999999999999998 to 0.010000000000000002)
+step 0.01 s
 
 body "Eastbound train"
   x 0.0 m

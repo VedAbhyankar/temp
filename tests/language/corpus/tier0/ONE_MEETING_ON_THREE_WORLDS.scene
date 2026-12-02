@@ -1,11 +1,15 @@
 language 1
 scene "One meeting on three worlds"
+  description "A ball dropped from 20 m and one thrown up at 20 m/s meet at 1 s on the Earth, the Moon and Jupiter alike; only the height of the meeting depends on the world."
+  follow "Thrown on Earth"
+  view vertical
+  no_evidence "a thought experiment: each world's pull is an input of the scene, and no measured meeting on any of the three is modelled"
 axes 1
 tier 0
-step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
-model error "the uniform field over the Earth's fall" 6.16556885098684e-05 m/s^2 (6.165568813863531e-05 to 6.165568888110146e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the uniform field over the Moon's fall" 3.739424129383452e-05 m/s^2 (3.7394239005698704e-05 to 3.7394243581970323e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the uniform field over Jupiter's fall" 1.386813620986328e-05 m/s^2 (1.386115507622317e-05 to 1.3875122032283226e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+step 0.001 s
+model error "the uniform field over the Earth's fall" uniform_field_model_error(20 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the uniform field over the Moon's fall" uniform_field_model_error(20 m, moon) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the uniform field over Jupiter's fall" uniform_field_model_error(20 m, jupiter) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 
 body "Dropped on Earth"
   x 20.0 m
@@ -40,5 +44,5 @@ body "Thrown on Jupiter"
   a -surface_pull(jupiter)
 
 watch w3: "Dropped on Jupiter" meets "Thrown on Jupiter"
-stop at 1.2 s (1.1999999999999997 to 1.2000000000000002)
+stop at 1.2 s
 

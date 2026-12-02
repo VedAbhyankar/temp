@@ -646,6 +646,20 @@ def _parts(value):
     return value.components if isinstance(value, Vector) else (value,)
 
 
+def evidence_row(run, question: Evidence):
+    """The row of an `evidence` line (W9) as a preset's evidence function gives it: (theory, prediction, measurement)
+    and, where the line has `with model`, the model error of the run's scene named by the label as a fourth
+    (`Preset.evidence`, `readings.evidence_rows`). A label the scene does not hold is E802 (_Cannot)."""
+    prediction, _ = _value(run, question.prediction)
+    measurement = datasets.find(question.key)[question.label]
+    if question.model_label is None:
+        return (question.theory, prediction, measurement)
+    models = run.scene.model_errors()
+    if question.model_label not in models:
+        raise _Cannot(f"there is no model error {question.model_label!r} in the program")
+    return (question.theory, prediction, measurement, models[question.model_label])
+
+
 def _evidence(run, question: Evidence) -> Answer:
     """evidence (W9, S25): the prediction's range against the dataset's measurement, through simulation.data.compare.
     The model error is the run's scene's, named by its label (`with model`); a label the program does not hold is E802."""

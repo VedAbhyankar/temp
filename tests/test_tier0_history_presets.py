@@ -6,9 +6,11 @@ from fractions import Fraction
 
 import pytest
 
-from mathematics import quantity
+from mathematics import quantity, units_dynamics, vector
+from physics.kinematics import rate_law
+from simulation.datasets import galileo, patriot
 from simulation import presets, readings
-from simulation.presets import tier0_history
+from simulation.presets import evidence_kept, tier0_history
 from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS
 from simulation.scene import Scene
 
@@ -25,6 +27,8 @@ def test_each_explainer_has_its_sections_and_its_code_builds_the_same_scene(pres
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
     namespace = {name: getattr(quantity, name) for name in quantity.__all__}
+    for module in (galileo, patriot, rate_law, units_dynamics, vector):  # what an explainer's code takes from the data
+        namespace.update(vars(module))
     namespace.update(vars(tier0_history), scene=by_hand)
     exec(code, namespace)
     built = presets.load(preset)
@@ -34,7 +38,7 @@ def test_each_explainer_has_its_sections_and_its_code_builds_the_same_scene(pres
 def test_the_patriot_lag_matches_every_row_of_the_gao_table_to_the_digit_printed():
     scene = presets.load(presets.find_preset("PATRIOT_CLOCK"))
     assert scene.run()
-    for theory, prediction, measurement in tier0_history._patriot_evidence(scene):
+    for theory, prediction, measurement in evidence_kept.found_by("PATRIOT_CLOCK")(scene):
         if theory.startswith("24-bit"):
             places = len(str(measurement.value.value).split(".")[1])
             assert f"{prediction.value:.{places}f}" == f"{measurement.value.value:.{places}f}"
@@ -49,7 +53,7 @@ def test_folio_107v_is_passed_within_0_015_beats_of_each_whole_beat():
     assert len(events) == 8 and all(event["validated"] for event in events)
     for n, occurrence in enumerate(scene.occurrences(), start=1):
         assert abs(occurrence.window.value / 0.55 - n) < 0.016
-    k = tier0_history.folio_107v_acceleration()
+    k = galileo.folio_107v_acceleration()
     assert Fraction(k.value).limit_denominator(10000) == Fraction(2 * 289198, 8772)
 
 

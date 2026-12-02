@@ -102,12 +102,14 @@ def test_the_word_none_runs_as_none():
 
 def test_a_refusal_of_the_scene_is_E801_at_the_argument_naming_its_assumption():
     text = BALL_DROP.replace("step 0.001 s", "step -0.001 s")
-    line = text.split("\n")[4]
+    lines = text.split("\n")
+    number = next(n for n, row in enumerate(lines) if row.startswith("step ")) + 1
+    line = lines[number - 1]
     result = R.run(_lowered(text))
     assert not result.ok and not result.stopped
     (error,) = result.errors
     assert error.code == "E801"
-    assert error.primary == errors.Span("BALL_DROP.scene", 5, line.index("-") + 1, len(line))
+    assert error.primary == errors.Span("BALL_DROP.scene", number, line.index("-") + 1, len(line))
     assert "A0.35" in error.help
     assert "a step size must be a surely positive time" in error.message
 
@@ -120,7 +122,7 @@ def test_a_failure_with_no_assumption_behind_it_is_E901(monkeypatch):
     result = R.run(_lowered(BALL_DROP))
     (error,) = result.errors
     assert error.code == "E901"
-    assert error.primary.line == 6  # the statement the lowering made, `planet earth`
+    assert error.primary.line == BALL_DROP.split("\n").index("planet earth") + 1  # the statement the lowering made, `planet earth`
     assert error.message.startswith("the compiler failed on this line: KeyError")
 
 

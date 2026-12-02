@@ -1,17 +1,21 @@
 language 1
 scene "The meeting of two ranges"
+  description "Achilles at 10 m/s and a tortoise 100 m ahead at 1 m/s, each with its range: the meeting is an interval, 11.115 s to within 0.25 s."
+  follow "Achilles"
+  view horizontal
+  no_evidence "a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"
 axes 1
 tier 0
-step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+step 0.001 s
 
 body Achilles
   x 0.0 m
-  v 10.0 m/s (9.899999999999999 to 10.100000000000001)
+  v 10.0 m/s +- 0.1 m/s
   a 0.0 m/s^2
 
 body Tortoise
-  x 100.0 m (99.5 to 100.5)
-  v 1.0 m/s (0.9499999999999998 to 1.0500000000000003)
+  x 100.0 m +- 0.5 m
+  v hull(0.95 m/s, 1.05 m/s)
   a 0.0 m/s^2
 
 watch w1: Achilles meets Tortoise

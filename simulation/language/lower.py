@@ -1161,7 +1161,15 @@ class _Lowering:
                 return F.Text(self._item_text(items[0]))
             outcome = evaluate.expression(items[0].expression, file=self.file, sources=self.sources, env=self.env)
             return self._value(outcome, count=bool(_INTEGER.fullmatch(text)))
-        return tuple(F.Word(self._item_text(item)) for item in items if item.connective is None)
+        return tuple(self._annotation_item(item) for item in items if item.connective is None)
+
+    def _annotation_item(self, item):
+        """One item of an annotation that lists several: a word as a word, an expression (`steps 0.1 s, 0.05 s`,
+        B40b) as its value, evaluated as a single annotation's is."""
+        if item.word is None and item.expression is not None:
+            outcome = evaluate.expression(item.expression, file=self.file, sources=self.sources, env=self.env)
+            return self._value(outcome)
+        return F.Word(self._item_text(item))
 
     def _tier(self, stanced) -> F.Tier:
         stated = None

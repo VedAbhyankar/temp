@@ -210,7 +210,7 @@ def test_a_view_that_does_not_show_the_scene_is_E422_at_the_view_word():
     result, _ = run(HEADER + "  view solid\naxes 2\nbody Ball\n  x (0, 0) m\n")
     error = only(result, "E422")
     assert error.message == "the view solid does not show a scene of 2 axes."
-    assert error.help == "the views for 2 axes: plane or systems."
+    assert error.help == "the views for 2 axes: vertical, horizontal, plane or systems."
 
 
 def test_a_view_that_suits_the_axes_is_accepted():

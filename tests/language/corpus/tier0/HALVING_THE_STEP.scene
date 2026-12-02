@@ -1,15 +1,20 @@
 language 1
 scene "Halving the time step"
+  description "The spec's third scenario: the same drop at 0.1 s and 0.05 s steps lands at different moments."
+  follow "Ball"
+  view vertical
+  steps 0.1 s, 0.05 s
+  no_evidence "a method case: it shows how the step sets the answer, and no measured motion is modelled"
 axes 1
 tier 0
-step 0.1 s (0.09999999999999999 to 0.10000000000000002)
+step 0.1 s
 
 body Ball
   x 20.0 m
   v 0.0 m/s
   a -surface_pull(earth)
 
-model error "the uniform field over the fall" 6.16556885098684e-05 m/s^2 (6.165568813863531e-05 to 6.165568888110146e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the uniform field over the fall" uniform_field_model_error(20 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 watch w1: Ball.x reaches 0.0 m
 stop when w1
 

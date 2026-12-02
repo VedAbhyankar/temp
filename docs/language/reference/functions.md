@@ -19,6 +19,8 @@ Each function is a name, its arguments in order and a result type. Calls are typ
 - [`cross`](#cross)
 - [`angle`](#angle)
 - [`surface_pull`](#surface_pull)
+- [`uniform_field_model_error`](#uniform_field_model_error)
+- [`hull`](#hull)
 
 ## `polar`
 
@@ -263,3 +265,45 @@ let answer = surface_pull(earth)
 ```
 
 It evaluates to `9.82022 ± 3.5e-06 m/s^2`.
+
+## `uniform_field_model_error`
+
+```
+uniform_field_model_error(h, p) -> Q(m s^-2, 0)
+```
+
+| Argument | Type |
+|---|---|
+| h | Q(m, 0) |
+| p | word of the planets of uniform_field.PLANETS |
+
+The result is `Q(m s^-2, 0)`. The engine function is `simulation.uniform_field.uniform_field_model_error`. The row needs tier 0; the assumption is A0.14; the version is 1.
+
+Example:
+
+```scene
+let answer = uniform_field_model_error(20 m, earth)
+```
+
+It evaluates to `6.16557e-05 ± 1.2e-11 m/s^2`.
+
+## `hull`
+
+```
+hull(a, b) -> Q(D, k)
+```
+
+| Argument | Type |
+|---|---|
+| a | Q(D, k) |
+| b | Q(D, k) |
+
+The result is `Q(D, k)`. The engine function is `mathematics.quantity.between`. The row needs tier 0; the assumption is A0.21; the version is 1.
+
+Example:
+
+```scene
+let answer = hull(2 m, 3 m)
+```
+
+It evaluates to `2.5 ± 0.5 m`.

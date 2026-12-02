@@ -1,8 +1,12 @@
 language 1
 scene "A chase on a moving deck"
+  description "A cat chases a mouse on a ship's deck moving at 5 m/s and on the quay: both cats catch their mice at 4 s, 8 m from where the chase began, as measured from where it is run."
+  follow "Cat on deck"
+  view horizontal
+  no_evidence "a thought experiment: the catch follows from the relative motion of deck and quay, and no measured chase is modelled"
 axes 1
 tier 0
-step 0.01 s (0.009999999999999998 to 0.010000000000000002)
+step 0.01 s
 
 body Mast
   x 0.0 m

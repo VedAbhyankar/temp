@@ -123,3 +123,33 @@ tier = "0"
 assumption = "A5.27"
 since = 1
 example = "surface_pull(earth)"
+
+[[function]]
+name = "uniform_field_model_error"
+args = [ { name = "h", type = "Q(m, 0)" }, { name = "p", type = "word of the planets of uniform_field.PLANETS" } ]
+result = "Q(m s^-2, 0)"
+by = "simulation.uniform_field.uniform_field_model_error"
+tier = "0"
+assumption = "A0.14"
+since = 1
+example = "uniform_field_model_error(20 m, earth)"
+
+[[function]]
+name = "hull"
+args = [ { name = "a", type = "Q(D, k)" }, { name = "b", type = "Q(D, k)" } ]
+result = "Q(D, k)"
+by = "mathematics.quantity.between"
+tier = "0"
+assumption = "A0.21"
+since = 1
+example = "hull(2 m, 3 m)"
+
+[[function]]
+name = "riccioli_drag_shift"
+args = []
+result = "Q(1, 0)"
+by = "simulation.datasets.timed_falls.riccioli_drag_shift_quantity"
+tier = "0"
+assumption = "A0.40"
+since = 1
+example = "riccioli_drag_shift()"

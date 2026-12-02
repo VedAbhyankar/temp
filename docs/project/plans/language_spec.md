@@ -750,6 +750,7 @@ Each maps to a field of `simulation/presets/preset.py`'s `Preset`.
 | stacked | `stacked` | `stacked` |
 | steps | `steps <time> { , <time> }` | `compare`, the step sizes run side by side |
 | saved | `saved <text>` | `saved`, the key of a saved run in `simulation.presets.saved_runs` |
+| no evidence | `no_evidence <text>` | `no_evidence`, the reason a preset with no `evidence` line has none (§12.5, B40b) |
 
 The preset's `tier` is the program's tier (rule S30); its `evidence` is the program's `evidence` lines (rule S25); its
 `key` is the file's name without `.scene`; its `explainer` is found by the key, as now. The default of each annotation
@@ -1593,8 +1594,8 @@ S34. The scene's axis count N is the n of every vector type in a slot of the mod
 of probe C19); a program with no vector has N = 1. Vectors of two counts are refused, each at its own span (E419; on
 `main` the error stood at line 1, probe C10). A stated `axes` must equal N where the program writes a vector (E420); a
 bend of A1.14 admits N = 4. The `view` annotation's default is `vertical` for N = 1, `plane` for 2 and `solid` for 3
-(`Preset.from_program`); a stated view must suit N: `vertical` and `horizontal` for 1, `plane` for 2, `solid` for 3,
-`systems` for any (E422).
+(`Preset.from_program`); a stated view must suit N: `vertical` and `horizontal` for 1 or 2, `plane` for 2, `solid` for 3,
+`systems` for any (E422; the line views of a plane scene are B40b's ruling, section 12.5).
 
 ```
 ...
@@ -2584,7 +2585,7 @@ K5. The canonical order of a program's statements, in groups separated by one bl
 
 1. the version line;
 2. the header, `scene "TITLE"`, and its annotations in the order description, follow, view, show, strobe, stacked,
-   steps, saved, the words of `show` in the order of `SHOWS`;
+   steps, saved, no_evidence, the words of `show` in the order of `SHOWS`;
 3. the tier line;
 4. the includes;
 5. the lets, the params and the sweeps, each after the names it uses, otherwise in the program's order;
@@ -3494,6 +3495,14 @@ amended where the ruling changes it.
   A film statement lies in a scene file only. The layout `plane` (a generic drawing of a scene's bodies on its axes, with
   their trails and readings) is added to `viz/film`, since the default film needs one. The codes are E428 to E431 and
   E611.
+- B40b, the annotation `no_evidence` (section 2.7): Stop 1 added `Preset.no_evidence`, the reason a preset with no
+  evidence has none (a thought experiment, an alternate universe, a method case), counted as lacking where it is None
+  (item 94). It is the ninth annotation, `no_evidence <text>`, last in K5's order; a program with an `evidence` line
+  states none (the preset constructor refuses both). The checker takes any word of `ANNOTATIONS` as the header's.
+- B40b, a line view of a plane scene (S34): `vertical` and `horizontal` suit a scene of 1 or 2 axes, since the sandbox
+  draws a plane scene's height or run as a line (`viz/app.py`, `track.set_vertical`), and BALL_DROP, a scene of 2
+  axes, has always carried the view `vertical`. The first reading allowed them for 1 axis only (E422), which refused
+  the preset's own view. `plane` stays for 2, `solid` for 3, `systems` for any; E422's help for 2 axes lists the four.
 - note 161 (owner's ruling, owner_notes_2026-10-11.md): every multi-word word of a word slot becomes one snake_case
   identifier in version 1: `explicit_euler`, `symplectic_euler`, `velocity_verlet`. The construct table's `words` take one
   identifier each with an `engine` column, which the lowering passes to the Scene (`velocity verlet`). The old two-word

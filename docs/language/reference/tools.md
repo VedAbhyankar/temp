@@ -125,12 +125,21 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
   "version": 1,
   "source": {
     "path": "tests/language/corpus/tier0/BALL_DROP.scene",
-    "sha256": "2283048674c83f97a172634c88698d831ad831f67200f22750845d71147a8833",
+    "sha256": "a98c892ca47c6f27db9bc212dfcf1a637fdb6500c1467bf47ce85059292b2ae4",
     "parts": []
   },
   "header": {
     "title": {
       "text": "Ball dropped from 20 m"
+    },
+    "description": {
+      "text": "The spec's first scenario: a ball let go from rest lands 2.02 s later at 19.8 m/s."
+    },
+    "follow": {
+      "text": "Ball"
+    },
+    "view": {
+      "word": "vertical"
     }
   },
   "tier": {
@@ -146,14 +155,14 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "method": "set_axes",
       "phase": 2,
       "word": "axes",
-      "span": "tests/language/corpus/tier0/BALL_DROP.scene:3:1-7",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:6:1-7",
       "args": {
         "axes": {
           "value": {
             "count": 2
           },
           "cause": "2",
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:3:6-6"
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:6:6-6"
         }
       }
     },
@@ -161,7 +170,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "method": "set_step_size",
       "phase": 2,
       "word": "step",
-      "span": "tests/language/corpus/tier0/BALL_DROP.scene:5:1-13",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:8:1-13",
       "args": {
         "dt": {
           "value": {
@@ -180,7 +189,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
             "angle": 0
           },
           "cause": "0.001 s",
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:5:6-12"
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:8:6-12"
         }
       }
     },
@@ -188,13 +197,13 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "method": "set_planet",
       "phase": 2,
       "word": "planet",
-      "span": "tests/language/corpus/tier0/BALL_DROP.scene:6:1-13",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:9:1-13",
       "args": {
         "planet": {
           "value": {
             "word": "earth"
           },
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:6:8-12"
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:9:8-12"
         }
       }
     },
@@ -202,7 +211,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "method": "carry_model_error",
       "phase": 2,
       "word": "model",
-      "span": "tests/language/corpus/tier0/BALL_DROP.scene:13:1-242",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:16:1-205",
       "args": {
         "label": {
           "value": {
@@ -225,8 +234,8 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
             ],
             "angle": 0
           },
-          "cause": "6.16556885098684e-05 m/s^2 (6.165568813863531e-05 to 6.165568888110146e-05)",
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:13:47-121"
+          "cause": "uniform_field_model_error(20 m, earth)",
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:16:47-84"
         },
         "basis": {
           "value": {
@@ -244,13 +253,13 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "method": "add_body",
       "phase": 3,
       "word": "body",
-      "span": "tests/language/corpus/tier0/BALL_DROP.scene:8:1-1",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:11:1-1",
       "args": {
         "name": {
           "value": {
             "text": "Ball"
           },
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:8:6-9"
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:11:6-9"
         },
         "x": {
           "value": {
@@ -288,7 +297,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
             ]
           },
           "cause": "(0.0, 20.0) m",
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:10:5-17"
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:13:5-17"
         },
         "v": {
           "value": {
@@ -326,7 +335,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
             ]
           },
           "cause": "(0.0, 0.0) m/s",
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:11:5-18"
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:14:5-18"
         },
         "mass": {
           "value": {
@@ -345,7 +354,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
             "angle": 0
           },
           "cause": "1.0 kg",
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:9:8-13"
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:12:8-13"
         }
       }
     },
@@ -353,7 +362,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "method": "watch_position",
       "phase": 5,
       "word": "watch",
-      "span": "tests/language/corpus/tier0/BALL_DROP.scene:14:1-31",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:17:1-31",
       "args": {
         "object_id": {
           "value": {
@@ -380,7 +389,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
             "angle": 0
           },
           "cause": "0.0 m",
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:14:26-30"
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:17:26-30"
         },
         "axis": {
           "value": {
@@ -393,7 +402,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "method": "stop_when",
       "phase": 6,
       "word": "stop",
-      "span": "tests/language/corpus/tier0/BALL_DROP.scene:15:1-13",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:18:1-13",
       "args": {
         "watch": {
           "value": {
@@ -461,17 +470,20 @@ A real invocation, with its output and exit status:
 $ python tools/world.py explain tests/language/corpus/tier0/BALL_DROP.scene
 BALL_DROP.scene, written in language 1.
   line 2   The scene is called "Ball dropped from 20 m".
-  line 3   The scene's number of axes is 2.
-  line 4   The scene stands on Tier 0.
-  line 5   Each step advances the time by 0.001 s, exact.
-  line 6   The scene stands on earth.
-  line 8   A body named Ball.
-  line 9   Ball's mass is 1.0 kg, exact.
-  line 10  Ball starts at (0.0, 20.0) m.
-  line 11  Ball moves at (0.0, 0.0) m/s.
-  line 13  The model error of "the uniform field over the drop" is 6.16556885098684e-05 m/s^2 (6.165568813863531e-05 to 6.165568888110146e-05), by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)".
-  line 14  A watch named w1 fires when Ball.y reaches 0.0 m.
-  line 15  The run stops when w1 fires.
+  line 3   The scene's description annotation is stated.
+  line 4   The scene's follow annotation is stated.
+  line 5   The scene's view annotation is stated.
+  line 6   The scene's number of axes is 2.
+  line 7   The scene stands on Tier 0.
+  line 8   Each step advances the time by 0.001 s, exact.
+  line 9   The scene stands on earth.
+  line 11  A body named Ball.
+  line 12  Ball's mass is 1.0 kg, exact.
+  line 13  Ball starts at (0.0, 20.0) m.
+  line 14  Ball moves at (0.0, 0.0) m/s.
+  line 16  The model error of "the uniform field over the drop" is uniform_field_model_error(20 m, earth), by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)".
+  line 17  A watch named w1 fires when Ball.y reaches 0.0 m.
+  line 18  The run stops when w1 fires.
 Left to the language:
   integrator explicit_euler, the Scene's default (A5.7).
 The scene stands on Tier 0, as stated; each construct it holds needs Tier 0.
