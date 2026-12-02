@@ -434,7 +434,8 @@
         "assumption": "A5.7",
         "sentence": "integrator explicit_euler, the Scene's default"
       }
-    ]
+    ],
+    "film": null
   },
   "externals": {
     "parts": [

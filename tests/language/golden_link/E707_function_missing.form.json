@@ -5,12 +5,21 @@
     "version": 1,
     "source": {
       "path": "BALL_DROP.scene",
-      "sha256": "2283048674c83f97a172634c88698d831ad831f67200f22750845d71147a8833",
+      "sha256": "1a7d5acf6146b5658342590644852d5dfee2a95047e4b2469b1ed109f1a923b2",
       "parts": []
     },
     "header": {
       "title": {
         "text": "Ball dropped from 20 m"
+      },
+      "description": {
+        "text": "The spec's first scenario: a ball let go from rest lands 2.02 s later at 19.8 m/s."
+      },
+      "follow": {
+        "word": "Ball"
+      },
+      "view": {
+        "word": "vertical"
       }
     },
     "tier": {
@@ -26,14 +35,14 @@
         "method": "set_axes",
         "phase": 2,
         "word": "axes",
-        "span": "BALL_DROP.scene:3:1-7",
+        "span": "BALL_DROP.scene:6:1-7",
         "args": {
           "axes": {
             "value": {
               "count": 2
             },
             "cause": "2",
-            "span": "BALL_DROP.scene:3:6-6"
+            "span": "BALL_DROP.scene:6:6-6"
           }
         }
       },
@@ -41,7 +50,7 @@
         "method": "set_step_size",
         "phase": 2,
         "word": "step",
-        "span": "BALL_DROP.scene:5:1-13",
+        "span": "BALL_DROP.scene:8:1-13",
         "args": {
           "dt": {
             "value": {
@@ -60,7 +69,7 @@
               "angle": 0
             },
             "cause": "0.001 s",
-            "span": "BALL_DROP.scene:5:6-12"
+            "span": "BALL_DROP.scene:8:6-12"
           }
         }
       },
@@ -68,13 +77,13 @@
         "method": "set_planet",
         "phase": 2,
         "word": "planet",
-        "span": "BALL_DROP.scene:6:1-13",
+        "span": "BALL_DROP.scene:9:1-13",
         "args": {
           "planet": {
             "value": {
               "word": "earth"
             },
-            "span": "BALL_DROP.scene:6:8-12"
+            "span": "BALL_DROP.scene:9:8-12"
           }
         }
       },
@@ -82,7 +91,7 @@
         "method": "carry_model_error",
         "phase": 2,
         "word": "model",
-        "span": "BALL_DROP.scene:13:1-242",
+        "span": "BALL_DROP.scene:16:1-205",
         "args": {
           "label": {
             "value": {
@@ -105,8 +114,8 @@
               ],
               "angle": 0
             },
-            "cause": "6.16556885098684e-05 m/s^2 (6.165568813863531e-05 to 6.165568888110146e-05)",
-            "span": "BALL_DROP.scene:13:47-121"
+            "cause": "uniform_field_model_error(20 m, earth)",
+            "span": "BALL_DROP.scene:16:47-84"
           },
           "basis": {
             "value": {
@@ -121,16 +130,58 @@
         }
       },
       {
+        "method": "carry_model_error",
+        "phase": 2,
+        "word": "model",
+        "span": "BALL_DROP.scene:17:1-236",
+        "args": {
+          "label": {
+            "value": {
+              "text": "the air's share of the fall"
+            }
+          },
+          "size": {
+            "value": {
+              "quantity": [
+                "0.06248795663116291",
+                "0.06248795663116291",
+                "0.06248795663116291"
+              ],
+              "dimension": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "angle": 0
+            },
+            "cause": "riccioli_drag_shift()",
+            "span": "BALL_DROP.scene:17:43-63"
+          },
+          "basis": {
+            "value": {
+              "text": "sourced estimate"
+            }
+          },
+          "source": {
+            "value": {
+              "text": "Riccioli 1651, p. 387, class IV, row 1: a 10-ounce ball 15 feet behind a 20-ounce ball of one size after 280 feet, scaled to 8 ounces as (A/m)"
+            }
+          }
+        }
+      },
+      {
         "method": "add_body",
         "phase": 3,
         "word": "body",
-        "span": "BALL_DROP.scene:8:1-1",
+        "span": "BALL_DROP.scene:11:1-1",
         "args": {
           "name": {
             "value": {
               "text": "Ball"
             },
-            "span": "BALL_DROP.scene:8:6-9"
+            "span": "BALL_DROP.scene:11:6-9"
           },
           "x": {
             "value": {
@@ -168,7 +219,7 @@
               ]
             },
             "cause": "(0.0, 20.0) m",
-            "span": "BALL_DROP.scene:10:5-17"
+            "span": "BALL_DROP.scene:13:5-17"
           },
           "v": {
             "value": {
@@ -206,7 +257,7 @@
               ]
             },
             "cause": "(0.0, 0.0) m/s",
-            "span": "BALL_DROP.scene:11:5-18"
+            "span": "BALL_DROP.scene:14:5-18"
           },
           "mass": {
             "value": {
@@ -225,7 +276,7 @@
               "angle": 0
             },
             "cause": "1.0 kg",
-            "span": "BALL_DROP.scene:9:8-13"
+            "span": "BALL_DROP.scene:12:8-13"
           }
         }
       },
@@ -233,7 +284,7 @@
         "method": "watch_position",
         "phase": 5,
         "word": "watch",
-        "span": "BALL_DROP.scene:14:1-31",
+        "span": "BALL_DROP.scene:18:1-31",
         "args": {
           "object_id": {
             "value": {
@@ -260,7 +311,7 @@
               "angle": 0
             },
             "cause": "0.0 m",
-            "span": "BALL_DROP.scene:14:26-30"
+            "span": "BALL_DROP.scene:18:26-30"
           },
           "axis": {
             "value": {
@@ -273,7 +324,7 @@
         "method": "stop_when",
         "phase": 6,
         "word": "stop",
-        "span": "BALL_DROP.scene:15:1-13",
+        "span": "BALL_DROP.scene:19:1-13",
         "args": {
           "watch": {
             "value": {
@@ -289,10 +340,54 @@
     "watches": [
       {
         "label": "w1",
-        "call": 5
+        "call": 6
       }
     ],
-    "questions": [],
+    "questions": [
+      {
+        "kind": "evidence",
+        "span": "BALL_DROP.scene:20:1-179",
+        "label": null,
+        "args": {
+          "theory": {
+            "text": "Law of fall: height fallen as t^2 from rest"
+          },
+          "prediction": {
+            "question": {
+              "kind": "literal",
+              "span": "BALL_DROP.scene:20:57-57",
+              "label": null,
+              "args": {
+                "value": {
+                  "quantity": [
+                    "2.0",
+                    "2.0",
+                    "2.0"
+                  ],
+                  "dimension": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "angle": 0
+                }
+              }
+            }
+          },
+          "key": {
+            "text": "TIMED_FALLS"
+          },
+          "label": {
+            "text": "Riccioli 1651, the power of the time in h = c n^b"
+          },
+          "model": {
+            "text": "the air's share of the fall"
+          }
+        }
+      }
+    ],
     "defaults": [
       {
         "construct": "integrator",
@@ -303,11 +398,18 @@
         "assumption": "A5.7",
         "sentence": "integrator explicit_euler, the Scene's default"
       }
-    ]
+    ],
+    "film": null
   },
   "externals": {
     "parts": [],
-    "records": [],
+    "records": [
+      {
+        "key": "TIMED_FALLS",
+        "label": "Riccioli 1651, the power of the time in h = c n^b",
+        "span": "BALL_DROP.scene:20:1-179"
+      }
+    ],
     "functions": [
       {
         "name": "cube_root",
