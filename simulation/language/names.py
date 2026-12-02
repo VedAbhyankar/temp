@@ -576,14 +576,10 @@ class _Names:
                 continue
             if name == "name" and (slot_type in ("text", "name") or slot_type.startswith("name ")):
                 token = _item_name(item)
-<<<<<<< HEAD
                 if token is not None:  # S4, D10: a name "per body" (a force's) is in its body's namespace
                     per_body = slot_type.endswith(" per body") and body is not None
-                    self.declare(row.word, token, owner=body.text if per_body else None)
-=======
-                if token is not None:
-                    self.declare(row.declares or row.word, token)  # K9: a static body is a body where one is wanted
->>>>>>> origin/language/k9
+                    # K9: a static body is a body where one is wanted (row.declares)
+                    self.declare(row.declares or row.word, token, owner=body.text if per_body else None)
                 continue
             if slot_type.startswith("word:"):
                 continue

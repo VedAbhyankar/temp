@@ -90,16 +90,12 @@ def _banner(page: Path) -> str:
 
 
 # The declarations an example refers to but does not hold: they are shown with it, so the example checks as written.
-<<<<<<< HEAD
 TWO_CARTS = "axes 2\nbody Cart\n  x (0.0, 0.0) m\n\nbody Car\n  x (1.0, 0.0) m\n\n"  # K4: the Tier 2 examples' bodies
 CONTEXT = {"accelerate": "body Ball\n  x 0.0 m\n\n", "force": TWO_CARTS, "pair": TWO_CARTS, "frame": TWO_CARTS,
-           "unregister": "body Ball\n  x 0.0 m\n\n"}
-=======
-CONTEXT = {"accelerate": "body Ball\n  x 0.0 m\n\n", "friction": "body Floor\n  x 0.0 m\nbody Ball\n  x 1.0 m\n\n"}
+           "unregister": "body Ball\n  x 0.0 m\n\n", "friction": "body Floor\n  x 0.0 m\nbody Ball\n  x 1.0 m\n\n"}
 # The codes an example may hold while the construct it needs waits on a later sprint. static's shape is a property that
 # sprint K8 adds (tier06.toml); until then its example gives E222, and the page shows the code with its sprint.
 WAITING = {"static": {"E222": "the shape property, which sprint K8 adds to tier06.toml"}}
->>>>>>> origin/language/k9
 
 
 def _checked(body: str, label: str, *, stop: bool = True, waiting: dict | None = None) -> Checked:
