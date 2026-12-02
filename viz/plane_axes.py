@@ -11,13 +11,16 @@ one step with its length written beside it. Drawing only: every number is the pr
 import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QPen
+from PySide6.QtGui import QBrush, QColor, QLinearGradient, QPen
 
+from viz import theme
+from viz.body_drawing import cased_text
 from viz.formatting import nice_step, number
 from viz.projection import grid_values
 
 LEFT_BAND = 40  # pixels of the left edge the y numbers stand in
 BOTTOM_BAND = 20  # pixels of the bottom edge the x numbers stand in
+MINOR_FROM = 14.0  # pixels: minor grid lines are drawn once they are this far apart
 SI_PREFIXES = (
     (1e12, "T"), (1e9, "G"), (1e6, "M"), (1e3, "k"), (1.0, ""), (1e-3, "m"), (1e-6, "µ"),
     (1e-9, "n"), (1e-12, "p"), (1e-15, "f"),
@@ -47,20 +50,32 @@ class PlaneAxes:
         return nice_step(max(x_high - x_low, y_high - y_low), 10)
 
     def _draw_grid_lines(self, painter, projection, ink, step):
-        """The lines of the grid and, at x = 0 and y = 0, the axes a little darker; the
+        """The lines of the grid, major at each step and minor at a fifth of it once those
+        are MINOR_FROM pixels apart, and, at x = 0 and y = 0, the axes a little firmer; the
         ground, where there is one, is drawn by the caller in place of y = 0."""
         (x_low, x_high), (y_low, y_high) = projection.visible()
-        faint, axis = self._quiet(ink, 16), self._quiet(ink, 80)
+        width, height = self.width(), self.height()
+        minor = step / MINOR
+        if minor * projection.scale >= MINOR_FROM:
+            painter.setPen(QPen(QColor(theme.GRID_MINOR), theme.HAIRLINE))
+            for x in grid_values(x_low, x_high, minor):
+                px = projection.to_screen(x, 0.0)[0]
+                painter.drawLine(QPointF(px, 0.0), QPointF(px, height))
+            for y in grid_values(y_low, y_high, minor):
+                py = projection.to_screen(0.0, y)[1]
+                painter.drawLine(QPointF(0.0, py), QPointF(width, py))
+        major = QPen(QColor(theme.GRID_MAJOR), theme.HAIRLINE)
+        axis = QPen(QColor(theme.AXIS), theme.AXIS_WIDTH)
         for x in grid_values(x_low, x_high, step):
             px = projection.to_screen(x, 0.0)[0]
-            painter.setPen(QPen(axis if x == 0.0 else faint, 1.0))
-            painter.drawLine(QPointF(px, 0.0), QPointF(px, self.height()))
+            painter.setPen(axis if x == 0.0 else major)
+            painter.drawLine(QPointF(px, 0.0), QPointF(px, height))
         for y in grid_values(y_low, y_high, step):
             py = projection.to_screen(0.0, y)[1]
             if y == 0.0 and self.has_ground:
                 continue
-            painter.setPen(QPen(axis if y == 0.0 else faint, 1.0))
-            painter.drawLine(QPointF(0.0, py), QPointF(self.width(), py))
+            painter.setPen(axis if y == 0.0 else major)
+            painter.drawLine(QPointF(0.0, py), QPointF(width, py))
 
     def _draw_frame(self, painter, projection, ink, step):
         """The two bands along the bottom and left edges with the ticks and their numbers in
@@ -68,15 +83,22 @@ class PlaneAxes:
         (x_low, x_high), (y_low, y_high) = projection.visible()
         factor, prefix = si_prefix(step)
         width, height = self.width(), self.height()
-        paper = QColor(self.palette().base().color())
-        paper.setAlpha(225)
-        hairline = self._quiet(ink, 40)
-        painter.fillRect(QRectF(0.0, height - BOTTOM_BAND, width, BOTTOM_BAND), paper)
-        painter.fillRect(QRectF(0.0, 0.0, LEFT_BAND, height - BOTTOM_BAND), paper)
-        painter.setPen(QPen(hairline, 1.0))
+        # The bands fade into the view, so what lies under them shows through, dimmed.
+        bottom = QLinearGradient(QPointF(0.0, height), QPointF(0.0, height - BOTTOM_BAND))
+        bottom.setColorAt(0.0, theme.colour(theme.PAPER, 245))
+        bottom.setColorAt(0.6, theme.colour(theme.PAPER, 215))
+        bottom.setColorAt(1.0, theme.colour(theme.PAPER, 150))
+        left = QLinearGradient(QPointF(0.0, 0.0), QPointF(LEFT_BAND, 0.0))
+        left.setColorAt(0.0, theme.colour(theme.PAPER, 245))
+        left.setColorAt(0.7, theme.colour(theme.PAPER, 215))
+        left.setColorAt(1.0, theme.colour(theme.PAPER, 150))
+        painter.fillRect(QRectF(0.0, height - BOTTOM_BAND, width, BOTTOM_BAND), QBrush(bottom))
+        painter.fillRect(QRectF(0.0, 0.0, LEFT_BAND, height - BOTTOM_BAND), QBrush(left))
+        painter.setPen(QPen(QColor(theme.LINE), 1.0))
         painter.drawLine(QPointF(0.0, height - BOTTOM_BAND), QPointF(width, height - BOTTOM_BAND))
         painter.drawLine(QPointF(LEFT_BAND, 0.0), QPointF(LEFT_BAND, height - BOTTOM_BAND))
-        text, tick = self._quiet(ink, 190), self._quiet(ink, 130)
+        text, tick = QColor(theme.INK_2), QColor(theme.INK_3)
+        painter.setFont(theme.font(painter.font(), "tick"))
         metrics = painter.fontMetrics()
         minor = step / MINOR
         for x in grid_values(x_low, x_high, minor):
@@ -108,12 +130,15 @@ class PlaneAxes:
                 painter.drawText(QRectF(2, py - 8, LEFT_BAND - 9, 16),
                                  Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
                                  number(y / factor, 6))  # fmt: skip
-        painter.setPen(text)
         unit = f"({prefix}m)"
-        painter.drawText(QRectF(2, 3, LEFT_BAND - 4, 15),
-                         Qt.AlignmentFlag.AlignCenter, f"y {unit}")  # fmt: skip
+        painter.setPen(QColor(theme.INK))
+        painter.drawText(QRectF(3, 3, LEFT_BAND + 10, 15),
+                         Qt.AlignmentFlag.AlignLeft, f"y {unit}")  # fmt: skip
+        painter.fillRect(QRectF(width - 58, height - BOTTOM_BAND + 1, 58, BOTTOM_BAND - 1),
+                         theme.colour(theme.PAPER, 245))  # fmt: skip
         painter.drawText(QRectF(width - 74, height - BOTTOM_BAND + 5, 70, 15),
                          Qt.AlignmentFlag.AlignRight, f"x {unit}")  # fmt: skip
+        painter.setFont(theme.font(painter.font(), "label"))
         self._draw_scale_bar(painter, projection, ink, step)
 
     def _draw_scale_bar(self, painter, projection, ink, step):
@@ -123,15 +148,17 @@ class PlaneAxes:
             return
         factor, prefix = si_prefix(step)
         label = length_text(step, factor, prefix)
-        right, base = self.width() - 16.0, self.height() - BOTTOM_BAND - 14.0
+        right, base = self.width() - 18.0, self.height() - BOTTOM_BAND - 16.0
         left = right - length
-        pen = QPen(self._quiet(ink, 210), 2.0, Qt.PenStyle.SolidLine, Qt.PenCapStyle.FlatCap)
-        painter.setPen(pen)
-        painter.drawLine(QPointF(left, base), QPointF(right, base))
-        painter.drawLine(QPointF(left, base - 4), QPointF(left, base + 4))
-        painter.drawLine(QPointF(right, base - 4), QPointF(right, base + 4))
-        wide = painter.fontMetrics().horizontalAdvance(label)
-        self._backed_text(
-            painter, QRectF(right - length / 2 - wide / 2 - 1, base - 20, wide + 4, 15), label,
-            self._quiet(ink, 210),
-        )  # fmt: skip
+        painter.setFont(theme.font(painter.font(), "tick"))
+        metrics = painter.fontMetrics()
+        wide = metrics.horizontalAdvance(label)
+        casing = QPen(theme.colour(theme.PAPER, 220), 4.0, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
+        pen = QPen(QColor(theme.INK_2), 1.5, Qt.PenStyle.SolidLine, Qt.PenCapStyle.FlatCap)
+        for each in (casing, pen):
+            painter.setPen(each)
+            painter.drawLine(QPointF(left, base), QPointF(right, base))
+            painter.drawLine(QPointF(left, base - 4), QPointF(left, base + 3))
+            painter.drawLine(QPointF(right, base - 4), QPointF(right, base + 3))
+        cased_text(painter, QPointF(right - length / 2 - wide / 2, base - 6), label, theme.INK)
+        painter.setFont(theme.font(painter.font(), "label"))

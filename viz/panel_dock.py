@@ -19,6 +19,8 @@ from PySide6.QtCore import QSettings
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QApplication, QTabBar, QToolButton
 
+from viz import theme
+
 VECTORS = "Vectors"
 STOP = "Stop controls"
 KEY = "panels/open"
@@ -38,6 +40,7 @@ class PanelDock:
 
     def __init__(self, window, tips, settings=None):
         self.window = window
+        theme.apply(window)  # the window's controls in the sandbox's visual system (viz.theme)
         self.settings = settings
         self.side = window.side_tabs
         self.drawer = window.drawer
@@ -72,7 +75,10 @@ class PanelDock:
         button = QToolButton()
         button.setText("\u00d7")
         button.setAutoRaise(True)
-        button.setStyleSheet("QToolButton { padding: 0px; color: #5b616b; }")
+        button.setStyleSheet(
+            f"QToolButton {{ padding: 0px; color: {theme.INK_3}; border: none; border-radius: 8px; }}"
+            f"QToolButton:hover {{ color: {theme.INK}; background: {theme.HOVER}; }}"
+        )
         button.setToolTip("Put this panel away (Panels brings it back)")
         button.setFixedSize(16, 16)
         button.clicked.connect(lambda: self.close(tabs.tabText(tabs.indexOf(widget))))

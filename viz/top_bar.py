@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from viz import theme
 from viz.icons import icon
 from viz.widgets import sized
 
@@ -75,18 +76,20 @@ class TopBar(QFrame):
         super().__init__()
         self.setObjectName("Bar")
         self.title = sized(Elided(), points=3, bold=True)  # a long title gives way to the buttons
+        self.title.setObjectName("Title")
         self.subtitle = Elided()
         self.subtitle.setObjectName("Caption")
         self.left = QHBoxLayout()
         self.left.setSpacing(4)
         self.right = QHBoxLayout()
         self.right.setSpacing(4)
+        self._grouped = 0  # the items of `right` before this index are grouped already
         titles = QVBoxLayout()
         titles.setSpacing(0)
         titles.addWidget(self.title)
         titles.addWidget(self.subtitle)
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(10, 6, 10, 6)
+        layout.setContentsMargins(12, 7, 12, 7)
         layout.setSpacing(12)
         layout.addLayout(self.left)
         layout.addSpacing(8)
@@ -102,11 +105,21 @@ class TopBar(QFrame):
         return widget
 
     def add_divider(self):
-        """A thin upright line between groups on the right."""
-        line = QFrame()
-        line.setFrameShape(QFrame.Shape.VLine)
-        line.setStyleSheet("color: #dcdfe4;")
-        self.right.addWidget(line)
+        """Close a group on the right: the buttons added since the last divider become one
+        segmented control (the switch between a line, a plane and space), and a gap follows."""
+        group = QFrame()
+        group.setObjectName("Group")
+        inside = QHBoxLayout(group)
+        inside.setContentsMargins(2, 2, 2, 2)
+        inside.setSpacing(2)
+        start = self._grouped
+        while self.right.count() > start:
+            item = self.right.takeAt(start)
+            if item.widget() is not None:
+                inside.addWidget(item.widget())
+        self.right.addWidget(group)
+        self.right.addSpacing(10)
+        self._grouped = self.right.count()
 
     def set_title(self, title, subtitle):
         self.title.setText(title)

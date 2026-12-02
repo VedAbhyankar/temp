@@ -2,20 +2,23 @@
 
 Drawing only. Every number is the simulation's, from the snapshot's "paths" (simulation.
 prescribed.rows, A1.25): the trace, the place, T and N, the tangential and normal parts of
-the acceleration, and the centre and radius of curvature. Each part is an overlay of its own,
+the acceleration, and the centre and radius of curvature, in a scene of two axes or three. Each part is an overlay of its own,
 with its switch in the Show menu: the path and its body, the unit tangent T, the unit normal N,
 the tangential part (dv/dt) T, the normal part (v²/ρ) N, and the osculating circle.
 """
 
 import math
 
-from PySide6.QtCore import QPointF, Qt
+from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QPen, QPolygonF
+
+from viz import theme
+from viz.body_drawing import CHIP_PAD, chip, sphere
 
 UNIT = 30.0  # pixels: the length of a unit vector T or N
 LONGEST = 110.0  # pixels: the longer of the two parts of the acceleration
 SHORTEST = 6.0  # pixels: a part drawn shorter than this is left as a dot
-BODY = 6.0  # pixels: the radius of the body's disc
+BODY = 7.0  # pixels: the radius of the body's disc
 # Each part in a hue and pen of its own, told apart without colour (viz.vector_arrows's rule).
 PARTS = {  # part: (colour, pen style, label)
     "tangent": ("#2a78d6", Qt.PenStyle.SolidLine, "T"),
@@ -57,14 +60,27 @@ def _screen_direction(view, projection, at, vector):
 def arrow(painter, start, unit, length, colour, style, label):
     """An arrow of `length` pixels from `start` along the screen unit vector `unit`."""
     end = QPointF(start.x() + unit.x() * length, start.y() + unit.y() * length)
-    painter.setPen(QPen(QColor(colour), 2.2, style))
-    painter.drawLine(start, end)
-    back, side = QPointF(-unit.x() * 8.0, -unit.y() * 8.0), QPointF(-unit.y() * 4.0, unit.x() * 4.0)
-    painter.setPen(QPen(QColor(colour), 1.0))
+    back, side = QPointF(-unit.x() * 10.0, -unit.y() * 10.0), QPointF(-unit.y() * 4.2, unit.x() * 4.2)
+    head = QPolygonF([end, end + back + side, end + back * 0.75, end + back - side])
+    neck = end + back * 0.8
+    casing = theme.colour(theme.PAPER, theme.CASING_ALPHA)
+    painter.setPen(QPen(casing, 2.2 + theme.CASING, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    painter.drawLine(start, neck)
+    painter.setPen(QPen(casing, theme.CASING))
+    painter.drawPolygon(head)
+    painter.setPen(QPen(QColor(colour), 2.2, style, Qt.PenCapStyle.FlatCap))
+    painter.drawLine(start, neck)
+    painter.setPen(QPen(QColor(colour), 0.8))
     painter.setBrush(QBrush(QColor(colour)))
-    painter.drawPolygon(QPolygonF([end, end + back + side, end + back - side]))
+    painter.drawPolygon(head)
     painter.setBrush(Qt.BrushStyle.NoBrush)
-    painter.drawText(end + QPointF(4.0, -4.0), label)
+    metrics = painter.fontMetrics()
+    place = QRectF(end.x() + 5.0, end.y() - metrics.height() - 8.0,
+                   metrics.horizontalAdvance(label) + 2 * CHIP_PAD[0],
+                   metrics.height() + 2 * CHIP_PAD[1])  # fmt: skip
+    edge = QColor(colour)
+    edge.setAlpha(150)
+    chip(painter, place, label, theme.INK, edge)
 
 
 class PathOverlay:
@@ -84,23 +100,31 @@ class PathOverlay:
 
     def paint(self, painter, projection, view):
         ink = view.palette().text().color()
+        axes = getattr(view, "AXES", 2)
         for row in self.rows:
-            if len(values(row["r"])) != 2:
-                continue  # the plane draws two axes; a solid scene's paths are read out only
+            if len(values(row["r"])) != axes or (axes == 3 and self.part == "circle"):
+                continue  # each view draws the paths of its own axes; in space the circle is not drawn
             getattr(self, f"_draw_{self.part}")(painter, projection, view, row, ink)
 
     def _draw_path(self, painter, projection, view, row, ink):
         colour = QColor(row["color"])
-        painter.setPen(QPen(colour, 1.6))
-        trace = [view._point(projection, p) for p in row["trace"]]
-        painter.drawPolyline(QPolygonF(trace))
-        at = view._point(projection, values(row["r"]))
-        painter.setPen(QPen(ink, 1.0))
-        painter.setBrush(QBrush(colour))
-        painter.drawEllipse(at, BODY, BODY)
+        trace = QPolygonF([view._point(projection, p) for p in row["trace"]])
         painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(QPen(theme.colour(theme.PAPER, 160), theme.TRAIL_WIDTH + theme.CASING,
+                            Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))  # fmt: skip
+        painter.drawPolyline(trace)
+        painter.setPen(QPen(colour, theme.TRAIL_WIDTH - 0.5, Qt.PenStyle.SolidLine,
+                            Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))  # fmt: skip
+        painter.drawPolyline(trace)
+        at = view._point(projection, values(row["r"]))
+        sphere(painter, at, colour, BODY)
         speed = "v = 0: no T, N or ρ" if row["refused"] else f"v = {row['speed']['value']:.4g} m/s"
-        painter.drawText(at + QPointF(BODY + 3.0, BODY + 12.0), f"{row['name']}, {speed}")
+        text = f"{row['name']}, {speed}"
+        metrics = painter.fontMetrics()
+        place = QRectF(at.x() + BODY + 5.0, at.y() + 4.0,
+                       metrics.horizontalAdvance(text) + 2 * CHIP_PAD[0],
+                       metrics.height() + 2 * CHIP_PAD[1])  # fmt: skip
+        chip(painter, place, text, ink)
 
     def _unit_arrow(self, painter, projection, view, row, key, part):
         if row[key] is None:
@@ -151,11 +175,12 @@ class PathOverlay:
 
 
 def install(window):
-    """Each part's overlay on the plane, its switch in the Show menu; the path shown, the rest off."""
+    """Each part's overlay on the plane and in space, its switch in the Show menu; the path
+    shown, the rest off."""
     window.path_overlays, window.path_actions = {}, {}
     for part in ("path", "tangent", "normal", "along", "across", "circle"):
         overlay = PathOverlay(part)
         window.path_overlays[part] = overlay
         window.path_actions[part] = window.add_overlay(
-            overlay, TITLES[part], TIPS[part], ("plane",), shown=part == "path"
+            overlay, TITLES[part], TIPS[part], ("plane", "solid"), shown=part == "path"
         )
