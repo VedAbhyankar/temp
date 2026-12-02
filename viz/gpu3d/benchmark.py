@@ -21,11 +21,11 @@ import sys
 import time
 
 PATH_POINTS = 50  # places in each body's path
-WARMUP = 5  # frames drawn and not counted
+WARMUP = 5  # frames drawn and not counted (--warmup)
 SIZE = (900, 700)  # the view's size in points, for both views
 
 
-def stress_frames(count, frames):
+def stress_frames(count, frames, warmup=None):
     """(snapshot, paths) for each of `frames` frames of `count` bodies: a preset's snapshot as the
     template of every body, each moved on its own inclined circle."""
     from simulation import presets, readings
@@ -46,7 +46,7 @@ def stress_frames(count, frames):
         flat = radius * math.cos(angle), radius * math.sin(angle)
         return (flat[0], flat[1] * math.sin(tilt), flat[1] * math.cos(tilt))
 
-    for frame in range(WARMUP + frames):
+    for frame in range((WARMUP if warmup is None else warmup) + frames):
         now = 0.05 * frame
         objects, paths = [], {}
         for i in range(count):
@@ -62,7 +62,7 @@ def median_ms(samples):
     return 1000.0 * statistics.median(samples)
 
 
-def measure_solid(app, count, frames, side_views):
+def measure_solid(app, count, frames, side_views, warmup):
     from viz.solid_view import SolidView
 
     view = SolidView()
@@ -70,21 +70,21 @@ def measure_solid(app, count, frames, side_views):
     view.set_side_views(side_views)
     view.show()
     feed, drawn = [], []
-    for k, (snapshot, paths) in enumerate(stress_frames(count, frames)):
+    for k, (snapshot, paths) in enumerate(stress_frames(count, frames, warmup)):
         app.processEvents()
         t0 = time.perf_counter()
         view.show_state(snapshot, [], paths, {}, {}, None)
         t1 = time.perf_counter()
         view.repaint()
         t2 = time.perf_counter()
-        if k >= WARMUP:
+        if k >= warmup:
             feed.append(t1 - t0)
             drawn.append(t2 - t0)
     view.close()
     return median_ms(feed), median_ms(drawn)
 
 
-def measure_gpu(app, count, frames):
+def measure_gpu(app, count, frames, warmup):
     from PySide6.QtCore import QEventLoop, QTimer
 
     from viz.gpu3d.view import Gpu3DView
@@ -98,7 +98,7 @@ def measure_gpu(app, count, frames):
     window.beforeSynchronizing.connect(lambda: stamps.setdefault("start", time.perf_counter()))
     window.afterFrameEnd.connect(loop.quit)
     feed, drawn, render = [], [], []
-    for k, (snapshot, paths) in enumerate(stress_frames(count, frames)):
+    for k, (snapshot, paths) in enumerate(stress_frames(count, frames, warmup)):
         stamps.clear()
         t0 = time.perf_counter()
         view.show_state(snapshot, [], paths, {}, {}, None)
@@ -106,7 +106,7 @@ def measure_gpu(app, count, frames):
         QTimer.singleShot(2000, loop.quit)  # a frame that never comes ends the wait
         loop.exec()
         t2 = time.perf_counter()
-        if k >= WARMUP:
+        if k >= warmup:
             feed.append(t1 - t0)
             drawn.append(t2 - t0)
             if "start" in stamps:
@@ -120,6 +120,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="python3 -m viz.gpu3d.benchmark")
     parser.add_argument("--counts", type=int, nargs="+", default=[1, 10, 100, 1000])
     parser.add_argument("--frames", type=int, default=40)
+    parser.add_argument("--warmup", type=int, default=WARMUP)
+    parser.add_argument("--only", choices=["solid", "solid-alone", "gpu"], help="measure one view only")
     parser.add_argument("--json", help="write the table here")
     args = parser.parse_args(argv)
 
@@ -130,18 +132,21 @@ def main(argv=None):
     on_screen = QGuiApplication.platformName() != "offscreen"
     rows = []
     print(f"platform {QGuiApplication.platformName()}, view {SIZE[0]}x{SIZE[1]}, "
-          f"{PATH_POINTS}-point paths, median of {args.frames} frames (ms: feed / frame)")  # fmt: skip
+          f"{PATH_POINTS}-point paths, median of {args.frames} frames after {args.warmup} of warm-up")  # fmt: skip
     for count in args.counts:
         row = {"bodies": count}
-        row["solid_feed"], row["solid_frame"] = measure_solid(app, count, args.frames, True)
-        row["solid_alone_feed"], row["solid_alone_frame"] = measure_solid(
-            app, count, args.frames, False)  # fmt: skip
-        if on_screen:
+        if args.only in (None, "solid"):
+            row["solid_feed"], row["solid_frame"] = measure_solid(
+                app, count, args.frames, True, args.warmup)  # fmt: skip
+        if args.only in (None, "solid-alone"):
+            row["solid_alone_feed"], row["solid_alone_frame"] = measure_solid(
+                app, count, args.frames, False, args.warmup)  # fmt: skip
+        if on_screen and args.only in (None, "gpu"):
             row["gpu_feed"], row["gpu_frame"], row["gpu_render"], row["gpu_spheres"] = measure_gpu(
-                app, count, args.frames)  # fmt: skip
+                app, count, args.frames, args.warmup)  # fmt: skip
         rows.append(row)
         print({key: round(value, 2) if isinstance(value, float) else value
-               for key, value in row.items()})  # fmt: skip
+               for key, value in row.items()}, flush=True)  # fmt: skip
     if args.json:
         with open(args.json, "w", encoding="utf-8") as out:
             json.dump(rows, out, indent=1)
