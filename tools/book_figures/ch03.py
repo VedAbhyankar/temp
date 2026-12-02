@@ -2006,6 +2006,42 @@ def theorem_v(radius="1"):
     return v, (v * v / r) / g
 
 
+def theorem_v_figure():
+    """Huygens's Theorem V: a fall from rest through a quarter of the diameter, beside the circle of radius 1 m taken
+    round at the speed the fall gives, its normal acceleration drawn beside the pull g_R, equal."""
+    v, _ = theorem_v()
+    speed = v.value.value if hasattr(v.value, "value") else v.value
+    g = surface_pull().value
+    frame = Frame(60, 40, 520, 230, (-0.6, 4.6), (-1.25, 1.05))
+    body = [title(40, 22, "a fall through R/2, and the circle of radius R at the speed it gives")]
+    body.append(segment(frame.x(0), frame.y(0.5), frame.x(0), frame.y(0), "ink-3", 1.0, "3 3"))
+    body.append(dots(frame, [(0, 0.5)], "ink", 3.2, hollow=True))
+    body.append(dots(frame, [(0, 0)], "ink", 3.4))
+    body.append(segment(frame.x(-0.35), frame.y(0.5), frame.x(-0.35), frame.y(0), "ink-2", 1.2))
+    body.append(text(frame.x(-0.42), frame.y(0.25) + 4, "R/2 = 0.5 m", "end", "ink-2", 10))
+    scale = 0.12  # m drawn per m/s
+    body.append(arrow(frame.x(0), frame.y(0), 0, frame.y(-scale * speed) - frame.y(0), "range", 2.2, 7))
+    body.append(text(frame.x(0.08), frame.y(-0.25), "v", "start", "range", 10))
+    cx = 2.8
+    ring = [(cx + math.cos(k * math.pi / 60), math.sin(k * math.pi / 60) - 0.1) for k in range(121)]
+    body.append(line(frame, ring, "ink-3", 1.4))
+    body.append(dots(frame, [(cx, -0.1)], "ink", 2.6))
+    bx, by = cx + 1, -0.1
+    body.append(dots(frame, [(bx, by)], "ink", 3.4))
+    body.append(arrow(frame.x(bx), frame.y(by), 0, frame.y(by + scale * speed) - frame.y(by), "range", 2.2, 7))
+    ascale = 0.06  # m drawn per m/s²
+    body.append(arrow(frame.x(bx), frame.y(by), frame.x(bx - ascale * speed ** 2) - frame.x(bx), 0, "truth", 2.2, 7))
+    body.append(text(frame.x(bx - 0.3), frame.y(by) - 8, "v²/R", "middle", "truth", 10))
+    body.append(text(frame.x(bx) + 8, frame.y(by + scale * speed) + 4, "v", "start", "range", 10))
+    body.append(arrow(frame.x(1.2), frame.y(0.75), 0, frame.y(0.75 - ascale * g) - frame.y(0.75), "refuse", 2.2, 7))
+    body.append(text(frame.x(1.1), frame.y(0.5), "g_R", "end", "refuse", 10))
+    body.append(text(frame.x(cx), frame.y(-0.1) + 16, "R = 1 m", "middle", "ink-2", 10))
+    body.append(text(40, 290, f"v = {number(speed, 4)} m/s, drawn 0.12 m per m/s; v²/R = {number(speed ** 2, 4)} m/s² "
+                              f"and g_R = {number(g, 4)} m/s², each drawn 0.06 m per m/s².", "start", "ink-2", 10))
+    return svg(640, 305, "Huygens's fifth theorem: the speed of a fall through a quarter of the diameter gives a "
+                         "normal acceleration equal to the pull", "".join(body))  # fmt: skip
+
+
 def recession(t_text, speed="3.13", radius="1"):
     """How far a body let go along the tangent of a circle of radius R at speed v lies outside the circle after t:
     d = √(R² + v²t²) − R = x²/(R + √(R² + x²)), x = v t, with its bounds x²/(2R + x²/(2R)) ≤ d ≤ x²/(2R).
