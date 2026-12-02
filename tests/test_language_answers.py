@@ -345,7 +345,8 @@ def _text_answers(name, extra=""):
 def test_the_text_of_a_program_has_its_questions_in_the_form():
     text = (CORPUS / "BALL_DROP.scene").read_text(encoding="utf-8") + ASKS["BALL_DROP"]
     form = lower.lower(text, file="BALL_DROP.scene")
-    assert [q.label for q in form.questions] == ["landing", "v_landing", "v_each", "y_1", "top", "low"]
+    asked = [q.label for q in form.questions if q.kind != "evidence"]  # BALL_DROP's evidence line (B40) has no label
+    assert asked == ["landing", "v_landing", "v_each", "y_1", "top", "low"]
     assert form_from_json(form_to_json(form)) == form
 
 

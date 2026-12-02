@@ -1860,7 +1860,7 @@ stop at 2 s
 ```
 
 ```
-film.scene:5:24-26: error E428: the shot runs the clock from 2 s to 1 s, and 2 s is not before 1 s.
+film.scene:6:24-26: error E428: the shot runs the clock from 2 s to 1 s, and 2 s is not before 1 s.
   help: write the shot's from before its to
 ```
 
@@ -1878,7 +1878,7 @@ stop at 3 s
 ```
 
 ```
-film.scene:6:24-26: error E429: the shot starts at 1 s, before the shot before it ends at 2 s.
+film.scene:7:24-26: error E429: the shot starts at 1 s, before the shot before it ends at 2 s.
   help: start the shot at 2 s or later: a film runs its clock forward.
 ```
 
@@ -1894,7 +1894,7 @@ stop at 2 s
 ```
 
 ```
-film.scene:5:10-10: error E430: the film's frame rate is not above zero.
+film.scene:6:10-10: error E430: the film's frame rate is not above zero.
   help: write a frame rate above zero.
 ```
 
@@ -1913,7 +1913,7 @@ stop at 2 s
 ```
 
 ```
-film.scene:6:12-14: error E431: the caption at 9 s lies outside the film, which lasts 8 s.
+film.scene:7:12-14: error E431: the caption at 9 s lies outside the film, which lasts 8 s.
   help: put the caption from 0 s to 8 s of the film's time.
 ```
 
@@ -1930,7 +1930,7 @@ stop at 2 s
 ```
 
 ```
-film.scene:6:1-10: error E611: the program has a second film line
+film.scene:7:1-11: error E611: the program has a second film line
   help: keep one
 ```
 
@@ -3611,3 +3611,6 @@ amended where the ruling changes it.
   with its cause. The line `language 1` stays as the file's format mark. The rows of section 12.3 (K4 to K27) are
   the engine's calls; where part 3's prelude later defines one of them in the language, the row stays as the
   definition's intrinsic under note 160's rule.
+- A body's `displacement` (Tier 10's sprint K14, the watch of arrival W3, A9.22) is a member of the body (S6), a vector
+  of the scene's axes in metres: `watch arrive: Bead.displacement reaches 0.5 m` is the moment the body first passes
+  its place moved by 0.5 m (`Scene.watch_arrival`). It is read in a watch; an `ask` of it is no answer yet.

@@ -53,7 +53,7 @@ axes = true
 dimension = { length = 1 }
 angle = 0
 tier = "9"
-source = "Scene.watch_arrival (A9.22: the body's place moved by the displacement from where it is when the watch is made)"
+source = "simulation/scene.py:Scene.watch_arrival (A9.22: the body's place moved by the displacement from where the watch is made)"
 since = 1
 
 # ---- a body's scalars --------------------------------------------------------------------------------------------

@@ -69,7 +69,7 @@ def test_the_typed_rows_carry_the_engine_dimensions():
 
 def test_the_members_of_S6_are_the_table_members():
     readings = tables.load_readings()
-    assert set(readings.members("body")) == {"x", "v", "a", "mass", "charge", "proper_time", "lifetime"}
+    assert set(readings.members("body")) == {"x", "v", "a", "mass", "charge", "proper_time", "lifetime", "displacement"}
     assert set(readings.members("event")) == {"[k]", "time"}
     assert readings.members("body")["proper_time"].tier == "13b"
     assert readings.members("body")["charge"].tier == "11a"
