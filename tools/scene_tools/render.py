@@ -32,6 +32,9 @@ from simulation.language import pipeline  # noqa: E402
 from simulation.language import run as R  # noqa: E402
 
 
+FPS = 60  # the frame rate of a film that states none: the motion is placed between the scene's steps at each frame
+
+
 class RenderError(Exception):
     """A form that cannot be rendered: a call the Scene refuses."""
 
@@ -46,16 +49,23 @@ def _scene_of(form):
 
 def _film_of(form):
     """The recorder's film for a form: its statements, or the default film over the whole run (one run of the scene
-    finds where the stop is), with each plane shot's view fitted to the whole of every path."""
+    finds where the stop is), with each plane shot's view fitted to the whole of every path, the scene's title and
+    description for the cards, and the frame rate of the film's own words or, with none, FPS."""
     from viz.film import plane
 
     if form.film is None or not form.film.shots:
         scene = _scene_of(form)
         scene.run()
         film = film_module.film_dict(form, scene.time.value)
+        plane.fit_scene(scene, film)  # the run that found the stop holds every path
     else:
         film = film_module.film_dict(form, 0.0)
-    plane.fit(lambda: _scene_of(form), film)
+        plane.fit(lambda: _scene_of(form), film)
+    if form.film is None or form.film.fps is None:
+        film["fps"] = FPS
+    film["title"] = form.header["title"].text
+    description = form.header.get("description")
+    film["subtitle"] = getattr(description, "text", None)
     return film
 
 
