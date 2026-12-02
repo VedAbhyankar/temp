@@ -265,9 +265,10 @@ def _big(x):
     return "10¹⁶" if gap == 0 else f"10¹⁶ {'+' if gap > 0 else '−'} {abs(gap)}"
 
 
-def two_sum_flow(a=1.0, b=1e16):
+def two_sum_flow():
     """TwoSum's six operations on a = 1 and b = 10¹⁶ as a flow from the operands to e: each box
     gives the operation, its result, and, where it rounds, the exact result it rounded."""
+    a, b = 1.0, 1e16
     s = a + b
     t = s - a
     a_kept = s - t
