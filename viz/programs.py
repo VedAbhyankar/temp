@@ -14,10 +14,36 @@ from PySide6.QtWidgets import QFileDialog
 from simulation.language import errors
 from simulation.language import run as language_run
 from simulation.language import toolchain
+from simulation import presets
 from simulation.language.scene_program import scene_program
 from simulation.presets.preset import Preset
 
 FILTER = "Scene programs (*.scene);;All files (*)"
+
+
+def _preset_of_program(path):
+    """The preset whose program is the file at `path` (worlds/tierN/KEY.scene), or None for any other program."""
+    try:
+        preset = presets.find_preset(Path(path).stem)
+    except KeyError:
+        return None
+    program = getattr(preset, "program", None)
+    if program is None or Path(program).resolve() != Path(path).resolve():
+        return None
+    return preset
+
+
+def _explain_as_its_preset(made, path, text):
+    """A preset's own program opens with that preset's explainer in the guide, its description under the title, and
+    the program's text below it under "Program"; any other program keeps the compiler's text alone."""
+    preset = _preset_of_program(path)
+    if preset is None or not preset.explainer:
+        return
+    made.description = preset.description
+    made.explainer = (
+        f"{preset.explainer.rstrip()}\n\n### Program\n\n"
+        f"{Path(path).name}, as the compiler read it:\n\n```\n{text}```\n"
+    )
 
 
 class Programs:
@@ -72,6 +98,7 @@ class Programs:
             return False
         self.pause()
         preset = Preset.from_record(path, built.record, built.scene, text)
+        _explain_as_its_preset(preset, path, text)
         return self._install_program(path, built.scene, preset, text)
 
     def _install_program(self, path, scene, preset, text):
