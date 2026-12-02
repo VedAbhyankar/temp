@@ -76,6 +76,7 @@ AXIS_INDEX = {"x": 0, "y": 1, "z": 2}  # the Scene's axis numbers (scene._watche
 MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_path", "add_static_body",  # names
           "add_point_charge", "add_shell", "add_wire", "add_loop", "add_magnet", "add_monopole",  # K16's sources
           "add_uniform_electric_field", "add_uniform_magnetic_field",  # K15's uniform fields
+          "add_ring", "add_bar_on_rails", "add_copper_tube", "carry_magnet",  # K17: induction's named things
           "add_lagrangian_system", "add_string", "add_rocket")  # a system (Tier 10) is declared as ("system", name)
 _DIGITS = re.compile(r"[0-9]+")
 _INTEGER = re.compile(r"[0-9]+")
@@ -1063,6 +1064,13 @@ class _Lowering:
             if quantity is None or backwards:
                 raise NotLowered(f"the ends {parts[0]} to {parts[1]} are no ends the checker passed")
             return _quantity(quantity, qtype.angle), None, span
+        if slot.kind == "pair":  # K17: the (low, high) tuple the Scene takes, from two quantities
+            groups = check.coordinate_groups(items)
+            if len(groups) != 2 or any(len(g) != 1 or g[0].expression is None for g in groups):
+                raise NotLowered(f"a pair of {type_text} is two quantities, and the program gives {self._items_text(items)}")
+            first, second = (self._value(evaluate.expression(g[0].expression, file=self.file, sources=self.sources,
+                                                             env=self.env)) for g in groups)
+            return F.Build("simulation.language.engine_values.pair", {"first": first, "second": second}), None, span
         if slot.kind == "coordinates":  # Tier 10 (K13): one quantity per coordinate, held as the components of a vector
             parts = []
             for group in check.coordinate_groups(items):

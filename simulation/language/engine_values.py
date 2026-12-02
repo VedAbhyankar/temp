@@ -37,3 +37,9 @@ def place_tuple(place):
     if hasattr(place, "components"):
         return tuple(place.components)
     return (place,)
+
+
+def pair(first, second):
+    """Two quantities as the (low, high) tuple a Scene call takes (a copper tube's `extent`, K17): the pair `a and b`
+    of a slot of type `pair UNIT`, each end a quantity of the slot's unit."""
+    return (first, second)

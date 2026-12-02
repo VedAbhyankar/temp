@@ -3174,7 +3174,7 @@ Slots:
 | body | ref body | none | yes | none | none | A11.20 | 11b |
 | length | quantity m | L | yes | none | none | A11.20 | 11b |
 | field | quantity T | M T^-2 I^-1 | yes | none | none | A11.20 | 11b |
-| resistance | quantity V/A | M L^2 T^-3 I^-2 | yes | none | none | A11.20 | 11b |
+| resistance | quantity ohm | M L^2 T^-3 I^-2 | yes | none | none | A11.20 | 11b |
 | axis | vector 1 | dimensionless | no | none | none | A11.20 | 11b |
 
 Scene calls:
@@ -3195,7 +3195,7 @@ bar_on_rails Rails
   body Bar
   length 0.2 m
   field 0.5 T
-  resistance 2.0 V/A
+  resistance 2.0 ohm
 ```
 
 The checker holds no error in it. The explainer reads it as:
@@ -3205,11 +3205,11 @@ The checker holds no error in it. The explainer reads it as:
 - A body named Bar.
 - Bar's mass is 1.0 kg, exact.
 - Bar starts at (0.0, 0.0) m.
-- The bar Rails rides on rails, its body Bar, of length 0.2 m, exact in the field 0.5 T, exact, its circuit of resistance 2.0 V/A, which is 2.0 kg m^2/(s^3 A^2), exact.
+- The bar Rails rides on rails, its body Bar, of length 0.2 m, exact in the field 0.5 T, exact, its circuit of resistance 2.0 ohm, which is 2.0 kg m^2/(s^3 A^2), exact.
 - The bar is the body Bar.
 - The bar is 0.2 m, exact long.
 - The field through the circuit is 0.5 T, exact.
-- The circuit's resistance is 2.0 V/A, which is 2.0 kg m^2/(s^3 A^2), exact.
+- The circuit's resistance is 2.0 ohm, which is 2.0 kg m^2/(s^3 A^2), exact.
 - The run stops at 1 s.
 
 
@@ -3281,9 +3281,9 @@ Slots:
 | magnet | ref magnet | none | yes | none | none | A11.29 | 11b |
 | inner | quantity m | L | yes | none | none | A11.29 | 11b |
 | outer | quantity m | L | yes | none | none | A11.29 | 11b |
-| conductivity | quantity A/V m | M^-1 L^-3 T^3 I^2 | no | none | none | A11.29 | 11b |
+| conductivity | quantity S/m | M^-1 L^-3 T^3 I^2 | no | none | none | A11.29 | 11b |
 | axis | vector 1 | dimensionless | no | none | none | A11.29 | 11b |
-| extent | coordinates | none | no | none | none | A11.29 | 11b |
+| extent | pair m | none | no | none | none | A11.29 | 11b |
 
 Scene calls:
 
@@ -3344,7 +3344,7 @@ Slots:
 | centre | vector m | L | yes | none | none | A11.22 | 11b |
 | radius | quantity m | L | yes | none | none | A11.22 | 11b |
 | wire_radius | quantity m | L | yes | none | none | A11.22 | 11b |
-| resistivity | quantity V m/A | M L^3 T^-3 I^-2 | no | none | none | A11.22 | 11b |
+| resistivity | quantity ohm m | M L^3 T^-3 I^-2 | no | none | none | A11.22 | 11b |
 | axis | vector 1 | dimensionless | no | none | none | A11.22 | 11b |
 
 Scene calls:
