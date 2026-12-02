@@ -25,4 +25,6 @@ def found_by(key):
         from simulation.presets.tier0_worlds import _plane_evidence
 
         return _plane_evidence
-    raise KeyError(f"{key}: the program's evidence lines state its evidence, or it has none")
+    raise KeyError(
+        f"{key}: the program's evidence lines state its evidence, or it has none"
+    )

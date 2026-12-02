@@ -1,15 +1,23 @@
 """Tier 0's worlds, built at Stop 1: the historical apparatus a family lacked.
 
-Galileo's inclined plane (the Third Day, pp. 178 to 179) and folio 107v's eight distances, under the two
+Galileo's inclined plane (the Third Day, pp. 178 to 179) and folio 107v's eight distances, built from its program,
+worlds/tier0/GALILEOS_INCLINED_PLANE.scene (language_spec.md 11.4), under the two
 models of the folio's errors that can test the law of squares. Sources and derivation: docs/notes/tier_notes/
 tier0.md, "Methods and proofs", `tier0_worlds.py`; dossier docs/lab/experiments/GALILEO_PLANE.md.
 """
 
-from mathematics.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, between, decimal, sqrt
+from mathematics.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    SECOND,
+    Quantity,
+    between,
+    decimal,
+    sqrt,
+)
 from simulation.data import Measurement, Source
 from simulation.datasets.galileo import DISTANCES_107V, FOLIO_107V, PUNTO, PUNTO_166R
-from simulation.presets.preset import Preset
-from simulation.uniform_field import surface_pull, uniform_field_model_error
+from simulation.presets.programs import from_programs
 
 # The cubit of the translation is the Florentine braccio (Galileo wrote braccia): 0.5836 m, the braccio
 # fiorentino of the Tuscan tables of 1877 (the braccio a panno; 0.583626 m on geometriapratica.it, read
@@ -26,7 +34,9 @@ FRACTIONS = ("1/4", "1/2", "2/3", "3/4", "1")  # the parts of the channel timed 
 # but the plank's seconds.
 PLANE_LENGTH, PLANE_LIFT = decimal("2100", DIMENSIONLESS), decimal("60", DIMENSIONLESS)
 PUNTO_RANGE = between(PUNTO, PUNTO_166R)
-FIRST_READ = "33"  # Drake's reading of the first distance; the electronic edition reads 32
+FIRST_READ = (
+    "33"  # Drake's reading of the first distance; the electronic edition reads 32
+)
 RULE = 60  # the ruler of 60 punti (Drake 1990, p. 10)
 
 THIRD_DAY = Source(
@@ -47,36 +57,6 @@ def _fraction(text):
 FOLIO_PLANE = "Ball, folio 107v's plane (60 in 2100 punti)"
 
 
-def galileos_inclined_plane(scene):
-    scene.set_step_size(decimal("0.001", SECOND))
-    pull = surface_pull("earth")  # the Earth's pull at its surface (A0.14, A0.20)
-    for lift in ("1", "2"):  # "one or two cubits" above the other end (p. 178)
-        slope = decimal(lift, DIMENSIONLESS) / decimal("12", DIMENSIONLESS)  # sin(theta) = lift / length
-        ball = scene.add_object(
-            f"Ball, plank lifted {lift} cubit" + ("s" if lift == "2" else ""),
-            x=0.0 * METRE,
-            v=0.0 * METRE_PER_SECOND,
-            a=pull * slope,  # the pull along the plank, a sliding ball's (rolling's 5/7 is Tier 6's)
-        )
-        for part in FRACTIONS:
-            reached = scene.watch_position(ball.id, _fraction(part) * PLANK)
-        if lift == "1":
-            whole = reached
-    folio = scene.add_object(
-        FOLIO_PLANE, x=0.0 * METRE, v=0.0 * METRE_PER_SECOND,
-        a=pull * (PLANE_LIFT / PLANE_LENGTH),  # sin(theta) = 60 / 2100, Drake's plane (1990, p. 10)
-    )  # fmt: skip
-    for distance in DISTANCES_107V:  # where the folio's ball stood at each equal time
-        scene.watch_position(folio.id, decimal(distance, DIMENSIONLESS) * PUNTO_RANGE)
-    scene.carry_model_error(
-        "the uniform field over the plank",
-        uniform_field_model_error(decimal("1", METRE), "earth"),
-        "first omitted term",
-        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-    )
-    scene.stop_when(whole)
-
-
 def folio_readings(first=FIRST_READ):
     """The eight distances of folio 107v in punti, the first read as `first` (33 Drake, 32 the edition)."""
     return [float(first)] + [float(d) for d in DISTANCES_107V[1:]]
@@ -93,7 +73,9 @@ def model_sigmas(model, first=FIRST_READ):
     if model == "least count":
         return count
     k = Quantity(values[7]) / 64  # a power of two: exact
-    timing = decimal("0.1", DIMENSIONLESS) / sqrt(Quantity(12.0))  # "never exceeded one-tenth of a pulse-beat" (p. 179)
+    timing = decimal("0.1", DIMENSIONLESS) / sqrt(
+        Quantity(12.0)
+    )  # "never exceeded one-tenth of a pulse-beat" (p. 179)
     return [sqrt((2 * k * n * timing) ** 2 + c * c) for n, c in zip(range(1, 9), count)]
 
 
@@ -132,30 +114,34 @@ def _plane_evidence(scene):
                 "Drake reads the first as 33; the electronic edition 32 (Chapter 2, section 2.9)",
                 f"model of the errors: {label}",
             )  # fmt: skip
-            rows.append((f"constant acceleration, d = k n^2, {label}, n = {n}", k * n * n, record))
+            rows.append(
+                (
+                    f"constant acceleration, d = k n^2, {label}, n = {n}",
+                    k * n * n,
+                    record,
+                )
+            )
             if model == "beat":
-                rows.append((f"the rival, uniform speed d = c n, {label}, n = {n}", c * n, record))
+                rows.append(
+                    (
+                        f"the rival, uniform speed d = c n, {label}, n = {n}",
+                        c * n,
+                        record,
+                    )
+                )
     drake = Measurement(
         "Drake's beat, 0.55 s", decimal("0.55", SECOND), None,
         Source("S. Drake, Galileo: Pioneer Scientist (Toronto, 1990), chap. 1, p. 10", where="beats of 0.55 second each"),
         "printed without an uncertainty", "stated",
     )  # fmt: skip
-    rows.append(("the unit the sliding plane implies for the folio's scale, s", _implied_unit(scene), drake))
+    rows.append(
+        (
+            "the unit the sliding plane implies for the folio's scale, s",
+            _implied_unit(scene),
+            drake,
+        )
+    )
     return rows
 
 
-PRESETS = [
-    Preset(
-        "GALILEOS_INCLINED_PLANE",
-        "Galileo's inclined plane, the Third Day",
-        "Drake's plane of folio 107v (60 in 2100 punti) beside the Third Day's plank of 12 braccia "
-        "lifted 1 and 2: the folio's eight distances under Chapter 2's models agree with constant "
-        "acceleration (in tension at three readings under the least count alone) and disagree "
-        "with a uniform speed.",
-        galileos_inclined_plane,
-        focus="Ball, plank lifted 1 cubit",
-        view="horizontal",
-        evidence=_plane_evidence,
-    ),
-]
-TIER0_WORLDS_PRESETS = PRESETS
+TIER0_WORLDS_PRESETS = from_programs(0, ("GALILEOS_INCLINED_PLANE",))
