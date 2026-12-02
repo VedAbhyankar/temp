@@ -174,15 +174,15 @@ names the module that implements the type today, or the one planned, with the bu
 | V(S, D, k), a vector | `vector in S U` | `(3, 4) m` in E; in another space by annotation (T-9) | S13; `dot`, `norm`, `cross` (n = 3), `angle`, `outer`, the group action | each component a range; `dot` and `norm` by the space's metric (T-7) | `mathematics/vector.py`; `spacetime.FourVector`; `complex_vector.ComplexVector` | 1 (E), 13b (spacetime), 14a (complex) |
 | T(S; σ; D, k; sym), a tensor | `tensor (^, _) on S U [symmetric] [antisymmetric]` | an annotated nested literal; `outer(u, w)`; `delta(S)`; `metric(S)`; `levi_civita(S)`; a definition (`field_tensor`) | index expressions with summation (T-14); `contract`, `outer`, `raise`, `lower`, `trace`, `sym`, `antisym`, `hodge`, `transform` | each component a range; a symmetric pair stored once (A1.31); an antisymmetric diagonal exactly zero | `mathematics/tensor.py` (BM3); `physics/rotation/space.py` `InertiaTensor` today | 6 (rank 2 on E, A6.15); 13b (variance with a metric); 15b (charts of mixed units) |
 | Lin(S → S′; D, k), a linear map | `map S to S′ U` | `matrix((1, 0), (0, 1)) kg m^2`; `identity(S)`; `diag(...)`; `outer(u, w)` | apply `M * v`; compose `M * N`; `transpose`, `adjoint`, `det`, `inverse`, `trace`, `commutator`, `anticommutator`, `kron`, `exp`, `spectrum`, `is_hermitian`, `is_unitary` | entries ranges or discs; pivots excluding zero (A1.30); spectrum by inertia (A14a.10); exponential with its remainder (A14a.11) | `mathematics/matrix.py` (real, A1.29); `mathematics/operators.py`, `spectrum.py` (complex) | 1 (real, on E); 14a (complex) |
-| Spinor of spin one half | `vector in Spin` with `Spin` carrying `spin(1/2) of SU(2)` | `spinor(1, 0)`, `spin_up(along = n)` | the SU(2) action; `inner`, `probability`, `expectation`; `kron` for two spins | discs (A14a.8); the norm's range holding one | `physics/quantum/spin/spinor.py` (floats, NORM_TOLERANCE) moved onto `complex_vector` (BM12) | 14c |
-| Dirac spinor | `vector in Dirac` with `Dirac` carrying `dirac of SL2C` | `dirac_spinor(...)` | the SL(2, C) action; the gamma matrices as maps | discs | `physics/quantum/relativistic/dirac.py` (one axis); the Clifford algebra planned (BM16) | 16a |
-| Field(M, τ), a field | `field of τ on M` | part 3's `function` with a parameter of M's places (U-24); `grid_field(G, ...)` from a grid | evaluation `f(x)`; `grad`, `div`, `curl`, `laplacian`, `partial[_mu]`, `nabla[_mu]`; pointwise algebra | closed form: each value in the engine's arithmetic; grid: the grid's declared error (A11.35 to A11.39, A14a.1) | `mathematics/calculus.py` (`gradient`, `divergence`, `curl`, Tier 5); grid fields in `physics/` (yee.py, waves/grid.py), a shared type planned (BM10) | 5 (closed form on E); 11c (grids); 13b (on spacetime); 15b (on a chart) |
-| L2(M, μ; U), a function space | `space NAME = L2(M, value = U)` | its elements are fields of complex value U with a finite norm | `inner`, `norm`, `on_grid`, `expectation` | the norm by quadrature with its remainder, or the grid's sum (A14a.1) | `mathematics/complex_vector.py` (the grid's finite space); the infinite space planned (BM10) | 14a |
-| Op(H → H′; D, k; domain), an operator | `map H to H′ U`, the domain the boundary of H's block | `laplacian`, `partial(axis)`, `multiply(f)`, `-i hbar grad`; sums and products of these | apply; compose; `adjoint`; `commutator`; `spectrum(A, sector =, above =, below =)`; `eigenstate` | the matrix of the grid or basis: inertia counts (A14a.10); the continuum: the grid's error, estimated (A14b.5, A14b.11) | `physics/quantum/waves/grid.py` (`hamiltonian`), `physics/quantum/atom/radial_l.py`; differential operators as objects planned (BM11) | 14a |
+| Spinor of spin one half | `vector in Spin` with `Spin` carrying `spin(1/2) of SU(2)` | `spinor(1, 0)`, `spin_up(along = n)` | the SU(2) action; `inner`, `probability`, `expectation`; `kron` for two spins | discs (A14a.8); the norm's range holding one | `physics/quantum/spin/spinor.py` (floats, NORM_TOLERANCE) moved onto `complex_vector` (BM15) | 14c |
+| Dirac spinor | `vector in Dirac` with `Dirac` carrying `dirac of SL2C` | `dirac_spinor(...)` | the SL(2, C) action; the gamma matrices as maps | discs | `physics/quantum/relativistic/dirac.py` (one axis); the Clifford algebra planned (BM17) | 16a |
+| Field(M, τ), a field | `field of τ on M` | part 3's `function` with a parameter of M's places (U-24); `grid_field(G, ...)` from a grid | evaluation `f(x)`; `grad`, `div`, `curl`, `laplacian`, `partial[_mu]`, `nabla[_mu]`; pointwise algebra | closed form: each value in the engine's arithmetic; grid: the grid's declared error (A11.35 to A11.39, A14a.1) | `mathematics/calculus.py` (`gradient`, `divergence`, `curl`, Tier 5); grid fields in `physics/` (yee.py, waves/grid.py), a shared type planned (BM13) | 5 (closed form on E); 11c (grids); 13b (on spacetime); 15b (on a chart) |
+| L2(M, μ; U), a function space | `space NAME = L2(M, value = U)` | its elements are fields of complex value U with a finite norm | `inner`, `norm`, `on_grid`, `expectation` | the norm by quadrature with its remainder, or the grid's sum (A14a.1) | `mathematics/complex_vector.py` (the grid's finite space); the infinite space planned (BM13) | 14a |
+| Op(H → H′; D, k; domain), an operator | `map H to H′ U`, the domain the boundary of H's block | `laplacian`, `partial(axis)`, `multiply(f)`, `-i hbar grad`; sums and products of these | apply; compose; `adjoint`; `commutator`; `spectrum(A, sector =, above =, below =)`; `eigenstate` | the matrix of the grid or basis: inertia counts (A14a.10); the continuum: the grid's error, estimated (A14b.5, A14b.11) | `physics/quantum/waves/grid.py` (`hamiltonian`), `physics/quantum/atom/radial_l.py`; differential operators as objects planned (BM14) | 14a |
 | Group G | `group` | `SO(3)`, `SU(2)`, `U(1)`, `Lorentz`, `SL2C`, `SU(3)`, `Euclidean(N)`, `Galilei`, `Poincare`, `cyclic(n)`, `dihedral(n)`, `parity`, `time_reversal` | `dim`, `generators`, `cover` | exact (a group is a name with a table) | `physics/quantum/thomas/groups.py` (`SO3`, `Lorentz`) moved to `mathematics/groups.py` (BM5) | 6 (SO(2), SO(3)); 10 (the scene's symmetries, finite groups); 13b (Lorentz); 14c (SU(2)); 16a (SL(2, C)); 17c (U(1) links); 17d (SU(3)) |
 | Elt(G), a group element | `element of G` | `rotation(60 deg, about = (0, 1, 0))`, `boost(v)`, `translation(d)`, `time_shift(t)`, `phase(a)`, `exp(X)` | `g * h`, `inverse(g)`, `g * x` (the action), `cover(g)`, `lift(R, sign = 1)` | its matrix in a representation, membership proven: RᵀR = 1 and det R = 1 within their ranges | `groups.py`; `physics/rotation/space.py` `Quaternion` (Tier 6) | the group's |
-| Alg(G), a Lie algebra element | `algebra of G` | `generator(SU(2), 3)`, `theta * J[3]` | `+`, scaling, `bracket(X, Y)`, `exp(X)` | matrices with ranges; the exponential with its remainder (A14a.11) | planned (BM12) | 14c |
-| Rep(G, S), a representation | `rep of G on S` | `spin(1/2)`, `spin(1)`, `defining(G)`, `adjoint(G)`, `vector_rep(Lorentz)`, `dirac`, `trivial` | `dim`, `character`, `kron` of two, `decompose` (Clebsch and Gordan) | exact rationals for the coefficients of SU(2) | planned (BM12, BM13) | 14c |
+| Alg(G), a Lie algebra element | `algebra of G` | `generator(SU(2), 3)`, `theta * J[3]` | `+`, scaling, `bracket(X, Y)`, `exp(X)` | matrices with ranges; the exponential with its remainder (A14a.11) | planned (BM15) | 14c |
+| Rep(G, S), a representation | `rep of G on S` | `spin(1/2)`, `spin(1)`, `defining(G)`, `adjoint(G)`, `vector_rep(Lorentz)`, `dirac`, `trivial` | `dim`, `character`, `kron` of two, `decompose` (Clebsch and Gordan) | exact rationals for the coefficients of SU(2) | planned (BM15, BM16) | 14c |
 
 ### 1.4 Scalars, real and complex
 
@@ -276,7 +276,8 @@ the statement where it stands. The rules:
 2. A variable that appears twice with one variance is raised or lowered by the space's metric, and the checker
    records each metric it inserts: `F[_mu, _nu] * F[^mu, ^nu]` reads F's stored pattern (_, _) at its second
    occurrence through two factors of g⁻¹. Where the space has no metric, the expression is refused (E450).
-3. A variable may appear at most twice in one product (E455).
+3. A variable may appear at most twice in one product (E455), and one that shadows a declared name is refused
+   (E313).
 4. The free variables of each term of a sum, with their variances, are the same (E456), and they are the free
    variables of the statement's left-hand side, in its order: `let G[_mu, _nu] = ...`.
 5. A derivative operator takes an index: `partial[_mu](A[_nu])`, `nabla[_mu](V[^nu])`. `partial` adds a lower index
@@ -388,17 +389,16 @@ every operator on the space takes it:
 
 The operators of the table: `laplacian` (on L2 of E), `partial(axis)`, `multiply(f)` for a field f (a multiplication
 operator), and the prelude's `momentum = -1i * hbar * grad`. Their sums, products by quantities and compositions are
-operators; a sum's domain is the intersection of its parts' domains. The checker proves an operator Hermitian from its
-parts: `laplacian` and `partial(axis)` times `1i` are symmetric on each domain of the table, since the boundary terms
-of the integration by parts vanish there; `multiply(f)` is symmetric for a real f; a real multiple of a symmetric
-operator and a sum of two are symmetric. A Hermitian claim or a spectrum of an operator on a
-space with no boundary is refused (E458).
+operators on the same space, with its domain. The checker proves an operator Hermitian from its parts: `laplacian` and
+`partial(axis)` times `1i` are symmetric on each domain of the table, since the boundary terms of the integration by
+parts vanish there; `multiply(f)` is symmetric for a real f; a real multiple of a symmetric operator and a sum of two
+are symmetric. A Hermitian claim or a spectrum of an operator on a space with no boundary is refused (E458).
 
 `spectrum(H, above = a, below = b)` returns the eigenvalues of H in [a, b] with their multiplicities, as a list of
-ranges in increasing order, read by an index, `[1]` the lowest (G14). `spectrum(H, sector = spin(l), above = a, below =
-b)` restricts H to the part of H's space that carries the representation
-`spin(l)` of a group H commutes with (section 3.2), by Schur's lemma; for a particle in a central potential this is the
-radial equation for the angular momentum l (A14b.5). `eigenstate(H, level = k, sector = ...)` returns the k-th
+ranges in increasing order, read by an index, `[1]` the lowest (G14). `spectrum(H, sector = spin(l), above = a, below
+= b)` restricts H to the part of H's space that carries the representation `spin(l)` of a group H commutes with
+(section 3.2; E466 where no `symmetry` statement proves one), by Schur's lemma; for a particle in a central potential
+this is the radial equation for the angular momentum l (A14b.5). `eigenstate(H, level = k, sector = ...)` returns the k-th
 eigenvector, normalised, with its sign fixed by the convention its row states (the radial function positive near the
 origin, `physics/quantum/atom/orbital.py`).
 
@@ -1094,3 +1094,205 @@ the sign of a whole turn (4.3), two conserved quantities along a geodesic (4.4).
 σ and, where the theory is cut, its model error. The language needs three keywords and the productions of section 5
 for all four; the engine needs the modules of section 6, most of them on the list of what is missing today
 (`docs/project/mathematics_map.md`, items 18 to 31 of that list).
+
+## 5. Fit with today's language
+
+### 5.1 What a program of today keeps
+
+T-38. A program valid today keeps its meaning, its lowering and its run under this part, and the parity run of each
+cut-over tier (Q6) stays "equal". Each change to the lexicon and the grammar, and the reason no program of today
+changes under it:
+
+| Change | Before | Why no program of today changes | Counted on 2026-12-02 |
+|---|---|---|---|
+| `space`, `chart`, `symmetry` become keywords (L9) | names | a program that names a let, a body or a param by one of them is migrated by note 163's rule in the commit that reserves it | 0 of the 882 `.scene` files of the repository use one of the three as a name; their 11 occurrences stand in strings and comments |
+| an identifier begins with a letter, and `_` alone is an operator token (L7) | an identifier could begin with `_` | the same migration renames a name that begins with `_` | 0 of the 882 files hold such a name |
+| the token IMAGINARY, a NUMBER followed at once by `i` (`4i`, `0.5i`), stands before LABEL in L7's list | `4i` was a LABEL, which only a `tier` line reads | no tier of the ladder has the letter i (`physics/tiers.py`: a to e) | none possible |
+| a unit power takes a rational exponent, `m^(-3/2)` (G16) | `m^(` was refused | the form was an error | none possible |
+| `let NAME [index_list] [: type] = expr` | `let NAME = expr` | the colon and the bracket after a let's name were errors (E200) | none possible |
+| an index list, `[^mu]`, `[_mu]`, after a name | `[` took an expression, which never begins with `^` or `_` | the form was an error | none possible |
+| a nested vector literal under a tensor's annotation | refused (E403) | it is still refused where no annotation or slot asks for a tensor | none possible |
+| a call after an index list, `partial[_mu](A)` | an error | the form was an error | none possible |
+| `dot` of two vectors of spacetime is Minkowski's | spacetime had no vectors in a program | the rule reaches only the new types | none possible |
+
+The type V(n, D, k) and its rules S13, S17 and S34 read as V(E, D, k) (T-6). The functions of S17 keep their rows;
+the new functions are new rows of the function table (`next/tables/functions.toml`), each with its tier, so a program
+of a lower tier that names one is refused as before (E502). The line `language 1` stays the file's format mark (note
+163).
+
+### 5.2 The grammar
+
+T-39. The keywords added are `space`, `chart` and `symmetry`. The words the productions below expect at their places
+(`'complex'`, `'real'`, `'vector'`, `'tensor'`, `'map'`, `'field'`, `'element'`, `'algebra'`, `'rep'`, `'group'`,
+`'of'`, `'about'`, `'along'`, `'carrying'`, `'normalised'`, `'boundary'`, `'metric'`, `'domain'`, `'symmetric'`,
+`'antisymmetric'`, `'L2'`, `'dual'`, `'product'`) stay names, in single quotes by section 2.1's notation, so a program
+may still name a let `metric` or `field`. The productions extend sections 2.2, 2.5 and 2.6, in the EBNF of section
+2.1:
+
+```ebnf
+(* Lexical, section 1.2: one token class, one operator, one change. *)
+IMAGINARY     = NUMBER "i" ;                    (* no space between; it stands before LABEL in L7's list *)
+identifier    = letter { letter | digit | "_" } ;   (* begins with a letter *)
+operator      = ... | "_" ;                     (* L7's operators, with "_" *)
+
+(* Statements, section 2.2: three more. *)
+statement     = ... | space_decl | chart_decl | symmetry ;
+let           = "let" NAME [ index_list ] [ ":" type ] "=" expr NEWLINE ;
+
+space_decl    = "space" NAME "=" space_expr NEWLINE [ INDENT space_item { space_item } DEDENT ] ;
+space_expr    = ( 'real' | 'complex' ) INTEGER
+              | 'L2' "(" NAME { "," binding } ")"
+              | 'dual' "(" NAME ")"
+              | 'product' "(" NAME "," NAME ")" ;
+space_item    = 'carrying' expr { "," expr } NEWLINE
+              | 'normalised' NEWLINE
+              | 'boundary' NAME phrase NEWLINE ;
+
+chart_decl    = "chart" NAME "on" NAME "=" "(" coordinate { "," coordinate } ")" NEWLINE
+                [ INDENT chart_item { chart_item } DEDENT ] ;
+coordinate    = NAME ":" unit ;
+chart_item    = 'metric' expr [ "in" unit ] NEWLINE                 (* "in" gives ds^2's unit; m^2 by default *)
+              | 'domain' NAME "in" "[" expr "," expr "]" NEWLINE ;
+
+symmetry      = "symmetry" expr [ 'of' NAME ] [ ( 'about' | 'along' ) expr ] NEWLINE ;
+
+(* Types, for a let's annotation, a slot (K-14) and a function's parameter (U-24). *)
+type          = [ 'complex' ] ( unit | ONE )
+              | 'vector' "in" NAME ( unit | ONE )
+              | 'tensor' pattern "on" NAME ( unit | ONE ) { 'symmetric' | 'antisymmetric' }
+              | 'map' NAME "to" NAME ( unit | ONE )
+              | 'field' 'of' type "on" NAME
+              | 'element' 'of' expr
+              | 'algebra' 'of' expr
+              | 'rep' 'of' expr "on" NAME
+              | 'group'
+              | 'metric' ;
+pattern       = "(" mark { "," mark } ")" ;
+mark          = "^" | "_" ;
+
+(* Expressions, section 2.5: indices, and the imaginary literal. *)
+index_list    = "[" index { "," index } "]" ;
+index         = mark ( NAME | INTEGER ) ;
+primary       = ...
+              | NAME index_list [ arguments ]                      (* F[_mu, _nu], partial[_mu](A[_nu]) *)
+              | IMAGINARY [ unit ] [ uncertainty ] ;              (* 4i V *)
+
+(* Units, section 2.6: a rational exponent. *)
+unit_power    = UNIT [ "^" ( [ "-" ] INTEGER | "(" [ "-" ] INTEGER "/" INTEGER ")" ) ] ;
+```
+
+T-40. A definition whose form is a call, `define christoffel "christoffel(<g>)"`, defines a function of the function
+table: its slots are the call's arguments, and its body ends with `let result`, the value the call returns. Its body is
+checked once at the slot types (K-16). A slot of type `metric`, or of a tensor type on a chart the slot leaves open,
+is checked with the chart's coordinate units as symbols: by the factor rule every unit in the body is a monomial in
+them, so one check covers every chart. This is the one way a definition's slot is polymorphic, and K-14's refusal of
+`quantity any` stands.
+
+### 5.3 The new places of decision
+
+The grammar stays LL(1) at each new place, with the left factoring of section 2.10:
+
+| Place | Alternatives | Decided by |
+|---|---|---|
+| 14. after `"let" NAME` | an index list; an annotation; the value | `"["`, `":"` or `"="` |
+| 15. after a NAME and `"["` in an expression | an index list; a reading's index (G14) | the next token: `"^"` or `"_"` gives the index list; FIRST(`expr`) holds neither |
+| 16. after `NAME index_list` | a call; the end of the primary | `"("` |
+| 17. `type` | ten forms | the first token: UNIT or ONE gives a real quantity, `'complex'` a complex one, and each other form opens on its own word |
+| 18. `space_expr` | four forms | the first token, `'real'`, `'complex'`, `'L2'`, `'dual'` or `'product'` |
+| 19. a unit power after `"^"` | a whole exponent; a rational one | `"-"` or INTEGER; `"("` |
+| 20. `symmetry`, after its expression | `'of'`; `'about'` or `'along'`; the end | the next token: a NAME after an expression continues no expression (G9) |
+| 21. a NUMBER or an IMAGINARY | lexical | maximal munch: the IMAGINARY is one character longer |
+
+### 5.4 The codes of this part
+
+| Code | Phase | Rule | Message (the template) | Help |
+|---|---|---|---|---|
+| E313 | names | T-14 | the index variable N shadows the declared name N | another index letter |
+| E314 | names | T-23 | the coordinate N of the chart C shadows the declared name N | another coordinate name |
+| E450 | types | T-7, T-26 | the space S has no inner product (its metric M), and OP needs one | the metric the operation needs, or the operation the metric allows |
+| E451 | types | T-3 | the type of E is not fixed by its leaves | an annotation, `let NAME: TYPE = ...` |
+| E452 | types | T-9 | the annotation says T, and the expression is T′ | the annotation, or the expression |
+| E453 | types | T-9, T-13 | the operation joins a value of S and a value of S′ | values of one space |
+| E454 | types | T-11 | the declared symmetry of T fails at (i, j): the ranges R and R′ do not overlap | the components, or the declaration |
+| E455 | types | T-13, T-14, T-25 | the index I is paired with an index of its own variance, or appears more than twice | raise one with the metric; rename the third |
+| E456 | types | T-14 | the free indices of the right-hand side are I..., and the left-hand side names J... | the left-hand side's indices |
+| E457 | types | T-18 | a normalised state of S has the unit U, so that ⟨ψ, ψ⟩ is in U′; a normalised state needs it dimensionless | the value unit m^(−N/2) |
+| E458 | types | T-18 | the operator O acts on S, which states no boundary | a `boundary` line in S's block |
+| E459 | types | T-20 | the value is no member of G: the defect D of its ranges excludes zero | the construction |
+| E460 | types | T-22 | S carries G′, and g is an element of G | the representation, or `lift` |
+| E461 | types | T-24, T-26 | the component C is in U, and the factor rule asks U′ | the unit the rule asks |
+| E462 | types | T-27 | V is bound to the chart C and W to the chart C′ | one chart, or a value bound to none (`nabla`) |
+| E463 | types | T-29 | the half-integer dimension D reaches the slot S of a Scene call | a product that makes the exponent whole |
+| E464 | types | T-32 | the scene is not invariant under G: the constructs X... break it | leave the statement out, or the construct |
+| E465 | types | T-33 | Q is conserved only under G, which X breaks (or whose premise P fails) | ask Q as a reading |
+| E466 | types | T-18 | the sector spin(l) needs a group O commutes with, and no `symmetry` statement proves one | the symmetry statement |
+| E507 | tiers | T-37 | the bend B breaks the symmetry G the program states | leave out one of the two |
+| E860 | run | T-18 | the spectrum of O holds K eigenvalues in [a, b], and the program reads the k-th | a wider interval |
+| E861 | run | T-18 | two eigenvalues' ranges overlap, so their order and multiplicity are undecided | a finer grid, or a sector |
+| E862 | run | T-27 | the body B left the domain of the chart C at T | a wider domain |
+| E863 | run | T-33 | the conserved quantity Q drifted beyond its declared error at step K | none: a fault of the engine, reported |
+
+## 6. Build rows
+
+The rows run after B41 (the cutover of Tier 1) and after the rows of part 3 that give the types they name (BK4 for
+definitions, BT3 for `spacetime minkowski`, BT6 for the Schwarzschild spacetime, BT7 for the expanding universe). Each
+is a sprint of 30 to 45 minutes for one builder, with one checkable result; the touched tests run once at its end
+(owner note of 2026-12-01 on sprints). A row of the engine's mathematics (BM3, BM5, BM11, BM13, BM15 to BM17) writes
+its module with the proofs in its docstrings and its tier's notes, a logged re-opening where it moves an existing
+module, and needs no compiler row; the stop named is the stop of the march (`docs/project/plans/roadmap.md`, M3 and
+M4) whose tier first needs the row. The rows are in the march's order of stops: Stop 10 (Tiers 15a to 15d) comes
+before Stop 12 (Tiers 14a to 14e), and no row of Stop 10 needs a type of Tier 14.
+
+| Id | Result, the check that closes it | Files | Tests | Programs | After |
+|---|---|---|---|---|---|
+| BM1 | After B41: the lexicon and grammar of section 5.2: `space`, `chart`, `symmetry` reserved (L9); identifiers begin with a letter and `_` is an operator (L7); IMAGINARY before LABEL; the rational unit exponent; `grammar.ebnf` holds the productions (Q9); places 14 to 21 decided both ways; the 882 programs lex and parse as before, the counts of section 5.1 written by the test | `next/tables/lexicon.toml`, `next/tables/grammar.ebnf`, `next/lexer.py`, `next/parser.py` | `tests/test_language_lexer.py`, `tests/test_language_parser.py` (part 4), `tests/test_language_conformance.py` | this part's accepted examples, the corpus | B41, BK3 |
+| BM2 | After B41: the lattice in the checker: the spaces E and `space`, V(S, D, k) read as version 1's V(n, D, k) on E, the typed `let` (E451, E452), the embeddings and joins of T-4, E450 and E453; the two programs of T-7 and the program of T-9, whose `dot(u, u)` holds −c² | `next/types.py`, `next/spaces.py` | `tests/test_language_types.py` (part 4) | T-7's, T-9's | BM1, BK4 |
+| BM3 | Stop 4 (Tier 6): `mathematics/tensor.py`, `Tensor(space, pattern, unit, symmetries)` with T-11's storage (A1.31), `contract`, `outer`, `trace`, `sym`, `antisym`, `raise` and `lower` by a metric tensor, `transform` by a matrix, `delta`, `levi_civita`, `TIER = (6, "")`; `InertiaTensor` of `physics/rotation/space.py` held as a symmetric (_, _) tensor in a logged re-opening of Tier 6; a box's inertia tensor summed from the outer products of its lumps agrees with `InertiaTensor`'s, and L = Iω equals `Matrix`'s product component by component | `mathematics/tensor.py`, `physics/rotation/space.py`, `docs/notes/tier_notes/tier6.md` | `tests/test_mathematics_tensor.py`, the Tier 6 modules of the inertia tensor | none | B41 |
+| BM4 | Stop 4: index expressions and the tensor functions in the checker and the evaluator (T-12 to T-14; the factor rule on charts of one unit): summation, the metric inserted and recorded, free indices; E454, E455, E456, E461, E313; T-14's program gives L = (0, 0, 3) kg m² rad/s exactly, and its refused program E456 at its span | `next/indices.py`, `next/evaluate.py`, `next/tables/functions.toml` | `tests/test_language_tensors.py` | T-14's two | BM2, BM3 |
+| BM5 | Stop 4: `mathematics/groups.py`: SO(2), SO(3), O(N), Euclidean(N), Galilei, cyclic, dihedral, parity, time reversal, hyperoctahedral; elements with `*`, `inverse`, membership on ranges (T-20) and the action on E (T-22); `physics/quantum/thomas/groups.py` reads its SO(3) from it, a logged re-opening of Tier 16c; a turn of 90° about z composed four times holds the identity, and dihedral(6)'s 12 elements map a hexagon's corners onto its corners within their ranges | `mathematics/groups.py`, `physics/quantum/thomas/groups.py` | `tests/test_mathematics_groups.py`, the Tier 16c modules touched | none | B41 |
+| BM6 | Stop 5 (Tier 10): the `symmetry` statement (T-31); the field `symmetries` on the law rows of Tiers 0 to 10 and `breaks` on the bend rows of section 3.6, each law row checked by `noether.py`'s verdict where the law has a Lagrangian (A10.6); the scene's group (T-32); Noether's quantities in the Laws table (T-33) with `laws runge_lenz`; E464, E465, E507; the programs of sections 3.2 and 3.6, and `NOETHER_WITH_A_BENT_LAW`'s program with its `symmetry` and `laws` lines | `next/symmetry.py`, `next/tables/laws.toml`, `simulation/universe.py`, `simulation/bends.py`, `next/answers.py` | `tests/test_language_symmetry.py` | the Kepler and inverse-cube programs, `tests/language/corpus/tier10/NOETHER_WITH_A_BENT_LAW.scene` | BM5, BK1 |
+| BM7 | Stop 5: the run's check of a finite symmetry (T-35): six equal bodies on a regular hexagon under their gravitation, the largest distance to the state's image under each of dihedral(6)'s generators measured each step, and the moment it first exceeds the scene's narrowest range reported, labelled estimated; E863 on an injected drift | `simulation/symmetry.py`, `next/answers.py` | `tests/test_language_symmetry.py` (the hexagon) | a Tier 10 program of the hexagon | BM6 |
+| BM8 | The stop of Tier 11d: complex quantities (T-8): IMAGINARY literals, `complex`, `phasor`, `conj`, `re`, `im`, `abs`, `arg`, `expi`, `exp`, evaluated by `mathematics.complex_numbers`; E405 at `exp(i * omega * t)`; a thin film's reflection written as a sum of phasors equals the Tier 11d preset's within its range | `next/types.py`, `next/evaluate.py`, `next/tables/functions.toml` | `tests/test_language_complex.py` | a Tier 11d program of a thin film | BM2 |
+| BM9 | Stop 9 (Tier 13b): spacetime as a space with the chart `lab` and η; raising and lowering with T-26's units; `FourVector` as V(spacetime); the Lorentz and Poincaré groups as values with `boost` and membership; their action on tensors; the signature fixed at (−, +, +, +) for the language, `physics/quantum/thomas/groups.py`'s Lorentz matrices converted from (+, −, −, −) in a logged re-opening of Tier 16c, the Wigner rotation of A16c.1 unchanged within its ranges | `mathematics/groups.py`, `mathematics/spacetime.py`, `next/spaces.py`, `physics/quantum/thomas/groups.py` | `tests/test_mathematics_groups.py`, `tests/test_language_spacetime.py`, the Tier 16c modules touched | T-9's | BM4, BM5, BT3 |
+| BM10 | Stop 9: `field_tensor` and `hodge` in the prelude; `heaviside_E`, the law function of A11.43 read from `retarded.py`; program 4.1 gives its eight readings to the ends of section 4.1, and section 2.2's refused literal its E461 | `next/prelude/tier13b.scene`, `next/tables/functions.toml`, `next/tables/intrinsics.toml` | `tests/test_language_tier13b_tensors.py` | 4.1's | BM9 |
+| BM11 | Stop 10 (Tiers 15a to 15d): charts of mixed units (T-23), the metric's components checked by the factor rule (T-24, T-26), the domain proven by evaluation over its box, the Christoffel symbols by nested duals (`mathematics.calculus`) with their chart-bound type (T-27, E462, E314), the Riemann tensor, the Killing vectors read from a metric's text; Schwarzschild's Kretschmann scalar R_abcd R^abcd = 12 r_s² / r⁶ holds within its range at r = 10 r_s | `mathematics/curvature.py`, `next/charts.py` | `tests/test_mathematics_curvature.py`, `tests/test_language_charts.py` | none | BM9, BT6 |
+| BM12 | Stop 10: the geodesic law (`law geodesic on B in C`), `point` and `perihelion_velocity`; the Killing quantities in the Laws table (T-33); program 4.4 gives 42.98 arcseconds a century within RK4's estimate (A15b.4) and its verdict, 0.45 σ; under `spacetime newton` `laws runge_lenz` is accepted, and under Sch refused (E465); E862 on a plunge through the domain's edge | `physics/relativity/general/geodesic.py`, `next/prelude/tier15b.scene`, `next/tables/constructs/tier15b.toml` | `tests/test_tier15b_geodesic.py`, `tests/test_language_tier15b.py` | 4.4's | BM11, BM6 |
+| BM13 | Stop 12 (Tier 14a): the complex type held as a disc from Tier 14a (`complex_disc`); complex maps (`operators.Operator`) with T-15's operations; L² spaces with their value unit, `normalised` (E457), the checker's half-integer exponents (T-29, E463) and the space's boundary (E458); `on_grid` with its recorded error; the shared type of a field on a grid (`mathematics_map.md`, section 8) | `mathematics/function_space.py`, `next/types.py`, `next/evaluate.py` | `tests/test_mathematics_function_space.py`, `tests/test_language_operators.py` | a Tier 14a program of a packet in a box | BM8, BM4 |
+| BM14 | Stop 12 (Tier 14b): `laplacian`, `partial`, `multiply` and `momentum` as operators with the Hermitian proof from their parts; `spectrum` with `sector` by Schur's lemma (T-18, T-21, E466), lowered to `radial_l` (estimated) and to `spectrum.eigenvalue_enclosures` for a matrix (proven); E860, E861; program 4.2 and its second program give the readings and verdicts of section 4.2 | `mathematics/operators.py`, `mathematics/spectrum.py`, `next/prelude/tier14b.scene` | `tests/test_language_tier14b_spectrum.py` | 4.2's two | BM13 |
+| BM15 | Stop 12 (Tier 14c): SU(2), its algebra su(2) spanned by −iσ_k/2, `exp` with its remainder, `spin(j)` built by the ladder operators of `physics/quantum/atom/angular.py`, `cover` and `lift`; `Spinor` and the Pauli matrices moved onto complex discs; E459, E460; program 4.3 gives its readings, and section 1.12's refused program E460 | `mathematics/groups.py`, `mathematics/lie.py`, `physics/quantum/spin/spinor.py`, `pauli.py` | `tests/test_mathematics_lie.py`, `tests/test_language_tier14c.py`, the Tier 14c modules touched | 4.3's, section 1.12's | BM13, BM5 |
+| BM16 | Stop 12: `decompose` with exact Clebsch–Gordan coefficients (`mathematics_map.md`, item 27); the singlet's invariance of section 4.3 proven by it; the dataset of the sign of a spinor under a whole turn, each figure of Rauch et al. (1975) and Werner et al. (1975) read from its paper with its σ (`docs/guides/data.md`), and an interferometer variant of program 4.3 with its evidence line | `mathematics/clebsch_gordan.py`, `simulation/datasets/spinor_rotation.py` | `tests/test_mathematics_clebsch_gordan.py` | 4.3's variant | BM15 |
+| BM17 | Stop 14 (Tiers 16a to 16c): SL(2, C) and its two-to-one map onto the Lorentz group; the Dirac representation; the gamma matrices as a Clifford algebra, {γ^μ, γ^ν} = −2η^{μν} under the signature (−, +, +, +) (M. Srednicki, *Quantum Field Theory*, 2007, chapter 36), proven entry by entry (`mathematics_map.md`, items 25 and 26); the Wigner rotation of A16c.1 read from the group | `mathematics/lie.py`, `mathematics/clifford.py`, `physics/quantum/relativistic/dirac.py` | `tests/test_mathematics_clifford.py`, the Tier 16a modules touched | a Tier 16a program of a Dirac packet | BM15, BM9 |
+| BM18 | Stop 15 (Tiers 17a to 17d): U(1) links as elements (the angles of `u1_lattice.py`), a gauge transformation as a group action on fields, `symmetry U(1) of Links` proven by the plaquette's cancellation (A17c.2), Elitzur's zero as T-36's prediction (A17c.10); SU(3) with its eight generators and the octet's representation (A17d.12); the CKM matrix as an element of U(3) whose unitarity is proven on its discs (A17d.11) | `mathematics/groups.py`, `mathematics/lie.py`, `physics/fields/lattice/u1_lattice.py`, `physics/fields/standard_model/ckm.py` | `tests/test_language_tier17.py`, the Tier 17c and 17d modules touched | a Tier 17c program of the U(1) lattice | BM15 |
+| BM19 | Stop 16 (Tier 18a): the expanding universe's chart, its scale factor a function of cosmic time; its symmetries (the spatial isometries, and no time shift, so a comoving photon's energy is not conserved and its redshift is read in its place); a comoving galaxy's redshift equals the Tier 18a preset's within its range | `next/prelude/tier18a.scene`, `next/charts.py` | `tests/test_language_tier18a.py` | the corpus of Tier 18a | BM11, BT7 |
+| BM20 | After BM2: section 1.3's table as data (each type's type text, functions, tier and module), read from this file by the conformance test as Q9 reads section 2; the manual's pages of the types generated (T10) | `next/tables/types.toml`, `tests/test_language_conformance.py` (types), `next/manual/` | `tests/test_language_conformance.py` | none | BM2 |
+
+## 7. The open decisions for the owner
+
+Each is taken under the decision rule (item 94) with its reason; the owner may overrule any. Those marked owner-level
+change what a person writes.
+
+| Id | Decision | Reason | Owner-level |
+|---|---|---|---|
+| P4.1 | `space`, `chart` and `symmetry` are keywords of the one language, each reserved in the commit that builds it, with note 163's migration. | Each opens a statement with a grammar of its own (a type, a chart's coordinates); no program of the 882 names one of them. | yes |
+| P4.2 | The language's signature is (−, +, +, +), the one `mathematics/spacetime.py` holds (A13.2); `physics/quantum/thomas/groups.py`'s (+, −, −, −) is converted at BM9. | One signature for every program; the engine's 4-vectors already hold this one; the conversion is a logged re-opening of Tier 16c. | yes |
+| P4.3 | Angles along coordinates keep their exponent (the strict reading, T-28), and a program writes each conversion; a moment of inertia stays in kg m² until the owner rules on Mohr and Phillips's kg m² rad⁻². | D6 made the angle a kind; the strict reading finds every place a radian is read as one, and the alternative changes Tier 6's units. | yes |
+| P4.4 | Half-integer exponents live in the checker alone and are erased at the lowering, as k is (T-29). | The engine's `Dimension` holds whole exponents (`mathematics/quantity.py`), a Tier 0 type; only wave functions need halves. | no |
+| P4.5 | An index expression raises and lowers by the space's metric where a variable repeats with one variance, and records each metric it inserts (T-14). | The theory writes F_μν F^μν with one F; an explicit `raise` stays for a program that wants it written. | yes |
+| P4.6 | One complex type with two enclosures, a rectangle to Tier 14a and a disc from it (T-8). | A person writes one complex number; the enclosure is the method's choice, and its change is recorded with its widening. | no |
+| P4.7 | An operator's domain is its function space's boundary, one per space (T-18). | The boundary condition belongs to the states; two operators on one space with two boundaries would not compose. | yes |
+| P4.8 | A tensor's type text gives the unit of its components in the space's own chart; the base unit is the checker's (T-24). | The person writes the unit the textbook writes (T for F, kg m² for I); the base unit (Wb for F) is derived. | yes |
+| P4.9 | Law rows gain `symmetries` and bends gain `breaks`; Noether's quantities enter the Laws table on their own, and `laws runge_lenz` is added at Tier 10 (T-32, T-33, T-37). | A conserved quantity is a theorem of a symmetry and its premise; the checker can state both. | no |
+| P4.10 | An identifier begins with a letter, and `_` alone is an operator (T-39). | The lower index needs a mark; no program of today begins a name with `_`. | yes |
+| P4.11 | The tensor type enters at Tier 6 (the inertia tensor, A6.15), its variance at 13b, charts of mixed units at 15b; complex numbers at 11d; groups as values at 6, the scene's symmetries at 10 (T-2). | Each enters with the first physics that needs it, keeping the ladder. | no |
+| P4.12 | The imaginary unit is the literal `4i`, with `complex(a, b)` beside it. | Physics writes i; the literal needs no reserved name, and `i` stays free for a repeat's index. | yes |
+| P4.13 | The groups move to `mathematics/groups.py` (BM5), and `physics/relativity/special/lorentz.py`'s boost and `thomas/groups.py`'s are one function after BM9. | The map of the mathematics lists the duplicate (`mathematics_map.md`, section 6); the owner's rule is one named function. | no |
+
+The questions for the owner, each with the decision taken meanwhile:
+
+1. The three keywords in the one language (P4.1)? Taken: yes.
+2. The angle's exponent through tensors: strict, as taken (P4.3), or a moment of inertia in kg m² rad⁻² so that Iω
+   and Noether's p_φ share one unit? Taken: strict with conversions written; the second choice waits for the owner.
+3. Automatic raising in index expressions (P4.5)? Taken: yes, recorded.
+4. The signature (−, +, +, +) for every program (P4.2)? Taken: yes.
+5. The order of the rows follows the stops (Stop 10 before Stop 12, section 6). Taken: yes; BM11 and BM12 need no
+   row of Tier 14.
