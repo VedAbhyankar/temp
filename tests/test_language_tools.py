@@ -81,10 +81,7 @@ GOLDEN_GAPS = {
 # not yet given, each named.
 # K6: S15, S18 and S30 (collisions, restitution) check clean now that their rows are built (tier04.toml).
 ACCEPTED_GAPS = {
-    "L13": "E222: a body has no property shape (the property row is not built, B17)",
-    "S3": "E221: force is no construct of the language (its row is not built, B17)",
     "S24": "E414: relativity is reported as no switch (the switch's row is not built, B19)",
-    "S56": "E221: force is no construct of the language (its row is not built, B17)",
     "G7": "E711 and E712: the spec's example names dataset NEWTON_MOON_TEST with the label \"the Moon's fall in one "
           "second\"; simulation/datasets holds NEWTON_MOON, whose labels are prefixed \"Newton's moon test, \", and no "
           "label of that wording (docs/project/plans/language_spec.md line 562)",

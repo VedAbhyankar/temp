@@ -1,2 +1,2 @@
-E430_film_not_above_zero.scene:5:10-10: error E430: the film's frame rate is not above zero.
+E430_film_not_above_zero.scene:6:10-10: error E430: the film's frame rate is not above zero.
   help: write a frame rate above zero.
