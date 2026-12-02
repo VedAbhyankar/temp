@@ -452,8 +452,8 @@ is a labelled estimate: the float transform's error bound is not yet carried on 
 
 Two presets run in the Scene, each with its explainer read from its run:
 
-- WAVE_PACKET_SPREADS: the packet of 1 nm at rest on a grid of 512 points with spacing 0.1 nm, stepped by t_s / 100 to 2 t_s.
-- TUNNELLING_THROUGH_A_BARRIER: a 1 eV packet on a 3 eV barrier of 0.2 nm, stepped by t_s / 500 to 2.64 t_s. Its run is
+- [WAVE_PACKET_SPREADS](preset:WAVE_PACKET_SPREADS): the packet of 1 nm at rest on a grid of 512 points with spacing 0.1 nm, stepped by t_s / 100 to 2 t_s.
+- [TUNNELLING_THROUGH_A_BARRIER](preset:TUNNELLING_THROUGH_A_BARRIER): a 1 eV packet on a 3 eV barrier of 0.2 nm, stepped by t_s / 500 to 2.64 t_s. Its run is
   saved in `simulation/presets/saved/`, as the project keeps every run over two minutes (decision 6).
 
 ### The grid's own equation (A14a.16)

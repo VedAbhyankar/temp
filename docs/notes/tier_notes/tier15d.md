@@ -233,7 +233,7 @@ The code is physics/relativity/general/waveform.py. The limits follow A15d.3's c
 omitted term at most 10 % of the kept terms. The leading order holds to x = 0.0259 (3.8 Hz for GW150914's total mass).
 The 1PN order holds to its tail's 10 % limit, 5.09 Hz for GW150914. The 1.5PN order's 10 % limit needs its omitted 2PN
 term, which the code does not hold; it is refused from 6.43 Hz, where the tail's size in τ reaches the 1PN term's and the
-series stops decreasing (docs/guides/data.md). The explainer GW150914_TRACK gives the numbers: at 35 Hz the 1PN term is -0.329 and the
+series stops decreasing (docs/guides/data.md). The explainer [GW150914_TRACK](preset:GW150914_TRACK) gives the numbers: at 35 Hz the 1PN term is -0.329 and the
 tail +0.482; at 150 Hz -0.868 and +2.067. The post-Newtonian series cannot describe GW150914's detected band: every order
 is refused above 6.43 Hz, and the band needs the full theory (numerical relativity, Phase B).
 

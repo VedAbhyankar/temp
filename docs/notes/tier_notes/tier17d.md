@@ -160,16 +160,17 @@ Named, to read: Super-Kamiokande (Fukuda et al., Phys. Rev. Lett. 81, 1562 (1998
   standard parametrisation is that review's and Chau and Keung (1984).
 - The first row, |V_ud|² + |V_us|² + |V_ub|² = 0.998363 with σ 0.00073 from the elements' σ, falls short of one by
   about 2.2 σ; the review sums the same independently measured elements to 0.9984 ± 0.0007 and calls it a 2.3 σ tension
-  (section 12.4).
+  (section 12.4). The run is [FIRST_ROW_UNITARITY](preset:FIRST_ROW_UNITARITY).
 - Gell-Mann (1962) and Okubo (1962) for the octet relation 2(m_N + m_Ξ) = 3 m_Λ + m_Σ, with the masses of the PDG 2024
   baryon summary table (`physics/fields/standard_model/octet.py`). The half-form residual is −12.90 ± 0.11 MeV; its
-  labelled model error, (m_s/Λ_χ)² times the half-sum, is 13.7 MeV with Λ_χ = 1.2 GeV (an order-of-magnitude estimate).
+  labelled model error, (m_s/Λ_χ)² times the half-sum, is 13.7 MeV with Λ_χ = 1.2 GeV (an order-of-magnitude estimate). The run is
+  [OCTET_GMO_RESIDUAL](preset:OCTET_GMO_RESIDUAL).
 - The running of α_s (`physics/fields/standard_model/running.py`): the renormalisation-group equation with b0 and b1 as
   eq. 9.3 of the PDG 2024 QCD review (revised August 2023, Huston, Rabbertz and Zanderighi), α_s(m_Z²) = 0.1180 ± 0.0009
   from section 9.4.8 of the same review. The thresholds are the MS-bar masses m_c(m_c) = 1.2730 GeV and m_b(m_b) = 4.183 GeV
   and the top quark's direct mass 172.57 GeV (PDG 2024 quark summary). Leading-order matching at each threshold.
   One loop: α_s(m_τ) = 0.2794 ± 0.0050 with the two-loop model error 0.034; α_s(10 GeV) = 0.1731 ± 0.0019 with the
-  model error 0.005.
+  model error 0.005. The run is [ALPHA_S_RUNNING](preset:ALPHA_S_RUNNING).
 - The α_s(m_Z) record: constants.py held 0.1177 ± 0.0009, citing PDG 2026 eq. (10.41) (commit fa4f702ad); the 2026
   document could not be read, and the PDG 2024 QCD review, section 9.4.8, prints 0.1180 ± 0.0009. The engine now reads
   0.1180 ± 0.0009 from one record in constants.py. Its effect on the Z's widths: the total moves from 2480.476 to 2480.635
