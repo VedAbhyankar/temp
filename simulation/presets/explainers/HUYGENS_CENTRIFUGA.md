@@ -34,26 +34,6 @@ Huygens prints, in Proposition V of the same work, the height a body falls in on
 
 The circle is prescribed (A1.20): what holds the ball on it, a string's tension, is Tier 2's.
 
-### Build it yourself
-
-```python
-from simulation.datasets.huygens_centrifuga import HUYGENS_G
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-centre = Vector2(0.0 * METRE, 0.0 * METRE)
-speed = sqrt(HUYGENS_G * decimal("1", METRE))
-ball = curvilinear.circle(centre, decimal("1", METRE), Quantity(0.0), speed / decimal("1", METRE))
-scene.add_path("Ball on the circle", ball, pole=centre)
-stone = scene.add_object(
-    "Stone let fall",
-    x=Vector2(decimal("2", METRE), decimal("0.5", METRE)),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, -HUYGENS_G),
-)
-scene.watch_position(stone.id, 0.0 * METRE, axis=1)
-scene.stop_at_time(decimal("2.01", SECOND))
-```
-
 ### Sources
 
 Christiaan Huygens, *De vi centrifuga* (written 1659, published in his *Opuscula postuma*, Leiden, 1703), Propositions I to V; in *Œuvres complètes*, vol. XVI (Société hollandaise des sciences, 1929), pp. 279 to 280, read at the DBNL edition. The Rhineland foot is 0.3139 m by the NAHC encyclopedia, a secondary source with no primary standard read; its least count of 10⁻⁴ m is taken either side. Huygens's second is the second of his own clock, unverified here. The proposition is given here in translation and paraphrase. MIT 8.01 Fall 1999 (Lewin), Lecture 5 (unverified in this session).

@@ -30,18 +30,6 @@ Set the tortoise to 9 m/s and the stop to 120 s: the meeting comes at 100 s. At 
 
 The two speeds are exactly equal forever (A0.13).
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.01", SECOND))
-achilles = scene.add_object("Achilles", x=decimal("0.0", METRE), v=decimal("10.0", METRE_PER_SECOND),
-                            a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-tortoise = scene.add_object("Tortoise", x=decimal("100.0", METRE), v=decimal("10.0", METRE_PER_SECOND),
-                            a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-scene.watch_meeting(achilles.id, tortoise.id)
-scene.stop_at_time(decimal("30", SECOND))
-```
-
 ### Sources
 
 Zeno's race, Aristotle's *Physics* VI.9; the series' sum is the calculator's, the project's own arithmetic.

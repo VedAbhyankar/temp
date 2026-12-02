@@ -30,19 +30,6 @@ Set one cart's speed to 0 m/s: it never arrives, and its watch fires no event. S
 
 The carts start at full speed from the first instant (A0.13).
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.01", SECOND))
-watches = []
-for name, speed in (("Cart 2 m/s", "2.0"), ("Cart 5 m/s", "5.0"), ("Cart 10 m/s", "10.0"),
-                    ("Cart 20 m/s", "20.0"), ("Cart 40 m/s", "40.0")):
-    cart = scene.add_object(name, x=decimal("0.0", METRE), v=decimal(speed, METRE_PER_SECOND),
-                            a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-    watches.append(scene.watch_position(cart.id, decimal("100.0", METRE)))
-scene.stop_when(watches[0])
-```
-
 ### Sources
 
 Galileo, *Two New Sciences* (1638), the Third Day, on uniform motion: the time of a uniform motion is the distance over the speed. The step and the windows are the sandbox's own (A0.10, A0.19).

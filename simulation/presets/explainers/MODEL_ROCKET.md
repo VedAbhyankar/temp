@@ -34,25 +34,6 @@ Two forces, one of them switched off. While the motor burns, the rocket's accele
 
 Make the rocket 4 kg: the same motor now gives only 50/4 − 9.82022 = 2.67978 m/s², and the rocket tops out at 6.822 m at 2.54577 s and is down again at 3.72450 s, and so stays below 30.36 m.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("earth")
-rocket = scene.add_body(
-    "Rocket",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("2", KILOGRAM),
-)
-scene.set_force(rocket.id, "thrust", Vector2(0.0 * NEWTON, decimal("50", NEWTON)))
-scene.schedule_force(rocket.id, decimal("2", SECOND), "thrust", None)
-scene.watch_position(rocket.id, decimal("30.36", METRE), axis=1)
-scene.watch_velocity(rocket.id, 0.0 * METRE_PER_SECOND, axis=1)
-scene.stop_when(scene.watch_position(rocket.id, 0.0 * METRE, axis=1))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws" (F = ma; the third law's jet action, air let out of a balloon); Newton, *Principia* (1687), Law II (Motte's translation, 1729); G. Petit and B. Luzum (eds.), IERS Conventions (2010), table 1.1 (the Earth's G M).

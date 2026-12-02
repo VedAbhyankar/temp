@@ -30,43 +30,6 @@ Brake the cart at −1 m/s²: it comes nearly to rest at 2 m along, and the ball
 
 No air (A0.14), and a perfectly steady cart (A0.13): a jolt of the cart while the ball is aloft leaves it behind or ahead.
 
-### Build it yourself
-
-```python
-from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
-scene.set_axes(2)
-scene.set_step_size(decimal("0.0005", SECOND))
-pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
-scene.carry_model_error(
-    "the uniform field over the flight",
-    uniform_field_model_error(decimal("4.9", METRE), "earth"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-scene.carry_model_error(
-    "the field's turning over the flight",
-    turning_model_error(decimal("4.0", METRE), "earth"),
-    "first omitted term",
-    "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
-)
-cart_velocity = Vector2(decimal("2", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
-throw = Vector2(0.0 * METRE_PER_SECOND, decimal("9.8", METRE_PER_SECOND))
-scene.add_object(
-    "Cart",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=cart_velocity,
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
-)
-ball = scene.add_object(
-    "Ball",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=throw + cart_velocity,
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, pull),
-)
-scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
-scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
-```
-
 ### Sources
 
 Galileo, *Dialogue Concerning the Two Chief World Systems*, Second Day (the stone let fall from the mast of a moving ship lands at its foot); MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (relative velocity by vector subtraction).

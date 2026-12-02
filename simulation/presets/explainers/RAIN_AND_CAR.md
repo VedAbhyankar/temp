@@ -30,26 +30,6 @@ Drive at 8 m/s: the rain comes at 11.3 m/s at 45°. Stop the car: it falls strai
 
 The rain falls at a steady 8 m/s, a drop's terminal speed, given outright (A0.13); the drag that sets it is Tier 9's.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.01", SECOND))
-scene.add_object(
-    "Car",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(decimal("6", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
-)
-drop = scene.add_object(
-    "Raindrop",
-    x=Vector2(decimal("37.5", METRE), decimal("50", METRE)),
-    v=Vector2(0.0 * METRE_PER_SECOND, decimal("-8", METRE_PER_SECOND)),
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
-)
-scene.stop_when(scene.watch_position(drop.id, 0.0 * METRE, axis=1))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (relative velocity by vector subtraction).

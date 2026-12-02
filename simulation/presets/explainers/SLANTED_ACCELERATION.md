@@ -32,38 +32,6 @@ Give it a = (−10, −9.82) m/s²: the top still comes at 1.497 s, forward moti
 
 The slanted acceleration is given outright (A0.14); a steady headwind's drag would give a backward push, but one that falls as the ball slows.
 
-### Build it yourself
-
-```python
-from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-pull = -surface_pull("earth")  # the Earth's pull at its surface, one scalar per scene (A5.27, A0.20); the spans below are upper bounds on the flight (its top, its reach), rounded up (A0.14)
-scene.carry_model_error(
-    "the uniform field over the flight",
-    uniform_field_model_error(decimal("11.0", METRE), "earth"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-scene.carry_model_error(
-    "the field's turning over the flight",
-    turning_model_error(decimal("7.54", METRE), "earth"),
-    "first omitted term",
-    "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
-)
-ball = scene.add_object(
-    "Ball",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(decimal("10", METRE_PER_SECOND), decimal("14.7", METRE_PER_SECOND)),
-    a=Vector2(
-        decimal("-5", METRE_PER_SECOND_SQUARED), pull
-    ),
-)
-scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
-scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=0)
-scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (motion in two dimensions with constant acceleration, axis by axis).

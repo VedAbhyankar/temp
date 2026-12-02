@@ -32,37 +32,6 @@ Mass is defined by motion alone. Two bodies that push only on each other change 
 
 Give spring A a force of (25, 0) N for its 0.5 s: the two leave at 12.5 and −3.378378378 m/s, a ratio of 3.7 still. Set the unknown body's mass to 3.71 kg (Inspector, at the start): spring A sends it off at −1.347708895 m/s, and the ratio reads 3.71, the third figure of the mass now visible in the speeds.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.01", SECOND))
-at_rest = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
-pairs = (
-    ("Standard kilogram, spring A", "1", "Unknown body, spring A", "3.7", "3", "10", "0.5"),
-    ("Standard kilogram, spring B", "1", "Unknown body, spring B", "3.7", "1", "40", "0.25"),
-    ("Unknown body, spring C", "3.7", "Second unknown, spring C", "7.4", "-1", "7.4", "1"),
-    ("Standard kilogram, spring D", "1", "Second unknown, spring D", "7.4", "-3", "7.4", "1"),
-)
-for first, first_mass, second, second_mass, height, push, lasting in pairs:
-    right = scene.add_body(
-        first,
-        x=Vector2(decimal("0.5", METRE), decimal(height, METRE)),
-        v=at_rest,
-        mass=decimal(first_mass, KILOGRAM),
-    )
-    left = scene.add_body(
-        second,
-        x=Vector2(decimal("-0.5", METRE), decimal(height, METRE)),
-        v=at_rest,
-        mass=decimal(second_mass, KILOGRAM),
-    )
-    spring = Vector2(decimal(push, NEWTON), 0.0 * NEWTON)
-    scene.set_force_pair(right.id, left.id, "spring", spring)
-    scene.schedule_force_pair(right.id, left.id, decimal(lasting, SECOND), "spring", None)
-scene.stop_at_time(decimal("2", SECOND))
-```
-
 ### Sources
 
 E. Mach, *Die Mechanik in ihrer Entwickelung historisch-kritisch dargestellt* (1883), translated as *The Science of Mechanics*, Chapter II: the mass ratio of two bodies as the negative inverse ratio of the accelerations they give each other, a definition Mach first published in the late 1860s; *Principia* (1687), Definition III (the *vis insita*, a body's power of resisting) and Law III; MIT 8.01 Fall 1999 (Lewin), Lecture 6 (the same pull of a stretched spring on a ten times larger mass gives a ten times lower acceleration).

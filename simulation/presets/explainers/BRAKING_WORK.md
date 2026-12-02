@@ -26,21 +26,6 @@ Negative work: a force against the motion takes kinetic energy away. The stoppin
 
 Start at 40 m/s: twice the speed is four times the energy, 800 kJ, and four times the distance, 160 m, covered in 8 s. When the stop is noticed the brakes' work reads −800.1 ± 0.1 kJ.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-car = scene.add_body(
-    "Car",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(decimal("20", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-    mass=decimal("1000", KILOGRAM),
-)
-scene.set_force(car.id, "brakes", Vector2(decimal("-5000", NEWTON), 0.0 * NEWTON))
-scene.stop_when(scene.watch_velocity(car.id, 0.0 * METRE_PER_SECOND, axis=0))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 11, "Work, Energy, and Universal Gravitation" (negative work, the work–energy theorem); Lecture 14, "Orbits and Escape Velocity" (power).

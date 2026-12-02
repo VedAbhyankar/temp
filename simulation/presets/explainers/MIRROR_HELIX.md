@@ -28,19 +28,6 @@ Set the climb to 0: the helix becomes a circle in z = 0, the triple product fall
 
 The paths are prescribed (A1.20); a frame read left-handed (A1.27 bent) would flip the sign of both triple products together.
 
-### Build it yourself
-
-```python
-scene.set_axes(3)
-scene.set_step_size(decimal("0.001", SECOND))
-radius, rate = decimal("0.5", METRE), decimal("2", SECOND**-1)
-right = helix.helix(radius, rate, decimal("0.6", METRE_PER_SECOND))
-mirror = helix.helix(radius, rate, decimal("-0.6", METRE_PER_SECOND))
-scene.add_path("Right helix", right, pole=Vector3(0.0 * METRE, 0.0 * METRE, 0.0 * METRE))
-scene.add_path("Mirror helix", mirror, pole=Vector3(0.0 * METRE, 0.0 * METRE, 0.0 * METRE))
-scene.stop_at_time(decimal("3", SECOND))
-```
-
 ### Sources
 
 Maxwell, A Treatise on Electricity and Magnetism (1873), vol. 1, art. 23, on the right-handed and left-handed systems. Gibbs, Elements of Vector Analysis (1881–84), on the triple product of three vectors. Heaviside, Electromagnetic Theory (1893), vol. 1, on the vector product. The radius, rate and climb are chosen for the scene, and the triple product's value is the closed form c R² ω⁵ of the engine's helix, checked against the run to 1e-14 m³/s⁶.

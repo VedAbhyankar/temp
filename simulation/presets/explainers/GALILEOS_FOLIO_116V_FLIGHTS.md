@@ -32,39 +32,6 @@ The folio's distances, with a standard uncertainty from their scatter about d �
 
 A ball in a groove rolls on two edges, nearer its axis than its radius, which raises k above 2/5; the bend at the table's edge and any slipping take energy too. No source read gives the groove's width, so the rolling law carries no estimate of that model error.
 
-### Build it yourself
-
-```python
-from mathematics.units_dynamics import KILOGRAM
-from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
-from physics.rotation.shapes import Ball
-from simulation.datasets.galileo import HEIGHTS_116V, PUNTO, TABLE_116V
-BALL_MASS = decimal("1", KILOGRAM)
-BALL_RADIUS = decimal("0.01", METRE)
-BALL = Ball(BALL_RADIUS)
-SPACING = decimal("0.1", METRE)
-k = BALL.inertia(BALL_MASS) / (BALL_MASS * BALL_RADIUS * BALL_RADIUS)
-FLIGHTS = [(text, False) for text in HEIGHTS_116V] + [(text, True) for text in HEIGHTS_116V]
-scene.set_axes(2)
-scene.set_planet("earth")
-scene.set_step_size(decimal("0.0005", SECOND))
-g = EARTH_GM / (EARTH_RADIUS * EARTH_RADIUS)
-table = decimal(TABLE_116V, DIMENSIONLESS) * PUNTO
-for index, (text, rolls) in enumerate(FLIGHTS):
-    drop = decimal(text, DIMENSIONLESS) * PUNTO
-    share = decimal("2", DIMENSIONLESS) / (1.0 + k) if rolls else decimal("2", DIMENSIONLESS)
-    speed = sqrt(share * g * drop)
-    label = f"{'Rolls' if rolls else 'Slides'} from {text}"
-    ball = scene.add_body(
-        label,
-        Vector2(SPACING * float(index), table),
-        Vector2(speed, 0.0 * METRE_PER_SECOND),
-        BALL_MASS,
-    )
-    scene.watch_position(ball.id, 0.0 * METRE, axis=1)
-scene.stop_at_time(decimal("0.45", SECOND))
-```
-
 ### Sources
 
 Galileo Galilei, working notes, Ms. Gal. 72, folio 116v (Biblioteca Nazionale Centrale, Florence; unpublished in his lifetime), as Drake reads it: the release heights and the five distances are Galileo's, recorded in `simulation/datasets/galileo.py` with their sigmas from the scatter about d = c √h. The table's 828 punti is Drake's reading as quoted in secondary accounts, unverified here. The punto is 0.94 mm (Drake, *Galileo: Pioneer Scientist*, 1990, p. 10). The moment of inertia I = (2/5) m r² is Tier 6's `Ball.inertia`. The Earth's GM and R are those of `physics.gravitation.units`.

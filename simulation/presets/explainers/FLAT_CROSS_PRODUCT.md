@@ -28,34 +28,6 @@ Throw the ball from (0, 3) m at (6, 0) m/s: r × v starts at −18 m²/s, into t
 
 No air (A0.14); r × v per unit mass becomes angular momentum in Tier 6.
 
-### Build it yourself
-
-```python
-from simulation.uniform_field import surface_pull, turning_model_error, uniform_field_model_error
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-pull = -surface_pull("earth")  # the Earth's pull at its surface (A5.27, A0.20)
-scene.carry_model_error(
-    "the uniform field over the flight",
-    uniform_field_model_error(decimal("4.84", METRE), "earth"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-scene.carry_model_error(
-    "the field's turning over the flight",
-    turning_model_error(decimal("3.21", METRE), "earth"),
-    "first omitted term",
-    "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)",
-)
-ball = scene.add_object(
-    "Ball",
-    x=Vector2(decimal("4", METRE), decimal("3", METRE)),
-    v=Vector2(decimal("-2", METRE_PER_SECOND), decimal("6", METRE_PER_SECOND)),
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, pull),
-)
-scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
-```
-
 ### Sources
 
 Maxwell, A Treatise on Electricity and Magnetism (1873), vol. 1, art. 23, on right-handed and left-handed systems of axes. Gibbs, Elements of Vector Analysis (1881–84), on the product of two vectors in a plane. MIT 8.01 Fall 1999 (Lewin), Lecture 3, on projectile motion in two dimensions. The launch is chosen for the scene; the landing time and velocity are the run's.

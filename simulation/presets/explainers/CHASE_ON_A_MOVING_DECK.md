@@ -30,45 +30,6 @@ Make the mast and the deck animals 20 m/s faster: the deck meeting stays at 4 s 
 
 The ship's velocity is exactly steady (A0.13); a real ship pitches and rolls.
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.01", SECOND))
-scene.add_object(
-    "Mast",
-    x=0.0 * METRE,
-    v=decimal("5", METRE_PER_SECOND),
-    a=0.0 * METRE_PER_SECOND_SQUARED,
-)
-deck_cat = scene.add_object(
-    "Cat on deck",
-    x=0.0 * METRE,
-    v=decimal("5", METRE_PER_SECOND),
-    a=decimal("1", METRE_PER_SECOND_SQUARED),
-)
-deck_mouse = scene.add_object(
-    "Mouse on deck",
-    x=0.0 * METRE,
-    v=decimal("7", METRE_PER_SECOND),
-    a=0.0 * METRE_PER_SECOND_SQUARED,
-)
-quay_cat = scene.add_object(
-    "Cat on the quay",
-    x=0.0 * METRE,
-    v=0.0 * METRE_PER_SECOND,
-    a=decimal("1", METRE_PER_SECOND_SQUARED),
-)
-quay_mouse = scene.add_object(
-    "Mouse on the quay",
-    x=0.0 * METRE,
-    v=decimal("2", METRE_PER_SECOND),
-    a=0.0 * METRE_PER_SECOND_SQUARED,
-)
-scene.watch_meeting(deck_cat.id, deck_mouse.id)
-scene.watch_meeting(quay_cat.id, quay_mouse.id)
-scene.stop_at_time(decimal("5", SECOND))
-```
-
 ### Sources
 
 Galileo Galilei, *Dialogue Concerning the Two Chief World Systems* (1632), Second Day (Salviati's cabin below decks); MIT 8.01 Fall 1999 (Lewin), Lec. 2 (motion along a line, a meeting of two motions).

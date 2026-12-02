@@ -32,36 +32,6 @@ Move the cutout to 5 s: burnout at 100 m/s and 250 m, and the top falls to 759 m
 
 No air, a constant thrust and the surface pull held up to 3 km (A0.14): over 3 km the Earth's pull weakens by 0.009 m/s², the model error the scene carries.
 
-### Build it yourself
-
-```python
-from simulation.uniform_field import surface_pull, uniform_field_model_error
-
-scene.set_step_size(decimal("0.01", SECOND))
-fall = -surface_pull("earth")  # the Earth's pull at its surface, one object (A0.20)
-rocket = scene.add_object(
-    "Rocket",
-    x=0.0 * METRE,
-    v=0.0 * METRE_PER_SECOND,
-    a=0.0 * METRE_PER_SECOND_SQUARED,
-)
-scene.schedule_acceleration(
-    rocket.id,
-    0.0 * SECOND,
-    decimal("20", METRE_PER_SECOND_SQUARED),
-    until=decimal("10", SECOND),
-)
-scene.schedule_acceleration(rocket.id, decimal("10", SECOND), fall)
-scene.watch_velocity(rocket.id, 0.0 * METRE_PER_SECOND)
-scene.carry_model_error(
-    "the uniform field over the fall",
-    uniform_field_model_error(decimal("3036.7", METRE), "earth"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-scene.stop_when(scene.watch_position(rocket.id, 0.0 * METRE))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 2 (motion in stages of constant acceleration).

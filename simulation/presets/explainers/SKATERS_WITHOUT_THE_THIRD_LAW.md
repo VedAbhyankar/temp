@@ -28,30 +28,6 @@ Take the reaction away and two bodies alone on the ice can give themselves momen
 
 Untick "third law" in the toolbar of the preset before this one, Skaters push apart, and run it: it becomes this scene. Tick it again after a Reset and the light skater leaves at −2 m/s once more.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.00025", SECOND))
-light = scene.add_body(
-    "Light skater",
-    x=Vector2(0.0 * METRE, 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("50", KILOGRAM),
-)
-heavy = scene.add_body(
-    "Heavy skater",
-    x=Vector2(decimal("1", METRE), 0.0 * METRE),
-    v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-    mass=decimal("100", KILOGRAM),
-)
-scene.set_third_law(False)
-scene.set_force_pair(heavy.id, light.id, "push", Vector2(decimal("200", NEWTON), 0.0 * NEWTON))
-scene.schedule_force_pair(heavy.id, light.id, decimal("0.5", SECOND), "push", None)
-scene.watch_velocity(heavy.id, decimal("0.5", METRE_PER_SECOND), axis=0)
-scene.stop_at_time(decimal("2", SECOND))
-```
-
 ### Sources
 
 Newton, Principia (1687), Law III ("To every Action there is always opposed an equal Reaction", Motte's translation, 1729), and Corollary III, the quantity of motion kept by bodies acting on one another; MIT 8.01 Fall 1999 (Lewin), Lecture 6, "Newton's First, Second, and Third Laws".

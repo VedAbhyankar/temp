@@ -32,20 +32,6 @@ Narrow each speed's range to ±0.01 m/s: the ranges first touch at 250 s. Widen 
 
 Each speed is one fixed value inside its range (A0.13); the cars are points with no length.
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.01", SECOND))
-ahead = scene.add_object("Car ahead", x=decimal("5.0", METRE),
-                         v=between(decimal("2.95", METRE_PER_SECOND), decimal("3.05", METRE_PER_SECOND)),
-                         a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-behind = scene.add_object("Car behind", x=decimal("0.0", METRE),
-                          v=between(decimal("2.95", METRE_PER_SECOND), decimal("3.05", METRE_PER_SECOND)),
-                          a=decimal("0.0", METRE_PER_SECOND_SQUARED))
-scene.watch_meeting(behind.id, ahead.id)
-scene.stop_at_time(decimal("80", SECOND))
-```
-
 ### Sources
 
 The speedometer's half-unit of 0.05 m/s is a labelled assumption; the refusal is A0.11 (a quantity that may be zero cannot be divided by).

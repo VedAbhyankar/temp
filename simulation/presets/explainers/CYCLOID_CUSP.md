@@ -32,18 +32,6 @@ Roll at 10 rad/s: the acceleration falls to a quarter, 33.6 m/s², and the cyclo
 
 The path is prescribed (A1.20): the wheel rolls without slipping by fiat, and the friction that makes it roll is Tier 7's.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-rim = curvilinear.cycloid(
-    Vector2(0.0 * METRE, 0.0 * METRE), decimal("0.336", METRE), decimal("20", SECOND**-1)
-)
-scene.add_path("Valve", rim)
-scene.stop_at_time(decimal("0.628", SECOND))
-```
-
 ### Sources
 
 Christiaan Huygens, *Horologium oscillatorium* (1673), Part III: the evolute of a cycloid is an equal cycloid, which gives ρ = 4R |sin(ωt/2)|. The wheel's radius and rate are illustrative.

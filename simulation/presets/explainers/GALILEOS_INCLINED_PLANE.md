@@ -34,33 +34,6 @@ Galileo wrote no uncertainty, so the folio is judged under two models of its err
 
 The ball slides (A0.14): a real ball rolls, takes 2/7 of its energy into turning and descends at 5/7 of this rate (Tier 6); and nothing ends the plank, so the folio's ball runs past its last mark to 2.33 m.
 
-### Build it yourself
-
-```python
-from simulation.datasets.galileo import DISTANCES_107V, PUNTO, PUNTO_166R
-from simulation.uniform_field import surface_pull, uniform_field_model_error
-
-scene.set_step_size(decimal("0.001", SECOND))
-pull = surface_pull("earth")  # the Earth's pull at its surface
-cubit = between(decimal("0.5506", METRE), decimal("0.5836", METRE))  # the braccio fiorentino, a range
-plank = decimal("12", DIMENSIONLESS) * cubit
-for lift in ("1", "2"):
-    ball = scene.add_object(f"Ball, plank lifted {lift} cubit" + ("s" if lift == "2" else ""),
-                            x=0.0 * METRE, v=0.0 * METRE_PER_SECOND,
-                            a=pull * (decimal(lift, DIMENSIONLESS) / decimal("12", DIMENSIONLESS)))  # sin(theta) = h / L
-    for top, bottom in ((1, 4), (1, 2), (2, 3), (3, 4), (1, 1)):
-        reached = scene.watch_position(ball.id, decimal(str(top), DIMENSIONLESS) / decimal(str(bottom), DIMENSIONLESS) * plank)
-    if lift == "1":
-        whole = reached
-folio = scene.add_object("Ball, folio 107v's plane (60 in 2100 punti)", x=0.0 * METRE, v=0.0 * METRE_PER_SECOND,
-                         a=pull * (decimal("60", DIMENSIONLESS) / decimal("2100", DIMENSIONLESS)))  # sin(theta) = 60 / 2100
-for distance in DISTANCES_107V:  # where the folio's ball stood at each equal time, in Drake's punti
-    scene.watch_position(folio.id, decimal(distance, DIMENSIONLESS) * between(PUNTO, PUNTO_166R))
-scene.carry_model_error("the uniform field over the plank", uniform_field_model_error(decimal("1", METRE), "earth"),
-                        "first omitted term", "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)")
-scene.stop_when(whole)
-```
-
 ### Sources
 
 G. Galileo, *Dialogues Concerning Two New Sciences*, trans. H. Crew and A. de Salvio (New York: Macmillan, 1914), the Third Day, pp. 178 to 179 (read from the scan at https://archive.org/details/dialoguesconcern010660mbp; the dossier is `docs/lab/experiments/GALILEO_PLANE.md`); the original, *Discorsi* (Leiden, 1638), is unread. Folio 107v: Ms. Gal. 72, in the electronic edition of the Max Planck Institute for the History of Science (https://www.mpiwg-berlin.mpg.de/Galileo_Prototype/HTML/F107_V/C01.HTM), the table read as 32, 130, 298, 526, 824, 1192, 1620, 2104. S. Drake, *Galileo: Pioneer Scientist* (Toronto, 1990), chap. 1, p. 10: the plane over 2100 punti long tilted 60 punti, the punto 0.94 mm, the beat 0.55 s; Drake 1975, p. 101 as quoted by Vergara Caffarelli, 29/30 mm. The braccio fiorentino, 0.5836 m, from the Tuscan tables of 1877 and 0.5512 m for the braccio da terra, as summarised by the search results of 2026-11-30 (the pages were not opened, so the range is labelled); Vergara Caffarelli (2005), p. 7, 550.63 mm. The two models of the folio's errors are Chapter 2, section 2.9, `docs/book/src/02-falling.md`. The water clock of p. 179 is not simulated.

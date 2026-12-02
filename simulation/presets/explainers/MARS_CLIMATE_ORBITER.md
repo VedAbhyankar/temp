@@ -32,27 +32,6 @@ Dimensional analysis checks that a quantity is an impulse; it cannot tell which 
 
 Give the navigated craft the file's figures times 4.4482216 N s: the two craft move as one. Halve the craft's mass: both velocities double, and their ratio stays 4.44822.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-zero = 0.0 * METRE_PER_SECOND
-for name, unit, y in (
-    ("As flown: the file's figures in lbf s", POUND_FORCE_SECOND, "0"),
-    ("As navigated: the same figures read as N s", NEWTON_SECOND, "-1"),
-):
-    craft = scene.add_body(
-        name, x=Vector2(0.0 * METRE, decimal(y, METRE)), v=Vector2(zero, zero), mass=CRAFT
-    )
-    for n, figure in enumerate(FILE_IMPULSES):
-        start = decimal(str(2 * n + 1), SECOND)
-        thrust = decimal(figure, DIMENSIONLESS) * unit / decimal("1", SECOND)
-        scene.schedule_force(craft.id, start, "thrusters", Vector2(thrust, 0.0 * NEWTON))
-        scene.schedule_force(craft.id, start + decimal("1", SECOND), "thrusters", None)
-scene.stop_at_time(decimal("10", SECOND))
-```
-
 ### Sources
 
 Mars Climate Orbiter Mishap Investigation Board, *Phase I Report*, NASA, 10 November 1999, pp. 6, 7, 13 and 14 (`simulation/datasets/mars_climate_orbiter.py`); B. N. Taylor and A. Thompson, *Guide for the Use of the International System of Units (SI)*, NIST Special Publication 811 (2008), notes 22 and 23 to its conversion table (the pound and standard gravity, exact); MIT 8.01 Fall 1999 (Lewin), Lec. 1 (units and dimensions) and Lec. 6 (Newton's laws).

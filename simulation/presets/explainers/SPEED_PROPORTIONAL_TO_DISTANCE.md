@@ -30,19 +30,6 @@ Start Sagredo's first ball at 10⁻¹² m: in 3 s it reaches 2 × 10⁻¹¹ m, s
 
 The rate law is taken as given (A0.45); no measured fall follows it, and Galileo's own planes gave distances as the squares of the times (GALILEOS_FOLIO_107V).
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.001", SECOND))
-rate = decimal("1", PER_SECOND)
-scene.add_rate_object("Sagredo's ball, from rest", x=0.0 * METRE, rate=rate)
-scene.add_rate_object("Sagredo's ball, nudged 1 mm", x=decimal("0.001", METRE), rate=rate)
-scene.add_object(
-    "Galileo's ball", x=0.0 * METRE, v=0.0 * METRE_PER_SECOND, a=decimal("1", METRE_PER_SECOND_SQUARED)
-)
-scene.stop_at_time(decimal("3", SECOND))
-```
-
 ### Sources
 
 Galileo Galilei, *Discourses and Mathematical Demonstrations Relating to Two New Sciences* (1638), Third Day, "Naturally Accelerated Motion", the discussion of the definition before Theorem I, pp. 167 to 168 in the translation of H. Crew and A. de Salvio (Macmillan, 1914); MIT 18.03 Spring 2010 (Mattuck), Lec. 2 (Euler's method); MIT 18.01 Fall 2006 (Jerison), Lec. 1 (rates of change). Galileo gives no figures for the rule; k = 1/s and the 1 mm nudge are chosen.

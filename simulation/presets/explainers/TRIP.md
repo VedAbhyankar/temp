@@ -32,25 +32,6 @@ Brake at 20 s: the car stops at 25 s, 350 m on. Brake at 2 m/s²: it stops at 40
 
 The accelerations switch on and off instantly (A0.15); a real car's jerk is finite.
 
-### Build it yourself
-
-```python
-scene.set_step_size(decimal("0.01", SECOND))
-car = scene.add_object(
-    "Car",
-    x=0.0 * METRE,
-    v=0.0 * METRE_PER_SECOND,
-    a=decimal("2", METRE_PER_SECOND_SQUARED),
-)
-scene.schedule_acceleration(
-    car.id, decimal("10", SECOND), decimal("-2", METRE_PER_SECOND_SQUARED)
-)
-scene.schedule_acceleration(
-    car.id, decimal("30", SECOND), decimal("-4", METRE_PER_SECOND_SQUARED)
-)
-scene.stop_when(scene.watch_velocity(car.id, 0.0 * METRE_PER_SECOND))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 2; MIT 18.01 Fall 2006 (Jerison), Lec. 1 (the derivative), with the integral as the area under a curve.

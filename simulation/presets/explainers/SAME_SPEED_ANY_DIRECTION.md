@@ -26,23 +26,6 @@ The speed at the ground is fixed by the energy, and the energy by the speed and 
 
 Add a fourth ball, 1 kg at (0, 30) m, thrown straight up at 15 m/s, and stop at its landing. It lands last, at 4.43317 s, falling straight down at 28.5343 m/s.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-scene.set_planet("earth")
-for name, angle in (("Thrown down", "-30"), ("Thrown level", "0"), ("Thrown up", "30")):
-    ball = scene.add_body(
-        name,
-        x=Vector2(0.0 * METRE, decimal("30", METRE)),
-        v=polar(decimal("15", METRE_PER_SECOND), degrees(decimal(angle, DIMENSIONLESS))),
-        mass=decimal("1", KILOGRAM),
-    )
-    landing = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
-scene.stop_when(landing)
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 11, "Work, Energy, and Universal Gravitation" (conservation of mechanical energy; the work of gravity depends only on the change of height).

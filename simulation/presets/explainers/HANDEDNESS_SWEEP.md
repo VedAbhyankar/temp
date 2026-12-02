@@ -30,17 +30,6 @@ Bend A1.27 to the left-handed world (LEFT_HANDED_WORLD): the same +2 rad/s valve
 
 The paths are prescribed (A1.20); the wheel's own spin and its angular momentum are Tier 6's.
 
-### Build it yourself
-
-```python
-scene.set_axes(3)
-scene.set_step_size(decimal("0.001", SECOND))
-for rate in ("2", "-2", "4", "-4"):  # radius 0.5 m, no climb: the valves turn both ways at two rates
-    valve = helix.helix(decimal("0.5", METRE), decimal(rate, SECOND**-1), 0.0 * METRE_PER_SECOND)
-    scene.add_path(f"Valve, {rate} rad/s", valve)
-scene.stop_at_time(decimal("0.7854", SECOND))
-```
-
 ### Sources
 
 The right-hand rule for omega and r x v is the convention of Gibbs's vector analysis (Vector Analysis, 1901, the cross product), and the helix with no climb is the project's `physics/kinematics/helix.py` (Tier 1, A1.20). The radius of 0.5 m and the rates of 2 and 4 rad/s are `[label]`s, as in the wheel of `RIGHT_HAND_WHEEL`. The readings are the run's, with ranges as printed; the 0.7854 s stop is the step's, 0.786 s.

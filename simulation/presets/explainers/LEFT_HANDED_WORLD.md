@@ -30,18 +30,6 @@ Add a second valve turning at −2 rad/s: here its ω reads +2 rad/s, and the tw
 
 An alternate universe of naming only (A1.27 bent); the weak interaction alone tells left from right in nature, and its parity violation lies beyond this tier.
 
-### Build it yourself
-
-```python
-scene.bend("A1.27", "left")
-scene.set_axes(3)
-scene.set_step_size(decimal("0.001", SECOND))
-hub = Vector3(0.0 * METRE, 0.0 * METRE, 0.0 * METRE)
-valve = helix.helix(decimal("0.5", METRE), decimal("2", SECOND**-1), 0.0 * METRE_PER_SECOND)
-scene.add_path("Valve", valve, pole=hub)
-scene.stop_at_time(decimal("3", SECOND))
-```
-
 ### Sources
 
 Maxwell, *A Treatise on Electricity and Magnetism* (1873), vol. 1, art. 23, on adopting the right-handed system of axes as a convention. Gibbs, *Elements of Vector Analysis* (1881–84), on the vector product's sign. Heaviside, *Electromagnetic Theory* (1893), vol. 1, on the vector product in the field equations. MIT 8.01 Fall 1999 (Lewin), Lecture 5, on circular motion. The wheel is the one of the right-hand rule's preset.

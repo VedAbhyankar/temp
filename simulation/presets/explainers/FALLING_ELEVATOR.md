@@ -24,34 +24,6 @@ In a uniform pull a freely falling frame is weightless: the apple floats, water 
 
 Give the apple a named force of (0, −0.01964) N, 1% of its weight, as if its gravitational mass were 1% larger than its inertial mass: seen from the passenger it now falls at 0.0982 m/s², reading (0.79999014, 0.21481 ± 0.079) m at 4 s, 0.785 m below where it was let go, moving at −0.39279 m/s; the cab would tell a fall from a float. Schedule the planet's pull off at 2 s (Environment panel, *on*): the three move on at (0, −19.6399) m/s, still together, the apple at (0.799992604, 1.0000185 ± 0.039) m from the passenger at 4 s, and the Laws table, counting from 2 s, reads all three laws kept.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.002", SECOND))
-scene.set_planet("earth")
-at_rest = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
-scene.add_body(
-    "Cab",
-    x=Vector2(0.0 * METRE, decimal("100", METRE)),
-    v=at_rest,
-    mass=decimal("1000", KILOGRAM),
-)
-scene.add_body(
-    "Passenger",
-    x=Vector2(decimal("-0.5", METRE), decimal("100", METRE)),
-    v=at_rest,
-    mass=decimal("70", KILOGRAM),
-)
-scene.add_body(
-    "Apple",
-    x=Vector2(decimal("0.3", METRE), decimal("101", METRE)),
-    v=at_rest,
-    mass=decimal("0.2", KILOGRAM),
-)
-scene.stop_at_time(decimal("4", SECOND))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 7 (weight, perceived gravity, and weightlessness in free fall); A. Einstein, "Über das Relativitätsprinzip und die aus demselben gezogenen Folgerungen", *Jahrbuch der Radioaktivität und Elektronik* 4, 411 (1907), its closing part on the principle of relativity and gravitation (a uniform pull and a uniformly accelerated frame are equivalent); *Principia* (1687), Definition I.

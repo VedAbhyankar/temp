@@ -34,31 +34,6 @@ Give the push an end at 4 s ("until t"): gravity alone acts again, and the ball 
 
 The accelerations are given outright (A0.14): the push comes from nothing, and its force waits for Tier 2's masses.
 
-### Build it yourself
-
-```python
-from simulation.uniform_field import surface_pull, uniform_field_model_error
-
-scene.set_step_size(decimal("0.001", SECOND))
-fall = -surface_pull("earth")  # the Earth's pull at its surface, one object (A0.20)
-ball = scene.add_object(
-    "Ball",
-    x=decimal("100", METRE),
-    v=0.0 * METRE_PER_SECOND,
-    a=fall,
-)
-scene.schedule_acceleration(
-    ball.id, decimal("3", SECOND), decimal("6", METRE_PER_SECOND_SQUARED)
-)
-scene.carry_model_error(
-    "the uniform field over the fall",
-    uniform_field_model_error(decimal("100", METRE), "earth"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lec. 2 (motion in stages of constant acceleration).

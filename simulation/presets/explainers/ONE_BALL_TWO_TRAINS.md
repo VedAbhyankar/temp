@@ -30,35 +30,6 @@ Set the speeding train's acceleration to 4 m/s²: the ball lands 2.0 m behind it
 
 No air (A0.14): in a closed carriage the air moves with the train and carries the ball a little with it.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
-trains = Vector2(decimal("10", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
-up = Vector2(0.0 * METRE_PER_SECOND, decimal("4.91", METRE_PER_SECOND))
-hand = Vector2(0.0 * METRE, 0.0 * METRE)
-scene.add_object(
-    "Thrower on the steady train",
-    x=hand,
-    v=trains,
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
-)
-scene.add_object(
-    "Thrower on the speeding train",
-    x=hand,
-    v=trains,
-    a=Vector2(decimal("2", METRE_PER_SECOND_SQUARED), 0.0 * METRE_PER_SECOND_SQUARED),
-)
-ball = scene.add_object(
-    "Ball",
-    x=hand,
-    v=trains + up,
-    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.82", METRE_PER_SECOND_SQUARED)),
-)
-scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
-```
-
 ### Sources
 
 Galileo Galilei, *Dialogue Concerning the Two Chief World Systems* (1632), Second Day (motion shared with a ship); MIT 8.01 Fall 1999 (Lewin), Lec. 4 (free-falling reference frames) and Lec. 6 (Newton's first law and inertial frames).

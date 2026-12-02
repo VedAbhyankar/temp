@@ -36,28 +36,6 @@ Galileo's folio 107v gives distances in equal beats down a plane; fitted as d âˆ
 
 No air (A0.14): over 78 m a real ball's drag shortens the later seconds' distances below the odd numbers.
 
-### Build it yourself
-
-```python
-from simulation.uniform_field import surface_pull, uniform_field_model_error
-
-scene.set_step_size(decimal("0.001", SECOND))
-fall = -surface_pull("earth")  # the Earth's pull at its surface, one object (A0.20)
-scene.add_object(
-    "Ball",
-    x=decimal("80", METRE),
-    v=0.0 * METRE_PER_SECOND,
-    a=fall,
-)
-scene.carry_model_error(
-    "the uniform field over the fall",
-    uniform_field_model_error(decimal("80", METRE), "earth"),
-    "first omitted term",
-    "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
-)
-scene.stop_at_time(decimal("4", SECOND))
-```
-
 ### Sources
 
 Galileo, *Two New Sciences* (1638), Third Day, Theorem II, Corollary I; Ms. Gal. 72, folio 107v (`simulation/datasets/galileo.py`); MIT 8.01 Fall 1999 (Lewin), Lec. 2.

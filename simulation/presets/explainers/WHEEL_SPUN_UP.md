@@ -32,19 +32,6 @@ Spin it up at 1 rad/s²: at 5 s the valve moves at 1.68 m/s, with 0.336 m/s² al
 
 The path is prescribed (A1.20); the torque that spins the wheel up is Tier 6's.
 
-### Build it yourself
-
-```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.01", SECOND))
-hub = Vector2(0.0 * METRE, 0.0 * METRE)
-valve = curvilinear.circle(
-    hub, decimal("0.336", METRE), Quantity(0.0), 0.0 * SECOND**-1, decimal("4", SECOND**-2)
-)
-scene.add_path("Valve", valve, pole=hub)
-scene.stop_at_time(decimal("5", SECOND))
-```
-
 ### Sources
 
 MIT 8.01 Fall 1999 (Lewin), Lecture 5 (tangential and centripetal acceleration). The radius follows ISO 5775's 622 mm rim with a 25 mm tyre, an illustrative figure; the spin-up rate is chosen for the scene.
