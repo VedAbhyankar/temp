@@ -1,8 +1,13 @@
 language 1
 scene "Catch on a train and on the platform"
+  description "The same lob, 4 m forward and 4.91 m/s up, thrown on a train at 30 m/s and on the platform: both balls reach their catchers at 1 s, the train's 34 m along the track."
+  follow "Ball on the train"
+  view plane
+  strobe 0.1 s
+  no_evidence "a thought experiment on a train at constant velocity: the frames are argued, and no measured train is modelled"
 axes 2
 tier 1
-step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+step 0.001 s
 
 body "Thrower on the platform"
   x (0.0 m, 0.0 m)
@@ -16,8 +21,8 @@ body "Catcher on the platform"
 
 body "Ball on the platform"
   x (0.0 m, 0.0 m)
-  v (4.0 m/s, 4.91 m/s (4.909999999999999 to 4.910000000000001))
-  a (0.0 m/s^2, -9.82 m/s^2 (9.819999999999999 to 9.820000000000002))
+  v (4.0 m/s, 4.91 m/s)
+  a (0.0 m/s^2, -9.82 m/s^2)
 
 body "Thrower on the train"
   x (0.0 m, 0.0 m)
@@ -31,10 +36,10 @@ body "Catcher on the train"
 
 body "Ball on the train"
   x (0.0 m, 0.0 m)
-  v (34.0 m/s, 4.91 m/s (4.909999999999999 to 4.910000000000001))
-  a (0.0 m/s^2, -9.82 m/s^2 (9.819999999999999 to 9.820000000000002))
+  v (34.0 m/s, 4.91 m/s)
+  a (0.0 m/s^2, -9.82 m/s^2)
 
 watch w1: "Ball on the platform" meets "Catcher on the platform" on x
 watch w2: "Ball on the train" meets "Catcher on the train" on x
-stop at 1.2 s (1.1999999999999997 to 1.2000000000000002)
+stop at 1.2 s
 

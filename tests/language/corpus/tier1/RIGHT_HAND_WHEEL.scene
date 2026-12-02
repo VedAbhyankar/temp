@@ -1,8 +1,14 @@
 language 1
 scene "The right-hand rule on a wheel"
+  description "A valve on a 0.5 m wheel turning at 2 rad/s counterclockwise seen from +z: its r × v is 0.5 m²/s along the axle, and ω = r × v / r² is 2 rad/s along +z."
+  follow "Valve"
+  view solid
+  show position, velocity, handedness
+  strobe 0.25 s
+  no_evidence "a method case of vector algebra on the scenario's own numbers: no measured motion is modelled"
 axes 3
 tier 1
-step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+step 0.001 s
 path Valve
   kind helix
   radius 0.5 m

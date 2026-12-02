@@ -1,7 +1,7 @@
 language 1
 scene "The lifeguard's quickest path: Snell's law from least time"
 axes 1
-tier 11day
+tier 11d
 step 0.001 s
 stop at 0.002 s
 

@@ -1,9 +1,15 @@
 language 1
 scene "Ball launched at 45 degrees"
+  description "20 m/s at 45 degrees: 10.204 m up at 1.443 s, and down 40.816 m away at 2.886 s."
+  follow "Ball"
+  view plane
+  strobe 0.25 s
+  steps 0.01 s, 0.001 s
+  no_evidence "an idealized projectile with the scenario's own numbers: no drag, and no measured flight is modelled"
 axes 2
 tier 1
 step 0.001 s
-model error "the uniform field over the flight" 3.141357329577795e-05 m/s^2 (3.1413573106634685e-05 to 3.14135734849212e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the uniform field over the flight" uniform_field_model_error(10.19 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 model error "the field's turning over the flight" 6.279631874730096e-05 m/s^2 (6.279631836920005e-05 to 6.279631912540184e-05) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
 body Ball

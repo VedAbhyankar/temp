@@ -1,7 +1,7 @@
 language 1
 scene "A trap of 100000 atoms, and the shift its size makes"
 axes 1
-tier 14day
+tier 14d
 step 1.0 s
 
 body "Rb-87 cloud in a trap, at rest"

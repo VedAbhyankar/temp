@@ -1,7 +1,7 @@
 language 1
 scene "GW150914's frequency track: leading, 1PN and 1.5PN, and where each holds"
 axes 2
-tier 15day
+tier 15d
 step 0.0001 s
 integrator velocity_verlet
 gravitation on

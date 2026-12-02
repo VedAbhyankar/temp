@@ -10,6 +10,7 @@ Holds:
 - `book_view.py`, `lessons.py`: the book and the lessons, shown in the window.
 - `clock.py`: the clock that runs a scene.
 - `film/`: the films rendered from scenes.
+- `gpu3d/`: the prototype GPU 3D view in Qt Quick 3D (`python3 -m viz --gpu3d`), and its benchmark (`python3 -m viz.gpu3d.benchmark`); see `docs/project/plans/gpu_3d_view.md`.
 
 Reading order: `app.py`, then one panel, then `body_drawing.py`.
 
