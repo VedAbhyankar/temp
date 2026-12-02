@@ -44,6 +44,10 @@ Each example is checked as a whole program: the header `language 1` and `scene "
 - [`position_correction`](#position_correction)
 - [`error_frame`](#error_frame)
 - [`rest_age`](#rest_age)
+- [`system`](#system)
+- [`twin`](#twin)
+- [`phase_cloud`](#phase_cloud)
+- [`section`](#section)
 - [`electrostatics`](#electrostatics)
 - [`charge_magnetism`](#charge_magnetism)
 - [`share_charge`](#share_charge)
@@ -1793,6 +1797,188 @@ rest_age between "Block" and Floor for 2.0 s
 ```
 
 This example does not check: E305, E305.
+
+
+## `system`
+
+Syntax:
+
+```
+system <name> <kind>
+```
+
+Phase 3, any number of times. The row needs tier 10, and the assumption A10.17 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A10.17 | 10 |
+| kind | word: pendulum \| double_pendulum \| triple_pendulum \| spring_pendulum \| bead_on_a_hoop \| bead_on_a_cycloid \| bead_on_a_line \| central_power \| thrown_ball \| foucault_pendulum \| eastward_fall \| sun_and_jupiter | none | yes | none | none | A10.17 | 10 |
+| start | coordinates | none | yes | none | none | A10.17 | 10 |
+| start_rate | coordinates | none | yes | none | none | A10.17 | 10 |
+| integrator | word: rk4 \| forward_euler \| stormer_verlet \| implicit_midpoint | none | yes | none | none | A10.7 | 10 |
+| step | quantity s | T | no | none | none | A10.7 | 10 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| kind | pendulum | 10 | A10.17 |
+| kind | double_pendulum | 10 | A10.17 |
+| kind | triple_pendulum | 10 | A10.17 |
+| kind | spring_pendulum | 10 | A10.17 |
+| kind | bead_on_a_hoop | 10 | A10.17 |
+| kind | bead_on_a_cycloid | 10 | A10.17 |
+| kind | bead_on_a_line | 10 | A10.17 |
+| kind | central_power | 10 | A10.17 |
+| kind | thrown_ball | 10 | A10.17 |
+| kind | foucault_pendulum | 10 | A10.17 |
+| kind | eastward_fall | 10 | A10.17 |
+| kind | sun_and_jupiter | 10 | A10.17 |
+| integrator | rk4 | 10 | A10.7 |
+| integrator | forward_euler | 10 | A10.7 |
+| integrator | stormer_verlet | 10 | A10.9 |
+| integrator | implicit_midpoint | 10 | A10.8 |
+
+Scene calls:
+
+- `Scene.add_lagrangian_system(name=name, kind=kind)`, its object built by `simulation.language.builders.start_state(q=start, rate=start_rate)`.
+- `Scene.set_system_integrator(name=name, method=integrator, dt=step)`.
+
+The explainer says: "the system {name} moves by its {kind} equations, its integrator {integrator}".
+
+Example, the construct's own example:
+
+```scene
+system Pendulum pendulum
+  start 0.5 rad
+  start_rate 0.0 rad/s
+  integrator rk4
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The system Pendulum moves by its pendulum equations, its integrator rk4.
+- Pendulum starts at 0.5 rad.
+- Pendulum's rates start at 0.0 rad/s.
+- Integrator is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `twin`
+
+Syntax:
+
+```
+twin <name> of <system>
+```
+
+Phase 3, any number of times. The row needs tier 10, and the assumption A10.20 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A10.20 | 10 |
+| system | ref system | none | yes | none | none | A10.20 | 10 |
+| coordinate | count | dimensionless | yes | none | none | A10.20 | 10 |
+| offset | quantity 1 | dimensionless | yes | none | none | A10.20 | 10 |
+
+Scene calls:
+
+- `Scene.add_twin(name=name, of=system, coordinate=coordinate, offset=offset)`.
+
+The explainer says: "the twin {name} is a copy of {system}, started {offset} away in coordinate {coordinate}".
+
+Example, the construct's own example:
+
+```scene
+twin Twin of Pendulum
+  coordinate 0
+  offset 0.000000001
+```
+
+This example does not check: E305.
+
+
+## `phase_cloud`
+
+Syntax:
+
+```
+phase_cloud <name> of <system>
+```
+
+Phase 3, any number of times. The row needs tier 10, and the assumption A10.19 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A10.19 | 10 |
+| system | ref system | none | yes | none | none | A10.19 | 10 |
+| spread_q | quantity 1 | dimensionless | yes | none | none | A10.19 | 10 |
+| spread_p | quantity 1 | dimensionless | yes | none | none | A10.19 | 10 |
+| count | count | dimensionless | yes | none | none | A10.19 | 10 |
+| coordinate | count | dimensionless | no | 0 | coordinate 0, the Scene's default (A10.19). | A10.19 | 10 |
+
+Scene calls:
+
+- `Scene.add_phase_cloud(name=name, of=system, spread_q=spread_q, spread_p=spread_p, count=count, coordinate=coordinate)`.
+
+The explainer says: "the cloud {name} holds {count} states about {system}, an ellipse of half-axes {spread_q} and {spread_p}".
+
+Example, the construct's own example:
+
+```scene
+phase_cloud Cloud of Pendulum
+  spread_q 0.2
+  spread_p 0.6
+  count 64
+```
+
+This example does not check: E305.
+
+
+## `section`
+
+Syntax:
+
+```
+section <name> of <system>
+```
+
+Phase 3, any number of times. The row needs tier 10, and the assumption A10.14 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A10.14 | 10 |
+| system | ref system | none | yes | none | none | A10.14 | 10 |
+| coordinate | count | dimensionless | yes | none | none | A10.14 | 10 |
+| value | quantity 1 | dimensionless | no | zero | value zero, the Scene's default (A10.14). | A10.14 | 10 |
+| upward | switch | none | no | on | upward on, the Scene's default (A10.14). | A10.14 | 10 |
+| period | quantity rad | angle | no | none | none | A10.14 | 10 |
+
+Scene calls:
+
+- `Scene.add_section(name=name, system=system, coordinate=coordinate, value=value, upward=upward, period=period)`.
+
+The explainer says: "the section {name} cuts {system} where coordinate {coordinate} is {value}".
+
+Example, the construct's own example:
+
+```scene
+section Cut of Pendulum
+  coordinate 0
+  value 0.0
+  upward on
+```
+
+This example does not check: E305.
 
 
 ## `electrostatics`
