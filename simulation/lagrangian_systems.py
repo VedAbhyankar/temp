@@ -217,13 +217,20 @@ class Systems:
         record.restart()
 
     def add_twin(self, name, of, coordinate, offset):
-        """A10.20: a copy of `of`, started `offset` away in its coordinate `coordinate`."""
+        """A10.20: a copy of `of`, started `offset` away in its coordinate `coordinate`, the coordinate's name or its
+        index (the language's count, Tier 10 K13: an index is taken as it is, and checked against the coordinates)."""
         original = self.get(of)
         names = original.system.coordinates.names
-        if coordinate not in names:
-            raise ValueError(f"{of} has the coordinates {names}, not {coordinate!r}")
+        if isinstance(coordinate, int):
+            if not 0 <= coordinate < len(names):
+                raise ValueError(f"{of} has {len(names)} coordinates, not number {coordinate}")
+            index = coordinate
+        else:
+            if coordinate not in names:
+                raise ValueError(f"{of} has the coordinates {names}, not {coordinate!r}")
+            index = names.index(coordinate)
         twin = self.add(name, original.kind, original.parameters, *original.start)
-        twin.twin_of, twin.offset = of, (names.index(coordinate), float(offset))
+        twin.twin_of, twin.offset = of, (index, float(offset))  # A0.48: a ranged offset is refused here, as floats hold no range
         twin.method, twin.dt = original.method, original.dt
         self._twin_start(twin, original)
         return twin
@@ -261,6 +268,7 @@ class Systems:
             raise ValueError(f"a section named {name!r} is already in the scene")
         if not 0 <= coordinate < len(record.system.coordinates):
             raise ValueError(f"{of} has no coordinate {coordinate}")
+        period = None if period is None else float(period)  # a rad quantity's float (the language's period, K14)
         self.sections[name] = Section(name, of, coordinate, float(value), upward, period)
         return self.sections[name]
 

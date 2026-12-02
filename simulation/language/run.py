@@ -81,7 +81,10 @@ def make_calls(form: F.Form, *, scene_factory=Scene) -> Made:
             failed = _failed(scene, names, returned, call, failure, passed, form)
             return Made(scene, names, tuple(returned), failed)
         returned.append(result)
-        if call.method in MAKERS and "name" in call.args and isinstance(call.args["name"].value, F.Text):
+        if call.method == "add_lagrangian_system" and isinstance(call.args["name"].value, F.Text):
+            # a system (Tier 10) is kept by its name in the Scene, which the twin, the cloud and the section take
+            names[("system", call.args["name"].value.text)] = call.args["name"].value.text
+        elif call.method in MAKERS and "name" in call.args and isinstance(call.args["name"].value, F.Text):
             # a body with no id (add_path's PrescribedPath) is named by the object add_path returns
             names[("body", call.args["name"].value.text)] = getattr(result, "id", result)
         if position in labels:

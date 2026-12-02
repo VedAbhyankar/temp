@@ -59,7 +59,8 @@ def engine_word(words: dict, text: str) -> str:
 
 NONE = "none"  # the constant that lowers to Python's None (W2), as the word none in the form
 AXIS_INDEX = {"x": 0, "y": 1, "z": 2}  # the Scene's axis numbers (scene._watched_axis)
-MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_path")  # the calls that declare a name
+MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_path",
+          "add_lagrangian_system")  # the calls that declare a name (a system, Tier 10, is declared as ("system", name))
 _DIGITS = re.compile(r"[0-9]+")
 _INTEGER = re.compile(r"[0-9]+")
 
@@ -865,7 +866,9 @@ class _Lowering:
                 argument = self._slot_argument(row, source, stated, record_owner)
                 if argument is not None:
                     parts[param] = argument.value
-            args["path"] = F.Argument(F.Build(template["build"], parts))  # K3: the builder and its arguments
+            # K3: the builder and its arguments; the parameter it fills is `path` (the Scene's path), or the template's
+            # build_as (Tier 10: the start of a system, a pair the builder makes from two properties)
+            args[template.get("build_as", "path")] = F.Argument(F.Build(template["build"], parts))
         return args
 
     def _slot_argument(self, row, name, stated, record_owner, direct: bool = False):
@@ -914,6 +917,18 @@ class _Lowering:
             if quantity is None or backwards:
                 raise NotLowered(f"the ends {parts[0]} to {parts[1]} are no ends the checker passed")
             return _quantity(quantity, qtype.angle), None, span
+        if slot.kind == "coordinates":  # Tier 10 (K13): one quantity per coordinate, held as the components of a vector
+            parts = []
+            for group in check.coordinate_groups(items):
+                if len(group) != 1 or group[0].expression is None:
+                    raise NotLowered(f"a coordinate of {type_text} is one quantity, and the program gives "
+                                     f"{self._items_text(group)}")
+                value = self._value(evaluate.expression(group[0].expression, file=self.file, sources=self.sources,
+                                                        env=self.env))
+                if not isinstance(value, F.QuantityValue):
+                    raise NotLowered(f"a coordinate of {type_text} is a quantity, and the program gives {value}")
+                parts.append(value)
+            return F.Vector(tuple(parts)), None, span
         if len(items) != 1:
             raise NotLowered(f"a slot of type {type_text} takes one value, and the program gives {len(items)}")
         item = items[0]

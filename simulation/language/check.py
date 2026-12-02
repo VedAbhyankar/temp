@@ -92,6 +92,8 @@ def slot_type(text: str, units: dict) -> SlotType:
     """A slot's type, read from its string of the table (see the module's text)."""
     if text == "count":
         return SlotType("count")
+    if text == "coordinates":  # a list of coordinates of any count and unit (Tier 10): the Scene checks their units
+        return SlotType("coordinates")
     if text == "switch":
         return SlotType("switch", words=_SWITCH_WORDS)
     if text.startswith("quantity "):
@@ -103,6 +105,22 @@ def slot_type(text: str, units: dict) -> SlotType:
     if text.startswith(signatures._WORD_TYPE):
         return SlotType("word", words=signatures.word_alternatives(text))
     return SlotType("untyped")
+
+
+def coordinate_groups(items) -> list:
+    """The coordinates of a list of them (Tier 10, K13): the items between connectives, `and` or a comma, each group
+    one coordinate (`start 0.5 rad and 0.0 rad` gives two groups of one expression each)."""
+    groups, current = [], []
+    for item in items:
+        if item.connective is not None:
+            if current:
+                groups.append(current)
+            current = []
+        else:
+            current.append(item)
+    if current:
+        groups.append(current)
+    return groups
 
 
 def _one_token_for(slot: SlotType, texts) -> str | None:
@@ -224,6 +242,12 @@ class _Checker:
             return
         if result.type is types.ERROR:
             self.found.extend(result.errors)
+            return
+        if slot.kind == "coordinates":  # one coordinate, a quantity of any unit (Tier 10; see coordinate_groups)
+            if isinstance(result.type, types.QuantityType):
+                return
+            self.error("E401", expr.span, f"{name} takes coordinates, one quantity each, and {self.text(expr.span)} "
+                       "is not a quantity.", f"write each coordinate as a quantity, such as {name} 0.5 rad and 0.5 rad.")
             return
         if slot.kind == "quantity":
             if result.type == slot.quantity:
@@ -419,6 +443,14 @@ class _Checker:
         typed by no slot yet); anything else is no value of the slot's kind, which the matcher has not allowed."""
         if slot.kind == "quantity" and evaluate.is_ends(items):
             self.ends(name, slot, items)  # the ends form, `LOW to HIGH UNIT` (parity cause B)
+            return
+        if slot.kind == "coordinates":  # each coordinate of the list is a value of its own (Tier 10)
+            for group in coordinate_groups(items):
+                if len(group) == 1 and group[0].expression is not None:
+                    self.value(name, slot, group[0].expression)
+                elif len(group) == 1 and group[0].word is not None:
+                    self.undecided.append(f"{name} takes a value of its own kind, and {group[0].word.text} is a name: "
+                                          "names are typed by no slot yet")
             return
         if slot.kind in ("untyped", "word", "switch") or len(items) != 1:
             return
