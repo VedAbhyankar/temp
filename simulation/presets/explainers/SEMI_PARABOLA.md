@@ -4,27 +4,31 @@ A ball leaves a 44.1 m tower moving level at 10 m/s. What path does it trace, an
 
 ### The calculator's answer
 
-Along, the ball covers 10 m each second: 10, 20, 30 m at 1, 2, 3 s. Down, it falls from rest: 4.9, 19.6, 44.1 m at 1, 2, 3 s, as the squares of the times, 1 : 4 : 9. So the distance fallen is as the square of the distance along: y = 44.1 − 0.049x², half of a parabola with its vertex at the launch. It lands at t = 3 s, 30 m out, moving at (10, −29.4) m/s.
+Along, the ball covers 10 m each second. Down, it falls from rest under g = 9.820 m/s²: 4.91, 19.64 and 44.19 m at 1, 2 and 3 s, as the squares of the times. The distance fallen is therefore as the square of the distance along, y = 44.1 − 0.0491x²: half a parabola with its vertex at the launch. It lands at √(2 × 44.1 / 9.820) = 2.997 s, 29.97 m out.
 
 ### In the scene
 
-A flat scene. The Ball starts at (0, 44.1) m, moving at (10, 0) m/s, with a = (0, −9.820223) m/s², and is stepped every 1 ms. A watch asks when y = 0, and the scene stops there. The strobe marks the ball once a second.
+The Ball leaves (0, 44.1) m at (10, 0) m/s with the Earth's surface pull. A watch stops the run at the ground; the strobe marks the ball once a second. The step is 1 ms.
 
 ### Look
 
-At t = 1 s, x = (10, 39.1948 ± 0.005) m, where ± 0.005 m is its range. The calculator says (10, 39.1899) m: 10 m along, 4.9 m down.
+At t = 1 s, the ball is 10 m along and 4.9 m down, at 39.19 m.
 
-At t = 2 s, x = (20, 24.4694 ± 0.0099) m against the calculator's (20, 24.4596) m: twice as far along, four times as far down.
+At t = 2 s, it is 20 m along and 19.6 m down, at 24.47 m: twice as far along, four times as far down.
 
-At t = 2.997 s, the landing is noticed. Its window runs from 2.9959 s to 2.9981 s, 2.997 ± 0.0011 s. It holds the calculator's 2.99691 s, so the event is validated: its window holds the calculator's moment for it. The scene stops at 2.998 s, with the ball at 29.98 m along, the calculator's place.
+At t = 2.997 s, it lands 29.97 m out, moving at (10, −29.43) m/s, and the run stops.
 
 ### What it shows
 
-Galileo's first theorem of projectile motion: a uniform motion along combined with a naturally accelerated motion down traces a semi-parabola. The strobe marks are equally spaced along and spaced as 1, 3, 5 down: Tier 0's odd numbers, now drawn sideways.
+Galileo's first theorem of projectile motion (*Two New Sciences*, Fourth Day, Prop. 1): a uniform motion along combined with a naturally accelerated motion down traces a semi-parabola. The strobe marks are equally spaced along and spaced as 1 : 3 : 5 down, Tier 0's odd numbers drawn sideways.
 
 ### Try
 
-Launch it at 20 m/s: the fall still takes 3 s, and it lands 60 m out, on a parabola twice as wide.
+Launch at 20 m/s: the fall still takes 2.997 s, and the ball lands 59.9 m out on a parabola twice as wide.
+
+### Where the model stops
+
+No air (A0.14).
 
 ### Build it yourself
 

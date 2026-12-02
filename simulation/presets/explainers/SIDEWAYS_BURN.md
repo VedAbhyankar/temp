@@ -1,34 +1,38 @@
 ### The question
 
-A probe glides along at 10 m/s. From t = 2 s to t = 7 s it is given an acceleration of 2 m/s² sideways, then nothing again. When is it moving sideways at 5 m/s, and where is it at 12 s?
+A probe glides along at 10 m/s. From t = 2 s to t = 7 s it is given 2 m/s² sideways, then nothing again. When is it moving sideways at 5 m/s, and where is it at 12 s?
 
 ### The calculator's answer
 
-The motion has three stretches of constant acceleration, each in closed form. Until 2 s: straight along, to (20, 0) m. From 2 s: v_y = 2(t − 2) and y = (t − 2)², while x = 10t still. So v_y = 5 m/s at t = 4.5 s, at (45, 6.25) m. At 7 s it is at (70, 25) m moving at (10, 10) m/s. After that it goes straight on at (10, 10) m/s, to (120, 75) m at 12 s.
+Three stretches of constant acceleration. Until 2 s: straight along, to (20, 0) m. During the burn: v_y = 2(t − 2), y = (t − 2)², x = 10t still, so v_y = 5 m/s at 4.5 s, at (45, 6.25) m; at 7 s the probe is at (70, 25) m moving at (10, 10) m/s. After the burn it goes straight on, to (120, 75) m at 12 s.
 
 ### In the scene
 
-A flat scene. The Probe starts at (0, 0) m, moving at (10, 0) m/s, with a = (0, 0). A change adds (0, 2) m/s² from 2 s until 7 s, so the burn ends and the probe's acceleration is (0, 0) again. A watch asks when v_y reaches 5 m/s. The scene stops at t = 12 s and is stepped every 1 ms.
+The Probe leaves the origin at (10, 0) m/s. A scheduled change adds (0, 2) m/s² from 2 s until 7 s. A watch marks v_y = 5 m/s; the run stops at 12 s. The step is 1 ms.
 
 ### Look
 
-At t = 2 s, (20, 0) m, to within 10⁻¹² m of rounding, moving at (10, 0) m/s; the burn begins.
+At t = 2 s, the probe is at (20, 0) m; the burn begins.
 
-At t = 3 s, (30, 0.999 ± 0.0011) m, where ± 0.0011 m is its range; the calculator's is (30, 1) m, v = (10, 2) m/s. Euler lags behind the acceleration by ½ × 2 × 1 × 0.001 = 0.001 m, exactly the error it declares.
+At t = 3 s, it is at (30, 1) m, moving at (10, 2) m/s.
 
-At t = 4.501 s, v_y = 5 m/s is noticed, an event. Its window runs from 4.499 s to 4.501 s and holds 4.5 s, so the event is validated: its window holds the calculator's moment for it. Over it the probe is between 44.99 and 45.01 m along and between 6.2400 and 6.2550 m across, which holds (45, 6.25) m.
+At t = 4.501 s, it is moving sideways at 5 m/s, at (45, 6.25) m.
 
-At t = 7 s, (70, 24.995 ± 0.005) m against (70, 25) m; v = (10, 10) m/s, a speed of 14.1421 m/s. The burn ends.
+At t = 7 s, it is at (70, 25) m, moving at (10, 10) m/s, 14.14 m/s at 45°; the burn ends.
 
-At t = 12 s, (120, 74.995 ± 0.005) m against the calculator's (120, 75) m, still moving at (10, 10) m/s. Euler's 0.005 m was all made during the burn; with no acceleration it adds nothing, and the declared error stays 0.005 m. The scene stops.
+At t = 12 s, it is at (120, 75) m, still at (10, 10) m/s, and the run stops.
 
 ### What it shows
 
-A path of a straight line, a parabola and a straight line, joined without a corner: the velocity changes only while there is an acceleration, and its direction turns from along to 45°. The calculator follows each scheduled change with a new closed-form stretch (A0.32), on every axis.
+A straight line, a parabola and a straight line, joined without a corner: the velocity changes only while there is an acceleration, and the burn turns its direction from along to 45° without touching the 10 m/s along.
 
 ### Try
 
-Move the end of the burn to 12 s, so it lasts 10 s: the probe ends at (120, 100) m, moving at (10, 20) m/s.
+End the burn at 12 s: the probe finishes at (120, 100) m, moving at (10, 20) m/s.
+
+### Where the model stops
+
+The burn switches on and off instantly and needs no fuel (A0.14); a rocket's acceleration grows as its fuel burns away.
 
 ### Build it yourself
 
