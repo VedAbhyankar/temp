@@ -1,0 +1,87 @@
+# The construct rows of Tier 3: the uniform field (gravity), the fields of the environment (switch, unregister) and the
+# bath (heat_bath) of docs/project/plans/language_spec.md, sections 2.8, 12.3 and 12.5 (sprint K5; I6, D28). A row lives
+# in the file of the earliest tier it needs (D28). Each row: word; forms; slots, each with its type, required, and its
+# default with the default's assumption (S36); phase (I3); once (S53); tier and assumption; calls (W1 templates: method,
+# args as slot names or constants, and the condition when, unless, if); since; say (T4); example (T10).
+#
+# Open points, the sprint's report (K5):
+#  - switch's field is a word, not `<field>` as a declared name (`ref field`): no construct of Tiers 0 to 3 declares a
+#    field's name (set_planet and set_gravity make their fields without a name in the program), so the field is one of
+#    the two words the Scene makes at this tier, `planet` and `uniform_field` (its engine string `uniform field`, the
+#    Scene's key in `_fields`). A later tier that adds fields (the gravitation field of Tier 5) adds its words here.
+#  - switch has one phase. Its form with `from` is a schedule (phase 5, as schedule_acceleration); its form without
+#    `from` is set_field_on, a setting. Phase 5 makes both after the bodies, which the field's members are read from.
+#    B23 and the parity gate decide whether the unscheduled line keeps its preset's readings.
+#  - switch's assumption is A5.15 as the spec's table gives it (tier 3). The registry (simulation/tier_assumptions/
+#    tier5_environment.py) introduces A5.15 at tier 5, while tier3_thought.py makes set_field_on at Tier 3; the row keeps
+#    the spec's tier, and the boundary is the coordinator's to settle (rule 8).
+#  - gravity's assumption is A2.14 (the scene's one uniform field, registered at tier 2); the spec's row is tier 3.
+#  - unregister's assumption is A5.15 (a body taken out of a field's set); the spec gives the row no assumption.
+#  - heat_bath's `none` (Scene.set_heat_bath(None), which takes the bath away) is not a form; the spec's signature has
+#    none.
+
+[[construct]]
+word = "gravity"
+forms = ["gravity <g>"]
+slots.g = { type = "vector m/s^2", required = true }
+phase = 2
+once = true
+tier = "3"
+assumption = "A2.14"
+since = 1
+# set_gravity takes the uniform field as one vector (A2.14); the call is made whenever the row is stated.
+calls = [
+  { method = "set_gravity", args = { field = "g" } },
+]
+say = "the uniform field of the scene is {g}"
+example = "gravity (0.0, -9.8) m/s^2"
+
+[[construct]]
+word = "switch"
+forms = ["switch <field> <state> [ from <time> ]"]
+slots.field = { type = "word: planet | uniform_field", required = true, assumption = "A5.15", words = { planet = { tier = "3", assumption = "A5.15", engine = "planet" }, uniform_field = { tier = "3", assumption = "A5.15", engine = "uniform field" } } }
+slots.state = { type = "switch", required = true, assumption = "A5.15" }
+slots.time = { type = "quantity s", required = false }
+phase = 5
+once = false
+tier = "3"
+assumption = "A5.15"
+since = 1
+# Two templates as accelerate's: set_field_on without a moment, schedule_field with one (A5.15).
+calls = [
+  { method = "set_field_on", args = { name = "field", on = "state" }, unless = "time" },
+  { method = "schedule_field", args = { name = "field", time = "time", on = "state" }, when = "time" },
+]
+say = "the field {field} is turned {state}"
+example = "switch planet off from 3.0 s"
+
+[[construct]]
+word = "unregister"
+forms = ["unregister <body> from <field>"]
+slots.body = { type = "ref body", required = true }
+slots.field = { type = "word: planet | uniform_field", required = true, assumption = "A5.15", words = { planet = { tier = "3", assumption = "A5.15", engine = "planet" }, uniform_field = { tier = "3", assumption = "A5.15", engine = "uniform field" } } }
+phase = 4
+once = false
+tier = "3"
+assumption = "A5.15"
+since = 1
+calls = [
+  { method = "unregister", args = { name = "field", object_id = "body" } },
+]
+say = "{body} is taken out of the field {field}"
+example = "unregister Ball from planet"
+
+[[construct]]
+word = "heat_bath"
+forms = ["heat_bath <capacity>"]
+slots.capacity = { type = "quantity J/K", required = true }
+phase = 2
+once = true
+tier = "3"
+assumption = "A3.13"
+since = 1
+calls = [
+  { method = "set_heat_bath", args = { capacity = "capacity" } },
+]
+say = "the heat of the scene warms a bath of heat capacity {capacity}"
+example = "heat_bath 26469.7 J/K"
