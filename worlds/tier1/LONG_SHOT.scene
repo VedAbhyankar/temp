@@ -1,8 +1,13 @@
 language 1
 scene "A long shot: the field's turning"
+  description "Level shots at 45 degrees to 1, 10 and 100 km in the uniform field: the field's turning over the ground carries an error that grows with the range."
+  follow "Shot to 100 km"
+  view plane
+  show velocity, components
+  no_evidence "a method case: the field's turning over the ground, idealized; no measured shot is modelled"
 axes 2
 tier 1
-step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+step 0.001 s
 model error "the uniform field over the 1 km shot's top" 0.000770696106373355 m/s^2 (0.0007706961017329415 to 0.0007706961110137682) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 model error "the field's turning over the 1 km shot" 0.00154139221274671 m/s^2 (0.001541392203465883 to 0.0015413922220275365) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 model error "the uniform field over the 10 km shot's top" 0.00770696106373355 m/s^2 (0.007706961017329415 to 0.007706961110137681) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"

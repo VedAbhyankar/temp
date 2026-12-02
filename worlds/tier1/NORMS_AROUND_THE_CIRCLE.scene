@@ -1,8 +1,14 @@
 language 1
 scene "Ten metres a second at seven headings"
+  description "Seven bodies, each at 10 m/s on a heading from 0 to 90 degrees: at 1 s they stand on a circle of radius 10 m in Euclid's norm."
+  follow "Heading 45"
+  view plane
+  show velocity, components
+  strobe 0.25 s
+  no_evidence "a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"
 axes 2
 tier 1
-step 0.01 s (0.009999999999999998 to 0.010000000000000002)
+step 0.01 s
 
 body "Heading 0"
   x (0.0 m, 0.0 m)

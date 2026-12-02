@@ -1,5 +1,9 @@
 language 1
 scene "The Moon's centripetal acceleration, as Newton had it"
+  description "60 Earth semidiameters by Picard's radius, once round in 27 d 7 h 43 min: about 1018 m/s and 2.7086 mm/s², 0.54 % below the modern run."
+  follow "Moon"
+  view plane
+  strobe 86400 s
 axes 2
 tier 1
 step 3600.0 s

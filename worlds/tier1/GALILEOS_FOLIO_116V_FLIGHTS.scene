@@ -1,9 +1,13 @@
 language 1
 scene "Galileo's folio 116v: balls off the table, sliding and rolling"
+  description "Galileo's balls from 300 to 1000 punti, off a table 828 punti high under Earth's pull: the sliding law omits the rotation, and the rolling law, which his ball obeyed, is the comparison's."
+  follow "Rolls from 1000"
+  view plane
+  show velocity
 axes 2
 tier 1
 planet earth
-step 0.0005 s (0.0004999999999999999 to 0.0005000000000000001)
+step 0.0005 s
 
 body "Slides from 1000"
   mass 1.0 kg
@@ -13,13 +17,13 @@ body "Slides from 1000"
 watch w1: "Slides from 1000".y reaches 0.0 m
 body "Slides from 828"
   mass 1.0 kg
-  x (0.1 m (0.09999999999999999 to 0.10000000000000002), 0.77832 m (0.7783199999999998 to 0.7783200000000001))
+  x (0.1 m, 0.77832 m (0.7783199999999998 to 0.7783200000000001))
   v (3.9098021021695213 m/s (3.909802090398929 to 3.9098021139401125), 0.0 m/s)
 
 watch w2: "Slides from 828".y reaches 0.0 m
 body "Slides from 800"
   mass 1.0 kg
-  x (0.2 m (0.19999999999999998 to 0.20000000000000004), 0.77832 m (0.7783199999999998 to 0.7783200000000001))
+  x (0.2 m, 0.77832 m (0.7783199999999998 to 0.7783200000000001))
   v (3.843125800816021 m/s (3.84312578924616 to 3.8431258123858814), 0.0 m/s)
 
 watch w3: "Slides from 800".y reaches 0.0 m
@@ -31,7 +35,7 @@ body "Slides from 600"
 watch w4: "Slides from 600".y reaches 0.0 m
 body "Slides from 300"
   mass 1.0 kg
-  x (0.4 m (0.39999999999999997 to 0.4000000000000001), 0.77832 m (0.7783199999999998 to 0.7783200000000001))
+  x (0.4 m, 0.77832 m (0.7783199999999998 to 0.7783200000000001))
   v (2.353424307331058 m/s (2.3534243002459934 to 2.3534243144161215), 0.0 m/s)
 
 watch w5: "Slides from 300".y reaches 0.0 m
@@ -55,7 +59,7 @@ body "Rolls from 800"
 watch w8: "Rolls from 800".y reaches 0.0 m
 body "Rolls from 600"
   mass 1.0 kg
-  x (0.8 m (0.7999999999999999 to 0.8000000000000002), 0.77832 m (0.7783199999999998 to 0.7783200000000001))
+  x (0.8 m, 0.77832 m (0.7783199999999998 to 0.7783200000000001))
   v (2.8128800620250587 m/s (2.8128800535567864 to 2.81288007049333), 0.0 m/s)
 
 watch w9: "Rolls from 600".y reaches 0.0 m
@@ -65,5 +69,5 @@ body "Rolls from 300"
   v (1.9890065665223555 m/s (1.9890065605343827 to 1.9890065725103274), 0.0 m/s)
 
 watch w10: "Rolls from 300".y reaches 0.0 m
-stop at 0.45 s (0.44999999999999996 to 0.45000000000000007)
+stop at 0.45 s
 

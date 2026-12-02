@@ -1,8 +1,14 @@
 language 1
 scene "A ball thrown straight up, at its apex"
+  description "Thrown straight up at 20 m/s: at 2.0366 s the top, 20.366 m up, where the velocity's direction has no value; 0.4 ms later the ball is falling."
+  follow "Ball"
+  view plane
+  show velocity, components
+  strobe 0.25 s
+  no_evidence "a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"
 axes 2
 tier 1
-step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+step 0.001 s
 model error "the uniform field over the flight" 6.279631874730096e-05 m/s^2 (6.279631836920005e-05 to 6.279631912540184e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 
 body Ball
@@ -10,5 +16,5 @@ body Ball
   v (0.0 m/s, 20.0 m/s)
   a (0.0 m/s^2, -surface_pull(earth))
 
-stop at 2.0366 s (2.0365999999999995 to 2.0366000000000004)
+stop at 2.0366 s
 

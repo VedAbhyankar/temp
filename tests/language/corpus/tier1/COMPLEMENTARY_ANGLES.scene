@@ -1,8 +1,12 @@
 language 1
 scene "Angles that land together"
+  description "At 20 m/s, 15 and 75 degrees land 20.408 m out, 30 and 60 degrees 35.348 m, and 45 degrees farthest, 40.816 m."
+  follow "45 degrees"
+  view plane
+  no_evidence "an idealized projectile with the scenario's own numbers: no drag, and no measured flight is modelled"
 axes 2
 tier 1
-step 0.0005 s (0.0004999999999999999 to 0.0005000000000000001)
+step 0.0005 s
 model error "the uniform field over the flight" 5.888118252692433e-05 m/s^2 (5.8881182172396716e-05 to 5.8881182881451906e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 model error "the field's turning over the flight" 6.279631874730096e-05 m/s^2 (6.279631836920005e-05 to 6.279631912540184e-05) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 

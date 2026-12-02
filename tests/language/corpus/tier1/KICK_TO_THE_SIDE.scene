@@ -1,8 +1,13 @@
 language 1
 scene "A kick turned to the side"
+  description "Two kicks at 20 m/s and 45 degrees up, one turned 30 degrees round: both land 40.816 m away at 2.886 s."
+  follow "Kick turned 30 degrees"
+  view solid
+  strobe 0.25 s
+  no_evidence "an idealized projectile with the scenario's own numbers: no drag, and no measured flight is modelled"
 axes 3
 tier 1
-step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+step 0.001 s
 model error "the uniform field over the flight" 3.141357329577795e-05 m/s^2 (3.1413573106634685e-05 to 3.14135734849212e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 model error "the field's turning over the flight" 6.279631874730096e-05 m/s^2 (6.279631836920005e-05 to 6.279631912540184e-05) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 

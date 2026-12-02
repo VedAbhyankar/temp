@@ -1,8 +1,14 @@
 language 1
 scene "A circle in a taxicab world"
+  description "A circle of radius 10 m in the taxicab metric is a diamond of circumference 80 m, four times its diameter; a body round it, kicked at its corners every 2 s, moves at 10 m/s taxicab on every side and has no acceleration between the corners."
+  follow "Stone"
+  view plane
+  show position, velocity, acceleration
+  strobe 0.5 s
+  no_evidence "a method case of geometry on the scenario's own numbers: no measured motion is modelled"
 axes 2
 tier 1
-step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+step 0.001 s
 bend A1.3 manhattan
 bend A1.26 manhattan
 path Stone

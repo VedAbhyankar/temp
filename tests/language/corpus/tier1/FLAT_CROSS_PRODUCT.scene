@@ -1,8 +1,14 @@
 language 1
 scene "The cross product in a plane"
+  description "A ball at (4, 3) m with v = (−2, 6) m/s: r × v = x v_y − y v_x = 30 m²/s, a scalar in the plane, and the vector (0, 0, 30) drawn out of it."
+  follow "Ball"
+  view plane
+  show position, velocity, handedness
+  strobe 0.1 s
+  no_evidence "a method case of vector algebra on the scenario's own numbers: no measured motion is modelled"
 axes 2
 tier 1
-step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+step 0.001 s
 model error "the uniform field over the flight" 1.4920676619388152e-05 m/s^2 (1.4920676529549742e-05 to 1.4920676709226554e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 model error "the field's turning over the flight" 4.947869002916939e-06 m/s^2 (4.947868973125483e-06 to 4.947869032708392e-06) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
