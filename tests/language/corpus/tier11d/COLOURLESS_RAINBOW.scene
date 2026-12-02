@@ -1,7 +1,7 @@
 language 1
 scene "A universe where light has no colours"
 axes 1
-tier 11day
+tier 11d
 step 1e-13 s
 stop at 3e-11 s
 

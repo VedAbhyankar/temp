@@ -1,7 +1,7 @@
 language 1
 scene "The baryon octet's Gell-Mann–Okubo residual"
 axes 1
-tier 17day
+tier 17d
 step 1.0 s
 
 body "baryon octet, the Gell-Mann–Okubo relation: no motion"

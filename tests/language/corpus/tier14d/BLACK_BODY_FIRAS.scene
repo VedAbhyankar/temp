@@ -1,7 +1,7 @@
 language 1
 scene "The black body at FIRAS's temperature"
 axes 1
-tier 14day
+tier 14d
 step 1.0 s
 
 body "Cavity wall, 2.72548 K"

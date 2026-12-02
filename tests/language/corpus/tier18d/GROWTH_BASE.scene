@@ -1,7 +1,7 @@
 language 1
 scene "Growth of structure: D(a) at a = 0.5, slower than a under Lambda"
 axes 2
-tier 18day
+tier 18d
 step 460882862963909.125 s
 integrator velocity_verlet
 gravitation off

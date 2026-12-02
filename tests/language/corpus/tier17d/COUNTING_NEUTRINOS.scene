@@ -1,7 +1,7 @@
 language 1
 scene "Counting neutrinos through the Z's width"
 axes 1
-tier 17day
+tier 17d
 step 1.0 s
 
 body "Z boson at rest, 91.1876 GeV"

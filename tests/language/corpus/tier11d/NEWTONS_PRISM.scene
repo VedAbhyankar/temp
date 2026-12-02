@@ -1,7 +1,7 @@
 language 1
 scene "Newton's prism"
 axes 1
-tier 11day
+tier 11d
 step 1e-11 s
 stop at 6e-10 s
 

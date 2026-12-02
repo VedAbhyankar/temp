@@ -1,7 +1,7 @@
 language 1
 scene "Poisson's refutation: the bright spot in a shadow"
 axes 1
-tier 11day
+tier 11d
 step 0.001 s
 stop at 0.002 s
 

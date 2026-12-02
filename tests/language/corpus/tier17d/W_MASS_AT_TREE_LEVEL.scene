@@ -1,7 +1,7 @@
 language 1
 scene "The W mass at tree level"
 axes 1
-tier 17day
+tier 17d
 step 1.0 s
 
 body "W boson at rest, tree level"
