@@ -83,7 +83,7 @@ class PanelDock:
         item.setCheckable(True)
         item.setToolTip(tip)
         item.setStatusTip(tip)
-        item.toggled.connect(lambda on, t=title: self.set_open(t, on))
+        item.toggled.connect(lambda on, t=title: self.open(t) if on else self.close(t))
         self.menu.addAction(item)
         self.actions[title] = item
 
