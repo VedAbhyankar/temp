@@ -89,6 +89,10 @@ Each example is checked as a whole program: the header `language 1` and `scene "
 - [`szilard_engine`](#szilard_engine)
 - [`urns`](#urns)
 - [`van_der_waals`](#van_der_waals)
+- [`relativity`](#relativity)
+- [`gravity_at_light_speed`](#gravity_at_light_speed)
+- [`event`](#event)
+- [`light_clock`](#light_clock)
 
 ## `axes`
 
@@ -4413,6 +4417,161 @@ The checker holds no error in it. The explainer reads it as:
 - Through boiling is at the reduced temperature 0.9.
 - Through boiling is at the reduced volume 0.5.
 - Through boiling is taken along (10.0 s, 0.9, 0.5).
+- The run stops at 1 s.
+
+
+## `relativity`
+
+Syntax:
+
+```
+relativity <relativity>
+```
+
+Phase 2, at most once. The row needs tier 13b, and the assumption A13.19 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| relativity | switch | none | yes | off | relativity off, the Scene's default (A13.19). | A13.19 | 13b |
+
+Scene calls:
+
+- `Scene.set_relativity(on=relativity)`, made when `relativity` is given.
+
+The explainer says: "the mechanics is Einstein's with relativity {relativity}, and Newton's with it off".
+
+Example, the construct's own example:
+
+```scene
+relativity on
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The mechanics is Einstein's with relativity on, and Newton's with it off.
+- The run stops at 1 s.
+
+
+## `gravity_at_light_speed`
+
+Syntax:
+
+```
+gravity_at_light_speed <gravity_at_light_speed>
+```
+
+Phase 2, at most once. The row needs tier 13b, and the assumption A13.30 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| gravity_at_light_speed | switch | none | yes | off | gravity_at_light_speed off, the Scene's default (A13.30). | A13.30 | 13b |
+
+Scene calls:
+
+- `Scene.set_gravity_at_light_speed(on=gravity_at_light_speed)`, made when `gravity_at_light_speed` is given.
+
+The explainer says: "each body's pull reaches the others at the speed of light: gravity at light speed is {gravity_at_light_speed}".
+
+Example, the construct's own example:
+
+```scene
+gravity_at_light_speed on
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Each body's pull reaches the others at the speed of light: gravity at light speed is on.
+- The run stops at 1 s.
+
+
+## `event`
+
+Syntax:
+
+```
+event <name>
+```
+
+Phase 3, any number of times. The row needs tier 13b, and the assumption A13.21 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A13.21 | 13b |
+| time | quantity s | T | yes | none | none | A13.21 | 13b |
+| place | vector m | L | yes | none | none | A13.21 | 13b |
+
+Scene calls:
+
+- `Scene.add_event(name=name, t=time, place=place)`.
+
+The explainer says: "the event {name} is the point of spacetime at time {time} and place {place}, read in any frame".
+
+Example, the construct's own example:
+
+```scene
+event "Near door shuts"
+  time 5e-08 s
+  place (0.0, 0.0) m
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The event Near door shuts is the point of spacetime at time 5e-08 s, exact and place (0.0, 0.0) m, read in any frame.
+- It is at time 5e-08 s, exact.
+- It is at (0.0, 0.0) m.
+- The run stops at 1 s.
+
+
+## `light_clock`
+
+Syntax:
+
+```
+light_clock <name>
+```
+
+Phase 3, any number of times. The row needs tier 13b, and the assumption A13.28 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A13.28 | 13b |
+| place | vector m | L | yes | none | none | A13.28 | 13b |
+| across | vector m | L | yes | none | none | A13.28 | 13b |
+| velocity | vector m/s | L T^-1 | yes | none | none | A13.28 | 13b |
+
+Scene calls:
+
+- `Scene.add_light_clock(name=name, at=place, across=across, velocity=velocity)`.
+
+The explainer says: "the light clock {name} is two mirrors, the first at {place} and the second {across} from it, moving at {velocity}".
+
+Example, the construct's own example:
+
+```scene
+light_clock "At rest"
+  place (0.0, 0.0) m
+  across (0.0, 1.5) m
+  velocity (0.0, 0.0) m/s
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The light clock At rest is two mirrors, the first at (0.0, 0.0) m and the second (0.0, 1.5) m from it, moving at (0.0, 0.0) m/s.
+- Its first mirror is at (0.0, 0.0) m.
+- Its second mirror is (0.0, 1.5) m from the first.
+- Both mirrors move at (0.0, 0.0) m/s.
 - The run stops at 1 s.
 
 
