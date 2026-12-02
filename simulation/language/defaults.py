@@ -17,6 +17,7 @@ needed: a planet's word carries no tier in the table, so `planet earth` adds not
 from __future__ import annotations
 
 import re
+from types import SimpleNamespace
 from dataclasses import dataclass
 
 from simulation.language import errors, evaluate, signatures
@@ -330,7 +331,23 @@ def defaults_of(tree, *, file: str, source: str, table) -> tuple:
             stated = tuple(child.word.text for child in _children(construct))
             out.extend(_records(row, tier, bound=bound, stated=stated, kind=_kind(construct), owner=owner,
                                 lines=lines))
+            out.extend(_property_records(table, row, tier, construct, owner, lines))
     return tuple(sorted(out, key=lambda d: (d.construct, d.owner or "", d.slot)))
+
+
+def _property_records(table, row, tier, construct, owner, lines) -> list:
+    """The defaults of an owner's property rows that carry quantities (K8: a body's angle and omega), as records of the
+    owner: each property's slots are read as the owner's slots, and the property's word stands for the owner's own."""
+    stated = tuple(child.word.text for child in _children(construct))
+    out = []
+    for (owner_word, word), prop in table.properties.items():
+        if owner_word != row.word or not prop.slots:
+            continue
+        if word in ("angle", "omega") and "shape" not in stated:
+            continue  # E423: a body's angle and omega need a shape, so a body with none has no turning to default
+        shim = SimpleNamespace(word=row.word, slots=prop.slots, tier=prop.tier)
+        out.extend(_records(shim, tier, bound={}, stated=stated, kind=_kind(construct), owner=owner, lines=lines))
+    return out
 
 
 def _records(row, tier, *, bound, stated, kind, owner, lines) -> list:

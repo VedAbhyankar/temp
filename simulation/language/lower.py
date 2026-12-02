@@ -803,10 +803,22 @@ class _Lowering:
                     stated[child.word.text] = child.phrase.items  # a block's property is a slot of its owner (I6)
                 else:
                     props[child.word.text] = child
+        extra: dict = {}  # K8: every quantity of the owner's property rows is a slot of the owner, stated or not
+        for (owner_word, _), prop_row in self.table.properties.items():
+            if owner_word == row.word:
+                extra.update({name: spec for name, spec in prop_row.slots.items()
+                              if not spec["type"].startswith(signatures._WORD_TYPE)})
         for word in props:
             prop_row = self.table.properties.get((row.word, word))
             if prop_row is not None and prop_row.calls:
                 raise NotLowered(f"the property {word} of {row.word} has calls, which its sprint builds")
+            if prop_row is not None and prop_row.slots:  # K8: a stated property's quantities are stated (K3's kind)
+                bound = signatures._match_forms(prop_row, props[word].phrase.items)
+                if bound is None:
+                    raise NotLowered(f"{word}: the phrase matches no form (the checker reports it)")
+                stated.update({name.name: name.items for name in bound[1]})
+        if extra:
+            row = dataclasses.replace(row, slots={**row.slots, **extra})
         owner = self._item_text(stated["name"][0]) if "name" in stated and stated["name"] else None
         record_owner = defaults._owner({"name": stated["name"]}, self.lines) if owner is not None else None
         out: list = []
@@ -824,8 +836,11 @@ class _Lowering:
         """The text a slot or property holds: the stated one, else the default the row gives (K1's `if` and `not_if`)."""
         if key in stated:
             return self._items_text(stated[key])
-        if key in props:
-            return self._items_text(props[key].phrase.items) if props[key].phrase.items else None
+        if key in props:  # a property's text is its first word when it has one (K8: a shape's kind, K3's kind)
+            items = props[key].phrase.items
+            if not items:
+                return None
+            return self._item_text(items[0]) if items[0].word is not None else self._items_text(items)
         if key in row.slots and "default" in row.slots[key]:
             return row.slots[key]["default"]
         return None
@@ -865,7 +880,7 @@ class _Lowering:
                 argument = self._slot_argument(row, source, stated, record_owner)
                 if argument is not None:
                     parts[param] = argument.value
-            args["path"] = F.Argument(F.Build(template["build"], parts))  # K3: the builder and its arguments
+            args[template.get("build_param", "path")] = F.Argument(F.Build(template["build"], parts))  # K3, K8
         return args
 
     def _slot_argument(self, row, name, stated, record_owner, direct: bool = False):
@@ -959,8 +974,18 @@ class _Lowering:
             return _quantity(outcome.value, t.angle)
         raise NotLowered(f"a value of the type {evaluate.type_words(t)} has no I4 value yet")
 
+    def _slot_spec(self, word: str, slot: str) -> dict:
+        """A slot of a top-level row, or of one of its property rows (K8: a body's angle and omega)."""
+        row = self.table.top[word]
+        if slot in row.slots:
+            return row.slots[slot]
+        for (owner_word, _), prop in self.table.properties.items():
+            if owner_word == word and slot in prop.slots:
+                return prop.slots[slot]
+        raise KeyError(f"{word}: no slot {slot}")
+
     def _default(self, record) -> F.Default:
-        spec = self.table.top[record.construct].slots[record.slot]
+        spec = self._slot_spec(record.construct, record.slot)
         return F.Default(record.construct, record.slot, self._default_value(spec["type"], record.value, spec.get("words", {})),
                          record.assumption, record.sentence)
 

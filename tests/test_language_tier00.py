@@ -131,7 +131,9 @@ def table():
 
 def test_the_table_loads_with_the_tier0_rows(table):
     assert {word for word, row in table.top.items() if "tier00.toml" in row.where} == set(TIER0_WORDS)
-    assert not [key for key in table.properties if key[0] in TIER0_WORDS]  # the path's kind (K3) is a property of path
+    # K8 re-opens the body row (logged): its properties shape, angle and omega are rows of tier06.toml
+    assert {key for key in table.properties if key[0] in TIER0_WORDS} == {("body", "shape"), ("body", "angle"),
+                                                                          ("body", "omega")}
     for word in TIER0_WORDS:
         row = table.top[word]
         assert row.tier == "0", word
@@ -152,7 +154,7 @@ def test_the_body_row_has_its_seven_slots_with_their_types_and_defaults(table):
     for word in ("mass", "gm", "radius", "rate"):
         assert "default" not in row.slots[word], word
         assert row.slots[word]["required"] is False, word
-    assert row.block == () and row.owner is None
+    assert row.block == ("shape", "angle", "omega") and row.owner is None  # K8's re-opening of the block
 
 
 @pytest.mark.parametrize(("word", "tier", "assumption"), [
@@ -173,10 +175,10 @@ def test_the_integrator_words_of_tier_5_are_listed_with_their_tier(table):
         table.top["integrator"].slots["integrator"]["type"])}
 
 
-def test_a_body_with_a_shape_gives_E222_until_K8(table):
-    constructs = _program("body Ball\n  shape disc 1 m")
-    errors = signatures.check(constructs[0], table, "example.scene")
-    assert [error.code for error in errors] == ["E222"]
+def test_a_body_with_a_shape_is_accepted_from_K8_on(table):
+    constructs = _program("body Ball\n  mass 1 kg\n  shape disc 1 m")
+    errors = signatures.check(_checkable(constructs[0], table.top["body"]), table, "example.scene")
+    assert errors == []
 
 
 def _checkable(construct, row):
@@ -231,11 +233,13 @@ def test_every_call_names_a_scene_method_with_the_parameters_it_takes(table, wor
         parameters = dict(inspect.signature(method).parameters)
         parameters.pop("self")
         args = call.get("args", {})
-        assert set(args) <= set(parameters), (call["method"], sorted(set(args) - set(parameters)))
+        passed = set(args) | ({call["build_param"]} if "build_param" in call else set())  # K8: a builder's argument
+        assert passed <= set(parameters), (call["method"], sorted(passed - set(parameters)))
         required = {name for name, p in parameters.items()
                     if p.default is inspect.Parameter.empty and p.kind in (p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY)}
-        assert required <= set(args), (call["method"], sorted(required - set(args)))
+        assert required <= passed, (call["method"], sorted(required - passed))
         named = set(row.slots) | PENDING_SLOTS.get(word, set())
+        named |= {name for (owner, _), prop in table.properties.items() if owner == word for name in prop.slots}
         for value in args.values():
             assert value == "none" or value in named, (word, value)
         for condition in ("when", "unless", "if"):
@@ -246,7 +250,8 @@ def test_every_call_names_a_scene_method_with_the_parameters_it_takes(table, wor
 
 
 def test_each_body_call_is_chosen_by_its_deciding_property(table):
-    """S32's choice as the five templates of the row give it (W1: one condition a template)."""
+    """S32's choice as the templates of the row give it (W1: one condition a template; K8 adds the shape's four and the
+    `unless` of the two add_body templates, which a shape takes instead)."""
     found = []
     for call in table.top["body"].calls:
         if "unless_any" in call:
@@ -255,7 +260,9 @@ def test_each_body_call_is_chosen_by_its_deciding_property(table):
             condition = ("unless", call["unless"]) if "unless" in call else ("when", call["when"])
         found.append((call["method"], *condition))
     assert found == [("add_object", "unless_any", ("mass", "gm", "rate")), ("add_rate_object", "when", "rate"),
-                     ("add_body", "when", "mass"), ("add_body", "when", "gm"), ("add_rigid_body", "when", "shape")]
+                     ("add_body", "unless", "shape"), ("add_body", "unless", "shape"),
+                     ("add_rigid_body", "when", "shape"), ("add_rigid_body", "when", "shape"),
+                     ("add_rigid_body", "when", "shape"), ("add_rigid_body", "when", "shape")]
 
 
 def test_the_integrator_words_are_one_identifier_each_and_the_engine_s_methods(table):

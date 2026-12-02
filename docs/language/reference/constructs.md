@@ -18,6 +18,8 @@ Each example is checked as a whole program: the header `language 1` and `scene "
 - [`body`](#body)
 - [`metric`](#metric)
 - [`path`](#path)
+- [`torque`](#torque)
+- [`body_in_space`](#body_in_space)
 
 ## `axes`
 
@@ -274,9 +276,12 @@ Scene calls:
 
 - `Scene.add_object(name=name, x=x, v=v, a=a)`, made unless any of mass, gm, rate is given.
 - `Scene.add_rate_object(name=name, x=x, rate=rate)`, made when `rate` is given.
-- `Scene.add_body(name=name, x=x, v=v, mass=mass, radius=radius)`, made when `mass` is given.
-- `Scene.add_body(name=name, x=x, v=v, mass=none, gm=gm, radius=radius)`, made when `gm` is given.
-- `Scene.add_rigid_body(name=name, x=x, v=v, mass=mass, shape=shape)`, made when `shape` is given.
+- `Scene.add_body(name=name, x=x, v=v, mass=mass, radius=radius)`, made when `mass` is given, made unless `shape` is given.
+- `Scene.add_body(name=name, x=x, v=v, mass=none, gm=gm, radius=radius)`, made when `gm` is given, made unless `shape` is given.
+- `Scene.add_rigid_body(name=name, x=x, v=v, mass=mass, orientation=angle, omega=omega)`, its object built by `physics.rotation.shapes.Disc(radius=disc_radius)`, made when `shape` is given, made where shape is disc.
+- `Scene.add_rigid_body(name=name, x=x, v=v, mass=mass, orientation=angle, omega=omega)`, its object built by `physics.rotation.shapes.Box(width=box_width, height=box_height)`, made when `shape` is given, made where shape is box.
+- `Scene.add_rigid_body(name=name, x=x, v=v, mass=mass, orientation=angle, omega=omega)`, its object built by `physics.rotation.shapes.Dumbbell(length=dumbbell_length)`, made when `shape` is given, made where shape is dumbbell.
+- `Scene.add_rigid_body(name=name, x=x, v=v, mass=mass, orientation=angle, omega=omega)`, its object built by `physics.rotation.shapes.Ring(radius=ring_radius)`, made when `shape` is given, made where shape is ring.
 
 The explainer says: "A body named {name}.".
 
@@ -295,6 +300,82 @@ The checker holds no error in it. The explainer reads it as:
 - Ball starts at 0 m, exact.
 - Ball moves at 2 m/s, exact.
 - The run stops at 1 s.
+
+
+## `body shape`
+
+A property of `body`, written in its block.
+
+Syntax:
+
+```
+shape disc <disc_radius>
+shape box <box_width> by <box_height>
+shape dumbbell <dumbbell_length>
+shape ring <ring_radius>
+```
+
+Phase 3, at most once. The row needs tier 6, and the assumption A6.2 introduces it (version 1).
+
+Slots:
+
+| Slot | Applies to | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|---|
+| disc_radius | disc | quantity m | L | yes | none | none | A6.2 | 6 |
+| box_width | box | quantity m | L | yes | none | none | A6.2 | 6 |
+| box_height | box | quantity m | L | yes | none | none | A6.2 | 6 |
+| dumbbell_length | dumbbell | quantity m | L | yes | none | none | A6.2 | 6 |
+| ring_radius | ring | quantity m | L | yes | none | none | A6.2 | 6 |
+
+The explainer says: "its shape spreads its mass evenly over its outline (A6.2)".
+
+The example of `body` above sets this property.
+
+
+## `body angle`
+
+A property of `body`, written in its block.
+
+Syntax:
+
+```
+angle <angle>
+```
+
+Phase 3, at most once. The row needs tier 6, and the assumption A6.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| angle | quantity rad | angle | no | zero | body's angle zero, the default (A6.1). | A6.1 | 6 |
+
+The explainer says: "it starts turned by its angle".
+
+The example of `body` above sets this property.
+
+
+## `body omega`
+
+A property of `body`, written in its block.
+
+Syntax:
+
+```
+omega <omega>
+```
+
+Phase 3, at most once. The row needs tier 6, and the assumption A6.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| omega | quantity rad/s | T^-1 angle | no | zero | body's omega zero, the default (A6.1). | A6.1 | 6 |
+
+The explainer says: "it starts turning at its omega".
+
+The example of `body` above sets this property.
 
 
 ## `metric`
@@ -503,6 +584,98 @@ Words, each with the tier that needs it:
 The explainer says: "the path is a {kind}, read at the scene's clock".
 
 The example of `path` above sets this property.
+
+
+## `torque`
+
+Syntax:
+
+```
+torque <name> on <body> = <torque>
+```
+
+Phase 4, any number of times. The row needs tier 6, and the assumption A6.4 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A6.4 | 6 |
+| body | ref body | none | yes | none | none | A6.4 | 6 |
+| torque | quantity N m | M L^2 T^-2 | yes | none | none | A6.4 | 6 |
+
+Scene calls:
+
+- `Scene.set_torque(object_id=body, name=name, torque=torque)`.
+
+The explainer says: "the torque {name} turns {body} by {torque}, until changed".
+
+Example, the construct's own example:
+
+```scene
+body Disc
+  mass 6.0 kg
+  shape disc 0.5 m
+
+torque motor on Disc = 0.2 N m
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- A body named Disc.
+- Disc's mass is 6.0 kg, exact.
+- Its shape spreads its mass evenly over its outline (A6.2).
+- The torque motor turns Disc by 0.2 N m, which is 0.2 J, exact, until changed.
+- The run stops at 1 s.
+
+
+## `body_in_space`
+
+Syntax:
+
+```
+body_in_space <name>
+```
+
+Phase 3, any number of times. The row needs tier 6, and the assumption A6.15 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A6.15 | 6 |
+| mass | quantity kg | M | yes | none | none | A6.15 | 6 |
+| moments | vector kg m^2 | M L^2 | no | none | none | A6.15 | 6 |
+| omega | vector rad/s | T^-1 angle | yes | none | none | A6.15 | 6 |
+| sub_step | quantity s | T | yes | none | none | A6.18 | 6 |
+| orientation | quantity rad | angle | no | zero | orientation zero, the Scene's default (A6.1). | A6.1 | 6 |
+
+Scene calls:
+
+- `Scene.add_body_in_space(name=name, mass=mass, moments=moments, omega=omega, sub_step=sub_step, orientation=orientation)`.
+
+The explainer says: "the body {name} turns in space, its centre fixed, with the principal moments {moments}".
+
+Example, the construct's own example:
+
+```scene
+body_in_space Racket
+  mass 0.1 kg
+  moments (1.0e-3, 2.0e-3, 2.5e-3) kg m^2
+  omega (0.0, 0.0, 30.0) rad/s
+  sub_step 0.001 s
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The body Racket turns in space, its centre fixed, with the principal moments (1.0e-3, 2.0e-3, 2.5e-3) kg m^2.
+- Mass is stated, with no sentence in its row.
+- Moments is stated, with no sentence in its row.
+- Omega is stated, with no sentence in its row.
+- Sub_step is stated, with no sentence in its row.
+- The run stops at 1 s.
 
 
 ## Keywords
