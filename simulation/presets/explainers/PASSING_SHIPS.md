@@ -1,30 +1,34 @@
 ### The question
 
-Two ships steam at 6 m/s on parallel, opposite courses 30 m apart. Ship A starts from (0, 0) m heading along +x; Ship B starts from (120, 30) m heading along −x. When are they level with each other, and how close do they come?
+Two ships steam at 6 m/s on parallel, opposite courses 30 m apart: Ship A from (0, 0) m along +x, Ship B from (120, 30) m along −x. When are they level, and how close do they come?
 
 ### The calculator's answer
 
-The ships are level along x when 6t = 120 − 6t: at t = 10 s, both at x = 60 m. Their y values never change, 0 and 30 m, so being level along x is not meeting: the ships are 30 m apart. Seen from A, B moves at (−6, 0) − (6, 0) = (−12, 0) m/s, straight along x, and is at (120 − 12t, 30) m. Its along part shrinks to zero at 10 s and then grows again, while its across part stays 30 m. So 10 s is also their closest moment.
+They are level along x when 6t = 120 − 6t: at t = 10 s, both at x = 60 m, 30 m apart across. Seen from A, B moves at (−6, 0) − (6, 0) = (−12, 0) m/s and is at (120 − 12t, 30) m: its along part shrinks to zero at 10 s while the across part stays 30 m, so 10 s is also the closest moment.
 
 ### In the scene
 
-A flat scene. Ship A starts at (0, 0) m, moving at (6, 0) m/s, and Ship B at (120, 30) m, moving at (−6, 0) m/s; neither accelerates. The scene is stepped every 10 ms. A watch asks when they meet along x. The scene runs on to 20 s, so the reader sees them pass.
+Ship A and Ship B on their courses, neither accelerating. A watch asks when they meet along x; the run goes on to 20 s. The step is 10 ms.
 
 ### Look
 
-At t = 5 s, a is at (30, 0) m and B at (90, 30) m. Seen from A, B is at (60, 30) m, 67.082 m away, moving at (−12, 0) m/s.
+At t = 5 s, A is at (30, 0) m and B at (90, 30) m; from A, B is 67.1 m away, closing at 12 m/s.
 
-At t = 10 s, the meeting along x is noticed in the step ending at 10 s, an event. Its window runs from 9.99 s to 10.01 s and holds the calculator's 10 s, so the event is validated: its window holds the calculator's moment for it. Over it both ships are between 59.94 and 60.06 m along, which holds 60 m. A is at y = 0 and B at y = 30 m, exactly. Seen from A, B is at (0, 30) m, 30 m away: the closest they come.
+At t = 10 s, the ships are level at x = 60 m, 30 m apart: the closest they come.
 
-At t = 20 s, a is at (120, 0) m and B at (0, 30) m. They have changed places and are 123.693 m apart, as at the start. The scene stops.
+At t = 20 s, they have changed places, A at (120, 0) m and B at (0, 30) m, 123.7 m apart as at the start.
 
 ### What it shows
 
-A watch along an axis asks about one component. "Ship A meets Ship B along x" means that their x coordinates are equal, which says nothing about their y coordinates, and these two are never in one place. Their relative velocity lies along x, so the moment they are level along x is also their closest. In general it is not. The closest approach comes when the relative velocity is square to the line between them, and saying "square to" takes a dot product, which is Tier 3's (A1.6). Tier 1 can read the distance between two bodies at any moment, in the Relative motion readings, but no watch asks when it is least.
+A watch along one axis asks about one component: level along x says nothing of y, and these ships never share a place. Here the relative velocity lies along x, so level and closest coincide; in general the closest moment comes when the relative velocity is square to the line between them, which needs the dot product (A1.6, Tier 3).
 
 ### Try
 
-Turn Ship B in toward A's course, at (−6, −1) m/s. They are still level along x at 10 s, now 20 m apart, but that is not their closest moment. Step on to 10.14 s: they are 19.931 m apart, closer than when level, and closer than at any other step. Finding that moment without stepping needs the dot product.
+Turn Ship B toward A's course, at (−6, −1) m/s: they are still level at 10 s, 20 m apart, but the closest moment is later, about 10.14 s, at 19.93 m.
+
+### Where the model stops
+
+The ships are points on straight courses (A0.13); real ships passing close feel each other's bow waves.
 
 ### Build it yourself
 
