@@ -125,7 +125,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
   "version": 1,
   "source": {
     "path": "tests/language/corpus/tier0/BALL_DROP.scene",
-    "sha256": "a98c892ca47c6f27db9bc212dfcf1a637fdb6500c1467bf47ce85059292b2ae4",
+    "sha256": "1a7d5acf6146b5658342590644852d5dfee2a95047e4b2469b1ed109f1a923b2",
     "parts": []
   },
   "header": {
@@ -250,6 +250,48 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       }
     },
     {
+      "method": "carry_model_error",
+      "phase": 2,
+      "word": "model",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:17:1-236",
+      "args": {
+        "label": {
+          "value": {
+            "text": "the air's share of the fall"
+          }
+        },
+        "size": {
+          "value": {
+            "quantity": [
+              "0.06248795663116291",
+              "0.06248795663116291",
+              "0.06248795663116291"
+            ],
+            "dimension": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "angle": 0
+          },
+          "cause": "riccioli_drag_shift()",
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:17:43-63"
+        },
+        "basis": {
+          "value": {
+            "text": "sourced estimate"
+          }
+        },
+        "source": {
+          "value": {
+            "text": "Riccioli 1651, p. 387, class IV, row 1: a 10-ounce ball 15 feet behind a 20-ounce ball of one size after 280 feet, scaled to 8 ounces as (A/m)"
+          }
+        }
+      }
+    },
+    {
       "method": "add_body",
       "phase": 3,
       "word": "body",
@@ -362,7 +404,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "method": "watch_position",
       "phase": 5,
       "word": "watch",
-      "span": "tests/language/corpus/tier0/BALL_DROP.scene:17:1-31",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:18:1-31",
       "args": {
         "object_id": {
           "value": {
@@ -389,7 +431,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
             "angle": 0
           },
           "cause": "0.0 m",
-          "span": "tests/language/corpus/tier0/BALL_DROP.scene:17:26-30"
+          "span": "tests/language/corpus/tier0/BALL_DROP.scene:18:26-30"
         },
         "axis": {
           "value": {
@@ -402,7 +444,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "method": "stop_when",
       "phase": 6,
       "word": "stop",
-      "span": "tests/language/corpus/tier0/BALL_DROP.scene:18:1-13",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:19:1-13",
       "args": {
         "watch": {
           "value": {
@@ -418,10 +460,54 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
   "watches": [
     {
       "label": "w1",
-      "call": 5
+      "call": 6
     }
   ],
-  "questions": [],
+  "questions": [
+    {
+      "kind": "evidence",
+      "span": "tests/language/corpus/tier0/BALL_DROP.scene:20:1-179",
+      "label": null,
+      "args": {
+        "theory": {
+          "text": "Law of fall: height fallen as t^2 from rest"
+        },
+        "prediction": {
+          "question": {
+            "kind": "literal",
+            "span": "tests/language/corpus/tier0/BALL_DROP.scene:20:57-57",
+            "label": null,
+            "args": {
+              "value": {
+                "quantity": [
+                  "2.0",
+                  "2.0",
+                  "2.0"
+                ],
+                "dimension": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "angle": 0
+              }
+            }
+          }
+        },
+        "key": {
+          "text": "TIMED_FALLS"
+        },
+        "label": {
+          "text": "Riccioli 1651, the power of the time in h = c n^b"
+        },
+        "model": {
+          "text": "the air's share of the fall"
+        }
+      }
+    }
+  ],
   "defaults": [
     {
       "construct": "integrator",
@@ -482,8 +568,10 @@ BALL_DROP.scene, written in language 1.
   line 13  Ball starts at (0.0, 20.0) m.
   line 14  Ball moves at (0.0, 0.0) m/s.
   line 16  The model error of "the uniform field over the drop" is uniform_field_model_error(20 m, earth), by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)".
-  line 17  A watch named w1 fires when Ball.y reaches 0.0 m.
-  line 18  The run stops when w1 fires.
+  line 17  The model error of "the air's share of the fall" is riccioli_drag_shift(), by "sourced estimate" from "Riccioli 1651, p. 387, class IV, row 1: a 10-ounce ball 15 feet behind a 20-ounce ball of one size after 280 feet, scaled to 8 ounces as (A/m)".
+  line 18  A watch named w1 fires when Ball.y reaches 0.0 m.
+  line 19  The run stops when w1 fires.
+  line 20  The theory "Law of fall: height fallen as t^2 from rest" is set against the dataset TIMED_FALLS, by its prediction 2.
 Left to the language:
   integrator explicit_euler, the Scene's default (A5.7).
 The scene stands on Tier 0, as stated; each construct it holds needs Tier 0.
@@ -625,10 +713,8 @@ A real invocation, with its output and exit status:
 
 ```text
 $ python tools/world.py link tests/language/golden_link/E715_record_gone.form.json
-HUYGENS_SECOND.scene:14:1-163: error E715: the record dataset NEWTON_SUN "Newton's moon test, a body's fall at the Earth's surface in one second" is not in simulation/datasets.
-  help: name a dataset and a label that simulation/datasets holds, then compile again
-tests/language/golden_link/E715_record_gone.form.json: 1 errors.
-[exit 1]
+link: tests/language/golden_link/E715_record_gone.form.json: a form has the keys ['axes', 'calls', 'defaults', 'film', 'header', 'member', 'params', 'questions', 'source', 'tier', 'version', 'watches'], not ['axes', 'calls', 'defaults', 'header', 'member', 'params', 'questions', 'source', 'tier', 'version', 'watches']
+[exit 2]
 ```
 
 ## build
@@ -674,34 +760,25 @@ tests/language/golden/E401c_target_time.scene: 2 errors.
 
 ## render
 
-Synopsis: `python tools/world.py render FILE`
+Synopsis: `python tools/world.py render FILE --out DIR`
 
-`render FILE.world --out DIR` (the toolchain's film target): runs a linked artifact and films it through tools/film.py's recorder. Until the language has film statements, the shot is the default one: the "plane" layout over the run's whole clock, 10 s of film at 30 fps, 1920 by 1080 (`--seconds`, `--fps` and `--size WxH` change them). DIR gets film.mp4, stills/ (one at the middle and one at the end of the film), run.log, a copy of the artifact and README.md, as tools/film.py writes them. An artifact of another engine is warned of; with `--strict` it is refused (exit 2). A damaged artifact exits 2.
+`render FILE --out DIR` (T12, note 153): checks a program, runs it and renders its film.
 
 Options, as argparse prints them:
 
 ```text
-usage: world.py render [-h] --out DIR [--seconds SECONDS] [--fps FPS]
-                       [--size WxH] [--strict]
-                       FILE.world
+usage: world.py render [-h] --out OUT [--strict] FILE
 
-Film a linked artifact.
+Check a program and render its film (T12).
 
 positional arguments:
-  FILE.world
+  FILE        a program (FILE.scene) or a linked artifact (FILE.world)
 
 options:
-  -h, --help         show this help message and exit
-  --out DIR          the directory to write the film into
-  --seconds SECONDS  film time (default 10)
-  --fps FPS
-  --size WxH
-  --strict           refuse an artifact built by another engine
+  -h, --help  show this help message and exit
+  --out OUT   the directory to write the film into
+  --strict    refuse an artifact built by another engine
 ```
-
-Exit status, as the subcommand's notes give it:
-
-- An artifact of another engine is warned of; with `--strict` it is refused (exit 2).
 
 A real invocation, with its output and exit status:
 
@@ -747,6 +824,12 @@ A real invocation, with its output and exit status:
 $ python tools/world.py run tests/language/corpus/tier0/BALL_DROP.scene
 BALL_DROP.scene: run to stop when w1.
   w1 fires at 2.019 s (2.0179999999999994 to 2.0200000000000009), proven.
+  evidence "Law of fall: height fallen as t^2 from rest": agrees, proven.
+    prediction 2.0.
+    record Riccioli 1651, the power of the time in h = c n^b: 1.9920090547359612 (exactly) +- 0.058655898873649685 (exactly) (one standard uncertainty).
+    source: G. B. Riccioli, Almagestum Novum, tomus I, pars posterior, Bologna: Benatius (1651), liber IX, sectio IV, caput XXVI, headings II and III, pp. 384-387; read in the scan of the Google Books copy at the Internet Archive, item bub_gb_KcKeqsUu7FwC, leaves n421 to n424 (read 2026-12-01), p. 387, the table 'Ordo experimentorum': vibrationes simplices, tempus primi mobilis in secunda and tertia, numeri quadrati, spatia confecta in pedes Romani; p. 384, the pendulum 'alti unciam 1 15/100' of the old Roman foot, a single vibration 10 thirds (1/6 s); the two observers' counts never differed by 'unius integrae vibratiunculae'.
+    separation 0.09324 standard uncertainties (at least 0.09324).
+    model error 0.06248795663116291 (exactly) (sourced estimate); combined with the sigma: 0.08570448761070751 (0.08570448761070749 to 0.08570448761070753).
 [exit 0]
 ```
 

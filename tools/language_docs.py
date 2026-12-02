@@ -95,6 +95,29 @@ def _banner(page: Path) -> str:
 TWO_CARTS = "axes 2\nbody Cart\n  x (0.0, 0.0) m\n\nbody Car\n  x (1.0, 0.0) m\n\n"  # K4: the Tier 2 examples' bodies
 CONTEXT = {"accelerate": "body Ball\n  x 0.0 m\n\n", "force": TWO_CARTS, "pair": TWO_CARTS, "frame": TWO_CARTS,
            "unregister": "body Ball\n  x 0.0 m\n\n", "friction": "body Floor\n  x 0.0 m\nbody Ball\n  x 1.0 m\n\n"}
+
+
+def _bodies(*names) -> str:
+    """Bodies of a mass in a plane, one metre apart, that an example names (Tiers 8 to 11a)."""
+    lines = ["axes 2"]
+    for i, name in enumerate(names):
+        quoted = f'"{name}"' if " " in name else name
+        lines += [f"body {quoted}", "  mass 1.0 kg", f"  x ({float(i)}, 0.0) m"]
+    return "\n".join(lines) + "\n\n"
+
+
+def _example_of(word: str) -> str:
+    """Another construct's own example, where an example refers to what it declares (a system, a string)."""
+    return tables.load_constructs(1).top[word].example.rstrip("\n") + "\n\n"
+
+
+CONTEXT.update({
+    "joint": _bodies("Link 1", "Link 2", "Link 3"), "rope": _bodies("Link 4", "Link 5"),
+    "pulley": _bodies("Mass 1", "Mass 2"), "rest_age": _bodies("Block", "Floor"),
+    "contact_spring": _bodies("Ball"), "dashpot": _bodies("Ball"), "drive": _bodies("Ball"),
+    "share_charge": _bodies("Ball", "Plate"),
+})
+LATE_CONTEXT = {"pluck": "string", "twin": "system", "phase_cloud": "system", "section": "system"}
 # The codes an example may hold while the construct it needs waits on a later sprint. static's shape is a property that
 # sprint K8 adds (tier06.toml); until then its example gives E222, and the page shows the code with its sprint.
 WAITING = {"static": {"E222": "the shape property, which sprint K8 adds to tier06.toml"}}
@@ -272,7 +295,8 @@ def constructs_page() -> str:
             continue
         example = None
         if row.example:
-            example = _checked(CONTEXT.get(row.word, "") + row.example, f"construct_{row.word}",
+            context = CONTEXT.get(row.word) or (_example_of(LATE_CONTEXT[row.word]) if row.word in LATE_CONTEXT else "")
+            example = _checked(context + row.example, f"construct_{row.word}",
                                waiting=WAITING.get(row.word))
         out.append(_construct_section(row, None, units, example, "the construct's own example"))
         for prop in row.block:

@@ -26,6 +26,7 @@ Each unit is a symbol with its dimension, its angle exponent and its factor to t
 | `tonne` | the tonne | M | 0 | exact | 1000 (exact) | the SI Brochure (9th edition), table 8: 1 t = 10^3 kg, exact (spelled tonne, D15) |
 | `Da` | the dalton | M | 0 | measured | measured, CODATA_2022 dalton (3 sigma range) | CODATA 2022 (Mohr et al., Rev. Mod. Phys. 97, 025002, 2025): u = 1.660 539 068 92(52) x 10^-27 kg; enters as its 3 sigma range (D13) |
 | `N` | the newton | M L T^-2 | 0 | exact | 1 (exact) | the newton, kg m s^-2, the SI's definition of its derived unit |
+| `Pa` | the pascal | M L^-1 T^-2 | 0 | exact | 1 (exact) | the pascal, N m^-2 = kg m^-1 s^-2, the SI's definition of its derived unit (a string's modulus, A9.12) |
 | `J` | the joule | M L^2 T^-2 | 0 | exact | 1 (exact) | the joule, kg m^2 s^-2, the SI's definition of its derived unit |
 | `W` | the watt | M L^2 T^-3 | 0 | exact | 1 (exact) | the watt, kg m^2 s^-3, the SI's definition of its derived unit |
 | `eV` | the electronvolt | M L^2 T^-2 | 0 | exact | 801088317/5000000000000000000000000000 (exact) | the electronvolt, 1.602 176 634 x 10^-19 J, exact since the SI of 2019 (SI Brochure, 9th edition) |

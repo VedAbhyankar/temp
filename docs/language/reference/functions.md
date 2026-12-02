@@ -21,6 +21,7 @@ Each function is a name, its arguments in order and a result type. Calls are typ
 - [`surface_pull`](#surface_pull)
 - [`uniform_field_model_error`](#uniform_field_model_error)
 - [`hull`](#hull)
+- [`riccioli_drag_shift`](#riccioli_drag_shift)
 
 ## `polar`
 
@@ -307,3 +308,22 @@ let answer = hull(2 m, 3 m)
 ```
 
 It evaluates to `2.5 ± 0.5 m`.
+
+## `riccioli_drag_shift`
+
+```
+riccioli_drag_shift() -> Q(1, 0)
+```
+
+| Argument | Type |
+|---|---|
+
+The result is `Q(1, 0)`. The engine function is `simulation.datasets.timed_falls.riccioli_drag_shift_quantity`. The row needs tier 0; the assumption is A0.40; the version is 1.
+
+Example:
+
+```scene
+let answer = riccioli_drag_shift()
+```
+
+It evaluates to `0.062488`.

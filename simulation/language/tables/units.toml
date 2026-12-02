@@ -201,6 +201,16 @@ source = "the newton, kg m s^-2, the SI's definition of its derived unit"
 since = 1
 
 [[unit]]
+name = "Pa"
+name_text = "the pascal"
+dimension = { mass = 1, length = -1, time = -2 }
+angle = 0
+kind = "exact"
+scale = "1"
+source = "the pascal, N m^-2 = kg m^-1 s^-2, the SI's definition of its derived unit (a string's modulus, A9.12)"
+since = 1
+
+[[unit]]
 name = "J"
 name_text = "the joule"
 dimension = { mass = 1, length = 2, time = -2 }
