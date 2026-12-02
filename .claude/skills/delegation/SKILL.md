@@ -38,7 +38,9 @@ The rules:
    construct lane adds its tier's rows and tests only; a mechanism it needs is asked of the integrator and is built
    there.
 2. Five to seven lanes at once. The usage cap sets the pace, and more lanes reach it sooner with more conflicts.
-3. Every brief says: no background monitors or wait loops (tests run in the foreground with a timeout); push after
+3. Every brief says: no background monitors or wait loops (tests run in the foreground with a timeout; a Bash call that
+   may outlive 2 minutes passes the tool's `timeout` parameter, up to 600000 ms, since the harness moves a command
+   past its timeout into the background, and that counts as a breach); push after
    every commit; one report; a fresh agent for each sprint, with at most one continuation.
 4. At merge: the project's gate, `tools/test.sh --parallel 8 -m "not slow"`; `git grep` for conflict markers before
    every merge commit; an Opus review before `main` for any change to a verdict, a datum or a proven range.
