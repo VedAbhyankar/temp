@@ -136,7 +136,7 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "text": "The spec's first scenario: a ball let go from rest lands 2.02 s later at 19.8 m/s."
     },
     "follow": {
-      "text": "Ball"
+      "word": "Ball"
     },
     "view": {
       "word": "vertical"

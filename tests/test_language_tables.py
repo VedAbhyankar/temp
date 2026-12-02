@@ -133,9 +133,15 @@ def test_the_forms_of_L7_match_their_own_examples(real):
             assert token.pattern.fullmatch(example), (token.name, example)
 
 
-def test_version_1_has_the_32_units_of_L12(real):
-    assert set(real.units) == set(UNITS_L12)
-    assert len(real.units) == 32
+UNITS_ADDED = {"Pa": ((1, -1, -2, 0, 0), 0, "exact", Fraction(1))}  # K12: a string's modulus (A9.12)
+
+
+def test_version_1_has_the_32_units_of_L12_and_those_its_sprints_added(real):
+    assert set(real.units) == set(UNITS_L12) | set(UNITS_ADDED)
+    assert len(UNITS_L12) == 32
+    for name, (exponents, angle, kind, scale) in UNITS_ADDED.items():
+        unit = real.units[name]
+        assert (unit.exponents, unit.angle, unit.kind) == (exponents, angle, kind), name
 
 
 @pytest.mark.parametrize("name", sorted(UNITS_L12))
@@ -160,9 +166,15 @@ def test_mph_and_the_day_are_the_exact_fractions_of_L12(real):
     assert real.units["day"].scale == 86400
 
 
+# The functions the cutover's programs added, each a law or a record the engine computes (causes, section 12.5).
+FUNCTIONS_ADDED = {"uniform_field_model_error", "hull", "riccioli_drag_shift"}
+
+
 def test_the_twelve_functions_of_S17_with_their_arguments_tiers_and_assumptions(real):
-    assert set(real.functions) == set(FUNCTIONS_S17)
-    assert len(real.functions) == 12
+    assert set(real.functions) == set(FUNCTIONS_S17) | FUNCTIONS_ADDED
+    for name in FUNCTIONS_ADDED:
+        function = real.functions[name]
+        assert function.since == 1 and function.by and function.result and function.tier, name
     for name, (arguments, tier, assumption) in FUNCTIONS_S17.items():
         function = real.functions[name]
         assert tuple(argument.name for argument in function.args) == arguments, name

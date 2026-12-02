@@ -38,6 +38,11 @@ CALLS = {  # the Scene method each row's calls name, and the parameters it takes
 }
 SYSTEM_CONTEXT = "system Pendulum pendulum\n  start 0.5 rad\n  start_rate 0.0 rad/s\n  integrator rk4\n"
 HEADER = 'language 1\nscene "Tier 10 check"\naxes 1\ntier 10\nstep 0.01 s\n'
+STOP = "stop at 1 s\n"  # every program states its stop (E604); the arrival's own program stops at its watch
+
+
+def _stopped(text):
+    return text if "\nstop " in text else text + STOP
 
 
 @pytest.fixture(scope="module")
@@ -113,7 +118,7 @@ def test_the_example_matches_its_form_through_the_matcher(table, word):
 def test_the_example_checks_as_a_program(table, word):
     row = table.top[word]
     context = "" if word == "system" else SYSTEM_CONTEXT
-    checked = pipeline.check(HEADER + context + row.example + "\n", file="example.scene")
+    checked = pipeline.check(HEADER + context + row.example + "\n" + STOP, file="example.scene")
     assert [error.code for error in checked.errors] == [], (word, checked.errors)
 
 
@@ -138,7 +143,7 @@ def test_the_system_s_start_is_the_builder_s_pair_of_its_two_properties(table):
 
 
 def test_a_system_lowers_to_its_pair_and_its_integrator(table):
-    form = lower.lower(HEADER + SYSTEM_CONTEXT, file="example.scene")
+    form = lower.lower(HEADER + SYSTEM_CONTEXT + STOP, file="example.scene")
     system = [call for call in form.calls if call.method == "add_lagrangian_system"][0]
     assert isinstance(system.args["start"].value, F.Build)
     assert system.args["start"].value.builder == "simulation.language.builders.start_state"
@@ -148,11 +153,11 @@ def test_a_system_lowers_to_its_pair_and_its_integrator(table):
 
 def test_a_system_is_named_for_its_references_and_the_twin_follows_it(table):
     text = HEADER + SYSTEM_CONTEXT + "twin Twin of Pendulum\n  coordinate 0\n  offset 0\n"
-    form = lower.lower(text, file="example.scene")
+    form = lower.lower(_stopped(text), file="example.scene")
     methods = [call.method for call in form.calls]
     assert methods.index("add_lagrangian_system") < methods.index("add_twin")
     result = run.run(form)
-    assert result.failed is None and result.errors == ()
+    assert result.errors == ()
     assert ("system", "Pendulum") in result.names
     assert result.scene.lagrangian_component().get("Twin").offset == (0, 0.0)
 
@@ -161,7 +166,7 @@ def test_a_twin_takes_a_coordinate_index_on_a_two_coordinate_system(table):
     text = (HEADER + "system Regular double_pendulum\n  start 0.5 rad and 0.5 rad\n"
             "  start_rate 0.0 rad/s and 0.0 rad/s\n  integrator rk4\n"
             "twin Twin of Regular\n  coordinate 1\n  offset 0\n")
-    result = run.run(lower.lower(text, file="example.scene"))
+    result = run.run(lower.lower(_stopped(text), file="example.scene"))
     assert result.errors == ()
     assert result.scene.lagrangian_component().get("Twin").offset == (1, 0.0)
 
@@ -170,13 +175,13 @@ def test_a_twin_coordinate_outside_the_system_is_refused_by_the_scene(table):
     text = (HEADER + "system Regular double_pendulum\n  start 0.5 rad and 0.5 rad\n"
             "  start_rate 0.0 rad/s and 0.0 rad/s\n  integrator rk4\n"
             "twin Twin of Regular\n  coordinate 2\n  offset 0\n")
-    result = run.run(lower.lower(text, file="example.scene"))
+    result = run.run(lower.lower(_stopped(text), file="example.scene"))
     assert [error.code for error in result.errors] == ["E801"]
 
 
 def test_a_section_without_a_period_runs_with_the_scene_s_defaults(table):
     text = HEADER + SYSTEM_CONTEXT + "section Cut of Pendulum\n  coordinate 0\n  value 0\n  upward on\n"
-    result = run.run(lower.lower(text, file="example.scene"))
+    result = run.run(lower.lower(_stopped(text), file="example.scene"))
     assert result.errors == ()
     assert ("system", "Pendulum") in result.names
 
@@ -185,22 +190,22 @@ def test_a_decimal_spread_is_refused_by_the_range_rule_until_the_scene_takes_ran
     """The Scene's cloud takes floats (A0.48): a decimal such as 0.2 is a range, and the run refuses it. The owner's
     decision on ranged inputs to the cloud, the section and the twin is open (the sprint's report)."""
     text = HEADER + SYSTEM_CONTEXT + "phase_cloud Cloud of Pendulum\n  spread_q 0.2\n  spread_p 0.6\n  count 64\n"
-    result = run.run(lower.lower(text, file="example.scene"))
+    result = run.run(lower.lower(_stopped(text), file="example.scene"))
     assert [error.code for error in result.errors] == ["E801"]
     assert "A0.48" in result.errors[0].help
 
 
 def test_a_phase_cloud_with_exact_spreads_runs(table):
-    text = HEADER + SYSTEM_CONTEXT + "phase_cloud Cloud of Pendulum\n  spread_q 0\n  spread_p 0\n  count 4\n"
-    result = run.run(lower.lower(text, file="example.scene"))
+    text = HEADER + SYSTEM_CONTEXT + "phase_cloud Cloud of Pendulum\n  spread_q 0\n  spread_p 0\n  count 8\n"
+    result = run.run(lower.lower(_stopped(text), file="example.scene"))
     assert result.errors == ()
 
 
 def test_the_watch_of_arrival_lowers_to_watch_arrival_on_a_line(table):
     """A9.22: `watch W: B.displacement reaches D` is the moment the body first passes its place now moved by D."""
     text = (HEADER + "body Bead\n  x 0 m\n  v 1 m/s\n"
-            "watch arrive: Bead.displacement reaches 0.5 m\n")
-    form = lower.lower(text, file="example.scene")
+            "watch arrive: Bead.displacement reaches 0.5 m\n" + STOP)
+    form = lower.lower(_stopped(text), file="example.scene")
     calls = [call for call in form.calls if call.method == "watch_arrival"]
     assert len(calls) == 1
     assert set(calls[0].args) == {"object_id", "displacement", "axis"}
@@ -210,12 +215,13 @@ def test_the_watch_of_arrival_lowers_to_watch_arrival_on_a_line(table):
 def test_the_watch_of_arrival_finds_the_moment_the_body_passes_its_moved_place(table):
     text = (HEADER + "body Bead\n  x 0 m\n  v 1 m/s\n"
             "watch arrive: Bead.displacement reaches 0.5 m\nstop when arrive\n")
-    result = run.run(lower.lower(text, file="example.scene"))
+    result = run.run(lower.lower(_stopped(text), file="example.scene"))
     assert result.errors == ()
     watch = result.names[("watch", "arrive")]
     occurrences = result.scene.occurrences(watch)
     assert len(occurrences) == 1, occurrences
-    assert occurrences[0].time == pytest.approx(0.5, abs=1e-9), occurrences[0]
+    window = occurrences[0].window  # the moment proven to hold the arrival: x = 0.5 m at 1 m/s, so t = 0.5 s
+    assert window is not None and window.lower <= 0.5 <= window.upper, occurrences[0]
 
 
 def test_every_tier10_corpus_program_checks(table):

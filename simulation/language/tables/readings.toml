@@ -45,6 +45,17 @@ tier = "0"
 source = "simulation/readings.py:reading_of (the body's acceleration, Scene.reading)"
 since = 1
 
+[[reading]]
+owner = "body"
+member = "displacement"
+shape = "vector"
+axes = true
+dimension = { length = 1 }
+angle = 0
+tier = "9"
+source = "Scene.watch_arrival (A9.22: the body's place moved by the displacement from where it is when the watch is made)"
+since = 1
+
 # ---- a body's scalars --------------------------------------------------------------------------------------------
 
 [[reading]]
