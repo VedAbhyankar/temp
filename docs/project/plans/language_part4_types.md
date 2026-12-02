@@ -178,7 +178,7 @@ names the module that implements the type today, or the one planned, with the bu
 | Dirac spinor | `vector in Dirac` with `Dirac` carrying `dirac of SL2C` | `dirac_spinor(...)` | the SL(2, C) action; the gamma matrices as maps | discs | `physics/quantum/relativistic/dirac.py` (one axis); the Clifford algebra planned (BM16) | 16a |
 | Field(M, τ), a field | `field of τ on M` | part 3's `function` with a parameter of M's places (U-24); `grid_field(G, ...)` from a grid | evaluation `f(x)`; `grad`, `div`, `curl`, `laplacian`, `partial[_mu]`, `nabla[_mu]`; pointwise algebra | closed form: each value in the engine's arithmetic; grid: the grid's declared error (A11.35 to A11.39, A14a.1) | `mathematics/calculus.py` (`gradient`, `divergence`, `curl`, Tier 5); grid fields in `physics/` (yee.py, waves/grid.py), a shared type planned (BM10) | 5 (closed form on E); 11c (grids); 13b (on spacetime); 15b (on a chart) |
 | L2(M, μ; U), a function space | `space NAME = L2(M, value = U)` | its elements are fields of complex value U with a finite norm | `inner`, `norm`, `on_grid`, `expectation` | the norm by quadrature with its remainder, or the grid's sum (A14a.1) | `mathematics/complex_vector.py` (the grid's finite space); the infinite space planned (BM10) | 14a |
-| Op(H → H′; D, k; domain), an operator | `map H to H′ U` with a `domain` | `laplacian`, `partial(axis)`, `multiply(f)`, `-i hbar grad`; sums and products of these | apply; compose; `adjoint`; `commutator`; `spectrum(A, sector =, within =)`; `eigenstate` | the matrix of the grid or basis: inertia counts (A14a.10); the continuum: the grid's error, estimated (A14b.5, A14b.11) | `physics/quantum/waves/grid.py` (`hamiltonian`), `physics/quantum/atom/radial_l.py`; differential operators as objects planned (BM11) | 14a |
+| Op(H → H′; D, k; domain), an operator | `map H to H′ U`, the domain the boundary of H's block | `laplacian`, `partial(axis)`, `multiply(f)`, `-i hbar grad`; sums and products of these | apply; compose; `adjoint`; `commutator`; `spectrum(A, sector =, above =, below =)`; `eigenstate` | the matrix of the grid or basis: inertia counts (A14a.10); the continuum: the grid's error, estimated (A14b.5, A14b.11) | `physics/quantum/waves/grid.py` (`hamiltonian`), `physics/quantum/atom/radial_l.py`; differential operators as objects planned (BM11) | 14a |
 | Group G | `group` | `SO(3)`, `SU(2)`, `U(1)`, `Lorentz`, `SL2C`, `SU(3)`, `Euclidean(N)`, `Galilei`, `Poincare`, `cyclic(n)`, `dihedral(n)`, `parity`, `time_reversal` | `dim`, `generators`, `cover` | exact (a group is a name with a table) | `physics/quantum/thomas/groups.py` (`SO3`, `Lorentz`) moved to `mathematics/groups.py` (BM5) | 6 (SO(2), SO(3)); 10 (the scene's symmetries, finite groups); 13b (Lorentz); 14c (SU(2)); 16a (SL(2, C)); 17c (U(1) links); 17d (SU(3)) |
 | Elt(G), a group element | `element of G` | `rotation(60 deg, about = (0, 1, 0))`, `boost(v)`, `translation(d)`, `time_shift(t)`, `phase(a)`, `exp(X)` | `g * h`, `inverse(g)`, `g * x` (the action), `cover(g)`, `lift(R, sign = 1)` | its matrix in a representation, membership proven: RᵀR = 1 and det R = 1 within their ranges | `groups.py`; `physics/rotation/space.py` `Quaternion` (Tier 6) | the group's |
 | Alg(G), a Lie algebra element | `algebra of G` | `generator(SU(2), 3)`, `theta * J[3]` | `+`, scaling, `bracket(X, Y)`, `exp(X)` | matrices with ranges; the exponential with its remainder (A14a.11) | planned (BM12) | 14c |
@@ -324,7 +324,7 @@ M's source (E453). The map's operations:
 | `commutator(A, B)`, `anticommutator(A, B)` | A, B : Lin(S → S) | Lin(S → S; D_A D_B, k_A + k_B) |
 | `kron(A, B)` | maps of S₁ and S₂ | a map of `product(S₁, S₂)` |
 | `exp(A)` | A dimensionless, k = 0 (A14a.11) | Lin(S → S; 1, 0), with its remainder bound |
-| `spectrum(A, within = [a, b])` | A Hermitian (`is_hermitian`, A14a.10); a and b of A's unit | a list of eigenvalue enclosures, each with its multiplicity, counted by inertia |
+| `spectrum(A, above = a, below = b)` | A Hermitian (`is_hermitian`, A14a.10); a and b of A's unit | a list of eigenvalue enclosures, each with its multiplicity, counted by inertia |
 | `is_hermitian(A)`, `is_unitary(A)` | A : Lin(S → S) on a space with an inner product | proven, refused, or undecided where a range holds the boundary (E406) |
 
 The engine holds real maps as `mathematics.matrix.Matrix` (Tier 1, A1.29) and complex ones as
@@ -377,23 +377,26 @@ checker's (section 2.6).
 An operator Op(H → H′; D, k; domain) is a linear map between function spaces with a stated domain. The domain is part
 of the operator: a differential operator is unbounded, and its adjoint, its Hermitian property and its spectrum depend
 on the boundary condition (M. Reed and B. Simon, *Methods of Modern Mathematical Physics*, volume I, 1972, chapter
-VIII). The domain is written in the operator's block, as one of the boundary conditions the engine holds:
+VIII). The domain is the function space's: its block states one boundary condition, of those the engine holds, and
+every operator on the space takes it:
 
-| Domain | Meaning | Assumption |
+| Boundary | Meaning | Assumption |
 |---|---|---|
-| `domain wall at L` | ψ = 0 one spacing beyond the box of half-width L | A14a.3 |
-| `domain periodic over L` | ψ periodic with period L | A14a.12, A16a.3 |
-| `domain decays beyond R` | the bound state truncated at R, its tail bounded or estimated | A14b.4 |
+| `boundary wall at L` | ψ = 0 one spacing beyond the box of half-width L | A14a.3 |
+| `boundary periodic over L` | ψ periodic with period L | A14a.12, A16a.3 |
+| `boundary decays beyond R` | the bound state truncated at R, its tail bounded or estimated | A14b.4 |
 
 The operators of the table: `laplacian` (on L2 of E), `partial(axis)`, `multiply(f)` for a field f (a multiplication
 operator), and the prelude's `momentum = -1i * hbar * grad`. Their sums, products by quantities and compositions are
 operators; a sum's domain is the intersection of its parts' domains. The checker proves an operator Hermitian from its
 parts: `laplacian` and `partial(axis)` times `1i` are symmetric on each domain of the table, since the boundary terms
 of the integration by parts vanish there; `multiply(f)` is symmetric for a real f; a real multiple of a symmetric
-operator and a sum of two are symmetric. A Hermitian claim with no domain is refused (E458).
+operator and a sum of two are symmetric. A Hermitian claim or a spectrum of an operator on a
+space with no boundary is refused (E458).
 
-`spectrum(H, within = [a, b])` returns the eigenvalues of H in [a, b] with their multiplicities, as a list of ranges.
-`spectrum(H, sector = spin(l), within = [a, b])` restricts H to the part of H's space that carries the representation
+`spectrum(H, above = a, below = b)` returns the eigenvalues of H in [a, b] with their multiplicities, as a list of
+ranges in increasing order, read by an index, `[1]` the lowest (G14). `spectrum(H, sector = spin(l), above = a, below =
+b)` restricts H to the part of H's space that carries the representation
 `spin(l)` of a group H commutes with (section 3.2), by Schur's lemma; for a particle in a central potential this is the
 radial equation for the angular momentum l (A14b.5). `eigenstate(H, level = k, sector = ...)` returns the k-th
 eigenvector, normalised, with its sign fixed by the convention its row states (the radial function positive near the
@@ -492,20 +495,21 @@ define field_tensor "field_tensor(<E>, <B>)"
   slot E: vector in E V/m
   slot B: vector in E T
   as
-    result tensor (_, _) on spacetime T antisymmetric = ((0, -E.x / c, -E.y / c, -E.z / c), (E.x / c, 0, B.z, -B.y), (E.y / c, -B.z, 0, B.x), (E.z / c, B.y, -B.x, 0))
+    let result: tensor (_, _) on spacetime T antisymmetric = ((0, -E.x / c, -E.y / c, -E.z / c), (E.x / c, 0, B.z, -B.y), (E.y / c, -B.z, 0, B.x), (E.z / c, B.y, -B.x, 0))
 
 define christoffel "christoffel(<g>)"
-  slot g: tensor (_, _) on chart symmetric
+  slot g: metric
   as
-    result[^l, _m, _n] = 1/2 * inverse_metric(g)[^l, ^s] * (partial[_m](g[_s, _n]) + partial[_n](g[_s, _m]) - partial[_s](g[_m, _n]))
+    let result[^l, _m, _n] = 1/2 * inverse_metric(g)[^l, ^s] * (partial[_m](g[_s, _n]) + partial[_n](g[_s, _m]) - partial[_s](g[_m, _n]))
 ```
 
 The first fixes the sign convention: x⁰ = ct, the signature (−, +, +, +), A_μ = (−φ/c, A), so F_{0i} = −E_i/c and
 F_ij = ε_ijk B_k. Its components are all in teslas, since E/c is (V/m)/(m/s) = V s/m² = T; a definition that wrote E.x
 in place of E.x / c is refused at its own check (K-16) with E461, section 2.2. The second is the Levi-Civita
 connection of a metric (Misner, Thorne and Wheeler, *Gravitation*, 1973, equation 8.24b); the result is no tensor, and
-section 2.4 gives its type. `result` is the value a function-form definition returns; the form is part 3's definition
-with a function's signature in place of a construct's (section 5.2).
+section 2.4 gives its type. A definition whose form is a call, `"name(<a>, <b>)"`, defines a function of the function
+table; its body ends with `let result`, the value the call returns. The slot type `metric` is the metric of
+whatever chart a use passes, and the body is checked once with that chart's coordinate units as symbols (T-40).
 
 ## 2. Units and dimensions through tensors
 
@@ -807,3 +811,286 @@ cube.scene:4:6-15: error E465: runge_lenz is conserved only under the inverse sq
   power 3 breaks its symmetry, the hidden SO(4) of the Kepler problem.
   help: ask the Runge-Lenz vector as a reading (ask Mercury.runge_lenz at each perihelion) to watch it turn.
 ```
+
+## 4. The forethought test
+
+Four programs of later tiers, written in the syntax of sections 1 to 3 and 5. Each is followed by what the checker
+proves before the run, and by what the run answers, with its numbers. The programs use functions of the table that
+the build rows of section 6 add; each is named with its row.
+
+### 4.1 The field tensor of a moving charge, and its invariants (Tier 13b)
+
+A proton crosses the origin at t = 0 moving along x at 0.6 c, so γ = 1.25 exactly. The field point P is 1 m from the
+line of flight, at (0, 1, 0) m, at the same moment in the lab. The field there is Heaviside's field of a charge in
+uniform motion, E = γ k e / b² along y with b = 1 m, and B = v × E / c² along z (O. Heaviside, *The Electrician* 22,
+1 (1888); the engine's `physics/electromagnetism/fields_that_move/retarded.py` holds it beside Liénard and Wiechert's
+field, A11.43).
+
+```
+language 1
+scene "The field tensor of a proton at 0.6 c"
+  no_evidence "a check of the field tensor's type and invariants against Heaviside's closed form; its one measured input, the magnetic constant, sets every range"
+tier 13b
+axes 3
+spacetime minkowski
+let c = 299792458 m/s
+let q = 1.602176634e-19 C
+let k_e = dataset CODATA_2022 "magnetic constant" * c^2 / (4 * pi)
+let v = (179875474.8, 0, 0) m/s
+let P = event(0 s, (0, 1, 0) m)
+let E = heaviside_E(q, v, at = P)
+let B = cross(v, E) / c^2
+let F: tensor (_, _) on spacetime T antisymmetric = field_tensor(E, B)
+let I1 = F[_mu, _nu] * F[^mu, ^nu]
+let I2 = F[_mu, _nu] * hodge(F)[^mu, ^nu]
+let rest = -2 * (k_e * q / (1 m)^2 / c)^2
+let Fp = transform(F, by = boost(v))
+ask I1
+ask I2
+compare I1 with rest
+ask Fp[_0, _2]
+ask Fp[_1, _2]
+stop at 0 s
+```
+
+What the checker proves, each before the run:
+
+| Claim | How | Rule |
+|---|---|---|
+| E is in V/m and B in T | `heaviside_E`'s row in the function table; `cross(v, E) / c^2` is (m/s)(V/m)/(m²/s²) = V s/m² = T | S17, S13 |
+| F is a tensor of pattern (_, _) on spacetime, base unit T m², antisymmetric | `field_tensor`'s definition (section 1.13), checked once at its own place; its 16 components in teslas by the factor rule; the diagonal stored as exact zeros, F[_j, _i] stored as −F[_i, _j] | T-10, T-11, T-24, K-16 |
+| I1 is a quantity in T² | F[^mu, ^nu] raised by η twice (recorded), so each pair is one upper and one lower index; base unit T m² · T m² / (m²)² = T² | T-14, T-25, T-26 |
+| I1 is invariant under the Lorentz group | a rank-0 tensor built by full contraction; `I1 in Train` for any frame is the same value, with no second computation | T-22 |
+| I2 is in T², with the orientation of spacetime's `lab` | `hodge` needs a metric and an orientation (A1.27) | T-13 |
+| `transform(F, by = boost(v))` is a tensor of the same type | Lorentz acts on spacetime; ρ(g⁻¹)ᵀ on each lower index; dimensionless, so the unit is kept | T-22 |
+| `boost(v)` is a member of the Lorentz group | |v| = 0.6 c, below c (A13.4); ΛᵀηΛ − η holds zero on its ranges | T-20 |
+
+What the run answers, in the engine's arithmetic, with k_e from the magnetic constant's 3σ range (CODATA 2022, μ₀ =
+1.256 637 061 27(20) × 10⁻⁶ N/A², relative σ 1.6 × 10⁻¹⁰):
+
+| Reading | Value (ends) | Closed form |
+|---|---|---|
+| E.y | 1.7999556835856255e-9 (1.7999556827262083e-9 to 1.7999556844450424e-9) V/m | γ k e / b² |
+| B.z | 3.602403533952063e-18 (3.6024035322320354e-18 to 3.602403535672088e-18) T | β E_y / c |
+| I1 | −4.6141551009529993e-35 (−4.6141551103161816e-35 to −4.614155091589814e-35) T² | 2(B² − E²/c²) |
+| rest | −4.614155100952999e-35 (−4.6141551053592016e-35 to −4.614155096546795e-35) T² | −2 (k e / (b² c))² |
+| I1 − rest | −5.3e-51, range −1.38e-43 to 1.38e-43 T², which holds zero | the invariant equals its rest-frame value |
+| I2 | 0, exactly | E · B = 0: E along y, B along z, every other component exactly zero |
+| Fp[_0, _2] | −4.8032047119360835e-18 (−4.803204716809488e-18 to −4.803204707062677e-18) T | −k e / (b² c): Coulomb's field in the proton's own frame, over c |
+| Fp[_1, _2] | 0, range −4.3e-27 to 4.3e-27 T | B′_z = γ(B_z − v E_y / c²) = 0: the proton's own frame sees no magnetic field |
+
+The invariant I1 = 2(B² − E²/c²) is the same in the lab and in the proton's frame, and it equals there −2(E′/c)²
+with E′ Coulomb's field at 1 m: the field of a moving charge is Coulomb's field seen from a moving frame, and the
+program shows it through one contraction that holds in every frame. I1 < 0 with I2 = 0 says that a frame exists in
+which B = 0, and the boost to the charge's frame finds it, with B′_z's range holding zero.
+
+### 4.2 A hydrogen eigenstate as an operator's eigenvalue problem (Tier 14b)
+
+Hydrogen's Hamiltonian, with the proton held fixed at the origin (A14b.2), acts on the states of one electron in
+three axes. Its two lowest levels of angular momentum 0 and 1 give the Lyman-alpha line.
+
+```
+language 1
+scene "Lyman-alpha from hydrogen's 1s and 2p levels"
+tier 14b
+axes 3
+let m_e = dataset CODATA_2022 "electron mass"
+let m_p = dataset CODATA_2022 "proton mass"
+let e = 1.602176634e-19 C (exactly)
+let h = 6.62607015e-34 J s (exactly)
+let c = 299792458 m/s (exactly)
+let hbar = h / (2 * pi)
+let k_e = dataset CODATA_2022 "magnetic constant" * c^2 / (4 * pi)
+space States = L2(E, value = m^(-3/2))
+  normalised
+  carrying SO(3)
+  boundary decays beyond 2.6 nm
+function coulomb(x: vector m) = -k_e * e^2 / norm(x)
+let H: map States to States J = -(hbar^2 / (2 * m_e)) * laplacian + multiply(coulomb)
+symmetry SO(3) of H
+let E_1s = spectrum(H, sector = spin(0), above = -14 eV, below = -13 eV)[1]
+let E_2p = spectrum(H, sector = spin(1), above = -3.5 eV, below = -3.3 eV)[1]
+let lyman_alpha = h * c / (E_2p - E_1s)
+model error "infinitely heavy proton" lyman_alpha * m_e / m_p by "first omitted term" from "A14b.2; the reduced mass, H. A. Bethe and E. E. Salpeter, Quantum Mechanics of One- and Two-Electron Atoms, 1957, section 2"
+ask E_1s
+ask E_2p
+ask lyman_alpha
+evidence "Schrodinger's hydrogen with a fixed proton": lyman_alpha against dataset HYDROGEN_SERIES "Lyman-alpha, vacuum, observed (both components)" with model "infinitely heavy proton"
+stop at 0 s
+```
+
+What the checker proves:
+
+| Claim | How | Rule |
+|---|---|---|
+| ⟨ψ, ψ⟩ is dimensionless, so `normalised` can hold | (m^(−3/2))² · m³ = 1 | T-18, T-29 |
+| H maps States to States with the unit J | ħ²/(2 m_e) is J m², and `laplacian` divides by m²; `coulomb` is in J; a sum of two maps of one unit | T-15, T-18 |
+| H is Hermitian | `laplacian` is symmetric under the boundary `decays`, `multiply` of a real function is symmetric, and a real sum of symmetric maps is symmetric | T-18 |
+| H is invariant under SO(3), so `symmetry SO(3) of H` holds | `laplacian` is invariant under O(3) by its table row; `coulomb` reads its argument only through `norm(x)`, which O(3) keeps (A1.26), a fact the checker reads from the function's body | T-31, T-32 |
+| `sector = spin(l)` is valid, and each level of sector l has multiplicity 2l + 1 | Schur's lemma: H commutes with SO(3), so H keeps each part of States that carries spin(l); there H is the radial operator −ħ²/(2m_e)(d²/dr² − l(l + 1)/r²) + V(r) on u = rR | T-21, A14b.5 |
+| the bounds `above` and `below` are energies | eV is J | S12 |
+| `lyman_alpha` is a length, and the model error and the record are lengths | h c / J = m; the record's dimension is WAVELENGTH | S25, S28 |
+
+What the run answers. The engine solves each sector's radial equation by Numerov's method and finds the level by
+counting nodes (A14b.5, `physics/quantum/atom/radial_l.py`), an estimate labelled so; with the proton fixed, the
+exact levels are −½ and −⅛ of the hartree, and the hartree from the CODATA 2022 figures above is 27.211 386 246 eV
+(binary64):
+
+| Reading | Value | Kind |
+|---|---|---|
+| E_1s | −13.605 693 123 eV | the grid's level, estimated (A14b.5); exact value −E_h/2 |
+| E_2p | −3.401 423 281 eV, multiplicity 3 | estimated; exact value −E_h/8 |
+| lyman_alpha | 121.502 273 nm | from the two levels |
+| its model error | 0.066 172 nm | λ m_e/m_p, the reduced mass's first-order term |
+| the record | 121.566 99 ± 0.000 20 nm | NIST ASD, observed, vacuum (`HYDROGEN_SERIES`) |
+| the verdict | 0.98 σ apart, the σ combining the record's 0.000 20 nm and the model error | agrees within 3 σ (A0.40) |
+
+The model error is the program's own figure for what it leaves out: the proton's motion. A second program, one line
+changed (`let mu = m_e * m_p / (m_e + m_p)` and `mu` in H's kinetic term), gives 121.568 446 nm. Its first omitted
+term is Dirac's α² shift of the levels (A14b.7): λ (5/16) α² = 0.002 023 nm for the 1s to 2p 3/2 component, α from
+the same figures, 7.297 352 564 × 10⁻³. Against the record the second program is 0.72 σ apart, with that model error.
+Without the model error the second program's line lies 7.3 of the record's σ from it, the size of the fine structure
+the Schrödinger levels leave out (A14b.3).
+
+### 4.3 SU(2) acting on a spin-one-half beam (Tier 14c)
+
+A beam of spin-one-half atoms prepared spin up along z is turned by an element of SU(2) about y, and analysed along z.
+A second part of the program prepares two spins in the singlet and reads their CHSH figure.
+
+```
+language 1
+scene "A spin-one-half beam turned by SU(2)"
+tier 14c
+axes 3
+space Spin = complex 2
+  carrying spin(1/2) of SU(2)
+let up: vector in Spin = spinor(1, 0)
+let down: vector in Spin = spinor(0, 1)
+let U60 = rotation(60 deg, about = (0, 1, 0), group = SU(2))
+let U360 = rotation(360 deg, about = (0, 1, 0), group = SU(2))
+ask p60 = probability(U60 * up, up)
+compare U360 * up with -up
+compare cover(U360) with identity(E)
+compare probability(U360 * up, up) with 1
+space Pair = product(Spin, Spin)
+let singlet: vector in Pair = (kron(up, down) - kron(down, up)) / sqrt(2)
+symmetry SU(2) of singlet
+let S = chsh(singlet, a = 0 deg, a2 = 90 deg, b = 45 deg, b2 = 135 deg)
+ask S
+evidence "quantum mechanics, the singlet": S against dataset BELL_TESTS "CHSH S, electron spins 1.3 km apart (Hensen et al., 2015)"
+stop at 0 s
+```
+
+What the checker proves:
+
+| Claim | How | Rule |
+|---|---|---|
+| `U60 * up` is an action SU(2) has on Spin | Spin carries `spin(1/2)` of SU(2) | T-22 |
+| U60 and U360 are elements of SU(2) | U†U − 1 and det U − 1 hold zero on their discs | T-20 |
+| every amplitude and probability is dimensionless, every probability in [0, 1] | elements of SU(2) are dimensionless (T-22); the Born rule's range is clipped to [0, 1] only where its ends lie within rounding of it, else refused (E406) | T-22, A14c.1 |
+| `cover(U360)` is an element of SO(3) | the map R_ij = ½ tr(σ_i U σ_j U†) has SO(3) as its target | T-19 |
+| the singlet is invariant under SU(2) acting on both spins | `decompose(kron(spin(1/2), spin(1/2)))` is `spin(0) + spin(1)`, and the singlet's components (0, 1, −1, 0)/√2 equal the spin(0) Clebsch–Gordan vector within their ranges; spin(0) is the trivial representation | T-21, T-31 |
+| `chsh`'s value depends on the four angles through their differences only | from the invariance just proven | T-32 |
+| S and the record are both dimensionless | S25 | S25 |
+
+The program that turns a spinor by an element of SO(3) is refused at the action (E460, section 1.12), with the help
+naming `lift`.
+
+What the run answers:
+
+| Reading | Value | Closed form |
+|---|---|---|
+| p60 | 0.75, its range one rounding of cos²(30°) wide | cos²(θ/2) |
+| U360 * up against −up | the ranges overlap: a turn of 360° changes the state's sign | exp(−iπσ_y) = −1 |
+| cover(U360) against identity(E) | overlap: the same turn is the identity of space | the kernel of `cover` is {1, −1} |
+| probability(U360 * up, up) | 1 within its range | |−1|² = 1 |
+| S | 2.828 427 124 746 190 (one rounding of 2√2 wide) | 2√2, Tsirelson's bound (B. S. Cirel'son, *Letters in Mathematical Physics* 4, 93 (1980)) |
+| the record | 2.42 ± 0.20 | Hensen et al., *Nature* 526, 682 (2015), from 245 trials |
+| the verdict | 2.04 σ apart | agrees within 3 σ (A0.40) |
+
+The sign under a whole turn cannot be read from a probability: it is a relative phase, and an interferometer that
+splits a beam and turns one half shows it. The neutron experiments that measured it (H. Rauch, A. Zeilinger, G.
+Badurek, A. Wilfing, W. Bauspiess and U. Bonse, *Physics Letters A* 54, 425 (1975); S. A. Werner, R. Colella, A. W.
+Overhauser and C. F. Eagen, *Physical Review Letters* 35, 1053 (1975)) are in no dataset of `simulation/datasets` yet,
+and the build row BM13 adds them, each figure read from its paper with its σ. The local bound 2 lies 2.1 σ below the
+record's 2.42, so the record alone does not exclude it at 3 σ; the paper's own analysis gives p = 0.019 (`BELL_TESTS`'s
+source note).
+
+### 4.4 Geodesic motion in a Schwarzschild metric (Tier 15b)
+
+Mercury moves as a test particle (A15b.1) on a timelike geodesic of the Sun's Schwarzschild field (A15b.2). The
+program states the chart, its metric and its domain, and lets the geodesic law move the body. The solving part's
+`spacetime schwarzschild` (U-35) is a prelude definition whose expansion is this chart and this law (T-1).
+
+```
+language 1
+scene "Mercury on a geodesic of the Sun's field"
+tier 15b
+axes 3
+let c = 299792458 m/s (exactly)
+let GM = 1.32712442099e20 m^3/s^2 +- 1e10 m^3/s^2
+let r_s = 2 * GM / c^2
+let a = 57909226.5 km +- 0.75 km
+let ecc = 0.20563593 +- 0.000000005
+model error "the Sun's quadrupole" 0.03 by "sourced estimate" from "A15b.2, physics.relativity.general.perihelion.sun_quadrupole_bound"
+chart Sch on spacetime = (ct: m, r: m, theta: rad, phi: rad)
+  metric diag(-(1 - r_s / r), 1 / (1 - r_s / r), r^2 / (1 rad)^2, (r * sin(theta))^2 / (1 rad)^2)
+  domain r in [1e9 m, 1e12 m]
+  domain theta in [10 deg, 170 deg]
+symmetry time_shift of Sch
+symmetry SO(3) of Sch
+body Mercury
+  x point(Sch, ct = 0 m, r = a * (1 - ecc), theta = 90 deg, phi = 0 deg)
+  u perihelion_velocity(Sch, a = a, e = ecc)
+law geodesic on Mercury in Sch
+watch perihelion: Mercury.r in Sch min
+stop at 180 day
+let period = perihelion[2].time - perihelion[1].time
+let turn = Mercury.phi in Sch at perihelion[2] - Mercury.phi in Sch at perihelion[1] - 360 deg
+ask advance = turn / (1 deg / 3600) * (36525 day / period)
+evidence "general relativity, a test particle": advance against dataset MERCURY_PERIHELION "Mercury's perihelion advance not explained by the planets" with model "the Sun's quadrupole"
+```
+
+The figures: G M of the Sun from IERS Conventions 2010, table 1.1, with its σ (Tier 5's figure); a and e from JPL's
+table of mean elements at J2000 as `MERCURY_PERIHELION` holds them, 0.387 099 27 au and 0.205 635 93, printed with no
+uncertainty, so the program states a range of half the last printed digit (E713's help, D13): 0.75 km for a, from 0.5
+× 10⁻⁸ au, and 5 × 10⁻⁹ for e.
+
+What the checker proves:
+
+| Claim | How | Rule |
+|---|---|---|
+| each metric component has the unit the factor rule asks with ds² in m² | g_tt and g_rr dimensionless; g_θθ and g_φφ in m² rad⁻², written with `/ (1 rad)^2`; a component written `r^2` alone is refused | T-24, T-26, E461 |
+| every component is defined on the domain | 1 − r_s/r on r ∈ [10⁹, 10¹²] m holds [1 − 2.95 × 10⁻⁶, 1 − 2.95 × 10⁻⁹], which excludes zero: the horizon at r_s = 2953.25 m lies outside it; sin θ on θ ∈ [10°, 170°] excludes zero (the poles) | S19, E406 |
+| the signature is (−, +, +, +) on the domain | g_tt's range lies below zero and the other three above zero | T-26 |
+| `time_shift` and SO(3) are symmetries of Sch | the metric's components read neither ct nor φ, so ∂_t and ∂_φ are Killing vectors; the angular part is r² times the metric of the sphere, which SO(3) keeps | T-31, T-32 |
+| two conserved quantities along the geodesic, entered in the Laws table | −u_t in m/s (time shift) and u_φ in m² rad⁻¹ s⁻¹ (rotation); Noether's premise holds for the geodesic Lagrangian ½ g_μν u^μ u^ν (A10.1, A10.6) | T-33, T-28 |
+| the initial 4-velocity is timelike and normalised | `perihelion_velocity` returns u with g(u, u) = −c² within its range, checked at the start | T-26, A13.2 |
+| the geodesic law's acceleration is chart-bound to Sch, and the readings `Mercury.r in Sch` and `Mercury.phi in Sch` read the same chart | the law's definition reads `christoffel(metric(Sch))`, and every value from it carries Sch | T-27 |
+| `advance` is dimensionless, as the record is | (rad / rad) · (s / s): `turn / (1 deg / 3600)` removes the angle exponent | S11, S25 |
+
+What the run answers. The closed form for a test particle to first order in r_s/a is Δφ = 6π G M / (c² a (1 − e²))
+per orbit, 5.018 660 5 × 10⁻⁷ rad, and 415.200 89 orbits a century at the Keplerian period of 87.969 465 days, so
+42.980 arcseconds a century (binary64; the ranges of G M, a and e move it by less than 10⁻⁵ arcseconds). The run
+integrates the geodesic by the classical fourth-order Runge–Kutta method with its step-doubling estimate (A15b.4); its
+answer is the closed form's within that estimate, labelled estimated. The verdict: 42.98 against 42.56 ± 0.94 (Clemence's
+residual as `MERCURY_PERIHELION` holds it), with the 0.03 of the quadrupole's model error combined, 0.45 σ apart,
+agreeing within 3 σ (A0.40). The run's Laws table shows −u_t and u_φ each constant within the integrator's estimate,
+the proof of the two symmetries carried into the motion.
+
+The same scene under `spacetime newton` with `gravitation on` closes its ellipse: the inverse square's hidden SO(4)
+keeps the Runge–Lenz vector, and `laws runge_lenz` is accepted there. Under Sch the checker refuses `laws runge_lenz`
+(E465): the metric's term 3 G M u² / c² in the orbit equation (`physics/relativity/general/orbit.py`) breaks that
+symmetry, and the broken symmetry is the perihelion's advance.
+
+### 4.5 What the four programs show
+
+The type system carries each program from its literals to its answer with every unit and every index checked before
+the run: the field tensor's units in teslas and its invariant in T² (4.1), a wave function's unit m^(−3/2) and an
+operator's unit J (4.2), a group's action on the one space that carries it (4.3), and a metric of mixed coordinate
+units with its angle exponents (4.4). Each program's symmetry is a claim the checker proves from the program's text,
+and each gives the run something to check: an invariant that is frame-free (4.1), a sector and a multiplicity (4.2),
+the sign of a whole turn (4.3), two conserved quantities along a geodesic (4.4). Each answer meets its record with its
+σ and, where the theory is cut, its model error. The language needs three keywords and the productions of section 5
+for all four; the engine needs the modules of section 6, most of them on the list of what is missing today
+(`docs/project/mathematics_map.md`, items 18 to 31 of that list).
