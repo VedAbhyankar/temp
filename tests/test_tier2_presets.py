@@ -458,7 +458,7 @@ def test_launched_masses_share_one_path_to_the_rounding_of_m_g_over_m():
     scene = ran("MASSES_ON_ONE_PATH")
     assert column(scene, "0.1 kg ball", "x", 0)[0] == column(scene, "10 kg ball", "x", 0)[0]
     light, heavy = (column(scene, name, "x", 1)[0] for name in ("0.1 kg ball", "10 kg ball"))
-    # m g / m rounds once per step in each mass: the paths part by a few ulps of the highest height, never more
+    # m g / m rounds once per step in each mass: the paths part by at most a few ulps of the highest height
     top = max(abs(height) for height in light + heavy)
     assert max(abs(p - q) for p, q in zip(light, heavy)) <= 4 * math.ulp(top)
 
