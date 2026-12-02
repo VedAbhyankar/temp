@@ -542,6 +542,20 @@ message = "the part PATH has no entry in worlds/scene.lock"
 help = "`world.py pin`"
 
 [[code]]
+code = "E706"
+phase = "parts"
+rule = "section 12.1"
+message = "the part PATH was compiled at H, and worlds/scene.lock holds H'"
+help = "compile the program again, or `world.py pin` the part"
+
+[[code]]
+code = "E707"
+phase = "parts"
+rule = "section 12.1"
+message = "the function NAME is not in the engine's function table"
+help = "link with the engine the object was compiled for, or compile the program again"
+
+[[code]]
 code = "E711"
 phase = "data"
 rule = "S16"
@@ -568,6 +582,13 @@ phase = "data"
 rule = "S16"
 message = "the measurement \"L\" is an upper limit"
 help = "a measurement with its \u03c3"
+
+[[code]]
+code = "E715"
+phase = "data"
+rule = "section 12.1"
+message = "the record dataset KEY \"L\" is not in simulation/datasets"
+help = "name a dataset and a label that simulation/datasets holds, then compile again"
 
 [[code]]
 code = "E731"

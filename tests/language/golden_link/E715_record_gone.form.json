@@ -1,0 +1,450 @@
+{
+  "format": 1,
+  "kind": "object",
+  "form": {
+    "version": 1,
+    "source": {
+      "path": "HUYGENS_SECOND.scene",
+      "sha256": "2116ff7ba9aabfc51d921cb802a6c9a3acc89740306f9706a73de2f720ccd668",
+      "parts": []
+    },
+    "header": {
+      "title": {
+        "text": "A body's fall in the first second, at the Earth's surface"
+      }
+    },
+    "tier": {
+      "stated": null,
+      "needed": "0",
+      "uses": []
+    },
+    "axes": 2,
+    "params": [],
+    "member": {},
+    "calls": [
+      {
+        "method": "set_axes",
+        "phase": 2,
+        "word": "axes",
+        "span": "HUYGENS_SECOND.scene:3:1-7",
+        "args": {
+          "axes": {
+            "value": {
+              "count": 2
+            },
+            "cause": "2",
+            "span": "HUYGENS_SECOND.scene:3:6-6"
+          }
+        }
+      },
+      {
+        "method": "set_step_size",
+        "phase": 2,
+        "word": "step",
+        "span": "HUYGENS_SECOND.scene:4:1-14",
+        "args": {
+          "dt": {
+            "value": {
+              "quantity": [
+                "0.0001",
+                "9.999999999999999e-05",
+                "0.00010000000000000002"
+              ],
+              "dimension": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              "angle": 0
+            },
+            "cause": "0.0001 s",
+            "span": "HUYGENS_SECOND.scene:4:6-13"
+          }
+        }
+      },
+      {
+        "method": "set_planet",
+        "phase": 2,
+        "word": "planet",
+        "span": "HUYGENS_SECOND.scene:5:1-13",
+        "args": {
+          "planet": {
+            "value": {
+              "word": "earth"
+            },
+            "span": "HUYGENS_SECOND.scene:5:8-12"
+          }
+        }
+      },
+      {
+        "method": "add_body",
+        "phase": 3,
+        "word": "body",
+        "span": "HUYGENS_SECOND.scene:7:1-1",
+        "args": {
+          "name": {
+            "value": {
+              "text": "Ball"
+            },
+            "span": "HUYGENS_SECOND.scene:7:6-9"
+          },
+          "x": {
+            "value": {
+              "vector": [
+                {
+                  "quantity": [
+                    "0.0",
+                    "0.0",
+                    "0.0"
+                  ],
+                  "dimension": [
+                    1,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "angle": 0
+                },
+                {
+                  "quantity": [
+                    "20.0",
+                    "20.0",
+                    "20.0"
+                  ],
+                  "dimension": [
+                    1,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "angle": 0
+                }
+              ]
+            },
+            "cause": "(0, 20) m",
+            "span": "HUYGENS_SECOND.scene:9:5-13"
+          },
+          "v": {
+            "value": {
+              "vector": [
+                {
+                  "quantity": [
+                    "0.0",
+                    "0.0",
+                    "0.0"
+                  ],
+                  "dimension": [
+                    1,
+                    -1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "angle": 0
+                },
+                {
+                  "quantity": [
+                    "0.0",
+                    "0.0",
+                    "0.0"
+                  ],
+                  "dimension": [
+                    1,
+                    -1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "angle": 0
+                }
+              ]
+            }
+          },
+          "mass": {
+            "value": {
+              "quantity": [
+                "1.0",
+                "1.0",
+                "1.0"
+              ],
+              "dimension": [
+                0,
+                0,
+                1,
+                0,
+                0
+              ],
+              "angle": 0
+            },
+            "cause": "1 kg",
+            "span": "HUYGENS_SECOND.scene:8:8-11"
+          }
+        }
+      },
+      {
+        "method": "watch_position",
+        "phase": 5,
+        "word": "watch",
+        "span": "HUYGENS_SECOND.scene:11:1-34",
+        "args": {
+          "object_id": {
+            "value": {
+              "reference": {
+                "kind": "body",
+                "name": "Ball"
+              }
+            }
+          },
+          "x": {
+            "value": {
+              "quantity": [
+                "0.0",
+                "0.0",
+                "0.0"
+              ],
+              "dimension": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ],
+              "angle": 0
+            },
+            "cause": "0 m",
+            "span": "HUYGENS_SECOND.scene:11:31-33"
+          },
+          "axis": {
+            "value": {
+              "count": 1
+            }
+          }
+        }
+      },
+      {
+        "method": "stop_when",
+        "phase": 6,
+        "word": "stop",
+        "span": "HUYGENS_SECOND.scene:15:1-18",
+        "args": {
+          "watch": {
+            "value": {
+              "reference": {
+                "kind": "watch",
+                "name": "landing"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "watches": [
+      {
+        "label": "landing",
+        "call": 4
+      }
+    ],
+    "questions": [
+      {
+        "kind": "arith",
+        "span": "HUYGENS_SECOND.scene:12:12-31",
+        "label": "fall",
+        "args": {
+          "op": {
+            "word": "-"
+          },
+          "left": {
+            "question": {
+              "kind": "literal",
+              "span": "HUYGENS_SECOND.scene:12:12-15",
+              "label": null,
+              "args": {
+                "value": {
+                  "quantity": [
+                    "20.0",
+                    "20.0",
+                    "20.0"
+                  ],
+                  "dimension": [
+                    1,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "angle": 0
+                }
+              }
+            }
+          },
+          "right": {
+            "question": {
+              "kind": "at",
+              "span": "HUYGENS_SECOND.scene:12:19-31",
+              "label": null,
+              "args": {
+                "body": {
+                  "reference": {
+                    "kind": "body",
+                    "name": "Ball"
+                  }
+                },
+                "role": {
+                  "word": "x"
+                },
+                "axis": {
+                  "word": "y"
+                },
+                "time": {
+                  "quantity": [
+                    "1.0",
+                    "1.0",
+                    "1.0"
+                  ],
+                  "dimension": [
+                    0,
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "angle": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "kind": "window",
+        "span": "HUYGENS_SECOND.scene:13:12-23",
+        "label": "time",
+        "args": {
+          "event": {
+            "reference": {
+              "kind": "watch",
+              "name": "landing"
+            }
+          },
+          "k": {
+            "count": 1
+          }
+        }
+      },
+      {
+        "kind": "evidence",
+        "span": "HUYGENS_SECOND.scene:14:1-163",
+        "label": null,
+        "args": {
+          "theory": {
+            "text": "Newton's pull at the surface"
+          },
+          "prediction": {
+            "question": {
+              "kind": "arith",
+              "span": "HUYGENS_SECOND.scene:14:42-61",
+              "label": null,
+              "args": {
+                "op": {
+                  "word": "-"
+                },
+                "left": {
+                  "question": {
+                    "kind": "literal",
+                    "span": "HUYGENS_SECOND.scene:14:42-45",
+                    "label": null,
+                    "args": {
+                      "value": {
+                        "quantity": [
+                          "20.0",
+                          "20.0",
+                          "20.0"
+                        ],
+                        "dimension": [
+                          1,
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        "angle": 0
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "question": {
+                    "kind": "at",
+                    "span": "HUYGENS_SECOND.scene:14:49-61",
+                    "label": null,
+                    "args": {
+                      "body": {
+                        "reference": {
+                          "kind": "body",
+                          "name": "Ball"
+                        }
+                      },
+                      "role": {
+                        "word": "x"
+                      },
+                      "axis": {
+                        "word": "y"
+                      },
+                      "time": {
+                        "quantity": [
+                          "1.0",
+                          "1.0",
+                          "1.0"
+                        ],
+                        "dimension": [
+                          0,
+                          1,
+                          0,
+                          0,
+                          0
+                        ],
+                        "angle": 0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "key": {
+            "text": "NEWTON_SUN"
+          },
+          "label": {
+            "text": "Newton's moon test, a body's fall at the Earth's surface in one second"
+          }
+        }
+      }
+    ],
+    "defaults": [
+      {
+        "construct": "integrator",
+        "slot": "integrator",
+        "value": {
+          "word": "explicit euler"
+        },
+        "assumption": "A5.7",
+        "sentence": "integrator explicit_euler, the Scene's default"
+      }
+    ]
+  },
+  "externals": {
+    "parts": [],
+    "records": [
+      {
+        "key": "NEWTON_SUN",
+        "label": "Newton's moon test, a body's fall at the Earth's surface in one second",
+        "span": "HUYGENS_SECOND.scene:14:1-163"
+      }
+    ],
+    "functions": []
+  }
+}

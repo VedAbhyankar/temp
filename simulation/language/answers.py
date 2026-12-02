@@ -183,6 +183,7 @@ class Evidence:
     label: str
     model_label: str | None = None
     span: object = E802_SPAN
+    measurement: object = None  # the record as a linked artifact carries it; None reads simulation/datasets
 
 
 @dataclass(frozen=True)
@@ -254,39 +255,41 @@ def variant(make_run, question: Variant) -> Answer:
     return inner
 
 
-def answer_questions(run, form) -> list:
-    """Every question of a form, answered on its run (B25b), in the program's order; each Answer carries its ask's name."""
+def answer_questions(run, form, records=None) -> list:
+    """Every question of a form, answered on its run (B25b), in the program's order; each Answer carries its ask's name.
+    `records` maps (key, label) to the measurement a linked artifact holds; without it a record is read from
+    simulation/datasets."""
     answers = []
     for question in form.questions:
-        got = answer(run, from_form(question))
+        got = answer(run, from_form(question, records))
         got.name = question.label
         answers.append(got)
     return answers
 
 
-def from_form(question: F.Question):
+def from_form(question: F.Question, records=None):
     """The question of the form (I5, written by lower.py) as the class this module answers (W6, W8)."""
     args, span = question.args, _span(question.span)
     if question.kind == "literal":
         return Constant(_engine_value(args["value"]), span)
     if question.kind == "arith":
-        return Arith(args["op"].word, from_form(args["left"]), from_form(args["right"]), span)
+        return Arith(args["op"].word, from_form(args["left"], records), from_form(args["right"], records), span)
     if question.kind == "negate":
-        return Negate(from_form(args["of"]), span)
+        return Negate(from_form(args["of"], records), span)
     if question.kind == "power":
-        return Power(from_form(args["of"]), args["exponent"].n, span)
+        return Power(from_form(args["of"], records), args["exponent"].n, span)
     if question.kind == "call":
-        return Call(args["name"].word, tuple(from_form(arg) for arg in args["args"]), span)
+        return Call(args["name"].word, tuple(from_form(arg, records) for arg in args["args"]), span)
     if question.kind == "evidence":
         model = args["model"].text if "model" in args else None
-        return Evidence(args["theory"].text, from_form(args["prediction"]), args["key"].text, args["label"].text,
-                        model, span)
+        return Evidence(args["theory"].text, from_form(args["prediction"], records), args["key"].text, args["label"].text,
+                        model, span, (records or {}).get((args["key"].text, args["label"].text)))
     if question.kind == "window":
         return Window(Event(args["event"].name, args["k"].n, span), span)
     if question.kind == "compare":
-        return Compare(from_form(args["left"]), from_form(args["right"]), span)
+        return Compare(from_form(args["left"], records), from_form(args["right"], records), span)
     if question.kind == "vector":
-        return VectorAt(tuple(from_form(part) for part in args["parts"]), span)
+        return VectorAt(tuple(from_form(part, records) for part in args["parts"]), span)
     of = Component(args["body"].name, args["role"].word, AXES[args["axis"].word], span)
     if question.kind == "extreme":
         return Extreme(of, args["kind"].word, span)
@@ -647,7 +650,9 @@ def _evidence(run, question: Evidence) -> Answer:
     """evidence (W9, S25): the prediction's range against the dataset's measurement, through simulation.data.compare.
     The model error is the run's scene's, named by its label (`with model`); a label the program does not hold is E802."""
     prediction, label = _value(run, question.prediction)
-    measurement = datasets.find(question.key)[question.label]
+    measurement = question.measurement
+    if measurement is None:
+        measurement = datasets.find(question.key)[question.label]
     model = None
     if question.model_label is not None:
         models = run.scene.model_errors()

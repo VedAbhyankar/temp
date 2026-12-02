@@ -141,16 +141,21 @@ def build(text: str, *, file: str, folder=None, scene_factory=Scene) -> Built:
     if checked.errors or checked.form is None:
         reason = "" if checked.errors else checked.lowering
         return Built(errors=checked.errors, sources=checked.sources, reason=reason)
-    form = checked.form
+    return build_form(checked.form, sources=checked.sources, scene_factory=scene_factory)
+
+
+def build_form(form: F.Form, *, sources=None, scene_factory=Scene) -> Built:
+    """A lowered form's calls made on a Scene and not run: the sandbox's open, from a source (build) or from a linked
+    artifact (tools/world.py open FILE.world)."""
     made = make_calls(form, scene_factory=scene_factory)
     if made.failed is not None:
-        return Built(errors=made.failed.errors, sources=checked.sources)
+        return Built(errors=made.failed.errors, sources=sources or {})
     tier = form.tier.stated if form.tier.stated is not None else form.tier.needed
     record = Record(name=form.header["title"].text, tier=tier, axes=form.axes,
                     defaults=tuple(d.sentence for d in form.defaults),
                     watches=tuple(w.label for w in form.watches), asks=tuple(form.questions),
                     stop=_stop_text(form))
-    return Built(made.scene, record, sources=checked.sources, names=made.names)
+    return Built(made.scene, record, sources=sources or {}, names=made.names)
 
 
 def _stop_text(form: F.Form) -> str:

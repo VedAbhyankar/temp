@@ -2,6 +2,10 @@
 W6 to W9 with its range and its label, proven or estimated, and each E802 with its span. A program that holds an error is
 printed as `check` prints it, exit 1; a program the compiler cannot lower yet (a sweep, W1) gives its reason, exit 2.
 
+`run FILE.world` runs a linked artifact (the toolchain's last step) with no source file and no worlds/ tree: the same
+lines, the same exit status. The artifact's engine stamp is compared with the running engine's: a difference is a warning
+on the standard error, and with `--strict` a refusal (exit 2). `--json OUT` writes the printed lines to OUT as JSON.
+
 The helpers `execute` and `answer_lines` are shared with `ask` (ask.py): one run of a program's text, its answers printed
 the same way. Standard library and simulation/language only.
 """
@@ -9,6 +13,7 @@ the same way. Standard library and simulation/language only.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -16,31 +21,73 @@ from mathematics.vector import Vector
 from simulation import data
 from simulation.language import answers as A
 from simulation.language import errors, numbers
-from simulation.language import pipeline
+from simulation.language import pipeline, toolchain
 from simulation.language import run as R
 
 
 def run(argv) -> int:
     parser = argparse.ArgumentParser(prog="world.py run", description="Check, run to the stop, and answer (T8).")
     parser.add_argument("file", metavar="FILE")
+    parser.add_argument("--json", metavar="OUT", help="also write the printed answers to OUT as JSON")
+    parser.add_argument("--strict", action="store_true", help="refuse an artifact built by another engine")
     args = parser.parse_intermixed_args(argv)
     path = Path(args.file)
     if not path.exists():
         print(f"run: {args.file}: no such file.", file=sys.stderr)
         return 2
-    outcome = execute(path.read_text(encoding="utf-8"), file=args.file, folder=path.parent)
+    if path.suffix == ".world":
+        refusal = artifact_refusal(path, args.strict)
+        if refusal[0] is not None:
+            return refusal[0]
+        outcome = execute_artifact(refusal[1])
+        name = Path(outcome.form.source.path).name
+    else:
+        outcome = execute(path.read_text(encoding="utf-8"), file=args.file, folder=path.parent)
+        name = path.name
     if outcome.text:
         print(outcome.text)
         return outcome.status
     if outcome.family is not None:
         print(family_table(outcome.family, outcome.sources))
         return outcome.status
-    print(f"{path.name}: run to {outcome.result.stop}.")
-    for line in watch_lines(outcome.result, outcome.form):
-        print(line)
-    for line in answer_lines(outcome.answered, outcome.sources):
-        print(line)
+    lines = [f"{name}: run to {outcome.result.stop}."] + watch_lines(outcome.result, outcome.form) \
+        + answer_lines(outcome.answered, outcome.sources)
+    print("\n".join(lines))
+    if args.json:
+        record = {"program": name, "stop": outcome.result.stop, "status": outcome.status, "lines": lines[1:]}
+        Path(args.json).write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return outcome.status
+
+
+def artifact_refusal(path: Path, strict: bool):
+    """The artifact at `path` read and its stamp compared with the running engine's: (status,) where it is refused, or
+    (None, artifact) where it runs (a difference is warned of on the standard error)."""
+    try:
+        artifact = toolchain.read_artifact(path.read_text(encoding="utf-8"))
+    except toolchain.ToolchainError as refusal:
+        print(f"run: {path}: {refusal}.", file=sys.stderr)
+        return (2,)
+    differences = toolchain.stamp_matches(artifact)
+    if differences:
+        word = "refused" if strict else "warning"
+        print(f"run: {path}: {word}: built by another engine: " + "; ".join(differences) + ".", file=sys.stderr)
+        if strict:
+            return (2,)
+    return (None, artifact)
+
+
+def execute_artifact(artifact) -> "Outcome":
+    """One run of a linked artifact: its form on a fresh Scene, run to the stop, answered from the records it carries
+    (the datasets are not read)."""
+    form = artifact.form
+    sources = {form.source.path: ()}
+    result = R.run(form)
+    if not result.ok:
+        status = 2 if any(error.code == "E901" for error in result.errors) else 1
+        return Outcome(status, errors.format_report(result.errors, sources), form=form, sources=sources)
+    answered = A.answer_questions(result, form, artifact.records)
+    status = 1 if any(a.error is not None for a in answered) else 0
+    return Outcome(status, "", result, form, answered, sources)
 
 
 class Outcome:

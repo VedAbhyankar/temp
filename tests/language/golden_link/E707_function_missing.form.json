@@ -1,0 +1,318 @@
+{
+  "format": 1,
+  "kind": "object",
+  "form": {
+    "version": 1,
+    "source": {
+      "path": "BALL_DROP.scene",
+      "sha256": "2283048674c83f97a172634c88698d831ad831f67200f22750845d71147a8833",
+      "parts": []
+    },
+    "header": {
+      "title": {
+        "text": "Ball dropped from 20 m"
+      }
+    },
+    "tier": {
+      "stated": "0",
+      "needed": "0",
+      "uses": []
+    },
+    "axes": 2,
+    "params": [],
+    "member": {},
+    "calls": [
+      {
+        "method": "set_axes",
+        "phase": 2,
+        "word": "axes",
+        "span": "BALL_DROP.scene:3:1-7",
+        "args": {
+          "axes": {
+            "value": {
+              "count": 2
+            },
+            "cause": "2",
+            "span": "BALL_DROP.scene:3:6-6"
+          }
+        }
+      },
+      {
+        "method": "set_step_size",
+        "phase": 2,
+        "word": "step",
+        "span": "BALL_DROP.scene:5:1-13",
+        "args": {
+          "dt": {
+            "value": {
+              "quantity": [
+                "0.001",
+                "0.0009999999999999998",
+                "0.0010000000000000002"
+              ],
+              "dimension": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              "angle": 0
+            },
+            "cause": "0.001 s",
+            "span": "BALL_DROP.scene:5:6-12"
+          }
+        }
+      },
+      {
+        "method": "set_planet",
+        "phase": 2,
+        "word": "planet",
+        "span": "BALL_DROP.scene:6:1-13",
+        "args": {
+          "planet": {
+            "value": {
+              "word": "earth"
+            },
+            "span": "BALL_DROP.scene:6:8-12"
+          }
+        }
+      },
+      {
+        "method": "carry_model_error",
+        "phase": 2,
+        "word": "model",
+        "span": "BALL_DROP.scene:13:1-242",
+        "args": {
+          "label": {
+            "value": {
+              "text": "the uniform field over the drop"
+            }
+          },
+          "size": {
+            "value": {
+              "quantity": [
+                "6.16556885098684e-05",
+                "6.165568813863531e-05",
+                "6.165568888110146e-05"
+              ],
+              "dimension": [
+                1,
+                -2,
+                0,
+                0,
+                0
+              ],
+              "angle": 0
+            },
+            "cause": "6.16556885098684e-05 m/s^2 (6.165568813863531e-05 to 6.165568888110146e-05)",
+            "span": "BALL_DROP.scene:13:47-121"
+          },
+          "basis": {
+            "value": {
+              "text": "first omitted term"
+            }
+          },
+          "source": {
+            "value": {
+              "text": "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+            }
+          }
+        }
+      },
+      {
+        "method": "add_body",
+        "phase": 3,
+        "word": "body",
+        "span": "BALL_DROP.scene:8:1-1",
+        "args": {
+          "name": {
+            "value": {
+              "text": "Ball"
+            },
+            "span": "BALL_DROP.scene:8:6-9"
+          },
+          "x": {
+            "value": {
+              "vector": [
+                {
+                  "quantity": [
+                    "0.0",
+                    "0.0",
+                    "0.0"
+                  ],
+                  "dimension": [
+                    1,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "angle": 0
+                },
+                {
+                  "quantity": [
+                    "20.0",
+                    "20.0",
+                    "20.0"
+                  ],
+                  "dimension": [
+                    1,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "angle": 0
+                }
+              ]
+            },
+            "cause": "(0.0, 20.0) m",
+            "span": "BALL_DROP.scene:10:5-17"
+          },
+          "v": {
+            "value": {
+              "vector": [
+                {
+                  "quantity": [
+                    "0.0",
+                    "0.0",
+                    "0.0"
+                  ],
+                  "dimension": [
+                    1,
+                    -1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "angle": 0
+                },
+                {
+                  "quantity": [
+                    "0.0",
+                    "0.0",
+                    "0.0"
+                  ],
+                  "dimension": [
+                    1,
+                    -1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "angle": 0
+                }
+              ]
+            },
+            "cause": "(0.0, 0.0) m/s",
+            "span": "BALL_DROP.scene:11:5-18"
+          },
+          "mass": {
+            "value": {
+              "quantity": [
+                "1.0",
+                "1.0",
+                "1.0"
+              ],
+              "dimension": [
+                0,
+                0,
+                1,
+                0,
+                0
+              ],
+              "angle": 0
+            },
+            "cause": "1.0 kg",
+            "span": "BALL_DROP.scene:9:8-13"
+          }
+        }
+      },
+      {
+        "method": "watch_position",
+        "phase": 5,
+        "word": "watch",
+        "span": "BALL_DROP.scene:14:1-31",
+        "args": {
+          "object_id": {
+            "value": {
+              "reference": {
+                "kind": "body",
+                "name": "Ball"
+              }
+            }
+          },
+          "x": {
+            "value": {
+              "quantity": [
+                "0.0",
+                "0.0",
+                "0.0"
+              ],
+              "dimension": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ],
+              "angle": 0
+            },
+            "cause": "0.0 m",
+            "span": "BALL_DROP.scene:14:26-30"
+          },
+          "axis": {
+            "value": {
+              "count": 1
+            }
+          }
+        }
+      },
+      {
+        "method": "stop_when",
+        "phase": 6,
+        "word": "stop",
+        "span": "BALL_DROP.scene:15:1-13",
+        "args": {
+          "watch": {
+            "value": {
+              "reference": {
+                "kind": "watch",
+                "name": "w1"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "watches": [
+      {
+        "label": "w1",
+        "call": 5
+      }
+    ],
+    "questions": [],
+    "defaults": [
+      {
+        "construct": "integrator",
+        "slot": "integrator",
+        "value": {
+          "word": "explicit euler"
+        },
+        "assumption": "A5.7",
+        "sentence": "integrator explicit_euler, the Scene's default"
+      }
+    ]
+  },
+  "externals": {
+    "parts": [],
+    "records": [],
+    "functions": [
+      {
+        "name": "cube_root",
+        "span": "BALL_DROP.scene:9:1-20"
+      }
+    ]
+  }
+}

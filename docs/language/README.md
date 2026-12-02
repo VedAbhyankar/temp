@@ -24,6 +24,10 @@ The documentation of the scene language is in four kinds. Each kind answers a di
 
 - [The error codes](reference/errors/index.md): each code, its rule and its examples.
 
+## The toolchain
+
+- [Program, object, artifact](tools/toolchain.md): how a program is compiled, linked and run, opened or filmed from its artifact.
+
 ## The design
 
 The design is in the specification, [docs/project/plans/language_spec.md](../project/plans/language_spec.md).
