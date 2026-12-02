@@ -37,7 +37,7 @@ from PySide6.QtTest import QTest  # noqa: E402
 from registry_checks import ROOT  # noqa: E402
 from simulation import inputs, presets, readings  # noqa: E402
 from simulation.presets import preset as preset_module  # noqa: E402
-from simulation.presets import tier1  # noqa: E402
+from simulation.presets.programs import WORLDS  # noqa: E402
 from simulation.presets.preset import Preset  # noqa: E402
 from simulation.scene import Scene  # noqa: E402
 from viz.formatting import (  # noqa: E402
@@ -103,17 +103,22 @@ def tier1_presets(monkeypatch, tmp_path):
         made.append(
             Preset(
                 key, build.replace("_", " ").capitalize(), f"Tier 1's {build}.",
-                getattr(tier1, build), focus=None, view=view, tier=1,
+                program_build(build), focus=None, view=view, tier=1,
             )
         )  # fmt: skip
     monkeypatch.setattr(presets, "ALL", presets.ALL + made)
     return made
 
 
+def program_build(build):
+    """The build of Tier 1's preset of this name, from its program (Tier 1 is cut over: worlds/tier1/KEY.scene)."""
+    return Preset.from_program(WORLDS / "tier1" / f"{build.upper()}.scene").build
+
+
 def built(build):
-    """A fresh scene built by one of Tier 1's build functions."""
+    """A fresh scene built by one of Tier 1's programs."""
     scene = Scene()
-    getattr(tier1, build)(scene)
+    program_build(build)(scene)
     return scene
 
 
