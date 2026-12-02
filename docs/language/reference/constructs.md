@@ -18,6 +18,32 @@ Each example is checked as a whole program: the header `language 1` and `scene "
 - [`body`](#body)
 - [`metric`](#metric)
 - [`path`](#path)
+- [`force`](#force)
+- [`pair`](#pair)
+- [`third_law`](#third_law)
+- [`frame`](#frame)
+- [`gravity`](#gravity)
+- [`switch`](#switch)
+- [`unregister`](#unregister)
+- [`heat_bath`](#heat_bath)
+- [`gravitation`](#gravitation)
+- [`spring`](#spring)
+- [`remove_spring`](#remove_spring)
+- [`formulation`](#formulation)
+- [`torque`](#torque)
+- [`body_in_space`](#body_in_space)
+- [`static`](#static)
+- [`friction`](#friction)
+- [`solver`](#solver)
+- [`collisions`](#collisions)
+- [`joint`](#joint)
+- [`rope`](#rope)
+- [`pulley`](#pulley)
+- [`iterations`](#iterations)
+- [`warm_starting`](#warm_starting)
+- [`position_correction`](#position_correction)
+- [`error_frame`](#error_frame)
+- [`rest_age`](#rest_age)
 - [`electrostatics`](#electrostatics)
 - [`charge_magnetism`](#charge_magnetism)
 - [`share_charge`](#share_charge)
@@ -285,9 +311,12 @@ Scene calls:
 
 - `Scene.add_object(name=name, x=x, v=v, a=a)`, made unless any of mass, gm, rate is given.
 - `Scene.add_rate_object(name=name, x=x, rate=rate)`, made when `rate` is given.
-- `Scene.add_body(name=name, x=x, v=v, mass=mass, radius=radius)`, made when `mass` is given.
-- `Scene.add_body(name=name, x=x, v=v, mass=none, gm=gm, radius=radius)`, made when `gm` is given.
-- `Scene.add_rigid_body(name=name, x=x, v=v, mass=mass, shape=shape)`, made when `shape` is given.
+- `Scene.add_body(name=name, x=x, v=v, mass=mass, radius=radius)`, made when `mass` is given, made unless `shape` is given.
+- `Scene.add_body(name=name, x=x, v=v, mass=none, gm=gm, radius=radius)`, made when `gm` is given, made unless `shape` is given.
+- `Scene.add_rigid_body(name=name, x=x, v=v, mass=mass, orientation=angle, omega=omega)`, its object built by `physics.rotation.shapes.Disc(radius=disc_radius)`, made when `shape` is given, made where shape is disc.
+- `Scene.add_rigid_body(name=name, x=x, v=v, mass=mass, orientation=angle, omega=omega)`, its object built by `physics.rotation.shapes.Box(width=box_width, height=box_height)`, made when `shape` is given, made where shape is box.
+- `Scene.add_rigid_body(name=name, x=x, v=v, mass=mass, orientation=angle, omega=omega)`, its object built by `physics.rotation.shapes.Dumbbell(length=dumbbell_length)`, made when `shape` is given, made where shape is dumbbell.
+- `Scene.add_rigid_body(name=name, x=x, v=v, mass=mass, orientation=angle, omega=omega)`, its object built by `physics.rotation.shapes.Ring(radius=ring_radius)`, made when `shape` is given, made where shape is ring.
 
 The explainer says: "A body named {name}.".
 
@@ -306,6 +335,82 @@ The checker holds no error in it. The explainer reads it as:
 - Ball starts at 0 m, exact.
 - Ball moves at 2 m/s, exact.
 - The run stops at 1 s.
+
+
+## `body shape`
+
+A property of `body`, written in its block.
+
+Syntax:
+
+```
+shape disc <disc_radius>
+shape box <box_width> by <box_height>
+shape dumbbell <dumbbell_length>
+shape ring <ring_radius>
+```
+
+Phase 3, at most once. The row needs tier 6, and the assumption A6.2 introduces it (version 1).
+
+Slots:
+
+| Slot | Applies to | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|---|
+| disc_radius | disc | quantity m | L | yes | none | none | A6.2 | 6 |
+| box_width | box | quantity m | L | yes | none | none | A6.2 | 6 |
+| box_height | box | quantity m | L | yes | none | none | A6.2 | 6 |
+| dumbbell_length | dumbbell | quantity m | L | yes | none | none | A6.2 | 6 |
+| ring_radius | ring | quantity m | L | yes | none | none | A6.2 | 6 |
+
+The explainer says: "its shape spreads its mass evenly over its outline (A6.2)".
+
+The example of `body` above sets this property.
+
+
+## `body angle`
+
+A property of `body`, written in its block.
+
+Syntax:
+
+```
+angle <angle>
+```
+
+Phase 3, at most once. The row needs tier 6, and the assumption A6.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| angle | quantity rad | angle | no | zero | body's angle zero, the default (A6.1). | A6.1 | 6 |
+
+The explainer says: "it starts turned by its angle".
+
+The example of `body` above sets this property.
+
+
+## `body omega`
+
+A property of `body`, written in its block.
+
+Syntax:
+
+```
+omega <omega>
+```
+
+Phase 3, at most once. The row needs tier 6, and the assumption A6.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| omega | quantity rad/s | T^-1 angle | no | zero | body's omega zero, the default (A6.1). | A6.1 | 6 |
+
+The explainer says: "it starts turning at its omega".
+
+The example of `body` above sets this property.
 
 
 ## `body charge`
@@ -541,6 +646,1153 @@ Words, each with the tier that needs it:
 The explainer says: "the path is a {kind}, read at the scene's clock".
 
 The example of `path` above sets this property.
+
+
+## `force`
+
+Syntax:
+
+```
+force <name> on <body> = <value> [ from <start> [ to <end> ] ]
+```
+
+Phase 4, any number of times. The row needs tier 2, and the assumption A2.12 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | name force per body | none | yes | none | none | A2.12 | 2 |
+| body | ref body | none | yes | none | none | A2.12 | 2 |
+| value | vector N | M L T^-2 | yes | none | none | A2.12 | 2 |
+| start | quantity s | T | no | none | none | A2.12 | 2 |
+| end | quantity s | T | no | none | none | A2.12 | 2 |
+
+Scene calls:
+
+- `Scene.set_force(object_id=body, name=name, force=value)`, made unless `start` is given.
+- `Scene.schedule_force(object_id=body, time=start, name=name, force=value)`, made when `start` is given.
+- `Scene.schedule_force(object_id=body, time=end, name=name, force=none)`, made when `end` is given.
+
+The explainer says: "the body {body} is pushed by {value} under the force {name}".
+
+Example, the construct's own example:
+
+```scene
+axes 2
+body Cart
+  x (0.0, 0.0) m
+
+body Car
+  x (1.0, 0.0) m
+
+force push on Cart = (200.0, 0.0) N from 0 s to 2.0 s
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The scene's number of axes is 2.
+- A body named Cart.
+- Cart starts at (0.0, 0.0) m.
+- A body named Car.
+- Car starts at (1.0, 0.0) m.
+- The body Cart is pushed by (200.0, 0.0) N under the force push.
+- The run stops at 1 s.
+
+
+## `pair`
+
+Syntax:
+
+```
+pair <name> between <first> and <second> = <value> [ from <start> [ to <end> ] ]
+```
+
+Phase 4, any number of times. The row needs tier 2, and the assumption A2.18 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A2.18 | 2 |
+| first | ref body | none | yes | none | none | A2.18 | 2 |
+| second | ref body | none | yes | none | none | A2.18 | 2 |
+| value | vector N | M L T^-2 | yes | none | none | A2.18 | 2 |
+| start | quantity s | T | no | none | none | A2.18 | 2 |
+| end | quantity s | T | no | none | none | A2.18 | 2 |
+
+Scene calls:
+
+- `Scene.set_force_pair(first_id=first, second_id=second, name=name, force=value)`, made unless `start` is given.
+- `Scene.schedule_force_pair(first_id=first, second_id=second, time=start, name=name, force=value)`, made when `start` is given.
+- `Scene.schedule_force_pair(first_id=first, second_id=second, time=end, name=name, force=none)`, made when `end` is given.
+
+The explainer says: "the pair {name} pushes {first} by {value} and {second} by its reaction".
+
+Example, the construct's own example:
+
+```scene
+axes 2
+body Cart
+  x (0.0, 0.0) m
+
+body Car
+  x (1.0, 0.0) m
+
+pair spring between Cart and Car = (6.0, 0.0) N from 0 s to 1.0 s
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The scene's number of axes is 2.
+- A body named Cart.
+- Cart starts at (0.0, 0.0) m.
+- A body named Car.
+- Car starts at (1.0, 0.0) m.
+- The pair spring pushes Cart by (6.0, 0.0) N and Car by its reaction.
+- The run stops at 1 s.
+
+
+## `third_law`
+
+Syntax:
+
+```
+third_law <switch>
+```
+
+Phase 1, at most once. The row needs tier 2, and the assumption A2.18 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| switch | switch | none | yes | none | none | A2.19 | 2 |
+
+Scene calls:
+
+- `Scene.set_third_law(on=switch)`.
+
+The explainer says: "Newton's third law for pushes between two bodies is {switch}".
+
+Example, the construct's own example:
+
+```scene
+third_law off
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Newton's third law for pushes between two bodies is off.
+- The run stops at 1 s.
+
+
+## `frame`
+
+Syntax:
+
+```
+frame <body> [ turning <turning> ]
+```
+
+Phase 4, at most once. The row needs tier 2, and the assumption A2.20 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| body | ref body | none | yes | none | none | A2.20 | 2 |
+| turning | switch | none | no | off | turning off, the Scene's default (A6.13). | A6.13 | 2 |
+
+Scene calls:
+
+- `Scene.set_frame(rider_id=body, turning=turning)`.
+
+The explainer says: "the scene is read in the frame of {body}, turning {turning}".
+
+Example, the construct's own example:
+
+```scene
+axes 2
+body Cart
+  x (0.0, 0.0) m
+
+body Car
+  x (1.0, 0.0) m
+
+frame Cart turning on
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The scene's number of axes is 2.
+- A body named Cart.
+- Cart starts at (0.0, 0.0) m.
+- A body named Car.
+- Car starts at (1.0, 0.0) m.
+- The scene is read in the frame of Cart, turning on.
+- The run stops at 1 s.
+
+
+## `gravity`
+
+Syntax:
+
+```
+gravity <g>
+```
+
+Phase 2, at most once. The row needs tier 3, and the assumption A2.14 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| g | vector m/s^2 | L T^-2 | yes | none | none | A2.14 | 3 |
+
+Scene calls:
+
+- `Scene.set_gravity(field=g)`.
+
+The explainer says: "the uniform field of the scene is {g}".
+
+Example, the construct's own example:
+
+```scene
+gravity (0.0, -9.8) m/s^2
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The uniform field of the scene is (0.0, -9.8) m/s^2.
+- The run stops at 1 s.
+
+
+## `switch`
+
+Syntax:
+
+```
+switch <field> <state> [ from <time> ]
+```
+
+Phase 5, any number of times. The row needs tier 3, and the assumption A5.15 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| field | word: planet \| uniform_field | none | yes | none | none | A5.15 | 3 |
+| state | switch | none | yes | none | none | A5.15 | 3 |
+| time | quantity s | T | no | none | none | A5.15 | 3 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| field | planet | 3 | A5.15 |
+| field | uniform_field | 3 | A5.15 |
+
+Scene calls:
+
+- `Scene.set_field_on(name=field, on=state)`, made unless `time` is given.
+- `Scene.schedule_field(name=field, time=time, on=state)`, made when `time` is given.
+
+The explainer says: "the field {field} is turned {state}".
+
+Example, the construct's own example:
+
+```scene
+switch planet off from 3.0 s
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The field planet is turned off.
+- The run stops at 1 s.
+
+
+## `unregister`
+
+Syntax:
+
+```
+unregister <body> from <field>
+```
+
+Phase 4, any number of times. The row needs tier 3, and the assumption A5.15 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| body | ref body | none | yes | none | none | A5.15 | 3 |
+| field | word: planet \| uniform_field | none | yes | none | none | A5.15 | 3 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| field | planet | 3 | A5.15 |
+| field | uniform_field | 3 | A5.15 |
+
+Scene calls:
+
+- `Scene.unregister(name=field, object_id=body)`.
+
+The explainer says: "{body} is taken out of the field {field}".
+
+Example, the construct's own example:
+
+```scene
+body Ball
+  x 0.0 m
+
+unregister Ball from planet
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- A body named Ball.
+- Ball starts at 0.0 m, exact.
+- Ball is taken out of the field planet.
+- The run stops at 1 s.
+
+
+## `heat_bath`
+
+Syntax:
+
+```
+heat_bath <capacity>
+```
+
+Phase 2, at most once. The row needs tier 3, and the assumption A3.13 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| capacity | quantity J/K | M L^2 T^-2 Θ^-1 | yes | none | none | A3.13 | 3 |
+
+Scene calls:
+
+- `Scene.set_heat_bath(capacity=capacity)`.
+
+The explainer says: "the heat of the scene warms a bath of heat capacity {capacity}".
+
+Example, the construct's own example:
+
+```scene
+heat_bath 26469.7 J/K
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The heat of the scene warms a bath of heat capacity 26469.7 J/K, which is 26469.7 kg m^2/(s^2 K), exact.
+- The run stops at 1 s.
+
+
+## `gravitation`
+
+Syntax:
+
+```
+gravitation <switch>
+```
+
+Phase 2, at most once. The row needs tier 5, and the assumption A5.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| switch | switch | none | yes | off | switch off, the Scene's default (A5.1). | A5.1 | 5 |
+
+Scene calls:
+
+- `Scene.set_gravitation(on=switch)`, made when `switch` is given.
+
+The explainer says: "the bodies with a mass pull one another: gravitation {switch} (A5.8)".
+
+Example, the construct's own example:
+
+```scene
+gravitation on
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The bodies with a mass pull one another: gravitation on (A5.8).
+- The run stops at 1 s.
+
+
+## `spring`
+
+Syntax:
+
+```
+spring <name> between <first> and <second>
+spring <name> between <first> and anchor at <point>
+```
+
+Phase 3, any number of times. The row needs tier 9, and the assumption A9.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A9.1 | 9 |
+| first | ref body | none | yes | none | none | A9.1 | 9 |
+| second | ref body | none | no | none | none | A9.1 | 9 |
+| point | vector m | L | no | none | none | A9.1 | 9 |
+| stiffness | quantity N/m | M T^-2 | yes | none | none | A9.1 | 9 |
+| rest_length | quantity m | L | no | none | none | A9.1 | 9 |
+
+Scene calls:
+
+- `Scene.add_spring(name=name, first_id=first, second_id=second, stiffness=stiffness, rest_length=rest_length)`, made when `second` is given.
+- `Scene.add_spring(name=name, first_id=first, anchor=point, stiffness=stiffness, rest_length=rest_length)`, made when `point` is given.
+
+The explainer says: "the spring {name} joins {first} and its other end, stiffness {stiffness}".
+
+Example, the construct's own example:
+
+```scene
+body Dog
+  x (0.0, 0.0) m
+body Post
+  x (1.0, 0.0) m
+spring Leash between Dog and Post
+  stiffness 10.0 N/m
+  rest_length 1.0 m
+
+body Weight
+  x (0.0, -1.0) m
+spring Rope between Weight and anchor at (0.0, 5.0) m
+  stiffness 4.0 N/m
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- A body named Dog.
+- Dog starts at (0.0, 0.0) m.
+- A body named Post.
+- Post starts at (1.0, 0.0) m.
+- The spring Leash joins Dog and its other end, stiffness 10.0 N/m, which is 10.0 kg/s^2, exact.
+- The stiffness is 10.0 N/m, which is 10.0 kg/s^2, exact.
+- The rest length is 1.0 m, exact.
+- A body named Weight.
+- Weight starts at (0.0, -1.0) m.
+- The spring Rope joins Weight and its other end, stiffness 4.0 N/m, which is 4.0 kg/s^2, exact.
+- The stiffness is 4.0 N/m, which is 4.0 kg/s^2, exact.
+- The run stops at 1 s.
+
+
+## `spring stiffness`
+
+A property of `spring`, written in its block.
+
+Syntax:
+
+```
+stiffness <stiffness>
+```
+
+Phase 3, at most once. The row needs tier 9, and the assumption A9.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| stiffness | quantity N/m | M T^-2 | yes | none | none | A9.1 | 9 |
+
+The explainer says: "the stiffness is {stiffness}".
+
+The example of `spring` above sets this property.
+
+
+## `spring rest_length`
+
+A property of `spring`, written in its block.
+
+Syntax:
+
+```
+rest_length <rest_length>
+```
+
+Phase 3, at most once. The row needs tier 9, and the assumption A9.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| rest_length | quantity m | L | no | none | none | A9.1 | 9 |
+
+The explainer says: "the rest length is {rest_length}".
+
+The example of `spring` above sets this property.
+
+
+## `remove_spring`
+
+Syntax:
+
+```
+remove_spring <name>
+```
+
+Phase 4, any number of times. The row needs tier 9, and the assumption A9.17 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A9.17 | 9 |
+
+Scene calls:
+
+- `Scene.remove_spring(name=name)`, made when `name` is given.
+
+The explainer says: "the spring {name} is taken away".
+
+Example, the construct's own example:
+
+```scene
+remove_spring Leash
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The spring Leash is taken away.
+- The run stops at 1 s.
+
+
+## `formulation`
+
+Syntax:
+
+```
+formulation <field> <formulation>
+```
+
+Phase 2, any number of times. The row needs tier 5, and the assumption A5.12 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| field | word: gravitation \| planet | none | yes | none | none | A5.15 | 5 |
+| formulation | word: force \| potential | none | yes | none | none | A5.12 | 5 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| field | gravitation | 5 | A5.15 |
+| field | planet | 5 | A5.12 |
+| formulation | force | 5 | A5.12 |
+| formulation | potential | 5 | A5.12 |
+
+Scene calls:
+
+- `Scene.set_formulation(name=field, formulation=formulation)`, made when `formulation` is given.
+
+The explainer says: "the field {field} acts by its {formulation} formulation".
+
+Example, the construct's own example:
+
+```scene
+formulation gravitation potential
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The field gravitation acts by its potential formulation.
+- The run stops at 1 s.
+
+
+## `torque`
+
+Syntax:
+
+```
+torque <name> on <body> = <torque>
+```
+
+Phase 4, any number of times. The row needs tier 6, and the assumption A6.4 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A6.4 | 6 |
+| body | ref body | none | yes | none | none | A6.4 | 6 |
+| torque | quantity N m | M L^2 T^-2 | yes | none | none | A6.4 | 6 |
+
+Scene calls:
+
+- `Scene.set_torque(object_id=body, name=name, torque=torque)`.
+
+The explainer says: "the torque {name} turns {body} by {torque}, until changed".
+
+Example, the construct's own example:
+
+```scene
+body Disc
+  mass 6.0 kg
+  shape disc 0.5 m
+
+torque motor on Disc = 0.2 N m
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- A body named Disc.
+- Disc's mass is 6.0 kg, exact.
+- Its shape spreads its mass evenly over its outline (A6.2).
+- The torque motor turns Disc by 0.2 N m, which is 0.2 J, exact, until changed.
+- The run stops at 1 s.
+
+
+## `body_in_space`
+
+Syntax:
+
+```
+body_in_space <name>
+```
+
+Phase 3, any number of times. The row needs tier 6, and the assumption A6.15 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A6.15 | 6 |
+| mass | quantity kg | M | yes | none | none | A6.15 | 6 |
+| moments | vector kg m^2 | M L^2 | no | none | none | A6.15 | 6 |
+| omega | vector rad/s | T^-1 angle | yes | none | none | A6.15 | 6 |
+| sub_step | quantity s | T | yes | none | none | A6.18 | 6 |
+| orientation | quantity rad | angle | no | zero | orientation zero, the Scene's default (A6.1). | A6.1 | 6 |
+
+Scene calls:
+
+- `Scene.add_body_in_space(name=name, mass=mass, moments=moments, omega=omega, sub_step=sub_step, orientation=orientation)`.
+
+The explainer says: "the body {name} turns in space, its centre fixed, with the principal moments {moments}".
+
+Example, the construct's own example:
+
+```scene
+body_in_space Racket
+  mass 0.1 kg
+  moments (1.0e-3, 2.0e-3, 2.5e-3) kg m^2
+  omega (0.0, 0.0, 30.0) rad/s
+  sub_step 0.001 s
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The body Racket turns in space, its centre fixed, with the principal moments (1.0e-3, 2.0e-3, 2.5e-3) kg m^2.
+- Mass is stated, with no sentence in its row.
+- Moments is stated, with no sentence in its row.
+- Omega is stated, with no sentence in its row.
+- Sub_step is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `static`
+
+Syntax:
+
+```
+static <name>
+```
+
+Phase 3, any number of times. The row needs tier 7, and the assumption A7.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A7.1 | 7 |
+| x | vector m | L | yes | none | none | A7.1 | 7 |
+| angle | quantity angle | angle | no | zero | none | none | 7 |
+
+Scene calls:
+
+- `Scene.add_static_body(name=name, x=x, shape=shape, orientation=angle)`.
+
+The explainer says: "a static body named {name}, a floor or a wall that never moves".
+
+Example, the construct's own example:
+
+```scene
+static Floor
+  shape box 4.0 m by 1.0 m
+  x (0.0, -0.5) m
+```
+
+This example waits on a later sprint: E222, the shape property, which sprint K8 adds to tier06.toml.
+
+
+## `friction`
+
+Syntax:
+
+```
+friction between <first> and <second>
+```
+
+Phase 4, any number of times. The row needs tier 8, and the assumption A8.3 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| first | ref body | none | yes | none | none | A8.3 | 8 |
+| second | ref body | none | yes | none | none | A8.3 | 8 |
+| static | quantity 1 | dimensionless | yes | none | none | A8.3 | 8 |
+| kinetic | quantity 1 | dimensionless | yes | none | none | A8.3 | 8 |
+
+Scene calls:
+
+- `Scene.set_friction(first=first, second=second, static=static, kinetic=kinetic)`.
+
+The explainer says: "{first} and {second} rub: static friction {static}, kinetic friction {kinetic}".
+
+Example, the construct's own example:
+
+```scene
+body Floor
+  x 0.0 m
+body Ball
+  x 1.0 m
+
+friction between Floor and Ball
+  static 0.5
+  kinetic 0.4
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- A body named Floor.
+- Floor starts at 0.0 m, exact.
+- A body named Ball.
+- Ball starts at 1.0 m, exact.
+- Floor and Ball rub: static friction 0.5, exact, kinetic friction 0.4, exact.
+- 's static coefficient is 0.5, exact.
+- 's kinetic coefficient is 0.4, exact.
+- The run stops at 1 s.
+
+
+## `solver`
+
+Syntax:
+
+```
+solver <solver>
+```
+
+Phase 2, at most once. The row needs tier 7, and the assumption A7.5 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| solver | word: tier_7 \| tier_8 | none | no | tier_7 | solver tier_7, the Scene's default (A7.5). | A7.5 | 7 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| solver | tier_7 | 7 | A7.5 |
+| solver | tier_8 | 8 | A8.20 |
+
+Scene calls:
+
+- `Scene.set_solver(kind=solver)`, made when `solver` is given.
+
+The explainer says: "the scene's solver is {solver}".
+
+Example, the construct's own example:
+
+```scene
+solver tier_8
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The scene's solver is tier 8.
+- The run stops at 1 s.
+
+
+## `collisions`
+
+Syntax:
+
+```
+collisions <collisions>
+```
+
+Phase 2, at most once. The row needs tier 4, and the assumption A4.8 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| collisions | word: elastic \| stick \| contact \| none | none | no | none | collisions none, the Scene's default (A4.8). | A4.8 | 4 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| collisions | elastic | 4 | A4.8 |
+| collisions | stick | 4 | A4.8 |
+| collisions | contact | 7 | A7.1 |
+| collisions | none | 0 | A4.8 |
+
+Scene calls:
+
+- `Scene.set_collisions(kind=collisions)`, made when `collisions` is given.
+
+The explainer says: "the bodies collide by {collisions}".
+
+Example, the construct's own example:
+
+```scene
+collisions contact
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The bodies collide by contact.
+- The run stops at 1 s.
+
+
+## `joint`
+
+Syntax:
+
+```
+joint <name> distance between <first> [ on <first_offset> ] and <second> [ on <second_offset> ]
+joint <name> hinge between <first> [ on <first_offset> ] and <second>
+```
+
+Phase 3, any number of times. The row needs tier 8, and the assumption A8.15 introduces it (version 1).
+
+Slots:
+
+| Slot | Applies to | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|---|
+| name | all | text | none | yes | none | none | A8.15 | 8 |
+| first | all | ref body | none | yes | none | none | A8.15 | 8 |
+| first_offset | all | vector m | L | no | zero | first_offset zero, the Scene's default (A8.15). | A8.15 | 8 |
+| second | all | ref body | none | yes | none | none | A8.15 | 8 |
+| second_offset | distance | vector m | L | no | zero | second_offset zero, the Scene's default (A8.15). | A8.15 | 8 |
+| length | distance | quantity m | L | no | none | none | A8.15 | 8 |
+
+Scene calls:
+
+- `Scene.add_distance_joint(name=name, first_id=first, anchor_first=first at first_offset, second_id=second, anchor_second=second at second_offset, length=length)`, made where form is distance.
+- `Scene.add_revolute_joint(name=name, first_id=first, pivot=first at first_offset, second_id=second)`, made where form is hinge.
+
+The explainer says: "the joint {name} joins {first} to {second}".
+
+Example, the construct's own example:
+
+```scene
+joint Rod distance between "Link 1" and "Link 2" on (0.0, 0.1) m
+  length 0.1 m
+
+joint Hinge hinge between "Link 2" on (0.0, 0.1) m and "Link 3"
+```
+
+This example does not check: E305, E305, E305, E305.
+
+
+## `rope`
+
+Syntax:
+
+```
+rope <name> between <first> [ on <first_offset> ] and <second> [ on <second_offset> ]
+```
+
+Phase 3, any number of times. The row needs tier 8, and the assumption A8.13 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A8.13 | 8 |
+| first | ref body | none | yes | none | none | A8.13 | 8 |
+| first_offset | vector m | L | no | zero | first_offset zero, the Scene's default (A8.13). | A8.13 | 8 |
+| second | ref body | none | yes | none | none | A8.13 | 8 |
+| second_offset | vector m | L | no | zero | second_offset zero, the Scene's default (A8.13). | A8.13 | 8 |
+| length | quantity m | L | no | none | none | A8.13 | 8 |
+
+Scene calls:
+
+- `Scene.add_rope(name=name, first_id=first, anchor_first=first at first_offset, second_id=second, anchor_second=second at second_offset, length=length)`.
+
+The explainer says: "the rope {name} holds {first} and {second} apart, and pulls only".
+
+Example, the construct's own example:
+
+```scene
+rope Cord between "Link 4" and "Link 5"
+  length 0.2 m
+```
+
+This example does not check: E305, E305.
+
+
+## `pulley`
+
+Syntax:
+
+```
+pulley <name> between <first> [ on <first_offset> ] and <second> [ on <second_offset> ]
+```
+
+Phase 3, any number of times. The row needs tier 8, and the assumption A8.26 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A8.26 | 8 |
+| first | ref body | none | yes | none | none | A8.26 | 8 |
+| first_offset | vector m | L | no | zero | first_offset zero, the Scene's default (A8.26). | A8.26 | 8 |
+| second | ref body | none | yes | none | none | A8.26 | 8 |
+| second_offset | vector m | L | no | zero | second_offset zero, the Scene's default (A8.26). | A8.26 | 8 |
+| axle | vector m | L | yes | none | none | A8.26 | 8 |
+| radius | quantity m | L | yes | none | none | A8.26 | 8 |
+
+Scene calls:
+
+- `Scene.add_pulley(name=name, first_id=first, anchor_first=first at first_offset, second_id=second, anchor_second=second at second_offset, axle=axle, radius=radius)`.
+
+The explainer says: "the pulley {name} carries a string from {first} to {second}".
+
+Example, the construct's own example:
+
+```scene
+pulley Over between "Mass 1" and "Mass 2"
+  axle (0.0, 2.0) m
+  radius 0.05 m
+```
+
+This example does not check: E305, E305.
+
+
+## `iterations`
+
+Syntax:
+
+```
+iterations <count>
+```
+
+Phase 2, at most once. The row needs tier 8, and the assumption A7.7 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| count | count | dimensionless | yes | none | none | A7.7 | 8 |
+
+Scene calls:
+
+- `Scene.set_iterations(count=count)`.
+
+The explainer says: "the solver makes {count} passes a step".
+
+Example, the construct's own example:
+
+```scene
+iterations 8
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The solver makes 8 passes a step.
+- The run stops at 1 s.
+
+
+## `warm_starting`
+
+Syntax:
+
+```
+warm_starting <state>
+```
+
+Phase 2, at most once. The row needs tier 8, and the assumption A8.6 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| state | switch | none | yes | none | none | A8.6 | 8 |
+
+Scene calls:
+
+- `Scene.set_warm_starting(on=state)`.
+
+The explainer says: "warm starting is {state}".
+
+Example, the construct's own example:
+
+```scene
+warm_starting on
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Warm starting is on.
+- The run stops at 1 s.
+
+
+## `position_correction`
+
+Syntax:
+
+```
+position_correction <kind>
+```
+
+Phase 2, at most once. The row needs tier 8, and the assumption A8.7 introduces it (version 1).
+
+Slots:
+
+| Slot | Applies to | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|---|
+| kind | all | word: projection \| baumgarte | none | yes | none | none | A8.7 | 8 |
+| fraction | baumgarte | quantity 1 | dimensionless | no | none | none | A8.7 | 8 |
+| slop | all | quantity m | L | no | none | none | A8.7 | 8 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| kind | projection | 8 | A8.7 |
+| kind | baumgarte | 8 | A8.7 |
+
+Scene calls:
+
+- `Scene.set_position_correction(kind=kind, fraction=fraction, slop=slop)`.
+
+The explainer says: "the position correction is {kind}".
+
+Example, the construct's own example:
+
+```scene
+position_correction projection
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The position correction is projection.
+- The run stops at 1 s.
+
+
+## `error_frame`
+
+Syntax:
+
+```
+error_frame <frame>
+```
+
+Phase 2, at most once. The row needs tier 8, and the assumption A8.22 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| frame | word: lohner \| axes | none | yes | none | none | A8.22 | 8 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| frame | lohner | 8 | A8.22 |
+| frame | axes | 8 | A8.22 |
+
+Scene calls:
+
+- `Scene.set_error_frame(kind=frame)`.
+
+The explainer says: "a joint island carries its error in the {frame} frame".
+
+Example, the construct's own example:
+
+```scene
+error_frame lohner
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- A joint island carries its error in the lohner frame.
+- The run stops at 1 s.
+
+
+## `rest_age`
+
+Syntax:
+
+```
+rest_age between <first> and <second> for <age>
+```
+
+Phase 4, any number of times. The row needs tier 8, and the assumption A8.24 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| first | ref body | none | yes | none | none | A8.24 | 8 |
+| second | ref body | none | yes | none | none | A8.24 | 8 |
+| age | quantity s | T | yes | none | none | A8.24 | 8 |
+
+Scene calls:
+
+- `Scene.set_rest_age(first_id=first, second_id=second, seconds=age)`.
+
+The explainer says: "{first} and {second} have been at rest for {age} when the run begins".
+
+Example, the construct's own example:
+
+```scene
+rest_age between "Block" and Floor for 2.0 s
+```
+
+This example does not check: E305, E305.
 
 
 ## `electrostatics`
