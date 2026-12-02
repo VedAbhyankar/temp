@@ -10,10 +10,19 @@ ROOT = Path(__file__).resolve().parents[1]
 G_MODERN = 9.80665  # m/s², the standard value of gravity (standard gravity, exact by definition)
 
 
-def test_the_huygens_preset_writes_no_literal_g():
-    text = (ROOT / "simulation/presets/tier1_curvilinear.py").read_text(encoding="utf-8")
-    body = text[text.index("def huygens_centrifuga"):text.index("def s_bend")]
-    assert "9.8" not in body
+def test_the_huygens_preset_holds_the_records_g_and_no_other():
+    # The program HUYGENS_CENTRIFUGA.scene states the faller's acceleration as the figure of Huygens's printed fall
+    # (HUYGENS_G, from the record), range and all, not a figure typed from the modern value (Tier 1 is cut over).
+    from simulation import presets
+    from simulation.datasets.huygens_centrifuga import HUYGENS_G
+    from simulation.scene import Scene
+
+    preset = presets.find_preset("HUYGENS_CENTRIFUGA")
+    scene = Scene()
+    preset.build(scene)
+    [faller] = [obj for obj in scene.objects() if obj.name == "Stone let fall"]
+    pull = scene.acceleration_now(faller.id).components[1]
+    assert (-pull.value, -pull.upper, -pull.lower) == (HUYGENS_G.value, HUYGENS_G.lower, HUYGENS_G.upper)
 
 
 def test_huygens_printed_fall_in_one_second_gives_g_within_its_range_of_the_modern_value():

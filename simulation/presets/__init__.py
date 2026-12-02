@@ -226,7 +226,7 @@ ALL = (
 
 # The tiers whose presets are built from their programs, worlds/tierT/KEY.scene, through Preset.from_program, with no
 # Python build function (language_spec.md 11.4, M14); tests/test_architecture.py fails a preset of these tiers that has one.
-CUT_OVER = ("0",)
+CUT_OVER = ("0", "1")
 
 __all__ = ["ALL", "CUT_OVER", "Preset", "find_preset", "load"]
 

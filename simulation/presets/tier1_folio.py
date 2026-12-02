@@ -3,58 +3,32 @@
 Galileo released a ball on a ramp from five heights, 300 to 1000 punti, and recorded where it landed from a table 828
 punti high (simulation/datasets/galileo.py). The ball rolled.
 
+It is built from its program, worlds/tier1/GALILEOS_FOLIO_116V_FLIGHTS.scene (Tier 1 is cut over: language_spec.md
+11.4); its evidence stays a Python function found by the key (evidence_kept.py): each row's model error is built at the
+run from the difference of two landings, and the rolling factor is the ball's, Tier 6's Ball.inertia.
+
 Proof: tier1.md, "Methods and proofs", `tier1_folio.py`, the module."""
 
 from mathematics.quantity import (
     DIMENSIONLESS,
     METRE,
-    METRE_PER_SECOND,
-    METRE_PER_SECOND_SQUARED,
-    SECOND,
     decimal,
     sqrt,
 )
-from mathematics.vector import Vector2
 from mathematics.units_dynamics import KILOGRAM
-from physics.gravitation.units import EARTH_GM, EARTH_RADIUS
 from physics.rotation.shapes import Ball
 from simulation.data import ModelError
-from simulation.datasets.galileo import FOLIO_116V_LANDINGS, HEIGHTS_116V, PUNTO, TABLE_116V
-from simulation.presets.preset import Preset
+from simulation.datasets.galileo import FOLIO_116V_LANDINGS, HEIGHTS_116V, TABLE_116V
+from simulation.presets.programs import from_programs
 
-BALL_MASS = decimal("1", KILOGRAM)  # a body with a mass, so the planet's pull acts on it
+BALL_MASS = decimal("1", KILOGRAM)  # a body with a mass, so the planet's pull acts on it (the program's `mass 1.0 kg`)
 BALL_RADIUS = decimal("0.01", METRE)  # chosen: it cancels from the rolling factor k
 BALL = Ball(BALL_RADIUS)  # Tier 6's solid ball: its inertia is 2/5 m r²
-SPACING = decimal("0.1", METRE)  # the balls start 0.1 m apart along the table, so their pulls are defined
-FLIGHTS = [(text, False) for text in HEIGHTS_116V] + [(text, True) for text in HEIGHTS_116V]
 
 
 def rolling_factor():
     """k = I/(m r²) of the ball, from Tier 6's Ball.inertia: 2/5 for a solid sphere (the derivation above)."""
     return BALL.inertia(BALL_MASS) / (BALL_MASS * BALL_RADIUS * BALL_RADIUS)
-
-
-def galileos_flights(scene):
-    """Ten balls leave the table's edge, five sliding and five rolling, and fall to the ground under Earth's pull."""
-    scene.set_axes(2)
-    scene.set_planet("earth")
-    scene.set_step_size(decimal("0.0005", SECOND))
-    g = EARTH_GM / (EARTH_RADIUS * EARTH_RADIUS)  # the pull at the surface, where y = 0
-    table = decimal(TABLE_116V, DIMENSIONLESS) * PUNTO
-    k = rolling_factor()
-    for index, (text, rolls) in enumerate(FLIGHTS):
-        drop = decimal(text, DIMENSIONLESS) * PUNTO
-        share = decimal("2", DIMENSIONLESS) / (1.0 + k) if rolls else decimal("2", DIMENSIONLESS)
-        speed = sqrt(share * g * drop)  # v² = 2 g h / (1 + k), from energy and v = ω r
-        label = f"{'Rolls' if rolls else 'Slides'} from {text}"
-        ball = scene.add_body(
-            label,
-            Vector2(SPACING * float(index), table),
-            Vector2(speed, 0.0 * METRE_PER_SECOND),
-            BALL_MASS,
-        )
-        scene.watch_position(ball.id, 0.0 * METRE, axis=1)
-    scene.stop_at_time(decimal("0.45", SECOND))
 
 
 def _landing(text, rolls):
@@ -85,19 +59,6 @@ def _flight_evidence(scene):
     return rows
 
 
-TIER1_FOLIO_PRESETS = [
-    Preset(
-        "GALILEOS_FOLIO_116V_FLIGHTS",
-        "Galileo's folio 116v: balls off the table, sliding and rolling",
-        "Galileo's balls from 300 to 1000 punti, off a table 828 punti high under Earth's pull: the sliding "
-        "law omits the rotation, and the rolling law, which his ball obeyed, is the comparison's.",
-        galileos_flights,
-        focus=f"Rolls from {HEIGHTS_116V[0]}",
-        view="plane",
-        tier=1,
-        evidence=_flight_evidence,
-        shows=("velocity",),
-    )
-]
+TIER1_FOLIO_PRESETS = from_programs(1, ("GALILEOS_FOLIO_116V_FLIGHTS",))
 
 __all__ = ["TIER1_FOLIO_PRESETS"]
