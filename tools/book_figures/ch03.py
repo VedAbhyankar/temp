@@ -1646,6 +1646,68 @@ def parallelogram_check():
     return out
 
 
+DOT_PAIR = ((4, 1), (1, 3))  # m: the two steps of Figure dot-parallelogram
+
+
+def dot_numbers():
+    """The pair a = (4, 1) m, b = (1, 3) m: a · b, |a|, |b|, the angle between them in degrees, the component of b
+    along a, and the two sides of the parallelogram law, from the engine's vectors: floats."""
+    a, b = metres(*DOT_PAIR[0]), metres(*DOT_PAIR[1])
+    dot = a.dot(b).value
+    la, lb = a.magnitude().value, b.magnitude().value
+    return {
+        "dot": dot,
+        "a": la,
+        "b": lb,
+        "angle": math.degrees(math.acos(dot / (la * lb))),
+        "along": dot / la,
+        "sum_sq": (a + b).magnitude().value ** 2,
+        "diff_sq": (a - b).magnitude().value ** 2,
+        "right": 2 * la * la + 2 * lb * lb,
+    }
+
+
+def dot_parallelogram():
+    """Left: two steps a and b from one tail, the angle θ between them, and the component of b along a. Right: the
+    parallelogram on a and b, its diagonals a + b and a − b."""
+    n = dot_numbers()
+    (ax, ay), (bx, by) = DOT_PAIR
+    left = Frame(50, 40, 240, 200, (-0.5, 5.0), (-0.5, 4.0))
+    body = [title(30, 22, "a · b = |a| |b| cos θ"), left.axes(ticks(0, 4, 1), ticks(0, 3, 1), "m", "")]
+    o = (left.x(0), left.y(0))
+    for (px, py), ink, name in (((ax, ay), "range", "a"), ((bx, by), "refuse", "b")):
+        body.append(arrow(o[0], o[1], left.x(px) - o[0], left.y(py) - o[1], ink, 2.2, 7))
+        body.append(text(left.x(px) + 6, left.y(py) - 4, name, "start", ink, 12))
+    along = n["along"] / n["a"]
+    foot = (ax * along, ay * along)
+    body.append(segment(left.x(bx), left.y(by), left.x(foot[0]), left.y(foot[1]), "ink-3", 1.2, "3 3"))
+    body.append(segment(o[0], o[1], left.x(foot[0]), left.y(foot[1]), "truth", 4.0, opacity=0.45))
+    t0, t1 = math.atan2(ay, ax), math.atan2(by, bx)
+    arc = [(0.8 * math.cos(t0 + k * (t1 - t0) / 20), 0.8 * math.sin(t0 + k * (t1 - t0) / 20)) for k in range(21)]
+    body.append(line(left, arc, "ink-2", 1.2))
+    mid = (t0 + t1) / 2
+    body.append(text(left.x(0.5 * math.cos(mid)), left.y(0.5 * math.sin(mid)) + 4, "θ", "middle", "ink-2", 11))
+    right = Frame(370, 40, 240, 200, (-0.5, 5.5), (-0.5, 4.5))
+    body += [title(350, 22, "|a + b|² + |a − b|² = 2|a|² + 2|b|²"),
+             right.axes(ticks(0, 5, 1), ticks(0, 4, 1), "m", "")]  # fmt: skip
+    o = (right.x(0), right.y(0))
+    corners = [(0, 0), (ax, ay), (ax + bx, ay + by), (bx, by), (0, 0)]
+    body.append(line(right, corners, "ink-3", 1.2))
+    body.append(arrow(o[0], o[1], right.x(ax) - o[0], right.y(ay) - o[1], "range", 2.2, 7))
+    body.append(arrow(o[0], o[1], right.x(bx) - o[0], right.y(by) - o[1], "refuse", 2.2, 7))
+    body.append(arrow(o[0], o[1], right.x(ax + bx) - o[0], right.y(ay + by) - o[1], "truth", 2.0, 7))
+    body.append(arrow(right.x(bx), right.y(by), right.x(ax) - right.x(bx), right.y(ay) - right.y(by), "ink-2", 1.6, 6))
+    body.append(key(50, 290, [("range", f"a = (4, 1) m, |a|² = {number(n['a'] ** 2, 3)} m²"),
+                              ("refuse", f"b = (1, 3) m, |b|² = {number(n['b'] ** 2, 3)} m²")], size=10))  # fmt: skip
+    body.append(text(50, 324, f"θ = {number(n['angle'], 4)}°; the thick segment is b · â = {number(n['along'], 4)} m",
+                     "start", "ink-2", 10))  # fmt: skip
+    body.append(key(370, 290, [("truth", f"a + b, |a + b|² = {number(n['sum_sq'], 3)} m²"),
+                               ("ink-2", f"a − b, from b to a, |a − b|² = {number(n['diff_sq'], 3)} m²")],
+                    size=10))  # fmt: skip
+    return svg(640, 340, "The dot product read as a length times a component, and the parallelogram law",
+               "".join(body))  # fmt: skip
+
+
 # --- 3.11: handedness ---------------------------------------------------------------------------
 
 

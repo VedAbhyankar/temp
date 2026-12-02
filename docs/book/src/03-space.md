@@ -796,11 +796,18 @@ a · b = |a| |b| cos θ.  {#eq:dot-angle}
 
 Two steps are at right angles when their dot product is zero, and the component of a along a unit vector û is a · û, the length of a times the cosine of the angle between them. The 3 cubits down and 4 along of Galileo's figure ({{ref:fig:fig114}}) have the dot product 3 × 0 + 0 × 4 = 0 in a frame along the two motions, which is the right angle his rule needs.
 
+For a = (4, 1) m and b = (1, 3) m, a · b = 4 × 1 + 1 × 3 = {{eval:number(ch03.dot_numbers()["dot"], 3)}} m², |a| = √17 m and |b| = √10 m, so cos θ = 7/√170 and θ = {{eval:number(ch03.dot_numbers()["angle"], 4)}}°; the component of b along a is 7/√17 = {{eval:number(ch03.dot_numbers()["along"], 4)}} m, the foot of the perpendicular dropped from b's tip onto the line of a ({{ref:fig:dot}}, left).
+
+::: figure dot
+{{svg:ch03.dot_parallelogram}}
+The dot product and the parallelogram law on one pair of steps, a = (4, 1) m and b = (1, 3) m. Left: the two from one tail, the angle θ between them, and the component of b along a, the thick segment from the tail to the foot of the dashed perpendicular; its length times |a| is a · b = 7 m². Right: the parallelogram on a and b; its diagonals are a + b, from the common tail, and a − b, from the tip of b to the tip of a, and the squares of their lengths, 41 m² and 13 m², add to 54 m², twice the sum of the squares of the sides.
+:::
+
 The taxicab length has no dot product. Any length that comes from a dot product obeys the *parallelogram law*, found by adding equation {{num:eq:dot}} to the same equation for a − b:
 
 |a + b|² + |a − b|² = 2 |a|² + 2 |b|².  {#eq:parallelogram}
 
-For a = (1, 0) m and b = (0, 1) m the left side is {{eval:number(ch03.parallelogram_check()["Euclidean"][0], 3)}} m² and the right side {{eval:number(ch03.parallelogram_check()["Euclidean"][1], 3)}} m² by Pythagoras; by taxicab the left side is {{eval:number(ch03.parallelogram_check()["taxicab"][0], 3)}} m² against {{eval:number(ch03.parallelogram_check()["taxicab"][1], 3)}} m², and by the largest component {{eval:number(ch03.parallelogram_check()["largest component"][0], 3)}} m² against {{eval:number(ch03.parallelogram_check()["largest component"][1], 3)}} m². No dot product gives either of the other two norms, and in a world measured by them the angle between two steps cannot be read from lengths.
+For the pair of {{ref:fig:dot}} the two sides are {{eval:number(ch03.dot_numbers()["sum_sq"], 3)}} + {{eval:number(ch03.dot_numbers()["diff_sq"], 3)}} m² and 2 × 17 + 2 × 10 = {{eval:number(ch03.dot_numbers()["right"], 3)}} m². For a = (1, 0) m and b = (0, 1) m the left side is {{eval:number(ch03.parallelogram_check()["Euclidean"][0], 3)}} m² and the right side {{eval:number(ch03.parallelogram_check()["Euclidean"][1], 3)}} m² by Pythagoras; by taxicab the left side is {{eval:number(ch03.parallelogram_check()["taxicab"][0], 3)}} m² against {{eval:number(ch03.parallelogram_check()["taxicab"][1], 3)}} m², and by the largest component {{eval:number(ch03.parallelogram_check()["largest component"][0], 3)}} m² against {{eval:number(ch03.parallelogram_check()["largest component"][1], 3)}} m². No dot product gives either of the other two norms, and in a world measured by them the angle between two steps cannot be read from lengths.
 
 ### What the measure changes
 
