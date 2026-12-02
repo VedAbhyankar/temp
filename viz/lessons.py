@@ -374,7 +374,10 @@ class LessonsWindow(SandboxWindow):
         """A link clicked in the notes: a preset loads into the scene, a web address opens in
         the web browser, and the lesson stays as it is."""
         if url.scheme() == PRESET_SCHEME:
-            self.load_preset(url.path())
+            try:
+                self.load_preset(url.path())
+            except ValueError as refusal:  # a preset that shows a refusal: say it, with its assumption, and keep the scene
+                self._fail(f"{url.path()} refused: {refusal}", refusal)
         elif url.scheme() in ("http", "https"):
             QDesktopServices.openUrl(url)
         else:

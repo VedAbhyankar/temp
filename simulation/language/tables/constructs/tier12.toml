@@ -13,14 +13,13 @@
 #    set_gas_* take the gas's name as a string). Their phase is 4 (settings of a gas already made, I3).
 #  - the walls are words of the box's six names (walls.box); a multi-word name is one identifier (E225), so
 #    `left_wall` stands for "left wall", and `speed_keeping` for "speed-keeping".
-#  - WAITING, a one-axis vector: `hole`'s `low` and `high` are the wall's other axis (one length in a plane). Stated as
-#    a scalar (`low 0.4 m`), the lowering gives a quantity, while set_gas_hole takes a vector (checked_vector). Mechanism
-#    needed: lower.py's _stated_value lifts a scalar of a one-axis vector slot to a vector of one component.
-#  - WAITING, a list-valued slot: `piston`'s `stretches` ([(duration, speed)]) and `van_der_waals`'s `legs` ([(duration,
-#    temperature, volume)]) have a list of tuples, which no slot type of check.slot_type reads: the slot is written with
-#    the type "stretch list" and "leg list", which read as untyped text. Mechanism needed: a slot type `list of quantity
-#    tuples` (a repeated line of values, a `{ }` repeat of section 2.8), read by _stated_value into the list of
-#    quantities the Scene takes. Their examples are waiting for it (the test marks them as waiting).
+#  - a one-axis vector: `hole`'s `low` and `high` are the wall's other axis (one length in a plane), typed `vector1 m`:
+#    a quantity in metres, checked as one, that the lowering lifts to the vector of one component set_gas_hole takes
+#    (checked_vector; the integrator lane, 2026-12-02). A hole in a box of three axes has two other axes and waits.
+#  - a list of tuples: `piston`'s `stretches` ([(duration, speed)]) is typed `tuples s, m/s` and `van_der_waals`'s `legs`
+#    ([(duration, temperature, volume)]) `floats s, 1, 1`: the tuples are written one each side of `and`, each member
+#    read against its unit, and the lowering builds the list of quantities (`tuples`) or of plain numbers in SI units
+#    (`floats`, which the Scene's fluid takes) by engine_values.tuple_list and float_list.
 #  - WAITING, van_der_waals's `critical` ((T_c in K, P_c in Pa) or None): a pair of two quantities of different units,
 #    with no slot type; it is not a slot of the row until the mechanism exists (its Scene default None stands).
 #  - the Scene's parameter `step` of einstein_pairs is the slot `tick` (the word `step` is a top-level construct, so a
@@ -90,8 +89,8 @@ owner = "gas"
 forms = ["hole"]
 slots.name = { type = "text", required = true }
 slots.wall = { type = "word: left_wall | right_wall | bottom_wall | top_wall | back_wall | front_wall", required = true, assumption = "A12.34", words = { left_wall = { tier = "12", assumption = "A12.34", engine = "left wall" }, right_wall = { tier = "12", assumption = "A12.34", engine = "right wall" }, bottom_wall = { tier = "12", assumption = "A12.34", engine = "bottom wall" }, top_wall = { tier = "12", assumption = "A12.34", engine = "top wall" }, back_wall = { tier = "12", assumption = "A12.34", engine = "back wall" }, front_wall = { tier = "12", assumption = "A12.34", engine = "front wall" } } }
-slots.low = { type = "vector m", required = true, assumption = "A12.34" }
-slots.high = { type = "vector m", required = true, assumption = "A12.34" }
+slots.low = { type = "vector1 m", required = true, assumption = "A12.34" }
+slots.high = { type = "vector1 m", required = true, assumption = "A12.34" }
 phase = 4
 once = false
 tier = "12"
@@ -104,15 +103,14 @@ say = "{name} has a hole in its {wall}, from {low} to {high}"
 slot_say = { wall = "{owner}'s hole is in the {wall}", low = "{owner}'s hole starts at {low}", high = "{owner}'s hole ends at {high}" }
 example = "hole\n  wall right_wall\n  low 0.4 m\n  high 0.6 m"
 
-# The piston (A12.94): a wall that moves inward through its stretches, [(duration, speed)]. WAITING: the list-valued
-# `stretches` needs the mechanism named in the header; the slot reads as untyped text until it exists.
+# The piston (A12.94): a wall that moves inward through its stretches, [(duration, speed)].
 [[construct]]
 word = "piston"
 owner = "gas"
 forms = ["piston"]
 slots.name = { type = "text", required = true }
 slots.wall = { type = "word: left_wall | right_wall | bottom_wall | top_wall | back_wall | front_wall", required = true, assumption = "A12.94", words = { left_wall = { tier = "12", assumption = "A12.94", engine = "left wall" }, right_wall = { tier = "12", assumption = "A12.94", engine = "right wall" }, bottom_wall = { tier = "12", assumption = "A12.94", engine = "bottom wall" }, top_wall = { tier = "12", assumption = "A12.94", engine = "top wall" }, back_wall = { tier = "12", assumption = "A12.94", engine = "back wall" }, front_wall = { tier = "12", assumption = "A12.94", engine = "front wall" } } }
-slots.stretches = { type = "stretch list", required = true, assumption = "A12.94" }
+slots.stretches = { type = "tuples s, m/s", required = true, assumption = "A12.94" }
 phase = 4
 once = false
 tier = "12"
@@ -364,7 +362,7 @@ forms = ["van_der_waals <name>"]
 slots.name = { type = "text", required = true }
 slots.temperature = { type = "number", required = true, assumption = "A12.80" }
 slots.volume = { type = "number", required = true, assumption = "A12.80" }
-slots.legs = { type = "leg list", required = true, assumption = "A12.82" }
+slots.legs = { type = "floats s, 1, 1", required = true, assumption = "A12.82" }
 slots.tick_time = { type = "quantity s", required = false, assumption = "A12.82" }
 phase = 3
 once = false

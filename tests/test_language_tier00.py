@@ -134,7 +134,7 @@ def test_the_table_loads_with_the_tier0_rows(table):
     # K8 re-opens the body row (logged): its properties shape, angle and omega are rows of tier06.toml, and K15's
     # charge a row of tier11a.toml
     assert {key for key in table.properties if key[0] in TIER0_WORDS} == {("body", "shape"), ("body", "angle"),
-                                                                          ("body", "omega"), ("body", "charge")}
+                                                                          ("body", "omega"), ("body", "charge"), ("body", "lifetime")}
     for word in TIER0_WORDS:
         row = table.top[word]
         assert row.tier == "0", word
@@ -155,7 +155,7 @@ def test_the_body_row_has_its_seven_slots_with_their_types_and_defaults(table):
     for word in ("mass", "gm", "radius", "rate"):
         assert "default" not in row.slots[word], word
         assert row.slots[word]["required"] is False, word
-    assert row.block == ("shape", "angle", "omega", "charge") and row.owner is None  # K8's and K15's re-openings
+    assert row.block == ("shape", "angle", "omega", "charge", "lifetime") and row.owner is None  # re-openings of K8, K15, K10
 
 
 @pytest.mark.parametrize(("word", "tier", "assumption"), [

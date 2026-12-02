@@ -271,6 +271,26 @@ source = "the volt, kg m^2 s^-3 A^-1, the SI's definition of its derived unit"
 since = 1
 
 [[unit]]
+name = "ohm"
+name_text = "the ohm"
+dimension = { mass = 1, length = 2, time = -3, current = -2 }
+angle = 0
+kind = "exact"
+scale = "1"
+source = "the ohm, V/A = kg m^2 s^-3 A^-2, the SI's definition of its derived unit (written ohm for the symbol, which is not ASCII)"
+since = 1
+
+[[unit]]
+name = "S"
+name_text = "the siemens"
+dimension = { mass = -1, length = -2, time = 3, current = 2 }
+angle = 0
+kind = "exact"
+scale = "1"
+source = "the siemens, A/V = kg^-1 m^-2 s^3 A^2, the SI's definition of its derived unit"
+since = 1
+
+[[unit]]
 name = "T"
 name_text = "the tesla"
 dimension = { mass = 1, time = -2, current = -1 }

@@ -541,7 +541,9 @@ def test_a_comment_stays_with_its_statement_when_K5_moves_it(table):
     )), comments=("# the ball",))
     stop = stmt(node(S.Stop, at=X(qty("3 s")), when=None), comments=("# the end",))
     lines = write(program([stop, body]), table).splitlines()
-    assert lines[3:] == ["# the ball", "body Ball", "  # where it starts", "  x 1 m", "", "# the end", "stop at 3 s"]
+    # the stop stands after the body's block, and L3 reads a comment before a dedent as that block's end comment, so
+    # the stop's own comment is printed there, indented, to read back to the same text (see the tests of L3 below)
+    assert lines[3:] == ["# the ball", "body Ball", "  # where it starts", "  x 1 m", "  # the end", "", "stop at 3 s"]
 
 
 def test_a_comment_before_a_block_stays_before_its_first_construct(table):
@@ -629,6 +631,67 @@ def _round_trip_params():
 def test_print_of_parse_of_print_is_print_on_every_accepted_program(path, table):
     text = printer.write_program(parser.parse(path.read_text(encoding="utf-8")), table)
     assert printer.write_program(parser.parse(text), table) == text
+
+
+# ---- K7 and L3: a comment at column 0 after a block is the block's end comment --------------------------------------
+
+MOVED_AFTER_A_BLOCK = """language 1
+scene "T"
+
+body Ball
+  x 1 m
+  # waits on the first
+# waits on the second
+step 0.01 s
+# waits on the third
+body Pin
+  x 2 m
+  v 0 m/s
+# waits on the last
+stop at 3 s
+"""
+
+
+def _print_twice(text, table):
+    once = printer.write_program(parser.parse(text), table)
+    return once, printer.write_program(parser.parse(once), table)
+
+
+def test_a_comment_at_column_0_after_a_block_prints_as_the_blocks_end_comment_and_the_print_is_stable(table):
+    # K5 moves `step` above the bodies, so the comment that stood before `body Pin` now follows the block of
+    # `body Ball`; L3 reads a comment before a dedent as that block's end comment, so it prints indented the first time
+    once, twice = _print_twice(MOVED_AFTER_A_BLOCK, table)
+    assert once == twice
+    lines = once.splitlines()
+    first = lines.index("body Ball")
+    assert lines[first:first + 6] == [
+        "body Ball", "  x 1 m", "  # waits on the first", "  # waits on the second", "  # waits on the third",
+        "body Pin",
+    ]
+    assert lines[-3:] == ["  # waits on the last", "", "stop at 3 s"]
+
+
+def test_comments_after_a_block_stay_in_the_order_they_were_written(table):
+    once, _ = _print_twice(MOVED_AFTER_A_BLOCK, table)
+    waits = [line.strip() for line in once.splitlines() if line.strip().startswith("# waits")]
+    assert waits == ["# waits on the first", "# waits on the second", "# waits on the third", "# waits on the last"]
+
+
+def test_a_statement_comment_after_the_header_annotations_prints_stable(table):
+    text = 'language 1\nscene "T"\n  show position\n\n# the step\nstep 0.01 s\n'
+    once, twice = _print_twice(text, table)
+    assert once == twice
+
+
+def test_the_print_of_every_corpus_program_is_a_fixed_point_of_print_after_parse():
+    from simulation.language import pipeline
+
+    unstable = []
+    for path in sorted((ROOT / "tests" / "language" / "corpus").rglob("*.scene")):
+        once = pipeline.format_text(path.read_text(encoding="utf-8"), file=str(path))
+        if once is not None and pipeline.format_text(once, file=str(path)) != once:
+            unstable.append(path.name)
+    assert not unstable, unstable
 
 
 # ---- K3 and K4: a value with no cause (B22b) -------------------------------------------------------------------------
