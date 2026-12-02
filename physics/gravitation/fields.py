@@ -19,6 +19,7 @@ TIER = (5, "")  # the tier that introduced this module
 
 import math
 
+from mathematics import quantity as _quantity
 from mathematics.quantity import METRE, SECOND, Dimension, IndeterminateError, Quantity, require
 from mathematics.metric import EUCLIDEAN, Metric
 from mathematics.vector import Vector, Vector2, Vector3
@@ -336,11 +337,20 @@ class PlanetField(Field):
         Over a wide place the law encloses the field more tightly than dual numbers do.
         Elsewhere, field_at.
         """
+        mode = _quantity._OUTWARD[0]
+        kept = self.__dict__.setdefault("_enclosed_kept", [])
+        for place, held_metric, formulation, held_mode, value in kept:
+            if place is at and held_metric is metric and formulation == self.formulation and held_mode == mode:
+                return value  # the same place object, worked once (a pure function of it; performance only)
         if metric.name != "euclidean" and self.formulation == "potential":
-            return self.field_at(at, metric=metric)
-        d = self.centre - at
-        r = metric.length(d)
-        return d * (1.0 / r) * (self.gm / (r * r))  # metric.direction(d), r measured once
+            value = self.field_at(at, metric=metric)
+        else:
+            d = self.centre - at
+            r = metric.length(d)
+            value = d * (1.0 / r) * (self.gm / (r * r))  # metric.direction(d), r measured once
+        kept.append((at, metric, self.formulation, mode, value))
+        del kept[:-6]
+        return value
 
     def conservative(self, metric):
         """True in the potential formulation, and for the force law in Euclidean space (A5.13)."""

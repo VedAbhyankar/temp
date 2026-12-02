@@ -927,7 +927,7 @@ def calculator_samples(scene, object_id, count=200):
     return samples
 
 
-CURVE_POINTS_PER_CALL = 16  # the most new moments a repeated call of calculator_curve_grid computes
+CURVE_POINTS_PER_CALL = 6  # the most new moments a repeated call of calculator_curve_grid computes
 
 
 def calculator_curve_grid(scene, object_id, count, cache):

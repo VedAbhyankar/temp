@@ -64,6 +64,7 @@ import math
 from array import array
 
 from physics.kinematics.line_particle import Particle1D
+from mathematics import quantity as _quantity
 from mathematics.quantity import outward_rounding
 from physics.kinematics.rate_law import RateParticle1D
 from physics.kinematics.vector_rate_law import RateParticle
@@ -4010,9 +4011,24 @@ class Scene(
         where neither acts on it."""
         g = self._fields["uniform field"].g if self._acts_on("uniform field", obj) else None
         if planet and self._acts_on("planet", obj):
-            pull = self._fields["planet"].field_at(obj.particle.x, metric=self.metric)
+            pull = self._planet_pull(obj)
             g = pull if g is None else g + pull
         return g
+
+    def _planet_pull(self, obj):
+        """The planet's pull per kilogram at the body's place, worked once for each place object: a
+        step's last reading (the record) and the next step's first take the same place, and the pull
+        is a function of the place, the field, its formulation, the metric and the rounding mode
+        alone, so the kept pull is the one the call would work, bit for bit (performance only)."""
+        field, place, metric = self._fields["planet"], obj.particle.x, self.metric
+        mode = _quantity._OUTWARD[0]
+        kept = self.__dict__.setdefault("_pulls_kept", {}).get(obj.id)
+        if (kept is not None and kept[0] is place and kept[1] is field and kept[2] is metric
+                and kept[3] == field.formulation and kept[4] == mode):  # fmt: skip
+            return kept[5]
+        pull = field.field_at(place, metric=metric)
+        self._pulls_kept[obj.id] = (place, field, metric, field.formulation, mode, pull)
+        return pull
 
     def weight(self, object_id):
         """The body's weight in the scene's field, m g (A2.14), if the field acts on
