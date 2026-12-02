@@ -143,7 +143,11 @@ example = "clock register 0.1 s places 23"
 [[construct]]
 word = "body"
 forms = ["body <name>"]
+<<<<<<< HEAD
 block = ["shape", "angle", "omega"]  # K8: the properties of tier06.toml
+=======
+block = ["charge"]
+>>>>>>> origin/language/k15
 slots.name = { type = "text", required = true }
 slots.x = { type = "vector m", required = false, default = "zero", assumption = "none" }
 slots.v = { type = "vector m/s", required = false, default = "zero", assumption = "none" }

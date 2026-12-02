@@ -59,7 +59,9 @@ def engine_word(words: dict, text: str) -> str:
 
 NONE = "none"  # the constant that lowers to Python's None (W2), as the word none in the form
 AXIS_INDEX = {"x": 0, "y": 1, "z": 2}  # the Scene's axis numbers (scene._watched_axis)
-MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_path", "add_static_body")  # the calls that declare a name
+MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_path", "add_static_body",  # names
+          "add_point_charge", "add_shell", "add_wire", "add_loop", "add_magnet", "add_monopole",  # K16's sources
+          "add_uniform_electric_field", "add_uniform_magnetic_field")  # K15's uniform fields
 _DIGITS = re.compile(r"[0-9]+")
 _INTEGER = re.compile(r"[0-9]+")
 
@@ -825,8 +827,6 @@ class _Lowering:
                               if not spec["type"].startswith(signatures._WORD_TYPE)})
         for word in props:
             prop_row = self.table.properties.get((row.word, word))
-            if prop_row is not None and prop_row.calls:
-                raise NotLowered(f"the property {word} of {row.word} has calls, which its sprint builds")
             if prop_row is not None and prop_row.slots:  # K8: a stated property's quantities are stated (K3's kind)
                 bound = signatures._match_forms(prop_row, props[word].phrase.items)
                 if bound is None:
@@ -847,6 +847,25 @@ class _Lowering:
             makes = (row.word, owner) if method in MAKERS and owner is not None else None
             call = F.Call(method, phase, row.word, span, args)
             out.append(_Pending(call, phase, GROUP_OF_PHASE[phase], index, makes, _refs(args)))
+        for word, child in props.items():
+            prop_row = self.table.properties.get((row.word, word))
+            if prop_row is not None and prop_row.calls:  # K15: a body's charge is set_charge, phase 4 (W2)
+                out.extend(self._property(index, span, row, owner, prop_row, child))
+        return out
+
+    def _property(self, index, span, row, owner, prop_row, child) -> list:
+        """A block's property with calls of its own (I6, W2): its slot takes the property's phrase, and a template's
+        `owner` argument is the reference to the owning construct's name (a body's charge: set_charge(object_id, charge))."""
+        if owner is None:
+            raise NotLowered(f"the property {prop_row.word} of {row.word} needs the owner's name, which is not stated")
+        stated = {prop_row.word: child.phrase.items}
+        out: list = []
+        for template in prop_row.calls:
+            if not self._holds(template, prop_row, stated, {}):
+                continue
+            args = self._args(prop_row, template, stated, None, owner=(row.word, owner))
+            call = F.Call(template["method"], prop_row.phase, prop_row.word, span, args)
+            out.append(_Pending(call, prop_row.phase, GROUP_OF_PHASE[prop_row.phase], index, None, _refs(args)))
         return out
 
     def _current(self, key, row, stated, props, form=None):
@@ -883,13 +902,17 @@ class _Lowering:
                 return False
         return True
 
-    def _args(self, row, template, stated, record_owner) -> dict:
+    def _args(self, row, template, stated, record_owner, owner=None) -> dict:
         args: dict = {}
         for param, source in template["args"].items():
             if source == NONE:
                 args[param] = F.Argument(F.Word(NONE))
             elif " at " in source:  # K11: an anchor, "first at first_offset" (the body and its offset slot)
                 args[param] = self._anchor_argument(row, source, stated, record_owner)
+            elif source == "owner":  # K15: the owning construct's reference (a body's charge takes its body as object_id)
+                if owner is None:
+                    raise NotLowered(f"{row.word}: the template's owner argument needs an owning construct")
+                args[param] = F.Argument(F.Reference(*owner))
             elif source in row.slots:
                 argument = self._slot_argument(row, source, stated, record_owner, direct=True)
                 if argument is not None:

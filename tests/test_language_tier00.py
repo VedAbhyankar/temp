@@ -131,9 +131,14 @@ def table():
 
 def test_the_table_loads_with_the_tier0_rows(table):
     assert {word for word, row in table.top.items() if "tier00.toml" in row.where} == set(TIER0_WORDS)
+<<<<<<< HEAD
     # K8 re-opens the body row (logged): its properties shape, angle and omega are rows of tier06.toml
     assert {key for key in table.properties if key[0] in TIER0_WORDS} == {("body", "shape"), ("body", "angle"),
                                                                           ("body", "omega")}
+=======
+    # the path's kind (K3) is a property of path; the body's charge (K15, tier 11a) is the one property of a Tier 0 row
+    assert {key for key in table.properties if key[0] in TIER0_WORDS} == {("body", "charge")}
+>>>>>>> origin/language/k15
     for word in TIER0_WORDS:
         row = table.top[word]
         assert row.tier == "0", word
@@ -154,7 +159,11 @@ def test_the_body_row_has_its_seven_slots_with_their_types_and_defaults(table):
     for word in ("mass", "gm", "radius", "rate"):
         assert "default" not in row.slots[word], word
         assert row.slots[word]["required"] is False, word
+<<<<<<< HEAD
     assert row.block == ("shape", "angle", "omega") and row.owner is None  # K8's re-opening of the block
+=======
+    assert row.block == ("charge",) and row.owner is None  # K15: the block lists the charge, a row of Tier 11a (I6)
+>>>>>>> origin/language/k15
 
 
 @pytest.mark.parametrize(("word", "tier", "assumption"), [
