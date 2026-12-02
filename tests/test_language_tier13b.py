@@ -136,9 +136,6 @@ def test_each_example_lowers_to_the_calls_of_its_row(table, word):
     assert made == [call["method"] for call in row.calls], (word, made)
 
 
-@pytest.mark.xfail(strict=True, reason="waits on lower.py: the watch of proper time, `watch W: B.proper_time reaches T`, "
-                                       "lowers to watch_proper_time(B, T) (W3, A13.20), and lower.py refuses it as not "
-                                       "lowered until the integrator lane builds that lowering")
 def test_the_watch_of_proper_time_lowers_to_watch_proper_time_with_the_body_and_the_time():
     text = (HEADER + 'body "Clock"\n  x (0.0, 0.0) m\n'
             'watch tau: "Clock".proper_time reaches 1.0 s\nstop at 1e-3 s\n')
