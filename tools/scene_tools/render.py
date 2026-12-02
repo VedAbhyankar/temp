@@ -1,69 +1,79 @@
-"""`render FILE.world --out DIR` (the toolchain's film target): runs a linked artifact and films it through tools/film.py's
-recorder. Until the language has film statements, the shot is the default one: the "plane" layout over the run's whole
-clock, 10 s of film at 30 fps, 1920 by 1080 (`--seconds`, `--fps` and `--size WxH` change them). DIR gets film.mp4, stills/
-(one at the middle and one at the end of the film), run.log, a copy of the artifact and README.md, as tools/film.py writes
-them. An artifact of another engine is warned of; with `--strict` it is refused (exit 2). A damaged artifact exits 2.
+"""`render FILE --out DIR` (T12, note 153): checks a program, runs it and renders its film.
 
-Standard library, simulation/language, tools/film.py and viz/film.
+The film is the program's `film`, `shot`, `caption` and `still` statements (section 3.9 of
+docs/project/plans/language_spec.md), or, for a program with none, the default: one plane shot over the whole run, 10 s,
+30 fps. The directory gets film.mp4, stills/, run.log, README.md and a copy of the program, as tools/film.py writes them
+for a script: the same recorder (viz/film/recorder.py), the same README.
+
+The work is `render_form(form, out)`, a function of a form alone: `render FILE` is the thin command around it, and the
+toolchain's `render FILE.world` calls it on the form its artifact holds. Computes no physics: the film is drawn from the
+scene's readings.
+
+Exit status: 0 when the film is written, 1 when the program holds an error, 2 when the command line is malformed or
+the program cannot be rendered (a sweep: a film shows one run).
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import sys
+from datetime import date
 from pathlib import Path
-from types import SimpleNamespace
 
-from scene_tools.run import artifact_refusal
-from simulation.language import run as R
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-
-def shots_for(extent, clock_end: float, seconds: float, fps: int, size: tuple) -> dict:
-    """The default film script of an artifact: one plane layout over the run's whole clock. `extent` is read from the
-    run, so the view holds still while the bodies move."""
-    return {"fps": fps, "size": size, "shots": [{"layout": "plane", "clock": (0.0, clock_end), "seconds": seconds,
-                                                 "extent": extent}],
-            "stills": [seconds / 2, max(seconds - 1.0 / fps, 0.0)]}
+from simulation.language import film as film_module  # noqa: E402
+from simulation.language import pipeline  # noqa: E402
+from simulation.language import run as R  # noqa: E402
 
 
-def run(argv) -> int:
-    parser = argparse.ArgumentParser(prog="world.py render", description="Film a linked artifact.")
-    parser.add_argument("file", metavar="FILE.world")
-    parser.add_argument("--out", required=True, metavar="DIR", help="the directory to write the film into")
-    parser.add_argument("--seconds", type=float, default=10.0, help="film time (default 10)")
-    parser.add_argument("--fps", type=int, default=30)
-    parser.add_argument("--size", default="1920x1080", metavar="WxH")
-    parser.add_argument("--strict", action="store_true", help="refuse an artifact built by another engine")
-    args = parser.parse_args(argv)
-    path = Path(args.file)
-    if not path.exists():
-        print(f"render: {args.file}: no such file.", file=sys.stderr)
-        return 2
-    refusal = artifact_refusal(path, args.strict)
-    if refusal[0] is not None:
-        return refusal[0]
-    artifact = refusal[1]
-    import film
-    from viz.film import plane, recorder
+class RenderError(Exception):
+    """A form that cannot be rendered: a call the Scene refuses."""
 
-    ran = R.run(artifact.form)  # the whole run once, for the clock and the view's extent
-    if not ran.ok:
-        print(f"render: {args.file}: the run is refused: {ran.errors[0].message}", file=sys.stderr)
-        return 1
-    width, height = (int(part) for part in args.size.lower().split("x"))
-    script = SimpleNamespace(SHOTS=shots_for(plane.extent_of(ran.scene), ran.scene.time.value, args.seconds, args.fps,
-                                             (width, height)))
 
-    def make():
-        return R.make_calls(artifact.form).scene
+def _scene_of(form):
+    made = R.make_calls(form)
+    if made.failed is not None:
+        raise RenderError("the Scene refuses a call of the program: " + "; ".join(
+            f"{e.code} {e.message}" for e in made.failed.errors))
+    return made.scene
 
-    out = Path(args.out).expanduser().resolve()
+
+def _film_of(form):
+    """The recorder's film for a form: its statements, or the default film over the whole run (one run of the scene
+    finds where the stop is), with each plane shot's view fitted to the whole of every path."""
+    from viz.film import plane
+
+    if form.film is None or not form.film.shots:
+        scene = _scene_of(form)
+        scene.run()
+        film = film_module.film_dict(form, scene.time.value)
+    else:
+        film = film_module.film_dict(form, 0.0)
+    plane.fit(lambda: _scene_of(form), film)
+    return film
+
+
+def render_form(form, out, *, program=None, command="render"):
+    """Render the film of `form` into the directory `out`: film.mp4, stills/, run.log, README.md, and a copy of the
+    program file `program` where it is given. Returns the recorder's summary dict (frames, steps, clock, stills,
+    seconds, scene)."""
+    import film as film_tool
+    from viz.film import recorder
+
+    out = Path(out).expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)
     if (out / "stills").exists():
         shutil.rmtree(out / "stills")
-    shutil.copyfile(path, out / path.name)
-    film_dict = film.film_of(script)
+    film = _film_of(form)
+    name = Path(program).name if program else Path(form.source.path).name
+    if program and Path(program).exists():
+        shutil.copyfile(program, out / name)  # the program first: the folder says what it holds
     log_file = open(out / "run.log", "w", encoding="utf-8")
 
     def log(text):
@@ -72,12 +82,56 @@ def run(argv) -> int:
         log_file.flush()
 
     try:
-        command = "python tools/world.py render " + " ".join(argv)
-        log(f"render {path.name}: {command}")
-        result = recorder.record(make, film_dict, out, log=log)
+        log(f"film {name}: {date.today().isoformat()}, {command}")
+        result = recorder.record(lambda: _scene_of(form), film, out, log=log)
     finally:
         log_file.close()
-    text = film.readme_text(path.name, command, film_dict, result, result["scene"], None)
+    scene_text = f"the program's scene, {form.header['title'].text}"
+    text = film_tool.readme_text(name, command, film, result, result["scene"], None, scene_text=scene_text)
     (out / "README.md").write_text(text, encoding="utf-8")
     print(f"wrote {out / 'film.mp4'}")
+    return result
+
+
+def run(argv) -> int:
+    parser = argparse.ArgumentParser(prog="world.py render", description="Check a program and render its film (T12).")
+    parser.add_argument("file", metavar="FILE", help="a program (FILE.scene) or a linked artifact (FILE.world)")
+    parser.add_argument("--out", required=True, help="the directory to write the film into")
+    parser.add_argument("--strict", action="store_true", help="refuse an artifact built by another engine")
+    args = parser.parse_args(argv)
+    path = Path(args.file)
+    if not path.exists():
+        print(f"render: {args.file}: no such file.", file=sys.stderr)
+        return 2
+    command = "python " + " ".join(["tools/world.py", "render"] + list(argv))
+    if path.suffix == ".world":  # the toolchain's artifact: its linked form, filmed as a program's is
+        from tools.scene_tools.run import artifact_refusal
+        code, artifact = artifact_refusal(path, args.strict)
+        if code is not None:
+            return code
+        try:
+            render_form(artifact.form, args.out, program=None, command=command)
+        except RenderError as refusal:
+            print(f"render: {args.file}: {refusal}", file=sys.stderr)
+            return 2
+        return 0
+    checked = pipeline.check(path.read_text(encoding="utf-8"), file=args.file, folder=path.parent)
+    if checked.compiler_failed:
+        print(pipeline.report_text(checked))
+        return 2
+    if checked.errors:
+        print(pipeline.report_text(checked))
+        print(pipeline.summary_text(checked))
+        return 1
+    if checked.family:
+        print(f"render: {args.file}: a program with sweeps is a family of runs, and a film shows one.", file=sys.stderr)
+        return 2
+    if checked.form is None:
+        print(f"render: {args.file}: not lowered yet: {checked.lowering}.", file=sys.stderr)
+        return 2
+    try:
+        render_form(checked.form, args.out, program=args.file, command="python " + " ".join(["tools/world.py", "render"] + list(argv)))
+    except RenderError as refusal:
+        print(f"render: {args.file}: {refusal}", file=sys.stderr)
+        return 2
     return 0

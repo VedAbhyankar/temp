@@ -83,6 +83,10 @@ Each code is one refusal of the checker. The codes are grouped by phase, in the 
 | [E424](E424.md) | the value V lies outside its own ends, L to U | [K3](../../../project/plans/language_spec.md) |
 | [E425](E425.md) | F takes N arguments, and this call gives M | [S17](../../../project/plans/language_spec.md) |
 | [E426](E426.md) | F has no argument named A | [S17](../../../project/plans/language_spec.md) |
+| [E428](E428.md) | the shot runs the clock from F to T, and F is not before T | [S60](../../../project/plans/language_spec.md) |
+| [E429](E429.md) | the shot starts at S, before the shot before it ends at E | [S61](../../../project/plans/language_spec.md) |
+| [E430](E430.md) | the film's N is not above zero | [S62](../../../project/plans/language_spec.md) |
+| [E431](E431.md) | the C at T lies outside the film, which lasts L s | [S63](../../../project/plans/language_spec.md) |
 | [E427](E427.md) | the ends of R are written backwards: LOW is above HIGH | [K3](../../../project/plans/language_spec.md) |
 
 ## Tiers
@@ -107,6 +111,7 @@ Each code is one refusal of the checker. The codes are grouped by phase, in the 
 | [E607](E607.md) | NAME has two P lines | [S54](../../../project/plans/language_spec.md) |
 | [E608](E608.md) | the force F of B is set twice over one span of time | [S56](../../../project/plans/language_spec.md) |
 | [E610](E610.md) | the model error "L" is stated twice | [S28](../../../project/plans/language_spec.md) |
+| [E611](E611.md) | the program has a second film line | [S64](../../../project/plans/language_spec.md) |
 
 ## Parts
 

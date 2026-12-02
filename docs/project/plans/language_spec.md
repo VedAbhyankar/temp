@@ -259,7 +259,7 @@ it is a count (D7, rule S14).
 L9. The keywords of version 1 are reserved: a bare name may not be one (D3, rule S2).
 
 ```
-language scene part tier let param sweep include bend model watch stop ask evidence compare find laws
+language scene part tier let param sweep include bend model watch stop ask evidence compare find laws film shot caption still
 on off from to at when with as by in over where within reaches meets max min each between and against
 dataset quoted exactly
 ```
@@ -438,6 +438,7 @@ header        = "scene" STRING NEWLINE [ block ] ;          (* the block holds t
 
 statement     = tier | let | param | sweep | include | bend | model_error | laws
               | watch | stop | ask | evidence | compare | find
+              | film | shot | caption | still
               | construct ;
 
 tier          = "tier" ( INTEGER | LABEL ) NEWLINE ;
@@ -449,6 +450,11 @@ binding       = NAME "=" expr ;
 bend          = "bend" ASSUMPTION phrase NEWLINE ;
 model_error   = "model" 'error' STRING expr "by" STRING "from" STRING NEWLINE ;
 laws          = "laws" NAME { NAME } NEWLINE ;
+
+film          = "film" [ 'fps' INTEGER ] [ 'size' INTEGER 'x' INTEGER ] NEWLINE ;
+shot          = "shot" 'layout' NAME "from" expr "to" expr 'seconds' NUMBER NEWLINE ;
+caption       = "caption" "at" expr STRING NEWLINE ;
+still         = "still" "at" expr NEWLINE ;
 ```
 
 G1. A file is a scene or a part. A scene file is a whole world: its header, its statements, its stop. A part file is a
@@ -505,6 +511,22 @@ earth.scene:3:1-4: error E202: a part holds no stop; the scene that includes it 
 
 G4. A tier line names a tier of the ladder (`physics/tiers.py`, `LABELS`) by an INTEGER or a LABEL (L11): `tier 5`,
 `tier 13b`. Rule S30 checks the label against the ladder.
+
+G17. The film statements, `film`, `shot`, `caption` and `still`, say how a run is shown (section 3.9). `fps`, `size`,
+`x`, `layout` and `seconds` are names with those texts that the grammar expects at their places, and stay unreserved.
+A part file holds none (E202), as it holds no stop: the scene that includes it says how it is shown.
+
+```
+...
+body Ball
+  x 20 m
+  a -9.8 m/s^2
+film fps 30 size 1280 x 720
+shot layout plane from 0 s to 2.02 s seconds 8
+stop at 2.02 s
+```
+
+accepted.
 
 ### 2.3 Watches, the stop, questions and evidence
 
@@ -892,7 +914,7 @@ The FIRST sets of the alternatives that share a prefix, and how each is decided:
 
 | Place | Alternatives | Decided by |
 |---|---|---|
-| 1. `statement` | 14 keyword statements; `construct` | the first token: each keyword begins its own statement, and NAME begins `construct`. The FIRST sets are disjoint. |
+| 1. `statement` | 18 keyword statements; `construct` | the first token: each keyword begins its own statement, and NAME begins `construct`. The FIRST sets are disjoint. |
 | 2. `file` | `scene_file`; `part_file` | `"scene"` or `"part"` after the version line. |
 | 3. `watch`, after `"watch"` NAME | a label; a reading | `":"` gives the label; FIRST(`reading_tail condition`) = {`"."`, `"["`, `"reaches"`, `"meets"`, `"max"`, `"min"`}, disjoint from {`":"`}. The review's LL(2) place, left-factored. |
 | 4. `ask`, after `"ask"` NAME | a label; an expression | `"="` gives the label; FIRST(`expr_after_name`) ∪ FOLLOW(`ask_body`) = {`"("`, `"."`, `"["`, `"at"`, `"max"`, `"min"`, `"^"`, `"*"`, `"/"`, `"+"`, `"-"`, `"as"`, `"with"`, NEWLINE} holds no `"="`. Left-factored. |
@@ -1792,6 +1814,125 @@ push.scene:5:33-47: error E608: Cart's force push is set twice from 1 s to 2 s: 
   help: give the second force another name to add the two, or start it at 2 s to change the first.
 ```
 
+### 3.9 Films
+
+A film is how a run is shown, and it is no physics: the statements below change no Scene call, and the run is the same
+with them and without them. Like the header's annotations (section 2.7) they need no tier. Owner's rule (note 153): every
+preset, scene and film is written in the language and in nothing else; a film that was a Python script of
+`tools/film.py` (a preset's key or a `build(scene)`, and a `SHOTS` dict) is a program with these statements.
+
+| Statement | Signature | Form field |
+|---|---|---|
+| film | `film [ fps <count> ] [ size <count> x <count> ]` | `film.fps`, `film.size` |
+| shot | `shot layout <word: a layout of viz/film> from <time> to <time> seconds <number>` | `film.shots` |
+| caption | `caption at <time> <text>` | `film.captions` |
+| still | `still at <time>` | `film.stills` |
+
+A shot runs the scene's clock from its `from` to its `to`, both times of the scene, in the film time its `seconds`
+gives (a bare number: the word carries the unit, as `stop at` carries it in `at`). A caption and a still stand at a time
+of the film, from its first frame. The layout is one identifier: the layouts of `viz/film/layouts.py` with their
+spaces as underscores (`plane`, `clock`, `heat_engine`, `gas_blast`, `light`, `reversed_gas`, `slinky`,
+`slinky_weight`), listed in `simulation/language/film.py`. A frame rate and a size default to 30 frames a second and
+1920 by 1080 pixels. A program with no shot is shown by one `plane` shot over the whole run, 10 s of film.
+
+S60. A shot's `from` and `to` are times of the scene (E401), and its `from` is before its `to` (E428). Its layout is
+a word of the list (E413).
+
+```
+...
+body Ball
+  x 20 m
+  a -9.8 m/s^2
+shot layout plane from 1 s to 2 s seconds 4
+stop at 2 s
+```
+
+accepted. Refused:
+
+```
+...
+body Ball
+  x 20 m
+  a -9.8 m/s^2
+shot layout plane from 2 s to 1 s seconds 4
+stop at 2 s
+```
+
+```
+film.scene:5:24-26: error E428: the shot runs the clock from 2 s to 1 s, and 2 s is not before 1 s.
+  help: write the shot's from before its to
+```
+
+S61. A film runs its clock forward: a shot starts at or after the end of the shot before it (E429), since the scene
+runs forward only.
+
+```
+...
+body Ball
+  x 20 m
+  a -9.8 m/s^2
+shot layout plane from 0 s to 2 s seconds 4
+shot layout plane from 1 s to 3 s seconds 4
+stop at 3 s
+```
+
+```
+film.scene:6:24-26: error E429: the shot starts at 1 s, before the shot before it ends at 2 s.
+  help: start the shot at 2 s or later: a film runs its clock forward.
+```
+
+S62. A frame rate, a width, a height and a shot's seconds are above zero (E430).
+
+```
+...
+body Ball
+  x 20 m
+  a -9.8 m/s^2
+film fps 0
+stop at 2 s
+```
+
+```
+film.scene:5:10-10: error E430: the film's frame rate is not above zero.
+  help: write a frame rate above zero.
+```
+
+S63. A caption and a still stand at a time of the film (E401), from 0 s to the film's length, the sum of its shots'
+seconds, or 10 s where it has no shot (E431).
+
+```
+...
+body Ball
+  x 20 m
+  a -9.8 m/s^2
+shot layout plane from 0 s to 2 s seconds 8
+caption at 9 s "The ball has landed"
+still at 8 s
+stop at 2 s
+```
+
+```
+film.scene:6:12-14: error E431: the caption at 9 s lies outside the film, which lasts 8 s.
+  help: put the caption from 0 s to 8 s of the film's time.
+```
+
+S64. A program has at most one `film` line (E611); its shots, captions and stills are any number.
+
+```
+...
+body Ball
+  x 20 m
+  a -9.8 m/s^2
+film fps 30
+film fps 24
+stop at 2 s
+```
+
+```
+film.scene:6:1-10: error E611: the program has a second film line
+  help: keep one
+```
+
 ## 4. The error model
 
 ### 4.1 An error
@@ -1947,6 +2088,10 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 | E425 | types | S17 | F takes N arguments, and this call gives M | the arguments F's signature lists |
 | E426 | types | S17 | F has no argument named A | one of the names F's signature lists |
 | E427 | types | K3 | the ends of R are written backwards: LOW is above HIGH | the lower end first, then the upper: LOW to HIGH UNIT, with LOW at most HIGH |
+| E428 | types | S60 | the shot runs the clock from F to T, and F is not before T | write the shot's from before its to |
+| E429 | types | S61 | the shot starts at S, before the shot before it ends at E | start the shot at E or later: a film runs its clock forward |
+| E430 | types | S62 | the film's N is not above zero | write N above zero |
+| E431 | types | S63 | the C at T lies outside the film, which lasts L s | put it inside the film, from 0 s to L s |
 | E501 | tiers | S30 | T is no tier of the ladder | the nearest labels |
 | E502 | tiers | S30 | this scene stands on Tier T, and C needs Tier T' (A) | tier T', or leave C out |
 | E503 | tiers | S33 | A is no assumption a scene may bend | the bendable ids, `world.py bends` |
@@ -1960,6 +2105,7 @@ it refuses for a reason the checker can see; each E901 found is a missing rule.
 | E607 | counts | S54 | NAME has two P lines | keep one |
 | E608 | counts | S56 | the force F of B is set twice over one span of time | another name, or spans that do not overlap |
 | E610 | counts | S28 | the model error "L" is stated twice | one line a label |
+| E611 | counts | S64 | the program has a second film line | keep one |
 | E701 | parts | S44 | no part PART.scene in this file's folder or in worlds/parts/ | the part's name |
 | E702 | parts | S45, D20 | the part PATH hashes to H', and worlds/scene.lock pins H | read the change, then `world.py pin` |
 | E703 | parts | S46 | the parts include one another: P1 ... Pn | break the cycle |
@@ -2036,6 +2182,7 @@ order on a fresh Scene. Its fields:
 | `watches` | each watch's label and the index of the call that made it |
 | `questions` | each `ask`, `compare`, `evidence` and `find`, as its checked tree with its types (W6 to W10) |
 | `defaults` | the default records (S35), each the construct and slot, the value, the assumption, the sentence |
+| `film` | the film statements (section 3.9), presentation only and no Scene call: `fps`, `size`, `shots` (layout, `from`, `to`, `seconds`, span), `captions` (`at`, text, span), `stills` (`at`, span); `null` where the program has none |
 
 I2. A call is a method of the Scene's public interface and its arguments by parameter name. Each argument holds:
 
@@ -2448,7 +2595,8 @@ K5. The canonical order of a program's statements, in groups separated by one bl
 10. the settings of things made and the schedules (phases 4 and 5 that are no watch), in the program's order;
 11. the watches;
 12. the stop;
-13. the questions: `ask`, `compare`, `evidence`, `find`, in the program's order.
+13. the questions: `ask`, `compare`, `evidence`, `find`, in the program's order;
+14. the film: the `film` line, then the shots, the captions and the stills, each in the program's order.
 
 The lowering orders the calls of one phase by these groups first and by the program's order within a group (I3), so a
 program and its printed form lower to one form. The order of declarations within group 9 is the program's: it fixes
@@ -2507,6 +2655,7 @@ interpreter. Its commands:
 | `lower FILE` | prints the intermediate form as JSON (I5) | T8 |
 | `run FILE` | checks, lowers, runs to the stop, and prints the readings and the answers | T8 |
 | `ask FILE EXPR` | runs the program once and prints the answer to one expression | T8 |
+| `render FILE --out DIR` | runs the program and renders its film: `film.mp4`, `stills/`, `README.md`, `run.log` | T12 |
 | `open FILE` | opens the sandbox with the program's Scene installed | T8 |
 | `write KEY` | the present writer's command, kept until the switch | M2, M8 |
 
@@ -2690,6 +2839,13 @@ of W1. `ask FILE EXPR` is the command that runs one reading of a program (sectio
 program once, types EXPR against the program's names by the checker (an expression of the grammar of `ask`, section
 2.3), and prints its answer by W6; `ask FILE --each` reads expressions one a line from the standard input against the
 same run, so a person questions one run for as long as they like. `open FILE` opens the sandbox, as on `main`.
+
+T12. `render FILE --out DIR` checks and lowers the program, then renders its film (section 3.9) by the machinery of
+`tools/film.py`: `viz/film/recorder.py` draws each frame from the scene's readings, ffmpeg writes `film.mp4`, `stills/`
+holds a PNG at each still, and `README.md` and `run.log` record the run, as `tools/film.py` writes them. A program with
+no film statement is shown by the default film. The rendering is one function of a form (`render_form` in
+`tools/scene_tools/render.py`), which the toolchain's `render FILE.world` calls too; the command only reads its
+arguments. A program with sweeps is refused (exit 2): a film shows one run.
 
 ### 9.7 The editor's grammar
 
@@ -3330,6 +3486,14 @@ amended where the ruling changes it.
   and the product rounded the range once more, so `45 deg` read one ulp wider than the preset's angle on each end. A
   power other than the first (`deg^2`) multiplies by the power of the factor `degrees(1)`, as before. `45 deg` and
   `degrees(45)` are one quantity, bit for bit.
+- note 153 (the owner: every preset, scene and film uses only the language), the film statements of section 3.9: a film
+  is the statements `film`, `shot`, `caption` and `still`, four keywords added to L9 (version 1 has 45); they are
+  presentation, lower into the form's own `film` section and never into a Scene call, and need no tier, as the header's
+  annotations need none (section 2.7). A shot's layout is one identifier (`heat_engine` for the layout "heat engine"),
+  as note 161 spells the words of a slot. `seconds` is a bare number of film seconds; `at` takes a time with its unit.
+  A film statement lies in a scene file only. The layout `plane` (a generic drawing of a scene's bodies on its axes, with
+  their trails and readings) is added to `viz/film`, since the default film needs one. The codes are E428 to E431 and
+  E611.
 - note 161 (owner's ruling, owner_notes_2026-10-11.md): every multi-word word of a word slot becomes one snake_case
   identifier in version 1: `explicit_euler`, `symplectic_euler`, `velocity_verlet`. The construct table's `words` take one
   identifier each with an `engine` column, which the lowering passes to the Scene (`velocity verlet`). The old two-word

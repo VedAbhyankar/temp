@@ -10,11 +10,11 @@
     python tools/world.py compile FILE     check and lower a program to its object file, FILE.form.json (toolchain)
     python tools/world.py link FILE        resolve an object's externals into the artifact, FILE.world (toolchain)
     python tools/world.py build FILE       compile and link in one: FILE.scene to FILE.world (toolchain)
-    python tools/world.py render FILE      film an artifact: a directory with film.mp4 and stills (toolchain)
     python tools/world.py run FILE         check, run to the stop, print the watches and the answers (T8); a .world too
     python tools/world.py ask FILE EXPR    answer one expression on one run (T8); --each reads them (T8)
     python tools/world.py open FILE        check a program, then open the sandbox with it (--run, --screenshot PATH); a .world too
     python tools/world.py find FILE        run the search of a find statement (W10), its cells in a record
+    python tools/world.py render FILE --out DIR   render the program's film (the film statements, or the default film) (T12)
 
 Each command is the module tools/scene_tools/COMMAND.py. The writer of a preset as a program (`write`) is retired (K1).
 The exit status is 0 when the work is done, 1 when a program holds an error, and 2 when the command line is malformed

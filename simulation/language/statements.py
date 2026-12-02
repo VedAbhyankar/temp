@@ -218,6 +218,7 @@ class _Checker:
             self.samples(alt)
         for alt in alternatives:
             self.statement(alt)
+        self.film(alternatives)
 
     def environment(self, alternatives):
         """The values the names of lets and params take, before the statements: lets in the order of their uses (S8),
@@ -336,6 +337,69 @@ class _Checker:
         for step in steps:
             out += f"[{step.text}]" if step.kind is K.NUMBER else f".{step.text}"
         return out
+
+    # ---- the film (S60 to S64) ------------------------------------------------------------------------------------
+
+    def film_time(self, expr, what):
+        """A film statement's time in seconds (S60): E401 where it is no time; None where it is not known."""
+        out = self.value(expr)
+        if not self.known(out) or not isinstance(out.type, types.QuantityType):
+            return None
+        if not (out.type.angle == 0 and _key(out.type) == TIME):
+            self.report("E401", expr.span, f"{what} is a time, and {self.text(expr.span)} is {_kind(out.type)}.",
+                        "write a time, such as 3 s.")
+            return None
+        return out.value.value
+
+    def film(self, alternatives):
+        """The film's statements: S60 (a shot's clock runs from before to), S61 (the clock runs forward from shot to
+        shot), S62 (a frame rate, a size and a shot's seconds above zero), S63 (a caption and a still inside the film),
+        and the layout's word (S15)."""
+        from simulation.language import film as film_module
+
+        previous_end, length = None, 0.0
+        shots = [a for a in alternatives if isinstance(a, S.Shot)]
+        for alt in alternatives:
+            if isinstance(alt, S.Film):
+                for token, name in ((alt.fps, "frame rate"), (alt.width, "width"), (alt.height, "height")):
+                    if token is not None and int(token.text) == 0:
+                        self.report("E430", token.span, f"the film's {name} is not above zero.",
+                                    f"write a {name} above zero.")
+        for alt in shots:
+            word = alt.layout.text
+            if word not in film_module.LAYOUTS:
+                self.report("E413", alt.layout.span,
+                            f"layout takes one of {', '.join(film_module.LAYOUTS)}; found {word}.")
+            start = self.film_time(alt.start, "a shot's from")
+            end = self.film_time(alt.end, "a shot's to")
+            if start is not None and end is not None:
+                if not start < end:
+                    self.report("E428", alt.start.span,
+                                f"the shot runs the clock from {self.text(alt.start.span)} to "
+                                f"{self.text(alt.end.span)}, and {self.text(alt.start.span)} is not before "
+                                f"{self.text(alt.end.span)}.")
+                if previous_end is not None and start < previous_end - 1e-15 * max(abs(start), 1e-300):
+                    self.report("E429", alt.start.span,
+                                f"the shot starts at {self.text(alt.start.span)}, before the shot before it ends at "
+                                f"{previous_end:g} s.", f"start the shot at {previous_end:g} s or later: a film runs its "
+                                "clock forward.")
+                previous_end = end
+            seconds = float(alt.seconds.text)
+            if not seconds > 0:
+                self.report("E430", alt.seconds.span, "the film's seconds of a shot is not above zero.",
+                            "write the seconds of the shot above zero, such as seconds 8.")
+            length += seconds
+        if not shots:
+            length = film_module.DEFAULT_SECONDS
+        for alt in alternatives:
+            if isinstance(alt, (S.Caption, S.Still)):
+                what = "a caption's at" if isinstance(alt, S.Caption) else "a still's at"
+                at = self.film_time(alt.at, what)
+                if at is not None and not 0.0 <= at <= length:
+                    kind = "caption" if isinstance(alt, S.Caption) else "still"
+                    self.report("E431", alt.at.span,
+                                f"the {kind} at {self.text(alt.at.span)} lies outside the film, which lasts "
+                                f"{length:g} s.", f"put the {kind} from 0 s to {length:g} s of the film's time.")
 
     def stop(self, alt):
         if alt.at is None:

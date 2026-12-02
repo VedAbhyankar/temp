@@ -19,15 +19,15 @@ def _clock(painter, scene, shot, context):
                      f"t = {scene.time.value:.6g} s")  # fmt: skip
 
 
-LAYOUTS = {"clock": _clock, "heat engine": heat_engine.draw, "gas blast": gas_blast.draw,
-           "light": light.draw, "plane": plane.draw, "reversed gas": reversed_gas.draw, "slinky": slinky.draw,
+LAYOUTS = {"plane": plane.draw, "clock": _clock, "heat engine": heat_engine.draw, "gas blast": gas_blast.draw,
+           "light": light.draw, "reversed gas": reversed_gas.draw, "slinky": slinky.draw,
            "slinky weight": slinky_weight.draw}
 LAYOUT_NOTES = {
+    "plane": plane.NOTES,
     "clock": ("The clock layout shows the scene's clock and nothing else.",),
     "heat engine": heat_engine.NOTES,
     "gas blast": gas_blast.NOTES,
     "light": light.NOTES,
-    "plane": plane.NOTES,
     "reversed gas": reversed_gas.NOTES,
     "slinky": slinky.NOTES,
     "slinky weight": slinky_weight.NOTES,

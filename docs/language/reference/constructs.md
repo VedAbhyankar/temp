@@ -2428,11 +2428,13 @@ The keywords are reserved (rule L9): a bare name may not be one of them. Each ro
 | `bend` | none in version 1 | 1 |
 | `between` | none in version 1 | 1 |
 | `by` | none in version 1 | 1 |
+| `caption` | none in version 1 | 1 |
 | `compare` | none in version 1 | 1 |
 | `dataset` | none in version 1 | 1 |
 | `each` | none in version 1 | 1 |
 | `evidence` | none in version 1 | 1 |
 | `exactly` | none in version 1 | 1 |
+| `film` | none in version 1 | 1 |
 | `find` | none in version 1 | 1 |
 | `from` | none in version 1 | 1 |
 | `in` | none in version 1 | 1 |
@@ -2452,6 +2454,8 @@ The keywords are reserved (rule L9): a bare name may not be one of them. Each ro
 | `quoted` | none in version 1 | 1 |
 | `reaches` | none in version 1 | 1 |
 | `scene` | none in version 1 | 1 |
+| `shot` | none in version 1 | 1 |
+| `still` | none in version 1 | 1 |
 | `stop` | none in version 1 | 1 |
 | `sweep` | none in version 1 | 1 |
 | `tier` | none in version 1 | 1 |

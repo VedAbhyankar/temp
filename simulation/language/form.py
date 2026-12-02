@@ -404,6 +404,74 @@ class Question:
 
 
 @dataclass(frozen=True)
+class Shot:
+    """A shot of the film (S60, S61): its layout word, the scene's clock it runs from and to (quantities in seconds),
+    and the seconds of film it lasts, as a float's `repr`."""
+
+    layout: str
+    start: QuantityValue
+    end: QuantityValue
+    seconds: str
+    span: str
+
+
+@dataclass(frozen=True)
+class Caption:
+    """A caption (S63): the film time it begins at (a quantity in seconds) and its text."""
+
+    at: QuantityValue
+    text: str
+    span: str
+
+
+@dataclass(frozen=True)
+class Still:
+    """A still (S63): the film time it is saved at (a quantity in seconds)."""
+
+    at: QuantityValue
+    span: str
+
+
+@dataclass(frozen=True)
+class Film:
+    """The film section of a form (I1): presentation, no Scene call. `fps` and `size` are None where the program states
+    none (the renderer's defaults stand); the shots, captions and stills are in the program's order."""
+
+    fps: int = None
+    size: tuple = None  # (width, height) in pixels
+    shots: tuple = ()
+    captions: tuple = ()
+    stills: tuple = ()
+
+
+def _encode_film(f):
+    if f is None:
+        return None
+    return {
+        "fps": f.fps,
+        "size": list(f.size) if f.size is not None else None,
+        "shots": [{"layout": s.layout, "from": encode_value(s.start), "to": encode_value(s.end),
+                   "seconds": s.seconds, "span": _check_span(s.span)} for s in f.shots],
+        "captions": [{"at": encode_value(c.at), "text": c.text, "span": _check_span(c.span)} for c in f.captions],
+        "stills": [{"at": encode_value(s.at), "span": _check_span(s.span)} for s in f.stills],
+    }
+
+
+def _decode_film(obj):
+    if obj is None:
+        return None
+    _keys(obj, ("fps", "size", "shots", "captions", "stills"), "a film")
+    return Film(
+        obj["fps"], tuple(obj["size"]) if obj["size"] is not None else None,
+        tuple(Shot(s["layout"], decode_value(s["from"]), decode_value(s["to"]), s["seconds"], _check_span(s["span"]))
+              for s in _each(obj["shots"], "shots")),
+        tuple(Caption(decode_value(c["at"]), c["text"], _check_span(c["span"]))
+              for c in _each(obj["captions"], "captions")),
+        tuple(Still(decode_value(s["at"]), _check_span(s["span"])) for s in _each(obj["stills"], "stills")),
+    )
+
+
+@dataclass(frozen=True)
 class Form:
     """The intermediate form of one program (I1), its questions included (B25b)."""
 
@@ -417,6 +485,7 @@ class Form:
     watches: tuple = ()  # Watch each
     questions: tuple = ()  # Question each, in the program's order (W6 to W10)
     defaults: tuple = ()  # Default each
+    film: Film = None  # the film statements, presentation only; None where the program has none (S60 to S64)
 
     def __post_init__(self):
         if any(not isinstance(q, Question) for q in self.questions):
@@ -468,6 +537,7 @@ def encode_form(f):
             }
             for d in f.defaults
         ],
+        "film": _encode_film(f.film),
     }
 
 
@@ -521,7 +591,7 @@ def _decode_source(obj):
 def decode_form(obj):
     """The form read back from its JSON object, every key checked (ValueError where it is not a form)."""
     _keys(obj, ("version", "source", "header", "tier", "axes", "params", "member", "calls", "watches", "questions",
-                "defaults"), "a form")
+                "defaults", "film"), "a form")
     if obj["version"] != VERSION:
         raise ValueError(f"this reader reads version {VERSION} of the language, not {obj['version']!r}")
     t = obj["tier"]
@@ -545,6 +615,7 @@ def decode_form(obj):
             Default(d["construct"], d["slot"], decode_value(d["value"]), d["assumption"], d["sentence"])
             for d in _each(obj["defaults"], "defaults")
         ),
+        film=_decode_film(obj["film"]),
     )
 
 

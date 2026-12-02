@@ -40,11 +40,11 @@ def test_extraction_again_changes_no_file(tmp_path):
 
 def test_counts_of_the_specification():
     examples = _examples()
-    assert len(examples["accepted"]) == 42
+    assert len(examples["accepted"]) == 44
     outs = {name: text for name, text in examples["golden"].items() if name.endswith(".out")}
-    assert len(outs) == 44  # the 43 refused examples and the illustration of section 4.2 (E5)
+    assert len(outs) == 49  # the 48 refused examples and the illustration of section 4.2 (E5)
     codes = {m.group(1) for text in outs.values() for m in re.finditer(r"error (E\d+):", text)}
-    assert len(codes) == 41
+    assert len(codes) == 46
 
 
 def test_every_accepted_program_is_error_free():
@@ -67,7 +67,7 @@ def test_each_golden_output_names_its_program_and_code():
 def test_the_golden_names_are_unique_per_code():
     names = [p.name for p in GOLDEN.glob("*.scene") if p.name not in SPRINT_CASES]
     assert len(names) == len(set(names))
-    assert len(names) == 44
+    assert len(names) == 49
 
 
 def test_the_extraction_keeps_a_sprint_case_it_does_not_name(tmp_path):

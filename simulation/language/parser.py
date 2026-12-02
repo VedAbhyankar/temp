@@ -39,8 +39,9 @@ from simulation.language.syntax import TokenKind as K
 # The statements' keywords (section 2.2) and the words of section 2.7's annotations, which a part file holds not (E202).
 STATEMENT_WORDS = (
     "tier", "let", "param", "sweep", "include", "bend", "model", "laws", "watch", "stop", "ask", "evidence", "compare",
-    "find",
+    "find", "film", "shot", "caption", "still",
 )
+FILM_WORDS = ("film", "shot", "caption", "still")  # presentation statements, which a part file holds not (E202)
 ANNOTATIONS = ("description", "follow", "view", "show", "strobe", "stacked", "steps", "saved")
 CONNECTIVES = ("on", "off", "from", "to", "by", "between", "and", "with", "in", "over")
 # The tokens that continue an expression after a NAME (G9, section 2.10 place 10): then the NAME begins it.
@@ -323,7 +324,7 @@ class _Parser:
             construct = self.construct()
             return S.Statement(alternative=construct, comments=(), span=self.node_span(start))
         if token.kind is K.KEYWORD and token.text in STATEMENT_WORDS:
-            if part and token.text in ("tier", "stop", "sweep", "include"):
+            if part and token.text in ("tier", "stop", "sweep", "include") + FILM_WORDS:
                 tail = "; the scene that includes it says when it ends." if token.text == "stop" else "."
                 self.part_holds(token, token.text, tail)
             lead = self.comments_at(start)
@@ -530,6 +531,54 @@ class _Parser:
             return S.Condition(keyword=token, expr=None, target=None, on=None, comments=(),
                                span=self.node_span(first))
         raise _Fail(self.pos, "watch", ['"reaches"', '"meets"', '"max"', '"min"'])
+
+    def st_film(self) -> S.Film:
+        first = self.pos
+        self.advance()
+        fps = width = height = None
+        if self.at(K.NAME, "fps"):
+            self.advance()
+            fps = self.integer("film")
+        if self.at(K.NAME, "size"):
+            self.advance()
+            width = self.integer("film")
+            self.expect(K.NAME, "film", "'x'", "x")
+            height = self.integer("film")
+        return S.Film(fps=fps, width=width, height=height, comments=(), span=self.node_span(first))
+
+    def st_shot(self) -> S.Shot:
+        first = self.pos
+        self.advance()
+        self.expect(K.NAME, "shot", "'layout'", "layout")
+        layout = self.name("shot")
+        self.expect_kw("from", "shot")
+        start = self.value("shot", word="to")
+        self.expect_kw("to", "shot")
+        end = self.value("shot", word="seconds")
+        self.expect(K.NAME, "shot", "'seconds'", "seconds")
+        seconds = self.expect(K.NUMBER, "shot", "NUMBER")
+        return S.Shot(layout=layout, start=start, end=end, seconds=seconds, comments=(), span=self.node_span(first))
+
+    def st_caption(self) -> S.Caption:
+        first = self.pos
+        self.advance()
+        self.expect_kw("at", "caption")
+        at = self.value("caption")
+        text = self.string("caption")
+        return S.Caption(at=at, text=text, comments=(), span=self.node_span(first))
+
+    def st_still(self) -> S.Still:
+        first = self.pos
+        self.advance()
+        self.expect_kw("at", "still")
+        return S.Still(at=self.value("still"), comments=(), span=self.node_span(first))
+
+    def integer(self, rule: str) -> Token:
+        """An INTEGER: a NUMBER with no point and no exponent (section 2.1)."""
+        token = self.peek()
+        if token.kind is K.NUMBER and _INTEGER.fullmatch(token.text):
+            return self.advance()
+        raise _Fail(self.pos, rule, ["an integer"])
 
     def st_stop(self) -> S.Stop:
         first = self.pos

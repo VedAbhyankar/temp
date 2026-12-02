@@ -40,7 +40,8 @@ SHOWS = (
 ANNOTATIONS = ("description", "follow", "view", "show", "strobe", "stacked", "steps", "saved")
 
 # The groups of K5. Group 1 holds the version line and the header (or the part's title), printed in one group.
-TIERS, INCLUDES, LETS, BENDS, SETTINGS, MODEL, DECLARATIONS, THINGS, WATCHES, STOP, QUESTIONS = range(3, 14)
+TIERS, INCLUDES, LETS, BENDS, SETTINGS, MODEL, DECLARATIONS, THINGS, WATCHES, STOP, QUESTIONS, FILM = range(3, 15)
+FILM_ORDER = {S.Film: 0, S.Shot: 1, S.Caption: 2, S.Still: 3}  # K5 group 14: the film's line, its shots, captions, stills
 PHASE_GROUP = {2: SETTINGS, 3: DECLARATIONS, 4: THINGS, 5: THINGS}
 
 _STRING_ESCAPE = re.compile(r'\\(["\\])')
@@ -401,6 +402,20 @@ class _Writer:
                 "find " + self.ident(alt.name) + " where " + self.expr(alt.quantity) + " = "
                 + self.expr(alt.target) + " within " + self.expr(alt.tolerance)
             )
+        if isinstance(alt, S.Film):
+            text = "film"
+            if alt.fps is not None:
+                text += " fps " + alt.fps.text
+            if alt.width is not None:
+                text += f" size {alt.width.text} x {alt.height.text}"
+            return text
+        if isinstance(alt, S.Shot):
+            return ("shot layout " + self.ident(alt.layout) + " from " + self.expr(alt.start) + " to "
+                    + self.expr(alt.end) + " seconds " + alt.seconds.text)
+        if isinstance(alt, S.Caption):
+            return "caption at " + self.expr(alt.at) + " " + alt.text.text
+        if isinstance(alt, S.Still):
+            return "still at " + self.expr(alt.at)
         raise PrinterError(f"no form of {type(alt).__name__}")
 
     def target(self, target):
@@ -486,12 +501,14 @@ class _Writer:
             S.Tier: TIERS, S.Include: INCLUDES, S.Let: LETS, S.Param: LETS, S.Sweep: LETS, S.Bend: BENDS,
             S.ModelError: MODEL, S.Laws: MODEL, S.Watch: WATCHES, S.Stop: STOP,
             S.Ask: QUESTIONS, S.Evidence: QUESTIONS, S.Compare: QUESTIONS, S.Find: QUESTIONS,
+            S.Film: FILM, S.Shot: FILM, S.Caption: FILM, S.Still: FILM,
         }[type(alt)]
         declares = alt.name.text if isinstance(alt, (S.Let, S.Param, S.Sweep)) else None
         uses = set()
         if group == LETS:
             _names_used(alt, uses)
-        return _Entry(group, 0, index, tuple(lines), declares, frozenset(uses))
+        sub = FILM_ORDER.get(type(alt), 0)
+        return _Entry(group, sub, index, tuple(lines), declares, frozenset(uses))
 
     def in_name_order(self, lets):
         """The lets, params and sweeps: each after the names it uses, the rest in the program's order (K5, group 5).

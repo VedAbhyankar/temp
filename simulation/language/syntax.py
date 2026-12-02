@@ -126,10 +126,11 @@ class Header:
 @dataclass(frozen=True)
 class Statement:
     """statement = tier | let | param | sweep | include | bend | model_error | laws | watch | stop | ask | evidence |
-    compare | find | construct ;"""
+    compare | find | film | shot | caption | still | construct ;"""
 
     alternative: Union[
-        Tier, Let, Param, Sweep, Include, Bend, ModelError, Laws, Watch, Stop, Ask, Evidence, Compare, Find, Construct
+        Tier, Let, Param, Sweep, Include, Bend, ModelError, Laws, Watch, Stop, Ask, Evidence, Compare, Find,
+        Film, Shot, Caption, Still, Construct
     ]
     comments: tuple[str, ...]
     span: Span = field(compare=False)
@@ -229,6 +230,48 @@ class Laws:
     """laws = "laws" NAME { NAME } NEWLINE ;"""
 
     names: tuple[Token, ...]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Film:
+    """film = "film" [ 'fps' INTEGER ] [ 'size' INTEGER 'x' INTEGER ] NEWLINE ;"""
+
+    fps: Optional[Token]
+    width: Optional[Token]
+    height: Optional[Token]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Shot:
+    """shot = "shot" 'layout' NAME "from" expr "to" expr 'seconds' NUMBER NEWLINE ;"""
+
+    layout: Token
+    start: Expr
+    end: Expr
+    seconds: Token
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Caption:
+    """caption = "caption" "at" expr STRING NEWLINE ;"""
+
+    at: Expr
+    text: Token
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Still:
+    """still = "still" "at" expr NEWLINE ;"""
+
+    at: Expr
     comments: tuple[str, ...]
     span: Span = field(compare=False)
 

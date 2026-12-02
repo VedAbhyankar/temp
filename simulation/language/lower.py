@@ -426,7 +426,33 @@ class _Lowering:
             questions=tuple(self._question(statement) for statement in self.statements
                             if isinstance(statement.alternative, (S.Ask, S.Compare, S.Evidence))),
             defaults=tuple(self._default(record) for record in self.records),
+            film=self._film(),
         )
+
+    def _film(self):
+        """The film section (S60 to S64): the film statements, presentation only, no Scene call. None where the program
+        has none."""
+        alts = [s for s in self.statements if isinstance(s.alternative, (S.Film, S.Shot, S.Caption, S.Still))]
+        if not alts:
+            return None
+
+        def time(expr):
+            return self._value(evaluate.expression(expr, file=self.file, sources=self.sources, env=self.env))
+
+        fps, size, shots, captions, stills = None, None, [], [], []
+        for statement in alts:
+            alt, span = statement.alternative, self._span_text(statement.span)
+            if isinstance(alt, S.Film):
+                fps = int(alt.fps.text) if alt.fps is not None else fps
+                size = (int(alt.width.text), int(alt.height.text)) if alt.width is not None else size
+            elif isinstance(alt, S.Shot):
+                seconds = repr(float(alt.seconds.text))
+                shots.append(F.Shot(alt.layout.text, time(alt.start), time(alt.end), seconds, span))
+            elif isinstance(alt, S.Caption):
+                captions.append(F.Caption(time(alt.at), _unquote(alt.text), span))
+            else:
+                stills.append(F.Still(time(alt.at), span))
+        return F.Film(fps, size, tuple(shots), tuple(captions), tuple(stills))
 
     def _values(self, resolution, strict: bool = True) -> list:
         """The lets and params, each evaluated once its names have values (the lets in their order of use, E310 aside)."""
@@ -512,7 +538,7 @@ class _Lowering:
             return self._watch(index, statement, alt)
         if isinstance(alt, S.Stop):
             return [self._stop(index, statement, alt)]
-        return []  # tier, let, param, ask, compare, evidence, find: no call (W3)
+        return []  # tier, let, param, ask, compare, evidence, find, film, shot, caption, still: no call (W3)
 
     # ---- questions (W6, I5; B25b) ---------------------------------------------------------------------------------
 

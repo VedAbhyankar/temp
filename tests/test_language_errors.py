@@ -69,10 +69,10 @@ def test_the_table_holds_the_90_codes_of_section_4_4_once_each():
             match = re.match(r"^\| ([EWK]\d{3}) \|", line)
             if match:
                 spec_codes.append(match.group(1))
-    assert len(spec_codes) == 91  # 90 codes of section 4.4 and E225 (note 161, D34)
-    assert len(set(spec_codes)) == 91
+    assert len(spec_codes) == 96  # 90 codes of section 4.4, E225 (note 161, D34) and the film codes E428 to E431 and E611 (note 153)
+    assert len(set(spec_codes)) == 96
     assert set(spec_codes) == set(errors.CODES)
-    assert len(errors.CODES) == 91
+    assert len(errors.CODES) == 96
 
 
 def test_the_phases_are_the_twelve_of_E1_and_each_code_sits_in_its_family_of_E2():
