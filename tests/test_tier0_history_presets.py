@@ -15,24 +15,18 @@ from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS
 from simulation.scene import Scene
 
 SECTIONS = ("### The question", "### The calculator's answer", "### In the scene",
-            "### Look", "### What it shows", "### Try", "### Build it yourself",
+            "### Look", "### What it shows", "### Try",
             "### Sources")  # fmt: skip
 
 
 @pytest.mark.parametrize("preset", TIER0_HISTORY_PRESETS, ids=lambda p: p.key)
-def test_each_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
+def test_each_explainer_has_its_sections_and_the_guide_shows_its_program(preset):
     text = preset.explainer
     positions = [text.find(section) for section in SECTIONS]
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
-    [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
-    by_hand = Scene()
-    namespace = {name: getattr(quantity, name) for name in quantity.__all__}
-    for module in (galileo, patriot, rate_law, units_dynamics, vector):  # what an explainer's code takes from the data
-        namespace.update(vars(module))
-    namespace.update(vars(tier0_history), scene=by_hand)
-    exec(code, namespace)
-    built = presets.load(preset)
-    assert readings.snapshot(by_hand) == readings.snapshot(built)
+    from tests.explainer_format import shows_its_program
+
+    assert shows_its_program(preset), f"{preset.key}: the Guide shows no program in place of the recipe"
 
 
 def test_the_patriot_lag_matches_every_row_of_the_gao_table_to_the_digit_printed():

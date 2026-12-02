@@ -24,6 +24,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 from figlib import page, plots  # noqa: E402
 from simulation import presets, readings, run_cache  # noqa: E402
 from simulation.presets.preset import EXPLAINERS  # noqa: E402
+from viz.program_section import explainer_with_program  # noqa: E402
 from mathematics.quantity import Quantity, SECOND  # noqa: E402
 
 FAMILIES = {
@@ -305,7 +306,7 @@ def build(tier):
                 body.append(f"<p><strong>The run failed:</strong> {html.escape(str(error))[:300]}</p>")
             ex = EXPLAINERS / f"{p.key}.md"
             if ex.exists():
-                body.append("<details open><summary>Explainer</summary>" + markdown(ex.read_text(), 1) + "</details>")
+                body.append("<details open><summary>Explainer</summary>" + markdown(explainer_with_program(p), 1) + "</details>")
             else:
                 lacking.append(f"{p.key}: no explainer file")
             if p.key in walk:

@@ -65,11 +65,11 @@ def test_joules_paddle_stands_in_tension_with_the_rise_he_measured_and_caloric_f
 
 
 SECTIONS = ("### The question", "### The calculator's answer", "### In the scene",
-            "### Look", "### What it shows", "### Try", "### Build it yourself",
+            "### Look", "### What it shows", "### Try",
             "### Sources")  # fmt: skip
 
 
-def test_each_history_explainer_has_its_sections_and_its_code_builds_the_same_scene():
+def test_each_history_explainer_has_its_sections_and_the_guide_shows_its_program():
     import re
 
     from mathematics import quantity
@@ -80,12 +80,9 @@ def test_each_history_explainer_has_its_sections_and_its_code_builds_the_same_sc
         text = preset.explainer
         positions = [text.find(section) for section in SECTIONS]
         assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
-        [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
-        by_hand = Scene()
-        namespace = {name: getattr(quantity, name) for name in quantity.__all__}
-        namespace.update(vars(tier3_history), scene=by_hand)
-        exec(code, namespace)
-        assert readings.snapshot(by_hand) == readings.snapshot(presets.load(preset))
+        from tests.explainer_format import shows_its_program
+
+        assert shows_its_program(preset), preset.key
 
 
 def test_a_heat_capacity_is_surely_positive():

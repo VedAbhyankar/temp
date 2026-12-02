@@ -30,3 +30,21 @@ def sections_in_order(text, sections=SECTIONS):
 def has_moment(text):
     """Whether a paragraph of `text` opens on a moment: "At t = 2.021 s, ..."."""
     return MOMENT.search(text) is not None
+
+
+def shows_its_program(preset):
+    """Whether the Guide's text for a cut-over preset holds its program, in the place the build recipe had, and no
+    Python recipe (viz/program_section.py)."""
+    from pathlib import Path
+
+    from viz.program_section import explainer_with_program
+
+    shown = explainer_with_program(preset)
+    program = Path(preset.program).read_text(encoding="utf-8")
+    return (
+        "### Build it yourself" not in shown
+        and "```python" not in shown
+        and sections_in_order(shown, ("### Try", "### The program"))
+        and program in shown
+        and shown.index("### The program") < shown.index("### Sources" if "### Sources" in shown else "```")
+    )

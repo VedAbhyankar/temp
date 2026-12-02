@@ -301,7 +301,6 @@ SECTIONS = (
     "### Look",
     "### What it shows",
     "### Try",
-    "### Build it yourself",
 )
 
 
@@ -696,41 +695,16 @@ def test_every_preset_is_built_by_the_scenes_public_calls_alone(preset):
 
 
 @pytest.mark.parametrize("preset", TIER1, ids=lambda preset: preset.key)
-def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
+def test_every_explainer_has_its_sections_and_the_guide_shows_its_program(preset):
     text = preset.explainer
     positions = [text.find(section) for section in SECTIONS]  # the "### " headings, in order
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
     assert re.search(
         r"^(?:At|From) t = [0-9.]+", text, re.MULTILINE
     ), f"{preset.key} has no moment-by-moment paragraph"
-    [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
+    from tests.explainer_format import shows_its_program
 
-    built_by_hand = Scene()
-    namespace = {
-        "scene": built_by_hand,
-        **{name: getattr(quantity, name) for name in quantity.__all__},
-        **{name: getattr(vector, name) for name in ("Vector", "Vector2", "Vector3")},
-        **{name: getattr(angles, name) for name in ("degrees", "polar", "spherical", "cos", "sin")},
-        "PI": angles.PI,
-        "surface_pull": surface_pull,  # the planet's pull, as the language writes it
-        "uniform_field_model_error": uniform_field_model_error,  # Stop 1: the field's own errors
-        "turning_model_error": turning_model_error,
-        "PER_SECOND": rate_law.PER_SECOND,  # A1.5 bent: a coupling is a rate
-        "curvilinear": curvilinear,
-        "helix": helix,
-    }
-    exec(code, namespace)
-    built_by_preset = presets.load(preset)
-    assert readings.snapshot(built_by_hand) == readings.snapshot(built_by_preset)
-    assert [readings.watch_label(built_by_hand, w) for w in built_by_hand.watches()] == [
-        readings.watch_label(built_by_preset, w) for w in built_by_preset.watches()
-    ]
-    assert [
-        (c.time.value, [a.value for a in c.acceleration]) for c in built_by_hand.scheduled_changes()
-    ] == [
-        (c.time.value, [a.value for a in c.acceleration])
-        for c in built_by_preset.scheduled_changes()
-    ]
+    assert shows_its_program(preset), f"{preset.key}: the Guide shows no program in place of the recipe"
 
 
 # --- the thought experiments ---------------------------------------------------------------
