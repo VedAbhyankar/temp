@@ -1,0 +1,25 @@
+language 1
+scene "A model rocket's thrust"
+  description "2 kg, 50 N up for 2 s on the Earth: 15.18 m/s^2, 30.36 m up at 30.36 m/s at burnout; top 77.289 m at 5.092 s; down at 9.059 s."
+  follow Rocket
+  view plane
+  strobe 0.5 s
+
+tier 2
+
+axes 2
+step 0.001 s
+planet earth
+
+body Rocket
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 2.0 kg
+
+force thrust on Rocket = (0.0 N, 50.0 N) from 0.0 s to 2.0 s
+
+watch w1: Rocket.y reaches 30.36 m
+watch w2: Rocket.v.y reaches 0.0 m/s
+watch w3: Rocket.y reaches 0.0 m
+
+stop when w3

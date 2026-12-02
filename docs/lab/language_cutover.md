@@ -205,3 +205,28 @@ The call order: the twelve presets of "equal (order)" keep the lowering's order 
 | ACCELERATION_OFF_CENTRE | 1 | equal |  |
 | CYCLOID_EVOLUTE | 1 | equal |  |
 | HANDEDNESS_SWEEP | 1 | equal |  |
+
+## Tier 2
+
+Tier 2 has 26 presets. 24 are built from `worlds/tier2/KEY.scene` and have no build function; `CUT_OVER` does not yet
+list "2". Every run, readings and evidence, equals its preset's; the verdicts are "equal" or "equal (order)" (O1), except
+the eight below, which read "equal run, calls differ" for cause T2-1.
+
+| Preset | Verdict | Cause |
+|---|---|---|
+| CANNON_PUSH, CART_AND_CAR, DOCKING, FIRST_LAW, MODEL_ROCKET, SKATERS_PUSH_APART, SKATERS_WITHOUT_THE_THIRD_LAW, THIRD_LAW_SWITCHED_OFF | equal run, calls differ | T2-1: the Python builds set a force from the start (`set_force`) and schedule its end; the form `force NAME on BODY = V [ from S [ to E ] ]` has no `to` without a `from`, so the program writes `from 0.0 s to E`, which calls `schedule_force` at 0 s. The runs are equal, and the scene's list of scheduled changes holds two more entries. The form `[ from <start> ] [ to <end> ]` (and the pair's) removes it, and the migration then writes no `from 0.0 s`. |
+| WEIGHED_WITHOUT_WEIGHT | stays Python | E301: the pair's name is one namespace (S4), and the preset names four pairs `spring`. |
+| DIRECTIONAL_INERTIA | stays Python | E502: `integrator velocity_verlet` needs Tier 5, and the preset stands on Tier 2. |
+
+Values with no cause the language can state, kept as ends: HOVER's rotor force (the weight at 10 m, the free-air
+gradient included; no function reads the field at a height), CANNON_PUSH's ball's acceleration (`field_at`, whose range
+differs from `surface_pull(earth)`), CROSSWIND_KICK's velocity (`spherical` has no function). Causes written: `polar(20
+m/s, 45 deg)` (MASSES_ON_ONE_PATH), `polar(100000 N, 45 deg)` and `polar(20 m/s, 45 deg)` (CANNON_PUSH), the pound force
+`0.45359237 kg * 9.80665 m/s^2` and its evidence line (MARS_CLIMATE_ORBITER).
+
+Evidence kept as Python functions, found by the key (`simulation/presets/evidence_kept.py`): MASSES_FALL_TOGETHER,
+CRATE_ON_THE_MOON, HAMMER_AND_FEATHER, the three third-law presets, ARISTOTLES_WORLD, DIRECTIONAL_INERTIA.
+
+`third_law off` is phase 1, and `printer.PHASE_GROUP` has no entry for phase 1 (K5 places it with the settings): the
+programs of SKATERS_WITHOUT_THE_THIRD_LAW and PAIR_PUSHES_ITSELF were written with `PHASE_GROUP[1] = SETTINGS` and stand
+after `step`.

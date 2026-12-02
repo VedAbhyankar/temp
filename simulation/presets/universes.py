@@ -15,18 +15,17 @@ from mathematics.quantity import (
     decimal,
 )
 from mathematics.vector import Vector, Vector2
-from physics.dynamics.closed_form import RESISTANCE
 from mathematics.units_dynamics import KILOGRAM, NEWTON
 from physics.gravitation.fields import PER_SECOND
 from physics.rotation import shapes
 from mathematics.units_oscillation import LIGHT, STIFFNESS
 from simulation.presets.evidence import (
-    aristotle_power,
     changing_g,
     inertia_anisotropy,
     negative_mass_fall,
 )
 from simulation.presets.preset import Preset
+from simulation.presets.programs import from_programs
 
 
 def momentum_from_nowhere(scene):
@@ -128,21 +127,6 @@ def growing_g(scene):
         mass=decimal("1", KILOGRAM),
     )
     scene.stop_at_time(decimal("20", SECOND))
-
-
-def aristotles_world(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
-    scene.set_planet("earth")
-    scene.bend("A2.3", decimal("10", RESISTANCE))
-    for name, mass, x in (("Light stone", "1", "0"), ("Heavy stone", "2", "1")):
-        scene.add_body(
-            name,
-            x=Vector2(decimal(x, METRE), decimal("10", METRE)),
-            v=Vector2(decimal("10", METRE_PER_SECOND), decimal("10", METRE_PER_SECOND)),
-            mass=decimal(mass, KILOGRAM),
-        )
-    scene.stop_at_time(decimal("4", SECOND))
 
 
 def four_axes_orbits(scene):
@@ -489,20 +473,7 @@ UNIVERSE_PRESETS = [
         strobe=decimal("0.5", SECOND),
         tier=5,
     ),
-    Preset(
-        "ARISTOTLES_WORLD",
-        "Aristotle's world: a thrown stone falls straight down",
-        "In Aristotle's world, v = F / R in a medium of 10 kg/s: stones of 1 kg and 2 kg thrown "
-        "at 10 m/s across and 10 m/s up lose the throw at once and fall straight down at 0.982 "
-        "and 1.964 m/s, equal distances in equal times; Galileo's folio 107v gives d as t^2.01, "
-        "and refutes the law by 278 standard deviations.",
-        aristotles_world,
-        evidence=aristotle_power,
-        focus="Heavy stone",
-        view="plane",
-        strobe=decimal("0.5", SECOND),
-        tier=2,
-    ),
+] + from_programs(2, ("ARISTOTLES_WORLD",)) + [
     Preset(
         "FOUR_AXES_ORBITS",
         "A space of four axes: no orbit holds",

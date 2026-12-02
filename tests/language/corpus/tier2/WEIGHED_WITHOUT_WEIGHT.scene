@@ -1,56 +1,51 @@
 language 1
 scene "Weighing without weight"
-axes 2
+  description "In deep space, with nothing to weigh against, a standard kilogram and an unknown body pushed apart by a spring move off at 5 and 1.35 m/s, and by a stiffer spring at 10 and 2.70 m/s: the ratio, 3.7, is the body's mass in kilograms, whatever the spring."
+  follow "Unknown body, spring A"
+  view plane
+  strobe 0.5 s
+
 tier 2
+
+axes 2
 step 0.01 s
 
 body "Standard kilogram, spring A"
+  x (0.5 m, 3.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (0.5, 3.0) m
-  v (0.0, 0.0) m/s
-
 body "Unknown body, spring A"
+  x (-0.5 m, 3.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 3.7 kg
-  x (-0.5, 3.0) m
-  v (0.0, 0.0) m/s
-
-# not yet: set_force_pair('obj1', 'obj2', 'spring')
-# not yet: schedule_force_pair('obj1', 'obj2', 'spring')
 body "Standard kilogram, spring B"
+  x (0.5 m, 1.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (0.5, 1.0) m
-  v (0.0, 0.0) m/s
-
 body "Unknown body, spring B"
+  x (-0.5 m, 1.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 3.7 kg
-  x (-0.5, 1.0) m
-  v (0.0, 0.0) m/s
-
-# not yet: set_force_pair('obj3', 'obj4', 'spring')
-# not yet: schedule_force_pair('obj3', 'obj4', 'spring')
 body "Unknown body, spring C"
+  x (0.5 m, -1.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 3.7 kg
-  x (0.5, -1.0) m
-  v (0.0, 0.0) m/s
-
 body "Second unknown, spring C"
+  x (-0.5 m, -1.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 7.4 kg
-  x (-0.5, -1.0) m
-  v (0.0, 0.0) m/s
-
-# not yet: set_force_pair('obj5', 'obj6', 'spring')
-# not yet: schedule_force_pair('obj5', 'obj6', 'spring')
 body "Standard kilogram, spring D"
+  x (0.5 m, -3.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
-  x (0.5, -3.0) m
-  v (0.0, 0.0) m/s
-
 body "Second unknown, spring D"
+  x (-0.5 m, -3.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 7.4 kg
-  x (-0.5, -3.0) m
-  v (0.0, 0.0) m/s
 
-# not yet: set_force_pair('obj7', 'obj8', 'spring')
-# not yet: schedule_force_pair('obj7', 'obj8', 'spring')
+pair spring between "Standard kilogram, spring A" and "Unknown body, spring A" = (10.0 N, 0.0 N) from 0.0 s to 0.5 s
+pair spring between "Standard kilogram, spring B" and "Unknown body, spring B" = (40.0 N, 0.0 N) from 0.0 s to 0.25 s
+pair spring between "Unknown body, spring C" and "Second unknown, spring C" = (7.4 N, 0.0 N) from 0.0 s to 1.0 s
+pair spring between "Standard kilogram, spring D" and "Second unknown, spring D" = (7.4 N, 0.0 N) from 0.0 s to 1.0 s
+
 stop at 2.0 s
-

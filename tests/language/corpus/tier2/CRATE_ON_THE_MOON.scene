@@ -1,23 +1,29 @@
 language 1
 scene "A crate on the Moon"
-axes 2
+  description "10 kg weighs 16.24 N on the Moon, yet 50 N still gives it 5 m/s^2, as on the Earth; from 5 m it lands at 2.4813 s."
+  follow "Pushed crate"
+  view plane
+  strobe 0.5 s
+
 tier 2
+
+axes 2
 step 0.001 s
 planet moon
 
 body "Pushed crate"
+  x (0.0 m, 5.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 10.0 kg
-  x (0.0, 5.0) m
-  v (0.0, 0.0) m/s
-
-force push on "Pushed crate" = (50.0, 0.0) N
 body "Dropped crate"
+  x (0.0 m, 5.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 10.0 kg
-  x (0.0, 5.0) m
-  v (0.0, 0.0) m/s
+
+force push on "Pushed crate" = (50.0 N, 0.0 N)
 
 watch w1: "Pushed crate".v.x reaches 5.0 m/s
 watch w2: "Pushed crate".y reaches 0.0 m
 watch w3: "Dropped crate".y reaches 0.0 m
-stop when w3
 
+stop when w3
