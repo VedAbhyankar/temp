@@ -1,0 +1,106 @@
+# The construct rows of Tier 13b (sprint K10 of docs/project/plans/language_spec.md, sections 2.8, 12.3 and 12.5; I6,
+# D28): special relativity's switch (relativity), gravity at light's speed (gravity_at_light_speed), a named event of
+# spacetime (event) and a light clock of two mirrors (light_clock). A row lives in the file of the earliest tier it needs
+# (D28): every row here is Tier 13b.
+#
+# The readings proper_time and lifetime are rows of readings.toml already (Tier 13b, reading the body's own clock and
+# its mean life); this file adds no reading.
+#
+# Open points (K10; the sprint's report):
+#  - light_clock's across: the spec's table writes `across <length>`, but physics/relativity/special/light_clock.py takes
+#    the displacement between the mirrors as a vector (_vector(across, METRE, ...)), and add_light_clock adds it to the
+#    place. The row's slot is `vector m`, the vector the Scene takes.
+#  - the assumption ids A13.19 (relativity), A13.21 (event) and A13.30 (gravity at light's speed) are cited as the spec
+#    gives them; physics/assumptions/tier13b.py does not register them on this branch (it registers A13.10 for a body's
+#    proper time and A13.28 for the light clock). The spec's A13.20 (a body's proper time and its mean life) is the
+#    watch of proper time and lifetime, not a row here.
+#  - the watch of proper time (W3): `watch W: B.proper_time reaches T` lowers to watch_proper_time(B, T) (A13.20). It is
+#    a statement, not a row, and lower.py refuses it as not lowered until the integrator lane builds that lowering. The
+#    test module's strict xfail names it.
+#  - the body's `lifetime` property (set_lifetime, A13.20) is a property of the body, not one of these four rows; the
+#    body's block in tier00.toml does not list it, so it waits on that block (a re-opening of Tier 0's body row).
+#  - relativity and gravity_at_light_speed are settings made before a run (phase 2, once: S53); event and light_clock are
+#    declarations (phase 3). The Scene refuses gravity at light's speed in a Newtonian scene (A13.30) at run time; the
+#    row cannot see the switch of relativity, so the lowering does not refuse it.
+#  - relativity's default is off (the spec's defaults table, A13.19): the default is no call, the Scene's own default,
+#    as gravitation's (tier05.toml).
+
+[[construct]]
+word = "relativity"
+forms = ["relativity <relativity>"]
+slots.relativity = { type = "switch", required = true, default = "off", assumption = "A13.19" }
+phase = 2
+once = true
+tier = "13b"
+assumption = "A13.19"
+since = 1
+# set_relativity(on) chooses Einstein's mechanics (True) or Newton's (False) before a run; the default off is no call.
+calls = [
+  { method = "set_relativity", args = { on = "relativity" }, when = "relativity" },
+]
+say = "the mechanics is Einstein's with relativity {relativity}, and Newton's with it off"
+slot_say = { relativity = "relativity is {relativity}" }
+example = "relativity on"
+
+[[construct]]
+word = "gravity_at_light_speed"
+forms = ["gravity_at_light_speed <gravity_at_light_speed>"]
+slots.gravity_at_light_speed = { type = "switch", required = true, default = "off", assumption = "A13.30" }
+phase = 2
+once = true
+tier = "13b"
+assumption = "A13.30"
+since = 1
+# set_gravity_at_light_speed(on) makes each body's pull travel at c (A13.30); the default off is no call.
+calls = [
+  { method = "set_gravity_at_light_speed", args = { on = "gravity_at_light_speed" }, when = "gravity_at_light_speed" },
+]
+say = "each body's pull reaches the others at the speed of light: gravity at light speed is {gravity_at_light_speed}"
+slot_say = { gravity_at_light_speed = "gravity at light speed is {gravity_at_light_speed}" }
+example = "gravity_at_light_speed on"
+
+[[construct]]
+word = "event"
+forms = ["event <name>"]
+slots.name = { type = "text", required = true }
+slots.time = { type = "quantity s", required = true, assumption = "A13.21" }
+slots.place = { type = "vector m", required = true, assumption = "A13.21" }
+phase = 3
+once = false
+tier = "13b"
+assumption = "A13.21"
+since = 1
+calls = [
+  { method = "add_event", args = { name = "name", t = "time", place = "place" } },
+]
+say = "the event {name} is the point of spacetime at time {time} and place {place}, read in any frame"
+slot_say = { time = "it is at time {time}", place = "it is at {place}" }
+example = '''
+event "Near door shuts"
+  time 5e-08 s
+  place (0.0, 0.0) m
+'''
+
+[[construct]]
+word = "light_clock"
+forms = ["light_clock <name>"]
+slots.name = { type = "text", required = true }
+slots.place = { type = "vector m", required = true, assumption = "A13.28" }
+slots.across = { type = "vector m", required = true, assumption = "A13.28" }
+slots.velocity = { type = "vector m/s", required = true, assumption = "A13.28" }
+phase = 3
+once = false
+tier = "13b"
+assumption = "A13.28"
+since = 1
+calls = [
+  { method = "add_light_clock", args = { name = "name", at = "place", across = "across", velocity = "velocity" } },
+]
+say = "the light clock {name} is two mirrors, the first at {place} and the second {across} from it, moving at {velocity}"
+slot_say = { place = "its first mirror is at {place}", across = "its second mirror is {across} from the first", velocity = "both mirrors move at {velocity}" }
+example = '''
+light_clock "At rest"
+  place (0.0, 0.0) m
+  across (0.0, 1.5) m
+  velocity (0.0, 0.0) m/s
+'''
