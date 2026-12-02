@@ -71,7 +71,7 @@ def test_no_fall_on_the_earth_is_given_minus_9_8_in_the_tier_0_presets():
     pulled = 0
     for preset in TIER0_PRESETS:  # the programs of the family (Tier 0 is cut over)
         lines = Path(preset.program).read_text(encoding="utf-8").splitlines()
-        body = [line for line in lines if line.startswith("  a ")]
+        body = [line for line in lines if line.startswith(("  a ", "accelerate "))]  # ROCKET's pull is scheduled
         assert not any("-9.8 m/s^2" in line for line in body), preset.key
         pulled += any("-surface_pull(earth)" in line for line in body)
     assert pulled == 8  # one name for the Earth's pull (A0.14)

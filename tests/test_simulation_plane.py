@@ -279,15 +279,18 @@ def test_step_sizes_compare_in_a_flat_scene():
     assert coarse["events"][0]["noticed"]["value"] > fine["events"][0]["noticed"]["value"]
 
 
-def test_an_empty_scene_takes_its_number_of_axes_and_a_line_keeps_its_own():
+def test_an_empty_scene_takes_its_number_of_axes_and_a_line_embeds_in_a_plane_and_back():
     scene = Scene()
     assert scene.axes == 1
     scene.set_axes(3)
     assert scene.axes == 3
     scene.set_axes(1)
     scene.add_object("Car", x=0.0 * METRE, v=decimal("6", MS), a=0.0 * MS2)
-    with pytest.raises(ValueError, match="keeps its one axis"):
-        scene.set_axes(2)  # a line's bodies are Tier 0's
+    scene.set_axes(2)  # A1.14, re-opened at Stop 1: a line's body moves along x of a plane, zero on y
+    assert scene.axes == 2
+    car = scene.objects()[0]
+    assert car.particle.v.components[0].value == 6.0 and car.particle.v.components[1].value == 0.0
+    scene.set_axes(1)  # lying on x with no mass, it is a line's again
     assert scene.axes == 1
     with pytest.raises(ValueError):
         Scene().set_axes(0)

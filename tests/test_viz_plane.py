@@ -526,7 +526,7 @@ def test_the_graphs_plot_the_component_chosen_beside_the_calculators_curve(windo
     assert window.graphs._titles[1] == "v_x (m/s)"
     from viz.refresh import CALCULATOR_SAMPLES  # the curves sit on a fixed grid since eb0d4945 (it was 160 even samples)
 
-    samples = readings.calculator_curve(window.scene, ball.id, CALCULATOR_SAMPLES, {})
+    samples = readings.calculator_curve_grid(window.scene, ball.id, CALCULATOR_SAMPLES, {})
     assert window.graphs._calculator[ball.id] == [(t, x[0], v[0]) for t, x, v in samples]
     rect = window.graphs._plot_rects()[0]
     assert "x = " in window.graphs.hover_text(QPointF(rect.center()))

@@ -927,7 +927,7 @@ def calculator_samples(scene, object_id, count=200):
     return samples
 
 
-def calculator_curve(scene, object_id, count, cache):
+def calculator_curve_grid(scene, object_id, count, cache):
     """The calculator's (t, x, v) for a body on a fixed grid of moments, for drawing only: no
     reading or figure is taken from these curves (performance.md, hot spot 4). The nth moment is
     the first recorded moment plus n spacings, the spacing the scene's step doubled as often as
