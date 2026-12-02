@@ -452,6 +452,11 @@ def _construct(row, where):
         if not isinstance(call, dict) or "method" not in call:
             raise TableError(f"{where}: {what}: each call is a table with its 'method'")
         _text(call["method"], where, what, "calls.method", _IDENTIFIER)
+        if "phase" in call:  # K4: a template's own phase, in place of the row's (I3)
+            _int(call["phase"], where, what, "calls.phase", minimum=PHASES_OF_I3[0])
+            if call["phase"] > PHASES_OF_I3[1]:
+                raise TableError(f"{where}: {what}: 'calls.phase' is {call['phase']}, and the phases are 1 to "
+                                 f"{PHASES_OF_I3[1]} (I3)")
 
     since = _int(row["since"], where, what, "since", minimum=1)
     built = _bool(row["built"], where, what, "built") if "built" in row else True

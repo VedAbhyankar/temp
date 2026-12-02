@@ -815,9 +815,10 @@ class _Lowering:
                 continue
             args = self._args(row, template, stated, record_owner)
             method = template["method"]
+            phase = template.get("phase", row.phase)  # K4: a schedule's template is phase 5 of I3, its row phase 4
             makes = (row.word, owner) if method in MAKERS and owner is not None else None
-            call = F.Call(method, row.phase, row.word, span, args)
-            out.append(_Pending(call, row.phase, GROUP_OF_PHASE[row.phase], index, makes, _refs(args)))
+            call = F.Call(method, phase, row.word, span, args)
+            out.append(_Pending(call, phase, GROUP_OF_PHASE[phase], index, makes, _refs(args)))
         return out
 
     def _current(self, key, row, stated, props):

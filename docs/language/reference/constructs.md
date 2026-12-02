@@ -18,6 +18,10 @@ Each example is checked as a whole program: the header `language 1` and `scene "
 - [`body`](#body)
 - [`metric`](#metric)
 - [`path`](#path)
+- [`force`](#force)
+- [`pair`](#pair)
+- [`third_law`](#third_law)
+- [`frame`](#frame)
 
 ## `axes`
 
@@ -503,6 +507,196 @@ Words, each with the tier that needs it:
 The explainer says: "the path is a {kind}, read at the scene's clock".
 
 The example of `path` above sets this property.
+
+
+## `force`
+
+Syntax:
+
+```
+force <name> on <body> = <value> [ from <start> [ to <end> ] ]
+```
+
+Phase 4, any number of times. The row needs tier 2, and the assumption A2.12 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | name force per body | none | yes | none | none | A2.12 | 2 |
+| body | ref body | none | yes | none | none | A2.12 | 2 |
+| value | vector N | M L T^-2 | yes | none | none | A2.12 | 2 |
+| start | quantity s | T | no | none | none | A2.12 | 2 |
+| end | quantity s | T | no | none | none | A2.12 | 2 |
+
+Scene calls:
+
+- `Scene.set_force(object_id=body, name=name, force=value)`, made unless `start` is given.
+- `Scene.schedule_force(object_id=body, time=start, name=name, force=value)`, made when `start` is given.
+- `Scene.schedule_force(object_id=body, time=end, name=name, force=none)`, made when `end` is given.
+
+The explainer says: "the body {body} is pushed by {value} under the force {name}".
+
+Example, the construct's own example:
+
+```scene
+axes 2
+body Cart
+  x (0.0, 0.0) m
+
+body Car
+  x (1.0, 0.0) m
+
+force push on Cart = (200.0, 0.0) N from 0 s to 2.0 s
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The scene's number of axes is 2.
+- A body named Cart.
+- Cart starts at (0.0, 0.0) m.
+- A body named Car.
+- Car starts at (1.0, 0.0) m.
+- The body Cart is pushed by (200.0, 0.0) N under the force push.
+- The run stops at 1 s.
+
+
+## `pair`
+
+Syntax:
+
+```
+pair <name> between <first> and <second> = <value> [ from <start> [ to <end> ] ]
+```
+
+Phase 4, any number of times. The row needs tier 2, and the assumption A2.18 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A2.18 | 2 |
+| first | ref body | none | yes | none | none | A2.18 | 2 |
+| second | ref body | none | yes | none | none | A2.18 | 2 |
+| value | vector N | M L T^-2 | yes | none | none | A2.18 | 2 |
+| start | quantity s | T | no | none | none | A2.18 | 2 |
+| end | quantity s | T | no | none | none | A2.18 | 2 |
+
+Scene calls:
+
+- `Scene.set_force_pair(first_id=first, second_id=second, name=name, force=value)`, made unless `start` is given.
+- `Scene.schedule_force_pair(first_id=first, second_id=second, time=start, name=name, force=value)`, made when `start` is given.
+- `Scene.schedule_force_pair(first_id=first, second_id=second, time=end, name=name, force=none)`, made when `end` is given.
+
+The explainer says: "the pair {name} pushes {first} by {value} and {second} by its reaction".
+
+Example, the construct's own example:
+
+```scene
+axes 2
+body Cart
+  x (0.0, 0.0) m
+
+body Car
+  x (1.0, 0.0) m
+
+pair spring between Cart and Car = (6.0, 0.0) N from 0 s to 1.0 s
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The scene's number of axes is 2.
+- A body named Cart.
+- Cart starts at (0.0, 0.0) m.
+- A body named Car.
+- Car starts at (1.0, 0.0) m.
+- The pair spring pushes Cart by (6.0, 0.0) N and Car by its reaction.
+- The run stops at 1 s.
+
+
+## `third_law`
+
+Syntax:
+
+```
+third_law <switch>
+```
+
+Phase 1, at most once. The row needs tier 2, and the assumption A2.18 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| switch | switch | none | yes | none | none | A2.19 | 2 |
+
+Scene calls:
+
+- `Scene.set_third_law(on=switch)`.
+
+The explainer says: "Newton's third law for pushes between two bodies is {switch}".
+
+Example, the construct's own example:
+
+```scene
+third_law off
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Newton's third law for pushes between two bodies is off.
+- The run stops at 1 s.
+
+
+## `frame`
+
+Syntax:
+
+```
+frame <body> [ turning <turning> ]
+```
+
+Phase 4, at most once. The row needs tier 2, and the assumption A2.20 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| body | ref body | none | yes | none | none | A2.20 | 2 |
+| turning | switch | none | no | off | turning off, the Scene's default (A6.13). | A6.13 | 2 |
+
+Scene calls:
+
+- `Scene.set_frame(rider_id=body, turning=turning)`.
+
+The explainer says: "the scene is read in the frame of {body}, turning {turning}".
+
+Example, the construct's own example:
+
+```scene
+axes 2
+body Cart
+  x (0.0, 0.0) m
+
+body Car
+  x (1.0, 0.0) m
+
+frame Cart turning on
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The scene's number of axes is 2.
+- A body named Cart.
+- Cart starts at (0.0, 0.0) m.
+- A body named Car.
+- Car starts at (1.0, 0.0) m.
+- The scene is read in the frame of Cart, turning on.
+- The run stops at 1 s.
 
 
 ## Keywords

@@ -1,0 +1,101 @@
+# The construct rows of Tier 2: the force (A2.12), the pair (A2.15, A2.18), the third law's switch (A2.19) and the frame
+# (A2.20) of docs/project/plans/language_spec.md, sections 2.8, 12.3 and 12.5 (sprint K4; I6, D28). A row lives in the
+# file of the earliest tier it needs (D28); each row's tier is 2, and each later word carries its own tier in slots.<name>.
+#
+# Open points, K4 (the sprint's report):
+#  - phase: section 2.8 gives the force and the pair one phase each (4). I3 puts the set calls in phase 4 (set_force,
+#    set_force_pair) and the schedules in phase 5 (schedule_force, schedule_force_pair). A row has one phase, so a call
+#    may carry its own `phase` in its template, which the lowering reads in place of the row's (K4 ruling; the loader
+#    checks it as the row's phase is checked). The schedule templates of force and pair say phase = 5.
+#  - third_law is a bend of A2.19 (set_third_law calls bend), so it is phase 1 of I3, as set_metric is (A0.43). Its
+#    row assumption is the spec's A2.18 (the pair's rule); the switch slot carries A2.19, the bent assumption.
+#  - frame: I3 names phase 2 for the scene's frame, but set_frame reads the rider body (`_massive(rider_id)`), so it
+#    needs the body declared (phase 3); it is phase 4, the settings of things already made. The rider must have a mass.
+#  - frame's turning switch (A6.13): a rigid body's orientation is read from its shape, a row of K8 not yet built, so
+#    `turning on` is refused at the run (ValueError) until K8; the row admits it, as set_frame does.
+#  - there is no `frame none` form: the spec's form gives a body only, and set_frame(None), the scene's own frame, is
+#    not reachable from the language yet (the default of A2.20 is the scene's own frame, which the program leaves unset).
+#  - a force's name is "name force per body" (D10, S4): names.py declares it in its body's namespace, so `force push on
+#    Cart` and `force push on Car` are two forces, and a force may repeat under one body (S56: E608 at overlap). The
+#    pair's name is text: one namespace, as the path's is.
+#  - the schedule's end call sets the force to none (the constant "none", W2), so the run turns it to Python's None.
+
+[[construct]]
+word = "force"
+forms = ["force <name> on <body> = <value> [ from <start> [ to <end> ] ]"]
+slots.name = { type = "name force per body", required = true }
+slots.body = { type = "ref body", required = true }
+slots.value = { type = "vector N", required = true }
+slots.start = { type = "quantity s", required = false }
+slots.end = { type = "quantity s", required = false }
+phase = 4
+once = false
+tier = "2"
+assumption = "A2.12"
+since = 1
+# Its three templates (section 2.8): set_force from the start; from a start, schedule_force at the start, and at the end
+# schedule_force with none (the end of the span). The schedules are phase 5 of I3, the set call phase 4 (K4 ruling).
+calls = [
+  { method = "set_force", args = { object_id = "body", name = "name", force = "value" }, unless = "start" },
+  { method = "schedule_force", args = { object_id = "body", time = "start", name = "name", force = "value" }, when = "start", phase = 5 },
+  { method = "schedule_force", args = { object_id = "body", time = "end", name = "name", force = "none" }, when = "end", phase = 5 },
+]
+say = "the body {body} is pushed by {value} under the force {name}"
+example = "force push on Cart = (200.0, 0.0) N from 0 s to 2.0 s"
+
+[[construct]]
+word = "pair"
+forms = ["pair <name> between <first> and <second> = <value> [ from <start> [ to <end> ] ]"]
+slots.name = { type = "text", required = true }
+slots.first = { type = "ref body", required = true }
+slots.second = { type = "ref body", required = true }
+slots.value = { type = "vector N", required = true }
+slots.start = { type = "quantity s", required = false }
+slots.end = { type = "quantity s", required = false }
+phase = 4
+once = false
+tier = "2"
+assumption = "A2.18"
+since = 1
+# set_force_pair sets the push on the first body and its reaction on the second (A2.18); with the third law off, the
+# first alone (A2.19). Its schedule is schedule_force_pair, phase 5, at the start and at the end (none, both ends).
+calls = [
+  { method = "set_force_pair", args = { first_id = "first", second_id = "second", name = "name", force = "value" }, unless = "start" },
+  { method = "schedule_force_pair", args = { first_id = "first", second_id = "second", time = "start", name = "name", force = "value" }, when = "start", phase = 5 },
+  { method = "schedule_force_pair", args = { first_id = "first", second_id = "second", time = "end", name = "name", force = "none" }, when = "end", phase = 5 },
+]
+say = "the pair {name} pushes {first} by {value} and {second} by its reaction"
+example = "pair spring between Cart and Car = (6.0, 0.0) N from 0 s to 1.0 s"
+
+[[construct]]
+word = "third_law"
+forms = ["third_law <switch>"]
+slots.switch = { type = "switch", required = true, assumption = "A2.19" }
+phase = 1
+once = true
+tier = "2"
+assumption = "A2.18"
+since = 1
+# set_third_law is a bend of A2.19 (A0.43), phase 1 of I3; it is made for the stated switch (a required slot).
+calls = [
+  { method = "set_third_law", args = { on = "switch" } },
+]
+say = "Newton's third law for pushes between two bodies is {switch}"
+example = "third_law off"
+
+[[construct]]
+word = "frame"
+forms = ["frame <body> [ turning <turning> ]"]
+slots.body = { type = "ref body", required = true }
+slots.turning = { type = "switch", required = false, default = "off", assumption = "A6.13" }
+phase = 4
+once = true
+tier = "2"
+assumption = "A2.20"
+since = 1
+# set_frame reads the rider body and its turning switch (A2.20, A6.13); it is set once in a program.
+calls = [
+  { method = "set_frame", args = { rider_id = "body", turning = "turning" } },
+]
+say = "the scene is read in the frame of {body}, turning {turning}"
+example = "frame Cart turning on"

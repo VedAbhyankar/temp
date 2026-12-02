@@ -553,22 +553,32 @@ class _Names:
             return
         match = signatures._match_forms(row, node.phrase.items)
         if match is not None:
+            body = self.body_of(row, match[1])
             for bound in match[1]:
-                self.bound(row, bound.name, bound.items, row.word)
+                self.bound(row, bound.name, bound.items, row.word, body=body)
         if node.block is not None:
             for child in node.block.constructs:
                 self.property(row, child)
 
-    def bound(self, row, name, items, kind_word):
+    @staticmethod
+    def body_of(row, bounds):
+        """The name of the body a construct's `ref body` slot names (K4: a force's name is per body), or None."""
+        for bound in bounds:
+            if row.slots.get(bound.name, {}).get("type") == "ref body" and bound.items:
+                return _item_name(bound.items[0])
+        return None
+
+    def bound(self, row, name, items, kind_word, body=None):
         slot = row.slots.get(name, {})
         slot_type = slot.get("type", "")
         for item in items:
             if item.connective is not None:
                 continue
-            if name == "name" and slot_type in ("text", "name"):
+            if name == "name" and (slot_type in ("text", "name") or slot_type.startswith("name ")):
                 token = _item_name(item)
-                if token is not None:
-                    self.declare(row.word, token)
+                if token is not None:  # S4, D10: a name "per body" (a force's) is in its body's namespace
+                    per_body = slot_type.endswith(" per body") and body is not None
+                    self.declare(row.word, token, owner=body.text if per_body else None)
                 continue
             if slot_type.startswith("word:"):
                 continue
