@@ -4,29 +4,31 @@ A ball is thrown straight up at 20 m/s. How high does it go, when does it stop, 
 
 ### The calculator's answer
 
-The ball's horizontal velocity is zero and its vertical velocity starts at v_0 = 20 m/s. Along y the motion is Tier 0's thrown ball: v_y = 20 - g t and y = 20 t - g t^2 / 2, with g = 9.82022 m/s^2 the Earth's pull at its surface (`surface_pull(earth)`). The ball stops rising when v_y = 0, at t = v_0 / g = 2.03661 s, and at the height v_0^2 / (2 g) = 20.3661 m. Its direction is the velocity over its length, T = v / |v| (A1.21), and that quotient exists only where the length lies above zero: at the apex the length is zero, so the direction has no value there.
+Along y it is a vertical throw: v_y = 20 − 9.820t, y = 20t − 4.910t². It stops rising at 20 / 9.820 = 2.037 s, v₀²/2g = 400 / 19.64 = 20.37 m up. Its direction is the unit tangent T = v / |v| (A1.21), which exists only where |v| is above zero: at the apex it has no value.
 
 ### In the scene
 
-A plane of two axes, stepped every millisecond. The Ball starts at the origin with v = (0, 20) m/s and a = (0, -surface_pull(earth)). A uniform-field model error of 6.3e-5 m/s^2 is carried, the first omitted term of the Earth's pull over the 20.37 m of the flight (2 g_R dh / R). The scene stops at 2.0366 s; with a step of 1 ms the first step past that moment is at 2.037 s.
+The Ball leaves the origin at (0, 20) m/s with the Earth's surface pull. The run stops at the first step past the apex, 2.037 s. The step is 1 ms.
 
 ### Look
 
-At t = 0 the velocity arrow is 20 m/s straight up, and the components read (0, 20) m/s, with no horizontal part to draw.
+At t = 0 s, the velocity arrow is 20 m/s straight up.
 
-At t = 1 s the ball is still rising: v = (0, 10.18) m/s, and the arrow is half its length at the start. The calculator's height is 15.09 m.
+At t = 1 s, the ball is at 15.09 m, still rising at 10.18 m/s: the arrow is half its starting length.
 
-At t = 2.037 s the run stops, 0.4 ms after the apex. The velocity reads (0, -0.00379497 ± 1.3e-7) m/s: its length is 0.00379 m/s, and its range lies wholly above zero, so the direction is defined and points down. The calculator's place is y = 20.3661 ± 1.3e-7 m, the top. The simulated place reads 20.376 ± 0.010 m. The difference is the forward Euler step's truncation, which the scene declares in the range (A1.7); the range holds the calculator's value.
+At t = 2.037 s, 0.4 ms past the apex, the ball is at the top, 20.37 m up, and its velocity reads −0.0038 m/s. Its range lies wholly below zero, so the direction is defined and points down; at the apex itself, 2.0366 s, which no step lands on, it would have no value.
 
 ### What it shows
 
-The arrow shrinks as the ball rises, reaches a point at the top, and reappears pointing down. The direction turns through zero length at a single moment, and a direction defined from the velocity alone has no value at that moment: the tangent is refused there, and the components keep their values. The height is a parabola in time, and the velocity passes through zero once, at 2.0366 s.
+The arrow shrinks as the ball rises, becomes a point at the top and reappears pointing down. The direction is defined from the velocity alone, so for that one moment it has no value, while the components pass smoothly through zero.
 
 ### Try
 
-Set the throw to 45 degrees at 20 m/s (`polar(20 m/s, 45 degrees)`). At its top the velocity is (14.142, 0) m/s, its length is 14.142 m/s, and the direction is (1, 0) at the top: the arrow shrinks to its horizontal part and stays a vector.
+Throw at 45°, `polar(20 m/s, 45°)`: at the top the velocity is (14.14, 0) m/s and the direction is (1, 0); the arrow shrinks to its horizontal part and keeps a length of 14.14 m/s. Throw straight up at 30 m/s: the apex comes at 3.055 s, 45.83 m up.
 
-Set the throw to 30 m/s straight up: the apex comes at 3.0551 s and the height is 45.83 m.
+### Where the model stops
+
+No air (A0.14).
 
 ### Build it yourself
 
