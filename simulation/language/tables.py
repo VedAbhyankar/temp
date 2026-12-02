@@ -310,7 +310,7 @@ def _function(row, where):
 CONSTRUCTS = TABLES / "constructs"
 _CONSTRUCT_FILE = re.compile(r"tier[0-9]+[a-z]?\.toml")
 _CONSTRUCT_REQUIRED = ("word", "forms", "slots", "phase", "once", "tier", "assumption", "calls", "since")
-_CONSTRUCT_OPTIONAL = ("owner", "block", "built", "say", "example", "slot_say")
+_CONSTRUCT_OPTIONAL = ("owner", "block", "built", "say", "example", "slot_say", "declares")
 PHASES_OF_I3 = (1, 6)
 
 
@@ -338,6 +338,7 @@ class ConstructRow:
     example: str | None
     where: str
     slot_say: dict = field(default_factory=dict)  # a property's sentence by slot (B27, T4.3): "{owner}'s mass is {mass}."
+    declares: str | None = None  # the kind of the name the row declares, where it is not the word (K9: static declares a body)
 
 
 @dataclass(frozen=True)
@@ -467,8 +468,9 @@ def _construct(row, where):
         if slot not in slots:
             raise TableError(f"{where}: {what}: slot_say names {slot!r}, which is no slot of the row")
         slot_say[slot] = _text(text, where, what, f"slot_say.{slot}")
+    declares = _text(row["declares"], where, what, "declares", _IDENTIFIER) if "declares" in row else None
     return ConstructRow(word, owner, tuple(forms), dict(slots), tuple(block), phase, once, tier, assumption,
-                        tuple(calls), since, built, say, example, where, slot_say)
+                        tuple(calls), since, built, say, example, where, slot_say, declares)
 
 
 # ---- The readings of S6 (build sprint B18b): tables/readings.toml -----------------------------------------------------

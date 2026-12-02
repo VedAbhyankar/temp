@@ -59,7 +59,7 @@ def engine_word(words: dict, text: str) -> str:
 
 NONE = "none"  # the constant that lowers to Python's None (W2), as the word none in the form
 AXIS_INDEX = {"x": 0, "y": 1, "z": 2}  # the Scene's axis numbers (scene._watched_axis)
-MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_path")  # the calls that declare a name
+MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_path", "add_static_body")  # the calls that declare a name
 _DIGITS = re.compile(r"[0-9]+")
 _INTEGER = re.compile(r"[0-9]+")
 

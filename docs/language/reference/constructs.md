@@ -18,10 +18,10 @@ Each example is checked as a whole program: the header `language 1` and `scene "
 - [`body`](#body)
 - [`metric`](#metric)
 - [`path`](#path)
-- [`gravitation`](#gravitation)
-- [`spring`](#spring)
-- [`remove_spring`](#remove_spring)
-- [`formulation`](#formulation)
+- [`static`](#static)
+- [`friction`](#friction)
+- [`solver`](#solver)
+- [`collisions`](#collisions)
 
 ## `axes`
 
@@ -509,227 +509,175 @@ The explainer says: "the path is a {kind}, read at the scene's clock".
 The example of `path` above sets this property.
 
 
-## `gravitation`
+## `static`
 
 Syntax:
 
 ```
-gravitation <switch>
+static <name>
 ```
 
-Phase 2, at most once. The row needs tier 5, and the assumption A5.1 introduces it (version 1).
+Phase 3, any number of times. The row needs tier 7, and the assumption A7.1 introduces it (version 1).
 
 Slots:
 
 | Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
 |---|---|---|---|---|---|---|---|
-| switch | switch | none | yes | off | switch off, the Scene's default (A5.1). | A5.1 | 5 |
+| name | text | none | yes | none | none | A7.1 | 7 |
+| x | vector m | L | yes | none | none | A7.1 | 7 |
+| angle | quantity angle | angle | no | zero | none | none | 7 |
 
 Scene calls:
 
-- `Scene.set_gravitation(on=switch)`, made when `switch` is given.
+- `Scene.add_static_body(name=name, x=x, shape=shape, orientation=angle)`.
 
-The explainer says: "the bodies with a mass pull one another: gravitation {switch} (A5.8)".
+The explainer says: "a static body named {name}, a floor or a wall that never moves".
 
 Example, the construct's own example:
 
 ```scene
-gravitation on
+static Floor
+  shape box 4.0 m by 1.0 m
+  x (0.0, -0.5) m
+```
+
+This example waits on a later sprint: E222, the shape property, which sprint K8 adds to tier06.toml.
+
+
+## `friction`
+
+Syntax:
+
+```
+friction between <first> and <second>
+```
+
+Phase 4, any number of times. The row needs tier 8, and the assumption A8.3 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| first | ref body | none | yes | none | none | A8.3 | 8 |
+| second | ref body | none | yes | none | none | A8.3 | 8 |
+| static | quantity 1 | dimensionless | yes | none | none | A8.3 | 8 |
+| kinetic | quantity 1 | dimensionless | yes | none | none | A8.3 | 8 |
+
+Scene calls:
+
+- `Scene.set_friction(first=first, second=second, static=static, kinetic=kinetic)`.
+
+The explainer says: "{first} and {second} rub: static friction {static}, kinetic friction {kinetic}".
+
+Example, the construct's own example:
+
+```scene
+body Floor
+  x 0.0 m
+body Ball
+  x 1.0 m
+
+friction between Floor and Ball
+  static 0.5
+  kinetic 0.4
 ```
 
 The checker holds no error in it. The explainer reads it as:
 
 - The scene is called "Example".
-- The bodies with a mass pull one another: gravitation on (A5.8).
+- A body named Floor.
+- Floor starts at 0.0 m, exact.
+- A body named Ball.
+- Ball starts at 1.0 m, exact.
+- Floor and Ball rub: static friction 0.5, exact, kinetic friction 0.4, exact.
+- 's static coefficient is 0.5, exact.
+- 's kinetic coefficient is 0.4, exact.
 - The run stops at 1 s.
 
 
-## `spring`
+## `solver`
 
 Syntax:
 
 ```
-spring <name> between <first> and <second>
-spring <name> between <first> and anchor at <point>
+solver <solver>
 ```
 
-Phase 3, any number of times. The row needs tier 9, and the assumption A9.1 introduces it (version 1).
+Phase 2, at most once. The row needs tier 7, and the assumption A7.5 introduces it (version 1).
 
 Slots:
 
 | Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
 |---|---|---|---|---|---|---|---|
-| name | text | none | yes | none | none | A9.1 | 9 |
-| first | ref body | none | yes | none | none | A9.1 | 9 |
-| second | ref body | none | no | none | none | A9.1 | 9 |
-| point | vector m | L | no | none | none | A9.1 | 9 |
-| stiffness | quantity N/m | M T^-2 | yes | none | none | A9.1 | 9 |
-| rest_length | quantity m | L | no | none | none | A9.1 | 9 |
-
-Scene calls:
-
-- `Scene.add_spring(name=name, first_id=first, second_id=second, stiffness=stiffness, rest_length=rest_length)`, made when `second` is given.
-- `Scene.add_spring(name=name, first_id=first, anchor=point, stiffness=stiffness, rest_length=rest_length)`, made when `point` is given.
-
-The explainer says: "the spring {name} joins {first} and its other end, stiffness {stiffness}".
-
-Example, the construct's own example:
-
-```scene
-body Dog
-  x (0.0, 0.0) m
-body Post
-  x (1.0, 0.0) m
-spring Leash between Dog and Post
-  stiffness 10.0 N/m
-  rest_length 1.0 m
-
-body Weight
-  x (0.0, -1.0) m
-spring Rope between Weight and anchor at (0.0, 5.0) m
-  stiffness 4.0 N/m
-```
-
-The checker holds no error in it. The explainer reads it as:
-
-- The scene is called "Example".
-- A body named Dog.
-- Dog starts at (0.0, 0.0) m.
-- A body named Post.
-- Post starts at (1.0, 0.0) m.
-- The spring Leash joins Dog and its other end, stiffness 10.0 N/m, which is 10.0 kg/s^2, exact.
-- The stiffness is 10.0 N/m, which is 10.0 kg/s^2, exact.
-- The rest length is 1.0 m, exact.
-- A body named Weight.
-- Weight starts at (0.0, -1.0) m.
-- The spring Rope joins Weight and its other end, stiffness 4.0 N/m, which is 4.0 kg/s^2, exact.
-- The stiffness is 4.0 N/m, which is 4.0 kg/s^2, exact.
-- The run stops at 1 s.
-
-
-## `spring stiffness`
-
-A property of `spring`, written in its block.
-
-Syntax:
-
-```
-stiffness <stiffness>
-```
-
-Phase 3, at most once. The row needs tier 9, and the assumption A9.1 introduces it (version 1).
-
-Slots:
-
-| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
-|---|---|---|---|---|---|---|---|
-| stiffness | quantity N/m | M T^-2 | yes | none | none | A9.1 | 9 |
-
-The explainer says: "the stiffness is {stiffness}".
-
-The example of `spring` above sets this property.
-
-
-## `spring rest_length`
-
-A property of `spring`, written in its block.
-
-Syntax:
-
-```
-rest_length <rest_length>
-```
-
-Phase 3, at most once. The row needs tier 9, and the assumption A9.1 introduces it (version 1).
-
-Slots:
-
-| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
-|---|---|---|---|---|---|---|---|
-| rest_length | quantity m | L | no | none | none | A9.1 | 9 |
-
-The explainer says: "the rest length is {rest_length}".
-
-The example of `spring` above sets this property.
-
-
-## `remove_spring`
-
-Syntax:
-
-```
-remove_spring <name>
-```
-
-Phase 4, any number of times. The row needs tier 9, and the assumption A9.17 introduces it (version 1).
-
-Slots:
-
-| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
-|---|---|---|---|---|---|---|---|
-| name | text | none | yes | none | none | A9.17 | 9 |
-
-Scene calls:
-
-- `Scene.remove_spring(name=name)`, made when `name` is given.
-
-The explainer says: "the spring {name} is taken away".
-
-Example, the construct's own example:
-
-```scene
-remove_spring Leash
-```
-
-The checker holds no error in it. The explainer reads it as:
-
-- The scene is called "Example".
-- The spring Leash is taken away.
-- The run stops at 1 s.
-
-
-## `formulation`
-
-Syntax:
-
-```
-formulation <field> <formulation>
-```
-
-Phase 2, any number of times. The row needs tier 5, and the assumption A5.12 introduces it (version 1).
-
-Slots:
-
-| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
-|---|---|---|---|---|---|---|---|
-| field | word: gravitation \| planet | none | yes | none | none | A5.15 | 5 |
-| formulation | word: force \| potential | none | yes | none | none | A5.12 | 5 |
+| solver | word: tier_7 \| tier_8 | none | no | tier_7 | solver tier_7, the Scene's default (A7.5). | A7.5 | 7 |
 
 Words, each with the tier that needs it:
 
 | Slot | Word | Tier | Assumption |
 |---|---|---|---|
-| field | gravitation | 5 | A5.15 |
-| field | planet | 5 | A5.12 |
-| formulation | force | 5 | A5.12 |
-| formulation | potential | 5 | A5.12 |
+| solver | tier_7 | 7 | A7.5 |
+| solver | tier_8 | 8 | A8.20 |
 
 Scene calls:
 
-- `Scene.set_formulation(name=field, formulation=formulation)`, made when `formulation` is given.
+- `Scene.set_solver(kind=solver)`, made when `solver` is given.
 
-The explainer says: "the field {field} acts by its {formulation} formulation".
+The explainer says: "the scene's solver is {solver}".
 
 Example, the construct's own example:
 
 ```scene
-formulation gravitation potential
+solver tier_8
 ```
 
 The checker holds no error in it. The explainer reads it as:
 
 - The scene is called "Example".
-- The field gravitation acts by its potential formulation.
+- The scene's solver is tier 8.
+- The run stops at 1 s.
+
+
+## `collisions`
+
+Syntax:
+
+```
+collisions <collisions>
+```
+
+Phase 2, at most once. The row needs tier 4, and the assumption A4.8 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| collisions | word: elastic \| stick \| contact \| none | none | no | none | collisions none, the Scene's default (A4.8). | A4.8 | 4 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| collisions | elastic | 4 | A4.8 |
+| collisions | stick | 4 | A4.8 |
+| collisions | contact | 7 | A7.1 |
+| collisions | none | 0 | A4.8 |
+
+Scene calls:
+
+- `Scene.set_collisions(kind=collisions)`, made when `collisions` is given.
+
+The explainer says: "the bodies collide by {collisions}".
+
+Example, the construct's own example:
+
+```scene
+collisions contact
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The bodies collide by contact.
 - The run stops at 1 s.
 
 

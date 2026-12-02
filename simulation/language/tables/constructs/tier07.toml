@@ -1,0 +1,101 @@
+# The construct rows of Tier 7 (sprint K9 of docs/project/plans/language_spec.md, sections 12.3 and 12.5; I6, D28): the
+# static body (A7.1), friction between two bodies (A8.3) and the solver (A7.5, A8.20). Each row: word; forms (section
+# 2.8's signatures with each hole named by its slot); slots, each with its type, required, and its default with the
+# default's assumption (S36); phase (I3); once (S53); tier and assumption; calls (W1 templates); since; say (T4);
+# example (T10); declares (the kind the row's name takes, where it is not the word).
+#
+# Open points, left as the brief and the specification give them (see the sprint's report):
+#  - static: its shape is a property (section 2.8) whose row K8 adds to tier06.toml. Until then `shape` is no slot, so the
+#    template's argument `shape` names no slot and the lowering refuses the construct as waiting (NotLowered), and the
+#    matcher reads a `shape` property as E222. The test pins this, as the body row does (test_language_tier00.py).
+#    add_static_body takes a required shape (its signature has no default), so no template omits it.
+#  - static declares a body (`declares = "body"`): a static floor is named where a body is wanted (friction's `ref body`),
+#    as the run registers it under ("body", name) (run.py MAKERS). Without the field names.py declares the kind "static"
+#    and friction's references give E306.
+#  - friction: the spec's table gives tier 7, but the engine's set_friction calls self._tier8("friction"), which makes the
+#    scene's solver Tier 8's (simulation/scene.py), and A8.3 is an entry of physics/assumptions/tier8.py. The row states
+#    its tier as 8, so a Tier 7 program with friction is refused (E502), and the row keeps the file the brief names. D28
+#    puts a row in the file of the earliest tier it needs, which is tier08.toml; the owner or the coordinator decides
+#    the move (a boundary to correct in the specification, rule 8).
+#  - friction's repose: the spec writes `repose <angle>`, but set_friction takes repose as None, Dieterich's three numbers
+#    (mu0, b, c) or a SaturatingRepose (A8.24), none of them an angle. No slot is given, so `repose` is refused (E222)
+#    until the owner says what the property is. Not built.
+#  - friction's static and kinetic are slots of the row (named in its block, as body's x and v are). Their type is
+#    "quantity 1" (dimensionless): the engine's checked_friction requires a DIMENSIONLESS quantity, and a plain number
+#    reaches it as one.
+#  - solver: the words tier_7 and tier_8 are the engine's strings "tier 7" and "tier 8" (SOLVERS), one identifier each
+#    (note 161). tier_8 needs Tier 8 (A8.20, the Scene's docstring); tier_7 is the impulse solver of A7.5. The row's
+#    default is the Scene's (tier_7); it makes no call unless stated.
+#  - collisions: K6 owns this row (docs/project/plans/language_spec.md, section 12.3), and its file is tier04.toml. K6 is
+#    not on this branch, so the row is placed here as the brief allows, with all four words and their tiers from section
+#    2.8 (elastic and stick 4, contact 7, none 0). When K6 lands, its tier04.toml holds the row and this copy is removed:
+#    a second top-level row of the same word is a TableError (tables.py). The row's tier is 4, its earliest stated word.
+
+[[construct]]
+word = "static"
+forms = ["static <name>"]
+slots.name = { type = "text", required = true }
+slots.x = { type = "vector m", required = true }
+slots.angle = { type = "quantity angle", required = false, default = "zero", assumption = "none" }
+phase = 3
+once = false
+tier = "7"
+assumption = "A7.1"
+since = 1
+declares = "body"
+# add_static_body(name, x, shape, orientation): the shape argument names K8's slot, pending until K8 (see the header).
+calls = [
+  { method = "add_static_body", args = { name = "name", x = "x", shape = "shape", orientation = "angle" } },
+]
+say = "a static body named {name}, a floor or a wall that never moves"
+slot_say = { x = "{owner} stands at {x}", angle = "{owner} is turned by {angle}" }
+example = "static Floor\n  shape box 4.0 m by 1.0 m\n  x (0.0, -0.5) m"
+
+[[construct]]
+word = "friction"
+forms = ["friction between <first> and <second>"]
+slots.first = { type = "ref body", required = true }
+slots.second = { type = "ref body", required = true }
+slots.static = { type = "quantity 1", required = true, assumption = "A8.3" }
+slots.kinetic = { type = "quantity 1", required = true, assumption = "A8.3" }
+phase = 4
+once = false
+tier = "8"
+assumption = "A8.3"
+since = 1
+calls = [
+  { method = "set_friction", args = { first = "first", second = "second", static = "static", kinetic = "kinetic" } },
+]
+say = "{first} and {second} rub: static friction {static}, kinetic friction {kinetic}"
+slot_say = { static = "{owner}'s static coefficient is {static}", kinetic = "{owner}'s kinetic coefficient is {kinetic}" }
+example = "friction between Floor and Ball\n  static 0.5\n  kinetic 0.4"
+
+[[construct]]
+word = "solver"
+forms = ["solver <solver>"]
+slots.solver = { type = "word: tier_7 | tier_8", required = false, default = "tier_7", assumption = "A7.5", words = { tier_7 = { tier = "7", assumption = "A7.5", engine = "tier 7" }, tier_8 = { tier = "8", assumption = "A8.20", engine = "tier 8" } } }
+phase = 2
+once = true
+tier = "7"
+assumption = "A7.5"
+since = 1
+calls = [
+  { method = "set_solver", args = { kind = "solver" }, when = "solver" },
+]
+say = "the scene's solver is {solver}"
+example = "solver tier_8"
+
+[[construct]]
+word = "collisions"
+forms = ["collisions <collisions>"]
+slots.collisions = { type = "word: elastic | stick | contact | none", required = false, default = "none", assumption = "A4.8", words = { elastic = { tier = "4", assumption = "A4.8", engine = "elastic" }, stick = { tier = "4", assumption = "A4.8", engine = "stick" }, contact = { tier = "7", assumption = "A7.1", engine = "contact" }, none = { tier = "0", assumption = "A4.8", engine = "none" } } }
+phase = 2
+once = true
+tier = "4"
+assumption = "A4.8"
+since = 1
+calls = [
+  { method = "set_collisions", args = { kind = "collisions" }, when = "collisions" },
+]
+say = "the bodies collide by {collisions}"
+example = "collisions contact"
