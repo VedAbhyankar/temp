@@ -568,11 +568,15 @@ class _Names:
 
     @staticmethod
     def body_of(row, bounds):
-        """The name of the body a construct's `ref body` slot names (K4: a force's name is per body), or None."""
+        """The names of the bodies a construct's `ref body` slots name (K4: a force's name is per body; a pair's is in the
+        namespace of each of its two bodies, as the Scene keeps it, A2.18), as a tuple of tokens."""
+        found = []
         for bound in bounds:
             if row.slots.get(bound.name, {}).get("type") == "ref body" and bound.items:
-                return _item_name(bound.items[0])
-        return None
+                token = _item_name(bound.items[0])
+                if token is not None:
+                    found.append(token)
+        return tuple(found)
 
     def bound(self, row, name, items, kind_word, body=None):
         slot = row.slots.get(name, {})
@@ -583,9 +587,10 @@ class _Names:
             if name == "name" and (slot_type in ("text", "name") or slot_type.startswith("name ")):
                 token = _item_name(item)
                 if token is not None:  # S4, D10: a name "per body" (a force's) is in its body's namespace
-                    per_body = slot_type.endswith(" per body") and body is not None
+                    per_body = slot_type.endswith(" per body") and bool(body)
                     # K9: a static body is a body where one is wanted (row.declares)
-                    self.declare(row.declares or row.word, token, owner=body.text if per_body else None)
+                    for owner in (body if per_body else (None,)):
+                        self.declare(row.declares or row.word, token, owner=owner.text if owner is not None else None)
                 continue
             if slot_type.startswith(("word:", "word pair:")):  # K13: a word pair's words are words and declare no name
                 continue
