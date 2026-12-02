@@ -10,9 +10,8 @@ GALILEOS_INCLINED_PLANE (`tier0_worlds._plane_evidence`): its measurements are b
 with the sigmas of two models of the folio's errors (`folio_fit`, `model_sigmas`), and are no records of a dataset,
 so no `dataset KEY "label"` names them; the unit the plane implies is a fit over them.
 
-Tier 2 keeps nine (language_spec.md 11.4, M14), each a function of the scene's readings that the lines cannot state
-(docs/lab/language_cutover.md lists each with its reason): MARS_CLIMATE_ORBITER (`tier0_history._mco_evidence`: the
-prediction is the quotient of two exact unit scales, which no literal states to the same ends), MASSES_FALL_TOGETHER
+Tier 2 keeps eight (language_spec.md 11.4, M14), each a function of the scene's readings that the lines cannot state
+(docs/lab/language_cutover.md lists each with its reason): MASSES_FALL_TOGETHER
 (`tier2._falling_evidence`: the weights per mass of the bodies read from the run, and the Eotvos ratio of two
 datasets' masses), CRATE_ON_THE_MOON (`tier2._moon_evidence`: the Moon's pull from its GM and mean radius, carried
 by the free-air gradient), HAMMER_AND_FEATHER (`tier2_thought.equal_falls`: the accelerations of the two bodies at
@@ -45,10 +44,6 @@ def found_by(key):
     the program's lines must state it."""
     if key in LACKING:
         return None
-    if key == "MARS_CLIMATE_ORBITER":
-        from simulation.presets.tier0_history import _mco_evidence
-
-        return _mco_evidence
     if key == "MASSES_FALL_TOGETHER":
         from simulation.presets.tier2 import _falling_evidence
 

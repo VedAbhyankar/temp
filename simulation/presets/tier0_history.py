@@ -17,7 +17,6 @@ from mathematics.quantity import (
 )
 from mathematics.vector import Vector2
 from mathematics.units_dynamics import KILOGRAM, NEWTON
-from simulation.datasets.mars_climate_orbiter import MARS_CLIMATE_ORBITER
 from simulation.datasets.timed_falls import TIMED_FALLS
 from simulation.datasets.patriot import GAO_TABLE, MILE, PATRIOT, SCUD_MILES_PER_HOUR
 from simulation.presets.preset import Preset
@@ -88,32 +87,6 @@ def leibniz_living_force(scene):
     scene.stop_when(scene.watch_position(light.id, 0.0 * METRE, axis=1))
 
 
-def mars_climate_orbiter(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.001", SECOND))
-    zero = 0.0 * METRE_PER_SECOND
-    for name, unit, y in (
-        ("As flown: the file's figures in lbf s", POUND_FORCE_SECOND, "0"),
-        ("As navigated: the same figures read as N s", NEWTON_SECOND, "-1"),
-    ):
-        craft = scene.add_body(
-            name,
-            x=Vector2(0.0 * METRE, decimal(y, METRE)),
-            v=Vector2(zero, zero),
-            mass=CRAFT,
-        )
-        for n, figure in enumerate(FILE_IMPULSES):
-            start = decimal(str(2 * n + 1), SECOND)
-            thrust = decimal(figure, DIMENSIONLESS) * unit / decimal("1", SECOND)
-            scene.schedule_force(
-                craft.id, start, "thrusters", Vector2(thrust, 0.0 * NEWTON)
-            )
-            scene.schedule_force(
-                craft.id, start + decimal("1", SECOND), "thrusters", None
-            )
-    scene.stop_at_time(decimal("10", SECOND))
-
-
 def unmodelled_share():
     """The share of each impulse the navigation left out: 1 - 1/4.4482216152605."""
     return 1.0 - NEWTON_SECOND / POUND_FORCE_SECOND
@@ -129,17 +102,6 @@ def _living_force_evidence(scene):
     return [
         ("Living force: the effect as m v^2", decimal("2", DIMENSIONLESS), power),
         ("Quantity of motion: the effect as m v", decimal("1", DIMENSIONLESS), power),
-    ]
-
-
-def _mco_evidence(scene):
-    """The exact scale of a pound-force second beside the board's printed 4.45 (A0.40)."""
-    return [
-        (
-            "1 lbf s / 1 N s, exact",
-            POUND_FORCE_SECOND / NEWTON_SECOND,
-            MARS_CLIMATE_ORBITER["Factor the impulses were low"],
-        )
     ]
 
 
@@ -162,16 +124,4 @@ TIER0_HISTORY_PRESETS = from_programs(
         tier=3,
         evidence=_living_force_evidence,
     ),
-    Preset(
-        "MARS_CLIMATE_ORBITER",
-        "Mars Climate Orbiter: pounds read as newtons",
-        "Thruster impulses written in lbf s and read as N s pass every dimension check, since "
-        "both are impulses: the craft as navigated gains 1/4.448 of the velocity the craft as "
-        "flown gains.",
-        mars_climate_orbiter,
-        focus="As flown: the file's figures in lbf s",
-        view="plane",
-        tier=2,
-        evidence=_mco_evidence,
-    ),
-]
+] + from_programs(2, ("MARS_CLIMATE_ORBITER",))

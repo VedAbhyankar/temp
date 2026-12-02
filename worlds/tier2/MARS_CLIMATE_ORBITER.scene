@@ -18,13 +18,15 @@ body "As navigated: the same figures read as N s"
   v (0.0 m/s, 0.0 m/s)
   mass 1000.0 kg
 
-force thrusters on "As flown: the file's figures in lbf s" = (4.4482216152605 N (4.448221615260498 to 4.448221615260501), 0.0 N) from 1.0 s to 2.0 s
-force thrusters on "As flown: the file's figures in lbf s" = (4.4482216152605 N (4.448221615260498 to 4.448221615260501), 0.0 N) from 3.0 s to 4.0 s
-force thrusters on "As flown: the file's figures in lbf s" = (4.4482216152605 N (4.448221615260498 to 4.448221615260501), 0.0 N) from 5.0 s to 6.0 s
-force thrusters on "As flown: the file's figures in lbf s" = (4.4482216152605 N (4.448221615260498 to 4.448221615260501), 0.0 N) from 7.0 s to 8.0 s
+force thrusters on "As flown: the file's figures in lbf s" = (0.45359237 kg * 9.80665 m/s^2, 0.0 N) from 1.0 s to 2.0 s
+force thrusters on "As flown: the file's figures in lbf s" = (0.45359237 kg * 9.80665 m/s^2, 0.0 N) from 3.0 s to 4.0 s
+force thrusters on "As flown: the file's figures in lbf s" = (0.45359237 kg * 9.80665 m/s^2, 0.0 N) from 5.0 s to 6.0 s
+force thrusters on "As flown: the file's figures in lbf s" = (0.45359237 kg * 9.80665 m/s^2, 0.0 N) from 7.0 s to 8.0 s
 force thrusters on "As navigated: the same figures read as N s" = (1.0 N, 0.0 N) from 1.0 s to 2.0 s
 force thrusters on "As navigated: the same figures read as N s" = (1.0 N, 0.0 N) from 3.0 s to 4.0 s
 force thrusters on "As navigated: the same figures read as N s" = (1.0 N, 0.0 N) from 5.0 s to 6.0 s
 force thrusters on "As navigated: the same figures read as N s" = (1.0 N, 0.0 N) from 7.0 s to 8.0 s
 
 stop at 10.0 s
+
+evidence "1 lbf s / 1 N s, exact": 0.45359237 * 9.80665 against dataset MARS_CLIMATE_ORBITER "Factor the impulses were low"
