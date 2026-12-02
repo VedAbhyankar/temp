@@ -16,16 +16,16 @@
 #  - field_source's phase is a plain number in radians (the Scene takes a float, default 0.0): the `number` type, default 0.
 #  - field_grid's polarization, layer, loss and matched_layer are not slots of the row (the spec's signature omits them);
 #    the Scene's defaults stand.
-#  - moving_charge: the spec's K18 row names its call add_charge, which is FieldSpace's method, not the Scene's. The
-#    Scene's method that makes a driven point charge on a path is add_driven_charge (A11.53), so the row's call is that.
+#  - moving_charge: the spec's K18 row names its call add_charge, which is FieldSpace's method; the Scene's method that
+#    makes a driven point charge on a path is add_driven_charge (A11.53), so the row's call is that.
 #    Its `path` slot is a reference of kind path: the run must register a path's name as the object add_path returned
 #    (run.py registers bodies, strings and systems by their names; a path is not among them yet). Until it does, the
 #    example's lowering stands and its run waits.
 #  - field_formulation: the Scene's formulations are FORMULATIONS (grid, retarded, instantaneous). The Scene's docstring
 #    cites A11.49 for them, which physics/assumptions/tier11c.py does not register; the row cites A11.48 (the instantaneous
 #    field is a limit), the nearest registered id.
-#  - speed_of_light: the spec's table bends A13.25 for this row. That id is not in physics/assumptions/ on this branch
-#    (the Scene's docstring cites A11.51, not registered either); the row cites A13.25 as the spec gives it.
+#  - speed_of_light: the spec's table bends A13.25 for this row. That id is missing from physics/assumptions/ on this
+#    branch, and so is the A11.51 the Scene's docstring cites; the row cites A13.25 as the spec gives it.
 #  - field_grid's and field_source's grid slots are references of kind field_grid. The run must register add_field_grid's
 #    name under ("field_grid", name), as it registers a string under ("string", name) (K13, run.py); until then a source
 #    or probe on a grid does not resolve at run time. The lowering and the examples are unaffected.
@@ -83,6 +83,11 @@ calls = [
 say = "the current {name} on the grid {grid} drives {kind} along component {component}, at {place}, of amplitude {amplitude}"
 slot_say = { kind = "it is {kind}", place = "it sits at {place}", component = "it drives component {component}", amplitude = "its amplitude is {amplitude}", angular_frequency = "its angular frequency is {angular_frequency}", phase = "its phase is {phase} rad", width = "its width is {width}", delay = "its delay is {delay}" }
 example = '''
+field_grid "Line"
+  cells 200
+  cell 0.01 m
+  boundary absorbing
+
 field_source "Antenna" on "Line"
   kind oscillating
   place 0.5 m
@@ -108,6 +113,11 @@ calls = [
 say = "the probe {name} on the grid {grid} records the field at {place}"
 slot_say = { place = "it sits at {place}" }
 example = '''
+field_grid "Line"
+  cells 200
+  cell 0.01 m
+  boundary absorbing
+
 probe "Near" on "Line"
   place 0.5 m
 '''
@@ -129,6 +139,12 @@ calls = [
 say = "the moving charge {name} carries {charge} along the path {path}, its field retarded from its own past"
 slot_say = { charge = "it carries {charge}", path = "it moves along {path}" }
 example = '''
+path "Lap"
+  kind constant_acceleration
+  x 0.0 m
+  v 1.0 m/s
+  a 0.0 m/s^2
+
 moving_charge "Mover"
   charge 1e-06 C
   path "Lap"

@@ -68,6 +68,12 @@ Each example is checked as a whole program: the header `language 1` and `scene "
 - [`loop`](#loop)
 - [`magnet`](#magnet)
 - [`monopole`](#monopole)
+- [`field_grid`](#field_grid)
+- [`field_source`](#field_source)
+- [`probe`](#probe)
+- [`moving_charge`](#moving_charge)
+- [`field_formulation`](#field_formulation)
+- [`speed_of_light`](#speed_of_light)
 
 ## `axes`
 
@@ -3128,6 +3134,311 @@ The checker holds no error in it. The explainer reads it as:
 - The magnetic pole Pole sits at (0.0, 0.0) m, with the strength 1.0 A m, which is 1.0 m A, exact.
 - Place is stated, with no sentence in its row.
 - Strength is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `field_grid`
+
+Syntax:
+
+```
+field_grid <name>
+```
+
+Phase 3, any number of times. The row needs tier 11c, and the assumption A11.35 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A11.35 | 11c |
+| cells | count | dimensionless | yes | none | none | A11.35 | 11c |
+| cell | quantity m | L | yes | none | none | A11.35 | 11c |
+| courant | number | none | no | 0.5 | courant 0.5, the Scene's default (A11.36). | A11.36 | 11c |
+| boundary | word: periodic \| conducting \| absorbing | none | yes | none | none | A11.41 | 11c |
+| origin | vector m | L | no | none | none | A11.35 | 11c |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| boundary | periodic | 11c | A11.41 |
+| boundary | conducting | 11c | A11.41 |
+| boundary | absorbing | 11c | A11.41 |
+
+Scene calls:
+
+- `Scene.add_field_grid(name=name, cells=cells, cell=cell, courant=courant, boundary=boundary, origin=origin)`, its object built by `simulation.language.engine_values.grid_cells(count=cells)`.
+
+The explainer says: "the field grid {name} has {cells} cells, each {cell} wide, its Courant number {courant} and its edges {boundary}".
+
+Example, the construct's own example:
+
+```scene
+field_grid "Line"
+  cells 200
+  cell 0.01 m
+  courant 0.5
+  boundary absorbing
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The field grid Line has Build(builder='simulation.language.engine_values.grid_cells', args={'count': Count(n=200)}) cells, each 0.01 m, exact wide, its Courant number 0.5 and its edges absorbing.
+- It has 200 cells.
+- Each cell is 0.01 m, exact wide.
+- Its Courant number is 0.5.
+- Its edges are absorbing.
+- The run stops at 1 s.
+
+
+## `field_source`
+
+Syntax:
+
+```
+field_source <name> on <grid>
+```
+
+Phase 3, any number of times. The row needs tier 11c, and the assumption A11.37 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A11.37 | 11c |
+| grid | ref field_grid | none | yes | none | none | A11.37 | 11c |
+| kind | word: oscillating \| pulse \| switched | none | yes | none | none | A11.37 | 11c |
+| place | vector m | L | yes | none | none | A11.42 | 11c |
+| component | count | dimensionless | yes | none | none | A11.42 | 11c |
+| amplitude | quantity A/m | L^-1 I | yes | none | none | A11.37 | 11c |
+| angular_frequency | quantity rad/s | T^-1 angle | no | none | none | A11.37 | 11c |
+| phase | number | none | no | 0 | phase 0, the Scene's default (A11.37). | A11.37 | 11c |
+| width | quantity s | T | no | none | none | A11.37 | 11c |
+| delay | quantity s | T | no | none | none | A11.37 | 11c |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| kind | oscillating | 11c | A11.37 |
+| kind | pulse | 11c | A11.37 |
+| kind | switched | 11c | A11.37 |
+
+Scene calls:
+
+- `Scene.add_field_source(name=name, grid=grid, kind=kind, at=place, component=component, amplitude=amplitude, angular_frequency=angular_frequency, phase=phase, width=width, delay=delay)`.
+
+The explainer says: "the current {name} on the grid {grid} drives {kind} along component {component}, at {place}, of amplitude {amplitude}".
+
+Example, the construct's own example:
+
+```scene
+field_grid "Line"
+  cells 200
+  cell 0.01 m
+  boundary absorbing
+
+field_source "Antenna" on "Line"
+  kind oscillating
+  place 0.5 m
+  component 1
+  amplitude 1.0 A/m
+  angular_frequency 6.28e8 rad/s
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Field_grid is stated, with no sentence in its row.
+- It has 200 cells.
+- Each cell is 0.01 m, exact wide.
+- Its edges are absorbing.
+- The current Antenna on the grid Line drives oscillating along component 1, at 0.5 m, exact, of amplitude 1.0 A/m, exact.
+- It is oscillating.
+- It sits at 0.5 m, exact.
+- It drives component 1.
+- Its amplitude is 1.0 A/m, exact.
+- Its angular frequency is 6.28e8 rad/s, exact.
+- The run stops at 1 s.
+
+
+## `probe`
+
+Syntax:
+
+```
+probe <name> on <grid>
+```
+
+Phase 3, any number of times. The row needs tier 11c, and the assumption A11.42 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A11.42 | 11c |
+| grid | ref field_grid | none | yes | none | none | A11.42 | 11c |
+| place | vector m | L | yes | none | none | A11.42 | 11c |
+
+Scene calls:
+
+- `Scene.add_probe(name=name, grid=grid, at=place)`.
+
+The explainer says: "the probe {name} on the grid {grid} records the field at {place}".
+
+Example, the construct's own example:
+
+```scene
+field_grid "Line"
+  cells 200
+  cell 0.01 m
+  boundary absorbing
+
+probe "Near" on "Line"
+  place 0.5 m
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Field_grid is stated, with no sentence in its row.
+- It has 200 cells.
+- Each cell is 0.01 m, exact wide.
+- Its edges are absorbing.
+- The probe Near on the grid Line records the field at 0.5 m, exact.
+- It sits at 0.5 m, exact.
+- The run stops at 1 s.
+
+
+## `moving_charge`
+
+Syntax:
+
+```
+moving_charge <name>
+```
+
+Phase 3, any number of times. The row needs tier 11c, and the assumption A11.43 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A11.43 | 11c |
+| charge | quantity C | T I | yes | none | none | A11.43 | 11c |
+| path | ref path | none | yes | none | none | A11.43 | 11c |
+
+Scene calls:
+
+- `Scene.add_driven_charge(name=name, charge=charge, path=path)`.
+
+The explainer says: "the moving charge {name} carries {charge} along the path {path}, its field retarded from its own past".
+
+Example, the construct's own example:
+
+```scene
+path "Lap"
+  kind constant_acceleration
+  x 0.0 m
+  v 1.0 m/s
+  a 0.0 m/s^2
+
+moving_charge "Mover"
+  charge 1e-06 C
+  path "Lap"
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The path Lap, a curve prescribed in closed form.
+- The path is a constant_acceleration, read at the scene's clock.
+- The start is at 0.0 m.
+- The start velocity is 1.0 m/s.
+- The acceleration is 0.0 m/s^2.
+- The moving charge Mover carries 1e-06 C, exact along the path Lap, its field retarded from its own past.
+- It carries 1e-06 C, exact.
+- It moves along Lap.
+- The run stops at 1 s.
+
+
+## `field_formulation`
+
+Syntax:
+
+```
+field_formulation <formulation>
+```
+
+Phase 2, at most once. The row needs tier 11c, and the assumption A11.48 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| formulation | word: grid \| retarded \| instantaneous | none | yes | none | none | A11.48 | 11c |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| formulation | grid | 11c | A11.48 |
+| formulation | retarded | 11c | A11.48 |
+| formulation | instantaneous | 11c | A11.48 |
+
+Scene calls:
+
+- `Scene.set_field_formulation(kind=formulation)`.
+
+The explainer says: "the electromagnetic field is {formulation}".
+
+Example, the construct's own example:
+
+```scene
+field_formulation retarded
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The electromagnetic field is retarded.
+- The run stops at 1 s.
+
+
+## `speed_of_light`
+
+Syntax:
+
+```
+speed_of_light <speed>
+```
+
+Phase 2, at most once. The row needs tier 11c, and the assumption A13.25 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| speed | quantity m/s | L T^-1 | yes | none | none | A13.25 | 11c |
+
+Scene calls:
+
+- `Scene.set_speed_of_light(c=speed)`.
+
+The explainer says: "light travels at {speed} in this universe".
+
+Example, the construct's own example:
+
+```scene
+speed_of_light 10.0 m/s
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Light travels at 10.0 m/s, exact in this universe.
 - The run stops at 1 s.
 
 

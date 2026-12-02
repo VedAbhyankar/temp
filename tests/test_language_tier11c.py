@@ -7,6 +7,7 @@ say, slot_say and example (I6). Every row's example matches its form through sig
 of the Scene whose parameters it takes; every example lowers to the calls of its row. The field grid's boundary has no
 default (the ruling of section 12.5, part 3, item 4): a program that leaves it out is refused with E605.
 
+The examples are self-contained: a source or a probe declares its grid before it, and a moving charge declares its path.
 The waiting cases are strict xfails that name their mechanism: the builder engine_values.grid_cells (a grid's cell counts
 as the Scene's tuple) and the run's naming of a grid and of a path by their names (run.py). The corpus of
 tests/language/corpus/tier11c checks and lowers, its "# not yet:" lines naming the K18 calls.
@@ -32,13 +33,6 @@ PHASES = {"field_grid": 3, "field_source": 3, "probe": 3, "moving_charge": 3, "f
 ONCE = {"field_formulation": True, "speed_of_light": True}
 ASSUMPTIONS = {"field_grid": "A11.35", "field_source": "A11.37", "probe": "A11.42", "moving_charge": "A11.43",
                "field_formulation": "A11.48", "speed_of_light": "A13.25"}
-# The examples that need their grid or path declared before them (the matcher and the lowering read names, D9). The
-# grids are one-axis lines, the scene's header of the field words; the path is a circle in a two-axis scene.
-GRID = 'field_grid "Line"\n  cells 200\n  cell 0.01 m\n  boundary absorbing\n'
-PREREQUISITES = {"field_source": GRID, "probe": GRID,
-                 "moving_charge": 'path "Lap"\n  kind circle\n  centre (0.0, 0.0) m\n  radius 1.0 m\n'
-                                  '  phase 0.0 rad\n  rate 1.0 rad/s\n'}
-LINE_WORDS = ("field_grid", "field_source", "probe")
 CORPUS_PROGRAMS = 12  # the Tier 11c programs of tests/language/corpus/tier11c
 # The Scene calls that the corpus's "# not yet:" lines name for the K18 words (the lines are comments until the words land).
 K18_CORPUS_METHODS = {"add_field_grid", "add_field_source", "add_probe", "add_driven_charge", "set_field_formulation",
@@ -62,14 +56,11 @@ def _program(text):
     return tuple(_construct(tokens, [_construct(child) for child in children]) for tokens, children in tops)
 
 
-def _header(word):
-    axes = 1 if word in LINE_WORDS else 2
-    return f'language 1\nscene "Example"\naxes {axes}\ntier 11c\n'
+HEADER = 'language 1\nscene "Example"\naxes 1\ntier 11c\n'
 
 
-def _lowered(table, word, example):
-    text = PREREQUISITES.get(word, "") + example + "\nstop at 1e-3 s\n"
-    return lower.lower(_header(word) + text, file="example.scene", table=table)
+def _lowered(table, example):
+    return lower.lower(HEADER + example + "\nstop at 1e-3 s\n", file="example.scene", table=table)
 
 
 def test_the_tier11c_rows_are_in_the_tier11c_file_with_their_fields(table):
@@ -108,8 +99,7 @@ def test_the_boundary_words_are_the_three_of_A11_41(table):
 @pytest.mark.parametrize("word", TIER11C_WORDS)
 def test_each_example_matches_its_form_through_the_matcher(table, word):
     row = table.top[word]
-    text = PREREQUISITES.get(word, "") + row.example
-    constructs = _program(text)
+    constructs = _program(row.example)
     assert word in {construct.word.text for construct in constructs}, row.example
     for construct in constructs:
         if construct.word.text == word:
@@ -137,7 +127,7 @@ def test_every_call_names_a_scene_method_with_the_parameters_it_takes(table, wor
 @pytest.mark.parametrize("word", TIER11C_WORDS)
 def test_each_example_lowers_to_the_calls_of_its_row(table, word):
     row = table.top[word]
-    form = _lowered(table, word, row.example)
+    form = _lowered(table, row.example)
     made = [call.method for call in form.calls if call.word == word]
     assert made == [call["method"] for call in row.calls], (word, made)
 
@@ -159,14 +149,14 @@ def test_the_grid_cells_builder_exists():
                                        "name)]), as a string is by add_string (K13), so a source or probe on it resolves")
 @pytest.mark.parametrize("word", ("field_source", "probe"))
 def test_a_source_and_a_probe_on_a_grid_make_their_calls_in_a_scene(table, word):
-    made = run.make_calls(_lowered(table, word, table.top[word].example))
+    made = run.make_calls(_lowered(table, table.top[word].example))
     assert made.failed is None, made.failed
 
 
 @pytest.mark.xfail(strict=True, reason="waits on run.py: a path is named by its add_path call (names[('path', name)] = the "
                                        "object add_path returned), so the moving charge's path reference resolves")
 def test_a_moving_charge_on_a_named_path_makes_its_calls_in_a_scene(table):
-    made = run.make_calls(_lowered(table, "moving_charge", table.top["moving_charge"].example))
+    made = run.make_calls(_lowered(table, table.top["moving_charge"].example))
     assert made.failed is None, made.failed
 
 
