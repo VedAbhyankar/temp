@@ -30,7 +30,7 @@ Set the acceleration to 4 m/s²: 40 m/s and 200 m at 10 s.
 
 ### Where the model stops
 
-The acceleration is given outright and never fades (A0.14); a real car's falls as its speed rises.
+The acceleration is given outright and holds at every speed (A0.14); a real car's falls as its speed rises.
 
 ### Build it yourself
 
