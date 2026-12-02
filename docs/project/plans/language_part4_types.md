@@ -302,7 +302,7 @@ let L[_i] = I[_i, _j] * I[_j, _k]
 ```
 
 ```
-l.scene:6:13-34: error E456: the free indices of the right-hand side are _i, _k, and the left-hand side names _i.
+l.scene:3:13-33: error E456: the free indices of the right-hand side are _i, _k, and the left-hand side names _i.
   help: write let L[_i, _k] = ..., or contract _k with another factor.
 ```
 
@@ -506,3 +506,304 @@ in place of E.x / c is refused at its own check (K-16) with E461, section 2.2. T
 connection of a metric (Misner, Thorne and Wheeler, *Gravitation*, 1973, equation 8.24b); the result is no tensor, and
 section 2.4 gives its type. `result` is the value a function-form definition returns; the form is part 3's definition
 with a function's signature in place of a construct's (section 5.2).
+
+## 2. Units and dimensions through tensors
+
+### 2.1 Charts and the units of their coordinates
+
+T-23. A chart of a space names its coordinates, each with a unit. E's chart `lab` has (x, y, z) in m. Spacetime's
+`lab` has (ct, x, y, z), every component in metres, as `mathematics.spacetime` holds an event. A chart the program
+declares states each coordinate's unit:
+
+```
+chart Sch on spacetime = (ct: m, r: m, theta: rad, phi: rad)
+```
+
+Write u_μ for the unit of the coordinate x^μ, an element (D_μ, k_μ) of the checker's group of dimensions and angle
+exponents: (m, 0) for ct and r, (1, 1) for θ and φ. A coordinate's name is bound inside the chart's block and in the
+index expressions that read the chart; a coordinate that shadows a declared name is refused (E314).
+
+### 2.2 The factor rule
+
+T-24. A tensor has one base unit U, the same in every chart, and the unit of its component with upper indices μ₁ ...
+μ_p and lower indices ν₁ ... ν_q is
+
+    [T^{μ₁...μ_p}_{ν₁...ν_q}] = U · u_{μ₁} ··· u_{μ_p} · u_{ν₁}⁻¹ ··· u_{ν_q}⁻¹.
+
+The derivation. A tensor is one geometric object, T = T^{μ...}_{ν...} ∂_μ ⊗ ... ⊗ dx^ν ⊗ ..., and the coordinate
+differential dx^ν carries the unit u_ν while the derivative ∂_μ carries u_μ⁻¹. Giving the object the unit U, each
+term's unit is [T^{μ...}_{ν...}] · Π u_μ⁻¹ · Π u_ν = U, which is the rule. It holds in every chart with one U: under
+a change of chart x → x′, T′^α_β = (∂x′^α/∂x^μ)(∂x^ν/∂x′^β) T^μ_ν; the factor ∂x′^α/∂x^μ has the unit u′_α/u_μ and
+∂x^ν/∂x′^β has u_ν/u′_β, so each term of the sum over μ and ν has the unit (u′_α/u_μ)(u_ν/u′_β) · U u_μ u_ν⁻¹ =
+U u′_α u′_β⁻¹. Every term of the sum has that one unit, so the sum is well typed by S11's rule, and the new
+components obey the rule with the same U. The argument for any rank repeats it index by index.
+
+The checker therefore stores a tensor's base unit and pattern, and computes any component's unit in a number of steps
+proportional to the rank. The unit written in a tensor's type text is the unit of its components in the space's own
+chart, where every coordinate has the one unit u₀ (m, in E and in spacetime's `lab`); the base unit is that unit times
+u₀^(q − p). The field tensor's type text `tensor (_, _) on spacetime T` gives the base unit T m², the weber: F is a
+2-form, and its integral over a surface is a magnetic flux, measured in webers. The checker reads the units of a
+literal's components against the rule, and refuses a component whose unit differs (E461):
+
+```
+...
+tier 13b
+spacetime minkowski
+let F: tensor (_, _) on spacetime T antisymmetric = ((0, -1 V/m, 0, 0), (1 V/m, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0))
+```
+
+```
+f.scene:5:58-63: error E461: the component F[_0, _1] is in V/m, and the factor rule asks T: the base unit T m^2
+  times m^-1 for each of the two lower indices, the chart lab giving ct and x in m.
+  help: divide the electric field by c: -1 V/m / c is -3.3356409519815204e-9 T.
+```
+
+### 2.3 Contraction, raising and lowering
+
+T-25. A contraction pairs one upper and one lower index of one space. In each term of its sum the factors u_μ and
+u_μ⁻¹ cancel, so every term has one unit. A pair of two lower indices has terms of unit u_μ⁻², which differ from term
+to term in a chart of mixed units, so S11's rule refuses the sum; in a chart of one unit the sum is typed and its
+value changes with the chart. The checker refuses it in every chart (E455), and an index expression inserts the
+metric where it can (T-14). The variance rule is the unit rule's consequence in a chart of mixed units: the trace
+g_μμ summed with two lower indices in Sch would add 1 + 1 + m² rad⁻² + m² rad⁻².
+
+T-26. The metric g is a symmetric tensor of pattern (_, _) whose base unit U_g is the unit of the line element:
+ds² = g_μν dx^μ dx^ν is in U_g, m² by default (a proper length squared); a program may state another, s² for a
+proper time squared, in the chart's `metric` property (section 5.2). Lowering an index multiplies a tensor's base unit
+by U_g, and raising divides it by U_g. In a space's own chart, where each coordinate has the unit u₀ and U_g = u₀²,
+each component of g is dimensionless and a component keeps its unit when its index is raised or lowered: Euclid's δ in
+E, Minkowski's η = diag(−1, 1, 1, 1) in spacetime's `lab`, so the vectors of version 1 keep their units. In a chart of
+mixed units the components change unit one by one. In Sch, for the 4-velocity u^μ = dx^μ/dτ (base unit s⁻¹):
+
+| μ | x^μ | u_μ | [g_μμ] | [u^μ] | [u_μ] = [g_μμ][u^μ] |
+|---|---|---|---|---|---|
+| 0 | ct | m | 1 | m/s | m/s |
+| 1 | r | m | 1 | m/s | m/s |
+| 2 | θ | rad | m² rad⁻² | rad/s | m² rad⁻¹ s⁻¹ |
+| 3 | φ | rad | m² rad⁻² | rad/s | m² rad⁻¹ s⁻¹ |
+
+The contraction u^μ u_μ = g(u, u) has the unit m²/s² in each of its four terms, and equals −c² for a body's
+4-velocity. The checker makes these checks with exact rational arithmetic on the exponents before the run, and none of
+them costs the run anything.
+
+### 2.4 Derivatives and the connection
+
+T-27. `partial[_mu](T)` adds a lower index, and each component's unit is divided by u_μ; the base unit is unchanged.
+The Christoffel symbols Γ^λ_μν of a chart's metric have the pattern (^, _, _) and the component units u_λ/(u_μ u_ν),
+base unit 1; Γ^r_φφ = −(r − r_s) sin²θ is in m rad⁻². They are no tensor: under a change of chart they gain the term
+(∂x′^λ/∂x^σ)(∂²x^σ/∂x′^μ ∂x′^ν). Their type is Conn(C), C the chart, and every value computed from a connection
+outside `nabla` is chart-bound: its record names the chart, an `ask` of it prints the chart beside the value, and a
+comparison or a sum of two chart-bound values of two charts is refused (E462). `nabla[_mu](T)` is a tensor: the
+connection's terms make up for the partial derivative's change under a change of chart, so its result is bound to no
+chart. The Riemann tensor R^ρ_σμν = ∂_μ Γ^ρ_νσ − ∂_ν Γ^ρ_μσ + Γ^ρ_μλ Γ^λ_νσ − Γ^ρ_νλ Γ^λ_μσ is a tensor of base unit
+1 and pattern (^, _, _, _), antisymmetric in its last pair (Misner, Thorne and Wheeler, equation 11.12), a prelude
+definition over the primitives.
+
+### 2.5 Angles along coordinates
+
+T-28. An angle is a kind of its own (D6), so a component along an angular coordinate carries the angle exponent the
+factor rule gives: a covector's component along φ is per radian. The angular momentum per unit mass along a geodesic,
+u_φ, is in m² rad⁻¹ s⁻¹; a program reads it in m²/s by writing `u[_3] * 1 rad`, the step S11 asks a program to write
+wherever an angle is read as a number. The strict reading has a consequence for version 1's rotation. The engine holds
+the radian as a plain number (`mathematics/units_rotation.py`: RADIAN = DIMENSIONLESS), and the language's checker
+tracks k: ω is in rad/s and a moment of inertia in kg m², so L = Iω is in kg m² rad/s (k = 1), while the momentum
+conjugate to an angle, p_φ = ∂L/∂φ̇, is in J s rad⁻¹ (k = −1). The two agree when the moment of inertia is in kg m²
+rad⁻², the assignment that keeps ½Iω² in joules and the torque in J/rad (P. J. Mohr and W. D. Phillips, "Dimensionless
+units in the SI", *Metrologia* 52, 40 (2015)). The choice is the owner's (section 7, decision 3); the programs of
+section 4 use the strict reading and write each conversion.
+
+### 2.6 Complex values, operators and half-integer exponents
+
+T-29. A complex quantity's parts share its unit (T-8), and a linear map's unit multiplies (T-15). The exponential of a
+map needs a dimensionless argument of angle exponent 0 (A14a.11): exp(−iHt/ħ) is accepted because H t / ħ is J s / (J
+s), and `exp(H)` is refused (E405, the help naming ħ). The function spaces of section 1.10 bring half-integer
+exponents: a normalised state in three axes is in m^(−3/2). The checker's group of dimensions takes exponents in ½ℤ.
+The engine's `Dimension` holds whole exponents and refuses others (`mathematics/quantity.py`), so a value of a
+half-integer dimension is lowered with its dimension erased and kept in the record, as the angle exponent k is erased
+at the lowering today. A half-integer exponent enters only by the written unit of a function space or a field
+(`m^(-3/2)`) and leaves by a product (|ψ|² in m⁻³); a value with one that reaches a slot of a Scene call is refused
+(E463). `sqrt` keeps S17's rule: `sqrt(2 m)` is refused as now.
+
+T-30. The checks of this section are synthesis on the leaves' types, as S10's are: each operation's unit is the rule's
+function of its operands' units, found once, with no unknown to solve. A literal of n^r components costs n^r unit
+comparisons; an index expression with c contractions costs one comparison per factor. The compiler's time budget of Q8
+is kept: a scene's tensors are few and of rank at most 4.
+
+## 3. Symmetry in programs
+
+### 3.1 Declaring a symmetry
+
+T-31. A program states a symmetry with the statement `symmetry`: the scene, or a named value (an operator, a chart, a
+space), is invariant under the group G acting by T-22.
+
+```
+symmetry time_shift
+symmetry translation along (1, 0)
+symmetry rotation about Sun.x
+symmetry dihedral(6) about (0, 0) m
+symmetry SO(3) of H
+symmetry U(1) of States
+symmetry parity of H
+```
+
+`time_shift`, `translation along d`, `rotation about p` and `galilean_boost along d` name one-parameter groups of the
+scene; a group value (`SO(3)`, `dihedral(6)`) names its whole group. The statement is a claim the checker proves or
+refuses; it changes no Scene call, and its proof's verdict is recorded beside the program's assumptions.
+
+### 3.2 What the checker proves
+
+T-32. The checker computes the scene's group of invariance as the intersection of the groups of its constructs. Each
+law row of `next/tables/laws.toml` (K-4) gains the field `symmetries`: the group its statement is invariant under,
+with the assumption that states it; each fixed object, each scheduled window and each bend row has the same field. The
+initial state is no part of it: a symmetry of the laws gives a conservation law whatever the state, and the state's
+own symmetry gives the run a check (T-35). The rows of Tiers 0 to 10:
+
+| Construct | Its group | What it breaks | Assumption |
+|---|---|---|---|
+| `gravitation on`, pairs of bodies | the Galilei group: translations, rotations, time shifts, Galilean boosts | nothing | A5.3, A2.18 |
+| `planet earth` (the planet's real pull, a fixed source) | rotations about the planet's centre; time shifts | translations, boosts | A5.27 |
+| a fixed body or source (`ideal fixed`, `add_fixed_source`) | rotations about it; time shifts | translations, boosts | A5.27, A5.47 |
+| a law or force with a window, `from 2 s to 4 s` | translations and rotations, where its own form keeps them | time shifts | A5.15 |
+| a spring between two bodies | the Galilei group | nothing | A9.1 |
+| `collisions elastic` | the Galilei group | nothing | A4.3 |
+| a frame that turns (A2.20) | rotations about the axis; time shifts | translations across the axis, boosts | A2.20 |
+
+A stated symmetry that lies in the computed group is proven; one outside it is refused at the statement, with the
+constructs that break it (E464):
+
+```
+...
+tier 10
+axes 2
+body Sun
+  gm 1.32712442099e20 m^3/s^2 +- 1e10 m^3/s^2
+ideal fixed Sun
+body Mercury
+  mass 3.3011e23 kg +- 0.0001e23 kg
+  x (46001008.9, 0) km
+symmetry rotation about Sun.x
+symmetry time_shift
+```
+
+accepted. Refused, the same program with a translation the fixed Sun breaks in place of its last line:
+
+```
+...
+tier 10
+axes 2
+body Sun
+  gm 1.32712442099e20 m^3/s^2 +- 1e10 m^3/s^2
+ideal fixed Sun
+body Mercury
+  mass 3.3011e23 kg +- 0.0001e23 kg
+  x (46001008.9, 0) km
+symmetry rotation about Sun.x
+symmetry translation along (1, 0)
+```
+
+```
+kepler.scene:12:1-33: error E464: the scene is not invariant under translation along (1, 0): the fixed body Sun
+  (line 7, A5.27) holds its place under every translation.
+  help: leave the statement out, or leave out ideal fixed Sun, so that the pair is translated whole.
+```
+
+The Sun's G M is the IERS figure Tier 5 reads (IERS Conventions 2010, table 1.1, 1.32712442099 × 10²⁰ m³/s² with σ
+10¹⁰ m³/s²); Mercury's mass is a figure of the program, with the range the program states. The place is Mercury's
+perihelion distance a(1 − e) from section 4.4.
+
+The rows are proven when they are written: each row's group is checked by the Noether test of
+`physics/analytical/noether.py` on the law's Lagrangian, whose verdict is "promised" where the slope of L along the
+group's generator is exactly zero, "evidence" where its range holds zero, and "broken" where it surely differs from
+zero (A10.6). A row whose verdict is "evidence" enters the scene's group with that label, and a symmetry proven from it
+carries the label into the record.
+
+### 3.3 Noether's theorem in the checker
+
+T-33. Each one-parameter group of the scene's proven group gives a conserved quantity (E. Noether, "Invariante
+Variationsprobleme", *Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen, Mathematisch-Physikalische
+Klasse* 1918, 235), on two premises: the dynamics is Lagrangian (A10.1), and L is invariant under the group up to a
+total derivative (A10.6). The checker writes each quantity into the run's Laws table (S29) with its group, its
+premises and the integrator's declared error; a `laws` line need not name it. A `laws` line that names a quantity with
+no proven symmetry behind it, or whose premises fail, is refused (E465), naming the construct or the bend that breaks
+it.
+
+| One-parameter group | Conserved quantity | Unit | Tier |
+|---|---|---|---|
+| time shift | the energy function h = Σ q̇ ∂L/∂q̇ − L (Jacobi's integral, A10.5) | J | 3, as `laws energy` |
+| translation along d | P · d | kg m/s | 4, as `laws momentum` |
+| rotation about p in the plane of axes i and j | L^{ij} about p, an antisymmetric tensor of N(N − 1)/2 components; in three axes its dual, the vector L | kg m² rad/s by the strict reading (T-28) | 6, as `laws angular_momentum` |
+| Galilean boost along d | M (x_cm · d) − (P · d) t, the centre of mass moving uniformly | kg m | 10 |
+| the hidden SO(4) of the inverse square | the Laplace–Runge–Lenz vector A = p × L − G M m² r̂ | kg² m³ s⁻² | 10, as `laws runge_lenz` |
+| Lorentz boost along d | (E/c²)(x · d) − (p · d) t, the centre of energy moving uniformly | kg m | 13b |
+| U(1) phase of a state | the norm ⟨ψ, ψ⟩, the probability | 1 | 14a |
+| a Killing vector ξ of a chart's metric | p_μ ξ^μ along a geodesic | the factor rule's | 15b |
+
+The run checks each quantity within the integrator's declared error and the rounding. Velocity Verlet keeps the total
+momentum and angular momentum of central pair forces to rounding, since a symplectic partitioned Runge–Kutta method
+keeps every quadratic invariant of the form pᵀCq; it keeps the energy to a bounded oscillation of order h² (E. Hairer,
+C. Lubich and G. Wanner, *Geometric Numerical Integration*, 2nd edition, 2006, chapters IV and IX). A quantity whose
+drift leaves that budget is a fault of the engine, reported as E863 with the step where it left.
+
+### 3.4 Discrete symmetries
+
+T-34. A finite group gives no conserved current. It gives a selection rule, and the checker states it where an
+operator commutes with the group: an operator odd under parity has matrix elements only between states of opposite
+parity, so a dipole transition changes l by an odd number, and with the rule of the spherical harmonics by ±1 (A14b.6,
+A14b.15).
+
+T-35. Under laws invariant under a group G, a state invariant under G stays invariant. The checker proves the initial
+state's invariance on its ranges where a `symmetry` statement names a finite group, and the run measures each step the
+largest distance between the state and its image under each generator. Six equal bodies at the corners of a regular
+hexagon under their mutual gravitation stay a hexagon in exact arithmetic; the run reports the moment the measured
+distance first exceeds the scene's narrowest range, the time rounding needs to break a symmetry the laws keep. The
+reading is labelled estimated, since it depends on the rounding of each step.
+
+### 3.5 Spontaneous breaking
+
+T-36. Where the laws are invariant and the state is not, Noether's quantity is still conserved, and the checker
+records the two groups apart: the laws', and the state's. A local gauge symmetry cannot break spontaneously: the
+ensemble mean of a gauge-variant reading is zero (S. Elitzur, *Physical Review D* 12, 3978 (1975); A17c.10). An `ask`
+of a gauge-variant reading on a lattice scene takes zero as its prediction and the ensemble's mean as its reading,
+compared within the ensemble's standard uncertainty (A12.7).
+
+### 3.6 A broken symmetry, written as a bend
+
+T-37. Each bend's row (`simulation.universe.BENDS`, `register_bend`) gains the field `breaks`: the symmetries and the
+premises the bent law loses. The checker removes them from the scene's group, refuses a `symmetry` statement the bend
+breaks (E507, naming the bend), and lists in the record each conserved quantity the alternate universe gives up, with
+the bend as its cause:
+
+| Bend | Our law | The bent law | Lost | Quantity lost | Kept |
+|---|---|---|---|---|---|
+| A2.19 off | a push acts on both bodies, equal and opposite | a push acts on one body | the pair law's invariance under translations, and the Lagrangian premise | momentum, and energy in general | nothing that rests on these |
+| A5.3, power 3 | G m₁ m₂ / r² | G m₁ m₂ / r³ | the hidden SO(4) of the inverse square (W. Pauli, *Zeitschrift für Physik* 36, 336 (1926); V. Fock, *Zeitschrift für Physik* 98, 145 (1935)) | the Runge–Lenz vector: the orbit's ellipse turns | angular momentum, energy |
+| A2.21, δ ≠ 0 | a body's inertia is one number | inertia differs by direction | rotations: the kinetic energy depends on the direction of v | angular momentum | momentum along each axis, energy |
+| A1.3, taxicab | Euclid's metric | the taxicab norm | SO(N), leaving the 8 symmetries of the square in a plane | angular momentum | momentum, and energy where the force derives from a potential of the bent distance |
+| A1.14, four axes | three axes | four | SO(3) becomes SO(4) | nothing; the angular momentum has 6 components, and `cross` is refused (S17) | every quantity |
+| A7.6, above 1 | restitution from 0 to 1 | restitution up to 2 | the Lagrangian premise at a collision | energy, which grows at each bounce | momentum: the impulses stay a pair (A4.3) |
+| A2.3, R > 0 | the law of motion | a resisting medium | Galilean boosts (the medium has a frame), and the Lagrangian premise | energy, momentum | nothing that rests on these |
+
+An alternate universe of the inverse cube, in two programs one line apart:
+
+```
+...
+tier 10
+axes 2
+bend A5.3 3
+symmetry rotation about Sun.x
+laws angular_momentum
+```
+
+accepted: the angular momentum is checked each step. Refused:
+
+```
+...
+bend A5.3 3
+laws runge_lenz
+```
+
+```
+cube.scene:4:6-15: error E465: runge_lenz is conserved only under the inverse square, and the bend of A5.3 to the
+  power 3 breaks its symmetry, the hidden SO(4) of the Kepler problem.
+  help: ask the Runge-Lenz vector as a reading (ask Mercury.runge_lenz at each perihelion) to watch it turn.
+```
