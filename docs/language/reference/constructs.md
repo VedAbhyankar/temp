@@ -498,6 +498,60 @@ The explainer says: "{owner} carries the charge {charge}".
 The example of `body` above sets this property.
 
 
+## `body lifetime`
+
+A property of `body`, written in its block.
+
+Syntax:
+
+```
+lifetime <lifetime>
+```
+
+Phase 4, at most once. The row needs tier 13b, and the assumption A13.20 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| lifetime | quantity s | T | yes | none | none | A13.20 | 13b |
+
+Scene calls:
+
+- `Scene.set_lifetime(object_id=owner, tau=lifetime)`.
+
+The explainer says: "{owner} lives {lifetime} at rest".
+
+The example of `body` above sets this property.
+
+
+## `body drag`
+
+A property of `body`, written in its block.
+
+Syntax:
+
+```
+drag <damping>
+```
+
+Phase 4, at most once. The row needs tier 9, and the assumption A9.3 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| damping | quantity kg/s | M T^-1 | yes | none | none | A9.3 | 9 |
+
+Scene calls:
+
+- `Scene.set_drag(object_id=owner, damping=damping)`.
+
+The explainer says: "{owner} is slowed by a drag of {damping}".
+
+The example of `body` above sets this property.
+
+
 ## `metric`
 
 Syntax:
@@ -711,7 +765,7 @@ The example of `path` above sets this property.
 Syntax:
 
 ```
-force <name> on <body> = <value> [ from <start> [ to <end> ] ]
+force <name> on <body> = <value> [ from <start> ] [ to <end> ]
 ```
 
 Phase 4, any number of times. The row needs tier 2, and the assumption A2.12 introduces it (version 1).
@@ -764,7 +818,7 @@ The checker holds no error in it. The explainer reads it as:
 Syntax:
 
 ```
-pair <name> between <first> and <second> = <value> [ from <start> [ to <end> ] ]
+pair <name> between <first> and <second> = <value> [ from <start> ] [ to <end> ]
 ```
 
 Phase 4, any number of times. The row needs tier 2, and the assumption A2.18 introduces it (version 1).
@@ -773,7 +827,7 @@ Slots:
 
 | Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
 |---|---|---|---|---|---|---|---|
-| name | text | none | yes | none | none | A2.18 | 2 |
+| name | name force per body | none | yes | none | none | A2.18 | 2 |
 | first | ref body | none | yes | none | none | A2.18 | 2 |
 | second | ref body | none | yes | none | none | A2.18 | 2 |
 | value | vector N | M L T^-2 | yes | none | none | A2.18 | 2 |
