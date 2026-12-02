@@ -40,7 +40,7 @@ The rules:
 2. Five to seven lanes at once. The usage cap sets the pace, and more lanes reach it sooner with more conflicts.
 3. Every brief says: no background monitors or wait loops (tests run in the foreground with a timeout; a Bash call that
    may outlive 2 minutes passes the tool's `timeout` parameter, up to 600000 ms, since the harness moves a command
-   past its timeout into the background, and that counts as a breach); push after
+   past its timeout into the background, and that counts as a breach; three lanes on 2026-12-02 saw a call moved at about 180 s despite a larger timeout, so a long job is split into calls under 3 minutes each); push after
    every commit; one report; a fresh agent for each sprint, with at most one continuation.
 4. At merge, use the thing first: run a program that uses the change, open and play the preset, look at a
    screenshot, read the text; then a sanity check (imports, the tests within the change's scope); no full suite, project gate or night suite runs at all until the owner says the project is where they like it (2026-12-02, note 167); `git grep` for conflict markers before
