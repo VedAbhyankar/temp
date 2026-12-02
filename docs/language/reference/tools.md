@@ -561,7 +561,7 @@ positional arguments:
 
 options:
   -h, --help            show this help message and exit
-  -o, --output FILE.form.json
+  -o FILE.form.json, --output FILE.form.json
                         the object file (default: beside FILE)
 ```
 
@@ -599,7 +599,7 @@ positional arguments:
 
 options:
   -h, --help            show this help message and exit
-  -o, --output FILE.world
+  -o FILE.world, --output FILE.world
                         the artifact (default: beside FILE)
   --root DIR            the folder holding worlds/scene.lock
 ```
@@ -637,7 +637,7 @@ positional arguments:
 
 options:
   -h, --help            show this help message and exit
-  -o, --output FILE.world
+  -o FILE.world, --output FILE.world
                         the artifact (default: beside FILE)
   --keep-object         also write FILE.form.json beside the artifact
   --root DIR            the folder holding worlds/scene.lock
