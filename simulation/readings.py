@@ -927,13 +927,23 @@ def calculator_samples(scene, object_id, count=200):
     return samples
 
 
+CURVE_POINTS_PER_CALL = 16  # the most new moments a repeated call of calculator_curve_grid computes
+
+
 def calculator_curve_grid(scene, object_id, count, cache):
     """The calculator's (t, x, v) for a body on a fixed grid of moments, for drawing only: no
     reading or figure is taken from these curves (performance.md, hot spot 4). The nth moment is
     the first recorded moment plus n spacings, the spacing the scene's step doubled as often as
     `count` moments need to cover the run so far. `cache` is a dict the caller keeps for the scene
     until the scene changes: it holds each moment's sample, which a past moment never changes, so
-    a frame computes only the moments that are new. [] for a body with no closed form (A5.9)."""
+    a frame computes only the moments that are new. [] for a body with no closed form (A5.9).
+
+    Where the grid doubles its spacing, the moments of the old grid at even n are moments of the new
+    one at n / 2: the spacing is the step times a power of two, so its multiples are the same floats
+    and the same ranges, bit for bit, and each is taken over from the old grid, not computed again.
+    A repeated call computes at most CURVE_POINTS_PER_CALL new moments, the newest first, so that
+    the curve reaches the present at once and its gaps fill in over the next frames; the first call
+    on an empty cache computes them all."""
     if not _has_closed_form(scene, object_id):
         return []
     first, _ = scene.recorded(object_id, 0)
@@ -942,13 +952,20 @@ def calculator_curve_grid(scene, object_id, count, cache):
     level = 0
     if covered > 0 and count > 1:
         level = max(0, math.ceil(math.log2(covered / ((count - 1) * step))))
+    repeated = bool(cache.get("points"))
+    if cache.get("start") != (first.value, step):  # another run or another step: no moment is kept
+        cache.clear()
+        repeated = False
+    cache["start"] = (first.value, step)
     if cache.get("level") != level:
-        cache["level"], cache["points"] = level, {}
+        kept = cache.get("points", {}) if cache.get("level") == level - 1 else {}
+        cache["level"], cache["points"] = level, {n // 2: kept[n] for n in kept if n % 2 == 0}
     points = cache["points"]
     spacing = scene.step_size * float(2**level)
-    for n in range(int(covered / (step * 2**level)) + 1):
-        if n in points:
-            continue
+    missing = [n for n in range(int(covered / (step * 2**level)), -1, -1) if n not in points]
+    if repeated:
+        missing = missing[:CURVE_POINTS_PER_CALL]
+    for n in missing:
         moment = first + spacing * float(n)
         if moment.value > scene.time.value:  # rounding at the run's end: retried next frame
             continue
