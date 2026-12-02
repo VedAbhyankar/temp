@@ -1717,6 +1717,65 @@ def orientation(a, b, c):
     return a.dot(b.cross(c))
 
 
+def sine_quotients(steps=("0.5", "0.1", "0.01", "0.001")):
+    """sin x / x with its bounds 1 − x²/2 < cos x < sin x / x < 1 at shrinking x, from the proven sines of
+    mathematics.angles: rows (x, 1 − x²/2, cos x, sin x / x) as quantities."""
+    from mathematics.angles import cos, sin
+
+    rows = []
+    for x_text in steps:
+        x = decimal(x_text, DIMENSIONLESS)
+        rows.append((x, 1.0 * ONE_Q - x * x * decimal("0.5", DIMENSIONLESS), cos(x), sin(x) / x))
+    return rows
+
+
+ONE_Q = decimal("1", DIMENSIONLESS)
+
+
+def sine_bounds():
+    """Left: the angle x at the centre of a unit circle, the triangle OAP inside the sector OAP inside the triangle OAQ,
+    so sin x < x < tan x. Right: sin x / x squeezed between cos x and 1, with 1 − x²/2 below cos x, as x shrinks."""
+    x0 = 0.7
+    c, s, t = math.cos(x0), math.sin(x0), math.tan(x0)
+    left = Frame(50, 40, 230, 230, (-0.1, 1.25), (-0.1, 1.25))
+    body = [title(30, 22, f"the angle x = {x0} rad on a circle of radius 1")]
+
+    def poly(points, opacity):
+        drawn = " ".join(f"{left.x(a):.1f},{left.y(b):.1f}" for a, b in points)
+        return (f'<polygon points="{drawn}" style="fill:{colour("range")};fill-opacity:{opacity};'
+                f'stroke:{colour("ink-2")};stroke-width:1.2"/>')  # fmt: skip
+
+    body.append(poly([(0, 0), (1, 0), (1, t)], 0.08))
+    sector = [(0, 0)] + [(math.cos(k * x0 / 30), math.sin(k * x0 / 30)) for k in range(31)]
+    body.append(poly(sector, 0.14))
+    body.append(poly([(0, 0), (1, 0), (c, s)], 0.22))
+    quarter = [(math.cos(k * math.pi / 80), math.sin(k * math.pi / 80)) for k in range(41)]
+    body.append(line(left, quarter, "ink-3", 1.0, "3 3"))
+    body.append(segment(left.x(c), left.y(s), left.x(c), left.y(0), "truth", 2.4))
+    body.append(segment(left.x(1), left.y(0), left.x(1), left.y(t), "refuse", 2.4))
+    for (px, py), name, dx, dy in (((0, 0), "O", -8, 14), ((1, 0), "A", 6, 14), ((c, s), "P", -6, -8),
+                                   ((1, t), "Q", 6, 0)):  # fmt: skip
+        body.append(dots(left, [(px, py)], "ink", 2.8))
+        body.append(text(left.x(px) + dx, left.y(py) + dy, name, "middle", "ink", 11))
+    body.append(text(left.x(c) - 4, left.y(s / 2), "sin x", "end", "truth", 10))
+    body.append(text(left.x(1) + 6, left.y(t / 2), "tan x", "start", "refuse", 10))
+    body.append(text(left.x(0.32), left.y(0.11), "x", "middle", "ink-2", 11))
+    right = Frame(380, 40, 230, 230, (0, 1.5), (-0.15, 1.1))
+    body += [title(360, 22, "sin x / x between cos x and 1"),
+             right.axes(ticks(0, 1.5, 0.5), ticks(0, 1, 0.5), "x, rad", "")]  # fmt: skip
+    xs = [0.005 + k * 1.495 / 120 for k in range(121)]
+    body.append(line(right, [(x, 1.0) for x in xs], "ink-3", 1.4))
+    body.append(line(right, [(x, math.sin(x) / x) for x in xs], "range", 2.2))
+    body.append(line(right, [(x, math.cos(x)) for x in xs], "truth", 1.8, "5 3"))
+    body.append(line(right, [(x, 1 - x * x / 2) for x in xs], "refuse", 1.6, "2 3"))
+    body.append(key(380, 318, [("range", "sin x / x", "line"), ("truth", "cos x", "dash"),
+                               ("refuse", "1 − x²/2", "dotted")], size=10))  # fmt: skip
+    body.append(text(50, 305, "The three areas: ½ sin x < ½ x < ½ tan x.", "start", "ink-2", 10))
+    body.append(text(50, 322, "OAP darkest, the sector OAP, then OAQ.", "start", "ink-2", 10))
+    return svg(640, 380, "The triangle, the sector and the larger triangle on one angle, and sin x over x squeezed to one",
+               "".join(body))  # fmt: skip
+
+
 HELIX = ("0.5", "2", "0.6")  # m, rad/s, m/s: MIRROR_HELIX's radius, rate and climb
 
 

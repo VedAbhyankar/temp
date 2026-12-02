@@ -825,7 +825,7 @@ Two axes in a plane can be set out in two ways: the second a quarter turn counte
 
 ::: figure handed
 {{svg:ch03.handed_axes}}
-Right-handed axes and their image in a mirror. Left: x, y and z set out so that the fingers of the right hand curled from x to y leave the thumb along z, z pointing out of the page toward the reader. Right: the image in a mirror standing upright between the two sets; it reverses x and keeps y and z, and no rotation brings it back onto the left-hand set. The arrows of each axis carry the axis's name.
+Right-handed axes and their image in a mirror. Left: x, y and z set out so that the fingers of the right hand curled from x to y leave the thumb along z, z pointing out of the page toward the reader. Right: the image in a mirror standing upright between the two sets; it reverses x and keeps y and z, and no rotation brings it onto the set on the left. The arrows of each axis carry the axis's name.
 :::
 
 The two classes can be told apart by a number. For three vectors a, b and c in space, let
@@ -846,10 +846,45 @@ A turning about the z axis through α keeps every third component and turns the 
 
 the terms in p₁ q₁ and p₂ q₂ cancelling. So D is unchanged by turning about z. Renaming the axes in a cycle, x to y, y to z and z to x, leaves equation {{num:eq:orientation}} as it was, so D is unchanged by turning about x and about y as well, and every turning of space can be made as three turnings about the axes in turn ({{ref:ch:10}}). The axes turned through 30° about z and then 40° about x have D = {{eval:ch01.written(ch03.axes_orientation()[2], ".6g")}}; their mirror image across the x-y plane has D = {{eval:ch01.written(ch03.axes_orientation()[1])}}. A right-handed set has D = +1 however it is turned, a left-handed one D = −1, and since a turning cannot change D, no turning carries one into the other.
 
+### The rates of a sine and a cosine
+
+The helix below, like the whirled stone and the rolling wheel of the next two sections, goes round a circle at a steady rate, and its place is written with a sine and a cosine of the time. Its velocity needs their rates of change, and these rest on one limit.
+
+The first step is the rule for a sum of angles. The point at the angle s + h on a circle of radius 1 is the point at the angle s turned through h. Turning carries the unit step along the first axis to (cos h, sin h) and the unit step along the second to (−sin h, cos h), as in {{ref:sec:metric}}; so it carries (cos s, sin s) = cos s (1, 0) + sin s (0, 1) to cos s (cos h, sin h) + sin s (−sin h, cos h), and
+
+cos(s + h) = cos s cos h − sin s sin h,  sin(s + h) = sin s cos h + cos s sin h.  {#eq:angle-sum}
+
+With s = h = x/2, and cos² + sin² = 1 for a point on the circle of radius 1, the first gives cos x = cos²(x/2) − sin²(x/2) = 1 − 2 sin²(x/2), and the second sin x = 2 sin(x/2) cos(x/2), the rule {{ref:sec:parabola}} drew for 2θ.
+
+The second step is a comparison of three areas ({{ref:fig:sine-bounds}}). Take an angle x between 0 and a quarter turn, in radians, at the centre O of a circle of radius 1. Let A = (1, 0) be where the angle starts, P = (cos x, sin x) where its arc ends, and Q = (1, tan x) where the line OP meets the tangent at A. The triangle OAP lies inside the sector OAP, which lies inside the triangle OAQ. The first has the base 1 and the height sin x, so its area is ½ sin x; the sector is the share x/(2π) of the whole disc, whose area is π, so its area is ½ x; the larger triangle has the base 1 and the height tan x. So
+
+sin x < x < tan x,  0 < x < π/2.  {#eq:sine-bounds}
+
+The first inequality gives sin x/x < 1. The second, with tan x = sin x/cos x and cos x > 0, gives cos x < sin x/x. And 1 − cos x = 2 sin²(x/2) < 2 (x/2)² = x²/2 by the first inequality at x/2. Together,
+
+1 − x²/2 < cos x < sin x/x < 1,  {#eq:sine-squeeze}
+
+and since sin(−x)/(−x) = sin x/x and cos(−x) = cos x, the same holds for x between −π/2 and 0. The two ends close on 1 as x shrinks, so the middle does: sin x/x tends to 1. At x = 0.1 the four numbers are {{eval:number(ch03.sine_quotients()[1][1].value, 6)}}, {{eval:number(ch03.sine_quotients()[1][2].value, 7)}}, {{eval:number(ch03.sine_quotients()[1][3].value, 7)}} and 1; at 0.01, {{eval:number(ch03.sine_quotients()[2][1].value, 8)}}, {{eval:number(ch03.sine_quotients()[2][2].value, 9)}}, {{eval:number(ch03.sine_quotients()[2][3].value, 9)}} and 1, each from the proven sines of {{ref:sec:ranges-table}} with a radius below 2 × 10⁻¹⁵. The same bound gives 0 ≤ (1 − cos x)/|x| < |x|/2, so (1 − cos x)/x tends to 0.
+
+::: figure sine-bounds
+{{svg:ch03.sine_bounds}}
+Why sin x/x tends to 1. Left: on a circle of radius 1, the angle x = 0.7 rad at O; the triangle OAP, of area ½ sin x, lies inside the sector OAP, of area ½ x, which lies inside the triangle OAQ, of area ½ tan x; the heavy segments are sin x and tan x. Right: sin x/x (solid) held between cos x (dashed) and 1, with 1 − x²/2 (dotted) below cos x, from 0 to 1.5 rad; the three curves meet at 1 as x shrinks to 0.
+:::
+
+The rate of the sine at s is the limit of its difference quotient, which equation {{num:eq:angle-sum}} splits into two pieces whose limits are known:
+
+[sin(s + h) − sin s]/h = cos s × (sin h/h) − sin s × (1 − cos h)/h,
+
+which tends to cos s × 1 − sin s × 0 = cos s, by the rules for the limit of a sum and of a multiple ({{ref:sec:2/derivative}}). In the same way [cos(s + h) − cos s]/h = −sin s × (sin h/h) − cos s × (1 − cos h)/h tends to −sin s. For the angle ωt, growing at a steady rate ω, a step h in time is a step ωh in angle, and the quotient over the time is ω times the quotient over the angle; as h shrinks so does ωh, and
+
+d/dt sin ωt = ω cos ωt,  d/dt cos ωt = −ω sin ωt.  {#eq:sine-rates}
+
+A point going round a circle of radius R at ω, at (R cos ωt, R sin ωt), has the velocity Rω (−sin ωt, cos ωt), of length Rω and a quarter turn ahead of the line from the centre.
+
 ::: example helix A helix and its image in a mirror
 The task is to decide the handedness of the path of a point that goes round a circle of radius R = 0.5 m at ω = 2 rad/s about the z axis while climbing at c = 0.6 m/s, and of its image in the mirror z = 0.
 
-The point is at r(t) = (R cos ωt, R sin ωt, c t). Its velocity, its acceleration and the rate of change of its acceleration are, by the rules for the derivative of a sine and a cosine ({{ref:sec:ranges-table}}),
+The point is at r(t) = (R cos ωt, R sin ωt, c t). Its velocity, its acceleration and the rate of change of its acceleration are, by equation {{num:eq:sine-rates}} applied to each component in turn,
 
 v = (−Rω sin ωt, Rω cos ωt, c),  a = (−Rω² cos ωt, −Rω² sin ωt, 0),  da/dt = (Rω³ sin ωt, −Rω³ cos ωt, 0).
 
