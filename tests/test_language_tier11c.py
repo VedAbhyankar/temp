@@ -1,0 +1,200 @@
+"""Sprint K18 of docs/project/plans/language_spec.md (sections 2.8, 12.3 and 12.5): Tier 11c's rows of the construct table.
+
+The file simulation/language/tables/constructs/tier11c.toml loads with six rows: field_grid, field_source and probe (the
+Yee grid, its sources and probes, on a line of one axis), moving_charge (a driven point charge on a path), field_formulation
+and speed_of_light (the settings of the fields). Each row carries its forms, slots, phase, once, tier, assumption, calls,
+say, slot_say and example (I6). Every row's example matches its form through signatures.check; every call names a method
+of the Scene whose parameters it takes; every example lowers to the calls of its row. The field grid's boundary has no
+default (the ruling of section 12.5, part 3, item 4): a program that leaves it out is refused with E605.
+
+The waiting cases are strict xfails that name their mechanism: the builder engine_values.grid_cells (a grid's cell counts
+as the Scene's tuple) and the run's naming of a grid and of a path by their names (run.py). The corpus of
+tests/language/corpus/tier11c checks and lowers, its "# not yet:" lines naming the K18 calls.
+"""
+
+import inspect
+import re
+from pathlib import Path
+
+import pytest
+
+from simulation.language import defaults, engine_values, lower, run, signatures, tables
+from simulation.language.syntax import TokenKind
+from simulation.scene import Scene
+from tests.test_language_defaults import parse
+from tests.test_language_tier00 import _checkable, _construct, _lines
+
+CONSTRUCTS = tables.CONSTRUCTS
+CORPUS = Path(__file__).resolve().parent / "language" / "corpus" / "tier11c"
+TIER11C_WORDS = ("field_grid", "field_source", "probe", "moving_charge", "field_formulation", "speed_of_light")
+PHASES = {"field_grid": 3, "field_source": 3, "probe": 3, "moving_charge": 3, "field_formulation": 2,
+          "speed_of_light": 2}
+ONCE = {"field_formulation": True, "speed_of_light": True}
+ASSUMPTIONS = {"field_grid": "A11.35", "field_source": "A11.37", "probe": "A11.42", "moving_charge": "A11.43",
+               "field_formulation": "A11.48", "speed_of_light": "A13.25"}
+# The examples that need their grid or path declared before them (the matcher and the lowering read names, D9). The
+# grids are one-axis lines, the scene's header of the field words; the path is a circle in a two-axis scene.
+GRID = 'field_grid "Line"\n  cells 200\n  cell 0.01 m\n  boundary absorbing\n'
+PREREQUISITES = {"field_source": GRID, "probe": GRID,
+                 "moving_charge": 'path "Lap"\n  kind circle\n  centre (0.0, 0.0) m\n  radius 1.0 m\n'
+                                  '  phase 0.0 rad\n  rate 1.0 rad/s\n'}
+LINE_WORDS = ("field_grid", "field_source", "probe")
+CORPUS_PROGRAMS = 12  # the Tier 11c programs of tests/language/corpus/tier11c
+# The Scene calls that the corpus's "# not yet:" lines name for the K18 words (the lines are comments until the words land).
+K18_CORPUS_METHODS = {"add_field_grid", "add_field_source", "add_probe", "add_driven_charge", "set_field_formulation",
+                      "set_speed_of_light"}
+
+
+@pytest.fixture(scope="module")
+def table():
+    return tables.load_constructs(1, CONSTRUCTS)
+
+
+def _program(text):
+    """The top-level constructs of an example (its own header is added), each with its property lines as its block."""
+    lines = _lines("language 1\n" + text + "\n")
+    tops = []
+    for depth, tokens in lines[1:]:
+        if depth == 0:
+            tops.append([tokens, []])
+        else:
+            tops[-1][1].append(tokens)
+    return tuple(_construct(tokens, [_construct(child) for child in children]) for tokens, children in tops)
+
+
+def _header(word):
+    axes = 1 if word in LINE_WORDS else 2
+    return f'language 1\nscene "Example"\naxes {axes}\ntier 11c\n'
+
+
+def _lowered(table, word, example):
+    text = PREREQUISITES.get(word, "") + example + "\nstop at 1e-3 s\n"
+    return lower.lower(_header(word) + text, file="example.scene", table=table)
+
+
+def test_the_tier11c_rows_are_in_the_tier11c_file_with_their_fields(table):
+    for word in TIER11C_WORDS:
+        row = table.top[word]
+        assert "tier11c.toml" in row.where, (word, row.where)
+        assert row.tier == "11c" and row.assumption == ASSUMPTIONS[word] and row.since == 1, word
+        assert row.phase == PHASES[word] and row.once is ONCE.get(word, False), word
+        assert row.built and row.say and row.example, word
+        assert row.calls, word
+        assert row.block == (), word
+
+
+def test_every_block_slot_has_its_slot_say(table):
+    for word in TIER11C_WORDS:
+        row = table.top[word]
+        block_slots = set(row.slots) - set(signatures.hole_names(row))
+        assert block_slots <= set(row.slot_say), (word, sorted(block_slots - set(row.slot_say)))
+
+
+def test_the_boundary_has_no_default_and_its_absence_is_refused_with_E605(table):
+    boundary = table.top["field_grid"].slots["boundary"]
+    assert boundary["required"] is True and "default" not in boundary
+    text = 'language 1\nscene "E"\naxes 1\ntier 11c\nfield_grid "Line"\n  cells 200\n  cell 0.01 m\n  stop at 1e-3 s\n'
+    found = defaults.counts(parse(text), file="example.scene", source=text, table=table)
+    codes = [(error.code, error.message) for error in found]
+    assert ("E605", "boundary of field_grid has no value and no default") in codes, codes
+
+
+def test_the_boundary_words_are_the_three_of_A11_41(table):
+    words = table.top["field_grid"].slots["boundary"]["words"]
+    assert set(words) == {"periodic", "conducting", "absorbing"}
+    assert all(entry["assumption"] == "A11.41" for entry in words.values())
+
+
+@pytest.mark.parametrize("word", TIER11C_WORDS)
+def test_each_example_matches_its_form_through_the_matcher(table, word):
+    row = table.top[word]
+    text = PREREQUISITES.get(word, "") + row.example
+    constructs = _program(text)
+    assert word in {construct.word.text for construct in constructs}, row.example
+    for construct in constructs:
+        if construct.word.text == word:
+            assert signatures.check(_checkable(construct, row), table, "example.scene") == [], (word, row.example)
+
+
+@pytest.mark.parametrize("word", TIER11C_WORDS)
+def test_every_call_names_a_scene_method_with_the_parameters_it_takes(table, word):
+    row = table.top[word]
+    named = set(row.slots)
+    for call in row.calls:
+        method = getattr(Scene, call["method"], None)
+        assert callable(method), call["method"]
+        parameters = dict(inspect.signature(method).parameters)
+        parameters.pop("self")
+        args = call.get("args", {})
+        assert set(args) <= set(parameters), (call["method"], sorted(set(args) - set(parameters)))
+        required = {name for name, p in parameters.items()
+                    if p.default is inspect.Parameter.empty and p.kind in (p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY)}
+        assert required <= set(args), (call["method"], sorted(required - set(args)))
+        for value in args.values():
+            assert value == "none" or value in named, (word, value)
+
+
+@pytest.mark.parametrize("word", TIER11C_WORDS)
+def test_each_example_lowers_to_the_calls_of_its_row(table, word):
+    row = table.top[word]
+    form = _lowered(table, word, row.example)
+    made = [call.method for call in form.calls if call.word == word]
+    assert made == [call["method"] for call in row.calls], (word, made)
+
+
+def test_the_field_grid_cells_are_the_builders_tuple_of_one_count(table):
+    row = table.top["field_grid"]
+    assert row.calls[0]["build"] == "simulation.language.engine_values.grid_cells"
+    assert row.calls[0]["build_args"] == {"count": "cells"} and row.calls[0]["build_param"] == "cells"
+
+
+@pytest.mark.xfail(strict=True, reason="waits on the builder engine_values.grid_cells: the Scene's add_field_grid takes "
+                                       "the cells as a tuple (tuple(cells)), and the row's count becomes (n,) there")
+def test_the_grid_cells_builder_exists():
+    assert callable(getattr(engine_values, "grid_cells", None))
+
+
+@pytest.mark.xfail(strict=True, reason="waits on the builder engine_values.grid_cells (the run fails at the grid's call), and "
+                                       "then on run.py: a grid is named by its add_field_grid call (names[('field_grid', "
+                                       "name)]), as a string is by add_string (K13), so a source or probe on it resolves")
+@pytest.mark.parametrize("word", ("field_source", "probe"))
+def test_a_source_and_a_probe_on_a_grid_make_their_calls_in_a_scene(table, word):
+    made = run.make_calls(_lowered(table, word, table.top[word].example))
+    assert made.failed is None, made.failed
+
+
+@pytest.mark.xfail(strict=True, reason="waits on run.py: a path is named by its add_path call (names[('path', name)] = the "
+                                       "object add_path returned), so the moving charge's path reference resolves")
+def test_a_moving_charge_on_a_named_path_makes_its_calls_in_a_scene(table):
+    made = run.make_calls(_lowered(table, "moving_charge", table.top["moving_charge"].example))
+    assert made.failed is None, made.failed
+
+
+def test_the_corpus_has_its_12_programs():
+    assert len(sorted(CORPUS.glob("*.scene"))) == CORPUS_PROGRAMS
+
+
+@pytest.mark.parametrize("path", sorted(CORPUS.glob("*.scene")), ids=lambda p: p.name)
+def test_each_tier11c_program_checks_and_lowers(table, path):
+    form = lower.lower(path.read_text(encoding="utf-8"), file=path.name, table=table)
+    assert form.calls
+
+
+def test_the_corpus_not_yet_lines_name_the_k18_calls_and_nothing_else_of_them():
+    named = set()
+    for path in sorted(CORPUS.glob("*.scene")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            match = re.match(r"# not yet: (\w+)\(", line)
+            if match and match.group(1) in K18_CORPUS_METHODS:
+                named.add(match.group(1))
+    assert named == K18_CORPUS_METHODS, sorted(K18_CORPUS_METHODS - named)
+
+
+def test_the_corpus_lines_of_the_tier11c_words_match_their_rows(table):
+    found = []
+    for path in sorted(CORPUS.glob("*.scene")):
+        for depth, tokens in _lines(path.read_text(encoding="utf-8")):
+            if depth == 0 and tokens[0].kind is TokenKind.NAME and tokens[0].text in TIER11C_WORDS:
+                found.append((path.name, tokens[0].text))
+                assert signatures.check(_construct(tokens), table, path.name) == [], (path.name, tokens)
+    assert found == [], found
