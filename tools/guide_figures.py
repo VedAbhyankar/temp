@@ -1214,3 +1214,241 @@ def boris_errors():
         ("truth", "phase behind a turn: 5.236e-5 and 5.228e-3 rad"),
     ]))  # fmt: skip
     return _svg(560, 300, "Boris's radius and phase errors against Omega dt", "".join(parts))
+
+
+# --- Tier 0: Zeno's steps, a meeting between two steps, ranges that touch, a clock's ticks ---
+
+
+def _bar(frame, x, low, high, colour, width=2.4):
+    """A range at one abscissa: a vertical bar from its lower to its upper end."""
+    return (
+        f'<line x1="{frame.x(x):.1f}" y1="{frame.y(low):.1f}" x2="{frame.x(x):.1f}" '
+        f'y2="{frame.y(high):.1f}" style="stroke:{_INK[colour]};stroke-width:{width};'
+        f'stroke-linecap:round"/>'
+    )
+
+
+def zeno_residual():
+    """The time Zeno's steps leave. Achilles runs 10 m/s after a tortoise at 1 m/s with 100 m
+    of start; his n-th step takes a tenth of the (n-1)-th, 10 s first. The engine sums the
+    steps and takes the sum from the meeting's 100/9 s: the time left after n steps, with
+    its range. It falls tenfold a step until the range reaches zero; from there the engine
+    claims no finer difference (A0.8, A0.9)."""
+    from mathematics.quantity import SECOND, agrees
+
+    limit = decimal("100", SECOND) / 9.0
+    term = total = decimal("10", SECOND)
+    rows = []
+    for n in range(1, 19):
+        rows.append((n, limit - total))
+        term = term / 10.0
+        total = total + term
+    floor = 1e-17
+    frame = _Frame(78, 26, 450, 230, (0.5, 18.5), (floor, 10.0), ylog=True)
+    parts = [frame.axes([(n, str(n)) for n in (1, 3, 5, 7, 9, 11, 13, 15, 17)],
+                        _powers_of_ten(-17, 1, 2), "steps summed, n",
+                        "time left after n steps, s")]  # fmt: skip
+    parts.append(frame.line([(n, (10.0 / 9.0) * 10.0 ** (1 - n)) for n in range(1, 19)],
+                            "truth", 1.4, "4 3"))
+    first_zero = None
+    for n, left in rows:
+        if agrees(left, 0.0 * SECOND):
+            first_zero = first_zero or n
+            parts.append(_bar(frame, n, floor, max(left.upper, floor), "refuse", 3.0))
+        else:
+            parts.append(_bar(frame, n, left.lower, left.upper, "range", 3.0))
+            parts.append(frame.dots([(n, left.value)], "range", 2.8))
+    parts.append(_text(frame.x(first_zero) - 8, frame.y(4e-17),
+                       f"from n = {first_zero} the range holds 0", "end", colour="refuse"))
+    parts.append(_legend(frame.x(7.6), frame.y(3.0), [
+        ("range", "100/9 s less the n steps' sum, with its range"),
+        ("truth", "(10/9) 10^(1-n) s, exactly"),
+        ("refuse", "a range that holds zero"),
+    ]))  # fmt: skip
+    return _svg(560, 330, "The time Zeno's steps leave against the number of steps summed",
+                "".join(parts))  # fmt: skip
+
+
+def _chase(step, until):
+    """The police car from rest at 3 m/s^2 after a speeder at 30 m/s, both from x = 0, stepped
+    by `step` to `until` with a meeting watch kept: the scene, and the gap (police less
+    speeder) at every boundary."""
+    from mathematics.quantity import METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND
+    from simulation.scene import Scene
+
+    scene = Scene(step_size=decimal(step, SECOND))
+    police = scene.add_object("Police car", x=0.0 * METRE, v=0.0 * METRE_PER_SECOND,
+                              a=decimal("3", METRE_PER_SECOND_SQUARED))  # fmt: skip
+    speeder = scene.add_object("Speeder", x=0.0 * METRE, v=decimal("30", METRE_PER_SECOND),
+                               a=0.0 * METRE_PER_SECOND_SQUARED)  # fmt: skip
+    scene.watch_meeting(police.id, speeder.id)
+    rows = []
+    while scene.time.value < until:
+        rows.append((scene.time.value, scene.reading(police.id).x - scene.reading(speeder.id).x))
+        scene.step()
+    rows.append((scene.time.value, scene.reading(police.id).x - scene.reading(speeder.id).x))
+    return scene, rows
+
+
+def meeting_window():
+    """The chase of the CHASE preset stepped every second (the preset steps every hundredth), to the
+    gap's range at each boundary near the meeting: blue where the gap is surely on one side
+    of zero, amber where its range holds zero. The window the scene proves runs from the
+    last boundary surely before to the first surely after (A0.28), and holds the calculator's
+    moment (A0.30)."""
+    from mathematics.quantity import METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND
+    from physics.kinematics import line_closed_form as closed_form
+
+    scene, rows = _chase("1", 25)
+    event = scene.occurrences()[0]
+    window = (event.window.lower, event.window.upper)
+    moment = event.calculator.value
+    noticed = event.noticed.value
+    frame = _Frame(78, 26, 450, 250, (16.5, 24.5), (-130.0, 100.0))
+    parts = [frame.axes([(t, f"{t}") for t in range(17, 25, 1)],
+                        [(v, f"{v}") for v in range(-120, 101, 40)],
+                        "time, s", "police car's place less the speeder's, m")]  # fmt: skip
+    parts.append(f'<rect class="window-band" x="{frame.x(window[0]):.1f}" y="{frame.top:.1f}" '
+                 f'width="{frame.x(window[1]) - frame.x(window[0]):.1f}" '
+                 f'height="{frame.height:.1f}"/>')  # fmt: skip
+    parts.append(_segment(frame.left, frame.y(0), frame.left + frame.width, frame.y(0), "ink", 1.2))
+    curve = []
+    for k in range(0, 86):
+        t = 16.5 + k * 0.1
+        tt = decimal(f"{t:.1f}", SECOND)
+        gap = (closed_form.position_at(0.0 * METRE, 0.0 * METRE_PER_SECOND,
+                                       decimal("3", METRE_PER_SECOND_SQUARED), tt)
+               - closed_form.position_at(0.0 * METRE, decimal("30", METRE_PER_SECOND),
+                                         0.0 * METRE_PER_SECOND_SQUARED, tt))  # fmt: skip
+        if -130.0 <= gap.value <= 100.0:
+            curve.append((t, gap.value))
+    parts.append(frame.line(curve, "truth", 1.8, "5 3"))
+    for t, gap in rows:
+        if not 16.5 <= t <= 24.0:
+            continue
+        colour = "refuse" if gap.lower <= 0.0 <= gap.upper else "range"
+        parts.append(_bar(frame, t, max(gap.lower, -128.0), min(gap.upper, 98.0), colour, 3.0))
+        if -128.0 <= gap.value <= 98.0:
+            parts.append(frame.dots([(t, gap.value)], colour, 3.0))
+    parts.append(frame.dots([(moment, 0.0)], "truth", 5.0))
+    parts.append(_text(frame.x(window[0]) + 5, frame.top + 14,
+                       f"window {window[0]:g} to {window[1]:g} s"))  # fmt: skip
+    parts.append(_text(frame.x(moment) - 7, frame.y(0) - 10, f"calculator {moment:g} s", "end",
+                       colour="truth"))  # fmt: skip
+    parts.append(_text(frame.x(noticed) + 6, frame.y(0) + 28, f"noticed {noticed:g} s"))
+    parts.append(_legend(frame.x(21.7), frame.y(-70), [
+        ("range", "surely on one side of 0"),
+        ("refuse", "the range holds 0"),
+        ("truth", "the calculator's gap"),
+    ]))  # fmt: skip
+    return _svg(560, 340, "The gap's range at each step boundary near a meeting, and the window",
+                "".join(parts))  # fmt: skip
+
+
+def _gap_series(first, second, step, until):
+    """(time, second's place less first's) at every boundary to `until`, from the engine,
+    with a meeting watch kept as the sandbox keeps it."""
+    from mathematics.quantity import SECOND
+    from simulation.scene import Scene
+
+    scene = Scene(step_size=decimal(step, SECOND))
+    a, b = scene.add_object("A", **first), scene.add_object("B", **second)
+    scene.watch_meeting(a.id, b.id)
+    rows = []
+    while scene.time.value < until:
+        rows.append((scene.time.value, scene.reading(b.id).x - scene.reading(a.id).x))
+        scene.step()
+    return rows
+
+
+def gap_ranges():
+    """Two gaps whose ranges reach zero. Left, MEETING_OF_RANGES: Achilles at 10 +- 0.1 m/s
+    after a tortoise at 1 +- 0.05 m/s and 100 +- 0.5 m: the gap's range closes on zero and
+    leaves it, so the meeting lies in a stretch of time. Right, TWO_CARS_THAT_MAY_HAVE_MET:
+    two cars at 3 +- 0.05 m/s, 5 m apart: the range widens past zero at 50 s and stays, so no
+    moment of meeting exists in the ranges (A0.11, A0.19)."""
+    from mathematics.quantity import (METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, agrees,
+                                      between)  # fmt: skip
+
+    M, V, Z = METRE, METRE_PER_SECOND, 0.0 * METRE_PER_SECOND_SQUARED
+    achilles = dict(x=decimal("0.0", M), v=between(decimal("9.9", V), decimal("10.1", V)), a=Z)
+    tortoise = dict(x=between(decimal("99.5", M), decimal("100.5", M)),
+                    v=between(decimal("0.95", V), decimal("1.05", V)), a=Z)  # fmt: skip
+    chase = _gap_series(achilles, tortoise, "0.05", 12.5)
+    holds = [t for t, g in chase if agrees(g, 0.0 * M)]
+    ahead = dict(x=decimal("5.0", M), v=between(decimal("2.95", V), decimal("3.05", V)), a=Z)
+    behind = dict(x=decimal("0.0", M), v=between(decimal("2.95", V), decimal("3.05", V)), a=Z)
+    cars = _gap_series(behind, ahead, "0.5", 80)
+    touch = [t for t, g in cars if agrees(g, 0.0 * M)][0]
+
+    left = _Frame(64, 52, 220, 230, (9.5, 12.5), (-8.0, 16.0))
+    parts = [left.axes([(t, f"{t:g}") for t in (10, 11, 12)],
+                       [(v, f"{v}") for v in (-8, 0, 8, 16)],
+                       "time, s", "tortoise's place less Achilles's, m")]  # fmt: skip
+    window = [(t, g) for t, g in chase if 10.0 <= t <= 12.05]
+    parts.append(left.band([t for t, _ in window], [max(g.lower, -8.0) for _, g in window],
+                           [min(g.upper, 16.0) for _, g in window]))  # fmt: skip
+    parts.append(_segment(left.left, left.y(0), left.left + left.width, left.y(0), "ink", 1.2))
+    parts.append(left.line([(t, g.value) for t, g in window if -8.0 <= g.value <= 16.0], "range", 1.8))
+    for t in (holds[0], holds[-1]):
+        parts.append(_segment(left.x(t), left.top, left.x(t), left.top + left.height, "refuse",
+                              1.4, "4 3"))  # fmt: skip
+    parts.append(_text(left.x(holds[0]) - 5, left.top + 14, f"{holds[0]:.2f} s", "end",
+                       colour="refuse"))  # fmt: skip
+    parts.append(_text(left.x(holds[-1]) + 5, left.top + 14, f"{holds[-1]:.2f} s", colour="refuse"))
+    parts.append(_text(left.left - 40, left.top - 36, "a gap that closes: the meeting is a stretch",
+                       colour="ink"))  # fmt: skip
+
+    right = _Frame(374, 52, 200, 230, (0, 80), (-10.0, 20.0))
+    parts.append(right.axes([(t, f"{t}") for t in (0, 20, 40, 60, 80)],
+                            [(v, f"{v}") for v in (-10, 0, 10, 20)],
+                            "time, s", "car ahead's place less the car behind's, m"))  # fmt: skip
+    parts.append(right.band([t for t, _ in cars], [max(g.lower, -10.0) for _, g in cars],
+                            [min(g.upper, 20.0) for _, g in cars]))  # fmt: skip
+    parts.append(_segment(right.left, right.y(0), right.left + right.width, right.y(0), "ink", 1.2))
+    parts.append(right.line([(t, g.value) for t, g in cars], "range", 1.8))
+    parts.append(_segment(right.x(touch), right.top, right.x(touch), right.top + right.height,
+                          "refuse", 1.4, "4 3"))  # fmt: skip
+    parts.append(_text(right.x(touch) - 5, right.top + 14, f"{touch:g} s", "end", colour="refuse"))
+    parts.append(_text(right.left - 40, right.top - 36, "a gap that stays: no moment of meeting",
+                       colour="ink"))  # fmt: skip
+    return _svg(620, 350, "Two gaps whose ranges reach zero: one leaves it, one stays",
+                "".join(parts))  # fmt: skip
+
+
+def patriot_lag():
+    """The Patriot's register against the exact clock: the time the register lags after the
+    hours the GAO's Appendix II prints, as the scene's clock register (A0.46) reads it, with
+    the printed figure beside. The register holds 1/10 s in 23 binary places, cut (A0.44):
+    each tick loses 0.1 x 2^-20 s, so the lag grows in proportion to the ticks."""
+    from mathematics.quantity import METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND
+    from simulation.datasets.patriot import GAO_TABLE
+    from simulation.scene import Scene
+
+    scene = Scene(step_size=decimal("360", SECOND))
+    scene.set_clock_register(decimal("0.1", SECOND), 23)
+    scene.add_object("Scud", x=0.0 * METRE, v=decimal("1676.4", METRE_PER_SECOND),
+                     a=0.0 * METRE_PER_SECOND_SQUARED)  # fmt: skip
+    points = [(0.0, 0.0)]
+    printed = []
+    for hours, text, _ in GAO_TABLE:
+        scene.stop_at_time(decimal(str(3600 * int(hours)), SECOND))
+        scene.run()
+        points.append((float(hours), scene.register_lag().value))
+        printed.append((float(hours), float(text)))
+    frame = _Frame(78, 26, 450, 230, (0, 104), (0.0, 0.4))
+    parts = [frame.axes([(h, f"{h}") for h in (0, 20, 40, 60, 80, 100)],
+                        [(v / 10, f"{v / 10:g}") for v in range(0, 5)],
+                        "hours of running", "the register's time behind the clock's, s")]  # fmt: skip
+    parts.append(frame.line(points, "range", 2.0))
+    parts.append(frame.dots(points[1:], "range", 3.4))
+    parts.extend(
+        f'<circle cx="{frame.x(a):.1f}" cy="{frame.y(b):.1f}" r="6.5" '
+        f'style="fill:none;stroke:{_INK["truth"]};stroke-width:2"/>' for a, b in printed
+    )
+    parts.append(_legend(frame.x(4), frame.y(0.36), [
+        ("range", "the scene's register: n x 0.1 x 2^-20 s"),
+        ("truth", "the GAO's Appendix II, as printed"),
+    ]))  # fmt: skip
+    return _svg(560, 320, "The Patriot register's lag against the hours run, with the GAO's table",
+                "".join(parts))  # fmt: skip
