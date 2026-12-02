@@ -563,11 +563,30 @@ dH/dA = (A/4) / √(5000² − A²/4) = ½ |tan 2θ|,  {#eq:altitude-sensitivity
 
 since A/4 = 2500 sin 2θ and the root is 5000 |cos 2θ|. At 10° the factor is 0.18, and a half-unit in the amplitude moves the altitude by a tenth of a unit; at 44° it is ½ tan 88° = {{eval:number(ch03.altitude_sensitivity(44), 3)}}, and the same half-unit moves it by seven. The printed amplitude at 46°, 9994, exceeds the law by 0.09 units, and through the factor of 14.3 that becomes 1.3 units in each of the altitudes at 44° and 46°: the printed 4827 and 5173 miss by 1.497 either way, as the replay computed from the printed amplitude gives. The flatness of sin 2θ at its top that makes 45° the farthest shot is the same flatness that makes the altitude ill-determined by the amplitude there. Replayed from the printed amplitudes, the altitudes come out as printed at {{eval:ch03.replay_counts()["altitudes"][0]}} of 90 elevations and within one unit at {{eval:ch03.replay_counts()["altitudes"][1]}} more. The two altitudes of one amplitude are the two parts of 10 000, so the entries at θ and 90° − θ should sum to 10 000: {{eval:ch03.replay_counts()["pairs"]}} of the 44 pairs do, and all others by one or two units, but one. The altitude at 24° is printed 1685, and the root computed from the amplitude 7431 gives 1654, whose partner at 66°, 8346, is printed as computed. Two digits have changed places or been misread, in Galileo's working, the printing of 1638, or the translation's; the 1638 page decides which, and it is not read here.
 
-The verdict on the tables is the verdict on the law. Every entry but one lies within three units of equation {{num:eq:galileo-tables}}, three parts in ten thousand of the scale; every miss beyond a unit is accounted for by the rounding of the steps, by the conditioning of equation {{num:eq:altitude-sensitivity}}, or by a slip of the pen. What the tables cannot test is the law's physics: they are computed from the theory and carry no measurement. Galileo says as much of the second of his results, which "has perhaps never been observed in experience",[@galileo1914twonew, 276] and the measurements that test the semi-parabola are of the kind of folio 116v ({{ref:sec:folio116}}).
+The verdict on the tables is the verdict on the law. Every entry but one lies within three units of equation {{num:eq:galileo-tables}}, three parts in ten thousand of the scale; every miss beyond a unit is accounted for by the rounding of the steps, by the conditioning of equation {{num:eq:altitude-sensitivity}}, or by a slip of the pen. What the tables cannot test is the law's physics: they are computed from the theory and carry no measurement. Galileo says as much of the second of his results, which "has perhaps never been observed in experience",[@galileo1914twonew, 276] and the measurements that test the semi-parabola are of the kind of folio 116v, which follows.
 
 ::: sim
 `sin` and `cos` in `mathematics/angles.py` sum the series in quantities, stop at the first term below 10⁻²⁰, and widen the range by that term, the bound of equation {{num:eq:taylor}} (A1.8); an angle beyond 8 rad is refused until `reduced` brings it within (A1.9). Galileo's two tables are the record `simulation/datasets/galileo_ranges.py`, read on the page images with their source and least count; `ch03.range_table` and `ch03.galileo_arithmetic` in `tools/book_figures/ch03.py` compute every verdict and the replay above as the book is built. [Galileo's gun on the tower](preset:GALILEOS_CANNON_ON_THE_TOWER) fires four level shots from one altitude, 50 m, with four sublimities: semi-parabolas of the tables' kind, compared at one altitude where the tables compare them at one speed; its readings are in the block of {{ref:sec:two-motions}}.
 :::
+
+### Folio 116v: Galileo's test of the semi-parabola
+
+The parabola was a prediction, and Galileo{{index:Galilei, Galileo!folio 116v}} tested it. Folio 116v of the same manuscript as {{ref:ch:2}}'s folio 107v records the experiment. A ball rolled down an inclined plane from a chosen height above a table, was turned to the horizontal by a short level shelf at the foot of the plane, left the table's edge moving horizontally, and fell to the floor. Galileo recorded the height of release above the table and the distance from the table's foot at which the ball landed.[@dickey1995galileo, §2.1; @drake1975parabolic; @hill1988dissecting] The distances, as Drake{{index:Drake, Stillman}} read them and as Dickey{{index:Dickey, David A.}} and Arnold{{index:Arnold, J. Tim}} reprint them, are 800, 1172, 1328, 1340 and 1500 punti for heights of 300, 600, 800, 828 and 1000 punti.[@dickey1995galileo, Table 1b]
+
+The theory of the experiment combines {{ref:ch:2}} with the independence of the axes. Equation {{num:eq:2/speed-place}} gives the speed at the foot of the plane: v² is in proportion to the height fallen, so v ∝ √h, and a ball that rolls keeps the proportion, since rolling takes a fixed fraction of the speed. The fall from the table's edge to the floor takes the same time for every throw, since it starts with no vertical velocity from the same height. The distance along the floor is the horizontal speed times that time:
+
+d = k √h.  {#eq:root-law}
+
+Galileo's{{index:Galilei, Galileo!folio 116v}} own arithmetic in the margin of the folio works this prediction from the first throw. He computes 800 √(600/300) as √(1600 × 800) = 1131, and in the same way 1306 for 800 punti, 1329 for 828 and 1460 for 1000.[@galileo-ms72, fol. 116v, C01, C06–C08] The measured distances exceed his predictions by 41, 22, 11 and 40 punti, between 0.8 % and 3.6 %.
+
+The test of the table follows {{ref:ch:2}}'s. No uncertainty is stated, so σ is read from the scatter about equation {{num:eq:root-law}}: fitted in logarithms, k = {{eval:number(ch03.fit_116v(), 4)}} punti per square-root punto, and the readings scatter about it by {{eval:number(ch03.scatter_116v(), 2)}} %. By that measure the rival guess that the distance grows in proportion to the height, as it would if the speed at the foot grew in proportion to the height fallen, disagrees at four of the five readings, by {{eval:number(ch03.proportion_separations()[0], 2)}}σ to {{eval:number(ch03.proportion_separations()[1], 2)}}σ, and is in tension at the fifth. Fitting the power, d = c h^b, gives b = {{eval:number(ch03.exponent_116v()[0], 3)}} ± {{eval:number(ch03.exponent_116v()[1], 2)}}, {{eval:number((ch03.exponent_116v()[0] - 0.5) / ch03.exponent_116v()[1], 2)}}σ from ½ ({{ref:fig:folio116}}).
+
+::: figure folio116
+{{svg:ch03.folio_116v}}
+The distances of Galileo's horizontal projections on folio 116v grow as the square root of the height from which the ball was released. The dots are the measured distances; the rings are Galileo's own predictions from the first throw, 800 √(h/300) punti, with the excess of each measurement marked; the solid curve is {{eval:number(ch03.fit_116v(), 4)}} √h punti fitted to all five, about which the readings scatter by {{eval:number(ch03.scatter_116v(), 2)}} %; the dashed line is a distance in proportion to the height, fitted the same way.
+:::
+
+The measured distances lie above Galileo's{{index:Galilei, Galileo!folio 116v}} predictions at every height, so the first throw, the anchor of his arithmetic, fell short of the line through the others; the fitted curve passes 14 punti above it. The folio does not say why, and Drake{{index:Drake, Stillman}} and Hill{{index:Hill, David K.}} reconstruct its apparatus differently: the height of the table, and what the shelf did to the ball, are read in two ways from the same wording and numbers.[@drake1975parabolic; @hill1988dissecting] What the numbers establish under either reconstruction is the law of equation {{num:eq:root-law}}, at the precision of their own scatter.
 
 ## Galileo's ship {#sec:ship}
 
@@ -703,118 +722,583 @@ The rule of equation {{num:eq:accelerating-frame}} runs both ways. From the spee
 `relative_position` and `relative_velocity` in `physics/kinematics/vector_closed_form.py` read one body from another, and `python tools/run_preset.py KEY --frame BODY` reads a run's events in a body's frame. [One ball, two trains](preset:ONE_BALL_TWO_TRAINS) makes the toss with the round (0, −9.82) m/s² for the pull, stepped every millisecond. The ball's return to hand height is noticed in the window 1.001 ± 0.0021 s; at that step the ball is at x = 10.01 ± 8.1 × 10⁻¹³ m, the steady thrower at 10.01 m, and the speeding thrower at 11.011 ± 0.0011 m, so in the speeding frame the ball is 1.001 ± 0.0011 m behind the hand. At 0.5 s the ball is 1.22995 ± 0.0025 m up and the speeding thrower 5.2495 ± 0.00051 m along, against the calculator's 5.25 m.
 :::
 
+## The measure of length {#sec:metric}
+
+Every length so far was measured by Pythagoras's rule of {{ref:sec:length}}, and the rule is far older than the Greek geometers who proved it. A small round tablet of clay in the Yale Babylonian Collection, catalogued as YBC 7289{{index:YBC 7289}}{{experiment:ybc7289-diagonal}}, carries it in numbers. The Cuneiform Digital Library Initiative dates it to the Old Babylonian period, about 1900 to 1600 BC, and records its place of finding as unknown. On its face a scribe drew a square with both its diagonals and wrote three numbers: 30 beside one side, a number of four places along a diagonal, and a number of three places below it ({{ref:fig:ybc}}). The back holds what the catalogue calls a "possibly erased exercise with right triangle".[@cdli-p255048]
+
+The scribe wrote numbers by place in base sixty, each place a count from 0 to 59, and wrote no mark where the whole part of a number ends. The catalogue transliterates the three numbers place by place as 30, 1.24.51.10 and 42.25.35. In the modern notation a semicolon is put where the whole part is taken to end and commas between the other places, so that the number along the diagonal, read with its first place as units, is 1;24,51,10, and its value is
+
+1;24,51,10 = 1 + 24/60 + 51/60² + 10/60³.  {#eq:sexagesimal}
+
+Each place is worth a sixtieth of the place before it, as each decimal place is worth a tenth. Which place holds the units the tablet does not say, and the reading has to be chosen; the arithmetic below shows which choices make sense of the three numbers together.
+
+::: figure ybc
+{{svg:ch03.ybc_tablet}}
+YBC 7289 and its ratio. Left: the face of the tablet as a schematic, the circle its outline, with the square, its two diagonals and its three numbers written in modern notation where the tablet carries them; the cuneiform signs and the tablet's proportions are not reproduced. Right: the number line near √2, magnified about four hundred thousand times. The shaded band is the range that 1;24,51,10 stands for, half a unit of its last place either side; √2 lies inside it, a quarter of the way from its middle to its upper end; the dashed mark is 577/408, which the averaging rule of this section reaches from 3/2 in two steps.
+:::
+
+::: example ybc-numbers The tablet's numbers, reduced
+The task is to turn the tablet's two long numbers into fractions and decimals, to find what they are of, and to say how close each lies to it.
+
+Write equation {{num:eq:sexagesimal}} over the common denominator 60³ = 216 000: the numerator is 216 000 + 24 × 3600 + 51 × 60 + 10 = 305 470, so 1;24,51,10 = 305 470/216 000 = {{eval:ch03.ybc_numbers()["numerator"]}}/{{eval:ch03.ybc_numbers()["denominator"]}}, which is {{eval:number(ch03.ybc_numbers()["ratio_float"], 10)}} in decimal. Its square is 933 119 209/466 560 000, short of 2 by {{eval:ch03.ybc_numbers()["square_short"].numerator}}/{{eval:ch03.ybc_numbers()["square_short"].denominator}}, about 1.7 × 10⁻⁶. The number along the diagonal is a value of √2, the diagonal of a square whose side is 1.
+
+Multiply it by the 30 beside the side, place by place from the last, carrying sixties as a decimal multiplication carries tens: 30 × 10 = 300 = 5 × 60, which writes 0 and carries 5; 30 × 51 + 5 = 1535 = 25 × 60 + 35, which writes 35 and carries 25; 30 × 24 + 25 = 745 = 12 × 60 + 25, which writes 25 and carries 12; 30 × 1 + 12 = 42. The product is 42;25,35 exactly, the number below the diagonal. So the tablet reads: the side is 30, the diagonal is 30 times 1;24,51,10, which is 42;25,35. The same digits fit a second reading, with the side 0;30, a half, and the diagonal 0;42,25,35, which is half of 1;24,51,10 and so a value of 1/√2: the catalogue's note on the third number, "1.24.51.10 /2 = 42.25.35", reads it that way.[@cdli-p255048] The tablet cannot decide between the two, and the arithmetic is the same in both.
+
+A number written to a last place stands for every number within half a unit of that place, as a decimal reading does ({{ref:sec:1/ranges}}). The last place of 1;24,51,10 is worth 1/216 000, and half of it is {{eval:number(ch03.ybc_numbers()["half_unit"], 3)}}. √2 exceeds the tablet's value by {{eval:number(ch03.ybc_numbers()["root_minus_ratio"], 3)}}, {{eval:number(ch03.ybc_numbers()["share_of_half_unit"], 2)}} of the half unit, so √2 lies within the range the figure stands for. The last place of 42;25,35 is worth 1/3600, half of it {{eval:number(ch03.ybc_numbers()["diagonal_half_unit"], 3)}}, and 30√2 exceeds the tablet's 42;25,35 by {{eval:number(ch03.ybc_numbers()["diagonal_error"], 3)}}, inside it again. Read as data whose last place is uniformly in doubt, each figure carries the standard uncertainty of half its last unit over √3 ({{ref:ch:1}}), and the two separations from Pythagoras's rule are {{eval:number(ch03.ybc_verdicts()[0][0], 2)}}σ and {{eval:number(ch03.ybc_verdicts()[1][0], 2)}}σ: both agree.
+
+The digits of √2 itself in base sixty, computed exactly from the whole square root of 2 × 60¹², are {{eval:ch03.written_sexagesimal(ch03.ybc_numbers()["root_digits"])}}, …. The tablet's number is √2 cut after its third place; the fourth place, 7, is less than half of sixty, so rounding at the third place gives the same digits.
+:::
+
+The tablet records a computation. A scribe who laid a cord along the diagonal of a square drawn on clay could not have read it to one part in four hundred thousand; the six places come from arithmetic, and the arithmetic is the rule that the diagonal of a square is its side times √2, which is Pythagoras's theorem for the square: d² = s² + s² = 2s².
+
+How the scribe found 1;24,51,10 the tablet does not say. One method reaches it in two steps from a rough start, and it is worth knowing for its own sake, since it is the fastest of the simple ways to take a square root and it bounds its own error. If x is a guess for √2 that is too large, 2/x is too small, since their product is 2; their average
+
+x′ = ½ (x + 2/x)  {#eq:heron}
+
+lies between them. How much closer it lies is a line of algebra: x′ − √2 = (x² − 2√2 x + 2)/(2x) = (x − √2)²/(2x). The error of the new guess is the square of the old one divided by 2x. It is never negative, so every guess after the first lies above √2; and the number of correct places roughly doubles at each step. From 3/2, which is 1;30, the step gives 17/12, which is 1;25, then 577/408, whose sexagesimal digits are {{eval:ch03.written_sexagesimal(ch03.heron_steps()[2][2])}}, …, and then 665 857/470 832, whose digits begin {{eval:ch03.written_sexagesimal(ch03.heron_steps()[3][2])}}. The squares of the four exceed 2 by 1/4, 1/144, {{eval:"1/" + str(ch03.heron_steps()[2][1].denominator)}} and {{eval:"1/" + str(ch03.heron_steps()[3][1].denominator)}}. Cut after three places, 577/408 gives the tablet's 1;24,51,10; rounded at three places it would give 1;24,51,11. The third step gives 1;24,51,10 whether cut or rounded, and so does √2 itself. The digits alone do not reveal which route the scribe took, and this book does not claim one.
+
+### Other ways to measure a length
+
+The tablet's diagonal is 30√2 because the length of a step is Pythagoras's. The rule is a choice about space, and space could be measured otherwise. Three properties are what the arguments of this chapter have used of a length: it is positive for every step but the step of no length, which has length 0; scaling a step by k scales its length by |k|; and the length of a sum is at most the sum of the lengths, the triangle inequality of equation {{num:eq:triangle}}. Any rule that gives each displacement a number with these three properties is a *norm*{{index:norm}}, and the distance between two places is the norm of the step between them.
+
+Two other norms are in common use. The *taxicab* or Manhattan length measures a step by the walk along a grid of streets, |d₁| + |d₂|; the largest-component length measures it by max(|d₁|, |d₂|). Both are norms: the first two properties are plain, and the triangle inequality holds for each because it holds for each component, |a₁ + b₁| ≤ |a₁| + |b₁| by {{ref:ch:1}}, and sums and maxima of the two sides keep the order. The tablet's square of side 30 has a diagonal of 30√2 by Pythagoras, 60 by taxicab and 30 by its largest component; the walk of equation {{num:eq:sum}} is 5 m, 7 m and 4 m.
+
+The three differ in the set of places one unit from the origin ({{ref:fig:metrics}}): a circle under Pythagoras, a square standing on a corner under the taxicab length, and a square on its side under the largest component. A displacement of fixed Euclidean length turned about the origin keeps its Euclidean length and changes the other two.
+
+::: example turned A 5 m step, turned
+The task is to turn a displacement of 5 m along the first axis through 30° and 45°, and to measure it each time by the three norms.
+
+Turned through an angle α, the step has components (5 cos α, 5 sin α) m. At 30° these are (4.330, 2.5) m, and the three lengths are √(4.330² + 2.5²) = 5 m, 4.330 + 2.5 = 6.830 m and 4.330 m; at 45° they are (3.536, 3.536) m, and the lengths are 5 m, 7.071 m and 3.536 m. The calculator, with the sines of {{ref:sec:ranges-table}} and their ranges, gives at 30° {{eval:ch01.written(ch03.turned_lengths()[1][1], ".6g")}}, {{eval:ch01.written(ch03.turned_lengths()[1][2], ".6g")}} and {{eval:ch01.written(ch03.turned_lengths()[1][3], ".6g")}}, and at 45° {{eval:ch01.written(ch03.turned_lengths()[2][1], ".6g")}}, {{eval:ch01.written(ch03.turned_lengths()[2][2], ".6g")}} and {{eval:ch01.written(ch03.turned_lengths()[2][3], ".6g")}}. Only the first is the same at every angle ({{ref:fig:metrics}}, right).
+:::
+
+::: figure metrics
+{{svg:ch03.metrics}}
+Only the Euclidean length of a displacement stays the same when the displacement is turned. Left: the places 1 m from the origin under the Euclidean metric (the circle), the taxicab metric (the square on its corner) and the largest-component metric (the square on its side). Right: the length of a displacement of 5 m, by Pythagoras, turned through 0° to 90°, under each metric: 5 m throughout, 5 to 7.07 m, and 5 to 3.54 m, computed for the turned vector at every 2°.
+:::
+
+The Euclidean length keeps its value for a reason a line of algebra shows. Turning the plane through α carries the unit step along the first axis to (cos α, sin α) and the unit step along the second to (−sin α, cos α), a quarter turn on from it. A displacement d = d₁ (1, 0) + d₂ (0, 1) is carried to d₁ (cos α, sin α) + d₂ (−sin α, cos α) = (d₁ cos α − d₂ sin α, d₁ sin α + d₂ cos α), and the sum of the squares of its new components is
+
+(d₁ cos α − d₂ sin α)² + (d₁ sin α + d₂ cos α)² = (d₁² + d₂²)(cos² α + sin² α) = d₁² + d₂²,  {#eq:rotation-invariant}
+
+the cross terms −2 d₁ d₂ cos α sin α and +2 d₁ d₂ sin α cos α cancelling. The taxicab length of (5, 0) m turned through 45° is |5 cos 45°| + |5 sin 45°| = 7.07 m, and no such cancellation saves it.
+
+The converse holds as well, and it says how special Pythagoras's rule is. Suppose a norm N gives a step the same length however the step is turned. Any step d of Euclidean length |d| can be turned onto the first axis, where it becomes |d| (1, 0); so N(d) = N(|d| (1, 0)) = |d| N((1, 0)), by the scaling property. The norm is the Euclidean length times the fixed number N((1, 0)), which is a choice of unit. Among all ways of measuring length that are the same in every direction, Pythagoras's is the only one, up to the unit. A space measured by the taxicab length has preferred directions, its axes, and a law stated with lengths, a pull that weakens with distance or a limit on speed, reads differently along an axis and across it.[@krause1986taxicab]
+
+### The dot product, and the angle
+
+The Euclidean length brings a second quantity with it. Expanding |a + b|² for two steps a and b in a plane, as in {{ref:sec:length}},
+
+|a + b|² = |a|² + |b|² + 2 a · b,  a · b = a₁ b₁ + a₂ b₂,  {#eq:dot}
+
+and in space a · b has a third term a₃ b₃. The number a · b is the *dot product*{{define:dot product}} of a and b. Equation {{num:eq:dot}} writes it with lengths alone, a · b = ½ (|a + b|² − |a|² − |b|²), and lengths are unchanged by turning, so the dot product is too. Turn the pair until a lies along the first axis, a = |a| (1, 0), and let θ be the angle from a to b, so that b = |b| (cos θ, sin θ). Then
+
+a · b = |a| |b| cos θ.  {#eq:dot-angle}
+
+Two steps are at right angles when their dot product is zero, and the component of a along a unit vector û is a · û, the length of a times the cosine of the angle between them. The 3 cubits down and 4 along of Galileo's figure ({{ref:fig:fig114}}) have the dot product 3 × 0 + 0 × 4 = 0 in a frame along the two motions, which is the right angle his rule needs.
+
+The taxicab length has no dot product. Any length that comes from a dot product obeys the *parallelogram law*, found by adding equation {{num:eq:dot}} to the same equation for a − b:
+
+|a + b|² + |a − b|² = 2 |a|² + 2 |b|².  {#eq:parallelogram}
+
+For a = (1, 0) m and b = (0, 1) m the left side is {{eval:number(ch03.parallelogram_check()["Euclidean"][0], 3)}} m² and the right side {{eval:number(ch03.parallelogram_check()["Euclidean"][1], 3)}} m² by Pythagoras; by taxicab the left side is {{eval:number(ch03.parallelogram_check()["taxicab"][0], 3)}} m² against {{eval:number(ch03.parallelogram_check()["taxicab"][1], 3)}} m², and by the largest component {{eval:number(ch03.parallelogram_check()["largest component"][0], 3)}} m² against {{eval:number(ch03.parallelogram_check()["largest component"][1], 3)}} m². No dot product gives either of the other two norms, and in a world measured by them the angle between two steps cannot be read from lengths.
+
+### What the measure changes
+
+The kinematics of this chapter survives any of the three norms. The law of {{ref:sec:independence}} is a statement about each axis separately, and the projectile's time of flight and range along the ground use no length at all. What the norm changes is every statement about a size. A launch at (14.14, 14.14) m/s has the speed 20 m/s by Pythagoras, 28.28 m/s by taxicab and 14.14 m/s by its largest component. Asked for the farthest throw at a given speed S, the three answer alike in the angle and differently in the distance. The range is 2 $v_x$ $v_y$/g. With $v_x$² + $v_y$² = S² it is S² sin 2θ/g, greatest at 45°; with $v_x$ + $v_y$ = S it is greatest where the product $v_x$ $v_y$ of two numbers of fixed sum is greatest, at $v_x$ = $v_y$, again 45°; with the larger of the two equal to S, both are S at best, again 45°. Each norm is unchanged when the two axes are exchanged, so each puts its best throw on the diagonal. The greatest ranges at S = 20 m/s under 9.8 m/s² are S²/g = {{eval:number(ch03.best_range_by_norm()["euclidean"], 4)}} m, S²/(2g) = {{eval:number(ch03.best_range_by_norm()["taxicab"], 4)}} m and 2S²/g = {{eval:number(ch03.best_range_by_norm()["largest"], 4)}} m.
+
+The difference matters most once a pull depends on distance. A moon run round a planet in taxicab space with its pull taken from an energy that depends on the taxicab distance keeps that energy and lets the quantity that measures its turning, the angular momentum of {{ref:ch:7}}, swing; with its pull taken along the line between the bodies it keeps the angular momentum and loses the energy. Space that is the same in every direction lets both be kept at once, and {{ref:part:VI}} takes up that link between a symmetry of space and a quantity kept.
+
+::: sim
+`Scene.set_metric` takes "euclidean", "manhattan" or "chebyshev" (A1.3), the measure of a distance; `Scene.bend` sets the norm of a velocity apart from it (A1.26). `Metric.length` in `mathematics/metric.py` draws the right panel of {{ref:fig:metrics}}; `ch03.ybc_numbers` works the tablet's arithmetic in exact fractions. [The diagonal of a square of side 30](preset:YBC_7289_DIAGONAL) reads the place (30, 30) m by Euclid's norm, 42.4264 m, against the record `simulation/datasets/ybc_7289.py`, read from the catalogue's transliteration: 1.41421 against the tablet's 1.41421 ± 1.34 × 10⁻⁶, 0.45σ, and 42.4264 against 42.4264 ± 8.02 × 10⁻⁵, 0.22σ. [Seven headings, three norms](preset:NORMS_AROUND_THE_CIRCLE) sends seven bodies out at 10 m/s on headings from 0° to 90°; at 1 s they stand on one circle of radius 10 m. [Two norms at once](preset:TWO_NORMS_AT_ONCE) bends the speed to taxicab and keeps the distance Euclidean: two bodies 50 m apart close at a relative speed that reads 14 m/s and meet at 5 ± 0.0011 s. [The taxicab circle](preset:TAXICAB_CIRCLE) sends a stone round the square of taxicab radius 10 m in 8 s, at a taxicab speed of 10 m/s on every side. [A taxicab orbit, its force a potential's gradient](preset:TAXICAB_ORBIT_BY_POTENTIAL) keeps the energy, and its run reports the angular momentum changing from the first step, 25.8346 kg m²/s at the start and 25.05 ± 8.3 kg m²/s at 73 s; [a taxicab orbit, its force a law](preset:TAXICAB_ORBIT_BY_FORCE) keeps the angular momentum, 25.8346 ± 0.026 kg m²/s at 73 s, and reports its force the gradient of no energy.
+:::
+
+## Which way round: the handedness of axes {#sec:handedness}
+
+Two axes in a plane can be set out in two ways: the second a quarter turn counterclockwise from the first, or clockwise. Turning the plane keeps the sense, and so does sliding it; reflecting it in a line reverses it. A pair of axes drawn on a sheet of glass and seen from the other side has the other sense, so in space the sense of two axes is no property of the axes alone. Three axes in space can also be set out in two ways, and these no turning in space carries into each other. Curl the fingers of the right hand from the first axis x toward the second, y: if the thumb then points along the third, z, the axes are *right-handed*{{index:right-handed axes}}; if it points along −z, *left-handed*. {{ref:fig:handed}} draws a right-handed set and its image in a mirror. The mirror reverses the axis across it and keeps the other two, and the image is left-handed.
+
+::: figure handed
+{{svg:ch03.handed_axes}}
+Right-handed axes and their image in a mirror. Left: x, y and z set out so that the fingers of the right hand curled from x to y leave the thumb along z, z pointing out of the page toward the reader. Right: the image in a mirror standing upright between the two sets; it reverses x and keeps y and z, and no rotation brings it back onto the left-hand set. The arrows of each axis carry the axis's name.
+:::
+
+The two classes can be told apart by a number. For three vectors a, b and c in space, let
+
+D(a, b, c) = a₁ (b₂ c₃ − b₃ c₂) + a₂ (b₃ c₁ − b₁ c₃) + a₃ (b₁ c₂ − b₂ c₁).  {#eq:orientation}
+
+D is the *orientation number* of the three, in the order given. For the three unit steps along the axes, (1, 0, 0), (0, 1, 0) and (0, 0, 1), only the last bracket survives and D = 1 × (1 × 1 − 0 × 0) = 1. Two properties make D the test of handedness.
+
+A mirror reverses D. A mirror in the plane z = 0 changes the sign of every third component and keeps the others. Each of the six products in equation {{num:eq:orientation}} holds exactly one third component, so each changes sign, and D becomes −D. The same holds for a mirror in any of the three coordinate planes.
+
+A turning keeps D. Collect the terms of equation {{num:eq:orientation}} by their third components:
+
+D = a₃ (b₁ c₂ − b₂ c₁) + b₃ (c₁ a₂ − c₂ a₁) + c₃ (a₁ b₂ − a₂ b₁).
+
+A turning about the z axis through α keeps every third component and turns the first two of each vector as in equation {{num:eq:rotation-invariant}}. Each bracket has the form p₁ q₂ − p₂ q₁ for two of the vectors, and that form keeps its value under the turning:
+
+(p₁ cos α − p₂ sin α)(q₁ sin α + q₂ cos α) − (p₁ sin α + p₂ cos α)(q₁ cos α − q₂ sin α) = (p₁ q₂ − p₂ q₁)(cos² α + sin² α),
+
+the terms in p₁ q₁ and p₂ q₂ cancelling. So D is unchanged by turning about z. Renaming the axes in a cycle, x to y, y to z and z to x, leaves equation {{num:eq:orientation}} as it was, so D is unchanged by turning about x and about y as well, and every turning of space can be made as three turnings about the axes in turn ({{ref:ch:10}}). The axes turned through 30° about z and then 40° about x have D = {{eval:ch01.written(ch03.axes_orientation()[2], ".6g")}}; their mirror image across the x-y plane has D = {{eval:ch01.written(ch03.axes_orientation()[1])}}. A right-handed set has D = +1 however it is turned, a left-handed one D = −1, and since a turning cannot change D, no turning carries one into the other.
+
+::: example helix A helix and its image in a mirror
+The task is to decide the handedness of the path of a point that goes round a circle of radius R = 0.5 m at ω = 2 rad/s about the z axis while climbing at c = 0.6 m/s, and of its image in the mirror z = 0.
+
+The point is at r(t) = (R cos ωt, R sin ωt, c t). Its velocity, its acceleration and the rate of change of its acceleration are, by the rules for the derivative of a sine and a cosine ({{ref:sec:ranges-table}}),
+
+v = (−Rω sin ωt, Rω cos ωt, c),  a = (−Rω² cos ωt, −Rω² sin ωt, 0),  da/dt = (Rω³ sin ωt, −Rω³ cos ωt, 0).
+
+In equation {{num:eq:orientation}} with these three, the first two brackets hold a factor 0 from the third components of a and da/dt, and the third bracket is (−Rω² cos ωt)(−Rω³ cos ωt) − (−Rω² sin ωt)(Rω³ sin ωt) = R²ω⁵. So
+
+D(v, a, da/dt) = c R² ω⁵,  {#eq:helix-orientation}
+
+the same at every moment. For the numbers given, D = 0.6 × 0.25 × 32 = 4.8 m³/s⁶; the calculator gives {{eval:ch01.written(ch03.helix_triad()[3], ".6g")}}. The image in the mirror has c = −0.6 m/s and D = {{eval:ch01.written(ch03.helix_triad("-0.6")[3], ".6g")}} ({{ref:fig:mirror-helix}}). The first is a right-handed helix, a common screw, which advances along its axis as it turns counterclockwise seen from the end it advances toward; the image is left-handed.
+
+Running along the helix the other way, t to −t, reverses v and da/dt and keeps a, so D keeps its sign: the handedness belongs to the curve, as the handedness of a screw thread belongs to the screw whichever way it is turned. Turning the helix keeps D, and only a mirror changes it.
+:::
+
+::: figure mirror-helix
+{{svg:ch03.mirror_helix}}
+A helix and its image in a mirror, in an oblique view. Left: the point at radius 0.5 m going round at 2 rad/s while it climbs at 0.6 m/s, for 3 s; it rises as it turns counterclockwise seen from above, the turn of a right-handed screw, and D(v, a, da/dt) = +4.8 m³/s⁶. Right: its image in a mirror lying in the plane z = 0, which turns the same way while it descends; D = −4.8 m³/s⁶. The dot marks the common start at (0.5, 0, 0) m and the dotted line the axis.
+:::
+
+The choice of right-handed axes is a convention, and physics adopts it, since several laws to come name a direction by it: the axis of a turning wheel, the direction of an angular momentum and of a torque, and the magnetic field. A wheel turning counterclockwise as seen from above has, by the right hand, its axis pointing up. A quantity so named changes sign when the axes are changed to left-handed ones; a place, a velocity or an acceleration, and every length and angle, does not.
+
+::: sim
+A scene's axes are right-handed (A1.27), and `Scene.bend` can set a left-handed world. [A helix and its mirror image](preset:MIRROR_HELIX) is the example: both start at (0.5, 0, 0) m, at (0, 1, 0.6) and (0, 1, −0.6) m/s, and at 3 s stand at (0.480085, −0.139708, ±1.8) m, with the same radius of curvature, 0.68 m. [The right-hand rule on a wheel](preset:RIGHT_HAND_WHEEL) and [four valves, two senses](preset:HANDEDNESS_SWEEP) turn valves at 0.5 m about +z at ±2 and ±4 rad/s, each with its turning drawn along +z or −z; [the same wheel in a left-handed world](preset:LEFT_HANDED_WORLD) reads the valve's r × v as (0, 0, −0.5) m²/s where the right-handed world reads (0, 0, 0.5) m²/s, while its place, velocity and speed read the same; [the cross product in a plane](preset:FLAT_CROSS_PRODUCT) shows the bracket p₁ q₂ − p₂ q₁ as a number.
+:::
+
 ## Motion along a curve {#sec:curve}
 
-A projectile's acceleration points one way through its whole flight, and its path still bends. A stone whirled on a string bends more sharply, and at a steady speed. Its acceleration cannot then lie along its velocity, which would change the speed; it must turn the velocity. A stone going round a 2 m circle at 3 rad/s moves at 6 m/s at every moment. Its velocity at the start is (0, 6) m/s and a quarter of a turn later (−6, 0) m/s: the velocity has changed by (−6, −6) m/s, 8.49 m/s in size, in the π/6 = 0.524 s of the quarter turn, though the speed has not changed at all. Two questions follow: how an acceleration splits into the part that changes the speed and the part that turns the velocity, and how large the second is.
+A projectile's acceleration points one way through its whole flight, and its path still bends. A stone whirled on a string bends more sharply, and at a steady speed. Its acceleration cannot then lie along its velocity, which would change the speed; it must turn the velocity. How an acceleration splits into the part that changes the speed and the part that turns the velocity, and how large the second part is, are the two questions of this section.
 
-The answer needs a frame that moves with the body. Along a path on which the body moves, the direction of motion is the *unit tangent* T, the velocity scaled by the reciprocal of its length,
+::: example stone The whirled stone
+The task is to find the acceleration of a stone going round a circle of radius 2 m at 3 rad/s, from the change of its velocity.
+
+At 3 rad/s the stone covers 2 m × 3 = 6 m of the circle each second, so its speed is 6 m/s at every moment, and a quarter turn, π/2 rad, takes π/6 = 0.5236 s. Start it at (2, 0) m, going counterclockwise: its velocity is (0, 6) m/s, and a quarter turn later, at (0, 2) m, it is (−6, 0) m/s ({{ref:fig:circle-velocity}}). The velocity has changed by Δv = (−6, −6) m/s, of length 6√2 = {{eval:number(ch03.stone_chords()[0][1], 4)}} m/s, in 0.5236 s, though the speed has not changed at all. The average acceleration over the quarter turn is Δv/Δt, of size {{eval:number(ch03.stone_chords()[0][2], 4)}} m/s², and it points along (−1, −1), toward the centre's side of the chord.
+
+The acceleration at the start is the limit of the average as the time shrinks ({{ref:sec:path}}). Over an eighth of a turn the average has the size {{eval:number(ch03.stone_chords()[1][2], 4)}} m/s², over a sixteenth {{eval:number(ch03.stone_chords()[2][2], 4)}}, over a thirty-second {{eval:number(ch03.stone_chords()[3][2], 4)}}, and over 1/256 of a turn {{eval:number(ch03.stone_chords()[4][2], 6)}} m/s². The two velocities a time Δt apart have the same length v = 6 m/s and differ in direction by the angle ω Δt, so |Δv| = 2 v sin(ω Δt/2), and the average is 2 v sin(ωΔt/2)/Δt, which tends to v ω = 18 m/s² since sin x/x tends to 1 ({{ref:sec:ranges-table}}). Its direction tends to the direction of Δv for a short time, at right angles to the velocity: toward the centre.
+:::
+
+::: figure circle-velocity
+{{svg:ch03.circle_velocity}}
+The stone whirled at 3 rad/s on a circle of 2 m changes its velocity though its speed stays 6 m/s. Left: the stone at the start and a quarter turn later, each with its velocity, drawn 0.12 m for each m/s. Right: the two velocities drawn from one tail, their tips on the dashed circle of radius 6 m/s, and the arrow from the first tip to the second, their difference Δv = (−6, −6) m/s, 8.49 m/s long. As the time between the two shrinks, Δv turns to point toward the centre of the stone's circle.
+:::
+
+The answer for any path needs a frame that moves with the body. Along a path on which the body moves, the direction of motion is the *unit tangent*{{index:unit tangent}} T, the velocity scaled by the reciprocal of its length,
 
 T = (1/v) v,  v = |v|,  {#eq:tangent}
 
-so that v = v T. Differentiating the product, a = (dv/dt) T + v (dT/dt). T has length one at every moment, so T · T = 1, and differentiating, 2 T · (dT/dt) = 0: dT/dt is at right angles to T. Its size measures how fast the direction turns. Let s be the distance along the path, with ds/dt = v, and φ the angle of T; |dT/dφ| = 1, and the turn per metre, κ = dφ/ds, is the *curvature*. Its reciprocal ρ = 1/κ is the *radius of curvature*, the radius of the circle that fits the path best at that point, the *osculating circle*. With N the unit vector along dT/dt, toward the centre of that circle,
+defined wherever the speed v is not zero, so that v = v T. Differentiating the product, component by component in a fixed frame, a = (dv/dt) T + v (dT/dt). The first term lies along the motion. The second is at right angles to it: T has length one at every moment, so T · T = 1, and the derivative of a dot product follows the product rule, since a · b is a sum of products of components; differentiating gives 2 T · (dT/dt) = 0, and by equation {{num:eq:dot-angle}} dT/dt is at right angles to T.
 
-dT/dt = (dT/ds)(ds/dt) = (v/ρ) N,  {#eq:frenet}
+How fast T turns depends on the path and on the speed. In a plane write T = (cos φ, sin φ), φ the angle of the motion above the first axis. Its derivative with respect to φ is (−sin φ, cos φ), a unit vector a quarter turn counterclockwise from T, so dT/dt = (dφ/dt)(−sin φ, cos φ). Let s be the distance along the path, with ds/dt = v. The turn per unit of distance, κ = |dφ/ds|, is the *curvature*{{index:curvature}} of the path, and its reciprocal ρ = 1/κ the *radius of curvature*{{define:radius of curvature}}. On a circle of radius R the motion's angle grows by one radian for each R of distance, so κ = 1/R and ρ = R; on any path, the circle of radius ρ tangent to the path on its inner side, the *osculating circle*, turns at the path's own rate. With N the unit vector at right angles to T on the side toward which the path turns, the unit normal, and dφ/dt = (dφ/ds)(ds/dt),
+
+dT/dt = (v/ρ) N,  {#eq:frenet}
 
 and the acceleration splits as
 
 a = (dv/dt) T + (v²/ρ) N.  {#eq:intrinsic}
 
-The first part, the tangential acceleration, changes the speed; the second, the normal acceleration, turns the velocity and changes no speed. This is a change of representation of a kind {{ref:sec:path}} warned of: from the components of a along fixed axes to its components along T and N, a pair of axes that turns as the body goes. In the fixed frame the derivative of a vector was the vector of its components' derivatives; along T and N it is not, since the axes themselves change, and the term v dT/dt is the derivative of the turning axis.
+The first part, the *tangential acceleration*, changes the speed; the second, the *normal acceleration*, turns the velocity and changes no speed. This is a change of representation of a kind {{ref:sec:path}} warned of: from the components of a along fixed axes to its components along T and N, a pair of axes that turns as the body goes. In the fixed frame the derivative of a vector was the vector of its components' derivatives; along T and N it is not, since the axes themselves change, and the term v dT/dt is the derivative of the turning axis. In space the same holds with dT/ds in place of dφ/ds: the curvature is |dT/ds|, and N is dT/ds divided by its length.
 
 On a circle of radius R at a steady angular rate ω, the speed v = Rω is constant, dv/dt = 0, and ρ = R, so
 
 a = (v²/R) N = ω² R N,  {#eq:centripetal}
 
-18 m/s² toward the centre for the whirled stone. The projectile splits the same way. Under a = (0, −g), with θ the velocity's angle above the level, a · T = −g sin θ and the remaining part is g cos θ, so the speed falls at g sin θ while the path bends with ρ = v²/(g cos θ). At the launch at 20 m/s and 45°, the tangential part is {{eval:ch01.written(ch03.projectile_split("0").tangential, "g")}} and the normal part {{eval:ch01.written(ch03.projectile_split("0").normal, "g")}}, g sin 45° and g cos 45°; at the apex the tangential part vanishes, the normal part is the whole of g, and the radius of curvature is $v_x$²/g = {{eval:ch01.written(ch03.projectile_split(ch03.apex_time()).radius, "g")}} ({{ref:fig:tangent-normal}}).
+directed toward the centre, which for the whirled stone is (6 m/s)²/(2 m) = 18 m/s², the limit of {{ref:ex:stone}}.
+
+The two parts can be computed from v and a alone. The tangential part is a · T = (v · a)/v. The normal part is the component of a along the unit vector (−$v_y$, $v_x$)/v a quarter turn on from T, which by equation {{num:eq:dot}} is ($v_x$ $a_y$ − $v_y$ $a_x$)/v; setting its size equal to v²/ρ,
+
+ρ = v³ / |$v_x$ $a_y$ − $v_y$ $a_x$|,  {#eq:radius-from-motion}
+
+defined wherever the bracket is not zero. Where it is zero the path does not turn at that moment, the curvature is zero, and N has no value: the point of inflection of an S-bend, where the path changes the side it turns toward.
+
+::: example apex The projectile at its launch and its top
+The task is to split the acceleration of a ball thrown at 20 m/s and 45° under a = (0, −g), with g = 9.8 m/s², into its two parts at the launch and at the top, and to find the radius of curvature at each.
+
+With θ the velocity's angle above the level, T = (cos θ, sin θ), and a · T = −g sin θ: the speed falls at g sin θ while the ball rises. The normal part, by the bracket of equation {{num:eq:radius-from-motion}}, is ($v_x$ (−g) − $v_y$ × 0)/v in size, g cos θ, so ρ = v²/(g cos θ). At the launch θ = 45°, the tangential part is −g sin 45° and the normal part g cos 45°, equal in size: the calculator gives {{eval:ch01.written(ch03.projectile_split("0").tangential, "g")}} and {{eval:ch01.written(ch03.projectile_split("0").normal, "g")}}, and ρ = (20 m/s)²/(9.8 m/s² × cos 45°) = {{eval:number(ch03.apex_radius_check()[1], 4)}} m. At the top $v_y$ = 0, the tangential part vanishes, the normal part is the whole of g, and ρ = $v_x$²/g = (14.142 m/s)²/(9.8 m/s²) = {{eval:number(ch03.apex_radius_check()[0], 4)}} m; the calculator gives {{eval:ch01.written(ch03.projectile_split(ch03.apex_time()).radius, "g")}} ({{ref:fig:tangent-normal}}). The path bends most sharply at its top, where the speed is least and the whole pull turns the velocity.
+:::
 
 ::: figure tangent-normal
 {{svg:ch03.tangent_normal}}
-Along a projectile's path the unit tangent points along the motion and the unit normal toward the centre of the path's bending, and the acceleration splits along the two. The thin curve is the path of the 20 m/s throw at 45°; at three moments, 0.3 s, the apex at 1.443 s and 2.5 s, the arrows of the first kind in the key are T and those of the second kind N, each drawn 3 m long. At the apex T is level and N points straight down; the dashed circle is the osculating circle there, of radius {{eval:number(ch03.projectile_split(ch03.apex_time()).radius.value, 4)}} m, which follows the path closely near the apex and leaves it away from it.
+Along a projectile's path the unit tangent points along the motion and the unit normal toward the centre of the path's bending, and the acceleration splits along the two. The thin curve is the path of the 20 m/s throw at 45° under 9.8 m/s²; at three moments, 0.3 s, the apex at 1.443 s and 2.5 s, the arrows of the first kind in the key are T and those of the second kind N, each drawn 3 m long. At the apex T is level and N points straight down; the dashed circle is the osculating circle there, of radius {{eval:number(ch03.projectile_split(ch03.apex_time()).radius.value, 4)}} m, which follows the path closely near the apex and leaves it away from it.
+:::
+
+The radius of curvature belongs to the path, and the clock drops out of it. Eliminate the time, as {{ref:sec:path}} did for the parabola, and write the path as y(x). Its slope is y′ = $v_y$/$v_x$, and the slope's rate of change along x is y″ = (dy′/dt)/(dx/dt) = ($v_x$ $a_y$ − $v_y$ $a_x$)/$v_x$³, by the quotient rule. The speed is v = |$v_x$| √(1 + y′²). Put both into equation {{num:eq:radius-from-motion}}:
+
+ρ = (1 + y′²)^{3/2} / |y″|.  {#eq:radius-graph}
+
+A body that went along the same curve twice as fast would have four times the normal acceleration and the same ρ. At the projectile's top y′ = 0 and y″ = −g/$v_x$², and ρ = $v_x$²/g once more.
+
+### Polar components
+
+A third pair of directions suits a body seen from a fixed point, the *pole*: a planet seen from the Sun, a stone on a string seen from the hand. Let r be the body's distance from the pole and θ the angle of the line to it, so that the position is r = r e_r, with e_r = (cos θ, sin θ) the unit vector pointing away from the pole. The unit vector a quarter turn on is e_θ = (−sin θ, cos θ). Both turn as θ changes ({{ref:fig:polar}}): differentiating their components,
+
+de_r/dt = θ′ e_θ,  de_θ/dt = −θ′ e_r,
+
+where a prime is the rate of change in time. The velocity is the derivative of the product r e_r,
+
+v = r′ e_r + r θ′ e_θ,  {#eq:polar-velocity}
+
+a part along the line from the pole, the rate at which the distance grows, and a part across it, the distance times the rate of turning. Differentiating once more, with the two rules above for the turning vectors,
+
+a = (r″ − r θ′²) e_r + (r θ″ + 2 r′ θ′) e_θ.  {#eq:polar-acceleration}
+
+The term −r θ′² is the acceleration toward the pole that turning at distance r needs; on a circle r′ = r″ = 0 and it is the −ω² R of equation {{num:eq:centripetal}}. The term 2r′θ′ appears whenever the distance and the angle change together, and has no counterpart in the fixed frame: it is again the derivative of a turning axis. A wheel that speeds up while it turns has θ″ ≠ 0, and its rim's acceleration then has a part across the line to the centre, r θ″, beside the part along it: the acceleration does not point at the centre.
+
+::: figure polar
+{{svg:ch03.polar_components}}
+The polar unit vectors turn with the angle. A body moving out along a spiral is drawn at two places, at the angles θ₁ and θ₂ from the first axis; at each, e_r points away from the pole along the dotted line and e_θ a quarter turn counterclockwise from it. Between the two places both have turned through θ₂ − θ₁, and each still has length one: their change in time is θ′ times the other, which is the source of the terms −r θ′² and 2 r′ θ′ in equation {{num:eq:polar-acceleration}}.
+:::
+
+### Where the tangent fails
+
+A point on the rim of a rolling wheel traces a cycloid, and each time the point touches the ground it stops: the wheel's contact point is at rest at that moment, since the wheel rolls without slipping. There the speed is zero, equation {{num:eq:tangent}} divides by zero, and T has no value. The path has a *cusp*: it comes straight down to the ground and leaves straight up, and the arrows of T just before and just after point opposite ways ({{ref:fig:cusp}}). The acceleration there is not zero, Rω² straight up for a wheel of radius R rolling at ω, so the body is not at rest in the sense of staying put; the split into tangential and normal parts is what fails.
+
+::: figure cusp
+{{svg:ch03.cycloid_cusp}}
+At a cycloid's cusp the speed is zero and the unit tangent has no value. The curve is the path of a point on a wheel of radius 1 m rolling at 1 rad/s, from 3 s to past 9 s; the arrows are T at six moments, each of the same drawn length. Approaching the cusp at 2π s the tangent points straight down, and leaving it straight up: T turns through half a turn in an instant, where the speed passes through zero.
 :::
 
 ::: sim
-`intrinsic` in `physics/kinematics/curvilinear.py` takes T, dv/dt = a · T, v²/ρ = |v × a|/v, N and ρ from v and a alone, each with its range; where the speed's range holds zero it refuses T (A1.21), and where the normal part's range holds zero it reports the curvature and refuses N and ρ (A1.22). [Uniform circular motion](preset:UNIFORM_CIRCLE) is the whirled stone; [The projectile decomposed](preset:PROJECTILE_DECOMPOSED) is the throw; [A wheel spun up](preset:WHEEL_SPUN_UP), [A car speeding up through a bend](preset:CAR_THROUGH_A_BEND), [A point on a rolling wheel](preset:CYCLOID_CUSP) and [An S-bend](preset:S_BEND) show a growing normal part, a cusp where T has no value, and a curvature that changes sign.
+`intrinsic` in `physics/kinematics/curvilinear.py` takes T, dv/dt = a · T, v²/ρ from the bracket of equation {{num:eq:radius-from-motion}} (its vector form in space), N and ρ from v and a alone, each with its range; where the speed's range holds zero it refuses T (A1.21), and where the normal part's range holds zero it reports the curvature and refuses N and ρ (A1.22). `polar_split` there is equation {{num:eq:polar-acceleration}}. [Uniform circular motion](preset:UNIFORM_CIRCLE) is the whirled stone: speed 6 ± 8.9 × 10⁻¹⁵ m/s, normal part 18 ± 3.6 × 10⁻¹⁴ m/s², ρ = 2 ± 9.8 × 10⁻¹⁵ m, and about the centre a_r = −18 m/s² and a_θ = 0. [The projectile decomposed](preset:PROJECTILE_DECOMPOSED) is the throw under $g_R$: at the launch both parts are 6.94395 ± 4.2 × 10⁻⁸ m/s² and ρ = 57.6041 ± 3.5 × 10⁻⁷ m, against 57.72 m under 9.8 m/s². [A wheel spun up](preset:ACCELERATION_OFF_CENTRE) starts from rest at 1 rad/s²: at 3 s its rim has a_r = −18 ± 2.1 × 10⁻¹³ m/s² and a_θ = 2 ± 2.2 × 10⁻¹³ m/s², the acceleration off the centre by arctan(2/18) = 6.3°, and at the start, at rest, the split is refused (A1.21). [A point on a rolling wheel](preset:CYCLOID_CUSP) refuses T at its cusp, where |a| = 134.4 m/s²; [an S-bend](preset:S_BEND) reports curvature 0 at its inflection and refuses N there (A1.22).
 :::
 
-The rule for the circle was found before the vector that states it, and from the other side. Christiaan Huygens{{index:Huygens, Christiaan}} studied a body on a turning wheel in 1659, in a treatise he never published, *De vi centrifuga*, printed after his death in 1703. He looked at the body from the turning wheel, where it tends to draw away from the centre, and measured that tendency by the distance it would recede in a short time, which grows as the square of the time, like a fall. His Proposition II: on equal circles, "the centrifugal force of the faster is to that of the slower in the doubled ratio of the speeds"; Proposition III: at equal speeds, "their centrifugal forces are in the inverse ratio of the diameters"; and Proposition V: a body going round "with the speed it acquires in falling from a height equal to the fourth part of the diameter" has "a tendency to recede from the centre equal to its gravity" (our translation of the French and Latin of the *Œuvres*).[@huygens1703centrifuga, 268–274]
+## Huygens's centrifugal theorems and his evolutes {#sec:huygens}
 
-| In Huygens's propositions | In modern form | What changes |
+The rule for the circle was found before the vector that states it, and from the other side. Christiaan Huygens{{index:Huygens, Christiaan}} studied a body on a turning wheel in 1659, in a treatise he did not publish, *De vi centrifuga*, printed after his death in 1703. He looked at the body from the turning wheel, where it tends to draw away from the centre, and measured that tendency by how far the body would recede from the circle in a short time if it were let go: a body let go moves on along the tangent, and its distance outside the circle grows as the square of the time, as a fall from rest does.[@huygens1703centrifuga, 268–274] Fourteen years later, at the end of the *Horologium oscillatorium* of 1673{{chronology:huygens1673-horologium}}, his book on the pendulum clock, he printed thirteen theorems on what he named the *vis centrifuga*, "ita enim eam vocare libet", for so it pleases me to call it, and left their proofs for another time, "demonstratione ipsorum in aliud tempus dilata".[@huygens1673bruce, Part V, 157]
+
+His measure of the tendency can be made exact ({{ref:fig:recession}}). A body on a circle of radius R moving at speed v is let go at B. In a time t it moves a distance x = v t along the tangent at B, which is at right angles to the radius there, so by Pythagoras its distance from the centre is √(R² + x²), and its distance outside the circle is
+
+d = √(R² + x²) − R = x² / (R + √(R² + x²)),  {#eq:recession}
+
+the second form found by multiplying the first above and below by √(R² + x²) + R. The square root lies between R and R + x²/(2R), the second bound because (R + x²/(2R))² = R² + x² + x⁴/(4R²) exceeds R² + x². So
+
+x² / (2R + x²/(2R)) ≤ d ≤ x² / (2R),
+
+and as t shrinks the two bounds close on v²t²/(2R). The recession is ½ (v²/R) t², a fall from rest with the acceleration v²/R, and Huygens's measure of the centrifugal tendency is the size of the normal acceleration of equation {{num:eq:centripetal}}. For R = 1 m and v = 3.13 m/s, the body is {{eval:number(ch03.recession("0.1")[0], 5)}} m outside the circle after 0.1 s, between the bounds {{eval:number(ch03.recession("0.1")[1], 5)}} and {{eval:number(ch03.recession("0.1")[2], 5)}} m, and 2d/t² is {{eval:number(ch03.recession("0.1")[3], 4)}} m/s²; after 0.01 s, 2d/t² is {{eval:number(ch03.recession("0.01")[3], 5)}} m/s², against v²/R = 9.7969 m/s².
+
+::: figure recession
+{{svg:ch03.huygens_recession}}
+A body let go from a circle recedes from it as the square of the time. Left: a body on a circle of radius 1, let go at B, moves along the tangent at B; the dots are its places after four equal times, and the heavy segments its distance outside the circle, measured along the line from the centre. Right: those four distances, in radii, against the number of times elapsed (dots), beside v²t²/(2R) (dashed), the fall from rest with the acceleration v²/R: 1, 4, 9 and 16 in proportion while the distances are small, and less as they grow.
+:::
+
+The first five theorems of 1673 and the thirteenth read, in the Latin and in Ian Bruce's English:[@huygens1673bruce, Part V, 159–160]
+
+- I. "Si mobilia dua aequalia, aqualibus temporius circumferentias inaequales percurrant; erit vis centrifuga in majori circumferentia, ad eam quae in minori, sicut ipsae inter se circumferentiae, vel earum diametri." If two small equal objects travel round unequal circles in equal times, the centrifugal force on the greater circle is to that on the smaller as the circumferences or the diameters.
+- II. "If two small equal objects are carried around the circumferences of unequal circles with the same speed, then the centrifugal forces of these are in the inverse ratio of the diameters."
+- III. "If two small equal objects are carried around equal circumferences with unequal speeds, … then the centrifugal force of the faster, to the force of the slower, is in the ratio of the squares of the speeds."
+- IV. "If two equal small bodies are carried around the circumferences of unequal circles with equal centrifugal forces, then the time to complete a revolution in the greater circumference, to the time to complete a revolution in the lesser circumference, is in the square root ratio of the diameters."
+- V. "Si mobile in circumferentia circuli feratur ea celeritate, quam acquirit cadendo ex altitudine, quae sit quartae parti diameter aequalis; habebit vim centrifugam suae gravitati aequalem". If a small object is carried round a circle with the speed it acquires by falling from a height equal to a quarter of the diameter, it will have a centrifugal force equal to its own weight: "the rope is stretched from the centre by the same force by which it is suspended."
+- XIII. If a simple pendulum falls through the whole quadrant, at the lowest point it pulls its string, in Bruce's words, "with a force more than three times" the pull when it hangs at rest; the Latin, "triplo majori vi", says three times.
+
+Theorems VI to XII treat a body circling inside a bowl shaped as a paraboloid, whose circuits all take one time, and the conical pendulum, a bob on a string swept round a cone. They need the pull of the string and the weight together, which {{ref:ch:4}} supplies.
+
+The first four are proportions, the form in which Huygens, like Galileo, stated a law: a ratio of like quantities against a ratio of like quantities, with no unit ({{ref:fig:huygens-theorems}}). Each follows from v²/R. On equal circles v²/R grows as v², Theorem III. At equal speeds it falls as 1/R, Theorem II. In equal times T the speed is 2πR/T, so v²/R = 4π²R/T² grows as R, Theorem I. At equal accelerations 4π²R/T² is fixed, so T² grows as R and T as √R, Theorem IV.
+
+| In Huygens's theorems | In modern form | What changes |
 |---|---|---|
-| the centrifugal force, the tendency to recede from the centre | the size v²/R of the normal acceleration | reinterpreted: seen from the ground it is an acceleration toward the centre |
-| as the squares of the speeds, on equal circles | v²/R ∝ v² at fixed R | carried over unchanged |
-| inversely as the diameters, at equal speeds | v²/R ∝ 1/R at fixed v | carried over unchanged |
-| the speed of a fall through a quarter of the diameter | v² = 2g (R/2) = gR, by equation {{num:eq:2/speed-place}} | carried over; a fall gives the speed |
-| equal to its gravity | v²/R = g | carried over unchanged |
-| measured from the turning wheel | measured from the ground, along N | added: the direction, and the frame in which no force is needed to explain it |
+| the *vis centrifuga*, the tendency to recede from the centre, measured by the recession from the tangent | the size v²/R of the normal acceleration | reinterpreted: seen from the ground it is an acceleration toward the centre, and nothing pushes the body out |
+| I: as the diameters, in equal times | 4π²R/T² ∝ R at fixed T | carried over unchanged |
+| II: inversely as the diameters, at equal speeds | v²/R ∝ 1/R at fixed v | carried over unchanged |
+| III: as the squares of the speeds, on equal circles | v²/R ∝ v² at fixed R | carried over unchanged |
+| IV: the times as the square roots of the diameters, at equal forces | T = 2π √(R/a) ∝ √R at fixed a | carried over unchanged |
+| V: the speed of a fall through a quarter of the diameter; a force equal to the weight | v² = 2g (R/2) = gR by equation {{num:eq:2/speed-place}}; v²/R = g | carried over; the "force" is read as an acceleration equal to g |
+| XIII: three times the weight at the bottom of the quadrant | v² = 2gL, v²/L = 2g, upward, beside the g the string holds up at rest | carried over as an acceleration; the threefold pull needs the second law of {{ref:ch:4}} |
+| measured from the turning wheel | measured from the ground, along N | added: the direction, and the frame in which no push outward is needed |
 
-Huygens's frame, the turning wheel, is one in which a tendency to fly outward appears; from the ground the body is accelerated inward and nothing pushes it out. Which description is the right one is a question about frames, and the next section and {{ref:ch:4}} take it up. For his pendulum clock Huygens{{index:Huygens, Christiaan}} went further, in the *Horologium oscillatorium* of 1673, and found the curve traced by the centres of curvature of a curve, its *evolute*: the evolute of a cycloid is an equal cycloid.[@huygens1673horologium] The radius of curvature of a curve y(x), in modern form ρ = (1 + y′²)^{3/2}/|y″|, is equation {{num:eq:frenet}}'s ρ written for a path whose time has been eliminated: with y′ = $v_y$/$v_x$ and y″ = ($v_x a_y − v_y a_x$)/$v_x$³ it becomes v³/|$v_x a_y − v_y a_x$|. At the projectile's apex y′ = 0 and y″ = −g/$v_x$², so ρ = $v_x$²/g once more.
+::: figure huygens-theorems
+{{svg:ch03.huygens_theorems}}
+Huygens's first four theorems as graphs of the normal acceleration v²/R. I: on circles taken round in 2 s, it grows in proportion to the radius. II: at a speed of 2 m/s, it falls as 1/R. III: on a circle of 1 m, it grows as the square of the speed. IV: at an acceleration of 9.8 m/s², the time of a circuit grows as the square root of the radius. Each curve is computed from v²/R alone.
+:::
+
+::: example theorem-v Theorem V on numbers
+The task is to check Huygens's fifth theorem for a circle of radius 1 m under the Earth's pull $g_R$ of {{ref:ch:2}}.
+
+A quarter of the diameter is R/2 = 0.5 m. A fall from rest through 0.5 m gives, by v² = 2 g h, v = √($g_R$ × 1 m) = {{eval:ch01.written(ch03.theorem_v()[0], ".6g")}}. On a circle of 1 m at that speed the normal acceleration is v²/R, and its ratio to $g_R$ is {{eval:ch01.written(ch03.theorem_v()[1])}}: one, to the rounding of the square root. The result is independent of R and of g: v²/R = 2g(R/2)/R = g. A stone whirled in a vertical circle on a string 1 m long at 3.13 m/s is at the edge of keeping the string taut at the top, where the pull alone supplies the turning.
+:::
+
+Huygens's frame, the turning wheel, is one in which a tendency to fly outward appears; from the ground the body is accelerated inward and nothing pushes it out. The two descriptions are related by the rule of {{ref:sec:accelerating}} for a frame whose origin accelerates, extended to a frame that turns, and which of them gives the causes is the question {{ref:ch:4}} answers.
+
+### The evolute
+
+Huygens needed the centre of curvature for his clock. A pendulum swinging on a circle keeps nearly equal times only in small swings; a bob that moved on a cycloid would keep equal times in swings of any size, as he proved in Part II of the *Horologium* ({{ref:ch:13}} proves it). To make a bob on a thread move on a cycloid he hung the thread between two curved cheeks, so that the thread wraps onto a cheek as the bob swings toward it, and he needed the shape of cheek that makes the thread's end trace a cycloid. Part III of the book defines the construction: "If … a thread or flexible line is understood to be wound around one of the curved lines; and by keeping one end of that thread fixed to the curve, with the other end drawn away thus so that the part which is free is always kept extended; then another curve is seen to be described by the free end of this thread". The curve on which the thread is wound "is called the Evolute", *evoluta*; the curve the end traces is "descripta ex evolutione", described by unwinding, today called the *involute*.[@huygens1673bruce, Part III, Defs. III–IV] Its Proposition VI answers the clockmaker: "From the evolute of a semicycloid, taken from the vertex, another semicycloid is described equal and similar to the evolute".[@huygens1673bruce, Part III, Prop. VI] Cheeks shaped as the halves of a cycloid make the bob trace an equal cycloid.
+
+The link to curvature is the taut thread. At each moment the free part of the thread touches the evolute and is at right angles to the curve its end traces, so it lies along that curve's normal, and the point where it leaves the evolute is where two neighbouring normals meet. Huygens's Proposition XI finds the evolute of any given curve by that meeting point, the normals at two points taken closer and closer together.[@huygens1673bruce, Part III, Prop. XI] In the language of this section the meeting point of neighbouring normals is the centre of the osculating circle, the *centre of curvature*
+
+c = r + ρ N,  {#eq:centre-curvature}
+
+and the *evolute*{{define:evolute}} of a curve is the path of its centre of curvature.
+
+::: example cycloid-evolute The evolute of a cycloid
+The task is to find the centre of curvature of a cycloid at every point and to show that its path is an equal cycloid.
+
+A wheel of radius R rolls along the ground without slipping, turning through φ = ωt. Its centre moves R φ along, and a point on its rim that started at the bottom has turned through φ about the centre, so
+
+r = R (φ − sin φ, 1 − cos φ).  {#eq:cycloid}
+
+Differentiating with dφ/dt = ω, v = Rω (1 − cos φ, sin φ) and a = Rω² (sin φ, cos φ). With 1 − cos φ = 2 sin²(φ/2) and sin φ = 2 sin(φ/2) cos(φ/2), the velocity is 2Rω sin(φ/2) (sin(φ/2), cos(φ/2)): the speed is 2Rω |sin(φ/2)|, zero at the cusps, and T = (sin(φ/2), cos(φ/2)) between them. The bracket of equation {{num:eq:radius-from-motion}} is R²ω³ ((1 − cos φ) cos φ − sin² φ) = R²ω³ (cos φ − 1) = −2R²ω³ sin²(φ/2). It is negative, so the path turns clockwise, toward the right of T, and N = (cos(φ/2), −sin(φ/2)). Then
+
+ρ = 8R³ω³ |sin(φ/2)|³ / (2R²ω³ sin²(φ/2)) = 4R |sin(φ/2)|,
+
+4R at the top of an arch, twice the wheel's diameter, and zero at the cusps. By equation {{num:eq:centre-curvature}}, with 4 sin(φ/2) cos(φ/2) = 2 sin φ and 4 sin²(φ/2) = 2(1 − cos φ),
+
+c = R (φ + sin φ, cos φ − 1).
+
+Write φ = ψ + π. Then sin φ = −sin ψ and cos φ = −cos ψ, and
+
+c = R (ψ − sin ψ, 1 − cos ψ) + (πR, −2R),  {#eq:cycloid-evolute}
+
+the cycloid of equation {{num:eq:cycloid}} itself, moved πR along and 2R down ({{ref:fig:evolute}}). Its cusps lie under the tops of the first cycloid's arches, and its arches touch the line 2R below the ground at the first cycloid's cusps: Huygens's equal semicycloid, hung from the cusp. For a wheel of 1 m at 1 rad/s, at the top of the arch, φ = π, ρ = 4 m and the centre of curvature is (π, −2) m, the cusp of the evolute.
+:::
+
+::: figure evolute
+{{svg:ch03.cycloid_evolute}}
+The evolute of a cycloid is an equal cycloid. The upper curve is the path of a point on the rim of a wheel of radius 1 m rolling along the line y = 0; the lower curve is the path of its centre of curvature, equation {{num:eq:cycloid-evolute}}. The dashed segments are normals from five points of the cycloid to their centres of curvature, each of length ρ = 4R |sin(φ/2)|; the longest, from the top of the arch, ends at the evolute's cusp. A thread fixed at that cusp and wrapped on the lower curve would, unwound and kept taut, carry its end along the upper one.
+:::
 
 ::: sim
-[Huygens's De vi centrifuga](preset:HUYGENS_CENTRIFUGA) puts a ball on a 1 m circle at the speed of a fall through 0.5 m, beside a stone let fall 0.5 m, and reads the ball's normal part, equal to the stone's pull throughout. Huygens's own figure for the fall in one second, 15 Rhineland feet and 7½ inches, is the record in `simulation/datasets/huygens_centrifuga.py`.
+`ch03.recession` works equation {{num:eq:recession}} and its bounds, and `ch03.cycloid_centre` equation {{num:eq:cycloid-evolute}}. [Huygens's De vi centrifuga](preset:HUYGENS_CENTRIFUGA) puts a ball on a 1 m circle at the speed of a fall through 0.5 m, 3.13199 ± 0.0024 m/s under Huygens's own fall in a second, 15 Rhineland feet 7½ inches (`simulation/datasets/huygens_centrifuga.py`), and reads its normal part, 9.80938 ± 0.03 m/s², the pull that gives that fall; [Huygens's theorems on circles](preset:HUYGENS_THEOREMS_ON_CIRCLES) runs pairs of bodies for Theorems I to IV. [The evolute of a cycloid](preset:CYCLOID_EVOLUTE) rolls a wheel of radius 1 m at 1 rad/s: at π s its rim point reads ρ = 4 ± 4 × 10⁻¹⁴ m and its centre of curvature (3.14159 ± 3.2 × 10⁻¹⁴, −2 ± 6.8 × 10⁻¹⁴) m.
 :::
 
-## Folio 116v: Galileo's test of the semi-parabola {#sec:folio116}
+## The Moon's fall {#sec:moon}
 
-The parabola was a prediction, and Galileo{{index:Galilei, Galileo!folio 116v}} tested it. Folio 116v of the same manuscript as {{ref:ch:2}}'s folio 107v records the experiment. A ball rolled down an inclined plane from a chosen height above a table, was turned to the horizontal by a short level shelf at the foot of the plane, left the table's edge moving horizontally, and fell to the floor. Galileo recorded the height of release above the table and the distance from the table's foot at which the ball landed.[@dickey1995galileo, §2.1; @drake1975parabolic; @hill1988dissecting] The distances, as Drake{{index:Drake, Stillman}} read them and as Dickey{{index:Dickey, David A.}} and Arnold{{index:Arnold, J. Tim}} reprint them, are 800, 1172, 1328, 1340 and 1500 punti for heights of 300, 600, 800, 828 and 1000 punti.[@dickey1995galileo, Table 1b]
+The Moon goes round the Earth on a path that is nearly a circle, so by equation {{num:eq:centripetal}} it accelerates toward the Earth's centre at 4π²r/T², r the radius of its orbit and T its period. The Moon falls toward the Earth in the sense of Huygens's recession: in each moment it drops below the line it would follow if let go. Isaac Newton{{index:Newton, Isaac}} compared that fall with the fall of a stone at the Earth's surface in Proposition IV of the third book of the *Principia*, whose title begins "That the moon gravitates towards the earth".{{experiment:newton-moon-test}}[@newton1846principles, bk. 3, prop. 4, 391–392]
 
-The theory of the experiment combines {{ref:ch:2}} with the independence of the axes. Equation {{num:eq:2/speed-place}} gives the speed at the foot of the plane: v² is in proportion to the height fallen, so v ∝ √h, and a ball that rolls keeps the proportion, since rolling takes a fixed fraction of the speed. The fall from the table's edge to the floor takes the same time for every throw, since it starts with no vertical velocity from the same height. The distance along the floor is the horizontal speed times that time:
+The figures he used, as Motte's English prints them in the third edition, are these.[@newton1846principles, bk. 3, prop. 4, 391–392]
 
-d = k √h.  {#eq:root-law}
+| Newton's figure | As printed | What it is |
+|---|---|---|
+| the Moon's mean distance | 59 (Ptolemy), 60 (Vendelin, Huygens), 60⅓ (Copernicus), 60⅖ (Street), 56½ (Tycho, "about 60½" with his refractions corrected); taken as 60 | in semi-diameters of the Earth, at the syzygies |
+| the Moon's revolution "in respect of the fixed stars" | 27 d 7 h 43 min | the sidereal month |
+| the Earth's circumference | "123249600 Paris feet, as the French have found by mensuration" | Picard's degree of the meridian, times 360 |
+| the Moon's fall in one minute | "nearly 15 1/12 Paris feet, or more accurately 15 feet, 1 inch, and 1 line 4/9" | the versed sine of a minute's arc at 60 semi-diameters |
+| a seconds pendulum at Paris | "3 Paris feet, and 8 lines 1/2 in length, as Mr. Huygens has observed" | its length |
+| a body's fall in one second at the surface | "15 Paris feet, 1 inch, 1 line 7/9" | from the pendulum |
 
-Galileo's{{index:Galilei, Galileo!folio 116v}} own arithmetic in the margin of the folio works this prediction from the first throw. He computes 800 √(600/300) as √(1600 × 800) = 1131, and in the same way 1306 for 800 punti, 1329 for 828 and 1460 for 1000.[@galileo-ms72, fol. 116v, C01, C06–C08] The measured distances exceed his predictions by 41, 22, 11 and 40 punti, between 0.8 % and 3.6 %.
+A Paris foot is 12 inches (*pouces*) of 12 lines, 144 lines in all, and the law of 1799 fixed it at {{eval:number(ch03.newton_moon()["foot_m"], 6)}} m. The *versed sine* of an arc of a circle is the distance from the arc's end to the tangent at its start, measured parallel to the radius, R(1 − cos θ) for an arc of θ: the drop below the tangent of {{ref:fig:moon-fall}}.
 
-The test of the table follows {{ref:ch:2}}'s. No uncertainty is stated, so σ is read from the scatter about equation {{num:eq:root-law}}: fitted in logarithms, k = {{eval:number(ch03.fit_116v(), 4)}} punti per square-root punto, and the readings scatter about it by {{eval:number(ch03.scatter_116v(), 2)}} %. By that measure the rival guess that the distance grows in proportion to the height, as it would if the speed at the foot grew in proportion to the height fallen, disagrees at four of the five readings, by {{eval:number(ch03.proportion_separations()[0], 2)}}σ to {{eval:number(ch03.proportion_separations()[1], 2)}}σ, and is in tension at the fifth. Fitting the power, d = c h^b, gives b = {{eval:number(ch03.exponent_116v()[0], 3)}} ± {{eval:number(ch03.exponent_116v()[1], 2)}}, {{eval:number((ch03.exponent_116v()[0] - 0.5) / ch03.exponent_116v()[1], 2)}}σ from ½ ({{ref:fig:folio116}}).
-
-::: figure folio116
-{{svg:ch03.folio_116v}}
-The distances of Galileo's horizontal projections on folio 116v grow as the square root of the height from which the ball was released. The dots are the measured distances; the rings are Galileo's own predictions from the first throw, 800 √(h/300) punti, with the excess of each measurement marked; the solid curve is {{eval:number(ch03.fit_116v(), 4)}} √h punti fitted to all five, about which the readings scatter by {{eval:number(ch03.scatter_116v(), 2)}} %; the dashed line is a distance in proportion to the height, fitted the same way.
+::: figure moon-fall
+{{svg:ch03.moon_fall}}
+The Moon's fall, and the inverse square. Left: a body on a circle about the Earth, let go, would move along the tangent; the heavy segment is how far below that line it lies after a while, the versed sine of the arc, drawn for an arc of half a radian so that it can be seen (the Moon's arc in one minute is 1.6 × 10⁻⁴ rad and its fall about 4.9 m in 384 000 km). Right: the acceleration toward the Earth's centre against the distance from it, both on logarithmic scales: the dot at one Earth radius is the pull at the equator, $g_E$; the dot at 60.27 Earth radii is the Moon's 4π²a/T² from today's distance and period; the dashed line is $g_E$ (a_E/r)², the inverse square through the first. The Moon lies 1.1 % above the line, and within a hundredth of a per cent of it once the omitted terms of {{ref:ex:moon}} are put back.
 :::
 
-The measured distances lie above Galileo's{{index:Galilei, Galileo!folio 116v}} predictions at every height, so the first throw, the anchor of his arithmetic, fell short of the line through the others; the fitted curve passes 14 punti above it. The folio does not say why, and Drake{{index:Drake, Stillman}} and Hill{{index:Hill, David K.}} reconstruct its apparatus differently: the height of the table, and what the shelf did to the ball, are read in two ways from the same wording and numbers.[@drake1975parabolic; @hill1988dissecting] What the numbers establish under either reconstruction is the law of equation {{num:eq:root-law}}, at the precision of their own scatter.
+The reduction can be replayed from his figures. The Earth's semi-diameter is 123 249 600/(2π) = {{eval:number(ch03.newton_moon()["radius_ft"], 8)}} Paris feet, and sixty of them put the Moon at {{eval:number(ch03.newton_moon()["distance_ft"], 8)}} feet. The month is 27 × 86 400 + 7 × 3600 + 43 × 60 = 2 360 580 s, and in one minute the Moon moves through the arc θ = 2π × 60/2 360 580 = {{eval:number(ch03.newton_moon()["theta"], 5)}} rad. The versed sine of that arc is r(1 − cos θ) = {{eval:number(ch03.newton_moon()["versed"], 7)}} feet. It is the fall ½ a t² with a = 4π²r/T², since 1 − cos θ = θ²/2 − θ⁴/24 + …, and ½ (4π²r/T²)(60 s)² = rθ²/2; the two differ by rθ⁴/24, below a millionth of a foot. The calculator gives ½ a t² = {{eval:number(ch03.newton_moon()["half_a_t2"], 7)}} feet.
 
-## Which way round: the handedness of axes {#sec:handedness}
+Newton's "more accurately" is larger, and the difference is the Sun's. The Sun's pull on the Moon and the Earth differs across the Moon's orbit, and in Proposition III Newton estimates that this difference takes from the Moon's pull toward the Earth a part 1 in 178 29/40, and directs that the mean pull be augmented in the proportion of 177 29/40 to 178 29/40 before it is compared with gravity.[@newton1846principles, bk. 3, prop. 3, cor., 391] Multiplied by that factor, {{eval:number(ch03.newton_moon()["sun"], 7)}}, the Moon's fall in one minute becomes {{eval:number(ch03.newton_moon()["corrected"], 7)}} feet, which is 15 feet, 1 inch and {{eval:number(ch03.newton_moon()["corrected_fil"][2], 4)}} lines. Newton printed 1 line 4/9, 1.4444 lines; the replay agrees with his figure to a hundredth of a line, the rounding of his inputs.
 
-Three axes in space can be set out in two ways that no turning carries into each other. Curl the fingers of the right hand from the x axis toward the y axis: if the thumb then points along z, the axes are *right-handed*; if along −z, *left-handed*. {{ref:fig:handed}} draws a right-handed set and its image in a mirror. The mirror reverses the axis across it and keeps the other two, and the image is left-handed; a rotation, which moves all three axes together, keeps whichever handedness they had. The choice is a convention, and physics adopts the right-handed one, since several laws to come name a direction by it: the axis of a turning wheel, the direction of an angular momentum and of a torque, and the magnetic field. A wheel turning counterclockwise as seen from above has, by the right hand, its axis pointing up.
+At the surface Newton took the fall from Huygens's pendulum. A seconds pendulum, which takes one second for each swing, has a length L such that a body falls ½ π² L in a second, a rule of Huygens's that {{ref:ch:13}} proves. With L = 3 × 144 + 8½ = 440½ lines, ½ π² L = {{eval:number(ch03.newton_moon()["surface"] * 144, 6)}} lines, which is 15 feet, 1 inch and {{eval:number(ch03.newton_moon()["surface_fil"][2], 4)}} lines: Newton's 1 line 7/9, 1.7778.
 
-::: figure handed
-{{svg:ch03.handed_axes}}
-Right-handed axes and their image in a mirror. Left: x, y and z set out so that the fingers of the right hand curled from x to y leave the thumb along z. Right: the image in a mirror standing upright between the two sets; it reverses x and keeps y and z, and no rotation brings it back onto the left-hand set. The arrows of each axis carry the axis's name.
+If the pull toward the Earth falls as the inverse square of the distance from its centre, at 60 semi-diameters it is 1/60² of the pull at the surface, and a body there falls in 60 s what a body at the surface falls in 1 s: ½ (g/3600)(60 s)² = ½ g (1 s)². Newton's two figures, 15 feet 1 inch 1 4/9 lines from the Moon and 15 feet 1 inch 1 7/9 lines from the pendulum, differ by a third of a line, 0.75 mm in 4.9 m, and he concluded that "the force by which the moon is retained in its orbit is that very same force which we commonly call gravity".[@newton1846principles, bk. 3, prop. 4, 392]
+
+How closely the test can agree is set by the distance, which Newton took as 60 from a spread of authorities. The test compares the Moon's acceleration 4π²r/T² with g/n², where n = r/R is the distance in semi-diameters; with r = nR, their ratio is 4π²n³R/(gT²), and it changes as the cube of n. Over the five distances he lists, Tycho's corrected, n runs from 59 to 60½; the ratio runs over a span of {{eval:number(100 * ((60.5 / 59) ** 3 - 1), 3)}} %. Newton's agreement to a third of a line, 1.5 parts in ten thousand, is an agreement of his arithmetic once n is taken as 60; the test itself establishes the inverse square to a few per cent.
+
+### The inverse square from Kepler's rule
+
+Newton was testing a law already suspected. In the first book of the *Principia*, Proposition IV finds the acceleration toward the centre of bodies going round circles at steady speeds, and its sixth corollary reads: "If the periodic times are in the sesquiplicate ratio of the radii", that is, as the 3/2 power, "the centripetal forces will be in the duplicate ratio of the radii inversely", as the inverse squares. Its scholium adds that "the case of the 6th Corollary obtains in the celestial bodies (as Sir Christopher Wren, Dr. Hooke, and Dr. Halley have severally observed)", and that Huygens, in the *Horologium*, "compared the force of gravity with the centrifugal forces of revolving bodies".[@newton1846principles, bk. 1, prop. 4, cor. 6 and schol., 107–109] The corollary is one line from equation {{num:eq:centripetal}}: with a = 4π²r/T² and T² = k r³ for one constant k,
+
+a = 4π² / (k r²).  {#eq:kepler-inverse-square}
+
+The planets' periods do go as the 3/2 power of their distances from the Sun, Kepler's third rule, which {{ref:part:III}} takes from the data. The Moon test asks whether the pull that holds the Moon is the pull that drops a stone, with one Earth and two distances, and the corollary supplies the law by which to scale the one to the other.
+
+::: example moon The Moon's acceleration today
+The task is to compare the Moon's acceleration toward the Earth, from today's distance and period, with the pull at the Earth's surface carried out to the Moon by the inverse square, and to read the exponent of the law from the two.
+
+The Moon's mean distance is the semimajor axis of the mean ellipse fitted to the Jet Propulsion Laboratory's lunar ephemeris, a = 384 400 km, printed to the kilometre; its sidereal month, worked from the mean longitude of the IERS Conventions with lunar laser ranging's correction to the precession, is {{eval:number(ch03.moon_modern()["month_days"], 9)}} days ({{ref:ch:1}}'s rules for a printed last digit give each its uncertainty). Their 4π²a/T² is {{eval:number(ch03.moon_modern()["a"].value.value, 6)}} m/s², with the standard uncertainty {{eval:number(ch03.moon_modern()["a"].sigma.value, 2)}} m/s². The pull at the equator, $g_E$ = 9.780 327 8 m/s² at the equatorial radius $a_E$ = 6 378 136.6 m, puts the Moon at a/$a_E$ = {{eval:number(ch03.moon_modern()["ratio_d"], 6)}} Earth radii, and carried out by the inverse square it gives $g_E$ ($a_E$/a)² = {{eval:number(ch03.moon_modern()["bare"].value, 6)}} m/s², 1.1 % below the Moon's acceleration.
+
+That is far beyond the measured σ, and it is the size of the terms the bare inverse square leaves out. Each is a first omitted term, a share of the result ({{ref:ch:1}}): the Moon's own mass, since the two bodies accelerate toward each other and the Earth's part adds the Moon-to-Earth mass ratio, {{eval:number(ch03.moon_modern()["shares"][0][1] * 100, 3)}} %; the Earth's spin, since $g_E$ is the pull at the equator less the acceleration of the turning ground, {{eval:number(ch03.moon_modern()["shares"][1][1] * 100, 3)}} %; the Earth's flattening, {{eval:number(ch03.moon_modern()["shares"][2][1] * 100, 3)}} %; the Sun's tide, Newton's correction of Proposition III, {{eval:number(ch03.moon_modern()["shares"][3][1] * 100, 3)}} %; and the orbit's eccentricity, ±{{eval:number(ch03.moon_modern()["shares"][4][1] * 100, 3)}} %, of undecided sign. Combined in quadrature they are {{eval:number(ch03.moon_modern()["bare_share"] * 100, 3)}} %, and in that model error the bare inverse square lies {{eval:number(ch03.moon_modern()["bare_sep"], 2)}}σ from the Moon: it agrees. With the first four put back the prediction is {{eval:number(ch03.moon_modern()["fixed"].value, 6)}} m/s², and in the remaining model error, the eccentricity's {{eval:number(ch03.moon_modern()["fixed_share"] * 100, 2)}} %, it lies {{eval:number(ch03.moon_modern()["fixed_sep"], 2)}}σ from the Moon.
+
+Suppose instead that the pull falls as r⁻ⁿ with n unknown. The two accelerations then stand as ($a_E$/a)ⁿ, and
+
+n = ln($g_E$/a_Moon) / ln(a/$a_E$).  {#eq:exponent}
+
+From the bare figures n = {{eval:number(ch03.moon_modern()["n_bare"], 5)}} ± {{eval:number(ch03.moon_modern()["n_bare_sigma"], 2)}}, the σ being the model error divided by ln(a/$a_E$); with the four terms put back, n = {{eval:number(ch03.moon_modern()["n_fixed"], 6)}} ± {{eval:number(ch03.moon_modern()["n_fixed_sigma"], 2)}}. The Moon's fall reads the exponent as 2 to about one part in two thousand.
 :::
+
+The Moon's fall in one minute today, from the same figures, is ½ × 4π²a/T² × (60 s)² = {{eval:number(ch03.answers()["moon_minute"], 5)}} m, which is 15 Paris feet, 1 inch and {{eval:number(ch03._feet_inches_lines(ch03.answers()["moon_minute"] / ch03.newton_moon()["foot_m"])[2], 3)}} lines. The bare figure from Newton's own distance and month, 15.009 feet, lies half a per cent below it, about the shortfall of his 60 semi-diameters against today's 60.27; his figure with the Sun's share restored lies within half a line of it.
 
 ::: sim
-A scene's axes are right-handed (A1.27), and `scene.bend` can set a left-handed world. [The right-hand rule on a wheel](preset:RIGHT_HAND_WHEEL), [A helix and its mirror image](preset:MIRROR_HELIX), [The same wheel in a left-handed world](preset:LEFT_HANDED_WORLD) and [The cross product in a plane](preset:FLAT_CROSS_PRODUCT) show the convention at work; {{ref:ch:10}} gives the cross product that carries it.
+`ch03.newton_moon` replays Proposition IV from `simulation/datasets/moon_test.py`, which holds Newton's figures as printed with the Paris foot of 1799; `ch03.moon_modern` reads `simulation/datasets/lunar_orbit.py`, its sources the IERS Conventions (2010), lunar laser ranging's precession and JPL's mean elements. [The Moon's centripetal acceleration](preset:MOON_CENTRIPETAL) runs the Moon on a circle of 384 400 km at its sidereal rate: speed 1023.16 ± 0.14 m/s, normal part 0.00272333 ± 1.1 × 10⁻⁶ m/s², and the evidence the sandbox prints, the bare inverse square 0.82σ from the Moon and the corrected one 0.02σ. [The Moon as Newton had it](preset:MOON_CENTRIPETAL_AS_NEWTON) runs it at 60 of Picard's semi-diameters in 27 d 7 h 43 min: 1017.62 m/s and 0.00270862 m/s², and its fall in one minute, 4.87551 m, against Newton's printed 4.90292 ± 0.0449 m, 0.61σ, σ the scatter of the five distances; the gap between the two is the Sun's factor of Proposition III.
 :::
 
-## The metric of space, and taxicab space {#sec:metric}
+Every acceleration in this chapter has been given. A ball falls at g by assumption, a stone goes round its circle because a string is assumed, the train speeds up because it is told to, and the Moon's acceleration is read off its orbit. The Moon test showed that one pull, scaled by the inverse square, could serve for the stone and the Moon; it did not say what a pull is, why the same push moves a shopping cart far more than a car, or which frames are the steady ones in which a body left alone keeps its velocity. Kinematics has no word for a push or for heaviness. {{ref:part:II}} asks why bodies accelerate as they do, and opens with those frames.
 
-Every length so far was measured by equation {{num:eq:euclid}}. The choice is a property of space, and space could be measured otherwise. The *taxicab* or Manhattan metric measures a displacement by the walk along a grid, |d₁| + |d₂|; a third measures it by its largest component, max(|d₁|, |d₂|). The walk of equation {{num:eq:sum}} is 5 m by Pythagoras, 7 m by taxicab and 4 m by its largest component.
+## Problems
 
-What changes is visible in the set of places 1 m from the origin ({{ref:fig:metrics}}): a circle under Pythagoras, a square standing on a corner under the taxicab metric, a square under the third. Turn a displacement of 5 m and its Euclidean length stays 5 m in every direction; its taxicab length runs from 5 m along an axis to 7.07 m at 45°, and its largest component from 5 m to 3.54 m.
-
-::: figure metrics
-{{svg:ch03.metrics}}
-Only the Euclidean length of a displacement stays the same when the displacement is turned. Left: the places 1 m from the origin under the Euclidean metric (the circle), the taxicab metric (the diamond) and the largest-component metric (the square). Right: the length of a displacement of 5 m, by Pythagoras, turned through 0° to 90°, under each metric: 5 m throughout, 5 to 7.07 m, and 5 to 3.54 m, computed for the turned vector at every 2°.
+::: problem p-scaled-box computational
+(★) A walker's velocity is read as (2.0, 3.0) m/s and the time as 2.0 s, each to its last digit. Find the box of the displacement t v by the corner rule, and say which part of the east side's width comes from the velocity and which from the time.
+::: shows
+The east component of the velocity lies in [1.95, 2.05] m/s, the north in [2.95, 3.05] m/s and the time in [1.95, 2.05] s. The east side of the box runs from 1.95 × 1.95 = 3.8025 m to 2.05 × 2.05 = 4.2025 m, 0.40 m wide, of which 2.0 s × 0.1 m/s = 0.20 m comes from the velocity and 2.0 m/s × 0.1 s = 0.20 m from the time, to first order; the north side runs from {{eval:number(ch03.answers()["scaled_north"][0], 5)}} to {{eval:number(ch03.answers()["scaled_north"][1], 5)}} m.
 :::
 
-The Euclidean length keeps its value under a turn for a reason a line of algebra shows. Turning a displacement (d₁, d₂) through an angle α gives (d₁ cos α − d₂ sin α, d₁ sin α + d₂ cos α), and the sum of the squares of the new components is
-
-(d₁ cos α − d₂ sin α)² + (d₁ sin α + d₂ cos α)² = (d₁² + d₂²)(cos² α + sin² α) = d₁² + d₂²,  {#eq:rotation-invariant}
-
-the cross terms −2d₁d₂ cos α sin α and +2d₁d₂ sin α cos α cancelling. The taxicab length of (5, 0) m turned through 45° is |5 cos 45°| + |5 sin 45°| = 7.07 m, and no such cancellation saves it. Of the three, only Pythagoras's length is the same in every direction. A space measured by the taxicab metric has preferred directions, its axes, and any law stated with lengths, a force that weakens with distance or a speed limit, reads differently in different directions.[@krause1986taxicab]
-
-The kinematics of this stretch survives any of the three. Equation {{num:eq:vector-position}} is a statement about each axis separately, and the projectile's time of flight and range along the x axis use no length at all. What the metric changes is every statement about a size: the speed |v| of a launch at (14.14, 14.14) m/s is 20 m/s by Pythagoras and 28.28 m/s by taxicab, and the claim that the range is greatest at 45° for a given speed holds only when speed is measured as Pythagoras measures it. The difference matters once forces depend on distance. A moon run round a planet in taxicab space, with its force taken from a potential, keeps its energy and lets its angular momentum swing; with its force taken as a law along the line, it keeps its angular momentum and loses its energy. Space the same in every direction is what lets both be kept at once, and {{ref:ch:7}} and {{ref:part:VI}} take up that link between a symmetry of space and a conserved quantity.
-
-::: sim
-`Scene.set_metric` takes "euclidean", "manhattan" or "chebyshev" (A1.3); `Metric.length` in `mathematics/metric.py` draws the right panel of {{ref:fig:metrics}}. [A taxicab orbit, its force a potential's gradient](preset:TAXICAB_ORBIT_BY_POTENTIAL) keeps the energy, and over its saved 73 s run the moon's angular momentum swings between 21.5 and 36.7 kg m²/s; [A taxicab orbit, its force a law](preset:TAXICAB_ORBIT_BY_FORCE) keeps the angular momentum and loses the energy.
+::: problem p-three-origins derivation
+(★★) Two places A and B are measured from three origins whose axes point the same ways. Show that the step from A to B is the same from all three, whatever the origins, and say what changes if the third observer's axes are turned through 90°.
+::: shows
+From an origin shifted by c, A − c and B − c; their difference is B − A for every c. Turned axes give the same step with its components turned, (d₁, d₂) becoming (d₂, −d₁): the step is one vector, its components depend on the axes, and its length is unchanged by equation {{num:eq:rotation-invariant}}.
 :::
 
-Every acceleration so far has been given. A ball falls at g by assumption, a stone goes round its circle because a string is assumed, and the train speeds up because it is told to. The same push moves a shopping cart far more than a car, and kinematics has no word for a push or for heaviness; it cannot even say which frames are the steady ones in which a body left alone keeps its velocity. {{ref:part:II}} asks why bodies accelerate as they do, and opens with those frames.
+::: problem p-lengths conceptual
+(★) Find the lengths of (3, 4, 12) m, (−1, −1) m and (0.6, 0.8), and the unit vector of each. Which has no unit?
+::: shows
+13 m, √2 m = 1.414 m and 1; the unit vectors (3/13, 4/13, 12/13), (−0.7071, −0.7071) and (0.6, 0.8). The third is already a unit vector and is a pure number on each axis: a direction with no length unit.
+:::
+
+::: problem p-triangle-3d derivation
+(★★) Prove the triangle inequality |a + b| ≤ |a| + |b| for vectors with three components, following {{ref:sec:length}}, and show that equality needs a and b to point the same way.
+::: shows
+|a + b|² = |a|² + |b|² + 2 a · b, and |a|²|b|² − (a · b)² = (a₁b₂ − a₂b₁)² + (a₂b₃ − a₃b₂)² + (a₃b₁ − a₁b₃)² ≥ 0 (Lagrange's identity, checked by multiplying out), so a · b ≤ |a||b|; equality needs every bracket zero, which makes the components proportional, and a · b ≥ 0.
+:::
+
+::: problem p-chord-velocity computational
+(★) A ball is at (4.0, 3.0) m at 1.00 s and at (4.5, 3.4) m at 1.05 s. Find its average velocity over the interval and its speed, and say what more is needed to call either the velocity at 1.00 s.
+::: shows
+(10, 8) m/s, of length 12.8 m/s; the velocity at a moment is the limit of such quotients as the interval shrinks, so positions at shorter intervals, or the law of the motion, are needed.
+:::
+
+::: problem p-state conceptual
+(★★) For the throw of {{ref:fig:path-clock}}, which of these questions does the path answer, and which need the graphs against time: how high it rose; when it was highest; how far it went; how fast it moved along the ground; whether it went faster on the way up than at the same height coming down.
+::: shows
+The path gives the height reached and the range; the moment of the top and the speed along the ground need the clock; the last needs the speeds, which the path hides and the graphs give as slopes (they are equal at equal heights).
+:::
+
+::: problem p-rolled computational
+(★) A ball rolls off a table 0.8 m high at 2 m/s. How long does it take to reach the floor under $g_R$, and how far from the table's edge does it land? A second ball is dropped from the edge at the same moment: where is it when the first lands?
+::: shows
+t = √(2 × 0.8 m/$g_R$) = {{eval:number(ch03.answers()["table_time"], 4)}} s; x = 2 m/s × t = {{eval:number(ch03.answers()["table_x"], 4)}} m; the dropped ball lands at the same moment, at the foot of the edge (equation {{num:eq:vector-position}} on each axis).
+:::
+
+::: problem p-turning-error estimate
+(★★★) Over a range d along the ground the pull turns through d/R, R the Earth's radius. At what range does the sideways part of the pull reach a tenth of g, and what does that say of Galileo's "four of those miles"?
+::: shows
+The sideways part is g sin(d/R) ≈ g d/R, a tenth of g at d ≈ 0.1 R = {{eval:number(ch03.answers()["turn_distance_km"], 4)}} km. Galileo's four miles against his four thousand to the centre turn the pull by a thousandth of a radian, a sideways part of a thousandth of g: a hundredth of the range asked for.
+:::
+
+::: problem p-ranges-30-60 computational
+(★) Find the range of a ball thrown at 20 m/s at 30° and at 60° under 9.8 m/s², and explain why they agree.
+::: shows
+R = v² sin 2θ/g = {{eval:number(ch03.answers()["range_30"], 4)}} m for both, since sin 60° = sin 120°: elevations equally above and below 45° give equal ranges, Galileo's Proposition VIII.
+:::
+
+::: problem p-prop-x derivation
+(★★) Galileo's Proposition X: the speed at the end of a semi-parabola is that acquired in a fall through the sublimity and the altitude together. Write it in modern form and derive it from equation {{num:eq:2/speed-place}}.
+::: shows
+The sublimity is the height of fall that gives the level speed, $v_x$² = 2 g s; the altitude H gives $v_y$² = 2 g H; so v² = $v_x$² + $v_y$² = 2 g (s + H), a fall through s + H.
+:::
+
+::: problem p-amplitude derivation
+(★★) Show that the amplitude (the whole range) of a semi-parabola launched level is 2√(sublimity × altitude), and check it on the 45° throw at 20 m/s.
+::: shows
+A semi-parabola leaves its top level, with $v_x$² = 2 g s, and falls the altitude H in √(2H/g); its amplitude is √(2 g s) × √(2H/g) = 2√(sH). The 45° throw at 20 m/s under 9.8 m/s², seen from its top, has s = H = 10.2 m, and 2√(sH) = 20.4 m, half its range of 40.8 m.
+:::
+
+::: problem p-table-rows computational
+(★★) Check three rows of Galileo's table of amplitudes by hand, at 50°, 60° and 70°, against 10 000 sin 2θ, and say whether each misses by more than a unit of its last place.
+::: shows
+10 000 sin 100° = {{eval:number(ch03.table_row("amplitudes", 50)[1], 6)}}, 10 000 sin 120° = {{eval:number(ch03.table_row("amplitudes", 60)[1], 6)}} and 10 000 sin 140° = {{eval:number(ch03.table_row("amplitudes", 70)[1], 6)}}; the printed {{eval:ch03.table_row("amplitudes", 50)[0]}} and {{eval:ch03.table_row("amplitudes", 70)[0]}} lie within half a unit, and the printed {{eval:ch03.table_row("amplitudes", 60)[0]}} misses by {{eval:number(ch03.table_row("amplitudes", 60)[2], 3)}} units, beyond one unit ({{ref:fig:range-table}}).
+:::
+
+::: problem p-altitudes computational
+(★★★) Galileo's table of altitudes gives the height of the semi-parabola of amplitude 10 000 at each elevation. Derive the altitude as 10 000 sin² θ from the range and height of {{ref:sec:parabola}}, and check the rows at 30° and 24°.
+::: shows
+With the semi-amplitude at 45° as the scale, 10 000 = v²/(2g), the height is v² sin² θ/(2g) = 10 000 sin² θ: {{eval:number(ch03.table_row("altitudes", 30)[1], 6)}} at 30°, printed {{eval:ch03.table_row("altitudes", 30)[0]}}, one unit off; {{eval:number(ch03.table_row("altitudes", 24)[1], 6)}} at 24°, printed {{eval:ch03.table_row("altitudes", 24)[0]}}, a miss of {{eval:number(ch03.table_row("altitudes", 24)[2], 3)}} units that {{ref:sec:ranges-table}} traces.
+:::
+
+::: problem p-backwards computational
+(★) A passenger on a train moving at 30 m/s throws a ball toward the rear at 12 m/s, level. How fast does the ball move over the track, and which way?
+::: shows
+By v = v′ + u along the track, −12 + 30 = {{eval:ch03.answers()["backward_shore"]}} m/s forward: the ball goes forward over the ground, more slowly than the train.
+:::
+
+::: problem p-ship-speed computational
+(★★) A stone let go from the masthead of a ship sailing steadily falls for 2 s, and an observer on the shore sees it land 10 m along from the point of the shore beside which it was let go. How fast does the ship sail, where on the deck does the stone land, and what did Simplicio's argument assume that this denies?
+::: shows
+The stone keeps the ship's speed u along, so the shore sees it move u × 2 s = 10 m: u = {{eval:number(ch03.answers()["ship_speed"], 2)}} m/s. The mast moves the same 10 m in the 2 s, so the stone lands at the mast's foot. Simplicio assumed the stone loses the ship's motion when released.
+:::
+
+::: problem p-florence estimate
+(★★★) The ground at Florence, latitude 43.77°, is carried east by the Earth's turning, once in a sidereal day of 86 164 s, on a circle of radius R cos λ with R = 6371 km. Find its speed, and bound how far east of a 50 m tower's foot a stone dropped from its top can land, using the top's extra speed.
+::: shows
+v = ω R cos λ = {{eval:number(ch03.answers()["florence"], 4)}} m/s, ω = 7.292 × 10⁻⁵ rad/s; the top moves faster by ω h cos λ, and over the fall of √(2h/$g_R$) the stone gets ahead of the foot by at most that times the time, {{eval:number(ch03.answers()["florence_tower_bound"] * 1000, 3)}} mm (the turning of the ground during the fall makes the drift smaller; {{ref:ch:4}} finds the forces of a turning frame that settle it).
+:::
+
+::: problem p-braking-train computational
+(★★) The toss of {{ref:ex:two-trains}}, 4.91 m/s straight up from the hand, is made in a train braking at 1 m/s². Where does the ball come down in the train's frame?
+::: shows
+a′ = a − A puts +1 m/s² forward on the ball; it lands ½ × 1 × T² = {{eval:number(ch03.answers()["braking_gap"], 4)}} m ahead of the hand, T = 2 × 4.91/$g_R$.
+:::
+
+::: problem p-ybc computational
+(★) Write 42;25,35 as a decimal, and find how far it lies from 30√2 in units of its last place.
+::: shows
+42 + 25/60 + 35/3600 = {{eval:number(ch03.answers()["ybc_diagonal"], 10)}}; 30√2 exceeds it by 1.80 × 10⁻⁵, which is 0.065 of the last place's 1/3600.
+:::
+
+::: problem p-taxicab-circle derivation
+(★★) Find the perimeter of the taxicab circle of radius 3 m, measured by the taxicab length, and the ratio of the perimeter to the diameter. What is that ratio for the largest-component length?
+::: shows
+The square on its corner has four sides from (3, 0) to (0, 3) and so on, each of taxicab length 6 m: the perimeter is {{eval:ch03.answers()["taxicab_perimeter"]}} m and the ratio 24/6 = 4. The largest-component circle is a square of side 6 m, each side of that length 6 m, perimeter 24 m and the ratio 4 again.
+:::
+
+::: problem p-only-euclid derivation
+(★★★) Prove that of the three norms of {{ref:sec:metric}} only the Euclidean is unchanged by every turning, and that any norm unchanged by every turning is a multiple of the Euclidean.
+::: shows
+Equation {{num:eq:rotation-invariant}} for the Euclidean; (5, 0) m turned through 45° for the other two (7.07 m and 3.54 m); for the converse, turn any d onto the first axis and use N(k d) = |k| N(d).
+:::
+
+::: problem p-handedness conceptual
+(★) Three axes point east, north and down. Are they right-handed? And east, up and north?
+::: shows
+D of (1, 0, 0), (0, 1, 0), (0, 0, −1) is −1: left-handed. East, up, north: D of (1, 0, 0), (0, 0, 1), (0, 1, 0) in east-north-up components is −1 as well: left-handed. East, north, up is right-handed.
+:::
+
+::: problem p-stone computational
+(★) A stone on a string 0.8 m long goes round at 2 revolutions a second. Find its speed and its acceleration, and compare the second with g.
+::: shows
+v = 2π × 0.8 m × 2/s = 10.05 m/s; v²/R = 126.3 m/s², about 13 g, toward the hand.
+:::
+
+::: problem p-launch-rho computational
+(★★) Find the radius of curvature of the 20 m/s, 45° throw at its launch, under 9.8 m/s², from equation {{num:eq:radius-from-motion}} and from equation {{num:eq:radius-graph}}, and explain why it is larger than at the top.
+::: shows
+ρ = v³/|$v_x$ g| = v²/(g cos 45°) = {{eval:number(ch03.answers()["rho_launch"], 4)}} m; from the graph, y′ = 1 and y″ = −g/$v_x$², giving 2^{3/2} $v_x$²/g, the same. At the top ρ = {{eval:number(ch03.answers()["rho_apex"], 4)}} m: the speed is least there and the whole pull is normal.
+:::
+
+::: problem p-spiral derivation
+(★★★) A bead moves out along a spoke of a wheel at a steady 1 m/s while the wheel turns at a steady 1 rad/s. Find the polar components of its acceleration when it is 2 m from the hub, and say which term has no counterpart in a fixed frame.
+::: shows
+r′ = 1 m/s, r″ = 0, θ′ = 1 rad/s, θ″ = 0: a_r = −r θ′² = −2 m/s², a_θ = 2 r′ θ′ = 2 m/s². The 2 r′ θ′ comes from the turning of e_r and e_θ.
+:::
+
+::: problem p-theorem-i derivation
+(★★) Derive Huygens's Theorem I from v²/R, and find by how much the acceleration of a horse at the rim of a carousel exceeds that of a child at a third of the radius.
+::: shows
+At a common period T, v = 2πR/T and v²/R = 4π²R/T², in proportion to R: the horse's is three times the child's.
+:::
+
+::: problem p-parabola-evolute derivation
+(★★★) Find the evolute of the parabola y = x²/2. Show that it is the curve (Y − 1)³ = (27/8) X², the semicubical parabola, and compare the distance from its cusp to the parabola's vertex with Huygens's Proposition VIII of Part III, where the curve y³ = M x² unwound from its cusp draws a parabola whose vertex lies 8/27 of M from the cusp.
+::: shows
+y′ = x, y″ = 1, ρ = (1 + x²)^{3/2}; N = (−x, 1)/√(1 + x²); c = (x, x²/2) + (1 + x²)(−x, 1) = (−x³, 1 + 3x²/2). With X = −x³ and Y − 1 = 3x²/2, (Y − 1)³ = (27/8) x⁶ = (27/8) X². Here M = 27/8, and the cusp (0, 1) is 1 = (8/27) M from the vertex (0, 0), as Huygens has it.
+:::
+
+::: problem p-chain estimate
+(★★★) In the Fourth Day Salviati says that a chain hung by its two ends "bends and fits itself to the parabola", the more closely "as the parabola is drawn with less curvature".[@galileo1914twonew, 290] A balance of the tensions along a hanging chain gives its curve as y = a (cosh(x/a) − 1), where cosh u = 1 + u²/2 + u⁴/24 + …. Show that the chain and the parabola y = x²/(2a) have the same radius of curvature at the lowest point, and find by what fraction of its height the chain exceeds the parabola at x = 0.1 a.
+::: shows
+Both have y′ = 0 and y″ = 1/a there, so ρ = a for both; the chain exceeds the parabola by a (x/a)⁴/24 + …, a fraction (x/a)²/12 of the parabola's height, {{eval:number(ch03.answers()["chain_share_10"] * 100, 3)}} % at x = 0.1 a: close for a shallow chain, and growing as the square of the span, as Salviati says.
+:::
+
+::: problem p-moon-minute computational
+(★★) From today's figures, the Moon at 384 400 km and its sidereal month of 27.32166 days, find how far the Moon falls below its tangent in one minute, and compare it with Newton's 15 feet 1 inch 1 4/9 lines.
+::: shows
+½ (4π²a/T²)(60 s)² = {{eval:number(ch03.answers()["moon_minute"], 5)}} m, against Newton's 15.0934 Paris feet = 4.9029 m, his figure including the Sun's factor of Proposition III; the bare figure from his own distance and period is 15.009 feet, 4.8755 m.
+:::
 
 ## Further reading
 
 - Galileo Galilei, *Dialogue Concerning the Two Chief World Systems*, translated by Stillman Drake (Modern Library, 2001), Second Day, pp. 167–169 and 216–218: the stone from the mast and the cabin below decks.
-- Galileo Galilei, *Dialogues Concerning Two New Sciences*, translated by Henry Crew and Alfonso de Salvio (Macmillan, 1914), Fourth Day, pp. 244–276: the semi-parabola and the ranges at complementary angles.
+- Galileo Galilei, *Dialogues Concerning Two New Sciences*, translated by Henry Crew and Alfonso de Salvio (Macmillan, 1914), Fourth Day, pp. 244–294: the semi-parabola, the tables of ranges and altitudes, and the hanging chain.
 - Stillman Drake and James MacLachlan, "Galileo's Discovery of the Parabolic Trajectory", *Scientific American* 232, no. 3 (1975), and David K. Hill, "Dissecting Trajectories", *Isis* 79 (1988): two readings of folio 116v.
 - David A. Dickey and J. Tim Arnold, "Teaching Statistics with Data of Historic Significance", *Journal of Statistics Education* 3, no. 1 (1995): folio 116v's data and its companion table, with a discussion of fitting them.
+- Cuneiform Digital Library Initiative, artifact P255048, YBC 7289: the tablet's transliteration and photographs.
 - Christiaan Huygens, *De vi centrifuga*, in the *Œuvres complètes*, vol. 16 (1929), pp. 268–274 for Propositions II to V: the centrifugal force, in Latin with a French translation.
+- Christiaan Huygens, *Horologium oscillatorium* (Paris, 1673), translated by Ian Bruce: Part III on evolutes and Part V on the centrifugal force, in Latin and English.
+- Isaac Newton, *The Mathematical Principles of Natural Philosophy*, translated by Andrew Motte (New York, 1846), Book I, Proposition IV with its corollaries and scholium, and Book III, Propositions III and IV: the inverse square from Kepler's rule, and the Moon test.
 - Eugene F. Krause, *Taxicab Geometry* (Dover, 1986): the geometry of the taxicab metric.

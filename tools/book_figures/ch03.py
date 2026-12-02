@@ -1488,3 +1488,613 @@ def braking_drop_figure():
                      "start", "ink-2", 10))  # fmt: skip
     body.append(text(right.x(0.0) + 6, right.y(0.0) - 8, "steady: 0", "start", "ink-2", 10))
     return svg(660, 320, "The cabin's drop on a braking ship lands forward of the vessel by A h / g", "".join(body))
+
+
+# --- 3.10: YBC 7289 and the measure of length ---------------------------------------------------
+
+from fractions import Fraction  # noqa: E402  (the tablet's arithmetic is exact)
+
+TABLET_RATIO = (1, 24, 51, 10)  # the digits along the diagonal, as CDLI transliterates them
+TABLET_DIAGONAL = (42, 25, 35)  # the digits below it
+TABLET_SIDE = 30
+
+
+def sexagesimal_value(places):
+    """A sexagesimal number read place by place, the first place the units, as an exact fraction."""
+    return sum(Fraction(d, 60**k) for k, d in enumerate(places))
+
+
+def sexagesimal_digits(x, places):
+    """The first `places` sexagesimal digits of a positive fraction, truncated, units first."""
+    x = Fraction(x)
+    digits = []
+    for _ in range(places):
+        whole = int(x)
+        digits.append(whole)
+        x = (x - whole) * 60
+    return tuple(digits)
+
+
+def root_two_digits(places):
+    """The sexagesimal digits of √2, truncated, from the integer square root of 2 × 60^(2k): exact."""
+    k = places - 1
+    n = math.isqrt(2 * 60 ** (2 * k))
+    digits = []
+    for _ in range(places):
+        digits.append(n % 60)
+        n //= 60
+    return tuple(reversed(digits))
+
+
+def written_sexagesimal(places):
+    """1;24,51,10 for (1, 24, 51, 10)."""
+    head, *rest = places
+    return f"{head};" + ",".join(str(d) for d in rest) if rest else str(head)
+
+
+def ybc_numbers():
+    """The tablet's arithmetic, exact: its ratio as a fraction and a decimal, the half unit of its last place, √2 minus
+    it, the shortfall of its square from 2, 30 times it in sexagesimal, and √2's own digits."""
+    ratio = sexagesimal_value(TABLET_RATIO)
+    diagonal = sexagesimal_value(TABLET_DIAGONAL)
+    product = TABLET_SIDE * ratio
+    half_unit = Fraction(1, 2 * 60**3)
+    return {
+        "ratio": ratio,
+        "ratio_float": float(ratio),
+        "numerator": ratio.numerator,
+        "denominator": ratio.denominator,
+        "half_unit": float(half_unit),
+        "root_minus_ratio": math.sqrt(2) - float(ratio),
+        "share_of_half_unit": (math.sqrt(2) - float(ratio)) / float(half_unit),
+        "square_short": 2 - ratio * ratio,
+        "product_digits": sexagesimal_digits(product, 3),
+        "product_exact": product == diagonal,
+        "diagonal_float": float(diagonal),
+        "diagonal_error": 30 * math.sqrt(2) - float(diagonal),
+        "diagonal_half_unit": float(Fraction(1, 2 * 60**2)),
+        "root_digits": root_two_digits(7),
+        "half_reading": sexagesimal_digits(ratio / 2, 4),
+    }
+
+
+def ybc_verdicts():
+    """The two records of simulation/datasets/ybc_7289.py against Euclid's s√2, as the preset reads them:
+    (separation in σ, verdict) for the ratio and for the diagonal of side 30."""
+    from mathematics.quantity import sqrt as qsqrt
+    from simulation.datasets.ybc_7289 import YBC_7289
+
+    root = qsqrt(decimal("2", DIMENSIONLESS))
+    ratio, diagonal = YBC_7289.measurements.values()
+    one = compare("Euclid: √2", root, ratio)
+    thirty = compare("Euclid: 30 √2", decimal("30", DIMENSIONLESS) * root, diagonal)
+    return (one.separation, one.verdict), (thirty.separation, thirty.verdict)
+
+
+def heron_steps(count=4):
+    """The averaging step x → (x + 2/x)/2 from 3/2, exact: each iterate, its square's excess over 2, and its first five
+    sexagesimal digits (truncated)."""
+    x = Fraction(3, 2)
+    rows = []
+    for _ in range(count):
+        rows.append((x, x * x - 2, sexagesimal_digits(x, 5)))
+        x = (x + 2 / x) / 2
+    return rows
+
+
+def ybc_tablet():
+    """Left: the tablet's face as a schematic, the square with its two diagonals and its three numbers in modern
+    notation where the dataset places them. Right: the number line near √2 magnified, the tablet's 1;24,51,10 with the
+    half unit of its last place either side, √2, and the averaging rule's 577/408."""
+    n = ybc_numbers()
+    body = [title(30, 22, "YBC 7289, redrawn (schematic)")]
+    cx, cy, rad = 150, 170, 118
+    body.append(f'<circle cx="{cx}" cy="{cy}" r="{rad}" style="fill:none;stroke:var(--ink-3);stroke-width:1.4"/>')
+    s = 70
+    corners = [(cx - s, cy - s), (cx + s, cy - s), (cx + s, cy + s), (cx - s, cy + s)]
+    for (x1, y1), (x2, y2) in zip(corners, corners[1:] + corners[:1]):
+        body.append(segment(x1, y1, x2, y2, "ink", 1.6))
+    body.append(segment(cx - s, cy - s, cx + s, cy + s, "ink", 1.2))
+    body.append(segment(cx - s, cy + s, cx + s, cy - s, "ink", 1.2))
+    body.append(text(cx - s + 18, cy - s - 8, "30", "middle", "truth", 13))
+    body.append(text(cx, cy - 6, written_sexagesimal(TABLET_RATIO), "middle", "range", 13))
+    body.append(text(cx, cy + 22, written_sexagesimal(TABLET_DIAGONAL), "middle", "range", 13))
+    body.append(text(cx, cy + rad + 22, "side 30; along the diagonal 1;24,51,10; below it 42;25,35", "middle",
+                     "ink-2", 10))  # fmt: skip
+    root = math.sqrt(2)
+    frame = Frame(340, 90, 270, 140, (-3.2e-6, 3.2e-6), (0, 1))
+    body.append(title(330, 22, "near √2, magnified: x − √2"))
+    marks = [(k * 1e-6, f"{k}×10⁻⁶".replace("-", "−") if k else "0") for k in (-3, -1, 0, 1, 3)]
+    body.append(frame.axes(marks, [], "", ""))
+    centre = n["ratio_float"] - root
+    half = n["half_unit"]
+    body.append(shade(frame, centre - half, centre + half, 0.35, 0.65, "range", 0.25))
+    body.append(segment(frame.x(centre), frame.y(0.25), frame.x(centre), frame.y(0.75), "range", 2.2))
+    body.append(text(frame.x(centre), frame.y(0.84), "1;24,51,10", "middle", "range", 10))
+    body.append(segment(frame.x(0), frame.y(0.1), frame.x(0), frame.y(0.92), "truth", 2.2))
+    body.append(text(frame.x(0) + 4, frame.y(0.97), "√2", "start", "truth", 11))
+    nxt = float(heron_steps(3)[2][0]) - root
+    body.append(segment(frame.x(nxt), frame.y(0.15), frame.x(nxt), frame.y(0.5), "refuse", 2.0, "4 3"))
+    body.append(text(frame.x(nxt), frame.y(0.04), "577/408", "middle", "refuse", 10))
+    return svg(640, 320, "YBC 7289's square and its numbers, and the tablet's ratio beside the square root of two",
+               "".join(body))  # fmt: skip
+
+
+def turned_lengths(angles=("0", "30", "45")):
+    """A displacement of 5 m, Euclidean, turned through each angle: its length under the three metrics, quantities."""
+    rows = []
+    for a in angles:
+        v = polar(decimal("5", METRE), degrees(decimal(a, DIMENSIONLESS)))
+        rows.append((a, EUCLIDEAN.length(v), MANHATTAN.length(v), CHEBYSHEV.length(v)))
+    return rows
+
+
+def best_range_by_norm(speed="20", g="9.8"):
+    """The greatest range at a launch speed S read by each norm, all at 45°: S²/g, S²/(2g), 2S²/g, floats in metres."""
+    s, gg = float(speed), float(g)
+    return {"euclidean": s * s / gg, "taxicab": s * s / (2 * gg), "largest": 2 * s * s / gg}
+
+
+def parallelogram_check():
+    """|a + b|² + |a − b|² against 2|a|² + 2|b|² for a = (1, 0) m and b = (0, 1) m, under each metric: floats."""
+    a, b = metres(1, 0), metres(0, 1)
+    out = {}
+    for metric, _, name in METRICS:
+        left = metric.length(a + b).value ** 2 + metric.length(a - b).value ** 2
+        right = 2 * metric.length(a).value ** 2 + 2 * metric.length(b).value ** 2
+        out[name] = (left, right)
+    return out
+
+
+# --- 3.11: handedness ---------------------------------------------------------------------------
+
+
+def orientation(a, b, c):
+    """D(a, b, c) = a₁(b₂c₃ − b₃c₂) + a₂(b₃c₁ − b₁c₃) + a₃(b₁c₂ − b₂c₁), with ranges: the signed volume of the box
+    the three vectors span, computed as a · (b × c)."""
+    return a.dot(b.cross(c))
+
+
+HELIX = ("0.5", "2", "0.6")  # m, rad/s, m/s: MIRROR_HELIX's radius, rate and climb
+
+
+def helix_triad(climb=HELIX[2]):
+    """The helix (R cos ωt, R sin ωt, c t) at t = 0: its velocity, acceleration and rate of change of acceleration as
+    vectors, and the orientation number of the three, c R² ω⁵."""
+    from mathematics.vector import Vector3
+
+    r, w, c = (float(x) for x in (HELIX[0], HELIX[1], climb))
+    mps, mps2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
+    jerk_unit = mps2 / SECOND
+    v = Vector3(0.0 * mps, decimal(repr(r * w), mps), decimal(repr(c), mps))
+    acc = Vector3(decimal(repr(-r * w * w), mps2), 0.0 * mps2, 0.0 * mps2)
+    jerk = Vector3(0.0 * jerk_unit, decimal(repr(-r * w**3), jerk_unit), 0.0 * jerk_unit)
+    return v, acc, jerk, orientation(v, acc, jerk)
+
+
+def axes_orientation():
+    """D of the right-handed axes, of their mirror image across the x-y plane (z reversed), and of the axes turned by
+    30° about z and then 40° about x: quantities."""
+    from mathematics.vector import Vector3
+
+    def vec(p):
+        return Vector3(*(decimal(repr(q), DIMENSIONLESS) for q in p))
+
+    def turn_z(p, ang):
+        c, s = math.cos(ang), math.sin(ang)
+        return (c * p[0] - s * p[1], s * p[0] + c * p[1], p[2])
+
+    def turn_x(p, ang):
+        c, s = math.cos(ang), math.sin(ang)
+        return (p[0], c * p[1] - s * p[2], s * p[1] + c * p[2])
+
+    axes = [(1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)]
+    mirror = [(p[0], p[1], -p[2]) for p in axes]
+    turned = [turn_x(turn_z(p, math.radians(30)), math.radians(40)) for p in axes]
+    return [orientation(*(vec(p) for p in s)) for s in (axes, mirror, turned)]
+
+
+def mirror_helix():
+    """The right-handed helix of MIRROR_HELIX and its image in the plane z = 0, in an oblique view."""
+    r, w, c = (float(x) for x in HELIX)
+
+    def project(x, y, z):
+        return x + 0.45 * y, z + 0.32 * y
+
+    body = []
+    for left, sign, label in ((40, 1, "right-handed: up as it turns counterclockwise"),
+                              (340, -1, "its image in a mirror at z = 0: left-handed")):  # fmt: skip
+        ys = (-0.4, 2.2) if sign > 0 else (-2.2, 0.4)
+        frame = Frame(left + 20, 40, 240, 240, (-1.0, 1.0), ys)
+        times = [k * 3.0 / 240 for k in range(241)]
+        pts = [project(r * math.cos(w * t), r * math.sin(w * t), sign * c * t) for t in times]
+        body.append(line(frame, pts, "range" if sign > 0 else "refuse", 1.8))
+        base, top = project(0, 0, 0), project(0, 0, sign * 2.0)
+        body.append(segment(frame.x(base[0]), frame.y(base[1]), frame.x(top[0]), frame.y(top[1]), "ink-3", 1.0, "3 3"))
+        body.append(dots(frame, [project(r, 0, 0)], "ink", 3.0))
+        body.append(text(left + 140, 300, label, "middle", "ink-2", 10))
+        body.append(text(frame.x(top[0]) + 4, frame.y(top[1]) + 4, "+z" if sign > 0 else "−z", "start", "ink-3", 10))
+    body.append(segment(320, 40, 320, 280, "ink-3", 1.0, "4 4"))
+    return svg(640, 316, "A right-handed helix and its mirror image", "".join(body))
+
+
+# --- 3.12: motion along a curve -----------------------------------------------------------------
+
+STONE = ("2", "3")  # m, rad/s: the whirled stone of UNIFORM_CIRCLE
+
+
+def stone_state(t_text):
+    """The whirled stone's state at t, from physics.kinematics.curvilinear.circle: (r, v, a) as vectors."""
+    from physics.kinematics.curvilinear import circle
+
+    path = circle(metres(0, 0), decimal(STONE[0], METRE), decimal("0", DIMENSIONLESS),
+                  decimal(STONE[1], DIMENSIONLESS) / SECOND)  # fmt: skip
+    s = path.state(decimal(t_text, SECOND))
+    return s.r, s.v, s.a
+
+
+def stone_chords():
+    """|Δv|/Δt for the whirled stone over shrinking times from the start: rows (Δt, |Δv|, |Δv|/Δt) as floats, the first
+    a quarter turn (π/6 s); the limit is v²/R = 18 m/s²."""
+    rows = []
+    _, v0, _ = stone_state("0")
+    for k in (1, 2, 4, 8, 64):
+        dt = math.pi / 6 / k
+        _, v1, _ = stone_state(repr(dt))
+        dv = (v1 - v0).magnitude().value
+        rows.append((dt, dv, dv / dt))
+    return rows
+
+
+def circle_velocity():
+    """Left: the whirled stone at the start and a quarter turn later, with its two velocities. Right: the two velocities
+    drawn from one tail, and their difference."""
+    from book_figures.ch0_marks import arrow
+
+    left = Frame(60, 40, 220, 220, (-2.8, 2.8), (-2.8, 2.8))
+    body = [title(40, 22, "the stone, 2 m at 3 rad/s"),
+            left.axes(ticks(-2, 2, 2), ticks(-2, 2, 2), "x, m", "y, m")]  # fmt: skip
+    ring = [(2 * math.cos(k * math.pi / 60), 2 * math.sin(k * math.pi / 60)) for k in range(121)]
+    body.append(line(left, ring, "ink-3", 1.2))
+    scale = 0.12  # m drawn per m/s
+    for t, ink in (("0", "range"), (repr(math.pi / 6), "refuse")):
+        r, v, _ = stone_state(t)
+        x, y = r[0].value, r[1].value
+        body.append(dots(left, [(x, y)], "ink", 3.2))
+        body.append(arrow(left.x(x), left.y(y), left.x(x + scale * v[0].value) - left.x(x),
+                          left.y(y + scale * v[1].value) - left.y(y), ink, 2.2, 7))  # fmt: skip
+    right = Frame(380, 40, 220, 220, (-7.5, 7.5), (-7.5, 7.5))
+    body += [title(360, 22, "the two velocities from one tail"),
+             right.axes(ticks(-6, 6, 6), ticks(-6, 6, 6), "vₓ, m/s", "m/s")]  # fmt: skip
+    _, v0, _ = stone_state("0")
+    _, v1, _ = stone_state(repr(math.pi / 6))
+    ox, oy = right.x(0), right.y(0)
+    for v, ink in ((v0, "range"), (v1, "refuse")):
+        body.append(arrow(ox, oy, right.x(v[0].value) - ox, right.y(v[1].value) - oy, ink, 2.2, 7))
+    body.append(arrow(right.x(v0[0].value), right.y(v0[1].value), right.x(v1[0].value) - right.x(v0[0].value),
+                      right.y(v1[1].value) - right.y(v0[1].value), "truth", 2.0, 7))  # fmt: skip
+    dv = (v1 - v0).magnitude().value
+    body.append(text(right.x(-3.4), right.y(3.6), f"Δv, {number(dv, 3)} m/s", "end", "truth", 10))
+    hodo = [(6 * math.cos(k * math.pi / 60), 6 * math.sin(k * math.pi / 60)) for k in range(121)]
+    body.append(line(right, hodo, "ink-3", 1.0, "3 3"))
+    body.append(key(60, 290, [("range", "v at 0 s, (0, 6) m/s"), ("refuse", "v a quarter turn later, (−6, 0) m/s"),
+                              ("truth", "their difference Δv")], size=10))  # fmt: skip
+    return svg(640, 350, "The whirled stone's velocity changes over a quarter turn though its speed does not",
+               "".join(body))  # fmt: skip
+
+
+def polar_components():
+    """A body at two places on a spiral, with the unit vectors e_r and e_θ at each: they turn with the angle."""
+    from book_figures.ch0_marks import arrow
+
+    frame = Frame(60, 30, 300, 260, (-0.5, 4.2), (-0.5, 3.6))
+    body = [frame.axes(ticks(0, 4, 1), ticks(0, 3, 1), "x", "y")]
+    spiral = [((1 + 0.5 * th) * math.cos(th), (1 + 0.5 * th) * math.sin(th)) for th in [k * 1.4 / 80 for k in range(81)]]
+    body.append(line(frame, spiral, "ink-3", 1.4))
+    scale = 0.7
+    for th, tag in ((0.35, "θ₁"), (1.2, "θ₂")):
+        rr = 1 + 0.5 * th
+        x, y = rr * math.cos(th), rr * math.sin(th)
+        body.append(segment(frame.x(0), frame.y(0), frame.x(x), frame.y(y), "ink-3", 1.0, "3 3"))
+        er = (math.cos(th), math.sin(th))
+        et = (-math.sin(th), math.cos(th))
+        for (ux, uy), ink in ((er, "range"), (et, "refuse")):
+            body.append(arrow(frame.x(x), frame.y(y), frame.x(x + scale * ux) - frame.x(x),
+                              frame.y(y + scale * uy) - frame.y(y), ink, 2.2, 7))  # fmt: skip
+        body.append(dots(frame, [(x, y)], "ink", 3.0))
+        body.append(text(frame.x(0.6 * math.cos(th / 2)) + 4, frame.y(0.6 * math.sin(th / 2)), tag, "start", "ink-2",
+                         10))  # fmt: skip
+    body.append(dots(frame, [(0, 0)], "ink", 3.0))
+    body.append(text(frame.x(0) - 4, frame.y(0) + 14, "pole", "end", "ink-2", 10))
+    body.append(key(400, 60, [("range", "e_r, away from the pole"), ("refuse", "e_θ, a quarter turn on")], size=10))
+    body.append(text(400, 130, "Between the two places both turn", "start", "ink-2", 10))
+    body.append(text(400, 146, "through θ₂ − θ₁; each keeps length one.", "start", "ink-2", 10))
+    return svg(640, 330, "The polar unit vectors turn with the angle", "".join(body))
+
+
+def cycloid_cusp():
+    """A point on a wheel of radius 1 m rolling at 1 rad/s: its cycloid, with the unit tangent drawn before and after the
+    cusp at 2π s, where the speed is zero and the tangent has no value."""
+    from book_figures.ch0_marks import arrow
+
+    frame = Frame(50, 30, 540, 190, (3.0, 9.6), (-0.2, 2.3))
+    body = [frame.axes(ticks(4, 9, 1), ticks(0, 2, 1), "x, m", "y, m")]
+    pts = [(p - math.sin(p), 1 - math.cos(p)) for p in [3.0 + k * 7.0 / 200 for k in range(201)]]
+    body.append(line(frame, [q for q in pts if 3.0 <= q[0] <= 9.6], "ink-3", 1.6))
+    for p in (4.6, 5.6, 6.0, 6.56, 6.96, 7.96):
+        x, y = p - math.sin(p), 1 - math.cos(p)
+        vx, vy = 1 - math.cos(p), math.sin(p)
+        speed = math.hypot(vx, vy)
+        body.append(arrow(frame.x(x), frame.y(y), 40 * vx / speed, -40 * vy / speed, "range", 2.0, 6))
+        body.append(dots(frame, [(x, y)], "ink", 2.6))
+    body.append(dots(frame, [(2 * math.pi, 0)], "refuse", 4.0, hollow=True))
+    body.append(text(frame.x(2 * math.pi), frame.y(0) + 32, "the cusp at 2π s: speed 0, no unit tangent", "middle",
+                     "refuse", 10))  # fmt: skip
+    return svg(640, 270, "At a cycloid's cusp the speed is zero and the unit tangent has no value", "".join(body))
+
+
+def apex_radius_check(g="9.8"):
+    """ρ at the 20 m/s 45° throw's apex, v_x²/g, and at its launch, v²/(g cos 45°): floats in metres."""
+    vx = 20 * math.cos(math.pi / 4)
+    gg = float(g)
+    return vx * vx / gg, 400 / (gg * math.cos(math.pi / 4))
+
+
+# --- 3.13: Huygens's theorems and evolutes -----------------------------------------------------
+
+
+def theorem_v(radius="1"):
+    """Huygens's Theorem V on numbers under g_R: the speed gained in a fall through a quarter of the diameter,
+    √(2 g_R R/2), and the ratio of v²/R to g_R, each a quantity."""
+    from mathematics.quantity import sqrt as qsqrt
+
+    g = surface_pull()
+    r = decimal(radius, METRE)
+    v = qsqrt(2.0 * g * r * decimal("0.5", DIMENSIONLESS))
+    return v, (v * v / r) / g
+
+
+def recession(t_text, speed="3.13", radius="1"):
+    """How far a body let go along the tangent of a circle of radius R at speed v lies outside the circle after t:
+    d = √(R² + v²t²) − R = x²/(R + √(R² + x²)), x = v t, with its bounds x²/(2R + x²/(2R)) ≤ d ≤ x²/(2R).
+    Floats: (d, lower, upper, 2d/t²)."""
+    r, v, t = float(radius), float(speed), float(t_text)
+    x = v * t
+    d = x * x / (r + math.sqrt(r * r + x * x))  # written without the cancellation of √(R² + x²) − R
+    return d, x * x / (2 * r + x * x / (2 * r)), x * x / (2 * r), 2 * d / (t * t)
+
+
+def huygens_recession():
+    """A body let go from a circle runs along the tangent, and its distance outside the circle after 1, 2, 3 and 4 equal
+    times grows nearly as 1 : 4 : 9 : 16, as a fall does."""
+    frame = Frame(40, 40, 300, 280, (-1.15, 1.45), (-1.1, 1.2))
+    body = [title(40, 22, "let go at B, along the tangent")]
+    ring = [(math.cos(k * math.pi / 90), math.sin(k * math.pi / 90)) for k in range(181)]
+    body.append(line(frame, ring, "ink-3", 1.4))
+    v, dt = 1.0, 0.25
+    body.append(segment(frame.x(1), frame.y(-0.1), frame.x(1), frame.y(1.15), "ink-2", 1.2))
+    for k in range(1, 5):
+        y = v * dt * k
+        rr = math.hypot(1, y)
+        body.append(segment(frame.x(0), frame.y(0), frame.x(1), frame.y(y), "ink-3", 0.8, "3 3"))
+        body.append(segment(frame.x(1 / rr), frame.y(y / rr), frame.x(1), frame.y(y), "refuse", 2.4))
+        body.append(dots(frame, [(1, y)], "ink", 2.6))
+    body.append(dots(frame, [(1, 0), (0, 0)], "ink", 3.0))
+    body.append(text(frame.x(1) + 6, frame.y(0) + 4, "B", "start", "ink", 11))
+    body.append(text(frame.x(0) - 6, frame.y(0) + 14, "centre", "end", "ink-2", 10))
+    right = Frame(440, 60, 170, 220, (0.5, 4.5), (0, 0.15))
+    body.append(title(420, 22, "distance outside the circle"))
+    body.append(right.axes([(k, str(k)) for k in range(1, 5)], ticks(0, 0.12, 0.04, digits=2), "equal times", "radii"))
+    outs = [(k, math.hypot(1, v * dt * k) - 1) for k in range(1, 5)]
+    body.append(dots(right, outs, "refuse", 3.2))
+    body.append(line(right, [(s / 10, (v * dt * s / 10) ** 2 / 2) for s in range(5, 46)], "truth", 1.4, "4 3"))
+    body.append(text(420, 320, "dots: √(R² + v²t²) − R; dashed: v²t²/(2R)", "start", "ink-2", 10))
+    return svg(640, 340, "A body let go from a circle recedes from it as the square of the time", "".join(body))
+
+
+def huygens_theorems():
+    """Theorems I to IV as graphs: ω²R at a period of 2 s against R (I), v²/R at 2 m/s against R (II), v²/R on a circle of
+    1 m against v (III), and the period at a normal acceleration of 9.8 m/s² against R (IV)."""
+    panels = (
+        ("I: equal times, 2 s", (0, 2.2), (0, 22), lambda r: math.pi**2 * r, "R, m", "m/s²", ticks(0, 2, 1)),
+        ("II: equal speeds, 2 m/s", (0.2, 2.2), (0, 22), lambda r: 4 / r, "R, m", "m/s²", ticks(1, 2, 1)),
+        ("III: equal circles, 1 m", (0, 4.4), (0, 22), lambda v: v * v, "v, m/s", "m/s²", ticks(0, 4, 2)),
+        ("IV: equal pulls, 9.8 m/s²", (0, 2.2), (0, 3.2), lambda r: 2 * math.pi * math.sqrt(r / 9.8), "R, m", "s",
+         ticks(0, 2, 1)),
+    )
+    body = []
+    for k, (words, xs, ys, f, xl, yl, xt) in enumerate(panels):
+        left, top = 70 + (k % 2) * 300, 50 + (k // 2) * 200
+        frame = Frame(left, top, 220, 120, xs, ys)
+        body.append(title(left - 30, top - 16, words, size=11))
+        body.append(frame.axes(xt, ticks(0, int(ys[1]) // 10 * 10 if ys[1] > 5 else 3, 10 if ys[1] > 5 else 1), xl, yl))
+        pts = [(xs[0] + (xs[1] - xs[0]) * i / 80, f(xs[0] + (xs[1] - xs[0]) * i / 80)) for i in range(81)]
+        body.append(line(frame, [p for p in pts if p[1] <= ys[1]], "range", 1.8))
+    return svg(640, 420, "Huygens's first four centrifugal theorems as graphs", "".join(body))
+
+
+def cycloid_centre(phi, radius=1.0):
+    """The centre of curvature of the cycloid R(φ − sin φ, 1 − cos φ) at φ, R(φ + sin φ, cos φ − 1), and ρ = 4R|sin(φ/2)|.
+    Floats."""
+    return radius * (phi + math.sin(phi)), radius * (math.cos(phi) - 1), 4 * radius * abs(math.sin(phi / 2))
+
+
+def cycloid_evolute():
+    """The cycloid of a point on a wheel of radius 1 m, the normals from five of its points to their centres of curvature,
+    and the locus of those centres: an equal cycloid, shifted π m along and 2 m down."""
+    frame = Frame(40, 30, 560, 280, (-0.3, 2 * math.pi + 0.3), (-2.3, 2.3))
+    body = [frame.axes(ticks(0, 6, 1), ticks(-2, 2, 1), "x, m", "y, m")]
+    phis = [k * 2 * math.pi / 200 for k in range(201)]
+    body.append(line(frame, [(p - math.sin(p), 1 - math.cos(p)) for p in phis], "range", 2.0))
+    body.append(line(frame, [cycloid_centre(p)[:2] for p in phis], "refuse", 2.0))
+    for p in (0.9, 1.8, math.pi, 4.2, 5.3):
+        x, y = p - math.sin(p), 1 - math.cos(p)
+        cx, cy, _ = cycloid_centre(p)
+        body.append(segment(frame.x(x), frame.y(y), frame.x(cx), frame.y(cy), "ink-3", 1.1, "4 3"))
+        body.append(dots(frame, [(x, y)], "range", 2.8))
+        body.append(dots(frame, [(cx, cy)], "refuse", 2.8))
+    body.append(key(70, 340, [("range", "the cycloid of a point on a rolling wheel of radius 1 m"),
+                              ("refuse", "its centres of curvature: an equal cycloid, π m along and 2 m down"),
+                              ("ink-3", "normals, each of length ρ = 4R |sin(φ/2)|", "dash")], size=10))  # fmt: skip
+    return svg(640, 400, "The evolute of a cycloid is an equal cycloid", "".join(body))
+
+
+def parabola_centre(x):
+    """The centre of curvature of y = x²/2 at x: (−x³, 1 + 3x²/2). Floats."""
+    return -(x**3), 1 + 1.5 * x * x
+
+
+# --- 3.14: the Moon's fall ----------------------------------------------------------------------
+
+
+def _feet_inches_lines(feet):
+    """A length in Paris feet as (feet, inches, lines with their fraction)."""
+    whole = int(feet)
+    inches_total = (feet - whole) * 12
+    inches = int(inches_total)
+    return whole, inches, (inches_total - inches) * 12
+
+
+def newton_moon():
+    """Book III, Prop. IV replayed from Newton's own figures: the Earth's semi-diameter from 123 249 600 Paris feet, the
+    Moon at 60 of them, 27 d 7 h 43 min; the versed sine of a minute's arc and ½ a t² with a = 4π²r/T², in Paris feet;
+    the same with the Sun's share restored (Prop. III, Cor.); the fall in one second at the surface from Huygens's
+    pendulum of 3 ft 8½ lines, π² L/2. Floats, and the period as a quantity."""
+    from simulation.datasets.moon_test import PARIS_FOOT, newton_distance, newton_period, sun_augmentation
+
+    r_ft = (newton_distance() / PARIS_FOOT).value
+    period = newton_period()
+    theta = 2 * math.pi * 60 / period.value
+    versed = r_ft * (1 - math.cos(theta))
+    accel = 4 * math.pi**2 * r_ft / period.value**2  # Paris feet per s²
+    fall = 0.5 * accel * 60**2
+    sun = sun_augmentation().value
+    corrected = fall * sun
+    surface_lines = math.pi**2 * (3 * 144 + 8.5) / 2
+    return {
+        "radius_ft": r_ft / 60,
+        "distance_ft": r_ft,
+        "period": period,
+        "theta": theta,
+        "versed": versed,
+        "half_a_t2": fall,
+        "accel_ft": accel,
+        "sun": sun,
+        "corrected": corrected,
+        "corrected_fil": _feet_inches_lines(corrected),
+        "printed": 15 + 1 / 12 + (1 + 4 / 9) / 144,
+        "surface": surface_lines / 144,
+        "surface_fil": _feet_inches_lines(surface_lines / 144),
+        "foot_m": PARIS_FOOT.value,
+    }
+
+
+def moon_modern():
+    """The Moon today (simulation/datasets/lunar_orbit.py): its centripetal acceleration 4π²a/T², the surface pull
+    carried out by the inverse square, the same with the Moon's mass, the Earth's spin and figure and the Sun's tide put
+    back, the omitted shares, and the exponent n of a law a ∝ r⁻ⁿ read from the two accelerations, the model error as
+    its σ."""
+    from simulation.datasets.lunar_orbit import (LUNAR_ORBIT, centripetal_from_orbit, corrected_pull,
+                                                 corrected_terms, inverse_square_terms, quadrature,
+                                                 surface_pull_scaled)  # fmt: skip
+
+    measured_a = centripetal_from_orbit()
+    distance = LUNAR_ORBIT["The Moon's mean distance, the semimajor axis of JPL's mean ellipse (DE405/LE405)"].value
+    radius = LUNAR_ORBIT["Equatorial radius of the Earth a_E, zero tide"].value
+    g = LUNAR_ORBIT["Mean equatorial gravity g_E, zero tide"].value
+    month = LUNAR_ORBIT["The Moon's sidereal month, from the IERS mean longitude and the LLR precession"]
+    bare = surface_pull_scaled(distance)
+    fixed = corrected_pull(distance)
+    shares = inverse_square_terms()
+    bare_share = quadrature([s for _, s in shares]).value
+    fixed_share = quadrature(corrected_terms()).value
+    ratio_d = (distance / radius).value
+    a = measured_a.value.value
+    n_bare = math.log(g.value / a) / math.log(ratio_d)
+    n_fixed = math.log(g.value * (fixed / bare).value / a) / math.log(ratio_d)
+    return {
+        "a": measured_a,
+        "month_days": month.value.value / 86400,
+        "distance": distance,
+        "ratio_d": ratio_d,
+        "bare": bare,
+        "fixed": fixed,
+        "shares": [(name, s.value) for name, s in shares],
+        "bare_share": bare_share,
+        "fixed_share": fixed_share,
+        "bare_sep": (bare.value - a) / (bare.value * bare_share),
+        "fixed_sep": (fixed.value - a) / (fixed.value * fixed_share),
+        "n_bare": n_bare,
+        "n_bare_sigma": bare_share / math.log(ratio_d),
+        "n_fixed": n_fixed,
+        "n_fixed_sigma": fixed_share / math.log(ratio_d),
+    }
+
+
+def moon_fall():
+    """Left: the Moon's arc and its fall below the tangent, the fall magnified. Right: acceleration toward the Earth's
+    centre against distance from it on logarithmic axes: the surface pull at one Earth radius, the Moon's 4π²a/T² at 60.27,
+    and the inverse square through the first."""
+    m = moon_modern()
+    body = [title(30, 22, "the Moon's fall below its tangent (magnified)")]
+    frame = Frame(40, 50, 250, 230, (-0.2, 1.25), (-0.1, 1.3))
+    ring = [(math.cos(k * math.pi / 180), math.sin(k * math.pi / 180)) for k in range(0, 91)]
+    body.append(line(frame, ring, "ink-3", 1.2))
+    th = 0.5
+    body.append(segment(frame.x(1), frame.y(0), frame.x(1), frame.y(math.tan(th)), "ink-2", 1.4))
+    body.append(segment(frame.x(math.cos(th)), frame.y(math.sin(th)), frame.x(1), frame.y(math.tan(th)), "refuse", 2.2))
+    body.append(segment(frame.x(0), frame.y(0), frame.x(1), frame.y(math.tan(th)), "ink-3", 0.8, "3 3"))
+    body.append(dots(frame, [(1, 0), (math.cos(th), math.sin(th)), (0, 0)], "ink", 3.0))
+    body.append(text(frame.x(1) + 6, frame.y(0) + 4, "Moon", "start", "ink", 10))
+    body.append(text(frame.x(1) + 6, frame.y(math.tan(th)), "along the tangent", "start", "ink-2", 10))
+    body.append(text(frame.x(0.9), frame.y(0.62), "fall", "end", "refuse", 10))
+    body.append(text(frame.x(0) + 6, frame.y(0) + 14, "Earth", "start", "ink-2", 10))
+    right = Frame(400, 50, 210, 230, (0.8, 100), (1e-3, 20), xlog=True, ylog=True)
+    body.append(title(370, 22, "acceleration against distance"))
+    body.append(right.axes([(1, "1"), (10, "10"), (60.27, "60")],
+                           [(1e-3, "10⁻³"), (1e-2, "10⁻²"), (1e-1, "10⁻¹"), (1, "1"), (10, "10")],
+                           "distance, Earth radii", "m/s²"))  # fmt: skip
+    g = 9.7803278
+    xs = [0.8 * 1.05**k for k in range(100) if 0.8 * 1.05**k <= 100]
+    body.append(line(right, [(x, g / x**2) for x in xs if g / x**2 >= 1e-3], "truth", 1.4, "4 3"))
+    body.append(dots(right, [(1, g)], "ink", 3.2))
+    body.append(dots(right, [(m["ratio_d"], m["a"].value.value)], "range", 3.6))
+    body.append(text(right.x(1) + 6, right.y(g) - 6, "g_E at the equator", "start", "ink-2", 10))
+    body.append(text(right.x(m["ratio_d"]) - 6, right.y(m["a"].value.value) - 10, "the Moon, 4π²a/T²", "end", "range",
+                     10))  # fmt: skip
+    body.append(text(400, 338, "dashed: g_E (a_E/r)², the inverse square", "start", "ink-2", 10))
+    return svg(640, 350, "The Moon's fall below its tangent and the inverse square", "".join(body))
+
+
+# --- the chapter's problems ---------------------------------------------------------------------
+
+
+def answers():
+    """Every numerical answer of Chapter 3's problems, worked as the book is built."""
+    g = 9.8
+    gr = surface_pull().value
+    t_table = math.sqrt(2 * 0.8 / gr)
+    rho_apex, rho_launch = apex_radius_check()
+    n = ybc_numbers()
+    m = moon_modern()
+    t_toss = 2 * 4.91 / gr
+    tower_t = math.sqrt(2 * 50 / gr)
+    return {
+        "scaled_north": (2.95 * 1.95, 3.05 * 2.05),
+        "table_time": t_table,
+        "table_x": 2 * t_table,
+        "turn_distance_km": 0.1 * 6.371e6 / 1000,
+        "range_30": 400 * math.sin(math.radians(60)) / g,
+        "backward_shore": 30 - 12,
+        "ship_speed": 10.0 / 2.0,
+        "florence": 7.292115e-5 * 6.371e6 * math.cos(math.radians(43.77)),
+        "florence_tower_bound": 7.292115e-5 * 50 * math.cos(math.radians(43.77)) * tower_t,
+        "braking_gap": 0.5 * 1.0 * t_toss**2,
+        "ybc_diagonal": n["diagonal_float"],
+        "taxicab_perimeter": 8 * 3,
+        "stone_a": 18.0,
+        "rho_launch": rho_launch,
+        "rho_apex": rho_apex,
+        "chain_share_10": 0.1**2 / 12,
+        "moon_minute": 0.5 * m["a"].value.value * 60**2,
+    }
