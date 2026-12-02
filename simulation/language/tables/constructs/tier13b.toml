@@ -10,10 +10,9 @@
 #  - light_clock's across: the spec's table writes `across <length>`, but physics/relativity/special/light_clock.py takes
 #    the displacement between the mirrors as a vector (_vector(across, METRE, ...)), and add_light_clock adds it to the
 #    place. The row's slot is `vector m`, the vector the Scene takes.
-#  - the assumption ids A13.19 (relativity), A13.21 (event) and A13.30 (gravity at light's speed) are cited as the spec
-#    gives them; physics/assumptions/tier13b.py does not register them on this branch (it registers A13.10 for a body's
-#    proper time and A13.28 for the light clock). The spec's A13.20 (a body's proper time and its mean life) is the
-#    watch of proper time and lifetime, both outside these four rows.
+#  - the assumption ids A13.19 (relativity), A13.21 (event) and A13.30 (gravity at light's speed) are registered in
+#    simulation/tier_assumptions/tier13b.py, with A13.20 (a body's proper time and its mean life) and A13.28 (the light
+#    clock); A13.20 is the watch of proper time and lifetime, both outside these four rows.
 #  - the watch of proper time (W3): `watch W: B.proper_time reaches T` lowers to watch_proper_time(B, T) (A13.20). It is
 #    a statement with no row here, and lower.py refuses it as not lowered until the integrator lane builds that lowering. The
 #    test module's strict xfail names it.

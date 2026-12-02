@@ -3642,21 +3642,21 @@ Syntax:
 field_formulation <formulation>
 ```
 
-Phase 2, at most once. The row needs tier 11c, and the assumption A11.48 introduces it (version 1).
+Phase 2, at most once. The row needs tier 11c, and the assumption A11.49 introduces it (version 1).
 
 Slots:
 
 | Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
 |---|---|---|---|---|---|---|---|
-| formulation | word: grid \| retarded \| instantaneous | none | yes | none | none | A11.48 | 11c |
+| formulation | word: grid \| retarded \| instantaneous | none | yes | none | none | A11.49 | 11c |
 
 Words, each with the tier that needs it:
 
 | Slot | Word | Tier | Assumption |
 |---|---|---|---|
-| formulation | grid | 11c | A11.48 |
-| formulation | retarded | 11c | A11.48 |
-| formulation | instantaneous | 11c | A11.48 |
+| formulation | grid | 11c | A11.49 |
+| formulation | retarded | 11c | A11.49 |
+| formulation | instantaneous | 11c | A11.49 |
 
 Scene calls:
 
