@@ -20,6 +20,7 @@ By default each preset's preview is waited for before Play (the settled state: w
 """
 
 import argparse
+import json
 import os
 import statistics
 import sys
@@ -203,7 +204,17 @@ def main(argv=None):
     parser.add_argument("--frames", type=int, default=FRAMES)
     parser.add_argument("--immediate", action="store_true", help="press Play before the preview arrives")
     parser.add_argument("--out", default=str(DEFAULT_OUT), help="the markdown table to write ('' for none)")
+    parser.add_argument("--part", help="I/N: only the presets whose place in the list is I, I+N, ... (a long sweep in runs of under three minutes)")
+    parser.add_argument("--json", help="also write the rows here (a part's rows, to be joined by --table)")
+    parser.add_argument("--table", nargs="*", help="no run: join these JSON files of rows into the --out table")
     args = parser.parse_args(argv)
+    if args.table:
+        rows = [row for path in args.table for row in json.loads(Path(path).read_text(encoding="utf-8"))]
+        order = {key: i for i, key in enumerate(preset_keys(tuple(args.tier)))}
+        rows.sort(key=lambda row: order.get(row["key"], 0))
+        Path(args.out).write_text(table(rows, args.frames, args.immediate), encoding="utf-8")
+        print(f"wrote {args.out}: {len(rows)} rows")
+        return rows
 
     from PySide6 import QtWidgets
 
@@ -217,7 +228,11 @@ def main(argv=None):
     window.resize(1600, 980)
     window.show()
     rows = []
-    for key in args.keys or preset_keys(tuple(args.tier)):
+    keys = args.keys or preset_keys(tuple(args.tier))
+    if args.part:
+        index, parts = (int(n) for n in args.part.split("/"))
+        keys = keys[index::parts]
+    for key in keys:
         try:
             row = sweep_one(app, window, key, args.frames, args.immediate)
             row["faults"] = faults(row, args.frames)
@@ -233,6 +248,8 @@ def main(argv=None):
             f"max={row['max_ms']:.0f}ms  {','.join(row['faults']) or '-'}",
             flush=True,
         )
+    if args.json:
+        Path(args.json).write_text(json.dumps(rows, indent=1, default=list), encoding="utf-8")
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(table(rows, args.frames, args.immediate), encoding="utf-8")
