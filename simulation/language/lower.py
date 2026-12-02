@@ -57,12 +57,26 @@ def engine_word(words: dict, text: str) -> str:
     return words.get(text, {}).get(ENGINE_COLUMN, text)
 
 
+def _word_pair(text: str):
+    """A word pair's value (K13, `ends fixed and fixed`): the builder of its two words (engine_values.word_pair), as
+    an I4 value, the Build the run calls."""
+    first, connective, second = text.split()
+    if connective != "and":
+        raise NotLowered(f"a word pair is written `a and b`, and the program gives {text!r}")
+    return F.Build("simulation.language.engine_values.word_pair", {"first": F.Word(first), "second": F.Word(second)})
+
+
+def _plain(value):
+    """A dimensionless number's value (K13, A9.9): the builder that gives the float the Scene takes, from its quantity."""
+    return F.Build("simulation.language.engine_values.plain", {"number": value})
+
+
 NONE = "none"  # the constant that lowers to Python's None (W2), as the word none in the form
 AXIS_INDEX = {"x": 0, "y": 1, "z": 2}  # the Scene's axis numbers (scene._watched_axis)
 MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_path", "add_static_body",  # names
           "add_point_charge", "add_shell", "add_wire", "add_loop", "add_magnet", "add_monopole",  # K16's sources
           "add_uniform_electric_field", "add_uniform_magnetic_field",  # K15's uniform fields
-          "add_lagrangian_system")  # a system (Tier 10) is declared as ("system", name)
+          "add_lagrangian_system", "add_string")  # a system (Tier 10) is declared as ("system", name)
 _DIGITS = re.compile(r"[0-9]+")
 _INTEGER = re.compile(r"[0-9]+")
 
@@ -979,6 +993,8 @@ class _Lowering:
             if slot.kind == "switch":
                 return F.Switch(text == "on"), None, span
             return F.Word(engine_word(words, text)), None, span
+        if slot.kind == "wordpair":
+            return _word_pair(self._items_text(items)), None, span
         if type_text.startswith("ref "):
             return F.Reference(type_text.split()[1], self._items_text(items)), None, span
         if slot.kind == "untyped":
@@ -1014,7 +1030,8 @@ class _Lowering:
                 raise NotLowered(f"{name}: a name with no value to lower")
             outcome = self.env[name]
             cause = name
-        return self._value(outcome, count=slot.kind == "count"), cause, span
+        value = self._value(outcome, count=slot.kind == "count")
+        return (_plain(value) if slot.kind == "number" else value), cause, span
 
     def _default_value(self, type_text, text, words):
         """A default of the table as an I4 value: a count, a word, zero or a quantity written as the table writes it."""
@@ -1025,6 +1042,10 @@ class _Lowering:
             return F.Switch(text == "on")
         if slot.kind == "word":
             return F.Word(engine_word(words, text))
+        if slot.kind == "wordpair":
+            return _word_pair(text)
+        if slot.kind == "number":  # a table's plain decimal, with no range (K13's courant default, 1)
+            return _plain(F.QuantityValue(float(text), float(text), float(text), (0, 0, 0, 0, 0), 0))
         if text in ("zero", "origin"):
             zero = F.QuantityValue(0.0, 0.0, 0.0, _dims(slot.quantity.dimension), slot.quantity.angle)
             if slot.kind == "vector" and self.axes > 1:

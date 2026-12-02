@@ -96,6 +96,8 @@ def slot_type(text: str, units: dict) -> SlotType:
         return SlotType("coordinates")
     if text == "switch":
         return SlotType("switch", words=_SWITCH_WORDS)
+    if text == "number":  # K13: a dimensionless quantity the engine takes as a float (engine_values.plain)
+        return SlotType("number", quantity=_unit_type("1", units), unit="1")
     if text.startswith("quantity "):
         unit = text[len("quantity "):]
         return SlotType("quantity", quantity=_unit_type(unit, units), unit=unit)
@@ -104,6 +106,8 @@ def slot_type(text: str, units: dict) -> SlotType:
         return SlotType("vector", quantity=_unit_type(unit, units), unit=unit)
     if text.startswith(signatures._WORD_TYPE):
         return SlotType("word", words=signatures.word_alternatives(text))
+    if text.startswith(_PAIR_TYPE):
+        return SlotType("wordpair", words=_pair_alternatives(text))
     return SlotType("untyped")
 
 
@@ -121,6 +125,17 @@ def coordinate_groups(items) -> list:
     if current:
         groups.append(current)
     return groups
+
+
+_PAIR_TYPE = "word pair:"  # K13: `word pair: fixed and fixed | ...`, the two words of a string's ends (A9.10)
+
+
+def _pair_alternatives(text: str) -> tuple:
+    """Each alternative of a word pair's type as its three items, `first and second` (the connective between)."""
+    alternatives = tuple(tuple(alt.split()) for alt in text[len(_PAIR_TYPE):].split("|"))
+    if any(len(alt) != 3 or alt[1] != "and" for alt in alternatives):
+        raise ValueError(f"the type {text!r} lists an alternative that is no pair of words written `a and b`")
+    return alternatives
 
 
 def _one_token_for(slot: SlotType, texts) -> str | None:
@@ -434,7 +449,7 @@ class _Checker:
         slot_row = row.slots[bound.name]
         slot = slot_type(slot_row["type"], self.units)
         items = bound.items
-        if slot.kind in ("switch", "word"):
+        if slot.kind in ("switch", "word", "wordpair"):
             self.words(bound.name, slot, items, row.word, self.span_of(items))
             return
         if slot.kind == "untyped":
@@ -455,7 +470,7 @@ class _Checker:
                     self.undecided.append(f"{name} takes a value of its own kind, and {group[0].word.text} is a name: "
                                           "names are typed by no slot yet")
             return
-        if slot.kind in ("untyped", "word", "switch") or len(items) != 1:
+        if slot.kind in ("untyped", "word", "switch", "wordpair") or len(items) != 1:
             return
         if items[0].expression is not None:
             self.value(name, slot, items[0].expression)
@@ -498,7 +513,7 @@ class _Checker:
                 continue
             for hole in bound:
                 slot = slot_type(row.slots[hole.name]["type"], self.units)
-                if slot.kind not in ("word", "switch"):
+                if slot.kind not in ("word", "switch", "wordpair"):
                     continue
                 texts = tuple(self.item_text(item) for item in hole.items)
                 if texts in slot.words:
@@ -544,7 +559,7 @@ class _Checker:
         if word in owner.slots:
             slot = slot_type(owner.slots[word]["type"], self.units)
             items = child.phrase.items
-            if slot.kind in ("word", "switch"):
+            if slot.kind in ("word", "switch", "wordpair"):
                 self.words(word, slot, items, owner.word, self.span_of(items) if items else child.span)
             else:
                 self.single(word, slot, items)

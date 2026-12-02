@@ -31,7 +31,8 @@ from simulation.language import errors, form as F, pipeline
 from simulation.scene import Scene
 
 NONE = "none"  # the word that lowers to Python's None (B23, section 12.5)
-MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_path", "add_static_body")  # the calls that declare a body
+MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_path", "add_static_body",
+          "add_string")  # the calls that declare a name
 _SPAN = re.compile(r"^(.+):(\d+):(\d+)-(\d+)$")  # E1 as text: FILE:LINE:FIRST-LAST
 
 
@@ -84,6 +85,9 @@ def make_calls(form: F.Form, *, scene_factory=Scene) -> Made:
         if call.method == "add_lagrangian_system" and isinstance(call.args["name"].value, F.Text):
             # a system (Tier 10) is kept by its name in the Scene, which the twin, the cloud and the section take
             names[("system", call.args["name"].value.text)] = call.args["name"].value.text
+        elif call.method == "add_string" and isinstance(call.args["name"].value, F.Text):
+            # K13: a string is named by its own name, which pluck's reference holds
+            names[("string", call.args["name"].value.text)] = call.args["name"].value.text
         elif call.method in MAKERS and "name" in call.args and isinstance(call.args["name"].value, F.Text):
             # a body with no id (add_path's PrescribedPath) is named by the object add_path returns
             names[("body", call.args["name"].value.text)] = getattr(result, "id", result)
