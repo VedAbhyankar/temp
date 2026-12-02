@@ -851,3 +851,8 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      the project is at a stage the owner likes. Each change is tested within its own scope only. The owner's
      verdict of the day: the sandbox, the presets and the films are near school-project HTML in quality; the
      product's quality is the work.
+168. The coordinator, 2026-12-03 (item 94): a program states the tier its rows need, even when its preset sits in an
+     earlier tier's notes. DIRECTIONAL_INERTIA states tier 5 (its Verlet is A5.7's) and JOULES_PADDLE tier 9 (its drag
+     is A9.3's); both stay linked from their original notes. Reason: the owner ruled that tier enforcement need not be
+     mandatory, and a stated tier that is true keeps the check honest. Tiers 2 and 3 are cut over on main (every
+     preset from its program, runs equal to the old builds).
