@@ -41,8 +41,10 @@ are drawn over the bodies (viz.contact_overlay).
 import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF
+from PySide6.QtGui import QBrush, QColor, QLinearGradient, QPainter, QPen, QPolygonF
 
+from viz import theme
+from viz.body_drawing import chip
 from viz.formatting import body_label, figure_text, number, value_with_range
 from viz.plane_axes import BOTTOM_BAND, LEFT_BAND, PlaneAxes
 from viz.projection import PlaneProjection, fitted_plane, visible_runs
@@ -50,7 +52,8 @@ from viz.space_view import BODY, SpaceView, dynamics_line, values_of
 
 MARGIN = 40  # pixels between the widget's edge and a fitted view's content
 LABELS = LEFT_BAND + 8  # pixels from the left edge at which labels along level lines begin
-GROUND_TINT = QColor(150, 110, 60, 22)
+SOIL_DEPTH = 260  # pixels below the ground over which the soil's tint fades
+HATCH = (12.0, 6.0)  # pixels: the ground's hatch strokes, their spacing and their length
 STATIC_ALPHA = 90  # a static body's fill, its colour faded (Tier 7)
 
 
@@ -108,9 +111,7 @@ class PlaneView(PlaneAxes, SpaceView):
         painter.fillRect(self.rect(), palette.base())
         ink = palette.text().color()
         projection = self.projection()
-        font = QFont(painter.font())
-        font.setPointSizeF(max(7.0, font.pointSizeF() - 1))
-        painter.setFont(font)
+        painter.setFont(theme.font(painter.font(), "label"))
         self._begin_paint()
         scales = self._overlay_scales()
         self._draw_potential(painter, projection.to_screen, scales)
@@ -140,23 +141,35 @@ class PlaneView(PlaneAxes, SpaceView):
         painter.end()
 
     def _draw_grid(self, painter, projection, ink, step):
-        """Grid lines a 1-2-5 step apart, the same on both axes, faint on white; where
-        something falls toward it, the ground, y = 0, solid, with a tint below it. The
-        numbers are the frame's (viz.plane_axes)."""
+        """Grid lines a 1-2-5 step apart, the same on both axes, with fainter minor lines
+        between; where something falls toward it, the ground, y = 0: the edge of a solid,
+        a firm line with short hatch strokes beneath it (the drawing's mark of a fixed
+        support) over soil whose tint fades with depth. The numbers are the frame's
+        (viz.plane_axes)."""
         ground = projection.to_screen(0.0, 0.0)[1]
         if self.has_ground and ground < self.height():
             top = max(ground, 0.0)
-            painter.fillRect(QRectF(0.0, top, self.width(), self.height() - top), GROUND_TINT)
+            soil = QLinearGradient(QPointF(0.0, ground), QPointF(0.0, ground + SOIL_DEPTH))
+            soil.setColorAt(0.0, theme.colour(theme.GROUND_FILL, 60))
+            soil.setColorAt(1.0, theme.colour(theme.GROUND_FILL, 14))
+            painter.fillRect(QRectF(0.0, top, self.width(), self.height() - top), QBrush(soil))
         self._draw_grid_lines(painter, projection, ink, step)
         if self.has_ground and 0.0 <= ground <= self.height() - BOTTOM_BAND:
-            painter.setPen(QPen(self._quiet(ink, 200), 1.4))
+            spacing, length = HATCH
+            painter.setPen(QPen(theme.colour(theme.GROUND_LINE, 70), 1.0))
+            x = 0.0
+            while x < self.width() + length:
+                painter.drawLine(QPointF(x, ground + 1.0), QPointF(x - length, ground + 1.0 + length))
+                x += spacing
+            painter.setPen(QPen(QColor(theme.GROUND_LINE), 1.75))
             painter.drawLine(QPointF(0.0, ground), QPointF(self.width(), ground))
             text = "ground, y = 0: nothing stops a body here"
             if any("static" in body for body in self._bodies):
                 text = "ground, y = 0: only a static body stops a body"
-            painter.setPen(self._quiet(ink, 150))
-            place = QRectF(LABELS, ground + 2, painter.fontMetrics().horizontalAdvance(text), 15)
-            painter.drawText(place, Qt.AlignmentFlag.AlignLeft, text)
+            metrics = painter.fontMetrics()
+            place = QRectF(LABELS, ground + 12, metrics.horizontalAdvance(text) + 10,
+                           metrics.height() + 4)  # fmt: skip
+            chip(painter, place, text, theme.INK_2)
             self._names.append(place)  # a name drawn later moves below it
 
     def _reserve_discs(self, projection):
@@ -173,8 +186,8 @@ class PlaneView(PlaneAxes, SpaceView):
     def _draw_watches(self, painter, projection, ink):
         """A dashed line at each watched place: upright at x = c, level at y = c.
         Watches on one line share it and stack their labels."""
-        pen = QPen(self._quiet(ink, 150), 1.0, Qt.PenStyle.DashLine)
-        first = max(40, 8 + 18 * len(self._legend_rows(ink)))  # labels start below the legend
+        pen = QPen(QColor(theme.INK_3), 1.0, Qt.PenStyle.DashLine)
+        first = max(40, 30 + 20 * len(self._legend_rows(ink)))  # labels start below the legend
         stacked = {}
         for watch in self._watches:
             value = watch["target"]["value"]
@@ -183,22 +196,18 @@ class PlaneView(PlaneAxes, SpaceView):
             row = stacked.setdefault((upright, round(at)), 0)
             stacked[upright, round(at)] += 1
             painter.setPen(pen)
+            metrics = painter.fontMetrics()
+            wide, high = metrics.horizontalAdvance(watch["label"]) + 10, metrics.height() + 4
             if upright:
                 if row == 0:
                     painter.drawLine(QPointF(at, 0.0), QPointF(at, self.height()))
-                painter.drawText(
-                    QRectF(at + 4, first + 15 * row, 260, 15),
-                    Qt.AlignmentFlag.AlignLeft,
-                    watch["label"],
-                )
+                place = QRectF(at + 5, first + (high + 2) * row, wide, high)
             else:
                 if row == 0:
                     painter.drawLine(QPointF(0.0, at), QPointF(self.width(), at))
-                painter.drawText(
-                    QRectF(LABELS, at - 17 - 15 * row, self.width() - LABELS - 6, 15),
-                    Qt.AlignmentFlag.AlignLeft,
-                    watch["label"],
-                )
+                place = QRectF(LABELS, at - high - 4 - (high + 2) * row, wide, high)
+            chip(painter, place, watch["label"], theme.INK_2)
+            self._names.append(place)
 
     def _polyline(self, painter, projection, points, pen):
         screen = [projection.to_screen(p[0], p[1]) for p in points]
@@ -222,27 +231,32 @@ class PlaneView(PlaneAxes, SpaceView):
             age = (piece + 1) / pieces  # 1 for the newest
             tint = QColor(colour)
             tint.setAlphaF(FADE_LEAST + (1.0 - FADE_LEAST) * age * age)
-            pen = QPen(tint, width, Qt.PenStyle.SolidLine, Qt.PenCapStyle.FlatCap,
+            casing = theme.colour(theme.PAPER, 150 * age)
+            self._polyline(painter, projection, part, QPen(casing, width + theme.CASING,
+                           Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))  # fmt: skip
+            pen = QPen(tint, width, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap,
                        Qt.PenJoinStyle.RoundJoin)  # fmt: skip
             self._polyline(painter, projection, part, pen)
 
     def _draw_paths(self, painter, projection, body):
         colour = QColor(body["color"])
         selected = body["id"] == self._selected
-        if self.show_calculator and len(self._calculator_paths.get(body["id"], [])) > 1:
-            pen = QPen(colour.darker(150), 1.2, Qt.PenStyle.DashLine)
-            self._polyline(painter, projection, self._calculator_paths[body["id"]], pen)
         path = self._paths.get(body["id"], [])
         if len(path) > 1:
-            self._draw_trail(painter, projection, path, colour, 3.0 if selected else 2.2)
-        faded = QColor(colour)
-        faded.setAlpha(110)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QBrush(faded))
+            width = theme.TRAIL_WIDTH + (0.8 if selected else 0.0)
+            self._draw_trail(painter, projection, path, colour, width)
+        if self.show_calculator and len(self._calculator_paths.get(body["id"], [])) > 1:
+            pen = QPen(colour.darker(170), 1.1, Qt.PenStyle.DashLine)
+            pen.setDashPattern([4.0, 4.0])
+            self._polyline(painter, projection, self._calculator_paths[body["id"]], pen)
+        rim = QColor(colour)
+        rim.setAlpha(190)
+        painter.setPen(QPen(rim, 1.2))
+        painter.setBrush(QBrush(theme.colour(theme.PAPER, 235)))
         for mark in self._strobe.get(body["id"], []):
             point = self._point(projection, mark)
             if self._on_screen(point):
-                painter.drawEllipse(point, 3.0, 3.0)
+                painter.drawEllipse(point, 3.2, 3.2)
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
     def _draw_static(self, painter, projection, body, ink):

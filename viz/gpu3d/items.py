@@ -81,3 +81,55 @@ class LineGeometry(QQuick3DGeometry):
             xs, ys, zs = vertices[0::7], vertices[1::7], vertices[2::7]
             self.setBounds(QVector3D(min(xs), min(ys), min(zs)), QVector3D(max(xs), max(ys), max(zs)))
         self.update()
+
+
+@QmlElement
+class GroundGeometry(QQuick3DGeometry):
+    """A flat disc facing up, made of RINGS rings of SECTORS sectors, its colour solid out to
+    SOLID of its radius and fading to nothing at its rim, so the ground melts into the sky; lit,
+    it takes the bodies' shadows. Its size and height are set by set_disc."""
+
+    RINGS, SECTORS, SOLID = 28, 72, 0.3
+    STRIDE = 10 * 4  # position, normal, colour
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setStride(self.STRIDE)
+        self.setPrimitiveType(QQuick3DGeometry.PrimitiveType.Triangles)
+        self.addAttribute(QQuick3DGeometry.Attribute.Semantic.PositionSemantic, 0,
+                          QQuick3DGeometry.Attribute.ComponentType.F32Type)  # fmt: skip
+        self.addAttribute(QQuick3DGeometry.Attribute.Semantic.NormalSemantic, 12,
+                          QQuick3DGeometry.Attribute.ComponentType.F32Type)  # fmt: skip
+        self.addAttribute(QQuick3DGeometry.Attribute.Semantic.ColorSemantic, 24,
+                          QQuick3DGeometry.Attribute.ComponentType.F32Type)  # fmt: skip
+        self.addAttribute(QQuick3DGeometry.Attribute.Semantic.IndexSemantic, 0,
+                          QQuick3DGeometry.Attribute.ComponentType.U32Type)  # fmt: skip
+
+    def set_disc(self, radius, height, colour):
+        """A disc of `radius` scene units at y = `height`, in `colour` (r, g, b, 0..1)."""
+        import math
+
+        red, green, blue = colour
+        table, indices = array("f"), array("I")
+        table.extend((0.0, height, 0.0, 0.0, 1.0, 0.0, red, green, blue, 1.0))
+        for ring in range(1, self.RINGS + 1):
+            share = ring / self.RINGS
+            fade = 1.0 if share <= self.SOLID else max(0.0, 1.0 - (share - self.SOLID) / (1.0 - self.SOLID))
+            fade = fade * fade * (3.0 - 2.0 * fade)  # eased, so the rim has no edge
+            for sector in range(self.SECTORS):
+                angle = 2.0 * math.pi * sector / self.SECTORS
+                table.extend((share * radius * math.cos(angle), height, share * radius * math.sin(angle),
+                              0.0, 1.0, 0.0, red, green, blue, fade))  # fmt: skip
+        for sector in range(self.SECTORS):
+            following = (sector + 1) % self.SECTORS
+            indices.extend((0, 1 + following, 1 + sector))
+        for ring in range(1, self.RINGS):
+            inner, outer = 1 + (ring - 1) * self.SECTORS, 1 + ring * self.SECTORS
+            for sector in range(self.SECTORS):
+                following = (sector + 1) % self.SECTORS
+                indices.extend((inner + sector, inner + following, outer + sector,
+                                inner + following, outer + following, outer + sector))  # fmt: skip
+        self.setVertexData(QByteArray(table.tobytes()))
+        self.setIndexData(QByteArray(indices.tobytes()))
+        self.setBounds(QVector3D(-radius, height - 0.1, -radius), QVector3D(radius, height + 0.1, radius))
+        self.update()

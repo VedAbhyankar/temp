@@ -1,11 +1,13 @@
 """The solid view: a scene of three axes, x along, y up and z across, drawn
 orthographically and turned by dragging.
 
-A grid lies on the ground, y = 0, with the axes through the origin: x, y (up)
-and z, each in a colour of its own and labelled. Each body is a disc in its
-colour, named, with its recorded path behind it, the path's shadow on the
-ground and a dotted line dropped to its own shadow, so a height reads as a
-height; an arrow for its velocity (and, when chosen, a dashed one for its
+The view is lit from above: a pale sky over a ground, y = 0, whose tint and grid fade
+with distance from the scene's centre, and the axes through the origin: x, y (up)
+and z, each in a colour of its own and labelled. Each body is a lit sphere in its
+colour, named, with its recorded path behind it fading with age, the path's shadow
+on the ground, its own soft shadow beneath it and a line dropped to that shadow, so
+a height reads as a height; a body farther from the eye is drawn a little paler
+(aerial perspective); an arrow for its velocity (and, when chosen, a dashed one for its
 acceleration); the calculator's position for it as a dotted ring and its
 path dashed; strobe marks as faint dots. A watched place is a plane, x, y
 or z = c, drawn dashed. Nearer bodies are drawn over farther ones. A triad
@@ -39,12 +41,16 @@ turn to face another plane reads the field on it anew.
 import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF
+from PySide6.QtGui import QBrush, QColor, QLinearGradient, QPainter, QPen, QPolygonF, QRadialGradient
 from PySide6.QtWidgets import QHBoxLayout, QToolButton, QWidget
 
+from viz import theme
+from viz.body_drawing import cased_text
 from viz.formatting import body_label, nice_step, number
 from viz.projection import SolidProjection, fitted_solid, grid_values, visible_runs
 from viz.space_view import BODY, SpaceView, dynamics_line, values_of
+from viz.body_drawing import sphere
+from viz.vector_arrows import card_shadow
 
 MARGIN = 36  # pixels between a fitted view's content and its edges
 TURNED = (30.0, 20.0)  # the view first shown: azimuth and elevation, degrees
@@ -61,7 +67,9 @@ AXIS_LABELS = ("x", "y (up)", "z")
 PLANE_NAMES = ("z–y", "x–z", "x–y")  # the coordinate plane faced, by the axis looked along
 FACED_COLOUR = "#4b6584"  # the plane faced: a quiet slate, apart from the axes' colours
 DEGREES_PER_PIXEL = 0.5  # how far a drag turns the view
-GROUND_TINT = QColor(150, 110, 60, 18)
+FAR_FADE = 0.38  # how much paler the farthest body is drawn than the nearest
+TRAIL_PIECES = 20  # a path is drawn in this many pieces, each fainter than the next
+TRAIL_LEAST = 0.12  # the opacity of a path's oldest piece
 
 
 class SolidView(SpaceView):
@@ -72,8 +80,10 @@ class SolidView(SpaceView):
         self.azimuth, self.elevation = TURNED
         self.show_side_views = True
         self.buttons = QWidget(self)
+        self.buttons.setObjectName("Group")  # one control, drawn by viz.theme
+        self.buttons.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         row = QHBoxLayout(self.buttons)
-        row.setContentsMargins(0, 0, 0, 0)
+        row.setContentsMargins(2, 2, 2, 2)
         row.setSpacing(2)
         for text, (azimuth, elevation) in VIEWS:
             button = QToolButton()
@@ -140,6 +150,7 @@ class SolidView(SpaceView):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
+        self.buttons.adjustSize()  # the style sheet's padding is known once the view is shown
         self.buttons.move(self.width() - self.buttons.width() - 6, 4)
         self.region_changed.emit()
 
@@ -155,13 +166,15 @@ class SolidView(SpaceView):
         palette = self.palette()
         painter.fillRect(self.rect(), palette.base())
         ink = palette.text().color()
-        font = QFont(painter.font())
-        font.setPointSizeF(max(7.0, font.pointSizeF() - 1))
-        painter.setFont(font)
+        painter.setFont(theme.font(painter.font(), "label"))
         self._begin_paint()
         projection = self.projection()
         bounds = self.world_bounds()
         main = QRectF(0, 0, projection.width, projection.height)
+        sky = QLinearGradient(main.topLeft(), main.bottomLeft())
+        sky.setColorAt(0.0, QColor(theme.SKY_TOP))
+        sky.setColorAt(1.0, QColor(theme.SKY_HORIZON))
+        painter.fillRect(main, QBrush(sky))
         scales = self._overlay_scales()
         painter.save()
         painter.setClipRect(main)
@@ -190,6 +203,9 @@ class SolidView(SpaceView):
         `projection` sees them; `detailed` adds the plane faced, the potential and the
         field drawn on it, and the labels, arrows, rings and dropped lines the small
         side views leave out."""
+        depths = [projection.to_screen(x, y, z)[2] for x in bounds[0] for y in bounds[1]
+                  for z in bounds[2]]  # fmt: skip
+        self._depths = (min(depths), max(depths))
         self._draw_ground(painter, projection, bounds, ink, detailed)
         if detailed:
             self._draw_fields(painter, projection, scales or self._overlay_scales())
@@ -217,42 +233,61 @@ class SolidView(SpaceView):
         z_low, z_high = math.floor(z_low / step) * step, math.ceil(z_high / step) * step
         corners = [(x_low, 0.0, z_low), (x_high, 0.0, z_low), (x_high, 0.0, z_high),
                    (x_low, 0.0, z_high)]  # fmt: skip
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QBrush(GROUND_TINT))
-        painter.drawPolygon(
-            QPolygonF([QPointF(*projection.to_screen(*corner)[:2]) for corner in corners])
-        )
+        outline = QPolygonF([QPointF(*projection.to_screen(*corner)[:2]) for corner in corners])
+        centre = QPointF(*projection.to_screen(0.5 * (x_low + x_high), 0.0, 0.5 * (z_low + z_high))[:2])
+        reach = max(math.hypot(c.x() - centre.x(), c.y() - centre.y()) for c in outline)
+        soil = QRadialGradient(centre, max(reach, 1.0))
+        soil.setColorAt(0.0, theme.colour(theme.GROUND_FILL, 46))
+        soil.setColorAt(0.7, theme.colour(theme.GROUND_FILL, 26))
+        soil.setColorAt(1.0, theme.colour(theme.GROUND_FILL, 10))
+        painter.setPen(QPen(theme.colour(theme.GROUND_LINE, 55 if detailed else 35), 1.0))
+        painter.setBrush(QBrush(soil))
+        painter.drawPolygon(outline)
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(QPen(self._quiet(ink, 38), 1.0))
+        middle_x, middle_z = 0.5 * (x_low + x_high), 0.5 * (z_low + z_high)
+        half = 0.5 * max(x_high - x_low, z_high - z_low) or 1.0
+
+        def grid_pen(off_centre):  # a line fades with its distance from the ground's middle
+            share = min(1.0, abs(off_centre) / half)
+            return QPen(theme.colour(theme.GROUND_LINE, (46 - 30 * share) if detailed else 26), 1.0)
+
         for x in grid_values(x_low, x_high, step):
+            painter.setPen(grid_pen(x - middle_x))
             self._line(painter, projection, (x, 0.0, z_low), (x, 0.0, z_high))
         for z in grid_values(z_low, z_high, step):
+            painter.setPen(grid_pen(z - middle_z))
             self._line(painter, projection, (x_low, 0.0, z), (x_high, 0.0, z))
         for axis, colour in enumerate(AXIS_COLOURS):  # within the fitted box, so labels show
             start, end = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
             start[axis] = 0.0 if axis == 1 else min(bounds[axis][0], 0.0)
             end[axis] = max(bounds[axis][1], step if axis == 1 else 0.0)
+            if detailed:
+                painter.setPen(QPen(theme.colour(theme.PAPER, 200), 1.6 + theme.CASING))
+                self._line(painter, projection, start, end)
             painter.setPen(QPen(QColor(colour), 1.6 if detailed else 1.2))
             self._line(painter, projection, start, end)
             if detailed:
                 tip = projection.to_screen(*end)
-                painter.drawText(QPointF(tip[0] + 4, tip[1] - 4), AXIS_LABELS[axis])
+                cased_text(painter, QPointF(tip[0] + 5, tip[1] - 5), AXIS_LABELS[axis], colour)
         if not detailed:
             return
-        painter.setPen(self._quiet(ink, 150))
+        painter.setFont(theme.font(painter.font(), "tick"))
         for x in grid_values(x_low, x_high, 2 * step):
             spot = projection.to_screen(x, 0.0, z_high)
-            painter.drawText(QPointF(spot[0] - 8, spot[1] + 13), number(x, 5))
+            cased_text(painter, QPointF(spot[0] - 8, spot[1] + 14), number(x, 5), theme.INK_2)
         for z in grid_values(z_low, z_high, 2 * step):
             if z != 0.0:
                 spot = projection.to_screen(x_high, 0.0, z)
-                painter.drawText(QPointF(spot[0] + 5, spot[1] + 4), number(z, 5))
-        painter.setPen(QPen(AXIS_COLOURS[1]))
+                cased_text(painter, QPointF(spot[0] + 6, spot[1] + 4), number(z, 5), theme.INK_2)
+        painter.setPen(QPen(QColor(AXIS_COLOURS[1]), 1.2))
         for y in grid_values(0.0, max(y_high, step), step)[1:]:
             spot = projection.to_screen(0.0, y, 0.0)
+            painter.setPen(QPen(QColor(AXIS_COLOURS[1]), 1.2))
             painter.drawLine(QPointF(spot[0] - 3, spot[1]), QPointF(spot[0] + 3, spot[1]))
-            painter.drawText(QPointF(spot[0] - 6 - painter.fontMetrics().horizontalAdvance(
-                number(y, 5)), spot[1] + 4), number(y, 5))  # fmt: skip
+            text = number(y, 5)
+            cased_text(painter, QPointF(spot[0] - 7 - painter.fontMetrics().horizontalAdvance(text),
+                                        spot[1] + 4), text, AXIS_COLOURS[1])  # fmt: skip
+        painter.setFont(theme.font(painter.font(), "label"))
 
     def _draw_faced_plane(self, painter, projection, bounds, ink):
         """The coordinate plane through the origin the view faces, where a new body is
@@ -268,23 +303,23 @@ class SolidView(SpaceView):
             point[others[0]] = span[others[0]][first]
             point[others[1]] = span[others[1]][second]
             corners.append(QPointF(*projection.to_screen(*point)[:2]))
-        painter.setPen(QPen(QColor(FACED_COLOUR), 1.0, Qt.PenStyle.DashLine))
-        fill = QColor(FACED_COLOUR)
-        fill.setAlpha(14)
-        painter.setBrush(QBrush(fill))
+        pen = QPen(theme.colour(FACED_COLOUR, 120), 1.0, Qt.PenStyle.DashLine)
+        pen.setDashPattern([5.0, 4.0])
+        painter.setPen(pen)
+        painter.setBrush(QBrush(theme.colour(FACED_COLOUR, 10)))
         painter.drawPolygon(QPolygonF(corners))
         painter.setBrush(Qt.BrushStyle.NoBrush)
         label = f"{AXIS_LABELS[axis][0]} = 0: new bodies are made here"
         top_left = min(corners, key=lambda c: (c.y(), c.x()))
-        painter.setPen(QColor(FACED_COLOUR))
-        painter.drawText(QPointF(top_left.x() + 4, top_left.y() + 14), label)
+        cased_text(painter, QPointF(top_left.x() + 6, top_left.y() + 15), label, FACED_COLOUR)
 
     def _draw_watches(self, painter, projection, bounds, ink):
         """A dashed plane at each watched place: x, y or z = c, as wide as the scene;
         watches at one place share their plane. Their labels are listed under the
         titles, where a plane seen edge on cannot hide them."""
-        pen = QPen(self._quiet(ink, 140), 1.0, Qt.PenStyle.DashLine)
-        fill = self._quiet(ink, 14)
+        pen = QPen(QColor(theme.INK_3), 1.0, Qt.PenStyle.DashLine)
+        pen.setDashPattern([5.0, 4.0])
+        fill = theme.colour(theme.INK_3, 12)
         drawn = set()
         for watch in self._watches:
             axis, value = watch["axis"], watch["target"]["value"]
@@ -311,58 +346,91 @@ class SolidView(SpaceView):
         for run in visible_runs(screen, self._clip_rect()):
             painter.drawPolyline(QPolygonF([QPointF(x, y) for x, y in run]))
 
+    def _fade(self, projection, place):
+        """How strongly a thing at `place` is drawn: 1 at the nearest corner of the scene,
+        1 - FAR_FADE at the farthest (aerial perspective)."""
+        near_low, near_high = getattr(self, "_depths", (0.0, 0.0))
+        if near_high <= near_low:
+            return 1.0
+        depth = projection.to_screen(*place)[2]
+        return 1.0 - FAR_FADE * min(1.0, max(0.0, (near_high - depth) / (near_high - near_low)))
+
     def _draw_paths(self, painter, projection, body, detailed):
         colour = QColor(body["color"])
         selected = body["id"] == self._selected
         path = self._paths.get(body["id"], [])
         if len(path) > 1:
-            shadow = QColor(colour)
-            shadow.setAlpha(90)
-            self._polyline(
-                painter, projection, [(p[0], 0.0, p[2]) for p in path], QPen(shadow, 1.0)
-            )
+            shadow = QPen(theme.colour(theme.SHADOW, 34 if detailed else 24), 2.2 if detailed else 1.2,
+                          Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)  # fmt: skip
+            self._polyline(painter, projection, [(p[0], 0.0, p[2]) for p in path], shadow)
         if (
             detailed
             and self.show_calculator
             and len(self._calculator_paths.get(body["id"], [])) > 1
         ):
-            pen = QPen(colour.darker(150), 1.2, Qt.PenStyle.DashLine)
+            pen = QPen(colour.darker(170), 1.1, Qt.PenStyle.DashLine)
+            pen.setDashPattern([4.0, 4.0])
             self._polyline(painter, projection, self._calculator_paths[body["id"]], pen)
         if len(path) > 1:
-            width = (2.6 if selected else 1.7) if detailed else 1.3
-            self._polyline(painter, projection, path, QPen(colour, width))
+            width = (theme.TRAIL_WIDTH + (0.8 if selected else 0.0)) if detailed else 1.3
+            if not detailed:
+                self._polyline(painter, projection, path, QPen(colour, width))
+            else:
+                self._draw_trail(painter, projection, path, colour, width)
         if detailed:
-            faded = QColor(colour)
-            faded.setAlpha(110)
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QBrush(faded))
+            rim = QColor(colour)
+            rim.setAlpha(190)
+            painter.setPen(QPen(rim, 1.2))
+            painter.setBrush(QBrush(theme.colour(theme.PAPER, 235)))
             for mark in self._strobe.get(body["id"], []):
                 point = self._point(projection, mark)
                 if self._on_screen(point):
-                    painter.drawEllipse(point, 3.0, 3.0)
+                    painter.drawEllipse(point, 3.2, 3.2)
             painter.setBrush(Qt.BrushStyle.NoBrush)
+
+    def _draw_trail(self, painter, projection, path, colour, width):
+        """A body's recorded path in space, fading with age: TRAIL_PIECES pieces on a casing of
+        paper, the newest at full strength and the oldest at TRAIL_LEAST of it. Drawing only."""
+        count = len(path) - 1
+        pieces = min(TRAIL_PIECES, count)
+        size = -(-count // pieces)
+        for piece in range(pieces):
+            part = path[piece * size : piece * size + size + 1]
+            if len(part) < 2:
+                continue
+            age = (piece + 1) / pieces
+            tint = QColor(colour)
+            tint.setAlphaF(TRAIL_LEAST + (1.0 - TRAIL_LEAST) * age * age)
+            round_ = (Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)
+            self._polyline(painter, projection, part,
+                           QPen(theme.colour(theme.PAPER, 140 * age), width + theme.CASING, *round_))  # fmt: skip
+            self._polyline(painter, projection, part, QPen(tint, width, *round_))
 
     def _draw_body(self, painter, projection, body, ink, detailed):
         colour = QColor(body["color"])
         x = values_of(body["x"])
         point = self._point(projection, x)
         if not detailed:
-            painter.setPen(QPen(ink, 0.6))
-            painter.setBrush(QBrush(colour))
-            painter.drawEllipse(point, 4.0, 4.0)
-            painter.setBrush(Qt.BrushStyle.NoBrush)
+            sphere(painter, point, colour, 4.0, shadow=False)
             return
         if not self._on_screen(point, 0):
             self._draw_off_screen(painter, point, colour)
             return
         shadow = self._point(projection, (x[0], 0.0, x[2]))
-        painter.setPen(QPen(self._quiet(ink, 90), 1.0, Qt.PenStyle.DotLine))
-        painter.drawLine(point, shadow)
-        faded = QColor(colour)
-        faded.setAlpha(90)
+        flat = max(0.25, abs(math.sin(math.radians(self.elevation))))  # the ground seen at a slant
+        if math.hypot(point.x() - shadow.x(), point.y() - shadow.y()) > BODY:
+            painter.setPen(QPen(theme.colour(theme.INK_3, 150), 1.0))
+            painter.drawLine(point, shadow)
+        soft = QRadialGradient(shadow, 1.6 * BODY)
+        soft.setColorAt(0.0, theme.colour(theme.SHADOW, 60))
+        soft.setColorAt(1.0, theme.colour(theme.SHADOW, 0))
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QBrush(faded))
-        painter.drawEllipse(shadow, 4.0, 2.5)
+        painter.setBrush(QBrush(soft))
+        painter.save()
+        painter.translate(shadow)
+        painter.scale(1.0, flat)
+        painter.drawEllipse(QPointF(0.0, 0.0), 1.6 * BODY, 1.6 * BODY)
+        painter.restore()
         painter.setBrush(Qt.BrushStyle.NoBrush)
         if self.show_calculator and body["calculator_x"] is not None:
             ring = self._point(projection, values_of(body["calculator_x"]))
@@ -371,7 +439,7 @@ class SolidView(SpaceView):
                 painter.drawEllipse(ring, BODY + 3, BODY + 3)
         self._draw_size(painter, point, body, projection.scale)
         self._draw_vectors(painter, projection, body, point, colour)
-        self._draw_disc(painter, point, body, ink)
+        self._draw_disc(painter, point, body, ink, fade=self._fade(projection, x))
         self._draw_name(painter, point, body_label(body), ink)
 
     def _draw_triad(self, painter, projection):
@@ -382,16 +450,20 @@ class SolidView(SpaceView):
             unit[axis] = 1.0
             dx, dy = projection.offset(*unit)
             tip = QPointF(origin.x() + 24 * dx, origin.y() + 24 * dy)
-            painter.setPen(QPen(QColor(colour), 2.0))
+            painter.setPen(QPen(QColor(colour), 2.0, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
             painter.drawLine(origin, tip)
-            painter.drawText(tip + QPointF(3 * dx - 3, 3 * dy + 4), AXIS_LABELS[axis][0])
+            cased_text(painter, tip + QPointF(3 * dx - 3, 3 * dy + 4), AXIS_LABELS[axis][0], colour)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QBrush(QColor(theme.INK_2)))
+        painter.drawEllipse(origin, 2.0, 2.0)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
 
     def _draw_titles(self, painter, ink, main, below):
         """The axes' names, the selected body's position and speed and the watched
         planes, at the top left, or, where the buttons would cover them, from the
         pixel row `below` (the arrow legend's foot) down; and the angles the view
         is turned to."""
-        quiet = self._quiet(ink, 170)
+        quiet = QColor(theme.INK_2)
         lines = [("x (m) along, y (m) up, z (m) across: drawn orthographically", ink)]
         body = self._selected_body()
         if body is not None and self.show_values:
@@ -436,8 +508,11 @@ class SolidView(SpaceView):
         height = (self.height() - top - 6) / len(SIDE_VIEWS)
         for index, (title, (azimuth, elevation)) in enumerate(SIDE_VIEWS):
             frame = QRectF(left + 4, top + index * height, width - 10, height - 6)
-            painter.setPen(QPen(self._quiet(ink, 90), 1.0))
-            painter.drawRect(frame)
+            card_shadow(painter, frame, 8.0)
+            painter.setPen(QPen(QColor(theme.LINE), 1.0))
+            painter.setBrush(QBrush(QColor(theme.PAPER)))
+            painter.drawRoundedRect(frame, 8.0, 8.0)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
             projection = fitted_solid(
                 bounds, azimuth, elevation, frame.width(), frame.height() - 14, 12
             )
@@ -446,8 +521,10 @@ class SolidView(SpaceView):
             painter.translate(frame.left(), frame.top() + 14)
             self._draw_scene(painter, projection, bounds, ink, detailed=False)
             painter.restore()
-            painter.setPen(ink)
-            painter.drawText(frame.adjusted(4, 1, -4, 0), Qt.AlignmentFlag.AlignLeft, title)
+            painter.setFont(theme.font(painter.font(), "tick", bold=True))
+            painter.setPen(QColor(theme.INK_2))
+            painter.drawText(frame.adjusted(9, 5, -6, 0), Qt.AlignmentFlag.AlignLeft, title)
+            painter.setFont(theme.font(painter.font(), "label"))
 
     # --- mouse ------------------------------------------------------------------------
 

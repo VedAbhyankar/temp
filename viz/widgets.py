@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (
 from simulation.inputs import UNIT_SYMBOLS
 from viz.formatting import component_names, unit_symbol
 from viz.icons import icon
-from viz.paper import QUIET
+from viz.theme import INK_2 as QUIET
 
 VERDICT_COLOURS = {True: "#1b7f3b", False: "#b3261e", None: "#8a6d00"}
 BENT_COLOUR = "#6a3d9a"  # an assumption the scene's universe bends (A0.43)
@@ -242,11 +242,14 @@ class Segmented(QWidget):
 
     def __init__(self):
         super().__init__()
+        self.setObjectName("Group")  # drawn as one control (viz.theme)
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
         self.group = QButtonGroup(self)
         self.group.setExclusive(True)
         self.buttons = {}
         self._layout = QHBoxLayout(self)
-        self._layout.setContentsMargins(0, 0, 0, 0)
+        self._layout.setContentsMargins(2, 2, 2, 2)
         self._layout.setSpacing(2)
         self.group.buttonClicked.connect(lambda button: self.changed.emit(button.property("key")))
 
