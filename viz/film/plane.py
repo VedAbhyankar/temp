@@ -349,7 +349,7 @@ def _overlap(a, b):
     return max(inter.width(), 0.0) * max(inter.height(), 0.0) if a.intersects(b) else 0.0
 
 
-def _place_labels(view, anchors, widths, height, avoid, memory):
+def _place_labels(view, anchors, widths, height, avoid, memory, ink=()):
     """A rectangle for each name beside its body, from sixteen positions around it (two rings of eight): the one
     that overlaps least with the names already placed, the bodies and the arrow tips in `avoid`, and the view's
     edge. `memory` (name -> the option last chosen) keeps a name where it was while that stays about as good, so
@@ -369,7 +369,9 @@ def _place_labels(view, anchors, widths, height, avoid, memory):
             rect = QRectF(p.x() + dx, p.y() + dy, w, height)
             outside = rect.width() * rect.height() - _overlap(rect, box)
             cost = 1000.0 * outside + sum(_overlap(rect, other) for other in placed + discs)
-            cost += 0.0 if memory.get(key) == index else 25.0 * s * s
+            left, top, right, bottom = rect.left(), rect.top(), rect.right(), rect.bottom()
+            cost += 4.0 * s * s * sum(1 for x, y in ink if left <= x <= right and top <= y <= bottom)  # on a trail
+            cost += 0.0 if memory.get(key) == index else 10.0 * s * s
             cost += 90.0 * s * s if index >= 8 else 0.0  # the outer ring only when the inner one is taken
             cost += 0.01 * index
             if best is None or cost < best[0]:
@@ -385,6 +387,7 @@ def _bodies(painter, scene, shot, context, view, palette, clock):
     painter.save()
     painter.setClipRect(view.box.adjusted(-6 * s, -6 * s, 6 * s, 6 * s))
     states = []
+    ink = []  # points of the trails drawn, for the names to keep off
     for index, obj in enumerate(scene.objects()):
         colour = palette.series[index % len(palette.series)]
         trace = scene.trace(obj.id)
@@ -408,6 +411,7 @@ def _bodies(painter, scene, shot, context, view, palette, clock):
         line.append(view.point(place))
         painter.setPen(QPen(colour, 3.4 * s, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
         painter.drawPolyline(QPolygonF(line))
+        ink += [(q.x(), q.y()) for q in line[:: max(1, len(line) // 120)]]
     rings = []
     for when, name, place in shot.get("events", []):  # a ring where a watch noticed a body
         if when <= clock + 1e-12:
@@ -440,7 +444,8 @@ def _bodies(painter, scene, shot, context, view, palette, clock):
     metrics = QFontMetricsF(painter.font())
     widths = [metrics.horizontalAdvance(name) for name, *_ in states]
     anchors = [(name, c, w) for (name, *_), c, w in zip(states, centres, widths)]
-    rects = _place_labels(view, anchors, widths, metrics.height(), centres + tips + rings, context.setdefault("labels", {}))
+    rects = _place_labels(view, anchors, widths, metrics.height(), centres + tips + rings,
+                         context.setdefault("labels", {}), ink)
     for (name, colour, *_), rect in zip(states, rects):
         _label(painter, name, rect, colour.darker(112), palette.paper)
     painter.restore()

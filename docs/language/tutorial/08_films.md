@@ -110,8 +110,7 @@ A program with no `shot` is shown by one `plane` shot over the whole run, in 10 
 whole of the motion; each frame is placed at its own time between the scene's recorded steps, so the motion is smooth
 whatever the scene's `step` is, and a film with no `fps` runs at 60 frames a second. The film opens with a title card
 (the scene's title and description) and closes with an end card (what stopped the run and each body's last place and
-speed); the shot fades in from the card and out to it, and the times of `caption` and `still` count the shot's own time,
-not the cards'.
+speed); the shot fades in from the card and out to it, and the times of `caption` and `still` count the shots' own time and leave the cards out.
 
 A film that is already a Python script of `tools/film.py` is written the same way: its preset is the program, its
 `SHOTS` are the statements. The launch of this chapter is `films/launch_45.py` and `worlds/films/LAUNCH_45.scene`, and
