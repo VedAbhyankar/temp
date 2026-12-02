@@ -34,8 +34,12 @@ CAPTION_MARGIN = 0.05  # of the frame's width
 
 
 def application():
-    """The Qt application the fonts and painters need; one per process."""
-    return QGuiApplication.instance() or QGuiApplication([])
+    """The Qt application the fonts and painters need; one per process. A QApplication (a QGuiApplication that also
+    takes widgets), so a sandbox window made later in the same process (the language's `open`, the tests) finds the
+    kind of application it needs: Qt aborts a widget made under a bare QGuiApplication."""
+    from PySide6.QtWidgets import QApplication
+
+    return QGuiApplication.instance() or QApplication([])
 
 
 def caption_at(captions, time):
