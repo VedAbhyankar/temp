@@ -1,5 +1,9 @@
 language 1
 scene "A world where the axes talk"
+  description "A 20 m/s ball at 45 degrees where the horizontal acceleration is -0.1 per second times the vertical velocity: the top stays at 10.183 m and the flight at 2.88 s, the range falls from 40.732 m to 38.777 m, and the path is no longer a parabola."
+  follow "Ball"
+  view plane
+  no_evidence "an alternate universe: a switch of the scene bends the law, and no measured motion of our universe is modelled"
 axes 2
 tier 1
 bend A1.5 0.1 1/s

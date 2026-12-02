@@ -1,8 +1,13 @@
 language 1
 scene "Rain seen from a moving car"
+  description "Rain falling at 8 m/s comes at 10 m/s, slanting, to a car doing 6 m/s."
+  follow "Raindrop"
+  view plane
+  strobe 1 s
+  no_evidence "an idealized motion with the scenario's own numbers: no measured motion is modelled"
 axes 2
 tier 1
-step 0.01 s (0.009999999999999998 to 0.010000000000000002)
+step 0.01 s
 
 body Car
   x (0.0 m, 0.0 m)

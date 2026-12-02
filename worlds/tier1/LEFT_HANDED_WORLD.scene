@@ -1,9 +1,15 @@
 language 1
 scene "The same wheel in a left-handed world"
+  description "The wheel of the right-hand rule with A1.27 bent to a left-handed world: the same motion, its r × v and ω of −0.5 m²/s and −2 rad/s along the axle."
+  follow "Valve"
+  view solid
+  show position, velocity, handedness
+  strobe 0.25 s
+  no_evidence "a method case of vector algebra on the scenario's own numbers: no measured motion is modelled"
 axes 3
 tier 1
 bend A1.27 left
-step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+step 0.001 s
 path Valve
   kind helix
   radius 0.5 m
