@@ -530,12 +530,15 @@ def dot2(xs, ys):
 APPROACH = ((1.0 + 2.0**-52, -1.0), (1.0 - 2.0**-53, 1.0))  # r in metres, v in metres a second
 
 
-def approach():
-    """r · v for APPROACH: (plain binary64, Dot2, the exact value, the engine's ranged dot)."""
+SQUARED = ((1.0 + 2.0**-52, 1.0), (1.0 + 2.0**-52, -1.0 - 2.0**-51))  # the pair of the problem on the sign of r · v
+
+
+def approach(pair=APPROACH):
+    """r · v for a pair (r, v): (plain binary64, Dot2, the exact value, the engine's ranged dot)."""
     from mathematics.quantity import METRE, METRE_PER_SECOND, Quantity
     from mathematics.vector import Vector2
 
-    r, v = APPROACH
+    r, v = pair
     plain = r[0] * v[0] + r[1] * v[1]
     exact = sum(Fraction(a) * Fraction(b) for a, b in zip(r, v))
     ranged = Vector2(*(Quantity(a, METRE) for a in r)).dot(Vector2(*(Quantity(b, METRE_PER_SECOND) for b in v)))
