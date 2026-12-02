@@ -177,6 +177,8 @@ class Menus:
         for text, (azimuth, elevation) in SOLID_VIEWS:
             item = solid_menu.addAction(text)
             item.triggered.connect(lambda _=False, e=elevation, z=azimuth: self.solid.turn_to(z, e))
+        gpu_item = view_menu.addAction("Open the GPU 3D view (prototype)")
+        gpu_item.triggered.connect(lambda _=False: self.open_gpu3d())
         self._fill(
             view_menu, [None, self.drawer_action, self.remove_action, None] + self.tab_actions
         )
@@ -185,6 +187,22 @@ class Menus:
         help_menu.addAction("The tiers").triggered.connect(self._tiers_dialog)
         self.show_menu = QMenu("Show", self)  # the top bar's; View in the menu bar holds it too
         self._fill(self.show_menu, self.show_items())
+
+    def open_gpu3d(self):
+        """Open the GPU 3D view beside the solid view (owner note 156), a window the sandbox
+        feeds with what it reads; where Qt Quick 3D is missing, the status line names it."""
+        try:
+            from viz.gpu3d.window import Gpu3DWindow
+
+            if getattr(self, "gpu3d", None) is None:
+                self.gpu3d = Gpu3DWindow()
+        except (ImportError, RuntimeError) as failure:
+            self._say(f"The GPU 3D view needs PySide6 with Qt Quick 3D: {failure}")
+            return None
+        self.gpu3d.show()
+        self.gpu3d.raise_()
+        self.refresh()
+        return self.gpu3d
 
     # --- files and dialogs ------------------------------------------------------------
 

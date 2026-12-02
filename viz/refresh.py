@@ -91,6 +91,7 @@ class Refresh:
         self._show_views(axes)
         samples = self._calculator_samples()
         self._show_scene_view(snapshot, watch_rows, samples)
+        self._show_gpu3d(snapshot, watch_rows)
         self._show_vector_views(snapshot, now)
         self._show_overlay()
         shown = self.scene.phase_patch() is not None  # A5.44: the patch beside the scene
@@ -152,6 +153,14 @@ class Refresh:
             index = -1 if tabs is None else tabs.indexOf(self.body_page)
             if index >= 0:
                 tabs.setTabIcon(index, QIcon() if shown is None else dot(shown))
+
+    def _show_gpu3d(self, snapshot, watch_rows):
+        """The GPU 3D view (viz.gpu3d, owner note 156), when it is open beside the solid view:
+        given the scene as the solid view is, in the scene's own frame."""
+        window = getattr(self, "gpu3d", None)
+        if window is None or not window.isVisible() or snapshot["axes"] not in (2, 3):
+            return
+        window.show_state(snapshot, watch_rows, self._paths(), {}, {}, self.selected)
 
     def _show_scene_view(self, snapshot, watch_rows, samples):
         """The track, the plane or the solid view, given the scene as read now."""

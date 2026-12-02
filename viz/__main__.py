@@ -1,4 +1,4 @@
-"""python3 -m viz [--preset KEY] [--run] [--screenshot PATH]
+"""python3 -m viz [--preset KEY] [--run] [--gpu3d] [--screenshot PATH]
 
 Opens the sandbox. --preset loads a preset by key (BALL_DROP, CHASE, ...);
 --run runs it to its stop; --screenshot renders the window to a PNG file and
@@ -35,6 +35,7 @@ def main(argv=None):
     parser.add_argument("--preset", help="load a preset by key, e.g. BALL_DROP")
     parser.add_argument("--program", help="open a scene-language program (FILE.scene) and run it here")
     parser.add_argument("--world", help="open a linked artifact (FILE.world) here")
+    parser.add_argument("--gpu3d", action="store_true", help="open the GPU 3D view beside the solid view (prototype)")
     parser.add_argument("--run", action="store_true", help="run the scene to its stop")
     parser.add_argument("--screenshot", help="render the window to this PNG file and exit")
     args, qt_args = parser.parse_known_args(argv)
@@ -61,6 +62,8 @@ def main(argv=None):
     if args.run:
         window.run_to_stop()
     window.show()
+    if args.gpu3d:
+        window.open_gpu3d()
     if args.screenshot:
         app.processEvents()
         window.grab().save(args.screenshot)
