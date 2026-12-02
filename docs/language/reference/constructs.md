@@ -79,6 +79,26 @@ Each example is checked as a whole program: the header `language 1` and `scene "
 - [`moving_charge`](#moving_charge)
 - [`field_formulation`](#field_formulation)
 - [`speed_of_light`](#speed_of_light)
+- [`optical_table`](#optical_table)
+- [`ray`](#ray)
+- [`beam`](#beam)
+- [`lens`](#lens)
+- [`mirror`](#mirror)
+- [`driven_charge`](#driven_charge)
+- [`prism`](#prism)
+- [`slab`](#slab)
+- [`drop`](#drop)
+- [`hot_road`](#hot_road)
+- [`fermat_path`](#fermat_path)
+- [`wave_bench`](#wave_bench)
+- [`slit`](#slit)
+- [`double_slit`](#double_slit)
+- [`disc`](#disc)
+- [`gap`](#gap)
+- [`plates`](#plates)
+- [`film_wedge`](#film_wedge)
+- [`newtons_rings`](#newtons_rings)
+- [`coating`](#coating)
 - [`gas`](#gas)
 - [`brownian_grains`](#brownian_grains)
 - [`einstein_pairs`](#einstein_pairs)
@@ -3705,6 +3725,1195 @@ The checker holds no error in it. The explainer reads it as:
 
 - The scene is called "Example".
 - Light travels at 10.0 m/s, exact in this universe.
+- The run stops at 1 s.
+
+
+## `optical_table`
+
+Syntax:
+
+```
+optical_table <name>
+```
+
+Phase 3, any number of times. The row needs tier 11d, and the assumption A11.77 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A11.77 | 11d |
+| axes | count | dimensionless | no | 2 | axes 2, the Scene's default (A11.77). | A11.77 | 11d |
+| ambient | word: vacuum \| air \| water \| n_bk7 \| mgf2 | none | no | air | ambient air, the Scene's default (A11.77). | A11.77 | 11d |
+| size | quantity m | L | no | none | none | A11.77 | 11d |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| ambient | vacuum | 11d | A11.77 |
+| ambient | air | 11d | A11.77 |
+| ambient | water | 11d | A11.77 |
+| ambient | n_bk7 | 11d | A11.77 |
+| ambient | mgf2 | 11d | A11.77 |
+
+Scene calls:
+
+- `Scene.add_optical_table(name=name, axes=axes, ambient=ambient, size=size)`.
+
+The explainer says: "the optical table {name} of {axes} axes, in {ambient}, its edge {size} about the origin".
+
+Example, the construct's own example:
+
+```scene
+optical_table "Bench"
+  axes 2
+  ambient air
+  size 1.0 m
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The optical table Bench of 2 axes, in air, its edge 1.0 m, exact about the origin.
+- Axes is stated, with no sentence in its row.
+- Ambient is stated, with no sentence in its row.
+- Size is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `optical_table what_if`
+
+A property of `optical_table`, written in its block.
+
+Syntax:
+
+```
+what_if <what> <state>
+```
+
+Phase 4, any number of times. The row needs tier 11d, and the assumption A11.71 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | none | 11d |
+| what | word: negative_index \| colourless | none | yes | none | none | A11.71 | 11d |
+| state | switch | none | yes | none | none | A11.71 | 11d |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| what | negative_index | 11d | A11.71 |
+| what | colourless | 11d | A11.71 |
+
+Scene calls:
+
+- `Scene.set_optics_what_if(table=name, what=what, on=state)`.
+
+The explainer says: "{name} bends a law: {what} is {state}".
+
+The example of `optical_table` above sets this property.
+
+
+## `ray`
+
+Syntax:
+
+```
+ray <name> on <table>
+```
+
+Phase 3, any number of times. The row needs tier 11d, and the assumption A11.59 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | none | 11d |
+| table | ref optical_table | none | yes | none | none | none | 11d |
+| start | vector m | L | yes | none | none | A11.59 | 11d |
+| direction | vector 1 | dimensionless | yes | none | none | A11.59 | 11d |
+| split | switch | none | no | none | none | A11.59 | 11d |
+
+Scene calls:
+
+- `Scene.add_ray(table=table, name=name, start=start, direction=direction, split=split)`.
+
+The explainer says: "the ray {name} on {table} runs from {start} along {direction}".
+
+Example, the construct's own example:
+
+```scene
+optical_table "Bench"
+  axes 2
+
+ray "Input" on "Bench"
+  start (-0.8, 0.1) m
+  direction (1.0, 0.0)
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Optical_table is stated, with no sentence in its row.
+- Axes is stated, with no sentence in its row.
+- The ray Input on Bench runs from (-0.8, 0.1) m along (1.0, 0.0).
+- Start is stated, with no sentence in its row.
+- Direction is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `beam`
+
+Syntax:
+
+```
+beam <name> on <table>
+```
+
+Phase 3, any number of times. The row needs tier 11d, and the assumption A11.59 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | none | 11d |
+| table | ref optical_table | none | yes | none | none | none | 11d |
+| start | vector m | L | yes | none | none | A11.59 | 11d |
+| direction | vector 1 | dimensionless | yes | none | none | A11.59 | 11d |
+| width | quantity m | L | yes | none | none | A11.59 | 11d |
+| count | count | dimensionless | yes | none | none | A11.59 | 11d |
+| split | switch | none | no | none | none | A11.59 | 11d |
+
+Scene calls:
+
+- `Scene.add_beam(table=table, name=name, start=start, direction=direction, width=width, count=count, split=split)`.
+
+The explainer says: "the beam {name} on {table}: {count} parallel rays across {width}, from {start} along {direction}".
+
+Example, the construct's own example:
+
+```scene
+optical_table "Bench"
+  axes 2
+
+beam "Beam" on "Bench"
+  start (-0.8, 0.0) m
+  direction (1.0, 0.0)
+  width 0.04 m
+  count 5
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Optical_table is stated, with no sentence in its row.
+- Axes is stated, with no sentence in its row.
+- The beam Beam on Bench: 5 parallel rays across 0.04 m, exact, from (-0.8, 0.0) m along (1.0, 0.0).
+- Start is stated, with no sentence in its row.
+- Direction is stated, with no sentence in its row.
+- Width is stated, with no sentence in its row.
+- Count is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `lens`
+
+Syntax:
+
+```
+lens <name> on <table>
+```
+
+Phase 3, any number of times. The row needs tier 11d, and the assumption A11.72 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | none | 11d |
+| table | ref optical_table | none | yes | none | none | none | 11d |
+| centre | vector m | L | yes | none | none | A11.72 | 11d |
+| first_radius | quantity m | L | yes | none | none | A11.72 | 11d |
+| second_radius | quantity m | L | yes | none | none | A11.72 | 11d |
+| thickness | quantity m | L | yes | none | none | A11.72 | 11d |
+| aperture | quantity m | L | yes | none | none | A11.72 | 11d |
+| medium | word: vacuum \| air \| water \| n_bk7 \| mgf2 | none | no | none | none | A11.72 | 11d |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| medium | vacuum | 11d | A11.72 |
+| medium | air | 11d | A11.72 |
+| medium | water | 11d | A11.72 |
+| medium | n_bk7 | 11d | A11.72 |
+| medium | mgf2 | 11d | A11.72 |
+
+Scene calls:
+
+- `Scene.add_lens(table=table, name=name, centre=centre, first_radius=first_radius, second_radius=second_radius, thickness=thickness, aperture=aperture, medium_=medium)`.
+
+The explainer says: "the lens {name} on {table}, centred at {centre}, its faces of radii {first_radius} and {second_radius}".
+
+Example, the construct's own example:
+
+```scene
+optical_table "Bench"
+  axes 2
+
+lens "Lens" on "Bench"
+  centre (0.0, 0.0) m
+  first_radius 0.2 m
+  second_radius -0.2 m
+  thickness 0.02 m
+  aperture 0.05 m
+  medium n_bk7
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Optical_table is stated, with no sentence in its row.
+- Axes is stated, with no sentence in its row.
+- The lens Lens on Bench, centred at (0.0, 0.0) m, its faces of radii 0.2 m, exact and -0.2 m, exact.
+- Centre is stated, with no sentence in its row.
+- First_radius is stated, with no sentence in its row.
+- Second_radius is stated, with no sentence in its row.
+- Thickness is stated, with no sentence in its row.
+- Aperture is stated, with no sentence in its row.
+- Medium is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `mirror`
+
+Syntax:
+
+```
+mirror <name> on <table>
+```
+
+Phase 3, any number of times. The row needs tier 11d, and the assumption A11.72 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | none | 11d |
+| table | ref optical_table | none | yes | none | none | none | 11d |
+| centre | vector m | L | yes | none | none | A11.72 | 11d |
+| normal | vector 1 | dimensionless | yes | none | none | A11.72 | 11d |
+| reach | quantity m | L | yes | none | none | A11.72 | 11d |
+| radius | quantity m | L | no | none | none | A11.72 | 11d |
+
+Scene calls:
+
+- `Scene.add_mirror(table=table, name=name, centre=centre, normal=normal, reach=reach, radius=radius)`.
+
+The explainer says: "the mirror {name} on {table} at {centre}, facing {normal}, reaching {reach} either side".
+
+Example, the construct's own example:
+
+```scene
+optical_table "Bench"
+  axes 2
+
+mirror "Mirror" on "Bench"
+  centre (0.6, 0.0) m
+  normal (-1.0, 0.0)
+  reach 0.1 m
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Optical_table is stated, with no sentence in its row.
+- Axes is stated, with no sentence in its row.
+- The mirror Mirror on Bench at (0.6, 0.0) m, facing (-1.0, 0.0), reaching 0.1 m, exact either side.
+- Centre is stated, with no sentence in its row.
+- Normal is stated, with no sentence in its row.
+- Reach is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `driven_charge`
+
+Syntax:
+
+```
+driven_charge <name>
+```
+
+Phase 3, any number of times. The row needs tier 11d, and the assumption A11.53 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A11.53 | 11d |
+| charge | quantity C | T I | yes | none | none | A11.53 | 11d |
+| path | ref path | none | yes | none | none | A11.53 | 11d |
+
+Scene calls:
+
+- `Scene.add_driven_charge(name=name, charge=charge, path=path)`.
+
+The explainer says: "the driven charge {name} carries {charge} along the path {path}, its field retarded from its own past".
+
+Example, the construct's own example:
+
+```scene
+path "Lap"
+  kind constant_acceleration
+  x 0.0 m
+  v 1.0 m/s
+  a 0.0 m/s^2
+
+driven_charge "Mover"
+  charge 1e-06 C
+  path "Lap"
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The path Lap, a curve prescribed in closed form.
+- The path is a constant_acceleration, read at the scene's clock.
+- The start is at 0.0 m.
+- The start velocity is 1.0 m/s.
+- The acceleration is 0.0 m/s^2.
+- The driven charge Mover carries 1e-06 C, exact along the path Lap, its field retarded from its own past.
+- It carries 1e-06 C, exact.
+- It moves along Lap.
+- The run stops at 1 s.
+
+
+## `prism`
+
+Syntax:
+
+```
+prism <name> on <table>
+```
+
+Phase 3, any number of times. The row needs tier 11d, and the assumption A11.73 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | none | 11d |
+| table | ref optical_table | none | yes | none | none | none | 11d |
+| centre | vector m | L | yes | none | none | A11.73 | 11d |
+| side | quantity m | L | yes | none | none | A11.73 | 11d |
+| apex | quantity angle | angle | yes | none | none | A11.73 | 11d |
+| medium | word: vacuum \| air \| water \| n_bk7 \| mgf2 | none | no | none | none | A11.73 | 11d |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| medium | vacuum | 11d | A11.73 |
+| medium | air | 11d | A11.73 |
+| medium | water | 11d | A11.73 |
+| medium | n_bk7 | 11d | A11.73 |
+| medium | mgf2 | 11d | A11.73 |
+
+Scene calls:
+
+- `Scene.add_prism(table=table, name=name, centre=centre, side=side, apex=apex, medium_=medium)`.
+
+The explainer says: "the prism {name} on {table}, its base centred at {centre}, its sides {side} long, its apex {apex}".
+
+Example, the construct's own example:
+
+```scene
+optical_table "Bench"
+  axes 2
+
+prism "Prism" on "Bench"
+  centre (0.0, 0.0) m
+  side 0.1 m
+  apex 1.0472 rad
+  medium n_bk7
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Optical_table is stated, with no sentence in its row.
+- Axes is stated, with no sentence in its row.
+- The prism Prism on Bench, its base centred at (0.0, 0.0) m, its sides 0.1 m, exact long, its apex 1.0472 rad, exact.
+- Centre is stated, with no sentence in its row.
+- Side is stated, with no sentence in its row.
+- Apex is stated, with no sentence in its row.
+- Medium is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `slab`
+
+Syntax:
+
+```
+slab <name> on <table>
+```
+
+Phase 3, any number of times. The row needs tier 11d, and the assumption A11.73 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | none | 11d |
+| table | ref optical_table | none | yes | none | none | none | 11d |
+| centre | vector m | L | yes | none | none | A11.73 | 11d |
+| width | quantity m | L | yes | none | none | A11.73 | 11d |
+| height | quantity m | L | yes | none | none | A11.73 | 11d |
+| medium | word: vacuum \| air \| water \| n_bk7 \| mgf2 | none | no | none | none | A11.73 | 11d |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| medium | vacuum | 11d | A11.73 |
+| medium | air | 11d | A11.73 |
+| medium | water | 11d | A11.73 |
+| medium | n_bk7 | 11d | A11.73 |
+| medium | mgf2 | 11d | A11.73 |
+
+Scene calls:
+
+- `Scene.add_slab(table=table, name=name, centre=centre, width=width, height=height, medium_=medium)`.
+
+The explainer says: "the slab {name} on {table}, centred at {centre}, {width} wide and {height} high".
+
+Example, the construct's own example:
+
+```scene
+optical_table "Bench"
+  axes 2
+
+slab "Slab" on "Bench"
+  centre (0.0, 0.0) m
+  width 0.1 m
+  height 0.05 m
+  medium n_bk7
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Optical_table is stated, with no sentence in its row.
+- Axes is stated, with no sentence in its row.
+- The slab Slab on Bench, centred at (0.0, 0.0) m, 0.1 m, exact wide and 0.05 m, exact high.
+- Centre is stated, with no sentence in its row.
+- Width is stated, with no sentence in its row.
+- Height is stated, with no sentence in its row.
+- Medium is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `drop`
+
+Syntax:
+
+```
+drop <name> on <table>
+```
+
+Phase 3, any number of times. The row needs tier 11d, and the assumption A11.73 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | none | 11d |
+| table | ref optical_table | none | yes | none | none | none | 11d |
+| centre | vector m | L | yes | none | none | A11.73 | 11d |
+| radius | quantity m | L | yes | none | none | A11.73 | 11d |
+| medium | word: vacuum \| air \| water \| n_bk7 \| mgf2 | none | no | none | none | A11.73 | 11d |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| medium | vacuum | 11d | A11.73 |
+| medium | air | 11d | A11.73 |
+| medium | water | 11d | A11.73 |
+| medium | n_bk7 | 11d | A11.73 |
+| medium | mgf2 | 11d | A11.73 |
+
+Scene calls:
+
+- `Scene.add_drop(table=table, name=name, centre=centre, radius=radius, medium_=medium)`.
+
+The explainer says: "the drop {name} on {table}, centred at {centre} with radius {radius}".
+
+Example, the construct's own example:
+
+```scene
+optical_table "Bench"
+  axes 2
+
+drop "Drop" on "Bench"
+  centre (0.0, 0.0) m
+  radius 0.02 m
+  medium water
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Optical_table is stated, with no sentence in its row.
+- Axes is stated, with no sentence in its row.
+- The drop Drop on Bench, centred at (0.0, 0.0) m with radius 0.02 m, exact.
+- Centre is stated, with no sentence in its row.
+- Radius is stated, with no sentence in its row.
+- Medium is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `hot_road`
+
+Syntax:
+
+```
+hot_road <name> on <table>
+```
+
+Phase 3, any number of times. The row needs tier 11d, and the assumption A11.80 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | none | 11d |
+| table | ref optical_table | none | yes | none | none | none | 11d |
+| road_celsius | number | none | yes | none | none | A11.80 | 11d |
+| air_celsius | number | none | yes | none | none | A11.80 | 11d |
+| thickness | quantity m | L | yes | none | none | A11.80 | 11d |
+| top | quantity m | L | yes | none | none | A11.80 | 11d |
+| length | quantity m | L | yes | none | none | A11.80 | 11d |
+| layers | count | dimensionless | no | none | none | A11.80 | 11d |
+
+Scene calls:
+
+- `Scene.add_hot_road(table=table, name=name, road_celsius=road_celsius, air_celsius=air_celsius, thickness=thickness, top=top, length=length, layers=layers)`.
+
+The explainer says: "the hot road {name} on {table}: the road at {road_celsius} degrees Celsius, its air at {air_celsius}, over {length}".
+
+Example, the construct's own example:
+
+```scene
+optical_table "Bench"
+  axes 2
+
+hot_road "Road" on "Bench"
+  road_celsius 60.0
+  air_celsius 20.0
+  thickness 0.001 m
+  top 0.05 m
+  length 2.0 m
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Optical_table is stated, with no sentence in its row.
+- Axes is stated, with no sentence in its row.
+- The hot road Road on Bench: the road at 60.0 degrees Celsius, its air at 20.0, over 2.0 m, exact.
+- Road_celsius is stated, with no sentence in its row.
+- Air_celsius is stated, with no sentence in its row.
+- Thickness is stated, with no sentence in its row.
+- Top is stated, with no sentence in its row.
+- Length is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `fermat_path`
+
+Syntax:
+
+```
+fermat_path <name> on <table>
+```
+
+Phase 3, any number of times. The row needs tier 11d, and the assumption A11.86 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | none | 11d |
+| table | ref optical_table | none | yes | none | none | none | 11d |
+| start | vector m | L | yes | none | none | A11.86 | 11d |
+| finish | vector m | L | yes | none | none | A11.86 | 11d |
+| point | vector m | L | yes | none | none | A11.86 | 11d |
+| along | vector 1 | dimensionless | yes | none | none | A11.86 | 11d |
+| first_speed | quantity m/s | L T^-1 | yes | none | none | A11.86 | 11d |
+| second_speed | quantity m/s | L T^-1 | yes | none | none | A11.86 | 11d |
+
+Scene calls:
+
+- `Scene.add_fermat_path(table=table, name=name, start=start, end=finish, point=point, along=along, first_speed=first_speed, second_speed=second_speed)`.
+
+The explainer says: "the path of least time {name} on {table}, from {start} to {finish} across the boundary through {point}".
+
+Example, the construct's own example:
+
+```scene
+optical_table "Bench"
+  axes 2
+
+fermat_path "Lifeguard" on "Bench"
+  start (0.0, 1.0) m
+  finish (2.0, -1.0) m
+  point (1.0, 0.0) m
+  along (0.0, 1.0)
+  first_speed 3.0 m/s
+  second_speed 1.5 m/s
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Optical_table is stated, with no sentence in its row.
+- Axes is stated, with no sentence in its row.
+- The path of least time Lifeguard on Bench, from (0.0, 1.0) m to (2.0, -1.0) m across the boundary through (1.0, 0.0) m.
+- Start is stated, with no sentence in its row.
+- Finish is stated, with no sentence in its row.
+- Point is stated, with no sentence in its row.
+- Along is stated, with no sentence in its row.
+- First_speed is stated, with no sentence in its row.
+- Second_speed is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `wave_bench`
+
+Syntax:
+
+```
+wave_bench <name>
+```
+
+Phase 3, any number of times. The row needs tier 11d, and the assumption A11.82 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A11.82 | 11d |
+
+Scene calls:
+
+- `Scene.add_wave_bench(name=name)`.
+
+The explainer says: "the wave bench {name}, its steady patterns read on the scene's clock".
+
+Example, the construct's own example:
+
+```scene
+wave_bench "Bench"
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The wave bench Bench, its steady patterns read on the scene's clock.
+- The run stops at 1 s.
+
+
+## `slit`
+
+Syntax:
+
+```
+slit <name> on <bench>
+```
+
+Phase 3, any number of times. The row needs tier 11d, and the assumption A11.70 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | none | 11d |
+| bench | ref wave_bench | none | yes | none | none | none | 11d |
+| width | quantity m | L | yes | none | none | A11.70 | 11d |
+| wavelength | quantity m | L | yes | none | none | A11.70 | 11d |
+| distance | quantity m | L | yes | none | none | A11.70 | 11d |
+| half_screen | quantity m | L | yes | none | none | A11.70 | 11d |
+
+Scene calls:
+
+- `Scene.add_slit(bench=bench, name=name, width=width, wavelength=wavelength, distance=distance, half_screen=half_screen)`.
+
+The explainer says: "the slit {name} on {table}, {width} wide, lit at {wavelength}, its screen {distance} behind".
+
+Example, the construct's own example:
+
+```scene
+wave_bench "Bench"
+
+slit "Narrow" on "Bench"
+  width 1e-05 m
+  wavelength 5e-07 m
+  distance 0.5 m
+  half_screen 0.02 m
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The wave bench Bench, its steady patterns read on the scene's clock.
+- Slit is stated, with no sentence in its row.
+- Width is stated, with no sentence in its row.
+- Wavelength is stated, with no sentence in its row.
+- Distance is stated, with no sentence in its row.
+- Half_screen is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `double_slit`
+
+Syntax:
+
+```
+double_slit <name> on <bench>
+```
+
+Phase 3, any number of times. The row needs tier 11d, and the assumption A11.70 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | none | 11d |
+| bench | ref wave_bench | none | yes | none | none | none | 11d |
+| separation | quantity m | L | yes | none | none | A11.70 | 11d |
+| width | quantity m | L | yes | none | none | A11.70 | 11d |
+| wavelength | quantity m | L | yes | none | none | A11.70 | 11d |
+| distance | quantity m | L | yes | none | none | A11.70 | 11d |
+| half_screen | quantity m | L | yes | none | none | A11.70 | 11d |
+
+Scene calls:
+
+- `Scene.add_double_slit(bench=bench, name=name, separation=separation, width=width, distance=distance, half_screen=half_screen)`, its object built by `simulation.language.engine_values.one_list(value=wavelength)`.
+
+The explainer says: "the double slit {name} on {table}, slits {separation} apart, each {width} wide, lit at {wavelength}".
+
+Example, the construct's own example:
+
+```scene
+wave_bench "Bench"
+
+double_slit "Pair" on "Bench"
+  separation 0.0002 m
+  width 2e-05 m
+  wavelength 5e-07 m
+  distance 2.0 m
+  half_screen 0.02 m
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The wave bench Bench, its steady patterns read on the scene's clock.
+- Double_slit is stated, with no sentence in its row.
+- Separation is stated, with no sentence in its row.
+- Width is stated, with no sentence in its row.
+- Wavelength is stated, with no sentence in its row.
+- Distance is stated, with no sentence in its row.
+- Half_screen is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `disc`
+
+Syntax:
+
+```
+disc <name> on <bench>
+```
+
+Phase 3, any number of times. The row needs tier 11d, and the assumption A11.70 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | none | 11d |
+| bench | ref wave_bench | none | yes | none | none | none | 11d |
+| radius | quantity m | L | yes | none | none | A11.70 | 11d |
+| wavelength | quantity m | L | yes | none | none | A11.70 | 11d |
+| distance | quantity m | L | yes | none | none | A11.70 | 11d |
+| half_screen | quantity m | L | yes | none | none | A11.70 | 11d |
+
+Scene calls:
+
+- `Scene.add_disc(bench=bench, name=name, radius=radius, wavelength=wavelength, distance=distance, half_screen=half_screen)`.
+
+The explainer says: "the disc {name} on {table}, of radius {radius}, lit at {wavelength}, its screen {distance} behind".
+
+Example, the construct's own example:
+
+```scene
+wave_bench "Bench"
+
+disc "Disc" on "Bench"
+  radius 0.001 m
+  wavelength 5e-07 m
+  distance 0.5 m
+  half_screen 0.005 m
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The wave bench Bench, its steady patterns read on the scene's clock.
+- Disc is stated, with no sentence in its row.
+- Radius is stated, with no sentence in its row.
+- Wavelength is stated, with no sentence in its row.
+- Distance is stated, with no sentence in its row.
+- Half_screen is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `gap`
+
+Syntax:
+
+```
+gap <name> on <bench>
+```
+
+Phase 3, any number of times. The row needs tier 11d, and the assumption A11.59 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | none | 11d |
+| bench | ref wave_bench | none | yes | none | none | none | 11d |
+| block_medium | word: vacuum \| air \| water \| n_bk7 \| mgf2 | none | yes | none | none | A11.59 | 11d |
+| gap_medium | word: vacuum \| air \| water \| n_bk7 \| mgf2 | none | yes | none | none | A11.59 | 11d |
+| angle | number | none | yes | none | none | A11.59 | 11d |
+| wavelength | quantity m | L | yes | none | none | A11.59 | 11d |
+| read | quantity m | L | yes | none | none | A11.59 | 11d |
+| widest | quantity m | L | yes | none | none | A11.59 | 11d |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| block_medium | vacuum | 11d | A11.59 |
+| block_medium | air | 11d | A11.59 |
+| block_medium | water | 11d | A11.59 |
+| block_medium | n_bk7 | 11d | A11.59 |
+| block_medium | mgf2 | 11d | A11.59 |
+| gap_medium | vacuum | 11d | A11.59 |
+| gap_medium | air | 11d | A11.59 |
+| gap_medium | water | 11d | A11.59 |
+| gap_medium | n_bk7 | 11d | A11.59 |
+| gap_medium | mgf2 | 11d | A11.59 |
+
+Scene calls:
+
+- `Scene.add_gap(bench=bench, name=name, block=block_medium, gap=gap_medium, angle=angle, wavelength=wavelength, widest=widest)`, its object built by `simulation.language.engine_values.one_list(value=read)`.
+
+The explainer says: "the gap {name} on {table}: two {block_medium} blocks with a {gap_medium} gap, light at {angle} rad, to {widest}".
+
+Example, the construct's own example:
+
+```scene
+wave_bench "Bench"
+
+gap "Gap" on "Bench"
+  block_medium n_bk7
+  gap_medium air
+  angle 1.0
+  wavelength 5e-07 m
+  read 1e-06 m
+  widest 2e-06 m
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The wave bench Bench, its steady patterns read on the scene's clock.
+- Gap is stated, with no sentence in its row.
+- Block_medium is stated, with no sentence in its row.
+- Gap_medium is stated, with no sentence in its row.
+- Angle is stated, with no sentence in its row.
+- Wavelength is stated, with no sentence in its row.
+- Read is stated, with no sentence in its row.
+- Widest is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `plates`
+
+Syntax:
+
+```
+plates <name> on <bench>
+```
+
+Phase 3, any number of times. The row needs tier 11d, and the assumption A11.76 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | none | 11d |
+| bench | ref wave_bench | none | yes | none | none | none | 11d |
+| separation | quantity m | L | yes | none | none | A11.76 | 11d |
+| frequency | quantity s^-1 | T^-1 | yes | none | none | A11.76 | 11d |
+| highest | quantity s^-1 | T^-1 | yes | none | none | A11.76 | 11d |
+
+Scene calls:
+
+- `Scene.add_plates(bench=bench, name=name, separation=separation, highest=highest)`, its object built by `simulation.language.engine_values.one_list(value=frequency)`.
+
+The explainer says: "the plates {name} on {table}, {separation} apart, read at {frequency}, to {highest}".
+
+Example, the construct's own example:
+
+```scene
+wave_bench "Bench"
+
+plates "Plates" on "Bench"
+  separation 0.02 m
+  frequency 5e9 s^-1
+  highest 2e10 s^-1
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The wave bench Bench, its steady patterns read on the scene's clock.
+- Plates is stated, with no sentence in its row.
+- Separation is stated, with no sentence in its row.
+- Frequency is stated, with no sentence in its row.
+- Highest is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `film_wedge`
+
+Syntax:
+
+```
+film_wedge <name> on <bench>
+```
+
+Phase 3, any number of times. The row needs tier 11d, and the assumption A11.68 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | none | 11d |
+| bench | ref wave_bench | none | yes | none | none | none | 11d |
+| film | word: vacuum \| air \| water \| n_bk7 \| mgf2 | none | yes | none | none | A11.68 | 11d |
+| wavelength | quantity m | L | yes | none | none | A11.68 | 11d |
+| thickest | quantity m | L | yes | none | none | A11.68 | 11d |
+| incident | word: vacuum \| air \| water \| n_bk7 \| mgf2 | none | no | none | none | A11.68 | 11d |
+| substrate | word: vacuum \| air \| water \| n_bk7 \| mgf2 | none | no | none | none | A11.68 | 11d |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| film | vacuum | 11d | A11.68 |
+| film | air | 11d | A11.68 |
+| film | water | 11d | A11.68 |
+| film | n_bk7 | 11d | A11.68 |
+| film | mgf2 | 11d | A11.68 |
+| incident | vacuum | 11d | A11.68 |
+| incident | air | 11d | A11.68 |
+| incident | water | 11d | A11.68 |
+| incident | n_bk7 | 11d | A11.68 |
+| incident | mgf2 | 11d | A11.68 |
+| substrate | vacuum | 11d | A11.68 |
+| substrate | air | 11d | A11.68 |
+| substrate | water | 11d | A11.68 |
+| substrate | n_bk7 | 11d | A11.68 |
+| substrate | mgf2 | 11d | A11.68 |
+
+Scene calls:
+
+- `Scene.add_film_wedge(bench=bench, name=name, film=film, thickest=thickest, incident=incident, substrate=substrate)`, its object built by `simulation.language.engine_values.one_list(value=wavelength)`.
+
+The explainer says: "the film wedge {name} on {table}: a {film} film, thinnest at its top, to {thickest}, lit at {wavelength}".
+
+Example, the construct's own example:
+
+```scene
+wave_bench "Bench"
+
+film_wedge "Film" on "Bench"
+  film water
+  wavelength 5e-07 m
+  thickest 1e-06 m
+  incident air
+  substrate n_bk7
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The wave bench Bench, its steady patterns read on the scene's clock.
+- Film_wedge is stated, with no sentence in its row.
+- Film is stated, with no sentence in its row.
+- Wavelength is stated, with no sentence in its row.
+- Thickest is stated, with no sentence in its row.
+- Incident is stated, with no sentence in its row.
+- Substrate is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `newtons_rings`
+
+Syntax:
+
+```
+newtons_rings <name> on <bench>
+```
+
+Phase 3, any number of times. The row needs tier 11d, and the assumption A11.69 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | none | 11d |
+| bench | ref wave_bench | none | yes | none | none | none | 11d |
+| radius_of_curvature | quantity m | L | yes | none | none | A11.69 | 11d |
+| wavelength | quantity m | L | yes | none | none | A11.69 | 11d |
+| glass | word: vacuum \| air \| water \| n_bk7 \| mgf2 | none | no | none | none | A11.69 | 11d |
+| count | count | dimensionless | no | none | none | A11.69 | 11d |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| glass | vacuum | 11d | A11.69 |
+| glass | air | 11d | A11.69 |
+| glass | water | 11d | A11.69 |
+| glass | n_bk7 | 11d | A11.69 |
+| glass | mgf2 | 11d | A11.69 |
+
+Scene calls:
+
+- `Scene.add_newtons_rings(bench=bench, name=name, radius_of_curvature=radius_of_curvature, glass=glass, count=count)`, its object built by `simulation.language.engine_values.one_list(value=wavelength)`.
+
+The explainer says: "Newton's rings {name} on {table}: a convex face of radius {radius_of_curvature}, lit at {wavelength}".
+
+Example, the construct's own example:
+
+```scene
+wave_bench "Bench"
+
+newtons_rings "Rings" on "Bench"
+  radius_of_curvature 1.0 m
+  wavelength 5.893e-07 m
+  glass n_bk7
+  count 6
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The wave bench Bench, its steady patterns read on the scene's clock.
+- Newtons_rings is stated, with no sentence in its row.
+- Radius_of_curvature is stated, with no sentence in its row.
+- Wavelength is stated, with no sentence in its row.
+- Glass is stated, with no sentence in its row.
+- Count is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `coating`
+
+Syntax:
+
+```
+coating <name> on <bench>
+```
+
+Phase 3, any number of times. The row needs tier 11d, and the assumption A11.68 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | none | 11d |
+| bench | ref wave_bench | none | yes | none | none | none | 11d |
+| layer | word: vacuum \| air \| water \| n_bk7 \| mgf2 | none | yes | none | none | A11.68 | 11d |
+| glass | word: vacuum \| air \| water \| n_bk7 \| mgf2 | none | yes | none | none | A11.68 | 11d |
+| design_wavelength | quantity m | L | yes | none | none | A11.68 | 11d |
+| shortest | quantity m | L | yes | none | none | A11.68 | 11d |
+| longest | quantity m | L | yes | none | none | A11.68 | 11d |
+| incident | word: vacuum \| air \| water \| n_bk7 \| mgf2 | none | no | none | none | A11.68 | 11d |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| layer | vacuum | 11d | A11.68 |
+| layer | air | 11d | A11.68 |
+| layer | water | 11d | A11.68 |
+| layer | n_bk7 | 11d | A11.68 |
+| layer | mgf2 | 11d | A11.68 |
+| glass | vacuum | 11d | A11.68 |
+| glass | air | 11d | A11.68 |
+| glass | water | 11d | A11.68 |
+| glass | n_bk7 | 11d | A11.68 |
+| glass | mgf2 | 11d | A11.68 |
+| incident | vacuum | 11d | A11.68 |
+| incident | air | 11d | A11.68 |
+| incident | water | 11d | A11.68 |
+| incident | n_bk7 | 11d | A11.68 |
+| incident | mgf2 | 11d | A11.68 |
+
+Scene calls:
+
+- `Scene.add_coating(bench=bench, name=name, coating=layer, glass=glass, design_wavelength=design_wavelength, shortest=shortest, longest=longest, incident=incident)`.
+
+The explainer says: "the coating {name} on {table}: a quarter-wave {layer} layer on {glass}, thick for {design_wavelength}".
+
+Example, the construct's own example:
+
+```scene
+wave_bench "Bench"
+
+coating "Layer" on "Bench"
+  layer mgf2
+  glass n_bk7
+  design_wavelength 5.5e-07 m
+  shortest 4e-07 m
+  longest 8e-07 m
+  incident air
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The wave bench Bench, its steady patterns read on the scene's clock.
+- Coating is stated, with no sentence in its row.
+- Layer is stated, with no sentence in its row.
+- Glass is stated, with no sentence in its row.
+- Design_wavelength is stated, with no sentence in its row.
+- Shortest is stated, with no sentence in its row.
+- Longest is stated, with no sentence in its row.
+- Incident is stated, with no sentence in its row.
 - The run stops at 1 s.
 
 
