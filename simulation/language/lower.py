@@ -59,7 +59,7 @@ def engine_word(words: dict, text: str) -> str:
 
 NONE = "none"  # the constant that lowers to Python's None (W2), as the word none in the form
 AXIS_INDEX = {"x": 0, "y": 1, "z": 2}  # the Scene's axis numbers (scene._watched_axis)
-MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_path")  # the calls that declare a name
+MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_path", "add_rocket")  # the calls that declare a name
 _DIGITS = re.compile(r"[0-9]+")
 _INTEGER = re.compile(r"[0-9]+")
 
@@ -797,16 +797,17 @@ class _Lowering:
             raise NotLowered(f"{row.word}: the phrase matches no form (the checker reports it)")
         stated = {bound.name: bound.items for bound in matched[1]}
         props: dict = {}
+        owned: list = []  # K6: the properties with calls of their own (a rocket's stages), lowered in their place
         if node.block is not None:
             for child in node.block.constructs:
                 if child.word.text in row.slots:
                     stated[child.word.text] = child.phrase.items  # a block's property is a slot of its owner (I6)
+                    continue
+                prop_row = self.table.properties.get((row.word, child.word.text))
+                if prop_row is not None and prop_row.calls:
+                    owned.append(child)
                 else:
                     props[child.word.text] = child
-        for word in props:
-            prop_row = self.table.properties.get((row.word, word))
-            if prop_row is not None and prop_row.calls:
-                raise NotLowered(f"the property {word} of {row.word} has calls, which its sprint builds")
         owner = self._item_text(stated["name"][0]) if "name" in stated and stated["name"] else None
         record_owner = defaults._owner({"name": stated["name"]}, self.lines) if owner is not None else None
         out: list = []
@@ -815,9 +816,35 @@ class _Lowering:
                 continue
             args = self._args(row, template, stated, record_owner)
             method = template["method"]
-            makes = (row.word, owner) if method in MAKERS and owner is not None else None
+            makes = ("body", owner) if method in MAKERS and owner is not None else None  # a maker names a body (run.py)
             call = F.Call(method, row.phase, row.word, span, args)
             out.append(_Pending(call, row.phase, GROUP_OF_PHASE[row.phase], index, makes, _refs(args)))
+        for child in owned:
+            out.extend(self._owned(index, span, row, stated, child))
+        return out
+
+    def _owned(self, index, span, row, stated, child: S.Construct) -> list:
+        """K6: a property with calls of its own, made in its place. Its stated values are its phrase's and its block's
+        slots; its `name` slot is the owner's name, so a call names the owner's body (a stage's rocket_id, a turning's
+        rocket_id). Its calls are whole-line calls of their phase, in the program's order."""
+        prop = self.table.properties[(row.word, child.word.text)]
+        matched = signatures._match_forms(prop, child.phrase.items)
+        if matched is None:
+            raise NotLowered(f"{prop.word}: the phrase matches no form (the checker reports it)")
+        own = {bound.name: bound.items for bound in matched[1]}
+        for grand in (child.block.constructs if child.block is not None else ()):
+            if grand.word.text not in prop.slots:
+                raise NotLowered(f"{prop.word}: the property {grand.word.text} is no slot of its row")
+            own[grand.word.text] = grand.phrase.items
+        if "name" in prop.slots and "name" in stated:
+            own["name"] = stated["name"]
+        out: list = []
+        for template in prop.calls:
+            if not self._holds(template, prop, own, {}):
+                continue
+            args = self._args(prop, template, own, None)
+            call = F.Call(template["method"], prop.phase, prop.word, span, args)
+            out.append(_Pending(call, prop.phase, GROUP_OF_PHASE[prop.phase], index, None, _refs(args)))
         return out
 
     def _current(self, key, row, stated, props):
@@ -998,8 +1025,10 @@ class _Lowering:
             alt = statement.alternative
             if isinstance(alt, S.Construct):
                 row = self.table.top.get(alt.word.text)
-                if row is not None and row.tier != "0":
-                    uses.append(F.TierUse(row.word, self._span_text(statement.span), row.tier, row.assumption))
+                if row is not None:
+                    tier, assumption = row.need_of(signatures.form_index(row, alt.phrase.items))
+                    if tier != "0":
+                        uses.append(F.TierUse(row.word, self._span_text(statement.span), tier, assumption))
         return F.Tier(stated, needed, tuple(uses))
 
     def _params(self) -> tuple:

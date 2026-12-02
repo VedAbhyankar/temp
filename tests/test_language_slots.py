@@ -49,9 +49,9 @@ since = 1
 calls = []
 
 [[construct]]
-word = "restitution"
-forms = ["restitution <restitution>"]
-slots.restitution = { type = "quantity 1", required = true }
+word = "damping"
+forms = ["damping <damping>"]
+slots.damping = { type = "quantity 1", required = true }
 phase = 2
 once = true
 tier = "2"
@@ -119,15 +119,15 @@ def test_E401_a_mass_in_kilograms_is_accepted():
 
 
 def test_E401_a_dimensionless_slot_refuses_a_length(synthetic_table):
-    result = run('language 1\nscene "Example"\nrestitution 2 m\n', table=synthetic_table)
+    result = run('language 1\nscene "Example"\ndamping 2 m\n', table=synthetic_table)
     assert codes(result) == ["E401"]
-    assert result.errors[0].primary == span(3, 13, 15)
-    assert result.errors[0].message == "a restitution is a number with no unit, and 2 m is a length."
-    assert result.errors[0].help == "write the restitution as a number, such as 2."
+    assert result.errors[0].primary == span(3, 9, 11)
+    assert result.errors[0].message == "a damping is a number with no unit, and 2 m is a length."
+    assert result.errors[0].help == "write the damping as a number, such as 2."
 
 
 def test_E401_a_dimensionless_slot_takes_a_number(synthetic_table):
-    assert codes(run('language 1\nscene "Example"\nrestitution 0.9\n', table=synthetic_table)) == []
+    assert codes(run('language 1\nscene "Example"\ndamping 0.9\n', table=synthetic_table)) == []
 
 
 # ---- S14: a count is a whole number with no unit (E412) -------------------------------------------------------------

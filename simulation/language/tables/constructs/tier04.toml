@@ -1,0 +1,116 @@
+# The construct rows of Tier 4: collisions (each word its own tier), restitution (its pair form is Tier 4, its number
+# form Tier 7), and the rocket with its stages and its thrust's turning (sprint K6 of docs/project/plans/language_spec.md,
+# sections 2.8 and 12.3; I6, D28). A row lives in the file of the earliest tier it needs (D28).
+#
+# Open points, K6 (the sprint's report):
+#  - assumptions: the rows cite the ids of the Tier 4 and Tier 7 registry (physics/assumptions/tier4.py, tier7.py), since
+#    the build sprint checks each row against it. The spec's table names A4.8, A4.12, A4.15, A7.1, A7.9, A7.13 and
+#    A7.14; those ids are not in the registry of this branch. Elastic is A4.6, stick A4.7, none A4.4, contact A7.4,
+#    the restitution number A7.6, the pair restitution A4.6, the rocket and its turning A4.13, a stage A4.14.
+#  - restitution has two forms of two tiers: form_tiers gives each form's tier and assumption (K6's ruling; the row's own
+#    tier is the earliest, 4). The pair form is written first, so `between` is not read as the start of a number.
+#  - phases (I3): the pair restitution, a stage and the turning are settings of things already made (phase 4), since they
+#    name bodies the declarations (phase 3) make; the rocket itself is a declaration (phase 3).
+#  - collisions none: its tier is 4 (the spec names the tiers of elastic, stick and contact only).
+#  - rocket: the payload is a mass (tier 2, A2.2, as body's mass); the direction is a dimensionless vector, unit length
+#    (A4.15 in the Scene's docstring, A4.13 here); the stage and the turning are properties with calls of their own, lowered
+#    by lower.py's _owned, each with the rocket's name as its rocket_id.
+#  - a stage takes no words: its form is the bare word `stage`, and its four quantities are slots (the signatures' form of
+#    a property with no phrase).
+
+[[construct]]
+word = "collisions"
+forms = ["collisions <kind>"]
+slots.kind = { type = "word: elastic | stick | contact | none", required = false, default = "none", assumption = "A4.4", words = { elastic = { tier = "4", assumption = "A4.6" }, stick = { tier = "4", assumption = "A4.7" }, contact = { tier = "7", assumption = "A7.4" }, none = { tier = "4", assumption = "A4.4" } } }
+phase = 2
+once = true
+tier = "4"
+assumption = "A4.6"
+since = 1
+calls = [
+  { method = "set_collisions", args = { kind = "kind" }, when = "kind" },
+]
+say = "the bodies collide by {kind}"
+example = "collisions elastic"
+
+[[construct]]
+word = "restitution"
+forms = ["restitution between <first> and <second> <e>", "restitution <e>"]
+slots.first = { type = "ref body", required = true }
+slots.second = { type = "ref body", required = true }
+slots.e = { type = "quantity 1", required = true, assumption = "A7.6" }
+phase = 4
+once = false
+tier = "4"
+assumption = "A4.6"
+form_tiers = [{ tier = "4", assumption = "A4.6" }, { tier = "7", assumption = "A7.6" }]
+since = 1
+calls = [
+  { method = "set_pair_restitution", args = { first_id = "first", second_id = "second", e = "e" }, when = "first" },
+  { method = "set_restitution", args = { e = "e" }, unless = "first" },
+]
+say = "the restitution is {e}"
+example = "restitution 0.5"
+
+[[construct]]
+word = "rocket"
+forms = ["rocket <name>"]
+slots.name = { type = "text", required = true }
+slots.x = { type = "vector m", required = false, default = "zero", assumption = "none" }
+slots.v = { type = "vector m/s", required = false, default = "zero", assumption = "none" }
+slots.payload = { type = "quantity kg", required = true, assumption = "A2.2", tier = "2" }
+slots.direction = { type = "vector 1", required = true, assumption = "A4.13" }
+slots.radius = { type = "quantity m", required = false, assumption = "A4.4", tier = "4" }
+block = ["stage", "thrust_turning"]
+phase = 3
+once = false
+tier = "4"
+assumption = "A4.13"
+since = 1
+calls = [
+  { method = "add_rocket", args = { name = "name", x = "x", v = "v", payload = "payload", direction = "direction", radius = "radius" } },
+]
+say = "a rocket {name}, its payload {payload}, its engine along {direction}"
+slot_say = { x = "{owner} starts at {x}", v = "{owner} moves at {v}", payload = "{owner}'s payload is {payload}", direction = "{owner}'s engine points along {direction}", radius = "{owner}'s radius is {radius}" }
+example = "rocket Probe\n  payload 1 kg\n  direction (0.0, 1.0)\n  stage\n    dry_mass 0.5 kg\n    propellant 0.5 kg\n    flow 0.1 kg/s\n    exhaust_speed 2000 m/s"
+
+# The stage (A4.14): a rocket's stage, its four quantities as slots; the rocket's name is its rocket_id, the stage's
+# calls are made in the rocket's place (lower.py's _owned). Stages are added in the program's order: the first burns first.
+[[construct]]
+word = "stage"
+owner = "rocket"
+forms = ["stage"]
+slots.name = { type = "ref body", required = true }
+slots.dry_mass = { type = "quantity kg", required = true, assumption = "A4.14" }
+slots.propellant = { type = "quantity kg", required = true, assumption = "A4.14" }
+slots.flow = { type = "quantity kg/s", required = true, assumption = "A4.13" }
+slots.exhaust_speed = { type = "quantity m/s", required = true, assumption = "A4.13" }
+phase = 4
+once = false
+tier = "4"
+assumption = "A4.14"
+since = 1
+calls = [
+  { method = "add_stage", args = { rocket_id = "name", dry_mass = "dry_mass", propellant = "propellant", flow = "flow", exhaust_speed = "exhaust_speed" } },
+]
+say = "a stage of {dry_mass} dry and {propellant} propellant, burning at {flow}, its exhaust at {exhaust_speed}"
+example = "stage\n  dry_mass 0.5 kg\n  propellant 0.5 kg\n  flow 0.1 kg/s\n  exhaust_speed 2000 m/s"
+
+# The turning of the thrust (A4.13): in a plane, the thrust's direction at `angle` at t = 0, turning at `rate`.
+[[construct]]
+word = "thrust_turning"
+owner = "rocket"
+forms = ["thrust_turning <angle> by <rate>"]
+slots.name = { type = "ref body", required = true }
+slots.angle = { type = "quantity angle", required = true, assumption = "A4.13" }
+slots.rate = { type = "quantity rad/s", required = true, assumption = "A4.13" }
+phase = 4
+once = true
+tier = "4"
+assumption = "A4.13"
+since = 1
+calls = [
+  { method = "set_thrust_turning", args = { rocket_id = "name", angle = "angle", rate = "rate" } },
+]
+say = "the thrust starts at {angle} and turns at {rate}"
+example = "thrust_turning 1.6304 rad by -1.4184 rad/s"

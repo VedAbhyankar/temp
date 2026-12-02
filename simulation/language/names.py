@@ -24,6 +24,8 @@ from simulation.language import syntax as S
 from simulation.language.expressions import quoted_name
 from simulation.language.syntax import TokenKind as K
 
+DECLARED_AS = {"rocket": "body"}  # K6: a rocket is a body of the engine, named where a body is wanted
+
 # The members of a body (S6): its position's axes (x, y, z of the scene), the vectors x, v and a with an axis after
 # them, and the scalars.
 AXIS_NAMES = ("x", "y", "z")  # the axes a member may name (S6); the scene's own count is checked by axis_check
@@ -568,7 +570,7 @@ class _Names:
             if name == "name" and slot_type in ("text", "name"):
                 token = _item_name(item)
                 if token is not None:
-                    self.declare(row.word, token)
+                    self.declare(DECLARED_AS.get(row.word, row.word), token)
                 continue
             if slot_type.startswith("word:"):
                 continue

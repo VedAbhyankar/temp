@@ -4,10 +4,28 @@ axes 2
 tier 4
 step 0.05 s
 planet earth
-# not yet: add_rocket('In free space', x=..., v=..., payload=..., direction=...)
-# not yet: unregister('planet', 'obj1')
-# not yet: add_rocket("Against the Earth's pull", x=..., v=..., payload=..., direction=...)
-# not yet: add_stage('obj1', dry_mass=..., propellant=..., flow=..., exhaust_speed=...)
-# not yet: add_stage('obj2', dry_mass=..., propellant=..., flow=..., exhaust_speed=...)
-stop at 70.0 s
 
+rocket "In free space"
+  payload 300 kg
+  x (-1000.0, 0.0) m
+  v (0.0, 0.0) m/s
+  direction (0.0, 1.0)
+  stage
+    dry_mass 0.0 kg
+    propellant 700 kg
+    flow 10 kg/s
+    exhaust_speed 2500 m/s
+# not yet: unregister('planet', 'obj1')
+
+rocket "Against the Earth's pull"
+  payload 300 kg
+  x (1000.0, 0.0) m
+  v (0.0, 0.0) m/s
+  direction (0.0, 1.0)
+  stage
+    dry_mass 0.0 kg
+    propellant 700 kg
+    flow 10 kg/s
+    exhaust_speed 2500 m/s
+
+stop at 70.0 s

@@ -3,13 +3,49 @@ scene "Tsiolkovsky's rockets of 1903"
 axes 2
 tier 4
 step 0.0005 s
-# not yet: add_rocket('M1/M = 1', x=..., v=..., payload=..., direction=...)
-# not yet: add_stage('obj1', dry_mass=..., propellant=..., flow=..., exhaust_speed=...)
-# not yet: add_rocket('M1/M = 2', x=..., v=..., payload=..., direction=...)
-# not yet: add_stage('obj2', dry_mass=..., propellant=..., flow=..., exhaust_speed=...)
-# not yet: add_rocket('M1/M = 5', x=..., v=..., payload=..., direction=...)
-# not yet: add_stage('obj3', dry_mass=..., propellant=..., flow=..., exhaust_speed=...)
-# not yet: add_rocket('M1/M = 10', x=..., v=..., payload=..., direction=...)
-# not yet: add_stage('obj4', dry_mass=..., propellant=..., flow=..., exhaust_speed=...)
-stop at 2.0 s
 
+rocket "M1/M = 1"
+  payload 1 kg
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+  direction (1.0, 0.0)
+  stage
+    dry_mass 0.0 kg
+    propellant 1 kg
+    flow 0.5 kg/s
+    exhaust_speed 5700 m/s
+
+rocket "M1/M = 2"
+  payload 1 kg
+  x (0.0, -2.0) m
+  v (0.0, 0.0) m/s
+  direction (1.0, 0.0)
+  stage
+    dry_mass 0.0 kg
+    propellant 2 kg
+    flow 1.0 kg/s
+    exhaust_speed 5700 m/s
+
+rocket "M1/M = 5"
+  payload 1 kg
+  x (0.0, -4.0) m
+  v (0.0, 0.0) m/s
+  direction (1.0, 0.0)
+  stage
+    dry_mass 0.0 kg
+    propellant 5 kg
+    flow 2.5 kg/s
+    exhaust_speed 5700 m/s
+
+rocket "M1/M = 10"
+  payload 1 kg
+  x (0.0, -6.0) m
+  v (0.0, 0.0) m/s
+  direction (1.0, 0.0)
+  stage
+    dry_mass 0.0 kg
+    propellant 10 kg
+    flow 5.0 kg/s
+    exhaust_speed 5700 m/s
+
+stop at 2.0 s
