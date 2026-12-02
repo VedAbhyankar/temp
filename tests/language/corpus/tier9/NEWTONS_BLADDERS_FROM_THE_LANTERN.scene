@@ -1,57 +1,54 @@
 language 1
 scene "Desaguliers's bladders from the lantern, 1719"
-axes 2
+
 tier 9
+
+axes 2
 step 0.01 s
 planet earth
 
 body "Bladder 1, 128 grains"
-  mass 0.0098118543314147115 kg +- 0.0000000000000000045 kg
   x (1.0 m, 82.905599999999995 m +- 0.000000000000025 m)
   v (0.0, 0.0) m/s
-
-# not yet: set_air_drag('obj1')
-force "The air's lift" on "Bladder 1, 128 grains" = (0.0 N, 0.01490311057799954 N +- 0.00000000008973266 N)
-# not yet: watch_arrival('obj1', axis=...)
+  mass 0.0098118543314147115 kg +- 0.0000000000000000045 kg
+  # not yet: set_air_drag('obj1')
+  # not yet: watch_arrival('obj1', axis=...)
 body "Bladder 2, 156 grains"
-  mass 0.011549934863863515 kg +- 0.000000000000000006 kg
   x (2.0 m, 82.905599999999995 m +- 0.000000000000025 m)
   v (0.0, 0.0) m/s
-
-# not yet: set_air_drag('obj2')
-force "The air's lift" on "Bladder 2, 156 grains" = (0.0 N, 0.014153936073783669 N +- 0.000000000085221829 N)
-# not yet: watch_arrival('obj2', axis=...)
+  mass 0.011549934863863515 kg +- 0.000000000000000006 kg
+  # not yet: set_air_drag('obj2')
+  # not yet: watch_arrival('obj2', axis=...)
 body "Bladder 3, 137.5 grains"
-  mass 0.0104447547669957515 kg +- 0.0000000000000000055 kg
   x (3.0 m, 82.905599999999995 m +- 0.000000000000025 m)
   v (0.0, 0.0) m/s
-
-# not yet: set_air_drag('obj3')
-force "The air's lift" on "Bladder 3, 137.5 grains" = (0.0 N, 0.015073106407899184 N +- 0.000000000090756216 N)
-# not yet: watch_arrival('obj3', axis=...)
+  mass 0.0104447547669957515 kg +- 0.0000000000000000055 kg
+  # not yet: set_air_drag('obj3')
+  # not yet: watch_arrival('obj3', axis=...)
 body "Bladder 4, 97.5 grains"
-  mass 0.0078183074326872685 kg +- 0.0000000000000000055 kg
   x (4.0 m, 82.905599999999995 m +- 0.000000000000025 m)
   v (0.0, 0.0) m/s
-
-# not yet: set_air_drag('obj4')
-force "The air's lift" on "Bladder 4, 97.5 grains" = (0.0 N, 0.014734397729382428 N +- 0.000000000088716831 N)
-# not yet: watch_arrival('obj4', axis=...)
+  mass 0.0078183074326872685 kg +- 0.0000000000000000055 kg
+  # not yet: set_air_drag('obj4')
+  # not yet: watch_arrival('obj4', axis=...)
 body "Bladder 5, 99.125 grains"
-  mass 0.007711927488785425 kg +- 0.000000000000000003 kg
   x (5.0 m, 82.905599999999995 m +- 0.000000000000025 m)
   v (0.0, 0.0) m/s
-
-# not yet: set_air_drag('obj5')
-force "The air's lift" on "Bladder 5, 99.125 grains" = (0.0 N, 0.0126556707952699115 N +- 0.0000000000762006635 N)
-# not yet: watch_arrival('obj5', axis=...)
+  mass 0.007711927488785425 kg +- 0.000000000000000003 kg
+  # not yet: set_air_drag('obj5')
+  # not yet: watch_arrival('obj5', axis=...)
 body "Leaden globe, 2 lb troy"
-  mass 0.7465625064244971 kg +- 0.0000000000000002 kg
   x (0.0 m, 82.905599999999995 m +- 0.000000000000025 m)
   v (0.0, 0.0) m/s
+  mass 0.7465625064244971 kg +- 0.0000000000000002 kg
+  # not yet: set_air_drag('obj6')
 
-# not yet: set_air_drag('obj6')
+force "The air's lift" on "Bladder 1, 128 grains" = (0.0 N, 0.01490311057799954 N +- 0.00000000008973266 N)
+force "The air's lift" on "Bladder 2, 156 grains" = (0.0 N, 0.014153936073783669 N +- 0.000000000085221829 N)
+force "The air's lift" on "Bladder 3, 137.5 grains" = (0.0 N, 0.015073106407899184 N +- 0.000000000090756216 N)
+force "The air's lift" on "Bladder 4, 97.5 grains" = (0.0 N, 0.014734397729382428 N +- 0.000000000088716831 N)
+force "The air's lift" on "Bladder 5, 99.125 grains" = (0.0 N, 0.0126556707952699115 N +- 0.0000000000762006635 N)
 force "The air's lift" on "Leaden globe, 2 lb troy" = (0.0 N, 0.00077641852346467395 N +- 0.00000000000467486955 N)
+
 # not yet: watch_arrival('obj6', axis=...)
 stop at 24.0 s
-

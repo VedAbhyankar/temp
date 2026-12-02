@@ -1149,7 +1149,10 @@ class _Lowering:
         out = {"title": F.Text(expressions.quoted_name(header.title).text)}
         if header.annotations is not None:
             for child in header.annotations.constructs:
-                out[child.word.text] = self._annotation(child.phrase.items)
+                value = self._annotation(child.phrase.items)
+                if child.word.text == "follow" and isinstance(value, F.Text):
+                    value = F.Word(value.text)  # a body's name, quoted or bare, is one name (S2): the printer drops the quotes
+                out[child.word.text] = value
         return out
 
     def _annotation(self, items):
