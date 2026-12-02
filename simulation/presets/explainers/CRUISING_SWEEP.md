@@ -1,30 +1,34 @@
 ### The question
 
-Five carts start from the same place and move at constant speeds: 2, 5, 10, 20 and 40 m/s. How long does each take to cover 100 m, and what does the time do as the speed doubles?
+Five carts leave the same place at steady speeds of 2, 5, 10, 20 and 40 m/s. How long does each take to cover 100 m, and what does the time do as the speed doubles?
 
 ### The calculator's answer
 
-With no acceleration, x = v t, so the time to cover a distance L is t = L / v. For L = 100 m the times are 50, 20, 10, 5 and 2.5 s. Each speed doubling halves the time, because the product v t is always the distance: 100 m for every cart.
+With no acceleration, t = L / v: for L = 100 m the times are 50, 20, 10, 5 and 2.5 s. Speed times time is the same 100 m for every cart, so doubling the speed halves the time.
 
 ### In the scene
 
-Five bodies on one line, all at x = 0 m, with speeds 2, 5, 10, 20 and 40 m/s and a = 0 m/s². A clock steps every 0.01 s. Each cart has a watch for the arrival at 100 m, and the scene stops when the slowest cart arrives, at 50 s. Each watch's window is the time interval in which the event can have happened, its width set by the step: 0.011 s here.
+Five carts on one line at 0 m with their five speeds, each with a watch at 100 m; the run stops when the slowest arrives. The step is 0.01 s.
 
 ### Look
 
-At t = 2.5 s the 40 m/s cart stands at 100 m, the 20 m/s cart at 50 m, the 10 m/s cart at 25 m, the 5 m/s cart at 12.5 m and the 2 m/s cart at 5 m. The arrival at 100 m is the first event, with window 2.5 ± 0.011 s.
+At t = 2.5 s, the 40 m/s cart reaches 100 m; the others stand at 50, 25, 12.5 and 5 m, each in proportion to its speed.
 
-At t = 5 s the 20 m/s cart reaches 100 m (window 5 ± 0.011 s), and the 40 m/s cart is at 200 m. At t = 10 s the 10 m/s cart reaches 100 m (window 10 ± 0.011 s). At t = 20 s the 5 m/s cart reaches 100 m (window 20 ± 0.011 s).
+At t = 5 s, the 20 m/s cart arrives; at 10 s the 10 m/s cart; at 20 s the 5 m/s cart.
 
-At t = 50.01 s the 2 m/s cart reaches 100 m; the scene stops there, at the window 50 ± 0.011 s.
+At t = 50.01 s, the 2 m/s cart arrives and the run stops.
 
 ### What it shows
 
-The five times, read in a column, are 2.5, 5, 10, 20 and 50 s: each is 100 divided by its speed. Doubling the speed halves the time, and the arrivals fall on one hyperbola t = 100 / v. The x-t graph is five straight lines through the origin, and the 100 m line crosses each of them at its arrival.
+The arrival times fall on the hyperbola t = 100 m / v. On the x–t graph the five carts are five straight lines through the origin, steeper for faster carts, and the line x = 100 m cuts each at its arrival.
 
 ### Try
 
-Set one cart's speed to 0 m/s: it never arrives, and its watch has no moment. Set the step to 0.1 s: the windows widen to 0.11 s, and the readings stay the calculator's.
+Set one cart's speed to 0 m/s: it never arrives, and its watch fires no event. Set a cart to 80 m/s: it arrives at 1.25 s.
+
+### Where the model stops
+
+The carts start at full speed from the first instant (A0.13).
 
 ### Build it yourself
 

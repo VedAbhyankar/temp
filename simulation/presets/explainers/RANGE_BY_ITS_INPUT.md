@@ -1,28 +1,30 @@
 ### The question
 
-Four carts start from the same place with the same speed and the same acceleration of 2 m/s², but each acceleration is known to a different range: 0, 0.05, 0.1 and 0.2 m/s². How does the range of the place at 5 s depend on the range of the acceleration?
+Four carts start from the same place at the same speed with the same acceleration of 2 m/s², each acceleration known to a different least count: 0, 0.05, 0.1 and 0.2 m/s². How does the spread of the place at 5 s depend on the least count of the acceleration?
 
 ### The calculator's answer
 
-The radius of the place is r_x + r_v t + r_a t² / 2: at 5 s, 0.01 + 0.25 + 12.5 r_a. For the four ranges that is 0.26, 0.885, 1.51 and 2.76 m: a straight line in r_a, of slope 12.5 m per m/s².
+x = x₀ + v₀t + ½at², so an uncertainty in each input spreads the place by r_x + r_v t + ½ r_a t². At 5 s that is 0.01 + 0.25 + 12.5 r_a m: 0.26, 0.885, 1.51 and 2.76 m for the four carts, a straight line in r_a of slope ½t² = 12.5 m per m/s².
 
 ### In the scene
 
-Four carts "Cart, a +-0", "Cart, a +-0.05", "Cart, a +-0.1" and "Cart, a +-0.2", each at x = 0.0 ± 0.01 m, v = 3.0 ± 0.05 m/s, and a = 2.0 m/s² with its own range. A clock steps every 0.001 s and the scene stops at 5 s.
+Four carts at 0.0 ± 0.01 m, moving at 3.0 ± 0.05 m/s, with a = 2.0 m/s² and its own range. The run stops at 5 s. The step is 1 ms.
 
 ### Look
 
-At t = 5 s the four bands stand side by side. The place is 39.995 m in each, and the radii are 0.27, 0.9, 1.6 and 2.8 m. The run's radii are a little wider than the hand's, 0.26, 0.885, 1.51 and 2.76 m, as the outward rounding of the binary64 ends adds to each.
-
-The speed's radius goes with the acceleration's too: 0.051, 0.31, 0.56 and 1.1 m/s.
+At t = 5 s, the four bands stand side by side around 40 m, with half-widths of 0.27, 0.9, 1.6 and 2.8 m; the speeds spread by 0.05, 0.31, 0.56 and 1.1 m/s.
 
 ### What it shows
 
-The radius grows linearly with the acceleration's range, because the acceleration enters the place as a t² / 2. The steepness of the line, 12.5 m per m/s², is the square of the time over two: a measurement of acceleration at 5 s is worth twelve and a half metres of place for each unit of its least count.
+The acceleration enters the place through ½t², so its least count is magnified by 12.5 m per m/s² at 5 s and by t² as time runs on: for a long run, the acceleration's precision sets the precision of the place.
 
 ### Try
 
-Set the time to 1 s: the slope falls to 0.5 m per m/s², and the place's range is set by the speed's range instead.
+Stop the run at 1 s: the slope falls to 0.5 m per m/s², and the speed's least count dominates the spread.
+
+### Where the model stops
+
+Each acceleration is one fixed value inside its range (A0.14); an acceleration that wanders within the range moves the place by less.
 
 ### Build it yourself
 

@@ -1,30 +1,34 @@
 ### The question
 
-Does the answer a simulation gives depend on the size of its time step? Run the same 20 m drop at 0.1 s steps and at 0.05 s steps and compare.
+The 20 m drop of BALL_DROP, stepped every 0.1 s and every 0.05 s. Does the landing a simulation reports depend on its step?
 
 ### The calculator's answer
 
-It does not step: the ball lands at 2.0182 s whatever step a simulation uses. Forward Euler's position after n steps under constant acceleration is x₀ + ½·a·t·(t − dt), lagging the closed form by ½·|a|·t·dt. Halving dt halves that lag, so the step changes the answer.
+The ball lands at √(2h / g) = 2.018 s whatever the step. Forward Euler moves the ball through each step at the speed the step began with, so a ball speeding up lags the true one by ½ g t dt: 0.49 m at 1 s with dt = 0.1 s, a hundred times the lag of the 1 ms run. Halving dt halves the lag.
 
 ### In the scene
 
-The same Ball as in the first preset, stepped every 0.1 s, its acceleration the Earth's pull at its surface, 9.820223 m/s² (one object, with the uniform field's model error carried): dt = 0.1 s is the length of one step. The Compare panel runs the scene again from its start at 0.1 s and at 0.05 s, side by side, and lists each run's landing.
+The Ball from 20 m, at rest, with the Earth's surface pull, −9.820 m/s², stepped every 0.1 s. A watch stops the run at the ground. Compare runs the scene again at 0.1 s and 0.05 s side by side.
 
 ### Look
 
-At t = 1 s, at 0.1 s steps the ball is at 15.58 m ± 0.5 m, its range. The calculator says 15.09 m. The lag, ½ × 9.82 × 1 × 0.1 = 0.49 m, is a hundred times the 1 ms run's.
+At t = 1 s, the ball reads 15.58 m against the true 15.09 m: half a metre behind.
 
-At t = 2 s, 1.34 m ± 0.99 m against the calculator's 0.36 m: the simulation's ball is still above the ground.
+At t = 2 s, it reads 1.34 m, still in the air, where the true ball is 0.36 m up.
 
-At t = 2.1 s, the landing is noticed: the ball is at most 1.7 m below the ground, and its velocity is −20.62 m/s. The landing is an event, and its window runs from 1.99 s to 2.21 s. The calculator's 2.0182 s lies inside it, so the event is validated, coarse as the run is: its window holds the calculator's moment for it. In the Compare panel, the 0.05 s run notices the landing at 2.05 s, with a window from 1.99 s to 2.11 s that also holds 2.0182 s.
+At t = 2.1 s, the landing is noticed, at 20.62 m/s. The watch places it between 1.99 s and 2.21 s, a window wide enough to hold the true 2.018 s. In Compare, the 0.05 s run notices it at 2.05 s.
 
 ### What it shows
 
-Halving the step moved the noticed landing from 2.10 s to 2.05 s. Both runs land late, as forward Euler must for a body speeding up, and the error shrinks in proportion to the step: Euler is a first-order method. This is Tier 0's third acceptance scenario, demonstrated and logged. A better integrator belongs to a later tier. Whatever the step, each run's window holds the true landing, because the ranges carry the declared error, what Euler leaves out of each step.
+Halving the step moved the noticed landing from 2.10 s to 2.05 s: Euler's error is in proportion to the step, a first-order method, and both runs land late, as Euler must for a body speeding up. However coarse the step, the window holds the true landing.
 
 ### Try
 
-In the Compare panel, add 0.025 s and 0.0125 s. The noticed landings close in on 2.0203 s from above, and each window narrows to about two steps. Then set the scene's own step to 0.5 s: the ball is noticed at 2.5 s, and the window is still validated.
+In Compare, add 0.025 s and 0.0125 s: the noticed landings close in on 2.018 s from above. Set the scene's own step to 0.5 s: the ball is noticed at 2.5 s.
+
+### Where the model stops
+
+Forward Euler holds the acceleration fixed through each step (A0.15, A0.16); the higher-order integrators that shrink this error faster arrive in Tier 5.
 
 ### Build it yourself
 

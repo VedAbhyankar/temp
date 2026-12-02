@@ -1,30 +1,34 @@
 ### The question
 
-A point on a wheel that turns about an axle has a velocity omega x r, where omega is the angular velocity, along the axle, and r the place of the point from the hub. Reversing the sense of the turning reverses the sign of omega, and so the sign of the velocity. What does the sweep of four valves, two rates each way, show about the velocity, the acceleration and the sense of the turning?
+A valve on a wheel turning about an axle has velocity ω × r, with ω along the axle. Four valves turn at +2, −2, +4 and −4 rad/s. What changes with the sense of the turning, and what stays?
 
 ### The calculator's answer
 
-A valve at radius R = 0.5 m on a wheel turning at omega (rad/s) about +z moves at speed |omega| R and has acceleration -omega^2 r, toward the hub. For omega = +2 rad/s, the velocity of the valve at the place (0, 0.5, 0) m is omega x r = (2 z-hat) x (0.5 y-hat) = -1 x-hat m/s, and for omega = -2 rad/s it is +1 x-hat m/s at the same place. The speed is 1 m/s in both, and the radius of curvature rho = R = 0.5 m. For omega = +-4 rad/s the speed is 2 m/s and the acceleration 8 m/s^2 toward the hub `[hand]`. The sign of the triple product r x v decides the sense: r x v = +0.5 m^2/s along +z for +2 rad/s and -0.5 m^2/s for -2 rad/s, with omega = (r x v) / r^2 = +2 or -2 rad/s `[hand]`.
+At radius R = 0.5 m a valve moves at |ω|R and accelerates at ω²R toward the hub: 1 m/s and 2 m/s² at ±2 rad/s, 2 m/s and 8 m/s² at ±4 rad/s. The sense sits in the sign of ω: at (0, 0.5, 0) m, (2 ẑ) × (0.5 ŷ) = −1 x̂ m/s, and at −2 rad/s, +1 x̂ m/s. The sign of r × v, +0.5 or −0.5 m²/s along z, is the sign of ω.
 
 ### In the scene
 
-A three-axis scene, stepped every millisecond. Four paths of kind `helix`, each at radius 0.5 m with no climb (climb 0 m/s), at rates of +2, -2, +4 and -4 rad/s: a helix with no climb is a circle, and the sign of the rate is the sense of the turning. The run stops at 0.7854 s, a quarter turn at 2 rad/s (pi / 4 s), and the sandbox draws the omega arrow along +z for the positive rates and along -z for the negative ones.
+Four paths of kind `helix` at radius 0.5 m with no climb, a circle each, at +2, −2, +4 and −4 rad/s, all starting at (0.5, 0, 0) m. The sandbox draws ω along +z for the positive rates and along −z for the negative. The run stops at a quarter turn at 2 rad/s. The step is 1 ms.
 
 ### Look
 
-At t = 0 the four valves are at (0.5, 0, 0) m and their velocities are (0, 1, 0), (0, -1, 0), (0, 2, 0) and (0, -2, 0) m/s, with the sense of each drawn by its arrow.
+At t = 0 s, the four valves start together at (0.5, 0, 0) m, moving at (0, 1, 0), (0, −1, 0), (0, 2, 0) and (0, −2, 0) m/s.
 
-At t = 0.3927 s (an eighth of a turn at 2 rad/s, pi / 8 rad) the valves at +2 and -2 rad/s are at (0.35334, +-0.35377, 0) m, with v = (-0.70753, -0.70668, 0) m/s and (-0.70753, +0.70668, 0) m/s, and accelerations (-1.41336, -1.41506, 0) and (-1.41336, +1.41506, 0) m/s^2. The senses are opposite: the first valve is climbing toward +y, the second toward -y, and their x velocities are equal `[run]`.
+At t = 0.3927 s, an eighth of a turn at 2 rad/s, the ±2 rad/s valves stand mirror-wise at (0.35, ±0.35, 0) m, their x velocities equal and their y velocities opposite. The ±4 rad/s valves have turned a quarter, to (0, ±0.5, 0) m.
 
-At t = 0.7854 s (a quarter turn at 2 rad/s, to within the step: the run stops at 0.786 s) the +2 valve is at (-0.0006, 0.5, 0) m with velocity (-1, -0.0012, 0) m/s, and the -2 valve at (-0.0006, -0.5, 0) m with velocity (-1, 0.0012, 0) m/s. Their x velocities are the same, -1 m/s, and their accelerations are (0.0024, -2, 0) and (0.0024, 2, 0) m/s^2 `[run]`. The right-hand rule on the omega arrow says the first is turning counterclockwise seen from +z and the second clockwise.
+At t = 0.7854 s, a quarter turn at 2 rad/s, the +2 valve is at (0, 0.5, 0) m and the −2 valve at (0, −0.5, 0) m, both moving at −1 m/s along x, both accelerating at 2 m/s² toward the hub.
 
 ### What it shows
 
-The velocity of a turning point is omega x r, so the sign of omega is the sign of the sense of the motion: reversing it reverses the velocity at every place, with the same speed. The vector product does this in three axes and needs a sign to say which way round a turn is: in a plane, r x v is a scalar, and the handedness is a convention about the sign of its axis. Our universe is right-handed: the cross product r x v = x v_y - y v_x is +0.5 m^2/s for the +2 valve and -0.5 m^2/s for the -2 valve. The sweep shows that the speed, the radius and the acceleration are the same for both senses, and only the sign of the cross product, and of omega, differs.
+Speed, radius of curvature and the acceleration's size are the same for both senses of turning; only the sign of ω, and of r × v, tells them apart. In a right-handed frame, ω along +z means counterclockwise seen from +z.
 
 ### Try
 
-Look at the +4 and -4 rad/s valves (the other two of the sweep): the speed is 2 m/s and the acceleration 8 m/s^2 `[hand]`, and at 0.3927 s, a quarter turn at 4 rad/s, they stand at (0, +-0.5) m, where the 2 rad/s valves stand at the eighth turn. Bend A1.27 to the left-handed world (`LEFT_HANDED_WORLD`): the same valve reads r x v = -0.5 m^2/s and omega = -2 rad/s along the axle. Set the climb to 0.6 m/s (`MIRROR_HELIX`): the same turning gains a drift along the axle, and its mirror image drifts the other way.
+Bend A1.27 to the left-handed world (LEFT_HANDED_WORLD): the same +2 rad/s valve reads r × v = −0.5 m²/s. Give the helix a climb of 0.6 m/s (MIRROR_HELIX): the turning gains a drift along the axle.
+
+### Where the model stops
+
+The paths are prescribed (A1.20); the wheel's own spin and its angular momentum are Tier 6's.
 
 ### Build it yourself
 

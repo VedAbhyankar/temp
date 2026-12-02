@@ -4,27 +4,31 @@ A car doing 30 m/s (108 km/h) brakes at a steady 6 m/s². How long does it take 
 
 ### The calculator's answer
 
-The car stops when 30 − 6t = 0, at t = 5 s. By then it has gone 30 × 5 − 3 × 25 = 75 m, which is also v₀²/(2|a|) = 900/12. Doubling the speed would quadruple the stopping distance.
+The speed falls by 6 m/s each second, so the car stops at t = 30 / 6 = 5 s. From v² = v₀² + 2 a x with v = 0, the distance is v₀² / (2|a|) = 900 / 12 = 75 m: the square of the speed, so from 60 m/s the same brakes need 300 m.
 
 ### In the scene
 
-The Car starts at x = 0 m, moving at 30 m/s, with a = −6 m/s², and is stepped every 1 ms: A watch asks when its velocity reaches 0, and the scene stops there.
+The Car starts at 0 m at 30 m/s with a = −6 m/s². A watch stops the run when its velocity reaches zero. The step is 1 ms.
 
 ### Look
 
-At t = 1 s, x = 27.0030 m ± 0.0031 m (calculator: 27 m), v = 24 m/s. The ± 0.0030 m is its range. The car is slowing down, and Euler moves it through each step at the speed the step began with, a little fast, so this time the simulation runs ahead of the calculator.
+At t = 1 s, the car is 27 m on, doing 24 m/s.
 
-At t = 3 s, x = 63.0090 m ± 0.0091 m (calculator: 63 m), v = 12 m/s.
+At t = 3 s, it is 63 m on, doing 12 m/s: 60 % of the time gone, 84 % of the distance.
 
-At t = 5 s, the velocity reaches zero at the step ending at 5.000 s. The event's window runs from 4.9989 s to 5.0011 s. It holds the calculator's 5 s, and at the noticed step the car is at 75.015 ± 0.016 m, which holds 75 m, so the event is validated: its window holds the calculator's moment for it. The scene stops.
+At t = 5 s, the velocity reaches zero 75 m from the start, and the run stops.
 
 ### What it shows
 
-Stopping time grows as the speed, and stopping distance as its square. Euler's error changes sign with the acceleration: it lags a body speeding up and leads one slowing down, by ½·|a|·t·dt either way, and the declared range covers both.
+Stopping time grows with the speed, stopping distance with its square. The first half of the stop, 2.5 s, covers 56.25 m; the second half only 18.75 m.
 
 ### Try
 
-Press Play again after the stop. Tier 0's car does not stay stopped: a = −6 m/s² goes on acting, and the car reverses. In this tier an acceleration is given outright. Friction is what lets real brakes go when the wheels stop, and friction is a later tier's subject. To make the car stay put, add +6 m/s² to its acceleration at t = 5 s, which brings the sum to 0, and run again. Or brake from 15 m/s: 2.5 s and 18.75 m, a quarter of the distance.
+Press "Play" after the stop: the −6 m/s² goes on acting and the car reverses. Add +6 m/s² at t = 5 s and it stays put. Brake from 15 m/s: 2.5 s and 18.75 m, a quarter of the distance.
+
+### Where the model stops
+
+The braking is given outright and goes on after the stop (A0.14); real brakes act through friction, which ends when the wheels stop.
 
 ### Build it yourself
 

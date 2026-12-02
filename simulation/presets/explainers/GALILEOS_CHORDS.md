@@ -1,38 +1,34 @@
 ### The question
 
-A vertical circle 19.6 m across stands with its top at (0, 19.6) m and its bottom at the origin. From the top, three balls are let go from rest at once. One falls down the diameter; the other two run down straight chords to the circle, one 30° from the vertical and one 60°. The steeper the chord, the longer it is. Which ball reaches the circle first?
+A vertical circle 19.6 m across has its top at (0, 19.6) m and its bottom at the origin. From the top three balls are let go at once: one down the diameter, two down straight chords 30° and 60° from the vertical. The steeper the chord, the longer it is. Which ball reaches the circle first?
 
 ### The calculator's answer
 
-Down a chord at θ from the vertical, the acceleration is g cos θ, along the chord. The scene gives this acceleration outright. Galileo builds his inclined planes on one assumption: a body reaches the same speed down planes of the same height, whatever their slope. From it, the acceleration along a plane is to free fall's as the plane's height is to its length, here cos θ: the speed gained over a length L and height h is √(2aL) = √(2gh), so a = g·h/L. Why an incline gives exactly that (the chord pushes back on the ball) is a question of cause, and causes belong to Tier 2.
-
-The chord from the top at θ is 19.6 cos θ long, since the angle in a semicircle is a right angle. From rest the distance is ½at², so 19.6 cos θ = ½ × 9.820223 cos θ × t². The cos θ cancels: t² = 2 × 19.6 / 9.820223 = 3.991763, and every chord takes t = 1.99794 s, the diameter (θ = 0) too.
-
-As vectors, the 30° chord's acceleration is `polar(9.820223 cos 30°, −60°)` = (4.25228, −7.36517) m/s², and the 60° chord's is `polar(9.820223 cos 60°, −30°)` = (4.25228, −2.45506) m/s². From rest, x = x₀ + ½at²: one fixed direction times a growing number, a straight line along a. The balls end at (0, 0), (8.487, 4.9) and (8.487, 14.7) m, all on the circle, moving at 19.6202, 16.9916 and 9.8101 m/s.
+Down a chord at θ from the vertical the acceleration along it is g cos θ (Galileo's postulate of the same speed for the same height: a = g h/L). The chord is 19.6 cos θ m long, since the angle in a semicircle is right. From rest, 19.6 cos θ = ½ g cos θ t²: the cos θ cancels, and every chord takes t = √(2 × 19.6 / 9.820) = 1.998 s, the diameter too.
 
 ### In the scene
 
-A flat scene, x along and y up. Three balls start at (0, 19.6) m, at rest, and are stepped every 1 ms. Down the diameter has a = (0, −9.820223) m/s². Chord 30 degrees from the vertical and Chord 60 degrees from the vertical have the accelerations above. Each has a watch for the height where its chord meets the circle: y = 0, 4.9 and 14.7 m. The scene stops at the last. The circle is not a body, so it is not drawn. The strobe marks every half second.
+Three balls start at rest at the top. Down the diameter has (0, −9.82) m/s²; the two chord balls have g cos θ along their chords, (4.25, −7.37) and (4.25, −2.46) m/s². Watches mark each where its chord meets the circle; the strobe marks every half second. The step is 1 ms.
 
 ### Look
 
-At t = 0 s, the three balls are at (0, 19.6) m, at rest. The calculator gives the same place for each.
+At t = 0 s, the three balls are together at the top, at rest.
 
-At t = 1 s, the Down the diameter is at (0, 14.6948 ± 0.005) m, against the calculator's (0, 14.6899) m. The Chord 30 degrees is at (2.12401 ± 0.0022, 15.9211 ± 0.0037) m, against the calculator's (2.12614, 15.9174) m; the Chord 60 degrees is at (2.12401 ± 0.0022, 18.3737 ± 0.0013) m, against (2.12614, 18.3725) m. Each ball has fallen along its chord, and the three have the same speed along their chords.
+At t = 1 s, the diameter ball has fallen 4.9 m; the 30° ball is at (2.12, 15.92) m and the 60° ball at (2.12, 18.37) m. In the calculator the three lie at every moment on one circle through the top, ½gt² across.
 
-At t = 1.998 s, the three landing events are noticed, each in the same window, 1.998 ± 0.0011 s, from 1.9969 s to 1.9991 s. The window holds the calculator's 1.99794 s for each, so all three are validated. The scene stops at 1.999 s, with the balls at their chords' ends: the Chord 30 degrees is at (8.49181 ± 0.0043, 4.89175 ± 0.0074) m, against (8.49606, 4.88439) m; the Chord 60 degrees at (8.49181 ± 0.0043, 14.6973 ± 0.0025) m, against (8.49606, 14.6948) m. The two chord balls meet the circle at the same place, and the diameter ball is at the bottom of its fall, at (0, −0.011 ± 0.0099) m.
+At t = 1.998 s, all three reach the big circle together: the diameter ball at the bottom, the 30° ball at (8.49, 4.89) m and the 60° ball at (8.49, 14.70) m, moving at 19.6, 17.0 and 9.8 m/s.
 
 ### What it shows
 
-Galileo's theorem of chords: the times of descent along all chords from the top of a vertical circle are equal. A steeper chord is longer, and its acceleration is larger in the same proportion. It also shows that from rest, under a constant acceleration, a body moves in a straight line along it, whatever its direction: two components, one straight path. In the calculator, at every moment the three balls lie on one circle through the top, ½gt² across. The strobe marks show it every half second.
-
-The 2D/3D switch: the scene is a plane, and a line refuses it, because the balls move along x and y. Set to space, all three keep z = 0, the sandbox adds that zero to its readings, and the numbers stay the same.
+Galileo's theorem of chords: descent along every chord from the top of a vertical circle takes the same time. A longer chord is steeper, and its acceleration is larger in the same proportion. Each ball, from rest under a constant acceleration, moves in a straight line along that acceleration.
 
 ### Try
 
-Add a fourth ball on a chord 45° from the vertical, with a = `polar(9.820223 cos 45°, −45°)`, and watch for y = 9.8 m. The prediction is that it reaches the circle at its widest point, (9.8, 9.8) m, at 1.99794 s. The run's window is 1.998 ± 0.0011 s, validated, and at the stop, 1.999 s, the fourth ball is at (9.8055 ± 0.005, 9.7945 ± 0.005) m.
+Add a ball on the 45° chord, a = polar(9.82 cos 45°, −45°), watched at y = 9.8 m: it reaches the circle's widest point, (9.8, 9.8) m, at the same 1.998 s. Make the circle four times as tall: every ball takes twice as long, 3.996 s.
 
-Then make the circle four times as tall: the top at (0, 78.4) m, the chords' ends at y = 19.6 and 58.8 m. The prediction is that every ball takes twice as long, 3.99588 s. The run's window is 3.996 ± 0.0011 s, validated, and the scene stops at 3.997 s.
+### Where the model stops
+
+The balls slide on the chords with no friction and no rolling (A0.14); a rolling ball takes 5/7 of each acceleration and every time grows by √(7/5), equally on every chord.
 
 ### Build it yourself
 

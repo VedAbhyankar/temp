@@ -1,30 +1,34 @@
 ### The question
 
-The Patriot's gate drifted because its register kept a tenth of a second to 23 binary places, and the places were a set count (A0.44). What if the register had no least count: a clock that holds a tenth of a second as the real number it is?
+The Patriot's range gate drifted because its register held a tenth of a second to 23 binary places (A0.44). What if the register had no least count?
 
 ### The calculator's answer
 
-With no cut the register's tick is 0.1 s whatever the count of ticks, so the lag n (tick - held tick) is 0 at every hour, within the range of the tick's own representation. The gate holds: its speed is the Scud's, and the gate error at 100 h is 0 ± 1e-4 m, against our universe's 575.546 m (the cut) in the run PATRIOT_CLOCK.
+After n ticks the lag is n × (0.1 s − held tick). The cut register holds a tick 9.54 × 10⁻⁸ s short, and its lag reaches 0.343 s after 3.6 × 10⁶ ticks. A register with no least count holds 0.1 s itself: the bracket is zero, and so is the lag, however many ticks pass.
 
 ### In the scene
 
-The scene of PATRIOT_CLOCK bent before the run to A0.44 "exact": the register's held tick is 0.1 s itself, with the radius of the decimal 0.1. The register still counts whole ticks (A0.46), and its places count, 23, is kept in the scene and used by no cut. In our universe no call asks for it: A0.44 says a register keeps a set count of binary places, and the bend to "exact" is refused until A0.44 is bent.
+The PATRIOT_CLOCK scene with A0.44 bent to "exact": a Scud and the range gate fly side by side, stepped in 360 s; the run stops at 100 h.
 
 ### Look
 
-At t = 1 h the lag reads 0 s, the gate 0.000000 ± 1.4e-8 m from the Scud; in PATRIOT_CLOCK the lag is 0.00343323 s and the gate 5.7555 m behind.
+At t = 1 h, the lag reads 0 s and the gate sits on the Scud; PATRIOT_CLOCK's cut lags 3.43 ms and 5.76 m.
 
-At t = 20 h the lag is 0 s; the cut's 0.0686646 s and 115.109 m.
+At t = 20 h, the lag is 0 s; the cut's 68.7 ms and 115.1 m.
 
-At t = 100 h the lag is 0 s and the gate error 0 ± 9.7e-5 m: the 575.546 m of PATRIOT_CLOCK, 0.343323 s of the clock, is the price of 23 binary places.
+At t = 100 h, the lag is 0 s and the gate within 0.1 mm of the Scud, the rounding of positions 6 × 10⁸ m long; the cut's 0.343 s and 575.5 m.
 
 ### What it shows
 
-The lag is the whole of the Patriot's failure, and it vanishes with the least count. A real register of unbounded places is no computer; the lesson of the Patriot is that a least count is a price chosen, and the run beside PATRIOT_CLOCK's puts a figure on it: 575.5 m at 100 h, 5.76 m at 1 h. The remaining uncertainty is the float's own rounding, 1e-4 m after 3.6 million ticks, which A0.8's ranges carry.
+The lag is the whole of the Patriot's failure, and it vanishes with the least count. Set beside PATRIOT_CLOCK, the run puts a price on 23 binary places: 5.76 m of gate error after 1 h, 575.5 m after 100 h.
 
 ### Try
 
-Set A0.44 to "chop" and the places to 24: the lag changes by the run's figure, 0.6 x 2^-24 s a tick against 0.8 x 2^-23 s, so it does not halve exactly. Set it to "nearest": CLOCK_THAT_ROUNDS.
+Set A0.44 to "chop" with 24 places: the cut drops 0.6 of a unit of 2⁻²⁴ s, and the lag falls to 3/8 of the 23-place figure, 0.129 s at 100 h.
+
+### Where the model stops
+
+An alternate universe (A0.44 bent): every computer's register has a set count of places.
 
 ### Build it yourself
 

@@ -1,38 +1,34 @@
 ### The question
 
-A shot fired at 45 degrees over level ground lands R = v^2 / g away in the uniform field, where the Earth's pull is the same everywhere. How far can that model be trusted? Shots to 1, 10 and 100 km show where the uniform field stops describing the pull.
+A shot at 45° over level ground lands R = v²/g away when the Earth's pull is the same everywhere. Shots to 1, 10 and 100 km: how far can that uniform field be trusted?
 
 ### The calculator's answer
 
-The uniform field has the pull g_R = 9.82022 m/s^2 everywhere and pointing straight down. The true pull points to the Earth's centre, so over a ground distance d it turns by d / R, with R = 6371 km the Earth's radius. The uniform field misses it by g_R sin(d / R), whose first omitted term is g_R d / R (`turning_model_error`). Its size over the three shots: 1.54e-3, 1.54e-2 and 0.154 m/s^2, which are 1.6e-4, 1.6e-3 and 1.6e-2 of g. A shot's top also rises above the surface, by a quarter of its range for a 45-degree launch, and the field's change with height is 2 g_R dh / R, the first omitted term of the uniform field over that height (`uniform_field_model_error`): 7.7e-4, 7.7e-3 and 7.7e-2 m/s^2 for the three tops at 250 m, 2.5 km and 25 km.
-
-For a 45-degree launch the speed that lands the shot at R is v = sqrt(R g): 99.10 m/s for 1 km, 313.37 m/s for 10 km and 990.97 m/s for 100 km. The flight takes sqrt(2) v / g: 14.27 s, 45.13 s and 142.71 s.
+For a 45° launch, v = √(Rg): 99.1, 313.4 and 991.0 m/s, in the air for √2 v/g = 14.27, 45.13 and 142.71 s. The true pull points at the Earth's centre, so over a ground distance d its direction turns by d/R⊕, R⊕ = 6371 km; the uniform field misses that by about g d/R⊕: 0.0015, 0.015 and 0.15 m/s², 0.016 %, 0.16 % and 1.6 % of g. Each shot's top, a quarter of its range up, adds the pull's weakening with height, 2g h/R⊕: 0.0008, 0.008 and 0.08 m/s².
 
 ### In the scene
 
-A plane of two axes, stepped every millisecond. Three Bodies start at the origin, each with v = polar(sqrt(R g), 45 degrees) and a = (0, -surface_pull(earth)). Each shot carries two model errors, its top's uniform-field error and its ground's turning error, each under its own label. A watch asks when each body reaches y = 0, and the scene stops at 150 s, after the last landing.
+Three shots leave the origin at their speeds and 45° with the Earth's surface pull, each carrying its two model errors. Watches mark the landings; the run stops at 150 s. The step is 1 ms.
 
 ### Look
 
-At t = 14.27 s, the 1 km shot lands: the calculator's place is (1000.0, 0.0) m with a range of 1e-5 m: the shot lands where the uniform field said it would. Its turning error, 1.5e-3 m/s^2, is so small that its effect on the range is below the step's own error.
+At t = 14.27 s, the 1 km shot lands 1000 m out. The 10 km shot is 2.16 km up, the 100 km shot 9 km up.
 
-At t = 45.13 s, the 10 km shot lands, and the place is (10 000.0, 0.0) m: the turning error of 0.0154 m/s^2 has not yet changed the range visibly at the ranges' precision.
+At t = 45.13 s, the 10 km shot lands 10 km out. The 100 km shot is still climbing, 21.6 km up.
 
-At t = 142.71 s, the 100 km shot lands: the window of the watch is 142.71 ± 0.0015 s and holds the calculator's 142.70997 s. The place there is (100 000.0, 0.0) m. The window of the position is 100 000.37 ± 1.05 m. That range holds the simulation's own step error; the model errors are carried beside it, and are not in its width.
-
-The three landings look equal in their model error: the error on the range is set by the distance, and the field's error grows by ten for each ten times the range, from 1.5e-3 to 0.15 m/s^2.
+At t = 142.71 s, the 100 km shot lands 100 km out, falling at 991 m/s. It rose to 25 km, above three quarters of the atmosphere.
 
 ### What it shows
 
-The uniform field gives exact landings here because the launch and the field are built together: the speed was chosen from the uniform field's own range. The question is what the true pull, pointing to the Earth's centre, would do to the same shot, and the turning error is the first measure of that. At 1 km it is below one part in 6000 of g and the shot is safe. At 100 km it is 1.6 % of g, and the true landing moves by an amount of the order of the error on the range, which the model cannot show. Tier 5 gives the shot by the planet's point-mass pull, and this member stops at the carried error.
-
-The model's breakdown is the range at which the error is no longer small against the physics the reader wants: the error rises linearly with the distance, so the breakdown sits at a range.
+The model error of the uniform field grows in proportion to the distance: one part in 6000 of g over 1 km, 1.6 % over 100 km. The landings above are the uniform field's by construction, since each speed was chosen from it; the carried error says how far the true Earth's pull would move them, and at 100 km that is no longer small.
 
 ### Try
 
-The model error equals 1.6 % of g at 100 km. At what range does the turning error reach 10 % of g? Setting the error to 0.1 g: g_R d / R = 0.1 g_R, so d = 0.1 R = 637 km. Predicted outcome: a shot of that range is one a reader cannot trust in the uniform field.
+Ask at what range the turning reaches 10 % of g: g d/R⊕ = 0.1 g gives d = 637 km. Launch the 100 km shot at 30° with the speed for 100 km: the turning error over the same ground stays 0.15 m/s².
 
-Set the launch to 30 degrees at 100 km: the speed for that range is larger, the flight takes longer, and the turning error over the same ground stays the same, since it depends on d alone.
+### Where the model stops
+
+The uniform field (A0.14) and no air: a 991 m/s shell in real air loses most of its range to drag; the planet's own pull, pointing at its centre, is Tier 5's.
 
 ### Build it yourself
 

@@ -4,31 +4,33 @@ A bicycle wheel on a stand is spun up from rest at a steady 4 rad/s². How does 
 
 ### The calculator's answer
 
-The valve sits at R = 0.336 m, the radius of a 700×25c tyre's rim and tread (ISO 5775 gives the 622 mm bead seat; the tyre adds about 25 mm each side, so 0.336 m is illustrative to the millimetre). Its angle is θ = ½αt², its rate θ̇ = αt. The general split gives a tangential part dv/dt = Rα = 1.344 m/s² at every moment, and a normal part v²/ρ = Rθ̇² = R α² t², which grows as the square of the time: 5.376 m/s² at 1 s, 33.6 m/s² at 2.5 s, 134.4 m/s² at 5 s. At 5 s the rim moves at Rαt = 6.72 m/s. The acceleration starts along the path and swings toward the hub: the angle between a and the inward normal is arctan(Rα / Rθ̇²) = arctan(1/(αt²)), 45° at t = 0.5 s.
+The valve sits at R = 0.336 m, a 700×25c wheel's rim and tyre (ISO 5775's 622 mm bead seat plus about 25 mm each side). Its rate is θ̇ = αt, its speed Rαt. The part along the path is dv/dt = Rα = 1.344 m/s² at every moment; the part across it is v²/ρ = Rα²t², growing as t²: 5.376 m/s² at 1 s, 33.6 at 2.5 s, 134.4 at 5 s. The two are equal at t = 0.5 s, where the acceleration points 45° off the hub.
 
 ### In the scene
 
-A flat scene with one prescribed path, the Valve, on a circle of 0.336 m about the hub at the origin, from rest, read every 10 ms. The pole is the hub. The scene stops at 5 s.
+A prescribed path, the Valve, on a circle of 0.336 m about the hub, from rest. The readings split the acceleration along and across the path, and radially and transversely about the hub. The run stops at 5 s. The step is 10 ms.
 
 ### Look
 
-Show the tangential and normal parts of the acceleration.
+At t = 0 s, the valve is at rest, accelerating at 1.344 m/s² along the way it will move. With no motion there is no direction of motion, and the sandbox refuses the split into T and N (A1.21); about the hub, a_θ = 1.344 m/s² and a_r = 0.
 
-At t = 0 s, the valve is at rest at (0.336, 0) m. Its acceleration is (0, 1.344) m/s², along the way it will move. The readings refuse the split: the speed is 0 m/s, so the valve has no direction of motion, and T, N and ρ do not exist there (A1.21). The polar split still holds: a_r = 0 and a_θ = rθ̈ = 1.344 m/s².
+At t = 1 s, the valve moves at 1.344 m/s; the across part, 5.376 m/s², is four times the along part.
 
-At t = 1 s, the valve moves at 1.344 m/s. dv/dt = 1.344 m/s², v²/ρ = 5.376 m/s², and ρ = 0.336 m, the wheel's radius. The two parts are drawn at right angles, the normal one four times the longer.
+At t = 2.5 s, at 3.36 m/s, the across part is 33.6 m/s²; about the hub a_r = −33.6 and a_θ = 1.344 m/s², the same split, since on a circle N = −ê_r.
 
-At t = 2.5 s, θ̇ = 10 rad/s, v = 3.36 m/s. dv/dt is still 1.344 m/s²; v²/ρ = 33.6 m/s². About the hub, a_r = −33.6 m/s² and a_θ = 1.344 m/s²: on a circle the polar split and the intrinsic split are one split, with N = −ê_r.
-
-At t = 5 s, θ̇ = 20 rad/s, v = 6.72 m/s, dv/dt = 1.344 ± 2.2e-11 m/s², v²/ρ = 134.4 ± 2.6e-11 m/s². The acceleration points almost at the hub.
+At t = 5 s, at 6.72 m/s, the across part is 134.4 m/s², a hundred times the along part, and the acceleration points almost at the hub.
 
 ### What it shows
 
-dv/dt changes the speed and v²/ρ turns the velocity; the two are independent. A wheel spun up at a steady rate has a constant tangential part and a normal part that grows as t².
+dv/dt changes the speed and v²/ρ turns the velocity, independently. A wheel spun up at a steady rate has a constant along part and an across part that grows as t².
 
 ### Try
 
-Spin it up at 1 rad/s²: at 5 s the rim moves at 1.68 m/s, dv/dt = 0.336 m/s² and v²/ρ = 8.4 m/s².
+Spin it up at 1 rad/s²: at 5 s the valve moves at 1.68 m/s, with 0.336 m/s² along and 8.4 m/s² across.
+
+### Where the model stops
+
+The path is prescribed (A1.20); the torque that spins the wheel up is Tier 6's.
 
 ### Build it yourself
 

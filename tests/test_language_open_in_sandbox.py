@@ -92,3 +92,17 @@ def test_a_file_without_the_language_line_is_not_the_new_language():
 
     assert is_language_1("language 1\nscene \"x\"\n")
     assert not is_language_1("scene \"x\"\nlanguage 1\n")
+
+
+def test_a_presets_own_program_opens_with_its_explainer_and_the_program_below_it(window):
+    assert window.open_program(ROOT / "worlds" / "tier1" / "CLIMB_IN_A_CROSSWIND.scene")
+    shown = window.explainer.browser.toPlainText()
+    assert shown.index("The question") < shown.index("Where the model stops") < shown.index("Program")
+    assert "CLIMB_IN_A_CROSSWIND.scene, as the compiler read it" in shown
+    assert window.preset.description.startswith("Climbing at")
+
+
+def test_a_program_of_no_preset_keeps_the_compilers_text_alone(window):
+    assert window.open_program(EXAMPLES / "HUYGENS_SECOND.scene")
+    shown = window.explainer.browser.toPlainText()
+    assert "The program, as the compiler read it" in shown and "The question" not in shown

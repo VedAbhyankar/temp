@@ -1,32 +1,34 @@
 ### The question
 
-A circle is the set of places at one distance from its centre. In a universe whose distance is the taxicab one (A1.3) and whose speed is read by the taxicab norm (A1.26), what is the circle, and what is the acceleration of a body that goes round it? The circular-motion law a = v^2 / r needs a radius and a speed read in one norm; what happens when the two are read in another?
+A circle is the set of places at one distance from a centre. In a universe whose distance and speed are read by the taxicab norm (A1.3, A1.26 bent), what is the circle, and what is the acceleration of a body that goes round it?
 
 ### The calculator's answer
 
-The taxicab circle of radius R = 10 m about the origin is the diamond with corners (10, 0), (0, 10), (-10, 0) and (0, -10) m. Each side has taxicab length 20 m, so the circumference is 80 m and the ratio of circumference to diameter is 80 / 20 = 4, where a Euclidean circle gives pi = 3.14159. A body that goes round it in T = 8 s at constant speed moves along each side in 2 s, with velocity (-5, 5), (-5, -5), (5, -5) and (5, 5) m/s on the four sides. Its taxicab speed is |-5| + |-5| = 10 m/s on every side. Between the corners its acceleration is zero; at each corner the velocity turns through 90 degrees in a step, so the acceleration is a kick, and v^2 / r has no value on the sides (its normal part is zero) and none at the corners. Each kick is (0, -10) m/s, or its like, every 2 s.
-
-In a Euclidean world the same period and radius for a true circle give v = 2 pi R / T = 7.854 m/s and a = v^2 / R = 6.169 m/s^2 `[hand]`.
+The taxicab circle of radius 10 m about the origin is the diamond with corners (±10, 0) and (0, ±10) m. Each side has taxicab length 20 m, so the circumference is 80 m and its ratio to the diameter is 4, where Euclid's circle gives π. A body going round in 8 s runs each side in 2 s at (−5, 5), (−5, −5), (5, −5) and (5, 5) m/s, a taxicab speed of 10 m/s. Along a side its acceleration is zero; at each corner the velocity turns 90° at once, a kick of 10 m/s.
 
 ### In the scene
 
-A plane of two axes, stepped every millisecond. Before the run A1.3 (the distance) and A1.26 (the norm of a speed) are bent to the taxicab norm. A path of kind `polygon` (Newton's polygon, the same construction as the polygon of kicks of Principia Book I, Proposition 1) takes four kicks about the origin in one period of 8 s, with its vertices at the taxicab distance 10 m from the origin. The run stops at 8 s, one turn.
+A plane with A1.3 and A1.26 bent to the taxicab norm. A path of kind `polygon` takes four kicks about the origin in one period of 8 s, its corners 10 m from the origin by the taxicab distance. The run stops at 8 s. The step is 1 ms.
 
 ### Look
 
-At t = 1 s the body is mid-side at (5, 5) m, with velocity (-5, 5) m/s and acceleration zero: the normal part v^2 / rho reads 0 m/s^2, and the curvature is zero on the side.
+At t = 1 s, the body is mid-side at (5, 5) m, moving at (−5, 5) m/s with no acceleration; its speed reads 10 m/s, |v_x| + |v_y|, where Euclid's length would give 7.07 m/s.
 
-At t = 2 s the body is at the first corner, (0, 10) m. Just before, at 1.999 s, its velocity is (-5, 5) m/s; just after, at 2 s, it is (-5, -5) m/s. The velocity jumps by (0, -10) m/s in one step: the acceleration arrow is absent between the corners and a spike at them.
+At t = 2 s, the body reaches the corner (0, 10) m, and its velocity jumps from (−5, 5) to (−5, −5) m/s in one step: the acceleration is absent along the sides and a spike at the corners.
 
-At t = 3 s the body is at (-5, 5) m, going (-5, -5) m/s along the next side. At t = 4 s and t = 6 s it is at the corners (-10, 0) m and (0, -10) m, each kicked as at t = 2 s, and at t = 8 s it is back at (10, 0) m. The path readout reads the speed by the scene's norm (A1.26): on each side the speed reads 10 m/s, the sum |v_x| + |v_y| = 5 + 5 m/s, where Euclid's length would give 7.07107 m/s. Before the fix the readout took Euclid's length in every scene, so it showed 7.07107 m/s here.
+At t = 3 s, it is mid-side at (−5, 5) m on the next side; it passes the corners (−10, 0) and (0, −10) m at 4 s and 6 s, and is back at (10, 0) m at 8 s.
 
 ### What it shows
 
-A circle is not a round thing in every universe: it is the set of places at one distance from a centre, and the distance decides its shape. With the taxicab metric the circle is a diamond, its circumference is four times its diameter, and a body round it has no acceleration along its sides, only kicks at the corners. The law a = v^2 / r holds for a circle because the normal part of the acceleration is the curvature times the squared speed; a diamond has curvature zero on its sides and a delta at its corners, so there is no radius to put in the law. The polygon of kicks is the statement that the circle is the limit of such a polygon as the kicks grow more numerous (Newton's construction in Principia Book I, Proposition 1).
+The shape of a circle comes from the distance: with the taxicab metric it is a diamond with π = 4. A body round it has curvature zero along the sides and kicks at the corners, so a = v²/r has no radius to use. Newton's polygon of kicks (NEWTONS_POLYGON) is the same construction in Euclid's metric, closing on the circle as the kicks multiply.
 
 ### Try
 
-Unbend A1.3 (the metric back to Euclid's): the same path is then the inscribed square of NEWTONS_POLYGON, with a Euclid speed of 7.07107 m/s on each side and a corner kick of 10 m/s. Bend A1.3 to the taxicab metric and A1.26 back to Euclid's norm: the sides still read a Euclid speed of 7.07 m/s, but the distance between the corners is the taxicab one. Set the period to 16 s: each side takes 4 s, and the taxicab speed is 20 m / 4 s = 5 m/s `[hand]`, while the Euclid speed of each side is 3.536 m/s.
+Set A1.3 and A1.26 back to Euclid's: the same path is NEWTONS_POLYGON's inscribed square, at 7.07 m/s a side. Set the period to 16 s: the taxicab speed falls to 5 m/s.
+
+### Where the model stops
+
+An alternate universe (A1.3, A1.26 bent): the dot and cross products stay Euclid's, so the scene's angles and energies keep their usual meaning.
 
 ### Build it yourself
 

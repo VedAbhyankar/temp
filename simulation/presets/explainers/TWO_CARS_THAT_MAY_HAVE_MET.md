@@ -1,34 +1,36 @@
 ### The question
 
-Two cars at 3 m/s, the one ahead five metres in front of the one behind. Do they meet, and when? Each speed is known only to 0.05 m/s, the speedometer's half-unit.
+Two cars drive at 3 m/s, the one ahead 5 m in front. Each speed is known only to ±0.05 m/s, the speedometer's half-unit. Do they meet, and when?
 
 ### The calculator's answer
 
-The gap between the cars is 5 + (3 − 3) t = 5 m if the speeds are exact: they never meet. With speeds known to 0.05 m/s the gap is 5 ± 0.1 t m, so its range first reaches zero at t = 5 / 0.1 = 50 s. Before that the ranges cannot say whether the cars have met, and after it they may have met.
+With exact speeds the gap stays 5 m and they never meet. With each speed known to ±0.05 m/s, the relative speed is 0 ± 0.1 m/s and the gap is 5 ± 0.1t m: from t = 50 s the gap's range reaches zero, and the speedometers can no longer say whether the cars have met.
 
 ### In the scene
 
-Two bodies on one line, "Car ahead" at 5.0 m and "Car behind" at 0.0 m, each at v = 3.0 m/s with a range of ±0.05 m/s and a = 0. A watch asks for the meeting of "Car behind" and "Car ahead" on x, and the scene stops at 80 s.
+Car ahead at 5 m and Car behind at 0 m, each at 3.0 ± 0.05 m/s. A watch asks for their meeting; the run stops at 80 s. The step is 0.01 s.
 
 ### Look
 
-At t = 0 the gap is 5 m, and the ranges are far apart.
+At t = 0 s, the cars are 5 m apart.
 
-At t = 25 s the cars are at 80 ± 1.3 m and 75 ± 1.3 m: the gap is 5 m, and the ranges do not overlap, so they are surely apart.
+At t = 25 s, they are at 80 ± 1.3 m and 75 ± 1.3 m: the ranges are apart, and the cars surely have not met.
 
-At t = 50 s the cars are at 155 ± 2.6 m and 150 ± 2.6 m: the gap's range reaches zero, and they may have met.
+At t = 50 s, they are at 155 ± 2.6 m and 150 ± 2.6 m: the ranges touch, and the cars may have met.
 
-At t = 80 s the cars are at 245 ± 4.1 m and 240 ± 4.1 m, with v = 3 ± 0.051 m/s. The order of the two is undecided.
-
-The meeting watch refuses. The run's message: "the velocity Quantity(0.0, m/s, radius=0.10000000000000053) may be zero within its error range (A0.11): the ranges cannot decide whether it holds (A0.11)". The calculator gives no moment, and the event is not reported.
+At t = 80 s, they are at 245 ± 4.1 m and 240 ± 4.1 m: the ranges overlap by 3.2 m, and their order is undecided. The meeting watch refuses from the start: the relative velocity, 0 ± 0.1 m/s, may be zero (A0.11, A0.19).
 
 ### What it shows
 
-Two ranges that overlap cannot tell a meeting from a near miss. The relative velocity's range holds zero, and a meeting needs the relative velocity to be nonzero (A0.11, A0.19). The sandbox shows the refusal in the Evidence panel, and the explainer's numbers are read from the run.
+Here the ranges are the result. Two cars whose speeds are known to the speedometer's least count may or may not have met, and from 50 s on no reading of these instruments can say which.
 
 ### Try
 
-Narrow the speeds' range to ±0.01 m/s, and the ranges first overlap at 250 s. Widen the gap to 20 m, and they overlap at 200 s.
+Narrow each speed's range to ±0.01 m/s: the ranges first touch at 250 s. Widen the gap to 20 m: at 200 s.
+
+### Where the model stops
+
+Each speed is one fixed value inside its range (A0.13); the cars are points with no length.
 
 ### Build it yourself
 

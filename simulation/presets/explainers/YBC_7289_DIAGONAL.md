@@ -1,34 +1,34 @@
 ### The question
 
-A Babylonian clay tablet, YBC 7289 (dated 1800 to 1600 BC), shows a square of side 30 with its diagonal marked 42;25,35 in sexagesimal, and the ratio 1;24,51,10 beside it. How long is the diagonal of a square of side 30, and is the tablet's number that length?
+The Babylonian clay tablet YBC 7289 (1800 to 1600 BC) shows a square of side 30 with its diagonal marked 42;25,35 in base 60, and beside it the ratio 1;24,51,10. How long is the diagonal of a square of side 30, and is the tablet's number that length?
 
 ### The calculator's answer
 
-The diagonal of a square of side s joins (0, 0) to (s, s), so its length is the square root of s^2 + s^2 = s sqrt(2) (A1.3, Euclid's length). For s = 30 m that is 30 sqrt(2) = 42.42640687 m. The tablet's two numbers in decimal: 42;25,35 = 42 + 25/60 + 35/3600 = 42.42638889, and the ratio 1;24,51,10 = 1.41421296. Their agreement with the calculator's value is a test of the number's precision. The tablet's 42;25,35 stands for the range 42.42638889 ± 1/7200 (half a unit of its last sexagesimal place), and the calculator's 42.42640687 lies inside it, by 1.8e-5 m, a seventh of the half-unit. The ratio stands for 1.41421296 ± 1/432 000 (half a unit of its last place), and sqrt(2) = 1.41421356 lies inside it, by 6.0e-7, again a fraction of the half-unit.
+The diagonal joins (0, 0) to (s, s), so its Euclidean length is √(s² + s²) = s√2 (A1.3). For s = 30 that is 42.426407. The tablet's numbers in decimal: 42;25,35 = 42 + 25/60 + 35/3600 = 42.426389, and 1;24,51,10 = 1.4142130, against √2 = 1.4142136.
 
 ### In the scene
 
-A plane of two axes, stepped every millisecond. One body, Corner, starts at rest at (30, 30) m, with a = (0, 0). The scene stops at 0.001 s, so the reading is a record of the place: the length of the place from the origin, read by the scene's norm. The unit of the tablet's 30 is not written on the tablet. It is taken as 30 m, a labelled assumption: the ratio is dimensionless, so the choice does not change any ratio in the record.
+One body, Corner, at rest at (30, 30) m; the run stops after one step of 1 ms and reads its distance from the origin by the scene's norm. The tablet writes no unit; 30 m is a labelled choice, and no ratio depends on it.
 
 ### Look
 
-At t = 0.001 s the place is (30, 30) m with each component exact. Its length reads 42.4264 m, and its range is 7e-15 m: the scene's norm gives the square root of the sum of the squares, which is Euclid's length (A1.3). The place's two components read 30 m each, so the arrow is the vector (30, 30) and the length is its hypotenuse.
-
-The tablet's number reads 42.42639 m, in the same units. The two agree to the tablet's precision, 1.8e-5 m against its half-unit of 1.4e-4 m.
-
-The same displacement, (30, 30) m, is 60 m in the taxicab norm and 30 m in the max norm. Those readings belong to the bends of A1.3 (`bend A1.3 manhattan`, `bend A1.3 chebyshev`), set in the sandbox; the place does not change, only the measure of its length.
+At t = 0.001 s, the place is (30, 30) m and its length reads 42.4264 m, Euclid's length. The tablet's 42.42639 lies 1.8 × 10⁻⁵ below it.
 
 ### What it shows
 
-The diagonal is one length in three measures. Euclid's length is the one a surveyor's ruler gives, and it is the value of the tablet. A square's diagonal is longer than its side by the factor sqrt(2), an irrational number; the tablet's scribe wrote it in base 60 to six decimal places, which is the precision the calculator's range reproduces. The tablet is evidence that the scribes had a method for square roots, a method Tier 1 does not reconstruct here.
-
-The taxicab length is the sum of the components, so the same diagonal is twice the side. The max length is the larger component, the side itself. Under A1.3 the three measures are three metrics, each with its own unit circle: a circle, a diamond and a square.
+The diagonal of a square exceeds its side by the irrational factor √2, and a scribe some 3700 years ago wrote it to the precision of a six-figure decimal. The same displacement, read by other measures of length, is 60 m by the taxicab metric and 30 m by the max metric; the Babylonian figure is Euclid's.
 
 ### Try
 
-Bend A1.3 to the taxicab metric: the length of the place reads 60 m, and the tablet's 42.43 m no longer matches the diagonal, though the place is unchanged.
+Bend A1.3 to manhattan: the length reads 60 m and the tablet no longer matches, though the place is unchanged. Set the side to 40 m: the diagonal is 56.5685 m, and the tablet's ratio still gives it.
 
-Set the side to 40 m: the diagonal is 56.5685 m, and the tablet's ratio gives the same 1.41421296 with its half-unit of 2.3e-6 unchanged.
+### The measurement
+
+Each of the tablet's numbers is written to its last sexagesimal place, which sets its standard uncertainty: 1.3 × 10⁻⁶ for the ratio and 8.0 × 10⁻⁵ for the diagonal. √2 lies 0.45 standard uncertainties from 1;24,51,10, and 30√2 lies 0.22 from 42;25,35: both agree. The tablet's last place, a least count, decides how sharp a test it is.
+
+### Where the model stops
+
+The tablet's own method of finding the root is not reconstructed here; the run tests its result.
 
 ### Build it yourself
 

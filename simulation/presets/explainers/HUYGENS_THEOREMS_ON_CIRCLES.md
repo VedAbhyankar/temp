@@ -1,34 +1,38 @@
 ### The question
 
-Huygens printed five theorems on the force that keeps a body on a circle (Horologium Oscillatorium, 1673, Part V). Written for an acceleration, the first three say that the acceleration of a body round a circle is v^2 / r, and they say how it depends on the radius, the speed and the period. The fourth and fifth pair the force with the fall: how fast a body falling through a quarter of the diameter must be to match the pull on the circle. What do the runs show of each?
+Huygens printed five theorems on the force that keeps a body on a circle (*Horologium Oscillatorium*, 1673, Part V). For an acceleration, the first three say how it depends on the radius, the speed and the period; the fifth pairs it with a fall. What do eleven circles and a falling body show of them?
 
 ### The calculator's answer
 
-For a circle of radius r at speed v the acceleration is v^2 / r, and at angular speed omega it is omega^2 r, with omega = v / r and period T = 2 pi / omega. Three sweeps follow from this `[hand]`:
+On a circle the acceleration is v²/r = ω²r, with ω = v/r and period T = 2π/ω. Three sweeps follow:
 
-- one speed, v = 3 m/s, radii 1, 2 and 4 m (omega 3, 1.5 and 0.75 rad/s): a = 9, 4.5 and 2.25 m/s^2, falling as the radius grows (Theorem II), with periods 2.094, 4.189 and 8.378 s;
-- one radius, r = 2 m, speeds 1, 2, 3 and 4 m/s (omega 0.5, 1, 1.5 and 2 rad/s): a = 0.5, 2, 4.5 and 8 m/s^2, the square of the speed (Theorem III);
-- one period, T = 2 pi s (omega 1 rad/s), radii 1, 2 and 4 m, with speeds 1, 2 and 4 m/s: a = 1, 2 and 4 m/s^2, growing with the radius (Theorem I).
+- one speed, 3 m/s, on radii 1, 2 and 4 m: 9, 4.5 and 2.25 m/s², falling as the radius grows (Theorem II);
+- one radius, 2 m, at speeds 1, 2, 3 and 4 m/s: 0.5, 2, 4.5 and 8 m/s², the square of the speed (Theorem III);
+- one period, 2π s, on radii 1, 2 and 4 m: 1, 2 and 4 m/s², growing with the radius (Theorem I).
 
-The fall: a body at rest at (5, 0) m with a = (0, -18) m/s^2 reaches speed v = sqrt(2 a h) at a fall h. At h = r / 2 = 1 m with r = 2 m, v^2 = 2 x 18 x 1 = 36, so v = 6 m/s, and the fall takes t = sqrt(2 h / a) = sqrt(1/9) = 0.3333 s `[hand]`. The ball on the circle of radius 2 m at 3 rad/s moves at 6 m/s and has a = v^2 / r = 36 / 2 = 18 m/s^2, the same as the faller's pull. This is Theorem V: the speed gained through a quarter of the diameter is the speed of the circle.
+The fall: a body falling from rest at 18 m/s² through h = 1 m, half the radius of a 2 m circle, reaches v = √(2 × 18 × 1) = 6 m/s in 1/3 s. A ball on that circle at 3 rad/s moves at 6 m/s with v²/r = 18 m/s², the faller's own acceleration (Theorem V).
 
 ### In the scene
 
-A plane of two axes, stepped every millisecond, with eleven paths of kind `circle` about the origin: the three sweeps, and one more circle of radius 2 m at 3 rad/s, the Ball of Theorem V. A body Faller starts at (5, 0) m at rest with a = (0, -18) m/s^2. A watch stops nothing and reports when the Faller reaches -6 m/s on y, and the run stops when it has fallen 1 m, at half the radius of the Ball.
+Eleven prescribed circles about the origin, the three sweeps and the Ball of Theorem V (2 m at 3 rad/s), and the Faller at (5, 0) m with (0, −18) m/s². Watches mark the Faller at 6 m/s and 1 m down; the run stops at the second. The step is 1 ms.
 
 ### Look
 
-At t = 0 the paths lie at (r, 0) m, the Ball at (2, 0) m with velocity (0, 6) m/s. The readings table sets each path's a = v^2 / r beside its radius and speed: the three columns of the first sweep read 9, 4.5 and 2.25 m/s^2; of the second, 0.5, 2, 4.5 and 8 m/s^2; of the third, 1, 2 and 4 m/s^2. The tangential acceleration is zero on every circle, so the whole acceleration is the normal part v^2 / rho, with rho = r.
+At t = 0 s, the readings set each circle's acceleration beside its radius and speed: 9, 4.5 and 2.25 m/s² for the first sweep; 0.5, 2, 4.5 and 8 m/s² for the second; 1, 2 and 4 m/s² for the third. On every circle the acceleration is wholly normal.
 
-The Faller reaches 6 m/s, the same speed as the Ball, at t = 1/3 s = 0.33333 s, its closed form from rest at 18 m/s^2 (v = -18 t). Its window, 0.3335 +- 0.00051 s, holds that moment, and the watch is validated. At the same instant it has fallen 1 m, y = -9 t^2 = -1 m; the window of that watch, 0.334 +- 0.0011 s, holds 1/3 s too. The Ball's normal part is 18 +- 2e-13 m/s^2, and the Faller's is its weight, 18 m/s^2. The stop is the end of the step that notices the event, as it is for every watch (A0.28): the run's speed there, 6.012 m/s, is one step past the event, the Euler step of 0.001 s overshooting the exact 0.33333 s by 0.0007 s. The event itself is located by its window and its calculator: at 0.333333 s the Faller is at −1.000 m, moving at 6.000 m/s.
+At t = 0.334 s, the Faller has fallen 1 m and reached 6 m/s, the Ball's speed, at the 1/3 s worked out above, and the run stops. The Ball's acceleration toward the centre reads 18 m/s², the Faller's pull.
 
 ### What it shows
 
-The acceleration of a circle depends on the three quantities in the one law: the period, the speed and the radius are not independent (v = omega r). Huygens's three theorems say the square of the speed grows with the radius at one period (Theorem I), and that at one speed the acceleration falls with the radius (Theorem II): both are v^2 / r read in a different sweep. The fall gives the same quantity as a motion: a body falling through half the radius gains the speed of the circle, and the pull that holds the body on the circle is the weight it would have falling the same distance.
+Huygens's three theorems are v²/r read along three sweeps, since speed, radius and period are tied by v = ωr. The fifth gives the same quantity as a motion: a body falling through half the radius under the circle's own acceleration gains the circle's speed.
 
 ### Try
 
-Set the Ball's rate to 6 rad/s at radius 2 m: its speed is 12 m/s and a = 72 m/s^2. Set the Faller's acceleration to 18 m/s^2 with a fall of 4 m: it reaches 12 m/s at 0.67 s, the Ball's speed. Set the Faller's pull to 9 m/s^2 with its fall still 1 m: it reaches 4.24 m/s at 0.47 s, and the Ball's speed of 6 m/s is not reached at 1 m, so the identity fails for the wrong pair.
+Set the Ball to 6 rad/s: 12 m/s and 72 m/s². The Faller then needs a fall of 4 m, half its radius times four, to reach 12 m/s.
+
+### Where the model stops
+
+The circles are prescribed (A1.20); Huygens's force is the cause of the acceleration, Tier 2's subject.
 
 ### Build it yourself
 
