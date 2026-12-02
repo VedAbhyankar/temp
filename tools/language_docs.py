@@ -15,6 +15,7 @@ constructs, functions, units, tools and error index, one page per error code, an
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import shlex
@@ -34,6 +35,7 @@ REFERENCE = LANGUAGE / "reference"
 ERRORS = REFERENCE / "errors"
 TABLES = ROOT / "simulation" / "language" / "tables"
 GOLDEN = ROOT / "tests" / "language" / "golden"
+GOLDEN_LINK = ROOT / "tests" / "language" / "golden_link"
 ACCEPTED = ROOT / "tests" / "language" / "accepted"
 CORPUS = ROOT / "tests" / "language" / "corpus" / "tier0"
 SPEC = ROOT / "docs" / "project" / "plans" / "language_spec.md"
@@ -45,7 +47,7 @@ WORLD_COMMAND = "python tools/world.py"
 HEADER = 'language 1\nscene "Example"\n'
 STOP = "stop at 1 s\n"
 DIMENSION_SYMBOLS = (("mass", "M"), ("length", "L"), ("time", "T"), ("current", "I"), ("temperature", "Θ"))
-COMMANDS = ("check", "fmt", "lower", "explain", "bends", "pin", "run", "ask")
+COMMANDS = ("check", "fmt", "lower", "explain", "bends", "pin", "compile", "link", "build", "render", "run", "ask")
 RULE_START = re.compile(r"^([A-Z]\d+[a-z]?)\. ")
 GOLDEN_NAME = re.compile(r"^(E\d{3})[a-z]?_.+\.scene$")
 
@@ -380,6 +382,9 @@ def _golden_cases(code: str) -> list:
         found = GOLDEN_NAME.match(scene.name)
         if found and found.group(1) == code:
             cases.append((scene, scene.with_suffix(".out")))
+    for obj in sorted(GOLDEN_LINK.glob("*.form.json")):  # the link's cases: an object file and the link's output
+        if obj.name.startswith(code + "_"):
+            cases.append((obj, obj.with_name(obj.name[: -len(".form.json")] + ".out")))
     return cases
 
 
@@ -430,9 +435,16 @@ def error_page(entry: dict) -> str:
     if not cases:
         out.append("No refused case of this code is in the golden set yet.\n")
     for scene, output in cases:
-        out.append(f"The program `{scene.name}`, from `tests/language/golden/`:\n")
-        out.append(_fence(scene.read_text(encoding="utf-8"), "scene"))
-        out.append("The checker prints:\n")
+        if scene.name.endswith(".form.json"):
+            externals = json.loads(scene.read_text(encoding="utf-8"))["externals"]
+            out.append(f"The object file `{scene.name}`, from `tests/language/golden_link/` (its externals; the form "
+                       "it holds is a compiled program):\n")
+            out.append(_fence(json.dumps(externals, indent=2, ensure_ascii=False), "json"))
+            out.append("The link prints:\n")
+        else:
+            out.append(f"The program `{scene.name}`, from `tests/language/golden/`:\n")
+            out.append(_fence(scene.read_text(encoding="utf-8"), "scene"))
+            out.append("The checker prints:\n")
         out.append(_fence(output.read_text(encoding="utf-8"), "text"))
     out.append("## Corrected example\n")
     accepted = [ACCEPTED / f"{rule}.scene" for rule in rules if (ACCEPTED / f"{rule}.scene").exists()]
@@ -495,6 +507,10 @@ INVOCATIONS = {
     "explain": ["explain", "tests/language/corpus/tier0/BALL_DROP.scene"],
     "bends": ["bends", "A1.14"],
     "pin": ["pin", "--check"],
+    "compile": ["compile", "tests/language/golden/E401c_target_time.scene"],
+    "link": ["link", "tests/language/golden_link/E715_record_gone.form.json"],
+    "build": ["build", "tests/language/golden/E401c_target_time.scene"],
+    "render": ["render", "no_such.world", "--out", "film"],
     "run": ["run", "tests/language/corpus/tier0/BALL_DROP.scene"],
     "ask": ["ask", "tests/language/corpus/tier0/BALL_DROP.scene", "Ball.y at 1 s"],
 }
@@ -503,7 +519,7 @@ INVOCATIONS = {
 def tools_page() -> str:
     page = REFERENCE / "tools.md"
     out = [f"# The command line\n\n{_banner(page)}"]
-    out.append(f"`{WORLD_COMMAND}` is the scene language's command line. It takes one of eight subcommands, each "
+    out.append(f"`{WORLD_COMMAND}` is the scene language's command line. It takes one of {len(COMMANDS)} subcommands, each "
                "named in its synopsis below. An unknown subcommand or a malformed command line exits 2 and prints the "
                "usage. The subcommands read the programs in their argument, and the standard library and "
                "`simulation/language` are all they use.\n")
@@ -552,6 +568,9 @@ def index_page() -> str:
     out.append(f"- [The command line]({_rel(page, REFERENCE / 'tools.md')}): each subcommand of "
                f"`{WORLD_COMMAND}`.\n")
     out.append(f"- [The error codes]({_rel(page, ERRORS / 'index.md')}): each code, its rule and its examples.\n")
+    out.append("## The toolchain\n")
+    out.append(f"- [Program, object, artifact]({_rel(page, LANGUAGE / 'tools' / 'toolchain.md')}): how a program is "
+               "compiled, linked and run, opened or filmed from its artifact.\n")
     out.append("## The design\n")
     out.append(f"The design is in the specification, [docs/project/plans/language_spec.md]({_rel(page, SPEC)}).\n")
     return "\n".join(out)

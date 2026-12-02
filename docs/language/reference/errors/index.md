@@ -117,6 +117,8 @@ Each code is one refusal of the checker. The codes are grouped by phase, in the 
 | [E703](E703.md) | the parts include one another: P1 ... Pn | [S46](../../../project/plans/language_spec.md) |
 | [E704](E704.md) | the part has no param NAME | [S44](../../../project/plans/language_spec.md) |
 | [E705](E705.md) | the part PATH has no entry in worlds/scene.lock | [S45](../../../project/plans/language_spec.md) |
+| [E706](E706.md) | the part PATH was compiled at H, and worlds/scene.lock holds H' | section 12.1 |
+| [E707](E707.md) | the function NAME is not in the engine's function table | section 12.1 |
 
 ## Data
 
@@ -126,6 +128,7 @@ Each code is one refusal of the checker. The codes are grouped by phase, in the 
 | [E712](E712.md) | the dataset KEY has no measurement "L" | [S16](../../../project/plans/language_spec.md) |
 | [E713](E713.md) | the measurement "L" was printed with no uncertainty (A0.40) | [S16](../../../project/plans/language_spec.md), [D13](../../../project/plans/language_spec.md) |
 | [E714](E714.md) | the measurement "L" is an upper limit | [S16](../../../project/plans/language_spec.md) |
+| [E715](E715.md) | the record dataset KEY "L" is not in simulation/datasets | section 12.1 |
 
 ## Params
 
