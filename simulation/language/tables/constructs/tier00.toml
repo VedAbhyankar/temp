@@ -125,8 +125,8 @@ example = "clock register 0.1 s places 23"
 #    add_rigid_body are conditioned on their deciding property. add_object is conditioned on `unless_any` of mass, gm and
 #    rate (K2, B23: a body with none of them is made by add_object alone). Mass with shape is the lowering's order of
 #    S32: add_rigid_body is made where shape is stated, and E423 refuses the two together.
-#  - shape: add_rigid_body names the slot `shape`, whose row K8 adds; until then `shape` is not a slot, so a body
-#    with a shape gives E222 (signatures.check reads a block's property against the table's properties).
+#  - shape, angle and omega: K8 (tier06.toml) adds their rows, the body's block lists them, and the four add_rigid_body
+#    templates above build the shape (K8 re-opens this row for them, logged in the sprint's commit).
 #  - the matcher (B17) checks a block's properties only against rows of their own; a body's x, v, a, mass, ... are
 #    slots, so signatures.check reports them as E222. The test strips the slot properties and checks their names
 #    against the slots. B17 must read an owner's slots (I6) before the body's example can pass unfiltered.
@@ -143,6 +143,7 @@ example = "clock register 0.1 s places 23"
 [[construct]]
 word = "body"
 forms = ["body <name>"]
+block = ["shape", "angle", "omega"]  # K8: the properties of tier06.toml
 slots.name = { type = "text", required = true }
 slots.x = { type = "vector m", required = false, default = "zero", assumption = "none" }
 slots.v = { type = "vector m/s", required = false, default = "zero", assumption = "none" }
@@ -157,12 +158,17 @@ tier = "0"
 assumption = "A0.14"
 since = 1
 # S32's choice by the deciding property. add_object is the case with none of rate, gm or mass (see the open points).
+# K8: a body with a shape is made by add_rigid_body alone (the mass templates are `unless` the shape); its shape is
+# built by the shape's builder (build_param names the Scene's `shape` argument), one template per shape.
 calls = [
   { method = "add_object", args = { name = "name", x = "x", v = "v", a = "a" }, unless_any = ["mass", "gm", "rate"] },
   { method = "add_rate_object", args = { name = "name", x = "x", rate = "rate" }, when = "rate" },
-  { method = "add_body", args = { name = "name", x = "x", v = "v", mass = "mass", radius = "radius" }, when = "mass" },
-  { method = "add_body", args = { name = "name", x = "x", v = "v", mass = "none", gm = "gm", radius = "radius" }, when = "gm" },
-  { method = "add_rigid_body", args = { name = "name", x = "x", v = "v", mass = "mass", shape = "shape" }, when = "shape" },
+  { method = "add_body", args = { name = "name", x = "x", v = "v", mass = "mass", radius = "radius" }, when = "mass", unless = "shape" },
+  { method = "add_body", args = { name = "name", x = "x", v = "v", mass = "none", gm = "gm", radius = "radius" }, when = "gm", unless = "shape" },
+  { method = "add_rigid_body", args = { name = "name", x = "x", v = "v", mass = "mass", orientation = "angle", omega = "omega" }, when = "shape", if = { shape = "disc" }, build = "physics.rotation.shapes.Disc", build_args = { radius = "disc_radius" }, build_param = "shape" },
+  { method = "add_rigid_body", args = { name = "name", x = "x", v = "v", mass = "mass", orientation = "angle", omega = "omega" }, when = "shape", if = { shape = "box" }, build = "physics.rotation.shapes.Box", build_args = { width = "box_width", height = "box_height" }, build_param = "shape" },
+  { method = "add_rigid_body", args = { name = "name", x = "x", v = "v", mass = "mass", orientation = "angle", omega = "omega" }, when = "shape", if = { shape = "dumbbell" }, build = "physics.rotation.shapes.Dumbbell", build_args = { length = "dumbbell_length" }, build_param = "shape" },
+  { method = "add_rigid_body", args = { name = "name", x = "x", v = "v", mass = "mass", orientation = "angle", omega = "omega" }, when = "shape", if = { shape = "ring" }, build = "physics.rotation.shapes.Ring", build_args = { radius = "ring_radius" }, build_param = "shape" },
 ]
 say = "A body named {name}."
 slot_say = { x = "{owner} starts at {x}", v = "{owner} moves at {v}", a = "{owner} accelerates at {a}", mass = "{owner}'s mass is {mass}", radius = "{owner}'s radius is {radius}", rate = "{owner}'s rate is {rate}" }

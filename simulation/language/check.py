@@ -378,6 +378,9 @@ class _Checker:
                     break
             seen.append(name)
         for child, name in zip(children, names):
+            if name == "shape" and "mass" not in names and "gm" not in names:  # K8: the Scene's add_rigid_body takes a mass
+                self.error("E423", child.word.span, f"{body} has a shape, and a shape takes a mass (A6.2).",
+                           "give the body a mass, or leave the shape out.")
             if name in ("angle", "omega") and "shape" not in names:
                 self.error("E423", child.word.span, f"{body} has {name}, and {name} needs a shape.",
                            f"leave the {name} out, or give the body a shape.")
