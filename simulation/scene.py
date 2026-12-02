@@ -4011,11 +4011,11 @@ class Scene(
         where neither acts on it."""
         g = self._fields["uniform field"].g if self._acts_on("uniform field", obj) else None
         if planet and self._acts_on("planet", obj):
-            pull = self._planet_pull(obj)
+            pull = self._planet_field_at(obj)
             g = pull if g is None else g + pull
         return g
 
-    def _planet_pull(self, obj):
+    def _planet_field_at(self, obj):
         """The planet's pull per kilogram at the body's place, worked once for each place object: a
         step's last reading (the record) and the next step's first take the same place, and the pull
         is a function of the place, the field, its formulation, the metric and the rounding mode
