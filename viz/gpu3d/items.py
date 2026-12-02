@@ -10,6 +10,7 @@ Both only hold what the view hands them; no physics is computed here.
 from array import array
 
 from PySide6.QtCore import QByteArray
+from PySide6.QtGui import QVector3D
 from PySide6.QtQml import QmlElement
 from PySide6.QtQuick3D import QQuick3DGeometry, QQuick3DInstancing
 
@@ -53,7 +54,8 @@ class BodyInstances(QQuick3DInstancing):
 
 @QmlElement
 class LineGeometry(QQuick3DGeometry):
-    """Line segments: two vertices each, a position and a colour per vertex."""
+    """Line segments drawn from an indexed vertex list: a position and a colour per vertex, and
+    two indices a segment, so a path of L places is L vertices and 2 (L - 1) indices."""
 
     STRIDE = 7 * 4  # three floats of position, four of colour
 
@@ -65,21 +67,17 @@ class LineGeometry(QQuick3DGeometry):
                           QQuick3DGeometry.Attribute.ComponentType.F32Type)  # fmt: skip
         self.addAttribute(QQuick3DGeometry.Attribute.Semantic.ColorSemantic, 12,
                           QQuick3DGeometry.Attribute.ComponentType.F32Type)  # fmt: skip
+        self.addAttribute(QQuick3DGeometry.Attribute.Semantic.IndexSemantic, 0,
+                          QQuick3DGeometry.Attribute.ComponentType.U32Type)  # fmt: skip
         self.segments = 0
 
-    def set_segments(self, vertices):
-        """vertices: floats, seven per vertex (x, y, z, r, g, b, a), two vertices a segment."""
-        table = vertices if isinstance(vertices, array) else array("f", vertices)
-        count = len(table) // 7
-        self.segments = count // 2
-        self.setVertexData(QByteArray(table.tobytes()))
-        if count:
-            xs, ys, zs = table[0::7], table[1::7], table[2::7]
-            self.setBounds(self._vec(min(xs), min(ys), min(zs)), self._vec(max(xs), max(ys), max(zs)))
+    def set_segments(self, vertices, indices):
+        """vertices: array('f'), seven floats a vertex (x, y, z, r, g, b, a); indices: array('I'),
+        two to a segment."""
+        self.segments = len(indices) // 2
+        self.setVertexData(QByteArray(vertices.tobytes()))
+        self.setIndexData(QByteArray(indices.tobytes()))
+        if len(vertices):
+            xs, ys, zs = vertices[0::7], vertices[1::7], vertices[2::7]
+            self.setBounds(QVector3D(min(xs), min(ys), min(zs)), QVector3D(max(xs), max(ys), max(zs)))
         self.update()
-
-    @staticmethod
-    def _vec(x, y, z):
-        from PySide6.QtGui import QVector3D
-
-        return QVector3D(x, y, z)

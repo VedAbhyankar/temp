@@ -190,7 +190,7 @@ class Menus:
 
     def open_gpu3d(self):
         """Open the GPU 3D view beside the solid view (owner note 156), a window the sandbox
-        feeds with what it reads; where Qt Quick 3D is not installed, say so."""
+        feeds with what it reads; where Qt Quick 3D is missing, the status line names it."""
         try:
             from viz.gpu3d.window import Gpu3DWindow
 

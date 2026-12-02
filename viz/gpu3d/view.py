@@ -2,14 +2,14 @@
 
 A prototype of owner note 156. It reads the scene as the solid view reads it: show_state is
 given the snapshot, the watch rows, the paths, the calculator's paths, the strobe marks, the
-selected id and the extents, the same arguments and the same plain data (viz.refresh passes
-both views what it read once), and it draws from them alone; it computes no physics.
+selected id and the extents, the same arguments and the same plain data (viz.refresh hands both views
+the scene as read at the refresh), and it draws from them alone; it computes no physics.
 
 A body is a sphere in its colour, lit by two lights, at its place; its size is its radius where
-it has one, never smaller than DRAWN_LEAST of the scene's extent, and DRAWN_FIXED of it where it
+it has one, at least DRAWN_LEAST of the scene's extent, and DRAWN_FIXED of it where it
 has none: a size of the drawing, no reading. The scene is drawn at one scale, set when it is
 first shown (and by fit()) so that its largest extent is EXTENT scene units; the y axis is up,
-as in the solid view. The paths are lines in each body's colour fading toward the oldest end.
+as in the solid view. The paths are lines in each body's colour.
 The three axes and the ground grid are lines. Drag with the left button to orbit, the wheel to
 zoom, Shift+drag to pan (Qt Quick 3D's OrbitCameraController).
 """
@@ -29,7 +29,6 @@ QML = Path(__file__).with_name("scene.qml")
 EXTENT = 200.0  # the scene's largest extent, in scene units, once fitted
 DRAWN_LEAST = 0.010  # the least a drawn radius is, as a share of the extent
 DRAWN_FIXED = 0.018  # a body without a radius: its drawn radius, as a share of the extent
-FADE = 0.25  # a path's oldest end is this bright against its newest
 AXES = (("#b03a2e", (1, 0, 0)), ("#2e7d32", (0, 1, 0)), ("#1f5fa8", (0, 0, 1)))  # x, y (up), z
 
 
@@ -39,6 +38,16 @@ def values_of(figure):
     return found + (0.0,) * (3 - len(found))
 
 
+_PATTERNS = {}
+
+
+def _segment_pattern(count):
+    """The indices of a path of `count` places: 0 1, 1 2, 2 3, ..., kept for the next frame."""
+    if count not in _PATTERNS:
+        _PATTERNS[count] = [j for i in range(count - 1) for j in (i, i + 1)]
+    return _PATTERNS[count]
+
+
 def rgb(colour):
     """A colour name or '#rrggbb' as three floats in 0..1."""
     c = QColor(colour)
@@ -46,7 +55,7 @@ def rgb(colour):
 
 
 class FrameClock(QObject):
-    """The time between frames the window actually swapped, in seconds."""
+    """The time between frames the window swapped, in seconds."""
 
     def __init__(self, window):
         super().__init__(window)
@@ -142,23 +151,31 @@ class Gpu3DView(QQuickWidget):
         self.sphere_count = len(spheres)
 
     def _draw_trails(self, objects, paths):
-        table = array("f")
+        """Each path as one vertex per place and two indices a segment. A body's three columns
+        are made by comprehensions and laid into the interleaved table by slices, the colour as
+        one repeated vertex, so the work per place stays small in Python."""
+        table, indices = array("f"), array("I")
+        (cx, cy, cz), k = self._centre, self._scale
+        base = 0
         for body in objects:
             found = paths.get(body["id"], ())
-            if len(found) < 2:
+            count = len(found)
+            if count < 2:
                 continue
             red, green, blue = rgb(body["color"])
-            last = len(found) - 1
-            before = self._to_scene(found[0])
-            for i in range(1, len(found)):
-                after = self._to_scene(found[i])
-                a0 = FADE + (1.0 - FADE) * (i - 1) / last
-                a1 = FADE + (1.0 - FADE) * i / last
-                table.extend((*before, red * a0, green * a0, blue * a0, 1.0,
-                              *after, red * a1, green * a1, blue * a1, 1.0))  # fmt: skip
-                before = after
-        self.trails.set_segments(table)
-        self.segment_count = len(table) // 14
+            block = array("f", bytes(self.trails.STRIDE * count))
+            block[0::7] = array("f", [k * (p[0] - cx) for p in found])
+            block[1::7] = array("f", [k * (p[1] - cy) for p in found])
+            block[2::7] = array("f", [k * (p[2] - cz) for p in found])
+            block[3::7] = array("f", [red]) * count
+            block[4::7] = array("f", [green]) * count
+            block[5::7] = array("f", [blue]) * count
+            block[6::7] = array("f", [1.0]) * count
+            table.extend(block)
+            indices.extend(array("I", [base + j for j in _segment_pattern(count)]))
+            base += count
+        self.trails.set_segments(table, indices)
+        self.segment_count = len(indices) // 2
 
     def _draw_axes(self):
         """The three axes through the scene's centre, and a ground grid at y = 0 (or the lowest
@@ -175,4 +192,4 @@ class Gpu3DView(QQuickWidget):
             t = i * half / 5
             table.extend((t, floor, -half, grey, grey, grey, 1.0, t, floor, half, grey, grey, grey, 1.0))
             table.extend((-half, floor, t, grey, grey, grey, 1.0, half, floor, t, grey, grey, grey, 1.0))
-        self.axes.set_segments(table)
+        self.axes.set_segments(table, array("I", range(len(table) // 7)))
