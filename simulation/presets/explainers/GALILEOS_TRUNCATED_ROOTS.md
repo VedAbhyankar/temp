@@ -1,28 +1,36 @@
 ### The question
 
-Galileo's folio 116v carries his own arithmetic. He cut each root to a whole number of punti. What do the written roots say, and how far are they from the exact roots of the numbers he had?
+Galileo's folio 116v carries his own arithmetic: five square roots, each cut to a whole number of punti. Do the written roots hold the exact roots of the numbers he had, and did he cut or round?
 
 ### The calculator's answer
 
-The exact roots are 1306.39, 1329.06, 1460.68, 1131.37 and 1159.66 punti, and each lies in the range [n, n + 1) that Galileo's written n stands for. A rounding would write 1306, 1329, 1461, 1131 and 1160. Two of his five roots (1460 and 1159) are cuts: a rounding would have written them differently.
+The exact roots are 1306.39, 1329.06, 1460.68, 1131.37 and 1159.66 punti. Each lies in [n, n + 1), the range Galileo's written n stands for if he cut. A rounding would have written 1306, 1329, 1461, 1131 and 1160; two of his five, 1460 and 1159, differ from that, so his rule was the cut.
 
 ### In the scene
 
-Five bodies at rest, each at the place its written root stands for: the range [n, n + 1) punti, with the punto between 0.94 mm and 0.9667 mm (the dataset's two readings). A clock steps every 0.001 s and the scene stops at 0.001 s: this is a record, and no motion is needed.
+Five bodies at rest, each at the place its written root stands for: [n, n + 1) punti, with the punto between 0.94 and 0.967 mm. The run stops after one step of 1 ms: the record needs no motion.
 
 ### Look
 
-At t = 0.000 s, the root 1306 punti stands at 1.24554 ± 0.018 m, the root 1329 at 1.26746 ± 0.019 m, the root 1460 at 1.39235 ± 0.02 m, the root 1131 at 1.0787 ± 0.016 m and the root 1159 at 1.1054 ± 0.016 m.
+At t = 0.000 s, the root 1306 stands at 1.246 m, 1329 at 1.267 m, 1460 at 1.392 m, 1131 at 1.079 m and 1159 at 1.105 m, each to ±0.02 m from the punto's range and the cut.
 
-At t = 0.001 s, the stop, nothing has moved: a root is a number, and the run only checks that each range holds its root.
+At t = 0.001 s, the run stops with nothing moved: each range holds its exact root.
 
 ### What it shows
 
-Each written number is the range of values that cut to it, and the exact root falls inside that range, as Galileo's arithmetic requires. The cut is the register's truncation of A0.44. The observed distances of folio 116v, from the table of the record, lie 0.8 % to 3.6 % above the rule that the roots serve, which is the scatter of the drawing and not of the arithmetic.
+A written figure stands for the range of values that cut to it. Galileo's arithmetic is a truncating register, the rule of A0.44, and the exact roots fall inside every one of his ranges.
 
 ### Try
 
-Replace the written 1460 with the rounded 1461: the range [1461, 1462) does not contain the exact root 1460.68, while the cut 1460 does. The rounding is wrong where the cut is right.
+Replace the written 1460 with the rounded 1461: the range [1461, 1462) misses the exact root 1460.68, which the cut 1460 holds.
+
+### The measurement
+
+The dataset record CALCULATIONS_116V holds the five written roots, each with a least count of one punto. The distances observed on folio 116v lie 0.8 % to 3.6 % above the rule the roots serve: that scatter belongs to the drawing, the arithmetic being exact to its last place.
+
+### Where the model stops
+
+The punto's size is known to the range 0.94 to 0.967 mm only; every place in metres carries it.
 
 ### Build it yourself
 

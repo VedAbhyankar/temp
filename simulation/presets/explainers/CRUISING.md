@@ -1,34 +1,34 @@
 ### The question
 
-A bike rides at a steady 5 m/s. When does it reach the 100 m mark, and how far wrong can a simulation get it?
+A bike rides at a steady 5 m/s. When does it reach the 100 m mark?
 
 ### The calculator's answer
 
-With a = 0, x = v₀t, so it passes 100 m at t = 100/5 = 20 s.
+With no acceleration, x = v t, so the bike passes 100 m at t = 100 m / 5 m/s = 20 s.
 
 ### In the scene
 
-The Bike at x = 0 m, at 5 m/s, a = 0, stepped every 0.01 s. A watch asks when x = 100 m, and the scene stops there.
+The Bike starts at 0 m at 5 m/s, with a = 0. A watch at 100 m stops the run. The step is 0.01 s.
 
 ### Look
 
-At t = 0 s, the Bike is at x = 0 m, moving at 5 m/s. The calculator gives the same place.
+At t = 0 s, the bike is at 0 m, moving at 5 m/s.
 
-At t = 10 s, the Bike is at x = 50 ± 2.7 × 10⁻¹² m, where the calculator gives 50 ± 2.2 × 10⁻¹⁴ m. The range is rounding alone, from a thousand additions of 0.05 m. With no acceleration, the speed is the same throughout each step, so forward Euler's step is the exact motion, and the declared error is zero.
+At t = 10 s, it is at 50 m, halfway, at the same 5 m/s.
 
-At t = 20.01 s, the mark is passed, and the step ending here is the one that notices it. The event's window is 20 ± 0.011 s, from 19.989 s to 20.011 s. It holds the calculator's 20 s, so the event is validated: its window holds the calculator's moment for it. At the noticed step the Bike is at 100.05 ± 1.5 × 10⁻¹¹ m, where the calculator gives 100.05 m, and the scene stops there.
+At t = 20.01 s, the step that crosses the mark ends and the run stops, with the bike at 100.05 m. The watch places the crossing between 19.99 s and 20.01 s, around the calculator's 20 s.
 
 ### What it shows
 
-Uniform motion, x = x₀ + vt, the simplest case of the calculator's formula. Euler's error comes from the velocity changing during a step; with no acceleration there is none, and what is left is binary rounding. Rounding alone can decide which step notices an event, and the window covers either answer.
-
-The 2D/3D switch: the Bike is a line of one axis, the Line setting. Set to a plane or to space, the Bike keeps y = 0 and z = 0, the sandbox adds those zeros to its readings, and the x and v values stay the same.
+Uniform motion: equal distances in equal times, a straight x–t line of slope 5 m/s and a flat v–t line. With the velocity unchanged through every step, the simulation and the calculator give the same place at every step.
 
 ### Try
 
-Give the bike an acceleration of 0.1 m/s² and run again. The predicted mark is at 17.082 s, the positive root of 0.05t² + 5t = 100. The run stops at 17.09 s, and its event window, 17.085 ± 0.0051 s, holds the prediction.
+Give the bike 0.1 m/s²: the mark moves to 17.08 s, the root of 0.05t² + 5t = 100. Set the speed to 10 m/s: 10 s.
 
-Set the bike's speed to 10 m/s instead. The prediction is 100/10 = 10 s. The run stops at 10.01 s, and the window, 10 ± 0.011 s, holds 10 s.
+### Where the model stops
+
+The bike is a point at a speed that never varies (A0.13); a real rider's speed wavers with every pedal stroke.
 
 ### Build it yourself
 

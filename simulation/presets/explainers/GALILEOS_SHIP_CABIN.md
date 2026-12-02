@@ -1,30 +1,32 @@
 ### The question
 
-Salviati, in Galileo's *Dialogo* of 1632 (Second Day, pp. 180 to 182), says that a man shut in the cabin of a ship cannot tell by any experiment whether the ship is moving or still, provided it moves uniformly. Can a jump with the feet together show it?
+Salviati, in Galileo's *Dialogo* of 1632 (Second Day, pp. 180 to 182), says that a man shut in the cabin of a ship cannot tell by any experiment whether the ship moves, provided it moves uniformly. Can a jump with the feet together show it?
 
 ### The calculator's answer
 
-A jumper's place on the deck is his place on the shore less the ship's: x_deck = x_shore − u t. The ship's share cancels in the deck's frame, so a jump forward and one aft of equal velocity relative to the deck cover equal distances on the deck, whatever the ship's speed u.
+A jumper's place on the deck is his place on the shore less the ship's: x_deck = x_shore − u t. A jump forward and a jump aft at the same speed relative to the deck cover equal distances on the deck, whatever u: the ship's u t is subtracted from both.
 
 ### In the scene
 
-Three bodies on one line, starting together at 0 m. "Jumper, forward" at 7 m/s and "Jumper, aft" at 3 m/s, which is a jump of 2 m/s relative to a ship at 5 m/s; "Mark on the deck" at 5 m/s, the ship's speed. A clock steps every 0.001 s and the scene stops at 0.8 s, the hang time of such a jump.
+Three bodies on one line start together at 0 m: the Mark on the deck at 5 m/s, the ship's speed; "Jumper, forward" at 7 m/s and "Jumper, aft" at 3 m/s, jumps of 2 m/s relative to the deck. The run stops at 0.8 s, a jump's hang time. The step is 1 ms.
 
 ### Look
 
-At t = 0.4 s the forward jumper is at 2.8 m, the aft jumper at 1.2 m and the mark at 2.0 m. Against the deck, the forward jumper has gone +0.8 m and the aft one −0.8 m.
+At t = 0.4 s, the forward jumper is at 2.8 m, the aft one at 1.2 m and the mark at 2.0 m: ±0.8 m from the mark.
 
-At t = 0.8 s the forward jumper is at 5.6 m, the aft jumper at 2.4 m and the mark at 4.0 m. On the deck the jumps are +1.6 m and −1.6 m: equal, as Salviati said. On the shore they are 5.6 m and 2.4 m: unequal, by a factor 2.33.
-
-The passage prints no figure. Its list (flies, butterflies, fish, drops falling into a vessel, a throw to a friend) is quoted with its pages and speaker; the speed is Galileo's "con quanta si voglia velocità", with no number.
+At t = 0.8 s, the forward jumper is at 5.6 m, the aft one at 2.4 m and the mark at 4.0 m. On the deck the jumps are +1.6 m and −1.6 m, equal; from the shore they are 5.6 m and 2.4 m, unequal.
 
 ### What it shows
 
-The uniform motion of the ship is invisible in the cabin because the cabin's own places shift by the same u t for every body in it. The deck frame shows the cancellation: the two jumps are mirror images. The shore frame shows the ship's share, which is what the subtraction of velocities (A1.13) removes.
+The ship's uniform motion is invisible in the cabin because it shifts every body in the cabin by the same u t: relative to the deck, the two jumps are mirror images (A1.13 subtracts the velocities). Only the shore sees the ship's share.
 
 ### Try
 
-Set the ship's speed to 20 m/s: the deck jumps stay at ±1.6 m and the shore jumps become 17.6 and 14.4 m. Set the deck's acceleration to 0.5 m/s² (see SHIP_THAT_FLUTTERS): the jumps stop being equal.
+Set the ship to 20 m/s: the deck jumps stay ±1.6 m and the shore jumps become 17.6 and 14.4 m. Give the deck an acceleration of 0.5 m/s² (SHIP_THAT_FLUTTERS): the jumps stop being equal.
+
+### Where the model stops
+
+The ship moves at an exactly steady speed (A0.13); Galileo's text gives the speed only as "con quanta si voglia velocità", and the 5 m/s and the jump of 2 m/s are labelled choices.
 
 ### Build it yourself
 
