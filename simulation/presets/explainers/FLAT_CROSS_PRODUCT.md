@@ -1,34 +1,32 @@
 ### The question
 
-In a plane, a cross product has no direction of its own: the vector at right angles to two vectors lies out of the plane. What does the flat cross product r × v measure, and how is its single number related to the vector?
+In a plane, the vector at right angles to two vectors points out of the plane. What does the flat cross product r × v of a thrown ball measure, and how is its single number related to that vector?
 
 ### The calculator's answer
 
-In a plane, r × v = (0, 0, r_x v_y − r_y v_x), a vector along z. Its single component r_x v_y − r_y v_x is the scalar the plane keeps: the signed area of the parallelogram that r and v span, positive when v lies counterclockwise of r. The two are one quantity, and the scene reads the scalar and draws the vector out of the plane beside it. Its sign follows the handedness of the plane's frame, so under a left-handed world it reverses (A1.27), as every cross product does.
+In a plane, r × v = (0, 0, r_x v_y − r_y v_x). Its one component is the signed area of the parallelogram r and v span, positive when v lies counterclockwise of r. Its rate of change is r × a, here r_x a_y with a = (0, −g): gravity drives the number down from the first moment.
 
 ### In the scene
 
-A two-axis scene, a Ball thrown from (4, 3) m at (−2, 6) m/s, with the Earth's pull at its surface, 9.820223 m/s² downward from the planet record (A5.27), its model error over the flight carried (A0.14); the pull at each height enters at Tier 5. The scene stops when the ball lands, on the ground y = 0.
+A Ball thrown from (4, 3) m at (−2, 6) m/s with the Earth's surface pull. The sandbox reads r × v as a number and draws it as a vector out of the plane. A watch stops the run at the ground. The step is 1 ms.
 
 ### Look
 
-Show the position and the velocity, the plane's axes, and the sandbox's frame view with r × v drawn out of the plane.
+At t = 0 s, r = (4, 3) m and v = (−2, 6) m/s: r × v = 4 × 6 − 3 × (−2) = 30 m²/s, drawn out of the page toward the viewer. It starts falling at r × a = 4 × (−9.82) = −39.3 m²/s².
 
-At t = 0 s, r = (4, 3) m and v = (−2, 6) m/s. The scalar r_x v_y − r_y v_x = 4 × 6 − 3 × (−2) = 30 m²/s, and the vector is (0, 0, 30) m²/s, out of the page toward the viewer.
-
-At t = 1.604 s, the ball lands. The window of this event is 1.604 ± 0.0011 s, which holds the calculator's landing time, so it is validated. The run stops at 1.604 s, with the ball at (0.792 ± 4.5e-13, |y| ≤ 0.0089) m, moving at (−2, −9.75164 ± 9.5e-8) m/s. The scalar is now 0.792 × (−9.75164) − 0 × (−2) = −7.72 m²/s, by hand from these values. It has changed sign from +30 to −7.72 m²/s, so the ball's path has turned clockwise about the origin.
-
-The scalar's rate of change at the start is d(r × v)/dt = r × a = r_x a_y − r_y a_x = 4 × (−9.820223) = −39.28 m²/s², by hand from the start's place and the pull. Gravity turns the scalar down from the first moment.
+At t = 1.604 s, the ball lands at (0.79, 0) m moving at (−2, −9.75) m/s, and the run stops. r × v = 0.79 × (−9.75) = −7.7 m²/s, into the page: it changed sign in flight, when r and v lined up and their parallelogram collapsed.
 
 ### What it shows
 
-A flat cross product is a number, and the vector it stands for is that number along the axis at right angles to the plane. The vector form obeys the right-hand rule and changes sign under a change of handedness. The number is the same quantity seen as an area. It changes sign when r and v line up and the parallelogram of the two collapses, which happens between the throw and the landing.
-
-The 2D/3D switch: this preset is in two axes, x along and y up, so every body lies in the plane z = 0 and the scalar is the only part of r × v that the plane holds. Switching to 3D keeps every body in z = 0 and shows the vector along z.
+A flat cross product is a number, and the vector it stands for is that number along the axis at right angles to the plane. The sign says which way v turns relative to r: counterclockwise at the throw, clockwise at the landing. Under a left-handed frame the vector, and the sign, reverse (A1.27).
 
 ### Try
 
-Throw the ball from (0, 3) m at (6, 0) m/s. The scalar at the start is 0 × 0 − 3 × 6 = −18 m²/s, by hand from the start's values, and the vector points into the page. The run of this change lands the ball at 0.782 ± 0.0011 s, validated, at x = 4.698 m, moving at (6, −7.68923) m/s. Its scalar at the landing is about −36 m²/s by hand from these values: the scalar stays negative, and the path turns the way a clock's hand does.
+Throw the ball from (0, 3) m at (6, 0) m/s: r × v starts at −18 m²/s, into the page, and stays negative to the landing at 0.78 s.
+
+### Where the model stops
+
+No air (A0.14); r × v per unit mass becomes angular momentum in Tier 6.
 
 ### Build it yourself
 

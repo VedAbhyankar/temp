@@ -4,37 +4,39 @@ Five balls leave the ground together at 20 m/s, at 15°, 30°, 45°, 60° and 75
 
 ### The calculator's answer
 
-A ball launched at angle θ is in the air for T = 2v sin θ / g and lands R = v² sin 2θ / g away. Since sin 2θ = sin(180° − 2θ), the angles θ and 90° − θ land at one place:
+A ball launched at θ is in the air for T = 2v sin θ / g and lands R = v² sin 2θ / g away. Since sin 2θ = sin(180° − 2θ), the angles θ and 90° − θ land at one place:
 
 | angle | in the air | lands at |
 |---|---|---|
-| 15° | 1.05423 s | 20.366 m |
-| 30° | 2.03661 s | 35.275 m |
-| 45° | 2.88021 s | 40.732 m, the farthest |
-| 60° | 3.52752 s | 35.275 m |
-| 75° | 3.93444 s | 20.366 m |
+| 15° | 1.054 s | 20.37 m |
+| 30° | 2.037 s | 35.28 m |
+| 45° | 2.880 s | 40.73 m, the farthest |
+| 60° | 3.528 s | 35.28 m |
+| 75° | 3.934 s | 20.37 m |
 
 ### In the scene
 
-A flat scene. Five balls named by their angles, all at (0, 0) m, launched by `polar(20 m/s, θ)`, all with a = (0, −9.820223) m/s², and are stepped every 0.5 ms. Each has a watch for its landing; the scene stops at the last, the 75° ball's.
+Five balls named by their angles leave the origin at 20 m/s with the Earth's surface pull. Each has a watch at the ground; the run stops when the 75° ball lands. The step is 0.5 ms.
 
 ### Look
 
-At t = 0.5 s, the 15° ball is near the top of its low arc, 1.36189 ± 0.0013 m up, its range (the calculator: 1.36066 m), and already 9.65926 m along; the 75° ball is 8.43296 ± 0.0013 m up but only 2.58819 m along.
+At t = 0.5 s, the 15° ball is 1.36 m up and already 9.66 m along; the 75° ball is 8.43 m up and only 2.59 m along.
 
-At t = 1.057 s, the 15° ball has landed. Its window runs from 1.05399 s to 1.05551 s, 1.05475 ± 0.00076 s. It holds the calculator's 1.05423 s, so the event is validated: its window holds the calculator's moment for it. At 1.057 s the ball is at 20.4197 m along, the calculator's place for it.
+At t = 1.057 s, the 15° ball lands 20.4 m out, while the 75° ball is still climbing at 8.94 m/s.
 
-The 30°, 45° and 60° balls land at 2.03661 s, 2.88021 s and 3.52752 s, each window holding its calculator's moment: validated. The 45° ball is the farthest, 40.732 m.
-
-At t = 3.935 s, the 75° ball lands, the scene stops, and its window, 3.93475 ± 0.00076 s, holds the calculator's 3.93444 s: validated. Its place is 20.366 m along, where the 15° ball landed 2.88 s earlier.
+At t = 3.935 s, the 75° ball lands 20.37 m out, where the 15° ball landed 2.88 s earlier, and the run stops. The 30° and 60° balls landed together at 35.28 m, at 2.04 s and 3.53 s; the 45° ball, at 2.88 s, went farthest, 40.73 m.
 
 ### What it shows
 
-Galileo's result: the range is largest at 45° and equal for angles as far above 45° as below it. The steep throw spends longer in the air but moves along more slowly, and the two trade exactly. There is no ground at Tier 1: nothing stops a ball at y = 0 (collisions come at Tier 7), so each lands, is noticed, and goes on falling. When the scene stops the 15° ball is 55.78 m below its launch.
+Galileo's result: the range is largest at 45° and equal for angles as far above 45° as below it. The steep throw stays up longer and moves along more slowly, and the two trade exactly. Nothing stops a ball at the ground in Tier 1, so each lands, is noticed and keeps falling.
 
 ### Try
 
-Change 15° and 75° to 20° and 70°: both land 26.236 m away, at 1.3960 s and 3.8355 s.
+Change 15° and 75° to 20° and 70°: both land 26.24 m away, at 1.396 s and 3.836 s.
+
+### Where the model stops
+
+No air (A0.14): with drag the best angle falls below 45° and the pairs no longer land together (AIR_PREVIEW).
 
 ### Build it yourself
 

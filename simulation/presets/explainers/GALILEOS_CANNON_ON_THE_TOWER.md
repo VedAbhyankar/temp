@@ -1,34 +1,34 @@
 ### The question
 
-Galileo's Second Day (Dialogo, 1632, p. 148): a levelled gun on a tower fires shots parallel to the horizon, and the shots fall 1000, 4000, 6000 and 10 000 braccia away. Sagredo says each takes the same time as a stone dropped straight down from the muzzle. Is that so?
+In the Second Day of the *Dialogo* (1632, p. 148) a levelled gun on a tower fires shots parallel to the horizon that fall 1000, 4000, 6000 and 10 000 braccia away. Sagredo says each takes the same time as a stone dropped from the muzzle. Is that so?
 
 ### The calculator's answer
 
-Let the muzzle be at height H = 50 m. A stone dropped from it falls in t_f = sqrt(2 H / g), with g = 9.82022 m/s^2 the Earth's pull at its surface (`surface_pull(earth)`): t_f = 3.19109 s. A horizontal shot leaves the muzzle at speed v_x and moves along x at that speed; its height follows the fall alone, y = H - g t^2 / 2. Along x nothing acts, so the horizontal motion does not change the fall. A shot of n braccia lands n braccia away when v_x = n braccio / t_f. With the braccio of 0.5506 to 0.5836 m (its midpoint 0.5671 m, half-width 0.0165 m), the four shots leave at 177.71, 710.85, 1066.28 and 1777.13 m/s, each with a range of 5.2 to 52 m/s. Each lands at the same moment, t_f = 3.19109 s, and at the place n braccio from the foot of the tower.
+A level shot's height follows the fall alone, y = H − ½gt², whatever its horizontal speed. From a muzzle at H = 50 m every shot, and the dropped stone, lands at t = √(2H/g) = 3.191 s. A shot of n braccia must leave at n braccio / 3.191 s: 178, 711, 1066 and 1777 m/s with the braccio's midpoint, 0.5671 m.
 
 ### In the scene
 
-A plane of two axes, stepped every millisecond. Four Bodies start at (0, 50) m, each with v = (n braccio / t_f, 0) m/s and a = (0, -surface_pull(earth)). The braccio is a labelled range, 0.5671 ± 0.0165 m, so each speed carries its range. Two model errors are carried: the uniform field over the 50 m fall (1.5e-4 m/s^2, 2 g_R dh / R), and the field's turning over the far shot's 5836 m (9.0e-3 m/s^2, g_R d / R). The scene stops at the last of four watches, each asking when the body reaches y = 0.
+Four shots leave a muzzle 50 m up, each at its own horizontal speed, with the Earth's surface pull. The braccio is carried as 0.5671 ± 0.0165 m (0.5506 to 0.5836 m, two Florentine units), so each speed carries that range. Watches mark each landing. The step is 1 ms.
 
 ### Look
 
-At t = 0 the four balls leave the muzzle at 178, 711, 1066 and 1777 m/s. Their arrows differ in length by a factor of ten, and they start from one point.
+At t = 0 s, the four shots leave the muzzle at 178, 711, 1066 and 1777 m/s: arrows differing tenfold from one point.
 
-At t = 1.6 s the four balls are at one height, 37.43 m above the ground: 12.57 m below the muzzle, which is ½ g (1.6 s)^2. Look at the one vertical column they make at every instant: the horizontal spread grows, and the height does not.
+At t = 1.6 s, the four shots are at one height, 37.44 m, 12.56 m below the muzzle, ½g(1.6 s)², in one vertical column while their horizontal spread grows.
 
-At t = 3.192 s the four watches fire together. The window for each is 3.192 ± 0.001 s and holds the calculator's moment, 3.19109 s, and each is validated. At the stop the readings are: the 1000-braccia ball at x = 567.3 ± 16.5 m, the 4000 at 2269.0 ± 66 m, the 6000 at 3403.6 ± 99 m and the 10 000 at 5672.6 ± 165 m. These places are 0.9 ms past the landing; at the landing itself the places are 1000, 4000, 6000 and 10 000 braccia, 567.1, 2268.4, 3402.6 and 5671.0 m, each with its range from the braccio.
+At t = 3.192 s, all four land together, at the stone's 3.191 s: at 567, 2269, 3404 and 5673 m from the tower's foot, each to ±2.9 %, the braccio's own uncertainty.
 
 ### What it shows
 
-The fall fixes the time, and the shot fixes the place: the four balls share one vertical motion and differ only in their horizontal speed. The range of a level shot is proportional to its speed and to the fall's time, and the braccio enters the range alone, so the four ranges are in the ratio of their braccia whatever the braccio is. The uncertainty of the braccio (2.9 %) is the uncertainty of each range, and it appears in every reading.
-
-The Second Day's claim that no air and no turning of the field would change this is a claim about the model. Here the model's own errors are carried: the uniform field's error over the 50 m fall is far below the braccio's uncertainty, and the turning over the far shot is 9.0e-3 m/s^2, under a tenth of a percent of g. Both are carried, so the readings hold the true motion.
+The fall fixes the time, the shot fixes the place: the four shots share one vertical motion and differ only in their horizontal speed. Their ranges stand in the ratio of their braccia whatever the braccio is, so the unit's uncertainty enters every place and no ratio.
 
 ### Try
 
-Set the tower to 200 m: the fall takes 6.38 s and each shot's speed falls by the factor 3.19 / 6.38 = 0.5, so the 10 000-braccia shot leaves at 888.6 m/s and lands at the same 5671 m.
+Raise the tower to 200 m: the fall takes 6.38 s, twice as long, and each shot needs half the speed to land at the same place, 888.6 m/s for the 10 000 braccia.
 
-Set the 4000-braccia shot to be fired upward at 45 degrees from the same muzzle: its time of flight changes, and the claim of equal times holds only for the level shots.
+### Where the model stops
+
+No air (A0.14): a ball at 1777 m/s, five times the speed of sound, would lose most of its speed to drag within the 3 s; and a field held uniform over 5.7 km, whose turning, 9 × 10⁻³ m/s², is carried as the model error.
 
 ### Build it yourself
 
