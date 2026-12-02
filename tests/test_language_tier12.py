@@ -42,18 +42,6 @@ ONCE = {"snapshots": True}
 GAS = 'gas "Argon"\n  count 400\n  size (1.0, 1.0) m\n  temperature 300.0 K\n  mass 6.6e-26 kg\n  diameter 3.4e-10 m\n  seed 7\n'
 PROGRAM_HEADER = 'language 1\nscene "Example"\naxes 2\ntier 12\n'
 CORPUS_PROGRAMS = 52  # the Tier 12 programs of tests/language/corpus/tier12, each waiting on its rows (the comments)
-# Examples whose lowering waits for a mechanism the lowering lacks: the example is matched and its lowering is skipped.
-WAITING = {
-    "piston": "a list of quantity tuples (the stretches [(duration, speed)] of set_gas_piston): a slot type that "
-              "lower.py's _stated_value reads into a list of quantities; the slot is untyped text until then",
-    "van_der_waals": "a list of quantity tuples (the legs [(duration, temperature, volume)] of add_van_der_waals): "
-                     "the same slot type as the piston's stretches, read by _stated_value",
-    "hole": "a one-axis vector (the hole's low and high on the wall's other axis) stated as a scalar lowers to a "
-            "quantity, while set_gas_hole takes a vector of one length (checked_vector): lower.py's _stated_value must "
-            "lift a scalar of a one-axis vector slot to a vector of one component",
-}
-
-
 @pytest.fixture(scope="module")
 def table():
     return tables.load_constructs(1, CONSTRUCTS)
@@ -156,8 +144,6 @@ def test_every_call_names_a_scene_method_with_the_parameters_it_takes(table, wor
 
 @pytest.mark.parametrize("word", ROWS)
 def test_each_example_lowers_to_the_calls_of_its_row(table, word):
-    if word in WAITING:
-        pytest.skip(f"{word} waits: {WAITING[word]}")
     row = _row(table, word)
     form = _lowered(table, word)
     made = [call.method for call in form.calls if call.word == word]
@@ -193,3 +179,68 @@ def test_the_corpus_states_no_tier12_construct_yet_except_as_a_comment():
             if depth == 0 and tokens[0].kind is TokenKind.NAME and tokens[0].text in TIER12_WORDS:
                 found.append((path.name, tokens[0].text))
     assert found == [], found
+
+
+# ---- the integrator's mechanisms (2026-12-02): tuple lists and the one-axis lift -------------------------------------
+
+
+def _gas_with(table, *lines):
+    return GAS + "".join("  " + line + "\n" for line in lines)
+
+
+def _made(table, text):
+    from simulation.language import run
+
+    form = lower.lower(PROGRAM_HEADER + text + "stop at 1e-3 s\n", file="example.scene", table=table)
+    made = run.make_calls(form)
+    assert made.failed is None, made.failed
+    return made
+
+
+def test_a_piston_takes_its_stretches_as_the_list_of_quantity_tuples_the_scene_takes(table):
+    text = _gas_with(table, "piston", "  wall left_wall", "  stretches (0.01 s, 20.0 m/s) and (0.02 s, -5.0 m/s)")
+    made = _made(table, text)
+    [(wall, path)] = made.scene.gas("Argon").pistons
+    assert wall == "left wall" and path == [(0.01, 20.0), (0.02, -5.0)]
+
+
+def test_a_hole_takes_its_ends_as_quantities_lifted_to_the_vector_of_one_the_scene_takes(table):
+    text = _gas_with(table, "hole", "  wall right_wall", "  low 0.4 m", "  high 0.6 m")
+    made = _made(table, text)
+    [(plane, lows, highs)] = made.scene.gas("Argon").holes
+    assert plane == "right wall" and lows == [0.4] and highs == [0.6]
+
+
+def test_a_hole_reads_its_wall_through_the_holes_row_and_not_the_gass_wall_property(table):
+    # the gas has a `wall` property row of its own (a wall's kind); a hole's block line `wall` is the hole's slot
+    text = _gas_with(table, "hole", "  wall right_wall", "  low 0.4 m", "  high 0.6 m")
+    form = lower.lower(PROGRAM_HEADER + text + "stop at 1e-3 s\n", file="example.scene", table=table)
+    [hole] = [call for call in form.calls if call.method == "set_gas_hole"]
+    assert hole.args["wall"].value.word == "right wall"
+    assert not [call for call in form.calls if call.method == "set_gas_wall"]
+
+
+def test_a_van_der_waals_fluid_takes_its_legs_as_plain_numbers_in_si_units(table):
+    text = ('van_der_waals "Through boiling"\n  temperature 0.9\n  volume 0.5\n'
+            "  legs (10.0 s, 0.9, 0.5) and (5.0 s, 0.9, 2.0)\n")
+    made = _made(table, text)
+    [system] = made.scene.systems()
+    assert [leg for leg in system.legs] == [(10.0, 0.9, 0.5), (5.0, 0.9, 2.0)]
+
+
+@pytest.mark.parametrize("line", ["  low 0.4 s", "  low 0.4 m and 0.5 m"])
+def test_a_hole_end_in_the_wrong_unit_or_twice_is_refused_by_the_check(table, line):
+    from simulation.language import pipeline
+
+    text = PROGRAM_HEADER + _gas_with(table, "hole", "  wall right_wall", "  " + line.strip(), "  high 0.6 m") + "stop at 1 s\n"
+    codes = {error.code for error in pipeline.check(text, file="t.scene").errors}
+    assert "E401" in codes, codes
+
+
+def test_a_piston_stretch_with_the_wrong_unit_or_count_is_refused_as_e401(table):
+    from simulation.language import pipeline
+
+    for stretch in ("(1.0 s, 20.0 m)", "(1.0 s, 20.0 m/s, 3.0 s)", "(1.0 s)"):
+        text = PROGRAM_HEADER + _gas_with(table, "piston", "  wall left_wall", f"  stretches {stretch}") + "stop at 1 s\n"
+        codes = {error.code for error in pipeline.check(text, file="t.scene").errors}
+        assert "E401" in codes, (stretch, codes)

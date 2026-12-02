@@ -222,10 +222,11 @@ class _Stance:
         """Every call of a function of the table (S30), and every vector (S34): a grouping of two or more expressions,
         or a call whose result is V(n, ...)."""
         vectors = []
+        exempt = self._tuple_members()
         for node in _nodes(self.tree):
             if not isinstance(node, S.Primary):
                 continue
-            if node.items and len(node.items) >= 2:
+            if node.items and len(node.items) >= 2 and node.span not in exempt:
                 vectors.append((len(node.items), node.span))
             if node.name is not None and node.arguments is not None and node.name.text in self.functions:
                 row = self.functions[node.name.text]
@@ -234,6 +235,18 @@ class _Stance:
                 if match:
                     vectors.append((int(match.group(1)), node.span))
         return sorted(vectors, key=lambda vector: (vector[1].start_line, vector[1].start_col))
+
+    def _tuple_members(self) -> set:
+        """The spans of the primaries written in a tuple slot (`stretches (1.0 s, 20.0 m/s)`, K23): a tuple of a list is
+        no vector of the scene's axes, so S34 does not count its members."""
+        words = set()
+        for row in self.table.top.values():
+            words.update(name for name, spec in row.slots.items() if spec["type"].startswith(("tuples ", "floats ")))
+        spans = set()
+        for node in _nodes(self.tree):
+            if isinstance(node, S.Construct) and node.word.text in words:
+                spans.update(inner.span for inner in _nodes(node.phrase) if isinstance(inner, S.Primary))
+        return spans
 
     def bends(self) -> None:
         """Each bend names a registered assumption (E503) and has its form (E504); each needs its tier (S33)."""

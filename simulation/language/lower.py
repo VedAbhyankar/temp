@@ -807,8 +807,9 @@ class _Lowering:
         elif head == "displacement":
             method, slot = "watch_arrival", "displacement"
             axis = self._axis(steps[1] if len(steps) > 1 else None)
-        elif head == "proper_time":
-            raise NotLowered(f"the watch {label}: the proper time is Tier 13b's (A13.20), which is lowered later")
+        elif head == "proper_time":  # W3, A13.20: when the body's own clock reads tau
+            args = {"object_id": F.Argument(body), "tau": F.Argument(value, cause, here)}
+            return [self._watch_call(index, span, "watch_proper_time", args, label)]
         elif len(steps) <= 1:
             method, slot = "watch_position", "x"
             axis = self._axis(head)
@@ -1064,6 +1065,19 @@ class _Lowering:
             if quantity is None or backwards:
                 raise NotLowered(f"the ends {parts[0]} to {parts[1]} are no ends the checker passed")
             return _quantity(quantity, qtype.angle), None, span
+        if slot.kind in ("tuples", "floats"):  # K23: a list of tuples, built by one builder from the members in order
+            parts: dict = {}
+            groups = check.coordinate_groups(items)
+            for g, group in enumerate(groups):
+                members = check.tuple_components(group[0].expression) if len(group) == 1 else None
+                if members is None or len(members) != len(slot.parts):
+                    raise NotLowered(f"a tuple of {type_text} has {len(slot.parts)} members, and the program gives "
+                                     f"{self._items_text(group)}")
+                for m, member in enumerate(members):
+                    parts[f"t{g}_{m}"] = self._value(evaluate.expression(member, file=self.file, sources=self.sources,
+                                                                         env=self.env))
+            builder = "tuple_list" if slot.kind == "tuples" else "float_list"
+            return F.Build("simulation.language.engine_values." + builder, parts), None, span
         if slot.kind == "pair":  # K17: the (low, high) tuple the Scene takes, from two quantities
             groups = check.coordinate_groups(items)
             if len(groups) != 2 or any(len(g) != 1 or g[0].expression is None for g in groups):
@@ -1096,6 +1110,10 @@ class _Lowering:
             outcome = self.env[name]
             cause = name
         value = self._value(outcome, count=slot.kind == "count")
+        if slot.kind == "vector1":  # K23: the vector of one component the Scene takes (checked_vector)
+            if not isinstance(value, F.QuantityValue):
+                raise NotLowered(f"a slot of type {type_text} is one quantity, and the program gives {value}")
+            value = F.Vector((value,))
         return (_plain(value) if slot.kind == "number" else value), cause, span
 
     def _default_value(self, type_text, text, words):

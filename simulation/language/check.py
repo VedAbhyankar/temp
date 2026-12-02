@@ -62,6 +62,7 @@ class SlotType:
     quantity: object = None
     words: tuple = ()
     unit: str = ""
+    parts: tuple = ()  # a tuple slot's members, each (QuantityType, unit as written): `tuples s, m/s`
 
 
 # A slot's name in a help where the name is not the word the reader needs: the x of a body is its place along x (S18).
@@ -101,9 +102,16 @@ def slot_type(text: str, units: dict) -> SlotType:
     if text.startswith("quantity "):
         unit = text[len("quantity "):]
         return SlotType("quantity", quantity=_unit_type(unit, units), unit=unit)
+    for head in ("tuples ", "floats "):  # K23: a list of tuples, `(1.0 s, 20.0 m/s) and (2.0 s, 0 m/s)`; floats give
+        if text.startswith(head):  # the engine's plain numbers (the legs of a van der Waals fluid), tuples its quantities
+            units_written = tuple(part.strip() for part in text[len(head):].split(","))
+            return SlotType(head.strip(), parts=tuple((_unit_type(u, units), u) for u in units_written))
     if text.startswith("pair "):  # K17: two quantities of one unit, `extent -0.5 m and 0.5 m`, the Scene's (low, high) tuple
         unit = text[len("pair "):]
         return SlotType("pair", quantity=_unit_type(unit, units), unit=unit)
+    if text.startswith("vector1 "):  # K23: a place on the one axis a wall leaves, written as a quantity; the Scene takes a
+        unit = text[len("vector1 "):]  # vector of one component (the lowering lifts it)
+        return SlotType("vector1", quantity=_unit_type(unit, units), unit=unit)
     if text.startswith("vector "):
         unit = text[len("vector "):]
         return SlotType("vector", quantity=_unit_type(unit, units), unit=unit)
@@ -112,6 +120,23 @@ def slot_type(text: str, units: dict) -> SlotType:
     if text.startswith(_PAIR_TYPE):
         return SlotType("wordpair", words=_pair_alternatives(text))
     return SlotType("untyped")
+
+
+def tuple_components(expr):
+    """The expressions of a parenthesised list `(a, b, ...)` written alone as an expression (two or more members), or
+    None where the expression is anything else. The members of a tuple slot are read one by one against their units."""
+    if expr is None or expr.rest or expr.first.rest or expr.first.first.minus is not None:
+        return None
+    power = expr.first.first.operand
+    if power.exponent is not None:
+        return None
+    postfix = power.base
+    if postfix.reading.steps or postfix.sample is not None:
+        return None
+    primary = postfix.primary
+    if len(primary.items) < 2 or primary.unit is not None or primary.number is not None or primary.name is not None:
+        return None
+    return tuple(primary.items)
 
 
 def coordinate_groups(items) -> list:
@@ -267,7 +292,7 @@ class _Checker:
             self.error("E401", expr.span, f"{name} takes coordinates, one quantity each, and {self.text(expr.span)} "
                        "is not a quantity.", f"write each coordinate as a quantity, such as {name} 0.5 rad and 0.5 rad.")
             return
-        if slot.kind in ("quantity", "number"):  # a number is a quantity with no unit (K13): `lenz_sign 1 m` is refused
+        if slot.kind in ("quantity", "number", "vector1"):  # a number is a quantity with no unit (K13): `lenz_sign 1 m` is refused
             if result.type == slot.quantity:
                 return
             return self.mismatch(name, expr, result, slot, axes=1)
@@ -482,6 +507,18 @@ class _Checker:
                     self.undecided.append(f"{name} takes a value of its own kind, and {group[0].word.text} is a name: "
                                           "names are typed by no slot yet")
             return
+        if slot.kind in ("tuples", "floats"):  # each group is one tuple, its members read against the slot's units
+            for group in coordinate_groups(items):
+                members = tuple_components(group[0].expression) if len(group) == 1 else None
+                if members is None or len(members) != len(slot.parts):
+                    wanted = ", ".join(u for _, u in slot.parts)
+                    self.error("E401", self.span_of(group or items), f"{name} takes tuples of {len(slot.parts)} values "
+                               f"({wanted}), and the program gives {self.text(self.span_of(group or items))}.",
+                               f"write each tuple with a value in {wanted}, in that order, one tuple each side of and.")
+                    continue
+                for member, (kind, unit) in zip(members, slot.parts):
+                    self.value(name, SlotType("quantity", quantity=kind, unit=unit), member)
+            return
         if slot.kind == "pair":  # two quantities of the slot's unit, one each side of `and`
             groups = coordinate_groups(items)
             if len(groups) != 2:
@@ -500,9 +537,14 @@ class _Checker:
                     self.undecided.append(f"{name} takes a value of its own kind, and {group[0].word.text} is a name: "
                                           "names are typed by no slot yet")
             return
+        if slot.kind == "vector1" and len(coordinate_groups(items)) > 1:  # one place on the one axis, not a list
+            self.error("E401", self.span_of(items), f"{name} is one value in {_unit_of(slot.quantity)}, and the program "
+                       f"gives {len(coordinate_groups(items))}.", f"write the {name} as one value in "
+                       f"{unit_words(slot.unit, self.units)}.")
+            return
         if slot.kind in ("untyped", "word", "switch", "wordpair") or len(items) != 1:
             return
-        if items[0].connective is not None and slot.kind in ("quantity", "number", "vector"):
+        if items[0].connective is not None and slot.kind in ("quantity", "number", "vector", "vector1"):
             # a connective (`on`, `off`, `and`) where a number stands: a word is no value of a number slot
             self.word_mismatch(name, slot, items[0].connective, 1 if slot.kind != "vector" else self.axes)
             return

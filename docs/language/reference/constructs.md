@@ -5037,8 +5037,8 @@ Slots:
 |---|---|---|---|---|---|---|---|
 | name | text | none | yes | none | none | A12.34 | 12 |
 | wall | word: left_wall \| right_wall \| bottom_wall \| top_wall \| back_wall \| front_wall | none | yes | none | none | A12.34 | 12 |
-| low | vector m | L | yes | none | none | A12.34 | 12 |
-| high | vector m | L | yes | none | none | A12.34 | 12 |
+| low | vector1 m | none | yes | none | none | A12.34 | 12 |
+| high | vector1 m | none | yes | none | none | A12.34 | 12 |
 
 Words, each with the tier that needs it:
 
@@ -5078,7 +5078,7 @@ Slots:
 |---|---|---|---|---|---|---|---|
 | name | text | none | yes | none | none | A12.94 | 12 |
 | wall | word: left_wall \| right_wall \| bottom_wall \| top_wall \| back_wall \| front_wall | none | yes | none | none | A12.94 | 12 |
-| stretches | stretch list | none | yes | none | none | A12.94 | 12 |
+| stretches | tuples s, m/s | none | yes | none | none | A12.94 | 12 |
 
 Words, each with the tier that needs it:
 
@@ -5601,7 +5601,7 @@ Slots:
 | name | text | none | yes | none | none | A12.80 | 12 |
 | temperature | number | none | yes | none | none | A12.80 | 12 |
 | volume | number | none | yes | none | none | A12.80 | 12 |
-| legs | leg list | none | yes | none | none | A12.82 | 12 |
+| legs | floats s, 1, 1 | none | yes | none | none | A12.82 | 12 |
 | tick_time | quantity s | T | no | none | none | A12.82 | 12 |
 
 Scene calls:
@@ -5622,10 +5622,10 @@ van_der_waals "Through boiling"
 The checker holds no error in it. The explainer reads it as:
 
 - The scene is called "Example".
-- The van der Waals fluid Through boiling at the reduced temperature 0.9 and volume 0.5, taken along (10.0 s, 0.9, 0.5).
+- The van der Waals fluid Through boiling at the reduced temperature 0.9 and volume 0.5, taken along Build(builder='simulation.language.engine_values.float_list', args={'t0_0': QuantityValue(value=10.0, lower=10.0, upper=10.0, dimension=(0, 1, 0, 0, 0), angle=0), 't0_1': QuantityValue(value=0.9, lower=0.8999999999999999, upper=0.9000000000000001, dimension=(0, 0, 0, 0, 0), angle=0), 't0_2': QuantityValue(value=0.5, lower=0.5, upper=0.5, dimension=(0, 0, 0, 0, 0), angle=0)}).
 - Through boiling is at the reduced temperature 0.9.
 - Through boiling is at the reduced volume 0.5.
-- Through boiling is taken along (10.0 s, 0.9, 0.5).
+- Through boiling is taken along Build(builder='simulation.language.engine_values.float_list', args={'t0_0': QuantityValue(value=10.0, lower=10.0, upper=10.0, dimension=(0, 1, 0, 0, 0), angle=0), 't0_1': QuantityValue(value=0.9, lower=0.8999999999999999, upper=0.9000000000000001, dimension=(0, 0, 0, 0, 0), angle=0), 't0_2': QuantityValue(value=0.5, lower=0.5, upper=0.5, dimension=(0, 0, 0, 0, 0), angle=0)}).
 - The run stops at 1 s.
 
 

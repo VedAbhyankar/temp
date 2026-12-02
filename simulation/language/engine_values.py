@@ -5,6 +5,8 @@ A value of this kind is made by a builder of the form (K3's F.Build): the run ca
 arguments, and the Scene takes what it returns. The builder is named by its dotted path in the form.
 """
 
+import math
+
 
 def word_pair(first, second):
     """The pair of a string's two ends, as the Scene takes it (A9.10): fixed, free or periodic at each end."""
@@ -12,9 +14,11 @@ def word_pair(first, second):
 
 
 def plain(number):
-    """A dimensionless quantity as the float the Scene takes. Its range must be a point: a number the program states
-    with an uncertainty is refused, since the engine's float holds no range (A0.9)."""
-    if not (number.lower == number.value == number.upper):
+    """A dimensionless quantity as the float the Scene takes. The Scene's float holds no range, so a number stated
+    with an uncertainty is refused (A0.9); a decimal the program writes (0.9) is taken at its binary64 value, its range
+    being the rounding of the decimal, at most two units in the last place across (the integrator's ruling of
+    2026-12-02: the range of a literal is no uncertainty of the program)."""
+    if number.upper - number.lower > 2.0 * math.ulp(number.value):
         raise ValueError(f"a plain number takes no range, and the program gives {number.lower} to {number.upper}")
     return number.value
 
@@ -49,3 +53,23 @@ def one_list(value):
     """A value as the tuple of one the Scene takes where it takes a list (the wavelengths, frequencies or gaps of an
     optical element, K19 to K22): a row states one value, and the tuple holds it."""
     return (value,)
+
+
+def _rows(parts):
+    """The tuples a list builder's arguments hold: `t{row}_{member}` in the order of the program's tuples."""
+    rows: dict = {}
+    for key, value in parts.items():
+        row, _, member = key[1:].partition("_")
+        rows.setdefault(int(row), {})[int(member)] = value
+    return [tuple(rows[r][m] for m in sorted(rows[r])) for r in sorted(rows)]
+
+
+def tuple_list(**parts):
+    """A list of tuples of quantities, as the Scene takes them (the piston's stretches, (duration, speed) each, K23)."""
+    return _rows(parts)
+
+
+def float_list(**parts):
+    """A list of tuples of plain numbers, each in SI base units, as the Scene takes them (a van der Waals fluid's legs,
+    (duration in s, temperature, volume), K23); each member as `plain` takes it."""
+    return [tuple(plain(member) for member in row) for row in _rows(parts)]
