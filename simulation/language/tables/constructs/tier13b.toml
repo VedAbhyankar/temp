@@ -13,11 +13,10 @@
 #  - the assumption ids A13.19 (relativity), A13.21 (event) and A13.30 (gravity at light's speed) are registered in
 #    simulation/tier_assumptions/tier13b.py, with A13.20 (a body's proper time and its mean life) and A13.28 (the light
 #    clock); A13.20 is the watch of proper time and lifetime, both outside these four rows.
-#  - the watch of proper time (W3): `watch W: B.proper_time reaches T` lowers to watch_proper_time(B, T) (A13.20). It is
-#    a statement with no row here, and lower.py refuses it as not lowered until the integrator lane builds that lowering. The
-#    test module's strict xfail names it.
-#  - the body's `lifetime` property (set_lifetime, A13.20) is a property of the body, outside these four rows; the
-#    body's block in tier00.toml does not list it, so it waits on that block (a re-opening of Tier 0's body row).
+#  - the watch of proper time (W3): `watch W: B.proper_time reaches T` lowers to watch_proper_time(B, T) (A13.20), in
+#    lower.py's _watch (the integrator lane, 2026-12-02).
+#  - the body's `lifetime` property (set_lifetime, A13.20) is the property row at the end of this file, and the word
+#    joins the body's block in tier00.toml: a logged re-opening of Tier 0's body row (2026-12-02).
 #  - relativity and gravity_at_light_speed are settings made before a run (phase 2, once: S53); event and light_clock are
 #    declarations (phase 3). The Scene refuses gravity at light's speed in a Newtonian scene (A13.30) at run time; the
 #    row cannot see the switch of relativity, so the lowering does not refuse it.
@@ -103,3 +102,21 @@ light_clock "At rest"
   across (0.0, 1.5) m
   velocity (0.0, 0.0) m/s
 '''
+
+# The body's mean life at rest (K10; A13.20), a property row of the body (I6): it stands for a population that decays, and
+# its call takes the body's name as object_id (W2).
+[[construct]]
+word = "lifetime"
+owner = "body"
+forms = ["lifetime <lifetime>"]
+slots.lifetime = { type = "quantity s", required = true }
+phase = 4
+once = true
+tier = "13b"
+assumption = "A13.20"
+since = 1
+calls = [
+  { method = "set_lifetime", args = { object_id = "owner", tau = "lifetime" } },
+]
+say = "{owner} lives {lifetime} at rest"
+example = "body Muon\n  lifetime 2.2e-06 s"

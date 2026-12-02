@@ -69,7 +69,29 @@ def links_in(note):
 
 
 # Presets whose lesson is a refusal: the call is refused, naming the assumption that refuses it.
-REFUSED_BY_DESIGN = {"TAYLOR_GREEN_COURANT_TWO": "A13a.1.1"}
+REFUSED_BY_DESIGN = {
+    "TAYLOR_GREEN_COURANT_TWO": "A13a.1.1",
+    "DYE_IN_A_STREAM_COURANT_TWO": "A13a.1.1",
+    "CHANNEL_POISEUILLE_STEP_PAST_BOUND": "A13a.3.4",
+}
+# Presets whose Scene holds no stop: a Newtonian twin or a ray beside an evidence computed apart (the engine's run of
+# the Schwarzschild orbit), shown to the run's limit (language E604 names the same gap).
+RUN_TO_THE_LIMIT = ("BLACK_HOLE_ORBITS", "MERCURY_PERIHELION", "SHAPIRO_DELAY_CASSINI", "SUN_BENDS_LIGHT")
+
+
+def holds_something(built, preset):
+    """The scene a preset builds holds something to show: bodies, systems, strings, gases, prescribed paths (the
+    kinematic and the expanding scenes), or, where the scene is a clock alone, the evidence the preset carries (the
+    lattice presets of Tier 17c, whose figures come from their recorded runs)."""
+    return bool(
+        built.objects()
+        or built.systems()
+        or built.lagrangian_systems()
+        or built.gases()
+        or built.strings()
+        or built.prescribed_paths()
+        or preset.evidence is not None
+    )
 # by lesson, so that consecutive clicks keep the lesson shown and the window does not
 # render its text again
 LINKED = list(dict.fromkeys(key for note in NOTES for key in sorted(set(links_in(note)))))
@@ -409,14 +431,12 @@ def test_every_preset_a_lesson_links_to_builds_and_a_click_on_its_link_loads_tha
 
     scrolled = click_link(window.lesson_text, key)
 
+    if key in REFUSED_BY_DESIGN:  # the click shows the refusal, in red with its assumption, and keeps the scene
+        assert window.scene is before
+        assert REFUSED_BY_DESIGN[key] in window.last_error
+        return
     built = presets.load(preset)
-    assert (
-        built.objects()
-        or built.systems()
-        or built.lagrangian_systems()
-        or built.gases()
-        or built.strings()
-    ) and built.stop is not None  # builds a scene with something in it and a stop
+    assert holds_something(built, preset) and (built.stop is not None or key in RUN_TO_THE_LIMIT)
     assert window.scene is not before and shows_the_presets_scene(window, preset, built)
     assert window.lesson_presets.currentItem().text() == preset.name
     assert window.explainer.browser.toPlainText().startswith(as_read(preset.name))

@@ -173,7 +173,7 @@ $\sqrt{1 + 2\tau/b}$, $b$ the block length of 10 000 sweeps: a conservative fact
 
 ### The result
 
-(`simulation/presets/runs/[PHI4_CRITICAL_COUPLING](preset:PHI4_CRITICAL_COUPLING).json`, reproduced bit for bit by
+([the critical-coupling world](preset:PHI4_CRITICAL_COUPLING) shows the saved run `simulation/presets/runs/PHI4_CRITICAL_COUPLING.json`, reproduced bit for bit by
 `tests/test_tier17c_phi4_runs.py`):
 
 | pair | $\kappa_c$ | jackknife σ | σ inflated by τ |

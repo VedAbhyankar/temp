@@ -840,3 +840,14 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      (the wheel, the `world` command, the sandbox app) and students in browsers (the block editor, the engine in
      Pyodide) first; the reproducible container comes later. Packaging comes at the end of the scope. The priority
      now: the language's rigour and coverage, and the project's plan across every tier.
+165. The owner, 2026-12-02: no failing test stops a merge or the push of a feature, so long as the coordinator is
+     confident in the logic and the implementation behind it and the project's macro signs are fine (it imports,
+     programs run, presets open and play, the views and texts look right). Failing tests are fixed afterwards, on
+     main; they are not blockers. The delegation skill's rule 4 carries it.
+166. The owner, 2026-12-02: a preset's explanation explains what happens in that preset (the principle, the example,
+     the phenomenon) and the physics behind it, read from the run. It is not written to teach: the teaching is the
+     book's, and a reader learns from the preset with its explanation and the book together.
+167. The owner, 2026-12-02: no full test run of any kind (the full suite, the project gate, the night suite) until
+     the project is at a stage the owner likes. Each change is tested within its own scope only. The owner's
+     verdict of the day: the sandbox, the presets and the films are near school-project HTML in quality; the
+     product's quality is the work.

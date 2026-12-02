@@ -38,12 +38,20 @@ The rules:
    construct lane adds its tier's rows and tests only; a mechanism it needs is asked of the integrator and is built
    there.
 2. Five to seven lanes at once. The usage cap sets the pace, and more lanes reach it sooner with more conflicts.
-3. Every brief says: no background monitors or wait loops (tests run in the foreground with a timeout); push after
+3. Every brief says: no background monitors or wait loops (tests run in the foreground with a timeout; a Bash call that
+   may outlive 2 minutes passes the tool's `timeout` parameter, up to 600000 ms, since the harness moves a command
+   past its timeout into the background, and that counts as a breach); push after
    every commit; one report; a fresh agent for each sprint, with at most one continuation.
-4. At merge: the project's gate, `tools/test.sh --parallel 8 -m "not slow"`; `git grep` for conflict markers before
-   every merge commit; an Opus review before `main` for any change to a verdict, a datum or a proven range.
+4. At merge, use the thing first: run a program that uses the change, open and play the preset, look at a
+   screenshot, read the text; then a sanity check (imports, the tests within the change's scope); no full suite, project gate or night suite runs at all until the owner says the project is where they like it (2026-12-02, note 167); `git grep` for conflict markers before
+   every merge commit; an Opus review before `main` for any change to a verdict, a datum or a proven range. A failing
+   test never blocks a merge or a push (the owner, 2026-12-02) when the logic behind the change is understood and
+   sound and the project's macro signs hold: imports, programs run, presets open and play, the views look right.
+   Fix those tests after, on main.
 5. A brief that touches data or evidence is checked against `docs/guides/data.md` before it is sent.
-6. Every failing test is fixed at its root; listing it is no fix (the owner, 2026-12-02).
+6. Tests validate behaviour and are never the target (the owner, 2026-12-02: "optimising tests IS NOT YOUR JOB"). A
+   failing test is triaged by the behaviour it shows: a defect is fixed in the code, a stale expectation is updated in
+   passing. A brief names what a user will see work, and a report leads with it; counts are context only.
 
 ## The ladder
 

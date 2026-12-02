@@ -133,7 +133,11 @@ def test_the_forms_of_L7_match_their_own_examples(real):
             assert token.pattern.fullmatch(example), (token.name, example)
 
 
-UNITS_ADDED = {"Pa": ((1, -1, -2, 0, 0), 0, "exact", Fraction(1))}  # K12: a string's modulus (A9.12)
+UNITS_ADDED = {
+    "Pa": ((1, -1, -2, 0, 0), 0, "exact", Fraction(1)),  # K12: a string's modulus (A9.12)
+    "ohm": ((1, 2, -3, -2, 0), 0, "exact", Fraction(1)),  # K17: a ring's and a bar's resistance (A11.20, A11.22)
+    "S": ((-1, -2, 3, 2, 0), 0, "exact", Fraction(1)),  # K17: a copper tube's conductivity, S/m (A11.29)
+}
 
 
 def test_version_1_has_the_32_units_of_L12_and_those_its_sprints_added(real):

@@ -19,6 +19,9 @@ from pathlib import Path
 
 import pytest
 
+from mathematics.quantity import METRE
+from mathematics.vector import Vector
+
 from simulation.language import defaults, engine_values, lower, run, signatures, tables
 from simulation.language.syntax import TokenKind
 from simulation.scene import Scene
@@ -138,26 +141,31 @@ def test_the_field_grid_cells_are_the_builders_tuple_of_one_count(table):
     assert row.calls[0]["build_args"] == {"count": "cells"} and row.calls[0]["build_param"] == "cells"
 
 
-@pytest.mark.xfail(strict=True, reason="waits on the builder engine_values.grid_cells: the Scene's add_field_grid takes "
-                                       "the cells as a tuple (tuple(cells)), and the row's count becomes (n,) there")
 def test_the_grid_cells_builder_exists():
     assert callable(getattr(engine_values, "grid_cells", None))
 
 
-@pytest.mark.xfail(strict=True, reason="waits on the builder engine_values.grid_cells (the run fails at the grid's call), and "
-                                       "then on run.py: a grid is named by its add_field_grid call (names[('field_grid', "
-                                       "name)]), as a string is by add_string (K13), so a source or probe on it resolves")
 @pytest.mark.parametrize("word", ("field_source", "probe"))
 def test_a_source_and_a_probe_on_a_grid_make_their_calls_in_a_scene(table, word):
     made = run.make_calls(_lowered(table, table.top[word].example))
     assert made.failed is None, made.failed
 
 
-@pytest.mark.xfail(strict=True, reason="waits on run.py: a path is named by its add_path call (names[('path', name)] = the "
-                                       "object add_path returned), so the moving charge's path reference resolves")
+@pytest.mark.xfail(strict=True, reason="run.py names the path (names[('path', name)] is what add_path returned) and the "
+                                       "reference resolves; the Scene's add_driven_charge takes a retarded-field Path "
+                                       "(physics/electromagnetism/fields_that_move/retarded.py: position, velocity, "
+                                       "acceleration as 3-tuples of floats and a `fastest` that must be proven below c "
+                                       "over the run, A11.43), not the kinematics' curvilinear Path add_path holds: an "
+                                       "adapter and the horizon its bound is taken over wait on a ruling")
 def test_a_moving_charge_on_a_named_path_makes_its_calls_in_a_scene(table):
-    made = run.make_calls(_lowered(table, table.top["moving_charge"].example))
+    # a path is a curve in a plane or in space (A1.25), so the program runs in two axes; the row's example is the
+    # one-axis form of the same lines, which the Scene refuses at the path
+    program = HEADER.replace("axes 1", "axes 2") + (
+        'path "Lap"\n  kind constant_acceleration\n  x (0.0, 0.0) m\n  v (1.0, 0.0) m/s\n  a (0.0, 0.0) m/s^2\n\n'
+        'moving_charge "Mover"\n  charge 1e-06 C\n  path "Lap"\n\nstop at 1e-3 s\n')
+    made = run.make_calls(lower.lower(program, file="example.scene", table=table))
     assert made.failed is None, made.failed
+    assert ("path", "Lap") in made.names
 
 
 def test_the_corpus_has_its_12_programs():
@@ -188,3 +196,19 @@ def test_the_corpus_lines_of_the_tier11c_words_match_their_rows(table):
                 found.append((path.name, tokens[0].text))
                 assert signatures.check(_construct(tokens), table, path.name) == [], (path.name, tokens)
     assert found == [], found
+
+
+def test_the_grid_cells_builder_gives_a_tuple_of_counts_and_refuses_a_count_below_one():
+    assert engine_values.grid_cells(64) == (64,)
+    assert engine_values.grid_cells(64, 32) == (64, 32)
+    assert engine_values.grid_cells(8, 8, 8) == (8, 8, 8)
+    for bad in (0, -3, 2.5, True):
+        with pytest.raises(ValueError):
+            engine_values.grid_cells(bad)
+
+
+def test_a_place_is_the_tuple_of_its_coordinates_on_a_line_and_in_a_plane():
+    half, one_and_a_half = 0.5 * METRE, 1.5 * METRE
+    assert engine_values.place_tuple(half) == (half,)
+    assert engine_values.place_tuple(Vector(half, one_and_a_half)) == (half, one_and_a_half)
+

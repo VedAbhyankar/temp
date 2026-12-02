@@ -189,3 +189,43 @@ def test_the_corpus_lines_of_the_tier11b_words_match_their_rows(table):
                 found.append((path.name, tokens[0].text))
                 assert signatures.check(_construct(tokens), table, path.name) == [], (path.name, tokens)
     assert found == [], found
+
+
+# ---- the integrator's mechanisms (2026-12-02): the named things and the pair slot -------------------------------------
+
+from simulation.language import run  # noqa: E402
+
+
+def _made(table, text):
+    form = lower.lower(PROGRAM_HEADER + text + "\nstop at 1 s\n", file="example.scene", table=table)
+    return run.make_calls(form)
+
+
+@pytest.mark.parametrize("word,kind", [("bar_on_rails", "bar_on_rails"), ("carry_magnet", "magnet"),
+                                       ("copper_tube", "copper_tube"), ("ring", "ring")])
+def test_each_example_runs_in_a_scene_and_is_named_by_the_kind_its_references_hold(table, word, kind):
+    row = table.top[word]
+    made = _made(table, PREREQUISITES.get(word, "") + "\n" + row.example)
+    assert made.failed is None, made.failed
+    assert any(key[0] == kind for key in made.names), made.names
+
+
+def test_a_copper_tube_takes_its_extent_as_the_pair_the_scene_takes(table):
+    text = PREREQUISITES["copper_tube"] + (
+        "\ncopper_tube Pipe\n  magnet Moment\n  inner 0.01 m\n  outer 0.012 m\n  extent -0.5 m and 0.5 m\n")
+    made = _made(table, text)
+    assert made.failed is None, made.failed
+    [(low, high)] = [tube["extent"] for tube in made.scene.induction().tubes.values()]
+    assert (low.value, high.value) == (-0.5, 0.5)
+
+
+def test_a_pair_slot_refuses_one_value_and_a_wrong_unit():
+    from simulation.language import pipeline
+
+    base = 'language 1\nscene "T"\naxes 2\ntier 11b\nbody Magnet\n  mass 0.006 kg\n  x (0.0, 1.0) m\n'
+    base += "carry_magnet Moment\n  moment 2.2e5 A m^2\n  carried_by Magnet\n"
+    tube = "copper_tube Pipe\n  magnet Moment\n  inner 0.01 m\n  outer 0.012 m\n  extent {}\nstop at 1 s\n"
+    for written in ("0.5 m", "0.5 s and 1 s"):
+        codes = [e.code for e in pipeline.check(base + tube.format(written), file="t.scene").errors]
+        assert codes and set(codes) == {"E401"}, (written, codes)
+

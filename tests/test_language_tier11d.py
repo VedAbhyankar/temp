@@ -9,9 +9,8 @@ with its forms, slots, phase, once, tier, assumption, calls, say, slot_say and e
 The elements are top-level constructs on their table or bench (`ray <name> on <table>`, the K18 precedent of field_source):
 a block element's own name would be overwritten by its owner's in lower.py's _owned. Only what_if is a block line of its
 table, as it has no name of its own. Five rows state a list of wavelengths or frequencies (the Scene takes a tuple); their
-lowering builds the one-value tuple by engine_values.one_list, which the engine does not have yet, so a strict xfail
-names it. The corpus of tests/language/corpus/tier11d has 23 programs whose header says `tier 11day`; the ladder's label
-is `11d` (physics/tiers.py), so the header tests are strict xfails naming that defect.
+lowering builds the one-value tuple by engine_values.one_list. The corpus of tests/language/corpus/tier11d has 23
+programs; the ladder's label is `11d` (physics/tiers.py).
 """
 
 import dataclasses
@@ -134,8 +133,6 @@ def test_each_example_lowers_to_the_calls_of_its_row(table, word):
     assert made == [call["method"] for call in _row(table, word).calls], (word, made)
 
 
-@pytest.mark.xfail(strict=True, reason="the list builder engine_values.one_list (a tuple of one value for the Scene's "
-                   "wavelengths, frequencies and gaps) is not in simulation/language/engine_values.py yet")
 def test_the_list_builder_the_rows_name_exists():
     assert hasattr(engine_values, "one_list")
 

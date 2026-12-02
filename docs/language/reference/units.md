@@ -33,6 +33,8 @@ Each unit is a symbol with its dimension, its angle exponent and its factor to t
 | `C` | the coulomb | T I | 0 | exact | 1 (exact) | the coulomb, A s, the SI's definition of its derived unit |
 | `A` | the ampere | I | 0 | exact | 1 (exact) | the ampere, the SI's unit of electric current |
 | `V` | the volt | M L^2 T^-3 I^-1 | 0 | exact | 1 (exact) | the volt, kg m^2 s^-3 A^-1, the SI's definition of its derived unit |
+| `ohm` | the ohm | M L^2 T^-3 I^-2 | 0 | exact | 1 (exact) | the ohm, V/A = kg m^2 s^-3 A^-2, the SI's definition of its derived unit (written ohm for the symbol, which is not ASCII) |
+| `S` | the siemens | M^-1 L^-2 T^3 I^2 | 0 | exact | 1 (exact) | the siemens, A/V = kg^-1 m^-2 s^3 A^2, the SI's definition of its derived unit |
 | `T` | the tesla | M T^-2 I^-1 | 0 | exact | 1 (exact) | the tesla, kg s^-2 A^-1, the SI's definition of its derived unit |
 | `K` | the kelvin | Θ | 0 | exact | 1 (exact) | the kelvin, the SI's unit of thermodynamic temperature |
 | `rad` | the radian | angle | 1 | exact | 1 (exact) | the radian, the SI's unit of plane angle, counted as a kind of its own (D6) |

@@ -50,6 +50,7 @@ def sandbox(app):
 def window(sandbox):
     """The one sandbox, with the views' settings as a new window has them."""
     sandbox.apply_shows(("velocity", "forces"))
+    sandbox.panels.open("Vectors")  # the window opens without the bar; the Panels menu offers it
     yield sandbox
     sandbox.pause()
 
