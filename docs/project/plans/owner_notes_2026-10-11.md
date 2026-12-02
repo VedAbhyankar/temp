@@ -844,3 +844,6 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      confident in the logic and the implementation behind it and the project's macro signs are fine (it imports,
      programs run, presets open and play, the views and texts look right). Failing tests are fixed afterwards, on
      main; they are not blockers. The delegation skill's rule 4 carries it.
+166. The owner, 2026-12-02: a preset's explanation explains what happens in that preset (the principle, the example,
+     the phenomenon) and the physics behind it, read from the run. It is not written to teach: the teaching is the
+     book's, and a reader learns from the preset with its explanation and the book together.
