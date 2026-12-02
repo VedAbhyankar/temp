@@ -3489,7 +3489,7 @@ amended where the ruling changes it.
   `degrees(45)` are one quantity, bit for bit.
 - note 153 (the owner: every preset, scene and film uses only the language), the film statements of section 3.9: a film
   is the statements `film`, `shot`, `caption` and `still`, four keywords added to L9 (version 1 has 45); they are
-  presentation, lower into the form's own `film` section and never into a Scene call, and need no tier, as the header's
+  presentation, lower into the form's own `film` section, with no Scene call made of them, and need no tier, as the header's
   annotations need none (section 2.7). A shot's layout is one identifier (`heat_engine` for the layout "heat engine"),
   as note 161 spells the words of a slot. `seconds` is a bare number of film seconds; `at` takes a time with its unit.
   A film statement lies in a scene file only. The layout `plane` (a generic drawing of a scene's bodies on its axes, with

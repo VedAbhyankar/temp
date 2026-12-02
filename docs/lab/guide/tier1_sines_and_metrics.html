@@ -522,7 +522,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§6</span>A length that never goes below zero</h2>
   <p>A vector's Euclidean length is Pythagoras's, |<var>v</var>| = √(<var>v</var><sub>1</sub>² + … + <var>v</var><sub><var>N</var></sub>²). A walk 3 m east and 4 m north ends 5 m away, exactly: 9 + 16 = 25, and √25 = 5 with no rounding at all.</p>
   <p>The sum of squares cannot be negative, yet its range can reach below zero. A component of 0 ± <var>r</var>, a body at rest within rounding, has a square of 0 ± <var>r</var>² by the engine's product rule, and the range [−<var>r</var>², <var>r</var>²] holds negative values. The square root of such a range is refused <a class="aid" href="correctness.html#assumption-A0.11">A0.11</a>. The length knows better, and cuts the range at zero <a class="aid" href="correctness.html#assumption-A1.3">A1.3</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">Vector.magnitude</span><span class="code-where">mathematics/vector.py · lines 219–241</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/vector.py" data-first="219" data-last="241"><span class="ln" data-n="219">    <span class="t-k">def</span> <span class="t-f">magnitude</span>(self):</span>
+  <figure class="code"><figcaption><span class="code-name">Vector.magnitude</span><span class="code-where">mathematics/vector.py · lines 219–234</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="mathematics/vector.py" data-first="219" data-last="234"><span class="ln" data-n="219">    <span class="t-k">def</span> <span class="t-f">magnitude</span>(self):</span>
 <span class="ln" data-n="220">        <span class="t-d">"""The vector's Euclidean length, by Pythagoras (A1.3).</span></span>
 <span class="ln" data-n="221"></span>
 <span class="ln" data-n="222"><span class="t-d">            |v| = √(Σ v_i²)</span></span>
@@ -531,20 +531,13 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="225"><span class="t-d">        within its range (A1.3, audit D1). A sum of squares is never negative: where rounding</span></span>
 <span class="ln" data-n="226"><span class="t-d">        takes its range below zero, the range is cut at zero.</span></span>
 <span class="ln" data-n="227"><span class="t-d">        """</span></span>
-<span class="ln" data-n="228">        total = _square(self.components[<span class="t-n">0</span>])</span>
-<span class="ln" data-n="229">        <span class="t-k">for</span> component <span class="t-k">in</span> self.components[<span class="t-n">1</span>:]:</span>
-<span class="ln" data-n="230">            total = total + _square(component)</span>
-<span class="ln" data-n="231">        <span class="t-c"># t -&gt; sqrt(t) rises on t &gt;= 0, so the root of the range [lo, hi] lies in</span></span>
-<span class="ln" data-n="232">        <span class="t-c"># [sqrt(lo), sqrt(hi)]: the ends, each rounded outward by the root of an exact quantity, hold it. Tier 0's sqrt</span></span>
-<span class="ln" data-n="233">        <span class="t-c"># of the whole range is a first-order radius, loose on a wide one; the two are both</span></span>
-<span class="ln" data-n="234">        <span class="t-c"># proven, so their intersection is too.</span></span>
-<span class="ln" data-n="235">        total = _nonnegative(total)</span>
-<span class="ln" data-n="236">        d = total.dimension</span>
-<span class="ln" data-n="237">        whole = sqrt(total)</span>
-<span class="ln" data-n="238">        low_end = <span class="t-b">max</span>(sqrt(Quantity(total.lower, d)).lower, whole.lower)</span>
-<span class="ln" data-n="239">        high_end = <span class="t-b">min</span>(sqrt(Quantity(total.upper, d)).upper, whole.upper)</span>
-<span class="ln" data-n="240">        value = <span class="t-b">min</span>(<span class="t-b">max</span>(whole.value, low_end), high_end)</span>
-<span class="ln" data-n="241">        <span class="t-k">return</span> Quantity.from_ends(value, low_end, high_end, d.root())</span></code></pre></div></figure>
+<span class="ln" data-n="228">        <span class="t-k">try</span>:  <span class="t-c"># a Vector never changes (A1.11), so its length is worked once</span></span>
+<span class="ln" data-n="229">            <span class="t-k">return</span> self._length</span>
+<span class="ln" data-n="230">        <span class="t-k">except</span> <span class="t-b">AttributeError</span>:</span>
+<span class="ln" data-n="231">            <span class="t-k">pass</span></span>
+<span class="ln" data-n="232">        length = self._work_magnitude()</span>
+<span class="ln" data-n="233">        <span class="t-b">object</span>.__setattr__(self, <span class="t-s">"_length"</span>, length)</span>
+<span class="ln" data-n="234">        <span class="t-k">return</span> length</span></code></pre></div></figure>
   <p>The range [0, <var>U</var>] is written as the midpoint <var>U</var>/2 with radius <var>U</var>/2. Both halvings are exact in binary, so the lower end is exactly zero and the upper end exactly <var>U</var>.</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; Vector2(decimal("3", METRE), decimal("4", METRE)).magnitude()</span>
@@ -636,11 +629,11 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
 <section id="sources">
   <h2><span class="sec">§9</span>Assumptions and sources</h2>
-  <p><a class="aid" href="correctness.html#assumption-A1.8">A1.8</a> sin and cos are summed from their series in Quantity arithmetic; the first term left out bounds the rest, and an uncertain angle widens the result by its own range. pi is math.pi within half an ulp.</p>
-  <p><a class="aid" href="correctness.html#assumption-A1.9">A1.9</a> An angle is dimensionless and in radians; degrees convert by pi/180; the series refuse angles beyond 8 rad, and reduced() brings any angle into (-pi, pi] by whole turns first, 2 pi's range counted once a turn.</p>
-  <p><a class="aid" href="correctness.html#assumption-A1.3">A1.3</a> A vector's Euclidean length is the square root of the sum of its squared components (Pythagoras), nonnegative, so where rounding lets a sum of squares reach below zero its range starts at exactly zero. Distance is a property of space, chosen per scene: Euclidean, manhattan (the sum of the components' sizes) or chebyshev (the largest); the dot product stays Euclidean whatever the metric. The metric measures space within one frame, at one moment of that frame; the interval between two events, which every frame agrees on, is Tier 13b's Minkowski product of 4-vectors (A13.2).</p>
-  <p><a class="aid" href="correctness.html#assumption-A0.8">A0.8</a> Every result's range holds the exact value of what it stands for. A quantity stores its nominal value, the number the simulation steps, and a proven lower and upper end: the exact value lies in [lower, upper], and so does the nominal value; the radius is derived from them, max(value - lower, upper - value) rounded upward. A sum's and a difference's ends are the sums of the operands' ends rounded outward by the sign of TwoSum's exact error. Every other operation finds a value and a radius and stores the ends value -/+ radius rounded outward: its rounding error is counted exactly where an error-free transformation applies and bounded by half an ulp where none does, or by 2**-1074 where the result is so small that half an ulp would itself round to zero; the operands' ranges are spread through, and every radius is rounded upward.</p>
-  <p><a class="aid" href="correctness.html#assumption-A0.11">A0.11</a> Where an error range is too wide to decide what an operation needs, a divisor that may be zero, a square root of what may be negative, an acceleration that may be zero, a discriminant that may be negative, a comparison whose two ranges overlap, the engine raises IndeterminateError. A comparison is true when every member of the first range stands in the relation to every member of the second, false when none does.</p>
+  <p><a class="aid" href="correctness.html#assumption-A1.8">A1.8</a> sin and cos are summed from their series as quantities; the first term left out bounds the rest, and an uncertain angle widens the result by its own range; pi is math.pi to half an ulp. Long text: docs/notes/tier_notes/tier1.md, A1.8.</p>
+  <p><a class="aid" href="correctness.html#assumption-A1.9">A1.9</a> An angle is dimensionless and in radians; degrees convert by pi/180; the series refuse angles beyond 8 rad, and reduced() brings any angle into (-pi, pi] by whole turns first. Long text: docs/notes/tier_notes/tier1.md, A1.9.</p>
+  <p><a class="aid" href="correctness.html#assumption-A1.3">A1.3</a> Distance is a property of space, chosen per scene: Euclidean, manhattan or chebyshev, measuring space within one frame at one moment; the interval between events is Tier 13b's (A13.2). Long text: docs/notes/tier_notes/tier1.md, A1.3.</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.8">A0.8</a> Every result's range holds the exact value it stands for: its ends are rounded outward, so the truth lies within the stored bounds. Long text: docs/notes/tier_notes/tier0.md, A0.8.</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.11">A0.11</a> Where a range is too wide to decide an operation, the engine raises IndeterminateError; a comparison is true only when every member of the ranges agrees. Long text: docs/notes/tier_notes/tier0.md, A0.11.</p>
   <ul>
     <li>MIT 18.01 <em>Single Variable Calculus</em>, Fall 2006, David Jerison, Lecture 38, "Taylor's Series": the series of sin and cos and the Lagrange form of the remainder.</li>
     <li>Brook Taylor, <em>Methodus Incrementorum</em> (1715), and Joseph-Louis Lagrange, <em>Théorie des fonctions analytiques</em> (1797): the series and the remainder bound.</li>

@@ -9,7 +9,7 @@
 # centre (`vector m`, zero where unstated), read as "a point on the body". The connective is `on`, which the parser's
 # CONNECTIVES list holds: `at` is not on it, and a name after a value joins the value, so `at (x, y) m` would not split.
 # Adding a connective is a grammar change, which K11 does not make. A template passes an anchor as `"first at
-# first_offset"` (a convention of the template, not of the source); the lowering makes the form's value F.Anchor (I4), and
+# first_offset"` (a convention of the template alone); the lowering makes the form's value F.Anchor (I4), and
 # the run takes the body's place at the start (its x, as the body was made) plus the
 # offset (run.py's _engine; the Scene holds joints at a place now, A8.15). The joint is made between two bodies only: a
 # fixed place (the Scene's second_id None) has no form yet.

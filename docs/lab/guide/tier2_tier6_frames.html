@@ -522,22 +522,22 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="check">
   <h2><span class="sec">§3</span>The verdict, checked every step</h2>
   <p>After every step the scene sets the two computations side by side for every body with a mass: the acceleration the frame reads, and the forces counted there over the mass. Their difference must hold zero within its ranges, or the step fails naming A2.20 or A6.13. A mistake in one term, a Coriolis force with the wrong factor, fails it, as <code>tests/test_simulation_rotation.py</code> shows by taking the Coriolis force out.</p>
-  <figure class="code"><figcaption><span class="code-name">check</span><span class="code-where">simulation/frames.py · lines 216–231</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/frames.py" data-first="216" data-last="231"><span class="ln" data-n="216"><span class="t-k">def</span> <span class="t-f">check</span>(scene):</span>
-<span class="ln" data-n="217">    <span class="t-d">"""After every step, with the frame's forces counted, every body's motion in the frame</span></span>
-<span class="ln" data-n="218"><span class="t-d">    is explained by them, or FrameError names the body (A2.20, A6.13)."""</span></span>
-<span class="ln" data-n="219">    <span class="t-k">if</span> scene.frame <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> <span class="t-k">not</span> scene.fictitious_forces:</span>
-<span class="ln" data-n="220">        <span class="t-k">return</span></span>
-<span class="ln" data-n="221">    rider = scene.get_object(scene.frame[<span class="t-s">"rider"</span>]).name</span>
-<span class="ln" data-n="222">    <span class="t-k">for</span> row <span class="t-k">in</span> observe(scene):</span>
-<span class="ln" data-n="223">        <span class="t-k">if</span> row[<span class="t-s">"holds"</span>]:</span>
-<span class="ln" data-n="224">            <span class="t-k">continue</span></span>
-<span class="ln" data-n="225">        left = (</span>
-<span class="ln" data-n="226">            <span class="t-s">f"{row['name']} accelerates at {row['a']} with {row['counted']} counted on it: "</span></span>
-<span class="ln" data-n="227">            <span class="t-s">f"{row['unexplained']} is left unexplained"</span></span>
-<span class="ln" data-n="228">        )</span>
-<span class="ln" data-n="229">        <span class="t-k">if</span> scene.frame[<span class="t-s">"turning"</span>]:  <span class="t-c"># A6.13: the four forces of a frame that turns</span></span>
-<span class="ln" data-n="230">            <span class="t-k">raise</span> FrameError(<span class="t-s">f"in the frame riding {rider}, turning with it, {left} (A6.13)"</span>)</span>
-<span class="ln" data-n="231">        <span class="t-k">raise</span> FrameError(<span class="t-s">f"in the frame riding {rider}, {left} (A2.20)"</span>)  <span class="t-c"># A2.20: the verdict</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">check</span><span class="code-where">simulation/frames.py · lines 218–233</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/frames.py" data-first="218" data-last="233"><span class="ln" data-n="218"><span class="t-k">def</span> <span class="t-f">check</span>(scene):</span>
+<span class="ln" data-n="219">    <span class="t-d">"""After every step, with the frame's forces counted, every body's motion in the frame</span></span>
+<span class="ln" data-n="220"><span class="t-d">    is explained by them, or FrameError names the body (A2.20, A6.13)."""</span></span>
+<span class="ln" data-n="221">    <span class="t-k">if</span> scene.frame <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> <span class="t-k">not</span> scene.fictitious_forces:</span>
+<span class="ln" data-n="222">        <span class="t-k">return</span></span>
+<span class="ln" data-n="223">    rider = scene.get_object(scene.frame[<span class="t-s">"rider"</span>]).name</span>
+<span class="ln" data-n="224">    <span class="t-k">for</span> row <span class="t-k">in</span> observe(scene):</span>
+<span class="ln" data-n="225">        <span class="t-k">if</span> row[<span class="t-s">"holds"</span>]:</span>
+<span class="ln" data-n="226">            <span class="t-k">continue</span></span>
+<span class="ln" data-n="227">        left = (</span>
+<span class="ln" data-n="228">            <span class="t-s">f"{row['name']} accelerates at {row['a']} with {row['counted']} counted on it: "</span></span>
+<span class="ln" data-n="229">            <span class="t-s">f"{row['unexplained']} is left unexplained"</span></span>
+<span class="ln" data-n="230">        )</span>
+<span class="ln" data-n="231">        <span class="t-k">if</span> scene.frame[<span class="t-s">"turning"</span>]:  <span class="t-c"># A6.13: the four forces of a frame that turns</span></span>
+<span class="ln" data-n="232">            <span class="t-k">raise</span> FrameError(<span class="t-s">f"in the frame riding {rider}, turning with it, {left} (A6.13)"</span>)</span>
+<span class="ln" data-n="233">        <span class="t-k">raise</span> FrameError(<span class="t-s">f"in the frame riding {rider}, {left} (A2.20)"</span>)  <span class="t-c"># A2.20: the verdict</span></span></code></pre></div></figure>
   <p class="note">In <a href="../../../notes/tier_notes/tier6.md">Tier 6's notes</a> the ball across the merry-go-round reads, at 2 s, <var>x</var>′ = 2 (cos 2, −sin 2) m, and Foucault's pendulum at Blumenau turns its plane at 6.81 ± 0.10 degrees an hour, beside four runs of 6.8 to 7.1 ± 0.3.</p>
 </section>
 

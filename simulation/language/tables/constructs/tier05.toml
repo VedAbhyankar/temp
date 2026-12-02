@@ -6,7 +6,7 @@
 #
 # Open points (K7; the sprint's report):
 #  - gravitation: the spec gives "5 when on". The row carries tier 5 for both values, since a row's tier is one string and
-#    the stance pass reads the row, not the value; `gravitation off` at Tier 0 to 4 is therefore refused. Left to the owner.
+#    the stance pass reads the row and leaves the value; `gravitation off` at Tier 0 to 4 is therefore refused. Left to the owner.
 #  - gravitation's default is off (A5.1, the exact default; defaults.py reads it at the program's tier).
 #  - remove_spring: the spec's `from <time>` form is not built. The Scene's remove_spring takes no time, and no scheduled
 #    removal exists, so the row has only the immediate form (the Scene's own call); the schedule waits for an engine

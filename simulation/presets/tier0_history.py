@@ -1,7 +1,7 @@
 """History's examples of numbers and small mechanics, each with the figures its source gives.
 
 The Patriot's clock at Dhahran, Galileo's folio 107v, Sagredo's rule of a speed in proportion to the distance
-fallen, and Leibniz's two bodies of 1686 and the Mars Climate Orbiter (Tiers 3 and 2, not cut over: each a build
+fallen, and Leibniz's two bodies of 1686 and the Mars Climate Orbiter (Tiers 3 and 2, still to be cut over: each a build
 function of the Scene's public methods). The three of Tier 0 are built from their programs, worlds/tier0/KEY.scene
 (language_spec.md 11.4); the Patriot's evidence stays a Python function, found by its key (evidence_kept.py).
 Derivation and sources: docs/notes/tier_notes/tier0.md, "Methods and proofs", `tier0_history.py`.

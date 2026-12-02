@@ -21,7 +21,7 @@
 #  - pluck names its string by a reference of kind string; the lowering's MAKERS list holds add_string, and the
 #    compiler's run registers the string's name (run.py).
 #  - chain's ends is one word, free, fixed or fixed_free; the engine column gives fixed-free, which the Scene takes.
-#  - the properties of each row are slots, not property rows: a slot's value flows into its template's arguments, and a
+#  - the properties of each row are slots with no property rows: a slot's value flows into its template's arguments, and a
 #    property with calls is refused (lower.py).
 
 [[construct]]

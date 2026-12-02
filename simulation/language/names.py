@@ -587,7 +587,7 @@ class _Names:
                     # K9: a static body is a body where one is wanted (row.declares)
                     self.declare(row.declares or row.word, token, owner=body.text if per_body else None)
                 continue
-            if slot_type.startswith(("word:", "word pair:")):  # K13: a word pair's words are words, not names
+            if slot_type.startswith(("word:", "word pair:")):  # K13: a word pair's words are words and declare no name
                 continue
             if slot_type.startswith("ref "):
                 token = _item_name(item)

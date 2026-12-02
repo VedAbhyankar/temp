@@ -223,7 +223,7 @@ class Systems:
         names = original.system.coordinates.names
         if isinstance(coordinate, int):
             if not 0 <= coordinate < len(names):
-                raise ValueError(f"{of} has {len(names)} coordinates, not number {coordinate}")
+                raise ValueError(f"{of} has {len(names)} coordinates; number {coordinate} lies outside them")
             index = coordinate
         else:
             if coordinate not in names:

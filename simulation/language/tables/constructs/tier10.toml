@@ -17,13 +17,13 @@
 #    value kind of its own. A program that states `parameters` is refused by the checker (E222) until that is built.
 #  - system's kind words: the twelve of physics.analytical.catalog.KINDS, each one identifier with its engine string
 #    in the `engine` column; all at Tier 10 (A10.17). Their own physics (A5.30 for the turning-planet kinds) is refused
-#    by the Scene, not by the row.
+#    by the Scene; the row takes it.
 #  - twin: `coordinate` is a count, the index of the coordinate, as phase_cloud and section take it. The Scene's
 #    add_twin took a coordinate's name only; it takes the index too (a logged re-opening of A10.20, lagrangian_systems).
 #  - twin, phase_cloud, section: `offset`, `spread_q`, `spread_p` and `value` are plain numbers in the coordinate's SI
 #    unit (the Scene's own contract), written as `quantity 1`, a dimensionless quantity; `period` is `quantity rad`
 #    (2 pi for an angle that winds, A10.14), its float is the Scene's.
-#  - the watch of arrival (W3, A9.22) is a statement, not a row: its lowering stands in lower.py (phase 5), and its
+#  - the watch of arrival (W3, A9.22) is a statement with no row: its lowering stands in lower.py (phase 5), and its
 #    test is in tests/test_language_tier10.py. The W3 table's tier for it is 9 (the wave's arrival); K14 files the
 #    watch with Tier 10 as the sprint's list does.
 
