@@ -1,0 +1,379 @@
+# The construct rows of Tier 12 (sprints K23 and K24 of docs/project/plans/language_spec.md, sections 2.8, 12.3 and
+# 12.5; I6, D28): the gas with its walls, hole, piston and snapshots (K23), the Brownian grains, Einstein's pairs and
+# Einstein's solids (K23), the heat engine, Kac's ring, the spin lattice, Szilard's engine, Ehrenfest's urns and the van
+# der Waals fluid (K24). A row lives in the file of the earliest tier it needs (D28): every row here is Tier 12.
+#
+# Rulings applied (section 12.5, part 3's decisions): a gas's seed has no default, so a program states its seed or the
+# check gives E605 (the `seed` slot of `gas` is required and has no default). The same holds for every construct that
+# draws (`seed` required in each row here), since the Scene's own default seed is a default the language does not take.
+#
+# Open points (K23 and K24; the sprints' report):
+#  - the gas's properties wall, hole, piston and snapshots are owned property rows (I6, K6's precedent): each has a
+#    `name` slot of type text, which lower.py's _owned fills with the gas's name (a literal, since
+#    set_gas_* take the gas's name as a string). Their phase is 4 (settings of a gas already made, I3).
+#  - the walls are words of the box's six names (walls.box); a multi-word name is one identifier (E225), so
+#    `left_wall` stands for "left wall", and `speed_keeping` for "speed-keeping".
+#  - WAITING, a one-axis vector: `hole`'s `low` and `high` are the wall's other axis (one length in a plane). Stated as
+#    a scalar (`low 0.4 m`), the lowering gives a quantity, while set_gas_hole takes a vector (checked_vector). Mechanism
+#    needed: lower.py's _stated_value lifts a scalar of a one-axis vector slot to a vector of one component.
+#  - WAITING, a list-valued slot: `piston`'s `stretches` ([(duration, speed)]) and `van_der_waals`'s `legs` ([(duration,
+#    temperature, volume)]) have a list of tuples, which no slot type of check.slot_type reads: the slot is written with
+#    the type "stretch list" and "leg list", which read as untyped text. Mechanism needed: a slot type `list of quantity
+#    tuples` (a repeated line of values, a `{ }` repeat of section 2.8), read by _stated_value into the list of
+#    quantities the Scene takes. Their examples are waiting for it (the test marks them as waiting).
+#  - WAITING, van_der_waals's `critical` ((T_c in K, P_c in Pa) or None): a pair of two quantities of different units,
+#    with no slot type; it is not a slot of the row until the mechanism exists (its Scene default None stands).
+#  - the Scene's parameter `step` of einstein_pairs is the slot `tick` (the word `step` is a top-level construct, so a
+#    block line `step` would read as a construct); the template maps `step = "tick"`.
+#  - the spin lattice's `temperature` and `field` are reduced (kT/J, mu B/J), dimensionless: slot type "number".
+#  - kac_ring's `marked_share` is a chance, dimensionless: slot type "number" (the engine takes a float).
+#  - the gas's `axes` is not a slot: the scene's axes (2 or 3, A12.30) stand; spin_lattice and brownian_grains take a
+#    scene of its own axes (their `axes`/`drift` are not stated; the Scene's defaults stand).
+
+[[construct]]
+word = "gas"
+forms = ["gas <name>"]
+slots.name = { type = "text", required = true }
+slots.count = { type = "count", required = true, assumption = "A12.23" }
+slots.size = { type = "vector m", required = true, assumption = "A12.23" }
+slots.temperature = { type = "quantity K", required = true, assumption = "A12.1" }
+slots.mass = { type = "quantity kg", required = true, assumption = "A2.2" }
+slots.diameter = { type = "quantity m", required = true, assumption = "A12.3" }
+slots.seed = { type = "count", required = true, assumption = "A12.23" }
+slots.low = { type = "vector m", required = false, assumption = "A12.23" }
+block = ["wall", "hole", "piston", "snapshots"]
+phase = 3
+once = false
+tier = "12"
+assumption = "A12.23"
+since = 1
+calls = [
+  { method = "add_gas", args = { name = "name", count = "count", size = "size", temperature = "temperature", mass = "mass", diameter = "diameter", seed = "seed", low = "low" } },
+]
+say = "the gas {name} of {count} discs in a box of {size}, at {temperature}, drawn from the seed {seed}"
+slot_say = { count = "{owner} holds {count} discs", size = "{owner}'s box is {size}", temperature = "{owner} is at {temperature}", mass = "{owner}'s discs weigh {mass}", diameter = "{owner}'s discs are {diameter} across", seed = "{owner} is drawn from the seed {seed}", low = "{owner}'s box starts at {low}" }
+example = '''
+gas "Argon"
+  count 400
+  size (1.0, 1.0) m
+  temperature 300.0 K
+  mass 6.6e-26 kg
+  diameter 3.4e-10 m
+  seed 7
+'''
+
+# The wall of a gas (A12.17): one of the box's walls made `kind`, a thermal wall at `temperature` when it is one.
+[[construct]]
+word = "wall"
+owner = "gas"
+forms = ["wall <wall> <kind>"]
+slots.name = { type = "text", required = true }
+slots.wall = { type = "word: left_wall | right_wall | bottom_wall | top_wall | back_wall | front_wall", required = true, assumption = "A12.17", words = { left_wall = { tier = "12", assumption = "A12.17", engine = "left wall" }, right_wall = { tier = "12", assumption = "A12.17", engine = "right wall" }, bottom_wall = { tier = "12", assumption = "A12.17", engine = "bottom wall" }, top_wall = { tier = "12", assumption = "A12.17", engine = "top wall" }, back_wall = { tier = "12", assumption = "A12.17", engine = "back wall" }, front_wall = { tier = "12", assumption = "A12.17", engine = "front wall" } } }
+slots.kind = { type = "word: specular | thermal | speed_keeping", required = true, assumption = "A12.17", words = { specular = { tier = "12", assumption = "A12.17", engine = "specular" }, thermal = { tier = "12", assumption = "A12.17", engine = "thermal" }, speed_keeping = { tier = "12", assumption = "A12.31", engine = "speed-keeping" } } }
+slots.temperature = { type = "quantity K", required = false, assumption = "A12.17" }
+phase = 4
+once = false
+tier = "12"
+assumption = "A12.17"
+since = 1
+calls = [
+  { method = "set_gas_wall", args = { name = "name", wall = "wall", kind = "kind", temperature = "temperature" } },
+]
+say = "the {wall} of {name} is {kind}"
+slot_say = { temperature = "{owner}'s wall is kept at {temperature}" }
+example = "wall left_wall thermal\n  temperature 400.0 K"
+
+# The hole in a wall (A12.34): an opening from `low` to `high` on the wall's other axes, from the gas's corner.
+[[construct]]
+word = "hole"
+owner = "gas"
+forms = ["hole"]
+slots.name = { type = "text", required = true }
+slots.wall = { type = "word: left_wall | right_wall | bottom_wall | top_wall | back_wall | front_wall", required = true, assumption = "A12.34", words = { left_wall = { tier = "12", assumption = "A12.34", engine = "left wall" }, right_wall = { tier = "12", assumption = "A12.34", engine = "right wall" }, bottom_wall = { tier = "12", assumption = "A12.34", engine = "bottom wall" }, top_wall = { tier = "12", assumption = "A12.34", engine = "top wall" }, back_wall = { tier = "12", assumption = "A12.34", engine = "back wall" }, front_wall = { tier = "12", assumption = "A12.34", engine = "front wall" } } }
+slots.low = { type = "vector m", required = true, assumption = "A12.34" }
+slots.high = { type = "vector m", required = true, assumption = "A12.34" }
+phase = 4
+once = false
+tier = "12"
+assumption = "A12.34"
+since = 1
+calls = [
+  { method = "set_gas_hole", args = { name = "name", wall = "wall", low = "low", high = "high" } },
+]
+say = "{name} has a hole in its {wall}, from {low} to {high}"
+slot_say = { low = "{owner}'s hole starts at {low}", high = "{owner}'s hole ends at {high}" }
+example = "hole\n  wall right_wall\n  low 0.4 m\n  high 0.6 m"
+
+# The piston (A12.94): a wall that moves inward through its stretches, [(duration, speed)]. WAITING: the list-valued
+# `stretches` needs the mechanism named in the header; the slot reads as untyped text until it exists.
+[[construct]]
+word = "piston"
+owner = "gas"
+forms = ["piston"]
+slots.name = { type = "text", required = true }
+slots.wall = { type = "word: left_wall | right_wall | bottom_wall | top_wall | back_wall | front_wall", required = true, assumption = "A12.94", words = { left_wall = { tier = "12", assumption = "A12.94", engine = "left wall" }, right_wall = { tier = "12", assumption = "A12.94", engine = "right wall" }, bottom_wall = { tier = "12", assumption = "A12.94", engine = "bottom wall" }, top_wall = { tier = "12", assumption = "A12.94", engine = "top wall" }, back_wall = { tier = "12", assumption = "A12.94", engine = "back wall" }, front_wall = { tier = "12", assumption = "A12.94", engine = "front wall" } } }
+slots.stretches = { type = "stretch list", required = true, assumption = "A12.94" }
+phase = 4
+once = false
+tier = "12"
+assumption = "A12.94"
+since = 1
+calls = [
+  { method = "set_gas_piston", args = { name = "name", wall = "wall", stretches = "stretches" } },
+]
+say = "the {wall} of {name} is a piston, moving through {stretches}"
+slot_say = { stretches = "{owner}'s piston moves through {stretches}" }
+example = "piston\n  wall left_wall\n  stretches (1.0 s, 20.0 m/s)"
+
+# The snapshots (A12.8): a snapshot of the speeds every `spacing` from the settling time on.
+[[construct]]
+word = "snapshots"
+owner = "gas"
+forms = ["snapshots <spacing>"]
+slots.name = { type = "text", required = true }
+slots.spacing = { type = "quantity s", required = true, assumption = "A12.8" }
+phase = 4
+once = true
+tier = "12"
+assumption = "A12.8"
+since = 1
+calls = [
+  { method = "set_gas_snapshots", args = { name = "name", spacing = "spacing" } },
+]
+say = "{name} takes its snapshots every {spacing}"
+example = "snapshots 2e-9 s"
+
+[[construct]]
+word = "brownian_grains"
+forms = ["brownian_grains <name>"]
+slots.name = { type = "text", required = true }
+slots.count = { type = "count", required = true, assumption = "A12.89" }
+slots.radius = { type = "quantity m", required = true, assumption = "A12.89" }
+slots.temperature = { type = "quantity K", required = true, assumption = "A12.89" }
+slots.viscosity = { type = "quantity Pa s", required = true, assumption = "A12.85" }
+slots.interval = { type = "quantity s", required = true, assumption = "A12.89" }
+slots.density = { type = "quantity kg/m^3", required = false, assumption = "A12.89" }
+slots.liquid_density = { type = "quantity kg/m^3", required = false, assumption = "A12.90" }
+slots.seed = { type = "count", required = true, assumption = "A12.67" }
+phase = 3
+once = false
+tier = "12"
+assumption = "A12.89"
+since = 1
+calls = [
+  { method = "add_brownian_grains", args = { name = "name", count = "count", radius = "radius", temperature = "temperature", viscosity = "viscosity", interval = "interval", density = "density", liquid_density = "liquid_density", seed = "seed" } },
+]
+say = "the grains {name}: {count} of radius {radius}, in a liquid of viscosity {viscosity} at {temperature}, each marked every {interval}"
+slot_say = { count = "{owner} holds {count} grains", radius = "{owner}'s grains have radius {radius}", temperature = "{owner} is in a liquid at {temperature}", viscosity = "{owner}'s liquid has viscosity {viscosity}", interval = "{owner}'s places are marked every {interval}", density = "{owner}'s grains have density {density}", liquid_density = "{owner}'s liquid has density {liquid_density}", seed = "{owner} is drawn from the seed {seed}" }
+example = '''
+brownian_grains "Gamboge"
+  count 100
+  radius 5e-07 m
+  temperature 293.0 K
+  viscosity 0.001 Pa s
+  interval 30.0 s
+  seed 3
+'''
+
+[[construct]]
+word = "einstein_pairs"
+forms = ["einstein_pairs <name>"]
+slots.name = { type = "text", required = true }
+slots.light_count = { type = "count", required = true, assumption = "A12.103" }
+slots.size = { type = "vector m", required = true, assumption = "A12.103" }
+slots.temperature = { type = "quantity K", required = true, assumption = "A12.103" }
+slots.light_mass = { type = "quantity kg", required = true, assumption = "A12.103" }
+slots.light_diameter = { type = "quantity m", required = true, assumption = "A12.103" }
+slots.heavy_mass = { type = "quantity kg", required = true, assumption = "A12.103" }
+slots.heavy_diameter = { type = "quantity m", required = true, assumption = "A12.103" }
+slots.force = { type = "quantity N", required = true, assumption = "A12.101" }
+slots.tick = { type = "quantity s", required = true, assumption = "A12.101" }
+slots.settle = { type = "quantity s", required = true, assumption = "A12.101" }
+slots.duration = { type = "quantity s", required = true, assumption = "A12.103" }
+slots.start = { type = "vector m", required = true, assumption = "A12.103" }
+slots.pairs = { type = "count", required = true, assumption = "A12.101" }
+slots.seed = { type = "count", required = true, assumption = "A12.67" }
+slots.stored = { type = "text", required = false, assumption = "A12.67" }
+phase = 3
+once = false
+tier = "12"
+assumption = "A12.101"
+since = 1
+calls = [
+  { method = "add_einstein_pairs", args = { name = "name", light_count = "light_count", size = "size", temperature = "temperature", light_mass = "light_mass", light_diameter = "light_diameter", heavy_mass = "heavy_mass", heavy_diameter = "heavy_diameter", force = "force", step = "tick", settle = "settle", duration = "duration", start = "start", pairs = "pairs", seed = "seed", stored = "stored" } },
+]
+say = "Einstein's pairs {name}: {pairs} pairs of runs of one heavy disc among {light_count} light discs, driven by {force}"
+slot_say = { light_count = "{owner} has {light_count} light discs", size = "{owner}'s box is {size}", temperature = "{owner} is at {temperature}", light_mass = "{owner}'s light discs weigh {light_mass}", light_diameter = "{owner}'s light discs are {light_diameter} across", heavy_mass = "{owner}'s heavy disc weighs {heavy_mass}", heavy_diameter = "{owner}'s heavy disc is {heavy_diameter} across", force = "{owner}'s driven runs feel {force}", tick = "{owner}'s impulses come every {tick}", settle = "{owner}'s runs settle for {settle}", duration = "{owner}'s displacement is sampled for {duration}", start = "{owner}'s heavy disc starts at {start}", pairs = "{owner} has {pairs} pairs", seed = "{owner} is drawn from the seed {seed}", stored = "{owner} replays the stored run {stored}" }
+example = '''
+einstein_pairs "Heavy disc"
+  light_count 400
+  size (1.0, 1.0) m
+  temperature 300.0 K
+  light_mass 6.6e-26 kg
+  light_diameter 3.4e-10 m
+  heavy_mass 6.6e-24 kg
+  heavy_diameter 3.4e-09 m
+  force 1e-12 N
+  tick 1e-10 s
+  settle 1e-09 s
+  duration 1e-08 s
+  start (0.5, 0.5) m
+  pairs 10
+  seed 5
+'''
+
+[[construct]]
+word = "einstein_solids"
+forms = ["einstein_solids <name>"]
+slots.name = { type = "text", required = true }
+slots.first = { type = "count", required = true, assumption = "A12.77" }
+slots.second = { type = "count", required = true, assumption = "A12.77" }
+slots.quanta_first = { type = "count", required = true, assumption = "A12.77" }
+slots.quanta_second = { type = "count", required = true, assumption = "A12.77" }
+slots.tick_time = { type = "quantity s", required = false, assumption = "A12.79" }
+slots.seed = { type = "count", required = true, assumption = "A12.77" }
+slots.hops = { type = "count", required = false, default = "1", assumption = "A12.77" }
+phase = 3
+once = false
+tier = "12"
+assumption = "A12.77"
+since = 1
+calls = [
+  { method = "add_einstein_solids", args = { name = "name", first = "first", second = "second", quanta_first = "quanta_first", quanta_second = "quanta_second", tick_time = "tick_time", seed = "seed", hops = "hops" } },
+]
+say = "two Einstein solids {name}: {first} and {second} oscillators holding {quanta_first} and {quanta_second} quanta"
+slot_say = { first = "{owner}'s first solid has {first} oscillators", second = "{owner}'s second solid has {second} oscillators", quanta_first = "{owner}'s first solid holds {quanta_first} quanta", quanta_second = "{owner}'s second solid holds {quanta_second} quanta", tick_time = "{owner} hops once every {tick_time}", seed = "{owner} is drawn from the seed {seed}", hops = "{owner} offers {hops} hops a tick" }
+example = "einstein_solids \"Two solids\"\n  first 3\n  second 2\n  quanta_first 4\n  quanta_second 2\n  seed 9"
+
+[[construct]]
+word = "heat_engine"
+forms = ["heat_engine <name>"]
+slots.name = { type = "text", required = true }
+slots.cycle = { type = "word: carnot | stirling | otto", required = true, assumption = "A12.75", words = { carnot = { tier = "12", assumption = "A12.75", engine = "carnot" }, stirling = { tier = "12", assumption = "A12.75", engine = "stirling" }, otto = { tier = "12", assumption = "A12.75", engine = "otto" } } }
+slots.hot = { type = "quantity K", required = true, assumption = "A12.75" }
+slots.cold = { type = "quantity K", required = true, assumption = "A12.75" }
+slots.size_from = { type = "quantity m", required = true, assumption = "A12.75" }
+slots.size_to = { type = "quantity m", required = true, assumption = "A12.75" }
+slots.piston_speed = { type = "quantity m/s", required = true, assumption = "A12.75" }
+slots.count = { type = "count", required = false, default = "400", assumption = "A12.75" }
+slots.mass = { type = "quantity kg", required = false, assumption = "A12.75" }
+slots.seed = { type = "count", required = true, assumption = "A12.75" }
+phase = 3
+once = false
+tier = "12"
+assumption = "A12.75"
+since = 1
+calls = [
+  { method = "add_heat_engine", args = { name = "name", cycle = "cycle", hot = "hot", cold = "cold", size_from = "size_from", size_to = "size_to", piston_speed = "piston_speed", count = "count", mass = "mass", seed = "seed" } },
+]
+say = "the heat engine {name} works {cycle} between {hot} and {cold}, its piston moving at {piston_speed}"
+slot_say = { hot = "{owner}'s hot bath is at {hot}", cold = "{owner}'s cold bath is at {cold}", size_from = "{owner}'s piston starts at length {size_from}", size_to = "{owner}'s piston ends at length {size_to}", piston_speed = "{owner}'s piston moves at {piston_speed}", count = "{owner} holds {count} molecules", mass = "{owner}'s molecules weigh {mass}", seed = "{owner} is drawn from the seed {seed}" }
+example = "heat_engine \"Carnot engine\"\n  cycle carnot\n  hot 400.0 K\n  cold 300.0 K\n  size_from 0.1 m\n  size_to 0.2 m\n  piston_speed 0.5 m/s\n  count 400\n  seed 1"
+
+[[construct]]
+word = "kac_ring"
+forms = ["kac_ring <name>"]
+slots.name = { type = "text", required = true }
+slots.sites = { type = "count", required = true, assumption = "A12.78" }
+slots.marked_share = { type = "number", required = true, assumption = "A12.78" }
+slots.tick_time = { type = "quantity s", required = false, assumption = "A12.79" }
+slots.seed = { type = "count", required = true, assumption = "A12.78" }
+phase = 3
+once = false
+tier = "12"
+assumption = "A12.78"
+since = 1
+calls = [
+  { method = "add_kac_ring", args = { name = "name", sites = "sites", marked_share = "marked_share", tick_time = "tick_time", seed = "seed" } },
+]
+say = "Kac's ring {name} of {sites} sites, each edge marked with the chance {marked_share}"
+slot_say = { sites = "{owner} has {sites} sites", marked_share = "{owner}'s edges are marked with the chance {marked_share}", tick_time = "{owner} ticks every {tick_time}", seed = "{owner} is drawn from the seed {seed}" }
+example = "kac_ring \"Ring of 20\"\n  sites 20\n  marked_share 0.3\n  seed 4"
+
+[[construct]]
+word = "spin_lattice"
+forms = ["spin_lattice <name>"]
+slots.name = { type = "text", required = true }
+slots.side = { type = "count", required = true, assumption = "A12.63" }
+slots.temperature = { type = "number", required = true, assumption = "A12.63" }
+slots.axes = { type = "count", required = false, default = "2", assumption = "A12.63" }
+slots.field = { type = "number", required = false, assumption = "A12.63" }
+slots.algorithm = { type = "word: metropolis | wolff", required = false, default = "metropolis", assumption = "A12.64", words = { metropolis = { tier = "12", assumption = "A12.64", engine = "metropolis" }, wolff = { tier = "12", assumption = "A12.64", engine = "wolff" } } }
+slots.start = { type = "word: random | up | down | stripes", required = false, default = "random", assumption = "A12.67", words = { random = { tier = "12", assumption = "A12.67", engine = "random" }, up = { tier = "12", assumption = "A12.67", engine = "up" }, down = { tier = "12", assumption = "A12.67", engine = "down" }, stripes = { tier = "12", assumption = "A12.67", engine = "stripes" } } }
+slots.seed = { type = "count", required = true, assumption = "A12.67" }
+slots.sweep_time = { type = "quantity s", required = false, assumption = "A12.69" }
+slots.settle = { type = "count", required = false, default = "200", assumption = "A12.68" }
+phase = 3
+once = false
+tier = "12"
+assumption = "A12.63"
+since = 1
+calls = [
+  { method = "add_spin_lattice", args = { name = "name", side = "side", temperature = "temperature", axes = "axes", field = "field", algorithm = "algorithm", seed = "seed", start = "start", sweep_time = "sweep_time", settle = "settle" } },
+]
+say = "the spin lattice {name}: {side} spins to a side, at the reduced temperature {temperature}, swept by {algorithm}"
+slot_say = { side = "{owner} has {side} spins to a side", temperature = "{owner} is at the reduced temperature {temperature}", axes = "{owner} has {axes} axes", field = "{owner} sits in the reduced field {field}", algorithm = "{owner} is swept by {algorithm}", start = "{owner} starts {start}", seed = "{owner} is drawn from the seed {seed}", sweep_time = "{owner} is swept every {sweep_time}", settle = "{owner} leaves its first {settle} sweeps out of the averages" }
+example = "spin_lattice \"Square, 4 x 4\"\n  side 4\n  temperature 2.269\n  seed 2"
+
+[[construct]]
+word = "szilard_engine"
+forms = ["szilard_engine <name>"]
+slots.name = { type = "text", required = true }
+slots.temperature = { type = "quantity K", required = true, assumption = "A12.83" }
+slots.length = { type = "quantity m", required = true, assumption = "A12.83" }
+slots.piston_speed = { type = "quantity m/s", required = true, assumption = "A12.83" }
+slots.erase = { type = "switch", required = false, default = "on", assumption = "A12.83" }
+slots.seed = { type = "count", required = true, assumption = "A12.83" }
+slots.mass = { type = "quantity kg", required = false, assumption = "A12.83" }
+phase = 3
+once = false
+tier = "12"
+assumption = "A12.83"
+since = 1
+calls = [
+  { method = "add_szilard_engine", args = { name = "name", temperature = "temperature", length = "length", piston_speed = "piston_speed", erase = "erase", seed = "seed", mass = "mass" } },
+]
+say = "Szilard's engine {name}: one molecule in a cylinder of {length}, at {temperature}, its partition moving at {piston_speed}; the memory wiped: {erase}"
+slot_say = { temperature = "{owner}'s bath is at {temperature}", length = "{owner}'s cylinder is {length} long", piston_speed = "{owner}'s partition moves at {piston_speed}", erase = "{owner}'s demon wipes its memory: {erase}", seed = "{owner} is drawn from the seed {seed}", mass = "{owner}'s molecule weighs {mass}" }
+example = "szilard_engine \"A demon paid nothing\"\n  temperature 300.0 K\n  length 1.0 m\n  piston_speed 2.5 m/s\n  erase off\n  seed 6"
+
+[[construct]]
+word = "urns"
+forms = ["urns <name>"]
+slots.name = { type = "text", required = true }
+slots.count = { type = "count", required = true, assumption = "A12.79" }
+slots.in_first = { type = "count", required = true, assumption = "A12.79" }
+slots.tick_time = { type = "quantity s", required = false, assumption = "A12.79" }
+slots.seed = { type = "count", required = true, assumption = "A12.79" }
+slots.moves = { type = "count", required = false, default = "1", assumption = "A12.79" }
+phase = 3
+once = false
+tier = "12"
+assumption = "A12.79"
+since = 1
+calls = [
+  { method = "add_urns", args = { name = "name", count = "count", in_first = "in_first", tick_time = "tick_time", seed = "seed", moves = "moves" } },
+]
+say = "Ehrenfest's urns {name}: {count} balls, {in_first} of them in the first urn, {moves} moving a tick"
+slot_say = { count = "{owner} has {count} balls", in_first = "{owner} starts with {in_first} balls in the first urn", tick_time = "{owner} ticks every {tick_time}", seed = "{owner} is drawn from the seed {seed}", moves = "{owner} moves {moves} balls a tick" }
+example = "urns \"10 balls\"\n  count 10\n  in_first 10\n  seed 8"
+
+[[construct]]
+word = "van_der_waals"
+forms = ["van_der_waals <name>"]
+slots.name = { type = "text", required = true }
+slots.temperature = { type = "number", required = true, assumption = "A12.80" }
+slots.volume = { type = "number", required = true, assumption = "A12.80" }
+slots.legs = { type = "leg list", required = true, assumption = "A12.82" }
+slots.tick_time = { type = "quantity s", required = false, assumption = "A12.82" }
+phase = 3
+once = false
+tier = "12"
+assumption = "A12.80"
+since = 1
+calls = [
+  { method = "add_van_der_waals", args = { name = "name", temperature = "temperature", volume = "volume", legs = "legs", tick_time = "tick_time" } },
+]
+say = "the van der Waals fluid {name} at the reduced temperature {temperature} and volume {volume}, taken along {legs}"
+slot_say = { temperature = "{owner} is at the reduced temperature {temperature}", volume = "{owner} is at the reduced volume {volume}", legs = "{owner} is taken along {legs}", tick_time = "{owner} is read every {tick_time}" }
+example = "van_der_waals \"Through boiling\"\n  temperature 0.9\n  volume 0.5\n  legs (10.0 s, 0.9, 0.5)"

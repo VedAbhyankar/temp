@@ -68,6 +68,16 @@ Each example is checked as a whole program: the header `language 1` and `scene "
 - [`loop`](#loop)
 - [`magnet`](#magnet)
 - [`monopole`](#monopole)
+- [`gas`](#gas)
+- [`brownian_grains`](#brownian_grains)
+- [`einstein_pairs`](#einstein_pairs)
+- [`einstein_solids`](#einstein_solids)
+- [`heat_engine`](#heat_engine)
+- [`kac_ring`](#kac_ring)
+- [`spin_lattice`](#spin_lattice)
+- [`szilard_engine`](#szilard_engine)
+- [`urns`](#urns)
+- [`van_der_waals`](#van_der_waals)
 
 ## `axes`
 
@@ -3128,6 +3138,714 @@ The checker holds no error in it. The explainer reads it as:
 - The magnetic pole Pole sits at (0.0, 0.0) m, with the strength 1.0 A m, which is 1.0 m A, exact.
 - Place is stated, with no sentence in its row.
 - Strength is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `gas`
+
+Syntax:
+
+```
+gas <name>
+```
+
+Phase 3, any number of times. The row needs tier 12, and the assumption A12.23 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A12.23 | 12 |
+| count | count | dimensionless | yes | none | none | A12.23 | 12 |
+| size | vector m | L | yes | none | none | A12.23 | 12 |
+| temperature | quantity K | Θ | yes | none | none | A12.1 | 12 |
+| mass | quantity kg | M | yes | none | none | A2.2 | 12 |
+| diameter | quantity m | L | yes | none | none | A12.3 | 12 |
+| seed | count | dimensionless | yes | none | none | A12.23 | 12 |
+| low | vector m | L | no | none | none | A12.23 | 12 |
+
+Scene calls:
+
+- `Scene.add_gas(name=name, count=count, size=size, temperature=temperature, mass=mass, diameter=diameter, seed=seed, low=low)`.
+
+The explainer says: "the gas {name} of {count} discs in a box of {size}, at {temperature}, drawn from the seed {seed}".
+
+Example, the construct's own example:
+
+```scene
+gas "Argon"
+  count 400
+  size (1.0, 1.0) m
+  temperature 300.0 K
+  mass 6.6e-26 kg
+  diameter 3.4e-10 m
+  seed 7
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The gas Argon of 400 discs in a box of (1.0, 1.0) m, at 300.0 K, exact, drawn from the seed 7.
+- Argon holds 400 discs.
+- Argon's box is (1.0, 1.0) m.
+- Argon is at 300.0 K, exact.
+- Argon's discs weigh 6.6e-26 kg, exact.
+- Argon's discs are 3.4e-10 m, exact across.
+- Argon is drawn from the seed 7.
+- The run stops at 1 s.
+
+
+## `gas wall`
+
+A property of `gas`, written in its block.
+
+Syntax:
+
+```
+wall <wall> <kind>
+```
+
+Phase 4, any number of times. The row needs tier 12, and the assumption A12.17 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A12.17 | 12 |
+| wall | word: left_wall \| right_wall \| bottom_wall \| top_wall \| back_wall \| front_wall | none | yes | none | none | A12.17 | 12 |
+| kind | word: specular \| thermal \| speed_keeping | none | yes | none | none | A12.17 | 12 |
+| temperature | quantity K | Θ | no | none | none | A12.17 | 12 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| wall | left_wall | 12 | A12.17 |
+| wall | right_wall | 12 | A12.17 |
+| wall | bottom_wall | 12 | A12.17 |
+| wall | top_wall | 12 | A12.17 |
+| wall | back_wall | 12 | A12.17 |
+| wall | front_wall | 12 | A12.17 |
+| kind | specular | 12 | A12.17 |
+| kind | thermal | 12 | A12.17 |
+| kind | speed_keeping | 12 | A12.31 |
+
+Scene calls:
+
+- `Scene.set_gas_wall(name=name, wall=wall, kind=kind, temperature=temperature)`.
+
+The explainer says: "the {wall} of {name} is {kind}".
+
+The example of `gas` above sets this property.
+
+
+## `gas hole`
+
+A property of `gas`, written in its block.
+
+Syntax:
+
+```
+hole
+```
+
+Phase 4, any number of times. The row needs tier 12, and the assumption A12.34 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A12.34 | 12 |
+| wall | word: left_wall \| right_wall \| bottom_wall \| top_wall \| back_wall \| front_wall | none | yes | none | none | A12.34 | 12 |
+| low | vector m | L | yes | none | none | A12.34 | 12 |
+| high | vector m | L | yes | none | none | A12.34 | 12 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| wall | left_wall | 12 | A12.34 |
+| wall | right_wall | 12 | A12.34 |
+| wall | bottom_wall | 12 | A12.34 |
+| wall | top_wall | 12 | A12.34 |
+| wall | back_wall | 12 | A12.34 |
+| wall | front_wall | 12 | A12.34 |
+
+Scene calls:
+
+- `Scene.set_gas_hole(name=name, wall=wall, low=low, high=high)`.
+
+The explainer says: "{name} has a hole in its {wall}, from {low} to {high}".
+
+The example of `gas` above sets this property.
+
+
+## `gas piston`
+
+A property of `gas`, written in its block.
+
+Syntax:
+
+```
+piston
+```
+
+Phase 4, any number of times. The row needs tier 12, and the assumption A12.94 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A12.94 | 12 |
+| wall | word: left_wall \| right_wall \| bottom_wall \| top_wall \| back_wall \| front_wall | none | yes | none | none | A12.94 | 12 |
+| stretches | stretch list | none | yes | none | none | A12.94 | 12 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| wall | left_wall | 12 | A12.94 |
+| wall | right_wall | 12 | A12.94 |
+| wall | bottom_wall | 12 | A12.94 |
+| wall | top_wall | 12 | A12.94 |
+| wall | back_wall | 12 | A12.94 |
+| wall | front_wall | 12 | A12.94 |
+
+Scene calls:
+
+- `Scene.set_gas_piston(name=name, wall=wall, stretches=stretches)`.
+
+The explainer says: "the {wall} of {name} is a piston, moving through {stretches}".
+
+The example of `gas` above sets this property.
+
+
+## `gas snapshots`
+
+A property of `gas`, written in its block.
+
+Syntax:
+
+```
+snapshots <spacing>
+```
+
+Phase 4, at most once. The row needs tier 12, and the assumption A12.8 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A12.8 | 12 |
+| spacing | quantity s | T | yes | none | none | A12.8 | 12 |
+
+Scene calls:
+
+- `Scene.set_gas_snapshots(name=name, spacing=spacing)`.
+
+The explainer says: "{name} takes its snapshots every {spacing}".
+
+The example of `gas` above sets this property.
+
+
+## `brownian_grains`
+
+Syntax:
+
+```
+brownian_grains <name>
+```
+
+Phase 3, any number of times. The row needs tier 12, and the assumption A12.89 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A12.89 | 12 |
+| count | count | dimensionless | yes | none | none | A12.89 | 12 |
+| radius | quantity m | L | yes | none | none | A12.89 | 12 |
+| temperature | quantity K | Θ | yes | none | none | A12.89 | 12 |
+| viscosity | quantity Pa s | M L^-1 T^-1 | yes | none | none | A12.85 | 12 |
+| interval | quantity s | T | yes | none | none | A12.89 | 12 |
+| density | quantity kg/m^3 | M L^-3 | no | none | none | A12.89 | 12 |
+| liquid_density | quantity kg/m^3 | M L^-3 | no | none | none | A12.90 | 12 |
+| seed | count | dimensionless | yes | none | none | A12.67 | 12 |
+
+Scene calls:
+
+- `Scene.add_brownian_grains(name=name, count=count, radius=radius, temperature=temperature, viscosity=viscosity, interval=interval, density=density, liquid_density=liquid_density, seed=seed)`.
+
+The explainer says: "the grains {name}: {count} of radius {radius}, in a liquid of viscosity {viscosity} at {temperature}, each marked every {interval}".
+
+Example, the construct's own example:
+
+```scene
+brownian_grains "Gamboge"
+  count 100
+  radius 5e-07 m
+  temperature 293.0 K
+  viscosity 0.001 Pa s
+  interval 30.0 s
+  seed 3
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The grains Gamboge: 100 of radius 5e-07 m, exact, in a liquid of viscosity 0.001 Pa s, which is 0.001 kg/(m s), exact at 293.0 K, exact, each marked every 30.0 s, exact.
+- Gamboge holds 100 grains.
+- Gamboge's grains have radius 5e-07 m, exact.
+- Gamboge is in a liquid at 293.0 K, exact.
+- Gamboge's liquid has viscosity 0.001 Pa s, which is 0.001 kg/(m s), exact.
+- Gamboge's places are marked every 30.0 s, exact.
+- Gamboge is drawn from the seed 3.
+- The run stops at 1 s.
+
+
+## `einstein_pairs`
+
+Syntax:
+
+```
+einstein_pairs <name>
+```
+
+Phase 3, any number of times. The row needs tier 12, and the assumption A12.101 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A12.101 | 12 |
+| light_count | count | dimensionless | yes | none | none | A12.103 | 12 |
+| size | vector m | L | yes | none | none | A12.103 | 12 |
+| temperature | quantity K | Θ | yes | none | none | A12.103 | 12 |
+| light_mass | quantity kg | M | yes | none | none | A12.103 | 12 |
+| light_diameter | quantity m | L | yes | none | none | A12.103 | 12 |
+| heavy_mass | quantity kg | M | yes | none | none | A12.103 | 12 |
+| heavy_diameter | quantity m | L | yes | none | none | A12.103 | 12 |
+| force | quantity N | M L T^-2 | yes | none | none | A12.101 | 12 |
+| tick | quantity s | T | yes | none | none | A12.101 | 12 |
+| settle | quantity s | T | yes | none | none | A12.101 | 12 |
+| duration | quantity s | T | yes | none | none | A12.103 | 12 |
+| start | vector m | L | yes | none | none | A12.103 | 12 |
+| pairs | count | dimensionless | yes | none | none | A12.101 | 12 |
+| seed | count | dimensionless | yes | none | none | A12.67 | 12 |
+| stored | text | none | no | none | none | A12.67 | 12 |
+
+Scene calls:
+
+- `Scene.add_einstein_pairs(name=name, light_count=light_count, size=size, temperature=temperature, light_mass=light_mass, light_diameter=light_diameter, heavy_mass=heavy_mass, heavy_diameter=heavy_diameter, force=force, step=tick, settle=settle, duration=duration, start=start, pairs=pairs, seed=seed, stored=stored)`.
+
+The explainer says: "Einstein's pairs {name}: {pairs} pairs of runs of one heavy disc among {light_count} light discs, driven by {force}".
+
+Example, the construct's own example:
+
+```scene
+einstein_pairs "Heavy disc"
+  light_count 400
+  size (1.0, 1.0) m
+  temperature 300.0 K
+  light_mass 6.6e-26 kg
+  light_diameter 3.4e-10 m
+  heavy_mass 6.6e-24 kg
+  heavy_diameter 3.4e-09 m
+  force 1e-12 N
+  tick 1e-10 s
+  settle 1e-09 s
+  duration 1e-08 s
+  start (0.5, 0.5) m
+  pairs 10
+  seed 5
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Einstein's pairs Heavy disc: 10 pairs of runs of one heavy disc among 400 light discs, driven by 1e-12 N, exact.
+- Heavy disc has 400 light discs.
+- Heavy disc's box is (1.0, 1.0) m.
+- Heavy disc is at 300.0 K, exact.
+- Heavy disc's light discs weigh 6.6e-26 kg, exact.
+- Heavy disc's light discs are 3.4e-10 m, exact across.
+- Heavy disc's heavy disc weighs 6.6e-24 kg, exact.
+- Heavy disc's heavy disc is 3.4e-09 m, exact across.
+- Heavy disc's driven runs feel 1e-12 N, exact.
+- Heavy disc's impulses come every 1e-10 s, exact.
+- Heavy disc's runs settle for 1e-09 s, exact.
+- Heavy disc's displacement is sampled for 1e-08 s, exact.
+- Heavy disc's heavy disc starts at (0.5, 0.5) m.
+- Heavy disc has 10 pairs.
+- Heavy disc is drawn from the seed 5.
+- The run stops at 1 s.
+
+
+## `einstein_solids`
+
+Syntax:
+
+```
+einstein_solids <name>
+```
+
+Phase 3, any number of times. The row needs tier 12, and the assumption A12.77 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A12.77 | 12 |
+| first | count | dimensionless | yes | none | none | A12.77 | 12 |
+| second | count | dimensionless | yes | none | none | A12.77 | 12 |
+| quanta_first | count | dimensionless | yes | none | none | A12.77 | 12 |
+| quanta_second | count | dimensionless | yes | none | none | A12.77 | 12 |
+| tick_time | quantity s | T | no | none | none | A12.79 | 12 |
+| seed | count | dimensionless | yes | none | none | A12.77 | 12 |
+| hops | count | dimensionless | no | 1 | hops 1, the Scene's default (A12.77). | A12.77 | 12 |
+
+Scene calls:
+
+- `Scene.add_einstein_solids(name=name, first=first, second=second, quanta_first=quanta_first, quanta_second=quanta_second, tick_time=tick_time, seed=seed, hops=hops)`.
+
+The explainer says: "two Einstein solids {name}: {first} and {second} oscillators holding {quanta_first} and {quanta_second} quanta".
+
+Example, the construct's own example:
+
+```scene
+einstein_solids "Two solids"
+  first 3
+  second 2
+  quanta_first 4
+  quanta_second 2
+  seed 9
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Two Einstein solids Two solids: 3 and 2 oscillators holding 4 and 2 quanta.
+- Two solids's first solid has 3 oscillators.
+- Two solids's second solid has 2 oscillators.
+- Two solids's first solid holds 4 quanta.
+- Two solids's second solid holds 2 quanta.
+- Two solids is drawn from the seed 9.
+- The run stops at 1 s.
+
+
+## `heat_engine`
+
+Syntax:
+
+```
+heat_engine <name>
+```
+
+Phase 3, any number of times. The row needs tier 12, and the assumption A12.75 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A12.75 | 12 |
+| cycle | word: carnot \| stirling \| otto | none | yes | none | none | A12.75 | 12 |
+| hot | quantity K | Θ | yes | none | none | A12.75 | 12 |
+| cold | quantity K | Θ | yes | none | none | A12.75 | 12 |
+| size_from | quantity m | L | yes | none | none | A12.75 | 12 |
+| size_to | quantity m | L | yes | none | none | A12.75 | 12 |
+| piston_speed | quantity m/s | L T^-1 | yes | none | none | A12.75 | 12 |
+| count | count | dimensionless | no | 400 | count 400, the Scene's default (A12.75). | A12.75 | 12 |
+| mass | quantity kg | M | no | none | none | A12.75 | 12 |
+| seed | count | dimensionless | yes | none | none | A12.75 | 12 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| cycle | carnot | 12 | A12.75 |
+| cycle | stirling | 12 | A12.75 |
+| cycle | otto | 12 | A12.75 |
+
+Scene calls:
+
+- `Scene.add_heat_engine(name=name, cycle=cycle, hot=hot, cold=cold, size_from=size_from, size_to=size_to, piston_speed=piston_speed, count=count, mass=mass, seed=seed)`.
+
+The explainer says: "the heat engine {name} works {cycle} between {hot} and {cold}, its piston moving at {piston_speed}".
+
+Example, the construct's own example:
+
+```scene
+heat_engine "Carnot engine"
+  cycle carnot
+  hot 400.0 K
+  cold 300.0 K
+  size_from 0.1 m
+  size_to 0.2 m
+  piston_speed 0.5 m/s
+  count 400
+  seed 1
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The heat engine Carnot engine works carnot between 400.0 K, exact and 300.0 K, exact, its piston moving at 0.5 m/s, exact.
+- Cycle is stated, with no sentence in its row.
+- Carnot engine's hot bath is at 400.0 K, exact.
+- Carnot engine's cold bath is at 300.0 K, exact.
+- Carnot engine's piston starts at length 0.1 m, exact.
+- Carnot engine's piston ends at length 0.2 m, exact.
+- Carnot engine's piston moves at 0.5 m/s, exact.
+- Carnot engine holds 400 molecules.
+- Carnot engine is drawn from the seed 1.
+- The run stops at 1 s.
+
+
+## `kac_ring`
+
+Syntax:
+
+```
+kac_ring <name>
+```
+
+Phase 3, any number of times. The row needs tier 12, and the assumption A12.78 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A12.78 | 12 |
+| sites | count | dimensionless | yes | none | none | A12.78 | 12 |
+| marked_share | number | none | yes | none | none | A12.78 | 12 |
+| tick_time | quantity s | T | no | none | none | A12.79 | 12 |
+| seed | count | dimensionless | yes | none | none | A12.78 | 12 |
+
+Scene calls:
+
+- `Scene.add_kac_ring(name=name, sites=sites, marked_share=marked_share, tick_time=tick_time, seed=seed)`.
+
+The explainer says: "Kac's ring {name} of {sites} sites, each edge marked with the chance {marked_share}".
+
+Example, the construct's own example:
+
+```scene
+kac_ring "Ring of 20"
+  sites 20
+  marked_share 0.3
+  seed 4
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Kac's ring Ring of 20 of 20 sites, each edge marked with the chance 0.3.
+- Ring of 20 has 20 sites.
+- Ring of 20's edges are marked with the chance 0.3.
+- Ring of 20 is drawn from the seed 4.
+- The run stops at 1 s.
+
+
+## `spin_lattice`
+
+Syntax:
+
+```
+spin_lattice <name>
+```
+
+Phase 3, any number of times. The row needs tier 12, and the assumption A12.63 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A12.63 | 12 |
+| side | count | dimensionless | yes | none | none | A12.63 | 12 |
+| temperature | number | none | yes | none | none | A12.63 | 12 |
+| axes | count | dimensionless | no | 2 | axes 2, the Scene's default (A12.63). | A12.63 | 12 |
+| field | number | none | no | none | none | A12.63 | 12 |
+| algorithm | word: metropolis \| wolff | none | no | metropolis | algorithm metropolis, the Scene's default (A12.64). | A12.64 | 12 |
+| start | word: random \| up \| down \| stripes | none | no | random | start random, the Scene's default (A12.67). | A12.67 | 12 |
+| seed | count | dimensionless | yes | none | none | A12.67 | 12 |
+| sweep_time | quantity s | T | no | none | none | A12.69 | 12 |
+| settle | count | dimensionless | no | 200 | settle 200, the Scene's default (A12.68). | A12.68 | 12 |
+
+Words, each with the tier that needs it:
+
+| Slot | Word | Tier | Assumption |
+|---|---|---|---|
+| algorithm | metropolis | 12 | A12.64 |
+| algorithm | wolff | 12 | A12.64 |
+| start | random | 12 | A12.67 |
+| start | up | 12 | A12.67 |
+| start | down | 12 | A12.67 |
+| start | stripes | 12 | A12.67 |
+
+Scene calls:
+
+- `Scene.add_spin_lattice(name=name, side=side, temperature=temperature, axes=axes, field=field, algorithm=algorithm, seed=seed, start=start, sweep_time=sweep_time, settle=settle)`.
+
+The explainer says: "the spin lattice {name}: {side} spins to a side, at the reduced temperature {temperature}, swept by {algorithm}".
+
+Example, the construct's own example:
+
+```scene
+spin_lattice "Square, 4 x 4"
+  side 4
+  temperature 2.269
+  seed 2
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Spin_lattice is stated, with no sentence in its row.
+- Square, 4 x 4 has 4 spins to a side.
+- Square, 4 x 4 is at the reduced temperature 2.269.
+- Square, 4 x 4 is drawn from the seed 2.
+- The run stops at 1 s.
+
+
+## `szilard_engine`
+
+Syntax:
+
+```
+szilard_engine <name>
+```
+
+Phase 3, any number of times. The row needs tier 12, and the assumption A12.83 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A12.83 | 12 |
+| temperature | quantity K | Θ | yes | none | none | A12.83 | 12 |
+| length | quantity m | L | yes | none | none | A12.83 | 12 |
+| piston_speed | quantity m/s | L T^-1 | yes | none | none | A12.83 | 12 |
+| erase | switch | none | no | on | erase on, the Scene's default (A12.83). | A12.83 | 12 |
+| seed | count | dimensionless | yes | none | none | A12.83 | 12 |
+| mass | quantity kg | M | no | none | none | A12.83 | 12 |
+
+Scene calls:
+
+- `Scene.add_szilard_engine(name=name, temperature=temperature, length=length, piston_speed=piston_speed, erase=erase, seed=seed, mass=mass)`.
+
+The explainer says: "Szilard's engine {name}: one molecule in a cylinder of {length}, at {temperature}, its partition moving at {piston_speed}; the memory wiped: {erase}".
+
+Example, the construct's own example:
+
+```scene
+szilard_engine "A demon paid nothing"
+  temperature 300.0 K
+  length 1.0 m
+  piston_speed 2.5 m/s
+  erase off
+  seed 6
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Szilard's engine A demon paid nothing: one molecule in a cylinder of 1.0 m, exact, at 300.0 K, exact, its partition moving at 2.5 m/s, exact; the memory wiped: off.
+- A demon paid nothing's bath is at 300.0 K, exact.
+- A demon paid nothing's cylinder is 1.0 m, exact long.
+- A demon paid nothing's partition moves at 2.5 m/s, exact.
+- A demon paid nothing's demon wipes its memory: off.
+- A demon paid nothing is drawn from the seed 6.
+- The run stops at 1 s.
+
+
+## `urns`
+
+Syntax:
+
+```
+urns <name>
+```
+
+Phase 3, any number of times. The row needs tier 12, and the assumption A12.79 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A12.79 | 12 |
+| count | count | dimensionless | yes | none | none | A12.79 | 12 |
+| in_first | count | dimensionless | yes | none | none | A12.79 | 12 |
+| tick_time | quantity s | T | no | none | none | A12.79 | 12 |
+| seed | count | dimensionless | yes | none | none | A12.79 | 12 |
+| moves | count | dimensionless | no | 1 | moves 1, the Scene's default (A12.79). | A12.79 | 12 |
+
+Scene calls:
+
+- `Scene.add_urns(name=name, count=count, in_first=in_first, tick_time=tick_time, seed=seed, moves=moves)`.
+
+The explainer says: "Ehrenfest's urns {name}: {count} balls, {in_first} of them in the first urn, {moves} moving a tick".
+
+Example, the construct's own example:
+
+```scene
+urns "10 balls"
+  count 10
+  in_first 10
+  seed 8
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Urns is stated, with no sentence in its row.
+- 10 balls has 10 balls.
+- 10 balls starts with 10 balls in the first urn.
+- 10 balls is drawn from the seed 8.
+- The run stops at 1 s.
+
+
+## `van_der_waals`
+
+Syntax:
+
+```
+van_der_waals <name>
+```
+
+Phase 3, any number of times. The row needs tier 12, and the assumption A12.80 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A12.80 | 12 |
+| temperature | number | none | yes | none | none | A12.80 | 12 |
+| volume | number | none | yes | none | none | A12.80 | 12 |
+| legs | leg list | none | yes | none | none | A12.82 | 12 |
+| tick_time | quantity s | T | no | none | none | A12.82 | 12 |
+
+Scene calls:
+
+- `Scene.add_van_der_waals(name=name, temperature=temperature, volume=volume, legs=legs, tick_time=tick_time)`.
+
+The explainer says: "the van der Waals fluid {name} at the reduced temperature {temperature} and volume {volume}, taken along {legs}".
+
+Example, the construct's own example:
+
+```scene
+van_der_waals "Through boiling"
+  temperature 0.9
+  volume 0.5
+  legs (10.0 s, 0.9, 0.5)
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The van der Waals fluid Through boiling at the reduced temperature 0.9 and volume 0.5, taken along (10.0 s, 0.9, 0.5).
+- Through boiling is at the reduced temperature 0.9.
+- Through boiling is at the reduced volume 0.5.
+- Through boiling is taken along (10.0 s, 0.9, 0.5).
 - The run stops at 1 s.
 
 
