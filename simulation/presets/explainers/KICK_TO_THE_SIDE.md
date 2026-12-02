@@ -4,29 +4,31 @@ Two balls are kicked at 20 m/s and 45° up, one straight ahead and one turned 30
 
 ### The calculator's answer
 
-`spherical(speed, elevation, azimuth)` gives the velocity (v cos e cos φ, v sin e, v cos e sin φ): y up, the azimuth φ turning from x toward z. Straight, φ = 0: (14.1421, 14.1421, 0) m/s. Turned, φ = 30°: (12.2474, 14.1421, 7.0711) m/s. Both have the same upward speed, so both land at t = 2 × 14.1421 / 9.820223 = 2.88021 s. The straight kick lands at (40.7323, 0, 0) m. The turned one lands at (40.7323 cos 30°, 0, 40.7323 sin 30°) = (35.2752, 0, 20.3661) m, as far from the kicker: turning the kick changes its direction along the ground and leaves its speed along the ground at √(12.2474² + 7.0711²) = 14.1421 m/s.
+`spherical(speed, elevation, azimuth)` gives (v cos e cos φ, v sin e, v cos e sin φ), y up and the azimuth φ turning from x toward z. Straight: (14.14, 14.14, 0) m/s; turned 30°: (12.25, 14.14, 7.07) m/s. Both rise at 14.14 m/s, so both land at 2 × 14.14 / 9.820 = 2.880 s. The straight kick lands at (40.73, 0, 0) m; the turned one at (40.73 cos 30°, 0, 40.73 sin 30°) = (35.28, 0, 20.37) m, as far from the kicker, since its speed along the ground is still 14.14 m/s.
 
 ### In the scene
 
-A solid scene of three axes: x along, y up, z across, the ground the x–z plane. The Straight kick and the Kick turned 30 degrees start at the origin, both with a = (0, −9.820223, 0) m/s², and are stepped every 1 ms. Each has a watch for its landing; the scene stops at the turned kick's.
+Three axes: x along, y up, z across. The Straight kick and the Kick turned 30 degrees leave the origin with the Earth's surface pull. Watches mark the landings. The step is 1 ms.
 
 ### Look
 
-At t = 0 s, both kicks are at the origin. The straight kick moves at (14.1421, 14.1421, 0) m/s and the turned one at (12.2474, 14.1421, 7.0711) m/s.
+At t = 0 s, both leave the origin, the turned kick moving 7.07 m/s across.
 
-At t = 2.88 s, the straight kick is at (40.7294 ± 5.7 × 10⁻¹² m, 0.0171 ± 0.015 m, 0) m, against the calculator's (40.7294, 0.0029, 0) m. The turned kick is at (35.2727, 0.0171 ± 0.015, 20.3647) m, against the calculator's (35.2727, 0.0029, 20.3647) m. Both are about to land: their heights have nearly reached the ground.
+At t = 2.88 s, both are a hair above the ground at the same height: the straight kick at (40.73, 0, 0) m, the turned one at (35.27, 0, 20.36) m.
 
-At t = 2.8815 s, both landings are events, noticed in the same step. The window of each, 2.8815 ± 0.0016 s, runs from 2.8799 s to 2.8831 s and holds the calculator's 2.88021 s for both, so both are validated. The scene stops at 2.882 s: the straight kick is at x = 40.7576 ± 5.7 × 10⁻¹² m, and the turned kick at (35.2971 ± 6.7 × 10⁻¹², y, 20.3788 ± 2.9 × 10⁻¹²) m. Both heights read within 0.026 m of the ground, the Euler lag at landing.
+At t = 2.8815 s, both land in the same step, and the run stops.
 
 ### What it shows
 
-A third axis is one more independent motion. The vertical motion is the same in both kicks, the horizontal motion is turned, and the lengths of the two landing positions agree: |(35.2752, 0, 20.3661)| = 40.7323 m, the straight kick's 40.7323 m. Whether a scene is flat or solid is the scene's choice of axes (A1.2); the engine is the same.
-
-The 2D/3D switch: this scene is solid, and it cannot be lowered. A line refuses it, because the straight kick's velocity has a part off the x axis. A plane refuses it too, because the turned kick's velocity has z = 7.07107 m/s, and in a plane every body lies and moves in z = 0.
+A third axis is one more independent motion. The vertical motion is the same in both kicks; turning the kick turns its horizontal motion and leaves its length: |(35.28, 0, 20.37)| = 40.73 m.
 
 ### Try
 
-Turn the kick 90°. The prediction is that it lands at (0, 0, 40.7323) m, at the landing time 2.88021 s. The run's window is 2.8815 ± 0.0016 s, validated, and at the stop, 2.882 s, the turned kick reads z = 40.7576 ± 5.7 × 10⁻¹² m. Its x stays within 4.2 × 10⁻¹⁴ m of zero: cos 90° is a number with a range around zero, and the engine takes that range as it comes.
+Turn the kick 90°: it lands at (0, 0, 40.73) m, at the same 2.880 s.
+
+### Where the model stops
+
+No air (A0.14), and no spin: a kicked ball's spin curves it sideways (Tier 9's lift).
 
 ### Build it yourself
 

@@ -4,31 +4,35 @@ A ball leaves the ground at 20 m/s, 45° above level. How high does it go, how f
 
 ### The calculator's answer
 
-The ball leaves at v₀ = (20 cos 45°, 20 sin 45°) = (14.1421, 14.1421) m/s. Along, nothing accelerates it: x = 14.1421t. Up, it is Tier 0's thrown ball: y = 14.1421t − 4.9t². It stops rising when v_y = 14.1421 − 9.8t = 0, at t = 1.443075 s, at height v_y²/(2g) = 200/19.6 = 10.204 m, 20.408 m along. It is back at y = 0 at twice that, t = 2.886150 s, at R = v² sin 2θ / g = 400/9.8 = 40.816 m, moving at (14.1421, −14.1421) m/s: as fast as it left, 45° below level.
+It leaves at (20 cos 45°, 20 sin 45°) = (14.14, 14.14) m/s. Along, nothing acts: x = 14.14t. Up, it is a vertical throw under g = 9.820 m/s²: it stops rising at 14.14 / 9.820 = 1.440 s, at 14.14² / (2 × 9.820) = 10.18 m, and is back on the ground at twice that time, 2.880 s, at R = v² sin 2θ / g = 400 / 9.820 = 40.73 m, moving at (14.14, −14.14) m/s.
 
 ### In the scene
 
-A flat scene of two axes, x along and y up. The Ball starts at (0, 0) m, launched by `polar(20 m/s, 45°)`, with a = (0, −9.820223) m/s², and is stepped every 1 ms. Two watches ask when v_y reaches 0, the top, and when y reaches 0, the landing; the scene stops at the landing.
+The Ball leaves the origin at 20 m/s and 45° with the Earth's surface pull. Watches mark the top and the landing; the run stops at the landing. The step is 1 ms.
 
 ### Look
 
-At t = 0.5 s, x = (7.07107, 5.84599 ± 0.0025) m, where ± 0.0025 m is its range. Along, the simulation is the calculator's 7.07107 m to within 10⁻¹³ m: with no acceleration along x, Euler makes no error there. Up, the calculator says 5.84354 m: Euler runs high by ½ × 9.820223 × 0.5 × 0.001 = 0.00245 m, the error it declares. v = (14.1421, 9.23202) m/s; the speed, the length of v, is 16.889 m/s.
+At t = 0.5 s, the ball is 7.07 m along and 5.85 m up, moving at 16.9 m/s.
 
-At t = 1 s, x = (14.1421, 9.23693 ± 0.005) m against the calculator's (14.1421, 9.23202) m, and v = (14.1421, 4.32191) m/s. v_x is 14.1421 m/s throughout: at the top the ball is still moving, sideways.
+At t = 1 s, it is 14.14 m along and 9.24 m up, still rising at 4.32 m/s; it has moved along at 14.14 m/s throughout.
 
-At t = 1.4401 s, v_y crosses zero. The top is an event, and its window runs from 1.43999 s to 1.44101 s, 1.4405 ± 0.00051 s. It holds the calculator's 1.4401 s, so the event is validated: its window holds the calculator's moment for it.
+At t = 1.4401 s, it is at the top, 10.19 m up and 20.4 m along, moving sideways only.
 
-At t = 2 s, x = (28.2843, 8.65364 ± 0.0099) m against the calculator's (28.2843, 8.64382) m; v = (14.1421, −5.49831) m/s, falling now.
+At t = 2 s, it is 28.28 m along and 8.65 m up, falling at 5.50 m/s.
 
-At t = 2.882 s, the landing is noticed and the scene stops. The window, 2.8815 ± 0.0016 s, runs from 2.8799 s to 2.8831 s and holds the calculator's 2.88021 s: validated. The ball is at x = 40.7576 m, and its height is at most 0.026 m from the ground.
+At t = 2.882 s, it lands 40.76 m along, falling at 14.16 m/s, and the run stops.
 
 ### What it shows
 
-Two motions at once, each on its own axis: along, constant velocity; up, the thrown ball of Tier 0, rising for 1.4401 s and falling for 1.4401 s. Neither reads the other. Their sum is a parabola, y = x − 0.0245x² here. Forward Euler's path is a parabola too, with the same curvature and a slope raised by g·dt/(2v_x): the tests fit one through its points to within 10⁻⁹ m.
+Two motions at once, each on its own axis: steady along, the thrown ball of Tier 0 up and down, neither reading the other. Their sum is a parabola, here y = x − 0.0245x², symmetric about the top, which comes at half the flight time and half the range.
 
 ### Try
 
-Launch at 40 m/s: twice the speed, four times the range, 162.93 m, and twice the time, 5.7604 s. Step every 10 ms in place of every 1 ms: the landing is noticed at 2.9 s, its window widens to 2.880 s to 2.910 s, and it still holds 2.88021 s.
+Launch at 40 m/s: four times the range, 162.9 m, and twice the time, 5.76 s.
+
+### Where the model stops
+
+No air (A0.14): AIR_PREVIEW shows drag cutting this range to about 35 m.
 
 ### Build it yourself
 
