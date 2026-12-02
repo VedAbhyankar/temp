@@ -21,11 +21,10 @@
 #    Its `path` slot is a reference of kind path: the run must register a path's name as the object add_path returned
 #    (run.py registers bodies, strings and systems by their names; a path is not among them yet). Until it does, the
 #    example's lowering stands and its run waits.
-#  - field_formulation: the Scene's formulations are FORMULATIONS (grid, retarded, instantaneous). The Scene's docstring
-#    cites A11.49 for them, which physics/assumptions/tier11c.py does not register; the row cites A11.48 (the instantaneous
-#    field is a limit), the nearest registered id.
-#  - speed_of_light: the spec's table bends A13.25 for this row. That id is missing from physics/assumptions/ on this
-#    branch, and so is the A11.51 the Scene's docstring cites; the row cites A13.25 as the spec gives it.
+#  - field_formulation: the Scene's formulations are FORMULATIONS (grid, retarded, instantaneous). The row cites A11.49
+#    (the field's formulation, chosen at any moment), which the Scene's set_formulation cites on the line of the check.
+#  - speed_of_light: the row cites A13.25 (a what-if speed of light); the Scene's set_speed_of_light checks it, and the
+#    fields it slows are flagged in every reading by A11.51.
 #  - field_grid's and field_source's grid slots are references of kind field_grid. The run must register add_field_grid's
 #    name under ("field_grid", name), as it registers a string under ("string", name) (K13, run.py); until then a source
 #    or probe on a grid does not resolve at run time. The lowering and the examples are unaffected.
@@ -153,11 +152,11 @@ moving_charge "Mover"
 [[construct]]
 word = "field_formulation"
 forms = ["field_formulation <formulation>"]
-slots.formulation = { type = "word: grid | retarded | instantaneous", required = true, assumption = "A11.48", words = { grid = { tier = "11c", assumption = "A11.48", engine = "grid" }, retarded = { tier = "11c", assumption = "A11.48", engine = "retarded" }, instantaneous = { tier = "11c", assumption = "A11.48", engine = "instantaneous" } } }
+slots.formulation = { type = "word: grid | retarded | instantaneous", required = true, assumption = "A11.49", words = { grid = { tier = "11c", assumption = "A11.49", engine = "grid" }, retarded = { tier = "11c", assumption = "A11.49", engine = "retarded" }, instantaneous = { tier = "11c", assumption = "A11.49", engine = "instantaneous" } } }
 phase = 2
 once = true
 tier = "11c"
-assumption = "A11.48"
+assumption = "A11.49"
 since = 1
 calls = [
   { method = "set_field_formulation", args = { kind = "formulation" } },

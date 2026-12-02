@@ -32,7 +32,7 @@ PHASES = {"field_grid": 3, "field_source": 3, "probe": 3, "moving_charge": 3, "f
           "speed_of_light": 2}
 ONCE = {"field_formulation": True, "speed_of_light": True}
 ASSUMPTIONS = {"field_grid": "A11.35", "field_source": "A11.37", "probe": "A11.42", "moving_charge": "A11.43",
-               "field_formulation": "A11.48", "speed_of_light": "A13.25"}
+               "field_formulation": "A11.49", "speed_of_light": "A13.25"}
 CORPUS_PROGRAMS = 12  # the Tier 11c programs of tests/language/corpus/tier11c
 # The Scene calls that the corpus's "# not yet:" lines name for the K18 words (the lines are comments until the words land).
 K18_CORPUS_METHODS = {"add_field_grid", "add_field_source", "add_probe", "add_driven_charge", "set_field_formulation",

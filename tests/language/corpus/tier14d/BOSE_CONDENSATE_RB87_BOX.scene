@@ -1,7 +1,7 @@
 language 1
 scene "A box of 87Rb through its condensation"
 axes 1
-tier 14day
+tier 14d
 step 1.0 s
 
 body "Rb-87 gas in a box, at rest"

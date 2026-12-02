@@ -1,7 +1,7 @@
 language 1
 scene "Sirius B held up by degenerate electrons"
 axes 1
-tier 14day
+tier 14d
 step 1.0 s
 
 body "Sirius B, at rest"

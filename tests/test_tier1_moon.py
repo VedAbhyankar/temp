@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_the_moon_preset_writes_no_literal_figure_of_the_moon_or_of_the_day():
-    text = (ROOT / "simulation/presets/tier1_curvilinear.py").read_text(encoding="utf-8")
+    text = (ROOT / "worlds/tier1/MOON_CENTRIPETAL.scene").read_text(encoding="utf-8")
     assert "384399000" not in text
     assert "27.321661" not in text
     assert "86400.0" not in text

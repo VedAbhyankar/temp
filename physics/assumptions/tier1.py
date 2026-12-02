@@ -342,7 +342,7 @@ ASSUMPTIONS = (
             "tests/test_universes_batch2.py::test_in_four_axes_gravitation_falls_as_1_over_r_cubed"
             "_and_a_slow_orbit_spirals_in",
             "tests/test_universes_batch2.py::test_four_axes_are_refused_in_ours_and_keep_gausss_power",
-            f"{_PLANE}test_an_empty_scene_takes_its_number_of_axes_and_a_line_keeps_its_own",
+            f"{_PLANE}test_an_empty_scene_takes_its_number_of_axes_and_a_line_embeds_in_a_plane_and_back",
             f"{_PLANE}test_a_plane_becomes_space_with_every_body_in_z_0_and_back_only_when"
             "_all_stay_there",
         ],

@@ -1,14 +1,19 @@
 language 1
 scene "Acceleration at a slant"
+  description "Thrown at (10, 14.7) m/s with a = (-5, -9.8) m/s^2: top at 1.5 s, farthest along, 10 m, at 2 s, and back down 7.5 m out at 3 s."
+  follow "Ball"
+  view plane
+  strobe 0.25 s
+  no_evidence "an idealized motion with the scenario's own numbers: no measured motion is modelled"
 axes 2
 tier 1
-step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
-model error "the uniform field over the flight" 3.391062868042762e-05 m/s^2 (3.391062847624942e-05 to 3.39106288846058e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+step 0.001 s
+model error "the uniform field over the flight" uniform_field_model_error(11 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 model error "the field's turning over the flight" 1.1622097284110192e-05 m/s^2 (1.1622097214132755e-05 to 1.1622097354087624e-05) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
 body Ball
   x (0.0 m, 0.0 m)
-  v (10.0 m/s, 14.7 m/s (14.699999999999998 to 14.700000000000001))
+  v (10.0 m/s, 14.7 m/s)
   a (-5.0 m/s^2, -surface_pull(earth))
 
 watch w1: Ball.v.y reaches 0.0 m/s

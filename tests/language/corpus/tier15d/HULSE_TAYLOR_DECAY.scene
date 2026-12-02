@@ -1,7 +1,7 @@
 language 1
 scene "The Hulse-Taylor pulsar's orbit shrinks"
 axes 2
-tier 15day
+tier 15d
 step 120.0 s
 integrator velocity_verlet
 gravitation on

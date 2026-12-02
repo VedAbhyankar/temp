@@ -1,19 +1,24 @@
 language 1
 scene "Rolled off a table, and dropped"
+  description "From 1.225 m, one ball rolled off at 3 m/s and one let go beside it: both land at 0.5 s."
+  follow "Rolled ball"
+  view plane
+  strobe 0.1 s
+  no_evidence "an idealized motion with the scenario's own numbers: no measured motion is modelled"
 axes 2
 tier 1
-step 0.0001 s (9.999999999999999e-05 to 0.00010000000000000002)
-model error "the uniform field over the flight" 3.7764109212294397e-06 m/s^2 (3.776410898491413e-06 to 3.776410943967465e-06) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+step 0.0001 s
+model error "the uniform field over the flight" uniform_field_model_error(1.225 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 model error "the field's turning over the flight" 2.312088319120065e-06 m/s^2 (2.312088305198824e-06 to 2.3120883330413045e-06) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
 body "Rolled ball"
-  x (0.0 m, 1.225 m (1.2249999999999999 to 1.2250000000000003))
+  x (0.0 m, 1.225 m)
   v (3.0 m/s, 0.0 m/s)
   a (0.0 m/s^2, -surface_pull(earth))
 
 watch w1: "Rolled ball".y reaches 0.0 m
 body "Dropped ball"
-  x (0.0 m, 1.225 m (1.2249999999999999 to 1.2250000000000003))
+  x (0.0 m, 1.225 m)
   v (0.0 m/s, 0.0 m/s)
   a (0.0 m/s^2, -surface_pull(earth))
 
