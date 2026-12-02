@@ -112,3 +112,24 @@ age, a hovered control eases its ground in 120 ms where Qt allows it, and the se
 3. The solid view: sky, fading ground grid, shadows and drop lines, aerial perspective, shaded bodies, the side views
    as quiet insets, and the prescribed paths of a solid scene drawn in three axes.
 4. The GPU 3D view: materials, lights, shadows, ambient occlusion, sky.
+
+## Built (2026-12-03)
+
+The four sprints are on the branch `viz/sandbox-look`. The screenshots of the same presets before and after are in
+`sandbox_look/`: `before_*.png` and `after1_*.png` for the window (BALL_DROP, LAUNCH_45, MOON_CENTRIPETAL, MIRROR_HELIX,
+KICKS_IN_SPACE), and `before_gpu3d_KICKS_IN_SPACE.png`, `after_gpu3d_KICKS_IN_SPACE.png` and
+`after_gpu3d_LAUNCH_45.png` for the GPU view, taken on screen (Qt Quick 3D draws nothing offscreen).
+
+- The chrome: `viz/theme.py` and its style sheet on the window; the switch between a line, a plane and space and the
+  solid view's buttons as segmented controls.
+- The plane: the grid with minor lines, fading edge bands, the hatched ground over fading soil, lit spheres, chips,
+  cased arrows and trails, the legend card.
+- The solid view: sky, a ground and grid fading from the centre, shadows and drop lines, aerial perspective, side views
+  as cards. A solid scene's prescribed paths are drawn in space: MIRROR_HELIX shows its two helices.
+- The GPU view: the horizon colour as the clear colour with the ground disc fading into it, a key light casting soft
+  shadows with a fill and a rim light, ambient occlusion and depth fog, glossy spheres, drop lines, axes through the
+  scene's origin, paths fading with age, and each body's name on a chip that follows it as the camera turns.
+
+Open: the GPU view's lines are one pixel wide on Metal, so its paths are thin; arrows, picking and the prescribed paths'
+bodies are not drawn there yet. The arrows' weight label in BALL_DROP falls under the bottom band where the fit leaves
+the arrow's tip, which is the fit's to settle.
