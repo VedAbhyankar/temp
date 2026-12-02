@@ -783,7 +783,7 @@ options:
   --out OUT          the directory to write the film into
   --strict           refuse an artifact built by another engine
   --seconds SECONDS  the default film's length in film seconds (default 10)
-  --fps FPS          the frame rate, over the program's (default 30)
+  --fps FPS          the frame rate, over the program's (default 60)
   --size WxH         the frame size in pixels, over the program's
 ```
 

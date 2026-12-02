@@ -343,3 +343,31 @@ out for want of a source read).
 | N6 | The book and the presets rely on the primary papers, read in the original or an accurate reproduction (Einstein's, Planck's, de Broglie's and the rest); the owner is told of any that cannot be reached. | partly: Chapters 1 and 2 cite Newton's Principia, Galileo's folio and Kater's paper as read; Galileo 1914 and Drake 1990 could not be reached by the Chapter 2 review |
 | N7 | Physics taught in its historical development, kept inside the logical, conceptual divisions of the book's presentation. | STYLE.md, "the structure of a chapter"; to be judged chapter by chapter |
 
+
+## 16. Interlude A rewritten as the world book's (`book/interlude-a`, 2026-12-02)
+
+The last book piece of Stop 1 apart from Chapter 3's end. The states for this document:
+
+Met: N1 (twelve numbered examples, each with its figure or table: the step lost at 1 au, an addition in four bits, 0.1 +
+0.2, a product in four bits and the tenth squared, Sterbenz's lemma on a ruler, Fast2Sum and its failure, TwoSum in
+the order that defeated Fast2Sum, the tenth split, the crawling ball carried, the sign of r · v, 0.1 + 0.2 enclosed,
+a range through four operations; "you" kept to the problems), N2 (sixteen figures, seven new: the binary64 numbers
+near 1 au, the ball held four ways, Sterbenz's ruler, TwoSum's six operations as a flow, 0.1 + 0.2 enclosed, the turned
+length, the bits of a product that cancels), S1 and S2
+(one problem carries the interlude: Chapter 3's displacement, origin-free in the reals, loses its step at 1 au in
+binary64; each section opens on what the last left; the interlude ends on rounding bounded and hands Part II the
+question of what changes a velocity), S5 (no "What … establishes" ending, no thread paragraph), H2 and H3 (Dekker's
+paper told from the paper: the report, the machines, his definitions, his ALGOL formula and theorem with its
+hypotheses, mapped term by term to Fast2Sum, with what IEEE 754 added; Sterbenz's Theorem 4.3.1 quoted in his
+notation and mapped), M11 (outward rounding's sharper rule, the directed roundings from TwoSum, proved and worked on
+0.1 + 0.2; the margin 1 + 2⁻⁵⁰ proved in its own subsection), M12 (Fast2Sum, TwoSum, the split, TwoProduct, Kahan's
+sum and Dot2, each with its proof or its source's), S9 (thirteen graded problems, one to three stars, the numerical
+answers read by `{{eval}}` from `inta.answers` and the run functions), D1 and D2 (1 au with its source and its 2009
+uncertainty; the run's figures computed), the item left by section 11 and 13 above: the section on intervals now
+states the ranges by their ends, as Chapter 1 does, with the midpoint-and-radius form named as Rump's alternative.
+
+Partly met: N6 (Dekker, Goldberg, Ogita et al., Boldo et al. and the IAU resolution read; Møller 1965 and Kahan 1965
+unreachable again, cited at second hand; Knuth and Higham unread; `dossiers/IA.md`), C1 (DOIs and links added for
+Ogita et al., Kahan, Sterbenz, Higham, Rump, IEEE 754-2019 and the IAU; Knuth's volume has none: a link to the author's page waits for a pass on Appendix A, whose page it would change), F3 (the new figures
+checked at the column's width with the label check; the phone width not checked), F5 (the TwoSum applet reads typed
+numbers; no applet steps the crawling ball).
