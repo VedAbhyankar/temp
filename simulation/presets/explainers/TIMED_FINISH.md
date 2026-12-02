@@ -1,32 +1,32 @@
 ### The question
 
-Two runners start together at the origin. A runs at 10.00 m/s and B at 10.03 m/s, each speed with a range of 0.005 m/s. Who reaches 100 m first, and does the clock's step decide it?
+Two runners start together. A runs at 10.00 m/s and B at 10.03 m/s, each speed known to ±0.005 m/s. Who reaches 100 m first, and can the clock's step decide it?
 
 ### The calculator's answer
 
-A reaches 100 m between 9.995 and 10.005 s. B reaches it between 9.9651 and 9.9751 s (both worked by hand from t = L / v over the speed ranges). The two ranges do not overlap: B's latest time is 0.020 s before A's earliest. The calculator therefore says B finishes first, by between 0.020 and 0.040 s.
+t = L / v over each speed's range: A finishes between 9.995 and 10.005 s, B between 9.965 and 9.975 s. The ranges do not overlap, so B wins by 0.020 to 0.040 s. A watch can only report that verdict if its window, widened by the step, stays apart from the other's.
 
 ### In the scene
 
-Two bodies at the origin with no acceleration, A at 10.00 m/s ± 0.005 and B at 10.03 m/s ± 0.005, each with a watch on reaching 100 m. The scene stops when A's watch fires. The clock's step is the sandbox control; the preset runs at 0.01 s.
+A at 10.00 ± 0.005 m/s and B at 10.03 ± 0.005 m/s start at the origin, each with a watch at 100 m; the run stops when A finishes. The step is 0.01 s.
 
 ### Look
 
-At t = 9.97 s, B's window: B reaches 100 m at 9.970 ± 0.011 s.
+At t = 9.97 s, B crosses 100 m, the watch placing it at 9.970 ± 0.011 s.
 
-At t = 10.00 s, A's window: A reaches 100 m at 10.000 ± 0.011 s.
-
-The two windows are 0.008 s apart, so B's window ends before A's begins. B wins at this step.
-
-At the step of 0.001 s the windows are 9.9705 ± 0.0056 s and 10.0005 ± 0.0056 s, still apart by 0.019 s. At the step of 0.05 s the windows are 9.975 ± 0.026 s for B and 10 ± 0.051 s for A, which overlap: the run cannot say which runner finished first.
+At t = 10.00 s, A crosses, at 10.000 ± 0.011 s. B's window ends before A's begins, by 0.008 s: B wins.
 
 ### What it shows
 
-The windows are the calculator's ranges widened by the clock's step, and the finish is decided only while the windows stay apart. As the step grows the windows grow, and the verdict passes from B to a tie.
+Here the ranges decide the verdict. Each finish is a stretch of time, set by the speeds' least counts and the step, and a winner exists only while the two stretches stay apart. At a step of 0.001 s the windows are 9.9705 ± 0.0056 s and 10.0005 ± 0.0056 s, still apart; at 0.05 s they are 9.975 ± 0.026 s and 10.000 ± 0.051 s, which overlap, and the run cannot name a winner.
 
 ### Try
 
-Set the clock's step to 0.05 s and read the verdict; then set the step back to 0.001 s and compare the windows.
+Set the step to 0.05 s and read the two windows; set it back to 0.001 s and compare.
+
+### Where the model stops
+
+The runners keep steady speeds from the gun (A0.13); a real sprint's start and its timing at the line add their own hundredths.
 
 ### Build it yourself
 

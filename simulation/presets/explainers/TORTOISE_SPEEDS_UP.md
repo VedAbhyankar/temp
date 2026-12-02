@@ -1,34 +1,38 @@
 ### The question
 
-Achilles runs at 10 m/s from the origin. A tortoise starts 100 m ahead at 1 m/s and gains speed at 0.1 m/s². Where and when does Achilles meet it, and what happens after?
+Achilles runs at 10 m/s from the origin. A tortoise starts 100 m ahead at 1 m/s and gains speed at 0.1 m/s². When does Achilles catch it, and what happens after?
 
 ### The calculator's answer
 
-The tortoise's place is x = 100 + t + 0.05 t² m. The gap between the tortoise and Achilles is 100 − 9 t + 0.05 t² m, zero where t² − 180 t + 2000 = 0, that is at t = 90 ± √6100 s: t = 11.8975 s and t = 168.1025 s (worked by hand from the quadratic). The gap is positive before the first root, negative between the roots, and positive after the second.
+The gap, tortoise less Achilles, is 100 − 9t + 0.05t² m. It is zero where t² − 180t + 2000 = 0: t = 90 ∓ √6100 s, at 11.8975 s and 168.1025 s. The gap is positive before the first root, negative between them and positive after the second.
 
 ### In the scene
 
-Achilles at the origin at 10 m/s with no acceleration. The tortoise at 100 m, at 1 m/s with a = 0.1 m/s². The clock steps every 0.001 s; one meeting watch; the scene stops at 200 s, so that the second meeting falls inside the run.
+Achilles at the origin at 10 m/s; the Tortoise at 100 m at 1 m/s with 0.1 m/s². One meeting watch; the run stops at 200 s. The step is 1 ms.
 
 ### Look
 
-At t = 10 s Achilles stands at 100 m and the tortoise at 115 m (the run's trace reads 114.9995 m; the hand value is 115 m).
+At t = 10 s, Achilles is at 100 m and the tortoise at 115 m, now at 2 m/s.
 
-At t = 11.8975 s the first meeting: both stand at 118.975 m, and the tortoise moves at 2.19 m/s. The run's window is 11.8975 ± 0.00051 s.
+At t = 11.8975 s, Achilles catches it at 118.98 m, the tortoise moving at 2.19 m/s.
 
-At t = 100 s Achilles stands at 1000 m, and the tortoise at 700 m (hand: 100 + 100 + 500).
+At t = 100 s, Achilles leads, at 1000 m to the tortoise's 700 m; the tortoise has passed his 10 m/s and is closing at 1 m/s.
 
-At t = 168.1025 s the second meeting: the tortoise moves at 17.81 m/s and passes Achilles. The run's window is 168.103 ± 0.0021 s, and the calculator gives 168.102 ± 0.0005 s.
+At t = 168.1025 s, the tortoise, now at 17.81 m/s, passes Achilles at 1681 m.
 
-At t = 200 s the run stops: Achilles at 2000 m, the tortoise at 2300 m moving at 21 m/s.
+At t = 200 s, the run stops: Achilles at 2000 m, the tortoise at 2300 m and 21 m/s.
 
 ### What it shows
 
-The gap is a parabola: the tortoise's acceleration bends its line of places, and the gap changes sign twice, so the tortoise is caught and then catches Achilles again. The quadratic's two roots are both events, and the run validates both.
+The tortoise's acceleration bends its x–t line into a parabola, which crosses Achilles's straight line twice. Both roots of the quadratic are meetings, and the gap is widest in Achilles's favour at t = 90 s, where the two speeds are equal.
 
 ### Try
 
-Set the tortoise's acceleration to 0.2 m/s². The gap becomes 0.1 t² − 9 t + 100 = 0, with roots (9 ∓ √41) / 0.2, that is 12.98 s and 77.02 s (worked by hand; not run).
+Set the tortoise's acceleration to 0.2 m/s²: the meetings move to 12.98 s and 77.02 s, the roots of 0.1t² − 9t + 100 = 0.
+
+### Where the model stops
+
+The tortoise accelerates without limit, past 21 m/s (A0.14).
 
 ### Build it yourself
 

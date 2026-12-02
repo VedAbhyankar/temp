@@ -1,30 +1,34 @@
 ### The question
 
-The equations of kinematics hold for a negative time step as they do for a positive one: x(t + h) = x + v h + a h² / 2 for every real h. Nothing in them points the arrow of time. Does the Euler step, run backward, return a body to where it began? This world bends A0.17 ("time steps forward") to a universe whose step is surely negative, and runs a throw back from its end.
+The equations of kinematics hold for a negative time step as for a positive one: x(t + h) = x + vh + ½ah² for every real h. Does the Euler step, run backward, return a thrown ball to where it began? This world bends A0.17 ("time steps forward") to a universe whose step is negative, and runs a throw back from its end.
 
 ### The calculator's answer
 
-Our universe's forward run: a ball thrown up at 20 m/s in the Earth's pull (9.82022 m/s²), stepped 2000 times by 1 ms, ends at x = 20.369380 m, v = 0.359560 m/s. The exact motion gives x = 20.35956 m at 2 s: the Euler step has gone half a g h T = 0.00982 m past it. Run backward from that state by 2000 steps of -1 ms, the Euler recurrence gives x = 0.0196 m and v = 20 m/s exactly: x_back minus x_0 = -a n h², so the round trip misses by a T h = 0.01964 m, twice the forward truncation. The velocity returns to the throw's 20 m/s exactly because a is constant.
+Our universe's forward run throws a ball up at 20 m/s and steps it 2000 times by 1 ms, ending at x = 20.3694 m, v = 0.3596 m/s; the exact motion is at 20.3596 m at 2 s, so Euler overshot by ½ g T h = 0.0098 m. Stepping back 2000 times by −1 ms, Euler errs by the same amount in the same direction again: it returns the ball to 0.0196 m, missing the ground by g T h, twice one leg's error. The velocity comes back to exactly 20 m/s, since the acceleration is constant.
 
 ### In the scene
 
-One axis, bent to A0.17 backward, stepped every -1 ms (the scene takes the sign of the universe: `set_step_size` of a positive time is refused here). Ball at x = 20.36938 m, v = 0.35956 m/s, a = -surface_pull(earth). The scene stops at t = -2 s. The particle's step reads A0.17 on its own line: a step is surely negative, and its declared error, |a| dt² / 2 per step, is the same as forward. A watch is refused (a window brackets an event from before to after), and so is a body of more than one axis or with a mass.
+One axis with A0.17 bent backward and a step of −1 ms. The Ball starts at the forward run's end, 20.3694 m and 0.3596 m/s, with the Earth's surface pull. The run stops at t = −2 s.
 
 ### Look
 
-At t = 0 the ball is at 20.3694 m moving up at 0.35956 m/s, near the apex, which the exact motion reaches at 2.0366 s.
+At t = 0 s, the ball is at 20.37 m, moving up at 0.36 m/s, near its top.
 
-At t = -1 s the ball is at 15.1046 ± 0.005 m moving at 10.1798 m/s, a second back along the throw.
+At t = −1 s, it is back at 15.10 m, moving at 10.18 m/s, a second earlier along the throw.
 
-At t = -2 s the run stops: x = 0.0196 ± 0.0099 m, v = 20 ± 1.2e-7 m/s, against the calculator's 0.0098 ± 1.2e-7 m. The loop in the phase portrait fails to close by 0.0196 m.
+At t = −2 s, the run stops with the ball at 0.0196 m and 20 m/s. The calculator's backward motion ends at 0.0098 m: the loop in the phase portrait fails to close by 2 cm.
 
 ### What it shows
 
-The two runs are one motion told in two directions, and the step does not undo itself: forward Euler uses the slope at the start of each step, and run backward it uses the slope at the other end, so each leg errs by the same amount in the same direction and the errors add to twice one leg's. Time-reversal symmetry belongs to the equations and to a method that is its own reverse (velocity Verlet, Tier 5). Euler's step is neither. Halving the step halves the gap, and the gap is a T h, first order.
+The equations are reversible; forward Euler is not. It takes the slope at the start of each step, which run backward is the other end of the forward step, so the errors of the two legs add. A method that is its own reverse, velocity Verlet (Tier 5), retraces the throw.
 
 ### Try
 
-Halve the step to -0.5 ms: the return misses by 0.0098 m. Set the step to +1 ms with A0.17 bent: refused, a step is surely negative. Unbend A0.17: a negative step is refused again, "time only steps forward".
+Halve the step to −0.5 ms: the return misses by 0.0098 m, half as much. Unbend A0.17: a negative step is refused, "time only steps forward".
+
+### Where the model stops
+
+An alternate universe (A0.17 bent); the reversibility of mechanics belongs to the equations, and Tier 12 asks why the world's processes still run one way.
 
 ### Build it yourself
 
