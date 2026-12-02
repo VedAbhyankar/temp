@@ -18,14 +18,10 @@ Each example is checked as a whole program: the header `language 1` and `scene "
 - [`body`](#body)
 - [`metric`](#metric)
 - [`path`](#path)
-- [`force`](#force)
-- [`pair`](#pair)
-- [`third_law`](#third_law)
-- [`frame`](#frame)
-- [`gravity`](#gravity)
-- [`switch`](#switch)
-- [`unregister`](#unregister)
-- [`heat_bath`](#heat_bath)
+- [`gravitation`](#gravitation)
+- [`spring`](#spring)
+- [`remove_spring`](#remove_spring)
+- [`formulation`](#formulation)
 
 ## `axes`
 
@@ -513,356 +509,227 @@ The explainer says: "the path is a {kind}, read at the scene's clock".
 The example of `path` above sets this property.
 
 
-## `force`
+## `gravitation`
 
 Syntax:
 
 ```
-force <name> on <body> = <value> [ from <start> [ to <end> ] ]
+gravitation <switch>
 ```
 
-Phase 4, any number of times. The row needs tier 2, and the assumption A2.12 introduces it (version 1).
+Phase 2, at most once. The row needs tier 5, and the assumption A5.1 introduces it (version 1).
 
 Slots:
 
 | Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
 |---|---|---|---|---|---|---|---|
-| name | name force per body | none | yes | none | none | A2.12 | 2 |
-| body | ref body | none | yes | none | none | A2.12 | 2 |
-| value | vector N | M L T^-2 | yes | none | none | A2.12 | 2 |
-| start | quantity s | T | no | none | none | A2.12 | 2 |
-| end | quantity s | T | no | none | none | A2.12 | 2 |
+| switch | switch | none | yes | off | switch off, the Scene's default (A5.1). | A5.1 | 5 |
 
 Scene calls:
 
-- `Scene.set_force(object_id=body, name=name, force=value)`, made unless `start` is given.
-- `Scene.schedule_force(object_id=body, time=start, name=name, force=value)`, made when `start` is given.
-- `Scene.schedule_force(object_id=body, time=end, name=name, force=none)`, made when `end` is given.
+- `Scene.set_gravitation(on=switch)`, made when `switch` is given.
 
-The explainer says: "the body {body} is pushed by {value} under the force {name}".
+The explainer says: "the bodies with a mass pull one another: gravitation {switch} (A5.8)".
 
 Example, the construct's own example:
 
 ```scene
-axes 2
-body Cart
+gravitation on
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The bodies with a mass pull one another: gravitation on (A5.8).
+- The run stops at 1 s.
+
+
+## `spring`
+
+Syntax:
+
+```
+spring <name> between <first> and <second>
+spring <name> between <first> and anchor at <point>
+```
+
+Phase 3, any number of times. The row needs tier 9, and the assumption A9.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A9.1 | 9 |
+| first | ref body | none | yes | none | none | A9.1 | 9 |
+| second | ref body | none | no | none | none | A9.1 | 9 |
+| point | vector m | L | no | none | none | A9.1 | 9 |
+| stiffness | quantity N/m | M T^-2 | yes | none | none | A9.1 | 9 |
+| rest_length | quantity m | L | no | none | none | A9.1 | 9 |
+
+Scene calls:
+
+- `Scene.add_spring(name=name, first_id=first, second_id=second, stiffness=stiffness, rest_length=rest_length)`, made when `second` is given.
+- `Scene.add_spring(name=name, first_id=first, anchor=point, stiffness=stiffness, rest_length=rest_length)`, made when `point` is given.
+
+The explainer says: "the spring {name} joins {first} and its other end, stiffness {stiffness}".
+
+Example, the construct's own example:
+
+```scene
+body Dog
   x (0.0, 0.0) m
-
-body Car
+body Post
   x (1.0, 0.0) m
+spring Leash between Dog and Post
+  stiffness 10.0 N/m
+  rest_length 1.0 m
 
-force push on Cart = (200.0, 0.0) N from 0 s to 2.0 s
+body Weight
+  x (0.0, -1.0) m
+spring Rope between Weight and anchor at (0.0, 5.0) m
+  stiffness 4.0 N/m
 ```
 
 The checker holds no error in it. The explainer reads it as:
 
 - The scene is called "Example".
-- The scene's number of axes is 2.
-- A body named Cart.
-- Cart starts at (0.0, 0.0) m.
-- A body named Car.
-- Car starts at (1.0, 0.0) m.
-- The body Cart is pushed by (200.0, 0.0) N under the force push.
+- A body named Dog.
+- Dog starts at (0.0, 0.0) m.
+- A body named Post.
+- Post starts at (1.0, 0.0) m.
+- The spring Leash joins Dog and its other end, stiffness 10.0 N/m, which is 10.0 kg/s^2, exact.
+- The stiffness is 10.0 N/m, which is 10.0 kg/s^2, exact.
+- The rest length is 1.0 m, exact.
+- A body named Weight.
+- Weight starts at (0.0, -1.0) m.
+- The spring Rope joins Weight and its other end, stiffness 4.0 N/m, which is 4.0 kg/s^2, exact.
+- The stiffness is 4.0 N/m, which is 4.0 kg/s^2, exact.
 - The run stops at 1 s.
 
 
-## `pair`
+## `spring stiffness`
+
+A property of `spring`, written in its block.
 
 Syntax:
 
 ```
-pair <name> between <first> and <second> = <value> [ from <start> [ to <end> ] ]
+stiffness <stiffness>
 ```
 
-Phase 4, any number of times. The row needs tier 2, and the assumption A2.18 introduces it (version 1).
+Phase 3, at most once. The row needs tier 9, and the assumption A9.1 introduces it (version 1).
 
 Slots:
 
 | Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
 |---|---|---|---|---|---|---|---|
-| name | text | none | yes | none | none | A2.18 | 2 |
-| first | ref body | none | yes | none | none | A2.18 | 2 |
-| second | ref body | none | yes | none | none | A2.18 | 2 |
-| value | vector N | M L T^-2 | yes | none | none | A2.18 | 2 |
-| start | quantity s | T | no | none | none | A2.18 | 2 |
-| end | quantity s | T | no | none | none | A2.18 | 2 |
+| stiffness | quantity N/m | M T^-2 | yes | none | none | A9.1 | 9 |
+
+The explainer says: "the stiffness is {stiffness}".
+
+The example of `spring` above sets this property.
+
+
+## `spring rest_length`
+
+A property of `spring`, written in its block.
+
+Syntax:
+
+```
+rest_length <rest_length>
+```
+
+Phase 3, at most once. The row needs tier 9, and the assumption A9.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| rest_length | quantity m | L | no | none | none | A9.1 | 9 |
+
+The explainer says: "the rest length is {rest_length}".
+
+The example of `spring` above sets this property.
+
+
+## `remove_spring`
+
+Syntax:
+
+```
+remove_spring <name>
+```
+
+Phase 4, any number of times. The row needs tier 9, and the assumption A9.17 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A9.17 | 9 |
 
 Scene calls:
 
-- `Scene.set_force_pair(first_id=first, second_id=second, name=name, force=value)`, made unless `start` is given.
-- `Scene.schedule_force_pair(first_id=first, second_id=second, time=start, name=name, force=value)`, made when `start` is given.
-- `Scene.schedule_force_pair(first_id=first, second_id=second, time=end, name=name, force=none)`, made when `end` is given.
+- `Scene.remove_spring(name=name)`, made when `name` is given.
 
-The explainer says: "the pair {name} pushes {first} by {value} and {second} by its reaction".
+The explainer says: "the spring {name} is taken away".
 
 Example, the construct's own example:
 
 ```scene
-axes 2
-body Cart
-  x (0.0, 0.0) m
-
-body Car
-  x (1.0, 0.0) m
-
-pair spring between Cart and Car = (6.0, 0.0) N from 0 s to 1.0 s
+remove_spring Leash
 ```
 
 The checker holds no error in it. The explainer reads it as:
 
 - The scene is called "Example".
-- The scene's number of axes is 2.
-- A body named Cart.
-- Cart starts at (0.0, 0.0) m.
-- A body named Car.
-- Car starts at (1.0, 0.0) m.
-- The pair spring pushes Cart by (6.0, 0.0) N and Car by its reaction.
+- The spring Leash is taken away.
 - The run stops at 1 s.
 
 
-## `third_law`
+## `formulation`
 
 Syntax:
 
 ```
-third_law <switch>
+formulation <field> <formulation>
 ```
 
-Phase 1, at most once. The row needs tier 2, and the assumption A2.18 introduces it (version 1).
+Phase 2, any number of times. The row needs tier 5, and the assumption A5.12 introduces it (version 1).
 
 Slots:
 
 | Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
 |---|---|---|---|---|---|---|---|
-| switch | switch | none | yes | none | none | A2.19 | 2 |
-
-Scene calls:
-
-- `Scene.set_third_law(on=switch)`.
-
-The explainer says: "Newton's third law for pushes between two bodies is {switch}".
-
-Example, the construct's own example:
-
-```scene
-third_law off
-```
-
-The checker holds no error in it. The explainer reads it as:
-
-- The scene is called "Example".
-- Newton's third law for pushes between two bodies is off.
-- The run stops at 1 s.
-
-
-## `frame`
-
-Syntax:
-
-```
-frame <body> [ turning <turning> ]
-```
-
-Phase 4, at most once. The row needs tier 2, and the assumption A2.20 introduces it (version 1).
-
-Slots:
-
-| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
-|---|---|---|---|---|---|---|---|
-| body | ref body | none | yes | none | none | A2.20 | 2 |
-| turning | switch | none | no | off | turning off, the Scene's default (A6.13). | A6.13 | 2 |
-
-Scene calls:
-
-- `Scene.set_frame(rider_id=body, turning=turning)`.
-
-The explainer says: "the scene is read in the frame of {body}, turning {turning}".
-
-Example, the construct's own example:
-
-```scene
-axes 2
-body Cart
-  x (0.0, 0.0) m
-
-body Car
-  x (1.0, 0.0) m
-
-frame Cart turning on
-```
-
-The checker holds no error in it. The explainer reads it as:
-
-- The scene is called "Example".
-- The scene's number of axes is 2.
-- A body named Cart.
-- Cart starts at (0.0, 0.0) m.
-- A body named Car.
-- Car starts at (1.0, 0.0) m.
-- The scene is read in the frame of Cart, turning on.
-- The run stops at 1 s.
-
-
-## `gravity`
-
-Syntax:
-
-```
-gravity <g>
-```
-
-Phase 2, at most once. The row needs tier 3, and the assumption A2.14 introduces it (version 1).
-
-Slots:
-
-| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
-|---|---|---|---|---|---|---|---|
-| g | vector m/s^2 | L T^-2 | yes | none | none | A2.14 | 3 |
-
-Scene calls:
-
-- `Scene.set_gravity(field=g)`.
-
-The explainer says: "the uniform field of the scene is {g}".
-
-Example, the construct's own example:
-
-```scene
-gravity (0.0, -9.8) m/s^2
-```
-
-The checker holds no error in it. The explainer reads it as:
-
-- The scene is called "Example".
-- The uniform field of the scene is (0.0, -9.8) m/s^2.
-- The run stops at 1 s.
-
-
-## `switch`
-
-Syntax:
-
-```
-switch <field> <state> [ from <time> ]
-```
-
-Phase 5, any number of times. The row needs tier 3, and the assumption A5.15 introduces it (version 1).
-
-Slots:
-
-| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
-|---|---|---|---|---|---|---|---|
-| field | word: planet \| uniform_field | none | yes | none | none | A5.15 | 3 |
-| state | switch | none | yes | none | none | A5.15 | 3 |
-| time | quantity s | T | no | none | none | A5.15 | 3 |
+| field | word: gravitation \| planet | none | yes | none | none | A5.15 | 5 |
+| formulation | word: force \| potential | none | yes | none | none | A5.12 | 5 |
 
 Words, each with the tier that needs it:
 
 | Slot | Word | Tier | Assumption |
 |---|---|---|---|
-| field | planet | 3 | A5.15 |
-| field | uniform_field | 3 | A5.15 |
+| field | gravitation | 5 | A5.15 |
+| field | planet | 5 | A5.12 |
+| formulation | force | 5 | A5.12 |
+| formulation | potential | 5 | A5.12 |
 
 Scene calls:
 
-- `Scene.set_field_on(name=field, on=state)`, made unless `time` is given.
-- `Scene.schedule_field(name=field, time=time, on=state)`, made when `time` is given.
+- `Scene.set_formulation(name=field, formulation=formulation)`, made when `formulation` is given.
 
-The explainer says: "the field {field} is turned {state}".
+The explainer says: "the field {field} acts by its {formulation} formulation".
 
 Example, the construct's own example:
 
 ```scene
-switch planet off from 3.0 s
+formulation gravitation potential
 ```
 
 The checker holds no error in it. The explainer reads it as:
 
 - The scene is called "Example".
-- The field planet is turned off.
-- The run stops at 1 s.
-
-
-## `unregister`
-
-Syntax:
-
-```
-unregister <body> from <field>
-```
-
-Phase 4, any number of times. The row needs tier 3, and the assumption A5.15 introduces it (version 1).
-
-Slots:
-
-| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
-|---|---|---|---|---|---|---|---|
-| body | ref body | none | yes | none | none | A5.15 | 3 |
-| field | word: planet \| uniform_field | none | yes | none | none | A5.15 | 3 |
-
-Words, each with the tier that needs it:
-
-| Slot | Word | Tier | Assumption |
-|---|---|---|---|
-| field | planet | 3 | A5.15 |
-| field | uniform_field | 3 | A5.15 |
-
-Scene calls:
-
-- `Scene.unregister(name=field, object_id=body)`.
-
-The explainer says: "{body} is taken out of the field {field}".
-
-Example, the construct's own example:
-
-```scene
-body Ball
-  x 0.0 m
-
-unregister Ball from planet
-```
-
-The checker holds no error in it. The explainer reads it as:
-
-- The scene is called "Example".
-- A body named Ball.
-- Ball starts at 0.0 m, exact.
-- Ball is taken out of the field planet.
-- The run stops at 1 s.
-
-
-## `heat_bath`
-
-Syntax:
-
-```
-heat_bath <capacity>
-```
-
-Phase 2, at most once. The row needs tier 3, and the assumption A3.13 introduces it (version 1).
-
-Slots:
-
-| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
-|---|---|---|---|---|---|---|---|
-| capacity | quantity J/K | M L^2 T^-2 Θ^-1 | yes | none | none | A3.13 | 3 |
-
-Scene calls:
-
-- `Scene.set_heat_bath(capacity=capacity)`.
-
-The explainer says: "the heat of the scene warms a bath of heat capacity {capacity}".
-
-Example, the construct's own example:
-
-```scene
-heat_bath 26469.7 J/K
-```
-
-The checker holds no error in it. The explainer reads it as:
-
-- The scene is called "Example".
-- The heat of the scene warms a bath of heat capacity 26469.7 J/K, which is 26469.7 kg m^2/(s^2 K), exact.
+- The field gravitation acts by its potential formulation.
 - The run stops at 1 s.
 
 
