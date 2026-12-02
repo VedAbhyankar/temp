@@ -25,7 +25,7 @@ from viz.widgets import sized
 
 SPEEDS = (
     ("0.1×", 0.1), ("0.25×", 0.25), ("0.5×", 0.5), ("1×", 1.0), ("2×", 2.0), ("5×", 5.0),
-    ("10×", 10.0), ("100×", 100.0), ("as fast as it can", None),
+    ("10×", 10.0), ("100×", 100.0), ("fastest", None),
 )  # fmt: skip
 NORMAL_SPEED = 3  # 1×, the speed first chosen
 
@@ -96,8 +96,8 @@ class RunBar(QFrame):
         for text, value in SPEEDS:
             self.speed.addItem(text, value)
         self.speed.setCurrentIndex(NORMAL_SPEED)
-        _by_characters(self.speed, 4)
-        self.speed.setToolTip("Simulated seconds per second of play ([ slower, ] faster)")
+        _by_characters(self.speed, 7)
+        self.speed.setToolTip("Simulated seconds per second of play ([ slower, ] faster); fastest steps as quickly as the frame allows")
         self.step_size = QLineEdit()
         self.step_size.setFixedWidth(64)
         self.step_size.setToolTip("The step dt, in seconds: the clock's advance in one step")

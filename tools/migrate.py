@@ -176,7 +176,7 @@ def _text(row, slot, value, names):
         if value not in names:
             raise Unwritten(f"{row.word}: the object {value!r} is made by no recorded call")
         return _name(names[value])
-    if kind.startswith("text"):
+    if kind.startswith("text") or kind == "name" or kind.startswith("name "):
         return _name(value)
     if kind.startswith("word"):
         for word, info in spec.get("words", {}).items():
@@ -254,6 +254,15 @@ def _annotations(preset):
     view = getattr(preset, "view", None)
     if isinstance(view, str) and view:
         out.append(f"  view {view}")
+    shows = getattr(preset, "shows", ())
+    if shows:
+        out.append("  show " + ", ".join(word.replace(" ", "_") for word in shows))
+    if getattr(preset, "strobe", None) is not None:
+        out.append(f"  strobe {_short_bend(preset.strobe)}")
+    if getattr(preset, "stacked", False):
+        out.append("  stacked")
+    if getattr(preset, "compare", ()):
+        out.append("  steps " + ", ".join(_short_bend(step) for step in preset.compare))
     if getattr(preset, "no_evidence", None):
         out.append(f"  no_evidence {_quoted(preset.no_evidence)}")
     return out
@@ -317,6 +326,28 @@ class _Statements:
         return None
 
 
+def _ends_earlier(row, template, own, entries):
+    """A call that ends a force (`force=none`) is the `to` of the statement that began it: where an earlier statement
+    of the row holds the same body and name with no end, the call's time becomes its end and the call writes no line
+    (the row's third template, `end`). Its start, written `from 0 s` where the force was set at once, is kept as the
+    form's nested optional needs it (`from <start> to <end>`)."""
+    if "end" not in row.slots or "start" not in row.slots or own.get("value") is not None:
+        return False
+    when = own.get("start")
+    if when is None:
+        return False
+    owner = [slot for slot in row.slots if slot in ("body", "first")][0]
+    for entry in reversed(entries):
+        earlier = entry[1]
+        if entry[0] is row and earlier.get(owner) == own.get(owner) and earlier.get("name") == own.get("name") \
+                and earlier.get("end") is None:
+            earlier["end"] = when
+            if earlier.get("start") is None:
+                earlier["start"] = when * 0.0
+            return True
+    return False
+
+
 def _program(preset, scene, calls):
     """The program's text before the printer, and the list of the calls the table makes no row of."""
     names = {}
@@ -330,7 +361,7 @@ def _program(preset, scene, calls):
     title = preset.name.replace("\\", "\\\\").replace('"', '\\"')
     lines = ["language 1", f'scene "{title}"'] + _annotations(preset) + [
         f"axes {scene.axes}", f"tier {preset.tier}", f"step {_quantity(scene.step_size)}"]
-    missing, pending, body = [], [], []
+    missing, pending, body, entries = [], [], [], []
     statements = _Statements(scene.axes, names)
     for method, explicit, full, result in kept:
         if method in HEADER_CALLS:
@@ -346,13 +377,23 @@ def _program(preset, scene, calls):
                               for key, value in explicit.items())
             pending.append(f"# not yet: {method}({shown})")
             continue
-        row, _template, own = made
-        form_text = _form(row, own, names)
-        body.extend(_body_lines(row, own, names, form_text))
-        body.append("")
+        row, template, own = made
+        if _ends_earlier(row, template, own, entries):
+            continue
+        entry = [row, own]
+        entries.append(entry)
+        body.append(entry)
     # the lines of calls no row makes stand after the header: a comment placed after a statement is moved by the
     # printer into the block before it, and a comment at the end of a program is not stable on a second print (B22)
-    return "\n".join(lines + pending + [""] + body) + "\n", missing
+    text = []
+    for item in body:  # a construct is written once all its calls are known: a force's end joins its statement
+        if isinstance(item, list):
+            row, own = item
+            text.extend(_body_lines(row, own, names, _form(row, own, names)))
+            text.append("")
+        else:
+            text.append(item)
+    return "\n".join(lines + pending + [""] + text) + "\n", missing
 
 
 def _canonical(text, path):

@@ -1,0 +1,31 @@
+language 1
+scene "Forces add as vectors"
+  description "3 N east and 4 N north give 1 kg 5 m/s^2 toward (3, 4); add 5 N back along that line and the ring stays where it is."
+  follow Box
+  view plane
+  strobe 0.5 s
+
+tier 2
+
+axes 2
+step 0.001 s
+
+body Box
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body Ring
+  x (6.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+
+force east on Box = (3.0 N, 0.0 N)
+force north on Box = (0.0 N, 4.0 N)
+force east on Ring = (3.0 N, 0.0 N)
+force north on Ring = (0.0 N, 4.0 N)
+force back on Ring = (-3.0 N, -4.0 N)
+
+watch w1: Box.x reaches 6.0 m
+watch w2: Box.y reaches 8.0 m
+
+stop when w2

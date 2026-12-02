@@ -1,0 +1,25 @@
+language 1
+scene "A drone hovers, climbs, and climbs on"
+  description "2 kg on rotors set to its weight at 10 m, 19.640 N, hovers there; 5 N more for 2 s lifts it to 5 m/s; its weight again and it climbs on at 5 m/s, 25 m up at 6 s."
+  follow Drone
+  view plane
+  strobe 0.5 s
+
+tier 2
+
+axes 2
+step 0.001 s
+planet earth
+
+body Drone
+  x (0.0 m, 10.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 2.0 kg
+
+force rotors on Drone = (0.0 N, 19.640385047778175 N (19.64038492952168 to 19.640385166034655))
+force rotors on Drone = (0.0 N, 24.640385047778175 N (24.64038492952168 to 24.640385166034655)) from 2.0 s
+force rotors on Drone = (0.0 N, 19.640385047778175 N (19.64038492952168 to 19.640385166034655)) from 4.0 s
+
+watch w1: Drone.v.y reaches 2.5 m/s
+
+stop at 6.0 s

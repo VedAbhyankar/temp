@@ -45,7 +45,7 @@ def lesson():
 
 
 def tier2():
-    return [preset for preset in presets.ALL if preset.tier == 2]
+    return [p for p in presets.ALL if p.tier == 2 or p.key == "DIRECTIONAL_INERTIA"]  # its program stands on Tier 5 (the integrator), the notes of Tier 2 show it
 
 
 def test_the_notes_open_on_the_tier_and_have_their_sections_in_order():

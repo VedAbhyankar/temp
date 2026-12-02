@@ -1,22 +1,28 @@
 language 1
 scene "One push, a cart and a car"
-axes 2
+  description "200 N for 2 s: a 20 kg cart reaches 20 m/s and a 1000 kg car 0.4 m/s. Fifty times the mass, a fiftieth of the speed."
+  follow Cart
+  view plane
+  strobe 0.5 s
+
 tier 2
+
+axes 2
 step 0.0005 s
 
 body Cart
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 20.0 kg
-  x (0.0, 0.0) m
-  v (0.0, 0.0) m/s
-
 body Car
+  x (0.0 m, 4.0 m)
+  v (0.0 m/s, 0.0 m/s)
   mass 1000.0 kg
-  x (0.0, 4.0) m
-  v (0.0, 0.0) m/s
 
-force push on Cart = (200.0, 0.0) N from 0 s to 2.0 s
-force push on Car = (200.0, 0.0) N from 0 s to 2.0 s
+force push on Cart = (200.0 N, 0.0 N) to 2.0 s
+force push on Car = (200.0 N, 0.0 N) to 2.0 s
+
 watch w1: Cart.v.x reaches 10.0 m/s
 watch w2: Car.v.x reaches 0.2 m/s
-stop at 3.0 s
 
+stop at 3.0 s

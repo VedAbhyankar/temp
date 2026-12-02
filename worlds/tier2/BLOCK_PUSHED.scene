@@ -1,0 +1,28 @@
+language 1
+scene "Blocks pushed by 5 N and 10 N"
+  description "1 kg under 5 N reaches 10 m/s after 2 s, 10 m on; under 10 N, twice the acceleration, it reaches 10 m/s after 1 s."
+  follow Block
+  view plane
+  strobe 0.5 s
+
+tier 2
+
+axes 2
+step 0.001 s
+
+body Block
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Block pushed twice as hard"
+  x (0.0 m, 2.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 1.0 kg
+
+force push on Block = (5.0 N, 0.0 N)
+force push on "Block pushed twice as hard" = (10.0 N, 0.0 N)
+
+watch w1: "Block pushed twice as hard".v.x reaches 10.0 m/s
+watch w2: Block.v.x reaches 10.0 m/s
+
+stop at 2.0 s
