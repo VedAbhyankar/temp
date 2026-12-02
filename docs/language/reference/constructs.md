@@ -68,6 +68,11 @@ Each example is checked as a whole program: the header `language 1` and `scene "
 - [`loop`](#loop)
 - [`magnet`](#magnet)
 - [`monopole`](#monopole)
+- [`bar_on_rails`](#bar_on_rails)
+- [`carry_magnet`](#carry_magnet)
+- [`copper_tube`](#copper_tube)
+- [`ring`](#ring)
+- [`lenz_sign`](#lenz_sign)
 
 ## `axes`
 
@@ -3128,6 +3133,257 @@ The checker holds no error in it. The explainer reads it as:
 - The magnetic pole Pole sits at (0.0, 0.0) m, with the strength 1.0 A m, which is 1.0 m A, exact.
 - Place is stated, with no sentence in its row.
 - Strength is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `bar_on_rails`
+
+Syntax:
+
+```
+bar_on_rails <name>
+```
+
+Phase 3, any number of times. The row needs tier 11b, and the assumption A11.20 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A11.20 | 11b |
+| body | ref body | none | yes | none | none | A11.20 | 11b |
+| length | quantity m | L | yes | none | none | A11.20 | 11b |
+| field | quantity T | M T^-2 I^-1 | yes | none | none | A11.20 | 11b |
+| resistance | quantity V/A | M L^2 T^-3 I^-2 | yes | none | none | A11.20 | 11b |
+| axis | vector 1 | dimensionless | no | none | none | A11.20 | 11b |
+
+Scene calls:
+
+- `Scene.add_bar_on_rails(name=name, body_id=body, length=length, field=field, resistance=resistance, axis=axis)`.
+
+The explainer says: "the bar {name} rides on rails, its body {body}, of length {length} in the field {field}, its circuit of resistance {resistance}".
+
+Example, the construct's own example:
+
+```scene
+axes 2
+body Bar
+  mass 1.0 kg
+  x (0.0, 0.0) m
+
+bar_on_rails Rails
+  body Bar
+  length 0.2 m
+  field 0.5 T
+  resistance 2.0 V/A
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The scene's number of axes is 2.
+- A body named Bar.
+- Bar's mass is 1.0 kg, exact.
+- Bar starts at (0.0, 0.0) m.
+- The bar Rails rides on rails, its body Bar, of length 0.2 m, exact in the field 0.5 T, exact, its circuit of resistance 2.0 V/A, which is 2.0 kg m^2/(s^3 A^2), exact.
+- The bar is the body Bar.
+- The bar is 0.2 m, exact long.
+- The field through the circuit is 0.5 T, exact.
+- The circuit's resistance is 2.0 V/A, which is 2.0 kg m^2/(s^3 A^2), exact.
+- The run stops at 1 s.
+
+
+## `carry_magnet`
+
+Syntax:
+
+```
+carry_magnet <name>
+```
+
+Phase 3, any number of times. The row needs tier 11b, and the assumption A11.11 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A11.11 | 11b |
+| moment | vector A m^2 | L^2 I | yes | none | none | A11.11 | 11b |
+| carried_by | ref body | none | yes | none | none | A11.11 | 11b |
+
+Scene calls:
+
+- `Scene.carry_magnet(name=name, moment=moment, carried_by=carried_by)`.
+
+The explainer says: "the magnet {name} with the moment {moment} is carried by {carried_by}".
+
+Example, the construct's own example:
+
+```scene
+axes 2
+body Magnet
+  mass 1.0 kg
+  x (0.0, 0.0) m
+
+carry_magnet Moment
+  moment 2.2e5 A m^2
+  carried_by Magnet
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The scene's number of axes is 2.
+- A body named Magnet.
+- Magnet's mass is 1.0 kg, exact.
+- Magnet starts at (0.0, 0.0) m.
+- The magnet Moment with the moment 2.2e5 A m^2, which is 220000.0 m^2 A, exact is carried by Magnet.
+- The moment is 2.2e5 A m^2, which is 220000.0 m^2 A, exact.
+- The body that carries it is Magnet.
+- The run stops at 1 s.
+
+
+## `copper_tube`
+
+Syntax:
+
+```
+copper_tube <name>
+```
+
+Phase 3, any number of times. The row needs tier 11b, and the assumption A11.29 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A11.29 | 11b |
+| magnet | ref magnet | none | yes | none | none | A11.29 | 11b |
+| inner | quantity m | L | yes | none | none | A11.29 | 11b |
+| outer | quantity m | L | yes | none | none | A11.29 | 11b |
+| conductivity | quantity A/V m | M^-1 L^-3 T^3 I^2 | no | none | none | A11.29 | 11b |
+| axis | vector 1 | dimensionless | no | none | none | A11.29 | 11b |
+| extent | coordinates | none | no | none | none | A11.29 | 11b |
+
+Scene calls:
+
+- `Scene.add_copper_tube(name=name, magnet=magnet, inner=inner, outer=outer, conductivity=conductivity, axis=axis, extent=extent)`.
+
+The explainer says: "the copper tube {name} round the magnet {magnet} has the inner radius {inner} and the outer radius {outer}".
+
+Example, the construct's own example:
+
+```scene
+axes 2
+body Magnet
+  mass 1.0 kg
+  x (0.0, 0.0) m
+
+carry_magnet Moment
+  moment 2.2e5 A m^2
+  carried_by Magnet
+
+copper_tube Pipe
+  magnet Moment
+  inner 0.01 m
+  outer 0.012 m
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The scene's number of axes is 2.
+- A body named Magnet.
+- Magnet's mass is 1.0 kg, exact.
+- Magnet starts at (0.0, 0.0) m.
+- The magnet Moment with the moment 2.2e5 A m^2, which is 220000.0 m^2 A, exact is carried by Magnet.
+- The moment is 2.2e5 A m^2, which is 220000.0 m^2 A, exact.
+- The body that carries it is Magnet.
+- The copper tube Pipe round the magnet Moment has the inner radius 0.01 m, exact and the outer radius 0.012 m, exact.
+- The tube is round the magnet Moment.
+- The inner radius is 0.01 m, exact.
+- The outer radius is 0.012 m, exact.
+- The run stops at 1 s.
+
+
+## `ring`
+
+Syntax:
+
+```
+ring <name>
+```
+
+Phase 3, any number of times. The row needs tier 11b, and the assumption A11.22 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A11.22 | 11b |
+| centre | vector m | L | yes | none | none | A11.22 | 11b |
+| radius | quantity m | L | yes | none | none | A11.22 | 11b |
+| wire_radius | quantity m | L | yes | none | none | A11.22 | 11b |
+| resistivity | quantity V m/A | M L^3 T^-3 I^-2 | no | none | none | A11.22 | 11b |
+| axis | vector 1 | dimensionless | no | none | none | A11.22 | 11b |
+
+Scene calls:
+
+- `Scene.add_ring(name=name, centre=centre, radius=radius, wire_radius=wire_radius, resistivity=resistivity, axis=axis)`.
+
+The explainer says: "the ring {name} has its centre at {centre}, radius {radius} and wire of radius {wire_radius}".
+
+Example, the construct's own example:
+
+```scene
+ring Coil
+  centre (0.0, 0.0) m
+  radius 0.1 m
+  wire_radius 0.001 m
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The ring Coil has its centre at (0.0, 0.0) m, radius 0.1 m, exact and wire of radius 0.001 m, exact.
+- The ring's centre is (0.0, 0.0) m.
+- The ring's radius is 0.1 m, exact.
+- The wire's radius is 0.001 m, exact.
+- The run stops at 1 s.
+
+
+## `lenz_sign`
+
+Syntax:
+
+```
+lenz_sign <sign>
+```
+
+Phase 2, at most once. The row needs tier 11b, and the assumption A11.21 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| sign | number | none | yes | none | none | A11.21 | 11b |
+
+Scene calls:
+
+- `Scene.set_lenz_sign(sign=sign)`.
+
+The explainer says: "Lenz's law has the sign {sign}".
+
+Example, the construct's own example:
+
+```scene
+lenz_sign 1
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Lenz's law has the sign 1.
 - The run stops at 1 s.
 
 

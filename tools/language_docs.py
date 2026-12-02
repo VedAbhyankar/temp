@@ -116,6 +116,8 @@ CONTEXT.update({
     "pulley": _bodies("Mass 1", "Mass 2"), "rest_age": _bodies("Block", "Floor"),
     "contact_spring": _bodies("Ball"), "dashpot": _bodies("Ball"), "drive": _bodies("Ball"),
     "share_charge": _bodies("Ball", "Plate"),
+    "bar_on_rails": _bodies("Bar"), "carry_magnet": _bodies("Magnet"),  # K17: a bar's and a magnet's carrying body
+    "copper_tube": _bodies("Magnet") + "carry_magnet Moment\n  moment 2.2e5 A m^2\n  carried_by Magnet\n\n",
 })
 LATE_CONTEXT = {"pluck": "string", "twin": "system", "phase_cloud": "system", "section": "system"}
 # The codes an example may hold while the construct it needs waits on a later sprint. static's shape is a property that
