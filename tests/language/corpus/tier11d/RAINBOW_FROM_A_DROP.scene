@@ -1,7 +1,7 @@
 language 1
 scene "The rainbow's 42 degrees"
 axes 1
-tier 11day
+tier 11d
 step 1e-13 s
 stop at 3e-11 s
 

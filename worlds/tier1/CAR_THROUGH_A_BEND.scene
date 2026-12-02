@@ -1,15 +1,20 @@
 language 1
 scene "A car speeding up through a bend"
+  description "A 120 m bend entered at 12 m/s, speeding up at 1.5 m/s²: the normal part grows from 1.2 to 5.42 m/s² by 9 s."
+  follow "Car"
+  view plane
+  strobe 1 s
+  no_evidence "an idealized motion on a given curve with the scenario's own numbers: no measured motion is modelled"
 axes 2
 tier 1
-step 0.01 s (0.009999999999999998 to 0.010000000000000002)
+step 0.01 s
 path Car
   kind circle
   centre (0.0 m, 120.0 m)
   radius 120.0 m
-  phase -1.5707963267948966 rad (1.5707963267948963 to 1.5707963267948968)
-  rate 0.1 rad/s (0.09999999999999999 to 0.10000000000000002)
-  rate_change 0.0125 rad/s^2 (0.012499999999999999 to 0.012500000000000002)
+  phase -1.5707963267948966 rad
+  rate 0.1 rad/s
+  rate_change 0.0125 rad/s^2
   pole (0.0 m, 120.0 m)
 
 stop at 9.0 s

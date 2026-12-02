@@ -1,9 +1,14 @@
 language 1
 scene "The monkey and the hunter"
+  description "A dart aimed straight at a monkey that lets go at the shot: they meet at 1 s, 5.1 m up."
+  follow "Dart"
+  view plane
+  strobe 0.1 s
+  no_evidence "a thought experiment: the argument is the scenario's, and no measured motion is modelled"
 axes 2
 tier 1
-step 0.0001 s (9.999999999999999e-05 to 0.00010000000000000002)
-model error "the uniform field over the flight" 4.655004482495064e-05 m/s^2 (4.655004454466965e-05 to 4.65500451052316e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+step 0.0001 s
+model error "the uniform field over the flight" uniform_field_model_error(15.1 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
 model error "the field's turning over the flight" 3.08278442549342e-05 m/s^2 (3.0827844069317656e-05 to 3.082784444055073e-05) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
 body Dart

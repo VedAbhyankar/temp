@@ -1,8 +1,13 @@
 language 1
 scene "Crossing straight over"
+  description "Heading upstream at (-3, 4) m/s through a 3 m/s current: straight across 100 m in 25 s, at 5 m/s as seen from a float."
+  follow "Boat"
+  view plane
+  strobe 5 s
+  no_evidence "an idealized motion with the scenario's own numbers: no measured motion is modelled"
 axes 2
 tier 1
-step 0.01 s (0.009999999999999998 to 0.010000000000000002)
+step 0.01 s
 
 body Float
   x (0.0 m, 0.0 m)

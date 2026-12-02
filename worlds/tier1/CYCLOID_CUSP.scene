@@ -1,13 +1,18 @@
 language 1
 scene "A point on a rolling wheel"
+  description "A valve on a wheel rolling at 6.72 m/s: at the top 13.44 m/s and ρ = 4R = 1.344 m; at the ground it stops, and ρ shrinks to zero."
+  follow "Valve"
+  view plane
+  strobe 0.05 s
+  no_evidence "an idealized motion on a given curve with the scenario's own numbers: no measured motion is modelled"
 axes 2
 tier 1
-step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+step 0.001 s
 path Valve
   kind cycloid
   start (0.0 m, 0.0 m)
-  radius 0.336 m (0.33599999999999997 to 0.3360000000000001)
+  radius 0.336 m
   rate 20.0 rad/s
 
-stop at 0.628 s (0.6279999999999999 to 0.6280000000000001)
+stop at 0.628 s
 

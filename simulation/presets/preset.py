@@ -17,6 +17,11 @@ SHOWS = (
 )  # fmt: skip  what the vector views can be told to draw
 
 
+def _listed(annotation):
+    """The items of an annotation that lists several: a list of two or more is a tuple, and one item stands alone."""
+    return annotation if isinstance(annotation, (tuple, list)) else (annotation,)
+
+
 class Preset:
     """A named, complete scene demonstrating a tier's physics.
 
@@ -163,13 +168,13 @@ class Preset:
             focus=text_of(header["follow"]) if "follow" in header else None,
             view=text_of(header["view"]) if "view" in header else {1: "vertical", 2: "plane", 3: "solid"}[form.axes],
             strobe=header["strobe"].to_quantity() if "strobe" in header else None,
-            compare=tuple(step.to_quantity() for step in header["steps"]) if "steps" in header else (),
+            compare=tuple(step.to_quantity() for step in _listed(header["steps"])) if "steps" in header else (),
             tier=tier,
             evidence=evidence,
             no_evidence=text_of(header["no_evidence"]) if "no_evidence" in header else None,
             saved=saved,
             stacked="stacked" in header,
-            shows=tuple(word.word.replace("_", " ") for word in header["show"]) if "show" in header else (),
+            shows=tuple(word.word.replace("_", " ") for word in _listed(header["show"])) if "show" in header else (),
             program=path,
         )
 

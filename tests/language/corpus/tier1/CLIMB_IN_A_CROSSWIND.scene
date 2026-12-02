@@ -1,8 +1,13 @@
 language 1
 scene "Climbing in a crosswind"
+  description "Climbing at (0, 3, 40) m/s through air drifting at 9 m/s across: 41.110 m/s over the ground, and 300 m up at 100 s, 900 m downwind."
+  follow "Plane"
+  view solid
+  strobe 10 s
+  no_evidence "an idealized motion with the scenario's own numbers: no measured motion is modelled"
 axes 3
 tier 1
-step 0.1 s (0.09999999999999999 to 0.10000000000000002)
+step 0.1 s
 
 body Balloon
   x (0.0 m, 0.0 m, 0.0 m)

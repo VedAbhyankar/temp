@@ -1,7 +1,7 @@
 language 1
 scene "The CKM matrix's first row against unity"
 axes 1
-tier 17day
+tier 17d
 step 1.0 s
 
 body "CKM first row, tree level: no motion"

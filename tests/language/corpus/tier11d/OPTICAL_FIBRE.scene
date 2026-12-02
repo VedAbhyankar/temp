@@ -1,7 +1,7 @@
 language 1
 scene "Light trapped in a glass rod"
 axes 1
-tier 11day
+tier 11d
 step 1e-11 s
 stop at 1.4e-09 s
 
