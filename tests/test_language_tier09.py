@@ -8,12 +8,14 @@ matches its form through signatures.check (the slots of a block are checked by n
 Each example, put in a program with the bodies it names, lowers to the calls of its row; the second body of a contact
 spring or a dashpot makes the call with second_id, and an anchor makes the call with anchor. The string's ends are the
 pair the Scene takes (engine_values.word_pair), its courant the float it takes (engine_values.plain); a range on courant
-is refused. A program of Tier 9's corpus with no "# not yet:" line checks with no error.
+is refused. Each program of Tier 9's corpus checks with no error, and the calls it still waits on (its "# not yet:" lines) are
+named in WAITING.
 
 spring (K7's word) is not a row of this file: the programs that use it wait on K7's branch.
 """
 
 import inspect
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -242,18 +244,50 @@ def test_an_unknown_end_of_a_string_is_refused_by_the_checker():
 
 # ---- the corpus ------------------------------------------------------------------------------------------------------
 
-def _tier9_programs_without_waiting_lines():
-    for path in sorted(CORPUS.glob("*.scene")):
-        text = path.read_text(encoding="utf-8")
-        if "# not yet:" not in text:
-            yield path
+# The calls each Tier 9 program still waits on: each is a `# not yet: CALL(...)` line the program holds because the
+# construct that makes the call has no row yet (a later sprint). Every program checks with no error, the waiting lines
+# being comments. When a row lands, the program's lines are replaced by its construct and its entry here shrinks, so a
+# program that gains a waiting call no one named, or loses one with no entry changed, fails the test.
+WAITING = {
+    "A_MILLION_BEADS": ["add_chain", "set_velocity"],
+    "BALL_STACK": ["add_contact_spring"],
+    "CHAIN_WAVE_SPEED": ["add_chain", "set_velocity", "watch_arrival"],
+    "CRUMPLE_ZONE": ["add_contact_spring"],
+    "DAMPED_THREE_WAYS": ["add_dashpot", "add_spring"],
+    "FALLING_SLINKY": ["add_slinky", "reading", "remove_spring", "watch_arrival"],
+    "GALILEO_AT_EIGHTY_DEGREES": ["add_spring"],
+    "HANGING_SLINKY_WITH_WEIGHT": ["add_slinky", "reading", "remove_spring", "set_mass", "set_position",
+                                   "watch_arrival", "weight"],
+    "MILLENNIUM_BRIDGE_AS_MEASURED": ["add_dashpot", "add_spring"],
+    "MILLENNIUM_BRIDGE_CROWD": ["add_dashpot", "add_spring"],
+    "NEGATIVE_MASS_ON_A_SPRING": ["add_spring"],
+    "NEWTONS_BLADDERS_FROM_THE_LANTERN": ["set_air_drag", "watch_arrival"],
+    "NEWTONS_DROPS_FROM_ST_PAULS": ["set_air_drag", "watch_arrival"],
+    "PLUCKED_AT_A_FIFTH": ["add_string", "pluck"],
+    "RESONANCE": ["add_spring", "set_driving_force"],
+    "RIGID_AGAINST_DEFORMABLE": ["add_contact_spring", "add_spring"],
+    "SKYDIVER_REACHES_TERMINAL_SPEED": ["set_air_drag"],
+    "SLINKY_ON_THE_MOON": ["add_slinky", "reading", "remove_spring", "watch_arrival"],
+    "SOFT_FLOOR": ["add_contact_spring"],
+    "SPRINGY_NEWTONS_CRADLE": ["add_contact_spring"],
+    "SPRING_AND_MASS": ["add_spring"],
+    "STEEL_CRADLE": ["add_contact_spring"],
+    "TACOMA_TWIST": ["add_dashpot", "add_spring", "set_driving_force"],
+}
 
 
-def test_the_tier9_programs_with_no_waiting_line_check_with_no_error():
-    checked = []
-    for path in _tier9_programs_without_waiting_lines():
-        report = pipeline.check(path.read_text(encoding="utf-8"), file=str(path))
-        assert not report.errors, (path.name, [error.code for error in report.errors])
-        checked.append(path.name)
-    # every Tier 9 program of the corpus holds a waiting line today (a call of a later sprint); the loop checks
-    # each that has none as the rows land
+def _waiting_calls(text):
+    return sorted(set(re.findall(r"# not yet: (\w+)", text)))
+
+
+def test_the_tier9_corpus_is_the_programs_the_waiting_list_names():
+    assert sorted(path.stem for path in CORPUS.glob("*.scene")) == sorted(WAITING)
+
+
+@pytest.mark.parametrize("name", sorted(WAITING))
+def test_a_tier9_program_checks_with_no_error_and_waits_on_the_calls_named_for_it(name):
+    path = CORPUS / f"{name}.scene"
+    text = path.read_text(encoding="utf-8")
+    report = pipeline.check(text, file=str(path))
+    assert not report.errors, (name, [error.code for error in report.errors])
+    assert _waiting_calls(text) == WAITING[name], name
