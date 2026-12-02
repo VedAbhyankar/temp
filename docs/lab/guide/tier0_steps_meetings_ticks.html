@@ -1,0 +1,623 @@
+<title>Steps, Meetings and Ticks</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap");
+
+/* Layout: a reference column (prose held near 65 characters, code and instruments wider)
+   beside a sticky contents rail on wide screens; instruments are framed panels in the
+   column; blue always means a range the engine computed, pink the exact value. */
+:root {
+  --paper: #f1f4f6;
+  --sheet: #fbfcfd;
+  --ink: #132130;
+  --ink-2: #44566a;
+  --ink-3: #66788a;
+  --rule: #d4dde5;
+  --rule-strong: #b3c0cc;
+  --range: #1d5fc8;
+  --truth: #c2185b;
+  --pass: #17734a;
+  --refuse: #8a5a00;
+  --fail: #b3261e;
+  --code-bg: #edf2f5;
+  --t-k: #6b33a6;
+  --t-s: #18683f;
+  --t-d: #5a6b7c;
+  --t-c: #5f7183;
+  --t-n: #9c420c;
+  --t-f: #1a56b5;
+  --t-b: #0d6577;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "STIX Two Text", "Cambria", "Georgia", "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", "Menlo", "Consolas", monospace;
+  --measure: 65ch;
+  --wide: 58rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e151c;
+    --sheet: #141e27;
+    --ink: #dbe5ee;
+    --ink-2: #a9b8c6;
+    --ink-3: #8597a9;
+    --rule: #263544;
+    --rule-strong: #3a4b5d;
+    --range: #5b8fe8;
+    --truth: #e25d8e;
+    --pass: #5cc98c;
+    --refuse: #e0b04f;
+    --fail: #ff7a6e;
+    --code-bg: #101920;
+    --t-k: #c39af0;
+    --t-s: #8fd3a8;
+    --t-d: #8597a9;
+    --t-c: #8597a9;
+    --t-n: #f0a46c;
+    --t-f: #8db3f3;
+    --t-b: #6cc6d8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e151c;
+  --sheet: #141e27;
+  --ink: #dbe5ee;
+  --ink-2: #a9b8c6;
+  --ink-3: #8597a9;
+  --rule: #263544;
+  --rule-strong: #3a4b5d;
+  --range: #5b8fe8;
+  --truth: #e25d8e;
+  --pass: #5cc98c;
+  --refuse: #e0b04f;
+  --fail: #ff7a6e;
+  --code-bg: #101920;
+  --t-k: #c39af0;
+  --t-s: #8fd3a8;
+  --t-d: #8597a9;
+  --t-c: #8597a9;
+  --t-n: #f0a46c;
+  --t-f: #8db3f3;
+  --t-b: #6cc6d8;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1.5rem; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+.page {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding-inline: max(16px, 3vw);
+  padding-block: 2.5rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+}
+main { min-width: 0; }
+@media (min-width: 1120px) {
+  .page { grid-template-columns: 13.5rem minmax(0, 1fr); column-gap: 3.5rem; }
+  .masthead { grid-column: 1 / -1; }
+  nav.contents {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+    align-self: start;
+    max-height: calc(100vh - 3rem);
+    overflow: auto;
+  }
+}
+
+/* type */
+h1, h2 { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 6vw, 4.1rem); line-height: 1.02; margin: 0.4rem 0 1.2rem; font-variation-settings: "opsz" 96; }
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.1rem); line-height: 1.15; margin: 0 0 1rem; display: flex; gap: 0.7rem; align-items: baseline; }
+h2 .sec { font-family: var(--font-mono); font-weight: 500; font-size: 0.55em; color: var(--range); letter-spacing: 0; }
+h3 { font-family: var(--font-body); font-weight: 600; font-size: 1.22rem; margin: 2.2rem 0 0.6rem; text-wrap: balance; }
+p, ul, ol, .formula, dl.terms { max-width: var(--measure); }
+p { margin: 0 0 1rem; }
+a { color: var(--range); text-underline-offset: 0.18em; }
+code, samp, kbd { font-family: var(--font-mono); font-size: 0.86em; }
+p code, li code, td code, dd code { background: var(--code-bg); padding: 0.05em 0.3em; border-radius: 3px; }
+p code, li code, dd code { overflow-wrap: anywhere; }
+var { font-style: italic; }
+sub, sup { line-height: 0; }
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin: 0;
+  max-width: none;
+}
+.lede { font-size: 1.24rem; line-height: 1.55; color: var(--ink); max-width: 62ch; }
+.muted { color: var(--ink-2); }
+:focus-visible { outline: 2px solid var(--range); outline-offset: 2px; border-radius: 2px; }
+
+/* the masthead */
+.masthead { display: grid; gap: 1.5rem; }
+.hero-figure {
+  display: grid;
+  gap: 0.9rem;
+  max-width: var(--wide);
+  border-top: 2px solid var(--ink);
+  padding-top: 1.1rem;
+}
+.hero-figure .session { font-size: 0.95rem; }
+.promises { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; max-width: var(--wide); }
+.promise { border: 1px solid var(--rule-strong); background: var(--sheet); border-radius: 6px; padding: 1rem 1.15rem 1.1rem; min-width: 0; }
+.promise h2 { font-size: 1.25rem; margin: 0 0 0.5rem; display: block; }
+.promise p { margin: 0; font-size: 1rem; color: var(--ink-2); }
+.promise .aid { margin-right: 0.4rem; }
+
+/* contents */
+nav.contents { font-family: var(--font-mono); font-size: 0.8rem; min-width: 0; }
+nav.contents p { margin: 0 0 0.6rem; color: var(--ink-2); letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.72rem; }
+nav.contents ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+nav.contents a { display: grid; grid-template-columns: 2.4ch 1fr; gap: 0.6rem; color: var(--ink-2); text-decoration: none; padding: 0.2rem 0.3rem; border-radius: 3px; }
+nav.contents a:hover { color: var(--ink); background: var(--code-bg); }
+nav.contents a span { color: var(--range); }
+@media (max-width: 1119px) {
+  nav.contents { border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 1rem; background: var(--sheet); }
+  nav.contents ol { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+}
+
+/* sections */
+main > section { padding-block: 2.6rem 0.5rem; border-top: 1px solid var(--rule); margin-top: 1.4rem; }
+main > section:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.formula {
+  font-family: var(--font-body);
+  font-size: 1.12rem;
+  background: var(--sheet);
+  border-left: 3px solid var(--range);
+  padding: 0.55rem 1rem;
+  margin: 0 0 1rem;
+  overflow-x: auto;
+}
+.formula + .formula { margin-top: -0.6rem; }
+dl.terms { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.35rem 1rem; margin: 0 0 1rem; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; }
+.aid {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--range);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0.02rem 0.32rem;
+  white-space: nowrap;
+}
+a.aid { text-decoration: none; }
+
+/* code cut from the source */
+figure.code { margin: 1.1rem 0 1.4rem; max-width: var(--wide); border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg); min-width: 0; }
+figure.code figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  padding: 0.45rem 0.85rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+.code-name { font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.code-where { color: var(--ink-3); overflow-wrap: anywhere; }
+.code-scroll, .session-scroll { overflow-x: auto; }
+pre { margin: 0; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.55; tab-size: 4; }
+figure.code pre { padding: 0.7rem 0.9rem 0.8rem 0.4rem; }
+.ln::before {
+  content: attr(data-n);
+  display: inline-block;
+  width: 4ch;
+  margin-right: 1.4ch;
+  text-align: right;
+  color: var(--ink-3);
+  opacity: 0.75;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.t-k { color: var(--t-k); }
+.t-s { color: var(--t-s); }
+.t-d { color: var(--t-d); font-style: italic; }
+.t-c { color: var(--t-c); font-style: italic; }
+.t-n { color: var(--t-n); }
+.t-f { color: var(--t-f); font-weight: 500; }
+.t-b { color: var(--t-b); }
+
+/* an interpreter transcript, run as the page was built */
+.session {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink);
+  border-radius: 0 6px 6px 0;
+  margin: 1rem 0 1.3rem;
+  max-width: var(--wide);
+  min-width: 0;
+}
+.session pre { padding: 0.75rem 1rem; font-size: 0.82rem; }
+.session .in { color: var(--ink); }
+.session .out { color: var(--ink-2); display: inline-block; padding-left: 2ch; }
+.session .out.err { color: var(--refuse); }
+.session-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding: 0.4rem 1rem 0;
+}
+
+/* tables */
+.table-scroll { overflow-x: auto; max-width: var(--wide); margin: 1rem 0 1.4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--rule); }
+thead th { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); background: var(--code-bg); }
+tbody tr:last-child > * { border-bottom: 0; }
+td samp, td code { white-space: nowrap; }
+td.refused { color: var(--refuse); font-family: var(--font-mono); font-size: 0.85em; }
+table.assumptions { min-width: 52rem; }
+table.assumptions td p { margin: 0.2rem 0 0; color: var(--ink-2); font-size: 0.93rem; }
+table.assumptions tr.group th { background: var(--paper); font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; }
+table.assumptions .count { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-3); margin-left: 0.4rem; }
+ul.names { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+ul.names code { font-size: 0.74rem; white-space: normal; overflow-wrap: anywhere; background: none; padding: 0; color: var(--ink-2); }
+tr:target { background: color-mix(in srgb, var(--range) 10%, transparent); }
+
+/* instruments */
+.instrument {
+  margin: 1.6rem 0 2rem;
+  max-width: var(--wide);
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--sheet);
+  min-width: 0;
+}
+.instrument > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.8rem;
+  padding: 0.7rem 1.1rem;
+  border-bottom: 1px solid var(--rule);
+}
+.instrument > header h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; }
+.instrument > header .tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--range);
+}
+.instrument > header p { margin: 0; flex: 0 0 100%; max-width: none; font-size: 0.95rem; color: var(--ink-2); }
+.instrument .body { padding: 1rem 1.1rem 1.2rem; display: grid; gap: 1rem; min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 0.8rem 1rem; align-items: end; }
+.controls label { display: grid; gap: 0.3rem; font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-2); min-width: 0; }
+.controls label.grow { flex: 1 1 18rem; }
+input, select, button { font-family: var(--font-mono); font-size: 0.95rem; color: var(--ink); }
+input[type="text"], input[type="number"], select {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.45rem 0.6rem;
+  min-width: 0;
+  width: 100%;
+}
+input.short { width: 9.5rem; }
+button {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.42rem 0.75rem;
+  cursor: pointer;
+}
+button:hover { border-color: var(--range); }
+button.primary { background: var(--range); border-color: var(--range); color: var(--sheet); font-weight: 500; }
+input[type="range"] { width: 100%; accent-color: var(--range); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip { font-size: 0.78rem; padding: 0.22rem 0.55rem; border-radius: 999px; }
+.readout { font-family: var(--font-mono); font-size: 0.86rem; font-variant-numeric: tabular-nums; min-width: 0; }
+.readout dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.3rem 1rem; margin: 0; }
+.readout dt { color: var(--ink-2); }
+.readout dd { margin: 0; overflow-wrap: anywhere; }
+.big-result { font-family: var(--font-mono); font-size: 1.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.verdict { font-family: var(--font-mono); font-weight: 500; }
+.verdict.ok { color: var(--pass); }
+.verdict.no { color: var(--fail); }
+.verdict.refused { color: var(--refuse); }
+.refusal { font-family: var(--font-mono); font-size: 0.9rem; color: var(--refuse); overflow-wrap: anywhere; }
+.refusal b { font-weight: 600; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
+.grid-2 > * { min-width: 0; }
+.pane { border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 0.9rem; background: var(--paper); min-width: 0; }
+.pane h4 { margin: 0 0 0.6rem; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.stack { display: grid; gap: 1rem; min-width: 0; }
+.stack > * { min-width: 0; }
+.inst-table { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; }
+.inst-table table { font-family: var(--font-mono); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.inst-table th, .inst-table td { padding: 0.35rem 0.6rem; white-space: nowrap; }
+.inst-table thead th { text-transform: none; letter-spacing: 0; font-size: 0.74rem; }
+.note { font-size: 0.92rem; color: var(--ink-2); margin: 0; }
+
+/* the range strip and the charts */
+.strip svg, .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart { min-width: 0; position: relative; }
+.axis { stroke: var(--ink-3); stroke-width: 1; }
+.grid { stroke: var(--rule); stroke-width: 1; }
+.band { fill: color-mix(in srgb, var(--range) 16%, transparent); stroke: var(--range); stroke-width: 1.5; }
+.window-band { fill: color-mix(in srgb, var(--range) 13%, transparent); }
+.value-tick { stroke: var(--ink); stroke-width: 2; }
+.truth-tick { stroke: var(--truth); stroke-width: 2.5; stroke-linecap: round; }
+.truth-dot { fill: var(--truth); stroke: var(--sheet); stroke-width: 2; }
+.truth-line { fill: none; stroke: var(--truth); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.range-line { fill: none; stroke: var(--range); stroke-width: 2; stroke-linejoin: round; }
+.range-dot { fill: var(--range); stroke: var(--sheet); stroke-width: 2; }
+.error-bar { stroke: var(--range); stroke-width: 2; stroke-linecap: round; }
+.ground { stroke: var(--ink-2); stroke-width: 1.5; }
+.crosshair { stroke: var(--ink-3); stroke-width: 1; }
+svg text { fill: var(--ink-2); font-family: var(--font-mono); font-size: 11px; }
+svg text.label-strong { fill: var(--ink); font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.key { display: inline-block; width: 1.2rem; height: 0; border-top: 2.5px solid; }
+.key.range { border-color: var(--range); }
+.key.truth { border-color: var(--truth); }
+.key.wash { height: 0.7rem; border: 0; background: color-mix(in srgb, var(--range) 22%, transparent); }
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.35rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tooltip b { color: var(--ink); font-weight: 500; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.charts > figure { margin: 0; min-width: 0; }
+.charts figcaption { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-2); margin-bottom: 0.3rem; }
+
+footer.colophon { border-top: 2px solid var(--ink); margin-top: 3rem; padding-top: 1.2rem; }
+footer.colophon li { margin-bottom: 0.4rem; }
+
+@media (max-width: 560px) {
+  body { font-size: 1.06rem; }
+  .readout dl, dl.terms { grid-template-columns: minmax(0, 1fr); }
+  .readout dd { margin-bottom: 0.35rem; }
+  input.short { width: 100%; }
+  .controls label { flex: 1 1 8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 0 · scalar kinematics: motion on a line, run in steps</p>
+  <h1>Steps, Meetings and Ticks</h1>
+  <p class="lede">Tier 0 moves bodies along a line in steps of a set length and keeps beside the run a closed-form calculator. Every statement the run makes about a moment is a statement about a stretch of time between two steps, proven from ranges. This page works through the four places where that is hard to follow from the code: Zeno's infinitely many steps in a finite time and the point where binary64 stops following them; a meeting caught between two steps and the window proven around it; two ranges that reach zero, once as a meeting of finite width and once as no meeting at all; and a clock whose tick a register cuts short, so that the error grows with the count.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. The numbers quoted in the text were read from the presets (<code>python tools/run_preset.py KEY</code>) and appear as the sandbox shows them. <a href="index.html">Every guide</a> · <a href="correctness.html">Dimensions and error ranges</a> · the lesson: <code>docs/notes/tier_notes/tier0.md</code>, Sections 1, 4 and 5.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#zeno"><span>1</span>Infinitely many steps, and where binary64 stops</a></li>
+    <li><a href="#window"><span>2</span>A meeting between two steps</a></li>
+    <li><a href="#touch"><span>3</span>Two ranges that reach zero</a></li>
+    <li><a href="#frames"><span>4</span>One meeting in every frame and on every world</a></li>
+    <li><a href="#ticks"><span>5</span>A clock is a run of steps</a></li>
+    <li><a href="#sources"><span>6</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="zeno">
+  <h2><span class="sec">§1</span>Infinitely many steps, and where binary64 stops</h2>
+  <p>Achilles runs at 10 m/s after a tortoise that walks at 1 m/s with 100 m of start. To draw level he must reach where the tortoise was; by then it has moved on, and he must reach that place, without end. Each of these steps takes a tenth of the time of the one before: 10 s, 1 s, 0.1 s, and so on. With <var>T</var><sub>0</sub> the first and <var>r</var> the ratio, the first <var>n</var> steps take <var>S<sub>n</sub></var> = <var>T</var><sub>0</sub>(1 + <var>r</var> + … + <var>r</var><sup><var>n</var>−1</sup>). Multiplying by <var>r</var> shifts every term up one place, and the difference of the two sums leaves only the ends:</p>
+  <p class="formula"><var>S<sub>n</sub></var> = <var>T</var><sub>0</sub>(1 − <var>r<sup>n</sup></var>)/(1 − <var>r</var>)</p>
+  <p>For 0 ≤ <var>r</var> &lt; 1 the power <var>r<sup>n</sup></var> falls to zero, so <var>S<sub>n</sub></var> rises toward <var>T</var><sub>0</sub>/(1 − <var>r</var>) = 10 s/(1 − 1/10) = 100/9 s. Infinitely many steps fill 100/9 s, and the time they leave after <var>n</var> steps is 100/9 s × 10<sup>−<var>n</var></sup>. The engine's calculator finds the same moment in one line from the two motions, x<sub>1</sub> = 10<var>t</var> and x<sub>2</sub> = 100 + <var>t</var>, which meet where 9<var>t</var> = 100. Summing the steps by the engine's own arithmetic, each addition and each division rounds, and every result carries the range that holds its exact value <a class="aid" href="correctness.html#assumption-A0.8">A0.8</a>:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from mathematics.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from physics.kinematics import line_closed_form as closed_form</span>
+<span class="in">&gt;&gt;&gt; fast, slow, lead = decimal("10", METRE_PER_SECOND), decimal("1", METRE_PER_SECOND), decimal("100", METRE)</span>
+<span class="in">&gt;&gt;&gt; still = 0.0 * METRE_PER_SECOND_SQUARED</span>
+<span class="in">&gt;&gt;&gt; closed_form.meeting_times(0.0 * METRE, fast, still, lead, slow, still)</span>
+<span class="out">[Quantity(11.11111111111111, s, radius=1.7763568394002505e-15)]</span>
+<span class="in">&gt;&gt;&gt; zeno = decimal("100", SECOND) / 9.0</span>
+<span class="in">&gt;&gt;&gt; def left(n): return zeno - sum((decimal("10", SECOND) / 10.0 ** k for k in range(n)), 0.0 * SECOND)</span>
+<span class="in">&gt;&gt;&gt; [(n, left(n)) for n in (1, 5, 10, 14)]</span>
+<span class="out">[(1, Quantity(1.1111111111111107, s, radius=1.7763568394002505e-15)), (5, Quantity(0.00011111111111183902, s, radius=7.105427357601002e-15)), (10, Quantity(1.111112979401696e-09, s, radius=1.4210854715202004e-14)), (14, Quantity(1.1368683772161603e-13, s, radius=1.5987211554602254e-14))]</span>
+<span class="in">&gt;&gt;&gt; left(15)</span>
+<span class="out">Quantity(1.4210854715202004e-14, s, radius=1.7763568394002505e-14)</span>
+<span class="in">&gt;&gt;&gt; [(n, agrees(left(n), 0.0 * SECOND)) for n in (14, 15, 16)]</span>
+<span class="out">[(14, False), (15, True), (16, True)]</span></code></pre></div></div>
+  <div class="chart" style="max-width: 40rem"><svg class="guide-figure" viewBox="0 0 560 330" role="img" aria-label="The time Zeno&#x27;s steps leave against the number of steps summed" style="font-family:var(--font-mono)"><line class="grid" x1="78.0" y1="256.0" x2="528.0" y2="256.0"/><text x="72.0" y="260.0" text-anchor="end" font-size="11">1e-17</text><line class="grid" x1="78.0" y1="230.4" x2="528.0" y2="230.4"/><text x="72.0" y="234.4" text-anchor="end" font-size="11">1e-15</text><line class="grid" x1="78.0" y1="204.9" x2="528.0" y2="204.9"/><text x="72.0" y="208.9" text-anchor="end" font-size="11">1e-13</text><line class="grid" x1="78.0" y1="179.3" x2="528.0" y2="179.3"/><text x="72.0" y="183.3" text-anchor="end" font-size="11">1e-11</text><line class="grid" x1="78.0" y1="153.8" x2="528.0" y2="153.8"/><text x="72.0" y="157.8" text-anchor="end" font-size="11">1e-9</text><line class="grid" x1="78.0" y1="128.2" x2="528.0" y2="128.2"/><text x="72.0" y="132.2" text-anchor="end" font-size="11">1e-7</text><line class="grid" x1="78.0" y1="102.7" x2="528.0" y2="102.7"/><text x="72.0" y="106.7" text-anchor="end" font-size="11">1e-5</text><line class="grid" x1="78.0" y1="77.1" x2="528.0" y2="77.1"/><text x="72.0" y="81.1" text-anchor="end" font-size="11">1e-3</text><line class="grid" x1="78.0" y1="51.6" x2="528.0" y2="51.6"/><text x="72.0" y="55.6" text-anchor="end" font-size="11">1e-1</text><line class="grid" x1="78.0" y1="26.0" x2="528.0" y2="26.0"/><text x="72.0" y="30.0" text-anchor="end" font-size="11">1e1</text><line class="grid" x1="90.5" y1="26.0" x2="90.5" y2="256.0"/><text x="90.5" y="272.0" text-anchor="middle" font-size="11">1</text><line class="grid" x1="140.5" y1="26.0" x2="140.5" y2="256.0"/><text x="140.5" y="272.0" text-anchor="middle" font-size="11">3</text><line class="grid" x1="190.5" y1="26.0" x2="190.5" y2="256.0"/><text x="190.5" y="272.0" text-anchor="middle" font-size="11">5</text><line class="grid" x1="240.5" y1="26.0" x2="240.5" y2="256.0"/><text x="240.5" y="272.0" text-anchor="middle" font-size="11">7</text><line class="grid" x1="290.5" y1="26.0" x2="290.5" y2="256.0"/><text x="290.5" y="272.0" text-anchor="middle" font-size="11">9</text><line class="grid" x1="340.5" y1="26.0" x2="340.5" y2="256.0"/><text x="340.5" y="272.0" text-anchor="middle" font-size="11">11</text><line class="grid" x1="390.5" y1="26.0" x2="390.5" y2="256.0"/><text x="390.5" y="272.0" text-anchor="middle" font-size="11">13</text><line class="grid" x1="440.5" y1="26.0" x2="440.5" y2="256.0"/><text x="440.5" y="272.0" text-anchor="middle" font-size="11">15</text><line class="grid" x1="490.5" y1="26.0" x2="490.5" y2="256.0"/><text x="490.5" y="272.0" text-anchor="middle" font-size="11">17</text><line class="axis" x1="78.0" y1="256.0" x2="528.0" y2="256.0"/><line class="axis" x1="78.0" y1="26.0" x2="78.0" y2="256.0"/><text x="303.0" y="290.0" text-anchor="middle" font-size="11">steps summed, n</text><text x="72.0" y="16.0" text-anchor="start" font-size="11">time left after n steps, s</text><polyline points="90.5,38.2 115.5,51.0 140.5,63.7 165.5,76.5 190.5,89.3 215.5,102.1 240.5,114.9 265.5,127.6 290.5,140.4 315.5,153.2 340.5,166.0 365.5,178.7 390.5,191.5 415.5,204.3 440.5,217.1 465.5,229.9 490.5,242.6 515.5,255.4" style="fill:none;stroke:var(--truth);stroke-width:1.4;stroke-linejoin:round;stroke-dasharray:4 3"/><line x1="90.5" y1="38.2" x2="90.5" y2="38.2" style="stroke:var(--range);stroke-width:3.0;stroke-linecap:round"/><circle cx="90.5" cy="38.2" r="2.8" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><line x1="115.5" y1="51.0" x2="115.5" y2="51.0" style="stroke:var(--range);stroke-width:3.0;stroke-linecap:round"/><circle cx="115.5" cy="51.0" r="2.8" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><line x1="140.5" y1="63.7" x2="140.5" y2="63.7" style="stroke:var(--range);stroke-width:3.0;stroke-linecap:round"/><circle cx="140.5" cy="63.7" r="2.8" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><line x1="165.5" y1="76.5" x2="165.5" y2="76.5" style="stroke:var(--range);stroke-width:3.0;stroke-linecap:round"/><circle cx="165.5" cy="76.5" r="2.8" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><line x1="190.5" y1="89.3" x2="190.5" y2="89.3" style="stroke:var(--range);stroke-width:3.0;stroke-linecap:round"/><circle cx="190.5" cy="89.3" r="2.8" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><line x1="215.5" y1="102.1" x2="215.5" y2="102.1" style="stroke:var(--range);stroke-width:3.0;stroke-linecap:round"/><circle cx="215.5" cy="102.1" r="2.8" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><line x1="240.5" y1="114.9" x2="240.5" y2="114.9" style="stroke:var(--range);stroke-width:3.0;stroke-linecap:round"/><circle cx="240.5" cy="114.9" r="2.8" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><line x1="265.5" y1="127.6" x2="265.5" y2="127.6" style="stroke:var(--range);stroke-width:3.0;stroke-linecap:round"/><circle cx="265.5" cy="127.6" r="2.8" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><line x1="290.5" y1="140.4" x2="290.5" y2="140.4" style="stroke:var(--range);stroke-width:3.0;stroke-linecap:round"/><circle cx="290.5" cy="140.4" r="2.8" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><line x1="315.5" y1="153.2" x2="315.5" y2="153.2" style="stroke:var(--range);stroke-width:3.0;stroke-linecap:round"/><circle cx="315.5" cy="153.2" r="2.8" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><line x1="340.5" y1="166.0" x2="340.5" y2="166.0" style="stroke:var(--range);stroke-width:3.0;stroke-linecap:round"/><circle cx="340.5" cy="166.0" r="2.8" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><line x1="365.5" y1="178.8" x2="365.5" y2="178.7" style="stroke:var(--range);stroke-width:3.0;stroke-linecap:round"/><circle cx="365.5" cy="178.7" r="2.8" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><line x1="390.5" y1="191.6" x2="390.5" y2="191.5" style="stroke:var(--range);stroke-width:3.0;stroke-linecap:round"/><circle cx="390.5" cy="191.5" r="2.8" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><line x1="415.5" y1="205.0" x2="415.5" y2="203.8" style="stroke:var(--range);stroke-width:3.0;stroke-linecap:round"/><circle cx="415.5" cy="204.2" r="2.8" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><line x1="440.5" y1="256.0" x2="440.5" y2="213.0" style="stroke:var(--refuse);stroke-width:3.0;stroke-linecap:round"/><line x1="465.5" y1="256.0" x2="465.5" y2="215.7" style="stroke:var(--refuse);stroke-width:3.0;stroke-linecap:round"/><line x1="490.5" y1="256.0" x2="490.5" y2="215.7" style="stroke:var(--refuse);stroke-width:3.0;stroke-linecap:round"/><line x1="515.5" y1="256.0" x2="515.5" y2="215.7" style="stroke:var(--refuse);stroke-width:3.0;stroke-linecap:round"/><text x="432.5" y="248.3" text-anchor="end" font-size="11" style="fill:var(--refuse)">from n = 15 the range holds 0</text><line x1="255.5" y1="28.7" x2="277.5" y2="28.7" style="stroke:var(--range);stroke-width:2.4"/><text x="285.5" y="32.7" text-anchor="start" font-size="11" style="fill:var(--range)">100/9 s less the n steps&#x27; sum, with its range</text><line x1="255.5" y1="46.7" x2="277.5" y2="46.7" style="stroke:var(--truth);stroke-width:2.4"/><text x="285.5" y="50.7" text-anchor="start" font-size="11" style="fill:var(--truth)">(10/9) 10^(1-n) s, exactly</text><line x1="255.5" y1="64.7" x2="277.5" y2="64.7" style="stroke:var(--refuse);stroke-width:2.4"/><text x="285.5" y="68.7" text-anchor="start" font-size="11" style="fill:var(--refuse)">a range that holds zero</text></svg></div>
+  <p class="note" style="margin: 0.5rem 0 1.2rem">The time left falls tenfold a step along the dashed line. The range around each point (the bar, too narrow to see until the end) grows from 1.8 × 10⁻¹⁵ s at <var>n</var> = 1, one unit in the last place of a number near 11 s, to 1.8 × 10⁻¹⁴ s at <var>n</var> = 15.</p>
+  <p>The residual follows 100/9 s × 10<sup>−<var>n</var></sup> down to 10⁻¹³ s. At <var>n</var> = 15 the exact residual, 1.1 × 10⁻¹⁴ s, is smaller than the range's radius, and the range reaches below zero: the engine's sum of fifteen steps agrees with the meeting's moment <a class="aid" href="correctness.html#assumption-A0.9">A0.9</a>. From there on the engine says that the two moments agree and says nothing finer. A run of sixteen, seventeen or a thousand steps changes no verdict, because the arithmetic holding the sum has no room left to tell them from the limit.</p>
+  <p>The scene shows the same picture in space and time. In <a href="../tier0.html#ACHILLES_AND_THE_TORTOISE">Achilles and the tortoise</a>, four watches catch Achilles at the places Zeno names, 100, 110, 111 and 111.1 m, at 10, 11, 11.1 and 11.11 s, each event proven in a window 0.0022 s wide that holds the calculator's moment. The meeting watch notices the draw at 11.112 s with a window of 11.1115 ± 0.00051 s, and the calculator's 100/9 s = 11.1111 s lies inside it.</p>
+</section>
+
+<section id="window">
+  <h2><span class="sec">§2</span>A meeting between two steps</h2>
+  <p>Two bodies meet where the difference of their places, the gap <var>d</var>(<var>t</var>) = <var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>, is zero. The simulation sees the gap only at step boundaries. It notices a meeting at the end of the first step whose nominal gap has crossed zero <a class="aid" href="correctness.html#assumption-A0.27">A0.27</a>, and that is a guess about where the meeting is. The engine turns it into a proof.</p>
+  <p>Each boundary carries a range for the gap, because forward Euler's position leaves out ½<var>a</var>·<var>dt</var>² each step and the step declares it. Motion is continuous, so a gap surely above zero at one boundary and surely below zero at a later one has crossed zero in between <a class="aid" href="correctness.html#assumption-A0.21">A0.21</a>. The window starts at the last boundary where the whole range of the gap lies on the side the gap came from, and ends at the first boundary where it lies wholly on the other side <a class="aid" href="correctness.html#assumption-A0.28">A0.28</a>. The end may lie ahead of the step that noticed the meeting; the scene then runs a copy of itself on until it finds it, and the scene itself does not move. A speeder passes a parked police car at 30 m/s, and the car pulls away at 3 m/s²; the pair is stepped every second, a coarse step that makes the windows large enough to see:</p>
+  <figure class="code"><figcaption><span class="code-name">Scene._watch_step</span><span class="code-where">simulation/scene.py · lines 5215–5251</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="5215" data-last="5251"><span class="ln" data-n="5215">    <span class="t-k">def</span> <span class="t-f">_watch_step</span>(self, before):</span>
+<span class="ln" data-n="5216">        <span class="t-d">"""A0.27: the events crossed in the step just taken, noticed at its end;</span></span>
+<span class="ln" data-n="5217"><span class="t-d">        and the calculator's moments in the same interval."""</span></span>
+<span class="ln" data-n="5218">        noticed = []</span>
+<span class="ln" data-n="5219">        <span class="t-k">for</span> watch <span class="t-k">in</span> self._watches:</span>
+<span class="ln" data-n="5220">            tracker = self._trackers[watch]</span>
+<span class="ln" data-n="5221">            <span class="t-k">if</span> tracker.roots <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> self._relativity.on:  <span class="t-c"># A13.7: found step by step</span></span>
+<span class="ln" data-n="5222">                tracker.roots = self._calculator_roots(watch, before)</span>
+<span class="ln" data-n="5223">            <span class="t-k">for</span> root <span class="t-k">in</span> tracker.roots:</span>
+<span class="ln" data-n="5224">                <span class="t-k">if</span> (self._time.value &lt;= root.value &lt; before.value) <span class="t-k">if</span> self._runs_backward() \</span>
+<span class="ln" data-n="5225">                        <span class="t-k">else</span> (before.value &lt; root.value &lt;= self._time.value):</span>
+<span class="ln" data-n="5226">                    states = self._calculator_states(watch, root)</span>
+<span class="ln" data-n="5227">                    vertex = root</span>
+<span class="ln" data-n="5228">                    <span class="t-k">try</span>:</span>
+<span class="ln" data-n="5229">                        root = self._root_widened(watch, root, states)  <span class="t-c"># A5.28</span></span>
+<span class="ln" data-n="5230">                    <span class="t-k">except</span> IndeterminateError <span class="t-k">as</span> reason:  <span class="t-c"># A0.11: no moment where it cannot tell</span></span>
+<span class="ln" data-n="5231">                        logger.warning(<span class="t-s">"the calculator's moment for %s: %s"</span>, watch, reason)</span>
+<span class="ln" data-n="5232">                        <span class="t-k">continue</span></span>
+<span class="ln" data-n="5233">                    self._calculator_moments[watch].append((root, states))</span>
+<span class="ln" data-n="5234">                    <span class="t-k">if</span> _extremum_reading(watch) == <span class="t-s">"position"</span>:  <span class="t-c"># B6: the vertex, in this step</span></span>
+<span class="ln" data-n="5235">                        noticed.append(self._extremum_event(watch, vertex, root))</span>
+<span class="ln" data-n="5236">            difference = self._difference(watch)</span>
+<span class="ln" data-n="5237">            came_from = _sign(tracker.previous.value)</span>
+<span class="ln" data-n="5238">            located = _extremum_reading(watch) == <span class="t-s">"position"</span>  <span class="t-c"># noticed at its vertex above</span></span>
+<span class="ln" data-n="5239">            crossed = came_from <span class="t-k">and</span> _sign(difference.value) != came_from  <span class="t-c"># or reached zero</span></span>
+<span class="ln" data-n="5240">            <span class="t-k">if</span> crossed <span class="t-k">and</span> <span class="t-k">not</span> located <span class="t-k">and</span> _turns_toward(watch, came_from):</span>
+<span class="ln" data-n="5241">                states = {</span>
+<span class="ln" data-n="5242">                    i: (self._objects[i].particle.x, self._objects[i].particle.v)</span>
+<span class="ln" data-n="5243">                    <span class="t-k">for</span> i <span class="t-k">in</span> watch.object_ids</span>
+<span class="ln" data-n="5244">                }</span>
+<span class="ln" data-n="5245">                number = <span class="t-b">len</span>(self._occurrences[watch]) + <span class="t-n">1</span></span>
+<span class="ln" data-n="5246">                occurrence = Occurrence(watch, number, self._time, states, came_from)</span>
+<span class="ln" data-n="5247">                occurrence.window_start = tracker.last_sure.get(came_from, tracker.began)</span>
+<span class="ln" data-n="5248">                self._occurrences[watch].append(occurrence)</span>
+<span class="ln" data-n="5249">                noticed.append(occurrence)</span>
+<span class="ln" data-n="5250">            tracker.observe(difference, self._time)</span>
+<span class="ln" data-n="5251">        <span class="t-k">return</span> noticed</span></code></pre></div></figure>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from simulation.scene import Scene</span>
+<span class="in">&gt;&gt;&gt; scene = Scene(step_size=decimal("1", SECOND))</span>
+<span class="in">&gt;&gt;&gt; police = scene.add_object("Police car", x=0.0 * METRE, v=0.0 * METRE_PER_SECOND, a=decimal("3", METRE_PER_SECOND_SQUARED))</span>
+<span class="in">&gt;&gt;&gt; speeder = scene.add_object("Speeder", x=0.0 * METRE, v=decimal("30", METRE_PER_SECOND), a=still)</span>
+<span class="in">&gt;&gt;&gt; scene.stop_when(scene.watch_meeting(police.id, speeder.id))</span>
+<span class="in">&gt;&gt;&gt; scene.run()</span>
+<span class="out">True</span>
+<span class="in">&gt;&gt;&gt; event = scene.occurrences()[0]</span>
+<span class="in">&gt;&gt;&gt; print(event.noticed, event.window, event.calculator, event.validated, sep="\n")</span>
+<span class="out">21 s
+21 ± 2 s
+20 s
+True</span></code></pre></div></div>
+  <div class="chart" style="max-width: 40rem"><svg class="guide-figure" viewBox="0 0 560 340" role="img" aria-label="The gap&#x27;s range at each step boundary near a meeting, and the window" style="font-family:var(--font-mono)"><line class="grid" x1="78.0" y1="265.1" x2="528.0" y2="265.1"/><text x="72.0" y="269.1" text-anchor="end" font-size="11">-120</text><line class="grid" x1="78.0" y1="221.7" x2="528.0" y2="221.7"/><text x="72.0" y="225.7" text-anchor="end" font-size="11">-80</text><line class="grid" x1="78.0" y1="178.2" x2="528.0" y2="178.2"/><text x="72.0" y="182.2" text-anchor="end" font-size="11">-40</text><line class="grid" x1="78.0" y1="134.7" x2="528.0" y2="134.7"/><text x="72.0" y="138.7" text-anchor="end" font-size="11">0</text><line class="grid" x1="78.0" y1="91.2" x2="528.0" y2="91.2"/><text x="72.0" y="95.2" text-anchor="end" font-size="11">40</text><line class="grid" x1="78.0" y1="47.7" x2="528.0" y2="47.7"/><text x="72.0" y="51.7" text-anchor="end" font-size="11">80</text><line class="grid" x1="106.1" y1="26.0" x2="106.1" y2="276.0"/><text x="106.1" y="292.0" text-anchor="middle" font-size="11">17</text><line class="grid" x1="162.4" y1="26.0" x2="162.4" y2="276.0"/><text x="162.4" y="292.0" text-anchor="middle" font-size="11">18</text><line class="grid" x1="218.6" y1="26.0" x2="218.6" y2="276.0"/><text x="218.6" y="292.0" text-anchor="middle" font-size="11">19</text><line class="grid" x1="274.9" y1="26.0" x2="274.9" y2="276.0"/><text x="274.9" y="292.0" text-anchor="middle" font-size="11">20</text><line class="grid" x1="331.1" y1="26.0" x2="331.1" y2="276.0"/><text x="331.1" y="292.0" text-anchor="middle" font-size="11">21</text><line class="grid" x1="387.4" y1="26.0" x2="387.4" y2="276.0"/><text x="387.4" y="292.0" text-anchor="middle" font-size="11">22</text><line class="grid" x1="443.6" y1="26.0" x2="443.6" y2="276.0"/><text x="443.6" y="292.0" text-anchor="middle" font-size="11">23</text><line class="grid" x1="499.9" y1="26.0" x2="499.9" y2="276.0"/><text x="499.9" y="292.0" text-anchor="middle" font-size="11">24</text><line class="axis" x1="78.0" y1="276.0" x2="528.0" y2="276.0"/><line class="axis" x1="78.0" y1="26.0" x2="78.0" y2="276.0"/><text x="303.0" y="310.0" text-anchor="middle" font-size="11">time, s</text><text x="72.0" y="16.0" text-anchor="start" font-size="11">police car&#x27;s place less the speeder&#x27;s, m</text><rect class="window-band" x="218.6" y="26.0" width="225.0" height="250.0"/><line x1="78.0" y1="134.7" x2="528.0" y2="134.7" style="stroke:var(--ink);stroke-width:1.2"/><polyline points="78.0,228.9 83.6,226.7 89.2,224.5 94.9,222.3 100.5,220.1 106.1,217.8 111.8,215.5 117.4,213.2 123.0,210.9 128.6,208.5 134.2,206.0 139.9,203.6 145.5,201.1 151.1,198.5 156.7,196.0 162.4,193.4 168.0,190.8 173.6,188.1 179.3,185.4 184.9,182.7 190.5,179.9 196.1,177.2 201.7,174.3 207.4,171.5 213.0,168.6 218.6,165.7 224.3,162.7 229.9,159.7 235.5,156.7 241.1,153.7 246.8,150.6 252.4,147.5 258.0,144.3 263.6,141.2 269.2,137.9 274.9,134.7 280.5,131.4 286.1,128.1 291.8,124.8 297.4,121.4 303.0,118.0 308.6,114.5 314.2,111.1 319.9,107.6 325.5,104.0 331.1,100.5 336.8,96.9 342.4,93.2 348.0,89.5 353.6,85.8 359.2,82.1 364.9,78.3 370.5,74.5 376.1,70.7 381.7,66.9 387.4,63.0 393.0,59.0 398.6,55.1 404.3,51.1 409.9,47.0 415.5,43.0 421.1,38.9 426.7,34.8 432.4,30.6 438.0,26.4" style="fill:none;stroke:var(--truth);stroke-width:1.8;stroke-linejoin:round;stroke-dasharray:5 3"/><line x1="106.1" y1="273.3" x2="106.1" y2="217.8" style="stroke:var(--range);stroke-width:3.0;stroke-linecap:round"/><circle cx="106.1" cy="245.6" r="3.0" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><line x1="162.4" y1="252.1" x2="162.4" y2="193.4" style="stroke:var(--range);stroke-width:3.0;stroke-linecap:round"/><circle cx="162.4" cy="222.7" r="3.0" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><line x1="218.6" y1="227.6" x2="218.6" y2="165.7" style="stroke:var(--range);stroke-width:3.0;stroke-linecap:round"/><circle cx="218.6" cy="196.7" r="3.0" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><line x1="274.9" y1="199.9" x2="274.9" y2="134.7" style="stroke:var(--refuse);stroke-width:3.0;stroke-linecap:round"/><circle cx="274.9" cy="167.3" r="3.0" style="fill:var(--refuse);stroke:var(--sheet);stroke-width:1"/><line x1="331.1" y1="168.9" x2="331.1" y2="100.5" style="stroke:var(--refuse);stroke-width:3.0;stroke-linecap:round"/><circle cx="331.1" cy="134.7" r="3.0" style="fill:var(--refuse);stroke:var(--sheet);stroke-width:1"/><line x1="387.4" y1="134.7" x2="387.4" y2="63.0" style="stroke:var(--refuse);stroke-width:3.0;stroke-linecap:round"/><circle cx="387.4" cy="98.8" r="3.0" style="fill:var(--refuse);stroke:var(--sheet);stroke-width:1"/><line x1="443.6" y1="97.2" x2="443.6" y2="28.2" style="stroke:var(--range);stroke-width:3.0;stroke-linecap:round"/><circle cx="443.6" cy="59.7" r="3.0" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><line x1="499.9" y1="56.4" x2="499.9" y2="28.2" style="stroke:var(--range);stroke-width:3.0;stroke-linecap:round"/><circle cx="274.9" cy="134.7" r="5.0" style="fill:var(--truth);stroke:var(--sheet);stroke-width:1"/><text x="223.6" y="40.0" text-anchor="start" font-size="11">window 19 to 23 s</text><text x="267.9" y="124.7" text-anchor="end" font-size="11" style="fill:var(--truth)">calculator 20 s</text><text x="337.1" y="162.7" text-anchor="start" font-size="11">noticed 21 s</text><line x1="370.5" y1="206.8" x2="392.5" y2="206.8" style="stroke:var(--range);stroke-width:2.4"/><text x="400.5" y="210.8" text-anchor="start" font-size="11" style="fill:var(--range)">surely on one side of 0</text><line x1="370.5" y1="224.8" x2="392.5" y2="224.8" style="stroke:var(--refuse);stroke-width:2.4"/><text x="400.5" y="228.8" text-anchor="start" font-size="11" style="fill:var(--refuse)">the range holds 0</text><line x1="370.5" y1="242.8" x2="392.5" y2="242.8" style="stroke:var(--truth);stroke-width:2.4"/><text x="400.5" y="246.8" text-anchor="start" font-size="11" style="fill:var(--truth)">the calculator&#x27;s gap</text></svg></div>
+  <p class="note" style="margin: 0.5rem 0 1.2rem">Blue bars hold a gap surely on one side of zero, amber bars a gap whose range holds zero. The window, shaded, runs from the last blue bar before the crossing to the first blue bar after it, and holds the calculator's 20 s.</p>
+  <p>The window is wider than the step. The police car's position declares ½|<var>a</var>|·<var>t</var>·<var>dt</var> = 1.5<var>t</var>·<var>dt</var>, which is 30<var>dt</var> m at the meeting, while the gap closes at 60 − 30 = 30 m/s. The range of the gap therefore holds zero for 2<var>dt</var> around the meeting, and the window reaches one boundary beyond each end. The width follows the step, and every window holds the calculator's moment:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; def chase(dt): s = Scene(step_size=decimal(dt, SECOND)); p = s.add_object("Police car", x=0.0 * METRE, v=0.0 * METRE_PER_SECOND, a=decimal("3", METRE_PER_SECOND_SQUARED)); q = s.add_object("Speeder", x=0.0 * METRE, v=decimal("30", METRE_PER_SECOND), a=still); s.stop_when(s.watch_meeting(p.id, q.id)); s.run(); return s.occurrences()[0]</span>
+<span class="in">&gt;&gt;&gt; [(dt, e.window, e.validated) for dt in ("1", "0.5", "0.25", "0.1") for e in (chase(dt),)]</span>
+<span class="out">[('1', Quantity(21.0, s, radius=2.0), True), ('0.5', Quantity(20.5, s, radius=1.0), True), ('0.25', Quantity(20.25, s, radius=0.5), True), ('0.1', Quantity(20.1, s, radius=0.2000000000000064), True)]</span></code></pre></div></div>
+  <p>Window width over <var>dt</var> is 4 on every row. At the preset's step of 0.01 s, <a href="../tier0.html#CHASE">the chase</a> notices the meeting at 20.01 s with the window 20.01 ± 0.021 s, and the police car at 600.3 ± 0.31 m beside the speeder at 600.3 m.</p>
+  <p>The state at the event has its own window. The velocity is linear within a step, so the hull of its ranges at the two boundaries holds it. The position is a parabola within a step, bowed past the chord between its ends by at most |<var>a</var>|·<var>dt</var>²/8 at the midpoint, and the hull is widened by that. The verdict holds both: the window holds the calculator's moment, and each body's ranges over the window hold the calculator's state <a class="aid" href="correctness.html#assumption-A0.30">A0.30</a>:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; event = chase("1")</span>
+<span class="in">&gt;&gt;&gt; event.calculator_states</span>
+<span class="out">{'obj1': (Quantity(600.0, m, radius=0.0), Quantity(60.0, m/s, radius=0.0)), 'obj2': (Quantity(600.0, m, radius=0.0), Quantity(30.0, m/s, radius=0.0))}</span>
+<span class="in">&gt;&gt;&gt; event.state_windows</span>
+<span class="out">{'obj1': (Quantity(639.0, m, radius=154.875), Quantity(63.0, m/s, radius=6.0)), 'obj2': (Quantity(630.0, m, radius=60.0), Quantity(30.0, m/s, radius=0.0))}</span></code></pre></div></div>
+  <p class="note" style="margin: 0.5rem 0 1.2rem">The calculator puts both bodies at 600 m at the meeting, the police car moving at 60 m/s. The police car's range over the window, 639 ± 154.9 m, holds 600 m, and its velocity range, 63 ± 6 m/s, holds 60 m/s.</p>
+</section>
+
+<section id="touch">
+  <h2><span class="sec">§3</span>Two ranges that reach zero</h2>
+  <p>A range on a speed or a place makes the gap's range widen as it is carried forward, so the gap's range can reach zero before the exact gap does. What the engine says then depends on how the gap's rate of change, the relative velocity, sits against zero.</p>
+  <p>Achilles runs at 10 ± 0.1 m/s after a tortoise at 1 ± 0.05 m/s that starts 100 ± 0.5 m ahead. The relative velocity is 9 ± 0.15 m/s and excludes zero, so the gap's range closes on zero, holds it for a stretch and leaves it: the meeting is a stretch of time. The calculator carries every range through the root of the difference and gives its range:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; M, V = METRE, METRE_PER_SECOND</span>
+<span class="in">&gt;&gt;&gt; def speed(low, high): return between(decimal(low, V), decimal(high, V))</span>
+<span class="in">&gt;&gt;&gt; closed_form.meeting_times(decimal("0", M), speed("9.9", "10.1"), still, between(decimal("99.5", M), decimal("100.5", M)), speed("0.95", "1.05"), still)</span>
+<span class="out">[Quantity(11.11111111111111, s, radius=0.24482109227872506)]</span></code></pre></div></div>
+  <p>The meeting lies in 11.11 ± 0.245 s, from 10.87 s to 11.36 s, a stretch that holds the extremes' own quotients, 99.5/(10.1 − 0.95) = 10.874 s and 100.5/(9.9 − 1.05) = 11.356 s. The scene stepped every 0.001 s in <a href="../tier0.html#MEETING_OF_RANGES">the meeting of ranges</a> notices the meeting at 11.112 s with the window 11.115 ± 0.25 s and validates it. The left panel below is the gap's range from the engine, stepped every 0.05 s: it holds zero from 10.9 s to 11.35 s.
+  <p>Two cars at 3 ± 0.05 m/s, 5 m apart, are the other case. Their relative velocity is 0 ± 0.1 m/s, a range that holds zero. The gap's range, 5 ± 0.1<var>t</var> m, reaches zero at 50 s and keeps widening, so no later step can place the gap surely on the other side of zero. A meeting needs a relative velocity that is surely not zero <a class="aid" href="correctness.html#assumption-A0.11">A0.11</a>, and the calculator refuses. A relative velocity that is exactly zero is a third case: the gap is a constant, and the calculator reports no meeting, an empty list <a class="aid" href="correctness.html#assumption-A0.19">A0.19</a>:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; closed_form.meeting_times(decimal("0", M), speed("2.95", "3.05"), still, decimal("5", M), speed("2.95", "3.05"), still)</span>
+<span class="out err">IndeterminateError: the velocity Quantity(0.0, m/s, radius=0.10000000000000053) may be zero within its error range (A0.11): the ranges cannot decide whether it holds (A0.11)</span>
+<span class="in">&gt;&gt;&gt; closed_form.meeting_times(decimal("0", M), decimal("3", V), still, decimal("5", M), decimal("3", V), still)</span>
+<span class="out">[]</span>
+<span class="in">&gt;&gt;&gt; cars = Scene(step_size=decimal("0.5", SECOND))</span>
+<span class="in">&gt;&gt;&gt; behind = cars.add_object("Car behind", x=decimal("0", M), v=speed("2.95", "3.05"), a=still)</span>
+<span class="in">&gt;&gt;&gt; ahead = cars.add_object("Car ahead", x=decimal("5", M), v=speed("2.95", "3.05"), a=still)</span>
+<span class="in">&gt;&gt;&gt; w = cars.watch_meeting(behind.id, ahead.id)</span>
+<span class="in">&gt;&gt;&gt; def read(t): cars.stop_at_time(decimal(str(t), SECOND)); cars.run(); gap = cars.reading(ahead.id).x - cars.reading(behind.id).x; return t, gap, agrees(gap, 0.0 * M)</span>
+<span class="in">&gt;&gt;&gt; [read(t) for t in (25, 50, 80)]</span>
+<span class="out">[(25, Quantity(5.0, m, radius=2.500000000000412), False), (50, Quantity(5.0, m, radius=5.000000000000995), True), (80, Quantity(5.0, m, radius=8.000000000001677), True)]</span>
+<span class="in">&gt;&gt;&gt; cars.occurrences()</span>
+<span class="out">[]</span></code></pre></div></div>
+  <div class="chart" style="max-width: 44rem"><svg class="guide-figure" viewBox="0 0 620 350" role="img" aria-label="Two gaps whose ranges reach zero: one leaves it, one stays" style="font-family:var(--font-mono)"><line class="grid" x1="64.0" y1="282.0" x2="284.0" y2="282.0"/><text x="58.0" y="286.0" text-anchor="end" font-size="11">-8</text><line class="grid" x1="64.0" y1="205.3" x2="284.0" y2="205.3"/><text x="58.0" y="209.3" text-anchor="end" font-size="11">0</text><line class="grid" x1="64.0" y1="128.7" x2="284.0" y2="128.7"/><text x="58.0" y="132.7" text-anchor="end" font-size="11">8</text><line class="grid" x1="64.0" y1="52.0" x2="284.0" y2="52.0"/><text x="58.0" y="56.0" text-anchor="end" font-size="11">16</text><line class="grid" x1="100.7" y1="52.0" x2="100.7" y2="282.0"/><text x="100.7" y="298.0" text-anchor="middle" font-size="11">10</text><line class="grid" x1="174.0" y1="52.0" x2="174.0" y2="282.0"/><text x="174.0" y="298.0" text-anchor="middle" font-size="11">11</text><line class="grid" x1="247.3" y1="52.0" x2="247.3" y2="282.0"/><text x="247.3" y="298.0" text-anchor="middle" font-size="11">12</text><line class="axis" x1="64.0" y1="282.0" x2="284.0" y2="282.0"/><line class="axis" x1="64.0" y1="52.0" x2="64.0" y2="282.0"/><text x="174.0" y="316.0" text-anchor="middle" font-size="11">time, s</text><text x="58.0" y="42.0" text-anchor="start" font-size="11">tortoise&#x27;s place less Achilles&#x27;s, m</text><polygon class="band" points="100.7,90.3 104.3,94.6 108.0,98.8 111.7,103.1 115.3,107.3 119.0,111.5 122.7,115.8 126.3,120.0 130.0,124.3 133.7,128.5 137.3,132.7 141.0,137.0 144.7,141.2 148.3,145.5 152.0,149.7 155.7,153.9 159.3,158.2 163.0,162.4 166.7,166.7 170.3,170.9 174.0,175.1 177.7,179.4 181.3,183.6 185.0,187.9 188.7,192.1 192.3,196.3 196.0,200.6 199.7,204.8 203.3,209.1 207.0,213.3 210.7,217.6 214.3,221.8 218.0,226.0 221.7,230.3 225.3,234.5 229.0,238.8 232.7,243.0 236.3,247.2 240.0,251.5 243.7,255.7 247.3,260.0 251.0,264.2 251.0,282.0 247.3,282.0 243.7,282.0 240.0,282.0 236.3,282.0 232.7,282.0 229.0,282.0 225.3,277.7 221.7,273.4 218.0,269.0 214.3,264.6 210.7,260.2 207.0,255.8 203.3,251.4 199.7,247.0 196.0,242.7 192.3,238.3 188.7,233.9 185.0,229.5 181.3,225.1 177.7,220.7 174.0,216.4 170.3,212.0 166.7,207.6 163.0,203.2 159.3,198.8 155.7,194.4 152.0,190.0 148.3,185.7 144.7,181.3 141.0,176.9 137.3,172.5 133.7,168.1 130.0,163.7 126.3,159.4 122.7,155.0 119.0,150.6 115.3,146.2 111.7,141.8 108.0,137.4 104.3,133.1 100.7,128.7"/><line x1="64.0" y1="205.3" x2="284.0" y2="205.3" style="stroke:var(--ink);stroke-width:1.2"/><polyline points="100.7,109.5 104.3,113.8 108.0,118.1 111.7,122.4 115.3,126.8 119.0,131.1 122.7,135.4 126.3,139.7 130.0,144.0 133.7,148.3 137.3,152.6 141.0,156.9 144.7,161.3 148.3,165.6 152.0,169.9 155.7,174.2 159.3,178.5 163.0,182.8 166.7,187.1 170.3,191.4 174.0,195.8 177.7,200.1 181.3,204.4 185.0,208.7 188.7,213.0 192.3,217.3 196.0,221.6 199.7,225.9 203.3,230.3 207.0,234.6 210.7,238.9 214.3,243.2 218.0,247.5 221.7,251.8 225.3,256.1 229.0,260.4 232.7,264.8 236.3,269.1 240.0,273.4 243.7,277.7" style="fill:none;stroke:var(--range);stroke-width:1.8;stroke-linejoin:round"/><line x1="166.7" y1="52.0" x2="166.7" y2="282.0" style="stroke:var(--refuse);stroke-width:1.4;stroke-dasharray:4 3"/><line x1="199.7" y1="52.0" x2="199.7" y2="282.0" style="stroke:var(--refuse);stroke-width:1.4;stroke-dasharray:4 3"/><text x="161.7" y="66.0" text-anchor="end" font-size="11" style="fill:var(--refuse)">10.90 s</text><text x="204.7" y="66.0" text-anchor="start" font-size="11" style="fill:var(--refuse)">11.35 s</text><text x="24.0" y="16.0" text-anchor="start" font-size="11" style="fill:var(--ink)">a gap that closes: the meeting is a stretch</text><line class="grid" x1="374.0" y1="282.0" x2="574.0" y2="282.0"/><text x="368.0" y="286.0" text-anchor="end" font-size="11">-10</text><line class="grid" x1="374.0" y1="205.3" x2="574.0" y2="205.3"/><text x="368.0" y="209.3" text-anchor="end" font-size="11">0</text><line class="grid" x1="374.0" y1="128.7" x2="574.0" y2="128.7"/><text x="368.0" y="132.7" text-anchor="end" font-size="11">10</text><line class="grid" x1="374.0" y1="52.0" x2="574.0" y2="52.0"/><text x="368.0" y="56.0" text-anchor="end" font-size="11">20</text><line class="grid" x1="374.0" y1="52.0" x2="374.0" y2="282.0"/><text x="374.0" y="298.0" text-anchor="middle" font-size="11">0</text><line class="grid" x1="424.0" y1="52.0" x2="424.0" y2="282.0"/><text x="424.0" y="298.0" text-anchor="middle" font-size="11">20</text><line class="grid" x1="474.0" y1="52.0" x2="474.0" y2="282.0"/><text x="474.0" y="298.0" text-anchor="middle" font-size="11">40</text><line class="grid" x1="524.0" y1="52.0" x2="524.0" y2="282.0"/><text x="524.0" y="298.0" text-anchor="middle" font-size="11">60</text><line class="grid" x1="574.0" y1="52.0" x2="574.0" y2="282.0"/><text x="574.0" y="298.0" text-anchor="middle" font-size="11">80</text><line class="axis" x1="374.0" y1="282.0" x2="574.0" y2="282.0"/><line class="axis" x1="374.0" y1="52.0" x2="374.0" y2="282.0"/><text x="474.0" y="316.0" text-anchor="middle" font-size="11">time, s</text><text x="368.0" y="42.0" text-anchor="start" font-size="11">car ahead&#x27;s place less the car behind&#x27;s, m</text><polygon class="band" points="374.0,167.0 375.2,166.6 376.5,166.2 377.8,165.8 379.0,165.5 380.2,165.1 381.5,164.7 382.8,164.3 384.0,163.9 385.2,163.5 386.5,163.2 387.8,162.8 389.0,162.4 390.2,162.0 391.5,161.6 392.8,161.2 394.0,160.9 395.2,160.5 396.5,160.1 397.8,159.7 399.0,159.3 400.2,158.9 401.5,158.6 402.8,158.2 404.0,157.8 405.2,157.4 406.5,157.0 407.8,156.6 409.0,156.3 410.2,155.9 411.5,155.5 412.8,155.1 414.0,154.7 415.2,154.3 416.5,154.0 417.8,153.6 419.0,153.2 420.2,152.8 421.5,152.4 422.8,152.0 424.0,151.7 425.2,151.3 426.5,150.9 427.8,150.5 429.0,150.1 430.2,149.7 431.5,149.4 432.8,149.0 434.0,148.6 435.2,148.2 436.5,147.8 437.8,147.4 439.0,147.1 440.2,146.7 441.5,146.3 442.8,145.9 444.0,145.5 445.2,145.1 446.5,144.8 447.8,144.4 449.0,144.0 450.2,143.6 451.5,143.2 452.8,142.8 454.0,142.5 455.2,142.1 456.5,141.7 457.8,141.3 459.0,140.9 460.2,140.5 461.5,140.2 462.8,139.8 464.0,139.4 465.2,139.0 466.5,138.6 467.8,138.2 469.0,137.9 470.2,137.5 471.5,137.1 472.8,136.7 474.0,136.3 475.2,135.9 476.5,135.6 477.8,135.2 479.0,134.8 480.2,134.4 481.5,134.0 482.8,133.6 484.0,133.3 485.2,132.9 486.5,132.5 487.8,132.1 489.0,131.7 490.2,131.3 491.5,131.0 492.8,130.6 494.0,130.2 495.2,129.8 496.5,129.4 497.8,129.0 499.0,128.7 500.2,128.3 501.5,127.9 502.8,127.5 504.0,127.1 505.2,126.7 506.5,126.4 507.8,126.0 509.0,125.6 510.2,125.2 511.5,124.8 512.8,124.4 514.0,124.1 515.2,123.7 516.5,123.3 517.8,122.9 519.0,122.5 520.2,122.1 521.5,121.8 522.8,121.4 524.0,121.0 525.2,120.6 526.5,120.2 527.8,119.8 529.0,119.5 530.2,119.1 531.5,118.7 532.8,118.3 534.0,117.9 535.2,117.5 536.5,117.2 537.8,116.8 539.0,116.4 540.2,116.0 541.5,115.6 542.8,115.2 544.0,114.9 545.2,114.5 546.5,114.1 547.8,113.7 549.0,113.3 550.2,112.9 551.5,112.6 552.8,112.2 554.0,111.8 555.2,111.4 556.5,111.0 557.8,110.6 559.0,110.3 560.2,109.9 561.5,109.5 562.8,109.1 564.0,108.7 565.2,108.3 566.5,108.0 567.8,107.6 569.0,107.2 570.2,106.8 571.5,106.4 572.8,106.0 572.8,228.0 571.5,227.6 570.2,227.2 569.0,226.8 567.8,226.4 566.5,226.0 565.2,225.7 564.0,225.3 562.8,224.9 561.5,224.5 560.2,224.1 559.0,223.7 557.8,223.4 556.5,223.0 555.2,222.6 554.0,222.2 552.8,221.8 551.5,221.4 550.2,221.1 549.0,220.7 547.8,220.3 546.5,219.9 545.2,219.5 544.0,219.1 542.8,218.8 541.5,218.4 540.2,218.0 539.0,217.6 537.8,217.2 536.5,216.8 535.2,216.5 534.0,216.1 532.8,215.7 531.5,215.3 530.2,214.9 529.0,214.5 527.8,214.2 526.5,213.8 525.2,213.4 524.0,213.0 522.8,212.6 521.5,212.2 520.2,211.9 519.0,211.5 517.8,211.1 516.5,210.7 515.2,210.3 514.0,209.9 512.8,209.6 511.5,209.2 510.2,208.8 509.0,208.4 507.8,208.0 506.5,207.6 505.2,207.3 504.0,206.9 502.8,206.5 501.5,206.1 500.2,205.7 499.0,205.3 497.8,205.0 496.5,204.6 495.2,204.2 494.0,203.8 492.8,203.4 491.5,203.0 490.2,202.7 489.0,202.3 487.8,201.9 486.5,201.5 485.2,201.1 484.0,200.7 482.8,200.4 481.5,200.0 480.2,199.6 479.0,199.2 477.8,198.8 476.5,198.4 475.2,198.1 474.0,197.7 472.8,197.3 471.5,196.9 470.2,196.5 469.0,196.1 467.8,195.8 466.5,195.4 465.2,195.0 464.0,194.6 462.8,194.2 461.5,193.8 460.2,193.5 459.0,193.1 457.8,192.7 456.5,192.3 455.2,191.9 454.0,191.5 452.8,191.2 451.5,190.8 450.2,190.4 449.0,190.0 447.8,189.6 446.5,189.2 445.2,188.9 444.0,188.5 442.8,188.1 441.5,187.7 440.2,187.3 439.0,186.9 437.8,186.6 436.5,186.2 435.2,185.8 434.0,185.4 432.8,185.0 431.5,184.6 430.2,184.3 429.0,183.9 427.8,183.5 426.5,183.1 425.2,182.7 424.0,182.3 422.8,182.0 421.5,181.6 420.2,181.2 419.0,180.8 417.8,180.4 416.5,180.0 415.2,179.7 414.0,179.3 412.8,178.9 411.5,178.5 410.2,178.1 409.0,177.7 407.8,177.4 406.5,177.0 405.2,176.6 404.0,176.2 402.8,175.8 401.5,175.4 400.2,175.1 399.0,174.7 397.8,174.3 396.5,173.9 395.2,173.5 394.0,173.1 392.8,172.8 391.5,172.4 390.2,172.0 389.0,171.6 387.8,171.2 386.5,170.8 385.2,170.5 384.0,170.1 382.8,169.7 381.5,169.3 380.2,168.9 379.0,168.5 377.8,168.2 376.5,167.8 375.2,167.4 374.0,167.0"/><line x1="374.0" y1="205.3" x2="574.0" y2="205.3" style="stroke:var(--ink);stroke-width:1.2"/><polyline points="374.0,167.0 375.2,167.0 376.5,167.0 377.8,167.0 379.0,167.0 380.2,167.0 381.5,167.0 382.8,167.0 384.0,167.0 385.2,167.0 386.5,167.0 387.8,167.0 389.0,167.0 390.2,167.0 391.5,167.0 392.8,167.0 394.0,167.0 395.2,167.0 396.5,167.0 397.8,167.0 399.0,167.0 400.2,167.0 401.5,167.0 402.8,167.0 404.0,167.0 405.2,167.0 406.5,167.0 407.8,167.0 409.0,167.0 410.2,167.0 411.5,167.0 412.8,167.0 414.0,167.0 415.2,167.0 416.5,167.0 417.8,167.0 419.0,167.0 420.2,167.0 421.5,167.0 422.8,167.0 424.0,167.0 425.2,167.0 426.5,167.0 427.8,167.0 429.0,167.0 430.2,167.0 431.5,167.0 432.8,167.0 434.0,167.0 435.2,167.0 436.5,167.0 437.8,167.0 439.0,167.0 440.2,167.0 441.5,167.0 442.8,167.0 444.0,167.0 445.2,167.0 446.5,167.0 447.8,167.0 449.0,167.0 450.2,167.0 451.5,167.0 452.8,167.0 454.0,167.0 455.2,167.0 456.5,167.0 457.8,167.0 459.0,167.0 460.2,167.0 461.5,167.0 462.8,167.0 464.0,167.0 465.2,167.0 466.5,167.0 467.8,167.0 469.0,167.0 470.2,167.0 471.5,167.0 472.8,167.0 474.0,167.0 475.2,167.0 476.5,167.0 477.8,167.0 479.0,167.0 480.2,167.0 481.5,167.0 482.8,167.0 484.0,167.0 485.2,167.0 486.5,167.0 487.8,167.0 489.0,167.0 490.2,167.0 491.5,167.0 492.8,167.0 494.0,167.0 495.2,167.0 496.5,167.0 497.8,167.0 499.0,167.0 500.2,167.0 501.5,167.0 502.8,167.0 504.0,167.0 505.2,167.0 506.5,167.0 507.8,167.0 509.0,167.0 510.2,167.0 511.5,167.0 512.8,167.0 514.0,167.0 515.2,167.0 516.5,167.0 517.8,167.0 519.0,167.0 520.2,167.0 521.5,167.0 522.8,167.0 524.0,167.0 525.2,167.0 526.5,167.0 527.8,167.0 529.0,167.0 530.2,167.0 531.5,167.0 532.8,167.0 534.0,167.0 535.2,167.0 536.5,167.0 537.8,167.0 539.0,167.0 540.2,167.0 541.5,167.0 542.8,167.0 544.0,167.0 545.2,167.0 546.5,167.0 547.8,167.0 549.0,167.0 550.2,167.0 551.5,167.0 552.8,167.0 554.0,167.0 555.2,167.0 556.5,167.0 557.8,167.0 559.0,167.0 560.2,167.0 561.5,167.0 562.8,167.0 564.0,167.0 565.2,167.0 566.5,167.0 567.8,167.0 569.0,167.0 570.2,167.0 571.5,167.0 572.8,167.0" style="fill:none;stroke:var(--range);stroke-width:1.8;stroke-linejoin:round"/><line x1="499.0" y1="52.0" x2="499.0" y2="282.0" style="stroke:var(--refuse);stroke-width:1.4;stroke-dasharray:4 3"/><text x="494.0" y="66.0" text-anchor="end" font-size="11" style="fill:var(--refuse)">50 s</text><text x="334.0" y="16.0" text-anchor="start" font-size="11" style="fill:var(--ink)">a gap that stays: no moment of meeting</text></svg></div>
+  <p class="note" style="margin: 0.5rem 0 1.2rem">Left: the gap closes and its range leaves zero; the meeting lies between the dashed lines. Right: the gap's range reaches zero at 50 s and keeps widening; the run to 80 s finds no event.</p>
+  <p>Two ranges that overlap cannot tell a meeting from a near miss, and the engine makes no claim in either direction. Narrowing the cars' speed ranges to ±0.01 m/s moves the touch from 50 s to 250 s, and the explainer of <a href="../tier0.html#TWO_CARS_THAT_MAY_HAVE_MET">the two cars that may have met</a> reads the same numbers from its run: 80 ± 1.3 m and 75 ± 1.3 m at 25 s, where the ranges are apart, and 155 ± 2.6 m and 150 ± 2.6 m at 50 s, where the gap's range reaches zero.</p>
+</section>
+
+<section id="frames">
+  <h2><span class="sec">§4</span>One meeting in every frame and on every world</h2>
+  <p>A cat chases a mouse on a deck that moves at <var>u</var> along the quay. Seen from the quay the cat starts at <var>u</var> with an acceleration of 1 m/s² and the mouse runs at <var>u</var> + 2 m/s, so</p>
+  <p class="formula"><var>d</var>(<var>t</var>) = (<var>u</var><var>t</var> + ½<var>t</var>²) − (<var>u</var> + 2)<var>t</var> = ½<var>t</var>² − 2<var>t</var></p>
+  <p>The deck's speed cancels from the gap, so the meeting's moment, 4 s, is the same on every deck. Its place does not cancel: 4<var>u</var> + 8 m along the quay, 8 m along the deck. The scene, stepped every 0.1 s, proves each window and places the bodies at the calculator's moment:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; def deck(u): s = Scene(step_size=decimal("0.1", SECOND)); u = decimal(u, METRE_PER_SECOND); cat = s.add_object("Cat", x=0.0 * METRE, v=u, a=decimal("1", METRE_PER_SECOND_SQUARED)); mouse = s.add_object("Mouse", x=0.0 * METRE, v=u + decimal("2", METRE_PER_SECOND), a=still); s.stop_when(s.watch_meeting(cat.id, mouse.id)); s.run(); e = s.occurrences()[0]; return e.window, e.calculator, e.validated, e.calculator_states[cat.id][0]</span>
+<span class="in">&gt;&gt;&gt; [(u, deck(u)) for u in ("0", "5", "20")]</span>
+<span class="out">[('0', (Quantity(4.1000000000000005, s, radius=0.20000000000000107), Quantity(4.0, s, radius=0.0), True, Quantity(8.0, m, radius=0.0))), ('5', (Quantity(4.1000000000000005, s, radius=0.20000000000000107), Quantity(4.0, s, radius=0.0), True, Quantity(28.0, m, radius=0.0))), ('20', (Quantity(4.1000000000000005, s, radius=0.20000000000000107), Quantity(4.0, s, radius=0.0), True, Quantity(88.0, m, radius=0.0)))]</span></code></pre></div></div>
+  <p class="note" style="margin: 0.5rem 0 1.2rem">The window, 4.1 ± 0.2 s, holds the calculator's 4 s for every <var>u</var>; the place of the meeting moves along the quay as 4<var>u</var> + 8 m: 8, 28 and 88 m. The preset <a href="../tier0.html#CHASE_ON_A_MOVING_DECK">a chase on a moving deck</a> at <var>u</var> = 5 m/s and a step of 0.01 s reads the cat on the deck at 11.99 ± 0.011 m and the mast at 10 m at 2 s, 1.99 m along the deck, the quay cat's 1.99 ± 0.011 m. Both meetings are validated in one window, 4.01 ± 0.021 s.</p>
+  <p>The shared pull cancels from a gap in the same way. A ball dropped from 20 m and a ball thrown up from the ground at 20 m/s have the gap 20 − 20<var>t</var> whatever the acceleration both are given, because the acceleration appears in each place as ½<var>a</var><var>t</var>² and drops out of the difference. <a href="../tier0.html#ONE_MEETING_ON_THREE_WORLDS">One meeting on three worlds</a> gives the pair −9.82, −1.62 and −24.79 m/s²; <code>decimal()</code> keeps one quantity for each acceleration, so the two balls of a world hold the same object and their difference is exactly zero (<a href="correctness.html#assumption-A0.20">A0.20</a>):</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from simulation import presets</span>
+<span class="in">&gt;&gt;&gt; worlds = presets.load(presets.find_preset("ONE_MEETING_ON_THREE_WORLDS"))</span>
+<span class="in">&gt;&gt;&gt; ids = {body.name: body.id for body in worlds.objects()}</span>
+<span class="in">&gt;&gt;&gt; worlds.stop_at_time(decimal("0.5", SECOND))</span>
+<span class="in">&gt;&gt;&gt; worlds.run()</span>
+<span class="out">True</span>
+<span class="in">&gt;&gt;&gt; [(world, worlds.reading(ids["Dropped on " + world]).x - worlds.reading(ids["Thrown on " + world]).x) for world in ("Earth", "Moon", "Jupiter")]</span>
+<span class="out">[('Earth', Quantity(9.999999999999938, m, radius=0.004910126459598985)), ('Moon', Quantity(9.99999999999978, m, radius=0.000812134284021937)), ('Jupiter', Quantity(10.000000000000046, m, radius=0.01447354315392424))]</span></code></pre></div></div>
+  <p class="note" style="margin: 0.5rem 0 1.2rem">The gap is 10 m at 0.5 s on all three worlds. Both balls of a world run high by the same Euler lag ½|<var>a</var>|·<var>t</var>·<var>dt</var>, so the nominal gap is exact; each ball also declares its lag, and the gap's range is the two declarations together, 2 × ½|<var>a</var>|·<var>t</var>·<var>dt</var>: ±0.0049 m on the Earth, ±0.00081 m on the Moon and ±0.014 m on Jupiter at <var>dt</var> = 0.001 s. The three meetings come at 1 s, each validated in a window that holds it (1 ± 0.0011 s on the Earth and the Moon, 1 ± 0.0021 s on Jupiter).</p>
+</section>
+
+<section id="ticks">
+  <h2><span class="sec">§5</span>A clock is a run of steps</h2>
+  <p>A computer counts time in ticks and turns the count into seconds by multiplying by the tick. The Patriot battery at Dhahran counted tenths of a second and held 1/10 in a 24-bit register, 23 places after the binary point. One tenth in base two repeats without end, 0.0001100110011…₂, and the register cut it after 23 places <a class="aid" href="correctness.html#assumption-A0.44">A0.44</a>:</p>
+  <p class="formula">held = ⌊2²³/10⌋/2²³ s = 0.1 × (1 − 2⁻²⁰) s</p>
+  <p>Each tick loses 0.1 × 2⁻²⁰ s = 9.54 × 10⁻⁸ s.</p>
+  <p>Every tick loses the same amount, so after <var>n</var> ticks the register's time lags by <var>n</var> × 0.1 × 2⁻²⁰ s, proportional to the time run. The scene keeps a register beside its exact clock and reads the lag <a class="aid" href="correctness.html#assumption-A0.46">A0.46</a>:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; clock = Scene(step_size=decimal("360", SECOND))</span>
+<span class="in">&gt;&gt;&gt; clock.set_clock_register(decimal("0.1", SECOND), 23)</span>
+<span class="in">&gt;&gt;&gt; tick, held, places = clock.clock_register()</span>
+<span class="in">&gt;&gt;&gt; held</span>
+<span class="out">Quantity(0.09999990463256836, s, radius=0.0)</span>
+<span class="in">&gt;&gt;&gt; agrees((tick - held) * 2.0 ** 20, tick)</span>
+<span class="out">True</span>
+<span class="in">&gt;&gt;&gt; scud = clock.add_object("Scud", x=0.0 * METRE, v=decimal("1676.4", METRE_PER_SECOND), a=still)</span>
+<span class="in">&gt;&gt;&gt; def lag(hours): clock.stop_at_time(decimal(str(3600 * hours), SECOND)); clock.run(); return clock.register_lag()</span>
+<span class="in">&gt;&gt;&gt; from simulation.datasets.patriot import GAO_TABLE</span>
+<span class="in">&gt;&gt;&gt; rows = [(h, lag(int(h)), text) for h, text, _ in GAO_TABLE]</span>
+<span class="in">&gt;&gt;&gt; [(h, str(lag), text) for h, lag, text in rows]</span>
+<span class="out">[('1', '0.00343323 ± 2.5e-09 s', '0.0034'), ('8', '0.0274658 ± 2.1e-08 s', '0.0275'), ('20', '0.0686646 ± 5e-08 s', '0.0687'), ('48', '0.164795 ± 7.9e-08 s', '0.1648'), ('72', '0.247192 ± 3.9e-07 s', '0.2472'), ('100', '0.343323 ± 2.5e-07 s', '0.3433')]</span>
+<span class="in">&gt;&gt;&gt; all(abs(lag.value - float(text)) &lt;= 5e-5 for _, lag, text in rows)</span>
+<span class="out">True</span>
+<span class="in">&gt;&gt;&gt; rows[-1][1].radius</span>
+<span class="out">4.9960036108132044e-11</span></code></pre></div></div>
+  <div class="chart" style="max-width: 40rem"><svg class="guide-figure" viewBox="0 0 560 320" role="img" aria-label="The Patriot register&#x27;s lag against the hours run, with the GAO&#x27;s table" style="font-family:var(--font-mono)"><line class="grid" x1="78.0" y1="256.0" x2="528.0" y2="256.0"/><text x="72.0" y="260.0" text-anchor="end" font-size="11">0</text><line class="grid" x1="78.0" y1="198.5" x2="528.0" y2="198.5"/><text x="72.0" y="202.5" text-anchor="end" font-size="11">0.1</text><line class="grid" x1="78.0" y1="141.0" x2="528.0" y2="141.0"/><text x="72.0" y="145.0" text-anchor="end" font-size="11">0.2</text><line class="grid" x1="78.0" y1="83.5" x2="528.0" y2="83.5"/><text x="72.0" y="87.5" text-anchor="end" font-size="11">0.3</text><line class="grid" x1="78.0" y1="26.0" x2="528.0" y2="26.0"/><text x="72.0" y="30.0" text-anchor="end" font-size="11">0.4</text><line class="grid" x1="78.0" y1="26.0" x2="78.0" y2="256.0"/><text x="78.0" y="272.0" text-anchor="middle" font-size="11">0</text><line class="grid" x1="164.5" y1="26.0" x2="164.5" y2="256.0"/><text x="164.5" y="272.0" text-anchor="middle" font-size="11">20</text><line class="grid" x1="251.1" y1="26.0" x2="251.1" y2="256.0"/><text x="251.1" y="272.0" text-anchor="middle" font-size="11">40</text><line class="grid" x1="337.6" y1="26.0" x2="337.6" y2="256.0"/><text x="337.6" y="272.0" text-anchor="middle" font-size="11">60</text><line class="grid" x1="424.2" y1="26.0" x2="424.2" y2="256.0"/><text x="424.2" y="272.0" text-anchor="middle" font-size="11">80</text><line class="grid" x1="510.7" y1="26.0" x2="510.7" y2="256.0"/><text x="510.7" y="272.0" text-anchor="middle" font-size="11">100</text><line class="axis" x1="78.0" y1="256.0" x2="528.0" y2="256.0"/><line class="axis" x1="78.0" y1="26.0" x2="78.0" y2="256.0"/><text x="303.0" y="290.0" text-anchor="middle" font-size="11">hours of running</text><text x="72.0" y="16.0" text-anchor="start" font-size="11">the register&#x27;s time behind the clock&#x27;s, s</text><polyline points="78.0,256.0 82.3,254.0 112.6,240.2 164.5,216.5 285.7,161.2 389.5,113.9 510.7,58.6" style="fill:none;stroke:var(--range);stroke-width:2.0;stroke-linejoin:round"/><circle cx="82.3" cy="254.0" r="3.4" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><circle cx="112.6" cy="240.2" r="3.4" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><circle cx="164.5" cy="216.5" r="3.4" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><circle cx="285.7" cy="161.2" r="3.4" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><circle cx="389.5" cy="113.9" r="3.4" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><circle cx="510.7" cy="58.6" r="3.4" style="fill:var(--range);stroke:var(--sheet);stroke-width:1"/><circle cx="82.3" cy="254.0" r="6.5" style="fill:none;stroke:var(--truth);stroke-width:2"/><circle cx="112.6" cy="240.2" r="6.5" style="fill:none;stroke:var(--truth);stroke-width:2"/><circle cx="164.5" cy="216.5" r="6.5" style="fill:none;stroke:var(--truth);stroke-width:2"/><circle cx="285.7" cy="161.2" r="6.5" style="fill:none;stroke:var(--truth);stroke-width:2"/><circle cx="389.5" cy="113.9" r="6.5" style="fill:none;stroke:var(--truth);stroke-width:2"/><circle cx="510.7" cy="58.6" r="6.5" style="fill:none;stroke:var(--truth);stroke-width:2"/><line x1="95.3" y1="45.0" x2="117.3" y2="45.0" style="stroke:var(--range);stroke-width:2.4"/><text x="125.3" y="49.0" text-anchor="start" font-size="11" style="fill:var(--range)">the scene&#x27;s register: n x 0.1 x 2^-20 s</text><line x1="95.3" y1="63.0" x2="117.3" y2="63.0" style="stroke:var(--truth);stroke-width:2.4"/><text x="125.3" y="67.0" text-anchor="start" font-size="11" style="fill:var(--truth)">the GAO&#x27;s Appendix II, as printed</text></svg></div>
+  <p class="note" style="margin: 0.5rem 0 1.2rem">The register's lag grows along a straight line through the origin. The pink rings are the figures the GAO printed in Appendix II.</p>
+  <p>The lag after 1, 8, 20, 48, 72 and 100 hours is 0.00343, 0.0274658, 0.0686646, 0.164795, 0.247192 and 0.343323 s, every row of the GAO's Appendix II (<a href="../tier0.html#PATRIOT_CLOCK">the Patriot's clock at Dhahran</a>) to within half of its last printed place. The printed places carry a least count of 0.0001 s, and the preset's Evidence panel sets each lag beside its figure: from 0.18σ at 48 h to 1.23σ at 20 h, every row in agreement. A Scud at the report's 3750 mph covers 575.5 m in the 0.343 s of the last row. The scene keeps its exact clock beside the register, and the lag is their difference, with a range of 5.0 × 10⁻¹¹ s at 100 hours that counts the rounding of the arithmetic reading it (the printed "± 2.5e-07" widens the range to the digits shown). A clock that cuts its tick shows no range of its own; the lag is visible here because the exact clock stands beside it.</p>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§6</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A0.8">A0.8</a> Every result's range holds the exact value it stands for: its ends are rounded outward, so the truth lies within the stored bounds. Long text: docs/notes/tier_notes/tier0.md, A0.8.</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.9">A0.9</a> Quantities are never compared with ==; two agree when their ranges overlap, and a phenomenon is validated when its range overlaps the reference's. Long text: docs/notes/tier_notes/tier0.md, A0.9.</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.11">A0.11</a> Where a range is too wide to decide an operation, the engine raises IndeterminateError; a comparison is true only when every member of the ranges agrees. Long text: docs/notes/tier_notes/tier0.md, A0.11.</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.19">A0.19</a> A body at rest at a place has no moment of arriving there, and bodies moving as one have no moment of meeting: the calculator reports none. Long text: docs/notes/tier_notes/tier0.md, A0.19.</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.20">A0.20</a> A quantity less itself is exactly zero however wide its range, and a decimal written twice is one quantity: two bodies at -9.8 m/s^2 share one acceleration. Long text: docs/notes/tier_notes/tier0.md, A0.20.</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.21">A0.21</a> Motion is continuous, so a body on one side of a place at one moment and on the other later passed it between: that bracket is the event's window. Long text: docs/notes/tier_notes/tier0.md, A0.21.</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.27">A0.27</a> The simulation notices an event at the end of the step whose nominal values cross it; starting exactly at the watched value is no event. Long text: docs/notes/tier_notes/tier0.md, A0.27.</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.28">A0.28</a> An event lies after the last boundary at which the watched difference was surely on its starting side and before the first at which it was surely on the other. Long text: docs/notes/tier_notes/tier0.md, A0.28.</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.30">A0.30</a> An event is validated when its window holds the calculator's moment and the watched ranges hold the calculator's states; otherwise refuted or undetermined. Long text: docs/notes/tier_notes/tier0.md, A0.30.</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.44">A0.44</a> A number held in a fixed-point register is cut after a set count of binary places, toward zero; a range spanning a tick of the register is refused. Long text: docs/notes/tier_notes/tier0.md, A0.44.</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.46">A0.46</a> A scene may keep its time as a count of ticks times the tick, as a register holds it; the scene's clock stays exact, and the register's lag is a reading. Long text: docs/notes/tier_notes/tier0.md, A0.46.</p>
+  <ul>
+    <li>Aristotle, <em>Physics</em>, Book VI, chapter 9, 239b14 to 29: Zeno's Achilles. MIT 18.01 <em>Single Variable Calculus</em>, Fall 2006, David Jerison, Lecture 37, "Infinite Series": the geometric series and its sum.</li>
+    <li>MIT 18.01 <em>Single Variable Calculus</em>, Fall 2006, David Jerison, Lecture 1, "Rate of Change": the velocity as a limit. MIT 18.03 <em>Differential Equations</em>, Spring 2010, Arthur Mattuck, Lecture 2: the declared step error of forward Euler.</li>
+    <li>Galileo Galilei, <em>Dialogue Concerning the Two Chief World Systems</em> (1632), Second Day: the cabin below decks behind the chase on the moving deck.</li>
+    <li>IEEE 754-2019, <em>Standard for Floating-Point Arithmetic</em>: binary64 and its rounding, the ulp behind the floor in §1.</li>
+    <li>U.S. General Accounting Office, <em>Patriot Missile Defense: Software Problem Led to System Failure at Dhahran, Saudi Arabia</em>, GAO/IMTEC-92-26 (1992), Appendix II, p. 15, and pp. 5 and 6 for the Scud's speed; R. Skeel, "Roundoff Error and the Patriot Missile", <em>SIAM News</em> 25, no. 4 (1992), p. 11: the register's 0.1 × (1 − 2⁻²⁰).</li>
+  </ul>
+</section>
+</main>
+</div>

@@ -1,0 +1,178 @@
+<title>Steps, Meetings and Ticks</title>
+<style>
+{{style}}
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 0 · scalar kinematics: motion on a line, run in steps</p>
+  <h1>Steps, Meetings and Ticks</h1>
+  <p class="lede">Tier 0 moves bodies along a line in steps of a set length and keeps beside the run a closed-form calculator. Every statement the run makes about a moment is a statement about a stretch of time between two steps, proven from ranges. This page works through the four places where that is hard to follow from the code: Zeno's infinitely many steps in a finite time and the point where binary64 stops following them; a meeting caught between two steps and the window proven around it; two ranges that reach zero, once as a meeting of finite width and once as no meeting at all; and a clock whose tick a register cuts short, so that the error grows with the count.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. The numbers quoted in the text were read from the presets (<code>python tools/run_preset.py KEY</code>) and appear as the sandbox shows them. <a href="index.html">Every guide</a> · <a href="correctness.html">Dimensions and error ranges</a> · the lesson: <code>docs/notes/tier_notes/tier0.md</code>, Sections 1, 4 and 5.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#zeno"><span>1</span>Infinitely many steps, and where binary64 stops</a></li>
+    <li><a href="#window"><span>2</span>A meeting between two steps</a></li>
+    <li><a href="#touch"><span>3</span>Two ranges that reach zero</a></li>
+    <li><a href="#frames"><span>4</span>One meeting in every frame and on every world</a></li>
+    <li><a href="#ticks"><span>5</span>A clock is a run of steps</a></li>
+    <li><a href="#sources"><span>6</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="zeno">
+  <h2><span class="sec">§1</span>Infinitely many steps, and where binary64 stops</h2>
+  <p>Achilles runs at 10 m/s after a tortoise that walks at 1 m/s with 100 m of start. To draw level he must reach where the tortoise was; by then it has moved on, and he must reach that place, without end. Each of these steps takes a tenth of the time of the one before: 10 s, 1 s, 0.1 s, and so on. With <var>T</var><sub>0</sub> the first and <var>r</var> the ratio, the first <var>n</var> steps take <var>S<sub>n</sub></var> = <var>T</var><sub>0</sub>(1 + <var>r</var> + … + <var>r</var><sup><var>n</var>−1</sup>). Multiplying by <var>r</var> shifts every term up one place, and the difference of the two sums leaves only the ends:</p>
+  <p class="formula"><var>S<sub>n</sub></var> = <var>T</var><sub>0</sub>(1 − <var>r<sup>n</sup></var>)/(1 − <var>r</var>)</p>
+  <p>For 0 ≤ <var>r</var> &lt; 1 the power <var>r<sup>n</sup></var> falls to zero, so <var>S<sub>n</sub></var> rises toward <var>T</var><sub>0</sub>/(1 − <var>r</var>) = 10 s/(1 − 1/10) = 100/9 s. Infinitely many steps fill 100/9 s, and the time they leave after <var>n</var> steps is 100/9 s × 10<sup>−<var>n</var></sup>. The engine's calculator finds the same moment in one line from the two motions, x<sub>1</sub> = 10<var>t</var> and x<sub>2</sub> = 100 + <var>t</var>, which meet where 9<var>t</var> = 100. Summing the steps by the engine's own arithmetic, each addition and each division rounds, and every result carries the range that holds its exact value <a class="aid" href="correctness.html#assumption-A0.8">A0.8</a>:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from mathematics.quantity import *
+>>> from physics.kinematics import line_closed_form as closed_form
+>>> fast, slow, lead = decimal("10", METRE_PER_SECOND), decimal("1", METRE_PER_SECOND), decimal("100", METRE)
+>>> still = 0.0 * METRE_PER_SECOND_SQUARED
+>>> closed_form.meeting_times(0.0 * METRE, fast, still, lead, slow, still)
+>>> zeno = decimal("100", SECOND) / 9.0
+>>> def left(n): return zeno - sum((decimal("10", SECOND) / 10.0 ** k for k in range(n)), 0.0 * SECOND)
+>>> [(n, left(n)) for n in (1, 5, 10, 14)]
+>>> left(15)
+>>> [(n, agrees(left(n), 0.0 * SECOND)) for n in (14, 15, 16)]
+{{/session}}</code></pre></div></div>
+  <div class="chart" style="max-width: 40rem">{{svg:zeno_residual}}</div>
+  <p class="note" style="margin: 0.5rem 0 1.2rem">The time left falls tenfold a step along the dashed line. The range around each point (the bar, too narrow to see until the end) grows from 1.8 × 10⁻¹⁵ s at <var>n</var> = 1, one unit in the last place of a number near 11 s, to 1.8 × 10⁻¹⁴ s at <var>n</var> = 15.</p>
+  <p>The residual follows 100/9 s × 10<sup>−<var>n</var></sup> down to 10⁻¹³ s. At <var>n</var> = 15 the exact residual, 1.1 × 10⁻¹⁴ s, is smaller than the range's radius, and the range reaches below zero: the engine's sum of fifteen steps agrees with the meeting's moment <a class="aid" href="correctness.html#assumption-A0.9">A0.9</a>. From there on the engine says that the two moments agree and says nothing finer. A run of sixteen, seventeen or a thousand steps changes no verdict, because the arithmetic holding the sum has no room left to tell them from the limit.</p>
+  <p>The scene shows the same picture in space and time. In <a href="../tier0.html#ACHILLES_AND_THE_TORTOISE">Achilles and the tortoise</a>, four watches catch Achilles at the places Zeno names, 100, 110, 111 and 111.1 m, at 10, 11, 11.1 and 11.11 s, each event proven in a window 0.0022 s wide that holds the calculator's moment. The meeting watch notices the draw at 11.112 s with a window of 11.1115 ± 0.00051 s, and the calculator's 100/9 s = 11.1111 s lies inside it.</p>
+</section>
+
+<section id="window">
+  <h2><span class="sec">§2</span>A meeting between two steps</h2>
+  <p>Two bodies meet where the difference of their places, the gap <var>d</var>(<var>t</var>) = <var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>, is zero. The simulation sees the gap only at step boundaries. It notices a meeting at the end of the first step whose nominal gap has crossed zero <a class="aid" href="correctness.html#assumption-A0.27">A0.27</a>, and that is a guess about where the meeting is. The engine turns it into a proof.</p>
+  <p>Each boundary carries a range for the gap, because forward Euler's position leaves out ½<var>a</var>·<var>dt</var>² each step and the step declares it. Motion is continuous, so a gap surely above zero at one boundary and surely below zero at a later one has crossed zero in between <a class="aid" href="correctness.html#assumption-A0.21">A0.21</a>. The window starts at the last boundary where the whole range of the gap lies on the side the gap came from, and ends at the first boundary where it lies wholly on the other side <a class="aid" href="correctness.html#assumption-A0.28">A0.28</a>. The end may lie ahead of the step that noticed the meeting; the scene then runs a copy of itself on until it finds it, and the scene itself does not move. A speeder passes a parked police car at 30 m/s, and the car pulls away at 3 m/s²; the pair is stepped every second, a coarse step that makes the windows large enough to see:</p>
+  {{code:scene:Scene._watch_step}}
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from simulation.scene import Scene
+>>> scene = Scene(step_size=decimal("1", SECOND))
+>>> police = scene.add_object("Police car", x=0.0 * METRE, v=0.0 * METRE_PER_SECOND, a=decimal("3", METRE_PER_SECOND_SQUARED))
+>>> speeder = scene.add_object("Speeder", x=0.0 * METRE, v=decimal("30", METRE_PER_SECOND), a=still)
+>>> scene.stop_when(scene.watch_meeting(police.id, speeder.id))
+>>> scene.run()
+>>> event = scene.occurrences()[0]
+>>> print(event.noticed, event.window, event.calculator, event.validated, sep="\n")
+{{/session}}</code></pre></div></div>
+  <div class="chart" style="max-width: 40rem">{{svg:meeting_window}}</div>
+  <p class="note" style="margin: 0.5rem 0 1.2rem">Blue bars hold a gap surely on one side of zero, amber bars a gap whose range holds zero. The window, shaded, runs from the last blue bar before the crossing to the first blue bar after it, and holds the calculator's 20 s.</p>
+  <p>The window is wider than the step. The police car's position declares ½|<var>a</var>|·<var>t</var>·<var>dt</var> = 1.5<var>t</var>·<var>dt</var>, which is 30<var>dt</var> m at the meeting, while the gap closes at 60 − 30 = 30 m/s. The range of the gap therefore holds zero for 2<var>dt</var> around the meeting, and the window reaches one boundary beyond each end. The width follows the step, and every window holds the calculator's moment:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> def chase(dt): s = Scene(step_size=decimal(dt, SECOND)); p = s.add_object("Police car", x=0.0 * METRE, v=0.0 * METRE_PER_SECOND, a=decimal("3", METRE_PER_SECOND_SQUARED)); q = s.add_object("Speeder", x=0.0 * METRE, v=decimal("30", METRE_PER_SECOND), a=still); s.stop_when(s.watch_meeting(p.id, q.id)); s.run(); return s.occurrences()[0]
+>>> [(dt, e.window, e.validated) for dt in ("1", "0.5", "0.25", "0.1") for e in (chase(dt),)]
+{{/session}}</code></pre></div></div>
+  <p>Window width over <var>dt</var> is 4 on every row. At the preset's step of 0.01 s, <a href="../tier0.html#CHASE">the chase</a> notices the meeting at 20.01 s with the window 20.01 ± 0.021 s, and the police car at 600.3 ± 0.31 m beside the speeder at 600.3 m.</p>
+  <p>The state at the event has its own window. The velocity is linear within a step, so the hull of its ranges at the two boundaries holds it. The position is a parabola within a step, bowed past the chord between its ends by at most |<var>a</var>|·<var>dt</var>²/8 at the midpoint, and the hull is widened by that. The verdict holds both: the window holds the calculator's moment, and each body's ranges over the window hold the calculator's state <a class="aid" href="correctness.html#assumption-A0.30">A0.30</a>:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> event = chase("1")
+>>> event.calculator_states
+>>> event.state_windows
+{{/session}}</code></pre></div></div>
+  <p class="note" style="margin: 0.5rem 0 1.2rem">The calculator puts both bodies at 600 m at the meeting, the police car moving at 60 m/s. The police car's range over the window, 639 ± 154.9 m, holds 600 m, and its velocity range, 63 ± 6 m/s, holds 60 m/s.</p>
+</section>
+
+<section id="touch">
+  <h2><span class="sec">§3</span>Two ranges that reach zero</h2>
+  <p>A range on a speed or a place makes the gap's range widen as it is carried forward, so the gap's range can reach zero before the exact gap does. What the engine says then depends on how the gap's rate of change, the relative velocity, sits against zero.</p>
+  <p>Achilles runs at 10 ± 0.1 m/s after a tortoise at 1 ± 0.05 m/s that starts 100 ± 0.5 m ahead. The relative velocity is 9 ± 0.15 m/s and excludes zero, so the gap's range closes on zero, holds it for a stretch and leaves it: the meeting is a stretch of time. The calculator carries every range through the root of the difference and gives its range:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> M, V = METRE, METRE_PER_SECOND
+>>> def speed(low, high): return between(decimal(low, V), decimal(high, V))
+>>> closed_form.meeting_times(decimal("0", M), speed("9.9", "10.1"), still, between(decimal("99.5", M), decimal("100.5", M)), speed("0.95", "1.05"), still)
+{{/session}}</code></pre></div></div>
+  <p>The meeting lies in 11.11 ± 0.245 s, from 10.87 s to 11.36 s, a stretch that holds the extremes' own quotients, 99.5/(10.1 − 0.95) = 10.874 s and 100.5/(9.9 − 1.05) = 11.356 s. The scene stepped every 0.001 s in <a href="../tier0.html#MEETING_OF_RANGES">the meeting of ranges</a> notices the meeting at 11.112 s with the window 11.115 ± 0.25 s and validates it. The left panel below is the gap's range from the engine, stepped every 0.05 s: it holds zero from 10.9 s to 11.35 s.
+  <p>Two cars at 3 ± 0.05 m/s, 5 m apart, are the other case. Their relative velocity is 0 ± 0.1 m/s, a range that holds zero. The gap's range, 5 ± 0.1<var>t</var> m, reaches zero at 50 s and keeps widening, so no later step can place the gap surely on the other side of zero. A meeting needs a relative velocity that is surely not zero <a class="aid" href="correctness.html#assumption-A0.11">A0.11</a>, and the calculator refuses. A relative velocity that is exactly zero is a third case: the gap is a constant, and the calculator reports no meeting, an empty list <a class="aid" href="correctness.html#assumption-A0.19">A0.19</a>:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> closed_form.meeting_times(decimal("0", M), speed("2.95", "3.05"), still, decimal("5", M), speed("2.95", "3.05"), still)
+>>> closed_form.meeting_times(decimal("0", M), decimal("3", V), still, decimal("5", M), decimal("3", V), still)
+>>> cars = Scene(step_size=decimal("0.5", SECOND))
+>>> behind = cars.add_object("Car behind", x=decimal("0", M), v=speed("2.95", "3.05"), a=still)
+>>> ahead = cars.add_object("Car ahead", x=decimal("5", M), v=speed("2.95", "3.05"), a=still)
+>>> w = cars.watch_meeting(behind.id, ahead.id)
+>>> def read(t): cars.stop_at_time(decimal(str(t), SECOND)); cars.run(); gap = cars.reading(ahead.id).x - cars.reading(behind.id).x; return t, gap, agrees(gap, 0.0 * M)
+>>> [read(t) for t in (25, 50, 80)]
+>>> cars.occurrences()
+{{/session}}</code></pre></div></div>
+  <div class="chart" style="max-width: 44rem">{{svg:gap_ranges}}</div>
+  <p class="note" style="margin: 0.5rem 0 1.2rem">Left: the gap closes and its range leaves zero; the meeting lies between the dashed lines. Right: the gap's range reaches zero at 50 s and keeps widening; the run to 80 s finds no event.</p>
+  <p>Two ranges that overlap cannot tell a meeting from a near miss, and the engine makes no claim in either direction. Narrowing the cars' speed ranges to ±0.01 m/s moves the touch from 50 s to 250 s, and the explainer of <a href="../tier0.html#TWO_CARS_THAT_MAY_HAVE_MET">the two cars that may have met</a> reads the same numbers from its run: 80 ± 1.3 m and 75 ± 1.3 m at 25 s, where the ranges are apart, and 155 ± 2.6 m and 150 ± 2.6 m at 50 s, where the gap's range reaches zero.</p>
+</section>
+
+<section id="frames">
+  <h2><span class="sec">§4</span>One meeting in every frame and on every world</h2>
+  <p>A cat chases a mouse on a deck that moves at <var>u</var> along the quay. Seen from the quay the cat starts at <var>u</var> with an acceleration of 1 m/s² and the mouse runs at <var>u</var> + 2 m/s, so</p>
+  <p class="formula"><var>d</var>(<var>t</var>) = (<var>u</var><var>t</var> + ½<var>t</var>²) − (<var>u</var> + 2)<var>t</var> = ½<var>t</var>² − 2<var>t</var></p>
+  <p>The deck's speed cancels from the gap, so the meeting's moment, 4 s, is the same on every deck. Its place does not cancel: 4<var>u</var> + 8 m along the quay, 8 m along the deck. The scene, stepped every 0.1 s, proves each window and places the bodies at the calculator's moment:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> def deck(u): s = Scene(step_size=decimal("0.1", SECOND)); u = decimal(u, METRE_PER_SECOND); cat = s.add_object("Cat", x=0.0 * METRE, v=u, a=decimal("1", METRE_PER_SECOND_SQUARED)); mouse = s.add_object("Mouse", x=0.0 * METRE, v=u + decimal("2", METRE_PER_SECOND), a=still); s.stop_when(s.watch_meeting(cat.id, mouse.id)); s.run(); e = s.occurrences()[0]; return e.window, e.calculator, e.validated, e.calculator_states[cat.id][0]
+>>> [(u, deck(u)) for u in ("0", "5", "20")]
+{{/session}}</code></pre></div></div>
+  <p class="note" style="margin: 0.5rem 0 1.2rem">The window, 4.1 ± 0.2 s, holds the calculator's 4 s for every <var>u</var>; the place of the meeting moves along the quay as 4<var>u</var> + 8 m: 8, 28 and 88 m. The preset <a href="../tier0.html#CHASE_ON_A_MOVING_DECK">a chase on a moving deck</a> at <var>u</var> = 5 m/s and a step of 0.01 s reads the cat on the deck at 11.99 ± 0.011 m and the mast at 10 m at 2 s, 1.99 m along the deck, the quay cat's 1.99 ± 0.011 m. Both meetings are validated in one window, 4.01 ± 0.021 s.</p>
+  <p>The shared pull cancels from a gap in the same way. A ball dropped from 20 m and a ball thrown up from the ground at 20 m/s have the gap 20 − 20<var>t</var> whatever the acceleration both are given, because the acceleration appears in each place as ½<var>a</var><var>t</var>² and drops out of the difference. <a href="../tier0.html#ONE_MEETING_ON_THREE_WORLDS">One meeting on three worlds</a> gives the pair −9.82, −1.62 and −24.79 m/s²; <code>decimal()</code> keeps one quantity for each acceleration, so the two balls of a world hold the same object and their difference is exactly zero (<a href="correctness.html#assumption-A0.20">A0.20</a>):</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from simulation import presets
+>>> worlds = presets.load(presets.find_preset("ONE_MEETING_ON_THREE_WORLDS"))
+>>> ids = {body.name: body.id for body in worlds.objects()}
+>>> worlds.stop_at_time(decimal("0.5", SECOND))
+>>> worlds.run()
+>>> [(world, worlds.reading(ids["Dropped on " + world]).x - worlds.reading(ids["Thrown on " + world]).x) for world in ("Earth", "Moon", "Jupiter")]
+{{/session}}</code></pre></div></div>
+  <p class="note" style="margin: 0.5rem 0 1.2rem">The gap is 10 m at 0.5 s on all three worlds. Both balls of a world run high by the same Euler lag ½|<var>a</var>|·<var>t</var>·<var>dt</var>, so the nominal gap is exact; each ball also declares its lag, and the gap's range is the two declarations together, 2 × ½|<var>a</var>|·<var>t</var>·<var>dt</var>: ±0.0049 m on the Earth, ±0.00081 m on the Moon and ±0.014 m on Jupiter at <var>dt</var> = 0.001 s. The three meetings come at 1 s, each validated in a window that holds it (1 ± 0.0011 s on the Earth and the Moon, 1 ± 0.0021 s on Jupiter).</p>
+</section>
+
+<section id="ticks">
+  <h2><span class="sec">§5</span>A clock is a run of steps</h2>
+  <p>A computer counts time in ticks and turns the count into seconds by multiplying by the tick. The Patriot battery at Dhahran counted tenths of a second and held 1/10 in a 24-bit register, 23 places after the binary point. One tenth in base two repeats without end, 0.0001100110011…₂, and the register cut it after 23 places <a class="aid" href="correctness.html#assumption-A0.44">A0.44</a>:</p>
+  <p class="formula">held = ⌊2²³/10⌋/2²³ s = 0.1 × (1 − 2⁻²⁰) s</p>
+  <p>Each tick loses 0.1 × 2⁻²⁰ s = 9.54 × 10⁻⁸ s.</p>
+  <p>Every tick loses the same amount, so after <var>n</var> ticks the register's time lags by <var>n</var> × 0.1 × 2⁻²⁰ s, proportional to the time run. The scene keeps a register beside its exact clock and reads the lag <a class="aid" href="correctness.html#assumption-A0.46">A0.46</a>:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> clock = Scene(step_size=decimal("360", SECOND))
+>>> clock.set_clock_register(decimal("0.1", SECOND), 23)
+>>> tick, held, places = clock.clock_register()
+>>> held
+>>> agrees((tick - held) * 2.0 ** 20, tick)
+>>> scud = clock.add_object("Scud", x=0.0 * METRE, v=decimal("1676.4", METRE_PER_SECOND), a=still)
+>>> def lag(hours): clock.stop_at_time(decimal(str(3600 * hours), SECOND)); clock.run(); return clock.register_lag()
+>>> from simulation.datasets.patriot import GAO_TABLE
+>>> rows = [(h, lag(int(h)), text) for h, text, _ in GAO_TABLE]
+>>> [(h, str(lag), text) for h, lag, text in rows]
+>>> all(abs(lag.value - float(text)) <= 5e-5 for _, lag, text in rows)
+>>> rows[-1][1].radius
+{{/session}}</code></pre></div></div>
+  <div class="chart" style="max-width: 40rem">{{svg:patriot_lag}}</div>
+  <p class="note" style="margin: 0.5rem 0 1.2rem">The register's lag grows along a straight line through the origin. The pink rings are the figures the GAO printed in Appendix II.</p>
+  <p>The lag after 1, 8, 20, 48, 72 and 100 hours is 0.00343, 0.0274658, 0.0686646, 0.164795, 0.247192 and 0.343323 s, every row of the GAO's Appendix II (<a href="../tier0.html#PATRIOT_CLOCK">the Patriot's clock at Dhahran</a>) to within half of its last printed place. The printed places carry a least count of 0.0001 s, and the preset's Evidence panel sets each lag beside its figure: from 0.18σ at 48 h to 1.23σ at 20 h, every row in agreement. A Scud at the report's 3750 mph covers 575.5 m in the 0.343 s of the last row. The scene keeps its exact clock beside the register, and the lag is their difference, with a range of 5.0 × 10⁻¹¹ s at 100 hours that counts the rounding of the arithmetic reading it (the printed "± 2.5e-07" widens the range to the digits shown). A clock that cuts its tick shows no range of its own; the lag is visible here because the exact clock stands beside it.</p>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§6</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A0.8">A0.8</a> {{assumption:A0.8}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.9">A0.9</a> {{assumption:A0.9}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.11">A0.11</a> {{assumption:A0.11}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.19">A0.19</a> {{assumption:A0.19}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.20">A0.20</a> {{assumption:A0.20}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.21">A0.21</a> {{assumption:A0.21}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.27">A0.27</a> {{assumption:A0.27}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.28">A0.28</a> {{assumption:A0.28}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.30">A0.30</a> {{assumption:A0.30}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.44">A0.44</a> {{assumption:A0.44}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A0.46">A0.46</a> {{assumption:A0.46}}</p>
+  <ul>
+    <li>Aristotle, <em>Physics</em>, Book VI, chapter 9, 239b14 to 29: Zeno's Achilles. MIT 18.01 <em>Single Variable Calculus</em>, Fall 2006, David Jerison, Lecture 37, "Infinite Series": the geometric series and its sum.</li>
+    <li>MIT 18.01 <em>Single Variable Calculus</em>, Fall 2006, David Jerison, Lecture 1, "Rate of Change": the velocity as a limit. MIT 18.03 <em>Differential Equations</em>, Spring 2010, Arthur Mattuck, Lecture 2: the declared step error of forward Euler.</li>
+    <li>Galileo Galilei, <em>Dialogue Concerning the Two Chief World Systems</em> (1632), Second Day: the cabin below decks behind the chase on the moving deck.</li>
+    <li>IEEE 754-2019, <em>Standard for Floating-Point Arithmetic</em>: binary64 and its rounding, the ulp behind the floor in §1.</li>
+    <li>U.S. General Accounting Office, <em>Patriot Missile Defense: Software Problem Led to System Failure at Dhahran, Saudi Arabia</em>, GAO/IMTEC-92-26 (1992), Appendix II, p. 15, and pp. 5 and 6 for the Scud's speed; R. Skeel, "Roundoff Error and the Patriot Missile", <em>SIAM News</em> 25, no. 4 (1992), p. 11: the register's 0.1 × (1 − 2⁻²⁰).</li>
+  </ul>
+</section>
+</main>
+</div>
