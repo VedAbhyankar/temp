@@ -12,7 +12,7 @@ G_MODERN = 9.80665  # m/s², the standard value of gravity (standard gravity, ex
 
 def test_the_huygens_preset_holds_the_records_g_and_no_other():
     # The program HUYGENS_CENTRIFUGA.scene states the faller's acceleration as the figure of Huygens's printed fall
-    # (HUYGENS_G, from the record), range and all, not a figure typed from the modern value (Tier 1 is cut over).
+    # (HUYGENS_G, from the record), range and all; no figure of the modern value stands in its place (Tier 1 is cut over).
     from simulation import presets
     from simulation.datasets.huygens_centrifuga import HUYGENS_G
     from simulation.scene import Scene

@@ -29,6 +29,7 @@ Verdicts: `equal`; `equal (order)`; `equal run, calls differ`; `readings differ`
 | 0, language/cutover (B40a) | 42 | 24 | 12 | 6 | 0 |
 | 1, language/b38 (before the merge) | 40 | 30 | 8 | 1 | 1 |
 | 1, language/cutover (B40a) | 52 | 40 | 12 | 0 | 0 |
+| 1, the cutover (B41: annotations, causes, evidence lines; the build functions deleted) | 52 | 40 | 12 | 0 | 0 |
 
 Every run of Tiers 0 and 1 is bit-equal: every readings comparison and every run to the stop agrees on all 94 presets.
 
@@ -50,6 +51,51 @@ Every run of Tiers 0 and 1 is bit-equal: every readings comparison and every run
   pi/180. LAUNCH_45's angle is written `45 deg` again (it was written in radians in B39), and its parity stays `equal`.
 - The three hand examples keep their text: BALL_DROP, LAUNCH_45 and PROJECTILE_IN_COMPONENTS (`worlds/examples/`, M1).
   Stop 1's evidence rows and `no_evidence` reasons are not program lines yet (B40b).
+
+## The cutover of Tier 1 (B41)
+
+`CUT_OVER = ("0", "1")` (`simulation/presets/__init__.py`): each of the 52 presets of Tier 1 is built by `Preset.from_program`
+over `worlds/tier1/KEY.scene`, and its Python build function is deleted. `tests/test_architecture.py` refuses a Tier 1
+build function. The gate ran `tools/language_parity.py --tier 1` on the Python presets of the commit before the
+deletion, against the programs as they stand: all 52 are bit-equal in their runs and in their evidence rows (40 equal, 12
+equal (order), the same twelve as in B40a: the lowering's order stands). The fields of each preset (name, description,
+focus, view, strobe, steps, tier, shows, no_evidence, stacked, saved, whether it has evidence, its explainer) are equal
+before and after, preset by preset.
+
+What the programs gained over B40a's:
+
+- The annotations of each preset: `description`, `follow`, `view`, `show`, `strobe`, `steps`, `no_evidence`. No preset of
+  Tier 1 has `stacked` or `saved`.
+- The ends of decimal literals dropped (`step 0.001 s`, `x 9.8 m`), each drop checked to leave the lowered form equal.
+- Causes written where the language states them: `uniform_field_model_error(H m, earth)` for the model error of the
+  uniform field (21 lines), `polar(S m/s, A deg)` for a velocity given as a speed and an angle, `polar(sqrt(R m *
+  surface_pull(earth)), 45 deg)` for the long shot, `polar(surface_pull(earth) * cos(30 deg), -60 deg)` for a chord's
+  acceleration, and `1.19 m +- 0.005 m` for the air preview's quoted figure. Each is checked to give the same lowered form.
+- The evidence of YBC_7289_DIAGONAL as two `evidence` lines (`norm((1, 1))` and `norm((30, 30))` against the record of
+  YBC 7289).
+
+Evidence functions kept as Python, found by the key in `simulation/presets/evidence_kept.py`:
+
+| Preset | Function | Reason |
+|---|---|---|
+| MOON_CENTRIPETAL | `tier1_curvilinear._moon_inverse_square_evidence` | its prediction and the model errors of its two rows come from `lunar_orbit` (`surface_pull_scaled`, `inverse_square_terms`, `corrected_terms`, `quadrature`), none a row of the function table |
+| MOON_CENTRIPETAL_AS_NEWTON | `tier1_curvilinear._newton_moon_evidence` | its prediction works `newton_distance()` and `newton_period()`, which the table has no row for |
+| HUYGENS_CENTRIFUGA | `tier1_curvilinear._huygens_fall_evidence` | `HUYGENS_FALL` is a printed figure with no sigma and no record of a dataset, so `dataset KEY "label"` cannot name it |
+| GALILEOS_FOLIO_116V_FLIGHTS | `tier1_folio._flight_evidence` | each of its ten rows builds a model error at the run from the difference of two landings, and takes the rolling factor of Tier 6's `Ball.inertia` |
+
+Values still in the ends form (the number with its range written as `V (LOW to HIGH)`), 72 in 25 programs after the cutover:
+
+- The model error of the field's turning, `turning_model_error(d, planet)`: 20 lines in 18 programs (the flights, the chords, the cannon, the long shots). The function has no row of the function table.
+- GALILEOS_FOLIO_116V_FLIGHTS: the 10 launch speeds and the table's heights, from `sqrt(2 g h / (1 + k))` with the ball's rolling factor.
+- GALILEOS_CANNON_ON_THE_TOWER: the four speeds, from the braccio and the fall's time.
+- HUYGENS_CENTRIFUGA: the circle's rate and the faller's acceleration, from `HUYGENS_FALL`.
+- The two Moon programs and NEWTONS_POLYGON: the radius, rate and period, from the records of `moon_test` and `lunar_orbit`
+  (a record without a σ enters no quantity slot, E713).
+- KICK_TO_THE_SIDE: the two velocities, from `spherical(...)`, which has no row of the function table.
+- A_WORLD_WHERE_THE_AXES_TALK: the speed `20 m/s * 0.5 ** 0.5` of the preset, a bare float's square root that the language's `sqrt` does not reproduce bit for bit.
+- S_BEND: the wavenumber pi / 100 per metre.
+
+The call order: the twelve presets of "equal (order)" keep the lowering's order (M15); their readings are bit-equal.
 
 ## Remaining causes
 
