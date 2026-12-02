@@ -338,18 +338,21 @@ class PlanetField(Field):
         Elsewhere, field_at.
         """
         mode = _quantity._OUTWARD[0]
-        kept = self.__dict__.setdefault("_enclosed_kept", [])
-        for place, held_metric, formulation, held_mode, value in kept:
-            if place is at and held_metric is metric and formulation == self.formulation and held_mode == mode:
-                return value  # the same place object, worked once (a pure function of it; performance only)
+        kept = self.__dict__.setdefault("_enclosed_kept", {})  # id of a place -> its entry, oldest first
+        entry = kept.pop(id(at), None)
+        if (entry is not None and entry[0] is at and entry[1] is metric
+                and entry[2] == self.formulation and entry[3] == mode):  # fmt: skip
+            kept[id(at)] = entry  # the same place object, worked once (a pure function of it; performance only)
+            return entry[4]
         if metric.name != "euclidean" and self.formulation == "potential":
             value = self.field_at(at, metric=metric)
         else:
             d = self.centre - at
             r = metric.length(d)
             value = d * (1.0 / r) * (self.gm / (r * r))  # metric.direction(d), r measured once
-        kept.append((at, metric, self.formulation, mode, value))
-        del kept[:-6]
+        kept[id(at)] = (at, metric, self.formulation, mode, value)
+        if len(kept) > 64:
+            del kept[next(iter(kept))]
         return value
 
     def conservative(self, metric):

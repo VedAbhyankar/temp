@@ -941,9 +941,10 @@ def calculator_curve_grid(scene, object_id, count, cache):
     Where the grid doubles its spacing, the moments of the old grid at even n are moments of the new
     one at n / 2: the spacing is the step times a power of two, so its multiples are the same floats
     and the same ranges, bit for bit, and each is taken over from the old grid, not computed again.
-    A repeated call computes at most CURVE_POINTS_PER_CALL new moments, the newest first, so that
-    the curve reaches the present at once and its gaps fill in over the next frames; the first call
-    on an empty cache computes them all."""
+    A repeated call that finds the scene's time moved on (a run playing) computes at most
+    CURVE_POINTS_PER_CALL new moments, the newest first, so that the curve reaches the present at
+    once and its gaps fill in over the next frames; the first call on an empty cache, and a call
+    with the time where the last call left it, computes them all."""
     if not _has_closed_form(scene, object_id):
         return []
     first, _ = scene.recorded(object_id, 0)
@@ -952,10 +953,12 @@ def calculator_curve_grid(scene, object_id, count, cache):
     level = 0
     if covered > 0 and count > 1:
         level = max(0, math.ceil(math.log2(covered / ((count - 1) * step))))
-    repeated = bool(cache.get("points"))
+    repeated = bool(cache.get("points")) and covered > cache.get("covered", covered)  # a run moving on
+    cache["covered"] = covered
     if cache.get("start") != (first.value, step):  # another run or another step: no moment is kept
         cache.clear()
         repeated = False
+        cache["covered"] = covered
     cache["start"] = (first.value, step)
     if cache.get("level") != level:
         kept = cache.get("points", {}) if cache.get("level") == level - 1 else {}
