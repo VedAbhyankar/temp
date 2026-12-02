@@ -1,101 +1,113 @@
+language 1
 scene "Huygens: the fall through half the radius"
 axes 2
 tier 1
-step 0.001 s
-
+step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
 path "3 m/s on radius 1 m"
   kind circle
-  centre (0.0, 0.0) m
+  centre (0.0 m, 0.0 m)
   radius 1.0 m
-  phase 0.0
+  phase 0.0 rad
   rate 3.0 rad/s
-  pole (0.0, 0.0) m
+  rate_change 0.0 rad/s^2
+  pole (0.0 m, 0.0 m)
 
 path "3 m/s on radius 2 m"
   kind circle
-  centre (0.0, 0.0) m
+  centre (0.0 m, 0.0 m)
   radius 2.0 m
-  phase 0.0
+  phase 0.0 rad
   rate 1.5 rad/s
-  pole (0.0, 0.0) m
+  rate_change 0.0 rad/s^2
+  pole (0.0 m, 0.0 m)
 
 path "3 m/s on radius 4 m"
   kind circle
-  centre (0.0, 0.0) m
+  centre (0.0 m, 0.0 m)
   radius 4.0 m
-  phase 0.0
+  phase 0.0 rad
   rate 0.75 rad/s
-  pole (0.0, 0.0) m
+  rate_change 0.0 rad/s^2
+  pole (0.0 m, 0.0 m)
 
 path "2 m on speed 1 m/s"
   kind circle
-  centre (0.0, 0.0) m
+  centre (0.0 m, 0.0 m)
   radius 2.0 m
-  phase 0.0
+  phase 0.0 rad
   rate 0.5 rad/s
-  pole (0.0, 0.0) m
+  rate_change 0.0 rad/s^2
+  pole (0.0 m, 0.0 m)
 
 path "2 m on speed 2 m/s"
   kind circle
-  centre (0.0, 0.0) m
+  centre (0.0 m, 0.0 m)
   radius 2.0 m
-  phase 0.0
+  phase 0.0 rad
   rate 1.0 rad/s
-  pole (0.0, 0.0) m
+  rate_change 0.0 rad/s^2
+  pole (0.0 m, 0.0 m)
 
 path "2 m on speed 3 m/s"
   kind circle
-  centre (0.0, 0.0) m
+  centre (0.0 m, 0.0 m)
   radius 2.0 m
-  phase 0.0
+  phase 0.0 rad
   rate 1.5 rad/s
-  pole (0.0, 0.0) m
+  rate_change 0.0 rad/s^2
+  pole (0.0 m, 0.0 m)
 
 path "2 m on speed 4 m/s"
   kind circle
-  centre (0.0, 0.0) m
+  centre (0.0 m, 0.0 m)
   radius 2.0 m
-  phase 0.0
+  phase 0.0 rad
   rate 2.0 rad/s
-  pole (0.0, 0.0) m
+  rate_change 0.0 rad/s^2
+  pole (0.0 m, 0.0 m)
 
 path "period 2 pi s, radius 1 m"
   kind circle
-  centre (0.0, 0.0) m
+  centre (0.0 m, 0.0 m)
   radius 1.0 m
-  phase 0.0
+  phase 0.0 rad
   rate 1.0 rad/s
-  pole (0.0, 0.0) m
+  rate_change 0.0 rad/s^2
+  pole (0.0 m, 0.0 m)
 
 path "period 2 pi s, radius 2 m"
   kind circle
-  centre (0.0, 0.0) m
+  centre (0.0 m, 0.0 m)
   radius 2.0 m
-  phase 0.0
+  phase 0.0 rad
   rate 1.0 rad/s
-  pole (0.0, 0.0) m
+  rate_change 0.0 rad/s^2
+  pole (0.0 m, 0.0 m)
 
 path "period 2 pi s, radius 4 m"
   kind circle
-  centre (0.0, 0.0) m
+  centre (0.0 m, 0.0 m)
   radius 4.0 m
-  phase 0.0
+  phase 0.0 rad
   rate 1.0 rad/s
-  pole (0.0, 0.0) m
+  rate_change 0.0 rad/s^2
+  pole (0.0 m, 0.0 m)
 
 path "Ball, radius 2 m at 3 rad/s"
   kind circle
-  centre (0.0, 0.0) m
+  centre (0.0 m, 0.0 m)
   radius 2.0 m
-  phase 0.0
+  phase 0.0 rad
   rate 3.0 rad/s
-  pole (0.0, 0.0) m
+  rate_change 0.0 rad/s^2
+  pole (0.0 m, 0.0 m)
 
 body Faller
-  x (5.0, 0.0) m
-  v (0.0, 0.0) m/s
+  x (5.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
   a (0.0 m/s^2, -18.0 m/s^2)
 
-watch fall: Faller.v.y reaches -6.0 m/s
-watch half: Faller.y reaches -1.0 m
-stop when half
+watch w1: Faller.v.y reaches -6.0 m/s
+watch w2: Faller.y reaches -1.0 m
+stop when w2
+

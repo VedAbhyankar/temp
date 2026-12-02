@@ -1,0 +1,15 @@
+language 1
+scene "Heat across a gas, at two densities"
+axes 2
+tier 12
+step 5e-11 s
+# not yet: add_gas('Packing 0.010', seed=..., low=..., settle=...)
+# not yet: set_gas_wall('Packing 0.010', 'left wall', 'thermal')
+# not yet: set_gas_wall('Packing 0.010', 'right wall', 'thermal')
+# not yet: set_gas_snapshots('Packing 0.010')
+# not yet: add_gas('Packing 0.005', seed=..., low=..., settle=...)
+# not yet: set_gas_wall('Packing 0.005', 'left wall', 'thermal')
+# not yet: set_gas_wall('Packing 0.005', 'right wall', 'thermal')
+# not yet: set_gas_snapshots('Packing 0.005')
+stop at 1.2e-08 s
+

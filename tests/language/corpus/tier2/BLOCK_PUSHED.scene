@@ -1,0 +1,22 @@
+language 1
+scene "Blocks pushed by 5 N and 10 N"
+axes 2
+tier 2
+step 0.001 s
+
+body Block
+  mass 1.0 kg
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+force push on Block = (5.0, 0.0) N
+body "Block pushed twice as hard"
+  mass 1.0 kg
+  x (0.0, 2.0) m
+  v (0.0, 0.0) m/s
+
+force push on "Block pushed twice as hard" = (10.0, 0.0) N
+watch w1: "Block pushed twice as hard".v.x reaches 10.0 m/s
+watch w2: Block.v.x reaches 10.0 m/s
+stop at 2.0 s
+

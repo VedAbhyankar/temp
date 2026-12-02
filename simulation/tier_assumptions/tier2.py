@@ -16,7 +16,7 @@ ASSUMPTIONS = (
         "its named forces, is applied to it for that step alone, and it is never given an "
         "acceleration, by an edit or a schedule.",
         [
-            f"{_SCENE}.step",
+            f"{_SCENE}._step_once",
             f"{_SCENE}.set_acceleration",
             f"{_SCENE}.schedule_acceleration",
         ],
@@ -197,7 +197,7 @@ ASSUMPTIONS = (
             f"{_SCENE}.set_frame",
             f"{_SCENE}.set_fictitious_forces",
             f"{_SCENE}.frame_view",
-            f"{_SCENE}.step",
+            f"{_SCENE}._step_once",
             "simulation.frames.observe",
             "simulation.frames.check",
             "simulation.readings.frame",
@@ -223,7 +223,7 @@ ASSUMPTIONS = (
         [
             "physics.dynamics.closed_form.acceleration",
             "physics.dynamics.closed_form.checked_anisotropy",
-            f"{_SCENE}.step",
+            f"{_SCENE}._step_once",
         ],
         [
             "tests/test_universes_batch2.py::test_with_inertia_heavier_along_y_a_push_at_45"

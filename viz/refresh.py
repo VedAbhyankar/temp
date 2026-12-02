@@ -449,7 +449,7 @@ class Refresh:
         if getattr(self, "_curves_scene", None) is not self.scene:
             self._curves_scene, self._curves = self.scene, {}
         return {
-            body.id: readings.calculator_curve(
+            body.id: readings.calculator_curve_grid(
                 self.scene, body.id, CALCULATOR_SAMPLES, self._curves.setdefault(body.id, {})
             )
             for body in self.scene.objects()

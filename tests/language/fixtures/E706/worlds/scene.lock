@@ -1,0 +1,2 @@
+# worlds/scene.lock: the SHA-256 hash of each part's bytes, written by python tools/world.py pin (D20, E702).
+worlds/parts/moon.scene sha256:abababababababababababababababababababababababababababababababab

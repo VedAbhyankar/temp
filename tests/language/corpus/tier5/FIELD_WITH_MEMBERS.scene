@@ -1,0 +1,20 @@
+language 1
+scene "A field acts on its members alone"
+axes 2
+tier 5
+step 0.001 s
+planet earth
+
+body "Ball in the field"
+  mass 1.0 kg
+  x (0.0, 20.0) m
+  v (3.0, 0.0) m/s
+
+body "Ball out of it"
+  mass 1.0 kg
+  x (0.0, 15.0) m
+  v (3.0, 0.0) m/s
+
+# not yet: unregister('planet', 'obj2')
+stop at 2.0 s
+

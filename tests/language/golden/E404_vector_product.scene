@@ -1,0 +1,5 @@
+language 1
+scene "Example"
+axes 2
+let p = (3, 4) m
+let d = p * p

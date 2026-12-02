@@ -1,0 +1,20 @@
+language 1
+scene "A ball passes 5 m going up and coming down"
+
+tier 0
+
+axes 1
+step 0.001 s
+
+body Ball
+  x 0.0 m
+  v 14.7 m/s
+  a -surface_pull(earth)
+
+watch five: Ball.x reaches 5.0 m
+
+stop at 3 s
+
+ask speeds = Ball.v.x at each five
+ask first_time = five[1].time
+ask second_time = five[2].time

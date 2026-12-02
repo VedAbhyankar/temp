@@ -1,0 +1,46 @@
+language 1
+scene "Millikan's drop No. 6, falling and rising"
+
+tier 11a
+
+axes 2
+step 0.05 s
+planet earth
+electrostatics off
+
+# not yet: add_uniform_electric_field('Plates, 5088.8 V across 16 mm')
+body "Drop 6, field off"
+  charge 0.0 C
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+  mass 0.0000000000000810133282140992 kg +- 0.00000000000000000000000000013 kg
+  # not yet: set_stokes_drag('obj1')
+  # not yet: watch_arrival('obj1', axis=...)
+body "Drop 6 carrying 18 e"
+  charge 0.00000000000000000288391794119999985 C +- 0.00000000000000000000000000000000055 C
+  x (0.0005, 0.0) m
+  v (0.0, 0.0) m/s
+  mass 0.0000000000000810133282140992 kg +- 0.00000000000000000000000000013 kg
+  # not yet: set_stokes_drag('obj2')
+  # not yet: watch_arrival('obj2', axis=...)
+body "Drop 6 carrying 24 e"
+  charge 3.8452239215999996e-18 C
+  x (0.001, 0.0) m
+  v (0.0, 0.0) m/s
+  mass 0.0000000000000810133282140992 kg +- 0.00000000000000000000000000013 kg
+  # not yet: set_stokes_drag('obj3')
+  # not yet: watch_arrival('obj3', axis=...)
+body "Drop 6 carrying 21 e"
+  charge 0.0000000000000000033645709313999998 C +- 0.0000000000000000000000000000000007 C
+  x (0.0015, 0.0) m
+  v (0.0, 0.0) m/s
+  mass 0.0000000000000810133282140992 kg +- 0.00000000000000000000000000013 kg
+
+force "The air's lift" on "Drop 6, field off" = (0.0 N, 0.0000000000000010267831889856755 N +- 0.0000000000000000000000061823335 N)
+force "The air's lift" on "Drop 6 carrying 18 e" = (0.0 N, 0.0000000000000010267831889856755 N +- 0.0000000000000000000000061823335 N)
+force "The air's lift" on "Drop 6 carrying 24 e" = (0.0 N, 0.0000000000000010267831889856755 N +- 0.0000000000000000000000061823335 N)
+force "The air's lift" on "Drop 6 carrying 21 e" = (0.0 N, 0.0000000000000010267831889856755 N +- 0.0000000000000000000000061823335 N)
+
+# not yet: set_stokes_drag('obj4')
+# not yet: watch_arrival('obj4', axis=...)
+stop at 85.0 s

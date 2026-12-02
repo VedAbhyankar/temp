@@ -1,0 +1,42 @@
+language 1
+scene "The two bulges"
+axes 2
+tier 5
+step 600.0 s
+integrator velocity_verlet
+gravitation on
+# not yet: set_gravity()
+
+body Moon
+  gm 4902800100000.0 m^3/s^2 +- 300000.0 m^3/s^2
+  x (384400000.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+# not yet: unregister('uniform field', 'obj1')
+body "Earth's centre"
+  mass 1.0 kg
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+body "Drop 0 deg"
+  mass 1.0 kg
+  x (6371008.8, 0.0) m
+  v (0.0, 0.0) m/s
+
+body "Drop 90 deg"
+  mass 1.0 kg
+  x (0.0000000006571699899660834 m +- 0.0000000029352034109256052 m, 6371008.7999999955 m +- 0.0000000035 m)
+  v (0.0, 0.0) m/s
+
+body "Drop 180 deg"
+  mass 1.0 kg
+  x (-6371008.8000000025 m +- 0.0000000325 m, 0.000000001175972930716826 m +- 0.000000025856332817669594 m)
+  v (0.0, 0.0) m/s
+
+body "Drop 270 deg"
+  mass 1.0 kg
+  x (-0.000000002649858884838635 m +- 0.000000120981903616811235 m, -6371008.79999990955 m +- 0.00000008945 m)
+  v (0.0, 0.0) m/s
+
+stop at 21600.0 s
+

@@ -1,0 +1,6 @@
+language 1
+scene "How the hop changes the decay lengths"
+axes 1
+tier 17c
+stop at 1e-09 s
+

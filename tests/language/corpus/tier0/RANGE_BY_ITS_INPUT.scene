@@ -1,0 +1,32 @@
+language 1
+scene "Range by its input"
+  description "Four carts with the same place and speed and accelerations of 2 m/s^2 with ranges of 0, 0.05, 0.1 and 0.2 m/s^2: the band's radius at 5 s grows in step with that range."
+  follow "Cart, a +-0"
+  view horizontal
+  no_evidence "a method case: it shows what the step, the ranges or the arithmetic do, and no measured motion is modelled"
+axes 1
+tier 0
+step 0.001 s
+
+body "Cart, a +-0"
+  x 0.0 m +- 0.01 m
+  v 3.0 m/s +- 0.05 m/s
+  a 2.0 m/s^2
+
+body "Cart, a +-0.05"
+  x 0.0 m +- 0.01 m
+  v 3.0 m/s +- 0.05 m/s
+  a hull(1.95 m/s^2, 2.05 m/s^2)
+
+body "Cart, a +-0.1"
+  x 0.0 m +- 0.01 m
+  v 3.0 m/s +- 0.05 m/s
+  a hull(1.9 m/s^2, 2.1 m/s^2)
+
+body "Cart, a +-0.2"
+  x 0.0 m +- 0.01 m
+  v 3.0 m/s +- 0.05 m/s
+  a hull(1.8 m/s^2, 2.2 m/s^2)
+
+stop at 5.0 s
+

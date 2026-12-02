@@ -1,0 +1,20 @@
+language 1
+scene "Binary stars"
+axes 2
+tier 5
+step 86400.0 s
+integrator velocity_verlet
+gravitation on
+
+body "Star A"
+  mass 1.989e+30 kg
+  x (-74800000000.0, 0.0) m
+  v (0.0, -21064.0) m/s
+
+body "Star B"
+  mass 1.989e+30 kg
+  x (74800000000.0, 0.0) m
+  v (0.0, 21064.0) m/s
+
+stop at 22377600.0 s
+

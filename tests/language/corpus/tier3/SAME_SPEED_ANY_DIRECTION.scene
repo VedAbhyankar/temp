@@ -1,0 +1,27 @@
+language 1
+scene "One speed, any direction"
+axes 2
+tier 3
+step 0.001 s
+planet earth
+
+body "Thrown down"
+  mass 1.0 kg
+  x (0.0, 30.0) m
+  v polar(15 m/s, -30 degrees)
+
+watch w1: "Thrown down".y reaches 0.0 m
+body "Thrown level"
+  mass 1.0 kg
+  x (0.0, 30.0) m
+  v (15.0, 0.0) m/s
+
+watch w2: "Thrown level".y reaches 0.0 m
+body "Thrown up"
+  mass 1.0 kg
+  x (0.0, 30.0) m
+  v polar(15 m/s, 30 degrees)
+
+watch w3: "Thrown up".y reaches 0.0 m
+stop when w3
+

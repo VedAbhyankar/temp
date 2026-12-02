@@ -1,0 +1,21 @@
+language 1
+scene "A GPS clock: the height gains and the speed loses over a day"
+
+tier 15a
+
+axes 2
+step 60.0 s
+integrator velocity_verlet
+planet earth
+gravitation on
+
+body "Satellite clock"
+  x (0.0, 20190741.2) m
+  v (3873.82988573963635 m/s +- 0.00001166229535 m/s, 0.0 m/s)
+  mass 1.0 kg
+body "Ground clock"
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+  a (0.0, 0.0) m/s^2
+
+stop at 86400.0 s

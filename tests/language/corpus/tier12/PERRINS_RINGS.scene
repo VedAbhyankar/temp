@@ -1,0 +1,8 @@
+language 1
+scene "Perrin's grains, marked every 30 s"
+axes 1
+tier 12
+step 30.0 s
+# not yet: add_brownian_grains('Gamboge, 0.367 um', axes=..., seed=...)
+stop at 300.0 s
+

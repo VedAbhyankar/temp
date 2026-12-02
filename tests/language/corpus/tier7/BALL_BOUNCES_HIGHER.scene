@@ -1,0 +1,23 @@
+language 1
+scene "A ball bounces higher each time"
+axes 2
+tier 7
+step 0.0002 s
+planet earth
+collisions contact
+bend A7.6 0.0 to 2.0
+restitution 1.2
+
+static Floor
+  shape box 4.0 m by 1.0 m
+  x (0.0, -0.5) m
+
+body Ball
+  mass 0.5 kg
+  shape disc 0.1 m
+  x (0.0, 1.1) m
+  v (0.0, 0.0) m/s
+
+watch w1: Ball.v.y reaches 0.0 m/s
+stop at 2.2 s
+

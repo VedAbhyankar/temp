@@ -1,32 +1,32 @@
+language 1
 scene "A long shot: the field's turning"
 axes 2
 tier 1
-step 0.001 s
-model error "the uniform field over the 1 km shot's top" 0.000770696106373355 m/s^2 +- 4.640413487494444e-12 m/s^2 by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the 1 km shot" 0.00154139221274671 m/s^2 +- 9.280826974988887e-12 m/s^2 by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
-model error "the uniform field over the 10 km shot's top" 0.00770696106373355 m/s^2 +- 4.6404134874944436e-11 m/s^2 by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the 10 km shot" 0.0154139221274671 m/s^2 +- 9.280826974988887e-11 m/s^2 by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
-model error "the uniform field over the 100 km shot's top" 0.0770696106373355 m/s^2 +- 4.640413608925087e-10 m/s^2 by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
-model error "the field's turning over the 100 km shot" 0.154139221274671 m/s^2 +- 9.280827217850174e-10 m/s^2 by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
-
-let g = surface_pull(earth)
+step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+model error "the uniform field over the 1 km shot's top" 0.000770696106373355 m/s^2 (0.0007706961017329415 to 0.0007706961110137682) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the field's turning over the 1 km shot" 0.00154139221274671 m/s^2 (0.001541392203465883 to 0.0015413922220275365) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+model error "the uniform field over the 10 km shot's top" 0.00770696106373355 m/s^2 (0.007706961017329415 to 0.007706961110137681) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the field's turning over the 10 km shot" 0.0154139221274671 m/s^2 (0.01541392203465883 to 0.015413922220275362) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+model error "the uniform field over the 100 km shot's top" 0.0770696106373355 m/s^2 (0.07706961017329414 to 0.07706961110137682) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the field's turning over the 100 km shot" 0.154139221274671 m/s^2 (0.15413922034658828 to 0.15413922220275364) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
 
 body "Shot to 1 km"
-  x (0.0, 0.0) m
-  v polar(sqrt(1000 m * g), 45 degrees)
-  a (0.0 m/s^2, -g)
-
-body "Shot to 10 km"
-  x (0.0, 0.0) m
-  v polar(sqrt(10000 m * g), 45 degrees)
-  a (0.0 m/s^2, -g)
-
-body "Shot to 100 km"
-  x (0.0, 0.0) m
-  v polar(sqrt(100000 m * g), 45 degrees)
-  a (0.0 m/s^2, -g)
+  x (0.0 m, 0.0 m)
+  v (70.07218903267102 m/s (70.07218882171622 to 70.07218924362581), 70.07218903267102 m/s (70.07218882171624 to 70.0721892436258))
+  a (0.0 m/s^2, -surface_pull(earth))
 
 watch w1: "Shot to 1 km".y reaches 0.0 m
+body "Shot to 10 km"
+  x (0.0 m, 0.0 m)
+  v (221.58771797711125 m/s (221.58771731001366 to 221.5877186442089), 221.58771797711125 m/s (221.5877173100137 to 221.58771864420885))
+  a (0.0 m/s^2, -surface_pull(earth))
+
 watch w2: "Shot to 10 km".y reaches 0.0 m
+body "Shot to 100 km"
+  x (0.0 m, 0.0 m)
+  v (700.7218903267101 m/s (700.7218882171622 to 700.7218924362581), 700.7218903267101 m/s (700.7218882171624 to 700.7218924362579))
+  a (0.0 m/s^2, -surface_pull(earth))
+
 watch w3: "Shot to 100 km".y reaches 0.0 m
-stop at 150 s
+stop at 150.0 s
+

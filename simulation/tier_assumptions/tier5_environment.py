@@ -78,7 +78,7 @@ ASSUMPTIONS = (
         "metric has a kink (the taxicab distance wherever a component of the separation is zero), "
         "the pull is read as undefined, with the reason, and a step that needs it is refused "
         "with that reason, as a step that breaks a range is.",
-        [f"{_SCENE}.undefined_pulls", f"{_SCENE}.pulls", f"{_SCENE}.step"],
+        [f"{_SCENE}.undefined_pulls", f"{_SCENE}.pulls", f"{_SCENE}._step_once"],
         [f"{_ENV}test_a_taxicab_potential_on_an_axis_is_flagged_and_the_step_refused"],
     ),
     Assumption(
@@ -186,7 +186,7 @@ ASSUMPTIONS = (
         "neither term, unless the planet is centred: that scene is inertial about the planet's "
         "centre and its bodies need neither term (A5.45). On a still planet every ground preset "
         "names the turning's largest effects as its limit (A5.27).",
-        [f"{_SCENE}.set_planet", f"{_SCENE}.step", f"{_SCENE}.add_lagrangian_system"],
+        [f"{_SCENE}.set_planet", f"{_SCENE}._step_once", f"{_SCENE}.add_lagrangian_system"],
         [
             "tests/test_simulation_systems.py::test_a_turning_planet_turns_foucaults_plane_and_"
             "refuses_a_body_of_the_world",

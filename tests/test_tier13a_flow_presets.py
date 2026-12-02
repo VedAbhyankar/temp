@@ -86,6 +86,9 @@ def test_the_explainers_have_their_sections_in_order_and_a_moment_by_moment_look
     for preset in TIER13A_FLOW_PRESETS:
         positions = [preset.explainer.find(section) for section in SECTIONS]
         assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
+        if preset.key == "TAYLOR_GREEN_COURANT_TWO":  # refused at the call: its explainer reads the refusal, no moment
+            assert "A13a.1.1" in preset.explainer, preset.key
+            continue
         assert re.search(r"^At t = [0-9.]+ s", preset.explainer, re.MULTILINE), preset.key
 
 

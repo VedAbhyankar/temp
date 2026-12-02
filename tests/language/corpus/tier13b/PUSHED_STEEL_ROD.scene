@@ -1,0 +1,16 @@
+language 1
+scene "A kilometre of steel pushed at one end"
+axes 2
+tier 13b
+step 0.001 s
+integrator velocity_verlet
+# not yet: add_chain('Steel rod', ends=...)
+# not yet: set_velocity('obj1')
+
+body "Rigid rod"
+  mass 785.0 kg
+  x (500.0, -5.0) m
+  v (0.05, 0.0) m/s
+
+stop at 0.3 s
+

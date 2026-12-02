@@ -1,0 +1,29 @@
+language 1
+scene "A ladder stands at 40°"
+axes 2
+tier 8
+step 0.001 s
+planet earth
+collisions contact
+restitution 0.0
+
+static Floor
+  shape box 6.0 m by 1.0 m
+  x (1.0, -0.5) m
+
+static Wall
+  shape box 1.0 m by 4.0 m
+  x (-0.5, 2.0) m
+
+body Ladder
+  mass 10.0 kg
+  shape box 3.0 m by 0.05 m
+  angle 2.443460952792061 rad +- 1.7763568394002505e-15 rad
+  x (1.16513635492063045 m +- 0.00000000000000145 m, 0.9833325256077835 m +- 0.0000000000000012 m)
+  v (0.0, 0.0) m/s
+
+# not yet: set_surface('obj1', 'mild steel')
+# not yet: set_surface('obj3', 'mild steel')
+# not yet: set_friction('mild steel', 'mild steel')
+stop at 0.3 s
+

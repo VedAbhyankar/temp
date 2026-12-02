@@ -66,11 +66,15 @@ def test_every_fall_on_the_earth_carries_the_uniform_fields_model_error(key):
 def test_no_fall_on_the_earth_is_given_minus_9_8_in_the_tier_0_presets():
     from pathlib import Path
 
-    source = (Path(__file__).resolve().parents[1] / "simulation/presets/tier0.py").read_text(
-        encoding="utf-8"
-    )
-    assert 'decimal("-9.8"' not in source
-    assert source.count('= -surface_pull("earth")') == 8  # one name for the Earth's pull (A0.14)
+    from simulation.presets.tier0 import TIER0_PRESETS
+
+    pulled = 0
+    for preset in TIER0_PRESETS:  # the programs of the family (Tier 0 is cut over)
+        lines = Path(preset.program).read_text(encoding="utf-8").splitlines()
+        body = [line for line in lines if line.startswith(("  a ", "accelerate "))]  # ROCKET's pull is scheduled
+        assert not any("-9.8 m/s^2" in line for line in body), preset.key
+        pulled += any("-surface_pull(earth)" in line for line in body)
+    assert pulled == 8  # one name for the Earth's pull (A0.14)
 
 
 def test_the_falls_share_one_pull_so_two_bodies_fall_at_one_rate():

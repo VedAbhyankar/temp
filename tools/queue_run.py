@@ -32,12 +32,13 @@ def main():
     start = time.time()
     while True:
         for i in range(args.slots):
-            handle = open(SLOTS / f"slot{i}.lock", "w")
+            handle = open(SLOTS / f"slot{i}.lock", "a")  # "a": a waiter's open leaves the holder's line
             try:
                 fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
                 handle.close()
                 continue
+            handle.truncate(0)
             handle.write(f"{os.getpid()} {os.getcwd()} {' '.join(command)}\n")
             handle.flush()
             print(f"queue_run: slot {i} after {time.time() - start:.0f} s waiting", file=sys.stderr)

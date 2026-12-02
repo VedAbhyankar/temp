@@ -1,0 +1,15 @@
+language 1
+scene "Chaos measured on Poincare's sections"
+axes 1
+tier 10
+step 0.01 s
+# not yet: add_lagrangian_system('Regular, from 10 degrees', 'double pendulum')
+# not yet: set_system_integrator('Regular, from 10 degrees', 'rk4')
+# not yet: add_twin('Twin of the regular', 'Regular, from 10 degrees', 'theta_1')
+# not yet: add_section('Section, regular', 'Regular, from 10 degrees', upward=..., period=...)
+# not yet: add_lagrangian_system('Chaotic, from 120 degrees', 'double pendulum')
+# not yet: set_system_integrator('Chaotic, from 120 degrees', 'rk4')
+# not yet: add_twin('Twin of the chaotic', 'Chaotic, from 120 degrees', 'theta_1')
+# not yet: add_section('Section, chaotic', 'Chaotic, from 120 degrees', upward=..., period=...)
+stop at 40.0 s
+

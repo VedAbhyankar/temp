@@ -173,7 +173,7 @@ $\sqrt{1 + 2\tau/b}$, $b$ the block length of 10 000 sweeps: a conservative fact
 
 ### The result
 
-(`simulation/presets/runs/PHI4_CRITICAL_COUPLING.json`, reproduced bit for bit by
+(`simulation/presets/runs/[PHI4_CRITICAL_COUPLING](preset:PHI4_CRITICAL_COUPLING).json`, reproduced bit for bit by
 `tests/test_tier17c_phi4_runs.py`):
 
 | pair | $\kappa_c$ | jackknife σ | σ inflated by τ |
@@ -187,6 +187,7 @@ Ising's $\nu = 1$ in two dimensions, gives $0.6928$ at infinite size. These are 
 
 ### The second-moment correlation length
 
+The run is [PHI4_CORRELATION_LENGTH](preset:PHI4_CORRELATION_LENGTH).
 (A17c.6 and A17c.7 for the estimator and the criterion). On the torus of side $L$, $V = L^2$, with
 $\chi = V\langle m^2\rangle$ and $F = \langle |\tilde\phi(p)|^2\rangle/V$ at $p = 2\pi/L$ along each axis,
 averaged over the two axes, the lattice propagator's form $Z/(\mu^2 + \sum_\mu 4\sin^2(p_\mu/2))$ gives
@@ -238,7 +239,7 @@ three-dimensional family are not built.
 
 ## The Higgs slice (17c.8 to 17c.12)
 
-A unit-length complex scalar $\phi_x = e^{i\varphi_x}$ sits on each site of the torus, and the links of the gauge field are the angles of the previous section. This is the London limit: the modulus is frozen at $\rho = 1$, and the potential's minimum on the circle $|\phi| = v = 1$ lies away from zero. The module is `physics/fields/lattice/higgs.py`; the assumptions are A17c.8 to A17c.12; the saved runs are `tools/higgs_runs.py`, read by the presets `HIGGS_LINE_AT_BETA_ZERO`, `HIGGS_KAPPA_SWEEP` and `HIGGS_ELITZUR_ZERO`.
+A unit-length complex scalar $\phi_x = e^{i\varphi_x}$ sits on each site of the torus, and the links of the gauge field are the angles of the previous section. This is the London limit: the modulus is frozen at $\rho = 1$, and the potential's minimum on the circle $|\phi| = v = 1$ lies away from zero. The module is `physics/fields/lattice/higgs.py`; the assumptions are A17c.8 to A17c.12; the saved runs are `tools/higgs_runs.py`, read by the presets [HIGGS_LINE_AT_BETA_ZERO](preset:HIGGS_LINE_AT_BETA_ZERO), [HIGGS_KAPPA_SWEEP](preset:HIGGS_KAPPA_SWEEP) and [HIGGS_ELITZUR_ZERO](preset:HIGGS_ELITZUR_ZERO).
 
 ### The action, derived
 

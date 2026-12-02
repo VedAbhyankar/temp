@@ -1,0 +1,13 @@
+language 1
+scene "Eddington's limit for the Sun and for a 100 solar-mass star"
+axes 1
+tier 19
+step 1.0 s
+
+body "The Sun at Eddington's limit"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

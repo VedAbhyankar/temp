@@ -40,6 +40,13 @@ prediction beside the measurement, and the tier that fails it is the next tier's
   Without any of these, a comparison with the figure is undecided: `simulation.data.stated(label,
   value, dimension, source)` holds it, its σ None, its basis "unknown", and `compare` gives the verdict "undecided".
   `quoted()` stays for a figure whose source states that its digits are its precision.
+- A least count is the resolution of a reading: the smallest division of the instrument, cited, or the rounding of a
+  figure computed exactly from stated inputs (the GAO's clock lag, the tick count times a known chop). Rounded to it,
+  the true value lies within half of it either side, a rectangular distribution: σ = LC/(2√3) (JCGM 100:2008,
+  F.2.2.1), `kind="least count"`, its basis "least count". It is the σ of the reading alone. It is not the σ of a
+  figure derived from estimated inputs (Newton's moon fall, from his 60 semi-diameters), of a mean whose
+  variation the digits do not show, or of a table whose scatter is larger: those take their σ from the list above,
+  or stay undecided. The last printed digit is not a least count unless the source or its instrument makes it one.
 - An upper limit is a measured bound on a size: Cavendish's exponent within 1/50 of 2, a photon's mass below
   10⁻¹⁸ eV. `simulation.data.upper_limit(label, value, confidence, dimension, source)` holds it, with the
   confidence its source states ("" where it states none). A prediction beside it is allowed when some value the
@@ -121,6 +128,33 @@ check citing the assumption that states the expansion. A fixed percentage thresh
 - The power n of the speed in the effect m v^n, with v as √h: n = 2.008 ± 0.025 (χ² = 4.8 on 3). Beside Leibniz's
   m v², 0.32σ, agrees; beside m v, 41σ, disagrees (LEIBNIZ_LIVING_FORCE). The weights 1 : 2 : 3 are taken as exact,
   for no precision of them is printed; the air over 18 inches is not carried.
+
+## Tier 1: the Moon's orbit today and YBC 7289
+
+- `LUNAR_ORBIT` (`simulation/datasets/lunar_orbit.py`), read 2026-12-01. The IERS Conventions (2010), chapter 1
+  (online text of 2017-11-06), Table 1.1: g_E = 9.7803278 ± 1e-6 m/s², a_E = 6378136.6 ± 0.1 m, J2 = 1.0826359e-3
+  ± 1e-10, μ = 0.0123000371 ± 4e-10 (all standard); Table 1.2: GRS80's nominal spin 7.292115e-5 rad/s, no
+  uncertainty. Chapter 5, eq. (5.43): the rates of F and Ω, 1739527262.847800 and −6962890.543100 ″/cy; eq.
+  (5.44): p_A = 0.02438175 rad/cy, L_E = 628.3075849991 rad/cy. Chapront, Chapront-Touzé, Francou and Shelus
+  (13th International Laser Ranging Workshop, 2002): the LLR correction to the precession constant, −0.302 ±
+  0.003 ″/cy. The sidereal mean motion is d(F + Ω)/dt − dp/dt, the month 2π/n = 2360591.5580 s = 27.32166155 d,
+  σ 4.1e-6 s from the 0.003 ″/cy. JPL's Planetary Satellite Mean Elements: the Moon's a = 384400. km and e = 0.0554
+  of the precessing ellipse fitted to DE405/LE405, each half its last printed digit as a maximum.
+- The Moon's centripetal acceleration 4π²a/T² = 2.723337 ± 0.000002 mm/s² beside g_E (a_E/a)² = 2.692615 mm/s².
+  The bare law's omitted shares, each derived in `inverse_square_terms`: the Moon's mass μ = +0.01230, the Earth's
+  spin ω²a_E/g_E = +0.00347, its figure −(3/2)J2 = −0.00162, the Sun's tide −(1/2)(n_E/n)² = −0.00280, the
+  eccentricity's choice of radius (3/2)e² = 0.00460; in quadrature 0.01396 of the prediction, 0.0376 mm/s²: 0.82σ,
+  agrees. The first four put back: 2.723106 mm/s², model error the eccentricity's share and the Sun's next order
+  (n_E/n)³ in quadrature, 0.0126 mm/s²: 0.018σ, agrees (MOON_CENTRIPETAL).
+- Not read: Park et al. 2021 (AJ 161, 105; only JPL's astro_par page with its DE440 GMs was reached), the ELP/MPP02
+  paper (A&A 404, 735, refused the fetch) and Chapront et al. 2002 in A&A 387, 700 (the workshop text was read).
+  The precession of eq. (5.44) is Kinoshita and Souchay's, close to IAU 1976's, which the LLR correction amends.
+- `YBC_7289` (`simulation/datasets/ybc_7289.py`). The tablet's numbers as CDLI's transliteration of P255048 (MCT
+  042, YBC 07289) prints them, read 2026-12-01: obverse 30, 1.24.51.10 and 42.25.35. Neugebauer and Sachs 1945 and
+  Fowler and Robson 1998 (Historia Mathematica 25, 366-378) were not read: ScienceDirect refused the fetch, and the
+  one other copy found sat on a server whose certificate did not match. Least count one unit in the last place;
+  σ = (u/2)/√3. 1;24,51,10 = 1.41421296 ± 1.3e-6 beside √2: 0.45σ, agrees; 42;25,35 = 42.4263889 ± 8.0e-5 beside
+  30√2: 0.22σ, agrees (YBC_7289_DIAGONAL).
 
 ## Electrons as waves (14a)
 

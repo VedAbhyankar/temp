@@ -27,11 +27,15 @@ class World:
     law: a Law. method: a name in METHODS.
     """
 
-    def __init__(self, bodies, law, method):
-        """A World of `bodies` under `law`, begun at the bodies as they are."""
+    def __init__(self, bodies, law, method, seed=True):
+        """A World of `bodies` under `law`, begun at the bodies as they are.
+
+        seed: whether the start's ranges are seeded as inputs of the sensitivity (A5.23), or
+        held in its enclosure (sensitivity.Sensitivity, seed=False), at every restart.
+        """
         if method not in laws_module.METHODS:
             raise ValueError(f"an integrator is one of {sorted(laws_module.METHODS)}, not {method!r}")
-        self.bodies, self.law, self.method = list(bodies), law, method
+        self.bodies, self.law, self.method, self.seed = list(bodies), law, method, seed
         self.restart()
 
     def restart(self):
@@ -55,7 +59,7 @@ class World:
         self.steps_past_turn = 0
         self.estimate_left = self.left_by = None
         starts = [c for b in self.bodies for c in b.x] + [c for b in self.bodies for c in b.v]
-        self.sensitivity = sensitivity.Sensitivity(starts)
+        self.sensitivity = sensitivity.Sensitivity(starts, self.seed)
 
     def masses(self):
         """The bodies' masses, in their order."""

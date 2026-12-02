@@ -1,0 +1,8 @@
+language 1
+scene "Stern and Gerlach's silver beam"
+axes 1
+tier 14c
+step 0.001 s
+# not yet: add_spin_beam('silver', n_atoms=..., seed=..., state=..., magnet_axis=..., batch=...)
+stop at 0.04 s
+

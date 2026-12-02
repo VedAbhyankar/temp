@@ -53,6 +53,9 @@ class SavedRun:
         return f"SavedRun(stop={self.stop!r}, moments={self.moments!r}, seed={self.seed})"
 
 
+SAVED_RUNS = {}  # key -> SavedRun: the runs a program's `saved "KEY"` annotation names (section 2.7); none for Tier 0
+
+
 def code_files(preset):
     """The files whose content the hash covers: every Python file under mathematics/, physics/ and under
     simulation/ outside its presets, which compute; and of the presets, the preset's own module,

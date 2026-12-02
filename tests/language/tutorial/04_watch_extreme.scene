@@ -1,0 +1,19 @@
+language 1
+scene "A watch on the top of a throw"
+
+tier 0
+
+axes 1
+step 0.001 s
+
+body Ball
+  x 0.0 m
+  v 14.7 m/s
+  a -surface_pull(earth)
+
+watch peak: Ball.x max
+watch ground: Ball.x reaches 0.0 m
+
+stop when ground
+
+ask when_peak = peak.time

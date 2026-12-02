@@ -1,0 +1,24 @@
+language 1
+scene "One launch written two ways"
+
+tier 1
+
+axes 2
+step 0.001 s
+
+body Polar
+  x (0.0, 0.0) m
+  v polar(20 m/s, 45 deg)
+  a (0.0 m/s^2, -surface_pull(earth))
+body Components
+  x (0.0, 0.0) m
+  v (14.142135623730951, 14.142135623730951) m/s
+  a (0.0 m/s^2, -surface_pull(earth))
+
+watch polar_lands: Polar.y reaches 0.0 m
+watch components_lands: Components.y reaches 0.0 m
+
+stop when polar_lands
+
+ask polar_range = Polar.x at polar_lands
+ask components_range = Components.x at components_lands

@@ -1,0 +1,20 @@
+language 1
+scene "Skaters pushing apart"
+axes 2
+tier 3
+step 0.001 s
+
+body "Light skater"
+  mass 50.0 kg
+  x (-0.5, 0.0) m
+  v (0.0, 0.0) m/s
+
+body "Heavy skater"
+  mass 100.0 kg
+  x (0.5, 0.0) m
+  v (0.0, 0.0) m/s
+
+# not yet: set_force_pair('obj1', 'obj2', 'push')
+# not yet: schedule_force_pair('obj1', 'obj2', 'push')
+stop at 3.0 s
+

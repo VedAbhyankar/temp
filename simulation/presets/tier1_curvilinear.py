@@ -18,7 +18,17 @@ from physics.kinematics import curvilinear
 from mathematics.angles import PI, degrees, polar
 from physics.kinematics.polygon import polygon_path
 from mathematics.vector import Y_HAT2, Vector, Vector2
+from simulation.data import ModelError
 from simulation.datasets.huygens_centrifuga import HUYGENS_FALL, HUYGENS_G
+from simulation.datasets.lunar_orbit import (
+    LUNAR_ORBIT,
+    centripetal_from_orbit,
+    corrected_pull,
+    corrected_terms,
+    inverse_square_terms,
+    quadrature,
+    surface_pull_scaled,
+)
 from simulation.datasets.moon_test import (
     NEWTON_MOON,
     MOON_MEAN_DISTANCE,
@@ -182,6 +192,38 @@ def _newton_moon_evidence(scene):
     return [(theory, prediction, NEWTON_MOON["Newton's moon test, the Moon's fall in one minute"])]
 
 
+def _moon_inverse_square_evidence(scene):
+    """Evidence: the Moon's centripetal acceleration 4 pi^2 a / T^2, from JPL's mean distance and
+    the IERS sidereal month, beside the surface pull g_E carried out by the inverse square,
+    g_E (a_E / a)^2 (IERS Table 1.1). The bare law's model error is its omitted shares in
+    quadrature: the Moon's mass, the Earth's spin and figure, the Sun's tide, the eccentricity
+    (lunar_orbit.inverse_square_terms); the second row puts the first four back and keeps the
+    eccentricity and the Sun's next order (A0.40, item 72)."""
+    measurement = centripetal_from_orbit()
+    distance = LUNAR_ORBIT["The Moon's mean distance, the semimajor axis of JPL's mean ellipse (DE405/LE405)"].value
+    bare = surface_pull_scaled(distance)
+    terms = inverse_square_terms()
+    bare_error = ModelError(
+        bare * quadrature([share for _, share in terms]),
+        "first omitted term",
+        "lunar_orbit.inverse_square_terms: " + "; ".join(name for name, _ in terms)
+        + ", in quadrature; mu, J2 and g_E from IERS 2010 Table 1.1, the spin from Table 1.2, "
+        "e from JPL's mean elements, n_E / n from IERS eqs. (5.43) and (5.44)",
+    )
+    corrected = corrected_pull(distance)
+    corrected_error = ModelError(
+        corrected * quadrature(corrected_terms()),
+        "first omitted term",
+        "lunar_orbit.corrected_terms: the eccentricity's (3/2) e^2 and the Sun's (n_E/n)^3, in quadrature",
+    )
+    return [
+        ("Inverse square: g_E (a_E / a)^2, the surface pull carried to the Moon", bare, measurement,
+         bare_error),
+        ("Inverse square with the Moon's mass, the Earth's spin and figure, and the Sun's tide",
+         corrected, measurement, corrected_error),
+    ]
+
+
 def _preset(key, name, description, build, focus, strobe, evidence=None, no_evidence=None):
     return Preset(key, name, description, build, focus=focus, view="plane",
                   strobe=decimal(strobe, SECOND), tier=1, evidence=evidence,
@@ -208,7 +250,8 @@ TIER1_CURVILINEAR_PRESETS = [
             "at the ground it stops, and ρ shrinks to zero.", cycloid_cusp, "Valve", "0.05", no_evidence="an idealized motion on a given curve with the scenario's own numbers: no measured motion is modelled"),
     _preset("MOON_CENTRIPETAL", "The Moon's centripetal acceleration",
             "384 400 km from the Earth, once round in 27.3217 days: 1.0232 km/s and 2.7233 mm/s² "
-            "toward the Earth.", moon_centripetal, "Moon", "86400"),
+            "toward the Earth.", moon_centripetal, "Moon", "86400",
+            evidence=_moon_inverse_square_evidence),
     _preset("MOON_CENTRIPETAL_AS_NEWTON", "The Moon's centripetal acceleration, as Newton had it",
             "60 Earth semidiameters by Picard's radius, once round in 27 d 7 h 43 min: about "
             "1018 m/s and 2.7086 mm/s², 0.54 % below the modern run.", moon_as_newton, "Moon",

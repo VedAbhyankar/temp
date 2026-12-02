@@ -1,0 +1,22 @@
+language 1
+scene "A kick in a crosswind"
+axes 3
+tier 2
+step 0.001 s
+planet earth
+
+body "Kick in still air"
+  mass 0.45 kg
+  x (0.0, 0.0, 0.0) m
+  v (14.142135623730953 m/s +- 0.000000000000019 m/s, 14.142135623730951 m/s +- 0.000000000000015 m/s, 0.0 m/s)
+
+watch w1: "Kick in still air".y reaches 0.0 m
+body "Kick in a crosswind"
+  mass 0.45 kg
+  x (0.0, 0.0, 0.0) m
+  v (14.142135623730953 m/s +- 0.000000000000019 m/s, 14.142135623730951 m/s +- 0.000000000000015 m/s, 0.0 m/s)
+
+watch w2: "Kick in a crosswind".y reaches 0.0 m
+force wind on "Kick in a crosswind" = (0.0, 0.0, 1.0) N
+stop when w2
+

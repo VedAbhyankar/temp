@@ -1,0 +1,8 @@
+language 1
+scene "Einstein's relation: the wandering and the drift"
+axes 2
+tier 12
+step 7e-11 s
+# not yet: add_einstein_pairs('Heavy disc', step=..., settle=..., duration=..., start=..., pairs=..., seed=..., stored=...)
+stop at 0.0000000084 s +- 0.000000000000000000000002 s
+

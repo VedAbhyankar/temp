@@ -1,4 +1,9 @@
+language 1
 scene "A clock without a least count"
+  description "A register that keeps a tenth of a second as the real number it is has no lag: the Patriot's gate holds for ever, and the 575.5 m of the 100th hour is the price of 23 binary places."
+  follow "Range gate"
+  view horizontal
+  no_evidence "an alternate universe: a switch of the scene changes the register; the Patriot's measured gate belongs to PATRIOT_CLOCK, and this world keeps its own register"
 axes 1
 tier 0
 bend A0.44 exact
@@ -7,12 +12,12 @@ clock register 0.1 s places 23
 
 body Scud
   x 0.0 m
-  v 1676.4 m/s +- 6.821210263296962e-13 m/s
+  v 1676.4 m/s (1676.3999999999994 to 1676.4000000000008)
   a 0.0 m/s^2
 
 body "Range gate"
   x 0.0 m
-  v 1676.4 m/s +- 1.5916157281026244e-12 m/s
+  v 1676.4 m/s (1676.3999999999987 to 1676.4000000000017)
   a 0.0 m/s^2
 
 stop at 360000.0 s

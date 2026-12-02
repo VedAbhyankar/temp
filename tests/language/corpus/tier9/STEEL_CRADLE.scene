@@ -1,0 +1,98 @@
+language 1
+scene "A cradle of steel balls"
+axes 2
+tier 9
+step 5e-07 s
+integrator velocity_verlet
+collisions elastic
+
+body "Rigid 1"
+  mass 0.0642 kg
+  radius 0.0125 m
+  x (-1e-05, 0.06) m
+  v (0.5, 0.0) m/s
+
+body "Rigid 2"
+  mass 0.0642 kg
+  radius 0.0125 m
+  x (0.0251000000000000035 m +- 0.0000000000000000035 m, 0.06 m)
+  v (0.0, 0.0) m/s
+
+body "Rigid 3"
+  mass 0.0642 kg
+  radius 0.0125 m
+  x (0.050200000000000005 m +- 0.000000000000000005 m, 0.06 m)
+  v (0.0, 0.0) m/s
+
+body "Rigid 4"
+  mass 0.0642 kg
+  radius 0.0125 m
+  x (0.075300000000000015 m +- 0.000000000000000015 m, 0.06 m)
+  v (0.0, 0.0) m/s
+
+body "Rigid 5"
+  mass 0.0642 kg
+  radius 0.0125 m
+  x (0.100400000000000015 m +- 0.000000000000000015 m, 0.06 m)
+  v (0.0, 0.0) m/s
+
+body "Gaps 1"
+  mass 0.0642 kg
+  x (-1e-05, 0.03) m
+  v (0.5, 0.0) m/s
+
+body "Gaps 2"
+  mass 0.0642 kg
+  x (0.0251000000000000035 m +- 0.0000000000000000035 m, 0.03 m)
+  v (0.0, 0.0) m/s
+
+body "Gaps 3"
+  mass 0.0642 kg
+  x (0.050200000000000005 m +- 0.000000000000000005 m, 0.03 m)
+  v (0.0, 0.0) m/s
+
+body "Gaps 4"
+  mass 0.0642 kg
+  x (0.075300000000000015 m +- 0.000000000000000015 m, 0.03 m)
+  v (0.0, 0.0) m/s
+
+body "Gaps 5"
+  mass 0.0642 kg
+  x (0.100400000000000015 m +- 0.000000000000000015 m, 0.03 m)
+  v (0.0, 0.0) m/s
+
+# not yet: add_contact_spring('Gaps contact 1', 'obj6', second_id=..., law=..., modulus=..., radius=...)
+# not yet: add_contact_spring('Gaps contact 2', 'obj7', second_id=..., law=..., modulus=..., radius=...)
+# not yet: add_contact_spring('Gaps contact 3', 'obj8', second_id=..., law=..., modulus=..., radius=...)
+# not yet: add_contact_spring('Gaps contact 4', 'obj9', second_id=..., law=..., modulus=..., radius=...)
+body "Touching 1"
+  mass 0.0642 kg
+  x (-1e-05, 0.0) m
+  v (0.5, 0.0) m/s
+
+body "Touching 2"
+  mass 0.0642 kg
+  x (0.025, 0.0) m
+  v (0.0, 0.0) m/s
+
+body "Touching 3"
+  mass 0.0642 kg
+  x (0.05, 0.0) m
+  v (0.0, 0.0) m/s
+
+body "Touching 4"
+  mass 0.0642 kg
+  x (0.075000000000000005 m +- 0.000000000000000015 m, 0.0 m)
+  v (0.0, 0.0) m/s
+
+body "Touching 5"
+  mass 0.0642 kg
+  x (0.1, 0.0) m
+  v (0.0, 0.0) m/s
+
+# not yet: add_contact_spring('Touching contact 1', 'obj11', second_id=..., law=..., modulus=..., radius=...)
+# not yet: add_contact_spring('Touching contact 2', 'obj12', second_id=..., law=..., modulus=..., radius=...)
+# not yet: add_contact_spring('Touching contact 3', 'obj13', second_id=..., law=..., modulus=..., radius=...)
+# not yet: add_contact_spring('Touching contact 4', 'obj14', second_id=..., law=..., modulus=..., radius=...)
+stop at 0.0014 s
+

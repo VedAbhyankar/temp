@@ -1,0 +1,9 @@
+language 1
+scene "A drop of dye in a stream, at half the Courant number"
+axes 1
+tier 13a
+step 1.0 s
+# not yet: add_brownian_grains('Fluorescein in a stream, 0.577 nm', axes=..., seed=..., drift=...)
+# not yet: add_field('Fluorescein grid in a stream', speed=..., centre=...)
+stop at 15.0 s
+

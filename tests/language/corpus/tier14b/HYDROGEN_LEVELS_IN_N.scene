@@ -1,0 +1,13 @@
+language 1
+scene "The levels of hydrogen fall as 1 over n squared"
+axes 1
+tier 14b
+step 1.0 s
+
+body "Hydrogen, n = 1 to 5"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

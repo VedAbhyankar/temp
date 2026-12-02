@@ -1,0 +1,8 @@
+language 1
+scene "The precession of the equinoxes"
+axes 3
+tier 6
+step 21600.0 s
+# not yet: add_body_in_space('Earth', orientation=..., orbiters=..., watch=...)
+stop at 31557600.0 s
+

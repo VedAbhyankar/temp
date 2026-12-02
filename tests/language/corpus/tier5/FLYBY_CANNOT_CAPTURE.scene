@@ -1,0 +1,21 @@
+language 1
+scene "A flyby cannot capture"
+axes 2
+tier 5
+step 240.0 s
+integrator velocity_verlet
+gravitation on
+
+body Earth
+  gm 398600441522203.8 m^3/s^2 +- 2400000 m^3/s^2
+  radius 6371008.799999999813735485076904296875 m
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+body Visitor
+  mass 1000.0 kg
+  x (-300000000.0, 100000000.0) m
+  v (2000.0, 0.0) m/s
+
+stop at 320000.0 s
+

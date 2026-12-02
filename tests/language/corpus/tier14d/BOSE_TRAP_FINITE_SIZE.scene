@@ -1,0 +1,13 @@
+language 1
+scene "A trap of 100000 atoms, and the shift its size makes"
+axes 1
+tier 14day
+step 1.0 s
+
+body "Rb-87 cloud in a trap, at rest"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

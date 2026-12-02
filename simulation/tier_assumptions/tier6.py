@@ -23,7 +23,7 @@ ASSUMPTIONS = (
         "Torques by name",
         "A rigid body's named torques act from when they are set until changed or ended, each "
         "step, beside its forces; their sum over the moment of inertia turns it.",
-        [f"{_SCENE}.set_torque", f"{_SCENE}.torques", f"{_SCENE}.step"],
+        [f"{_SCENE}.set_torque", f"{_SCENE}.torques", f"{_SCENE}._step_once"],
         [f"{_TURN}test_a_wheel_turned_by_a_motor_is_checked_every_step_and_reset_to_its_start"],
     ),
     Assumption(
@@ -37,7 +37,7 @@ ASSUMPTIONS = (
             f"{_SCENE}._spin",
             f"{_SCENE}._set_spin",
             f"{_SCENE}._validate",
-            f"{_SCENE}.step",
+            f"{_SCENE}._step_once",
             "simulation.scene.Spin",
         ],  # fmt: skip
         [

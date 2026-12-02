@@ -1,0 +1,28 @@
+language 1
+scene "A ball launched at 45 degrees, filmed"
+
+tier 1
+
+axes 2
+step 0.001 s
+
+model error "the uniform field over the flight" 3.141357329577795e-05 m/s^2 (3.1413573106634685e-05 to 3.14135734849212e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the field's turning over the flight" 6.279631874730096e-05 m/s^2 (6.279631836920005e-05 to 6.279631912540184e-05) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+
+body Ball
+  x (0.0, 0.0) m
+  v polar(20 m/s, 45 deg)
+  a (0.0 m/s^2, -surface_pull(earth))
+
+watch w1: Ball.v.y reaches 0.0 m/s
+watch w2: Ball.y reaches 0.0 m
+
+stop when w2
+
+film fps 30 size 1280 x 720
+shot layout plane from 0 s to 2.9 s seconds 6
+caption at 0 s "A ball leaves the ground at 20 m/s, 45 degrees above the horizontal."
+caption at 3 s "It rises while its upward speed lasts, and falls under the Earth's pull."
+still at 0.5 s
+still at 3 s
+still at 5.5 s

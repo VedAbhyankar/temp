@@ -1,0 +1,27 @@
+language 1
+scene "Kicks in three directions"
+axes 3
+tier 3
+step 0.001 s
+planet earth
+
+body "Low kick"
+  mass 0.45 kg
+  x (0.0, 0.0, 0.0) m
+  v (17.320508075688775 m/s +- 0.000000000000015 m/s, 10 m/s +- 0.000000000000012 m/s, 0.0 m/s)
+
+watch w1: "Low kick".y reaches 0.0 m
+body "Kick turned 30 degrees"
+  mass 0.45 kg
+  x (0.0, 0.0, 0.0) m
+  v (12.247448713915892 m/s +- 0.000000000000028 m/s, 14.142135623730951 m/s +- 0.000000000000015 m/s, 7.0710678118654765 m/s +- 0.0000000000000185 m/s)
+
+watch w2: "Kick turned 30 degrees".y reaches 0.0 m
+body "High kick turned back 45 degrees"
+  mass 0.45 kg
+  x (0.0, 0.0, 0.0) m
+  v (7.07106781186547905 m/s +- 0.00000000000002395 m/s, 17.320508075688772 m/s +- 0.000000000000018 m/s, -7.0710678118654785 m/s +- 0.0000000000000215 m/s)
+
+watch w3: "High kick turned back 45 degrees".y reaches 0.0 m
+stop when w3
+

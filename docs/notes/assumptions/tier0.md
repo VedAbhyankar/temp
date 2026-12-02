@@ -29,7 +29,7 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A0.23 | 0 | simulation | Bodies never act on one another | S0.2 |
 | A0.24 | 0 | simulation | Every run starts at t = 0 | S0.3 |
 | A0.25 | 0 | simulation | Edits at the start set the start | S0.4 |
-| A0.26 | 0 | simulation | Scheduled changes add to the acceleration and land on a step | S0.5 |
+| A0.26 | 0 | simulation | Scheduled changes add to the acceleration | S0.5 |
 | A0.27 | 0 | simulation | Events are noticed at a step's end | S0.6 |
 | A0.28 | 0 | simulation | Every event has a proven window | S0.7 |
 | A0.29 | 0 | simulation | Every step is checked | S0.8 |
@@ -43,13 +43,13 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A0.37 | 0 | simulation | What depends on a body leaves with it | S0.16 |
 | A0.38 | 0 | simulation | Events pair in order | S0.17 |
 | A0.39 | 0 | simulation | A refusal names the assumptions it enforces | - |
-| A0.40 | 0 | simulation | Measured figures keep their uncertainty; comparisons with them are statistical | - |
+| A0.40 | 0 | simulation | Measured figures keep their uncertainty | - |
 | A0.41 | 0 | engine | Current is a base dimension, in amperes | - |
 | A0.42 | 0 | engine | Temperature is a base dimension, in kelvins | - |
-| A0.43 | 0 | simulation | A scene's universe: an assumption bent is bent where it is enforced | - |
-| A0.44 | 0 | engine | A register keeps a set count of binary places | - |
-| A0.45 | 0 | engine | A velocity may be given by place: the rate law v = k x | - |
+| A0.43 | 0 | simulation | A bend is read where it is enforced | - |
+| A0.44 | 0 | engine | A register keeps a set count of places | - |
+| A0.45 | 0 | engine | Velocity given by place, v = kx | - |
 | A0.46 | 0 | simulation | A clock register counts whole ticks | - |
-| A0.47 | 0 | simulation | A body on a rate law moves by its law alone | - |
-| A0.48 | 0 | engine | A bare number leaves a quantity only when exact | - |
-| A0.49 | 0 | engine | One named check for every refusal, on one thread | - |
+| A0.47 | 0 | simulation | A rate body moves by its law alone | - |
+| A0.48 | 0 | engine | A bare number only when exact | - |
+| A0.49 | 0 | engine | One named check for every refusal | - |

@@ -1,0 +1,25 @@
+language 1
+scene "Cruising on a lattice"
+  description "On a lattice of 1 mm cells with a tick of 1 ms, a speed is a whole number of cells a tick: 10 m/s and 1 m/s exist, and 0.5 m/s, half a cell a tick, is refused. The fast body reaches 100 m in 10 s, the slow one in 100 s."
+  follow "Fast"
+  view horizontal
+  no_evidence "an alternate universe: a switch of the scene bends the law, and no measured motion of our universe is modelled"
+axes 1
+tier 0
+step 0.001 s
+bend A0.2 0.001 m
+
+body Fast
+  x 0.0 m
+  v 10.0 m/s
+  a 0.0 m/s^2
+
+body Slow
+  x 0.0 m
+  v 1.0 m/s
+  a 0.0 m/s^2
+
+watch w1: Fast.x reaches 100.0 m
+watch w2: Slow.x reaches 100.0 m
+stop when w2
+

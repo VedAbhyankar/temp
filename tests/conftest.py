@@ -17,9 +17,6 @@ import pytest
 # does not change from run to run or with the order of collection, and a preset added later
 # is in the sample or in the night by its own id without moving the others.
 NIGHTLY_SAMPLE = {
-    "test_language.py": {
-        "test_round_trip_reads_what_the_preset_reads": 3,
-    },
     "test_lessons.py": {
         "test_every_linked_preset_previews_without_error": 12,
         "test_every_preset_a_lesson_links_to_builds_and_a_click_on_its_link_loads_that_very_scene": 12,

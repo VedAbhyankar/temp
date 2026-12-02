@@ -1,0 +1,20 @@
+language 1
+scene "A ball thrown straight up"
+
+tier 0
+
+axes 1
+step 0.001 s
+
+body Ball
+  x 0.0 m
+  v 14.7 m/s
+  a -surface_pull(earth)
+
+watch top: Ball.v.x reaches 0.0 m/s
+watch ground: Ball.x reaches 0.0 m
+
+stop when ground
+
+ask height = Ball.x at top
+ask highest = Ball.x max

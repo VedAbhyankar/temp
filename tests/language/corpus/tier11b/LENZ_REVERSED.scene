@@ -1,0 +1,16 @@
+language 1
+scene "A world with Lenz's law reversed: the current runs away"
+axes 1
+tier 11b
+step 2e-05 s
+
+body Magnet
+  x 0.15 m
+  v -1.0 m/s
+  a 0.0 m/s^2
+
+# not yet: add_ring('Ring')
+# not yet: carry_magnet("Magnet's moment", 'obj1')
+# not yet: set_lenz_sign()
+stop at 0.003 s
+

@@ -1,0 +1,22 @@
+language 1
+scene "A glancing hit whose impulses are no pair"
+axes 2
+tier 7
+step 0.0001 s
+collisions contact
+bend A4.3 0.5
+
+body "Cue ball"
+  mass 0.17 kg
+  shape disc 0.0285 m
+  x (-0.5, 0.0) m
+  v (2.0, 0.0) m/s
+
+body "Object ball"
+  mass 0.17 kg
+  shape disc 0.0285 m
+  x (0.0, -0.0285) m
+  v (0.0, 0.0) m/s
+
+stop at 0.5 s
+

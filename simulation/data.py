@@ -138,7 +138,16 @@ def compare(theory, prediction, measurement, model_error=None):
     if model_error is not None:  # A0.40: independent errors add in quadrature
         combined = sqrt(sigma * sigma + model_error.size * model_error.size)
         sigma = combined
-    ratio = abs(prediction - measurement.value) / sigma
+    # data.md: the least separation is the one the prediction's range allows. A value range that is a
+    # least count (HUYGENS_FALL's) is sigma's own figure, and counting it too would count one error
+    # twice, so such a value enters at its nominal figure. A decimal's own enclosure, the few ulps of
+    # binary64 that hold the printed figure, is no uncertainty and stays: "0.70" is not a binary64
+    # number, and a separation of exactly 3 sigma in the decimals stays at 3 (LEONARDOS_QUARTER).
+    value = measurement.value
+    representation = 4.0 * math.ulp(abs(value.value)) if value.value else 0.0
+    if (value.upper - value.lower) / 2.0 > representation:
+        value = Quantity(value.value, value.dimension)
+    ratio = abs(prediction - value) / sigma
     least = max(ratio.lower, 0.0)
     if least <= SIGMAS:  # A0.40: some value the prediction allows lies within SIGMAS sigma
         verdict = "agrees"

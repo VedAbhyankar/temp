@@ -105,7 +105,8 @@ FALLING = Dataset(
             None,
             BESSEL_1832,
             "Printed in Paris lines, a line 1/864 of a toise of 1.949036 m: 0.994404 m, "
-            "g = pi^2 L / s^2.",
+            "g = pi^2 L / s^2. Printed to four places of a line with no resolution cited: no "
+            "sigma, undecided.",
             "unknown",
         ),
         Measurement(
@@ -149,21 +150,26 @@ FALLING = Dataset(
             "2.75 x 10^-15.",
             "stated",
         ),
+        # printed to the milligram with no resolution cited: a statement, no sigma (undecided)
         stated(
             "MICROSCOPE's platinum mass",
             "0.401706",
             KILOGRAM,
             TOUBOUL_2017,
-            note="The inner test mass of the instrument SUEP, Pt/Rh, weighed before launch.",
+            note="The inner test mass of the instrument SUEP, Pt/Rh, weighed before launch. "
+            "Printed to the milligram; no uncertainty printed in the text read: undecided.",
         ),
         stated(
             "MICROSCOPE's titanium mass",
             "0.300939",
             KILOGRAM,
             TOUBOUL_2017,
-            note="The outer test mass of SUEP, Ti/Al, weighed before launch.",
+            note="The outer test mass of SUEP, Ti/Al, weighed before launch. Printed to the "
+            "milligram; no uncertainty printed in the text read: undecided.",
         ),
     ],
     note="Newton's, Bessel's and the active-mass figures are bounds with no stated "
-    "confidence; Eotvos's mean, Eot-Wash's and MICROSCOPE's are standard uncertainties. The masses enter Aristotle's prediction and are printed without one.",
+    "confidence; Eotvos's mean, Eot-Wash's and MICROSCOPE's are standard uncertainties. "
+    "Bessel's pendulum and MICROSCOPE's two masses are printed to digits with no resolution "
+    "cited, so they are statements. The masses enter Aristotle's prediction.",
 )

@@ -1,72 +1,719 @@
-"""The syntax tree and the language's error (language.md, 5.2 and 5.6).
+"""The tokens and the syntax tree of the scene language, version 1 (language_spec.md, sections 1.2 and 2.2 to 2.6).
 
-Each statement and expression kind is a class with __slots__, made by node(): it carries the line and
-column where it begins, and its fields. A LanguageError names the file, the line, the column, what is
-wrong and the fix, in that order, in the word style of docs/guides/project-style.md.
+A token is its kind, its text as written and its span. A tree node is a frozen dataclass with one class for each of the
+49 productions of sections 2.2 to 2.6 that have a node, named in CamelCase from the production's name. The two
+left-factored forms of section 2.5 (expr_after_name, expr_not_name) are the parser's alone and have no node: a name
+that begins an expression is an Expr, as its production gives it.
+
+A node keeps a field for each part of its production that the tree needs: the chosen token or node of a choice, a
+tuple for a repetition, None for an option that is absent. Keywords are not kept, since the node's class says them.
+
+Every node has `comments`: the texts of the comments the parser attaches to it (L3), in order, on the node its token
+begins. Comments are compared (K2). Spaces and blank lines are not kept. Every node has `span`, which is left out of
+equality (K2): two trees that differ only in where their text stands are equal.
 """
 
+from __future__ import annotations
 
-class LanguageError(Exception):
-    """A program the language refuses, at its line and column."""
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Optional, Union
 
-    def __init__(self, path, line, col, message, fix):
-        self.path, self.line, self.col, self.message, self.fix = path, line, col, message, fix
-        super().__init__(f"{path}:{line}:{col}: {message}\n  {fix}")
-
-
-class Node:
-    """A tree node: the line and column it begins at, and its fields by name."""
-
-    __slots__ = ("line", "col")
-    fields = ()
-
-    def __init__(self, line, col, *values):
-        self.line, self.col = line, col
-        for name, value in zip(self.fields, values):
-            setattr(self, name, value)
-
-    def __repr__(self):
-        shown = ", ".join(f"{name}={getattr(self, name)!r}" for name in self.fields)
-        return f"{type(self).__name__}({shown})"
+from mathematics.quantity import Dimension
 
 
-def node(name, *fields):
-    """A class of tree nodes with these fields, each stored in its own slot."""
-    return type(name, (Node,), {"__slots__": fields, "fields": fields})
+@dataclass(frozen=True)
+class Span:
+    """Where a token or a node stands: its first and last line and column, counted from 1, both ends included (E1)."""
+
+    start_line: int
+    start_col: int
+    end_line: int
+    end_col: int
 
 
-# Statements.
-Program = node("Program", "statements")
-Header = node("Header", "title")
-Setting = node("Setting", "name", "value")  # tier, step, axes, integrator, planet, ...
-Body = node("Body", "kind", "name", "props")  # kind: "body" or "static"
-Prop = node("Prop", "name", "value")  # mass, x, v, a, radius, charge, ...; value an expression or Shape
-Shape = node("Shape", "kind", "dims")  # disc R; box W by H; dumbbell L; ring R
-Force = node("Force", "name", "body", "value", "start", "end")  # start, end: expressions or None
-Path = node("Path", "name", "props")  # path NAME, a block of `kind` and its defining quantities (A1.20, A1.25)
-Accelerate = node("Accelerate", "body", "value", "start", "end")  # a scheduled change of a body's acceleration (A0.26)
-ClockRegister = node("ClockRegister", "tick", "places")  # the clock kept in a fixed-point register (A0.44, A0.46)
-Watch = node("Watch", "label", "reading", "op", "value", "axis")  # op: "reaches", "max", "min", "meets"
-Stop = node("Stop", "at", "watch")  # at: an expression, or None; watch: a name, or None
-Ask = node("Ask", "label", "question", "moment", "as_text")
-Between = node("Between", "first", "second")  # the question "angle between A and B"
-Compare = node("Compare", "value", "against", "as_text")
-Laws = node("Laws", "names")
-Param = node("Param", "name", "value", "low", "high")
-Let = node("Let", "name", "value")
-Bend = node("Bend", "assumption", "value")  # a bent assumption, its id, and its value (a number, a name, on or off)
-ModelError = node("ModelError", "label", "size", "basis", "source")  # carry_model_error: a truncated theory's error
-Unbuilt = node("Unbuilt", "keyword")  # a statement of the grammar whose lowering is not built yet
+class TokenKind(Enum):
+    """The token classes of section 1.2, and the operators and punctuation of the grammar."""
 
-# Expressions.
-Number = node("Number", "text")  # a decimal as written, kept as text
-Quantity = node("Quantity", "text", "unit", "uncertainty")  # unit: a tuple of (name, exponent, sign)
-Vector = node("Vector", "items", "unit")
-Reading = node("Reading", "parts")  # a body or event, then its properties: ("Ball", "v", "y")
-Name = node("Name", "name")
-Text = node("Text", "value")  # a quoted string, as a name of a body or a label
-Call = node("Call", "name", "args")
-Binary = node("Binary", "op", "left", "right")
-Negate = node("Negate", "operand")
-Power = node("Power", "base", "exponent")
-Moment = node("Moment", "value")  # "each top" carries the name; an expression carries itself
+    ASSUMPTION = "ASSUMPTION"
+    NUMBER = "NUMBER"
+    LABEL = "LABEL"
+    NAME = "NAME"
+    KEYWORD = "KEYWORD"
+    UNIT = "UNIT"
+    STRING = "STRING"
+    NEWLINE = "NEWLINE"
+    INDENT = "INDENT"
+    DEDENT = "DEDENT"
+    EOF = "EOF"
+    PLUS_MINUS = "+-"
+    PLUS = "+"
+    MINUS = "-"
+    STAR = "*"
+    SLASH = "/"
+    CARET = "^"
+    LPAREN = "("
+    RPAREN = ")"
+    LBRACKET = "["
+    RBRACKET = "]"
+    COMMA = ","
+    COLON = ":"
+    DOT = "."
+    EQUALS = "="
+
+
+@dataclass(frozen=True)
+class Token:
+    """A token: its class, the text as written (L8 keeps a number as text), and its span."""
+
+    kind: TokenKind
+    text: str
+    span: Span = field(compare=False)
+
+
+# ---- Programs and statements (section 2.2) -------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class File:
+    """file = version ( scene_file | part_file ) EOF ;"""
+
+    version: Optional[Version]  # None where the first line is no version line (E101 from the lexer)
+    body: Union[SceneFile, PartFile]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Version:
+    """version = "language" INTEGER NEWLINE ;"""
+
+    number: Token
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class SceneFile:
+    """scene_file = header { statement } ;"""
+
+    header: Optional[Header]  # None where the scene has no header (E201)
+    statements: tuple[Statement, ...]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class PartFile:
+    """part_file = "part" STRING NEWLINE { statement } ;"""
+
+    title: Token
+    statements: tuple[Statement, ...]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Header:
+    """header = "scene" STRING NEWLINE [ block ] ;  (the block holds the annotations, section 2.7)"""
+
+    title: Token
+    annotations: Optional[Block]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Statement:
+    """statement = tier | let | param | sweep | include | bend | model_error | laws | watch | stop | ask | evidence |
+    compare | find | film | shot | caption | still | construct ;"""
+
+    alternative: Union[
+        Tier, Let, Param, Sweep, Include, Bend, ModelError, Laws, Watch, Stop, Ask, Evidence, Compare, Find,
+        Film, Shot, Caption, Still, Construct
+    ]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Tier:
+    """tier = "tier" ( INTEGER | LABEL ) NEWLINE ;"""
+
+    label: Token
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Let:
+    """let = "let" NAME "=" expr NEWLINE ;"""
+
+    name: Token
+    value: Expr
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Param:
+    """param = "param" NAME "=" expr "in" "[" expr "," expr "]" [ "as" STRING ] NEWLINE ;"""
+
+    name: Token
+    value: Expr
+    low: Expr
+    high: Expr
+    label: Optional[Token]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Sweep:
+    """sweep = "sweep" NAME "over" expr ( { "," expr } | "to" expr "by" expr ) NEWLINE ;
+
+    The list form keeps its first value in `first` and the rest in `rest`; the range form keeps `end` and `step`."""
+
+    name: Token
+    first: Expr
+    rest: tuple[Expr, ...]
+    end: Optional[Expr]
+    step: Optional[Expr]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Include:
+    """include = "include" NAME [ "with" binding { "," binding } ] NEWLINE ;"""
+
+    name: Token
+    bindings: tuple[Binding, ...]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Binding:
+    """binding = NAME "=" expr ;"""
+
+    name: Token
+    value: Expr
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Bend:
+    """bend = "bend" ASSUMPTION phrase NEWLINE ;"""
+
+    assumption: Token
+    phrase: Phrase
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class ModelError:
+    """model_error = "model" 'error' STRING expr "by" STRING "from" STRING NEWLINE ;"""
+
+    label: Token
+    value: Expr
+    method: Token
+    source: Token
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Laws:
+    """laws = "laws" NAME { NAME } NEWLINE ;"""
+
+    names: tuple[Token, ...]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Film:
+    """film = "film" [ 'fps' INTEGER ] [ 'size' INTEGER 'x' INTEGER ] NEWLINE ;"""
+
+    fps: Optional[Token]
+    width: Optional[Token]
+    height: Optional[Token]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Shot:
+    """shot = "shot" 'layout' NAME "from" expr "to" expr 'seconds' NUMBER NEWLINE ;"""
+
+    layout: Token
+    start: Expr
+    end: Expr
+    seconds: Token
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Caption:
+    """caption = "caption" "at" expr STRING NEWLINE ;"""
+
+    at: Expr
+    text: Token
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Still:
+    """still = "still" "at" expr NEWLINE ;"""
+
+    at: Expr
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+# ---- Watches, the stop, questions and evidence (section 2.3) -------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Watch:
+    """watch = "watch" ( NAME watch_rest | STRING reading_tail condition ) NEWLINE ;
+
+    After a NAME the node keeps `rest`; after a STRING it keeps `reading` and `condition`."""
+
+    head: Token
+    rest: Optional[WatchRest]
+    reading: Optional[ReadingTail]
+    condition: Optional[Condition]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class WatchRest:
+    """watch_rest = ":" target reading_tail condition | reading_tail condition ;
+
+    `target` is set only with the colon; the NAME before it is the label."""
+
+    target: Optional[Target]
+    reading: ReadingTail
+    condition: Condition
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Target:
+    """target = NAME | STRING ;"""
+
+    name: Token
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class ReadingTail:
+    """reading_tail = { "." NAME | "[" INTEGER "]" } ;
+
+    Each step is a NAME token (a member) or a NUMBER token with no point (an index), in the order written."""
+
+    steps: tuple[Token, ...]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Condition:
+    """condition = "reaches" expr | "meets" target [ "on" NAME ] | "max" | "min" ;
+
+    `keyword` is the word that begins the condition; `expr` is set for reaches, `target` and `on` for meets."""
+
+    keyword: Token
+    expr: Optional[Expr]
+    target: Optional[Target]
+    on: Optional[Token]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Stop:
+    """stop = "stop" ( "at" expr | "when" NAME ) NEWLINE ;"""
+
+    at: Optional[Expr]
+    when: Optional[Token]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Ask:
+    """ask = "ask" ask_body [ "as" STRING ] [ variant ] NEWLINE ;"""
+
+    body: AskBody
+    label: Optional[Token]
+    variant: Optional[Variant]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class AskBody:
+    """ask_body = NAME ( "=" expr | expr_after_name ) | expr_not_name ;
+
+    A NAME followed by "=" keeps `name` and `assigned`. Otherwise the whole expression is `expression`, and a
+    name that begins it is inside that expression."""
+
+    name: Optional[Token]
+    assigned: Optional[Expr]
+    expression: Optional[Expr]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Variant:
+    """variant = "with" NAME ( "on" | "off" ) ;"""
+
+    switch: Token
+    state: Token
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Evidence:
+    """evidence = "evidence" STRING ":" expr "against" record [ "with" "model" STRING ] NEWLINE ;"""
+
+    theory: Token
+    prediction: Expr
+    record: Record
+    model: Optional[Token]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Compare:
+    """compare = "compare" expr "with" expr [ "as" STRING ] NEWLINE ;"""
+
+    left: Expr
+    right: Expr
+    label: Optional[Token]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Find:
+    """find = "find" NAME "where" expr "=" expr "within" expr NEWLINE ;"""
+
+    name: Token
+    quantity: Expr
+    target: Expr
+    tolerance: Expr
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+# ---- The generic form of the Scene's constructs (section 2.4) ------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Construct:
+    """construct = NAME phrase NEWLINE [ block ] ;"""
+
+    word: Token
+    phrase: Phrase
+    block: Optional[Block]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Block:
+    """block = INDENT construct { construct } DEDENT ;
+
+    `comments` are the comments before its first line (attached to the INDENT, L3); `end_comments` are the comments
+    at its end, after its last line and before its DEDENT (L3, K7), empty where the block has none."""
+
+    constructs: tuple[Construct, ...]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+    end_comments: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Phrase:
+    """phrase = { item } ;"""
+
+    items: tuple[Item, ...]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Item:
+    """item = NAME expr_after_name | expr_not_name | connective | "," | "=" ;
+
+    A word alone (a NAME that continues no expression) keeps `word`; an expression, one that may begin with a name,
+    keeps `expression`; a connective, a comma or an equals sign keeps `connective`."""
+
+    word: Optional[Token]
+    expression: Optional[Expr]
+    connective: Optional[Token]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Connective:
+    """connective = "on" | "off" | "from" | "to" | "by" | "between" | "and" | "with" | "in" | "over" ;"""
+
+    keyword: Token
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+# ---- Expressions, readings and records (section 2.5) ---------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Expr:
+    """expr = term { ( "+" | "-" ) term } ;
+
+    `rest` holds each operator token with the term after it."""
+
+    first: Term
+    rest: tuple[tuple[Token, Term], ...]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Term:
+    """term = unary { ( "*" | "/" ) unary } ;"""
+
+    first: Unary
+    rest: tuple[tuple[Token, Unary], ...]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Unary:
+    """unary = "-" unary | power ;
+
+    With a minus sign, `minus` is set and `operand` is the unary under it; otherwise `operand` is the power."""
+
+    minus: Optional[Token]
+    operand: Union[Unary, Power]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Power:
+    """power = postfix [ "^" exponent ] ;"""
+
+    base: Postfix
+    exponent: Optional[Exponent]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Exponent:
+    """exponent = [ "-" ] INTEGER ;"""
+
+    minus: Optional[Token]
+    value: Token
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Postfix:
+    """postfix = primary reading_tail [ sample ] ;"""
+
+    primary: Primary
+    reading: ReadingTail
+    sample: Optional[Sample]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Sample:
+    """sample = "at" moment | "max" | "min" ;
+
+    `keyword` is the word that begins the sample; `moment` is set for "at"."""
+
+    keyword: Token
+    moment: Optional[Moment]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Moment:
+    """moment = "each" NAME | primary reading_tail ;
+
+    After "each" the node keeps `event`; otherwise `primary` and `reading`."""
+
+    event: Optional[Token]
+    primary: Optional[Primary]
+    reading: Optional[ReadingTail]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class ValueNoCause:
+    """A value with no cause (K3, K4): a number node with no source text (section 12.5, B22). It holds its three
+    binary64 numbers (`lower`, `value`, `upper`), its dimension and its angle exponent (S10: Q(D, k)). The parser
+    never makes one; the printer writes its text by K3 and its unit by K4. `span` is None: it has no source text."""
+
+    lower: float
+    value: float
+    upper: float
+    dimension: Dimension
+    angle: int
+    comments: tuple[str, ...] = ()
+    span: Optional[Span] = field(default=None, compare=False)
+
+
+@dataclass(frozen=True)
+class Primary:
+    """primary = NUMBER [ unit ] [ uncertainty ] | NAME [ arguments ] | STRING | "(" expr { "," expr } ")" [ unit ]
+    | record ;
+
+    Exactly one form's fields are set: `number` with `unit` and `uncertainty`; `name` with `arguments`; `string`;
+    `items` (one expression is a grouping, two or more a vector) with `unit`; or `record`. A value with no cause
+    (ValueNoCause) is not a form of the grammar: it is set in `value` alone, and the parser never makes one."""
+
+    number: Optional[Token]
+    unit: Optional[Unit]
+    uncertainty: Optional[Uncertainty]
+    name: Optional[Token]
+    arguments: Optional[Arguments]
+    string: Optional[Token]
+    items: tuple[Expr, ...]
+    record: Optional[Record]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+    value: Optional[ValueNoCause] = None
+
+
+@dataclass(frozen=True)
+class Component:
+    """A component of a vector in the ends form (the ruling of parity cause B): `LOW to HIGH [UNIT]`, which takes the
+    place of an expression in a vector's `items` (expressions.group). A grouping of one expression takes no ends form.
+
+    `low` and `high` are the two expressions; a unit written after HIGH is part of `high`, as in a phrase's ends form."""
+
+    low: Expr
+    high: Expr
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Arguments:
+    """arguments = "(" [ argument { "," argument } ] ")" ;"""
+
+    items: tuple[Argument, ...]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Argument:
+    """argument = NAME ( "=" expr | expr_after_name ) | expr_not_name ;
+
+    A NAME followed by "=" keeps `name` and `assigned`; otherwise the whole expression is `expression`."""
+
+    name: Optional[Token]
+    assigned: Optional[Expr]
+    expression: Optional[Expr]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Record:
+    """record = "dataset" NAME STRING ;"""
+
+    key: Token
+    label: Token
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Uncertainty:
+    """uncertainty = "+-" NUMBER [ unit ] | "(" ( "quoted" | "exactly" | NUMBER "to" NUMBER ) ")" ;
+
+    The "+-" form keeps `plus_minus`, `number` and `unit`; the parenthesis keeps `quoted`, `exactly`, or `low` and
+    `high` (K3)."""
+
+    plus_minus: Optional[Token]
+    number: Optional[Token]
+    unit: Optional[Unit]
+    quoted: Optional[Token]
+    low: Optional[Token]
+    high: Optional[Token]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+    exactly: Optional[Token] = None
+
+
+# ---- Units (section 2.6) -------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Unit:
+    """unit = unit_product [ "/" unit_below ] | ONE "/" unit_below ;
+
+    The first form keeps `product` and, after a slash, `below`; the reciprocal keeps `one` and `below`."""
+
+    product: Optional[UnitProduct]
+    one: Optional[Token]
+    below: Optional[UnitBelow]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class UnitProduct:
+    """unit_product = unit_power { unit_power } ;"""
+
+    powers: tuple[UnitPower, ...]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class UnitBelow:
+    """unit_below = unit_power | "(" unit_power { unit_power } ")" ;
+
+    A single power keeps `power`; a parenthesised product keeps `group`."""
+
+    power: Optional[UnitPower]
+    group: tuple[UnitPower, ...]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)
+
+
+@dataclass(frozen=True)
+class UnitPower:
+    """unit_power = UNIT [ "^" [ "-" ] INTEGER ] ;"""
+
+    symbol: Token
+    exponent: Optional[Exponent]
+    comments: tuple[str, ...]
+    span: Span = field(compare=False)

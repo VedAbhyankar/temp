@@ -1,0 +1,36 @@
+language 1
+scene "Jupiter's moons keep the third law"
+axes 2
+tier 5
+step 900.0 s
+integrator velocity_verlet
+gravitation on
+
+body Jupiter
+  mass 1.898125e+27 kg
+  radius 71492000.0 m
+  x (0.0, 0.0) m
+  v (-0.1175045, 0.03383383) m/s
+
+body Io
+  mass 8.932e+22 kg
+  x (421800000.0, 0.0) m
+  v (-0.1175045, 17330.97) m/s
+
+body Europa
+  mass 4.8e+22 kg
+  x (0.0, 671100000.0) m
+  v (-13739.81, 0.03383383) m/s
+
+body Ganymede
+  mass 1.4819e+23 kg
+  x (-1070400000.0, 0.0) m
+  v (-0.1175045, -10879.47) m/s
+
+body Callisto
+  mass 1.0759e+23 kg
+  x (0.0, -1882700000.0) m
+  v (8203.152, 0.03383383) m/s
+
+stop at 618300.0 s
+

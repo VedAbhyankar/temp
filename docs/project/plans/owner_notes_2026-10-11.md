@@ -767,3 +767,76 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      labelled "drawing scale". (4) Evidence, a measurement beside the theory's prediction, belongs to a preset that
      models a measured phenomenon; a thought experiment, an alternate universe or a method case states that no
      measurement belongs to it, with its reason, and the lab page shows the reason. The owner may overrule any.
+
+159. The owner, 2026-12-01: the language must capture the physics. (1) What cannot be derived is a primitive: the
+     fundamental types, the laws, the measured constants; what can be built from them (a gas, for one) is built in the
+     language from the primitives and offered as a method of its library. (2) The defaults are explored properly.
+     (3) The tier need not be enforced: where a program names a construct whose tier it does not state, a minimal
+     covering is generated that fixes the program (a feature now or later). (4) Time and space are not absolute, and
+     gravity goes from a force to geometry; the language must in time express both. (5) Shapes and pure mathematical
+     entities can be built. (6) A free-body problem (the slider-crank of a statics text: crank, connecting rod and
+     slider, a torque M and a force F, the reactions F01, F03, F32 and F21 drawn on each part) is written by stating
+     the parts, their dimensions, their joints and the known loads, with unknown values the system solves for; a
+     value still unassignable when the scene reaches it is a failure.
+
+160. The coordinator, 2026-12-01 (item 94), on note 159. (1) The language gains a kernel and a prelude. The kernel
+     holds what cannot be built: quantities with units and ranges, the types (number, angle, vector, frame, shape,
+     function), the spacetime and its frames, the body as a worldline, each law of the ladder as a primitive bound to
+     its assumption, each idealization (the rigid body, A6's infinite speed of sound) as a primitive bound to the
+     assumption it makes, and each measured constant as a dataset record. The prelude, written in the language,
+     builds the rest (a gas from bodies and a sampled distribution, a planet from a body, its dataset and the law of
+     gravitation). The compiler may lower a prelude definition to an engine call only where a test shows the call
+     and the definition's runs agree within their ranges, as a compiler's intrinsic must equal its library
+     definition. (2) Every default gets its alternatives, what each changes, and a run that shows it. (3) An
+     unstated tier is already the tier the program needs (S36); a covering extends this to every requirement: the
+     least tier, settings and companions that make a program valid, offered as a fix (`world.py cover`) and, for a
+     stated tier, as the help of E502. (4) Version 1's time is the coordinate time of one frame, with its assumption
+     named; part 3 makes the frame and the clock explicit in every reading, so special relativity's proper time and
+     general relativity's metric enter as a change of the scene's spacetime within the same language. (5) Shapes and
+     mathematical objects are values of the kernel, with their derived properties (area, centroid, moment of
+     inertia) as proven functions. (6) `unknown` declares a value the solver binds from the laws and the conditions
+     (equilibrium, a given motion); an unknown unbound at its first use is refused, and conditions whose residual's
+     range excludes zero are reported as inconsistent; the slider-crank is the design's worked example and a
+     benchmark program. The order: the cutover of Tiers 0 and 1 on version 1 stays the critical path; part 3 of the
+     specification (the kernel, the prelude, coverings, spacetime, shapes, unknowns) is designed now in parallel and
+     built after B41, each tier's cutover after that written against the kernel. The owner may overrule any.
+
+161. The owner, 2026-12-01, and the coordinator's answers (item 94). (1) A word of the language is one token: an
+     integrator is `velocity_verlet`, one identifier where version 1 had the phrase `velocity verlet`; every word slot's multi-word values become one
+     identifier each, in version 1, before the cutover of Tier 0 (the cheapest moment: after it every program of
+     `worlds/` would need rewriting). (2) The scene.s surface is a language, with the Python library beneath it: a program is data
+     a checker reads before anything runs (types, dimensions, tiers, assumptions), it carries its version and runs
+     the same in any host, it can be sandboxed and packaged apart from Python, and a block editor in the manner of
+     Scratch can be generated from the construct table, one block a construct. The Scene's Python methods stay the
+     engine's library under the language, as a compiler's runtime does; the language's reference documents them as
+     the calls each construct lowers to. (3) Version 1 to version 2 follows the model of Rust's editions: both
+     versions keep running, each program states its own, and `tools/world.py upgrade FILE` rewrites a version 1
+     program as version 2 (each rewrite a rule of part 3, with a diff shown and the run compared), as `cargo fix
+     --edition` does. Version 2 is built after the cutover of Tier 1 (part 3's rows BK, BU, BG and BT), the upgrade
+     tool with it, and the programs of `worlds/` move to version 2 tier by tier at each later cutover. (4) A program
+     opens in the sandbox through the new compiler (`python tools/world_next.py open FILE.scene`), built now ahead of
+     the switch. The owner may overrule any.
+
+162. The coordinator, 2026-12-02 (item 94): the cutover of Tiers 0 and 1 runs on Stop 1's presets. The language's
+     switch (B39) landed on `language/next`, whose presets are `main`'s, while Stop 1's (`stop01/integration`: fixes,
+     evidence rows, `no_evidence` reasons, walkthrough stages) are the newer truth for both tiers. A branch
+     `language/cutover` holds the switch and Stop 1 together; Tiers 0 and 1 are migrated again from its presets, the
+     parity run gates them, and their cutover (B40, B41) is made there. Stop 1 and the language then reach `main` as
+     one merge, after the review and the owner's word, as note 158's order and the owner's 2026-12-01 directive ask.
+     The owner may overrule.
+
+163. The owner, 2026-12-02: one language, with no two versions of it; more throughput across the tiers. The
+     coordinator (item 94): note 161's editions and the version 2 of part 3 are withdrawn. Part 3 (the kernel, the
+     prelude, unknowns, shapes, spacetime) enters the one language as it is built; a changed default migrates every
+     program in its commit, gated by the parity run (`language_spec.md` section 12.5). The constructs of Tiers 2 to
+     18a (section 12.3, K4 to K27) are built in parallel lanes now, each tier's cutover following its rows in the
+     ladder's order, with an in-repo migration tool for the later tiers. The owner may overrule.
+
+164. The owner, 2026-12-02, on the speed and the packaging (the coordinator's questions of that day). (1) Everything
+     stays Python until Phase R: no native accelerator before it. (2) A faster backend, when it comes, is accepted
+     where its ranges provably contain the reference engine's, with the check made (the parity harness or
+     compare_runs), with containment as the standard in place of bit-for-bit equality; the standard methods (outward rounding, binary64) are the same in C++ or Rust, so
+     the two should rarely part, and the check shows where they do. (3) Packaging serves desktops and researchers
+     (the wheel, the `world` command, the sandbox app) and students in browsers (the block editor, the engine in
+     Pyodide) first; the reproducible container comes later. Packaging comes at the end of the scope. The priority
+     now: the language's rigour and coverage, and the project's plan across every tier.

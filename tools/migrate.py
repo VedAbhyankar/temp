@@ -1,0 +1,483 @@
+"""The migration of a tier's presets to their programs in language 1 (language_spec.md M2 to M5, sprint B38).
+
+    python tools/migrate.py --tier T [--keys K ...] [--out DIR] [--check]
+
+For each preset of tier T the build runs on the recording proxy (tools/scene_recorder.py), and each recorded call is
+turned into its construct by the construct table (simulation/language/tables/constructs/*.toml). The table's rows hold
+the calls: a template's method, args and conditions are read from the rows, so the inverse map is never written here.
+A call that no row makes is written as `# not yet: <call>`, and a program holding one counts as waiting (M5). The
+program is printed by the new printer (simulation/language/printer.py) in its canonical form; its values are written
+in their exact form (K3, K4): `V UNIT (LOW to HIGH)`, or `V UNIT +- H` for a symmetric range that crosses zero.
+
+The header holds the language line, the title, `axes` and `step` as the Scene stands at the end of the build (the
+writer's header), and `tier`. The migration writes no stop (D31) and no annotation (M11). The keys HAND_WRITTEN keep
+their hand-written programs (M1), and are listed as skipped.
+
+--check compares each program with the file of its key in the destination (the corpus folder by default), prints the
+first differing line of each, and exits 1 on any difference or missing file. It writes nothing.
+
+The record printed at the end, per tier: the states of M5 with their counts, the missing calls of the waiting programs
+counted by method, and the refusals by code. Standard library and the simulation's own modules only (tools/ reads
+simulation/); the recording proxy and the parity run's default-state test are imported from tools/.
+"""
+
+from __future__ import annotations
+
+import argparse
+import difflib
+import functools
+import math
+import os
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+from types import SimpleNamespace
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+from simulation import presets  # noqa: E402
+from simulation.scene import Scene  # noqa: E402
+from simulation.language import numbers, parser, pipeline, printer, tables  # noqa: E402
+from language_parity import _bind, _freeze, _leaves_fresh_state  # noqa: E402
+from scene_recorder import Recorder  # noqa: E402
+
+CORPUS = ROOT / "tests" / "language" / "corpus"
+HAND_WRITTEN = ("LAUNCH_45", "PROJECTILE_IN_COMPONENTS", "BALL_DROP")  # M1: the programs written by hand keep their text
+HEADER_CALLS = ("set_axes", "set_step_size")  # the header writes axes and step from the Scene's state
+STATES = ("migrated", "no stop", "waiting", "by hand", "refused", "not written", "skipped")
+NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+HOLE = re.compile(r"<([a-z_]+)>")
+OPTIONAL = re.compile(r"\[([^\[\]]*)\]")
+CONSTRUCTS = tables.load_constructs()
+INDEX = None  # built on first use: method -> [(row, template)] over every row of the construct table
+
+
+class Unwritten(Exception):
+    """A preset's program the migration cannot write without a person: a rule of M3 lists it (state `by hand`)."""
+
+
+def _index():
+    """The construct table's templates by method, read from the rows of the table."""
+    global INDEX
+    if INDEX is None:
+        index = {}
+        for row in CONSTRUCTS.rows:
+            for template in row.calls:
+                index.setdefault(template["method"], []).append((row, template))
+        INDEX = index
+    return INDEX
+
+
+def _word(value):
+    """A slot's value as the word a template's condition names (`if`, `not_if`): a count or a switch as text."""
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        return "on" if value else "off"
+    if isinstance(value, int):
+        return str(value)
+    return value if isinstance(value, str) else None
+
+
+def _holds(template, slots):
+    """The template's conditions (W1: when, unless, if, not_if, unless_any) on the slots' values."""
+    if "when" in template and slots.get(template["when"]) is None:
+        return False
+    if "unless" in template and slots.get(template["unless"]) is not None:
+        return False
+    if any(_word(slots.get(slot)) != value for slot, value in template.get("if", {}).items()):
+        return False
+    if any(_word(slots.get(slot)) == value for slot, value in template.get("not_if", {}).items()):
+        return False
+    return not any(slots.get(slot) is not None for slot in template.get("unless_any", ()))
+
+
+def _match(method, full):
+    """The construct a call makes: (row, template, own) where own holds the slots the template names, or None.
+
+    A slot's value for a condition is the call's argument of the parameter that any template of the row maps to it
+    (the `end` of the accelerate row is the call's `until`, named by its second template only)."""
+    candidates = _index().get(method, ())
+    owners = []
+    for row, _ in candidates:
+        if not any(row is seen for seen in owners):
+            owners.append(row)
+    for row in owners:
+        templates = [template for owner, template in candidates if owner is row]
+        param_of = {}
+        for template in templates:
+            for param, src in template.get("args", {}).items():
+                if src in row.slots:
+                    param_of.setdefault(src, param)
+        slots = {src: full.get(param) for src, param in param_of.items()}
+        for template in templates:
+            if _holds(template, slots):
+                own = {src: full.get(param) for param, src in template.get("args", {}).items() if src in row.slots}
+                return row, template, own
+    return None
+
+
+@functools.lru_cache(maxsize=None)
+def _reserved():
+    """The words a bare name may not be (S2): the keywords, the units and the functions of version 1."""
+    loaded = tables.load(1)
+    return frozenset(loaded.keywords) | frozenset(loaded.units) | frozenset(loaded.functions)
+
+
+def _name(text):
+    """A name as the program writes it (S2, M3.6): bare where it is an identifier no word of version 1 holds,
+    quoted otherwise, as the body `A` is quoted (the ampere's symbol is a unit)."""
+    plain = NAME.fullmatch(text) is not None and text not in _reserved()
+    return text if plain else '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def _radius(half):
+    """The fewest places of the radius H of `V +- H` whose decimal reads to the half-width: a decimal literal reads
+    as its nearest binary64 number with one ulp of widening above (the enclosure of parity cause B), so H = 0.01
+    reads to 0.010000000000000002 (B40a's RANGE_IN_MOTION)."""
+    for places in range(1, 18):
+        text = f"{half:.{places}g}"
+        nearest = float(text)
+        if half in (nearest, math.nextafter(nearest, math.inf)):
+            return text
+    raise Unwritten(f"no decimal of at most 17 places reads to the radius {half!r} (B40a: by hand)")
+
+
+def _quantity(q):
+    """A quantity with no cause as the program writes it (K3, K4): the number, its unit, its ends or `+- H`."""
+    unit = numbers.coherent_unit(q.dimension, angle=getattr(q, "angle", 0))
+    suffix = " " + unit if unit else ""
+    if q.lower < 0.0 < q.upper:
+        half = q.upper - q.value
+        if q.value - half != q.lower or q.value + half != q.upper:
+            raise Unwritten(f"a range {q.lower!r} to {q.upper!r} crosses zero and is not symmetric (B40a: by hand)")
+        return f"{q.value!r}{suffix} +- {_radius(half)}{suffix}"
+    view = SimpleNamespace(value=q.value, lower=q.lower, upper=q.upper, dimension=q.dimension,
+                           angle=getattr(q, "angle", 0))
+    return printer.value_text(view)
+
+
+def _vector(v):
+    """A vector as its components, each with its own unit and ends, as the corpus writes them: `(0.0 m/s^2, 2.0 m/s^2)`."""
+    return "(" + ", ".join(_quantity(c) for c in v.components) + ")"
+
+
+def _text(row, slot, value, names):
+    """A slot's value as the program writes it, by the slot's type in the table."""
+    spec = row.slots.get(slot, {})
+    kind = str(spec.get("type", ""))
+    if value is None:
+        raise Unwritten(f"{row.word}: the slot {slot} has no value")
+    if kind.startswith("ref"):
+        if value not in names:
+            raise Unwritten(f"{row.word}: the object {value!r} is made by no recorded call")
+        return _name(names[value])
+    if kind.startswith("text"):
+        return _name(value)
+    if kind.startswith("word"):
+        for word, info in spec.get("words", {}).items():
+            if value == word or value == info.get("engine"):
+                return word
+        return str(value)
+    if isinstance(value, bool):
+        return "on" if value else "off"
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, str):
+        return value
+    if hasattr(value, "components"):
+        return _vector(value)
+    return _quantity(value)
+
+
+def _form(row, own, names):
+    """The row's first form with its holes filled: an optional part `[ ... ]` stays when all its holes hold values."""
+    text = row.forms[0]
+    while (match := OPTIONAL.search(text)) is not None:
+        inner = _fill(match.group(1), row, own, names)
+        before, after = text[: match.start()].rstrip(), text[match.end():]
+        text = before + (" " + inner.strip() if inner is not None else "") + after
+    filled = _fill(text, row, own, names)
+    if filled is None:
+        raise Unwritten(f"{row.word}: a hole of {row.forms[0]!r} has no value")
+    return filled
+
+
+def _fill(segment, row, own, names):
+    holes = HOLE.findall(segment)
+    if any(own.get(hole) is None for hole in holes):
+        return None
+    return HOLE.sub(lambda found: _text(row, found.group(1), own[found.group(1)], names), segment)
+
+
+def _short(value):
+    """A call's argument on its `# not yet:` line: a quantity or a vector as the program would write it, else its repr."""
+    try:
+        if hasattr(value, "components"):
+            return _vector(value)
+        if hasattr(value, "dimension") and hasattr(value, "lower"):
+            return _quantity(value)
+    except Unwritten:
+        pass
+    text = repr(value)
+    return text if len(text) <= 60 else text[:57] + "..."
+
+
+def _body_lines(row, own, names, form_text):
+    """The statement's lines: the form, then one property a line for each slot the form does not hold."""
+    holes = set(HOLE.findall(row.forms[0]))
+    lines = [form_text]
+    for slot, value in own.items():
+        if slot in holes or value is None:
+            continue
+        lines.append(f"  {slot} {_text(row, slot, value, names)}")
+    return lines
+
+
+def _quoted(text):
+    return '"' + str(text).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def _annotations(preset):
+    """The header's annotations (section 2.7) from the preset's fields: its description, the body it follows, its
+    view, and the reason it has no evidence (M11)."""
+    out = []
+    if getattr(preset, "description", None):
+        out.append(f"  description {_quoted(preset.description)}")
+    focus = getattr(preset, "focus", None)
+    if isinstance(focus, str) and focus:
+        out.append(f"  follow {_quoted(focus)}")  # quoted as the corpus writes it; one name either way (S2)
+    view = getattr(preset, "view", None)
+    if isinstance(view, str) and view:
+        out.append(f"  view {view}")
+    if getattr(preset, "no_evidence", None):
+        out.append(f"  no_evidence {_quoted(preset.no_evidence)}")
+    return out
+
+
+def _short_bend(q):
+    """A bend's quantity: its value and unit plainly (a bend's phrase takes no ends, version 1's grammar, B38)."""
+    unit = numbers.coherent_unit(q.dimension, angle=getattr(q, "angle", 0))
+    return f"{q.value!r}" + (" " + unit if unit else "")
+
+
+class _Statements:
+    """The watches and the stop, statements of the language and no rows of the construct table (section 2.3): a
+    watch on a body's place, velocity or meeting with another, labelled w1, w2, ... in the order they are made, and
+    a stop at a time or when a watch fires."""
+
+    AXES = ("x", "y", "z")
+
+    def __init__(self, axes, names):
+        self.axes, self.names, self.labels = axes, names, {}
+
+    def _component(self, axis):
+        return self.AXES[0 if axis is None else axis]
+
+    def _body(self, object_id):
+        return _name(self.names.get(object_id, object_id))
+
+    def _label(self, result):
+        label = f"w{len(self.labels) + 1}"
+        self.labels[id(result)] = label
+        return label
+
+    def line(self, method, full, result):
+        if method == "watch_position":
+            body, where = self._body(full["object_id"]), self._component(full.get("axis"))
+            reading = f"{body}.{where}"
+            return f"watch {self._label(result)}: {reading} reaches {_quantity(full['x'])}"
+        if method == "watch_velocity":
+            body, where = self._body(full["object_id"]), self._component(full.get("axis"))
+            return f"watch {self._label(result)}: {body}.v.{where} reaches {_quantity(full['v'])}"
+        if method == "watch_meeting":
+            on = "" if full.get("axis") is None else f" on {self._component(full['axis'])}"
+            first, second = self._body(full["first_id"]), self._body(full["second_id"])
+            return f"watch {self._label(result)}: {first} meets {second}{on}"
+        if method == "bend":  # A0.43: a bent assumption, its value as the bend's phrase writes it (S33)
+            value = full["value"]
+            if isinstance(value, bool):
+                text = "on" if value else "off"
+            elif hasattr(value, "dimension"):
+                text = _short_bend(value)
+            else:
+                text = str(value)
+            return f"bend {full['assumption_id']} {text}"
+        if method == "carry_model_error":  # a truncated theory's error, its size, basis and source (item 72)
+            return (f"model error {_quoted(full['label'])} {_quantity(full['size'])} by {_quoted(full['basis'])} "
+                    f"from {_quoted(full['source'])}")
+        if method == "stop_at_time":
+            return f"stop at {_quantity(full['time'])}"
+        if method == "stop_when" and id(full["watch"]) in self.labels:
+            return f"stop when {self.labels[id(full['watch'])]}"
+        return None
+
+
+def _program(preset, scene, calls):
+    """The program's text before the printer, and the list of the calls the table makes no row of."""
+    names = {}
+    kept = []
+    for method, args, kwargs, result, _clock in calls:
+        explicit, full = _bind(method, args, kwargs)
+        if not _leaves_fresh_state(method, explicit):
+            kept.append((method, explicit, full, result))
+        if getattr(result, "id", None) is not None and isinstance(getattr(result, "name", None), str):
+            names[result.id] = result.name
+    title = preset.name.replace("\\", "\\\\").replace('"', '\\"')
+    lines = ["language 1", f'scene "{title}"'] + _annotations(preset) + [
+        f"axes {scene.axes}", f"tier {preset.tier}", f"step {_quantity(scene.step_size)}"]
+    missing, pending, body = [], [], []
+    statements = _Statements(scene.axes, names)
+    for method, explicit, full, result in kept:
+        if method in HEADER_CALLS:
+            continue
+        line = statements.line(method, full, result)
+        if line is not None:
+            body.extend([line, ""])
+            continue
+        made = _match(method, full)
+        if made is None:
+            missing.append(method)
+            shown = ", ".join(f"{key}={_short(names.get(value, value) if isinstance(value, str) else value)}"
+                              for key, value in explicit.items())
+            pending.append(f"# not yet: {method}({shown})")
+            continue
+        row, _template, own = made
+        form_text = _form(row, own, names)
+        body.extend(_body_lines(row, own, names, form_text))
+        body.append("")
+    # the lines of calls no row makes stand after the header: a comment placed after a statement is moved by the
+    # printer into the block before it, and a comment at the end of a program is not stable on a second print (B22)
+    return "\n".join(lines + pending + [""] + body) + "\n", missing
+
+
+def _canonical(text, path):
+    """The program in the canonical form of the printer, or the codes of its parse errors."""
+    parsed = parser.parse_program(text, path=path)
+    if parsed.errors or parsed.tree is None:
+        return None, sorted({error.code for error in parsed.errors}) or ["E000"]
+    try:
+        return printer.write_program(parsed.tree, CONSTRUCTS), []
+    except printer.PrinterError as failure:
+        return None, [f"printer: {failure}"[:120]]
+
+
+class _Changes(Recorder):
+    """The recording proxy of tools/scene_recorder.py, keeping only the calls that change the Scene: a reading (a
+    getter the build makes to read a value, `clock_register()`) changes nothing and writes no line."""
+
+    def __getattr__(self, name):
+        attribute = getattr(self.scene, name)
+        if not callable(attribute) or name.startswith("_"):
+            return attribute
+
+        def call(*args, **kwargs):
+            before = _freeze(vars(self.scene))
+            result = attribute(*args, **kwargs)
+            if _freeze(vars(self.scene)) != before:
+                self.calls.append((name, args, kwargs, result, self.scene.time))
+            return result
+
+        return call
+
+
+def migrate_preset(preset, target):
+    """One preset's record: (state, text or None, detail, missing calls)."""
+    scene = Scene()
+    try:
+        recorder = _Changes(scene)
+        preset.build(recorder)
+    except Exception as failure:  # noqa: BLE001 - the writer failed on the preset (M2): listed, no file
+        return "not written", None, f"{type(failure).__name__}: {str(failure)[:100]}", []
+    try:
+        text, missing = _program(preset, scene, recorder.calls)
+    except Unwritten as reason:
+        return "by hand", None, str(reason)[:160], []
+    canonical, codes = _canonical(text, str(target))
+    if canonical is None:
+        return "refused", None, ", ".join(codes), []
+    if missing:
+        return "waiting", canonical, f"{len(missing)} calls with no row", missing
+    checked = pipeline.check(canonical, file=str(target))
+    found = sorted({error.code for error in checked.errors})
+    if not found:
+        return "migrated", canonical, "", []
+    if found == ["E604"]:
+        return "no stop", canonical, "E604 alone (D31)", []
+    return "refused", canonical, ", ".join(found), []
+
+
+def _select(tier, keys):
+    chosen = [preset for preset in presets.ALL if str(preset.tier) == str(tier)]
+    if keys:
+        unknown = sorted(set(keys) - {preset.key for preset in chosen})
+        if unknown:
+            print(f"no preset of tier {tier} named {', '.join(unknown)}", file=sys.stderr)
+        chosen = [preset for preset in chosen if preset.key in keys]
+    return chosen
+
+
+def run(tier, keys, folder, check):
+    """Migrate (or check) the tier's presets into the folder; returns (records, differences)."""
+    records, differences = [], []
+    for preset in _select(tier, keys):
+        target = folder / f"{preset.key}.scene"
+        if preset.key in HAND_WRITTEN:
+            records.append((preset.key, "skipped", "hand-written (M1)", None, []))
+            continue
+        state, text, detail, missing = migrate_preset(preset, target)
+        records.append((preset.key, state, detail, text, missing))
+        if text is None:
+            continue
+        if check:
+            existing = target.read_text(encoding="utf-8") if target.exists() else None
+            if existing != text:
+                first = next(iter(difflib.unified_diff((existing or "").splitlines(), text.splitlines(),
+                                                       lineterm="", n=0)), "(no file)")
+                differences.append((preset.key, first))
+        else:
+            folder.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
+    return records, differences
+
+
+def _record(tier, records):
+    counts = Counter(state for _, state, _, _, _ in records)
+    lines = [f"tier {tier}: {len(records)} presets: " + ", ".join(f"{s} {counts.get(s, 0)}" for s in STATES)]
+    missing = Counter(method for _, state, _, _, calls in records if state == "waiting" for method in calls)
+    if missing:
+        lines.append("  missing calls by method: " + ", ".join(f"{m} {n}" for m, n in missing.most_common()))
+    codes = Counter(detail for _, state, detail, _, _ in records if state in ("refused", "no stop"))
+    for detail, count in codes.most_common():
+        lines.append(f"  refused {count}: {detail}")
+    for key, state, detail, _, _ in records:
+        if state in ("by hand", "not written", "refused"):
+            lines.append(f"  {state}: {key}: {detail}")
+    return "\n".join(lines)
+
+
+def main(argv=None):
+    parser_ = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser_.add_argument("--tier", required=True, help="the tier whose presets migrate: 0, 1, 2, ... 11a")
+    parser_.add_argument("--keys", nargs="*", help="only these presets")
+    parser_.add_argument("--out", help="the folder of the programs (default tests/language/corpus/tierT)")
+    parser_.add_argument("--check", action="store_true", help="compare with the files; exit 1 on a difference")
+    args = parser_.parse_args(argv)
+    folder = Path(args.out) if args.out else CORPUS / f"tier{args.tier}"
+    records, differences = run(args.tier, set(args.keys) if args.keys else None, folder, args.check)
+    print(_record(args.tier, records))
+    if args.check:
+        for key, first in differences:
+            print(f"differs: {key}: {first}")
+        print(f"check: {len(differences)} differences in {folder}")
+        return 1 if differences else 0
+    print(f"wrote {sum(1 for r in records if r[3] is not None)} programs to {folder}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

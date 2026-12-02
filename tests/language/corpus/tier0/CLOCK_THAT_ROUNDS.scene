@@ -1,0 +1,24 @@
+language 1
+scene "A clock that rounds"
+  description "A register that rounds a tenth of a second to the nearest of 23 binary places runs ahead by a quarter of the cut register's lag: the Patriot's gate shift after 100 hours is -143.887 m, not +575.546 m."
+  follow "Range gate"
+  view horizontal
+  no_evidence "an alternate universe: a switch of the scene changes the register; the Patriot's measured gate belongs to PATRIOT_CLOCK, and this world keeps its own register"
+axes 1
+tier 0
+bend A0.44 nearest
+step 360.0 s
+clock register 0.1 s places 23
+
+body Scud
+  x 0.0 m
+  v 3750 * 1609.344 m / 3600 s
+  a 0.0 m/s^2
+
+body "Range gate"
+  x 0.0 m
+  v 1676.400399684906 m/s (1676.4003996849046 to 1676.4003996849074)
+  a 0.0 m/s^2
+
+stop at 360000.0 s
+

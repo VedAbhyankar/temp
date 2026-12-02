@@ -1,0 +1,6 @@
+language 1
+scene "Example"
+axes 2
+body Ball
+  x (0, 20) m
+watch landing: Ball.y reaches 0 m

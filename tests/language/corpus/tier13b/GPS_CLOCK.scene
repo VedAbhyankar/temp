@@ -1,0 +1,24 @@
+language 1
+scene "A GPS clock loses 7.2 μs a day to its speed"
+axes 2
+tier 13b
+step 60.0 s
+relativity on
+
+body "Satellite clock"
+  x (0.0, 26561750.0) m
+  v (3873.82988573963635 m/s +- 0.00001166229535 m/s, 0.0 m/s)
+  a (0.0, 0.0) m/s^2
+
+body "Ground clock"
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+  a (0.0, 0.0) m/s^2
+
+body "NTS-2 clock"
+  x (0.0 m, -26788175.400000002 m +- 0.000000007 m)
+  v (3857.4234895912925 m/s +- 0.0000116129042 m/s, 0.0 m/s)
+  a (0.0, 0.0) m/s^2
+
+stop at 86400.0 s
+

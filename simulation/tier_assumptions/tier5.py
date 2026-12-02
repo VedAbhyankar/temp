@@ -15,7 +15,7 @@ ASSUMPTIONS = (
         "Every body with a mass is stepped by the scene's integrator, chosen before a run: "
         "explicit Euler, Tier 0's and the default, symplectic Euler, or velocity Verlet, the "
         "engine's World stepping them together.",
-        [f"{_SCENE}.set_integrator", f"{_SCENE}.step", f"{_SCENE}.world", f"{_SCENE}._own_world"],
+        [f"{_SCENE}.set_integrator", f"{_SCENE}._step_once", f"{_SCENE}.world", f"{_SCENE}._own_world"],
         [
             f"{_ORBIT}test_the_integrator_is_chosen_before_a_run_and_gravitation_at_any_moment",
             f"{_ORBIT}test_a_copy_of_a_scene_under_gravitation_steps_on_its_own_forces",

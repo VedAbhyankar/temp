@@ -1,0 +1,3 @@
+language 1
+scene "Example"
+ask Muon.proper_time at arrival with step off

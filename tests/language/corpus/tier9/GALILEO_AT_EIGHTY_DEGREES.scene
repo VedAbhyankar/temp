@@ -1,0 +1,24 @@
+language 1
+scene "Galileo's pendulums at 80 and 2 degrees"
+axes 2
+tier 9
+step 0.0005 s
+integrator velocity_verlet
+planet earth
+
+body "At 80 degrees"
+  mass 1.0 kg
+  x (2.4848077530122079 m +- 0.0000000000000006 m, 1.8263518223330697 m)
+  v (0.0, 0.0) m/s
+
+# not yet: add_spring('At 80 degrees, cord', 'obj1', anchor=..., rest_length=...)
+watch w1: "At 80 degrees".x reaches 1.5 m
+body "At 2 degrees"
+  mass 1.0 kg
+  x (-1.46510050329749895 m +- 0.00000000000000095 m, 1.00060917298090435 m +- 0.00000000000000105 m)
+  v (0.0, 0.0) m/s
+
+# not yet: add_spring('At 2 degrees, cord', 'obj2', anchor=..., rest_length=...)
+watch w2: "At 2 degrees".x reaches -1.5 m
+stop at 2.9 s
+

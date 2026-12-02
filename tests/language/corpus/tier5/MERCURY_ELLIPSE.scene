@@ -1,0 +1,22 @@
+language 1
+scene "Mercury's ellipse"
+axes 2
+tier 5
+step 7200.0 s
+integrator velocity_verlet
+gravitation on
+
+body Sun
+  mass 1.989e+30 kg
+  radius 695700000.0 m
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+body Mercury
+  mass 3.301e+23 kg
+  x (46000000000.0, 0.0) m
+  v (0.0, 58980.0) m/s
+
+watch w1: Mercury.y reaches 0.0 m
+stop at 7603200.0 s
+

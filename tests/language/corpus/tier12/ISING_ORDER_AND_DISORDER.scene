@@ -1,0 +1,10 @@
+language 1
+scene "Spins below, at and above t_c"
+axes 1
+tier 12
+step 1e-11 s
+# not yet: add_spin_lattice('Cold, t = 1.8', start=..., seed=..., sweep_time=...)
+# not yet: add_spin_lattice('Critical, t = 2.269', start=..., seed=..., sweep_time=...)
+# not yet: add_spin_lattice('Hot, t = 3.2', start=..., seed=..., sweep_time=...)
+stop at 1.5e-09 s
+

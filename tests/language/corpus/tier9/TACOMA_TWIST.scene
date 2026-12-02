@@ -1,0 +1,33 @@
+language 1
+scene "Tacoma Narrows twists"
+axes 2
+tier 9
+step 0.01 s
+integrator velocity_verlet
+
+body "Vortices at 1 Hz"
+  mass 1000.0 kg
+  x (0.0, 1.0) m
+  v (0.0, 0.0) m/s
+
+# not yet: add_spring('Vortices at 1 Hz stiffness', 'obj1', anchor=..., rest_length=...)
+# not yet: add_dashpot('Vortices at 1 Hz damping', 'obj1', anchor=...)
+# not yet: set_driving_force('obj1', 'Vortices')
+body "Wind in step"
+  mass 1000.0 kg
+  x (0.01, 0.0) m
+  v (0.0, 0.0) m/s
+
+# not yet: add_spring('Wind in step stiffness', 'obj2', anchor=..., rest_length=...)
+# not yet: add_dashpot('Wind in step damping', 'obj2', anchor=...)
+# not yet: add_dashpot('Wind in step wind', 'obj2', anchor=..., source=...)
+body Damped
+  mass 1000.0 kg
+  x (0.01, -1.0) m
+  v (0.0, 0.0) m/s
+
+# not yet: add_spring('Damped stiffness', 'obj3', anchor=..., rest_length=...)
+# not yet: add_dashpot('Damped damping', 'obj3', anchor=...)
+# not yet: add_dashpot('Damped wind', 'obj3', anchor=..., source=...)
+stop at 40.0 s
+

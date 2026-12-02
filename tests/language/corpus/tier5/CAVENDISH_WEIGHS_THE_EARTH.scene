@@ -1,0 +1,20 @@
+language 1
+scene "Cavendish weighs the Earth"
+axes 2
+tier 5
+step 1.0 s
+integrator velocity_verlet
+gravitation on
+
+body "Leaden weight"
+  mass 158.044541489999985 kg +- 0.000000000000035 kg
+  x (0.224789999999999985 m +- 0.000000000000000085 m, 0.0 m)
+  v (0.0, 0.0) m/s
+
+body Ball
+  mass 1.0 kg
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+stop at 120.0 s
+

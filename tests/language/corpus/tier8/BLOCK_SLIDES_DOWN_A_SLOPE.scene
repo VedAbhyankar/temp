@@ -1,0 +1,22 @@
+language 1
+scene "A steel block slides down a 40° steel slope"
+axes 2
+tier 8
+step 0.001 s
+planet earth
+collisions contact
+restitution 0.0
+# not yet: add_static_body('Slope', x=..., shape=..., orientation=...)
+
+body Block
+  mass 1.0 kg
+  shape box 0.2 m by 0.1 m
+  angle 0.6981317007977318 rad +- 3.3306690738754696e-16 rad
+  x (-0.35353318532759667 m +- 0.00000000000000052 m, 0.4213244437154379 m +- 0.0000000000000006 m)
+  v (0.0, 0.0) m/s
+
+# not yet: set_surface('obj1', 'mild steel')
+# not yet: set_surface('obj2', 'mild steel')
+# not yet: set_friction('mild steel', 'mild steel')
+stop at 0.2 s
+

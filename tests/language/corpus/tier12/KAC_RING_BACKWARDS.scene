@@ -1,0 +1,9 @@
+language 1
+scene "Kac's ring run backwards"
+axes 1
+tier 12
+step 1.0 s
+# not yet: add_kac_ring('Ring of 2000', seed=...)
+# not yet: reverse_ring('Ring of 2000', at=...)
+stop at 300.0 s
+

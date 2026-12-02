@@ -1,0 +1,4 @@
+E301_declared_twice.scene:5:7-13: error E301: landing is declared twice, as a watch at line 4 and as a watch at line 5.
+  4 | watch landing: Ball.y reaches 0 m
+    |       ------- first declared here
+  help: give the second watch its own label, such as landing_1m.

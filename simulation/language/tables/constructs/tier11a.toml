@@ -1,0 +1,222 @@
+# The construct rows of Tier 11a (sprints K15 and K16 of docs/project/plans/language_spec.md, sections 2.8, 12.3 and
+# 12.5; I6, D28): the Scene's electrostatics and magnetism switches, the body's charge, the shared charge, the uniform
+# electric and magnetic fields (K15), and the point charge, shell, wire, loop, magnet and monopole sources (K16). A row
+# lives in the file of the earliest tier it needs (D28): every row here is Tier 11a.
+#
+# Open points (K15 and K16; the sprints' report):
+#  - the body's `charge` is a property row with owner "body" (I6). The loader requires the owner to list it in its
+#    block, so the body row of tier00.toml lists it (a declaration only; the body's own calls are unchanged). Its call
+#    takes the body's name as object_id through the template's `owner` argument, which the lowering reads as a reference
+#    to the owner (W2: "a body's charge lowers to set_charge in phase 4, with the body's reference as object_id").
+#  - phases (I3): the switches are settings (2); share_charge and the body's charge are settings of things already
+#    made (4); the sources are declarations (3), as the spec's table gives them.
+#  - the sources' places and moments are vectors of the scene's axes (`vector m`, `vector A m^2`); in a flat scene a
+#    magnet's moment is m_z and a uniform magnetic field one number B_z (A11.7), which the slot type reads by the
+#    scene's axes.
+#  - loop's `axis` is optional; unstated it takes the Scene's default (None: a loop in the plane of a flat scene).
+#  - monopole: the Scene refuses it unless A11.9 is bent (add_monopole). Its row's assumption is A11.18, the Scene's
+#    registered universe with poles; the bend is a bend statement (S33), which takes no slot.
+#  - the sources' slots are the parameters the spec's table names (`place`, `charge`, `centre`, `radius`, `start`, `end`,
+#    `current`, `moment`, `strength`); a source's with-properties are slots of its row, as a body's are (K2).
+
+[[construct]]
+word = "electrostatics"
+forms = ["electrostatics <electrostatics>"]
+slots.electrostatics = { type = "switch", required = true }
+phase = 2
+once = true
+tier = "11a"
+assumption = "A11.3"
+since = 1
+calls = [
+  { method = "set_electrostatics", args = { on = "electrostatics" }, when = "electrostatics" },
+]
+say = "Coulomb's law between charged bodies is {electrostatics}"
+example = "electrostatics off"
+
+[[construct]]
+word = "charge_magnetism"
+forms = ["charge_magnetism <charge_magnetism>"]
+slots.charge_magnetism = { type = "switch", required = true }
+phase = 2
+once = true
+tier = "11a"
+assumption = "A11.13"
+since = 1
+calls = [
+  { method = "set_magnetism_between_charges", args = { on = "charge_magnetism" }, when = "charge_magnetism" },
+]
+say = "each moving charge's magnetic field acts on the others: {charge_magnetism}"
+example = "charge_magnetism on"
+
+[[construct]]
+word = "share_charge"
+forms = ["share_charge between <first> and <second>"]
+slots.first = { type = "ref body", required = true }
+slots.second = { type = "ref body", required = true }
+phase = 4
+once = false
+tier = "11a"
+assumption = "A11.1"
+since = 1
+calls = [
+  { method = "share_charge", args = { first_id = "first", second_id = "second" } },
+]
+say = "{first} and {second} touch, and each takes half their total charge"
+example = "share_charge between Ball and Plate"
+
+[[construct]]
+word = "electric_field"
+forms = ["electric_field <name> = <field>"]
+slots.name = { type = "text", required = true }
+slots.field = { type = "vector V/m", required = true }
+phase = 3
+once = false
+tier = "11a"
+assumption = "A11.4"
+since = 1
+calls = [
+  { method = "add_uniform_electric_field", args = { name = "name", field = "field" } },
+]
+say = "the uniform electric field {name} is {field}"
+example = "electric_field Plates = (0.0, -1000.0) V/m"
+
+[[construct]]
+word = "magnetic_field"
+forms = ["magnetic_field <name> = <field>"]
+slots.name = { type = "text", required = true }
+slots.field = { type = "vector T", required = true }
+phase = 3
+once = false
+tier = "11a"
+assumption = "A11.4"
+since = 1
+calls = [
+  { method = "add_uniform_magnetic_field", args = { name = "name", field = "field" } },
+]
+say = "the uniform magnetic field {name} is {field}"
+example = "magnetic_field Coils = 0.01 T"
+
+# The body's charge (K15; A11.1), a property row of the body (I6): its call takes the body's name as object_id (W2).
+[[construct]]
+word = "charge"
+owner = "body"
+forms = ["charge <charge>"]
+slots.charge = { type = "quantity C", required = true }
+phase = 4
+once = true
+tier = "11a"
+assumption = "A11.1"
+since = 1
+calls = [
+  { method = "set_charge", args = { object_id = "owner", charge = "charge" } },
+]
+say = "{owner} carries the charge {charge}"
+example = "body Ball\n  charge 1e-06 C"
+
+[[construct]]
+word = "point_charge"
+forms = ["point_charge <name>"]
+slots.name = { type = "text", required = true }
+slots.place = { type = "vector m", required = true }
+slots.charge = { type = "quantity C", required = true }
+phase = 3
+once = false
+tier = "11a"
+assumption = "A11.3"
+since = 1
+calls = [
+  { method = "add_point_charge", args = { name = "name", at = "place", charge = "charge" } },
+]
+say = "the point charge {name} sits at {place}, with the charge {charge}"
+example = "point_charge Corner\n  place (0.0, 0.0) m\n  charge 1e-06 C"
+
+[[construct]]
+word = "shell"
+forms = ["shell <name>"]
+slots.name = { type = "text", required = true }
+slots.centre = { type = "vector m", required = true }
+slots.radius = { type = "quantity m", required = true }
+slots.charge = { type = "quantity C", required = true }
+phase = 3
+once = false
+tier = "11a"
+assumption = "A11.3"
+since = 1
+calls = [
+  { method = "add_shell", args = { name = "name", centre = "centre", radius = "radius", charge = "charge" } },
+]
+say = "the charged shell {name} has its centre at {centre}, radius {radius} and charge {charge}"
+example = "shell Cap\n  centre (0.0, 0.0) m\n  radius 0.5 m\n  charge 1e-09 C"
+
+[[construct]]
+word = "wire"
+forms = ["wire <name>"]
+slots.name = { type = "text", required = true }
+slots.start = { type = "vector m", required = true }
+slots.end = { type = "vector m", required = true }
+slots.current = { type = "quantity A", required = true }
+slots.radius = { type = "quantity m", required = true }
+phase = 3
+once = false
+tier = "11a"
+assumption = "A11.9"
+since = 1
+calls = [
+  { method = "add_wire", args = { name = "name", start = "start", end = "end", current = "current", radius = "radius" } },
+]
+say = "the straight wire {name} runs from {start} to {end}, carrying {current}, of radius {radius}"
+example = "wire Long\n  start (0.0, 0.0) m\n  end (0.0, 10.0) m\n  current 10.0 A\n  radius 0.001 m"
+
+[[construct]]
+word = "loop"
+forms = ["loop <name>"]
+slots.name = { type = "text", required = true }
+slots.centre = { type = "vector m", required = true }
+slots.radius = { type = "quantity m", required = true }
+slots.current = { type = "quantity A", required = true }
+slots.axis = { type = "vector 1", required = false }
+phase = 3
+once = false
+tier = "11a"
+assumption = "A11.9"
+since = 1
+calls = [
+  { method = "add_loop", args = { name = "name", centre = "centre", radius = "radius", current = "current", axis = "axis" } },
+]
+say = "the circular loop {name} has its centre at {centre}, radius {radius} and current {current}"
+example = "loop Coil\n  centre (0.0, 0.0) m\n  radius 0.1 m\n  current 2.0 A"
+
+[[construct]]
+word = "magnet"
+forms = ["magnet <name>"]
+slots.name = { type = "text", required = true }
+slots.place = { type = "vector m", required = true }
+slots.moment = { type = "vector A m^2", required = true }
+phase = 3
+once = false
+tier = "11a"
+assumption = "A11.11"
+since = 1
+calls = [
+  { method = "add_magnet", args = { name = "name", at = "place", moment = "moment" } },
+]
+say = "the magnet {name} is a point dipole at {place}, with the moment {moment}"
+example = "magnet Dipole\n  place (0.0, 0.0) m\n  moment 2.2e5 A m^2"
+
+[[construct]]
+word = "monopole"
+forms = ["monopole <name>"]
+slots.name = { type = "text", required = true }
+slots.place = { type = "vector m", required = true }
+slots.strength = { type = "quantity A m", required = true }
+phase = 3
+once = false
+tier = "11a"
+assumption = "A11.18"
+since = 1
+calls = [
+  { method = "add_monopole", args = { name = "name", at = "place", strength = "strength" } },
+]
+say = "the magnetic pole {name} sits at {place}, with the strength {strength}"
+example = "monopole Pole\n  place (0.0, 0.0) m\n  strength 1.0 A m"

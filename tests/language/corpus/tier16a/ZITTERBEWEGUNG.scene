@@ -1,0 +1,13 @@
+language 1
+scene "A Dirac packet trembles at two mc squared over hbar"
+axes 1
+tier 16a
+step 1.0 s
+
+body "Dirac packet, mixed spinor"
+  x 0.0 m
+  v 0.0 m/s
+  a 0.0 m/s^2
+
+stop at 1.0 s
+

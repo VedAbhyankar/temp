@@ -62,7 +62,7 @@ ASSUMPTIONS = (
             f"{_CONTACT}.resolve",
             f"{_SCENE}.begin_after_contact",
             f"{_SCENE}._begin_phase",
-            f"{_SCENE}.step",
+            f"{_SCENE}._step_once",
         ],
         [
             f"{_TOUCH}test_a_ball_dropped_on_a_floor_on_the_earth_rises_to_e_squared_of_its_height",

@@ -540,7 +540,8 @@ class Occurrence:
     calculator's moment for the event and the bodies' (x, v) then, None if it
     has none. validated: True when the window holds the calculator's moment and
     each body's ranges hold its states, False when they do not, None when
-    undetermined; reason says why when it is not True.
+    undetermined; reason says why when it is not True. value: for an extremum watch (B6), the
+    reading's hull over the window (a Quantity with its range); None for the other watches.
     """
 
     __slots__ = (
@@ -556,12 +557,13 @@ class Occurrence:
         "calculator_states",
         "validated",
         "reason",
+        "value",
     )
 
     def __init__(self, watch, number, noticed, states, came_from):
         self.watch, self.number, self.noticed, self.states = watch, number, noticed, states
         self.came_from, self.window_start = came_from, None
-        self.window = self.calculator = self.validated = None
+        self.window = self.calculator = self.validated = self.value = None
         self.state_windows, self.calculator_states, self.reason = {}, {}, ""
 
     def __repr__(self):
@@ -693,11 +695,31 @@ def _whole(parts, axes):
     return parts[0] if axes == 1 else Vector(*parts)
 
 
+# B6 (Tier 0's re-opening of D26): an extremum watch's kind names its reading and its direction,
+# +1 for a maximum (the reading rises to it and falls after) and -1 for a minimum. A position's
+# extremum is where its velocity is zero; a velocity's, where its acceleration changes sign.
+EXTREMUM_KINDS = {
+    "position maximum": ("position", 1),
+    "position minimum": ("position", -1),
+    "velocity maximum": ("velocity", 1),
+    "velocity minimum": ("velocity", -1),
+}
+
+
+def _extremum_reading(watch):
+    """The reading an extremum watch asks about, or None for any other watch (B6)."""
+    return EXTREMUM_KINDS[watch.kind][0] if watch.kind in EXTREMUM_KINDS else None
+
+
+def _turns_toward(watch, came_from):
+    """Whether a crossing from the side came_from is the watch's event: every crossing is one
+    of a crossing watch; an extremum is the crossing in its own direction (B6)."""
+    return watch.kind not in EXTREMUM_KINDS or came_from == EXTREMUM_KINDS[watch.kind][1]
+
 def _embedded(quantity, axes):
     """A1.14, re-opened: the quantity along x as a vector of `axes` axes, zero on the others."""
     zero = Quantity(0.0, quantity.dimension)
     return Vector(quantity, *[zero] * (axes - 1))
-
 
 def _with_axes(vector, axes):
     """A1.14: a vector of a plane given a z of exactly zero, or a vector of space
@@ -2349,8 +2371,9 @@ class Scene(
         if self._world is None:
             bodies = self._world_bodies()
             self._world = world_module.World(
-                [o.particle for o in bodies], self._law(), self._integrator
-            )
+                [o.particle for o in bodies], self._law(), self._integrator,
+                seed=not self._joined,  # A4.9: a joined World holds its ranges unseeded
+            )  # (contact_in_step.md, item 7): each kick one curvature a law input, not m^2 / 2
         return self._world
 
     def _restart_world(self):
@@ -3522,21 +3545,29 @@ class Scene(
         """Each body's place at the moment of contact, with its range (A4.9): from its state at
         the step's start (x0, v0) under its held acceleration a, x0 + v0 s + ½ a s² over
         s = dt - tau, exact while a(s) lies in a's range (the mean of a convex range's members
-        lies in it). None where the body has no start held, the moment no range, or the moment's
-        range reaches outside this step."""
-        if tau is None or any(o.id not in self._step_starts for o in (first, second)):
+        lies in it). Where no start is held (the World's step keeps none) or the moment's range
+        reaches outside the start's horizon, from the state at the step's end (x, v) back over
+        tau, x - v tau + ½ a tau², exact by the same mean while a(s) lies in a's range over the
+        moment's window: the acceleration the plan brackets the moment by (`_contact_plan`), so
+        the place has the moment's own standing (docs/project/plans/contact_in_step.md, item 6).
+        None where the moment has no range."""
+        if tau is None:
             return None
-        s = self._step_size - tau  # the moment of contact after the step's start
-        horizon = self._step_size.upper  # how far the held acceleration encloses the motion:
-        if all(o.id in self._held_pulls for o in (first, second)):  # a contact step's, 2 dt
-            horizon = 2.0 * horizon  # (A4.4: a covering contact lies within a step ahead)
-        if s.lower < 0.0 or s.upper > horizon:  # A4.4: a moment outside it, where the held
-            return None  # acceleration holds no enclosure of the places
+        if all(o.id in self._step_starts for o in (first, second)):
+            s = self._step_size - tau  # the moment of contact after the step's start
+            horizon = self._step_size.upper  # how far the held acceleration encloses the motion:
+            if all(o.id in self._held_pulls for o in (first, second)):  # a contact step's, 2 dt
+                horizon = 2.0 * horizon  # (A4.4: a covering contact lies within a step ahead)
+            if s.lower >= 0.0 and s.upper <= horizon:  # A4.4: within it, the held
+                return tuple(  # acceleration encloses the places from the start
+                    x0 + v0 * s + self._held_pull(o) * (0.5 * s * s)
+                    for o in (first, second)
+                    for x0, v0 in (self._step_starts[o.id],)
+                )  # fmt: skip
         return tuple(
-            x0 + v0 * s + self._held_pull(o) * (0.5 * s * s)
+            o.particle.x - o.particle.v * tau + self._held_pull(o) * (0.5 * tau * tau)
             for o in (first, second)
-            for x0, v0 in (self._step_starts[o.id],)
-        )  # fmt: skip
+        )  # A4.9: back from the step's end over tau, which may lie below zero (a contact ahead)
 
     def _joined_accelerations(self, bodies, masses, found):
         """A4.9: the members of a joined pair move as one body, each with the pair's
@@ -4599,6 +4630,25 @@ class Scene(
             Watch("meeting", [first_id, second_id], None, self._watched_axis(axis))
         )
 
+    def watch_extremum(self, object_id, reading, axis, kind):
+        """When does a body's position ("position") or velocity ("velocity") reach its maximum
+        ("max") or its minimum ("min") on `axis`? (Tier 0's re-opening of D26, B6.)
+
+        A position's extremum lies where its velocity is zero: the step's quadratic puts the
+        vertex at t = t0 - v0/a (A0.15), and the event's window is that vertex's range, from the
+        ranges of v0 and a. Its value is the hull of the position over the window. A velocity's
+        extremum lies at the step's end where the acceleration changes sign (A0.15), and its
+        value is the hull of the velocity over the window the crossing proves.
+        """
+        if reading not in ("position", "velocity"):
+            raise ValueError(f"an extremum's reading is \"position\" or \"velocity\", not {reading!r}")
+        if kind not in ("max", "min"):
+            raise ValueError(f"an extremum is \"max\" or \"min\", not {kind!r}")
+        if self._relativity.on:
+            raise ValueError("watch_extremum rests on Tier 0's closed form, and is refused under relativity")
+        name = f"{reading} {'maximum' if kind == 'max' else 'minimum'}"
+        return self._add_watch(Watch(name, [object_id], None, self._watched_axis(axis)))
+
     def _watched_axis(self, axis):
         """A1.15: on a line no axis is named; in two or three axes one must be."""
         if self._axes == 1:
@@ -4659,6 +4709,9 @@ class Scene(
             return _parts(first.x)[axis] - watch.target
         if watch.kind == "velocity":
             return _parts(first.v)[axis] - watch.target
+        if watch.kind in EXTREMUM_KINDS:  # B6: the derivative whose sign change is the extremum
+            derivative = first.v if EXTREMUM_KINDS[watch.kind][0] == "position" else first.a
+            return _parts(derivative)[axis]
         second = self._objects[watch.object_ids[1]].particle
         return _parts(first.x - second.x)[axis]  # the gap between them, on the watched axis
 
@@ -4692,6 +4745,8 @@ class Scene(
         axis = watch.axis or 0
         first = self._objects[watch.object_ids[0]].phases[-1]
         x0, v0, a = (_parts(value)[axis] for value in (first.x0, first.v0, first.a))
+        if watch.kind in EXTREMUM_KINDS:
+            return self._extremum_moments(watch, first, v0, a)
         if watch.kind == "position":
             found = closed_form.times_at_position(x0, v0, a, watch.target)
             return [first.t0 + t for t in found]
@@ -4707,6 +4762,25 @@ class Scene(
         )  # fmt: skip
         return [common + t for t in found]
 
+    def _extremum_moments(self, watch, phase, v0, a):
+        """The calculator's moment of an extremum (B6): the vertex of the stretch's quadratic,
+        where the velocity is zero, t = t0 - v0/a (A0.15), if the vertex is the kind asked
+        for: a maximum where a is surely below zero, a minimum where it is surely above. A
+        velocity's extremum has no moment here: it lies where a changes sign, between steps
+        (A0.15). IndeterminateError where a's range holds zero and cannot say which way the
+        vertex opens (A0.11)."""
+        reading, sign = EXTREMUM_KINDS[watch.kind]
+        if reading == "velocity":
+            return []
+        if a.lower == 0.0 and a.upper == 0.0:  # A0.15: a constant velocity has no vertex
+            return []
+        if a.lower <= 0.0 <= a.upper:
+            raise IndeterminateError("the vertex of a position's extremum: a's range holds zero")
+        opens_down = a.upper < 0.0  # A0.15: the step's quadratic opens down where a < 0
+        if opens_down != (sign == 1):
+            return []  # the vertex is the other kind of extremum
+        return [phase.t0 - v0 / a]  # A0.15: the vertex at t = t0 - v0/a
+
     def _root_widened(self, watch, root, states):
         """A5.28: a calculator's moment for a body whose stretch carries a model
         error, widened by how long the closed form takes to move by that error on
@@ -4718,7 +4792,8 @@ class Scene(
         phases = [self._objects[i].phases[-1] for i in watch.object_ids]
         if all(phase.model is None for phase in phases):
             return root
-        role = 1 if watch.kind == "velocity" else 0
+        by_velocity = watch.kind == "velocity" or watch.kind in EXTREMUM_KINDS  # B6: a vertex
+        role = 1 if by_velocity else 0  # moves with the velocity's error, dv / |a| (A5.28)
         error = None
         for phase in phases:
             if phase.model is not None:
@@ -4733,7 +4808,7 @@ class Scene(
         else:
             speed = abs(_parts(v1)[axis])
         size = abs(a)
-        if watch.kind == "velocity":
+        if by_velocity:
             if size.lower <= 0.0:
                 raise IndeterminateError("a velocity watch's moment where nothing accelerates")
             return root.widened_by(error * 2.0 / size)
@@ -5149,15 +5224,20 @@ class Scene(
                 if (self._time.value <= root.value < before.value) if self._runs_backward() \
                         else (before.value < root.value <= self._time.value):
                     states = self._calculator_states(watch, root)
+                    vertex = root
                     try:
                         root = self._root_widened(watch, root, states)  # A5.28
                     except IndeterminateError as reason:  # A0.11: no moment where it cannot tell
                         logger.warning("the calculator's moment for %s: %s", watch, reason)
                         continue
                     self._calculator_moments[watch].append((root, states))
+                    if _extremum_reading(watch) == "position":  # B6: the vertex, in this step
+                        noticed.append(self._extremum_event(watch, vertex, root))
             difference = self._difference(watch)
             came_from = _sign(tracker.previous.value)
-            if came_from and _sign(difference.value) != came_from:  # crossed, or reached zero
+            located = _extremum_reading(watch) == "position"  # noticed at its vertex above
+            crossed = came_from and _sign(difference.value) != came_from  # or reached zero
+            if crossed and not located and _turns_toward(watch, came_from):
                 states = {
                     i: (self._objects[i].particle.x, self._objects[i].particle.v)
                     for i in watch.object_ids
@@ -5170,6 +5250,37 @@ class Scene(
             tracker.observe(difference, self._time)
         return noticed
 
+    def _extremum_event(self, watch, vertex, window):
+        """A position's extremum, noticed at the step's end (B6, A0.15). Its window is the
+        vertex's range, widened for the model error (A5.28). Its states over the window: x is
+        the hull of its two ends and the vertex's state, widened by the chord's bulge
+        |a| w**2 / 8 (w the window's width), as for a crossing; v is linear, so the hull of its
+        ends. Its value is x's range on the watched axis. The calculator's moment is the
+        vertex itself; _finish validates the event as it does a crossing (A0.30)."""
+        object_id = watch.object_ids[0]
+        phase = self._objects[object_id].phases[-1]
+        axis = watch.axis or 0
+        ends = [phase.state(Quantity(end, SECOND)) for end in (window.lower, window.upper)]
+        at_vertex = phase.state(vertex)
+        chord = Quantity(window.upper, SECOND) - Quantity(window.lower, SECOND)  # the window's width
+        x_parts, v_parts = [], []
+        for k in range(self._axes):
+            bulge = abs(_parts(phase.a)[k]) * chord * chord / 8.0
+            x_ends = [_parts(x)[k] for x, _ in ends] + [_parts(at_vertex[0])[k]]
+            x_parts.append(_hull(x_ends).widened_by(bulge))
+            v_parts.append(_hull([_parts(v)[k] for _, v in ends]))
+        states = {i: (self._objects[i].particle.x, self._objects[i].particle.v) for i in watch.object_ids}  # fmt: skip
+        number = len(self._occurrences[watch]) + 1
+        occurrence = Occurrence(watch, number, self._time, states, EXTREMUM_KINDS[watch.kind][1])
+        occurrence.window = window
+        occurrence.value = x_parts[axis]
+        occurrence.state_windows = {object_id: (_whole(x_parts, self._axes), _whole(v_parts, self._axes))}  # fmt: skip
+        occurrence.calculator, occurrence.calculator_states = vertex, {object_id: at_vertex}
+        self._occurrences[watch].append(occurrence)
+        logger.info("%s: %s #%d at the vertex %s, window %s, value %s", watch, watch.kind, number,
+                    vertex, window, occurrence.value)  # fmt: skip
+        return occurrence
+
     # --- proving and validating an event (A0.28, A0.30) ---------------------------------------
 
     def _finish(self, occurrence):
@@ -5177,13 +5288,21 @@ class Scene(
         side it came from to the first surely on the other, running a copy ahead
         if that lies in the future; then A0.30: validate it against the
         calculator."""
-        end_time, future, calculator = self._run_ahead(occurrence)
-        if end_time is not None:
-            occurrence.window = between(occurrence.window_start, end_time)
-            occurrence.state_windows = self._state_windows(occurrence, future)
-        if calculator is not None:
-            occurrence.calculator, occurrence.calculator_states = calculator
-        occurrence.validated, occurrence.reason = self._verdict(occurrence)
+        if occurrence.window is None:  # a crossing: the lookahead proves its window (A0.28)
+            end_time, future, calculator = self._run_ahead(occurrence)
+            if end_time is not None:
+                occurrence.window = between(occurrence.window_start, end_time)
+                occurrence.state_windows = self._state_windows(occurrence, future)
+            if calculator is not None:
+                occurrence.calculator, occurrence.calculator_states = calculator
+        if _extremum_reading(occurrence.watch) == "velocity" and occurrence.window is not None:
+            # B6: a velocity's value is its hull over the window; no calculator moment exists (A0.15)
+            (object_id,) = occurrence.watch.object_ids
+            occurrence.value = _parts(occurrence.state_windows[object_id][1])[occurrence.watch.axis or 0]  # fmt: skip
+            occurrence.validated = None
+            occurrence.reason = "a velocity's extremum has no calculator moment: a changes sign between steps (A0.15)"  # fmt: skip
+        else:
+            occurrence.validated, occurrence.reason = self._verdict(occurrence)
         if not all(self._calculated(self._objects[i]) for i in occurrence.watch.object_ids):
             occurrence.validated = None  # A5.9
             occurrence.reason = "no closed form: bodies pulling one another have none"
@@ -5218,6 +5337,8 @@ class Scene(
         future = {i: [] for i in watch.object_ids}
         end_time = self._time if _side(self._difference(watch)) == toward else None
         calculated = all(self._calculated(self._objects[i]) for i in watch.object_ids)
+        if _extremum_reading(watch) == "velocity":  # B6: no calculator moment, as A5.9 has none
+            calculated = False
         for _ in range(LOOKAHEAD_STEP_LIMIT):
             if end_time is not None and (len(moments) >= number or not calculated):
                 break  # A5.9: a body with no closed form gives the calculator no moment

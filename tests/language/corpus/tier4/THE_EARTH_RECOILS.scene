@@ -1,0 +1,22 @@
+language 1
+scene "The Earth rises to meet a falling ball"
+axes 2
+# the preset is labelled Tier 4; its calls need Tier 5
+tier 5
+step 0.001 s
+integrator velocity_verlet
+gravitation on
+
+body Earth
+  mass 5.9722e+24 kg
+  x (0.0, -6371008.8) m
+  v (0.0, 0.0) m/s
+
+body Ball
+  mass 1.0 kg
+  x (0.0, 10.0) m
+  v (0.0, 0.0) m/s
+
+watch w1: Ball.y reaches 0.0 m
+stop when w1
+

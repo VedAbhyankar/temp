@@ -1,0 +1,4 @@
+language 1
+scene "Example"
+body Electron
+  mass dataset CODATA_2022 "electron mass"

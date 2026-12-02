@@ -1,0 +1,8 @@
+language 1
+scene "Domains coarsen after a quench"
+axes 1
+tier 12
+step 1e-11 s
+# not yet: add_spin_lattice('Quenched to t = 1', start=..., seed=..., sweep_time=..., settle=...)
+stop at 1e-09 s
+

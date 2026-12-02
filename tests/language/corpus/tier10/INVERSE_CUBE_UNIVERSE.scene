@@ -1,0 +1,13 @@
+language 1
+scene "Orbits in other universes"
+axes 1
+tier 10
+step 0.01 s
+# not yet: add_lagrangian_system("Newton's law, n = 2", 'central power')
+# not yet: set_system_integrator("Newton's law, n = 2", 'rk4')
+# not yet: add_lagrangian_system('n = 2.1', 'central power')
+# not yet: set_system_integrator('n = 2.1', 'rk4')
+# not yet: add_lagrangian_system('n = 3, nudged 1% fast', 'central power')
+# not yet: set_system_integrator('n = 3, nudged 1% fast', 'rk4')
+stop at 15.0 s
+

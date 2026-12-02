@@ -1,0 +1,18 @@
+language 1
+scene "A sun-synchronous orbit"
+axes 3
+tier 5
+step 2.5 s
+integrator velocity_verlet
+planet earth
+# not yet: set_oblateness()
+# not yet: set_formulation('planet', 'potential')
+
+body Satellite
+  mass 1000.0 kg
+  x (7078136.5999999995 m +- 0.3000000005 m, 0.0 m, 0.0 m)
+  v (0.0 m/s, -1069.46564958688535 m/s +- 0.00068144197525 m/s, 7432.6859163331495 m/s +- 0.0008925834255 m/s)
+
+watch w1: Satellite.z reaches 0.0 m
+stop when w1
+

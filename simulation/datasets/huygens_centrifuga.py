@@ -38,7 +38,8 @@ HUYGENS_FALL = Measurement(
     (FEET * RHINELAND_FOOT).widened_by(QUARTER_INCH),
     None,
     DE_VI_CENTRIFUGA,
-    "printed as above: a historical statement, no uncertainty printed; the range is the least count",
+    "printed as above: calculated from his pendulum, and no fall was timed; derived from a pendulum "
+    "printed to a half inch: no sigma (undecided); the range is the least count of the 7 1/2 inches",
     "unknown",
 )
 

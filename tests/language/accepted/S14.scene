@@ -1,0 +1,9 @@
+language 1
+scene "Example"
+axes 2
+path Wheel
+  kind polygon
+  centre (0, 0) m
+  radius 1 m
+  period 2 s
+  kicks 8

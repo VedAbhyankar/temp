@@ -1,0 +1,230 @@
+# The lexicon of version 1 (rules L7 and L9 of docs/project/plans/language_spec.md): the reserved keywords and
+# the token classes of L7, in the order L7 lists them (a class first in this order wins a tie of length).
+# Each row names its version (since). Read by simulation/language/tables.py; the sprint B1 check.
+
+# The keywords (L9): reserved; a bare name may not be one (D3).
+
+[[keyword]]
+word = "language"
+since = 1
+
+[[keyword]]
+word = "scene"
+since = 1
+
+[[keyword]]
+word = "part"
+since = 1
+
+[[keyword]]
+word = "tier"
+since = 1
+
+[[keyword]]
+word = "let"
+since = 1
+
+[[keyword]]
+word = "param"
+since = 1
+
+[[keyword]]
+word = "sweep"
+since = 1
+
+[[keyword]]
+word = "include"
+since = 1
+
+[[keyword]]
+word = "bend"
+since = 1
+
+[[keyword]]
+word = "model"
+since = 1
+
+[[keyword]]
+word = "watch"
+since = 1
+
+[[keyword]]
+word = "stop"
+since = 1
+
+[[keyword]]
+word = "ask"
+since = 1
+
+[[keyword]]
+word = "evidence"
+since = 1
+
+[[keyword]]
+word = "compare"
+since = 1
+
+[[keyword]]
+word = "find"
+since = 1
+
+[[keyword]]
+word = "laws"
+since = 1
+
+[[keyword]]
+word = "film"
+since = 1
+
+[[keyword]]
+word = "shot"
+since = 1
+
+[[keyword]]
+word = "caption"
+since = 1
+
+[[keyword]]
+word = "still"
+since = 1
+
+[[keyword]]
+word = "on"
+since = 1
+
+[[keyword]]
+word = "off"
+since = 1
+
+[[keyword]]
+word = "from"
+since = 1
+
+[[keyword]]
+word = "to"
+since = 1
+
+[[keyword]]
+word = "at"
+since = 1
+
+[[keyword]]
+word = "when"
+since = 1
+
+[[keyword]]
+word = "with"
+since = 1
+
+[[keyword]]
+word = "as"
+since = 1
+
+[[keyword]]
+word = "by"
+since = 1
+
+[[keyword]]
+word = "in"
+since = 1
+
+[[keyword]]
+word = "over"
+since = 1
+
+[[keyword]]
+word = "where"
+since = 1
+
+[[keyword]]
+word = "within"
+since = 1
+
+[[keyword]]
+word = "reaches"
+since = 1
+
+[[keyword]]
+word = "meets"
+since = 1
+
+[[keyword]]
+word = "max"
+since = 1
+
+[[keyword]]
+word = "min"
+since = 1
+
+[[keyword]]
+word = "each"
+since = 1
+
+[[keyword]]
+word = "between"
+since = 1
+
+[[keyword]]
+word = "and"
+since = 1
+
+[[keyword]]
+word = "against"
+since = 1
+
+[[keyword]]
+word = "dataset"
+since = 1
+
+[[keyword]]
+word = "quoted"
+since = 1
+
+[[keyword]]
+word = "exactly"
+since = 1
+
+# The token classes (L7). form is a regular expression over ASCII; examples are the table's own examples, each
+# of which the loader checks against its form. The class order is the order of these rows (L7).
+
+[[token]]
+name = "ASSUMPTION"
+form = 'A[0-9]+[a-z]?(\.[0-9]+)+'
+examples = ["A5.27", "A13a.1.1"]
+since = 1
+
+[[token]]
+name = "NUMBER"
+form = '([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?'
+examples = ["20", "9.80665", ".5", "6.674e-11"]
+since = 1
+
+[[token]]
+name = "LABEL"
+form = '[0-9]+[a-z][a-z0-9]*'
+examples = ["13b", "11a"]
+since = 1
+
+[[token]]
+name = "identifier"
+form = '[A-Za-z_][A-Za-z0-9_]*'
+examples = ["Ball", "surface_pull", "m"]
+since = 1
+
+[[token]]
+name = "STRING"
+form = '"([^"\\\n]|\\"|\\\\)*"'
+examples = ['"Cue ball"', '"the \"long\" plank"']
+since = 1
+
+[[token]]
+name = "operator"
+form = '\+-|\+|-|\*|/|\^|\(|\)|\[|\]|,|:|\.|='
+examples = ["+-", "+", "-", "*", "/", "^", "(", ")", "[", "]", ",", ":", ".", "="]
+since = 1
+
+[[token]]
+name = "COMMENT"
+form = '#[^\n]*'
+examples = ["# a comment"]
+since = 1

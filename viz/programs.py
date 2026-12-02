@@ -1,19 +1,20 @@
 """Programs in the sandbox: open a scene-language program and run it here, write the scene shown as one.
 
-A program is compiled by simulation.language, which makes the Scene's own public calls, and the Scene is
+A program is compiled by simulation.language. The compiler makes the Scene's own public calls, and the Scene is
 installed as a preset's is: its title, the body the readings follow, the watches and the stop it carries.
 A refusal is shown in the message area at its line and column. The viz package only reads and shows; the
 compiler and the writer are the simulation's.
 """
 
+import logging
 from pathlib import Path
 
 from PySide6.QtWidgets import QFileDialog
 
-from simulation.language.compile import compile_program
-from simulation.language.program import program_of, scene_program
-from simulation.language.syntax import LanguageError
-from simulation.presets import ALL
+from simulation.language import errors
+from simulation.language import run as language_run
+from simulation.language import toolchain
+from simulation.language.scene_program import scene_program
 from simulation.presets.preset import Preset
 
 FILTER = "Scene programs (*.scene);;All files (*)"
@@ -23,21 +24,59 @@ class Programs:
     """The window's File > Open program and Save as program."""
 
     def open_program(self, path):
-        """Compile the program at `path` and show its Scene. On a refusal nothing changes and the message
-        area says where: file, line, column, what is wrong and the fix."""
+        """Compile the program at `path` and show its Scene. On a refusal nothing changes and the message area says
+        where: file, line, column, what is wrong and the fix."""
         path = Path(path)
         try:
             text = path.read_text(encoding="utf-8")
-            compiled = compile_program(text, path=str(path))
-        except LanguageError as refusal:
-            self._fail(f"{refusal.path}:{refusal.line}:{refusal.col}: {refusal.message} {refusal.fix}")
-            return False
         except OSError as failure:
             self._fail(f"Open program refused: {failure}")
             return False
+        return self._open_compiled_program(path, text)
+
+    def open_world(self, path):
+        """Show the scene of a linked artifact (tools/world.py build): its form's calls made, the scene installed as a
+        program's is. The artifact's own words stand for the program's text in the guide."""
+        path = Path(path)
+        try:
+            artifact = toolchain.read_artifact(path.read_text(encoding="utf-8"))
+        except (OSError, toolchain.ToolchainError) as failure:
+            self._fail(f"Open artifact refused: {failure}")
+            return False
+        for difference in toolchain.stamp_matches(artifact):
+            logging.getLogger(__name__).warning("%s: built by another engine: %s", path.name, difference)
+        built = language_run.build_form(artifact.form)
+        if not built.ok:
+            first = errors.format_error(built.errors[0], built.sources) if built.errors else built.reason
+            self._fail(" ".join(line.strip() for line in first.split("\n")))
+            return False
         self.pause()
-        preset = Preset.from_program(path, compiled, text)
-        self._show_scene(compiled.scene, preset)
+        text = (f"{path.name}, an artifact of the toolchain, built from {artifact.form.source.path} "
+                f"(sha256 {artifact.form.source.sha256}) by the engine at commit {artifact.stamp['commit']}.\n"
+                f"Its {len(artifact.form.calls)} calls, in the order they are made:\n"
+                + "".join(f"  {call.method}\n" for call in artifact.form.calls))
+        preset = Preset.from_record(path, built.record, built.scene, text)
+        return self._install_program(path, built.scene, preset, text)
+
+    def _open_compiled_program(self, path, text):
+        """Build the program (its calls made, with no run yet) and show it; a refusal is the checker's
+        first error, one line, as the checker prints it with its help."""
+        built = language_run.build(text, file=str(path), folder=path.parent)
+        if not built.ok:
+            if not built.errors:
+                self._fail(f"{path.name}: not lowered yet: {built.reason}.")
+                return False
+            first = errors.format_error(built.errors[0], built.sources)
+            more = f" and {len(built.errors) - 1} errors more" if len(built.errors) > 1 else ""
+            self._fail(" ".join(line.strip() for line in first.split("\n")) + more)
+            return False
+        self.pause()
+        preset = Preset.from_record(path, built.record, built.scene, text)
+        return self._install_program(path, built.scene, preset, text)
+
+    def _install_program(self, path, scene, preset, text):
+        """Show a program's Scene with its preset: the body the readings follow, the guide, the view."""
+        self._show_scene(scene, preset)
         bodies = [body for body in self.scene.objects() if not body.static]
         self.selected = bodies[0].id if bodies else None
         self.strobe = None
@@ -51,10 +90,9 @@ class Programs:
         return True
 
     def program_text(self):
-        """The scene shown, written as a program: a preset by its recorded calls, any other scene by its state."""
+        """The scene shown, written as a program from its start state (K3): a preset's scene and a scene built by
+        clicking alike."""
         preset = self.preset
-        if preset is not None and preset.key in {made.key for made in ALL}:
-            return program_of(preset.key)
         title = preset.name if preset is not None else "A scene of my own"
         return scene_program(self.scene, title)
 

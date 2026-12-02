@@ -1,0 +1,25 @@
+language 1
+scene "Three bodies on a figure eight"
+axes 2
+tier 5
+step 0.01 s
+integrator velocity_verlet
+gravitation on
+
+body "Body A"
+  mass 14982844643.0 kg
+  x (0.97000436, -0.24308753) m
+  v (0.466203685, 0.43236573) m/s
+
+body "Body B"
+  mass 14982844643.0 kg
+  x (-0.97000436, 0.24308753) m
+  v (0.466203685, 0.43236573) m/s
+
+body "Body C"
+  mass 14982844643.0 kg
+  x (0.0, 0.0) m
+  v (-0.93240737, -0.86473146) m/s
+
+stop at 6.33 s
+

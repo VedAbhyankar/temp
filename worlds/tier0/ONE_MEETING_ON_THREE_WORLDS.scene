@@ -1,0 +1,48 @@
+language 1
+scene "One meeting on three worlds"
+  description "A ball dropped from 20 m and one thrown up at 20 m/s meet at 1 s on the Earth, the Moon and Jupiter alike; only the height of the meeting depends on the world."
+  follow "Thrown on Earth"
+  view vertical
+  no_evidence "a thought experiment: each world's pull is an input of the scene, and no measured meeting on any of the three is modelled"
+axes 1
+tier 0
+step 0.001 s
+model error "the uniform field over the Earth's fall" uniform_field_model_error(20 m, earth) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the uniform field over the Moon's fall" uniform_field_model_error(20 m, moon) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the uniform field over Jupiter's fall" uniform_field_model_error(20 m, jupiter) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+
+body "Dropped on Earth"
+  x 20.0 m
+  v 0.0 m/s
+  a -surface_pull(earth)
+
+body "Thrown on Earth"
+  x 0.0 m
+  v 20.0 m/s
+  a -surface_pull(earth)
+
+watch w1: "Dropped on Earth" meets "Thrown on Earth"
+body "Dropped on Moon"
+  x 20.0 m
+  v 0.0 m/s
+  a -surface_pull(moon)
+
+body "Thrown on Moon"
+  x 0.0 m
+  v 20.0 m/s
+  a -surface_pull(moon)
+
+watch w2: "Dropped on Moon" meets "Thrown on Moon"
+body "Dropped on Jupiter"
+  x 20.0 m
+  v 0.0 m/s
+  a -surface_pull(jupiter)
+
+body "Thrown on Jupiter"
+  x 0.0 m
+  v 20.0 m/s
+  a -surface_pull(jupiter)
+
+watch w3: "Dropped on Jupiter" meets "Thrown on Jupiter"
+stop at 1.2 s
+

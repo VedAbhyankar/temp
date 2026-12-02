@@ -1,0 +1,15 @@
+language 1
+scene "Braking: work taken away"
+axes 2
+tier 3
+step 0.001 s
+
+body Car
+  mass 1000.0 kg
+  x (0.0, 0.0) m
+  v (20.0, 0.0) m/s
+
+force brakes on Car = (-5000.0, 0.0) N
+watch w1: Car.v.x reaches 0.0 m/s
+stop when w1
+

@@ -1,0 +1,3 @@
+E403_component_types.scene:5:5-22: error E403: the components of this vector differ in type: omega * r is m rad/s, an angular speed
+  times a length, and 0 m/s is m/s.
+  help: divide by the radian to read the angle as a number: omega * r / 1 rad.

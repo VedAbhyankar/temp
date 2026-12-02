@@ -1,0 +1,96 @@
+language 1
+scene "Newton's globes from the dome of St Paul's, 1710"
+
+tier 9
+
+axes 2
+step 0.01 s
+planet earth
+
+body "Air globe 1, 510 grains"
+  x (1.0 m, 67.055999999999995 m +- 0.000000000000025 m)
+  v (0.0, 0.0) m/s
+  mass 0.034415060559663874 kg +- 0.000000000000000014 kg
+  # not yet: set_air_drag('obj1')
+  # not yet: watch_arrival('obj1', axis=...)
+body "Mercury globe 1, 908 grains"
+  x (1.29999999999999993338661852249060757458209991455078125 m +- 0.00000000000000011102230246251565404236316680908203125 m, 67.055999999999995 m +- 0.000000000000025 m)
+  v (0.0, 0.0) m/s
+  mass 0.0588426889407514955 kg +- 0.0000000000000000145 kg
+  # not yet: set_air_drag('obj2')
+  # not yet: watch_arrival('obj2', axis=...)
+body "Air globe 2, 642 grains"
+  x (2.0 m, 67.055999999999995 m +- 0.000000000000025 m)
+  v (0.0, 0.0) m/s
+  mass 0.043050552428882085 kg +- 0.000000000000000015 kg
+  # not yet: set_air_drag('obj3')
+  # not yet: watch_arrival('obj3', axis=...)
+body "Mercury globe 2, 983 grains"
+  x (2.3000000000000000444089209850062616169452667236328125 m +- 0.0000000000000002220446049250313080847263336181640625 m, 67.055999999999995 m +- 0.000000000000025 m)
+  v (0.0, 0.0) m/s
+  mass 0.063702607190751495 kg +- 0.000000000000000025 kg
+  # not yet: set_air_drag('obj4')
+  # not yet: watch_arrival('obj4', axis=...)
+body "Air globe 3, 599 grains"
+  x (3.0 m, 67.055999999999995 m +- 0.000000000000025 m)
+  v (0.0, 0.0) m/s
+  mass 0.040182163549663865 kg +- 0.000000000000000015 kg
+  # not yet: set_air_drag('obj5')
+  # not yet: watch_arrival('obj5', axis=...)
+body "Mercury globe 3, 866 grains"
+  x (3.3000000000000000444089209850062616169452667236328125 m +- 0.0000000000000002220446049250313080847263336181640625 m, 67.055999999999995 m +- 0.000000000000025 m)
+  v (0.0, 0.0) m/s
+  mass 0.0561211347207515 kg +- 0.000000000000000017 kg
+  # not yet: set_air_drag('obj6')
+  # not yet: watch_arrival('obj6', axis=...)
+body "Air globe 4, 515 grains"
+  x (4.0 m, 67.055999999999995 m +- 0.000000000000025 m)
+  v (0.0, 0.0) m/s
+  mass 0.034660174185035425 kg +- 0.000000000000000015 kg
+  # not yet: set_air_drag('obj7')
+  # not yet: watch_arrival('obj7', axis=...)
+body "Mercury globe 4, 747 grains"
+  x (4.300000000000000266453525910037569701671600341796875 m +- 0.000000000000000444089209850062616169452667236328125 m, 67.055999999999995 m +- 0.000000000000025 m)
+  v (0.0, 0.0) m/s
+  mass 0.048409135252430736 kg +- 0.000000000000000014 kg
+  # not yet: set_air_drag('obj8')
+  # not yet: watch_arrival('obj8', axis=...)
+body "Air globe 5, 483 grains"
+  x (5.0 m, 67.055999999999995 m +- 0.000000000000025 m)
+  v (0.0, 0.0) m/s
+  mass 0.0325866090650354235 kg +- 0.0000000000000000135 kg
+  # not yet: set_air_drag('obj9')
+  # not yet: watch_arrival('obj9', axis=...)
+body "Mercury globe 5, 808 grains"
+  x (5.300000000000000266453525910037569701671600341796875 m +- 0.000000000000000444089209850062616169452667236328125 m, 67.055999999999995 m +- 0.000000000000025 m)
+  v (0.0, 0.0) m/s
+  mass 0.052361868762430736 kg +- 0.000000000000000014 kg
+  # not yet: set_air_drag('obj10')
+  # not yet: watch_arrival('obj10', axis=...)
+body "Air globe 6, 641 grains"
+  x (6.0 m, 67.055999999999995 m +- 0.000000000000025 m)
+  v (0.0, 0.0) m/s
+  mass 0.042985753518882085 kg +- 0.000000000000000015 kg
+  # not yet: set_air_drag('obj11')
+  # not yet: watch_arrival('obj11', axis=...)
+body "Mercury globe 6, 784 grains"
+  x (6.300000000000000266453525910037569701671600341796875 m +- 0.000000000000000444089209850062616169452667236328125 m, 67.055999999999995 m +- 0.000000000000025 m)
+  v (0.0, 0.0) m/s
+  mass 0.050806694922430736 kg +- 0.000000000000000014 kg
+  # not yet: set_air_drag('obj12')
+
+force "The air's lift" on "Air globe 1, 510 grains" = (0.0 N, 0.013430299093306789 N +- 0.000000000080864762 N)
+force "The air's lift" on "Mercury globe 1, 908 grains" = (0.0 N, 0.000051837627577425566 N +- 0.000000000000312117932 N)
+force "The air's lift" on "Air globe 2, 642 grains" = (0.0 N, 0.0142359084734504935 N +- 0.0000000000857153915 N)
+force "The air's lift" on "Mercury globe 2, 983 grains" = (0.0 N, 0.000051837627577425566 N +- 0.000000000000312117932 N)
+force "The air's lift" on "Air globe 3, 599 grains" = (0.0 N, 0.013430299093306789 N +- 0.000000000080864762 N)
+force "The air's lift" on "Mercury globe 3, 866 grains" = (0.0 N, 0.000051837627577425566 N +- 0.000000000000312117932 N)
+force "The air's lift" on "Air globe 4, 515 grains" = (0.0 N, 0.0126556707952699115 N +- 0.0000000000762006635 N)
+force "The air's lift" on "Mercury globe 4, 747 grains" = (0.0 N, 0.00004271288893403594 N +- 0.00000000000025717724 N)
+force "The air's lift" on "Air globe 5, 483 grains" = (0.0 N, 0.0126556707952699115 N +- 0.0000000000762006635 N)
+force "The air's lift" on "Mercury globe 5, 808 grains" = (0.0 N, 0.00004271288893403594 N +- 0.00000000000025717724 N)
+force "The air's lift" on "Air globe 6, 641 grains" = (0.0 N, 0.0142359084734504935 N +- 0.0000000000857153915 N)
+force "The air's lift" on "Mercury globe 6, 784 grains" = (0.0 N, 0.00004271288893403594 N +- 0.00000000000025717724 N)
+
+# not yet: watch_arrival('obj12', axis=...)
+stop at 9.0 s

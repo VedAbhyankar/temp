@@ -1,0 +1,23 @@
+language 1
+scene "Gliders that stick"
+axes 2
+# the preset is labelled Tier 4; its calls need Tier 7
+tier 7
+step 0.0001 s
+collisions stick
+
+body "Heavy glider"
+  mass 2.0 kg
+  radius 0.05 m
+  x (0.0, 0.0) m
+  v (3.0, 0.0) m/s
+
+body "Light glider"
+  mass 1.0 kg
+  radius 0.05 m
+  x (0.7, 0.0) m
+  v (0.0, 0.0) m/s
+
+watch w1: "Light glider".x reaches 1.0 m
+stop at 0.6 s
+

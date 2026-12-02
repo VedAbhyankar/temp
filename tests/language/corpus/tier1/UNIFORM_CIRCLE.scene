@@ -1,0 +1,16 @@
+language 1
+scene "Uniform circular motion"
+axes 2
+tier 1
+step 0.01 s (0.009999999999999998 to 0.010000000000000002)
+path Stone
+  kind circle
+  centre (0.0 m, 0.0 m)
+  radius 2.0 m
+  phase 0.0 rad
+  rate 3.0 rad/s
+  rate_change 0.0 rad/s^2
+  pole (0.0 m, 0.0 m)
+
+stop at 2.1 s (2.0999999999999996 to 2.1000000000000005)
+

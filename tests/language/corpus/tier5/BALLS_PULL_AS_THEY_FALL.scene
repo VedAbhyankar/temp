@@ -1,0 +1,23 @@
+language 1
+scene "Two balls pull as they fall"
+
+tier 5
+
+axes 2
+step 0.01 s
+integrator velocity_verlet
+planet earth
+gravitation on
+
+body "Left ball"
+  x (-0.5, 20.0) m
+  v (0.0, 0.0) m/s
+  mass 1000.0 kg
+body "Right ball"
+  x (0.5, 20.0) m
+  v (0.0, 0.0) m/s
+  mass 1000.0 kg
+
+watch w1: "Right ball".y reaches 0.0 m
+
+stop when w1

@@ -1,0 +1,21 @@
+language 1
+scene "A satellite under symplectic Euler"
+axes 2
+tier 5
+step 60.0 s
+integrator symplectic_euler
+gravitation on
+
+body Earth
+  mass 5.972e+24 kg
+  radius 6371000.0 m
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+body Satellite
+  mass 1000.0 kg
+  x (7136570.0, 0.0) m
+  v (0.0, 7473.4) m/s
+
+stop at 18000.0 s
+

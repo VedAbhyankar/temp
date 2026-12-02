@@ -1,0 +1,5 @@
+language 1
+scene "Ball dropped from 20 m"
+  view vertical
+  follow Ball
+tier 0

@@ -1,0 +1,16 @@
+language 1
+scene "A wheel spun up"
+axes 2
+tier 1
+step 0.01 s (0.009999999999999998 to 0.010000000000000002)
+path Valve
+  kind circle
+  centre (0.0 m, 0.0 m)
+  radius 0.336 m (0.33599999999999997 to 0.3360000000000001)
+  phase 0.0 rad
+  rate 0.0 rad/s
+  rate_change 4.0 rad/s^2
+  pole (0.0 m, 0.0 m)
+
+stop at 5.0 s
+

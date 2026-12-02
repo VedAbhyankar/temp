@@ -84,6 +84,7 @@ _QUANTITY = "mathematics.quantity"
 _PARTICLE = "physics.kinematics.line_particle.Particle1D"
 _CALCULATOR = "physics.kinematics.line_closed_form"
 _MOTION = "tests/test_tier0_ball_drop.py::"
+_EXTREMUM = "tests/test_tier0_extremum.py::"
 _ARITHMETIC = "tests/test_tier0_units_and_margins.py::"
 _REGISTRY = "tests/test_tier0_assumptions.py::"
 _LAYERS = "tests/test_architecture.py::"
@@ -351,6 +352,8 @@ ASSUMPTIONS = (
         [
             f"{_REGISTRY}test_an_acceleration_changed_between_steps_holds_the_exact_motion",
             f"{_MOTION}test_eulers_declared_error_holds_the_exact_motion_at_every_step",
+            f"{_EXTREMUM}test_a_ball_thrown_up_at_20_m_per_s_tops_out_inside_a_step"
+            "_at_its_closed_form_moment",
         ],
         kind="idealisation",
         limit="Margin j dt over |a|, with j the jerk da/dt. Past it the step adds the next Taylor term, j dt^3 / 6, to the error of A0.16 (Hairer, Norsett and Wanner 1993, II.1).",

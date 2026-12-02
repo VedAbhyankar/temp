@@ -1,0 +1,25 @@
+language 1
+scene "The supernovae's Hubble diagram: flat ΛCDM fits, the empty and the matter-only universes do not"
+axes 2
+tier 18a
+step 1145218817358732.0 s
+integrator velocity_verlet
+gravitation off
+
+body "Near host"
+  mass 1.0 kg
+  x (1.5428387907456835e+24, 0.0) m
+  v (3367999.9999999995, 0.0) m/s
+
+body "Middle host"
+  mass 1.0 kg
+  x (1.5428387907456836e+25, 0.0) m
+  v (33680000.0, 0.0) m/s
+
+body "Far host"
+  mass 1.0 kg
+  x (6.171355162982735e+25, 0.0) m
+  v (134720000.0, 0.0) m/s
+
+stop at 4.580875269434928e+17 s
+

@@ -1,0 +1,155 @@
+# The function table of version 1 (rule S17 of docs/project/plans/language_spec.md; row I8 of section 6.2).
+# A row: name; args, each { name, type } (the name serves a named argument, G13); result, the type written in
+# S17's notation; by, the dotted path of the engine function that computes it on the arguments' values (S19);
+# tier; assumption, the id that introduces it, or "none"; since, the version that added the row.
+# The types are text here; the checker reads them into types (B14, B18a).
+
+[[function]]
+name = "polar"
+args = [ { name = "r", type = "Q(D, k)" }, { name = "theta", type = "Q(1, 1)" } ]
+result = "V(2, D, k)"
+by = "mathematics.angles.polar"
+tier = "1"
+assumption = "A1.14"
+since = 1
+example = "polar(2 m, 30 deg)"
+
+[[function]]
+name = "sqrt"
+args = [ { name = "a", type = "Q(D, k), every exponent of D and k even" } ]
+result = "Q(D^(1/2), k/2)"
+by = "mathematics.quantity.sqrt"
+tier = "0"
+assumption = "none"
+since = 1
+example = "sqrt(4 m^2)"
+
+[[function]]
+name = "sin"
+args = [ { name = "theta", type = "Q(1, 1)" } ]
+result = "Q(1, 0)"
+by = "mathematics.angles.sin"
+tier = "0"
+assumption = "none"
+since = 1
+example = "sin(30 deg)"
+
+[[function]]
+name = "cos"
+args = [ { name = "theta", type = "Q(1, 1)" } ]
+result = "Q(1, 0)"
+by = "mathematics.angles.cos"
+tier = "0"
+assumption = "none"
+since = 1
+example = "cos(60 deg)"
+
+[[function]]
+name = "tan"
+args = [ { name = "theta", type = "Q(1, 1)" } ]
+result = "Q(1, 0)"
+by = "mathematics.trigonometric.tan"
+tier = "0"
+assumption = "none"
+since = 1
+example = "tan(45 deg)"
+
+[[function]]
+name = "exp"
+args = [ { name = "a", type = "Q(1, 0)" } ]
+result = "Q(1, 0)"
+by = "mathematics.exponential.exp"
+tier = "0"
+assumption = "none"
+since = 1
+example = "exp(1)"
+
+[[function]]
+name = "log"
+args = [ { name = "a", type = "Q(1, 0)" } ]
+result = "Q(1, 0)"
+by = "mathematics.exponential.log"
+tier = "0"
+assumption = "none"
+since = 1
+example = "log(10)"
+
+[[function]]
+name = "norm"
+args = [ { name = "u", type = "V(n, D, k)" } ]
+result = "Q(D, k)"
+by = "mathematics.vector.Vector.magnitude"
+tier = "1"
+assumption = "none"
+since = 1
+example = "norm(polar(3 m, 0 deg))"
+
+[[function]]
+name = "dot"
+args = [ { name = "u", type = "V(n, D1, k1)" }, { name = "w", type = "V(n, D2, k2)" } ]
+result = "Q(D1 D2, k1 + k2)"
+by = "mathematics.vector.Vector.dot"
+tier = "1"
+assumption = "none"
+since = 1
+example = "dot(polar(2 m, 0 deg), polar(3 m, 0 deg))"
+
+[[function]]
+name = "cross"
+args = [ { name = "u", type = "V(3, D1, k1)" }, { name = "w", type = "V(3, D2, k2)" } ]
+result = "V(3, D1 D2, k1 + k2)"
+by = "mathematics.vector.Vector.cross"
+tier = "6"
+assumption = "none"
+since = 1
+example = "cross((1, 0, 0) m, (0, 1, 0) m)"
+
+[[function]]
+name = "angle"
+args = [ { name = "u", type = "V(n, D1, k1)" }, { name = "w", type = "V(n, D2, k2)" } ]
+result = "Q(1, 1)"
+by = "mathematics.trigonometric.angle"
+tier = "11d"
+assumption = "none"
+since = 1
+example = "angle((1, 0) m, (0, 1) m)"
+
+[[function]]
+name = "surface_pull"
+args = [ { name = "p", type = "word of the planets of uniform_field.PLANETS" } ]
+result = "Q(m s^-2, 0)"
+by = "simulation.uniform_field.surface_pull"
+tier = "0"
+assumption = "A5.27"
+since = 1
+example = "surface_pull(earth)"
+
+[[function]]
+name = "uniform_field_model_error"
+args = [ { name = "h", type = "Q(m, 0)" }, { name = "p", type = "word of the planets of uniform_field.PLANETS" } ]
+result = "Q(m s^-2, 0)"
+by = "simulation.uniform_field.uniform_field_model_error"
+tier = "0"
+assumption = "A0.14"
+since = 1
+example = "uniform_field_model_error(20 m, earth)"
+
+[[function]]
+name = "hull"
+args = [ { name = "a", type = "Q(D, k)" }, { name = "b", type = "Q(D, k)" } ]
+result = "Q(D, k)"
+by = "mathematics.quantity.between"
+tier = "0"
+assumption = "A0.21"
+since = 1
+example = "hull(2 m, 3 m)"
+
+[[function]]
+name = "riccioli_drag_shift"
+args = []
+result = "Q(1, 0)"
+by = "simulation.datasets.timed_falls.riccioli_drag_shift_quantity"
+tier = "0"
+assumption = "A0.40"
+since = 1
+example = "riccioli_drag_shift()"

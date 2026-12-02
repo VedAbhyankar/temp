@@ -68,6 +68,8 @@ def links_in(note):
     return PRESET_LINK.findall(text_of(note))
 
 
+# Presets whose lesson is a refusal: the call is refused, naming the assumption that refuses it.
+REFUSED_BY_DESIGN = {"TAYLOR_GREEN_COURANT_TWO": "A13a.1.1"}
 # by lesson, so that consecutive clicks keep the lesson shown and the window does not
 # render its text again
 LINKED = list(dict.fromkeys(key for note in NOTES for key in sorted(set(links_in(note)))))
@@ -380,6 +382,10 @@ def test_the_slow_previews_are_linked_presets_and_none_is_listed_twice():
     FAST_PREVIEWS + [pytest.param(key, marks=pytest.mark.slow) for key in SHARD_OF_SLOW_PREVIEWS],
 )
 def test_every_linked_preset_previews_without_error(previewing, key):
+    if key in REFUSED_BY_DESIGN:  # the preset shows a refusal: its build is refused, naming the assumption
+        with pytest.raises(ValueError, match=REFUSED_BY_DESIGN[key]):
+            previewing.load_preset(key)
+        return
     previewing.load_preset(key)  # builds the scene and runs it to its stop for the time axis
     assert previewing.preset is presets.find_preset(key)
     assert previewing.horizon > 0

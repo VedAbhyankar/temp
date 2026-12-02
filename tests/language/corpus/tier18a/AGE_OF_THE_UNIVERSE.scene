@@ -1,0 +1,20 @@
+language 1
+scene "The age of the universe: Planck's 13.79 Gyr, and the matter-only universe's 9.7 Gyr"
+axes 2
+tier 18a
+step 1088500518000000.0 s
+integrator velocity_verlet
+gravitation off
+
+body "Near host"
+  mass 1.0 kg
+  x (1.5428387907456835e+24, 0.0) m
+  v (3367999.9999999995, 0.0) m/s
+
+body "Far host"
+  mass 1.0 kg
+  x (6.171355162982735e+25, 0.0) m
+  v (134720000.0, 0.0) m/s
+
+stop at 4.354002072e+17 s
+

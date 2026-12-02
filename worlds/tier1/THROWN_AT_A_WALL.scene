@@ -1,0 +1,17 @@
+language 1
+scene "Thrown at a wall"
+axes 2
+tier 1
+step 0.001 s (0.0009999999999999998 to 0.0010000000000000002)
+model error "the uniform field over the flight" 3.391062868042762e-05 m/s^2 (3.391062847624942e-05 to 3.39106288846058e-05) by "first omitted term" from "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)"
+model error "the field's turning over the flight" 1.54139221274671e-05 m/s^2 (1.5413922034658828e-05 to 1.5413922220275365e-05) by "first omitted term" from "g_R d / R, the pull's direction turning over the distance d (simulation/uniform_field.py)"
+
+body Ball
+  x (0.0 m, 0.0 m)
+  v (5.0 m/s, 14.7 m/s (14.699999999999998 to 14.700000000000001))
+  a (0.0 m/s^2, -surface_pull(earth))
+
+watch w1: Ball.v.y reaches 0.0 m/s
+watch w2: Ball.x reaches 10.0 m
+stop when w2
+

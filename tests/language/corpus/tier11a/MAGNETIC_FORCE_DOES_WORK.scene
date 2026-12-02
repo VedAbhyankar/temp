@@ -1,0 +1,18 @@
+language 1
+scene "A magnetic force with a part along v"
+axes 2
+tier 11a
+step 1.04397e-10 s
+
+body Proton
+  mass 0.00000000000000000000000000167262192594999995 kg +- 0.00000000000000000000000000000000000156000055 kg
+  x (0.0, 0.0) m
+  v (1000000.0, 0.0) m/s
+  charge 1.602176634e-19 C
+
+# not yet: add_uniform_magnetic_field('B')
+stop at 6.5665e-08 s
+
+bend A11.6 0.01
+stop at 1.3133e-07 s
+

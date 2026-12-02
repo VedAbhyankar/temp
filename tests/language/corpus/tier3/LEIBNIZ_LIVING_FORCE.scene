@@ -1,0 +1,21 @@
+language 1
+scene "Leibniz's living force"
+axes 2
+tier 3
+step 0.0001 s
+planet earth
+
+body "A: one pound from four feet"
+  mass 0.45359237 kg
+  x (0.0, 1.2192) m
+  v (0.0, 0.0) m/s
+
+body "B: four pounds from one foot"
+  mass 1.81436948 kg
+  x (0.5, 0.3048) m
+  v (0.0, 0.0) m/s
+
+watch w1: "B: four pounds from one foot".y reaches 0.0 m
+watch w2: "A: one pound from four feet".y reaches 0.0 m
+stop when w2
+

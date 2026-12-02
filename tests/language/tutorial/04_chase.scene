@@ -1,0 +1,22 @@
+language 1
+scene "A police car and a speeder"
+
+tier 0
+
+axes 1
+step 0.01 s
+
+body "Police car"
+  x 0.0 m
+  v 0.0 m/s
+  a 3.0 m/s^2
+body Speeder
+  x 0.0 m
+  v 30.0 m/s
+  a 0.0 m/s^2
+
+watch caught: "Police car" meets Speeder
+
+stop when caught
+
+ask distance = Speeder.x at caught

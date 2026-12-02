@@ -287,7 +287,7 @@ def test_a_broken_error_bound_stops_play_and_is_reported(window, monkeypatch):
         self._x = self._x + self._v * dt
         self._v = self._v + self._a * dt
 
-    window.load_preset("BALL_DROP")
+    window.load_preset("THROWN_UP")  # a body of one axis (BALL_DROP, a program of two axes, holds a Particle)
     window.set_step_size("0.01")
     monkeypatch.setattr(particle_module.Particle1D, "step", overconfident_step)
     window.play()
@@ -444,7 +444,7 @@ def test_a_later_tiers_page_and_overlay_join_the_sandbox(window):
     )  # fmt: skip
     switch = window.add_overlay(Overlay(), "Joined marks", "A later tier's marks", ("plane",))
     assert switch in window.show_menu.actions()
-    window.load_preset("BALL_DROP")  # a line: the page is not offered
+    window.load_preset("THROWN_UP")  # a line: the page is not offered (BALL_DROP is a plane program now)
     assert window.readings_page.switch.buttons["joined"].isHidden() and read == []
     window.load_preset("LAUNCH_45")
     assert not window.readings_page.switch.buttons["joined"].isHidden() and read[-1] is page

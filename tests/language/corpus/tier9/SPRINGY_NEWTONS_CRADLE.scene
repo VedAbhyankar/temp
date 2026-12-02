@@ -1,0 +1,54 @@
+language 1
+scene "A Newton's cradle on springs"
+axes 2
+tier 9
+step 5e-06 s
+integrator velocity_verlet
+
+body "Pair 1"
+  mass 0.1 kg
+  x (-0.0002, 0.1) m
+  v (1.0, 0.0) m/s
+
+body "Pair 2"
+  mass 0.1 kg
+  x (0.02, 0.1) m
+  v (0.0, 0.0) m/s
+
+# not yet: add_contact_spring('Pair contact 1', 'obj1', second_id=..., law=..., stiffness=..., modulus=..., radius=...)
+body "Hooke 1"
+  mass 0.1 kg
+  x (-0.0002, 0.0) m
+  v (1.0, 0.0) m/s
+
+body "Hooke 2"
+  mass 0.1 kg
+  x (0.02, 0.0) m
+  v (0.0, 0.0) m/s
+
+body "Hooke 3"
+  mass 0.1 kg
+  x (0.04, 0.0) m
+  v (0.0, 0.0) m/s
+
+# not yet: add_contact_spring('Hooke contact 1', 'obj3', second_id=..., law=..., stiffness=..., modulus=..., radius=...)
+# not yet: add_contact_spring('Hooke contact 2', 'obj4', second_id=..., law=..., stiffness=..., modulus=..., radius=...)
+body "Hertz 1"
+  mass 0.1 kg
+  x (-0.0002, -0.1) m
+  v (1.0, 0.0) m/s
+
+body "Hertz 2"
+  mass 0.1 kg
+  x (0.02, -0.1) m
+  v (0.0, 0.0) m/s
+
+body "Hertz 3"
+  mass 0.1 kg
+  x (0.04, -0.1) m
+  v (0.0, 0.0) m/s
+
+# not yet: add_contact_spring('Hertz contact 1', 'obj6', second_id=..., law=..., stiffness=..., modulus=..., radius=...)
+# not yet: add_contact_spring('Hertz contact 2', 'obj7', second_id=..., law=..., stiffness=..., modulus=..., radius=...)
+stop at 0.003 s
+

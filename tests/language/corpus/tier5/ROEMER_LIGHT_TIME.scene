@@ -1,0 +1,26 @@
+language 1
+scene "Rømer times light by Io's eclipses"
+axes 2
+tier 5
+step 21600.0 s
+integrator velocity_verlet
+gravitation on
+
+body Sun
+  mass 1.98841e+30 kg
+  radius 695700000.0 m
+  x (0.0, 0.0) m
+  v (-11.3126, -5.72635) m/s
+
+body Earth
+  mass 6.04563e+24 kg
+  x (105136870000.0, -109391650000.0) m
+  v (20975.07, 20532.91) m/s
+
+body Jupiter
+  mass 1.89852e+27 kg
+  x (313627590000.0, -703074460000.0) m
+  v (11781.42, 5932.099) m/s
+
+stop at 8661600.0 s
+

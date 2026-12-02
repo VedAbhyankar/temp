@@ -1,0 +1,17 @@
+language 1
+scene "A dipole radiates at 100 MHz"
+axes 2
+tier 11c
+step 2.5e-10 s
+# not yet: set_field_formulation('retarded')
+# not yet: add_driven_charge('upper')
+# not yet: add_driven_charge('lower')
+# not yet: add_driven_charge('watcher')
+
+body Watcher
+  x (0.0, 10.0) m
+  v (0.0, 0.0) m/s
+  a (0.0, 0.0) m/s^2
+
+stop at 5e-08 s
+

@@ -1,0 +1,2 @@
+E428_shot_backwards.scene:6:24-26: error E428: the shot runs the clock from 2 s to 1 s, and 2 s is not before 1 s.
+  help: write the shot's from before its to

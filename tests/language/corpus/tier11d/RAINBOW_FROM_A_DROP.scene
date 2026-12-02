@@ -1,0 +1,12 @@
+language 1
+scene "The rainbow's 42 degrees"
+axes 1
+tier 11day
+step 1e-13 s
+stop at 3e-11 s
+
+# not yet: add_optical_table('Raindrop', size=...)
+# not yet: add_drop('Raindrop', 'Drop')
+# not yet: add_ray('Raindrop', 'Sunlight 1', split=...)
+# not yet: add_ray('Raindrop', 'Sunlight 2', split=...)
+# not yet: add_ray('Raindrop', 'Sunlight 3', split=...)

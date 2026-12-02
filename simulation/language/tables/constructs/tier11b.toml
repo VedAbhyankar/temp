@@ -1,0 +1,147 @@
+# The construct rows of Tier 11b (sprint K17 of docs/project/plans/language_spec.md, sections 2.8, 12.3 and 12.5; I6,
+# D28): the induction rows of Tier 11b. bar_on_rails (a bar sliding on rails through a field, A11.20), copper_tube (a
+# tube of eddy rings braking a magnet, A11.29), ring (a closed round wire, A11.22), carry_magnet (a point magnet carried
+# by a body, A11.11) and lenz_sign (the sign of Lenz's law, A11.21). A row lives in the file of the earliest tier it
+# needs (D28): every row here is Tier 11b. Each row: word; forms (section 2.8's signatures, each hole named by its slot);
+# slots, each with its type and required; phase (I3); once (S53); tier and assumption; calls (W1 templates); since; say
+# (T4); slot_say for every block slot (T4); example (T10).
+#
+# Open points (K17; the sprint's report):
+#  - phases (I3): lenz_sign is a setting before any body (2, once). bar_on_rails, copper_tube, ring and carry_magnet make
+#    a named thing (3); each refers to a name or body made before it, and the stable order of I3 places the call after
+#    the call that makes that name. A ring's centre, radius and wire radius are the Scene's, as the spec's table gives them.
+#  - carry_magnet declares the kind "magnet" (declares = "magnet"), so copper_tube's `magnet` slot, a `ref magnet`,
+#    resolves to it (names.py). carry_magnet, add_ring, add_bar_on_rails and add_copper_tube are not in lower.py's
+#    MAKERS list nor in run.py's name list; the integrator lane adds them (the mechanism of the sprint's report).
+#  - ring: the spec's table names centre, radius, wire_radius and resistivity. `axis` is a slot too: the Scene refuses a
+#    ring in three axes without one (induction.py, add_ring), so the row carries it as an optional vector of 1.
+#  - copper_tube's extent is a pair (bottom, top) along the axis in metres, a drawing aid (A11.29). The row types it as
+#    `coordinates`; the lowering gives an F.Vector, and the Scene takes a tuple of two floats. The integrator lane must
+#    convert the pair to that tuple before a program may pass extent (the sprint's report names it).
+#  - ohm, siemens and their products are no unit of the table (tables/units.toml): the resistance is V/A, the resistivity
+#    V m/A and the conductivity A/(V m). conductivity and resistivity are optional with no stated default: the Scene's copper
+#    (58e6 S/m, A11.29, and the copper resistivity, A11.22) stands when the program leaves them out, as tier 9's mass_per_length does.
+#  - carry_magnet's moment: in a flat scene a magnet's moment is the number m_z (A11.11), as tier11a's magnet row says; the
+#    slot type `vector A m^2` reads it by the scene's axes.
+#  - bar_on_rails reads the body's position when it is made (induction.py: its start), so the body must exist first; the
+#    stable order gives that through the `ref body` slot.
+#  - lenz_sign's value is +1 or -1; -1 is a what if (A11.32), which the Scene flags. The spec writes `bend A11.21` for it;
+#    the row is a setting (set_lenz_sign), and the check on its line (A11.21) is the Scene's own.
+
+[[construct]]
+word = "bar_on_rails"
+forms = ["bar_on_rails <name>"]
+slots.name = { type = "text", required = true }
+slots.body = { type = "ref body", required = true }
+slots.length = { type = "quantity m", required = true }
+slots.field = { type = "quantity T", required = true }
+slots.resistance = { type = "quantity V/A", required = true }
+slots.axis = { type = "vector 1", required = false }
+phase = 3
+once = false
+tier = "11b"
+assumption = "A11.20"
+since = 1
+calls = [
+  { method = "add_bar_on_rails", args = { name = "name", body_id = "body", length = "length", field = "field", resistance = "resistance", axis = "axis" } },
+]
+say = "the bar {name} rides on rails, its body {body}, of length {length} in the field {field}, its circuit of resistance {resistance}"
+slot_say = { body = "the bar is the body {body}", length = "the bar is {length} long", field = "the field through the circuit is {field}", resistance = "the circuit's resistance is {resistance}", axis = "the rails run along {axis}" }
+example = '''
+bar_on_rails Rails
+  body Bar
+  length 0.2 m
+  field 0.5 T
+  resistance 2.0 V/A
+'''
+
+[[construct]]
+word = "carry_magnet"
+forms = ["carry_magnet <name>"]
+slots.name = { type = "text", required = true }
+slots.moment = { type = "vector A m^2", required = true }
+slots.carried_by = { type = "ref body", required = true }
+phase = 3
+once = false
+tier = "11b"
+assumption = "A11.11"
+since = 1
+declares = "magnet"
+calls = [
+  { method = "carry_magnet", args = { name = "name", moment = "moment", carried_by = "carried_by" } },
+]
+say = "the magnet {name} with the moment {moment} is carried by {carried_by}"
+slot_say = { moment = "the moment is {moment}", carried_by = "the body that carries it is {carried_by}" }
+example = '''
+carry_magnet Moment
+  moment 2.2e5 A m^2
+  carried_by Magnet
+'''
+
+[[construct]]
+word = "copper_tube"
+forms = ["copper_tube <name>"]
+slots.name = { type = "text", required = true }
+slots.magnet = { type = "ref magnet", required = true }
+slots.inner = { type = "quantity m", required = true }
+slots.outer = { type = "quantity m", required = true }
+slots.conductivity = { type = "quantity A/V m", required = false }
+slots.axis = { type = "vector 1", required = false }
+slots.extent = { type = "coordinates", required = false }
+phase = 3
+once = false
+tier = "11b"
+assumption = "A11.29"
+since = 1
+calls = [
+  { method = "add_copper_tube", args = { name = "name", magnet = "magnet", inner = "inner", outer = "outer", conductivity = "conductivity", axis = "axis", extent = "extent" } },
+]
+say = "the copper tube {name} round the magnet {magnet} has the inner radius {inner} and the outer radius {outer}"
+slot_say = { magnet = "the tube is round the magnet {magnet}", inner = "the inner radius is {inner}", outer = "the outer radius is {outer}", conductivity = "the tube's conductivity is {conductivity}", axis = "the tube's axis is {axis}", extent = "the tube's drawn extent is {extent}" }
+example = '''
+copper_tube Pipe
+  magnet Moment
+  inner 0.01 m
+  outer 0.012 m
+'''
+
+[[construct]]
+word = "ring"
+forms = ["ring <name>"]
+slots.name = { type = "text", required = true }
+slots.centre = { type = "vector m", required = true }
+slots.radius = { type = "quantity m", required = true }
+slots.wire_radius = { type = "quantity m", required = true }
+slots.resistivity = { type = "quantity V m/A", required = false }
+slots.axis = { type = "vector 1", required = false }
+phase = 3
+once = false
+tier = "11b"
+assumption = "A11.22"
+since = 1
+calls = [
+  { method = "add_ring", args = { name = "name", centre = "centre", radius = "radius", wire_radius = "wire_radius", resistivity = "resistivity", axis = "axis" } },
+]
+say = "the ring {name} has its centre at {centre}, radius {radius} and wire of radius {wire_radius}"
+slot_say = { centre = "the ring's centre is {centre}", radius = "the ring's radius is {radius}", wire_radius = "the wire's radius is {wire_radius}", resistivity = "the wire's resistivity is {resistivity}", axis = "the ring's axis is {axis}" }
+example = '''
+ring Coil
+  centre (0.0, 0.0) m
+  radius 0.1 m
+  wire_radius 0.001 m
+'''
+
+[[construct]]
+word = "lenz_sign"
+forms = ["lenz_sign <sign>"]
+slots.sign = { type = "number", required = true }
+phase = 2
+once = true
+tier = "11b"
+assumption = "A11.21"
+since = 1
+calls = [
+  { method = "set_lenz_sign", args = { sign = "sign" } },
+]
+say = "Lenz's law has the sign {sign}"
+example = "lenz_sign 1"

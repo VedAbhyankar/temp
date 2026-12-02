@@ -1,0 +1,7 @@
+language 1
+scene "The vortex projected to a loose residual"
+axes 1
+tier 13a
+# not yet: add_flow('Taylor-Green vortex, loose projection', kind=..., n=..., tolerance=...)
+stop at 2.0 s
+

@@ -1,0 +1,10 @@
+language 1
+scene "Spins in three axes"
+axes 1
+tier 12
+step 1e-11 s
+# not yet: add_spin_lattice('16^3 at t = 4', axes=..., algorithm=..., seed=..., sweep_time=...)
+# not yet: add_spin_lattice('16^3 at t_c = 4.5115', axes=..., algorithm=..., seed=..., sweep_time=...)
+# not yet: add_spin_lattice('16^3 at t = 5', axes=..., algorithm=..., seed=..., sweep_time=...)
+stop at 5e-10 s
+

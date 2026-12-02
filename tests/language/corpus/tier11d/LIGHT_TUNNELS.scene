@@ -1,0 +1,9 @@
+language 1
+scene "Light across a gap where no ray can go"
+axes 1
+tier 11day
+step 0.001 s
+stop at 0.002 s
+
+# not yet: add_wave_bench('Frustrated reflection')
+# not yet: add_gap('Frustrated reflection', 'Two blocks of N-BK7', 'N-BK7', 'air')

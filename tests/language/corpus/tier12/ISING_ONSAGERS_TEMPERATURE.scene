@@ -1,0 +1,10 @@
+language 1
+scene "Binder's cumulant at Onsager's t_c"
+axes 1
+tier 12
+step 1e-11 s
+# not yet: add_spin_lattice('8 x 8 at t_c', algorithm=..., seed=..., sweep_time=...)
+# not yet: add_spin_lattice('16 x 16 at t_c', algorithm=..., seed=..., sweep_time=...)
+# not yet: add_spin_lattice('32 x 32 at t_c', algorithm=..., seed=..., sweep_time=...)
+stop at 1.5e-08 s
+

@@ -331,3 +331,20 @@ def test_no_module_imports_a_thread_or_process_library():
                 continue
             found = sorted(name for name in imports_of(path) if top(name) in banned)
             assert not found, f"{path.relative_to(ROOT)} imports {found}"
+
+
+def test_a_preset_of_a_tier_cut_over_has_no_python_build_function():
+    """Language.md 13, item 3 (language_spec.md M14): a tier whose cutover has landed is in CUT_OVER
+    (simulation/presets/__init__.py), and each of its presets is built from its program,
+    worlds/tierT/KEY.scene, through Preset.from_program; none is made by a build function of Python."""
+    sys.path.insert(0, str(ROOT))
+    from simulation import presets
+
+    assert presets.CUT_OVER, "no tier is cut over"
+    for tier in presets.CUT_OVER:
+        in_tier = [p for p in presets.ALL if str(p.tier) == tier]
+        assert in_tier, f"Tier {tier} is cut over and holds no preset"
+        for preset in in_tier:
+            program = ROOT / "worlds" / f"tier{tier}" / f"{preset.key}.scene"
+            assert preset.program == program, f"{preset.key} (Tier {tier}, cut over) is built by a Python function"
+            assert program.exists(), f"{preset.key}: no program {program.relative_to(ROOT)}"

@@ -1,0 +1,22 @@
+language 1
+scene "A world whose surfaces grip twice as hard as they press"
+axes 2
+tier 8
+step 0.001 s
+planet earth
+collisions contact
+restitution 0.0
+# not yet: add_static_body('Slope', x=..., shape=..., orientation=...)
+
+body Block
+  mass 1.0 kg
+  shape box 0.2 m by 0.1 m
+  angle 1.0471975511965976 rad +- 4.440892098500626e-16 rad
+  x (-0.47631397208144131 m +- 0.00000000000000059 m, 0.275000000000000115 m +- 0.000000000000000585 m)
+  v (0.0, 0.0) m/s
+
+# not yet: set_surface('obj1', 'sticky')
+# not yet: set_surface('obj2', 'sticky')
+# not yet: set_friction('sticky', 'sticky')
+stop at 0.2 s
+

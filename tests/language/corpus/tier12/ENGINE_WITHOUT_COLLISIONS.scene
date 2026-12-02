@@ -1,0 +1,8 @@
+language 1
+scene "A universe where molecules never meet"
+axes 1
+tier 12
+step 1e-08 s
+# not yet: add_heat_engine('Molecules that never meet', 'carnot', count=..., axes=..., seed=...)
+stop at 8e-06 s
+

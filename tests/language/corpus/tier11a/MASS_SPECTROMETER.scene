@@ -1,0 +1,22 @@
+language 1
+scene "Neon's two isotopes, sorted by a magnet"
+axes 2
+tier 11a
+step 2.0729e-08 s
+electrostatics off
+
+body "Neon 20"
+  mass 0.0000000000000000000000000332107813784 kg +- 0.00000000000000000000000000000000003120001 kg
+  x (0.0, 0.0) m
+  v (0.0, 100000.0) m/s
+  charge 1.602176634e-19 C
+
+body "Neon 22"
+  mass 0.000000000000000000000000036531859516240003 kg +- 0.000000000000000000000000000000000034320013 kg
+  x (0.0, 0.0) m
+  v (0.0, 100000.0) m/s
+  charge 1.602176634e-19 C
+
+# not yet: add_uniform_magnetic_field('B')
+stop at 7.1642e-06 s
+

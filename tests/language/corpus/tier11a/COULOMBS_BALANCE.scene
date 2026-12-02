@@ -1,0 +1,47 @@
+language 1
+scene "Coulomb's balance, three trials of 1785"
+axes 2
+tier 11a
+step 1e-06 s
+
+body "Fixed ball, trial 1"
+  mass 1000000.0 kg
+  x (0.108276000000000005 m +- 0.000000000000000015 m, 0.0 m)
+  v (0.0, 0.0) m/s
+  charge 0.00000000056699667265527595 C +- 0.00000000000000000184232455 C
+
+body "Needle's ball at 36°, trial 1"
+  mass 1000000.0 kg
+  x (0.08759712408294179 m +- 0.00000000000000012 m, 0.06364303597721982 m +- 0.00000000000000011 m)
+  v (0.0, 0.0) m/s
+  charge 0.0 C
+
+# not yet: share_charge('obj1', 'obj2')
+body "Fixed ball, trial 2"
+  mass 1000000.0 kg
+  x (100.108276, 0.0) m
+  v (0.0, 0.0) m/s
+  charge 0.00000000056699667265527595 C +- 0.00000000000000000184232455 C
+
+body "Needle's ball at 18°, trial 2"
+  mass 1000000.0 kg
+  x (100.10297659535837766497934353537857532501220703125 m +- 0.00000000000000710542735760100185871124267578125 m, 0.0334591240829418005 m +- 0.0000000000000000495 m)
+  v (0.0, 0.0) m/s
+  charge 0.0 C
+
+# not yet: share_charge('obj3', 'obj4')
+body "Fixed ball, trial 3"
+  mass 1000000.0 kg
+  x (200.108276, 0.0) m
+  v (0.0, 0.0) m/s
+  charge 0.00000000056699667265527595 C +- 0.00000000000000000184232455 C
+
+body "Needle's ball at 8.5°, trial 3"
+  mass 1000000.0 kg
+  x (200.10708668162137 m +- 0.00000000000001 m, 0.0160042117994697185 m +- 0.0000000000000000215 m)
+  v (0.0, 0.0) m/s
+  charge 0.0 C
+
+# not yet: share_charge('obj5', 'obj6')
+stop at 1e-05 s
+

@@ -21,9 +21,13 @@ CASES = {
 }
 
 
+# The breakdown of the family: the street's onset near Re 47, still unsteady at 2 s, so it quotes no steady drag.
+BREAKDOWN = ("CYLINDER_DRAG_RE_FORTY_SEVEN",)
+
+
 def test_the_presets_are_registered_and_in_the_tier_13a_cylinder_list():
-    assert [preset.key for preset in TIER13A_CYLINDER_PRESETS] == list(CASES)
-    for key in CASES:
+    assert [preset.key for preset in TIER13A_CYLINDER_PRESETS] == list(CASES) + list(BREAKDOWN)
+    for key in list(CASES) + list(BREAKDOWN):
         assert presets.find_preset(key) in TIER13A_CYLINDER_PRESETS
 
 

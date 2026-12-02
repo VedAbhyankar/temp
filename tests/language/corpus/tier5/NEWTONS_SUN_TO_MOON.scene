@@ -1,0 +1,27 @@
+language 1
+scene "Newton's Sun and Moon"
+axes 2
+tier 5
+step 3600.0 s
+integrator velocity_verlet
+gravitation on
+
+body Sun
+  gm 132712440040999993344 m^3/s^2 +- 30000005120 m^3/s^2
+  x (0.0, 0.0) m
+  v (0.0, 0.0) m/s
+
+body Earth
+  gm 398600441522203.8 m^3/s^2 +- 2400000 m^3/s^2
+  x (149602541384.554755 m +- 0.317045 m, 0.0 m)
+  v (0.0 m/s, 29797.1859562162245 m/s +- 0.0000042534515 m/s)
+
+body Moon
+  gm 4902800100000.0 m^3/s^2 +- 300000.0 m^3/s^2
+  x (149218141384.554755 m +- 0.317045 m, 0.0 m)
+  v (0.0 m/s, 28772.6391012006635 m/s +- 0.0000075979735 m/s)
+
+stop at 2551442.8896 s
+
+stop at 3600.0 s
+
