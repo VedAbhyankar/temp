@@ -27,7 +27,7 @@ body "Light puck, one-sided pair"
   v (0.0 m/s, 0.0 m/s)
   mass 1.0 kg
 
-pair spring between "Light puck, honest pair" and "Heavy puck, honest pair" = (6.0 N, 0.0 N) from 0.0 s to 1.0 s
-force spring on "Light puck, one-sided pair" = (6.0 N, 0.0 N) from 0.0 s to 1.0 s
+pair spring between "Light puck, honest pair" and "Heavy puck, honest pair" = (6.0 N, 0.0 N) to 1.0 s
+force spring on "Light puck, one-sided pair" = (6.0 N, 0.0 N) to 1.0 s
 
 stop at 3.0 s

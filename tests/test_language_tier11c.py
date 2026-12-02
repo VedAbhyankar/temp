@@ -155,7 +155,7 @@ def test_a_source_and_a_probe_on_a_grid_make_their_calls_in_a_scene(table, word)
                                        "reference resolves; the Scene's add_driven_charge takes a retarded-field Path "
                                        "(physics/electromagnetism/fields_that_move/retarded.py: position, velocity, "
                                        "acceleration as 3-tuples of floats and a `fastest` that must be proven below c "
-                                       "over the run, A11.43), not the kinematics' curvilinear Path add_path holds: an "
+                                       "over the run, A11.43); add_path holds the kinematics' curvilinear Path instead: an "
                                        "adapter and the horizon its bound is taken over wait on a ruling")
 def test_a_moving_charge_on_a_named_path_makes_its_calls_in_a_scene(table):
     # a path is a curve in a plane or in space (A1.25), so the program runs in two axes; the row's example is the

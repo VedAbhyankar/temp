@@ -537,7 +537,7 @@ class _Checker:
                     self.undecided.append(f"{name} takes a value of its own kind, and {group[0].word.text} is a name: "
                                           "names are typed by no slot yet")
             return
-        if slot.kind == "vector1" and len(coordinate_groups(items)) > 1:  # one place on the one axis, not a list
+        if slot.kind == "vector1" and len(coordinate_groups(items)) > 1:  # one place on the one axis (a list is refused)
             self.error("E401", self.span_of(items), f"{name} is one value in {_unit_of(slot.quantity)}, and the program "
                        f"gives {len(coordinate_groups(items))}.", f"write the {name} as one value in "
                        f"{unit_words(slot.unit, self.units)}.")

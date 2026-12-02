@@ -43,9 +43,9 @@ body "Second unknown, spring D"
   v (0.0 m/s, 0.0 m/s)
   mass 7.4 kg
 
-pair spring between "Standard kilogram, spring A" and "Unknown body, spring A" = (10.0 N, 0.0 N) from 0.0 s to 0.5 s
-pair spring between "Standard kilogram, spring B" and "Unknown body, spring B" = (40.0 N, 0.0 N) from 0.0 s to 0.25 s
-pair spring between "Unknown body, spring C" and "Second unknown, spring C" = (7.4 N, 0.0 N) from 0.0 s to 1.0 s
-pair spring between "Standard kilogram, spring D" and "Second unknown, spring D" = (7.4 N, 0.0 N) from 0.0 s to 1.0 s
+pair spring between "Standard kilogram, spring A" and "Unknown body, spring A" = (10.0 N, 0.0 N) to 0.5 s
+pair spring between "Standard kilogram, spring B" and "Unknown body, spring B" = (40.0 N, 0.0 N) to 0.25 s
+pair spring between "Unknown body, spring C" and "Second unknown, spring C" = (7.4 N, 0.0 N) to 1.0 s
+pair spring between "Standard kilogram, spring D" and "Second unknown, spring D" = (7.4 N, 0.0 N) to 1.0 s
 
 stop at 2.0 s

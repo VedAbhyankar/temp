@@ -11,9 +11,8 @@ and an elephant are let go together and land together, as David Scott's hammer
 and feather did in 1971. An elevator cab whose cable has snapped falls in the
 Earth's real pull with its passenger and an apple: the apple floats beside the
 passenger, apart from the few micrometres by which the pull differs across the
-cab. Each is built from its program, worlds/tier2/KEY.scene (language_spec.md 11.4), except
-WEIGHED_WITHOUT_WEIGHT, whose pairs the program's one namespace of pair names refuses (E301): its build function
-calls the Scene's public methods and nothing else.
+cab. Each is built from its program, worlds/tier2/KEY.scene (language_spec.md 11.4); the four pairs of
+WEIGHED_WITHOUT_WEIGHT are all named spring, one for each pair of bodies (a pair's name is per body, S4).
 """
 
 from mathematics.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
@@ -23,35 +22,6 @@ from mathematics.units_dynamics import KILOGRAM, NEWTON
 from simulation.datasets import find
 from simulation.presets.preset import Preset
 from simulation.presets.programs import from_programs
-
-
-def weighed_without_weight(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
-    at_rest = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
-    pairs = (
-        ("Standard kilogram, spring A", "1", "Unknown body, spring A", "3.7", "3", "10", "0.5"),
-        ("Standard kilogram, spring B", "1", "Unknown body, spring B", "3.7", "1", "40", "0.25"),
-        ("Unknown body, spring C", "3.7", "Second unknown, spring C", "7.4", "-1", "7.4", "1"),
-        ("Standard kilogram, spring D", "1", "Second unknown, spring D", "7.4", "-3", "7.4", "1"),
-    )
-    for first, first_mass, second, second_mass, height, push, lasting in pairs:
-        right = scene.add_body(
-            first,
-            x=Vector2(decimal("0.5", METRE), decimal(height, METRE)),
-            v=at_rest,
-            mass=decimal(first_mass, KILOGRAM),
-        )
-        left = scene.add_body(
-            second,
-            x=Vector2(decimal("-0.5", METRE), decimal(height, METRE)),
-            v=at_rest,
-            mass=decimal(second_mass, KILOGRAM),
-        )
-        spring = Vector2(decimal(push, NEWTON), 0.0 * NEWTON)
-        scene.set_force_pair(right.id, left.id, "spring", spring)
-        scene.schedule_force_pair(right.id, left.id, decimal(lasting, SECOND), "spring", None)
-    scene.stop_at_time(decimal("2", SECOND))
 
 
 def equal_falls(scene):
@@ -75,17 +45,6 @@ def equal_falls(scene):
     ]
 
 
-TIER2_THOUGHT_PRESETS = from_programs(2, ("THIRD_LAW_SWITCHED_OFF",)) + [
-    Preset(
-        "WEIGHED_WITHOUT_WEIGHT",
-        "Weighing without weight",
-        "In deep space, with nothing to weigh against, a standard kilogram and an unknown "
-        "body pushed apart by a spring move off at 5 and 1.35 m/s, and by a stiffer spring at "
-        "10 and 2.70 m/s: the ratio, 3.7, is the body's mass in kilograms, whatever the spring.",
-        weighed_without_weight,
-        focus="Unknown body, spring A",
-        view="plane",
-        strobe=decimal("0.5", SECOND),
-        tier=2,
-    ),
-] + from_programs(2, ("HAMMER_AND_FEATHER", "FALLING_ELEVATOR"))
+TIER2_THOUGHT_PRESETS = from_programs(
+    2, ("THIRD_LAW_SWITCHED_OFF", "WEIGHED_WITHOUT_WEIGHT", "HAMMER_AND_FEATHER", "FALLING_ELEVATOR")
+)

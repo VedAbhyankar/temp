@@ -20,7 +20,7 @@ body Sled
   mass 20.0 kg
 
 force "rope ahead" on Sled = (40.0 N, 0.0 N)
-force "rope behind" on Sled = (-40.0 N, 0.0 N) from 0.0 s to 5.0 s
+force "rope behind" on Sled = (-40.0 N, 0.0 N) to 5.0 s
 
 watch w1: Sled.v.x reaches 4.0 m/s
 

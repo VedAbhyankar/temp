@@ -19,8 +19,8 @@ body Car
   v (0.0 m/s, 0.0 m/s)
   mass 1000.0 kg
 
-force push on Cart = (200.0 N, 0.0 N) from 0.0 s to 2.0 s
-force push on Car = (200.0 N, 0.0 N) from 0.0 s to 2.0 s
+force push on Cart = (200.0 N, 0.0 N) to 2.0 s
+force push on Car = (200.0 N, 0.0 N) to 2.0 s
 
 watch w1: Cart.v.x reaches 10.0 m/s
 watch w2: Car.v.x reaches 0.2 m/s

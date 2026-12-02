@@ -208,15 +208,23 @@ The call order: the twelve presets of "equal (order)" keep the lowering's order 
 
 ## Tier 2
 
-Tier 2 has 26 presets. 24 are built from `worlds/tier2/KEY.scene` and have no build function; `CUT_OVER` does not yet
-list "2". Every run, readings and evidence, equals its preset's; the verdicts are "equal" or "equal (order)" (O1), except
-the eight below, which read "equal run, calls differ" for cause T2-1.
+Tier 2 has 26 presets, all built from `worlds/tier2/KEY.scene` with no build function, and `CUT_OVER = ("0", "1", "2")`.
+`tools/language_parity.py --tier 2` ran on the Python presets of the commit before the deletions (d6ef8ba2) against the
+programs as they stand: every run, readings and evidence, equals its preset's. Verdicts: 7 equal, 16 equal (order), and
+three "equal run, calls differ" for the values with no cause the language can state (below). The eight of cause T2-1 now
+read equal: `force NAME on BODY = V [ from S ] [ to E ]` takes a `to` without a `from`, so a force set at 0 s with an
+end lowers to `set_force` plus its end, as the Python builds do. Three more mechanisms landed with the last two presets:
 
-| Preset | Verdict | Cause |
-|---|---|---|
-| CANNON_PUSH, CART_AND_CAR, DOCKING, FIRST_LAW, MODEL_ROCKET, SKATERS_PUSH_APART, SKATERS_WITHOUT_THE_THIRD_LAW, THIRD_LAW_SWITCHED_OFF | equal run, calls differ | T2-1: the Python builds set a force from the start (`set_force`) and schedule its end; the form `force NAME on BODY = V [ from S [ to E ] ]` has no `to` without a `from`, so the program writes `from 0.0 s to E`, which calls `schedule_force` at 0 s. The runs are equal, and the scene's list of scheduled changes holds two more entries. The form `[ from <start> ] [ to <end> ]` (and the pair's) removes it, and the migration then writes no `from 0.0 s`. |
-| WEIGHED_WITHOUT_WEIGHT | stays Python | E301: the pair's name is one namespace (S4), and the preset names four pairs `spring`. |
-| DIRECTIONAL_INERTIA | stays Python | E502: `integrator velocity_verlet` needs Tier 5, and the preset stands on Tier 2. |
+- WEIGHED_WITHOUT_WEIGHT: a pair's name is per body (S4, D10), declared in the namespace of each of its two bodies, so
+  the four pairs named `spring` between disjoint bodies are no E301 (the Scene keeps one name a pair for each body and
+  refuses a second at the run, E801). It reads 5 and 1.351 m/s, 10 and 2.703 m/s, and 2.0 and -1.0, 7.4 and -1.0 m/s.
+- DIRECTIONAL_INERTIA: `bend A2.21` leans on the scene's axes (the Scene refuses a mass tensor in one axis), so the
+  compiler makes it after `set_axes` (I3, `lower.AXES_BENDS`); before, it was made first and the program failed with
+  E801. Its program chooses `integrator velocity_verlet`, which is A5.7's choice and a Tier 5 setting (E502 at Tier 2),
+  so the program states `tier 5` and the preset's tier is 5; the Tier 5 notes link it beside the Tier 2 notes.
+  It reads δ = 0.5 ± 1.2e-15, as before.
+- `third_law off` is phase 1 and `printer.PHASE_GROUP[1]` is the bends' group: PAIR_PUSHES_ITSELF and
+  SKATERS_WITHOUT_THE_THIRD_LAW stand with the bends, above `axes`.
 
 Values with no cause the language can state, kept as ends: HOVER's rotor force (the weight at 10 m, the free-air
 gradient included; no function reads the field at a height), CANNON_PUSH's ball's acceleration (`field_at`, whose range
@@ -226,7 +234,3 @@ m/s, 45 deg)` (MASSES_ON_ONE_PATH), `polar(100000 N, 45 deg)` and `polar(20 m/s,
 
 Evidence kept as Python functions, found by the key (`simulation/presets/evidence_kept.py`): MASSES_FALL_TOGETHER,
 CRATE_ON_THE_MOON, HAMMER_AND_FEATHER, the three third-law presets, ARISTOTLES_WORLD, DIRECTIONAL_INERTIA.
-
-`third_law off` is phase 1, and `printer.PHASE_GROUP` has no entry for phase 1 (K5 places it with the settings): the
-programs of SKATERS_WITHOUT_THE_THIRD_LAW and PAIR_PUSHES_ITSELF were written with `PHASE_GROUP[1] = SETTINGS` and stand
-after `step`.

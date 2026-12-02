@@ -19,7 +19,7 @@ body "Heavy skater"
   v (0.0 m/s, 0.0 m/s)
   mass 100.0 kg
 
-pair push between "Heavy skater" and "Light skater" = (200.0 N, 0.0 N) from 0.0 s to 0.5 s
+pair push between "Heavy skater" and "Light skater" = (200.0 N, 0.0 N) to 0.5 s
 
 watch w1: "Light skater".v.x reaches -1.0 m/s
 watch w2: "Heavy skater".v.x reaches 0.5 m/s

@@ -16,7 +16,7 @@ body Rocket
   v (0.0 m/s, 0.0 m/s)
   mass 2.0 kg
 
-force thrust on Rocket = (0.0 N, 50.0 N) from 0.0 s to 2.0 s
+force thrust on Rocket = (0.0 N, 50.0 N) to 2.0 s
 
 watch w1: Rocket.y reaches 30.36 m
 watch w2: Rocket.v.y reaches 0.0 m/s

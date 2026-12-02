@@ -20,7 +20,7 @@ body Cannonball
   v (0.0 m/s, 0.0 m/s)
   mass 5.0 kg
 
-force cannon on Cannonball = polar(100000 N, 45 deg) from 0.0 s to 0.001 s
+force cannon on Cannonball = polar(100000 N, 45 deg) to 0.001 s
 
 watch w1: Cannonball.v.y reaches 0.0 m/s
 watch w2: Cannonball.y reaches 0.0 m

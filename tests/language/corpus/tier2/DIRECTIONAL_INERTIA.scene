@@ -5,7 +5,7 @@ scene "Inertia that depends on direction"
   view plane
   strobe 0.25 s
 
-tier 2
+tier 5
 
 bend A2.21 0.5
 

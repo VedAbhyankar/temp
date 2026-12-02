@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from simulation.language import pipeline, signatures, tables
-from simulation.language.syntax import TokenKind
+from simulation.language import parser, pipeline, signatures, tables
+from simulation.language import syntax as S
 from simulation.scene import Scene
 from tests.test_language_tier00 import _construct, _lines, _program
 
@@ -25,7 +25,7 @@ CORPUS = Path(__file__).resolve().parent / "language" / "corpus" / "tier2"
 TIER2_WORDS = ("force", "pair", "third_law", "frame")
 ROW_PHASE = {"force": 4, "pair": 4, "third_law": 1, "frame": 4}
 SCHEDULE_PHASE = 5  # I3: schedule_force and schedule_force_pair stand in phase 5
-CORPUS_LINES = {"force": 37, "pair": 0, "third_law": 0, "frame": 0}  # the Tier 2 corpus, counted per word
+CORPUS_LINES = {"force": 37, "pair": 10, "third_law": 2, "frame": 1}  # the Tier 2 corpus, counted per word
 
 PROGRAM = """language 1
 scene "Pushed cart"
@@ -164,16 +164,19 @@ def test_the_third_law_is_made_in_phase_1_before_any_body_and_the_frame_after_th
     assert order.index("set_frame") > order.index("add_body")
 
 
-def _tier2_lines():
+def _tier2_constructs():
+    """The top-level constructs of the four words in the Tier 2 corpus, as the parser reads them (the stand-in reader of
+    tests/test_language_tier00.py splits a call such as polar(...) into tokens the matcher does not take as one value)."""
     for path in sorted(CORPUS.glob("*.scene")):
-        for depth, tokens in _lines(path.read_text(encoding="utf-8")):
-            if depth == 0 and tokens[0].kind is TokenKind.NAME and tokens[0].text in TIER2_WORDS:
-                yield path.name, tokens
+        for statement in parser.parse(path.read_text(encoding="utf-8")).body.statements:
+            node = statement.alternative
+            if isinstance(node, S.Construct) and node.word.text in TIER2_WORDS:
+                yield path.name, node
 
 
 def test_every_tier2_corpus_line_of_the_four_words_matches_its_row(table):
     matched = {word: 0 for word in TIER2_WORDS}
-    for name, tokens in _tier2_lines():
-        matched[tokens[0].text] += 1
-        assert signatures.check(_construct(tokens), table, name) == [], (name, tokens)
+    for name, node in _tier2_constructs():
+        matched[node.word.text] += 1
+        assert signatures.check(node, table, name) == [], (name, node.word.text)
     assert matched == CORPUS_LINES, matched

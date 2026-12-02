@@ -63,8 +63,10 @@ from simulation import presets, readings
 from simulation.scene import Scene, ScheduledForce
 
 TIER2 = [
-    preset for preset in presets.ALL if preset.tier == 2 and preset not in TIER0_HISTORY_PRESETS
-]  # the history presets: tests/test_tier0_history_presets.py
+    preset
+    for preset in presets.ALL
+    if (preset.tier == 2 or preset.key == "DIRECTIONAL_INERTIA") and preset not in TIER0_HISTORY_PRESETS
+]  # the history presets: tests/test_tier0_history_presets.py; DIRECTIONAL_INERTIA is Tier 2's A2.21 bent, its program on Tier 5 (the integrator)
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
 
 

@@ -157,28 +157,6 @@ def four_axes_orbits(scene):
     scene.stop_at_time(decimal("6", SECOND))
 
 
-def directional_inertia(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.bend("A2.21", decimal("0.5", DIMENSIONLESS))
-    half = decimal("0.70710678118654752", NEWTON)
-    pushes = {
-        "Along x": (decimal("1", NEWTON), 0.0 * NEWTON),
-        "Along y": (0.0 * NEWTON, decimal("1", NEWTON)),
-        "At 45 degrees": (half, half),
-    }
-    for row, (name, push) in enumerate(pushes.items()):
-        body = scene.add_body(
-            name,
-            x=Vector2(0.0 * METRE, decimal(str(-row), METRE)),
-            v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-            mass=decimal("1", KILOGRAM),
-        )
-        scene.set_force(body.id, "push", Vector2(*push))
-    scene.stop_at_time(decimal("2", SECOND))
-
-
 def cradle_that_gains(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0001", SECOND))
@@ -487,20 +465,7 @@ UNIVERSE_PRESETS = [
         strobe=decimal("0.25", SECOND),
         tier=5,
     ),
-    Preset(
-        "DIRECTIONAL_INERTIA",
-        "Inertia that depends on direction",
-        "In a universe whose inertia along y is 1.5 times that along x, three 1 kg bodies are "
-        "pushed with 1 N: along x at 1 m/s², along y at 0.667 m/s², and the one pushed at 45 "
-        "degrees accelerates at 33.7 degrees. Drever's nuclear precession bounds the "
-        "anisotropy below 5e-23.",
-        directional_inertia,
-        evidence=inertia_anisotropy,
-        focus="At 45 degrees",
-        view="plane",
-        strobe=decimal("0.25", SECOND),
-        tier=2,
-    ),
+] + from_programs(2, ("DIRECTIONAL_INERTIA",)) + [
     Preset(
         "CRADLE_THAT_GAINS",
         "A cradle that gains energy",

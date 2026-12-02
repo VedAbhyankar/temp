@@ -2209,7 +2209,8 @@ made (`set_charge`, `set_force`, `set_friction`); 5, the schedules and the watch
 a phase the calls follow the printer's groups (K5) and, within a group, the program's order, except that a call moves
 after the calls that make the names it refers to, and no further (a stable topological order); so a force written above
 its body is made after the body (D9), and a program in canonical order whose lines respect the references lowers in
-its own order. The phases and the stable order make the
+its own order. A bend that leans on the scene's axes (A2.21's mass tensor; `lower.AXES_BENDS`) is made after `set_axes`, in phase 2,
+since the Scene refuses it in one axis (2026-12-02). The phases and the stable order make the
 list one function of the program: two programs that differ in the order of their lines across phases lower to one
 list. The cutover's gate measures, tier by tier, whether this order keeps each preset's readings bit for bit; where it
 changes one, the preset keeps its own order (D27, M15).
