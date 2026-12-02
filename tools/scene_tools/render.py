@@ -81,7 +81,7 @@ def _with_overrides(form, film, seconds=None, fps=None, size=None):
         film["shots"][0]["seconds"] = float(seconds)
     if default and not film["stills"]:
         total = sum(shot["seconds"] for shot in film["shots"])
-        film["stills"] = [0.0, total - 1.0 / film["fps"]]
+        film["stills"] = [0.6, 0.5 * total, total - 0.6]  # clear of the fades at the shot's two ends
     return film
 
 

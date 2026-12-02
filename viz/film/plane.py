@@ -369,7 +369,8 @@ def _place_labels(view, anchors, widths, height, avoid, memory):
             rect = QRectF(p.x() + dx, p.y() + dy, w, height)
             outside = rect.width() * rect.height() - _overlap(rect, box)
             cost = 1000.0 * outside + sum(_overlap(rect, other) for other in placed + discs)
-            cost += 0.0 if memory.get(key) == index else 4.0 * s * s
+            cost += 0.0 if memory.get(key) == index else 25.0 * s * s
+            cost += 90.0 * s * s if index >= 8 else 0.0  # the outer ring only when the inner one is taken
             cost += 0.01 * index
             if best is None or cost < best[0]:
                 best = (cost, index, rect)
@@ -407,6 +408,7 @@ def _bodies(painter, scene, shot, context, view, palette, clock):
         line.append(view.point(place))
         painter.setPen(QPen(colour, 3.4 * s, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
         painter.drawPolyline(QPolygonF(line))
+    rings = []
     for when, name, place in shot.get("events", []):  # a ring where a watch noticed a body
         if when <= clock + 1e-12:
             for found, colour, *_ in states:
@@ -415,6 +417,7 @@ def _bodies(painter, scene, shot, context, view, palette, clock):
                     painter.setPen(QPen(colour, 2.4 * s))
                     painter.setBrush(Qt.BrushStyle.NoBrush)
                     painter.drawEllipse(centre, 17 * s, 17 * s)
+                    rings.append(centre)
                     break
     centres = [view.point(place) for _, _, place, _, _ in states]
     vmax = shot.get("vmax") or max([_speed(v) for _, _, _, v, _ in states] + [1e-300])
@@ -437,7 +440,7 @@ def _bodies(painter, scene, shot, context, view, palette, clock):
     metrics = QFontMetricsF(painter.font())
     widths = [metrics.horizontalAdvance(name) for name, *_ in states]
     anchors = [(name, c, w) for (name, *_), c, w in zip(states, centres, widths)]
-    rects = _place_labels(view, anchors, widths, metrics.height(), centres + tips, context.setdefault("labels", {}))
+    rects = _place_labels(view, anchors, widths, metrics.height(), centres + tips + rings, context.setdefault("labels", {}))
     for (name, colour, *_), rect in zip(states, rects):
         _label(painter, name, rect, colour.darker(112), palette.paper)
     painter.restore()
