@@ -103,14 +103,19 @@ python tools/world.py render tests/language/tutorial/08_film_of_a_launch.scene -
 The directory holds `film.mp4`, a `stills/` folder with a picture at each still, `run.log`, a copy of the program, and
 a `README.md`. The README records the commit, the command, the readings at the end of the run, the assumptions the
 scene may bend and the rule each follows, and what the pictures show. Every number in the film and in the README is the
-simulation's reading; the glow around a body and the colour of a trail are pictures.
+simulation's reading, rounded for display to the digits the view's span can show; the shading of a body and the colour of a path are pictures.
 
 A program with no `shot` is shown by one `plane` shot over the whole run, in 10 seconds of film. The statement
-`film fps 24` alone, or no film statement at all, is enough to render a run.
+`film fps 24` alone, or no film statement at all, is enough to render a run. The plane is drawn on white, framed to the
+whole of the motion; each frame is placed at its own time between the scene's recorded steps, so the motion is smooth
+whatever the scene's `step` is, and a film with no `fps` runs at 60 frames a second. The film opens with a title card
+(the scene's title and description) and closes with an end card (what stopped the run and each body's last place and
+speed); the shot fades in from the card and out to it, and the times of `caption` and `still` count the shot's own time,
+not the cards'.
 
 A film that is already a Python script of `tools/film.py` is written the same way: its preset is the program, its
 `SHOTS` are the statements. The launch of this chapter is `films/launch_45.py` and `worlds/films/LAUNCH_45.scene`, and
-the two give the same stills, byte for byte.
+the two show the same run.
 
 ## Two shots
 

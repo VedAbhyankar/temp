@@ -71,7 +71,7 @@ def _film_of(form):
 
 def _with_overrides(form, film, seconds=None, fps=None, size=None):
     """The command line's film time, frame rate and size over the film's. A program with no film statements gets
-    the default film, one plane shot over the whole run, with a still at its first frame and at its last."""
+    the default film, one plane shot over the whole run, with stills at 0.6 s, in the middle and 0.6 s before the end."""
     if fps is not None:
         film["fps"] = fps
     if size is not None:
@@ -125,7 +125,7 @@ def run(argv) -> int:
     parser.add_argument("--out", required=True, help="the directory to write the film into")
     parser.add_argument("--strict", action="store_true", help="refuse an artifact built by another engine")
     parser.add_argument("--seconds", type=float, help="the default film's length in film seconds (default 10)")
-    parser.add_argument("--fps", type=int, help="the frame rate, over the program's (default 30)")
+    parser.add_argument("--fps", type=int, help="the frame rate, over the program's (default 60)")
     parser.add_argument("--size", metavar="WxH", help="the frame size in pixels, over the program's")
     args = parser.parse_args(argv)
     size = tuple(int(part) for part in args.size.lower().split("x")) if args.size else None
