@@ -158,9 +158,6 @@ def test_the_tier11d_corpus_has_its_23_programs():
     assert len(_corpus()) == CORPUS_PROGRAMS
 
 
-@pytest.mark.xfail(strict=True, reason="the 23 corpus headers say `tier 11day`; the ladder's label is `11d` (physics/"
-                   "tiers.py), so the checker gives E501 on each. A one-line fix per file, in the corpus (not in this "
-                   "sprint's edit list)")
 @pytest.mark.parametrize("path", _corpus(), ids=lambda p: p.name)
 def test_each_corpus_header_names_the_ladder_label(path):
     assert "\ntier 11d\n" in path.read_text(encoding="utf-8"), path.name
@@ -168,7 +165,7 @@ def test_each_corpus_header_names_the_ladder_label(path):
 
 @pytest.mark.parametrize("path", _corpus(), ids=lambda p: p.name)
 def test_each_tier11d_program_lowers_once_its_header_names_the_ladder_label(table, path):
-    text = path.read_text(encoding="utf-8").replace("\ntier 11day\n", "\ntier 11d\n")
+    text = path.read_text(encoding="utf-8")
     lower.lower(text, file=path.name, table=table)
 
 
