@@ -202,9 +202,14 @@ In each sub-case δ_a = a − (s − t) = t − (s − a), which is the rounding
 ::: example two-sum-order TwoSum in the order that defeated Fast2Sum
 The task is to run TwoSum on a = 1 and b = 10¹⁶, where Fast2Sum reported no error, and on a = 10¹⁶ and b = 1.
 
-The strategy is to follow the six operations and name the case of the proof at each. With a = 1 and b = 10¹⁶ we are in the case |b| > |a| with a ≥ 0: s = 10¹⁶, t = fl(10¹⁶ − 1) = 10¹⁶, a′ = s − t = 0, δ_a = 1 − 0 = 1, δ_b = 10¹⁶ − 10¹⁶ = 0, and e = 1. With a = 10¹⁶ and b = 1 the first case holds: s = 10¹⁶, t = 0, a′ = 10¹⁶, δ_a = 0, δ_b = 1, and e = 1 again.
+The strategy is to follow the six operations and name the case of the proof at each ({{ref:fig:two-sum-flow}}). With a = 1 and b = 10¹⁶ we are in the case |b| > |a| with a ≥ 0: s = 10¹⁶, t = fl(10¹⁶ − 1) = 10¹⁶, a′ = s − t = 0, δ_a = 1 − 0 = 1, δ_b = 10¹⁶ − 10¹⁶ = 0, and e = 1. With a = 10¹⁶ and b = 1 the first case holds: s = 10¹⁶, t = 0, a′ = 10¹⁶, δ_a = 0, δ_b = 1, and e = 1 again.
 
 What this signifies is that the order of the operands no longer matters. The extra two operations recover, in δ_a, the part of a that the subtraction s − a lost when a was the smaller operand.
+:::
+
+::: figure two-sum-flow
+{{svg:inta.two_sum_flow}}
+TwoSum's six operations on a = 1 and b = 10¹⁶, each box an operation and its result, each arrow an operand it reads. The two dashed boxes round: s keeps 10¹⁶ of the exact 10¹⁶ + 1, and t keeps 10¹⁶ of the exact 10¹⁶ − 1. The four solid boxes are exact, as the proof's case |b| > |a| with a ≥ 0 says, and the last of them returns e = 1, the whole of what the first addition lost.
 :::
 
 Sylvie Boldo, Stef Graillat and Jean-Michel Muller have since proved that both algorithms return a faithful approximation of the error under the directed roundings as well, and that TwoSum is almost immune to overflow when the first addition does not overflow.[@boldo2017robustness] {{ref:fig:two-sum}} runs TwoSum on numbers the reader types.
@@ -298,7 +303,7 @@ The same three behaviours show on the sum of tenths that ran the Patriot's clock
 
 ::: figure summation
 {{svg:inta.summation}}
-A plain running sum drifts, a compensated sum does not, and a range holds the exact total while drifting with the plain sum. The errors of adding 0.1 to a running total n times, against the exact n/10, worked in exact fractions: plain binary64, the line with dots, reaching {{eval:number(inta.summation_rows()[-1][1], 2)}} at n = 10⁵, and Kahan's compensated sum, whose error is zero at every checkpoint and whose dots sit along the floor. The plain line is the reach of the range of the decimal 0.1 added n times, the larger distance from its value to an end, {{eval:number(inta.summation_rows()[-1][3], 2)}} at 10⁵, above the plain sum's error at every n. The key names the three.
+A plain running sum drifts, a compensated sum does not, and a range holds the exact total while drifting with the plain sum. The errors of adding 0.1 to a running total n times, against the exact n/10, worked in exact fractions: plain binary64, the line with dots, reaching {{eval:number(inta.summation_rows()[-1][1], 2)}} at n = 10⁵, and Kahan's compensated sum, whose error is zero at every checkpoint and whose dots sit along the floor. The blue line without dots is the reach of the range of the decimal 0.1 added n times, the larger distance from its value to an end, {{eval:number(inta.summation_rows()[-1][3], 2)}} at 10⁵, above the plain sum's error at every n. The key names the three.
 :::
 
 ::: sim
@@ -368,9 +373,14 @@ with s⁺ and s⁻ the binary64 numbers just above and just below s, and s and e
 ::: example tenths-enclosed The sum of a tenth and two tenths, enclosed
 The task is to give the narrowest interval with binary64 ends that holds the exact sum of the stored 0.1 and 0.2.
 
-The strategy is {{ref:eq:directed}} and {{ref:eq:directed-down}} with TwoSum's e. From {{ref:ex:tenths-sum}}, s = 0.30000000000000004 and e = −2⁻⁵⁵ < 0. So Δ(a + b) = s, and ∇(a + b) = s⁻, the binary64 number just below s, which is {{eval:repr(inta.answers()["tenth_pair"][1])}}, the stored 0.3. The interval is [{{eval:repr(inta.answers()["tenth_pair"][1])}}, {{eval:repr(inta.answers()["tenth_pair"][0])}}], two neighbouring binary64 numbers, and the exact sum lies inside it, 2⁻⁵⁵ below its upper end.
+The strategy is {{ref:eq:directed}} and {{ref:eq:directed-down}} with TwoSum's e ({{ref:fig:directed}}). From {{ref:ex:tenths-sum}}, s = 0.30000000000000004 and e = −2⁻⁵⁵ < 0. So Δ(a + b) = s, and ∇(a + b) = s⁻, the binary64 number just below s, which is {{eval:repr(inta.answers()["tenth_pair"][1])}}, the stored 0.3. The interval is [{{eval:repr(inta.answers()["tenth_pair"][1])}}, {{eval:repr(inta.answers()["tenth_pair"][0])}}], two neighbouring binary64 numbers, and the exact sum lies inside it, 2⁻⁵⁵ below its upper end.
 
 What this signifies is that the error's sign said which way the sum had rounded, and one end needed no widening at all. The one-step rule of {{ref:ch:1}} would have returned [s⁻, s⁺], twice as wide.
+:::
+
+::: figure directed
+{{svg:inta.directed_rounding}}
+The sum of the stored 0.1 and 0.2, enclosed two ways. The upright marks are three neighbouring binary64 numbers, 2⁻⁵⁴ apart: s⁻, the stored 0.3; s, the rounded sum; and s⁺. The exact sum lies halfway between s⁻ and s, where the tie sent it up. TwoSum's e = −2⁻⁵⁵ is negative, so s is an upper end and s⁻ a lower one, and the enclosure is the blue bar, one spacing wide; the grey bar, one step outward on each side of s, is two spacings wide.
 :::
 
 The one-step rule encloses, and it widens intervals that needed no widening: 20 + 2 with that rule is [22 − 3.6 × 10⁻¹⁵, 22 + 3.6 × 10⁻¹⁵], where {{ref:eq:directed}}, seeing e = 0, returns [22, 22]. Through a long computation in which many operations are exact (sums of small integers, products by powers of two), the one-step rule widens at every step and the error-free rule only where something was lost.

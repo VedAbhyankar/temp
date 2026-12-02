@@ -13,8 +13,10 @@ from fractions import Fraction
 
 from book_figures.ch0_marks import (
     Frame,
+    arrow,
     bar,
     clipped,
+    colour,
     decades,
     dots,
     key,
@@ -238,6 +240,80 @@ def two_sum_bits():
     return svg(x0 + 56 * CELL + 20, y - 18, "TwoSum's sum and error, bit by bit, for two additions", "".join(body))
 
 
+def _box(cx, cy, lines, exact, width=170.0, height=38.0):
+    """A node of a flow of operations: a box with its words; solid if the operation is exact,
+    dashed and pink if it rounds."""
+    ink = "range" if exact else "truth"
+    dash = "" if exact else ";stroke-dasharray:5 3"
+    out = [
+        f'<rect x="{cx - width / 2:.1f}" y="{cy - height / 2:.1f}" width="{width:.1f}" height="{height:.1f}" '
+        f'rx="4" style="fill:none;stroke:{colour(ink)};stroke-width:1.4{dash}"/>'
+    ]
+    if len(lines) == 1:
+        out.append(text(cx, cy + 4, lines[0], "middle", "ink", 11))
+    else:
+        out.append(text(cx, cy - 4, lines[0], "middle", "ink", 10))
+        out.append(text(cx, cy + 12, lines[1], "middle", "ink-2", 10))
+    return "".join(out)
+
+
+def _big(x):
+    """An exact rational near 10¹⁶ written about it: 10¹⁶, 10¹⁶ + 1, 10¹⁶ − 1, or a small integer."""
+    gap = x - 10**16
+    if abs(x) < 10**6:
+        return str(int(x)) if x == int(x) else number(float(x), 4)
+    return "10¹⁶" if gap == 0 else f"10¹⁶ {'+' if gap > 0 else '−'} {abs(gap)}"
+
+
+def two_sum_flow(a=1.0, b=1e16):
+    """TwoSum's six operations on a = 1 and b = 10¹⁶ as a flow from the operands to e: each box
+    gives the operation, its result, and, where it rounds, the exact result it rounded."""
+    s = a + b
+    t = s - a
+    a_kept = s - t
+    d_a = a - a_kept
+    d_b = b - t
+    e = d_a + d_b
+    exact = {
+        "s": Fraction(s) == Fraction(a) + Fraction(b),
+        "t": Fraction(t) == Fraction(s) - Fraction(a),
+        "a′": Fraction(a_kept) == Fraction(s) - Fraction(t),
+        "δ_a": Fraction(d_a) == Fraction(a) - Fraction(a_kept),
+        "δ_b": Fraction(d_b) == Fraction(b) - Fraction(t),
+        "e": Fraction(e) == Fraction(d_a) + Fraction(d_b),
+    }
+    assert Fraction(s) + Fraction(e) == Fraction(a) + Fraction(b)
+    sums = {
+        "s": Fraction(a) + Fraction(b),
+        "t": Fraction(s) - Fraction(a),
+    }
+
+    def shown(name, value):
+        if exact[name]:
+            return f"= {_big(Fraction(value))}, exact"
+        return f"= {_big(Fraction(value))}, from {_big(sums[name])}"
+
+    body = [title(16, 22, "TwoSum on a = 1, b = 10¹⁶, operation by operation")]
+    place = {"a": (90, 56), "b": (470, 56), "s": (280, 116), "t": (280, 181),
+             "a′": (150, 246), "δ_b": (410, 246), "δ_a": (150, 311), "e": (280, 376)}  # fmt: skip
+    edges = (
+        ((90, 75), (270, 97)), ((470, 75), (290, 97)), ((280, 135), (280, 162)), ((90, 75), (195, 176)),
+        ((205, 135), (140, 227)), ((250, 200), (170, 227)), ((310, 200), (390, 227)), ((480, 75), (480, 227)),
+        ((150, 265), (150, 292)), ((30, 75), (65, 306)), ((150, 330), (250, 357)), ((410, 265), (310, 357)),
+    )  # fmt: skip
+    for (x1, y1), (x2, y2) in edges:
+        body.append(arrow(x1, y1, x2 - x1, y2 - y1, "ink-3", 1.2, 6.0))
+    body.append(_box(*place["a"], ["a = 1"], True))
+    body.append(_box(*place["b"], ["b = 10¹⁶"], True))
+    rows = (("s", "s = fl(a + b)", s), ("t", "t = fl(s − a)", t), ("a′", "a′ = fl(s − t)", a_kept),
+            ("δ_b", "δ_b = fl(b − t)", d_b), ("δ_a", "δ_a = fl(a − a′)", d_a), ("e", "e = fl(δ_a + δ_b)", e))  # fmt: skip
+    for name, words, value in rows:
+        body.append(_box(*place[name], [words, shown(name, value)], exact[name]))
+    body.append(text(16, 418, "Solid boxes: the operation is exact. Dashed: it rounds, from the exact", ink="ink-2", size=10))
+    body.append(text(16, 432, "result given. e = 1 = (a + b) − s, the whole of what the sum lost.", ink="ink-2", size=10))
+    return svg(560, 442, "TwoSum's six operations on 1 and 10 to the 16th, the two that round and the four that are exact", "".join(body))
+
+
 # --- a range through four operations ---------------------------------------------------------
 
 CHAIN = (("0.1", None, Fraction(1, 10)), ("0.2", "+", Fraction(3, 10)), ("3", "×", Fraction(9, 10)), ("0.9", "−", Fraction(0)))
@@ -351,6 +427,35 @@ def three_sevenths():
     from mathematics.quantity import Quantity
 
     return Quantity(3.0) / Quantity(7.0)
+
+
+def directed_rounding():
+    """0.1 + 0.2 enclosed: the binary64 numbers s⁻, s and s⁺ about the computed sum, the exact
+    sum 2⁻⁵⁵ below s, the interval TwoSum's sign of e gives, and the one-step interval."""
+    a, b = 0.1, 0.2
+    s, e = two_sum(a, b)
+    below, above = math.nextafter(s, 0.0), math.nextafter(s, 1.0)
+    q = s - below
+    exact = Fraction(a) + Fraction(b)
+    assert e < 0 and below == 0.3 and q == above - s == 2.0**-54 and exact - Fraction(s) == Fraction(e) == Fraction(-q) / 2
+    frame = Frame(60, 40, 400, 80, (-1.5, 1.5), (0.0, 1.0))
+    base = 86.0
+    body = [title(16, 22, "The sum of a tenth and two tenths, enclosed")]
+    body.append(segment(frame.x(-1.5), base, frame.x(1.5), base, "ink-3", 1.2))
+    for k, name, value in ((-1, "s⁻", below), (0, "s", s), (1, "s⁺", above)):
+        body.append(segment(frame.x(k), base - 12, frame.x(k), base + 12, "ink", 1.6))
+        body.append(text(frame.x(k), base + 28, name, "middle", "ink", 11))
+        body.append(text(frame.x(k), base + 42, repr(value), "middle", "ink-2", 9))
+    place = float((exact - Fraction(s)) / Fraction(q))
+    body.append(segment(frame.x(place), base - 22, frame.x(place), base, "truth", 2.2))
+    body.append(text(frame.x(place), base - 28, "a + b, exact", "middle", "truth", 10))
+    body.append(text(16, 152, "TwoSum, e < 0: [∇(a + b), Δ(a + b)] = [s⁻, s]", ink="range", size=10))
+    body.append(segment(frame.x(-1), 162, frame.x(0), 162, "range", 4.0))
+    body.append(text(16, 186, "one step outward each way: [s⁻, s⁺], twice as wide", ink="ink-2", size=10))
+    body.append(segment(frame.x(-1), 196, frame.x(1), 196, "ink-3", 4.0))
+    body.append(text(16, 222, "The spacing here is 2⁻⁵⁴; e = −2⁻⁵⁵, so s lies above the exact sum:", ink="ink-2", size=10))
+    body.append(text(16, 236, "Δ(a + b) = s, and ∇(a + b) is the number below it, the stored 0.3.", ink="ink-2", size=10))
+    return svg(520, 246, "The binary64 numbers about 0.1 plus 0.2, the exact sum between two of them, and the two enclosures", "".join(body))
 
 
 # --- a step that vanishes, far from the origin -------------------------------------------------
