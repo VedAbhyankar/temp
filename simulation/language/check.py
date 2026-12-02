@@ -101,6 +101,9 @@ def slot_type(text: str, units: dict) -> SlotType:
     if text.startswith("quantity "):
         unit = text[len("quantity "):]
         return SlotType("quantity", quantity=_unit_type(unit, units), unit=unit)
+    if text.startswith("pair "):  # K17: two quantities of one unit, `extent -0.5 m and 0.5 m`, the Scene's (low, high) tuple
+        unit = text[len("pair "):]
+        return SlotType("pair", quantity=_unit_type(unit, units), unit=unit)
     if text.startswith("vector "):
         unit = text[len("vector "):]
         return SlotType("vector", quantity=_unit_type(unit, units), unit=unit)
@@ -264,7 +267,7 @@ class _Checker:
             self.error("E401", expr.span, f"{name} takes coordinates, one quantity each, and {self.text(expr.span)} "
                        "is not a quantity.", f"write each coordinate as a quantity, such as {name} 0.5 rad and 0.5 rad.")
             return
-        if slot.kind == "quantity":
+        if slot.kind in ("quantity", "number"):  # a number is a quantity with no unit (K13): `lenz_sign 1 m` is refused
             if result.type == slot.quantity:
                 return
             return self.mismatch(name, expr, result, slot, axes=1)
@@ -317,7 +320,17 @@ class _Checker:
 
     def mismatch(self, name, expr, result, slot: SlotType, axes):
         written = self.text(expr.span)
-        article = _article(name)
+        desc, help_text = self.wanted(name, slot, axes, written)
+        self.error("E401", expr.span,
+                   f"{_article(name)} {name} is {desc}, and {written} is {evaluate.type_words(result.type)}.", help_text)
+
+    def word_mismatch(self, name, slot: SlotType, word, axes):
+        """A word (`on`, `and`: a connective) where the slot takes a number, a quantity or a vector."""
+        desc, help_text = self.wanted(name, slot, axes, word.text)
+        self.error("E401", word.span, f"{_article(name)} {name} is {desc}, and {word.text} is a word.", help_text)
+
+    def wanted(self, name, slot: SlotType, axes, written):
+        """What the slot takes, as the phrase of E401 and its help."""
         wanted = slot.quantity
         slot_word = _SLOT_WORDS.get(name, name)
         if axes == 1 and _dimensionless(wanted):
@@ -332,8 +345,7 @@ class _Checker:
             zeros = ", ".join("0" for _ in range(axes))
             help_text = (f"write the {name} as {axes} components in {unit_words(slot.unit, self.units)}, such as "
                          f"({zeros}) {_unit_of(wanted)}.")
-        self.error("E401", expr.span,
-                   f"{article} {name} is {desc}, and {written} is {evaluate.type_words(result.type)}.", help_text)
+        return desc, help_text
 
     def lead(self, written):
         found = _LEADING_NUMBER.match(written)
@@ -470,7 +482,29 @@ class _Checker:
                     self.undecided.append(f"{name} takes a value of its own kind, and {group[0].word.text} is a name: "
                                           "names are typed by no slot yet")
             return
+        if slot.kind == "pair":  # two quantities of the slot's unit, one each side of `and`
+            groups = coordinate_groups(items)
+            if len(groups) != 2:
+                self.error("E401", self.span_of(items), f"{name} takes two quantities in {_unit_of(slot.quantity)}, one "
+                           f"each side of and, and the program gives {len(groups)}.",
+                           f"write the {name} as two values in {unit_words(slot.unit, self.units)}, such as 0 {slot.unit} "
+                           f"and 1 {slot.unit}.")
+                return
+            element = SlotType("quantity", quantity=slot.quantity, unit=slot.unit)
+            for group in groups:
+                if len(group) == 1 and group[0].expression is not None:
+                    self.value(name, element, group[0].expression)
+                elif len(group) == 1 and group[0].connective is not None:
+                    self.word_mismatch(name, element, group[0].connective, 1)
+                elif len(group) == 1 and group[0].word is not None:
+                    self.undecided.append(f"{name} takes a value of its own kind, and {group[0].word.text} is a name: "
+                                          "names are typed by no slot yet")
+            return
         if slot.kind in ("untyped", "word", "switch", "wordpair") or len(items) != 1:
+            return
+        if items[0].connective is not None and slot.kind in ("quantity", "number", "vector"):
+            # a connective (`on`, `off`, `and`) where a number stands: a word is no value of a number slot
+            self.word_mismatch(name, slot, items[0].connective, 1 if slot.kind != "vector" else self.axes)
             return
         if items[0].expression is not None:
             self.value(name, slot, items[0].expression)
