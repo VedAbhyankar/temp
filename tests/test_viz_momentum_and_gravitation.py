@@ -135,7 +135,7 @@ def test_a_refusal_names_its_assumption_and_the_assumptions_panel_flags_it(windo
     assert window.set_metric("manhattan") is False
     assert window.last_error.endswith("[A5.14]")
     [(where, reason)] = window.assumptions_panel.flags()
-    assert where == "t = 0.001 ± 1.1e-19 s  A5.14" and "metric" in reason
+    assert where == "t = 0.001 ± 2.2e-19 s  A5.14" and "metric" in reason  # one step: the decimal 0.001 s, one ulp either side
 
 
 def test_a_watched_law_pops_up_a_warning_for_a_setting_and_pauses_the_run_that_breaks_it(window):
