@@ -1,0 +1,27 @@
+language 1
+scene "Skaters push apart"
+  description "50 kg and 100 kg push apart with 200 N for 0.5 s, one push, equal and opposite: -2 m/s and +1 m/s."
+  follow "Light skater"
+  view plane
+  strobe 0.25 s
+
+tier 2
+
+axes 2
+step 0.00025 s
+
+body "Light skater"
+  x (0.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 50.0 kg
+body "Heavy skater"
+  x (1.0 m, 0.0 m)
+  v (0.0 m/s, 0.0 m/s)
+  mass 100.0 kg
+
+pair push between "Heavy skater" and "Light skater" = (200.0 N, 0.0 N) to 0.5 s
+
+watch w1: "Light skater".v.x reaches -1.0 m/s
+watch w2: "Heavy skater".v.x reaches 0.5 m/s
+
+stop at 2.0 s

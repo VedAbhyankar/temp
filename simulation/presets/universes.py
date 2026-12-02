@@ -15,18 +15,17 @@ from mathematics.quantity import (
     decimal,
 )
 from mathematics.vector import Vector, Vector2
-from physics.dynamics.closed_form import RESISTANCE
 from mathematics.units_dynamics import KILOGRAM, NEWTON
 from physics.gravitation.fields import PER_SECOND
 from physics.rotation import shapes
 from mathematics.units_oscillation import LIGHT, STIFFNESS
 from simulation.presets.evidence import (
-    aristotle_power,
     changing_g,
     inertia_anisotropy,
     negative_mass_fall,
 )
 from simulation.presets.preset import Preset
+from simulation.presets.programs import from_programs
 
 
 def momentum_from_nowhere(scene):
@@ -130,21 +129,6 @@ def growing_g(scene):
     scene.stop_at_time(decimal("20", SECOND))
 
 
-def aristotles_world(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
-    scene.set_planet("earth")
-    scene.bend("A2.3", decimal("10", RESISTANCE))
-    for name, mass, x in (("Light stone", "1", "0"), ("Heavy stone", "2", "1")):
-        scene.add_body(
-            name,
-            x=Vector2(decimal(x, METRE), decimal("10", METRE)),
-            v=Vector2(decimal("10", METRE_PER_SECOND), decimal("10", METRE_PER_SECOND)),
-            mass=decimal(mass, KILOGRAM),
-        )
-    scene.stop_at_time(decimal("4", SECOND))
-
-
 def four_axes_orbits(scene):
     scene.bend("A1.14", 4)
     scene.set_axes(4)
@@ -171,28 +155,6 @@ def four_axes_orbits(scene):
         mass=decimal("1", KILOGRAM),
     )
     scene.stop_at_time(decimal("6", SECOND))
-
-
-def directional_inertia(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.bend("A2.21", decimal("0.5", DIMENSIONLESS))
-    half = decimal("0.70710678118654752", NEWTON)
-    pushes = {
-        "Along x": (decimal("1", NEWTON), 0.0 * NEWTON),
-        "Along y": (0.0 * NEWTON, decimal("1", NEWTON)),
-        "At 45 degrees": (half, half),
-    }
-    for row, (name, push) in enumerate(pushes.items()):
-        body = scene.add_body(
-            name,
-            x=Vector2(0.0 * METRE, decimal(str(-row), METRE)),
-            v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-            mass=decimal("1", KILOGRAM),
-        )
-        scene.set_force(body.id, "push", Vector2(*push))
-    scene.stop_at_time(decimal("2", SECOND))
 
 
 def cradle_that_gains(scene):
@@ -489,20 +451,7 @@ UNIVERSE_PRESETS = [
         strobe=decimal("0.5", SECOND),
         tier=5,
     ),
-    Preset(
-        "ARISTOTLES_WORLD",
-        "Aristotle's world: a thrown stone falls straight down",
-        "In Aristotle's world, v = F / R in a medium of 10 kg/s: stones of 1 kg and 2 kg thrown "
-        "at 10 m/s across and 10 m/s up lose the throw at once and fall straight down at 0.982 "
-        "and 1.964 m/s, equal distances in equal times; Galileo's folio 107v gives d as t^2.01, "
-        "and refutes the law by 278 standard deviations.",
-        aristotles_world,
-        evidence=aristotle_power,
-        focus="Heavy stone",
-        view="plane",
-        strobe=decimal("0.5", SECOND),
-        tier=2,
-    ),
+] + from_programs(2, ("ARISTOTLES_WORLD",)) + [
     Preset(
         "FOUR_AXES_ORBITS",
         "A space of four axes: no orbit holds",
@@ -516,20 +465,7 @@ UNIVERSE_PRESETS = [
         strobe=decimal("0.25", SECOND),
         tier=5,
     ),
-    Preset(
-        "DIRECTIONAL_INERTIA",
-        "Inertia that depends on direction",
-        "In a universe whose inertia along y is 1.5 times that along x, three 1 kg bodies are "
-        "pushed with 1 N: along x at 1 m/s², along y at 0.667 m/s², and the one pushed at 45 "
-        "degrees accelerates at 33.7 degrees. Drever's nuclear precession bounds the "
-        "anisotropy below 5e-23.",
-        directional_inertia,
-        evidence=inertia_anisotropy,
-        focus="At 45 degrees",
-        view="plane",
-        strobe=decimal("0.25", SECOND),
-        tier=2,
-    ),
+] + from_programs(2, ("DIRECTIONAL_INERTIA",)) + [
     Preset(
         "CRADLE_THAT_GAINS",
         "A cradle that gains energy",

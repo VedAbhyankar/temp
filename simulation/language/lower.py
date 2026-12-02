@@ -71,6 +71,12 @@ def _plain(value):
     return F.Build("simulation.language.engine_values.plain", {"number": value})
 
 
+# The bends that lean on the scene's axes (I3, amended 2026-12-02): A2.21's mass tensor is a matrix of the scene's axes,
+# and the Scene refuses it in one axis, so the bend is made after `set_axes`, within phase 1's calls but behind the one
+# call that makes the axes. The row of `axes` makes the name ("frame", "axes") that these bends refer to.
+AXES_BENDS = ("A2.21",)
+AXES_MADE = ("frame", "axes")
+
 NONE = "none"  # the constant that lowers to Python's None (W2), as the word none in the form
 AXIS_INDEX = {"x": 0, "y": 1, "z": 2}  # the Scene's axis numbers (scene._watched_axis)
 MAKERS = ("add_body", "add_object", "add_rate_object", "add_rigid_body", "add_path", "add_static_body",  # names
@@ -732,6 +738,13 @@ class _Lowering:
             value = self._value(outcome, count=bool(_INTEGER.fullmatch(cause)))
         args = {"assumption_id": F.Argument(F.Text(alt.assumption.text)),
                 "value": F.Argument(value, cause, self._span_text(item.span))}
+        return self._bend_pending(alt, span, args, index)
+
+    def _bend_pending(self, alt, span, args, index) -> _Pending:
+        """A bend's pending call: phase 1, or phase 2 behind `set_axes` where its assumption leans on the axes (I3)."""
+        if alt.assumption.text in AXES_BENDS:
+            return _Pending(F.Call("bend", 2, "bend", span, args), 2, GROUP_OF_PHASE[2], index,
+                            refers=(*_refs(args), AXES_MADE))
         return _Pending(F.Call("bend", 1, "bend", span, args), 1, GROUP_OF_PHASE[1], index, refers=_refs(args))
 
     def _bend_range(self, index, statement, alt: S.Bend, span) -> _Pending:
@@ -749,7 +762,7 @@ class _Lowering:
         cause = self._slice(self._items_span(items))
         args = {"assumption_id": F.Argument(F.Text(alt.assumption.text)),
                 "value": F.Argument(F.Pair(ends[0], ends[1]), cause, self._span_text(self._items_span(items)))}
-        return _Pending(F.Call("bend", 1, "bend", span, args), 1, GROUP_OF_PHASE[1], index, refers=_refs(args))
+        return self._bend_pending(alt, span, args, index)
 
     def _model(self, index, statement, alt: S.ModelError) -> _Pending:
         span = self._span_text(statement.span)
@@ -893,6 +906,8 @@ class _Lowering:
             method = template["method"]
             phase = template.get("phase", row.phase)  # K4: a schedule's template is phase 5 of I3, its row phase 4
             makes = (row.declares or row.word, owner) if method in MAKERS and owner is not None else None
+            if method == "set_axes":
+                makes = AXES_MADE
             call = F.Call(method, phase, row.word, span, args)
             out.append(_Pending(call, phase, GROUP_OF_PHASE[phase], index, makes, _refs(args)))
         for word, child in props.items():

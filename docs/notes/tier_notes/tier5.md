@@ -1287,6 +1287,8 @@ Robert Forward proposed the pair as a spacecraft drive in 1990. With the masses 
 
 A universe whose G grows bends A5.2, Dirac's large-number hypothesis made a Scene switch: [G growing](preset:GROWING_G) runs it, and lunar laser ranging excludes it at 81σ (`docs/notes/UNIVERSES.md`).
 
+A universe whose inertia depends on direction bends A2.21, Tier 2's law that a push gives a body one acceleration whatever its direction: [Inertia that depends on direction](preset:DIRECTIONAL_INERTIA) pushes three bodies with 1 N where the inertia along y is 1.5 times that along x, and Drever's bound excludes it. Its program chooses the Verlet integrator of A5.7, which is a choice of this tier, so the preset stands here and the Tier 2 notes link it too.
+
 A universe of four axes bends A1.14, the number of axes of Tier 1: Gauss's law makes gravitation fall as $1 / r^3$ there, and no orbit holds. [A space of four axes](preset:FOUR_AXES_ORBITS) runs it, and the inverse square that Eöt-Wash's balance follows down to $52 \mu{}m$ excludes it (`docs/notes/UNIVERSES.md`).
 
 ## Predictions made and tested
