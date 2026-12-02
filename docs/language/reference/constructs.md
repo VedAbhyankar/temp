@@ -18,6 +18,17 @@ Each example is checked as a whole program: the header `language 1` and `scene "
 - [`body`](#body)
 - [`metric`](#metric)
 - [`path`](#path)
+- [`electrostatics`](#electrostatics)
+- [`charge_magnetism`](#charge_magnetism)
+- [`share_charge`](#share_charge)
+- [`electric_field`](#electric_field)
+- [`magnetic_field`](#magnetic_field)
+- [`point_charge`](#point_charge)
+- [`shell`](#shell)
+- [`wire`](#wire)
+- [`loop`](#loop)
+- [`magnet`](#magnet)
+- [`monopole`](#monopole)
 
 ## `axes`
 
@@ -297,6 +308,33 @@ The checker holds no error in it. The explainer reads it as:
 - The run stops at 1 s.
 
 
+## `body charge`
+
+A property of `body`, written in its block.
+
+Syntax:
+
+```
+charge <charge>
+```
+
+Phase 4, at most once. The row needs tier 11a, and the assumption A11.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| charge | quantity C | T I | yes | none | none | A11.1 | 11a |
+
+Scene calls:
+
+- `Scene.set_charge(object_id=owner, charge=charge)`.
+
+The explainer says: "{owner} carries the charge {charge}".
+
+The example of `body` above sets this property.
+
+
 ## `metric`
 
 Syntax:
@@ -503,6 +541,439 @@ Words, each with the tier that needs it:
 The explainer says: "the path is a {kind}, read at the scene's clock".
 
 The example of `path` above sets this property.
+
+
+## `electrostatics`
+
+Syntax:
+
+```
+electrostatics <electrostatics>
+```
+
+Phase 2, at most once. The row needs tier 11a, and the assumption A11.3 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| electrostatics | switch | none | yes | none | none | A11.3 | 11a |
+
+Scene calls:
+
+- `Scene.set_electrostatics(on=electrostatics)`, made when `electrostatics` is given.
+
+The explainer says: "Coulomb's law between charged bodies is {electrostatics}".
+
+Example, the construct's own example:
+
+```scene
+electrostatics off
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Coulomb's law between charged bodies is off.
+- The run stops at 1 s.
+
+
+## `charge_magnetism`
+
+Syntax:
+
+```
+charge_magnetism <charge_magnetism>
+```
+
+Phase 2, at most once. The row needs tier 11a, and the assumption A11.13 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| charge_magnetism | switch | none | yes | none | none | A11.13 | 11a |
+
+Scene calls:
+
+- `Scene.set_magnetism_between_charges(on=charge_magnetism)`, made when `charge_magnetism` is given.
+
+The explainer says: "each moving charge's magnetic field acts on the others: {charge_magnetism}".
+
+Example, the construct's own example:
+
+```scene
+charge_magnetism on
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- Each moving charge's magnetic field acts on the others: on.
+- The run stops at 1 s.
+
+
+## `share_charge`
+
+Syntax:
+
+```
+share_charge between <first> and <second>
+```
+
+Phase 4, any number of times. The row needs tier 11a, and the assumption A11.1 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| first | ref body | none | yes | none | none | A11.1 | 11a |
+| second | ref body | none | yes | none | none | A11.1 | 11a |
+
+Scene calls:
+
+- `Scene.share_charge(first_id=first, second_id=second)`.
+
+The explainer says: "{first} and {second} touch, and each takes half their total charge".
+
+Example, the construct's own example:
+
+```scene
+share_charge between Ball and Plate
+```
+
+This example does not check: E305, E305.
+
+
+## `electric_field`
+
+Syntax:
+
+```
+electric_field <name> = <field>
+```
+
+Phase 3, any number of times. The row needs tier 11a, and the assumption A11.4 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A11.4 | 11a |
+| field | vector V/m | M L T^-3 I^-1 | yes | none | none | A11.4 | 11a |
+
+Scene calls:
+
+- `Scene.add_uniform_electric_field(name=name, field=field)`.
+
+The explainer says: "the uniform electric field {name} is {field}".
+
+Example, the construct's own example:
+
+```scene
+electric_field Plates = (0.0, -1000.0) V/m
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The uniform electric field Plates is (0.0, -1000.0) V/m.
+- The run stops at 1 s.
+
+
+## `magnetic_field`
+
+Syntax:
+
+```
+magnetic_field <name> = <field>
+```
+
+Phase 3, any number of times. The row needs tier 11a, and the assumption A11.4 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A11.4 | 11a |
+| field | vector T | M T^-2 I^-1 | yes | none | none | A11.4 | 11a |
+
+Scene calls:
+
+- `Scene.add_uniform_magnetic_field(name=name, field=field)`.
+
+The explainer says: "the uniform magnetic field {name} is {field}".
+
+Example, the construct's own example:
+
+```scene
+magnetic_field Coils = 0.01 T
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The uniform magnetic field Coils is 0.01 T, exact.
+- The run stops at 1 s.
+
+
+## `point_charge`
+
+Syntax:
+
+```
+point_charge <name>
+```
+
+Phase 3, any number of times. The row needs tier 11a, and the assumption A11.3 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A11.3 | 11a |
+| place | vector m | L | yes | none | none | A11.3 | 11a |
+| charge | quantity C | T I | yes | none | none | A11.3 | 11a |
+
+Scene calls:
+
+- `Scene.add_point_charge(name=name, at=place, charge=charge)`.
+
+The explainer says: "the point charge {name} sits at {place}, with the charge {charge}".
+
+Example, the construct's own example:
+
+```scene
+point_charge Corner
+  place (0.0, 0.0) m
+  charge 1e-06 C
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The point charge Corner sits at (0.0, 0.0) m, with the charge 1e-06 C, exact.
+- Place is stated, with no sentence in its row.
+- Charge is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `shell`
+
+Syntax:
+
+```
+shell <name>
+```
+
+Phase 3, any number of times. The row needs tier 11a, and the assumption A11.3 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A11.3 | 11a |
+| centre | vector m | L | yes | none | none | A11.3 | 11a |
+| radius | quantity m | L | yes | none | none | A11.3 | 11a |
+| charge | quantity C | T I | yes | none | none | A11.3 | 11a |
+
+Scene calls:
+
+- `Scene.add_shell(name=name, centre=centre, radius=radius, charge=charge)`.
+
+The explainer says: "the charged shell {name} has its centre at {centre}, radius {radius} and charge {charge}".
+
+Example, the construct's own example:
+
+```scene
+shell Cap
+  centre (0.0, 0.0) m
+  radius 0.5 m
+  charge 1e-09 C
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The charged shell Cap has its centre at (0.0, 0.0) m, radius 0.5 m, exact and charge 1e-09 C, exact.
+- Centre is stated, with no sentence in its row.
+- Radius is stated, with no sentence in its row.
+- Charge is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `wire`
+
+Syntax:
+
+```
+wire <name>
+```
+
+Phase 3, any number of times. The row needs tier 11a, and the assumption A11.9 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A11.9 | 11a |
+| start | vector m | L | yes | none | none | A11.9 | 11a |
+| end | vector m | L | yes | none | none | A11.9 | 11a |
+| current | quantity A | I | yes | none | none | A11.9 | 11a |
+| radius | quantity m | L | yes | none | none | A11.9 | 11a |
+
+Scene calls:
+
+- `Scene.add_wire(name=name, start=start, end=end, current=current, radius=radius)`.
+
+The explainer says: "the straight wire {name} runs from {start} to {end}, carrying {current}, of radius {radius}".
+
+Example, the construct's own example:
+
+```scene
+wire Long
+  start (0.0, 0.0) m
+  end (0.0, 10.0) m
+  current 10.0 A
+  radius 0.001 m
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The straight wire Long runs from (0.0, 0.0) m to (0.0, 10.0) m, carrying 10.0 A, exact, of radius 0.001 m, exact.
+- Start is stated, with no sentence in its row.
+- End is stated, with no sentence in its row.
+- Current is stated, with no sentence in its row.
+- Radius is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `loop`
+
+Syntax:
+
+```
+loop <name>
+```
+
+Phase 3, any number of times. The row needs tier 11a, and the assumption A11.9 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A11.9 | 11a |
+| centre | vector m | L | yes | none | none | A11.9 | 11a |
+| radius | quantity m | L | yes | none | none | A11.9 | 11a |
+| current | quantity A | I | yes | none | none | A11.9 | 11a |
+| axis | vector 1 | dimensionless | no | none | none | A11.9 | 11a |
+
+Scene calls:
+
+- `Scene.add_loop(name=name, centre=centre, radius=radius, current=current, axis=axis)`.
+
+The explainer says: "the circular loop {name} has its centre at {centre}, radius {radius} and current {current}".
+
+Example, the construct's own example:
+
+```scene
+loop Coil
+  centre (0.0, 0.0) m
+  radius 0.1 m
+  current 2.0 A
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The circular loop Coil has its centre at (0.0, 0.0) m, radius 0.1 m, exact and current 2.0 A, exact.
+- Centre is stated, with no sentence in its row.
+- Radius is stated, with no sentence in its row.
+- Current is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `magnet`
+
+Syntax:
+
+```
+magnet <name>
+```
+
+Phase 3, any number of times. The row needs tier 11a, and the assumption A11.11 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A11.11 | 11a |
+| place | vector m | L | yes | none | none | A11.11 | 11a |
+| moment | vector A m^2 | L^2 I | yes | none | none | A11.11 | 11a |
+
+Scene calls:
+
+- `Scene.add_magnet(name=name, at=place, moment=moment)`.
+
+The explainer says: "the magnet {name} is a point dipole at {place}, with the moment {moment}".
+
+Example, the construct's own example:
+
+```scene
+magnet Dipole
+  place (0.0, 0.0) m
+  moment 2.2e5 A m^2
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The magnet Dipole is a point dipole at (0.0, 0.0) m, with the moment 2.2e5 A m^2, which is 220000.0 m^2 A, exact.
+- Place is stated, with no sentence in its row.
+- Moment is stated, with no sentence in its row.
+- The run stops at 1 s.
+
+
+## `monopole`
+
+Syntax:
+
+```
+monopole <name>
+```
+
+Phase 3, any number of times. The row needs tier 11a, and the assumption A11.18 introduces it (version 1).
+
+Slots:
+
+| Slot | Type | Dimension | Required | Default | The record's sentence | Assumption | Tier |
+|---|---|---|---|---|---|---|---|
+| name | text | none | yes | none | none | A11.18 | 11a |
+| place | vector m | L | yes | none | none | A11.18 | 11a |
+| strength | quantity A m | L I | yes | none | none | A11.18 | 11a |
+
+Scene calls:
+
+- `Scene.add_monopole(name=name, at=place, strength=strength)`.
+
+The explainer says: "the magnetic pole {name} sits at {place}, with the strength {strength}".
+
+Example, the construct's own example:
+
+```scene
+monopole Pole
+  place (0.0, 0.0) m
+  strength 1.0 A m
+```
+
+The checker holds no error in it. The explainer reads it as:
+
+- The scene is called "Example".
+- The magnetic pole Pole sits at (0.0, 0.0) m, with the strength 1.0 A m, which is 1.0 m A, exact.
+- Place is stated, with no sentence in its row.
+- Strength is stated, with no sentence in its row.
+- The run stops at 1 s.
 
 
 ## Keywords
