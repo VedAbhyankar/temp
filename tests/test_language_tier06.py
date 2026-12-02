@@ -26,7 +26,7 @@ SHAPES = {  # kind: (its form, its slots, its class in physics.rotation.shapes)
     "ring": ("shape ring <ring_radius>", ("ring_radius",), shapes.Ring),
 }
 SIZES = {"disc": "1.0 m", "box": "1.0 m by 0.5 m", "dumbbell": "1.0 m", "ring": "1.0 m"}
-WAITING = {"COUPLE_AND_PUSH.scene": "force"}  # Tier 2 (K4): its line 21 is refused by the checker with E221
+WAITING: dict = {}  # COUPLE_AND_PUSH waited on Tier 2's force (K4), which is built: every program lowers
 FILE = "probe.scene"
 PROBE = """language 1
 scene "probe"
@@ -106,7 +106,7 @@ def test_the_tier6_rows_are_in_the_tier06_file_with_their_tier_assumption_and_ph
 
 
 def test_the_body_block_lists_the_three_properties_of_tier_6(table):
-    assert table.top["body"].block == ("shape", "angle", "omega")
+    assert table.top["body"].block[:3] == ("shape", "angle", "omega")  # then Tier 11a's charge (K15)
 
 
 def test_the_shape_row_has_the_four_forms_of_section_2_8_each_with_its_own_slots(table):
@@ -230,8 +230,6 @@ def test_each_tier6_corpus_program_lowers_or_waits_for_a_word_of_a_later_sprint(
     assert set(failing) == set(WAITING), failing
 
 
-def test_the_waiting_program_is_refused_for_its_missing_word_only():
+def test_the_program_that_waited_on_force_checks_now():
     text = (CORPUS / "COUPLE_AND_PUSH.scene").read_text(encoding="utf-8")
-    errors = lower.diagnose(text, file="COUPLE_AND_PUSH.scene")
-    assert [error.code for error in errors] == ["E221"], errors
-    assert "force" in errors[0].message
+    assert list(lower.diagnose(text, file="COUPLE_AND_PUSH.scene")) == []

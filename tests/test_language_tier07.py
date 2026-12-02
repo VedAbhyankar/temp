@@ -34,8 +34,8 @@ ASSUMPTIONS = {"static": "A7.1", "friction": "A8.3", "solver": "A7.5", "collisio
 PENDING_SLOTS = {"static": {"shape"}}  # K8 adds the slot shape; add_static_body names it until then
 STATIC_LINES_IN_CORPUS = 14  # the static lines of the Tier 7 programs, counted by the last test of this file
 COLLISION_LINES_IN_CORPUS = 19  # the collisions lines of the Tier 7 programs, all of `collisions contact`
-WORDS = {  # the collisions words with their tiers, from section 2.8
-    "elastic": ("4", "A4.8"), "stick": ("4", "A4.8"), "contact": ("7", "A7.1"), "none": ("0", "A4.8"),
+WORDS = {  # the collisions words with their tiers: the one row is Tier 4's (K6), its word contact Tier 7's (A7.1)
+    "elastic": ("4", "A4.6"), "stick": ("4", "A4.7"), "contact": ("7", "A7.1"), "none": ("4", "A4.4"),
 }
 
 
@@ -69,7 +69,7 @@ def _lowered(text):
 # ---- the rows ----------------------------------------------------------------------------------------------------
 
 def test_the_tier7_rows_are_in_the_tier07_file_with_their_tier_assumption_phase_and_once(table):
-    for word in K9_WORDS + ("collisions",):
+    for word in K9_WORDS:
         row = table.top[word]
         assert "tier07.toml" in row.where, (word, row.where)
         assert row.tier == TIERS[word], word
@@ -78,8 +78,8 @@ def test_the_tier7_rows_are_in_the_tier07_file_with_their_tier_assumption_phase_
         assert row.since == 1 and row.built and row.say and row.example, word
     assert table.top["static"].once is False and table.top["friction"].once is False
     assert table.top["solver"].once is True and table.top["collisions"].once is True
-    assert {word for word, row in table.top.items() if "tier07.toml" in row.where} == {"static", "friction", "solver",
-                                                                                          "collisions"}
+    assert {word for word, row in table.top.items() if "tier07.toml" in row.where} == {"static", "friction", "solver"}
+    assert "tier04.toml" in table.top["collisions"].where  # one collisions row, at its earliest tier (D28)
 
 
 def test_only_the_static_row_declares_a_body(table):
@@ -126,7 +126,7 @@ def test_the_solver_words_are_the_engine_s_solvers_with_their_tiers(table):
 
 
 def test_the_collisions_words_are_the_engine_s_with_their_tiers(table):
-    words = table.top["collisions"].slots["collisions"]["words"]
+    words = table.top["collisions"].slots["kind"]["words"]
     assert {word: (entry["tier"], entry["assumption"]) for word, entry in words.items()} == WORDS
     engine = {None if entry["engine"] == "none" else entry["engine"] for entry in words.values()}
     assert engine == set(COLLISIONS)

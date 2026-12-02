@@ -39,7 +39,7 @@ CORPUS_SWITCH_LINES = 8  # the electrostatics lines of those programs, counted b
 # Programs the corpus refuses on its own account: each states two stop lines, which E603 refuses.
 REFUSED_BY_CORPUS = {"LIKE_CHARGES_ATTRACT.scene": "E603", "MAGNETIC_FORCE_DOES_WORK.scene": "E603"}
 # Programs waiting on a construct of a later tier: the word is named (tier 2's force is not built on this branch).
-WAITING = {"MILLIKANS_DROP_FALLING_AND_RISING.scene": "force"}
+WAITING: dict = {}  # Millikan's drop waited on Tier 2's force (K4), which is built
 
 
 @pytest.fixture(scope="module")
@@ -72,7 +72,7 @@ def test_the_tier11a_rows_are_in_the_tier11a_file_with_their_fields(table):
 
 def test_the_body_lists_its_charge_and_the_charge_is_a_property_of_the_body(table):
     body = table.top["body"]
-    assert body.block == ("charge",)
+    assert "charge" in body.block  # beside Tier 6's shape, angle and omega (K8)
     prop = table.properties[("body", "charge")]
     assert "tier11a.toml" in prop.where
     assert prop.tier == "11a" and prop.assumption == "A11.1" and prop.phase == 4 and prop.once is True
