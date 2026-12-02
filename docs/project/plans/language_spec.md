@@ -3614,3 +3614,10 @@ amended where the ruling changes it.
 - A body's `displacement` (Tier 10's sprint K14, the watch of arrival W3, A9.22) is a member of the body (S6), a vector
   of the scene's axes in metres: `watch arrive: Bead.displacement reaches 0.5 m` is the moment the body first passes
   its place moved by 0.5 m (`Scene.watch_arrival`). It is read in a watch; an `ask` of it is no answer yet.
+- Part 4's open decisions (the coordinator, 2026-12-02, item 94; part 4 is `language_part4_types.md`): P4.1 to P4.13
+  are taken as the document proposes them. `space`, `chart` and `symmetry` become keywords of the one language, each in
+  the commit that builds it, with note 163's migration; the signature is (−, +, +, +), the one `mathematics/spacetime.py`
+  holds (A13.2); an angle keeps its exponent through a tensor's components (the strict reading, T-28), so a moment of
+  inertia stays in kg m²; automatic raising and lowering in index expressions records each metric it inserts; the
+  imaginary unit is written as a suffix, `4i`. Each type enters at the tier the document names, and none before. The
+  owner may overrule any.
