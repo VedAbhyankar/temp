@@ -816,3 +816,18 @@ Put by the coordinating session from `docs/notes/rigor/tier7_audit.md`, `tier8_a
      tool with it, and the programs of `worlds/` move to version 2 tier by tier at each later cutover. (4) A program
      opens in the sandbox through the new compiler (`python tools/world_next.py open FILE.scene`), built now ahead of
      the switch. The owner may overrule any.
+
+162. The coordinator, 2026-12-02 (item 94): the cutover of Tiers 0 and 1 runs on Stop 1's presets. The language's
+     switch (B39) landed on `language/next`, whose presets are `main`'s, while Stop 1's (`stop01/integration`: fixes,
+     evidence rows, `no_evidence` reasons, walkthrough stages) are the newer truth for both tiers. A branch
+     `language/cutover` holds the switch and Stop 1 together; Tiers 0 and 1 are migrated again from its presets, the
+     parity run gates them, and their cutover (B40, B41) is made there. Stop 1 and the language then reach `main` as
+     one merge, after the review and the owner's word, as note 158's order and the owner's 2026-12-01 directive ask.
+     The owner may overrule.
+
+163. The owner, 2026-12-02: one language, with no two versions of it; more throughput across the tiers. The
+     coordinator (item 94): note 161's editions and the version 2 of part 3 are withdrawn. Part 3 (the kernel, the
+     prelude, unknowns, shapes, spacetime) enters the one language as it is built; a changed default migrates every
+     program in its commit, gated by the parity run (`language_spec.md` section 12.5). The constructs of Tiers 2 to
+     18a (section 12.3, K4 to K27) are built in parallel lanes now, each tier's cutover following its rows in the
+     ladder's order, with an in-repo migration tool for the later tiers. The owner may overrule.
