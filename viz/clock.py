@@ -14,6 +14,7 @@ from PySide6.QtWidgets import QApplication
 
 from simulation import readings
 from simulation.scene import ValidationError
+from viz.follow import follow
 from viz.formatting import figure_text, number
 
 FRAME_MS = 16  # the play timer's interval
@@ -152,6 +153,7 @@ class Clock:
             return  # a scene that is slow to read is shown now and then; the run goes on between
         began = time.perf_counter()
         self.refresh()
+        follow(self.scene_view())  # a view the person set by hand eases to keep the bodies in
         self.scene_view().repaint()  # drawn now, so the cost measured is the drawing's too
         self._drawn_at = time.perf_counter()
         spent = self._drawn_at - began

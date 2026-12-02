@@ -78,7 +78,21 @@ def places_outside(window):
     return outside, worst, len(bodies)
 
 
-def sweep_one(app, window, key, frames, immediate):
+def zoom_in(window):
+    """Zoom the view shown to a third of its fit about the first body, as a person's wheel does."""
+    view = window.scene_view()
+    if hasattr(view, "_range"):  # the line: the middle third of the range
+        low, high = view.visible_range()
+        mid = 0.5 * (low + high)
+        view._range = (mid - (high - low) / 6, mid + (high - low) / 6)
+    elif hasattr(view, "_screen_points") and view._screen_points():
+        point = next(iter(view._screen_points().values()))
+        zoomed = view.projection().zoomed(3.0, point.x(), point.y())
+        view._view = (zoomed.centre, zoomed.scale) if hasattr(zoomed, "centre") else zoomed
+    view.update()
+
+
+def sweep_one(app, window, key, frames, immediate, zoomed=False):
     """The three measurements for one preset: a dict."""
     from simulation import readings
 
@@ -94,6 +108,9 @@ def sweep_one(app, window, key, frames, immediate):
         wait_for_preview(app, window)
     app.processEvents()
     t0 = readings.figure(window.scene.time)["value"]
+    if zoomed:
+        zoom_in(window)
+        app.processEvents()
     row["outside_at_start"] = places_outside(window)[0] > 0
 
     # (a), (b), (c): play, as the button does
@@ -209,6 +226,7 @@ def main(argv=None):
     parser.add_argument("--frames", type=int, default=FRAMES)
     parser.add_argument("--immediate", action="store_true", help="press Play before the preview arrives")
     parser.add_argument("--out", default=str(DEFAULT_OUT), help="the markdown table to write ('' for none)")
+    parser.add_argument("--zoomed", action="store_true", help="zoom the view in by hand before Play: the follow is measured")
     parser.add_argument("--part", help="I/N: only the presets whose place in the list is I, I+N, ... (a long sweep in runs of under three minutes)")
     parser.add_argument("--json", help="also write the rows here (a part's rows, to be joined by --table)")
     parser.add_argument("--table", nargs="*", help="no run: join these JSON files of rows into the --out table")
@@ -239,7 +257,7 @@ def main(argv=None):
         keys = keys[index::parts]
     for key in keys:
         try:
-            row = sweep_one(app, window, key, args.frames, args.immediate)
+            row = sweep_one(app, window, key, args.frames, args.immediate, args.zoomed)
             row["faults"] = faults(row, args.frames)
         except Exception as failure:  # noqa: BLE001 - a preset the sweep cannot open is a row of its own
             row = {"key": key, "view": "?", "step_size": 0.0, "play_advanced": 0.0, "step_advanced": 0.0,
