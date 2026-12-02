@@ -4,35 +4,41 @@ Achilles runs at 10 m/s; a tortoise, given 100 m of start, crawls at 1 m/s. Zeno
 
 ### The calculator's answer
 
-Two answers, one number. The first is Zeno's own sum. Achilles reaches the tortoise's start, 100 m, at 10 s, when the tortoise is at 110 m. He reaches 110 m at 11 s, when it is at 111 m; 111 m at 11.1 s; 111.1 m at 11.11 s. Each step takes a tenth of the one before, so the steps' times add as a geometric series:
+Zeno's steps can be timed one by one. Achilles reaches the tortoise's start, 100 m, at 10 s; the tortoise is then at 110 m. He reaches 110 m 1 s later, when it is at 111 m; 111 m after another 0.1 s; and so on. Each step takes a tenth of the time of the one before, because the tortoise covers a tenth of what Achilles covers in the same time. The steps' times form a geometric series of ratio 1/10:
 
 t = 10 s × (1 + 1/10 + 1/100 + …) = 10 s / (1 − 1/10) = 100/9 s = 11.111… s.
 
-The series has infinitely many terms and a finite sum, since its partial sums, 10, 11, 11.1, 11.11, … s, rise toward 100/9 s and stay below it, each closer than the last. The second answer is the meeting: set Achilles's position 10t equal to the tortoise's 100 + t, so 9t = 100 and t = 100/9 s, at 111.11… m. The gap closes at 10 − 1 = 9 m/s, and Zeno's infinitely many steps are the one stretch of 100/9 s, cut into pieces.
+The series has infinitely many terms and a finite sum. Its partial sums, 10, 11, 11.1, 11.11 s, …, rise toward 100/9 s and stay below it, each closer than the last.
+
+The same moment comes from the two positions directly. Achilles is at x_A = 10t, the tortoise at x_T = 100 + t (x in metres, t in seconds). They are level when 10t = 100 + t, so 9t = 100 and t = 100/9 s, at 111.1 m. The gap closes at the difference of the speeds, 9 m/s, and Zeno's infinitely many steps are that one stretch of 100/9 s, cut into ever smaller pieces.
 
 ### In the scene
 
-A line. Achilles at x = 0 m moving at 10 m/s; the Tortoise at 100 m moving at 1 m/s; neither accelerates. One clock steps both every millisecond. Four watches ask when Achilles reaches 100, 110, 111 and 111.1 m, the first four of Zeno's places, and a fifth when he meets the tortoise, where the scene stops.
+Achilles starts at 0 m at 10 m/s, the Tortoise at 100 m at 1 m/s, both on one line, neither speeding up. Four watches mark when Achilles reaches 100, 110, 111 and 111.1 m, the first four of Zeno's places; a fifth asks when he meets the tortoise, and the run stops there. The clock steps every millisecond.
 
 ### Look
 
-At t = 10 s, Achilles reaches 100 m, the tortoise's start; the event's window runs from 9.9989 to 10.0011 s and holds the calculator's 10 s, so it is validated. The tortoise is at 110 m, 10 m ahead.
+At t = 10 s, Achilles reaches 100 m, where the tortoise started. The tortoise is now at 110 m, 10 m ahead.
 
-At t = 11 s, Achilles reaches 110 m; the tortoise is at 111 m, 1 m ahead. The step took 1 s.
+At t = 11 s, Achilles reaches 110 m; the tortoise is at 111 m, 1 m ahead. This step of Zeno's took 1 s.
 
-At t = 11.1 s, Achilles reaches 111 m; the tortoise is at 111.1 m, 0.1 m ahead. The step took 0.1 s.
+At t = 11.1 s, Achilles reaches 111 m; the tortoise is at 111.1 m, 0.1 m ahead, after a step of 0.1 s.
 
-At t = 11.11 s, Achilles reaches 111.1 m; the tortoise is at 111.11 m, 0.01 m ahead. Each window is 2.2 ms wide, so the sandbox could tell two more of Zeno's steps apart before they merge into one step of the clock.
+At t = 11.11 s, Achilles reaches 111.1 m and the tortoise is 1 cm ahead. The next of Zeno's steps would take 1 ms, the length of one tick of the scene's clock, and the one after it a tenth of a tick: from here the clock cannot tell Zeno's steps apart.
 
-At t = 11.112 s, the meeting is noticed. Its window runs from 11.11099 to 11.11201 s (11.1115 ± 0.00051 s) and holds the calculator's 11.1111 s. At the noticed step, 11.112 s, Achilles is at 111.12 m and the tortoise at 111.112 m; the calculator's meeting, at 11.1111 s, is at 111.111 m. The scene stops. Every position carries a range of rounding alone, from ± 1.8 × 10⁻¹³ m at 0.5 s to ± 1.6 × 10⁻¹⁰ m for the tortoise at 11.112 s, since neither body accelerates and Euler leaves nothing out of a step of constant velocity.
+At t = 11.112 s, the meeting is noticed and the run stops. The watch places it between 11.111 s and 11.112 s, around the 100/9 s = 11.1111 s worked out above, at 111.11 m. In that last tick Achilles passes the tortoise: he now reads 111.12 m to the tortoise's 111.112 m.
 
 ### What it shows
 
-Infinitely many steps can take a finite time when each is a fixed fraction of the last: a convergent series. Zeno's argument counts the steps and stops there; the sum of their times, 100/9 s, is where the meeting happens. The clock of the scene meets the paradox from the other side: it cuts the run into equal steps of 1 ms, 11 112 of them, and the meeting falls inside one.
+Infinitely many steps take a finite time when each is a fixed fraction of the last: the series converges. Zeno counts the steps; the sum of their times, 100/9 s, is where the meeting happens. The clock of the scene meets the paradox from the other side: it cuts the run into 11 112 equal steps of 1 ms, and the meeting falls inside one of them.
 
 ### Try
 
-Give the tortoise 5 m/s: the steps then shrink by half each time, 10, 5, 2.5 s, …, and the meeting comes at 10 s / (1 − 1/2) = 20 s, at 200 m. Give it 10 m/s and the steps never shrink: Achilles never draws level, and the meeting watch never fires.
+Give the tortoise 5 m/s. Each of Zeno's steps now takes half the time of the last, 10, 5, 2.5 s, …, and the meeting comes at 10 s / (1 − 1/2) = 20 s, at 200 m. Give it 10 m/s and the steps never shrink: the gap stays 100 m and the meeting watch never fires (CHASE_AT_EQUAL_SPEEDS).
+
+### Where the model stops
+
+Both runners are points moving at speeds that never vary (A0.13); a real Achilles needs a stride and some seconds to reach 10 m/s.
 
 ### Build it yourself
 
