@@ -123,6 +123,16 @@ def record_lines(checked: Checked) -> list:
                  for phase in sorted({c.phase for c in form.calls})) + "."]
     labels = ", ".join(w.label for w in form.watches)
     lines.append(f"  watches: {labels or 'none'}.")
+    if form.film is not None:
+        film = form.film
+
+        def count(n, word):
+            return f"{n} {word}{'' if n == 1 else 's'}"
+
+        size = "{} x {}".format(*film.size) if film.size is not None else "1920 x 1080"
+        lines.append(f"  film: {count(len(film.shots), 'shot')}, {count(len(film.captions), 'caption')}, "
+                     f"{count(len(film.stills), 'still')}, {film.fps if film.fps is not None else 30} fps, {size}"
+                     f"{'' if film.shots else ', the default shot'}.")
     if form.defaults:
         lines.append("  defaults:")
         lines.extend(f"    {d.sentence} ({d.assumption})" for d in form.defaults)

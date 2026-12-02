@@ -24,6 +24,8 @@ needs it, and the reference lists every construct, function, unit, tool and erro
    `check` and `explain` report, the model error, bending an assumption and the universe it gives.
 7. [Evidence](07_evidence.md): expressions over readings, `compare`, and `evidence` against a historical record, with
    the verdict.
+8. [Films](08_films.md): `film`, `shot`, `caption` and `still`, the layouts, `world.py render`, and the refusals of
+   E413, E428, E429, E430, E431 and E611.
 
 ## How to run a program
 
@@ -38,6 +40,7 @@ python tools/world.py explain CODE    an error code's page
 python tools/world.py fmt FILE        the canonical form
 python tools/world.py bends [ID]      the assumptions a scene may bend
 python tools/world.py run FILE        a sweep: every member run, its answers in a table, a row a member
+python tools/world.py render FILE --out DIR   the program's film: film.mp4, stills, README
 python tools/world.py find FILE       the search of a program's find statement, its cells in a record
 python tools/language_tutorial.py sweep FILE   every member of a program with sweeps, one run each, in sentences
 python tools/language_tutorial.py find FILE    the same search as world.py find, in the tutorial's form

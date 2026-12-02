@@ -419,7 +419,8 @@ $ python tools/world.py lower tests/language/corpus/tier0/BALL_DROP.scene
       "assumption": "A5.7",
       "sentence": "integrator explicit_euler, the Scene's default"
     }
-  ]
+  ],
+  "film": null
 }
 [exit 0]
 ```
